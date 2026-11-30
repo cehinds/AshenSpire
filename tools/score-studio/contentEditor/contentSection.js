@@ -8,10 +8,19 @@ import { EntryList } from './entryList.js';
 import {
     CloneJson,
     FieldShown,
-    GetFieldValue,
     SetFieldWithMirrors,
 } from './fieldPaths.js';
 import { RenderField } from './fieldRenderers.js';
+import {
+    ApplyPriceRules,
+    FieldForCard,
+    FormulaPriceControl,
+    IgnoresEmpty,
+    MarkGradedLine,
+    RefreshFormulaPrices,
+    RefusesEdit,
+    ShownValueForCard,
+} from './formulaPrice.js';
 import { LoadFieldChecks, RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
@@ -22,7 +31,14 @@ import { UsersSummary } from './whereUsedPanel.js';
 
 const CHECKBOX_TYPE = 'checkbox';
 const SCOPE_JOIN = '|';
+const FOCUSABLE_CONTROLS = 'input, select, textarea';
 const OBJECT_TYPE = 'object';
+
+// A section's card pricing rules, or undefined for a section that prices nothing.
+function sectionPricing(section)
+{
+    return section.config?.formulaPricing;
+}
 
 // A field without its own hint shows the entry's note for its path, so the words live once.
 function withNoteHint(field, entryValue, noteKey)
@@ -312,9 +328,28 @@ export class ContentSection
             this.AfterChange();
             return;
         }
+        if (IgnoresEmpty(field, value) || RefusesEdit(field))
+        {
+            return;
+        }
         SetFieldWithMirrors(entry.Read(), field, value);
+        const redraw = ApplyPriceRules(field, entry.Read(), value, sectionPricing(this));
         this.store.MarkChanged(entry.file);
-        this.AfterChange();
+        if (!redraw)
+        {
+            this.AfterChange();
+            return;
+        }
+        this.RenderForm();
+        this.FocusField(field.path);
+    }
+
+    // After a redraw mid-typing, the edited field keeps the keyboard.
+    FocusField(path)
+    {
+        const index = (this.shownPaths || []).indexOf(path);
+        const control = this.formBody?.children[index]?.querySelector(FOCUSABLE_CONTROLS);
+        control?.focus();
     }
 
     ApplyJson(edited)
@@ -326,6 +361,7 @@ export class ContentSection
 
     AfterChange()
     {
+        RefreshFormulaPrices(this.priceControls || [], this.selected.Read(), sectionPricing(this));
         this.RunChecks(this.selected);
         this.ShowProblems();
         this.list.Update(this.selected);
@@ -380,15 +416,31 @@ export class ContentSection
             const context = this.FieldContext((edited) => this.ApplyJson(edited), jsonPath);
             return [RenderField(this.renderers, this.ui, this.ui.jsonField, visible, context)];
         }
+        this.priceControls = [];
         const shown = entry.fields.filter((field) => FieldShown(field, entry.Read()));
+        this.shownPaths = shown.map((field) => field.path);
         return shown.map((configured) =>
         {
-            const field = withNoteHint(configured, entry.Read(), this.ui.noteKey);
+            const noted = withNoteHint(configured, entry.Read(), this.ui.noteKey);
+            const field = FieldForCard(noted, entry.Read(), sectionPricing(this));
             const context = this.FieldContext((value) => this.ApplyField(field, value), field.path);
-            const value = GetFieldValue(entry.Read(), field.path);
-            return this.templates.FieldLine(entry, field, context)
+            const value = ShownValueForCard(field, entry.Read(), sectionPricing(this));
+            const line = this.templates.FieldLine(entry, field, context)
                 ?? RenderField(this.renderers, this.ui, field, value, context);
+            this.KeepPriceControl(field, line);
+            MarkGradedLine(field, line, sectionPricing(this));
+            return line;
         });
+    }
+
+    // A formula price follows every other edit to the card, so its control is refreshed later.
+    KeepPriceControl(field, line)
+    {
+        const control = FormulaPriceControl(field, line);
+        if (control)
+        {
+            this.priceControls.push(control);
+        }
     }
 
     RenderForm()
@@ -406,10 +458,10 @@ export class ContentSection
         this.formScope = this.ScopeOf(entry);
         this.formScope.ResetFields();
         this.slots = new ProblemSlots(this.kit);
-        const body = El('div', { className: this.classes.formBody }, this.FormFields(entry));
+        this.formBody = El('div', { className: this.classes.formBody }, this.FormFields(entry));
         const parts = [
             this.FormHead(entry),
-            body,
+            this.formBody,
             this.panels?.Render(),
         ];
         this.panes.form.replaceChildren(...parts.filter(Boolean));

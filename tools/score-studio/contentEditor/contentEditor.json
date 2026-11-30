@@ -25,7 +25,33 @@
       "extends": "arrayFile",
       "listValue": "{type} {cost}",
       "cardLimits": true,
-      "fieldSet": "card"
+      "fieldSet": "card",
+      "formulaPricing": {
+        "$note": "Cost fields of a formula-priced card show what this fight charges; typing one pins the card.",
+        "pin": {
+          "path": "costRule",
+          "value": "fixed"
+        },
+        "keeps": {
+          "staminaCost": "stamina",
+          "cost": "stamina",
+          "manaCost": "mana"
+        },
+        "gradedBy": {
+          "$note": "A card the game prices by ability grade keeps the grade's price; its cost fields only show it.",
+          "key": "gradeProfiles",
+          "file": "content/source/progressionLessonRecipes.json",
+          "note": "Set by its ability grade in {file}. Change the price there.",
+          "noteClass": "ce-template-note"
+        },
+        "referenceFight": {
+          "classId": "reaver",
+          "enemyId": "wanderingSoldier",
+          "seed": 42,
+          "instanceId": "content-price",
+          "upgraded": false
+        }
+      }
     },
     "mechanicsFolder": {
       "keyField": "id",
@@ -177,6 +203,10 @@
           }
         }
       ]
+    },
+    "sourceCardFile": {
+      "extends": "cardFile",
+      "listDetail": "{textTemplate}"
     }
   },
   "fieldSets": {
@@ -282,12 +312,41 @@
         "chargedCost": {
           "file": "content/source/balanceCardCharge.json"
         },
-        "type": "number"
+        "type": "number",
+        "formulaPrice": {
+          "$note": "A formula-priced card shows the SP charged outside Prepared; typing an SP pins it.",
+          "label": "SP (formula, outside Prepared)",
+          "charge": "stamina"
+        }
+      },
+      {
+        "path": "costRule",
+        "label": "Price",
+        "type": "select",
+        "options": [
+          "fixed"
+        ],
+        "omitEmpty": true,
+        "emptyText": "formula",
+        "clearsWhenEmpty": [
+          "staminaCost"
+        ],
+        "restoresWhenEmpty": [
+          "cost",
+          "manaCost"
+        ],
+        "redrawsForm": true,
+        "hint": "Fixed keeps the SP you typed. Formula puts back the card's own cost and prices it again."
       },
       {
         "path": "manaCost",
         "label": "Mana",
-        "type": "number"
+        "type": "number",
+        "formulaPrice": {
+          "$note": "A formula-priced card shows the Mana charged outside Prepared; typing one pins it.",
+          "label": "Mana (formula, outside Prepared)",
+          "charge": "mana"
+        }
       },
       {
         "path": "keywords",
@@ -360,7 +419,8 @@
             "label": "Status",
             "type": "select",
             "from": {
-              "file": "content/source/statuses.json"
+              "module": "src/content/statuses.js",
+              "export": "statuses"
             }
           },
           {
@@ -772,7 +832,6 @@
         "blankIs": null
       }
     ],
-
     "staminaOrbRing": [
       {
         "path": "radius",
@@ -987,6 +1046,13 @@
       "label": "Enemy cards",
       "file": "games/ashenspire/packs/core/enemyCards.json",
       "listDetail": "{id}: {textTemplate}"
+    },
+    {
+      "id": "sourceCards",
+      "extends": "sourceCardFile",
+      "label": "Cards: {name}",
+      "filesIn": "content/source/cards",
+      "fileSuffix": "Cards.json"
     },
     {
       "id": "relics",

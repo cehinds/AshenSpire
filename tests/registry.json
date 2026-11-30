@@ -7788,7 +7788,7 @@
         "number or token takes a number or a listed token and refuses anything else": true,
         "wording inserts a picked token at the cursor and previews it filled": true,
         "a checkbox writes true or false": true,
-        "the Cards status dropdown reads statuses.json and lists every status cards use": true,
+        "the Cards status dropdown lists every status any card file uses": true,
         "a sectionsWith source names every flagged section, so a new mechanics family counts": true
       }
     },
@@ -7881,10 +7881,12 @@
       "tests": {
         "the card form shows one cost field for the paired cost keys": true,
         "saving a new SP cost writes staminaCost and cost equal": false,
+        "a card that holds only the mirrored cost key shows that cost in the SP field": false,
         "clearing the SP cost removes both keys rather than leaving them apart": false,
         "un-overriding the SP cost drops both keys so the card inherits them together": false
       },
       "reasons": {
+        "a card that holds only the mirrored cost key shows that cost in the SP field": "Temporarily off (owner, 2026-11-29)",
         "saving a new SP cost writes staminaCost and cost equal": "Temporarily off (owner, 2026-11-29)",
         "clearing the SP cost removes both keys rather than leaving them apart": "Temporarily off (owner, 2026-11-29)",
         "un-overriding the SP cost drops both keys so the card inherits them together": "Temporarily off (owner, 2026-11-29)"
@@ -8019,6 +8021,60 @@
         "RunShipScript runs the configured script with the title and reads both streams": true,
         "a title written like a flag reaches ship as a plain title": true,
         "the dry-run variable makes the ship script only list its edits": true
+      }
+    },
+    "tests/content-editor-source-card-fields.test.mjs": {
+      "category": "content",
+      "$note": "Every shipped source card opens in its Content tab section with no stored-field problem.",
+      "on": true,
+      "tests": {
+        "every shipped source card opens with no stored-field problem": true,
+        "a module option source loads only an allowed module, never one that climbs out": false
+      },
+      "reasons": {
+        "a module option source loads only an allowed module, never one that climbs out": "Temporarily off (owner, 2026-11-29)"
+      }
+    },
+    "tests/content-editor-source-card-price.test.mjs": {
+      "category": "content",
+      "$note": "Source card SP field: it shows the formula price, a typed SP pins it, formula Price unpins it.",
+      "on": true,
+      "tests": {
+        "typing an SP on a formula-priced source card pins it, and the game charges that SP": false,
+        "setting Price back to formula unpins the card and restores the formula price": true,
+        "typing an SP on a fixed source card writes both cost keys and keeps it fixed": false,
+        "the Mana field of a formula-priced card shows the Mana the game charges": false,
+        "editing the effects of a formula-priced card refreshes the formula SP it shows": false,
+        "a card a lesson recipe reprices shows the SP the game charges, not a raw formula": false,
+        "pricing a card leaves its rows editable, so a second keyword edit still works": false,
+        "a row the JSON view replaces is priced against the shown row, not reverted": false,
+        "a card its ability grades price shows the charged costs and refuses any price edit": false
+      },
+      "reasons": {
+        "typing an SP on a formula-priced source card pins it, and the game charges that SP": "Temporarily off (owner, 2026-11-29)",
+        "typing an SP on a fixed source card writes both cost keys and keeps it fixed": "Temporarily off (owner, 2026-11-29)",
+        "the Mana field of a formula-priced card shows the Mana the game charges": "Temporarily off (owner, 2026-11-29)",
+        "editing the effects of a formula-priced card refreshes the formula SP it shows": "Temporarily off (owner, 2026-11-29)",
+        "a card a lesson recipe reprices shows the SP the game charges, not a raw formula": "Temporarily off (owner, 2026-11-29)",
+        "pricing a card leaves its rows editable, so a second keyword edit still works": "Temporarily off (owner, 2026-11-29)",
+        "a row the JSON view replaces is priced against the shown row, not reverted": "Temporarily off (owner, 2026-11-29)",
+        "a card its ability grades price shows the charged costs and refuses any price edit": "Temporarily off (owner, 2026-11-29)"
+      }
+    },
+    "tests/content-editor-source-cards.test.mjs": {
+      "category": "content",
+      "$note": "Every content/source/cards file has a Content tab section, and a card edit saves only that card.",
+      "on": true,
+      "tests": {
+        "every card pool file has a card section the owner may save and the game rebuilds": true,
+        "a card pool section saves the edited card and leaves the rest unchanged": false,
+        "a source card that other content names is not deleted; the refusal names it": false,
+        "an entry whose id sits at a dot path is not listed as a use of itself": false
+      },
+      "reasons": {
+        "a card pool section saves the edited card and leaves the rest unchanged": "Temporarily off (owner, 2026-11-29)",
+        "a source card that other content names is not deleted; the refusal names it": "Temporarily off (owner, 2026-11-29)",
+        "an entry whose id sits at a dot path is not listed as a use of itself": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/content-editor-status-sections.test.mjs": {

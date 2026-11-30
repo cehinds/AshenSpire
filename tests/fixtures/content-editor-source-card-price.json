@@ -1,0 +1,39 @@
+{
+  "$note": "Source cards for the SP field rules: a formula-priced card and a fixed one, and the SP typed.",
+  "formulaCard": {
+    "section": "sourceCards.colorless",
+    "cardId": "twinFang"
+  },
+  "fixedCard": {
+    "section": "sourceCards.herald",
+    "cardId": "urgentHeal"
+  },
+  "lessonCard": {
+    "section": "sourceCards.starseer",
+    "cardId": "innerOrbit"
+  },
+  "keywordCard": {
+    "section": "sourceCards.reaver",
+    "cardId": "crimsonCleave"
+  },
+  "addedKeywords": [
+    "exhaust",
+    "ethereal"
+  ],
+  "keywordsField": "keywords",
+  "gradedCard": {
+    "section": "sourceCards.reaver",
+    "cardId": "crimsonCleave"
+  },
+  "typedMana": 7,
+  "typedSp": 3,
+  "zeroedEffectKeys": [
+    "amount",
+    "stacks"
+  ],
+  "zeroedFormulaSp": 1,
+  "spField": "staminaCost",
+  "manaField": "manaCost",
+  "authoredCostField": "cost",
+  "priceField": "costRule"
+}
