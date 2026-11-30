@@ -32,7 +32,8 @@
   "editableRoots": [
     "content/source/",
     "content/config/",
-    "games/ashenspire/"
+    "games/ashenspire/",
+    "tools/score-studio/studioText/"
   ],
   "editableFiles": [
     "tests/registry.json",
