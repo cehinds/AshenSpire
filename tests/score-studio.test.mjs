@@ -507,8 +507,10 @@ test('score-studio loading state: initial HTML shows card loading UI and loading
 
 test('score-studio app menubar preserves approved commands, context selectors and export actions', () => {
   const html = readFileSync(new URL('../tools/score-studio/index.html', import.meta.url), 'utf8');
-  const menuTablePath = new URL('../tools/score-studio/studio/menuCommands.json', import.meta.url);
-  const menuTable = JSON.parse(readFileSync(menuTablePath, 'utf8'));
+  const menuTable = JSON.parse(readFileSync(
+    new URL('../tools/score-studio/studio/menuCommands.json', import.meta.url),
+    'utf8',
+  ));
   const headings = ['file', 'edit', 'view', 'deck', 'cards', 'tools', 'window', 'help'];
   for (const name of headings) {
     assert.match(html, new RegExp(`id="menu-${name}"`), `menu bar exposes #menu-${name}`);
