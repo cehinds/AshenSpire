@@ -1,27 +1,13 @@
 // The card inspector: Card Basics, the scoring override and the Active Features rows with
 // their score chips. The Add Feature list and search are addFeatureList.js.
 import { state, StudioUi } from './studioState.js';
-import {
-    EscapeHtml,
-    OwnLabel,
-    SafeNum,
-} from './studioCore.js';
+import { EscapeHtml, OwnLabel, SafeNum } from './studioCore.js';
 import { upgradeNames } from '../subclassCatalog.js';
 import { isAddedCard } from '../cardSelection.js';
-import {
-    DescribeFeature,
-    FeatureTitleText,
-    InfoButtonHtml,
-    InfoLineHtml,
-} from './featureText.js';
+import { DescribeFeature, FeatureTitleText, InfoButtonHtml, InfoLineHtml } from './featureText.js';
 import { RenderNameHint } from './naming.js';
 import { FaceAmountFor, RenderTextWarnings } from './cardText.js';
-import {
-    CardKindOf,
-    CardSchoolsOf,
-    GetCardTarget,
-    ScoreCardEntry,
-} from './cardModel.js';
+import { CardKindOf, CardSchoolsOf, GetCardTarget, ScoreCardEntry } from './cardModel.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import {
     ChipHtml,

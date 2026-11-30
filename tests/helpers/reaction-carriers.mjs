@@ -4,17 +4,17 @@ import { resolveGameAuthor } from '../../engine/kernel/gameConfig.js';
 import { contentBundle } from '../../src/content/index.js';
 import { createRegistries } from '../../src/model/registries.js';
 import {
-  applyGameProfileToContent,
-  bindGameProfileRegistries,
+    applyGameProfileToContent,
+    bindGameProfileRegistries,
 } from '../../src/model/gameProfile.js';
 
 const ReactionCarriers = JSON.parse(
-  readFileSync(new URL('../fixtures/reaction-carriers.json', import.meta.url), 'utf8'),
+    readFileSync(new URL('../fixtures/reaction-carriers.json', import.meta.url), 'utf8'),
 );
 const CORE_AUTHOR = Object.freeze({
-  formatVersion: 1,
-  core: ReactionCarriers.core,
-  modules: {},
+    formatVersion: 1,
+    core: ReactionCarriers.core,
+    modules: {},
 });
 
 let cachedRegistries = null;
@@ -26,32 +26,38 @@ export const REACTION_CARRIER_IDS = Object.freeze([...ReactionCarriers.cards]);
 // (the production bundle) keeps its own objects.
 export function TagReactionCarriers(catalog, cardIds = REACTION_CARRIER_IDS)
 {
-  for (const card of catalog.packs[ReactionCarriers.pack].content.cards)
-  {
-    if (!cardIds.includes(card.id) || card.tags.includes(REACTION_TAG)) continue;
-    card.tags.push(REACTION_TAG);
-  }
-  return catalog;
+    for (const card of catalog.packs[ReactionCarriers.pack].content.cards)
+    {
+        if (!cardIds.includes(card.id) || card.tags.includes(REACTION_TAG))
+        {
+            continue;
+        }
+        card.tags.push(REACTION_TAG);
+    }
+    return catalog;
 }
 
 // A copy of the profile catalog whose named Core cards carry the Reaction tag.
 export function ReactionCarrierCatalog(cardIds = REACTION_CARRIER_IDS)
 {
-  return TagReactionCarriers(structuredClone(gameProfileCatalog), cardIds);
+    return TagReactionCarriers(structuredClone(gameProfileCatalog), cardIds);
 }
 
 // Resolves a profile author (the Core bundle by default) on the carrier catalog.
 export function ReactionCarrierProfile(author = CORE_AUTHOR, cardIds = REACTION_CARRIER_IDS)
 {
-  return resolveGameAuthor(author, ReactionCarrierCatalog(cardIds));
+    return resolveGameAuthor(author, ReactionCarrierCatalog(cardIds));
 }
 
 // Registries bound to the default carrier profile, built once per process (do not mutate them).
 export function ReactionCarrierRegistries()
 {
-  if (cachedRegistries) return cachedRegistries;
-  const profile = ReactionCarrierProfile();
-  const content = applyGameProfileToContent(contentBundle, profile);
-  cachedRegistries = bindGameProfileRegistries(createRegistries(content), profile);
-  return cachedRegistries;
+    if (cachedRegistries)
+    {
+        return cachedRegistries;
+    }
+    const profile = ReactionCarrierProfile();
+    const content = applyGameProfileToContent(contentBundle, profile);
+    cachedRegistries = bindGameProfileRegistries(createRegistries(content), profile);
+    return cachedRegistries;
 }

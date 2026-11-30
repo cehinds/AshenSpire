@@ -67,13 +67,25 @@ test('Core card offense and SP opt-ins project without an authored closing move'
     assert.deepEqual(Object.keys(colossusMoves), Object.keys(sharedColossus.moves));
     // tailBastion opts into its card's Block (coreBlock "card", owner 2026-11-20).
     // Owner ruling 2026-11-28: the card numbers are the stored 1:1 damage and Block.
-    assert.deepEqual(dragonMoves, { ...sharedDragon.moves, ashBreath: { ...sharedDragon.moves.ashBreath, damage: DRAGON_BREATH_DAMAGE, hits: 2 }, tailBastion: { ...sharedDragon.moves.tailBastion, block: CARD_BLOCK } });
-    assert.deepEqual(colossusMoves, { ...sharedColossus.moves, smash: { ...sharedColossus.moves.smash, sp: 1 }, harden: { ...sharedColossus.moves.harden, block: CARD_BLOCK } });
+    assert.deepEqual(dragonMoves, {
+        ...sharedDragon.moves,
+        ashBreath: { ...sharedDragon.moves.ashBreath, damage: DRAGON_BREATH_DAMAGE, hits: 2 },
+        tailBastion: { ...sharedDragon.moves.tailBastion, block: CARD_BLOCK },
+    });
+    assert.deepEqual(colossusMoves, {
+        ...sharedColossus.moves,
+        smash: { ...sharedColossus.moves.smash, sp: 1 },
+        harden: { ...sharedColossus.moves.harden, block: CARD_BLOCK },
+    });
     assert.equal(registry.enemies.get(dragon).moves.ashBreath.damage, DRAGON_BREATH_DAMAGE);
     assert.equal(registry.enemies.get(colossus).moves.smash.sp, 1);
     assert.equal(registry.enemies.get(dragon).rangeClosingMove, undefined);
     assert.equal(registry.enemies.get('wanderingSoldier').rangeClosingMove, 'advance');
-    assert.deepEqual([sharedDragon.moves.ashBreath.damage, sharedDragon.moves.ashBreath.hits], [3, 4], 'the shared row keeps its own stored 1:1 hits');
+    assert.deepEqual(
+        [sharedDragon.moves.ashBreath.damage, sharedDragon.moves.ashBreath.hits],
+        [3, 4],
+        'the shared row keeps its own stored 1:1 hits',
+    );
     assert.equal(sharedColossus.moves.smash.sp, undefined);
 });
 
@@ -88,34 +100,71 @@ test('card-only projection preserves explicit shared rows and their order', () =
     });
     const shared = {
         ...contentBundle,
-        enemyMoves: contentBundle.enemyMoves.map(move => move.enemyId === 'wanderingSoldier' && move.id === 'slash'
-            ? { ...move, damage: 123 } : move),
+        enemyMoves: contentBundle.enemyMoves.map(move =>
+            move.enemyId === 'wanderingSoldier' && move.id === 'slash'
+                ? { ...move, damage: 123 }
+                : move
+        ),
     };
     const projected = applyGameProfileToContent(shared, profile);
     const registry = createRegistries(projected);
     assert.equal(registry.enemies.get(dragon).moves.ashBreath.damage, DRAGON_BREATH_DAMAGE);
     assert.equal(registry.enemies.get('wanderingSoldier').moves.slash.damage, 123);
-    assert.deepEqual(projected.enemyMoves.map(({ enemyId, id }) => [enemyId, id]), shared.enemyMoves.map(({ enemyId, id }) => [enemyId, id]));
-    assert.deepEqual(projected.enemyMoves.find(move => move.enemyId === 'wanderingSoldier' && move.id === 'slash'),
-        shared.enemyMoves.find(move => move.enemyId === 'wanderingSoldier' && move.id === 'slash'));
+    assert.deepEqual(
+        projected.enemyMoves.map(({ enemyId, id }) => [enemyId, id]),
+        shared.enemyMoves.map(({ enemyId, id }) => [enemyId, id]),
+    );
+    assert.deepEqual(
+        projected.enemyMoves.find(move =>
+            move.enemyId === 'wanderingSoldier' && move.id === 'slash'
+        ),
+        shared.enemyMoves.find(move => move.enemyId === 'wanderingSoldier' && move.id === 'slash'),
+    );
 });
 
 test('resolved Core profile metadata problems point at the exact enemy and hint field', () =>
 {
     const cases = [
-        ['cardHints', row => { row.cardHints = []; }],
-        ['cardHints/' + advance, row => { row.cardHints[advance] = null; }],
-        ['cardHints/' + breath + '/coreOffense', row => { row.cardHints[breath].coreOffense = 'ignored'; }],
-        ['cardHints/' + breath + '/coreSp', row => { row.cardHints[breath].coreSp = false; }],
-        ['cardHints/' + breath + '/legacyMove', row => { delete row.cardHints[breath].legacyMove; }],
-        ['cardHints/' + breath + '/legacyMove', row => { row.cardHints[breath].legacyMove = 'unknownMove'; }],
-        ['cardHints/' + advance + '/aiWeight', row => { row.cardHints[advance].aiWeight = -1; }],
-        ['cardHints/' + advance + '/maxConsecutive', row => { row.cardHints[advance].maxConsecutive = 1.5; }],
+        ['cardHints', row =>
+        {
+            row.cardHints = [];
+        }],
+        ['cardHints/' + advance, row =>
+        {
+            row.cardHints[advance] = null;
+        }],
+        ['cardHints/' + breath + '/coreOffense', row =>
+        {
+            row.cardHints[breath].coreOffense = 'ignored';
+        }],
+        ['cardHints/' + breath + '/coreSp', row =>
+        {
+            row.cardHints[breath].coreSp = false;
+        }],
+        ['cardHints/' + breath + '/legacyMove', row =>
+        {
+            delete row.cardHints[breath].legacyMove;
+        }],
+        ['cardHints/' + breath + '/legacyMove', row =>
+        {
+            row.cardHints[breath].legacyMove = 'unknownMove';
+        }],
+        ['cardHints/' + advance + '/aiWeight', row =>
+        {
+            row.cardHints[advance].aiWeight = -1;
+        }],
+        ['cardHints/' + advance + '/maxConsecutive', row =>
+        {
+            row.cardHints[advance].maxConsecutive = 1.5;
+        }],
     ];
     for (const [path, mutate] of cases)
     {
         const profile = profileWith(content => mutate(enemy(content.enemies, dragon)));
-        assertPath(() => applyGameProfileToContent(contentBundle, profile), '$/content/enemies/' + dragon + '/' + path);
+        assertPath(
+            () => applyGameProfileToContent(contentBundle, profile),
+            '$/content/enemies/' + dragon + '/' + path,
+        );
     }
 });
 
@@ -126,7 +175,10 @@ test('Core projection addresses bad overlay source card payloads at the opt-in f
         const card = content.enemyCards.find(row => row.id === breath);
         card.effects.push(structuredClone(card.effects.find(effect => effect.op === 'damage')));
     });
-    assertPath(() => applyGameProfileToContent(contentBundle, profile), '$/content/enemies/' + dragon + '/cardHints/' + breath + '/coreOffense');
+    assertPath(
+        () => applyGameProfileToContent(contentBundle, profile),
+        '$/content/enemies/' + dragon + '/cardHints/' + breath + '/coreOffense',
+    );
 
     // A resolved profile's kernel validates card prices first. Probe the adapter boundary directly for this diagnostic.
     const content = structuredClone(stock.content);
@@ -139,25 +191,62 @@ test('Core projection addresses bad overlay source card payloads at the opt-in f
 
 test('sheet checks address adapter fields and still allow opaque hint extensions', () =>
 {
-    const readSheet = () => JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/enemies/ashheartDragon.json', import.meta.url)));
+    const readSheet = () =>
+        JSON.parse(
+            readFileSync(
+                new URL(
+                    '../games/ashenspire/packs/core/enemies/ashheartDragon.json',
+                    import.meta.url,
+                ),
+            ),
+        );
     const catalog = catalogOf(loadPack());
     const file = 'ashheartDragon.json';
     const hint = 'card:' + breath;
     const malformed = [
-        ['', sheet => { sheet.ai = null; }],
-        ['/' + hint, sheet => { sheet.ai[hint] = []; }],
-        ['/' + hint + '/coreOffense', sheet => { sheet.ai[hint].coreOffense = 'unknown'; }],
-        ['/' + hint + '/coreSp', sheet => { sheet.ai[hint].coreSp = true; }],
-        ['/' + hint + '/legacyMove', sheet => { sheet.ai[hint].legacyMove = 'unknownMove'; }],
-        ['/' + hint + '/legacyMove', sheet => { delete sheet.ai[hint].legacyMove; }],
-        ['/' + hint + '/aiWeight', sheet => { sheet.ai[hint].aiWeight = '1'; }],
-        ['/' + hint + '/maxConsecutive', sheet => { sheet.ai[hint].maxConsecutive = 0; }],
+        ['', sheet =>
+        {
+            sheet.ai = null;
+        }],
+        ['/' + hint, sheet =>
+        {
+            sheet.ai[hint] = [];
+        }],
+        ['/' + hint + '/coreOffense', sheet =>
+        {
+            sheet.ai[hint].coreOffense = 'unknown';
+        }],
+        ['/' + hint + '/coreSp', sheet =>
+        {
+            sheet.ai[hint].coreSp = true;
+        }],
+        ['/' + hint + '/legacyMove', sheet =>
+        {
+            sheet.ai[hint].legacyMove = 'unknownMove';
+        }],
+        ['/' + hint + '/legacyMove', sheet =>
+        {
+            delete sheet.ai[hint].legacyMove;
+        }],
+        ['/' + hint + '/aiWeight', sheet =>
+        {
+            sheet.ai[hint].aiWeight = '1';
+        }],
+        ['/' + hint + '/maxConsecutive', sheet =>
+        {
+            sheet.ai[hint].maxConsecutive = 0;
+        }],
     ];
     for (const [path, mutate] of malformed)
     {
         const sheet = readSheet();
         mutate(sheet);
-        assert.ok(validateSheet(sheet, file, catalog).some(problem => problem.startsWith(file + ' ai' + path + ': ')), path);
+        assert.ok(
+            validateSheet(sheet, file, catalog).some(problem =>
+                problem.startsWith(file + ' ai' + path + ': ')
+            ),
+            path,
+        );
     }
     const sheet = readSheet();
     const extensionCard = sheet.deck.find(id => id !== hint && id !== 'card:' + advance);
@@ -165,8 +254,12 @@ test('sheet checks address adapter fields and still allow opaque hint extensions
     assert.deepEqual(validateSheet(sheet, file, catalog), []);
     const profile = profileWith(content =>
     {
-        enemy(content.enemies, dragon).cardHints[extensionCard.slice('card:'.length)] = sheet.ai[extensionCard];
+        enemy(content.enemies, dragon).cardHints[extensionCard.slice('card:'.length)] =
+            sheet.ai[extensionCard];
     });
-    assert.equal(enemy(applyGameProfileToContent(contentBundle, profile).enemies, dragon).moves.ashBreath.damage, DRAGON_BREATH_DAMAGE);
+    assert.equal(
+        enemy(applyGameProfileToContent(contentBundle, profile).enemies, dragon).moves.ashBreath
+            .damage,
+        DRAGON_BREATH_DAMAGE,
+    );
 });
-

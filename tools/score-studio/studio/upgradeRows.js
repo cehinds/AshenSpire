@@ -13,7 +13,8 @@ const STATUS_OP = 'applyStatus';
 
 function upgradeValueField(effect)
 {
-    const isNumber = (field) => typeof effect?.[field] === 'number' && Number.isFinite(effect[field]);
+    const isNumber = (field) =>
+        typeof effect?.[field] === 'number' && Number.isFinite(effect[field]);
     return UPGRADE_VALUE_FIELDS.find(isNumber);
 }
 
@@ -24,7 +25,9 @@ function upgradeValueRow(effect, index, field)
     const name = effect.op === STATUS_OP
         ? effect.status
         : effect.op;
-    row.innerHTML = `<span class="feature-label">Upgrade: <strong>${EscapeHtml(name)}</strong></span>
+    row.innerHTML = `<span class="feature-label">Upgrade: <strong>${
+        EscapeHtml(name)
+    }</strong></span>
     <div class="feature-controls"><input type="number" min="0" max="${UPGRADE_VALUE_MAX}"
       value="${EscapeHtml(effect[field])}" data-upg-index="${index}" data-upg-field="${field}"
       title="The upgraded card's own number" /></div>`;

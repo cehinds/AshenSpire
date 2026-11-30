@@ -1,26 +1,11 @@
 // Starts the Studio's tool UIs at boot and hands each one the studio functions it calls: File >
 // Save, the tools dialogs, subclass lists, card selection, deck lists, the dock and templates.
 import { state, StudioUi } from './studioState.js';
-import {
-    Clone,
-    studioCardOverrides,
-} from './studioCore.js';
+import { Clone, studioCardOverrides } from './studioCore.js';
 import { Toast } from './toast.js';
-import {
-    PushHistory,
-    RefreshDirtyStatus,
-} from './history.js';
-import {
-    FlushDraft,
-    SaveDraft,
-    StoreDraft,
-    WriteDraftNow,
-} from './draft.js';
-import {
-    CardDefToFace,
-    LIVE_ID_PREFIX,
-    NormalizeStudioCard,
-} from './cardModel.js';
+import { PushHistory, RefreshDirtyStatus } from './history.js';
+import { FlushDraft, SaveDraft, StoreDraft, WriteDraftNow } from './draft.js';
+import { CardDefToFace, LIVE_ID_PREFIX, NormalizeStudioCard } from './cardModel.js';
 import {
     ClearGalleryFilters,
     GetFilteredCards,
@@ -30,15 +15,9 @@ import {
     SelectStudioItem,
 } from './cardGallery.js';
 import { ShowGallery } from './galleryView.js';
-import {
-    SetCustomizationView,
-    SyncAllViews,
-} from './views.js';
+import { SetCustomizationView, SyncAllViews } from './views.js';
 import { AutoNameSelectedCards } from './naming.js';
-import {
-    CardMenuActions,
-    TemplateCardProblem,
-} from './cardJsonDialog.js';
+import { CardMenuActions, TemplateCardProblem } from './cardJsonDialog.js';
 import { PrepareCardEdit } from './cardEdit.js';
 import { RenderWeights } from './weightsPanel.js';
 import {
@@ -46,31 +25,16 @@ import {
     RenderRebalancePreview,
     WithRebalancePreviewRegistry,
 } from './rebalancePreview.js';
-import {
-    GetFilteredItems,
-    RenderItemsGrid,
-} from './itemsGallery.js';
+import { GetFilteredItems, RenderItemsGrid } from './itemsGallery.js';
 import { RenderArtTab } from './artTab.js';
 import { MatchingCustomLayers } from './artLayers.js';
 import { RefreshCommandStates } from './menus.js';
 import { IsTextEntry } from './shortcuts.js';
-import {
-    UpdateFilterCount,
-    UpdateItemFilterCount,
-} from './filterPanel.js';
-import {
-    CreateBlankCard,
-    CreateCardFromTemplate,
-} from './cardCommands.js';
+import { UpdateFilterCount, UpdateItemFilterCount } from './filterPanel.js';
+import { CreateBlankCard, CreateCardFromTemplate } from './cardCommands.js';
 import { RenderContextFields } from './contextFields.js';
-import {
-    isLocalServer,
-    NARROW_LAYOUT_QUERY,
-} from './studioEnv.js';
-import {
-    downloadJsonFile,
-    initStudioToolsModals,
-} from '../studioToolsModal.js';
+import { isLocalServer, NARROW_LAYOUT_QUERY } from './studioEnv.js';
+import { downloadJsonFile, initStudioToolsModals } from '../studioToolsModal.js';
 import { initSubclassCatalogUi } from '../subclassCatalog.js';
 import { initCardSelectionUi } from '../cardSelection.js';
 import { initCardEditorDock } from '../cardEditorDock.js';
@@ -168,8 +132,8 @@ function initToolsDialogs()
         onDeckFilterChange,
         toast: Toast,
         normalizeStudioCard: NormalizeStudioCard,
-        deriveFaceFromDef: def => WithRebalancePreviewRegistry(() =>
-            CardDefToFace(Clone(def), state.scoring)),
+        deriveFaceFromDef: def =>
+            WithRebalancePreviewRegistry(() => CardDefToFace(Clone(def), state.scoring)),
         renderRebalancePreview: RenderRebalancePreview,
         prepareRebalanceCommit: PrepareRebalanceCommit,
         getFilteredCards: GetFilteredCards,
@@ -234,9 +198,10 @@ function initDeckLists()
         syncAllViews: SyncAllViews,
         toast: Toast,
         getContext: () => StudioUi.activeGallery,
-        selectedItemKeys: () => state.selectedItemKey
-            ? [state.selectedItemKey]
-            : [],
+        selectedItemKeys: () =>
+            state.selectedItemKey
+                ? [state.selectedItemKey]
+                : [],
         selectionIds: () => StudioUi.cardSelectionUi.selectedIds(),
         selectCards: (ids, options) => StudioUi.cardSelectionUi.select(ids, options),
         selectCard: id =>

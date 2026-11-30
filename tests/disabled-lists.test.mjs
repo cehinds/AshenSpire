@@ -19,9 +19,9 @@ const readJson = path => JSON.parse(readFileSync(join(ROOT, path), 'utf8'));
 const registryFiles = readJson(REGISTRY_PATH).files;
 const allowedKinds = new Set(Object.keys(readJson(KINDS_PATH).kinds));
 const listPaths = readdirSync(join(ROOT, DISABLED_DIR))
-  .filter(name => name.endsWith(LIST_SUFFIX))
-  .map(name => `${DISABLED_DIR}/${name}`)
-  .sort();
+    .filter(name => name.endsWith(LIST_SUFFIX))
+    .map(name => `${DISABLED_DIR}/${name}`)
+    .sort();
 
 const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
 const TEMPLATE_SLOT = /\\\$\\\{[^}]*\\\}/g;
@@ -30,67 +30,67 @@ const ANY_TEXT = '.+';
 // A registry name keeps a template literal's ${...} slots, so each slot matches any text.
 function registryPattern(registryName)
 {
-  const escaped = registryName.replace(REGEX_SPECIAL, '\\$&');
-  return new RegExp(`^${escaped.replace(TEMPLATE_SLOT, ANY_TEXT)}$`);
+    const escaped = registryName.replace(REGEX_SPECIAL, '\\$&');
+    return new RegExp(`^${escaped.replace(TEMPLATE_SLOT, ANY_TEXT)}$`);
 }
 
 function isRegisteredTest(file, name)
 {
-  const names = Object.keys(registryFiles[file]?.tests || {});
-  return names.some(registryName => registryPattern(registryName).test(name));
+    const names = Object.keys(registryFiles[file]?.tests || {});
+    return names.some(registryName => registryPattern(registryName).test(name));
 }
 
 function namesWholeFile(name, file)
 {
-  return name.split(BACKSLASH).join('/') === file;
+    return name.split(BACKSLASH).join('/') === file;
 }
 
 function entryProblems(file, entry)
 {
-  const name = DisabledEntryName(entry);
-  const problems = [];
-  if (typeof entry === 'string' || !allowedKinds.has(entry.kind))
-  {
-    problems.push(`${file} :: ${name} has no allowed kind`);
-  }
-  if (entry.kind === OWNER_PENDING_KIND && !entry.reason)
-  {
-    problems.push(`${file} :: ${name} is owner-pending without its own reason`);
-  }
-  if (!namesWholeFile(name, file) && !isRegisteredTest(file, name))
-  {
-    problems.push(`${file} :: ${name} is not a test of the file`);
-  }
-  return problems;
+    const name = DisabledEntryName(entry);
+    const problems = [];
+    if (typeof entry === 'string' || !allowedKinds.has(entry.kind))
+    {
+        problems.push(`${file} :: ${name} has no allowed kind`);
+    }
+    if (entry.kind === OWNER_PENDING_KIND && !entry.reason)
+    {
+        problems.push(`${file} :: ${name} is owner-pending without its own reason`);
+    }
+    if (!namesWholeFile(name, file) && !isRegisteredTest(file, name))
+    {
+        problems.push(`${file} :: ${name} is not a test of the file`);
+    }
+    return problems;
 }
 
 function listProblems(path)
 {
-  const problems = [];
-  for (const [file, entries] of Object.entries(readJson(path).tests || {}))
-  {
-    if (!existsSync(join(ROOT, file)))
+    const problems = [];
+    for (const [file, entries] of Object.entries(readJson(path).tests || {}))
     {
-      problems.push(`${file} does not exist`);
-      continue;
+        if (!existsSync(join(ROOT, file)))
+        {
+            problems.push(`${file} does not exist`);
+            continue;
+        }
+        for (const entry of entries)
+        {
+            problems.push(...entryProblems(file, entry));
+        }
     }
-    for (const entry of entries)
-    {
-      problems.push(...entryProblems(file, entry));
-    }
-  }
-  return problems;
+    return problems;
 }
 
 test('the runner reads every disabled list in tests/disabled', () =>
 {
-  assert.deepEqual([...DISABLED_LIST_PATHS].sort(), listPaths);
+    assert.deepEqual([...DISABLED_LIST_PATHS].sort(), listPaths);
 });
 
 for (const path of listPaths)
 {
-  test(`${path} names existing tests, each with an allowed kind`, () =>
-  {
-    assert.deepEqual(listProblems(path), []);
-  });
+    test(`${path} names existing tests, each with an allowed kind`, () =>
+    {
+        assert.deepEqual(listProblems(path), []);
+    });
 }

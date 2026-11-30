@@ -50,10 +50,11 @@ const toastText = Object.freeze({
         'toolsDialogs.studioSaveUi.downloaded',
         { name: StudioSaveDownloadName },
     ),
-    heldBack: (count) => StudioText(
-        'toolsDialogs.studioSaveUi.heldBack',
-        { count },
-    ),
+    heldBack: (count) =>
+        StudioText(
+            'toolsDialogs.studioSaveUi.heldBack',
+            { count },
+        ),
 });
 const savedResults = Object.freeze([
     StudioSaveResult.Saved,

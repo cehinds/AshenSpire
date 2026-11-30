@@ -17,20 +17,23 @@ const amountOf = (id, op) => cardOf(id).effects.find(effect => effect.op === op)
 
 test('core.defend stores 5 Block for 1 SP', () =>
 {
-  assert.equal(amountOf('core.defend', 'block'), DEFEND_BLOCK);
-  assert.equal(cardOf('core.defend').staminaCost, DEFEND_SP);
+    assert.equal(amountOf('core.defend', 'block'), DEFEND_BLOCK);
+    assert.equal(cardOf('core.defend').staminaCost, DEFEND_SP);
 });
 
 test('core.counter stores the Block and damage it gave in play', () =>
 {
-  assert.equal(amountOf('core.counter', 'block'), COUNTER_BLOCK);
-  assert.equal(amountOf('core.counter', 'damage'), COUNTER_DAMAGE);
+    assert.equal(amountOf('core.counter', 'block'), COUNTER_BLOCK);
+    assert.equal(amountOf('core.counter', 'damage'), COUNTER_DAMAGE);
 });
 
 test('neither Defend nor Counter is a Reaction card', () =>
 {
-  for (const id of ['core.defend', 'core.counter'])
-  {
-    assert.ok(!(cardOf(id).tags || []).includes(REACTION_TAG), `${id} carries no ${REACTION_TAG}`);
-  }
+    for (const id of ['core.defend', 'core.counter'])
+    {
+        assert.ok(
+            !(cardOf(id).tags || []).includes(REACTION_TAG),
+            `${id} carries no ${REACTION_TAG}`,
+        );
+    }
 });

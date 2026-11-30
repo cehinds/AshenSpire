@@ -17,62 +17,110 @@ import { taggedBonusFloor } from '../src/model/combatRules.js';
 const shipped = createRegistries(contentBundle);
 // Every shipped blight card is also ritual, so the blight arm re-tags one
 // ritual card as blight only. The tag lives in a tagging row, nowhere else.
-const blightOnly = createRegistries({ ...contentBundle,
-  tagging: contentBundle.tagging.map((row) => row.family === 'card' && row.objectId === 'cinderLance' && row.tagId === 'ritual'
-    ? { ...row, tagId: 'blight' } : row),
+const blightOnly = createRegistries({
+    ...contentBundle,
+    tagging: contentBundle.tagging.map((row) =>
+        row.family === 'card' && row.objectId === 'cinderLance' && row.tagId === 'ritual'
+            ? { ...row, tagId: 'blight' }
+            : row
+    ),
 });
 
 const cardTags = (registries, id) => registries.cards.get(id).tags || [];
-const player = (cardId) => ({ classId: 'reaver', maxHp: 200, hp: 200, maxMana: 99, mana: 99,
-  energyMax: 10, drawPerTurn: 1, deck: [{ instanceId: 'card1', cardId }], relicIds: [] });
-const hitsOn = (combat, enemyId) => combat.eventLog
-  .filter((e) => e.type === 'damageDealt' && e.targetId === enemyId && e.sourceId !== enemyId)
-  .map((e) => e.amount);
+const player = (cardId) => ({
+    classId: 'reaver',
+    maxHp: 200,
+    hp: 200,
+    maxMana: 99,
+    mana: 99,
+    energyMax: 10,
+    drawPerTurn: 1,
+    deck: [{ instanceId: 'card1', cardId }],
+    relicIds: [],
+});
+const hitsOn = (combat, enemyId) =>
+    combat.eventLog
+        .filter((e) => e.type === 'damageDealt' && e.targetId === enemyId && e.sourceId !== enemyId)
+        .map((e) => e.amount);
 
-function solo(registries, cardId, status) {
-  const c = createCombat({ registries, rng: createRng(50), player: player(cardId), enemyIds: ['wanderingSoldier'] });
-  const enemy = c.enemies[0];
-  if (status) applyStatus(c, enemy, status, 1);
-  const preview = previewCard(c, 'card1', enemy.id).values.find((v) => v.op === 'damage').value;
-  dispatch(c, { type: 'playCard', cardInstanceId: 'card1', targetId: enemy.id });
-  return { preview, hits: hitsOn(c, enemy.id) };
+function solo(registries, cardId, status)
+{
+    const c = createCombat({
+        registries,
+        rng: createRng(50),
+        player: player(cardId),
+        enemyIds: ['wanderingSoldier'],
+    });
+    const enemy = c.enemies[0];
+    if (status)
+    {
+        applyStatus(c, enemy, status, 1);
+    }
+    const preview = previewCard(c, 'card1', enemy.id).values.find((v) => v.op === 'damage').value;
+    dispatch(c, { type: 'playCard', cardInstanceId: 'card1', targetId: enemy.id });
+    return { preview, hits: hitsOn(c, enemy.id) };
 }
 
 // [label, registries, card, tag the card must carry (null = must carry none of
 // the exposure tags), exposure status]
 const cases = [
-  ['starstone vs Frost-Exposed', shipped, 'starlance', 'starstone', 'frostExposed'],
-  ['ritual vs Unraveled', shipped, 'cinderLance', 'ritual', 'insanityExposed'],
-  ['blight vs Unraveled', blightOnly, 'cinderLance', 'blight', 'insanityExposed'],
+    ['starstone vs Frost-Exposed', shipped, 'starlance', 'starstone', 'frostExposed'],
+    ['ritual vs Unraveled', shipped, 'cinderLance', 'ritual', 'insanityExposed'],
+    ['blight vs Unraveled', blightOnly, 'cinderLance', 'blight', 'insanityExposed'],
 ];
 
-for (const [label, registries, cardId, tag, status] of cases) {
-  test(`${label}: ${cardId} hits harder, in preview`, () => {
-    assert.ok(cardTags(registries, cardId).includes(tag), `${cardId} carries '${tag}' from tagging.csv`);
-    if (tag === 'blight') assert.ok(!cardTags(registries, cardId).includes('ritual'), 'blight arm is blight alone');
-    const clean = solo(registries, cardId, null);
-    const exposed = solo(registries, cardId, status);
-    assert.equal(clean.hits.length, 1);
-    assert.equal(exposed.hits.length, 1);
-    assert.ok(exposed.hits[0] > clean.hits[0], `${status} raises ${tag} damage (${clean.hits[0]} -> ${exposed.hits[0]})`);
-    assert.equal(exposed.preview, exposed.hits[0], 'preview states the boosted hit');
-    assert.equal(clean.preview, clean.hits[0], 'preview states the clean hit');
-  });
+for (const [label, registries, cardId, tag, status] of cases)
+{
+    test(`${label}: ${cardId} hits harder, in preview`, () =>
+    {
+        assert.ok(
+            cardTags(registries, cardId).includes(tag),
+            `${cardId} carries '${tag}' from tagging.csv`,
+        );
+        if (tag === 'blight')
+        {
+            assert.ok(
+                !cardTags(registries, cardId).includes('ritual'),
+                'blight arm is blight alone',
+            );
+        }
+        const clean = solo(registries, cardId, null);
+        const exposed = solo(registries, cardId, status);
+        assert.equal(clean.hits.length, 1);
+        assert.equal(exposed.hits.length, 1);
+        assert.ok(
+            exposed.hits[0] > clean.hits[0],
+            `${status} raises ${tag} damage (${clean.hits[0]} -> ${exposed.hits[0]})`,
+        );
+        assert.equal(exposed.preview, exposed.hits[0], 'preview states the boosted hit');
+        assert.equal(clean.preview, clean.hits[0], 'preview states the clean hit');
+    });
 }
 
-test('untagged Strike deals the same to Frost-Exposed, Unraveled and clean targets', () => {
-  const tags = cardTags(shipped, 'strike');
-  for (const t of ['starstone', 'ritual', 'blight']) assert.ok(!tags.includes(t), `strike carries no '${t}'`);
-  const clean = solo(shipped, 'strike', null).hits;
-  assert.ok(clean[0] > 0);
-  assert.deepEqual(solo(shipped, 'strike', 'frostExposed').hits, clean);
-  assert.deepEqual(solo(shipped, 'strike', 'insanityExposed').hits, clean);
+test('untagged Strike deals the same to Frost-Exposed, Unraveled and clean targets', () =>
+{
+    const tags = cardTags(shipped, 'strike');
+    for (const t of ['starstone', 'ritual', 'blight'])
+    {
+        assert.ok(!tags.includes(t), `strike carries no '${t}'`);
+    }
+    const clean = solo(shipped, 'strike', null).hits;
+    assert.ok(clean[0] > 0);
+    assert.deepEqual(solo(shipped, 'strike', 'frostExposed').hits, clean);
+    assert.deepEqual(solo(shipped, 'strike', 'insanityExposed').hits, clean);
 });
 
-test('each exposure answers only its own tags', () => {
-  // Starstone ignores Unraveled; ritual ignores Frost-Exposed.
-  assert.deepEqual(solo(shipped, 'starlance', 'insanityExposed').hits, solo(shipped, 'starlance', null).hits);
-  assert.deepEqual(solo(shipped, 'cinderLance', 'frostExposed').hits, solo(shipped, 'cinderLance', null).hits);
+test('each exposure answers only its own tags', () =>
+{
+    // Starstone ignores Unraveled; ritual ignores Frost-Exposed.
+    assert.deepEqual(
+        solo(shipped, 'starlance', 'insanityExposed').hits,
+        solo(shipped, 'starlance', null).hits,
+    );
+    assert.deepEqual(
+        solo(shipped, 'cinderLance', 'frostExposed').hits,
+        solo(shipped, 'cinderLance', null).hits,
+    );
 });
 
 // Owner, 2026-10-12 (#12): the exposure bonus rounds UP. Under floor a
@@ -80,30 +128,39 @@ test('each exposure answers only its own tags', () => {
 // Regular Vulnerable keeps its floor.
 // Owner ruling 2026-11-28: the bases are the stored 1:1 damage.
 const lowBase = [
-  ['starbladePhalanx', 'starstone', 'frostExposed', 1, 1.25],
-  ['ashenMote', 'ritual', 'insanityExposed', 2, 1.3],
-  ['blightTouch', 'ritual', 'insanityExposed', 2, 1.3],
+    ['starbladePhalanx', 'starstone', 'frostExposed', 1, 1.25],
+    ['ashenMote', 'ritual', 'insanityExposed', 2, 1.3],
+    ['blightTouch', 'ritual', 'insanityExposed', 2, 1.3],
 ];
-for (const [cardId, tag, status, authoredBase, multiplier] of lowBase) {
-  test(`exposure bonus rounds up: base-${authoredBase} ${cardId} (${tag}) gains damage vs ${status}, preview == hit`, () => {
-    assert.ok(cardTags(shipped, cardId).includes(tag), `${cardId} carries '${tag}'`);
-    const base = shipped.cards.get(cardId).effects.find((e) => e.op === 'damage').amount;
-    assert.equal(base, authoredBase, `${cardId} retains its authored damage`);
-    const clean = solo(shipped, cardId, null);
-    const exposed = solo(shipped, cardId, status);
-    assert.equal(clean.hits[0], authoredBase);
-    assert.equal(exposed.hits[0], authoredBase + Math.ceil(authoredBase * (multiplier - 1)), `tagged bonus rounds up (${clean.hits[0]} -> ${exposed.hits[0]})`);
-    assert.equal(exposed.preview, exposed.hits[0], 'preview states the rounded-up hit');
-  });
+for (const [cardId, tag, status, authoredBase, multiplier] of lowBase)
+{
+    test(`exposure bonus rounds up: base-${authoredBase} ${cardId} (${tag}) gains damage vs ${status}, preview == hit`, () =>
+    {
+        assert.ok(cardTags(shipped, cardId).includes(tag), `${cardId} carries '${tag}'`);
+        const base = shipped.cards.get(cardId).effects.find((e) => e.op === 'damage').amount;
+        assert.equal(base, authoredBase, `${cardId} retains its authored damage`);
+        const clean = solo(shipped, cardId, null);
+        const exposed = solo(shipped, cardId, status);
+        assert.equal(clean.hits[0], authoredBase);
+        assert.equal(
+            exposed.hits[0],
+            authoredBase + Math.ceil(authoredBase * (multiplier - 1)),
+            `tagged bonus rounds up (${clean.hits[0]} -> ${exposed.hits[0]})`,
+        );
+        assert.equal(exposed.preview, exposed.hits[0], 'preview states the rounded-up hit');
+    });
 }
 
-test('regular Vulnerable still floors: base-1 starbladePhalanx vs Vulnerable deals 1 (1 × 1.25 = 1.25)', () => {
-  assert.deepEqual(solo(shipped, 'starbladePhalanx', 'vulnerable').hits, [1]);
+test('regular Vulnerable still floors: base-1 starbladePhalanx vs Vulnerable deals 1 (1 × 1.25 = 1.25)', () =>
+{
+    assert.deepEqual(solo(shipped, 'starbladePhalanx', 'vulnerable').hits, [1]);
 });
 
-test('the tagged bonus rounds up once per hit and never falls below the old all-floor result', () => {
-  for (let x = 0; x <= 40; x += 0.1) {
-    assert.ok(taggedBonusFloor(x, 1.25) >= Math.floor(x * 1.25), `x=${x}`);
-    assert.equal(taggedBonusFloor(x, 1), Math.floor(x));
-  }
+test('the tagged bonus rounds up once per hit and never falls below the old all-floor result', () =>
+{
+    for (let x = 0; x <= 40; x += 0.1)
+    {
+        assert.ok(taggedBonusFloor(x, 1.25) >= Math.floor(x * 1.25), `x=${x}`);
+        assert.equal(taggedBonusFloor(x, 1), Math.floor(x));
+    }
 });
