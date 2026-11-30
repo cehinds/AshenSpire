@@ -1,6 +1,6 @@
 // tests/checkers/testsNameNoCards.mjs — no test file names a real card by its id.
 // Cards change in Score Studio; a test that names one breaks on the next save. Old files are
-// listed in the allowlist, which may only shrink: a stale id fails, and so does growth past the
+// listed in the allowlist, which may only shrink: a stale id fails, and its size must equal the
 // suite's ceiling.
 
 import { execFileSync } from 'node:child_process';
@@ -148,7 +148,8 @@ function staleResult(
     );
 }
 
-// The allowlist may not grow: its file and id counts stay at or below the ceiling the suite sets.
+// The allowlist size must equal the suite's ceiling: growth fails, and so does room left by a
+// removal until the ceiling is lowered to match.
 function sizeResult(allowlist, ceiling)
 {
     const lists = Object.values(allowlist);
@@ -156,9 +157,9 @@ function sizeResult(allowlist, ceiling)
     const ids = lists.flat().length;
     return result(
         SIZE_NAME,
-        files <= ceiling.files && ids <= ceiling.ids,
-        `allowlist holds ${files} files and ${ids} ids, over the ceiling of ${ceiling.files} and `
-            + `${ceiling.ids}; use a fixture card instead of listing a real one`,
+        files === ceiling.files && ids === ceiling.ids,
+        `allowlist holds ${files} files and ${ids} ids; allowlistCeiling is ${ceiling.files} and `
+            + `${ceiling.ids}. Lower the ceiling after a removal; never list a new real card`,
     );
 }
 

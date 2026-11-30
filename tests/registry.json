@@ -570,7 +570,7 @@
       "criteria": {}
     },
     "testsNameNoCards": {
-      "$note": "No test file names a real card by its id (quoted or as an object key), so a Score Studio card edit cannot break a test. Files that still do are listed in the allowlist; it may only shrink, and allowlistCeiling is its size today. Lower the ceiling when entries go; new tests use fixture cards from test JSON.",
+      "$note": "No test file names a real card by its id (quoted or as an object key), so a Score Studio card edit cannot break a test. Files that still do are listed in the allowlist; it may only shrink, and allowlistCeiling must equal its size. Lower the ceiling with each removal; new tests use fixture cards from test JSON.",
       "check": "testsNameNoCards",
       "category": "cards",
       "lane": "core",
