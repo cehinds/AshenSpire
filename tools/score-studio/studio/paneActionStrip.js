@@ -204,7 +204,8 @@ export class PaneStrip
         ));
         if (reopenId)
         {
-            this.#strip.querySelector(`#${this.#table.strip.idPrefix}${reopenId}`)?.click();
+            const triggerId = `${this.#table.strip.idPrefix}${reopenId}`;
+            this.#strip.querySelector(`[id="${triggerId}"]`)?.click();
         }
     }
 }
