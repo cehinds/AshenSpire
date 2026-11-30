@@ -1,18 +1,17 @@
-// A card or move shows its Block break only while the break applies (owner, 2026-11-29): with the
-// Block-break gate closed, the face drops the {breakBlock} sentence and the effect drops its break.
+// A card or move shows its Block break only while the break applies.
+// With the Block-break gate closed, the face drops the break sentence and the effect drops its break.
+import { balance } from '../content/balance.js';
 import { BlockBreakBonusActive } from './combatMechanics.js';
 
-const BREAK_FIELDS = Object.freeze([
-    'breakBlock',
-    'blockBreak',
-]);
-const BREAK_TOKEN = '{breakBlock}';
-const SENTENCE_END = '.';
-const BREAK_SENTENCE = /[^.]*\{breakBlock\}[^.]*\.?\s*/g;
+const breakFaceRules = balance.blockBreakFace;
+const breakSentencePattern = new RegExp(
+    breakFaceRules.sentencePattern,
+    breakFaceRules.sentenceFlags,
+);
 
 function carriesBreak(effect)
 {
-    return BREAK_FIELDS.some(field => effect?.[field] != null);
+    return breakFaceRules.fields.some(field => effect?.[field] != null);
 }
 
 function withoutBreak(effect)
@@ -21,25 +20,30 @@ function withoutBreak(effect)
     {
         return effect;
     }
-    const kept = { ...effect };
-    for (const field of BREAK_FIELDS)
+    const effectWithoutBreak = { ...effect };
+    for (const field of breakFaceRules.fields)
     {
-        delete kept[field];
+        delete effectWithoutBreak[field];
     }
-    return kept;
+    return effectWithoutBreak;
 }
 
 // "Break {breakBlock} Block. Deal {damage} damage." reads "Deal {damage} damage."
 function withoutBreakSentence(text)
 {
-    if (typeof text !== 'string' || !text.includes(BREAK_TOKEN))
+    if (typeof text !== 'string' || !text.includes(breakFaceRules.token))
     {
         return text;
     }
-    const trimmed = text.replace(BREAK_SENTENCE, '').trim();
-    return trimmed && !trimmed.endsWith(SENTENCE_END) && text.trim().endsWith(SENTENCE_END)
-        ? `${trimmed}${SENTENCE_END}`
-        : trimmed;
+    const sentenceEnd = breakFaceRules.sentenceEnd;
+    const remainingText = text.replace(breakSentencePattern, '').trim();
+    const sourceEndedSentence = text.trim().endsWith(sentenceEnd);
+    const needsSentenceEnd = remainingText
+        && !remainingText.endsWith(sentenceEnd)
+        && sourceEndedSentence;
+    return needsSentenceEnd
+        ? `${remainingText}${sentenceEnd}`
+        : remainingText;
 }
 
 function withoutBreakLines(lines)
@@ -65,34 +69,35 @@ function withoutBreakFace(block)
     {
         return block;
     }
-    const gated = { ...block };
+    const gatedBlock = { ...block };
     if (Array.isArray(block.effects))
     {
-        gated.effects = block.effects.map(withoutBreak);
+        gatedBlock.effects = block.effects.map(withoutBreak);
     }
     if (block.textTemplate !== undefined)
     {
-        gated.textTemplate = withoutBreakSentence(block.textTemplate);
+        gatedBlock.textTemplate = withoutBreakSentence(block.textTemplate);
     }
     if (block.faceTemplate)
     {
-        gated.faceTemplate = withoutBreakLines(block.faceTemplate);
+        gatedBlock.faceTemplate = withoutBreakLines(block.faceTemplate);
     }
-    return gated;
+    return gatedBlock;
 }
 
 /** The definition as the current rules show it: unchanged while the Block break applies. */
 export function GateBlockBreakFace(definition, context)
 {
-    const breaks = blockCarriesBreak(definition) || blockCarriesBreak(definition?.upgrade);
-    if (!breaks || BlockBreakBonusActive(context))
+    const upgradeCarriesBreak = blockCarriesBreak(definition?.upgrade);
+    const carriesAnyBreak = blockCarriesBreak(definition) || upgradeCarriesBreak;
+    if (!carriesAnyBreak || BlockBreakBonusActive(context))
     {
         return definition;
     }
-    const gated = withoutBreakFace(definition);
+    const gatedDefinition = withoutBreakFace(definition);
     if (definition.upgrade)
     {
-        gated.upgrade = withoutBreakFace(definition.upgrade);
+        gatedDefinition.upgrade = withoutBreakFace(definition.upgrade);
     }
-    return gated;
+    return gatedDefinition;
 }

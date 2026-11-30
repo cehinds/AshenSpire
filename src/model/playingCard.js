@@ -108,6 +108,9 @@ import { fixCoreRules } from './fixCoreRulesCache.js';
 import { EffectFaceScale, StatusFaceWord, StatusHasFace } from './features/statusFace.js';
 
 const freeze = (value) => Object.freeze(value);
+// The rule-set versions a legacy definition is expanded under.
+const COMBAT_EXPANSION_V2 = 2;
+const REACTION_RULES_V2 = 2;
 const HOSTILE_HP_LOSS = Object.freeze({
     enemy: 'Target loses',
     allEnemies: 'All enemies lose',
@@ -1385,35 +1388,39 @@ export function playingCardDefinition(
     { preview = null, definition = null, rules = null } = {},
 )
 {
-    const faceContext = rules?.gameProfile ? rules : registries;
-    const resolved = preview?.resolvedDefinition;
-    if (resolved)
+    const faceContext = rules?.gameProfile
+        ? rules
+        : registries;
+    const resolvedDefinition = preview?.resolvedDefinition;
+    if (resolvedDefinition)
     {
-        return GateBlockBreakFace(resolved, faceContext);
+        return GateBlockBreakFace(resolvedDefinition, faceContext);
     }
     if (definition)
     {
         return GateBlockBreakFace(definition, faceContext);
     }
-    const configured = projectGameCard(faceContext, ref);
-    if (configured)
+    const configuredDefinition = projectGameCard(faceContext, ref);
+    if (configuredDefinition)
     {
-        return configured;
+        return configuredDefinition;
     }
-    return GateBlockBreakFace(legacyPlayingCardDefinition(registries, ref, rules), faceContext);
+    const legacyDefinition = legacyPlayingCardDefinition(registries, ref, rules);
+    return GateBlockBreakFace(legacyDefinition, faceContext);
 }
 
-function legacyPlayingCardDefinition(registries, ref, rules)
+function legacyPlayingCardDefinition(registries, cardRef, rules)
 {
-    const def = rules?.breakMeterVersion == null
-        ? RegistryModel.resolveCard(registries, ref, undefined, rules || registries)
-        : RegistryModel.resolveCard(registries, ref, rules.breakMeterVersion, rules || registries);
-    if (rules?.combatExpansionVersion !== 2)
+    const ruleContext = rules || registries;
+    const resolvedDefinition = rules?.breakMeterVersion == null
+        ? RegistryModel.resolveCard(registries, cardRef, undefined, ruleContext)
+        : RegistryModel.resolveCard(registries, cardRef, rules.breakMeterVersion, ruleContext);
+    if (rules?.combatExpansionVersion !== COMBAT_EXPANSION_V2)
     {
-        return def;
+        return resolvedDefinition;
     }
-    const expanded = applyCombatExpansionCard(def);
-    return rules.reactionRulesVersion === 2
+    const expanded = applyCombatExpansionCard(resolvedDefinition);
+    return rules.reactionRulesVersion === REACTION_RULES_V2
         ? applyCardTraits(expanded, rules.reactionRules)
         : expanded;
 }
