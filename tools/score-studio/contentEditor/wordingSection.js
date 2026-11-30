@@ -1,27 +1,17 @@
-// A Wording section of the Game content tab: every row of its file or folder of files, grouped by
-// key, edited in place and saved through the same store, save queue and check as other sections.
-import { LoadExtendedConfig } from './contentConfig.js';
+// The Wording section of the Game content tab: every uiStrings row, grouped by key, edited in
+// place and saved through the same store, save queue and check as every other section.
+import { ParseCsvTable } from './csvText.js';
 import { El } from './dom.js';
 import { WordingForm } from './wordingForm.js';
 import { WordingList } from './wordingList.js';
 import { WordingTable } from './wordingModel.js';
 
 const STYLESHEET_REL = 'stylesheet';
-const NO_COLUMNS = [];
 
-// One table of every file's rows; the row arrays are shared, so an edit reaches its own file.
-function joinTables(tables)
+async function fetchConfig(fileName)
 {
-    return {
-        columns: tables[0]?.columns ?? NO_COLUMNS,
-        rows: tables.flatMap((table) => table.rows),
-    };
-}
-
-function sameTexts(first, second)
-{
-    const sameLength = first?.length === second.length;
-    return sameLength && first.every((text, index) => text === second[index]);
+    const response = await fetch(new URL(`./${fileName}`, import.meta.url));
+    return response.json();
 }
 
 function loadStylesheet(fileName)
@@ -37,7 +27,7 @@ function loadStylesheet(fileName)
 
 export class WordingSection
 {
-    // Takes the same options as ContentSection; `config.config` names wording.json or a variant.
+    // Takes the same options as ContentSection; `config.config` names wording.json.
     constructor({
         config,
         store,
@@ -70,7 +60,7 @@ export class WordingSection
         {
             return;
         }
-        this.wording = await LoadExtendedConfig(this.section.config);
+        this.wording = await fetchConfig(this.section.config);
         loadStylesheet(this.wording.stylesheet);
         this.list = new WordingList({
             host: this.panes.list,
@@ -83,51 +73,18 @@ export class WordingSection
     async Load()
     {
         await this.LoadConfig();
-        this.files = await this.SourceFiles();
-        const codec = this.wording.codec;
-        const [tables, usage] = await Promise.all([
-            Promise.all(this.files.map((file) => this.store.Load(file, codec))),
+        const [value, usage] = await Promise.all([
+            this.store.Load(this.section.file),
             this.ReadUsage(),
         ]);
-        this.MapRowFiles(tables);
         return {
-            value: joinTables(tables),
+            value,
             ...usage,
         };
     }
 
-    // The section's one file, or every file in its folder.
-    async SourceFiles()
-    {
-        const { file, folder } = this.section;
-        if (file)
-        {
-            return [file];
-        }
-        return this.store.FolderFiles(folder);
-    }
-
-    // Which file holds each row id, so an edit marks that file changed.
-    MapRowFiles(tables)
-    {
-        this.fileOf = new Map();
-        tables.forEach((table, index) =>
-        {
-            const idColumn = table.columns.indexOf(this.wording.columns.id);
-            for (const cells of table.rows)
-            {
-                this.fileOf.set(cells[idColumn], this.files[index]);
-            }
-        });
-    }
-
-    // A config with `usage: false` has no code scan to read.
     async ReadUsage()
     {
-        if (this.wording.usage === false)
-        {
-            return {};
-        }
         try
         {
             return { usage: await this.store.api.ReadStringUsage() };
@@ -167,13 +124,11 @@ export class WordingSection
     // The table as last read from or saved to disk, to tell edited cells from loaded ones.
     BaseTable()
     {
-        const opened = this.files.map((file) => this.store.File(file, this.wording.codec));
-        const savedTexts = opened.map((file) => file.text);
-        if (!sameTexts(this.baseTexts, savedTexts))
+        const savedText = this.store.File(this.section.file).text;
+        if (savedText !== this.baseText)
         {
-            this.baseTexts = savedTexts;
-            const tables = opened.map((file) => file.codec.Parse(file.text));
-            this.base = new WordingTable(joinTables(tables), this.wording);
+            this.baseText = savedText;
+            this.base = new WordingTable(ParseCsvTable(savedText), this.wording);
         }
         return this.base;
     }
@@ -263,7 +218,7 @@ export class WordingSection
             form,
             text,
         );
-        this.store.MarkChanged(this.fileOf.get(this.selectedId), this.wording.codec);
+        this.store.MarkChanged(this.section.file);
         this.flagged = this.FlaggedIds();
         this.form.Refresh();
         this.RenderList();
