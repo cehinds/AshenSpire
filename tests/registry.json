@@ -17936,7 +17936,9 @@
       "tests": {
         "the Score Studio module manifest names distinct files that exist": true,
         "every source contract has an id, a pattern, a reason and one bound": true,
-        "score studio source contract: ${contract.id}": true
+        "score studio source contract: ${contract.id}": true,
+        "every table contract names a file, its rows, a match, a field, a value and a reason": true,
+        "score studio table contract: ${contract.id}": true
       }
     },
     "tests/score-studio-studio-save.test.mjs": {
