@@ -24,13 +24,14 @@ import { combatLogEntries } from '../src/model/combatLog.js';
 import { mechanics } from '../src/framework/data/mechanics.js';
 import { ReactionCarrierProfile } from './helpers/reaction-carriers.mjs';
 import { WithWorkedCounterHit } from './helpers/mech-b.mjs';
+import { MANEUVERS_ON_MODULES, CORE_MANEUVERS_ON_AUTHOR } from './helpers/maneuvers-on.mjs';
 
 // Pins this file's SPEC worked examples (a Counter, Poise or Smash rule): every damage scale is 1
 // (owner ruling 2026-11-28); the fights answer an 8-damage Slash so the stack share stays above 0.
 const profile = resolveGameProfile({
   formatVersion: 1,
   core: 'ashen.core@2.0.0',
-  modules: {},
+  modules: { ...MANEUVERS_ON_MODULES },
 });
 const WORKED_ATTACK_DAMAGE = 8;
 function workedSoldier(row)
@@ -49,7 +50,7 @@ function registriesFor(gameProfile)
 }
 const reg = registriesFor(profile);
 // The per-root stacking fights answer with Defend as a Reaction card (tests/fixtures/reaction-carriers.json).
-const carrierReg = registriesFor(ReactionCarrierProfile());
+const carrierReg = registriesFor(ReactionCarrierProfile(CORE_MANEUVERS_ON_AUTHOR));
 function live(registries = reg) {
   const run = createRunState({ registries, classId: 'reaver', seed: 511, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });
   const combat = createRunCombat({ registries, run, rng: createRng(511), enemyIds: ['wanderingSoldier'] });
