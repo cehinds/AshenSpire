@@ -44,6 +44,7 @@ export class StanceRulesSection extends ContentSection
 
     async Load()
     {
+        this.pickedIds.clear();
         if (!this.rulesConfig)
         {
             this.rulesConfig = await fetchJson(new URL(`./${CONFIG_FILE}`, import.meta.url));
@@ -67,12 +68,6 @@ export class StanceRulesSection extends ContentSection
             onChange: () => this.Render(),
         });
         return super.Load();
-    }
-
-    Leave()
-    {
-        this.pickedIds.clear();
-        super.Leave();
     }
 
     get words()

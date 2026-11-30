@@ -405,3 +405,45 @@ body.studio-body .ce-impact-more { color: var(--st-muted); }
   body.studio-body .ce-row:has(> .ce-wording) > .ce-fixed-key { flex-basis: 96px; }
   body.studio-body .ce-map-group { padding-left: var(--studio-gap-1); }
 }
+
+/* Game rules inside the Customize pane: Studio's own pane layout instead of the tab's. */
+body.studio-body #studio-customization-pane .content-editor { overflow: visible; }
+body.studio-body #studio-customization-pane .ce-toolbar {
+  flex-wrap: wrap;
+  padding: 10px 12px;
+}
+body.studio-body #studio-customization-pane .ce-section-select {
+  flex: 1 1 60%;
+  min-width: 0;
+  height: var(--studio-control-h, 32px);
+  background: var(--st-surface-2);
+  color: var(--st-text);
+  border: 1px solid var(--st-border);
+  border-radius: var(--studio-radius, 4px);
+}
+body.studio-body #studio-customization-pane .ce-toolbar .s-btn:first-of-type { margin-left: auto; }
+body.studio-body #studio-customization-pane .ce-status { flex: 1 1 100%; order: 5; }
+body.studio-body #studio-customization-pane .ce-body { flex-direction: column; overflow: visible; }
+body.studio-body #studio-customization-pane .ce-list-pane {
+  width: auto;
+  border-right: 0;
+  border-bottom: 1px solid var(--st-border);
+}
+body.studio-body #studio-customization-pane .ce-search {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--studio-gap-2));
+  height: var(--studio-control-h, 32px);
+  background: var(--st-surface-2);
+  color: var(--st-text);
+  border: 1px solid var(--st-border);
+  border-radius: var(--studio-radius, 4px);
+  padding: 0 8px;
+}
+body.studio-body #studio-customization-pane .ce-list { flex: none; max-height: 9rem; }
+/* A section with one file goes straight to its editor: no list, no search. */
+body.studio-body #studio-customization-pane .ce-list-pane:has(.ce-list > .ce-entry:only-child) { display: none; }
+body.studio-body #studio-customization-pane .ce-form-pane { display: flex; flex-direction: column; overflow: visible; }
+body.studio-body #studio-customization-pane .ce-impact { order: 9; width: auto; margin: var(--studio-gap-2); }
+body.studio-body #studio-customization-pane .ce-form-row { flex-direction: column; align-items: stretch; }
+body.studio-body #studio-customization-pane .ce-used { position: static; width: auto; }

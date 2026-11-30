@@ -89,7 +89,7 @@
     "meta": "sr-meta",
     "check": "sr-check",
     "remove": "sr-remove",
-    "button": "ce-button",
+    "button": "s-btn s-btn-sm",
     "summary": "sr-summary",
     "problem": "sr-problem",
     "dialog": "sr-dialog",
