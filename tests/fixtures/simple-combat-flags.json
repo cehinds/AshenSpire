@@ -117,8 +117,9 @@
     }
   },
   "pinnedPreparedSpellProbe": {
-    "$note": "The same spell pinned by Score Studio (manaAsWritten): Prepared still cuts its SP, and its MP stays as written.",
+    "$note": "The same spell pinned by Score Studio (manaAsWritten), in a fight with the manaRuleId spell cost rule switched on: Prepared still cuts its SP, and its MP stays as written.",
     "cardId": "starShower",
+    "manaRuleId": "manaSurcharge",
     "price": {
       "stamina": 2,
       "mana": 2

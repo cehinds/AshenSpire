@@ -16,9 +16,38 @@ const MANA_AS_WRITTEN = {
   manaAsWritten: true,
 };
 
-function preparedPrice(registries, probe = SPELL_PROBE, authored = {})
+function leaveRules()
+{
+}
+
+// The fight's own rule snapshot with one spell cost rule switched on.
+function switchOnRule(ruleId)
+{
+  return (combat) =>
+  {
+    const spellCosts = combat.fixCoreRules.spellCosts;
+    const rules = spellCosts.rules.map((rule) =>
+      rule.id === ruleId
+        ? {
+          ...rule,
+          enabled: true,
+        }
+        : rule
+    );
+    combat.fixCoreRules = {
+      ...combat.fixCoreRules,
+      spellCosts: {
+        ...spellCosts,
+        rules,
+      },
+    };
+  };
+}
+
+function preparedPrice(registries, probe = SPELL_PROBE, authored = {}, adjustRules = leaveRules)
 {
   const combat = SimpleCombatFight(registries);
+  adjustRules(combat);
   const definition = {
     ...registries.cards.get(probe.cardId),
     ...authored,
@@ -47,7 +76,12 @@ test('stances.sameStanceDiscount off: Prepared spell pays full SP', () =>
 
 test('a manaAsWritten spell in Prepared still gets the SP cut and keeps its written MP', () =>
 {
-  const price = preparedPrice(SimpleCombatRegistries(), PINNED_PROBE, MANA_AS_WRITTEN);
+  const price = preparedPrice(
+    SimpleCombatRegistries(),
+    PINNED_PROBE,
+    MANA_AS_WRITTEN,
+    switchOnRule(PINNED_PROBE.manaRuleId),
+  );
   assert.ok(price.stamina < PINNED_PROBE.price.stamina, 'Prepared spell costs less SP');
   assert.equal(price.mana, PINNED_PROBE.price.mana);
 });
