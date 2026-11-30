@@ -1,4 +1,5 @@
 import { StudioText } from './studioText.js';
+import paneTable from './studio/paneActions.json' with { type: 'json' };
 
 // One customization pane and one copy of every form. Switching galleries or
 // docking reparents live DOM nodes, preserving inputs, listeners and selection.
@@ -201,6 +202,18 @@ function toggleText(isPaneToggle, docked)
     return docked
         ? StudioText('editorDock.pane.undockEditor')
         : StudioText('editorDock.pane.dockEditor');
+}
+
+// The pane's toggle is an icon: the glyph shows, the Undock or Dock word is its title and label.
+function paintPaneToggle(node, docked)
+{
+    const word = toggleText(true, docked);
+    const glyph = docked
+        ? paneTable.dockToggle.undockGlyph
+        : paneTable.dockToggle.dockGlyph;
+    node.textContent = glyph;
+    node.title = word;
+    node.setAttribute('aria-label', word);
 }
 
 function renderFilterNotePart(doc, text)
@@ -714,7 +727,11 @@ export function initCardEditorDock(ctx)
             openModal();
         }
     };
-    const paneToggle = button(StudioText('editorDock.pane.undock'), toggle);
+    const paneToggle = button(
+        paneTable.dockToggle.undockGlyph,
+        toggle,
+        paneTable.dockToggle.buttonClass,
+    );
     paneToggle.id = DockId.DockToggle;
     toggles.push(paneToggle);
     const backToDeck = button(
@@ -1275,6 +1292,7 @@ export function initCardEditorDock(ctx)
             node.textContent = toggleText(node === paneToggle, docked);
             node.setAttribute('aria-pressed', String(docked));
         }
+        paintPaneToggle(paneToggle, docked);
     }
     select.addEventListener('change', () => setView(select.value));
     dialog.addEventListener('cancel', event =>

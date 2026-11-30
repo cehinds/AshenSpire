@@ -535,3 +535,15 @@ test(
     assert.equal(note.hidden, true);
   }),
 );
+
+test('the pane toggle is an icon whose title and label say Undock or Dock and still toggles', () => withKitDom(dom => {
+  const { api, doc } = fixture(dom);
+  const toggle = doc.getElementById('customization-dock-toggle');
+  assert.equal(toggle.title, StudioText('editorDock.pane.undock'));
+  assert.equal(toggle.getAttribute('aria-label'), StudioText('editorDock.pane.undock'));
+  assert.notEqual(toggle.textContent, StudioText('editorDock.pane.undock'));
+  toggle.click();
+  assert.equal(api.isDocked(), false);
+  assert.equal(toggle.title, StudioText('editorDock.pane.dock'));
+  assert.equal(toggle.getAttribute('aria-label'), StudioText('editorDock.pane.dock'));
+}));

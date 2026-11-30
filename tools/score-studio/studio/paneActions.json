@@ -1,0 +1,9 @@
+{
+  "$note": "The customization pane header's icon controls. dockToggle is the Undock/Dock icon at the right end of the header row; its hover title and aria-label are the pane.undock and pane.dock words.",
+  "dockToggle": {
+    "$note": "Glyph shown while the pane is docked (Undock) and while it is floating (Dock).",
+    "buttonClass": "s-btn s-btn-sm pane-icon-button",
+    "undockGlyph": "⇱",
+    "dockGlyph": "⇲"
+  }
+}

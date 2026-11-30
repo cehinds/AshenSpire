@@ -351,3 +351,4 @@ body.studio-body .customization-card-save.s-btn:disabled {
   opacity: 0.6;
   cursor: default;
 }
+body.studio-body .customization-toolbar .pane-icon-button { margin-left: auto; min-width: 28px; padding: 2px 6px; line-height: 1; }
