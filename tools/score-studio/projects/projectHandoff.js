@@ -39,6 +39,22 @@ function tryRemove(storage, key)
     }
 }
 
+/** Writes the draft and reads it back without touching an older one on failure; true when held. */
+export function TryWriteReloadDraft({
+    storage,
+    keys,
+    draft,
+})
+{
+    if (!tryWrite(storage, keys.draft, JSON.stringify(draft)))
+    {
+        return false;
+    }
+    tryRemove(storage, HandoffMarkerKey(keys.scope));
+    tryRemove(storage, cleanKey(keys.scope));
+    return true;
+}
+
 /**
  * Writes the draft and reads it back; true when it holds. On failure the stale draft is dropped
  * and the marker names the project, so boot restores that project's saved snapshot.
@@ -85,8 +101,8 @@ export function ClearDraftAsClean(storage, keys)
 /**
  * At boot, before the draft restores: when the marker names the open project, or a saved
  * project has no draft it did not clear on purpose, its stored snapshot is the draft,
- * applied in memory. Storage is not written, so a snapshot too big for it still restores; the marker stays
- * until a draft write succeeds. Null when there is nothing to apply.
+ * applied in memory. Storage is not written, so a snapshot too big for it still restores;
+ * the marker stays until a draft write succeeds. Null when there is nothing to apply.
  */
 function handoffTarget(storage, keys, activeId, defaultId)
 {

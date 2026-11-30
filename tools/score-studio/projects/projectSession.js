@@ -12,7 +12,7 @@ import {
     SnapshotSignature,
 } from './projectFormat.js';
 import { ProjectBackendKind } from './projectBackends.js';
-import { WriteReloadHandoff } from './projectHandoff.js';
+import { TryWriteReloadDraft, WriteReloadHandoff } from './projectHandoff.js';
 import { StableJson } from '../studioSaveFiles.js';
 import { StudioSaveResult } from '../studioSave.js';
 import { StudioText } from '../studioText.js';
@@ -37,6 +37,15 @@ export const SwitchChoice = Object.freeze({
 function toastText(key, tokens)
 {
     return StudioText(`projects.toast.${key}`, tokens);
+}
+
+// The saved decks as text, so later edits to the live arrays cannot change the baseline.
+function savedDecksJsonOf(record)
+{
+    const savedDecks = record.snapshot?.customDecks;
+    return savedDecks
+        ? StableJson(savedDecks)
+        : null;
 }
 
 export class ProjectSession
@@ -280,44 +289,72 @@ export class ProjectSession
         });
     }
 
-    // The handoff is written before the store resolves, so an autosave made meanwhile stays newest.
+    // The draft is written before the store resolves, so an autosave made meanwhile stays newest.
+    // A draft that will not write is only dropped for the marker once the store has the save.
     async #storeLive()
     {
         const record = this.#liveRecord();
-        this.#writeReloadHandoff(record.snapshot);
+        const decksJson = savedDecksJsonOf(record);
+        const draftWritten = this.#writeReloadDraft(record.snapshot);
         const stored = await this.#deps.store.Save(record);
-        this.#adopt(stored);
+        this.#adopt(stored, decksJson);
+        if (!draftWritten)
+        {
+            this.#writeReloadHandoff(stored.snapshot);
+        }
         this.#deps.onSaved?.();
     }
 
+    // The game project on autosave keeps its game-file flow, so it needs no reload draft.
+    #needsReloadDraft()
+    {
+        return !(this.IsDefault() && this.#deps.isAutosaveOn());
+    }
+
+    #reloadDraft(snapshot)
+    {
+        return {
+            ...snapshot,
+            studioSaveRevision: this.#deps.revision(),
+        };
+    }
+
+    // True when the draft a reload restores from now holds the snapshot, or none is needed.
+    #writeReloadDraft(snapshot)
+    {
+        if (!this.#needsReloadDraft())
+        {
+            return true;
+        }
+        return TryWriteReloadDraft({
+            storage: this.#deps.storage,
+            keys: this.#deps.keys,
+            draft: this.#reloadDraft(snapshot),
+        });
+    }
+
     // The draft a reload restores from must hold what was just saved, even with autosave on.
-    // The game project on autosave keeps its game-file flow.
     #writeReloadHandoff(snapshot)
     {
-        if (this.IsDefault() && this.#deps.isAutosaveOn())
+        if (!this.#needsReloadDraft())
         {
             return;
         }
         WriteReloadHandoff({
             storage: this.#deps.storage,
             keys: this.#deps.keys,
-            draft: {
-                ...snapshot,
-                studioSaveRevision: this.#deps.revision(),
-            },
+            draft: this.#reloadDraft(snapshot),
             projectId: this.Id,
         });
     }
 
     // The saved decks are kept as text: the live state can hold the same arrays and change them.
-    #adopt(record)
+    // A save passes the deck text it captured before awaiting the store.
+    #adopt(record, decksJson = savedDecksJsonOf(record))
     {
         this.#record = record;
         this.#baseline = record.signature;
-        const savedDecks = record.snapshot?.customDecks;
-        this.#savedDecksJson = savedDecks
-            ? StableJson(savedDecks)
-            : null;
+        this.#savedDecksJson = decksJson;
     }
 
     /**

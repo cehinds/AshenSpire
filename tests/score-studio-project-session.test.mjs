@@ -650,6 +650,61 @@ test('an autosave made while a slow project Save runs stays the draft', async ()
     assert.deepEqual(JSON.parse(storage.getItem(draftKey)).removedCardIds, ['core.newer']);
 });
 
+test('a Save whose draft and store both fail keeps the older draft and sets no marker', async () =>
+{
+    const { session, page, storage } = await openedProject();
+    storage.setItem(draftKey, JSON.stringify({ removedCardIds: ['core.autosaved'] }));
+    const realSetItem = storage.setItem.bind(storage);
+    storage.setItem = (key, value) =>
+    {
+        if (key === draftKey)
+        {
+            throw new Error('quota');
+        }
+        realSetItem(key, value);
+    };
+    session.store.Save = async () =>
+    {
+        throw new Error('offline');
+    };
+    page.snapshot = {
+        ...fixture.snapshot,
+        removedCardIds: ['core.saved'],
+    };
+    await session.Save().catch(() => null);
+    assert.deepEqual(JSON.parse(storage.getItem(draftKey)).removedCardIds, ['core.autosaved']);
+    assert.equal(storage.getItem(markerKeyOf('')), null);
+});
+
+test('a deck added while a slow Save runs still counts as unsaved', async () =>
+{
+    const { session, page } = await openedProject();
+    const realSave = session.store.Save.bind(session.store);
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    session.store.Save = async (record) =>
+    {
+        const stored = await realSave(record);
+        await gate;
+        return stored;
+    };
+    const decks = [];
+    page.decks = decks;
+    page.snapshot = {
+        ...fixture.snapshot,
+        customDecks: decks,
+    };
+    const saving = session.Save();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    decks.push({
+        id: 'deck.new',
+        cards: [],
+    });
+    release();
+    await saving;
+    assert.equal(session.HasUnsavedDecks(), true);
+});
+
 function markerKeyOf(scope)
 {
     return HandoffMarkerKey(scope);
