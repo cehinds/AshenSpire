@@ -1,0 +1,284 @@
+{
+  "$note": "Score Studio projects, phone run.",
+  "request": "I wish there was a way I could click file and new project and start fresh or file load project and load other ones",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "file menu has project commands",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-file"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "File > New project",
+          "selector": "#menu-project-new"
+        },
+        {
+          "kind": "visible",
+          "label": "File > Load project",
+          "selector": "#menu-project-load"
+        },
+        {
+          "kind": "visible",
+          "label": "File > Export project",
+          "selector": "#menu-project-export"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "Export to the game shows for the game's own project",
+          "selector": "#menu-project-export-game"
+        }
+      ]
+    },
+    {
+      "name": "new empty project starts fresh",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-file"
+        },
+        {
+          "click": "#menu-project-new"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog.project-dialog input[name=name]",
+            "text": "QA Fresh"
+          }
+        },
+        {
+          "click": "dialog.project-dialog input[name=template][value=empty]"
+        },
+        {
+          "click": "dialog.project-dialog button[value=create]"
+        },
+        {
+          "wait": {
+            "ms": 6000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The fresh project has no game cards in the gallery",
+          "selector": ".studio-card-tile[data-card-id^=\"core.\"]",
+          "eq": 0
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The old cards are still there",
+          "selector": ".studio-card-tile[data-card-id=\"core.acidSplash\"]",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "name": "load project lists projects",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-file"
+        },
+        {
+          "click": "#menu-project-new"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog.project-dialog input[name=name]",
+            "text": "QA Fresh"
+          }
+        },
+        {
+          "click": "dialog.project-dialog input[name=template][value=empty]"
+        },
+        {
+          "click": "dialog.project-dialog button[value=create]"
+        },
+        {
+          "wait": {
+            "ms": 6000
+          }
+        },
+        {
+          "click": "#menu-file"
+        },
+        {
+          "click": "#menu-project-load"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The Load dialog lists the game project and the new one",
+          "selector": "dialog.project-dialog[open] .project-row[data-project-id]",
+          "min": 2
+        },
+        {
+          "kind": "count",
+          "label": "The open project is marked",
+          "selector": ".project-row.is-current",
+          "eq": 1
+        },
+        {
+          "kind": "within",
+          "label": "The Load dialog fits the screen",
+          "selector": "dialog.project-dialog[open]",
+          "container": "body"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The dialog is empty",
+          "selector": "dialog.project-dialog[open] .project-row",
+          "max": 0
+        }
+      ]
+    },
+    {
+      "name": "switching back to the game project",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-file"
+        },
+        {
+          "click": "#menu-project-new"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog.project-dialog input[name=name]",
+            "text": "QA Fresh"
+          }
+        },
+        {
+          "click": "dialog.project-dialog input[name=template][value=empty]"
+        },
+        {
+          "click": "dialog.project-dialog button[value=create]"
+        },
+        {
+          "wait": {
+            "ms": 6000
+          }
+        },
+        {
+          "click": "#menu-file"
+        },
+        {
+          "click": "#menu-project-load"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        },
+        {
+          "click": "dialog.project-dialog[open] .project-row[data-project-id=\"default\"]"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The game cards are back after switching to the game project",
+          "selector": ".studio-card-tile[data-card-id=\"core.acidSplash\"]",
+          "eq": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Still in the empty project",
+          "selector": ".studio-card-tile[data-card-id^=\"core.\"]",
+          "max": 0
+        }
+      ]
+    }
+  ]
+}
