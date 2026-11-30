@@ -34,4 +34,8 @@ contextBridge.exposeInMainWorld(BRIDGE_NAME, {
     setMode: Invoke('setMode'),
     copyEditsToRepo: Invoke('copyEditsToRepo'),
     openFolder: Invoke('openFolder'),
+    installUpdate: Invoke('installUpdate'),
+    restartStudio: Invoke('restartStudio'),
+    downloadInstaller: Invoke('downloadInstaller'),
+    runInstaller: Invoke('runInstaller'),
 });

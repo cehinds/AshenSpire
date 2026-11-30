@@ -65,6 +65,8 @@ function BuildSession()
         dialog,
         shell,
         restart: RestartAndReload,
+        quit: () => app.quit(),
+        emitProgress: (event) => SendToPage('updateProgress', event),
     };
 }
 

@@ -109,6 +109,7 @@
     "bundledSnapshotFolder": "snapshot",
     "snapshotDirEnv": "SCORE_STUDIO_SNAPSHOT_DIR",
     "userDataEnv": "SCORE_STUDIO_USER_DATA",
+    "installerDownloadFolder": "installer-download",
     "tempPrefix": ".incoming-",
     "mergeBackupPrefix": "workspace-backup-",
     "tarCommand": "tar",
@@ -167,7 +168,29 @@
       "chooseRepoFolder": "studio:chooseRepoFolder",
       "setMode": "studio:setMode",
       "copyEditsToRepo": "studio:copyEditsToRepo",
-      "openFolder": "studio:openFolder"
+      "openFolder": "studio:openFolder",
+      "installUpdate": "studio:installUpdate",
+      "restartStudio": "studio:restartStudio",
+      "downloadInstaller": "studio:downloadInstaller",
+      "runInstaller": "studio:runInstaller"
+    },
+    "messages": {
+      "$note": "Words the handlers return to the page; {tokens} are filled by lib/bridge.js.",
+      "unknownChannel": "Unknown channel: {channel}",
+      "unknownMode": "Unknown mode: {mode}",
+      "noFolder": "No folder chosen.",
+      "notCheckout": "That folder is not an AshenSpire checkout.",
+      "linkFirst": "Link a repo folder first.",
+      "copied": "Copied {copied} files{skipped}.",
+      "copySkipped": ", {conflicts} skipped as conflicts",
+      "installerOpening": "This build needs a newer app. The installer is opening.",
+      "installerNeeded": "This build needs a newer app than this one.",
+      "installerFailed": "The installer did not download: {error}",
+      "noInstaller": "No installer has been downloaded.",
+      "upToDate": "Up to date.",
+      "updatedTo": "Updated to {version}.",
+      "updateFailed": "The update did not install: {error}",
+      "busy": "Another change is still running."
     }
   }
 }

@@ -128,3 +128,120 @@ test('a second workspace change while one runs is refused', async () =>
     const third = await handlers.copyEditsToRepo();
     assert.doesNotMatch(third.message, /still running/);
 });
+
+const MANIFEST_COMMIT = 'b'.repeat(40);
+const BAD_ARCHIVE_SHA = 'c'.repeat(64);
+const INSTALLER_TEXT = 'installer-bytes';
+
+function FakeRelease(manifest)
+{
+    return async (url) =>
+    {
+        const isManifest = String(url).endsWith('studio-manifest.json');
+        const encoder = new TextEncoder();
+        const payload = isManifest
+            ? JSON.stringify(manifest)
+            : INSTALLER_TEXT;
+        const headers = new Map([['content-length', String(payload.length)]]);
+        const body = new ReadableStream({
+            start(controller)
+            {
+                controller.enqueue(encoder.encode(payload));
+                controller.close();
+            },
+        });
+        return { ok: true, status: 200, body, headers, json: async () => manifest };
+    };
+}
+
+function Manifest(shellVersion)
+{
+    return {
+        channel: 'dev',
+        version: '9.9.9.9',
+        commit: MANIFEST_COMMIT,
+        builtAt: '2026-01-01T00:00:00Z',
+        shellVersion,
+        snapshot: { asset: 'ScoreStudio-snapshot.tar.gz', sha256: BAD_ARCHIVE_SHA, bytes: 15 },
+    };
+}
+
+async function WithFetch(fake, task)
+{
+    const original = globalThis.fetch;
+    globalThis.fetch = fake;
+    try
+    {
+        return await task();
+    }
+    finally
+    {
+        globalThis.fetch = original;
+    }
+}
+
+test('installUpdate reports downloading then verifying and never restarts on a bad archive', async () =>
+{
+    const events = [];
+    const session = MakeSession({ emitProgress: (event) => events.push(event) });
+    const result = await WithFetch(
+        FakeRelease(Manifest(config.shellVersion)),
+        () => Handlers(session).installUpdate('dev'),
+    );
+    assert.equal(result.ok, false);
+    assert.equal(session.restarts, 0);
+    assert.deepEqual(
+        [...new Set(events.map((event) => event.stage))],
+        ['downloading', 'verifying'],
+    );
+    assert.ok(events.every((event) => event.kind === 'snapshot'));
+});
+
+test('installUpdate says shellRequired for a newer app shell instead of opening a browser', async () =>
+{
+    const opened = [];
+    const session = MakeSession({
+        shell: { openExternal: async (url) => opened.push(url) },
+    });
+    const result = await WithFetch(
+        FakeRelease(Manifest(config.shellVersion + 1)),
+        () => Handlers(session).installUpdate('dev'),
+    );
+    assert.equal(result.shellRequired, true);
+    assert.equal(result.ok, false);
+    assert.deepEqual(opened, []);
+});
+
+test('downloadInstaller saves the installer, reports progress, then runInstaller opens and quits', async () =>
+{
+    const events = [];
+    const opened = [];
+    let quits = 0;
+    const session = MakeSession({
+        emitProgress: (event) => events.push(event),
+        shell: { openPath: async (file) => { opened.push(file); return ''; } },
+        quit: () => { quits += 1; },
+    });
+    const handlers = Handlers(session);
+    const missing = await handlers.runInstaller();
+    assert.equal(missing.ok, false);
+    const downloaded = await WithFetch(
+        FakeRelease(Manifest(config.shellVersion)),
+        () => handlers.downloadInstaller('dev'),
+    );
+    assert.equal(downloaded.ok, true);
+    assert.equal(readFileSync(session.installerFile, 'utf8'), INSTALLER_TEXT);
+    assert.ok(events.length > 0 && events.every((event) => event.kind === 'installer'));
+    assert.equal(events.at(-1).receivedBytes, INSTALLER_TEXT.length);
+    const run = await handlers.runInstaller();
+    assert.equal(run.ok, true);
+    assert.deepEqual(opened, [session.installerFile]);
+    assert.equal(quits, 1);
+});
+
+test('restartStudio restarts the Studio on request', async () =>
+{
+    const session = MakeSession();
+    await Handlers(session).restartStudio();
+    assert.equal(session.restarts, 1);
+});
