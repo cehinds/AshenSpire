@@ -1,4 +1,6 @@
 import { OwnCardRank } from '../model/cardRank.js';
+// The weapon-Poise preview reads the same defence identity as the receipt (a tag under the triangle).
+import { RowBenefitStance } from '../model/stanceTriangle.js';
 import { GearManaCost, GearTypeEffectsEnabled, GearRuleTriggered } from '../model/gearEffects.js';
 import {
     QueueGearTurnGrants,
@@ -4876,7 +4878,7 @@ export function previewCard(
                         : (living.length === 1 ? living[0] : null);
                     const hitCount = Math.max(1, Math.floor(entry.hits || 1));
                     const wp = WeaponPoiseDamage(combat, p, aimedEnemy, carrier, {
-                        defending: aimedEnemy?.combatStance?.maneuver || 'neutral',
+                        defending: RowBenefitStance(aimedEnemy?.combatStance) || 'neutral',
                         rules: weaponPoiseRules,
                     });
                     if (wp.amount > 0)
@@ -4887,7 +4889,7 @@ export function previewCard(
                         entry.perTargetWeaponPoise = Object.fromEntries(reached.map(e => [
                             e.id,
                             WeaponPoiseDamage(combat, p, e, carrier, {
-                                defending: e.combatStance?.maneuver || 'neutral',
+                                defending: RowBenefitStance(e.combatStance) || 'neutral',
                                 rules: weaponPoiseRules,
                             }).amount * hitCount,
                         ]));

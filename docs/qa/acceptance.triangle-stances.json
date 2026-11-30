@@ -1,0 +1,355 @@
+{
+  "request": "turn on the triangle stances and finish step 2b",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "triangle-hand",
+      "url": "?shot=combat&shotSeed=4&shotEnemies=livingArmor&shotCards=core.strike,core.smash,core.defend,core.counter,core.sweep,base.draw",
+      "ready": ".hand .card",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Strike shows the Attack stance",
+          "selector": ".hand .card[data-card-id='core.strike'] .card-type-name",
+          "includes": "Attack"
+        },
+        {
+          "kind": "text",
+          "label": "Smash shows the Smash stance",
+          "selector": ".hand .card[data-card-id='core.smash'] .card-type-name",
+          "includes": "Smash"
+        },
+        {
+          "kind": "text",
+          "label": "Defend shows the Defend stance",
+          "selector": ".hand .card[data-card-id='core.defend'] .card-type-name",
+          "includes": "Defend"
+        },
+        {
+          "kind": "text",
+          "label": "Counter plays in the Defend stance",
+          "selector": ".hand .card[data-card-id='core.counter'] .card-type-name",
+          "includes": "Defend"
+        },
+        {
+          "kind": "visible",
+          "label": "Counter keeps its counter tag mark",
+          "selector": ".hand .card[data-card-id='core.counter'] .card-tag-icon[data-stance-tag='counter']"
+        },
+        {
+          "kind": "text",
+          "label": "Sweep plays in the Attack stance",
+          "selector": ".hand .card[data-card-id='core.sweep'] .card-type-name",
+          "includes": "Attack"
+        },
+        {
+          "kind": "visible",
+          "label": "Sweep keeps its sweep tag mark",
+          "selector": ".hand .card[data-card-id='core.sweep'] .card-tag-icon[data-stance-tag='sweep']"
+        },
+        {
+          "kind": "text",
+          "label": "Draw is a Skill (neutral)",
+          "selector": ".hand .card[data-card-id='base.draw'] .card-type-name",
+          "includes": "Skill"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator\\.vibrate",
+            "Failed to load resource",
+            "art"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Counter still shows the old Counter stance word",
+          "selector": ".hand .card[data-card-id='core.counter'] .card-type-name",
+          "includes": "Counter"
+        },
+        {
+          "kind": "text",
+          "label": "Sweep still shows the old Sweep stance word",
+          "selector": ".hand .card[data-card-id='core.sweep'] .card-type-name",
+          "includes": "Sweep"
+        },
+        {
+          "kind": "count",
+          "label": "Hand is empty",
+          "selector": ".hand .card",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "attack-beats-smash-preview",
+      "url": "?shot=combat&shotSeed=4&shotEnemies=livingArmor&shotCards=core.strike,core.smash,core.defend,core.counter,core.sweep,base.draw",
+      "ready": ".hand .card",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "wait": {
+            "ms": 1000
+          }
+        },
+        {
+          "key": "1"
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Strike aimed at the Smash enemy previews an advantage",
+          "selector": ".combatant.enemy[data-matchup='advantage']",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator\\.vibrate",
+            "Failed to load resource",
+            "art"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Strike into Smash previews a disadvantage",
+          "selector": ".combatant.enemy[data-matchup='disadvantage']",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "name": "smash-beats-defend",
+      "url": "?shot=combat&shotSeed=4&shotEnemies=pearlbackSnail&shotCards=core.strike,core.smash,core.defend,core.counter,core.sweep,base.draw",
+      "ready": ".hand .card",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "wait": {
+            "ms": 1000
+          }
+        },
+        {
+          "key": "2"
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Smash aimed at the Defend enemy previews an advantage",
+          "selector": ".combatant.enemy[data-matchup='advantage']",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator\\.vibrate",
+            "Failed to load resource",
+            "art"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Smash into Defend previews a disadvantage",
+          "selector": ".combatant.enemy[data-matchup='disadvantage']",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "name": "defend-beats-attack",
+      "url": "?shot=combat&shotSeed=4&shotEnemies=blightHound&shotCards=core.strike,core.smash,core.defend,core.counter,core.sweep,base.draw",
+      "ready": ".hand .card",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "wait": {
+            "ms": 1000
+          }
+        },
+        {
+          "key": "3"
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Defend against the Attack enemy previews an advantage",
+          "selector": ".combatant.enemy[data-matchup='advantage']",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator\\.vibrate",
+            "Failed to load resource",
+            "art"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Defend against Attack previews a disadvantage",
+          "selector": ".combatant.enemy[data-matchup='disadvantage']",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "name": "attack-loses-to-defend-unchanged",
+      "url": "?shot=combat&shotSeed=4&shotEnemies=pearlbackSnail&shotCards=core.strike,core.smash,core.defend,core.counter,core.sweep,base.draw",
+      "ready": ".hand .card",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "wait": {
+            "ms": 1000
+          }
+        },
+        {
+          "key": "1"
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Strike into the Defend enemy is neutral (the loser is unchanged)",
+          "selector": ".combatant.enemy[data-matchup='neutral']",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator\\.vibrate",
+            "Failed to load resource",
+            "art"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Strike into Defend previews an advantage",
+          "selector": ".combatant.enemy[data-matchup='advantage']",
+          "min": 1
+        },
+        {
+          "kind": "count",
+          "label": "Strike into Defend previews a disadvantage",
+          "selector": ".combatant.enemy[data-matchup='disadvantage']",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "name": "skill-is-neutral",
+      "url": "?shot=combat&shotSeed=4&shotEnemies=blightHound&shotCards=core.strike,core.smash,core.defend,core.counter,core.sweep,base.draw",
+      "ready": ".hand .card",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "wait": {
+            "ms": 1000
+          }
+        },
+        {
+          "key": "6"
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "A Skill card is neutral against the Attack enemy",
+          "selector": ".combatant.enemy[data-matchup='neutral']",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator\\.vibrate",
+            "Failed to load resource",
+            "art"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "A Skill card previews an advantage",
+          "selector": ".combatant.enemy[data-matchup='advantage']",
+          "min": 1
+        },
+        {
+          "kind": "count",
+          "label": "A Skill card previews a disadvantage",
+          "selector": ".combatant.enemy[data-matchup='disadvantage']",
+          "min": 1
+        }
+      ]
+    }
+  ]
+}

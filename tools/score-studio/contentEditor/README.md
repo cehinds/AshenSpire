@@ -78,6 +78,9 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `lineClass`: a class name added to this field's line, such as `ce-label-wraps` for a long label.
 - `alsoWrites`: dot paths that get the same value whenever this top-level field is edited.
   - The card `staminaCost` field lists `cost`, so the form edits one cost and both keys match.
+- `defaultFrom: { file, path }`: a missing key shows the value at `path` in `file` (`defaultFrom.js`).
+  - A bundle setting left out plays its module default, so the form shows that number.
+  - Nothing is written until the field is edited; a map edit then writes the whole map.
 
 ### Section options
 

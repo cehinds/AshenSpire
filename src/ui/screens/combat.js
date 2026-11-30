@@ -27,7 +27,8 @@ import { combatActionIdentity } from '../models/CombatActionIdentityModel.js';
 import { combatStatusPresentationRegistries } from '../models/CombatStatusPresentationModel.js';
 import { combatProfileFor } from '../../model/combatCardProfile.js';
 import { chooseReaction, chooseCardPlay, AUTOMATION_DEFAULTS, reactionAnswer, resolveCombatAutomation, recordManualReaction, manualReactionPicks } from '../../model/autoCombatPolicy.js';
-import { targetHudMatchup, TARGET_HUD_AURA } from '../models/TargetHudModel.js';
+import { targetHudMatchup, TARGET_HUD_AURA, IntentReadable } from '../models/TargetHudModel.js';
+import { TriangleHudMatchup } from '../models/TriangleMatchupModel.js';
 import { mountCombatTargetHud } from '../components/combatTargetHud.js';
 import { IsCurrentCombatMount, ObserveCombatMount } from '../components/combatMount.js';
 import { CreateCombatPlayback } from '../components/combatPlayback.js';
@@ -1093,16 +1094,25 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     const armed = def ? kindForCard(def) : null;
     const profile = armed ?? held ?? RESTING_PLAYER_ACTION;
     const maneuver = profile.maneuver || 'prepare';
+    // Under the stance triangle the glyph shows the armed card's stance, else the held row's.
+    const stance = { card: def, held: held && dv(combat.player)?.combatStance, subject: combat };
     const previous = player.querySelector('.player-action-intent');
     // The glyph node is built once and kept (owner, 2026-11-06): a new maneuver only switches which of its drawn
     // glyphs shows, so nothing is removed, re-created or refitted for it.
-    // W25-F: a caster's second stance icon: the elemental flux (or the plain magic mark), from the display state so it moves with the paced beats.
-    const fluxView = PlayerFluxView(ElementFluxRules(combat), dv(combat.player), inPreparedStance(dv(combat.player)));
-    if (previous) { setPlayerActionManeuver(previous, profile); SetPlayerFlux(previous, fluxView); SetPlayerAdvanced(previous, combat.player?.advanced > 0); return; }
+    // W25-F: a caster's second stance icon: the elemental flux (or the plain magic mark),
+    // from the display state so it moves with the paced beats.
+    const fluxView = PlayerFluxView(ElementFluxRules(combat), dv(combat.player), inPreparedStance(dv(combat.player), combat));
+    if (previous)
+    {
+      setPlayerActionManeuver(previous, profile, stance);
+      SetPlayerFlux(previous, fluxView);
+      SetPlayerAdvanced(previous, combat.player?.advanced > 0);
+      return;
+    }
     const action = playerActionIntent(profile, () => {
       if (selfArm) playCard(selfArm, null);
       else selectCombatant('player');
-    });
+    }, stance);
     if (action) {
       SetPlayerFlux(action, fluxView);
       SetPlayerAdvanced(action, combat.player?.advanced > 0);
@@ -1467,7 +1477,13 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
         ? { hidden: true, label: t('gameProfile.combat.unreadIntent') }
         : disp?.ents[entity.id]?.intentPreview || projectCombatIntent(combat, entity.id) : null;
       const matchupActive = role === 'enemy' && !!activeDef;
-      const matchup = matchupActive ? targetHudMatchup(action, intent, gameModule(run, 'stances')) : 'neutral';
+      // A hidden or unread intent keeps the aura neutral, so card picks cannot reveal its stance.
+      const triangleMatchup = matchupActive && IntentReadable(intent)
+        ? TriangleHudMatchup(combat, activeDef, entity)
+        : null;
+      const stancesModule = gameModule(run, 'stances');
+      const matchup = triangleMatchup?.matchup
+        ?? (matchupActive ? targetHudMatchup(action, intent, stancesModule) : 'neutral');
       const auraColor = role === 'player' ? '#87caff' : TARGET_HUD_AURA[matchup];
       return { id: entity.id, role, matchup, matchupActive, auraColor, inspect: opener => openCombatantDoor(combatantSubject(role, entity), opener), name: role === 'enemy' ? registries.enemies.get(entity.enemyId).name : run.customization?.name || runClassIdentity(registries, run).name,
         intent, action: role === 'player' ? action : null, key: JSON.stringify([dv(entity), intent, role === 'player' && action, matchup, matchupActive]),

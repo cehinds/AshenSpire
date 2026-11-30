@@ -1446,6 +1446,9 @@
       "$include": "sections/counterStacks.json"
     },
     {
+      "$include": "sections/stances.json"
+    },
+    {
       "$include": "sections/effectCount.json"
     },
     {

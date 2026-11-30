@@ -2,7 +2,7 @@
 // from here, so model text never imports the engine adapter (and its stanceRules -> combatCardProfile -> smashClause cycle).
 import { cardPreparationCategory } from './cardClassification.js';
 import { configuredModule } from './profileModule.js';
-import { TriangleRules, TriangleStance } from './stanceTriangle.js';
+import { TriangleRules, TriangleStance, TriangleTag } from './stanceTriangle.js';
 
 const NEUTRAL_STANCE = 'neutral';
 const LEGACY_ALIASES = Object.freeze({
@@ -43,6 +43,21 @@ export function configuredStance(carrier, subject = null)
   }
   return legacy || NEUTRAL_STANCE;
 }
+/** The tag a carrier keeps under the triangle for its old maneuver (triangle.tags), else null. */
+export function StanceTag(carrier, subject = null)
+{
+  const rules = TriangleRules(subject);
+  if (!carrier || !rules)
+  {
+    return null;
+  }
+  return TriangleTag(rules, legacyStance(carrier));
+}
+/** The stance whose bonus row a carrier reads: its triangle tag if any, else its stance. */
+export function BenefitStance(carrier, subject = null)
+{
+  return StanceTag(carrier, subject) ?? configuredStance(carrier, subject);
+}
 // A Spell that carries Counter coverage (frostCounter and its school siblings) is a Counter in Core (owner 2026-10-19):
 // its effective maneuver is counter (profile or maneuver tag) and it authors counterCoverage. It keeps the prepared stance.
 export function isSpellCounter(card) {
@@ -60,5 +75,7 @@ export function armsAsCoreCounter(subject, card) {
   if (!rule?.include?.includes('counter')) return false;
   if (configuredStance(card) === 'counter') return true;
   // The spell branch also needs the stance it stands in (prepared) available: setProfileStance turns an unavailable one into Neutral, which cannot hold the charge.
-  return isSpellCounter(card) && rule.include.includes(configuredStance(card));
+  // Under the triangle the card stands in its triangle stance, from the triangle's own list.
+  const standing = TriangleRules(subject) || rule;
+  return isSpellCounter(card) && standing.include.includes(configuredStance(card, subject));
 }

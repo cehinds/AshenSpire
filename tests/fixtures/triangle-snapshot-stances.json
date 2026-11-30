@@ -1,0 +1,6 @@
+{
+  "$note": "A triangle fight saves concurrent rows in its own stances (stances.triangle.include), with their tags.",
+  "camp": "physical",
+  "range": "melee",
+  "tag": "prepared"
+}

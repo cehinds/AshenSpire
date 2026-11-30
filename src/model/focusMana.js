@@ -9,14 +9,19 @@
 // Stamina is untouched. The tag id and amount are data (content/source/balanceMana.json).
 import { equippedPieces } from './loadout.js';
 import { activeCombatStance } from './combatTacticsDisplay.js';
+import { RowLegacyManeuver } from './stanceTriangle.js';
 
 /** The stored maneuver ids of the Prepared stance (Core maps casting to prepared; see stanceRules.js / profileStance.js). */
 export const PREPARED_STANCE_MANEUVERS = Object.freeze(['casting', 'prepared']);
 
-/** inPreparedStance(actor) → whether the actor's active combat stance is Prepared. */
-export function inPreparedStance(actor) {
+/**
+ * inPreparedStance(actor, subject) → whether the actor's active combat stance is Prepared; under
+ * the triangle (`subject`, the fight) a row tagged as the old Prepared maneuver counts.
+ */
+export function inPreparedStance(actor, subject = null) {
   const stance = activeCombatStance(actor);
-  return !!stance && !stance.staggered && PREPARED_STANCE_MANEUVERS.includes(stance.maneuver);
+  if (!stance || stance.staggered) return false;
+  return PREPARED_STANCE_MANEUVERS.includes(RowLegacyManeuver(subject, stance));
 }
 
 /** The tags that make a card a magic card (the spell camp / spell source identity). */
@@ -37,7 +42,7 @@ export function FocusHeld(registries, loadout, classId) {
 
 /** focusManaDiscount(registries, loadout, classId, card, actor) → the Mana taken off this card (0 for a non-magic card, without a Focus armament, or outside the Prepared stance). */
 export function focusManaDiscount(registries, loadout, classId, card, actor) {
-  if (!cardIsMagicTagged(card) || !inPreparedStance(actor)) return 0;
+  if (!cardIsMagicTagged(card) || !inPreparedStance(actor, registries)) return 0;
   const rule = registries?.balance?.mana;
   const amount = Number(rule?.focusManaDiscount);
   if (!(amount > 0)) return 0;

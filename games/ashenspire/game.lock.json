@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:af3b7a4e9f41978c6aed619617e3d9f63c7228de375859788d25f03efccdb506",
+      "hash": "sha256:d043fdd277e862cdb54832538fa7af3d523ed5597d3ef8e4b7e4780ee359f783",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -538,7 +538,7 @@
           "path": "engine/modules/stances/settings.schema.json",
           "id": "stances",
           "version": "1.0.0",
-          "hash": "sha256:00c880cb6f9acf01953576e5f466cc7859497ef2803f214f8515b1648fec413d"
+          "hash": "sha256:e55d40974fd2ac846697c8a6bb29a6e23f1c661bdc242803736d97a9df08b09a"
         },
         {
           "path": "engine/modules/stats/defaults.json",
@@ -586,7 +586,7 @@
           "path": "games/ashenspire/bundles/core/bundle.json",
           "id": "ashen.core",
           "version": "2.0.0",
-          "hash": "sha256:d9ff10a667458a62cfa90173273c83fd04b27e8f191c75331b22765aa1f8fbb7"
+          "hash": "sha256:61cc4b2238f23e12b46a03eb20b868c0bb1169524de6db94b2d8acd8e597c94e"
         },
         {
           "path": "games/ashenspire/packs/base-cards/cards.json",
@@ -732,7 +732,7 @@
       "runtimeHash": "sha256:965855d99a6affbf9bb64b603a2f55933e8761997562a97bf4c251e875f6a2a1"
     },
     "core": {
-      "hash": "sha256:af3b7a4e9f41978c6aed619617e3d9f63c7228de375859788d25f03efccdb506",
+      "hash": "sha256:d043fdd277e862cdb54832538fa7af3d523ed5597d3ef8e4b7e4780ee359f783",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -1268,7 +1268,7 @@
           "path": "engine/modules/stances/settings.schema.json",
           "id": "stances",
           "version": "1.0.0",
-          "hash": "sha256:00c880cb6f9acf01953576e5f466cc7859497ef2803f214f8515b1648fec413d"
+          "hash": "sha256:e55d40974fd2ac846697c8a6bb29a6e23f1c661bdc242803736d97a9df08b09a"
         },
         {
           "path": "engine/modules/stats/defaults.json",
@@ -1316,7 +1316,7 @@
           "path": "games/ashenspire/bundles/core/bundle.json",
           "id": "ashen.core",
           "version": "2.0.0",
-          "hash": "sha256:d9ff10a667458a62cfa90173273c83fd04b27e8f191c75331b22765aa1f8fbb7"
+          "hash": "sha256:61cc4b2238f23e12b46a03eb20b868c0bb1169524de6db94b2d8acd8e597c94e"
         },
         {
           "path": "games/ashenspire/packs/base-cards/cards.json",

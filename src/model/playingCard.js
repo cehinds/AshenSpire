@@ -98,6 +98,7 @@ import {
     IsFinesseHit,
 } from './combatRatings.js';
 import { cardSigilIdentity } from '../content/combatSigils.js';
+import { TriangleCardSigils, TriangleSubtype } from './cardStanceSigils.js';
 import { resolve as resolveTags } from '../content/tags.js';
 import { constantFormulaValue, describeFormula } from './formulas.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
@@ -276,7 +277,14 @@ export function CardPresentationSigils(
         ? { gameProfile: registries.gameProfile }
         : null;
     const profile = combatProfileFor(def);
-    const identity = cardSigilIdentity(combatCardType(def), profile);
+    const stanceSubject = presentationRules?.gameProfile
+        ? presentationRules
+        : registries;
+    const identity = TriangleCardSigils(
+        cardSigilIdentity(combatCardType(def), profile),
+        def,
+        stanceSubject,
+    );
     if (
         presentationRules && !SpellTraditionsActive(presentationRules)
         || identity.action !== 'spell' && profile.camp !== 'spell'
@@ -1660,6 +1668,9 @@ export function playingCardModel(
         ? `Rank ${abilityRank}: authored ${abilityLabel.toLowerCase()} profile. Actions and Mana are charged separately.`
         : rankBadge || '';
     const sigils = CardPresentationSigils(def, { registries, rules, preview });
+    const stanceSubtype = classification.stanceType
+        ? classification.stanceType[0].toUpperCase() + classification.stanceType.slice(1)
+        : null;
     const traditionType = sigils.displayLabel || null;
 
     return freeze({
@@ -1682,9 +1693,7 @@ export function playingCardModel(
                 : classification.cardCategory.toUpperCase(),
             subtype: traditionType
                 ? classification.cardCategory === 'power' ? t('deckEditor.stance.power') : null
-                : classification.stanceType
-                ? classification.stanceType[0].toUpperCase() + classification.stanceType.slice(1)
-                : null,
+                : TriangleSubtype(sigils) ?? stanceSubtype,
             abilityLabel: traditionType
                 ? abilityRank === 0 ? t('deckEditor.rank.cantrip') : null
                 : abilityLabel,
