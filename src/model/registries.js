@@ -15,6 +15,7 @@ import { applyAbilityGrade } from './abilityGrades.js';
 // Headless: no document/window/localStorage/timers.
 
 import { applyActionCosts } from './actionCosts.js';
+import { CardChargeRules } from './chargedCost.js';
 import { REGISTRY_TYPES, PASSIVE_KEYS } from './schemas.js';
 import { tagIndex } from './tags.js';
 import { tagService } from './tagService.js';
@@ -611,14 +612,34 @@ export const resolveCacheSize = (registries) => resolveCache.get(registries)?.si
 // upgrade and before the equipment and status mods, so a mod's flat bonus lands on the derived number (not scaled).
 // Cached per input object, so every surface reads the same derived card.
 // Keyed by the input object and the rank, since one base face is priced at every rank it is played at.
-const actionCostCards = new WeakMap();
-function derivedActionCost(def, authored, rank = 0) {
+const actionCostCardsByRules = new WeakMap();
+
+// One cache per charge-rule object: a WeakMap from a definition to its rank map.
+function rulesCache(cachesByRules, chargeRules)
+{
+  if (!cachesByRules.has(chargeRules))
+  {
+    cachesByRules.set(chargeRules, new WeakMap());
+  }
+  return cachesByRules.get(chargeRules);
+}
+
+function rankMapOf(cache, def)
+{
+  if (!cache.has(def))
+  {
+    cache.set(def, new Map());
+  }
+  return cache.get(def);
+}
+
+function derivedActionCost(def, authored, rank = 0, chargeRules = CardChargeRules())
+{
   if (!def || typeof def !== 'object') return def;
-  let byRank = actionCostCards.get(def);
-  if (!byRank) actionCostCards.set(def, (byRank = new Map()));
+  const byRank = rankMapOf(rulesCache(actionCostCardsByRules, chargeRules), def);
   const hit = byRank.get(rank);
   if (hit) return hit;
-  const derived = applyActionCosts(def, authored, { rank });
+  const derived = applyActionCosts(def, authored, { rank, chargeRules });
   byRank.set(rank, derived);
   return derived;
 }
@@ -636,15 +657,21 @@ function singleBreakBase(authored, stable) {
   if (!base) singleBreakBases.set(authored, (base = deepFreeze({ ...authored, ...authored.singleBreak })));
   return base;
 }
-const gradedBases = new WeakMap();
-function gradedBase(legacyBase, abilityRank, stable) {
-  if (!stable) return deepFreeze(applyAbilityGrade(legacyBase, abilityRank));
-  let byRank = gradedBases.get(legacyBase);
-  if (!byRank) gradedBases.set(legacyBase, (byRank = new Map()));
+const gradedBasesByRules = new WeakMap();
+function gradedBase(legacyBase, abilityRank, stable, chargeRules)
+{
+  const grade = () => deepFreeze(applyAbilityGrade(legacyBase, abilityRank, chargeRules));
+  if (!stable)
+  {
+    return grade();
+  }
+  const byRank = rankMapOf(rulesCache(gradedBasesByRules, chargeRules), legacyBase);
   const key = String(abilityRank);
-  let base = byRank.get(key);
-  if (!base) byRank.set(key, (base = deepFreeze(applyAbilityGrade(legacyBase, abilityRank))));
-  return base;
+  if (!byRank.has(key))
+  {
+    byRank.set(key, grade());
+  }
+  return byRank.get(key);
 }
 
 export function resolveCard(registries, instanceOrRef, breakMeterVersion = instanceOrRef.breakMeterVersion ?? registries.breakMeterVersion, ruleContext = registries) {
@@ -665,7 +692,10 @@ function resolveCardAuthored(registries, instanceOrRef, breakMeterVersion = inst
   const stable = !legacyResolved && definition === sourceDefinition; // only an unchanged registry definition may be memoised on identity
   const legacyBase = breakMeterVersion === 1 && authored.singleBreak ? singleBreakBase(authored, stable) : authored;
   const usesAbilityGrade = Array.isArray(authored.gradeProfiles) && (instanceOrRef.abilityRank !== undefined || instanceOrRef.rank === undefined);
-  const base = usesAbilityGrade ? gradedBase(legacyBase, instanceOrRef.abilityRank, stable) : legacyBase;
+  const chargeRules = CardChargeRules(registries);
+  const base = usesAbilityGrade
+    ? gradedBase(legacyBase, instanceOrRef.abilityRank, stable, chargeRules)
+    : legacyBase;
   const mods = instanceOrRef.mods;
   const profileId = instanceOrRef.profileId;
   const smithingLevel = Number.isInteger(instanceOrRef.smithingLevel) ? instanceOrRef.smithingLevel : 0;
@@ -678,7 +708,15 @@ function resolveCardAuthored(registries, instanceOrRef, breakMeterVersion = inst
   // Ramp (SPEC §4.3): a card whose base or upgrade grows with its uses; the run-wide count rides on the instance.
   const hasRamp = mayRamp(definition);
   const playsEver = rampsByRun(definition) ? playsEverOf(instanceOrRef) : 0;
-  if (!hasRamp && !upgradeCount(instanceOrRef) && !(mods && mods.length) && !profileId && !hasCarrier && smithingLevel === 0 && rank === 1 && skillBonus === 0) return applyBaseManaPolicy(registries, derivedActionCost(base, definition, costRankOf(usesAbilityGrade, base, rank)));
+  const costRank = costRankOf(usesAbilityGrade, base, rank);
+  const hasMods = Boolean(mods && mods.length);
+  const plainInstance = !hasRamp && !upgradeCount(instanceOrRef) && !hasMods && !profileId;
+  const unmodified = !hasCarrier && smithingLevel === 0 && rank === 1 && skillBonus === 0;
+  if (plainInstance && unmodified)
+  {
+    const priced = derivedActionCost(base, definition, costRank, chargeRules);
+    return applyBaseManaPolicy(registries, priced);
+  }
 
   let cache = resolveCache.get(registries);
   if (!cache) {
@@ -703,10 +741,13 @@ function resolveCardAuthored(registries, instanceOrRef, breakMeterVersion = inst
   const school = typeof instanceOrRef.damageSchool === 'string' ? instanceOrRef.damageSchool : profile?.damageSchool;
   let result = usesAbilityGrade ? base : cardForSchool(base, school);
   if (result !== base) result = deepFreeze(result);
-  if (upgradeCount(instanceOrRef) && !usesAbilityGrade) result = mergeUpgrade(result, upgradeStepsOf(instanceOrRef));
+  if (upgradeCount(instanceOrRef) && !usesAbilityGrade)
+  {
+    result = mergeUpgrade(result, upgradeStepsOf(instanceOrRef), chargeRules);
+  }
   // A ranked ability card's grade owns its numbers; only a drawback-removal step applies to it (review of #2819).
   else if (upgradeCount(instanceOrRef)) result = deepFreeze(ApplyDrawbackSteps(result, upgradeStepsOf(instanceOrRef)));
-  result = derivedActionCost(result, definition, costRankOf(usesAbilityGrade, base, rank));
+  result = derivedActionCost(result, definition, costRank, chargeRules);
   if (profileId) result = applyBasicCardProfile(result, profile, fixCoreRegistries(registries));
   result = applyBaseManaPolicy(registries, result);
   if (mods && mods.length) {
@@ -774,6 +815,10 @@ export function applyCardRank(card, rank, skillBonus = 0) {
 }
 
 /** The upgrade half of resolveCard, split out so mods can layer on top. */
-export function mergeUpgrade(base, steps) {
-  return deepFreeze(applyUpgradeSteps(base, Array.isArray(steps) && steps.length ? steps : [{ k: 'authored' }]));
+export function mergeUpgrade(base, steps, chargeRules = undefined)
+{
+  const upgradeSteps = Array.isArray(steps) && steps.length
+    ? steps
+    : [{ k: 'authored' }];
+  return deepFreeze(applyUpgradeSteps(base, upgradeSteps, chargeRules));
 }

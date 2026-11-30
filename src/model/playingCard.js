@@ -1,4 +1,5 @@
 import { ApplyGearCardRules, GearAlwaysOn } from './gearEffects.js';
+import { CardChargeRules } from './chargedCost.js';
 import { t } from './strings.js';
 import { projectGameCard } from './gameProfile.js';
 import { GateBlockBreakFace } from './blockBreakFace.js';
@@ -1116,7 +1117,7 @@ function readStaticTokens(def, registries, rules, prepared, elementStages = true
         : StaticFaceGear(registries, rules);
     if (gear?.rules.length)
     {
-        def = ApplyGearCardRules(gear.rules, def, gear.state);
+        def = ApplyGearCardRules(gear.rules, def, gear.state, CardChargeRules(registries));
     }
     // Keep any saved combat policy with the always-on attributes; an explicit profile pin wins over the registries' own.
     const holder = prepared

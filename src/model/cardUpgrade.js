@@ -1,6 +1,7 @@
 import { RANGES } from './combatRanges.js';
 import { SplitAfter } from './splitAfter.js';
 import { MULTI_HIT_SP_FLOOR } from '../content/actionCosts.js';
+import { SetStaminaCostWith, StaminaCostOf } from './chargedCost.js';
 import { GetActiveScoring } from './activeScoring.js';
 
 // A card definition with its authored upgrade merged over the base. A leaf
@@ -217,6 +218,7 @@ export function DeckAttributeBonuses(deck) {
 }
 
 const CONDITION_KEYS = ['when', 'if', 'condition', 'unless', 'repeat'];
+const NUMBER_TYPE = 'number';
 /** An effect with a plain numeric `amount` and no condition: the ones a step may grow. */
 export function isPlainEffect(effect, op) {
   return !!effect && effect.op === op && Number.isFinite(effect.amount) && !CONDITION_KEYS.some((key) => key in effect);
@@ -242,7 +244,22 @@ export const hitFloor = (card, hits) => {
 export const currentHits = (effects) => effects.reduce((most, e) => (e.op === 'damage' ? Math.max(most, hitsOf(e)) : most), 1);
 
 
-function applyStep(card, step) {
+function numberShift(value, delta)
+{
+  return typeof value === NUMBER_TYPE
+    ? value + delta
+    : undefined;
+}
+
+function floorAtZero(value)
+{
+  return value === undefined
+    ? undefined
+    : Math.max(0, value);
+}
+
+function applyStep(card, step, chargeRules = undefined)
+{
   const effects = (card.effects || []).map((effect) => ({ ...effect }));
   let out = { ...card, effects };
   switch (step.k) {
@@ -292,18 +309,35 @@ function applyStep(card, step) {
       {
         const cut = isCount(step.n, 9) ? step.n : 1;
         if (step.pool === 'mp') out.manaCost = (card.manaCost || 0) - cut;
-        else { out.staminaCost = (card.staminaCost || 0) - cut; out.cost = (card.cost ?? 0) - cut; }
+        else
+        {
+          const charged = (StaminaCostOf(card, chargeRules) || 0) - cut;
+          SetStaminaCostWith(
+            out,
+            charged,
+            (field) => (card[field] ?? 0) - cut,
+            chargeRules,
+          );
+        }
         bumpUpgradeTag(out, card, 'efficient', cut);
       }
       break;
     case 'costSwap':
       if (step.dir === 'mpToSp') {
         out.manaCost = Math.max(0, (card.manaCost || 0) - 1);
-        out.staminaCost = (card.staminaCost ?? card.cost ?? 0) + 2;
-        if (typeof card.cost === 'number') out.cost = card.cost + 2;
+        SetStaminaCostWith(
+          out,
+          (StaminaCostOf(card, chargeRules) ?? 0) + 2,
+          (field) => numberShift(card[field], 2),
+          chargeRules,
+        );
       } else if (step.dir === 'spToMp') {
-        out.staminaCost = Math.max(0, (card.staminaCost ?? card.cost ?? 0) - 2);
-        if (typeof card.cost === 'number') out.cost = Math.max(0, card.cost - 2);
+        SetStaminaCostWith(
+          out,
+          Math.max(0, (StaminaCostOf(card, chargeRules) ?? 0) - 2),
+          (field) => floorAtZero(numberShift(card[field], -2)),
+          chargeRules,
+        );
         out.manaCost = (card.manaCost || 0) + 1;
       }
       break;
@@ -391,7 +425,10 @@ function applyStep(card, step) {
       }
       break;
     case 'combo':
-      for (const inner of step.steps) out = applyStep(out, inner);
+      for (const inner of step.steps)
+      {
+        out = applyStep(out, inner, chargeRules);
+      }
       break;
     default:
       throw new Error(`Unknown card upgrade step '${step.k}'`);
@@ -530,14 +567,15 @@ export function ApplyDrawbackSteps(card, steps) {
   }, card);
 }
 
-export function applyUpgradeSteps(base, steps) {
+export function applyUpgradeSteps(base, steps, chargeRules = undefined)
+{
   if (!Array.isArray(steps) || !steps.length) return base;
   let card = steps[0].k === 'authored'
     ? upgradedDefinition(base)
     : { ...base, name: `${base.name}+`, keywords: base.keywords || [], upgraded: true };
   for (let i = steps[0].k === 'authored' ? 1 : 0; i < steps.length; i += 1) {
     if (steps[i].k === 'authored') throw new Error('An authored upgrade step must be the first step');
-    card = applyStep(card, steps[i]);
+    card = applyStep(card, steps[i], chargeRules);
   }
   // Basics cost no Mana and a cantrip at most 1 (owner, 2026-11-22; SPEC, card upgrades): a rank-down step zeroes (inside both limits) the copy's Mana, whatever the
   // order of the steps, so a saved instance resolves the same way (no migration).
@@ -546,9 +584,15 @@ export function applyUpgradeSteps(base, steps) {
     // Zeroing Mana also drops the Mana offset of the Core 2 multi-hit Stamina floor, so the engine could charge more
     // than the face prints: print the floor instead, so face, preview and combat agree.
     const floor = hitFloor({ ...card, manaCost: 0 }, currentHits(card.effects || []));
-    if (Number.isInteger(card.staminaCost) && floor > card.staminaCost) {
-      card.cost = (card.cost ?? card.staminaCost) + (floor - card.staminaCost);
-      card.staminaCost = floor;
+    const printed = StaminaCostOf(card, chargeRules);
+    if (Number.isInteger(printed) && floor > printed)
+    {
+      SetStaminaCostWith(
+        card,
+        floor,
+        (field) => (card[field] ?? printed) + (floor - printed),
+        chargeRules,
+      );
     }
   }
   if (steps.length >= 2) card.name = `${base.name}+${steps.length}`;

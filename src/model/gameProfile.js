@@ -1,6 +1,7 @@
 import { ProjectRetreatRuleFace } from './retreatRuleFaces.js';
 import { GateBlockBreakFace } from './blockBreakFace.js';
 import { SubjectProfile, RawGameModule } from './profileSubject.js';
+import { CardChargeRules, NumericStaminaCost, StaminaCostFields } from './chargedCost.js';
 // Immutable per-run configuration snapshots. No mutable active-profile singleton.
 import { gameProfileCatalog, gameProfileAuthors } from '../content/generated/gameProfiles.js';
 import {
@@ -26,6 +27,8 @@ import { ApplyEnemyHpOverrides } from './enemyHpOverride.js';
 import { CardTraditionTags, SpellTraditionsActive } from './spellTraditions.js';
 import { effectScales } from '../content/generated/effectScales.js';
 export { GameConfigError };
+const STAMINA_POOL = 'sp';
+const MANA_POOL = 'mp';
 // Catalog profiles are deterministic, so each id is resolved and digested once per process; later
 // resolves return a fresh deep-frozen copy (callers rely on distinct snapshots) instead of re-hashing.
 const resolvedById = new Map();
@@ -157,10 +160,11 @@ function projectGameCardCore(subject, idOrInstance, { rampless = false, probe = 
     const variants = gameContent(subject, 'resourceVariants')?.[id];
     const variantKey = ['sp', 'mp'].filter(pool => enabled.includes(pool)).join(',') || 'none';
     const alternate = variants?.[variantKey];
-    if (
-        (!enabled.includes('sp') && def.staminaCost > 0)
-        || (!enabled.includes('mp') && def.manaCost > 0)
-    )
+    const chargeRules = CardChargeRules(subject?.registries ?? subject);
+    const staminaPrice = NumericStaminaCost(def, 0, chargeRules);
+    const paysDisabledSp = !enabled.includes(STAMINA_POOL) && staminaPrice > 0;
+    const paysDisabledMp = !enabled.includes(MANA_POOL) && def.manaCost > 0;
+    if (paysDisabledSp || paysDisabledMp)
     {
         if (!alternate)
         {
@@ -188,7 +192,9 @@ function projectGameCardCore(subject, idOrInstance, { rampless = false, probe = 
     const upgradedCopy = typeof idOrInstance === 'object' && upgradeCount(idOrInstance);
     if (upgradedCopy && !Array.isArray(chosen.gradeProfiles))
     {
-        chosen = FastDataClone(applyUpgradeSteps(chosen, upgradeStepsOf(idOrInstance)));
+        chosen = FastDataClone(
+            applyUpgradeSteps(chosen, upgradeStepsOf(idOrInstance), chargeRules),
+        );
     }
     else if (upgradedCopy)
     {
@@ -221,7 +227,10 @@ function projectGameCardCore(subject, idOrInstance, { rampless = false, probe = 
         );
     }
     chosen.kindIds = ['classification.' + chosen.type];
-    chosen.resourceCosts = { sp: chosen.staminaCost || 0, mp: chosen.manaCost || 0 };
+    chosen.resourceCosts = {
+        sp: NumericStaminaCost(chosen, 0, chargeRules),
+        mp: chosen.manaCost || 0,
+    };
     const faceContext = subject?.gameProfile
         ? subject
         : { gameProfile: subjectProfile(subject) };
@@ -299,14 +308,15 @@ function projectWeaponArtResources(bundle, profile)
     const zero = def =>
     {
         const out = { ...def };
-        if (!sp && out.cost !== undefined)
+        const freeFields = sp
+            ? []
+            : StaminaCostFields(CardChargeRules(bundle)).filter((field) =>
+                out[field] !== undefined
+            );
+        freeFields.forEach((field) =>
         {
-            out.cost = 0;
-        }
-        if (!sp && out.staminaCost !== undefined)
-        {
-            out.staminaCost = 0;
-        }
+            out[field] = 0;
+        });
         if (!mp && out.manaCost !== undefined)
         {
             out.manaCost = 0;

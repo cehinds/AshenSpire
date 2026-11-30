@@ -179,6 +179,12 @@ import { reconcileWardBlock } from '../model/blockPresentation.js';
 
 import * as A from './actions.js';
 import { spellCardCostSurcharge } from '../model/combatCardProfile.js';
+import {
+    CardChargeRules,
+    IsVariableCost,
+    NumericStaminaCost,
+    StaminaCostOf,
+} from '../model/chargedCost.js';
 import * as R from './abilityRiders.js';
 import {
     turnDrawCount,
@@ -268,6 +274,52 @@ import {
 const QUEUE_GUARD = 10000;
 // The effect target that names the card's own player.
 const SELF_TARGET = 'self';
+const ETHEREAL_KEYWORD = 'ethereal';
+
+// A variable (X) price, read through the fight's charge rules.
+function isVariableCard(combat, def)
+{
+    return IsVariableCost(def, CardChargeRules(combat.registries));
+}
+
+// A Retain property weighs a card by its Stamina and Mana price.
+// Ethereal cards are never kept.
+function retainWorth(combat, card)
+{
+    const def = resolveCombatCard(combat, card);
+    if ((def.keywords || []).includes(ETHEREAL_KEYWORD))
+    {
+        return null;
+    }
+    const stamina = Number(StaminaCostOf(def, CardChargeRules(combat.registries))) || 0;
+    return stamina + (Number(def.manaCost) || 0);
+}
+
+// The face definition of the chosen mode, from the ungeared variant the play would pay for.
+function faceModeDefinition({
+    combat,
+    inst,
+    upcastRanks,
+    paidCosts,
+    targetId,
+    choice,
+    selectedChoice,
+})
+{
+    const ungeared = resolveCombatCard(
+        combat,
+        inst,
+        {
+            upcastRanks,
+            applyGear: false,
+        },
+    );
+    const target = targetId
+        ? findEntity(combat, targetId)
+        : null;
+    const variant = selectCardVariant(combat, ungeared, paidCosts, target);
+    return CardModeEffects(ChoiceModeCard(variant, choice, combat), selectedChoice);
+}
 
 // ---------------------------------------------------------------------------
 // createCombat
@@ -1243,13 +1295,7 @@ function endPlayerTurn(combat, discardIds = [])
     // fate of each card is the framework's call (src/framework/lifecycle.js);
     // this engine only moves the card and emits the receipt.
     // W25 step 6: a Retain property keeps its dearest cards (never Ethereal ones) through the discard.
-    const kept = ItemRetainIds(combat, p, (card) =>
-    {
-        const def = resolveCombatCard(combat, card);
-        return (def.keywords || []).includes('ethereal')
-            ? null
-            : (Number(def.staminaCost ?? def.cost) || 0) + (Number(def.manaCost) || 0);
-    });
+    const kept = ItemRetainIds(combat, p, (card) => retainWorth(combat, card));
     if (kept.length)
     {
         p.combatRetainedCards = [...(p.combatRetainedCards || []), ...kept];
@@ -3031,7 +3077,7 @@ function needsEnemyTarget(def)
 // X-cost is unaffected (it always consumes all energy).
 function effectiveCost(combat, def)
 {
-    if (def.cost === 'X')
+    if (isVariableCard(combat, def))
     {
         return 'X';
     }
@@ -3062,7 +3108,7 @@ export function resolvedCardPlayCosts(combat, def, { choice = null } = {})
 // funds part of the payment. Keep both amounts before payment clamps to zero.
 function resolvedCardPriceReceipt(combat, def, choice = null)
 {
-    def = ChoiceModeCard(def, choice);
+    def = ChoiceModeCard(def, choice, combat);
     def = CardModeEffects(def, def.selectedChoice);
     const result = baseCardPriceReceipt(combat, def),
         status = proposalCardPlan(combat, combat.player, def);
@@ -3097,13 +3143,13 @@ function resolvedCardPriceReceipt(combat, def, choice = null)
             ...result.paid,
             mana: paid.mana,
             stamina: paid.stamina,
-            ...(def.cost === 'X' ? {} : { energy: paid.stamina }),
+            ...(isVariableCard(combat, def) ? {} : { energy: paid.stamina }),
         };
         result.display = {
             ...result.display,
             mana: shown.mana,
             stamina: shown.stamina,
-            ...(def.cost === 'X' ? {} : { action: shown.stamina }),
+            ...(isVariableCard(combat, def) ? {} : { action: shown.stamina }),
         };
         return result;
     }
@@ -3153,12 +3199,12 @@ function baseCardPriceReceipt(combat, def)
     // A break-even restore pays its own part of the price (owner, 2026-10-13; model/actionCosts.js ownRestoreFunds).
     const funds = ownRestoreFunds(def);
     // Silenced (v2): each stack adds 1 SP to a spell-camp card. An X card already spends every point.
-    const silenced = combat.combatExpansionVersion === 2 && def.cost !== 'X'
+    const silenced = combat.combatExpansionVersion === 2 && !isVariableCard(combat, def)
         ? spellCardCostSurcharge(combat.player, def)
         : 0;
     const cardMana = Math.max(0, pools.mana + (def.upcastSurcharge || 0));
     const grown = def.modeCostGrowthApplied?.stamina || 0;
-    const fullStamina = def.cost === 'X'
+    const fullStamina = isVariableCard(combat, def)
         ? combat.player.stamina + (def.upcastSurcharge || 0)
         : Math.max(
             0,
@@ -3184,7 +3230,9 @@ function baseCardPriceReceipt(combat, def)
         def,
         combat,
     );
-    const stamina = def.cost === 'X' ? fullStamina : Math.max(0, fullStamina - funds.stamina);
+    const stamina = isVariableCard(combat, def)
+        ? fullStamina
+        : Math.max(0, fullStamina - funds.stamina);
     return {
         paid: { energy: stamina, mana: Math.max(0, fullMana - funds.mana), stamina },
         display: { action: fullStamina, mana: fullMana, stamina: fullStamina },
@@ -3213,7 +3261,7 @@ export function cardPlayCosts(combat, cardInstanceId, upcastRanks, { choice = nu
 // detached preview when anything listens. `targetId` aims the preview's preparing event.
 function preparedPlayCosts(combat, inst, def, targetId, choice = null)
 {
-    def = ChoiceModeCard(def, choice);
+    def = ChoiceModeCard(def, choice, combat);
     def = CardModeEffects(def, def.selectedChoice);
     // cardPreparing has no ledger side effect in recordAbilityEvent/skill XP.
     // With no listener or queued work it cannot change any input to playCosts.
@@ -3446,14 +3494,14 @@ function doPlayCard(
         throw new Error('Choose the pending Ashen Blight feat first');
     }
     const chosen = assertCardChoice(cardChoice(combat.registries, def, p.classId), choice);
-    def = ChoiceModeCard(def, chosen);
+    def = ChoiceModeCard(def, chosen, combat);
 
     if (combat.registries.framework.isUnplayable(def))
     {
         throw F.playRefusal(`'${def.name}' is unplayable`, 'unplayable');
     }
 
-    const isX = def.cost === 'X';
+    const isX = isVariableCard(combat, def);
     let { energy: cost, mana: manaCost, stamina: staminaCost } = playCosts(combat, def);
     def = selectCardVariant(
         combat,
@@ -4195,7 +4243,7 @@ export function previewCard(
         throw new Error(`Unknown card instance '${cardInstanceId}'`);
     }
     let def = resolveCombatCard(combat, inst, { upcastRanks });
-    def = ChoiceModeCard(def, choice);
+    def = ChoiceModeCard(def, choice, combat);
     def = CardModeEffects(def, def.selectedChoice);
     if (targetId == null && def.playIf && needsEnemyTarget(def))
     {
@@ -4212,7 +4260,7 @@ export function previewCard(
         });
     }
     const p = combat.player;
-    const isX = def.cost === 'X';
+    const isX = isVariableCard(combat, def);
     const priceReceipt = resolvedCardPriceReceipt(combat, def);
     const paidCosts = priceReceipt.paid;
     def = selectCardVariant(combat, def, paidCosts, targetId ? findEntity(combat, targetId) : null);
@@ -4220,18 +4268,15 @@ export function previewCard(
     // Resolve the same upgraded/ranked variant before combat Gear projection. Face comparisons
     // apply its always-on Gear once, independently of live triggered bonuses and charged effects.
     const faceDefinition = configuredCombat(combat) && combat.gameProfile
-        ? CardModeEffects(
-            ChoiceModeCard(
-                selectCardVariant(
-                    combat,
-                    resolveCombatCard(combat, inst, { upcastRanks, applyGear: false }),
-                    paidCosts,
-                    targetId ? findEntity(combat, targetId) : null,
-                ),
-                choice,
-            ),
-            def.selectedChoice,
-        )
+        ? faceModeDefinition({
+            combat,
+            inst,
+            upcastRanks,
+            paidCosts,
+            targetId,
+            choice,
+            selectedChoice: def.selectedChoice,
+        })
         : null;
     const displayCosts = priceReceipt.display;
     const shownCost = configuredCombat(combat) || combat.combatExpansionVersion === 2
@@ -5099,8 +5144,9 @@ export function previewCard(
     // A Counter with no authored damage effect (a support-only Counter) still returns half the incoming hit under Core 2:
     // the conditional return is read from the revealed attack, independent of any damage opcode.
     const authoredCosts = def.resourceCosts || def.costs || {};
-    const authoredSp = authoredCosts.sp ?? def.staminaCost
-        ?? (typeof def.cost === 'number' ? def.cost : undefined); // profileCardCosts' chain
+    // profileCardCosts' chain
+    const chargeRules = CardChargeRules(combat.registries);
+    const authoredSp = authoredCosts.sp ?? NumericStaminaCost(def, undefined, chargeRules);
     // The one computed return (SPEC §17) for any Core Counter, with or without an authored damage opcode: the card face
     // reads it for the HP, Poise and conditional Block rows its effects do not already carry.
     const counterStackGrant = coreCounterCard
