@@ -1,0 +1,88 @@
+{
+  "$note": "The card half of a Studio Save, read by tools/score-studio-pack-cards.mjs: how card changes are checked, how the merged card file is written, and the build steps that rebuild what the game reads.",
+  "jsonIndent": 2,
+  "lineEnd": "\n",
+  "textEncoding": "utf8",
+  "privateKeyMark": "_",
+  "nameKey": "name",
+  "listSeparator": ", ",
+  "namespaceSeparator": " or ",
+  "pathSeparator": "/",
+  "stepCommand": "node",
+  "stepSeparator": " ",
+  "stepOutput": {
+    "$note": "A failed step's message keeps the last limitChars of its output; the step may print up to maxMebibytes.",
+    "limitChars": 1200,
+    "maxMebibytes": 8
+  },
+  "buildSteps": {
+    "$note": "Order matters: game-config embeds the enemy level cards, which read the card file.",
+    "steps": [
+      [
+        "tools/enemy-level-cards.mjs",
+        "--write"
+      ],
+      [
+        "tools/game-config.mjs",
+        "build"
+      ],
+      [
+        "tools/combat-power-report.mjs"
+      ],
+      [
+        "tools/build-game.mjs"
+      ]
+    ]
+  },
+  "buildOutputs": {
+    "$note": "Everything the steps write in the tree, kept so a failed step can put it back: these files, and every file under trees.",
+    "files": [
+      "games/ashenspire/game.lock.json",
+      "games/ashenspire/build.summary.json",
+      "games/ashenspire/packs/core/enemyLevelCards.json"
+    ],
+    "trees": [
+      "src/content/generated"
+    ]
+  },
+  "schema": {
+    "$note": "The JSON type each card schema kind holds; kinds not in kindTypes are not type-checked (uncheckedType). enumKind fields must hold one of their values.",
+    "kindTypes": {
+      "str": "string",
+      "enum": "string",
+      "ref": "string",
+      "num": "number",
+      "bool": "boolean",
+      "arr": "array",
+      "effects": "array",
+      "obj": "object",
+      "map": "object"
+    },
+    "enumKind": "enum",
+    "uncheckedType": "any",
+    "arrayType": "array",
+    "nullType": "null",
+    "numberType": "number"
+  },
+  "messages": {
+    "$note": "Why a Save's card data is refused; {tokens} fill through the shared template filler.",
+    "notChangeArray": "cards must be an array of card change objects.",
+    "disallowedKeys": "a card change has keys that are not allowed: {keys}.",
+    "needsShape": "card change \"{id}\" needs a \"set\" object and an \"unset\" array.",
+    "forbiddenKeys": "card change \"{id}\" may not change {keys}.",
+    "setAndUnset": "card change \"{id}\" both sets and unsets {keys}.",
+    "notCardField": "\"{key}\" is not a card field.",
+    "wrongType": "\"{key}\" must be a {type}.",
+    "notEnumValue": "\"{key}\" must be one of {values}.",
+    "requiredField": "\"{key}\" is required and cannot be removed.",
+    "changeProblem": "card change \"{id}\": {problem}",
+    "idOutsideNamespaces": "card id \"{id}\" is not in the game card file's namespaces ({namespaces}).",
+    "removedNotIds": "removedCardIds must be an array of card ids.",
+    "removedOutsideNamespaces": "removed ids {ids} are not in the game card file's namespaces ({namespaces}).",
+    "changedAndRemoved": "cards {ids} are both changed and removed.",
+    "duplicateId": "cards holds the same id twice.",
+    "newCardNeedsName": "new card \"{id}\" needs a name and no unset keys.",
+    "notCardArray": "the game card file is not a JSON array of cards.",
+    "stepFailed": "{step} failed: {output}"
+  }
+}
