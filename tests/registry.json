@@ -7684,6 +7684,18 @@
         "a failed task passes its error on and still lets the next task run": true
       }
     },
+    "tests/content-editor-save-policy.test.mjs": {
+      "category": "content",
+      "$note": "Score Studio's Saves section draws one line per old-run rule group from the policy file.",
+      "on": true,
+      "tests": {
+        "the Saves section edits the policy file the game reads, and the owner may write it": true,
+        "one line per rule group, named and explained by the policy file": true,
+        "each line offers the choice words and writes the picked choice to its group": true,
+        "a stored choice the file does not list is shown and flagged": true,
+        "the Saves check puts a policy mistake on its field in the file's own words": true
+      }
+    },
     "tests/content-editor-save-steps.test.mjs": {
       "category": "content",
       "$note": "Score Studio's save steps: a saved-model edit, the step old saves need, and Write step.",
@@ -17624,6 +17636,32 @@
         "an export from an older epoch, or with no epoch, is refused with a stable code and the live saves stay untouched": true,
         "an export from the current epoch still imports": true,
         "the refusal has a player-facing string": true
+      }
+    },
+    "tests/save-upgrade-policy.test.mjs": {
+      "category": "run",
+      "$note": "The old-run policy (balance.saveUpgrades) picks which rule groups a moved run takes from today.",
+      "on": true,
+      "tests": {
+        "the shipped policy file has a sound shape and words for every line": true,
+        "a broken policy names each mistake by path": false,
+        "the default policy moves range onto today and keeps the run's progression": false,
+        "a group set to keep leaves the run its own copy while the run re-pins": false,
+        "today's progression that would break earned milestones keeps the run's own": false,
+        "today's level rewards that would change an earned character keep the run's own": true,
+        "today's level rewards move a run that has earned nothing they would change": false,
+        "a re-pin with no level-reward rules today keeps the run's snapshot and says so": false,
+        "an onLoad outside the choices refuses the re-pin instead of keeping quietly": false,
+        "with the master switch off no old run re-pins": true
+      },
+      "reasons": {
+        "a broken policy names each mistake by path": "Owner: only the core save re-pin tests run between updates.",
+        "the default policy moves range onto today and keeps the run's progression": "Owner: only the core save re-pin tests run between updates.",
+        "a group set to keep leaves the run its own copy while the run re-pins": "Owner: only the core save re-pin tests run between updates.",
+        "today's progression that would break earned milestones keeps the run's own": "Owner: only the core save re-pin tests run between updates.",
+        "today's level rewards move a run that has earned nothing they would change": "Owner: only the core save re-pin tests run between updates.",
+        "a re-pin with no level-reward rules today keeps the run's snapshot and says so": "Owner: only the core save re-pin tests run between updates.",
+        "an onLoad outside the choices refuses the re-pin instead of keeping quietly": "Owner: only the core save re-pin tests run between updates."
       }
     },
     "tests/save-wipe.test.mjs": {
