@@ -412,7 +412,7 @@
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#btn-new-card"
+          "click": ".studio-add-card-button"
         },
         {
           "wait": {
@@ -464,7 +464,7 @@
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#btn-new-card"
+          "click": ".studio-add-card-button"
         },
         {
           "wait": {
@@ -526,7 +526,7 @@
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#btn-new-card"
+          "click": ".studio-add-card-button"
         },
         {
           "wait": {
