@@ -142,6 +142,24 @@ export function PinStudioMana(definition, amount, shown)
     });
 }
 
+/** Undoes a pin: the pin's fields and the prices go back to the shipped card's, absent ones removed. */
+export function UnpinStudioCosts(definition, shipped)
+{
+    const restoredFields = [
+        ...Object.keys(pricingConfig.pin.fields),
+        ...pricingConfig.pin.priceFields,
+    ];
+    for (const field of restoredFields)
+    {
+        if (shipped[field] === undefined)
+        {
+            delete definition[field];
+            continue;
+        }
+        definition[field] = structuredClone(shipped[field]);
+    }
+}
+
 /**
  * Whole-number SP and MP fields for a Studio card; an X card keeps its X.
  * A formula-priced card gets no authored SP, since the engine would charge it over the formula.

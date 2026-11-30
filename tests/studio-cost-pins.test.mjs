@@ -15,6 +15,7 @@ import {
     PinStudioMana,
     PinStudioStamina,
     StudioLiveCard,
+    UnpinStudioCosts,
 } from '../tools/score-studio/studio/chargedCosts.js';
 import { studioCardOverrides } from '../tools/score-studio/studio/studioCore.js';
 import {
@@ -174,4 +175,12 @@ test('an MP 0 edit on a fixed spell is charged 0, not the spell Mana minimum', (
         stamina: unedited.stamina,
         mana: Case.zeroMana,
     });
+});
+
+test("un-pinning a card puts back the shipped card's cost fields", () =>
+{
+    const shipped = editedCard(leaveUnedited);
+    const card = editedCard((edited, shown) => PinStudioStamina(edited, Case.pinnedStamina, shown));
+    UnpinStudioCosts(card, shipped);
+    assert.deepEqual(card, shipped);
 });

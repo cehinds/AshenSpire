@@ -8,11 +8,16 @@
   },
   "xCost": "X",
   "pin": {
-    "$note": "An SP or MP typed on a card writes both prices and these fields: costRule fixed stops the cost formula, manaAsWritten makes the engine charge manaCost as written.",
+    "$note": "An SP or MP typed on a card writes both prices and these fields: costRule fixed stops the cost formula, manaAsWritten makes the engine charge manaCost as written. Un-pinning restores the fields and priceFields from the shipped card.",
     "fields": {
       "costRule": "fixed",
       "manaAsWritten": true
-    }
+    },
+    "priceFields": [
+      "staminaCost",
+      "cost",
+      "manaCost"
+    ]
   },
   "costRuleText": {
     "$note": "The Studio text key the card editor shows for a card priced by the cost formula, and for one with a set price.",
