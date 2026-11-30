@@ -12,12 +12,40 @@
       "entries": [
         {
           "kind": "command",
+          "id": "menu-project-new",
+          "labelKey": "projects.menu.newProject",
+          "action": "projectUi",
+          "method": "OpenNew"
+        },
+        {
+          "kind": "command",
+          "id": "menu-project-load",
+          "labelKey": "projects.menu.loadProject",
+          "action": "projectUi",
+          "method": "OpenLoad"
+        },
+        {
+          "kind": "command",
           "id": "menu-studio-save",
           "labelKey": "toolsDialogs.studioSaveUi.menuLocal",
           "webLabelKey": "toolsDialogs.studioSaveUi.menuWeb",
           "ariaKeyShortcuts": "Control+S",
           "action": "studioSave",
           "focusId": "menu-file"
+        },
+        {
+          "kind": "command",
+          "id": "menu-project-export",
+          "labelKey": "projects.menu.exportProject",
+          "action": "projectUi",
+          "method": "ExportProject"
+        },
+        {
+          "kind": "command",
+          "id": "menu-project-export-game",
+          "labelKey": "projects.menu.exportToGame",
+          "action": "projectUi",
+          "method": "ExportToGame"
         },
         {
           "kind": "move",

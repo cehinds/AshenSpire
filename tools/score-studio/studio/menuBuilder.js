@@ -96,6 +96,7 @@ const MenuActions = Object.freeze({
         SaveStudioFiles();
     },
     selection: entry => StudioUi.cardSelectionUi?.[entry.method](),
+    projectUi: entry => StudioUi.projectUi?.[entry.method](),
     clickEach: entry =>
     {
         for (const id of entry.clickIds)
@@ -271,12 +272,25 @@ function buildMenu(menu)
     }
 }
 
-/** File > Save and Ctrl+S. When the Save lands, the templates it sent become the saved copy. */
-export function SaveStudioFiles()
+/** Writes the game's Studio files. When the Save lands, the templates it sent become saved. */
+export function SaveGameFiles()
 {
     const sentTemplates = StudioUi.cardTemplatesUi?.workingCopy();
     const saving = StudioUi.studioSaveUi?.save();
-    return saving?.then(outcome => markTemplatesSaved(outcome, sentTemplates));
+    return saving?.then(outcome =>
+    {
+        markTemplatesSaved(outcome, sentTemplates);
+        return outcome;
+    });
+}
+
+/** File > Save and Ctrl+S: the open project's Save, or the game's files before a project opens. */
+export function SaveStudioFiles()
+{
+    const session = StudioUi.projectSession;
+    return session
+        ? session.Save()
+        : SaveGameFiles();
 }
 
 /** Fills the menu bar, then the gallery controls, then hides the old toolbar the menus replace. */

@@ -13,7 +13,7 @@
     "unsavedMark": "*",
     "saved": "{name}: no unsaved changes.",
     "unsaved": "{name}: unsaved changes. File > Save writes this project.",
-    "gameNote": "File > Save on this project also writes the game's files.",
+    "gameNote": "File > Save on this project also saves the game's Studio files (written on a local server, downloaded online).",
     "otherNote": "File > Save keeps the game's files untouched; Export project to the game files writes them."
   },
   "newDialog": {

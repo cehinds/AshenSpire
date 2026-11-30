@@ -174,6 +174,7 @@ export function RefreshDirtyStatus()
     StudioUi.studioSaveUi?.decoratePill(pill);
     StudioUi.cardSaveButtonUi?.refresh();
     StudioUi.deckWorkspaceUi?.refreshSave();
+    StudioUi.projectUi?.refresh();
 }
 
 export function RestoreSnapshot(snapshotText)

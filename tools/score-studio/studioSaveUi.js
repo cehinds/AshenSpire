@@ -66,7 +66,7 @@ const savedResults = Object.freeze([
     StudioSaveResult.Unchanged,
 ]);
 
-async function fetchJson(url, init)
+export async function FetchStudioJson(url, init)
 {
     const response = await fetch(url, init);
     const json = await response.json().catch(() => null);
@@ -300,6 +300,12 @@ class StudioSaveUi
         return this.#controller.isFileChanged(name);
     }
 
+    /** True when any save file differs from its saved copy, online or on a local server. */
+    hasChangedFiles()
+    {
+        return this.#controller.hasChangedFiles();
+    }
+
     // True when the Studio differs from its saved files, even if it matches the game baseline.
     hasUnsavedChanges()
     {
@@ -431,7 +437,7 @@ export function InitStudioSaveUi(deps)
 {
     const controller = CreateStudioSave({
         isLocalServer: deps.isLocalServer,
-        fetchJson: deps.fetchJson ?? fetchJson,
+        fetchJson: deps.fetchJson ?? FetchStudioJson,
         download: deps.download,
     });
     registerCardsFile(deps);

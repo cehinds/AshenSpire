@@ -316,6 +316,12 @@ class StudioSaveController
         this.#lastSavedJson.set(name, currentJson(file));
     }
 
+    /** True when any registered file differs from its last saved or loaded content. */
+    hasChangedFiles()
+    {
+        return this.#changedFiles().length > 0;
+    }
+
     isFileChanged(name)
     {
         const file = registeredFiles.get(name);

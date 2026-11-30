@@ -17,11 +17,11 @@ import {
     ProjectDirectory,
     ProjectFileExtension,
     ProjectMaxBytes,
+    ProjectsLabel,
     ProjectSummary,
 } from './score-studio/projects/projectFormat.js';
 import { StudioText } from './score-studio/studioText.js';
 
-const projectsLabel = 'Studio projects';
 const textEncoding = 'utf8';
 const jsonIndent = 2;
 const lineEnd = '\n';
@@ -68,7 +68,7 @@ function readRecordOrNull(path)
 /** The summaries of the stored projects; a file that does not parse is left out. */
 export function ListStudioProjects(rootDir)
 {
-    const pathOf = guardedRepoPath(rootDir, projectsLabel);
+    const pathOf = guardedRepoPath(rootDir, ProjectsLabel);
     const directory = pathOf(ProjectDirectory);
     if (!existsSync(directory))
     {
@@ -96,7 +96,7 @@ export function ReadStudioProject(rootDir, id)
     {
         throw refuse(StudioText('projects.error.badId'));
     }
-    const pathOf = guardedRepoPath(rootDir, projectsLabel);
+    const pathOf = guardedRepoPath(rootDir, ProjectsLabel);
     const path = pathOf(relativeFile(id));
     const record = existsSync(path)
         ? readRecordOrNull(path)
@@ -127,7 +127,7 @@ export function SaveStudioProject(rootDir, body)
             httpTooLarge,
         );
     }
-    const pathOf = guardedRepoPath(rootDir, projectsLabel);
+    const pathOf = guardedRepoPath(rootDir, ProjectsLabel);
     const target = pathOf(relativeFile(body.project.id));
     mkdirSync(
         pathOf(ProjectDirectory),
