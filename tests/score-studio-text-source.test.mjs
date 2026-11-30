@@ -32,7 +32,7 @@ test('the shipped setting reads studioText, and the words match the studioText f
     assert.equal(StudioText(missingKey), missingKey);
 });
 
-test('the uiStrings source reads the prefixed row, fills its tokens and falls back to the key', () =>
+test('the uiStrings source reads the prefixed row, fills tokens and falls back to the key', () =>
 {
     const {
         settings,

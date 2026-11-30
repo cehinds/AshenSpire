@@ -79,7 +79,7 @@ export function MergeConfig(base, own)
     return merged;
 }
 
-/** A config file of this folder merged over the file it `extends`, so a variant holds its tweaks. */
+/** A config file of this folder merged over the one it `extends`; a variant holds its tweaks. */
 export async function LoadExtendedConfig(fileName, seen = [])
 {
     if (seen.includes(fileName))

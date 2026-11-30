@@ -1,4 +1,5 @@
-// PLAYWRIGHT_MODULE=/path/to/playwright CHROME=/path/to/chrome node tests/content-editor-sections.browser.mjs
+// PLAYWRIGHT_MODULE=/path/to/playwright CHROME=/path/to/chrome \
+//   node tests/content-editor-sections.browser.mjs
 // Run by hand like the other tests/*.browser.mjs files. Each Game content section in the fixture
 // opens, takes one edit and saves it; the save lands in a temp copy, never in the repo.
 import assert from 'node:assert/strict';
