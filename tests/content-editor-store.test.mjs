@@ -7,10 +7,7 @@ import { API_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 
 const PATH = 'games/ashenspire/packs/core/routes.json';
 const INDENT = UI_CONFIG.sizes.jsonIndent;
-const STUDIO_WORDING_URL = new URL(
-    '../tools/score-studio/contentEditor/studioWording.json',
-    import.meta.url,
-);
+const STUDIO_WORDING_PATH = '../tools/score-studio/contentEditor/studioWording.json';
 const STUDIO_WORDS_FOLDER = 'tools/score-studio/studioText';
 const STUDIO_WORDS_PATH = `${STUDIO_WORDS_FOLDER}/menus.json`;
 const STUDIO_WORDS = {
@@ -213,7 +210,8 @@ test('a file that fails to parse stays unloaded, so the next Load reads it again
 
 test('one file opened as plain JSON and through a named codec gets two separate views', async () =>
 {
-    const studioWording = JSON.parse(readFileSync(STUDIO_WORDING_URL, 'utf8'));
+    const studioWordingText = readFileSync(new URL(STUDIO_WORDING_PATH, import.meta.url), 'utf8');
+    const studioWording = JSON.parse(studioWordingText);
     const codec = studioWording.codec;
     const api = {
         ReadFile: async () => asText(STUDIO_WORDS),
