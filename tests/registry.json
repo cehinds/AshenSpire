@@ -11173,6 +11173,34 @@
         "deck and pile Mana faces share gear pricing with quotes, payments and resumes": true
       }
     },
+    "tests/feature-buildup.test.mjs": {
+      "category": "general",
+      "$note": "Build-up statuses and the resistances their bursts leave live in features/buildup/.",
+      "on": true,
+      "tests": {
+        "the family holds exactly the build-up members": true,
+        "every member fills its status row with no token left": false,
+        "each placeholder in the old homes resolves to a filled part": false,
+        "burst values reach the status rows the engine reads": false,
+        "resistance values reach the status rows the engine reads": false,
+        "a burst names the resistance status it leaves, and that status resists it": false,
+        "build-up statuses save their meter, not stacks": false,
+        "member rules read as plain sentences with no token or problem left": false,
+        "a status with no feature file is worded by its status row name": false,
+        "Score Studio has a Mechanics section for the family folder": false
+      },
+      "reasons": {
+        "every member fills its status row with no token left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "each placeholder in the old homes resolves to a filled part": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "burst values reach the status rows the engine reads": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "resistance values reach the status rows the engine reads": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "a burst names the resistance status it leaves, and that status resists it": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "build-up statuses save their meter, not stacks": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "member rules read as plain sentences with no token or problem left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "a status with no feature file is worded by its status row name": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Score Studio has a Mechanics section for the family folder": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on."
+      }
+    },
     "tests/feature-catalog.test.mjs": {
       "category": "general",
       "$note": "The feature catalog (content/source/features/) builds clean, fills its tokens, works out",
@@ -11205,6 +11233,32 @@
         "member rules read as plain sentences with no token or problem left": true,
         "switching a member off removes its status, and the shipped members are on": true,
         "Score Studio has a Mechanics section for the family folder": true
+      }
+    },
+    "tests/feature-control.test.mjs": {
+      "category": "general",
+      "$note": "Control statuses live in content/source/features/control/.",
+      "on": true,
+      "tests": {
+        "the family holds exactly the control members": true,
+        "every member fills its status row with no token left": false,
+        "each placeholder in the old homes resolves to a filled part": false,
+        "Core element numbers come from the control feature values": false,
+        "Chill and Shock values reach the damage stages": false,
+        "Chill and Shock values reach the turn start": false,
+        "member rules read as plain sentences with no token or problem left": false,
+        "members fade by the shared decay amount, not a pinned loss": false,
+        "Score Studio has a Mechanics section for the family folder": false
+      },
+      "reasons": {
+        "every member fills its status row with no token left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "each placeholder in the old homes resolves to a filled part": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Core element numbers come from the control feature values": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Chill and Shock values reach the damage stages": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Chill and Shock values reach the turn start": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "member rules read as plain sentences with no token or problem left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "members fade by the shared decay amount, not a pinned loss": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Score Studio has a Mechanics section for the family folder": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on."
       }
     },
     "tests/feature-damage-over-time.test.mjs": {
