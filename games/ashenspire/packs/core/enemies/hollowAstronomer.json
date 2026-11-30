@@ -81,7 +81,7 @@
       "delay": {
         "turns": 1,
         "whileCharging": {
-          "block": 6
+          "block": 2
         }
       },
       "costSource": "stance",
@@ -138,7 +138,8 @@
       "defaultGear",
       "defaultRelics",
       "presentation",
-      "enemy"
+      "enemy",
+      "spFloor"
     ],
     "enemy": [
       "unlockCards",

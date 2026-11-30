@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { live as cappedLive } from './helpers/fixcore-combat-rules.mjs';
 import { uncappedCombat } from './helpers/uncapped-range.mjs';
-const live = ({ legacy = false } = {}) => uncappedCombat(cappedLive({ legacy }));
+// Paid Counter replies need a Reaction card; shipped Core cards carry none (owner, 2026-11-28).
+const live = ({ legacy = false } = {}) => uncappedCombat(cappedLive({ legacy, reactions: true }));
 import { dispatch, previewCard } from '../src/engine/combat.js';
 import { rangePairKey } from '../src/model/combatEngagement.js';
 import { rangeSourceContact, quoteRangeActions, previewRangeRoutes } from '../src/engine/combatEngagement.js';
@@ -10,7 +11,7 @@ import { previewCardAttackHit } from '../src/engine/stanceHit.js';
 import * as Foundation from '../src/engine/combatRules.js';
 import { resolveCombatCard } from '../src/engine/combatExpansion.js';
 import { tacticalCarrier } from '../src/engine/combatCardTactics.js';
-import { registries } from './helpers/fixcore-combat-rules.mjs';
+import { carrierRegistries as registries } from './helpers/fixcore-combat-rules.mjs';
 import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
 import { combatSnapshotProblems } from '../src/model/combatSnapshot.js';
 import { createRng } from '../src/engine/rng.js';

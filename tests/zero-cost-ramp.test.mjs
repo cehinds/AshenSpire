@@ -70,10 +70,10 @@ test('the same-stance SP bonus never touches a zero-cost card, in any stance', (
 
 test('Momentum: an upgraded Flick adds 1 per earlier play this fight, and the tag arrives with the upgrade', () => {
   const base = play('core.flick').rows;
-  assert.deepEqual(base.map(row => row.base), [3, 3], 'the plain Flick does not ramp');
+  assert.deepEqual(base.map(row => row.base), [1, 1], 'the plain Flick does not ramp');
   assert.equal((base[0].tags || []).includes('ramp.momentum'), false);
   const up = play('core.flick', { upgraded: true, plays: 3 }).rows;
-  assert.deepEqual(up.map(row => row.base), [3, 4, 5]);
+  assert.deepEqual(up.map(row => row.base), [1, 2, 3]);
   assert.ok(up[0].tags.includes('ramp.momentum'));
   assert.equal(up[0].name, 'Flick+');
 });
@@ -87,10 +87,10 @@ test('Momentum: Brace+ ramps Block by 1 per play', () => {
 
 test('Honed: playsEver 3 adds 3 on the first play of a fight and 1 more on the second', () => {
   const nick = play('core.whetstoneNick', { playsEver: 3 }).rows;
-  assert.deepEqual(nick.map(row => row.base), [5, 6]);
+  assert.deepEqual(nick.map(row => row.base), [4, 5]);
   assert.ok(nick[0].tags.includes('ramp.honed'));
-  assert.deepEqual(play('core.whetstoneNick', { playsEver: 0 }).rows.map(row => row.base), [2, 3], 'a fresh copy starts at its base');
-  assert.deepEqual(play('core.whetstoneNick', { upgraded: true, playsEver: 3 }).rows.map(row => row.base), [6, 7]);
+  assert.deepEqual(play('core.whetstoneNick', { playsEver: 0 }).rows.map(row => row.base), [1, 2], 'a fresh copy starts at its base');
+  assert.deepEqual(play('core.whetstoneNick', { upgraded: true, playsEver: 3 }).rows.map(row => row.base), [4, 5]);
   const edge = play('core.temperedEdge', { upgraded: true, playsEver: 3 }).rows;
   assert.deepEqual(edge.map(row => row.base), [7, 9], 'per 2: 1 + 3x2, then +2');
   assert.ok(edge[0].tags.includes('ramp.honed'), 'the upgrade that adds the ramp adds the tag');
@@ -110,9 +110,9 @@ test('plain upgrades raise the numbers: Pebble Throw 2 to 4, Quick Guard 3 to 5,
 test('a card face reads the ramp as plain words', () => {
   const subject = { ...registries, gameProfile: profile };
   const html = ref => (cardFaceLines(projectGameCard(subject, ref), null, registries) || []).map(line => line.html.replace(/<[^>]+>/g, '')).join(' | ');
-  assert.match(html({ cardId: 'core.flick', instanceId: 'x', upgraded: true }), /^3 damage.*\+1 damage per play this combat$/);
-  assert.match(html({ cardId: 'core.brace', instanceId: 'x', upgraded: true }), /Gain 2 Block \| \+1 Block per play this combat$/);
-  assert.match(html({ cardId: 'core.whetstoneNick', instanceId: 'x', playsEver: 3 }), /^5 damage.*\+1 damage per play this run$/);
+  assert.match(html({ cardId: 'core.flick', instanceId: 'x', upgraded: true }), /^1 damage.*\+1 damage per play this combat$/);
+  assert.match(html({ cardId: 'core.brace', instanceId: 'x', upgraded: true }), /Gain 1 Block \| \+1 Block per play this combat$/);
+  assert.match(html({ cardId: 'core.whetstoneNick', instanceId: 'x', playsEver: 3 }), /^4 damage.*\+1 damage per play this run$/);
   assert.doesNotMatch(html({ cardId: 'core.flick', instanceId: 'x' }), /per play/);
 });
 

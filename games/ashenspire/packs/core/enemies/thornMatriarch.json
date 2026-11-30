@@ -77,7 +77,7 @@
       "delay": {
         "turns": 1,
         "whileCharging": {
-          "block": 4
+          "block": 1
         }
       },
       "costSource": "authored",

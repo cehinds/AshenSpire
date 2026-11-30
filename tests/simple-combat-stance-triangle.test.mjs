@@ -22,6 +22,7 @@ import {
   SimpleCombatRegistries,
   SimpleCombatFight,
 } from './helpers/simple-combat.mjs';
+import { WithIdleWeakness } from './helpers/mech-b.mjs';
 
 const TRIANGLE = 'triangle';
 const MANEUVERS = 'maneuvers';
@@ -175,6 +176,8 @@ test('triangle: skill is not Idle, no extra draw and no extra damage taken', () 
 {
   const { turn, neutralStance, skillStance } = PROBE.skillProbe;
   const fight = SimpleCombatFight(SimpleCombatRegistries(TRIANGLE));
+  // Core ships Idle's weakness neutral (owner, 2026-11-28); this fixture sets it to price Idle.
+  fight.fixCoreRules = WithIdleWeakness(structuredClone(fight.fixCoreRules));
   const inSkill = {
     ...fight.player,
     combatStance: { maneuver: skillStance },

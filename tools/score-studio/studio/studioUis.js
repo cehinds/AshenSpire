@@ -7,10 +7,8 @@ import {
 } from './studioCore.js';
 import { Toast } from './toast.js';
 import {
-    EditedCards,
     PushHistory,
     RefreshDirtyStatus,
-    RemovedCoreIds,
 } from './history.js';
 import {
     FlushDraft,
@@ -65,7 +63,6 @@ import {
     CreateCardFromTemplate,
 } from './cardCommands.js';
 import { RenderContextFields } from './contextFields.js';
-import { MergeStudioCards } from './draftRestore.js';
 import {
     isLocalServer,
     NARROW_LAYOUT_QUERY,
@@ -82,6 +79,13 @@ import { initGalleryZoom } from '../galleryZoom.js';
 import { InitCardTemplatesUi } from '../cardTemplatesUi.js';
 import { RegisterStudioSaveFile } from '../studioSave.js';
 import { InitStudioSaveUi } from '../studioSaveUi.js';
+import {
+    HeldBackCardCount,
+    MarkPackCardsSaved,
+    PackCardChanges,
+    PackRemovedIds,
+    SnapshotPackCards,
+} from './packCardSave.js';
 import { fitCardFace } from '../../../src/ui/components/card.js';
 import { DomEvent } from './kit/dom.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
@@ -335,9 +339,11 @@ export function InitSaveUi()
 {
     StudioUi.studioSaveUi = InitStudioSaveUi({
         state,
-        editedCards: EditedCards,
-        removedCoreIds: RemovedCoreIds,
-        mergeStudioCards: MergeStudioCards,
+        packCardChanges: PackCardChanges,
+        packRemovedIds: PackRemovedIds,
+        heldBackCardCount: HeldBackCardCount,
+        snapshotPackCards: SnapshotPackCards,
+        markPackCardsSaved: MarkPackCardsSaved,
         isLocalServer,
         isTextEntry: IsTextEntry,
         flushDraft: FlushDraft,

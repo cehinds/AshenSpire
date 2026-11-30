@@ -8,6 +8,8 @@ import * as Profile from '../src/model/gameProfile.js';
 import { createRunState } from '../src/model/state.js';
 import { playingCardModel } from '../src/model/playingCard.js';
 import { fixCoreEnabled } from '../src/model/fixCoreMechanics.js';
+import { fixCoreRules } from '../src/model/fixCoreRulesCache.js';
+import { WithFixCoreFactors } from './helpers/mech-c.mjs';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { previewCard } from '../src/engine/combat.js';
@@ -19,7 +21,8 @@ const ENEMY_ID = 'wanderingSoldier';
 const DAMAGE_OP = 'damage';
 const PROBE_PREFIX = 'parity-';
 const BLIGHT_TOUCH_ID = 'blightTouch';
-const NECROTIC_CORE_FACE = 2;
+const NECROTIC_FACTOR_GROUP = 'necrotic';
+const NEUTRAL_MULTIPLIER = 1;
 const DEATHBLOW_ID = 'deathblow';
 // Defend is a stance no hit is weak against, so the quote carries no enemy stance stage.
 const NEUTRAL_ENEMY_STANCE = {
@@ -88,6 +91,37 @@ function CombatFace(world, instance)
     return row?.faceValue;
 }
 
+function DamageFace(instance, holder)
+{
+    return playingCardModel(registries, instance, { rules: holder }).tokens.damage;
+}
+
+function WithNeutralNecrotic(rules)
+{
+    const necrotic = {
+        ...rules.elements.necrotic,
+        damageMultiplier: NEUTRAL_MULTIPLIER,
+    };
+    return {
+        ...rules,
+        elements: {
+            ...rules.elements,
+            necrotic,
+        },
+    };
+}
+
+// A holder combat leaves non-Core, carrying `elementRules` so only Core decides the stage.
+function LegacyHolder(run, elementRules)
+{
+    return {
+        ...run,
+        fixCoreRules: elementRules,
+        combatExpansionVersion: undefined,
+        gameProfile: undefined,
+    };
+}
+
 function DistinctCards(deck)
 {
     const seen = new Map();
@@ -126,19 +160,28 @@ test('a Necrotic spell face takes its element stage only for a Core holder', () 
         instanceId: 'necrotic-probe',
         cardId: BLIGHT_TOUCH_ID,
     };
-    const coreHolder = world.run;
-    const legacyHolder = {
+    // Shipped Necrotic reads x1; the fixture sets the stage, and a neutral copy reads it unstaged.
+    const stagedRules = WithFixCoreFactors(fixCoreRules(world.run), NECROTIC_FACTOR_GROUP);
+    const coreHolder = {
         ...world.run,
-        fixCoreRules: undefined,
-        combatExpansionVersion: undefined,
-        gameProfile: undefined,
+        fixCoreRules: stagedRules,
     };
+    const neutralCoreHolder = {
+        ...world.run,
+        fixCoreRules: WithNeutralNecrotic(stagedRules),
+    };
+    const legacyHolder = LegacyHolder(world.run, undefined);
+    const stagedLegacyHolder = LegacyHolder(world.run, stagedRules);
     assert.equal(fixCoreEnabled(coreHolder), true);
-    assert.equal(fixCoreEnabled(legacyHolder), false);
-    const coreFace = playingCardModel(registries, instance, { rules: coreHolder }).tokens.damage;
-    const legacyFace = playingCardModel(registries, instance, { rules: legacyHolder }).tokens.damage;
-    assert.equal(coreFace, NECROTIC_CORE_FACE, 'Core holder keeps the Necrotic x0.7 stage');
-    assert.ok(legacyFace > coreFace, 'a non-Core holder reads the unstaged damage');
+    assert.equal(fixCoreEnabled(stagedLegacyHolder), false);
+    const coreFace = DamageFace(instance, coreHolder);
+    const neutralCoreFace = DamageFace(instance, neutralCoreHolder);
+    assert.ok(coreFace < neutralCoreFace, 'a Core holder takes the Necrotic stage');
+    assert.equal(
+        DamageFace(instance, stagedLegacyHolder),
+        DamageFace(instance, legacyHolder),
+        'a non-Core holder reads the unstaged damage',
+    );
 });
 
 test('a mixed physical and magic Necrotic face splits after the element stage, as combat does', () =>

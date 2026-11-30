@@ -340,6 +340,9 @@ const HUD_REFERENCE_MAX = contentBalance.hudBars.referenceMax;
 // Test-only content (registered alongside the real bundle; never shipped)
 // ---------------------------------------------------------------------------
 
+// A status burst names its HP loss "proc:<status>".
+const PROC_LOSS_CAUSE = 'proc:';
+
 const TEST_STATUSES = [
     {
         // Test 17: throwaway status exercising meter + modifier + hook with ZERO
@@ -1407,16 +1410,16 @@ export async function runTests({
         );
         S.applyStatus(c, e1, 'insanityExposed', 1);
         const pv = previewCard(c, c.piles.hand[0].instanceId, 'e1');
-        // blightTouch costs 1 SP + 1 MP under the cost formula (SPEC §4.3a), so its 5 is not scaled.
+        // Owner ruling 2026-11-28: blightTouch stores the 1 damage it plays, so Unraveled adds ceil(1 x 0.3).
         eq(
             pv.values.find((v) => v.op === 'damage').value,
-            7,
-            'preview derives blight: 5 + ceil(5 × 0.3)',
+            2,
+            'preview derives blight: 1 + ceil(1 × 0.3)',
         );
         playFromHand(c, 'blightTouch');
         eq(
             logOf(c, 'damageDealt').filter((e) => e.targetId === 'e1').pop().amount,
-            7,
+            2,
             'execution derives the same blight hit',
         );
     });
@@ -16722,8 +16725,16 @@ export async function runTests({
         if (cb.result === 'victory')
         {
             const killGroup = cb.skillXp.player.killGroup;
+            // A status burst (Bleed) that kills is no hit, so it names no group.
+            const deathAt = cb.eventLog.findIndex((e) => e.type === 'enemyDied');
+            const killingLoss = cb.eventLog.slice(0, deathAt)
+                .findLast((e) => e.type === 'hpLost' && e.targetId !== 'player');
+            const statusKill = String(killingLoss?.cause || '').startsWith(PROC_LOSS_CAUSE);
+            const hitGroup = killGroup === 'item:blade' || killGroup === 'item:shield';
             assert(
-                killGroup === 'item:blade' || killGroup === 'item:shield',
+                statusKill
+                    ? killGroup === null
+                    : hitGroup,
                 `the killing hit names its group — got ${killGroup}`,
             );
             // × the class card's leaning (plan phase 5a): the Reaver favours the blade.
@@ -19324,9 +19335,10 @@ export async function runTests({
             ) => /exactly one of 'amount' or 'pct'/.test(e)),
             'arcaneBuildup with both is refused',
         );
+        // Owner ruling 2026-11-28: the art stores the cost it played at (costRule fixed, 3).
         eq(
             REG.cards.get('gorefireSlash').cost,
-            1,
+            3,
             'the signature art costs stamina beside its Mana',
         );
 

@@ -12,6 +12,7 @@ import { combatSnapshotProblems, combatSnapshotReferenceProblems } from '../src/
 import { applyGameProfileToContent, bindGameProfileRegistries, resolveGameProfile } from '../src/model/gameProfile.js';
 import { createRegistries } from '../src/model/registries.js';
 import { core2Registries, core2Run } from './helpers/core2.mjs';
+import { ReactionCarrierRegistries } from './helpers/reaction-carriers.mjs';
 
 const seed = 511;
 const wire = value => JSON.parse(JSON.stringify(value));
@@ -24,7 +25,8 @@ function createFight(encounterId, registries = core2Registries()) {
 }
 
 function pendingReaction() {
-  const fight = createFight('a2_knight');
+  // The player pauses on a Reaction card; shipped Core cards carry none (owner, 2026-11-28).
+  const fight = createFight('a2_knight', ReactionCarrierRegistries());
   const { combat } = fight;
   combat.rangeState.engagements[Object.keys(combat.rangeState.engagements)[0]] = 1;
   const strike = combat.piles.hand.find(card => card.cardId === 'core.strike');

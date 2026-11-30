@@ -15,6 +15,7 @@ import {
   SimpleCombatRegistries,
   SimpleCombatFight,
 } from './helpers/simple-combat.mjs';
+import { WithFixCoreFactors } from './helpers/mech-c.mjs';
 
 const BENEFITS_OFF = 'stanceBenefitsOff';
 const DISCOUNT_OFF = 'sameStanceDiscountOff';
@@ -22,6 +23,24 @@ const ATTACK_STANCE = 'attack';
 const DEFEND_STANCE = 'defend';
 const NEUTRAL_STANCE = 'neutral';
 const PROBE = SimpleCombatFixture.stanceProbe;
+// Owner ruling 2026-11-28 ships these stance factors as 1; the fight's rules carry the fixture's.
+const BENEFIT_FACTORS = [
+  'attackStance',
+  'defendBlock',
+  'idleWeakness',
+];
+const DISCOUNT_FACTORS = ['sameStance'];
+
+function withFactors(combat, groupNames)
+{
+  combat.fixCoreRules = WithFixCoreFactors({ ...combat.fixCoreRules }, ...groupNames);
+  return combat;
+}
+
+function withStanceFactors(combat)
+{
+  return withFactors(combat, BENEFIT_FACTORS);
+}
 
 function inStance(entity, maneuver)
 {
@@ -60,7 +79,7 @@ function discountReadings(combat)
 
 test('stances.builtInBenefits on: Attack, Defend and Idle keep their bonuses', () =>
 {
-  const readings = benefitReadings(SimpleCombatFight(SimpleCombatRegistries()));
+  const readings = benefitReadings(withStanceFactors(SimpleCombatFight(SimpleCombatRegistries())));
   assert.ok(readings.attack > 1, 'Attack adds damage');
   assert.ok(readings.defendBlock > 1, 'Defend adds Block');
   assert.ok(readings.idleDraw > 0, 'Idle draws an extra card');
@@ -69,7 +88,8 @@ test('stances.builtInBenefits on: Attack, Defend and Idle keep their bonuses', (
 
 test('stances.builtInBenefits off: no stance bonus, the Idle weakness stays', () =>
 {
-  const readings = benefitReadings(SimpleCombatFight(SimpleCombatRegistries(BENEFITS_OFF)));
+  const fight = withStanceFactors(SimpleCombatFight(SimpleCombatRegistries(BENEFITS_OFF)));
+  const readings = benefitReadings(fight);
   assert.equal(readings.attack, 1);
   assert.equal(readings.defendBlock, 1);
   assert.equal(readings.idleDraw, 0);
@@ -78,14 +98,17 @@ test('stances.builtInBenefits off: no stance bonus, the Idle weakness stays', ()
 
 test('stances.sameStanceDiscount on: the held stance cuts SP and raises the effect', () =>
 {
-  const readings = discountReadings(SimpleCombatFight(SimpleCombatRegistries()));
+  const fight = withFactors(SimpleCombatFight(SimpleCombatRegistries()), DISCOUNT_FACTORS);
+  const readings = discountReadings(fight);
   assert.ok(readings.sp < PROBE.baseSp, 'same stance costs less');
   assert.ok(readings.effectiveness > 1, 'same stance hits harder');
 });
 
 test('stances.sameStanceDiscount off: full price and no effectiveness bonus', () =>
 {
-  const readings = discountReadings(SimpleCombatFight(SimpleCombatRegistries(DISCOUNT_OFF)));
+  const registries = SimpleCombatRegistries(DISCOUNT_OFF);
+  const fight = withFactors(SimpleCombatFight(registries), DISCOUNT_FACTORS);
+  const readings = discountReadings(fight);
   assert.equal(readings.sp, PROBE.baseSp);
   assert.equal(readings.effectiveness, 1);
 });

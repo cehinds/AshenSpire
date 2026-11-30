@@ -9,11 +9,16 @@ import { createCombat, dispatch } from '../src/engine/combat.js';
 import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
 import { getStacks } from '../src/engine/statuses.js';
 
+// The fixture's own Parry Guard; the primed Counter adds its Ward on top.
+const PARRY_GUARD = 9;
+const PRIMED_WARD = 2;
+const SUPPORT_BLOCK = 3;
+
 function registry(effects = []) {
   return createRegistries({ ...contentBundle,
     enemies: contentBundle.enemies.map(enemy => enemy.id === 'gildedKnight' ? { ...enemy, firstMove: 'parry' } : enemy),
     enemyMoves: contentBundle.enemyMoves.map(move => move.enemyId !== 'gildedKnight' ? move
-      : { ...move, weight: move.id === 'thrust' ? 1 : 0, ...(move.id === 'parry' ? { effects } : {}) }),
+      : { ...move, weight: move.id === 'thrust' ? 1 : 0, ...(move.id === 'parry' ? { effects, block: PARRY_GUARD } : {}) }),
   });
 }
 function player() {
@@ -34,25 +39,26 @@ test(`${mode} Counter defense prepares once and leaves no phantom Block on fresh
   const combat = fight(registry()), enemy = combat.enemies[0];
   assert.equal(enemy.intent.moveId, 'parry');
   assert.equal(enemy.intent.counterDefensePrimed, true);
-  assert.equal(enemy.block, 11, 'printed9 Guard plus2 Ward');
-  assert.deepEqual(blockEvents(combat).map(event => event.amount), [9, 2]);
+  assert.equal(enemy.block, PARRY_GUARD + PRIMED_WARD, 'printed Guard plus Ward');
+  assert.deepEqual(blockEvents(combat).map(event => event.amount), [PARRY_GUARD, PRIMED_WARD]);
   finishTurn(combat);
   assert.equal(enemy.intent.moveId, 'thrust');
   assert.equal(enemy.combatCounter, undefined);
   assert.equal(enemy.intent.counterDefensePrimed, undefined);
   assert.equal(enemy.block, 0, 'expired Counter defense is not replayed');
   assert.equal(enemy.wardBlock, 0);
-  assert.deepEqual(blockEvents(combat).map(event => event.amount), [9, 2]);
+  assert.deepEqual(blockEvents(combat).map(event => event.amount), [PARRY_GUARD, PRIMED_WARD]);
 });
 test(`${mode} Counter keeps support effects that were not primed`, () => {
   const combat = fight(registry([
-    { op: 'block', target: 'self', amount: 3 },
+    { op: 'block', target: 'self', amount: SUPPORT_BLOCK },
     { op: 'applyStatus', target: 'self', status: 'strength', stacks: 2 },
   ])), enemy = combat.enemies[0];
   finishTurn(combat);
-  assert.equal(enemy.block, 3, 'only support recipe Block resolves after the primed defense expires');
+  assert.equal(enemy.block, SUPPORT_BLOCK, 'only support recipe Block resolves after the primed defense expires');
   assert.equal(getStacks(enemy, 'strength'), 2);
-  assert.deepEqual(blockEvents(combat).map(event => event.amount), [9, 2, 3]);
+  const supportEvents = [PARRY_GUARD, PRIMED_WARD, SUPPORT_BLOCK];
+  assert.deepEqual(blockEvents(combat).map(event => event.amount), supportEvents);
 });
 
 test('saved committed Counter remembers primed defense without replaying it after reload', () => {
@@ -80,6 +86,7 @@ test('older unprimed Counter intent still resolves its ordinary Block payload', 
   const combat = fight(registry());
   delete combat.enemies[0].intent.counterDefensePrimed;
   finishTurn(combat);
-  assert.equal(combat.enemies[0].block, 9);
-  assert.deepEqual(blockEvents(combat).map(event => event.amount), [9, 2, 9]);
+  assert.equal(combat.enemies[0].block, PARRY_GUARD);
+  const replayEvents = [PARRY_GUARD, PRIMED_WARD, PARRY_GUARD];
+  assert.deepEqual(blockEvents(combat).map(event => event.amount), replayEvents);
 });
