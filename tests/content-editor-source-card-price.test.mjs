@@ -8,6 +8,7 @@ import { SCHEMAS } from '../src/model/schemas.js';
 import { resolveCard } from '../src/model/registries.js';
 import { walkSchema } from '../src/model/validate/schemaWalk.js';
 import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
+import { ResolveChargedCostFields } from '../tools/score-studio/contentEditor/chargedCostField.js';
 import { ContentSection } from '../tools/score-studio/contentEditor/contentSection.js';
 import {
     FieldForCard,
@@ -28,14 +29,29 @@ const FIXTURE = JSON.parse(readFileSync(
 const SECTIONS = await ExpandedSections();
 const CARD_FILE = 'cards.json';
 
+function readRepoJson(path)
+{
+    return JSON.parse(readFileSync(join(REPO_ROOT, path), TEXT_ENCODING));
+}
+
+// The section's fields as the form resolves them: a chargedCost field gets the charged path.
+function resolvedFields(section)
+{
+    const fields = EDITOR_CONFIG.fieldSets[section.fieldSet];
+    const charged = fields.find((field) => field.chargedCost);
+    return charged
+        ? ResolveChargedCostFields(fields, readRepoJson(charged.chargedCost.file))
+        : fields;
+}
+
 function sourceCard({ section: sectionId, cardId })
 {
     const section = SECTIONS.find((candidate) => candidate.id === sectionId);
-    const cards = JSON.parse(readFileSync(join(REPO_ROOT, section.file), TEXT_ENCODING));
+    const cards = readRepoJson(section.file);
     const card = cards.find((candidate) => candidate[section.keyField] === cardId);
     return {
         card,
-        fields: EDITOR_CONFIG.fieldSets[section.fieldSet],
+        fields: resolvedFields(section),
         pricing: section.formulaPricing,
     };
 }
