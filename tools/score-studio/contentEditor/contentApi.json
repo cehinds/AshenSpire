@@ -18,6 +18,8 @@
     "content/source/features/defense",
     "content/source/features/modifiers",
     "content/source/features/damageOverTime",
+    "content/source/features/control",
+    "content/source/features/buildup",
     "content/source/features/classBuffs"
   ],
   "hash": {
