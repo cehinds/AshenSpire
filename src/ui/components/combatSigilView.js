@@ -13,6 +13,24 @@ export function sigilHtml(id, kind = 'action', { tooltip = true } = {}) {
 const categoryMark = identity => ['arcane', 'divine'].includes(identity.category) ? identity.category : null;
 const iconHtml = (inner, className = '', attributes = '') => `<span class="card-action-icon${className}"${attributes} data-card-layer="7">${inner}</span>`;
 
+// Under the stance triangle a tag with a look (Counter, Sweep) wears its own mark after the stance's.
+function stanceTagIconHtml(identity)
+{
+  if (!identity.tagIcon)
+  {
+    return '';
+  }
+  const mark = sigilHtml(identity.tagIcon, 'action', { tooltip: false });
+  const attributes = ` data-stance-tag="${esc(identity.stanceTag)}" title="${esc(identity.tagLabel)}"`;
+  return iconHtml(mark, ' card-tag-icon', attributes);
+}
+
+// The word under the marks: a Spell's type label, the triangle stance's word, else the mark's.
+function bandLabel(identity, mark)
+{
+  return identity.displayLabel || identity.stanceLabel || mark.label;
+}
+
 export function cardSigilsHtml(identity) {
   if (!identity) return '';
   const mark = identity.mirror ? mirrorSigil(identity.mirror).mark : ACTION_SIGILS[identity.action];
@@ -25,20 +43,40 @@ export function cardSigilsHtml(identity) {
   const categoryIcon = category ? iconHtml(sigilHtml(category, 'tradition', {tooltip:false}), ' card-tradition-icon', ` data-tradition="${esc(category)}"`) : '';
   const mirror = identity.mirror ? iconHtml(sigilHtml(mirrorSigil(identity.mirror).id, 'action', {tooltip:false}), ' card-mirror-icon') : '';
   const attributes = (identity.traditions ? ` data-traditions="${esc(identity.traditions.join(' '))}" data-spell-category="${esc(identity.category || 'spell')}"` : '')
-    + (identity.mirror ? ` data-mirror="${esc(identity.mirror)}"` : '');
-  return `<div class="card-sigil-band" data-card-binding="tags" data-primary-sigil="${esc(identity.action)}"${attributes}>${action}${categoryIcon}${mirror}<span class="card-type-name" data-card-layer="8">${esc(identity.displayLabel || mark.label)}</span></div>`;
+    + (identity.mirror ? ` data-mirror="${esc(identity.mirror)}"` : '')
+    + (identity.stanceTag ? ` data-stance-tag="${esc(identity.stanceTag)}"` : '');
+  const tagIcon = stanceTagIconHtml(identity);
+  const label = esc(bandLabel(identity, mark));
+  return `<div class="card-sigil-band" data-card-binding="tags" data-primary-sigil="${esc(identity.action)}"${attributes}>`
+    + `${action}${categoryIcon}${mirror}${tagIcon}<span class="card-type-name" data-card-layer="8">${label}</span></div>`;
+}
+
+// The word an inspection row names its mark by: the triangle's own word for the stance and its tag.
+function inspectionLabel(identity, kind, mark)
+{
+  const stanceWords = {
+    action: identity.stanceLabel,
+    tag: identity.tagLabel,
+  };
+  return stanceWords[kind] || mark.label;
 }
 
 export function sigilExplanationHtml(identity) {
   if (!identity) return '';
   const category = identity.traditions ? categoryMark(identity) : null;
   const identities = [['action', identity.action], ...(category ? [['tradition', category]] : []),
-    ['mirror', identity.mirror], ['school', identity.school]];
+    ['mirror', identity.mirror], ['tag', identity.tagIcon], ['school', identity.school]];
   return `<div class="inspection-sigils">${identities.map(([kind, rawId]) => {
     const catalog = kind === 'school' ? SCHOOL_SIGILS : kind === 'tradition' ? TRADITION_SIGILS : ACTION_SIGILS;
+    const sigilKind = kind === 'tag'
+      ? 'action'
+      : kind;
     const id = kind === 'mirror' && rawId ? mirrorSigil(rawId).id : rawId;
     const mark = kind === 'mirror' && rawId ? mirrorSigil(rawId).mark : Object.hasOwn(catalog, id) ? catalog[id] : null;
-    return mark ? `<div class="inspection-sigil-row">${sigilHtml(id, kind)}<span><b>${esc(mark.label)}</b>: ${esc(mark.help)}</span></div>` : '';
+    const label = mark
+      ? inspectionLabel(identity, kind, mark)
+      : '';
+    return mark ? `<div class="inspection-sigil-row">${sigilHtml(id, sigilKind)}<span><b>${esc(label)}</b>: ${esc(mark.help)}</span></div>` : '';
   }).join('')}</div>`;
 }
 
