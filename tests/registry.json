@@ -2389,7 +2389,8 @@
       "on": true,
       "tests": {
         "every direct card, attack profile and armament has an explicit categorized source": true,
-        "contradictory sources and damage types fail content validation with the card ID": true,
+        "contradictory sources and damage types resolve deterministically and pass validation": true,
+        "by default an authored source and damage type outrank tags that disagree": true,
         "broad source categories do not grant cross-class equipment permission": true
       }
     },
