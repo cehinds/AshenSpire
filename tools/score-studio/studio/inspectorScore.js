@@ -1,5 +1,5 @@
-// Inspector score chips: what each Active Features row and cost adds to the raw score, the banner's
-// rank, rarity and CP against the in-game card, and the live rescore while a number is typed.
+// Inspector score chips: what each Active Features row and cost adds to the raw score.
+// It also draws the banner's rank, rarity and CP, and rescores live while a number is typed.
 import { StaminaCostOf } from '../../../src/model/chargedCost.js';
 import { RankName } from '../../../src/model/combatPower.js';
 import { state } from './studioState.js';
@@ -14,6 +14,7 @@ import { ScoreCardEntry } from './cardModel.js';
 import { SetRankBadge } from './cardFace.js';
 import { RenderShownCosts, ShownTagsOf } from './inspector.js';
 import { RenderScoreParts } from './scoreBreakdown.js';
+import { StudioText } from '../studioText.js';
 
 // Effects the scorer counts once per effect, whatever the amount (see cardDefToFace).
 const COUNTED_ONCE_OPS = new Set([
@@ -22,15 +23,32 @@ const COUNTED_ONCE_OPS = new Set([
     'swapRows',
     'moveEngagement',
 ]);
-// Statuses ScoreCard values with a closed form instead of weight x stacks
-// (exactStatus in combatPower.js).
+// Statuses ScoreCard values in closed form, not weight x stacks (exactStatus in combatPower.js).
 const EXACT_SCORED_STATUSES = new Set([
     'burn',
     'venom',
     'shock',
     'chill',
 ]);
-const SCORE_CHIP_TITLE = 'raw score points (before the rarity discount)';
+const ScoreText = Object.freeze({
+    chipTotal: 'weightsTab.inspectorScore.chipTotal',
+    exactStacks: 'weightsTab.inspectorScore.exactStacks',
+    perUnit: 'weightsTab.inspectorScore.perUnit',
+    capped: 'weightsTab.inspectorScore.capped',
+    adjusted: 'weightsTab.inspectorScore.adjusted',
+    heroBonus: 'weightsTab.inspectorScore.heroBonus',
+    sharedTitle: 'weightsTab.inspectorScore.sharedTitle',
+    shared: 'weightsTab.inspectorScore.shared',
+    trendUp: 'weightsTab.inspectorScore.trendUp',
+    trendDown: 'weightsTab.inspectorScore.trendDown',
+    cpUp: 'weightsTab.inspectorScore.cpUp',
+    cpDown: 'weightsTab.inspectorScore.cpDown',
+    arrowUp: 'weightsTab.inspectorScore.arrowUp',
+    arrowDown: 'weightsTab.inspectorScore.arrowDown',
+    wasBefore: 'weightsTab.inspectorScore.wasBefore',
+    overridden: 'weightsTab.inspectorScore.overridden',
+    cp: 'weightsTab.inspectorScore.cp',
+});
 const SCORE_MATCH_TOLERANCE = 0.05;
 // Scores show one decimal place.
 const SCORE_ROUNDING = 10;
@@ -77,26 +95,22 @@ const FEATURE_ROW_SELECTOR = '#active-features-list .feature-row';
 const FEATURE_SCORE_SELECTOR = '.feature-score';
 const TREND_UP_CLASS = ' is-up';
 const TREND_DOWN_CLASS = ' is-down';
-const WAS_PARENS = /^\(|\)$/g;
+const CP_TREND_CLASS = 'cp-trend';
+const ARIA_HIDDEN_ATTRIBUTE = 'aria-hidden="true"';
+const SummaryClass = Object.freeze({
+    rank: 'inspector-score-rank',
+    rarity: 'inspector-score-rarity',
+    cp: 'inspector-score-big',
+});
+const IS_UP_CLASS = 'is-up';
+const IS_DOWN_CLASS = 'is-down';
+const IS_ZERO_CLASS = 'is-zero';
+const FEATURE_SCORE_CLASS = 'feature-score';
+const FEATURE_COUNT_CLASS = 'feature-count';
+const FEATURE_TOTAL_CLASS = 'feature-total';
+const ZERO_SCORE = '0';
+const PLUS_SIGN = '+';
 const FIRST_LETTER = /^./;
-
-export function RoundedScore(value)
-{
-    return Math.round(value * SCORE_ROUNDING) / SCORE_ROUNDING;
-}
-
-export function FormatScore(value)
-{
-    const rounded = RoundedScore(value);
-    if (rounded === 0)
-    {
-        return '0';
-    }
-    const sign = rounded > 0
-        ? '+'
-        : '';
-    return `${sign}${rounded}`;
-}
 
 function scoreClass(value)
 {
@@ -209,6 +223,309 @@ function addHeroScoredCounts(rows, face)
     }
 }
 
+function expectedScore(
+    row,
+    sameRows,
+    count,
+)
+{
+    if (row.scoredCount !== undefined)
+    {
+        return row.sign * row.unitWeight * count / row.per;
+    }
+    return sameRows.reduce(
+        (sum, sameRow) => sum + sameRow.sign * sameRow.unitWeight * sameRow.count / sameRow.per,
+        0,
+    );
+}
+
+function scoreNote(
+    row,
+    count,
+    expected,
+    total,
+)
+{
+    if (row.capAt && count > row.capAt)
+    {
+        return StudioText(ScoreText.capped);
+    }
+    return Math.abs(expected - total) > SCORE_MATCH_TOLERANCE
+        ? StudioText(ScoreText.adjusted)
+        : '';
+}
+
+function scoreChipTitle(
+    row,
+    rows,
+    total,
+)
+{
+    const totalText = StudioText(ScoreText.chipTotal, { score: FormatScore(total) });
+    if (row.count === null || row.unitWeight === undefined)
+    {
+        return `${totalText[0].toUpperCase()}${totalText.slice(1)}`;
+    }
+    if (row.exact)
+    {
+        return StudioText(ScoreText.exactStacks, {
+            count: row.count,
+            total: totalText,
+        });
+    }
+    return perUnitTitle(
+        row,
+        rows,
+        total,
+        totalText,
+    );
+}
+
+// "weight per unit x count = total", with the capped, targeting and hero's bonus notes.
+function perUnitTitle(
+    row,
+    rows,
+    total,
+    totalText,
+)
+{
+    const sameRows = rows.filter(sameRow => sameRow.part === row.part);
+    const ownCount = sameRows.reduce((sum, sameRow) => sum + sameRow.count, 0);
+    const count = row.scoredCount ?? ownCount;
+    const note = scoreNote(
+        row,
+        count,
+        expectedScore(
+            row,
+            sameRows,
+            count,
+        ),
+        total,
+    );
+    const heroNote = count !== ownCount
+        ? StudioText(ScoreText.heroBonus, {
+            own: ownCount,
+            count,
+        })
+        : '';
+    return StudioText(ScoreText.perUnit, {
+        weight: row.unitWeight,
+        per: row.per,
+        count,
+        total: totalText,
+        note,
+        hero: heroNote,
+    });
+}
+
+function chipCountHtml(chip)
+{
+    if (chip.count === null || chip.count === undefined)
+    {
+        return '';
+    }
+    return `<span class="${FEATURE_COUNT_CLASS}">×${chip.count}</span>`;
+}
+
+// A row whose part the row above already totals.
+function sharedChipHtml(countHtml)
+{
+    const title = EscapeHtml(StudioText(ScoreText.sharedTitle));
+    const shared = EscapeHtml(StudioText(ScoreText.shared));
+    return `<span class="${FEATURE_SCORE_CLASS} ${IS_ZERO_CLASS}" title="${title}">${countHtml}`
+        + `<span class="${FEATURE_TOTAL_CLASS}">${shared}</span></span>`;
+}
+
+function costScoreRows(def)
+{
+    const hpEffect = (def.effects || []).find(effect => effect.op === EffectOp.loseHp);
+    const loseHpWeight = state.scoring.effects?.loseHp;
+    const costs = state.scoring.costs;
+    return [
+        {
+            id: CostChipId.sp,
+            part: CostPart.sp,
+            count: StaminaCostOf(def) ?? 0,
+            unitWeight: costs?.sp?.weight,
+            per: 1,
+            sign: 1,
+        },
+        {
+            id: CostChipId.mp,
+            part: CostPart.mp,
+            count: def.manaCost ?? 0,
+            unitWeight: costs?.mp?.weight,
+            per: 1,
+            sign: 1,
+        },
+        {
+            id: CostChipId.hp,
+            part: CostPart.hp,
+            count: hpEffect?.amount ?? 0,
+            unitWeight: loseHpWeight?.weight,
+            per: loseHpWeight?.per ?? 1,
+            sign: 1,
+        },
+    ];
+}
+
+function hasTrend(now, then)
+{
+    return Number.isFinite(now) && Number.isFinite(then) && now !== then;
+}
+
+function trendClass(now, then)
+{
+    if (!hasTrend(now, then))
+    {
+        return '';
+    }
+    return now > then
+        ? TREND_UP_CLASS
+        : TREND_DOWN_CLASS;
+}
+
+function trendTitle(
+    thenLabel,
+    now,
+    then,
+)
+{
+    if (!hasTrend(now, then))
+    {
+        return '';
+    }
+    const key = now > then
+        ? ScoreText.trendUp
+        : ScoreText.trendDown;
+    return ` title="${EscapeHtml(StudioText(key, { then: thenLabel }))}"`;
+}
+
+// Arrow after CP: green and down when CP is below the in-game card, red and up when above.
+function cpTrendHtml(scored, before)
+{
+    if (!Number.isFinite(before?.cp) || before.cp === scored.cp)
+    {
+        return `<span class="${CP_TREND_CLASS}" ${ARIA_HIDDEN_ATTRIBUTE}></span>`;
+    }
+    const down = scored.cp < before.cp;
+    const wordsKey = down
+        ? ScoreText.cpDown
+        : ScoreText.cpUp;
+    const words = EscapeHtml(StudioText(wordsKey, { cp: before.cp }));
+    const trendClassName = down
+        ? IS_DOWN_CLASS
+        : IS_UP_CLASS;
+    const arrowKey = down
+        ? ScoreText.arrowDown
+        : ScoreText.arrowUp;
+    const arrow = EscapeHtml(StudioText(arrowKey));
+    const cpTrendClass = `${CP_TREND_CLASS} ${trendClassName}`;
+    const attributes = `class="${cpTrendClass}" title="${words}" aria-label="${words}"`;
+    return `<span ${attributes}>${arrow}</span>`;
+}
+
+function rarityIndex(rarity)
+{
+    return RARITY_ORDER.indexOf(String(rarity || '').toLowerCase());
+}
+
+// The rank's title: its move against the in-game card, else its shift against the repo baseline.
+function rankTitleAttribute(
+    def,
+    scored,
+    before,
+)
+{
+    const thenLabel = before
+        ? RankName(before.rank)
+        : '';
+    const trend = trendTitle(
+        thenLabel,
+        scored.rank,
+        before?.rank,
+    );
+    if (trend)
+    {
+        return trend;
+    }
+    const baseRank = state.baselineRanks[def.id];
+    if (baseRank === undefined || baseRank === scored.rank)
+    {
+        return '';
+    }
+    const was = StudioText(ScoreText.wasBefore, { rank: RankName(baseRank) });
+    return ` title="${EscapeHtml(was)}"`;
+}
+
+function rankSummaryHtml(
+    def,
+    scored,
+    before,
+)
+{
+    const trend = trendClass(scored.rank, before?.rank);
+    const title = rankTitleAttribute(
+        def,
+        scored,
+        before,
+    );
+    return `<span class="${SummaryClass.rank}${trend}"${title}>${
+        EscapeHtml(RankName(scored.rank))
+    }</span>`;
+}
+
+function raritySummaryHtml(scored, before)
+{
+    const rarityName = String(scored.rarity || '');
+    const rarity = rarityName.replace(FIRST_LETTER, letter => letter.toUpperCase());
+    const rarityNow = rarityIndex(scored.rarity);
+    const rarityThen = before
+        ? rarityIndex(before.rarity)
+        : -1;
+    const comparable = rarityNow >= 0 && rarityThen >= 0;
+    const trend = comparable
+        ? trendClass(rarityNow, rarityThen)
+        : '';
+    const title = comparable
+        ? trendTitle(
+            before.rarity,
+            rarityNow,
+            rarityThen,
+        )
+        : '';
+    const overridden = scored.overridden
+        ? StudioText(ScoreText.overridden)
+        : '';
+    return `<span class="${SummaryClass.rarity}${trend}"${title}>${
+        EscapeHtml(rarity)
+    }${overridden}</span>`;
+}
+
+function cpSummaryHtml(scored, before)
+{
+    const cpText = EscapeHtml(StudioText(ScoreText.cp, { cp: scored.cp }));
+    return `<span class="${SummaryClass.cp}">${cpText}</span>${cpTrendHtml(scored, before)}`;
+}
+
+export function RoundedScore(value)
+{
+    return Math.round(value * SCORE_ROUNDING) / SCORE_ROUNDING;
+}
+
+export function FormatScore(value)
+{
+    const rounded = RoundedScore(value);
+    if (rounded === 0)
+    {
+        return ZERO_SCORE;
+    }
+    const sign = rounded > 0
+        ? PLUS_SIGN
+        : '';
+    return `${sign}${rounded}`;
+}
+
 // One entry per Active Features row, in render order: which part it feeds and how to explain it.
 // `face` (the scored face) lets the damage and Block chips explain the hero's total.
 export function FeatureScoreRows(def, face = null)
@@ -259,62 +576,13 @@ export function FeatureScoreChips(rows, parts)
         return {
             count: row.count,
             total,
-            title: scoreChipTitle(row, rows, total),
+            title: scoreChipTitle(
+                row,
+                rows,
+                total,
+            ),
         };
     });
-}
-
-function expectedScore(row, sameRows, count)
-{
-    if (row.scoredCount !== undefined)
-    {
-        return row.sign * row.unitWeight * count / row.per;
-    }
-    return sameRows.reduce(
-        (sum, sameRow) => sum + sameRow.sign * sameRow.unitWeight * sameRow.count / sameRow.per,
-        0,
-    );
-}
-
-function scoreNote(row, count, expected, total)
-{
-    if (row.capAt && count > row.capAt)
-    {
-        return ' (capped)';
-    }
-    return Math.abs(expected - total) > SCORE_MATCH_TOLERANCE
-        ? ' (adjusted by targeting)'
-        : '';
-}
-
-function scoreChipTitle(row, rows, total)
-{
-    const totalText = `${FormatScore(total)} ${SCORE_CHIP_TITLE}`;
-    if (row.count === null || row.unitWeight === undefined)
-    {
-        return `${totalText[0].toUpperCase()}${totalText.slice(1)}`;
-    }
-    if (row.exact)
-    {
-        return `${row.count} stacks = ${totalText} (grows faster per stack)`;
-    }
-    const sameRows = rows.filter(sameRow => sameRow.part === row.part);
-    const ownCount = sameRows.reduce((sum, sameRow) => sum + sameRow.count, 0);
-    const count = row.scoredCount ?? ownCount;
-    const note = scoreNote(row, count, expectedScore(row, sameRows, count), total);
-    const heroNote = count !== ownCount
-        ? ` (${ownCount} on the card, ${count} with the hero's bonus)`
-        : '';
-    return `${row.unitWeight} per ${row.per} × ${count} = ${totalText}${note}${heroNote}`;
-}
-
-function chipCountHtml(chip)
-{
-    if (chip.count === null || chip.count === undefined)
-    {
-        return '';
-    }
-    return `<span class="feature-count">×${chip.count}</span>`;
 }
 
 export function ChipHtml(chip)
@@ -326,53 +594,18 @@ export function ChipHtml(chip)
     const countHtml = chipCountHtml(chip);
     if (chip.shared)
     {
-        return `<span class="feature-score is-zero" title="Counted in the row above">${countHtml}`
-            + '<span class="feature-total">in ↑</span></span>';
+        return sharedChipHtml(countHtml);
     }
     const title = EscapeHtml(chip.title);
-    const total = `<span class="feature-total">${FormatScore(chip.total)}</span>`;
-    return `<span class="feature-score ${
-        scoreClass(chip.total)
-    }" title="${title}">${countHtml}${total}</span>`;
-}
-
-function costScoreRows(def)
-{
-    const hpEffect = (def.effects || []).find(effect => effect.op === EffectOp.loseHp);
-    const loseHpWeight = state.scoring.effects?.loseHp;
-    const costs = state.scoring.costs;
-    return [
-        {
-            id: CostChipId.sp,
-            part: CostPart.sp,
-            count: StaminaCostOf(def) ?? 0,
-            unitWeight: costs?.sp?.weight,
-            per: 1,
-            sign: 1,
-        },
-        {
-            id: CostChipId.mp,
-            part: CostPart.mp,
-            count: def.manaCost ?? 0,
-            unitWeight: costs?.mp?.weight,
-            per: 1,
-            sign: 1,
-        },
-        {
-            id: CostChipId.hp,
-            part: CostPart.hp,
-            count: hpEffect?.amount ?? 0,
-            unitWeight: loseHpWeight?.weight,
-            per: loseHpWeight?.per ?? 1,
-            sign: 1,
-        },
-    ];
+    const total = `<span class="${FEATURE_TOTAL_CLASS}">${FormatScore(chip.total)}</span>`;
+    const chipClass = `${FEATURE_SCORE_CLASS} ${scoreClass(chip.total)}`;
+    return `<span class="${chipClass}" title="${title}">${countHtml}${total}</span>`;
 }
 
 // Score chips beside the SP, MP and HP cost inputs in Card Basics.
-export function RenderCostChips(def, sc)
+export function RenderCostChips(def, scored)
 {
-    const parts = sc.parts || {};
+    const parts = scored.parts || {};
     for (const row of costScoreRows(def))
     {
         const chipElement = document.getElementById(row.id);
@@ -384,9 +617,13 @@ export function RenderCostChips(def, sc)
         const chip = {
             count: row.count,
             total,
-            title: scoreChipTitle(row, [row], total),
+            title: scoreChipTitle(
+                row,
+                [row],
+                total,
+            ),
         };
-        const withId = `<span id="${row.id}" class="feature-score`;
+        const withId = `<span id="${row.id}" class="${FEATURE_SCORE_CLASS}`;
         chipElement.outerHTML = ChipHtml(chip).replace(FEATURE_SCORE_OPEN, withId);
     }
 }
@@ -407,130 +644,35 @@ export function InGameScore(def)
     };
 }
 
-function hasTrend(now, then)
-{
-    return Number.isFinite(now) && Number.isFinite(then) && now !== then;
-}
-
-function trendClass(now, then)
-{
-    if (!hasTrend(now, then))
-    {
-        return '';
-    }
-    return now > then
-        ? TREND_UP_CLASS
-        : TREND_DOWN_CLASS;
-}
-
-function trendTitle(thenLabel, now, then)
-{
-    if (!hasTrend(now, then))
-    {
-        return '';
-    }
-    const direction = now > then
-        ? 'Up'
-        : 'Down';
-    return ` title="${EscapeHtml(`${direction} from ${thenLabel} in game`)}"`;
-}
-
-// Arrow after CP: green and down when CP is below the in-game card, red and up when above.
-function cpTrendHtml(sc, before)
-{
-    if (!Number.isFinite(before?.cp) || before.cp === sc.cp)
-    {
-        return '<span class="cp-trend" aria-hidden="true"></span>';
-    }
-    const down = sc.cp < before.cp;
-    const words = EscapeHtml(`${down ? 'down' : 'up'} from CP ${before.cp} in game`);
-    const trendClassName = down
-        ? 'is-down'
-        : 'is-up';
-    const arrow = down
-        ? '▼'
-        : '▲';
-    const attributes = `class="cp-trend ${trendClassName}" title="${words}" aria-label="${words}"`;
-    return `<span ${attributes}>${arrow}</span>`;
-}
-
-function rarityIndex(rarity)
-{
-    return RARITY_ORDER.indexOf(String(rarity || '').toLowerCase());
-}
-
-// The rank's title: its move against the in-game card, else its shift against the repo baseline.
-function rankTitleAttribute(def, sc, before)
-{
-    const thenLabel = before
-        ? RankName(before.rank)
-        : '';
-    const trend = trendTitle(thenLabel, sc.rank, before?.rank);
-    if (trend)
-    {
-        return trend;
-    }
-    const baseRank = state.baselineRanks[def.id];
-    if (baseRank === undefined || baseRank === sc.rank)
-    {
-        return '';
-    }
-    const was = ` (was ${RankName(baseRank)})`.trim().replace(WAS_PARENS, '');
-    return ` title="${EscapeHtml(was)} before weight changes"`;
-}
-
-function rankSummaryHtml(def, sc, before)
-{
-    const trend = trendClass(sc.rank, before?.rank);
-    const title = rankTitleAttribute(def, sc, before);
-    return `<span class="inspector-score-rank${trend}"${title}>${
-        EscapeHtml(RankName(sc.rank))
-    }</span>`;
-}
-
-function raritySummaryHtml(sc, before)
-{
-    const rarity = String(sc.rarity || '').replace(FIRST_LETTER, letter => letter.toUpperCase());
-    const rarityNow = rarityIndex(sc.rarity);
-    const rarityThen = before
-        ? rarityIndex(before.rarity)
-        : -1;
-    const comparable = rarityNow >= 0 && rarityThen >= 0;
-    const trend = comparable
-        ? trendClass(rarityNow, rarityThen)
-        : '';
-    const title = comparable
-        ? trendTitle(before.rarity, rarityNow, rarityThen)
-        : '';
-    const overridden = sc.overridden
-        ? ' · Overridden'
-        : '';
-    return `<span class="inspector-score-rarity${trend}"${title}>${
-        EscapeHtml(rarity)
-    }${overridden}</span>`;
-}
-
 // The card banner, right of the name: rank, rarity, then CP; spans only, it sits inside a button.
 // Each value is compared with the in-game card: higher reads red, lower reads green.
-export function RenderScoreSummary(def, sc)
+export function RenderScoreSummary(def, scored)
 {
     const before = InGameScore(def);
-    document.getElementById(SCORE_SUMMARY_ID).innerHTML = rankSummaryHtml(def, sc, before)
-        + raritySummaryHtml(sc, before)
-        + `<span class="inspector-score-big">CP: ${sc.cp}</span>${cpTrendHtml(sc, before)}`;
+    document.getElementById(SCORE_SUMMARY_ID).innerHTML = rankSummaryHtml(
+        def,
+        scored,
+        before,
+    )
+        + raritySummaryHtml(scored, before)
+        + cpSummaryHtml(scored, before);
 }
 
-// Live rescore while a number is typed or spun: chips, summary and breakdown update in place,
-// never rebuilding the feature list, so focus and a held spinner survive.
+// Live rescore while a number is typed: chips, summary and breakdown update in place.
+// The feature list is never rebuilt, so focus and a held spinner survive.
 export function RefreshInspectorScoreInPlace(def)
 {
-    const sc = ScoreCardEntry(def);
-    SetRankBadge(document.getElementById(INSPECTOR_PREVIEW_ID), def, sc);
-    RenderScoreSummary(def, sc);
-    RenderScoreParts(def, sc);
-    RenderCostChips(def, sc);
+    const scored = ScoreCardEntry(def);
+    SetRankBadge(
+        document.getElementById(INSPECTOR_PREVIEW_ID),
+        def,
+        scored,
+    );
+    RenderScoreSummary(def, scored);
+    RenderScoreParts(def, scored);
+    RenderCostChips(def, scored);
     RenderShownCosts(def);
-    const chips = FeatureScoreChips(FeatureScoreRows(def, sc.face), sc.parts || {});
+    const chips = FeatureScoreChips(FeatureScoreRows(def, scored.face), scored.parts || {});
     const rowElements = [...document.querySelectorAll(FEATURE_ROW_SELECTOR)];
     rowElements.forEach((rowElement, index) =>
     {
