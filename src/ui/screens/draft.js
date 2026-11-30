@@ -13,51 +13,167 @@ import { createCardInstance, createIdGen } from '../../model/state.js';
 import { el, eyebrow, titleL, subtitle, statPair } from '../kit/index.js';
 import { clearSelection } from '../components/cardSelection.js';
 
-export function mountDraft(app, { registries, classId, rng, rounds = 3, choices = 3, onDone }) {
-  // A SPENT BEAT BELONGS TO THE SCREEN THAT SPENT IT. cardSelection is a
-  // page-wide store, and nothing in production ever emptied it — so a card
-  // whose `i` had been read kept its first beat for the life of the page, and
-  // meeting the same logical id on a later surface handed that surface a card
-  // already one beat in: its first touch acted instead of selecting.
-  clearSelection();
-  const pool = registries.classes.get(classId).cardPool.slice();
-  const idGen = createIdGen('df');
-  const picked = [];
-  let round = 0;
+const DEFAULT_ROUNDS = 3;
+const DEFAULT_CHOICES = 3;
+const OFFER_RNG_STREAM = 'cardRewards';
+const INSTANCE_ID_PREFIX = 'df';
+const PREVIEW_ID_PREFIX = 'preview_';
+const DRAFT_CLASSES = Object.freeze({
+    screen: 'screen draft',
+    grid: 'reward-row draft-grid',
+});
+const DRAFT_COUNT_ID = 'draft-count';
 
-  function renderRound() {
-    // Offer `choices` distinct cards from the remaining pool.
+function drawOffer(
+    pool,
+    rng,
+    choices,
+)
+{
     const offer = [];
-    const local = pool.slice();
-    for (let i = 0; i < choices && local.length; i++) {
-      const id = rng.pick('cardRewards', local);
-      local.splice(local.indexOf(id), 1);
-      offer.push(id);
+    const remaining = pool.slice();
+    for (let offerIndex = 0; offerIndex < choices && remaining.length; offerIndex++)
+    {
+        const cardId = rng.pick(
+            OFFER_RNG_STREAM,
+            remaining,
+        );
+        remaining.splice(
+            remaining.indexOf(cardId),
+            1,
+        );
+        offer.push(cardId);
     }
-
-    const grid = el('div', { class: 'reward-row draft-grid' });
-    app.replaceChildren(el('div', { class: 'screen draft' }, [
-      eyebrow('Custom climb'),
-      titleL('Draft your deck'),
-      subtitle(`Pick ${round + 1} of ${rounds}: choose a card to add`),
-      grid,
-      statPair({ key: 'Drafted so far', value: String(picked.length), attrs: { id: 'draft-count' } }),
-    ]));
-
-    for (const id of offer) {
-      const card = renderCard(registries, { instanceId: `preview_${id}`, cardId: id, upgraded: false }, { owned: picked.filter((c) => c.cardId === id).length });
-      card.addEventListener('click', () => {
-        picked.push(createCardInstance(id, false, idGen));
-        // Remove one copy from the pool so later rounds skew fresh.
-        const idx = pool.indexOf(id);
-        if (idx >= 0) pool.splice(idx, 1);
-        round += 1;
-        if (round >= rounds) onDone(picked);
-        else renderRound();
-      });
-      grid.appendChild(card);
-    }
-  }
-
-  renderRound();
+    return offer;
 }
+
+function buildRoundPage(
+    grid,
+    round,
+    rounds,
+    pickedCount,
+)
+{
+    return el(
+        'div',
+        { class: DRAFT_CLASSES.screen },
+        [
+            eyebrow('Custom climb'),
+            titleL('Draft your deck'),
+            subtitle(`Pick ${round + 1} of ${rounds}: choose a card to add`),
+            grid,
+            statPair({
+                key: 'Drafted so far',
+                value: String(pickedCount),
+                attrs: {
+                    id: DRAFT_COUNT_ID,
+                },
+            }),
+        ],
+    );
+}
+
+function buildOfferCard(
+    registries,
+    cardId,
+    picked,
+)
+{
+    const ownedCount = picked.filter((instance) => instance.cardId === cardId).length;
+    return renderCard(
+        registries,
+        {
+            instanceId: `${PREVIEW_ID_PREFIX}${cardId}`,
+            cardId,
+            upgraded: false,
+        },
+        { owned: ownedCount },
+    );
+}
+
+function removeOneCopy(pool, cardId)
+{
+    const poolIndex = pool.indexOf(cardId);
+    if (poolIndex >= 0)
+    {
+        pool.splice(
+            poolIndex,
+            1,
+        );
+    }
+}
+
+function pickCard(draft, cardId)
+{
+    draft.picked.push(createCardInstance(
+        cardId,
+        false,
+        draft.idGen,
+    ));
+    // Remove one copy from the pool so later rounds skew fresh.
+    removeOneCopy(draft.pool, cardId);
+    draft.round += 1;
+    if (draft.round >= draft.rounds)
+    {
+        draft.onDone(draft.picked);
+        return;
+    }
+    renderRound(draft);
+}
+
+function renderRound(draft)
+{
+    const offer = drawOffer(
+        draft.pool,
+        draft.rng,
+        draft.choices,
+    );
+    const grid = el('div', { class: DRAFT_CLASSES.grid });
+    draft.app.replaceChildren(buildRoundPage(
+        grid,
+        draft.round,
+        draft.rounds,
+        draft.picked.length,
+    ));
+
+    for (const cardId of offer)
+    {
+        const card = buildOfferCard(
+            draft.registries,
+            cardId,
+            draft.picked,
+        );
+        card.addEventListener('click', () => pickCard(draft, cardId));
+        grid.appendChild(card);
+    }
+}
+
+export function MountDraft(app, {
+    registries,
+    classId,
+    rng,
+    rounds = DEFAULT_ROUNDS,
+    choices = DEFAULT_CHOICES,
+    onDone,
+})
+{
+    // cardSelection is a page-wide store: clear it so a card id seen on an
+    // earlier surface does not arrive here one beat in.
+    clearSelection();
+    const draft = {
+        app,
+        registries,
+        rng,
+        rounds,
+        choices,
+        onDone,
+        pool: registries.classes.get(classId).cardPool.slice(),
+        idGen: createIdGen(INSTANCE_ID_PREFIX),
+        picked: [],
+        round: 0,
+    };
+    renderRound(draft);
+}
+
+/** @deprecated Use MountDraft. */
+export const mountDraft = MountDraft;
