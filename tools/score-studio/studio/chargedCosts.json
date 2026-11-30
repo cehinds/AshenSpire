@@ -8,8 +8,11 @@
   },
   "xCost": "X",
   "pin": {
-    "$note": "An SP or MP typed on a formula-priced card sets this cost rule and writes both prices, so the game charges the typed price.",
-    "costRule": "fixed"
+    "$note": "An SP or MP typed on a formula-priced card writes both prices and these fields: costRule fixed stops the cost formula, manaAsWritten makes the engine charge manaCost as written.",
+    "fields": {
+      "costRule": "fixed",
+      "manaAsWritten": true
+    }
   },
   "costRuleText": {
     "$note": "The Studio text key the card editor shows for a card priced by the cost formula, and for one with a set price.",

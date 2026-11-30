@@ -19600,9 +19600,11 @@
       "tests": {
         "a saved MP edit on a formula-priced card validates and is charged as typed": true,
         "a saved SP edit on a formula-priced card validates and is charged as typed": false,
-        "the live copy of a formula-priced card drops the projection's stamped costs": false
+        "the live copy of a formula-priced card drops the projection's stamped costs": false,
+        "an SP edit on a graded card keeps the MP it showed, not its grade row MP": false
       },
       "reasons": {
+        "an SP edit on a graded card keeps the MP it showed, not its grade row MP": "Temporarily off (owner, 2026-11-29)",
         "a saved SP edit on a formula-priced card validates and is charged as typed": "Temporarily off (owner, 2026-11-29)",
         "the live copy of a formula-priced card drops the projection's stamped costs": "Temporarily off (owner, 2026-11-29)"
       }

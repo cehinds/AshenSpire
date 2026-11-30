@@ -33,28 +33,29 @@ function leaveUnedited()
 
 function studioPrice(card)
 {
-    studioCardOverrides.set(Case.formulaCardId, card);
+    studioCardOverrides.set(card.id, card);
     try
     {
-        return ChargedCardCosts(Case.formulaCardId);
+        return ChargedCardCosts(card.id);
     }
     finally
     {
-        studioCardOverrides.delete(Case.formulaCardId);
+        studioCardOverrides.delete(card.id);
     }
 }
 
-function authoredCard()
+function authoredCard(cardId = Case.formulaCardId)
 {
-    return contentBundle.cards.find(card => card.id === Case.formulaCardId);
+    return contentBundle.cards.find(card => card.id === cardId);
 }
 
 // The edit starts from the card as its content JSON authors it.
-function editedCard(pin)
+function editedCard(pin, cardId = Case.formulaCardId)
 {
-    const card = structuredClone(authoredCard());
+    const card = structuredClone(authoredCard(cardId));
     NormalizeStudioCosts(card);
-    pin(card, studioPrice(card));
+    // The engine caches a resolved card by identity, so the shown price is read from a copy.
+    pin(card, studioPrice(structuredClone(card)));
     return card;
 }
 
@@ -76,7 +77,7 @@ function savedCard(card)
 function withCard(card)
 {
     return contentBundle.cards.map(shipped =>
-        shipped.id === Case.formulaCardId
+        shipped.id === card.id
             ? card
             : shipped
     );
@@ -91,12 +92,12 @@ function contentWith(card)
 }
 
 // The game built from content whose card JSON holds the saved Studio edit.
-function gamePrice(content)
+function gamePrice(content, cardId)
 {
     const profile = Profile.resolveGameProfile(Case.studioProfileId);
     const projected = Profile.applyGameProfileToContent(content, profile);
     const game = Profile.bindGameProfileRegistries(createRegistries(projected), profile);
-    return ChargedCostReader(game)(Case.formulaCardId);
+    return ChargedCostReader(game)(cardId);
 }
 
 function assertSavedPrice(card, expected)
@@ -107,7 +108,7 @@ function assertSavedPrice(card, expected)
     const shown = studioPrice(card);
     assert.equal(shown.stamina, expected.stamina);
     assert.equal(shown.mana, expected.mana);
-    assert.deepEqual(gamePrice(content), shown, 'the game charges what Studio shows');
+    assert.deepEqual(gamePrice(content, card.id), shown, 'the game charges what Studio shows');
 }
 
 function projectedCard()
@@ -147,4 +148,17 @@ test("the live copy of a formula-priced card drops the projection's stamped cost
 {
     const live = StudioLiveCard(projectedCard(), editedCard(leaveUnedited));
     assert.equal(live.resourceCosts, undefined);
+});
+
+test('an SP edit on a graded card keeps the MP it showed, not its grade row MP', () =>
+{
+    const unedited = studioPrice(editedCard(leaveUnedited, Case.gradedCardId));
+    const card = editedCard(
+        (edited, shown) => PinStudioStamina(edited, Case.pinnedStamina, shown),
+        Case.gradedCardId,
+    );
+    assertSavedPrice(card, {
+        stamina: Case.pinnedStamina,
+        mana: unedited.mana,
+    });
 });

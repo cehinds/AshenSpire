@@ -71,7 +71,7 @@ function isFormulaPriced(definition)
 
 function pinCosts(definition, costs)
 {
-    definition.costRule = pricingConfig.pin.costRule;
+    Object.assign(definition, pricingConfig.pin.fields);
     definition.staminaCost = costs.stamina;
     definition.cost = costs.stamina;
     definition.manaCost = costs.mana;

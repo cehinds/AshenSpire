@@ -1,6 +1,7 @@
 {
-  "$note": "Studio SP and MP edits on a formula-priced card: the card, the profile Studio uses, the typed prices, the SP the Core projection stamps, and the Save stamp.",
+  "$note": "Studio SP and MP edits on a formula-priced card: the card, a graded card whose grade row would reprice its MP, the profile Studio uses, the typed prices, the SP the Core projection stamps, and the Save stamp.",
   "formulaCardId": "goreslash",
+  "gradedCardId": "stomp",
   "studioProfileId": "default",
   "pinnedMana": 5,
   "pinnedStamina": 3,
