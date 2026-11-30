@@ -70,7 +70,7 @@ import {
 } from '../components/armouryComponents.js';
 import { UI_COMPONENTS as UI } from '../models/UiComponentId.js';
 import { armouryStatsPanel } from '../components/armouryStatsPanel.js';
-import { armouryPickerTable, thumbSrc } from '../components/armouryPicker.js';
+import { ArmouryPickerTable, ThumbSrc } from '../components/armouryPicker.js';
 import { armouryInventoryBlock, isCollectibleCategory } from '../components/armouryInventory.js';
 import { inventoryRowUsable } from '../models/ArmouryInventoryModel.js';
 import { traySizeService } from '../services/TraySizeService.js';
@@ -475,7 +475,7 @@ function modSummary(registries, piece) {
 /** A piece's thumbnail in an ArtWell; the art dies quietly if the file is
  *  missing — the single-file dist and file:// play both depend on this. */
 function pieceArt(piece, fallback = 'attack') {
-  const well = artWell({ src: thumbSrc(piece), alt: '', small: true });
+  const well = artWell({ src: ThumbSrc(piece), alt: '', small: true });
   const image = well.querySelector('img');
   swapOnError(image, () => engravedIcon(piece.icon || fallback) || Object.assign(document.createElement('span'), { textContent: uiIconText(piece.icon || fallback) }));
   return well;
@@ -1387,7 +1387,7 @@ export function mountEquipment(host, {
 
   /** While a position is picked: the candidates as an Item / Status / Actions table. */
   function pickerTable(args) {
-    return armouryPickerTable({
+    return ArmouryPickerTable({
       run, eq, wrap, draw, openItemInspection, requestEquip,
       // Live: draw() rebinds setFooterPrimary, so never pass the value.
       setFooterPrimary: (plan) => setFooterPrimary(plan),
@@ -1675,7 +1675,7 @@ export function mountEquipment(host, {
       piece: position.summary.item ? {
         id: position.summary.item.id,
         name: position.summary.name,
-        image: thumbSrc(position.summary.item),
+        image: ThumbSrc(position.summary.item),
       } : null,
       rung: position.rung,
     }));

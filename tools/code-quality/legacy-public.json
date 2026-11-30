@@ -3510,10 +3510,6 @@
     "inventoryReveal",
     "isCollectibleCategory"
   ],
-  "src/ui/components/armouryPicker.js": [
-    "armouryPickerTable",
-    "thumbSrc"
-  ],
   "src/ui/components/armouryStatsPanel.js": [
     "armouryStatsPanel"
   ],
