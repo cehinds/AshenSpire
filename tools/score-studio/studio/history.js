@@ -8,6 +8,7 @@ import { SaveDraft } from './draft.js';
 import { StudioText } from '../studioText.js';
 import historyTable from './history.json' with { type: 'json' };
 import { BindControls } from './kit/controlBinder.js';
+import { WeightSettingsChanged } from './weightSettingsState.js';
 
 export const DRAFT_STATUS_ID = 'draft-status';
 const UNDO_DEPTH = 40;
@@ -161,6 +162,7 @@ export function IsDirty()
         || hasCustomEntries(state.customClasses)
         || hasCustomEntries(state.customDecks)
         || ArtLayersChanged()
+        || WeightSettingsChanged()
         || Boolean(StudioUi.cardTemplatesUi?.changed());
 }
 
