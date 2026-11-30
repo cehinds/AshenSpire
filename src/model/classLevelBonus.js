@@ -1,7 +1,9 @@
 // Current class bonuses come from each run's saved level-reward rules.
 // Earlier marked runs keep the original odd-level recipe.
-import { classLevelBonuses } from '../content/classLevelBonuses.js';
+import { balance } from '../content/balance.js';
 import { gameModule } from './gameProfile.js';
+
+const classLevelBonuses = balance.classLevelBonus;
 
 /** True when the class milestone falls on this character level. */
 export function IsClassBonusLevel(level, run) {
