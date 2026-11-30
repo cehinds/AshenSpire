@@ -234,7 +234,8 @@ function assetOption(assetId, selected)
 {
     const option = document.createElement(Tag.option);
     option.value = assetId;
-    option.textContent = [assetId, layeredCardArtCatalog.assets[assetId].name].join(Text.optionJoin);
+    const assetName = layeredCardArtCatalog.assets?.[assetId]?.name ?? assetId;
+    option.textContent = [assetId, assetName].join(Text.optionJoin);
     option.selected = assetId === selected;
     return option;
 }
@@ -267,7 +268,12 @@ function thumbnail(assetId)
     const image = document.createElement(Tag.image);
     image.className = Cls.thumb;
     image.alt = rowConfig.noText;
-    image.src = cardCutoutUrl(layeredCardArtCatalog.assets[assetId].path);
+    // Without the art pack the catalog lacks the asset; the row still renders, with no picture.
+    const asset = layeredCardArtCatalog.assets?.[assetId];
+    if (asset)
+    {
+        image.src = cardCutoutUrl(asset.path);
+    }
     return image;
 }
 
