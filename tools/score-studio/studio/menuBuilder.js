@@ -7,6 +7,7 @@ import {
     CloseMenus,
     MenuItemButton,
     MenuMarkup,
+    RefreshCommandStates,
 } from './menus.js';
 import { BuildGalleryControls } from './galleryControls.js';
 import { StudioText } from '../studioText.js';
@@ -327,6 +328,37 @@ export function RunMenuCommand(commandId)
     EntryRunners[entry.kind](entry, value);
 }
 
+// Each runnable entry's own hidden and disabled flags, for the native menu to follow.
+function collectMenuState()
+{
+    const states = {};
+    runnableEntries().forEach(entry =>
+    {
+        const node = entryNode(entry);
+        if (node)
+        {
+            states[entryId(entry)] = {
+                hidden: node.hidden,
+                disabled: Boolean(node.disabled),
+            };
+        }
+    });
+    return states;
+}
+
+function entryNode(entry)
+{
+    if (entry.inputId)
+    {
+        return document.getElementById(entry.inputId)?.closest(ElementTag.label);
+    }
+    if (entry.buttonId)
+    {
+        return document.getElementById(entry.buttonId);
+    }
+    return movedNode(entry) ?? document.getElementById(entryId(entry));
+}
+
 /** Writes the game's Studio files. When the Save lands, the templates it sent become saved. */
 export function SaveGameFiles()
 {
@@ -368,6 +400,11 @@ export function BuildStudioMenubar()
             run: RunMenuCommand,
             isKnown: IsMenuCommand,
             menubar: document.getElementById(menuTable.menubarId),
+            state: {
+                settings: nativeCommands,
+                refresh: RefreshCommandStates,
+                collect: collectMenuState,
+            },
         },
     );
     BuildGalleryControls();

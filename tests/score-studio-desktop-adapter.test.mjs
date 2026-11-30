@@ -55,6 +55,7 @@ test('every update and installer call the page makes exists on the adapter', () 
         'restartStudio',
         'downloadInstaller',
         'runInstaller',
+        'reportMenuState',
         'setChannel',
         'setMode',
         'chooseRepoFolder',

@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Settings = require('./settings');
 const { Fill } = require('./template');
+const { CleanItemStates } = require('./nativeMenu');
 const Updater = require('./updater');
 const Workspace = require('./workspace');
 
@@ -448,6 +449,13 @@ async function RestartStudio(session)
     return { ok: true };
 }
 
+// The page's hidden and disabled entries, kept for the next native menu build.
+function ReportMenuState(session, reported)
+{
+    session.menuState = CleanItemStates(reported);
+    return { ok: true };
+}
+
 function Handlers(session)
 {
     return {
@@ -465,6 +473,7 @@ function Handlers(session)
         downloadInstaller: (channel) =>
             Exclusive(session, {}, () => DownloadInstaller(session, channel)),
         runInstaller: () => RunInstaller(session),
+        reportMenuState: (reported) => ReportMenuState(session, reported),
         setChannel: (channel) => SetChannel(session, channel),
         chooseRepoFolder: () => Exclusive(session, {}, () => ChooseRepoFolder(session)),
         setMode: (mode) => Exclusive(session, {}, () => SetMode(session, mode)),

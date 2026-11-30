@@ -202,12 +202,50 @@ function MenuItem(menu, context)
     };
 }
 
+// The page's own hidden and disabled flags for table entries, by entry id.
+function ApplyItemStates(items, itemStates)
+{
+    return items.map((item) =>
+    {
+        const flags = itemStates[item.id] || {};
+        const next = { ...item };
+        if (flags.hidden)
+        {
+            next.visible = false;
+        }
+        if (flags.disabled)
+        {
+            next.enabled = false;
+        }
+        if (item.submenu)
+        {
+            next.submenu = ApplyItemStates(item.submenu, itemStates);
+        }
+        return next;
+    });
+}
+
+/** Keeps only {id: {hidden, disabled}} booleans from what the page reported. */
+function CleanItemStates(reported)
+{
+    const clean = {};
+    if (!reported || typeof reported !== 'object')
+    {
+        return clean;
+    }
+    Object.entries(reported).forEach(([id, flags]) =>
+    {
+        clean[id] = { hidden: flags?.hidden === true, disabled: flags?.disabled === true };
+    });
+    return clean;
+}
+
 /**
  * The native menu template for the table: one top-level item per menu, in table order.
  * Items carry `commandId` (sent to the page) or `href` (opened by the app); `state` holds the
  * channel, channels, mode, modes and version that the Studio and Help menus show.
  */
-function BuildTemplate({ table, areas, state, nativeConfig })
+function BuildTemplate({ table, areas, state, nativeConfig, itemStates = {} })
 {
     const context = {
         areas,
@@ -215,7 +253,8 @@ function BuildTemplate({ table, areas, state, nativeConfig })
         keyNames: nativeConfig.acceleratorKeys,
         allowedRoles: nativeConfig.allowedRoles,
     };
-    return table.menus.map((menu) => MenuItem(menu, context));
+    const template = table.menus.map((menu) => MenuItem(menu, context));
+    return ApplyItemStates(template, itemStates);
 }
 
 // The ids the page may be sent: every commandId in the template.
@@ -258,6 +297,7 @@ function AttachClicks(template, handlers)
 
 module.exports = {
     AttachClicks,
+    CleanItemStates,
     BuildTemplate,
     CommandIds,
     ReadStudioText,

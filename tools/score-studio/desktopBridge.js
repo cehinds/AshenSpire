@@ -9,6 +9,7 @@ const BRIDGE_CALLS = Object.freeze(
         'restartStudio',
         'downloadInstaller',
         'runInstaller',
+        'reportMenuState',
         'setChannel',
         'chooseRepoFolder',
         'setMode',

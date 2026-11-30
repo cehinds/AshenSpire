@@ -381,6 +381,7 @@ function RefreshMenu()
             ...sources,
             state: MenuState(),
             nativeConfig,
+            itemStates: session.menuState || {},
         });
         const wired = NativeMenu.AttachClicks(template, {
             onCommand: (commandId) => SendToPage('menuCommand', commandId),

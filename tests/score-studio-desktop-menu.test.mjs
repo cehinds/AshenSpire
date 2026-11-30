@@ -142,3 +142,31 @@ test('AttachClicks wires command ids to the page and links to the app', () =>
     assert.ok(!('commandId' in save));
     assert.ok(!('href' in home));
 });
+
+test('hidden and disabled entries the page reports carry to the native items', () =>
+{
+    const itemStates = Native.CleanItemStates(fixture.itemStates.reported);
+    const template = Native.BuildTemplate({
+        table: fixture.table,
+        areas: fixture.areas,
+        state: fixture.state,
+        nativeConfig: fixture.nativeConfig,
+        itemStates,
+    });
+    const items = template[0].submenu;
+    const byId = (id) => items.find((item) => item.id === id);
+    assert.equal(byId('btn-open').visible, false);
+    assert.equal(byId('save').enabled, false);
+    assert.equal(byId('input-open').visible, undefined);
+    assert.equal(byId('input-open').enabled, undefined);
+});
+
+test('CleanItemStates keeps only boolean flags and survives junk', () =>
+{
+    assert.deepEqual(Native.CleanItemStates(null), {});
+    assert.deepEqual(Native.CleanItemStates('x'), {});
+    assert.deepEqual(
+        Native.CleanItemStates({ a: { hidden: 'yes', disabled: true } }),
+        { a: { hidden: false, disabled: true } },
+    );
+});

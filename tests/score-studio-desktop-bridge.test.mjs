@@ -245,3 +245,14 @@ test('restartStudio restarts the Studio on request', async () =>
     await Handlers(session).restartStudio();
     assert.equal(session.restarts, 1);
 });
+
+test('reportMenuState keeps the page hidden and disabled flags for the next menu build', async () =>
+{
+    const session = MakeSession();
+    const handlers = Handlers(session);
+    await handlers.reportMenuState({ 'menu-project-export-game': { hidden: true } });
+    assert.deepEqual(
+        session.menuState,
+        { 'menu-project-export-game': { hidden: true, disabled: false } },
+    );
+});

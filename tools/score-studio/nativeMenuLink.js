@@ -1,12 +1,54 @@
 // Joins the native menu to the page: a command id sent by the app runs the menu entry with that
-// id, and the in-page menu bar is hidden because the native bar replaces it.
+// id, the in-page menu bar is hidden because the native bar replaces it, and the page reports
+// which entries are hidden or disabled so the native items follow them.
 const NATIVE_MENU_CLASS = 'studio-native-menu';
 
+function sameStates(left, right)
+{
+    return JSON.stringify(left) === JSON.stringify(right);
+}
+
+// Reports once at start, then after the page's own events and its hidden/disabled changes.
+function watchStates({ settings, refresh, collect, report })
+{
+    let lastReported = null;
+    let timer = null;
+    const send = () =>
+    {
+        timer = null;
+        refresh();
+        const states = collect();
+        if (!sameStates(states, lastReported))
+        {
+            lastReported = states;
+            report(states);
+        }
+    };
+    const schedule = () =>
+    {
+        clearTimeout(timer);
+        timer = setTimeout(send, settings.stateReportDelayMs);
+    };
+    settings.stateReportEvents.forEach(
+        (eventName) => document.addEventListener(eventName, schedule, true),
+    );
+    new MutationObserver(schedule).observe(
+        document.body,
+        {
+            subtree: true,
+            attributes: true,
+            attributeFilter: settings.stateAttributes,
+        },
+    );
+    schedule();
+}
+
 /**
- * Runs `run(commandId)` for each id the app sends that `isKnown` accepts, hides the bar named
- * by `menubarId` and returns the unsubscribe function; null when the bridge has no menu events.
+ * Runs `run(commandId)` for each id the app sends that `isKnown` accepts and hides the bar
+ * `menubar`. `state` ({ settings, refresh, collect }) keeps the native items' hidden and
+ * disabled flags current. Returns the unsubscribe function; null without an adapter.
  */
-export function ConnectNativeMenu({ adapter, run, isKnown, menubar })
+export function ConnectNativeMenu({ adapter, run, isKnown, menubar, state })
 {
     if (!adapter)
     {
@@ -14,6 +56,7 @@ export function ConnectNativeMenu({ adapter, run, isKnown, menubar })
     }
     menubar.hidden = true;
     document.body.classList.add(NATIVE_MENU_CLASS);
+    watchStates({ ...state, report: (states) => adapter.reportMenuState(states) });
     return adapter.onMenuCommand((commandId) =>
     {
         if (isKnown(commandId))

@@ -38,4 +38,5 @@ contextBridge.exposeInMainWorld(BRIDGE_NAME, {
     restartStudio: Invoke('restartStudio'),
     downloadInstaller: Invoke('downloadInstaller'),
     runInstaller: Invoke('runInstaller'),
+    reportMenuState: Invoke('reportMenuState'),
 });

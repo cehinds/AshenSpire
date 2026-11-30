@@ -177,7 +177,8 @@
       "installUpdate": "studio:installUpdate",
       "restartStudio": "studio:restartStudio",
       "downloadInstaller": "studio:downloadInstaller",
-      "runInstaller": "studio:runInstaller"
+      "runInstaller": "studio:runInstaller",
+      "reportMenuState": "studio:reportMenuState"
     },
     "messages": {
       "$note": "Words the handlers return to the page; {tokens} are filled by lib/bridge.js.",
