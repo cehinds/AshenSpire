@@ -17757,6 +17757,21 @@
         "a numbered import name stays within the name limit": true
       }
     },
+    "tests/score-studio-control-binder.test.mjs": {
+      "category": "tooling",
+      "$note": "BindControls wires binding rows in order, with args, delegates, unbind and clear errors.",
+      "on": true,
+      "tests": {
+        "BindControls binds rows in order, passes args, and unbinds": true,
+        "BindControls delegates to the matching child inside its root": true,
+        "BindControls throws on an unknown action or a missing element": true,
+        "BindControls resolves an idPath through the module id table": true,
+        "BindControls reads a dotted idPath inside the id table": true,
+        "BindControls binds an idListPath row once per listed id, in order": true,
+        "BindControls binds a selectorAll row to every match, and throws when none match": true,
+        "BindControls checks an optional row that matches nothing for its action and event": true
+      }
+    },
     "tests/score-studio-deck-catalog.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -17965,7 +17980,9 @@
       "tests": {
         "the Score Studio module manifest names distinct files that exist": true,
         "every source contract has an id, a pattern, a reason and one bound": true,
-        "score studio source contract: ${contract.id}": true
+        "score studio source contract: ${contract.id}": true,
+        "every table contract names a file, its rows, a match, a field, a value and a reason": true,
+        "score studio table contract: ${contract.id}": true
       }
     },
     "tests/score-studio-studio-save.test.mjs": {

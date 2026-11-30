@@ -4,7 +4,9 @@ import { ASHEN_BLIGHT_RULES } from '../content/ashenBlight.js';
 import { combatExpansionEquipment } from '../content/combatExpansionEquipment.js';
 import { combatExpansionMatchupRulesProblems } from './combatTacticsRules.js';
 import { bringRangesForward } from './combatRanges.js';
-import { combatRules } from '../content/combatRules.js';
+import { balance } from '../content/balance.js';
+
+const combatRules = balance.combatRules;
 
 const RESIST_CAP = Math.round(combatRules.resistanceCap * 100);
 

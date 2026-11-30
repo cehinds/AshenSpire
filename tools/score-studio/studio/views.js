@@ -10,13 +10,18 @@ import { RenderItemsGrid } from './itemsGallery.js';
 import { RenderItemInspector } from './itemInspector.js';
 import { RenderWeights } from './weightsPanel.js';
 import { PopulateRebalanceStatusOptions } from './rebalancePreview.js';
+import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 
 const EDITOR_PANEL = 'editor';
 
 /** Shows a customization pane view beside the active gallery, opening the pane when undocked. */
 export function SetCustomizationView(view)
 {
-    document.querySelector(`.studio-tab[data-tab="${StudioUi.activeGallery}"]`).click();
+    const galleryTab = FillConfigTemplate(
+        DomSelectors.workspaceTab,
+        { tab: StudioUi.activeGallery },
+    );
+    document.querySelector(galleryTab).click();
     StudioUi.cardEditorDockUi?.setView(view);
     // On narrow screens the pane is a panel of its own: show it, or the chosen view stays hidden.
     StudioUi.cardEditorDockUi?.setPanel?.(EDITOR_PANEL);

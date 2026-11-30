@@ -1,0 +1,146 @@
+{
+  "request": "Move the combat rules, recovery defaults and HUD bar rows from JS to JSON and edit them in Score Studio. Open Game content, pick Combat rules, select arcane, change Magic share 0.5 -> 0.6, Save, and the file holds 0.6.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "arcane-magic-share-save",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-view"
+        },
+        {
+          "click": "#menu-view-content"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "combatRules"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-search",
+            "text": "arcane"
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": "input[aria-label=\"Magic share\"]",
+            "text": "0.6"
+          }
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".ce-toolbar .s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The form shows arcane",
+          "selector": ".ce-form-title",
+          "includes": "arcane"
+        },
+        {
+          "kind": "visible",
+          "label": "Magic share is a field",
+          "selector": "input[aria-label=\"Magic share\"]"
+        },
+        {
+          "kind": "text",
+          "label": "Save wrote the file (the second viewport finds it already saved)",
+          "selector": ".ce-status",
+          "matches": "^(Saved balanceCombatRules\\.json|Nothing to save)"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing local art packs ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "A field shows a problem",
+          "selector": ".ce-problem:not([hidden])"
+        }
+      ]
+    },
+    {
+      "name": "combat-rules-file-saved",
+      "url": "/content/source/balanceCombatRules.json",
+      "ready": "body",
+      "settleMs": 500,
+      "actions": [],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The file holds the new arcane magic share",
+          "selector": "body",
+          "includes": "\"magicShare\": 0.6"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing favicon ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The save wrote nothing",
+          "selector": "body",
+          "includes": "\"magicShare\": 0.5"
+        }
+      ]
+    }
+  ]
+}

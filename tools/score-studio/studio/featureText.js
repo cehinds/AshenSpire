@@ -6,6 +6,8 @@ import {
     EscapeHtml,
     registries,
 } from './studioCore.js';
+import { DomEvent } from './kit/dom.js';
+import { DomIds } from './kit/studioConfig.js';
 
 // ScoreCard part key (src/model/combatPower.js) and scoring.effects weight entry
 // for each effect op.
@@ -119,9 +121,8 @@ const SCORES_LABEL = 'Scores:';
 const INFO_BUTTON_SELECTOR = '.info-btn';
 const FEATURE_DESCRIPTION_SELECTOR = '.feature-desc';
 const ADD_FEATURE_DESCRIPTION_ID = 'add-feature-desc';
-const ADD_FEATURE_SELECT_ID = 'add-feature-select';
+const ADD_FEATURE_SELECT_ID = DomIds.addFeatureSelect;
 const ARIA_EXPANDED = 'aria-expanded';
-const CLICK_EVENT = 'click';
 const INFO_BUTTON_HTML = '<button type="button" class="info-btn" aria-expanded="false" '
     + 'aria-label="What this does">ⓘ</button>';
 const TAG_INFO = new Map(
@@ -426,7 +427,7 @@ export function InfoLineHtml(info)
 /** One handler for every ⓘ in a container: it opens or closes the line in the same row. */
 export function WireInfoButtons(container, rowSelector)
 {
-    container.addEventListener(CLICK_EVENT, event =>
+    container.addEventListener(DomEvent.Click, event =>
     {
         const button = event.target.closest(INFO_BUTTON_SELECTOR);
         if (!button)

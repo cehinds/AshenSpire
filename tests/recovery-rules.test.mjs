@@ -11,7 +11,7 @@ import { createRunCombat } from '../src/engine/runCombat.js';
 import { serializeCombatSnapshot } from '../src/engine/combatSnapshot.js';
 import { createLocationVisit, previewRest, restAt } from '../src/engine/locations.js';
 import { applyAfterCombatRecovery, applyPercentRecovery, restRecoveryBonus } from '../src/model/recoveryRules.js';
-import { recoveryRules } from '../src/content/recoveryRules.js';
+import { balance } from '../src/content/balance.js';
 import { mechanics } from '../src/framework/data/mechanics.js';
 
 const registries = createRegistries(contentBundle);
@@ -21,7 +21,7 @@ const LEGACY = {
 };
 
 test('the authored defaults restore nothing after a fight or at a Rest, and a fight builds no recovery state', () => {
-  for (const pool of ['hp', 'stamina', 'mana']) assert.deepEqual(recoveryRules.defaults[pool], { afterCombat: 0, atRest: 0 }, pool);
+  for (const pool of ['hp', 'stamina', 'mana']) assert.deepEqual(balance.recovery.defaults[pool], { afterCombat: 0, atRest: 0 }, pool);
   const run = createRunState({ seed: 7, classId: 'reaver', registries });
   const combat = createRunCombat({ registries, rng: createRng(7), run, enemyIds: ['wanderingSoldier'], settings: LEGACY });
   assert.equal(combat.recovery, undefined);
