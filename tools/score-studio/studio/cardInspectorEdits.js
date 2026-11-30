@@ -16,6 +16,7 @@ import {
     SetCardTarget,
 } from './cardModel.js';
 import { TextFromEffects } from './effectText.js';
+import { RenderCardTextView } from './cardTextView.js';
 import { PinStudioMana, PinStudioStamina } from './chargedCosts.js';
 import { StudioText } from '../studioText.js';
 import { fitCardFace } from '../../../src/ui/components/card.js';
@@ -141,6 +142,7 @@ function typeText(event, textBurst)
         autoName: false,
         autoText: false,
     });
+    RenderCardTextView(SelectedCardDef());
 }
 
 function writeTextFromEffects()
@@ -166,6 +168,7 @@ function toggleAutoText()
             def._autoText = true;
         }, { autoName: false });
     }
+    RenderCardTextView(SelectedCardDef());
 }
 
 // The stored inspector width (desktop resizer) applies before the preview size slider is bound.

@@ -37,6 +37,7 @@ import { RenderScoreParts } from './scoreBreakdown.js';
 import { SelectedCardDef } from './cardEdit.js';
 import { StudioText } from '../studioText.js';
 import { RenderUpgradeRows } from './upgradeRows.js';
+import { RenderCardTextView } from './cardTextView.js';
 
 // Tags kept off the Active Features list: bookkeeping the inspector edits elsewhere.
 const HIDDEN_TAG_PREFIXES = Object.freeze([
@@ -194,12 +195,7 @@ function renderNameFields(def, sc)
     byId(InspectorId.deleteCard).classList.toggle(HIDDEN_CLASS, !isAddedCard(def));
     const resettable = def._edited && !def._custom;
     byId(InspectorId.resetCard).classList.toggle(HIDDEN_CLASS, !resettable);
-    const textInput = byId(InspectorId.text);
-    const text = def.textTemplate || '';
-    if (textInput.value !== text)
-    {
-        textInput.value = text;
-    }
+    RenderCardTextView(def);
     RenderTextWarnings(def);
 }
 

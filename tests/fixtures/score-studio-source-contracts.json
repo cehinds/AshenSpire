@@ -219,7 +219,7 @@
     },
     {
       "id": "card-face-reads-own-rules",
-      "inFunction": "renderCardFace",
+      "inFunction": "BuildCardFace",
       "pattern": "rules: CardOwnRulesFor\\(def\\)",
       "count": 1,
       "why": "The Studio card face prints the card's own numbers, the ones its amount box shows (no hero bonus)."

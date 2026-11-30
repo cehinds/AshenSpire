@@ -1,0 +1,13 @@
+{
+  "$note": "The Card text box and the face-print line under it, read by studio/cardTextView.js.",
+  "ids": {
+    "autoToggle": "toggle-auto-text",
+    "textInput": "edit-text",
+    "facePrint": "text-face-print"
+  },
+  "generatedClass": "text-generated",
+  "textKeys": {
+    "generatedTip": "cardsTab.basics.textGeneratedTip",
+    "facePrint": "cardsTab.basics.textFacePrint"
+  }
+}

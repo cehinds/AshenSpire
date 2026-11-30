@@ -13,6 +13,7 @@ import { FaceAmountFor } from './cardText.js';
 import { ScoreCardEntry } from './cardModel.js';
 import { SetRankBadge } from './cardFace.js';
 import { RenderShownCosts, ShownTagsOf } from './inspector.js';
+import { RenderCardTextView } from './cardTextView.js';
 import { RenderScoreParts } from './scoreBreakdown.js';
 import { StudioText } from '../studioText.js';
 
@@ -672,6 +673,7 @@ export function RefreshInspectorScoreInPlace(def)
     RenderScoreParts(def, scored);
     RenderCostChips(def, scored);
     RenderShownCosts(def);
+    RenderCardTextView(def);
     const chips = FeatureScoreChips(FeatureScoreRows(def, scored.face), scored.parts || {});
     const rowElements = [...document.querySelectorAll(FEATURE_ROW_SELECTOR)];
     rowElements.forEach((rowElement, index) =>

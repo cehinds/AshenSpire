@@ -167,6 +167,24 @@
       "$note": "A card face as the studio draws it: the game face under its live id, the custom art layers and the rank badge. No listeners."
     },
     {
+      "id": "cardFaceBuild",
+      "path": "./cardFaceBuild.js",
+      "enabled": true,
+      "$note": "The card face Studio draws for a card, built without mounting it, and the words that face prints. No listeners."
+    },
+    {
+      "id": "faceRulesText",
+      "path": "./faceRulesText.js",
+      "enabled": true,
+      "$note": "Reads the plain words of a card face's rules box out of its markup, from faceRulesText.json. No listeners."
+    },
+    {
+      "id": "cardTextView",
+      "path": "./cardTextView.js",
+      "enabled": true,
+      "$note": "Shows the Card text box and the face-print line as the face prints the card. No listeners."
+    },
+    {
       "id": "cardGallery",
       "path": "./cardGallery.js",
       "enabled": true,
