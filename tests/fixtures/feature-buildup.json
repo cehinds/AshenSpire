@@ -1,0 +1,43 @@
+{
+  "$note": "Build-up family checks: the bursting members, their resistances, the saved meter and the statuses worded by row name.",
+  "family": "buildup",
+  "ids": {
+    "bleed": "bleed",
+    "frost": "frost",
+    "insanity": "insanity",
+    "frostResist": "frostResist"
+  },
+  "burstIds": [
+    "bleed",
+    "frost",
+    "insanity"
+  ],
+  "resistIds": [
+    "bleedResist",
+    "frostResist",
+    "insanityResist"
+  ],
+  "burstValueKeys": [
+    "threshold",
+    "burstPercent",
+    "burstMin",
+    "burstMax"
+  ],
+  "buildupField": "buildup",
+  "buildupSavedAt": "statuses.{statusId}.meter.value",
+  "lineJoin": " ",
+  "exposedStatuses": [
+    {
+      "featureId": "frost",
+      "statusId": "frostExposed"
+    },
+    {
+      "featureId": "insanity",
+      "statusId": "insanityExposed"
+    }
+  ],
+  "words": {
+    "bleedBurst": "at {threshold} it bursts",
+    "frostResist": "{percent}% of each Frost it gains"
+  }
+}
