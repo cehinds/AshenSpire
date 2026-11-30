@@ -10178,6 +10178,14 @@
         "approved B fade changes only the desktop backing, preserving all layout geometry": true
       }
     },
+    "tests/desktop-forwarded-headers.test.mjs": {
+      "category": "general",
+      "$note": "The desktop proxy must give the Studio's own writes an Origin,",
+      "on": true,
+      "tests": {
+        "the stable-origin proxy forwards the Origin the server expects": true
+      }
+    },
     "tests/dev-sweep-fixes.test.mjs": {
       "category": "general",
       "$note": "the four dev defects reported with evidence",
@@ -18740,6 +18748,22 @@
       "tests": {
         "the game-write button list is one list holding every writing button": true,
         "no second list of game-write buttons is kept in code or in the project config": true
+      }
+    },
+    "tests/score-studio-naming-pools.test.mjs": {
+      "category": "tooling",
+      "$note": "Naming word pools: a name picks one word per pool by seed, rerolls move it, and Studio's chip",
+      "on": true,
+      "tests": {
+        "a pick is the same for the same seed and the first word without one": true,
+        "rerolling a card moves its pick across the pool": true,
+        "one-word pools leave every core card name unchanged": true,
+        "added pools give stable names that only use pool words": true,
+        "an emptied element pool falls back to the next element rule": true,
+        "chip add, edit and remove round-trip through the table JSON": true,
+        "rows are added once and removed": true,
+        "a chip hover finds the cards whose name holds the word": true,
+        "a names file carries the naming config and gives it back": true
       }
     },
     "tests/score-studio-no-literals.test.mjs": {
