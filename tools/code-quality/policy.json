@@ -53,7 +53,8 @@
     "src/model/features/featureMigrationOps.js",
     "tests/deck-editor-in-place.test.mjs",
     "tests/blacksmith-in-place.test.mjs",
-    "tests/shop-chest-card-inspect.test.mjs"
+    "tests/shop-chest-card-inspect.test.mjs",
+    "tests/helpers/testFixture.mjs"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
