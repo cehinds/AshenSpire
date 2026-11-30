@@ -256,6 +256,12 @@
       "$note": "One inspector row per numeric upgrade value, from upgradeRows.json. Wire() lets each row edit the upgraded card's own number."
     },
     {
+      "id": "cardSaveButton",
+      "path": "./cardSaveButton.js",
+      "enabled": true,
+      "$note": "The card editor's Save button beside the card options menu: lit while the selected card differs from the game's card file. studioUis wires it after the dock."
+    },
+    {
       "id": "packCardSave",
       "path": "./packCardSave.js",
       "enabled": true,

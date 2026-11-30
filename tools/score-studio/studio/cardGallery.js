@@ -584,6 +584,7 @@ export function SelectStudioCard(id, options = {})
     {
         OpenInspectorSheet();
     }
+    StudioUi.cardSaveButtonUi?.refresh();
     return activeId;
 }
 

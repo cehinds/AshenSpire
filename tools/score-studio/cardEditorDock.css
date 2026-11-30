@@ -334,3 +334,16 @@ body.studio-body .customization-context-fields .weight-context-head { padding-to
 body.studio-body .customization-context-fields .weight-context-head .weight-sentence { font-size: 10px; justify-items: center; }
 body.studio-body .customization-context-fields .weight-context-head .weight-sentence > span:first-child { justify-self: end; }
 body.studio-body .customization-context-fields .weight-context-head span[title] { cursor: help; }
+/* Save sits on the label line left of the ellipsis; it lights up while the card has unsaved edits. */
+body.studio-body .customization-card-save.s-btn {
+  position: absolute;
+  top: -3px;
+  right: 22px;
+  height: 22px;
+  min-height: 0;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 20px;
+}
+body.studio-body .customization-card-save.s-btn.is-dirty { color: var(--st-warn); border-color: var(--st-warn); }
+body.studio-body .customization-card-save.s-btn:disabled { opacity: 0.6; cursor: default; }
