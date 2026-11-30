@@ -20,6 +20,7 @@ function acceptedChoices()
 }
 
 const ANSWER_EVADED_KEY = 'answerEvadedHits';
+const CHOICE_JOINER = ', ';
 // Before the setting existed a Counter answered every covered contact, evaded ones included.
 const SAVED_BEFORE_SETTING_ANSWERS_EVADED = true;
 
@@ -82,7 +83,7 @@ export function PreventionRulesProblems(rules, path)
     const problems = [];
     if (!orders.includes(rules.order))
     {
-        problems.push(`${path}.order must be one of ${orders.join(', ')}`);
+        problems.push(`${path}.order must be one of ${orders.join(CHOICE_JOINER)}`);
     }
     if (!isRecord(rules.spend))
     {
@@ -95,7 +96,7 @@ export function PreventionRulesProblems(rules, path)
     {
         if (!spends.includes(spend))
         {
-            problems.push(`${path}.spend.${status} must be one of ${spends.join(', ')}`);
+            problems.push(`${path}.spend.${status} must be one of ${spends.join(CHOICE_JOINER)}`);
         }
     }
     return problems;
