@@ -234,7 +234,8 @@ export function CreateAdvancedSettings({ adapter, toast })
         const heading = document.createElement('h3');
         heading.textContent = StudioText('advancedSettings.heading');
         const actions = CreateElement('div', DialogClass.actions);
-        actions.append(CreateElement('button', DialogClass.button, StudioText('advancedSettings.close')));
+        const closeLabel = StudioText('advancedSettings.close');
+        actions.append(CreateElement('button', DialogClass.button, closeLabel));
         form.append(heading, body, actions);
         dialog.append(form);
         dialog.addEventListener('close', () => body.replaceChildren());

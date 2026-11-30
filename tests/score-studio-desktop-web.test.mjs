@@ -126,6 +126,7 @@ test('the window title carries the project name and unsaved mark when a project 
         WindowTitle(desktopConfig, settings, 'Project: Mine *'),
         'AshenSpire - Score Studio (v0.7.5.393) - Project: Mine *',
     );
-    assert.equal(WindowTitle(desktopConfig, settings, ''), 'AshenSpire - Score Studio (v0.7.5.393)');
+    const plain = WindowTitle(desktopConfig, settings, '');
+    assert.equal(plain, 'AshenSpire - Score Studio (v0.7.5.393)');
     assert.equal(WindowTitle(desktopConfig, { installed: {} }, 'X'), 'AshenSpire - Score Studio');
 });

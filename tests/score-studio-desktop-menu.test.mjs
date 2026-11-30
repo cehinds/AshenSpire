@@ -111,7 +111,8 @@ test('the real table builds with every label resolved and unique command ids', (
     const ids = Native.CommandIds(template);
     assert.equal(new Set(ids).size, ids.length);
     const headings = template.map((menu) => menu.label);
-    assert.deepEqual(headings, ['File', 'Edit', 'View', 'Deck', 'Cards', 'Tools', 'Window', 'Help']);
+    const expected = ['File', 'Edit', 'View', 'Deck', 'Cards', 'Tools', 'Window', 'Help'];
+    assert.deepEqual(headings, expected);
 });
 
 test('every in-page menu in the table keeps its panel id and heading key', () =>

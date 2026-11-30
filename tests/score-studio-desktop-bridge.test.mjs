@@ -3,6 +3,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -180,7 +181,7 @@ async function WithFetch(fake, task)
     }
 }
 
-test('installUpdate reports downloading then verifying and never restarts on a bad archive', async () =>
+test('installUpdate reports downloading, verifying and never restarts on a bad archive', async () =>
 {
     const events = [];
     const session = MakeSession({ emitProgress: (event) => events.push(event) });
@@ -197,7 +198,7 @@ test('installUpdate reports downloading then verifying and never restarts on a b
     assert.ok(events.every((event) => event.kind === 'snapshot'));
 });
 
-test('installUpdate says shellRequired for a newer app shell instead of opening a browser', async () =>
+test('installUpdate says shellRequired for a newer shell, opening no browser', async () =>
 {
     const opened = [];
     const session = MakeSession({
@@ -212,31 +213,106 @@ test('installUpdate says shellRequired for a newer app shell instead of opening 
     assert.deepEqual(opened, []);
 });
 
-test('downloadInstaller saves the installer, reports progress, then runInstaller opens and quits', async () =>
+const INSTALLER_SHA = createHash('sha256').update(INSTALLER_TEXT).digest('hex');
+const INSTALLER_RECORD = {
+    asset: 'ScoreStudio-Setup.exe',
+    sha256: INSTALLER_SHA,
+    bytes: INSTALLER_TEXT.length,
+};
+
+function ReleaseWith(installer)
+{
+    return FakeRelease({ ...Manifest(config.shellVersion), installer });
+}
+
+function DownloadWith(handlers, record)
+{
+    return WithFetch(ReleaseWith(record), () => handlers.downloadInstaller('dev'));
+}
+
+function InstallerSession(overrides = {})
+{
+    const opened = [];
+    const session = MakeSession({
+        shell: {
+            openPath: async (file) =>
+            {
+                opened.push(file);
+                return '';
+            },
+        },
+        quit: () => session.quits.push(true),
+        ...overrides,
+    });
+    session.quits = [];
+    session.opened = opened;
+    return session;
+}
+
+test('downloadInstaller verifies the installer, then runInstaller opens and quits', async () =>
 {
     const events = [];
-    const opened = [];
-    let quits = 0;
-    const session = MakeSession({
-        emitProgress: (event) => events.push(event),
-        shell: { openPath: async (file) => { opened.push(file); return ''; } },
-        quit: () => { quits += 1; },
-    });
+    const session = InstallerSession({ emitProgress: (event) => events.push(event) });
     const handlers = Handlers(session);
-    const missing = await handlers.runInstaller();
-    assert.equal(missing.ok, false);
-    const downloaded = await WithFetch(
-        FakeRelease(Manifest(config.shellVersion)),
-        () => handlers.downloadInstaller('dev'),
-    );
+    assert.equal((await handlers.runInstaller()).ok, false);
+    const downloaded = await DownloadWith(handlers, INSTALLER_RECORD);
     assert.equal(downloaded.ok, true);
     assert.equal(readFileSync(session.installerFile, 'utf8'), INSTALLER_TEXT);
     assert.ok(events.length > 0 && events.every((event) => event.kind === 'installer'));
     assert.equal(events.at(-1).receivedBytes, INSTALLER_TEXT.length);
-    const run = await handlers.runInstaller();
-    assert.equal(run.ok, true);
-    assert.deepEqual(opened, [session.installerFile]);
-    assert.equal(quits, 1);
+    assert.equal((await handlers.runInstaller()).ok, true);
+    assert.deepEqual(session.opened, [session.installerFile]);
+    assert.equal(session.quits.length, 1);
+});
+
+const REFUSED_INSTALLERS = [
+    { name: 'a release without an installer record', record: undefined, message: /does not list/ },
+    {
+        name: 'a wrong sha256',
+        record: { ...INSTALLER_RECORD, sha256: 'f'.repeat(64) },
+        message: /size or sha256/,
+    },
+    {
+        name: 'a wrong size',
+        record: { ...INSTALLER_RECORD, bytes: INSTALLER_TEXT.length + 1 },
+        message: /size or sha256/,
+    },
+];
+
+for (const refused of REFUSED_INSTALLERS)
+{
+    test(`downloadInstaller refuses ${refused.name}; nothing runs`, async () =>
+    {
+        const session = InstallerSession();
+        const handlers = Handlers(session);
+        const result = await DownloadWith(handlers, refused.record);
+        assert.equal(result.ok, false);
+        assert.match(result.message, refused.message);
+        assert.equal(session.installerFile, '');
+        assert.equal((await handlers.runInstaller()).ok, false);
+        assert.deepEqual(session.opened, []);
+    });
+}
+
+test('a failed second download clears the first installer so it cannot be run', async () =>
+{
+    const session = InstallerSession();
+    const handlers = Handlers(session);
+    await DownloadWith(handlers, INSTALLER_RECORD);
+    assert.ok(session.installerFile);
+    const bad = { ...INSTALLER_RECORD, sha256: 'f'.repeat(64) };
+    await DownloadWith(handlers, bad);
+    assert.equal(session.installerFile, '');
+    assert.equal((await handlers.runInstaller()).ok, false);
+});
+
+test('runInstaller waits its turn behind a running workspace change', async () =>
+{
+    const session = InstallerSession();
+    session.operationRunning = true;
+    const result = await Handlers(session).runInstaller();
+    assert.equal(result.ok, false);
+    assert.match(result.message, /still running/);
 });
 
 test('restartStudio restarts the Studio on request', async () =>

@@ -274,7 +274,8 @@ test('DownloadAsset reports the running byte count and the announced total', asy
     );
     assert.equal(seen.at(-1).receivedBytes, CHUNK_TOTAL);
     assert.ok(seen.every((counts) => counts.totalBytes === CHUNK_TOTAL));
-    assert.deepEqual(seen.map((counts) => counts.receivedBytes), [...seen.map((c) => c.receivedBytes)].sort((a, b) => a - b));
+    const counted = seen.map((counts) => counts.receivedBytes);
+    assert.deepEqual(counted, [...counted].sort((left, right) => left - right));
     assert.equal(readFileSync(dest, 'utf8'), CHUNK_TEXTS.join(''));
 });
 
@@ -309,3 +310,35 @@ test('PrepareSnapshot reports downloading then verifying, and stops at a bad arc
     assert.equal(stages.at(-1), Updater.STAGE.verifying);
     assert.ok(!stages.includes(Updater.STAGE.installing));
 });
+
+const INSTALLER_CASES = [
+    { name: 'no installer record', installer: undefined, valid: true },
+    {
+        name: 'a sound installer record',
+        installer: { asset: 'ScoreStudio-Setup.exe', sha256: SHA, bytes: 5 },
+        valid: true,
+    },
+    {
+        name: 'a bad installer sha256',
+        installer: { asset: 'ScoreStudio-Setup.exe', sha256: 'zz', bytes: 5 },
+        valid: false,
+    },
+    {
+        name: 'an installer without a size',
+        installer: { asset: 'ScoreStudio-Setup.exe', sha256: SHA },
+        valid: false,
+    },
+];
+
+for (const testCase of INSTALLER_CASES)
+{
+    test(`ValidateManifest: ${testCase.name}`, () =>
+    {
+        const problem = Updater.ValidateManifest(
+            Manifest({ installer: testCase.installer }),
+            config,
+            'dev',
+        );
+        assert.equal(problem === '', testCase.valid);
+    });
+}

@@ -62,7 +62,23 @@ function ValidateManifest(manifest, config, channel)
     {
         return 'The manifest snapshot asset or size is missing.';
     }
-    return '';
+    return ValidateInstallerRecord(manifest.installer);
+}
+
+// The installer record is optional (older releases lack it) but must be sound when present.
+function ValidateInstallerRecord(installer)
+{
+    if (installer === undefined)
+    {
+        return '';
+    }
+    const isSound = installer
+        && typeof installer.asset === 'string'
+        && SHA256_PATTERN.test(String(installer.sha256))
+        && Number.isInteger(installer.bytes);
+    return isSound
+        ? ''
+        : 'The manifest installer record is not an asset, a sha256 and a size.';
 }
 
 const VERSION_SEPARATOR = '.';

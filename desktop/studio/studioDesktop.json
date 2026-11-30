@@ -198,6 +198,8 @@
       "installerNeeded": "This build needs a newer app than this one.",
       "installerFailed": "The installer did not download: {error}",
       "noInstaller": "No installer has been downloaded.",
+      "installerUnlisted": "This release does not list the installer's checksum, so it is not downloaded.",
+      "installerCorrupt": "The downloaded installer failed its size or sha256 check.",
       "upToDate": "Up to date.",
       "updatedTo": "Updated to {version}.",
       "updateFailed": "The update did not install: {error}",

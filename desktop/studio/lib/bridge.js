@@ -344,7 +344,8 @@ async function SetMode(session, mode)
 {
     if (!session.config.desktop.modes.includes(mode))
     {
-        return { ok: false, mode: session.settings.mode, message: Message(session, 'unknownMode', { mode }) };
+        const message = Message(session, 'unknownMode', { mode });
+        return { ok: false, mode: session.settings.mode, message };
     }
     if (mode === FOLDER_KEYS.repo && !IsUsableRepo(session))
     {
@@ -397,8 +398,23 @@ function InstallerPath(session)
     return path.join(session.userDataDir, desktop.installerDownloadFolder, assets.installer);
 }
 
+// The release manifest vouches for the installer; it is checked before the app will run it.
+async function VerifiedInstaller(session, channel)
+{
+    const fetched = await Updater.FetchManifest(session.config, channel);
+    if (fetched.status !== 'ok')
+    {
+        return { message: fetched.message };
+    }
+    const { installer } = fetched.manifest;
+    return installer
+        ? { installer }
+        : { message: Message(session, 'installerUnlisted') };
+}
+
 async function DownloadInstaller(session, channel)
 {
+    session.installerFile = '';
     if (!IsChannel(session, channel))
     {
         return { ok: false, message: Message(session, 'unknownChannel', { channel }) };
@@ -408,6 +424,11 @@ async function DownloadInstaller(session, channel)
     const url = Updater.ReleaseAssetUrl(session.config, channel, session.config.assets.installer);
     try
     {
+        const listed = await VerifiedInstaller(session, channel);
+        if (!listed.installer)
+        {
+            return { ok: false, message: listed.message };
+        }
         fs.rmSync(path.dirname(target), { recursive: true, force: true });
         await Updater.DownloadAsset(
             url,
@@ -416,11 +437,18 @@ async function DownloadInstaller(session, channel)
             fetch,
             (counts) => emit({ stage: Updater.STAGE.downloading, ...counts }),
         );
+        const { sha256, bytes } = listed.installer;
+        if (!Updater.VerifyArchive(target, sha256, bytes))
+        {
+            fs.rmSync(path.dirname(target), { recursive: true, force: true });
+            return { ok: false, message: Message(session, 'installerCorrupt') };
+        }
         session.installerFile = target;
         return { ok: true, message: '' };
     }
     catch (error)
     {
+        fs.rmSync(path.dirname(target), { recursive: true, force: true });
         const message = Message(session, 'installerFailed', { error: error.message });
         return { ok: false, message };
     }
@@ -484,7 +512,7 @@ function Handlers(session)
         restartStudio: () => Exclusive(session, {}, () => RestartStudio(session)),
         downloadInstaller: (channel) =>
             Exclusive(session, {}, () => DownloadInstaller(session, channel)),
-        runInstaller: () => RunInstaller(session),
+        runInstaller: () => Exclusive(session, {}, () => RunInstaller(session)),
         reportMenuState: (reported) => ReportMenuState(session, reported),
         reportWindowTitle: (label) => ReportWindowTitle(session, label),
         setChannel: (channel) => SetChannel(session, channel),

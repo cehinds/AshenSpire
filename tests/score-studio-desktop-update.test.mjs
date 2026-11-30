@@ -29,7 +29,11 @@ function Check(step, state, where)
         phase: () => assert.equal(state.phase, step.phase, where),
         kind: () => assert.equal(state.kind, step.kind, where),
         percent: () => assert.equal(OverallPercent(state), step.percent, where),
-        stages: () => assert.deepEqual(StageRows(state).map((row) => row.status), step.stages, where),
+        stages: () => assert.deepEqual(
+            StageRows(state).map((row) => row.status),
+            step.stages,
+            where,
+        ),
         actions: () => assert.deepEqual(view.actions, step.actions, where),
         detail: () => assert.equal(DownloadDetail(state), step.detail, where),
         line: () => assert.ok(view.lines.includes(step.line), where),
