@@ -28,7 +28,7 @@
       "attack": [
         "smash"
       ],
-      "defend": []
+      "sampleKeyB": []
     }
   },
   "drawn": {
@@ -1327,7 +1327,7 @@
                 "type": "text",
                 "list": ""
               },
-              "value": "defend",
+              "value": "sampleKeyB",
               "children": []
             },
             {
