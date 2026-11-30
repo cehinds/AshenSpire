@@ -112,7 +112,33 @@ export class EntryList
             this.rows.set(entry, row);
             return row;
         });
-        this.host.replaceChildren(...rows);
+        this.entrySelect = this.EntrySelect(shown, selected);
+        this.host.replaceChildren(
+            this.entrySelect,
+            ...rows,
+        );
+    }
+
+    // The compact picker the narrow Customize pane shows instead of the rows.
+    EntrySelect(entries, selected)
+    {
+        const options = entries.map((entry, index) => El('option', {
+            text: entry.Label(),
+            attributes: { value: String(index) },
+        }));
+        const select = El(
+            'select',
+            {
+                className: this.classes.entrySelect,
+                on: {
+                    change: () => this.onSelect(entries[Number(select.value)]),
+                },
+            },
+            options,
+        );
+        select.value = String(Math.max(0, entries.indexOf(selected)));
+        this.shownEntries = entries;
+        return select;
     }
 
     Filter(
@@ -127,6 +153,10 @@ export class EntryList
 
     MarkSelected(selected)
     {
+        if (this.entrySelect)
+        {
+            this.entrySelect.value = String(Math.max(0, this.shownEntries.indexOf(selected)));
+        }
         for (const [entry, row] of this.rows)
         {
             row.classList.toggle(this.classes.selected, entry === selected);

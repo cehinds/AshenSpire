@@ -4,6 +4,8 @@
   "text": {
     "search": "Search",
     "notSaved": "Not saved",
+    "more": "More",
+    "moreMark": "⋮",
     "loading": "Loading...",
     "nothingToSave": "Nothing to save.",
     "saved": "Saved {files}. The game tab reloads by itself.",
@@ -61,6 +63,7 @@
       "action": "Check",
       "text": "Check",
       "className": "button",
+      "overflow": true,
       "title": "Build and check the game data"
     }
   ],
@@ -151,6 +154,9 @@
     "status": "ce-status",
     "error": "is-error",
     "dirtyPill": "studio-pill is-dirty ce-dirty",
+    "overflowable": "ce-overflowable",
+    "more": "s-btn s-btn-sm ce-more",
+    "moreOpen": "is-more-open",
     "button": "s-btn s-btn-sm",
     "primaryButton": "s-btn s-btn-sm s-btn-primary",
     "body": "ce-body",
@@ -158,6 +164,7 @@
     "search": "ce-search",
     "list": "ce-list",
     "entry": "ce-entry",
+    "entrySelect": "ce-entry-select",
     "entryName": "ce-entry-name",
     "entryValue": "ce-entry-value",
     "selected": "is-selected",

@@ -89,6 +89,7 @@ class ContentEditor
         this.checkOutput = new CheckOutput(this.ui);
         this.shipPanel = this.CreateShipPanel(config, api);
         this.toolbar.element.append(this.shipPanel.toggle);
+        this.toolbar.AddOverflow([this.shipPanel.toggle]);
         this.impact = new ImpactPanel({
             store: this.store,
             config: config.impact,
