@@ -1,26 +1,32 @@
-// Card templates in the Studio (SS-004): storage, Save as template, the Add card picker and
-// Tools > Card templates. The data rules live in cardTemplates.js.
+// Card templates in the Studio: storage, Save as template, the Add card picker and the manager.
+// The data rules live in cardTemplates.js.
 import {
-  CARD_TEMPLATES_PATH,
-  CARD_TEMPLATES_SAVE_NAME,
-  CARD_TEMPLATES_FILE_NAME,
-  TEMPLATE_NAME_LIMIT,
-  TemplateFile,
-  ParseTemplateFile,
-  SaveCardAsTemplate,
-  RenameTemplate,
-  DeleteTemplate,
-  MergeImportedTemplates,
-  GroupTemplatesByType,
-  MissingArtLayerIds,
+    CARD_TEMPLATES_PATH,
+    CARD_TEMPLATES_SAVE_NAME,
+    CARD_TEMPLATES_FILE_NAME,
+    TEMPLATE_NAME_LIMIT,
+    TemplateFile,
+    ParseTemplateFile,
+    SaveCardAsTemplate,
+    RenameTemplate,
+    DeleteTemplate,
+    MergeImportedTemplates,
+    GroupTemplatesByType,
+    MissingArtLayerIds,
 } from './cardTemplates.js';
+import { StudioText } from './studioText.js';
 
 const BLANK_CHOICE = 'blank';
 const DEFAULT_COST = 0;
 const DEFAULT_RARITY = 'common';
-const NO_EFFECTS = 'no effects';
-const OTHER_TYPE_LABEL = 'Other';
-const DETAIL_SEPARATOR = ' · ';
+const LINE_SEPARATOR = '\n';
+const CLASS_SEPARATOR = ' ';
+const NO_SEPARATOR = '';
+const SINGLE_COUNT = 1;
+const FIRST_INDEX = 0;
+const LAST_INDEX = -1;
+const MISSING_INDEX = -1;
+const REST_OF_WORD_START = 1;
 
 const EVENT_CLICK = 'click';
 const EVENT_SUBMIT = 'submit';
@@ -36,15 +42,16 @@ const ACTION_RENAME = 'rename';
 const ACTION_DELETE = 'delete';
 const ACTION_CANCEL = 'cancel';
 
-const LIST_KEYS = Object.freeze([
-  'ArrowDown',
-  'ArrowUp',
-  'Home',
-  'End',
-]);
+const KEY_DOWN = 'ArrowDown';
 const KEY_UP = 'ArrowUp';
 const KEY_HOME = 'Home';
 const KEY_END = 'End';
+const LIST_KEYS = Object.freeze([
+    KEY_DOWN,
+    KEY_UP,
+    KEY_HOME,
+    KEY_END,
+]);
 const STEP_BACK = -1;
 const STEP_FORWARD = 1;
 
@@ -89,6 +96,11 @@ const CLASS_PRIMARY = 's-btn-primary';
 const CLASS_DANGER = 'is-danger';
 const CLASS_MUTED = 'studio-muted';
 const CLASS_ERROR = 'card-json-error';
+const CLASS_PRIMARY_BUTTON = classList(CLASS_BUTTON, CLASS_PRIMARY);
+const CLASS_EMPTY_LIST = classList(CLASS_MUTED, CLASS_EMPTY);
+const CLASS_BLANK_CHOICE_BUTTON = classList(CLASS_CHOICE, CLASS_BLANK_CHOICE);
+const CLASS_ROW_SAVE = classList(CLASS_ROW_ACTION, CLASS_PRIMARY);
+const CLASS_ROW_DELETE = classList(CLASS_ROW_ACTION, CLASS_DANGER);
 
 const ID_SAVE_TITLE = 'card-template-save-title';
 const ID_REPLACE_TITLE = 'card-template-replace-title';
@@ -96,6 +108,7 @@ const ID_PICKER_TITLE = 'card-template-picker-title';
 const ID_MANAGER_TITLE = 'card-template-manager-title';
 
 const ATTR_LABELLED_BY = 'aria-labelledby';
+const ATTR_ARIA_LABEL = 'aria-label';
 const DATA_CANCEL = 'data-template-cancel';
 const DATA_ERROR = 'data-template-error';
 const DATA_SOURCE = 'data-template-source';
@@ -136,1049 +149,1262 @@ const SELECTOR_IMPORT = attributeSelector(DATA_IMPORT);
 const SELECTOR_EXPORT = attributeSelector(DATA_EXPORT);
 const SELECTOR_CLOSE = attributeSelector(DATA_CLOSE);
 const SELECTOR_FIRST_ROW_ACTION = `${SELECTOR_LIST} ${SELECTOR_ROW_ACTION}`;
+const SELECTOR_REPLACE_CANCEL = `${SELECTOR_REPLACE_FORM} ${SELECTOR_CANCEL}`;
 
-const TEXT_LAYERS_GONE = 'layers gone';
-const TEXT_BLANK = 'Blank';
-const TEXT_BLANK_TITLE = 'A blank Skill with New card defaults';
-const TEXT_PICKER_EMPTY = "No templates yet. Use Save as template… in a card's ⋮ menu.";
-const TEXT_MANAGER_EMPTY =
-  "No templates yet. Use Save as template… in a card's ⋮ menu, or Import JSON.";
-const TEXT_NO_TEMPLATES_IN_FILE = 'The file has no templates';
-const TEXT_SAVED = 'Saved';
-const TEXT_REPLACED = 'Replaced';
-
+const HTML_SPECIAL_CHARACTERS = /[&<>"']/g;
 const HTML_ESCAPES = Object.freeze({
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
 });
 
 const clone = value => structuredClone(value);
-const escapeHtml = text => String(text ?? '').replace(/[&<>"']/g, character =>
+const escapeHtml = text => String(text ?? '').replace(HTML_SPECIAL_CHARACTERS, character =>
 {
-  return HTML_ESCAPES[character];
+    return HTML_ESCAPES[character];
 });
+
+function classList(...classNames)
+{
+    return classNames.join(CLASS_SEPARATOR);
+}
 
 function rowActionSelector(id, action)
 {
-  return `[${DATA_ROW_ID}="${CSS.escape(id)}"] [${DATA_ROW_ACTION}="${action}"]`;
+    return `[${DATA_ROW_ID}="${CSS.escape(id)}"] [${DATA_ROW_ACTION}="${action}"]`;
 }
 
 function typeLabel(type)
 {
-  return type
-    ? type[0].toUpperCase() + type.slice(1)
-    : OTHER_TYPE_LABEL;
+    return type
+        ? type[FIRST_INDEX].toUpperCase() + type.slice(REST_OF_WORD_START)
+        : StudioText('cardTemplates.details.otherType');
 }
 
 // The one-line summary shown on hover: type, costs, rarity and effects.
 function templateDetails(template, missingLayerIds = [])
 {
-  const card = template.card || {};
-  const costs = [`${card.staminaCost ?? card.cost ?? DEFAULT_COST} SP`];
-  if (card.manaCost)
-  {
-    costs.push(`${card.manaCost} MP`);
-  }
-  const effects = (card.effects || []).map(effect => effect.op).join(', ') || NO_EFFECTS;
-  const rarity = card.rarity || DEFAULT_RARITY;
-  const parts = [
-    typeLabel(template.cardType),
-    costs.join(' '),
-    rarity,
-    effects,
-  ];
-  const lines = [parts.join(DETAIL_SEPARATOR)];
-  if (missingLayerIds.length)
-  {
-    lines.push(`Art layers no longer there: ${missingLayerIds.join(', ')}`);
-  }
-  return lines.join('\n');
+    const card = template.card || {};
+    const listSeparator = StudioText('cardTemplates.details.listSeparator');
+    const staminaCost = card.staminaCost ?? card.cost ?? DEFAULT_COST;
+    const costs = [StudioText('cardTemplates.details.staminaCost', { amount: staminaCost })];
+    if (card.manaCost)
+    {
+        costs.push(StudioText('cardTemplates.details.manaCost', { amount: card.manaCost }));
+    }
+    const effectOps = (card.effects || []).map(effect => effect.op);
+    const effects = effectOps.join(listSeparator) || StudioText('cardTemplates.details.noEffects');
+    const rarity = card.rarity || DEFAULT_RARITY;
+    const parts = [
+        typeLabel(template.cardType),
+        costs.join(StudioText('cardTemplates.details.costSeparator')),
+        rarity,
+        effects,
+    ];
+    const lines = [parts.join(StudioText('cardTemplates.details.separator'))];
+    if (missingLayerIds.length)
+    {
+        const layers = missingLayerIds.join(listSeparator);
+        lines.push(StudioText('cardTemplates.details.missingLayers', { layers }));
+    }
+    return lines.join(LINE_SEPARATOR);
 }
 
 // Attribute values are escaped here; `true` writes a bare attribute.
 function attributesHtml(attributes)
 {
-  return Object.entries(attributes)
-    .map(([name, value]) =>
-    {
-      return value === true
-        ? ` ${name}`
-        : ` ${name}="${escapeHtml(value)}"`;
-    })
-    .join('');
+    return Object.entries(attributes)
+        .map(([name, value]) =>
+        {
+            return value === true
+                ? ` ${name}`
+                : ` ${name}="${escapeHtml(value)}"`;
+        })
+        .join(NO_SEPARATOR);
 }
 
 // `content` is markup: escape any player text before passing it in.
-function elementHtml(tag, attributes, content = '')
+function elementHtml(
+    tag,
+    attributes,
+    content = '',
+)
 {
-  return `<${tag}${attributesHtml(attributes)}>${content}</${tag}>`;
+    return `<${tag}${attributesHtml(attributes)}>${content}</${tag}>`;
 }
 
 function voidElementHtml(tag, attributes)
 {
-  return `<${tag}${attributesHtml(attributes)} />`;
+    return `<${tag}${attributesHtml(attributes)} />`;
 }
 
 function buttonHtml(attributes, label)
 {
-  return elementHtml(TAG_BUTTON, {
-    type: BUTTON_TYPE,
-    ...attributes,
-  }, label);
+    return elementHtml(
+        TAG_BUTTON,
+        {
+            type: BUTTON_TYPE,
+            ...attributes,
+        },
+        label,
+    );
 }
 
 function cancelButtonHtml()
 {
-  return buttonHtml({
-    class: CLASS_BUTTON,
-    [DATA_CANCEL]: true,
-  }, 'Cancel');
+    return buttonHtml({
+        class: CLASS_BUTTON,
+        [DATA_CANCEL]: true,
+    }, StudioText('cardTemplates.actions.cancel'));
 }
 
 function submitButtonHtml(label)
 {
-  return buttonHtml({
-    type: SUBMIT_TYPE,
-    class: `${CLASS_BUTTON} ${CLASS_PRIMARY}`,
-  }, label);
+    return buttonHtml({
+        type: SUBMIT_TYPE,
+        class: CLASS_PRIMARY_BUTTON,
+    }, label);
 }
 
 function actionsHtml(...buttons)
 {
-  return elementHtml(TAG_DIV, { class: CLASS_ACTIONS }, buttons.join(''));
+    return elementHtml(
+        TAG_DIV,
+        { class: CLASS_ACTIONS },
+        buttons.join(NO_SEPARATOR),
+    );
 }
 
 function errorHtml()
 {
-  return elementHtml(TAG_P, {
-    class: CLASS_ERROR,
-    role: ROLE_ALERT,
-    [DATA_ERROR]: true,
-  });
+    return elementHtml(TAG_P, {
+        class: CLASS_ERROR,
+        role: ROLE_ALERT,
+        [DATA_ERROR]: true,
+    });
 }
 
-function titleHtml(id, text, extraAttributes = {})
-{
-  return elementHtml(TAG_H3, {
+function titleHtml(
     id,
-    ...extraAttributes,
-  }, text);
+    text,
+    extraAttributes = {},
+)
+{
+    return elementHtml(
+        TAG_H3,
+        {
+            id,
+            ...extraAttributes,
+        },
+        text,
+    );
 }
 
 function nameFormHtml()
 {
-  const nameInput = voidElementHtml(TAG_INPUT, {
-    name: NAME_INPUT_NAME,
-    maxlength: TEMPLATE_NAME_LIMIT,
-    autocomplete: AUTOCOMPLETE_OFF,
-    spellcheck: SPELLCHECK_OFF,
-  });
-  return elementHtml(TAG_FORM, { [DATA_NAME_FORM]: true }, [
-    titleHtml(ID_SAVE_TITLE, 'Save as template'),
-    elementHtml(TAG_P, {
-      class: CLASS_MUTED,
-      [DATA_SOURCE]: true,
-    }),
-    elementHtml(TAG_LABEL, { class: CLASS_FIELD }, `Template name ${nameInput}`),
-    errorHtml(),
-    actionsHtml(cancelButtonHtml(), submitButtonHtml('Save')),
-  ].join(''));
+    const nameInput = voidElementHtml(TAG_INPUT, {
+        name: NAME_INPUT_NAME,
+        maxlength: TEMPLATE_NAME_LIMIT,
+        autocomplete: AUTOCOMPLETE_OFF,
+        spellcheck: SPELLCHECK_OFF,
+    });
+    const nameLabel = StudioText('cardTemplates.saveDialog.nameLabel');
+    return elementHtml(
+        TAG_FORM,
+        { [DATA_NAME_FORM]: true },
+        [
+            titleHtml(ID_SAVE_TITLE, StudioText('cardTemplates.saveDialog.title')),
+            elementHtml(TAG_P, {
+                class: CLASS_MUTED,
+                [DATA_SOURCE]: true,
+            }),
+            elementHtml(
+                TAG_LABEL,
+                { class: CLASS_FIELD },
+                nameLabel + nameInput,
+            ),
+            errorHtml(),
+            actionsHtml(
+                cancelButtonHtml(),
+                submitButtonHtml(StudioText('cardTemplates.actions.save')),
+            ),
+        ].join(NO_SEPARATOR),
+    );
 }
 
 function replaceFormHtml()
 {
-  return elementHtml(TAG_FORM, {
-    [DATA_REPLACE_FORM]: true,
-    hidden: true,
-  }, [
-    titleHtml(ID_REPLACE_TITLE, '', { [DATA_REPLACE_TITLE]: true }),
-    elementHtml(TAG_P, { class: CLASS_MUTED }, 'Cards made from it stay as they are.'),
-    actionsHtml(cancelButtonHtml(), submitButtonHtml('Replace')),
-  ].join(''));
+    return elementHtml(
+        TAG_FORM,
+        {
+            [DATA_REPLACE_FORM]: true,
+            hidden: true,
+        },
+        [
+            titleHtml(
+                ID_REPLACE_TITLE,
+                '',
+                { [DATA_REPLACE_TITLE]: true },
+            ),
+            elementHtml(
+                TAG_P,
+                { class: CLASS_MUTED },
+                StudioText('cardTemplates.saveDialog.replaceNote'),
+            ),
+            actionsHtml(
+                cancelButtonHtml(),
+                submitButtonHtml(StudioText('cardTemplates.actions.replace')),
+            ),
+        ].join(NO_SEPARATOR),
+    );
 }
 
 function saveDialogHtml()
 {
-  return nameFormHtml() + replaceFormHtml();
+    return nameFormHtml() + replaceFormHtml();
 }
 
 function pickerDialogHtml()
 {
-  return [
-    titleHtml(ID_PICKER_TITLE, 'Add card'),
-    elementHtml(TAG_DIV, {
-      class: CLASS_CHOICES,
-      [DATA_CHOICES]: true,
-    }),
-    actionsHtml(cancelButtonHtml()),
-  ].join('');
+    return [
+        titleHtml(ID_PICKER_TITLE, StudioText('cardTemplates.picker.title')),
+        elementHtml(TAG_DIV, {
+            class: CLASS_CHOICES,
+            [DATA_CHOICES]: true,
+        }),
+        actionsHtml(cancelButtonHtml()),
+    ].join(NO_SEPARATOR);
 }
 
 function managerActionsHtml()
 {
-  return actionsHtml(
-    voidElementHtml(TAG_INPUT, {
-      type: FILE_TYPE,
-      accept: IMPORT_ACCEPT,
-      hidden: true,
-      [DATA_IMPORT_INPUT]: true,
-    }),
-    buttonHtml({
-      class: CLASS_BUTTON,
-      [DATA_IMPORT]: true,
-    }, 'Import JSON…'),
-    buttonHtml({
-      class: CLASS_BUTTON,
-      [DATA_EXPORT]: true,
-    }, 'Export JSON'),
-    buttonHtml({
-      class: `${CLASS_BUTTON} ${CLASS_PRIMARY}`,
-      [DATA_CLOSE]: true,
-    }, 'Close'),
-  );
+    return actionsHtml(
+        voidElementHtml(TAG_INPUT, {
+            type: FILE_TYPE,
+            accept: IMPORT_ACCEPT,
+            hidden: true,
+            [DATA_IMPORT_INPUT]: true,
+        }),
+        buttonHtml({
+            class: CLASS_BUTTON,
+            [DATA_IMPORT]: true,
+        }, StudioText('cardTemplates.actions.importJson')),
+        buttonHtml({
+            class: CLASS_BUTTON,
+            [DATA_EXPORT]: true,
+        }, StudioText('cardTemplates.actions.exportJson')),
+        buttonHtml({
+            class: CLASS_PRIMARY_BUTTON,
+            [DATA_CLOSE]: true,
+        }, StudioText('cardTemplates.actions.close')),
+    );
 }
 
 function managerDialogHtml()
 {
-  return [
-    titleHtml(ID_MANAGER_TITLE, 'Card templates'),
-    elementHtml(TAG_DIV, {
-      class: CLASS_LIST,
-      [DATA_LIST]: true,
-    }),
-    errorHtml(),
-    managerActionsHtml(),
-  ].join('');
+    return [
+        titleHtml(ID_MANAGER_TITLE, StudioText('cardTemplates.manager.title')),
+        elementHtml(TAG_DIV, {
+            class: CLASS_LIST,
+            [DATA_LIST]: true,
+        }),
+        errorHtml(),
+        managerActionsHtml(),
+    ].join(NO_SEPARATOR);
 }
 
 function groupLabelHtml(type)
 {
-  return elementHtml(TAG_DIV, { class: CLASS_GROUP_LABEL }, escapeHtml(typeLabel(type)));
+    return elementHtml(
+        TAG_DIV,
+        { class: CLASS_GROUP_LABEL },
+        escapeHtml(typeLabel(type)),
+    );
 }
 
 function layersGoneHtml(missing)
 {
-  return missing.length
-    ? elementHtml(TAG_SPAN, { class: CLASS_NOTE }, TEXT_LAYERS_GONE)
-    : '';
+    return missing.length
+        ? elementHtml(
+            TAG_SPAN,
+            { class: CLASS_NOTE },
+            StudioText('cardTemplates.details.layersGone'),
+        )
+        : '';
 }
 
 function emptyListHtml(text)
 {
-  return elementHtml(TAG_P, { class: `${CLASS_MUTED} ${CLASS_EMPTY}` }, text);
+    return elementHtml(
+        TAG_P,
+        { class: CLASS_EMPTY_LIST },
+        text,
+    );
 }
 
 function blankChoiceHtml()
 {
-  return buttonHtml({
-    class: `${CLASS_CHOICE} ${CLASS_BLANK_CHOICE}`,
-    [DATA_CHOICE]: BLANK_CHOICE,
-    title: TEXT_BLANK_TITLE,
-  }, TEXT_BLANK);
+    return buttonHtml({
+        class: CLASS_BLANK_CHOICE_BUTTON,
+        [DATA_CHOICE]: BLANK_CHOICE,
+        title: StudioText('cardTemplates.picker.blankTip'),
+    }, StudioText('cardTemplates.picker.blank'));
 }
 
 function templateChoiceHtml(template, layers)
 {
-  const missing = MissingArtLayerIds(template, layers);
-  const name = elementHtml(TAG_SPAN, { class: CLASS_NAME }, escapeHtml(template.name));
-  return buttonHtml({
-    class: CLASS_CHOICE,
-    [DATA_CHOICE]: template.id,
-    title: templateDetails(template, missing),
-  }, name + layersGoneHtml(missing));
+    const missing = MissingArtLayerIds(template, layers);
+    const name = elementHtml(
+        TAG_SPAN,
+        { class: CLASS_NAME },
+        escapeHtml(template.name),
+    );
+    return buttonHtml({
+        class: CLASS_CHOICE,
+        [DATA_CHOICE]: template.id,
+        title: templateDetails(template, missing),
+    }, name + layersGoneHtml(missing));
+}
+
+// Each card type's label and its rows, or the empty note when there are no templates.
+function groupedRowsHtml(
+    templates,
+    templateRowHtml,
+    emptyText,
+)
+{
+    const groups = GroupTemplatesByType(templates);
+    const rows = [];
+    for (const group of groups)
+    {
+        rows.push(groupLabelHtml(group.type));
+        for (const template of group.templates)
+        {
+            rows.push(templateRowHtml(template));
+        }
+    }
+    if (!groups.length)
+    {
+        rows.push(emptyListHtml(emptyText));
+    }
+    return rows;
 }
 
 function pickerChoicesHtml(templates, layers)
 {
-  const groups = GroupTemplatesByType(templates);
-  const rows = [blankChoiceHtml()];
-  for (const group of groups)
-  {
-    rows.push(groupLabelHtml(group.type));
-    for (const template of group.templates)
-    {
-      rows.push(templateChoiceHtml(template, layers));
-    }
-  }
-  if (!groups.length)
-  {
-    rows.push(emptyListHtml(TEXT_PICKER_EMPTY));
-  }
-  return rows.join('');
+    const rows = groupedRowsHtml(
+        templates,
+        template => templateChoiceHtml(template, layers),
+        StudioText('cardTemplates.picker.empty'),
+    );
+    return [
+        blankChoiceHtml(),
+        ...rows,
+    ].join(NO_SEPARATOR);
 }
 
 function rowCancelHtml()
 {
-  return buttonHtml({
-    class: CLASS_ROW_ACTION,
-    [DATA_ROW_ACTION]: ACTION_CANCEL,
-  }, 'Cancel');
+    return buttonHtml({
+        class: CLASS_ROW_ACTION,
+        [DATA_ROW_ACTION]: ACTION_CANCEL,
+    }, StudioText('cardTemplates.actions.cancel'));
 }
 
 function renameRowHtml(template)
 {
-  const input = voidElementHtml(TAG_INPUT, {
-    class: CLASS_RENAME_INPUT,
-    [DATA_RENAME_INPUT]: true,
-    maxlength: TEMPLATE_NAME_LIMIT,
-    value: template.name,
-    'aria-label': `New name for ${template.name}`,
-    autocomplete: AUTOCOMPLETE_OFF,
-    spellcheck: SPELLCHECK_OFF,
-  });
-  const save = buttonHtml({
-    type: SUBMIT_TYPE,
-    class: `${CLASS_ROW_ACTION} ${CLASS_PRIMARY}`,
-  }, 'Save');
-  return elementHtml(TAG_FORM, {
-    class: CLASS_ROW,
-    [DATA_ROW_ID]: template.id,
-    [DATA_RENAME_FORM]: true,
-  }, input + save + rowCancelHtml());
+    const input = voidElementHtml(TAG_INPUT, {
+        class: CLASS_RENAME_INPUT,
+        [DATA_RENAME_INPUT]: true,
+        maxlength: TEMPLATE_NAME_LIMIT,
+        value: template.name,
+        [ATTR_ARIA_LABEL]: StudioText('cardTemplates.manager.renameInputLabel', {
+            name: template.name,
+        }),
+        autocomplete: AUTOCOMPLETE_OFF,
+        spellcheck: SPELLCHECK_OFF,
+    });
+    const save = buttonHtml({
+        type: SUBMIT_TYPE,
+        class: CLASS_ROW_SAVE,
+    }, StudioText('cardTemplates.actions.save'));
+    return elementHtml(
+        TAG_FORM,
+        {
+            class: CLASS_ROW,
+            [DATA_ROW_ID]: template.id,
+            [DATA_RENAME_FORM]: true,
+        },
+        input + save + rowCancelHtml(),
+    );
 }
 
 function deleteRowHtml(template)
 {
-  const prompt = `Delete template ${escapeHtml(template.name)}?`;
-  const remove = buttonHtml({
-    class: `${CLASS_ROW_ACTION} ${CLASS_DANGER}`,
-    [DATA_ROW_ACTION]: ACTION_DELETE,
-  }, 'Delete');
-  return elementHtml(TAG_DIV, {
-    class: CLASS_ROW,
-    [DATA_ROW_ID]: template.id,
-  }, elementHtml(TAG_SPAN, { class: CLASS_ROW_PROMPT }, prompt) + remove + rowCancelHtml());
+    const prompt = StudioText('cardTemplates.manager.deletePrompt', {
+        name: escapeHtml(template.name),
+    });
+    const remove = buttonHtml({
+        class: CLASS_ROW_DELETE,
+        [DATA_ROW_ACTION]: ACTION_DELETE,
+    }, StudioText('cardTemplates.actions.delete'));
+    const promptHtml = elementHtml(
+        TAG_SPAN,
+        { class: CLASS_ROW_PROMPT },
+        prompt,
+    );
+    return elementHtml(
+        TAG_DIV,
+        {
+            class: CLASS_ROW,
+            [DATA_ROW_ID]: template.id,
+        },
+        promptHtml + remove + rowCancelHtml(),
+    );
 }
 
-function rowActionHtml(action, label, name)
+function rowActionHtml(
+    action,
+    label,
+    ariaLabel,
+)
 {
-  return buttonHtml({
-    class: CLASS_ROW_ACTION,
-    [DATA_ROW_ACTION]: action,
-    'aria-label': `${label} ${name}`,
-  }, label);
+    return buttonHtml({
+        class: CLASS_ROW_ACTION,
+        [DATA_ROW_ACTION]: action,
+        [ATTR_ARIA_LABEL]: ariaLabel,
+    }, label);
 }
 
 function listRowHtml(template, layers)
 {
-  const missing = MissingArtLayerIds(template, layers);
-  const name = elementHtml(TAG_SPAN, {
-    class: CLASS_NAME,
-    title: templateDetails(template, missing),
-  }, escapeHtml(template.name));
-  return elementHtml(TAG_DIV, {
-    class: CLASS_ROW,
-    [DATA_ROW_ID]: template.id,
-  }, [
-    name,
-    layersGoneHtml(missing),
-    rowActionHtml(ACTION_RENAME, 'Rename', template.name),
-    rowActionHtml(ACTION_DELETE, 'Delete', template.name),
-  ].join(''));
+    const missing = MissingArtLayerIds(template, layers);
+    const name = elementHtml(
+        TAG_SPAN,
+        {
+            class: CLASS_NAME,
+            title: templateDetails(template, missing),
+        },
+        escapeHtml(template.name),
+    );
+    return elementHtml(
+        TAG_DIV,
+        {
+            class: CLASS_ROW,
+            [DATA_ROW_ID]: template.id,
+        },
+        [
+            name,
+            layersGoneHtml(missing),
+            rowActionHtml(
+                ACTION_RENAME,
+                StudioText('cardTemplates.actions.rename'),
+                StudioText('cardTemplates.manager.renameTip', { name: template.name }),
+            ),
+            rowActionHtml(
+                ACTION_DELETE,
+                StudioText('cardTemplates.actions.delete'),
+                StudioText('cardTemplates.manager.deleteTip', { name: template.name }),
+            ),
+        ].join(NO_SEPARATOR),
+    );
 }
 
-function managerRowHtml(template, layers, { mode, targetId })
+function managerRowHtml(
+    template,
+    layers,
+    { mode, targetId },
+)
 {
-  if (targetId === template.id && mode === MODE_RENAME)
-  {
-    return renameRowHtml(template);
-  }
-  if (targetId === template.id && mode === MODE_DELETE)
-  {
-    return deleteRowHtml(template);
-  }
-  return listRowHtml(template, layers);
-}
-
-function managerListHtml(templates, layers, rowMode)
-{
-  const groups = GroupTemplatesByType(templates);
-  const rows = [];
-  for (const group of groups)
-  {
-    rows.push(groupLabelHtml(group.type));
-    for (const template of group.templates)
+    if (targetId === template.id && mode === MODE_RENAME)
     {
-      rows.push(managerRowHtml(template, layers, rowMode));
+        return renameRowHtml(template);
     }
-  }
-  if (!groups.length)
-  {
-    rows.push(emptyListHtml(TEXT_MANAGER_EMPTY));
-  }
-  return rows.join('');
+    if (targetId === template.id && mode === MODE_DELETE)
+    {
+        return deleteRowHtml(template);
+    }
+    return listRowHtml(template, layers);
 }
 
-function makeDialog(className, titleId, html)
+function managerListHtml(
+    templates,
+    layers,
+    rowMode,
+)
 {
-  const dialog = document.createElement(TAG_DIALOG);
-  dialog.className = `${CLASS_DIALOG} ${className}`;
-  dialog.setAttribute(ATTR_LABELLED_BY, titleId);
-  dialog.innerHTML = html;
-  document.body.append(dialog);
-  return dialog;
+    const rowHtml = template =>
+    {
+        return managerRowHtml(
+            template,
+            layers,
+            rowMode,
+        );
+    };
+    const rows = groupedRowsHtml(
+        templates,
+        rowHtml,
+        StudioText('cardTemplates.manager.empty'),
+    );
+    return rows.join(NO_SEPARATOR);
+}
+
+function makeDialog(
+    className,
+    titleId,
+    html,
+)
+{
+    const dialog = document.createElement(TAG_DIALOG);
+    dialog.className = classList(CLASS_DIALOG, className);
+    dialog.setAttribute(ATTR_LABELLED_BY, titleId);
+    dialog.innerHTML = html;
+    document.body.append(dialog);
+    return dialog;
 }
 
 function focusableButtons(container, selector)
 {
-  return [...container.querySelectorAll(selector)].filter(node =>
-  {
-    return !node.disabled && node.getClientRects().length;
-  });
+    return [...container.querySelectorAll(selector)].filter(node =>
+    {
+        return !node.disabled && node.getClientRects().length;
+    });
 }
 
-function arrowTarget(nodes, index, key)
+function arrowTarget(
+    nodes,
+    index,
+    key,
+)
 {
-  const step = key === KEY_UP
-    ? STEP_BACK
-    : STEP_FORWARD;
-  if (key === KEY_HOME)
-  {
-    return nodes[0];
-  }
-  if (key === KEY_END)
-  {
-    return nodes.at(-1);
-  }
-  return nodes[(index + step + nodes.length) % nodes.length];
+    const step = key === KEY_UP
+        ? STEP_BACK
+        : STEP_FORWARD;
+    if (key === KEY_HOME)
+    {
+        return nodes[FIRST_INDEX];
+    }
+    if (key === KEY_END)
+    {
+        return nodes.at(LAST_INDEX);
+    }
+    return nodes[(index + step + nodes.length) % nodes.length];
 }
 
 // Up and Down move between the buttons of a list; Home and End jump to its ends.
 function wireArrowKeys(container, selector)
 {
-  container.addEventListener(EVENT_KEYDOWN, event =>
-  {
-    if (!LIST_KEYS.includes(event.key))
+    container.addEventListener(EVENT_KEYDOWN, event =>
     {
-      return;
-    }
-    const nodes = focusableButtons(container, selector);
-    const index = nodes.indexOf(document.activeElement);
-    if (index < 0)
-    {
-      return;
-    }
-    event.preventDefault();
-    arrowTarget(nodes, index, event.key)?.focus();
-  });
+        if (!LIST_KEYS.includes(event.key))
+        {
+            return;
+        }
+        const nodes = focusableButtons(container, selector);
+        const index = nodes.indexOf(document.activeElement);
+        if (index === MISSING_INDEX)
+        {
+            return;
+        }
+        event.preventDefault();
+        const target = arrowTarget(
+            nodes,
+            index,
+            event.key,
+        );
+        target?.focus();
+    });
+}
+
+function onClick(element, handler)
+{
+    element.addEventListener(EVENT_CLICK, handler);
 }
 
 function onSubmit(form, handler)
 {
-  form.addEventListener(EVENT_SUBMIT, event =>
-  {
-    event.preventDefault();
-    handler();
-  });
+    form.addEventListener(EVENT_SUBMIT, event =>
+    {
+        event.preventDefault();
+        handler();
+    });
 }
 
-// The templates themselves: Undo, the snapshot and the local draft cover `state.templates`;
-// `state.savedTemplates` is the last stored copy.
 function heldFileMessage(problem)
 {
-  const fix = `Fix ${CARD_TEMPLATES_PATH}; Save keeps it as it is.`;
-  return `Card templates did not load (${problem}). ${fix}`;
+    return StudioText('cardTemplates.toasts.heldFile', {
+        problem,
+        path: CARD_TEMPLATES_PATH,
+    });
 }
 
+// The templates themselves: Undo, the snapshot and the local draft cover `state.templates`.
+// `state.savedTemplates` is the last stored copy.
 class TemplateStore
 {
-  constructor(ctx)
-  {
-    this.ctx = ctx;
-    this.state = ctx.state;
-    // A stored file that fails the checks is kept exactly as it is, and Save writes it back.
-    this.heldTemplates = null;
-    this.heldProblem = '';
-    this.onChange = () =>
+    constructor(ctx)
     {
-    };
-    // studio.js registers this with RegisterStudioSaveFile, so File > Save writes templates.json.
-    this.saveFile = Object.freeze({
-      name: CARD_TEMPLATES_SAVE_NAME,
-      path: CARD_TEMPLATES_PATH,
-      read: () =>
-      {
-        const templates = this.heldTemplates ?? this.state.templates;
-        return { templates: clone(templates) };
-      },
-      apply: data =>
-      {
-        return this.applyStoredFile(data
-          ? TemplateFile(data.templates)
-          : null);
-      },
-    });
-  }
-
-  parse(raw)
-  {
-    return ParseTemplateFile(raw, { checkCard: this.ctx.checkCard });
-  }
-
-  // A missing file means no templates. A file that fails the checks loads none and is held,
-  // so no edit or Save can lose it; new templates wait until it is fixed.
-  applyStoredFile(raw)
-  {
-    const parsed = raw == null
-      ? { templates: [] }
-      : this.parse(raw);
-    const problem = parsed.problem || '';
-    const entries = raw?.templates;
-    this.heldProblem = problem;
-    this.heldTemplates = problem
-      ? clone(Array.isArray(entries) ? entries : [])
-      : null;
-    this.state.templates = problem
-      ? []
-      : parsed.templates;
-    this.state.savedTemplates = clone(this.state.templates);
-    if (problem)
-    {
-      this.ctx.toast(heldFileMessage(problem));
+        this.ctx = ctx;
+        this.state = ctx.state;
+        // A stored file that fails the checks is kept exactly as it is, and Save writes it back.
+        this.heldTemplates = null;
+        this.heldProblem = '';
+        this.onChange = () =>
+        {
+        };
+        // studio.js registers this with RegisterStudioSaveFile, so File > Save writes it.
+        this.saveFile = Object.freeze({
+            name: CARD_TEMPLATES_SAVE_NAME,
+            path: CARD_TEMPLATES_PATH,
+            read: () =>
+            {
+                const templates = this.heldTemplates ?? this.state.templates;
+                return { templates: clone(templates) };
+            },
+            apply: data =>
+            {
+                const storedFile = data
+                    ? TemplateFile(data.templates)
+                    : null;
+                return this.applyStoredFile(storedFile);
+            },
+        });
     }
-    return problem;
-  }
 
-  // True, with a toast, while a broken stored file is held.
-  blocked()
-  {
-    if (!this.heldProblem)
+    parse(raw)
     {
-      return false;
+        return ParseTemplateFile(raw, { checkCard: this.ctx.checkCard });
     }
-    this.ctx.toast(heldFileMessage(this.heldProblem));
-    return true;
-  }
 
-  workingCopy()
-  {
-    return clone(this.state.templates);
-  }
-
-  // After File > Save wrote templates.json, the list it sent is the saved copy.
-  markSaved(sentTemplates)
-  {
-    this.state.savedTemplates = clone(sentTemplates ?? this.state.templates);
-  }
-
-  changed()
-  {
-    const working = JSON.stringify(this.state.templates || []);
-    return working !== JSON.stringify(this.state.savedTemplates || []);
-  }
-
-  // Draft templates are checked as a whole file first, so a bad draft keeps the saved ones.
-  restoreDraft(list)
-  {
-    if (!Array.isArray(list) || this.heldProblem)
+    // A missing file means no templates.
+    // A broken file loads none and is held until fixed, so no edit or Save can lose it.
+    applyStoredFile(raw)
     {
-      return false;
+        const parsed = raw == null
+            ? { templates: [] }
+            : this.parse(raw);
+        const problem = parsed.problem || '';
+        const entries = raw?.templates;
+        const heldEntries = Array.isArray(entries)
+            ? entries
+            : [];
+        this.heldProblem = problem;
+        this.heldTemplates = problem
+            ? clone(heldEntries)
+            : null;
+        this.state.templates = problem
+            ? []
+            : parsed.templates;
+        this.state.savedTemplates = clone(this.state.templates);
+        if (problem)
+        {
+            this.ctx.toast(heldFileMessage(problem));
+        }
+        return problem;
     }
-    const parsed = this.parse(TemplateFile(list));
-    if (parsed.problem)
+
+    // True, with a toast, while a broken stored file is held.
+    blocked()
     {
-      return false;
+        if (!this.heldProblem)
+        {
+            return false;
+        }
+        this.ctx.toast(heldFileMessage(this.heldProblem));
+        return true;
     }
-    this.state.templates = parsed.templates;
-    return true;
-  }
 
-  revert()
-  {
-    this.state.templates = clone(this.state.savedTemplates || []);
-  }
+    workingCopy()
+    {
+        return clone(this.state.templates);
+    }
 
-  find(id)
-  {
-    return this.state.templates.find(template => template.id === id);
-  }
+    // After File > Save wrote templates.json, the list it sent is the saved copy.
+    markSaved(sentTemplates)
+    {
+        this.state.savedTemplates = clone(sentTemplates ?? this.state.templates);
+    }
 
-  // Every template change is one Undo step and goes into the draft; no card changes.
-  commit(next)
-  {
-    this.ctx.pushHistory();
-    this.state.templates = next;
-    this.ctx.saveDraft({ autoName: false });
-    this.onChange();
-  }
+    changed()
+    {
+        const working = JSON.stringify(this.state.templates || []);
+        return working !== JSON.stringify(this.state.savedTemplates || []);
+    }
+
+    // Draft templates are checked as a whole file first, so a bad draft keeps the saved ones.
+    restoreDraft(list)
+    {
+        if (!Array.isArray(list) || this.heldProblem)
+        {
+            return false;
+        }
+        const parsed = this.parse(TemplateFile(list));
+        if (parsed.problem)
+        {
+            return false;
+        }
+        this.state.templates = parsed.templates;
+        return true;
+    }
+
+    revert()
+    {
+        this.state.templates = clone(this.state.savedTemplates || []);
+    }
+
+    find(id)
+    {
+        return this.state.templates.find(template => template.id === id);
+    }
+
+    // Every template change is one Undo step and goes into the draft; no card changes.
+    commit(next)
+    {
+        this.ctx.pushHistory();
+        this.state.templates = next;
+        this.ctx.saveDraft({ autoName: false });
+        this.onChange();
+    }
+}
+
+// A template dialog, made on first use; each kind names its look and wires its own controls.
+class TemplateDialog
+{
+    constructor(
+        store,
+        className,
+        titleId,
+        dialogHtml,
+    )
+    {
+        this.store = store;
+        this.className = className;
+        this.titleId = titleId;
+        this.dialogHtml = dialogHtml;
+        this.dialog = null;
+    }
+
+    element()
+    {
+        if (this.dialog)
+        {
+            return this.dialog;
+        }
+        this.dialog = makeDialog(
+            this.className,
+            this.titleId,
+            this.dialogHtml(),
+        );
+        this.wire();
+        return this.dialog;
+    }
+
+    closeOnClick(selector)
+    {
+        onClick(this.dialog.querySelector(selector), () => this.dialog.close());
+    }
+}
+
+// A dialog that lists the templates, redrawn when they change while it is open.
+class TemplateListDialog extends TemplateDialog
+{
+    refresh()
+    {
+        if (this.dialog?.open)
+        {
+            this.render();
+        }
+    }
 }
 
 // Save as template… (card ⋮ menu): a name, the JSON dialog's checks, and a confirmed Replace.
-class SaveTemplateDialog
+class SaveTemplateDialog extends TemplateDialog
 {
-  constructor(store)
-  {
-    this.store = store;
-    this.dialog = null;
-  }
+    constructor(store)
+    {
+        super(
+            store,
+            CLASS_SAVE_DIALOG,
+            ID_SAVE_TITLE,
+            saveDialogHtml,
+        );
+    }
 
-  element()
-  {
-    if (this.dialog)
+    wire()
     {
-      return this.dialog;
+        for (const button of this.dialog.querySelectorAll(SELECTOR_CANCEL))
+        {
+            onClick(button, () => this.dialog.close());
+        }
+        onSubmit(this.dialog.querySelector(SELECTOR_NAME_FORM), () => this.submit(false));
+        onSubmit(this.dialog.querySelector(SELECTOR_REPLACE_FORM), () => this.submit(true));
     }
-    this.dialog = makeDialog(CLASS_SAVE_DIALOG, ID_SAVE_TITLE, saveDialogHtml());
-    for (const button of this.dialog.querySelectorAll(SELECTOR_CANCEL))
-    {
-      button.addEventListener(EVENT_CLICK, () => this.dialog.close());
-    }
-    onSubmit(this.dialog.querySelector(SELECTOR_NAME_FORM), () => this.submit(false));
-    onSubmit(this.dialog.querySelector(SELECTOR_REPLACE_FORM), () => this.submit(true));
-    return this.dialog;
-  }
 
-  showStep(replaceName = null)
-  {
-    const replacing = replaceName !== null;
-    const titleId = replacing
-      ? ID_REPLACE_TITLE
-      : ID_SAVE_TITLE;
-    this.dialog.querySelector(SELECTOR_NAME_FORM).hidden = replacing;
-    this.dialog.querySelector(SELECTOR_REPLACE_FORM).hidden = !replacing;
-    this.dialog.setAttribute(ATTR_LABELLED_BY, titleId);
-    if (!replacing)
+    showStep(replaceName = null)
     {
-      return;
+        const replacing = replaceName !== null;
+        const titleId = replacing
+            ? ID_REPLACE_TITLE
+            : ID_SAVE_TITLE;
+        this.dialog.querySelector(SELECTOR_NAME_FORM).hidden = replacing;
+        this.dialog.querySelector(SELECTOR_REPLACE_FORM).hidden = !replacing;
+        this.dialog.setAttribute(ATTR_LABELLED_BY, titleId);
+        if (!replacing)
+        {
+            return;
+        }
+        const title = this.dialog.querySelector(SELECTOR_REPLACE_TITLE);
+        title.textContent = StudioText('cardTemplates.saveDialog.replaceTitle', {
+            name: replaceName,
+        });
+        const replaceCancel = this.dialog.querySelector(SELECTOR_REPLACE_CANCEL);
+        replaceCancel.focus();
     }
-    const title = this.dialog.querySelector(SELECTOR_REPLACE_TITLE);
-    title.textContent = `Replace template ${replaceName}?`;
-    this.dialog.querySelector(`${SELECTOR_REPLACE_FORM} ${SELECTOR_CANCEL}`).focus();
-  }
 
-  open(cardId)
-  {
-    if (this.store.blocked())
+    open(cardId)
     {
-      return;
+        if (this.store.blocked())
+        {
+            return;
+        }
+        const card = this.store.state.cards.find(entry => entry.id === cardId);
+        if (!card)
+        {
+            return;
+        }
+        const dialog = this.element();
+        dialog.dataset.cardId = cardId;
+        this.showStep();
+        const source = StudioText('cardTemplates.saveDialog.source', {
+            name: card.name || card.id,
+        });
+        dialog.querySelector(SELECTOR_SOURCE).textContent = source;
+        dialog.querySelector(SELECTOR_ERROR).textContent = '';
+        const input = dialog.querySelector(SELECTOR_NAME_INPUT);
+        input.value = card.name || '';
+        dialog.showModal();
+        input.focus();
+        input.select();
     }
-    const card = this.store.state.cards.find(entry => entry.id === cardId);
-    if (!card)
-    {
-      return;
-    }
-    const dialog = this.element();
-    dialog.dataset.cardId = cardId;
-    this.showStep();
-    const source = `Keeps the mechanics of "${card.name || card.id}". `
-      + 'New cards from it get their own ID and name.';
-    dialog.querySelector(SELECTOR_SOURCE).textContent = source;
-    dialog.querySelector(SELECTOR_ERROR).textContent = '';
-    const input = dialog.querySelector(SELECTOR_NAME_INPUT);
-    input.value = card.name || '';
-    dialog.showModal();
-    input.focus();
-    input.select();
-  }
 
-  showProblem(problem)
-  {
-    this.showStep();
-    this.dialog.querySelector(SELECTOR_ERROR).textContent = problem;
-  }
+    showProblem(problem)
+    {
+        this.showStep();
+        this.dialog.querySelector(SELECTOR_ERROR).textContent = problem;
+    }
 
-  submit(replace)
-  {
-    const { ctx, state } = this.store;
-    const card = state.cards.find(entry => entry.id === this.dialog.dataset.cardId);
-    if (!card)
+    submit(replace)
     {
-      this.dialog.close();
-      return;
+        const { ctx, state } = this.store;
+        const cardId = this.dialog.dataset.cardId;
+        const card = state.cards.find(entry => entry.id === cardId);
+        if (!card)
+        {
+            this.dialog.close();
+            return;
+        }
+        // Same checks as the JSON dialog, before anything is stored.
+        const cardProblem = ctx.checkCard(card);
+        if (cardProblem)
+        {
+            this.showProblem(cardProblem);
+            return;
+        }
+        const nameInput = this.dialog.querySelector(SELECTOR_NAME_INPUT);
+        const result = SaveCardAsTemplate(
+            state.templates,
+            card,
+            {
+                name: nameInput.value,
+                artLayerIds: ctx.artLayerIdsFor(card),
+                replace,
+            },
+        );
+        if (result.problem)
+        {
+            this.showProblem(result.problem);
+            return;
+        }
+        if (result.taken)
+        {
+            this.showStep(result.taken.name);
+            return;
+        }
+        this.finish(result);
     }
-    // Same checks as the JSON dialog, before anything is stored.
-    const cardProblem = ctx.checkCard(card);
-    if (cardProblem)
-    {
-      this.showProblem(cardProblem);
-      return;
-    }
-    const result = SaveCardAsTemplate(state.templates, card, {
-      name: this.dialog.querySelector(SELECTOR_NAME_INPUT).value,
-      artLayerIds: ctx.artLayerIdsFor(card),
-      replace,
-    });
-    if (result.problem)
-    {
-      this.showProblem(result.problem);
-      return;
-    }
-    if (result.taken)
-    {
-      this.showStep(result.taken.name);
-      return;
-    }
-    this.finish(result);
-  }
 
-  finish(result)
-  {
-    this.store.commit(result.templates);
-    this.dialog.close();
-    const verb = result.replaced
-      ? TEXT_REPLACED
-      : TEXT_SAVED;
-    this.store.ctx.toast(`${verb} template "${result.template.name}"`);
-  }
+    finish(result)
+    {
+        this.store.commit(result.templates);
+        this.dialog.close();
+        const tokens = { name: result.template.name };
+        const message = result.replaced
+            ? StudioText('cardTemplates.toasts.replaced', tokens)
+            : StudioText('cardTemplates.toasts.saved', tokens);
+        this.store.ctx.toast(message);
+    }
 }
 
 // The Add card picker: Blank first (today's New), then templates grouped by card type.
-class TemplatePicker
+class TemplatePicker extends TemplateListDialog
 {
-  constructor(store)
-  {
-    this.store = store;
-    this.dialog = null;
-    this.opener = null;
-    this.chosen = false;
-  }
-
-  element()
-  {
-    if (this.dialog)
+    constructor(store)
     {
-      return this.dialog;
+        super(
+            store,
+            CLASS_PICKER,
+            ID_PICKER_TITLE,
+            pickerDialogHtml,
+        );
+        this.opener = null;
+        this.chosen = false;
     }
-    this.dialog = makeDialog(CLASS_PICKER, ID_PICKER_TITLE, pickerDialogHtml());
-    this.dialog.querySelector(SELECTOR_CANCEL).addEventListener(EVENT_CLICK, () =>
-    {
-      this.dialog.close();
-    });
-    const choices = this.dialog.querySelector(SELECTOR_CHOICES);
-    choices.addEventListener(EVENT_CLICK, event =>
-    {
-      this.choose(event.target.closest(SELECTOR_CHOICE));
-    });
-    wireArrowKeys(choices, SELECTOR_CHOICE);
-    this.dialog.addEventListener(EVENT_CLOSE, () => this.restoreFocus());
-    return this.dialog;
-  }
 
-  // Escape or Cancel: nothing is made, and focus goes back to Add card.
-  restoreFocus()
-  {
-    if (this.chosen)
+    wire()
     {
-      return;
+        this.closeOnClick(SELECTOR_CANCEL);
+        const choices = this.dialog.querySelector(SELECTOR_CHOICES);
+        onClick(choices, event =>
+        {
+            this.choose(event.target.closest(SELECTOR_CHOICE));
+        });
+        wireArrowKeys(choices, SELECTOR_CHOICE);
+        this.dialog.addEventListener(EVENT_CLOSE, () => this.restoreFocus());
     }
-    const opener = this.opener;
-    const openerVisible = opener?.isConnected && opener.getClientRects().length;
-    const target = openerVisible
-      ? opener
-      : document.querySelector(SELECTOR_ADD_CARD_BUTTON);
-    target?.focus();
-  }
 
-  choose(choice)
-  {
-    if (!choice)
+    // Escape or Cancel: nothing is made, and focus goes back to Add card.
+    restoreFocus()
     {
-      return;
+        if (this.chosen)
+        {
+            return;
+        }
+        const opener = this.opener;
+        const openerVisible = opener?.isConnected && opener.getClientRects().length;
+        const target = openerVisible
+            ? opener
+            : document.querySelector(SELECTOR_ADD_CARD_BUTTON);
+        target?.focus();
     }
-    const id = choice.dataset.templateChoice;
-    const isBlank = id === BLANK_CHOICE;
-    const template = isBlank
-      ? null
-      : this.store.find(id);
-    if (!isBlank && !template)
-    {
-      return;
-    }
-    this.chosen = true;
-    this.dialog.close();
-    if (template)
-    {
-      this.store.ctx.createCardFromTemplate(clone(template));
-      return;
-    }
-    this.store.ctx.createBlankCard();
-  }
 
-  render()
-  {
-    const layers = this.store.ctx.artLayers();
-    const html = pickerChoicesHtml(this.store.state.templates, layers);
-    this.dialog.querySelector(SELECTOR_CHOICES).innerHTML = html;
-  }
-
-  open()
-  {
-    const dialog = this.element();
-    const active = document.activeElement;
-    this.opener = active instanceof HTMLElement
-      ? active
-      : null;
-    this.chosen = false;
-    this.render();
-    dialog.showModal();
-    dialog.querySelector(SELECTOR_BLANK_CHOICE).focus();
-  }
-
-  refresh()
-  {
-    if (this.dialog?.open)
+    choose(choice)
     {
-      this.render();
+        if (!choice)
+        {
+            return;
+        }
+        const id = choice.dataset.templateChoice;
+        const isBlank = id === BLANK_CHOICE;
+        const template = isBlank
+            ? null
+            : this.store.find(id);
+        if (!isBlank && !template)
+        {
+            return;
+        }
+        this.chosen = true;
+        this.dialog.close();
+        if (template)
+        {
+            this.store.ctx.createCardFromTemplate(clone(template));
+            return;
+        }
+        this.store.ctx.createBlankCard();
     }
-  }
+
+    render()
+    {
+        const layers = this.store.ctx.artLayers();
+        const html = pickerChoicesHtml(this.store.state.templates, layers);
+        this.dialog.querySelector(SELECTOR_CHOICES).innerHTML = html;
+    }
+
+    open()
+    {
+        const dialog = this.element();
+        const active = document.activeElement;
+        this.opener = active instanceof HTMLElement
+            ? active
+            : null;
+        this.chosen = false;
+        this.render();
+        dialog.showModal();
+        dialog.querySelector(SELECTOR_BLANK_CHOICE).focus();
+    }
 }
 
 // Tools > Card templates…: the list by card type, Rename and Delete per row, Import and Export.
-class TemplateManager
+class TemplateManager extends TemplateListDialog
 {
-  constructor(store)
-  {
-    this.store = store;
-    this.dialog = null;
-    this.mode = MODE_LIST;
-    this.targetId = null;
-  }
+    constructor(store)
+    {
+        super(
+            store,
+            CLASS_MANAGER,
+            ID_MANAGER_TITLE,
+            managerDialogHtml,
+        );
+        this.mode = MODE_LIST;
+        this.targetId = null;
+    }
 
-  element()
-  {
-    if (this.dialog)
+    wire()
     {
-      return this.dialog;
+        this.wireList();
+        this.wireFileButtons();
+        this.closeOnClick(SELECTOR_CLOSE);
     }
-    this.dialog = makeDialog(CLASS_MANAGER, ID_MANAGER_TITLE, managerDialogHtml());
-    this.wireList();
-    this.wireFileButtons();
-    this.dialog.querySelector(SELECTOR_CLOSE).addEventListener(EVENT_CLICK, () =>
-    {
-      this.dialog.close();
-    });
-    return this.dialog;
-  }
 
-  wireList()
-  {
-    const list = this.dialog.querySelector(SELECTOR_LIST);
-    list.addEventListener(EVENT_CLICK, event =>
+    wireList()
     {
-      this.runRowAction(event.target.closest(SELECTOR_ROW_ACTION));
-    });
-    onSubmit(list, () => this.submitRename());
-    // Escape leaves a rename or a delete question first; only then does it close the dialog.
-    this.dialog.addEventListener(EVENT_CANCEL, event =>
-    {
-      if (this.mode === MODE_LIST)
-      {
-        return;
-      }
-      event.preventDefault();
-      this.leaveRowMode();
-    });
-  }
+        const list = this.dialog.querySelector(SELECTOR_LIST);
+        onClick(list, event =>
+        {
+            this.runRowAction(event.target.closest(SELECTOR_ROW_ACTION));
+        });
+        onSubmit(list, () => this.submitRename());
+        // Escape leaves a rename or a delete question first; only then does it close the dialog.
+        this.dialog.addEventListener(EVENT_CANCEL, event =>
+        {
+            if (this.mode === MODE_LIST)
+            {
+                return;
+            }
+            event.preventDefault();
+            this.leaveRowMode();
+        });
+    }
 
-  wireFileButtons()
-  {
-    const importInput = this.dialog.querySelector(SELECTOR_IMPORT_INPUT);
-    this.dialog.querySelector(SELECTOR_IMPORT).addEventListener(EVENT_CLICK, () =>
+    wireFileButtons()
     {
-      importInput.click();
-    });
-    importInput.addEventListener(EVENT_CHANGE, async () =>
-    {
-      const file = importInput.files?.[0];
-      importInput.value = '';
-      if (file)
-      {
-        this.importTemplates(await file.text());
-      }
-    });
-    this.dialog.querySelector(SELECTOR_EXPORT).addEventListener(EVENT_CLICK, () =>
-    {
-      const data = TemplateFile(this.store.state.templates);
-      this.store.ctx.downloadJsonFile(CARD_TEMPLATES_FILE_NAME, data);
-    });
-  }
+        const importInput = this.dialog.querySelector(SELECTOR_IMPORT_INPUT);
+        onClick(this.dialog.querySelector(SELECTOR_IMPORT), () =>
+        {
+            importInput.click();
+        });
+        importInput.addEventListener(EVENT_CHANGE, async () =>
+        {
+            const file = importInput.files?.[FIRST_INDEX];
+            importInput.value = '';
+            if (file)
+            {
+                this.importTemplates(await file.text());
+            }
+        });
+        onClick(this.dialog.querySelector(SELECTOR_EXPORT), () =>
+        {
+            const data = TemplateFile(this.store.state.templates);
+            this.store.ctx.downloadJsonFile(CARD_TEMPLATES_FILE_NAME, data);
+        });
+    }
 
-  render()
-  {
-    const { ctx, state } = this.store;
-    if (this.targetId && !this.store.find(this.targetId))
+    render()
     {
-      this.mode = MODE_LIST;
-      this.targetId = null;
+        const { ctx, state } = this.store;
+        if (this.targetId && !this.store.find(this.targetId))
+        {
+            this.mode = MODE_LIST;
+            this.targetId = null;
+        }
+        const html = managerListHtml(
+            state.templates,
+            ctx.artLayers(),
+            {
+                mode: this.mode,
+                targetId: this.targetId,
+            },
+        );
+        this.dialog.querySelector(SELECTOR_LIST).innerHTML = html;
     }
-    const html = managerListHtml(state.templates, ctx.artLayers(), {
-      mode: this.mode,
-      targetId: this.targetId,
-    });
-    this.dialog.querySelector(SELECTOR_LIST).innerHTML = html;
-  }
 
-  setRowMode(mode, id, focusSelector)
-  {
-    this.mode = mode;
-    this.targetId = id;
-    this.render();
-    const target = this.dialog.querySelector(focusSelector);
-    target?.focus();
-    if (mode === MODE_RENAME)
+    setRowMode(
+        mode,
+        id,
+        focusSelector,
+    )
     {
-      target?.select();
+        this.mode = mode;
+        this.targetId = id;
+        this.render();
+        const target = this.dialog.querySelector(focusSelector);
+        target?.focus();
+        if (mode === MODE_RENAME)
+        {
+            target?.select();
+        }
     }
-  }
 
-  leaveRowMode()
-  {
-    const id = this.targetId;
-    const action = this.mode === MODE_DELETE
-      ? ACTION_DELETE
-      : ACTION_RENAME;
-    const focusSelector = id
-      ? rowActionSelector(id, action)
-      : SELECTOR_CLOSE;
-    this.setRowMode(MODE_LIST, null, focusSelector);
-  }
+    leaveRowMode()
+    {
+        const id = this.targetId;
+        const action = this.mode === MODE_DELETE
+            ? ACTION_DELETE
+            : ACTION_RENAME;
+        const focusSelector = id
+            ? rowActionSelector(id, action)
+            : SELECTOR_CLOSE;
+        this.setRowMode(
+            MODE_LIST,
+            null,
+            focusSelector,
+        );
+    }
 
-  runRowAction(button)
-  {
-    if (!button)
+    runRowAction(button)
     {
-      return;
+        if (!button)
+        {
+            return;
+        }
+        const row = button.closest(SELECTOR_ROW_ID);
+        const id = row.dataset.templateId;
+        const action = button.dataset.templateAction;
+        this.dialog.querySelector(SELECTOR_ERROR).textContent = '';
+        if (action === ACTION_CANCEL)
+        {
+            this.leaveRowMode();
+            return;
+        }
+        if (action === ACTION_RENAME)
+        {
+            this.setRowMode(
+                MODE_RENAME,
+                id,
+                SELECTOR_RENAME_INPUT,
+            );
+            return;
+        }
+        if (action !== ACTION_DELETE)
+        {
+            return;
+        }
+        if (this.mode === MODE_DELETE && this.targetId === id)
+        {
+            this.deleteTemplate(id);
+            return;
+        }
+        this.setRowMode(
+            MODE_DELETE,
+            id,
+            rowActionSelector(id, ACTION_CANCEL),
+        );
     }
-    const id = button.closest(SELECTOR_ROW_ID).dataset.templateId;
-    const action = button.dataset.templateAction;
-    this.dialog.querySelector(SELECTOR_ERROR).textContent = '';
-    if (action === ACTION_CANCEL)
-    {
-      this.leaveRowMode();
-      return;
-    }
-    if (action === ACTION_RENAME)
-    {
-      this.setRowMode(MODE_RENAME, id, SELECTOR_RENAME_INPUT);
-      return;
-    }
-    if (action !== ACTION_DELETE)
-    {
-      return;
-    }
-    if (this.mode === MODE_DELETE && this.targetId === id)
-    {
-      this.deleteTemplate(id);
-      return;
-    }
-    this.setRowMode(MODE_DELETE, id, rowActionSelector(id, ACTION_CANCEL));
-  }
 
-  submitRename()
-  {
-    const form = this.dialog.querySelector(SELECTOR_RENAME_FORM);
-    if (!form)
+    submitRename()
     {
-      return;
+        const form = this.dialog.querySelector(SELECTOR_RENAME_FORM);
+        if (!form)
+        {
+            return;
+        }
+        const id = form.dataset.templateId;
+        const name = form.querySelector(SELECTOR_RENAME_INPUT).value;
+        const result = RenameTemplate(
+            this.store.state.templates,
+            id,
+            name,
+        );
+        if (result.problem)
+        {
+            this.dialog.querySelector(SELECTOR_ERROR).textContent = result.problem;
+            return;
+        }
+        this.mode = MODE_LIST;
+        this.store.commit(result.templates);
+        const renameButton = this.dialog.querySelector(rowActionSelector(id, ACTION_RENAME));
+        renameButton?.focus();
+        const renamed = this.store.find(id);
+        const message = StudioText('cardTemplates.toasts.renamed', { name: renamed?.name });
+        this.store.ctx.toast(message);
     }
-    const id = form.dataset.templateId;
-    const name = form.querySelector(SELECTOR_RENAME_INPUT).value;
-    const result = RenameTemplate(this.store.state.templates, id, name);
-    if (result.problem)
-    {
-      this.dialog.querySelector(SELECTOR_ERROR).textContent = result.problem;
-      return;
-    }
-    this.mode = MODE_LIST;
-    this.store.commit(result.templates);
-    this.dialog.querySelector(rowActionSelector(id, ACTION_RENAME))?.focus();
-    this.store.ctx.toast(`Renamed template to "${this.store.find(id)?.name}"`);
-  }
 
-  firstFocusTarget()
-  {
-    return this.dialog.querySelector(SELECTOR_FIRST_ROW_ACTION)
-      || this.dialog.querySelector(SELECTOR_IMPORT);
-  }
-
-  deleteTemplate(id)
-  {
-    const removed = this.store.find(id);
-    this.mode = MODE_LIST;
-    this.targetId = null;
-    this.store.commit(DeleteTemplate(this.store.state.templates, id));
-    this.firstFocusTarget().focus();
-    this.store.ctx.toast(`Deleted template "${removed?.name}". Undo brings it back.`);
-  }
-
-  // The whole file is checked before anything changes; a broken file names its first problem.
-  importTemplates(text)
-  {
-    const { ctx, state } = this.store;
-    const error = this.dialog.querySelector(SELECTOR_ERROR);
-    const parsed = this.store.parse(text);
-    if (parsed.problem)
+    firstFocusTarget()
     {
-      error.textContent = `Not imported: ${parsed.problem}`;
-      return;
+        return this.dialog.querySelector(SELECTOR_FIRST_ROW_ACTION)
+            || this.dialog.querySelector(SELECTOR_IMPORT);
     }
-    error.textContent = '';
-    if (this.store.blocked())
-    {
-      return;
-    }
-    if (!parsed.templates.length)
-    {
-      ctx.toast(TEXT_NO_TEMPLATES_IN_FILE);
-      return;
-    }
-    const merged = MergeImportedTemplates(state.templates, parsed.templates);
-    this.store.commit(merged.templates);
-    const count = merged.added.length;
-    const plural = count === 1
-      ? ''
-      : 's';
-    ctx.toast(`Imported ${count} template${plural}`);
-  }
 
-  open()
-  {
-    const dialog = this.element();
-    this.mode = MODE_LIST;
-    this.targetId = null;
-    dialog.querySelector(SELECTOR_ERROR).textContent = '';
-    this.render();
-    dialog.showModal();
-    this.firstFocusTarget().focus();
-  }
-
-  refresh()
-  {
-    if (this.dialog?.open)
+    deleteTemplate(id)
     {
-      this.render();
+        const removed = this.store.find(id);
+        this.mode = MODE_LIST;
+        this.targetId = null;
+        this.store.commit(DeleteTemplate(this.store.state.templates, id));
+        this.firstFocusTarget().focus();
+        this.store.ctx.toast(StudioText('cardTemplates.toasts.deleted', { name: removed?.name }));
     }
-  }
+
+    // The whole file is checked before anything changes; a broken file names its first problem.
+    importTemplates(text)
+    {
+        const { ctx, state } = this.store;
+        const error = this.dialog.querySelector(SELECTOR_ERROR);
+        const parsed = this.store.parse(text);
+        if (parsed.problem)
+        {
+            error.textContent = StudioText('cardTemplates.toasts.notImported', {
+                problem: parsed.problem,
+            });
+            return;
+        }
+        error.textContent = '';
+        if (this.store.blocked())
+        {
+            return;
+        }
+        if (!parsed.templates.length)
+        {
+            ctx.toast(StudioText('cardTemplates.toasts.noTemplatesInFile'));
+            return;
+        }
+        const merged = MergeImportedTemplates(state.templates, parsed.templates);
+        this.store.commit(merged.templates);
+        const count = merged.added.length;
+        const message = count === SINGLE_COUNT
+            ? StudioText('cardTemplates.toasts.importedOne', { count })
+            : StudioText('cardTemplates.toasts.importedMany', { count });
+        ctx.toast(message);
+    }
+
+    open()
+    {
+        const dialog = this.element();
+        this.mode = MODE_LIST;
+        this.targetId = null;
+        dialog.querySelector(SELECTOR_ERROR).textContent = '';
+        this.render();
+        dialog.showModal();
+        this.firstFocusTarget().focus();
+    }
 }
 
-/** ctx: { state, checkCard(card), pushHistory, saveDraft, toast, artLayerIdsFor(card), artLayers(),
- *  createBlankCard(), createCardFromTemplate(template), downloadJsonFile(name, data) }. */
+// ctx gives state, checkCard, pushHistory, saveDraft, toast, artLayerIdsFor and artLayers.
+// It also gives createBlankCard, createCardFromTemplate and downloadJsonFile.
 export function InitCardTemplatesUi(ctx)
 {
-  const store = new TemplateStore(ctx);
-  const saveDialog = new SaveTemplateDialog(store);
-  const picker = new TemplatePicker(store);
-  const manager = new TemplateManager(store);
-  // Redraws whatever template views are open (after Undo, Redo, imports and saves).
-  const refresh = () =>
-  {
-    picker.refresh();
-    manager.refresh();
-  };
-  store.onChange = refresh;
-  return {
-    markSaved: sentTemplates => store.markSaved(sentTemplates),
-    workingCopy: () => store.workingCopy(),
-    saveFile: store.saveFile,
-    changed: () => store.changed(),
-    restoreDraft: list => store.restoreDraft(list),
-    revert: () => store.revert(),
-    openSaveAsTemplate: cardId => saveDialog.open(cardId),
-    openPicker: () => picker.open(),
-    openManager: () => manager.open(),
-    refresh,
-  };
+    const store = new TemplateStore(ctx);
+    const saveDialog = new SaveTemplateDialog(store);
+    const picker = new TemplatePicker(store);
+    const manager = new TemplateManager(store);
+    // Redraws whatever template views are open (after Undo, Redo, imports and saves).
+    const refresh = () =>
+    {
+        picker.refresh();
+        manager.refresh();
+    };
+    store.onChange = refresh;
+    return {
+        markSaved: sentTemplates => store.markSaved(sentTemplates),
+        workingCopy: () => store.workingCopy(),
+        saveFile: store.saveFile,
+        changed: () => store.changed(),
+        restoreDraft: list => store.restoreDraft(list),
+        revert: () => store.revert(),
+        openSaveAsTemplate: cardId => saveDialog.open(cardId),
+        openPicker: () => picker.open(),
+        openManager: () => manager.open(),
+        refresh,
+    };
 }
