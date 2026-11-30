@@ -7,8 +7,29 @@
     "reset": "btn-reset-card",
     "delete": "btn-delete-card"
   },
-  "gridId": "cards-grid",
-  "cardsTabSelector": ".studio-tab[data-tab=\"cards\"]",
+  "bindings": [
+    {
+      "idPath": "new",
+      "event": "click",
+      "action": "openPicker"
+    },
+    {
+      "idPath": "duplicate",
+      "event": "click",
+      "action": "duplicate"
+    },
+    {
+      "idPath": "reset",
+      "event": "click",
+      "action": "reset"
+    },
+    {
+      "idPath": "delete",
+      "event": "click",
+      "action": "delete"
+    }
+  ],
+  "cardsTab": "cards",
   "newCardView": "properties",
   "copyIdPrefix": "custom.copy_",
   "blankCard": {
