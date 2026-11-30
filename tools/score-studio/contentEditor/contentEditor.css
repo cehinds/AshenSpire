@@ -326,6 +326,7 @@ body.studio-body .ce-feature-actions {
 }
 body.studio-body .ce-feature-actions > .ce-control { flex: 0 1 160px; }
 body.studio-body .ce-feature-message { color: var(--st-muted); }
+body.studio-body .ce-feature-saves-row { align-items: center; }
 
 /* Balance impact: old and new CP and difficulty of unsaved edits, scored in a worker. */
 body.studio-body .ce-impact {

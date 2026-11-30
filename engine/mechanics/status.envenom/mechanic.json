@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Envenom",
-  "description": "Your attacks apply 1 Venom per stack.",
+  "description": "Envenom puts Venom on whatever its holder's attacks hit, by its stacks.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "feature": "envenom",
+  "source": "content/source/features/classBuffs/envenom.json"
 }
