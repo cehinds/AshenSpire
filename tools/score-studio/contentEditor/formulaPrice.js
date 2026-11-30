@@ -1,41 +1,18 @@
 // A formula-priced card's SP field shows the formula price under its own label.
 // Typing an SP pins the card with the field's `pin` rule, so a fixed price is a visible choice.
-import { applyActionCosts, isCostOptOut } from '../../../src/model/actionCosts.js';
-import { registries } from '../studio/studioCore.js';
 import { FieldShownValue, SetFieldValue } from './fieldPaths.js';
+import { GamePrice, IsFormulaPriced } from './gamePrice.js';
 
 const FORMULA_KEY = 'formulaPrice';
 const PRICED_FLAG = 'formulaPriced';
 const PRICE_INPUT = 'input';
-// The card fields the game joins on from tagging.csv; the formula reads its tags from them.
-const DERIVED_TAG_KEYS = [
-    'cardTags',
-    'tags',
-];
 
-/** True when the cost formula prices the card: not pinned, not a curse or status, a number cost. */
-export function IsFormulaPriced(card)
-{
-    return !isCostOptOut(card);
-}
+export { IsFormulaPriced };
 
-/** The SP the formula charges for a card row, read with the tags the game joins onto it. */
+/** The SP the game charges a formula-priced card, as the form shows it. */
 export function FormulaPrice(card)
 {
-    const known = registries.cards.has(card.id)
-        ? registries.cards.get(card.id)
-        : {};
-    const tagged = Object.fromEntries(
-        DERIVED_TAG_KEYS.map((key) => [
-            key,
-            known[key],
-        ]).filter(([, value]) => value !== undefined),
-    );
-    const priced = applyActionCosts({
-        ...card,
-        ...tagged,
-    });
-    return priced.cost;
+    return GamePrice(card);
 }
 
 /** The field as the card's form draws it: a formula-priced card gets the formula variant. */

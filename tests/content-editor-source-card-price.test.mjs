@@ -181,3 +181,11 @@ test('editing the effects of a formula-priced card refreshes the formula SP it s
     assert.equal(control.value, String(FormulaPrice(card)));
     assert.notEqual(control.value, before);
 });
+
+test('a card a lesson recipe reprices shows the SP the game charges, not a raw formula', () =>
+{
+    const { card, fields } = sourceCard(FIXTURE.lessonCard);
+    const drawn = FieldForCard(fieldAt(fields, FIXTURE.spField), card);
+    const charged = resolveCard(registries, { cardId: card.id }).cost;
+    assert.equal(ShownValueForCard(drawn, card), charged);
+});

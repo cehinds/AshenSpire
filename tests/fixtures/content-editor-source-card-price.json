@@ -8,6 +8,10 @@
     "section": "sourceCards.herald",
     "cardId": "urgentHeal"
   },
+  "lessonCard": {
+    "section": "sourceCards.starseer",
+    "cardId": "innerOrbit"
+  },
   "typedSp": 3,
   "zeroedEffectKeys": [
     "amount",
