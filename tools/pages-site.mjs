@@ -1482,9 +1482,11 @@ function publishScoreStudio(outDir, channel)
   const studioDir = join(outDir, StudioFolder(channel));
   mkdirSync(studioDir, { recursive: true });
   const hasTiming = SCORE_STUDIO_TIMING_FILES.every((file) => inTree(ref, file));
-  const studioFiles = hasTiming
+  const wantedFiles = hasTiming
     ? [...SCORE_STUDIO_TREES, ...SCORE_STUDIO_TIMING_FILES]
     : SCORE_STUDIO_TREES;
+  // An older channel's tree can lack a path dev's Studio needs; git archive fails on any missing one.
+  const studioFiles = wantedFiles.filter((path) => inTree(ref, path));
   extractTree(ref, studioFiles, studioDir);
   const hydrated = hydrateStudioArt(outDir, ref, studioDir, hasTiming);
   console.log(`  /${StudioFolder(channel)}/: ${hydrated} assets hydrated`);
