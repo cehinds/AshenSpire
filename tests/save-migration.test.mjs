@@ -38,9 +38,13 @@ test('the corpus holds one real save for every run schema from v1 to the current
   const want = Array.from({ length: RUN_SCHEMA_VERSION }, (_, i) => String(i + 1));
   assert.deepEqual(SaveFixtureVersions(), want,
     `RUN_SCHEMA_VERSION is ${RUN_SCHEMA_VERSION}: capture the last build of each version into the corpus (see its _provenance)`);
-  for (const { version: v, ref, bytes } of SaveFixtureEntries()) {
-    assert.equal(JSON.parse(bytes).schemaVersion, Number(v), `entry ${v} carries the stamp its build wrote`);
-    assert.match(ref, /^[0-9a-f]{7,40}$/, `entry ${v} names the ref that wrote it`);
+  for (const { version, ref, bytes } of SaveFixtureEntries()) {
+    assert.equal(
+      JSON.parse(bytes).schemaVersion,
+      Number(version),
+      `entry ${version} carries the stamp its build wrote`,
+    );
+    assert.match(ref, /^[0-9a-f]{7,40}$/, `entry ${version} names the ref that wrote it`);
   }
 });
 
@@ -48,31 +52,41 @@ test('the corpus holds one real save for every run schema from v1 to the current
 // floor, a map graph, levels bought) that make the migration arms fill in
 // something other than their defaults.
 const CAPTURES = [
-  ...SaveFixtureEntries().map((entry) => ({ v: entry.version, entry, label: `a schema-${entry.version} save` })),
+  ...SaveFixtureEntries().map((entry) => ({
+    schema: entry.version,
+    entry,
+    label: `a schema-${entry.version} save`,
+  })),
   ...SaveFixtureEntries(SAVE_FIXTURE_KINDS.midRun).map((entry) => ({
-    v: entry.version,
+    schema: entry.version,
     entry,
     label: `a mid-run schema-${entry.version} save`,
   })),
 ];
 
 test('the mid-run captures are mid-run: a later floor, a map graph, levels bought', () => {
-  assert.ok(SaveFixtureVersions(SAVE_FIXTURE_KINDS.midRun).length >= 1, 'at least one mid-run capture');
-  for (const { version: v, bytes } of SaveFixtureEntries(SAVE_FIXTURE_KINDS.midRun)) {
+  const midRunVersions = SaveFixtureVersions(SAVE_FIXTURE_KINDS.midRun);
+  assert.ok(midRunVersions.length >= 1, 'at least one mid-run capture');
+  for (const { version, bytes } of SaveFixtureEntries(SAVE_FIXTURE_KINDS.midRun)) {
     const saved = JSON.parse(bytes);
-    assert.equal(saved.schemaVersion, Number(v), `mid-run entry ${v} carries the stamp its build wrote`);
-    assert.ok(saved.floor > 0, `mid-run ${v} stands past floor 0`);
-    assert.ok(saved.mapGraph && Object.keys(saved.mapGraph.nodes || {}).length, `mid-run ${v} carries a map graph`);
-    assert.ok(Number(v) >= 10 || saved.levelUps > 0, `mid-run ${v} bought levels`);
+    assert.equal(
+      saved.schemaVersion,
+      Number(version),
+      `mid-run entry ${version} carries the stamp its build wrote`,
+    );
+    assert.ok(saved.floor > 0, `mid-run ${version} stands past floor 0`);
+    const mapNodes = Object.keys(saved.mapGraph?.nodes || {});
+    assert.ok(saved.mapGraph && mapNodes.length, `mid-run ${version} carries a map graph`);
+    assert.ok(Number(version) >= 10 || saved.levelUps > 0, `mid-run ${version} bought levels`);
   }
 });
 
-for (const { v, entry, label } of CAPTURES) {
+for (const { schema, entry, label } of CAPTURES) {
   test(`${label} (written at ${entry.ref}) loads and migrates to schema ${RUN_SCHEMA_VERSION}`, () => {
     const { storage, saves } = managerHolding(entry.bytes);
     const run = saves.loadRun(REG);
     const status = saves.runStatus();
-    assert.ok(run, `schema ${v} refused: ${status.reason}`);
+    assert.ok(run, `schema ${schema} refused: ${status.reason}`);
     assert.equal(run.schemaVersion, RUN_SCHEMA_VERSION);
     assert.notEqual(status.state, 'archived');
     assert.equal(storage.getItem(RUN_ARCHIVE_KEY), null, 'nothing was archived');
@@ -122,7 +136,7 @@ for (const { v, entry, label } of CAPTURES) {
     saves.saveRun(run);
     assert.equal(JSON.parse(storage.getItem(RUN_KEY)).schemaVersion, RUN_SCHEMA_VERSION);
     const again = saves.loadRun(REG);
-    assert.ok(again, `the re-saved schema-${v} run loads: ${saves.runStatus().reason}`);
+    assert.ok(again, `the re-saved schema-${schema} run loads: ${saves.runStatus().reason}`);
     assert.equal(saves.runStatus().state, 'ok', 'a migrated run re-saved is a current save — nothing left to fill in');
   });
 }
