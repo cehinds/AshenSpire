@@ -112,6 +112,20 @@ class ContentEditor
         });
     }
 
+    // Files drafted offline are loaded and marked changed, so Save writes them to the game.
+    async AdoptDrafts(drafts)
+    {
+        if (!drafts || this.store.api.isOffline)
+        {
+            return;
+        }
+        for (const path of drafts.Paths())
+        {
+            await this.store.Load(path);
+            this.store.MarkChanged(path);
+        }
+    }
+
     BuildPanes()
     {
         const classes = this.classes;
@@ -452,6 +466,7 @@ export async function OpenContentEditor(panel, drafts = null)
         panel.replaceChildren();
         const editor = new ContentEditor(panel, config);
         openEditor = editor;
+        await editor.AdoptDrafts(drafts);
         await editor.ShowSection(initialSectionId(config));
         editor.shipPanel.Resume();
     }

@@ -24,9 +24,11 @@ function stanceEntries(list)
   return (list || []).filter(entry => entry.kind !== KIND_TAG && isEnabled(entry));
 }
 
+// A tag entry without a maneuver cannot be given to a card, so the game never reads it.
 function tagEntries(list)
 {
-  return (list || []).filter(entry => entry.kind === KIND_TAG && isEnabled(entry));
+  return (list || []).filter(entry =>
+    entry.kind === KIND_TAG && isEnabled(entry) && Boolean(entry.maneuver));
 }
 
 function recordOf(entries, valueOf)
@@ -134,6 +136,10 @@ export function DuplicateStance(list, id, copyNameWord)
     name: `${source.name || source.id} ${copyNameWord}`.trim(),
   };
   delete copy.maneuver;
+  // A copied tag has no maneuver yet, so it stays off until one is set.
+  copy.enabled = copy.kind === KIND_TAG
+    ? false
+    : copy.enabled;
   return [
     ...list.slice(0, index + 1),
     copy,
@@ -200,7 +206,8 @@ export function StanceListProblems(list)
 function referenceProblems(triangle)
 {
   const stanceIds = EnabledStanceIds(triangle.stances);
-  const tagIds = (triangle.stances || []).filter(entry => entry.kind === KIND_TAG).map(entry => entry.id);
+  const tagRows = (triangle.stances || []).filter(entry => entry.kind === KIND_TAG);
+  const tagIds = tagRows.map(entry => entry.id);
   const problems = [];
   for (const [family, stance] of Object.entries(triangle.reads || {}))
   {

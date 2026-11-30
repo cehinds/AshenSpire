@@ -255,7 +255,8 @@ export class StanceRulesDialogs
         }
         const draft = structuredClone(entry);
         const readers = [];
-        const visible = this.fields.fields.filter(field => !field.kinds || field.kinds.includes(entry.kind));
+        const visible = this.fields.fields.filter(field =>
+            !field.kinds || field.kinds.includes(entry.kind));
         const rows = visible.map(field => this.FieldRow(
             field,
             draft,

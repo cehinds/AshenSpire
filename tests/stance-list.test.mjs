@@ -96,3 +96,12 @@ test('reads and predictions must name listed stances and tags', () =>
   const found = StanceRulesProblems({ ...triangle, stances: cases.list }).map(row => row.code);
   assert.deepEqual(found, codes);
 });
+
+test('a duplicated tag stays off until it has a maneuver, and writes no undefined key', () =>
+{
+  const { id, newId, tags } = cases.duplicateTag;
+  const copied = DuplicateStance(cases.list, id, cases.copyNameWord);
+  const copy = copied.find(entry => entry.id === newId);
+  assert.equal(copy.enabled, false);
+  assert.deepEqual(StanceListEngineKeys(copied).tags, tags);
+});
