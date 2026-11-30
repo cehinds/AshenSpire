@@ -166,6 +166,22 @@ export function PlayCostEvents(events)
     return paid;
 }
 
+/** Marks the decorated copy of each receipt paid at commit; decorators map receipts one to one. */
+export function CarryPaidReceipts(paid, rawEvents, decoratedEvents)
+{
+    if (rawEvents === decoratedEvents || rawEvents.length !== decoratedEvents.length)
+    {
+        return;
+    }
+    rawEvents.forEach((raw, index) =>
+    {
+        if (paid.has(raw))
+        {
+            paid.add(decoratedEvents[index]);
+        }
+    });
+}
+
 /** Re-quotes the cards still held from the post-play fight; a card that cannot be quoted keeps its earlier quote. */
 export function RequoteHeldHand(disp, combat, previewCard, upcastRanksByCard)
 {
