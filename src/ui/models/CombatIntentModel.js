@@ -1,7 +1,11 @@
 import { combatIntentStance } from '../../model/combatIntentVisibility.js';
 import { intentBadge } from '../uiContent.js';
 import { t } from '../strings.js';
-import { IntentStanceLook } from './IntentStanceLookModel.js';
+import {
+  ChargingStanceLook,
+  IntentStanceLook,
+  PromotedStanceLook,
+} from './IntentStanceLookModel.js';
 
 // Presentation consumes only the observer's projected intent. Never recover a
 // hidden amount from enemy definitions, a move id, or the host's private state.
@@ -26,7 +30,8 @@ export function combatIntentPresentation(intent = {}, subject = null) {
     if (!icon) return { visibility: 'unknown', title: '?', parts: [], stance: 'unknown', damageClass: null };
     // The family and title the real (known) presentation gives that maneuver: sweeps and ranged attacks read as Attacking.
     const family = PROMOTED_FAMILY[icon] || 'preparing';
-    return { visibility: 'partial', title: capitalize(family), stance: family, parts: [{ icon, value: null }], damageClass: null };
+    const promoted = { visibility: 'partial', title: capitalize(family), stance: family, parts: [{ icon, value: null }], damageClass: null };
+    return PromotedStanceLook(promoted, intent, subject);
   }
   const stance = combatIntentStance(intent);
   const partial = intent.hidden === true;
@@ -48,7 +53,10 @@ export function combatIntentPresentation(intent = {}, subject = null) {
     parts: [{ icon: 'prepare', value: null, staggered: true }], damageClass: null };
   // A delayed move that does not land this turn: "Charging", the turns left, whatever it gains now as this turn's effect, and its number as the
   // later one, small and not tinted as incoming damage (owner, 2026-11-14). The turn it lands it is read as the attack it is.
-  if (intent.charging) return chargingPresentation(intent);
+  if (intent.charging)
+  {
+    return ChargingStanceLook(chargingPresentation(intent), intent, subject);
+  }
   const family = intent.kind === 'buff' ? 'buffing' : ['ranged', 'sweeping'].includes(stance) ? 'attacking'
     : stance === 'preparing' ? (intent.kind === 'buff' ? 'buffing' : 'casting') : stance;
   const projectedDamage = intent.projectedDamage || null;
