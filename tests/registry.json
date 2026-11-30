@@ -11519,6 +11519,20 @@
         "check requires a block directly after the title": true
       }
     },
+    "tests/feature-runner.test.mjs": {
+      "category": "general",
+      "$note": "The feature runner: rules alone rebuild a family, play matches, JSON-only rule edits matter.",
+      "on": true,
+      "tests": {
+        "${family}: its rules alone rebuild every status it defines": true,
+        "${family}: seeded fights play the same with the runner on and off": true,
+        "${family}: runs on its rules, and each status gets the fields its rules set": true,
+        "rule edit in JSON only: ${edit.name}": true,
+        "every compiling method writes one hook, condition or named field": false,
+        "condition steps make their rule hook conditional, joined under conditionAll": false,
+        "a family switched on with a hand-written runner field is a blocking mistake": false
+      }
+    },
     "tests/feature-switches.test.mjs": {
       "category": "general",
       "$note": "A feature switched off in its file turns off its status and the damage stages its rules run;",
