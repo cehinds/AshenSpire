@@ -33,5 +33,45 @@
       "label": "?"
     }
   ],
-  "actionSerial": 1
+  "actionSerial": 1,
+  "readKeys": {
+    "$note": "triangle.reads and triangle.predictionStances patched in at runtime; stances by role, a tagged category takes the first triangle tag that has a word.",
+    "reads": {
+      "defending": "guard",
+      "casting": "idle"
+    },
+    "unmappedFamilies": {
+      "attacking": "hitter",
+      "preparing": "idle"
+    },
+    "mappedPartial": {
+      "defending": "guard"
+    },
+    "predictionStances": {
+      "Attack": "hitter",
+      "Smash": "breaker",
+      "Counter": "guard"
+    },
+    "taggedCategory": "Counter",
+    "unmappedCategory": "Preparing",
+    "knowledgeEnemy": {
+      "id": "fixtureReader",
+      "moves": {
+        "chant": {
+          "intent": "buff",
+          "tags": [
+            "camp:spell"
+          ]
+        },
+        "swing": {
+          "intent": "attack",
+          "damage": 4,
+          "tags": [
+            "maneuver:attack"
+          ]
+        }
+      }
+    },
+    "knowledgeStage": 3
+  }
 }

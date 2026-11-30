@@ -11,7 +11,17 @@ import {
   followUpPlan,
   remainingFollowUps,
 } from '../src/ui/models/IntentFollowUpModel.js';
-import { concealKnowledgeIntent } from '../src/model/enemyIntentKnowledge.js';
+import {
+  concealKnowledgeIntent,
+  predictionCategory,
+  broadIntentLabel,
+} from '../src/model/enemyIntentKnowledge.js';
+import { learnedEnemyMoveCards } from '../src/model/enemyKnowledgeView.js';
+import { combatProfileFor } from '../src/model/combatCardProfile.js';
+import {
+  PredictionChoiceWords,
+  PredictionWord,
+} from '../src/ui/models/PredictionLookModel.js';
 import { concealIntent } from '../src/model/combatIntentVisibility.js';
 import { EnemyDefinitionOf } from '../src/model/enemyMoveSet.js';
 import { enemyMoveCarrier } from '../src/engine/combatCardTactics.js';
@@ -208,5 +218,198 @@ test('triangle: a hidden or partial read that hid the stance still hides it', ()
     const shown = combatIntentPresentation(intent, TRIANGLE);
     assert.deepEqual(shown, combatIntentPresentation(intent, null), maneuver);
     assert.equal(shown.triangleStance, undefined);
+  }
+});
+
+const READ_KEYS = PROBE.readKeys;
+const CLUE_VISIBILITY = 'clue';
+const WORD_SEPARATOR = ' · ';
+
+function rolesToStances(cast, table)
+{
+  return Object.fromEntries(
+    Object.entries(table).map(([key, role]) => [
+      key,
+      CastStance(cast, role),
+    ]),
+  );
+}
+
+// The first triangle tag that has a word of its own.
+function wordedTag(triangle)
+{
+  return Object.values(triangle.tags).find(tag => triangle.tagLabels?.[tag]);
+}
+
+function predictionStances(triangle, cast)
+{
+  const stances = rolesToStances(cast, READ_KEYS.predictionStances);
+  return Object.fromEntries(
+    Object.entries(stances).map(([category, stance]) => [
+      category,
+      category === READ_KEYS.taggedCategory
+        ? {
+          stance,
+          tag: wordedTag(triangle),
+        }
+        : { stance },
+    ]),
+  );
+}
+
+// `registries` with triangle.reads and triangle.predictionStances patched in.
+function withReadKeys(registries)
+{
+  const profile = registries.gameProfile;
+  const stances = profile.modules.stances;
+  const triangle = triangleOf(TRIANGLE);
+  const cast = StanceCast(TRIANGLE);
+  return {
+    ...registries,
+    gameProfile: {
+      ...profile,
+      modules: {
+        ...profile.modules,
+        stances: {
+          ...stances,
+          triangle: {
+            ...stances.triangle,
+            reads: rolesToStances(cast, READ_KEYS.reads),
+            predictionStances: predictionStances(triangle, cast),
+          },
+        },
+      },
+    },
+  };
+}
+
+function partialFor(role)
+{
+  return concealIntent(carrierFor(CastStance(StanceCast(TRIANGLE), role)));
+}
+
+function knowledgeDetails(registries)
+{
+  return learnedEnemyMoveCards(
+    READ_KEYS.knowledgeEnemy,
+    READ_KEYS.knowledgeStage,
+    { registries },
+  ).map(card => card.detail);
+}
+
+test('triangle.reads: a mapped read family shows the triangle word and mark', () =>
+{
+  const patched = withReadKeys(TRIANGLE);
+  const triangle = triangleOf(TRIANGLE);
+  for (const role of Object.values(READ_KEYS.mappedPartial))
+  {
+    const stance = CastStance(StanceCast(TRIANGLE), role);
+    const shown = combatIntentPresentation(partialFor(role), patched);
+    assert.equal(shown.title, t('combat.intent.partial', { stance: triangle.labels[stance] }));
+    assert.equal(shown.parts[0].icon, triangle.icons[stance]);
+    assert.equal(shown.triangleStance, stance);
+  }
+  const clueStances = rolesToStances(StanceCast(TRIANGLE), READ_KEYS.reads);
+  let mappedClues = 0;
+  for (const read of PROBE.hiddenReads.filter(row => row.visibility === CLUE_VISIBILITY))
+  {
+    const intent = concealKnowledgeIntent(read, PROBE.actionSerial);
+    const shown = combatIntentPresentation(intent, patched);
+    const before = combatIntentPresentation(intent, null);
+    const stance = Object.values(clueStances).find(id => id === shown.triangleStance);
+    if (!stance)
+    {
+      assert.deepEqual(shown, before, read.label);
+      continue;
+    }
+    assert.equal(shown.title, t('combat.intent.partial', { stance: triangle.labels[stance] }));
+    assert.equal(shown.damageClass, before.damageClass);
+    mappedClues += 1;
+  }
+  assert.ok(mappedClues > 0, 'a mapped clue family shows its triangle word');
+});
+
+test('triangle.reads: an unmapped family keeps its old word exactly', () =>
+{
+  const patched = withReadKeys(TRIANGLE);
+  for (const role of Object.values(READ_KEYS.unmappedFamilies))
+  {
+    const intent = partialFor(role);
+    assert.deepEqual(
+      combatIntentPresentation(intent, patched),
+      combatIntentPresentation(intent, null),
+      role,
+    );
+  }
+});
+
+test('triangle.predictionStances: a mapped category shows its stance word and tag', () =>
+{
+  const triangle = triangleOf(TRIANGLE);
+  const cast = StanceCast(TRIANGLE);
+  const words = PredictionChoiceWords(withReadKeys(TRIANGLE));
+  const tagged = READ_KEYS.taggedCategory;
+  const taggedStance = CastStance(cast, READ_KEYS.predictionStances[tagged]);
+  const tagWord = triangle.tagLabels[wordedTag(triangle)];
+  assert.equal(
+    PredictionWord(words, tagged),
+    [
+      triangle.labels[taggedStance],
+      tagWord,
+    ].join(WORD_SEPARATOR),
+  );
+  for (const [category, role] of Object.entries(READ_KEYS.predictionStances))
+  {
+    assert.ok(PredictionWord(words, category).startsWith(triangle.labels[CastStance(cast, role)]));
+  }
+  const unmapped = READ_KEYS.unmappedCategory;
+  assert.equal(PredictionWord(words, unmapped), unmapped);
+});
+
+test('triangle reads: the knowledge view word follows triangle.reads, never more', () =>
+{
+  const triangle = triangleOf(TRIANGLE);
+  const clueStances = rolesToStances(StanceCast(TRIANGLE), READ_KEYS.reads);
+  const before = knowledgeDetails(TRIANGLE);
+  const after = knowledgeDetails(withReadKeys(TRIANGLE));
+  const moves = Object.entries(READ_KEYS.knowledgeEnemy.moves);
+  moves.forEach(([moveId, move], index) =>
+  {
+    const profile = combatProfileFor({ ...move, enemyId: READ_KEYS.knowledgeEnemy.id, moveId });
+    const clue = broadIntentLabel(predictionCategory({ kind: move.intent }, profile));
+    const family = Object.keys(clueStances).find(key => after[index] === triangle.labels[clueStances[key]]);
+    if (!family)
+    {
+      assert.equal(after[index], before[index], clue);
+    }
+  });
+  assert.notDeepEqual(after, before, 'a mapped clue changes its word');
+});
+
+test('without the keys, and under maneuvers, reads and predictions are unchanged', () =>
+{
+  assert.equal(PredictionChoiceWords(TRIANGLE), null);
+  assert.equal(PredictionChoiceWords(withReadKeys(MANEUVERS)), null);
+  assert.deepEqual(knowledgeDetails(TRIANGLE), knowledgeDetails(null));
+  assert.deepEqual(knowledgeDetails(withReadKeys(MANEUVERS)), knowledgeDetails(null));
+  const patchedManeuvers = withReadKeys(MANEUVERS);
+  for (const role of [
+    ...Object.values(READ_KEYS.mappedPartial),
+    ...Object.values(READ_KEYS.unmappedFamilies),
+  ])
+  {
+    const intent = partialFor(role);
+    assert.deepEqual(
+      combatIntentPresentation(intent, patchedManeuvers),
+      combatIntentPresentation(intent, null),
+    );
+  }
+  for (const read of PROBE.hiddenReads)
+  {
+    const intent = concealKnowledgeIntent(read, PROBE.actionSerial);
+    assert.deepEqual(
+      combatIntentPresentation(intent, patchedManeuvers),
+      combatIntentPresentation(intent, null),
+    );
   }
 });
