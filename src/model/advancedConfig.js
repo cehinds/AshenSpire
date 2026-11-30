@@ -14,6 +14,7 @@ import {
 } from './startingStatConfig.js';
 import { combatRatingRows, resolveCombatRatings, combatRatingProblems, applyItemRatingConfig } from './combatRatings.js';
 import { materializeCardValueBonuses } from './attackCardDamage.js';
+import { balance as authoredBalance } from '../content/balance.js';
 import { RATING_STAT_IDS, resolvedRuleRow } from './derivedStats.js';
 import { STAT_ROW_NO_MAX, hasRetiredOpeningHand, withoutRetiredOpeningHand } from './statRows.js';
 import { FORMATION_DEFAULTS, FORMATION_FIELDS, FORMATION_PRESETS, FORMATION_ROWS } from './formationLayout.js';
@@ -925,10 +926,6 @@ function progressionRows(bundle) {
   ];
 }
 
-const LEGACY_BALANCE_PATHS = new Set([
-  'levelUp.pointsPerLevel',
-]);
-
 // ---- PER-CLASS VALUES THAT WIN OVER A GLOBAL, BY A SWITCH (2026-09-23) -----
 //
 // A class's strike bias replaces the default — but nothing on screen said which was in
@@ -1021,8 +1018,28 @@ function withGates(rows, bundle) {
   });
 }
 
+// Balance paths that get no generated Advanced row: Studio-only tables and retired rows.
+// The lists live in balanceUi.json advancedRows; a bundle without them uses the authored ones.
+function advancedRowRules(bundle)
+{
+  const bundleRules = bundle.balance?.ui?.advancedRows;
+  return bundleRules ?? authoredBalance.ui.advancedRows;
+}
+
+function generatedBalanceRowFilter(bundle)
+{
+  const rules = advancedRowRules(bundle);
+  const legacyPaths = new Set(rules.legacyPaths);
+  return (row) =>
+  {
+    const studioOnly = rules.studioOnlyPrefixes.some((prefix) => row.searchPath.startsWith(prefix));
+    return !studioOnly && !legacyPaths.has(row.searchPath);
+  };
+}
+
 export function advancedConfigRows(bundle) {
-  const generated = leafRows(materializeCardValueBonuses(bundle).balance || {}, [], [], bundle).filter((row) => !row.searchPath.startsWith('ui.') && !LEGACY_BALANCE_PATHS.has(row.searchPath));
+  const generated = leafRows(materializeCardValueBonuses(bundle).balance || {}, [], [], bundle)
+    .filter(generatedBalanceRowFilter(bundle));
   return withGates([...combatRatingRows(bundle), ...startingStatRows(bundle), ...handRulesRows(), ...prologueRows(), ...progressionRows(bundle), ...explicitRows(bundle), ...presentationRows(), ...balanceOwnRows(bundle), ...shopConfigRows(bundle), ...consumableConfigRows(bundle), ...generated], bundle);
 }
 

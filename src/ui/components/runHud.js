@@ -145,7 +145,7 @@ export function wireRunHud(app, {
   // plan builder, model/resources.js `resourceBarPlan(…, 'main', …)`, which is
   // the identical call combat.js and coop.js make. So:
   //
-  //   · WHICH rows appear is content/resources.js's business, not a screen's.
+  //   · WHICH rows appear is content/source/balanceHudBars.json's business, not a screen's.
   //     HP, then Mana, then Stamina — no room gets its own list and none can
   //     drift from combat's.
   //   · TROUGH LENGTH is `scale(max)/scale(reference)` against the SAME
