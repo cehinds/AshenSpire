@@ -34,8 +34,9 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Defense fades by its rules** ([#3186](https://github.com/cehinds/AshenSpire/pull/3186), `0.7.5.351`). How Ward, Barrier and Staggered fade now comes from their rules in Score Studio. Play is unchanged.
-- **Studio shows what a fight charges** ([#3160](https://github.com/cehinds/AshenSpire/pull/3160), `0.7.5.351`). Score Studio's card editor shows the SP and MP a fight charges, and no longer reprices cards the cost formula prices.
+- **Defense fades by its rules** ([#3186](https://github.com/cehinds/AshenSpire/pull/3186), `0.7.5.353`). How Ward, Barrier and Staggered fade now comes from their rules in Score Studio. Play is unchanged.
+- **Hand rules, class level bonus and stamina orb are editable in Score Studio** ([#3194](https://github.com/cehinds/AshenSpire/pull/3194), `0.7.5.353`). The hand Settings defaults, the level 3 class attribute bonus and the stamina orb layout now live in JSON with their own Score Studio sections. Play is unchanged.
+- **Studio shows what a fight charges** ([#3160](https://github.com/cehinds/AshenSpire/pull/3160), `0.7.5.353`). Score Studio's card editor shows the SP and MP a fight charges, and no longer reprices cards the cost formula prices.
 - **Generic checker templates** ([#3170](https://github.com/cehinds/AshenSpire/pull/3170), `0.7.5.351`). Data-driven tests gain five checker templates and a probe registry; the generated-files check runs through a template, proved identical by a parity test.
 - **Score Studio controls wired from JSON** ([#3191](https://github.com/cehinds/AshenSpire/pull/3191), `0.7.5.349`). Score Studio's buttons and fields are wired from each part's JSON table through one shared helper, so they can be changed without code. Nothing looks or works differently.
 - **Combat rules, recovery and HUD bars are editable in Score Studio** ([#3175](https://github.com/cehinds/AshenSpire/pull/3175), `0.7.5.347`). Damage types, magic schools, armour and resistance caps, recovery after fights and at rests, and the HUD bars now live in JSON with their own Score Studio sections. Play is unchanged.
