@@ -17,6 +17,7 @@ import {
     FamilyFolders,
     FeatureMistakes,
     FilledPartLines,
+    FolderFile,
     NeededBy,
     NewFeatureFile,
     NewIdProblem,
@@ -26,7 +27,6 @@ import { SavesPanel } from './savesPanel.js';
 const EMPTY_TEXT = '';
 const NEWLINE = '\n';
 const CREATE_FILE = true;
-const FOLDER_SEPARATOR = '/';
 
 function asText(value)
 {
@@ -74,7 +74,7 @@ export class FeaturePanels
     async LoadFolder(folder)
     {
         const names = await this.store.api.ListFolder(folder);
-        const files = names.map((name) => `${folder}${FOLDER_SEPARATOR}${name}`);
+        const files = names.map((name) => FolderFile(folder, name));
         await Promise.all(files.map((file) => this.store.Load(file)));
     }
 

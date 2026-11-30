@@ -1,5 +1,5 @@
 {
-  "request": "Port the modifiers family of statuses onto the JSON feature engine: each gets one JSON home, editable with dropdowns in Studio. Open Game content, pick Mechanics: Modifiers, select Vulnerable, change Damage taken multiplier 1.25 -> 1.5 and see Try it say 50% more; Defense still shows Staggered with no mistakes.",
+  "requestFile": "acceptance.studio-modifiers.request.json",
   "editorWrite": true,
   "viewports": [
     {
@@ -21,15 +21,7 @@
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#menu-view"
-        },
-        {
-          "click": "#menu-view-content"
-        },
-        {
-          "wait": {
-            "ms": 1500
-          }
+          "$include": "shared/studio-open-game-content.json"
         },
         {
           "select": {
@@ -104,12 +96,7 @@
           "includes": "No mistakes."
         },
         {
-          "kind": "consoleErrors",
-          "label": "No console errors (missing local art packs ignored)",
-          "max": 0,
-          "ignore": [
-            "Failed to load resource: the server responded with a status of 404"
-          ]
+          "$include": "shared/studio-no-console-errors.json"
         }
       ],
       "failure": [
@@ -120,9 +107,7 @@
           "includes": "Takes 25% more attack damage"
         },
         {
-          "kind": "visible",
-          "label": "A field shows a problem on a clean feature",
-          "selector": ".ce-problem:not([hidden])"
+          "$include": "shared/studio-feature-no-problem.json"
         }
       ]
     },
@@ -133,15 +118,7 @@
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#menu-view"
-        },
-        {
-          "click": "#menu-view-content"
-        },
-        {
-          "wait": {
-            "ms": 1500
-          }
+          "$include": "shared/studio-open-game-content.json"
         },
         {
           "select": {
@@ -183,19 +160,12 @@
           "includes": "gains 1 Vulnerable"
         },
         {
-          "kind": "consoleErrors",
-          "label": "No console errors (missing local art packs ignored)",
-          "max": 0,
-          "ignore": [
-            "Failed to load resource: the server responded with a status of 404"
-          ]
+          "$include": "shared/studio-no-console-errors.json"
         }
       ],
       "failure": [
         {
-          "kind": "visible",
-          "label": "A field shows a problem on a clean feature",
-          "selector": ".ce-problem:not([hidden])"
+          "$include": "shared/studio-feature-no-problem.json"
         }
       ]
     }

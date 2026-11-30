@@ -5,10 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-    LoadFeatureCatalog,
-    ReadComposedSource,
-} from '../tools/lib/featureSources.mjs';
+import { LoadFeatureCatalog, ReadComposedSource } from '../tools/lib/featureSources.mjs';
 import { BuildFeatureCatalog } from '../src/model/features/featureCatalog.js';
 import { SwitchedOffStatusIds } from '../src/model/features/featureValues.js';
 import { RuleSentences } from '../src/model/features/ruleText.js';
@@ -16,44 +13,20 @@ import { ResolveSections } from '../tools/score-studio/contentEditor/contentConf
 import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
 
 const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
-const FAMILY = 'classBuffs';
-const FEATURES_DIR = 'features';
+const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/feature-class-buffs.json', import.meta.url));
+const FIXTURE = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
+const FAMILY = FIXTURE.family;
+const FEATURES_DIR = FIXTURE.featuresDir;
 const FAMILY_FOLDER = `content/source/${FEATURES_DIR}/${FAMILY}`;
-const STATUSES_FILE = 'statuses.json';
+const STATUSES_FILE = FIXTURE.statusesFile;
 const STATUS_PART = 'status';
 const TOOLTIP_KEY = 'tooltip';
 const HOOKS_KEY = 'hooks';
 const OPEN_BRACE = '{';
 const UNFILLED_TOKEN = /\{(?:values|derived)\./;
 const ANY_TOKEN = /\{[\w.]+\}/;
-const PROBE_VALUE = 97;
-const MEMBER_IDS = Object.freeze([
-    'rallyingStandard',
-    'rallyingStandardUp',
-    'ironVow',
-    'sanguinePact',
-    'stigmata',
-    'zealotry',
-    'emberTide',
-    'lifeTithe',
-    'harbingerOfBlight',
-    'constellation',
-    'moonlitShield',
-    'azureCoil',
-    'afterimage',
-    'astralArmor',
-    'waxingMoon',
-    'thornHalo',
-    'communion',
-    'bulwarkEcho',
-    'madness',
-    'deadlyTempo',
-    'opportunist',
-    'envenom',
-    'bloodUnction',
-    'stargazer',
-    'astromancer',
-]);
+const PROBE_VALUE = FIXTURE.probeValue;
+const MEMBER_IDS = Object.freeze(FIXTURE.memberIds);
 const loaded = LoadFeatureCatalog(SOURCE_DIR);
 const catalog = loaded.catalog;
 
@@ -74,11 +47,11 @@ function composedRow(statusId)
 
 function catalogInputs()
 {
-    return {
-        parent: readSource(join(FEATURES_DIR, 'features.json')),
-        templates: readSource(join(FEATURES_DIR, 'templates.json')),
-        methods: readSource(join(FEATURES_DIR, 'methods.json')),
-    };
+    const entries = Object.entries(FIXTURE.featureFiles).map(([key, file]) => [
+        key,
+        readSource(join(FEATURES_DIR, file)),
+    ]);
+    return Object.fromEntries(entries);
 }
 
 // Every shipped feature file, with `change` applied to the file of feature `featureId`.
@@ -107,7 +80,11 @@ test('every member fills its status row with no token left', () =>
     {
         const row = composedRow(feature.statusId);
         assert.ok(row, feature.id);
-        assert.doesNotMatch(JSON.stringify(row), UNFILLED_TOKEN, feature.id);
+        assert.doesNotMatch(
+            JSON.stringify(row),
+            UNFILLED_TOKEN,
+            feature.id,
+        );
         assert.ok(!row[TOOLTIP_KEY].includes(OPEN_BRACE), feature.id);
         assert.deepEqual(row, {
             id: feature.statusId,
@@ -121,7 +98,11 @@ test('one value feeds both its hook and its tooltip', () =>
 {
     for (const id of MEMBER_IDS)
     {
-        const source = readSource(join(FEATURES_DIR, FAMILY, `${id}.json`));
+        const source = readSource(join(
+            FEATURES_DIR,
+            FAMILY,
+            `${id}.json`,
+        ));
         for (const name of Object.keys(source.values ?? {}))
         {
             const token = `{values.${name}}`;
@@ -135,7 +116,10 @@ test('one value feeds both its hook and its tooltip', () =>
                 }),
             });
             const part = probed.features[id].parts[STATUS_PART];
-            assert.ok(JSON.stringify(part[HOOKS_KEY]).includes(String(PROBE_VALUE)), `${id}.${name}`);
+            assert.ok(
+                JSON.stringify(part[HOOKS_KEY]).includes(String(PROBE_VALUE)),
+                `${id}.${name}`,
+            );
             if (sourcePart[TOOLTIP_KEY].includes(token))
             {
                 assert.ok(part[TOOLTIP_KEY].includes(String(PROBE_VALUE)), `${id}.${name}`);
@@ -152,7 +136,11 @@ test('member rules read as plain sentences with no token or problem left', () =>
         assert.ok(sentences.length > 0, feature.id);
         for (const sentence of sentences)
         {
-            assert.doesNotMatch(sentence, ANY_TOKEN, feature.id);
+            assert.doesNotMatch(
+                sentence,
+                ANY_TOKEN,
+                feature.id,
+            );
         }
     }
     const problems = loaded.problems.filter(entry => MEMBER_IDS.includes(entry.feature));

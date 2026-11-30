@@ -16,8 +16,15 @@ import {
     CardKindOf,
     CardSchoolsOf,
     GetCardTarget,
+    LiveCardIdFor,
     ScoreCardEntry,
 } from './cardModel.js';
+import {
+    ChargedCardCosts,
+    CostRuleOutputId,
+    CostRuleTextKey,
+    IsXCostCard,
+} from './chargedCosts.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import {
     ChipHtml,
@@ -53,6 +60,7 @@ const InspectorId = Object.freeze({
     target: 'edit-target',
     staminaCost: 'edit-sp',
     manaCost: 'edit-mp',
+    costRule: CostRuleOutputId,
     loseHp: 'edit-loseHp',
     overrideEnabled: 'edit-override-enabled',
     overrideFields: 'override-fields',
@@ -194,6 +202,48 @@ function renderNameFields(def, sc)
     RenderTextWarnings(def);
 }
 
+function authoredCosts(def)
+{
+    return {
+        stamina: def.staminaCost ?? def.cost ?? 0,
+        mana: def.manaCost ?? 0,
+    };
+}
+
+// The SP and MP a fight charges for the card.
+// An X card, or one the engine cannot price, shows its authored costs.
+function shownCosts(def)
+{
+    if (IsXCostCard(def))
+    {
+        return authoredCosts(def);
+    }
+    return ChargedCardCosts(LiveCardIdFor(def)) ?? authoredCosts(def);
+}
+
+// A field being typed in keeps its text; the charged price shows once it loses focus.
+function showUnlessFocused(input, value)
+{
+    if (input !== document.activeElement)
+    {
+        input.value = value;
+    }
+}
+
+function renderCostRule(def)
+{
+    byId(InspectorId.costRule).textContent = StudioText(CostRuleTextKey(def));
+}
+
+/** Shows the card's charged SP and MP; live edits call it so a changed effect reprices at once. */
+export function RenderShownCosts(def)
+{
+    const costs = shownCosts(def);
+    showUnlessFocused(byId(InspectorId.staminaCost), costs.stamina);
+    showUnlessFocused(byId(InspectorId.manaCost), costs.mana);
+    renderCostRule(def);
+}
+
 function renderBasicsFields(def)
 {
     byId(InspectorId.type).value = CardKindOf(def);
@@ -203,8 +253,10 @@ function renderBasicsFields(def)
     byId(InspectorId.martial).checked = schools.martial;
     byId(InspectorId.magic).checked = schools.magic;
     byId(InspectorId.target).value = GetCardTarget(def);
-    byId(InspectorId.staminaCost).value = def.staminaCost ?? def.cost ?? 0;
-    byId(InspectorId.manaCost).value = def.manaCost ?? 0;
+    const costs = shownCosts(def);
+    byId(InspectorId.staminaCost).value = costs.stamina;
+    byId(InspectorId.manaCost).value = costs.mana;
+    renderCostRule(def);
     const hpEffect = (def.effects || []).find(effect => effect.op === EffectOp.loseHp);
     byId(InspectorId.loseHp).value = hpEffect
         ? (hpEffect.amount || 0)

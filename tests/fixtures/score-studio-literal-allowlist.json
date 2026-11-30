@@ -120,6 +120,9 @@
     "tools/score-studio/studio/cardWeightRows.js": {
       "max": 38
     },
+    "tools/score-studio/studio/chargedCosts.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/contextFields.js": {
       "max": 48
     },
@@ -199,7 +202,7 @@
       "max": 21
     },
     "tools/score-studio/studio/sandbox.js": {
-      "max": 98
+      "max": 95
     },
     "tools/score-studio/studio/sandboxControls.js": {
       "max": 14

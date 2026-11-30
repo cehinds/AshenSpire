@@ -132,15 +132,26 @@ export function FilledPartLines(parts, parentPath = '')
     });
 }
 
+// The repo path of file `name` inside `folder`.
+export function FolderFile(folder, name)
+{
+    return `${folder}${FOLDER_SEPARATOR}${name}`;
+}
+
 // The folder of every family the parent file names in `families`.
 export function FamilyFolders(parent, featuresFolder)
 {
     const familyIds = Object.keys(parent?.[FAMILIES_KEY] || {});
-    return familyIds.map((familyId) => `${featuresFolder}${FOLDER_SEPARATOR}${familyId}`);
+    return familyIds.map((familyId) => FolderFile(featuresFolder, familyId));
 }
 
 // The section's own features, so an unsaved edit wins, then the open files of the other families.
-export function CatalogFeatures({ ownFeatures, ownFolder, familyFolders, store })
+export function CatalogFeatures({
+    ownFeatures,
+    ownFolder,
+    familyFolders,
+    store,
+})
 {
     const otherFeatures = familyFolders
         .filter((folder) => folder !== ownFolder)

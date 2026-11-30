@@ -131,6 +131,12 @@
       "$note": "Studio card definitions: reference contexts, faces, play style, schools, targets and scores. No listeners."
     },
     {
+      "id": "chargedCosts",
+      "path": "./chargedCosts.js",
+      "enabled": true,
+      "$note": "The SP and MP a fight charges for a card, priced in its class's reference fight, and the cost pins SP and MP edits write. No listeners."
+    },
+    {
       "id": "featureText",
       "path": "./featureText.js",
       "enabled": true,
