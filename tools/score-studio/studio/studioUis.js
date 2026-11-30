@@ -53,6 +53,7 @@ import {
     RenderItemsGrid,
 } from './itemsGallery.js';
 import { RenderArtTab } from './artTab.js';
+import { CardIconsView } from './cardIconsView.js';
 import { MatchingCustomLayers } from './artLayers.js';
 import { RefreshCommandStates } from './menus.js';
 import { IsTextEntry } from './shortcuts.js';
@@ -113,6 +114,7 @@ const PaneView = Object.freeze({
     design: 'design',
     weights: 'weights',
     decks: 'decks',
+    icons: 'icons',
 });
 const FieldId = Object.freeze({
     cardName: 'edit-name',
@@ -392,10 +394,15 @@ function renderPaneView(view)
         StudioUi.deckListPanelUi?.refresh();
         StudioUi.deckListPanelUi?.rehost();
     }
+    else if (view === PaneView.icons)
+    {
+        StudioUi.cardIconsUi?.Show();
+    }
 }
 
 function initEditorDock()
 {
+    StudioUi.cardIconsUi = new CardIconsView();
     StudioUi.cardEditorDockUi = initCardEditorDock({
         state,
         selectCard: SelectStudioCard,
@@ -417,6 +424,7 @@ function initEditorDock()
             design: document.getElementById(FieldId.artTab),
             weights: document.getElementById(FieldId.weightsTab),
             decks: () => StudioUi.deckListPanelUi?.element,
+            icons: () => StudioUi.cardIconsUi?.element,
         },
         renderContextFields: RenderContextFields,
         isHiddenByFilters: IsHiddenByFilters,

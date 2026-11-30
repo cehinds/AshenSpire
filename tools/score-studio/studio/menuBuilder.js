@@ -298,6 +298,7 @@ export function SaveGameFiles()
 /** File > Save and Ctrl+S: the open project's Save; refused until the project has opened. */
 export function SaveStudioFiles()
 {
+    StudioUi.cardIconsUi?.SaveIfDirty();
     const session = StudioUi.projectSession;
     if (!session)
     {

@@ -222,6 +222,13 @@
         },
         {
           "kind": "command",
+          "id": "menu-view-icons",
+          "labelKey": "editorDock.views.icons",
+          "action": "customizationView",
+          "view": "icons"
+        },
+        {
+          "kind": "command",
           "id": "menu-view-dock",
           "labelKey": "menus.viewMenu.dock",
           "action": "dock"

@@ -22,11 +22,12 @@
     "dockEditor": "Dock editor"
   },
   "views": {
-    "$note": "The four views the pane can show.",
+    "$note": "The views the pane can show.",
     "properties": "Properties",
     "design": "Design",
     "weights": "Weights",
-    "decks": "Deck lists"
+    "decks": "Deck lists",
+    "icons": "Card icons"
   },
   "scope": {
     "$note": "The line under the name saying what an edit in each view reaches.",
@@ -34,6 +35,7 @@
     "design": "Shared art layers · rules apply to every matching card",
     "weights": "Global scoring · changes rescore every card",
     "decks": "Deck membership · changes only the chosen deck",
+    "icons": "Card icons · one rail for every card face",
     "choose": "Choose a {noun} in the library to edit it."
   },
   "contextFields": {
