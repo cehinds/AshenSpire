@@ -59,8 +59,8 @@ function withAsset(sprite, assetId)
 /** Ids of the stackable layers, bottom to top: the card's order first, the rest by z-index. */
 export function LayerStackOrder(
     sprites,
-    order,
-    layerIds,
+    order = [],
+    layerIds = [],
 )
 {
     const stacked = sprites.filter((sprite) =>
