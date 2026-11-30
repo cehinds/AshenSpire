@@ -89,6 +89,7 @@ const MathText = Object.freeze({
     override: 'weightsTab.breakdownMath.override',
     areaPart: 'weightsTab.breakdownMath.areaPart',
 });
+const SINGLE_ENEMY_COUNT = 1;
 const DEFAULT_AREA_TAG = 'targeting:area';
 const SINGLE_TARGET_TAG = 'targeting:single';
 const TARGETING_TAG_PREFIXES = Object.freeze([
@@ -768,11 +769,8 @@ function partFormula(
     );
 }
 
-function partFormulaText(
-    scored,
-    key,
-    area,
-)
+// Each part is scored against one enemy; the all-enemies points are the part of their own.
+function partFormulaText(scored, key)
 {
     if (key === AreaPartKey)
     {
@@ -781,7 +779,7 @@ function partFormulaText(
     return partFormula(
         scored,
         key,
-        1,
+        SINGLE_ENEMY_COUNT,
     );
 }
 
@@ -789,7 +787,6 @@ function mathRowHtml(
     scored,
     key,
     value,
-    area,
 )
 {
     const rounded = RoundedScore(SafeNum(value, 0));
@@ -799,11 +796,7 @@ function mathRowHtml(
     const sign = rounded > 0
         ? PLUS_SIGN
         : '';
-    const formula = EscapeHtml(partFormulaText(
-        scored,
-        key,
-        area,
-    ));
+    const formula = EscapeHtml(partFormulaText(scored, key));
     const { label } = partLabelAndTitle(scored, key);
     return `<tr><td>${EscapeHtml(label)}</td><td class="formula">${formula}</td>`
         + `<td class="num ${tone}">${sign}${EscapeHtml(rounded)}</td></tr>`;
@@ -879,7 +872,6 @@ function mathTotalsHtml(scored, discount)
 // Every scoring term with the formula behind it, then raw score, rarity discount and CP.
 function scoreMathTableHtml(scored)
 {
-    const area = 1;
     const discount = rarityDiscount(scored.rarity);
     const rowsHtml = Object.entries(scored.parts || {})
         .map(([key, value]) =>
@@ -887,7 +879,6 @@ function scoreMathTableHtml(scored)
                 scored,
                 key,
                 value,
-                area,
             )
         )
         .join('');
