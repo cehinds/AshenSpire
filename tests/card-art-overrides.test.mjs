@@ -77,10 +77,11 @@ test('tag art never changes the card text or its tags', () =>
 test('a card art choice saves to the card file and the schema accepts it', async () =>
 {
   const { PackCardDataProblem } = await import('../tools/score-studio-pack-cards.mjs');
+  const [{ id: shippedId }] = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
   const art = { layers: { assets: { object: fixture.cardObject }, hidden: ['foreground'], order: fixture.order } };
-  const data = { cards: [{ id: 'core.strike', set: { art }, unset: [] }], removedCardIds: [] };
+  const data = { cards: [{ id: shippedId, set: { art }, unset: [] }], removedCardIds: [] };
   assert.equal(PackCardDataProblem(data), null);
-  const bad = { cards: [{ id: 'core.strike', set: { art: 'not an object' }, unset: [] }], removedCardIds: [] };
+  const bad = { cards: [{ id: shippedId, set: { art: 'not an object' }, unset: [] }], removedCardIds: [] };
   assert.ok(PackCardDataProblem(bad));
 });
 
