@@ -101,7 +101,7 @@ import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 const ALL_DECKS_ID = 'all';
 const DECKS_VIEW = 'decks';
 const EDITOR_PANEL = 'editor';
-const DECK_SELECT_SELECTOR = '[data-deck-select]';
+const DECK_SELECT_SELECTOR = '#deck-edit-name';
 const OPEN_FILTER_DIALOGS_SELECTOR = '#card-filters-modal[open], #item-filters-modal[open]';
 const GRID_CARDS_SELECTOR = '#cards-grid .card';
 const CARDS_TAB = 'cards';

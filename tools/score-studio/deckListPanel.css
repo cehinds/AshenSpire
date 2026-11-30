@@ -3,7 +3,6 @@
 .deck-list-heading h3 { margin: 0; }
 .deck-list-field { display: grid; gap: 5px; min-width: 0; font-size: 12px; }
 .deck-list-field input, .deck-list-field select { width: 100%; min-width: 0; box-sizing: border-box; padding: 9px; color: var(--st-text); background: var(--st-surface); border: 1px solid var(--st-border); border-radius: 6px; font: inherit; }
-.deck-list-create { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
 .deck-list-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .deck-list-actions [hidden] { display: none; }
 .deck-list-note { margin: 0; line-height: 1.5; }
@@ -18,7 +17,6 @@
 .deck-list-card-name { font-size: 13px; overflow-wrap: anywhere; }
 .deck-list-card-details { font-size: 11px; opacity: .8; }
 .deck-list-remove { min-height: 36px; }
-@media (max-width: 480px) { .deck-list-create { grid-template-columns: minmax(0, 1fr); } .deck-list-panel .s-btn { min-height: 44px; } }
 .deck-member { grid-template-columns: minmax(0, 1fr) auto; padding: 0; }
 .deck-member-head { display: grid; grid-template-columns: 26px minmax(70px, 1fr) minmax(0, 2fr) auto; align-items: center; gap: 8px; min-width: 0; min-height: 34px; padding: 3px 6px; color: var(--st-text); background: none; border: 0; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
 .deck-member-head:hover, .deck-member-head:focus-visible { background: var(--st-surface); outline: 1px solid var(--st-accent); border-radius: 4px; }
