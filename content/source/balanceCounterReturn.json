@@ -1,0 +1,7 @@
+{
+  "evasionDefaults": {
+    "material": "Cloth",
+    "shieldId": "buckler",
+    "materialTagPrefix": "material:"
+  }
+}

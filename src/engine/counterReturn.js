@@ -4,6 +4,7 @@ import * as StanceHit from './stanceHit.js';
 import { accuracyFor, evasionFor, parseEvasionArmor } from './combatRounds/resolver.js';
 import { EVASION_ARMOR_CSV } from '../content/combatRounds.js';
 import { counterReturnRules } from '../content/counterReturnRules.js';
+import { balance } from '../content/balance.js';
 import { combatExpansionEquipment } from '../content/combatExpansionEquipment.js';
 import { enemyAttributesOf } from '../model/actionCosts.js';
 import { equippedIn } from '../model/loadout.js';
@@ -24,6 +25,13 @@ const finite = value =>
     Number.isFinite(value)
         ? value
         : 0;
+
+// Registries carry the run's configured balance; the authored balance covers a fight without them.
+function evasionDefaults(combat)
+{
+    const configured = combat.registries?.balance?.counterReturn;
+    return (configured ?? balance.counterReturn).evasionDefaults;
+}
 
 function seatOf(combat, entity)
 {
@@ -116,7 +124,7 @@ function evasionMaterial(
 )
 {
     const rules = combat.counterReturnRules || counterReturnRules;
-    const defaults = rules.evasionDefaults;
+    const defaults = evasionDefaults(combat);
     const explicit = entity?.evasionArmor || armour?.evasionArmor;
     const material = taggedMaterial(armour, defaults.materialTagPrefix);
     const named = namedMaterial(
@@ -212,7 +220,7 @@ export function CounterBaseEvasion(combat, entity)
     );
     // The shield kind is named here so the mechanics generator files Shield under this reader.
     const shieldKind = 'shield';
-    const { shieldId } = (combat.counterReturnRules || counterReturnRules).evasionDefaults;
+    const { shieldId } = evasionDefaults(combat);
     const holdsShield = pieces.some(piece => piece.kind === shieldKind && piece.id === shieldId);
     const shield = holdsShield
         ? shieldId
