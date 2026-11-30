@@ -1,16 +1,31 @@
 // Option lists named in config: fixed options, ids or keys from a file, another section's ids,
-// keys inside the entry being edited, or `any` of these. Dropdowns and token lists read these.
+// keys inside the entry being edited, every section with a flag, or `any` of these.
 import { GetFieldValue } from '../fieldPaths.js';
 
 const DEFAULT_KEY = 'id';
 // Keys such as $note describe a file; they are never options.
 const METADATA_PREFIX = '$';
 const ANY_KEY = 'any';
+const SECTIONS_WITH_KEY = 'sectionsWith';
 
 // An `any` source joins its member sources' options, in order.
 function isUnion(source)
 {
     return Array.isArray(source?.[ANY_KEY]);
+}
+
+// {"sectionsWith": key} stands for every section whose config sets `key`, so a new one counts.
+function expandSections(source, sections)
+{
+    const flag = source?.[SECTIONS_WITH_KEY];
+    if (!flag)
+    {
+        return source;
+    }
+    const flagged = (sections || []).filter((section) => section[flag]);
+    return {
+        [ANY_KEY]: flagged.map((section) => ({ section: section.id })),
+    };
 }
 
 function namedSection(source, sections)
@@ -93,8 +108,9 @@ function entryOptions(source, entryValue)
 }
 
 // A `section` source reads that section's file the way its entry list does.
-export function ResolveSource(source, sections)
+export function ResolveSource(named, sections)
 {
+    const source = expandSections(named, sections);
     if (isUnion(source))
     {
         const members = source[ANY_KEY].map((member) => ResolveSource(member, sections));
@@ -108,8 +124,9 @@ export function ResolveSource(source, sections)
 }
 
 // The files a source needs loaded before its options can be read.
-export function SourceFiles(source, sections)
+export function SourceFiles(named, sections)
 {
+    const source = expandSections(named, sections);
     if (isUnion(source))
     {
         return source[ANY_KEY].flatMap((member) => SourceFiles(member, sections));
@@ -121,8 +138,9 @@ export function SourceFiles(source, sections)
 }
 
 // The folders a source reads, such as a folder section's; their files load before use.
-export function SourceFolders(source, sections)
+export function SourceFolders(named, sections)
 {
+    const source = expandSections(named, sections);
     if (isUnion(source))
     {
         return source[ANY_KEY].flatMap((member) => SourceFolders(member, sections));
@@ -144,8 +162,9 @@ export function IsEntrySource(source)
 }
 
 // The option strings for a source; `entryValue` is the entry being edited.
-export function SourceOptions(source, context)
+export function SourceOptions(named, context)
 {
+    const source = expandSections(named, context.sections);
     if (isUnion(source))
     {
         const options = source[ANY_KEY].flatMap((member) => SourceOptions(member, context));

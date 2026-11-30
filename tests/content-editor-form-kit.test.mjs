@@ -29,6 +29,7 @@ const SCOPE_KEY = 'test';
 const CHANGE_EVENT = 'change';
 const INPUT_EVENT = 'input';
 const STATUS_FIELD_PATH = 'status';
+const STATUSES_FILE = 'content/source/statuses.json';
 const CARD_SECTIONS = ResolveSections(EDITOR_CONFIG).filter((section) => section.cardLimits);
 
 const STORE = {
@@ -379,4 +380,18 @@ test('the Cards status dropdown reads statuses.json and lists every status cards
             assert.ok(known.has(status), `${section.id}: ${status}`);
         }
     }
+});
+
+test('a sectionsWith source names every flagged section, so a new mechanics family counts', () =>
+{
+    const sections = ResolveSections(EDITOR_CONFIG);
+    const flag = 'featurePanels';
+    const flaggedFolders = sections
+        .filter((section) => section[flag])
+        .map((section) => section.folder);
+    assert.ok(flaggedFolders.length > 1);
+    assert.deepEqual(SourceFolders({ sectionsWith: flag }, sections), flaggedFolders);
+    const statuses = sections.find((section) => section.file === STATUSES_FILE);
+    const featureField = statuses.fields.find((field) => field.from?.sectionsWith);
+    assert.deepEqual(SourceFolders(featureField.from, sections), flaggedFolders);
 });

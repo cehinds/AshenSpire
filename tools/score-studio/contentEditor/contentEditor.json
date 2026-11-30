@@ -1363,20 +1363,7 @@
           "type": "select",
           "omitEmpty": true,
           "from": {
-            "any": [
-              {
-                "section": "mechanicsDefense"
-              },
-              {
-                "section": "mechanicsModifiers"
-              },
-              {
-                "section": "mechanicsDamageOverTime"
-              },
-              {
-                "section": "mechanicsClassBuffs"
-              }
-            ]
+            "sectionsWith": "featurePanels"
           },
           "hint": "The mechanics feature this status comes from."
         },
