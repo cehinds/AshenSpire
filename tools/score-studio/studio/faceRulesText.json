@@ -1,0 +1,19 @@
+{
+  "$note": "How faceRulesText.js reads a card face's rules box out of the face's markup.",
+  "rulesBoxPattern": "data-card-binding=\"rules\"[^>]*>([\\s\\S]*?)</div>",
+  "hiddenPartPatterns": [
+    "<template[\\s\\S]*?</template>",
+    "<span data-face-fallback[\\s\\S]*"
+  ],
+  "spacedTags": [
+    "br",
+    "span class=\"face-line\""
+  ],
+  "entities": {
+    "&lt;": "<",
+    "&gt;": ">",
+    "&quot;": "\"",
+    "&#39;": "'",
+    "&amp;": "&"
+  }
+}

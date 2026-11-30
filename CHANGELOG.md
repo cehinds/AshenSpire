@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
+- **Score Studio edits price, upgrades and card text the way the game shows them** ([#3221](https://github.com/cehinds/AshenSpire/pull/3221), `0.7.5.419`). Price is a Formula or Set choice, cards get a Card upgrade section, card text matches the face, and all-enemies damage is its own score part.
 - **Enemy intents use the stance triangle** ([#3218](https://github.com/cehinds/AshenSpire/pull/3218), `0.7.5.419`). Follow-ups, promoted moves and charging intents show the triangle stance and its Counter or Sweep mark, and hidden reads and predictions can show triangle words set in Score Studio.
 - **Score Studio has one menu bar for web and desktop** ([#3219](https://github.com/cehinds/AshenSpire/pull/3219), `0.7.5.417`). File, Edit, View, Deck, Cards, Tools, Window and Help work the same in the browser and the Windows app, with update progress and advanced settings.
 - **Score Studio checks pass again after Name words** ([#3220](https://github.com/cehinds/AshenSpire/pull/3220), `0.7.5.415`). The word-pool labels use full text keys and the new module is listed.
