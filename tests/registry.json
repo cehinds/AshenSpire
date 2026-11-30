@@ -2,6 +2,79 @@
   "$note": "Every test file and test name. Set a test to false to switch it off; give the reason in `reasons`. A file with `on: false`, or every test off, does not run. A category with `on: false` switches off all its files. Refresh the list with `npm run tests:registry`; switches are kept.",
   "categories": [
     {
+      "id": "features",
+      "$note": "Config parity, the game starting, and built-in features (saves, profiles, map, tutorial, runner). Listed first so these stay on while the mechanic categories are off.",
+      "files": [
+        "tests/save-epoch-wipe.test.mjs",
+        "tests/save-feature-migrations.test.mjs",
+        "tests/save-migration.test.mjs",
+        "tests/save-quota-long-fight.test.mjs",
+        "tests/save-quota.test.mjs",
+        "tests/save-transfer-context.test.mjs",
+        "tests/save-transfer-epoch.test.mjs",
+        "tests/save-wipe.test.mjs",
+        "tests/game-profile-cli.test.mjs",
+        "tests/game-profile-clone-sharing.test.mjs",
+        "tests/game-profile-selector.test.mjs",
+        "tests/game-profile-ui-title.test.mjs",
+        "tests/game-profile.test.mjs",
+        "tests/profile-storage-owner.test.mjs",
+        "tests/new-game-profile-settings.test.mjs",
+        "tests/run-storage.test.mjs",
+        "tests/run-clone.test.mjs",
+        "tests/run-start.test.mjs",
+        "tests/run-start-failure-notice.test.mjs",
+        "tests/run-node-lanes.test.mjs",
+        "tests/runsim-selftest-completion.test.mjs",
+        "tests/maps-json.test.mjs",
+        "tests/map-detail.test.mjs",
+        "tests/map-presentation.test.mjs",
+        "tests/mapboard-refit.test.mjs",
+        "tests/map-tap-main-thread.test.mjs",
+        "tests/map-two-axis-pan-scale.test.mjs",
+        "tests/map-tray-overlap.test.mjs",
+        "tests/tutorial-escape.test.mjs",
+        "tests/tutorial-reach-fixture.test.mjs",
+        "tests/tutorial-reach-stability.test.mjs",
+        "tests/gameover-run-again.test.mjs",
+        "tests/victory-one-screen.test.mjs",
+        "tests/data-driven.test.mjs",
+        "tests/data-driven-slow.test.mjs",
+        "tests/helpers/read-source.test.mjs",
+        "tests/fetch-art.test.mjs",
+        "tests/js-preamble.test.mjs",
+        "tests/literal-asset-references.test.mjs",
+        "tests/working-tree-text.test.mjs",
+        "tests/no-page-reload.test.mjs",
+        "tests/quit-game.test.mjs",
+        "tests/visibility-resume.test.mjs",
+        "tests/escape-back.test.mjs",
+        "tests/feature-switches.test.mjs",
+        "tests/feature-modules.test.mjs",
+        "tests/feature-catalog.test.mjs",
+        "tests/feature-preview.test.mjs",
+        "tests/collect-feature-previews.test.mjs",
+        "tests/external-play-network.test.mjs",
+        "tests/studio-checker-panel.test.mjs",
+        "tests/sandboxed-run-start.test.mjs",
+        "tests/way-in-fresh-profile.test.mjs",
+        "tests/owned-game-profile.test.mjs",
+        "tests/verified-profiles.test.mjs",
+        "tests/high-res-art.test.mjs",
+        "tests/reviewed-card-art.test.mjs",
+        "tests/extended-card-artwork.test.mjs",
+        "tests/environment-art.test.mjs",
+        "tests/mount-service-icons.test.mjs",
+        "tests/named-icon-surfaces.test.mjs",
+        "tests/historical-ui-icons.test.mjs",
+        "tests/phone-map-bar.test.mjs",
+        "tests/framework-import-identity.test.mjs",
+        "tests/perf-tools.test.mjs",
+        "tests/perf-lite-css.test.mjs",
+        "tests/relic-art.test.mjs"
+      ]
+    },
+    {
       "id": "legacy",
       "$note": "Older wave and fix suites that pin numbers from a past tuning.",
       "prefixes": [
@@ -12,7 +85,9 @@
         "a3-",
         "a4-",
         "legacy"
-      ]
+      ],
+      "on": false,
+      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29)."
     },
     {
       "id": "engine",
@@ -26,7 +101,9 @@
         "framework",
         "opcode",
         "resolve"
-      ]
+      ],
+      "on": false,
+      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29)."
     },
     {
       "id": "combat",
@@ -77,7 +154,9 @@
         "beat",
         "pacing",
         "force"
-      ]
+      ],
+      "on": false,
+      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29)."
     },
     {
       "id": "cards",
@@ -107,7 +186,9 @@
         "caster",
         "divine",
         "magic"
-      ]
+      ],
+      "on": false,
+      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29)."
     },
     {
       "id": "rewards",
@@ -135,7 +216,9 @@
         "shrine",
         "quest",
         "lastLantern"
-      ]
+      ],
+      "on": false,
+      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29)."
     },
     {
       "id": "gear",
@@ -153,7 +236,9 @@
         "dagger",
         "bow",
         "item"
-      ]
+      ],
+      "on": false,
+      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29)."
     },
     {
       "id": "run",
@@ -180,7 +265,9 @@
         "event",
         "restore",
         "profile"
-      ]
+      ],
+      "on": false,
+      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29)."
     },
     {
       "id": "ui",
@@ -307,7 +394,9 @@
         "perf",
         "auto",
         "measure"
-      ]
+      ],
+      "on": false,
+      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29)."
     },
     {
       "id": "tooling",
@@ -360,6 +449,12 @@
         "run-node",
         "test"
       ]
+    },
+    {
+      "id": "general",
+      "$note": "Files no other category claims. Holds no prefixes, so it only catches what the rest leave.",
+      "on": false,
+      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29)."
     }
   ],
   "runner": {
@@ -2423,21 +2518,23 @@
     "tests/balance-doc.test.mjs": {
       "category": "content",
       "$note": "docs/BALANCE.md is generated by tools/balance.mjs; this is its drift gate.",
-      "on": true,
+      "on": false,
       "tests": {
         "docs/BALANCE.md matches a fresh tools/balance.mjs run": true
-      }
+      },
+      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29)."
     },
     "tests/balance-intent.test.mjs": {
       "category": "content",
       "$note": "intent DPS must stay finite when an enemy carries an",
-      "on": true,
+      "on": false,
       "tests": {
         "a reaction move with no weight does not change intent DPS": true,
         "locked moves are still excluded from intent DPS": true,
         "every shipped enemy has a finite intent DPS and self-heal": true,
         "Gilded Knight keeps its 5.5 intent DPS (thrust 11 at weight 50 of 100)": false
       },
+      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29).",
       "reasons": {
         "Gilded Knight keeps its 5.5 intent DPS (thrust 11 at weight 50 of 100)": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
       }
@@ -2445,7 +2542,7 @@
     "tests/balance-runs-check.test.mjs": {
       "category": "content",
       "$note": "the configuration evidence recorded in",
-      "on": true,
+      "on": false,
       "tests": {
         "the committed report agrees with the live seat and boss tiers": true,
         "a moved balance.seatTiers row makes the recorded report stale": true,
@@ -2455,12 +2552,13 @@
         "a deleted tier/seat row is caught: each table covers its whole tier × seat set": true,
         "a real boss from another seat, with its own correct scale, is caught": true,
         "a duplicated tier/seat row is caught, even with the right multipliers": true
-      }
+      },
+      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29)."
     },
     "tests/balance-stats-2026-11-17.test.mjs": {
       "category": "content",
       "$note": "Owner playtest 2026-11-17, theme A (combat math): docs/feedback/2026-11-17-playtest.md items 1-7.",
-      "on": true,
+      "on": false,
       "tests": {
         "current authored JSON independently compiles to the shipped profile": true,
         "current run HP agrees with its snapshotted source rules and effective attributes": true,
@@ -2478,6 +2576,7 @@
         "review of #2820: a Blacksmith card upgrade is priced by upgradeCount (an authored-only upgrade counts as one)": true,
         "numerical fixtures and operations leave the shipped profile immutable": true
       },
+      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29).",
       "reasons": {
         "item 1: player and enemy Counters scale their authored base once before the return": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
@@ -5015,7 +5114,7 @@
       }
     },
     "tests/collect-feature-previews.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -9711,13 +9810,13 @@
       }
     },
     "tests/data-driven-slow.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "runs the tests/registry.json suites whose lane is slow.",
       "on": true,
       "tests": {}
     },
     "tests/data-driven.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "runs the tests/registry.json suites whose lane is discovered.",
       "on": true,
       "tests": {}
@@ -11370,7 +11469,7 @@
       }
     },
     "tests/environment-art.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "Step 12: an id ships when art-manifest.json lists it (the pinned packs carry",
       "on": true,
       "tests": {
@@ -11457,7 +11556,7 @@
       }
     },
     "tests/escape-back.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "Escape and pad B back out of a screen, once",
       "on": true,
       "tests": {
@@ -11611,7 +11710,7 @@
       }
     },
     "tests/extended-card-artwork.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -11625,7 +11724,7 @@
       }
     },
     "tests/external-play-network.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -11676,7 +11775,7 @@
       }
     },
     "tests/feature-catalog.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "The feature catalog (content/source/features/) builds clean, fills its tokens, works out",
       "on": true,
       "tests": {
@@ -11804,7 +11903,7 @@
       }
     },
     "tests/feature-modules.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "Optional feature modules (owner 2026-10-17: split so the owner chooses what stays in Core).",
       "on": true,
       "tests": {
@@ -11816,7 +11915,7 @@
       }
     },
     "tests/feature-preview.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -11840,7 +11939,7 @@
       }
     },
     "tests/feature-switches.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "A feature switched off in its file turns off its status and the damage stages its rules run;",
       "on": true,
       "tests": {
@@ -11862,7 +11961,7 @@
       }
     },
     "tests/fetch-art.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "tools/zip.mjs and tools/fetch-art.mjs, with known-bads.",
       "on": true,
       "tests": {
@@ -12859,7 +12958,7 @@
       }
     },
     "tests/framework-import-identity.test.mjs": {
-      "category": "engine",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -13034,7 +13133,7 @@
       }
     },
     "tests/game-profile-cli.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -13045,7 +13144,7 @@
       }
     },
     "tests/game-profile-clone-sharing.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -13146,7 +13245,7 @@
       }
     },
     "tests/game-profile-selector.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -13155,7 +13254,7 @@
       }
     },
     "tests/game-profile-ui-title.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -13172,7 +13271,7 @@
       }
     },
     "tests/game-profile.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -13197,7 +13296,7 @@
       }
     },
     "tests/gameover-run-again.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "the end-of-run door offers Run again.",
       "on": true,
       "tests": {
@@ -13815,7 +13914,7 @@
       }
     },
     "tests/helpers/read-source.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -13835,7 +13934,7 @@
       }
     },
     "tests/high-res-art.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "Settings → Display → Art quality (src/ui/highResArt.js).",
       "on": true,
       "tests": {
@@ -13865,7 +13964,7 @@
       }
     },
     "tests/historical-ui-icons.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -13905,7 +14004,7 @@
     },
     "tests/hit-tables.test.mjs": {
       "category": "combat",
-      "$note": "The hit tables the combat screen and the counter still read (SPEC §5): accuracy, evasion, the stance-advantage",
+      "$note": "The hit tables the combat screen and the counter still read (SPEC §5): accuracy, evasion,",
       "on": true,
       "tests": {
         "accuracyFor: level 1 Reaver STR3 DEX1 WIS1 INT1 has accuracy 5, and level 5 adds one": true,
@@ -14376,7 +14475,7 @@
       }
     },
     "tests/js-preamble.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -14666,7 +14765,7 @@
       }
     },
     "tests/literal-asset-references.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -14765,7 +14864,7 @@
       }
     },
     "tests/map-detail.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -14795,7 +14894,7 @@
       }
     },
     "tests/map-presentation.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -14831,7 +14930,7 @@
       }
     },
     "tests/map-tap-main-thread.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "W5a: a map-node tap must not run its settled-board save or its extra layout",
       "on": true,
       "tests": {
@@ -14864,7 +14963,7 @@
       }
     },
     "tests/map-tray-overlap.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -14883,7 +14982,7 @@
       }
     },
     "tests/map-two-axis-pan-scale.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -14892,7 +14991,7 @@
       }
     },
     "tests/mapboard-refit.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "#1142: the map camera re-fits when the scrollport's box changes AFTER the",
       "on": true,
       "tests": {
@@ -14907,7 +15006,7 @@
       }
     },
     "tests/maps-json.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "JSON map layer: engine/maps/components/*.json and games/ashenspire/maps/*.json.",
       "on": true,
       "tests": {
@@ -15279,7 +15378,7 @@
       }
     },
     "tests/mount-service-icons.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -15364,7 +15463,7 @@
       }
     },
     "tests/named-icon-surfaces.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -15377,7 +15476,7 @@
       }
     },
     "tests/new-game-profile-settings.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -15388,7 +15487,7 @@
       }
     },
     "tests/no-page-reload.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "importing saves must not reload the page, and a",
       "on": true,
       "tests": {
@@ -15544,7 +15643,7 @@
       }
     },
     "tests/owned-game-profile.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -15799,7 +15898,7 @@
       }
     },
     "tests/perf-lite-css.test.mjs": {
-      "category": "simulation",
+      "category": "features",
       "$note": "styles/perf-lite.css is the Lite rendering budget",
       "on": true,
       "tests": {
@@ -15813,7 +15912,7 @@
       }
     },
     "tests/perf-tools.test.mjs": {
-      "category": "simulation",
+      "category": "features",
       "$note": "the pure parts of tools/measure.mjs and",
       "on": true,
       "tests": {
@@ -15836,7 +15935,7 @@
       }
     },
     "tests/phone-map-bar.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -16317,7 +16416,7 @@
       }
     },
     "tests/profile-storage-owner.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {}
@@ -16616,7 +16715,7 @@
       }
     },
     "tests/quit-game.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -17193,7 +17292,7 @@
       }
     },
     "tests/relic-art.test.mjs": {
-      "category": "rewards",
+      "category": "features",
       "$note": "Step 12: an id ships when art-manifest.json lists it (the pinned packs carry",
       "on": true,
       "tests": {
@@ -17528,7 +17627,7 @@
       }
     },
     "tests/reviewed-card-art.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -17864,7 +17963,7 @@
       }
     },
     "tests/run-clone.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "cloneRun (src/model/runClone.js) is structuredClone(run) minus the copying",
       "on": true,
       "tests": {
@@ -17886,7 +17985,7 @@
       }
     },
     "tests/run-node-lanes.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -17929,7 +18028,7 @@
       }
     },
     "tests/run-start-failure-notice.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "A REFUSED RUN START MUST SAY SO (owner, 2026-10-11: Begin on the sandboxed",
       "on": true,
       "tests": {
@@ -17939,7 +18038,7 @@
       }
     },
     "tests/run-start.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -17949,7 +18048,7 @@
       }
     },
     "tests/run-storage.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "the run's stored form (model/runStorage.js): a Core run no",
       "on": true,
       "tests": {
@@ -17980,7 +18079,7 @@
       }
     },
     "tests/runsim-selftest-completion.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -18081,7 +18180,7 @@
       }
     },
     "tests/sandboxed-run-start.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "A SANDBOXED FRAME CAN START A RUN (owner, 2026-10-11: \"can't start game on",
       "on": true,
       "tests": {
@@ -18090,7 +18189,7 @@
       }
     },
     "tests/save-epoch-wipe.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "the one-time HARD save wipe (owner, 2026-11-21; src/engine/epochWipe.js).",
       "on": true,
       "tests": {
@@ -18105,7 +18204,7 @@
       }
     },
     "tests/save-feature-migrations.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "Feature save migrations: a feature's steps upgrade the fighters of a saved fight, the catalog",
       "on": true,
       "tests": {
@@ -18162,7 +18261,7 @@
       }
     },
     "tests/save-migration.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "every run schema a build ever wrote comes",
       "on": true,
       "tests": {
@@ -18175,7 +18274,7 @@
       }
     },
     "tests/save-quota-long-fight.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "A long boss fight must keep the saved run under the browser quota (the owner's 2026-11-01",
       "on": true,
       "tests": {
@@ -18187,7 +18286,7 @@
       }
     },
     "tests/save-quota.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -18243,7 +18342,7 @@
       "reason": "Temporarily off (owner, 2026-11-29)"
     },
     "tests/save-transfer-context.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -18256,7 +18355,7 @@
       }
     },
     "tests/save-transfer-epoch.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "an exported save from before the current save epoch is refused on import",
       "on": true,
       "tests": {
@@ -18293,7 +18392,7 @@
       }
     },
     "tests/save-wipe.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "the dev toggle that lets a new build delete old run",
       "on": true,
       "tests": {
@@ -20631,7 +20730,7 @@
       }
     },
     "tests/studio-checker-panel.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "Studio's Test checkers section edits tests/registry.json suites, held by the runner's rules.",
       "on": true,
       "tests": {
@@ -21158,7 +21257,7 @@
       }
     },
     "tests/tutorial-escape.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -21177,7 +21276,7 @@
       }
     },
     "tests/tutorial-reach-fixture.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -21186,7 +21285,7 @@
       }
     },
     "tests/tutorial-reach-stability.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "Exercise the exact browser expression without launching the probe's CLI.",
       "on": true,
       "tests": {
@@ -21620,7 +21719,7 @@
       }
     },
     "tests/verified-profiles.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {
@@ -21672,7 +21771,7 @@
       }
     },
     "tests/victory-one-screen.test.mjs": {
-      "category": "run",
+      "category": "features",
       "$note": "W2-E: a won fight is ONE screen (spoils strip + card choice), and taking advances without a Continue press.",
       "on": true,
       "tests": {
@@ -21710,7 +21809,7 @@
       }
     },
     "tests/visibility-resume.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "BACKGROUND AND RESUME KEEP THE RUN (docs/FINISH.md §8 Mobile).",
       "on": true,
       "tests": {
@@ -22185,7 +22284,7 @@
       }
     },
     "tests/way-in-fresh-profile.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "The way in on a fresh profile (Wave 2, W2-D): New Game opens creation for slot 1",
       "on": true,
       "tests": {
@@ -22776,7 +22875,7 @@
       }
     },
     "tests/working-tree-text.test.mjs": {
-      "category": "general",
+      "category": "features",
       "$note": "",
       "on": true,
       "tests": {

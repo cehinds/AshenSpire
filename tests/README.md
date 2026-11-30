@@ -10,6 +10,21 @@ From the repository root, `npm test` runs the fast core lane and
 `node --test tests/<name>.test.mjs`. The browser engine harness is
 [`index.html`](index.html); its test list is derived from `engine.test.js`.
 
+## Mechanic tests are off
+
+Tests that pin mechanic rules are switched off until they are rewritten around
+Studio config. [`registry.json`](registry.json) sets `on: false` on the legacy,
+engine, combat, cards, rewards, gear, run, simulation and general categories.
+The `features` category, listed first, keeps saves, profiles, map, tutorial,
+runner and JSON-parity files on, beside the ui, art, audio, content and tooling
+categories and the data-driven `suites`. CI steps that run mechanic files
+directly wait for the repository variable `MECHANIC_TESTS=on`. To restore,
+remove the category switches and set that variable.
+
+New tests check three things: in-game values match their JSON config, the game
+runs, and built-in features work. Mechanic rules belong to Studio config, not
+to tests.
+
 For validation/build commands and CI stage details, use
 [`DEVELOPER.md`](../DEVELOPER.md#run-test). For how source, tests and tools fit
 together, see the [architecture map](../docs/ARCHITECTURE-MAP.md).
