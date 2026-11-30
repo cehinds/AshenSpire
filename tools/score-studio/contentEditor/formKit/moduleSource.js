@@ -1,6 +1,7 @@
 // Option lists read from one export of a game module, for catalogs that code extends.
 // The status list is one: it joins statuses.json with the statuses the combat rules add.
-const REPO_ROOT_URL = new URL('../../../../', import.meta.url);
+// Module paths in config are from the repo root; an import resolves them from this folder.
+const REPO_ROOT_FROM_HERE = '../../../../';
 const KEY_JOIN = '#';
 
 const loadedExports = new Map();
@@ -24,7 +25,7 @@ export async function LoadModuleSource(source)
     {
         return;
     }
-    const loaded = await import(new URL(source.module, REPO_ROOT_URL).href);
+    const loaded = await import(`${REPO_ROOT_FROM_HERE}${source.module}`);
     loadedExports.set(key, loaded[source.export]);
 }
 
