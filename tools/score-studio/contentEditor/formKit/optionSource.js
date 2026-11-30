@@ -1,5 +1,7 @@
 // Option lists named in config: fixed options, ids or keys from a file, another section's ids,
 // keys inside the entry being edited, every section with a flag, or `any` of these.
+import { FillTemplate } from '../../../../src/model/textTemplate.js';
+import { LookUpPath } from '../../../../src/model/valuePath.js';
 import { GetFieldValue } from '../fieldPaths.js';
 
 const DEFAULT_KEY = 'id';
@@ -23,8 +25,12 @@ function expandSections(source, sections)
         return source;
     }
     const flagged = (sections || []).filter((section) => section[flag]);
+    const { [SECTIONS_WITH_KEY]: unusedFlag, ...shared } = source;
     return {
-        [ANY_KEY]: flagged.map((section) => ({ section: section.id })),
+        [ANY_KEY]: flagged.map((section) => ({
+            ...shared,
+            section: section.id,
+        })),
     };
 }
 
@@ -43,6 +49,7 @@ function sectionFileSource(source, sections)
             key: section.keyField || DEFAULT_KEY,
             prefix: source.prefix,
             suffix: source.suffix,
+            whereSet: source.whereSet,
         };
     }
     if (!section?.file)
@@ -56,7 +63,20 @@ function sectionFileSource(source, sections)
         key: section.keyField || DEFAULT_KEY,
         prefix: source.prefix,
         suffix: source.suffix,
+        whereSet: source.whereSet,
     };
+}
+
+// {"whereSet": "parts.{part}"} keeps only items with that path set; {tokens} come from the
+// entry being edited, so a status row is offered only features that define its own part.
+function keptItems(container, source, entryValue)
+{
+    if (!source.whereSet || !Array.isArray(container))
+    {
+        return container;
+    }
+    const path = FillTemplate(source.whereSet, entryValue || {});
+    return container.filter((item) => LookUpPath(item, path).found);
 }
 
 function listOptions(container, key)
@@ -87,17 +107,18 @@ function withAffixes(options, source)
         .map((option) => `${start}${option}${end}`);
 }
 
-function fileOptions(source, store)
+function fileOptions(source, store, entryValue)
 {
     const root = store.Root(source.file);
-    const container = GetFieldValue(root, source.path || '');
+    const container = keptItems(GetFieldValue(root, source.path || ''), source, entryValue);
     return withAffixes(listOptions(container, source.key || DEFAULT_KEY), source);
 }
 
 // A folder section's ids come from its files the store already has open.
-function folderOptions(source, store)
+function folderOptions(source, store, entryValue)
 {
-    const values = store.FolderValues?.(source.folder) || [];
+    const opened = store.FolderValues?.(source.folder) || [];
+    const values = keptItems(opened, source, entryValue);
     return withAffixes(listOptions(values, source.key || DEFAULT_KEY), source);
 }
 
@@ -151,14 +172,15 @@ export function SourceFolders(named, sections)
         : [];
 }
 
-// True when the options depend on the entry being edited, so they cannot be cached.
+// True when the options depend on the entry being edited, so they cannot be cached:
+// an entry source, or a source filtered by a path the entry fills.
 export function IsEntrySource(source)
 {
     if (isUnion(source))
     {
         return source[ANY_KEY].some(IsEntrySource);
     }
-    return source?.entry !== undefined;
+    return source?.entry !== undefined || Boolean(source?.whereSet);
 }
 
 // The option strings for a source; `entryValue` is the entry being edited.
@@ -176,17 +198,17 @@ export function SourceOptions(named, context)
     {
         return [];
     }
-    if (IsEntrySource(resolved))
+    if (resolved.entry !== undefined)
     {
         return entryOptions(resolved, entryValue);
     }
     if (resolved.file)
     {
-        return fileOptions(resolved, store);
+        return fileOptions(resolved, store, entryValue);
     }
     if (resolved.folder)
     {
-        return folderOptions(resolved, store);
+        return folderOptions(resolved, store, entryValue);
     }
     return withAffixes(resolved.options || [], resolved);
 }
