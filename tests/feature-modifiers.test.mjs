@@ -1,14 +1,11 @@
-// The modifier statuses live in content/source/features/modifiers/; their old homes hold
-// placeholders that the content build fills from the feature files.
+// The modifier statuses live in content/source/features/modifiers/.
+// Their old homes hold placeholders that the content build fills from the feature files.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-    LoadFeatureCatalog,
-    ReadComposedSource,
-} from '../tools/lib/featureSources.mjs';
+import { LoadFeatureCatalog, ReadComposedSource } from '../tools/lib/featureSources.mjs';
 import { ProjectFeatureParts } from '../src/model/features/featureCatalog.js';
 import { RuleSentences } from '../src/model/features/ruleText.js';
 import { fixCoreStatusDefinition } from '../src/model/fixCoreMechanics.js';
@@ -25,19 +22,16 @@ import { FillTemplate } from '../src/model/textTemplate.js';
 
 const SOURCE_DIR = fileURLToPath(new URL('../content/source/', import.meta.url));
 const MECHANICS_DIR = fileURLToPath(new URL('../engine/mechanics/', import.meta.url));
-const MODIFIER_FAMILY = 'modifiers';
-const PORTABLE = 'portable';
-const CORE_EXPANSION_VERSION = 2;
-const SHARED_DECAY_AMOUNT = 2;
-const CUSTOM_MULTIPLIER = 0.6;
-const EXTRA_STACKS = 2;
-const FIRST_TURN = 1;
-const DECAY_FADING_STATUSES = [
-    'weak',
-    'vulnerable',
-    'frail',
-    'fireVulnerable',
-];
+const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/feature-modifiers.json', import.meta.url));
+const FIXTURE = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
+const MODIFIER_FAMILY = FIXTURE.family;
+const PORTABLE = FIXTURE.portable;
+const CORE_EXPANSION_VERSION = FIXTURE.coreExpansionVersion;
+const SHARED_DECAY_AMOUNT = FIXTURE.sharedDecayAmount;
+const CUSTOM_MULTIPLIER = FIXTURE.customMultiplier;
+const EXTRA_STACKS = FIXTURE.extraStacks;
+const FIRST_TURN = FIXTURE.firstTurn;
+const DECAY_FADING_STATUSES = FIXTURE.decayFadingStatuses;
 const loaded = LoadFeatureCatalog(SOURCE_DIR);
 const catalog = loaded.catalog;
 
@@ -68,7 +62,11 @@ test('every modifier feature fills its status row with no token left', () =>
     {
         const row = projectedStatusRow(feature.statusId);
         assert.ok(row, feature.id);
-        assert.doesNotMatch(JSON.stringify(row), /\{(?:values|derived)\./, feature.id);
+        assert.doesNotMatch(
+            JSON.stringify(row),
+            /\{(?:values|derived)\./,
+            feature.id,
+        );
     }
 });
 
@@ -90,28 +88,21 @@ test('Weak feeds the Core attack rating multiplier', () =>
 
 test('a value placeholder keeps the keys around it in order', () =>
 {
-    const projected = ProjectFeatureParts({
-        before: 1,
-        picked: {
-            $feature: 'strength',
-            value: 'values.damagePerStack',
-        },
-        after: 2,
-    }, catalog);
-    assert.deepEqual(Object.keys(projected), [
-        'before',
-        'picked',
-        'after',
-    ]);
-    assert.equal(projected.picked, catalog.features.strength.values.damagePerStack);
+    const placeholder = FIXTURE.valuePlaceholder;
+    const projected = ProjectFeatureParts(placeholder, catalog);
+    const picked = placeholder.picked;
+    const pickedPath = picked.value.split('.');
+    const expected = pickedPath.reduce(
+        (value, key) => value[key],
+        catalog.features[picked.$feature],
+    );
+    assert.deepEqual(Object.keys(projected), Object.keys(placeholder));
+    assert.equal(projected.picked, expected);
 });
 
 test('a value placeholder naming a missing value is refused', () =>
 {
-    const placeholder = {
-        $feature: 'strength',
-        value: 'values.noSuchValue',
-    };
+    const placeholder = FIXTURE.missingValuePlaceholder;
     assert.throws(() => ProjectFeatureParts(placeholder, catalog), /unknownValue/);
 });
 
@@ -122,7 +113,11 @@ test('a portable feature keeps its JSON runtime rules', () =>
     for (const feature of portable)
     {
         const folder = join(MECHANICS_DIR, `status.${feature.statusId}`);
-        assert.equal(readJson(join(folder, 'mechanic.json')).portability, PORTABLE, feature.id);
+        assert.equal(
+            readJson(join(folder, 'mechanic.json')).portability,
+            PORTABLE,
+            feature.id,
+        );
         assert.ok(readJson(join(folder, 'service.json')).handlers.length > 0, feature.id);
     }
 });
@@ -155,16 +150,29 @@ test('Core wording fills its multiplier and loss from the run rules', () =>
         fixCoreRules: rules,
     };
     const rows = ReadComposedSource(SOURCE_DIR, 'statuses.json');
-    for (const id of [
-        'weak',
-        'vulnerable',
-    ])
+    for (const id of FIXTURE.coreWordingStatuses)
     {
         const row = rows.find(entry => entry.id === id);
-        const tooltip = fixCoreStatusDefinition(ctx, id, row).tooltip;
-        assert.match(tooltip, new RegExp(`×${CUSTOM_MULTIPLIER} while active`), id);
-        assert.match(tooltip, new RegExp(`Lose ${SHARED_DECAY_AMOUNT} stack`), id);
-        assert.doesNotMatch(tooltip, /\{/, id);
+        const tooltip = fixCoreStatusDefinition(
+            ctx,
+            id,
+            row,
+        ).tooltip;
+        assert.match(
+            tooltip,
+            new RegExp(`×${CUSTOM_MULTIPLIER} while active`),
+            id,
+        );
+        assert.match(
+            tooltip,
+            new RegExp(`Lose ${SHARED_DECAY_AMOUNT} stack`),
+            id,
+        );
+        assert.doesNotMatch(
+            tooltip,
+            /\{/,
+            id,
+        );
     }
 });
 
@@ -177,8 +185,16 @@ test('Core wording in a fight follows the coreStatus parts', () =>
         fixCoreRules: fixCoreMechanics,
     };
     const rowOf = id => rows.find(row => row.id === id);
-    const weak = fixCoreStatusDefinition(ctx, 'weak', rowOf('weak'));
-    const strength = fixCoreStatusDefinition(ctx, 'strength', rowOf('strength'));
+    const weak = fixCoreStatusDefinition(
+        ctx,
+        'weak',
+        rowOf('weak'),
+    );
+    const strength = fixCoreStatusDefinition(
+        ctx,
+        'strength',
+        rowOf('strength'),
+    );
     const template = catalog.features.weak.parts.coreStatus.tooltip;
     assert.equal(weak.tooltip, FillTemplate(template, { rules: fixCoreMechanics }));
     assert.equal(weak.description, weak.tooltip);
@@ -202,9 +218,7 @@ function turnStartFight(statuses, rules = structuredClone(fixCoreMechanics))
         },
     };
     const entity = {
-        id: 'owner',
-        kind: 'player',
-        alive: true,
+        ...FIXTURE.turnStartHolder,
         statuses,
     };
     decayAtTurnStart(ctx, entity);
@@ -237,7 +251,11 @@ test('the fading modifiers lose the run decay amount, and Precision its own loss
     };
     for (const id of DECAY_FADING_STATUSES)
     {
-        assert.equal(TurnStartStackLosses(catalog).has(id), false, id);
+        assert.equal(
+            TurnStartStackLosses(catalog).has(id),
+            false,
+            id,
+        );
         held[id] = {
             stacks: SHARED_DECAY_AMOUNT + EXTRA_STACKS,
         };
@@ -245,7 +263,11 @@ test('the fading modifiers lose the run decay amount, and Precision its own loss
     const statuses = turnStartFight(held, rules);
     for (const id of DECAY_FADING_STATUSES)
     {
-        assert.equal(statuses[id].stacks, EXTRA_STACKS, id);
+        assert.equal(
+            statuses[id].stacks,
+            EXTRA_STACKS,
+            id,
+        );
     }
     assert.equal(statuses.precision.stacks, EXTRA_STACKS);
 });
