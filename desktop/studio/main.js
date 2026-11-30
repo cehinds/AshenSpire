@@ -3,7 +3,14 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
+const {
+    app,
+    BrowserWindow,
+    dialog,
+    ipcMain,
+    Menu,
+    shell,
+} = require('electron');
 const config = require('./studioDesktop.json');
 const {
     Handlers,
@@ -330,8 +337,18 @@ function RegisterHandlers()
     });
 }
 
+// Studio draws its own menu bar, so the default native one would show a second bar.
+function ApplyNativeMenu()
+{
+    if (!config.desktop.nativeMenu.showDefault)
+    {
+        Menu.setApplicationMenu(null);
+    }
+}
+
 async function Boot()
 {
+    ApplyNativeMenu();
     session = BuildSession();
     fs.mkdirSync(session.paths.snapshots, { recursive: true });
     RegisterHandlers();
