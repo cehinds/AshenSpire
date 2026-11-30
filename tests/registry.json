@@ -7569,6 +7569,7 @@
         "option sources read fixed lists, file ids, a section and keys inside the entry": true,
         "an object source lists its keys but never a $ metadata key": true,
         "an any source joins the options of its members in order, once each": true,
+        "a section source on a folder section names that folder, so its files load first": true,
         "problems sit at a path, show under their parent, and a field fix clears them": true,
         "leaving a form drops refused typing but keeps a wrong stored value": true,
         "slots mark the control red and list messages on the line under the field": true,
@@ -7629,7 +7630,8 @@
         "a list part draws one row per item and is never overwritten by a non-list": true,
         "drawing a rule with no steps leaves the rule unchanged": true,
         "a folder section source lists the ids of its open files in path order": true,
-        "the feature-id source lists the features of every family folder": true,
+        "the feature-id source lists every status, then the features of every family folder": true,
+        "the card-type source lists the card types the game defines": true,
         "a feature may need one from another family; its own unsaved edit counts once": true,
         "a quantity setting picks from the methods.json quantities, never its note": true,
         "every Mechanics family section is the template plus its own id, label and folder": true,
@@ -7781,7 +7783,9 @@
         "the token preview fills sampled tokens and leaves the rest marked": true,
         "a blank cell inherits from the row it extends": true,
         "flags name a token code does not pass and one no form uses; open calls are skipped": true,
-        "the token picker offers what code passes first, then tokens other forms use": true
+        "the token picker offers what code passes first, then tokens other forms use": true,
+        "a studioText file is a table of its text leaves and saves back byte for byte": true,
+        "an edited studioText row changes only its own leaf": true
       }
     },
     "tests/content-entries.test.mjs": {
@@ -12466,7 +12470,7 @@
         "core class/hand/deck facts are source-owned and immutable per profile": true,
         "run pin includes the engine and canonical mechanic runtime while excluding unrelated source and docs": true,
         "actual Continue lands a failed saved-context load before presenting its error": true,
-        "saved Core2 context matches the previous two-pass load for current and historical pins": true
+        "saved Core2 context matches the two-pass load for a current pin and re-pins a historical one": true
       }
     },
     "tests/gameover-cause.test.mjs": {
@@ -17414,6 +17418,26 @@
         "the archive index is re-read, not overwritten with a stale copy": true
       }
     },
+    "tests/save-repin-run.test.mjs": {
+      "category": "run",
+      "$note": "An old run moves onto today's game profile when it loads, unless it holds a saved fight,",
+      "on": true,
+      "tests": {
+        "a fight-free run on an older catalog profile loads on today's rules": true,
+        "a run with a saved fight finishes it on its own rules and re-pins on the next load": true,
+        "a custom-author run re-pins to today's values and keeps its own override": true,
+        "a run whose author no longer resolves keeps its own pin": true,
+        "a retired profile is still refused with its bytes kept": true,
+        "a newer-schema save on an old catalog profile is refused and kept, not re-pinned": true,
+        "a saved profile whose digest no longer matches is refused as before": true,
+        "a re-pinned run keeps the kit it was born with when the class loadout moved": true,
+        "a re-pin that cannot load keeps the run on its own pin, nothing archived": true,
+        "a save import with a run the re-pin cannot load is accepted on its own pin": true,
+        "a re-pinned run part-way up the map saves, reloads and plays its next node": true,
+        "a re-pinned run keeps the milestones it earned under an older cadence across reloads": true,
+        "a re-pin is refused when an unclaimed offer names a card today's profile dropped": true
+      }
+    },
     "tests/save-transfer-context.test.mjs": {
       "category": "run",
       "$note": "",
@@ -17705,6 +17729,15 @@
         "studio save: templates.json is saved in its own shape, kind and no savedAt": true
       }
     },
+    "tests/score-studio-text-source.test.mjs": {
+      "category": "tooling",
+      "$note": "StudioText reads Score Studio's words from the source studioSettings.json names: studioText",
+      "on": true,
+      "tests": {
+        "the shipped setting reads studioText, and the words match the studioText files": true,
+        "the uiStrings source reads the prefixed row, fills tokens and falls back to the key": true
+      }
+    },
     "tests/score-studio-ui-text.test.mjs": {
       "category": "tooling",
       "$note": "Score Studio's own words live in tools/score-studio/studioText/*.json: every key the page or",
@@ -17712,6 +17745,7 @@
       "tests": {
         "every Studio text key in index.html resolves to a string": true,
         "every StudioText key in the Studio code resolves to a string": true,
+        "every text key in the Studio UI tables resolves to a string": true,
         "every Studio text area and group carries a $note": true,
         "StudioText fills tokens and returns a missing key as written": true,
         "ApplyStudioText fills text, leading text, trailing text and attributes": true
