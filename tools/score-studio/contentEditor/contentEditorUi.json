@@ -140,7 +140,8 @@
       "tokenPicker": "ce-token-picker",
       "preview": "ce-preview",
       "previewLabel": "ce-preview-label",
-      "previewText": "ce-preview-text"
+      "previewText": "ce-preview-text",
+      "optionGroup": "ce-option-group"
     }
   },
   "classes": {

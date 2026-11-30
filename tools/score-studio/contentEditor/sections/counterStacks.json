@@ -108,6 +108,10 @@
           ]
         }
       },
+      "groupBy": "parentId",
+      "groupSource": {
+        "file": "content/source/nodes.csv"
+      },
       "labelKey": "label",
       "hintKey": "blurb",
       "hint": "Which incoming attack tags a Counter answers. All, then untick the ones it ignores; or untick All and tick only the ones it answers."

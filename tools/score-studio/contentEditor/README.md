@@ -52,6 +52,9 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - All on: every option shows ticked; unticking one adds it to `except`.
   - All off: the ticks are `only`; turning All off copies the ticked options into `only`.
   - Turning All on clears both lists.
+  - `groupBy`: an item column; options sharing a value sit under one heading line.
+  - `groupSource`: the source whose item with that value heads the group.
+  - A heading shows the same `labelKey` and `hintKey`; its checkbox ticks its whole group.
 - `numberOrToken`: a number, or a token picked from `tokens`.
   - Anything else turns red and is not written.
   - A stored token missing from the list turns red.

@@ -80,7 +80,7 @@ function drawnLines(control)
 }
 
 // Draws the control; a click writes through `onWrite`, and the refresh redraws from `read()`.
-function drawControl({ renderers, field, items, read, onWrite })
+function drawControl({ renderers, field, items, groupRows = [], read, onWrite })
 {
     const state = {
         items,
@@ -90,7 +90,12 @@ function drawControl({ renderers, field, items, read, onWrite })
     const context = {
         path: field.path,
         kit: UI_CONFIG.formKit,
-        items: () => items,
+        items: (source) =>
+        {
+            return source === field.groupSource
+                ? groupRows
+                : items;
+        },
         onChange: (next) =>
         {
             state.written.push(next);
@@ -105,13 +110,14 @@ function drawControl({ renderers, field, items, read, onWrite })
     return state;
 }
 
-// Line 0 is All; option lines follow in item order.
+// Line 0 is All; an option or group heading is found by its hover, which starts with its id.
 function clickLine(state, click)
 {
-    const index = click === FIXTURE.control.allLine
-        ? 0
-        : state.items.findIndex((entry) => entry.value === click) + 1;
-    const { box } = drawnLines(state.control)[index];
+    const lines = drawnLines(state.control);
+    const hintStart = `${click}${FIXTURE.control.hintJoiner}`;
+    const { box } = click === FIXTURE.control.allLine
+        ? lines[0]
+        : lines.find((line) => String(line.box.title).startsWith(hintStart));
     box.checked = !box.checked;
     box.dispatchEvent(new Event(CHANGE_EVENT));
 }
@@ -201,6 +207,7 @@ async function loadSection(store)
     return {
         entry,
         items: suggestions.Items(ANSWERS_FIELD.from, entry),
+        groupRows: suggestions.Items(ANSWERS_FIELD.groupSource, entry),
     };
 }
 
@@ -211,6 +218,7 @@ function drawSectionField(renderers, store, loaded)
         renderers,
         field: ANSWERS_FIELD,
         items: loaded.items,
+        groupRows: loaded.groupRows,
         read: () => loaded.entry[ANSWERS_FIELD.path],
         onWrite: (next) =>
         {
@@ -263,6 +271,33 @@ test('the answers control ticks All minus except, or only, and writes each click
     });
 });
 
+test('a grouped answers control heads each family and ticks a whole family at once', async () =>
+{
+    await withDom((renderers) =>
+    {
+        const { field, items, groupRows, labels, steps } = FIXTURE.grouped;
+        let value;
+        const state = drawControl({
+            renderers,
+            field,
+            items,
+            groupRows,
+            read: () => value,
+            onWrite: (next) =>
+            {
+                value = next;
+            },
+        });
+        assert.deepEqual(drawnLines(state.control).map((line) => line.label.textContent), labels);
+        for (const step of steps)
+        {
+            clickLine(state, step.click);
+            assert.deepEqual(state.written.at(-1), step.writes, step.click);
+            assert.deepEqual(ticks(state), step.shows, step.click);
+        }
+    });
+});
+
 test('a CSV source lists the rows its whereIn keeps, by id', () =>
 {
     const context = {
@@ -294,6 +329,11 @@ test('Counter stacks lists attack tags from nodes.csv and saves only answerAttac
         await withDom(async (renderers) =>
         {
             const state = drawSectionField(renderers, store, loaded);
+            const drawnLabels = drawnLines(state.control).map((line) => line.label.textContent);
+            FIXTURE.section.headings.forEach((heading) =>
+            {
+                assert.ok(drawnLabels.includes(heading), heading);
+            });
             const unticked = listed[FIXTURE.section.allOffAfterUntick];
             clickLine(state, unticked);
             clickLine(state, FIXTURE.control.allLine);

@@ -210,6 +210,10 @@ body.studio-body .ce-override {
   color: var(--st-muted);
   font-size: 12px;
 }
+body.studio-body .ce-option-group > .ce-feature-line-label {
+  font-weight: 600;
+  color: var(--st-muted);
+}
 body.studio-body .ce-field.ce-label-wraps > .ce-label {
   white-space: normal;
   overflow: visible;

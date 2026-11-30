@@ -145,7 +145,8 @@
           "only": []
         }
       }
-    ]
+    ],
+    "hintJoiner": ": "
   },
   "section": {
     "$note": "The real section on a temp copy of its file: tags it must and must not list, and two saves.",
@@ -171,6 +172,177 @@
       "camp"
     ],
     "allOffAfterUntick": 0,
-    "allOnThenUntick": 1
+    "allOnThenUntick": 1,
+    "headings": [
+      "Combat camp",
+      "Damage type",
+      "Combat traits"
+    ]
+  },
+  "grouped": {
+    "$note": "The same control grouped by parentId; `shows` is All, then each heading and option.",
+    "field": {
+      "path": "answers",
+      "label": "Answers",
+      "type": "allExceptOnly",
+      "from": {
+        "options": []
+      },
+      "groupBy": "parentId",
+      "groupSource": {
+        "options": [
+          "groups"
+        ]
+      },
+      "labelKey": "label",
+      "hintKey": "blurb"
+    },
+    "items": [
+      {
+        "value": "camp:spell",
+        "item": {
+          "parentId": "camp",
+          "label": "Spell",
+          "blurb": "Magic hit"
+        }
+      },
+      {
+        "value": "range:reach",
+        "item": {
+          "parentId": "range",
+          "label": "Reach",
+          "blurb": "Either row"
+        }
+      },
+      {
+        "value": "range:ranged",
+        "item": {
+          "parentId": "range",
+          "label": "Ranged",
+          "blurb": "Any enemy"
+        }
+      }
+    ],
+    "groupRows": [
+      {
+        "value": "camp",
+        "item": {
+          "label": "Combat camp",
+          "blurb": "Camp root"
+        }
+      },
+      {
+        "value": "range",
+        "item": {
+          "label": "Range",
+          "blurb": "Range root"
+        }
+      }
+    ],
+    "labels": [
+      "All",
+      "Combat camp",
+      "Spell",
+      "Range",
+      "Reach",
+      "Ranged"
+    ],
+    "steps": [
+      {
+        "click": "range",
+        "shows": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "writes": {
+          "all": true,
+          "except": [
+            "range:reach",
+            "range:ranged"
+          ],
+          "only": []
+        }
+      },
+      {
+        "click": "range:reach",
+        "shows": [
+          true,
+          true,
+          true,
+          false,
+          true,
+          false
+        ],
+        "writes": {
+          "all": true,
+          "except": [
+            "range:ranged"
+          ],
+          "only": []
+        }
+      },
+      {
+        "click": "All",
+        "shows": [
+          false,
+          true,
+          true,
+          false,
+          true,
+          false
+        ],
+        "writes": {
+          "all": false,
+          "except": [],
+          "only": [
+            "camp:spell",
+            "range:reach"
+          ]
+        }
+      },
+      {
+        "click": "range",
+        "shows": [
+          false,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "writes": {
+          "all": false,
+          "except": [],
+          "only": [
+            "camp:spell",
+            "range:reach",
+            "range:ranged"
+          ]
+        }
+      },
+      {
+        "click": "camp",
+        "shows": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          true
+        ],
+        "writes": {
+          "all": false,
+          "except": [],
+          "only": [
+            "range:reach",
+            "range:ranged"
+          ]
+        }
+      }
+    ]
   }
 }

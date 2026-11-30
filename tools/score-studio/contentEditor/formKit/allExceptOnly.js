@@ -3,8 +3,12 @@
 import { El } from '../dom.js';
 import { ARIA_LABEL, FieldRenderer } from '../fieldRenderer.js';
 import { KitText } from './fieldChecks.js';
+import { OptionGroups } from './optionGroups.js';
 
 const CHECKBOX_TYPE = 'checkbox';
+const EXCEPT_LIST = 'except';
+const ONLY_LIST = 'only';
+const CLASS_SEPARATOR = ' ';
 
 function listOf(value)
 {
@@ -23,17 +27,6 @@ function ordered(chosen, options)
         ...listed,
         ...unlisted,
     ];
-}
-
-function toggled(list, option, isAdded)
-{
-    const without = list.filter((value) => value !== option);
-    return isAdded
-        ? [
-            ...without,
-            option,
-        ]
-        : without;
 }
 
 /** The stored choice read as { all, except, only }; a missing key takes the config default. */
@@ -74,26 +67,28 @@ export function WithAll(choice, isOn, options)
     };
 }
 
-/** Ticking or unticking one option edits `except` under All, else `only`. */
-export function WithOption(
+/** Ticking or unticking options edits `except` under All, else `only`. */
+export function WithOptions(
     choice,
-    option,
+    changed,
     isTicked,
     options,
 )
 {
-    if (choice.all)
-    {
-        const except = toggled(choice.except, option, !isTicked);
-        return {
-            ...choice,
-            except: ordered(except, options),
-        };
-    }
-    const only = toggled(choice.only, option, isTicked);
+    const listKey = choice.all
+        ? EXCEPT_LIST
+        : ONLY_LIST;
+    const isAdded = choice.all !== isTicked;
+    const kept = choice[listKey].filter((value) => !changed.includes(value));
+    const next = isAdded
+        ? [
+            ...kept,
+            ...changed,
+        ]
+        : kept;
     return {
         ...choice,
-        only: ordered(only, options),
+        [listKey]: ordered(next, options),
     };
 }
 
@@ -126,21 +121,52 @@ export class AllExceptOnlyRenderer extends FieldRenderer
             isTicked: choice.all,
             onTick: (isOn) => write(WithAll(choice, isOn, options)),
         });
-        const optionLines = items.map((entry) => this.OptionLine({
+        const groupRows = field.groupSource
+            ? context.items(field.groupSource)
+            : [];
+        const shared = {
             field,
-            entry,
             choice,
             options,
             context,
             write,
-        }));
+        };
+        const groupLines = OptionGroups(items, field, groupRows).flatMap((group) =>
+        {
+            return this.GroupLines(group, shared);
+        });
         return El('div', { className: this.ui.mechanics.classes.lines }, [
             allLine,
-            ...optionLines,
+            ...groupLines,
         ]);
     }
 
-    OptionLine({ field, entry, choice, options, context, write })
+    // A group's heading line ticks or unticks all its options; its options follow it.
+    GroupLines(group, shared)
+    {
+        const optionLines = group.items.map((entry) =>
+        {
+            return this.OptionLine(entry, [entry.value], shared);
+        });
+        if (!group.heading)
+        {
+            return optionLines;
+        }
+        const members = group.items.map((entry) => entry.value);
+        const groupClass = shared.context.kit.classes.optionGroup;
+        return [
+            this.OptionLine(group.heading, members, shared, groupClass),
+            ...optionLines,
+        ];
+    }
+
+    // One option, or a group heading standing for `members`: words, hover and a checkbox.
+    OptionLine(
+        entry,
+        members,
+        { field, choice, options, context, write },
+        extraClass = '',
+    )
     {
         const item = entry.item || {};
         const hint = KitText(context.kit, context.kit.allExceptOnly.optionHint, {
@@ -150,20 +176,25 @@ export class AllExceptOnlyRenderer extends FieldRenderer
         return this.CheckLine({
             text: item[field.labelKey] || entry.value,
             hint,
-            isTicked: IsTicked(choice, entry.value),
-            onTick: (isOn) => write(WithOption(
+            isTicked: members.every((member) => IsTicked(choice, member)),
+            onTick: (isOn) => write(WithOptions(
                 choice,
-                entry.value,
+                members,
                 isOn,
                 options,
             )),
+            extraClass,
         });
     }
 
     // One dense line: the words left, the checkbox right, the hint on hover.
-    CheckLine({ text, hint, isTicked, onTick })
+    CheckLine({ text, hint, isTicked, onTick, extraClass })
     {
         const classes = this.ui.mechanics.classes;
+        const lineClass = [
+            classes.line,
+            extraClass,
+        ].filter(Boolean).join(CLASS_SEPARATOR);
         const box = El('input', {
             className: this.classes.control,
             title: hint,
@@ -181,7 +212,7 @@ export class AllExceptOnlyRenderer extends FieldRenderer
             text,
             title: hint,
         });
-        return El('div', { className: classes.line, title: hint }, [
+        return El('div', { className: lineClass, title: hint }, [
             label,
             box,
         ]);

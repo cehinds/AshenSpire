@@ -17,6 +17,7 @@ const SOURCE_KEYS = [
     'from',
     'tokens',
     'keySuggest',
+    'groupSource',
     'events',
     'methods',
 ];
