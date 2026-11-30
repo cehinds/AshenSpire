@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Old Ward routing removed** ([#3140](https://github.com/cehinds/AshenSpire/pull/3140), `0.7.5.334`). Ward works only as a health buffer. Older saved fights that used the old Ward order are moved over when they load. New fights play the same.
-- **Control and build-up statuses get feature files** ([#3152](https://github.com/cehinds/AshenSpire/pull/3152), `0.7.5.333`). Shock, Chill, Freeze, Silenced, Knockback, Bleed, Frost, Insanity and their Resist statuses each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
+- **Old Ward routing removed** ([#3140](https://github.com/cehinds/AshenSpire/pull/3140), `0.7.5.336`). Ward works only as a health buffer. Older saved fights that used the old Ward order are moved over when they load. New fights play the same.
+- **Control and build-up statuses get feature files** ([#3152](https://github.com/cehinds/AshenSpire/pull/3152), `0.7.5.335`). Shock, Chill, Freeze, Silenced, Knockback, Bleed, Frost, Insanity and their Resist statuses each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
 
 ## 2026-11-29
 
