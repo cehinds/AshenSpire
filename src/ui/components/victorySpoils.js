@@ -8,34 +8,112 @@ import { orderedXpRows, scopeXpProgress } from '../../model/rewardXpPresentation
 import { smithingStoneRowCopy, smithingStonesPaid } from '../../model/rewardplan.js';
 import { LevelUpPointsButton } from './progressionCards.js';
 
-function xpRow(row)
+const PERCENT_FULL = 100;
+const FRACTION_FULL = 1;
+const BAR_CLASS = 'rp-bar rp-layered-bar';
+const BAR_READY_CLASS = 'rp-bar-ready';
+const BAR_ROLE = 'progressbar';
+const BAR_MIN_VALUE = '0';
+const BAR_ANIMATE_OFF = '0';
+const CLASSES = {
+    under: 'rp-under',
+    over: 'rp-over',
+    barText: 'rp-bar-text',
+    row: 'reward-progress-row',
+    name: 'rp-name',
+    level: 'rp-level',
+    next: 'rp-next',
+    gain: 'rp-gain',
+    cinders: 'spoils-line spoils-cinders',
+    stone: 'spoils-line spoils-stone',
+    strip: 'victory-spoils',
+    progress: 'reward-progress',
+    progressList: 'reward-progress-list',
+    points: 'spoils-points',
+};
+const TEXT_IDS = {
+    xp: 'reward.progress.xp',
+    barText: 'reward.progress.barText',
+    character: 'reward.progress.character',
+    level: 'reward.progress.level',
+    capped: 'reward.progress.capped',
+    next: 'reward.progress.next',
+    gained: 'reward.progress.gained',
+    cinders: 'reward.spoils.cinders',
+    stripLabel: 'reward.spoils.aria',
+    progressHeading: 'reward.progress.heading',
+};
+
+function barClass(row)
 {
-    const shown = Math.min(row.xp, row.xpToNext || row.xp);
-    const total = row.xpToNext || row.xp;
-    const target = Math.max(0, Math.min(100, row.fraction * 100));
-    const under = el('span', { class: 'rp-under' });
-    const over = el('span', { class: 'rp-over' });
+    return row.fraction >= FRACTION_FULL
+        ? `${BAR_CLASS} ${BAR_READY_CLASS}`
+        : BAR_CLASS;
+}
+
+function barLayers(target)
+{
+    const under = el('span', { class: CLASSES.under });
+    const over = el('span', { class: CLASSES.over });
     under.style.width = `${target}%`;
     over.style.width = `${target}%`;
-    const bar = el(
+    return [
+        under,
+        over,
+    ];
+}
+
+function barWords(
+    row,
+    shown,
+    total,
+)
+{
+    const barText = t(
+        TEXT_IDS.barText,
+        {
+            shown,
+            total,
+        },
+    );
+    const barLabel = t(
+        TEXT_IDS.xp,
+        {
+            xp: shown,
+            next: total,
+            level: row.level + 1,
+        },
+    );
+    return {
+        barText,
+        barLabel,
+    };
+}
+
+function xpBar(
+    row,
+    shown,
+    total,
+)
+{
+    const target = Math.max(0, Math.min(PERCENT_FULL, row.fraction * PERCENT_FULL));
+    const [under, over] = barLayers(target);
+    const { barText, barLabel } = barWords(
+        row,
+        shown,
+        total,
+    );
+    return el(
         'div',
         {
-            class: `rp-bar rp-layered-bar${
-                row.fraction >= 1
-                    ? ' rp-bar-ready'
-                    : ''
-            }`,
-            role: 'progressbar',
-            'aria-valuemin': '0',
+            class: barClass(row),
+            role: BAR_ROLE,
+            'aria-valuemin': BAR_MIN_VALUE,
             'aria-valuemax': String(total),
             'aria-valuenow': String(shown),
-            'aria-label': t('reward.progress.xp', {
-                xp: shown,
-                next: total,
-                level: row.level + 1,
-            }),
+            'aria-label': barLabel,
             dataset: {
-                animate: '0',
+                animate: BAR_ANIMATE_OFF,
                 target: String(target),
                 track: row.id,
                 kind: row.kind,
@@ -44,13 +122,47 @@ function xpRow(row)
         [
             under,
             over,
-            el('span', { class: 'rp-bar-text', text: `${shown} / ${total}` }),
+            el('span', { class: CLASSES.barText, text: barText }),
         ],
     );
+}
+
+function nextLevelText(row)
+{
+    return row.capped
+        ? t(TEXT_IDS.capped)
+        : t(TEXT_IDS.next, { level: row.level + 1 });
+}
+
+function gainNode(row)
+{
+    if (!row.gained)
+    {
+        return null;
+    }
+    return el(
+        'span',
+        {
+            class: CLASSES.gain,
+            text: t(TEXT_IDS.gained, { xp: row.gained }),
+        },
+    );
+}
+
+function xpRow(row)
+{
+    const shown = Math.min(row.xp, row.xpToNext || row.xp);
+    const total = row.xpToNext || row.xp;
+    const bar = xpBar(
+        row,
+        shown,
+        total,
+    );
+    const levelText = t(TEXT_IDS.level, { level: row.level });
     return el(
         'li',
         {
-            class: 'reward-progress-row',
+            class: CLASSES.row,
             dataset: {
                 kind: row.kind,
                 track: row.id,
@@ -58,106 +170,105 @@ function xpRow(row)
             },
         },
         [
-            el('span', { class: 'rp-name', text: t('reward.progress.character') }),
-            el('span', {
-                class: 'rp-level',
-                text: t('reward.progress.level', { level: row.level }),
-            }),
+            el('span', { class: CLASSES.name, text: t(TEXT_IDS.character) }),
+            el('span', { class: CLASSES.level, text: levelText }),
             bar,
-            el('span', {
-                class: 'rp-next',
-                text: row.capped
-                    ? t('reward.progress.capped')
-                    : t('reward.progress.next', { level: row.level + 1 }),
-            }),
-            row.gained
-                ? el('span', {
-                    class: 'rp-gain',
-                    text: t('reward.progress.gained', { xp: row.gained }),
-                })
-                : null,
+            el('span', { class: CLASSES.next, text: nextLevelText(row) }),
+            gainNode(row),
         ],
     );
 }
 
-/**
- * VictorySpoils(registries, run, receipt, { settings, onAllocateStat, onPersist }) → the strip element.
- * Lines, in order: Cinders +n (total), the Smithing Stone when one dropped, the Character XP bar, and a compact
- * "n points to spend" control that opens the level-up modal when the run holds unspent points.
- */
-export function VictorySpoils(
-    registries,
-    run,
-    receipt,
-    {
-        settings = {},
-        onAllocateStat = null,
-        onPersist = null,
-    } = {},
-)
+function cinderLine(cinders)
+{
+    const text = t(
+        TEXT_IDS.cinders,
+        {
+            gained: cinders.gained,
+            total: cinders.total,
+        },
+    );
+    return el(
+        'p',
+        {
+            class: CLASSES.cinders,
+            dataset: {
+                gained: String(cinders.gained),
+            },
+            text,
+        },
+    );
+}
+
+function spoilsLines(receipt)
 {
     const lines = [];
     if (receipt.cinders && Number.isFinite(receipt.cinders.gained))
     {
-        lines.push(
-            el('p', {
-                class: 'spoils-line spoils-cinders',
-                dataset: {
-                    gained: String(receipt.cinders.gained),
-                },
-                text: t('reward.spoils.cinders', {
-                    gained: receipt.cinders.gained,
-                    total: receipt.cinders.total,
-                }),
-            }),
-        );
+        lines.push(cinderLine(receipt.cinders));
     }
     if (smithingStonesPaid(receipt.smithingStoneReceipt))
     {
-        lines.push(
-            el('p', {
-                class: 'spoils-line spoils-stone',
-                text: smithingStoneRowCopy(receipt.smithingStoneReceipt, t).title,
-            }),
-        );
+        const stoneTitle = smithingStoneRowCopy(receipt.smithingStoneReceipt, t).title;
+        lines.push(el('p', { class: CLASSES.stone, text: stoneTitle }));
     }
-    const progress = receipt.xpGains
-        ? scopeXpProgress(rewardProgress(
-            registries,
-            run,
-            receipt.xpGains,
-            { maxSkills: Infinity },
-        ))
-        : null;
-    const rows = progress
-        ? orderedXpRows(progress)
-        : [];
-    const strip = el(
+    return lines;
+}
+
+function progressRows(
+    registries,
+    run,
+    receipt,
+)
+{
+    if (!receipt.xpGains)
+    {
+        return [];
+    }
+    const progress = scopeXpProgress(rewardProgress(
+        registries,
+        run,
+        receipt.xpGains,
+        { maxSkills: Infinity },
+    ));
+    return orderedXpRows(progress);
+}
+
+function progressSection(rows)
+{
+    if (!rows.length)
+    {
+        return null;
+    }
+    return el(
         'section',
-        { class: 'victory-spoils', 'aria-label': t('reward.spoils.aria') },
+        {
+            class: CLASSES.progress,
+            'aria-label': t(TEXT_IDS.progressHeading),
+        },
         [
-            ...lines,
-            rows.length
-                ? el(
-                    'section',
-                    {
-                        class: 'reward-progress',
-                        'aria-label': t('reward.progress.heading'),
-                    },
-                    [
-                        el(
-                            'ul',
-                            { class: 'reward-progress-list' },
-                            rows.map(xpRow),
-                        ),
-                    ],
-                )
-                : null,
+            el(
+                'ul',
+                { class: CLASSES.progressList },
+                rows.map(xpRow),
+            ),
         ],
     );
-    // The attribute points: a compact control, never a gate. It opens the level-up modal (owner, 2026-11-17);
-    // ignoring it banks the points (the Armoury spends them later).
-    const spender = el('div', { class: 'spoils-points' });
+}
+
+// The attribute points: a compact control, never a gate. It opens the level-up modal;
+// ignoring it banks the points (the Armoury spends them later).
+function pointsSpender(
+    registries,
+    run,
+    {
+        settings,
+        onAllocateStat,
+        onPersist,
+    },
+)
+{
+    const spender = el('div', { class: CLASSES.points });
     const draw = () =>
     {
         const points = LevelUpPointsButton(
@@ -180,6 +291,48 @@ export function VictorySpoils(
         );
     };
     draw();
+    return spender;
+}
+
+/**
+ * VictorySpoils(registries, run, receipt, { settings, onAllocateStat, onPersist }) → the strip.
+ * Lines, in order: Cinders +n (total), the Smithing Stone when one dropped, the Character XP bar,
+ * and a compact "n points to spend" control that opens the level-up modal.
+ */
+export function VictorySpoils(
+    registries,
+    run,
+    receipt,
+    {
+        settings = {},
+        onAllocateStat = null,
+        onPersist = null,
+    } = {},
+)
+{
+    const lines = spoilsLines(receipt);
+    const rows = progressRows(
+        registries,
+        run,
+        receipt,
+    );
+    const strip = el(
+        'section',
+        { class: CLASSES.strip, 'aria-label': t(TEXT_IDS.stripLabel) },
+        [
+            ...lines,
+            progressSection(rows),
+        ],
+    );
+    const spender = pointsSpender(
+        registries,
+        run,
+        {
+            settings,
+            onAllocateStat,
+            onPersist,
+        },
+    );
     strip.append(spender);
     return strip;
 }
