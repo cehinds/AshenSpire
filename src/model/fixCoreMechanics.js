@@ -117,7 +117,10 @@ const COUNTER_STACK_KEYS = Object.freeze([
   'answerInAnyStance',
   'armFromTag',
   'answerAttackTags',
+  'tagCounterCamps',
 ]);
+const NOTE_KEY_PREFIX = '$';
+const isNoteKey = key => key.startsWith(NOTE_KEY_PREFIX);
 /** The Counter-stack rules a fight plays under (the `counter` block with `stackSource: "card"`), or null for the Block-as-stacks rule of an earlier fight. */
 export const FixCoreCounterStacks = ctx => fixCoreEnabled(ctx) && rawRules(ctx).counter?.stackSource === 'card' ? rawRules(ctx).counter : null;
 /** When Counter stacks fade (owner 2026-11-18): "ownerTurnStart", the start of the holder's own turn, never the end of it. A fight saved without the key fades them at the same clock. */
@@ -131,6 +134,8 @@ export const EnemyCounterBadgeStacks = ctx => Math.max(0, FixCoreCounterStacks(c
 export const CounterAnswersInAnyStance = ctx => FixCoreCounterStacks(ctx)?.answerInAnyStance === true;
 export const CounterArmsFromTag = ctx => FixCoreCounterStacks(ctx)?.armFromTag === true;
 export const CounterAnswerAttackTags = ctx => FixCoreCounterStacks(ctx)?.answerAttackTags ?? null;
+/** The camp of the Counter a counter:<mode> tag arms (counter.tagCounterCamps), or null when unset. */
+export const CounterTagCamp = (ctx, mode) => FixCoreCounterStacks(ctx)?.tagCounterCamps?.[mode] ?? null;
 function wholeStackEntry(table, key)
 {
   const value = table?.[key];
@@ -208,11 +213,23 @@ function validAttackTagRule(rule)
     && isStringList(rule.only);
 }
 
+function validCampTable(table)
+{
+  if (table === undefined)
+  {
+    return true;
+  }
+  return typeof table === 'object'
+    && table !== null
+    && Object.values(table).every(camp => typeof camp === 'string');
+}
+
 function invalidCounterTagRules(row)
 {
   return !optionalBoolean(row.answerInAnyStance)
     || !optionalBoolean(row.armFromTag)
-    || !validAttackTagRule(row.answerAttackTags);
+    || !validAttackTagRule(row.answerAttackTags)
+    || !validCampTable(row.tagCounterCamps);
 }
 
 function validateCounterStacks(row) {
@@ -233,7 +250,8 @@ function validateCounterStacks(row) {
       + 'stacksPerCard, stacksByCard and stacksByTag values within 1..stacksMax, '
       + 'decayClock "ownerTurnStart", boolean armedWhileStacks, whole enemyBadgeStacks, '
       + 'boolean answerInAnyStance and armFromTag, '
-      + 'answerAttackTags { all: boolean, except: string[], only: string[] }',
+      + 'answerAttackTags { all: boolean, except: string[], only: string[] }, '
+      + 'tagCounterCamps { mode: camp }',
     );
   }
 }
@@ -480,7 +498,7 @@ export function validateFixCoreRules(rules) {
   }
   if (stag !== undefined && (typeof stag !== 'object' || stag === null || typeof stag.stance !== 'boolean' || typeof stag.extendOnly !== 'boolean' || !Number.isInteger(stag.staminaLoss) || stag.staminaLoss < 0 || !Number.isInteger(stag.vulnerableStacks) || stag.vulnerableStacks < 0 || Object.keys(stag).some(key => !['stance','staminaLoss','vulnerableStacks','extendOnly'].includes(key)))) throw new Error('FixCore staggered requires {stance:boolean, staminaLoss:int, vulnerableStacks:int, extendOnly:boolean}');
   const fractions = (name, row, keys) => { if (row !== undefined && (typeof row !== 'object' || row === null || Object.keys(row).some(key => !keys.includes(key) || !Number.isFinite(row[key]) || row[key] < 0))) throw new Error(`FixCore ${name} requires non-negative numbers for ${keys.join(', ')}`); };
-  fractions('counter', rules.counter && Object.fromEntries(Object.entries(rules.counter).filter(([key]) => !COUNTER_STACK_KEYS.includes(key))), Object.keys(FIXCORE_COUNTER_DEFAULTS));
+  fractions('counter', rules.counter && Object.fromEntries(Object.entries(rules.counter).filter(([key]) => !COUNTER_STACK_KEYS.includes(key) && !isNoteKey(key))), Object.keys(FIXCORE_COUNTER_DEFAULTS));
   validateCounterStacks(rules.counter);
   if (rules.reaction !== undefined && (typeof rules.reaction !== 'object' || rules.reaction === null || Object.keys(rules.reaction).some(key => key !== 'handCostDiscount') || !Number.isInteger(rules.reaction.handCostDiscount) || rules.reaction.handCostDiscount < 0)) throw new Error('FixCore reaction requires {handCostDiscount:int >= 0}');
   const pr = rules.ratings;
