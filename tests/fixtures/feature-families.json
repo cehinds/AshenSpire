@@ -1,0 +1,9 @@
+{
+  "$note": "What the shared feature-family checks look for: the old homes, the status part, the placeholder key and the token patterns.",
+  "featuresFolder": "content/source/features",
+  "coreFile": "fixCoreMechanics.json",
+  "statusPart": "status",
+  "placeholderKey": "$feature",
+  "unfilledToken": "\\{(?:values|derived|feature)\\.",
+  "anyToken": "\\{[\\w.]+\\}"
+}
