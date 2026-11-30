@@ -280,11 +280,13 @@ export class ProjectSession
         });
     }
 
+    // The handoff is written before the store resolves, so an autosave made meanwhile stays newest.
     async #storeLive()
     {
-        const stored = await this.#deps.store.Save(this.#liveRecord());
+        const record = this.#liveRecord();
+        this.#writeReloadHandoff(record.snapshot);
+        const stored = await this.#deps.store.Save(record);
         this.#adopt(stored);
-        this.#writeReloadHandoff(stored.snapshot);
         this.#deps.onSaved?.();
     }
 

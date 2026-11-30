@@ -627,6 +627,29 @@ test('a Save that writes the reload draft with autosave on leaves no marker', as
     assert.equal(storage.getItem(markerKeyOf('')), null);
 });
 
+test('an autosave made while a slow project Save runs stays the draft', async () =>
+{
+    const { session, page, storage } = await openedProject();
+    const realSave = session.store.Save.bind(session.store);
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    session.store.Save = async (record) =>
+    {
+        await gate;
+        return realSave(record);
+    };
+    page.snapshot = {
+        ...fixture.snapshot,
+        removedCardIds: ['core.saved'],
+    };
+    const saving = session.Save();
+    await Promise.resolve();
+    storage.setItem(draftKey, JSON.stringify({ removedCardIds: ['core.newer'] }));
+    release();
+    await saving;
+    assert.deepEqual(JSON.parse(storage.getItem(draftKey)).removedCardIds, ['core.newer']);
+});
+
 function markerKeyOf(scope)
 {
     return HandoffMarkerKey(scope);
