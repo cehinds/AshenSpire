@@ -5,6 +5,9 @@
       "$include": "checker-cases/cardLimitsRespected.json"
     },
     {
+      "$include": "checker-cases/testsNameNoCards.json"
+    },
+    {
       "$include": "checker-cases/toolsIndexed.json"
     },
     {
