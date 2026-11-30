@@ -40,6 +40,10 @@ import { migrateAbilityGrades } from '../model/abilityGrades.js';
 import { retiredProfileReason } from '../model/retiredProfile.js';
 import { storedGameProfile, expandStoredRun, HoldsSavedFight } from '../model/runStorage.js';
 import { RepinRunRules } from '../model/runRuleCopies.js';
+import {
+  REPIN_KEEP,
+  REPIN_TODAY,
+} from '../model/saveUpgradeRules.js';
 import { RepinReferenceProblems } from '../model/repinReferences.js';
 import { gameProfileStatOptions } from '../model/gameProfileRun.js';
 import {
@@ -83,6 +87,7 @@ const HISTORY_LIMIT = 20;
 // A re-pinned load that failed: nothing archived, the slot untouched, the caller loads the old pin.
 export const REPIN_REFUSED_STATE = 'repin-refused';
 const REPIN_OPEN_REFERENCES = "today's profile no longer has what the run holds open";
+const REPIN_KEPT_FIELD = 'repinKeptRuleGroups';
 const REPIN_WHY = "an old run moved onto this build's game profile: "
   + "its rules are today's, its own state kept";
 
@@ -141,6 +146,22 @@ function checkStartingKit(run, registries, loadMeta)
   }
   const legacy = run.migratedFromRunSchemaVersion === 1;
   validateRunStartingKit(run, registries, loadMeta(), { legacy });
+}
+
+// A re-pin keeps a group's own rules when today's would change what the run earned.
+function noteKeptRuleGroups(run, keptRuleGroups)
+{
+  for (const { groupId, reason } of keptRuleGroups)
+  {
+    note(run, {
+      kind: 'write',
+      site: 'runRuleCopies.js:RepinRunRules',
+      field: `${REPIN_KEPT_FIELD}.${groupId}`,
+      was: REPIN_TODAY,
+      now: REPIN_KEEP,
+      why: reason,
+    });
+  }
 }
 
 // A load moves the run onto the load registry's profile only when the caller named the saved hash.
@@ -594,7 +615,10 @@ export function createSaveManager(
       return Boolean(json) && HoldsSavedFight(JSON.parse(json));
     },
 
-    loadRun(registries, slot = 1, { repinFrom = /** @type {string | null} */ (null) } = {})
+    loadRun(registries, slot = 1, {
+      repinFrom = /** @type {string | null} */ (null),
+      saveUpgrades = registries.balance?.saveUpgrades,
+    } = {})
     {
       const json = storage.getItem(runKey(slot));
       if (!json) {
@@ -606,6 +630,7 @@ export function createSaveManager(
       let pinned = null;
       let parsedForProfile = null;
       let repinning = false;
+      let keptRuleGroups = [];
       // A re-pinned load never archives: the run loaded fine on its own pin before this build.
       const refuseLoad = (reason, loadedRun) =>
       {
@@ -699,7 +724,12 @@ export function createSaveManager(
         delete run[FEATURE_UPGRADES_KEY];
         if (repinning)
         {
-          RepinRunRules(run, registries.gameProfile, this.loadMeta().settings || {});
+          keptRuleGroups = RepinRunRules(
+            run,
+            registries,
+            this.loadMeta().settings || {},
+            saveUpgrades,
+          );
         }
         // A run saved while LAN co-op existed may carry its host-held card
         // receipts. Co-op is gone (owner, 2026-10-31); the run is a solo run, so
@@ -769,6 +799,7 @@ export function createSaveManager(
             now: registries.gameProfile.hash,
             why: REPIN_WHY,
           });
+          noteKeptRuleGroups(run, keptRuleGroups);
         }
         noteFeatureUpgrades(run, featureUpgrades);
         if (trimmedLoadout.length) {
@@ -1093,8 +1124,8 @@ export function createSaveManager(
         }
         migrateCombatSnapshotWeaponCards(registries, run);
         migrateAbilityGrades(registries,run);
-        // A re-pinned run dropped its derived rules; they are rebuilt as a new run's are.
-        const derivedStatOptions = repinning
+        // A re-pinned run that dropped its derived rules rebuilds them as a new run's are.
+        const derivedStatOptions = repinning && !run.derivedStatRuleSnapshot
           ? gameProfileStatOptions(run, {}, run.class)
           : {};
         initializeRunDerivedStats(run, registries, {

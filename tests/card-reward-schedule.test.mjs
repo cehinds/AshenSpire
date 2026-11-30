@@ -18,6 +18,7 @@ import { advancedConfigRows } from '../src/model/advancedConfig.js';
 import { MountRewards } from '../src/ui/screens/reward.js';
 import { t } from '../src/ui/strings.js';
 import { rewardDom } from './helpers/dom.mjs';
+import { SaveFixtureBytes } from './helpers/saveFixtures.mjs';
 
 const REG = createRegistries(contentBundle);
 
@@ -308,14 +309,12 @@ test('a Taken levelCard row with no chosenDraftCardIds map at all is refused by 
 });
 
 test('run schema 12: a schema-11 save (the captured corpus bytes) loads unchanged, and a pending level card rides a v12 save', async () => {
-  const { readFileSync } = await import('node:fs');
   const { RUN_SCHEMA_VERSION } = await import('../src/model/state.js');
   // 12 is this section's bump; later ones (13: the refined-stone purse, §15.3) sit above it.
   assert.ok(RUN_SCHEMA_VERSION >= 12);
-  const corpus = JSON.parse(readFileSync(new URL('./fixtures/run-save-schema-versions.json', import.meta.url), 'utf8'));
-  const v11 = JSON.parse(corpus.versions['11'].bytes);
+  const v11 = JSON.parse(SaveFixtureBytes('11'));
   assert.equal(v11.schemaVersion, 11);
-  const loaded = deserializeRun(corpus.versions['11'].bytes);
+  const loaded = deserializeRun(SaveFixtureBytes('11'));
   // 11 → 12 is a no-op: every field the v11 build wrote reads back as written,
   // and only the stamp (and its migration receipt) moves.
   const { schemaVersion, migratedFromRunSchemaVersion, ...rest } = loaded;
