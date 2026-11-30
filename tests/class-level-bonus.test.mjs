@@ -8,11 +8,13 @@ import { createRunState } from '../src/model/state.js';
 import { awardLevelXp, xpToNext } from '../src/model/levelup.js';
 import { gameProfileEffectiveAttributes } from '../src/model/gameProfileGear.js';
 import { ClassLevelAttributeBonus, ClassBonusCount, IsClassBonusLevel } from '../src/model/classLevelBonus.js';
-import { classLevelBonuses } from '../src/content/classLevelBonuses.js';
+import { balance } from '../src/content/balance.js';
 import { grantText } from '../src/ui/screens/characterSheet.js';
 import { characterLadder } from '../src/ui/models/CharacterSheetModel.js';
 import { deckMinimum } from '../src/model/loadout.js';
 import { deckRules } from '../src/content/deckRules.js';
+
+const classLevelBonuses = balance.classLevelBonus;
 
 const core = resolveGameProfile('core');
 const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, core)), core);

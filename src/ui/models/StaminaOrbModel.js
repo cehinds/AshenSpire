@@ -1,5 +1,7 @@
 import { t } from '../strings.js';
-import { staminaOrb } from '../../content/staminaOrb.js';
+import { balance } from '../../content/balance.js';
+
+const staminaOrb = balance.staminaOrb;
 
 export const manaRingEnabled = (settings = {}) => settings.manaRing !== false;
 export const combatVitals = (bars, settings) => manaRingEnabled(settings) ? bars.filter(bar => bar.id !== 'mana') : bars;
