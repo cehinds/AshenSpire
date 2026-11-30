@@ -1253,6 +1253,15 @@
           "optionLabels": "costFields"
         },
         {
+          "path": "actionCostField",
+          "label": "Action price field",
+          "type": "select",
+          "from": {
+            "entry": "costFields"
+          },
+          "optionLabels": "costFields"
+        },
+        {
           "path": "costFields",
           "label": "Cost fields",
           "type": "map",
