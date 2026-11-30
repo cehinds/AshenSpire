@@ -1,0 +1,1073 @@
+{
+  "schemaVersion": 8,
+  "contentVersion": "0.7.1",
+  "seed": 4261,
+  "streamCounters": {
+    "map": 0,
+    "shuffle": 0,
+    "cardRewards": 0,
+    "relicRewards": 0,
+    "flaskRewards": 0,
+    "armaments": 0,
+    "enemyAI": 0,
+    "enemyHP": 0,
+    "events": 0,
+    "shop": 0,
+    "misc": 0,
+    "smith": 0,
+    "combatProcs": 0,
+    "seats": 0
+  },
+  "class": "reaver",
+  "startingKitId": "reaverBaseline",
+  "startingKitSnapshot": {
+    "id": "reaverBaseline",
+    "classId": "reaver",
+    "rightHand": "straightSword",
+    "leftHand": "roundShield"
+  },
+  "attributeMode": "tuned",
+  "attributeModeSnapshot": {
+    "id": "tuned",
+    "label": "Tuned",
+    "baseline": 10,
+    "bonusPool": 3,
+    "minimum": 8,
+    "maximum": 15,
+    "belowBaseline": "allow",
+    "redistribution": "fixedTotal",
+    "equipmentProfiles": {
+      "unarmedAttack": {
+        "baseValue": -6,
+        "scalingStat": "strength",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1
+      },
+      "bladeAttack": {
+        "baseValue": -6,
+        "scalingStat": "strength",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1
+      },
+      "daggerPierceAttack": {
+        "baseValue": -6,
+        "scalingStat": "strength",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1
+      },
+      "bowPierceAttack": {
+        "baseValue": -6,
+        "scalingStat": "strength",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1
+      },
+      "staffMagicAttack": {
+        "baseValue": -6,
+        "scalingStat": "wisdom",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1
+      },
+      "sceptreArcaneAttack": {
+        "baseValue": -6,
+        "scalingStat": "wisdom",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1
+      },
+      "unarmedGuard": {
+        "baseValue": -6,
+        "scalingStat": "dexterity",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1
+      },
+      "weaponGuard": {
+        "baseValue": -6,
+        "scalingStat": "dexterity",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1
+      },
+      "shieldGuard": {
+        "baseValue": -6,
+        "scalingStat": "dexterity",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1
+      },
+      "staffGuard": {
+        "baseValue": -6,
+        "scalingStat": "dexterity",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1
+      },
+      "sceptreGuard": {
+        "baseValue": -6,
+        "scalingStat": "dexterity",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1
+      }
+    }
+  },
+  "attributes": {
+    "strength": 13,
+    "dexterity": 11,
+    "constitution": 11,
+    "wisdom": 8,
+    "intelligence": 10
+  },
+  "levelUps": 0,
+  "skills": {},
+  "levelPoints": 0,
+  "floor": 0,
+  "actNumber": 1,
+  "seatOrder": [
+    "weald",
+    "marches",
+    "reach"
+  ],
+  "mapNodeId": null,
+  "hp": 62,
+  "maxHp": 62,
+  "maxHpAdjustment": 0,
+  "equipmentPoolBonuses": {
+    "maxHp": 0,
+    "maxMana": 0,
+    "maxStamina": 0
+  },
+  "equipmentPoolDeficits": {
+    "hp": 0,
+    "mana": 0,
+    "stamina": 0
+  },
+  "cinders": 0,
+  "smithingStones": 0,
+  "itemUpgradeLevels": {},
+  "smithingRewardClaims": [],
+  "deck": [
+    {
+      "instanceId": "weaponArt:straightSword:guardCounter",
+      "cardId": "guardCounter",
+      "upgraded": false,
+      "equipmentRole": "weaponArt",
+      "grantedBy": "straightSword",
+      "grantSource": "from:weapon",
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0
+    },
+    {
+      "instanceId": "weaponArt:roundShield:shieldBash",
+      "cardId": "shieldBash",
+      "upgraded": false,
+      "equipmentRole": "weaponArt",
+      "grantedBy": "roundShield",
+      "grantSource": "from:weapon",
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0
+    },
+    {
+      "instanceId": "kit:straightSword:attack",
+      "cardId": "strike",
+      "upgraded": false,
+      "equipmentRole": "granted",
+      "kitRole": "attack",
+      "profileId": "bladeAttack",
+      "grantedBy": "straightSword",
+      "grantSource": "from:weapon",
+      "profileReceipt": {
+        "role": "attack",
+        "profileId": "bladeAttack",
+        "pieceId": "straightSword",
+        "base": -6,
+        "rarity": "common",
+        "rarityBonus": 0,
+        "sourceStat": "strength",
+        "points": 13,
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "tier": 13,
+        "gainPerTier": 1,
+        "value": 7,
+        "raw": 7,
+        "cap": null
+      },
+      "sourceArmamentId": "straightSword",
+      "smithingLevel": 0,
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0,
+      "mods": [
+        "damage=7"
+      ]
+    },
+    {
+      "instanceId": "kit:straightSword:guard",
+      "cardId": "defend",
+      "upgraded": false,
+      "equipmentRole": "granted",
+      "kitRole": "guard",
+      "profileId": "weaponGuard",
+      "grantedBy": "straightSword",
+      "grantSource": "from:weapon",
+      "profileReceipt": {
+        "role": "guard",
+        "profileId": "weaponGuard",
+        "pieceId": "straightSword",
+        "base": -6,
+        "rarity": "common",
+        "rarityBonus": 0,
+        "sourceStat": "dexterity",
+        "points": 11,
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "tier": 11,
+        "gainPerTier": 1,
+        "value": 5,
+        "raw": 5,
+        "cap": null
+      },
+      "sourceArmamentId": "straightSword",
+      "smithingLevel": 0,
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0,
+      "mods": [
+        "block=5",
+        "block=+2"
+      ]
+    },
+    {
+      "instanceId": "kit:roundShield:attack",
+      "cardId": "strike",
+      "upgraded": false,
+      "equipmentRole": "granted",
+      "kitRole": "attack",
+      "profileId": "shieldAttack",
+      "grantedBy": "roundShield",
+      "grantSource": "from:weapon",
+      "profileReceipt": {
+        "role": "attack",
+        "profileId": "shieldAttack",
+        "pieceId": "roundShield",
+        "base": 2,
+        "rarity": "common",
+        "rarityBonus": 0,
+        "sourceStat": "strength",
+        "points": 13,
+        "pointsPerTier": 5,
+        "rounding": "floor",
+        "tier": 2,
+        "gainPerTier": 1,
+        "value": 4,
+        "raw": 4,
+        "cap": null
+      },
+      "sourceArmamentId": "roundShield",
+      "smithingLevel": 0,
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0,
+      "mods": [
+        "damage=4"
+      ]
+    },
+    {
+      "instanceId": "kit:roundShield:guard",
+      "cardId": "defend",
+      "upgraded": false,
+      "equipmentRole": "granted",
+      "kitRole": "guard",
+      "profileId": "shieldGuard",
+      "grantedBy": "roundShield",
+      "grantSource": "from:weapon",
+      "profileReceipt": {
+        "role": "guard",
+        "profileId": "shieldGuard",
+        "pieceId": "roundShield",
+        "base": -6,
+        "rarity": "common",
+        "rarityBonus": 0,
+        "sourceStat": "dexterity",
+        "points": 11,
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "tier": 11,
+        "gainPerTier": 1,
+        "value": 5,
+        "raw": 5,
+        "cap": null
+      },
+      "sourceArmamentId": "roundShield",
+      "smithingLevel": 0,
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0,
+      "mods": [
+        "block=5",
+        "block=+2"
+      ]
+    },
+    {
+      "instanceId": "rc4",
+      "cardId": "gorefireSlash",
+      "upgraded": false,
+      "grantSource": "from:class",
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0
+    },
+    {
+      "instanceId": "rc5",
+      "cardId": "brace",
+      "upgraded": false,
+      "grantSource": "from:class"
+    },
+    {
+      "instanceId": "rc1",
+      "cardId": "strike",
+      "upgraded": false,
+      "equipmentRole": "attack",
+      "profileId": "bladeAttack",
+      "equipmentAttackSlotId": "attack:0",
+      "equipmentPlanFingerprint": "attack:0:right:straightSword:strike:bladeAttack|attack:1:right:straightSword:strike:bladeAttack",
+      "sourceHand": "right",
+      "weaponId": "straightSword",
+      "profileReceipt": {
+        "role": "attack",
+        "profileId": "bladeAttack",
+        "pieceId": "straightSword",
+        "base": -6,
+        "rarity": "common",
+        "rarityBonus": 0,
+        "sourceStat": "strength",
+        "points": 13,
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "tier": 13,
+        "gainPerTier": 1,
+        "value": 7,
+        "raw": 7,
+        "cap": null
+      },
+      "sourceArmamentId": "straightSword",
+      "smithingLevel": 0,
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0,
+      "mods": [
+        "damage=7"
+      ]
+    },
+    {
+      "instanceId": "rc2",
+      "cardId": "strike",
+      "upgraded": false,
+      "equipmentRole": "attack",
+      "profileId": "bladeAttack",
+      "equipmentAttackSlotId": "attack:1",
+      "equipmentPlanFingerprint": "attack:0:right:straightSword:strike:bladeAttack|attack:1:right:straightSword:strike:bladeAttack",
+      "sourceHand": "right",
+      "weaponId": "straightSword",
+      "profileReceipt": {
+        "role": "attack",
+        "profileId": "bladeAttack",
+        "pieceId": "straightSword",
+        "base": -6,
+        "rarity": "common",
+        "rarityBonus": 0,
+        "sourceStat": "strength",
+        "points": 13,
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "tier": 13,
+        "gainPerTier": 1,
+        "value": 7,
+        "raw": 7,
+        "cap": null
+      },
+      "sourceArmamentId": "straightSword",
+      "smithingLevel": 0,
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0,
+      "mods": [
+        "damage=7"
+      ]
+    },
+    {
+      "instanceId": "rc3",
+      "cardId": "defend",
+      "upgraded": false,
+      "equipmentRole": "guard",
+      "profileId": "shieldGuard",
+      "profileReceipt": {
+        "role": "guard",
+        "profileId": "shieldGuard",
+        "pieceId": "roundShield",
+        "base": -6,
+        "rarity": "common",
+        "rarityBonus": 0,
+        "sourceStat": "dexterity",
+        "points": 11,
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "tier": 11,
+        "gainPerTier": 1,
+        "value": 5,
+        "raw": 5,
+        "cap": null
+      },
+      "sourceArmamentId": "roundShield",
+      "smithingLevel": 0,
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0,
+      "mods": [
+        "block=5",
+        "block=+2"
+      ]
+    }
+  ],
+  "loadout": {
+    "sets": {
+      "rightHand": [
+        "straightSword",
+        null,
+        null
+      ],
+      "leftHand": [
+        "roundShield",
+        null,
+        null
+      ],
+      "armor": [
+        "default"
+      ],
+      "head": [
+        null
+      ],
+      "hands": [
+        null
+      ],
+      "feet": [
+        null
+      ],
+      "talisman": [
+        null,
+        null,
+        null
+      ]
+    },
+    "active": {
+      "rightHand": 0,
+      "leftHand": 0,
+      "armor": 0,
+      "head": 0,
+      "hands": 0,
+      "feet": 0,
+      "talisman": 0
+    },
+    "storage": [],
+    "creationArmourGrant": {
+      "classId": "reaver",
+      "id": "default"
+    }
+  },
+  "equipmentAttackSlotCount": 2,
+  "relics": [
+    "forsakenMedallion",
+    "ashenGrip"
+  ],
+  "damageBySchoolAdd": {
+    "physical": 0,
+    "magic": 0,
+    "arcane": 0,
+    "holy": 0,
+    "fire": 0
+  },
+  "flasks": [],
+  "flaskCharges": {
+    "capacity": 4,
+    "base": 4,
+    "hp": 3,
+    "mana": 1,
+    "hpCurrent": 3,
+    "manaCurrent": 1,
+    "grown": {
+      "hp": 0,
+      "mana": 0
+    },
+    "granted": 0
+  },
+  "seedString": null,
+  "mapGraph": null,
+  "combatEntered": null,
+  "history": [],
+  "modifiers": [],
+  "equipmentProfileRuleSnapshot": {
+    "snapshotVersion": 1,
+    "profiles": {
+      "unarmedAttack": {
+        "baseValue": -6,
+        "scalingStat": "strength",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1,
+        "cap": null,
+        "damageSchool": "physical",
+        "exposureBuildupPerHit": 0,
+        "compatibility": "attack-v1"
+      },
+      "shieldAttack": {
+        "baseValue": 2,
+        "scalingStat": "strength",
+        "pointsPerTier": 5,
+        "rounding": "floor",
+        "gainPerTier": 1,
+        "cap": null,
+        "damageSchool": "physical",
+        "exposureBuildupPerHit": 0,
+        "compatibility": "attack-v1"
+      },
+      "bladeAttack": {
+        "baseValue": -6,
+        "scalingStat": "strength",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1,
+        "cap": null,
+        "damageSchool": "physical",
+        "exposureBuildupPerHit": 0,
+        "compatibility": "attack-v1"
+      },
+      "daggerPierceAttack": {
+        "baseValue": -6,
+        "scalingStat": "strength",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1,
+        "cap": null,
+        "damageSchool": "physical",
+        "exposureBuildupPerHit": 0,
+        "compatibility": "attack-v1"
+      },
+      "bowPierceAttack": {
+        "baseValue": -6,
+        "scalingStat": "strength",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1,
+        "cap": null,
+        "damageSchool": "physical",
+        "exposureBuildupPerHit": 0,
+        "compatibility": "attack-v1"
+      },
+      "staffMagicAttack": {
+        "baseValue": -6,
+        "scalingStat": "wisdom",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1,
+        "cap": null,
+        "damageSchool": "magic",
+        "exposureBuildupPerHit": 1,
+        "compatibility": "attack-v1"
+      },
+      "sceptreArcaneAttack": {
+        "baseValue": -6,
+        "scalingStat": "wisdom",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1,
+        "cap": null,
+        "damageSchool": "arcane",
+        "exposureBuildupPerHit": 1,
+        "compatibility": "attack-v1"
+      },
+      "unarmedGuard": {
+        "baseValue": -6,
+        "scalingStat": "dexterity",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1,
+        "cap": null,
+        "damageSchool": "physical",
+        "exposureBuildupPerHit": 0,
+        "compatibility": "guard-v1"
+      },
+      "weaponGuard": {
+        "baseValue": -6,
+        "scalingStat": "dexterity",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1,
+        "cap": null,
+        "damageSchool": "physical",
+        "exposureBuildupPerHit": 0,
+        "compatibility": "guard-v1"
+      },
+      "shieldGuard": {
+        "baseValue": -6,
+        "scalingStat": "dexterity",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1,
+        "cap": null,
+        "damageSchool": "physical",
+        "exposureBuildupPerHit": 0,
+        "compatibility": "guard-v1"
+      },
+      "staffGuard": {
+        "baseValue": -6,
+        "scalingStat": "dexterity",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1,
+        "cap": null,
+        "damageSchool": "magic",
+        "exposureBuildupPerHit": 0,
+        "compatibility": "guard-v1"
+      },
+      "sceptreGuard": {
+        "baseValue": -6,
+        "scalingStat": "dexterity",
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "gainPerTier": 1,
+        "cap": null,
+        "damageSchool": "arcane",
+        "exposureBuildupPerHit": 0,
+        "compatibility": "guard-v1"
+      },
+      "unarmedTechnique": {
+        "baseValue": 0,
+        "scalingStat": "dexterity",
+        "pointsPerTier": 5,
+        "rounding": "floor",
+        "gainPerTier": 0,
+        "cap": null,
+        "damageSchool": "physical",
+        "exposureBuildupPerHit": 0,
+        "compatibility": "technique-v1"
+      },
+      "weaponTechnique": {
+        "baseValue": 0,
+        "scalingStat": "dexterity",
+        "pointsPerTier": 5,
+        "rounding": "floor",
+        "gainPerTier": 0,
+        "cap": null,
+        "damageSchool": "physical",
+        "exposureBuildupPerHit": 0,
+        "compatibility": "technique-v1"
+      },
+      "bowTechnique": {
+        "baseValue": 0,
+        "scalingStat": "dexterity",
+        "pointsPerTier": 5,
+        "rounding": "floor",
+        "gainPerTier": 0,
+        "cap": null,
+        "damageSchool": "physical",
+        "exposureBuildupPerHit": 0,
+        "compatibility": "technique-v1"
+      },
+      "staffTechnique": {
+        "baseValue": 0,
+        "scalingStat": "intelligence",
+        "pointsPerTier": 5,
+        "rounding": "floor",
+        "gainPerTier": 0,
+        "cap": null,
+        "damageSchool": "magic",
+        "exposureBuildupPerHit": 0,
+        "compatibility": "technique-v1"
+      }
+    },
+    "rarityBonuses": {
+      "common": {
+        "attack": 0,
+        "guard": 0
+      },
+      "uncommon": {
+        "attack": 1,
+        "guard": 1
+      },
+      "rare": {
+        "attack": 2,
+        "guard": 2
+      }
+    }
+  },
+  "derivedStatRuleSnapshot": {
+    "snapshotVersion": 2,
+    "rulesetVersion": 4,
+    "rules": {
+      "rulesetVersion": 4,
+      "defaults": {
+        "pointsPerTier": 5,
+        "rounding": "floor",
+        "cap": null
+      },
+      "rules": {
+        "energy": {
+          "pointsPerTier": 10,
+          "rounding": "floor",
+          "cap": null,
+          "base": 2,
+          "sourceStat": "dexterity",
+          "gainPerTier": 1
+        },
+        "draw": {
+          "pointsPerTier": 10,
+          "rounding": "floor",
+          "cap": null,
+          "base": 4,
+          "sourceStat": "intelligence",
+          "gainPerTier": 1
+        },
+        "hp": {
+          "pointsPerTier": 1,
+          "rounding": "floor",
+          "cap": null,
+          "base": 40,
+          "sourceStat": "constitution",
+          "gainPerTier": 2
+        },
+        "stamina": {
+          "pointsPerTier": 5,
+          "rounding": "floor",
+          "cap": null,
+          "base": 0,
+          "sourceStat": "constitution",
+          "gainPerTier": 1
+        },
+        "mana": {
+          "pointsPerTier": 5,
+          "rounding": "floor",
+          "cap": null,
+          "base": 0,
+          "sourceStat": "wisdom",
+          "gainPerTier": 1
+        }
+      }
+    },
+    "relicModifiers": {
+      "damageBySchoolAdd": {
+        "physical": 0,
+        "magic": 0,
+        "arcane": 0,
+        "holy": 0,
+        "fire": 0
+      },
+      "sources": [
+        {
+          "relicId": "forsakenMedallion",
+          "index": 0,
+          "tag": "resource.flat",
+          "resource": "hp",
+          "value": 10
+        }
+      ]
+    }
+  },
+  "maxMana": 1,
+  "maxStamina": 2,
+  "energyMax": 3,
+  "drawPerTurn": 5,
+  "mana": 1,
+  "stamina": 2,
+  "zones": {
+    "core": "reaver",
+    "worn": {
+      "body": "default",
+      "head": null,
+      "hands": null,
+      "feet": null,
+      "talisman": null
+    },
+    "hands": {
+      "main": "straightSword",
+      "off": "roundShield"
+    },
+    "passive": [
+      "forsakenMedallion",
+      "ashenGrip"
+    ]
+  },
+  "collection": [
+    {
+      "instanceId": "weaponArt:straightSword:guardCounter",
+      "cardId": "guardCounter",
+      "upgraded": false,
+      "equipmentRole": "weaponArt",
+      "grantedBy": "straightSword",
+      "grantSource": "from:weapon",
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0
+    },
+    {
+      "instanceId": "weaponArt:roundShield:shieldBash",
+      "cardId": "shieldBash",
+      "upgraded": false,
+      "equipmentRole": "weaponArt",
+      "grantedBy": "roundShield",
+      "grantSource": "from:weapon",
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0
+    },
+    {
+      "instanceId": "kit:straightSword:attack",
+      "cardId": "strike",
+      "upgraded": false,
+      "equipmentRole": "granted",
+      "kitRole": "attack",
+      "profileId": "bladeAttack",
+      "grantedBy": "straightSword",
+      "grantSource": "from:weapon",
+      "profileReceipt": {
+        "role": "attack",
+        "profileId": "bladeAttack",
+        "pieceId": "straightSword",
+        "base": -6,
+        "rarity": "common",
+        "rarityBonus": 0,
+        "sourceStat": "strength",
+        "points": 13,
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "tier": 13,
+        "gainPerTier": 1,
+        "value": 7,
+        "raw": 7,
+        "cap": null
+      },
+      "sourceArmamentId": "straightSword",
+      "smithingLevel": 0,
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0,
+      "mods": [
+        "damage=7"
+      ]
+    },
+    {
+      "instanceId": "kit:straightSword:guard",
+      "cardId": "defend",
+      "upgraded": false,
+      "equipmentRole": "granted",
+      "kitRole": "guard",
+      "profileId": "weaponGuard",
+      "grantedBy": "straightSword",
+      "grantSource": "from:weapon",
+      "profileReceipt": {
+        "role": "guard",
+        "profileId": "weaponGuard",
+        "pieceId": "straightSword",
+        "base": -6,
+        "rarity": "common",
+        "rarityBonus": 0,
+        "sourceStat": "dexterity",
+        "points": 11,
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "tier": 11,
+        "gainPerTier": 1,
+        "value": 5,
+        "raw": 5,
+        "cap": null
+      },
+      "sourceArmamentId": "straightSword",
+      "smithingLevel": 0,
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0,
+      "mods": [
+        "block=5",
+        "block=+2"
+      ]
+    },
+    {
+      "instanceId": "kit:roundShield:attack",
+      "cardId": "strike",
+      "upgraded": false,
+      "equipmentRole": "granted",
+      "kitRole": "attack",
+      "profileId": "shieldAttack",
+      "grantedBy": "roundShield",
+      "grantSource": "from:weapon",
+      "profileReceipt": {
+        "role": "attack",
+        "profileId": "shieldAttack",
+        "pieceId": "roundShield",
+        "base": 2,
+        "rarity": "common",
+        "rarityBonus": 0,
+        "sourceStat": "strength",
+        "points": 13,
+        "pointsPerTier": 5,
+        "rounding": "floor",
+        "tier": 2,
+        "gainPerTier": 1,
+        "value": 4,
+        "raw": 4,
+        "cap": null
+      },
+      "sourceArmamentId": "roundShield",
+      "smithingLevel": 0,
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0,
+      "mods": [
+        "damage=4"
+      ]
+    },
+    {
+      "instanceId": "kit:roundShield:guard",
+      "cardId": "defend",
+      "upgraded": false,
+      "equipmentRole": "granted",
+      "kitRole": "guard",
+      "profileId": "shieldGuard",
+      "grantedBy": "roundShield",
+      "grantSource": "from:weapon",
+      "profileReceipt": {
+        "role": "guard",
+        "profileId": "shieldGuard",
+        "pieceId": "roundShield",
+        "base": -6,
+        "rarity": "common",
+        "rarityBonus": 0,
+        "sourceStat": "dexterity",
+        "points": 11,
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "tier": 11,
+        "gainPerTier": 1,
+        "value": 5,
+        "raw": 5,
+        "cap": null
+      },
+      "sourceArmamentId": "roundShield",
+      "smithingLevel": 0,
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0,
+      "mods": [
+        "block=5",
+        "block=+2"
+      ]
+    },
+    {
+      "instanceId": "rc4",
+      "cardId": "gorefireSlash",
+      "upgraded": false,
+      "grantSource": "from:class",
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0
+    },
+    {
+      "instanceId": "rc5",
+      "cardId": "brace",
+      "upgraded": false,
+      "grantSource": "from:class"
+    },
+    {
+      "instanceId": "rc1",
+      "cardId": "strike",
+      "upgraded": false,
+      "equipmentRole": "attack",
+      "profileId": "bladeAttack",
+      "equipmentAttackSlotId": "attack:0",
+      "equipmentPlanFingerprint": "attack:0:right:straightSword:strike:bladeAttack|attack:1:right:straightSword:strike:bladeAttack",
+      "sourceHand": "right",
+      "weaponId": "straightSword",
+      "profileReceipt": {
+        "role": "attack",
+        "profileId": "bladeAttack",
+        "pieceId": "straightSword",
+        "base": -6,
+        "rarity": "common",
+        "rarityBonus": 0,
+        "sourceStat": "strength",
+        "points": 13,
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "tier": 13,
+        "gainPerTier": 1,
+        "value": 7,
+        "raw": 7,
+        "cap": null
+      },
+      "sourceArmamentId": "straightSword",
+      "smithingLevel": 0,
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0,
+      "mods": [
+        "damage=7"
+      ]
+    },
+    {
+      "instanceId": "rc2",
+      "cardId": "strike",
+      "upgraded": false,
+      "equipmentRole": "attack",
+      "profileId": "bladeAttack",
+      "equipmentAttackSlotId": "attack:1",
+      "equipmentPlanFingerprint": "attack:0:right:straightSword:strike:bladeAttack|attack:1:right:straightSword:strike:bladeAttack",
+      "sourceHand": "right",
+      "weaponId": "straightSword",
+      "profileReceipt": {
+        "role": "attack",
+        "profileId": "bladeAttack",
+        "pieceId": "straightSword",
+        "base": -6,
+        "rarity": "common",
+        "rarityBonus": 0,
+        "sourceStat": "strength",
+        "points": 13,
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "tier": 13,
+        "gainPerTier": 1,
+        "value": 7,
+        "raw": 7,
+        "cap": null
+      },
+      "sourceArmamentId": "straightSword",
+      "smithingLevel": 0,
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0,
+      "mods": [
+        "damage=7"
+      ]
+    },
+    {
+      "instanceId": "rc3",
+      "cardId": "defend",
+      "upgraded": false,
+      "equipmentRole": "guard",
+      "profileId": "shieldGuard",
+      "profileReceipt": {
+        "role": "guard",
+        "profileId": "shieldGuard",
+        "pieceId": "roundShield",
+        "base": -6,
+        "rarity": "common",
+        "rarityBonus": 0,
+        "sourceStat": "dexterity",
+        "points": 11,
+        "pointsPerTier": 1,
+        "rounding": "floor",
+        "tier": 11,
+        "gainPerTier": 1,
+        "value": 5,
+        "raw": 5,
+        "cap": null
+      },
+      "sourceArmamentId": "roundShield",
+      "smithingLevel": 0,
+      "damageSchool": "physical",
+      "exposureBuildupPerHit": 0,
+      "mods": [
+        "block=5",
+        "block=+2"
+      ]
+    }
+  ]
+}
