@@ -36,6 +36,8 @@ const budget = progressionGradeRules.gradeBudget;
 const GRADE_BLOCK = progressionGradeRules.lessonGradeBlock;
 const GRADE_BLOCK_BUDGET = progressionGradeRules.lessonGradeBlockBudget;
 const GRADE_BLOCK_RANK = progressionGradeRules.lessonGradeBlockRank;
+// The once-per-turn key the grade Block shares across a lesson's grades.
+const GRADE_BLOCK_TURN_KEY = 'grade-block';
 
 function lessonGrade(recipe, rank)
 {
@@ -115,7 +117,7 @@ function lessonGrade(recipe, rank)
             op: 'block',
             target: 'self',
             amount: GRADE_BLOCK,
-            oncePerTurn: 'grade-block',
+            oncePerTurn: GRADE_BLOCK_TURN_KEY,
         });
     }
     if (rank >= 5)
