@@ -2,8 +2,8 @@
   "$note": "Cases for the Weights remove and add rules: entities in, which weights are used and which ids lack a weight.",
   "entities": [
     {
-      "id": "strike",
-      "name": "Strike",
+      "id": "alpha",
+      "name": "Alpha",
       "effects": [
         {
           "op": "damage",
@@ -18,8 +18,8 @@
       ]
     },
     {
-      "id": "guard",
-      "name": "Guard",
+      "id": "beta",
+      "name": "Beta",
       "effects": [
         {
           "op": "block"
@@ -60,22 +60,22 @@
   },
   "used": {
     "effects:damage": [
-      "Strike"
+      "Alpha"
     ],
     "effects:unusedEffect": [],
     "statuses:burn": [
-      "Strike"
+      "Alpha"
     ],
     "statuses:stale": [],
     "keywords:exhaust": [
-      "Strike"
+      "Alpha"
     ],
     "keywords:stale": [],
     "tags:range:melee": [
-      "Strike"
+      "Alpha"
     ],
     "tags:damage:blunt": [
-      "Guard"
+      "Beta"
     ],
     "tags:damage:fire": [],
     "tags:other:thing": []
