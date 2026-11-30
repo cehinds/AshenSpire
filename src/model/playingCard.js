@@ -98,6 +98,7 @@ import {
     IsFinesseHit,
 } from './combatRatings.js';
 import { cardSigilIdentity } from '../content/combatSigils.js';
+import { TriangleCardSigils } from './cardStanceSigils.js';
 import { resolve as resolveTags } from '../content/tags.js';
 import { constantFormulaValue, describeFormula } from './formulas.js';
 import { gameProfileEffectiveAttributes } from './gameProfileGear.js';
@@ -276,7 +277,14 @@ export function CardPresentationSigils(
         ? { gameProfile: registries.gameProfile }
         : null;
     const profile = combatProfileFor(def);
-    const identity = cardSigilIdentity(combatCardType(def), profile);
+    const stanceSubject = presentationRules?.gameProfile
+        ? presentationRules
+        : registries;
+    const identity = TriangleCardSigils(
+        cardSigilIdentity(combatCardType(def), profile),
+        def,
+        stanceSubject,
+    );
     if (
         presentationRules && !SpellTraditionsActive(presentationRules)
         || identity.action !== 'spell' && profile.camp !== 'spell'
