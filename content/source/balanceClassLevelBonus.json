@@ -1,0 +1,14 @@
+{
+  "fromLevel": 3,
+  "amount": 1,
+  "attributeByClass": {
+    "reaver": "strength",
+    "rogue": "dexterity",
+    "starseer": "intelligence",
+    "herald": "wisdom"
+  },
+  "$note": {
+    "fromLevel": "First character level that grants the class bonus in a run without saved level rewards. Every odd level after it grants one too.",
+    "amount": "Points added to the class's attribute at each class bonus level."
+  }
+}
