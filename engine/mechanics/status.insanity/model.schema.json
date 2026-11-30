@@ -5,7 +5,13 @@
       "type": "integer",
       "minimum": 0,
       "default": 0,
-      "description": "Current stacks (a meter status reports its build-up points)."
+      "description": "stack"
+    },
+    "buildup": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "build-up point"
     }
   },
   "required": [],
