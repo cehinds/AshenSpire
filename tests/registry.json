@@ -569,6 +569,40 @@
       },
       "criteria": {}
     },
+    "testsNameNoCards": {
+      "$note": "No test file names a real card by its id, so a Score Studio card edit cannot break a test. Files that still do are listed in the allowlist, which only shrinks; new tests use fixture cards from test JSON.",
+      "check": "testsNameNoCards",
+      "category": "cards",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "legacyCards": "content/source/cards/*.json",
+        "coreCards": "games/ashenspire/packs/core/cards.json",
+        "enemyCards": "games/ashenspire/packs/core/enemyCards.json",
+        "allowlist": "tests/fixtures/card-id-allowlist.json"
+      },
+      "criteria": {
+        "cardConfigs": [
+          "legacyCards",
+          "coreCards",
+          "enemyCards"
+        ],
+        "scanFolders": [
+          "tests/",
+          "docs/tag-model/tools/"
+        ],
+        "extensions": [
+          ".js",
+          ".mjs",
+          ".cjs",
+          ".json",
+          ".csv"
+        ],
+        "skipFiles": [
+          "tests/fixtures/card-id-allowlist.json"
+        ]
+      }
+    },
     "toolsIndexed": {
       "$note": "tools/README.md names every tracked tool and folder, and every name it lists is tracked.",
       "check": "toolsIndexed",
@@ -2366,21 +2400,13 @@
         "every status has a configurable non-negative multiplier": true,
         "registry projection recalculates every fixed-cost attack and both card faces": true,
         "default formulas preserve authored numeric card values and upgrade-only effects": true,
-        "advanced settings deterministically change costs and per-status reductions": false,
         "X-cost attacks use one Action of value per repeated hit": true,
         "DR and PR calculate physical and magical Block from card costs": true,
         "untouched defaults leave every card face’s effects exactly as authored": true,
         "a staff resolves its cards through PR and Ward, a sword through AR/DR and Poise": true,
         "a card-value bonus row accepts a negative bonus, and the card obeys it": true,
         "a malformed status or bonus container is reported by name": true,
-        "a card a staff package deals resolves through the magical formulas": true,
-        "fixed upgrades preserve authored value deltas while advanced settings still retune their base budget": false,
-        "fixed upgrade effect valuation leaves preview and live payment at its authored price": false
-      },
-      "reasons": {
-        "advanced settings deterministically change costs and per-status reductions": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it.",
-        "fixed upgrade effect valuation leaves preview and live payment at its authored price": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it.",
-        "fixed upgrades preserve authored value deltas while advanced settings still retune their base budget": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
+        "a card a staff package deals resolves through the magical formulas": true
       }
     },
     "tests/attack-sources.test.mjs": {
@@ -2531,13 +2557,9 @@
       "tests": {
         "a reaction move with no weight does not change intent DPS": true,
         "locked moves are still excluded from intent DPS": true,
-        "every shipped enemy has a finite intent DPS and self-heal": true,
-        "Gilded Knight keeps its 5.5 intent DPS (thrust 11 at weight 50 of 100)": false
+        "every shipped enemy has a finite intent DPS and self-heal": true
       },
-      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29).",
-      "reasons": {
-        "Gilded Knight keeps its 5.5 intent DPS (thrust 11 at weight 50 of 100)": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
-      }
+      "reason": "Mechanic rule tests are off until they are rewritten around Studio config (owner, 2026-11-29)."
     },
     "tests/balance-runs-check.test.mjs": {
       "category": "content",
@@ -3725,7 +3747,6 @@
         "authored fallback clauses over five words move whole to Information; downsides always show": true,
         "conditionals and status lists are never cut at a comma": true,
         "a face never hides a cost clause": true,
-        "Shared Sacrifice shows what allies pay before its Block payoff": false,
         "stance entry details do not spend the ordinary effect budget": true,
         "full plain reading and Information preserve facts omitted from the face": true,
         "tag riders (Smash, Prone, Entry) and long lists stay off the face; Core faces are 1-3 clauses of at most 5 words": true,
@@ -3740,9 +3761,6 @@
         "every roomy reading stays inside the budget, never names an Inspect cue, and keeps every compact downside": true,
         "a profile that cuts the face below the module defaults also caps the roomy reading": true,
         "every downside the compact face prints survives on the roomy reading, powers with Exhaust included": true
-      },
-      "reasons": {
-        "Shared Sacrifice shows what allies pay before its Block payoff": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
       }
     },
     "tests/card-face-summaries.test.mjs": {
@@ -3975,24 +3993,14 @@
       "$note": "",
       "on": true,
       "tests": {
-        "authored damage plateaus share exactly the displayed mechanic and CP": false,
         "cached projections respect alternate contexts and mutations to a supplied neutral baseline": true,
         "bound registries reuse their own neutral class reference and canonical contexts match the default renderer": true,
         "custom bound profiles retain their own renderer values and raw registries keep the original partial-context fallback": true,
         "edited costs remain authoritative with disabled resources and a conflicting profile resource variant": true,
         "identical full inputs reuse the frozen final projection while source and context changes invalidate it": true,
         "configured and legacy fallback projections own nested metadata without freezing or aliasing their source": true,
-        "configured Evade counts and element packet channels preserve canonical mechanic units": false,
         "the shipped classic bundle initializes shared projection lazily without captured undefined imports": true,
-        "default projection equals the actual static token reader in the injected reference run": true,
-        "rebalancing fixed costs/rarity changes actual displayed damage when CP changes": false,
-        "conditional/charge expected values retain reliability and barrier stacks retain their units": false
-      },
-      "reasons": {
-        "authored damage plateaus share exactly the displayed mechanic and CP": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it.",
-        "conditional/charge expected values retain reliability and barrier stacks retain their units": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it.",
-        "configured Evade counts and element packet channels preserve canonical mechanic units": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it.",
-        "rebalancing fixed costs/rarity changes actual displayed damage when CP changes": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
+        "default projection equals the actual static token reader in the injected reference run": true
       }
     },
     "tests/card-modal-tags.test.mjs": {
@@ -4044,7 +4052,6 @@
         "solo round reactions preview against the pending offer attacker": true,
         "a non-counter Ward damage effect is shown, and reads as Poise when Ward is off": true,
         "repeated same-kind effects add up into one figure": true,
-        "a card with conditional branches uses its own text, so the other branch is never mistaken for the figure": false,
         "a card with an effect that has no number falls back to its own text, never an empty row": true,
         "every ${name} card gets a non-empty tile effect": true,
         "with a condition reader only the branch that holds is summarized; without one the card text states both": true,
@@ -4057,9 +4064,6 @@
         "a host textOnly preview makes the tile read the card text, never the authored numbers": true,
         "unequal multi-hit damage shows the total with each hit; equal hits keep \"N x hits\"": true,
         "a split spell defense marks only the share whose own number changed": true
-      },
-      "reasons": {
-        "a card with conditional branches uses its own text, so the other branch is never mistaken for the figure": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
       }
     },
     "tests/card-plain-text.test.mjs": {
@@ -4425,17 +4429,9 @@
       "$note": "",
       "on": true,
       "tests": {
-        "rolled damage upgrades cross authored rounding plateaus below a controlled mechanical ceiling": false,
         "shipped signature upgrade menus obey current combined caps and keep effective mechanics": true,
-        "Block upgrades cross authored rounding plateaus and retain their mechanical ceiling and Improved stack": false,
         "numeric ceilings include conditional damage and pending charges rather than only the first plain effect": true,
-        "the doubled printed-damage guard still applies when the effective tier has no numeric ceiling": true,
-        "hits and area-to-single upgrades obey the same mechanical cap, and rounded area downgrades are absent": false
-      },
-      "reasons": {
-        "Block upgrades cross authored rounding plateaus and retain their mechanical ceiling and Improved stack": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it.",
-        "hits and area-to-single upgrades obey the same mechanical cap, and rounded area downgrades are absent": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it.",
-        "rolled damage upgrades cross authored rounding plateaus below a controlled mechanical ceiling": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
+        "the doubled printed-damage guard still applies when the effective tier has no numeric ceiling": true
       }
     },
     "tests/card-upgrade-mechanics-offers.test.mjs": {
@@ -4540,13 +4536,11 @@
       "tests": {
         "Flick -> Momentum keeps its 1 damage and adds the growth, with no \"→ 0\" row": false,
         "Brace -> Momentum keeps its 1 guard and adds the growth, with no \"→ 0\" row": false,
-        "a run-scoped ramp upgrade shows the base without the plays-ever growth": true,
-        "a numeric upgrade on an already ramped (Honed) card shows the base change": false
+        "a run-scoped ramp upgrade shows the base without the plays-ever growth": true
       },
       "reasons": {
         "Flick -> Momentum keeps its 1 damage and adds the growth, with no \"→ 0\" row": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "Brace -> Momentum keeps its 1 guard and adds the growth, with no \"→ 0\" row": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "a numeric upgrade on an already ramped (Honed) card shows the base change": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
+        "Brace -> Momentum keeps its 1 guard and adds the growth, with no \"→ 0\" row": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
     "tests/card-upgrade-rarity-options.test.mjs": {
@@ -5091,11 +5085,7 @@
       "on": true,
       "tests": {
         "all 28 pre-Codex weapon packages retain their complete authored identity": true,
-        "the 33 new defaults use only existing weapon-art identities or the existing Quickstep exception": true,
-        "all 395 legacy cards keep their resolved Mana categories and base and upgrade prices": false
-      },
-      "reasons": {
-        "all 395 legacy cards keep their resolved Mana categories and base and upgrade prices": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
+        "the 33 new defaults use only existing weapon-art identities or the existing Quickstep exception": true
       }
     },
     "tests/codex-smash-pricing.test.mjs": {
@@ -5103,14 +5093,10 @@
       "$note": "",
       "on": true,
       "tests": {
-        "Codex Smashes keep a supported cost, an agreed face cost and one damage effect": true,
+        "Codex Smashes keep an agreed face cost and one damage effect": true,
         "Codex Smashes break their damage in Block only while the break bonus is on": true,
-        "Codex Smashes pay one Stamina more than the matching Attack damage tier": false,
         "every Codex deck and phase reserve stays affordable with optional modules disabled": true,
         "Core projects the repriced Smash costs and damage into real enemy moves": true
-      },
-      "reasons": {
-        "Codex Smashes pay one Stamina more than the matching Attack damage tier": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
       }
     },
     "tests/collect-feature-previews.test.mjs": {
@@ -10927,15 +10913,11 @@
         "an act-1 minion has 0, 1 and 2 level moves on floors 2, 5 and 8": true,
         "a boss has two level moves": true,
         "picks are deterministic per seed and follow the instance": true,
-        "level moves cost 2 SP and show under the card name": false,
         "an enemy chooses and resolves a level move, and the registry definition is unchanged": true,
         "a mid-fight save and restore keeps the level moves and plays on the same": true,
         "a restored fight with a malformed level move is refused": true,
         "an older snapshot without enemyLevelScaling gets no level moves": true,
         "a stale list in a profile without enemyLevelScaling is ignored": true
-      },
-      "reasons": {
-        "level moves cost 2 SP and show under the card name": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
       }
     },
     "tests/enemy-level-cards.test.mjs": {
@@ -11247,11 +11229,7 @@
         "a charging move is the one active card and shows its preview, delay and charge state": true,
         "a locked move says when it unlocks, and an unlocked one is not locked": true,
         "a staggered preview leaves no card active": true,
-        "a status move names the status and the pile it targets": true,
-        "move cards print the authored enemy numbers": false
-      },
-      "reasons": {
-        "move cards print the authored enemy numbers": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
+        "a status move names the status and the pile it targets": true
       }
     },
     "tests/engine-export.test.mjs": {
@@ -12080,11 +12058,7 @@
       "tests": {
         "Poise., Entry: ...": true,
         "no Core card face or plain text has a period followed by a comma": true,
-        "Sundering Art reads the Smash rule then the Entry grant with a single comma": true,
-        "Counter face still reads as separate clean lines": false
-      },
-      "reasons": {
-        "Counter face still reads as separate clean lines": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
+        "Sundering Art reads the Smash rule then the Entry grant with a single comma": true
       }
     },
     "tests/fixcore-caster-range.test.mjs": {
@@ -16258,7 +16232,7 @@
         "Precision loses 3 per owner turn start (5 -> 2 -> 0, 2 -> 0), floored at 0, once per turn, not at turn end": true,
         "Persistent Precision stacks are exempt from decay": true,
         "current cards no longer print or grant the retired Precision effect": true,
-        "Guiding Whisper prints and grants its regeneration buff, clears Weak, and shows the actual badge value": true,
+        "each self-Regen card prints and grants its authored Regen, and the badge shows it": true,
         "hit chances: Reaver vs wanderingSoldier both ways, fellWarden and glassRegent vs the player (no longer 95% everywhere)": true,
         "legacy (default contentBundle, no Core 2 profile) is unchanged: linear Precision, old Evasion, no Precision decay": true,
         "the receipt itemises the stat mix one stat per line and the lines sum to the total": true
@@ -19953,11 +19927,7 @@
       "tests": {
         "defense uses school shares independently of damage routing and preserves odd totals": true,
         "the block guard splits the modified total once and refills Ward; the part past a full pool becomes Barrier stacks": true,
-        "upcast protection keeps its stack total and the faces read Gain N Poise": false,
         "expanded block opcode faces and allied gains use defense shares; legacy faces retain Block": true
-      },
-      "reasons": {
-        "upcast protection keeps its stack total and the faces read Gain N Poise": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
       }
     },
     "tests/spell-reward-policy.test.mjs": {
@@ -20800,16 +20770,12 @@
         "all 900 rank variants enforce actual mechanical ceilings and report any infeasible rank or upgrade": true,
         "all base and authored upgrade text uses bound tokens, including literal Counter counts": true,
         "editing a subclass card rebases its signature upgrade on the current effects without overwriting custom text": true,
-        "charge and conditional projections are priced, and spending an enemy status is not rewarded as cleansing": false,
         "all 180 cards preview and resolve through the actual combat dispatcher": true,
         "every first authored upgrade is offered and produces a legal, effective commit; later menus contain actual options": true,
         "an authored signature upgrade from each subclass previews and resolves in combat": true,
         "Reservoir charges expire at the next turn and the catalog promises retention rather than invented Mana banking": true,
         "default-rank generation keeps real authored upgrade headroom on the nearest rounded CP plateau": true,
         "custom weight edits reach generated measurements and truthfully report infeasible targets": true
-      },
-      "reasons": {
-        "charge and conditional projections are priced, and spending an enemy status is not rewarded as cleansing": "Card value: Score Studio owns this number (tests/disabled/card-value-tests.json). Off until a data-driven test replaces it."
       }
     },
     "tests/subclass-catalog-export.test.mjs": {
@@ -22948,7 +22914,6 @@
         "Momentum: an upgraded Flick adds 1 per earlier play this fight, and the tag arrives with the upgrade": false,
         "Momentum: Brace+ ramps Block by 1 per play": true,
         "Honed: playsEver 3 adds 3 on the first play of a fight and 1 more on the second": false,
-        "plain upgrades raise the numbers: Pebble Throw 2 to 4, Quick Guard 3 to 5, Whetstone Nick 2 to 3": false,
         "a card face reads the ramp as plain words": false,
         "the tag rail names Momentum and Honed once and adds no classification words": true,
         "playsEver is a saved, validated deck field": true,
@@ -22957,8 +22922,7 @@
       "reasons": {
         "Momentum: an upgraded Flick adds 1 per earlier play this fight, and the tag arrives with the upgrade": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
         "Honed: playsEver 3 adds 3 on the first play of a fight and 1 more on the second": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "a card face reads the ramp as plain words": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "plain upgrades raise the numbers: Pebble Throw 2 to 4, Quick Guard 3 to 5, Whetstone Nick 2 to 3": "Owner pending: the card upgrade changes nothing until set in Score Studio (tests/disabled/card-value-tests.json)."
+        "a card face reads the ramp as plain words": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
     "tools/bundle.test.mjs": {

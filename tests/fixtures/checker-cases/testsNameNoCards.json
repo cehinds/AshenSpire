@@ -1,0 +1,85 @@
+[
+  {
+    "name": "testsNameNoCards passes a file naming only its allowlisted card",
+    "check": "testsNameNoCards",
+    "configs": {
+      "cards": "tests/fixtures/checkers/cardIds/cards.json",
+      "allowlist": "tests/fixtures/checkers/cardIds/allowlist.json"
+    },
+    "criteria": {
+      "cardConfigs": [
+        "cards"
+      ],
+      "extensions": [
+        ".mjs"
+      ],
+      "trackedFiles": [
+        "tests/fixtures/checkers/cardIds/names-a-card.mjs",
+        "tests/fixtures/checkers/cardIds/names-no-card.mjs"
+      ]
+    },
+    "failing": []
+  },
+  {
+    "name": "testsNameNoCards reports a file naming a card the allowlist does not hold",
+    "check": "testsNameNoCards",
+    "configs": {
+      "cards": "tests/fixtures/checkers/cardIds/cards.json",
+      "allowlist": "tests/fixtures/checkers/cardIds/allowlist.json"
+    },
+    "patches": {
+      "allowlist": {
+        "files": {
+          "tests/fixtures/checkers/cardIds/names-a-card.mjs": []
+        }
+      }
+    },
+    "criteria": {
+      "cardConfigs": [
+        "cards"
+      ],
+      "extensions": [
+        ".mjs"
+      ],
+      "trackedFiles": [
+        "tests/fixtures/checkers/cardIds/names-a-card.mjs",
+        "tests/fixtures/checkers/cardIds/names-no-card.mjs"
+      ]
+    },
+    "failing": [
+      "tests/fixtures/checkers/cardIds/names-a-card.mjs"
+    ]
+  },
+  {
+    "name": "testsNameNoCards reports an allowlisted card the file no longer names",
+    "check": "testsNameNoCards",
+    "configs": {
+      "cards": "tests/fixtures/checkers/cardIds/cards.json",
+      "allowlist": "tests/fixtures/checkers/cardIds/allowlist.json"
+    },
+    "patches": {
+      "allowlist": {
+        "files": {
+          "tests/fixtures/checkers/cardIds/names-no-card.mjs": [
+            "fixture.otherCard"
+          ]
+        }
+      }
+    },
+    "criteria": {
+      "cardConfigs": [
+        "cards"
+      ],
+      "extensions": [
+        ".mjs"
+      ],
+      "trackedFiles": [
+        "tests/fixtures/checkers/cardIds/names-a-card.mjs",
+        "tests/fixtures/checkers/cardIds/names-no-card.mjs"
+      ]
+    },
+    "failing": [
+      "allowlist › tests/fixtures/checkers/cardIds/names-no-card.mjs"
+    ]
+  }
+]
