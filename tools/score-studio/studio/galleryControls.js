@@ -8,7 +8,7 @@ import {
     MenuMarkup,
 } from './menus.js';
 import { StudioText } from '../studioText.js';
-import { DomEvent } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 
 const OPEN_DIALOG_SELECTOR = 'dialog[open]';
 const BUTTON_TYPE = 'button';
@@ -94,7 +94,6 @@ function balanceButton(controls)
     button.className = GalleryClass.quickAction;
     button.textContent = StudioText(GalleryText.rebalance);
     button.title = StudioText(controls.balanceTipKey);
-    button.addEventListener(DomEvent.Click, () => quickBalance(controls));
     return button;
 }
 
@@ -112,7 +111,7 @@ function caretButton(controls)
     return caret;
 }
 
-function caretPanel(controls, caret)
+function caretPanel(controls)
 {
     const options = document.createElement(ElementTag.div);
     options.id = controls.caretMenuId;
@@ -120,11 +119,13 @@ function caretPanel(controls, caret)
     options.setAttribute(MenuMarkup.roleAttribute, MenuMarkup.menuRole);
     options.hidden = true;
     const rename = MenuItemButton(controls.renameButtonId, StudioText(controls.renameKey));
-    rename.addEventListener(DomEvent.Click, () => quickRename(controls, caret));
     const rebalance = MenuItemButton(null, StudioText(GalleryText.rebalanceItem));
-    rebalance.addEventListener(DomEvent.Click, () => quickBalance(controls));
     options.append(rebalance, rename);
-    return options;
+    return {
+        options,
+        rename,
+        rebalance,
+    };
 }
 
 // The button goes in the row first, then into its split beside the caret menu.
@@ -139,8 +140,23 @@ function addBalanceSplit(row, controls)
     const menu = document.createElement(ElementTag.div);
     menu.className = MenuMarkup.menuClass;
     const caret = caretButton(controls);
-    menu.append(caret, caretPanel(controls, caret));
+    const panel = caretPanel(controls);
+    menu.append(caret, panel.options);
     split.append(menu);
+    return {
+        balance: button,
+        caret,
+        rename: panel.rename,
+        rebalance: panel.rebalance,
+    };
+}
+
+function galleryActions(controls, caret)
+{
+    return {
+        quickBalance: () => quickBalance(controls),
+        quickRename: () => quickRename(controls, caret),
+    };
 }
 
 function buildGallery(controls)
@@ -148,7 +164,8 @@ function buildGallery(controls)
     const row = document.querySelector(controls.rowSelector);
     row.classList.add(GalleryClass.compactRow);
     addDeckField(controls);
-    addBalanceSplit(row, controls);
+    const targets = addBalanceSplit(row, controls);
+    BindControls(galleryTable.bindings, galleryActions(controls, targets.caret), { targets });
     row.append(document.getElementById(controls.filtersButtonId));
 }
 
