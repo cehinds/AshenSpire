@@ -18,6 +18,7 @@ const SOURCE_KEYS = [
     'keySuggest',
     'events',
     'methods',
+    'defaultFrom',
 ];
 
 function fieldSources(fields)
