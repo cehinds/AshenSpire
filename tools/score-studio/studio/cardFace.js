@@ -12,11 +12,13 @@ import {
     studioRegistries,
 } from './studioCore.js';
 import { RomanFor } from './naming.js';
-import { ProjectEditedCard } from './cardText.js';
+import {
+    CardOwnRulesFor,
+    ProjectEditedCard,
+} from './cardText.js';
 import {
     LIVE_ID_PREFIX,
     LiveCardIdFor,
-    RefContextFor,
     ScoreCardEntry,
 } from './cardModel.js';
 import { MatchingCustomLayers } from './artLayers.js';
@@ -133,13 +135,13 @@ function cardFaceErrorHtml(def, error)
 }
 
 // The card under its live id (so edits reach the face), projected the way the game projects it.
+// It reads the card's own numbers, the same ones the amount box shows.
 function renderCardFace(
     def,
     liveId,
     container,
 )
 {
-    const { run } = RefContextFor(def);
     const liveDef = studioCardOverrides.get(liveId) || def;
     const definition = liveId === def.id
         ? liveDef
@@ -148,7 +150,7 @@ function renderCardFace(
         inspection: false,
         level: CARD_FACE_LEVEL,
         definition,
-        rules: run,
+        rules: CardOwnRulesFor(def),
         showArt: true,
     };
     const face = renderCard(
