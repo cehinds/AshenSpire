@@ -162,7 +162,7 @@ export class OpenFileStore
         return { saved: false, refused: error.message };
     }
 
-    /** { saved, refused }: refused holds the server's words when the file changed on disk. */
+    /** { saved, refused, rebuildError }: refused holds the server's words when the file changed. */
     async SaveNow()
     {
         if (!this.dirty)
@@ -177,9 +177,10 @@ export class OpenFileStore
             this.indent,
         );
         const creating = Boolean(this.isNew);
+        let saveResult = null;
         try
         {
-            await this.api.SaveFile(
+            saveResult = await this.api.SaveFile(
                 this.path,
                 text,
                 this.text,
@@ -199,6 +200,11 @@ export class OpenFileStore
         this.savedShape = shape;
         this.Refresh();
         this.onChange();
-        return { saved: true, refused: null };
+        // The file is saved even when the game's generated copy could not be rebuilt.
+        return {
+            saved: true,
+            refused: null,
+            rebuildError: saveResult?.rebuildError ?? null,
+        };
     }
 }
