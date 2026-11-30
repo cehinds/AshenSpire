@@ -230,6 +230,16 @@ export function PierceBlockIgnored(
 export { configuredCombat, configuredModule };
 // configuredStance / mirroredStance / armsAsCoreCounter live in the model layer (profileStance.js) so the card inspector shares them.
 export { mirroredStance, configuredStance, armsAsCoreCounter, isSpellCounter };
+// Under the triangle a stance receipt names the new row's tag, or null to clear the old one.
+function stanceTagReceipt(ctx, entity)
+{
+    if (!TriangleRules(ctx))
+    {
+        return {};
+    }
+    return { tag: entity.combatStance.tag ?? null };
+}
+
 // Under the triangle the held row keeps the tag its old maneuver became (triangle.tags).
 function stanceTagField(carrier, ctx)
 {
@@ -292,6 +302,7 @@ export function setProfileStance(ctx, entity, carrier)
     ctx.emit?.('combatStanceChanged', {
         targetId: entity.id,
         maneuver: entity.combatStance.maneuver,
+        ...stanceTagReceipt(ctx, entity),
         ...(carrier?.stanceFromEffect ? { cardInstanceId: carrier.instanceId } : {}),
     });
     if (entering && entity.combatStance.maneuver !== 'neutral')
@@ -1423,7 +1434,8 @@ function profileDamageReceiptCore(
             smashRule,
             weaponPoiseRules,
             attacking,
-            defending,
+            // The pipeline's stance Poise gate reads the tag (Counter, Prepared) under the triangle.
+            defending: defenseBenefit,
             evaded,
             flatReturn,
             incoming,

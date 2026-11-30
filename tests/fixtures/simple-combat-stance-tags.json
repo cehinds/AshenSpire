@@ -86,5 +86,36 @@
       }
     },
     "bonus": 2
+  },
+  "poiseCase": {
+    "$note": "Weapon-Poise mitigation reads the Counter tag: a Strike into a Counter-tagged row with 100 Poise and no Block matches the old Counter stance.",
+    "card": "strike",
+    "base": 20,
+    "poise": 100
+  },
+  "preparedCase": {
+    "$note": "A Prepared-tagged triangle row is the Prepared stance for spell costs and the Focus discount.",
+    "card": "warcry"
+  },
+  "receiptCase": {
+    "$note": "Playback copies a stance receipt's tag and clears it on null.",
+    "held": {
+      "maneuver": "defend",
+      "camp": "physical",
+      "range": "melee",
+      "tag": "counter"
+    },
+    "tagged": {
+      "type": "combatStanceChanged",
+      "targetId": "player",
+      "maneuver": "attack",
+      "tag": "sweep"
+    },
+    "cleared": {
+      "type": "combatStanceChanged",
+      "targetId": "player",
+      "maneuver": "skill",
+      "tag": null
+    }
   }
 }

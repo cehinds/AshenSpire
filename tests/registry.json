@@ -19846,7 +19846,10 @@
         "2b: a hit on a Counter-tagged defender reports the counter row for its return": true,
         "2b: on the shipped Core triangle a Counter card arms and returns a hit": true,
         "2b: stance breaks read the Counter tag, not the Defend stance it plays": true,
-        "2b: casting gear still reads a Prepared-tagged triangle row": true
+        "2b: casting gear still reads a Prepared-tagged triangle row": true,
+        "2b: weapon-Poise mitigation reads the Counter tag like the old Counter stance": true,
+        "2b: a Prepared-tagged row counts as the Prepared stance for spell costs": true,
+        "2b: playback copies the stance tag and clears it on null": true
       }
     },
     "tests/simple-combat-stance-triangle.test.mjs": {

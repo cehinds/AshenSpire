@@ -11,6 +11,8 @@ import { configuredStance } from '../src/model/profileStance.js';
 import { dispatch } from '../src/engine/combat.js';
 import { BreakStanceOnHit } from '../src/engine/combatMatchups.js';
 import { stanceRatingBonus } from '../src/model/stanceRules.js';
+import { inPreparedStance } from '../src/model/focusMana.js';
+import { applyCombatDisplayReceipt } from '../src/ui/models/CombatDisplayReceiptModel.js';
 import { SimpleCombatRegistries, SimpleCombatFight } from './helpers/simple-combat.mjs';
 
 const PROBE = JSON.parse(
@@ -224,4 +226,45 @@ test('2b: casting gear still reads a Prepared-tagged triangle row', () =>
     combatExpansionVersion: 2,
   };
   assert.ok(stanceRatingBonus(subject, unit, gear.rating) >= gear.bonus, gear.$note);
+});
+
+test('2b: weapon-Poise mitigation reads the Counter tag like the old Counter stance', () =>
+{
+  const probe = PROBE.poiseCase;
+  const hit = (fight) =>
+  {
+    const target = {
+      ...fight.enemies[0],
+      block: 0,
+      persistentPoise: { value: probe.poise, max: probe.poise },
+      combatStance: unitAfter(fight, PROBE.counterCard).combatStance,
+    };
+    const strike = card(fight, probe.card);
+    const receipt = profileDamageReceipt(fight, fight.player, target, probe.base, strike);
+    return [receipt.hpLoss, receipt.poiseMitigated];
+  };
+  const triangle = hit(fightFor());
+  assert.deepEqual(triangle, hit(fightFor(PROBE.maneuversOverride)), probe.$note);
+});
+
+test('2b: a Prepared-tagged row counts as the Prepared stance for spell costs', () =>
+{
+  const fight = fightFor();
+  const unit = unitAfter(fight, PROBE.preparedCase.card);
+  assert.equal(inPreparedStance(unit, fight), true, PROBE.preparedCase.$note);
+  assert.equal(inPreparedStance(unit), false, 'without the fight the triangle row is not read');
+});
+
+test('2b: playback copies the stance tag and clears it on null', () =>
+{
+  const probe = PROBE.receiptCase;
+  const entities = {
+    player: {
+      combatStance: { ...probe.held },
+    },
+  };
+  applyCombatDisplayReceipt(entities, probe.tagged);
+  assert.equal(entities.player.combatStance.tag, probe.tagged.tag);
+  applyCombatDisplayReceipt(entities, probe.cleared);
+  assert.equal(entities.player.combatStance.tag, undefined, probe.$note);
 });

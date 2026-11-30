@@ -1101,7 +1101,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     // glyphs shows, so nothing is removed, re-created or refitted for it.
     // W25-F: a caster's second stance icon: the elemental flux (or the plain magic mark),
     // from the display state so it moves with the paced beats.
-    const fluxView = PlayerFluxView(ElementFluxRules(combat), dv(combat.player), inPreparedStance(dv(combat.player)));
+    const fluxView = PlayerFluxView(ElementFluxRules(combat), dv(combat.player), inPreparedStance(dv(combat.player), combat));
     if (previous)
     {
       setPlayerActionManeuver(previous, profile, stance);
