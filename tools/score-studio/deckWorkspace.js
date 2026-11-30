@@ -355,7 +355,7 @@ class DeckWorkspace
         row.type = ElementTag.button;
         row.title = StudioText(TextKey.newDeckTip);
         row.dataset[data.newDeck] = '';
-        row.addEventListener(DomEventName.click, () => this.#createDeck());
+        row.addEventListener(DomEventName.click, () => this.#startNewDeck());
         return row;
     }
 
@@ -530,6 +530,24 @@ class DeckWorkspace
                 copy: copy?.name,
             },
         ));
+    }
+
+    // The File > New deck dialog when the page gives one; else a blank deck as before.
+    #startNewDeck()
+    {
+        if (this.#ctx.newDeck)
+        {
+            this.#ctx.newDeck();
+            return;
+        }
+        this.#createDeck();
+    }
+
+    /** Adds a deck made by the File menu ({ deck, customDecks }) and opens it. */
+    adoptDeck(created)
+    {
+        this.#commit(created.customDecks);
+        this.open(created.deck.id);
     }
 
     #createDeck()
