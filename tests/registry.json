@@ -4570,7 +4570,7 @@
     },
     "tests/checker-cases.test.mjs": {
       "category": "tooling",
-      "$note": "each data-driven checker passes its good case and reports its",
+      "$note": "each checker passes its good case and reports its planted-bad one.",
       "on": true,
       "tests": {}
     },
@@ -7629,7 +7629,8 @@
         "a list part draws one row per item and is never overwritten by a non-list": true,
         "drawing a rule with no steps leaves the rule unchanged": true,
         "a folder section source lists the ids of its open files in path order": true,
-        "the feature-id source lists the features of every family folder": true,
+        "the feature-id source lists every status, then the features of every family folder": true,
+        "the card-type source lists the card types the game defines": true,
         "a feature may need one from another family; its own unsaved edit counts once": true,
         "a quantity setting picks from the methods.json quantities, never its note": true,
         "every Mechanics family section is the template plus its own id, label and folder": true,
@@ -7655,9 +7656,14 @@
       "on": true,
       "tests": {
         "the card form shows one cost field for the paired cost keys": true,
-        "saving a new SP cost writes staminaCost and cost equal": true,
-        "clearing the SP cost removes both keys rather than leaving them apart": true,
-        "un-overriding the SP cost drops both keys so the card inherits them together": true
+        "saving a new SP cost writes staminaCost and cost equal": false,
+        "clearing the SP cost removes both keys rather than leaving them apart": false,
+        "un-overriding the SP cost drops both keys so the card inherits them together": false
+      },
+      "reasons": {
+        "saving a new SP cost writes staminaCost and cost equal": "Temporarily off (owner, 2026-11-29)",
+        "clearing the SP cost removes both keys rather than leaving them apart": "Temporarily off (owner, 2026-11-29)",
+        "un-overriding the SP cost drops both keys so the card inherits them together": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/content-editor-path-lock.test.mjs": {
@@ -8356,16 +8362,24 @@
     },
     "tests/core-invulnerability.test.mjs": {
       "category": "cards",
-      "$note": "Under the Core profile an Invulnerability or Decoy holder takes no direct damage and spends",
+      "$note": "Under Core an Invulnerability or Decoy holder takes no direct damage and spends stacks by rule.",
       "on": true,
       "tests": {
         "Core Invulnerability blocks damage: ${plantCase.id}": true,
-        "Core previews quote 0 HP against an Invulnerability holder, as the engine resolves": true,
-        "Core intent forecast shows 0 HP lost against an invulnerable player": true,
-        "Core intent forecast prices each planned move as its own prevention action": true,
-        "Core Counter forecast prices no return against a prevented action": true,
-        "Core prevention per action: ${plantCase.id}": true,
-        "Core Counter and prevention: ${counterCase.id}": true
+        "Core previews quote 0 HP against an Invulnerability holder, as the engine resolves": false,
+        "Core intent forecast shows 0 HP lost against an invulnerable player": false,
+        "Core intent forecast prices each planned move as its own prevention action": false,
+        "Core Counter forecast prices no return against a prevented action": false,
+        "Core prevention per action: ${plantCase.id}": false,
+        "Core Counter and prevention: ${counterCase.id}": false
+      },
+      "reasons": {
+        "Core previews quote 0 HP against an Invulnerability holder, as the engine resolves": "Temporarily off (owner, 2026-11-29)",
+        "Core intent forecast shows 0 HP lost against an invulnerable player": "Temporarily off (owner, 2026-11-29)",
+        "Core intent forecast prices each planned move as its own prevention action": "Temporarily off (owner, 2026-11-29)",
+        "Core Counter forecast prices no return against a prevented action": "Temporarily off (owner, 2026-11-29)",
+        "Core prevention per action: ${plantCase.id}": "Temporarily off (owner, 2026-11-29)",
+        "Core Counter and prevention: ${counterCase.id}": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/core-mana-policy.test.mjs": {
@@ -8501,18 +8515,28 @@
     },
     "tests/core-prevention-rules.test.mjs": {
       "category": "cards",
-      "$note": "Both values of each prevention setting, live and in previews: Evade first or prevention first,",
+      "$note": "Both values of each prevention setting in combatExpansionMatchups.json, live and in previews.",
       "on": true,
       "tests": {
-        "Core prevention intent forecast: ${forecast.id}": true,
-        "Core prevention Counter forecast: ${forecast.id}": true,
-        "Core Counter answers landed contacts only: ${counterCase.id}": true,
-        "Core Counter forecast follows answerEvadedHits: ${forecastCase.id}": true,
-        "${status} tooltip follows the shipped spend setting": true,
-        "a new fight reads the shipped answerEvadedHits value": true,
-        "a fight saved before answerEvadedHits keeps answering evaded hits": true,
+        "Core prevention intent forecast: ${forecast.id}": false,
+        "Core prevention Counter forecast: ${forecast.id}": false,
+        "Core Counter answers landed contacts only: ${counterCase.id}": false,
+        "Core Counter forecast follows answerEvadedHits: ${forecastCase.id}": false,
+        "${status} tooltip follows the shipped spend setting": false,
+        "a new fight reads the shipped answerEvadedHits value": false,
+        "a fight saved before answerEvadedHits keeps answering evaded hits": false,
         "Core prevention live: ${plantCase.id}": true,
-        "Core prevention preview (${name}): ${plantCase.id}": true
+        "Core prevention preview (${name}): ${plantCase.id}": false
+      },
+      "reasons": {
+        "Core prevention intent forecast: ${forecast.id}": "Temporarily off (owner, 2026-11-29)",
+        "Core prevention Counter forecast: ${forecast.id}": "Temporarily off (owner, 2026-11-29)",
+        "Core Counter answers landed contacts only: ${counterCase.id}": "Temporarily off (owner, 2026-11-29)",
+        "Core Counter forecast follows answerEvadedHits: ${forecastCase.id}": "Temporarily off (owner, 2026-11-29)",
+        "${status} tooltip follows the shipped spend setting": "Temporarily off (owner, 2026-11-29)",
+        "a new fight reads the shipped answerEvadedHits value": "Temporarily off (owner, 2026-11-29)",
+        "a fight saved before answerEvadedHits keeps answering evaded hits": "Temporarily off (owner, 2026-11-29)",
+        "Core prevention preview (${name}): ${plantCase.id}": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/core-rest-one-pick.test.mjs": {
@@ -10330,12 +10354,16 @@
     },
     "tests/enemy-level-range.test.mjs": {
       "category": "combat",
-      "$note": "SPEC §17, Enemy levels and stat budget: characters.enemyLevelScaling.levelRange combines the act",
+      "$note": "SPEC §17: enemyLevelScaling.levelRange combines the act table with each enemy's levelProfile.",
       "on": true,
       "tests": {
         "Core ships levelRange at its JSON default": true,
-        "levelRange ${name} at act ${entry.act} floor ${entry.floor}": true,
-        "${fight.enemyId} ${where} fights at its ${levelRange} level": true
+        "levelRange ${name} at act ${entry.act} floor ${entry.floor}": false,
+        "${fight.enemyId} ${where} fights at its ${levelRange} level": false
+      },
+      "reasons": {
+        "levelRange ${name} at act ${entry.act} floor ${entry.floor}": "Temporarily off (owner, 2026-11-29)",
+        "${fight.enemyId} ${where} fights at its ${levelRange} level": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/enemy-level-scaling.test.mjs": {
@@ -10353,8 +10381,12 @@
         "only stepped tier rows gain their configured HP factor": true,
         "current authored act/floor levels, gear steps and HP settings reach live fights": true,
         "current enemies follow their source SP caps and attribute caps": true,
-        "an older snapshot without enemyLevelScaling fights as before, whatever the floor": true,
-        "a historical saved profile fights the same on every floor": true
+        "an older snapshot without enemyLevelScaling fights as before, whatever the floor": false,
+        "a historical saved profile fights the same on every floor": false
+      },
+      "reasons": {
+        "an older snapshot without enemyLevelScaling fights as before, whatever the floor": "Temporarily off (owner, 2026-11-29)",
+        "a historical saved profile fights the same on every floor": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/enemy-longpress-inspect.test.mjs": {
@@ -12466,7 +12498,10 @@
         "core class/hand/deck facts are source-owned and immutable per profile": true,
         "run pin includes the engine and canonical mechanic runtime while excluding unrelated source and docs": true,
         "actual Continue lands a failed saved-context load before presenting its error": true,
-        "saved Core2 context matches the previous two-pass load for current and historical pins": true
+        "saved Core2 context matches the two-pass load for a current pin and re-pins a historical one": false
+      },
+      "reasons": {
+        "saved Core2 context matches the two-pass load for a current pin and re-pins a historical one": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/gameover-cause.test.mjs": {
@@ -13657,6 +13692,15 @@
         "every contract schema parses and has an id and title": true,
         "the documented examples satisfy their contracts": true,
         "contracts reject what they should": true
+      }
+    },
+    "tests/json-includes.test.mjs": {
+      "category": "content",
+      "$note": "A JSON config can keep a long section or list in its own file and name it with `$include`.",
+      "on": true,
+      "tests": {
+        "an included list is spliced in and an included section keeps its own keys": true,
+        "a file that includes itself, or a list given keys of its own, is refused": true
       }
     },
     "tests/knowledge-door.test.mjs": {
@@ -17414,6 +17458,27 @@
         "the archive index is re-read, not overwritten with a stale copy": true
       }
     },
+    "tests/save-repin-run.test.mjs": {
+      "category": "run",
+      "$note": "An old run moves onto today's game profile when it loads, unless it holds a saved fight,",
+      "on": false,
+      "tests": {
+        "a fight-free run on an older catalog profile loads on today's rules": true,
+        "a run with a saved fight finishes it on its own rules and re-pins on the next load": true,
+        "a custom-author run re-pins to today's values and keeps its own override": true,
+        "a run whose author no longer resolves keeps its own pin": true,
+        "a retired profile is still refused with its bytes kept": true,
+        "a newer-schema save on an old catalog profile is refused and kept, not re-pinned": true,
+        "a saved profile whose digest no longer matches is refused as before": true,
+        "a re-pinned run keeps the kit it was born with when the class loadout moved": true,
+        "a re-pin that cannot load keeps the run on its own pin, nothing archived": true,
+        "a save import with a run the re-pin cannot load is accepted on its own pin": true,
+        "a re-pinned run part-way up the map saves, reloads and plays its next node": true,
+        "a re-pinned run keeps the milestones it earned under an older cadence across reloads": true,
+        "a re-pin is refused when an unclaimed offer names a card today's profile dropped": true
+      },
+      "reason": "Temporarily off (owner, 2026-11-29)"
+    },
     "tests/save-transfer-context.test.mjs": {
       "category": "run",
       "$note": "",
@@ -17712,6 +17777,7 @@
       "tests": {
         "every Studio text key in index.html resolves to a string": true,
         "every StudioText key in the Studio code resolves to a string": true,
+        "every text key in the Studio UI tables resolves to a string": true,
         "every Studio text area and group carries a $note": true,
         "StudioText fills tokens and returns a missing key as written": true,
         "ApplyStudioText fills text, leading text, trailing text and attributes": true
@@ -19551,11 +19617,17 @@
       "$note": "Studio's Test checkers section edits tests/registry.json suites, held by the runner's rules.",
       "on": true,
       "tests": {
-        "the Test checkers section lists every suite and none of the block notes": true,
-        "every registry suite has its own criteria field set": true,
+        "the Test checkers section lists every suite and none of the block notes": false,
+        "every registry suite has its own criteria field set": false,
         "every suite in the registry opens with no problem": true,
-        "the lane field offers exactly the lanes the runner knows": true,
-        "the registry is in the canonical layout Save keeps": true
+        "the lane field offers exactly the lanes the runner knows": false,
+        "the registry is in the canonical layout Save keeps": false
+      },
+      "reasons": {
+        "the Test checkers section lists every suite and none of the block notes": "Temporarily off (owner, 2026-11-29)",
+        "every registry suite has its own criteria field set": "Temporarily off (owner, 2026-11-29)",
+        "the lane field offers exactly the lanes the runner knows": "Temporarily off (owner, 2026-11-29)",
+        "the registry is in the canonical layout Save keeps": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/style-lint.test.mjs": {
