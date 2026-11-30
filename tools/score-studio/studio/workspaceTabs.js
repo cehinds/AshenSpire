@@ -14,6 +14,8 @@ import {
     GalleryKind,
     Galleries,
 } from '../workingContext.js';
+import { DomEvent } from './kit/dom.js';
+import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 
 const TAB_SELECTOR = '.studio-tab';
 const ACTIVE_TAB_SELECTOR = '.studio-tab.is-active';
@@ -38,14 +40,10 @@ const PaneView = Object.freeze({
     design: 'design',
     weights: 'weights',
 });
-const CLICK_EVENT = 'click';
-const CHANGE_EVENT = 'change';
-const PAGEHIDE_EVENT = 'pagehide';
-const VISIBILITY_EVENT = 'visibilitychange';
 
 function tabButton(tab)
 {
-    return document.querySelector(`${TAB_SELECTOR}[data-tab="${tab}"]`);
+    return document.querySelector(FillConfigTemplate(DomSelectors.workspaceTab, { tab }));
 }
 
 function effectsFrame()
@@ -166,8 +164,8 @@ function showSelectedContentType(selector)
 /** Pauses Effects timing when hidden, then wires every tab and content-type selector. */
 export function Wire()
 {
-    window.addEventListener(PAGEHIDE_EVENT, pauseEffects);
-    document.addEventListener(VISIBILITY_EVENT, () =>
+    window.addEventListener(DomEvent.PageHide, pauseEffects);
+    document.addEventListener(DomEvent.VisibilityChange, () =>
     {
         if (document.visibilityState === HIDDEN_VISIBILITY)
         {
@@ -176,10 +174,10 @@ export function Wire()
     });
     document.querySelectorAll(TAB_SELECTOR).forEach(button =>
     {
-        button.addEventListener(CLICK_EVENT, () => openTab(button));
+        button.addEventListener(DomEvent.Click, () => openTab(button));
     });
     document.querySelectorAll(CONTENT_TYPE_SELECTOR).forEach(selector =>
     {
-        selector.addEventListener(CHANGE_EVENT, () => showSelectedContentType(selector));
+        selector.addEventListener(DomEvent.Change, () => showSelectedContentType(selector));
     });
 }

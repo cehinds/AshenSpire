@@ -23,6 +23,7 @@ import {
     AcceptNewRanks,
     OpenAcceptRanksDialog,
 } from './scoringRanks.js';
+import { BindControls } from './kit/controlBinder.js';
 
 // Handlers the scoring functions take as they are get the event, as they always have.
 const ControlActions = Object.freeze({
@@ -53,9 +54,5 @@ const ControlActions = Object.freeze({
 /** Binds every control in scoringControls.json, in its order. */
 export function Wire()
 {
-    for (const binding of controlTable.bindings)
-    {
-        const control = document.getElementById(binding.id);
-        control.addEventListener(binding.event, ControlActions[binding.action]);
-    }
+    BindControls(controlTable.bindings, ControlActions);
 }

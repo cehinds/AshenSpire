@@ -180,6 +180,266 @@
     }
   },
   "fieldSets": {
+    "combatDamageType": [
+      {
+        "path": "magicShare",
+        "label": "Magic share",
+        "type": "number",
+        "hint": "Share of a hit that is magic. 0 is all physical, 1 all magic."
+      },
+      {
+        "path": "physical",
+        "label": "Physical",
+        "type": "boolean",
+        "hint": "Armour cuts this damage type."
+      },
+      {
+        "path": "tag",
+        "label": "Tag",
+        "type": "text",
+        "hint": "The damage tag cards and weapons carry."
+      }
+    ],
+    "combatSchool": [
+      {
+        "path": "magicShare",
+        "label": "Magic share",
+        "type": "number",
+        "hint": "Share of the school's damage that is magic. 0 makes it physical."
+      },
+      {
+        "path": "magicType",
+        "label": "Magic type",
+        "type": "select",
+        "from": {
+          "file": "content/source/balanceCombatRules.json",
+          "path": "damageTypes"
+        },
+        "hint": "The damage type the magic part deals."
+      },
+      {
+        "path": "physicalType",
+        "label": "Physical type",
+        "type": "select",
+        "from": {
+          "file": "content/source/balanceCombatRules.json",
+          "path": "damageTypes"
+        },
+        "omitEmpty": true,
+        "hint": "The damage type the physical part deals. Blank: the card's own."
+      }
+    ],
+    "combatSettings": [
+      {
+        "path": "magicSplit.meleeSpell",
+        "label": "Melee spell magic share",
+        "type": "number",
+        "hint": "Magic share of a melee spell's own damage. The rest is physical."
+      },
+      {
+        "path": "magicSplit.technique",
+        "label": "Technique magic share",
+        "type": "number",
+        "hint": "Magic share of a martial technique's own damage. The rest is physical."
+      },
+      {
+        "path": "armor.scale",
+        "label": "Armour scale",
+        "type": "number",
+        "hint": "Armour is read against this many points."
+      },
+      {
+        "path": "armor.cap",
+        "label": "Armour cap",
+        "type": "number",
+        "hint": "Most of a hit armour can cut, as a share of 1."
+      },
+      {
+        "path": "resistanceCap",
+        "label": "Resistance cap",
+        "type": "number",
+        "hint": "Most of a hit a resistance can cut, as a share of 1."
+      },
+      {
+        "path": "vulnerabilityCap",
+        "label": "Vulnerability cap",
+        "type": "number",
+        "hint": "Largest damage multiplier a vulnerability can reach."
+      },
+      {
+        "path": "impact.family",
+        "label": "Impact by family",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "hint": "Impact a weapon of each family deals per point of weight."
+      },
+      {
+        "path": "impact.grip",
+        "label": "Impact by grip",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "hint": "Impact multiplier for each grip."
+      },
+      {
+        "path": "impact.delivery",
+        "label": "Impact by delivery",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "hint": "Impact multiplier for a physical or magical hit."
+      },
+      {
+        "path": "impact.minimum",
+        "label": "Least impact",
+        "type": "number",
+        "hint": "Least impact a hit that lands deals."
+      },
+      {
+        "path": "impact.protectionTurns",
+        "label": "Impact protection turns",
+        "type": "number",
+        "hint": "Turns of impact protection."
+      },
+      {
+        "path": "dodge.stamina",
+        "label": "Dodge stamina",
+        "type": "map",
+        "valueType": "number",
+        "fixedKeys": true,
+        "hint": "Stamina a dodge costs in each armour weight class."
+      },
+      {
+        "path": "dodge.actions",
+        "label": "Dodge actions",
+        "type": "number",
+        "hint": "Actions a dodge costs."
+      },
+      {
+        "path": "dodge.charges",
+        "label": "Dodge charges",
+        "type": "number",
+        "hint": "Dodge charges a fighter holds."
+      },
+      {
+        "path": "dodge.usesPerTurn",
+        "label": "Dodges per turn",
+        "type": "number",
+        "hint": "Most dodges a fighter can use in one turn."
+      },
+      {
+        "path": "recovery.staminaPerTurn",
+        "label": "Stamina per turn",
+        "type": "number",
+        "hint": "Stamina recovered at the start of each turn."
+      },
+      {
+        "path": "recovery.manaPerTurn",
+        "label": "Mana per turn",
+        "type": "number",
+        "hint": "Mana recovered at the start of each turn."
+      },
+      {
+        "path": "triggers.maxEvents",
+        "label": "Trigger events",
+        "type": "number",
+        "hint": "Most trigger events one action may queue."
+      },
+      {
+        "path": "triggers.maxDepth",
+        "label": "Trigger depth",
+        "type": "number",
+        "hint": "Deepest a trigger may nest inside another."
+      },
+      {
+        "path": "triggers.limitPerAction",
+        "label": "Trigger limit per action",
+        "type": "number",
+        "hint": "Most times one trigger may fire in one action."
+      },
+      {
+        "path": "triggers.chance",
+        "label": "Trigger chance",
+        "type": "number",
+        "hint": "Default chance a trigger fires, as a share of 1."
+      },
+      {
+        "path": "stacking.cap",
+        "label": "Stack cap",
+        "type": "number",
+        "hint": "Most stacks one status can hold."
+      }
+    ],
+    "hudReferenceMax": [
+      {
+        "path": "hp",
+        "label": "HP",
+        "type": "number",
+        "hint": "HP that fills the whole bar."
+      },
+      {
+        "path": "mana",
+        "label": "Mana",
+        "type": "number",
+        "hint": "Mana that fills the whole bar."
+      },
+      {
+        "path": "stamina",
+        "label": "Stamina",
+        "type": "number",
+        "hint": "Stamina that fills the whole bar."
+      }
+    ],
+    "hudBarRow": [
+      {
+        "path": "name",
+        "label": "Name",
+        "type": "text",
+        "hint": "The label the player reads."
+      },
+      {
+        "path": "glyph",
+        "label": "Glyph",
+        "type": "text",
+        "hint": "The mark shown when the bar is too short for words."
+      },
+      {
+        "path": "tint",
+        "label": "Tint",
+        "type": "text",
+        "hint": "The fill colour, a hex or a var()."
+      },
+      {
+        "path": "weight",
+        "label": "Weight",
+        "type": "select",
+        "options": [
+          "normal",
+          "skinny"
+        ],
+        "hint": "skinny draws a thin bar."
+      },
+      {
+        "path": "order",
+        "label": "Order",
+        "type": "number",
+        "hint": "Top-to-bottom place on its surface. Lower is higher."
+      },
+      {
+        "path": "surfaces",
+        "label": "Surfaces",
+        "type": "list",
+        "itemType": "select",
+        "from": {
+          "options": [
+            "main",
+            "model"
+          ]
+        },
+        "hint": "main: the top HUD. model: under the character models."
+      }
+    ],
     "deckList": [
       {
         "path": "",
@@ -1227,6 +1487,82 @@
       ]
     },
     {
+      "id": "combatRules",
+      "label": "Combat rules",
+      "file": "content/source/balanceCombatRules.json",
+      "entries": [
+        {
+          "each": "damageTypes",
+          "fieldSet": "combatDamageType"
+        },
+        {
+          "each": "schools",
+          "keyPrefix": "school: ",
+          "fieldSet": "combatSchool"
+        },
+        {
+          "path": "",
+          "label": "Settings",
+          "fieldSet": "combatSettings"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "listValue": "{magicShare}"
+    },
+    {
+      "id": "recoveryRules",
+      "label": "Recovery",
+      "file": "content/source/balanceRecovery.json",
+      "entries": [
+        {
+          "path": "defaults",
+          "label": "Recovery"
+        }
+      ],
+      "fixedEntries": true,
+      "fields": [
+        {
+          "path": "hp.afterCombat",
+          "label": "HP after combat",
+          "type": "number",
+          "hint": "Percent of max HP restored when a fight is won."
+        },
+        {
+          "path": "hp.atRest",
+          "label": "HP at rest",
+          "type": "number",
+          "hint": "Percent of max HP restored at every Rest, on top of the place."
+        },
+        {
+          "path": "stamina.afterCombat",
+          "label": "Stamina after combat",
+          "type": "number",
+          "hint": "Percent of max Stamina restored when a fight is won."
+        },
+        {
+          "path": "stamina.atRest",
+          "label": "Stamina at rest",
+          "type": "number",
+          "hint": "Percent of max Stamina restored at every Rest, on top of the place."
+        },
+        {
+          "path": "mana.afterCombat",
+          "label": "Mana after combat",
+          "type": "number",
+          "hint": "Percent of max Mana restored when a fight is won."
+        },
+        {
+          "path": "mana.atRest",
+          "label": "Mana at rest",
+          "type": "number",
+          "hint": "Percent of max Mana restored at every Rest, on top of the place."
+        }
+      ]
+    },
+    {
       "id": "saves",
       "label": "Saves",
       "file": "content/source/balanceSaveUpgrades.json",
@@ -1262,6 +1598,26 @@
           "hint": "For each group, whether a moved run takes today's rules or keeps its own. Hover a line for what it covers."
         }
       ]
+    },
+    {
+      "id": "hudBars",
+      "label": "HUD bars",
+      "file": "content/source/balanceHudBars.json",
+      "keyField": "id",
+      "labelField": "name",
+      "entries": [
+        {
+          "path": "referenceMax",
+          "label": "Reference max",
+          "fieldSet": "hudReferenceMax"
+        },
+        {
+          "each": "rows",
+          "fieldSet": "hudBarRow"
+        }
+      ],
+      "fixedEntries": true,
+      "listValue": "{order}"
     },
     {
       "id": "mechanicsDefense",

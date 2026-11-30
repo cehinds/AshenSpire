@@ -19,26 +19,18 @@ import { TextFromEffects } from './effectText.js';
 import { PinStudioMana, PinStudioStamina } from './chargedCosts.js';
 import { StudioText } from '../studioText.js';
 import { fitCardFace } from '../../../src/ui/components/card.js';
+<<<<<<< HEAD
 import { ReadStoredJson, WriteStoredJson } from './studioEnv.js';
+=======
+import {
+    ReadStoredJson,
+    WriteStoredJson,
+} from './studioEnv.js';
+import { ById, MaybeById } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
+>>>>>>> origin/dev
 
-const FieldId = Object.freeze({
-    name: 'edit-name',
-    autoName: 'toggle-auto-name',
-    text: 'edit-text',
-    autoText: 'toggle-auto-text',
-    textFromEffects: 'btn-text-from-effects',
-    scaleSlider: 'inspector-scale-slider',
-    preview: 'inspector-card-preview',
-    type: 'edit-type',
-    class: 'edit-class',
-    rarity: 'edit-rarity',
-    martial: 'edit-martial',
-    magic: 'edit-magic',
-    target: 'edit-target',
-    stamina: 'edit-sp',
-    mana: 'edit-mp',
-    hpCost: 'edit-loseHp',
-});
+const FieldId = Object.freeze(editTable.inspectorFieldIds);
 const CARDS_LAYOUT_SELECTOR = '.cards-layout';
 const PREVIEW_CARD_SELECTOR = '#inspector-card-preview .card';
 const INSPECTOR_WIDTH_PROPERTY = '--inspector-width';
@@ -47,16 +39,6 @@ const PIXEL_UNIT = 'px';
 const HP_COST_OP = 'loseHp';
 const SELF_TARGET = 'self';
 const AUTO_NAME_OFF_TEXT = 'cardsTab.inspectorEdits.autoNameOff';
-const FOCUS_EVENT = 'focus';
-const INPUT_EVENT = 'input';
-const CHANGE_EVENT = 'change';
-const CLICK_EVENT = 'click';
-const BLUR_EVENT = 'blur';
-
-function element(id)
-{
-    return document.getElementById(id);
-}
 
 // Edits the HP cost effect in place so the feature rows' effect indexes stay valid while typing.
 function setHpCost(def, amount)
@@ -77,6 +59,36 @@ function setHpCost(def, amount)
     }
 }
 
+<<<<<<< HEAD
+=======
+const CostSetters = Object.freeze({
+    stamina: (def, amount) =>
+    {
+        def.staminaCost = amount;
+        def.cost = amount;
+    },
+    mana: (def, amount) =>
+    {
+        def.manaCost = amount;
+    },
+    hpCost: setHpCost,
+});
+
+// The basics selects, each applying its chosen value to the card.
+const SelectEdits = Object.freeze({
+    type: (def, value) => SetCardKind(def, value),
+    class: (def, value) =>
+    {
+        def.class = value;
+    },
+    rarity: (def, value) =>
+    {
+        def.rarity = value;
+    },
+    target: (def, value) => SetCardTarget(def, value),
+});
+
+>>>>>>> origin/dev
 function nonNegative(input)
 {
     return Math.max(0, Number(input.value) || 0);
@@ -103,96 +115,81 @@ function isZeroHpCost(effect)
 }
 
 // Typing records one undo step per editing burst, not one per keystroke.
-function wireName()
+function typeName(event, nameBurst)
 {
-    const nameBurst = CreateEditBurst();
-    const nameInput = element(FieldId.name);
-    nameInput.addEventListener(FOCUS_EVENT, () => nameBurst.end());
-    nameInput.addEventListener(INPUT_EVENT, event =>
+    // Snapshot first, so undo brings Auto-name back on along with the old name.
+    nameBurst.begin();
+    const def = SelectedCardDef();
+    if (def?._autoName)
     {
-        // Snapshot first, so undo brings Auto-name back on along with the old name.
-        nameBurst.begin();
-        const def = SelectedCardDef();
-        if (def?._autoName)
-        {
-            def._autoName = false;
-            Toast(StudioText(AUTO_NAME_OFF_TEXT));
-        }
-        MutateSelectedCard(edited =>
-        {
-            edited.name = event.target.value;
-        }, {
-            recordHistory: false,
-            autoName: false,
-        });
-    });
-    // Turning Auto-name on renames the card at once; the toggle and the rename are one undo step.
-    element(FieldId.autoName).addEventListener(CHANGE_EVENT, event =>
+        def._autoName = false;
+        Toast(StudioText(AUTO_NAME_OFF_TEXT));
+    }
+    MutateSelectedCard(edited =>
     {
-        const on = event.target.checked;
-        MutateSelectedCard(edited =>
-        {
-            edited._autoName = on;
-        });
+        edited.name = event.target.value;
+    }, {
+        recordHistory: false,
+        autoName: false,
     });
 }
 
-function wireTextInput()
+// Turning Auto-name on renames the card at once; the toggle and the rename are one undo step.
+function toggleAutoName(event)
 {
-    const textBurst = CreateEditBurst();
-    const textInput = element(FieldId.text);
-    textInput.addEventListener(FOCUS_EVENT, () => textBurst.end());
-    textInput.addEventListener(INPUT_EVENT, event =>
+    const on = event.target.checked;
+    MutateSelectedCard(edited =>
     {
-        const autoTextToggle = element(FieldId.autoText);
-        if (autoTextToggle?.checked)
-        {
-            autoTextToggle.checked = false;
-            WriteStoredJson(AUTO_TEXT_KEY, false);
-        }
-        textBurst.begin();
-        MutateSelectedCard(edited =>
-        {
-            edited.textTemplate = event.target.value;
-        }, {
-            recordHistory: false,
-            autoName: false,
-            autoText: false,
-        });
+        edited._autoName = on;
     });
 }
 
-function wireText()
+function typeText(event, textBurst)
 {
-    wireTextInput();
-    element(FieldId.textFromEffects).addEventListener(CLICK_EVENT, () =>
+    const autoTextToggle = MaybeById(FieldId.autoText);
+    if (autoTextToggle?.checked)
     {
-        MutateSelectedCard(edited =>
-        {
-            edited.textTemplate = TextFromEffects(edited);
-        }, {
-            autoName: false,
-            autoText: false,
-        });
-    });
-    const autoTextToggle = element(FieldId.autoText);
-    autoTextToggle.checked = ReadStoredJson(AUTO_TEXT_KEY, false) === true;
-    autoTextToggle.addEventListener(CHANGE_EVENT, () =>
+        autoTextToggle.checked = false;
+        WriteStoredJson(AUTO_TEXT_KEY, false);
+    }
+    textBurst.begin();
+    MutateSelectedCard(edited =>
     {
-        WriteStoredJson(AUTO_TEXT_KEY, autoTextToggle.checked);
-        // Turning Auto on writes the text straight away; turning it off keeps the text as it is.
-        if (autoTextToggle.checked)
-        {
-            MutateSelectedCard(def =>
-            {
-                def._autoText = true;
-            }, { autoName: false });
-        }
+        edited.textTemplate = event.target.value;
+    }, {
+        recordHistory: false,
+        autoName: false,
+        autoText: false,
     });
 }
 
-// The inspector width (desktop resizer) and the preview size slider in the Filters panel.
-function wireSizes()
+function writeTextFromEffects()
+{
+    MutateSelectedCard(edited =>
+    {
+        edited.textTemplate = TextFromEffects(edited);
+    }, {
+        autoName: false,
+        autoText: false,
+    });
+}
+
+function toggleAutoText()
+{
+    const autoTextToggle = ById(FieldId.autoText);
+    WriteStoredJson(AUTO_TEXT_KEY, autoTextToggle.checked);
+    // Turning Auto on writes the text straight away; turning it off keeps the text as it is.
+    if (autoTextToggle.checked)
+    {
+        MutateSelectedCard(def =>
+        {
+            def._autoText = true;
+        }, { autoName: false });
+    }
+}
+
+// The stored inspector width (desktop resizer) applies before the preview size slider is bound.
+function restoreInspectorWidth()
 {
     const width = editTable.inspectorWidth;
     const savedWidth = Number(ReadStoredJson(width.storage, 0));
@@ -201,106 +198,97 @@ function wireSizes()
         const cardsLayout = document.querySelector(CARDS_LAYOUT_SELECTOR);
         cardsLayout.style.setProperty(INSPECTOR_WIDTH_PROPERTY, `${savedWidth}${PIXEL_UNIT}`);
     }
-    element(FieldId.scaleSlider).addEventListener(INPUT_EVENT, event =>
-    {
-        const preview = element(FieldId.preview);
-        preview.style.setProperty(PREVIEW_WIDTH_PROPERTY, `${event.target.value}${PIXEL_UNIT}`);
-        const cardElement = document.querySelector(PREVIEW_CARD_SELECTOR);
-        if (cardElement)
-        {
-            requestAnimationFrame(() => fitCardFace(cardElement));
-        }
-    });
 }
 
-function onSelectChange(id, apply)
+function scalePreview(event)
 {
-    element(id).addEventListener(CHANGE_EVENT, event =>
+    const preview = ById(FieldId.preview);
+    preview.style.setProperty(PREVIEW_WIDTH_PROPERTY, `${event.target.value}${PIXEL_UNIT}`);
+    const cardElement = document.querySelector(PREVIEW_CARD_SELECTOR);
+    if (cardElement)
     {
-        MutateSelectedCard(def => apply(def, event.target.value));
-    });
+        requestAnimationFrame(() => fitCardFace(cardElement));
+    }
+}
+
+function editSelect(event, fieldName)
+{
+    MutateSelectedCard(def => SelectEdits[fieldName](def, event.target.value));
 }
 
 // Martial and Magic: at least one stays ticked; both is a hybrid hit.
-function wireSchools()
+function toggleSchool(event, schoolName)
 {
-    const martial = element(FieldId.martial);
-    const magic = element(FieldId.magic);
-    const schoolBoxes = [
-        martial,
-        magic,
-    ];
-    for (const box of schoolBoxes)
+    const martial = ById(FieldId.martial);
+    const magic = ById(FieldId.magic);
+    if (!martial.checked && !magic.checked)
     {
-        box.addEventListener(CHANGE_EVENT, () =>
-        {
-            if (!schoolBoxes.some(other => other.checked))
-            {
-                box.checked = true;
-            }
-            MutateSelectedCard(def => SetCardSchools(def, {
-                martial: martial.checked,
-                magic: magic.checked,
-            }));
-        });
+        ById(FieldId[schoolName]).checked = true;
     }
-}
-
-function wireBasics()
-{
-    onSelectChange(FieldId.type, (def, value) => SetCardKind(def, value));
-    onSelectChange(FieldId.class, (def, value) =>
-    {
-        def.class = value;
-    });
-    onSelectChange(FieldId.rarity, (def, value) =>
-    {
-        def.rarity = value;
-    });
-    wireSchools();
-    onSelectChange(FieldId.target, (def, value) => SetCardTarget(def, value));
+    MutateSelectedCard(def => SetCardSchools(def, {
+        martial: martial.checked,
+        magic: magic.checked,
+    }));
 }
 
 // Cost inputs rescore live on every keystroke or spinner tick; tile and preview refresh on change.
-function wireCosts()
+function applyCost(costBurst, costName)
 {
-    const costBurst = CreateEditBurst();
-    for (const [inputId, setCost] of Object.entries(CostSetters))
+    const input = ById(FieldId[costName]);
+    ApplyLiveCardEdit(costBurst, def => CostSetters[costName](def, nonNegative(input)));
+}
+
+// A zero HP cost removes the effect; that reorders effects, so rebuild once editing ends.
+function dropZeroHpCost()
+{
+    const def = SelectedCardDef();
+    if (!def?.effects?.some(isZeroHpCost))
     {
-        const input = element(inputId);
-        const applyCost = () =>
-        {
-            ApplyLiveCardEdit(costBurst, def => setCost(def, nonNegative(input)));
-        };
-        input.addEventListener(FOCUS_EVENT, () => costBurst.end());
-        input.addEventListener(INPUT_EVENT, applyCost);
-        input.addEventListener(CHANGE_EVENT, () =>
-        {
-            applyCost();
-            CommitLiveCardEdit();
-        });
+        return;
     }
-    // A zero HP cost removes the effect; that reorders effects, so rebuild once editing ends.
-    element(FieldId.hpCost).addEventListener(BLUR_EVENT, () =>
+    MutateSelectedCard(edited =>
     {
-        const def = SelectedCardDef();
-        if (!def?.effects?.some(isZeroHpCost))
+        edited.effects = edited.effects.filter(effect => !isZeroHpCost(effect));
+    }, { recordHistory: false });
+}
+
+// Each burst is made once per Wire, in the order the fields were always wired.
+function inspectorActions()
+{
+    const nameBurst = CreateEditBurst();
+    const textBurst = CreateEditBurst();
+    const costBurst = CreateEditBurst();
+    return {
+        endNameBurst: () => nameBurst.end(),
+        typeName: event => typeName(event, nameBurst),
+        toggleAutoName,
+        endTextBurst: () => textBurst.end(),
+        typeText: event => typeText(event, textBurst),
+        textFromEffects: writeTextFromEffects,
+        toggleAutoText,
+        scalePreview,
+        editSelect,
+        toggleSchool,
+        endCostBurst: () => costBurst.end(),
+        typeCost: (event, costName) => applyCost(costBurst, costName),
+        commitCost: (event, costName) =>
         {
-            return;
-        }
-        MutateSelectedCard(edited =>
-        {
-            edited.effects = edited.effects.filter(effect => !isZeroHpCost(effect));
-        }, { recordHistory: false });
-    });
+            applyCost(costBurst, costName);
+            CommitLiveCardEdit();
+        },
+        dropZeroHpCost,
+    };
 }
 
 /** The card's name, text, sizes, basics, schools, target and costs, in the inspector's order. */
 export function Wire()
 {
-    wireName();
-    wireText();
-    wireSizes();
-    wireBasics();
-    wireCosts();
+    const actions = inspectorActions();
+    ById(FieldId.autoText).checked = ReadStoredJson(AUTO_TEXT_KEY, false) === true;
+    restoreInspectorWidth();
+    BindControls(
+        editTable.inspectorBindings,
+        actions,
+        { ids: FieldId },
+    );
 }
