@@ -886,6 +886,13 @@
           ]
         }
       ]
+    },
+    ".sections.classLevelBonus.fields.attributeByClass": {
+      "tag": "div",
+      "attributes": {
+        "class": "ce-rows"
+      },
+      "children": []
     }
   }
 }
