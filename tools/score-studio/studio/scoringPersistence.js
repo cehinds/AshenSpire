@@ -43,13 +43,6 @@ import { CloseMenus } from './menus.js';
 import { StudioText } from '../studioText.js';
 
 export const GAME_SCORING_PATH = 'content/source/scoring.json';
-// Weights toolbar buttons that need the local server (hidden in web mode).
-export const WEIGHTS_REPO_BUTTON_IDS = Object.freeze([
-    'btn-weights-save',
-    'btn-weights-load-saved',
-    'btn-weights-export-game',
-    'btn-weights-accept-ranks',
-]);
 const SCORING_ENDPOINT = '/__studio/scoring';
 const CONFIG_ENDPOINT = '/__studio/config';
 const REPO_PATH_INPUT_ID = 'repo-path-input';

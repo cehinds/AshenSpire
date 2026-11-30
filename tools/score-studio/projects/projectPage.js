@@ -14,7 +14,11 @@ import {
 import { Clone } from '../studio/studioCore.js';
 import { Toast } from '../studio/toast.js';
 import { isLocalServer } from '../studio/studioEnv.js';
-import { FetchStudioJson } from '../studioSaveUi.js';
+import {
+    CommitFocusedField,
+    FetchStudioJson,
+} from '../studioSaveUi.js';
+import { IsTextEntry } from '../studio/shortcuts.js';
 import { downloadJsonFile } from '../studioToolsModal.js';
 import {
     ReadWorkingContext,
@@ -99,6 +103,7 @@ function createSession(backend)
         discardPendingDraft: freezeStorage,
         revision: () => StudioUi.studioSaveUi?.revision() ?? null,
         emptySnapshot,
+        commitFocusedField: () => CommitFocusedField(IsTextEntry),
         isAutosaveOn: () => state.autosave,
         confirmSwitch: (name) => StudioUi.projectUi.ConfirmSwitch(name),
         toast: Toast,

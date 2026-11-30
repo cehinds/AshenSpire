@@ -45,8 +45,8 @@ export class ProjectSession
 
     // deps: store, storage, keys { draft, workingContext, scope }, snapshot(), workingContext(),
     // isStudioDirty(), saveGame(), discardPendingDraft(), revision(), emptySnapshot(),
-    // isAutosaveOn(), confirmSwitch(name), toast(text), notify(text), reload(),
-    // download(name, value), now().
+    // commitFocusedField(), isAutosaveOn(), confirmSwitch(name), toast(text), notify(text),
+    // reload(), download(name, value), now().
     constructor(deps)
     {
         this.#deps = deps;
@@ -125,6 +125,7 @@ export class ProjectSession
     /** Saves the project; the default project also writes the game's files first. */
     async Save()
     {
+        this.#deps.commitFocusedField();
         if (this.IsDefault())
         {
             const outcome = await this.#deps.saveGame();
@@ -158,6 +159,7 @@ export class ProjectSession
     /** Downloads the workspace as a project file, saved or not. */
     Export()
     {
+        this.#deps.commitFocusedField();
         const record = this.#liveRecord();
         const fileName = `${record.id}${ProjectFileExtension}`;
         this.#deps.download(fileName, record);
@@ -285,6 +287,7 @@ export class ProjectSession
 
     async #settleUnsaved()
     {
+        this.#deps.commitFocusedField();
         if (!this.HasUnsaved())
         {
             return true;

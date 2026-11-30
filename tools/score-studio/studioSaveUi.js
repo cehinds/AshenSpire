@@ -128,7 +128,7 @@ function paintPill(pill, description)
 }
 
 // Blurring and refocusing the field commits its value and ends its edit burst.
-function commitFocusedField(isTextEntry)
+export function CommitFocusedField(isTextEntry)
 {
     const focused = document.activeElement;
     if (isTextEntry(focused))
@@ -261,7 +261,7 @@ class StudioSaveUi
 
     async save()
     {
-        commitFocusedField(this.#deps.isTextEntry);
+        CommitFocusedField(this.#deps.isTextEntry);
         this.#deps.flushDraft();
         const pill = document.getElementById(draftStatusId);
         if (this.#deps.isLocalServer)

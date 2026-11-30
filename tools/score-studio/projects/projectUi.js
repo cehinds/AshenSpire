@@ -1,6 +1,7 @@
 // The project dialogs (New, Load, Unsaved) and the project label in the title bar.
 // Confirmations are modals; the session decides, this file only asks and shows.
 import uiTable from './projectUi.json' with { type: 'json' };
+import bootTable from '../studio/boot.json' with { type: 'json' };
 import {
     ProjectMaxBytes,
     ProjectTemplate,
@@ -411,9 +412,11 @@ export class ProjectUi
     #paintGameWriteButtons()
     {
         const hides = !this.#session.IsDefault() || !this.#isLocalServer;
-        for (const id of uiTable.gameWriteButtonIds)
+        const selectors = bootTable.gameWriteButtonIds.map((id) => `#${id}`);
+        selectors.push(bootTable.webMode.hiddenSectionSelector);
+        for (const selector of selectors)
         {
-            document.getElementById(id)?.classList.toggle(uiTable.hiddenClass, hides);
+            document.querySelector(selector)?.classList.toggle(uiTable.hiddenClass, hides);
         }
     }
 

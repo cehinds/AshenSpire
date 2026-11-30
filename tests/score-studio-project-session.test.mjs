@@ -37,6 +37,7 @@ function makeSession(overrides = {})
         toasts: [],
         savedGame: 0,
         frozen: 0,
+        events: [],
     };
     const page = { snapshot: fixture.snapshot };
     const storage = fakeStorage();
@@ -48,10 +49,15 @@ function makeSession(overrides = {})
             workingContext: contextKey,
             scope: '',
         },
-        snapshot: () => page.snapshot,
+        snapshot: () =>
+        {
+            calls.events.push('snapshot');
+            return page.snapshot;
+        },
         workingContext: () => null,
         isStudioDirty: () => false,
         isAutosaveOn: () => true,
+        commitFocusedField: () => calls.events.push('commit'),
         saveGame: async () =>
         {
             calls.savedGame += 1;
@@ -238,4 +244,55 @@ test('with autosave off an explicit Save still writes the draft a reload restore
     storage.removeItem(draftKey);
     await session.Save();
     assert.deepEqual(JSON.parse(storage.getItem(draftKey)).scoring, fixture.snapshot.scoring);
+});
+
+test('default, then a new empty project, then back to default keeps the game content', async () =>
+{
+    const backend = {
+        ...CreateMemoryBackend(),
+        kind: filesKind,
+    };
+    const store = new ProjectStore({ backend });
+    const first = makeSession({ store });
+    await first.session.Init();
+    await first.session.CreateProject({
+        name: 'QA Fresh',
+        template: 'empty',
+    });
+    const emptyDraft = storageOf(first);
+    assert.ok(JSON.parse(emptyDraft).removedCardIds.length > 0);
+    const reopened = makeSession({
+        store,
+        storage: first.storage,
+        snapshot: () => JSON.parse(emptyDraft),
+    });
+    await reopened.session.Init();
+    assert.equal(reopened.session.Name, 'QA Fresh');
+    await reopened.session.OpenProject(DefaultProjectId);
+    assert.equal(first.storage.has(draftKey), false);
+    const stored = await store.Read(DefaultProjectId);
+    assert.equal(stored.snapshot, null);
+});
+
+function storageOf(made)
+{
+    return made.storage.getItem(draftKey);
+}
+
+test('a focused field is committed before Save, Export and the unsaved check take a snapshot', async () =>
+{
+    const { session, calls } = makeSession({
+        isStudioDirty: () => true,
+        confirmSwitch: async () => SwitchChoice.Cancel,
+    });
+    await session.Init();
+    await session.CreateProject({ name: 'Focus' });
+    assert.equal(calls.events.indexOf('commit') >= 0, true);
+    calls.events.length = 0;
+    await session.Save();
+    assert.equal(calls.events[0], 'commit');
+    calls.events.length = 0;
+    session.Export();
+    assert.equal(calls.events[0], 'commit');
+    assert.ok(calls.events.includes('snapshot'));
 });

@@ -35,7 +35,6 @@ import { PopulateRebalanceStatusOptions } from './rebalancePreview.js';
 import { InitSandboxEnemies } from './sandbox.js';
 import {
     LoadFromRepo,
-    WEIGHTS_REPO_BUTTON_IDS,
 } from './scoringPersistence.js';
 import { BuildStudioMenubar } from './menuBuilder.js';
 import { CheckCardArt } from './artBanner.js';
@@ -135,10 +134,7 @@ function applyWebMode()
     {
         return;
     }
-    const hiddenIds = [
-        ...bootTable.webMode.hiddenButtonIds,
-        ...WEIGHTS_REPO_BUTTON_IDS,
-    ];
+    const hiddenIds = bootTable.gameWriteButtonIds;
     for (const id of hiddenIds)
     {
         document.getElementById(id)?.classList.add(HIDDEN_CLASS);
