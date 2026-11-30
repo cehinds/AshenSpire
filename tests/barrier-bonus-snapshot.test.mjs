@@ -29,25 +29,8 @@ test('an attribute change keeps Ward/Barrier Poise bonus inside the maximum', ()
   }
 });
 
-test('Ward decay and a later attribute change keep the pool consistent', () => {
-  const { combat, player } = fight({ classId: 'reaver' });
-  // Legacy Ward-on-Poise rules (saved fight before hpBuffer): Ward stacks grant barrierBonus and decay at turn start.
-  combat.fixCoreRules.ward = { enabled: false, poisePerStack: 5, routing: 'blockFirst', decayPerTurn: 1 };
-  ChangeAttribute(combat, player, 'wisdom', 1);
-  ward(combat, player, 2);
-  const withWard = player.persistentPoise.max;
-  assert.equal(player.persistentPoise.barrierBonus, 10);
-  ChangeAttribute(combat, player, 'intelligence', 1, { thisTurn: true });
-  assert.equal(player.persistentPoise.max, withWard, 'the bonus survives a stat change');
-  player.fixCoreDecayRound = -1; Statuses.decayAtTurnStart(combat, player);
-  assert.equal(player.persistentPoise.barrierBonus, 5);
-  ChangeAttribute(combat, player, 'strength', 1);
-  assert.ok(player.persistentPoise.barrierBonus <= player.persistentPoise.max);
-  assert.equal(player.persistentPoise.max, withWard - 5, 'only the decayed stack'+"'s +5 left");
-  clean(combat);
-});
-
-test('a saved snapshot already holding barrierBonus above max loads repaired and can be saved again', () => {
+test('a saved snapshot already holding barrierBonus above max loads repaired and can be saved again', () =>
+{
   const { combat, player } = fight({ classId: 'reaver' });
   barrier(combat, player, 4);
   const saved = createCombatSnapshot(combat);

@@ -98,9 +98,34 @@ const SMASH = { combatProfile: { camp: 'physical', maneuver: 'smash', damageType
 const MAGIC = { combatProfile: { camp: 'spell', maneuver: 'attack', damageType: 'fire', range: 'reach', targeting: 'single', magicShare: 1 } };
 
 /** One hit of `base` from the player on an enemy in `stance` holding `block` Block, 3 Poise (Defend's -25% Poise taken spares none of 3) and `ward` Ward stacks. */
-function defendHit(carrier, { block = 2, ward = 0, stance = 'defend', base = 200, rules = null } = {}) {
+function defendHit(
+  carrier,
+  {
+    block = 2,
+    ward = 0,
+    stance = 'defend',
+    base = 200,
+    rules = null,
+    poiseMax = 5,
+  } = {},
+)
+{
   const { combat, enemy } = live({ rules });
-  Object.assign(enemy, { block, persistentPoise: { value: 3, max: 5 }, statuses: ward ? { ward: { stacks: ward } } : {} });
+  const wardStatuses = ward
+    ? {
+      ward: {
+        stacks: ward,
+      },
+    }
+    : {};
+  Object.assign(enemy, {
+    block,
+    persistentPoise: {
+      value: 3,
+      max: poiseMax,
+    },
+    statuses: wardStatuses,
+  });
   enemy.combatStance = { maneuver: stance, camp: 'physical', range: 'melee' };
   const from = combat.eventLog.length, hp = enemy.hp;
   applyAttackDamage(combat, combat.player, enemy, base, [], { ...structuredClone(carrier), skipRatingBonus: true });
@@ -146,19 +171,37 @@ test('rule 2: another stance with Block gets no floor', () => {
 });
 
 function historicalDefendPoise(rules) {
-  // 256bfc86d0e and 31cf36edcea: asserted before the weapon-Poise and HP-buffer Ward rules.
+  // These rider cases predate the weapon-Poise rules.
   rules.poise = { drain: 'prevented', breakRule: 'broken', brokenDamageMultiplier: 1.5 };
-  rules.ward = { enabled: false, poisePerStack: 5, routing: 'blockFirst' };
-}
+  }
 
-test('rule 3: in Defend with Block and Ward stacks a magic hit cannot break Poise either', () => {
-  const r = defendHit(MAGIC, { block: 2, ward: 1, rules: historicalDefendPoise });
-  assert.equal(r.poise, 1);
-  assert.equal(r.broke, false);
-  const physical = defendHit(PHYSICAL, { block: 2, ward: 1, rules: historicalDefendPoise });
+  // The Ward HP runs out mid-hit.
+  // A 3-Poise maximum stops the pool resync on Ward removal from moving Poise.
+  const WARD_DEPLETED_HIT = {
+    block: 2,
+    ward: 1,
+    poiseMax: 3,
+  };
+
+  test('rule 3: in Defend with Block and Ward stacks a magic hit keeps the Poise floor', () =>
+  {
+    const magic = defendHit(MAGIC, WARD_DEPLETED_HIT);
+  assert.equal(magic.poise, 1);
+  assert.equal(magic.broke, false);
+  const physical = defendHit(PHYSICAL, WARD_DEPLETED_HIT);
   assert.equal(physical.poise, 1, 'physical keeps the floor with Ward too');
-  const before = defendHit(MAGIC, { block: 2, ward: 1, rules: rules => { historicalDefendPoise(rules); delete rules.stanceBenefits.defend.poiseFloorWardMagic; } });
-  assert.equal(before.poise, 0, 'without poiseFloorWardMagic magic breaks it');
+  const withoutKey = defendHit(MAGIC, {
+    ...WARD_DEPLETED_HIT,
+    rules: rules =>
+    {
+      delete rules.stanceBenefits.defend.poiseFloorWardMagic;
+    },
+  });
+  assert.equal(
+    withoutKey.poise,
+    0,
+    'without poiseFloorWardMagic magic breaks it',
+  );
 });
 
 test('rule 3 edge: Ward stacks with 0 Block give no floor, to magic or to a physical hit', () => {
