@@ -244,6 +244,7 @@ function initDeckWorkspaceUi()
         toast: Toast,
         getView: () => StudioUi.cardEditorDockUi?.getView(),
         getGallery: () => StudioUi.activeGallery,
+        getPanelElement: () => StudioUi.deckListPanelUi.element,
         activeDeckId: () => StudioUi.deckListPanelUi?.viewState().deckId,
         openDeck: deckId => StudioUi.deckListPanelUi?.open(deckId),
         onViewStateChange: SaveWorkingContext,
@@ -276,7 +277,6 @@ function initDeckLists()
         },
         openDeckManager: () => StudioUi.studioToolsUi.openDecksModal(),
         onViewStateChange: refreshDeckViewState,
-        onDeckOpen: () => StudioUi.deckWorkspaceUi?.startEditing(),
         onOpen: () =>
         {
             StudioUi.cardEditorDockUi?.setView(DECKS_VIEW);

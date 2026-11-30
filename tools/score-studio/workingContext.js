@@ -386,7 +386,6 @@ export function WriteWorkingContext(
         itemKey,
         deckId,
         deckSearch,
-        deckEditing,
         cardSearch,
         cardFilters,
     },
@@ -398,7 +397,6 @@ export function WriteWorkingContext(
         itemKey: itemKey ?? null,
         deckId: deckId ?? null,
         deckSearch: deckSearch ?? '',
-        deckEditing: Boolean(deckEditing),
         cardSearch: cardSearch ?? '',
         cardFilters: cardFilters ?? {},
     };
@@ -457,7 +455,6 @@ export function ResolveWorkingContext(
         itemKey,
         deckId: stringOr(saved?.deckId, null),
         deckSearch: stringOr(saved?.deckSearch, ''),
-        deckEditing: saved?.deckEditing === true,
         cardSearch: stringOr(saved?.cardSearch, ''),
         cardFilters: stringRecord(saved?.cardFilters),
     };

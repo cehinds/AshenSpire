@@ -1,19 +1,19 @@
 {
-  "$note": "The Decks view's left side, read by deckWorkspace.js: where the deck list and the back bar go, the class names and selectors that QA and the CSS use, and the views it shows in. Words are in studioText/gallery.json under deckWorkspace.",
+  "$note": "The Decks view, read by deckWorkspace.js: the deck list and name box above the open deck in the right pane, and the add toggle on each card tile on the left. Words are in studioText/gallery.json under deckWorkspace.",
   "paneSelector": "#tab-cards .cards-gallery-pane",
-  "beforeSelector": ".filter-bar",
+  "afterSelector": ".deck-list-heading",
   "decksView": "decks",
   "cardsGallery": "cards",
   "nameMaxLength": 80,
   "firstNumberedName": 2,
+  "dragType": "application/x-ashenspire-cards",
   "ids": {
     "list": "deck-workspace-list",
-    "back": "deck-edit-back",
     "name": "deck-edit-name"
   },
   "classes": {
-    "listMode": "is-deck-list",
     "editMode": "is-deck-edit",
+    "host": "deck-workspace",
     "list": "deck-workspace-list",
     "row": "deck-workspace-row",
     "newRow": "deck-workspace-new",
@@ -21,19 +21,19 @@
     "rowInfo": "deck-workspace-info",
     "readOnly": "is-read-only",
     "current": "is-current",
-    "bar": "deck-edit-bar",
-    "back": "deck-edit-back",
     "nameInput": "deck-edit-name",
     "toggle": "deck-edit-toggle",
-    "inDeck": "is-in-deck"
+    "inDeck": "is-in-deck",
+    "dropTarget": "is-drop-target"
   },
   "data": {
     "deckId": "deckId",
     "newDeck": "deckNew",
-    "toggleCard": "deckToggle"
+    "toggleCard": "deckToggle",
+    "dropZone": "deckDropZone"
   },
   "selectors": {
     "toggle": ".deck-edit-toggle",
-    "tileStage": ".studio-card-stage"
+    "tile": ".studio-card-tile[data-card-id]"
   }
 }

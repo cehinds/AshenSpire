@@ -441,7 +441,6 @@ export function SaveWorkingContext()
         itemKey: state.selectedItemKey,
         deckId: deckView?.deckId,
         deckSearch: deckView?.search,
-        deckEditing: StudioUi.deckWorkspaceUi?.viewState().deckEditing,
         ...ReadCardViewState(),
     });
 }

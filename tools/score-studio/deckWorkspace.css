@@ -1,22 +1,19 @@
-/* Decks view, left side: a dense deck list, then the card gallery in deck-edit mode. */
-body.studio-body .cards-gallery-pane.is-deck-list .filter-bar,
-body.studio-body .cards-gallery-pane.is-deck-list .cards-grid { display: none !important; }
-body.studio-body .deck-workspace-list { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; scrollbar-width: none; }
-body.studio-body .deck-workspace-list[hidden] { display: none; }
-body.studio-body .deck-workspace-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 32px; padding: 4px 12px; color: var(--st-text); background: none; border: 0; border-bottom: 1px solid var(--st-border); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+/* Decks view: a dense deck list above the open deck in the right pane, a toggle on each tile. */
+body.studio-body .deck-workspace { display: grid; gap: 6px; min-width: 0; }
+body.studio-body .deck-list-field[hidden] { display: none; }
+body.studio-body .deck-workspace-list { display: flex; flex-direction: column; max-height: 220px; overflow-y: auto; scrollbar-width: none; border: 1px solid var(--st-border); border-radius: 6px; }
+body.studio-body .deck-workspace-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 30px; padding: 3px 10px; color: var(--st-text); background: none; border: 0; border-bottom: 1px solid var(--st-border); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
 body.studio-body .deck-workspace-row:hover, body.studio-body .deck-workspace-row:focus-visible { background: var(--st-surface); outline: 1px solid var(--st-accent); outline-offset: -1px; }
-body.studio-body .deck-workspace-row.is-current { box-shadow: inset 3px 0 var(--st-accent); }
+body.studio-body .deck-workspace-row.is-current { background: var(--st-surface-2); box-shadow: inset 3px 0 var(--st-accent); }
 body.studio-body .deck-workspace-row.is-read-only .deck-workspace-name { opacity: .75; }
 body.studio-body .deck-workspace-new { color: var(--st-accent); font-weight: 600; grid-template-columns: minmax(0, 1fr); }
 body.studio-body .deck-workspace-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.studio-body .deck-workspace-info { color: var(--st-muted); font-size: 12px; text-align: right; white-space: nowrap; }
-body.studio-body .deck-edit-bar { display: flex; align-items: center; gap: 8px; padding: 4px 12px; border-bottom: 1px solid var(--st-border); }
-body.studio-body .deck-edit-bar[hidden] { display: none; }
-body.studio-body .deck-edit-back { min-height: 28px; padding: 0 10px; color: var(--st-text); background: var(--st-surface); border: 1px solid var(--st-border); border-radius: 6px; font: inherit; font-size: 12px; cursor: pointer; }
-body.studio-body .deck-edit-back:hover, body.studio-body .deck-edit-back:focus-visible { border-color: var(--st-accent); }
-body.studio-body .deck-edit-name { flex: 1 1 auto; min-width: 0; padding: 4px 8px; color: var(--st-text); background: transparent; border: 1px solid transparent; border-radius: 6px; font: inherit; font-size: 13px; font-weight: 600; }
+body.studio-body .deck-edit-name { width: 100%; box-sizing: border-box; padding: 4px 8px; color: var(--st-text); background: transparent; border: 1px solid transparent; border-radius: 6px; font: inherit; font-size: 14px; font-weight: 600; }
+body.studio-body .deck-edit-name[hidden] { display: none; }
 body.studio-body .deck-edit-name:hover, body.studio-body .deck-edit-name:focus { background: var(--st-surface); border-color: var(--st-border); }
 body.studio-body .studio-card-tile > .deck-edit-toggle { position: absolute; top: 6px; left: 6px; z-index: 30; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; color: var(--st-text); background: rgba(24, 28, 36, .9); border: 1px solid var(--st-border); border-radius: 50%; font: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
 body.studio-body .studio-card-tile > .deck-edit-toggle[hidden] { display: none; }
 body.studio-body .studio-card-tile > .deck-edit-toggle:hover, body.studio-body .studio-card-tile > .deck-edit-toggle:focus-visible { border-color: var(--st-accent); }
 body.studio-body .studio-card-tile > .deck-edit-toggle.is-in-deck { color: #0b1f14; background: var(--st-good); border-color: var(--st-good); }
+body.studio-body .deck-workspace-row.is-drop-target, body.studio-body .deck-list-panel.is-drop-target { background: rgba(76, 195, 138, .18); outline: 2px solid var(--st-good); outline-offset: -2px; }

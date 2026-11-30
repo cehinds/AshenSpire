@@ -1,5 +1,5 @@
-// The Decks view's left side: a list of decks, then the card gallery in deck-edit mode.
-// Each tile gets one toggle that adds or removes that card in the open deck.
+// The Decks view: a deck list and name box in the right pane, and a toggle on each card tile
+// that adds or removes that card in the open deck, so the gallery never has to change.
 import workspaceTable from './deckWorkspace.json' with { type: 'json' };
 import { createCustomDeck } from './customDecks.js';
 import {
@@ -30,8 +30,6 @@ const TextKey = Object.freeze({
     countMany: 'gallery.deckWorkspace.countMany',
     info: 'gallery.deckWorkspace.info',
     infoNoClass: 'gallery.deckWorkspace.infoNoClass',
-    back: 'gallery.deckWorkspace.back',
-    backTip: 'gallery.deckWorkspace.backTip',
     nameLabel: 'gallery.deckWorkspace.nameLabel',
     addMark: 'gallery.deckWorkspace.addMark',
     inDeckMark: 'gallery.deckWorkspace.inDeckMark',
@@ -173,10 +171,9 @@ class DeckWorkspace
     #state;
     #document;
     #pane;
+    #host;
     #list;
-    #bar;
     #nameInput;
-    #editing = false;
 
     constructor(ctx)
     {
@@ -185,10 +182,15 @@ class DeckWorkspace
         this.#document = ctx.document || globalThis.document;
         this.#pane = this.#document.querySelector(workspaceTable.paneSelector);
         this.#list = this.#renderListShell();
-        this.#bar = this.#renderBar();
-        const beforeNode = this.#pane.querySelector(workspaceTable.beforeSelector);
-        this.#pane.insertBefore(this.#bar, beforeNode);
-        this.#pane.append(this.#list);
+        this.#nameInput = this.#renderNameInput();
+        this.#host = renderElement(
+            this.#document,
+            ElementTag.div,
+            classes.host,
+        );
+        this.#host.append(this.#list, this.#nameInput);
+        const afterNode = ctx.getPanelElement().querySelector(workspaceTable.afterSelector);
+        afterNode.after(this.#host);
         this.refresh();
     }
 
@@ -200,32 +202,8 @@ class DeckWorkspace
             classes.list,
         );
         list.id = ids.list;
-        list.hidden = true;
         list.setAttribute('aria-label', StudioText(TextKey.listLabel));
         return list;
-    }
-
-    #renderBar()
-    {
-        const bar = renderElement(
-            this.#document,
-            ElementTag.div,
-            classes.bar,
-        );
-        bar.hidden = true;
-        const back = renderElement(
-            this.#document,
-            ElementTag.button,
-            classes.back,
-            StudioText(TextKey.back),
-        );
-        back.id = ids.back;
-        back.type = ElementTag.button;
-        back.title = StudioText(TextKey.backTip);
-        back.addEventListener(DomEventName.click, () => this.#leaveEditing());
-        this.#nameInput = this.#renderNameInput();
-        bar.append(back, this.#nameInput);
-        return bar;
     }
 
     #renderNameInput()
@@ -246,38 +224,26 @@ class DeckWorkspace
         return onDecksView && this.#ctx.getGallery() === workspaceTable.cardsGallery;
     }
 
-    // The deck the right pane has open, while the left is in deck-edit mode.
     #openDeck()
     {
-        if (!this.#editing)
-        {
-            return null;
-        }
         return resolveStudioDeck(this.#state, this.#ctx.activeDeckId());
     }
 
-    /** Shows the deck list, the card gallery in deck-edit mode, or the plain gallery. */
-    refresh()
+    // The deck the tile toggles act on: the open one, only while the Decks view is showing.
+    #toggleDeck()
     {
-        const active = this.#isActive();
-        if (!active)
-        {
-            this.#editing = false;
-        }
-        const deck = active
+        return this.#isActive()
             ? this.#openDeck()
             : null;
-        const showList = active && !deck;
-        this.#pane.classList.toggle(classes.listMode, showList);
-        this.#pane.classList.toggle(classes.editMode, Boolean(deck));
-        this.#list.hidden = !showList;
-        this.#bar.hidden = !deck;
-        if (showList)
-        {
-            this.#renderList();
-        }
-        this.#paintBar(deck);
-        this.#paintToggles(deck);
+    }
+
+    /** Repaints the deck rows, the name box and the tile toggles from the open deck. */
+    refresh()
+    {
+        this.#pane.classList.toggle(classes.editMode, this.#isActive());
+        this.#renderList();
+        this.#paintName(this.#openDeck());
+        this.#paintToggles(this.#toggleDeck());
     }
 
     #renderList()
@@ -343,41 +309,17 @@ class DeckWorkspace
         );
     }
 
-    /** Opens a deck: the right pane shows it, then it calls startEditing for the left. */
+    /** Opens a deck in the right pane; the left gallery stays as it is. */
     open(deckId)
     {
         this.#ctx.openDeck(deckId);
     }
 
-    /** The left becomes the card gallery with toggles for the deck the right pane has open. */
-    startEditing()
+    #paintName(deck)
     {
-        this.#editing = true;
-        this.refresh();
-    }
-
-    #leaveEditing()
-    {
-        this.#editing = false;
-        this.refresh();
-        this.#ctx.onViewStateChange?.();
-    }
-
-    /** Puts deck-edit mode back after a reload; refresh() drops it when the deck is gone. */
-    restore({ editing })
-    {
-        this.#editing = Boolean(editing);
-        this.refresh();
-    }
-
-    viewState()
-    {
-        return { deckEditing: this.#editing };
-    }
-
-    #paintBar(deck)
-    {
-        if (!deck)
+        const hasDeck = Boolean(deck);
+        this.#nameInput.hidden = !hasDeck;
+        if (!hasDeck)
         {
             return;
         }
@@ -414,7 +356,6 @@ class DeckWorkspace
             return;
         }
         this.#commit(RenameDeck(this.#state.customDecks, deck.id, name));
-        this.#ctx.onViewStateChange?.();
     }
 
     /** Adds the one-click toggle to a card tile; the deck's membership paints it. */
@@ -435,7 +376,7 @@ class DeckWorkspace
         });
         toggle.addEventListener(DomEventName.keydown, event => event.stopPropagation());
         tile.append(toggle);
-        this.#paintToggle(toggle, this.#openDeck());
+        this.#paintToggle(toggle, this.#toggleDeck());
     }
 
     #paintToggles(deck)
@@ -500,7 +441,7 @@ class DeckWorkspace
 }
 
 // ctx: state, pushHistory, saveDraft, syncAllViews, toast, and the page hooks getView,
-// getGallery, activeDeckId, openDeck and onViewStateChange that studio/studioUis.js passes.
+// getGallery, getPanelElement, activeDeckId and openDeck that studio/studioUis.js passes.
 export function initDeckWorkspace(ctx)
 {
     return new DeckWorkspace(ctx);

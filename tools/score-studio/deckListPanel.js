@@ -326,7 +326,7 @@ export function initDeckListPanel(ctx)
     }</h3><button type="button" class="s-btn s-btn-sm" data-deck-manage>${
         StudioText('gallery.deckList.manage')
     }</button></div>
-    <label class="deck-list-field">${
+    <label class="deck-list-field" hidden>${
         StudioText('gallery.deckList.deck')
     }<select data-deck-select aria-label="${
         StudioText('gallery.deckList.deckLabel')
@@ -729,7 +729,6 @@ export function initDeckListPanel(ctx)
             }
             refresh();
             ctx.onOpen?.();
-            ctx.onDeckOpen?.();
             ctx.onViewStateChange?.();
             return element;
         },

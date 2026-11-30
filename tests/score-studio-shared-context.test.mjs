@@ -337,9 +337,9 @@ test('reload restore passes the deck and card view fields through and drops bad 
     studioState(),
     {},
   );
-  const { deckId, deckSearch, deckEditing, cardSearch, cardFilters } = resolved;
+  const { deckId, deckSearch, cardSearch, cardFilters } = resolved;
   assert.deepEqual(
-    { deckId, deckSearch, deckEditing, cardSearch, cardFilters },
+    { deckId, deckSearch, cardSearch, cardFilters },
     viewFixture.badStoredResolved,
   );
 });

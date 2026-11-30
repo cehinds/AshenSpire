@@ -91,8 +91,6 @@
     "countMany": "{count} cards",
     "info": "{count} · {class}",
     "infoNoClass": "{count}",
-    "back": "‹ Decks",
-    "backTip": "Back to the deck list",
     "nameLabel": "Deck name",
     "addMark": "+",
     "inDeckMark": "✓",
