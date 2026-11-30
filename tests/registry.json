@@ -7641,7 +7641,8 @@
         "a list part draws one row per item and is never overwritten by a non-list": true,
         "drawing a rule with no steps leaves the rule unchanged": true,
         "a folder section source lists the ids of its open files in path order": true,
-        "the feature-id source lists the features of every family folder": true,
+        "the feature-id source lists every status, then the features of every family folder": true,
+        "the card-type source lists the card types the game defines": true,
         "a feature may need one from another family; its own unsaved edit counts once": true,
         "a quantity setting picks from the methods.json quantities, never its note": true,
         "every Mechanics family section is the template plus its own id, label and folder": true,
@@ -7679,6 +7680,78 @@
       "tests": {
         "a second task on the same path waits until the first has finished": true,
         "a failed task passes its error on and still lets the next task run": true
+      }
+    },
+    "tests/content-editor-save-steps.test.mjs": {
+      "category": "content",
+      "$note": "Score Studio's save steps: a saved-model edit, the step old saves need, and Write step.",
+      "on": true,
+      "tests": {
+        "a field renamed with the same type proposes renameField from old to new savedAt": false,
+        "a renamed pair the owner marks remove and add drops the old field and adds the new": false,
+        "an added field proposes addField at its savedAt with its default": false,
+        "a removed field proposes removeField at its savedAt": false,
+        "a moved savedAt on an inherited field proposes renameField": false,
+        "a label, hint or default change needs no step": false,
+        "a type change asks for a step with no ops, as a value map cannot be guessed": false,
+        "writing the step raises modelVersion, and writing again updates the same step": false,
+        "the Saves panel asks for a step, and Write step adds it and raises modelVersion": false,
+        "a written step changes only when Rewrite step is clicked, and is replaced whole": false,
+        "a changed status id is hand work, never a step op": false,
+        "a move into another object drops the old field and adds the new, never a rename": false,
+        "a field key renamed with the same savedAt needs a step with no ops": false,
+        "every op Write step writes passes the content build checks": true,
+        "an added default is a copy, never the model object itself": false,
+        "hand work stays in the Saves panel after Write step": false,
+        "a field removed from a path runs before the rename that moves into it": false,
+        "two fields that swap saved places are hand work, not a rename ring": false,
+        "undoing the edit offers Remove step, which puts the saved file back": false,
+        "renames chain on filled paths, and a fighter holding both loads with both moved": false,
+        "a step edited by hand is left alone by an unrelated edit and says so": false,
+        "a hand-edited step offers no Rewrite or Remove, only the edited-by-hand line": false,
+        "after Revert drops a written step, the same edit offers Write step again": false,
+        "with the JSON view open, a step Write step adds survives the next JSON edit": false,
+        "a savedAt that is not a path is hand work and never throws": false,
+        "the Saves panel shows one line on an error and the other panels still draw": false,
+        "a JSON edit never redraws the form; only a button click does": false,
+        "a written step whose scope was changed by hand counts as edited by hand": false,
+        "a step the edit moved past or undid holds Save until it is rewritten or removed": false,
+        "Write step never replaces a step already in the saved file": false,
+        "a step list holding a non-object never throws from the panel or the Save check": false,
+        "a pair choice reruns the section checks with the panels, not the panels alone": false
+      },
+      "reasons": {
+        "a field renamed with the same type proposes renameField from old to new savedAt": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a renamed pair the owner marks remove and add drops the old field and adds the new": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "an added field proposes addField at its savedAt with its default": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a removed field proposes removeField at its savedAt": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a moved savedAt on an inherited field proposes renameField": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a label, hint or default change needs no step": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a type change asks for a step with no ops, as a value map cannot be guessed": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "writing the step raises modelVersion, and writing again updates the same step": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "the Saves panel asks for a step, and Write step adds it and raises modelVersion": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a written step changes only when Rewrite step is clicked, and is replaced whole": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a changed status id is hand work, never a step op": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a move into another object drops the old field and adds the new, never a rename": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a field key renamed with the same savedAt needs a step with no ops": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "an added default is a copy, never the model object itself": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "hand work stays in the Saves panel after Write step": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a field removed from a path runs before the rename that moves into it": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "two fields that swap saved places are hand work, not a rename ring": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "undoing the edit offers Remove step, which puts the saved file back": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "renames chain on filled paths, and a fighter holding both loads with both moved": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a step edited by hand is left alone by an unrelated edit and says so": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a hand-edited step offers no Rewrite or Remove, only the edited-by-hand line": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "after Revert drops a written step, the same edit offers Write step again": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "with the JSON view open, a step Write step adds survives the next JSON edit": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a savedAt that is not a path is hand work and never throws": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "the Saves panel shows one line on an error and the other panels still draw": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a JSON edit never redraws the form; only a button click does": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a written step whose scope was changed by hand counts as edited by hand": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a step the edit moved past or undid holds Save until it is rewritten or removed": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "Write step never replaces a step already in the saved file": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a step list holding a non-object never throws from the panel or the Save check": "Off for now at the owner's request; the catalog smoke test stays on.",
+        "a pair choice reruns the section checks with the panels, not the panels alone": "Off for now at the owner's request; the catalog smoke test stays on."
       }
     },
     "tests/content-editor-save.test.mjs": {
@@ -12494,7 +12567,7 @@
         "core class/hand/deck facts are source-owned and immutable per profile": true,
         "run pin includes the engine and canonical mechanic runtime while excluding unrelated source and docs": true,
         "actual Continue lands a failed saved-context load before presenting its error": true,
-        "saved Core2 context matches the previous two-pass load for current and historical pins": true
+        "saved Core2 context matches the two-pass load for a current pin and re-pins a historical one": true
       }
     },
     "tests/gameover-cause.test.mjs": {
@@ -15798,7 +15871,8 @@
         "consoleErrors ignores listed noise": true,
         "a missing element is a broken check in either group": true,
         "count rejects non-numeric bounds": true,
-        "sceneUrl: query targets index.html, a path is served as is": true
+        "sceneUrl: query targets index.html, a path is served as is": true,
+        "a fill reads its text from a textFile next to the spec": true
       }
     },
     "tests/quest-dialogue.test.mjs": {
@@ -17442,6 +17516,27 @@
         "the archive index is re-read, not overwritten with a stale copy": true
       }
     },
+    "tests/save-repin-run.test.mjs": {
+      "category": "run",
+      "$note": "An old run moves onto today's game profile when it loads, unless it holds a saved fight,",
+      "on": false,
+      "tests": {
+        "a fight-free run on an older catalog profile loads on today's rules": true,
+        "a run with a saved fight finishes it on its own rules and re-pins on the next load": true,
+        "a custom-author run re-pins to today's values and keeps its own override": true,
+        "a run whose author no longer resolves keeps its own pin": true,
+        "a retired profile is still refused with its bytes kept": true,
+        "a newer-schema save on an old catalog profile is refused and kept, not re-pinned": true,
+        "a saved profile whose digest no longer matches is refused as before": true,
+        "a re-pinned run keeps the kit it was born with when the class loadout moved": true,
+        "a re-pin that cannot load keeps the run on its own pin, nothing archived": true,
+        "a save import with a run the re-pin cannot load is accepted on its own pin": true,
+        "a re-pinned run part-way up the map saves, reloads and plays its next node": true,
+        "a re-pinned run keeps the milestones it earned under an older cadence across reloads": true,
+        "a re-pin is refused when an unclaimed offer names a card today's profile dropped": true
+      },
+      "reason": "Off between updates at the owner's request."
+    },
     "tests/save-transfer-context.test.mjs": {
       "category": "run",
       "$note": "",
@@ -17740,6 +17835,7 @@
       "tests": {
         "every Studio text key in index.html resolves to a string": true,
         "every StudioText key in the Studio code resolves to a string": true,
+        "every text key in the Studio UI tables resolves to a string": true,
         "every Studio text area and group carries a $note": true,
         "StudioText fills tokens and returns a missing key as written": true,
         "ApplyStudioText fills text, leading text, trailing text and attributes": true
