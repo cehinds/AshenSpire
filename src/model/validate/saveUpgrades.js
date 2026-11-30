@@ -5,9 +5,9 @@ import { SaveUpgradeProblemText, SaveUpgradeProblems } from '../saveUpgradeRules
 
 const POLICY_PATH = 'balance.saveUpgrades';
 
-export function SaveUpgradePolicyProblems(b, err)
+export function SaveUpgradePolicyProblems(bundle, err)
 {
-    const policy = b.balance?.saveUpgrades;
+    const policy = bundle.balance?.saveUpgrades;
     if (policy === undefined)
     {
         return;

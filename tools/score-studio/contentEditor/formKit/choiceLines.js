@@ -1,17 +1,12 @@
 // `choiceLines` draws one dense select line per item of an object field.
 // Each item names its own label, hint and choice; the choice words come from the entry.
+import { METADATA_KEY_PREFIX } from '../../../../src/content/noteKeys.js';
+import { isPlainObject } from '../../../../src/model/validate/shared.js';
 import { GetFieldValue } from '../fieldPaths.js';
 import { FeatureLinesRenderer } from '../mechanics/featureLineRenderers.js';
 
 const SELECT_TYPE = 'select';
 const PATH_SEPARATOR = '.';
-// Keys such as $note describe a file; they are never lines.
-const METADATA_PREFIX = '$';
-
-function isPlainObject(value)
-{
-    return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
 
 /** The lines of a `choiceLines` field: one per item key, read from the entry being edited. */
 export function ChoiceLines(entryValue, field)
@@ -23,7 +18,7 @@ export function ChoiceLines(entryValue, field)
     }
     const words = GetFieldValue(entryValue, field.optionWords);
     return Object.keys(items)
-        .filter((key) => !key.startsWith(METADATA_PREFIX))
+        .filter((key) => !key.startsWith(METADATA_KEY_PREFIX))
         .map((key) =>
         {
             const item = isPlainObject(items[key])

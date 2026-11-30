@@ -1,6 +1,8 @@
 // The shape balance.saveUpgrades must have: rule group ids, onLoad choices and problem codes.
 // The words for each problem live in the policy file's problemWords.
+import { METADATA_KEY_PREFIX } from '../content/noteKeys.js';
 import { FillTemplate } from './textTemplate.js';
+import { isPlainObject } from './validate/shared.js';
 
 export const REPIN_TODAY = 'today';
 export const REPIN_KEEP = 'keep';
@@ -32,18 +34,11 @@ const GROUPS_PATH = 'ruleGroups';
 const CHOICES_PATH = 'choices';
 const ON_LOAD_KEY = 'onLoad';
 const LIST_SEPARATOR = ', ';
-// Keys such as $note describe the file; they are never groups or choices.
-const METADATA_PREFIX = '$';
-
-function isPlainObject(value)
-{
-    return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
 
 function ownKeys(value)
 {
     return isPlainObject(value)
-        ? Object.keys(value).filter((key) => !key.startsWith(METADATA_PREFIX))
+        ? Object.keys(value).filter((key) => !key.startsWith(METADATA_KEY_PREFIX))
         : [];
 }
 
