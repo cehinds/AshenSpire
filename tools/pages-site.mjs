@@ -1409,6 +1409,9 @@ const SCORE_STUDIO_TREES = [
   'tests/helpers/test-registry.mjs',
   'tests/checkers',
   'tests/helpers/test-shards.mjs',
+  'tests/checkers/templateRules.mjs',
+  'tests/checkers/probes/probeIds.mjs',
+  'tests/checkers/templates/templates.json',
 ];
 const SCORE_STUDIO_TIMING_FILES = [
   'tools/recipient-effects-runtime-preview.html',

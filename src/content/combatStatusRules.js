@@ -1,6 +1,7 @@
 // Combat expansion v2: every threshold, recovery profile and control cost has
 // one authored home. Camp chooses protection; profile chooses recovery stats.
 import { combatExpansionMatchups } from './combatMatchups.js';
+import { preventionTooltips } from './generated/preventionTooltips.js';
 
 export const combatStatusRules = {
   version: 2,
@@ -37,7 +38,7 @@ export const combatStatusRules = {
 
 // A preventing status's tooltip follows its shipped spend setting (per hit or per action).
 const PREVENTION = combatExpansionMatchups.prevention;
-const preventionTooltip = status => PREVENTION.tooltips[status][PREVENTION.spend[status]];
+const preventionTooltip = status => preventionTooltips[status][PREVENTION.spend[status]];
 
 // Existing Burn/Crimson Blight hooks continue to own their ongoing damage.
 // Bleeding is v2's active ailment; legacy Bleed remains its v1 threshold proc.
