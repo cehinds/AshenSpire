@@ -268,5 +268,53 @@
       "allowedClasses": [],
       "rarityLimits": {}
     }
+  },
+  "sort": {
+    "$note": "deck_one with fx.a doubled: groups by mode and the stats counts.",
+    "groupKeys": {
+      "cost": [
+        "cost:0",
+        "cost:1",
+        "cost:1",
+        "cost:9"
+      ],
+      "rarity": [
+        "rarity:common",
+        "rarity:common",
+        "rarity:rare",
+        "rarity:rare"
+      ],
+      "type": [
+        "type:attack",
+        "type:attack",
+        "type:skill",
+        "type:skill"
+      ],
+      "name": [
+        "all",
+        "all",
+        "all",
+        "all"
+      ],
+      "classType": null
+    },
+    "stats": {
+      "type": {
+        "attack": 3,
+        "skill": 2
+      },
+      "rarity": {
+        "common": 3,
+        "rare": 2
+      },
+      "cost": [
+        2,
+        2,
+        0,
+        0,
+        0,
+        1
+      ]
+    }
   }
 }

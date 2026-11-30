@@ -21,6 +21,7 @@ import {
 } from '../tools/score-studio/deckSelectionActions.js';
 import { CopiesOf, DeckSize } from '../tools/score-studio/deckCopies.js';
 import { DeckRuleBreaks, EffectiveRules } from '../tools/score-studio/deckRules.js';
+import { DeckStats, GroupFor } from '../tools/score-studio/deckSort.js';
 import { CreateDeckReorder } from '../tools/score-studio/deckTileReorder.js';
 import { DeckMenuEntries } from '../tools/score-studio/deckTileMenuEntries.js';
 import { resolveStudioDeck } from '../tools/score-studio/deckCatalog.js';
@@ -250,4 +251,23 @@ test('a deck without rules uses the defaults and own fields replace them one by 
   const defaults = EffectiveRules({});
   assert.equal(EffectiveRules({ rules: { maxCopies: 9 } }).maxCopies, 9);
   assert.equal(EffectiveRules({ rules: { maxCopies: 9 } }).minSize, defaults.minSize);
+});
+
+test('rows group by cost, type, rarity or name, and the default mode keeps class and type groups', () =>
+{
+  const cards = freshState().cards;
+  for (const [mode, keys] of Object.entries(fixture.sort.groupKeys))
+  {
+    const actual = cards.map(card => GroupFor(card, mode)?.key ?? null);
+    assert.deepEqual(actual, keys ?? cards.map(() => null), mode);
+  }
+});
+
+test('the stats strip counts types, rarities and costs with copies', () =>
+{
+  const deck = rulesFixtureDeck(undefined);
+  const stats = DeckStats(deck, freshState().cards);
+  assert.deepEqual(Object.fromEntries(stats.type), fixture.sort.stats.type);
+  assert.deepEqual(Object.fromEntries(stats.rarity), fixture.sort.stats.rarity);
+  assert.deepEqual(stats.cost, fixture.sort.stats.cost);
 });

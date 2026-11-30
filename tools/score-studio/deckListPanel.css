@@ -46,3 +46,4 @@ body.studio-body .deck-rules-field input[type=number] { width: 56px; padding: 2p
 body.studio-body .deck-rules-field:last-child { grid-column: 1 / -1; flex-wrap: wrap; justify-content: flex-start; }
 body.studio-body .deck-rule-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 0 8px; }
 body.studio-body .deck-rule-chip { padding: 0 6px; color: #1f1a0b; background: var(--st-warn, #e0b03c); border-radius: 8px; font-size: 11px; white-space: nowrap; }
+body.studio-body .deck-stats { margin: 2px 0; font-size: 12px; }

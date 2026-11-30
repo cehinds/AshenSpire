@@ -9,6 +9,13 @@ import { deckCatalogOptions, resolveStudioDeck } from './deckCatalog.js';
 import { CreateDeckSelectionBar } from './deckSelectionBar.js';
 import barTable from './deckSelectionBar.json' with { type: 'json' };
 import { CopiesOf } from './deckCopies.js';
+import sortTable from './deckSort.json' with { type: 'json' };
+import {
+    CompareCards,
+    DeckStats,
+    GroupFor,
+    StatsText,
+} from './deckSort.js';
 import { DeckRuleBreaks } from './deckRules.js';
 import {
     CreateDeckRulesSection,
@@ -52,6 +59,8 @@ const DeckListSelector = Object.freeze(
         Note: '[data-deck-note]',
         SelectShown: '[data-deck-select-shown]',
         Manage: '[data-deck-manage]',
+        Sort: '[data-deck-sort]',
+        Stats: '[data-deck-stats]',
     },
 );
 // Data ids used when a card, item or catalog row leaves one out.
@@ -78,7 +87,7 @@ const unique = ids => [...new Set(ids || [])];
 export const isSubclassTemplate = deck => !!deck?.id?.startsWith(SUBCLASS_LIST_PREFIX);
 
 /** Membership and search are independent of the gallery's current filter. */
-export function groupedDeckCards(state, deckId, query = '')
+export function groupedDeckCards(state, deckId, query = '', sortMode = sortTable.defaultMode)
 {
     const deck = resolveStudioDeck(state, deckId);
     if (!deck)
@@ -98,10 +107,11 @@ export function groupedDeckCards(state, deckId, query = '')
         }
         const classId = card.class || DeckDefault.ClassId,
             type = card.type || DeckDefault.CardType,
-            key = `${classId}:${type}`;
+            custom = GroupFor(card, sortMode),
+            key = custom?.key ?? `${classId}:${type}`;
         if (!groups.has(key))
         {
-            groups.set(key, { key, classId, type, cards: [], total: 0 });
+            groups.set(key, { key, classId, type, cards: [], total: 0, ...custom });
         }
         const group = groups.get(key);
         group.total++;
@@ -114,12 +124,16 @@ export function groupedDeckCards(state, deckId, query = '')
             group.cards.push(card);
         }
     }
-    const visible = [...groups.values()].filter(group => group.cards.length).sort((a, b) =>
-        a.classId.localeCompare(b.classId) || a.type.localeCompare(b.type)
+    const byClassType = (a, b) => a.classId.localeCompare(b.classId) || a.type.localeCompare(b.type);
+    const byOrder = (a, b) => typeof a.order === 'number'
+        ? a.order - b.order
+        : String(a.order).localeCompare(String(b.order));
+    const visible = [...groups.values()].filter(group => group.cards.length).sort(
+        sortMode === sortTable.defaultMode ? byClassType : byOrder,
     );
     for (const group of visible)
     {
-        group.cards.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+        group.cards.sort(CompareCards);
     }
     return {
         deck,
@@ -284,7 +298,7 @@ function groupHeading(group, shown, isItem)
 {
     const name = isItem
         ? label(group.kind)
-        : StudioText(
+        : group.title ?? StudioText(
             'gallery.deckList.cardGroup',
             {
                 class: label(group.classId),
@@ -334,10 +348,23 @@ export function initDeckListPanel(ctx)
     }<input type="search" data-deck-search placeholder="${
         StudioText('gallery.deckList.searchCards')
     }" /></label>
+    <label class="deck-list-field">${
+        StudioText('gallery.deckSort.label')
+    }<select data-deck-sort></select></label>
+    <p class="studio-muted deck-stats" data-deck-stats></p>
     <output class="deck-list-count" data-deck-count aria-live="polite"></output>
     <div class="deck-list-groups" data-deck-groups></div>`;
     const el = selector => element.querySelector(selector);
     const search = el(DeckListSelector.Search);
+    const sortSelect = el(DeckListSelector.Sort);
+    sortSelect.replaceChildren(...sortTable.modes.map((mode) =>
+    {
+        const option = document.createElement('option');
+        option.value = mode.id;
+        option.textContent = StudioText(mode.textKey);
+        return option;
+    }));
+    sortSelect.addEventListener('change', () => refresh());
     const groups = el(DeckListSelector.Groups);
     let activeDeckId = null, previousContext = null;
     let expandedCardId = null, lastSignature = null, expandedBody = null;
@@ -378,7 +405,7 @@ export function initDeckListPanel(ctx)
         state,
         checked,
         getDeck: () => resolveStudioDeck(state, activeDeckId),
-        shownIds: () => groupedDeckCards(state, activeDeckId, search.value).groups.flatMap(group =>
+        shownIds: () => groupedDeckCards(state, activeDeckId, search.value, sortSelect.value).groups.flatMap(group =>
             group.cards.map(card => card.id)
         ),
         refresh: () => refresh(),
@@ -583,6 +610,7 @@ export function initDeckListPanel(ctx)
             activeDeckId,
             mode,
             search.value,
+            sortSelect.value,
             expandedCardId,
             ids,
             [...checked],
@@ -717,7 +745,7 @@ export function initDeckListPanel(ctx)
         }
         const view = isItem
                 ? groupedDeckItems(state, activeDeckId, search.value)
-                : groupedDeckCards(state, activeDeckId, search.value),
+                : groupedDeckCards(state, activeDeckId, search.value, sortSelect.value),
             readonly = !!view.deck?.readOnly;
         const missing = isItem ? view.missingKeys : view.missingIds;
         el(DeckListSelector.Count).textContent = view.deck
@@ -734,6 +762,9 @@ export function initDeckListPanel(ctx)
         el(DeckListSelector.SelectShown).hidden = isItem;
         followSelection(view);
         paintBar(view.deck);
+        el(DeckListSelector.Stats).textContent = view.deck && !isItem
+            ? StatsText(DeckStats(view.deck, state.cards))
+            : '';
         const ruleDeck = resolveStudioDeck(state, activeDeckId);
         currentBreaks = ruleDeck && ruleDeck.kind !== DeckDefault.AllKind && !isItem
             ? DeckRuleBreaks(ruleDeck, state.cards)
@@ -791,7 +822,7 @@ export function initDeckListPanel(ctx)
     });
     el(DeckListSelector.SelectShown).addEventListener('click', () =>
     {
-        const ids = groupedDeckCards(state, activeDeckId, search.value).groups.flatMap(group =>
+        const ids = groupedDeckCards(state, activeDeckId, search.value, sortSelect.value).groups.flatMap(group =>
             group.cards.map(card => card.id)
         );
         (ctx.selectCards || ctx.setSelectedCardIds)?.(ids, { replace: true });

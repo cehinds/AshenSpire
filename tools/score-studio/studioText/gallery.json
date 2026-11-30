@@ -180,6 +180,19 @@
     "testWarn": "Testing {deck} with {count} rule warning(s): {first}",
     "readOnly": "Copy this list to a custom deck to set rules."
   },
+  "deckSort": {
+    "$note": "Sorting and grouping the open deck's rows, and its stats strip.",
+    "label": "Group and sort rows",
+    "classType": "Class and type",
+    "cost": "Cost",
+    "type": "Type",
+    "rarity": "Rarity",
+    "name": "Name",
+    "costGroup": "{cost} SP",
+    "allGroup": "All cards",
+    "separator": ", ",
+    "stats": "Types: {types}. Rarity: {rarities}. SP cost: {costs}."
+  },
   "deckHeader": {
     "$note": "The open deck's header: Save, Test deck, class and active list.",
     "save": "Save",
