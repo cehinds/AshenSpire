@@ -20,10 +20,14 @@ import {
 import { DRAWBACK_KEYWORD_TAGS } from '../content/actionCosts.js';
 import { stanceFor } from './stance.js';
 import { spellCardCostSurcharge } from './combatCardProfile.js';
+import { CardChargeRules } from './chargedCost.js';
 
 export const ACTION_STANCES = Object.freeze(['attack', 'block', 'smash', 'counter', 'cast', 'sweep']);
 export const COST_SIDES = Object.freeze(['sp', 'mp']);
 const FIXED_TYPES = Object.freeze(['status', 'curse']);
+const OBJECT_TYPE = 'object';
+const NUMBER_TYPE = 'number';
+const FIXED_COST_RULE = 'fixed';
 const BUDGET_NUMBERS = Object.freeze(['spDivisor', 'mpDivisor', 'damageWeight', 'rankWeight', 'rankWeightMp', 'castingEffortWeight',
   'restoreWeight', 'twoCostMultiplier']);
 
@@ -249,8 +253,14 @@ export function cardCostBudget(def, { rank = 0, config = COST_CONFIG, upgradeDel
 }
 
 /** True when a card keeps its authored cost: costRule 'fixed', a curse or a status, or an X (non-number) cost. */
-export function isCostOptOut(def) {
-  return !def || typeof def !== 'object' || def.costRule === 'fixed' || FIXED_TYPES.includes(def.type) || typeof def.cost !== 'number';
+export function isCostOptOut(def, actionField = CardChargeRules().actionCostField)
+{
+  if (!def || typeof def !== OBJECT_TYPE)
+  {
+    return true;
+  }
+  const fixed = def.costRule === FIXED_COST_RULE || FIXED_TYPES.includes(def.type);
+  return fixed || typeof def[actionField] !== NUMBER_TYPE;
 }
 
 function scaleEffect(effect, multiplier, unscaled = []) {
@@ -281,20 +291,50 @@ function withSmashPoise(effects, tags, config) {
   return [...effects, Object.freeze({ op: 'poiseDamage', target: hit?.target ?? 'enemy', amount: base })];
 }
 
+// How much an authored upgrade lowered the action price.
+// An ability grade's own price is not an upgrade.
+function authoredCostCut(def, authored, actionField)
+{
+  const authoredPrice = authored?.[actionField];
+  const price = def[actionField];
+  const priced = typeof authoredPrice === NUMBER_TYPE && typeof price === NUMBER_TYPE;
+  return !Array.isArray(authored?.gradeProfiles) && priced
+    ? authoredPrice - price
+    : 0;
+}
+
 /**
  * Derives a resolved player card's SP (`cost`) and Mana (`manaCost`) and, at SP 2 or more, scales its effect amounts.
  * `rank` is the card's rank above the base. Returns `def` itself when the card opts out or nothing changes.
  */
-export function applyActionCosts(def, authored = def, { rank = 0, config = COST_CONFIG } = {}) {
-  if (isCostOptOut(def)) return def;
+export function applyActionCosts(
+  def,
+  authored = def,
+  {
+    rank = 0,
+    config = COST_CONFIG,
+    chargeRules = CardChargeRules(),
+  } = {},
+)
+{
+  // The formula reads and writes its own action-price field, whichever field the game charges.
+  const actionField = chargeRules.actionCostField;
+  if (isCostOptOut(def, actionField))
+  {
+    return def;
+  }
   // An authored upgrade that lowers the cost lowers the maneuver floor by as much (owner, 2026-10-13).
   // (An ability grade's own action cost is not an upgrade: grades are priced at their rank.)
-  const upgradeDelta = !Array.isArray(authored?.gradeProfiles) && typeof authored?.cost === 'number' && typeof def.cost === 'number' ? authored.cost - def.cost : 0;
+  const upgradeDelta = authoredCostCut(def, authored, actionField);
   const { sp, mp, funded, tags } = cardCostBudget(def, { rank, config, upgradeDelta });
   const scaled = sp - funded.sp >= 2;
   const smash = tags.includes('maneuver:smash') && config.budget.smashPoiseBase > 0;
   const funds = funded.sp > 0 || funded.mp > 0;
-  if (sp === def.cost && mp === (def.manaCost || 0) && !scaled && !smash && !funds) return def;
+  const samePrice = sp === def[actionField] && mp === (def.manaCost || 0);
+  if (samePrice && !scaled && !smash && !funds)
+  {
+    return def;
+  }
   let effects = def.effects;
   if (Array.isArray(effects)) {
     if (scaled) effects = twoCostEffects(effects, tags, config);
@@ -306,7 +346,13 @@ export function applyActionCosts(def, authored = def, { rank = 0, config = COST_
   const poiseLine = smash && typeof def.textTemplate === 'string' && !def.textTemplate.includes('{poiseDamage}')
     && effects?.some((e) => e?.op === 'poiseDamage');
   const textTemplate = poiseLine ? `${def.textTemplate.trim()} Deal {poiseDamage} Poise damage.` : def.textTemplate;
-  return Object.freeze({ ...def, cost: sp, manaCost: mp, ...(effects ? { effects } : {}), ...(textTemplate !== undefined ? { textTemplate } : {}) });
+  return Object.freeze({
+    ...def,
+    [actionField]: sp,
+    manaCost: mp,
+    ...(effects ? { effects } : {}),
+    ...(textTemplate !== undefined ? { textTemplate } : {}),
+  });
 }
 
 // Marks the part of each restore that pays the card's own price (`funded`): the engine charges the price less that

@@ -1,5 +1,6 @@
 import { dataClone, GameConfigError } from '../../engine/kernel/gameConfig.js';
 import { deriveEnemyMoves, resolveEnemyMoveSources } from './enemyMoveSources.js';
+import { CardChargeRules, ChargedStaminaField, StaminaCostOf } from './chargedCost.js';
 
 const cardOverlayFields = ['coreOffense', 'coreSp', 'coreBlock'];
 const hasCardOverlay = hint => cardOverlayFields.some(field => hint[field] === 'card');
@@ -68,7 +69,7 @@ export function EnemyCardHintProblems(hints, { path = '$/cardHints', moveIds } =
     return problems;
 }
 
-function rangeMove(row, owned, cards, field, bands)
+function rangeMove(row, owned, cards, field, bands, chargeRules)
 {
     const moveId = row[field];
     const entry = Object.entries(row.cardHints || {}).find(([id, hint]) =>
@@ -77,8 +78,9 @@ function rangeMove(row, owned, cards, field, bands)
     const card = entry && cards.get(entry[0]);
     const effect = card?.effects?.[0];
     const retreat = bands === 1;
+    const cardSp = StaminaCostOf(card, chargeRules);
     if (
-        !card || !Number.isSafeInteger(card.staminaCost) || card.staminaCost < 0
+        !card || !Number.isSafeInteger(cardSp) || cardSp < 0
         || card.manaCost !== 0
         || card.effects?.length !== 1 || effect?.op !== 'moveEngagement'
         || effect.target !== 'enemy' || effect.bands !== bands
@@ -93,7 +95,7 @@ function rangeMove(row, owned, cards, field, bands)
     const move = retreat
         ? {
             intent: 'buff',
-            sp: card.staminaCost,
+            sp: cardSp,
             weight: 0,
             retreatWeight: hint.aiWeight ?? 0,
             ...(hint.maxConsecutive ? { maxConsecutive: hint.maxConsecutive } : {}),
@@ -101,7 +103,7 @@ function rangeMove(row, owned, cards, field, bands)
         }
         : {
             intent: 'buff',
-            sp: card.staminaCost,
+            sp: cardSp,
             weight: hint.aiWeight ?? 0,
             effects: dataClone(card.effects),
         };
@@ -115,7 +117,7 @@ function rangeMove(row, owned, cards, field, bands)
     };
 }
 
-function applyCardOverlay(moves, hint, source, owned, path)
+function applyCardOverlay(moves, hint, source, owned, path, chargeRules)
 {
     const moveId = hint.legacyMove;
     if (hint.coreOffense === 'card')
@@ -156,17 +158,18 @@ function applyCardOverlay(moves, hint, source, owned, path)
     }
     if (hint.coreSp === 'card')
     {
+        const sourceSp = StaminaCostOf(source, chargeRules);
         if (
-            !owned || !source || !Number.isSafeInteger(source.staminaCost)
-            || source.staminaCost < 0
+            !owned || !source || !Number.isSafeInteger(sourceSp)
+            || sourceSp < 0
         )
         {
             throw new GameConfigError(
                 `${path}/coreSp`,
-                'requires an owned card with a whole-number staminaCost',
+                `requires an owned card with a whole-number ${ChargedStaminaField(chargeRules)}`,
             );
         }
-        moves[moveId] = { ...moves[moveId], sp: source.staminaCost };
+        moves[moveId] = { ...moves[moveId], sp: sourceSp };
     }
 }
 
@@ -179,6 +182,7 @@ export function ProjectEnemyContent(bundle, content, sharedBundle, cloneMove)
     }
     const authored = new Map((content.enemies || []).map(row => [row.id, row]));
     const cards = new Map((content.enemyCards || []).map(row => [row.id, row]));
+    const chargeRules = CardChargeRules(bundle);
     const sources = resolveEnemyMoveSources(sharedBundle);
     const flat = new Map((sources.enemyMoves || []).map(
         ({ id, enemyId, ...move }) => [moveKey(enemyId, id), move],
@@ -238,7 +242,7 @@ export function ProjectEnemyContent(bundle, content, sharedBundle, cloneMove)
                 {
                     continue;
                 }
-                const { move, tags } = rangeMove(row, owned, cards, field, bands);
+                const { move, tags } = rangeMove(row, owned, cards, field, bands, chargeRules);
                 moves[moveId] = move;
                 movementKeys.add(moveKey(row.id, moveId));
                 additions.push(...tags);
@@ -250,7 +254,14 @@ export function ProjectEnemyContent(bundle, content, sharedBundle, cloneMove)
             const ownsCard = owned.has(id) || reserve.has(id);
             if (hasCardOverlay(hint))
             {
-                applyCardOverlay(moves, hint, source, ownsCard, `${path}/${pointerPart(id)}`);
+                applyCardOverlay(
+                    moves,
+                    hint,
+                    source,
+                    ownsCard,
+                    `${path}/${pointerPart(id)}`,
+                    chargeRules,
+                );
                 if (!hasRange)
                 {
                     nonrangeOverlays.set(moveKey(def.id, hint.legacyMove), moves[hint.legacyMove]);

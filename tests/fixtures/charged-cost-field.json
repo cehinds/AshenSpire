@@ -1,0 +1,170 @@
+{
+  "$note": "Each charge switches the engine and the Studio cost field together.",
+  "chargeRulesFile": "content/source/balanceCardCharge.json",
+  "fieldSet": "card",
+  "profile": {
+    "formatVersion": 1,
+    "core": "ashen.core@2.0.0",
+    "modules": {}
+  },
+  "run": {
+    "classId": "reaver",
+    "seed": 5,
+    "enemyIds": [
+      "wanderingSoldier"
+    ],
+    "stamina": 10
+  },
+  "card": "charged-cost-field/card.json",
+  "newValue": 4,
+  "charges": [
+    {
+      "name": "shipped",
+      "overrides": {},
+      "chargedField": "staminaCost",
+      "mirrorFields": [
+        "cost"
+      ],
+      "label": "SP Cost"
+    },
+    {
+      "name": "switched",
+      "overrides": {
+        "chargedCostField": {
+          "sp": "cost"
+        },
+        "fallbackCostField": "staminaCost"
+      },
+      "chargedField": "cost",
+      "mirrorFields": [
+        "staminaCost"
+      ],
+      "label": "Cost"
+    }
+  ],
+  "costUpgrade": {
+    "upgradeSteps": [
+      {
+        "k": "cost",
+        "n": 1
+      }
+    ],
+    "cut": 1
+  },
+  "newChargedField": {
+    "overrides": {
+      "chargedCostField": {
+        "sp": "spPrice"
+      },
+      "fallbackCostField": "staminaCost",
+      "costFields": {
+        "spPrice": "SP Price",
+        "staminaCost": "SP Cost",
+        "cost": "Cost"
+      }
+    }
+  },
+  "variableChoice": {
+    "fields": {
+      "spPrice": "X",
+      "cost": 1,
+      "staminaCost": 1,
+      "resourceCosts": {
+        "sp": 1,
+        "mp": 0
+      },
+      "choiceModes": [
+        {
+          "id": "only"
+        }
+      ]
+    },
+    "heldStamina": 8
+  },
+  "variablePayment": {
+    "fields": {
+      "spPrice": "X",
+      "cost": 1,
+      "staminaCost": 1
+    },
+    "heldStamina": 8
+  },
+  "costGrowth": {
+    "card": "charged-cost-field/cost-growth-card.json",
+    "plays": 2,
+    "grownPrice": 3,
+    "choiceMode": {
+      "id": "grown",
+      "costGrowthApplied": {
+        "stamina": 2,
+        "mana": 0
+      }
+    }
+  },
+  "newFieldFacePrice": 2,
+  "faceCardId": "strike",
+  "variableFace": {
+    "chargedValue": "X",
+    "cost": 2
+  },
+  "gradedAbility": {
+    "cardId": "rend",
+    "abilityRank": 2,
+    "stamina": 3
+  },
+  "multiHitOffer": {
+    "card": "charged-cost-field/multi-hit-card.json",
+    "limits": {
+      "rank": 3,
+      "cardRank": 3,
+      "playerLevel": 10
+    },
+    "rolls": 300,
+    "count": 3,
+    "seedLabel": "x",
+    "stepKind": "hits",
+    "offeredWhenCharged": {
+      "staminaCost": true,
+      "cost": false
+    }
+  },
+  "chargedOnlyCut": {
+    "keepField": "staminaCost",
+    "amount": 3
+  },
+  "choiceMode": {
+    "id": "only"
+  },
+  "profileCard": {
+    "modules": {
+      "cards": {
+        "mode": "configured"
+      },
+      "resources": {
+        "include": [
+          "sp",
+          "mp"
+        ]
+      }
+    }
+  },
+  "gearRule": "charged-cost-field/retain-gear-rule.json",
+  "variableCostSwap": {
+    "cardIds": [
+      "base.pay-x-effect",
+      "base.pay-x-targets"
+    ],
+    "rolls": 400,
+    "seedLabel": "x",
+    "stepKind": "costSwap"
+  },
+  "variableCard": {
+    "cost": "X",
+    "staminaCost": 2
+  },
+  "fallback": {
+    "amount": 2,
+    "variableCost": "X",
+    "missing": 0
+  }
+}
