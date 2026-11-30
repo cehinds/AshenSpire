@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { applyActionCosts } from '../src/model/actionCosts.js';
 import { SCHEMAS } from '../src/model/schemas.js';
 import { resolveCard } from '../src/model/registries.js';
 import { walkSchema } from '../src/model/validate/schemaWalk.js';
@@ -71,14 +72,33 @@ function formulaNotGraded(row, pricing)
     return IsFormulaPriced(row) && !IsGradePriced(row, pricing.gradedBy.key);
 }
 
+// The cost the formula gives the row alone, with the tags the game joins onto it.
+function rawFormulaCost(row)
+{
+    const composed = registries.cards.get(row.id);
+    const tagged = Object.fromEntries(
+        FIXTURE.derivedTagKeys
+            .map((key) => [
+                key,
+                composed[key],
+            ])
+            .filter(([, value]) => value !== undefined),
+    );
+    return applyActionCosts({
+        ...row,
+        ...tagged,
+    }).cost;
+}
+
 // Each pick names what the registry row must be; the row is only read, so baselines stay as shown.
 const PICK_RULES = {
     formula: (row, pricing) => formulaNotGraded(row, pricing) && row.effects?.length > 0,
+    // The game's cost differs from the raw formula on the row, so only the resolver shows it.
     repriced: (row, pricing) =>
     {
         const resolvedCost = resolveCard(registries, { cardId: row.id }).cost;
-        return formulaNotGraded(row, pricing)
-            && resolvedCost !== row[FIXTURE.authoredCostField];
+        return !IsGradePriced(row, pricing.gradedBy.key)
+            && resolvedCost !== rawFormulaCost(row);
     },
     graded: (row, pricing) => IsGradePriced(row, pricing.gradedBy.key),
 };

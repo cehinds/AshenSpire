@@ -96,6 +96,10 @@
     "ethereal"
   ],
   "keywordsField": "keywords",
+  "derivedTagKeys": [
+    "cardTags",
+    "tags"
+  ],
   "typedCostOffset": 2,
   "staleShownSp": "stale",
   "zeroedEffectKeys": [
