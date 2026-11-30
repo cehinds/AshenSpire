@@ -46,7 +46,8 @@
       "insanity",
       "madness",
       "venom"
-    ]
+    ],
+    "countKeywordsAsEffects": true
   },
   "CAST_TAGS": [
     "camp:spell",
