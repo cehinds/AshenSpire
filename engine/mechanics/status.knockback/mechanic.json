@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Knockback",
-  "description": "Knocked back by a fight saved before Force lost its push: it must Advance (pay its Advance cost) before its next melee move. New fights never apply it.",
+  "description": "Knockback marks a fighter that the old Force pushed back. It ends at the end of its holder's turn; new fights never apply it.",
   "attaches": [
     "status"
   ],
@@ -21,6 +21,8 @@
   "portability": "legacy",
   "legacy": {
     "file": "src/engine/elementIdentity.js",
-    "symbol": "OnPoiseBreak"
-  }
+    "symbol": "ElementTurnEnd"
+  },
+  "feature": "knockback",
+  "source": "content/source/features/control/knockback.json"
 }

@@ -1,5 +1,4 @@
 # Knockback (`status.knockback`)
-Knocked back by a fight saved before Force lost its push: it must Advance (pay its Advance cost) before its next melee move. New fights never apply it.
-- Carried by: statuses on any entity.
-- Lives in: `src/engine/elementIdentity.js` (`OnPoiseBreak`).
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Knockback marks a fighter that the old Force pushed back. It ends at the end of its holder's turn; new fights never apply it.
+- Rules: At the end of its turn: lose all Knockback.
+- Edit `content/source/features/control/knockback.json` (or Score Studio, Game content, Mechanics). This folder is generated.

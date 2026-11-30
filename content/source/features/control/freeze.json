@@ -1,0 +1,48 @@
+{
+  "id": "freeze",
+  "name": "Freeze",
+  "extends": "controlBase",
+  "$note": "Freeze takes its holder's action at the start of its next turn, then ends.",
+  "legacyCode": {
+    "file": "src/engine/elementIdentity.js",
+    "symbol": "ElementTurnStart"
+  },
+  "statusId": "freeze",
+  "values": {
+    "playerStaminaLoss": 2
+  },
+  "fields": {
+    "values.playerStaminaLoss": {
+      "label": "Player Stamina lost",
+      "hint": "Element rules only: Stamina a player starts the turn without when Freeze takes its action.",
+      "type": "number"
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Freeze",
+      "icon": "frost",
+      "tint": "#bfe6ff",
+      "stackMode": "add",
+      "decay": "none",
+      "tooltip": "A Poise break on a Chilled unit froze it: it loses its next action."
+    }
+  },
+  "rules": [
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "loseAllStacks"
+        },
+        {
+          "method": "loseAction",
+          "stamina": "{values.playerStaminaLoss}"
+        }
+      ]
+    }
+  ],
+  "text": {
+    "applied": "combat.status.applied.freeze"
+  }
+}
