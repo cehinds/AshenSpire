@@ -17,15 +17,14 @@ import {
     removeSelectedCardsFromDeck,
 } from '../cardSelection.js';
 import { StudioText } from '../studioText.js';
+import contextTable from './contextFields.json' with { type: 'json' };
+import { BindControls } from './kit/controlBinder.js';
 
 const ALL_DECKS_KIND = 'all';
 const CUSTOM_DECK_KIND = 'custom';
 const LIST_CLASS = 'deck-context-list';
-const ADD_SELECT_SELECTOR = '.deck-context-add';
 const REMOVE_SELECTOR = '[data-deck-remove]';
 const LIST_TAG = 'div';
-const CLICK_EVENT = 'click';
-const CHANGE_EVENT = 'change';
 const ContextView = Object.freeze({
     weights: 'weights',
     design: 'design',
@@ -143,42 +142,53 @@ function tryCommit(change)
     }
 }
 
-// Listeners live on this list, which every render replaces, so they never pile up on the column.
-function wireDeckList(list, { def, decks })
+function removeDeck(event, { def, decks })
 {
-    list.addEventListener(CLICK_EVENT, event =>
+    const remove = event.target.closest(REMOVE_SELECTOR);
+    if (!remove)
     {
-        const remove = event.target.closest(REMOVE_SELECTOR);
-        if (!remove)
-        {
-            return;
-        }
-        const deck = decks.holding.find(row => row.id === remove.dataset.deckRemove);
-        tryCommit(() => commitDecks(
-            removeSelectedCardsFromDeck(
-                state.customDecks,
-                deck.id,
-                [def.id],
-            ),
-            StudioText(DeckText.removed, deckTokens(def, deck)),
-        ));
-    });
-    list.querySelector(ADD_SELECT_SELECTOR).addEventListener(CHANGE_EVENT, event =>
+        return;
+    }
+    const deck = decks.holding.find(row => row.id === remove.dataset.deckRemove);
+    tryCommit(() => commitDecks(
+        removeSelectedCardsFromDeck(
+            state.customDecks,
+            deck.id,
+            [def.id],
+        ),
+        StudioText(DeckText.removed, deckTokens(def, deck)),
+    ));
+}
+
+function addDeck(event, { def, decks })
+{
+    const deck = decks.addable.find(row => row.id === event.target.value);
+    if (!deck)
     {
-        const deck = decks.addable.find(row => row.id === event.target.value);
-        if (!deck)
-        {
-            return;
-        }
-        tryCommit(() => commitDecks(
-            addSelectedCardsToDeck(
-                state.customDecks,
-                deck.id,
-                [def.id],
-            ),
-            StudioText(DeckText.added, deckTokens(def, deck)),
-        ));
-    });
+        return;
+    }
+    tryCommit(() => commitDecks(
+        addSelectedCardsToDeck(
+            state.customDecks,
+            deck.id,
+            [def.id],
+        ),
+        StudioText(DeckText.added, deckTokens(def, deck)),
+    ));
+}
+
+// Listeners live on this list, which every render replaces, so they never pile up on the column.
+function wireDeckList(list, deckContext)
+{
+    const actions = {
+        removeDeck: event => removeDeck(event, deckContext),
+        addDeck: event => addDeck(event, deckContext),
+    };
+    BindControls(
+        contextTable.deckListBindings,
+        actions,
+        { root: list },
+    );
 }
 
 // Changes go through the deck helpers and the Deck lists panel's commit path.

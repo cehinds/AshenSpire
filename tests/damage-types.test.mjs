@@ -7,7 +7,7 @@ import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import { createCombat, dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
-import { combatRules } from '../src/content/combatRules.js';
+import { balance } from '../src/content/balance.js';
 import { combatMatchups, combatExpansionMatchups } from '../src/content/combatMatchups.js';
 import { combatStatusRules } from '../src/content/combatStatusRules.js';
 import { combatExpansionEquipment } from '../src/content/combatExpansionEquipment.js';
@@ -15,6 +15,8 @@ import { combatExpansionNewCards } from '../src/content/combatExpansionCards.js'
 import { combatProfileFor } from '../src/model/combatCardProfile.js';
 import { applyStatus, getStacks } from '../src/engine/statuses.js';
 import { tagging } from '../src/content/generated/tagging.js';
+
+const combatRules = balance.combatRules;
 
 // A one-hit probe: the starter Strike is rewritten to deal `damageType` for 10.
 function hit(damageType, enemyId = 'wanderingSoldier', combatExpansionVersion = 2) {
