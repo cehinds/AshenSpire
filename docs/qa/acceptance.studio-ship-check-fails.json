@@ -25,7 +25,7 @@
           "click": "#studio-menubar > .studio-menu > button:text-is(\"View\")"
         },
         {
-          "click": "#menu-view-content"
+          "click": "#menu-window-content"
         },
         {
           "wait": {

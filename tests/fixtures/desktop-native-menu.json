@@ -1,0 +1,223 @@
+{
+  "$note": "Fixture for tests/score-studio-desktop-menu.test.mjs: a small menu table, its words, the state it renders with and the template it must become.",
+  "nativeConfig": {
+    "acceleratorKeys": {
+      "Control": "CmdOrCtrl"
+    },
+    "allowedRoles": [
+      "copy",
+      "quit"
+    ]
+  },
+  "state": {
+    "version": "1.2.3.4",
+    "channel": "dev",
+    "channels": [
+      {
+        "id": "dev",
+        "label": "Dev"
+      },
+      {
+        "id": "test",
+        "label": "Test"
+      }
+    ],
+    "mode": "repo",
+    "modes": [
+      "workspace",
+      "repo"
+    ]
+  },
+  "areas": {
+    "menus": {
+      "bar": {
+        "file": "File",
+        "edit": "Edit"
+      },
+      "save": "Save",
+      "open": "Open JSON…"
+    },
+    "desk": {
+      "channel": "Channel",
+      "mode": "Mode",
+      "m": {
+        "workspace": "WS",
+        "repo": "RP"
+      },
+      "version": "v{version} ({channel})",
+      "none": "No version"
+    }
+  },
+  "table": {
+    "menus": [
+      {
+        "id": "file",
+        "headingKey": "menus.bar.file",
+        "entries": [
+          {
+            "kind": "command",
+            "id": "save",
+            "labelKey": "menus.save",
+            "action": "x",
+            "ariaKeyShortcuts": "Control+S"
+          },
+          {
+            "kind": "group",
+            "labelKey": "menus.open"
+          },
+          {
+            "kind": "move",
+            "id": "btn-open",
+            "labelKey": "menus.open"
+          },
+          {
+            "kind": "moveLabel",
+            "inputId": "input-open",
+            "labelKey": "menus.open"
+          },
+          {
+            "kind": "submenu",
+            "buttonId": "btn-sub",
+            "labelKey": "menus.save",
+            "native": false
+          },
+          {
+            "kind": "link",
+            "id": "home",
+            "labelKey": "menus.save",
+            "href": "https://x.test/"
+          },
+          {
+            "kind": "separator",
+            "desktopOnly": true
+          },
+          {
+            "kind": "role",
+            "role": "quit",
+            "desktopOnly": true
+          },
+          {
+            "kind": "role",
+            "role": "toggleDevTools",
+            "desktopOnly": true
+          }
+        ]
+      },
+      {
+        "id": "edit",
+        "headingKey": "menus.bar.edit",
+        "desktopOnly": true,
+        "entries": [
+          {
+            "kind": "role",
+            "role": "copy",
+            "desktopOnly": true
+          },
+          {
+            "kind": "separator",
+            "desktopOnly": true
+          },
+          {
+            "kind": "choices",
+            "id": "desk-channel",
+            "labelKey": "desk.channel",
+            "source": "channels",
+            "desktopOnly": true
+          },
+          {
+            "kind": "choices",
+            "id": "desk-mode",
+            "labelKey": "desk.mode",
+            "source": "modes",
+            "labelKeyPrefix": "desk.m.",
+            "desktopOnly": true
+          },
+          {
+            "kind": "info",
+            "id": "desk-version",
+            "labelKey": "desk.version",
+            "unknownKey": "desk.none",
+            "desktopOnly": true
+          }
+        ]
+      }
+    ]
+  },
+  "expected": {
+    "headings": [
+      "File",
+      "Edit"
+    ],
+    "file": [
+      {
+        "id": "save",
+        "label": "Save",
+        "commandId": "save",
+        "accelerator": "CmdOrCtrl+S",
+        "registerAccelerator": false
+      },
+      {
+        "type": "separator"
+      },
+      {
+        "label": "Open JSON…",
+        "enabled": false
+      },
+      {
+        "id": "btn-open",
+        "label": "Open JSON…",
+        "commandId": "btn-open"
+      },
+      {
+        "id": "input-open",
+        "label": "Open JSON…",
+        "commandId": "input-open"
+      },
+      {
+        "id": "home",
+        "label": "Save",
+        "href": "https://x.test/"
+      },
+      {
+        "type": "separator"
+      },
+      {
+        "role": "quit"
+      }
+    ],
+    "commandIds": [
+      "save",
+      "btn-open",
+      "input-open",
+      "desk-channel:dev",
+      "desk-channel:test",
+      "desk-mode:workspace",
+      "desk-mode:repo"
+    ]
+  },
+  "itemStates": {
+    "reported": {
+      "btn-open": {
+        "hidden": true,
+        "disabled": false
+      },
+      "save": {
+        "hidden": false,
+        "disabled": true
+      },
+      "junk": "x",
+      "input-open": {
+        "hidden": "yes"
+      }
+    },
+    "expected": {
+      "btn-open": {
+        "visible": false
+      },
+      "save": {
+        "enabled": false
+      },
+      "input-open": {}
+    }
+  }
+}
