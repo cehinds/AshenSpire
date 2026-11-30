@@ -21,6 +21,7 @@ import { dispatch } from '../src/engine/combat.js';
 import { commitExpansionCandidate } from '../src/engine/combatExpansionSave.js';
 import { createRng } from '../src/engine/rng.js';
 import { createSaveManager, isStorageFullError, runKey, RUN_ARCHIVE_KEY, profileCopyKey, PROFILE_COPY_PREFIX, PROFILE_STAMP_PREFIX } from '../src/engine/save.js';
+import { SaveFixtureBytes } from './helpers/saveFixtures.mjs';
 
 const registries = createRegistries(contentBundle);
 
@@ -286,9 +287,6 @@ const REPACK_SLOT = 2;
 const SAVE_SLOT = 1;
 const SHARED_COPY_ROOM = 665000; // the shared profile copy fits, the slot-1 save after it does not
 const REPACK_SEED = 71;
-const CORPUS = JSON.parse(
-  readFileSync(new URL('./fixtures/run-save-schema-versions.json', import.meta.url), 'utf8'),
-);
 
 function storeHolding(bytes)
 {
@@ -359,7 +357,7 @@ test('a captured corpus save of each repackable schema is left as it is and load
 {
   for (const schema of REPACKABLE_SCHEMAS)
   {
-    const bytes = CORPUS.versions[String(schema)].bytes;
+    const bytes = SaveFixtureBytes(schema);
     const { store, save } = repackOnFullStore(bytes, registries, REPACK_SEED);
     // The capture pins no profile, so there is nothing to pack and no byte may move.
     assert.equal(store.map.get(runKey(REPACK_SLOT)), bytes, `corpus schema ${schema} is untouched`);
