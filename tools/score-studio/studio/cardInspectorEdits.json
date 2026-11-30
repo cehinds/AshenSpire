@@ -290,6 +290,7 @@
       "restoreStamina",
       "restoreMana",
       "applyReflect",
+      "gainCounterStacks",
       "gainBarrier",
       "restorePoise",
       "removeStatus"
@@ -299,6 +300,7 @@
       "damage": 6,
       "block": 5,
       "gainBarrier": 1,
+      "gainCounterStacks": 1,
       "restorePoise": 5
     },
     "defaultEffectAmount": 2,
@@ -315,6 +317,68 @@
     },
     "defaultStatusStacks": 2,
     "defaultStatusTarget": "enemy"
+  },
+  "directStackOps": {
+    "$note": "Effect ops whose amount is the stacks themselves (no hero scaling), with the words (a studioText key) shown on the amount box and, in rowNames, as the row's name.",
+    "tips": {
+      "gainBarrier": "editorDock.featureRows.gainBarrierAmountTip",
+      "gainCounterStacks": "editorDock.featureRows.gainCounterStacksAmountTip"
+    },
+    "rowNames": {
+      "gainBarrier": "editorDock.featureRows.gainBarrier",
+      "gainCounterStacks": "editorDock.featureRows.gainCounterStacks"
+    }
+  },
+  "quickAddChips": {
+    "$note": "The one-tap chips under the Add feature list, in order: the Add feature value and the studioText key of its words.",
+    "chips": [
+      {
+        "value": "effect:damage",
+        "text": "cardsTab.quickAdd.damage"
+      },
+      {
+        "value": "effect:block",
+        "text": "cardsTab.quickAdd.block"
+      },
+      {
+        "value": "status:ward",
+        "text": "cardsTab.quickAdd.ward"
+      },
+      {
+        "value": "status:barrier",
+        "text": "cardsTab.quickAdd.barrier"
+      },
+      {
+        "value": "effect:poiseDamage",
+        "text": "cardsTab.quickAdd.poiseDamage"
+      },
+      {
+        "value": "effect:draw",
+        "text": "cardsTab.quickAdd.draw"
+      },
+      {
+        "value": "effect:gainCounterStacks",
+        "text": "cardsTab.quickAdd.counterStacks"
+      },
+      {
+        "value": "status:burn",
+        "text": "cardsTab.quickAdd.burn"
+      },
+      {
+        "value": "status:venom",
+        "text": "cardsTab.quickAdd.venom"
+      },
+      {
+        "value": "kw:exhaust",
+        "text": "cardsTab.quickAdd.exhaust"
+      },
+      {
+        "value": "kw:retain",
+        "text": "cardsTab.quickAdd.retain"
+      }
+    ],
+    "chipClass": "q-chip",
+    "valueAttribute": "data-quick-add"
   },
   "chargeFields": [
     "damage",

@@ -33,6 +33,7 @@ const ADD_FEATURE_EFFECT_OPS = Object.freeze([
     'restoreStamina',
     'restoreMana',
     'applyReflect',
+    'gainCounterStacks',
     'removeStatus',
     'moveEngagement',
     'pullEnemy',

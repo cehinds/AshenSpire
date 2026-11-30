@@ -44,6 +44,7 @@ const EffectClause = Object.freeze({
     gainEnergy: (effect, amount) => `Gain ${amount} SP.`,
     restoreMana: (effect, amount) => `Gain ${amount} MP.`,
     applyReflect: (effect, amount) => `Gain ${amount} Reflect.`,
+    gainCounterStacks: (effect, amount) => `Gain ${amount} Counter.`,
     removeStatus: () => 'Remove a debuff.',
     moveEngagement: () => 'Shift engagement.',
     pullEnemy: () => 'Pull enemy.',

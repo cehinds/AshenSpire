@@ -73,7 +73,7 @@
       "max": 0
     },
     "tools/score-studio/studio/addFeatureList.js": {
-      "max": 37
+      "max": 38
     },
     "tools/score-studio/studio/addFeatureSearch.js": {
       "max": 0
@@ -103,7 +103,7 @@
       "max": 41
     },
     "tools/score-studio/studio/cardFeatureEdits.js": {
-      "max": 11
+      "max": 12
     },
     "tools/score-studio/studio/cardGallery.js": {
       "max": 81
@@ -142,10 +142,10 @@
       "max": 1
     },
     "tools/score-studio/studio/effectText.js": {
-      "max": 51
+      "max": 53
     },
     "tools/score-studio/studio/featureText.js": {
-      "max": 99
+      "max": 101
     },
     "tools/score-studio/studio/filterPanel.js": {
       "max": 2
@@ -160,7 +160,7 @@
       "max": 10
     },
     "tools/score-studio/studio/inspector.js": {
-      "max": 162
+      "max": 159
     },
     "tools/score-studio/studio/inspectorScore.js": {
       "max": 116

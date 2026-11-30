@@ -2,6 +2,7 @@
 // feature rows, the scoring override and Test in simulator. Wire() adds their listeners.
 import editTable from './cardInspectorEdits.json' with { type: 'json' };
 import { state } from './studioState.js';
+import { StudioText } from '../studioText.js';
 import {
     ApplyLiveCardEdit,
     CommitLiveCardEdit,
@@ -34,6 +35,9 @@ import {
 } from './kit/studioConfig.js';
 
 const FieldId = Object.freeze(editTable.featureFieldIds);
+const CHIP_ELEMENT = 'button';
+const CHIP_BUTTON_TYPE = 'button';
+const DIRECT_STACK_OPS = Object.keys(editTable.directStackOps.tips);
 const ADD_SELECT_ID = DomIds.addFeatureSelect;
 const featureBindings = editTable.featureBindings;
 const QUICK_ADD_SELECTOR = '[data-quick-add]';
@@ -162,8 +166,26 @@ function onSearchInput()
     RenderAddFeatureDescription();
 }
 
+// The chips come from quickAddChips in the inspector JSON; each carries its feature's hint.
+function buildQuickChips()
+{
+    const { chips, chipClass, valueAttribute } = editTable.quickAddChips;
+    const container = ById(FieldId.quickChips);
+    container.replaceChildren();
+    for (const chip of chips)
+    {
+        const button = document.createElement(CHIP_ELEMENT);
+        button.type = CHIP_BUTTON_TYPE;
+        button.className = chipClass;
+        button.setAttribute(valueAttribute, chip.value);
+        button.textContent = StudioText(chip.text);
+        container.appendChild(button);
+    }
+}
+
 function titleQuickChips()
 {
+    buildQuickChips();
     for (const chip of ById(FieldId.quickChips).querySelectorAll(QUICK_ADD_SELECTOR))
     {
         chip.title = FeatureTitleText(FeatureValueInfo(chip.dataset.quickAdd));
@@ -223,8 +245,8 @@ function applyAmount(burst, target)
     ApplyLiveCardEdit(burst, def =>
     {
         const eff = def.effects[effectIndex];
-        // gainBarrier edits stacks directly, without the Poise scaling other amounts take.
-        eff.amount = eff.op === 'gainBarrier'
+        // Direct-stack ops edit stacks as typed, without the Poise scaling other amounts take.
+        eff.amount = DIRECT_STACK_OPS.includes(eff.op)
             ? wanted
             : AuthoredAmountForFace(
                 def,

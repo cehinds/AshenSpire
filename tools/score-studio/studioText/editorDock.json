@@ -172,6 +172,7 @@
       "restoreStamina": "Restore SP",
       "restoreMana": "Restore MP",
       "applyReflect": "Reflect",
+      "gainCounterStacks": "Counter stacks",
       "removeStatus": "Cleanse Debuff",
       "moveEngagement": "Move Engagement",
       "pullEnemy": "Pull Enemy"
@@ -195,6 +196,8 @@
     "amountFormulaTip": "Formula-computed value",
     "gainBarrier": "Gain Bonus Poise (gainBarrier)",
     "gainBarrierAmountTip": "Bonus Poise stacks (+5 Poise per stack)",
+    "gainCounterStacks": "Gain Counter stacks",
+    "gainCounterStacksAmountTip": "Counter stacks gained when the card is played",
     "ownAmountTip": "The card's own number, before the hero's bonus",
     "keywordMultiplier": "×{multiplier}",
     "nextSpellCharge": "Next spell charge",
