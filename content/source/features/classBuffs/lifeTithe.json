@@ -1,0 +1,62 @@
+{
+  "id": "lifeTithe",
+  "name": "Life Tithe",
+  "extends": "classBuffBase",
+  "$note": "Life Tithe heals its holder each time an enemy dies.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "statusId": "lifeTithe",
+  "values": {
+    "healPerStack": 8
+  },
+  "fields": {
+    "values.healPerStack": {
+      "label": "Heal per stack",
+      "hint": "HP its holder heals per stack each time an enemy dies."
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Life Tithe",
+      "icon": "history",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "enemyDied",
+          "do": [
+            {
+              "op": "heal",
+              "target": "owner",
+              "amount": {
+                "f": "mul",
+                "args": [
+                  "{values.healPerStack}",
+                  {
+                    "f": "stacks",
+                    "status": "lifeTithe",
+                    "of": "owner"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "Whenever an enemy dies, heal {values.healPerStack} HP per stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "enemyDied",
+      "do": [
+        {
+          "method": "healAmountPerStack",
+          "amount": "{values.healPerStack}"
+        }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Waxing Moon",
-  "description": "At the start of your turn, apply 2 Vulnerable to ALL enemies per stack.",
+  "description": "Waxing Moon puts Vulnerable on every enemy at the start of each of its holder's turns.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "feature": "waxingMoon",
+  "source": "content/source/features/classBuffs/waxingMoon.json"
 }
