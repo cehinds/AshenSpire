@@ -126,7 +126,8 @@ async function applyDraft(draft)
         : null;
     const draftCards = listOr(draft.customCards, []).filter(isDraftCard);
     hydrateScoring(draft);
-    RestoreWeightSettings(draft.weightSettings);
+    // A draft made before weight settings takes the saved file's, when there is one.
+    RestoreWeightSettings(draft.weightSettings ?? StudioUi.studioSaveUi.savedWeightSettings());
     restoreLists(draft, draftArtLayers);
     StudioUi.cardTemplatesUi.restoreDraft(draft.templates);
     restoreItems(draft);

@@ -840,3 +840,25 @@ test('studio save: Use the saved file puts the saved weights and settings into t
     assert.deepEqual(storedDraft.weightSettings, savedSettings);
     assert.equal(storedDraft.pendingScoring, null);
   });
+
+test('studio save: the saved weights file gives its settings to a draft made before them',
+  async () =>
+  {
+    const savedFiles = {
+      [weightsName]: savedDocument(weightsName, savedWeightsData),
+    };
+    const ui = setupSaveUi({
+      savedFiles,
+      choice: StudioSaveChoice.KeepDraft,
+      storage: {},
+      asked: {
+        count: 0,
+      },
+      weights: fakeWeightsPage(),
+    });
+    assert.equal(ui.savedWeightSettings(), null);
+    await ui.loadSavedFiles();
+    const { scoring, ...savedSettings } = savedWeightsData;
+    assert.deepEqual(ui.savedWeightSettings(), savedSettings);
+    assert.equal(Object.keys(scoring).length > 0, true);
+  });

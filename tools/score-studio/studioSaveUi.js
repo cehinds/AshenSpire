@@ -318,6 +318,21 @@ class StudioSaveUi
         return this.#controller.revision();
     }
 
+    /** The saved weights file's categories, moves and defaults, or null with no file. */
+    savedWeightSettings()
+    {
+        const savedWeights = this.#controller.loadedFile(StudioSaveFileNames.Weights);
+        if (!savedWeights)
+        {
+            return null;
+        }
+        return {
+            categories: savedWeights.categories,
+            assignments: savedWeights.assignments,
+            defaults: savedWeights.defaults,
+        };
+    }
+
     hasStatus()
     {
         return this.#controller.status() !== StudioSaveStatus.None;
@@ -427,12 +442,11 @@ class StudioSaveUi
         {
             return;
         }
-        const { scoring, ...weightSettings } = savedWeights;
         Object.assign(
             draft,
             this.#deps.clone({
-                scoring,
-                weightSettings,
+                scoring: savedWeights.scoring,
+                weightSettings: this.savedWeightSettings(),
                 pendingScoring: null,
                 pendingBase: null,
             }),
