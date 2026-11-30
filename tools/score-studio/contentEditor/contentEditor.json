@@ -1347,7 +1347,7 @@
           "label": "Name",
           "type": "text",
           "omitEmpty": true,
-          "hint": "Blank on a row linked to a feature: the build fills it from the feature."
+          "hiddenWhen": "$feature"
         },
         {
           "path": "tooltip",
@@ -1355,29 +1355,27 @@
           "type": "text",
           "multiline": true,
           "omitEmpty": true,
-          "hint": "Blank on a row linked to a feature: the build fills it from the feature."
+          "hiddenWhen": "$feature"
         },
         {
           "path": "$feature",
           "label": "Feature",
           "type": "select",
-          "omitEmpty": true,
           "from": {
             "sectionsWith": "featurePanels"
           },
-          "hint": "The mechanics feature this status comes from."
+          "hint": "The mechanics feature this status comes from; its name and tooltip come from the feature.",
+          "shownWhen": "$feature"
         },
         {
           "path": "part",
           "label": "Feature part",
-          "type": "text",
-          "omitEmpty": true,
-          "suggest": {
-            "options": [
-              "status"
-            ]
-          },
-          "hint": "Which part of the feature this row is."
+          "type": "select",
+          "hint": "Which part of the feature this row is.",
+          "options": [
+            "status"
+          ],
+          "shownWhen": "$feature"
         }
       ],
       "fixedEntries": true

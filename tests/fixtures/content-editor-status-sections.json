@@ -1,0 +1,14 @@
+{
+  "$note": "Edits for tests/content-editor-status-sections.test.mjs: what the Statuses and Keywords forms write before the content build projects feature links.",
+  "statusesFile": "content/source/statuses.json",
+  "keywordsFile": "content/source/keywords.json",
+  "sourceDir": "content/source/",
+  "linkedStatus": "precision",
+  "plainStatus": "retreat",
+  "keyword": "innate",
+  "featureKey": "$feature",
+  "edits": {
+    "name": "Held Back",
+    "tooltip": "Starts each fight in your hand."
+  }
+}
