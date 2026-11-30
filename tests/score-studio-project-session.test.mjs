@@ -427,6 +427,24 @@ test('Save deck reads the open project saved decks, and a project save clears it
     assert.ok(calls.events.includes('saved'), 'the page repaints after a project save');
 });
 
+test('Save deck sees a deck pushed in place into the saved decks array', async () =>
+{
+    const { session, page } = await openedProject();
+    const decks = [];
+    page.snapshot = {
+        ...fixture.snapshot,
+        customDecks: decks,
+    };
+    page.decks = decks;
+    await session.Save();
+    assert.equal(session.HasUnsavedDecks(), false);
+    decks.push({
+        id: 'pushed',
+        cardIds: [],
+    });
+    assert.equal(session.HasUnsavedDecks(), true, 'an in-place push is an unsaved change');
+});
+
 test('the default project compares decks with the game file, not a project snapshot', async () =>
 {
     let differs = false;

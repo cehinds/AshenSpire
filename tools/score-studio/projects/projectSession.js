@@ -43,6 +43,7 @@ export class ProjectSession
 {
     #deps;
     #record = null;
+    #savedDecksJson = null;
     #baseline = null;
 
     // deps: store, storage, keys { draft, workingContext, scope }, snapshot(), workingContext(),
@@ -100,8 +101,7 @@ export class ProjectSession
         {
             return this.#recover(wanted);
         }
-        this.#record = found;
-        this.#baseline = found.signature;
+        this.#adopt(found);
         if (justSwitched && found.snapshot)
         {
             await this.#takeLiveAsSaved();
@@ -228,8 +228,7 @@ export class ProjectSession
             snapshot: this.#deps.snapshot(),
             workingContext: this.#deps.workingContext(),
         });
-        this.#record = recovered;
-        this.#baseline = recovered.signature;
+        this.#adopt(recovered);
         this.#rememberActive();
         return { recoveredFrom: wantedId };
     }
@@ -284,8 +283,7 @@ export class ProjectSession
     async #storeLive()
     {
         const stored = await this.#deps.store.Save(this.#liveRecord());
-        this.#record = stored;
-        this.#baseline = stored.signature;
+        this.#adopt(stored);
         this.#writeReloadHandoff(stored.snapshot);
         this.#deps.onSaved?.();
     }
@@ -309,19 +307,29 @@ export class ProjectSession
         });
     }
 
+    // The saved decks are kept as text: the live state can hold the same arrays and change them.
+    #adopt(record)
+    {
+        this.#record = record;
+        this.#baseline = record.signature;
+        const savedDecks = record.snapshot?.customDecks;
+        this.#savedDecksJson = savedDecks
+            ? StableJson(savedDecks)
+            : null;
+    }
+
     /**
      * True when the decks differ from where Save deck compares them: the game's saved decks file
      * for the game project (and a project never saved), else this project's saved decks.
      */
     HasUnsavedDecks()
     {
-        const saved = this.#record.snapshot;
-        if (this.IsDefault() || !saved)
+        if (this.IsDefault() || !this.#record.snapshot)
         {
             return this.#deps.decksDifferFromFile();
         }
-        const savedDecks = saved.customDecks ?? [];
-        return StableJson(savedDecks) !== StableJson(this.#deps.currentDecks());
+        const savedDecksJson = this.#savedDecksJson ?? StableJson([]);
+        return savedDecksJson !== StableJson(this.#deps.currentDecks());
     }
 
     // A project just opened reads as saved: the restore may normalise its snapshot.
