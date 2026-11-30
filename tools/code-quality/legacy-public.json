@@ -4118,13 +4118,6 @@
     "openShopArmamentChoice",
     "openShopCardChoice"
   ],
-  "src/ui/components/smithPaneParts.js": [
-    "changeSummary",
-    "costPairNode",
-    "deltaNode",
-    "economyNode",
-    "pairSpaced"
-  ],
   "src/ui/components/smithUpgradeModal.js": [
     "itemAtTier",
     "mountSmithUpgradeModal"

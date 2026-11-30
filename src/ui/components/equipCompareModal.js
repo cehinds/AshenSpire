@@ -8,7 +8,7 @@ import {
     stampModalSize,
 } from '../kit/index.js';
 import { renderEquipmentCard } from './equipmentCard.js';
-import { deltaNode } from './smithPaneParts.js';
+import { DeltaNode } from './smithPaneParts.js';
 import { t as translate } from '../strings.js';
 import { UI_COMPONENTS } from '../models/UiComponentId.js';
 import { ModalModelFor } from '../models/ModalModel.js';
@@ -202,7 +202,7 @@ function fillDialog(
 
 export function CompareRowNode(compareRow)
 {
-    const deltaBadge = deltaNode(
+    const deltaBadge = DeltaNode(
         String(compareRow.before),
         String(compareRow.after),
     );

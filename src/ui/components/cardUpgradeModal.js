@@ -4,7 +4,7 @@ import { optionRowList } from './optionRowList.js';
 import { renderCard } from './card.js';
 import { openBoundCardInspection } from './cardInspection.js';
 import { upgradeFacesNode, upgradeConfirmNodes } from './upgradeConfirm.js';
-import { deltaNode, economyNode } from './smithPaneParts.js';
+import { DeltaNode, EconomyNode } from './smithPaneParts.js';
 import {
     pushModalParent,
     dropModalParent,
@@ -140,7 +140,7 @@ function buildChangeValue(change)
 {
     if (!change.adds)
     {
-        return deltaNode(change.before, change.after);
+        return DeltaNode(change.before, change.after);
     }
     return buildElement(
         'span',
@@ -224,7 +224,7 @@ function buildListHost()
 function buildPriceNode(model)
 {
     const { selected } = model;
-    const buildStonesEconomy = () => economyNode({
+    const buildStonesEconomy = () => EconomyNode({
         cost: selected.cost,
         stones: model.stones,
     });

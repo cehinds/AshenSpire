@@ -5,7 +5,7 @@
 import { el, button, statRow, prose, glyph } from '../kit/index.js';
 import { OpenModal } from './modalShell.js';
 import { renderCard } from './card.js';
-import { deltaNode } from './smithPaneParts.js';
+import { DeltaNode } from './smithPaneParts.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './uiComponents.js';
 import { t } from '../strings.js';
 import { coreSmithingStats } from '../../model/smithingCore.js';
@@ -24,7 +24,7 @@ const cardFace = (registries, row) => el('div', { class: 'card-upgrade-faces', d
 /** One row: the label and kind on the left, the delta (or the state word) on the right, optional faces/stats below. */
 function rowNode(registries, row) {
   const delta = row.before !== '' && row.after !== '' && row.kind !== 'relic'
-    ? deltaNode(row.before, row.after) : null;
+    ? DeltaNode(row.before, row.after) : null;
   const word = !delta && row.kind !== 'armament' && row.kind !== 'sigil'
     ? el('span', { class: 'sp-v', text: row.kind === 'relic' ? t(row.gained ? 'whatChanged.gained' : 'whatChanged.lost') : (row.after || row.before) }) : null;
   // "Added to deck" is for cards only; gear that arrives or leaves reads Gained or Lost.
@@ -33,7 +33,7 @@ function rowNode(registries, row) {
     : CHANGE_WORD[row.change] ? t(CHANGE_WORD[row.change]) : '';
   const wrap = el('div', { class: 'what-changed-row', dataset: { whatChangedKind: row.kind, ...(row.change ? { whatChangedChange: row.change } : {}) } });
   wrap.appendChild(statRow({ flat: true, nameNode: el('b', { class: 'sr-name', text: row.label }), hint, values: [delta || word] }));
-  if (row.stats?.length) wrap.appendChild(el('div', { class: 'confirmation-change-list' }, row.stats.map((s) => statRow({ flat: true, nameNode: el('b', { class: 'sr-name', text: s.label }), values: deltaNode(String(s.before), String(s.after)) }))));
+  if (row.stats?.length) wrap.appendChild(el('div', { class: 'confirmation-change-list' }, row.stats.map((s) => statRow({ flat: true, nameNode: el('b', { class: 'sr-name', text: s.label }), values: DeltaNode(String(s.before), String(s.after)) }))));
   if (registries && row.kind === 'card') {
     if (row.faces) wrap.appendChild(facesNode(registries, row));
     else if (row.change === 'added' || row.change === 'gained') wrap.appendChild(cardFace(registries, row));

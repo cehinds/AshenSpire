@@ -22,7 +22,7 @@ import { upgradeFacesNode, upgradeConfirmNodes } from './upgradeConfirm.js';
 import { armOptionDecision } from '../../framework/optionDecision.js';
 import { t } from '../strings.js';
 import { UI_COMPONENTS as UI, markUiComponent } from './uiComponents.js';
-import { deltaNode, changeSummary, economyNode } from './smithPaneParts.js';
+import { DeltaNode, ChangeSummary, EconomyNode } from './smithPaneParts.js';
 import { smithCandidateRows } from '../models/SmithWorkspaceModel.js';
 import { resolveUpgradedItem } from '../../model/itemUpgrades.js';
 import { requirementAtLevel } from '../../model/smithing.js';
@@ -80,7 +80,7 @@ export function mountSmithUpgradeModal(host, initialModel, {
   /** The requirement: "STR 10 → 9", with what the player has under it. */
   const requirementNodes = (selected) => (selected.requirements.length
     ? selected.requirements.map((row) => el('span', { class: `smith-requirement ${row.metAfter ? 'met' : 'unmet'}` }, [
-      el('span', { class: 'smith-requirement-values as-statpair' }, [el('em', { class: 'sp-k', text: row.label }), deltaNode(String(row.currentRequired), String(row.nextRequired), { spaced: false })]),
+      el('span', { class: 'smith-requirement-values as-statpair' }, [el('em', { class: 'sp-k', text: row.label }), DeltaNode(String(row.currentRequired), String(row.nextRequired), { spaced: false })]),
       el('small', { text: `You have ${row.actual == null ? '?' : row.actual}` }),
     ]))
     : [el('span', { class: 'smith-requirement smith-requirement-none met' }, el('b', { class: 'sp-v', text: 'None' }))]);
@@ -138,13 +138,13 @@ export function mountSmithUpgradeModal(host, initialModel, {
   /** The decision door's details (the shared body, upgradeConfirm.js): cost, recovery, the faces, then the rows under them. */
   const confirmationNode = (selected) => (
     el('div', { class: 'smith-confirm-details' }, upgradeConfirmNodes({
-      cost: el('div', { class: `confirmation-cost as-statrow flat ${selected.affordable ? 'affordable' : 'unaffordable'}` }, economyNode(selected)),
+      cost: el('div', { class: `confirmation-cost as-statrow flat ${selected.affordable ? 'affordable' : 'unaffordable'}` }, EconomyNode(selected)),
       cinders: cinderNode(currentModel.properties),
       recovery: currentModel.properties.servicePreviewHtml ? el('div', { class: 'smith-confirm-recovery', html: currentModel.properties.servicePreviewHtml }) : null,
       faces: facesFor(selected),
       // Name left, change right: each row is a two-column grid (CSS), the change on one line.
       rows: [
-        ...selected.affectedRows.map((row) => statRow({ flat: true, className: 'smith-confirm-row', nameNode: el('b', { class: 'sr-name', text: row.name }), values: changeSummary(row) })),
+        ...selected.affectedRows.map((row) => statRow({ flat: true, className: 'smith-confirm-row', nameNode: el('b', { class: 'sr-name', text: row.name }), values: ChangeSummary(row) })),
         statRow({ flat: true, className: 'smith-confirm-row smith-confirm-requirements', nameNode: el('b', { class: 'sr-name', text: 'Requirements' }), values: el('span', { class: 'smith-fold-values' }, requirementNodes(selected)) }),
       ],
     }))
