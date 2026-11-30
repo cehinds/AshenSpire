@@ -1,0 +1,62 @@
+{
+  "$note": "Naming word pools: pick determinism, reroll, chip edit round-trips and the naming config a names file carries.",
+  "pick": {
+    "pool": ["Strike", "Blow", "Hack"],
+    "seeds": ["core.alpha", "core.beta", "core.gamma", "core.delta", "core.epsilon", "core.zeta"],
+    "key": "attack:martial:melee",
+    "rerolls": 12
+  },
+  "addedPools": {
+    "base": {
+      "attack:martial:melee": ["Strike", "Blow", "Hack"],
+      "attack:magic:reach": ["Bolt", "Lance"],
+      "skill:magic": ["Rite", "Rune"]
+    }
+  },
+  "chips": {
+    "table": {
+      "attack:martial:melee": "Strike",
+      "skill:martial": "Technique"
+    },
+    "key": "attack:martial:melee",
+    "steps": [
+      { "action": "add", "word": "Blow", "expect": ["Strike", "Blow"], "changed": true },
+      { "action": "add", "word": "  Blow ", "expect": ["Strike", "Blow"], "changed": false },
+      { "action": "add", "word": "", "expect": ["Strike", "Blow"], "changed": false },
+      { "action": "add", "word": "Hack", "expect": ["Strike", "Blow", "Hack"], "changed": true },
+      { "action": "edit", "index": 1, "word": "Bash", "expect": ["Strike", "Bash", "Hack"], "changed": true },
+      { "action": "edit", "index": 1, "word": "Hack", "expect": ["Strike", "Bash", "Hack"], "changed": false },
+      { "action": "remove", "index": 2, "expect": ["Strike", "Bash"], "changed": true },
+      { "action": "remove", "index": 1, "expect": "Strike", "changed": true },
+      { "action": "remove", "index": 0, "expect": [], "changed": true }
+    ],
+    "untouchedKey": "skill:martial"
+  },
+  "rows": {
+    "table": { "maneuver:smash": "Smash" },
+    "added": "school:void",
+    "existing": "maneuver:smash"
+  },
+  "usedIn": {
+    "cards": [
+      { "id": "a", "name": "Frost Strike II" },
+      { "id": "b", "name": "Tower Shield" },
+      { "id": "c", "name": "Striker Technique" }
+    ],
+    "cases": [
+      { "word": "Strike", "ids": ["a"] },
+      { "word": "Tower Shield", "ids": ["b"] },
+      { "word": "Shield", "ids": ["b"] },
+      { "word": "", "ids": [] }
+    ]
+  },
+  "file": {
+    "set": {
+      "id": "names-1",
+      "label": "Pools",
+      "savedAt": "2026-11-30T00:00:00.000Z",
+      "names": { "a": { "name": "Frost Strike II", "autoName": true } }
+    },
+    "naming": { "card": { "base": { "attack:martial:melee": ["Strike", "Blow"] } } }
+  }
+}
