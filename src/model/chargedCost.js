@@ -50,14 +50,15 @@ export function ChargedStaminaLabel(rules = balance.cardCharge)
     return rules.costFields[ChargedStaminaField(rules)];
 }
 
-/** The authored Stamina cost as written: the charged field, else the fallback field. */
+/** The authored Stamina cost: the charged field, else the fallback field, else the action price. */
 export function StaminaCostOf(definition, rules = balance.cardCharge)
 {
     const charged = definition?.[ChargedStaminaField(rules)];
-    return charged ?? definition?.[rules.fallbackCostField];
+    const fallback = definition?.[rules.fallbackCostField];
+    return charged ?? fallback ?? definition?.[rules.actionCostField];
 }
 
-/** The charged field, else the fallback field, as a number; else `missing` (an X cost is none). */
+/** The same price chain as a number; else `missing` (an X cost is none). */
 export function NumericStaminaCost(
     definition,
     missing,
@@ -66,7 +67,8 @@ export function NumericStaminaCost(
 {
     const charged = numberOrNull(definition?.[ChargedStaminaField(rules)]);
     const fallback = numberOrNull(definition?.[rules.fallbackCostField]);
-    return charged ?? fallback ?? missing;
+    const action = numberOrNull(definition?.[rules.actionCostField]);
+    return charged ?? fallback ?? action ?? missing;
 }
 
 /** The effective price (charged field, else fallback) when it is a whole number, else 0. */
