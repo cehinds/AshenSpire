@@ -47,6 +47,8 @@ const FEATURES_FOLDER = 'content/source/features';
 const VALUES_PATH = 'values';
 const PARTS_PATH = 'parts';
 const SPECS_PATH = 'fields';
+// A rule step's amount: the bad-token test edits the first Ward step that has one.
+const AMOUNT_KEY = 'amount';
 const RULES_TYPE = 'featureRules';
 const PARTS_TYPE = 'featureParts';
 const LIST_PART_PATH = 'parts.combat.mitigationStances';
@@ -101,7 +103,7 @@ function storeWith(files)
     return store;
 }
 
-test('value lines follow the entry\'s own keys and take words from its fields', () =>
+test("value lines follow the entry's own keys and take words from its fields", () =>
 {
     const lines = ValueLines(WARD, VALUES_PATH, SPECS_PATH);
     assert.deepEqual(lines.map((line) => line.relativePath), Object.keys(WARD.values));
@@ -242,7 +244,9 @@ test('a bad token is a blocking mistake on the rules; a switched-off need only w
     const badToken = '{values.noSuchValue}';
     const features = withWard((ward) =>
     {
-        ward.rules[1].do[0].amount = badToken;
+        const steps = ward.rules.flatMap((rule) => rule.do ?? []);
+        const withAmount = steps.find((step) => AMOUNT_KEY in step);
+        withAmount[AMOUNT_KEY] = badToken;
     });
     const inputs = catalogInputs(features);
     const ward = features.find((feature) => feature.id === WARD.id);
@@ -425,11 +429,14 @@ test('a folder section source lists the ids of its open files in path order', ()
         [`${FOLDER}/block.json`]: { id: 'block' },
         'content/source/other/poise.json': { id: 'poise' },
     });
-    const options = SourceOptions({ section: FOLDER_SECTION.id }, {
-        store,
-        sections: [FOLDER_SECTION],
-        entryValue: {},
-    });
+    const options = SourceOptions(
+        { section: FOLDER_SECTION.id },
+        {
+            store,
+            sections: [FOLDER_SECTION],
+            entryValue: {},
+        },
+    );
     assert.deepEqual(options, [
         'block',
         'ward',

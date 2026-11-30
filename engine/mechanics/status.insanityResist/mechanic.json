@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Resolute",
-  "description": "Just burst - hardened against Insanity: incoming build-up reduced {resists.percent}% for {decay.duration} turns.",
+  "description": "Resolute is left on a fighter by a Insanity burst and blocks part of each new Insanity build-up for a few turns.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/statuses.js",
+    "symbol": "applyStatusRaw"
+  },
+  "feature": "insanityResist",
+  "source": "content/source/features/buildup/insanityResist.json"
 }

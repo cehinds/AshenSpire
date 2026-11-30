@@ -1,4 +1,4 @@
-// Loads an acceptance spec, replacing each {"$include": "<path>"} with that JSON file.
+// Replaces each {"$include": "<path>"} in an acceptance spec with that JSON file.
 // An included list spreads into the list that names it, so specs can share checks and actions.
 import { readFileSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
@@ -8,8 +8,6 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PARENT_PREFIX = '..';
 const CHAIN_JOINER = ' -> ';
 const INCLUDE_KEY = '$include';
-const REQUEST_KEY = 'request';
-const SENTENCE_JOINER = ' ';
 
 function isInclude(value)
 {
@@ -81,14 +79,9 @@ function resolveValue(value, baseDirectory, chain)
     return value;
 }
 
-// A request may be a list of sentences; the report shows them as one paragraph.
-export function LoadAcceptanceSpec(specPath)
+// `spec` was read from `specPath`; its includes resolve from that file's folder.
+export function ResolveSpecIncludes(spec, specPath)
 {
     const path = resolve(specPath);
-    const spec = resolveValue(readJson(path), dirname(path), [path]);
-    if (Array.isArray(spec?.[REQUEST_KEY]))
-    {
-        spec[REQUEST_KEY] = spec[REQUEST_KEY].join(SENTENCE_JOINER);
-    }
-    return spec;
+    return resolveValue(spec, dirname(path), [path]);
 }

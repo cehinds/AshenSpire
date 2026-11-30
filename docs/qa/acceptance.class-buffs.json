@@ -1,7 +1,5 @@
 {
-  "request": {
-    "$include": "requests/class-buffs.json"
-  },
+  "requestFile": "acceptance.class-buffs.request.json",
   "editorWrite": true,
   "viewports": [
     {

@@ -1,7 +1,5 @@
 {
-  "request": {
-    "$include": "requests/studio-modifiers.json"
-  },
+  "requestFile": "acceptance.studio-modifiers.request.json",
   "editorWrite": true,
   "viewports": [
     {

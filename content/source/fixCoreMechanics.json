@@ -228,13 +228,7 @@
         "wisdom"
       ]
     },
-    "shock": {
-      "actionLossChancePerStack": 5,
-      "lightningTakenPerStack": 0.05,
-      "decayPerTurn": 1,
-      "cap": 10,
-      "playerStaminaLoss": 1
-    },
+    "shock": { "$feature": "shock", "part": "coreElement" },
     "divine": {
       "healAttribute": "wisdom",
       "cleanseAttribute": "wisdom",
@@ -250,11 +244,11 @@
     "frost": {
       "chillBase": 1,
       "chillIntPerExtra": 3,
-      "chillDamageDealtPerStack": 0.05,
-      "chillStacksPerStaminaLoss": 3,
+      "chillDamageDealtPerStack": { "$feature": "chill", "value": "values.damageDealtPerStack" },
+      "chillStacksPerStaminaLoss": { "$feature": "chill", "value": "values.stacksPerStaminaLoss" },
       "chillDecayPerTurn": 1,
       "brittleMultiplier": 1.5,
-      "freezePlayerStaminaLoss": 2
+      "freezePlayerStaminaLoss": { "$feature": "freeze", "value": "values.playerStaminaLoss" }
     },
     "force": {
       "magicShare": 0,

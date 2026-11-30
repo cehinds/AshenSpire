@@ -3,7 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { validateSpec, validateCheck, validateAction, evaluateCheck, verdict, renderReport, sceneUrl } from '../tools/qa-sandbox.mjs';
+import { validateSpec, validateCheck, validateAction, evaluateCheck, verdict, renderReport, sceneUrl, ResolveTextFiles } from '../tools/qa-sandbox.mjs';
+import { ResolveSpecIncludes } from '../tools/lib/acceptanceSpecIncludes.mjs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 
 const scene = (extra = {}) => ({ name: 's', url: '?shot=combat', success: [{ kind: 'visible', label: 'v', selector: '.x' }], ...extra });
 const spec = (extra = {}) => ({ request: 'make it so', viewports: [{ name: 'desktop', width: 1280, height: 800 }], scenes: [scene()], ...extra });
@@ -127,34 +131,33 @@ test('sceneUrl: query targets index.html, a path is served as is', () => {
   assert.equal(sceneUrl('http://127.0.0.1:9', '/tools/hud-component-studio/index.html'), 'http://127.0.0.1:9/tools/hud-component-studio/index.html');
 });
 
-test('a spec includes shared JSON files and joins a sentence-list request', async () =>
+// Reads a spec file and resolves its includes, the way qa-sandbox loads one.
+function includedSpec(specPath)
 {
-  const { LoadAcceptanceSpec } = await import('../tools/lib/acceptanceSpecIncludes.mjs');
+  const raw = JSON.parse(readFileSync(specPath, 'utf8'));
+  return ResolveSpecIncludes(raw, specPath);
+}
+
+test('a spec includes shared JSON files', () =>
+{
   const specUrl = new URL('../docs/qa/acceptance.class-buffs.json', import.meta.url);
-  const specPath = fileURLToPath(specUrl);
-  const loaded = LoadAcceptanceSpec(specPath);
+  const loaded = includedSpec(fileURLToPath(specUrl));
   const firstScene = loaded.scenes[0];
-  assert.deepEqual(validateSpec(loaded), []);
-  assert.equal(typeof loaded.request, 'string');
   assert.equal(firstScene.actions[0].click, '#menu-view');
   assert.ok(firstScene.success.some((check) => check.kind === 'consoleErrors'));
+  assert.ok(firstScene.failure.some((check) => check.kind === 'visible'));
 });
 
-test('a spec include cycle is refused and names the cycle', async () =>
+test('a spec include cycle is refused and names the cycle', () =>
 {
-  const { LoadAcceptanceSpec } = await import('../tools/lib/acceptanceSpecIncludes.mjs');
   const specUrl = new URL('./fixtures/acceptance-include-cycle/spec.json', import.meta.url);
   const specPath = fileURLToPath(specUrl);
   const cyclePattern = /include cycle: .*cycle-a\.json -> .*cycle-a\.json/;
-  assert.throws(() => LoadAcceptanceSpec(specPath), cyclePattern);
+  assert.throws(() => includedSpec(specPath), cyclePattern);
 });
 
-test('a spec include outside the repository is refused', async () =>
+test('a spec include outside the repository is refused', () =>
 {
-  const { LoadAcceptanceSpec } = await import('../tools/lib/acceptanceSpecIncludes.mjs');
-  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
-  const { tmpdir } = await import('node:os');
-  const { join } = await import('node:path');
   const folder = mkdtempSync(join(tmpdir(), 'qa-include-'));
   const specPath = join(folder, 'spec.json');
   const outsideSpec = {
@@ -166,10 +169,27 @@ test('a spec include outside the repository is refused', async () =>
   writeFileSync(specPath, JSON.stringify(outsideSpec));
   try
   {
-    assert.throws(() => LoadAcceptanceSpec(specPath), /include outside the repository/);
+    assert.throws(() => includedSpec(specPath), /include outside the repository/);
   }
   finally
   {
     rmSync(folder, { recursive: true, force: true });
   }
+});
+
+test('a fill reads its text from a textFile next to the spec', () =>
+{
+  const folder = mkdtempSync(join(tmpdir(), 'qa-fill-'));
+  const fileName = 'entry.json';
+  const fileText = `${JSON.stringify({ id: 'ward' }, null, 2)}
+`;
+  writeFileSync(join(folder, fileName), fileText);
+  const fill = {
+    selector: 'textarea',
+    textFile: fileName,
+  };
+  const filled = spec({ scenes: [scene({ actions: [{ fill }] })] });
+  assert.deepEqual(validateSpec(filled), []);
+  ResolveTextFiles(filled, folder);
+  assert.equal(filled.scenes[0].actions[0].fill.text, fileText);
 });

@@ -1,7 +1,0 @@
-[
-  "Port the modifiers family of statuses onto the JSON feature engine.",
-  "Each gets one JSON home, editable with dropdowns in Studio.",
-  "Open Game content, pick Mechanics: Modifiers and select Vulnerable.",
-  "Change Damage taken multiplier 1.25 -> 1.5 and see Try it say 50% more.",
-  "Defense still shows Staggered with no mistakes."
-]

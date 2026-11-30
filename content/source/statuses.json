@@ -71,142 +71,12 @@
     "$feature": "frail",
     "part": "status"
   },
-  {
-    "id": "bleed",
-    "tint": "var(--ember)",
-    "name": "Bleed",
-    "icon": "mana",
-    "stackMode": "add",
-    "decay": "none",
-    "proc": {
-      "threshold": 7,
-      "burstPercent": 15,
-      "burstMin": 8,
-      "burstMax": 35,
-      "poiseDamage": 3,
-      "resistance": {
-        "status": "bleedResist",
-        "tags": [
-          "beast",
-          "humanoid"
-        ]
-      }
-    },
-    "tooltip": "Build-up: points do not decay. At {proc.threshold}, burst for {proc.burstPercent}% of max HP (min {proc.burstMin}, max {proc.burstMax}), ignoring Block, plus {proc.poiseDamage} Poise damage. Then the build-up resets to zero. Fleshy targets briefly resist further Bleed after a burst."
-  },
-  {
-    "id": "frost",
-    "tint": "#7fa8c9",
-    "name": "Frost",
-    "icon": "frost",
-    "stackMode": "add",
-    "decay": "none",
-    "proc": {
-      "threshold": 10,
-      "burstPercent": 8,
-      "burstMin": 4,
-      "burstMax": 20,
-      "effects": [
-        {
-          "op": "applyStatus",
-          "target": "self",
-          "status": "weak",
-          "stacks": 1
-        },
-        {
-          "op": "applyStatus",
-          "target": "self",
-          "status": "frostExposed",
-          "stacks": 1
-        }
-      ],
-      "resistance": {
-        "status": "frostResist",
-        "tags": [
-          "beast",
-          "humanoid"
-        ]
-      }
-    },
-    "tooltip": "Build-up: points do not decay. At {proc.threshold}, burst for {proc.burstPercent}% of max HP (min {proc.burstMin}, max {proc.burstMax}), ignoring Block, and the target is left Weak and Frost-Exposed - then the build-up resets to zero."
-  },
-  {
-    "id": "insanity",
-    "tint": "#a06bd0",
-    "name": "Insanity",
-    "icon": "madness",
-    "stackMode": "add",
-    "decay": "none",
-    "proc": {
-      "threshold": 14,
-      "burstPercent": 18,
-      "burstMin": 10,
-      "burstMax": 40,
-      "poiseDamage": 8,
-      "stagger": true,
-      "effects": [
-        {
-          "op": "applyStatus",
-          "target": "self",
-          "status": "insanityExposed",
-          "stacks": 1
-        }
-      ],
-      "resistance": {
-        "status": "insanityResist",
-        "tags": [
-          "humanoid",
-          "spirit"
-        ]
-      }
-    },
-    "tooltip": "Build-up: points do not decay. At {proc.threshold}, burst for {proc.burstPercent}% of max HP (min {proc.burstMin}, max {proc.burstMax}), ignoring Block, with {proc.poiseDamage} Poise damage and a guaranteed Stagger - then the build-up resets to zero."
-  },
-  {
-    "id": "bleedResist",
-    "tint": "var(--muted)",
-    "name": "Clotted",
-    "icon": "health",
-    "stackMode": "refresh",
-    "decay": {
-      "duration": 2
-    },
-    "resists": {
-      "status": "bleed",
-      "percent": 50
-    },
-    "tooltip": "Just burst - hardened against Bleed: incoming build-up reduced {resists.percent}% for {decay.duration} turns."
-  },
-  {
-    "id": "frostResist",
-    "tint": "var(--muted)",
-    "name": "Weathered",
-    "icon": "armour",
-    "stackMode": "refresh",
-    "decay": {
-      "duration": 2
-    },
-    "resists": {
-      "status": "frost",
-      "percent": 50
-    },
-    "tooltip": "Just burst - hardened against Frost: incoming build-up reduced {resists.percent}% for {decay.duration} turns."
-  },
-  {
-    "id": "insanityResist",
-    "tint": "var(--muted)",
-    "name": "Resolute",
-    "icon": "shield",
-    "stackMode": "refresh",
-    "decay": {
-      "duration": 2
-    },
-    "resists": {
-      "status": "insanity",
-      "percent": 50
-    },
-    "tooltip": "Just burst - hardened against Insanity: incoming build-up reduced {resists.percent}% for {decay.duration} turns."
-  },
+  { "id": "bleed", "$feature": "bleed", "part": "status" },
+  { "id": "frost", "$feature": "frost", "part": "status" },
+  { "id": "insanity", "$feature": "insanity", "part": "status" },
+  { "id": "bleedResist", "$feature": "bleedResist", "part": "status" },
+  { "id": "frostResist", "$feature": "frostResist", "part": "status" },
+  { "id": "insanityResist", "$feature": "insanityResist", "part": "status" },
   {
     "id": "frostExposed",
     "tint": "#7fa8c9",
@@ -436,20 +306,7 @@
     "decay": "none",
     "tooltip": "You have entered a stance this fight: Oath cards no longer grant Block."
   },
-  {
-    "id": "silenced",
-    "name": "Silenced",
-    "icon": "unknown",
-    "tint": "#8b7cd6",
-    "stackMode": "refresh",
-    "decay": {
-      "duration": 2
-    },
-    "modifiers": {
-      "spellDamageDealtMult": 0.5
-    },
-    "tooltip": "Spells cost 1 more Stamina per stack. Immune to Force: each Force hit or effect is stopped and removes 1 stack."
-  },
+  { "id": "silenced", "$feature": "silenced", "part": "status" },
   {
     "id": "stoneskin",
     "name": "Diamond Skin",
@@ -493,33 +350,9 @@
     "decay": "none",
     "tooltip": "Each stack fully absorbs one lightning hit and is lost doing so."
   },
-  {
-    "id": "shock",
-    "name": "Shock",
-    "icon": "motion",
-    "tint": "#e8d46a",
-    "stackMode": "add",
-    "decay": "perTurnEnd",
-    "tooltip": "Each stack: +5% lightning damage taken, and a 5% chance to lose an action at its next turn (a chance, never previewed). One stack wears off each turn. At most 10."
-  },
-  {
-    "id": "chill",
-    "name": "Chill",
-    "icon": "frost",
-    "tint": "#8fd0ff",
-    "stackMode": "add",
-    "decay": "perTurnEnd",
-    "tooltip": "Each stack: -5% damage dealt. Every 3 stacks, its next turn starts with 1 less Stamina. One stack wears off each turn."
-  },
-  {
-    "id": "freeze",
-    "name": "Freeze",
-    "icon": "frost",
-    "tint": "#bfe6ff",
-    "stackMode": "add",
-    "decay": "none",
-    "tooltip": "A Poise break on a Chilled unit froze it: it loses its next action."
-  },
+  { "id": "shock", "$feature": "shock", "part": "status" },
+  { "id": "chill", "$feature": "chill", "part": "status" },
+  { "id": "freeze", "$feature": "freeze", "part": "status" },
   {
     "id": "brittle",
     "name": "Brittle",
@@ -538,15 +371,7 @@
     "decay": "none",
     "tooltip": "When the build-up reaches the holder's current HP, it dies at the end of its own turn, bosses included. Only added by a necrotic hit while its Poise is broken. Lasts the whole fight."
   },
-  {
-    "id": "knockback",
-    "name": "Knockback",
-    "icon": "motion",
-    "tint": "#c9a36a",
-    "stackMode": "unique",
-    "decay": "none",
-    "tooltip": "Knocked back by a fight saved before Force lost its push: it must Advance (pay its Advance cost) before its next melee move. New fights never apply it."
-  },
+  { "id": "knockback", "$feature": "knockback", "part": "status" },
   {
     "id": "stoneHide",
     "name": "Stone Skin",
