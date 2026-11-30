@@ -3,7 +3,7 @@
   "appName": "Score Studio",
   "appId": "ScoreStudio",
   "repository": "cehinds/AshenSpire",
-  "shellVersion": 1,
+  "shellVersion": 2,
   "studioPath": "/tools/score-studio/",
   "channels": [
     {
