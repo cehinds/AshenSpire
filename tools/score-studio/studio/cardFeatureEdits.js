@@ -1,7 +1,11 @@
 // The card inspector's features: Add feature (list, search and quick-add chips), the active
 // feature rows, the scoring override and Test in simulator. Wire() adds their listeners.
 import editTable from './cardInspectorEdits.json' with { type: 'json' };
-import { state } from './studioState.js';
+import { state, StudioUi } from './studioState.js';
+import {
+    ChipValues,
+    NextRecentFeatures,
+} from './quickChips.js';
 import { StartTagWeightEdit } from './tagWeightEdit.js';
 import { StudioText } from '../studioText.js';
 import {
@@ -38,6 +42,7 @@ import {
 const FieldId = Object.freeze(editTable.featureFieldIds);
 const CHIP_ELEMENT = 'button';
 const CHIP_BUTTON_TYPE = 'button';
+const CHIP_PLUS_TEXT = 'cardsTab.quickAdd.plusName';
 const DIRECT_STACK_OPS = Object.keys(editTable.directStackOps.tips);
 const ADD_SELECT_ID = DomIds.addFeatureSelect;
 const featureBindings = editTable.featureBindings;
@@ -114,6 +119,12 @@ function addFeatureValue(value)
     {
         return;
     }
+    state.recentFeatures = NextRecentFeatures(
+        state.recentFeatures,
+        value,
+        editTable.quickAddChips.recentLimit,
+    );
+    buildQuickChips();
     const separator = value.indexOf(FEATURE_KIND_SEPARATOR);
     const kind = value.slice(0, separator);
     const key = value.slice(separator + 1);
@@ -170,18 +181,38 @@ function onSearchInput()
 // The chips come from quickAddChips in the inspector JSON; each carries its feature's hint.
 function buildQuickChips()
 {
-    const { chips, chipClass, valueAttribute } = editTable.quickAddChips;
+    const { chips, chipClass, valueAttribute, count } = editTable.quickAddChips;
+    const textOf = new Map(chips.map(chip => [
+        chip.value,
+        chip.text,
+    ]));
+    const values = ChipValues(
+        state.recentFeatures,
+        chips.map(chip => chip.value),
+        count,
+    );
     const container = ById(FieldId.quickChips);
     container.replaceChildren();
-    for (const chip of chips)
+    for (const value of values)
     {
         const button = document.createElement(CHIP_ELEMENT);
         button.type = CHIP_BUTTON_TYPE;
         button.className = chipClass;
-        button.setAttribute(valueAttribute, chip.value);
-        button.textContent = StudioText(chip.text);
+        button.setAttribute(valueAttribute, value);
+        button.textContent = textOf.has(value)
+            ? StudioText(textOf.get(value))
+            : StudioText(CHIP_PLUS_TEXT, { name: featureName(value) });
+        button.title = FeatureTitleText(FeatureValueInfo(value));
         container.appendChild(button);
     }
+}
+
+// The name a chip shows for a feature outside the default list: its label in the Add list.
+function featureName(value)
+{
+    const groups = Object.values(StudioUi.addFeatureGroups || {});
+    const found = groups.flat().find(([optionValue]) => optionValue === value);
+    return found?.[1] ?? value;
 }
 
 function titleQuickChips()
@@ -381,6 +412,7 @@ export function Wire()
             shared: DomIds,
         },
     };
+    StudioUi.rebuildQuickChips = buildQuickChips;
     titleQuickChips();
     BindControls(
         featureBindings.addFeature,

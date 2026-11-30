@@ -225,6 +225,12 @@
       "$note": "Ranks the Add Feature options for a search by name and id (rules in addFeatureSearch.json). No listeners."
     },
     {
+      "id": "quickChips",
+      "path": "./quickChips.js",
+      "enabled": true,
+      "$note": "Which features the quick-add chips show: the most recent first, then the defaults. Pure helpers, no listeners."
+    },
+    {
       "id": "tagWeightEdit",
       "path": "./tagWeightEdit.js",
       "enabled": true,

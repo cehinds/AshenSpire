@@ -18,6 +18,7 @@ const SCORING_NOTE_PREFIX = '$';
 const EFFECT_VALUE_PREFIX = 'effect:';
 const STATUS_VALUE_PREFIX = 'status:';
 const KEYWORD_VALUE_PREFIX = 'kw:';
+const APPLY_STATUS_OP = 'applyStatus';
 const TAG_VALUE_PREFIX = 'tag:';
 const GROUP_TAG = 'optgroup';
 const OPTION_TAG = 'option';
@@ -107,11 +108,11 @@ function listsTag([key, weight])
     return Boolean(weighted || isAlwaysListed(key));
 }
 
-// Always-listed registered tags the scoring has no row for, labelled as the game labels them.
+// Every registered tag the scoring has no row for, labelled as the game labels them.
 function registeredTagLabels(scoringTags)
 {
     return (studioRegistries.tags || [])
-        .filter(tag => isAlwaysListed(tag.id) && !scoringTags[tag.id])
+        .filter(tag => !scoringTags[tag.id])
         .map(tag => [
             tag.id,
             tag.label || tag.id,
@@ -155,15 +156,32 @@ export function TagOptions()
     return stanceTagOptions(options);
 }
 
+// The values of the tags, keywords and statuses the selected card already has.
+function valuesOnCard()
+{
+    const card = state.cards.find(candidate => candidate.id === state.selectedCardId);
+    const statuses = (card?.effects || [])
+        .filter(effect => effect.op === APPLY_STATUS_OP)
+        .map(effect => `${STATUS_VALUE_PREFIX}${effect.status}`);
+    return new Set([
+        ...(card?.tags || []).map(tag => `${TAG_VALUE_PREFIX}${tag}`),
+        ...(card?.keywords || []).map(keyword => `${KEYWORD_VALUE_PREFIX}${keyword}`),
+        ...statuses,
+    ]);
+}
+
 function optionGroup(label, options)
 {
+    const onCard = valuesOnCard();
     const group = document.createElement(GROUP_TAG);
     group.label = label;
     for (const [value, text] of options)
     {
         const option = document.createElement(OPTION_TAG);
         option.value = value;
-        option.textContent = text;
+        option.textContent = onCard.has(value)
+            ? `${AddFeatureTags.checkedMark}${text}`
+            : text;
         group.appendChild(option);
     }
     return group;
@@ -265,6 +283,7 @@ export function PopulateAddFeatureDropdown()
         [StudioText(AddFeatureText.tagsGroup)]: TagOptions(),
     };
     RenderAddFeatureOptions();
+    StudioUi.rebuildQuickChips?.();
 }
 
 // Rebuild the select from the search box: each search word must appear in the option's text.

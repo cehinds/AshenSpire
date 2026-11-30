@@ -73,7 +73,7 @@
       "max": 0
     },
     "tools/score-studio/studio/addFeatureList.js": {
-      "max": 38
+      "max": 39
     },
     "tools/score-studio/studio/addFeatureSearch.js": {
       "max": 0
@@ -103,7 +103,7 @@
       "max": 41
     },
     "tools/score-studio/studio/cardFeatureEdits.js": {
-      "max": 12
+      "max": 13
     },
     "tools/score-studio/studio/cardGallery.js": {
       "max": 81
@@ -215,6 +215,9 @@
     },
     "tools/score-studio/studio/poolGenerator.js": {
       "max": 59
+    },
+    "tools/score-studio/studio/quickChips.js": {
+      "max": 0
     },
     "tools/score-studio/studio/rebalancePreview.js": {
       "max": 21
