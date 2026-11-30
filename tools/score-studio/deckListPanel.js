@@ -1,4 +1,5 @@
 // Compact deck membership rows for the dockable customization pane.
+import { StaminaCostOf } from '../../src/model/chargedCost.js';
 import { createCustomDeck } from './customDecks.js';
 import {
     addSelectedCardsToDeck,
@@ -428,7 +429,7 @@ export function initDeckListPanel(ctx)
             : StudioText(
                 'gallery.deckList.cardDetails',
                 {
-                    sp: card.staminaCost ?? card.cost ?? 0,
+                    sp: StaminaCostOf(card) ?? 0,
                     mp: card.manaCost ?? 0,
                     rarity,
                 },
