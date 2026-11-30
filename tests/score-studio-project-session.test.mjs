@@ -461,7 +461,8 @@ function failingStorage(storage)
         getItem: (key) => storage.getItem(key),
         setItem: (key, value) =>
         {
-            if (key === draftKey && failing.full)
+            const blocked = key === draftKey || failing.blockAll;
+            if (blocked && failing.full)
             {
                 throw new Error('quota');
             }
@@ -469,6 +470,7 @@ function failingStorage(storage)
         },
         removeItem: (key) => storage.removeItem(key),
         full: false,
+        blockAll: false,
     };
     return failing;
 }
@@ -503,6 +505,58 @@ test('a Save that cannot write the reload draft marks the handoff, and boot rest
     assert.deepEqual(draft.removedCardIds, ['core.saved']);
     assert.equal(first.storage.getItem(draftKey), null, 'storage is not written: it may be full');
     assert.equal(first.storage.getItem(markerKeyOf('')), 'marked', 'the marker stays until a draft write succeeds');
+});
+
+test('when neither the draft nor the marker can be written, boot still restores the project', async () =>
+{
+    const first = makeSession();
+    await first.session.Init();
+    await first.session.CreateProject({ name: 'Unmarked' });
+    const storage = failingStorage(first.storage);
+    const { session, page } = makeSession({
+        store: first.session.store,
+        storage,
+    });
+    await session.Init();
+    storage.setItem(draftKey, 'stale draft');
+    storage.full = true;
+    storage.blockAll = true;
+    page.snapshot = {
+        ...fixture.snapshot,
+        removedCardIds: ['core.saved'],
+    };
+    await session.Save();
+    assert.equal(first.storage.getItem(draftKey), null, 'the stale draft is dropped');
+    assert.equal(first.storage.getItem(markerKeyOf('')), null, 'no marker could be written');
+    const draft = await LoadHandoffDraft({
+        storage,
+        keys: {
+            scope: '',
+            draft: draftKey,
+        },
+        activeId: 'unmarked',
+        defaultId: 'default',
+        readRecord: (id) => session.store.Read(id),
+        revision: () => 'rev',
+    });
+    assert.deepEqual(draft.removedCardIds, ['core.saved'], 'the saved project is restored');
+});
+
+test('the game project with no draft restores nothing from a project record', async () =>
+{
+    const storage = fakeStorage();
+    const draft = await LoadHandoffDraft({
+        storage,
+        keys: {
+            scope: '',
+            draft: draftKey,
+        },
+        activeId: 'default',
+        defaultId: 'default',
+        readRecord: async () => ({ snapshot: { cards: [] } }),
+        revision: () => null,
+    });
+    assert.equal(draft, null);
 });
 
 test('a draft write that succeeds after the marker clears it, so a newer draft wins', async () =>

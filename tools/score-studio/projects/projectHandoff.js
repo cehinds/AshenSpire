@@ -51,8 +51,13 @@ export function WriteReloadHandoff({
         tryRemove(storage, markerKey);
         return true;
     }
+    // Write the marker before the stale draft goes; if storage is too full, retry once freed.
+    const marked = tryWrite(storage, markerKey, projectId);
     tryRemove(storage, keys.draft);
-    tryWrite(storage, markerKey, projectId);
+    if (!marked)
+    {
+        tryWrite(storage, markerKey, projectId);
+    }
     return false;
 }
 
@@ -63,25 +68,46 @@ export function ClearHandoffMarker(storage, scope)
 }
 
 /**
- * At boot, before the draft restores: when the marker names the open project, the draft to
- * restore is its stored snapshot, applied in memory. Storage is not written, so a snapshot too
+ * At boot, before the draft restores: when the marker names the open project, or a saved
+ * project has no draft at all, the draft to restore is its stored snapshot, applied in memory. Storage is not written, so a snapshot too
  * big for it still restores; the marker stays until a draft write succeeds. Null when there
  * is nothing to apply.
  */
+function handoffTarget(storage, keys, activeId, defaultId)
+{
+    const markedId = storage.getItem(HandoffMarkerKey(keys.scope));
+    if (markedId && markedId === activeId)
+    {
+        return markedId;
+    }
+    // No draft at all for a saved project: its stored snapshot is the only copy to restore.
+    const draftMissing = Boolean(keys.draft) && storage.getItem(keys.draft) === null;
+    const isProject = Boolean(activeId) && activeId !== defaultId;
+    return draftMissing && isProject
+        ? activeId
+        : null;
+}
+
 export async function LoadHandoffDraft({
     storage,
     keys,
     activeId,
+    defaultId,
     readRecord,
     revision,
 })
 {
-    const markedId = storage.getItem(HandoffMarkerKey(keys.scope));
-    if (!markedId || markedId !== activeId)
+    const targetId = handoffTarget(
+        storage,
+        keys,
+        activeId,
+        defaultId,
+    );
+    if (!targetId)
     {
         return null;
     }
-    const record = await readRecord(markedId);
+    const record = await readRecord(targetId);
     if (!record?.snapshot)
     {
         return null;

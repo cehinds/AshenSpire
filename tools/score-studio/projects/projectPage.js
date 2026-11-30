@@ -33,7 +33,10 @@ import {
     CreateIndexedDbBackend,
     CreateMemoryBackend,
 } from './projectBackends.js';
-import { ProjectStorageNames } from './projectFormat.js';
+import {
+    DefaultProjectId,
+    ProjectStorageNames,
+} from './projectFormat.js';
 import { ProjectStore } from './projectStore.js';
 import {
     HandoffMarkerKey,
@@ -157,11 +160,13 @@ async function openSession()
     }
 }
 
-/** At boot, before the draft restores: a Save whose draft could not be written wins over it. */
+/** At boot, before the draft restores: a saved project wins when its draft is stale or missing. */
 export async function ReconcileProjectDraft()
 {
     const scope = DRAFT_STORAGE_KEY.slice(draftConfig.storageName.length);
-    if (!localStorage.getItem(HandoffMarkerKey(scope)))
+    const hasMarker = Boolean(localStorage.getItem(HandoffMarkerKey(scope)));
+    const hasDraft = localStorage.getItem(DRAFT_STORAGE_KEY) !== null;
+    if (!hasMarker && hasDraft)
     {
         return;
     }
@@ -170,8 +175,12 @@ export async function ReconcileProjectDraft()
         const store = new ProjectStore({ backend: await chooseBackend() });
         const draft = await LoadHandoffDraft({
             storage: localStorage,
-            keys: { scope },
+            keys: {
+                scope,
+                draft: DRAFT_STORAGE_KEY,
+            },
             activeId: localStorage.getItem(`${ProjectStorageNames.activeIdName}${scope}`),
+            defaultId: DefaultProjectId,
             readRecord: (id) => store.Read(id),
             revision: () => StudioUi.studioSaveUi?.revision() ?? null,
         });
