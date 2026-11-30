@@ -1,0 +1,20 @@
+{
+  "$note": "The Undo and Redo buttons, read by studio/history.js: their ids, and the bindings Wire() adds in order.",
+  "buttonIds": {
+    "$note": "The toolbar's Undo and Redo buttons; history.js also enables and disables them.",
+    "undo": "btn-undo",
+    "redo": "btn-redo"
+  },
+  "bindings": [
+    {
+      "idPath": "undo",
+      "event": "click",
+      "action": "undo"
+    },
+    {
+      "idPath": "redo",
+      "event": "click",
+      "action": "redo"
+    }
+  ]
+}
