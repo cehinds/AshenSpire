@@ -63,6 +63,7 @@ export function LivePaneFacts()
     return BuildPaneFacts({
         card: card || NO_CARD,
         unsaved: CardCanSave(card?.id),
+        saving: Boolean(StudioUi.cardSaveButtonUi?.isSaving()),
         added: card
             ? isAddedCard(card)
             : false,
@@ -116,7 +117,10 @@ async function applyTemplate(card, templateId)
     {
         return;
     }
-    MutateSelectedCard(def => ApplyTemplateFields(def, template));
+    MutateSelectedCard(
+        def => ApplyTemplateFields(def, template),
+        { autoName: false },
+    );
     Toast(StudioText(Text.applied, tokens));
 }
 
