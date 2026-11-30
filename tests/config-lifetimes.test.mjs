@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const repository = fileURLToPath(new URL('..', import.meta.url));
 const frameworkFiles = [
-    'package.json', 'tools/framework-data-build.mjs', 'tools/lib',
+    'package.json', 'tools/framework-data-build.mjs', 'tools/lib', 'tools/dirorder.mjs',
     'engine/kernel', 'engine/contracts/framework-combat-mechanics.schema.json',
     'content/framework',
 ];
