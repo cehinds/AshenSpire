@@ -184,6 +184,7 @@ export function UpdateCardTileInPlace(cardId)
     );
     tile.classList.toggle(NEW_DRAFT_CLASS, Boolean(def._newDraft));
     decorateCardTile(tile, def);
+    StudioUi.deckListPanelUi?.refresh();
 }
 
 function cpChipHtml(sc)
@@ -441,6 +442,7 @@ export function SaveWorkingContext()
         itemKey: state.selectedItemKey,
         deckId: deckView?.deckId,
         deckSearch: deckView?.search,
+        deckCardId: deckView?.expandedCardId,
         ...ReadCardViewState(),
     });
 }

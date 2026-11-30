@@ -386,6 +386,7 @@ export function WriteWorkingContext(
         itemKey,
         deckId,
         deckSearch,
+        deckCardId,
         cardSearch,
         cardFilters,
     },
@@ -397,6 +398,7 @@ export function WriteWorkingContext(
         itemKey: itemKey ?? null,
         deckId: deckId ?? null,
         deckSearch: deckSearch ?? '',
+        deckCardId: deckCardId ?? null,
         cardSearch: cardSearch ?? '',
         cardFilters: cardFilters ?? {},
     };
@@ -455,6 +457,7 @@ export function ResolveWorkingContext(
         itemKey,
         deckId: stringOr(saved?.deckId, null),
         deckSearch: stringOr(saved?.deckSearch, ''),
+        deckCardId: stringOr(saved?.deckCardId, null),
         cardSearch: stringOr(saved?.cardSearch, ''),
         cardFilters: stringRecord(saved?.cardFilters),
     };

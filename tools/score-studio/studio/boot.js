@@ -170,6 +170,7 @@ function restoreWorkingContext()
         itemKey,
         deckId,
         deckSearch,
+        deckCardId,
         cardSearch,
         cardFilters,
     } = ResolveWorkingContext(
@@ -186,6 +187,7 @@ function restoreWorkingContext()
     StudioUi.deckListPanelUi?.restore({
         deckId,
         search: deckSearch,
+        expandedCardId: deckCardId,
     });
     if (gallery !== StudioUi.activeGallery)
     {
