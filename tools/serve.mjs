@@ -62,6 +62,16 @@ import {
   saveStudioSubclassCatalog,
 } from './score-studio-save.mjs';
 import {
+  ListStudioProjects,
+  ReadStudioProject,
+  SaveStudioProject,
+} from './score-studio-projects.mjs';
+import {
+  ProjectEndpoint,
+  ProjectIdQueryKey,
+  ProjectMaxBytes,
+} from './score-studio/projects/projectFormat.js';
+import {
   StudioSaveDir,
   StudioSaveEndpoint,
   StudioSaveMaxBytes,
@@ -141,6 +151,7 @@ const studioApiPaths = Object.freeze([
   '/__studio/custom-decks',
   '/__studio/subclass-catalog',
   StudioSaveEndpoint,
+  ProjectEndpoint,
 ]);
 
 function studioPayloadLimit(urlPath)
@@ -148,6 +159,10 @@ function studioPayloadLimit(urlPath)
   if (urlPath === StudioSaveEndpoint)
   {
     return StudioSaveMaxBytes;
+  }
+  if (urlPath === ProjectEndpoint)
+  {
+    return ProjectMaxBytes;
   }
   return largeStudioPayloadPaths.includes(urlPath)
     ? largeStudioPayloadBytes
@@ -571,6 +586,36 @@ export function serve({
           }
           return;
         }
+        if (urlPath === ProjectEndpoint && req.method === 'GET')
+        {
+          try
+          {
+            const query = new URL(req.url, `http://${host}`).searchParams;
+            const requested = query.get(ProjectIdQueryKey);
+            if (requested !== null)
+            {
+              const project = ReadStudioProject(rootResolved, requested);
+              reply(httpOk, {
+                ok: true,
+                project,
+              });
+              return;
+            }
+            reply(httpOk, {
+              ok: true,
+              writable: editorWrite,
+              projects: ListStudioProjects(rootResolved),
+            });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, {
+              ok: false,
+              error: error.message,
+            });
+          }
+          return;
+        }
         if (!editorWrite) { reply(403, { ok: false, error: 'Score Studio repo writes require --editor-write (launch via `npm run studio`).' }); return; }
         if (req.method !== 'POST' || req.headers.origin !== `http://${host}` || !String(req.headers['content-type']).startsWith('application/json')) {
           reply(403, { ok: false, error: 'Save must come from the local Score Studio.' }); return;
@@ -587,6 +632,10 @@ export function serve({
           if (urlPath === StudioSaveEndpoint)
           {
             reply(httpOk, { ok: true, ...SaveStudioSave(rootResolved, body, studioSaveSeams) });
+          }
+          else if (urlPath === ProjectEndpoint)
+          {
+            reply(httpOk, { ok: true, ...SaveStudioProject(rootResolved, body) });
           }
           else if (urlPath === '/__studio/subclass-catalog') {
             reply(200, { ok: true, ...saveStudioSubclassCatalog(rootResolved, body) });

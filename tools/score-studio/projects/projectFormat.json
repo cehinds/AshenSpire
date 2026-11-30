@@ -1,0 +1,36 @@
+{
+  "$note": "A Studio project, kept in the git-ignored directory below (never under content/source, which the content build checks): a named workspace (the draft plus the working context). Read by projects/projectFormat.js for the browser Studio and tools/score-studio-projects.mjs, so both agree on kind, ids and the folder.",
+  "kind": "ashenspire.studioProject",
+  "formatVersion": 1,
+  "defaultProjectId": "default",
+  "defaultProjectName": "Ashen Spire",
+  "$note_defaultProject": "The default project is the game itself: File > Save on it also writes the game's files.",
+  "idPattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+  "idSlugLength": 44,
+  "idFallback": "project",
+  "idSeparator": "-",
+  "nameMaxLength": 80,
+  "directory": ".studio-projects",
+  "fileExtension": ".json",
+  "maxBytes": 16777216,
+  "endpoint": "/__studio/projects",
+  "idQueryKey": "id",
+  "volatileSnapshotKeys": [
+    "savedAt",
+    "studioSaveRevision"
+  ],
+  "template": {
+    "empty": "empty",
+    "game": "game"
+  },
+  "storage": {
+    "$note": "Browser keys. The active project id is scoped like the draft key, so each Pages channel keeps its own. The switch key marks one reload as a project switch.",
+    "activeIdName": "ashenspire:scoreStudioProject:v1",
+    "switchedName": "ashenspire:scoreStudioProjectSwitched:v1",
+    "databaseName": "ashenspire-score-studio-projects",
+    "databaseVersion": 1,
+    "tableName": "projects",
+    "switchedValue": "1"
+  },
+  "projectsLabel": "Studio projects"
+}

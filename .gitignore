@@ -622,3 +622,5 @@ build/score-studio-desktop/
 # Score Studio temp drafts (SS-003); never committed.
 .studio-temp/
 
+# Score Studio projects (local workspaces)
+.studio-projects/

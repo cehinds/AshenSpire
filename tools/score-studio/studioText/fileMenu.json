@@ -1,0 +1,132 @@
+{
+  "$note": "The Deck menu, the New, Open and Save as deck dialogs, and the Import / export dialog (deckFileUi.js, importExportUi.js).",
+  "menu": {
+    "$note": "File and Deck menu entries added with the deck and import / export dialogs.",
+    "newDeck": "New deck…",
+    "openDeck": "Open deck…",
+    "saveDeck": "Save deck",
+    "saveDeckAs": "Save deck as…",
+    "importExport": "Import / export…",
+    "projectGroup": "Project",
+    "cardGroup": "Cards",
+    "deckMenu": "Deck"
+  },
+  "newDeckDialog": {
+    "$note": "File > New deck… and the deck list's New deck row.",
+    "heading": "New deck",
+    "nameLabel": "Name",
+    "namePlaceholder": "My deck",
+    "classLabel": "Class (optional)",
+    "noClass": "No class",
+    "sourceLegend": "Start from",
+    "blank": "Blank deck",
+    "selection": "From selected cards",
+    "selectionNone": "Select cards in the gallery first.",
+    "copy": "Copy of an existing deck",
+    "copyLabel": "Deck to copy",
+    "create": "Create",
+    "cancel": "Cancel"
+  },
+  "openDeckDialog": {
+    "$note": "File > Open deck…, one dense row per deck.",
+    "heading": "Open deck",
+    "rowMeta": "{count} cards",
+    "rowMetaClass": "{count} cards · {class}",
+    "builtIn": "Built-in list (read-only). Editing it makes a copy.",
+    "custom": "Custom deck.",
+    "empty": "No decks yet.",
+    "close": "Close"
+  },
+  "saveDeckAsDialog": {
+    "$note": "File > Save deck as…",
+    "heading": "Save deck as",
+    "copyName": "{name} copy",
+    "save": "Save",
+    "noDeck": "Open a deck first."
+  },
+  "toast": {
+    "$note": "Toasts after a deck is created from the File menu.",
+    "created": "Created deck {name}."
+  },
+  "importExport": {
+    "$note": "The Import / export dialog: one row per config, with its existing actions.",
+    "heading": "Import / export",
+    "close": "Close",
+    "rows": {
+      "$note": "Row labels and their hover text, keyed as in importExportUi.json.",
+      "bundle": {
+        "$note": "The bundle words.",
+        "label": "Studio bundle (all Studio files)",
+        "hover": "Cards, decks, classes and items in one JSON file."
+      },
+      "scoring": {
+        "$note": "The scoring words.",
+        "label": "Scoring config",
+        "hover": "The scoring settings the Weights tab edits."
+      },
+      "naming": {
+        "$note": "The naming words.",
+        "label": "Card naming config",
+        "hover": "The card naming conventions and name sets."
+      },
+      "catalog": {
+        "$note": "The catalog words.",
+        "label": "Subclass catalog",
+        "hover": "The subclass lists the game builds its subclasses from."
+      },
+      "project": {
+        "$note": "The project words.",
+        "label": "Project file",
+        "hover": "The open project as a file you can keep or share."
+      }
+    },
+    "actions": {
+      "$note": "Action button words and their hover text.",
+      "import": {
+        "$note": "The import words.",
+        "label": "Import…",
+        "hover": "Read a file into the Studio."
+      },
+      "export": {
+        "$note": "The export words.",
+        "label": "Export…",
+        "hover": "Write a file."
+      },
+      "download": {
+        "$note": "The download words.",
+        "label": "Download",
+        "hover": "Download a copy as a JSON file."
+      },
+      "saveToGame": {
+        "$note": "The saveToGame words.",
+        "label": "Save to game",
+        "hover": "Write it into the game's files (needs the local server)."
+      },
+      "exportToGame": {
+        "$note": "The exportToGame words.",
+        "label": "Export to game…",
+        "hover": "Write it into the game's files (needs the local server)."
+      },
+      "save": {
+        "$note": "The save words.",
+        "label": "Save",
+        "hover": "Save the naming config."
+      },
+      "saveAs": {
+        "$note": "The saveAs words.",
+        "label": "Save as…",
+        "hover": "Save the naming config under a new name."
+      },
+      "load": {
+        "$note": "The load words.",
+        "label": "Load…",
+        "hover": "Load a naming config file."
+      },
+      "revert": {
+        "$note": "The revert words.",
+        "label": "Revert to the game's",
+        "hover": "Replace the scoring config with the one the game ships."
+      }
+    }
+  }
+}
