@@ -1038,7 +1038,7 @@ Compiled to `src/content/generated/derivedStatRules.js`; `src/content/derivedSta
       SP = floor(S_sp / spDivisor) − Stamina restored, MP = floor(S_mp / mpDivisor) − Mana restored, each at least 0.
       If both are 0, the larger side pays 1 (SP on a tie); a Mana-restoring card pays SP.
     Opt-outs keep the authored cost and numbers: costRule 'fixed', curses and statuses (by type), and X costs.
-    manaAsWritten: true charges a card's own manaCost exactly: no grade-row MP, no spell Mana minimum, no spell cost rule on Mana (the SP rules still apply).
+    manaAsWritten: true charges a card's own manaCost exactly: no grade-row MP, no spell Mana minimum, no spell cost rule on Mana (the SP rules and gear Mana rules still apply).
     Score Studio sets it, with costRule 'fixed', when an SP or MP edit pins a card's price; no shipped card carries it.
 
     ENEMIES (owner, 2026-10-13, SPEC §4.6a). An enemy's SP pool is its stats: ENEMY_SP_ROW read on its `attributes`
