@@ -334,9 +334,9 @@ export function CreateDesktopPanel({ adapter, toast })
         }
     }
 
-    async function applyChecked(check)
+    // The update installs from the channel that was checked, never from a later selection.
+    async function applyChecked(check, channel)
     {
-        const channel = session.info.channel;
         const confirmed = await askConfirm(
             UpdateConfirmText(check, channel),
             StudioText('desktopPanel.confirm.updateYes'),
@@ -370,12 +370,16 @@ export function CreateDesktopPanel({ adapter, toast })
         }
         session.busyText = StudioText('desktopPanel.update.checking');
         render();
-        session.check = await checkChannel(channel);
+        const check = await checkChannel(channel);
         session.busyText = '';
+        const stillSelected = session.info.channel === channel;
+        session.check = stillSelected
+            ? check
+            : null;
         render();
-        if (session.check.status === UpdateStatus.available)
+        if (stillSelected && check.status === UpdateStatus.available)
         {
-            await applyChecked(session.check);
+            await applyChecked(check, channel);
         }
     }
 
