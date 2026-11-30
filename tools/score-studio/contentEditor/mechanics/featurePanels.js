@@ -1,6 +1,7 @@
 // The panels under a Mechanics form: rules in plain words, mistakes, Try it and Saves.
 // The New and Remove actions sit below them.
 import { RuleSentences, StatusNames } from '../../../../src/model/features/ruleText.js';
+import { RunnerParts } from '../../../../src/model/features/featureRunner.js';
 import { FillTemplate } from '../../../../src/model/textTemplate.js';
 import {
     Button,
@@ -249,7 +250,10 @@ export class FeaturePanels
 
     TryPanel(built, feature)
     {
-        const parts = built.catalog?.features[feature.id]?.parts ?? {};
+        const builtFeature = built.catalog?.features[feature.id];
+        const parts = builtFeature
+            ? RunnerParts(builtFeature, built.catalog)
+            : {};
         const lines = FilledPartLines(parts)
             .filter((line) => line.path)
             .map((line) => this.ValueLine(line.path, line.value));
