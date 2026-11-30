@@ -22,13 +22,17 @@ import { describe, isPlainObject } from './shared.js';
 const COMMON_EFFECT_FIELDS = ['op', 'target', 'amount', 'if', 'repeat', 'oncePerTurn', 'mode'];
 
 // The funded part is a whole number no larger than the restore it comes out of.
-function validateFundedPart(eff, path, err)
+function validateFundedPart(effect, path, reportError)
 {
-    const amountIsNumber = typeof eff.amount === 'number';
-    const fundedIsWhole = Number.isInteger(eff.funded) && eff.funded >= 0;
-    if (!fundedIsWhole || !amountIsNumber || eff.funded > eff.amount)
+    const amountIsNumber = typeof effect.amount === 'number';
+    const fundedIsWhole = Number.isInteger(effect.funded) && effect.funded >= 0;
+    const fundedExceedsAmount = effect.funded > effect.amount;
+    if (!fundedIsWhole || !amountIsNumber || fundedExceedsAmount)
     {
-        err(`${path}.funded`, 'must be a non-negative integer no larger than a numeric amount');
+        reportError(
+            `${path}.funded`,
+            'must be a non-negative integer no larger than a numeric amount',
+        );
     }
 }
 
