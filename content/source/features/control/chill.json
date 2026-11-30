@@ -1,0 +1,73 @@
+{
+  "id": "chill",
+  "name": "Chill",
+  "extends": "controlBase",
+  "$note": "Chill lowers the damage its holder deals, takes Stamina at the start of its turn for every few stacks, and fades by the shared decay.",
+  "legacyCode": {
+    "file": "src/engine/elementIdentity.js",
+    "symbol": "ElementTurnStart"
+  },
+  "statusId": "chill",
+  "values": {
+    "damageDealtPerStack": 0.05,
+    "stacksPerStaminaLoss": 3
+  },
+  "derived": {
+    "damageDealtPercent": {
+      "f": "mul",
+      "args": [
+        "{values.damageDealtPerStack}",
+        100
+      ]
+    }
+  },
+  "fields": {
+    "values.damageDealtPerStack": {
+      "label": "Damage dealt lost per stack",
+      "hint": "Element rules only: damage the holder deals is lowered by this fraction per stack: 0.05 is 5%.",
+      "type": "number"
+    },
+    "values.stacksPerStaminaLoss": {
+      "label": "Stacks per Stamina lost",
+      "hint": "Element rules only: the holder starts its turn 1 Stamina short for every this many stacks.",
+      "type": "number"
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Chill",
+      "icon": "frost",
+      "tint": "#8fd0ff",
+      "stackMode": "add",
+      "decay": "perTurnEnd",
+      "tooltip": "Each stack: -{derived.damageDealtPercent}% damage dealt. Every {values.stacksPerStaminaLoss} stacks, its next turn starts with 1 less Stamina. One stack wears off each turn."
+    }
+  },
+  "rules": [
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "loseStaminaPerStacks",
+          "stacks": "{values.stacksPerStaminaLoss}"
+        },
+        {
+          "method": "fadeByDecay"
+        }
+      ]
+    },
+    {
+      "on": "attacks",
+      "do": [
+        {
+          "method": "lowerPercentPerStack",
+          "quantity": "damageDealt",
+          "percent": "{derived.damageDealtPercent}"
+        }
+      ]
+    }
+  ],
+  "text": {
+    "applied": "combat.status.applied.chill"
+  }
+}

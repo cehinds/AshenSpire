@@ -1,5 +1,5 @@
 # Chill (`status.chill`)
-Each stack: -5% damage dealt. Every 3 stacks, its next turn starts with 1 less Stamina. One stack wears off each turn.
-- Carried by: statuses on any entity.
-- Lives in: `src/engine/elementIdentity.js` (`ElementReceiptStages`).
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Chill lowers the damage its holder deals, takes Stamina at the start of its turn for every few stacks, and fades by the shared decay.
+- Rules: At the start of its turn: it starts this turn with 1 less Stamina for every 3 Chill, then lose Chill by the shared decay amount. When it attacks: attack damage dealt -5% for each stack, never below 0.
+- Values: Damage dealt lost per stack 0.05; Stacks per Stamina lost 3
+- Edit `content/source/features/control/chill.json` (or Score Studio, Game content, Mechanics). This folder is generated.
