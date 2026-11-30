@@ -17,6 +17,10 @@ globalThis.localStorage ??= MemoryStorage();
 globalThis.location ??= { search: '' };
 await import('../tools/score-studio/studio/naming.js');
 await import('../tools/score-studio/studio/cardFaceBuild.js');
+const { FaceDefinition } = await import('../tools/score-studio/studio/cardFaceBuild.js');
+const { LiveCardIdFor } = await import('../tools/score-studio/studio/cardModel.js');
+const { studioRegistries } = await import('../tools/score-studio/studio/studioCore.js');
+const { FaceCostProfile } = await import('../src/model/faceCosts.js');
 const Block = await import('../tools/score-studio/studio/upgradeBlock.js');
 const { ChargedCostReader } = await import('../tools/score-studio/studio/chargedCosts.js');
 const Edit = await import('../tools/score-studio/studio/upgradeEdit.js');
@@ -143,4 +147,17 @@ test('an upgrade SP on a formula-priced card is what the game charges for the up
     const price = ChargedCostReader(game);
     assert.equal(price(card.id, true).stamina, Case.upgradeSp, 'the upgraded card charges its SP');
     assert.notEqual(price(card.id).stamina, Case.upgradeSp, 'the base card keeps its own price');
+});
+
+test('the Upgraded preview prices the face at the upgraded SP, not the base stamped price', () =>
+{
+    const shipped = packCards.find(card => card.staminaCost !== undefined && card.staminaCost !== Case.upgradeSp);
+    const card = structuredClone(shipped);
+    card._edited = true;
+    Edit.SetUpgradeCost(card, Edit.UpgradeCostPools.sp, Case.upgradeSp);
+    const liveId = LiveCardIdFor(card);
+    const base = FaceCostProfile(studioRegistries, FaceDefinition(card, liveId, false));
+    const upgraded = FaceCostProfile(studioRegistries, FaceDefinition(card, liveId, true));
+    assert.notEqual(base.stamina, Case.upgradeSp, 'the base face keeps its own price');
+    assert.equal(upgraded.stamina, Case.upgradeSp, 'the upgraded face shows the upgraded SP');
 });

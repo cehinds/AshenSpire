@@ -9,6 +9,33 @@ import { FaceRulesText } from './faceRulesText.js';
 
 const CARD_FACE_LEVEL = 'inspect';
 
+// The upgraded card is projected like the edited one, so its own SP and MP reach the face costs
+// instead of the base card's stamped resourceCosts.
+function upgradedFaceDefinition(def, liveId, liveDef)
+{
+    const base = studioCardOverrides.get(def.id) || def;
+    return liveId === def.id
+        ? upgradedDefinition(liveDef)
+        : ProjectEditedCard(upgradedDefinition(base));
+}
+
+/** The definition the card face is drawn from: the live card, or the card upgraded. */
+export function FaceDefinition(
+    def,
+    liveId,
+    upgraded = false,
+)
+{
+    const liveDef = studioCardOverrides.get(liveId) || def;
+    if (upgraded)
+    {
+        return upgradedFaceDefinition(def, liveId, liveDef);
+    }
+    return liveId === def.id
+        ? liveDef
+        : ProjectEditedCard(liveDef);
+}
+
 // The card under its live id (so edits reach the face), projected the way the game projects it.
 // It reads the card's own numbers, the same ones the amount box shows.
 export function BuildCardFace(
@@ -17,16 +44,14 @@ export function BuildCardFace(
     upgraded = false,
 )
 {
-    const liveDef = studioCardOverrides.get(liveId) || def;
-    const definition = liveId === def.id
-        ? liveDef
-        : ProjectEditedCard(liveDef);
     const faceOptions = {
         inspection: false,
         level: CARD_FACE_LEVEL,
-        definition: upgraded
-            ? upgradedDefinition(definition)
-            : definition,
+        definition: FaceDefinition(
+            def,
+            liveId,
+            upgraded,
+        ),
         rules: CardOwnRulesFor(def),
         showArt: true,
     };
