@@ -49,6 +49,8 @@ function readJson(path)
 const json = path => { try { return readJson(path); } catch(error) { throw new Error(`${path}: ${error.message}`); } };
 // A content/source JSON file is hashed as the engine reads it, its feature placeholders filled.
 const COMPOSED_SOURCE_PREFIX = 'content/source/';
+const NUMBER_TYPE = 'number';
+const FIXED_COST_RULE = 'fixed';
 function artifactJson(path, text, root)
 {
   if (!path.startsWith(COMPOSED_SOURCE_PREFIX))
@@ -121,7 +123,7 @@ function sharedCardVariant(card, sp, mp) {
   const { upgrade, costGrowth } = card;
   const upgradeSp = !sp && StaminaCostOf(upgrade) > 0;
   // Sorted, so the generated profile catalogue keeps a stable key order.
-  const freeStamina =Object.fromEntries(StaminaCostFields().toSorted().map(field => [field, 0]));
+  const freeStamina = Object.fromEntries(StaminaCostFields().toSorted().map((field) => [field, 0]));
   const upgradeMp = !mp && upgrade?.manaCost > 0;
   const growthSp = !sp && costGrowth?.stamina;
   const growthMp = !mp && costGrowth?.mana;
@@ -147,7 +149,7 @@ function priceFields(def)
   return Object.fromEntries(StaminaCostFields().map((field) =>
   {
     const authored = def[field];
-    const keep = authored !== undefined && typeof authored !== 'number';
+    const keep = authored !== undefined && typeof authored !== NUMBER_TYPE;
     return [
       field,
       keep
@@ -174,7 +176,7 @@ function appendSharedCards(pack, content, packPath) {
     const card = {
       ...def,
       tags,
-      costRule: 'fixed',
+      costRule: FIXED_COST_RULE,
       ...priceFields(def),
       manaCost: def.manaCost ?? 0,
     };

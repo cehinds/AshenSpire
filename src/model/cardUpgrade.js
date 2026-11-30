@@ -218,6 +218,7 @@ export function DeckAttributeBonuses(deck) {
 }
 
 const CONDITION_KEYS = ['when', 'if', 'condition', 'unless', 'repeat'];
+const NUMBER_TYPE = 'number';
 /** An effect with a plain numeric `amount` and no condition: the ones a step may grow. */
 export function isPlainEffect(effect, op) {
   return !!effect && effect.op === op && Number.isFinite(effect.amount) && !CONDITION_KEYS.some((key) => key in effect);
@@ -245,7 +246,7 @@ export const currentHits = (effects) => effects.reduce((most, e) => (e.op === 'd
 
 function numberShift(value, delta)
 {
-  return typeof value === 'number'
+  return typeof value === NUMBER_TYPE
     ? value + delta
     : undefined;
 }
