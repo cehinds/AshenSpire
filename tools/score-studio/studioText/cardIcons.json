@@ -1,0 +1,165 @@
+{
+  "$note": "Words of the Card icons view of the customization pane (studio/cardIconsView.js): its toolbar, the rail settings, the groups, the per-icon rows, the dialogs and the notes written into the config file.",
+  "view": {
+    "$note": "The view's name in the pane picker and the line under the card name.",
+    "title": "Card icons",
+    "scope": "Card icons · one rail for every card face",
+    "preview": "Preview",
+    "previewTip": "Six real cards drawn with the rail you are editing, before you save.",
+    "rail": "Rail",
+    "groups": "Groups",
+    "icons": "Icons",
+    "empty": "No cards to preview yet."
+  },
+  "template": {
+    "$note": "The template bar: the select, its four buttons and the select for the template the game uses.",
+    "label": "Template",
+    "selectLabel": "Template to edit",
+    "save": "Save template",
+    "saveTip": "Write the edits into the chosen template and into the config file.",
+    "saveAs": "Save as template…",
+    "saveAsTip": "Keep the edits as a new template.",
+    "load": "Load template",
+    "loadTip": "Replace the edits with the chosen template's saved settings.",
+    "delete": "Delete template…",
+    "deleteTip": "Delete the chosen template. The Default template cannot be deleted.",
+    "gameUses": "Game uses",
+    "gameUsesTip": "The template every card face in the game draws. Saved to the config file.",
+    "baseTag": "{name} (base)"
+  },
+  "status": {
+    "$note": "What the view says about its edits and the config file.",
+    "clean": "Saved",
+    "dirty": "Unsaved edits",
+    "saved": "Saved to {path}",
+    "failed": "Save failed: {message}",
+    "loading": "Loading the config…",
+    "readOnly": "Config file not reachable; edits cannot be saved from this page.",
+    "templateSaved": "Saved template {name}.",
+    "templateAdded": "Added template {name}.",
+    "templateDeleted": "Deleted template {name}.",
+    "templateLoaded": "Loaded template {name}."
+  },
+  "settings": {
+    "$note": "One row each: label, then the hover tip. The numbers are the game's own (cqw is card-width hundredths).",
+    "maxIcons": {
+      "label": "Max icons",
+      "tip": "The most icons the rail shows after merging and ordering."
+    },
+    "selectionLimit": {
+      "label": "Pick limit",
+      "tip": "How many tags a card picks for its rail before icons are merged."
+    },
+    "statusLimit": {
+      "label": "Status limit",
+      "tip": "How many status effects a card may pick for its rail."
+    },
+    "dedupeByIcon": {
+      "label": "Merge same icon",
+      "tip": "Tags that share one icon show it once; its tooltip lists every tag."
+    },
+    "hideFooterWord": {
+      "label": "Hide printed word",
+      "tip": "Hide an icon whose word already prints in the card footer."
+    },
+    "side": {
+      "label": "Side",
+      "tip": "Which card edge the rail hugs."
+    },
+    "anchor": {
+      "label": "Anchor",
+      "tip": "Whether the rail starts at the top or the bottom of the card."
+    },
+    "offsetX": {
+      "label": "Offset X %",
+      "tip": "Distance from the chosen side, percent of card width."
+    },
+    "offsetY": {
+      "label": "Offset Y %",
+      "tip": "Distance from the top or bottom, percent of card height."
+    },
+    "size": {
+      "label": "Icon size",
+      "tip": "Icon width and height, in card-width hundredths."
+    },
+    "gap": {
+      "label": "Icon gap",
+      "tip": "Space between icons, in card-width hundredths."
+    },
+    "baseColor": {
+      "label": "Fill color",
+      "tip": "The fill every icon starts from."
+    },
+    "outlineColor": {
+      "label": "Outline color",
+      "tip": "The outline every icon starts from."
+    },
+    "outlineWidth": {
+      "label": "Outline px",
+      "tip": "The outline width every icon starts from, in pixels."
+    },
+    "denseSize": {
+      "label": "Dense size",
+      "tip": "Icon size when the card's rules text is dense."
+    },
+    "denseGap": {
+      "label": "Dense gap",
+      "tip": "Icon gap when the card's rules text is dense."
+    },
+    "denseOffsetY": {
+      "label": "Dense offset Y %",
+      "tip": "Distance from the top when the card's rules text is dense."
+    }
+  },
+  "groups": {
+    "$note": "The group rows: the drag handle, the cap, the tag chips and the box that adds one.",
+    "handleTip": "Drag to reorder. Alt plus the up or down arrow moves it from the keyboard.",
+    "max": "Max",
+    "maxTip": "The most icons this group shows.",
+    "addPlaceholder": "add tag, e.g. status:*",
+    "addTip": "Add a tag this group takes. A trailing * matches every tag that starts the same way.",
+    "chipTip": "Drag to reorder inside the group or move to another group.",
+    "removeTip": "Remove {pattern}",
+    "removeMark": "×"
+  },
+  "icons": {
+    "$note": "The per-icon rows: what each override box is for.",
+    "tagsTip": "Tags assigned to this icon. Many tags can share one icon.",
+    "addTagPlaceholder": "assign tag",
+    "glyph": "Glyph",
+    "glyphTip": "Draw this icon with another built-in shape.",
+    "glyphSame": "(own shape)",
+    "asset": "Asset",
+    "assetTip": "An image path that replaces the shape.",
+    "color": "Color",
+    "colorTip": "Fill color for this icon only.",
+    "outline": "Outline",
+    "outlineTip": "Outline color for this icon only.",
+    "outlineWidth": "Width",
+    "outlineWidthTip": "Outline width for this icon only, in pixels.",
+    "label": "Label",
+    "labelTip": "The name this icon shows in its tooltip.",
+    "hide": "Hide",
+    "hideTip": "Never show this icon.",
+    "clear": "Clear",
+    "clearTip": "Remove this icon's color or outline override.",
+    "listNote": "Showing {shown} of {total} icons."
+  },
+  "dialogs": {
+    "$note": "The two modals: naming a new template and confirming a delete.",
+    "saveAsHeading": "Save as template",
+    "nameLabel": "Template name",
+    "namePlaceholder": "My rail",
+    "saveAsConfirm": "Save",
+    "cancel": "Cancel",
+    "deleteHeading": "Delete template?",
+    "deleteNote": "Delete the {name} template? Cards in the game use the Default template if it was the one they drew. This cannot be undone.",
+    "deleteConfirm": "Delete"
+  },
+  "notes": {
+    "$note": "Sentences Studio writes beside the numbers it adds to the config file.",
+    "groupMax": "The most {name} icons the rail shows.",
+    "templateOverride": "The {name} template's override of {path}.",
+    "iconOutlineWidth": "How wide the {icon} icon's outline is drawn, in pixels."
+  }
+}

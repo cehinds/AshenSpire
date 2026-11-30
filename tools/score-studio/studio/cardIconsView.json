@@ -1,0 +1,202 @@
+{
+  "$note": "The Card icons view of the customization pane: which file it edits, which cards it previews, its settings rows, and the ids, classes and tags its parts carry. Words are in studioText/cardIcons.json.",
+  "filePath": "content/source/balanceCardIconRail.json",
+  "viewId": "card-icons-view",
+  "baseTemplateId": "default",
+  "fallbackTemplateSlug": "template",
+  "fallbackGroupMax": 5,
+  "previewCardIds": [
+    "core.smash",
+    "core.hammerBlow",
+    "core.moteShield",
+    "core.dazzleFlare",
+    "core.rimeBite",
+    "core.backstep"
+  ],
+  "previewCardCount": 6,
+  "refreshDelayMs": 120,
+  "settings": [
+    {
+      "id": "maxIcons",
+      "path": "maxIcons",
+      "kind": "number",
+      "min": 1,
+      "max": 12,
+      "step": 1
+    },
+    {
+      "id": "selectionLimit",
+      "path": "selectionLimit",
+      "kind": "number",
+      "min": 1,
+      "max": 12,
+      "step": 1
+    },
+    {
+      "id": "statusLimit",
+      "path": "statusLimit",
+      "kind": "number",
+      "min": 0,
+      "max": 12,
+      "step": 1
+    },
+    {
+      "id": "dedupeByIcon",
+      "path": "dedupeByIcon",
+      "kind": "checkbox"
+    },
+    {
+      "id": "hideFooterWord",
+      "path": "hide.footerWord",
+      "kind": "checkbox"
+    },
+    {
+      "id": "side",
+      "path": "placement.side",
+      "kind": "select",
+      "options": [
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "anchor",
+      "path": "placement.anchor",
+      "kind": "select",
+      "options": [
+        "top",
+        "bottom"
+      ]
+    },
+    {
+      "id": "offsetX",
+      "path": "placement.offsetXPercent",
+      "kind": "number",
+      "min": 0,
+      "max": 50,
+      "step": 0.5
+    },
+    {
+      "id": "offsetY",
+      "path": "placement.offsetYPercent",
+      "kind": "number",
+      "min": 0,
+      "max": 90,
+      "step": 0.5
+    },
+    {
+      "id": "size",
+      "path": "sizeCqw",
+      "kind": "number",
+      "min": 2,
+      "max": 20,
+      "step": 0.5
+    },
+    {
+      "id": "gap",
+      "path": "gapCqw",
+      "kind": "number",
+      "min": 0,
+      "max": 10,
+      "step": 0.5
+    },
+    {
+      "id": "baseColor",
+      "path": "baseColor",
+      "kind": "color"
+    },
+    {
+      "id": "outlineColor",
+      "path": "outlineColor",
+      "kind": "color"
+    },
+    {
+      "id": "outlineWidth",
+      "path": "outlineWidthPx",
+      "kind": "number",
+      "min": 0,
+      "max": 6,
+      "step": 0.5
+    },
+    {
+      "id": "denseSize",
+      "path": "dense.sizeCqw",
+      "kind": "number",
+      "min": 2,
+      "max": 20,
+      "step": 0.5
+    },
+    {
+      "id": "denseGap",
+      "path": "dense.gapCqw",
+      "kind": "number",
+      "min": 0,
+      "max": 10,
+      "step": 0.5
+    },
+    {
+      "id": "denseOffsetY",
+      "path": "dense.offsetYPercent",
+      "kind": "number",
+      "min": 0,
+      "max": 90,
+      "step": 0.5
+    }
+  ],
+  "groupMaxMin": 0,
+  "groupMaxMax": 12,
+  "iconOverrideKeys": {
+    "glyph": "glyph",
+    "asset": "asset",
+    "color": "color",
+    "outlineColor": "outlineColor",
+    "outlineWidth": "outlineWidthPx",
+    "label": "label"
+  },
+  "classes": {
+    "view": "card-icons-view",
+    "toolbar": "card-icons-toolbar",
+    "section": "card-icons-section",
+    "sectionTitle": "card-icons-section-title",
+    "preview": "card-icons-preview",
+    "previewCard": "card-icons-preview-card",
+    "settings": "card-icons-settings",
+    "setting": "card-icons-setting",
+    "settingLabel": "card-icons-setting-label",
+    "settingInput": "card-icons-setting-input",
+    "group": "card-icons-group",
+    "groupHead": "card-icons-group-head",
+    "groupName": "card-icons-group-name",
+    "handle": "card-icons-handle",
+    "chips": "card-icons-chips",
+    "chip": "card-icons-chip",
+    "chipRemove": "card-icons-chip-remove",
+    "chipInput": "card-icons-chip-input",
+    "icon": "card-icons-icon",
+    "iconGlyph": "card-icons-icon-glyph",
+    "iconName": "card-icons-icon-name",
+    "iconField": "card-icons-icon-field",
+    "iconHidden": "card-icons-icon-hidden",
+    "dragging": "is-dragging",
+    "dropTarget": "is-drop-target",
+    "dirty": "is-dirty",
+    "button": "s-btn",
+    "primaryButton": "s-btn s-btn-primary",
+    "status": "card-icons-status"
+  },
+  "data": {
+    "groupIndex": "groupIndex",
+    "patternIndex": "patternIndex",
+    "iconId": "iconId",
+    "setting": "setting",
+    "templateId": "templateId"
+  },
+  "dialogFields": {
+    "name": "name"
+  },
+  "dialogValues": {
+    "cancel": "cancel",
+    "confirm": "confirm"
+  },
+  "iconListLimit": 60
+}

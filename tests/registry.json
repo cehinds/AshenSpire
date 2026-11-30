@@ -3935,11 +3935,22 @@
       "$note": "The card icon rail: each icon once, in the config's group order, under the config's rules.",
       "on": true,
       "tests": {
-        "the default template adds no overrides, so base is what every card uses": true,
+        "the default template only merges and orders: no cap, hide or assignment trims it": true,
         "on every shipped card the default rail is the old icon list, deduped and ordered": true,
         "a merged icon keeps the tooltip of every tag it stands for": true,
         "rail rule: ${railCase.name}": true,
         "a template holds only overrides: resolving it changes just those keys": true
+      }
+    },
+    "tests/card-icons-studio-model.test.mjs": {
+      "category": "tooling",
+      "$note": "The Card icons view's edit rules: one edit changes one line of the config file, and templates hold only differences.",
+      "on": true,
+      "tests": {
+        "the file reads and writes back byte for byte": true,
+        "card icons edit: ${editCase.name}": true,
+        "save as template adds a template of just the differences, with a fresh id": true,
+        "deleting a template removes it and the game falls back to the base template": true
       }
     },
     "tests/card-inspection-context-actions.test.mjs": {

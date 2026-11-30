@@ -93,10 +93,19 @@ function expectedAfter(before, markupOf)
   return kept;
 }
 
-test('the default template adds no overrides, so base is what every card uses', () =>
+test('the default template only merges and orders: no cap, hide or assignment trims it', () =>
 {
-  assert.deepEqual(railDocument.templates[DEFAULT_TEMPLATE].overrides, {});
-  assert.equal(railDocument.activeTemplate, DEFAULT_TEMPLATE);
+  const { hide, groupMax } = defaultConfig;
+  assert.equal(defaultConfig.activeTemplate ?? railDocument.activeTemplate, DEFAULT_TEMPLATE);
+  assert.equal(defaultConfig.dedupeByIcon, true);
+  assert.ok(defaultConfig.maxIcons >= defaultConfig.selectionLimit);
+  for (const group of defaultConfig.groups)
+  {
+    assert.ok(groupMax[group.id] >= defaultConfig.selectionLimit, group.id);
+  }
+  assert.equal(hide.footerWord, false);
+  assert.deepEqual(hide.icons, []);
+  assert.deepEqual(hide.tags, []);
 });
 
 test('on every shipped card the default rail is the old icon list, deduped and ordered', () =>

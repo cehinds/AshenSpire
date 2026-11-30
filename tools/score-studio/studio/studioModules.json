@@ -262,6 +262,12 @@
       "$note": "The card editor's Save button beside the card options menu: lit while the selected card differs from the game's card file. studioUis wires it after the dock."
     },
     {
+      "id": "cardIconsModel",
+      "path": "./cardIconsModel.js",
+      "enabled": true,
+      "$note": "The Card icons view's edit rules: a template's working copy, the moves and edits that change it, and how it goes back into the config file. No listeners."
+    },
+    {
       "id": "packCardSave",
       "path": "./packCardSave.js",
       "enabled": true,
