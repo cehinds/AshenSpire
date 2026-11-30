@@ -1,7 +1,9 @@
 // Drafted files are loaded into the store and marked changed, so Save writes them to the game.
-// A drafted file the game no longer has is reported and skipped; the rest are adopted.
+// A drafted file the game no longer has is reported and skipped; any other load error is shown
+// as it is. The draft stays either way, and the rest are adopted.
+const NOT_FOUND = 404;
 
-/** Adopts every drafted path; `onSkipped(path)` runs for each one that cannot be loaded. */
+/** Adopts every drafted path; `onSkipped(path, error, isMissing)` runs for each that cannot load. */
 export async function AdoptDrafts({ store, paths, onSkipped })
 {
     const adopted = [];
@@ -13,9 +15,9 @@ export async function AdoptDrafts({ store, paths, onSkipped })
             store.MarkChanged(path);
             adopted.push(path);
         }
-        catch
+        catch (error)
         {
-            onSkipped(path);
+            onSkipped(path, error, error.status === NOT_FOUND);
         }
     }
     return adopted;

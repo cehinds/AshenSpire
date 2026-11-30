@@ -4,5 +4,6 @@
   "draftText": "{\"drafted\":true}",
   "diskText": "{\"drafted\":false}",
   "summaryIncludes": "Game rules file(s) edited",
-  "missingPath": "content/source/removedFile.json"
+  "missingPath": "content/source/removedFile.json",
+  "brokenPath": "content/source/brokenFile.json"
 }
