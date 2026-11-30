@@ -32,20 +32,6 @@ const GapsText = Object.freeze({
     none: 'weightsTab.descriptionGaps.none',
 });
 
-// The groups as applied (to mark pending rows) and as Apply would make them (what rows show).
-export function WeightGroupsShown()
-{
-    const appliedGroups = BuildWeightGroups();
-    const staged = StagedScoring();
-    const groups = staged
-        ? WithScoring(staged, BuildWeightGroups)
-        : appliedGroups;
-    return {
-        appliedGroups,
-        groups,
-    };
-}
-
 // How many scoring tags have no description from the game or the scoring table.
 function renderDescriptionGaps()
 {
@@ -133,6 +119,20 @@ function renderGroupCards(
             ));
         }
     }
+}
+
+// The groups as applied (to mark pending rows) and as Apply would make them (what rows show).
+export function WeightGroupsShown()
+{
+    const appliedGroups = BuildWeightGroups();
+    const staged = StagedScoring();
+    const groups = staged
+        ? WithScoring(staged, BuildWeightGroups)
+        : appliedGroups;
+    return {
+        appliedGroups,
+        groups,
+    };
 }
 
 // Rows show the staged weights; a row unlike the applied config is marked pending.

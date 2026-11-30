@@ -274,25 +274,6 @@ function tagRow(
     };
 }
 
-export function TagRows(repo)
-{
-    return Object.entries(state.scoring.tags || {})
-        .filter(([key, entry]) =>
-            isShownTag(
-                repo,
-                key,
-                entry,
-            )
-        )
-        .map(([key, entry]) =>
-            tagRow(
-                repo,
-                key,
-                entry,
-            )
-        );
-}
-
 function isMultiplicative(rule)
 {
     return rule.mode === MULTIPLICATIVE_MODE;
@@ -409,23 +390,6 @@ function improvedMultRow(repo)
     };
 }
 
-export function UpgradeTagRows(repo)
-{
-    const rules = Object.entries(state.scoring.upgradeTags || {})
-        .filter(([key, entry]) => !IsScoringNote(key) && entry && typeof entry === OBJECT_TYPE)
-        .map(([key, entry]) =>
-            upgradeTagRow(
-                repo,
-                key,
-                entry,
-            )
-        );
-    return [
-        ...rules,
-        improvedMultRow(repo),
-    ];
-}
-
 function itemBlockRow(repo, {
     block,
     field,
@@ -447,6 +411,42 @@ function itemBlockRow(repo, {
             (items[block] ||= { ...defaults })[field] = value;
         },
     };
+}
+
+export function TagRows(repo)
+{
+    return Object.entries(state.scoring.tags || {})
+        .filter(([key, entry]) =>
+            isShownTag(
+                repo,
+                key,
+                entry,
+            )
+        )
+        .map(([key, entry]) =>
+            tagRow(
+                repo,
+                key,
+                entry,
+            )
+        );
+}
+
+export function UpgradeTagRows(repo)
+{
+    const rules = Object.entries(state.scoring.upgradeTags || {})
+        .filter(([key, entry]) => !IsScoringNote(key) && entry && typeof entry === OBJECT_TYPE)
+        .map(([key, entry]) =>
+            upgradeTagRow(
+                repo,
+                key,
+                entry,
+            )
+        );
+    return [
+        ...rules,
+        improvedMultRow(repo),
+    ];
 }
 
 export function ItemRows(repo)

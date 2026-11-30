@@ -158,6 +158,33 @@ function topUpFromScoreParts(
     }
 }
 
+function headCellHtml(textKey, tipKey)
+{
+    const tip = EscapeHtml(StudioText(tipKey));
+    return `<span title="${tip}">${EscapeHtml(StudioText(textKey))}</span>`;
+}
+
+// The column header: the feature cell, then the points, scalar and surcharge cells.
+function contextHeadHtml()
+{
+    const columns = [
+        headCellHtml(HeadText.points, HeadText.pointsTip),
+        headCellHtml(HeadText.scalar, HeadText.scalarTip),
+        headCellHtml(HeadText.surcharge, HeadText.surchargeTip),
+    ].join('');
+    return headCellHtml(HeadText.feature, HeadText.featureTip)
+        + `<span class="${SENTENCE_CLASS}">${columns}<span></span></span>`;
+}
+
+function weightContextHead()
+{
+    const head = document.createElement(HEAD_ELEMENT);
+    head.className = CONTEXT_HEAD_CLASS;
+    head.setAttribute(ARIA_HIDDEN, ARIA_HIDDEN_ON);
+    head.innerHTML = contextHeadHtml();
+    return head;
+}
+
 // The weights most edited for one card: SP and MP cost, its card type, then damage.
 // Then come the weights of its own effects and statuses, in effect order.
 export function CardWeightKeys(def)
@@ -197,33 +224,6 @@ export function CardWeightKeys(def)
         ...head,
         ...features,
     ];
-}
-
-function headCellHtml(textKey, tipKey)
-{
-    const tip = EscapeHtml(StudioText(tipKey));
-    return `<span title="${tip}">${EscapeHtml(StudioText(textKey))}</span>`;
-}
-
-// The column header: the feature cell, then the points, scalar and surcharge cells.
-function contextHeadHtml()
-{
-    const columns = [
-        headCellHtml(HeadText.points, HeadText.pointsTip),
-        headCellHtml(HeadText.scalar, HeadText.scalarTip),
-        headCellHtml(HeadText.surcharge, HeadText.surchargeTip),
-    ].join('');
-    return headCellHtml(HeadText.feature, HeadText.featureTip)
-        + `<span class="${SENTENCE_CLASS}">${columns}<span></span></span>`;
-}
-
-function weightContextHead()
-{
-    const head = document.createElement(HEAD_ELEMENT);
-    head.className = CONTEXT_HEAD_CLASS;
-    head.setAttribute(ARIA_HIDDEN, ARIA_HIDDEN_ON);
-    head.innerHTML = contextHeadHtml();
-    return head;
 }
 
 // The Weights view's rows beside the card: the main list's rows, staged and synced with them.

@@ -90,26 +90,6 @@ function rankShiftHtml(shift)
         + `<span class="${direction}">${ranks}</span></li>`;
 }
 
-export function RenderRankShiftList(
-    shifts = rankShifts(),
-    countId = EXPORT_SHIFT_COUNT_ID,
-    listId = EXPORT_SHIFTS_ID,
-)
-{
-    document.getElementById(countId).textContent = shifts.length === 1
-        ? StudioText(RanksText.changesOne)
-        : StudioText(RanksText.changesMany, { count: shifts.length });
-    const list = document.getElementById(listId);
-    const shown = shifts.slice(0, RANK_SHIFT_LIST_LIMIT).map(rankShiftHtml);
-    const hidden = shifts.length - RANK_SHIFT_LIST_LIMIT;
-    if (hidden > 0)
-    {
-        const more = EscapeHtml(StudioText(RanksText.more, { count: hidden }));
-        shown.push(`<li class="studio-muted">${more}</li>`);
-    }
-    list.innerHTML = shown.join('');
-}
-
 // The rank a card scores with no override holding it in place.
 function unpinnedRank(def)
 {
@@ -166,6 +146,56 @@ function pinsText(pinned)
     });
 }
 
+function clearRankPin(def)
+{
+    if (state.scoring.overrides?.[def.id])
+    {
+        const kept = WithoutRankPin(state.scoring.overrides[def.id]);
+        if (kept)
+        {
+            state.scoring.overrides[def.id] = kept;
+        }
+        else
+        {
+            delete state.scoring.overrides[def.id];
+        }
+    }
+    if (!def.scoringOverride)
+    {
+        return;
+    }
+    const kept = WithoutRankPin(def.scoringOverride);
+    if (kept)
+    {
+        def.scoringOverride = kept;
+    }
+    else
+    {
+        delete def.scoringOverride;
+    }
+    def._edited = true;
+}
+
+export function RenderRankShiftList(
+    shifts = rankShifts(),
+    countId = EXPORT_SHIFT_COUNT_ID,
+    listId = EXPORT_SHIFTS_ID,
+)
+{
+    document.getElementById(countId).textContent = shifts.length === 1
+        ? StudioText(RanksText.changesOne)
+        : StudioText(RanksText.changesMany, { count: shifts.length });
+    const list = document.getElementById(listId);
+    const shown = shifts.slice(0, RANK_SHIFT_LIST_LIMIT).map(rankShiftHtml);
+    const hidden = shifts.length - RANK_SHIFT_LIST_LIMIT;
+    if (hidden > 0)
+    {
+        const more = EscapeHtml(StudioText(RanksText.more, { count: hidden }));
+        shown.push(`<li class="studio-muted">${more}</li>`);
+    }
+    list.innerHTML = shown.join('');
+}
+
 // The game derives every card's rank (and so its Act) from scoring.json when its tables rebuild.
 // So accepting the new ranks clears stale pins, writes the applied weights and rebuilds.
 export function OpenAcceptRanksDialog()
@@ -199,36 +229,6 @@ export function OpenAcceptRanksDialog()
         RANKS_SHIFTS_ID,
     );
     document.getElementById(RANKS_MODAL_ID).showModal();
-}
-
-function clearRankPin(def)
-{
-    if (state.scoring.overrides?.[def.id])
-    {
-        const kept = WithoutRankPin(state.scoring.overrides[def.id]);
-        if (kept)
-        {
-            state.scoring.overrides[def.id] = kept;
-        }
-        else
-        {
-            delete state.scoring.overrides[def.id];
-        }
-    }
-    if (!def.scoringOverride)
-    {
-        return;
-    }
-    const kept = WithoutRankPin(def.scoringOverride);
-    if (kept)
-    {
-        def.scoringOverride = kept;
-    }
-    else
-    {
-        delete def.scoringOverride;
-    }
-    def._edited = true;
 }
 
 export async function AcceptNewRanks()

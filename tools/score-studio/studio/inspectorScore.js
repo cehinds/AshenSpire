@@ -101,24 +101,6 @@ const ZERO_SCORE = '0';
 const PLUS_SIGN = '+';
 const FIRST_LETTER = /^./;
 
-export function RoundedScore(value)
-{
-    return Math.round(value * SCORE_ROUNDING) / SCORE_ROUNDING;
-}
-
-export function FormatScore(value)
-{
-    const rounded = RoundedScore(value);
-    if (rounded === 0)
-    {
-        return ZERO_SCORE;
-    }
-    const sign = rounded > 0
-        ? PLUS_SIGN
-        : '';
-    return `${sign}${rounded}`;
-}
-
 function scoreClass(value)
 {
     const rounded = RoundedScore(value);
@@ -228,65 +210,6 @@ function addHeroScoredCounts(rows, face)
             first.scoredCount = face[scored];
         }
     }
-}
-
-// One entry per Active Features row, in render order: which part it feeds and how to explain it.
-// `face` (the scored face) lets the damage and Block chips explain the hero's total.
-export function FeatureScoreRows(def, face = null)
-{
-    const effects = (def.effects || []).filter(effect => effect.op !== EffectOp.loseHp);
-    const rows = effects.map(effect => effectRowFor(def, effect));
-    for (const keyword of def.keywords || [])
-    {
-        rows.push({
-            part: keyword,
-            count: null,
-        });
-    }
-    for (const tag of ShownTagsOf(def))
-    {
-        rows.push({
-            part: tag,
-            count: null,
-        });
-    }
-    if (face)
-    {
-        addHeroScoredCounts(rows, face);
-    }
-    return rows;
-}
-
-// Turns rows into chips. The total comes from ScoreCard's parts, so a chip matches the score.
-// Rows sharing a part key (two damage effects) show the total on the first row only.
-export function FeatureScoreChips(rows, parts)
-{
-    const firstRowForPart = new Map();
-    return rows.map((row, index) =>
-    {
-        if (!row.part)
-        {
-            return null;
-        }
-        if (firstRowForPart.has(row.part))
-        {
-            return {
-                count: row.count,
-                shared: true,
-            };
-        }
-        firstRowForPart.set(row.part, index);
-        const total = parts[row.part] || 0;
-        return {
-            count: row.count,
-            total,
-            title: scoreChipTitle(
-                row,
-                rows,
-                total,
-            ),
-        };
-    });
 }
 
 function expectedScore(
@@ -402,23 +325,6 @@ function sharedChipHtml(countHtml)
         + `<span class="${FEATURE_TOTAL_CLASS}">${shared}</span></span>`;
 }
 
-export function ChipHtml(chip)
-{
-    if (!chip)
-    {
-        return '';
-    }
-    const countHtml = chipCountHtml(chip);
-    if (chip.shared)
-    {
-        return sharedChipHtml(countHtml);
-    }
-    const title = EscapeHtml(chip.title);
-    const total = `<span class="${FEATURE_TOTAL_CLASS}">${FormatScore(chip.total)}</span>`;
-    const chipClass = `${FEATURE_SCORE_CLASS} ${scoreClass(chip.total)}`;
-    return `<span class="${chipClass}" title="${title}">${countHtml}${total}</span>`;
-}
-
 function costScoreRows(def)
 {
     const hpEffect = (def.effects || []).find(effect => effect.op === EffectOp.loseHp);
@@ -450,48 +356,6 @@ function costScoreRows(def)
             sign: 1,
         },
     ];
-}
-
-// Score chips beside the SP, MP and HP cost inputs in Card Basics.
-export function RenderCostChips(def, sc)
-{
-    const parts = sc.parts || {};
-    for (const row of costScoreRows(def))
-    {
-        const chipElement = document.getElementById(row.id);
-        if (!chipElement)
-        {
-            continue;
-        }
-        const total = parts[row.part] || 0;
-        const chip = {
-            count: row.count,
-            total,
-            title: scoreChipTitle(
-                row,
-                [row],
-                total,
-            ),
-        };
-        const withId = `<span id="${row.id}" class="${FEATURE_SCORE_CLASS}`;
-        chipElement.outerHTML = ChipHtml(chip).replace(FEATURE_SCORE_OPEN, withId);
-    }
-}
-
-// The card as it ships in the game, scored with the game's weights; null for cards the game lacks.
-export function InGameScore(def)
-{
-    if (!registries.cards.has(def.id))
-    {
-        return null;
-    }
-    const original = registries.cards.get(def.id);
-    const scored = ScoreCardEntry(Clone(original), state.repoScoring);
-    return {
-        cp: scored.cp,
-        rank: scored.rank,
-        rarity: original.rarity || scored.rarity,
-    };
 }
 
 function hasTrend(now, then)
@@ -624,6 +488,142 @@ function raritySummaryHtml(sc, before)
     return `<span class="inspector-score-rarity${trend}"${title}>${
         EscapeHtml(rarity)
     }${overridden}</span>`;
+}
+
+export function RoundedScore(value)
+{
+    return Math.round(value * SCORE_ROUNDING) / SCORE_ROUNDING;
+}
+
+export function FormatScore(value)
+{
+    const rounded = RoundedScore(value);
+    if (rounded === 0)
+    {
+        return ZERO_SCORE;
+    }
+    const sign = rounded > 0
+        ? PLUS_SIGN
+        : '';
+    return `${sign}${rounded}`;
+}
+
+// One entry per Active Features row, in render order: which part it feeds and how to explain it.
+// `face` (the scored face) lets the damage and Block chips explain the hero's total.
+export function FeatureScoreRows(def, face = null)
+{
+    const effects = (def.effects || []).filter(effect => effect.op !== EffectOp.loseHp);
+    const rows = effects.map(effect => effectRowFor(def, effect));
+    for (const keyword of def.keywords || [])
+    {
+        rows.push({
+            part: keyword,
+            count: null,
+        });
+    }
+    for (const tag of ShownTagsOf(def))
+    {
+        rows.push({
+            part: tag,
+            count: null,
+        });
+    }
+    if (face)
+    {
+        addHeroScoredCounts(rows, face);
+    }
+    return rows;
+}
+
+// Turns rows into chips. The total comes from ScoreCard's parts, so a chip matches the score.
+// Rows sharing a part key (two damage effects) show the total on the first row only.
+export function FeatureScoreChips(rows, parts)
+{
+    const firstRowForPart = new Map();
+    return rows.map((row, index) =>
+    {
+        if (!row.part)
+        {
+            return null;
+        }
+        if (firstRowForPart.has(row.part))
+        {
+            return {
+                count: row.count,
+                shared: true,
+            };
+        }
+        firstRowForPart.set(row.part, index);
+        const total = parts[row.part] || 0;
+        return {
+            count: row.count,
+            total,
+            title: scoreChipTitle(
+                row,
+                rows,
+                total,
+            ),
+        };
+    });
+}
+
+export function ChipHtml(chip)
+{
+    if (!chip)
+    {
+        return '';
+    }
+    const countHtml = chipCountHtml(chip);
+    if (chip.shared)
+    {
+        return sharedChipHtml(countHtml);
+    }
+    const title = EscapeHtml(chip.title);
+    const total = `<span class="${FEATURE_TOTAL_CLASS}">${FormatScore(chip.total)}</span>`;
+    const chipClass = `${FEATURE_SCORE_CLASS} ${scoreClass(chip.total)}`;
+    return `<span class="${chipClass}" title="${title}">${countHtml}${total}</span>`;
+}
+
+// Score chips beside the SP, MP and HP cost inputs in Card Basics.
+export function RenderCostChips(def, sc)
+{
+    const parts = sc.parts || {};
+    for (const row of costScoreRows(def))
+    {
+        const chipElement = document.getElementById(row.id);
+        if (!chipElement)
+        {
+            continue;
+        }
+        const total = parts[row.part] || 0;
+        const chip = {
+            count: row.count,
+            total,
+            title: scoreChipTitle(
+                row,
+                [row],
+                total,
+            ),
+        };
+        const withId = `<span id="${row.id}" class="${FEATURE_SCORE_CLASS}`;
+        chipElement.outerHTML = ChipHtml(chip).replace(FEATURE_SCORE_OPEN, withId);
+    }
+}
+
+// The card as it ships in the game, scored with the game's weights; null for cards the game lacks.
+export function InGameScore(def)
+{
+    if (!registries.cards.has(def.id))
+    {
+        return null;
+    }
+    const original = registries.cards.get(def.id);
+    const scored = ScoreCardEntry(Clone(original), state.repoScoring);
+    return {
+        cp: scored.cp,
+        rank: scored.rank,
+        rarity: original.rarity || scored.rarity,
+    };
 }
 
 // The card banner, right of the name: rank, rarity, then CP; spans only, it sits inside a button.

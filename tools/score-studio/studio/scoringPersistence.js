@@ -124,18 +124,6 @@ function diffWalk(
     }
 }
 
-export function BuildScoringDiff()
-{
-    const lines = [];
-    diffWalk(
-        lines,
-        state.repoScoring,
-        state.scoring,
-        '',
-    );
-    return lines;
-}
-
 function loadShippedScoring()
 {
     state.repoScoring = Clone(shippedScoring);
@@ -205,6 +193,73 @@ async function readRepoConfig(customPath)
     Toast(StudioText(PersistText.loadedToast, { path: data.scoringPath }));
 }
 
+function postScoring(body)
+{
+    return fetch(SCORING_ENDPOINT, {
+        method: POST_METHOD,
+        headers: {
+            ...JSON_HEADERS,
+        },
+        body: JSON.stringify(body),
+    });
+}
+
+async function stageSavedConfig()
+{
+    const query = encodeURIComponent(STUDIO_SAVE_PATH);
+    const response = await fetch(`${CONFIG_ENDPOINT}?scoringPath=${query}`);
+    const data = await response.json();
+    if (!data.ok)
+    {
+        throw new Error(data.error);
+    }
+    if (!data.scoringExists)
+    {
+        Toast(StudioText(PersistText.nothingSaved));
+        return;
+    }
+    // The saved config's name sets join the list, and its weights are staged.
+    const saved = SplitSavedConfig(data.scoring);
+    if (saved.nameSets.length)
+    {
+        state.nameSets = MergeNameSets(state.nameSets, saved.nameSets);
+        StoreNameSets();
+        RenderNameSetsList();
+    }
+    StageWholeScoring(saved.scoring, StudioText(PersistText.savedConfigName));
+}
+
+// The edited content goes back to the authored cards, items, decks and an empty history.
+function resetEditedContent()
+{
+    studioCardOverrides.clear();
+    state.cards = BuildCardList();
+    state.subclassCatalog = null;
+    state.customDecks = state.customDecks.filter(deck =>
+        !deck.id?.startsWith(SUBCLASS_DECK_PREFIX)
+    );
+    StudioUi.cardTemplatesUi?.revert();
+    const roster = buildItemRoster(contentBundle);
+    state.items = roster.items;
+    state.itemRules = roster.rules;
+    // syncAllViews keeps a still-valid active card or item and clears a removed one.
+    state.undoStack = [];
+    state.redoStack = [];
+    UpdateUndoButtons();
+}
+
+export function BuildScoringDiff()
+{
+    const lines = [];
+    diffWalk(
+        lines,
+        state.repoScoring,
+        state.scoring,
+        '',
+    );
+    return lines;
+}
+
 export async function LoadFromRepo(customPath = state.repoPath)
 {
     ClearPendingWeights();
@@ -272,17 +327,6 @@ export function OpenExportDialog()
     document.getElementById(ExportModalId.naming).textContent = StagedNotIncludedNote();
     RenderRankShiftList();
     document.getElementById(ExportModalId.modal).showModal();
-}
-
-function postScoring(body)
-{
-    return fetch(SCORING_ENDPOINT, {
-        method: POST_METHOD,
-        headers: {
-            ...JSON_HEADERS,
-        },
-        body: JSON.stringify(body),
-    });
 }
 
 // Writes the applied scoring to a repo file and rebuilds the game's scoring and Act tables.
@@ -382,31 +426,6 @@ export async function SaveStudioConfig()
     }
 }
 
-async function stageSavedConfig()
-{
-    const query = encodeURIComponent(STUDIO_SAVE_PATH);
-    const response = await fetch(`${CONFIG_ENDPOINT}?scoringPath=${query}`);
-    const data = await response.json();
-    if (!data.ok)
-    {
-        throw new Error(data.error);
-    }
-    if (!data.scoringExists)
-    {
-        Toast(StudioText(PersistText.nothingSaved));
-        return;
-    }
-    // The saved config's name sets join the list, and its weights are staged.
-    const saved = SplitSavedConfig(data.scoring);
-    if (saved.nameSets.length)
-    {
-        state.nameSets = MergeNameSets(state.nameSets, saved.nameSets);
-        StoreNameSets();
-        RenderNameSetsList();
-    }
-    StageWholeScoring(saved.scoring, StudioText(PersistText.savedConfigName));
-}
-
 export async function OpenSavedConfig()
 {
     try
@@ -431,25 +450,6 @@ export function DiscardSummaryHtml()
             : StudioText(PersistText.artUnchanged),
     ];
     return `<ul>${lines.map((line) => `<li>${EscapeHtml(line)}</li>`).join('')}</ul>`;
-}
-
-// The edited content goes back to the authored cards, items, decks and an empty history.
-function resetEditedContent()
-{
-    studioCardOverrides.clear();
-    state.cards = BuildCardList();
-    state.subclassCatalog = null;
-    state.customDecks = state.customDecks.filter(deck =>
-        !deck.id?.startsWith(SUBCLASS_DECK_PREFIX)
-    );
-    StudioUi.cardTemplatesUi?.revert();
-    const roster = buildItemRoster(contentBundle);
-    state.items = roster.items;
-    state.itemRules = roster.rules;
-    // syncAllViews keeps a still-valid active card or item and clears a removed one.
-    state.undoStack = [];
-    state.redoStack = [];
-    UpdateUndoButtons();
 }
 
 export async function RevertToRepo()

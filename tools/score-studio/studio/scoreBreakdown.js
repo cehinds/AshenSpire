@@ -506,45 +506,6 @@ function noPartsHtml()
     return `<span class="${MUTED_CLASS}">${EscapeHtml(StudioText(BreakdownText.none))}</span>`;
 }
 
-export function RenderScoreParts(def, scored)
-{
-    const partsElement = document.getElementById(SCORE_PARTS_LIST_ID);
-    const propertyScores = cardPropertyScores(def, scored);
-    renderFieldChips(
-        def,
-        scored,
-        propertyScores,
-    );
-    const cardPills = cardBreakdownPills(
-        def,
-        scored,
-        propertyScores,
-    );
-    const partPills = partPillsHtml(scored) || noPartsHtml();
-    const mathLabel = EscapeHtml(StudioText(BreakdownText.math));
-    const formula = EscapeHtml(cpFormulaText(scored));
-    partsElement.innerHTML = `
-    ${rankPillHtml(def, scored)}
-    ${
-        breakdownRowHtml(
-            BreakdownKind.card,
-            BreakdownText.cardRow,
-            cardPills,
-        )
-    }
-    ${
-        breakdownRowHtml(
-            BreakdownKind.parts,
-            BreakdownText.partsRow,
-            partPills,
-        )
-    }
-    <div class="breakdown-formula" id="breakdown-formula">${formula}</div>
-    <details class="breakdown-math"><summary>${mathLabel}</summary>${
-        scoreMathTableHtml(scored)
-    }</details>`;
-}
-
 function costFormula(
     face,
     cost,
@@ -828,4 +789,43 @@ function scoreMathTableHtml(scored)
     ${rowsHtml}
     ${mathTotalsHtml(scored, discount)}
   </tbody></table>`;
+}
+
+export function RenderScoreParts(def, scored)
+{
+    const partsElement = document.getElementById(SCORE_PARTS_LIST_ID);
+    const propertyScores = cardPropertyScores(def, scored);
+    renderFieldChips(
+        def,
+        scored,
+        propertyScores,
+    );
+    const cardPills = cardBreakdownPills(
+        def,
+        scored,
+        propertyScores,
+    );
+    const partPills = partPillsHtml(scored) || noPartsHtml();
+    const mathLabel = EscapeHtml(StudioText(BreakdownText.math));
+    const formula = EscapeHtml(cpFormulaText(scored));
+    partsElement.innerHTML = `
+    ${rankPillHtml(def, scored)}
+    ${
+        breakdownRowHtml(
+            BreakdownKind.card,
+            BreakdownText.cardRow,
+            cardPills,
+        )
+    }
+    ${
+        breakdownRowHtml(
+            BreakdownKind.parts,
+            BreakdownText.partsRow,
+            partPills,
+        )
+    }
+    <div class="breakdown-formula" id="breakdown-formula">${formula}</div>
+    <details class="breakdown-math"><summary>${mathLabel}</summary>${
+        scoreMathTableHtml(scored)
+    }</details>`;
 }
