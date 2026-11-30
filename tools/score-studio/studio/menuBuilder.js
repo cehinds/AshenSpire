@@ -27,7 +27,6 @@ const MOVED_BUTTON_CLASSES = Object.freeze([
 ]);
 const LINK_TARGET = '_blank';
 const LINK_REL = 'noopener noreferrer';
-const NOT_READY_TEXT = 'projects.toast.notReady';
 const ARIA_KEY_SHORTCUTS = 'aria-keyshortcuts';
 const ElementTag = Object.freeze({
     div: 'div',
@@ -291,7 +290,7 @@ export function SaveStudioFiles()
     const session = StudioUi.projectSession;
     if (!session)
     {
-        Toast(StudioText(NOT_READY_TEXT));
+        Toast(StudioText(menuTable.notReadyTextKey));
         return null;
     }
     return session.Save();
