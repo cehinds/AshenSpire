@@ -23,7 +23,7 @@ const Id = rowConfig.ids;
 const Cls = rowConfig.classes;
 const Sel = rowConfig.selectors;
 const LAYER_KEY = rowConfig.dataKeys.layer;
-const BACKGROUND_LAYER = 'background';
+const BACKGROUND_LAYER = balance.cardArt.fixedLayer;
 const CONTEXT_MENU_EVENT = 'contextmenu';
 const DragEvent = Object.freeze({
     start: 'dragstart',

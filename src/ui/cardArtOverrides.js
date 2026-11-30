@@ -3,7 +3,7 @@
 import { layeredCardArtCatalog } from '../content/layeredCardArt.generated.js';
 import { balance } from '../content/balance.js';
 
-const BACKGROUND_LAYER = 'background';
+const BACKGROUND_LAYER = balance.cardArt.fixedLayer;
 const APPLY_STATUS_OP = 'applyStatus';
 const NO_PREFIXES = Object.freeze({ keyword: '', status: '' });
 
@@ -171,7 +171,7 @@ export function ApplyCardArtOverrides(
     const background = sprites.find((sprite) => sprite.id === BACKGROUND_LAYER);
     const visible = sprites.filter((sprite) =>
     {
-        const canHide = config?.layers?.[sprite.id]?.canHide !== false;
+        const canHide = config?.layers?.[sprite.id]?.canHide === true;
         return !(canHide && hidden.has(sprite.id));
     });
     return {

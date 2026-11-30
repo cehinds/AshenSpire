@@ -33,9 +33,11 @@ test('every shipped card draws the same art with the shipped tag art as without 
   }
 });
 
-test('the plain tags are registered and carry the shipped art', () =>
+test('the game reads the same tag art the Studio JSON holds', () =>
 {
-  const object = balance.cardArt.tagArt.object;
-  assert.equal(object.smash, fixture.smashAsset);
-  assert.equal(object.sweep, fixture.sweepAsset);
+  const source = JSON.parse(readFileSync(
+    new URL(`../${fixture.cardArtSource}`, import.meta.url),
+    'utf8',
+  ));
+  assert.deepEqual(balance.cardArt.tagArt, source.tagArt);
 });
