@@ -1,5 +1,5 @@
 {
-  "$note": "The gallery toolbars' Rebalance split button, its caret menu and the deck list field, read by studio/galleryControls.js. One entry per gallery; labels are Studio text keys. parkedRowSelector rows move off screen once their buttons are in the menus.",
+  "$note": "The gallery toolbars' Rebalance split button, its caret menu and the deck list field, read by studio/galleryControls.js. One entry per gallery; labels are Studio text keys. parkedRowSelector rows move off screen once their buttons are in the menus. bindings are bound on each gallery's built controls, in order; a target is the Rebalance button (balance) or a caret menu item (rename, rebalance).",
   "controls": [
     {
       "$note": "The Cards gallery: Rebalance and the names command act on the card selection when there is one.",
@@ -36,5 +36,22 @@
       "renameKey": "menus.editMenu.nameAllItems"
     }
   ],
-  "parkedRowSelector": ".cards-gallery-pane .names-row"
+  "parkedRowSelector": ".cards-gallery-pane .names-row",
+  "bindings": [
+    {
+      "target": "balance",
+      "event": "click",
+      "action": "quickBalance"
+    },
+    {
+      "target": "rename",
+      "event": "click",
+      "action": "quickRename"
+    },
+    {
+      "target": "rebalance",
+      "event": "click",
+      "action": "quickBalance"
+    }
+  ]
 }

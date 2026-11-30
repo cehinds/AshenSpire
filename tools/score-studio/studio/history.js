@@ -6,12 +6,12 @@ import { SyncAllViews } from './views.js';
 import { studioCardOverrides } from './studioCore.js';
 import { SaveDraft } from './draft.js';
 import { StudioText } from '../studioText.js';
+import historyTable from './history.json' with { type: 'json' };
+import { BindControls } from './kit/controlBinder.js';
 
 export const DRAFT_STATUS_ID = 'draft-status';
 const UNDO_DEPTH = 40;
-const UNDO_BUTTON_ID = 'btn-undo';
-const REDO_BUTTON_ID = 'btn-redo';
-const CLICK_EVENT = 'click';
+const buttonIds = historyTable.buttonIds;
 const LOADING_CLASS = 'is-loading';
 const DIRTY_CLASS = 'is-dirty';
 const DirtyStatusKey = Object.freeze({
@@ -22,6 +22,16 @@ const DirtyStatusKey = Object.freeze({
 });
 const UNDO_STACK = 'undoStack';
 const REDO_STACK = 'redoStack';
+const HistoryActions = Object.freeze({
+    undo: () =>
+    {
+        stepHistory(UNDO_STACK, REDO_STACK);
+    },
+    redo: () =>
+    {
+        stepHistory(REDO_STACK, UNDO_STACK);
+    },
+});
 
 function hasCustomEntries(list)
 {
@@ -94,8 +104,8 @@ export function SnapshotState()
 
 export function UpdateUndoButtons()
 {
-    document.getElementById(UNDO_BUTTON_ID).disabled = state.undoStack.length === 0;
-    document.getElementById(REDO_BUTTON_ID).disabled = state.redoStack.length === 0;
+    document.getElementById(buttonIds.undo).disabled = state.undoStack.length === 0;
+    document.getElementById(buttonIds.redo).disabled = state.redoStack.length === 0;
 }
 
 // Records an undo point for the state as it is now. Call before mutating; SaveDraft() after.
@@ -183,15 +193,12 @@ export function RestoreSnapshot(snapshotText)
     SaveDraft();
 }
 
-// The Undo and Redo buttons.
+// The Undo and Redo buttons, from history.json's bindings.
 export function Wire()
 {
-    document.getElementById(UNDO_BUTTON_ID).addEventListener(CLICK_EVENT, () =>
-    {
-        stepHistory(UNDO_STACK, REDO_STACK);
-    });
-    document.getElementById(REDO_BUTTON_ID).addEventListener(CLICK_EVENT, () =>
-    {
-        stepHistory(REDO_STACK, UNDO_STACK);
-    });
+    BindControls(
+        historyTable.bindings,
+        HistoryActions,
+        { ids: buttonIds },
+    );
 }
