@@ -1,0 +1,42 @@
+{
+  "$note": "Cases for the Tag conflicts section of Game content: it edits identityConflicts in content/source/balanceTagMechanics.json.",
+  "io": {
+    "encoding": "utf8",
+    "tempPrefix": "identity-conflicts-"
+  },
+  "sectionId": "identityConflicts",
+  "file": "content/source/balanceTagMechanics.json",
+  "entryPath": "identityConflicts",
+  "entryCount": 1,
+  "edits": [
+    {
+      "path": "unlistedWinner",
+      "value": "first"
+    },
+    {
+      "path": "authoredAttackWins",
+      "value": false
+    },
+    {
+      "path": "precedence.source",
+      "value": [
+        "weapon",
+        "spell",
+        "unarmed"
+      ]
+    },
+    {
+      "path": "precedence.maneuver",
+      "value": [
+        "defend",
+        "counter",
+        "smash",
+        "sweep",
+        "ranged",
+        "casting",
+        "attack"
+      ]
+    }
+  ],
+  "pathSeparator": "."
+}

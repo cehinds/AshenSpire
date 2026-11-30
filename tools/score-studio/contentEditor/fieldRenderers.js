@@ -1,6 +1,7 @@
 // The field renderer registry and one labelled form line built from a configured field.
 import { El } from './dom.js';
 import { ARIA_LABEL, NUMBER_TYPE } from './fieldRenderer.js';
+import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
 import { SelectRenderer } from './formKit/sourceSelect.js';
 import { NumberOrTokenRenderer, WordingRenderer } from './formKit/tokenInputs.js';
@@ -29,9 +30,11 @@ const RENDERER_TYPES = {
     featureParts: FeaturePartsRenderer,
     featureRules: FeatureRulesRenderer,
     choiceLines: ChoiceLinesRenderer,
+    allExceptOnly: AllExceptOnlyRenderer,
 };
 const keepControl = (control) => control;
 const FORM_CONTROLS = 'input, select, textarea, button';
+const CLASS_SEPARATOR = ' ';
 
 // A `readOnly` field shows its value but takes no edit: the control and all its parts are off.
 function lockControl(control)
@@ -94,7 +97,12 @@ export function RenderField(
         control,
         line,
     });
-    const className = `${ui.classes.field} ${ui.classes.fieldTypePrefix}${field.type}`;
+    // `lineClass` from config styles one field's line, as a long label that wraps.
+    const className = [
+        ui.classes.field,
+        `${ui.classes.fieldTypePrefix}${field.type}`,
+        field.lineClass,
+    ].filter(Boolean).join(CLASS_SEPARATOR);
     return El('div', { className }, [
         label,
         wrapControl(control),

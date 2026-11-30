@@ -22,6 +22,9 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `path`: a dot path inside the file to the list (default: the whole file).
   - `key`: which key of each item to list (default `id`).
   - An object instead of a list gives its keys; a list of strings gives the strings.
+  - A `.csv` file reads as its rows, each an object keyed by the header (`nodes.csv` rows by `id`).
+  - `whereIn`: `{ "column": ["a", "b"] }` keeps items whose every named key holds a listed value.
+  - A missing cell reads as `""`, so `"visibility": [""]` keeps rows with no visibility set.
 - `{ "section": "cards" }`: the ids another section lists (its `file`, `each` path and `keyField`).
   - A folder section lists the `keyField` of each of its open files.
 - `{ "entry": "values" }`: keys or ids inside the entry being edited, read fresh each draw.
@@ -30,6 +33,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `{ "any": [source, source] }`: every member's options in order, once each.
   - Rule numbers use one to list both `{values.x}` and `{derived.x}`.
 - Code: `SourceOptions(source, { store, sections, entryValue })` in `optionSource.js`.
+  - `SourceItems` gives each option with the file item it came from (`{ value, item }`).
 
 ### Field types
 
@@ -41,6 +45,16 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `choiceLines` (`formKit/choiceLines.js`): one dense select line per item of an object field.
   - `valueKey`: the item key the select writes; `labelKey`, `hintKey`: the item's label and hover.
   - `from`: the choices (a source); `optionWords`: dot path in the entry to their words.
+- `allExceptOnly` (`formKit/allExceptOnly.js`): an All checkbox, then one checkbox line per option.
+  - Stores `{ "all": true, "except": [], "only": [] }`; a missing value reads as all.
+  - The key names, the missing-key default and the words live in `formKit.allExceptOnly`.
+  - `from`: the options; `labelKey`, `hintKey`: the item columns its line shows and hovers.
+  - All on: every option shows ticked; unticking one adds it to `except`.
+  - All off: the ticks are `only`; turning All off copies the ticked options into `only`.
+  - Turning All on clears both lists.
+  - `groupBy`: an item column; options sharing a value sit under one heading line.
+  - `groupSource`: the source whose item with that value heads the group.
+  - A heading shows the same `labelKey` and `hintKey`; its checkbox ticks its whole group.
 - `numberOrToken`: a number, or a token picked from `tokens`.
   - Anything else turns red and is not written.
   - A stored token missing from the list turns red.
@@ -61,6 +75,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 
 ### Field options
 
+- `lineClass`: a class name added to this field's line, such as `ce-label-wraps` for a long label.
 - `alsoWrites`: dot paths that get the same value whenever this top-level field is edited.
   - The card `staminaCost` field lists `cost`, so the form edits one cost and both keys match.
 
@@ -100,6 +115,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `onChange(value)`, `refresh()`: write the value; redraw the form.
 - `path`: this control's problem path; list and object rows extend it.
 - `options(source)`, `listId(source)`: a source's options; a datalist id for it.
+- `items(source)`: the options with the file items they came from (`SourceItems`).
 - `entryValue()`: the entry being edited.
 - `kit`, `problems`, `slots`: the kit config, this entry's problem scope, the drawn form's marks.
 - `root(file)`: an open file's parsed value (the section loads every file its sources name).
