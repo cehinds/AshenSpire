@@ -103,6 +103,7 @@ function createSession(backend)
         discardPendingDraft: freezeStorage,
         revision: () => StudioUi.studioSaveUi?.revision() ?? null,
         emptySnapshot,
+        draftRestored: () => StudioUi.draftRestored,
         commitFocusedField: () => CommitFocusedField(IsTextEntry),
         isAutosaveOn: () => state.autosave,
         confirmSwitch: (name) => StudioUi.projectUi.ConfirmSwitch(name),

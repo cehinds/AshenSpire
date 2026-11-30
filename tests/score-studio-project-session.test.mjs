@@ -1,4 +1,5 @@
 // The project session with fake page parts: unsaved checks, the switch handoff and Save.
+import { scoring as shippedScoring } from '../src/content/generated/scoring.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -15,6 +16,7 @@ import { DefaultProjectId } from '../tools/score-studio/projects/projectFormat.j
 const fixture = JSON.parse(
     readFileSync(new URL('./fixtures/score-studio-projects.json', import.meta.url), 'utf8'),
 );
+fixture.snapshot.scoring = structuredClone(shippedScoring);
 const filesKind = 'files';
 const draftKey = 'draft';
 const contextKey = 'context';
@@ -57,6 +59,7 @@ function makeSession(overrides = {})
         workingContext: () => null,
         isStudioDirty: () => false,
         isAutosaveOn: () => true,
+        draftRestored: () => true,
         commitFocusedField: () => calls.events.push('commit'),
         saveGame: async () =>
         {
@@ -295,4 +298,24 @@ test('a focused field is committed before Save, Export and the unsaved check tak
     session.Export();
     assert.equal(calls.events[0], 'commit');
     assert.ok(calls.events.includes('snapshot'));
+});
+
+test('a project whose restore failed is never rebaselined over; it opens as recovered', async () =>
+{
+    const first = makeSession();
+    await first.session.Init();
+    await first.session.CreateProject({
+        name: 'Fragile',
+        template: 'empty',
+    });
+    const before = JSON.stringify(await first.session.store.Read('fragile'));
+    const reopened = makeSession({
+        store: first.session.store,
+        storage: first.storage,
+        draftRestored: () => false,
+        snapshot: () => ({ scoring: shippedScoring }),
+    });
+    const result = await reopened.session.Init();
+    assert.equal(result.recoveredFrom, 'fragile');
+    assert.equal(JSON.stringify(await first.session.store.Read('fragile')), before);
 });

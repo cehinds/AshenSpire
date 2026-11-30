@@ -1,5 +1,6 @@
 // Studio projects: ids, the store round trip, the project files and their endpoint.
 // Every file case runs in a throwaway folder, never the checkout.
+import { scoring as shippedScoring } from '../src/content/generated/scoring.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -37,6 +38,7 @@ import { ProjectStore } from '../tools/score-studio/projects/projectStore.js';
 const fixture = JSON.parse(
     readFileSync(new URL('./fixtures/score-studio-projects.json', import.meta.url), 'utf8'),
 );
+fixture.snapshot.scoring = structuredClone(shippedScoring);
 const tempPrefix = 'ashen-studio-projects-';
 const loopback = '127.0.0.1';
 const postMethod = 'POST';
@@ -367,4 +369,19 @@ test('projects live outside content/source, in a git-ignored folder', () =>
         readFileSync(new URL('../desktop/studio/studioDesktop.json', import.meta.url), 'utf8'),
     );
     assert.ok(desktop.workspace.ignore.includes(`${ProjectDirectory}/`));
+});
+
+test('a project whose scoring would not restore is refused at import', async () =>
+{
+    const store = memoryStore();
+    const bad = BuildProjectRecord({
+        id: 'bad-scoring',
+        name: 'Bad scoring',
+        snapshot: {
+            ...fixture.snapshot,
+            scoring: {},
+        },
+    });
+    await assert.rejects(store.Import(JSON.stringify(bad)), /missing or damaged/);
+    assert.equal((await store.List()).some((summary) => summary.id === 'bad-scoring'), false);
 });

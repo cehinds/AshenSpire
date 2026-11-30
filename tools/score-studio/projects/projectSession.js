@@ -45,8 +45,8 @@ export class ProjectSession
 
     // deps: store, storage, keys { draft, workingContext, scope }, snapshot(), workingContext(),
     // isStudioDirty(), saveGame(), discardPendingDraft(), revision(), emptySnapshot(),
-    // commitFocusedField(), isAutosaveOn(), confirmSwitch(name), toast(text), notify(text),
-    // reload(), download(name, value), now().
+    // draftRestored(), commitFocusedField(), isAutosaveOn(), confirmSwitch(name), toast(text),
+    // notify(text), reload(), download(name, value), now().
     constructor(deps)
     {
         this.#deps = deps;
@@ -92,7 +92,8 @@ export class ProjectSession
         const wanted = this.#readActiveId();
         const found = await this.#deps.store.Read(wanted);
         const justSwitched = this.#consumeSwitchedFlag();
-        if (!found)
+        const restoreFailed = justSwitched && found?.snapshot && !this.#deps.draftRestored();
+        if (!found || restoreFailed)
         {
             return this.#recover(wanted);
         }

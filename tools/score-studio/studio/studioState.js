@@ -105,6 +105,7 @@ export const StudioUi = {
     selectedNameSetId: DEFAULT_NAME_SET_ID,
     lastNamesFileLabel: '',
     workingContextReady: false,
+    draftRestored: false,
     addFeatureGroups: {},
     cardJsonDialog: null,
     artContextHold: false,

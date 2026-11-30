@@ -206,6 +206,7 @@ async function loadSavedWork()
     measureCorePool();
     await StudioUi.studioSaveUi.loadSavedFiles();
     const restoredDraft = await RestoreDraft();
+    StudioUi.draftRestored = restoredDraft;
     if (!restoredDraft)
     {
         StudioUi.studioSaveUi.applySavedFiles({ draftApplies: false });
