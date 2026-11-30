@@ -4,7 +4,12 @@ import { LoadEntries } from './contentEntries.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { Button, El } from './dom.js';
 import { EntryList } from './entryList.js';
-import { CloneJson, GetFieldValue, SetFieldWithMirrors } from './fieldPaths.js';
+import {
+    CloneJson,
+    FieldShown,
+    GetFieldValue,
+    SetFieldWithMirrors,
+} from './fieldPaths.js';
 import { RenderField } from './fieldRenderers.js';
 import { RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
@@ -360,7 +365,8 @@ export class ContentSection
             const context = this.FieldContext((edited) => this.ApplyJson(edited), jsonPath);
             return [RenderField(this.renderers, this.ui, this.ui.jsonField, visible, context)];
         }
-        return entry.fields.map((configured) =>
+        const shown = entry.fields.filter((field) => FieldShown(field, entry.Read()));
+        return shown.map((configured) =>
         {
             const field = withNoteHint(configured, entry.Read(), this.ui.noteKey);
             const context = this.FieldContext((value) => this.ApplyField(field, value), field.path);
