@@ -51,8 +51,6 @@
     "tests/save-feature-migrations.test.mjs",
     "src/model/features/featureMigrationCodes.js",
     "src/model/features/featureMigrationOps.js",
-    "tests/hit-tables.test.mjs",
-    "tests/ci-stage-placement.test.mjs",
     "tests/tools-reachability.test.mjs",
     "tests/helpers/testFixture.mjs"
   ],
