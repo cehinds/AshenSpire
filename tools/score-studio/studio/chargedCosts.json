@@ -8,7 +8,7 @@
   },
   "xCost": "X",
   "pin": {
-    "$note": "An SP or MP typed on a formula-priced card writes both prices and these fields: costRule fixed stops the cost formula, manaAsWritten makes the engine charge manaCost as written.",
+    "$note": "An SP or MP typed on a card writes both prices and these fields: costRule fixed stops the cost formula, manaAsWritten makes the engine charge manaCost as written.",
     "fields": {
       "costRule": "fixed",
       "manaAsWritten": true

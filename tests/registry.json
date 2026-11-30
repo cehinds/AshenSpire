@@ -19832,9 +19832,11 @@
         "a saved MP edit on a formula-priced card validates and is charged as typed": true,
         "a saved SP edit on a formula-priced card validates and is charged as typed": false,
         "the live copy of a formula-priced card drops the projection's stamped costs": false,
-        "an SP edit on a graded card keeps the MP it showed, not its grade row MP": false
+        "an SP edit on a graded card keeps the MP it showed, not its grade row MP": false,
+        "an MP 0 edit on a fixed spell is charged 0, not the spell Mana minimum": false
       },
       "reasons": {
+        "an MP 0 edit on a fixed spell is charged 0, not the spell Mana minimum": "Temporarily off (owner, 2026-11-29)",
         "an SP edit on a graded card keeps the MP it showed, not its grade row MP": "Temporarily off (owner, 2026-11-29)",
         "a saved SP edit on a formula-priced card validates and is charged as typed": "Temporarily off (owner, 2026-11-29)",
         "the live copy of a formula-priced card drops the projection's stamped costs": "Temporarily off (owner, 2026-11-29)"

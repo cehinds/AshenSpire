@@ -110,35 +110,36 @@ export function CostRuleTextKey(definition)
 }
 
 /**
- * An SP edit: a formula-priced card is pinned at the typed SP and its shown MP.
- * The pin stops the cost formula repricing the card.
+ * An SP edit pins the card at the typed SP and its shown MP.
+ * An X card keeps its old edit: the SP is written over the X.
  */
 export function PinStudioStamina(definition, amount, shown)
 {
-    if (isFormulaPriced(definition))
+    if (IsXCostCard(definition))
     {
-        pinCosts(definition, {
-            stamina: amount,
-            mana: shown.mana,
-        });
+        definition.staminaCost = amount;
+        definition.cost = amount;
         return;
     }
-    definition.staminaCost = amount;
-    definition.cost = amount;
+    pinCosts(definition, {
+        stamina: amount,
+        mana: shown.mana,
+    });
 }
 
-/** An MP edit. A formula-priced card is pinned at its shown SP and the typed MP. */
+/** An MP edit pins the card at its shown SP and the typed MP; an X card keeps its X SP. */
 export function PinStudioMana(definition, amount, shown)
 {
-    if (isFormulaPriced(definition))
+    if (IsXCostCard(definition))
     {
-        pinCosts(definition, {
-            stamina: shown.stamina,
-            mana: amount,
-        });
+        Object.assign(definition, pricingConfig.pin.fields);
+        definition.manaCost = amount;
         return;
     }
-    definition.manaCost = amount;
+    pinCosts(definition, {
+        stamina: shown.stamina,
+        mana: amount,
+    });
 }
 
 /**

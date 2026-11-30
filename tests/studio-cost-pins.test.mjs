@@ -162,3 +162,16 @@ test('an SP edit on a graded card keeps the MP it showed, not its grade row MP',
         mana: unedited.mana,
     });
 });
+
+test('an MP 0 edit on a fixed spell is charged 0, not the spell Mana minimum', () =>
+{
+    const unedited = studioPrice(editedCard(leaveUnedited, Case.fixedSpellCardId));
+    const card = editedCard(
+        (edited, shown) => PinStudioMana(edited, Case.zeroMana, shown),
+        Case.fixedSpellCardId,
+    );
+    assertSavedPrice(card, {
+        stamina: unedited.stamina,
+        mana: Case.zeroMana,
+    });
+});
