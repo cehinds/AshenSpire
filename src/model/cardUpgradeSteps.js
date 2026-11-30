@@ -21,6 +21,7 @@ import { EffectiveCostGrowth } from './combatMechanics.js';
 import { PoiseEnabled } from './simpleCombatFlags.js';
 import * as CombatPower from './combatPower.js';
 import { fixCoreMechanics } from '../content/generated/fixCoreMechanics.js';
+import { CounterStacksBase } from './fixCoreMechanics.js';
 import {
   EffectiveTier,
   UpgradeKindUnlocked,
@@ -629,7 +630,7 @@ function addMenuOptions(
   // Wave 2 batch 5: +1 Counter on a card that already grants Counter stacks, while the whole grant (its own, +1 once upgraded, plus every earlier +1) stays within stacksMax.
   const stackRules = fixCoreMechanics.counter;
   if (maneuver === 'counter' && stackRules?.stackSource === 'card') {
-    const own = Number.isInteger(stackRules.stacksByCard?.[base.id]) ? stackRules.stacksByCard[base.id] : stackRules.stacksPerCard;
+    const own = CounterStacksBase(stackRules, base.id, tags);
     const extra = effects.filter((e) => e.op === 'gainCounterStacks').reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
     if (own + (stackRules.stacksUpgradeBonus || 0) + extra + 1 <= stackRules.stacksMax) set('counter', { n: 1 });
   }

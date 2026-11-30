@@ -111,7 +111,7 @@ const COUNTER_STACK_KEYS = Object.freeze([
   'stacksUpgradeBonus',
   'stacksMax',
   'stacksByCard',
-  'stacksByType',
+  'stacksByTag',
   'armedWhileStacks',
   'enemyBadgeStacks',
 ]);
@@ -131,17 +131,28 @@ function wholeStackEntry(table, key)
     : null;
 }
 
-// A card's own entry wins, then its card type's entry, then the shared stacksPerCard.
-function counterStacksBase(rules, cardId, cardType)
+// The first stacksByTag entry, in config order, whose tag the card carries.
+function tagStackEntry(table, cardTags)
+{
+  const tags = Array.isArray(cardTags)
+    ? cardTags
+    : [];
+  const tag = Object.keys(table || {}).find(key => tags.includes(key));
+  return wholeStackEntry(table, tag);
+}
+
+// A card's Counter stacks before upgrades: its stacksByCard entry, else its first stacksByTag
+// entry, else stacksPerCard.
+export function CounterStacksBase(rules, cardId, cardTags = [])
 {
   return wholeStackEntry(rules.stacksByCard, cardId)
-    ?? wholeStackEntry(rules.stacksByType, cardType)
+    ?? tagStackEntry(rules.stacksByTag, cardTags)
     ?? rules.stacksPerCard;
 }
 
 // One play's Counter stacks under `rules` (stackSource "card"), clamped to 1..stacksMax.
 // 0 under another rule.
-export function CounterStacksForCard(rules, cardId, upgraded = false, cardType = null)
+export function CounterStacksForCard(rules, cardId, upgraded = false, cardTags = [])
 {
   if (rules?.stackSource !== 'card')
   {
@@ -150,7 +161,7 @@ export function CounterStacksForCard(rules, cardId, upgraded = false, cardType =
   const upgradeBonus = upgraded
     ? Math.max(0, rules.stacksUpgradeBonus | 0)
     : 0;
-  const stacks = counterStacksBase(rules, cardId, cardType) + upgradeBonus;
+  const stacks = CounterStacksBase(rules, cardId, cardTags) + upgradeBonus;
   return Math.max(1, Math.min(rules.stacksMax, stacks));
 }
 
@@ -174,14 +185,14 @@ function validateCounterStacks(row) {
     || !(Number.isFinite(row.advantageShare) && row.advantageShare >= 0) || !Number.isInteger(row.stacksMax) || row.stacksMax < 1 || !whole(row.stacksUpgradeBonus)
     || !Number.isInteger(row.stacksPerCard) || row.stacksPerCard < 1 || row.stacksPerCard > row.stacksMax
     || invalidStackTable(row.stacksByCard, row.stacksMax)
-    || invalidStackTable(row.stacksByType, row.stacksMax)
+    || invalidStackTable(row.stacksByTag, row.stacksMax)
     || (row.decayClock !== undefined && row.decayClock !== 'ownerTurnStart')
     || (row.armedWhileStacks !== undefined && typeof row.armedWhileStacks !== 'boolean')
     || (row.enemyBadgeStacks !== undefined && !whole(row.enemyBadgeStacks))) {
     throw new Error(
       'FixCore counter stacks require stackSource "card", returnPerStack, advantageShare, '
       + 'whole consumePerHit, decayPerTurn, stacksUpgradeBonus, stacksMax >= 1, '
-      + 'stacksPerCard, stacksByCard and stacksByType values within 1..stacksMax, '
+      + 'stacksPerCard, stacksByCard and stacksByTag values within 1..stacksMax, '
       + 'decayClock "ownerTurnStart", boolean armedWhileStacks, whole enemyBadgeStacks',
     );
   }

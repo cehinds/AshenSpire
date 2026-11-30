@@ -79,17 +79,17 @@ export function decayCounterStacks(ctx, entity) {
   return before - next;
 }
 
-// The played card's type: its own, else its definition's.
-function playedCardType(ctx, cardId, card)
+// The played card's tags: its own, else its definition's.
+function playedCardTags(ctx, cardId, card)
 {
-  if (card?.type)
+  if (Array.isArray(card?.tags))
   {
-    return card.type;
+    return card.tags;
   }
   const cards = ctx?.registries?.cards;
   return cards?.has?.(cardId)
-    ? cards.get(cardId).type
-    : null;
+    ? cards.get(cardId).tags
+    : [];
 }
 
 // One Counter play's stacks under the card-stack rule (CounterStacksForCard), clamped per grant.
@@ -101,7 +101,7 @@ export function CounterStackGrant(ctx, card)
     FixCoreCounterStacks(ctx),
     cardId,
     !!card?.upgraded,
-    playedCardType(ctx, cardId, card),
+    playedCardTags(ctx, cardId, card),
   );
 }
 

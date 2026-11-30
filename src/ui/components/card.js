@@ -1053,7 +1053,7 @@ function cardTooltip(registries, def, tokens, liveCosts = null, damageSequences 
             stackRules,
             def.id,
             !!def.upgraded,
-            def.type,
+            def.tags,
           ),
         },
       )

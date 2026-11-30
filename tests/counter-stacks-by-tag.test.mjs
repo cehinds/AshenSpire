@@ -1,14 +1,14 @@
-// Counter stacks per card type: the card's own entry wins, then its type's, then stacksPerCard.
+// Counter stacks per counter tag: the card's own entry wins, then its tag's, then stacksPerCard.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CounterStacksForCard, validateFixCoreRules } from '../src/model/fixCoreMechanics.js';
 import { fixCoreMechanics as shipped } from '../src/content/generated/fixCoreMechanics.js';
 
-const FIXTURE_URL = new URL('./fixtures/counter-stacks-by-type.json', import.meta.url);
+const FIXTURE_URL = new URL('./fixtures/counter-stacks-by-tag.json', import.meta.url);
 const fixture = JSON.parse(readFileSync(FIXTURE_URL, 'utf8'));
 
-test('a card gets its own stacks, else its card type stacks, else stacksPerCard', () =>
+test('a card gets its own stacks, else its counter tag stacks, else stacksPerCard', () =>
 {
     for (const row of fixture.cases)
     {
@@ -16,25 +16,25 @@ test('a card gets its own stacks, else its card type stacks, else stacksPerCard'
             fixture.rules,
             row.cardId,
             row.upgraded,
-            row.cardType,
+            row.cardTags,
         );
-        assert.equal(stacks, row.stacks, `${row.cardId} as ${row.cardType}`);
+        assert.equal(stacks, row.stacks, `${row.cardId} with ${row.cardTags}`);
     }
 });
 
-test('the shipped rules validate; a stacks-by-type value outside 1..stacksMax fails', () =>
+test('the shipped rules validate; a stacks-by-tag value outside 1..stacksMax fails', () =>
 {
     assert.doesNotThrow(() => validateFixCoreRules(shipped));
     for (const table of fixture.badTables)
     {
         const counter = {
             ...shipped.counter,
-            stacksByType: table,
+            stacksByTag: table,
         };
         const rules = {
             ...shipped,
             counter,
         };
-        assert.throws(() => validateFixCoreRules(rules), /stacksByType/);
+        assert.throws(() => validateFixCoreRules(rules), /stacksByTag/);
     }
 });
