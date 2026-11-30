@@ -230,6 +230,13 @@
       "pattern": "CardOwnRulesFor\\(def\\)",
       "count": 1,
       "why": "The amount box reads the same rules as the card face."
+    },
+    {
+      "id": "upgrade-text-typing-is-one-undo-step",
+      "inFunction": "typeUpgradeText",
+      "pattern": "textBurst.begin()",
+      "count": 1,
+      "why": "Typing in the upgraded card text records one undo step per editing burst, like the base card text."
     }
   ],
   "tableContracts": [

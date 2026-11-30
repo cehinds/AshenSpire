@@ -203,9 +203,11 @@ function wireKeywords()
     });
 }
 
-function typeUpgradeText(event)
+// Typing records one undo step per editing burst, like the base card text.
+function typeUpgradeText(event, textBurst)
 {
     const definition = SelectedCardDef();
+    textBurst.begin();
     SetUpgradeAutoText(definition, false);
     byId(Ids.autoToggle).checked = false;
     MutateSelectedCard(draft => SetUpgradeText(draft, event.target.value), {
@@ -247,6 +249,8 @@ export function Wire()
     byId(Ids.list).addEventListener('click', removeUpgradeRow);
     wireKeywords();
     byId(Ids.autoToggle).addEventListener('change', toggleUpgradeAuto);
-    byId(Ids.text).addEventListener('input', typeUpgradeText);
+    const textBurst = CreateEditBurst();
+    byId(Ids.text).addEventListener('focus', () => textBurst.end());
+    byId(Ids.text).addEventListener('input', event => typeUpgradeText(event, textBurst));
     byId(Ids.previewToggle).addEventListener('change', togglePreview);
 }
