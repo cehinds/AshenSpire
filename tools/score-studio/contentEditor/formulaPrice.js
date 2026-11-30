@@ -1,7 +1,12 @@
-// A formula-priced card's SP field shows the formula price under its own label.
-// Typing an SP pins the card with the field's `pin` rule, so a fixed price is a visible choice.
-import { FieldShownValue, SetFieldValue } from './fieldPaths.js';
-import { GamePrice, IsFormulaPriced, ShownValue } from './gamePrice.js';
+// A formula-priced card's cost fields show what the game charges, under their own labels.
+// Typing a cost pins the card with its section's `formulaPricing` rules, so the pin is visible.
+import { FieldShownValue, FieldWritePaths, SetFieldValue } from './fieldPaths.js';
+import {
+    ChargedCosts,
+    IsFormulaPriced,
+    LastChargedCosts,
+    ShownValue,
+} from './gamePrice.js';
 
 const FORMULA_KEY = 'formulaPrice';
 const PRICED_FLAG = 'formulaPriced';
@@ -9,17 +14,18 @@ const PRICE_INPUT = 'input';
 
 export { IsFormulaPriced };
 
-/** The SP the game charges a formula-priced card, as the form shows it. */
-export function FormulaPrice(card)
+/** The cost the game charges the card for the field's `charge` (stamina or mana). */
+export function FormulaPrice(card, field, pricing)
 {
-    return GamePrice(card);
+    const costs = ChargedCosts(card, pricing.referenceFight);
+    return costs[field[FORMULA_KEY].charge];
 }
 
 /** The field as the card's form draws it: a formula-priced card gets the formula variant. */
-export function FieldForCard(field, card)
+export function FieldForCard(field, card, pricing)
 {
     const variant = field[FORMULA_KEY];
-    if (!variant || !IsFormulaPriced(card))
+    if (!variant || !pricing || !IsFormulaPriced(card))
     {
         return field;
     }
@@ -30,61 +36,76 @@ export function FieldForCard(field, card)
     };
 }
 
-/** The value a field shows for the card: the formula price on a formula variant. */
-export function ShownValueForCard(field, card)
+/** The value a field shows for the card: the charged cost on a formula variant. */
+export function ShownValueForCard(field, card, pricing)
 {
     return field[PRICED_FLAG]
-        ? FormulaPrice(card)
+        ? FormulaPrice(card, field, pricing)
         : FieldShownValue(card, field);
 }
 
-// A typed SP pins the card; an emptied field clears some keys and puts others back as first shown.
-function applyRules(field, card, value)
+// The kept cost keys the typed field does not write get what the game charged before the edit.
+function pinCard(field, card, pricing)
 {
-    if (field[PRICED_FLAG])
+    const written = FieldWritePaths(field);
+    const charged = LastChargedCosts(card) ?? ChargedCosts(card, pricing.referenceFight);
+    Object.entries(pricing.keeps)
+        .filter(([path]) => !written.includes(path))
+        .forEach(([path, charge]) => SetFieldValue(card, path, charged[charge]));
+    SetFieldValue(card, pricing.pin.path, pricing.pin.value);
+}
+
+// An emptied field clears some keys and puts others back as the row first showed them.
+function applyEmptyRules(field, card)
+{
+    (field.clearsWhenEmpty || []).forEach((path) => SetFieldValue(card, path, undefined));
+    (field.restoresWhenEmpty || []).forEach((path) =>
     {
-        const { path, value: pinnedValue } = field[FORMULA_KEY].pin;
-        SetFieldValue(card, path, pinnedValue);
-    }
-    if (value === undefined)
-    {
-        (field.clearsWhenEmpty || []).forEach((path) => SetFieldValue(card, path, undefined));
-        (field.restoresWhenEmpty || []).forEach((path) =>
-        {
-            SetFieldValue(card, path, ShownValue(card, path));
-        });
-    }
+        SetFieldValue(card, path, ShownValue(card, path));
+    });
 }
 
 /** Applies the price rules after `value` was written; true when the form must be redrawn. */
-export function ApplyPriceRules(field, card, value)
+export function ApplyPriceRules(field, card, value, pricing)
 {
-    applyRules(field, card, value);
+    if (field[PRICED_FLAG])
+    {
+        pinCard(field, card, pricing);
+    }
+    if (value === undefined)
+    {
+        applyEmptyRules(field, card);
+    }
     return Boolean(field[PRICED_FLAG] || field.redrawsForm);
 }
 
-/** The input a formula field's line draws, to refresh after other edits; null for any other. */
+/** The input a formula field's line draws, with its field, to refresh after other edits. */
 export function FormulaPriceControl(field, line)
 {
-    return field[PRICED_FLAG]
-        ? line.querySelector(PRICE_INPUT)
-        : null;
+    if (!field[PRICED_FLAG])
+    {
+        return null;
+    }
+    return {
+        field,
+        input: line.querySelector(PRICE_INPUT),
+    };
 }
 
-/** Shows the card's current formula price in each control, except one being typed in. */
-export function RefreshFormulaPrices(controls, card)
+/** Shows the card's charged costs in each formula control, except one being typed in. */
+export function RefreshFormulaPrices(controls, card, pricing)
 {
-    if (controls.length === 0)
+    if (controls.length === 0 || !pricing)
     {
         return;
     }
-    const price = String(FormulaPrice(card));
+    const costs = ChargedCosts(card, pricing.referenceFight);
     const typing = globalThis.document?.activeElement;
     controls
-        .filter((control) => control !== typing)
+        .filter((control) => control.input !== typing)
         .forEach((control) =>
         {
-            control.value = price;
+            control.input.value = String(costs[control.field[FORMULA_KEY].charge]);
         });
 }
 

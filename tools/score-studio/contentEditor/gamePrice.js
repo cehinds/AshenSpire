@@ -1,13 +1,17 @@
-// A card row's price as the game charges it: the composed card with this session's edits laid
-// over it, resolved by the game's own resolveCard. Lessons and tags apply as they do in play.
+// A card row's price as the game charges it, from the engine's own cardPlayCosts in a short fight.
+// The fight plays the composed card with this session's edits laid over it, so lessons apply.
 import { isCostOptOut } from '../../../src/model/actionCosts.js';
-import { resolveCard } from '../../../src/model/registries.js';
-import { registries } from '../studio/studioCore.js';
+import { cardPlayCosts } from '../../../src/engine/combat.js';
+import { createRng } from '../../../src/engine/rng.js';
+import { createRunCombat } from '../../../src/engine/runCombat.js';
+import { createRunState } from '../../../src/model/state.js';
+import { registries, UNLOCK_META } from '../studio/studioCore.js';
 import { CloneJson, GetFieldValue } from './fieldPaths.js';
 
 // Each card id's row as first shown, so only keys edited since then replace the composed card's.
 // Keyed by id, so a row the JSON view replaces keeps the same baseline.
 const shownRows = new Map();
+const lastCharged = new Map();
 
 function shownRow(card)
 {
@@ -77,9 +81,42 @@ export function IsFormulaPriced(card)
     return !isCostOptOut(gameDefinition(card));
 }
 
-/** The SP the game charges for the card row, through the game's own card resolver. */
-export function GamePrice(card)
+// The class the reference fight plays: the card's own when the game has it, else the fight's.
+function fightClassId(card, fight)
 {
-    const definition = gameDefinition(card);
-    return resolveCard(registriesWith(definition), { cardId: card.id }).cost;
+    return registries.classes.has(card.class)
+        ? card.class
+        : fight.classId;
+}
+
+/** { stamina, mana, energy } the engine charges to play the card in the reference fight. */
+export function ChargedCosts(card, fight)
+{
+    const fightRegistries = registriesWith(gameDefinition(card));
+    const run = createRunState({
+        registries: fightRegistries,
+        classId: fightClassId(card, fight),
+        seed: fight.seed,
+        profileMeta: UNLOCK_META,
+    });
+    const combat = createRunCombat({
+        registries: fightRegistries,
+        run,
+        rng: createRng(fight.seed),
+        enemyIds: [fight.enemyId],
+    });
+    combat.piles.hand.unshift({
+        instanceId: fight.instanceId,
+        cardId: card.id,
+        upgraded: false,
+    });
+    const costs = cardPlayCosts(combat, fight.instanceId);
+    lastCharged.set(card.id, costs);
+    return costs;
+}
+
+/** The costs ChargedCosts last found for the card, before any edit since; null before one. */
+export function LastChargedCosts(card)
+{
+    return lastCharged.get(card.id) ?? null;
 }

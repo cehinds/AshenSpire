@@ -7826,6 +7826,7 @@
         "typing an SP on a formula-priced source card pins it, and the game charges that SP": false,
         "setting Price back to formula unpins the card and restores the formula price": true,
         "typing an SP on a fixed source card writes both cost keys and keeps it fixed": false,
+        "the Mana field of a formula-priced card shows the Mana the game charges": false,
         "editing the effects of a formula-priced card refreshes the formula SP it shows": false,
         "a card a lesson recipe reprices shows the SP the game charges, not a raw formula": false,
         "pricing a card leaves its rows editable, so a second keyword edit still works": false,
@@ -7837,7 +7838,8 @@
         "a card a lesson recipe reprices shows the SP the game charges, not a raw formula": "Temporarily off (owner, 2026-11-29)",
         "pricing a card leaves its rows editable, so a second keyword edit still works": "Temporarily off (owner, 2026-11-29)",
         "a row the JSON view replaces is priced against the shown row, not reverted": "Temporarily off (owner, 2026-11-29)",
-        "typing an SP on a formula-priced source card pins it, and the game charges that SP": "Temporarily off (owner, 2026-11-29)"
+        "typing an SP on a formula-priced source card pins it, and the game charges that SP": "Temporarily off (owner, 2026-11-29)",
+        "the Mana field of a formula-priced card shows the Mana the game charges": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/content-editor-source-cards.test.mjs": {
@@ -17983,7 +17985,9 @@
       "tests": {
         "the Score Studio module manifest names distinct files that exist": true,
         "every source contract has an id, a pattern, a reason and one bound": true,
-        "score studio source contract: ${contract.id}": true
+        "score studio source contract: ${contract.id}": true,
+        "every table contract names a file, its rows, a match, a field, a value and a reason": true,
+        "score studio table contract: ${contract.id}": true
       }
     },
     "tests/score-studio-studio-save.test.mjs": {

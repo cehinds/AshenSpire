@@ -26,7 +26,9 @@
     "amount",
     "stacks"
   ],
+  "zeroedFormulaSp": 1,
   "spField": "staminaCost",
+  "manaField": "manaCost",
   "authoredCostField": "cost",
   "priceField": "costRule"
 }

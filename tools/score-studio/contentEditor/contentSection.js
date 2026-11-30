@@ -26,6 +26,12 @@ const CHECKBOX_TYPE = 'checkbox';
 const SCOPE_JOIN = '|';
 const FOCUSABLE_CONTROLS = 'input, select, textarea';
 
+// A section's card pricing rules, or undefined for a section that prices nothing.
+function sectionPricing(section)
+{
+    return section.config?.formulaPricing;
+}
+
 export class ContentSection
 {
     // `config` is one resolved section; `panes` holds list, form, scroller and suggestions.
@@ -287,7 +293,7 @@ export class ContentSection
             return;
         }
         SetFieldWithMirrors(entry.Read(), field, value);
-        const redraw = ApplyPriceRules(field, entry.Read(), value);
+        const redraw = ApplyPriceRules(field, entry.Read(), value, sectionPricing(this));
         this.store.MarkChanged(entry.file);
         if (!redraw)
         {
@@ -315,7 +321,7 @@ export class ContentSection
 
     AfterChange()
     {
-        RefreshFormulaPrices(this.priceControls || [], this.selected.Read());
+        RefreshFormulaPrices(this.priceControls || [], this.selected.Read(), sectionPricing(this));
         this.RunChecks(this.selected);
         this.ShowProblems();
         this.list.Update(this.selected);
@@ -373,9 +379,9 @@ export class ContentSection
         this.priceControls = [];
         return entry.fields.map((configured) =>
         {
-            const field = FieldForCard(configured, entry.Read());
+            const field = FieldForCard(configured, entry.Read(), sectionPricing(this));
             const context = this.FieldContext((value) => this.ApplyField(field, value), field.path);
-            const value = ShownValueForCard(field, entry.Read());
+            const value = ShownValueForCard(field, entry.Read(), sectionPricing(this));
             const line = this.templates.FieldLine(entry, field, context)
                 ?? RenderField(this.renderers, this.ui, field, value, context);
             this.KeepPriceControl(field, line);

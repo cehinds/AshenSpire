@@ -25,7 +25,25 @@
       "extends": "arrayFile",
       "listValue": "{type} {cost}",
       "cardLimits": true,
-      "fieldSet": "card"
+      "fieldSet": "card",
+      "formulaPricing": {
+        "$note": "Cost fields of a formula-priced card show what this fight charges; typing one pins the card.",
+        "pin": {
+          "path": "costRule",
+          "value": "fixed"
+        },
+        "keeps": {
+          "staminaCost": "stamina",
+          "cost": "stamina",
+          "manaCost": "mana"
+        },
+        "referenceFight": {
+          "classId": "reaver",
+          "enemyId": "wanderingSoldier",
+          "seed": 42,
+          "instanceId": "content-price"
+        }
+      }
     },
     "mechanicsFolder": {
       "keyField": "id",
@@ -289,12 +307,9 @@
           "cost"
         ],
         "formulaPrice": {
-          "$note": "A card the cost formula prices shows the formula's SP here; typing an SP pins it.",
+          "$note": "A card the cost formula prices shows the SP the game charges; typing an SP pins it.",
           "label": "SP (formula price)",
-          "pin": {
-            "path": "costRule",
-            "value": "fixed"
-          }
+          "charge": "stamina"
         }
       },
       {
@@ -310,7 +325,8 @@
           "staminaCost"
         ],
         "restoresWhenEmpty": [
-          "cost"
+          "cost",
+          "manaCost"
         ],
         "redrawsForm": true,
         "hint": "Fixed keeps the SP you typed. Formula puts back the card's own cost and prices it again."
@@ -318,7 +334,12 @@
       {
         "path": "manaCost",
         "label": "Mana",
-        "type": "number"
+        "type": "number",
+        "formulaPrice": {
+          "$note": "A card the cost formula prices shows the Mana the game charges; typing one pins it.",
+          "label": "Mana (formula price)",
+          "charge": "mana"
+        }
       },
       {
         "path": "keywords",

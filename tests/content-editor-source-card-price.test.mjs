@@ -15,6 +15,7 @@ import {
     IsFormulaPriced,
     ShownValueForCard,
 } from '../tools/score-studio/contentEditor/formulaPrice.js';
+import { ChargedCosts } from '../tools/score-studio/contentEditor/gamePrice.js';
 import { registries } from '../tools/score-studio/studio/studioCore.js';
 import { EDITOR_CONFIG, ExpandedSections } from './helpers/content-editor-config.mjs';
 
@@ -34,7 +35,14 @@ function sourceCard({ section: sectionId, cardId })
     return {
         card,
         fields: EDITOR_CONFIG.fieldSets[section.fieldSet],
+        pricing: section.formulaPricing,
     };
+}
+
+// What the engine charges to play the card in the section's reference fight.
+function charged(card, pricing)
+{
+    return ChargedCosts(card, pricing.referenceFight);
 }
 
 function fieldAt(fields, path)
@@ -43,26 +51,25 @@ function fieldAt(fields, path)
 }
 
 // Runs the edit the form's input runs: the field as the form draws it for this card.
-function applyField(card, fields, path, value)
+function applyField({ card, fields, pricing }, path, value)
 {
     const section = {
+        config: {
+            formulaPricing: pricing,
+        },
         selected: {
             file: CARD_FILE,
             fields,
             Read: () => card,
         },
         store: {
-            MarkChanged: () =>
-            {},
+            MarkChanged: () => {},
         },
-        AfterChange: () =>
-        {},
-        RenderForm: () =>
-        {},
-        FocusField: () =>
-        {},
+        AfterChange: () => {},
+        RenderForm: () => {},
+        FocusField: () => {},
     };
-    const drawn = FieldForCard(fieldAt(fields, path), card);
+    const drawn = FieldForCard(fieldAt(fields, path), card, pricing);
     ContentSection.prototype.ApplyField.call(section, drawn, value);
 }
 
@@ -82,77 +89,77 @@ function schemaErrors(card)
     return errors;
 }
 
-// The card the game resolves when `card` replaces the shipped row of the same id.
-function chargedCard(card)
-{
-    const shipped = registries.cards.get(card.id);
-    const edited = {
-        ...shipped,
-        ...card,
-    };
-    const withEdit = {
-        ...registries,
-        cards: {
-            ...registries.cards,
-            get: (id) =>
-                id === card.id
-                    ? edited
-                    : registries.cards.get(id),
-        },
-    };
-    return resolveCard(withEdit, { cardId: card.id });
-}
-
 test('typing an SP on a formula-priced source card pins it, and the game charges that SP', () =>
 {
-    const { card, fields } = sourceCard(FIXTURE.formulaCard);
+    const edit = sourceCard(FIXTURE.formulaCard);
+    const { card, fields, pricing } = edit;
     const spField = fieldAt(fields, FIXTURE.spField);
     assert.equal(IsFormulaPriced(card), true);
-    const drawn = FieldForCard(spField, card);
+    const drawn = FieldForCard(spField, card, pricing);
     assert.equal(drawn.label, spField.formulaPrice.label);
-    assert.equal(ShownValueForCard(drawn, card), chargedCard(card).cost);
-    applyField(card, fields, FIXTURE.spField, FIXTURE.typedSp);
-    assert.equal(card[FIXTURE.priceField], spField.formulaPrice.pin.value);
+    const before = charged(card, pricing);
+    assert.equal(ShownValueForCard(drawn, card, pricing), before.stamina);
+    applyField(edit, FIXTURE.spField, FIXTURE.typedSp);
+    assert.equal(card[FIXTURE.priceField], pricing.pin.value);
     assert.equal(card.staminaCost, FIXTURE.typedSp);
     assert.equal(card.cost, FIXTURE.typedSp);
+    assert.equal(card.manaCost, before.mana);
     assert.deepEqual(schemaErrors(card), []);
-    const charged = chargedCard(card);
-    assert.equal(charged.cost, FIXTURE.typedSp);
-    assert.equal(charged.staminaCost, FIXTURE.typedSp);
-    assert.equal(FieldForCard(spField, card).label, spField.label);
+    assert.equal(charged(card, pricing).stamina, FIXTURE.typedSp);
+    assert.equal(FieldForCard(spField, card, pricing).label, spField.label);
 });
 
 test('setting Price back to formula unpins the card and restores the formula price', () =>
 {
-    const { card, fields } = sourceCard(FIXTURE.formulaCard);
-    const formulaPrice = FormulaPrice(card);
+    const edit = sourceCard(FIXTURE.formulaCard);
+    const { card, fields, pricing } = edit;
+    const spField = fieldAt(fields, FIXTURE.spField);
+    const formulaPrice = FormulaPrice(card, spField, pricing);
     const authoredCost = card[FIXTURE.authoredCostField];
-    applyField(card, fields, FIXTURE.spField, FIXTURE.typedSp);
-    applyField(card, fields, FIXTURE.priceField, undefined);
+    applyField(edit, FIXTURE.spField, FIXTURE.typedSp);
+    applyField(edit, FIXTURE.priceField, undefined);
     assert.equal(card[FIXTURE.authoredCostField], authoredCost);
     assert.equal(FIXTURE.priceField in card, false);
     assert.equal(FIXTURE.spField in card, false);
     assert.equal(IsFormulaPriced(card), true);
-    assert.equal(chargedCard(card).cost, formulaPrice);
+    assert.equal(charged(card, pricing).stamina, formulaPrice);
 });
 
 test('typing an SP on a fixed source card writes both cost keys and keeps it fixed', () =>
 {
-    const { card, fields } = sourceCard(FIXTURE.fixedCard);
+    const edit = sourceCard(FIXTURE.fixedCard);
+    const { card, fields, pricing } = edit;
     const spField = fieldAt(fields, FIXTURE.spField);
     const rule = card[FIXTURE.priceField];
-    assert.equal(FieldForCard(spField, card), spField);
-    applyField(card, fields, FIXTURE.spField, FIXTURE.typedSp);
+    assert.equal(FieldForCard(spField, card, pricing), spField);
+    applyField(edit, FIXTURE.spField, FIXTURE.typedSp);
     assert.equal(card.staminaCost, FIXTURE.typedSp);
     assert.equal(card.cost, FIXTURE.typedSp);
     assert.equal(card[FIXTURE.priceField], rule);
 });
 
+test('the Mana field of a formula-priced card shows the Mana the game charges', () =>
+{
+    const { card, fields, pricing } = sourceCard(FIXTURE.formulaCard);
+    const manaField = fieldAt(fields, FIXTURE.manaField);
+    const drawn = FieldForCard(manaField, card, pricing);
+    assert.equal(drawn.label, manaField.formulaPrice.label);
+    assert.equal(ShownValueForCard(drawn, card, pricing), charged(card, pricing).mana);
+});
+
 // Runs the section's after-edit step with one formula price control and stub panes.
-function afterChange(card, controls)
+function afterChange({ card, fields, pricing }, input)
 {
     const section = {
-        priceControls: controls,
+        config: {
+            formulaPricing: pricing,
+        },
+        priceControls: [
+            {
+                field: FieldForCard(fieldAt(fields, FIXTURE.spField), card, pricing),
+                input,
+            },
+        ],
         selected: {
             Read: () => card,
         },
@@ -178,39 +185,40 @@ function zeroEffects(card)
 
 test('editing the effects of a formula-priced card refreshes the formula SP it shows', () =>
 {
-    const { card } = sourceCard(FIXTURE.formulaCard);
-    const control = {
-        value: String(FormulaPrice(card)),
+    const edit = sourceCard(FIXTURE.formulaCard);
+    const input = {
+        value: String(charged(edit.card, edit.pricing).stamina),
     };
-    const before = control.value;
-    zeroEffects(card);
-    afterChange(card, [control]);
-    assert.equal(control.value, String(FormulaPrice(card)));
-    assert.notEqual(control.value, before);
+    const before = input.value;
+    zeroEffects(edit.card);
+    afterChange(edit, input);
+    assert.equal(input.value, String(charged(edit.card, edit.pricing).stamina));
+    assert.notEqual(input.value, before);
 });
 
 test('a card a lesson recipe reprices shows the SP the game charges, not a raw formula', () =>
 {
-    const { card, fields } = sourceCard(FIXTURE.lessonCard);
-    const drawn = FieldForCard(fieldAt(fields, FIXTURE.spField), card);
-    const charged = resolveCard(registries, { cardId: card.id }).cost;
-    assert.equal(ShownValueForCard(drawn, card), charged);
+    const { card, fields, pricing } = sourceCard(FIXTURE.lessonCard);
+    const drawn = FieldForCard(fieldAt(fields, FIXTURE.spField), card, pricing);
+    const resolved = resolveCard(registries, { cardId: card.id }).cost;
+    assert.equal(ShownValueForCard(drawn, card, pricing), resolved);
 });
 
 test('pricing a card leaves its rows editable, so a second keyword edit still works', () =>
 {
-    const { card, fields } = sourceCard(FIXTURE.keywordCard);
+    const edit = sourceCard(FIXTURE.keywordCard);
+    const { card, fields, pricing } = edit;
     const keywordsField = fieldAt(fields, FIXTURE.keywordsField);
     const [first, second] = FIXTURE.addedKeywords;
-    FormulaPrice(card);
-    applyField(card, fields, keywordsField.path, [
+    charged(card, pricing);
+    applyField(edit, keywordsField.path, [
         ...card.keywords,
         first,
     ]);
-    FormulaPrice(card);
+    charged(card, pricing);
     card.keywords.push(second);
     card.effects[0].amount += 1;
-    FormulaPrice(card);
+    charged(card, pricing);
     assert.equal(Object.isFrozen(card.keywords), false);
     assert.equal(Object.isFrozen(card.effects[0]), false);
     assert.deepEqual(card.keywords.slice(-2), FIXTURE.addedKeywords);
@@ -218,11 +226,11 @@ test('pricing a card leaves its rows editable, so a second keyword edit still wo
 
 test('a row the JSON view replaces is priced against the shown row, not reverted', () =>
 {
-    const { card } = sourceCard(FIXTURE.formulaCard);
-    const before = FormulaPrice(card);
+    const { card, pricing } = sourceCard(FIXTURE.formulaCard);
+    const before = charged(card, pricing).stamina;
     const replaced = structuredClone(card);
     zeroEffects(replaced);
-    const after = FormulaPrice(replaced);
+    const after = charged(replaced, pricing).stamina;
     assert.notEqual(after, before);
-    assert.equal(after, chargedCard(replaced).cost);
+    assert.equal(after, FIXTURE.zeroedFormulaSp);
 });
