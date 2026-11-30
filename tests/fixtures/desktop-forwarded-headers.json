@@ -1,0 +1,37 @@
+{
+  "$note": "Requests the desktop app's stable-origin proxy forwards, and the Origin the server must receive.",
+  "stableOrigin": "http://localhost:4183",
+  "serverOrigin": "http://localhost:4184",
+  "cases": [
+    {
+      "label": "a write with no Origin gets the server origin",
+      "method": "POST",
+      "headers": {
+        "content-type": "application/json"
+      },
+      "origin": "http://localhost:4184"
+    },
+    {
+      "label": "a write from the stable origin is rewritten to the server origin",
+      "method": "POST",
+      "headers": {
+        "origin": "http://localhost:4183"
+      },
+      "origin": "http://localhost:4184"
+    },
+    {
+      "label": "a foreign origin is left as it is, so the server still refuses it",
+      "method": "POST",
+      "headers": {
+        "origin": "http://evil.example"
+      },
+      "origin": "http://evil.example"
+    },
+    {
+      "label": "a read gets no Origin added",
+      "method": "GET",
+      "headers": {},
+      "origin": null
+    }
+  ]
+}
