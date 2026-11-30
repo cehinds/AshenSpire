@@ -253,3 +253,20 @@ test('BindControls binds a selectorAll row to every match, and throws when none 
     globalThis.document.querySelectorAll = () => [];
     assert.throws(() => BindControls([row], actions), /matches no element/);
 });
+
+test('BindControls checks an optional row that matches nothing for its action and event', () =>
+{
+    fakePage();
+    globalThis.document.querySelectorAll = () => [];
+    const row = {
+        selectorAll: fixture.rowSelector,
+        event: fixture.click,
+        action: 'missing',
+        optional: true,
+    };
+    assert.throws(() => BindControls([row], {}), /unknown action: missing/);
+    const { event, ...noEvent } = row;
+    const actions = { missing: () => null };
+    assert.throws(() => BindControls([noEvent], actions), /has no event/);
+    assert.equal(typeof event, 'string');
+});

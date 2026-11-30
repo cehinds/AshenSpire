@@ -40,6 +40,17 @@ function bindingId(binding, options)
     return id;
 }
 
+// Checked before a row expands, so a row that matches no element still names a real action.
+function checkRow(binding, actions)
+{
+    if (!binding.event)
+    {
+        throw new Error(MISSING_EVENT_PREFIX + bindingName(binding));
+    }
+    actionFor(binding, actions);
+    return binding;
+}
+
 // selectorAll binds the row to every match inside options.root, in document order.
 function expandSelectorAll(binding, options)
 {
@@ -164,10 +175,6 @@ function bindOne(
     options,
 )
 {
-    if (!binding.event)
-    {
-        throw new Error(MISSING_EVENT_PREFIX + bindingName(binding));
-    }
     const action = actionFor(binding, actions);
     const target = requiredTarget(binding, options);
     if (!target)
@@ -192,6 +199,7 @@ export function BindControls(
 )
 {
     const removers = bindings
+        .map(binding => checkRow(binding, actions))
         .flatMap(binding => expandRow(binding, options))
         .map(binding => bindOne(
             binding,

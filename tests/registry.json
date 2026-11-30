@@ -17724,7 +17724,8 @@
         "BindControls resolves an idPath through the module id table": true,
         "BindControls reads a dotted idPath inside the id table": true,
         "BindControls binds an idListPath row once per listed id, in order": true,
-        "BindControls binds a selectorAll row to every match, and throws when none match": true
+        "BindControls binds a selectorAll row to every match, and throws when none match": true,
+        "BindControls checks an optional row that matches nothing for its action and event": true
       }
     },
     "tests/score-studio-deck-catalog.test.mjs": {
