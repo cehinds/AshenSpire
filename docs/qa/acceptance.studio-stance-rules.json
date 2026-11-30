@@ -281,7 +281,7 @@
           "kind": "text",
           "label": "Rarity lists Starter and Special",
           "selector": "#edit-rarity",
-          "matches": "Starter[sS]*Special"
+          "matches": "Starter[\\s\\S]*Special"
         },
         {
           "kind": "consoleErrors",
