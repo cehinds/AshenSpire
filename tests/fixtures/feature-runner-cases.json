@@ -119,6 +119,57 @@
           "decay": "perTurnEnd"
         }
       }
+    },
+    "control": {
+      "keepsLegacyCode": true,
+      "rows": {
+        "chill": {
+          "decay": "perTurnEnd"
+        },
+        "freeze": {
+          "decay": "none"
+        },
+        "knockback": {
+          "decay": "none"
+        },
+        "shock": {
+          "decay": "perTurnEnd"
+        },
+        "silenced": {
+          "decay": {
+            "duration": 2
+          }
+        }
+      }
+    },
+    "buildup": {
+      "keepsLegacyCode": true,
+      "rows": {
+        "bleed": {
+          "decay": "none"
+        },
+        "bleedResist": {
+          "decay": {
+            "duration": 2
+          }
+        },
+        "frost": {
+          "decay": "none"
+        },
+        "frostResist": {
+          "decay": {
+            "duration": 2
+          }
+        },
+        "insanity": {
+          "decay": "none"
+        },
+        "insanityResist": {
+          "decay": {
+            "duration": 2
+          }
+        }
+      }
     }
   },
   "fight": {

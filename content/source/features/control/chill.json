@@ -39,7 +39,6 @@
       "icon": "frost",
       "tint": "#8fd0ff",
       "stackMode": "add",
-      "decay": "perTurnEnd",
       "tooltip": "Each stack: -{derived.damageDealtPercent}% damage dealt. Every {values.stacksPerStaminaLoss} stacks, its next turn starts with 1 less Stamina. One stack wears off each turn."
     }
   },

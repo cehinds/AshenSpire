@@ -31,9 +31,6 @@
       "name": "Clotted",
       "icon": "health",
       "stackMode": "refresh",
-      "decay": {
-        "duration": "{values.turns}"
-      },
       "resists": {
         "status": "bleed",
         "percent": "{values.resistPercent}"
