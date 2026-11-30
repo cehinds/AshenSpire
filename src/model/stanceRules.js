@@ -12,6 +12,7 @@ import { mirroredManeuver, MIRRORED_TYPES, configuredStance } from './profileSta
 import {
   TriangleRules,
   HoldsManeuver,
+  COUNTER_MANEUVER,
   TriangleDefensiveFamily,
 } from './stanceTriangle.js';
 import { SameStanceDiscountEnabled } from './simpleCombatFlags.js';
@@ -50,6 +51,7 @@ function profileOf(carrier) {
   const normalized = tags ? { ...carrier, cardTags: tags.map(tag => typeof tag === 'string' ? tag : tag.id) } : carrier;
   return carrier.combatProfile || (carrier.camp ? carrier : combatProfileFor(normalized));
 }
+const SPELL_CAMP = 'spell';
 const SPELL_CAMPS = [
   'spell',
   'spells',
@@ -62,7 +64,7 @@ const campOf = profile => SPELL_CAMPS.includes(profile.camp)
 // A held mirrored row, or a Spell that mirrors a basic card, keeps the flag the spell chain reads.
 function mirroredRow(carrier, profile)
 {
-  return carrier.mirrored === true || campOf(profile) === 'spell' && !!mirroredManeuver(carrier);
+  return carrier.mirrored === true || campOf(profile) === SPELL_CAMP && !!mirroredManeuver(carrier);
 }
 // Under the triangle every carrier plays one of its stances; the camp and range read as before.
 function triangleStanceOf(carrier, profile, subject)
@@ -126,7 +128,7 @@ function adeptMinimum(ctx, carrier, ownTurnMinimum) {
     ? 0 : ownTurnMinimum;
 }
 function isCounterReaction(ctx, entity, carrier) {
-  if (ctx.phase !== 'enemy' || entity?.kind === 'enemy' || !HoldsManeuver(ctx, entity?.combatStance, 'counter')) return false;
+  if (ctx.phase !== 'enemy' || entity?.kind === 'enemy' || !HoldsManeuver(ctx, entity?.combatStance, COUNTER_MANEUVER)) return false;
   const tags = (carrier?.cardTags || carrier?.tags || []).map(tag => typeof tag === 'string' ? tag : tag?.id);
   return tags.includes('trait:reaction') && (tags.includes('maneuver:counter') || carrier?.combatProfile?.maneuver === 'counter');
 }

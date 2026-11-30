@@ -19689,6 +19689,17 @@
         "enemies.turnActions single: every enemy plans and plays one move": true
       }
     },
+    "tests/simple-combat-matchup-outcomes.test.mjs": {
+      "category": "simulation",
+      "$note": "stances.triangle.outcomes: each winning pair's bonus and each losing pair's penalty is data",
+      "on": true,
+      "tests": {
+        "outcomes: every pair resolves to its bonus, its penalty or nothing": true,
+        "outcomes: a flat winner bonus adds to the hit": true,
+        "outcomes: a loser penalty multiplier cuts the losing hit": true,
+        "outcomes: a stacks bonus rides the receipt and lands on the winner": true
+      }
+    },
     "tests/simple-combat-poise-flag.test.mjs": {
       "category": "simulation",
       "$note": "stagger.poise (docs/design/SIMPLE-COMBAT-PLAN.md step 1): off empties every Poise pool, so Poise",

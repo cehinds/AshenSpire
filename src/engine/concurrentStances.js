@@ -4,7 +4,7 @@ import { proposalCardPlan, proposalContext } from './proposalStatusRuntime.js';
 import { fixCoreEnabled, FixCoreBrokenRules } from '../model/fixCoreMechanics.js';
 import * as StatusHelpers from '../framework/statusSemantics.js';
 import { configuredStance } from '../model/profileStance.js';
-import { TriangleRules, TriangleBeats } from '../model/stanceTriangle.js';
+import { TriangleRules, TriangleBeats, TriangleActionEffect } from '../model/stanceTriangle.js';
 export const MANEUVERS = Object.freeze([
     'attack',
     'smash',
@@ -144,11 +144,10 @@ function triangleDefense(ctx, triangle, rows, carrier)
 {
     const incoming = configuredStance(carrier, ctx);
     const beaten = row => Number(TriangleBeats(triangle, incoming, configuredStance(row, ctx)));
+    // The incoming hit's matchup multiplier against this row (its bonus or its penalty).
     const damageFactor = row =>
     {
-        return beaten(row)
-            ? triangle.winnerMultiplier
-            : 1;
+        return TriangleActionEffect(triangle, incoming, configuredStance(row, ctx)).multiplier;
     };
     const order = (first, second) =>
     {
