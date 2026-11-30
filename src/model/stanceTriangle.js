@@ -136,21 +136,33 @@ export function TriangleDefensiveFamily(subject)
   return TriangleRules(subject)?.defensiveFamily || null;
 }
 
+// One look row: its icon (an action sigil id) and label, from two flat maps of the triangle.
+function lookOf(rules, id, iconKey, labelKey)
+{
+  const icon = rules?.[iconKey]?.[id];
+  const label = rules?.[labelKey]?.[id];
+  if (!icon && !label)
+  {
+    return null;
+  }
+  return { icon: icon || null, label: label || null };
+}
+
 /**
- * How a triangle stance shows (triangle.display): its icon (an action sigil id) and label, or
- * null when the ruleset or the entry is missing, so the old presentation stays.
+ * How a triangle stance shows (triangle.icons, triangle.labels), or null when neither names
+ * it, so the old presentation stays.
  */
 export function TriangleDisplay(subject, stance)
 {
-  return TriangleRules(subject)?.display?.[stance] || null;
+  return lookOf(TriangleRules(subject), stance, 'icons', 'labels');
 }
 
-/** How a stance tag shows beside the stance (triangle.tagDisplay), else null. */
+/** How a stance tag shows beside the stance (triangle.tagIcons, triangle.tagLabels), else null. */
 export function TriangleTagDisplay(subject, tag)
 {
   if (!tag)
   {
     return null;
   }
-  return TriangleRules(subject)?.tagDisplay?.[tag] || null;
+  return lookOf(TriangleRules(subject), tag, 'tagIcons', 'tagLabels');
 }

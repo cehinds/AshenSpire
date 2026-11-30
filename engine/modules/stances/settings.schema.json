@@ -288,40 +288,36 @@
           ],
           "additionalProperties": false
         },
-        "display": {
+        "icons": {
           "type": "object",
-          "description": "Triangle stance id to how it shows: icon (an action sigil id) and label.",
+          "description": "Triangle stance id to the action sigil it shows (attack, defense, smash, skill).",
           "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "icon": {
-                "type": "string",
-                "minLength": 1
-              },
-              "label": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "additionalProperties": false
+            "type": "string",
+            "minLength": 1
           }
         },
-        "tagDisplay": {
+        "labels": {
           "type": "object",
-          "description": "Stance tag id to how it shows beside the stance: icon and label.",
+          "description": "Triangle stance id to the word it shows.",
           "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "icon": {
-                "type": "string",
-                "minLength": 1
-              },
-              "label": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "additionalProperties": false
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "tagIcons": {
+          "type": "object",
+          "description": "Stance tag id to the action sigil it shows beside the stance.",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "tagLabels": {
+          "type": "object",
+          "description": "Stance tag id to the word it shows beside the stance.",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
           }
         }
       },

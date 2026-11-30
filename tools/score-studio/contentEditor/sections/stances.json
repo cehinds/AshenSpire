@@ -188,22 +188,69 @@
       "hint": "Triangle only. The stance a defensive family card plays. Blank removes the key."
     },
     {
-      "path": "triangle.display",
-      "label": "Stance look",
+      "path": "triangle.icons",
+      "label": "Stance icons",
       "type": "map",
-      "groupType": "map",
+      "valueType": "select",
+      "from": {
+        "options": [
+          "attack",
+          "defense",
+          "smash",
+          "skill",
+          "counter",
+          "sweep",
+          "spell",
+          "power"
+        ]
+      },
+      "keySuggest": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle.include"
+      },
+      "hint": "Triangle only. The icon each stance shows on cards, intents and the stance badge."
+    },
+    {
+      "path": "triangle.labels",
+      "label": "Stance words",
+      "type": "map",
       "valueType": "text",
       "keySuggest": {
         "file": "engine/modules/stances/defaults.json",
         "path": "triangle.include"
       },
-      "hint": "Triangle only. Each stance's icon (an action sigil: attack, defense, smash, skill) and label on cards, intents and the stance badge."
+      "hint": "Triangle only. The word each stance shows."
     },
     {
-      "path": "triangle.tagDisplay",
-      "label": "Tag look",
+      "path": "triangle.tagIcons",
+      "label": "Tag icons",
       "type": "map",
-      "groupType": "map",
+      "valueType": "select",
+      "from": {
+        "options": [
+          "attack",
+          "defense",
+          "smash",
+          "skill",
+          "counter",
+          "sweep",
+          "spell",
+          "power"
+        ]
+      },
+      "keySuggest": {
+        "options": [
+          "counter",
+          "sweep",
+          "prepared"
+        ]
+      },
+      "hint": "Triangle only. The icon a card's tag shows beside its stance. No row: no icon."
+    },
+    {
+      "path": "triangle.tagLabels",
+      "label": "Tag words",
+      "type": "map",
       "valueType": "text",
       "keySuggest": {
         "options": [
@@ -212,7 +259,7 @@
           "prepared"
         ]
       },
-      "hint": "Triangle only. The icon and label a card's tag shows beside its stance. A tag with no row shows nothing."
+      "hint": "Triangle only. The word a card's tag shows beside its stance."
     }
   ]
 }
