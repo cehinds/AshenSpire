@@ -31,8 +31,8 @@ Base rule = the sum of every tag's `tagRules` entry (pools HP/SP/MP and hand); t
   floor step (`levels`, `floorsPerStep`, a boss at `bossSteps`); each step adds `gearPerStep` AR/DR and, on rolled HP,
   `hpPerStep`; `spCap` caps a tier's SP after gear and relics; `attributeCaps` caps a tier's own attributes (elite and
   boss Dex and Wis 4). Absent (older snapshots): the level is the `levelFrom` bound
-  - `levelRange`: `clamp` (Core) holds the table's level inside the enemy's `levelProfile` min-max;
-    `actTable` uses the table's level alone. Absent (older snapshots): `actTable`
+  - `levelRange`: `clamp` (Core) holds the table's level inside the enemy's `levelProfile` min-max.
+  - `actTable` uses the table's level alone; an older snapshot without the key reads `actTable`.
 
 Class tags (`class.reaver`…) carry each class's base HP, calibrated so legacy max HP is unchanged
 with the starting gear (Reaver 84, Starseer 72, Rogue 74, Herald 78).
