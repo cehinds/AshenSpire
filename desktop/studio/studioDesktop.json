@@ -103,6 +103,7 @@
     "snapshotsFolder": "snapshots",
     "bundledSnapshotFolder": "snapshot",
     "snapshotDirEnv": "SCORE_STUDIO_SNAPSHOT_DIR",
+    "userDataEnv": "SCORE_STUDIO_USER_DATA",
     "tempPrefix": ".incoming-",
     "mergeBackupPrefix": "workspace-backup-",
     "tarCommand": "tar",

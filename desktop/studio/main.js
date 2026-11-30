@@ -13,10 +13,13 @@ const {
 const Server = require('./lib/server');
 const Settings = require('./lib/settings');
 const Workspace = require('./lib/workspace');
+const { ServeStableOrigin } = require('./lib/stableOrigin');
 
 const MODE_REPO = 'repo';
 const LOADING_TITLE = config.appName;
 const BLANK_PAGE = 'about:blank';
+const ABORTED_LOAD = 'ERR_ABORTED';
+const STABLE_ORIGIN = `http://localhost:${config.server.port}`;
 
 let mainWindow = null;
 const pageWindows = new Set();
@@ -129,6 +132,22 @@ function ActiveRoot()
     return repoOk ? repoFolder : session.paths.workspace;
 }
 
+// A newer navigation (such as the art reload) aborts the one in flight; that is not a failure.
+async function LoadPage(window, url)
+{
+    try
+    {
+        await window.loadURL(url);
+    }
+    catch (error)
+    {
+        if (error.code !== ABORTED_LOAD)
+        {
+            throw error;
+        }
+    }
+}
+
 // First-run art arrives after the Studio has drawn; drafts survive the reload.
 function ReloadOntoNewArt(root, downloaded)
 {
@@ -150,12 +169,22 @@ async function StartStudio()
         });
     }
     const started = await Server.StartServer(root, config);
-    session.origin = new URL(started.url).origin;
+    const startedUrl = new URL(started.url);
+    session.serverOrigin = startedUrl.origin;
+    session.origin = STABLE_ORIGIN;
     session.activeRoot = root;
-    return started.url;
+    return STABLE_ORIGIN + startedUrl.pathname;
 }
 
 // Each root gets its own storage, so drafts from one root never load into another.
+// The window's partition, with requests to the stable origin sent to the running server.
+function StablePartition()
+{
+    const partition = PartitionFor(session.activeRoot);
+    ServeStableOrigin(partition, STABLE_ORIGIN, () => session.serverOrigin);
+    return partition;
+}
+
 function PartitionFor(root)
 {
     const digest = crypto.createHash('sha256').update(path.resolve(root)).digest('hex');
@@ -189,7 +218,7 @@ async function RestartAndReload()
     }
     if (session.activeRoot === previousRoot)
     {
-        await mainWindow.loadURL(url);
+        await LoadPage(mainWindow, url);
         return;
     }
     const oldWindow = mainWindow;
@@ -236,7 +265,7 @@ function OpenStudioPage(url)
             contextIsolation: true,
             nodeIntegration: false,
             sandbox: true,
-            partition: PartitionFor(session.activeRoot),
+            partition: StablePartition(),
         },
     });
     GuardNavigation(pageWindow);
@@ -277,7 +306,7 @@ async function OpenWindow(url)
             contextIsolation: true,
             nodeIntegration: false,
             sandbox: false,
-            partition: PartitionFor(session.activeRoot),
+            partition: StablePartition(),
         },
     });
     const window = mainWindow;
@@ -289,7 +318,7 @@ async function OpenWindow(url)
             mainWindow = null;
         }
     });
-    await mainWindow.loadURL(url);
+    await LoadPage(mainWindow, url);
 }
 
 function RegisterHandlers()
@@ -326,6 +355,12 @@ async function Boot()
     }
 }
 
+// Tests point user data elsewhere so a run never touches the real workspace.
+const userDataOverride = process.env[config.desktop.userDataEnv];
+if (userDataOverride)
+{
+    app.setPath('userData', userDataOverride);
+}
 app.whenReady().then(Boot);
 app.on('window-all-closed', () => app.quit());
 app.on('before-quit', () =>
