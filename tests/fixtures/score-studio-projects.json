@@ -1,0 +1,85 @@
+{
+  "$note": "Cases for tests/score-studio-projects.test.mjs: ids made from names, a small workspace snapshot, and ids the server must refuse.",
+  "idCases": [
+    {
+      "name": "Winter Deck",
+      "taken": [],
+      "expected": "winter-deck"
+    },
+    {
+      "name": "Winter Deck",
+      "taken": [
+        "winter-deck"
+      ],
+      "expected": "winter-deck-2"
+    },
+    {
+      "name": "Winter Deck",
+      "taken": [
+        "winter-deck",
+        "winter-deck-2"
+      ],
+      "expected": "winter-deck-3"
+    },
+    {
+      "name": "  ../Etoile!!  ",
+      "taken": [],
+      "expected": "etoile"
+    },
+    {
+      "name": "***",
+      "taken": [],
+      "expected": "project"
+    },
+    {
+      "name": "Ashen Spire",
+      "taken": [
+        "default"
+      ],
+      "expected": "ashen-spire"
+    },
+    {
+      "name": "default",
+      "taken": [],
+      "expected": "default-2"
+    }
+  ],
+  "snapshot": {
+    "savedAt": "2026-11-30T10:00:00.000Z",
+    "studioSaveRevision": "abc",
+    "scoring": {
+      "note": "a scoring stand-in"
+    },
+    "customCards": [
+      {
+        "id": "custom.one"
+      },
+      {
+        "id": "core.two"
+      }
+    ],
+    "removedCardIds": [
+      "core.gone"
+    ],
+    "customDecks": [
+      {
+        "id": "deck.a"
+      },
+      {
+        "id": "deck.b"
+      },
+      {
+        "id": "deck.c"
+      }
+    ]
+  },
+  "badIds": [
+    "../escape",
+    "a/b",
+    "A",
+    "",
+    "-lead",
+    "has space",
+    "x.json"
+  ]
+}

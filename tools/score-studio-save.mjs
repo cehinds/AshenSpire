@@ -346,7 +346,7 @@ function requireSafePart(part, guard)
 
 // A resolver for repository-relative paths that refuses an escape, a symbolic link on the path,
 // or a part whose real path lies outside the repository. `label` starts every refusal.
-function guardedRepoPath(rootDir, label)
+export function guardedRepoPath(rootDir, label)
 {
     const root = resolve(rootDir);
     const realRoot = realpathSync(root);
