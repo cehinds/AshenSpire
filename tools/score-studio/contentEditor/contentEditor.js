@@ -19,6 +19,7 @@ import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
 import { ShipPanel } from './shipPanel.js';
 import { WhereUsedPanel } from './whereUsedPanel.js';
+import { Splitter } from './splitter.js';
 import { StanceRulesSection } from './stanceRulesSection.js';
 import { WordingSection } from './wordingSection.js';
 
@@ -188,7 +189,6 @@ class ContentEditor
             'div',
             { className: this.classes.listPane },
             [
-                this.search,
                 this.panes.newBar,
                 this.panes.list,
             ],
@@ -198,9 +198,11 @@ class ContentEditor
             { className: this.classes.body },
             [
                 listPane,
+                new Splitter(listPane, this.ui).element,
                 this.panes.scroller,
             ],
         );
+        this.toolbar.sectionSelect.after(this.search);
         return El(
             'div',
             { className: this.classes.root },

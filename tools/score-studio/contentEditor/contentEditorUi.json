@@ -4,6 +4,7 @@
   "text": {
     "search": "Search",
     "notSaved": "Not saved",
+    "splitterTip": "Drag to resize the list; double-click to reset",
     "more": "More",
     "moreMark": "⋮",
     "loading": "Loading...",
@@ -45,6 +46,14 @@
     },
     "listSeparator": ", ",
     "messageSeparator": " "
+  },
+  "splitter": {
+    "$note": "The file list width, kept in this browser: pixels, with its bounds, and the CSS variable the list reads.",
+    "storage": "ashenspire:gameRulesListWidth",
+    "min": 180,
+    "max": 560,
+    "default": 300,
+    "cssVariable": "--ce-list-width"
   },
   "buttons": [
     {
@@ -165,6 +174,7 @@
     "list": "ce-list",
     "entry": "ce-entry",
     "entrySelect": "ce-entry-select",
+    "splitter": "ce-splitter",
     "entryName": "ce-entry-name",
     "entryValue": "ce-entry-value",
     "selected": "is-selected",

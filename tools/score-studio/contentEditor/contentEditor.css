@@ -481,3 +481,30 @@ body.studio-body #studio-customization-pane .ce-entry-select {
 }
 body.studio-body #studio-customization-pane .ce-list { max-height: none; overflow: visible; }
 body.studio-body #studio-customization-pane .ce-list > .ce-entry { display: none; }
+
+/* The search shares the toolbar row with the section select. */
+body.studio-body .ce-toolbar .ce-search { margin: 0; flex: 1 1 55%; min-width: 0; }
+body.studio-body #studio-customization-pane .ce-toolbar .ce-search { width: auto; }
+body.studio-body .ce-splitter { display: none; }
+
+/* Wide: the list sits left of the editor with a drag handle; narrow: the compact select. */
+body.studio-body #studio-customization-pane .content-editor { container-type: inline-size; }
+@container (min-width: 720px) {
+  body.studio-body #studio-customization-pane .ce-body { flex-direction: row; }
+  body.studio-body #studio-customization-pane .ce-list-pane {
+    width: var(--ce-list-width, 300px);
+    flex: none;
+    border-bottom: 0;
+    border-right: 0;
+  }
+  body.studio-body #studio-customization-pane .ce-entry-select { display: none; }
+  body.studio-body #studio-customization-pane .ce-list > .ce-entry { display: flex; }
+  body.studio-body #studio-customization-pane .ce-list { overflow: auto; }
+  body.studio-body #studio-customization-pane .ce-splitter {
+    display: block;
+    flex: none;
+    width: 6px;
+    cursor: col-resize;
+    background: var(--st-border);
+  }
+}

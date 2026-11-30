@@ -193,6 +193,67 @@
         }
       ],
       "failure": []
+    },
+    {
+      "name": "game-rules-undocked-wide",
+      "url": "/tools/score-studio/",
+      "ready": "#customization-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "rules"
+          }
+        },
+        {
+          "wait": {
+            "ms": 3000
+          }
+        },
+        {
+          "click": "#customization-dock-toggle"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Game rules opens as a window",
+          "selector": "dialog[open] .content-editor"
+        },
+        {
+          "kind": "visible",
+          "label": "Search sits in the toolbar row",
+          "selector": ".ce-toolbar .ce-search"
+        },
+        {
+          "kind": "visible",
+          "label": "The list has a drag splitter when wide",
+          "selector": ".ce-splitter"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "Select and search do not overlap",
+          "a": ".ce-section-select",
+          "b": ".ce-toolbar .ce-search"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
     }
   ]
 }
