@@ -1,0 +1,77 @@
+{
+  "id": "frostResist",
+  "name": "Weathered",
+  "extends": "statusBase",
+  "$note": "Weathered is left on a fighter by a Frost burst and blocks part of each new Frost build-up for a few turns.",
+  "family": "buildup",
+  "legacyCode": {
+    "file": "src/engine/statuses.js",
+    "symbol": "applyStatusRaw"
+  },
+  "statusId": "frostResist",
+  "values": {
+    "resistPercent": 50,
+    "turns": 2
+  },
+  "fields": {
+    "values.resistPercent": {
+      "label": "Build-up blocked",
+      "hint": "Percent of each new Frost build-up it blocks, rounded up.",
+      "type": "number"
+    },
+    "values.turns": {
+      "label": "Turns it lasts",
+      "hint": "Turns before it ends. Another burst starts the count again.",
+      "type": "number"
+    }
+  },
+  "parts": {
+    "status": {
+      "tint": "var(--muted)",
+      "name": "Weathered",
+      "icon": "armour",
+      "stackMode": "refresh",
+      "decay": {
+        "duration": "{values.turns}"
+      },
+      "resists": {
+        "status": "frost",
+        "percent": "{values.resistPercent}"
+      },
+      "tooltip": "Just burst - hardened against Frost: incoming build-up reduced {resists.percent}% for {decay.duration} turns."
+    }
+  },
+  "rules": [
+    {
+      "on": "gainsStatus",
+      "do": [
+        {
+          "method": "resistGain",
+          "status": "frost",
+          "percent": "{values.resistPercent}"
+        }
+      ]
+    },
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "countDownTurns",
+          "turns": "{values.turns}"
+        }
+      ]
+    },
+    {
+      "on": "gained",
+      "do": [
+        {
+          "method": "restartTurns",
+          "turns": "{values.turns}"
+        }
+      ]
+    }
+  ],
+  "text": {
+    "applied": "combat.status.applied.frostResist"
+  }
+}
