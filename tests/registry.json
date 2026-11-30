@@ -3930,6 +3930,18 @@
       "on": true,
       "tests": {}
     },
+    "tests/card-icon-rail.test.mjs": {
+      "category": "cards",
+      "$note": "The card icon rail: each icon once, in the config's group order, under the config's rules.",
+      "on": true,
+      "tests": {
+        "the default template adds no overrides, so base is what every card uses": true,
+        "on every shipped card the default rail is the old icon list, deduped and ordered": true,
+        "a merged icon keeps the tooltip of every tag it stands for": true,
+        "rail rule: ${railCase.name}": true,
+        "a template holds only overrides: resolving it changes just those keys": true
+      }
+    },
     "tests/card-inspection-context-actions.test.mjs": {
       "category": "cards",
       "$note": "",
