@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { productionBundle } from './helpers/production-bundle.mjs';
 import { TagReactionCarriers } from './helpers/reaction-carriers.mjs';
 import { WithWorkedCounterHit } from './helpers/mech-b.mjs';
+import { MANEUVERS_ON_MODULES } from './helpers/maneuvers-on.mjs';
 
 const require = productionBundle();
 const { contentBundle } = require('src/content/index.js');
@@ -20,12 +21,28 @@ const { CounterPreviewAgainst } = require('src/engine/combatCounterPreview.js');
 const { resolveGameAuthor, dataClone } = require('engine/kernel/gameConfig.js');
 const { gameProfileCatalog, gameProfileAuthors } = require('src/content/generated/gameProfiles.js');
 
-// The bundle checks its own realm's plain objects, so the Reaction tag is added to a bundle-made
-// copy of the catalog (tests/fixtures/reaction-carriers.json; owner ruling 2026-11-28).
+// Null-prototype copies pass the bundle realm's plain-object check, which this realm's objects fail.
+function RealmFreeData(value)
+{
+  const toNullPrototype = (key, item) =>
+  {
+    const isRecord = item !== null && typeof item === 'object' && !Array.isArray(item);
+    return isRecord
+      ? Object.assign(Object.create(null), item)
+      : item;
+  };
+  return JSON.parse(JSON.stringify(value), toNullPrototype);
+}
+
+// Reaction-tagged bundle copy of the catalog (tests/fixtures/reaction-carriers.json); Core plays
+// the old six maneuvers, since this Counter arithmetic pins them (not the stance triangle).
 function bundledCarrierProfile()
 {
   const catalog = TagReactionCarriers(dataClone(gameProfileCatalog));
-  return resolveGameAuthor(gameProfileAuthors.core, catalog);
+  const coreAuthor = gameProfileAuthors.core;
+  const modules = { ...coreAuthor.modules, ...MANEUVERS_ON_MODULES };
+  const author = RealmFreeData({ ...coreAuthor, modules });
+  return resolveGameAuthor(dataClone(author), catalog);
 }
 
 function coreCounterFixture({ cardStacks = false } = {}) {
