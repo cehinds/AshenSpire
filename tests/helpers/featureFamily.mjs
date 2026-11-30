@@ -10,7 +10,7 @@ import { ResolveSections } from '../../tools/score-studio/contentEditor/contentC
 import { EDITOR_CONFIG } from './content-editor-config.mjs';
 
 const TEXT_ENCODING = 'utf8';
-const FIXTURES_URL = new URL('../fixtures/', import.meta.url);
+const FIXTURES_DIR = fileURLToPath(new URL('../fixtures/', import.meta.url));
 const FAMILIES_FIXTURE = 'feature-families.json';
 const checks = readFixtureFile(FAMILIES_FIXTURE);
 const UNFILLED_TOKEN = new RegExp(checks.unfilledToken);
@@ -27,7 +27,7 @@ export const STATUSES_FILE = catalog.parent.statusNames.file;
 
 function readFixtureFile(name)
 {
-    return JSON.parse(readFileSync(new URL(name, FIXTURES_URL), TEXT_ENCODING));
+    return JSON.parse(readFileSync(join(FIXTURES_DIR, name), TEXT_ENCODING));
 }
 
 // A JSON file under tests/fixtures/, parsed.
