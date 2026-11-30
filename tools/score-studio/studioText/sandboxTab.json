@@ -77,6 +77,7 @@
   "log": {
     "$note": "The turn line and the combat log lines from starting a combat and playing cards.",
     "turnInfo": "Turn {turn} · Phase: {phase} · Config: {config}",
+    "startedDeck": "Combat started: {classId} vs {enemy}. Playing the deck {deck}.",
     "started": "Combat started: {classId} vs {enemy}. Injected \"{card}\" into opening hand.",
     "noCard": "none",
     "played": "Played {card}",

@@ -19,6 +19,8 @@
     "row": "deck-workspace-row",
     "newRow": "deck-workspace-new",
     "rowName": "deck-workspace-name",
+    "rowMain": "deck-workspace-main",
+    "rowRemove": "deck-workspace-remove",
     "rowInfo": "deck-workspace-info",
     "readOnly": "is-read-only",
     "current": "is-current",

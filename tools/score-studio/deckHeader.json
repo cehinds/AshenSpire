@@ -1,0 +1,19 @@
+{
+  "$note": "The open deck's header in the Decks view, read by deckHeader.js: the Save and Test deck buttons, the class pick and the active-list switch. Words are in studioText/gallery.json under deckHeader.",
+  "ids": {
+    "save": "deck-save",
+    "test": "deck-test",
+    "class": "deck-class",
+    "active": "deck-active"
+  },
+  "classes": {
+    "header": "deck-header",
+    "row": "deck-header-row",
+    "button": "s-btn s-btn-sm",
+    "save": "deck-save",
+    "dirty": "is-dirty",
+    "field": "deck-header-field"
+  },
+  "noClassValue": "",
+  "classDeckPrefix": "class:"
+}

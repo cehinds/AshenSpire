@@ -102,7 +102,29 @@
     "copiedName": "{name} (copy)",
     "copied": "{name} is built in, so edits go to its copy, {copy}.",
     "dropped": "Added {count} to {deck}.",
-    "dropNone": "{deck} already has them."
+    "dropNone": "{deck} already has them.",
+    "removeMark": "✕",
+    "removeDeckTip": "Remove {name}",
+    "confirmHeading": "Remove this deck?",
+    "confirmNote": "{name} ({count}) is taken out of the Studio decks. Save writes that to the file.",
+    "confirmYes": "Remove deck",
+    "confirmNo": "Cancel",
+    "deckRemoved": "Removed {name}."
+  },
+  "deckHeader": {
+    "$note": "The open deck's header: Save, Test deck, class and active list.",
+    "save": "Save",
+    "saved": "Saved",
+    "saveTip": "Save the deck lists to content/source/studio/decks.json (File > Save)",
+    "savedTip": "The deck lists match the saved file",
+    "saving": "Saving…",
+    "saveFailed": "Save failed: {message}",
+    "test": "Test deck",
+    "testTip": "Play this deck in the Sandbox, with edits that are not saved yet",
+    "classLabel": "Class this deck belongs to",
+    "noClass": "No class",
+    "active": "Active deck list",
+    "activeTip": "The Sandbox and the active deck filter use this deck"
   },
   "deckList": {
     "$note": "The Deck lists panel in the customization pane.",

@@ -21,6 +21,8 @@ import { GetCardTarget, LiveCardIdFor } from './cardModel.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import { StudioText, StudioTextAreas } from '../studioText.js';
 import { ReferenceFight } from './chargedCosts.js';
+import logKeys from './sandboxLog.json' with { type: 'json' };
+import { resolveStudioDeck } from '../deckCatalog.js';
 
 const DEFAULT_CLASS_ID = ReferenceFight.defaultClassId;
 const DEFAULT_ENEMY_ID = ReferenceFight.enemyId;
@@ -74,11 +76,19 @@ export function InitSandboxEnemies()
     }
 }
 
-// The run's deck: the active deck list, else the class's deck, when it holds known cards.
+// The deck a Test deck run keeps for Reset and Apply, until another is chosen.
+let pinnedDeckId = null;
+
+// The run's deck: the chosen deck, else the active deck list, else the class's deck,
+// when it holds known cards. Unsaved edits count: the decks are read from the Studio state.
 function applySandboxDeck(run, classId)
 {
     const decks = state.customDecks || [];
-    const activeDeck = decks.find((deck) => deck.isActiveDeckList)
+    const pinned = pinnedDeckId
+        ? resolveStudioDeck(state, pinnedDeckId)
+        : null;
+    const activeDeck = pinned
+        || decks.find((deck) => deck.isActiveDeckList)
         || decks.find((deck) => deck.assignedClassId === classId);
     if (!activeDeck || !activeDeck.cardIds.length)
     {
@@ -128,6 +138,18 @@ function topUpForTestCard(combat, activeCard)
     }
 }
 
+// The picker follows the deck's class, when it offers that class.
+function pickDeckClass(deckId)
+{
+    const classId = resolveStudioDeck(state, deckId)?.assignedClassId;
+    const picker = document.getElementById(SandboxId.classPicker);
+    const offered = [...picker.options].some(option => option.value === classId);
+    if (offered)
+    {
+        picker.value = classId;
+    }
+}
+
 function createSandboxCombat(classId, enemyId)
 {
     const run = createRunState({
@@ -150,13 +172,29 @@ function createSandboxCombat(classId, enemyId)
     return combat;
 }
 
-export function StartSandboxCombat()
+/** Forgets a Test deck, so the next fight tests the edited card again. */
+export function ClearSandboxDeck()
 {
+    pinnedDeckId = null;
+}
+
+/**
+ * Starts the sandbox fight. With options.deckId the player's deck is that Studio deck (and its
+ * class, when the picker offers it) and the edited card is not added to the hand.
+ */
+export function StartSandboxCombat(options = {})
+{
+    if (options.deckId)
+    {
+        pinnedDeckId = options.deckId;
+        pickDeckClass(options.deckId);
+    }
     const classId = document.getElementById(SandboxId.classPicker).value || DEFAULT_CLASS_ID;
     const enemyId = document.getElementById(SandboxId.enemyPicker).value || DEFAULT_ENEMY_ID;
     const activeCard = state.cards.find((card) => card.id === state.selectedCardId)
         || state.cards[0];
-    const liveId = activeCard
+    const testsCard = Boolean(activeCard) && !pinnedDeckId;
+    const liveId = testsCard
         ? LiveCardIdFor(activeCard)
         : null;
     const combat = createSandboxCombat(classId, enemyId);
@@ -176,15 +214,26 @@ export function StartSandboxCombat()
         enemyId,
         appliedScoring: Clone(state.scoring),
         customCardId: liveId,
-        log: [
-            StudioText('sandboxTab.log.started', {
-                classId,
-                enemy: enemyName,
-                card: activeCard?.name || StudioText('sandboxTab.log.noCard'),
-            }),
-        ],
+        log: [startLogLine(classId, enemyName, activeCard)],
     };
     RenderSandbox();
+}
+
+function startLogLine(classId, enemyName, activeCard)
+{
+    if (pinnedDeckId)
+    {
+        return StudioText(logKeys.startedDeck, {
+            classId,
+            enemy: enemyName,
+            deck: resolveStudioDeck(state, pinnedDeckId)?.name,
+        });
+    }
+    return StudioText(logKeys.started, {
+        classId,
+        enemy: enemyName,
+        card: activeCard?.name || StudioText(logKeys.noCard),
+    });
 }
 
 function statusStacks(value)

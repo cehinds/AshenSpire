@@ -78,6 +78,8 @@ import { initCardSelectionUi } from '../cardSelection.js';
 import { initCardEditorDock } from '../cardEditorDock.js';
 import { initDeckListPanel } from '../deckListPanel.js';
 import { initDeckWorkspace } from '../deckWorkspace.js';
+import { StudioSaveFileNames } from '../studioSaveFiles.js';
+import { TestDeckInSandbox } from './cardFeatureEdits.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import { initGalleryZoom } from '../galleryZoom.js';
 import { InitCardTemplatesUi } from '../cardTemplatesUi.js';
@@ -273,6 +275,11 @@ function initDeckWorkspaceUi()
         getGallery: () => StudioUi.activeGallery,
         getPanelElement: () => StudioUi.deckListPanelUi.element,
         selectedCardIds: () => StudioUi.cardSelectionUi.selectedIds(),
+        isDecksUnsaved: () => Boolean(
+            StudioUi.studioSaveUi?.hasUnsavedFile(StudioSaveFileNames.Decks),
+        ),
+        save: SaveStudioFiles,
+        testDeck: TestDeckInSandbox,
         activeDeckId: () => StudioUi.deckListPanelUi?.viewState().deckId,
         openDeck: deckId => StudioUi.deckListPanelUi?.open(deckId),
         onViewStateChange: SaveWorkingContext,

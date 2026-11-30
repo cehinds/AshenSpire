@@ -11,6 +11,8 @@ import {
     resolveStudioDeck,
 } from './deckCatalog.js';
 import { copyDeckList } from './deckListPanel.js';
+import { ConfirmDeckChange } from './deckConfirm.js';
+import { DeckHeader } from './deckHeader.js';
 import { StudioText } from './studioText.js';
 
 const {
@@ -43,6 +45,13 @@ const TextKey = Object.freeze({
     copied: 'gallery.deckWorkspace.copied',
     dropped: 'gallery.deckWorkspace.dropped',
     dropNone: 'gallery.deckWorkspace.dropNone',
+    removeMark: 'gallery.deckWorkspace.removeMark',
+    removeDeckTip: 'gallery.deckWorkspace.removeDeckTip',
+    confirmHeading: 'gallery.deckWorkspace.confirmHeading',
+    confirmNote: 'gallery.deckWorkspace.confirmNote',
+    confirmYes: 'gallery.deckWorkspace.confirmYes',
+    confirmNo: 'gallery.deckWorkspace.confirmNo',
+    deckRemoved: 'gallery.deckWorkspace.deckRemoved',
 });
 const ClassDeckPrefix = 'class:';
 const ElementTag = Object.freeze({
@@ -234,6 +243,7 @@ class DeckWorkspace
     #list;
     #nameInput;
     #dragIds = [];
+    #header;
 
     constructor(ctx)
     {
@@ -248,7 +258,15 @@ class DeckWorkspace
             ElementTag.div,
             classes.host,
         );
-        this.#host.append(this.#list, this.#nameInput);
+        this.#header = new DeckHeader({
+            mutateDeck: (deckId, change) => this.mutateDeck(deckId, change),
+            isUnsaved: ctx.isDecksUnsaved,
+            save: ctx.save,
+            testDeck: ctx.testDeck,
+            toast: ctx.toast,
+            document: this.#document,
+        });
+        this.#host.append(this.#list, this.#nameInput, this.#header.element);
         const afterNode = ctx.getPanelElement().querySelector(workspaceTable.afterSelector);
         afterNode.after(this.#host);
         const panel = ctx.getPanelElement();
@@ -305,7 +323,14 @@ class DeckWorkspace
     {
         this.#pane.classList.toggle(classes.editMode, this.#isActive());
         this.#renderList();
-        this.#paintName(this.#openDeck());
+        const deck = this.#openDeck();
+        this.#paintName(deck);
+        this.#header.refresh(
+            deck?.kind === workspaceTable.allKind
+                ? null
+                : deck,
+            this.#state,
+        );
         this.#paintToggles(this.#toggleDeck());
     }
 
@@ -336,10 +361,9 @@ class DeckWorkspace
         const deck = resolveStudioDeck(this.#state, option.id);
         const row = renderElement(
             this.#document,
-            ElementTag.button,
+            ElementTag.div,
             classes.row,
         );
-        row.type = ElementTag.button;
         row.dataset[data.deckId] = option.id;
         row.classList.toggle(classes.readOnly, Boolean(deck.readOnly));
         row.classList.toggle(classes.current, option.id === this.#ctx.activeDeckId());
@@ -356,10 +380,72 @@ class DeckWorkspace
             classes.rowInfo,
             infoText(this.#state, deck),
         );
-        row.append(name, info);
+        const main = renderElement(
+            this.#document,
+            ElementTag.button,
+            classes.rowMain,
+        );
+        main.type = ElementTag.button;
+        main.append(name, info);
+        row.append(main);
+        if (!deck.readOnly)
+        {
+            row.append(this.#renderRemoveButton(deck));
+        }
         row.addEventListener(DomEventName.click, () => this.open(option.id));
         this.#wireDropTarget(row, () => option.id, true);
         return row;
+    }
+
+    #renderRemoveButton(deck)
+    {
+        const remove = renderElement(
+            this.#document,
+            ElementTag.button,
+            classes.rowRemove,
+            StudioText(TextKey.removeMark),
+        );
+        remove.type = ElementTag.button;
+        const tip = StudioText(
+            TextKey.removeDeckTip,
+            { name: deck.name },
+        );
+        remove.title = tip;
+        remove.setAttribute('aria-label', tip);
+        remove.addEventListener(DomEventName.click, (event) =>
+        {
+            event.stopPropagation();
+            this.#confirmRemoveDeck(deck);
+        });
+        return remove;
+    }
+
+    async #confirmRemoveDeck(deck)
+    {
+        const confirmed = await ConfirmDeckChange(
+            this.#document,
+            {
+                heading: StudioText(TextKey.confirmHeading),
+                note: StudioText(
+                    TextKey.confirmNote,
+                    {
+                        name: deck.name,
+                        count: cardCountText(deck.cardIds.length),
+                    },
+                ),
+                confirmText: StudioText(TextKey.confirmYes),
+                cancelText: StudioText(TextKey.confirmNo),
+            },
+        );
+        if (!confirmed)
+        {
+            return;
+        }
+        this.#commit(this.#state.customDecks.filter(row => row.id !== deck.id));
+        this.#ctx.toast?.(StudioText(
+            TextKey.deckRemoved,
+            { name: deck.name },
+        ));
     }
 
     #rowTip(deck)
@@ -646,7 +732,7 @@ class DeckWorkspace
 }
 
 // ctx: state, pushHistory, saveDraft, syncAllViews, toast, and the page hooks getView,
-// getGallery, getPanelElement, selectedCardIds, activeDeckId and openDeck that
+// getGallery, getPanelElement, selectedCardIds, isDecksUnsaved, save, testDeck, activeDeckId and openDeck that
 // studio/studioUis.js passes.
 export function initDeckWorkspace(ctx)
 {

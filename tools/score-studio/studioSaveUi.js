@@ -294,6 +294,12 @@ class StudioSaveUi
         return this.#controller.status() !== StudioSaveStatus.None;
     }
 
+    /** True when one saved file's content differs from what the Studio holds now. */
+    hasUnsavedFile(name)
+    {
+        return this.#controller.isFileChanged(name);
+    }
+
     // True when the Studio differs from its saved files, even if it matches the game baseline.
     hasUnsavedChanges()
     {
