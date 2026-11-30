@@ -173,3 +173,18 @@ test('BindControls reads a dotted idKey inside the id table', () =>
     ], actions, { ids: { toolbar: { save: fixture.saveId } } });
     assert.equal(save.listeners[0].listener, actions.save);
 });
+
+test('BindControls binds an idListKey row once per listed id, in order', () =>
+{
+    const { save, list } = fakePage();
+    const actions = { refresh: () => null };
+    BindControls([
+        {
+            idListKey: 'filters.changeIds',
+            event: fixture.change,
+            action: 'refresh',
+        },
+    ], actions, { ids: { filters: { changeIds: [fixture.listId, fixture.saveId] } } });
+    assert.equal(list.listeners[0].type, fixture.change);
+    assert.equal(save.listeners[0].listener, actions.refresh);
+});

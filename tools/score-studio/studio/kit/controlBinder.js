@@ -13,6 +13,7 @@ const UNKNOWN_ACTION_PREFIX = 'Score Studio binding names an unknown action: ';
 const MISSING_TARGET_PREFIX = 'Score Studio binding has no element: ';
 const MISSING_EVENT_PREFIX = 'Score Studio binding has no event: ';
 const UNKNOWN_ID_KEY_PREFIX = 'Score Studio binding names an unknown id key: ';
+const UNKNOWN_ID_LIST_PREFIX = 'Score Studio binding names an unknown id list: ';
 const NO_ARGS = Object.freeze([]);
 
 function bindingName(binding)
@@ -33,6 +34,25 @@ function bindingId(binding, options)
         throw new Error(UNKNOWN_ID_KEY_PREFIX + binding.idKey);
     }
     return id;
+}
+
+// idListKey is a dot path to a list of ids in options.ids; the row binds once per id, in order.
+function expandRow(binding, options)
+{
+    const { idListKey, ...row } = binding;
+    if (!idListKey)
+    {
+        return [binding];
+    }
+    const ids = ValueAtPath(options.ids, idListKey);
+    if (!Array.isArray(ids))
+    {
+        throw new Error(UNKNOWN_ID_LIST_PREFIX + idListKey);
+    }
+    return ids.map(id => ({
+        ...row,
+        id,
+    }));
 }
 
 function actionFor(binding, actions)
@@ -110,6 +130,7 @@ function bindOne(binding, actions, options)
 export function BindControls(bindings, actions, options = {})
 {
     const removers = bindings
+        .flatMap(binding => expandRow(binding, options))
         .map(binding => bindOne(binding, actions, options))
         .filter(Boolean);
     return () =>
