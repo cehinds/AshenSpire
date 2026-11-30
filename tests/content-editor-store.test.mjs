@@ -1,11 +1,24 @@
 // The Game content store: saves run one at a time and never lose an edit made while one is pending.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.js';
 import { API_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 
 const PATH = 'games/ashenspire/packs/core/routes.json';
 const INDENT = UI_CONFIG.sizes.jsonIndent;
+const STUDIO_WORDING_URL = new URL(
+    '../tools/score-studio/contentEditor/studioWording.json',
+    import.meta.url,
+);
+const STUDIO_WORDS_FOLDER = 'tools/score-studio/studioText';
+const STUDIO_WORDS_PATH = `${STUDIO_WORDS_FOLDER}/menus.json`;
+const STUDIO_WORDS = {
+    tabs: {
+        content: 'Game content',
+    },
+};
+const EDITED_WORD = 'Game data';
 const ORIGINAL = {
     maxBranches: 1,
 };
@@ -196,4 +209,27 @@ test('a file that fails to parse stays unloaded, so the next Load reads it again
     await assert.rejects(store.Load(PATH), SyntaxError);
     assert.deepEqual(await store.Load(PATH), ORIGINAL);
     assert.equal(api.reads, replies.length);
+});
+
+test('one file opened as plain JSON and through a named codec gets two separate views', async () =>
+{
+    const studioWording = JSON.parse(readFileSync(STUDIO_WORDING_URL, 'utf8'));
+    const codec = studioWording.codec;
+    const api = {
+        ReadFile: async () => asText(STUDIO_WORDS),
+    };
+    const store = new ContentStore(api, INDENT, () => {});
+    const plain = await store.Load(STUDIO_WORDS_PATH);
+    const table = await store.Load(STUDIO_WORDS_PATH, codec);
+    assert.deepEqual(plain, STUDIO_WORDS);
+    assert.ok(Array.isArray(table.rows));
+    assert.equal(store.Root(STUDIO_WORDS_PATH), plain);
+    assert.equal(await store.Load(STUDIO_WORDS_PATH, codec), table);
+    assert.deepEqual(store.FolderValues(STUDIO_WORDS_FOLDER), [plain]);
+    store.MarkChanged(STUDIO_WORDS_PATH, codec);
+    assert.deepEqual(store.DirtyPaths(), []);
+    table.rows[0][table.columns.indexOf(codec.columns.value)] = EDITED_WORD;
+    store.MarkChanged(STUDIO_WORDS_PATH, codec);
+    assert.deepEqual(store.DirtyPaths(), [STUDIO_WORDS_PATH]);
+    assert.deepEqual(plain, STUDIO_WORDS);
 });

@@ -169,7 +169,7 @@ export class WordingSection
     // The table as last read from or saved to disk, to tell edited cells from loaded ones.
     BaseTable()
     {
-        const opened = this.files.map((file) => this.store.File(file));
+        const opened = this.files.map((file) => this.store.File(file, this.wording.codec));
         const savedTexts = opened.map((file) => file.text);
         if (!sameTexts(this.baseTexts, savedTexts))
         {
@@ -265,7 +265,7 @@ export class WordingSection
             form,
             text,
         );
-        this.store.MarkChanged(this.fileOf.get(this.selectedId));
+        this.store.MarkChanged(this.fileOf.get(this.selectedId), this.wording.codec);
         this.flagged = this.FlaggedIds();
         this.form.Refresh();
         this.RenderList();

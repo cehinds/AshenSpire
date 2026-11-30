@@ -2,6 +2,18 @@
 import { OpenFileStore } from './openFileStore.js';
 
 const FOLDER_SEPARATOR = '/';
+const KEY_JOIN = '|';
+
+// A file opened through a named codec is its own open file, apart from its plain JSON view.
+function storeKey(path, codecConfig)
+{
+    return codecConfig
+        ? [
+            path,
+            JSON.stringify(codecConfig),
+        ].join(KEY_JOIN)
+        : path;
+}
 
 export class ContentStore
 {
@@ -18,13 +30,14 @@ export class ContentStore
         this.files = new Map();
     }
 
-    // The first open of a path fixes its codec; `codecConfig` is a section's named codec.
+    // One open file per path and codec; `codecConfig` is a section's named codec.
     File(path, codecConfig = null)
     {
-        if (!this.files.has(path))
+        const key = storeKey(path, codecConfig);
+        if (!this.files.has(key))
         {
             this.files.set(
-                path,
+                key,
                 new OpenFileStore(
                     path,
                     this.api,
@@ -34,7 +47,7 @@ export class ContentStore
                 ),
             );
         }
-        return this.files.get(path);
+        return this.files.get(key);
     }
 
     Load(path, codecConfig = null)
@@ -63,15 +76,21 @@ export class ContentStore
     NewNamesIn(folder)
     {
         const prefix = `${folder}${FOLDER_SEPARATOR}`;
-        return this.LoadedFiles()
+        return this.PlainFiles()
             .filter((file) => file.isNew && file.path.startsWith(prefix))
             .map((file) => file.path.slice(prefix.length))
             .filter((name) => !name.includes(FOLDER_SEPARATOR));
     }
 
-    MarkChanged(path)
+    MarkChanged(path, codecConfig = null)
     {
-        this.files.get(path).MarkChanged();
+        this.files.get(storeKey(path, codecConfig)).MarkChanged();
+    }
+
+    // Files opened as plain JSON (or CSV), the views folder lists and options read.
+    PlainFiles()
+    {
+        return this.LoadedFiles().filter((file) => this.files.get(file.path) === file);
     }
 
     LoadedFiles()
@@ -83,7 +102,7 @@ export class ContentStore
     FolderValues(folder)
     {
         const start = `${folder}${FOLDER_SEPARATOR}`;
-        return this.LoadedFiles()
+        return this.PlainFiles()
             .filter((file) => file.path.startsWith(start))
             .sort((first, second) => first.path.localeCompare(second.path))
             .map((file) => file.value);
@@ -91,9 +110,10 @@ export class ContentStore
 
     DirtyPaths()
     {
-        return this.LoadedFiles()
+        const paths = this.LoadedFiles()
             .filter((file) => file.dirty)
             .map((file) => file.path);
+        return [...new Set(paths)];
     }
 
     /** Saves every changed file through its queue: { saved, refused } with plain messages. */
@@ -120,9 +140,12 @@ export class ContentStore
     {
         const files = this.LoadedFiles().filter((file) => file.dirty);
         const onDisk = files.filter((file) => !file.isNew);
-        for (const file of files.filter((candidate) => candidate.isNew))
+        for (const [key, file] of this.files)
         {
-            this.files.delete(file.path);
+            if (file.isNew && file.dirty)
+            {
+                this.files.delete(key);
+            }
         }
         await Promise.all(onDisk.map((file) => file.Revert()));
         this.onChange();
