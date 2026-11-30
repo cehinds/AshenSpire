@@ -4,5 +4,6 @@
   "otherPath": "content/source/statuses.json",
   "draftText": "{\"v\":2}",
   "baseTextOfDraft": "{\"v\":1}",
-  "storeBaseText": "{\"v\":9}"
+  "storeBaseText": "{\"v\":9}",
+  "diskNow": "{\"v\":3}"
 }

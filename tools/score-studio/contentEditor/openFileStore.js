@@ -147,6 +147,10 @@ export class OpenFileStore
         revision,
     )
     {
+        if (error.keepsDraft)
+        {
+            return { saved: false, refused: error.message };
+        }
         if (!error.stale)
         {
             throw error;

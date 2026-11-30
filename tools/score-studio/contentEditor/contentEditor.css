@@ -447,3 +447,7 @@ body.studio-body #studio-customization-pane .ce-form-pane { display: flex; flex-
 body.studio-body #studio-customization-pane .ce-impact { order: 9; width: auto; margin: var(--studio-gap-2); }
 body.studio-body #studio-customization-pane .ce-form-row { flex-direction: column; align-items: stretch; }
 body.studio-body #studio-customization-pane .ce-used { position: static; width: auto; }
+
+.ce-conflict-dialog { max-width: min(520px, 94vw); border: 1px solid var(--st-border); border-radius: var(--studio-radius, 6px); background: var(--st-surface); color: var(--st-text); padding: 12px; }
+.ce-conflict-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+.ce-conflict-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
