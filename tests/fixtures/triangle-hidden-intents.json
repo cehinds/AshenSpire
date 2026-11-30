@@ -11,11 +11,10 @@
     "kind": "attack",
     "damage": 8,
     "charging": {
-      "turnsLeft": 1,
-      "block": 5
+      "turnsLeft": 1
     }
   },
-  "followUpIcon": "prepare",
+  "followUpIcon": "cast",
   "hiddenReads": [
     {
       "visibility": "clue",
