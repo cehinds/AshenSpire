@@ -15211,7 +15211,8 @@
       "tests": {
         "the root index links each published channel Studio and names the missing ones": true,
         "a channel page links its own Studio from one folder down": true,
-        "the Studio redirect page opens its target": true
+        "the Studio redirect page opens its target": true,
+        "each channel Studio keeps its own draft, and the root Studio keeps the bare key": true
       }
     },
     "tests/pages-sw.test.mjs": {

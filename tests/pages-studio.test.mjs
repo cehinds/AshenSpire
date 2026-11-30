@@ -3,7 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { branchIndex, rootIndex } from '../tools/pages-site.mjs';
+import { DraftScope } from '../tools/score-studio/studio/draftScope.js';
+import draftConfig from '../tools/score-studio/studio/draft.json' with { type: 'json' };
 import {
+  StudioFolder,
   StudioHref,
   StudioLinkText,
   StudioMissingText,
@@ -56,4 +59,14 @@ test('the Studio redirect page opens its target', () =>
   const page = StudioRedirectPage(channel, target, plainEscape);
   assert.ok(page.includes(`url=${target}`));
   assert.ok(page.includes(`location.replace(${JSON.stringify(target)})`));
+});
+
+test('each channel Studio keeps its own draft, and the root Studio keeps the bare key', () =>
+{
+  const entry = draftConfig.entryPath;
+  const dev = DraftScope(`/AshenSpire/${StudioFolder('dev')}/${entry}`, entry);
+  const main = DraftScope(`/AshenSpire/${StudioFolder('main')}/${entry}`, entry);
+  assert.notEqual(dev, main);
+  assert.equal(DraftScope(`/${entry}`, entry), '');
+  assert.equal(DraftScope(`/${entry}index.html`, entry), '');
 });
