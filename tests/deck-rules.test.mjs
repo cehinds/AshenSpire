@@ -4,7 +4,6 @@
 // ordered draw (solo, co-op and a saved fight).
 //   node --test tests/deck-rules.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { contentBundle } from '../src/content/index.js';
 import { deckRules as DECK_RULES } from '../src/content/deckRules.js';
@@ -23,6 +22,7 @@ import { drawCards } from '../src/engine/actions.js';
 import { serializeCombatSnapshot, restoreCombatSnapshot } from '../src/engine/combatSnapshot.js';
 import { createSaveManager, createMemoryStorage, RUN_KEY } from '../src/engine/save.js';
 import { withWeaponRack } from './withWeaponRack.mjs';
+import { SaveFixtureBytes } from './helpers/saveFixtures.mjs';
 
 const REG = createRegistries(withWeaponRack(contentBundle));
 const ENEMY = contentBundle.enemies[0].id;
@@ -288,9 +288,8 @@ test('a saved fight keeps the rule it started with; a snapshot without it resume
 
 test(`the sideboard rides the save: a fresh run carries it, and schema 10 loads with an empty one (schema ${RUN_SCHEMA_VERSION})`, () => {
   assert.deepEqual(freshRun().sideboard, []);
-  const corpus = JSON.parse(readFileSync(new URL('./fixtures/run-save-schema-versions.json', import.meta.url), 'utf8'));
   const storage = createMemoryStorage();
-  storage.setItem(RUN_KEY, corpus.versions['10'].bytes);
+  storage.setItem(RUN_KEY, SaveFixtureBytes('10'));
   const run = createSaveManager(storage).loadRun(REG);
   assert.ok(run, 'the schema-10 save loads');
   assert.deepEqual(run.sideboard, []);
