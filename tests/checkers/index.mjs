@@ -12,6 +12,7 @@ import { Check as rewardsRespectPools } from './rewardsRespectPools.mjs';
 import { Check as settingsDefaultsMatchJson } from './settingsDefaultsMatchJson.mjs';
 import { Check as startingDecksMatchJson } from './startingDecksMatchJson.mjs';
 import { Check as statusesMatchJson } from './statusesMatchJson.mjs';
+import { Check as studioCostsMatchFight } from './studioCostsMatchFight.mjs';
 import { Check as textKeysResolve } from './textKeysResolve.mjs';
 import { Check as toolsIndexed } from './toolsIndexed.mjs';
 
@@ -27,6 +28,7 @@ export const Checkers = Object.freeze({
   settingsDefaultsMatchJson,
   startingDecksMatchJson,
   statusesMatchJson,
+  studioCostsMatchFight,
   textKeysResolve,
   toolsIndexed,
 });

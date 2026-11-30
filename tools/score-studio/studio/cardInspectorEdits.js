@@ -16,6 +16,7 @@ import {
     SetCardTarget,
 } from './cardModel.js';
 import { TextFromEffects } from './effectText.js';
+import { PinStudioMana, PinStudioStamina } from './chargedCosts.js';
 import { StudioText } from '../studioText.js';
 import { fitCardFace } from '../../../src/ui/components/card.js';
 import {
@@ -55,15 +56,8 @@ function setHpCost(def, amount)
 }
 
 const CostSetters = Object.freeze({
-    stamina: (def, amount) =>
-    {
-        def.staminaCost = amount;
-        def.cost = amount;
-    },
-    mana: (def, amount) =>
-    {
-        def.manaCost = amount;
-    },
+    stamina: (def, amount) => PinStudioStamina(def, amount, shownCosts()),
+    mana: (def, amount) => PinStudioMana(def, amount, shownCosts()),
     hpCost: setHpCost,
 });
 
@@ -84,6 +78,15 @@ const SelectEdits = Object.freeze({
 function nonNegative(input)
 {
     return Math.max(0, Number(input.value) || 0);
+}
+
+// The SP and MP fields show the charged price, so the side not being edited keeps what it shows.
+function shownCosts()
+{
+    return {
+        stamina: nonNegative(ById(FieldId.stamina)),
+        mana: nonNegative(ById(FieldId.mana)),
+    };
 }
 
 function isZeroHpCost(effect)
