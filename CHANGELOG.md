@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
+- **Control and build-up fade by their rules** ([#3187](https://github.com/cehinds/AshenSpire/pull/3187), `0.7.5.343`). How Chill, Shock, Silenced, Bleed and the other control and build-up statuses fade now comes from their rules in Score Studio. Play is unchanged.
 - **Defense fades by its rules** ([#3186](https://github.com/cehinds/AshenSpire/pull/3186), `0.7.5.343`). How Ward, Barrier and Staggered fade now comes from their rules in Score Studio. Play is unchanged.
 - **Damage over time follows its rules** ([#3169](https://github.com/cehinds/AshenSpire/pull/3169), `0.7.5.343`). Burn, Venom, Crimson Blight, Necrotic Blight and Regen now do what their rules in Score Studio say. Play is unchanged.
 - **Feature rules can run the game** ([#3165](https://github.com/cehinds/AshenSpire/pull/3165), `0.7.5.343`). A feature's rule steps can now set what its status does in a fight, family by family. Every family is still off, so nothing plays differently.
