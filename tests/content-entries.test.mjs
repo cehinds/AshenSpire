@@ -10,6 +10,7 @@ import { REPO_ROOT } from '../tools/owner/ownerSteps.mjs';
 import { EDITOR_CONFIG } from './helpers/content-editor-config.mjs';
 
 const SECTIONS = ResolveSections(EDITOR_CONFIG).filter((section) => !section.kind);
+const NO_KEY_PREFIX = '';
 
 function memoryStore(file)
 {
@@ -58,15 +59,22 @@ test('an entry of an object-keyed section reads and writes the item under its ow
         const loaded = await LoadEntries(section, EDITOR_CONFIG.fieldSets, store);
         const group = section.entries.find((candidate) => candidate.each);
         const container = LookUpPath(store.root, group.each).value;
-        const entries = loaded.filter((entry) => Object.hasOwn(container, entry.key));
+        const prefix = group.keyPrefix ?? NO_KEY_PREFIX;
+        const itemKeyOf = (entry) => entry.key.slice(prefix.length);
+        const entries = loaded.filter((entry) =>
+        {
+            const ownsKey = entry.key.startsWith(prefix);
+            return ownsKey && Object.hasOwn(container, itemKeyOf(entry));
+        });
         for (const entry of entries)
         {
-            assert.equal(entry.Read(), container[entry.key], `${section.id}: ${entry.key}`);
+            assert.equal(entry.Read(), container[itemKeyOf(entry)], `${section.id}: ${entry.key}`);
         }
         const [first] = entries;
         const replacement = structuredClone(first.Read());
         first.Write(replacement);
-        assert.equal(container[first.key], replacement, `${section.id}: write ${first.key}`);
+        const written = container[itemKeyOf(first)];
+        assert.equal(written, replacement, `${section.id}: write ${first.key}`);
         assert.equal(store.changed, 1, section.id);
     }
 });

@@ -2,7 +2,7 @@
 // Split out of validate.js's collectContentProblems: same errors, same order. `ctx` carries the
 // cross-reference data earlier sections built (and the data this one hands on).
 
-import { handRulesDefaults } from '../../content/handRules.js';
+import { balance } from '../../content/balance.js';
 import { deckRules as shippedDeckRules } from '../../content/deckRules.js';
 import { shops as shippedShops } from '../../content/shops.js';
 import { shopsTableProblems, masterTableProblems } from '../shopKinds.js';
@@ -11,6 +11,8 @@ import { REST_MANA_MODES } from '../locations.js';
 import { presetGearProblems } from '../attributes.js';
 import { normalizeSmithingRules } from '../smithingRules.js';
 import { deckRulesTableProblems } from './deckRulesTable.js';
+
+const handRulesDefaults = balance.handRules;
 
 export function balanceRowProblems(b, err, ctx) {
   const flaskCapacity = b.balance && b.balance.flaskCapacity;
@@ -107,7 +109,7 @@ export function balanceRowProblems(b, err, ctx) {
     if (b.balance.combatRatings !== undefined && b.balance.combatRatings !== null && typeof b.balance.combatRatings === 'object') {
       if (b.balance.combatRatings.multiplier !== undefined) err('balance.combatRatings.multiplier', 'was retired in derived-stat ruleset 7: each rating is a derivedStatRules row whose weights are the whole formula');
     }
-    // The hand's shipped behaviour options (content/handRules.js) are the
+    // The hand's shipped behaviour options (balanceHandRules.json) are the
     // other place a count could creep back; a bundle may carry its own too.
     // #1294's per-class opening hand (`startingByClass`) is the openingHand
     // row's per-class form (`byClass`) since ruleset 7.
