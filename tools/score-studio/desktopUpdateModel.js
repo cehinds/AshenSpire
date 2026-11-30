@@ -22,6 +22,7 @@ export const Kind = Object.freeze(
     {
         snapshot: 'snapshot',
         installer: 'installer',
+        reload: 'reload',
     },
 );
 export const EventType = Object.freeze(
@@ -43,6 +44,7 @@ export const Action = Object.freeze(
         later: 'later',
         cancel: 'cancel',
         close: 'close',
+        reload: 'reload',
     },
 );
 const CheckStatus = Object.freeze(
@@ -50,6 +52,7 @@ const CheckStatus = Object.freeze(
         current: 'current',
         available: 'available',
         shellRequired: 'shell-required',
+        reloadAvailable: 'reload-available',
     },
 );
 const StageStatus = Object.freeze(
@@ -107,6 +110,10 @@ function checkedState(state, result)
     if (result?.status === CheckStatus.available)
     {
         return { ...state, phase: Phase.offer, kind: Kind.snapshot, latest };
+    }
+    if (result?.status === CheckStatus.reloadAvailable)
+    {
+        return { ...state, phase: Phase.offer, kind: Kind.reload, latest };
     }
     if (result?.status === CheckStatus.shellRequired)
     {
@@ -254,13 +261,11 @@ export function DownloadDetail(state)
 
 export function InstalledLine(info)
 {
-    return StudioText(
-        'desktopUpdate.installed',
-        {
-            version: info?.version ?? '',
-            channel: info?.installedChannel || info?.channel || '',
-        },
-    );
+    const channel = info?.installedChannel || info?.channel || '';
+    const key = channel
+        ? 'desktopUpdate.installed'
+        : 'desktopUpdate.installedNoChannel';
+    return StudioText(key, { version: info?.version ?? '', channel });
 }
 
 function keptText(kept)
@@ -309,21 +314,21 @@ export function UpdateView(state, info)
         : { heading: '', lines: [], actions: [] };
 }
 
+const OFFERS = Object.freeze(
+    {
+        [Kind.snapshot]: { key: 'desktopUpdate.available', action: Action.update },
+        [Kind.installer]: { key: 'desktopUpdate.installerNeeded', action: Action.download },
+        [Kind.reload]: { key: 'desktopUpdate.reloadAvailable', action: Action.reload },
+    },
+);
+
 function offerView(state, info, channel, version)
 {
-    const isInstaller = state.kind === Kind.installer;
-    const offerText = isInstaller
-        ? StudioText('desktopUpdate.installerNeeded', { version })
-        : StudioText('desktopUpdate.available', { version, channel });
+    const offer = OFFERS[state.kind];
     return {
         heading: StudioText('desktopUpdate.heading'),
-        lines: [InstalledLine(info), offerText],
-        actions: [
-            Action.cancel,
-            isInstaller
-                ? Action.download
-                : Action.update,
-        ],
+        lines: [InstalledLine(info), StudioText(offer.key, { version, channel })],
+        actions: [Action.cancel, offer.action],
     };
 }
 

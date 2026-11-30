@@ -99,7 +99,24 @@
         "elementId": "toggle-autosave",
         "labelKey": "advancedSettings.rows.autoSave.label",
         "hintKey": "advancedSettings.rows.autoSave.hint"
+      },
+      {
+        "id": "draftStatus",
+        "scope": "studio",
+        "type": "readout",
+        "elementId": "draft-status",
+        "labelKey": "advancedSettings.rows.draftStatus.label",
+        "hintKey": "advancedSettings.rows.draftStatus.hint"
       }
     ]
+  },
+  "web": {
+    "$note": "The browser build's own version and update check: it reads buildordinal.json beside the page (same origin) and compares what is published now with what this page loaded.",
+    "versionFile": "buildordinal.json",
+    "releaseField": "release",
+    "ordinalField": "ordinal",
+    "versionSeparator": ".",
+    "channelPattern": "/(dev|test|release|main)/score-studio/",
+    "$note_channelPattern": "The channel folder of a published Studio; must list every channel in tools/pages-studio.json."
   }
 }

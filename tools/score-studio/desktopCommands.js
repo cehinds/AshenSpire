@@ -70,10 +70,9 @@ async function copyEdits(adapter, toast)
         : result?.message || StudioText('desktopMenu.copyFailed'));
 }
 
-function desktopActions(adapter, toast, updateModal)
+function desktopActions(adapter, toast)
 {
     return {
-        desktopCheckUpdate: () => guarded(toast, () => updateModal.open()),
         desktopChannel: (entry, value) =>
             guarded(toast, async () => adapter.setChannel(value)),
         desktopMode: (entry, value) => guarded(toast, () => changeMode(adapter, toast, value)),
@@ -90,17 +89,22 @@ function desktopActions(adapter, toast, updateModal)
 }
 
 /**
- * The action table for the menu: Advanced settings everywhere, the desktop actions only when
- * `adapter` (the bridge) exists. Each action is called with its table entry and a choice value.
+ * The action table for the menu: Advanced settings and the update check everywhere (the check
+ * runs over `updateAdapter`, the bridge in the app and the page's own check on the web), the
+ * other desktop actions only when `adapter` (the bridge) exists. Each action is called with its
+ * table entry and a choice value.
  */
-export function CreateDesktopActions({ adapter, toast })
+export function CreateDesktopActions({ adapter, updateAdapter, toast })
 {
     const advanced = CreateAdvancedSettings({ adapter, toast });
-    const actions = { advancedSettings: () => advanced.open() };
+    const updateModal = CreateUpdateModal({ adapter: updateAdapter, toast });
+    const actions = {
+        advancedSettings: () => advanced.open(),
+        checkUpdate: () => guarded(toast, () => updateModal.open()),
+    };
     if (!adapter)
     {
         return Object.freeze(actions);
     }
-    const updateModal = CreateUpdateModal({ adapter, toast });
-    return Object.freeze({ ...actions, ...desktopActions(adapter, toast, updateModal) });
+    return Object.freeze({ ...actions, ...desktopActions(adapter, toast) });
 }

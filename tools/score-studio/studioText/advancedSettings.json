@@ -49,6 +49,11 @@
       "$note": "The row's label, hover hint and button word.",
       "label": "Auto-save draft",
       "hint": "Keep an unsaved draft in this browser as you edit."
+    },
+    "draftStatus": {
+      "$note": "The row's label and hover hint.",
+      "label": "Draft status",
+      "hint": "The save status the header pill shows in the browser."
     }
   }
 }

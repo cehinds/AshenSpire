@@ -67,6 +67,12 @@ function toggleRow(row)
     return createRow(row, [box]);
 }
 
+function readoutRow(row)
+{
+    const text = CreateElement('span', CssClass.path, pageControl(row)?.textContent ?? '');
+    return createRow(row, [text]);
+}
+
 function textRow(row)
 {
     const control = pageControl(row);
@@ -179,6 +185,7 @@ export function CreateAdvancedSettings({ adapter, toast })
         [RowType.path]: pathRow,
         [RowType.toggle]: toggleRow,
         [RowType.text]: textRow,
+        [RowType.readout]: readoutRow,
     };
 
     function render()

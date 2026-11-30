@@ -41,6 +41,10 @@
     "restart": "Restart now",
     "later": "Later",
     "cancel": "Cancel",
-    "close": "Close"
-  }
+    "close": "Close",
+    "reload": "Reload"
+  },
+  "installedNoChannel": "Loaded: v{version}",
+  "reloadAvailable": "Version {version} is available. Reload to get it.",
+  "webFailed": "The published version could not be read."
 }

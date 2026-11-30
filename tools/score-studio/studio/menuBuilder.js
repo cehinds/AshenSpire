@@ -26,6 +26,8 @@ import {
 } from '../desktopBridge.js';
 import { CreateDesktopActions } from '../desktopCommands.js';
 import { ConnectNativeMenu } from '../nativeMenuLink.js';
+import { CreateWebUpdateAdapter, LoadPageVersion } from '../studioVersion.js';
+import { WatchDocumentTitle } from '../documentTitle.js';
 
 const GROUP_LABEL_CLASS = 'studio-menu-group-label';
 const MOVED_BUTTON_CLASSES = Object.freeze([
@@ -258,7 +260,27 @@ function addLink(panel, entry)
     panel.append(link);
 }
 
+// The Help menu's version line: filled in once the page knows its version.
+let versionLine = null;
+
+function addInfo(panel, entry)
+{
+    versionLine = MenuItemButton(entry.id, StudioText(entry.unknownKey));
+    versionLine.disabled = true;
+    versionLine.dataset.labelKey = entry.labelKey;
+    panel.append(versionLine);
+}
+
+function showVersion(version)
+{
+    if (versionLine && version)
+    {
+        versionLine.textContent = StudioText(versionLine.dataset.labelKey, { version });
+    }
+}
+
 const EntryBuilders = Object.freeze({
+    info: addInfo,
     command: addCommand,
     move: moveIntoMenu,
     moveLabel: moveLabelIntoMenu,
@@ -267,10 +289,14 @@ const EntryBuilders = Object.freeze({
     link: addLink,
 });
 
-// desktopOnly menus and entries belong to the desktop app's native menu.
+// desktopOnly menus and entries belong to the desktop app's native menu; an entry that needs
+// the bridge shows only where the bridge exists.
+let hasBridge = false;
+
 function isInPageEntry(entry)
 {
-    return !entry.desktopOnly;
+    const needsBridge = entry.requires === nativeCommands.bridgeRequirement;
+    return !entry.desktopOnly && (hasBridge || !needsBridge);
 }
 
 function buildMenu(menu)
@@ -359,6 +385,16 @@ function entryNode(entry)
     return movedNode(entry) ?? document.getElementById(entryId(entry));
 }
 
+// The web check needs the version this page loaded with, so it waits for the same promise.
+function lazyWebAdapter(pageVersion)
+{
+    const ready = pageVersion.then(version => CreateWebUpdateAdapter({ pageVersion: version }));
+    return {
+        getInfo: async () => (await ready).getInfo(),
+        checkForUpdate: async () => (await ready).checkForUpdate(),
+    };
+}
+
 /** Writes the game's Studio files. When the Save lands, the templates it sent become saved. */
 export function SaveGameFiles()
 {
@@ -387,7 +423,21 @@ export function BuildStudioMenubar()
     const adapter = bridge
         ? CreateDesktopAdapter(bridge)
         : null;
-    desktopActions = CreateDesktopActions({ adapter, toast: Toast });
+    hasBridge = Boolean(adapter);
+    const pageVersion = adapter
+        ? adapter.getInfo().then(info => info.version)
+        : LoadPageVersion();
+    pageVersion.then(showVersion);
+    pageVersion.then(version => WatchDocumentTitle(
+        { labelId: nativeCommands.projectLabelId, version },
+    ));
+    desktopActions = CreateDesktopActions(
+        {
+            adapter,
+            updateAdapter: adapter ?? lazyWebAdapter(pageVersion),
+            toast: Toast,
+        },
+    );
     for (const menu of menuTable.menus.filter(isInPageEntry))
     {
         buildMenu(menu);
@@ -400,6 +450,7 @@ export function BuildStudioMenubar()
             run: RunMenuCommand,
             isKnown: IsMenuCommand,
             menubar: document.getElementById(menuTable.menubarId),
+            labelId: nativeCommands.projectLabelId,
             state: {
                 settings: nativeCommands,
                 refresh: RefreshCommandStates,

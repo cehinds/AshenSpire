@@ -22,6 +22,7 @@ const PRIMARY_ACTIONS = Object.freeze(
         Action.download,
         Action.run,
         Action.restart,
+        Action.reload,
     ],
 );
 const CssClass = Object.freeze(
@@ -198,6 +199,7 @@ export function CreateUpdateModal({ adapter, toast })
         [Action.download]: startInstall,
         [Action.restart]: restart,
         [Action.run]: runInstaller,
+        [Action.reload]: () => window.location.reload(),
         [Action.later]: () => dialog.close(),
         [Action.cancel]: () => dialog.close(),
         [Action.close]: () => dialog.close(),

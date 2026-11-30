@@ -13,7 +13,7 @@
   "openWorkspace": "Open workspace folder",
   "openRepo": "Open repo folder",
   "checkUpdate": "Check for updates…",
-  "version": "Score Studio v{version} ({channel})",
+  "version": "Score Studio v{version}",
   "versionUnknown": "Score Studio",
   "confirm": {
     "$note": "Asked in a modal before Copy edits to repo.",

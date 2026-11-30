@@ -2,7 +2,7 @@
   "$note": "Score Studio's menu bar as data, read by studio/menuBuilder.js and studio/menus.js. Each menu lists its entries in order: command (a new button running a named action), move (a page button moved in and relabelled), moveLabel (a file input's label moved in), group (a heading), submenu (a nested menu moved in) and link. Labels are Studio text keys (studioText/*.json); an action names a function in menuBuilder.js and carries its own ids. desktopOnly entries and menus are skipped by the in-page bar and read only by the desktop app's native menu (desktop/studio/lib/nativeMenu.js), which builds from this same table; hiddenToolbarSelector is the old toolbar the menus replace.",
   "menubarId": "studio-menubar",
   "nativeCommands": {
-    "$note": "How the desktop app's native menu names entries: a choice item's id is the entry id, the separator and the value; actionKinds are the entry kinds that need an action. stateReportDelayMs, stateReportEvents and stateAttributes say when the page reports each entry's hidden and disabled flags to the native menu.",
+    "$note": "How the desktop app's native menu names entries: a choice item's id is the entry id, the separator and the value; actionKinds are the entry kinds that need an action. stateReportDelayMs, stateReportEvents and stateAttributes say when the page reports each entry's hidden and disabled flags to the native menu. An entry with requires: bridgeRequirement shows only where the desktop bridge exists; the in-page bar skips it on the web. projectLabelId is the header's project name, which the desktop app shows in its window title.",
     "choiceSeparator": ":",
     "actionKinds": [
       "command",
@@ -17,7 +17,9 @@
     "stateAttributes": [
       "hidden",
       "disabled"
-    ]
+    ],
+    "bridgeRequirement": "bridge",
+    "projectLabelId": "studio-project-name"
   },
   "menus": [
     {
@@ -601,7 +603,7 @@
           "labelKey": "desktopMenu.channel",
           "source": "channels",
           "action": "desktopChannel",
-          "desktopOnly": true
+          "requires": "bridge"
         },
         {
           "kind": "choices",
@@ -610,7 +612,7 @@
           "source": "modes",
           "labelKeyPrefix": "advancedSettings.modes.",
           "action": "desktopMode",
-          "desktopOnly": true
+          "requires": "bridge"
         },
         {
           "kind": "separator",
@@ -621,14 +623,14 @@
           "id": "desktop-link-repo",
           "labelKey": "desktopMenu.linkRepo",
           "action": "desktopLinkRepo",
-          "desktopOnly": true
+          "requires": "bridge"
         },
         {
           "kind": "command",
           "id": "desktop-copy-edits",
           "labelKey": "desktopMenu.copyEdits",
           "action": "desktopCopyEdits",
-          "desktopOnly": true
+          "requires": "bridge"
         },
         {
           "kind": "separator",
@@ -640,7 +642,7 @@
           "labelKey": "desktopMenu.openWorkspace",
           "action": "desktopOpenFolder",
           "folder": "workspace",
-          "desktopOnly": true
+          "requires": "bridge"
         },
         {
           "kind": "command",
@@ -648,7 +650,7 @@
           "labelKey": "desktopMenu.openRepo",
           "action": "desktopOpenFolder",
           "folder": "repo",
-          "desktopOnly": true
+          "requires": "bridge"
         }
       ]
     },
@@ -677,14 +679,13 @@
     },
     {
       "id": "help",
+      "panelId": "studio-help-menu",
       "headingKey": "desktopMenu.menus.help",
-      "desktopOnly": true,
-      "$note": "Help: the installed version and the update check.",
+      "$note": "Help: the build version and the update check; they work on the web and in the desktop app.",
       "entries": [
         {
           "kind": "info",
           "labelKey": "desktopMenu.version",
-          "desktopOnly": true,
           "id": "desktop-version",
           "unknownKey": "desktopMenu.versionUnknown"
         },
@@ -696,8 +697,7 @@
           "kind": "command",
           "id": "desktop-check-update",
           "labelKey": "desktopMenu.checkUpdate",
-          "action": "desktopCheckUpdate",
-          "desktopOnly": true
+          "action": "checkUpdate"
         }
       ]
     }

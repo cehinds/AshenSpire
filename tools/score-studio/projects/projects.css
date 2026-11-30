@@ -1,5 +1,6 @@
 body.studio-body .studio-project-name {
-  max-width: 180px;
+  grid-area: name;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -32,9 +33,6 @@ body.studio-body .project-row:focus-visible { border-color: var(--st-border); ba
 body.studio-body .project-row.is-current .project-row-name { font-weight: 700; }
 body.studio-body .project-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.studio-body .project-row-meta { color: var(--st-muted); font-size: 12px; white-space: nowrap; text-align: right; }
-@media (max-width: 900px) {
-  body.studio-body .studio-project-name { display: none; }
-}
 body.studio-body .project-field input[type="text"] {
   width: 100%;
   min-width: 0;

@@ -16,6 +16,7 @@ export const RowType = Object.freeze(
         path: 'path',
         toggle: 'toggle',
         text: 'text',
+        readout: 'readout',
     },
 );
 const OPTION_SOURCES = Object.freeze(

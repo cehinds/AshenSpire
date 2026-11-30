@@ -1,19 +1,22 @@
 {
   "$note": "Words of Score Studio's top bar: the menu bar, workspace tabs, toolbar actions, More menu and art banner. index.html names a key with data-text (text), data-text-end (trailing text) or data-text-title, data-text-aria-label, data-text-placeholder, data-text-value (attributes).",
   "topbar": {
-    "$note": "The draft pill before the first save status, and the tool's name.",
+    "$note": "The draft pill before the first save status, the tool's name and the browser tab title (with the project name when one is open).",
     "draftLoading": "Loading…",
-    "title": "Score Studio"
+    "title": "Score Studio",
+    "documentTitle": "AshenSpire - Score Studio (v{version})",
+    "documentTitleProject": "AshenSpire - Score Studio (v{version}) - {project}"
   },
   "menubar": {
-    "$note": "The six menu headings; each one's panel is labelled with the same word.",
+    "$note": "The seven menu headings; each one's panel is labelled with the same word.",
     "label": "Studio commands",
     "file": "File",
     "edit": "Edit",
     "view": "View",
     "tools": "Tools",
     "git": "Git",
-    "test": "Test"
+    "test": "Test",
+    "help": "Help"
   },
   "tabs": {
     "$note": "Workspace tabs. Long names show on wide screens, short ones on narrow screens.",
