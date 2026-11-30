@@ -17497,7 +17497,8 @@
         "BindControls throws on an unknown action or a missing element": true,
         "BindControls resolves an idKey through the module id table": true,
         "BindControls reads a dotted idKey inside the id table": true,
-        "BindControls binds an idListKey row once per listed id, in order": true
+        "BindControls binds an idListKey row once per listed id, in order": true,
+        "BindControls binds a selectorAll row to every match, and throws when none match": true
       }
     },
     "tests/score-studio-deck-catalog.test.mjs": {

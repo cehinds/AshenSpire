@@ -188,3 +188,20 @@ test('BindControls binds an idListKey row once per listed id, in order', () =>
     assert.equal(list.listeners[0].type, fixture.change);
     assert.equal(save.listeners[0].listener, actions.refresh);
 });
+
+test('BindControls binds a selectorAll row to every match, and throws when none match', () =>
+{
+    const { save, list } = fakePage();
+    globalThis.document.querySelectorAll = () => [save, list];
+    const actions = { pick: () => null };
+    const row = {
+        selectorAll: fixture.rowSelector,
+        event: fixture.click,
+        action: 'pick',
+    };
+    BindControls([row], actions);
+    assert.equal(save.listeners[0].listener, actions.pick);
+    assert.equal(list.listeners[0].listener, actions.pick);
+    globalThis.document.querySelectorAll = () => [];
+    assert.throws(() => BindControls([row], actions), /matches no element/);
+});

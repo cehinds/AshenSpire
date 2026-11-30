@@ -6,6 +6,7 @@ import {
     MaybeById,
     On,
     Query,
+    QueryAll,
 } from './dom.js';
 import { ValueAtPath } from '../../../../src/model/valuePath.js';
 
@@ -14,7 +15,10 @@ const MISSING_TARGET_PREFIX = 'Score Studio binding has no element: ';
 const MISSING_EVENT_PREFIX = 'Score Studio binding has no event: ';
 const UNKNOWN_ID_KEY_PREFIX = 'Score Studio binding names an unknown id key: ';
 const UNKNOWN_ID_LIST_PREFIX = 'Score Studio binding names an unknown id list: ';
+const NO_MATCH_PREFIX = 'Score Studio binding matches no element: ';
 const NO_ARGS = Object.freeze([]);
+// An element a selectorAll row found, kept off the JSON-shaped row fields.
+const FOUND_ELEMENT = Symbol('foundElement');
 
 function bindingName(binding)
 {
@@ -36,9 +40,28 @@ function bindingId(binding, options)
     return id;
 }
 
+// selectorAll binds the row to every match inside options.root, in document order.
+function expandSelectorAll(binding, options)
+{
+    const { selectorAll, ...row } = binding;
+    const found = QueryAll(selectorAll, options.root ?? document);
+    if (!found.length && !binding.optional)
+    {
+        throw new Error(NO_MATCH_PREFIX + selectorAll);
+    }
+    return found.map(element => ({
+        ...row,
+        [FOUND_ELEMENT]: element,
+    }));
+}
+
 // idListKey is a dot path to a list of ids in options.ids; the row binds once per id, in order.
 function expandRow(binding, options)
 {
+    if (binding.selectorAll)
+    {
+        return expandSelectorAll(binding, options);
+    }
     const { idListKey, ...row } = binding;
     if (!idListKey)
     {
@@ -66,9 +89,13 @@ function actionFor(binding, actions)
 }
 
 // A row names its element by id or idKey, by a named target the caller passes, by a selector
-// inside options.root, or, with none of those, it is options.root itself.
+// (or selectorAll) inside options.root, or, with none of those, it is options.root itself.
 function findTarget(binding, options)
 {
+    if (binding[FOUND_ELEMENT])
+    {
+        return binding[FOUND_ELEMENT];
+    }
     const id = bindingId(binding, options);
     if (id)
     {
