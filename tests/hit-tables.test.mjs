@@ -91,7 +91,13 @@ function assertEvasionCases(cases, withTables)
 
 function evasionCases(names)
 {
-    return FIXTURE.evasionCases.filter((caseEntry) => names.includes(caseEntry.name));
+    const cases = FIXTURE.evasionCases.filter((caseEntry) => names.includes(caseEntry.name));
+    assert.equal(
+        cases.length,
+        names.length,
+        'every named evasion case is in the fixture',
+    );
+    return cases;
 }
 
 function stanceKey(attacker, defender)
@@ -101,7 +107,12 @@ function stanceKey(attacker, defender)
 
 function shippedCsvRows(text)
 {
-    const rows = text.split(LINE_END).map((line) => line.trim()).filter(Boolean).slice(1);
+    const rows = text
+        .split(LINE_END)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .slice(1);
+    assert.ok(rows.length > 0, 'the shipped armour table has rows');
     return rows.map((line) => line.split(','));
 }
 
