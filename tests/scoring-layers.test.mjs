@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import {
   CombatPower,
   RankOf,
@@ -23,8 +24,8 @@ import {
 } from '../src/model/scoringLayers.js';
 import { scoring as shippedScoring } from '../src/content/generated/scoring.js';
 
-const CASES_URL = new URL('./fixtures/scoring-layers-cases.json', import.meta.url);
-const CASES = JSON.parse(readFileSync(CASES_URL, 'utf8'));
+const CASES_PATH = fileURLToPath(new URL('./fixtures/scoring-layers-cases.json', import.meta.url));
+const CASES = JSON.parse(readFileSync(CASES_PATH, 'utf8'));
 const RARITY_LAYER = 'rarity';
 const RANK_LAYER = 'rank';
 
