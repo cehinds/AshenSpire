@@ -742,6 +742,7 @@ Every card's Stamina (SP) and Mana (MP) cost is derived by formula, in every fig
 - Opt-outs (keep authored cost, Mana and numbers): `costRule: 'fixed'` content, curses and statuses (by type), X costs. Every other card is priced, the Dodge Roll and powers included.
   - `costRule: 'fixed'`: warriorsVow, twinkling, shootingShard, bloodPact, bloodletting, painOffering, rogueShiv, smokePellet, setupRogue, prepare, hex, blindingSand, hamstring, masterOfStrategy, blightedTransmute, blightedSecondBloom, blightedBlightward; Core zero-cost cards (§4.3): core.flick, core.pebbleThrow, core.brace, core.quickGuard, core.whetstoneNick, core.temperedEdge.
   - By type: curses (guilt, wound, dazed), statuses (slimed).
+  - `manaAsWritten: true`: the card is charged its own `manaCost` exactly, with no grade-row MP, no spell Mana minimum and no spell cost rule on Mana; gear Mana rules (GearManaCost) still apply. Score Studio sets it on every SP or MP pin; no shipped card carries it.
 
 **Smashes and sweeps**
 - At rank 0 each costs at least its floor (`MANEUVER_SP_FLOORS`: 2). A higher rank has no floor; an authored upgrade that lowers the cost lowers the floor by as much.
@@ -3792,6 +3793,7 @@ Owner decisions of 2026-11-15 (Ward and Barrier, "less confusing"). Presentation
     - `minimum` and `keepAtOrBelowMinimum`: a floor, and whether a price already at or under it
       stays put.
     - `skip`: card exceptions (`cantrip`, `manaOnly`, `xCost`), matched through `spellCosts.tags`.
+    - A card with `manaAsWritten: true` skips the Mana rules and keeps its written MP; the Stamina rules still apply (§4.3a).
   - **Shipped rules.**
     - `manaSurcharge` and `staminaSurcharge`: off.
     - `preparedStamina`: on. In Prepared a spell costs max(SP − 1, 1); a 0 or 1 SP spell keeps its SP.
