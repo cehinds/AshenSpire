@@ -71,9 +71,9 @@ const STATUS_PHASES = Object.freeze({
     resolved: 'resolved',
     limited: 'limited',
 });
-const UNMET_TEXT_KEYS = Object.freeze({
-    rankableCard: 'event.noRankableCard',
-    relicHeld: 'event.relicHeld',
+const UNMET_REASONS = Object.freeze({
+    rankableCard: 'rankableCard',
+    relicHeld: 'relicHeld',
 });
 const FOOT_SIZE = 'fill';
 
@@ -95,10 +95,16 @@ function statusLine(responseStatus)
 
 function unmetText(unmet)
 {
-    const key = UNMET_TEXT_KEYS[unmet];
-    return key
-        ? t(key)
-        : 'Cannot afford';
+    // Static t() ids, so the text-key check can resolve each one.
+    if (unmet === UNMET_REASONS.rankableCard)
+    {
+        return t('event.noRankableCard');
+    }
+    if (unmet === UNMET_REASONS.relicHeld)
+    {
+        return t('event.relicHeld');
+    }
+    return 'Cannot afford';
 }
 
 function remountOptions(eventScreen)
