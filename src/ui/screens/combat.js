@@ -1094,16 +1094,18 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     const armed = def ? kindForCard(def) : null;
     const profile = armed ?? held ?? RESTING_PLAYER_ACTION;
     const maneuver = profile.maneuver || 'prepare';
+    // Under the stance triangle the glyph shows the armed card's stance, else the held row's.
+    const stance = { card: def, held: held && dv(combat.player)?.combatStance, subject: combat };
     const previous = player.querySelector('.player-action-intent');
     // The glyph node is built once and kept (owner, 2026-11-06): a new maneuver only switches which of its drawn
     // glyphs shows, so nothing is removed, re-created or refitted for it.
     // W25-F: a caster's second stance icon: the elemental flux (or the plain magic mark), from the display state so it moves with the paced beats.
     const fluxView = PlayerFluxView(ElementFluxRules(combat), dv(combat.player), inPreparedStance(dv(combat.player)));
-    if (previous) { setPlayerActionManeuver(previous, profile); SetPlayerFlux(previous, fluxView); SetPlayerAdvanced(previous, combat.player?.advanced > 0); return; }
+    if (previous) { setPlayerActionManeuver(previous, profile, stance); SetPlayerFlux(previous, fluxView); SetPlayerAdvanced(previous, combat.player?.advanced > 0); return; }
     const action = playerActionIntent(profile, () => {
       if (selfArm) playCard(selfArm, null);
       else selectCombatant('player');
-    });
+    }, stance);
     if (action) {
       SetPlayerFlux(action, fluxView);
       SetPlayerAdvanced(action, combat.player?.advanced > 0);

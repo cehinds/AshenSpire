@@ -7,6 +7,12 @@ import { UI_COMPONENTS as UI, markUiComponent } from './uiComponents.js';
 import { combatProfileTags } from '../../model/combatCardProfile.js';
 import { setAttr, setData, onLive } from '../domWrite.js';
 import { StanceBenefitTip, FluxTip, AdvancedTip } from '../models/StanceBenefitModel.js';
+import {
+  PlayerActionGlyphs,
+  PlayerActionLook,
+  PlayerActionShownIcons,
+  PlayerActionWords,
+} from '../models/PlayerActionLookModel.js';
 
 // Reading selection is separate from an armed card or co-op's attack target.
 export function selectCombatantInfo(root, id) {
@@ -128,12 +134,22 @@ export const RESTING_PLAYER_ACTION = Object.freeze({ maneuver: 'ready' });
 const PLAYER_ACTION_ICONS = Object.freeze({ defend: 'defend', counter: 'counter', smash: 'smash', attack: 'attack', sweep: 'sweep', ranged: 'attack', casting: 'prepare', ready: 'prepare' });
 const PLAYER_ACTION_GLYPHS = Object.freeze(['attack', 'defend', 'counter', 'smash', 'sweep', 'prepare']);
 export const playerActionIcon = profile => PLAYER_ACTION_ICONS[profile?.maneuver] || 'prepare';
-export function playerActionIntent(profile, onTarget) {
+// `stance` ({ card, held, subject }) lets the glyph show the triangle stance; without a subject nothing changes.
+const playerTriangleLook = stance => stance?.subject?.gameProfile
+  ? PlayerActionLook(stance)
+  : null;
+const playerGlyphs = stance => stance?.subject?.gameProfile
+  ? [...new Set([...PLAYER_ACTION_GLYPHS, ...PlayerActionGlyphs(stance.subject)])]
+  : PLAYER_ACTION_GLYPHS;
+const triangleTip = node => node.dataset.stanceWords
+  ? { words: node.dataset.stanceWords, benefit: node.dataset.benefitStance }
+  : null;
+export function playerActionIntent(profile, onTarget, stance = null) {
   if (!profile) return null;
   const node = document.createElement('button');
   node.type = 'button'; node.className = 'player-action-intent overhead-control';
   const row = document.createElement('span'); row.className = 'intent-actions';
-  for (const icon of PLAYER_ACTION_GLYPHS) {
+  for (const icon of playerGlyphs(stance)) {
     const group = document.createElement('span'); group.className = 'intent-action'; group.dataset.action = icon; group.dataset.valueKind = ['defend', 'counter', 'prepare'].includes(icon) ? 'count' : 'damage';
     group.append(intentIcon(icon)); row.append(group);
   }
@@ -146,10 +162,10 @@ export function playerActionIntent(profile, onTarget) {
   row.append(advanced);
   node.append(row);
   onLive(node, 'click', event => { event.stopPropagation(); onTarget(); });
-  setPlayerActionManeuver(node, profile);
+  setPlayerActionManeuver(node, profile, stance);
   // Wave 2.5: the held stance names its natural benefit (read live from the node, so a kept node shows the newest stance); W25-F adds the flux's own line when it shows.
   attachTooltip(node, () => {
-    const tip = StanceBenefitTip(node.dataset.maneuver);
+    const tip = StanceBenefitTip(node.dataset.maneuver, triangleTip(node));
     const view = node.dataset.flux ? { element: node.dataset.flux === 'magic' ? null : node.dataset.flux, multiplier: Number(node.dataset.fluxMultiplier) } : null;
     const fluxTip = view ? FluxTip(view) : null;
     const advancedTip = node.dataset.advanced ? AdvancedTip() : null;
@@ -179,12 +195,21 @@ export function SetPlayerAdvanced(node, on) {
 }
 
 /** Shows `profile`'s glyph on a node playerActionIntent built; writes only what differs, replaces nothing. */
-export function setPlayerActionManeuver(node, profile) {
-  const maneuver = profile?.maneuver || 'prepare', icon = playerActionIcon(profile);
+export function setPlayerActionManeuver(node, profile, stance = null) {
+  const look = playerTriangleLook(stance);
+  const maneuver = look?.stance || profile?.maneuver || 'prepare';
+  const shown = look?.icon
+    ? PlayerActionShownIcons(look)
+    : [playerActionIcon(profile)];
+  const words = look?.label
+    ? PlayerActionWords(look)
+    : '';
   setData(node, 'maneuver', maneuver);
-  setAttr(node, 'aria-label', `Selected action: ${maneuver}`);
+  setData(node, 'stanceWords', words);
+  setData(node, 'benefitStance', words ? look.tag || look.stance : '');
+  setAttr(node, 'aria-label', `Selected action: ${words || maneuver}`);
   for (const group of node.querySelectorAll('.intent-action:not(.player-flux)')) {
-    const hidden = group.dataset.action !== icon;
+    const hidden = !shown.includes(group.dataset.action);
     if (group.hidden !== hidden) group.hidden = hidden;
   }
 }
