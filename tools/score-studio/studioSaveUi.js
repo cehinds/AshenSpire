@@ -69,7 +69,7 @@ const savedResults = Object.freeze([
     StudioSaveResult.Unchanged,
 ]);
 
-async function fetchJson(url, init)
+export async function FetchStudioJson(url, init)
 {
     const response = await fetch(url, init);
     const json = await response.json().catch(() => null);
@@ -131,7 +131,7 @@ function paintPill(pill, description)
 }
 
 // Blurring and refocusing the field commits its value and ends its edit burst.
-function commitFocusedField(isTextEntry)
+export function CommitFocusedField(isTextEntry)
 {
     const focused = document.activeElement;
     if (isTextEntry(focused))
@@ -291,7 +291,7 @@ class StudioSaveUi
 
     async save()
     {
-        commitFocusedField(this.#deps.isTextEntry);
+        CommitFocusedField(this.#deps.isTextEntry);
         this.#deps.flushDraft();
         const pill = document.getElementById(draftStatusId);
         if (this.#deps.isLocalServer)
@@ -343,6 +343,12 @@ class StudioSaveUi
     hasUnsavedFile(name)
     {
         return this.#controller.isFileChanged(name);
+    }
+
+    /** True when any save file differs from its saved copy, online or on a local server. */
+    hasChangedFiles()
+    {
+        return this.#controller.hasChangedFiles();
     }
 
     // True when the Studio differs from its saved files, even if it matches the game baseline.
@@ -499,7 +505,7 @@ export function InitStudioSaveUi(deps)
 {
     const controller = CreateStudioSave({
         isLocalServer: deps.isLocalServer,
-        fetchJson: deps.fetchJson ?? fetchJson,
+        fetchJson: deps.fetchJson ?? FetchStudioJson,
         download: deps.download,
     });
     registerCardsFile(deps);

@@ -152,7 +152,8 @@ export function RemovedCoreIds()
     return state.coreCardIds.filter(id => !present.has(id));
 }
 
-export function IsDirty()
+// Edits the game does not ship; custom decks are counted apart because the game ships some.
+export function HasUnshippedEdits()
 {
     return RemovedCoreIds().length > 0
         || WeightChangeCount() > 0
@@ -160,10 +161,14 @@ export function IsDirty()
         || EditedCards().length > 0
         || EditedItems().length > 0
         || hasCustomEntries(state.customClasses)
-        || hasCustomEntries(state.customDecks)
         || ArtLayersChanged()
         || WeightSettingsChanged()
         || Boolean(StudioUi.cardTemplatesUi?.changed());
+}
+
+export function IsDirty()
+{
+    return HasUnshippedEdits() || hasCustomEntries(state.customDecks);
 }
 
 export function RefreshDirtyStatus()
@@ -176,6 +181,8 @@ export function RefreshDirtyStatus()
     StudioUi.studioSaveUi?.decoratePill(pill);
     StudioUi.cardSaveButtonUi?.refresh();
     StudioUi.deckWorkspaceUi?.refreshSave();
+    StudioUi.projectUi?.refresh();
+    StudioUi.deckFileUi?.refresh();
 }
 
 export function RestoreSnapshot(snapshotText)

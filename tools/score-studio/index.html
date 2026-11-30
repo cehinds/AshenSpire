@@ -30,10 +30,12 @@
   <link rel="stylesheet" href="tools/score-studio/cardTemplates.css" />
   <link rel="stylesheet" href="tools/score-studio/galleryZoom.css" />
   <link rel="stylesheet" href="tools/score-studio/desktopPanel.css" />
+  <link rel="stylesheet" href="tools/score-studio/projects/projects.css" />
 </head>
 <body class="studio-body">
   <header class="studio-topbar">
     <div class="studio-brand">
+      <span id="studio-project-name" class="studio-project-name"></span>
       <span id="draft-status" class="studio-pill is-loading" data-text="menus.topbar.draftLoading"></span>
       <span class="studio-title" data-text="menus.topbar.title"></span>
     </div>
@@ -41,6 +43,7 @@
       <div class="studio-menu"><button id="menu-file" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-file-menu" data-text="menus.menubar.file"></button><div id="studio-file-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.file" hidden></div></div>
       <div class="studio-menu"><button id="menu-edit" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-edit-menu" data-text="menus.menubar.edit"></button><div id="studio-edit-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.edit" hidden></div></div>
       <div class="studio-menu"><button id="menu-view" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-view-menu" data-text="menus.menubar.view"></button><div id="studio-view-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.view" hidden></div></div>
+      <div class="studio-menu"><button id="menu-deck" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-deck-menu" data-text="menus.menubar.deck"></button><div id="studio-deck-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.deck" hidden></div></div>
       <div class="studio-menu"><button id="menu-tools" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-tools-menu" data-text="menus.menubar.tools"></button><div id="studio-tools-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.tools" hidden></div></div>
       <div class="studio-menu"><button id="menu-git" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-git-menu" data-text="menus.menubar.git"></button><div id="studio-git-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.git" hidden></div></div>
       <div class="studio-menu"><button id="menu-test" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-test-menu" data-text="menus.menubar.test"></button><div id="studio-test-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.test" hidden></div></div>

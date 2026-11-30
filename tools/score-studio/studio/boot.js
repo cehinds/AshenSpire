@@ -35,7 +35,6 @@ import { PopulateRebalanceStatusOptions } from './rebalancePreview.js';
 import { InitSandboxEnemies } from './sandbox.js';
 import {
     LoadFromRepo,
-    WEIGHTS_REPO_BUTTON_IDS,
 } from './scoringPersistence.js';
 import { BuildStudioMenubar } from './menuBuilder.js';
 import { CheckCardArt } from './artBanner.js';
@@ -54,6 +53,7 @@ import {
 } from '../workingContext.js';
 import { buildItemRoster } from '../itemStudio.js';
 import { DefaultNameSet } from '../nameSets.js';
+import { InitProjects } from '../projects/projectPage.js';
 import { StudioText } from '../studioText.js';
 import { contentBundle } from '../../../src/content/index.js';
 import { MeasurePoolShape } from '../../../src/model/cardPoolPlan.js';
@@ -134,10 +134,7 @@ function applyWebMode()
     {
         return;
     }
-    const hiddenIds = [
-        ...bootTable.webMode.hiddenButtonIds,
-        ...WEIGHTS_REPO_BUTTON_IDS,
-    ];
+    const hiddenIds = bootTable.gameWriteButtonIds;
     for (const id of hiddenIds)
     {
         document.getElementById(id)?.classList.add(HIDDEN_CLASS);
@@ -209,6 +206,7 @@ async function loadSavedWork()
     measureCorePool();
     await StudioUi.studioSaveUi.loadSavedFiles();
     const restoredDraft = await RestoreDraft();
+    StudioUi.draftRestored = restoredDraft;
     if (!restoredDraft)
     {
         StudioUi.studioSaveUi.applySavedFiles({ draftApplies: false });
@@ -216,6 +214,7 @@ async function loadSavedWork()
         RefreshDirtyStatus();
     }
     restoreWorkingContext();
+    await InitProjects();
 }
 
 async function boot()
