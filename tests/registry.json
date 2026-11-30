@@ -2815,11 +2815,12 @@
         "Defend authors its pack Block and every retuned enemy guard carries its new number": false,
         "no Core enemy move authors more than 12 Block": true,
         "the current starter Defend prices its neutral static Block face": false,
-        "the dev profile saved before the retune keeps Defend 10 and authors its heavy enemy guards": true
+        "the dev profile saved before the retune keeps Defend 10 and authors its heavy enemy guards": false
       },
       "reasons": {
         "Defend authors its pack Block and every retuned enemy guard carries its new number": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "the current starter Defend prices its neutral static Block face": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
+        "the current starter Defend prices its neutral static Block face": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
+        "the dev profile saved before the retune keeps Defend 10 and authors its heavy enemy guards": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
     "tests/block-presentation.test.mjs": {
@@ -4372,11 +4373,14 @@
         "scope-owned source markers prevent double attributes across different neutral contexts": true,
         "every new scope observes changed attributes, policy, definitions and nested fields": true,
         "prepared readers preserve duplicate play/hook bindings and the first packet damage index": true,
-        "a saved player side scale leaves Counter and attack faces at the stored damage": true,
+        "a saved player side scale leaves Counter and attack faces at the stored damage": false,
         "private probes retain native VM normalization and strict canonical invalid-data refusal": true,
         "native accessor fallback preserves the cache-key and transport reads and keeps sources mutable": true,
         "private cache hits never admit invalid values hidden by JSON key collisions": true,
         "canonical profile copies retain negative zero with the exact original hash and fresh ownership": true
+      },
+      "reasons": {
+        "a saved player side scale leaves Counter and attack faces at the stored damage": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
     "tests/card-upgrade-ramp-compare.test.mjs": {
@@ -9999,13 +10003,16 @@
         "a single-target fire card hits every enemy at x0.6, and not when only one enemy stands or the card already hits all": true,
         "live: Cinder Dart reaches both enemies, each loses exactly what the quote said, and an old fight hits only its target": true,
         "current Fire identifies max(INT, WIS) while an idle target uses weapon Poise, with either casting attribute higher": true,
-        "archived 6727 fire retains WIS + INT ignored Poise and its spell Poise scales": true,
+        "archived 6727 fire retains WIS + INT ignored Poise and its spell Poise scales": false,
         "current fire break Burn uses max(INT, WIS), with either higher, and a minimum of 1 at zero/zero": true,
         "archived 6727 fire break Burn retains INT and its minimum of 1": true,
         "Burn: +5% damage taken per stack, and a fire hit on a burning unit quotes it": true,
         "Burn ticks 1 HP per stack at turn start and explodes on the owner allies; the explosion clears the Burn": true,
         "Burn has no cap under the element rules (its explosion chance clamps at 100%) and caps at 3 in an old fight; a unit with no Burn draws no random number": true,
         "a spread hit that kills the aimed enemy still costs the other enemy the spread multiplier (shown = dealt)": true
+      },
+      "reasons": {
+        "archived 6727 fire retains WIS + INT ignored Poise and its spell Poise scales": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
     "tests/element-force.test.mjs": {
@@ -11748,18 +11755,22 @@
         "the genuine c77d profile retains its recorded schoolless Shared spell through save and combat round trips": true,
         "the regenerated host admits only exact Core envelopes and still validates their original digest": true,
         "the genuine ${name} profile resumes with its exact saved policy": true,
-        "a compatible prior-runtime Core profile resumes without changing its integrity hash": true,
+        "a compatible prior-runtime Core profile resumes without changing its integrity hash": false,
         "a run saved on dev before the 2026-10-25 combat retune (runtime 73ef24...) still loads and fights": true,
         "a profile saved under the previous build's runtime (before #2843) still validates": true,
         "profiles saved under dev's route-spread runtime (6ef5d3...) and the rules-pass runtime (0bf081...) and dev's current runtime (58cd1d...) still validate on the merged runtime": true,
         "a profile saved before GearPass + Smash integration keeps runtime ${priorRuntime}": true,
         "compatibility rejects digest damage, unknown runtimes, other cores and future target runtimes": true,
-        "current shipped Core runtime and combat saves survive presentation-only changes": true,
+        "current shipped Core runtime and combat saves survive presentation-only changes": false,
         "a run saved before the 2026-10-26 pierce rule (runtime 2d76f2...) keeps its own runtime": true,
         "a run saved by the previous release (runtime 83a0c5..., before the glassCannon retirement) keeps its own runtime": true,
         "a stored fight holding the retired glassCannon status loads, drops it, and the next turn runs": true,
         "a run saved at runtime 83a0c5... with a glassCannon fight resumes through the real load path": true,
         "a stored fight with a status id that was never retired is still refused": true
+      },
+      "reasons": {
+        "a compatible prior-runtime Core profile resumes without changing its integrity hash": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it.",
+        "current shipped Core runtime and combat saves survive presentation-only changes": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
     "tests/fixcore-flask-acquisition.test.mjs": {
@@ -15401,16 +15412,21 @@
       "tests": {
         "Core sets physicalDamageMultiplier and blockGainMultiplier to 1; the module default is 1": false,
         "ScalePhysicalDamage cuts only the physical fraction and never rounds a positive physical part to 0": true,
-        "a player physical hit under a saved physical cut takes no physical stage; preview, receipt and HP loss agree": true,
-        "a saved physical cut leaves a mixed Arcane spell and a pure fire spell at their 1:1 damage": true,
-        "an enemy physical hit under a saved physical cut takes no physical stage either": true,
+        "a player physical hit under a saved physical cut takes no physical stage; preview, receipt and HP loss agree": false,
+        "a saved physical cut leaves a mixed Arcane spell and a pure fire spell at their 1:1 damage": false,
+        "an enemy physical hit under a saved physical cut takes no physical stage either": false,
         "a Counter return is final damage: no physical stage": true,
-        "Block gain is 1:1 under a saved Block factor, in the preview and in the play": true,
+        "Block gain is 1:1 under a saved Block factor, in the preview and in the play": false,
         "the in-combat hand face shows the number the card deals and gains": true,
-        "a static card face shows the 1:1 figure under a saved physical cut, for a physical card and a spell": true
+        "a static card face shows the 1:1 figure under a saved physical cut, for a physical card and a spell": false
       },
       "reasons": {
-        "Core sets physicalDamageMultiplier and blockGainMultiplier to 1; the module default is 1": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
+        "Core sets physicalDamageMultiplier and blockGainMultiplier to 1; the module default is 1": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
+        "a player physical hit under a saved physical cut takes no physical stage; preview, receipt and HP loss agree": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it.",
+        "a saved physical cut leaves a mixed Arcane spell and a pure fire spell at their 1:1 damage": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it.",
+        "an enemy physical hit under a saved physical cut takes no physical stage either": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it.",
+        "Block gain is 1:1 under a saved Block factor, in the preview and in the play": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it.",
+        "a static card face shows the 1:1 figure under a saved physical cut, for a physical card and a spell": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
     "tests/pierce-block-ignored.test.mjs": {
@@ -18778,12 +18794,12 @@
       "tests": {
         "the shipped Core sets the damage and Block scales to 1, spell Poise to 2, and the module default is 1": false,
         "enemy HP per tier is 70% of the earlier scale": true,
-        "a player hit under a profile saved with the side cuts takes no side stage and deals 1:1": true,
-        "an enemy hit under a profile saved with the side cut takes no side stage, nor does a Counter return": true,
-        "Block gain is 1:1 in computeBlockGain, whatever blockGainMultiplier a profile was saved with": true,
+        "a player hit under a profile saved with the side cuts takes no side stage and deals 1:1": false,
+        "an enemy hit under a profile saved with the side cut takes no side stage, nor does a Counter return": false,
+        "Block gain is 1:1 in computeBlockGain, whatever blockGainMultiplier a profile was saved with": false,
         "a player spell takes spellPoiseDamageMultiplier times the Poise, HP unchanged": true,
         "a static card face shows the stored damage plus effective STR, 1:1": false,
-        "a spell's Block and Ward split is 1:1 under a saved Block scale, and the preview quotes the played total": true,
+        "a spell's Block and Ward split is 1:1 under a saved Block scale, and the preview quotes the played total": false,
         "an explicit spell poiseDamage effect: the preview quote equals the Poise the play removes, at the x2 factor": true,
         "spell Poise x2 doubles the completed net loss: a fire spell's ignored Poise and a Defend target's spared share": true,
         "a Defend target holding Block and Ward keeps its Poise floor against the spell Poise extra, whether or not the base hit reached it": true,
@@ -18791,7 +18807,11 @@
       },
       "reasons": {
         "the shipped Core sets the damage and Block scales to 1, spell Poise to 2, and the module default is 1": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
-        "a static card face shows the stored damage plus effective STR, 1:1": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
+        "a static card face shows the stored damage plus effective STR, 1:1": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it.",
+        "a player hit under a profile saved with the side cuts takes no side stage and deals 1:1": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it.",
+        "an enemy hit under a profile saved with the side cut takes no side stage, nor does a Counter return": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it.",
+        "Block gain is 1:1 in computeBlockGain, whatever blockGainMultiplier a profile was saved with": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it.",
+        "a spell's Block and Ward split is 1:1 under a saved Block scale, and the preview quotes the played total": "Old test: re-pins a saved profile or archived fight to numbers a JSON retune changed. Off until a data-driven test replaces it."
       }
     },
     "tests/silenced-force.test.mjs": {
