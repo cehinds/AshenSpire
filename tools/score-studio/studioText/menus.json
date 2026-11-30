@@ -183,9 +183,10 @@
     "autoSaved": "Draft auto-saved (local temp copy)"
   },
   "windowMenu": {
-    "$note": "Group headings of the Window menu, which lists every tab, editor pane and dialog.",
+    "$note": "Group headings of the Window menu, which lists every tab, editor pane and dialog, and the Game rules row.",
     "tabs": "Tabs",
     "panes": "Editor panes",
-    "dialogs": "Dialogs"
+    "dialogs": "Dialogs",
+    "gameRules": "Game rules"
   }
 }

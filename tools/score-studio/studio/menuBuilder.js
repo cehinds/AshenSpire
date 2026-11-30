@@ -123,6 +123,16 @@ const MenuActions = Object.freeze({
     renameCurrent,
     showTab: entry => tabButton(entry.tab).click(),
     customizationView: entry => SetCustomizationView(entry.view),
+    // A customize view when the pane has it, else the older workspace tab.
+    viewOrTab: entry =>
+    {
+        if (StudioUi.cardEditorDockUi?.hasView?.(entry.view))
+        {
+            SetCustomizationView(entry.view);
+            return;
+        }
+        tabButton(entry.tab).click();
+    },
     dock: () => StudioUi.cardEditorDockUi?.setDocked(true),
     undock: () =>
     {

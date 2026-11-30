@@ -560,8 +560,9 @@
         {
           "kind": "command",
           "id": "menu-window-content",
-          "labelKey": "menus.tabs.content",
-          "action": "showTab",
+          "labelKey": "menus.windowMenu.gameRules",
+          "action": "viewOrTab",
+          "view": "gameRules",
           "tab": "content"
         },
         {
