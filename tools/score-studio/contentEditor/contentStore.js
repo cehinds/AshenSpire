@@ -82,6 +82,17 @@ export class ContentStore
             .filter((name) => !name.includes(FOLDER_SEPARATOR));
     }
 
+    // The paths of the files in `folder`, on disk or new and not saved yet, in name order.
+    async FolderFiles(folder)
+    {
+        const listed = await this.api.ListFolder(folder);
+        const names = new Set([
+            ...listed,
+            ...this.NewNamesIn(folder),
+        ]);
+        return [...names].sort().map((name) => `${folder}${FOLDER_SEPARATOR}${name}`);
+    }
+
     MarkChanged(path, codecConfig = null)
     {
         this.files.get(storeKey(path, codecConfig)).MarkChanged();

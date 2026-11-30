@@ -217,16 +217,6 @@ async function fileEntries(section, fieldSets, store)
     return entries;
 }
 
-async function folderNames(section, store)
-{
-    const listed = await store.api.ListFolder(section.folder);
-    const names = new Set([
-        ...listed,
-        ...store.NewNamesIn(section.folder),
-    ]);
-    return [...names].sort();
-}
-
 function folderEntry(
     section,
     fieldSets,
@@ -260,17 +250,16 @@ function folderEntry(
 // A folder section with `fixedEntries`, such as Studio words, lists files that are not game ids.
 async function folderEntries(section, fieldSets, store)
 {
-    const names = await folderNames(section, store);
-    const files = names.map((name) => `${section.folder}${FOLDER_SEPARATOR}${name}`);
+    const files = await store.FolderFiles(section.folder);
     await Promise.all(files.map((file) => store.Load(file)));
-    return files.map((file, index) =>
+    return files.map((file) =>
         folderEntry(
             section,
             fieldSets,
             store,
             {
                 file,
-                fallback: names[index],
+                fallback: file.slice(section.folder.length + FOLDER_SEPARATOR.length),
             },
         )
     );

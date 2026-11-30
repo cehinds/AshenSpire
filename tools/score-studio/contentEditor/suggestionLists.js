@@ -9,7 +9,6 @@ import {
 } from './formKit/optionSource.js';
 
 const LIST_ID_JOIN = '-';
-const FOLDER_SEPARATOR = '/';
 const SOURCE_KEYS = [
     'suggest',
     'from',
@@ -56,19 +55,13 @@ export class SuggestionLists
         const folders = sources.flatMap((source) => SourceFolders(source, this.sections));
         const listed = await Promise.all([...new Set(folders)].map((folder) =>
         {
-            return this.FolderFiles(folder);
+            return this.store.FolderFiles(folder);
         }));
         const allFiles = new Set([
             ...files,
             ...listed.flat(),
         ]);
         await Promise.all([...allFiles].map((file) => this.store.Load(file)));
-    }
-
-    async FolderFiles(folder)
-    {
-        const names = await this.store.api.ListFolder(folder);
-        return names.map((name) => `${folder}${FOLDER_SEPARATOR}${name}`);
     }
 
     Options(source, entryValue)

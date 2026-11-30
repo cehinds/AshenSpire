@@ -7,7 +7,6 @@ import { WordingList } from './wordingList.js';
 import { WordingTable } from './wordingModel.js';
 
 const STYLESHEET_REL = 'stylesheet';
-const FOLDER_SEPARATOR = '/';
 const NO_COLUMNS = [];
 
 // One table of every file's rows; the row arrays are shared, so an edit reaches its own file.
@@ -105,8 +104,7 @@ export class WordingSection
         {
             return [file];
         }
-        const names = await this.store.api.ListFolder(folder);
-        return names.map((name) => `${folder}${FOLDER_SEPARATOR}${name}`);
+        return this.store.FolderFiles(folder);
     }
 
     // Which file holds each row id, so an edit marks that file changed.

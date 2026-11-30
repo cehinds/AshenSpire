@@ -233,3 +233,23 @@ test('one file opened as plain JSON and through a named codec gets two separate 
     assert.deepEqual(store.DirtyPaths(), [STUDIO_WORDS_PATH]);
     assert.deepEqual(plain, STUDIO_WORDS);
 });
+
+test('a folder lists its files on disk and its new ones once, as sorted paths', async () =>
+{
+    const onDisk = [
+        'b.json',
+        'a.json',
+    ];
+    const api = {
+        ListFolder: async () => onDisk,
+    };
+    const store = new ContentStore(api, INDENT, () => {});
+    store.CreateFile(`${STUDIO_WORDS_FOLDER}/c.json`, STUDIO_WORDS);
+    const files = await store.FolderFiles(STUDIO_WORDS_FOLDER);
+    const expected = [
+        'a.json',
+        'b.json',
+        'c.json',
+    ].map((name) => `${STUDIO_WORDS_FOLDER}/${name}`);
+    assert.deepEqual(files, expected);
+});
