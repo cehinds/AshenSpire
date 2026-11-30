@@ -19,8 +19,10 @@ import {
     bindGameProfileRegistries,
 } from '../src/model/gameProfile.js';
 import { fixCoreMechanics } from '../src/content/generated/fixCoreMechanics.js';
-import { MechBFactors } from './helpers/mech-b.mjs';
+import { FixCoreFactorRules } from './helpers/mech-a.mjs';
 import { CORE_POISE_ON_AUTHOR } from './helpers/poise-on.mjs';
+
+const SMASH_FACTOR_GROUP = 'smashVsDefensive';
 
 const registries = createRegistries(contentBundle);
 const player = {
@@ -348,10 +350,7 @@ test('a mounted live hand refreshes saved Smash rules with an unchanged preview 
         // Shipped Smash factors read 1 (owner ruling 2026-11-28); a split Defend factor reads apart.
         [
             'split',
-            {
-                ...fixCoreMechanics.smashVsDefensive,
-                ...MechBFactors.smashVsDefensive,
-            },
+            FixCoreFactorRules(fixCoreMechanics, SMASH_FACTOR_GROUP).smashVsDefensive,
             'Against Defend: 1.5× damage. Against Prepared: 1.25× damage. '
             + 'It breaks Poise for half of the total.',
         ],
