@@ -34,10 +34,9 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Studio art, inspector and scoring words, merge train** ([#3189](https://github.com/cehinds/AshenSpire/pull/3189), `0.7.5.343`). Lands #3174, #3177 and #3183 together.
-- **Score Studio art and sandbox words in JSON** ([#3174](https://github.com/cehinds/AshenSpire/pull/3174), `0.7.5.343`). Score Studio's Art & Layers and Combat Sandbox words come from JSON files, so they can be reworded without code. Nothing looks different.
-- **Score Studio inspector and card menu words in JSON** ([#3177](https://github.com/cehinds/AshenSpire/pull/3177), `0.7.5.343`). Score Studio's card menu, card JSON dialog, Add Feature list, inspector rows, rank badge and act words come from JSON files, so they can be reworded without code. Nothing looks different.
-- **Score Studio weights and score breakdown words in JSON** ([#3183](https://github.com/cehinds/AshenSpire/pull/3183), `0.7.5.343`). Score Studio's Weights tab, staging, rank, save and Score Breakdown words come from a JSON file, so they can be reworded without code. Nothing looks different.
+- **Studio art, inspector and scoring words, merge train** ([#3189](https://github.com/cehinds/AshenSpire/pull/3189), `0.7.5.345`). Lands #3174, #3177 and #3183 together.
+- **Damage over time follows its rules** ([#3169](https://github.com/cehinds/AshenSpire/pull/3169), `0.7.5.345`). Burn, Venom, Crimson Blight, Necrotic Blight and Regen now do what their rules in Score Studio say. Play is unchanged.
+- **Feature rules can run the game** ([#3165](https://github.com/cehinds/AshenSpire/pull/3165), `0.7.5.345`). A feature's rule steps can now set what its status does in a fight, family by family. Every family is still off, so nothing plays differently.
 - **Old save samples in their own files** ([#3176](https://github.com/cehinds/AshenSpire/pull/3176), `0.7.5.343`). The test saves for each save version now sit in their own readable files, read through one helper, with a check that every byte is unchanged. Nothing changes in play.
 - **Choose what old runs take on load** ([#3162](https://github.com/cehinds/AshenSpire/pull/3162), `0.7.5.343`). Score Studio's new Saves section sets which rules an old run switches to today's values when it loads, with an on/off switch. Play is unchanged with the default settings.
 - **Card cost is paid first again** ([#3184](https://github.com/cehinds/AshenSpire/pull/3184), `0.7.5.341`). Playing a card takes its SP and MP before anything else happens; the Stamina orb no longer drops a second time after the hit.
