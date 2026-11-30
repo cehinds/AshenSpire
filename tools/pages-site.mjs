@@ -49,6 +49,8 @@ import {
   StudioChannelsIn,
   StudioFolder,
   StudioHref,
+  StudioInstallerHref,
+  StudioInstallerText,
   StudioLinkText,
   StudioMissingText,
   StudioPages,
@@ -1301,6 +1303,17 @@ ${otherPages.length ? `<ul>${otherPages.map((pg) => `<li><a href="${esc(pg.href)
 </main></body></html>`;
 }
 
+/** The channel's Windows installer link, or nothing when it has no installer. */
+function studioInstallerLink(branch)
+{
+  const href = StudioInstallerHref(branch);
+  if (!href)
+  {
+    return '';
+  }
+  return ` <a href="${esc(href)}">${esc(StudioInstallerText(branch))}</a>`;
+}
+
 /** The Studio line on a channel's card or page: its link, or why there is none. */
 function studioLine(prefix, branch, studios)
 {
@@ -1310,7 +1323,8 @@ function studioLine(prefix, branch, studios)
     return `<p class="meta">${esc(StudioMissingText(branch))}</p>`;
   }
   const href = StudioHref(prefix, branch);
-  return `<p><a class="play" href="${href}">${esc(StudioLinkText(branch))}</a></p>`;
+  const online = `<a class="play" href="${href}">${esc(StudioLinkText(branch))}</a>`;
+  return `<p>${online}${studioInstallerLink(branch)}</p>`;
 }
 
 export function branchIndex(

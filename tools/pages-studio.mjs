@@ -41,6 +41,20 @@ export function StudioMissingText(channel)
   return fillChannel(StudioPages.text.missing, channel);
 }
 
+/** Windows installer download for `channel`, or null when it has none. */
+export function StudioInstallerHref(channel)
+{
+  const { channels, url } = StudioPages.installer;
+  return channels.includes(channel)
+    ? fillChannel(url, channel)
+    : null;
+}
+
+export function StudioInstallerText(channel)
+{
+  return fillChannel(StudioPages.text.installer, channel);
+}
+
 /** A page that opens `target` at once; `escape` is the site's HTML escaper. */
 export function StudioRedirectPage(channel, target, escape)
 {

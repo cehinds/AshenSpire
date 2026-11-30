@@ -8,6 +8,8 @@ import draftConfig from '../tools/score-studio/studio/draft.json' with { type: '
 import {
   StudioFolder,
   StudioHref,
+  StudioInstallerHref,
+  StudioInstallerText,
   StudioLinkText,
   StudioMissingText,
   StudioPages,
@@ -69,4 +71,15 @@ test('each channel Studio keeps its own draft, and the root Studio keeps the bar
   assert.notEqual(dev, main);
   assert.equal(DraftScope(`/${entry}`, entry), '');
   assert.equal(DraftScope(`/${entry}index.html`, entry), '');
+});
+
+test('a channel with an installer links it beside its online Studio', () =>
+{
+  const [withInstaller] = StudioPages.installer.channels;
+  const html = rootIndex([emptyChannel(withInstaller)], GENERATED_AT, [], null, [withInstaller]);
+  assert.ok(html.includes(`href="${StudioInstallerHref(withInstaller)}"`));
+  assert.ok(html.includes(StudioInstallerText(withInstaller)));
+  const installerChannels = StudioPages.installer.channels;
+  const without = StudioPages.channels.find((channel) => !installerChannels.includes(channel));
+  assert.equal(StudioInstallerHref(without), null);
 });

@@ -24,8 +24,16 @@
     "folder": "score-studio"
   },
   "$note_rootAlias": "The older /score-studio/ address keeps working and opens this channel's Studio.",
+  "installer": {
+    "channels": [
+      "dev"
+    ],
+    "url": "https://github.com/cehinds/AshenSpire/releases/download/studio-{channel}/ScoreStudio-Setup.exe"
+  },
+  "$note_installer": "Windows installer download beside a channel's Studio link. score-studio-desktop.yml publishes the studio-<channel> prerelease; add a channel here once its prerelease exists.",
   "text": {
-    "link": "Score Studio ({channel})",
+    "link": "Score Studio online ({channel})",
+    "installer": "Score Studio installer ({channel}, Windows)",
     "missing": "No Score Studio on {channel} yet: it arrives with the next promotion.",
     "pageTitle": "AshenSpire Score Studio ({channel})",
     "opening": "Opening Score Studio ({channel})"
