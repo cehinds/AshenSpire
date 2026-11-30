@@ -20,28 +20,20 @@
 //                 playBeatHaptics, on the engine's poiseBroken receipt.
 //   victory     — the run is won: ui/screens/gameover.js mountGameOver.
 //
-// Retuning a buzz, or giving another moment one, is an edit to this table and
-// one call site. The setting that turns all of them off is `haptics` in
-// Settings → Audio; HAPTICS_DEFAULT_ON is its default (the row reads it).
-export const HAPTICS_DEFAULT_ON = true;
+// Retuning a buzz is an edit to content/source/balanceHaptics.json and one call site.
+// HAPTICS_DEFAULT_ON is the default of the Settings → Audio `haptics` row that turns them off.
+import { balance } from './balance.js';
 
-export const HAPTIC_PATTERNS = Object.freeze({
-  cardPlay: Object.freeze([12]),            // a card leaves the hand
-  damageTaken: Object.freeze([40, 30, 60]), // the player loses HP
-  turnStart: Object.freeze([20, 40, 20]),   // the player's turn begins
-  bigHit: Object.freeze([35]),              // an enemy loses 20%+ of its max HP to the player's hit
-  poiseBreak: Object.freeze([30, 20, 50]),  // an enemy's Poise breaks, the stagger starts
-  victory: Object.freeze([20, 40, 20, 40, 80]), // the run is won
-});
+const hapticRules = balance.haptics;
 
-// Cues asked for in one tick (an instant replay) are
-// played as ONE pattern, in order, HAPTIC_BATCH_GAP_MS apart: a second
-// navigator.vibrate call aborts the first (W3C Vibration, "perform
-// vibration"), so separate calls would truncate each other. The batch stops
-// growing past HAPTIC_BATCH_MAX_MS of buzz-and-pause, so a long replay is a
-// short rumble, not a ten-second one.
-export const HAPTIC_BATCH_GAP_MS = 60;
-export const HAPTIC_BATCH_MAX_MS = 900;
+export const HAPTICS_DEFAULT_ON = hapticRules.defaultOn;
+
+export const HAPTIC_PATTERNS = hapticRules.patterns;
+
+// Cues asked for in one tick play as one pattern: a second navigator.vibrate call aborts the first.
+// The batch stops growing past the batch maximum, so a long replay is a short rumble.
+export const HAPTIC_BATCH_GAP_MS = hapticRules.batch.gapMs;
+export const HAPTIC_BATCH_MAX_MS = hapticRules.batch.maxMs;
 
 /** hapticPatternIssues(table?) → a list of problems, each naming its id; [] is valid. */
 export function hapticPatternIssues(table = HAPTIC_PATTERNS) {

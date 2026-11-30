@@ -1,0 +1,41 @@
+{
+  "defaultOn": true,
+  "patterns": {
+    "cardPlay": [
+      12
+    ],
+    "damageTaken": [
+      40,
+      30,
+      60
+    ],
+    "turnStart": [
+      20,
+      40,
+      20
+    ],
+    "bigHit": [
+      35
+    ],
+    "poiseBreak": [
+      30,
+      20,
+      50
+    ],
+    "victory": [
+      20,
+      40,
+      20,
+      40,
+      80
+    ]
+  },
+  "batch": {
+    "gapMs": 60,
+    "maxMs": 900
+  },
+  "$note": {
+    "batch.gapMs": "Pause between two buzzes asked for in one tick, which play as one pattern, in ms.",
+    "batch.maxMs": "Longest one joined pattern may grow, buzzes and pauses together, in ms. A long replay stays a short rumble."
+  }
+}
