@@ -434,6 +434,18 @@ test('an X in a new charged field spends all held Stamina in a fight', () =>
     assert.equal(cardPlayCosts(combat, card.id).stamina, variable.heldStamina);
 });
 
+test('a choice mode keeps an X in a new charged field', () =>
+{
+    const variable = FIXTURE.variableChoice;
+    const card = {
+        ...FIXTURE.card,
+        ...variable.fields,
+    };
+    const combat = combatFor(FIXTURE.newChargedField, card);
+    combat.player.stamina = variable.heldStamina;
+    assert.equal(cardPlayCosts(combat, card.id).stamina, variable.heldStamina);
+});
+
 test('a graded ability is charged its derived action price', () =>
 {
     const graded = FIXTURE.gradedAbility;

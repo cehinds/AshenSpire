@@ -64,6 +64,23 @@
       }
     }
   },
+  "variableChoice": {
+    "fields": {
+      "spPrice": "X",
+      "cost": 1,
+      "staminaCost": 1,
+      "resourceCosts": {
+        "sp": 1,
+        "mp": 0
+      },
+      "choiceModes": [
+        {
+          "id": "only"
+        }
+      ]
+    },
+    "heldStamina": 8
+  },
   "variablePayment": {
     "fields": {
       "spPrice": "X",
