@@ -1336,14 +1336,22 @@ function gainSpellDefenseAmount(ctx, entity, split, card) {
   return block + ward;
 }
 
-/** gainBlock — mutating block gain with 'blockCap' modifier honored. */
-export function gainBlock(ctx, entity, base, card = null) {
-  const gained = gainBlockOnce(ctx, entity, base, card);
-  ApplyMatchupStacks(ctx, entity, TriangleBlockEffect(ctx, entity, card)?.stacks);
-  return gained;
+// A Block win's stacks go to the card's player once per play, and only when Block was gained.
+function applyBlockMatchupStacks(ctx, action, gained)
+{
+  if (!(gained > 0) || action.matchupStacksApplied)
+  {
+    return;
+  }
+  const effect = TriangleBlockEffect(ctx, action.source, action.card);
+  if (ApplyMatchupStacks(ctx, action.source, effect?.stacks) > 0)
+  {
+    action.matchupStacksApplied = true;
+  }
 }
 
-function gainBlockOnce(ctx, entity, base, card) {
+/** gainBlock — mutating block gain with 'blockCap' modifier honored. */
+export function gainBlock(ctx, entity, base, card = null) {
   if (configuredCombat(ctx) && !fixCoreEnabled(ctx)) {
     const amount = computeBlockGain(ctx, entity, base, card);
     entity.block = (entity.block || 0) + amount;
@@ -2110,13 +2118,18 @@ export const OPCODE_HANDLERS = Object.freeze({
       return;
     },
     block: (ctx, action, eff) => {
+      let gained = 0;
       for (const t of resolveTargets(ctx, action, eff.target)) {
         const base = evalNum(ctx, action, eff.amount, 0, t);
         // Stance entry and restoration already own their lane and exact budget.
         if (action.card?.proposalProtectionFloor || ctx.combatExpansionVersion === 2 && (action.meta?.stanceEntry || action.meta?.stanceRestore)) {
           gainBlockAmount(ctx, t, Math.max(0, Math.floor(base)), { ...action.card, cardId: null, syntheticDefense: true }, false);
-        } else gainBlock(ctx, t, base + (action.meta?.abilityChargeBlock || 0), action.card);
+        } else {
+          const chargeBlock = action.meta?.abilityChargeBlock || 0;
+          gained += gainBlock(ctx, t, base + chargeBlock, action.card);
+        }
       }
+      applyBlockMatchupStacks(ctx, action, gained);
       return;
     },
     gainBarrier: (ctx, action, eff) => {

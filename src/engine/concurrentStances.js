@@ -145,13 +145,14 @@ function triangleDefense(ctx, triangle, rows, carrier)
     const incoming = configuredStance(carrier, ctx);
     const beaten = row => Number(TriangleBeats(triangle, incoming, configuredStance(row, ctx)));
     // The incoming hit's matchup multiplier against this row (its bonus or its penalty).
-    const damageFactor = row =>
-    {
-        return TriangleActionEffect(triangle, incoming, configuredStance(row, ctx)).multiplier;
-    };
+    const effectOn = row => TriangleActionEffect(triangle, incoming, configuredStance(row, ctx));
     const order = (first, second) =>
     {
-        return damageFactor(first) - damageFactor(second) || beaten(first) - beaten(second);
+        const firstEffect = effectOn(first);
+        const secondEffect = effectOn(second);
+        return firstEffect.multiplier - secondEffect.multiplier
+            || firstEffect.flat - secondEffect.flat
+            || beaten(first) - beaten(second);
     };
     return [...rows].reverse().sort(order)[0];
 }

@@ -139,5 +139,76 @@
       "status": "strength",
       "stacks": 1
     }
+  },
+  "partialRules": {
+    "$note": "Half-filled rows: an amount left out changes nothing (x1, +0, no stacks).",
+    "outcomes": {
+      "bonusType": {
+        "attack>smash": "flat"
+      },
+      "penaltyType": {
+        "defend>attack": "multiplier"
+      }
+    }
+  },
+  "partialCases": [
+    {
+      "$note": "A flat bonus with no amount adds 0.",
+      "acting": "attack",
+      "opposing": "smash",
+      "expected": {
+        "multiplier": 1,
+        "flat": 0,
+        "stacks": null
+      }
+    },
+    {
+      "$note": "A multiplier penalty with no amount is x1.",
+      "acting": "attack",
+      "opposing": "defend",
+      "expected": {
+        "multiplier": 1,
+        "flat": 0,
+        "stacks": null
+      }
+    }
+  ],
+  "anyCase": {
+    "$note": "Meeting several stances: the win's bonus counts first, whatever the order.",
+    "rules": {
+      "outcomes": {
+        "bonusType": {
+          "defend>attack": "stacks"
+        },
+        "bonusAmount": {
+          "defend>attack": 1
+        },
+        "bonusStatus": {
+          "defend>attack": "strength"
+        },
+        "penaltyAmount": {
+          "smash>defend": 0.5
+        }
+      }
+    },
+    "acting": "defend",
+    "orders": [
+      [
+        "smash",
+        "attack"
+      ],
+      [
+        "attack",
+        "smash"
+      ]
+    ],
+    "expected": {
+      "multiplier": 1,
+      "flat": 0,
+      "stacks": {
+        "status": "strength",
+        "amount": 1
+      }
+    }
   }
 }

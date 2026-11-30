@@ -19786,7 +19786,9 @@
         "outcomes: every pair resolves to its bonus, its penalty or nothing": true,
         "outcomes: a flat winner bonus adds to the hit": true,
         "outcomes: a loser penalty multiplier cuts the losing hit": true,
-        "outcomes: a stacks bonus rides the receipt and lands on the winner": true
+        "outcomes: a stacks bonus rides the receipt and lands on the winner": true,
+        "outcomes: an amount a row leaves out changes nothing": true,
+        "outcomes: against several stances the win counts first, in any order": true
       }
     },
     "tests/simple-combat-poise-flag.test.mjs": {

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TriangleActionEffect } from '../src/model/stanceTriangle.js';
+import { TriangleActionEffect, TriangleEffectAgainstAny } from '../src/model/stanceTriangle.js';
 import { profileDamageReceipt } from '../src/engine/gameProfileCombat.js';
 import { ApplyMatchupStacks } from '../src/engine/matchupStacks.js';
 import { SimpleCombatRegistries, SimpleCombatFight } from './helpers/simple-combat.mjs';
@@ -91,4 +91,29 @@ test('outcomes: a stacks bonus rides the receipt and lands on the winner', () =>
   const before = fight.player.statuses?.[status]?.stacks || 0;
   ApplyMatchupStacks(shaped, fight.player, receipt.matchupStacks);
   assert.equal(fight.player.statuses[status].stacks, before + stacks);
+});
+
+test('outcomes: an amount a row leaves out changes nothing', () =>
+{
+  const rules = {
+    ...PROBE.rules,
+    ...PROBE.partialRules,
+  };
+  for (const row of PROBE.partialCases)
+  {
+    assert.deepEqual(TriangleActionEffect(rules, row.acting, row.opposing), row.expected, row.$note);
+  }
+});
+
+test('outcomes: against several stances the win counts first, in any order', () =>
+{
+  const any = PROBE.anyCase;
+  const rules = {
+    ...PROBE.rules,
+    ...any.rules,
+  };
+  for (const order of any.orders)
+  {
+    assert.deepEqual(TriangleEffectAgainstAny(rules, any.acting, order), any.expected, any.$note);
+  }
 });

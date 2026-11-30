@@ -204,7 +204,14 @@ function defaultBonus(rules)
 
 // One side of a pair's outcome from the flat outcomes maps (bonusType, bonusAmount, bonusStatus;
 // the same for penalty), or null when that side names nothing.
-function outcomeSide(outcomes, side, key)
+// An amount a row leaves out changes nothing: x1, +0, or no stacks.
+const NEUTRAL_AMOUNT = Object.freeze({
+  [EFFECT_MULTIPLIER]: 1,
+  [EFFECT_FLAT]: 0,
+  [EFFECT_STACKS]: 0,
+});
+
+function outcomeSide(outcomes, side, key, fallbackMultiplier = NEUTRAL_AMOUNT[EFFECT_MULTIPLIER])
 {
   const type = outcomes?.[`${side}${TYPE_SUFFIX}`]?.[key];
   const amount = outcomes?.[`${side}${AMOUNT_SUFFIX}`]?.[key];
@@ -213,9 +220,13 @@ function outcomeSide(outcomes, side, key)
   {
     return null;
   }
+  const kind = type || EFFECT_MULTIPLIER;
+  const neutral = kind === EFFECT_MULTIPLIER
+    ? fallbackMultiplier
+    : NEUTRAL_AMOUNT[kind];
   return {
-    type: type || EFFECT_MULTIPLIER,
-    amount,
+    type: kind,
+    amount: amount ?? neutral,
     status,
   };
 }
@@ -232,19 +243,11 @@ export function TriangleOutcome(rules, winner, loser)
     return null;
   }
   const key = pairKey(winner, loser);
-  const bonus = outcomeSide(rules.outcomes, BONUS_SIDE, key);
+  const bonus = outcomeSide(rules.outcomes, BONUS_SIDE, key, rules.winnerMultiplier);
   return {
-    bonus: {
-      ...defaultBonus(rules),
-      ...withoutBlanks(bonus),
-    },
+    bonus: bonus || defaultBonus(rules),
     penalty: outcomeSide(rules.outcomes, PENALTY_SIDE, key),
   };
-}
-
-function withoutBlanks(row)
-{
-  return Object.fromEntries(Object.entries(row || {}).filter(([, value]) => value != null));
 }
 
 // One outcome row as the three ways it can change an action.
@@ -299,4 +302,21 @@ export function RowLegacyManeuver(subject, row)
   }
   const legacy = Object.keys(tags).find(id => tags[id] === row.tag);
   return legacy ?? row.maneuver;
+}
+
+/**
+ * The matchup's effect on an action of stance `acting` that meets several stances at once: the
+ * bonus of the first stance it beats, else the penalty of the first that beats it, else none.
+ */
+export function TriangleEffectAgainstAny(rules, acting, opposingList)
+{
+  const beaten = opposingList.find(other => TriangleOutcome(rules, acting, other));
+  if (beaten)
+  {
+    return effectOf(TriangleOutcome(rules, acting, beaten).bonus);
+  }
+  const winner = opposingList.find(other => TriangleOutcome(rules, other, acting)?.penalty);
+  return winner
+    ? effectOf(TriangleOutcome(rules, winner, acting).penalty)
+    : NO_EFFECT;
 }

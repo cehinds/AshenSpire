@@ -3,7 +3,7 @@
 import { configuredStance } from '../model/profileStance.js';
 import {
   TriangleRules,
-  TriangleActionEffect,
+  TriangleEffectAgainstAny,
   IsNoEffect,
 } from '../model/stanceTriangle.js';
 
@@ -51,11 +51,10 @@ export function TriangleBlockEffect(ctx, entity, card)
   {
     return null;
   }
-  const effects = opposingStances(ctx, entity)
-    .map(other => TriangleActionEffect(triangle, stance, other))
-    .filter(effect => !IsNoEffect(effect));
-  const winning = effects.find(effect => effect.multiplier > 1 || effect.flat > 0);
-  return winning || effects[0] || null;
+  const effect = TriangleEffectAgainstAny(triangle, stance, opposingStances(ctx, entity));
+  return IsNoEffect(effect)
+    ? null
+    : effect;
 }
 
 /** The multiplier on the Block `card` gives `entity` from its matchup, else 1. */
