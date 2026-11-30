@@ -1,4 +1,5 @@
 import { approvedCardArt } from './layeredCardArt.js';
+import { applyCardArtOverrides } from './cardArtOverrides.js';
 import { objectTagIds } from '../content/tags.js';
 import { tagService } from '../model/tagService.js';
 import { proceduralCardArt } from './proceduralCardArt.js';
@@ -148,7 +149,7 @@ export function simpleCardArt(def, { ref, registries = null, large = false, vari
   const requestedVariant = variant ?? def.art?.variant;
   const selectedVariant = Number.isInteger(requestedVariant) && requestedVariant >= 1 && requestedVariant <= 5
     ? requestedVariant : category === 'magical' ? theme.variant : physicalVariant(def, ref);
-  const componentArt = approvedCardArt({category, maneuver, element, tags, def});
+  const componentArt = applyCardArtOverrides(approvedCardArt({category, maneuver, element, tags, def}), def, tags, registries);
   if (maneuver === 'skill' && !componentArt) return null;
   // Primary action consumes one of four visual identities; element consumes another.
   const statuses = Object.freeze(cardArtStatuses(def, tags, registries).slice(0, element ? 2 : 3));

@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { simpleCardArt } from '../src/ui/cardArtComposition.js';
+
+const fixture = JSON.parse(readFileSync(new URL('./fixtures/card-art-overrides.json', import.meta.url), 'utf8'));
+
+function registriesWith(tagArt)
+{
+  return { balance: { cardArt: { layers: { background: { canHide: false } }, tagArt: { object: tagArt } } } };
+}
+
+const spriteOf = (art, id) => art.componentArt.sprites.find((sprite) => sprite.id === id);
+
+test('the default art is the maneuver default', () =>
+{
+  const art = simpleCardArt(fixture.card);
+  assert.equal(spriteOf(art, 'object').assetId, fixture.defaultObject);
+});
+
+test('tag art replaces the layer asset', () =>
+{
+  const art = simpleCardArt(fixture.card, { registries: registriesWith(fixture.tagArt) });
+  assert.equal(spriteOf(art, 'object').assetId, fixture.tagObject);
+});
+
+test('the card override beats tag art', () =>
+{
+  const card = { ...fixture.card, art: { layers: { assets: { object: fixture.cardObject } } } };
+  const art = simpleCardArt(card, { registries: registriesWith(fixture.tagArt) });
+  assert.equal(spriteOf(art, 'object').assetId, fixture.cardObject);
+});
+
+test('hidden layers go and the background cannot be hidden', () =>
+{
+  const card = { ...fixture.card, art: { layers: { hidden: ['foreground', 'background'] } } };
+  const art = simpleCardArt(card, { registries: registriesWith({}) });
+  assert.equal(spriteOf(art, 'foreground'), undefined);
+  assert.ok(spriteOf(art, 'background'));
+});
+
+test('an order restacks the layers over the same z-index slots', () =>
+{
+  const card = { ...fixture.card, art: { layers: { order: fixture.order } } };
+  const art = simpleCardArt(card);
+  const zIndex = (id) => Number(spriteOf(art, id).css.zIndex);
+  assert.ok(zIndex('object') < zIndex('foreground'));
+  assert.ok(zIndex('foreground') < zIndex('backEffect'));
+});
+
+test('no tag art and no card art leaves the default untouched', () =>
+{
+  const art = simpleCardArt(fixture.card);
+  const defaults = simpleCardArt({ ...fixture.card, art: {} });
+  assert.deepEqual(art.componentArt, defaults.componentArt);
+});

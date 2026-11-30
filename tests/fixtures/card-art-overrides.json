@@ -1,0 +1,13 @@
+{
+  "$note": "Cases for tests/card-art-overrides.test.mjs: a smash card, tag art config and card choices.",
+  "card": {
+    "id": "fixture.smash",
+    "type": "attack",
+    "cardTags": ["camp:physical", "maneuver:smash"]
+  },
+  "defaultObject": "O.object.1",
+  "tagObject": "L.object.4",
+  "cardObject": "O.object.0",
+  "tagArt": { "maneuver:smash": "L.object.4" },
+  "order": ["object", "foreground", "backEffect"]
+}
