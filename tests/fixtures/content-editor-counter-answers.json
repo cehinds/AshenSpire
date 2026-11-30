@@ -161,11 +161,11 @@
       "damage:piercing",
       "school:fire",
       "targeting:area",
-      "trait:projectile",
-      "delivery:melee",
-      "source:spell"
+      "trait:projectile"
     ],
     "hidesTags": [
+      "delivery:melee",
+      "source:spell",
       "targeting.self",
       "damage.physical",
       "counter:melee",

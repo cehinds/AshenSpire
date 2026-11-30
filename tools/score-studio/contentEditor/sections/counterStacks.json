@@ -93,9 +93,7 @@
         "file": "content/source/nodes.csv",
         "whereIn": {
           "parentId": [
-            "attackSource",
             "camp",
-            "delivery",
             "maneuver",
             "range",
             "damageType",
