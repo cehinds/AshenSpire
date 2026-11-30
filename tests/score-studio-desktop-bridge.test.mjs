@@ -3,8 +3,8 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { Sha256Hex } from '../desktop/studio/snapshotFiles.mjs';
 import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -213,7 +213,7 @@ test('installUpdate says shellRequired for a newer shell, opening no browser', a
     assert.deepEqual(opened, []);
 });
 
-const INSTALLER_SHA = createHash('sha256').update(INSTALLER_TEXT).digest('hex');
+const INSTALLER_SHA = Sha256Hex(INSTALLER_TEXT);
 const INSTALLER_RECORD = {
     asset: 'ScoreStudio-Setup.exe',
     sha256: INSTALLER_SHA,
