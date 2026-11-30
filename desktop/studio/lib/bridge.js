@@ -219,6 +219,26 @@ async function ApplyUpdateUnguarded(session, channel)
     return InstallPrepared(session, fetched.manifest);
 }
 
+const BUSY_MESSAGE = 'Another change is still running.';
+
+// One workspace-changing call at a time: a second update, mode switch or copy is refused.
+async function Exclusive(session, busyResult, task)
+{
+    if (session.operationRunning)
+    {
+        return { ...busyResult, ok: false, message: BUSY_MESSAGE };
+    }
+    session.operationRunning = true;
+    try
+    {
+        return await task();
+    }
+    finally
+    {
+        session.operationRunning = false;
+    }
+}
+
 async function ApplyUpdate(session, channel)
 {
     try
@@ -323,11 +343,13 @@ function Handlers(session)
     return {
         getInfo: () => GetInfo(session),
         checkForUpdate: (channel) => CheckForUpdate(session, channel),
-        applyUpdate: (channel) => ApplyUpdate(session, channel),
+        applyUpdate: (channel) =>
+            Exclusive(session, { kept: [] }, () => ApplyUpdate(session, channel)),
         setChannel: (channel) => SetChannel(session, channel),
-        chooseRepoFolder: () => ChooseRepoFolder(session),
-        setMode: (mode) => SetMode(session, mode),
-        copyEditsToRepo: () => CopyEditsToRepo(session),
+        chooseRepoFolder: () => Exclusive(session, {}, () => ChooseRepoFolder(session)),
+        setMode: (mode) => Exclusive(session, {}, () => SetMode(session, mode)),
+        copyEditsToRepo: () =>
+            Exclusive(session, { copied: [], conflicts: [] }, () => CopyEditsToRepo(session)),
         openFolder: (which) => OpenFolder(session, which),
     };
 }

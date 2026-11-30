@@ -165,6 +165,8 @@ export function CreateDesktopPanel({ adapter, toast })
         info: null,
         check: null,
         busyText: '',
+        // Kept apart from busyText, which any finished panel action clears.
+        updating: false,
         copySummary: null,
         keptSummary: null,
     };
@@ -204,7 +206,11 @@ export function CreateDesktopPanel({ adapter, toast })
     {
         const { info } = session;
         const state = UpdateRowState(session.check, info.channel);
-        const busy = Boolean(session.busyText);
+        const updatingText = session.updating
+            ? StudioText('desktopPanel.update.applying')
+            : '';
+        const busyText = updatingText || session.busyText;
+        const busy = Boolean(busyText);
         const button = createButton(
             state.buttonLabel,
             () => run(() => onUpdateClick(state.step)),
@@ -213,7 +219,7 @@ export function CreateDesktopPanel({ adapter, toast })
                 disabled: busy,
             },
         );
-        const status = createStatus(session.busyText || state.text, state.tone, state.text);
+        const status = createStatus(busyText || state.text, state.tone, state.text);
         return createRow(StudioText('desktopPanel.panel.updateRow'), [status, button]);
     }
 
@@ -318,7 +324,7 @@ export function CreateDesktopPanel({ adapter, toast })
     // A rejected bridge call becomes an error result, and the busy state always clears.
     async function applyUpdate(channel)
     {
-        session.busyText = StudioText('desktopPanel.update.applying');
+        session.updating = true;
         render();
         try
         {
@@ -330,7 +336,7 @@ export function CreateDesktopPanel({ adapter, toast })
         }
         finally
         {
-            session.busyText = '';
+            session.updating = false;
         }
     }
 

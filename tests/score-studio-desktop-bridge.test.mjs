@@ -104,3 +104,27 @@ test('getInfo hands over lastUpdate once, then clears it', async () =>
     assert.deepEqual((await handlers.getInfo()).lastUpdate, lastUpdate);
     assert.equal((await handlers.getInfo()).lastUpdate, null);
 });
+
+test('a second workspace change while one runs is refused', async () =>
+{
+    let finishDialog = null;
+    const repo = MakeRepo();
+    const dialog = {
+        showOpenDialog: () =>
+            new Promise((resolve) =>
+            {
+                finishDialog = () => resolve({ canceled: false, filePaths: [repo] });
+            }),
+    };
+    const session = MakeSession({ dialog });
+    mkdirSync(session.paths.workspace, { recursive: true });
+    const handlers = Handlers(session);
+    const first = handlers.chooseRepoFolder();
+    const second = await handlers.copyEditsToRepo();
+    assert.equal(second.ok, false);
+    assert.match(second.message, /still running/);
+    finishDialog();
+    assert.equal((await first).ok, true);
+    const third = await handlers.copyEditsToRepo();
+    assert.doesNotMatch(third.message, /still running/);
+});
