@@ -34,9 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Control and build-up fade by their rules** ([#3187](https://github.com/cehinds/AshenSpire/pull/3187), `0.7.5.347`). How Chill, Shock, Silenced, Bleed and the other control and build-up statuses fade now comes from their rules in Score Studio. Play is unchanged.
-- **Defense fades by its rules** ([#3186](https://github.com/cehinds/AshenSpire/pull/3186), `0.7.5.347`). How Ward, Barrier and Staggered fade now comes from their rules in Score Studio. Play is unchanged.
-- **Score Studio controls wired from JSON** ([#3191](https://github.com/cehinds/AshenSpire/pull/3191), `0.7.5.347`). Score Studio's buttons and fields are wired from each part's JSON table through one shared helper, so they can be changed without code. Nothing looks or works differently.
+- **Control and build-up fade by their rules** ([#3187](https://github.com/cehinds/AshenSpire/pull/3187), `0.7.5.349`). How Chill, Shock, Silenced, Bleed and the other control and build-up statuses fade now comes from their rules in Score Studio. Play is unchanged.
+- **Score Studio controls wired from JSON** ([#3191](https://github.com/cehinds/AshenSpire/pull/3191), `0.7.5.349`). Score Studio's buttons and fields are wired from each part's JSON table through one shared helper, so they can be changed without code. Nothing looks or works differently.
 - **Combat rules, recovery and HUD bars are editable in Score Studio** ([#3175](https://github.com/cehinds/AshenSpire/pull/3175), `0.7.5.347`). Damage types, magic schools, armour and resistance caps, recovery after fights and at rests, and the HUD bars now live in JSON with their own Score Studio sections. Play is unchanged.
 - **A checklist of what JS still decides** ([#3164](https://github.com/cehinds/AshenSpire/pull/3164), `0.7.5.347`). A tracked list of every game rule, number and text still written in code, by family, with what each becomes in JSON and Score Studio. Nothing in the game changes.
 - **Damage over time follows its rules** ([#3169](https://github.com/cehinds/AshenSpire/pull/3169), `0.7.5.345`). Burn, Venom, Crimson Blight, Necrotic Blight and Regen now do what their rules in Score Studio say. Play is unchanged.
