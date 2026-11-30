@@ -2,6 +2,7 @@
 // feature rows, the scoring override and Test in simulator. Wire() adds their listeners.
 import editTable from './cardInspectorEdits.json' with { type: 'json' };
 import { state } from './studioState.js';
+import { StartTagWeightEdit } from './tagWeightEdit.js';
 import { StudioText } from '../studioText.js';
 import {
     ApplyLiveCardEdit,
@@ -361,6 +362,7 @@ function featureActions()
         }),
         quickAdd: event => addFeatureValue(event.target.dataset?.quickAdd),
         removeFeature,
+        editTagWeight: StartTagWeightEdit,
         endFeatureBurst: () => featureBurst.end(),
         typeFeatureNumber: event => applyFeatureNumber(featureBurst, event.target),
         changeFeature: event => changeFeature(event, featureBurst),

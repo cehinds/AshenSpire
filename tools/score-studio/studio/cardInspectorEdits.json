@@ -82,6 +82,11 @@
       },
       {
         "idPath": "field.featureList",
+        "event": "click",
+        "action": "editTagWeight"
+      },
+      {
+        "idPath": "field.featureList",
         "event": "focusin",
         "action": "endFeatureBurst"
       },

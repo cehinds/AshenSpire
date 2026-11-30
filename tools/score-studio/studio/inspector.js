@@ -95,6 +95,7 @@ const EffectOp = Object.freeze({
     grantCardCharge: 'grantCardCharge',
 });
 const SELF_TARGET = 'self';
+const TAG_WEIGHT_CLASS = 'tag-weight-edit';
 const SPELL_ABILITY = 'spell';
 const MAX_STACKS = 30;
 const MAX_AMOUNT = 99;
@@ -112,6 +113,7 @@ const RowText = Object.freeze({
     stacksFormulaTip: 'editorDock.featureRows.stacksFormulaTip',
     amountFormulaTip: 'editorDock.featureRows.amountFormulaTip',
     ownAmountTip: 'editorDock.featureRows.ownAmountTip',
+    tagWeightTip: 'editorDock.featureRows.tagWeightTip',
     keywordMultiplier: 'editorDock.featureRows.keywordMultiplier',
     nextSpellCharge: 'editorDock.featureRows.nextSpellCharge',
     nextAttackCharge: 'editorDock.featureRows.nextAttackCharge',
@@ -521,7 +523,9 @@ function tagRowHtml(tag, chip)
     const label = `${labelOpenHtml(info)}${text(RowText.tagPrefix)}`
         + `<strong>${EscapeHtml(tag)}</strong> ${InfoButtonHtml()}</span>`;
     const remove = removeButtonHtml(`data-rm-tag="${EscapeHtml(tag)}"`);
-    return `${label}${controlsHtml(chip, remove)}${InfoLineHtml(info)}`;
+    const editable = `<span class="${TAG_WEIGHT_CLASS}" data-tag-weight="${EscapeHtml(tag)}" `
+        + `title="${text(RowText.tagWeightTip)}">${chip}</span>`;
+    return `${label}${controlsHtml(editable, remove)}${InfoLineHtml(info)}`;
 }
 
 function appendFeatureRow(list, html)

@@ -166,7 +166,7 @@
       "max": 10
     },
     "tools/score-studio/studio/inspector.js": {
-      "max": 159
+      "max": 167
     },
     "tools/score-studio/studio/inspectorScore.js": {
       "max": 116
@@ -260,6 +260,9 @@
     },
     "tools/score-studio/studio/studioUis.js": {
       "max": 19
+    },
+    "tools/score-studio/studio/tagWeightEdit.js": {
+      "max": 8
     },
     "tools/score-studio/studio/tagWeightRows.js": {
       "max": 53

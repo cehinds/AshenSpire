@@ -225,6 +225,12 @@
       "$note": "Ranks the Add Feature options for a search by name and id (rules in addFeatureSearch.json). No listeners."
     },
     {
+      "id": "tagWeightEdit",
+      "path": "./tagWeightEdit.js",
+      "enabled": true,
+      "$note": "Edits a tag weight in place from its Active features row, staged like a Weights edit. No listeners."
+    },
+    {
       "id": "stanceTags",
       "path": "./stanceTags.js",
       "enabled": true,

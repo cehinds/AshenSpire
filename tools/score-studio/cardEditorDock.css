@@ -352,3 +352,5 @@ body.studio-body .customization-card-save.s-btn:disabled {
   opacity: 0.6;
   cursor: default;
 }
+body.studio-body .tag-weight-edit { cursor: pointer; }
+body.studio-body .tag-weight-input { width: 5em; height: var(--studio-control-h, 28px); }

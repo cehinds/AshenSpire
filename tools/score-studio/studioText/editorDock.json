@@ -201,6 +201,7 @@
     "gainBarrierAmountTip": "Bonus Poise stacks (+5 Poise per stack)",
     "gainCounterStacks": "Gain Counter stacks",
     "gainCounterStacksAmountTip": "Counter stacks gained when the card is played",
+    "tagWeightTip": "Click to edit this tag's weight (the same weight the Weights view edits)",
     "ownAmountTip": "The card's own number, before the hero's bonus",
     "keywordMultiplier": "×{multiplier}",
     "nextSpellCharge": "Next spell charge",
