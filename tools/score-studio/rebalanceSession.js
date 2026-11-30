@@ -125,6 +125,42 @@ function rerollSeed(
     ].join(SEED_SEPARATOR);
 }
 
+function assertScopeUnchanged(session, entriesById)
+{
+    for (const id of session.ids)
+    {
+        if (!entriesById.has(id))
+        {
+            throw new Error(StudioText('rebalance.session.missing', { id }));
+        }
+        if (!sameValue(entriesById.get(id), session.originals.get(id)))
+        {
+            throw new Error(StudioText('rebalance.session.changedOutside', { id }));
+        }
+    }
+}
+
+function replacementsFor(session, normalize)
+{
+    const key = session.key;
+    return new Map(
+        session.changedEntries().map(entry =>
+        {
+            const id = entry[key];
+            const replacement = normalize({
+                ...entry,
+                [DraftFlag.edited]: true,
+                [DraftFlag.newDraft]: false,
+            });
+            if (!replacement || replacement[key] !== id)
+            {
+                throw new Error(StudioText('rebalance.session.applyIdentity', { id }));
+            }
+            return [id, replacement];
+        }),
+    );
+}
+
 export class RebalanceSession
 {
     constructor(
@@ -495,42 +531,6 @@ export class RebalanceSession
             }
         }
     }
-}
-
-function assertScopeUnchanged(session, entriesById)
-{
-    for (const id of session.ids)
-    {
-        if (!entriesById.has(id))
-        {
-            throw new Error(StudioText('rebalance.session.missing', { id }));
-        }
-        if (!sameValue(entriesById.get(id), session.originals.get(id)))
-        {
-            throw new Error(StudioText('rebalance.session.changedOutside', { id }));
-        }
-    }
-}
-
-function replacementsFor(session, normalize)
-{
-    const key = session.key;
-    return new Map(
-        session.changedEntries().map(entry =>
-        {
-            const id = entry[key];
-            const replacement = normalize({
-                ...entry,
-                [DraftFlag.edited]: true,
-                [DraftFlag.newDraft]: false,
-            });
-            if (!replacement || replacement[key] !== id)
-            {
-                throw new Error(StudioText('rebalance.session.applyIdentity', { id }));
-            }
-            return [id, replacement];
-        }),
-    );
 }
 
 // Checks every replacement first, then takes one undo point and commits only the changed ids.
