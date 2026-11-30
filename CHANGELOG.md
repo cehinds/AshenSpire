@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
+- **Score Studio: counter stacks per counter type, matching damage, a card Save button** ([#3203](https://github.com/cehinds/AshenSpire/pull/3203), `0.7.5.387`). Studio card faces print the same damage as the editor, and melee, spell and ranged counters get their own stack counts. An edited card shows a Save button.
 - **Score Studio online loads reliably, and its installer is linked** ([#3201](https://github.com/cehinds/AshenSpire/pull/3201), `0.7.5.387`). The online Studio reloads itself when GitHub Pages drops one of its files, and the builds page and README link the Windows installer.
 - **Pages deploy publishes each channel's Studio again** ([#3200](https://github.com/cehinds/AshenSpire/pull/3200), `0.7.5.385`). A channel whose tree lacks a Studio path no longer stops the whole site build.
 - **Studio design choices, Windows app and Pages channels, merge train** ([#3199](https://github.com/cehinds/AshenSpire/pull/3199), `0.7.5.383`). Lands #3154, #3157 and #3195 together.
