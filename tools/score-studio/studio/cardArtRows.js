@@ -264,16 +264,28 @@ function assetSelect(layerId, effectiveAsset, ownAsset)
     return select;
 }
 
-function thumbnail(assetId)
+// A catalog asset's path, else the procedural sprite's own path when it is the shown asset.
+function thumbnailPath(assetId, sprite)
+{
+    const asset = layeredCardArtCatalog.assets?.[assetId];
+    if (asset)
+    {
+        return asset.path;
+    }
+    return assetId === sprite?.assetId
+        ? sprite?.path
+        : null;
+}
+
+function thumbnail(assetId, sprite)
 {
     const image = document.createElement(Tag.image);
     image.className = Cls.thumb;
     image.alt = rowConfig.noText;
-    // Without the art pack the catalog lacks the asset; the row still renders, with no picture.
-    const asset = layeredCardArtCatalog.assets?.[assetId];
-    if (asset)
+    const path = thumbnailPath(assetId, sprite);
+    if (path)
     {
-        image.src = cardCutoutUrl(asset.path);
+        image.src = cardCutoutUrl(path);
     }
     return image;
 }
@@ -353,7 +365,7 @@ function layerRow(layerId, sprite, def)
     const shown = !(own.hidden || []).includes(layerId);
     row.append(
         gripButton(layerId),
-        thumbnail(effective),
+        thumbnail(effective, sprite),
         label,
         assetSelect(layerId, effective, own.assets?.[layerId]),
         visibilityToggle(layerId, shown),
