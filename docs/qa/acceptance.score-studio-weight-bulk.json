@@ -208,16 +208,10 @@
       ],
       "success": [
         {
-          "kind": "count",
-          "label": "The filter lists All, the categories and Naming",
-          "selector": "#weights-group-filter option",
-          "min": 14
-        },
-        {
-          "kind": "count",
-          "label": "The fallback category Unsorted is a filter choice",
-          "selector": "#weights-group-filter option[value=\"unsorted\"]",
-          "eq": 1
+          "kind": "text",
+          "label": "The filter lists the categories, Unsorted among them",
+          "selector": "#weights-group-filter",
+          "matches": "Costs \\(SP / MP\\).*Gear Traits\\s*Unsorted"
         },
         {
           "kind": "count",
@@ -236,10 +230,10 @@
       ],
       "failure": [
         {
-          "kind": "count",
-          "label": "The old group-only filter (no categories of its own)",
-          "selector": "#weights-group-filter option[value=\"unsorted\"]",
-          "eq": 0
+          "kind": "text",
+          "label": "The old group-only filter (Naming straight after the last group)",
+          "selector": "#weights-group-filter",
+          "matches": "Gear Traits\\s*Naming"
         }
       ]
     }
