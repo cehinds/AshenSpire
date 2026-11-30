@@ -35,7 +35,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 ## 2026-11-30
 
 - **Studio edits every card file** ([#3166](https://github.com/cehinds/AshenSpire/pull/3166), `0.7.5.355`). Score Studio's Content tab edits every card pool file under content/source/cards, one section per file.
-- **Studio sets the charged cost field** ([#3150](https://github.com/cehinds/AshenSpire/pull/3150), `0.7.5.355`). Score Studio's Card costs section shows and sets which card field the game charges, and the card forms edit that field.
+- **Studio sets the charged cost field** ([#3150](https://github.com/cehinds/AshenSpire/pull/3150), `0.7.5.357`). Score Studio's Card costs section shows and sets which card field the game charges, and the card forms edit that field.
 - **Tidier modifier and class-buff files** ([#3190](https://github.com/cehinds/AshenSpire/pull/3190), `0.7.5.355`). Their test data, Studio checks and wording now live in their own JSON files, and most of their fine-grained tests are off for now. Play is unchanged.
 - **Hand rules, class level bonus and stamina orb are editable in Score Studio** ([#3194](https://github.com/cehinds/AshenSpire/pull/3194), `0.7.5.353`). The hand Settings defaults, the level 3 class attribute bonus and the stamina orb layout now live in JSON with their own Score Studio sections. Play is unchanged.
 - **Studio shows what a fight charges** ([#3160](https://github.com/cehinds/AshenSpire/pull/3160), `0.7.5.353`). Score Studio's card editor shows the SP and MP a fight charges, and no longer reprices cards the cost formula prices.
