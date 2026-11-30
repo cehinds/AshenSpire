@@ -62,7 +62,7 @@ function presentedSymbol(plan, enemy, move, moveId)
     const intent = { kind: move.intent, moveId, combatProfile: profile, profile, hidden: false };
     intent.stance = combatIntentStance(intent, profile);
     const icon = combatIntentPresentation(intent).parts[0]?.icon || FALLBACK_ICON;
-    return FollowUpStanceSymbol(actionSymbol(icon), plan.combat?.registries, carrier);
+    return FollowUpStanceSymbol(actionSymbol(icon), plan.combat, carrier);
   }
   catch
   {
@@ -138,7 +138,7 @@ export function PlannedFollowUpLooks(symbols, { combat, enemy, actions })
       return symbol;
     }
     const carrier = moveCarrierOf(combat, enemy, move, moveId);
-    return FollowUpStanceSymbol(symbol, combat.registries, carrier);
+    return FollowUpStanceSymbol(symbol, combat, carrier);
   });
 }
 

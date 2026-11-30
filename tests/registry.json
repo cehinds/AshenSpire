@@ -21527,7 +21527,8 @@
         "triangle reads: the knowledge view word is the stance triangle.reads names": true,
         "every clue label names a read family": true,
         "triangle: same-stance follow-up numbers compare the old marks, as before": true,
-        "without the keys, and under maneuvers, reads and predictions are unchanged": true
+        "without the keys, and under maneuvers, reads and predictions are unchanged": true,
+        "triangle: a follow-up resolves its stance with the fight, as the live move does": true
       }
     },
     "tests/triangle-snapshot-stances.test.mjs": {

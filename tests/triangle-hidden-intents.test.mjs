@@ -30,6 +30,7 @@ import {
 import { concealIntent } from '../src/model/combatIntentVisibility.js';
 import { EnemyDefinitionOf } from '../src/model/enemyMoveSet.js';
 import { enemyMoveCarrier } from '../src/engine/combatCardTactics.js';
+import { configuredStance } from '../src/model/profileStance.js';
 import {
   ClueReadFamily,
   StanceLook,
@@ -449,5 +450,25 @@ test('without the keys, and under maneuvers, reads and predictions are unchanged
       combatIntentPresentation(intent, patchedManeuvers),
       combatIntentPresentation(intent, null),
     );
+  }
+});
+
+test('triangle: a follow-up resolves its stance with the fight, as the live move does', () =>
+{
+  // byEffect reads the move's effects through the fight's registries, so the fight is the subject.
+  const fight = SimpleCombatFight(TRIANGLE);
+  const enemy = fight.enemies[0];
+  for (const other of fight.registries.enemies.all())
+  {
+    for (const [moveId, move] of Object.entries(other.moves || {}))
+    {
+      const mover = {
+        ...enemy,
+        enemyId: other.id,
+      };
+      const carrier = enemyMoveCarrier(mover, move, moveId, fight);
+      const symbol = FollowUpStanceSymbol({ kind: 'action', icon: 'attack' }, fight, carrier);
+      assert.equal(symbol.triangleStance, configuredStance(carrier, fight), `${other.id}.${moveId}`);
+    }
   }
 });
