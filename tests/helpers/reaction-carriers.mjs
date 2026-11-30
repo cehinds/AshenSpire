@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+// Core cards a reaction test plays as Reaction cards, tagged from tests/fixtures/reaction-carriers.json.
 import { gameProfileCatalog } from '../../src/content/generated/gameProfiles.js';
 import { resolveGameAuthor } from '../../engine/kernel/gameConfig.js';
 import { contentBundle } from '../../src/content/index.js';
@@ -7,12 +7,13 @@ import {
     applyGameProfileToContent,
     bindGameProfileRegistries,
 } from '../../src/model/gameProfile.js';
+import { ReadTestFixture } from './test-fixture.mjs';
 
-const ReactionCarriers = JSON.parse(
-    readFileSync(new URL('../fixtures/reaction-carriers.json', import.meta.url), 'utf8'),
-);
+const FIXTURE_NAME = 'reaction-carriers.json';
+
+const ReactionCarriers = ReadTestFixture(FIXTURE_NAME);
 const CORE_AUTHOR = Object.freeze({
-    formatVersion: 1,
+    formatVersion: ReactionCarriers.profileFormatVersion,
     core: ReactionCarriers.core,
     modules: {},
 });
