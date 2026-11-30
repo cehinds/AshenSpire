@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Score Studio for every channel on the builds page** ([#3195](https://github.com/cehinds/AshenSpire/pull/3195), `0.7.5.373`). The builds page now has a Score Studio button for dev, test, release and main, each opening that channel's own Studio. A channel without one yet says so.
+- **Score Studio for every channel on the builds page** ([#3195](https://github.com/cehinds/AshenSpire/pull/3195), `0.7.5.375`). The builds page now has a Score Studio button for dev, test, release and main, each opening that channel's own Studio. A channel without one yet says so.
+- **Tidier stylesheets** ([#3168](https://github.com/cehinds/AshenSpire/pull/3168), `0.7.5.375`). Two stylesheets now list one style rule per line. Nothing looks different.
 - **Studio edits every card file** ([#3166](https://github.com/cehinds/AshenSpire/pull/3166), `0.7.5.373`). Score Studio's Content tab edits every card pool file under content/source/cards, one section per file.
 - **Game changes go through Score Studio** ([#3141](https://github.com/cehinds/AshenSpire/pull/3141), `0.7.5.371`). New team skills make every card and rule change in Score Studio, and extend Studio when it cannot.
 - **Card numbers match Score Studio** ([#3114](https://github.com/cehinds/AshenSpire/pull/3114), `0.7.5.371`). A card now plays the number Score Studio shows, and Studio saves straight into the game. Defend gives 5 Block and is no longer a Reaction card.
