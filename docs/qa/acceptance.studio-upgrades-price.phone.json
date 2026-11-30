@@ -1,0 +1,431 @@
+{
+  "$note": "Phone run of acceptance.studio-upgrades-price.json: the card editor opens through the narrow nav.",
+  "request": "Why isn't there an option to configure upgrades, or price? Card text doesn't match the card display. The score math doesn't check out: All enemies should be its own part. Let me drag the Properties sections into any order.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "price-shows-the-price",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.sweep\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.sweep\"]"
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Price shows the rule and the price the game charges",
+          "selector": "#edit-cost-rule",
+          "matches": "Set [(][0-9]+ SP, [0-9]+ MP[)]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art 404s ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Price is a bare word with no number",
+          "selector": "#edit-cost-rule",
+          "matches": "^Formula[^A-Za-z0-9]+Set$"
+        }
+      ]
+    },
+    {
+      "name": "price-set-toggle-changes-price",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.sweep\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.sweep\"]"
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        },
+        {
+          "select": {
+            "selector": "#edit-cost-rule",
+            "value": "formula"
+          }
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Formula is now the chosen rule, with its price",
+          "selector": "#edit-cost-rule",
+          "matches": "Formula [(][0-9]+ SP, [0-9]+ MP[)]"
+        },
+        {
+          "kind": "visible",
+          "label": "The SP box still shows the price",
+          "selector": "#edit-sp"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art 404s ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Price still says Set",
+          "selector": "#edit-cost-rule",
+          "matches": "Set [(]"
+        }
+      ]
+    },
+    {
+      "name": "card-upgrade-section-present",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.sweep\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.sweep\"]"
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The Card upgrade section is shown",
+          "selector": "#upgrade-section"
+        },
+        {
+          "kind": "visible",
+          "label": "Upgrade cost boxes are shown",
+          "selector": "#upgrade-sp"
+        },
+        {
+          "kind": "visible",
+          "label": "The Add upgrade change picker is shown",
+          "selector": "#upgrade-add-select"
+        },
+        {
+          "kind": "visible",
+          "label": "The Upgraded preview toggle is shown",
+          "selector": "#toggle-upgraded-preview"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art 404s ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No Card upgrade section",
+          "selector": "#upgrade-section",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "upgrade-change-updates-upgraded-preview",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.sweep\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.sweep\"]"
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        },
+        {
+          "select": {
+            "selector": "#upgrade-add-select",
+            "value": "effect:block"
+          }
+        },
+        {
+          "click": "#upgrade-add-button"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#toggle-upgraded-preview"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The upgraded preview prints the added Block",
+          "selector": "#inspector-card-preview .card",
+          "includes": "Block"
+        },
+        {
+          "kind": "text",
+          "label": "The upgrade rows list the added Block",
+          "selector": "#upgrade-features-list",
+          "includes": "block"
+        },
+        {
+          "kind": "visible",
+          "label": "The new upgrade row is listed",
+          "selector": "#upgrade-features-list .feature-row"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art 404s ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No upgrade row after adding a change",
+          "selector": "#upgrade-features-list .feature-row",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "card-text-matches-the-face",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.sweep\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.sweep\"]"
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        },
+        {
+          "click": "#toggle-auto-text"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "With Auto on, the Card text is what the face prints (to all)",
+          "selector": "#inspector-card-preview .card",
+          "includes": "to all"
+        },
+        {
+          "kind": "visible",
+          "label": "The Card text box is shown",
+          "selector": "#edit-text"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art 404s ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Card text is the template wording, not the face's",
+          "selector": "#edit-text",
+          "includes": "ALL enemies"
+        }
+      ]
+    },
+    {
+      "name": "score-breakdown-area-is-its-own-part",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.sweep\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.sweep\"]"
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The Parts row has an All enemies part",
+          "selector": "#score-parts-list [data-breakdown=\"parts\"]",
+          "matches": "All enemies ×2: [+]"
+        },
+        {
+          "kind": "text",
+          "label": "The Parts row has the damage part",
+          "selector": "#score-parts-list [data-breakdown=\"parts\"]",
+          "includes": "damage:"
+        },
+        {
+          "kind": "text",
+          "label": "A zero rarity modifier prints plus-or-minus zero, never minus zero",
+          "selector": "#score-parts-list [data-breakdown=\"card\"]",
+          "includes": "Common ±0"
+        },
+        {
+          "kind": "text",
+          "label": "The Rarity badge prints plus-or-minus zero",
+          "selector": "#field-score-rarity",
+          "matches": "^±0$"
+        },
+        {
+          "kind": "text",
+          "label": "The formula lists the parts that sum to Raw",
+          "selector": "#breakdown-formula",
+          "matches": "^SP .*, damage .*, All enemies ×2 .* = Raw"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art 404s ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No All enemies part",
+          "selector": "#score-parts-list [data-breakdown=\"parts\"]",
+          "eq": 0
+        },
+        {
+          "kind": "text",
+          "label": "A minus-zero modifier is printed",
+          "selector": "#score-parts-list [data-breakdown=\"card\"]",
+          "includes": "−0"
+        }
+      ]
+    },
+    {
+      "name": "properties-sections-have-grips",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.sweep\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.sweep\"]"
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Card basics has a grip",
+          "selector": "#card-inspector details[data-section=\"basics\"] .section-grip"
+        },
+        {
+          "kind": "count",
+          "label": "Every card section has a grip",
+          "selector": "#card-inspector .section-grip",
+          "min": 5
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art 404s ignored)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource: the server responded with a status of 404"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "No grips",
+          "selector": "#card-inspector .section-grip",
+          "eq": 0
+        }
+      ]
+    }
+  ]
+}

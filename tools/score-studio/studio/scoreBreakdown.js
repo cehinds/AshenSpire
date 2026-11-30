@@ -54,6 +54,10 @@ const BreakdownText = Object.freeze({
     partPill: 'weightsTab.breakdown.partPill',
     formula: 'weightsTab.breakdown.formula',
     formulaOverridden: 'weightsTab.breakdown.formulaOverridden',
+    formulaSum: 'weightsTab.breakdown.formulaSum',
+    formulaOverriddenSum: 'weightsTab.breakdown.formulaOverriddenSum',
+    partTerm: 'weightsTab.breakdown.partTerm',
+    partTermSeparator: 'weightsTab.breakdown.partTermSeparator',
     cardRow: 'weightsTab.breakdown.cardRow',
     partsRow: 'weightsTab.breakdown.partsRow',
     none: 'weightsTab.breakdown.none',
@@ -174,6 +178,12 @@ function rarityDiscount(rarity, scoringRef = state.scoring)
     return SafeNum(discounts[rarity], 0);
 }
 
+// The unrounded sum of a score's parts, so a chip's points add up with the part chips.
+function partsTotal(scored)
+{
+    return Object.values(scored.parts).reduce((total, value) => total + value, 0);
+}
+
 // How much one card property moves the raw score: rescore a copy with it neutral and subtract.
 // Zero means ScoreCard does not read that property.
 function rawScoreDelta(face, neutralize)
@@ -185,7 +195,7 @@ function rawScoreDelta(face, neutralize)
         statuses: face.statuses.map(status => [...status]),
     };
     neutralize(neutral);
-    return ScoreCard(face, state.scoring).raw - ScoreCard(neutral, state.scoring).raw;
+    return partsTotal(ScoreCard(face, state.scoring)) - partsTotal(ScoreCard(neutral, state.scoring));
 }
 
 function pillTone(value)
@@ -229,13 +239,14 @@ function areaTagOf(scoring)
 function rarityScoreRow(scored)
 {
     const discount = rarityDiscount(scored.rarity);
+    const value = discount
+        ? -discount
+        : 0;
     return {
         field: PropertyField.rarity,
         label: Capitalise(scored.rarity),
-        value: discount
-            ? -discount
-            : 0,
-        text: `${MINUS_SIGN}${discount}`,
+        value,
+        text: signedDelta(value),
         title: StudioText(BreakdownText.rarityTitle, { discount }),
     };
 }
@@ -531,12 +542,26 @@ function partPillsHtml(scored)
         .join('');
 }
 
+// Every part that moves the score, in order; a part that rounds to zero is left out of the line.
+function partsSumText(scored)
+{
+    return Object.entries(scored.parts || {})
+        .filter(([, value]) => RoundedScore(value) !== 0)
+        .map(([key, value]) => StudioText(BreakdownText.partTerm, {
+            part: partLabelAndTitle(scored, key).label,
+            score: FormatScore(value),
+        }))
+        .join(StudioText(BreakdownText.partTermSeparator));
+}
+
 function cpFormulaText(scored)
 {
     const discount = rarityDiscount(scored.rarity);
     const raw = ScoreCard(scored.face, state.scoring).raw;
+    const sum = partsSumText(scored);
     const baseCp = raw - discount;
     const tokens = {
+        sum,
         raw,
         discount,
         cp: baseCp,
@@ -544,9 +569,14 @@ function cpFormulaText(scored)
         overrideCp: scored.cp,
         overrideRank: RankName(scored.rank),
     };
-    const key = scored.overridden
-        ? BreakdownText.formulaOverridden
-        : BreakdownText.formula;
+    const withSum = scored.overridden
+        ? BreakdownText.formulaOverriddenSum
+        : BreakdownText.formulaSum;
+    const key = sum
+        ? withSum
+        : scored.overridden
+            ? BreakdownText.formulaOverridden
+            : BreakdownText.formula;
     return StudioText(key, tokens);
 }
 
