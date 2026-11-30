@@ -81,9 +81,25 @@ function flowOf(kind)
     return config.flows[kind];
 }
 
+// The bridge answers { latest: { version } }; a bare version string or field is read too.
+function latestFrom(result)
+{
+    const latest = result?.latest;
+    if (latest && typeof latest === 'object')
+    {
+        return latest;
+    }
+    const version = typeof latest === 'string'
+        ? latest
+        : result?.version ?? result?.latestVersion;
+    return version
+        ? { version }
+        : null;
+}
+
 function checkedState(state, result)
 {
-    const latest = result?.latest ?? null;
+    const latest = latestFrom(result);
     if (result?.status === CheckStatus.current)
     {
         return { ...state, phase: Phase.current, latest };
