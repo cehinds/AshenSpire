@@ -14,9 +14,9 @@ const Server = require('./lib/server');
 const Settings = require('./lib/settings');
 const Workspace = require('./lib/workspace');
 const { ServeStableOrigin } = require('./lib/stableOrigin');
+const { WindowTitle } = require('./lib/windowTitle');
 
 const MODE_REPO = 'repo';
-const LOADING_TITLE = config.appName;
 const BLANK_PAGE = 'about:blank';
 const ABORTED_LOAD = 'ERR_ABORTED';
 const STABLE_ORIGIN = `http://localhost:${config.server.port}`;
@@ -216,6 +216,7 @@ async function RestartAndReload()
     {
         return;
     }
+    RefreshTitle();
     if (session.activeRoot === previousRoot)
     {
         await LoadPage(mainWindow, url);
@@ -295,12 +296,26 @@ function GuardNavigation(window)
     });
 }
 
+// The page's own <title> never replaces the configured one.
+function KeepConfiguredTitle(window)
+{
+    window.on('page-title-updated', (event) => event.preventDefault());
+}
+
+function RefreshTitle()
+{
+    if (mainWindow)
+    {
+        mainWindow.setTitle(WindowTitle(config, session.settings));
+    }
+}
+
 async function OpenWindow(url)
 {
     mainWindow = new BrowserWindow({
         width: config.desktop.window.width,
         height: config.desktop.window.height,
-        title: LOADING_TITLE,
+        title: WindowTitle(config, session.settings),
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
             contextIsolation: true,
@@ -311,6 +326,7 @@ async function OpenWindow(url)
     });
     const window = mainWindow;
     GuardNavigation(window);
+    KeepConfiguredTitle(window);
     window.on('closed', () =>
     {
         if (mainWindow === window)
