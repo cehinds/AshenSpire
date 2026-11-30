@@ -7856,12 +7856,14 @@
     },
     "tests/content-editor-status-sections.test.mjs": {
       "category": "content",
-      "$note": "The Statuses and Keywords forms only write what the content build can project: a status linked",
+      "$note": "The Statuses and Keywords forms only write what the content build can project: a feature link",
       "on": true,
       "tests": {
-        "a feature-linked status shows no Name or Tooltip, and its edits still project": true,
-        "a keyword edit saves without a feature link and projects cleanly": true,
-        "a linked status is offered only features with its part, and each one projects": true
+        "an edited unlinked status saves and projects with its new name and tooltip": true,
+        "an edited keyword saves and projects with its new tooltip, with no feature link": true,
+        "a status feature link is read-only, locked from JSON edits, and shows no Name": true,
+        "the link check passes every shipped status and flags a relink or a clashing prop": true,
+        "a linked status is offered only features with its part once templates merge": true
       }
     },
     "tests/content-editor-store.test.mjs": {
