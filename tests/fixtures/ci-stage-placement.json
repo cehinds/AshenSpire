@@ -1,0 +1,308 @@
+{
+  "$note": "CI stage placement: the workflow files, job names and the patterns each job must match, include or avoid. Patterns are regular expressions; `{name}` slots are filled by the test.",
+  "workflowFolder": "../.github/workflows/",
+  "ciWorkflow": "ci.yml",
+  "jobsMarker": "\njobs:\n",
+  "jobHeader": "^ {2}([A-Za-z0-9_-]+):\\n",
+  "wholeRunProbe": {
+    "runPattern": "run: .*node tools\\/full-run-probe\\.mjs",
+    "expectedJobs": [
+      "browser-full-run"
+    ],
+    "jobs": [
+      {
+        "job": "browser-full-run",
+        "matches": [
+          {
+            "pattern": "needs: stage\\n",
+            "message": "browser-full-run does not depend on the stage decision"
+          },
+          {
+            "pattern": "if: \\$\\{\\{ needs\\.stage\\.outputs\\.functional == 'true' \\}\\}",
+            "message": "browser-full-run is not gated on the functional stage output"
+          },
+          {
+            "pattern": "uses: \\.\\/\\.github\\/actions\\/prepare",
+            "message": "browser-full-run runs without Node and the fetched art packs"
+          },
+          {
+            "pattern": "uses: \\.\\/\\.github\\/actions\\/which-browser",
+            "message": "browser-full-run runs without a browser"
+          }
+        ]
+      },
+      {
+        "job": "boundary",
+        "matches": [
+          {
+            "pattern": "browser-full-run",
+            "message": "boundary does not name browser-full-run"
+          }
+        ]
+      }
+    ]
+  },
+  "boundarySummary": {
+    "job": "boundary",
+    "stageJob": "stage",
+    "listPattern": "{name}=\"([^\"]+)\"",
+    "needsPattern": "needs: \\[([^\\]]+)\\]",
+    "testStagePattern": "needs\\.stage\\.outputs\\.functional",
+    "releaseStagePattern": "\\[\"all\",\"(release)\"\\]",
+    "testStage": "test",
+    "lists": [
+      {
+        "name": "TEST_JOBS",
+        "stage": "test"
+      },
+      {
+        "name": "RELEASE_JOBS",
+        "stage": "release"
+      }
+    ],
+    "notRunPattern": "NOT RUN AT THIS STAGE"
+  },
+  "boundaryClaims": {
+    "job": "boundary",
+    "stepStart": "      - name: Named boundary",
+    "stepEnd": "      - name: Fail when a job that ran",
+    "unconditionalHeader": "A GREEN RUN OF THIS WORKFLOW MEANS",
+    "gateLine": "if [ \"${gate}\" = 1 ]; then",
+    "elseLine": "\n          else\n",
+    "fiLine": "\n          fi\n",
+    "gates": [
+      {
+        "gate": "RAN_TEST",
+        "claims": [
+          {
+            "pattern": "the whole engine suite passes",
+            "message": "engine-suite claim is not in the test-stage block"
+          },
+          {
+            "pattern": "\\?shot= cannot write to localStorage",
+            "message": "storage claim is not in the test-stage block"
+          },
+          {
+            "pattern": "UNAVAILABLE branches",
+            "message": "UNAVAILABLE claim is not in the test-stage block"
+          }
+        ],
+        "forbidden": {
+          "pattern": "reproducible|byte-identical|Armoury arrives|build version has ONE home",
+          "message": "a release-stage claim is in the test-stage block"
+        },
+        "otherwise": {
+          "pattern": "THE TEST-STAGE CLAIMS DO NOT APPLY TO THIS RUN",
+          "message": "test stage has no does-not-apply line"
+        }
+      },
+      {
+        "gate": "RAN_RELEASE",
+        "claims": [
+          {
+            "pattern": "the three runners build byte-identical standalones",
+            "message": "byte-identical claim is not in the release-stage block"
+          },
+          {
+            "pattern": "the Armoury arrives with the FIGURE WHOLE",
+            "message": "Armoury claim is not in the release-stage block"
+          },
+          {
+            "pattern": "the build version has ONE home",
+            "message": "build-version claim is not in the release-stage block"
+          }
+        ],
+        "forbidden": {
+          "pattern": "the whole engine suite passes|\\?shot= cannot write",
+          "message": "a test-stage claim is in the release-stage block"
+        },
+        "otherwise": {
+          "pattern": "THE RELEASE-STAGE CLAIMS DO NOT APPLY TO THIS RUN",
+          "message": "release stage has no does-not-apply line"
+        }
+      }
+    ]
+  },
+  "functionalJobs": {
+    "jobs": [
+      "plan",
+      "test",
+      "test-discovered",
+      "test-discovered-slow-windows",
+      "test-selftests",
+      "parse-gate",
+      "browser-guard",
+      "browser-slot-load-plants",
+      "browser-full-run",
+      "browser-flask-menu",
+      "browser-flask-menu-plants",
+      "browser-guard-changelog",
+      "browser-startup-plants"
+    ],
+    "matches": [
+      {
+        "$note": "A shard job also needs the plan job, which reads its matrix; the stage decision comes first.",
+        "pattern": "\\n    needs: (?:stage|\\[stage(?:, [\\w-]+)+\\])\\n",
+        "message": "{name} does not need the stage job"
+      },
+      {
+        "pattern": "if: \\$\\{\\{ needs\\.stage\\.outputs\\.functional == 'true' \\}\\}",
+        "message": "{name} is not gated on needs.stage.outputs.functional"
+      }
+    ],
+    "absent": [
+      {
+        "pattern": "github\\.ref_name != 'release'",
+        "message": "{name} still decides its stage from the ref"
+      }
+    ],
+    "stageJobs": [
+      {
+        "job": "stage",
+        "matches": [
+          {
+            "pattern": "functional: \\$\\{\\{ steps\\.decide\\.outputs\\.functional \\}\\}",
+            "message": "stage job does not output functional"
+          },
+          {
+            "pattern": "polish: \\$\\{\\{ steps\\.decide\\.outputs\\.polish \\}\\}",
+            "message": "stage job does not output polish"
+          },
+          {
+            "pattern": "git diff --quiet origin\\/test HEAD",
+            "message": "stage job does not compare the release tree with test"
+          }
+        ]
+      },
+      {
+        "job": "boundary",
+        "matches": [
+          {
+            "pattern": "needs: \\[stage,",
+            "message": "boundary does not need the stage job"
+          },
+          {
+            "pattern": "release tree differs from test: functional suites ran",
+            "message": "boundary does not print the differing-tree line"
+          }
+        ]
+      }
+    ]
+  },
+  "stagedWorkflows": {
+    "$note": "Browser-check workflows that run on a push to release only when its tree differs from origin/test.",
+    "files": [
+      "tutorial-reach.yml",
+      "map-camera.yml",
+      "quick-start.yml"
+    ],
+    "stageJob": "stage",
+    "workflowMatches": [
+      {
+        "pattern": "^  push:\\n    branches: \\[[^\\]\\n]*\\brelease\\b",
+        "flags": "m",
+        "message": "{file} does not push-trigger on release"
+      }
+    ],
+    "stageMatches": [
+      {
+        "pattern": "outputs:\\n      run: \\$\\{\\{ steps\\.decide\\.outputs\\.run \\}\\}",
+        "message": "{file} stage job does not output run"
+      },
+      {
+        "pattern": "filter: blob:none",
+        "message": "{file} stage checkout is not blobless"
+      },
+      {
+        "pattern": "git diff --quiet origin\\/test HEAD",
+        "message": "{file} stage job does not compare the release tree with test"
+      }
+    ],
+    "gatedNeeds": "\\n    needs: stage\\n",
+    "gatedCount": 1,
+    "gatedIf": "\\n    if: needs\\.stage\\.outputs\\.run == 'true'\\n"
+  },
+  "slotLoadPlants": {
+    "plantRunPattern": "run: .*slot-load-door\\.mjs --selftest",
+    "expectedPlantJobs": [
+      "browser-slot-load-plants"
+    ],
+    "jobs": [
+      {
+        "job": "browser-guard",
+        "matches": [
+          {
+            "pattern": "run: node tools\\/verdict\\.mjs -- node tools\\/slot-load-door\\.mjs\\n",
+            "message": "browser-guard does not run the slot-load door from source"
+          }
+        ],
+        "absent": [
+          {
+            "pattern": "slot-load-door\\.mjs --selftest",
+            "message": "browser-guard still runs the slot-load plants"
+          }
+        ]
+      },
+      {
+        "job": "browser-slot-load-plants",
+        "matches": [
+          {
+            "pattern": "timeout-minutes: 20\\n",
+            "message": "browser-slot-load-plants has no 20-minute timeout"
+          },
+          {
+            "pattern": "fail-fast: false\\n",
+            "message": "browser-slot-load-plants fails fast"
+          }
+        ],
+        "includes": [
+          "actions/checkout@",
+          "./.github/actions/prepare",
+          "./.github/actions/which-browser"
+        ],
+        "absent": [
+          {
+            "pattern": "tools\\/(?:launch|bundle)\\.mjs|--build-only",
+            "message": "the plants consume source, so no standalone build is needed"
+          }
+        ]
+      },
+      {
+        "job": "boundary",
+        "matches": [
+          {
+            "pattern": "needs: \\[[^\\]\\n]*browser-slot-load-plants",
+            "message": "boundary does not need browser-slot-load-plants"
+          },
+          {
+            "pattern": "TEST_JOBS=\"[^\"]*browser-slot-load-plants",
+            "message": "TEST_JOBS does not list browser-slot-load-plants"
+          }
+        ],
+        "includes": [
+          "browser-slot-load-plants=${{ needs['browser-slot-load-plants'].result }}"
+        ]
+      }
+    ]
+  },
+  "windowsSimulations": {
+    "jobs": [
+      {
+        "job": "boundary",
+        "matches": [
+          {
+            "pattern": "needs: \\[[^\\]\\n]*test-discovered-slow-windows",
+            "message": "boundary does not need test-discovered-slow-windows"
+          },
+          {
+            "pattern": "TEST_JOBS=\"[^\"]*test-discovered-slow-windows",
+            "message": "TEST_JOBS does not list test-discovered-slow-windows"
+          }
+        ],
+        "includes": [
+          "test-discovered-slow-windows=${{ needs['test-discovered-slow-windows'].result }}"
+        ]
+      }
+    ]
+  }
+}
