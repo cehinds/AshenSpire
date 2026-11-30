@@ -211,13 +211,16 @@
       "max": 3
     },
     "tools/score-studio/studio/paneActionHandlers.js": {
-      "max": 10
+      "max": 18
     },
     "tools/score-studio/studio/paneActionModel.js": {
       "max": 0
     },
     "tools/score-studio/studio/paneActionStrip.js": {
-      "max": 20
+      "max": 21
+    },
+    "tools/score-studio/studio/paneNameDialog.js": {
+      "max": 2
     },
     "tools/score-studio/studio/poolGenerator.js": {
       "max": 59

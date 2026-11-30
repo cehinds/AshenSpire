@@ -6,7 +6,18 @@ import { state, StudioUi } from './studioState.js';
 import { registries } from './studioCore.js';
 import { SelectedCardDef, MutateSelectedCard } from './cardEdit.js';
 import { CardCanSave } from './cardSaveButton.js';
-import { OpenCardJson } from './cardJsonDialog.js';
+import {
+    CopyCardJson,
+    ExportCardJson,
+    OpenCardJson,
+} from './cardJsonDialog.js';
+import {
+    DuplicateSelectedCard,
+    RevertSelectedCard,
+} from './cardCommands.js';
+import cardSaveTable from './cardSaveButton.json' with { type: 'json' };
+import { AskName } from './paneNameDialog.js';
+import { PackBaselineCardOf } from './packCardSave.js';
 import { Toast } from './toast.js';
 import { BuildPaneFacts } from './paneActionFacts.js';
 import { PaneStrip } from './paneActionStrip.js';
@@ -30,6 +41,15 @@ const Text = Object.freeze({
     deleteConfirm: 'editorDock.paneActions.confirmDelete',
     applyConfirm: 'editorDock.paneActions.confirmApply',
     applied: 'editorDock.paneActions.applied',
+    revertConfirm: 'editorDock.cardSave.menu.revert',
+    reverted: 'editorDock.cardSave.menu.reverted',
+});
+const SaveAsText = Object.freeze({
+    heading: 'editorDock.cardSave.menu.saveAsHeading',
+    note: 'editorDock.cardSave.menu.saveAsNote',
+    label: 'editorDock.cardSave.menu.saveAsLabel',
+    confirmText: 'editorDock.cardSave.menu.saveAsConfirm',
+    cancelText: 'editorDock.cardSave.menu.saveAsCancel',
 });
 const ConfirmPart = Object.freeze({
     heading: 'heading',
@@ -64,6 +84,8 @@ export function LivePaneFacts()
         card: card || NO_CARD,
         unsaved: CardCanSave(card?.id),
         saving: Boolean(StudioUi.cardSaveButtonUi?.isSaving()),
+        canRevert: Boolean(card && CardCanSave(card.id) && PackBaselineCardOf(card.id)),
+        canPublish: false,
         added: card
             ? isAddedCard(card)
             : false,
@@ -124,6 +146,44 @@ async function applyTemplate(card, templateId)
     Toast(StudioText(Text.applied, tokens));
 }
 
+async function saveAs(card)
+{
+    const asked = {};
+    for (const [part, key] of Object.entries(SaveAsText))
+    {
+        asked[part] = StudioText(key, { name: card.name });
+    }
+    const name = await AskName(
+        document,
+        asked,
+        card.name,
+    );
+    if (name && DuplicateSelectedCard(name))
+    {
+        await StudioUi.cardSaveButtonUi?.run();
+    }
+}
+
+async function revert(card)
+{
+    const asked = confirmTexts(Text.revertConfirm, { name: card.name });
+    if (await ConfirmDeckChange(document, asked))
+    {
+        Toast(StudioText(Text.reverted, { name: RevertSelectedCard() }));
+    }
+}
+
+async function saveToDeck(card, deckId)
+{
+    changeDeck(
+        card,
+        deckId,
+        addSelectedCardsToDeck,
+        Text.added,
+    );
+    await StudioUi.cardSaveButtonUi?.run();
+}
+
 function changeDeck(card, deckId, change, textKey)
 {
     const deck = resolveStudioDeck(state, deckId);
@@ -151,7 +211,19 @@ const Actions = Object.freeze({
     addToDeck: (card, args) => changeDeck(card, args.id, addSelectedCardsToDeck, Text.added),
     removeFromDeck: (card, args) =>
         changeDeck(card, args.id, removeSelectedCardsFromDeck, Text.removed),
+    saveAs: card => saveAs(card),
+    revert: card => revert(card),
+    saveToDeck: (card, args) => saveToDeck(card, args.id),
+    exportJson: card => ExportCardJson(card),
+    copyJson: card => CopyCardJson(card),
+    publish: () => undefined,
 });
+
+/** Save as, from the Ctrl+Shift+S chord: asks a name, then saves the copy as a new card. */
+export function SaveSelectedCardAs()
+{
+    runAction('saveAs', {});
+}
 
 function runAction(action, args)
 {
@@ -161,6 +233,26 @@ function runAction(action, args)
         return;
     }
     Promise.resolve(Actions[action](card, args)).finally(afterChange);
+}
+
+/** Draws the caret beside the card header's Save button; its menu is cardSaveButton.json's. */
+export function MountSaveMenu(host)
+{
+    if (!host)
+    {
+        return;
+    }
+    const menuTable = {
+        strip: paneTable.strip,
+        ...cardSaveTable.menu,
+    };
+    new PaneStrip({
+        doc: document,
+        strip: host,
+        table: menuTable,
+        getFacts: LivePaneFacts,
+        run: runAction,
+    }).render();
 }
 
 /** Returns draw(strip): paints the strip for the active card and keeps one PaneStrip per node. */

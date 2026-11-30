@@ -197,3 +197,38 @@ test('Rebalance power is in the more menu beside Reset', () =>
   assert.equal(rebalance.action, 'rebalance');
   assert.equal(rebalance.enabled, true);
 });
+
+const saveMenu = JSON.parse(readFileSync(
+  new URL('../tools/score-studio/studio/cardSaveButton.json', import.meta.url),
+  'utf8',
+)).menu;
+
+test('the Save menu lists its groups in order and disables items with a reason', () =>
+{
+  const facts = factsFor(cases.cases[1]);
+  const items = PaneMenuItems(saveMenu, 'save', facts);
+  const ids = items.filter(item => item.action).map(item => item.action);
+  assert.deepEqual(
+    [...new Set(ids)],
+    ['save', 'saveAs', 'saveToDeck', 'saveTemplate', 'revert', 'exportJson', 'copyJson', 'publish'],
+  );
+  const byId = Object.fromEntries(items.filter(item => item.id).map(item => [item.id, item]));
+  assert.equal(byId.save.shortcut, 'Ctrl+S');
+  assert.equal(byId.saveAs.shortcut, 'Ctrl+Shift+S');
+  assert.equal(byId.save.enabled, false);
+  assert.ok(byId.save.hint);
+  assert.equal(byId.revert.enabled, false);
+  assert.equal(byId.publish.enabled, false);
+  assert.ok(byId.publish.hint);
+  assert.equal(items.filter(item => item.separator).length, 3);
+});
+
+test('Revert turns on once the card is unsaved and has a saved version', () =>
+{
+  const input = { ...cases.cases[0].input, canRevert: true };
+  const facts = BuildPaneFacts({ ...input, decks: cases.decks, templates: [] });
+  const revert = PaneMenuItems(saveMenu, 'save', facts).find(item => item.id === 'revert');
+  assert.equal(revert.enabled, true);
+  const toDeck = PaneMenuItems(saveMenu, 'save', facts).filter(item => item.action === 'saveToDeck');
+  assert.deepEqual(toDeck.map(item => item.enabled), [false, false, true]);
+});

@@ -31,7 +31,8 @@
     "wrapClass": "pane-action-wrap",
     "litClass": "is-dirty",
     "labelKey": "editorDock.paneActions.label",
-    "menuCaret": "▾"
+    "menuCaret": "▾",
+    "shortcutClass": "pane-action-shortcut"
   },
   "actions": [
     {
@@ -155,5 +156,24 @@
         "action": "viewJson"
       }
     ]
+  },
+  "nameDialog": {
+    "$note": "The Save as name modal's markup names and its name length limit.",
+    "dialogTag": "dialog",
+    "dialogClass": "studio-modal",
+    "formTag": "form",
+    "headingTag": "h3",
+    "blockTag": "div",
+    "labelTag": "label",
+    "inputTag": "input",
+    "buttonTag": "button",
+    "noteClass": "studio-muted",
+    "labelClass": "pane-name-label",
+    "actionsClass": "modal-actions",
+    "buttonClass": "s-btn",
+    "primaryClass": "s-btn s-btn-primary",
+    "confirmValue": "confirm",
+    "cancelValue": "cancel",
+    "maxLength": 60
   }
 }

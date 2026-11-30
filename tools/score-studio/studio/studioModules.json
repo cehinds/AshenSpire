@@ -298,6 +298,12 @@
       "$note": "The Weights view's remove button, used-by hover and Add weight row. Listeners are on the controls it draws."
     },
     {
+      "id": "paneNameDialog",
+      "path": "./paneNameDialog.js",
+      "enabled": true,
+      "$note": "The Save as name modal: asks one name and resolves it, or null when cancelled. No listeners beyond its own dialog."
+    },
+    {
       "id": "packCardSave",
       "path": "./packCardSave.js",
       "enabled": true,

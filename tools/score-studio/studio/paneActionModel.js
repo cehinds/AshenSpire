@@ -84,6 +84,7 @@ function fixedItem(spec, facts)
             label: StudioText(spec.labelKey),
             action: spec.action,
             args: {},
+            shortcut: spec.shortcut,
             enabled,
             hint: hintKey
                 ? StudioText(hintKey)

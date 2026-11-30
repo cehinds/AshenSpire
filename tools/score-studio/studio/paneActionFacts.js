@@ -50,6 +50,8 @@ export function BuildPaneFacts(input)
     return {
         unsaved: Boolean(input.unsaved) && !input.saving,
         canDelete: Boolean(input.added),
+        canRevert: Boolean(input.canRevert),
+        canPublish: Boolean(input.canPublish),
         canReset: Boolean(input.inGame && input.card._edited && !input.card._custom),
         decksToAdd,
         decksHolding,

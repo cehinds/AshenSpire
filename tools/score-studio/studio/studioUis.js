@@ -88,7 +88,10 @@ import { InitCardTemplatesUi } from '../cardTemplatesUi.js';
 import { RegisterStudioSaveFile } from '../studioSave.js';
 import { InitStudioSaveUi } from '../studioSaveUi.js';
 import { InitCardSaveButton } from './cardSaveButton.js';
-import { CreatePaneActions } from './paneActionHandlers.js';
+import {
+    CreatePaneActions,
+    MountSaveMenu,
+} from './paneActionHandlers.js';
 import { ApplyWeightsFile, ReadWeightsFile } from './weightSettingsState.js';
 import { SaveStudioFiles } from './menuBuilder.js';
 import {
@@ -492,6 +495,7 @@ export function InitToolUis()
     StudioUi.importExportUi = new ImportExportUi({ projectUi: () => StudioUi.projectUi });
     initEditorDock();
     StudioUi.cardSaveButtonUi = InitCardSaveButton({ save: SaveStudioFiles });
+    MountSaveMenu(StudioUi.cardSaveButtonUi?.menuHost);
     wireDeckButtons();
 }
 

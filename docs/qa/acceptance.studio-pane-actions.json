@@ -708,6 +708,226 @@
         }
       ],
       "failure": []
+    },
+    {
+      "name": "save menu shows its items",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": "#pane-action-saveMenu"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The Save split caret is beside Save",
+          "selector": "#customization-card-save-menu #pane-action-saveMenu"
+        },
+        {
+          "kind": "count",
+          "label": "The menu lists its items",
+          "selector": ".customization-card-save-menu .pane-action-menu:not([hidden]) [role=\"menuitem\"]",
+          "min": 8
+        },
+        {
+          "kind": "visible",
+          "label": "Save as shows its shortcut",
+          "selector": ".customization-card-save-menu .pane-action-menu:not([hidden]) [data-pane-item=\"saveAs\"] .pane-action-shortcut"
+        },
+        {
+          "kind": "visible",
+          "label": "Publish is listed",
+          "selector": ".customization-card-save-menu .pane-action-menu:not([hidden]) [data-pane-item=\"publish\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "save as makes a new card",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": "#pane-action-saveMenu"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".customization-card-save-menu .pane-action-menu:not([hidden]) [data-pane-item=\"saveAs\"]"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input",
+            "text": "QA Copy Card"
+          }
+        },
+        {
+          "click": "dialog[open] button.s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The copy is selected under the new name",
+          "selector": ".customization-entity-name-text",
+          "includes": "QA Copy Card"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "save to deck adds the card",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "decks"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        },
+        {
+          "click": ".deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[placeholder=\"My deck\"]",
+            "text": "QA deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "properties"
+          }
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#pane-action-saveMenu"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".customization-card-save-menu .pane-action-menu:not([hidden]) [data-pane-action=\"saveToDeck\"]:has(+ .menu-sep)"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "click": "#pane-action-addToDeck"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The chosen deck now holds the card",
+          "selector": "#customization-pane-actions .pane-action-menu:not([hidden]) [role=\"menuitem\"]:last-child[disabled]",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
     }
   ]
 }
