@@ -1,0 +1,80 @@
+{
+  "$note": "Blacksmith in-place updates: the run, the purse, selectors, labels and scroll offsets each test sets and expects to survive a refresh.",
+  "profile": {
+    "formatVersion": 1,
+    "core": "ashen.core@2.0.0",
+    "modules": {}
+  },
+  "offeringChanceKey": "gameConfig.shops.blacksmith.{id}.chance",
+  "offeringChance": 100,
+  "run": {
+    "seed": 31,
+    "classId": "reaver",
+    "runId": "smith-in-place"
+  },
+  "emptySellRunId": "smith-empty-sell",
+  "emptySellShopId": "1:smith",
+  "emptyInventory": {
+    "relics": [],
+    "flasks": [],
+    "consumables": {},
+    "sideboard": []
+  },
+  "emptyLoadout": {
+    "storage": [],
+    "boughtArmour": []
+  },
+  "richPurse": 100000,
+  "smithingStones": 20,
+  "confirmCopyPattern": "cinders",
+  "chooseLabel": "Choose",
+  "nothingWantedKey": "shop.status.nothingWanted",
+  "categories": {
+    "armaments": "armaments",
+    "upgrade": "upgrade",
+    "cardCopy": "cardCopy",
+    "sell": "sell"
+  },
+  "purchaseCategories": [
+    "armaments",
+    "weaponArts"
+  ],
+  "selectors": {
+    "workspace": ".blacksmith-workspace",
+    "frame": ".shop-frame",
+    "offersPort": ".shop-offers",
+    "shelf": "[data-shop-shelf=\"{category}\"]",
+    "tab": "[data-shop-category=\"{category}\"]",
+    "offer": ".merchant-offer",
+    "offerAction": ".merchant-offer-action",
+    "buyAction": "[data-shop-action=\"buy\"]",
+    "availability": ".shop-offer-avail",
+    "refusal": ".bs-refusal",
+    "idleLine": ".bs-idle",
+    "smithOption": "[data-smith-option]:not([disabled])",
+    "button": "button",
+    "confirmationModal": ".confirmation-modal",
+    "confirmationCopy": "#confirmation-modal-copy",
+    "confirm": ".confirmation-confirm",
+    "cancel": ".confirmation-cancel",
+    "whatChangedContinue": "#what-changed-continue"
+  },
+  "selectedAttribute": "aria-selected",
+  "selectedValue": "true",
+  "refreshKeepsNodes": {
+    "$note": "Each node must be the same node after a refresh; the scroll offsets set before it must survive.",
+    "nodes": {
+      "root": "workspace",
+      "frame": "frame",
+      "port": "offersPort",
+      "shelf": "shelf",
+      "tab": "tab"
+    },
+    "scrollTops": {
+      "port": 237,
+      "shelf": 119
+    }
+  },
+  "purchaseScrollTop": 211,
+  "expectedSaves": 2
+}
