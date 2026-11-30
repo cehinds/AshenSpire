@@ -8,7 +8,13 @@ import { acFor } from '../models/acBadge.js';
 import { PoiseBarRemaining, PoiseNearBreak, PoiseLeft, PoiseBonusView, HealthWardView } from '../models/CombatHealthModel.js';
 import { fixCoreEnabled, fixCoreProtectionDescription, FixCoreHitRollOff, FixCoreCounterStacks, EffectiveWardHp } from '../../model/fixCoreMechanics.js';
 import { poiseHelpText } from '../poiseHelp.js';
-import { ApplyCombatBeat, CaptureCombatDisplay, PlayCostEvents, RequoteHeldHand } from '../models/CombatPlaybackModel.js';
+import {
+  ApplyCombatBeat,
+  CaptureCombatDisplay,
+  CarryPaidReceipts,
+  PlayCostEvents,
+  RequoteHeldHand,
+} from '../models/CombatPlaybackModel.js';
 import { PendingCombatTargetPlan, ResolveTargetHudAction } from '../models/CombatTargetingModel.js';
 import { combatActionIdentity } from '../models/CombatActionIdentityModel.js';
 import { combatStatusPresentationRegistries } from '../models/CombatStatusPresentationModel.js';
@@ -3730,26 +3736,62 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     });
   }
 
-  function afterDispatch(events) {
+  // The decorators copy every receipt, so a cost paid at commit must stay marked paid on its copy.
+  function decoratePlaybackEvents(rawEvents)
+  {
+    let events = rawEvents;
+    try
+    {
+      events = decorateCombatEffects(events, registries, barrierVisuals);
+    }
+    catch (error)
+    {
+      console.warn('[combat] effect decoration failed:', error && error.message);
+    }
+    try
+    {
+      events = decorateRecipients(events);
+    }
+    catch (error)
+    {
+      console.warn('[combat] recipient effect decoration failed:', error && error.message);
+    }
+    CarryPaidReceipts(paidAtCommit, rawEvents, events);
+    return events;
+  }
+
+  function decorateRecipients(events)
+  {
+    return DecorateRecipientEffects(events, {
+      state: recipientVisualState,
+      resolveStatus: id => registries.statuses.get(id),
+      // Solo enemy action queues explicitly aim at combat.player. Co-op
+      // needs a seat on the receipt; never guess a different ally's target.
+      resolveTelegraphTargets: event => event.targetId
+        ? [event.targetId]
+        : combat.players instanceof Map
+          ? []
+          : [combat.player.id],
+      resolveCard: event =>
+      {
+        const held = disp?.hand.find(card => card.instanceId === event.cardInstanceId);
+        const instance = event.cardInstance || held
+          || findInst(event.cardInstanceId) || { cardId: event.cardId };
+        return resolvePlayedCombatCard(combat, event, instance);
+      },
+      resolveEnemyMove: event => EnemyEventMoveOf(registries, {
+        enemies: combat.enemies,
+        instanceId: event.sourceId,
+        enemyId: event.enemyId,
+        moveId: event.moveId,
+      }),
+    });
+  }
+
+  function afterDispatch(rawEvents) {
     if (!isCurrentMount()) return;
     // Each step before playTimeline is guarded: busy is already true and only the timeline's finish releases it.
-    try { events = decorateCombatEffects(events, registries, barrierVisuals); } catch (e) { console.warn('[combat] effect decoration failed:', e && e.message); }
-    try {
-      events = DecorateRecipientEffects(events, {
-        state: recipientVisualState,
-        resolveStatus: id => registries.statuses.get(id),
-        // Solo enemy action queues explicitly aim at combat.player. Co-op
-        // needs a seat on the receipt; never guess a different ally's target.
-        resolveTelegraphTargets: event => event.targetId ? [event.targetId]
-          : combat.players instanceof Map ? [] : [combat.player.id],
-        resolveCard: event => {
-          const instance = event.cardInstance || disp?.hand.find(card => card.instanceId === event.cardInstanceId)
-            || findInst(event.cardInstanceId) || { cardId: event.cardId };
-          return resolvePlayedCombatCard(combat, event, instance);
-        },
-        resolveEnemyMove: event => EnemyEventMoveOf(registries, { enemies: combat.enemies, instanceId: event.sourceId, enemyId: event.enemyId, moveId: event.moveId }),
-      });
-    } catch (e) { console.warn('[combat] recipient effect decoration failed:', e && e.message); }
+    const events = decoratePlaybackEvents(rawEvents);
     playbackEvents = events;
     try { playbackCounterOrigins = selectedCounterOrigins(events); } catch (e) { playbackCounterOrigins = new Set(); console.warn('[combat] counter origins failed:', e && e.message); }
     // Capture definitions while disp still holds consumed Powers and equipment
