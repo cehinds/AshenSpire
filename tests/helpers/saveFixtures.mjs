@@ -2,8 +2,11 @@
 // Every test gets a captured save's exact bytes here, never by opening the corpus itself.
 
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const INDEX_URL = new URL('../fixtures/run-save-schema-versions.json', import.meta.url);
+const FIXTURES_DIR = fileURLToPath(new URL('../fixtures/', import.meta.url));
+const INDEX_PATH = join(FIXTURES_DIR, 'run-save-schema-versions.json');
 const TEXT_ENCODING = 'utf8';
 const COMPACT_BYTES = 'compact';
 
@@ -17,7 +20,7 @@ const bytesCache = new Map();
 
 function corpusIndex()
 {
-    indexCache ??= JSON.parse(readFileSync(INDEX_URL, TEXT_ENCODING));
+    indexCache ??= JSON.parse(readFileSync(INDEX_PATH, TEXT_ENCODING));
     return indexCache;
 }
 
@@ -49,8 +52,14 @@ function rebuiltBytes(file)
     {
         throw new Error(`this reader cannot rebuild save bytes of format "${format}"`);
     }
-    const saveText = readFileSync(new URL(file, INDEX_URL), TEXT_ENCODING);
+    const saveText = readFileSync(SaveFixturePath(file), TEXT_ENCODING);
     return JSON.stringify(JSON.parse(saveText));
+}
+
+/** The absolute path of a fixture file the index names. */
+export function SaveFixturePath(file)
+{
+    return join(FIXTURES_DIR, file);
 }
 
 /** The schema versions captured for `kind`, in corpus order, as strings. */

@@ -6,9 +6,12 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { normalizeSourceText } from './helpers/read-source.mjs';
-import { SAVE_FIXTURE_KINDS, SaveFixtureEntries } from './helpers/saveFixtures.mjs';
+import {
+    SAVE_FIXTURE_KINDS,
+    SaveFixtureEntries,
+    SaveFixturePath,
+} from './helpers/saveFixtures.mjs';
 
-const FIXTURES_URL = new URL('./fixtures/', import.meta.url);
 const HASH_NAME = 'sha256';
 const HASH_DIGEST = 'hex';
 const TEXT_ENCODING = 'utf8';
@@ -65,7 +68,7 @@ test('every captured save is its own formatted JSON file', () =>
     {
         assert.ok(!files.has(capture.file), `${captureLabel(capture)} has a file of its own`);
         files.add(capture.file);
-        const fileText = readFileSync(new URL(capture.file, FIXTURES_URL), TEXT_ENCODING);
+        const fileText = readFileSync(SaveFixturePath(capture.file), TEXT_ENCODING);
         const savedText = normalizeSourceText(fileText);
         assert.equal(
             savedText,
