@@ -321,8 +321,10 @@ export function renderCard(registries, ref, opts = {}) {
     // The combat hand's range chip (opts.range), by the same rule the deck editor uses.
     model.range = opts.range ? combatCardRange(def, opts.maxRange) : null;
     damageWords = model.tags.filter(tag => tag.id.startsWith('damage:')).map(tag => tag.label);
-    accessibleLabel = [model.name, model.sigils.displayLabel || ACTION_SIGILS[model.sigils.action].label,
+    accessibleLabel = [model.name, model.sigils.displayLabel || model.sigils.stanceLabel
+      || ACTION_SIGILS[model.sigils.action].label,
       model.sigils.mirror && mirrorSigil(model.sigils.mirror).mark.label,
+      model.sigils.tagLabel,
       model.sigils.school && `${SCHOOL_SIGILS[model.sigils.school].label} school`,
       damageWords.length && `Damage: ${damageWords.join(', ')}`,
       ...model.sideTags.map(tag => tag.label + (Number.isInteger(tag.count) ? ` ${tag.count}${tag.countFormula ? ' + ' + tag.countFormula : ''}` : '')),
