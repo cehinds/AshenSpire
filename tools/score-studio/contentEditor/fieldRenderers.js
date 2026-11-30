@@ -1,6 +1,7 @@
 // The field renderer registry and one labelled form line built from a configured field.
 import { El } from './dom.js';
 import { ARIA_LABEL, NUMBER_TYPE } from './fieldRenderer.js';
+import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
 import { SelectRenderer } from './formKit/sourceSelect.js';
 import { NumberOrTokenRenderer, WordingRenderer } from './formKit/tokenInputs.js';
@@ -29,6 +30,7 @@ const RENDERER_TYPES = {
     featureParts: FeaturePartsRenderer,
     featureRules: FeatureRulesRenderer,
     choiceLines: ChoiceLinesRenderer,
+    allExceptOnly: AllExceptOnlyRenderer,
 };
 const keepControl = (control) => control;
 const FORM_CONTROLS = 'input, select, textarea, button';

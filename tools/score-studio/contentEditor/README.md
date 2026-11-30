@@ -45,6 +45,13 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `choiceLines` (`formKit/choiceLines.js`): one dense select line per item of an object field.
   - `valueKey`: the item key the select writes; `labelKey`, `hintKey`: the item's label and hover.
   - `from`: the choices (a source); `optionWords`: dot path in the entry to their words.
+- `allExceptOnly` (`formKit/allExceptOnly.js`): an All checkbox, then one checkbox line per option.
+  - Stores `{ "all": true, "except": [], "only": [] }`; a missing value reads as all.
+  - The key names, the missing-key default and the words live in `formKit.allExceptOnly`.
+  - `from`: the options; `labelKey`, `hintKey`: the item columns its line shows and hovers.
+  - All on: every option shows ticked; unticking one adds it to `except`.
+  - All off: the ticks are `only`; turning All off copies the ticked options into `only`.
+  - Turning All on clears both lists.
 - `numberOrToken`: a number, or a token picked from `tokens`.
   - Anything else turns red and is not written.
   - A stored token missing from the list turns red.
@@ -104,6 +111,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `onChange(value)`, `refresh()`: write the value; redraw the form.
 - `path`: this control's problem path; list and object rows extend it.
 - `options(source)`, `listId(source)`: a source's options; a datalist id for it.
+- `items(source)`: the options with the file items they came from (`SourceItems`).
 - `entryValue()`: the entry being edited.
 - `kit`, `problems`, `slots`: the kit config, this entry's problem scope, the drawn form's marks.
 - `root(file)`: an open file's parsed value (the section loads every file its sources name).

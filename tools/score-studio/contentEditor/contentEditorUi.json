@@ -118,7 +118,20 @@
       "linkBroken": "The content build would stop on this link: {error}",
       "linkWrongStatus": "{id} links {feature}, but that feature makes the status {statusId}.",
       "messageJoiner": " ",
-      "listJoiner": ", "
+      "listJoiner": ", ",
+      "allChoice": "All",
+      "optionHint": "{id}: {description}"
+    },
+    "allExceptOnly": {
+      "$note": "The allExceptOnly field: the JSON keys it writes, what a missing all means, and its words.",
+      "keys": {
+        "all": "all",
+        "except": "except",
+        "only": "only"
+      },
+      "allByDefault": true,
+      "allText": "allChoice",
+      "optionHint": "optionHint"
     },
     "classes": {
       "problem": "ce-problem",

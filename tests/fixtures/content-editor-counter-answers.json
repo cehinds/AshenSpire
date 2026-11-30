@@ -20,5 +20,131 @@
   "csvLabels": {
     "camp:spell": "Spell",
     "range:reach": "Reach"
+  },
+  "control": {
+    "$note": "Clicks on a small option list; `shows` is All then each option's tick after the click.",
+    "field": {
+      "path": "answers",
+      "label": "Answers",
+      "type": "allExceptOnly",
+      "from": {
+        "options": []
+      },
+      "labelKey": "label",
+      "hintKey": "blurb"
+    },
+    "items": [
+      {
+        "value": "camp:spell",
+        "item": {
+          "label": "Spell",
+          "blurb": "Magic hit"
+        }
+      },
+      {
+        "value": "range:reach",
+        "item": {
+          "label": "Reach",
+          "blurb": "Either row"
+        }
+      },
+      {
+        "value": "trait:flux",
+        "item": {
+          "label": "Flux",
+          "blurb": "Ward damage"
+        }
+      }
+    ],
+    "labels": [
+      "All",
+      "Spell",
+      "Reach",
+      "Flux"
+    ],
+    "firstOptionHint": "camp:spell: Magic hit",
+    "allLine": "All",
+    "steps": [
+      {
+        "click": "range:reach",
+        "shows": [
+          true,
+          true,
+          false,
+          true
+        ],
+        "writes": {
+          "all": true,
+          "except": [
+            "range:reach"
+          ],
+          "only": []
+        }
+      },
+      {
+        "click": "camp:spell",
+        "shows": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "writes": {
+          "all": true,
+          "except": [
+            "camp:spell",
+            "range:reach"
+          ],
+          "only": []
+        }
+      },
+      {
+        "click": "All",
+        "shows": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "writes": {
+          "all": false,
+          "except": [],
+          "only": [
+            "trait:flux"
+          ]
+        }
+      },
+      {
+        "click": "range:reach",
+        "shows": [
+          false,
+          false,
+          true,
+          true
+        ],
+        "writes": {
+          "all": false,
+          "except": [],
+          "only": [
+            "range:reach",
+            "trait:flux"
+          ]
+        }
+      },
+      {
+        "click": "All",
+        "shows": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "writes": {
+          "all": true,
+          "except": [],
+          "only": []
+        }
+      }
+    ]
   }
 }
