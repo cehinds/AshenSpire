@@ -3,11 +3,11 @@
   "toolbar": {
     "$note": "The weights search, the group filter's label and the line above the weight list.",
     "searchPlaceholder": "Search weights by name, group, or key (e.g. exhaust, evade, burn, mp)...",
-    "groupLabel": "Weight group",
+    "groupLabel": "Weight category",
     "intro": "Each card's score adds up these parts. Score minus the rarity discount is its CP, and CP sets its rank."
   },
   "groups": {
-    "$note": "The weight group filter's choices.",
+    "$note": "The weight groups' names: the category filter's fixed choices (all, naming) and the starting categories' names.",
     "all": "All Groups",
     "costs": "Costs (SP / MP)",
     "effects": "Effects",

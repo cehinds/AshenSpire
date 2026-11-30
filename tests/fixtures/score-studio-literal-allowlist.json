@@ -264,6 +264,9 @@
     "tools/score-studio/studio/weightBulk.js": {
       "max": 0
     },
+    "tools/score-studio/studio/weightCategoryCards.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/weightRow.js": {
       "max": 26
     },
@@ -286,7 +289,7 @@
       "max": 13
     },
     "tools/score-studio/studio/weightsPanel.js": {
-      "max": 22
+      "max": 10
     },
     "tools/score-studio/studio/workspaceTabs.js": {
       "max": 19

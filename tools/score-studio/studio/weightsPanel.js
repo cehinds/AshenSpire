@@ -1,8 +1,8 @@
-// The Weights tab: every weight group's rows, the Naming group, the gaps line and toolbar count.
+// The Weights tab: one card per category of weight rows, the Naming group, the gaps line and
+// toolbar count.
 // Edits are staged until Apply.
 import { state, StudioUi } from './studioState.js';
-import { EscapeHtml } from './studioCore.js';
-import { DescribeFeature, WireInfoButtons } from './featureText.js';
+import { DescribeFeature } from './featureText.js';
 import { ComputeShiftCount } from './cardGallery.js';
 import { BuildWeightGroups } from './weightRows.js';
 import {
@@ -10,9 +10,14 @@ import {
     UpdateWeightsToolbar,
     WithScoring,
 } from './weightStaging.js';
-import { BuildWeightRow } from './weightRow.js';
 import { RenderNamingLimitGroup } from './namingLimitGroup.js';
-import { RememberSection } from './sections.js';
+import {
+    AllWeightsFilter,
+    FillCategoryFilter,
+    NamingFilter,
+    RenderCategoryCards,
+    ShownWeightEntries,
+} from './weightCategoryCards.js';
 import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
 
@@ -20,16 +25,9 @@ const SEARCH_ID = 'weights-search';
 const GROUP_FILTER_ID = 'weights-group-filter';
 const CONTAINER_ID = 'weights-container';
 const DESCRIPTION_GAPS_ID = 'weights-desc-gaps';
-const ALL_GROUPS = 'all';
-const NAMING_GROUP = 'naming';
 const WEIGHTS_VIEW = 'weights';
-const ROW_SELECTOR = '.weight-row';
 const SCORING_NOTE_PREFIX = '$';
-const SECTION_PREFIX = 'weights-';
-const SECTION_HEAD_CLASS = 'section-head';
 const TAG_FEATURE = 'tag';
-const GROUP_CARD_ELEMENT = 'details';
-const GROUP_CARD_CLASS = 'weight-group-card studio-section';
 const GapsText = Object.freeze({
     one: 'weightsTab.descriptionGaps.one',
     many: 'weightsTab.descriptionGaps.many',
@@ -60,70 +58,32 @@ function renderDescriptionGaps()
     gaps.textContent = StudioText(key, { count: missing });
 }
 
-function renderWeightGroupCard(
-    group,
-    rows,
-    appliedGroups,
-)
-{
-    const card = document.createElement(GROUP_CARD_ELEMENT);
-    card.className = GROUP_CARD_CLASS;
-    card.dataset.section = `${SECTION_PREFIX}${group.key}`;
-    card.open = true;
-    const title = EscapeHtml(group.title);
-    card.innerHTML = `<summary class="${SECTION_HEAD_CLASS}"><h3>${title}</h3></summary>`;
-    RememberSection(card);
-    WireInfoButtons(card, ROW_SELECTOR);
-    for (const row of rows)
-    {
-        card.appendChild(BuildWeightRow(
-            group,
-            row,
-            appliedGroups,
-        ));
-    }
-    return card;
-}
-
-function matchesQuery(
-    group,
-    entry,
-    query,
-)
-{
-    return !query || `${group.title} ${entry.id} ${entry.label}`.toLowerCase().includes(query);
-}
-
-// One card per weight group the filter and search leave any rows in.
-function renderGroupCards(
+// One card per category the filter and search leave any rows in.
+function renderCategoryCards(
     container,
     query,
-    groupFilter,
+    categoryFilter,
 )
 {
     const { appliedGroups, groups } = WeightGroupsShown();
-    for (const group of groups)
-    {
-        if (groupFilter !== ALL_GROUPS && group.key !== groupFilter)
-        {
-            continue;
-        }
-        const rows = group.entries.filter((entry) =>
-            matchesQuery(
-                group,
-                entry,
-                query,
-            )
-        );
-        if (rows.length)
-        {
-            container.appendChild(renderWeightGroupCard(
-                group,
-                rows,
-                appliedGroups,
-            ));
-        }
-    }
+    const entries = ShownWeightEntries(
+        groups,
+        query,
+        categoryFilter,
+    );
+    RenderCategoryCards(
+        container,
+        entries,
+        appliedGroups,
+    );
+}
+
+function weightsFilterState()
+{
+    return {
+        query: document.getElementById(SEARCH_ID).value.trim().toLowerCase(),
+        categoryFilter: document.getElementById(GROUP_FILTER_ID).value,
+    };
 }
 
 // The groups as applied (to mark pending rows) and as Apply would make them (what rows show).
@@ -140,20 +100,31 @@ export function WeightGroupsShown()
     };
 }
 
+/** The weight rows the Weights tab shows now (category filter and search), for the bulk menu. */
+export function CurrentShownWeightEntries()
+{
+    const { query, categoryFilter } = weightsFilterState();
+    return ShownWeightEntries(
+        WeightGroupsShown().groups,
+        query,
+        categoryFilter,
+    );
+}
+
 // Rows show the staged weights; a row unlike the applied config is marked pending.
 // `shifts: false` skips rescoring every card for the summary.
 export function RenderWeights({ shifts = true } = {})
 {
-    const query = document.getElementById(SEARCH_ID).value.trim().toLowerCase();
-    const groupFilter = document.getElementById(GROUP_FILTER_ID).value;
+    FillCategoryFilter(document.getElementById(GROUP_FILTER_ID));
+    const { query, categoryFilter } = weightsFilterState();
     const container = document.getElementById(CONTAINER_ID);
     container.innerHTML = '';
-    renderGroupCards(
+    renderCategoryCards(
         container,
         query,
-        groupFilter,
+        categoryFilter,
     );
-    if (groupFilter === ALL_GROUPS || groupFilter === NAMING_GROUP)
+    if (categoryFilter === AllWeightsFilter || categoryFilter === NamingFilter)
     {
         RenderNamingLimitGroup(container, query);
     }
@@ -170,7 +141,7 @@ export function RenderWeights({ shifts = true } = {})
     }
 }
 
-// The Weights search box and group filter re-render the rows.
+// The Weights search box and category filter re-render the rows.
 export function Wire()
 {
     document.getElementById(SEARCH_ID).addEventListener(DomEvent.Input, RenderWeights);

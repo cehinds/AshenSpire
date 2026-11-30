@@ -328,11 +328,17 @@
       "$note": "The Weights tab settings in the page: the starting categories, storing and restoring them, and the weights save file's read and apply. No listeners."
     },
     {
+      "id": "weightCategoryCards",
+      "path": "./weightCategoryCards.js",
+      "enabled": true,
+      "$note": "The Weights tab category cards: the rows the category filter and search leave, one card per category, and the filter's category options. No listeners; weightsPanel calls it."
+    },
+    {
       "id": "weightsPanel",
       "path": "./weightsPanel.js",
       "enabled": true,
       "wiredByBoot": true,
-      "$note": "The Weights tab: every weight group's rows, the Naming group, the description gaps line and the toolbar count. Wire() adds the search box and group filter."
+      "$note": "The Weights tab: one card per category of weight rows, the Naming group, the description gaps line and the toolbar count. Wire() adds the search box and category filter."
     },
     {
       "id": "cardWeightRows",
