@@ -102,6 +102,7 @@ import { combatToolsModel, COMBAT_LOG_DEFAULT_SIZE } from '../models/CombatTools
 import { mountCombatTools, closeCombatFullLog } from '../components/combatTools.js';
 import { createReactionNote, latestReactionNote } from '../components/reactionNote.js';
 import { projectEnemyKnowledge } from '../../model/enemyKnowledgeView.js';
+import { WithPredictionWords } from '../models/PredictionLookModel.js';
 import { knowledgePredictionModel } from '../../engine/enemyKnowledge.js';
 import { openCardChoiceModal } from '../components/cardChoiceModal.js';
 import { AutoCardChoice } from '../../model/cardChoices.js';
@@ -1273,7 +1274,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       role: 'enemy',
       deckInspection,
       ...(learning ? { learning, perception: combat.skills?.perception?.level || 0,
-        prediction: knowledgePredictionModel(combat, entity),
+        prediction: WithPredictionWords(knowledgePredictionModel(combat, entity), registries),
         onPredict: (actionSerial, maneuver) => {
           dispatch(combat, { type: 'predictIntent', enemyInstanceId: entity.id, actionSerial, maneuver });
           return { accepted: true, prediction: maneuver };
