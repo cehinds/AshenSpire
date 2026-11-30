@@ -30,8 +30,8 @@
     "stacksMax": 3,
     "armedWhileStacks": true,
     "enemyBadgeStacks": 1,
-    "answerInAnyStance": false,
-    "armFromTag": false,
+    "answerInAnyStance": true,
+    "armFromTag": true,
     "answerAttackTags": {
       "all": true,
       "except": [],
