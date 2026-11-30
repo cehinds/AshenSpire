@@ -199,3 +199,39 @@ test('File holds Advanced settings then Check for updates, under the projects en
     assert.ok(ids.indexOf('menu-advanced-settings') > ids.indexOf('menu-import-export'));
     assert.equal(ids.indexOf('desktop-check-update'), ids.indexOf('menu-advanced-settings') + 1);
 });
+
+test('every in-page submenu kept out of the native menu has a native command', () =>
+{
+    const template = Native.BuildTemplate({
+        table: realTable,
+        areas: Native.ReadStudioText(textDir),
+        state: {
+            version: '0.7.5.393',
+            channel: 'dev',
+            channels: desktopConfig.channels,
+            mode: 'workspace',
+            modes: desktopConfig.desktop.modes,
+        },
+        nativeConfig: desktopConfig.desktop.nativeMenu,
+    });
+    const ids = new Set(Native.CommandIds(template));
+    const entries = realTable.menus.flatMap((menu) => menu.entries);
+    const hidden = entries.filter((entry) => entry.kind === 'submenu' && entry.native === false);
+    const hosts = entries.filter((entry) => entry.action === 'hostInDialog');
+    hidden.forEach((entry) =>
+    {
+        const panel = panelMarkupOf(entry);
+        const host = hosts.find((candidate) => candidate.moveIds.some((id) => panel.includes(id)));
+        assert.ok(host, `${entry.buttonId} has a dialog command`);
+        assert.ok(ids.has(host.id), `${host.id} is in the native menu`);
+    });
+});
+
+// The ids inside a submenu's panel, read from the page markup.
+function panelMarkupOf(entry)
+{
+    const html = readFileSync(new URL('../tools/score-studio/index.html', import.meta.url), 'utf8');
+    const start = html.indexOf(`id="${entry.buttonId}"`);
+    const end = html.indexOf('</div>', html.indexOf('</div>', start) + 1);
+    return html.slice(start, end);
+}

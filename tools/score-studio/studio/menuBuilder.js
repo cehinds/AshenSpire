@@ -96,6 +96,28 @@ function markTemplatesSaved(outcome, sentTemplates)
     RefreshDirtyStatus();
 }
 
+// Shows page nodes in a dialog's slot, then returns each to its place when the dialog closes.
+function hostInDialog(entry)
+{
+    const dialog = document.getElementById(entry.dialogId);
+    const slot = document.getElementById(entry.slotId);
+    const homes = entry.moveIds
+        .map(id => document.getElementById(id))
+        .filter(Boolean)
+        .map(node => ({
+            node,
+            parent: node.parentNode,
+            next: node.nextSibling,
+        }));
+    CloseMenus();
+    homes.forEach(home => slot.append(home.node));
+    dialog.addEventListener('close', () =>
+    {
+        homes.forEach(home => home.parent.insertBefore(home.node, home.next));
+    }, { once: true });
+    dialog.showModal();
+}
+
 const MenuActions = Object.freeze({
     studioSave: entry =>
     {
@@ -121,6 +143,7 @@ const MenuActions = Object.freeze({
         document.getElementById(entry.focusId).focus();
     },
     renameCurrent,
+    hostInDialog,
     showTab: entry => tabButton(entry.tab).click(),
     customizationView: entry => SetCustomizationView(entry.view),
     // A customize view when the pane has it, else the older workspace tab.
