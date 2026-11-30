@@ -69,9 +69,9 @@ export function ClearHandoffMarker(storage, scope)
 
 /**
  * At boot, before the draft restores: when the marker names the open project, or a saved
- * project has no draft at all, the draft to restore is its stored snapshot, applied in memory. Storage is not written, so a snapshot too
- * big for it still restores; the marker stays until a draft write succeeds. Null when there
- * is nothing to apply.
+ * project has no draft at all, its stored snapshot is the draft, applied in memory.
+ * Storage is not written, so a snapshot too big for it still restores; the marker stays
+ * until a draft write succeeds. Null when there is nothing to apply.
  */
 function handoffTarget(storage, keys, activeId, defaultId)
 {
