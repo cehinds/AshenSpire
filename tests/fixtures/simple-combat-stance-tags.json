@@ -58,5 +58,33 @@
       "cardId": "core.counter"
     },
     "returnEvent": "damageDealt"
+  },
+  "breakCase": {
+    "$note": "A Sweep that lands on a Counter-tagged Defend row breaks it as Counter; a Smash past Block does not break it as Defend.",
+    "sweepProfile": {
+      "camp": "physical",
+      "maneuver": "sweep",
+      "range": "melee"
+    },
+    "smashProfile": {
+      "camp": "physical",
+      "maneuver": "smash",
+      "range": "melee"
+    },
+    "incoming": 10,
+    "blockBefore": 2
+  },
+  "castingGearCase": {
+    "$note": "Caster's Stance gear (stanceRating.casting) still adds to a Prepared-tagged triangle row.",
+    "card": "warcry",
+    "rating": "pr",
+    "itemProps": {
+      "stanceRating": {
+        "casting": {
+          "pr": 2
+        }
+      }
+    },
+    "bonus": 2
   }
 }

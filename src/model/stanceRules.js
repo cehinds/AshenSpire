@@ -14,6 +14,7 @@ import {
   HoldsManeuver,
   COUNTER_MANEUVER,
   TriangleDefensiveFamily,
+  RowLegacyManeuver,
 } from './stanceTriangle.js';
 import { SameStanceDiscountEnabled } from './simpleCombatFlags.js';
 
@@ -195,7 +196,9 @@ function stanceAttributeBonus(ctx, entity, maneuver, id, carrier) {
 }
 export function stanceRatingBonus(ctx, entity, id, carrier = null) {
   if (ctx?.combatExpansionVersion !== 2) return 0;
-  const stance = stanceOf(entity?.combatStance);
+  // Gear names old maneuvers (casting, counter): a tagged triangle row reads its tag's maneuver.
+  const row = entity?.combatStance;
+  const stance = row && stanceOf({ ...row, maneuver: RowLegacyManeuver(ctx, row) });
   if (!stance) return 0;
   const cfg = stanceRulesFor(ctx), offensive = ['attack', 'smash', 'sweep', 'counter', 'casting'].includes(stance.maneuver);
   const defensive = ['defend', 'counter'].includes(stance.maneuver);

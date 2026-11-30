@@ -285,3 +285,18 @@ export function IsNoEffect(effect)
 {
   return !effect || effect.multiplier === 1 && !effect.flat && !effect.stacks;
 }
+
+/**
+ * The old maneuver a held row stands in: under the triangle a tagged row stands in the maneuver
+ * its tag came from (triangle.tags), so Counter breaks and casting gear still see it.
+ */
+export function RowLegacyManeuver(subject, row)
+{
+  const tags = TriangleRules(subject)?.tags;
+  if (!row?.tag || !tags)
+  {
+    return row?.maneuver;
+  }
+  const legacy = Object.keys(tags).find(id => tags[id] === row.tag);
+  return legacy ?? row.maneuver;
+}

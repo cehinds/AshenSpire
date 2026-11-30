@@ -19842,7 +19842,9 @@
         "2b: the defensive family reads triangle.defensiveFamily": true,
         "2b: a mirrored Spell keeps the spell chain under the triangle": true,
         "2b: a hit on a Counter-tagged defender reports the counter row for its return": true,
-        "2b: on the shipped Core triangle a Counter card arms and returns a hit": true
+        "2b: on the shipped Core triangle a Counter card arms and returns a hit": true,
+        "2b: stance breaks read the Counter tag, not the Defend stance it plays": true,
+        "2b: casting gear still reads a Prepared-tagged triangle row": true
       }
     },
     "tests/simple-combat-stance-triangle.test.mjs": {

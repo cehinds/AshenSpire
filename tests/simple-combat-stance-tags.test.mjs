@@ -9,6 +9,8 @@ import { sameStance, defensiveFamily, spellChain, stanceOf } from '../src/model/
 import { HoldsManeuver } from '../src/model/stanceTriangle.js';
 import { configuredStance } from '../src/model/profileStance.js';
 import { dispatch } from '../src/engine/combat.js';
+import { BreakStanceOnHit } from '../src/engine/combatMatchups.js';
+import { stanceRatingBonus } from '../src/model/stanceRules.js';
 import { SimpleCombatRegistries, SimpleCombatFight } from './helpers/simple-combat.mjs';
 
 const PROBE = JSON.parse(
@@ -184,4 +186,42 @@ test('2b: on the shipped Core triangle a Counter card arms and returns a hit', (
     return event.type === live.returnEvent && event.cardId === live.handCard.cardId;
   });
   assert.ok(returned.some(event => event.hpLoss > 0), live.$note);
+});
+
+test('2b: stance breaks read the Counter tag, not the Defend stance it plays', () =>
+{
+  const fight = fightFor();
+  const breaks = PROBE.breakCase;
+  const hit = (profile) =>
+  {
+    const target = {
+      ...fight.enemies[0],
+      hp: 50,
+      combatStance: unitAfter(fight, PROBE.counterCard).combatStance,
+    };
+    const options = {
+      blockBefore: breaks.blockBefore,
+      incoming: breaks.incoming,
+      silent: true,
+    };
+    return BreakStanceOnHit(fight, fight.player, target, { combatProfile: profile }, options);
+  };
+  assert.equal(hit(breaks.sweepProfile)?.from, COUNTER, breaks.$note);
+  assert.equal(hit(breaks.smashProfile), null, breaks.$note);
+});
+
+test('2b: casting gear still reads a Prepared-tagged triangle row', () =>
+{
+  const fight = fightFor();
+  const gear = PROBE.castingGearCase;
+  const unit = {
+    ...unitAfter(fight, gear.card),
+    itemProps: gear.itemProps,
+  };
+  assert.equal(unit.combatStance.tag, 'prepared');
+  const subject = {
+    ...fight,
+    combatExpansionVersion: 2,
+  };
+  assert.ok(stanceRatingBonus(subject, unit, gear.rating) >= gear.bonus, gear.$note);
 });

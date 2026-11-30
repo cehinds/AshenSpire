@@ -23,7 +23,7 @@ import { rememberCombatStance, defensiveCombatStance, activeCombatStances, stanc
 import { configuredCombat, configuredModule, setProfileStance, armsAsCoreCounter, isSpellCounter, configuredStance } from './gameProfileCombat.js';
 import { getCap, removeStatus } from './statuses.js';
 import { stanceOf, sameStance, stanceEntryBonuses, stanceRulesFor } from '../model/stanceRules.js';
-import { HoldsManeuver } from '../model/stanceTriangle.js';
+import { HoldsManeuver, RowLegacyManeuver } from '../model/stanceTriangle.js';
 import { StanceTag } from '../model/profileStance.js';
 import { syncWardMaximum } from './combatPools.js';
 // Tactical profiles share the ordinary action queue. No card IDs or UI state.
@@ -114,11 +114,13 @@ export function BreakStanceOnHit(ctx, source, target, carrier, { blockBefore = 0
   const stance = target?.combatStance;
   if (!profile || !stance || !(incoming > 0) || !(target.hp > 0)) return null;
   let from = null;
-  if (profile.maneuver === 'sweep' && stance.maneuver === 'counter') from = 'counter';
-  else if (profile.maneuver === 'smash' && stance.maneuver === 'defend' && blockBefore > 0 && incoming > blockBefore) from = 'defend';
+  // A tagged triangle row breaks as the old maneuver its tag came from.
+  const held = RowLegacyManeuver(ctx, stance);
+  if (profile.maneuver === 'sweep' && held === 'counter') from = 'counter';
+  else if (profile.maneuver === 'smash' && held === 'defend' && blockBefore > 0 && incoming > blockBefore) from = 'defend';
   if (!from) return null;
   if (from === 'counter') clearCombatCounter(target, silent ? null : ctx);
-  const rest = (target.concurrentStances || []).filter(row => row && row.maneuver !== from);
+  const rest = (target.concurrentStances || []).filter(row => row && RowLegacyManeuver(ctx, row) !== from);
   if (rest.length) target.concurrentStances = rest; else delete target.concurrentStances;
   delete target.combatStance;
   if (silent) return { from, by: profile.maneuver };
