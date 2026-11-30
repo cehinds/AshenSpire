@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Score Studio for every channel on the builds page** ([#3195](https://github.com/cehinds/AshenSpire/pull/3195), `0.7.5.361`). The builds page now has a Score Studio button for dev, test, release and main, each opening that channel's own Studio. A channel without one yet says so.
+- **Score Studio for every channel on the builds page** ([#3195](https://github.com/cehinds/AshenSpire/pull/3195), `0.7.5.363`). The builds page now has a Score Studio button for dev, test, release and main, each opening that channel's own Studio. A channel without one yet says so.
+- **Studio template, rebalance and gallery words, merge train** ([#3188](https://github.com/cehinds/AshenSpire/pull/3188), `0.7.5.363`). Lands #3132, #3137 and #3171 together.
 - **Studio art, inspector and scoring words, merge train** ([#3189](https://github.com/cehinds/AshenSpire/pull/3189), `0.7.5.361`). Lands #3174, #3177 and #3183 together.
 - **Score Studio edits statuses, keywords and its own settings** ([#3193](https://github.com/cehinds/AshenSpire/pull/3193), `0.7.5.359`). Game content gains Statuses, Keywords and Studio settings sections, and Studio's words can come from its own files or the game's word list.
 - **Studio sets the charged cost field** ([#3150](https://github.com/cehinds/AshenSpire/pull/3150), `0.7.5.357`). Score Studio's Card costs section shows and sets which card field the game charges, and the card forms edit that field.
