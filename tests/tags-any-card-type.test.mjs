@@ -151,7 +151,8 @@ function assertCardTakesTag(registries, card, tagId)
   const label = `${card.id} (${card.type}) with ${tagId}`;
   assert.ok(card.tags.includes(tagId), `${label}: the tag stays on the card`);
   assert.doesNotThrow(() => combatProfileFor(card), `${label}: combat profile`);
-  assert.doesNotThrow(() => CardDefinitionToScoreFace(card, { registries }), `${label}: Studio score`);
+  const scoreFace = () => CardDefinitionToScoreFace(card, { registries });
+  assert.doesNotThrow(scoreFace, `${label}: Studio score`);
 }
 
 // One live fight per tag: each card type's copy is played, then the enemy answers.
@@ -167,7 +168,8 @@ function assertTagPlaysInFight(registries, tagCopies)
       assert.ok(playFromHand(combat, card.id), `${card.id}: plays in a live fight`);
     }
   }
-  assert.doesNotThrow(() => dispatch(combat, { type: END_TURN }), `${tagCopies[0].tagId}: end turn`);
+  const endTurn = () => dispatch(combat, { type: END_TURN });
+  assert.doesNotThrow(endTurn, `${tagCopies[0].tagId}: end turn`);
 }
 
 function copiesByTag(copies)
