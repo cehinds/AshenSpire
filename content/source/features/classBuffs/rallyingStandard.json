@@ -1,0 +1,61 @@
+{
+  "id": "rallyingStandard",
+  "name": "Rallying Standard",
+  "extends": "classBuffBase",
+  "$note": "Rallying Standard gives its holder Strength at the start of each turn and costs it HP, by its stacks.",
+  "legacyCode": {
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "statusId": "rallyingStandard",
+  "parts": {
+    "status": {
+      "name": "Rallying Standard",
+      "icon": "combat",
+      "stackMode": "add",
+      "decay": "none",
+      "hooks": [
+        {
+          "on": "ownerTurnStart",
+          "do": [
+            {
+              "op": "applyStatus",
+              "target": "owner",
+              "status": "strength",
+              "stacks": {
+                "f": "stacks",
+                "status": "rallyingStandard",
+                "of": "owner"
+              }
+            },
+            {
+              "op": "loseHp",
+              "target": "owner",
+              "amount": {
+                "f": "stacks",
+                "status": "rallyingStandard",
+                "of": "owner"
+              }
+            }
+          ]
+        }
+      ],
+      "tooltip": "At the start of your turn: gain 1 Strength and take 1 damage (per stack)."
+    }
+  },
+  "rules": [
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "gainStatusByStacks",
+          "entity": "self",
+          "status": "strength"
+        },
+        {
+          "method": "loseHpPerStack"
+        }
+      ]
+    }
+  ]
+}
