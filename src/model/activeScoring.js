@@ -216,7 +216,7 @@ export function ValidateScoringConfig(obj) {
   return errors;
 }
 
-/** Return the active scoring table (custom override if active, else shipped), with its off layers applied. */
+/** The active scoring table (custom override if active, else shipped), off layers applied. */
 export function GetActiveScoring()
 {
   const source = activeOverride || shippedScoring;
