@@ -52,12 +52,14 @@ function isPortable(feature)
     return feature.runtime === PORTABLE_RUNTIME;
 }
 
-// A feature on the runner lives in the runner's code; any other names its own legacy code.
+// A feature names its own legacy code while it has some; one fully on the runner names the runner.
 function legacyCodeOf(catalog, feature)
 {
-    return RunsOnRunner(feature, catalog)
-        ? catalog.parent.runner.code
-        : feature.legacyCode;
+    if (feature.legacyCode || !RunsOnRunner(feature, catalog))
+    {
+        return feature.legacyCode;
+    }
+    return catalog.parent.runner.code;
 }
 
 function manifestOf(catalog, feature, slug, sourceFile)
