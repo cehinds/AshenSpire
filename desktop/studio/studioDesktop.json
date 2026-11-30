@@ -55,6 +55,7 @@
   "workspace": {
     "ignore": [
       ".art-cache/",
+      ".studio-projects/",
       ".studio-temp/",
       "build/",
       "node_modules/"

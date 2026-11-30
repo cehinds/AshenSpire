@@ -66,7 +66,11 @@ import {
   ReadStudioProject,
   SaveStudioProject,
 } from './score-studio-projects.mjs';
-import { ProjectEndpoint, ProjectIdQueryKey } from './score-studio/projects/projectFormat.js';
+import {
+  ProjectEndpoint,
+  ProjectIdQueryKey,
+  ProjectMaxBytes,
+} from './score-studio/projects/projectFormat.js';
 import {
   StudioSaveDir,
   StudioSaveEndpoint,
@@ -155,6 +159,10 @@ function studioPayloadLimit(urlPath)
   if (urlPath === StudioSaveEndpoint)
   {
     return StudioSaveMaxBytes;
+  }
+  if (urlPath === ProjectEndpoint)
+  {
+    return ProjectMaxBytes;
   }
   return largeStudioPayloadPaths.includes(urlPath)
     ? largeStudioPayloadBytes
@@ -582,14 +590,29 @@ export function serve({
         {
           try
           {
-            const requested = new URL(req.url, `http://${host}`).searchParams.get(ProjectIdQueryKey);
-            reply(httpOk, requested === null
-              ? { ok: true, writable: editorWrite, projects: ListStudioProjects(rootResolved) }
-              : { ok: true, project: ReadStudioProject(rootResolved, requested) });
+            const query = new URL(req.url, `http://${host}`).searchParams;
+            const requested = query.get(ProjectIdQueryKey);
+            if (requested !== null)
+            {
+              const project = ReadStudioProject(rootResolved, requested);
+              reply(httpOk, {
+                ok: true,
+                project,
+              });
+              return;
+            }
+            reply(httpOk, {
+              ok: true,
+              writable: editorWrite,
+              projects: ListStudioProjects(rootResolved),
+            });
           }
           catch (error)
           {
-            reply(error.statusCode || httpBadRequest, { ok: false, error: error.message });
+            reply(error.statusCode || httpBadRequest, {
+              ok: false,
+              error: error.message,
+            });
           }
           return;
         }
