@@ -53,12 +53,9 @@ every check passes, and put the criteria, the PASS result and the 1280x800 and
 390x844 screenshots in its *Acceptance criteria* section
 ([docs/qa/SANDBOX-QA.md](docs/qa/SANDBOX-QA.md)).
 
-**Change the game through Score Studio** (owner, 2026-11-29): every content or
-value change (cards, upgrades, stance and combat rules, balance, items, wording)
-is made in Score Studio with the `studio-edit` skill, never by hand-editing JSON.
-When Studio cannot make the change, first add the control with the
-`studio-extend` skill, then make the change through it. Pass both skills into
-every coder brief that touches content.
+**Change the game through Score Studio** (owner, 2026-11-29): every content or value change (cards, upgrades, stance and combat rules, balance, items, wording) is made in Score Studio with the `studio-edit` skill, never by hand-editing JSON.
+When Studio cannot make the change, first add the control with the `studio-extend` skill, then make the change through it.
+Pass both skills into every coder brief that touches content.
 
 **Show, don't wait to be asked** (owner, 2026-10-11): whenever a change is
 visible (UI, tools, the Workbench, art, layout), finish the report with fresh

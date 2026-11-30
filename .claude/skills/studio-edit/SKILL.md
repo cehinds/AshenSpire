@@ -5,17 +5,16 @@ description: "Make every game content or value change through Score Studio, not 
 
 # studio-edit: change the game through Score Studio
 
-Owner rule (2026-11-29): every change goes through Score Studio. The number Studio shows is
-the number the game plays (1:1, no hidden multipliers). Hand-editing a JSON file that Studio
-can edit is not allowed; a script edit is allowed only for bulk work Studio cannot do, and
-only after studio-extend has been tried.
+Owner rule (2026-11-29): every change goes through Score Studio.
+The number Studio shows is the number the game plays (1:1, no hidden multipliers).
+Hand-editing a JSON file that Studio can edit is not allowed.
+A script edit is allowed only for bulk work Studio cannot do, and only after studio-extend has been tried.
 
 ## 1. Start Studio on the branch you are changing
 
 - Work in the branch's own worktree, never in another session's checkout.
-- Add a `.claude/launch.json` entry (or reuse one) that runs
-  `node tools/score-studio/launch.mjs --no-open --port <free port>` from that worktree.
-  The launcher always passes `--editor-write`, so saves reach the repo files.
+- Add or reuse a `.claude/launch.json` entry that runs `node tools/score-studio/launch.mjs --no-open --port <free port>` from that worktree.
+- The launcher always passes `--editor-write`, so saves reach the repo files.
 - Open it with the built-in browser (`preview_start` by name), viewport 1600x1000.
 
 ## 2. Find where the value lives
@@ -29,15 +28,18 @@ only after studio-extend has been tried.
 | Statuses and any other JSON config (stances, combat rules, shops, decks, pools, wording) | Game content tab: pick the section, edit the entry |
 | Effect timing preview (read-only) | Effects tab |
 
-- Search by name, tag (`trait:reaction`) or effect. The field shows the played number.
+- Search by name, tag (`trait:reaction`) or effect.
+- The field shows the played number.
 - If the value has no control anywhere, stop and run **studio-extend**.
 
 ## 3. Edit and save
 
-- Change the value in its row. Check the live preview (card face, CP, rank) shows what you expect.
-- Save with File > Save (Ctrl+S); it saves the Cards tab, or the Game content tab while that tab
-  is shown. Card saves write `games/ashenspire/packs/core/cards.json` and rebuild the game.
-- Wait for the "Saved" state. A refused save names the problem: fix it in Studio, not in the file.
+- Change the value in its row.
+- Check the live preview (card face, CP, rank) shows what you expect.
+- Save with File > Save (Ctrl+S); it saves the Cards tab, or the Game content tab while that tab is shown.
+- Card saves write `games/ashenspire/packs/core/cards.json` and rebuild the game.
+- Wait for the "Saved" state.
+- A refused save names the problem: fix it in Studio, not in the file.
 
 ## 4. Prove it
 
@@ -50,12 +52,12 @@ only after studio-extend has been tried.
 ## 5. Commit
 
 - One commit per logical change, message naming what changed in the player's words.
-- Push the branch right away. Follow CONTRIBUTING.md for the PR, receipt and review.
+- Push the branch right away.
+- Follow CONTRIBUTING.md for the PR, receipt and review.
 
 ## Traps
 
-- A Studio Save also rewrites generated files (lock, profiles, combat power). Commit them with
-  the content change; never commit built HTML or `buildordinal.json`.
-- A Studio server started from the wrong worktree writes into the wrong branch. Check the
-  launch path before editing.
+- A Studio Save also rewrites generated files (lock, profiles, combat power).
+- Commit them with the content change; never commit built HTML or `buildordinal.json`.
+- A Studio server started from the wrong worktree writes into the wrong branch; check the launch path before editing.
 - Stop the preview server when done so it does not hold files.
