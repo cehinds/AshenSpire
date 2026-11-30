@@ -5,6 +5,7 @@ import {
 } from '../../../src/content/generated/itemArtLayers.js';
 import { DEFAULT_NAME_SET_ID } from '../nameSets.js';
 import { GalleryKind } from '../workingContext.js';
+import { StudioText } from '../studioText.js';
 
 export const PATH_STORAGE_KEY = 'ashenspire:scoreStudioPath:v1';
 const DEFAULT_REPO_PATH = 'content/source/scoring.json';
@@ -35,7 +36,7 @@ const DEFAULT_SANDBOX = Object.freeze({
 const DEFAULT_AB_SLOTS = Object.freeze({
     A: null,
     B: null,
-    activeLabel: 'Draft',
+    activeLabel: StudioText('sandboxTab.slots.active'),
 });
 
 function defaultArtLayers()

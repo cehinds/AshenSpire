@@ -1,6 +1,6 @@
-// Rename all and name sets: Rename all turns Auto-name on for every card, after an optional
-// saved set. Restore names puts back Default names or a saved set; sets stay in the studio,
-// never in an Export.
+// Rename all turns Auto-name on for every card, after an optional saved name set.
+// Restore names puts back Default names or a saved set.
+// Sets stay in the studio, never in an Export.
 import {
     ApplyNameSet,
     CaptureNameSet,
@@ -24,6 +24,7 @@ import { CloseMenus } from './menus.js';
 import { RenderInspector } from './inspector.js';
 import { RenderCardsGrid } from './cardGallery.js';
 import { WireStudioModule } from './studioModuleLoader.js';
+import { StudioText } from '../studioText.js';
 import nameSetsTable from './nameSetsUi.json' with { type: 'json' };
 import {
     ById,
@@ -42,6 +43,13 @@ const SAVE_CHOICE = 'save';
 const SKIP_CHOICE = 'skip';
 const NAME_SET_INPUT_NAME = 'name-set';
 const DELETE_SET_SELECTOR = '[data-name-set-delete]';
+const POOL_GENERATOR_MODULE = 'poolGenerator';
+const LINK_TAG = 'a';
+const CHECKED_ATTRIBUTE = 'checked';
+const NameSetClass = Object.freeze({
+    row: 'name-set-row',
+    delete: 'name-set-delete',
+});
 const NameSetActions = Object.freeze({
     saveNames,
     openSaveNamesAs: openSaveNamesAsDialog,
@@ -56,17 +64,19 @@ const NameSetActions = Object.freeze({
 });
 const ElementId = Object.freeze(nameSetsTable.elementIds);
 const nameSetBindings = nameSetsTable.bindings;
-const NameSetToast = Object.freeze({
-    storageFull: 'Could not keep the name sets: browser storage is full',
-    allAutoNamed: 'Every card already uses Auto-name',
-    autoNameOn: count => `Auto-name is on for ${count} more card(s). Undo puts the names back.`,
-    restored: (label, count) => `Restored ${label} on ${count} card(s); Auto-name is off for them`,
-    alreadyRestored: label => `Every card already has ${label}`,
-    saved: (label, fileName) => `Saved ${label} to ${fileName}`,
-    loadFailed: message => `Could not load names: ${message}`,
-    loaded: (label, count, more) =>
-        `Loaded ${label}: ${count} card(s) renamed${more}. Undo puts the names back.`,
-    moreSets: count => ` (${count} more set(s) added to Restore names)`,
+const NameSetText = Object.freeze({
+    storageFull: 'cardsTab.nameSets.storageFull',
+    allAutoNamed: 'cardsTab.nameSets.allAutoNamed',
+    autoNameOn: 'cardsTab.nameSets.autoNameOn',
+    restored: 'cardsTab.nameSets.restored',
+    alreadyRestored: 'cardsTab.nameSets.alreadyRestored',
+    saved: 'cardsTab.nameSets.saved',
+    loadFailed: 'cardsTab.nameSets.loadFailed',
+    loaded: 'cardsTab.nameSets.loaded',
+    moreSets: 'cardsTab.nameSets.moreSets',
+    deleteLabel: 'cardsTab.nameSets.deleteLabel',
+    deleteTip: 'cardsTab.nameSets.deleteTip',
+    deleteIcon: 'cardsTab.nameSets.deleteIcon',
 });
 
 function nameSetById(id)
@@ -85,19 +95,21 @@ function deleteButtonHtml(set)
         return '';
     }
     const id = EscapeHtml(set.id);
-    const label = EscapeHtml(`Delete ${set.label}`);
-    return `<button type="button" class="name-set-delete" data-name-set-delete="${id}" `
-        + `title="Delete this saved set" aria-label="${label}">×</button>`;
+    const label = EscapeHtml(StudioText(NameSetText.deleteLabel, { label: set.label }));
+    const tip = EscapeHtml(StudioText(NameSetText.deleteTip));
+    const icon = EscapeHtml(StudioText(NameSetText.deleteIcon));
+    return `<button type="button" class="${NameSetClass.delete}" data-name-set-delete="${id}" `
+        + `title="${tip}" aria-label="${label}">${icon}</button>`;
 }
 
 function nameSetRowHtml(set)
 {
     const id = EscapeHtml(set.id);
     const checked = set.id === StudioUi.selectedNameSetId
-        ? 'checked'
+        ? CHECKED_ATTRIBUTE
         : '';
     const radio = `<input type="radio" name="${NAME_SET_INPUT_NAME}" value="${id}" ${checked} />`;
-    return `<label class="name-set-row">${radio}<span>${EscapeHtml(set.label)}</span>`
+    return `<label class="${NameSetClass.row}">${radio}<span>${EscapeHtml(set.label)}</span>`
         + `${deleteButtonHtml(set)}</label>`;
 }
 
@@ -118,12 +130,16 @@ function renameAll()
     SaveDraft();
     Toast(
         count
-            ? NameSetToast.autoNameOn(count)
-            : NameSetToast.allAutoNamed,
+            ? StudioText(NameSetText.autoNameOn, { count })
+            : StudioText(NameSetText.allAutoNamed),
     );
 }
 
-function openNamedDialog(dialogId, labelId, label)
+function openNamedDialog(
+    dialogId,
+    labelId,
+    label,
+)
 {
     const dialog = ById(dialogId);
     ById(labelId).value = label;
@@ -133,7 +149,11 @@ function openNamedDialog(dialogId, labelId, label)
 
 function openRenameAllDialog()
 {
-    openNamedDialog(ElementId.renameAllModal, ElementId.renameAllSetName, DefaultNameSetLabel());
+    openNamedDialog(
+        ElementId.renameAllModal,
+        ElementId.renameAllSetName,
+        DefaultNameSetLabel(),
+    );
 }
 
 function finishRenameAllDialog()
@@ -170,10 +190,14 @@ function restoreSelectedNameSet()
         autoName: false,
     });
     CloseMenus();
+    const tokens = {
+        label: set.label,
+        count,
+    };
     Toast(
         count
-            ? NameSetToast.restored(set.label, count)
-            : NameSetToast.alreadyRestored(set.label),
+            ? StudioText(NameSetText.restored, tokens)
+            : StudioText(NameSetText.alreadyRestored, tokens),
     );
 }
 
@@ -187,13 +211,17 @@ function deleteNameSet(id)
 // Save names reuses the last file name; Save as asks for one. Both add the names to Restore names.
 function downloadNameSet(set)
 {
-    const json = JSON.stringify(NameSetFile(set), null, JSON_INDENT) + '\n';
+    const json = JSON.stringify(
+        NameSetFile(set),
+        null,
+        JSON_INDENT,
+    ) + '\n';
     const blob = new Blob([json], {
         type: NAMES_FILE_TYPE,
     });
     const url = URL.createObjectURL(blob);
     const fileName = NameSetFileName(set.label);
-    Object.assign(document.createElement('a'), {
+    Object.assign(document.createElement(LINK_TAG), {
         href: url,
         download: fileName,
     }).click();
@@ -213,7 +241,11 @@ function saveNamesAs(label)
     ]);
     StoreNameSets();
     RenderNameSetsList();
-    Toast(NameSetToast.saved(set.label, downloadNameSet(set)));
+    const fileName = downloadNameSet(set);
+    Toast(StudioText(NameSetText.saved, {
+        label: set.label,
+        fileName,
+    }));
 }
 
 function saveNames()
@@ -229,7 +261,11 @@ function saveNames()
 function openSaveNamesAsDialog()
 {
     const label = StudioUi.lastNamesFileLabel || DefaultNameSetLabel();
-    openNamedDialog(ElementId.saveNamesModal, ElementId.saveNamesLabel, label);
+    openNamedDialog(
+        ElementId.saveNamesModal,
+        ElementId.saveNamesLabel,
+        label,
+    );
 }
 
 async function readNameSetsFile(file)
@@ -240,7 +276,7 @@ async function readNameSetsFile(file)
     }
     catch (error)
     {
-        Toast(NameSetToast.loadFailed(error.message));
+        Toast(StudioText(NameSetText.loadFailed, { message: error.message }));
         return null;
     }
 }
@@ -260,9 +296,13 @@ function applyLoadedSets(sets)
         autoName: false,
     });
     const more = sets.length > 1
-        ? NameSetToast.moreSets(sets.length - 1)
+        ? StudioText(NameSetText.moreSets, { count: sets.length - 1 })
         : '';
-    Toast(NameSetToast.loaded(set.label, count, more));
+    Toast(StudioText(NameSetText.loaded, {
+        label: set.label,
+        count,
+        more,
+    }));
 }
 
 async function loadNamesFile(event)
@@ -319,7 +359,7 @@ function deleteClickedNameSet(event)
     deleteNameSet(remove.dataset.nameSetDelete);
 }
 
-/** Reads the saved name sets from browser storage, newest first; a broken store reads as none. */
+// Reads the saved name sets from browser storage, newest first; a broken store reads as none.
 export function LoadStoredNameSets()
 {
     try
@@ -333,7 +373,7 @@ export function LoadStoredNameSets()
     }
 }
 
-/** Keeps the saved name sets in browser storage. */
+// Keeps the saved name sets in browser storage.
 export function StoreNameSets()
 {
     try
@@ -342,11 +382,11 @@ export function StoreNameSets()
     }
     catch
     {
-        Toast(NameSetToast.storageFull);
+        Toast(StudioText(NameSetText.storageFull));
     }
 }
 
-/** Draws the Restore names list: Default names, then the saved sets. */
+// Draws the Restore names list: Default names, then the saved sets.
 export function RenderNameSetsList()
 {
     const list = MaybeById(ElementId.restoreList);
@@ -365,7 +405,7 @@ export function RenderNameSetsList()
     list.innerHTML = sets.map(nameSetRowHtml).join('');
 }
 
-/** Wires Save names, Load names, Rename all, Generate cards and Restore names. */
+// Wires Save names, Load names, Rename all, Generate cards and Restore names.
 export function Wire()
 {
     const options = { ids: ElementId };
@@ -374,7 +414,7 @@ export function Wire()
         NameSetActions,
         options,
     );
-    WireStudioModule('poolGenerator');
+    WireStudioModule(POOL_GENERATOR_MODULE);
     BindControls(
         nameSetBindings.afterPoolGenerator,
         NameSetActions,
