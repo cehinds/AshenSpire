@@ -28,6 +28,7 @@ import { combatStatusPresentationRegistries } from '../models/CombatStatusPresen
 import { combatProfileFor } from '../../model/combatCardProfile.js';
 import { chooseReaction, chooseCardPlay, AUTOMATION_DEFAULTS, reactionAnswer, resolveCombatAutomation, recordManualReaction, manualReactionPicks } from '../../model/autoCombatPolicy.js';
 import { targetHudMatchup, TARGET_HUD_AURA } from '../models/TargetHudModel.js';
+import { TriangleHudMatchup } from '../models/TriangleMatchupModel.js';
 import { mountCombatTargetHud } from '../components/combatTargetHud.js';
 import { IsCurrentCombatMount, ObserveCombatMount } from '../components/combatMount.js';
 import { CreateCombatPlayback } from '../components/combatPlayback.js';
@@ -1467,7 +1468,9 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
         ? { hidden: true, label: t('gameProfile.combat.unreadIntent') }
         : disp?.ents[entity.id]?.intentPreview || projectCombatIntent(combat, entity.id) : null;
       const matchupActive = role === 'enemy' && !!activeDef;
-      const matchup = matchupActive ? targetHudMatchup(action, intent, gameModule(run, 'stances')) : 'neutral';
+      const triangleMatchup = matchupActive ? TriangleHudMatchup(combat, activeDef, entity) : null;
+      const matchup = triangleMatchup?.matchup
+        ?? (matchupActive ? targetHudMatchup(action, intent, gameModule(run, 'stances')) : 'neutral');
       const auraColor = role === 'player' ? '#87caff' : TARGET_HUD_AURA[matchup];
       return { id: entity.id, role, matchup, matchupActive, auraColor, inspect: opener => openCombatantDoor(combatantSubject(role, entity), opener), name: role === 'enemy' ? registries.enemies.get(entity.enemyId).name : run.customization?.name || runClassIdentity(registries, run).name,
         intent, action: role === 'player' ? action : null, key: JSON.stringify([dv(entity), intent, role === 'player' && action, matchup, matchupActive]),
