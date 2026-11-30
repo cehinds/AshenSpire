@@ -219,6 +219,12 @@
       "$note": "The inspector's Add Feature list and search: every effect, status, keyword and tag a card can take. No listeners; cardFeatureEdits wires the list and search."
     },
     {
+      "id": "addFeatureSearch",
+      "path": "./addFeatureSearch.js",
+      "enabled": true,
+      "$note": "Ranks the Add Feature options for a search by name and id (rules in addFeatureSearch.json). No listeners."
+    },
+    {
       "id": "inspectorScore",
       "path": "./inspectorScore.js",
       "enabled": true,

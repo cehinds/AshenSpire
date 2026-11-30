@@ -73,7 +73,10 @@
       "max": 0
     },
     "tools/score-studio/studio/addFeatureList.js": {
-      "max": 40
+      "max": 37
+    },
+    "tools/score-studio/studio/addFeatureSearch.js": {
+      "max": 0
     },
     "tools/score-studio/studio/artBanner.js": {
       "max": 2
