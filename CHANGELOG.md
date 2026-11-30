@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Sturdier tooling tests** ([#3181](https://github.com/cehinds/AshenSpire/pull/3181), `0.7.5.333`). Three tooling tests now read their checks from JSON tables and no longer pin armour numbers. Nothing in the game changes.
+- **Sturdier tooling tests** ([#3181](https://github.com/cehinds/AshenSpire/pull/3181), `0.7.5.335`). Three tooling tests now read their checks from JSON tables and no longer pin armour numbers. Nothing in the game changes.
+- **Control and build-up statuses get feature files** ([#3152](https://github.com/cehinds/AshenSpire/pull/3152), `0.7.5.335`). Shock, Chill, Freeze, Silenced, Knockback, Bleed, Frost, Insanity and their Resist statuses each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
 
 ## 2026-11-29
 
