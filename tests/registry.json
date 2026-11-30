@@ -6483,7 +6483,9 @@
       "on": true,
       "tests": {
         "a play pays its cost and re-prices the held hand before the timeline starts": true,
-        "the timeline does not charge the commit-time payment a second time": true
+        "the timeline does not charge the commit-time payment a second time": true,
+        "the decorated timeline does not charge the commit-time payment a second time": true,
+        "the engine pays a card cost before any of its effects": true
       }
     },
     "tests/combat-playback-owner.test.mjs": {
@@ -7610,6 +7612,18 @@
         "a single load is shown": true
       }
     },
+    "tests/content-editor-map-parity.test.mjs": {
+      "category": "content",
+      "$note": "Every map field in contentEditor.json without the newer map options draws as it did before them.",
+      "on": true,
+      "tests": {
+        "the baseline covers every map field that uses none of the newer options": false,
+        "each plain map field draws the same tree as before the newer options": true
+      },
+      "reasons": {
+        "the baseline covers every map field that uses none of the newer options": "Off by owner rule: one smoke test per new file stays on."
+      }
+    },
     "tests/content-editor-mechanics.test.mjs": {
       "category": "content",
       "$note": "Score Studio's Mechanics sections: the feature field builders, the panels' pure helpers and the",
@@ -7669,6 +7683,18 @@
       "tests": {
         "a second task on the same path waits until the first has finished": true,
         "a failed task passes its error on and still lets the next task run": true
+      }
+    },
+    "tests/content-editor-save-policy.test.mjs": {
+      "category": "content",
+      "$note": "Score Studio's Saves section draws one line per old-run rule group from the policy file.",
+      "on": true,
+      "tests": {
+        "the Saves section edits the policy file the game reads, and the owner may write it": true,
+        "one line per rule group, named and explained by the policy file": true,
+        "each line offers the choice words and writes the picked choice to its group": true,
+        "a stored choice the file does not list is shown and flagged": true,
+        "the Saves check puts a policy mistake on its field in the file's own words": true
       }
     },
     "tests/content-editor-save-steps.test.mjs": {
@@ -7802,6 +7828,22 @@
       "tests": {
         "calls are read with their tokens; spreads and variables mark the call open": true,
         "the real source tree yields usage for ids in uiStrings.csv": true
+      }
+    },
+    "tests/content-editor-studio-words.test.mjs": {
+      "category": "content",
+      "$note": "The Studio words section: map fields that skip `$note`, draw nested groups and save one word.",
+      "on": true,
+      "tests": {
+        "skipKeys leaves $note out of the drawn words and keeps it when a word is saved": false,
+        "a nested group draws as a sub-map with its own note as the hint": false,
+        "editing one word saves the area byte for byte apart from that value": true,
+        "a fixed folder section offers neither Where used nor Delete for an area file": false
+      },
+      "reasons": {
+        "skipKeys leaves $note out of the drawn words and keeps it when a word is saved": "Off by owner rule: one smoke test per new file stays on.",
+        "a nested group draws as a sub-map with its own note as the hint": "Off by owner rule: one smoke test per new file stays on.",
+        "a fixed folder section offers neither Where used nor Delete for an area file": "Off by owner rule: one smoke test per new file stays on."
       }
     },
     "tests/content-editor-templates.test.mjs": {
@@ -11164,6 +11206,34 @@
         "deck and pile Mana faces share gear pricing with quotes, payments and resumes": true
       }
     },
+    "tests/feature-buildup.test.mjs": {
+      "category": "general",
+      "$note": "Build-up statuses and the resistances their bursts leave live in features/buildup/.",
+      "on": true,
+      "tests": {
+        "the family holds exactly the build-up members": true,
+        "every member fills its status row with no token left": false,
+        "each placeholder in the old homes resolves to a filled part": false,
+        "burst values reach the status rows the engine reads": false,
+        "resistance values reach the status rows the engine reads": false,
+        "a burst names the resistance status it leaves, and that status resists it": false,
+        "build-up statuses save their meter, not stacks": false,
+        "member rules read as plain sentences with no token or problem left": false,
+        "a status with no feature file is worded by its status row name": false,
+        "Score Studio has a Mechanics section for the family folder": false
+      },
+      "reasons": {
+        "every member fills its status row with no token left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "each placeholder in the old homes resolves to a filled part": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "burst values reach the status rows the engine reads": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "resistance values reach the status rows the engine reads": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "a burst names the resistance status it leaves, and that status resists it": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "build-up statuses save their meter, not stacks": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "member rules read as plain sentences with no token or problem left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "a status with no feature file is worded by its status row name": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Score Studio has a Mechanics section for the family folder": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on."
+      }
+    },
     "tests/feature-catalog.test.mjs": {
       "category": "general",
       "$note": "The feature catalog (content/source/features/) builds clean, fills its tokens, works out",
@@ -11196,6 +11266,32 @@
         "member rules read as plain sentences with no token or problem left": true,
         "switching a member off removes its status, and the shipped members are on": true,
         "Score Studio has a Mechanics section for the family folder": true
+      }
+    },
+    "tests/feature-control.test.mjs": {
+      "category": "general",
+      "$note": "Control statuses live in content/source/features/control/.",
+      "on": true,
+      "tests": {
+        "the family holds exactly the control members": true,
+        "every member fills its status row with no token left": false,
+        "each placeholder in the old homes resolves to a filled part": false,
+        "Core element numbers come from the control feature values": false,
+        "Chill and Shock values reach the damage stages": false,
+        "Chill and Shock values reach the turn start": false,
+        "member rules read as plain sentences with no token or problem left": false,
+        "members fade by the shared decay amount, not a pinned loss": false,
+        "Score Studio has a Mechanics section for the family folder": false
+      },
+      "reasons": {
+        "every member fills its status row with no token left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "each placeholder in the old homes resolves to a filled part": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Core element numbers come from the control feature values": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Chill and Shock values reach the damage stages": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Chill and Shock values reach the turn start": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "member rules read as plain sentences with no token or problem left": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "members fade by the shared decay amount, not a pinned loss": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on.",
+        "Score Studio has a Mechanics section for the family folder": "Off for now: the owner turned most fine-grained tests off; the family smoke test stays on."
       }
     },
     "tests/feature-damage-over-time.test.mjs": {
@@ -17431,6 +17527,15 @@
         "a reader other than the load door never carries the upgrade list": true
       }
     },
+    "tests/save-fixtures.test.mjs": {
+      "category": "run",
+      "$note": "each formatted save fixture rebuilds its build's exact bytes.",
+      "on": true,
+      "tests": {
+        "every captured save rebuilds the exact bytes its build wrote": true,
+        "every captured save is its own formatted JSON file": true
+      }
+    },
     "tests/save-migration.test.mjs": {
       "category": "run",
       "$note": "every run schema a build ever wrote comes",
@@ -17534,6 +17639,32 @@
         "an export from an older epoch, or with no epoch, is refused with a stable code and the live saves stay untouched": true,
         "an export from the current epoch still imports": true,
         "the refusal has a player-facing string": true
+      }
+    },
+    "tests/save-upgrade-policy.test.mjs": {
+      "category": "run",
+      "$note": "The old-run policy (balance.saveUpgrades) picks which rule groups a moved run takes from today.",
+      "on": true,
+      "tests": {
+        "the shipped policy file has a sound shape and words for every line": true,
+        "a broken policy names each mistake by path": false,
+        "the default policy moves range onto today and keeps the run's progression": false,
+        "a group set to keep leaves the run its own copy while the run re-pins": false,
+        "today's progression that would break earned milestones keeps the run's own": false,
+        "today's level rewards that would change an earned character keep the run's own": true,
+        "today's level rewards move a run that has earned nothing they would change": false,
+        "a re-pin with no level-reward rules today keeps the run's snapshot and says so": false,
+        "an onLoad outside the choices refuses the re-pin instead of keeping quietly": false,
+        "with the master switch off no old run re-pins": true
+      },
+      "reasons": {
+        "a broken policy names each mistake by path": "Owner: only the core save re-pin tests run between updates.",
+        "the default policy moves range onto today and keeps the run's progression": "Owner: only the core save re-pin tests run between updates.",
+        "a group set to keep leaves the run its own copy while the run re-pins": "Owner: only the core save re-pin tests run between updates.",
+        "today's progression that would break earned milestones keeps the run's own": "Owner: only the core save re-pin tests run between updates.",
+        "today's level rewards move a run that has earned nothing they would change": "Owner: only the core save re-pin tests run between updates.",
+        "a re-pin with no level-reward rules today keeps the run's snapshot and says so": "Owner: only the core save re-pin tests run between updates.",
+        "an onLoad outside the choices refuses the re-pin instead of keeping quietly": "Owner: only the core save re-pin tests run between updates."
       }
     },
     "tests/save-wipe.test.mjs": {
@@ -17689,6 +17820,18 @@
         "line and pixel wheel modes produce the same normalized gallery step": true,
         "fractional wheel input accumulates and bounds reverse without a dead zone": true,
         "anchoring a short gallery never requests computed styles for Document": true
+      }
+    },
+    "tests/score-studio-no-literals.test.mjs": {
+      "category": "tooling",
+      "$note": "Literal ratchet: no Score Studio file may hold more literals than its allowlist max.",
+      "on": true,
+      "tests": {
+        "the scanner counts what its cases expect": true,
+        "every scanned file has an allowlist entry": true,
+        "no file holds more literals than its max": true,
+        "no max sits above its file count": true,
+        "every allowlist entry names a scanned file": true
       }
     },
     "tests/score-studio-rebalance-session.test.mjs": {

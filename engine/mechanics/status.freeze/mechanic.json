@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Freeze",
-  "description": "A Poise break on a Chilled unit froze it: it loses its next action.",
+  "description": "Freeze takes its holder's action at the start of its next turn, then ends.",
   "attaches": [
     "status"
   ],
@@ -21,6 +21,8 @@
   "portability": "legacy",
   "legacy": {
     "file": "src/engine/elementIdentity.js",
-    "symbol": "OnPoiseBreak"
-  }
+    "symbol": "ElementTurnStart"
+  },
+  "feature": "freeze",
+  "source": "content/source/features/control/freeze.json"
 }
