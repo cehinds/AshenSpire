@@ -301,19 +301,21 @@ function projectFaces(card, configs, tags, school)
 // Malformed tables are validate.js's to name; this reads only what is well formed.
 const listOf = (value) => (Array.isArray(value) ? value : []);
 
-function addPackageSchools(pack, byId, add)
+function addPackageSchools(weaponPackage, profilesById, addSchool)
 {
-    if (!pack || typeof pack !== 'object' || !Array.isArray(pack.priorityAttackRefs))
+    const priorityRefs = weaponPackage?.priorityAttackRefs;
+    if (!weaponPackage || typeof weaponPackage !== 'object' || !Array.isArray(priorityRefs))
     {
         return;
     }
-    const filler = pack.fillerAttackProfileId;
-    for (const raw of pack.priorityAttackRefs)
+    const fillerProfileId = weaponPackage.fillerAttackProfileId;
+    for (const authoredRef of priorityRefs)
     {
-        const ref = typeof raw === 'string'
-            ? { cardId: raw }
-            : raw;
-        add(ref?.cardId, byId.get(ref?.profileId || filler));
+        const cardRef = typeof authoredRef === 'string'
+            ? { cardId: authoredRef }
+            : authoredRef;
+        const profileId = cardRef?.profileId || fillerProfileId;
+        addSchool(cardRef?.cardId, profilesById.get(profileId));
     }
 }
 
