@@ -2,6 +2,11 @@
   "evasionDefaults": {
     "material": "Cloth",
     "shieldId": "buckler",
-    "materialTagPrefix": "material:"
+    "materialTagPrefix": "material:",
+    "$note": {
+      "material": "Armour material counter return assumes when the defender wears none.",
+      "shieldId": "Shield counter return assumes when the defender holds none.",
+      "materialTagPrefix": "Tag prefix that names an armour piece material."
+    }
   }
 }
