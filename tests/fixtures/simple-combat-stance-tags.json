@@ -186,5 +186,15 @@
       "maneuver": "skill",
       "tag": null
     }
+  },
+  "poisePreviewCase": {
+    "$note": "With Poise on, a Smash card's weapon-Poise preview against a Counter-tagged row equals its receipt.",
+    "override": "poiseOn",
+    "pick": {
+      "maneuver": "smash"
+    },
+    "poise": 50,
+    "base": 10,
+    "instanceId": "preview-smash"
   }
 }

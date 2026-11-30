@@ -8,7 +8,7 @@ import { HeldStance } from '../src/engine/stanceBenefits.js';
 import { sameStance, defensiveFamily, spellChain, stanceOf } from '../src/model/stanceRules.js';
 import { HoldsManeuver } from '../src/model/stanceTriangle.js';
 import { configuredStance } from '../src/model/profileStance.js';
-import { dispatch } from '../src/engine/combat.js';
+import { dispatch, previewCard } from '../src/engine/combat.js';
 import { BreakStanceOnHit } from '../src/engine/combatMatchups.js';
 import { stanceRatingBonus } from '../src/model/stanceRules.js';
 import { inPreparedStance } from '../src/model/focusMana.js';
@@ -318,4 +318,22 @@ test('2b: gear stance conditions read the Counter tag (end@stance:counter)', () 
   assert.equal(GearConditionState(unit, null, fight).stance, COUNTER);
   const unread = GearConditionState(unit).stance;
   assert.equal(unread, guard, 'without the fight the row reads its stance');
+});
+
+test('2b: the weapon-Poise preview reads the Counter tag like the receipt', () =>
+{
+  const probe = PROBE.poisePreviewCase;
+  const fight = fightFor(probe.override);
+  const enemy = fight.enemies[0];
+  enemy.combatStance = unitAfter(fight, PROBE.counterPick).combatStance;
+  enemy.persistentPoise = { value: probe.poise, max: probe.poise };
+  const smash = card(fight, probe.pick);
+  fight.piles.hand.push({ instanceId: probe.instanceId, cardId: smash.id });
+  const view = previewCard(fight, probe.instanceId, enemy.id);
+  const target = {
+    ...enemy,
+    block: 0,
+  };
+  const receipt = profileDamageReceipt(fight, fight.player, target, probe.base, smash);
+  assert.equal(view.weaponPoise, receipt.weaponPoiseDamage, probe.$note);
 });
