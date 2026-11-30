@@ -4,9 +4,9 @@ import editTable from './cardInspectorEdits.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
 import { studioRegistries } from './studioCore.js';
 import {
-    FeatureTitleText,
-    FeatureValueInfo,
-} from './featureText.js';
+    AddFeatureRank,
+    RankAddFeatureOptions,
+} from './addFeatureSearch.js';
 import { StudioText } from '../studioText.js';
 import { DomIds } from './kit/studioConfig.js';
 
@@ -137,44 +137,6 @@ export function TagOptions()
         ]);
 }
 
-// Every word a search can match: the label, the id, and the feature's description and score text.
-function addFeatureSearchText(value, label)
-{
-    return `${label} ${value} ${FeatureTitleText(FeatureValueInfo(value))}`.toLowerCase();
-}
-
-function namesEveryWord(
-    words,
-    value,
-    text,
-)
-{
-    const named = `${text} ${value}`.toLowerCase();
-    return words.every(word => named.includes(word));
-}
-
-// Name or id matches list first, then matches found only in the description.
-function matchingOptions(options, words)
-{
-    if (!words.length)
-    {
-        return options;
-    }
-    const named = ([value, text]) =>
-        namesEveryWord(
-            words,
-            value,
-            text,
-        );
-    return options
-        .filter(([value, text]) =>
-        {
-            const haystack = addFeatureSearchText(value, text);
-            return words.every(word => haystack.includes(word));
-        })
-        .sort((first, second) => Number(named(second)) - Number(named(first)));
-}
-
 function optionGroup(label, options)
 {
     const group = document.createElement(GROUP_TAG);
@@ -213,7 +175,7 @@ function appendMatchingGroups(select, words)
     for (const [label, options] of Object.entries(StudioUi.addFeatureGroups))
     {
         total += options.length;
-        const hits = matchingOptions(options, words);
+        const hits = RankAddFeatureOptions(options, words);
         if (!hits.length)
         {
             continue;
@@ -227,7 +189,30 @@ function appendMatchingGroups(select, words)
     };
 }
 
-// A new search picks its best match: the first name match in any group, else the first match.
+// The option with the best rank (the first of equals), across every group.
+function bestRankedOption(options, words)
+{
+    if (!options.length)
+    {
+        return null;
+    }
+    const ranked = options.map(option => ({
+        option,
+        rank: AddFeatureRank(
+            option.value,
+            option.textContent,
+            words,
+        ),
+    }));
+    const best = ranked.reduce((leader, entry) =>
+        entry.rank < leader.rank
+            ? entry
+            : leader
+    );
+    return best.option;
+}
+
+// A new search picks its best match: the best-ranked option in any group.
 function pickSearchOption(
     select,
     words,
@@ -244,14 +229,7 @@ function pickSearchOption(
             : '';
         return;
     }
-    const best = options.find(option =>
-        namesEveryWord(
-            words,
-            option.value,
-            option.textContent,
-        )
-    )
-        || options[0];
+    const best = bestRankedOption(options, words);
     select.value = best
         ? best.value
         : '';
