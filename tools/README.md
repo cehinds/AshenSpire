@@ -260,6 +260,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `saveroundtrip.mjs` | saveroundtrip — IS A SAVE A FIXED POINT OF THE SAVE DOOR? | tests fixtures/run-save-vigour-window.json; tools buildversion, plantsites-baseline.json; other src/model/healLedger.js |
 | `score-studio-literal-baseline.mjs` | Counts the literals in each Score Studio file for the literal ratchet; `--write` refreshes the allowlist maxes. | tests score-studio-no-literals |
 | `score-studio-pack-cards.mjs` | The card half of a Studio Save: merges card changes by id into `games/ashenspire/packs/core/cards.json` and rebuilds, rolling back on a failure. | tools score-studio-save |
+| `score-studio-projects.mjs` | Reads and writes the Studio's project files (one JSON workspace each); a write needs `--editor-write`. | tests score-studio-projects; tools serve |
 | `score-studio-save.mjs` | Local repo read/write helpers for Score Studio (`scoring.json` and `cardArtLayers.json`), localhost-only. | tests score-studio; tools serve |
 | `score-studio-text-dump.mjs` | Writes every word Score Studio shows to a file, so a text move can be proved unchanged with a diff. | run by hand |
 | `screen-census.mjs` | screen-census — every player-facing screen in the tree, and what | tests run-node; tools refusal-audit |
