@@ -16,6 +16,7 @@ import { StudioText } from '../studioText.js';
 
 const markup = menuConfig.markup;
 const scopes = menuConfig.scopes;
+const placement = menuConfig.placement;
 
 function element(tag, properties = {})
 {
@@ -132,6 +133,44 @@ function renderLayers()
     ];
 }
 
+function pixels(value)
+{
+    return value + placement.unit;
+}
+
+function clampedStart(
+    wanted,
+    size,
+    room,
+)
+{
+    const latest = room - size - placement.margin;
+    return Math.max(placement.margin, Math.min(wanted, latest));
+}
+
+// The open menu sits under its button, moved up or left so it stays inside the viewport.
+function placeMenu()
+{
+    const panel = document.getElementById(menuConfig.menuId);
+    if (panel.hidden)
+    {
+        return;
+    }
+    const anchor = document.getElementById(menuConfig.buttonId).getBoundingClientRect();
+    const left = clampedStart(
+        anchor.left,
+        panel.offsetWidth,
+        window.innerWidth,
+    );
+    const top = clampedStart(
+        anchor.bottom + placement.gap,
+        panel.offsetHeight,
+        window.innerHeight,
+    );
+    panel.style.left = pixels(left);
+    panel.style.top = pixels(top);
+}
+
 function runItem(event, match)
 {
     WeightBulkActions[match.dataset[menuConfig.itemDataset]]?.();
@@ -139,6 +178,7 @@ function runItem(event, match)
 
 const MenuActions = Object.freeze({
     runItem,
+    placeMenu,
     toggleLayer: ToggleScoringLayer,
     importFile: ImportWeightsFile,
 });

@@ -1,5 +1,5 @@
 {
-  "$note": "The Weights menu, read by studio/weightBulkMenu.js: its items in order, each acting on the rows shown (scope shown), the filtered category (scope category), a category that may be deleted (scope deletable), or nothing in particular. A separator row draws a line. Then one checkbox per scoring layer in the scoring config's layers section, its tooltip the layer's noteField. bindings wire the menu, in order.",
+  "$note": "The Weights menu, read by studio/weightBulkMenu.js: its items in order, each acting on the rows shown (scope shown), the filtered category (scope category), a category that may be deleted (scope deletable), or nothing in particular. A separator row draws a line. Then one checkbox per scoring layer in the scoring config's layers section, its tooltip the layer's noteField. bindings wire the menu, in order; placeMenu runs after the menu opens. placement keeps the open menu inside the viewport.",
   "menuId": "weights-bulk-menu",
   "importInputId": "input-weights-bulk-import",
   "filterId": "weights-group-filter",
@@ -20,6 +20,11 @@
       "id": "input-weights-bulk-import",
       "event": "change",
       "action": "importFile"
+    },
+    {
+      "id": "btn-weights-bulk",
+      "event": "click",
+      "action": "placeMenu"
     }
   ],
   "items": [
@@ -143,5 +148,12 @@
     "layerDoneKey": "weightsTab.bulk.layerDone",
     "layerOnKey": "weightsTab.bulk.layerOn",
     "layerOffKey": "weightsTab.bulk.layerOff"
+  },
+  "buttonId": "btn-weights-bulk",
+  "placement": {
+    "$note": "Where the open menu sits: gap pixels under the button, kept margin pixels inside the viewport, moved up or left when it would run past an edge.",
+    "gap": 4,
+    "margin": 8,
+    "unit": "px"
   }
 }
