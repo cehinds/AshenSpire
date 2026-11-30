@@ -1,5 +1,5 @@
 {
-  "$note": "Card inspector edits, read by studio/cardInspectorEdits.js and studio/cardFeatureEdits.js: the inspector width kept between visits, and what a feature added from the Add feature list or a quick-add chip starts with. inspectorBindings are wired in order; each idKey names an inspectorFieldIds entry, and an arg names the select edit, school or cost in cardInspectorEdits.js.",
+  "$note": "Card inspector edits, read by studio/cardInspectorEdits.js and studio/cardFeatureEdits.js: the inspector width kept between visits, and what a feature added from the Add feature list or a quick-add chip starts with. inspectorBindings are wired in order; each idPath names an inspectorFieldIds entry, and an arg names the select edit, school or cost in cardInspectorEdits.js.",
   "inspectorFieldIds": {
     "$note": "The card inspector's own fields, read by studio/cardInspectorEdits.js.",
     "name": "edit-name",
@@ -31,87 +31,87 @@
     "sendSandbox": "btn-send-sandbox"
   },
   "featureBindings": {
-    "$note": "Wired in order by studio/cardFeatureEdits.js: addFeature, then the feature rows' info buttons, then featureRows. An idKey is field.<featureFieldIds key> or shared.<config/dom.json id>.",
+    "$note": "Wired in order by studio/cardFeatureEdits.js: addFeature, then the feature rows' info buttons, then featureRows. An idPath is field.<featureFieldIds key> or shared.<config/dom.json id>.",
     "addFeature": [
       {
-        "idKey": "field.addButton",
+        "idPath": "field.addButton",
         "event": "click",
         "action": "addSelected"
       },
       {
-        "idKey": "shared.addFeatureSelect",
+        "idPath": "shared.addFeatureSelect",
         "event": "change",
         "action": "describe"
       },
       {
-        "idKey": "shared.addFeatureSelect",
+        "idPath": "shared.addFeatureSelect",
         "event": "input",
         "action": "describe"
       },
       {
-        "idKey": "shared.addFeatureSelect",
+        "idPath": "shared.addFeatureSelect",
         "event": "keydown",
         "action": "selectKeyDown"
       },
       {
-        "idKey": "field.addSearch",
+        "idPath": "field.addSearch",
         "event": "input",
         "action": "searchInput"
       },
       {
-        "idKey": "field.addSearch",
+        "idPath": "field.addSearch",
         "event": "keydown",
         "action": "searchKeyDown"
       },
       {
-        "idKey": "field.addButton",
+        "idPath": "field.addButton",
         "event": "click",
         "action": "describe"
       },
       {
-        "idKey": "field.quickChips",
+        "idPath": "field.quickChips",
         "event": "click",
         "action": "quickAdd"
       }
     ],
     "featureRows": [
       {
-        "idKey": "field.featureList",
+        "idPath": "field.featureList",
         "event": "click",
         "action": "removeFeature"
       },
       {
-        "idKey": "field.featureList",
+        "idPath": "field.featureList",
         "event": "focusin",
         "action": "endFeatureBurst"
       },
       {
-        "idKey": "field.featureList",
+        "idPath": "field.featureList",
         "event": "input",
         "action": "typeFeatureNumber"
       },
       {
-        "idKey": "field.featureList",
+        "idPath": "field.featureList",
         "event": "change",
         "action": "changeFeature"
       },
       {
-        "idKey": "field.overrideEnabled",
+        "idPath": "field.overrideEnabled",
         "event": "change",
         "action": "applyOverride"
       },
       {
-        "idKey": "field.overrideRank",
+        "idPath": "field.overrideRank",
         "event": "change",
         "action": "applyOverride"
       },
       {
-        "idKey": "field.overrideCp",
+        "idPath": "field.overrideCp",
         "event": "change",
         "action": "applyOverride"
       },
       {
-        "idKey": "field.sendSandbox",
+        "idPath": "field.sendSandbox",
         "event": "click",
         "action": "sendToSandbox"
       }
@@ -119,47 +119,47 @@
   },
   "inspectorBindings": [
     {
-      "idKey": "name",
+      "idPath": "name",
       "event": "focus",
       "action": "endNameBurst"
     },
     {
-      "idKey": "name",
+      "idPath": "name",
       "event": "input",
       "action": "typeName"
     },
     {
-      "idKey": "autoName",
+      "idPath": "autoName",
       "event": "change",
       "action": "toggleAutoName"
     },
     {
-      "idKey": "text",
+      "idPath": "text",
       "event": "focus",
       "action": "endTextBurst"
     },
     {
-      "idKey": "text",
+      "idPath": "text",
       "event": "input",
       "action": "typeText"
     },
     {
-      "idKey": "textFromEffects",
+      "idPath": "textFromEffects",
       "event": "click",
       "action": "textFromEffects"
     },
     {
-      "idKey": "autoText",
+      "idPath": "autoText",
       "event": "change",
       "action": "toggleAutoText"
     },
     {
-      "idKey": "scaleSlider",
+      "idPath": "scaleSlider",
       "event": "input",
       "action": "scalePreview"
     },
     {
-      "idKey": "type",
+      "idPath": "type",
       "event": "change",
       "action": "editSelect",
       "args": [
@@ -167,7 +167,7 @@
       ]
     },
     {
-      "idKey": "class",
+      "idPath": "class",
       "event": "change",
       "action": "editSelect",
       "args": [
@@ -175,7 +175,7 @@
       ]
     },
     {
-      "idKey": "rarity",
+      "idPath": "rarity",
       "event": "change",
       "action": "editSelect",
       "args": [
@@ -183,7 +183,7 @@
       ]
     },
     {
-      "idKey": "martial",
+      "idPath": "martial",
       "event": "change",
       "action": "toggleSchool",
       "args": [
@@ -191,7 +191,7 @@
       ]
     },
     {
-      "idKey": "magic",
+      "idPath": "magic",
       "event": "change",
       "action": "toggleSchool",
       "args": [
@@ -199,7 +199,7 @@
       ]
     },
     {
-      "idKey": "target",
+      "idPath": "target",
       "event": "change",
       "action": "editSelect",
       "args": [
@@ -207,12 +207,12 @@
       ]
     },
     {
-      "idKey": "stamina",
+      "idPath": "stamina",
       "event": "focus",
       "action": "endCostBurst"
     },
     {
-      "idKey": "stamina",
+      "idPath": "stamina",
       "event": "input",
       "action": "typeCost",
       "args": [
@@ -220,7 +220,7 @@
       ]
     },
     {
-      "idKey": "stamina",
+      "idPath": "stamina",
       "event": "change",
       "action": "commitCost",
       "args": [
@@ -228,12 +228,12 @@
       ]
     },
     {
-      "idKey": "mana",
+      "idPath": "mana",
       "event": "focus",
       "action": "endCostBurst"
     },
     {
-      "idKey": "mana",
+      "idPath": "mana",
       "event": "input",
       "action": "typeCost",
       "args": [
@@ -241,7 +241,7 @@
       ]
     },
     {
-      "idKey": "mana",
+      "idPath": "mana",
       "event": "change",
       "action": "commitCost",
       "args": [
@@ -249,12 +249,12 @@
       ]
     },
     {
-      "idKey": "hpCost",
+      "idPath": "hpCost",
       "event": "focus",
       "action": "endCostBurst"
     },
     {
-      "idKey": "hpCost",
+      "idPath": "hpCost",
       "event": "input",
       "action": "typeCost",
       "args": [
@@ -262,7 +262,7 @@
       ]
     },
     {
-      "idKey": "hpCost",
+      "idPath": "hpCost",
       "event": "change",
       "action": "commitCost",
       "args": [
@@ -270,7 +270,7 @@
       ]
     },
     {
-      "idKey": "hpCost",
+      "idPath": "hpCost",
       "event": "blur",
       "action": "dropZeroHpCost"
     }

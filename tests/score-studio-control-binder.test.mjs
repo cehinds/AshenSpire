@@ -166,12 +166,12 @@ test('BindControls throws on an unknown action or a missing element', () =>
     assert.doesNotThrow(() => BindControls([optional], { go: () => null }));
 });
 
-test('BindControls resolves an idKey through the module id table', () =>
+test('BindControls resolves an idPath through the module id table', () =>
 {
     const { save } = fakePage();
     const actions = { save: () => null };
     const row = {
-        idKey: 'save',
+        idPath: 'save',
         event: fixture.click,
         action: 'save',
     };
@@ -182,16 +182,16 @@ test('BindControls resolves an idKey through the module id table', () =>
         { ids },
     );
     assert.equal(save.listeners[0].listener, actions.save);
-    assert.throws(() => BindControls([row], actions), /unknown id key: save/);
+    assert.throws(() => BindControls([row], actions), /unknown id path: save/);
 });
 
-test('BindControls reads a dotted idKey inside the id table', () =>
+test('BindControls reads a dotted idPath inside the id table', () =>
 {
     const { save } = fakePage();
     const actions = { save: () => null };
     const rows = [
         {
-            idKey: 'toolbar.save',
+            idPath: 'toolbar.save',
             event: fixture.click,
             action: 'save',
         },
@@ -209,13 +209,13 @@ test('BindControls reads a dotted idKey inside the id table', () =>
     assert.equal(save.listeners[0].listener, actions.save);
 });
 
-test('BindControls binds an idListKey row once per listed id, in order', () =>
+test('BindControls binds an idListPath row once per listed id, in order', () =>
 {
     const { save, list } = fakePage();
     const actions = { refresh: () => null };
     const rows = [
         {
-            idListKey: 'filters.changeIds',
+            idListPath: 'filters.changeIds',
             event: fixture.change,
             action: 'refresh',
         },

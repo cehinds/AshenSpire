@@ -17,22 +17,22 @@
     "$note": "beforePoolGenerator binds, then Generate cards is wired, then afterPoolGenerator binds.",
     "beforePoolGenerator": [
       {
-        "idKey": "saveNamesButton",
+        "idPath": "saveNamesButton",
         "event": "click",
         "action": "saveNames"
       },
       {
-        "idKey": "saveNamesAsButton",
+        "idPath": "saveNamesAsButton",
         "event": "click",
         "action": "openSaveNamesAs"
       },
       {
-        "idKey": "saveNamesModal",
+        "idPath": "saveNamesModal",
         "event": "close",
         "action": "finishSaveNames"
       },
       {
-        "idKey": "saveNamesLabel",
+        "idPath": "saveNamesLabel",
         "event": "keydown",
         "action": "closeOnEnter",
         "args": [
@@ -40,24 +40,24 @@
         ]
       },
       {
-        "idKey": "loadNamesInput",
+        "idPath": "loadNamesInput",
         "event": "change",
         "action": "loadNames"
       },
       {
-        "idKey": "renameAllButton",
+        "idPath": "renameAllButton",
         "event": "click",
         "action": "openRenameAll"
       }
     ],
     "afterPoolGenerator": [
       {
-        "idKey": "renameAllModal",
+        "idPath": "renameAllModal",
         "event": "close",
         "action": "finishRenameAll"
       },
       {
-        "idKey": "renameAllSetName",
+        "idPath": "renameAllSetName",
         "event": "keydown",
         "action": "closeOnEnter",
         "args": [
@@ -65,17 +65,17 @@
         ]
       },
       {
-        "idKey": "restoreList",
+        "idPath": "restoreList",
         "event": "change",
         "action": "selectNameSet"
       },
       {
-        "idKey": "restoreList",
+        "idPath": "restoreList",
         "event": "click",
         "action": "deleteNameSet"
       },
       {
-        "idKey": "restoreApplyButton",
+        "idPath": "restoreApplyButton",
         "event": "click",
         "action": "restoreNameSet"
       }

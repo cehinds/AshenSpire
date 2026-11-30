@@ -6,7 +6,7 @@
   },
   "bindings": [
     {
-      "idKey": "back",
+      "idPath": "back",
       "event": "click",
       "action": "close"
     }

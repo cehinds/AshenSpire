@@ -13,7 +13,7 @@ import { ValueAtPath } from '../../../../src/model/valuePath.js';
 const UNKNOWN_ACTION_PREFIX = 'Score Studio binding names an unknown action: ';
 const MISSING_TARGET_PREFIX = 'Score Studio binding has no element: ';
 const MISSING_EVENT_PREFIX = 'Score Studio binding has no event: ';
-const UNKNOWN_ID_KEY_PREFIX = 'Score Studio binding names an unknown id key: ';
+const UNKNOWN_ID_PATH_PREFIX = 'Score Studio binding names an unknown id path: ';
 const UNKNOWN_ID_LIST_PREFIX = 'Score Studio binding names an unknown id list: ';
 const NO_MATCH_PREFIX = 'Score Studio binding matches no element: ';
 const NO_ARGS = Object.freeze([]);
@@ -22,20 +22,20 @@ const FOUND_ELEMENT = Symbol('foundElement');
 
 function bindingName(binding)
 {
-    return binding.id || binding.idKey || binding.target || binding.selector || binding.action;
+    return binding.id || binding.idPath || binding.target || binding.selector || binding.action;
 }
 
-// idKey is a dot path into options.ids, so an id the module also reads lives in one place.
+// idPath is a dot path into options.ids, so an id the module also reads lives in one place.
 function bindingId(binding, options)
 {
-    if (!binding.idKey)
+    if (!binding.idPath)
     {
         return binding.id;
     }
-    const id = ValueAtPath(options.ids, binding.idKey);
+    const id = ValueAtPath(options.ids, binding.idPath);
     if (!id)
     {
-        throw new Error(UNKNOWN_ID_KEY_PREFIX + binding.idKey);
+        throw new Error(UNKNOWN_ID_PATH_PREFIX + binding.idPath);
     }
     return id;
 }
@@ -55,22 +55,22 @@ function expandSelectorAll(binding, options)
     }));
 }
 
-// idListKey is a dot path to a list of ids in options.ids; the row binds once per id, in order.
+// idListPath is a dot path to a list of ids in options.ids; the row binds once per id, in order.
 function expandRow(binding, options)
 {
     if (binding.selectorAll)
     {
         return expandSelectorAll(binding, options);
     }
-    const { idListKey, ...row } = binding;
-    if (!idListKey)
+    const { idListPath, ...row } = binding;
+    if (!idListPath)
     {
         return [binding];
     }
-    const ids = ValueAtPath(options.ids, idListKey);
+    const ids = ValueAtPath(options.ids, idListPath);
     if (!Array.isArray(ids))
     {
-        throw new Error(UNKNOWN_ID_LIST_PREFIX + idListKey);
+        throw new Error(UNKNOWN_ID_LIST_PREFIX + idListPath);
     }
     return ids.map(id => ({
         ...row,
@@ -88,7 +88,7 @@ function actionFor(binding, actions)
     return action;
 }
 
-// A row names its element by id or idKey, by a named target the caller passes, by a selector
+// A row names its element by id or idPath, by a named target the caller passes, by a selector
 // (or selectorAll) inside options.root, or, with none of those, it is options.root itself.
 function findTarget(binding, options)
 {

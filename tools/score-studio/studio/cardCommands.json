@@ -9,22 +9,22 @@
   },
   "bindings": [
     {
-      "idKey": "new",
+      "idPath": "new",
       "event": "click",
       "action": "openPicker"
     },
     {
-      "idKey": "duplicate",
+      "idPath": "duplicate",
       "event": "click",
       "action": "duplicate"
     },
     {
-      "idKey": "reset",
+      "idPath": "reset",
       "event": "click",
       "action": "reset"
     },
     {
-      "idKey": "delete",
+      "idPath": "delete",
       "event": "click",
       "action": "delete"
     }

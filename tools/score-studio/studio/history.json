@@ -7,12 +7,12 @@
   },
   "bindings": [
     {
-      "idKey": "undo",
+      "idPath": "undo",
       "event": "click",
       "action": "undo"
     },
     {
-      "idKey": "redo",
+      "idPath": "redo",
       "event": "click",
       "action": "redo"
     }

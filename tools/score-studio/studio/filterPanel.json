@@ -1,5 +1,5 @@
 {
-  "$note": "Score Studio's gallery filters, read by studio/filterPanel.js: each gallery's filter selects, the badge counting the ones not at All, the Cards filters dialog and the rank badge toggle. bindings are wired in order; each idKey is a path to an id in this file.",
+  "$note": "Score Studio's gallery filters, read by studio/filterPanel.js: each gallery's filter selects, the badge counting the ones not at All, the Cards filters dialog and the rank badge toggle. bindings are wired in order; each idPath is a path to an id in this file.",
   "galleries": {
     "cards": {
       "$note": "Cards: every filter select (reset and counted), the ones that re-render on change (the deck list has its own handler) and the count badge.",
@@ -56,22 +56,22 @@
   "hiddenClass": "hidden",
   "bindings": [
     {
-      "idKey": "rankBadges.toggleId",
+      "idPath": "rankBadges.toggleId",
       "event": "change",
       "action": "showRankBadges"
     },
     {
-      "idKey": "cardFilters.dialogId",
+      "idPath": "cardFilters.dialogId",
       "event": "close",
       "action": "markFiltersClosed"
     },
     {
-      "idKey": "cardFilters.buttonId",
+      "idPath": "cardFilters.buttonId",
       "event": "click",
       "action": "openFilters"
     },
     {
-      "idKey": "cardFilters.resetId",
+      "idPath": "cardFilters.resetId",
       "event": "click",
       "action": "resetFilters"
     }

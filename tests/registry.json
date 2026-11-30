@@ -17495,9 +17495,9 @@
         "BindControls binds rows in order, passes args, and unbinds": true,
         "BindControls delegates to the matching child inside its root": true,
         "BindControls throws on an unknown action or a missing element": true,
-        "BindControls resolves an idKey through the module id table": true,
-        "BindControls reads a dotted idKey inside the id table": true,
-        "BindControls binds an idListKey row once per listed id, in order": true,
+        "BindControls resolves an idPath through the module id table": true,
+        "BindControls reads a dotted idPath inside the id table": true,
+        "BindControls binds an idListPath row once per listed id, in order": true,
         "BindControls binds a selectorAll row to every match, and throws when none match": true
       }
     },

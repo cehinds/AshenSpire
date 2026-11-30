@@ -1,5 +1,5 @@
 {
-  "$note": "Art & Layers edits, read by studio/artLayerEdits.js: the layer + Add Layer makes for cards or items (id and zIndex are filled in: idPrefix plus a time stamp, and one above the top layer), where Save Layers to Repo posts each target's layers, and the Download JSON file names. bindings are wired in order; an idKey is field.<fieldIds key> or artTab.preview (the Design preview picker).",
+  "$note": "Art & Layers edits, read by studio/artLayerEdits.js: the layer + Add Layer makes for cards or items (id and zIndex are filled in: idPrefix plus a time stamp, and one above the top layer), where Save Layers to Repo posts each target's layers, and the Download JSON file names. bindings are wired in order; an idPath is field.<fieldIds key> or artTab.preview (the Design preview picker).",
   "fieldIds": {
     "$note": "+ Add Layer, the asset search, the layer list, Save Layers to Repo and Download JSON.",
     "addLayer": "btn-add-layer",
@@ -16,47 +16,47 @@
       "optional": true
     },
     {
-      "idKey": "field.addLayer",
+      "idPath": "field.addLayer",
       "event": "click",
       "action": "addLayer"
     },
     {
-      "idKey": "artTab.preview",
+      "idPath": "artTab.preview",
       "event": "change",
       "action": "pickPreview"
     },
     {
-      "idKey": "field.assetSearch",
+      "idPath": "field.assetSearch",
       "event": "input",
       "action": "renderArtTab"
     },
     {
-      "idKey": "field.layersList",
+      "idPath": "field.layersList",
       "event": "click",
       "action": "layerListClick"
     },
     {
-      "idKey": "field.layersList",
+      "idPath": "field.layersList",
       "event": "focusin",
       "action": "startLayerEdit"
     },
     {
-      "idKey": "field.layersList",
+      "idPath": "field.layersList",
       "event": "input",
       "action": "layerInput"
     },
     {
-      "idKey": "field.layersList",
+      "idPath": "field.layersList",
       "event": "change",
       "action": "finishLayerEdit"
     },
     {
-      "idKey": "field.save",
+      "idPath": "field.save",
       "event": "click",
       "action": "save"
     },
     {
-      "idKey": "field.download",
+      "idPath": "field.download",
       "event": "click",
       "action": "download"
     }
