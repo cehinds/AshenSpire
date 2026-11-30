@@ -8,6 +8,8 @@
 // Symbol.for, not an import of balance.js, so this module has no cycle.
 export const NOTE_SYMBOL = Symbol.for('ashenspire.balance.note');
 export const NOTE_JSON_KEY = '$note';
+// Keys that start with this describe a file (like $note); they are never data entries.
+export const METADATA_KEY_PREFIX = '$';
 
 /** Deep-walk plain objects and arrays, replacing each "$note" key with the NOTE symbol. */
 export function withNotes(value) {

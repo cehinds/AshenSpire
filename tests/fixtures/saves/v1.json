@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "0.4.0",
+  "seed": 4261,
+  "streamCounters": {
+    "map": 0,
+    "shuffle": 0,
+    "cardRewards": 0,
+    "relicRewards": 0,
+    "flaskRewards": 0,
+    "armaments": 0,
+    "enemyAI": 0,
+    "enemyHP": 0,
+    "events": 0,
+    "shop": 0,
+    "misc": 0
+  },
+  "class": "reaver",
+  "floor": 0,
+  "actNumber": 1,
+  "mapNodeId": null,
+  "hp": 84,
+  "maxHp": 84,
+  "mana": 40,
+  "maxMana": 40,
+  "cinders": 0,
+  "deck": [
+    {
+      "instanceId": "rc1",
+      "cardId": "strike",
+      "upgraded": false
+    },
+    {
+      "instanceId": "rc2",
+      "cardId": "strike",
+      "upgraded": false
+    },
+    {
+      "instanceId": "rc3",
+      "cardId": "strike",
+      "upgraded": false
+    },
+    {
+      "instanceId": "rc4",
+      "cardId": "strike",
+      "upgraded": false
+    },
+    {
+      "instanceId": "rc5",
+      "cardId": "strike",
+      "upgraded": false
+    },
+    {
+      "instanceId": "rc6",
+      "cardId": "defend",
+      "upgraded": false
+    },
+    {
+      "instanceId": "rc7",
+      "cardId": "defend",
+      "upgraded": false
+    },
+    {
+      "instanceId": "rc8",
+      "cardId": "defend",
+      "upgraded": false
+    },
+    {
+      "instanceId": "rc9",
+      "cardId": "defend",
+      "upgraded": false
+    },
+    {
+      "instanceId": "rc10",
+      "cardId": "gorefireSlash",
+      "upgraded": false
+    }
+  ],
+  "loadout": {
+    "sets": {
+      "rightHand": [
+        null,
+        null,
+        null
+      ],
+      "leftHand": [
+        null,
+        null,
+        null
+      ],
+      "armor": [
+        "default"
+      ],
+      "talisman": [
+        null,
+        null,
+        null
+      ]
+    },
+    "active": {
+      "rightHand": 0,
+      "leftHand": 0,
+      "armor": 0,
+      "talisman": 0
+    },
+    "storage": []
+  },
+  "relics": [
+    "forsakenMedallion"
+  ],
+  "flasks": [
+    {
+      "flaskId": "crimsonFlask"
+    },
+    {
+      "flaskId": "crimsonFlask"
+    },
+    {
+      "flaskId": "crimsonFlask"
+    },
+    {
+      "flaskId": "azureFlask"
+    },
+    {
+      "flaskId": "azureFlask"
+    },
+    {
+      "flaskId": "azureFlask"
+    }
+  ],
+  "seedString": null,
+  "mapGraph": null,
+  "combatEntered": null,
+  "history": [],
+  "modifiers": []
+}

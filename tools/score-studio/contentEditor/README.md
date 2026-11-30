@@ -37,6 +37,10 @@ A source names a list in config. Fields use one as `from` (dropdown options),
   - `options`: a fixed list (unchanged behaviour), or `from`: a source.
   - With `from`, a stored value missing from the list still shows, marked red.
   - With `from` and `omitEmpty` or `allowEmpty`, a blank choice removes the key.
+  - `optionWords`: an object of stored value to the word the dropdown shows for it.
+- `choiceLines` (`formKit/choiceLines.js`): one dense select line per item of an object field.
+  - `valueKey`: the item key the select writes; `labelKey`, `hintKey`: the item's label and hover.
+  - `from`: the choices (a source); `optionWords`: dot path in the entry to their words.
 - `numberOrToken`: a number, or a token picked from `tokens`.
   - Anything else turns red and is not written.
   - A stored token missing from the list turns red.
@@ -50,6 +54,10 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `map`: name to value pairs; `valueType` renders each value.
   - `fixedKeys: true`: names show as text, with no add, rename or remove.
   - `keySuggest`: a source the name box suggests from.
+  - `skipKeys`: keys not drawn; Save keeps them as they are.
+  - `noteKey`: the key whose text shows as a hint above the rows.
+  - `groupType`: the renderer for an object value; `map` gives a sub-map with the same options.
+  - Studio words uses all three over `tools/score-studio/studioText`, one entry per area file.
 
 ### Field options
 
@@ -62,6 +70,7 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `listValues`: providers in `listValues.js` whose values `listValue` may name.
   - `testSwitches` gives `{testsOn}` and `{testsTotal}` for a `tests/registry.json` file.
 - `fixedEntries: true`: entries are not game ids, so no Where used and no Delete.
+  - A folder section honours it too: each file is an entry with neither.
 - An `entries` group with `each` may also name:
   - `skipKeys`: keys of the object that are not entries (a block's own `$note`).
   - `fieldSetBy: { key, prefix, fallback }`: each item adds `fieldSets[prefix + item[key]]`.
