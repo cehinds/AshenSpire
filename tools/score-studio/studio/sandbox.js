@@ -19,10 +19,11 @@ import {
 } from './studioCore.js';
 import { GetCardTarget, LiveCardIdFor } from './cardModel.js';
 import { RenderCardWithLayers } from './cardFace.js';
+import { ReferenceFight } from './chargedCosts.js';
 
-const DEFAULT_CLASS_ID = 'reaver';
-const DEFAULT_ENEMY_ID = 'wanderingSoldier';
-const SANDBOX_SEED = 42;
+const DEFAULT_CLASS_ID = ReferenceFight.defaultClassId;
+const DEFAULT_ENEMY_ID = ReferenceFight.enemyId;
+const SANDBOX_SEED = ReferenceFight.seed;
 const TEST_CARD_INSTANCE_ID = 'studio-test-card';
 const LOG_LIMIT = 20;
 const SELF_TARGETS = new Set([

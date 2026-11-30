@@ -1,0 +1,79 @@
+{
+  "$note": "Tiny made-up data the cases in tests/fixtures/checker-template-cases.json read.",
+  "game": {
+    "ember": {
+      "cost": 1,
+      "damage": 6.1
+    },
+    "frost": {
+      "cost": 2,
+      "damage": 4.2
+    }
+  },
+  "authored": {
+    "ember": {
+      "cost": 1,
+      "damage": 6
+    },
+    "frost": {
+      "cost": 1,
+      "damage": 4
+    }
+  },
+  "levels": {
+    "game": {
+      "ember": {
+        "1": 10,
+        "2": 20
+      }
+    },
+    "authored": {
+      "ember": {
+        "1": 10,
+        "2": 21
+      }
+    }
+  },
+  "classes": [
+    "ember",
+    "frost",
+    "ash"
+  ],
+  "decks": [
+    "ember",
+    "frost",
+    "stone"
+  ],
+  "problems": {
+    "ember": [],
+    "frost": [
+      "two effects, over the limit of one"
+    ]
+  },
+  "runs": {
+    "ember": {
+      "1": {
+        "ended": true,
+        "turns": 5,
+        "actions": 20
+      },
+      "2": {
+        "ended": true,
+        "turns": 50,
+        "actions": 90
+      }
+    },
+    "frost": {
+      "1": {
+        "ended": false,
+        "turns": 8,
+        "actions": 30
+      },
+      "2": {
+        "ended": true,
+        "turns": 30,
+        "actions": 100
+      }
+    }
+  }
+}
