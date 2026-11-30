@@ -1,12 +1,13 @@
-// Gallery view chrome: the rank, type, class and rarity choices, the gallery tabs, each gallery's
-// remembered scroll, and the art redraw that follows an art layer edit.
+// Gallery view chrome: the rank, type, class and rarity choices, and the gallery tabs.
+// It also keeps each gallery's scroll and redraws art after an art layer edit.
 import { RankName } from '../../../src/model/combatPower.js';
 import { GalleryKind, PerGallery } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
-import { Capitalise } from './studioCore.js';
+import { Capitalise, EscapeHtml } from './studioCore.js';
 import { RenderCardsGrid, RevealActiveTile } from './cardGallery.js';
 import { IsNarrowLayout } from './studioEnv.js';
 import { RenderItemsGrid } from './itemsGallery.js';
+import { StudioText } from '../studioText.js';
 
 const GalleryGridId = Object.freeze({
     [GalleryKind.Cards]: 'cards-grid',
@@ -15,13 +16,21 @@ const GalleryGridId = Object.freeze({
 const STUDIO_TAB_SELECTOR = '.studio-tab';
 const STUDIO_TAB_DATA_ATTRIBUTE = 'data-tab';
 const RANK_FILTER_ID = 'filter-rank';
-const ALL_RANKS_OPTION = '<option value="all">All Ranks</option>';
+const OPTION_TAG = 'option';
+const FilterAllKey = Object.freeze({
+    ranks: 'dialogs.cardFilters.allRanks',
+    types: 'dialogs.cardFilters.allTypes',
+    classes: 'dialogs.cardFilters.allClasses',
+});
+const PoolLabelKey = Object.freeze({
+    activeDeck: 'gallery.pool.activeDeck',
+    core: 'gallery.pool.core',
+});
 // The rank filter's last rank when scoring.json sets no maxRank.
 const DEFAULT_MAX_RANK = 10;
 const ART_TARGET_ITEMS = 'items';
 const POOL_LABEL_SELECTOR = '.pool-label';
-// The card field each select offers choices from,
-// and the value a card without that field counts as.
+// The card field each select offers choices from, and the value a card without it counts as.
 const CardOptionField = Object.freeze({
     type: {
         field: 'type',
@@ -53,15 +62,20 @@ export function GalleryGrid(kind)
     return document.getElementById(GalleryGridId[kind]);
 }
 
+function allRanksOptionHtml()
+{
+    return `<option value="${FILTER_ALL}">${EscapeHtml(StudioText(FilterAllKey.ranks))}</option>`;
+}
+
 export function PopulateRankFilter()
 {
     const select = document.getElementById(RANK_FILTER_ID);
     const previous = select.value;
-    select.innerHTML = ALL_RANKS_OPTION;
+    select.innerHTML = allRanksOptionHtml();
     const maxRank = state.scoring.rank?.maxRank ?? DEFAULT_MAX_RANK;
     for (let rank = 0; rank <= maxRank; rank++)
     {
-        const option = document.createElement('option');
+        const option = document.createElement(OPTION_TAG);
         option.value = String(rank);
         option.textContent = RankName(rank);
         select.appendChild(option);
@@ -76,9 +90,12 @@ function fallbackChoice(allLabel, values)
         : values[0] ?? '';
 }
 
-// Fills a select with the values that actually occur,
-// keeping the current choice when it still exists.
-function fillSelect(select, values, allLabel = null)
+// Fills a select with the values that occur, keeping the current choice when it still exists.
+function fillSelect(
+    select,
+    values,
+    allLabel = null,
+)
 {
     const previous = select.value;
     select.innerHTML = '';
@@ -176,9 +193,15 @@ function poolLabelText()
 {
     const activeDeck = (state.customDecks || []).find(deck => deck.isActiveDeckList);
     const total = state.cards.length;
-    return activeDeck
-        ? `Active deck: ${activeDeck.name} (${activeDeck.cardIds.length}) · ${total} total`
-        : `Core pool · ${total} cards`;
+    if (!activeDeck)
+    {
+        return StudioText(PoolLabelKey.core, { total });
+    }
+    return StudioText(PoolLabelKey.activeDeck, {
+        name: activeDeck.name,
+        count: activeDeck.cardIds.length,
+        total,
+    });
 }
 
 function selectById(id)
@@ -186,15 +209,22 @@ function selectById(id)
     return document.getElementById(id);
 }
 
-// Type, class and rarity choices come from the loaded cards (+ custom classes),
-// so no option matches nothing.
+// Type, class and rarity choices come from loaded cards and custom classes, so none match nothing.
 export function PopulateCardOptions()
 {
     const types = distinctCardValues(CardOptionField.type);
     const classes = cardClassChoices();
     const rarities = distinctCardValues(CardOptionField.rarity);
-    fillSelect(selectById(CardOptionSelectId.filterType), types, 'All Types');
-    fillSelect(selectById(CardOptionSelectId.filterClass), classes, 'All Classes');
+    fillSelect(
+        selectById(CardOptionSelectId.filterType),
+        types,
+        StudioText(FilterAllKey.types),
+    );
+    fillSelect(
+        selectById(CardOptionSelectId.filterClass),
+        classes,
+        StudioText(FilterAllKey.classes),
+    );
     fillSelect(selectById(CardOptionSelectId.editClass), classes);
     fillSelect(selectById(CardOptionSelectId.editRarity), rarities);
     StudioUi.studioToolsUi?.populateDeckAndClassDropdowns();

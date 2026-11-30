@@ -5,6 +5,7 @@ import { PendingWeightCount } from './weightStaging.js';
 import { SyncAllViews } from './views.js';
 import { studioCardOverrides } from './studioCore.js';
 import { SaveDraft } from './draft.js';
+import { StudioText } from '../studioText.js';
 
 export const DRAFT_STATUS_ID = 'draft-status';
 const UNDO_DEPTH = 40;
@@ -13,11 +14,11 @@ const REDO_BUTTON_ID = 'btn-redo';
 const CLICK_EVENT = 'click';
 const LOADING_CLASS = 'is-loading';
 const DIRTY_CLASS = 'is-dirty';
-const DirtyStatusText = Object.freeze({
-    synced: 'Synced with repo',
-    unsaved: 'Unsaved edits',
-    storageFull: 'Unsaved edits (storage full)',
-    autoSaved: 'Draft auto-saved (local temp copy)',
+const DirtyStatusKey = Object.freeze({
+    synced: 'menus.draftStatus.synced',
+    unsaved: 'menus.draftStatus.unsaved',
+    storageFull: 'menus.draftStatus.storageFull',
+    autoSaved: 'menus.draftStatus.autoSaved',
 });
 const UNDO_STACK = 'undoStack';
 const REDO_STACK = 'redoStack';
@@ -27,19 +28,19 @@ function hasCustomEntries(list)
     return (list || []).length > 0;
 }
 
-function dirtyStatusText(dirty)
+function dirtyStatusKey(dirty)
 {
     if (!dirty)
     {
-        return DirtyStatusText.synced;
+        return DirtyStatusKey.synced;
     }
     if (!state.autosave)
     {
-        return DirtyStatusText.unsaved;
+        return DirtyStatusKey.unsaved;
     }
     return state.draftStorageFailed
-        ? DirtyStatusText.storageFull
-        : DirtyStatusText.autoSaved;
+        ? DirtyStatusKey.storageFull
+        : DirtyStatusKey.autoSaved;
 }
 
 function restoreOptionalFields(snapshot)
@@ -74,7 +75,7 @@ function stepHistory(sourceStackKey, targetStackKey)
     UpdateUndoButtons();
 }
 
-/** The undoable content as JSON; view state stays out. */
+// The undoable content as JSON; view state stays out.
 export function SnapshotState()
 {
     return JSON.stringify({
@@ -97,7 +98,7 @@ export function UpdateUndoButtons()
     document.getElementById(REDO_BUTTON_ID).disabled = state.redoStack.length === 0;
 }
 
-/** Records an undo point for the state as it is now. Call before mutating; SaveDraft() after. */
+// Records an undo point for the state as it is now. Call before mutating; SaveDraft() after.
 export function PushHistory()
 {
     state.undoStack.push(SnapshotState());
@@ -133,7 +134,7 @@ export function ArtLayersChanged()
     return cardLayersChanged || itemLayersChanged;
 }
 
-/** Shipped Core cards no longer in the list (Replace everything removed them). */
+// Shipped Core cards no longer in the list (Replace everything removed them).
 export function RemovedCoreIds()
 {
     const present = new Set(state.cards.map(card => card.id));
@@ -159,7 +160,7 @@ export function RefreshDirtyStatus()
     const dirty = IsDirty();
     pill.classList.remove(LOADING_CLASS);
     pill.classList.toggle(DIRTY_CLASS, dirty);
-    pill.textContent = dirtyStatusText(dirty);
+    pill.textContent = StudioText(dirtyStatusKey(dirty));
     StudioUi.studioSaveUi?.decoratePill(pill);
 }
 
@@ -182,7 +183,7 @@ export function RestoreSnapshot(snapshotText)
     SaveDraft();
 }
 
-/** The Undo and Redo buttons. */
+// The Undo and Redo buttons.
 export function Wire()
 {
     document.getElementById(UNDO_BUTTON_ID).addEventListener(CLICK_EVENT, () =>

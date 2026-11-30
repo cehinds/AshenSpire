@@ -1,5 +1,6 @@
 // Generate cards: a modal of pool priorities (src/model/cardPoolPlan.js) makes cards at exact CP.
-// Generated cards carry _generated, so Replace generated finds only them; one undo step, no Export.
+// Generated cards carry _generated, so Replace generated finds only them.
+// A run is one undo step and reaches the game only through Export.
 import { contentBundle } from '../../../src/content/index.js';
 import { RankName } from '../../../src/model/combatPower.js';
 import { MeasurePoolShape, PlanCardPool } from '../../../src/model/cardPoolPlan.js';
@@ -12,23 +13,15 @@ import {
 } from '../cardPoolForm.js';
 import { SelectionOptions } from '../workingContext.js';
 import { state } from './studioState.js';
-import {
-    Clone,
-    EscapeHtml,
-    studioCardOverrides,
-} from './studioCore.js';
+import { Clone, EscapeHtml, studioCardOverrides } from './studioCore.js';
 import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
-import {
-    LIVE_ID_PREFIX,
-    NormalizeStudioCard,
-    REF_CLASSES,
-    ScoreCardEntry,
-} from './cardModel.js';
+import { LIVE_ID_PREFIX, NormalizeStudioCard, REF_CLASSES, ScoreCardEntry } from './cardModel.js';
 import { BuildCardList } from './studioCore.js';
 import { SelectStudioCard } from './cardGallery.js';
 import { SyncAllViews } from './views.js';
+import { StudioText } from '../studioText.js';
 
 const GENERATOR_CLASSES = Object.freeze([
     'colorless',
@@ -53,12 +46,31 @@ const GENERATED_CARD_FLAGS = Object.freeze({
     _autoName: true,
 });
 const NO_SCHOOL_KEY = 'none';
-const NO_SCHOOL_LABEL = 'no school';
-const COUNT_SEPARATOR = ', ';
 const GENERATE_CLOSE_VALUE = 'generate';
-const GenerateButtonText = Object.freeze({
-    idle: 'Generate',
-    busy: 'Generating…',
+const PoolText = Object.freeze({
+    idle: 'dialogs.generateCards.generate',
+    busy: 'cardsTab.poolGenerator.generating',
+    cannotPlan: 'cardsTab.poolGenerator.cannotPlan',
+    cannotGenerate: 'cardsTab.poolGenerator.cannotGenerate',
+    generated: 'cardsTab.poolGenerator.generated',
+    noSchool: 'cardsTab.poolGenerator.noSchool',
+    countEntry: 'cardsTab.poolGenerator.countEntry',
+    countSeparator: 'cardsTab.poolGenerator.countSeparator',
+    cardCount: 'cardsTab.poolGenerator.cardCount',
+    rarity: 'cardsTab.poolGenerator.rarity',
+    rank: 'cardsTab.poolGenerator.rank',
+    school: 'cardsTab.poolGenerator.school',
+    sampleNames: 'cardsTab.poolGenerator.sampleNames',
+    martialToMagicOne: 'cardsTab.poolGenerator.martialToMagicOne',
+    martialToMagicMany: 'cardsTab.poolGenerator.martialToMagicMany',
+    costRaisedOne: 'cardsTab.poolGenerator.costRaisedOne',
+    costRaisedMany: 'cardsTab.poolGenerator.costRaisedMany',
+    missesOne: 'cardsTab.poolGenerator.missesOne',
+    missesMany: 'cardsTab.poolGenerator.missesMany',
+});
+const PreviewClass = Object.freeze({
+    note: 'gen-preview-note',
+    sampleNames: 'gen-sample-names',
 });
 const ElementId = Object.freeze({
     body: 'gen-body',
@@ -74,12 +86,6 @@ const DICE_BUTTON_SELECTOR = '#btn-gen-dice';
 const CLICK_EVENT = 'click';
 const INPUT_EVENT = 'input';
 const CHANGE_EVENT = 'change';
-const GeneratorToast = Object.freeze({
-    cannotPlan: message => `Cannot plan these cards: ${message}`,
-    cannotGenerate: message => `Cannot generate: ${message}`,
-    generated: (count, exact) =>
-        `Generated ${count} card(s), ${exact} at their exact CP. Undo puts the list back.`,
-});
 
 function element(id)
 {
@@ -172,66 +178,74 @@ function countsLine(counts, label)
 {
     return Object.entries(counts)
         .sort((first, second) => second[1] - first[1])
-        .map(([key, count]) => `${label(key)} ${count}`)
-        .join(COUNT_SEPARATOR);
+        .map(([key, count]) =>
+            StudioText(PoolText.countEntry, {
+                key: label(key),
+                count,
+            })
+        )
+        .join(StudioText(PoolText.countSeparator));
 }
 
 function schoolLabel(key)
 {
     return key === NO_SCHOOL_KEY
-        ? NO_SCHOOL_LABEL
+        ? StudioText(PoolText.noSchool)
         : key;
 }
 
-function previewCountHtml(label, counts, keyLabel)
+function previewCountHtml(
+    labelKey,
+    counts,
+    keyLabel,
+)
 {
-    return `<div><strong>${label}:</strong> ${EscapeHtml(countsLine(counts, keyLabel))}</div>`;
+    const label = StudioText(labelKey);
+    return `<div><strong>${label}</strong> ${EscapeHtml(countsLine(counts, keyLabel))}</div>`;
 }
 
-function previewNoteHtml(text)
+// One preview note for `count` cards, with the one-card or many-card wording; none for zero.
+function countNoteHtml(
+    count,
+    oneKey,
+    manyKey,
+)
 {
-    return `<div class="gen-preview-note">${text}</div>`;
+    if (!count)
+    {
+        return '';
+    }
+    const key = count === 1
+        ? oneKey
+        : manyKey;
+    return `<div class="${PreviewClass.note}">${StudioText(key, { count })}</div>`;
 }
 
 function martialToMagicNote(plan)
 {
-    if (!plan.martialToMagic)
-    {
-        return '';
-    }
-    const plural = plan.martialToMagic === 1
-        ? ''
-        : 's';
-    return previewNoteHtml(
-        `${plan.martialToMagic} martial card${plural} became magic to fit the school counts.`,
+    return countNoteHtml(
+        plan.martialToMagic,
+        PoolText.martialToMagicOne,
+        PoolText.martialToMagicMany,
     );
 }
 
 function costRaisedNote(plan)
 {
-    const raised = costRaisedCount(plan);
-    if (!raised)
-    {
-        return '';
-    }
-    const costs = raised === 1
-        ? ' costs'
-        : 's cost';
-    return previewNoteHtml(
-        `${raised} card${costs} more than planned, to stay at their CP without an HP cost.`,
+    return countNoteHtml(
+        costRaisedCount(plan),
+        PoolText.costRaisedOne,
+        PoolText.costRaisedMany,
     );
 }
 
 function missesNote(plan)
 {
-    if (!plan.misses)
-    {
-        return '';
-    }
-    const strong = plan.misses === 1
-        ? '1 card is too strong for its CP and keeps'
-        : `${plan.misses} cards are too strong for their CP and keep`;
-    return previewNoteHtml(`${strong} the nearest.`);
+    return countNoteHtml(
+        plan.misses,
+        PoolText.missesOne,
+        PoolText.missesMany,
+    );
 }
 
 function sampleNamesHtml(plan)
@@ -240,20 +254,32 @@ function sampleNamesHtml(plan)
         .slice(0, GENERATOR_SAMPLE_NAMES)
         .map(card => `<li>${EscapeHtml(card.name)}</li>`)
         .join('');
-    return `<ul class="gen-sample-names">${names}</ul>`;
+    return `<ul class="${PreviewClass.sampleNames}">${names}</ul>`;
 }
 
 function previewHtml(plan)
 {
     return [
-        `<h4>${plan.count} cards</h4>`,
-        previewCountHtml('Rarity', plan.counts.rarity, key => key),
-        previewCountHtml('Rank', plan.counts.rank, key => RankName(Number(key))),
-        previewCountHtml('School', plan.counts.school, schoolLabel),
+        `<h4>${StudioText(PoolText.cardCount, { count: plan.count })}</h4>`,
+        previewCountHtml(
+            PoolText.rarity,
+            plan.counts.rarity,
+            key => key,
+        ),
+        previewCountHtml(
+            PoolText.rank,
+            plan.counts.rank,
+            key => RankName(Number(key)),
+        ),
+        previewCountHtml(
+            PoolText.school,
+            plan.counts.school,
+            schoolLabel,
+        ),
         martialToMagicNote(plan),
         costRaisedNote(plan),
         missesNote(plan),
-        '<h4>Sample names</h4>',
+        `<h4>${StudioText(PoolText.sampleNames)}</h4>`,
         sampleNamesHtml(plan),
     ].join('');
 }
@@ -270,7 +296,7 @@ function previewGeneratedPool()
     catch (error)
     {
         preview.hidden = false;
-        preview.textContent = GeneratorToast.cannotPlan(error.message);
+        preview.textContent = StudioText(PoolText.cannotPlan, { message: error.message });
         return;
     }
     preview.innerHTML = previewHtml(plan);
@@ -278,7 +304,11 @@ function previewGeneratedPool()
 }
 
 // One probe estimates CP per authored point, then a jump lands near the target.
-function jumpTowardTarget(cpAt, startAmount, target)
+function jumpTowardTarget(
+    cpAt,
+    startAmount,
+    target,
+)
 {
     const startCp = cpAt(startAmount);
     if (startCp === target)
@@ -309,8 +339,41 @@ function jumpTowardTarget(cpAt, startAmount, target)
     };
 }
 
+// Whether a step in `direction` has carried the CP past the target.
+function passedTarget(
+    direction,
+    cp,
+    target,
+)
+{
+    return direction > 0
+        ? cp > target
+        : cp < target;
+}
+
+// The nearer of the best fit so far and this amount.
+function nearerFit(
+    best,
+    amount,
+    gap,
+)
+{
+    if (gap >= best.gap)
+    {
+        return best;
+    }
+    return {
+        amount,
+        gap,
+    };
+}
+
 // Single steps from the jump finish the fit; the nearest amount seen is kept.
-function stepTowardTarget(cpAt, start, target)
+function stepTowardTarget(
+    cpAt,
+    start,
+    target,
+)
 {
     let amount = start.amount;
     let cp = start.cp;
@@ -318,9 +381,7 @@ function stepTowardTarget(cpAt, start, target)
         amount,
         gap: Math.abs(cp - target),
     };
-    const direction = cp < target
-        ? 1
-        : -1;
+    const direction = Math.sign(target - cp) || -1;
     for (
         let step = 0;
         best.gap > 0 && step < FIT_STEP_LIMIT && amount + direction >= MIN_PRIMARY_AMOUNT;
@@ -329,18 +390,18 @@ function stepTowardTarget(cpAt, start, target)
     {
         amount += direction;
         cp = cpAt(amount);
-        const gap = Math.abs(cp - target);
-        if (gap < best.gap)
-        {
-            best = {
-                amount,
-                gap,
-            };
-        }
-        const passedTarget = direction > 0
-            ? cp > target
-            : cp < target;
-        if (passedTarget)
+        best = nearerFit(
+            best,
+            amount,
+            Math.abs(cp - target),
+        );
+        if (
+            passedTarget(
+                direction,
+                cp,
+                target,
+            )
+        )
         {
             break;
         }
@@ -348,8 +409,9 @@ function stepTowardTarget(cpAt, start, target)
     return best;
 }
 
-// The studio measures cards in the class's reference fight, not the generator's own face, so each
-// card's primary amount is fitted until the studio's CP equals the target. Returns the gap left.
+// The studio measures cards in the class's reference fight, not the generator's own face.
+// So each card's primary amount is fitted until the studio's CP equals the target.
+// Returns the gap left.
 function fitCardToStudioCp(def, target)
 {
     const primary = def.effects?.[0];
@@ -362,8 +424,16 @@ function fitCardToStudioCp(def, target)
         primary.amount = amount;
         return ScoreCardEntry(def).cp;
     };
-    const start = jumpTowardTarget(cpAt, primary.amount, target);
-    const best = stepTowardTarget(cpAt, start, target);
+    const start = jumpTowardTarget(
+        cpAt,
+        primary.amount,
+        target,
+    );
+    const best = stepTowardTarget(
+        cpAt,
+        start,
+        target,
+    );
     primary.amount = best.amount;
     return best.gap;
 }
@@ -377,9 +447,13 @@ function generatedCard(card, id)
     });
 }
 
-// When riders still score too high at the smallest primary, the one-effect card of the same
-// target is fitted too and the closer of the two kept.
-function fitGeneratedCard(def, input, target)
+// Riders can still score too high at the smallest primary.
+// Then the one-effect card of the same target is fitted too and the closer of the two kept.
+function fitGeneratedCard(
+    def,
+    input,
+    target,
+)
 {
     const gap = fitCardToStudioCp(def, target);
     if (gap === 0 || input.effects === 1)
@@ -417,8 +491,8 @@ function keptCardsFor(mode)
         : state.cards.filter(card => !card._generated);
 }
 
-// Removed Core cards leave the studio view only: their scoring overrides stay for Export. A removed
-// generated card's override goes with it, so a new card reusing its id never takes its rank pin.
+// Removed Core cards leave the studio view only, and their scoring overrides stay for Export.
+// A removed generated card's override goes too, so a new card with its id gets no rank pin.
 function dropRemovedCards(keptIds)
 {
     const removed = state.cards.filter(card => !keptIds.has(card.id));
@@ -450,7 +524,11 @@ function fitPlannedCards(plan, keptIds)
     return plan.cards.map((card, index) =>
     {
         const id = uniqueCardId(card.id, keptIds);
-        return fitGeneratedCard(generatedCard(card, id), plan.inputs[index], plan.targets[index]);
+        return fitGeneratedCard(
+            generatedCard(card, id),
+            plan.inputs[index],
+            plan.targets[index],
+        );
     });
 }
 
@@ -466,7 +544,7 @@ function applyGeneratedPool()
     }
     catch (error)
     {
-        Toast(GeneratorToast.cannotGenerate(error.message));
+        Toast(StudioText(PoolText.cannotGenerate, { message: error.message }));
         return false;
     }
     PushHistory();
@@ -487,7 +565,10 @@ function applyGeneratedPool()
     }
     SyncAllViews();
     SaveDraft();
-    Toast(GeneratorToast.generated(fresh.length, exact));
+    Toast(StudioText(PoolText.generated, {
+        count: fresh.length,
+        exact,
+    }));
     return true;
 }
 
@@ -518,7 +599,7 @@ function generateAfterPaint(event)
         return;
     }
     button.disabled = true;
-    button.textContent = GenerateButtonText.busy;
+    button.textContent = StudioText(PoolText.busy);
     setTimeout(() =>
     {
         try
@@ -531,12 +612,12 @@ function generateAfterPaint(event)
         finally
         {
             button.disabled = false;
-            button.textContent = GenerateButtonText.idle;
+            button.textContent = StudioText(PoolText.idle);
         }
     }, GENERATE_PAINT_DELAY_MS);
 }
 
-/** Wires the Generate cards dialog: open, live sums, dice, defaults, preview and Generate. */
+// Wires the Generate cards dialog: open, live sums, dice, defaults, preview and Generate.
 export function Wire()
 {
     element(ElementId.openButton).addEventListener(CLICK_EVENT, openGenerateDialog);

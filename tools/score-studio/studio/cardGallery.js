@@ -1,5 +1,5 @@
-// The card gallery: the tiles and their captions, the card filters, and the setters that make a
-// card or item the active one.
+// The card gallery: the tiles and their captions, and the card filters.
+// It also holds the setters that make a card or item the active one.
 import { RankName } from '../../../src/model/combatPower.js';
 import { filterMembership } from '../deckCatalog.js';
 import { createAddCardTile } from '../addCardTile.js';
@@ -16,18 +16,10 @@ import {
 } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
 import { EscapeHtml } from './studioCore.js';
-import {
-    LOADING_SHOT_MODE,
-    SetCardsLoading,
-    TrackCardsArtLoading,
-} from './loadingUi.js';
+import { LOADING_SHOT_MODE, SetCardsLoading, TrackCardsArtLoading } from './loadingUi.js';
 import { HasStaleText, STALE_TEXT_CHIP } from './cardText.js';
 import { ScoreCardEntry, ActForRank } from './cardModel.js';
-import {
-    RankShift,
-    RankShiftOf,
-    RenderCardWithLayers,
-} from './cardFace.js';
+import { RankShift, RankShiftOf, RenderCardWithLayers } from './cardFace.js';
 import { FILTER_ALL, GalleryGrid } from './galleryView.js';
 import { RenderInspector } from './inspector.js';
 import { editBursts } from './cardEdit.js';
@@ -42,6 +34,7 @@ import {
     UpdateFilterCount,
     UpdateItemFilterCount,
 } from './filterPanel.js';
+import { StudioText } from '../studioText.js';
 
 export const GallerySearchId = Object.freeze({
     [GalleryKind.Cards]: 'card-search',
@@ -58,8 +51,6 @@ const SINGLE_VIEW_CLASS = 'is-single';
 const SINGLE_VIEW_MODE = 'single';
 const HIDDEN_CLASS = 'hidden';
 const REVEAL_SCROLL_OPTIONS = Object.freeze({ block: 'nearest' });
-const CARD_STAGE_SELECTOR = '.studio-card-stage';
-const CARD_META_SELECTOR = '.studio-card-meta';
 const CARDS_GRID_ID = 'cards-grid';
 const NEW_CARD_BUTTON_ID = 'btn-new-card';
 const SHIFT_COUNT_BADGE_ID = 'shift-count-badge';
@@ -83,6 +74,28 @@ const VIEW_MODE_BUTTON_IDS = Object.freeze({
     grid: 'view-grid',
     single: 'view-single',
 });
+const TileText = Object.freeze({
+    shiftUp: 'gallery.tiles.shiftUp',
+    shiftDown: 'gallery.tiles.shiftDown',
+    cp: 'gallery.tiles.cp',
+    overriddenMark: 'gallery.tiles.overriddenMark',
+    rankAct: 'gallery.tiles.rankAct',
+    itemOption: 'gallery.tiles.itemOption',
+    shiftedSome: 'gallery.shift.some',
+    shiftedNone: 'gallery.shift.none',
+});
+const TileClass = Object.freeze({
+    shiftUp: 'shift-up',
+    shiftDown: 'shift-down',
+    cpChip: 'cp-chip',
+    rankChip: 'rank-chip',
+    metaTitle: 'studio-card-meta-title',
+    metaRow: 'studio-card-meta-row',
+    stage: 'studio-card-stage',
+    meta: 'studio-card-meta',
+});
+const TILE_TAG = 'div';
+const KEYDOWN_EVENT = 'keydown';
 const SELECT_KEYS = new Set([
     'Enter',
     ' ',
@@ -117,8 +130,8 @@ export function ComputeShiftCount()
     if (summary)
     {
         summary.textContent = shifted
-            ? `${shifted} card(s) shifted rank vs. repo baseline`
-            : 'No rank shifts vs. repo baseline';
+            ? StudioText(TileText.shiftedSome, { count: shifted })
+            : StudioText(TileText.shiftedNone);
     }
     return shifted;
 }
@@ -133,12 +146,16 @@ function shiftHtmlFor(def, sc)
     }
     const rose = shift === RankShift.up;
     const shiftClass = rose
-        ? 'shift-up'
-        : 'shift-down';
-    const arrow = rose
-        ? '↑'
-        : '↓';
-    return `<span class="${shiftClass}">${arrow} R${baseRank}→R${sc.rank}</span>`;
+        ? TileClass.shiftUp
+        : TileClass.shiftDown;
+    const textKey = rose
+        ? TileText.shiftUp
+        : TileText.shiftDown;
+    const text = StudioText(textKey, {
+        from: baseRank,
+        to: sc.rank,
+    });
+    return `<span class="${shiftClass}">${EscapeHtml(text)}</span>`;
 }
 
 function decorateCardTile(tile, def)
@@ -156,37 +173,56 @@ export function UpdateCardTileInPlace(cardId)
         return;
     }
     const sc = ScoreCardEntry(def);
-    RenderCardWithLayers(def, tile.querySelector(CARD_STAGE_SELECTOR), sc);
-    tile.querySelector(CARD_META_SELECTOR).innerHTML = tileMetaHtml(def, sc, shiftHtmlFor(def, sc));
+    RenderCardWithLayers(
+        def,
+        tile.querySelector(`.${TileClass.stage}`),
+        sc,
+    );
+    tile.querySelector(`.${TileClass.meta}`).innerHTML = tileMetaHtml(
+        def,
+        sc,
+        shiftHtmlFor(def, sc),
+    );
     tile.classList.toggle(NEW_DRAFT_CLASS, Boolean(def._newDraft));
     decorateCardTile(tile, def);
 }
 
 function cpChipHtml(sc)
 {
-    const overriddenMark = sc.overridden
-        ? '*'
+    const mark = sc.overridden
+        ? StudioText(TileText.overriddenMark)
         : '';
-    return `<span class="cp-chip">CP ${EscapeHtml(sc.cp)}${overriddenMark}</span>`;
+    const text = StudioText(TileText.cp, {
+        cp: EscapeHtml(sc.cp),
+        mark,
+    });
+    return `<span class="${TileClass.cpChip}">${text}</span>`;
 }
 
 function rankChipHtml(sc)
 {
     const rank = EscapeHtml(RankName(sc.rank));
     const act = EscapeHtml(ActForRank(sc.rank));
-    return `<span class="rank-chip">${rank} · ${act}</span>`;
+    const text = StudioText(TileText.rankAct, {
+        rank,
+        act,
+    });
+    return `<span class="${TileClass.rankChip}">${text}</span>`;
 }
 
-// Tile caption: the name on its own line, then CP, rank and act,
-// the rank shift, and the stale-text marker.
-function tileMetaHtml(def, sc, shiftHtml)
+// Tile caption: the name on its own line, then CP, rank and act, rank shift and stale-text marker.
+function tileMetaHtml(
+    def,
+    sc,
+    shiftHtml,
+)
 {
     const name = EscapeHtml(def.name);
     const staleChip = HasStaleText(def)
         ? STALE_TEXT_CHIP
         : '';
-    return `<div class="studio-card-meta-title" title="${name}">${name}</div>
-    <div class="studio-card-meta-row">
+    return `<div class="${TileClass.metaTitle}" title="${name}">${name}</div>
+    <div class="${TileClass.metaRow}">
       ${cpChipHtml(sc)}
       ${rankChipHtml(sc)}
       ${shiftHtml}
@@ -219,7 +255,11 @@ function cardSearchText(card)
     return `${card.name} ${card.id} ${card.type} ${tags} ${keywords}`.toLowerCase();
 }
 
-function cardPassesFilters(card, filters, deckSet)
+function cardPassesFilters(
+    card,
+    filters,
+    deckSet,
+)
 {
     const sc = ScoreCardEntry(card);
     if (deckSet && !deckSet.has(card.id))
@@ -248,8 +288,18 @@ function cardPassesFilters(card, filters, deckSet)
 export function GetFilteredCards()
 {
     const filters = readCardFilters();
-    const deckSet = filterMembership(state, filters.deck, DECK_MEMBERSHIP_CARDS);
-    return state.cards.filter(card => cardPassesFilters(card, filters, deckSet));
+    const deckSet = filterMembership(
+        state,
+        filters.deck,
+        DECK_MEMBERSHIP_CARDS,
+    );
+    return state.cards.filter(card =>
+        cardPassesFilters(
+            card,
+            filters,
+            deckSet,
+        )
+    );
 }
 
 function cardTileClassName(def)
@@ -269,20 +319,28 @@ function cardTileClassName(def)
 function cardTile(def)
 {
     const sc = ScoreCardEntry(def);
-    const tile = document.createElement('div');
+    const tile = document.createElement(TILE_TAG);
     tile.className = cardTileClassName(def);
     tile.dataset.cardId = def.id;
-    const metaHtml = tileMetaHtml(def, sc, shiftHtmlFor(def, sc));
-    tile.innerHTML =
-        `<div class="studio-card-stage"></div><div class="studio-card-meta">${metaHtml}</div>`;
-    RenderCardWithLayers(def, tile.querySelector(CARD_STAGE_SELECTOR), sc);
+    const metaHtml = tileMetaHtml(
+        def,
+        sc,
+        shiftHtmlFor(def, sc),
+    );
+    tile.innerHTML = `<div class="${TileClass.stage}"></div>`
+        + `<div class="${TileClass.meta}">${metaHtml}</div>`;
+    RenderCardWithLayers(
+        def,
+        tile.querySelector(`.${TileClass.stage}`),
+        sc,
+    );
     tile.tabIndex = 0;
     const selectTile = () =>
     {
         SelectStudioCard(def.id);
     };
-    tile.addEventListener('click', selectTile);
-    tile.addEventListener('keydown', event =>
+    tile.addEventListener(CLICK_EVENT, selectTile);
+    tile.addEventListener(KEYDOWN_EVENT, event =>
     {
         if (event.target === tile && SELECT_KEYS.has(event.key))
         {
@@ -372,11 +430,13 @@ export function IsHiddenByFilters(kind, id)
 function itemOptionLabel(item)
 {
     const kindLabel = item.kind[0].toUpperCase() + item.kind.slice(1);
-    return `[${kindLabel}] ${item.name || item.id}`;
+    return StudioText(TileText.itemOption, {
+        kind: kindLabel,
+        name: item.name || item.id,
+    });
 }
 
-// Each gallery's own renderers.
-// The studio.js ones are wrapped so nothing reads them at import time.
+// Each gallery's own renderers, wrapped so nothing reads them at import time.
 export const GalleryView = Object.freeze({
     [GalleryKind.Cards]: Object.freeze({
         renderGrid: () => RenderCardsGrid(),
@@ -552,7 +612,7 @@ function showViewMode(mode)
     RenderCardsGrid();
 }
 
-/** The search box filters as you type, selects on change (one render each), and the view toggle. */
+// The search box filters as you type, selects on change (one render each), and the view toggle.
 export function Wire()
 {
     const search = document.getElementById(GallerySearchId[GalleryKind.Cards]);

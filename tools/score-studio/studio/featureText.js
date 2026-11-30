@@ -1,14 +1,10 @@
 // Feature descriptions: what a status, keyword, tag or effect does in play, and how it scores.
 // Game text is what the game already shows players; scoring text comes from the scoring table.
 import { state } from './studioState.js';
-import {
-    Capitalise,
-    EscapeHtml,
-    registries,
-} from './studioCore.js';
+import { Capitalise, EscapeHtml, registries } from './studioCore.js';
+import { StudioText } from '../studioText.js';
 
-// ScoreCard part key (src/model/combatPower.js) and scoring.effects weight entry
-// for each effect op.
+// Each effect op's ScoreCard part key (src/model/combatPower.js) and scoring.effects weight entry.
 export const EFFECT_SCORE_KEYS = Object.freeze({
     damage: {
         part: 'damage',
@@ -82,8 +78,8 @@ const FeatureKind = Object.freeze({
     effect: 'effect',
     cost: 'cost',
 });
-// Statuses, keywords and tags have player text in the game; effects and costs do not, so they
-// get no "Does" line rather than a gap.
+// Statuses, keywords and tags have player text in the game; effects and costs do not.
+// So effects and costs get no "Does" line rather than a gap.
 const KINDS_WITH_GAME_TEXT = new Set([
     FeatureKind.status,
     FeatureKind.keyword,
@@ -102,28 +98,48 @@ const COST_PART_KEYS = new Set([
 ]);
 const BONUS_POISE_EFFECT = 'gainBarrier';
 const BONUS_POISE_STATUS = 'barrier';
-const BONUS_POISE_TITLE = 'Gain Bonus Poise';
-const PER_STACK_UNIT = ' per stack';
-const SELF_PER_STACK_UNIT = ' per stack (self)';
-const PER_POINT_UNIT = ' per point';
-const COST_TITLE_SUFFIX = ' cost';
-const NO_DESCRIPTION = 'No description yet';
-const NO_WEIGHT = 'no weight';
-const CONDITIONAL_TEXT = 'conditional';
-const POSITIVE_SCORE_TEXT = "of the card's positive score";
-const WEIGHT_BIT_SEPARATOR = ', ';
-const SCORES_SEPARATOR = ' · ';
 const FEATURE_VALUE_SEPARATOR = ':';
-const DOES_LABEL = 'Does:';
-const SCORES_LABEL = 'Scores:';
-const INFO_BUTTON_SELECTOR = '.info-btn';
-const FEATURE_DESCRIPTION_SELECTOR = '.feature-desc';
+const FeatureInfoText = Object.freeze({
+    bonusPoise: 'cardsTab.featureInfo.bonusPoise',
+    perStack: 'cardsTab.featureInfo.perStack',
+    perStackTarget: 'cardsTab.featureInfo.perStackTarget',
+    perStackSelf: 'cardsTab.featureInfo.perStackSelf',
+    perPoint: 'cardsTab.featureInfo.perPoint',
+    perUnit: 'cardsTab.featureInfo.perUnit',
+    costTitle: 'cardsTab.featureInfo.costTitle',
+    noDescription: 'cardsTab.featureInfo.noDescription',
+    noWeight: 'cardsTab.featureInfo.noWeight',
+    flat: 'cardsTab.featureInfo.flat',
+    multiplier: 'cardsTab.featureInfo.multiplier',
+    positiveShare: 'cardsTab.featureInfo.positiveShare',
+    perN: 'cardsTab.featureInfo.perN',
+    conditional: 'cardsTab.featureInfo.conditional',
+    bitSeparator: 'cardsTab.featureInfo.bitSeparator',
+    scoresSeparator: 'cardsTab.featureInfo.scoresSeparator',
+    projection: 'cardsTab.featureInfo.projection',
+    does: 'cardsTab.featureInfo.does',
+    scores: 'cardsTab.featureInfo.scores',
+    infoIcon: 'cardsTab.featureInfo.infoIcon',
+    infoLabel: 'cardsTab.featureInfo.infoLabel',
+    addTitle: 'cardsTab.featureInfo.addTitle',
+});
+const FeatureClass = Object.freeze({
+    infoButton: 'info-btn',
+    description: 'feature-desc',
+    noDescription: 'no-desc',
+    scores: 'desc-scores',
+});
+const TITLE_LINE_BREAK = '\n';
+const INFO_BUTTON_SELECTOR = `.${FeatureClass.infoButton}`;
+const FEATURE_DESCRIPTION_SELECTOR = `.${FeatureClass.description}`;
 const ADD_FEATURE_DESCRIPTION_ID = 'add-feature-desc';
 const ADD_FEATURE_SELECT_ID = 'add-feature-select';
 const ARIA_EXPANDED = 'aria-expanded';
 const CLICK_EVENT = 'click';
-const INFO_BUTTON_HTML = '<button type="button" class="info-btn" aria-expanded="false" '
-    + 'aria-label="What this does">ⓘ</button>';
+const INFO_BUTTON_LABEL = EscapeHtml(StudioText(FeatureInfoText.infoLabel));
+const INFO_BUTTON_HTML = `<button type="button" class="${FeatureClass.infoButton}" `
+    + `${ARIA_EXPANDED}="false" aria-label="${INFO_BUTTON_LABEL}">`
+    + `${EscapeHtml(StudioText(FeatureInfoText.infoIcon))}</button>`;
 const TAG_INFO = new Map(
     (Array.isArray(registries.tags)
         ? registries.tags
@@ -173,7 +189,7 @@ function registryEntry(registry, id)
 function weightAmountText(entry, unit)
 {
     const perText = entry.per
-        ? ` per ${entry.per}`
+        ? StudioText(FeatureInfoText.perUnit, { per: entry.per })
         : unit;
     return `${entry.weight}${perText}`;
 }
@@ -187,7 +203,7 @@ function weightText(entry, unit = '')
     const bits = [];
     if (Number.isFinite(entry.flat))
     {
-        bits.push(`flat ${entry.flat}`);
+        bits.push(StudioText(FeatureInfoText.flat, { flat: entry.flat }));
     }
     if (Number.isFinite(entry.weight) && entry.weight !== 0)
     {
@@ -195,21 +211,22 @@ function weightText(entry, unit = '')
     }
     if (Number.isFinite(entry.multiplier))
     {
-        bits.push(`×${entry.multiplier}`);
+        bits.push(StudioText(FeatureInfoText.multiplier, { multiplier: entry.multiplier }));
     }
     if (Number.isFinite(entry.pMultiplier))
     {
-        bits.push(`×${entry.pMultiplier} ${POSITIVE_SCORE_TEXT}`);
+        bits.push(StudioText(FeatureInfoText.positiveShare, { multiplier: entry.pMultiplier }));
     }
     if (Number.isFinite(entry.perN))
     {
-        bits.push(`${entry.perN} each`);
+        bits.push(StudioText(FeatureInfoText.perN, { perN: entry.perN }));
     }
     if (entry.conditional)
     {
-        bits.push(CONDITIONAL_TEXT);
+        bits.push(StudioText(FeatureInfoText.conditional));
     }
-    return bits.join(WEIGHT_BIT_SEPARATOR) || NO_WEIGHT;
+    return bits.join(StudioText(FeatureInfoText.bitSeparator))
+        || StudioText(FeatureInfoText.noWeight);
 }
 
 function describeStatus(id, scoring)
@@ -217,8 +234,8 @@ function describeStatus(id, scoring)
     const status = registryEntry(registries.statuses, id);
     const entry = scoring.statuses?.[id];
     const unit = entry?.target
-        ? `${PER_STACK_UNIT} (${entry.target})`
-        : PER_STACK_UNIT;
+        ? StudioText(FeatureInfoText.perStackTarget, { target: entry.target })
+        : StudioText(FeatureInfoText.perStack);
     return {
         title: status?.name || Capitalise(id),
         does: status?.tooltip || null,
@@ -252,10 +269,10 @@ function describeEffect(id, scoring)
     if (id === BONUS_POISE_EFFECT)
     {
         return {
-            title: BONUS_POISE_TITLE,
+            title: StudioText(FeatureInfoText.bonusPoise),
             does: registryEntry(registries.statuses, BONUS_POISE_STATUS)?.tooltip || null,
             entry: scoring.statuses?.[BONUS_POISE_STATUS],
-            unit: SELF_PER_STACK_UNIT,
+            unit: StudioText(FeatureInfoText.perStackSelf),
         };
     }
     const keys = EFFECT_SCORE_KEYS[id];
@@ -268,20 +285,24 @@ function describeEffect(id, scoring)
 function describeCost(id, scoring)
 {
     return {
-        title: `${id.toUpperCase()}${COST_TITLE_SUFFIX}`,
+        title: StudioText(FeatureInfoText.costTitle, { cost: id.toUpperCase() }),
         entry: scoring.costs?.[id],
-        unit: PER_POINT_UNIT,
+        unit: StudioText(FeatureInfoText.perPoint),
     };
 }
 
-function scoresText(entry, unit, why)
+function scoresText(
+    entry,
+    unit,
+    why,
+)
 {
     if (!entry)
     {
         return null;
     }
     const projection = entry.projection
-        ? ` (${entry.projection})`
+        ? StudioText(FeatureInfoText.projection, { projection: entry.projection })
         : '';
     const whyText = why && `${why}${projection}`;
     return [
@@ -289,7 +310,7 @@ function scoresText(entry, unit, why)
         whyText,
     ]
         .filter(Boolean)
-        .join(SCORES_SEPARATOR);
+        .join(StudioText(FeatureInfoText.scoresSeparator));
 }
 
 function showsDoes(info)
@@ -299,7 +320,8 @@ function showsDoes(info)
 
 function noDescriptionHtml()
 {
-    return `<span class="no-desc">${NO_DESCRIPTION}</span>`;
+    const text = StudioText(FeatureInfoText.noDescription);
+    return `<span class="${FeatureClass.noDescription}">${text}</span>`;
 }
 
 function doesLineHtml(info)
@@ -311,14 +333,17 @@ function doesLineHtml(info)
     const does = info.does
         ? EscapeHtml(info.does)
         : noDescriptionHtml();
-    return `<div><strong>${DOES_LABEL}</strong> ${does}</div>`;
+    return `<div><strong>${StudioText(FeatureInfoText.does)}</strong> ${does}</div>`;
 }
 
 function scoresLineHtml(info)
 {
-    return info.scores
-        ? `<div><strong>${SCORES_LABEL}</strong> ${EscapeHtml(info.scores)}</div>`
-        : '';
+    if (!info.scores)
+    {
+        return '';
+    }
+    const label = StudioText(FeatureInfoText.scores);
+    return `<div><strong>${label}</strong> ${EscapeHtml(info.scores)}</div>`;
 }
 
 function addFeatureDoesHtml(info)
@@ -334,15 +359,15 @@ function addFeatureDoesHtml(info)
 
 function addFeatureScoresHtml(info)
 {
-    return info.scores
-        ? ` <span class="desc-scores">${SCORES_LABEL} ${EscapeHtml(info.scores)}</span>`
-        : '';
+    if (!info.scores)
+    {
+        return '';
+    }
+    const label = StudioText(FeatureInfoText.scores);
+    return ` <span class="${FeatureClass.scores}">${label} ${EscapeHtml(info.scores)}</span>`;
 }
 
-/**
- * { kind, title, does, scores, missing } for one feature:
- * a status, keyword, tag, effect or cost.
- */
+// { kind, title, does, scores, missing } for a status, keyword, tag, effect or cost.
 export function DescribeFeature(kind, id)
 {
     const describer = FEATURE_DESCRIBERS.get(kind);
@@ -357,12 +382,16 @@ export function DescribeFeature(kind, id)
         kind,
         title,
         does,
-        scores: scoresText(entry, described.unit ?? '', why),
+        scores: scoresText(
+            entry,
+            described.unit ?? '',
+            why,
+        ),
         missing: !does && !why,
     };
 }
 
-/** The feature a ScoreCard part key scores, described, or null when no feature scores it. */
+// The feature a ScoreCard part key scores, described, or null when no feature scores it.
 export function DescribePartKey(key)
 {
     const scoring = state.scoring;
@@ -390,40 +419,43 @@ export function DescribePartKey(key)
         : null;
 }
 
-/** Plain text for a title attribute. */
+// Plain text for a title attribute.
 export function FeatureTitleText(info)
 {
     if (!info)
     {
         return '';
     }
-    const doesText = showsDoes(info) && `${DOES_LABEL} ${info.does || NO_DESCRIPTION}`;
-    const scores = info.scores && `${SCORES_LABEL} ${info.scores}`;
+    const doesLabel = StudioText(FeatureInfoText.does);
+    const noDescription = StudioText(FeatureInfoText.noDescription);
+    const doesText = showsDoes(info) && `${doesLabel} ${info.does || noDescription}`;
+    const scores = info.scores && `${StudioText(FeatureInfoText.scores)} ${info.scores}`;
     return [
         doesText,
         scores,
     ]
         .filter(Boolean)
-        .join('\n');
+        .join(TITLE_LINE_BREAK);
 }
 
-/** The ⓘ button that opens a feature row's hidden description line. */
+// The ⓘ button that opens a feature row's hidden description line.
 export function InfoButtonHtml()
 {
     return INFO_BUTTON_HTML;
 }
 
-/** The hidden description line an ⓘ button opens. */
+// The hidden description line an ⓘ button opens.
 export function InfoLineHtml(info)
 {
     if (!info)
     {
         return '';
     }
-    return `<div class="feature-desc" hidden>${doesLineHtml(info)}${scoresLineHtml(info)}</div>`;
+    const lines = `${doesLineHtml(info)}${scoresLineHtml(info)}`;
+    return `<div class="${FeatureClass.description}" hidden>${lines}</div>`;
 }
 
-/** One handler for every ⓘ in a container: it opens or closes the line in the same row. */
+// One handler for every ⓘ in a container: it opens or closes the line in the same row.
 export function WireInfoButtons(container, rowSelector)
 {
     container.addEventListener(CLICK_EVENT, event =>
@@ -445,7 +477,7 @@ export function WireInfoButtons(container, rowSelector)
     });
 }
 
-/** The feature an Add feature value (prefix:key) names, described, or null. */
+// The feature an Add feature value (prefix:key) names, described, or null.
 export function FeatureValueInfo(value)
 {
     if (!value)
@@ -461,7 +493,7 @@ export function FeatureValueInfo(value)
         : null;
 }
 
-/** Shows what the picked Add feature option does and scores, under the picker. */
+// Shows what the picked Add feature option does and scores, under the picker.
 export function RenderAddFeatureDescription()
 {
     const line = document.getElementById(ADD_FEATURE_DESCRIPTION_ID);
@@ -475,6 +507,7 @@ export function RenderAddFeatureDescription()
         line.textContent = '';
         return;
     }
-    const title = `<strong>${EscapeHtml(info.title)}.</strong>`;
+    const titleText = StudioText(FeatureInfoText.addTitle, { title: EscapeHtml(info.title) });
+    const title = `<strong>${titleText}</strong>`;
     line.innerHTML = `${title} ${addFeatureDoesHtml(info)}${addFeatureScoresHtml(info)}`;
 }
