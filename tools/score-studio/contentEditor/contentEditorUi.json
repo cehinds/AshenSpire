@@ -161,6 +161,8 @@
     "fixedKey": "ce-fixed-key",
     "rows": "ce-rows",
     "row": "ce-row",
+    "mapGroup": "ce-map-group",
+    "mapNote": "ce-map-note",
     "add": "s-btn s-btn-sm ce-add",
     "remove": "s-btn s-btn-sm ce-remove",
     "invalid": "is-invalid",

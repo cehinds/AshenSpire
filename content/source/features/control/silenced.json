@@ -1,0 +1,88 @@
+{
+  "id": "silenced",
+  "name": "Silenced",
+  "extends": "controlBase",
+  "$note": "Silenced makes its holder's spells cost more Stamina and stops Force hits on it, and ends after a few turns.",
+  "legacyCode": {
+    "file": "src/model/combatCardProfile.js",
+    "symbol": "spellCostSurcharge"
+  },
+  "statusId": "silenced",
+  "values": {
+    "turns": 2,
+    "spellDamageMult": 0.5
+  },
+  "fields": {
+    "values.turns": {
+      "label": "Turns it lasts",
+      "hint": "Turns before Silenced ends. Gaining more starts the count again.",
+      "type": "number"
+    },
+    "values.spellDamageMult": {
+      "label": "Spell damage multiplier",
+      "hint": "Older combat only: spell damage the holder deals is multiplied by this.",
+      "type": "number"
+    }
+  },
+  "parts": {
+    "status": {
+      "name": "Silenced",
+      "icon": "unknown",
+      "tint": "#8b7cd6",
+      "stackMode": "refresh",
+      "decay": {
+        "duration": "{values.turns}"
+      },
+      "modifiers": {
+        "spellDamageDealtMult": "{values.spellDamageMult}"
+      },
+      "tooltip": "Spells cost 1 more Stamina per stack. Immune to Force: each Force hit or effect is stopped and removes 1 stack."
+    }
+  },
+  "rules": [
+    {
+      "on": "castsSpell",
+      "do": [
+        {
+          "method": "raiseSpellCost"
+        }
+      ]
+    },
+    {
+      "on": "attacked",
+      "do": [
+        {
+          "method": "stopForce"
+        }
+      ]
+    },
+    {
+      "on": "attacks",
+      "do": [
+        {
+          "method": "multiplyWhileHeld",
+          "quantity": "spellDamageDealt",
+          "factor": "{values.spellDamageMult}"
+        }
+      ]
+    },
+    {
+      "on": "ownerTurnStart",
+      "do": [
+        {
+          "method": "countDownTurns",
+          "turns": "{values.turns}"
+        }
+      ]
+    },
+    {
+      "on": "gained",
+      "do": [
+        {
+          "method": "restartTurns",
+          "turns": "{values.turns}"
+        }
+      ]
+    }
+  ]
+}
