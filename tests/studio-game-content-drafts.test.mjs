@@ -73,15 +73,19 @@ test('a drafted file the game no longer has is skipped and the rest are adopted'
       {
         if (path === fixture.missingPath)
         {
-          throw new Error('gone');
+          throw Object.assign(new Error('gone'), { status: 404 });
+        }
+        if (path === fixture.brokenPath)
+        {
+          throw Object.assign(new Error('server error'), { status: 500 });
         }
         loaded.push(path);
       },
       MarkChanged: () => {},
     },
-    paths: [fixture.missingPath, fixture.path],
-    onSkipped: path => skipped.push(path),
+    paths: [fixture.missingPath, fixture.brokenPath, fixture.path],
+    onSkipped: (path, error, isMissing) => skipped.push([path, isMissing]),
   });
   assert.deepEqual(adopted, [fixture.path]);
-  assert.deepEqual(skipped, [fixture.missingPath]);
+  assert.deepEqual(skipped, [[fixture.missingPath, true], [fixture.brokenPath, false]]);
 });

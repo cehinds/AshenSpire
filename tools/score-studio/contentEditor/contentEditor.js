@@ -3,6 +3,7 @@
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { CheckOutput } from './checkOutput.js';
 import { AdoptDrafts } from './adoptDrafts.js';
+import { AskConflictChoice } from './conflictDialog.js';
 import { OpenContentApi } from './offlineContentApi.js';
 import { LoadContentConfig } from './contentConfig.js';
 import { ContentSection } from './contentSection.js';
@@ -124,8 +125,10 @@ class ContentEditor
         await AdoptDrafts({
             store: this.store,
             paths: drafts.Paths(),
-            onSkipped: path => this.SetStatus(
-                FillTemplate(this.text.draftMissing, { path }),
+            onSkipped: (path, error, isMissing) => this.SetStatus(
+                isMissing
+                    ? FillTemplate(this.text.draftMissing, { path })
+                    : error.message,
                 true,
             ),
         });
@@ -461,7 +464,11 @@ export async function OpenContentEditor(panel, drafts = null, layout = null)
     try
     {
         const config = await LoadContentConfig();
-        const listing = await OpenContentApi(config.api, drafts);
+        const listing = await OpenContentApi(
+            config.api,
+            drafts,
+            path => AskConflictChoice(config.ui, path),
+        );
         config.contentApi = listing;
         config.layout = layout;
         config.sections = await ExpandFileSections(

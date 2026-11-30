@@ -2,6 +2,7 @@
 // fetch from the site, and edits are kept in the workspace draft, which projects store.
 // Same methods as ContentApi, so the sections cannot tell the two apart.
 import { ContentApi } from './contentApi.js';
+import { ConflictChoice } from './conflictDialog.js';
 
 const REPO_ROOT_FROM_HERE = '../../../';
 const JSON_SUFFIX = '.json';
@@ -116,13 +117,16 @@ export class OfflineContentApi extends ContentApi
 // game, then drops the draft.
 export class DraftedContentApi extends ContentApi
 {
+    // `askConflict(path)` resolves to a ConflictChoice when a drafted file changed in the game.
     constructor(
         apiConfig,
         drafts,
+        askConflict = async () => ConflictChoice.cancel,
     )
     {
         super(apiConfig);
         this.drafts = drafts;
+        this.askConflict = askConflict;
     }
 
     async ReadFile(path)
@@ -141,22 +145,68 @@ export class DraftedContentApi extends ContentApi
     {
         // A drafted file is checked against the disk text the draft was taken from, so a file
         // changed since then conflicts as usual; other files keep the store's own base.
-        const draftBase = this.drafts.Has(path)
+        const isDrafted = this.drafts.Has(path);
+        const base = isDrafted
             ? this.drafts.Base(path)
             : undefined;
-        const result = await super.SaveFile(
-            path,
-            text,
-            draftBase ?? baseText,
-            create,
-        );
-        this.drafts.Remove(path);
-        return result;
+        try
+        {
+            const result = await super.SaveFile(
+                path,
+                text,
+                base ?? baseText,
+                create,
+            );
+            this.drafts.Remove(path);
+            return result;
+        }
+        catch (error)
+        {
+            if (!isDrafted || !error.stale)
+            {
+                throw error;
+            }
+            return this.ResolveConflict(
+                path,
+                text,
+                error,
+            );
+        }
+    }
+
+    // Keep mine overwrites on purpose; use the game's drops the draft and rereads the disk;
+    // cancel leaves the draft marked changed.
+    async ResolveConflict(
+        path,
+        text,
+        error,
+    )
+    {
+        const choice = await this.askConflict(path);
+        if (choice === ConflictChoice.keep)
+        {
+            const onDisk = await super.ReadFile(path);
+            const result = await super.SaveFile(
+                path,
+                text,
+                onDisk,
+            );
+            this.drafts.Remove(path);
+            return result;
+        }
+        if (choice === ConflictChoice.useGame)
+        {
+            this.drafts.Remove(path);
+            throw error;
+        }
+        const kept = new Error(error.message);
+        kept.keepsDraft = true;
+        throw kept;
     }
 }
 
 /** The server API when /__content/ answers, else the offline one over the workspace drafts. */
-export async function OpenContentApi(apiConfig, drafts)
+export async function OpenContentApi(apiConfig, drafts, askConflict)
 {
     const server = new ContentApi(apiConfig);
     if (!drafts)
@@ -167,7 +217,7 @@ export async function OpenContentApi(apiConfig, drafts)
     {
         await server.ListFolder(apiConfig.offline.probeFolder);
         return drafts.Paths().length
-            ? new DraftedContentApi(apiConfig, drafts)
+            ? new DraftedContentApi(apiConfig, drafts, askConflict)
             : server;
     }
     catch
