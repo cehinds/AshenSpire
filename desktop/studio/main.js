@@ -3,13 +3,14 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron');
 const config = require('./studioDesktop.json');
 const {
     Handlers,
     MergeAndRecord,
     WriteBaseFiles,
 } = require('./lib/bridge');
+const NativeMenu = require('./lib/nativeMenu');
 const Server = require('./lib/server');
 const Settings = require('./lib/settings');
 const Workspace = require('./lib/workspace');
@@ -217,6 +218,7 @@ async function RestartAndReload()
         return;
     }
     RefreshTitle();
+    RefreshMenu();
     if (session.activeRoot === previousRoot)
     {
         await LoadPage(mainWindow, url);
@@ -337,12 +339,70 @@ async function OpenWindow(url)
     await LoadPage(mainWindow, url);
 }
 
+function SendToPage(eventName, payload)
+{
+    if (mainWindow && !mainWindow.isDestroyed())
+    {
+        mainWindow.webContents.send(config.desktop.events[eventName], payload);
+    }
+}
+
+function MenuState()
+{
+    const { settings } = session;
+    return {
+        version: settings.installed.version,
+        channel: settings.channel,
+        channels: config.channels,
+        mode: settings.mode,
+        modes: config.desktop.modes,
+    };
+}
+
+// The page's own table and words build the native menu, so both bars are one definition.
+function ReadMenuSources(root)
+{
+    const { tablePath, textFolder } = config.desktop.nativeMenu;
+    return {
+        table: JSON.parse(fs.readFileSync(path.join(root, tablePath), 'utf8')),
+        areas: NativeMenu.ReadStudioText(path.join(root, textFolder)),
+    };
+}
+
+function RefreshMenu()
+{
+    try
+    {
+        const nativeConfig = config.desktop.nativeMenu;
+        const sources = ReadMenuSources(session.activeRoot);
+        const template = NativeMenu.BuildTemplate({
+            ...sources,
+            state: MenuState(),
+            nativeConfig,
+        });
+        const wired = NativeMenu.AttachClicks(template, {
+            onCommand: (commandId) => SendToPage('menuCommand', commandId),
+            onLink: OpenExternalIfAllowed,
+        });
+        Menu.setApplicationMenu(Menu.buildFromTemplate(wired));
+    }
+    catch (error)
+    {
+        console.error(`The native menu was not built: ${error.message}`);
+    }
+}
+
 function RegisterHandlers()
 {
     const handlers = Handlers(session);
     Object.entries(config.desktop.ipc).forEach(([name, channel]) =>
     {
-        ipcMain.handle(channel, (event, ...args) => handlers[name](...args));
+        ipcMain.handle(channel, async (event, ...args) =>
+        {
+            const result = await handlers[name](...args);
+            RefreshMenu();
+            return result;
+        });
     });
 }
 
@@ -363,6 +423,7 @@ async function Boot()
     try
     {
         await OpenWindow(await StartStudio());
+        RefreshMenu();
     }
     catch (error)
     {

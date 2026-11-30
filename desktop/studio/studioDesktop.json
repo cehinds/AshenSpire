@@ -93,7 +93,11 @@
     "versionParts": 4
   },
   "updateCheck": {
-    "timeoutMs": 15000
+    "timeoutMs": 15000,
+    "downloadTimeoutMs": 600000,
+    "$note_downloadTimeoutMs": "Longest a snapshot or installer download may take.",
+    "progressMinIntervalMs": 100,
+    "$note_progressMinIntervalMs": "Fewest milliseconds between two download progress events sent to the page."
   },
   "desktop": {
     "settingsFile": "settings.json",

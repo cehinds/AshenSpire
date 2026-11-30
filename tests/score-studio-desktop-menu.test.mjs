@@ -124,3 +124,21 @@ test('every in-page menu in the table keeps its panel id and heading key', () =>
             assert.ok(menu.headingKey, menu.id);
         });
 });
+
+test('AttachClicks wires command ids to the page and links to the app', () =>
+{
+    const sent = [];
+    const opened = [];
+    const wired = Native.AttachClicks(Build(), {
+        onCommand: (id) => sent.push(id),
+        onLink: (href) => opened.push(href),
+    });
+    const save = wired[0].submenu.find((item) => item.id === 'save');
+    const home = wired[0].submenu.find((item) => item.id === 'home');
+    save.click();
+    home.click();
+    assert.deepEqual(sent, ['save']);
+    assert.deepEqual(opened, ['https://x.test/']);
+    assert.ok(!('commandId' in save));
+    assert.ok(!('href' in home));
+});

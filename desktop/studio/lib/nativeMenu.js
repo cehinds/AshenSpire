@@ -234,7 +234,30 @@ function CommandIds(template)
     return ids;
 }
 
+// Electron items: `commandId` items call `onCommand(id)`, `href` items call `onLink(href)`.
+function AttachClicks(template, handlers)
+{
+    return template.map((source) =>
+    {
+        const { commandId, href, submenu, ...item } = source;
+        if (commandId)
+        {
+            item.click = () => handlers.onCommand(commandId);
+        }
+        if (href)
+        {
+            item.click = () => handlers.onLink(href);
+        }
+        if (submenu)
+        {
+            item.submenu = AttachClicks(submenu, handlers);
+        }
+        return item;
+    });
+}
+
 module.exports = {
+    AttachClicks,
     BuildTemplate,
     CommandIds,
     ReadStudioText,

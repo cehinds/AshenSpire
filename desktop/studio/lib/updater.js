@@ -5,10 +5,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { Readable } = require('node:stream');
+const { Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 
 const COMMIT_PATTERN = /^[0-9a-f]{40}$/;
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
+const CONTENT_LENGTH_HEADER = 'content-length';
+const STAGE = {
+    downloading: 'downloading',
+    verifying: 'verifying',
+    installing: 'installing',
+};
 const STATUS = {
     current: 'current',
     available: 'available',
@@ -111,14 +118,36 @@ async function FetchManifest(config, channel, fetchImpl = fetch)
     }
 }
 
-async function DownloadAsset(url, destFile, timeoutMs, fetchImpl = fetch)
+function AnnouncedBytes(response)
+{
+    const header = response.headers && response.headers.get(CONTENT_LENGTH_HEADER);
+    return Number(header) || 0;
+}
+
+// Passes every chunk on and reports the running byte count.
+function ByteCounter(totalBytes, onProgress)
+{
+    let receivedBytes = 0;
+    return new Transform({
+        transform(chunk, encoding, done)
+        {
+            receivedBytes += chunk.length;
+            onProgress({ receivedBytes, totalBytes });
+            done(null, chunk);
+        },
+    });
+}
+
+// `onProgress({ receivedBytes, totalBytes })` runs per chunk; totalBytes is 0 when unannounced.
+async function DownloadAsset(url, destFile, timeoutMs, fetchImpl = fetch, onProgress = null)
 {
     const { response, timer, signal } = await FetchWithTimeout(url, timeoutMs, fetchImpl);
     try
     {
         fs.mkdirSync(path.dirname(destFile), { recursive: true });
         const output = fs.createWriteStream(destFile);
-        await pipeline(Readable.fromWeb(response.body), output, { signal });
+        const counter = ByteCounter(AnnouncedBytes(response), onProgress || (() => undefined));
+        await pipeline(Readable.fromWeb(response.body), counter, output, { signal });
     }
     finally
     {
@@ -195,6 +224,7 @@ function TargetDir(options)
 async function PrepareSnapshot(options)
 {
     const { config, manifest, snapshotsDir, fetchImpl } = options;
+    const report = options.onProgress || (() => undefined);
     let tempDir = '';
     try
     {
@@ -208,12 +238,21 @@ async function PrepareSnapshot(options)
         const archiveFile = path.join(tempDir, manifest.snapshot.asset);
         const assetUrl = ReleaseAssetUrl(config, manifest.channel, manifest.snapshot.asset);
         fs.rmSync(tempDir, { recursive: true, force: true });
-        await DownloadAsset(assetUrl, archiveFile, config.updateCheck.timeoutMs, fetchImpl);
+        report({ stage: STAGE.downloading, receivedBytes: 0, totalBytes: manifest.snapshot.bytes });
+        await DownloadAsset(
+            assetUrl,
+            archiveFile,
+            config.updateCheck.downloadTimeoutMs,
+            fetchImpl,
+            (counts) => report({ stage: STAGE.downloading, ...counts }),
+        );
+        report({ stage: STAGE.verifying });
         if (!VerifyArchive(archiveFile, manifest.snapshot.sha256, manifest.snapshot.bytes))
         {
             throw new Error('The download failed its size or sha256 check.');
         }
         const unpackDir = path.join(tempDir, 'unpacked');
+        report({ stage: STAGE.installing });
         await ExtractArchive(archiveFile, unpackDir, config.desktop.tarCommand);
         const fileList = ReadFileList(unpackDir, config);
         fs.rmSync(finalDir, { recursive: true, force: true });
@@ -234,6 +273,7 @@ async function PrepareSnapshot(options)
 }
 
 module.exports = {
+    STAGE,
     CompareManifest,
     DownloadAsset,
     ExtractArchive,

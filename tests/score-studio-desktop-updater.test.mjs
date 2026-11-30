@@ -228,7 +228,7 @@ test('DownloadAsset times out when the body stalls after the headers', async () 
 test('PrepareSnapshot returns an error result when the download body stalls', async () =>
 {
     const snapshotsDir = mkdtempSync(join(tmpdir(), 'studio-snaps-'));
-    const fast = { ...config, updateCheck: { timeoutMs: STALL_TIMEOUT_MS } };
+    const fast = { ...config, updateCheck: { downloadTimeoutMs: STALL_TIMEOUT_MS } };
     const started = Date.now();
     const result = await Updater.PrepareSnapshot({
         config: fast,
@@ -239,4 +239,73 @@ test('PrepareSnapshot returns an error result when the download body stalls', as
     });
     assert.equal(result.status, 'error');
     assert.ok(Date.now() - started < STALL_LIMIT_MS, 'gave up near the timeout');
+});
+
+const CHUNK_TEXTS = ['abcd', 'efgh', 'ij'];
+const CHUNK_TOTAL = CHUNK_TEXTS.join('').length;
+
+function ChunkedFetch(announce)
+{
+    return () =>
+    {
+        const encoder = new TextEncoder();
+        const body = new ReadableStream({
+            start(controller)
+            {
+                CHUNK_TEXTS.forEach((text) => controller.enqueue(encoder.encode(text)));
+                controller.close();
+            },
+        });
+        const headers = new Map(announce ? [['content-length', String(CHUNK_TOTAL)]] : []);
+        return Promise.resolve({ ok: true, status: 200, body, headers });
+    };
+}
+
+test('DownloadAsset reports the running byte count and the announced total', async () =>
+{
+    const dest = join(mkdtempSync(join(tmpdir(), 'studio-dl-')), 'asset.bin');
+    const seen = [];
+    await Updater.DownloadAsset(
+        'https://x/y',
+        dest,
+        STALL_LIMIT_MS,
+        ChunkedFetch(true),
+        (counts) => seen.push(counts),
+    );
+    assert.equal(seen.at(-1).receivedBytes, CHUNK_TOTAL);
+    assert.ok(seen.every((counts) => counts.totalBytes === CHUNK_TOTAL));
+    assert.deepEqual(seen.map((counts) => counts.receivedBytes), [...seen.map((c) => c.receivedBytes)].sort((a, b) => a - b));
+    assert.equal(readFileSync(dest, 'utf8'), CHUNK_TEXTS.join(''));
+});
+
+test('DownloadAsset reports a total of 0 when the server announces none', async () =>
+{
+    const dest = join(mkdtempSync(join(tmpdir(), 'studio-dl-')), 'asset.bin');
+    const seen = [];
+    await Updater.DownloadAsset(
+        'https://x/y',
+        dest,
+        STALL_LIMIT_MS,
+        ChunkedFetch(false),
+        (counts) => seen.push(counts),
+    );
+    assert.ok(seen.every((counts) => counts.totalBytes === 0));
+});
+
+test('PrepareSnapshot reports downloading then verifying, and stops at a bad archive', async () =>
+{
+    const snapshotsDir = mkdtempSync(join(tmpdir(), 'studio-snaps-'));
+    const stages = [];
+    const result = await Updater.PrepareSnapshot({
+        config,
+        manifest: Manifest(),
+        snapshotsDir,
+        installedSnapshotDir: '',
+        fetchImpl: ChunkedFetch(true),
+        onProgress: (event) => stages.push(event.stage),
+    });
+    assert.equal(result.status, 'error');
+    assert.equal(stages[0], Updater.STAGE.downloading);
+    assert.equal(stages.at(-1), Updater.STAGE.verifying);
+    assert.ok(!stages.includes(Updater.STAGE.installing));
 });
