@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
+- **Hand rules, class level bonus and stamina orb are editable in Score Studio** ([#3194](https://github.com/cehinds/AshenSpire/pull/3194), `0.7.5.345`). The hand Settings defaults, the level 3 class attribute bonus and the stamina orb layout now live in JSON with their own Score Studio sections. Play is unchanged.
 - **Combat rules, recovery and HUD bars are editable in Score Studio** ([#3175](https://github.com/cehinds/AshenSpire/pull/3175), `0.7.5.345`). Damage types, magic schools, armour and resistance caps, recovery after fights and at rests, and the HUD bars now live in JSON with their own Score Studio sections. Play is unchanged.
 - **A checklist of what JS still decides** ([#3164](https://github.com/cehinds/AshenSpire/pull/3164), `0.7.5.345`). A tracked list of every game rule, number and text still written in code, by family, with what each becomes in JSON and Score Studio. Nothing in the game changes.
 - **Damage over time follows its rules** ([#3169](https://github.com/cehinds/AshenSpire/pull/3169), `0.7.5.345`). Burn, Venom, Crimson Blight, Necrotic Blight and Regen now do what their rules in Score Studio say. Play is unchanged.
