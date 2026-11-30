@@ -1,5 +1,6 @@
 // Pure focused editing: reuse the quota tuner's search without its drawbacks or shape changes.
 // Reports always measure the result.
+import { StaminaCostOf } from '../../src/model/chargedCost.js';
 import { scoring as defaultScoring } from '../../src/content/generated/scoring.js';
 import {
     TuneCardToTarget,
@@ -128,14 +129,13 @@ const FIXED_COSTS = Object.freeze(
         Object.freeze(
             {
                 setting: 'sp',
-                field: 'staminaCost',
-                fallbackField: 'cost',
+                costOf: StaminaCostOf,
             },
         ),
         Object.freeze(
             {
                 setting: 'mp',
-                field: 'manaCost',
+                costOf: card => card.manaCost ?? NO_COST,
             },
         ),
     ],
@@ -613,7 +613,7 @@ function costErrors(
 )
 {
     const errors = [];
-    const staminaCost = Number(card.staminaCost ?? card.cost ?? NO_COST);
+    const staminaCost = Number(StaminaCostOf(card) ?? NO_COST);
     const manaCost = Number(card.manaCost ?? NO_COST);
     if (outsideCostRange(staminaCost) || outsideCostRange(manaCost))
     {
@@ -1679,15 +1679,11 @@ function fixedCostErrors(card, settings)
     for (
         const {
             setting,
-            field,
-            fallbackField,
+            costOf,
         } of FIXED_COSTS
     )
     {
-        const fallback = fallbackField
-            ? card[fallbackField]
-            : NO_COST;
-        const measured = Number(card[field] ?? fallback);
+        const measured = Number(costOf(card));
         if (settings[setting] != null && measured !== settings[setting])
         {
             errors.push(StudioText('rebalance.report.fixedCost', { cost: setting.toUpperCase() }));

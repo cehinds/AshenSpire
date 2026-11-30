@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { LoadEntries } from '../tools/score-studio/contentEditor/contentEntries.js';
+import { ContentStore } from '../tools/score-studio/contentEditor/contentStore.js';
 import { FormatJsonLike } from '../tools/score-studio/contentEditor/jsonText.js';
 import { EDITOR_CONFIG, UI_CONFIG } from './helpers/content-editor-config.mjs';
 import { WithMapControl } from './helpers/content-editor-map-render.mjs';
@@ -177,6 +178,7 @@ function areaStore()
             ListFolder: async () => [FIXTURE.areaFile],
         },
         NewNamesIn: () => [],
+        FolderFiles: ContentStore.prototype.FolderFiles,
         Load: async () => root,
         Root: () => root,
     };

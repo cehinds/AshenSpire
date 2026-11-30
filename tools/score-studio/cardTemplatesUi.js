@@ -1,5 +1,6 @@
 // Card templates in the Studio: storage, Save as template, the Add card picker and the manager.
 // The data rules live in cardTemplates.js.
+import { StaminaCostOf } from '../../src/model/chargedCost.js';
 import {
     CARD_TEMPLATES_PATH,
     CARD_TEMPLATES_SAVE_NAME,
@@ -188,7 +189,7 @@ function templateDetails(template, missingLayerIds = [])
 {
     const card = template.card || {};
     const listSeparator = StudioText('cardTemplates.details.listSeparator');
-    const staminaCost = card.staminaCost ?? card.cost ?? DEFAULT_COST;
+    const staminaCost = StaminaCostOf(card) ?? DEFAULT_COST;
     const costs = [StudioText('cardTemplates.details.staminaCost', { amount: staminaCost })];
     if (card.manaCost)
     {
