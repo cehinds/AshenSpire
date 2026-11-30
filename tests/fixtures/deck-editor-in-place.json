@@ -1,0 +1,100 @@
+{
+  "$note": "Deck editor in-place updates: the run, the card under test, selectors and the scroll offsets each test sets and expects to survive a transfer.",
+  "run": {
+    "seed": 91,
+    "classId": "reaver",
+    "combatExpansionVersion": 1
+  },
+  "editorSettings": {
+    "deckMinSize": 1
+  },
+  "orderedDeckSettings": {
+    "playInDeckOrder": true
+  },
+  "cardKey": "basic:attack",
+  "searchText": "Strike",
+  "removalLimit": 50,
+  "minimumRemovals": 2,
+  "movedRowIndex": 2,
+  "actions": {
+    "add": "add",
+    "remove": "remove"
+  },
+  "events": {
+    "input": "input",
+    "toggle": "toggle"
+  },
+  "attributes": {
+    "disabled": "disabled",
+    "pressed": "aria-pressed"
+  },
+  "pressedValue": "true",
+  "focusKeyAfterLastRemoval": "tile-add:{key}",
+  "counterPattern": "^{count} /",
+  "emptyStepperPattern": "^0",
+  "selectors": {
+    "panel": ".deck-editor",
+    "collectionPane": "[data-pane=\"collection\"]",
+    "deckPane": "[data-pane=\"deck\"]",
+    "list": ".deck-editor-list",
+    "tools": ".deck-editor-tools",
+    "searchInput": "input",
+    "search": "[data-focus-key=\"search\"]",
+    "tile": ".deck-editor-tile",
+    "collectionTile": "[data-pane=\"collection\"] .deck-editor-tile",
+    "tileByKey": ".deck-editor-tile[data-key=\"{key}\"]",
+    "step": "[data-action=\"{action}\"].deck-editor-step",
+    "counter": ".deck-editor-counter",
+    "stepperCount": ".deck-editor-stepper-count",
+    "tileMain": ".deck-editor-main",
+    "inspectBack": "[data-focus-key=\"inspect-back\"]",
+    "group": ".deck-editor-group",
+    "row": ".deck-editor-row",
+    "moveDown": "[data-action=\"down\"]",
+    "rowById": "[data-instance-id=\"{id}\"].deck-editor-row"
+  },
+  "transferKeepsNodes": {
+    "$note": "Each node is found inside its owner (root when no owner) and must be the same node after an Add.",
+    "nodes": [
+      {
+        "name": "panel",
+        "selector": "panel"
+      },
+      {
+        "name": "collection",
+        "selector": "collectionPane"
+      },
+      {
+        "name": "deck",
+        "selector": "deckPane"
+      },
+      {
+        "name": "libraryList",
+        "owner": "collection",
+        "selector": "list"
+      },
+      {
+        "name": "deckList",
+        "owner": "deck",
+        "selector": "list"
+      },
+      {
+        "name": "tools",
+        "owner": "collection",
+        "selector": "tools"
+      },
+      {
+        "name": "search",
+        "owner": "collection",
+        "selector": "searchInput"
+      }
+    ],
+    "scrollTops": {
+      "panel": 19,
+      "libraryList": 117,
+      "deckList": 83
+    }
+  },
+  "inspectScrollTop": 161,
+  "orderScrollTop": 141
+}
