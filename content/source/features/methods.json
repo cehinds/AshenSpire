@@ -1,5 +1,5 @@
 {
-  "$note": "The general methods a feature rule can use. Studio builds its method dropdown and rule sentences from this list; the engine code named under 'runs' does the work for every feature alike.",
+  "$note": "The general methods a feature rule can use. Studio builds its method dropdown and rule sentences from this list. A method with 'compiles' becomes that engine field for a family on the runner (features.json runner); the others still run in the code named under 'runs'.",
   "paramTypes": {
     "$note": "What each parameter type accepts. Studio shows a number box, a feature dropdown, a model-field dropdown or a fixed list.",
     "number": "A number, or a {values.name} token from the feature.",
@@ -80,7 +80,11 @@
       "label": "Fade by the shared decay",
       "sentence": "lose {feature} by the shared decay amount",
       "params": {},
-      "runs": "src/engine/statuses.js decayAtTurnStart"
+      "runs": "src/engine/statuses.js decayAtTurnStart",
+      "compiles": {
+        "field": "decay",
+        "value": "perTurnEnd"
+      }
     },
     "stackPool": {
       "kind": "lifecycle",
@@ -205,14 +209,36 @@
       "label": "Lose HP per stack",
       "sentence": "lose HP equal to its {feature} stacks, past Block",
       "params": {},
-      "runs": "engine/runtime/ops.json loseHp"
+      "runs": "engine/runtime/ops.json loseHp",
+      "compiles": {
+        "hook": {
+          "op": "loseHp",
+          "target": "owner",
+          "amount": {
+            "f": "stacks",
+            "status": "{statusId}",
+            "of": "owner"
+          }
+        }
+      }
     },
     "healPerStack": {
       "kind": "op",
       "label": "Heal per stack",
       "sentence": "heal HP equal to its {feature} stacks",
       "params": {},
-      "runs": "engine/runtime/ops.json heal"
+      "runs": "engine/runtime/ops.json heal",
+      "compiles": {
+        "hook": {
+          "op": "heal",
+          "target": "owner",
+          "amount": {
+            "f": "stacks",
+            "status": "{statusId}",
+            "of": "owner"
+          }
+        }
+      }
     },
     "drainWard": {
       "kind": "op",
@@ -221,7 +247,11 @@
       "params": {
         "amount": "number"
       },
-      "runs": "src/engine/triggers.js fireOwnerHooks"
+      "runs": "src/engine/triggers.js fireOwnerHooks",
+      "compiles": {
+        "field": "fluxPerTurn",
+        "value": "{amount}"
+      }
     },
     "countDownTurns": {
       "kind": "lifecycle",
@@ -230,7 +260,13 @@
       "params": {
         "turns": "number"
       },
-      "runs": "src/engine/statuses.js decayAtTurnStart"
+      "runs": "src/engine/statuses.js decayAtTurnStart",
+      "compiles": {
+        "field": "decay",
+        "value": {
+          "duration": "{turns}"
+        }
+      }
     },
     "restartTurns": {
       "kind": "lifecycle",

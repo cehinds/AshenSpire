@@ -13,7 +13,8 @@ import {
 
 const UNIMPLEMENTED_LINES = 'FeatureLinesRenderer.Lines';
 
-class FeatureLinesRenderer extends FieldRenderer
+// Shared by every dense-lines field type; a subclass names its lines and may widen LineField.
+export class FeatureLinesRenderer extends FieldRenderer
 {
     Lines()
     {
@@ -33,6 +34,17 @@ class FeatureLinesRenderer extends FieldRenderer
         return El('div', { className: classes.lines }, lines);
     }
 
+    LineField(spec)
+    {
+        return {
+            type: spec.type,
+            itemType: spec.itemType,
+            label: spec.label,
+            options: spec.options,
+            ...BlankValue(spec),
+        };
+    }
+
     Line(spec, container, context)
     {
         const classes = this.ui.mechanics.classes;
@@ -49,13 +61,7 @@ class FeatureLinesRenderer extends FieldRenderer
                 context.onChange(container);
             },
         };
-        const lineField = {
-            type: spec.type,
-            itemType: spec.itemType,
-            label: spec.label,
-            options: spec.options,
-            ...BlankValue(spec),
-        };
+        const lineField = this.LineField(spec);
         const control = this.registry[spec.type].Control(lineField, spec.value, lineContext);
         control.setAttribute(ARIA_LABEL, spec.label);
         context.slots.Add({

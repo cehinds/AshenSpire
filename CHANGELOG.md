@@ -34,7 +34,12 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Old Ward routing removed** ([#3140](https://github.com/cehinds/AshenSpire/pull/3140), `0.7.5.339`). Ward works only as a health buffer. Older saved fights that used the old Ward order are moved over when they load. New fights play the same.
+- **Old Ward routing removed** ([#3140](https://github.com/cehinds/AshenSpire/pull/3140), `0.7.5.346`). Ward works only as a health buffer. Older saved fights that used the old Ward order are moved over when they load. New fights play the same.
+- **Damage over time follows its rules** ([#3169](https://github.com/cehinds/AshenSpire/pull/3169), `0.7.5.345`). Burn, Venom, Crimson Blight, Necrotic Blight and Regen now do what their rules in Score Studio say. Play is unchanged.
+- **Feature rules can run the game** ([#3165](https://github.com/cehinds/AshenSpire/pull/3165), `0.7.5.345`). A feature's rule steps can now set what its status does in a fight, family by family. Every family is still off, so nothing plays differently.
+- **Old save samples in their own files** ([#3176](https://github.com/cehinds/AshenSpire/pull/3176), `0.7.5.343`). The test saves for each save version now sit in their own readable files, read through one helper, with a check that every byte is unchanged. Nothing changes in play.
+- **Choose what old runs take on load** ([#3162](https://github.com/cehinds/AshenSpire/pull/3162), `0.7.5.343`). Score Studio's new Saves section sets which rules an old run switches to today's values when it loads, with an on/off switch. Play is unchanged with the default settings.
+- **Card cost is paid first again** ([#3184](https://github.com/cehinds/AshenSpire/pull/3184), `0.7.5.341`). Playing a card takes its SP and MP before anything else happens; the Stamina orb no longer drops a second time after the hit.
 - **Studio words** ([#3173](https://github.com/cehinds/AshenSpire/pull/3173), `0.7.5.339`). Game content has a Studio words section: every word Score Studio shows can be reworded there, with group notes as hints, and Save writes it to JSON.
 - **Score Studio literal check** ([#3172](https://github.com/cehinds/AshenSpire/pull/3172), `0.7.5.337`). A test now caps the hard-coded words and numbers in each Score Studio file, so new values go into JSON. Nothing looks or works differently.
 - **Control and build-up statuses get feature files** ([#3152](https://github.com/cehinds/AshenSpire/pull/3152), `0.7.5.335`). Shock, Chill, Freeze, Silenced, Knockback, Bleed, Frost, Insanity and their Resist statuses each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.

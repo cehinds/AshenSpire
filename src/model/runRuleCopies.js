@@ -9,6 +9,15 @@ import { reactionRulesSnapshot } from '../content/combatCardTraits.js';
 import { snapshotRangePolicy } from './combatEngagement.js';
 import { fixCoreMechanics } from '../content/generated/fixCoreMechanics.js';
 import { createCombatExpansionRuleSnapshot } from './combatExpansionRules.js';
+import { classMilestoneProblems } from './classMilestones.js';
+import { LevelRewardChanges } from './levelRewardsEarned.js';
+import {
+    REPIN_CHOICES,
+    REPIN_RULE_GROUP_IDS,
+    REPIN_TODAY,
+} from './saveUpgradeRules.js';
+
+export { REPIN_RULE_GROUP_IDS, REPIN_TODAY };
 
 const EXPANDED_COMBAT_VERSION = 2;
 const FIX_CORE_VERSION = 1;
@@ -17,15 +26,6 @@ export const PROGRESSION_RULES_VERSION = 1;
 const REACTION_RULES_VERSIONS = [
     1,
     2,
-];
-const PROFILE_RULE_FIELDS = [
-    'rangePolicy',
-    'reactionRulesVersion',
-    'reactionRules',
-];
-const DERIVED_RULE_FIELDS = [
-    'derivedStatRuleSnapshot',
-    'equipmentProfileRuleSnapshot',
 ];
 
 // Normalization already established finite, acyclic plain data; preserve -0,
@@ -134,29 +134,191 @@ export function RunProgressionRules(registries)
         : null;
 }
 
-// Moves a loaded run onto this build's profile, keeping the player's state; level-reward and
-// progression snapshots stay as saved because they validate what the run already earned.
-export function RepinRunRules(run, gameProfile, settings)
+const NO_RULES_TODAY = "today's profile has none";
+const EARNED_CHANGES = "today's rules would change what the run earned";
+
+// Why today's level rewards cannot replace the run's, or null when they can.
+function levelRewardsKept(subject, copies)
 {
-    const reactionRulesVersion = ConfiguredReactionRulesVersion(gameProfile);
-    const copies = {
-        rangePolicy: RunRangePolicy(gameProfile, run.combatExpansionVersion, settings),
-        reactionRulesVersion,
-        reactionRules: RunReactionRules(reactionRulesVersion),
+    const rules = copies.levelRewardRuleSnapshot;
+    if (!rules)
+    {
+        return NO_RULES_TODAY;
+    }
+    const changed = LevelRewardChanges(
+        subject.run,
+        subject.run.levelRewardRuleSnapshot,
+        rules,
+    );
+    return changed.length > 0
+        ? `${EARNED_CHANGES}: ${changed}`
+        : null;
+}
+
+// Why today's progression cannot replace the run's, or null when its earned receipts still fit.
+function progressionKept(subject, copies)
+{
+    const rules = copies.progressionRuleSnapshot;
+    if (!rules)
+    {
+        return NO_RULES_TODAY;
+    }
+    const before = new Set(classMilestoneProblems(subject.run));
+    const after = classMilestoneProblems({
+        ...subject.run,
+        progressionRuleSnapshot: rules,
+    });
+    const added = after.filter((problem) => !before.has(problem));
+    return added.length > 0
+        ? `${EARNED_CHANGES}: ${added}`
+        : null;
+}
+
+// Groups whose copies check what the run earned; a failing check keeps the run's own copy.
+const REPIN_GROUP_GUARDS = {
+    progression: progressionKept,
+    levelRewards: levelRewardsKept,
+};
+
+// Each re-pin rule group (balance.saveUpgrades.ruleGroups) and the run copies it rebuilds.
+// An undefined copy drops the field; a dropped derived snapshot is rebuilt on load.
+const REPIN_RULE_GROUPS = {
+    rangePolicy: (subject) =>
+    {
+        return {
+            rangePolicy: RunRangePolicy(
+                subject.gameProfile,
+                subject.run.combatExpansionVersion,
+                subject.settings,
+            ),
+        };
+    },
+    reactionRules: (subject) =>
+    {
+        const reactionRulesVersion = ConfiguredReactionRulesVersion(subject.gameProfile);
+        return {
+            reactionRulesVersion,
+            reactionRules: RunReactionRules(reactionRulesVersion),
+        };
+    },
+    combatExpansionRules: (subject) =>
+    {
+        const rules = RunCombatExpansionRules(subject.run.combatExpansionVersion);
+        return rules
+            ? { combatExpansionRules: rules }
+            : {};
+    },
+    derivedStats: () =>
+    {
+        return { derivedStatRuleSnapshot: undefined };
+    },
+    equipmentProfiles: () =>
+    {
+        return { equipmentProfileRuleSnapshot: undefined };
+    },
+    progression: (subject) =>
+    {
+        return subject.run.progressionRuleSnapshot
+            ? { progressionRuleSnapshot: RunProgressionRules(subject.registries) }
+            : {};
+    },
+    levelRewards: (subject) =>
+    {
+        if (!subject.run.levelRewardRuleSnapshot)
+        {
+            return {};
+        }
+        const rules = RunLevelRewardRules(subject.registries, subject.gameProfile);
+        return { levelRewardRuleSnapshot: rules };
+    },
+};
+
+// The rebuild table and the policy's group list are one list; a mismatch is a build mistake.
+if (Object.keys(REPIN_RULE_GROUPS).join() !== REPIN_RULE_GROUP_IDS.join())
+{
+    throw new Error('runRuleCopies: REPIN_RULE_GROUPS must match REPIN_RULE_GROUP_IDS');
+}
+
+/** Whether old runs move onto today's profile at all (balance.saveUpgrades.repinOldRuns). */
+export function RepinsOldRuns(saveUpgrades)
+{
+    return saveUpgrades?.repinOldRuns === true;
+}
+
+function groupKeptReason(
+    groupId,
+    subject,
+    groupCopies,
+)
+{
+    const guard = REPIN_GROUP_GUARDS[groupId];
+    if (!guard || Object.keys(groupCopies).length === 0)
+    {
+        return null;
+    }
+    return guard(subject, groupCopies);
+}
+
+// An onLoad the policy check would flag refuses the re-pin rather than quietly keeping.
+function takesToday(saveUpgrades, groupId)
+{
+    const onLoad = saveUpgrades?.ruleGroups?.[groupId]?.onLoad;
+    if (!REPIN_CHOICES.includes(onLoad))
+    {
+        throw new Error(`Old-run policy: rule group ${groupId} has no valid onLoad choice`);
+    }
+    return onLoad === REPIN_TODAY;
+}
+
+// Moves a loaded run onto this build's profile and keeps the player's state.
+// Each group takes today's copy or keeps its own; returns the groups kept because of earnings.
+export function RepinRunRules(
+    run,
+    registries,
+    settings,
+    saveUpgrades,
+)
+{
+    const gameProfile = registries.gameProfile;
+    const subject = {
+        run,
+        registries,
+        gameProfile,
+        settings,
     };
+    const copies = {};
+    const kept = [];
+    for (const [groupId, rebuild] of Object.entries(REPIN_RULE_GROUPS))
+    {
+        if (!takesToday(saveUpgrades, groupId))
+        {
+            continue;
+        }
+        const groupCopies = rebuild(subject);
+        const reason = groupKeptReason(
+            groupId,
+            subject,
+            groupCopies,
+        );
+        if (reason)
+        {
+            kept.push({
+                groupId,
+                reason,
+            });
+            continue;
+        }
+        Object.assign(copies, groupCopies);
+    }
     run.startingKitProfileHash = run.startingKitProfileHash || run.gameProfile?.hash;
     run.gameProfile = RunGameProfile(gameProfile, false);
-    for (const field of PROFILE_RULE_FIELDS)
+    for (const [field, value] of Object.entries(copies))
     {
-        setOrDrop(run, field, copies[field]);
+        setOrDrop(
+            run,
+            field,
+            value,
+        );
     }
-    const combatExpansionRules = RunCombatExpansionRules(run.combatExpansionVersion);
-    if (combatExpansionRules)
-    {
-        run.combatExpansionRules = combatExpansionRules;
-    }
-    for (const field of DERIVED_RULE_FIELDS)
-    {
-        delete run[field];
-    }
+    return kept;
 }
