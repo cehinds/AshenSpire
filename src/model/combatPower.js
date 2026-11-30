@@ -17,7 +17,7 @@ import { GetActiveScoring } from './activeScoring.js';
 import { WithScoringLayers } from './scoringLayers.js';
 import { CountFaceDrawbacks } from './cardLimits.js';
 import { scoring as shippedScoring } from '../content/generated/scoring.js';
-import { NamingWordPicker } from './namingPools.js';
+import { NamingPool, NamingWordPicker } from './namingPools.js';
 import { EffectiveCostGrowth, EffectiveWitherLimit, MechanicRule } from './combatMechanics.js';
 
 /** Round half away from zero (the simulator's `rnd`). */
@@ -532,11 +532,13 @@ export function CardNameParts(c, ups = 0, scoring = GetActiveScoring(), seed = c
   const N = NamingOf(scoring), G = N.card;
   // Every word is a pool (one word or a list); the seed picks one, so a card keeps its name.
   const pick = NamingWordPicker(seed);
+  // An emptied pool counts as no word, so the next rule (damage, tradition) still names the card.
+  const has = (table, key) => NamingPool(table?.[key]).length > 0;
   const s = ScoreCard(c, scoring);
   const tags = c.tags || [];
   const magic = isMagicFace(c), campKey = magic ? 'magic' : 'martial';
   // Base word: a maneuver word, else attacks by camp and range (area keeps Cleave / Wave), else the camp's skill word.
-  const man = tags.find((t) => t.startsWith('maneuver:') && G.base[t]);
+  const man = tags.find((t) => t.startsWith('maneuver:') && has(G.base, t));
   const area = tags.includes(scoring.cardModel.areaTag);
   const isAttack = c.type === 'attack' || c.dmg > 0;
   const rangeTag = tags.find((t) => G.range[t]);
@@ -546,8 +548,9 @@ export function CardNameParts(c, ups = 0, scoring = GetActiveScoring(), seed = c
   // Element word, magic only: the school or damage element, else the tradition (one of them alone), else the default tradition.
   let element = null;
   if (magic) {
-    const elementTag = tags.find((t) => t.startsWith('school:') && G.element[t]) || tags.find((t) => t.startsWith('damage:') && G.element[t]);
-    const traditions = tags.filter((t) => G.tradition[t]);
+    const elementTag = tags.find((t) => t.startsWith('school:') && has(G.element, t))
+      || tags.find((t) => t.startsWith('damage:') && has(G.element, t));
+    const traditions = tags.filter((t) => has(G.tradition, t));
     const traditionWord = traditions.length === 1
       ? pick(G.tradition, traditions[0])
       : pick(G, 'defaultTradition');
@@ -569,7 +572,7 @@ export function CardNameParts(c, ups = 0, scoring = GetActiveScoring(), seed = c
     const w = pick(G.effect, k) ?? pick(G.element, k);
     if (!w) continue;
     if (w === '@element') {
-      const dmgTag = tags.find((t) => t.startsWith('damage:') && G.element[t]);
+      const dmgTag = tags.find((t) => t.startsWith('damage:') && has(G.element, t));
       effect = magic ? element : (dmgTag ? pick(G.element, dmgTag) : pick(G.fallback, 'damage'));
     } else effect = w;
     source = k; break;

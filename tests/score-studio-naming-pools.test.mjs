@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import {
     BaseFace,
     CardName,
+    CardNameParts,
 } from '../src/model/combatPower.js';
 import {
     NamingPool,
@@ -181,6 +182,19 @@ test('added pools give stable names that only use pool words', () =>
         pickedNewWord ||= changed && added.some(word => name.includes(word));
     }
     assert.ok(pickedNewWord, 'some card picks a word the shipped table did not have');
+});
+
+test('an emptied element pool falls back to the next element rule', () =>
+{
+    const { tag, cardId } = fixture.emptyPool;
+    const entry = coreFaces.find(face => face.id === cardId);
+    const emptied = scoringWithCardTables({ element: { [tag]: [] } });
+    const parts = CardNameParts(
+        faceOf(entry),
+        0,
+        emptied,
+    );
+    assert.ok(parts.element, 'a magic card keeps an element word');
 });
 
 test('chip add, edit and remove round-trip through the table JSON', () =>

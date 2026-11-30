@@ -292,8 +292,9 @@ async function readNameSetsFile(file)
     try
     {
         const data = JSON.parse(await file.text());
+        const sets = ParseNameSetFile(data);
         stageLoadedNaming(data);
-        return ParseNameSetFile(data);
+        return sets;
     }
     catch (error)
     {
