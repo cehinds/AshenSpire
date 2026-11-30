@@ -708,7 +708,9 @@ export function stancePressureMultiplier(ctx, source, target, carrier, hitReceip
   return stanceMultiplier(ctx, target, normalizedProfile(carrier), hit);
 }
 function stanceMultiplier(ctx, target, profile, hit) {
-  const stance = stanceOf(defensiveCombatStance(ctx,target,{combatProfile:profile}));
+  // The pressure matrix names old maneuvers: a tagged triangle row reads its tag's.
+  const row = defensiveCombatStance(ctx, target, { combatProfile: profile });
+  const stance = row && stanceOf({ ...row, maneuver: RowLegacyManeuver(ctx, row) });
   const incoming = profile.maneuver === 'counter' ? { maneuver: 'counter' } : stanceOf({ combatProfile: profile });
   if (!incoming) return 1;
   const cfg = stanceRulesFor(ctx);
