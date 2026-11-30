@@ -21524,7 +21524,9 @@
         "triangle.reads: a mapped read family shows the triangle word and mark": true,
         "triangle.reads: an unmapped family keeps its old word exactly": true,
         "triangle.predictionStances: a mapped category shows its stance word and tag": true,
-        "triangle reads: the knowledge view word follows triangle.reads, never more": true,
+        "triangle reads: the knowledge view word is the stance triangle.reads names": true,
+        "every clue label names a read family": true,
+        "triangle: same-stance follow-up numbers compare the old marks, as before": true,
         "without the keys, and under maneuvers, reads and predictions are unchanged": true
       }
     },

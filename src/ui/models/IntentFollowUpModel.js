@@ -46,21 +46,37 @@ function symbolFor(plan, index)
     return actionSymbol(FALLBACK_ICON);
   }
   const enemy = plan.combat?.enemies?.find(row => row.id === plan.enemyId);
-  const carrier = enemy
-    ? moveCarrierOf(plan.combat, enemy, move, moveId)
+  const presented = enemy
+    ? presentedSymbol(plan, enemy, move, moveId)
     : null;
-  if (!carrier)
+  return presented ?? tagSymbol(move);
+}
+
+// The symbol the current-intent presentation draws for the move, or null when it cannot be built.
+function presentedSymbol(plan, enemy, move, moveId)
+{
+  try
   {
-    const tags = Array.isArray(move.tags)
-      ? move.tags
-      : [];
-    return actionSymbol(iconForStance(stanceFor(moveKind(move), tags)));
+    const carrier = enemyMoveCarrier(enemy, move, moveId, plan.combat);
+    const profile = carrier.combatProfile || {};
+    const intent = { kind: move.intent, moveId, combatProfile: profile, profile, hidden: false };
+    intent.stance = combatIntentStance(intent, profile);
+    const icon = combatIntentPresentation(intent).parts[0]?.icon || FALLBACK_ICON;
+    return FollowUpStanceSymbol(actionSymbol(icon), plan.combat?.registries, carrier);
   }
-  const profile = carrier.combatProfile || {};
-  const intent = { kind: move.intent, moveId, combatProfile: profile, profile, hidden: false };
-  intent.stance = combatIntentStance(intent, profile);
-  const icon = combatIntentPresentation(intent).parts[0]?.icon || FALLBACK_ICON;
-  return FollowUpStanceSymbol(actionSymbol(icon), plan.combat?.registries, carrier);
+  catch
+  {
+    return null;
+  }
+}
+
+// The symbol the move's own tags give, when no presentation can be built.
+function tagSymbol(move)
+{
+  const tags = Array.isArray(move.tags)
+    ? move.tags
+    : [];
+  return actionSymbol(iconForStance(stanceFor(moveKind(move), tags)));
 }
 
 function actionSymbol(icon)
@@ -134,7 +150,10 @@ export function remainingFollowUps(plan, trace) {
   if (!plan) return [];
   const out = [];
   for (let i = plan.cursor; i < plan.total; i++) {
-    out.push(Array.isArray(trace) && trace[(plan.offset || 0) + i]?.read === true ? symbolFor(plan, i) : { kind: 'unknown' });
+    const read = Array.isArray(trace) && trace[(plan.offset || 0) + i]?.read === true;
+    out.push(read
+      ? symbolFor(plan, i)
+      : { kind: 'unknown' });
   }
   return out;
 }

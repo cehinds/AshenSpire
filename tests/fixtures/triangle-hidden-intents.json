@@ -73,5 +73,22 @@
       }
     },
     "knowledgeStage": 3
+  },
+  "sameStanceNumbers": {
+    "$note": "A damaging spell head and a damaging spell follow-up: the follow-up stays unpriced, as before the triangle look.",
+    "head": {
+      "icon": "cast",
+      "value": "6"
+    },
+    "followUpIcon": "cast",
+    "followUpCarrier": {
+      "combatProfile": {
+        "camp": "spell"
+      },
+      "damage": 6
+    },
+    "price": {
+      "label": "6"
+    }
   }
 }

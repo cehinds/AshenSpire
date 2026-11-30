@@ -3,7 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { combatIntentPresentation } from '../src/ui/models/CombatIntentModel.js';
+import {
+  combatIntentPresentation,
+  SameStanceNumbers,
+} from '../src/ui/models/CombatIntentModel.js';
 import {
   FollowUpStanceSymbol,
   PlannedFollowUpLooks,
@@ -15,6 +18,8 @@ import {
   concealKnowledgeIntent,
   predictionCategory,
   broadIntentLabel,
+  HIDDEN_INTENT_LABELS,
+  PREDICTION_CHOICES,
 } from '../src/model/enemyIntentKnowledge.js';
 import { learnedEnemyMoveCards } from '../src/model/enemyKnowledgeView.js';
 import { combatProfileFor } from '../src/model/combatCardProfile.js';
@@ -25,7 +30,10 @@ import {
 import { concealIntent } from '../src/model/combatIntentVisibility.js';
 import { EnemyDefinitionOf } from '../src/model/enemyMoveSet.js';
 import { enemyMoveCarrier } from '../src/engine/combatCardTactics.js';
-import { StanceLook } from '../src/model/stanceLook.js';
+import {
+  ClueReadFamily,
+  StanceLook,
+} from '../src/model/stanceLook.js';
 import { t } from '../src/ui/strings.js';
 import { SimpleCombatRegistries, SimpleCombatFight } from './helpers/simple-combat.mjs';
 import { StanceCast, CastStance } from './helpers/triangle-stances.mjs';
@@ -366,24 +374,54 @@ test('triangle.predictionStances: a mapped category shows its stance word and ta
   assert.equal(PredictionWord(words, unmapped), unmapped);
 });
 
-test('triangle reads: the knowledge view word follows triangle.reads, never more', () =>
+test('triangle reads: the knowledge view word is the stance triangle.reads names', () =>
 {
   const triangle = triangleOf(TRIANGLE);
   const clueStances = rolesToStances(StanceCast(TRIANGLE), READ_KEYS.reads);
+  const enemy = READ_KEYS.knowledgeEnemy;
   const before = knowledgeDetails(TRIANGLE);
   const after = knowledgeDetails(withReadKeys(TRIANGLE));
-  const moves = Object.entries(READ_KEYS.knowledgeEnemy.moves);
-  moves.forEach(([moveId, move], index) =>
+  let mapped = 0;
+  Object.entries(enemy.moves).forEach(([moveId, move], index) =>
   {
-    const profile = combatProfileFor({ ...move, enemyId: READ_KEYS.knowledgeEnemy.id, moveId });
+    const profile = combatProfileFor({ ...move, enemyId: enemy.id, moveId });
     const clue = broadIntentLabel(predictionCategory({ kind: move.intent }, profile));
-    const family = Object.keys(clueStances).find(key => after[index] === triangle.labels[clueStances[key]]);
-    if (!family)
+    const stance = clueStances[ClueReadFamily(clue)];
+    if (!stance)
     {
       assert.equal(after[index], before[index], clue);
+      return;
     }
+    assert.equal(after[index], triangle.labels[stance], clue);
+    mapped += 1;
   });
-  assert.notDeepEqual(after, before, 'a mapped clue changes its word');
+  assert.ok(mapped > 0, 'a known move reads a mapped clue');
+});
+
+test('every clue label names a read family', () =>
+{
+  const clueLabels = new Set(PREDICTION_CHOICES.map(broadIntentLabel));
+  for (const label of clueLabels)
+  {
+    assert.ok(HIDDEN_INTENT_LABELS.includes(label), label);
+    assert.ok(ClueReadFamily(label), label);
+  }
+});
+
+test('triangle: same-stance follow-up numbers compare the old marks, as before', () =>
+{
+  const probe = PROBE.sameStanceNumbers;
+  const oldSymbol = {
+    kind: ACTION_SYMBOL,
+    icon: probe.followUpIcon,
+  };
+  const triangleSymbol = FollowUpStanceSymbol(oldSymbol, TRIANGLE, probe.followUpCarrier);
+  assert.notEqual(triangleSymbol.icon, oldSymbol.icon, 'the triangle look changes the mark');
+  const priceAt = () => probe.price;
+  const [before] = SameStanceNumbers(probe.head, [oldSymbol], priceAt);
+  const [after] = SameStanceNumbers(probe.head, [triangleSymbol], priceAt);
+  assert.equal(after.value, before.value);
+  assert.equal(after.icon, triangleSymbol.icon);
 });
 
 test('without the keys, and under maneuvers, reads and predictions are unchanged', () =>

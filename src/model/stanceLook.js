@@ -1,15 +1,34 @@
 // How a stance shows under the stance triangle (stances.triangle icons, labels, tagIcons,
 // tagLabels): the one read the card face, intents and stance badges share. Null under maneuvers.
 import { configuredStance, StanceTag } from './profileStance.js';
+import { broadIntentLabel } from './enemyIntentKnowledge.js';
 import { TriangleDisplay, TriangleRules, TriangleTagDisplay } from './stanceTriangle.js';
 
-// The read family each knowledge clue label names (enemyIntentKnowledge HIDDEN_INTENT_LABELS).
+// The read family each clue names, keyed by a prediction category the clue stands for; the
+// label itself comes from broadIntentLabel, so a renamed clue word still maps.
+const CLUE_CATEGORY_FAMILIES = Object.freeze(
+  [
+    [
+      'Attack',
+      'attacking',
+    ],
+    [
+      'Spell',
+      'casting',
+    ],
+    [
+      'Preparing',
+      'preparing',
+    ],
+  ],
+);
 const CLUE_READ_FAMILIES = Object.freeze(
-  {
-    'Attack?': 'attacking',
-    'Magic?': 'casting',
-    'Preparing?': 'preparing',
-  },
+  Object.fromEntries(
+    CLUE_CATEGORY_FAMILIES.map(([category, family]) => [
+      broadIntentLabel(category),
+      family,
+    ]),
+  ),
 );
 
 function lookOf(subject, stance, tag)

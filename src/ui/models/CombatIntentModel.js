@@ -21,9 +21,30 @@ export function combatIntentPresentation(intent = {}, subject = null) {
     }
     const attacking = intent.label === 'Attack?';
     const magic = intent.label === 'Magic?';
-    const clue = { visibility: 'partial', title: partialTitle(attacking ? 'attacking' : 'preparing'),
-      stance: attacking ? 'attacking' : 'preparing', parts: [{ icon: attacking ? 'attack' : magic ? 'cast' : 'prepare', value: null }],
-      damageClass: attacking ? 'physical' : magic ? 'magic' : null };
+    const family = attacking
+      ? 'attacking'
+      : 'preparing';
+    const icon = attacking
+      ? 'attack'
+      : magic
+        ? 'cast'
+        : 'prepare';
+    const clue = {
+      visibility: 'partial',
+      title: partialTitle(family),
+      stance: family,
+      parts: [
+        {
+          icon,
+          value: null,
+        },
+      ],
+      damageClass: attacking
+        ? 'physical'
+        : magic
+          ? 'magic'
+          : null,
+    };
     return PartialReadLook(clue, ClueReadFamily(intent.label), subject);
   }
   // A promoted follow-up (IntentFollowUpModel.PromoteFollowUp) is the next move shown in the head slot before its
@@ -33,7 +54,18 @@ export function combatIntentPresentation(intent = {}, subject = null) {
     if (!icon) return { visibility: 'unknown', title: '?', parts: [], stance: 'unknown', damageClass: null };
     // The family and title the real (known) presentation gives that maneuver: sweeps and ranged attacks read as Attacking.
     const family = PROMOTED_FAMILY[icon] || 'preparing';
-    const promoted = { visibility: 'partial', title: capitalize(family), stance: family, parts: [{ icon, value: null }], damageClass: null };
+    const promoted = {
+      visibility: 'partial',
+      title: capitalize(family),
+      stance: family,
+      parts: [
+        {
+          icon,
+          value: null,
+        },
+      ],
+      damageClass: null,
+    };
     return PromotedStanceLook(promoted, intent, subject);
   }
   const stance = combatIntentStance(intent);
@@ -159,15 +191,33 @@ export function intentDamageRead(intent) {
 // Owner, 2026-11-14: planned follow-ups of the SAME stance as the head show their own number beside the icon (the HP the player loses from
 // each, given the actions before it). `priceAt(i)` quotes follow-up i ({ label } or null). The run ends at the first follow-up that is a
 // different stance, unread, or unpriced; a Charging head keeps its presentation. Returns copies of the symbols, never the originals.
+// The head is built without the triangle look, so a follow-up compares by its own old mark.
+function maneuverIconOf(symbol)
+{
+  return symbol.maneuverIcon ?? symbol.icon;
+}
+
 export function SameStanceNumbers(headPart, symbols = [], priceAt) {
   // A damaging spell is drawn with the cast icon at the head, but its stance row reads as an attack (iconForStance).
   // A Broken enemy lost only its head (it reads Staggered): its plan still plays, so the run starts at the first follow-up when that one is priced
   // (a legacy Staggered enemy skips its turn and prices nothing, so its run ends there).
-  const broken = headPart?.staggered && symbols[0]?.kind === 'action' && ['attack', 'smash'].includes(symbols[0].icon);
-  const icon = broken ? symbols[0].icon : headPart?.icon === 'cast' && headPart.value != null ? 'attack' : headPart?.icon;
+  const first = symbols[0];
+  const broken = headPart?.staggered && first?.kind === 'action'
+    && ['attack', 'smash'].includes(maneuverIconOf(first));
+  const damagingCast = headPart?.icon === 'cast' && headPart.value != null;
+  const icon = broken
+    ? maneuverIconOf(first)
+    : damagingCast
+      ? 'attack'
+      : headPart?.icon;
   let run = broken || (['attack', 'smash'].includes(icon) && headPart.valueKind !== 'later' && headPart.value != null);
   return symbols.map((symbol, i) => {
-    if (!run || symbol.kind !== 'action' || symbol.icon !== icon) { run = false; return { ...symbol }; }
+    const sameStance = symbol.kind === 'action' && maneuverIconOf(symbol) === icon;
+    if (!run || !sameStance)
+    {
+      run = false;
+      return { ...symbol };
+    }
     const price = priceAt(i);
     if (price?.label == null) { run = false; return { ...symbol }; }
     // Owner, 2026-11-17: each follow-up carries the Poise it takes too, after the moves before it, and BREAKS YOU when it is the one that breaks.

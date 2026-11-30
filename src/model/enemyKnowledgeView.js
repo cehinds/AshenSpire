@@ -34,7 +34,10 @@ export function learnedEnemyMoveCards(def, stage, { registries = null, combatMat
     const profile = combatProfileFor({ ...move, enemyId: def.id, moveId });
     const category = predictionCategory({ kind: move.intent }, profile);
     return { id: `${def.id}:${moveId}`, moveId, name: move.name || words(moveId), active: false,
-      detail: broadDetail(registries, broadIntentLabel(category)), meta: 'Known move', tags: [], combatTags: [] };
+      detail: broadDetail(registries, broadIntentLabel(category)),
+      meta: 'Known move',
+      tags: [],
+      combatTags: [] };
   });
   // Strip phase/repeat/delay/lock rules before the ordinary card projector sees
   // them. Stage four gets authored base effects, with no current enemy scaling.

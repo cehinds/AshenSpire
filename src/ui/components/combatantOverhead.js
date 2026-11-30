@@ -74,6 +74,19 @@ function followUpWords(symbol)
   return `${symbol.icon}${tag}${value}${poise}`;
 }
 
+// The follow-ups as the aria-label reads them: their count, then each one's words.
+function followUpsLabel(followUps)
+{
+  if (!followUps.length)
+  {
+    return '';
+  }
+  const noun = followUps.length === 1
+    ? 'action'
+    : 'actions';
+  return ` ${followUps.length} more ${noun}: ${followUps.map(followUpWords).join(', ')}.`;
+}
+
 export function combatantIntent(intent, content, registries = null, { onTarget = null } = {}) {
   const badge = combatIntentPresentation(intent, registries);
   const stanceLabel = badge.title;
@@ -93,7 +106,7 @@ export function combatantIntent(intent, content, registries = null, { onTarget =
   const followUps = Array.isArray(intent?.followUps) ? intent.followUps : [];
   if (followUps.length) compact.append(intentFollowUps(followUps));
   node.append(compact);
-  const followLabel = followUps.length ? ` ${followUps.length} more ${followUps.length === 1 ? 'action' : 'actions'}: ${followUps.map(followUpWords).join(', ')}.` : '';
+  const followLabel = followUpsLabel(followUps);
   node.setAttribute('aria-label', `${stanceLabel}. ${intent?.hidden ? 'Exact move and amounts hidden.' : badge.parts.map(part => `${part.icon}: ${part.value ?? ''}${part.summary ? `. ${part.summary}` : ''}${part.poise ? `. ${part.poise.summary}` : ''}`).join('. ')}${followLabel}`);
   if (badge.parts.some(part => part.poise?.breaks)) node.dataset.poiseBreak = 'true';
   {
