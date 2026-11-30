@@ -80,12 +80,30 @@ export function validateAction(action, where) {
   if ((kind === 'click' || kind === 'tap' || kind === 'rightClick' || kind === 'key' || kind === 'stamp') && !isStr(v)) return [`${where}: ${kind} needs a string`];
   if (kind === 'scrollTo' && !(v && isStr(v.selector) && Number.isFinite(v.top))) return [`${where}: scrollTo needs {selector, top}`];
   if (kind === 'drag' && !(v && isStr(v.from) && isStr(v.to))) return [`${where}: drag needs {from, to} selectors`];
-  if (kind === 'fill' && !(v && isStr(v.selector) && typeof v.text === 'string')) return [`${where}: fill needs {selector, text}`];
+  if (kind === 'fill' && !(v && isStr(v.selector) && (typeof v.text === 'string' || isStr(v.textFile)))) return [`${where}: fill needs {selector, text} or {selector, textFile}`];
   if (kind === 'select' && !(v && isStr(v.selector) && isStr(v.value))) return [`${where}: select needs {selector, value}`];
   if (kind === 'wait' && !(v && Number.isFinite(v.ms))) return [`${where}: wait needs {ms}`];
   if (kind === 'hold' && !(v && isStr(v.selector) && Number.isFinite(v.ms))) return [`${where}: hold needs {selector, ms}`];
   if (kind === 'hold' && v.position != null && !['x', 'y'].every(axis => Number.isFinite(v.position[axis]) && v.position[axis] >= 0 && v.position[axis] <= 1)) return [`${where}: hold position needs x and y fractions between 0 and 1`];
   return [];
+}
+
+// A fill's textFile is read as its text, from a path relative to the spec file.
+export function ResolveTextFiles(spec, specDir)
+{
+  for (const scene of spec?.scenes ?? [])
+  {
+    for (const action of scene?.actions ?? [])
+    {
+      const fill = action?.fill;
+      if (!isStr(fill?.textFile))
+      {
+        continue;
+      }
+      fill.text = readFileSync(resolve(specDir, fill.textFile), 'utf8');
+    }
+  }
+  return spec;
 }
 
 export function validateSpec(spec) {
@@ -347,7 +365,8 @@ const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 
 export async function main(argv) {
   const opts = parseArgs(argv);
-  const spec = readSpec(resolve(opts.spec));
+  const specPath = resolve(opts.spec);
+  const spec = ResolveTextFiles(readSpec(specPath), dirname(specPath));
   const problems = validateSpec(spec);
   if (problems.length) { console.error('qa-sandbox: invalid acceptance spec:\n  ' + problems.join('\n  ')); return 2; }
 

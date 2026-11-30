@@ -39,7 +39,8 @@
       },
       "featurePanels": true,
       "fieldChecks": [
-        "featureCatalog"
+        "featureCatalog",
+        "featureSaveStep"
       ],
       "featureFiles": {
         "parent": "content/source/features/features.json",
