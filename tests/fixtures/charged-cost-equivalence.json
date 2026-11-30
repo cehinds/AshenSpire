@@ -7,6 +7,33 @@
     },
     "fallbackCostField": "staminaCost"
   },
+  "equivalentSettings": [
+    {
+      "overrides": {
+        "chargedCostField": {
+          "sp": "cost"
+        },
+        "fallbackCostField": "staminaCost"
+      },
+      "perturb": {
+        "field": "staminaCost",
+        "by": 7
+      }
+    },
+    {
+      "overrides": {
+        "chargedCostField": {
+          "sp": "customCost"
+        },
+        "fallbackCostField": "staminaCost",
+        "costFields": {
+          "customCost": "Custom Cost",
+          "staminaCost": "SP Cost",
+          "cost": "Cost"
+        }
+      }
+    }
+  ],
   "instanceVariants": [
     {
       "name": "plain",

@@ -4508,7 +4508,7 @@
       "on": true,
       "tests": {
         "the game profiles compile and validate under the switched setting": false,
-        "an equivalent charged field resolves and charges every card the same": true
+        "an equivalent charged field shows, resolves and charges every card the same": true
       },
       "reasons": {
         "the game profiles compile and validate under the switched setting": "Temporarily off (owner, 2026-11-29)"
@@ -4536,6 +4536,7 @@
         "${charge.name}: the auto-balancer reads the charged field": false,
         "${charge.name}: an X-cost card is never offered a cost swap": false,
         "a Core game starts when a new charged field falls back to staminaCost": false,
+        "an out-of-combat face shows the price of a new charged field": false,
         "a graded ability is charged its derived action price": false,
         "a rising cost grows a new charged field": false,
         "a choice mode grows a new charged field": false,
@@ -4563,7 +4564,8 @@
         "a rising cost grows a new charged field": "Temporarily off (owner, 2026-11-29)",
         "a choice mode grows a new charged field": "Temporarily off (owner, 2026-11-29)",
         "a new charged field with a fallback offers the shipped upgrades": "Temporarily off (owner, 2026-11-29)",
-        "the form reads the charge rules from the file its field names": "Temporarily off (owner, 2026-11-29)"
+        "the form reads the charge rules from the file its field names": "Temporarily off (owner, 2026-11-29)",
+        "an out-of-combat face shows the price of a new charged field": "Temporarily off (owner, 2026-11-29)"
       }
     },
     "tests/charged-targeting.test.mjs": {

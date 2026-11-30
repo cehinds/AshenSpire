@@ -76,6 +76,8 @@
       }
     }
   },
+  "newFieldFacePrice": 2,
+  "faceCardId": "strike",
   "gradedAbility": {
     "cardId": "rend",
     "abilityRank": 2,

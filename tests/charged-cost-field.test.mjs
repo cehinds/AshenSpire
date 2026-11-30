@@ -16,6 +16,7 @@ import {
     rollUpgradeStep,
     upgradeStepRng,
 } from '../src/model/cardUpgradeSteps.js';
+import { FaceCostProfile } from '../src/model/faceCosts.js';
 import { ApplyGearCardRules } from '../src/model/gearEffects.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
@@ -26,7 +27,7 @@ import {
     ProjectGameCardProbe,
     resolveGameProfile,
 } from '../src/model/gameProfile.js';
-import { createRegistries } from '../src/model/registries.js';
+import { createRegistries, resolveCard } from '../src/model/registries.js';
 import { createRunState } from '../src/model/state.js';
 import {
     LoadChargedCostFields,
@@ -393,6 +394,18 @@ test('a Core game starts when a new charged field falls back to staminaCost', ()
     const expected = FIXTURE.card[charge.overrides.fallbackCostField];
     assert.ok(combat.enemies.length > 0);
     assert.equal(cardPlayCosts(combat, FIXTURE.card.id).stamina, expected);
+});
+
+test('an out-of-combat face shows the price of a new charged field', () =>
+{
+    const charge = FIXTURE.newChargedField;
+    const registries = profileRegistriesFor(charge);
+    const field = charge.overrides.chargedCostField.sp;
+    const card = {
+        ...resolveCard(registries, { cardId: FIXTURE.faceCardId }),
+        [field]: FIXTURE.newFieldFacePrice,
+    };
+    assert.equal(FaceCostProfile(registries, card).stamina, FIXTURE.newFieldFacePrice);
 });
 
 test('a graded ability is charged its derived action price', () =>

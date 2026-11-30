@@ -9,6 +9,7 @@ import { cardPlayCosts } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { NumericStaminaCost } from '../src/model/chargedCost.js';
+import { FaceCostProfile } from '../src/model/faceCosts.js';
 import {
     applyGameProfileToContent,
     bindGameProfileRegistries,
@@ -17,27 +18,82 @@ import {
 import { createRegistries, resolveCard } from '../src/model/registries.js';
 import { createRunState } from '../src/model/state.js';
 import { compileGameProfiles } from '../tools/game-config.mjs';
+import { gameDigest } from '../engine/kernel/gameConfig.js';
 
+const TEXT_ENCODING = 'utf8';
 const FIXTURE = JSON.parse(readFileSync(
     new URL('./fixtures/charged-cost-equivalence.json', import.meta.url),
-    'utf8',
+    TEXT_ENCODING,
 ));
 const PROFILE = resolveGameProfile(FIXTURE.profile);
+const NUMBER_TYPE = 'number';
 // The plain copy takes the resolver's fast path; an upgrade or a skill bonus takes the full path.
 const INSTANCE_VARIANTS = FIXTURE.instanceVariants;
 
-function registriesWith(cardCharge)
+// Moves an uncharged cost field away from the price, so a read of it shows up as a change.
+function perturbed(definition, perturb)
+{
+    if (!definition || typeof definition[perturb.field] !== NUMBER_TYPE)
+    {
+        return definition;
+    }
+    return {
+        ...definition,
+        [perturb.field]: definition[perturb.field] + perturb.by,
+    };
+}
+
+function perturbedCards(cards, perturb)
+{
+    if (!perturb)
+    {
+        return cards;
+    }
+    return cards.map((card) =>
+    {
+        const moved = perturbed(card, perturb);
+        return card.upgrade
+            ? {
+                ...moved,
+                upgrade: perturbed(card.upgrade, perturb),
+            }
+            : moved;
+    });
+}
+
+// The shipped profile with its pack cards perturbed, re-digested so it still validates.
+function perturbedProfile(perturb)
+{
+    const { hash, ...unsigned } = PROFILE;
+    const profile = {
+        ...unsigned,
+        content: {
+            ...PROFILE.content,
+            cards: perturbedCards(PROFILE.content.cards, perturb),
+        },
+    };
+    return {
+        ...profile,
+        hash: gameDigest(profile),
+    };
+}
+
+function registriesWith(cardCharge, perturb = null)
 {
     const content = {
         ...contentBundle,
+        cards: perturbedCards(contentBundle.cards, perturb),
         balance: {
             ...contentBundle.balance,
             cardCharge,
         },
     };
+    const profile = perturb
+        ? perturbedProfile(perturb)
+        : PROFILE;
     return bindGameProfileRegistries(
-        createRegistries(applyGameProfileToContent(content, PROFILE)),
-        PROFILE,
+        createRegistries(applyGameProfileToContent(content, profile)),
+        profile,
     );
 }
 
@@ -108,10 +164,13 @@ function playedFaces(registries)
             combat.piles.hand.push(instance);
             const paid = attempt(() => cardPlayCosts(combat, instance.instanceId));
             combat.piles.hand.pop();
+            const shown = attempt(() => FaceCostProfile(registries, face));
             const resolved = {
                 sp: NumericStaminaCost(face, null, rules),
                 mp: face?.manaCost,
                 effects: face?.effects,
+                faceSp: shown?.stamina,
+                faceMp: shown?.mana,
                 paid,
             };
             return [instance.instanceId, resolved];
@@ -133,17 +192,20 @@ test('the game profiles compile and validate under the switched setting', () =>
     }
 });
 
-test('an equivalent charged field resolves and charges every card the same', () =>
+test('an equivalent charged field shows, resolves and charges every card the same', () =>
 {
     const shipped = playedFaces(registriesWith(contentBundle.balance.cardCharge));
-    const switchedRules = {
-        ...contentBundle.balance.cardCharge,
-        ...FIXTURE.switched,
-    };
-    const switched = playedFaces(registriesWith(switchedRules));
-    const changed = Object.keys(shipped).filter((key) =>
+    for (const setting of FIXTURE.equivalentSettings)
     {
-        return JSON.stringify(shipped[key]) !== JSON.stringify(switched[key]);
-    });
-    assert.deepEqual(changed, []);
+        const rules = {
+            ...contentBundle.balance.cardCharge,
+            ...setting.overrides,
+        };
+        const played = playedFaces(registriesWith(rules, setting.perturb));
+        const changed = Object.keys(shipped).filter((key) =>
+        {
+            return JSON.stringify(shipped[key]) !== JSON.stringify(played[key]);
+        });
+        assert.deepEqual(changed, [], JSON.stringify(setting.overrides.chargedCostField));
+    }
 });
