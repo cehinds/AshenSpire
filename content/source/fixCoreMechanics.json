@@ -165,15 +165,27 @@
   },
   "statuses": {
     "decayAmount": 1,
-    "weakARMultiplier": { "$feature": "weak", "value": "values.attackRatingMult" },
-    "vulnerabilityMultiplier": { "$feature": "vulnerable", "value": "values.damageTakenMult" },
+    "weakARMultiplier": {
+      "$feature": "weak",
+      "value": "values.attackRatingMult"
+    },
+    "vulnerabilityMultiplier": {
+      "$feature": "vulnerable",
+      "value": "values.damageTakenMult"
+    },
     "staggerRiders": {
       "weak": 0,
       "vulnerable": 1
     },
     "overrides": {
-      "weak": { "$feature": "weak", "part": "coreOverride" },
-      "vulnerable": { "$feature": "vulnerable", "part": "coreOverride" },
+      "weak": {
+        "$feature": "weak",
+        "part": "coreOverride"
+      },
+      "vulnerable": {
+        "$feature": "vulnerable",
+        "part": "coreOverride"
+      },
       "staggered": { "$feature": "staggered", "part": "coreOverride" }
     }
   },

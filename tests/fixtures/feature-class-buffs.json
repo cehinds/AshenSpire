@@ -1,0 +1,39 @@
+{
+  "$note": "Data for tests/feature-class-buffs.test.mjs: the family, its members and the probe value.",
+  "family": "classBuffs",
+  "featuresDir": "features",
+  "statusesFile": "statuses.json",
+  "featureFiles": {
+    "parent": "features.json",
+    "templates": "templates.json",
+    "methods": "methods.json"
+  },
+  "probeValue": 97,
+  "memberIds": [
+    "rallyingStandard",
+    "rallyingStandardUp",
+    "ironVow",
+    "sanguinePact",
+    "stigmata",
+    "zealotry",
+    "emberTide",
+    "lifeTithe",
+    "harbingerOfBlight",
+    "constellation",
+    "moonlitShield",
+    "azureCoil",
+    "afterimage",
+    "astralArmor",
+    "waxingMoon",
+    "thornHalo",
+    "communion",
+    "bulwarkEcho",
+    "madness",
+    "deadlyTempo",
+    "opportunist",
+    "envenom",
+    "bloodUnction",
+    "stargazer",
+    "astromancer"
+  ]
+}
