@@ -172,27 +172,31 @@ test('deck transfers keep the desk, both scroll owners, controls and unrelated c
     });
 });
 
-test('repeated removals use the current instance and update the stepper until no copies remain', () =>
-{
-    mounted((editor, run) =>
+test(
+    'repeated removals use the current instance and update the stepper until no copies remain',
+    () =>
     {
-        const root = editor.root;
-        pressStep(root, ACTIONS.add);
-        pressStep(root, ACTIONS.add);
-        const removals = removeUntilNoCopies(root, run);
-        assert.ok(removals >= FIXTURE.minimumRemovals && removals < FIXTURE.removalLimit);
-        assert.equal(stepDisabled(root, ACTIONS.remove), true);
-        const focusKey = FillTemplate(FIXTURE.focusKeyAfterLastRemoval, { key: CARD_KEY });
-        assert.equal(document.activeElement.dataset.focusKey, focusKey);
-        const countText = tile(root, CARD_KEY).querySelector(SELECTORS.stepperCount).textContent;
-        assert.match(countText, new RegExp(FIXTURE.emptyStepperPattern));
-        const beforeAdd = run.deck.length;
-        pressStep(root, ACTIONS.add);
-        assert.equal(stepDisabled(root, ACTIONS.remove), false);
-        pressStep(root, ACTIONS.remove);
-        assert.equal(run.deck.length, beforeAdd);
-    });
-});
+        mounted((editor, run) =>
+        {
+            const root = editor.root;
+            pressStep(root, ACTIONS.add);
+            pressStep(root, ACTIONS.add);
+            const removals = removeUntilNoCopies(root, run);
+            assert.ok(removals >= FIXTURE.minimumRemovals && removals < FIXTURE.removalLimit);
+            assert.equal(stepDisabled(root, ACTIONS.remove), true);
+            const focusKey = FillTemplate(FIXTURE.focusKeyAfterLastRemoval, { key: CARD_KEY });
+            assert.equal(document.activeElement.dataset.focusKey, focusKey);
+            const countText =
+                tile(root, CARD_KEY).querySelector(SELECTORS.stepperCount).textContent;
+            assert.match(countText, new RegExp(FIXTURE.emptyStepperPattern));
+            const beforeAdd = run.deck.length;
+            pressStep(root, ACTIONS.add);
+            assert.equal(stepDisabled(root, ACTIONS.remove), false);
+            pressStep(root, ACTIONS.remove);
+            assert.equal(run.deck.length, beforeAdd);
+        });
+    },
+);
 
 test('inspection and Back retain the same list and card nodes', () =>
 {
