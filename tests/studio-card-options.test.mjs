@@ -15,7 +15,7 @@ globalThis.localStorage ??= {
   removeItem: key => store.delete(key),
 };
 globalThis.location ??= { pathname: '/', search: '', href: 'http://localhost/' };
-await import('../tools/score-studio/studio/addFeatureList.js');
+await import('../tools/score-studio/studio/cardEdit.js');
 const { PickerKindOf } = await import('../tools/score-studio/studio/cardModel.js');
 
 test('the game lists every rarity the fixture names', () =>
