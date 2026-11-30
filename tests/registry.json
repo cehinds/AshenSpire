@@ -5098,7 +5098,7 @@
     },
     "tests/codex-equipment-mana-compat.test.mjs": {
       "category": "ui",
-      "$note": "",
+      "$note": "A new package's default art contributes to a registry-wide identity set:",
       "on": true,
       "tests": {
         "all 28 pre-Codex weapon packages retain their complete authored identity": true,
@@ -9491,7 +9491,7 @@
       "$note": "Counter stacks behave like a tag the holder carries: counter.answerInAnyStance lets them answer in any stance,",
       "on": true,
       "tests": {
-        "riposte then core.strike: answerInAnyStance lets the held stacks answer the slash": true,
+        "riposte then core.strike, with answerInAnyStance, lets the held stacks answer the slash": true,
         "riposte then core.strike with answerInAnyStance false keeps the Counter-stance rule": true,
         "shipped config: riposte then core.strike answers the slash": true,
         "shipped config: riposte then core.strike ignores an excluded attack tag": true,
@@ -21399,6 +21399,14 @@
       },
       "reasons": {
         "every property rule resolves to its historical values or an explicit authored retune": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
+      }
+    },
+    "tests/triangle-snapshot-stances.test.mjs": {
+      "category": "general",
+      "$note": "A fight on the stance triangle saves with its own stances in concurrent rows.",
+      "on": true,
+      "tests": {
+        "triangle: every triangle stance is a valid concurrent row in a saved fight": true
       }
     },
     "tests/triangle-stance-ui.test.mjs": {

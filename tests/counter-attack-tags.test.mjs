@@ -134,7 +134,7 @@ function riposteThenStrike(counterRules)
   };
 }
 
-test('riposte then core.strike: answerInAnyStance lets the held stacks answer the slash', () =>
+test('riposte then core.strike, with answerInAnyStance, lets the held stacks answer the slash', () =>
 {
   const { combat, stacksBefore, events } = riposteThenStrike({ answerInAnyStance: true });
   assert.notEqual(combat.player.combatStance?.maneuver, 'counter');
