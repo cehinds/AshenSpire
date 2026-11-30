@@ -114,6 +114,7 @@ export const StudioUi = {
     studioSaveUi: null,
     cardSelectionUi: null,
     cardEditorDockUi: null,
+    cardSaveButtonUi: null,
     deckListPanelUi: null,
     // The Cards and Items tabs set activeGallery, state.artTarget and the dock context together.
     activeGallery: GalleryKind.Cards,

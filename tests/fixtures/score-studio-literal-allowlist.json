@@ -114,6 +114,9 @@
     "tools/score-studio/studio/cardModel.js": {
       "max": 88
     },
+    "tools/score-studio/studio/cardSaveButton.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/cardText.js": {
       "max": 42
     },

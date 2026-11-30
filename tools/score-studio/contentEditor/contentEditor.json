@@ -1443,6 +1443,9 @@
       "$include": "sections/counterEvadedHits.json"
     },
     {
+      "$include": "sections/counterStacks.json"
+    },
+    {
       "id": "combatRules",
       "label": "Combat rules",
       "file": "content/source/balanceCombatRules.json",

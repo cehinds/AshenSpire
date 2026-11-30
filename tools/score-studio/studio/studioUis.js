@@ -79,6 +79,8 @@ import { initGalleryZoom } from '../galleryZoom.js';
 import { InitCardTemplatesUi } from '../cardTemplatesUi.js';
 import { RegisterStudioSaveFile } from '../studioSave.js';
 import { InitStudioSaveUi } from '../studioSaveUi.js';
+import { InitCardSaveButton } from './cardSaveButton.js';
+import { SaveStudioFiles } from './menuBuilder.js';
 import {
     HeldBackCardCount,
     MarkPackCardsSaved,
@@ -365,6 +367,7 @@ export function InitToolUis()
     initCardSelection();
     initDeckLists();
     initEditorDock();
+    StudioUi.cardSaveButtonUi = InitCardSaveButton({ save: SaveStudioFiles });
     wireDeckButtons();
 }
 

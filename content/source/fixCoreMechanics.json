@@ -31,11 +31,18 @@
     "armedWhileStacks": true,
     "enemyBadgeStacks": 1,
     "stacksByCard": {
-      "core.counter": 1, "guardCounter": 1, "quickstep": 1, "riposte": 2, "rondelParry": 1, "wardingStar": 1, "nockAndWait": 1,
-      "lowGuardRiposte": 2, "spikedReprisal": 2, "progression-crimson-reprisal": 2, "progression-rime-mirror": 2,
-      "umbralWard": 3, "bindingParry": 3,
-      "frostCounter": 1, "fireCounter": 1, "lightningCounter": 1, "forceCounter": 1, "alterationCounter": 1,
-      "illusionCounter": 1, "divineCounter": 1, "decayCounter": 1, "barrageCounter": 1
+      "riposte": 2,
+      "lowGuardRiposte": 2,
+      "spikedReprisal": 2,
+      "progression-crimson-reprisal": 2,
+      "progression-rime-mirror": 2,
+      "umbralWard": 3,
+      "bindingParry": 3
+    },
+    "stacksByTag": {
+      "counter:melee": 1,
+      "counter:spell": 1,
+      "counter:ranged": 1
     }
   },
   "reaction": {

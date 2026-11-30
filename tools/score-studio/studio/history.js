@@ -172,6 +172,7 @@ export function RefreshDirtyStatus()
     pill.classList.toggle(DIRTY_CLASS, dirty);
     pill.textContent = StudioText(dirtyStatusKey(dirty));
     StudioUi.studioSaveUi?.decoratePill(pill);
+    StudioUi.cardSaveButtonUi?.refresh();
 }
 
 export function RestoreSnapshot(snapshotText)

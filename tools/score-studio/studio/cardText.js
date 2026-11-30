@@ -5,6 +5,7 @@ import { staticCardTokens } from '../../../src/model/playingCard.js';
 import { tokenRe } from '../../../src/model/validate.js';
 import {
     AuthoredAmountForFace as AuthoredAmount,
+    CardOwnFaceRules,
     FaceAmountFor as FaceAmount,
     StudioOwnTokens,
 } from '../faceAmount.js';
@@ -99,14 +100,10 @@ function templateTokens(text)
     return [...text.matchAll(tokenRe())].map(match => match[1]);
 }
 
-// The reference run with no hero bonus: no attributes, no always-on gear.
-function cardOwnFaceRules(def)
+// The reference run with no hero bonus, shared with the card face so both show one number.
+export function CardOwnRulesFor(def)
 {
-    return {
-        ...RefContextFor(def).run,
-        faceAttributes: {},
-        gearRules: [],
-    };
+    return CardOwnFaceRules(RefContextFor(def).run);
 }
 
 function readOwnTokens(def)
@@ -114,7 +111,7 @@ function readOwnTokens(def)
     return StudioOwnTokens(
         ProjectEditedCard(def),
         studioRegistries,
-        cardOwnFaceRules(def),
+        CardOwnRulesFor(def),
     );
 }
 

@@ -216,6 +216,20 @@
       "pattern": "deriveFaceFromDef:\\s*def\\s*=>\\s*WithRebalancePreviewRegistry\\(\\(\\)\\s*=>\\s*CardDefToFace\\(Clone\\(def\\),\\s*state\\.scoring\\)\\)",
       "min": 1,
       "why": "Rebalance derives faces from detached cards without leaking preview cache changes."
+    },
+    {
+      "id": "card-face-reads-own-rules",
+      "inFunction": "renderCardFace",
+      "pattern": "rules: CardOwnRulesFor\\(def\\)",
+      "count": 1,
+      "why": "The Studio card face prints the card's own numbers, the ones its amount box shows (no hero bonus)."
+    },
+    {
+      "id": "amount-box-reads-own-rules",
+      "inFunction": "readOwnTokens",
+      "pattern": "CardOwnRulesFor\\(def\\)",
+      "count": 1,
+      "why": "The amount box reads the same rules as the card face."
     }
   ],
   "tableContracts": [

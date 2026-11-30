@@ -1,0 +1,73 @@
+{
+  "$note": "Counter stacks lookup: a card's own entry, then its first stacksByTag entry, then stacksPerCard.",
+  "rules": {
+    "stackSource": "card",
+    "returnPerStack": 0.1,
+    "consumePerHit": 1,
+    "decayPerTurn": 1,
+    "advantageShare": 0,
+    "stacksPerCard": 1,
+    "stacksUpgradeBonus": 1,
+    "stacksMax": 3,
+    "stacksByTag": {
+      "counter:melee": 2,
+      "counter:spell": 3
+    },
+    "stacksByCard": {
+      "riposte": 1
+    }
+  },
+  "cases": [
+    {
+      "cardId": "riposte",
+      "cardTags": [
+        "maneuver:counter",
+        "counter:melee"
+      ],
+      "upgraded": false,
+      "stacks": 1
+    },
+    {
+      "cardId": "guardCounter",
+      "cardTags": [
+        "maneuver:counter",
+        "counter:melee"
+      ],
+      "upgraded": false,
+      "stacks": 2
+    },
+    {
+      "cardId": "frostCounter",
+      "cardTags": [
+        "counter:spell"
+      ],
+      "upgraded": true,
+      "stacks": 3
+    },
+    {
+      "cardId": "nockAndWait",
+      "cardTags": [
+        "counter:ranged"
+      ],
+      "upgraded": false,
+      "stacks": 1
+    },
+    {
+      "cardId": "quickstep",
+      "cardTags": [],
+      "upgraded": true,
+      "stacks": 2
+    }
+  ],
+  "badTables": [
+    {
+      "counter:melee": 0
+    },
+    {
+      "counter:melee": 4
+    },
+    {
+      "counter:melee": 1.5
+    }
+  ]
+}

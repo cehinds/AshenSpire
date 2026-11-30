@@ -53,6 +53,15 @@
     "menuIcon": "⋮",
     "menuLabel": "Card options"
   },
+  "cardSave": {
+    "$note": "The card editor's Save button: it writes the selected card into the game's card file.",
+    "save": "Save",
+    "saved": "Saved",
+    "saving": "Saving…",
+    "saveTip": "Unsaved: this card's edits are only in the auto-saved draft. Save writes them to the game's card file.",
+    "savedTip": "This card matches the game's card file.",
+    "failed": "Save failed: {message}"
+  },
   "filterNote": {
     "$note": "The notice shown when the gallery filters hide the active card or item.",
     "text": "Hidden by current filters",

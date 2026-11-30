@@ -1,0 +1,24 @@
+{
+  "$note": "Studio face parity: the reference runs, and the ops whose box shows stacks rather than the printed number.",
+  "profileId": "default",
+  "seed": 31,
+  "cardsFile": "games/ashenspire/packs/core/cards.json",
+  "fallbackClass": "starseer",
+  "classes": [
+    "herald",
+    "reaver",
+    "rogue",
+    "starseer"
+  ],
+  "unlockedRuns": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f"
+  ],
+  "stackCountOps": [
+    "gainBarrier"
+  ]
+}
