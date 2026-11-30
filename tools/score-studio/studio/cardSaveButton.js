@@ -58,6 +58,11 @@ class CardSaveButton
         this.#save = save;
     }
 
+    isSaving()
+    {
+        return this.#saving;
+    }
+
     refresh()
     {
         StudioUi.cardEditorDockUi?.refreshActions?.();
@@ -77,7 +82,12 @@ class CardSaveButton
 
     async run()
     {
+        if (this.#saving)
+        {
+            return;
+        }
         this.#saving = true;
+        StudioUi.cardEditorDockUi?.refreshActions?.();
         this.#button.disabled = true;
         this.#button.textContent = StudioText(TextKey.saving);
         try

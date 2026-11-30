@@ -48,7 +48,7 @@ export function BuildPaneFacts(input)
             label: deck.name,
         }));
     return {
-        unsaved: Boolean(input.unsaved),
+        unsaved: Boolean(input.unsaved) && !input.saving,
         canDelete: Boolean(input.added),
         canReset: Boolean(input.inGame && input.card._edited && !input.card._custom),
         decksToAdd,
