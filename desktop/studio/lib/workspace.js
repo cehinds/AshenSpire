@@ -208,6 +208,30 @@ function BackupFile(context, relativePath)
     return true;
 }
 
+// Removes a folder whose subfolders hold no files, deepest first; any file left makes it throw.
+function RemoveEmptyTree(folder)
+{
+    fs.readdirSync(folder, { withFileTypes: true }).forEach((entry) =>
+    {
+        const child = path.join(folder, entry.name);
+        if (!entry.isDirectory())
+        {
+            throw new Error(`${child} still holds a file.`);
+        }
+        RemoveEmptyTree(child);
+    });
+    fs.rmdirSync(folder);
+}
+
+// Undoes a step that wrote a new path: a file is deleted, an emptied folder tree is left as is.
+function RemoveWritten(target)
+{
+    if (IsFile(target))
+    {
+        fs.rmSync(target, { force: true });
+    }
+}
+
 function ApplyStep(context, step, journal)
 {
     const target = path.join(context.workspaceDir, step.relativePath);
@@ -223,7 +247,7 @@ function ApplyStep(context, step, journal)
     if (fs.existsSync(target) && !IsFile(target))
     {
         // Emptied by the removals that ran first; a folder still holding files makes this throw.
-        fs.rmdirSync(target);
+        RemoveEmptyTree(target);
     }
     entry.createdFolder = TopMissingFolder(context.workspaceDir, target);
     CopyInto(path.join(context.newSnapshotDir, step.relativePath), target, context.fileSystem);
@@ -243,7 +267,7 @@ function Rollback(context, journal)
             CopyInto(path.join(context.backupDir, entry.relativePath), target, fs);
             return;
         }
-        fs.rmSync(target, { force: true });
+        RemoveWritten(target);
     });
 }
 

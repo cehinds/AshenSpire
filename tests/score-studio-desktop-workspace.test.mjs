@@ -343,6 +343,36 @@ test('MergeSnapshot: a folder the update turns into a file is replaced', () =>
     assert.equal(Read(workspaceDir, 'tools/helper'), 'new');
 });
 
+test('MergeSnapshot: a nested folder the update turns into a file is replaced', () =>
+{
+    const { workspaceDir, options } = ReshapeFixture(
+        { 'tools/helper/sub/index.js': 'old' },
+        { 'tools/helper': 'new' },
+    );
+    Workspace.MergeSnapshot(options);
+    assert.equal(Read(workspaceDir, 'tools/helper'), 'new');
+});
+
+test('MergeSnapshot: a failed nested folder-to-file update restores the old tree', () =>
+{
+    const { workspaceDir, options } = ReshapeFixture(
+        { 'tools/helper/sub/index.js': 'old' },
+        { 'tools/helper': 'new' },
+    );
+    const before = TreeOf(workspaceDir);
+    const failingSystem = {
+        copyFileSync()
+        {
+            throw new Error('disk full');
+        },
+    };
+    assert.throws(
+        () => Workspace.MergeSnapshot({ ...options, fileSystem: failingSystem }),
+        /disk full/,
+    );
+    assert.deepEqual(TreeOf(workspaceDir), before);
+});
+
 test('MergeSnapshot: an edited file the update turns into a folder still aborts', () =>
 {
     const { workspaceDir, options } = ReshapeFixture(
