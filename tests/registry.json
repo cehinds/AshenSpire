@@ -18515,6 +18515,18 @@
         "a deck row selects its card and expands in place": true
       }
     },
+    "tests/score-studio-deck-file.test.mjs": {
+      "category": "tooling",
+      "$note": "File > New deck (blank, from selected cards, copy of a deck) and Save deck as.",
+      "on": true,
+      "tests": {
+        "a blank deck takes the name and the optional class": true,
+        "a deck from selected cards holds exactly those cards": true,
+        "a copy of a custom deck and of a built-in list keeps their cards": true,
+        "Save deck as copies the open deck under a free name, built-ins included": true,
+        "the New deck dialog path makes a copy, and a missing source shows a notice": true
+      }
+    },
     "tests/score-studio-deck-workspace.test.mjs": {
       "category": "tooling",
       "$note": "The Decks view helpers: a new deck's unique name, the one-card toggle and the rename.",
@@ -18721,6 +18733,15 @@
         "anchoring a short gallery never requests computed styles for Document": true
       }
     },
+    "tests/score-studio-game-write-buttons.test.mjs": {
+      "category": "tooling",
+      "$note": "One list names every button that writes the game's files; web mode and non-default",
+      "on": true,
+      "tests": {
+        "the game-write button list is one list holding every writing button": true,
+        "no second list of game-write buttons is kept in code or in the project config": true
+      }
+    },
     "tests/score-studio-no-literals.test.mjs": {
       "category": "tooling",
       "$note": "Literal ratchet: no Score Studio file may hold more literals than its allowlist max.",
@@ -18757,6 +18778,55 @@
         "pack cards: a new card without a name is refused": true,
         "pack cards: the build runs every step in order and a failed step restores the outputs": true,
         "pack cards: set values are type-checked against the card schema": true
+      }
+    },
+    "tests/score-studio-project-indexeddb.test.mjs": {
+      "category": "tooling",
+      "$note": "The IndexedDB backend reports a write only when its transaction completes.",
+      "on": true,
+      "tests": {
+        "a write resolves on transaction complete": true,
+        "a commit-time abort rejects the write even though the put succeeded": true
+      }
+    },
+    "tests/score-studio-project-session.test.mjs": {
+      "category": "tooling",
+      "$note": "The project session with fake page parts: unsaved checks, the switch handoff and Save.",
+      "on": true,
+      "tests": {
+        "the default project is the game: clean until the studio is dirty": true,
+        "a switch with nothing unsaved writes the draft and reloads; New stores the project": true,
+        "unsaved changes ask first: Cancel stays, Discard switches, Save stores then switches": true,
+        "Save in a project other than the default never writes the game files": true,
+        "an active project that cannot be read is recovered, never replaced by the default": true,
+        "a failed switch write restores the keys, keeps autosave and tells the owner": true,
+        "a project past the size cap is refused before anything is written": true,
+        "Save and switch from the default project keeps its whole workspace": true,
+        "with autosave off an explicit Save still writes the draft a reload restores": true,
+        "default, then a new empty project, then back to default keeps the game content": true,
+        "a focused field is committed before Save, Export and the unsaved check take a snapshot": true,
+        "a project whose restore failed is never rebaselined over; it opens as recovered": true,
+        "memory-only storage refuses every switch and keeps the workspace": true,
+        "Save as stores the workspace as a new project, switches to it and leaves the original": true,
+        "Save as from the default project makes a normal project and never writes the game": true
+      }
+    },
+    "tests/score-studio-projects.test.mjs": {
+      "category": "tooling",
+      "$note": "Studio projects: ids, the store round trip, the project files and their endpoint.",
+      "on": true,
+      "tests": {
+        "project ids come from names, never collide and stay path-safe": true,
+        "a snapshot signature ignores save times, revisions and key order": true,
+        "the store creates, lists, saves, reads and keeps the default project first": true,
+        "export then import round-trips a project and renames it on a clash": true,
+        "a file that is not a project is refused with a readable message": true,
+        "project files: save, list and read in a temp repo, refusing unsafe ids": true,
+        "the endpoint refuses writes without --editor-write and reports it read-only": true,
+        "with --editor-write the file backend saves, lists and reads a project": true,
+        "the endpoint takes a project over 1 MiB, up to the project cap": true,
+        "projects live outside content/source, in a git-ignored folder": true,
+        "a project whose scoring would not restore is refused at import": true
       }
     },
     "tests/score-studio-rebalance-session.test.mjs": {
