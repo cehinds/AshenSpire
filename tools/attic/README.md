@@ -4,3 +4,4 @@ Tools that nothing in the repo references, moved here from `tools/` by the owner
 To bring a tool back, `git mv tools/attic/<name>.mjs tools/<name>.mjs`, undo the extra `../` in its imports and root paths, and add a row to `tools/README.md`.
 Nothing in CI, the test runner or any workflow runs from this folder, and it holds no `*.test.mjs` files.
 The index of these tools is the Attic section of `tools/README.md`.
+The HUD known-bad edits in hudbars.mjs `--falsifier` and hudparity.mjs still target the removed `src/content/resources.js`; the rows now live in `content/source/balanceHudBars.json`.
