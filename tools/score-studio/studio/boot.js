@@ -53,7 +53,10 @@ import {
 } from '../workingContext.js';
 import { buildItemRoster } from '../itemStudio.js';
 import { DefaultNameSet } from '../nameSets.js';
-import { InitProjects } from '../projects/projectPage.js';
+import {
+    InitProjects,
+    ReconcileProjectDraft,
+} from '../projects/projectPage.js';
 import { StudioText } from '../studioText.js';
 import { contentBundle } from '../../../src/content/index.js';
 import { MeasurePoolShape } from '../../../src/model/cardPoolPlan.js';
@@ -205,6 +208,7 @@ async function loadSavedWork()
     await LoadFromRepo(state.repoPath);
     measureCorePool();
     await StudioUi.studioSaveUi.loadSavedFiles();
+    await ReconcileProjectDraft();
     const restoredDraft = await RestoreDraft();
     StudioUi.draftRestored = restoredDraft;
     if (!restoredDraft)

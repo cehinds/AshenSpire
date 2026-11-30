@@ -18832,7 +18832,21 @@
         "a project whose restore failed is never rebaselined over; it opens as recovered": true,
         "memory-only storage refuses every switch and keeps the workspace": true,
         "Save as stores the workspace as a new project, switches to it and leaves the original": true,
-        "Save as from the default project makes a normal project and never writes the game": true
+        "Save as from the default project makes a normal project and never writes the game": true,
+        "Save deck reads the open project saved decks, and a project save clears it": true,
+        "Save deck sees a deck pushed in place into the saved decks array": true,
+        "the default project compares decks with the game file, not a project snapshot": true,
+        "a Save that cannot write the reload draft marks the handoff, and boot restores the project": true,
+        "when neither the draft nor the marker can be written, boot still restores the project": true,
+        "the game project with no draft restores nothing from a project record": true,
+        "a draft cleared on purpose is not mistaken for a failed handoff": true,
+        "a draft write that succeeds after the marker clears it, so a newer draft wins": true,
+        "a marker for another project or no snapshot applies nothing": true,
+        "a Save that writes the reload draft with autosave on leaves no marker": true,
+        "an autosave made while a slow project Save runs stays the draft": true,
+        "a Save whose draft and store both fail keeps the older draft and sets no marker": true,
+        "a deck added while a slow Save runs still counts as unsaved": true,
+        "a project restored from the handoff that fails to apply opens as recovered": true
       }
     },
     "tests/score-studio-projects.test.mjs": {
