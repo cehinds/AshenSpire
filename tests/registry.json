@@ -7818,7 +7818,8 @@
         "overlapping loads of one file share one read, and an edit after it is kept": true,
         "a reload that finishes after an edit does not replace the edit": true,
         "Revert drops unsaved edits, but keeps one typed while the file was being read": true,
-        "a file that fails to parse stays unloaded, so the next Load reads it again": true
+        "a file that fails to parse stays unloaded, so the next Load reads it again": true,
+        "a folder lists its files on disk and its new ones once, as sorted paths": true
       }
     },
     "tests/content-editor-string-usage.test.mjs": {
@@ -7897,9 +7898,7 @@
         "the token preview fills sampled tokens and leaves the rest marked": true,
         "a blank cell inherits from the row it extends": true,
         "flags name a token code does not pass and one no form uses; open calls are skipped": true,
-        "the token picker offers what code passes first, then tokens other forms use": true,
-        "a studioText file is a table of its text leaves and saves back byte for byte": true,
-        "an edited studioText row changes only its own leaf": true
+        "the token picker offers what code passes first, then tokens other forms use": true
       }
     },
     "tests/content-entries.test.mjs": {
@@ -17952,7 +17951,8 @@
       "on": true,
       "tests": {
         "the shipped setting reads studioText, and the words match the studioText files": true,
-        "the uiStrings source reads the prefixed row, fills tokens and falls back to the key": true
+        "the uiStrings source reads the prefixed row, fills tokens and falls back to the key": true,
+        "a key with no uiStrings row keeps its studioText word, and so does an unknown source": true
       }
     },
     "tests/score-studio-ui-text.test.mjs": {
