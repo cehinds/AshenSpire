@@ -138,3 +138,8 @@ Feature files under `content/source/features/<family>/`, one per entry. Sections
   - Remove refuses while a feature needs it or `ContentApi.WhereUsed` finds its `statusKey` status.
 
   - `keyPrefix`: text put before each item's key, so two groups with the same keys stay apart.
+  - `optionLabels`: a dot path in the entry to a `{ value: name }` map; each option shows its name.
+- `chargedCost: { file }`: the field edits the card field the game charges, named in that rules file.
+  - Its path, label and `alsoWrites` come from the rules (`chargedCostField.js`).
+  - Every other cost field gets the same value, so the fields never disagree.
+  - The Card costs section edits those rules (`content/source/balanceCardCharge.json`).

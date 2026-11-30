@@ -279,12 +279,10 @@
         ]
       },
       {
-        "path": "staminaCost",
-        "label": "SP Cost",
-        "type": "number",
-        "alsoWrites": [
-          "cost"
-        ]
+        "chargedCost": {
+          "file": "content/source/balanceCardCharge.json"
+        },
+        "type": "number"
       },
       {
         "path": "manaCost",
@@ -1567,6 +1565,52 @@
       "fixedEntries": true,
       "lockedKeys": [
         "$note"
+      ]
+    },
+    {
+      "id": "cardCharge",
+      "label": "Card costs",
+      "file": "content/source/balanceCardCharge.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Card costs"
+        }
+      ],
+      "fields": [
+        {
+          "path": "chargedCostField.sp",
+          "label": "Game charges",
+          "type": "select",
+          "from": {
+            "entry": "costFields"
+          },
+          "optionLabels": "costFields"
+        },
+        {
+          "path": "fallbackCostField",
+          "label": "If missing, charges",
+          "type": "select",
+          "from": {
+            "entry": "costFields"
+          },
+          "optionLabels": "costFields"
+        },
+        {
+          "path": "actionCostField",
+          "label": "Action price field",
+          "type": "select",
+          "from": {
+            "entry": "costFields"
+          },
+          "optionLabels": "costFields"
+        },
+        {
+          "path": "costFields",
+          "label": "Cost fields",
+          "type": "map",
+          "valueType": "text"
+        }
       ]
     }
   ]

@@ -1,5 +1,6 @@
 // One configured section: its entry list on the left and the selected entry's form on the right.
 import { RenderCardLimits } from './cardLimitsBadge.js';
+import { ChargeEntryFields } from './chargedCostField.js';
 import { LoadEntries } from './contentEntries.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { Button, El } from './dom.js';
@@ -96,11 +97,8 @@ export class ContentSection
 
     async Load()
     {
-        const entries = await LoadEntries(
-            this.config,
-            this.fieldSets,
-            this.store,
-        );
+        const loaded = await LoadEntries(this.config, this.fieldSets, this.store);
+        const entries = await ChargeEntryFields(loaded, this.store);
         await this.templates.Load(entries);
         await this.suggestions.LoadFor(entries.flatMap((entry) => entry.fields));
         await this.panels?.Load();
@@ -131,11 +129,7 @@ export class ContentSection
 
     Filter(text)
     {
-        this.list.Filter(
-            text,
-            this.entries,
-            this.selected,
-        );
+        this.list.Filter(text, this.entries, this.selected);
     }
 
     // Selects the entry with `key`; false when this section has none.
@@ -281,11 +275,7 @@ export class ContentSection
             this.AfterChange();
             return;
         }
-        SetFieldWithMirrors(
-            entry.Read(),
-            field,
-            value,
-        );
+        SetFieldWithMirrors(entry.Read(), field, value);
         this.store.MarkChanged(entry.file);
         this.AfterChange();
     }
@@ -293,11 +283,7 @@ export class ContentSection
     ApplyJson(edited)
     {
         const entry = this.selected;
-        entry.Write(WithLockedKeys(
-            entry.Read(),
-            edited,
-            entry.lockedKeys,
-        ));
+        entry.Write(WithLockedKeys(entry.Read(), edited, entry.lockedKeys));
         this.AfterChange();
     }
 
@@ -308,11 +294,7 @@ export class ContentSection
         this.list.Update(this.selected);
         if (this.limitsHost)
         {
-            RenderCardLimits(
-                this.limitsHost,
-                this.selected.View(),
-                this.ui,
-            );
+            RenderCardLimits(this.limitsHost, this.selected.View(), this.ui);
         }
         this.panels?.Update();
     }
@@ -320,9 +302,7 @@ export class ContentSection
     JsonToggle()
     {
         const checkbox = El('input', {
-            attributes: {
-                type: CHECKBOX_TYPE,
-            },
+            attributes: { type: CHECKBOX_TYPE },
             on: {
                 change: () =>
                 {
@@ -333,14 +313,10 @@ export class ContentSection
         });
         checkbox.checked = this.showJson;
         const { jsonToggle, jsonToggleTitle } = this.ui.text;
-        return El(
-            'label',
-            { className: this.classes.jsonToggle, title: jsonToggleTitle },
-            [
-                checkbox,
-                jsonToggle,
-            ],
-        );
+        return El('label', { className: this.classes.jsonToggle, title: jsonToggleTitle }, [
+            checkbox,
+            jsonToggle,
+        ]);
     }
 
     FormHead(entry)
@@ -348,18 +324,14 @@ export class ContentSection
         this.limitsHost = this.config.cardLimits
             ? El('div', { className: this.classes.limitsHost })
             : null;
-        return El(
-            'div',
-            { className: this.classes.formHead },
-            [
-                El('span', { className: this.classes.formTitle, text: entry.Label() }),
-                El('span', { className: this.classes.formKey, text: entry.key }),
-                ...this.templates.HeadLines(entry),
-                this.limitsHost,
-                this.JsonToggle(),
-                this.DeleteButton(entry),
-            ],
-        );
+        return El('div', { className: this.classes.formHead }, [
+            El('span', { className: this.classes.formTitle, text: entry.Label() }),
+            El('span', { className: this.classes.formKey, text: entry.key }),
+            ...this.templates.HeadLines(entry),
+            this.limitsHost,
+            this.JsonToggle(),
+            this.DeleteButton(entry),
+        ]);
     }
 
     FormFields(entry)
@@ -369,30 +341,14 @@ export class ContentSection
             const visible = CloneJson(WithoutLockedKeys(entry.Read(), entry.lockedKeys));
             const jsonPath = this.ui.jsonField.path;
             const context = this.FieldContext((edited) => this.ApplyJson(edited), jsonPath);
-            return [RenderField(
-                this.renderers,
-                this.ui,
-                this.ui.jsonField,
-                visible,
-                context,
-            )];
+            return [RenderField(this.renderers, this.ui, this.ui.jsonField, visible, context)];
         }
         return entry.fields.map((field) =>
         {
             const context = this.FieldContext((value) => this.ApplyField(field, value), field.path);
             const value = GetFieldValue(entry.Read(), field.path);
-            return this.templates.FieldLine(
-                entry,
-                field,
-                context,
-            )
-                ?? RenderField(
-                    this.renderers,
-                    this.ui,
-                    field,
-                    value,
-                    context,
-                );
+            return this.templates.FieldLine(entry, field, context)
+                ?? RenderField(this.renderers, this.ui, field, value, context);
         });
     }
 
@@ -411,11 +367,7 @@ export class ContentSection
         this.formScope = this.ScopeOf(entry);
         this.formScope.ResetFields();
         this.slots = new ProblemSlots(this.kit);
-        const body = El(
-            'div',
-            { className: this.classes.formBody },
-            this.FormFields(entry),
-        );
+        const body = El('div', { className: this.classes.formBody }, this.FormFields(entry));
         const parts = [
             this.FormHead(entry),
             body,
