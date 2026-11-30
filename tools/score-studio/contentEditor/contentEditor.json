@@ -45,7 +45,8 @@
       "featureFiles": {
         "parent": "content/source/features/features.json",
         "templates": "content/source/features/templates.json",
-        "methods": "content/source/features/methods.json"
+        "methods": "content/source/features/methods.json",
+        "statusRows": "content/source/statuses.json"
       },
       "featuresFolder": "content/source/features",
       "warningCodes": [
@@ -1276,6 +1277,18 @@
       "extends": "mechanicsFolder",
       "label": "Mechanics: Damage over time",
       "folder": "content/source/features/damageOverTime"
+    },
+    {
+      "id": "mechanicsControl",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Control",
+      "folder": "content/source/features/control"
+    },
+    {
+      "id": "mechanicsBuildup",
+      "extends": "mechanicsFolder",
+      "label": "Mechanics: Build-up",
+      "folder": "content/source/features/buildup"
     },
     {
       "id": "mechanicsClassBuffs",

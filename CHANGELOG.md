@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Studio sets the charged cost field** ([#3150](https://github.com/cehinds/AshenSpire/pull/3150), `0.7.5.333`). Score Studio's Card costs section shows and sets which card field the game charges, and the card forms edit that field.
+- **Studio sets the charged cost field** ([#3150](https://github.com/cehinds/AshenSpire/pull/3150), `0.7.5.335`). Score Studio's Card costs section shows and sets which card field the game charges, and the card forms edit that field.
+- **Control and build-up statuses get feature files** ([#3152](https://github.com/cehinds/AshenSpire/pull/3152), `0.7.5.335`). Shock, Chill, Freeze, Silenced, Knockback, Bleed, Frost, Insanity and their Resist statuses each have one JSON file with their numbers and wording, editable in Score Studio. Play is unchanged.
 
 ## 2026-11-29
 
