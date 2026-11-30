@@ -120,6 +120,9 @@
     "tools/score-studio/studio/cardText.js": {
       "max": 42
     },
+    "tools/score-studio/studio/cardTileHover.js": {
+      "max": 13
+    },
     "tools/score-studio/studio/cardWeightRows.js": {
       "max": 38
     },

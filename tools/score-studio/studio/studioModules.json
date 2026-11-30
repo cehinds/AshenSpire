@@ -305,6 +305,13 @@
       "$note": "Right-click menus: finds the target under a press from contextMenuTargets.json, gathers its facts and runs the choice through the pane strip's command functions. Wire() attaches the shared menu to the page."
     },
     {
+      "id": "cardTileHover",
+      "path": "./cardTileHover.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Edit, Duplicate and Delete icon column on a gallery card tile, added on first hover and run through the pane strip's command functions. Wire() listens on the cards grid."
+    },
+    {
       "id": "weightUsage",
       "path": "./weightUsage.js",
       "enabled": true,

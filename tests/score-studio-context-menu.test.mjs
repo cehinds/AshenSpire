@@ -238,3 +238,18 @@ test('the tile menu lists the owner\'s rows in order', () =>
   const add = items.find(item => item.id === 'addToDeck');
   assert.deepEqual(add.items.map(item => item.args), [{ id: 'deckOne' }]);
 });
+
+test('the tile hover column holds equal-purpose buttons that reuse the strip actions', () =>
+{
+  const hover = JSON.parse(readFileSync(
+    new URL('../tools/score-studio/studio/cardTileHover.json', import.meta.url),
+    'utf8',
+  ));
+  assert.deepEqual(hover.buttons.map(button => button.id), ['edit', 'duplicate', 'delete']);
+  for (const button of hover.buttons)
+  {
+    const known = button.action === 'edit' || realRegistry.paneActions.includes(button.action);
+    assert.ok(known, button.id);
+    assert.ok(StudioText(button.titleKey, { name: 'Fixture' }), button.id);
+  }
+});
