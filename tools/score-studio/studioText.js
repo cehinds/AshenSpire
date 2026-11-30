@@ -1,5 +1,6 @@
-// Score Studio's own words, read from studioText/*.json so the tool can be reworded without code.
-// Keys are dot paths, area first; {tokens} fill through the game's one template filler.
+// Score Studio's own words, read from studioText/*.json or uiStrings.csv as studioSettings.json
+// says. Keys are dot paths, area first; {tokens} fill through the game's one template filler.
+import { UiFormTemplate } from '../../src/model/strings.js';
 import { FillTemplate } from '../../src/model/textTemplate.js';
 import { LookUpPath } from '../../src/model/valuePath.js';
 import editorDockText from './studioText/editorDock.json' with { type: 'json' };
@@ -12,6 +13,7 @@ import weightsTabText from './studioText/weightsTab.json' with { type: 'json' };
 import artTabText from './studioText/artTab.json' with { type: 'json' };
 import sandboxTabText from './studioText/sandboxTab.json' with { type: 'json' };
 import dialogsText from './studioText/dialogs.json' with { type: 'json' };
+import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
     {
@@ -25,6 +27,32 @@ const STUDIO_TEXT = Object.freeze(
         artTab: artTabText,
         sandboxTab: sandboxTabText,
         dialogs: dialogsText,
+    },
+);
+
+const STRING_TYPE = 'string';
+
+// A template from studioText/*.json, or null when the key names no text.
+function studioTextTemplate(key)
+{
+    const { found, value } = LookUpPath(STUDIO_TEXT, key);
+    return found && typeof value === STRING_TYPE
+        ? value
+        : null;
+}
+
+// A template from the uiStrings row named by the configured prefix and key, or null.
+function uiStringsTemplate(key, settings)
+{
+    const id = `${settings.uiStringsPrefix}${key}`;
+    return UiFormTemplate(id, settings.uiStringsForm) || null;
+}
+
+// The text sources studioSettings.json may name in text.source.
+const TEMPLATE_READERS = Object.freeze(
+    {
+        studioText: studioTextTemplate,
+        uiStrings: uiStringsTemplate,
     },
 );
 
@@ -74,12 +102,15 @@ function fillElementAttributes(root, datasetName)
 }
 
 // The text at `key` with its {tokens} filled; a missing key comes back as the key itself.
-export function StudioText(key, tokens = {})
+// `settings` is studioSettings.json's text group; its source picks where the words come from.
+export function StudioText(
+    key,
+    tokens = {},
+    settings = studioSettings.text,
+)
 {
-    const { found, value } = LookUpPath(STUDIO_TEXT, key);
-    const template = found && typeof value === 'string'
-        ? value
-        : key;
+    const readTemplate = TEMPLATE_READERS[settings.source];
+    const template = readTemplate(key, settings) ?? key;
     return FillTemplate(template, tokens);
 }
 

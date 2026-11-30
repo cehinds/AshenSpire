@@ -3,10 +3,12 @@
   "text": {
     "$note": {
       "source": "Where Studio words come from: studioText reads tools/score-studio/studioText/*.json, uiStrings reads content/source/uiStrings.csv.",
-      "uiStringsPrefix": "With uiStrings, the id of a Studio word is this prefix plus its studioText key, such as studio.menus.tabs.content."
+      "uiStringsPrefix": "With uiStrings, the id of a Studio word is this prefix plus its studioText key, such as studio.menus.tabs.content.",
+      "uiStringsForm": "With uiStrings, which form of the row a Studio word uses: short, full or tip."
     },
     "source": "studioText",
-    "uiStringsPrefix": "studio."
+    "uiStringsPrefix": "studio.",
+    "uiStringsForm": "short"
   },
   "timing": {
     "$note": {

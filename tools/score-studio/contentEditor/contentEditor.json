@@ -653,6 +653,16 @@
         "path": "uiStringsPrefix",
         "label": "uiStrings id prefix",
         "type": "text"
+      },
+      {
+        "path": "uiStringsForm",
+        "label": "uiStrings form",
+        "type": "select",
+        "options": [
+          "short",
+          "full",
+          "tip"
+        ]
       }
     ],
     "studioSettings.timing": [

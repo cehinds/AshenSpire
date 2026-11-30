@@ -1,0 +1,26 @@
+{
+  "$note": "Cases for tests/score-studio-text-source.test.mjs: Studio keys read from studioText/*.json and from uiStrings.csv.",
+  "studioText": {
+    "key": "menus.tabs.content",
+    "missingKey": "menus.tabs.noSuchKey",
+    "tokenKey": "artTab.layerEdits.savedCards",
+    "tokens": {
+      "count": 3,
+      "path": "art.json"
+    }
+  },
+  "uiStrings": {
+    "settings": {
+      "source": "uiStrings",
+      "uiStringsPrefix": "title.",
+      "uiStringsForm": "short"
+    },
+    "key": "save.eyebrow",
+    "tokenKey": "save.identity",
+    "tokens": {
+      "slot": 2,
+      "seed": "ash"
+    },
+    "missingKey": "save.noSuchRow"
+  }
+}
