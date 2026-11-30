@@ -1,0 +1,4 @@
+{
+  "$note": "The local draft. storageName is the localStorage key the Studio's debounced temp copy of its edits is kept under; the browser tests read it from here.",
+  "storageName": "ashenspire:scoreStudioDraft:v1"
+}
