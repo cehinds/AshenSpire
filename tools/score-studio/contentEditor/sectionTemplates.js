@@ -41,7 +41,11 @@ export class SectionTemplates
 
     async Load(entries)
     {
-        this.templates = await LoadEntryTemplates(this.config, this.templateSource, this.store);
+        this.templates = await LoadEntryTemplates(
+            this.config,
+            this.templateSource,
+            this.store,
+        );
         ApplyTemplates(entries, this.templates);
     }
 
@@ -56,7 +60,11 @@ export class SectionTemplates
     }
 
     // The form line of a field the entry may inherit, or null to draw it as usual.
-    FieldLine(entry, field, context)
+    FieldLine(
+        entry,
+        field,
+        context,
+    )
     {
         const inherited = entry.templates?.Inherited(entry.Read());
         if (!inherited || !field.path)
@@ -70,11 +78,22 @@ export class SectionTemplates
             entryValue: entry.Read(),
             inherited,
             context,
-            onOverride: (ticked) => this.Override(entry, field, ticked, inherited),
+            onOverride: (ticked) =>
+                this.Override(
+                    entry,
+                    field,
+                    ticked,
+                    inherited,
+                ),
         });
     }
 
-    Override(entry, field, ticked, inherited)
+    Override(
+        entry,
+        field,
+        ticked,
+        inherited,
+    )
     {
         const entryValue = entry.Read();
         FieldWritePaths(field).forEach((path) =>

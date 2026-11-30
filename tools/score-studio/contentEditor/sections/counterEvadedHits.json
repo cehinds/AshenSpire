@@ -1,0 +1,19 @@
+{
+  "id": "counterEvadedHits",
+  "label": "Counter and Evade",
+  "file": "content/source/combatExpansionMatchups.json",
+  "entries": [
+    {
+      "path": "counter",
+      "label": "Counter and Evade"
+    }
+  ],
+  "fields": [
+    {
+      "path": "answerEvadedHits",
+      "label": "Answer evaded hits",
+      "type": "boolean",
+      "hint": "In a Core attack that still lands, on: a Counter answers the hits Evade took too. Off: only the hits that landed. A hit Invulnerability or Decoy took never answers."
+    }
+  ]
+}
