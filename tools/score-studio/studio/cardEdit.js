@@ -13,6 +13,7 @@ import { RenderInspector } from './inspector.js';
 import { RefreshInspectorScoreInPlace } from './inspectorScore.js';
 import { TextFromEffects } from './effectText.js';
 import { UpgradePreview } from './upgradePreview.js';
+import { KeepAuthoredUpgrade } from './upgradeBlock.js';
 
 // Card text Auto: while on, every feature edit rewrites the card text from its effects.
 // Typing in the text box turns it off, so the designer's own words are never overwritten.
@@ -68,8 +69,9 @@ export function RefreshSubclassEdit(def)
         scoring: state.scoring,
         rebuildText: false,
     });
+    const kept = KeepAuthoredUpgrade(def, refreshed);
     delete def.upgrade;
-    Object.assign(def, refreshed);
+    Object.assign(def, kept);
 }
 
 export function ClearNewDraft(def)

@@ -3,28 +3,23 @@
 // card's lists whole, so a change to either starts from a copy of the card's own list.
 import editConfig from './upgradeEdit.json' with { type: 'json' };
 import { NewEffect } from './featureDefaults.js';
+import { UpgradeOf } from './upgradeBlock.js';
 
 const CostPool = Object.freeze({
     sp: 'sp',
     mp: 'mp',
 });
 
-function upgradeOf(definition)
-{
-    definition.upgrade ||= {};
-    return definition.upgrade;
-}
-
 function ownEffects(definition)
 {
-    const upgrade = upgradeOf(definition);
+    const upgrade = UpgradeOf(definition);
     upgrade.effects ||= structuredClone(definition.effects || []);
     return upgrade.effects;
 }
 
 function ownKeywords(definition)
 {
-    const upgrade = upgradeOf(definition);
+    const upgrade = UpgradeOf(definition);
     upgrade.keywords ||= [...(definition.keywords || [])];
     return upgrade.keywords;
 }
@@ -66,6 +61,7 @@ export function SetUpgradeCost(
     const fields = editConfig.costFields[pool];
     if (value === null || value === '' || value === undefined)
     {
+        definition._upgradeEdited = true;
         fields.forEach(field => delete definition.upgrade?.[field]);
         return;
     }
@@ -73,7 +69,7 @@ export function SetUpgradeCost(
         editConfig.costMax,
         Math.max(editConfig.costMin, Number(value) || 0),
     );
-    const upgrade = upgradeOf(definition);
+    const upgrade = UpgradeOf(definition);
     fields
         .filter(field => pool !== CostPool.sp || definition[field] !== undefined)
         .forEach(field =>
@@ -116,10 +112,11 @@ export function SetUpgradeText(definition, text)
 {
     if (!text)
     {
+        definition._upgradeEdited = true;
         delete definition.upgrade?.textTemplate;
         return;
     }
-    upgradeOf(definition).textTemplate = text;
+    UpgradeOf(definition).textTemplate = text;
 }
 
 /** Drops an upgrade block that changes nothing, so a card with no upgrade keeps none. */

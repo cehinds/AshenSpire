@@ -10,7 +10,7 @@ import { MemoryStorage } from './helpers/studioStorage.mjs';
 
 globalThis.localStorage ??= MemoryStorage();
 globalThis.location ??= { search: '' };
-await import('../tools/score-studio/studio/scoringControls.js');
+await import('../tools/score-studio/studio/naming.js');
 const { CardDefToFace } = await import('../tools/score-studio/studio/cardModel.js');
 const { AreaPartKey, PartsWithAreaSplit } = await import(
     '../tools/score-studio/studio/scorePartsSplit.js'

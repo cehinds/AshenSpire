@@ -292,6 +292,12 @@
       "$note": "Edits to a card's own upgrade block, written as the game merges it. No listeners."
     },
     {
+      "id": "upgradeBlock",
+      "path": "./upgradeBlock.js",
+      "enabled": true,
+      "$note": "A card's own upgrade block, and keeping an edited one through a subclass refresh. No imports, no listeners."
+    },
+    {
       "id": "upgradePreview",
       "path": "./upgradePreview.js",
       "enabled": true,

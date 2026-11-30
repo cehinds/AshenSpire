@@ -6,5 +6,9 @@
   "addedOp": "block",
   "addedKeyword": "retain",
   "spCost": 1,
-  "upgradedText": "Deal {damage} damage to ALL enemies. Gain {block} Block."
+  "upgradedText": "Deal {damage} damage to ALL enemies. Gain {block} Block.",
+  "subclassId": "bloodletter",
+  "subclassSeed": "studio-contract",
+  "editedAmount": 5,
+  "typedText": "Written by the designer."
 }

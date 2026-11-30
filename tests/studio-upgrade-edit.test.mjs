@@ -7,11 +7,15 @@ import { fileURLToPath } from 'node:url';
 import { contentBundle } from '../src/content/index.js';
 import { createRegistries, resolveCard } from '../src/model/registries.js';
 import { upgradedDefinition } from '../src/model/cardUpgrade.js';
+import { RefreshSubclassCard, GenerateSubclassCatalog } from '../src/model/subclassCardGenerator.js';
+import { scoring } from '../src/content/generated/scoring.js';
 import { MemoryStorage } from './helpers/studioStorage.mjs';
 
 globalThis.localStorage ??= MemoryStorage();
 globalThis.location ??= { search: '' };
-await import('../tools/score-studio/studio/scoringControls.js');
+await import('../tools/score-studio/studio/naming.js');
+await import('../tools/score-studio/studio/cardFaceBuild.js');
+const Block = await import('../tools/score-studio/studio/upgradeBlock.js');
 const Edit = await import('../tools/score-studio/studio/upgradeEdit.js');
 
 const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/studio-upgrade-edit.json', import.meta.url));
@@ -84,4 +88,21 @@ test('every core card: the upgraded view is the card the game resolves upgraded'
             assert.deepEqual(resolved.effects, game.effects, `${card.id} resolved effects`);
         }
     }
+});
+
+test('a generated subclass card keeps the upgrade the designer wrote through a refresh', () =>
+{
+    const generated = GenerateSubclassCatalog({
+        subclassIds: [Case.subclassId],
+        seed: Case.subclassSeed,
+    }).cards[0];
+    const card = structuredClone(generated);
+    Edit.AddUpgradeEffect(card, Case.addedOp);
+    const written = structuredClone(card.upgrade);
+    const refreshed = RefreshSubclassCard(card, {
+        scoring,
+        rebuildText: false,
+    });
+    assert.notDeepEqual(refreshed.upgrade, written, 'the refresh alone rebases the upgrade');
+    assert.deepEqual(Block.KeepAuthoredUpgrade(card, refreshed).upgrade, written);
 });

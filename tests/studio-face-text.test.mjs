@@ -13,8 +13,8 @@ import {
 
 globalThis.localStorage ??= MemoryStorage();
 globalThis.location ??= { search: '' };
-// Loading the scoring controls first settles Studio's import cycle, as the page does.
-await import('../tools/score-studio/studio/scoringControls.js');
+// Loading naming first settles Studio's import cycle, as the page does.
+await import('../tools/score-studio/studio/naming.js');
 const { FaceTextFor } = await import('../tools/score-studio/studio/cardFaceBuild.js');
 const { FaceRulesText } = await import('../tools/score-studio/studio/faceRulesText.js');
 const { studioRegistries } = await import('../tools/score-studio/studio/studioCore.js');
