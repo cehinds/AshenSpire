@@ -435,17 +435,6 @@
         <input id="weights-search" type="search" data-text-placeholder="weightsTab.toolbar.searchPlaceholder" />
         <select id="weights-group-filter" data-text-aria-label="weightsTab.toolbar.groupLabel">
           <option value="all" data-text="weightsTab.groups.all"></option>
-          <option value="costs" data-text="weightsTab.groups.costs"></option>
-          <option value="effects" data-text="weightsTab.groups.effects"></option>
-          <option value="statuses" data-text="weightsTab.groups.statuses"></option>
-          <option value="keywords" data-text="weightsTab.groups.keywords"></option>
-          <option value="rarity" data-text="weightsTab.groups.rarity"></option>
-          <option value="rank" data-text="weightsTab.groups.rank"></option>
-          <option value="categories" data-text="weightsTab.groups.categories"></option>
-          <option value="tags" data-text="weightsTab.groups.tags"></option>
-          <option value="upgradeTags" data-text="weightsTab.groups.upgradeTags"></option>
-          <option value="items" data-text="weightsTab.groups.items"></option>
-          <option value="gearFields" data-text="weightsTab.groups.gearFields"></option>
           <option value="naming" data-text="weightsTab.groups.naming"></option>
         </select>
         <div class="weights-actions" role="group" data-text-aria-label="weightsTab.actions.label">
@@ -460,6 +449,11 @@
               <button id="btn-weights-export-game" class="menu-item" data-text="weightsTab.actions.exportGame"></button>
               <button id="btn-weights-export-download" class="menu-item" data-text="weightsTab.actions.exportDownload"></button>
             </div>
+          </div>
+          <div class="studio-menu weights-bulk">
+            <button id="btn-weights-bulk" class="s-btn" aria-haspopup="true" aria-expanded="false" aria-controls="weights-bulk-menu" data-text-title="weightsTab.bulk.menuTip" data-text="weightsTab.bulk.menu"></button>
+            <div id="weights-bulk-menu" class="studio-menu-panel" hidden></div>
+            <input id="input-weights-bulk-import" type="file" accept=".json" hidden />
           </div>
           <button id="btn-weights-accept-ranks" class="s-btn" data-text-title="weightsTab.actions.acceptRanksTip" data-text="weightsTab.actions.acceptRanks"></button>
         </div>

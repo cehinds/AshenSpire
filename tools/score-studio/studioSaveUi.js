@@ -19,6 +19,7 @@ import {
     StableJson,
 } from './studioSaveFiles.js';
 import { StudioText } from './studioText.js';
+import { ApplyScoringChanges, ScoringChanges } from './weightsStaging.js';
 
 export const StudioSaveMenuLabel = Object.freeze({
     Local: StudioText('toolsDialogs.studioSaveUi.menuLocal'),
@@ -34,10 +35,12 @@ const pillTextClass = Object.freeze({
 });
 const spanTag = 'span';
 const failedPillMs = 2500;
-// Saved cards are the game's cards, so only the art layers and decks can differ from a draft.
+// Saved cards are the game's cards, so only the art layers, decks and weights can differ from a
+// draft.
 const draftCarriedFiles = Object.freeze([
     StudioSaveFileNames.ArtLayers,
     StudioSaveFileNames.Decks,
+    StudioSaveFileNames.Weights,
 ]);
 const toastText = Object.freeze({
     [StudioSaveResult.Saved]: StudioText(
@@ -190,6 +193,33 @@ function registerDecksFile(deps)
     });
 }
 
+// The weights file's read and apply come from the page (deps.weights), since they need its state.
+function registerWeightsFile(deps)
+{
+    if (!deps.weights)
+    {
+        return;
+    }
+    const weightsName = StudioSaveFileNames.Weights;
+    RegisterStudioSaveFile({
+        name: weightsName,
+        path: StudioSaveFiles[weightsName].path,
+        read: deps.weights.read,
+        apply: deps.weights.apply,
+    });
+}
+
+function draftWeightsData(draft, repoScoring)
+{
+    const settings = draft.weightSettings;
+    return {
+        scoringChanges: ScoringChanges(repoScoring, draft.scoring),
+        categories: settings?.categories,
+        assignments: settings?.assignments,
+        defaults: settings?.defaults,
+    };
+}
+
 class StudioSaveUi
 {
     #deps;
@@ -289,6 +319,21 @@ class StudioSaveUi
         return this.#controller.revision();
     }
 
+    /** The saved weights file's categories, moves and defaults, or null with no file. */
+    savedWeightSettings()
+    {
+        const savedWeights = this.#controller.loadedFile(StudioSaveFileNames.Weights);
+        if (!savedWeights)
+        {
+            return null;
+        }
+        return {
+            categories: savedWeights.categories,
+            assignments: savedWeights.assignments,
+            defaults: savedWeights.defaults,
+        };
+    }
+
     hasStatus()
     {
         return this.#controller.status() !== StudioSaveStatus.None;
@@ -320,16 +365,18 @@ class StudioSaveUi
             [StudioSaveFileNames.Decks]: {
                 decks: arrayOr(draft.customDecks, state.customDecks),
             },
+            [StudioSaveFileNames.Weights]: draftWeightsData(draft, state.repoScoring),
         };
     }
 
-    // Templates and decks count only when the draft carries them.
+    // Templates, decks and weight settings count only when the draft carries them.
     // An older draft keeps the saved ones.
     #draftComparedNames(draft)
     {
         const optionalKeys = {
             [StudioSaveFileNames.Templates]: draft.templates,
             [StudioSaveFileNames.Decks]: draft.customDecks,
+            [StudioSaveFileNames.Weights]: draft.weightSettings?.categories,
         };
         const carried = draftCarriedFiles.filter((name) => !(name in optionalKeys));
         const optional = Object.keys(optionalKeys)
@@ -385,6 +432,27 @@ class StudioSaveUi
                 customDecks: savedDecks?.decks ?? state.customDecks,
             }),
         );
+        this.#putSavedWeightsIntoDraft(draft);
+    }
+
+    // Saved weights replace the draft's applied and staged weights and its settings.
+    #putSavedWeightsIntoDraft(draft)
+    {
+        const savedWeights = this.#controller.loadedFile(StudioSaveFileNames.Weights);
+        if (!savedWeights)
+        {
+            return;
+        }
+        const repoScoring = this.#deps.state.repoScoring;
+        Object.assign(
+            draft,
+            this.#deps.clone({
+                scoring: ApplyScoringChanges(repoScoring, savedWeights.scoringChanges),
+                weightSettings: this.savedWeightSettings(),
+                pendingScoring: null,
+                pendingBase: null,
+            }),
+        );
     }
 
     // The card changes are measured against the saved cards, so they read empty once saved.
@@ -437,5 +505,6 @@ export function InitStudioSaveUi(deps)
     registerCardsFile(deps);
     registerArtLayersFile(deps);
     registerDecksFile(deps);
+    registerWeightsFile(deps);
     return new StudioSaveUi(deps, controller);
 }

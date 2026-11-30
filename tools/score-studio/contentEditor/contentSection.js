@@ -312,6 +312,7 @@ export class ContentSection
             refresh: () => this.RenderForm(),
             listId: (source) => this.suggestions.ListId(source, entryValue()),
             options: (source) => this.suggestions.Options(source, entryValue()),
+            items: (source) => this.suggestions.Items(source, entryValue()),
             entryValue,
             root: (file) => this.store.Root(file),
             kit: this.kit,

@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { FillTemplate } from '../src/model/textTemplate.js';
 import { LookUpPath } from '../src/model/valuePath.js';
 import { CreateFieldRenderers } from '../tools/score-studio/contentEditor/fieldRenderers.js';
+import { CodecFor } from '../tools/score-studio/contentEditor/fileCodecs.js';
 import {
     IsListValueProvider,
     ListTemplateValues,
@@ -29,6 +30,12 @@ const UNFILLED_TOKEN = /\{[\w.:]+\}/;
 function readRepoJson(path)
 {
     return JSON.parse(readFileSync(join(REPO_ROOT, path), 'utf8'));
+}
+
+// A source file read the way the editor opens it: JSON, or a CSV table as { columns, rows }.
+function readRepoSource(path)
+{
+    return CodecFor(path).Parse(readFileSync(join(REPO_ROOT, path), 'utf8'));
 }
 
 function sectionFieldSets(section)
@@ -134,7 +141,7 @@ test('every list value provider and option source a section names resolves', () 
             ].filter(Boolean);
             for (const source of sources.filter((candidate) => candidate.file))
             {
-                const data = readRepoJson(source.file);
+                const data = readRepoSource(source.file);
                 const path = source.path || '';
                 assert.ok(LookUpPath(data, path).found, `${section.id}: ${source.file} ${path}`);
             }

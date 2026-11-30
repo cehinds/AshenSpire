@@ -2389,7 +2389,8 @@
       "on": true,
       "tests": {
         "every direct card, attack profile and armament has an explicit categorized source": true,
-        "contradictory sources and damage types fail content validation with the card ID": true,
+        "contradictory sources and damage types resolve deterministically and pass validation": true,
+        "by default an authored source and damage type outrank tags that disagree": true,
         "broad source categories do not grant cross-class equipment permission": true
       }
     },
@@ -7848,6 +7849,17 @@
         "every API route sits under the API prefix": true
       }
     },
+    "tests/content-editor-counter-answers.test.mjs": {
+      "category": "content",
+      "$note": "The Counter stacks section: attack tags read from the CSV tag tree, and the Counters answer",
+      "on": true,
+      "tests": {
+        "the answers control ticks All minus except, or only, and writes each click": true,
+        "a grouped answers control heads each family and ticks a whole family at once": true,
+        "a CSV source lists the rows its whereIn keeps, by id": true,
+        "Counter stacks lists attack tags from nodes.csv and saves only answerAttackTags": true
+      }
+    },
     "tests/content-editor-create.test.mjs": {
       "category": "content",
       "$note": "Creating a new content file: it must not exist yet, and the same path guard as a save applies.",
@@ -7913,6 +7925,15 @@
       "tests": {
         "a check starts only after the saves in flight have finished": true,
         "a save waits for a running check, and a second check is refused": true
+      }
+    },
+    "tests/content-editor-identity-conflicts.test.mjs": {
+      "category": "content",
+      "$note": "The Game content Tag conflicts section loads its file, edits one rule and saves only it.",
+      "on": true,
+      "tests": {
+        "the Tag conflicts section lists one entry with a field for every rule it edits": true,
+        "each Tag conflicts edit saves only its own value": true
       }
     },
     "tests/content-editor-inherited-field.test.mjs": {
@@ -9469,6 +9490,23 @@
         "scope card costs 1, 2, 3, 4 then caps at +3": true,
         "the face prints the rising cost from data": true,
         "the face prints the rising cost the engine charges: inherited and disabled rules": true
+      }
+    },
+    "tests/counter-attack-tags.test.mjs": {
+      "category": "combat",
+      "$note": "Counter stacks behave like a tag the holder carries: counter.answerInAnyStance lets them answer in any stance,",
+      "on": true,
+      "tests": {
+        "riposte then core.strike: answerInAnyStance lets the held stacks answer the slash": true,
+        "riposte then core.strike with answerInAnyStance false keeps the Counter-stance rule": true,
+        "shipped config: riposte then core.strike answers the slash": true,
+        "shipped config: riposte then core.strike ignores an excluded attack tag": true,
+        "a counter-tagged strike after Riposte keeps Riposte’s Counter and adds its stacks": true,
+        "armFromTag: a counter:melee tagged attack grants stacks and its Counter answers the slash": true,
+        "without armFromTag a counter:melee tagged attack arms nothing": true,
+        "answerAttackTags ${JSON.stringify(rule)} ${answers ? 'answers' : 'ignores'} the slash": true,
+        "the shipped counter keys validate and match the authored JSON": true,
+        "counter key ${JSON.stringify(bad)} is refused": true
       }
     },
     "tests/counter-badge-end-turn.test.mjs": {
@@ -18778,7 +18816,11 @@
         "studio save: a failed save gives a plain message, and the full detail": true,
         "studio save: an edit made while a save is in flight stays Draft and is sent next time": true,
         "studio save: deleting a saved card back to the game baseline still counts as unsaved": true,
-        "studio save: acceptCurrent takes a file read against what was saved as Saved again": true
+        "studio save: acceptCurrent takes a file read against what was saved as Saved again": true,
+        "studio save: the weights file applies on load, but not under a draft": true,
+        "studio save: Use the saved file puts the saved weights and settings into the draft": true,
+        "studio save: the saved weights file gives its settings to a draft made before them": true,
+        "studio save: after a Save the loaded weights file is the one just written": true
       }
     },
     "tests/score-studio-selection.test.mjs": {
@@ -18897,6 +18939,37 @@
         "ApplyStudioText fills text, leading text, trailing text and attributes": "Owner 2026-11-29: most fine-grained tests off for now; the code-key check stays on as the smoke test."
       }
     },
+    "tests/score-studio-weight-settings.test.mjs": {
+      "category": "tooling",
+      "$note": "The Weights tab categories, defaults and bulk actions: categories, defaults, reset, zero,",
+      "on": true,
+      "tests": {
+        "weight settings start with one category per group and the fallback": true,
+        "weight settings create unique ids from labels": true,
+        "weight settings rename a category and leave the old settings alone": true,
+        "weight settings move rows, and deleting their category sends them back": true,
+        "weight settings fall back when a group category is deleted, never the fallback": true,
+        "weight settings keep only number defaults, else the game value": true,
+        "weight settings normalize stored settings and merge imported ones": true,
+        "weights bulk: reset sets each row to its saved default, else the game value": true,
+        "weights bulk: set as default stores the shown values": true,
+        "weights bulk: set to 0 leaves the skipped groups alone": true,
+        "weights bulk: export then import gives back the same values and settings": true,
+        "weights bulk: import counts unknown keys and refuses other files": true
+      }
+    },
+    "tests/score-studio-weights-save.test.mjs": {
+      "category": "tooling",
+      "$note": "The Studio weights file: a Save writes only weights.json and a reload reads the same data back.",
+      "on": true,
+      "tests": {
+        "weights save: writes only weights.json and a reload reads the same data": true,
+        "weights save refuses ${refused.label}": true,
+        "weights save: changes round trip onto the same repo config, a new overrides key too": true,
+        "weights save: a repo change to an untouched value survives the saved changes": true,
+        "weights save: removing a key the repo already lost does nothing": true
+      }
+    },
     "tests/score-studio.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -18918,6 +18991,22 @@
         "Ward and Bonus Poise (barrier / gainBarrier / bonusPoise tag) are separated in scoring, combatPower, and weight examples": true,
         "score-studio loading state: initial HTML shows card loading UI and loadingState helpers summarize art progress": true,
         "score-studio app menubar preserves approved commands, context selectors and export actions": true
+      }
+    },
+    "tests/scoring-layers.test.mjs": {
+      "category": "general",
+      "$note": "Scoring layers (scoring.layers): a layer switched off zeroes its weights before scoring,",
+      "on": true,
+      "tests": {
+        "scoring layers: every shipped layer is on, so every shipped score is unchanged": true,
+        "scoring layers: rarity off makes CP equal raw, and on restores the discount": true,
+        "scoring layers: the active table applies an off layer to default-argument scoring": true,
+        "scoring layers: rank off ranks every combat power at most Rank 1": true,
+        "scoring layers: a path, wildcard or not, only sets fields that already exist": true,
+        "scoring layers: all on returns the same table; a patched table is not patched again": true,
+        "scoring layers: WithScoringLayers is uncached, so in-place edits and flips are seen": true,
+        "scoring layers: GetActiveScoring keeps its layered copy until the active table changes": true,
+        "scoring layers: validation rejects a malformed layers section and accepts a valid one": true
       }
     },
     "tests/scoring-multiplier-form.test.mjs": {
@@ -20827,6 +20916,15 @@
         "a gear status needs an actual piece carrying its grant before it is reachable": true
       }
     },
+    "tests/studio-add-feature-tags.test.mjs": {
+      "category": "general",
+      "$note": "Studio's Add feature list offers every counter and stance tag, whatever the card's type.",
+      "on": true,
+      "tests": {
+        "the Add feature list offers every counter and stance tag, weighted or not": true,
+        "the always-listed tags and prefixes come from the inspector JSON": true
+      }
+    },
     "tests/studio-checker-panel.test.mjs": {
       "category": "features",
       "$note": "Studio's Test checkers section edits tests/registry.json suites, held by the runner's rules.",
@@ -20952,6 +21050,15 @@
       "tests": {
         "core Sweep hits every living foe without aiming and pays its single SP once": true,
         "corrected Sweep definitions preserve their previous resolved prices and leave utility/single-target cards alone": true
+      }
+    },
+    "tests/tags-any-card-type.test.mjs": {
+      "category": "general",
+      "$note": "Any tag goes on any card type: Studio scores the card, the engine builds its profile and a",
+      "on": true,
+      "tests": {
+        "every identity, stance and trait tag works on every card type": true,
+        "a genuinely unknown identity value still fails loudly": true
       }
     },
     "tests/target-body-hud-alignment.test.mjs": {

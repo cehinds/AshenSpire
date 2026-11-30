@@ -1455,6 +1455,9 @@
       "$include": "sections/cardLimits.json"
     },
     {
+      "$include": "sections/identityConflicts.json"
+    },
+    {
       "id": "combatRules",
       "label": "Combat rules",
       "file": "content/source/balanceCombatRules.json",
