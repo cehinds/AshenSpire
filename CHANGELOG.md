@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
+- **Studio template, rebalance and gallery words, merge train** ([#3188](https://github.com/cehinds/AshenSpire/pull/3188), `0.7.5.343`). Lands #3132, #3137 and #3171 together.
 - **Score Studio card template words in JSON** ([#3132](https://github.com/cehinds/AshenSpire/pull/3132), `0.7.5.343`). The words in Score Studio's card templates manager, picker and save dialog come from a JSON file, so they can be reworded without code. Nothing looks different.
 - **Score Studio rebalance words in JSON** ([#3137](https://github.com/cehinds/AshenSpire/pull/3137), `0.7.5.343`). Score Studio's Rebalance power words and messages come from JSON files, and each tool dialog label has one JSON source, so editing it changes what shows. Nothing looks different.
 - **Score Studio gallery, naming and pool words in JSON** ([#3171](https://github.com/cehinds/AshenSpire/pull/3171), `0.7.5.343`). Score Studio's gallery tiles, naming, name sets, pool generator and draft pill words come from JSON files, so they can be reworded without code. Nothing looks different.
