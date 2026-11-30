@@ -89,10 +89,11 @@ function CompareVersions(left, right)
     return 0;
 }
 
-// An older or equal build is not an update unless the config allows going back.
-function IsNotNewer(installed, manifest)
+// An older or equal build of the installed channel is not an update unless the config allows
+// going back; choosing another channel is always an offer.
+function IsNotNewer(installed, manifest, channel)
 {
-    if (!installed.version)
+    if (!installed.version || installed.channel !== channel)
     {
         return false;
     }
@@ -107,7 +108,7 @@ function CompareManifest(options)
     {
         return STATUS.shellRequired;
     }
-    if (!allowDowngrade && IsNotNewer(installed, manifest))
+    if (!allowDowngrade && IsNotNewer(installed, manifest, channel))
     {
         return STATUS.current;
     }

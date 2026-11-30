@@ -39,7 +39,7 @@ for (const status of fixture.statuses)
         const result = Updater.CompareManifest({
             installed: {
                 commit: fixture.commits.installed,
-                channel: 'dev',
+                channel: status.installedChannel ?? 'dev',
                 version: status.installedVersion,
             },
             manifest: { commit, version: status.manifestVersion, shellVersion: SHELL },
