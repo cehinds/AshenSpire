@@ -440,6 +440,154 @@
         "hint": "main: the top HUD. model: under the character models."
       }
     ],
+    "animationPaceSpeed": [
+      {
+        "path": "beatMs",
+        "label": "Beat",
+        "type": "number",
+        "hint": "One combat beat at this pace, in ms."
+      },
+      {
+        "path": "stepMs",
+        "label": "Step",
+        "type": "number",
+        "hint": "Wait between steps inside one beat, in ms."
+      },
+      {
+        "path": "lungeMs",
+        "label": "Lunge",
+        "type": "number",
+        "hint": "An attacker's lunge, in ms."
+      },
+      {
+        "path": "impactCapMs",
+        "label": "Impact cap",
+        "type": "number",
+        "hint": "Longest an impact may hold, in ms."
+      },
+      {
+        "path": "reactionMs",
+        "label": "Reaction",
+        "type": "number",
+        "hint": "How long the defender's reaction shows before its numbers update, in ms."
+      },
+      {
+        "path": "stanceLeadMs",
+        "label": "Stance lead",
+        "type": "number",
+        "hint": "Wait after an attacker returns to its stance, before its swing, in ms."
+      }
+    ],
+    "animationPaceTiming": [
+      {
+        "path": "instantStepMs",
+        "label": "Instant step",
+        "type": "number",
+        "hint": "Stagger between events on Instant or Reduced motion, in ms."
+      },
+      {
+        "path": "turnBannerFloorMs",
+        "label": "Turn banner floor",
+        "type": "number",
+        "hint": "Shortest hold for a turn-banner beat, in ms."
+      },
+      {
+        "path": "windupFraction",
+        "label": "Wind-up share",
+        "type": "number",
+        "hint": "Share of a lunge before impact when no clip sets it."
+      },
+      {
+        "path": "castGlyphMs",
+        "label": "Cast glyph",
+        "type": "number",
+        "hint": "Life of a non-attack actor's cast glyph, in ms."
+      },
+      {
+        "path": "watchdogBaseMs",
+        "label": "Watchdog slack",
+        "type": "number",
+        "hint": "Fixed slack added to a timeline's watchdog budget, in ms."
+      },
+      {
+        "path": "fightEndDelayMs",
+        "label": "Fight end delay",
+        "type": "number",
+        "hint": "Pause between the last hit and the spoils screen, in ms."
+      },
+      {
+        "path": "floaterLifeMs",
+        "label": "Number life",
+        "type": "number",
+        "hint": "Life of a damage number at Combat speed 1, in ms."
+      },
+      {
+        "path": "floaterMinLifeMs",
+        "label": "Number min life",
+        "type": "number",
+        "hint": "Shortest life of a damage number at top Combat speed, in ms."
+      },
+      {
+        "path": "floaterInstantMs",
+        "label": "Number life on Instant",
+        "type": "number",
+        "hint": "Life of a damage number on Instant, in ms."
+      },
+      {
+        "path": "floaterFadeFraction",
+        "label": "Number fade share",
+        "type": "number",
+        "hint": "Share of a damage number's life spent fading out."
+      },
+      {
+        "path": "calloutLifeMs",
+        "label": "Callout life",
+        "type": "number",
+        "hint": "Life of a callout word at Combat speed 1, in ms."
+      },
+      {
+        "path": "calloutMinLifeMs",
+        "label": "Callout min life",
+        "type": "number",
+        "hint": "Shortest life of a callout word at top Combat speed, in ms."
+      },
+      {
+        "path": "calloutInstantMs",
+        "label": "Callout life on Instant",
+        "type": "number",
+        "hint": "Life of a callout word on Instant, in ms."
+      },
+      {
+        "path": "spriteActionFps",
+        "label": "Action sprite fps",
+        "type": "number",
+        "hint": "Frames per second of action sprites at Combat speed 1."
+      },
+      {
+        "path": "spriteIdleFps",
+        "label": "Idle sprite fps",
+        "type": "number",
+        "hint": "Frames per second of a looping idle sprite at Combat speed 1."
+      },
+      {
+        "path": "frameHoldMinMs",
+        "label": "Frame hold min",
+        "type": "number",
+        "hint": "Shortest time one sprite frame shows, in ms."
+      },
+      {
+        "path": "frameHoldMaxMs",
+        "label": "Frame hold max",
+        "type": "number",
+        "hint": "Longest time one sprite frame shows, in ms."
+      },
+      {
+        "path": "reaverRunHoldShare",
+        "label": "Reaver run hold share",
+        "type": "number",
+        "hint": "Share of the frame-hold floor each Reaver run image holds."
+      }
+    ],
     "deckList": [
       {
         "path": "",
@@ -1617,6 +1765,215 @@
       ],
       "fixedEntries": true,
       "listValue": "{order}"
+    },
+    {
+      "id": "animationPace",
+      "label": "Animation pace",
+      "file": "content/source/balanceAnimationPace.json",
+      "entries": [
+        {
+          "path": "speeds.slow",
+          "label": "Slow",
+          "fieldSet": "animationPaceSpeed"
+        },
+        {
+          "path": "speeds.normal",
+          "label": "Normal",
+          "fieldSet": "animationPaceSpeed"
+        },
+        {
+          "path": "speeds.fast",
+          "label": "Fast",
+          "fieldSet": "animationPaceSpeed"
+        },
+        {
+          "path": "timing",
+          "label": "Timing",
+          "fieldSet": "animationPaceTiming"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ]
+    },
+    {
+      "id": "haptics",
+      "label": "Haptics",
+      "file": "content/source/balanceHaptics.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Haptics"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "defaultOn",
+          "label": "On by default",
+          "type": "boolean",
+          "hint": "Default of the Haptics setting in Settings, Audio."
+        },
+        {
+          "path": "patterns.cardPlay",
+          "label": "Card play",
+          "type": "list",
+          "itemType": "number",
+          "hint": "Buzz when a card is played: ms, alternating vibrate and pause."
+        },
+        {
+          "path": "patterns.damageTaken",
+          "label": "Damage taken",
+          "type": "list",
+          "itemType": "number",
+          "hint": "Buzz when the player loses HP: ms, alternating vibrate and pause."
+        },
+        {
+          "path": "patterns.turnStart",
+          "label": "Turn start",
+          "type": "list",
+          "itemType": "number",
+          "hint": "Buzz when the player's turn begins: ms, alternating vibrate and pause."
+        },
+        {
+          "path": "patterns.bigHit",
+          "label": "Big hit",
+          "type": "list",
+          "itemType": "number",
+          "hint": "Buzz when an enemy loses 20% or more of its max HP: ms, vibrate and pause."
+        },
+        {
+          "path": "patterns.poiseBreak",
+          "label": "Poise break",
+          "type": "list",
+          "itemType": "number",
+          "hint": "Buzz when an enemy's Poise breaks: ms, alternating vibrate and pause."
+        },
+        {
+          "path": "patterns.victory",
+          "label": "Victory",
+          "type": "list",
+          "itemType": "number",
+          "hint": "Buzz when the run is won: ms, alternating vibrate and pause."
+        },
+        {
+          "path": "batch.gapMs",
+          "label": "Batch gap",
+          "type": "number",
+          "hint": "Pause between buzzes asked for in one tick, in ms."
+        },
+        {
+          "path": "batch.maxMs",
+          "label": "Batch max",
+          "type": "number",
+          "hint": "Longest one joined pattern may grow, in ms."
+        }
+      ]
+    },
+    {
+      "id": "combatFeel",
+      "label": "Combat feel",
+      "file": "content/source/combatFeel.json",
+      "entries": [
+        {
+          "path": "",
+          "label": "Combat feel"
+        }
+      ],
+      "fixedEntries": true,
+      "lockedKeys": [
+        "$note"
+      ],
+      "fields": [
+        {
+          "path": "bigHitShare",
+          "label": "Big hit share",
+          "type": "number",
+          "hint": "Share of max HP that makes a big hit: bigger number and the bigHit haptic."
+        },
+        {
+          "path": "hugeHitShare",
+          "label": "Huge hit share",
+          "type": "number",
+          "hint": "Share of max HP that makes a huge hit: biggest number and the long hit-stop."
+        },
+        {
+          "path": "shakeMaxPx",
+          "label": "Shake max",
+          "type": "number",
+          "hint": "Largest screen shake, in px."
+        },
+        {
+          "path": "shakeFloorPx",
+          "label": "Shake floor",
+          "type": "number",
+          "hint": "Shake of any hit that costs HP but is under the first step, in px."
+        },
+        {
+          "path": "shakeSteps",
+          "label": "Shake steps",
+          "type": "objects",
+          "fields": [
+            {
+              "path": "minShare",
+              "label": "Min share",
+              "type": "number"
+            },
+            {
+              "path": "px",
+              "label": "Shake px",
+              "type": "number"
+            }
+          ],
+          "hint": "A hit takes the largest step whose share of max HP it reaches."
+        },
+        {
+          "path": "shakeStepsHp",
+          "label": "Shake steps by HP",
+          "type": "objects",
+          "fields": [
+            {
+              "path": "minHp",
+              "label": "Min HP",
+              "type": "number"
+            },
+            {
+              "path": "px",
+              "label": "Shake px",
+              "type": "number"
+            }
+          ],
+          "hint": "Used when the target's max HP is unknown: steps by HP lost."
+        },
+        {
+          "path": "hitStop.minHp",
+          "label": "Hit-stop min HP",
+          "type": "number",
+          "hint": "Least HP a hit must cost to hold the figures."
+        },
+        {
+          "path": "hitStop.ms",
+          "label": "Hit-stop",
+          "type": "number",
+          "hint": "How long the figures hold at impact, in ms. 0 turns it off."
+        },
+        {
+          "path": "hitStop.hugeShare",
+          "label": "Hit-stop huge share",
+          "type": "number",
+          "hint": "Share of max HP for the long hit-stop, with no HP floor."
+        },
+        {
+          "path": "hitStop.hugeMs",
+          "label": "Hit-stop huge",
+          "type": "number",
+          "hint": "How long the figures hold on a huge hit, in ms."
+        }
+      ]
     },
     {
       "id": "mechanicsDefense",
