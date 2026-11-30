@@ -70,16 +70,13 @@ export function SetUpgradeCost(
         Math.max(editConfig.costMin, Number(value) || 0),
     );
     const upgrade = UpgradeOf(definition);
+    const charged = editConfig.chargedFields[pool];
     fields
-        .filter(field => pool !== CostPool.sp || definition[field] !== undefined)
+        .filter(field => charged.includes(field) || definition[field] !== undefined)
         .forEach(field =>
         {
             upgrade[field] = amount;
         });
-    if (!fields.some(field => upgrade[field] !== undefined))
-    {
-        upgrade[fields[0]] = amount;
-    }
 }
 
 /** Adds a new effect of op to the upgraded card. */

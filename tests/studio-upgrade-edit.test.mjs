@@ -9,6 +9,8 @@ import { createRegistries, resolveCard } from '../src/model/registries.js';
 import { upgradedDefinition } from '../src/model/cardUpgrade.js';
 import { RefreshSubclassCard, GenerateSubclassCatalog } from '../src/model/subclassCardGenerator.js';
 import { scoring } from '../src/content/generated/scoring.js';
+import { isCostOptOut } from '../src/model/actionCosts.js';
+import * as Profile from '../src/model/gameProfile.js';
 import { MemoryStorage } from './helpers/studioStorage.mjs';
 
 globalThis.localStorage ??= MemoryStorage();
@@ -16,6 +18,7 @@ globalThis.location ??= { search: '' };
 await import('../tools/score-studio/studio/naming.js');
 await import('../tools/score-studio/studio/cardFaceBuild.js');
 const Block = await import('../tools/score-studio/studio/upgradeBlock.js');
+const { ChargedCostReader } = await import('../tools/score-studio/studio/chargedCosts.js');
 const Edit = await import('../tools/score-studio/studio/upgradeEdit.js');
 const AutoText = await import('../tools/score-studio/studio/upgradeAutoText.js');
 
@@ -121,4 +124,23 @@ test('a number edit rewrites the Auto upgrade text, and a typed text is left alo
     Edit.SetUpgradeText(card, Case.typedText);
     AutoText.SetUpgradeNumber(card, index, 'amount', 1);
     assert.equal(card.upgrade.textTemplate, Case.typedText);
+});
+
+test('an upgrade SP on a formula-priced card is what the game charges for the upgraded card', () =>
+{
+    const shipped = contentBundle.cards.find(card =>
+        !isCostOptOut(card) && card.staminaCost === undefined);
+    const card = structuredClone(shipped);
+    Edit.SetUpgradeCost(card, Edit.UpgradeCostPools.sp, Case.upgradeSp);
+    const profile = Profile.resolveGameProfile(Case.profileId);
+    const content = Profile.applyGameProfileToContent({
+        ...contentBundle,
+        cards: contentBundle.cards.map(entry => entry.id === card.id
+            ? card
+            : entry),
+    }, profile);
+    const game = Profile.bindGameProfileRegistries(createRegistries(content), profile);
+    const price = ChargedCostReader(game);
+    assert.equal(price(card.id, true).stamina, Case.upgradeSp, 'the upgraded card charges its SP');
+    assert.notEqual(price(card.id).stamina, Case.upgradeSp, 'the base card keeps its own price');
 });

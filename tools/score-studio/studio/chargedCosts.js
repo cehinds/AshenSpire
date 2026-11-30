@@ -41,7 +41,7 @@ function referenceCombat(registries, reference, classId)
 }
 
 // Each price uses a new hand instance, so an edited card is never read from a cached instance.
-function pricedInHand(combat, cardId)
+function pricedInHand(combat, cardId, upgraded = false)
 {
     const hand = combat.piles.hand;
     pricedCards.count += 1;
@@ -49,6 +49,9 @@ function pricedInHand(combat, cardId)
     hand.push({
         cardId,
         instanceId,
+        ...(upgraded
+            ? { upgraded }
+            : {}),
     });
     try
     {
@@ -301,10 +304,14 @@ export function ChargedCostReader(registries = studioRegistries, reference = Ref
         }
         return combatsByClass.get(classId);
     };
-    return cardId =>
+    return (cardId, upgraded = false) =>
     {
         const classId = ReferenceClassFor(registries.cards.get(cardId), registries, reference);
-        return pricedInHand(combatFor(classId), cardId);
+        return pricedInHand(
+            combatFor(classId),
+            cardId,
+            upgraded,
+        );
     };
 }
 

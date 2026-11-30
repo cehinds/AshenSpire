@@ -10,5 +10,7 @@
   "subclassId": "bloodletter",
   "subclassSeed": "studio-contract",
   "editedAmount": 5,
-  "typedText": "Written by the designer."
+  "typedText": "Written by the designer.",
+  "upgradeSp": 7,
+  "profileId": "default"
 }
