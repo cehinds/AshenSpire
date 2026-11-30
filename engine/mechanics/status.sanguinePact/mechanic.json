@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Sanguine Pact",
-  "description": "Whenever Bleed bursts on an enemy, gain 2 Strength per stack.",
+  "description": "Sanguine Pact gives its holder Strength each time Bleed bursts.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "scanTriggers"
+  },
+  "feature": "sanguinePact",
+  "source": "content/source/features/classBuffs/sanguinePact.json"
 }

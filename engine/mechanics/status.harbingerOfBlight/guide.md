@@ -1,6 +1,4 @@
 # Harbinger of Blight (`status.harbingerOfBlight`)
-Whenever you apply Blight (Crimson or Necrotic) to an enemy, heal 1 HP per stack.
-- Carried by: statuses on any entity.
-- Lives in: `src/content/statuses.js`.
-- Defined in: `content/source/statuses.json`.
-- Portability: legacy (service.json is empty until the behaviour moves to catalog ops).
+Harbinger of Blight heals its holder each time it applies Crimson or Necrotic Blight, by its stacks.
+- Rules: When a status is applied: only for Crimson Blight or Necrotic Blight, then only if it did this, then heal HP equal to its Harbinger of Blight stacks.
+- Edit `content/source/features/classBuffs/harbingerOfBlight.json` (or Score Studio, Game content, Mechanics). This folder is generated.

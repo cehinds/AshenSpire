@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "family": "status",
   "label": "Madness",
-  "description": "At the start of your turn: lose 2 HP per stack, gain 1 Energy per stack, then Madness clears.",
+  "description": "Madness costs its holder HP and gives it Energy at the start of its turn, then clears.",
   "attaches": [
     "status"
   ],
@@ -20,7 +20,9 @@
   },
   "portability": "legacy",
   "legacy": {
-    "file": "src/content/statuses.js",
-    "source": "content/source/statuses.json"
-  }
+    "file": "src/engine/triggers.js",
+    "symbol": "fireOwnerHooks"
+  },
+  "feature": "madness",
+  "source": "content/source/features/classBuffs/madness.json"
 }
