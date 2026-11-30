@@ -199,7 +199,7 @@ async function tryDelete(sectionId, cardId)
     };
 }
 
-test('a source card other content names is not deleted, and the refusal names its users', async () =>
+test('a source card that other content names is not deleted; the refusal names it', async () =>
 {
     for (const used of FIXTURE.usedCards)
     {
