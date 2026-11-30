@@ -72,7 +72,10 @@
     "tests/save-fixtures.test.mjs",
     "src/model/features/featureRunner.js",
     "src/model/features/featureTokens.js",
-    "tests/feature-runner.test.mjs"
+    "tests/feature-runner.test.mjs",
+    "src/engine/handRules.js",
+    "src/engine/counterReturn.js",
+    "src/engine/enemyReactions.js"
   ],
   "formatProtected": [
     "src/model/fixCoreMechanics.js",
