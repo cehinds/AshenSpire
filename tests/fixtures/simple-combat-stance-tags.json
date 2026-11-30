@@ -6,33 +6,96 @@
     "tags": {}
   },
   "maneuversOverride": "maneuversOn",
-  "counterCard": "core.counter",
-  "defendCard": "defend",
-  "skillCard": "warcry",
-  "sweepCard": "core.sweep",
+  "counterPick": {
+    "maneuver": "counter"
+  },
+  "guardPick": {
+    "maneuverRole": "guard"
+  },
+  "skillPick": {
+    "maneuver": "prepared"
+  },
+  "hitPick": {
+    "maneuver": "attack",
+    "withOps": [
+      "damage"
+    ]
+  },
   "heldRows": {
     "$note": "Bonus row each card reads after it is played: its tag, else its triangle stance.",
-    "core.counter": "counter",
-    "core.sweep": "sweep",
-    "warcry": "prepared",
-    "defend": "defend",
-    "strike": "attack",
-    "core.smash": "smash"
+    "rows": [
+      {
+        "pick": {
+          "maneuver": "counter"
+        },
+        "tag": "counter"
+      },
+      {
+        "pick": {
+          "maneuver": "sweep"
+        },
+        "tag": "sweep"
+      },
+      {
+        "pick": {
+          "maneuver": "prepared"
+        },
+        "tag": "prepared"
+      },
+      {
+        "pick": {
+          "maneuverRole": "guard"
+        },
+        "stance": "guard"
+      },
+      {
+        "pick": {
+          "maneuver": "attack",
+          "withOps": [
+            "damage"
+          ]
+        },
+        "stance": "hitter"
+      },
+      {
+        "pick": {
+          "maneuver": "smash"
+        },
+        "stance": "breaker"
+      }
+    ]
   },
   "untaggedRows": {
     "$note": "Without triangle.tags the same cards read their triangle stance row.",
-    "core.counter": "defend",
-    "core.sweep": "attack",
-    "warcry": "skill"
+    "rows": [
+      {
+        "pick": {
+          "maneuver": "counter"
+        },
+        "stance": "guard"
+      },
+      {
+        "pick": {
+          "maneuver": "sweep"
+        },
+        "stance": "hitter"
+      },
+      {
+        "pick": {
+          "maneuver": "prepared"
+        },
+        "stance": "idle"
+      }
+    ]
   },
   "familyCase": {
-    "$note": "A family that also takes skill cards, held in defend.",
+    "$note": "A family that also takes skill cards, held in the guard stance.",
     "defensiveFamily": {
       "members": [
-        "defend",
-        "skill"
+        "guard",
+        "idle"
       ],
-      "held": "defend"
+      "held": "guard"
     }
   },
   "mirroredCarrier": {
@@ -48,16 +111,13 @@
   },
   "receiptBase": 20,
   "liveCounter": {
-    "$note": "Core plays the triangle: core.counter stands in defend with the counter tag, arms, and returns the enemy's attack.",
+    "$note": "Core plays the triangle: the counter card stands in its guard stance with the counter tag, arms, and returns the enemy's attack.",
     "player": {
       "basePrecisionBonus": 1000,
       "energy": 9
     },
-    "handCard": {
-      "instanceId": "cx1",
-      "cardId": "core.counter"
-    },
-    "returnEvent": "damageDealt"
+    "returnEvent": "damageDealt",
+    "handInstanceId": "cx1"
   },
   "breakCase": {
     "$note": "A Sweep that lands on a Counter-tagged Defend row breaks it as Counter; a Smash past Block does not break it as Defend.",
@@ -76,7 +136,9 @@
   },
   "castingGearCase": {
     "$note": "Caster's Stance gear (stanceRating.casting) still adds to a Prepared-tagged triangle row.",
-    "card": "warcry",
+    "pick": {
+      "maneuver": "prepared"
+    },
     "rating": "pr",
     "itemProps": {
       "stanceRating": {
@@ -89,18 +151,25 @@
   },
   "poiseCase": {
     "$note": "Weapon-Poise mitigation reads the Counter tag: a Strike into a Counter-tagged row with 100 Poise and no Block matches the old Counter stance.",
-    "card": "strike",
+    "pick": {
+      "maneuver": "attack",
+      "withOps": [
+        "damage"
+      ]
+    },
     "base": 20,
     "poise": 100
   },
   "preparedCase": {
     "$note": "A Prepared-tagged triangle row is the Prepared stance for spell costs and the Focus discount.",
-    "card": "warcry"
+    "pick": {
+      "maneuver": "prepared"
+    }
   },
   "receiptCase": {
     "$note": "Playback copies a stance receipt's tag and clears it on null.",
     "held": {
-      "maneuver": "defend",
+      "maneuverRole": "guard",
       "camp": "physical",
       "range": "melee",
       "tag": "counter"

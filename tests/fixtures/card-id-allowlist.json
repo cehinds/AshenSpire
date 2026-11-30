@@ -1408,8 +1408,7 @@
     ],
     "tests/counter-attack-tags.test.mjs": [
       "core.strike",
-      "riposte",
-      "strike"
+      "riposte"
     ],
     "tests/counter-badge-end-turn.test.mjs": [
       "core.counter"

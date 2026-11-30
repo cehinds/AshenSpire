@@ -607,7 +607,7 @@
         ],
         "allowlistCeiling": {
           "files": 673,
-          "ids": 2903
+          "ids": 2902
         }
       }
     },
@@ -21414,10 +21414,10 @@
       "$note": "The stance UI under Core's stance triangle (docs/design/SIMPLE-COMBAT-PLAN.md, New stance rules):",
       "on": true,
       "tests": {
-        "triangle: ${cardId} shows ${expected.label}": true,
-        "maneuvers: ${cardId} keeps its ${action} banner": true,
-        "maneuvers: ${cardId} keeps its ${subtype} type line": true,
-        "triangle: ${cardId} aimed at the enemy reads ${expected.matchup}": true,
+        "triangle: ${expected.name} shows ${expected.label}": true,
+        "maneuvers: ${row.name} keeps its ${row.action} banner": true,
+        "maneuvers: ${row.name} keeps its ${row.subtype} type line": true,
+        "triangle: ${expected.name} aimed at the enemy reads ${expected.matchup}": true,
         "maneuvers: the aura keeps the old matchup table": true,
         "triangle: the player glyph shows the held stance and tag": true,
         "triangle: a spell attack intent reads as its triangle stance": true,

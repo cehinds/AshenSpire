@@ -8,11 +8,33 @@ import { profileDamageReceipt } from '../src/engine/gameProfileCombat.js';
 import { ApplyMatchupStacks } from '../src/engine/matchupStacks.js';
 import { ApplyBlockMatchupStacks } from '../src/engine/actions.js';
 import { SimpleCombatRegistries, SimpleCombatFight } from './helpers/simple-combat.mjs';
+import { PickCardId } from './helpers/card-picks.mjs';
+import {
+  StanceCast,
+  CastPick,
+  CastStance,
+  CastPairKey,
+} from './helpers/triangle-stances.mjs';
 
 const PROBE = JSON.parse(
   readFileSync(new URL('./fixtures/simple-combat-matchup-outcomes.json', import.meta.url), 'utf8'),
 );
 const HIT = PROBE.hit;
+
+// Fixture outcome tables keyed "role>role", rekeyed to the fight's "stance>stance" pairs.
+function castOutcomes(cast, outcomes)
+{
+  return Object.fromEntries(Object.entries(outcomes).map(([table, pairs]) =>
+  {
+    const rekeyed = Object.entries(pairs).map(([pair, value]) => [CastPairKey(cast, pair), value]);
+    return [table, Object.fromEntries(rekeyed)];
+  }));
+}
+
+function coreFight()
+{
+  return SimpleCombatFight(SimpleCombatRegistries());
+}
 
 function withOutcomes(fight, outcomes)
 {
@@ -35,18 +57,19 @@ function withOutcomes(fight, outcomes)
   };
 }
 
-function strikeInto(fight, defending)
+// A basic hit into a target holding the stance its fixture role names.
+function hitInto(fight, defendingRole)
 {
   const target = {
     ...fight.enemies[0],
     block: 0,
     combatStance: {
-      maneuver: defending,
+      maneuver: CastStance(StanceCast(fight), defendingRole),
       camp: 'physical',
       range: 'melee',
     },
   };
-  const card = { ...fight.registries.cards.get(HIT.card) };
+  const card = { ...fight.registries.cards.get(PickCardId(fight.registries, HIT.pick)) };
   return profileDamageReceipt(fight, fight.player, target, HIT.base, card);
 }
 
@@ -60,34 +83,37 @@ test('outcomes: every pair resolves to its bonus, its penalty or nothing', () =>
 
 test('outcomes: a flat winner bonus adds to the hit', () =>
 {
-  const fight = SimpleCombatFight(SimpleCombatRegistries());
-  const { outcomes, defending, addsOverPlain } = HIT.flatCase;
+  const fight = coreFight();
+  const { defending, addsOverPlain } = HIT.flatCase;
+  const outcomes = castOutcomes(StanceCast(fight), HIT.flatCase.outcomes);
   // The same flat outcome at 0 is the plain hit with no matchup change.
   const zeroAmounts = Object.fromEntries(Object.keys(outcomes.bonusAmount).map(key => [key, 0]));
   const zero = {
     ...outcomes,
     bonusAmount: zeroAmounts,
   };
-  const plain = strikeInto(withOutcomes(fight, zero), defending).amount;
-  const shaped = strikeInto(withOutcomes(fight, outcomes), defending).amount;
+  const plain = hitInto(withOutcomes(fight, zero), defending).amount;
+  const shaped = hitInto(withOutcomes(fight, outcomes), defending).amount;
   assert.equal(shaped, plain + addsOverPlain);
 });
 
 test('outcomes: a loser penalty multiplier cuts the losing hit', () =>
 {
-  const fight = SimpleCombatFight(SimpleCombatRegistries());
-  const { outcomes, defending, share } = HIT.penaltyCase;
-  const plain = strikeInto(withOutcomes(fight, {}), defending).amount;
-  const cut = strikeInto(withOutcomes(fight, outcomes), defending).amount;
+  const fight = coreFight();
+  const { defending, share } = HIT.penaltyCase;
+  const outcomes = castOutcomes(StanceCast(fight), HIT.penaltyCase.outcomes);
+  const plain = hitInto(withOutcomes(fight, {}), defending).amount;
+  const cut = hitInto(withOutcomes(fight, outcomes), defending).amount;
   assert.equal(cut, Math.floor(plain * share));
 });
 
 test('outcomes: a stacks bonus rides the receipt and lands on the winner', () =>
 {
-  const fight = SimpleCombatFight(SimpleCombatRegistries());
-  const { outcomes, defending, status, stacks } = HIT.stacksCase;
+  const fight = coreFight();
+  const { defending, status, stacks } = HIT.stacksCase;
+  const outcomes = castOutcomes(StanceCast(fight), HIT.stacksCase.outcomes);
   const shaped = withOutcomes(fight, outcomes);
-  const receipt = strikeInto(shaped, defending);
+  const receipt = hitInto(shaped, defending);
   assert.deepEqual(receipt.matchupStacks, { status, amount: stacks });
   const before = fight.player.statuses?.[status]?.stacks || 0;
   ApplyMatchupStacks(shaped, fight.player, receipt.matchupStacks);
@@ -122,8 +148,11 @@ test('outcomes: against several stances the win counts first, in any order', () 
 test('outcomes: a Block stacks bonus lands once per play across its Block effects', () =>
 {
   const probe = PROBE.blockPlayCase;
-  const fight = withOutcomes(SimpleCombatFight(SimpleCombatRegistries()), probe.outcomes);
-  const card = { ...fight.registries.cards.get(probe.card) };
+  const core = coreFight();
+  const cast = StanceCast(core);
+  const fight = withOutcomes(core, castOutcomes(cast, probe.outcomes));
+  const cardId = PickCardId(fight.registries, CastPick(cast, probe.pick));
+  const card = { ...fight.registries.cards.get(cardId) };
   const group = {};
   const before = fight.player.statuses?.[probe.status]?.stacks || 0;
   for (let effectIndex = 0; effectIndex < 2; effectIndex += 1)

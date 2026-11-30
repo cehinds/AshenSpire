@@ -1,36 +1,73 @@
 {
   "$note": "Card faces and intents under Core's stance triangle, and the same cards with the old maneuvers back on.",
   "triangleSigils": {
-    "core.counter": {
-      "action": "defense",
-      "label": "Defend",
-      "tag": "counter",
-      "subtype": "Defend \u00b7 Counter"
-    },
-    "core.sweep": {
-      "action": "attack",
-      "label": "Attack",
-      "tag": "sweep",
-      "subtype": "Attack \u00b7 Sweep"
-    },
-    "warcry": {
-      "action": "skill",
-      "label": "Skill",
-      "tag": null,
-      "subtype": "Skill"
-    },
-    "base.draw": {
-      "action": "skill",
-      "label": "Skill",
-      "tag": null,
-      "subtype": "Skill"
-    }
+    "rows": [
+      {
+        "name": "the counter card",
+        "pick": {
+          "maneuver": "counter"
+        },
+        "action": "defense",
+        "label": "Defend",
+        "tag": "counter",
+        "subtype": "Defend · Counter"
+      },
+      {
+        "name": "the sweep card",
+        "pick": {
+          "maneuver": "sweep"
+        },
+        "action": "attack",
+        "label": "Attack",
+        "tag": "sweep",
+        "subtype": "Attack · Sweep"
+      },
+      {
+        "name": "the prepared card",
+        "pick": {
+          "maneuver": "prepared"
+        },
+        "action": "skill",
+        "label": "Skill",
+        "tag": null,
+        "subtype": "Skill"
+      }
+    ]
   },
   "maneuverSigils": {
-    "core.counter": "counter",
-    "core.sweep": "sweep",
-    "core.strike": "attack",
-    "core.defend": "defense"
+    "rows": [
+      {
+        "name": "the counter card",
+        "pick": {
+          "maneuver": "counter"
+        },
+        "action": "counter"
+      },
+      {
+        "name": "the sweep card",
+        "pick": {
+          "maneuver": "sweep"
+        },
+        "action": "sweep"
+      },
+      {
+        "name": "the basic hit",
+        "pick": {
+          "maneuver": "attack",
+          "withOps": [
+            "damage"
+          ]
+        },
+        "action": "attack"
+      },
+      {
+        "name": "the guard card",
+        "pick": {
+          "maneuverRole": "guard"
+        },
+        "action": "defense"
+      }
+    ]
   },
   "spellIntent": {
     "enemyId": "graveWisp",
@@ -41,35 +78,66 @@
     "maneuversIcon": "cast"
   },
   "maneuverSubtypes": {
-    "core.counter": "Counter",
-    "core.sweep": "Sweep"
+    "rows": [
+      {
+        "name": "the counter card",
+        "pick": {
+          "maneuver": "counter"
+        },
+        "subtype": "Counter"
+      },
+      {
+        "name": "the sweep card",
+        "pick": {
+          "maneuver": "sweep"
+        },
+        "subtype": "Sweep"
+      }
+    ]
   },
   "matchups": {
     "$note": "A card aimed at the fixture fight's first enemy, which holds the stance its intent telegraphs (attack).",
-    "core.defend": {
-      "matchup": "advantage",
-      "multiplier": 1.25
-    },
-    "core.strike": {
-      "matchup": "neutral",
-      "multiplier": 1
-    },
-    "base.draw": {
-      "matchup": "neutral",
-      "multiplier": 1
-    }
+    "rows": [
+      {
+        "name": "the guard card",
+        "pick": {
+          "maneuverRole": "guard"
+        },
+        "matchup": "advantage",
+        "multiplier": 1.25
+      },
+      {
+        "name": "the basic hit",
+        "pick": {
+          "maneuver": "attack",
+          "withOps": [
+            "damage"
+          ]
+        },
+        "matchup": "neutral",
+        "multiplier": 1
+      },
+      {
+        "name": "the prepared card",
+        "pick": {
+          "maneuver": "prepared"
+        },
+        "matchup": "neutral",
+        "multiplier": 1
+      }
+    ]
   },
   "playerGlyph": {
     "$note": "The held row the player's glyph and its tip read under the triangle.",
     "row": {
-      "maneuver": "defend",
+      "maneuverRole": "guard",
       "tag": "counter"
     },
     "icons": [
       "defense",
       "counter"
     ],
-    "words": "Defend \u00b7 Counter",
+    "words": "Defend · Counter",
     "benefit": "counter"
   },
   "intentReadable": {

@@ -51,13 +51,13 @@
         {
           "path": "triangle.defensiveFamily.members",
           "value": [
-            "defend",
+            "smash",
             "counter"
           ]
         },
         {
           "path": "triangle.defensiveFamily.held",
-          "value": "defend"
+          "value": "smash"
         }
       ],
       "removed": [
@@ -71,10 +71,10 @@
         "          },",
         "          \"defensiveFamily\": {",
         "            \"members\": [",
-        "              \"defend\",",
+        "              \"smash\",",
         "              \"counter\"",
         "            ],",
-        "            \"held\": \"defend\"",
+        "            \"held\": \"smash\"",
         "          }",
         "        }"
       ]

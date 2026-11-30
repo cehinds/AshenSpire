@@ -26,18 +26,14 @@ import {
 import { StanceBenefitTip } from '../src/ui/models/StanceBenefitModel.js';
 import { SimpleCombatRegistries, SimpleCombatFight } from './helpers/simple-combat.mjs';
 import { CORE_MANEUVERS_ON_AUTHOR } from './helpers/maneuvers-on.mjs';
+import { PickCardId } from './helpers/card-picks.mjs';
+import { StanceCast, CastPick, CastStance } from './helpers/triangle-stances.mjs';
 
 const CASES = JSON.parse(
   readFileSync(new URL('./fixtures/triangle-stance-ui.json', import.meta.url), 'utf8'),
 );
-const NOTE_KEY = '$note';
 const TAG_ICON_CLASS = 'card-tag-icon';
 const TAG_ATTRIBUTE = 'data-stance-tag';
-
-function rows(table)
-{
-  return Object.entries(table).filter(([id]) => id !== NOTE_KEY);
-}
 
 function maneuversRegistries()
 {
@@ -74,11 +70,19 @@ function spellIntent(registries)
 
 const TRIANGLE = SimpleCombatRegistries();
 const MANEUVERS = maneuversRegistries();
+const CAST = StanceCast(TRIANGLE);
 
-for (const [cardId, expected] of rows(CASES.triangleSigils))
+// The id of the Core card that fits a fixture row's pick; role picks read Core's triangle.
+function pickedId(registries, row)
 {
-  test(`triangle: ${cardId} shows ${expected.label}`, () =>
+  return PickCardId(registries, CastPick(CAST, row.pick));
+}
+
+for (const expected of CASES.triangleSigils.rows)
+{
+  test(`triangle: ${expected.name} shows ${expected.label}`, () =>
   {
+    const cardId = pickedId(TRIANGLE, expected);
     const sigils = sigilsOf(TRIANGLE, cardId);
     assert.equal(sigils.action, expected.action);
     assert.equal(sigils.stanceLabel, expected.label);
@@ -90,31 +94,33 @@ for (const [cardId, expected] of rows(CASES.triangleSigils))
   });
 }
 
-for (const [cardId, action] of rows(CASES.maneuverSigils))
+for (const row of CASES.maneuverSigils.rows)
 {
-  test(`maneuvers: ${cardId} keeps its ${action} banner`, () =>
+  test(`maneuvers: ${row.name} keeps its ${row.action} banner`, () =>
   {
-    const sigils = sigilsOf(MANEUVERS, cardId);
-    assert.equal(sigils.action, action);
+    const sigils = sigilsOf(MANEUVERS, pickedId(MANEUVERS, row));
+    assert.equal(sigils.action, row.action);
     assert.equal(sigils.stanceLabel, undefined);
     assert.ok(!cardSigilsHtml(sigils).includes(TAG_ATTRIBUTE));
   });
 }
 
-for (const [cardId, subtype] of rows(CASES.maneuverSubtypes))
+for (const row of CASES.maneuverSubtypes.rows)
 {
-  test(`maneuvers: ${cardId} keeps its ${subtype} type line`, () =>
+  test(`maneuvers: ${row.name} keeps its ${row.subtype} type line`, () =>
   {
-    assert.equal(playingCardModel(MANEUVERS, { cardId }).type.subtype, subtype);
+    const cardId = pickedId(MANEUVERS, row);
+    assert.equal(playingCardModel(MANEUVERS, { cardId }).type.subtype, row.subtype);
   });
 }
 
-for (const [cardId, expected] of rows(CASES.matchups))
+for (const expected of CASES.matchups.rows)
 {
-  test(`triangle: ${cardId} aimed at the enemy reads ${expected.matchup}`, () =>
+  test(`triangle: ${expected.name} aimed at the enemy reads ${expected.matchup}`, () =>
   {
     const fight = SimpleCombatFight(TRIANGLE);
-    const shown = TriangleHudMatchup(fight, TRIANGLE.cards.get(cardId), fight.enemies[0]);
+    const card = TRIANGLE.cards.get(pickedId(TRIANGLE, expected));
+    const shown = TriangleHudMatchup(fight, card, fight.enemies[0]);
     assert.equal(shown.matchup, expected.matchup);
     assert.equal(shown.effect.multiplier, expected.multiplier);
   });
@@ -123,13 +129,18 @@ for (const [cardId, expected] of rows(CASES.matchups))
 test('maneuvers: the aura keeps the old matchup table', () =>
 {
   const fight = SimpleCombatFight(MANEUVERS);
-  const card = MANEUVERS.cards.get(rows(CASES.matchups)[0][0]);
+  const card = MANEUVERS.cards.get(pickedId(MANEUVERS, CASES.matchups.rows[0]));
   assert.equal(TriangleHudMatchup(fight, card, fight.enemies[0]), null);
 });
 
 test('triangle: the player glyph shows the held stance and tag', () =>
 {
-  const { row, icons, words, benefit } = CASES.playerGlyph;
+  const { icons, words, benefit } = CASES.playerGlyph;
+  const { maneuverRole, ...tagged } = CASES.playerGlyph.row;
+  const row = {
+    ...tagged,
+    maneuver: CastStance(CAST, maneuverRole),
+  };
   const look = PlayerActionLook({ held: row, subject: TRIANGLE });
   assert.deepEqual(PlayerActionShownIcons(look), icons);
   assert.equal(PlayerActionWords(look), words);
