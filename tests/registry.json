@@ -7655,6 +7655,18 @@
         "a single load is shown": true
       }
     },
+    "tests/content-editor-map-parity.test.mjs": {
+      "category": "content",
+      "$note": "Every map field in contentEditor.json without the newer map options draws as it did before them.",
+      "on": true,
+      "tests": {
+        "the baseline covers every map field that uses none of the newer options": false,
+        "each plain map field draws the same tree as before the newer options": true
+      },
+      "reasons": {
+        "the baseline covers every map field that uses none of the newer options": "Off by owner rule: one smoke test per new file stays on."
+      }
+    },
     "tests/content-editor-mechanics.test.mjs": {
       "category": "content",
       "$note": "Score Studio's Mechanics sections: the feature field builders, the panels' pure helpers and the",
@@ -7847,6 +7859,22 @@
       "tests": {
         "calls are read with their tokens; spreads and variables mark the call open": true,
         "the real source tree yields usage for ids in uiStrings.csv": true
+      }
+    },
+    "tests/content-editor-studio-words.test.mjs": {
+      "category": "content",
+      "$note": "The Studio words section: map fields that skip `$note`, draw nested groups and save one word.",
+      "on": true,
+      "tests": {
+        "skipKeys leaves $note out of the drawn words and keeps it when a word is saved": false,
+        "a nested group draws as a sub-map with its own note as the hint": false,
+        "editing one word saves the area byte for byte apart from that value": true,
+        "a fixed folder section offers neither Where used nor Delete for an area file": false
+      },
+      "reasons": {
+        "skipKeys leaves $note out of the drawn words and keeps it when a word is saved": "Off by owner rule: one smoke test per new file stays on.",
+        "a nested group draws as a sub-map with its own note as the hint": "Off by owner rule: one smoke test per new file stays on.",
+        "a fixed folder section offers neither Where used nor Delete for an area file": "Off by owner rule: one smoke test per new file stays on."
       }
     },
     "tests/content-editor-templates.test.mjs": {
