@@ -52,6 +52,7 @@ const PERMANENT_MIGRATIONS = [
   'smash-stance-rule',
   'settings-regroup',
   'owner-defaults-review',
+  'ui-components-style',
 ];
 const permanentMigratedIds = () => new Set(PERMANENT_MIGRATIONS.flatMap(frozenMigrationIds));
 
@@ -82,6 +83,7 @@ const ALLOWED = [
   ['src/ui/models/CombatantInspectorSections.js', 'Stamina', 'a resource noun in a stat table or cost label; no canonical row owns the word, and no row text is repainted here'],
   ['src/ui/models/CombatantInspectorSections.js', 'Mana', 'a resource noun in a stat table or cost label; no canonical row owns the word, and no row text is repainted here'],
   ['src/ui/models/ConfirmationReviewModel.js', 'Confirm', 'a list of banned generic words a review head must not use; not shown copy'],
+  ['src/ui/models/WireframeChoiceModel.js', 'Short', 'a wireframe length option (short or long), not the smith.mount.short rows ("Short {n} Smithing Stone.")'],
   ['src/ui/models/ProgressionInspectionModel.js', 'Stamina', 'a resource noun in a stat table or cost label; no canonical row owns the word, and no row text is repainted here'],
   ['src/ui/models/ProgressionInspectionModel.js', 'Mana', 'a resource noun in a stat table or cost label; no canonical row owns the word, and no row text is repainted here'],
   ['src/ui/screens/combat.js', 'Confirm', 'a sentence that merely starts with the word ("Confirm <thing>"), not the common.confirm row'],

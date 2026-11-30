@@ -244,7 +244,7 @@ export function mountSmithUpgradeModal(host, initialModel, {
         id: 'smithUpgrade',
         title: t('smith.upgrade.title', { name: selected.name }),
         message: `Tier ${selected.currentLevel} becomes tier ${selected.nextLevel}. This spends the shown Stone cost${model.properties.staysAtShrine ? '; ' : ' '}${model.properties.decisionConsequence}.`,
-        consequence: 'PERMANENT FOR THIS RUN',
+        consequence: t('smith.review.permanent'),
         detailsNode: () => confirmationNode(selected),
         confirmLabel: t('smith.upgrade.confirm', { cost: selected.cost }) + (p.cinderCost > 0 ? ` · ${t('blacksmith.modal.cinders', { cinders: p.cinderCost })}` : ''),
         // W2: the way out is Back (bottom-left), the same word every review wears.

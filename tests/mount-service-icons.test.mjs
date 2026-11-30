@@ -3,7 +3,7 @@ import { createRegistries } from '../src/model/registries.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { withKitDom } from './helpers/dom.mjs';
-import { mountMountServiceModal } from '../src/ui/components/mountServiceModal.js';
+import { MountMountServiceModal } from '../src/ui/components/mountServiceModal.js';
 import { renderEquipmentSetCell } from '../src/ui/components/armouryComponents.js';
 import { equipmentSetCellModel } from '../src/ui/models/ArmouryModels.js';
 import { mountServiceModel } from '../src/ui/models/MountServiceModel.js';
@@ -17,7 +17,7 @@ for (const service of ['extract', 'install']) {
     }))};
     const original=JSON.stringify(plan);
     const host=document.createElement('main');document.body.append(host);
-    const modal=mountMountServiceModal(host,mountServiceModel(registries,plan),{
+    const modal=MountMountServiceModal(host,mountServiceModel(registries,plan),{
       registries,meta:{settings:{}},onSelectItem(){},onSelectMount(){},onSelectCard(){},onBack(){},onConfirm(){},
     });
     for(const [itemRef,icon,label] of [['armament/axe','attack','worn'],['armament/bow','block','carried']]){
@@ -73,7 +73,7 @@ for (const service of ['extract', 'install']) for (const affordable of [true, fa
     const original = JSON.stringify({ plan, selection });
     const host = document.createElement('main'); document.body.append(host);
     const committed = [];
-    const modal = mountMountServiceModal(host, mountServiceModel(registries, plan, selection), {
+    const modal = MountMountServiceModal(host, mountServiceModel(registries, plan, selection), {
       registries, meta: { settings: {} }, onSelectItem() {}, onSelectMount() {}, onSelectCard() {}, onBack() {},
       onConfirm: value => committed.push(value),
     });

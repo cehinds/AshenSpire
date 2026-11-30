@@ -3965,9 +3965,6 @@
     "arrangeMerchantOffer",
     "merchantThumbnail"
   ],
-  "src/ui/components/mountServiceModal.js": [
-    "mountMountServiceModal"
-  ],
   "src/ui/components/offlinePlay.js": [
     "openOfflinePlay"
   ],

@@ -6,7 +6,7 @@
 import { extractionPlan, installPlan, commitExtraction, commitInstall } from '../../model/cardExtraction.js';
 import { mountServiceModel } from '../models/MountServiceModel.js';
 import { shopSentence } from '../../model/shopKinds.js';
-import { mountMountServiceModal } from '../components/mountServiceModal.js';
+import { MountMountServiceModal } from '../components/mountServiceModal.js';
 
 /**
  * How the screen decides whether to show a service at all. A service the
@@ -54,7 +54,7 @@ export function openMountService(host, {
     }) : null;
     return view;
   };
-  const modal = mountMountServiceModal(host, model(), {
+  const modal = MountMountServiceModal(host, model(), {
     registries,
     meta,
     returnFocusElement,
