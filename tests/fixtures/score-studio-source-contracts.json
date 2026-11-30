@@ -1,5 +1,5 @@
 {
-  "$note": "Source-text pins on Score Studio's composition root. Each pattern is checked across studio.js and every module in tools/score-studio/studio/studioModules.json, file by file, or only inside the named function when inFunction is set (that function must be declared in exactly one file). With inModules, only those studio/ module files are checked, helpers included. count is the exact number of matches (0 means never), min the least; flags add to the always-on g flag.",
+  "$note": "tableContracts pin one row of a Studio JSON table: file (relative to tools/score-studio) holds a list at rows; exactly one row matches every where field, and its field must equal equals. Source-text pins on Score Studio's composition root. Each pattern is checked across studio.js and every module in tools/score-studio/studio/studioModules.json, file by file, or only inside the named function when inFunction is set (that function must be declared in exactly one file). With inModules, only those studio/ module files are checked, helpers included. count is the exact number of matches (0 means never), min the least; flags add to the always-on g flag.",
   "contracts": [
     {
       "id": "revert-stores-draft",
@@ -80,13 +80,32 @@
     },
     {
       "id": "art-picker-selects-through-setter",
-      "pattern": "getElementById\\(ART_PREVIEW_SELECT_ID\\)\\.addEventListener\\(CHANGE_EVENT[\\s\\S]{0,200}SelectStudio(Item|Card)\\(event\\.target\\.value",
-      "min": 1,
+      "inFunction": "pickArtPreview",
+      "pattern": "SelectStudio(Item|Card)\\(event\\.target\\.value",
+      "min": 2,
       "why": "The Design picker selects through the setter."
     },
     {
+      "id": "art-picker-bound-by-its-id",
+      "inModules": [
+        "artLayerEdits.js"
+      ],
+      "pattern": "preview:\\s*ART_PREVIEW_SELECT_ID,[\\s\\S]{0,200}BindControls\\(\\s*layerTable\\.bindings,\\s*LayerActions",
+      "min": 1,
+      "why": "The Design picker's binding resolves the picker's own id."
+    },
+    {
+      "id": "art-picker-action-is-the-setter-path",
+      "inModules": [
+        "artLayerEdits.js"
+      ],
+      "pattern": "pickPreview: pickArtPreview,",
+      "count": 1,
+      "why": "The Design picker's binding runs pickArtPreview, which selects through the setter."
+    },
+    {
       "id": "art-target-shows-gallery",
-      "pattern": "data-art-target[\\s\\S]{0,300}ShowGallery\\(kind\\)",
+      "pattern": "dataset\\.artTarget[\\s\\S]{0,300}ShowGallery\\(kind\\)",
       "min": 1,
       "why": "The Design target routes through the gallery tabs."
     },
@@ -197,6 +216,20 @@
       "pattern": "deriveFaceFromDef:\\s*def\\s*=>\\s*WithRebalancePreviewRegistry\\(\\(\\)\\s*=>\\s*CardDefToFace\\(Clone\\(def\\),\\s*state\\.scoring\\)\\)",
       "min": 1,
       "why": "Rebalance derives faces from detached cards without leaking preview cache changes."
+    }
+  ],
+  "tableContracts": [
+    {
+      "id": "art-picker-change-runs-pick-preview",
+      "file": "studio/artLayerEdits.json",
+      "rows": "bindings",
+      "where": {
+        "idPath": "artTab.preview",
+        "event": "change"
+      },
+      "field": "action",
+      "equals": "pickPreview",
+      "why": "The Design picker's change runs pickPreview, which selects through the setter."
     }
   ]
 }

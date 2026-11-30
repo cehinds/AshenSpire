@@ -83,6 +83,8 @@ import { InitCardTemplatesUi } from '../cardTemplatesUi.js';
 import { RegisterStudioSaveFile } from '../studioSave.js';
 import { InitStudioSaveUi } from '../studioSaveUi.js';
 import { fitCardFace } from '../../../src/ui/components/card.js';
+import { DomEvent } from './kit/dom.js';
+import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 
 const ALL_DECKS_ID = 'all';
 const DECKS_VIEW = 'decks';
@@ -90,8 +92,6 @@ const EDITOR_PANEL = 'editor';
 const DECK_SELECT_SELECTOR = '[data-deck-select]';
 const OPEN_FILTER_DIALOGS_SELECTOR = '#card-filters-modal[open], #item-filters-modal[open]';
 const GRID_CARDS_SELECTOR = '#cards-grid .card';
-const TAB_SELECTOR_TEMPLATE = '.studio-tab[data-tab="{tab}"]';
-const TAB_TOKEN = '{tab}';
 const CARDS_TAB = 'cards';
 const ITEMS_TAB = 'items';
 const PaneView = Object.freeze({
@@ -107,11 +107,10 @@ const FieldId = Object.freeze({
     openDecks: 'btn-open-decks',
     itemDecks: 'btn-custom-decks-items',
 });
-const CLICK_EVENT = 'click';
 
 function showTab(tab)
 {
-    document.querySelector(TAB_SELECTOR_TEMPLATE.replace(TAB_TOKEN, tab)).click();
+    document.querySelector(FillConfigTemplate(DomSelectors.workspaceTab, { tab })).click();
 }
 
 function focusDeckSelect()
@@ -312,12 +311,12 @@ function initEditorDock()
 
 function wireDeckButtons()
 {
-    document.getElementById(FieldId.openDecks).addEventListener(CLICK_EVENT, () =>
+    document.getElementById(FieldId.openDecks).addEventListener(DomEvent.Click, () =>
     {
         SetCustomizationView(DECKS_VIEW);
         StudioUi.deckListPanelUi?.refresh();
     });
-    document.getElementById(FieldId.itemDecks)?.addEventListener(CLICK_EVENT, () =>
+    document.getElementById(FieldId.itemDecks)?.addEventListener(DomEvent.Click, () =>
     {
         StudioUi.studioToolsUi.openDecksModal();
     });

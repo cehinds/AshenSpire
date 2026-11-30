@@ -6,6 +6,7 @@ import { GetFilteredCards } from './cardGallery.js';
 import { StudioText } from '../studioText.js';
 import { GalleryKind } from '../workingContext.js';
 import { IsTextEntry } from './shortcuts.js';
+import { DomEvent, KeyName } from './kit/dom.js';
 
 const MENU_CLASS = 'studio-menu';
 const MENU_SELECTOR = `.${MENU_CLASS}`;
@@ -19,31 +20,19 @@ const BUTTON_TAG = 'button';
 const BUTTON_TYPE = 'button';
 const ARIA_EXPANDED = 'aria-expanded';
 const ARIA_CONTROLS = 'aria-controls';
-const CLICK_EVENT = 'click';
-const KEYDOWN_EVENT = 'keydown';
-const FOCUSIN_EVENT = 'focusin';
-const Key = Object.freeze({
-    down: 'ArrowDown',
-    up: 'ArrowUp',
-    left: 'ArrowLeft',
-    right: 'ArrowRight',
-    home: 'Home',
-    end: 'End',
-    escape: 'Escape',
-});
 const VERTICAL_KEYS = Object.freeze([
-    Key.down,
-    Key.up,
+    KeyName.ArrowDown,
+    KeyName.ArrowUp,
 ]);
 const HORIZONTAL_KEYS = Object.freeze([
-    Key.left,
-    Key.right,
+    KeyName.ArrowLeft,
+    KeyName.ArrowRight,
 ]);
 const PANEL_WALK_KEYS = Object.freeze([
-    Key.down,
-    Key.up,
-    Key.home,
-    Key.end,
+    KeyName.ArrowDown,
+    KeyName.ArrowUp,
+    KeyName.Home,
+    KeyName.End,
 ]);
 const commandStates = menuTable.commandStates;
 
@@ -80,7 +69,7 @@ function neighbourHeading(button, key)
 {
     const headings = menubarHeadings();
     const index = headings.indexOf(button);
-    const step = key === Key.right
+    const step = key === KeyName.ArrowRight
         ? 1
         : headings.length - 1;
     return headings[(index + step) % headings.length];
@@ -108,7 +97,7 @@ function onHeadingKey(event, parts)
             parts.open();
         }
         const nodes = parts.focusable();
-        const target = event.key === Key.up
+        const target = event.key === KeyName.ArrowUp
             ? nodes.at(-1)
             : nodes[0];
         target?.focus();
@@ -124,15 +113,15 @@ function onHeadingKey(event, parts)
 
 function walkTarget(nodes, key)
 {
-    if (key === Key.home)
+    if (key === KeyName.Home)
     {
         return nodes[0];
     }
-    if (key === Key.end)
+    if (key === KeyName.End)
     {
         return nodes.at(-1);
     }
-    const step = key === Key.up
+    const step = key === KeyName.ArrowUp
         ? -1
         : 1;
     const index = nodes.indexOf(document.activeElement);
@@ -152,7 +141,7 @@ function onPanelKey(event, parts)
         return;
     }
     const menubarMenu = isMenubarMenu(parts.menu);
-    if (event.key === Key.escape)
+    if (event.key === KeyName.Escape)
     {
         stopKey(event);
         closeAndFocusHeading(parts);
@@ -161,7 +150,7 @@ function onPanelKey(event, parts)
     {
         return;
     }
-    else if (event.key === Key.left && !menubarMenu)
+    else if (event.key === KeyName.ArrowLeft && !menubarMenu)
     {
         stopKey(event);
         closeAndFocusHeading(parts);
@@ -210,10 +199,10 @@ function wireMenu(menu)
             parts.focusable()[0]?.focus();
         }
     };
-    parts.button.addEventListener(CLICK_EVENT, parts.open);
-    parts.button.addEventListener(KEYDOWN_EVENT, event => onHeadingKey(event, parts));
-    parts.panel.addEventListener(CLICK_EVENT, onPanelClick);
-    parts.panel.addEventListener(KEYDOWN_EVENT, event => onPanelKey(event, parts));
+    parts.button.addEventListener(DomEvent.Click, parts.open);
+    parts.button.addEventListener(DomEvent.KeyDown, event => onHeadingKey(event, parts));
+    parts.panel.addEventListener(DomEvent.Click, onPanelClick);
+    parts.panel.addEventListener(DomEvent.KeyDown, event => onPanelKey(event, parts));
 }
 
 function closeMenusOutside(event)
@@ -337,6 +326,6 @@ export function RefreshCommandStates()
 export function Wire()
 {
     document.querySelectorAll(MENU_SELECTOR).forEach(wireMenu);
-    document.addEventListener(CLICK_EVENT, closeMenusOutside);
-    document.addEventListener(FOCUSIN_EVENT, closeMenusOutside);
+    document.addEventListener(DomEvent.Click, closeMenusOutside);
+    document.addEventListener(DomEvent.FocusIn, closeMenusOutside);
 }
