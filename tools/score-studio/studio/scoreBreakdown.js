@@ -6,6 +6,7 @@ import {
     RankName,
     RankOf,
 } from '../../../src/model/combatPower.js';
+import { WithScoringLayers } from '../../../src/model/scoringLayers.js';
 import { state } from './studioState.js';
 import {
     Capitalise,
@@ -155,10 +156,11 @@ const FEATURE_TOTAL_CLASS = 'feature-total';
 
 function rarityDiscount(rarity, scoringRef = state.scoring)
 {
-    // Same lookup as CombatPower: rarity.discount wins over items.rarityDiscount.
+    // Same lookup as CombatPower, layers included: rarity.discount wins over items.rarityDiscount.
+    const layered = WithScoringLayers(scoringRef);
     const discounts = {
-        ...(scoringRef.items?.rarityDiscount || {}),
-        ...(scoringRef.rarity?.discount || {}),
+        ...(layered.items?.rarityDiscount || {}),
+        ...(layered.rarity?.discount || {}),
     };
     return SafeNum(discounts[rarity], 0);
 }
@@ -785,10 +787,8 @@ function mathTotalsHtml(scored, discount)
 // Every scoring term with the formula behind it, then raw score, rarity discount and CP.
 function scoreMathTableHtml(scored)
 {
-    const scoring = state.scoring;
     const area = mathAreaCount(scored);
-    const ownDiscount = scoring.rarity?.discount?.[scored.rarity];
-    const discount = SafeNum(ownDiscount ?? scoring.items?.rarityDiscount?.[scored.rarity], 0);
+    const discount = rarityDiscount(scored.rarity);
     const rowsHtml = Object.entries(scored.parts || {})
         .map(([key, value]) =>
             mathRowHtml(

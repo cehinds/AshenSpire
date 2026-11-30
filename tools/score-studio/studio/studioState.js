@@ -74,6 +74,8 @@ export const state = {
     customClasses: [],
     customDecks: [],
     subclassCatalog: null,
+    // The Weights tab's categories, row moves and defaults (weightSettings.js); set on first use.
+    weightSettings: null,
     selectedLayerIdx: 0,
     // 'cards' or 'items'.
     artTarget: 'cards',

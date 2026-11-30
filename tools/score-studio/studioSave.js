@@ -457,11 +457,13 @@ class StudioSaveController
     }
 
     // submittedJson holds what the request sent; edits made while it was in flight stay Draft.
+    // It also becomes the loaded data, so loadedFile() reads what is on disk now.
     #markSaved(savedAt, submittedJson)
     {
         for (const [name, json] of submittedJson)
         {
             this.#lastSavedJson.set(name, json);
+            this.#loadedData.set(name, JSON.parse(json));
             this.#onDisk.set(name, true);
         }
         this.#lastSavedAt = savedAt ?? this.#lastSavedAt;

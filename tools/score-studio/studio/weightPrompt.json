@@ -1,0 +1,27 @@
+{
+  "$note": "The Weights menu's small ask modal, read by studio/weightPrompt.js: a heading, a note, an optional category list, an optional name field and Cancel / confirm. Enter in the name field confirms; Escape or Cancel gives no answer.",
+  "classes": {
+    "dialog": "studio-modal weight-prompt",
+    "note": "studio-muted",
+    "field": "weight-prompt-field",
+    "actions": "modal-actions",
+    "button": "s-btn",
+    "primary": "s-btn s-btn-primary"
+  },
+  "elements": {
+    "dialog": "dialog",
+    "form": "form",
+    "heading": "h3",
+    "note": "p",
+    "label": "label",
+    "select": "select",
+    "option": "option",
+    "input": "input",
+    "actions": "div",
+    "button": "button"
+  },
+  "formMethod": "dialog",
+  "inputType": "text",
+  "buttonType": "button",
+  "confirmValue": "confirm"
+}
