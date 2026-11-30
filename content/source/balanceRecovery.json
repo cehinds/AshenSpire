@@ -1,0 +1,25 @@
+{
+  "pools": [
+    "hp",
+    "stamina",
+    "mana"
+  ],
+  "defaults": {
+    "hp": {
+      "afterCombat": 0,
+      "atRest": 0
+    },
+    "stamina": {
+      "afterCombat": 0,
+      "atRest": 0
+    },
+    "mana": {
+      "afterCombat": 0,
+      "atRest": 0
+    }
+  },
+  "$note": {
+    "defaults.{pool}.afterCombat": "Percent of max restored when a fight is won.",
+    "defaults.{pool}.atRest": "Percent of max restored at every Rest, on top of what the place restores."
+  }
+}
