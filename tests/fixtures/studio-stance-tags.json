@@ -1,15 +1,24 @@
 {
   "$note": "The stance tags the card editor offers from the approved stance list, and the Card Types it shows.",
   "tagValuePrefix": "tag:",
-  "cardKinds": ["attack", "skill", "spell", "sweep", "counter", "defend", "power", "curse", "status"],
   "labelledTags": {
     "maneuver:attack": "Attack stance (maneuver:attack)",
     "maneuver:smash": "Smash stance (maneuver:smash)",
     "maneuver:counter": "Counter stance (maneuver:counter)"
   },
   "turnedOff": {
-    "ids": ["sweep", "defend"],
-    "hiddenKinds": ["sweep", "defend"],
-    "hiddenTags": ["maneuver:sweep", "maneuver:defend"]
-  }
+    "ids": [
+      "sweep",
+      "counter"
+    ],
+    "hiddenKinds": [
+      "sweep",
+      "counter"
+    ],
+    "hiddenTags": [
+      "maneuver:sweep",
+      "maneuver:counter"
+    ]
+  },
+  "cardKindsText": "attack skill spell sweep counter defend power curse status"
 }

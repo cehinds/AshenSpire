@@ -27,8 +27,8 @@ export class OfflineContentApi extends ContentApi
         {
             return this.drafts.Read(path);
         }
-        const url = new URL(`${REPO_ROOT_FROM_HERE}${path}`, import.meta.url);
-        const response = await fetch(url).catch(() => null);
+        const response = await fetch(new URL(`${REPO_ROOT_FROM_HERE}${path}`, import.meta.url))
+            .catch(() => null);
         if (!response?.ok)
         {
             const status = response?.status ?? NOT_FOUND;

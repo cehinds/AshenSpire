@@ -16,9 +16,9 @@ const KIND_TAG = 'tag';
 const CHECKBOX_TYPE = 'checkbox';
 const REMOVE_MARK = '×';
 
-async function fetchJson(url)
+async function fetchJson(fileName)
 {
-    const response = await fetch(url);
+    const response = await fetch(new URL(fileName, import.meta.url));
     return response.json();
 }
 
@@ -47,13 +47,10 @@ export class StanceRulesSection extends ContentSection
         this.pickedIds.clear();
         if (!this.rulesConfig)
         {
-            this.rulesConfig = await fetchJson(new URL(`./${CONFIG_FILE}`, import.meta.url));
+            this.rulesConfig = await fetchJson(`./${CONFIG_FILE}`);
             loadStylesheet(this.rulesConfig.stylesheet);
-            const fieldsUrl = new URL(
-                `${REPO_ROOT_FROM_HERE}${this.rulesConfig.fieldsFile}`,
-                import.meta.url,
-            );
-            this.fields = (await fetchJson(fieldsUrl)).stanceEntry;
+            const fieldsFile = `${REPO_ROOT_FROM_HERE}${this.rulesConfig.fieldsFile}`;
+            this.fields = (await fetchJson(fieldsFile)).stanceEntry;
             this.model = new StanceRulesModel(
                 this.store,
                 this.rulesConfig,
