@@ -73,6 +73,7 @@
       "path": "answerInAnyStance",
       "label": "Answer in any stance",
       "type": "boolean",
+      "lineClass": "ce-label-wraps",
       "default": false,
       "hint": "While stacks are held, a Counter answers whatever stance you stand in."
     },
@@ -80,6 +81,7 @@
       "path": "armFromTag",
       "label": "Counter tag arms any card",
       "type": "boolean",
+      "lineClass": "ce-label-wraps",
       "default": false,
       "hint": "A card with a counter tag arms a Counter of that type and grants its stacks."
     },

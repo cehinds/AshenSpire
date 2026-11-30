@@ -210,6 +210,10 @@ body.studio-body .ce-override {
   color: var(--st-muted);
   font-size: 12px;
 }
+body.studio-body .ce-field.ce-label-wraps > .ce-label {
+  white-space: normal;
+  overflow: visible;
+}
 body.studio-body .ce-field.is-inherited > .ce-label { font-style: italic; opacity: 0.7; }
 body.studio-body .ce-field.is-inherited .ce-inherit-cell > :first-child { opacity: 0.5; }
 /* Where used: a narrow column beside the form, stacked under it on small screens. */
