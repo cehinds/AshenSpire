@@ -1,0 +1,18 @@
+{
+  "$note": "Words of the desktop app's native menu bar (desktop/studio/lib/nativeMenu.js reads them with menuCommands.json): the Studio, Window and Help menus. {tokens} are filled by the menu.",
+  "menus": {
+    "$note": "The headings of the menus only the desktop app has.",
+    "studio": "Studio",
+    "window": "Window",
+    "help": "Help"
+  },
+  "channel": "Channel",
+  "mode": "Mode",
+  "linkRepo": "Link repo folder…",
+  "copyEdits": "Copy edits to repo…",
+  "openWorkspace": "Open workspace folder",
+  "openRepo": "Open repo folder",
+  "checkUpdate": "Check for updates…",
+  "version": "Score Studio v{version} ({channel})",
+  "versionUnknown": "Score Studio"
+}

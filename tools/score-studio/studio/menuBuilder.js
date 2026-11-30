@@ -263,10 +263,16 @@ function addDesktopEntry({ group: groupText, id, text, run })
     panel.append(heading, button);
 }
 
+// desktopOnly menus and entries belong to the desktop app's native menu.
+function isInPageEntry(entry)
+{
+    return !entry.desktopOnly;
+}
+
 function buildMenu(menu)
 {
     const panel = document.getElementById(menu.panelId);
-    for (const entry of menu.entries)
+    for (const entry of menu.entries.filter(isInPageEntry))
     {
         EntryBuilders[entry.kind](panel, entry);
     }
@@ -296,7 +302,7 @@ export function SaveStudioFiles()
 /** Fills the menu bar, then the gallery controls, then hides the old toolbar the menus replace. */
 export function BuildStudioMenubar()
 {
-    for (const menu of menuTable.menus)
+    for (const menu of menuTable.menus.filter(isInPageEntry))
     {
         buildMenu(menu);
     }

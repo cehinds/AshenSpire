@@ -119,6 +119,35 @@
       "workspace",
       "repo"
     ],
+    "nativeMenu": {
+      "$note": "The native menu bar, built from the Studio's own menu table (lib/nativeMenu.js).",
+      "tablePath": "tools/score-studio/studio/menuCommands.json",
+      "textFolder": "tools/score-studio/studioText",
+      "acceleratorKeys": {
+        "Control": "CmdOrCtrl"
+      },
+      "allowedRoles": [
+        "quit",
+        "cut",
+        "copy",
+        "paste",
+        "selectAll",
+        "reload",
+        "resetZoom",
+        "zoomIn",
+        "zoomOut",
+        "togglefullscreen",
+        "minimize",
+        "zoom",
+        "close"
+      ],
+      "$note_allowedRoles": "Table roles not listed are left out; add toggleDevTools to show the developer tools."
+    },
+    "events": {
+      "$note": "Channels the app sends to the page; the page subscribes through the bridge.",
+      "menuCommand": "studio:menuCommand",
+      "updateProgress": "studio:updateProgress"
+    },
     "window": {
       "$note": "Window size and title. {version} is the game's release.ordinal build number.",
       "width": 1440,
