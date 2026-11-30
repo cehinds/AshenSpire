@@ -202,8 +202,417 @@
         }
       },
       "errorIncludes": "suiteConfigNeedsPath at configs.unused"
+    },
+    {
+      "name": "a suite naming both a template and a checker",
+      "suite": {
+        "template": "everyHas",
+        "lane": "core",
+        "on": true,
+        "configs": {
+          "sample": "tests/fixtures/checkers/templates/sample.json"
+        },
+        "criteria": {
+          "from": {
+            "probe": "json.value",
+            "args": {
+              "config": "sample",
+              "path": "classes"
+            }
+          },
+          "in": {
+            "probe": "json.value",
+            "args": {
+              "config": "sample",
+              "path": "classes"
+            }
+          },
+          "names": {
+            "forward": "{key} is a class"
+          }
+        },
+        "check": "cardLimitsRespected"
+      },
+      "errorIncludes": "suiteNeedsTemplateOrCheck at template"
+    },
+    {
+      "name": "a suite naming neither a template nor a checker",
+      "suite": {
+        "lane": "core",
+        "on": true,
+        "configs": {
+          "sample": "tests/fixtures/checkers/templates/sample.json"
+        },
+        "criteria": {
+          "from": {
+            "probe": "json.value",
+            "args": {
+              "config": "sample",
+              "path": "classes"
+            }
+          },
+          "in": {
+            "probe": "json.value",
+            "args": {
+              "config": "sample",
+              "path": "classes"
+            }
+          },
+          "names": {
+            "forward": "{key} is a class"
+          }
+        }
+      },
+      "errorIncludes": "suiteNeedsTemplateOrCheck at template"
+    },
+    {
+      "name": "a suite naming an unknown template",
+      "suite": {
+        "template": "noSuchTemplate",
+        "lane": "core",
+        "on": true,
+        "configs": {
+          "sample": "tests/fixtures/checkers/templates/sample.json"
+        },
+        "criteria": {
+          "from": {
+            "probe": "json.value",
+            "args": {
+              "config": "sample",
+              "path": "classes"
+            }
+          },
+          "in": {
+            "probe": "json.value",
+            "args": {
+              "config": "sample",
+              "path": "classes"
+            }
+          },
+          "names": {
+            "forward": "{key} is a class"
+          }
+        }
+      },
+      "errorIncludes": "suiteTemplateUnknown at template"
+    },
+    {
+      "name": "a part with no template",
+      "suite": {
+        "template": "everyHas",
+        "lane": "core",
+        "on": true,
+        "configs": {
+          "sample": "tests/fixtures/checkers/templates/sample.json"
+        },
+        "criteria": {
+          "from": {
+            "probe": "json.value",
+            "args": {
+              "config": "sample",
+              "path": "classes"
+            }
+          },
+          "in": {
+            "probe": "json.value",
+            "args": {
+              "config": "sample",
+              "path": "classes"
+            }
+          },
+          "names": {
+            "forward": "{key} is a class"
+          }
+        },
+        "parts": [
+          {
+            "criteria": {
+              "items": {
+                "probe": "json.keys",
+                "args": {
+                  "config": "sample",
+                  "path": "problems"
+                }
+              },
+              "rule": {
+                "probe": "json.value",
+                "args": {
+                  "config": "sample",
+                  "path": "problems.{item}"
+                }
+              },
+              "name": "{item} keeps the effect limit"
+            }
+          }
+        ]
+      },
+      "errorIncludes": "suitePartNeedsTemplate at parts.0.template"
+    },
+    {
+      "name": "a criteria probe that is not registered",
+      "suite": {
+        "template": "everyHas",
+        "lane": "core",
+        "on": true,
+        "configs": {
+          "sample": "tests/fixtures/checkers/templates/sample.json"
+        },
+        "criteria": {
+          "from": {
+            "probe": "json.value",
+            "args": {
+              "config": "sample",
+              "path": "classes"
+            }
+          },
+          "in": {
+            "probe": "json.value",
+            "args": {
+              "config": "sample",
+              "path": "classes"
+            }
+          },
+          "names": {
+            "forward": "{key} is a class"
+          }
+        },
+        "parts": [
+          {
+            "template": "itemsObeyRule",
+            "criteria": {
+              "items": {
+                "probe": "json.keys",
+                "args": {
+                  "config": "sample",
+                  "path": "problems"
+                }
+              },
+              "rule": {
+                "probe": "rule.noSuchRule"
+              },
+              "name": "{item} keeps the effect limit"
+            }
+          }
+        ]
+      },
+      "errorIncludes": "suiteProbeUnknown at parts.0.criteria.rule.probe"
+    },
+    {
+      "name": "a valuesMatch field whose expected value is not a json probe",
+      "suite": {
+        "template": "valuesMatch",
+        "lane": "core",
+        "on": true,
+        "configs": {
+          "sample": "tests/fixtures/checkers/templates/sample.json"
+        },
+        "criteria": {
+          "items": [
+            "ember"
+          ],
+          "name": "{item} › {field}",
+          "fields": [
+            {
+              "name": "cost",
+              "compare": "deepEqual",
+              "actual": {
+                "probe": "json.value",
+                "args": {
+                  "config": "sample",
+                  "path": "game.{item}.cost"
+                }
+              },
+              "expected": {
+                "probe": "game.cost",
+                "args": {
+                  "config": "sample",
+                  "path": "authored.{item}.cost"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "errorIncludes": "suiteExpectedNotJson at criteria.fields.0.expected.probe"
+    },
+    {
+      "name": "a studio oracle with no reason",
+      "suite": {
+        "template": "valuesMatch",
+        "lane": "core",
+        "on": true,
+        "configs": {
+          "sample": "tests/fixtures/checkers/templates/sample.json"
+        },
+        "criteria": {
+          "items": [
+            "ember"
+          ],
+          "name": "{item} › {field}",
+          "fields": [
+            {
+              "name": "cost",
+              "compare": "deepEqual",
+              "actual": {
+                "probe": "json.value",
+                "args": {
+                  "config": "sample",
+                  "path": "game.{item}.cost"
+                }
+              },
+              "expected": {
+                "probe": "game.cost",
+                "args": {
+                  "config": "sample",
+                  "path": "authored.{item}.cost"
+                }
+              },
+              "oracle": "studio"
+            }
+          ]
+        }
+      },
+      "errorIncludes": "suiteOracleNeedsReason at criteria.fields.0.reason"
     }
   ],
   "failLinePrefix": "FAIL",
-  "failNamesShown": 1
+  "failNamesShown": 1,
+  "partsSuite": {
+    "suite": {
+      "template": "everyHas",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "sample": "tests/fixtures/checkers/templates/sample.json"
+      },
+      "criteria": {
+        "from": {
+          "probe": "json.value",
+          "args": {
+            "config": "sample",
+            "path": "classes"
+          }
+        },
+        "in": {
+          "probe": "json.value",
+          "args": {
+            "config": "sample",
+            "path": "classes"
+          }
+        },
+        "names": {
+          "forward": "{key} is a class"
+        }
+      },
+      "parts": [
+        {
+          "template": "itemsObeyRule",
+          "criteria": {
+            "items": {
+              "probe": "json.keys",
+              "args": {
+                "config": "sample",
+                "path": "problems"
+              }
+            },
+            "rule": {
+              "probe": "json.value",
+              "args": {
+                "config": "sample",
+                "path": "problems.{item}"
+              }
+            },
+            "name": "{item} keeps the effect limit"
+          }
+        }
+      ]
+    },
+    "off": {
+      "ash is a class": "item switched off by the runner fixture"
+    },
+    "names": [
+      "ember is a class",
+      "frost is a class",
+      "ash is a class",
+      "ember keeps the effect limit",
+      "frost keeps the effect limit"
+    ],
+    "failing": [
+      "frost keeps the effect limit"
+    ]
+  },
+  "studioOracle": {
+    "suite": {
+      "template": "valuesMatch",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "sample": "tests/fixtures/checkers/templates/sample.json"
+      },
+      "criteria": {
+        "items": [
+          "ember"
+        ],
+        "name": "{item} › {field}",
+        "fields": [
+          {
+            "name": "cost",
+            "compare": "deepEqual",
+            "actual": {
+              "probe": "json.value",
+              "args": {
+                "config": "sample",
+                "path": "game.{item}.cost"
+              }
+            },
+            "expected": {
+              "probe": "game.cost",
+              "args": {
+                "config": "sample",
+                "path": "authored.{item}.cost"
+              }
+            },
+            "oracle": "studio",
+            "reason": "Studio holds this number"
+          }
+        ]
+      }
+    }
+  },
+  "deriveOracle": {
+    "suite": {
+      "template": "valuesMatch",
+      "lane": "core",
+      "on": true,
+      "configs": {
+        "sample": "tests/fixtures/checkers/templates/sample.json"
+      },
+      "criteria": {
+        "items": [
+          "ember"
+        ],
+        "name": "{item} › {field}",
+        "fields": [
+          {
+            "name": "cost",
+            "compare": "deepEqual",
+            "actual": {
+              "probe": "json.value",
+              "args": {
+                "config": "sample",
+                "path": "game.{item}.cost"
+              }
+            },
+            "expected": {
+              "probe": "derive.authoredCost",
+              "args": {
+                "config": "sample",
+                "path": "authored.{item}.cost"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
 }
