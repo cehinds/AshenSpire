@@ -1,0 +1,17 @@
+{
+  "fields": [
+    "breakBlock",
+    "blockBreak"
+  ],
+  "token": "{breakBlock}",
+  "sentenceEnd": ".",
+  "sentencePattern": "[^.]*\\{breakBlock\\}[^.]*\\.?\\s*",
+  "sentenceFlags": "g",
+  "$note": {
+    "fields": "Effect fields that carry a Block break; the face drops them while the break is off.",
+    "token": "The face token that names the Block break in card text.",
+    "sentenceEnd": "The mark that ends a sentence on a card face.",
+    "sentencePattern": "Matches one face sentence that names the Block break token, with its trailing space.",
+    "sentenceFlags": "Regular-expression flags for that sentence match."
+  }
+}
