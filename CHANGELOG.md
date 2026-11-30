@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Score Studio edits statuses, keywords and its own settings** ([#3193](https://github.com/cehinds/AshenSpire/pull/3193), `0.7.5.347`). Game content gains Statuses, Keywords and Studio settings sections, and Studio's words can come from its own files or the game's word list.
-- **Score Studio controls wired from JSON** ([#3191](https://github.com/cehinds/AshenSpire/pull/3191), `0.7.5.347`). Score Studio's buttons and fields are wired from each part's JSON table through one shared helper, so they can be changed without code. Nothing looks or works differently.
+- **Score Studio edits statuses, keywords and its own settings** ([#3193](https://github.com/cehinds/AshenSpire/pull/3193), `0.7.5.349`). Game content gains Statuses, Keywords and Studio settings sections, and Studio's words can come from its own files or the game's word list.
+- **Score Studio controls wired from JSON** ([#3191](https://github.com/cehinds/AshenSpire/pull/3191), `0.7.5.349`). Score Studio's buttons and fields are wired from each part's JSON table through one shared helper, so they can be changed without code. Nothing looks or works differently.
 - **Combat rules, recovery and HUD bars are editable in Score Studio** ([#3175](https://github.com/cehinds/AshenSpire/pull/3175), `0.7.5.347`). Damage types, magic schools, armour and resistance caps, recovery after fights and at rests, and the HUD bars now live in JSON with their own Score Studio sections. Play is unchanged.
 - **A checklist of what JS still decides** ([#3164](https://github.com/cehinds/AshenSpire/pull/3164), `0.7.5.347`). A tracked list of every game rule, number and text still written in code, by family, with what each becomes in JSON and Score Studio. Nothing in the game changes.
 - **Damage over time follows its rules** ([#3169](https://github.com/cehinds/AshenSpire/pull/3169), `0.7.5.345`). Burn, Venom, Crimson Blight, Necrotic Blight and Regen now do what their rules in Score Studio say. Play is unchanged.
