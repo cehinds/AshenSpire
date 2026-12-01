@@ -17,6 +17,7 @@
     {
       "id": "name",
       "selector": ".name-input-row, label[for=\"edit-name\"], #name-hint",
+      "exclude": "input, textarea",
       "menu": "cardField",
       "facts": "cardField",
       "generate": true,
@@ -106,6 +107,7 @@
     {
       "id": "cardText",
       "selector": ".form-wide:has(> #edit-text)",
+      "exclude": "input, textarea",
       "menu": "cardField",
       "facts": "cardField",
       "reset": "text"

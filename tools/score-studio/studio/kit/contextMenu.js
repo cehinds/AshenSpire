@@ -59,7 +59,8 @@ export class ContextMenu
     #returnFocus = null;
     #unbind = [];
     #pressTimer = 0;
-    #swallowClickUntil = 0;
+    #swallowNextClick = false;
+    #openedByPress = false;
     #pressStart = null;
     #layer = null;
 
@@ -152,6 +153,11 @@ export class ContextMenu
 
     #onContextMenu(event)
     {
+        if (this.#openedByPress)
+        {
+            event.preventDefault();
+            return;
+        }
         if (event[KEEP_NATIVE_MODIFIER])
         {
             return;
@@ -200,7 +206,8 @@ export class ContextMenu
         {
             if (this.#openFor(target, clientX, clientY))
             {
-                this.#swallowClickUntil = Date.now() + Touch.swallowClickMs;
+                this.#swallowNextClick = true;
+                this.#openedByPress = true;
             }
         }, Touch.longPressMs);
     }
@@ -225,11 +232,17 @@ export class ContextMenu
     {
         clearTimeout(this.#pressTimer);
         this.#pressTimer = 0;
+        this.#openedByPress = false;
     }
 
     #onClick(event)
     {
-        if (Date.now() < this.#swallowClickUntil)
+        if (!this.#swallowNextClick)
+        {
+            return;
+        }
+        this.#swallowNextClick = false;
+        if (!this.#popups.some(popup => popup.contains(event.target)))
         {
             event.preventDefault();
             event.stopPropagation();
@@ -411,7 +424,7 @@ export class ContextMenu
             return entry;
         }
         entry.addEventListener(Events.click, () => this.#choose(item));
-        entry.addEventListener('pointerenter', () => this.#closeDeeperThan(level));
+        entry.addEventListener(Events.pointerEnter, () => this.#closeDeeperThan(level));
         return entry;
     }
 
@@ -426,7 +439,7 @@ export class ContextMenu
         entry.append(caret);
         const open = () => this.#openSubmenu(entry, item, level);
         entry.addEventListener(Events.click, open);
-        entry.addEventListener('pointerenter', () => !entry.disabled && open());
+        entry.addEventListener(Events.pointerEnter, () => !entry.disabled && open());
     }
 
     #closeDeeperThan(level)

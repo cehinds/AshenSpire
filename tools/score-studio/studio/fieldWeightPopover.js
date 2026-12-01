@@ -30,6 +30,10 @@ const Tag = Object.freeze({
     input: 'input',
     button: 'button',
 });
+const Attr = Object.freeze({
+    role: 'role',
+    ariaLabel: 'aria-label',
+});
 const ESCAPE_KEY = 'Escape';
 const ENTER_KEY = 'Enter';
 const BUTTON_TYPE = 'button';
@@ -92,7 +96,7 @@ export class FieldWeightPopover
             return;
         }
         const popover = make(Tag.div, config.popoverClass);
-        popover.setAttribute('role', config.role);
+        popover.setAttribute(Attr.role, config.role);
         popover.dataset.weightKey = weightKey;
         const heading = StudioText(Text.heading, { field: entry.label });
         popover.append(
@@ -124,7 +128,7 @@ export class FieldWeightPopover
         number.type = config.inputType;
         number.step = String(entry.step);
         number.value = String(entry.val);
-        number.setAttribute('aria-label', StudioText(Text.weight));
+        number.setAttribute(Attr.ariaLabel, StudioText(Text.weight));
         number.addEventListener(DomEvent.change, () =>
         {
             const value = Number(number.value);

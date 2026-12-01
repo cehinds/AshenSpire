@@ -288,7 +288,45 @@ test('a touch long-press opens the menu; a mouse press, a move or an early lift 
     assert.equal(harness.menu.IsOpen, false);
     press('touch', false);
     assert.equal(harness.menu.IsOpen, true);
+    // Android fires native contextmenu during long-press; it is ignored without re-opening.
+    let resolveCount = 0;
+    const androidHarness = menuHarness(dom, () =>
+    {
+      resolveCount += 1;
+      return spec;
+    });
+    androidHarness.root.dispatchEvent(pointerEvent(dom, 'pointerdown', { pointerType: 'touch' }));
+    context.mock.timers.tick(600);
+    assert.equal(resolveCount, 1);
+    const nativeMenu = new dom.Event('contextmenu', { cancelable: true });
+    androidHarness.root.dispatchEvent(nativeMenu);
+    assert.equal(nativeMenu.defaultPrevented, true);
+    assert.equal(resolveCount, 1);
+    androidHarness.root.dispatchEvent(pointerEvent(dom, 'pointerup', { pointerType: 'touch' }));
+    // Lifting after more than 700ms still swallows the single synthetic click, and only that one.
+    context.mock.timers.tick(1200);
+    const firstClick = new dom.Event('click', { cancelable: true, bubbles: true });
+    androidHarness.root.dispatchEvent(firstClick);
+    assert.equal(firstClick.defaultPrevented, true);
+    const secondClick = new dom.Event('click', { cancelable: true, bubbles: true });
+    androidHarness.root.dispatchEvent(secondClick);
+    assert.equal(secondClick.defaultPrevented, false);
     const click = new dom.Event('click', { cancelable: true, bubbles: true });
     harness.root.dispatchEvent(click);
     assert.equal(click.defaultPrevented, true);
   }));
+
+test('text inputs and textareas keep the native browser context menu', () => withKitDom(dom =>
+{
+  const { document: doc } = dom;
+  const row = doc.createElement('div');
+  row.className = 'name-input-row';
+  const input = doc.createElement('input');
+  input.id = 'edit-name';
+  row.append(input);
+  assert.equal(MatchTarget(realRegistry, input), null);
+  assert.equal(MatchTarget(realRegistry, row).target.id, 'name');
+  const label = doc.createElement('label');
+  label.setAttribute('for', 'edit-name');
+  assert.equal(MatchTarget(realRegistry, label).target.id, 'name');
+}));

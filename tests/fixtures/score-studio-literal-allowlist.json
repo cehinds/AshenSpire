@@ -124,7 +124,7 @@
       "max": 42
     },
     "tools/score-studio/studio/cardTileHover.js": {
-      "max": 13
+      "max": 12
     },
     "tools/score-studio/studio/cardWeightRows.js": {
       "max": 35
@@ -202,7 +202,7 @@
       "max": 55
     },
     "tools/score-studio/studio/kit/contextMenu.js": {
-      "max": 10
+      "max": 8
     },
     "tools/score-studio/studio/kit/contextMenuRegistry.js": {
       "max": 1

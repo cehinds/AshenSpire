@@ -11,6 +11,17 @@ import { StudioText } from '../studioText.js';
 const EDIT_ACTION = 'edit';
 const GROUP_ROLE = 'group';
 const BUTTON_TYPE = 'button';
+const Tag = Object.freeze({
+    button: 'button',
+    div: 'div',
+});
+const Attr = Object.freeze({
+    role: 'role',
+    ariaLabel: 'aria-label',
+});
+const Text = Object.freeze({
+    hoverGroup: 'contextMenu.hover.group',
+});
 const HoverEvent = Object.freeze({
     over: 'pointerover',
     focus: 'focusin',
@@ -52,13 +63,13 @@ function paintButton(button, spec, card)
     const enabled = !spec.enabledFact || factsFor(card)[spec.enabledFact];
     const title = titleOf(spec, card, enabled);
     button.title = title;
-    button.setAttribute('aria-label', title);
+    button.setAttribute(Attr.ariaLabel, title);
     button.disabled = !enabled;
 }
 
 function buildButton(spec)
 {
-    const button = document.createElement('button');
+    const button = document.createElement(Tag.button);
     button.type = BUTTON_TYPE;
     button.className = hoverTable.buttonClass;
     button.dataset.tileAction = spec.id;
@@ -68,10 +79,10 @@ function buildButton(spec)
 
 function buildColumn(tile, card)
 {
-    const column = document.createElement('div');
+    const column = document.createElement(Tag.div);
     column.className = hoverTable.columnClass;
-    column.setAttribute('role', GROUP_ROLE);
-    column.setAttribute('aria-label', StudioText('contextMenu.hover.group'));
+    column.setAttribute(Attr.role, GROUP_ROLE);
+    column.setAttribute(Attr.ariaLabel, StudioText(Text.hoverGroup));
     for (const spec of hoverTable.buttons)
     {
         const button = buildButton(spec);

@@ -20,6 +20,7 @@
     "pointerMove": "pointermove",
     "pointerUp": "pointerup",
     "pointerCancel": "pointercancel",
+    "pointerEnter": "pointerenter",
     "keyDown": "keydown",
     "click": "click",
     "resize": "resize",
@@ -51,14 +52,13 @@
     "tab": "Tab"
   },
   "touch": {
-    "$note": "A press that stays within moveTolerancePx for longPressMs opens the menu. pointerTypes lists the devices that long-press. swallowClickMs is how long the click that follows a long press is ignored.",
+    "$note": "A press that stays within moveTolerancePx for longPressMs opens the menu. pointerTypes lists the devices that long-press.",
     "pointerTypes": [
       "touch",
       "pen"
     ],
     "longPressMs": 500,
-    "moveTolerancePx": 10,
-    "swallowClickMs": 700
+    "moveTolerancePx": 10
   },
   "placement": {
     "$note": "edgeMarginPx keeps a menu off the window edge; submenuGapPx is the overlap between a submenu and its parent.",

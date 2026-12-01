@@ -104,6 +104,10 @@ export function MatchTarget(registry, element)
 {
     for (const target of registry.targets)
     {
+        if (target.exclude && element?.closest?.(target.exclude))
+        {
+            continue;
+        }
         const found = element?.closest?.(target.selector);
         if (found)
         {

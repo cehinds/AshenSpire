@@ -14,6 +14,7 @@ const WEIGHTS_TAB = 'weights';
 const CONTENT_TAB = 'content';
 const GROUP_FILTER_ID = 'weights-group-filter';
 const ROW_SELECTOR_TEMPLATE = '.weight-row[data-weight-key="{key}"]';
+const INPUT_SELECTOR = 'input';
 const SCROLL_OPTIONS = Object.freeze({ block: 'center' });
 const CONTENT_SETTLE_MS = 400;
 
@@ -29,7 +30,7 @@ export function OpenWeightRow(weightKey)
     const selector = FillConfigTemplate(ROW_SELECTOR_TEMPLATE, { key: weightKey });
     const row = document.querySelector(selector);
     row?.scrollIntoView?.(SCROLL_OPTIONS);
-    row?.querySelector('input')?.focus();
+    row?.querySelector(INPUT_SELECTOR)?.focus();
 }
 
 /** Shows the Weights tab with only the naming group (word pools and name limit). */
