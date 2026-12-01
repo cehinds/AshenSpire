@@ -350,5 +350,20 @@
     "usedInSeparator": ", ",
     "usedInMore": "…",
     "noWords": "no word"
+  },
+  "contextMenu": {
+    "$note": "Right-click context menu on card tiles and clickable score chip hint.",
+    "label": "Card actions",
+    "edit": "Edit card",
+    "tuneWeights": "Tune card weights",
+    "duplicate": "Duplicate",
+    "testSandbox": "Test in simulator",
+    "addToDeck": "Add to deck…",
+    "select": "Select card",
+    "deselect": "Deselect card",
+    "delete": "Delete card",
+    "deleteSelected": "Delete {count} selected…",
+    "protectedHint": "Core cards are protected from deletion",
+    "chipTuneTip": "Click to tune this weight in the Weights pane"
   }
 }

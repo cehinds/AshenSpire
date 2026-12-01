@@ -554,6 +554,27 @@
       "$note": "Starts the tool UIs at boot (File > Save, tools dialogs, subclass lists, card selection, deck lists, the dock, templates) with the studio functions each calls. No Wire(); boot starts them after wiring."
     },
     {
+      "id": "playView",
+      "path": "./playView.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Local game build test view and pane: lazy iframe load, reload and desktop/mobile viewport toggle."
+    },
+    {
+      "id": "cardContextMenu",
+      "path": "./cardContextMenu.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Right-click contextual menu on card tiles for single and multi-card actions."
+    },
+    {
+      "id": "quickActions",
+      "path": "./quickActions.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Topbar quick action bar, clickable weight chips and Delete card shortcut."
+    },
+    {
       "id": "boot",
       "path": "./boot.js",
       "enabled": true,

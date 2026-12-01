@@ -29,6 +29,15 @@
     "openPreview": "Open standalone preview",
     "frame": "Recipient effects timing editor"
   },
+  "play": {
+    "$note": "The Play local build test view toolbar and frame.",
+    "reload": "Reload build",
+    "reloadTip": "Reload the local game build to pick up saved changes",
+    "desktop": "Desktop",
+    "mobile": "Mobile",
+    "openTab": "Open in tab",
+    "frame": "Local AshenSpire game build"
+  },
   "controls": {
     "$note": "Toasts and log lines from the A/B slots, Apply, Refill and End turn; {slot} is A or B.",
     "slotSaved": "Saved current weights → Slot {slot}",
