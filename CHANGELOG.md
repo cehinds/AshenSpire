@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-01
+
+- **Score Studio edits stance rules offline and adds counter stacks to any card** ([#3225](https://github.com/cehinds/AshenSpire/pull/3225), `0.7.5.423`). Stances are tags from one approved list in Customize > Game rules > Stance rules, searching "counter" lists only counter features, and Game rules edits save from workspace drafts.
+
 ## 2026-11-30
 
 - **Score Studio edits card art layers and art by tag** ([#3222](https://github.com/cehinds/AshenSpire/pull/3222), `0.7.5.423`). Swap, hide and restack a card's layers, give a tag its own art, and the game draws the same.
