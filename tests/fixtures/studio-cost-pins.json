@@ -8,5 +8,6 @@
   "pinnedMana": 5,
   "pinnedStamina": 3,
   "projectedStamina": 0,
-  "savedAt": "2026-11-29T00:00:00.000Z"
+  "savedAt": "2026-11-29T00:00:00.000Z",
+  "manaCardNote": "The card for the Set then Formula test is the first shipped formula-priced card that authors a manaCost (found in the test)."
 }

@@ -29,13 +29,14 @@
   <link rel="stylesheet" href="tools/score-studio/addCardTile.css" />
   <link rel="stylesheet" href="tools/score-studio/cardTemplates.css" />
   <link rel="stylesheet" href="tools/score-studio/galleryZoom.css" />
-  <link rel="stylesheet" href="tools/score-studio/desktopPanel.css" />
+  <link rel="stylesheet" href="tools/score-studio/cardArtRows.css" />
+  <link rel="stylesheet" href="tools/score-studio/contentEditor/tagArt.css" />
+  <link rel="stylesheet" href="tools/score-studio/desktopDialogs.css" />
   <link rel="stylesheet" href="tools/score-studio/projects/projects.css" />
 </head>
 <body class="studio-body">
   <header class="studio-topbar">
     <div class="studio-brand">
-      <span id="studio-project-name" class="studio-project-name"></span>
       <span id="draft-status" class="studio-pill is-loading" data-text="menus.topbar.draftLoading"></span>
       <span class="studio-title" data-text="menus.topbar.title"></span>
     </div>
@@ -44,10 +45,12 @@
       <div class="studio-menu"><button id="menu-edit" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-edit-menu" data-text="menus.menubar.edit"></button><div id="studio-edit-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.edit" hidden></div></div>
       <div class="studio-menu"><button id="menu-view" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-view-menu" data-text="menus.menubar.view"></button><div id="studio-view-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.view" hidden></div></div>
       <div class="studio-menu"><button id="menu-deck" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-deck-menu" data-text="menus.menubar.deck"></button><div id="studio-deck-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.deck" hidden></div></div>
+      <div class="studio-menu"><button id="menu-cards" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-cards-menu" data-text="menus.menubar.cards"></button><div id="studio-cards-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.cards" hidden></div></div>
       <div class="studio-menu"><button id="menu-tools" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-tools-menu" data-text="menus.menubar.tools"></button><div id="studio-tools-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.tools" hidden></div></div>
-      <div class="studio-menu"><button id="menu-git" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-git-menu" data-text="menus.menubar.git"></button><div id="studio-git-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.git" hidden></div></div>
-      <div class="studio-menu"><button id="menu-test" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-test-menu" data-text="menus.menubar.test"></button><div id="studio-test-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.test" hidden></div></div>
+      <div class="studio-menu"><button id="menu-window" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-window-menu" data-text="menus.menubar.window"></button><div id="studio-window-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.window" hidden></div></div>
+      <div class="studio-menu"><button id="menu-help" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-help-menu" data-text="menus.menubar.help"></button><div id="studio-help-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.help" hidden></div></div>
     </nav>
+    <span id="studio-project-name" class="studio-project-name"></span>
     <nav class="studio-tabs" role="tablist" data-text-aria-label="menus.tabs.label" hidden>
       <button class="studio-tab is-active" data-tab="cards" role="tab" aria-selected="true"><span class="tab-long" data-text="menus.tabs.cardsLong"></span><span class="tab-short" data-text="menus.tabs.cardsShort"></span></button>
       <button class="studio-tab" data-tab="items" role="tab" aria-selected="false"><span class="tab-long" data-text="menus.tabs.itemsLong"></span><span class="tab-short" data-text="menus.tabs.itemsShort"></span></button>
@@ -171,6 +174,7 @@
           </div>
           <div class="inspector-preview-wrap">
             <div id="inspector-card-preview" class="inspector-card-preview"></div>
+            <button id="btn-change-art" type="button" class="s-btn s-btn-sm change-art-button" data-text="cardArt.changeArt" data-text-title="cardArt.changeArtTip"></button>
             <span id="inspector-score-summary" class="inspector-score-summary"></span>
             <p id="inspector-upgrade-summary" class="studio-muted subclass-upgrade-summary" hidden></p>
           </div>
@@ -248,7 +252,7 @@
               </label>
               <label><span class="cost-label" data-text="cardsTab.basics.spCost"><span id="cost-score-sp" class="feature-score"></span></span><input id="edit-sp" type="number" min="0" max="10" /></label>
               <label><span class="cost-label" data-text="cardsTab.basics.mpCost"><span id="cost-score-mp" class="feature-score"></span></span><input id="edit-mp" type="number" min="0" max="10" /></label>
-              <label><span class="cost-label" data-text="cardsTab.basics.costRule"></span><output id="edit-cost-rule"></output></label>
+              <label><span class="cost-label" data-text="cardsTab.basics.costRule"></span><select id="edit-cost-rule" class="cost-rule-select"><option value="formula" data-text="cardsTab.basics.costRuleFormula"></option><option value="set" data-text="cardsTab.basics.costRuleSet"></option></select></label>
               <label><span class="cost-label" data-text="cardsTab.basics.hpCost"><span id="cost-score-hp" class="feature-score"></span></span><input id="edit-loseHp" type="number" min="0" max="50" /></label>
               <div class="form-wide">
                 <div class="text-auto-row">
@@ -256,6 +260,7 @@
                   <label class="studio-toggle" data-text-title="cardsTab.basics.autoTextTip" data-text-end="cardsTab.basics.autoText"><input id="toggle-auto-text" type="checkbox" /></label>
                 </div>
                 <textarea id="edit-text" rows="3" spellcheck="true"></textarea>
+                <div id="text-face-print" class="studio-muted text-hint" role="status" hidden></div>
                 <span class="studio-muted text-hint" data-text="cardsTab.basics.textHint"><button id="btn-text-from-effects" class="link-btn" type="button" data-text-title="cardsTab.basics.textFromEffectsTip" data-text="cardsTab.basics.textFromEffects"></button></span>
                 <div id="text-warnings" class="text-warnings" role="status"></div>
               </div>
@@ -287,7 +292,42 @@
               <button type="button" class="q-chip" data-quick-add="kw:retain" data-text="cardsTab.quickAdd.retain"></button>
             </div>
             <div id="active-features-list" class="active-features-list"></div>
+          </details>
+
+          <details id="upgrade-section" class="inspector-section" data-section="upgrade" open>
+            <summary class="section-head">
+              <h3 data-text="cardsTab.upgradeSection.heading"></h3>
+              <label class="studio-toggle" data-text-title="cardsTab.upgradeSection.previewTip" data-text-end="cardsTab.upgradeSection.preview"><input id="toggle-upgraded-preview" type="checkbox" /></label>
+            </summary>
             <div id="upgrade-features-list" class="active-features-list" data-text-aria-label="cardsTab.upgradeRows.listLabel"></div>
+            <div class="form-grid upgrade-costs">
+              <label><span class="cost-label" data-text="cardsTab.upgradeSection.spCost"></span><input id="upgrade-sp" type="number" min="0" max="10" /></label>
+              <label><span class="cost-label" data-text="cardsTab.upgradeSection.mpCost"></span><input id="upgrade-mp" type="number" min="0" max="10" /></label>
+            </div>
+            <div class="add-feature-bar">
+              <select id="upgrade-add-select" data-text-aria-label="cardsTab.upgradeSection.addLabel">
+                <option value="" data-text="cardsTab.upgradeSection.addPrompt"></option>
+              </select>
+              <button id="upgrade-add-button" class="s-btn" type="button" data-text="cardsTab.upgradeSection.add"></button>
+            </div>
+            <div id="upgrade-keyword-chips" class="quick-add-chips"></div>
+            <div class="form-wide">
+              <div class="text-auto-row">
+                <label for="upgrade-text" data-text="cardsTab.upgradeSection.text"></label>
+                <label class="studio-toggle" data-text-title="cardsTab.upgradeSection.autoTextTip" data-text-end="cardsTab.basics.autoText"><input id="toggle-auto-upgrade-text" type="checkbox" /></label>
+              </div>
+              <textarea id="upgrade-text" rows="2" spellcheck="true"></textarea>
+              <div id="upgrade-text-print" class="studio-muted text-hint" role="status" hidden></div>
+            </div>
+            <div id="upgrade-derived" class="studio-muted text-hint upgrade-derived"></div>
+          </details>
+
+          <details id="card-art-layers-section" class="inspector-section" data-section="card-art-layers">
+            <summary class="section-head">
+              <h3 data-text="cardArt.heading"></h3>
+              <button id="btn-reset-card-art" type="button" class="s-btn s-btn-sm" data-text="cardArt.reset"></button>
+            </summary>
+            <div id="card-art-layers-list" class="card-art-layers-list"></div>
           </details>
 
           <details class="inspector-section" data-section="override" open>
@@ -659,6 +699,15 @@
       <div class="modal-actions">
         <button value="cancel" class="s-btn" data-text-title="dialogs.saveNames.cancelTip" data-text="dialogs.saveNames.cancel"></button>
         <button id="btn-save-names-confirm" value="save" class="s-btn s-btn-primary" data-text-title="dialogs.saveNames.saveTip" data-text="dialogs.saveNames.save"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="restore-names-host" class="studio-modal" aria-labelledby="restore-names-host-title">
+    <form method="dialog">
+      <h3 id="restore-names-host-title" data-text="dialogs.restoreNames.heading"></h3>
+      <div id="restore-names-host-body"></div>
+      <div class="modal-actions">
+        <button value="close" class="s-btn" data-text-title="dialogs.restoreNames.closeTip" data-text="dialogs.restoreNames.close"></button>
       </div>
     </form>
   </dialog>

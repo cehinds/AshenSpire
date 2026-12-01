@@ -21,10 +21,10 @@
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#menu-view"
+          "click": "#menu-window"
         },
         {
-          "click": "#menu-view-content"
+          "click": "#menu-window-content"
         },
         {
           "wait": {
@@ -100,10 +100,10 @@
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#menu-view"
+          "click": "#menu-window"
         },
         {
-          "click": "#menu-view-content"
+          "click": "#menu-window-content"
         },
         {
           "wait": {
@@ -230,10 +230,10 @@
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#menu-view"
+          "click": "#menu-window"
         },
         {
-          "click": "#menu-view-content"
+          "click": "#menu-window-content"
         },
         {
           "wait": {
@@ -313,10 +313,10 @@
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#menu-view"
+          "click": "#menu-window"
         },
         {
-          "click": "#menu-view-content"
+          "click": "#menu-window-content"
         },
         {
           "wait": {
@@ -383,10 +383,10 @@
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#menu-view"
+          "click": "#menu-window"
         },
         {
-          "click": "#menu-view-content"
+          "click": "#menu-window-content"
         },
         {
           "wait": {

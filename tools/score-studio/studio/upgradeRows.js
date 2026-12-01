@@ -3,6 +3,24 @@
 import upgradeTable from './upgradeRows.json' with { type: 'json' };
 import { ApplyLiveCardEdit, CommitLiveCardEdit, CreateEditBurst } from './cardEdit.js';
 import { StudioText } from '../studioText.js';
+import { UpgradeOf } from './upgradeBlock.js';
+
+// The Card upgrade section swaps in a writer that also keeps the upgraded text Auto.
+let writeUpgradeNumber = (
+    definition,
+    index,
+    field,
+    value,
+) =>
+{
+    UpgradeOf(definition).effects[index][field] = value;
+};
+
+/** Sets how a typed upgrade number is written to the card. */
+export function UseUpgradeNumberWriter(writer)
+{
+    writeUpgradeNumber = writer;
+}
 
 function upgradeValueField(effect)
 {
@@ -60,6 +78,17 @@ function upgradeInput(effect, index, field)
     return input;
 }
 
+function removeButton(index)
+{
+    const button = createElementOf(upgradeTable.tags.remove, upgradeTable.classes.remove);
+    button.setAttribute(upgradeTable.attributes.buttonType, upgradeTable.buttonType);
+    button.dataset[upgradeTable.dataset.remove] = String(index);
+    button.textContent = upgradeTable.removeGlyph;
+    button.title = StudioText(upgradeTable.text.remove);
+    button.setAttribute(upgradeTable.attributes.label, StudioText(upgradeTable.text.remove));
+    return button;
+}
+
 function upgradeValueRow(effect, index, field)
 {
     const row = createElementOf(upgradeTable.tags.row, upgradeTable.classes.row);
@@ -67,7 +96,7 @@ function upgradeValueRow(effect, index, field)
         upgradeTable.tags.controls,
         upgradeTable.classes.controls,
     );
-    controls.append(upgradeInput(effect, index, field));
+    controls.append(upgradeInput(effect, index, field), removeButton(index));
     row.append(upgradeLabel(effect), controls);
     return row;
 }
@@ -103,7 +132,12 @@ function applyUpgradeNumber(burst, target)
     const wanted = Math.max(upgradeTable.valueMin, Number(target.value) || 0);
     ApplyLiveCardEdit(burst, (draftCard) =>
     {
-        draftCard.upgrade.effects[index][field] = wanted;
+        writeUpgradeNumber(
+            draftCard,
+            index,
+            field,
+            wanted,
+        );
     });
     return true;
 }

@@ -216,7 +216,7 @@ function closeMenusOutside(event)
 function setDisabled(id, disabled)
 {
     const button = document.getElementById(id);
-    if (button)
+    if (button && button.disabled !== disabled)
     {
         button.disabled = disabled;
     }
@@ -254,7 +254,7 @@ function refreshRemoveAdded()
     const remove = document.getElementById(commandStates.removeAddedId);
     const toolbar = StudioUi.cardSelectionUi?.toolbar;
     const deleteAction = toolbar?.querySelector(commandStates.selectionDeleteSelector);
-    if (remove && deleteAction?.disabled)
+    if (remove && deleteAction?.disabled && !remove.disabled)
     {
         remove.disabled = true;
     }

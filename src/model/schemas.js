@@ -967,6 +967,8 @@ export const SCHEMAS = Object.freeze({
         costGrowth: opt(costGrowthSchema),
       })
     ),
+    // Per-card art: layers.assets swaps a layer's asset, layers.hidden hides layers, layers.order stacks them bottom to top (ui/cardArtOverrides.js).
+    art: opt(obj({ variant: opt(int), layers: opt(obj({ assets: opt(mapOf(str)), hidden: opt(arr(str)), order: opt(arr(str)) })) })),
     icon: opt(str),
     flavor: opt(str),
     script: opt(ref('scripts')),

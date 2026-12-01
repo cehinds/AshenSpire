@@ -120,7 +120,8 @@
       "messageJoiner": " ",
       "listJoiner": ", ",
       "allChoice": "All",
-      "optionHint": "{id}: {description}"
+      "optionHint": "{id}: {description}",
+      "tagArtTagLabel": "Tag"
     },
     "allExceptOnly": {
       "$note": "The allExceptOnly field: the JSON keys it writes, what a missing all means, and its words.",
@@ -142,6 +143,19 @@
       "previewLabel": "ce-preview-label",
       "previewText": "ce-preview-text",
       "optionGroup": "ce-option-group"
+    },
+    "tagArt": {
+      "$note": "The tagArt field: its classes and the words of its tag picker.",
+      "classes": {
+        "line": "ce-tagart-line",
+        "chip": "ce-tagart-chip",
+        "thumb": "ce-tagart-thumb",
+        "asset": "ce-tagart-asset",
+        "colorVar": "--tagart-color"
+      },
+      "text": {
+        "tagLabel": "tagArtTagLabel"
+      }
     }
   },
   "classes": {
