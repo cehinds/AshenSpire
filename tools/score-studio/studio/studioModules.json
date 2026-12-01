@@ -104,6 +104,13 @@
       "$note": "Collapsible sections from sections.json: each remembers whether it is open (RememberSection), and Collapse or Expand sections folds or opens them all. Wire() remembers every section on the page and adds those two buttons."
     },
     {
+      "id": "sectionOrder",
+      "path": "./sectionOrder.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Drag the inspector's Properties sections into any order, from sectionOrder.json. Wire() adds the grips, drop handling and the stored order."
+    },
+    {
       "id": "inspectorSheet",
       "path": "./inspectorSheet.js",
       "enabled": true,
@@ -165,6 +172,24 @@
       "path": "./cardFace.js",
       "enabled": true,
       "$note": "A card face as the studio draws it: the game face under its live id, the custom art layers and the rank badge. No listeners."
+    },
+    {
+      "id": "cardFaceBuild",
+      "path": "./cardFaceBuild.js",
+      "enabled": true,
+      "$note": "The card face Studio draws for a card, built without mounting it, and the words that face prints. No listeners."
+    },
+    {
+      "id": "faceRulesText",
+      "path": "./faceRulesText.js",
+      "enabled": true,
+      "$note": "Reads the plain words of a card face's rules box out of its markup, from faceRulesText.json. No listeners."
+    },
+    {
+      "id": "cardTextView",
+      "path": "./cardTextView.js",
+      "enabled": true,
+      "$note": "Shows the Card text box and the face-print line as the face prints the card. No listeners."
     },
     {
       "id": "cardGallery",
@@ -231,6 +256,12 @@
       "$note": "The Score Breakdown: card property scores, score parts, the CP formula, the Math table and the Card Basics weight chips. No listeners."
     },
     {
+      "id": "scorePartsSplit",
+      "path": "./scorePartsSplit.js",
+      "enabled": true,
+      "$note": "Lifts an all-enemies card's multiplier out of its score parts into a part of its own, from scorePartsSplit.json. No listeners."
+    },
+    {
       "id": "effectText",
       "path": "./effectText.js",
       "enabled": true,
@@ -249,11 +280,48 @@
       "$note": "Edits to the selected card: one Undo step per typing burst, live number edits rescored in place, Auto text and MutateSelectedCard. No listeners; cardInspectorEdits and cardFeatureEdits wire the inspector controls."
     },
     {
+      "id": "featureDefaults",
+      "path": "./featureDefaults.js",
+      "enabled": true,
+      "$note": "What a new effect starts with, from cardInspectorEdits.json. No listeners."
+    },
+    {
+      "id": "upgradeEdit",
+      "path": "./upgradeEdit.js",
+      "enabled": true,
+      "$note": "Edits to a card's own upgrade block, written as the game merges it. No listeners."
+    },
+    {
+      "id": "upgradeBlock",
+      "path": "./upgradeBlock.js",
+      "enabled": true,
+      "$note": "A card's own upgrade block, and keeping an edited one through a subclass refresh. No imports, no listeners."
+    },
+    {
+      "id": "upgradeAutoText",
+      "path": "./upgradeAutoText.js",
+      "enabled": true,
+      "$note": "The upgraded card text kept written from its upgraded effects (Auto), and the number edit that keeps it so. No listeners."
+    },
+    {
+      "id": "upgradePreview",
+      "path": "./upgradePreview.js",
+      "enabled": true,
+      "$note": "Whether the inspector card preview shows the card upgraded. No listeners."
+    },
+    {
       "id": "upgradeRows",
       "path": "./upgradeRows.js",
       "enabled": true,
       "wiredByBoot": true,
       "$note": "One inspector row per numeric upgrade value, from upgradeRows.json. Wire() lets each row edit the upgraded card's own number."
+    },
+    {
+      "id": "upgradeSection",
+      "path": "./upgradeSection.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Card upgrade section: the upgrade block's costs, keywords, added effects, text and preview. Wire() adds its listeners."
     },
     {
       "id": "cardSaveButton",
@@ -414,6 +482,13 @@
       "enabled": true,
       "wiredByBoot": true,
       "$note": "Art & Layers edits for cards or items: the Design target, + Add Layer (new layers from artLayerEdits.json), the preview picker, asset search, the layer list, Save Layers to Repo and Download JSON. Wire() adds their listeners."
+    },
+    {
+      "id": "cardArtRows",
+      "path": "./cardArtRows.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Art layers section in a card's Properties (rows from cardArtRows.json), Change art on the card preview and its right-click menu. Wire() adds their listeners."
     },
     {
       "id": "sandbox",

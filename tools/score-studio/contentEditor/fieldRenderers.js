@@ -3,6 +3,7 @@ import { El } from './dom.js';
 import { ARIA_LABEL, NUMBER_TYPE } from './fieldRenderer.js';
 import { AllExceptOnlyRenderer } from './formKit/allExceptOnly.js';
 import { ChoiceLinesRenderer } from './formKit/choiceLines.js';
+import { TagArtRenderer } from './formKit/tagArt.js';
 import { SelectRenderer } from './formKit/sourceSelect.js';
 import { NumberOrTokenRenderer, WordingRenderer } from './formKit/tokenInputs.js';
 import { JsonRenderer } from './jsonRenderer.js';
@@ -31,6 +32,7 @@ const RENDERER_TYPES = {
     featureRules: FeatureRulesRenderer,
     choiceLines: ChoiceLinesRenderer,
     allExceptOnly: AllExceptOnlyRenderer,
+    tagArt: TagArtRenderer,
 };
 const keepControl = (control) => control;
 const FORM_CONTROLS = 'input, select, textarea, button';
