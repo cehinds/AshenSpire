@@ -1,5 +1,5 @@
 import { approvedCardArt } from './layeredCardArt.js';
-import { applyCardArtOverrides, applyCompositionOverrides } from './cardArtOverrides.js';
+import { ApplyCardArtOverrides, ApplyCompositionOverrides } from './cardArtOverrides.js';
 import { objectTagIds } from '../content/tags.js';
 import { tagService } from '../model/tagService.js';
 import { proceduralCardArt } from './proceduralCardArt.js';
@@ -100,7 +100,7 @@ export function proceduralDefinitionArt(def, { ref, registries } = {}) {
     : validRank(ref?.rank) ? ref.rank : validAbility(ref?.abilityRank) ? ref.abilityRank + 1 : 1;
   const facts = CardEffectArtFacts(def, registries, explicit ? tags : tagIds(def.tags));
   const art = proceduralCardArt({ type: def.type, tags: [...tags, ...(explicit ? facts.modifiers : facts.tags)], secondaryTags: facts.secondary, rank }, { registries });
-  return applyCompositionOverrides(art, def, tags, registries);
+  return ApplyCompositionOverrides(art, def, tags, registries);
 }
 
 /** Every active status can contribute a small motif; registry labels are data, not markup. */
@@ -150,7 +150,7 @@ export function simpleCardArt(def, { ref, registries = null, large = false, vari
   const requestedVariant = variant ?? def.art?.variant;
   const selectedVariant = Number.isInteger(requestedVariant) && requestedVariant >= 1 && requestedVariant <= 5
     ? requestedVariant : category === 'magical' ? theme.variant : physicalVariant(def, ref);
-  const componentArt = applyCardArtOverrides(approvedCardArt({category, maneuver, element, tags, def}), def, tags, registries);
+  const componentArt = ApplyCardArtOverrides(approvedCardArt({category, maneuver, element, tags, def}), def, tags, registries);
   if (maneuver === 'skill' && !componentArt) return null;
   // Primary action consumes one of four visual identities; element consumes another.
   const statuses = Object.freeze(cardArtStatuses(def, tags, registries).slice(0, element ? 2 : 3));

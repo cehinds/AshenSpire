@@ -22,6 +22,11 @@ import {
 import { FormatScore, RoundedScore } from './inspectorScore.js';
 import { COUNT_RULE_FALLBACKS } from './weightRows.js';
 import { StudioText } from '../studioText.js';
+import {
+    AreaEnemyCount,
+    AreaPartKey,
+    PartsWithAreaSplit,
+} from './scorePartsSplit.js';
 
 // Each target's label text key; a target not listed shows its own name, capitalised.
 const TARGET_LABELS = Object.freeze({
@@ -49,10 +54,17 @@ const BreakdownText = Object.freeze({
     partPill: 'weightsTab.breakdown.partPill',
     formula: 'weightsTab.breakdown.formula',
     formulaOverridden: 'weightsTab.breakdown.formulaOverridden',
+    formulaSum: 'weightsTab.breakdown.formulaSum',
+    formulaOverriddenSum: 'weightsTab.breakdown.formulaOverriddenSum',
+    partTerm: 'weightsTab.breakdown.partTerm',
+    partTermSeparator: 'weightsTab.breakdown.partTermSeparator',
     cardRow: 'weightsTab.breakdown.cardRow',
     partsRow: 'weightsTab.breakdown.partsRow',
     none: 'weightsTab.breakdown.none',
     math: 'weightsTab.breakdown.math',
+    areaPart: 'weightsTab.breakdown.areaPart',
+    multiplierPart: 'weightsTab.breakdown.multiplierPart',
+    areaPartTitle: 'weightsTab.breakdown.areaPartTitle',
 });
 const MathText = Object.freeze({
     cost: 'weightsTab.breakdownMath.cost',
@@ -75,7 +87,9 @@ const MathText = Object.freeze({
     cp: 'weightsTab.breakdownMath.cp',
     cpCell: 'weightsTab.breakdownMath.cpCell',
     override: 'weightsTab.breakdownMath.override',
+    areaPart: 'weightsTab.breakdownMath.areaPart',
 });
+const SINGLE_ENEMY_COUNT = 1;
 const DEFAULT_AREA_TAG = 'targeting:area';
 const SINGLE_TARGET_TAG = 'targeting:single';
 const TARGETING_TAG_PREFIXES = Object.freeze([
@@ -165,6 +179,12 @@ function rarityDiscount(rarity, scoringRef = state.scoring)
     return SafeNum(discounts[rarity], 0);
 }
 
+// The unrounded sum of a score's parts, so a chip's points add up with the part chips.
+function partsTotal(scored)
+{
+    return Object.values(scored.parts).reduce((total, value) => total + value, 0);
+}
+
 // How much one card property moves the raw score: rescore a copy with it neutral and subtract.
 // Zero means ScoreCard does not read that property.
 function rawScoreDelta(face, neutralize)
@@ -176,7 +196,7 @@ function rawScoreDelta(face, neutralize)
         statuses: face.statuses.map(status => [...status]),
     };
     neutralize(neutral);
-    return ScoreCard(face, state.scoring).raw - ScoreCard(neutral, state.scoring).raw;
+    return partsTotal(ScoreCard(face, state.scoring)) - partsTotal(ScoreCard(neutral, state.scoring));
 }
 
 function pillTone(value)
@@ -220,13 +240,14 @@ function areaTagOf(scoring)
 function rarityScoreRow(scored)
 {
     const discount = rarityDiscount(scored.rarity);
+    const value = discount
+        ? -discount
+        : 0;
     return {
         field: PropertyField.rarity,
         label: Capitalise(scored.rarity),
-        value: discount
-            ? -discount
-            : 0,
-        text: `${MINUS_SIGN}${discount}`,
+        value,
+        text: signedDelta(value),
         title: StudioText(BreakdownText.rarityTitle, { discount }),
     };
 }
@@ -238,18 +259,22 @@ function targetLabel(target)
         : Capitalise(target);
 }
 
-function targetScoreRow(def, face)
+// An all-enemies card's chip is the same points as its separate All enemies part.
+function targetScoreRow(def, scored)
 {
+    const face = scored.face;
     const scoring = state.scoring;
     const target = GetCardTarget(def);
     const isArea = face.tags.includes(areaTagOf(scoring));
-    const targetDelta = rawScoreDelta(face, neutral =>
-    {
-        neutral.tags = neutral.tags.filter(tag =>
-            !TARGETING_TAG_PREFIXES.some(prefix => tag.startsWith(prefix))
-        );
-        neutral.tags.push(SINGLE_TARGET_TAG);
-    });
+    const targetDelta = isArea
+        ? PartsWithAreaSplit(scored, scoring)[AreaPartKey] || 0
+        : rawScoreDelta(face, neutral =>
+        {
+            neutral.tags = neutral.tags.filter(tag =>
+                !TARGETING_TAG_PREFIXES.some(prefix => tag.startsWith(prefix))
+            );
+            neutral.tags.push(SINGLE_TARGET_TAG);
+        });
     const titleKey = targetDelta
         ? BreakdownText.targetChanged
         : BreakdownText.targetSame;
@@ -351,7 +376,7 @@ function cardPropertyScores(def, scored)
     const face = scored.face;
     const rows = [
         rarityScoreRow(scored),
-        targetScoreRow(def, face),
+        targetScoreRow(def, scored),
     ];
     for (const property of neutralProperties(face))
     {
@@ -468,14 +493,45 @@ function rankPillHtml(def, scored)
     return `<span class="${RANK_PILL_CLASS}" title="${rankTitle}">${pillText}</span>`;
 }
 
+// A category that multiplies the positive score shows its multiplier beside its points.
+function multiplierLabel(key)
+{
+    const category = key.startsWith(CATEGORY_PART_PREFIX)
+        ? key.slice(CATEGORY_PART_PREFIX.length)
+        : null;
+    const weight = state.scoring.categories?.[category];
+    return weight?.multiplier
+        ? StudioText(BreakdownText.multiplierPart, {
+            part: key,
+            weight: weight.weight,
+        })
+        : key;
+}
+
+function partLabelAndTitle(scored, key)
+{
+    if (key === AreaPartKey)
+    {
+        const count = AreaEnemyCount(state.scoring);
+        return {
+            label: StudioText(BreakdownText.areaPart, { count }),
+            title: StudioText(BreakdownText.areaPartTitle, { count }),
+        };
+    }
+    return {
+        label: multiplierLabel(key),
+        title: FeatureTitleText(DescribePartKey(key)),
+    };
+}
+
 function partPillsHtml(scored)
 {
     return Object.entries(scored.parts || {})
         .map(([key, value]) =>
         {
-            const title = FeatureTitleText(DescribePartKey(key));
+            const { label, title } = partLabelAndTitle(scored, key);
             const text = StudioText(BreakdownText.partPill, {
-                part: key,
+                part: label,
                 score: FormatScore(value),
             });
             return breakdownPill(
@@ -487,12 +543,26 @@ function partPillsHtml(scored)
         .join('');
 }
 
+// Every part that moves the score, in order; a part that rounds to zero is left out of the line.
+function partsSumText(scored)
+{
+    return Object.entries(scored.parts || {})
+        .filter(([, value]) => RoundedScore(value) !== 0)
+        .map(([key, value]) => StudioText(BreakdownText.partTerm, {
+            part: partLabelAndTitle(scored, key).label,
+            score: FormatScore(value),
+        }))
+        .join(StudioText(BreakdownText.partTermSeparator));
+}
+
 function cpFormulaText(scored)
 {
     const discount = rarityDiscount(scored.rarity);
     const raw = ScoreCard(scored.face, state.scoring).raw;
+    const sum = partsSumText(scored);
     const baseCp = raw - discount;
     const tokens = {
+        sum,
         raw,
         discount,
         cp: baseCp,
@@ -500,9 +570,14 @@ function cpFormulaText(scored)
         overrideCp: scored.cp,
         overrideRank: RankName(scored.rank),
     };
-    const key = scored.overridden
-        ? BreakdownText.formulaOverridden
-        : BreakdownText.formula;
+    const withSum = scored.overridden
+        ? BreakdownText.formulaOverriddenSum
+        : BreakdownText.formulaSum;
+    const key = sum
+        ? withSum
+        : scored.overridden
+            ? BreakdownText.formulaOverridden
+            : BreakdownText.formula;
     return StudioText(key, tokens);
 }
 
@@ -694,11 +769,24 @@ function partFormula(
     );
 }
 
+// Each part is scored against one enemy; the all-enemies points are the part of their own.
+function partFormulaText(scored, key)
+{
+    if (key === AreaPartKey)
+    {
+        return StudioText(MathText.areaPart, { count: mathAreaCount(scored) });
+    }
+    return partFormula(
+        scored,
+        key,
+        SINGLE_ENEMY_COUNT,
+    );
+}
+
 function mathRowHtml(
     scored,
     key,
     value,
-    area,
 )
 {
     const rounded = RoundedScore(SafeNum(value, 0));
@@ -708,12 +796,9 @@ function mathRowHtml(
     const sign = rounded > 0
         ? PLUS_SIGN
         : '';
-    const formula = EscapeHtml(partFormula(
-        scored,
-        key,
-        area,
-    ));
-    return `<tr><td>${EscapeHtml(key)}</td><td class="formula">${formula}</td>`
+    const formula = EscapeHtml(partFormulaText(scored, key));
+    const { label } = partLabelAndTitle(scored, key);
+    return `<tr><td>${EscapeHtml(label)}</td><td class="formula">${formula}</td>`
         + `<td class="num ${tone}">${sign}${EscapeHtml(rounded)}</td></tr>`;
 }
 
@@ -787,7 +872,6 @@ function mathTotalsHtml(scored, discount)
 // Every scoring term with the formula behind it, then raw score, rarity discount and CP.
 function scoreMathTableHtml(scored)
 {
-    const area = mathAreaCount(scored);
     const discount = rarityDiscount(scored.rarity);
     const rowsHtml = Object.entries(scored.parts || {})
         .map(([key, value]) =>
@@ -795,7 +879,6 @@ function scoreMathTableHtml(scored)
                 scored,
                 key,
                 value,
-                area,
             )
         )
         .join('');
@@ -805,8 +888,12 @@ function scoreMathTableHtml(scored)
   </tbody></table>`;
 }
 
-export function RenderScoreParts(def, scored)
+export function RenderScoreParts(def, fullScored)
 {
+    const scored = {
+        ...fullScored,
+        parts: PartsWithAreaSplit(fullScored, state.scoring),
+    };
     const partsElement = document.getElementById(SCORE_PARTS_LIST_ID);
     const propertyScores = cardPropertyScores(def, scored);
     renderFieldChips(

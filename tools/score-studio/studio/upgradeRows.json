@@ -14,23 +14,28 @@
     "label": "span",
     "name": "strong",
     "controls": "div",
-    "input": "input"
+    "input": "input",
+    "remove": "button"
   },
   "classes": {
     "row": "feature-row",
     "label": "feature-label",
-    "controls": "feature-controls"
+    "controls": "feature-controls",
+    "remove": "s-btn s-btn-sm"
   },
   "attributes": {
     "type": "type",
     "min": "min",
     "max": "max",
     "value": "value",
-    "title": "title"
+    "title": "title",
+    "buttonType": "type",
+    "label": "aria-label"
   },
   "dataset": {
     "index": "upgIndex",
-    "field": "upgField"
+    "field": "upgField",
+    "remove": "upgRemove"
   },
   "events": {
     "burstEnd": "focusin",
@@ -39,6 +44,9 @@
   },
   "text": {
     "label": "cardsTab.upgradeRows.label",
-    "valueTip": "cardsTab.upgradeRows.valueTip"
-  }
+    "valueTip": "cardsTab.upgradeRows.valueTip",
+    "remove": "cardsTab.upgradeRows.remove"
+  },
+  "removeGlyph": "×",
+  "buttonType": "button"
 }

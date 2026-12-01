@@ -16,7 +16,13 @@ import {
     SetCardTarget,
 } from './cardModel.js';
 import { TextFromEffects } from './effectText.js';
-import { PinStudioMana, PinStudioStamina } from './chargedCosts.js';
+import { registries } from './studioCore.js';
+import { RenderCardTextView } from './cardTextView.js';
+import {
+    ApplyCostRule,
+    PinStudioMana,
+    PinStudioStamina,
+} from './chargedCosts.js';
 import { StudioText } from '../studioText.js';
 import { fitCardFace } from '../../../src/ui/components/card.js';
 import {
@@ -141,6 +147,7 @@ function typeText(event, textBurst)
         autoName: false,
         autoText: false,
     });
+    RenderCardTextView(SelectedCardDef());
 }
 
 function writeTextFromEffects()
@@ -166,6 +173,7 @@ function toggleAutoText()
             def._autoText = true;
         }, { autoName: false });
     }
+    RenderCardTextView(SelectedCardDef());
 }
 
 // The stored inspector width (desktop resizer) applies before the preview size slider is bound.
@@ -218,6 +226,18 @@ function applyCost(costBurst, costName)
     ApplyLiveCardEdit(costBurst, def => CostSetters[costName](def, nonNegative(input)));
 }
 
+// Price: Set pins the card at the SP and MP it shows; Formula lets the cost formula price it.
+function editCostRule(event)
+{
+    const shown = shownCosts();
+    MutateSelectedCard(def => ApplyCostRule(
+        def,
+        event.target.value,
+        shown,
+        registries.cards.get(def.id) ?? null,
+    ));
+}
+
 // A zero HP cost removes the effect; that reorders effects, so rebuild once editing ends.
 function dropZeroHpCost()
 {
@@ -256,6 +276,7 @@ function inspectorActions()
             applyCost(costBurst, costName);
             CommitLiveCardEdit();
         },
+        editCostRule,
         dropZeroHpCost,
     };
 }

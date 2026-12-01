@@ -17,7 +17,8 @@
     "target": "edit-target",
     "stamina": "edit-sp",
     "mana": "edit-mp",
-    "hpCost": "edit-loseHp"
+    "hpCost": "edit-loseHp",
+    "costRule": "edit-cost-rule"
   },
   "featureFieldIds": {
     "$note": "The card inspector's feature fields and buttons, read by studio/cardFeatureEdits.js; the Add feature list's id is shared, in config/dom.json.",
@@ -247,6 +248,11 @@
       "args": [
         "mana"
       ]
+    },
+    {
+      "idPath": "costRule",
+      "event": "change",
+      "action": "editCostRule"
     },
     {
       "idPath": "hpCost",

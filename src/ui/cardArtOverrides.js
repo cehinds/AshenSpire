@@ -3,7 +3,7 @@
 import { layeredCardArtCatalog } from '../content/layeredCardArt.generated.js';
 import { balance } from '../content/balance.js';
 
-const BACKGROUND_LAYER = 'background';
+const BACKGROUND_LAYER = balance.cardArt.fixedLayer;
 const APPLY_STATUS_OP = 'applyStatus';
 const NO_PREFIXES = Object.freeze({ keyword: '', status: '' });
 
@@ -135,7 +135,7 @@ function restacked(
 }
 
 /** The composition with tag art and the card's own layer choices applied. */
-export function applyCardArtOverrides(
+export function ApplyCardArtOverrides(
     componentArt,
     def,
     tags,
@@ -171,7 +171,7 @@ export function applyCardArtOverrides(
     const background = sprites.find((sprite) => sprite.id === BACKGROUND_LAYER);
     const visible = sprites.filter((sprite) =>
     {
-        const canHide = config?.layers?.[sprite.id]?.canHide !== false;
+        const canHide = config?.layers?.[sprite.id]?.canHide === true;
         return !(canHide && hidden.has(sprite.id));
     });
     return {
@@ -182,7 +182,7 @@ export function applyCardArtOverrides(
 }
 
 /** A composition (simple or procedural) with its component art overridden. */
-export function applyCompositionOverrides(
+export function ApplyCompositionOverrides(
     composition,
     def,
     tags,
@@ -195,7 +195,7 @@ export function applyCompositionOverrides(
     {
         return composition;
     }
-    const componentArt = applyCardArtOverrides(
+    const componentArt = ApplyCardArtOverrides(
         composition.componentArt,
         def,
         tags,
