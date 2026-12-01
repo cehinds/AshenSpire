@@ -8,12 +8,14 @@ import {
   HasTagSymbol,
   ShapeFor,
 } from './cardIconGlyphs.js';
-
-export {
-  CardRangeChipHtml as cardRangeChipHtml,
-  CardTagRailHtml as cardTagRailHtml,
+import {
+  CardRangeChipHtml,
+  CardTagRailHtml,
 } from './cardIconRail.js';
-export { HasTagSymbol as hasTagSymbol };
+
+export const cardRangeChipHtml = CardRangeChipHtml;
+export const cardTagRailHtml = CardTagRailHtml;
+export const hasTagSymbol = HasTagSymbol;
 
 // Traits that have a symbol on the card rail; other traits stay in the inspection list.
 const SYMBOL_TRAITS = new Set(['flux', 'impact', 'reaction', 'counterstrike']);
