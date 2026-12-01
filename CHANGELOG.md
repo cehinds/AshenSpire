@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-11-30
 
-- **Score Studio edits card art layers and art by tag** ([#3222](https://github.com/cehinds/AshenSpire/pull/3222), `0.7.5.421`). Swap, hide and restack a card's layers, give a tag its own art, and the game draws the same.
+- **Score Studio edits card art layers and art by tag** ([#3222](https://github.com/cehinds/AshenSpire/pull/3222), `0.7.5.423`). Swap, hide and restack a card's layers, give a tag its own art, and the game draws the same.
 - **Score Studio edits price, upgrades and card text the way the game shows them** ([#3221](https://github.com/cehinds/AshenSpire/pull/3221), `0.7.5.421`). Price is a Formula or Set choice, cards get a Card upgrade section, card text matches the face, and all-enemies damage is its own score part.
 - **Enemy intents use the stance triangle** ([#3218](https://github.com/cehinds/AshenSpire/pull/3218), `0.7.5.419`). Follow-ups, promoted moves and charging intents show the triangle stance and its Counter or Sweep mark, and hidden reads and predictions can show triangle words set in Score Studio.
 - **Score Studio has one menu bar for web and desktop** ([#3219](https://github.com/cehinds/AshenSpire/pull/3219), `0.7.5.417`). File, Edit, View, Deck, Cards, Tools, Window and Help work the same in the browser and the Windows app, with update progress and advanced settings.
