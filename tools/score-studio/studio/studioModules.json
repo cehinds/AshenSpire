@@ -484,6 +484,13 @@
       "$note": "Art & Layers edits for cards or items: the Design target, + Add Layer (new layers from artLayerEdits.json), the preview picker, asset search, the layer list, Save Layers to Repo and Download JSON. Wire() adds their listeners."
     },
     {
+      "id": "cardArtRows",
+      "path": "./cardArtRows.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Art layers section in a card's Properties (rows from cardArtRows.json), Change art on the card preview and its right-click menu. Wire() adds their listeners."
+    },
+    {
       "id": "sandbox",
       "path": "./sandbox.js",
       "enabled": true,

@@ -29,6 +29,7 @@ import {
     IsXCostCard,
 } from './chargedCosts.js';
 import { RenderCardWithLayers } from './cardFace.js';
+import { RenderCardArtRows } from './cardArtRows.js';
 import {
     ChipHtml,
     FeatureScoreChips,
@@ -622,6 +623,7 @@ export function RenderInspector()
     renderOverrideFields(def);
     renderFeatureList(def, sc);
     RenderUpgradeRows(def);
+    RenderCardArtRows(def);
     RenderUpgradeSection(def);
     RenderCostChips(def, sc);
     RenderScoreParts(def, sc);
