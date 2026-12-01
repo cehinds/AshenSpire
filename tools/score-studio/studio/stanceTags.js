@@ -52,8 +52,9 @@ export function StanceTagEntries(list = ApprovedStanceList())
 export function AvailableCardKinds(kinds, list = ApprovedStanceList())
 {
     const stanceOfKind = editTable.stanceTags.kindStances;
-    const off = new Set(list.filter(isOff).map(entry => entry.id));
-    return kinds.filter(kind => !off.has(stanceOfKind[kind]));
+    const enabled = new Set(list.filter(entry => !isOff(entry)).map(entry => entry.id));
+    return kinds.filter(kind => !Object.hasOwn(stanceOfKind, kind)
+        || enabled.has(stanceOfKind[kind]));
 }
 
 /** Hides the Card Type options for stances the list turns off; the card's own type stays. */
