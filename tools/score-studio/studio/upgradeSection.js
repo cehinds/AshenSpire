@@ -12,6 +12,7 @@ import {
 } from './cardEdit.js';
 import {
     AddUpgradeEffect,
+    AddUpgradeStatus,
     RemoveUpgradeEffect,
     PruneEmptyUpgrade,
     SetUpgradeCost,
@@ -25,9 +26,12 @@ import {
     IsUpgradeAutoText,
     SetUpgradeAutoText,
     SetUpgradeNumber,
+    SetUpgradeTarget,
     SyncUpgradeText,
 } from './upgradeAutoText.js';
-import { UseUpgradeNumberWriter } from './upgradeRows.js';
+import { UseUpgradeNumberWriter, UseUpgradeTargetWriter } from './upgradeRows.js';
+import { state } from './studioState.js';
+import { TokenLabel } from './cardText.js';
 import { RenderUpgradeTextView } from './cardTextView.js';
 import { UpgradePreview } from './upgradePreview.js';
 import { StudioText } from '../studioText.js';
@@ -96,6 +100,17 @@ function renderKeywords(definition)
     );
 }
 
+function optionGroup(label, entries)
+{
+    const group = document.createElement(sectionConfig.optgroupTag);
+    group.label = label;
+    for (const [text, value] of entries)
+    {
+        group.append(new Option(text, value));
+    }
+    return group;
+}
+
 function renderAddOptions()
 {
     const select = byId(Ids.addSelect);
@@ -103,9 +118,19 @@ function renderAddOptions()
     {
         return;
     }
-    for (const op of editConfig.addableEffects)
+    const effectEntries = editConfig.addableEffects.map((op) => [
+        op,
+        `${sectionConfig.addEffectPrefix}${op}`,
+    ]);
+    const statusKeys = Object.keys(state.scoring?.statuses || {}).sort();
+    const statusEntries = statusKeys.map((status) => [
+        TokenLabel(status),
+        `${sectionConfig.addStatusPrefix}${status}`,
+    ]);
+    select.append(optionGroup(StudioText(Text.effectsGroup), effectEntries));
+    if (statusEntries.length)
     {
-        select.add(new Option(op, `${sectionConfig.addEffectPrefix}${op}`));
+        select.append(optionGroup(StudioText(Text.statusesGroup), statusEntries));
     }
 }
 
@@ -168,14 +193,22 @@ function wireCosts()
 function addPicked()
 {
     const select = byId(Ids.addSelect);
-    const prefix = sectionConfig.addEffectPrefix;
-    if (!select.value.startsWith(prefix))
+    const chosen = select.value;
+    const effectPrefix = sectionConfig.addEffectPrefix;
+    const statusPrefix = sectionConfig.addStatusPrefix;
+    if (chosen.startsWith(effectPrefix))
     {
+        const op = chosen.slice(effectPrefix.length);
+        select.value = '';
+        mutateUpgrade(definition => AddUpgradeEffect(definition, op));
         return;
     }
-    const op = select.value.slice(prefix.length);
-    select.value = '';
-    mutateUpgrade(definition => AddUpgradeEffect(definition, op));
+    if (chosen.startsWith(statusPrefix))
+    {
+        const status = chosen.slice(statusPrefix.length);
+        select.value = '';
+        mutateUpgrade(definition => AddUpgradeStatus(definition, status, state.scoring));
+    }
 }
 
 function removeUpgradeRow(event)
@@ -244,6 +277,7 @@ export function Wire()
         return;
     }
     UseUpgradeNumberWriter(SetUpgradeNumber);
+    UseUpgradeTargetWriter(SetUpgradeTarget);
     wireCosts();
     byId(Ids.addButton).addEventListener('click', addPicked);
     byId(Ids.list).addEventListener('click', removeUpgradeRow);

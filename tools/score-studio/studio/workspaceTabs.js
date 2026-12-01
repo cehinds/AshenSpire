@@ -9,6 +9,7 @@ import {
 import { RenderArtTab } from './artTab.js';
 import { RenderWeights } from './weightsPanel.js';
 import { StartSandboxCombat } from './sandbox.js';
+import { MountPlayInTab, PLAY_VIEW_ID } from './playView.js';
 import { OpenContentEditor } from '../contentEditor/contentEditor.js';
 import {
     GalleryKind,
@@ -144,6 +145,10 @@ function openTab(button)
     if (tab === Tab.sandbox && !state.sandbox.combat)
     {
         StartSandboxCombat();
+    }
+    if (tab === PLAY_VIEW_ID)
+    {
+        MountPlayInTab();
     }
     if (tab === Tab.content)
     {
