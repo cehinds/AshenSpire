@@ -261,13 +261,19 @@ async function runActions(page, actions) {
   for (const a of actions || []) {
     if (a.stamp) await page.evaluate((selector) => { for (const e of document.querySelectorAll(selector)) e.__qaStamp = true; }, a.stamp);
     else if (a.drag) {
-      // A pointer drag from the centre of one element to the centre of another, in steps (a press, a move past the slop, a release).
-      const from = await (await page.waitForSelector(a.drag.from, { timeout: 5000 })).boundingBox();
-      const to = await (await page.waitForSelector(a.drag.to, { timeout: 5000 })).boundingBox();
-      await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
-      await page.mouse.up();
+      const fromEl = await page.waitForSelector(a.drag.from, { timeout: 5000 });
+      const html5Drag = await fromEl.evaluate(el => Boolean(el.closest('[draggable="true"]')));
+      if (html5Drag) {
+        await page.dragAndDrop(a.drag.from, a.drag.to);
+      } else {
+        // A pointer drag from the centre of one element to the centre of another, in steps (a press, a move past the slop, a release).
+        const from = await fromEl.boundingBox();
+        const to = await (await page.waitForSelector(a.drag.to, { timeout: 5000 })).boundingBox();
+        await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+        await page.mouse.up();
+      }
     }
     else if (a.reload) { await page.reload(); await page.waitForSelector(a.reload, { state: 'attached', timeout: 30000 }); }
     else if (a.scrollTo) await page.evaluate(({ selector, top }) => { const e = document.querySelector(selector); if (e) e.scrollTop = top; }, a.scrollTo);

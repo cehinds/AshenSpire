@@ -423,9 +423,14 @@ class DeckWorkspace
         row.append(this.#renderMenuButton(deck));
         if (!deck.readOnly)
         {
+            row.tabIndex = 0;
             this.#reorder.wire(row, deck.id);
         }
-        row.addEventListener(DomEventName.click, () => this.open(option.id));
+        row.addEventListener(DomEventName.click, () =>
+        {
+            this.open(option.id);
+            this.#focusRow(option.id);
+        });
         this.#wireDropTarget(row, () => option.id, true);
         return row;
     }
@@ -486,6 +491,12 @@ class DeckWorkspace
         return decks[decks.findIndex(deck => deck.id === deckId) + 1]?.id ?? null;
     }
 
+    #focusRow(deckId)
+    {
+        const selector = `[data-${DECK_ID_ATTRIBUTE}="${CSS.escape(deckId)}"] .${tileTable.classes.main}`;
+        this.#list.querySelector(selector)?.focus();
+    }
+
     // Reorders through the deck list and keeps the keyboard focus on the moved tile.
     #reorderDeck(reorder, deckId, argument)
     {
@@ -496,8 +507,7 @@ class DeckWorkspace
             return;
         }
         this.#commit(next);
-        const selector = `[data-${DECK_ID_ATTRIBUTE}="${CSS.escape(deckId)}"] .${tileTable.classes.main}`;
-        this.#list.querySelector(selector)?.focus();
+        this.#focusRow(deckId);
     }
 
     #menuHandlers(deck)
@@ -817,7 +827,7 @@ class DeckWorkspace
                 ? [...selected]
                 : [card.id];
             event.dataTransfer.effectAllowed = DropEffect.copy;
-            event.dataTransfer.setData(workspaceTable.dragType, this.#dragIds.join(','));
+            event.dataTransfer.setData(workspaceTable.dragType, JSON.stringify(this.#dragIds));
         });
         tile.addEventListener(DomEventName.dragend, () =>
         {
@@ -835,10 +845,35 @@ class DeckWorkspace
         }
     }
 
-    #canDrop(deckId)
+    #draggedCardIds(event)
+    {
+        if (this.#dragIds.length)
+        {
+            return this.#dragIds;
+        }
+        const raw = event?.dataTransfer?.getData?.(workspaceTable.dragType);
+        if (!raw)
+        {
+            return [];
+        }
+        try
+        {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed)
+                ? parsed.filter(id => typeof id === 'string' && id)
+                : [];
+        }
+        catch
+        {
+            return raw.split(',').filter(Boolean);
+        }
+    }
+
+    #canDrop(deckId, event)
     {
         const deck = resolveStudioDeck(this.#state, deckId);
-        return this.#dragIds.length > 0 && Boolean(deck) && deck.kind !== workspaceTable.allKind;
+        const ids = this.#draggedCardIds(event);
+        return ids.length > 0 && Boolean(deck) && deck.kind !== workspaceTable.allKind;
     }
 
     // A row takes the drop for its own deck; the panel takes it for the open deck.
@@ -848,7 +883,7 @@ class DeckWorkspace
         element.addEventListener(DomEventName.dragover, (event) =>
         {
             stop(event);
-            if (!this.#canDrop(deckIdOf()))
+            if (!this.#canDrop(deckIdOf(), event))
             {
                 return;
             }
@@ -867,17 +902,17 @@ class DeckWorkspace
         {
             stop(event);
             element.classList.remove(classes.dropTarget);
-            if (this.#canDrop(deckIdOf()))
+            if (this.#canDrop(deckIdOf(), event))
             {
                 event.preventDefault();
-                this.#dropCards(deckIdOf());
+                this.#dropCards(deckIdOf(), event);
             }
         });
     }
 
-    #dropCards(deckId)
+    #dropCards(deckId, event)
     {
-        const ids = this.#dragIds;
+        const ids = this.#draggedCardIds(event);
         this.#dragIds = [];
         let added = 0;
         const targetId = this.mutateDeck(deckId, (decks, id) =>

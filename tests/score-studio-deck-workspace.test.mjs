@@ -105,7 +105,7 @@ test('the All list cannot be edited', () =>
   assert.equal(EnsureEditableDeck(freshState(), fixture.editable.allDeckId), null);
 });
 
-function workspaceFixture(dom)
+function workspaceFixture(dom, extra = {})
 {
   const { document: doc } = dom;
   doc.body.innerHTML = '<div id="tab-cards"><div class="cards-gallery-pane"></div></div>'
@@ -113,24 +113,25 @@ function workspaceFixture(dom)
   const state = freshState();
   const toasts = [];
   const opened = [];
+  const history = [];
   const workspace = initDeckWorkspace({
     document: doc,
     state,
-    pushHistory() {},
+    pushHistory: () => history.push(true),
     saveDraft() {},
     syncAllViews() {},
     toast: text => toasts.push(text),
     getView: () => 'decks',
     getGallery: () => 'cards',
     getPanelElement: () => doc.getElementById('panel'),
-    selectedCardIds: () => [],
+    selectedCardIds: () => extra.selectedCardIds || [],
     isDecksUnsaved: () => false,
     save() {},
     testDeck() {},
     activeDeckId: () => opened.at(-1) ?? 'custom.deck',
     openDeck: id => opened.push(id),
   });
-  return { state, workspace, toasts, opened };
+  return { state, workspace, toasts, opened, history };
 }
 
 test('a second edit of a built-in list lands in the copy already made', () => withKitDom(dom =>
@@ -145,4 +146,37 @@ test('a second edit of a built-in list lands in the copy already made', () => wi
     state.customDecks.find(deck => deck.id === first).cardIds,
     ['core.a', 'core.b'],
   );
+}));
+
+test('dragging one of three selected cards adds all three in one history step', () => withKitDom(dom =>
+{
+  const selectedIds = ['core.b', 'core.c', 'core.d'];
+  const { state, workspace, toasts, history } = workspaceFixture(dom, {
+    selectedCardIds: selectedIds,
+  });
+  state.cards.push(
+    { id: 'core.c', name: 'Card C', type: 'skill', cost: 1 },
+    { id: 'core.d', name: 'Card D', type: 'skill', cost: 1 },
+  );
+  const tile = dom.document.createElement('div');
+  workspace.decorateTile(tile, { id: 'core.b', name: 'Card B' });
+  const data = new Map();
+  const dataTransfer = {
+    effectAllowed: '',
+    dropEffect: '',
+    setData: (type, value) => data.set(type, value),
+    getData: type => data.get(type) || '',
+  };
+  const dragStart = new dom.Event('dragstart', { cancelable: true });
+  dragStart.dataTransfer = dataTransfer;
+  tile.dispatchEvent(dragStart);
+  assert.deepEqual(JSON.parse(data.get('application/x-ashenspire-cards')), selectedIds);
+  const deckRow = dom.document.querySelector('[data-deck-id="custom.deck"]');
+  const drop = new dom.Event('drop', { cancelable: true, bubbles: true });
+  drop.dataTransfer = dataTransfer;
+  deckRow.dispatchEvent(drop);
+  const deck = state.customDecks.find(entry => entry.id === 'custom.deck');
+  assert.deepEqual(deck.cardIds, ['core.a', 'core.b', 'core.c', 'core.d']);
+  assert.equal(history.length, 1);
+  assert.match(toasts.at(-1), /3 cards/);
 }));
