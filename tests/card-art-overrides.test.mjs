@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { simpleCardArt, proceduralDefinitionArt } from '../src/ui/cardArtComposition.js';
-import { LayerStackOrder } from '../src/ui/cardArtOverrides.js';
+import {
+  CanHideCardArtLayer,
+  LayerStackOrder,
+} from '../src/ui/cardArtOverrides.js';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/card-art-overrides.json', import.meta.url), 'utf8'));
 
@@ -133,4 +136,13 @@ test('restacking moves a modifier sprite above the object', () =>
   const sprites = spritesOf({ ...fixture.modifierCard, art: { layers: { order } } });
   const z = (id) => Number(sprites.find((sprite) => sprite.id === id).css.zIndex);
   assert.ok(z(fixture.modifierSprite) > z('object'));
+});
+
+test('unknown layer ids are not hideable; configured procedural sprites are', () =>
+{
+  assert.equal(CanHideCardArtLayer('background'), false);
+  assert.equal(CanHideCardArtLayer('object'), true);
+  assert.equal(CanHideCardArtLayer(fixture.modifierSprite), true);
+  assert.equal(CanHideCardArtLayer('element-cue'), true);
+  assert.equal(CanHideCardArtLayer('unknown-layer'), false);
 });

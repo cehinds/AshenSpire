@@ -5,7 +5,10 @@ import { balance } from '../../../src/content/balance.js';
 import { layeredCardArtCatalog } from '../../../src/content/layeredCardArt.generated.js';
 import { CardArtAssetKind, CardArtAssetsOfKind } from '../../../src/content/cardArtAssets.js';
 import { proceduralDefinitionArt } from '../../../src/ui/cardArtComposition.js';
-import { LayerStackOrder } from '../../../src/ui/cardArtOverrides.js';
+import {
+    CanHideCardArtLayer,
+    LayerStackOrder,
+} from '../../../src/ui/cardArtOverrides.js';
 import { cardCutoutUrl } from '../../../src/ui/layeredCardArt.js';
 import { studioRegistries } from './studioCore.js';
 import {
@@ -216,11 +219,27 @@ function dropLayer(draggedId, targetId)
     setOrder(order);
 }
 
-// A configured layer has its own words; a procedural sprite is named by its own label or id.
+function proceduralLabelKey(layerId)
+{
+    const rule = (rowConfig.proceduralLabelRules || []).find((entry) =>
+    {
+        const hasPrefix = !entry.prefix || layerId.startsWith(entry.prefix);
+        const hasSuffix = !entry.suffix || layerId.endsWith(entry.suffix);
+        return hasPrefix && hasSuffix;
+    });
+    return rule?.textKey || null;
+}
+
+// A configured layer has its own words; a procedural sprite uses its studioText map or sprite label.
 function layerLabel(layerId, sprite = null)
 {
-    return Object.hasOwn(balance.cardArt.layers, layerId)
-        ? StudioText(rowConfig.text.layerName + layerId)
+    if (Object.hasOwn(balance.cardArt.layers, layerId))
+    {
+        return StudioText(rowConfig.text.layerName + layerId);
+    }
+    const key = proceduralLabelKey(layerId);
+    return key
+        ? StudioText(key)
         : sprite?.label || layerId;
 }
 
@@ -289,7 +308,7 @@ function visibilityToggle(layerId, shown)
     box.type = Tag.checkbox;
     box.className = Cls.visible;
     box.checked = shown;
-    const locked = balance.cardArt.layers[layerId]?.canHide === false;
+    const locked = !CanHideCardArtLayer(layerId, studioRegistries);
     box.disabled = locked;
     box.title = StudioText(locked
         ? rowConfig.text.lockedTip

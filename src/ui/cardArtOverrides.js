@@ -12,6 +12,18 @@ function layerConfig(registries)
     return registries?.balance?.cardArt ?? balance.cardArt;
 }
 
+/** True when config allows hiding this layer (explicit canHide or a configured procedural prefix). */
+export function CanHideCardArtLayer(layerId, registries = null)
+{
+    const config = layerConfig(registries);
+    if (Object.hasOwn(config?.layers || {}, layerId))
+    {
+        return config.layers[layerId]?.canHide === true;
+    }
+    const prefixes = config?.proceduralLayers?.hideablePrefixes || [];
+    return prefixes.some((prefix) => layerId.startsWith(prefix));
+}
+
 function tagAssetFor(tagArt, layerId, tags)
 {
     const byTag = tagArt?.[layerId];
@@ -171,8 +183,7 @@ export function ApplyCardArtOverrides(
     const background = sprites.find((sprite) => sprite.id === BACKGROUND_LAYER);
     const visible = sprites.filter((sprite) =>
     {
-        const canHide = config?.layers?.[sprite.id]?.canHide === true;
-        return !(canHide && hidden.has(sprite.id));
+        return !(CanHideCardArtLayer(sprite.id, registries) && hidden.has(sprite.id));
     });
     return {
         ...componentArt,

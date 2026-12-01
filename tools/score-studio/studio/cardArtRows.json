@@ -40,6 +40,27 @@
     "lockedTip": "cardArt.lockedTip",
     "layerName": "cardArt.layerNames."
   },
+  "proceduralLabelRules": [
+    {
+      "prefix": "element-cue",
+      "textKey": "cardArt.proceduralNames.elementCue"
+    },
+    {
+      "prefix": "modifier-",
+      "suffix": "-chevrons",
+      "textKey": "cardArt.proceduralNames.modifierChevrons"
+    },
+    {
+      "prefix": "modifier-",
+      "suffix": "-aura",
+      "textKey": "cardArt.proceduralNames.modifierAura"
+    },
+    {
+      "prefix": "modifier-",
+      "suffix": "-object",
+      "textKey": "cardArt.proceduralNames.modifierObject"
+    }
+  ],
   "tags": {
     "row": "div",
     "button": "button",
