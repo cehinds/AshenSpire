@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-01
+
+- **Score Studio decks work like the card gallery** ([#3228](https://github.com/cehinds/AshenSpire/pull/3228), `0.7.5.423`). Browse decks as tiles with cost curves, drag cards onto decks, reorder decks, edit checked rows together, and see deck rule warnings and stats.
+
 ## 2026-11-30
 
 - **Score Studio edits card art layers and art by tag** ([#3222](https://github.com/cehinds/AshenSpire/pull/3222), `0.7.5.423`). Swap, hide and restack a card's layers, give a tag its own art, and the game draws the same.
