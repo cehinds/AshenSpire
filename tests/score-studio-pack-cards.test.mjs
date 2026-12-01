@@ -8,9 +8,12 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+    MergePackCards,
     MergedPackCardsText,
+    MergedResourceVariantsText,
     PackCardDataProblem,
     PackCardsBuildSteps,
+    PackResourceVariantsPath,
     RebuildFromPackCards,
 } from '../tools/score-studio-pack-cards.mjs';
 import { StudioPackCardsPath } from '../tools/score-studio/studioSaveFiles.js';
@@ -197,4 +200,33 @@ test('pack cards: set values are type-checked against the card schema', () =>
         const data = saveData([cardChange(id, set)]);
         assert.equal(PackCardDataProblem(data), null, `${id} as authored passes`);
     }
+});
+
+test('pack cards: resourceVariants syncs added, re-priced, and removed cards only', () =>
+{
+    const variantsPath = fileURLToPath(
+        new URL(`../${PackResourceVariantsPath}`, import.meta.url),
+    );
+    const variantsText = readFileSync(variantsPath, TEXT_ENCODING);
+    const before = JSON.parse(variantsText);
+    const { keptId, repricedId, removedId, newCard, repriceSet } = cases.variants;
+    const data = saveData(
+        [
+            cardChange(keptId, merge.strikeSet),
+            cardChange(repricedId, repriceSet),
+            cardChange(newId, newCard),
+        ],
+        [removedId],
+    );
+    const mergedCards = MergePackCards(packCards, data);
+    const afterText = MergedResourceVariantsText(variantsText, mergedCards, data);
+    const after = JSON.parse(afterText);
+    assert.deepEqual(after[keptId], before[keptId]);
+    assert.deepEqual(after[repricedId], cases.variants.expectedRepriced);
+    assert.deepEqual(after[newId], cases.variants.expectedNew);
+    assert.equal(removedId in after, false);
+    assert.equal(
+        MergedResourceVariantsText(variantsText, packCards, saveData([])),
+        variantsText,
+    );
 });

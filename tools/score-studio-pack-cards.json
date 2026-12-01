@@ -45,6 +45,38 @@
       "src/content/generated"
     ]
   },
+  "resourceVariants": {
+    "$note": "Disabled-resource cost variants kept in sync when Score Studio adds, re-prices, or removes pack cards.",
+    "path": "games/ashenspire/packs/core/resourceVariants.json",
+    "writeName": "resourceVariants",
+    "costFields": [
+      "cost",
+      "staminaCost",
+      "manaCost"
+    ],
+    "entries": [
+      {
+        "key": "none",
+        "sp": false,
+        "mp": false
+      },
+      {
+        "key": "sp",
+        "sp": true,
+        "mp": false
+      },
+      {
+        "key": "mp",
+        "sp": false,
+        "mp": true
+      },
+      {
+        "key": "sp,mp",
+        "sp": true,
+        "mp": true
+      }
+    ]
+  },
   "schema": {
     "$note": "The JSON type each card schema kind holds; kinds not in kindTypes are not type-checked (uncheckedType). enumKind fields must hold one of their values.",
     "kindTypes": {

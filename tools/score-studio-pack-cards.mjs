@@ -19,10 +19,13 @@ import { FillTemplate } from '../src/model/textTemplate.js';
 const bytesPerMebibyte = 1024 * 1024;
 const schemaTable = packCardsTable.schema;
 const messages = packCardsTable.messages;
+const variantsTable = packCardsTable.resourceVariants;
 const cardFields = SCHEMAS.card.fields;
 
 /** The words score-studio-save.mjs uses for a card write's lock and failures. */
 export const PackCardsSaveText = Object.freeze({ ...packCardsTable.saveText });
+export const PackResourceVariantsPath = variantsTable.path;
+export const PackResourceVariantsWriteName = variantsTable.writeName;
 
 export const PackCardsBuildSteps = Object.freeze(
     packCardsTable.buildSteps.steps.map((step) => Object.freeze([...step])),
@@ -281,6 +284,84 @@ export function MergedPackCardsText(packText, data)
 {
     const merged = MergePackCards(JSON.parse(packText), data);
     const mergedJson = JSON.stringify(merged, null, packCardsTable.jsonIndent);
+    return `${mergedJson}${packCardsTable.lineEnd}`;
+}
+
+function numericCardCost(card, field, fallback = 0)
+{
+    const value = card?.[field];
+    return Number.isFinite(value)
+        ? value
+        : fallback;
+}
+
+function cardResourceVariants(card)
+{
+    const stamina = numericCardCost(card, 'staminaCost', numericCardCost(card, 'cost', 0));
+    const mana = numericCardCost(card, 'manaCost', 0);
+    const rows = variantsTable.entries.map((entry) =>
+    {
+        const sp = entry.sp
+            ? stamina
+            : 0;
+        const mp = entry.mp
+            ? mana
+            : 0;
+        return [
+            entry.key,
+            {
+                cost: sp,
+                staminaCost: sp,
+                manaCost: mp,
+            },
+        ];
+    });
+    return Object.fromEntries(rows);
+}
+
+function changeTouchesCost(change)
+{
+    const touched = [
+        ...Object.keys(change.set),
+        ...change.unset,
+    ];
+    return touched.some((key) => variantsTable.costFields.includes(key));
+}
+
+/** Syncs disabled-resource variants for added, re-priced, or removed pack cards. */
+export function MergedResourceVariantsText(variantsText, mergedCards, data)
+{
+    const variants = JSON.parse(variantsText);
+    const cardById = new Map(mergedCards.map((card) => [card.id, card]));
+    let changed = false;
+    for (const removedId of data.removedCardIds || [])
+    {
+        if (removedId in variants)
+        {
+            delete variants[removedId];
+            changed = true;
+        }
+    }
+    for (const change of data.cards || [])
+    {
+        const card = cardById.get(change.id);
+        if (!card)
+        {
+            continue;
+        }
+        const needsSync = !(change.id in variants) || changeTouchesCost(change);
+        if (!needsSync)
+        {
+            continue;
+        }
+        variants[change.id] = cardResourceVariants(card);
+        changed = true;
+    }
+    if (!changed)
+    {
+        return variantsText;
+    }
+    const mergedJson = JSON.stringify(variants, null, packCardsTable.jsonIndent);
     return `${mergedJson}${packCardsTable.lineEnd}`;
 }
 
