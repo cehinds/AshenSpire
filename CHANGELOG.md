@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-01
+
+- **Score Studio adds pane action strip, single-line undocked header, and split Save menu** ([#3230](https://github.com/cehinds/AshenSpire/pull/3230), `0.7.5.415`). Quick actions sit in the pane header with an icon undock toggle, Weights uses a compact toolbar, and Save opens a split menu.
+
 ## 2026-11-30
 
 - **Score Studio checks pass again after Name words** ([#3220](https://github.com/cehinds/AshenSpire/pull/3220), `0.7.5.415`). The word-pool labels use full text keys and the new module is listed.
