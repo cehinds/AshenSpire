@@ -973,7 +973,6 @@
           "src/ui/components/card.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/cardChoiceModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/cardOptionGrid.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
-          "src/ui/components/cardTagSymbols.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/cardUpgradeModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/choiceModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/combatActionRow.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",

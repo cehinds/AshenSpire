@@ -22,12 +22,14 @@ import {
   WorkingFor,
 } from '../tools/score-studio/studio/cardIconsModel.js';
 
-const FILE = new URL('../content/source/balanceCardIconRail.json', import.meta.url);
 const fixture = JSON.parse(readFileSync(
   new URL('./fixtures/card-icons-model-cases.json', import.meta.url),
   'utf8',
 ));
-const fileText = readFileSync(FILE, 'utf8');
+const fileText = readFileSync(
+  new URL('../content/source/balanceCardIconRail.json', import.meta.url),
+  'utf8',
+);
 const railDocument = ParseDocument(fileText);
 
 const NOTE_PREFIX = '$note:';

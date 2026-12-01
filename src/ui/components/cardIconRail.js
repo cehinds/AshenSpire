@@ -265,6 +265,18 @@ function railStyle(config)
   ].join(';');
 }
 
+function rangeLabel(range)
+{
+  const labels = {
+    melee: () => t('deckEditor.range.melee'),
+    reach: () => t('deckEditor.range.reach'),
+    ranged: () => t('deckEditor.range.ranged'),
+  };
+  return labels[range]
+    ? labels[range]()
+    : range;
+}
+
 // The combat hand's range chip (Melee / Reach / Ranged) closes the rail, in the
 // tag chip's own style (as-tag), so it sits with the symbols and never over the cost or name.
 export function cardRangeChipHtml(range)
@@ -274,7 +286,7 @@ export function cardRangeChipHtml(range)
     return '';
   }
   return `<span class="as-tag card-range-chip" data-range="${esc(range)}">`
-    + `${esc(t(`deckEditor.range.${range}`))}</span>`;
+    + `${esc(rangeLabel(range))}</span>`;
 }
 
 /** The rail's HTML: one symbol per row of CardIconRailRows, then the range chip. */
