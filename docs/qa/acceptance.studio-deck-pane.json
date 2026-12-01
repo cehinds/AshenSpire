@@ -307,6 +307,57 @@
         }
       ],
       "failure": []
+    },
+    {
+      "name": "where-it-appears-shows-decks-starters-and-pools",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "#card-appearances-section summary"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Where it appears section opens in card properties",
+          "selector": "#card-appearances-section[open] #card-appearances-list"
+        },
+        {
+          "kind": "count",
+          "label": "Starting deck rows render with copy steppers",
+          "selector": "#card-appearances-list .appearances-row",
+          "min": 5
+        },
+        {
+          "kind": "visible",
+          "label": "Card pool assignment picker is visible",
+          "selector": "#card-appearances-list .appearances-pool-select"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
     }
   ]
 }

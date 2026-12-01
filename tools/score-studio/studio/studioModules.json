@@ -560,6 +560,19 @@
       "$note": "Starts the tool UIs at boot (File > Save, tools dialogs, subclass lists, card selection, deck lists, the dock, templates) with the studio functions each calls. No Wire(); boot starts them after wiring."
     },
     {
+      "id": "cardAppearancesModel",
+      "path": "./cardAppearancesModel.js",
+      "enabled": true,
+      "$note": "Pure queries and edits for per-card appearances in custom decks, starterDeck.json, and cardPools.json."
+    },
+    {
+      "id": "cardAppearances",
+      "path": "./cardAppearances.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Renders and edits the card inspector's Where it appears section."
+    },
+    {
       "id": "boot",
       "path": "./boot.js",
       "enabled": true,

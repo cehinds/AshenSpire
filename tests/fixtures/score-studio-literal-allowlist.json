@@ -90,6 +90,12 @@
     "tools/score-studio/studio/boot.js": {
       "max": 14
     },
+    "tools/score-studio/studio/cardAppearances.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/cardAppearancesModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/cardArtRows.js": {
       "max": 6
     },
