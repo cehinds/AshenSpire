@@ -71,7 +71,9 @@
     "noUsageId": "Name the id to look up.",
     "usageBadFile": "{path} is not valid JSON, so uses could not be listed: {error}",
     "notCreatable": "New files can only be made in a folder of one-file entries: {path}",
-    "notCsv": "Line {line} has {cells} cells, the header has {expected}. Nothing saved."
+    "notCsv": "Line {line} has {cells} cells, the header has {expected}. Nothing saved.",
+    "rebuildNoStep": "Saved, but no build step is called {label}.",
+    "rebuildFailed": "Saved, but the generated files were not rebuilt: {error}"
   },
   "stringUsage": {
     "$note": "Where the Wording section looks for the uiStrings ids code asks for, and which form each lookup reads.",
@@ -95,5 +97,12 @@
       "UiFullText": "full",
       "UiTooltipTitle": "tip"
     }
+  },
+  "rebuild": {
+    "$note": "After a save of a path matching pathPattern, the server runs the owner build step with this label and lists the generated files it changed. The rebuild runs synchronously on the local server.",
+    "pathPattern": "^content/source/balance[^/]*\\.json$",
+    "stepLabel": "Build content tables",
+    "generatedFolder": "src/content/generated",
+    "hash": "sha256"
   }
 }

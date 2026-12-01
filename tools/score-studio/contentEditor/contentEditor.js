@@ -393,7 +393,7 @@ class ContentEditor
 
     async SaveAndReport()
     {
-        const { saved, refused } = await this.store.SaveAll();
+        const { saved, refused, rebuildErrors } = await this.store.SaveAll();
         if (refused.length > 0)
         {
             await this.current.Open();
@@ -405,6 +405,10 @@ class ContentEditor
             this.text.nothingToSave,
             saved,
         ));
+        if (rebuildErrors.length > 0)
+        {
+            this.SetStatus(rebuildErrors.join(this.text.messageSeparator), true);
+        }
         this.ScheduleReload();
         this.shipPanel.Refresh();
         await this.panes.whereUsed.Refresh();

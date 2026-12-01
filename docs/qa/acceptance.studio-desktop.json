@@ -1,7 +1,7 @@
 {
-  "request": "i'd like it if the score tool had a windows installer and update button for changes split between dev test and release",
-  "success": "The browser Studio's Tools menu opens with no Desktop entry and no console errors.",
-  "failure": "A Desktop entry shows in the browser Studio, or the Tools menu throws.",
+  "request": "the tool bar at the top should be context dependent. if it is the desktop tool then it shows up in the window header part, if it's the web app, it shows up in the same <span> as the project name; the fixes should apply to both the web and desktop version",
+  "success": "In the browser Studio, one header holds the menus, the project name and the status, the project name stays visible at 1280 and 390, Help > Check for updates opens the update modal, and Advanced settings lists the scoring file, auto-save and draft status.",
+  "failure": "The project name sits in the old right-hand brand block or is hidden, the Help menu is missing, a Desktop entry shows in the browser, or Advanced settings opens empty.",
   "viewports": [
     {
       "name": "desktop",
@@ -52,6 +52,290 @@
           "selector": "#menu-desktop"
         }
       ]
+    },
+    {
+      "name": "browser-advanced-settings",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-file",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-file"
+        },
+        {
+          "click": "#menu-advanced-settings"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Advanced settings modal opens",
+          "selector": "#advanced-settings-modal"
+        },
+        {
+          "kind": "count",
+          "label": "The three Studio rows show",
+          "selector": "#advanced-settings-body .desktop-row",
+          "eq": 3
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "A desktop-only row shows in the browser",
+          "selector": "#advanced-channel"
+        }
+      ]
+    },
+    {
+      "name": "browser-header",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-file",
+      "settleMs": 2500,
+      "actions": [],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Menus are in the header",
+          "selector": ".studio-topbar > #studio-menubar"
+        },
+        {
+          "kind": "visible",
+          "label": "Project name is in the same header and visible",
+          "selector": ".studio-topbar > #studio-project-name"
+        },
+        {
+          "kind": "text",
+          "label": "Project name reads",
+          "selector": "#studio-project-name",
+          "includes": "Project:"
+        },
+        {
+          "kind": "within",
+          "label": "Project name stays inside the header",
+          "selector": "#studio-project-name",
+          "container": ".studio-topbar"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        },
+        {
+          "kind": "count",
+          "label": "Eight menus in the header",
+          "selector": "#studio-menubar > .studio-menu",
+          "eq": 8
+        },
+        {
+          "kind": "text",
+          "label": "Menu 1 is File",
+          "selector": "#studio-menubar > .studio-menu:nth-child(1) > button",
+          "includes": "File"
+        },
+        {
+          "kind": "text",
+          "label": "Menu 2 is Edit",
+          "selector": "#studio-menubar > .studio-menu:nth-child(2) > button",
+          "includes": "Edit"
+        },
+        {
+          "kind": "text",
+          "label": "Menu 3 is View",
+          "selector": "#studio-menubar > .studio-menu:nth-child(3) > button",
+          "includes": "View"
+        },
+        {
+          "kind": "text",
+          "label": "Menu 4 is Deck",
+          "selector": "#studio-menubar > .studio-menu:nth-child(4) > button",
+          "includes": "Deck"
+        },
+        {
+          "kind": "text",
+          "label": "Menu 5 is Cards",
+          "selector": "#studio-menubar > .studio-menu:nth-child(5) > button",
+          "includes": "Cards"
+        },
+        {
+          "kind": "text",
+          "label": "Menu 6 is Tools",
+          "selector": "#studio-menubar > .studio-menu:nth-child(6) > button",
+          "includes": "Tools"
+        },
+        {
+          "kind": "text",
+          "label": "Menu 7 is Window",
+          "selector": "#studio-menubar > .studio-menu:nth-child(7) > button",
+          "includes": "Window"
+        },
+        {
+          "kind": "text",
+          "label": "Menu 8 is Help",
+          "selector": "#studio-menubar > .studio-menu:nth-child(8) > button",
+          "includes": "Help"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "Project name still in the right-hand brand block",
+          "selector": ".studio-brand #studio-project-name"
+        },
+        {
+          "kind": "visible",
+          "label": "Git is still a top-level menu",
+          "selector": "#menu-git"
+        }
+      ]
+    },
+    {
+      "name": "browser-file-check-updates",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-file",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#menu-file"
+        },
+        {
+          "click": "#desktop-check-update"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Update modal opens",
+          "selector": "#desktop-update-modal"
+        },
+        {
+          "kind": "text",
+          "label": "It shows the loaded version",
+          "selector": "#desktop-update-modal",
+          "includes": "Loaded: v"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "A download or install button shows on the web",
+          "selector": "#desktop-update-update"
+        }
+      ]
+    },
+    {
+      "name": "browser-window-menu",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-window",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#menu-window"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Window menu opens",
+          "selector": "#studio-window-menu"
+        },
+        {
+          "kind": "visible",
+          "label": "It lists the Sandbox tab",
+          "selector": "#menu-window-sandbox"
+        },
+        {
+          "kind": "visible",
+          "label": "It lists Import / export",
+          "selector": "#menu-window-import-export"
+        },
+        {
+          "kind": "visible",
+          "label": "It lists Advanced settings",
+          "selector": "#menu-window-advanced"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The app-only window controls show in the browser",
+          "selector": "#studio-window-menu [role=minimize]"
+        }
+      ]
+    },
+    {
+      "name": "browser-tools-submenus",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-tools",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#menu-tools"
+        },
+        {
+          "click": "#menu-tools-git"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Git submenu opens under Tools",
+          "selector": "#studio-git-menu"
+        },
+        {
+          "kind": "visible",
+          "label": "It holds the repository link",
+          "selector": "#menu-git-repository"
+        }
+      ],
+      "failure": []
     }
   ]
 }

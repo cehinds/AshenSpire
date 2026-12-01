@@ -279,6 +279,17 @@ function refreshDeckViewState()
     SaveWorkingContext();
 }
 
+// Decks differ from the open project's saved decks, or the game file's for the game project.
+function decksUnsaved()
+{
+    const session = StudioUi.projectSession;
+    if (session)
+    {
+        return session.HasUnsavedDecks();
+    }
+    return Boolean(StudioUi.studioSaveUi?.hasUnsavedFile(StudioSaveFileNames.Decks));
+}
+
 function initDeckWorkspaceUi()
 {
     StudioUi.deckWorkspaceUi = initDeckWorkspace({
@@ -291,9 +302,7 @@ function initDeckWorkspaceUi()
         getGallery: () => StudioUi.activeGallery,
         getPanelElement: () => StudioUi.deckListPanelUi.element,
         selectedCardIds: () => StudioUi.cardSelectionUi.selectedIds(),
-        isDecksUnsaved: () => Boolean(
-            StudioUi.studioSaveUi?.hasUnsavedFile(StudioSaveFileNames.Decks),
-        ),
+        isDecksUnsaved: decksUnsaved,
         save: SaveStudioFiles,
         testDeck: TestDeckInSandbox,
         activeDeckId: () => StudioUi.deckListPanelUi?.viewState().deckId,
@@ -312,9 +321,7 @@ function initDeckFileUi()
         activeDeckId: () => StudioUi.deckListPanelUi?.viewState().deckId,
         showDecksView: () => SetCustomizationView(DECKS_VIEW),
         save: SaveStudioFiles,
-        isDecksUnsaved: () => Boolean(
-            StudioUi.studioSaveUi?.hasUnsavedFile(StudioSaveFileNames.Decks),
-        ),
+        isDecksUnsaved: decksUnsaved,
         toast: Toast,
         notify: message => StudioUi.projectUi.Notify(message),
     });

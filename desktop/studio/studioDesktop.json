@@ -3,7 +3,8 @@
   "appName": "Score Studio",
   "appId": "ScoreStudio",
   "repository": "cehinds/AshenSpire",
-  "shellVersion": 2,
+  "shellVersion": 3,
+  "$note_shellVersion": "Raised when the app shell needs a newer installer than older shells have; 2 added the native menu and update progress events, 3 the window title with the project and the menu state reports.",
   "studioPath": "/tools/score-studio/",
   "channels": [
     {
@@ -22,7 +23,8 @@
       "branch": "release"
     }
   ],
-  "defaultChannel": "release",
+  "defaultChannel": "dev",
+  "$note_defaultChannel": "Channel of a fresh settings file; must be one tools/pages-studio.json installer.channels publishes.",
   "releaseTagPrefix": "studio-",
   "assets": {
     "manifest": "studio-manifest.json",
@@ -93,7 +95,13 @@
     "versionParts": 4
   },
   "updateCheck": {
-    "timeoutMs": 15000
+    "timeoutMs": 15000,
+    "allowDowngrade": false,
+    "$note_allowDowngrade": "When false, a channel build whose version is not newer than the installed one reads as up to date.",
+    "downloadTimeoutMs": 600000,
+    "$note_downloadTimeoutMs": "Longest a snapshot or installer download may take.",
+    "progressMinIntervalMs": 100,
+    "$note_progressMinIntervalMs": "Fewest milliseconds between two download progress events sent to the page."
   },
   "desktop": {
     "settingsFile": "settings.json",
@@ -105,9 +113,12 @@
     "bundledSnapshotFolder": "snapshot",
     "snapshotDirEnv": "SCORE_STUDIO_SNAPSHOT_DIR",
     "userDataEnv": "SCORE_STUDIO_USER_DATA",
+    "installerDownloadFolder": "installer-download",
     "tempPrefix": ".incoming-",
     "mergeBackupPrefix": "workspace-backup-",
     "tarCommand": "tar",
+    "tarCommandWindows": "{SystemRoot}\\System32\\tar.exe",
+    "$note_tarCommandWindows": "Windows tar (bsdtar) used instead of whatever tar is first on PATH; {SystemRoot} comes from the environment.",
     "artFetchScript": "tools/fetch-art.mjs",
     "artFetchDownloadedText": "files verified into",
     "serverUrlPattern": "http://localhost:(\\d+)/",
@@ -119,13 +130,44 @@
       "workspace",
       "repo"
     ],
-    "window": {
-      "width": 1440,
-      "height": 900
-    },
     "nativeMenu": {
-      "$note": "showDefault false removes Electron's default File/Edit/View/Window bar; Studio's own menu bar is the only one.",
-      "showDefault": false
+      "$note": "The native menu bar, built from the Studio's own menu table (lib/nativeMenu.js). showDefault true keeps Electron's default File/Edit/View/Window bar instead.",
+      "showDefault": false,
+      "tablePath": "tools/score-studio/studio/menuCommands.json",
+      "textFolder": "tools/score-studio/studioText",
+      "acceleratorKeys": {
+        "Control": "CmdOrCtrl"
+      },
+      "allowedRoles": [
+        "quit",
+        "cut",
+        "copy",
+        "paste",
+        "selectAll",
+        "reload",
+        "resetZoom",
+        "zoomIn",
+        "zoomOut",
+        "togglefullscreen",
+        "minimize",
+        "zoom",
+        "close"
+      ],
+      "$note_allowedRoles": "Table roles not listed are left out; add toggleDevTools to show the developer tools."
+    },
+    "events": {
+      "$note": "Channels the app sends to the page; the page subscribes through the bridge.",
+      "menuCommand": "studio:menuCommand",
+      "updateProgress": "studio:updateProgress"
+    },
+    "window": {
+      "$note": "Window size and title. {version} is the game's release.ordinal build number.",
+      "width": 1440,
+      "height": 900,
+      "titleFormat": "AshenSpire - Score Studio (v{version})",
+      "titleFormatUnversioned": "AshenSpire - Score Studio",
+      "titleFormatProject": "AshenSpire - Score Studio (v{version}) - {project}",
+      "maxProjectLabelLength": 200
     },
     "ipc": {
       "getInfo": "studio:getInfo",
@@ -135,7 +177,34 @@
       "chooseRepoFolder": "studio:chooseRepoFolder",
       "setMode": "studio:setMode",
       "copyEditsToRepo": "studio:copyEditsToRepo",
-      "openFolder": "studio:openFolder"
+      "openFolder": "studio:openFolder",
+      "installUpdate": "studio:installUpdate",
+      "restartStudio": "studio:restartStudio",
+      "downloadInstaller": "studio:downloadInstaller",
+      "runInstaller": "studio:runInstaller",
+      "reportMenuState": "studio:reportMenuState",
+      "reportWindowTitle": "studio:reportWindowTitle"
+    },
+    "messages": {
+      "$note": "Words the handlers return to the page; {tokens} are filled by lib/bridge.js.",
+      "unknownChannel": "Unknown channel: {channel}",
+      "unknownMode": "Unknown mode: {mode}",
+      "noFolder": "No folder chosen.",
+      "notCheckout": "That folder is not an AshenSpire checkout.",
+      "linkFirst": "Link a repo folder first.",
+      "copied": "Copied {copied} files{skipped}.",
+      "copySkipped": ", {conflicts} skipped as conflicts",
+      "installerOpening": "This build needs a newer app. The installer is opening.",
+      "installerNeeded": "This build needs a newer app than this one.",
+      "installerFailed": "The installer did not download: {error}",
+      "noInstaller": "No installer has been downloaded.",
+      "installerUnlisted": "This release does not list the installer's checksum, so it is not downloaded.",
+      "installerCorrupt": "The downloaded installer failed its size or sha256 check.",
+      "upToDate": "Up to date.",
+      "updatedTo": "Updated to {version}.",
+      "updateFailed": "The update did not install: {error}",
+      "busy": "Another change is still running.",
+      "tarFailed": "tar exited with code {code}: {detail}"
     }
   }
 }

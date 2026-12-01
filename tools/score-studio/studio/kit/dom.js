@@ -8,6 +8,7 @@ export const DomEvent = Object.freeze({
     Change: 'change',
     Click: 'click',
     Close: 'close',
+    DoubleClick: 'dblclick',
     Focus: 'focus',
     FocusIn: 'focusin',
     Input: 'input',

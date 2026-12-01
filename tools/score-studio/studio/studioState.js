@@ -80,6 +80,8 @@ export const state = {
     gameContent: {},
     // The disk text each drafted file was taken from, so a save can tell the file changed since.
     gameContentBases: {},
+    // The order of each inspector's Properties sections (sectionOrder.js), by container id.
+    sectionOrder: {},
     selectedLayerIdx: 0,
     // 'cards' or 'items'.
     artTarget: 'cards',
@@ -112,6 +114,7 @@ export const StudioUi = {
     lastNamesFileLabel: '',
     workingContextReady: false,
     draftRestored: false,
+    handoffDraft: null,
     addFeatureGroups: {},
     cardJsonDialog: null,
     artContextHold: false,

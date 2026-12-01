@@ -1,0 +1,16 @@
+{
+  "$note": "Cases for tests/studio-upgrade-edit.test.mjs: edits to a card's upgrade block and the game's upgraded card. The edited card is the first core card with no upgrade whose damage hits all enemies.",
+  "cardsFile": "games/ashenspire/packs/core/cards.json",
+  "areaTarget": "allEnemies",
+  "damageOp": "damage",
+  "addedOp": "block",
+  "addedKeyword": "retain",
+  "spCost": 1,
+  "upgradedText": "Deal {damage} damage to ALL enemies. Gain {block} Block.",
+  "subclassId": "bloodletter",
+  "subclassSeed": "studio-contract",
+  "editedAmount": 5,
+  "typedText": "Written by the designer.",
+  "upgradeSp": 7,
+  "profileId": "default"
+}

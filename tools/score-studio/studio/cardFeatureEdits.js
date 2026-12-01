@@ -9,7 +9,7 @@ import {
     CreateEditBurst,
     MutateSelectedCard,
 } from './cardEdit.js';
-import { GetCardTarget } from './cardModel.js';
+import { NewEffect } from './featureDefaults.js';
 import {
     AppendClauseForFeature,
     AuthoredAmountForFace,
@@ -35,8 +35,6 @@ import {
 } from './kit/studioConfig.js';
 
 const FieldId = Object.freeze(editTable.featureFieldIds);
-const CHIP_ELEMENT = 'button';
-const CHIP_BUTTON_TYPE = 'button';
 const DIRECT_STACK_OPS = Object.keys(editTable.directStackOps.tips);
 const ADD_SELECT_ID = DomIds.addFeatureSelect;
 const featureBindings = editTable.featureBindings;
@@ -52,21 +50,7 @@ const FeatureKind = Object.freeze({
     tag: 'tag',
 });
 const APPLY_STATUS_OP = 'applyStatus';
-const SELF_TARGET = 'self';
 const newFeature = editTable.newFeature;
-
-function newEffect(def, op)
-{
-    const target = newFeature.selfTargetOps.includes(op)
-        ? SELF_TARGET
-        : GetCardTarget(def);
-    return {
-        op,
-        target,
-        amount: newFeature.effectAmounts[op] ?? newFeature.defaultEffectAmount,
-        ...(newFeature.effectExtras[op] || {}),
-    };
-}
 
 function newStatus(status)
 {
@@ -85,7 +69,7 @@ function addFeatureTo(def, { kind, key })
     def.tags ||= [];
     if (kind === FeatureKind.effect)
     {
-        def.effects.push(newEffect(def, key));
+        def.effects.push(NewEffect(def, key));
     }
     else if (kind === FeatureKind.status)
     {
@@ -169,13 +153,19 @@ function onSearchInput()
 // The chips come from quickAddChips in the inspector JSON; each carries its feature's hint.
 function buildQuickChips()
 {
-    const { chips, chipClass, valueAttribute } = editTable.quickAddChips;
+    const {
+        chips,
+        chipClass,
+        chipElement,
+        chipType,
+        valueAttribute,
+    } = editTable.quickAddChips;
     const container = ById(FieldId.quickChips);
     container.replaceChildren();
     for (const chip of chips)
     {
-        const button = document.createElement(CHIP_ELEMENT);
-        button.type = CHIP_BUTTON_TYPE;
+        const button = document.createElement(chipElement);
+        button.type = chipType;
         button.className = chipClass;
         button.setAttribute(valueAttribute, chip.value);
         button.textContent = StudioText(chip.text);

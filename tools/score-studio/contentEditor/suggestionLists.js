@@ -28,12 +28,14 @@ function fieldSources(fields)
     return fields.flatMap((field) =>
     {
         const own = SOURCE_KEYS.map((key) => field[key]).filter(Boolean);
+        const tagSources = (field.tagGroups || []).map((group) => group.source);
         const children = [
             ...(field.fields || []),
             ...Object.values(field.paramInputs || {}),
         ];
         return [
             ...own,
+            ...tagSources,
             ...fieldSources(children),
         ];
     });

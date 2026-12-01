@@ -1,0 +1,169 @@
+{
+  "$note": "Fixture for tests/score-studio-desktop-update.test.mjs: event sequences for the update modal's state machine and the phase, percent and stage rows expected after each.",
+  "info": { "version": "0.7.5.390", "channel": "dev", "installedChannel": "dev" },
+  "flows": [
+    {
+      "name": "snapshot update from check to ready",
+      "steps": [
+        {
+          "event": { "type": "check" },
+          "phase": "checking",
+          "actions": ["cancel"]
+        },
+        {
+          "event": {
+            "type": "checked",
+            "result": { "status": "available", "latest": { "version": "0.7.5.393" } }
+          },
+          "phase": "offer",
+          "kind": "snapshot",
+          "actions": ["cancel", "update"],
+          "line": "Version 0.7.5.393 is available on dev."
+        },
+        {
+          "event": { "type": "start", "kind": "snapshot" },
+          "phase": "progress",
+          "percent": 0,
+          "stages": ["active", "pending", "pending"],
+          "actions": []
+        },
+        {
+          "event": {
+            "type": "progress",
+            "stage": "downloading",
+            "receivedBytes": 10000000,
+            "totalBytes": 20000000
+          },
+          "percent": 42,
+          "stages": ["active", "pending", "pending"],
+          "detail": "10.0 of 20.0 MB (50%)"
+        },
+        {
+          "event": {
+            "type": "progress",
+            "stage": "downloading",
+            "receivedBytes": 20000000,
+            "totalBytes": 20000000
+          },
+          "percent": 85
+        },
+        {
+          "event": { "type": "progress", "stage": "verifying" },
+          "percent": 85,
+          "stages": ["done", "active", "pending"],
+          "detail": ""
+        },
+        {
+          "event": { "type": "progress", "stage": "installing" },
+          "percent": 90,
+          "stages": ["done", "done", "active"]
+        },
+        {
+          "event": { "type": "done", "version": "0.7.5.393", "kept": ["a.json", "b.json"] },
+          "phase": "ready",
+          "percent": 100,
+          "stages": ["done", "done", "done"],
+          "actions": ["later", "restart"],
+          "line": "Version 0.7.5.393 is installed. Restart to use it.",
+          "lastLine": "Kept your 2 edited files."
+        }
+      ]
+    },
+    {
+      "name": "a newer app shell offers and downloads the installer",
+      "steps": [
+        {
+          "event": {
+            "type": "checked",
+            "result": { "status": "shell-required", "latest": { "version": "0.8.0.1" } }
+          },
+          "phase": "offer",
+          "kind": "installer",
+          "actions": ["cancel", "download"],
+          "line": "Version 0.8.0.1 needs a newer app. Download the installer?"
+        },
+        {
+          "event": { "type": "start", "kind": "installer" },
+          "phase": "progress",
+          "stages": ["active"]
+        },
+        {
+          "event": {
+            "type": "progress",
+            "stage": "downloading",
+            "receivedBytes": 5000000,
+            "totalBytes": 10000000
+          },
+          "percent": 50
+        },
+        {
+          "event": { "type": "done" },
+          "phase": "ready",
+          "actions": ["later", "run"],
+          "line": "The installer is downloaded. Run it now? Score Studio closes first."
+        }
+      ]
+    },
+    {
+      "name": "up to date",
+      "steps": [
+        {
+          "event": { "type": "checked", "result": { "status": "current" } },
+          "phase": "current",
+          "actions": ["close"],
+          "lastLine": "You are up to date."
+        }
+      ]
+    },
+    {
+      "name": "a failed check and a failed install both end in the error phase",
+      "steps": [
+        {
+          "event": { "type": "checked", "result": { "status": "error", "message": "offline" } },
+          "phase": "error",
+          "actions": ["close"],
+          "lastLine": "offline"
+        },
+        {
+          "event": { "type": "fail", "message": "The update did not install: bad sha" },
+          "phase": "error",
+          "lastLine": "The update did not install: bad sha"
+        }
+      ]
+    },
+    {
+      "name": "progress outside the progress phase changes nothing",
+      "steps": [
+        {
+          "event": {
+            "type": "progress",
+            "stage": "downloading",
+            "receivedBytes": 5,
+            "totalBytes": 9
+          },
+          "phase": "idle",
+          "percent": 0
+        }
+      ]
+    },
+    {
+      "name": "download without an announced total shows megabytes only",
+      "steps": [
+        {
+          "event": { "type": "start", "kind": "snapshot" },
+          "phase": "progress"
+        },
+        {
+          "event": {
+            "type": "progress",
+            "stage": "downloading",
+            "receivedBytes": 3000000,
+            "totalBytes": 0
+          },
+          "percent": 0,
+          "detail": "3.0 MB"
+        }
+      ]
+    }
+  ]
+}
