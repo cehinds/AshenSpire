@@ -1,6 +1,6 @@
 {
-  "$note": "Desktop run for the Decks pane; phone run is acceptance.studio-deck-pane.phone.json.",
-  "request": "Customize > Decks works like gallery + Properties: decks as tiles with cost curve, menu (duplicate, delete, assign, export), drag to reorder, drag one or many selected cards into a deck, checkbox rows with selection bar (cost +1/-1, remove, duplicate), deck rules as warnings, stats, sort/group.",
+  "$note": "Desktop QA for the Decks pane.",
+  "request": "Customize > Decks: deck tiles with cost curve, menu, drag reorder, card/multi-card drag-in, selection bar, rules warnings, stats, and sort/group.",
   "editorWrite": false,
   "viewports": [
     {

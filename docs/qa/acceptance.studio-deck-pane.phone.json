@@ -1,6 +1,6 @@
 {
-  "$note": "Phone run for the Decks pane; desktop run is acceptance.studio-deck-pane.json.",
-  "request": "Customize > Decks works like gallery + Properties: decks as tiles with cost curve, menu (duplicate, delete, assign, export), drag to reorder, checkbox rows with selection bar, deck rules as warnings, stats.",
+  "$note": "Phone QA for the Decks pane.",
+  "request": "Customize > Decks on phone: deck tiles, tile menu, rules warnings, selection bar, and stats.",
   "editorWrite": false,
   "viewports": [
     {

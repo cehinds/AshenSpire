@@ -1,5 +1,5 @@
 {
-  "$note": "Score Studio modules, one concern each, in boot wiring order. Boot imports every enabled module (path is relative to this file), then wires each module marked wiredByBoot, in this order, by calling its Wire() export; a module wired by another (poolGenerator by nameSetsUi) is not marked. enabled: false skips its Wire() (callers still import its functions statically). Every module under studio/ except this loader is listed, wired or not, so the source-contract test reads it.",
+  "$note": "Score Studio modules in boot wiring order; every module under studio/ is listed here.",
   "modules": [
     {
       "id": "kitDom",
