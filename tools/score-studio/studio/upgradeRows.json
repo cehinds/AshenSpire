@@ -1,5 +1,5 @@
 {
-  "$note": "The inspector's upgrade value rows, read by studio/upgradeRows.js. Each upgrade effect with a finite number in the first of valueFields gets one row; its input runs from valueMin to valueMax, and the row shows the status name for a statusOp effect, the op otherwise.",
+  "$note": "Card upgrade effect row config.",
   "listId": "upgrade-features-list",
   "valueFields": [
     "amount",

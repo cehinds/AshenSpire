@@ -1,7 +1,10 @@
-// Renderers for lists: plain values one per line, or objects with configured sub-fields.
-import { Button, El } from './dom.js';
+import { Button, CreateElement } from './dom.js';
 import { SetFieldValue } from './fieldPaths.js';
-import { ARIA_LABEL, FieldRenderer, NUMBER_TYPE } from './fieldRenderer.js';
+import {
+    ARIA_LABEL,
+    FieldRenderer,
+    NUMBER_TYPE,
+} from './fieldRenderer.js';
 import { ChildPath } from './formKit/fieldProblems.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 
@@ -19,18 +22,30 @@ function extractListFromJson(parsed, isObjects)
     if (!isObjects && Array.isArray(parsed?.[CARDS_ARRAY_KEY]))
     {
         return parsed[CARDS_ARRAY_KEY]
-            .map((card) => (typeof card === 'string'
-                ? card
-                : card?.[CARD_ID_KEY]))
+            .map((card) =>
+            {
+                return typeof card === 'string'
+                    ? card
+                    : card?.[CARD_ID_KEY];
+            })
             .filter(Boolean);
     }
     return null;
 }
 
-function listLoadButton(renderer, context, isObjects)
+function createListLoadButton(
+    renderer,
+    context,
+    isObjects,
+)
 {
-    const { listLoadJson, listLoadJsonTitle, listNotArray, loadJsonError } = renderer.ui.text;
-    const input = El('input', {
+    const {
+        listLoadJson,
+        listLoadJsonTitle,
+        listNotArray,
+        loadJsonError,
+    } = renderer.ui.text;
+    const fileInput = CreateElement('input', {
         attributes: {
             type: FILE_INPUT_TYPE,
             accept: JSON_ACCEPT,
@@ -39,8 +54,8 @@ function listLoadButton(renderer, context, isObjects)
         on: {
             change: async () =>
             {
-                const file = input.files?.[0];
-                input.value = '';
+                const file = fileInput.files?.[0];
+                fileInput.value = '';
                 if (!file)
                 {
                     return;
@@ -59,30 +74,59 @@ function listLoadButton(renderer, context, isObjects)
                 }
                 catch (error)
                 {
-                    context.setStatus?.(FillTemplate(loadJsonError, { error: error.message }), true);
+                    context.setStatus?.(
+                        FillTemplate(loadJsonError, { error: error.message }),
+                        true,
+                    );
                 }
             },
         },
     });
-    const button = Button(
+    const loadButton = Button(
         listLoadJson,
         renderer.classes.loadJson,
-        () => input.click(),
+        () => fileInput.click(),
         listLoadJsonTitle,
     );
-    return El('span', {}, [button, input]);
+    return CreateElement(
+        'span',
+        {},
+        [
+            loadButton,
+            fileInput,
+        ],
+    );
 }
 
-function listExtraActions(renderer, context, items, isObjects)
+function createListExtraActions(
+    renderer,
+    context,
+    items,
+    isObjects,
+)
 {
-    const actions = [listLoadButton(renderer, context, isObjects)];
+    const actions = [
+        createListLoadButton(
+            renderer,
+            context,
+            isObjects,
+        ),
+    ];
     if (items.length > 0)
     {
         const { listClear, listClearTitle } = renderer.ui.text;
+        const onClear = () =>
+        {
+            renderer.Change(
+                context,
+                items,
+                () => items.splice(0, items.length),
+            );
+        };
         actions.push(Button(
             listClear,
             renderer.classes.clear,
-            () => renderer.Change(context, items, () => items.splice(0, items.length)),
+            onClear,
             listClearTitle,
         ));
     }
@@ -145,7 +189,6 @@ function addAction(
         );
 }
 
-/** A list of plain values (strings or numbers), one input per line. */
 export class ListRenderer extends FieldRenderer
 {
     Control(
@@ -183,7 +226,12 @@ export class ListRenderer extends FieldRenderer
                 items,
                 () => blank,
             ),
-            listExtraActions(this, context, items, false),
+            createListExtraActions(
+                this,
+                context,
+                items,
+                false,
+            ),
         );
     }
 
@@ -215,7 +263,6 @@ export class ListRenderer extends FieldRenderer
     }
 }
 
-/** A list of objects; each line shows the configured sub-fields and keeps any other keys. */
 export class ObjectsRenderer extends FieldRenderer
 {
     Control(
@@ -254,7 +301,12 @@ export class ObjectsRenderer extends FieldRenderer
                 items,
                 () => ({}),
             ),
-            listExtraActions(this, context, items, true),
+            createListExtraActions(
+                this,
+                context,
+                items,
+                true,
+            ),
         );
     }
 

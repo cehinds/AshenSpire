@@ -1,38 +1,32 @@
-// What a feature added to a card starts with, from cardInspectorEdits.json's newFeature table.
-// Shared by the Add feature list and the card upgrade's added changes.
+import opsCatalog from '../../../engine/runtime/ops.json' with { type: 'json' };
+import cardsTabText from '../studioText/cardsTab.json' with { type: 'json' };
 import editTable from './cardInspectorEdits.json' with { type: 'json' };
 import { GetCardTarget } from './cardModel.js';
 
 const newFeature = editTable.newFeature;
-const SELF_TARGET = 'self';
+const NOTE_PREFIX = '$';
 
-/** True when this effect op rejects a `target` parameter in the engine schema. */
+export const TARGET_OPTIONS = Object.freeze(
+    Object.keys(cardsTabText.targets).filter(key => !key.startsWith(NOTE_PREFIX)),
+);
+
+export function TargetLabel(target)
+{
+    return cardsTabText.targets[target] || target;
+}
+
 export function IsTargetlessOp(op)
 {
-    return newFeature.noTargetOps.includes(op);
+    const params = opsCatalog.ops[op]?.params;
+    return Boolean(params && !Object.hasOwn(params, newFeature.targetParam));
 }
 
-function defaultTargetFor(def, op)
-{
-    if (newFeature.selfTargetOps.includes(op))
-    {
-        return SELF_TARGET;
-    }
-    const cardTarget = GetCardTarget(def);
-    const hostileOnFriendly = newFeature.hostileTargetOps.includes(op)
-        && newFeature.friendlyTargets.includes(cardTarget);
-    return hostileOnFriendly
-        ? newFeature.defaultHostileTarget
-        : cardTarget;
-}
-
-/** A new effect of op for the card: omits target on targetless ops and guards hostile defaults. */
 export function NewEffect(def, op)
 {
     const effect = { op };
     if (!IsTargetlessOp(op))
     {
-        effect.target = defaultTargetFor(def, op);
+        effect.target = GetCardTarget(def);
     }
     if (!newFeature.noAmountOps.includes(op))
     {
@@ -44,7 +38,6 @@ export function NewEffect(def, op)
     };
 }
 
-/** A new applyStatus effect with starting stacks and target from scoring config. */
 export function NewStatusEffect(status, scoring)
 {
     return {

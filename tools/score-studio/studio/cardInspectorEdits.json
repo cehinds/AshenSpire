@@ -288,43 +288,8 @@
     "max": 780
   },
   "newFeature": {
-    "$note": "A new effect omits target for noTargetOps, targets self for selfTargetOps, targets enemy when hostileTargetOps meet a friendly card target, else uses the card's target. It starts at effectAmounts[op] or defaultEffectAmount, plus effectExtras[op]. A new status starts at statusStacks[status] or defaultStatusStacks, on the status's own target or defaultStatusTarget.",
-    "noTargetOps": [
-      "draw",
-      "discard",
-      "exhaust",
-      "retain",
-      "shuffleDiscardIntoDraw"
-    ],
-    "hostileTargetOps": [
-      "damage",
-      "poiseDamage",
-      "wardDamage",
-      "stagger",
-      "pullEnemy",
-      "moveEngagement",
-      "swapRows"
-    ],
-    "friendlyTargets": [
-      "self",
-      "ally",
-      "allAllies"
-    ],
-    "defaultHostileTarget": "enemy",
-    "selfTargetOps": [
-      "block",
-      "heal",
-      "loseHp",
-      "restoreStamina",
-      "restoreMana",
-      "applyReflect",
-      "gainBarrier",
-      "gainPoise",
-      "gainWard",
-      "gainCounterStacks",
-      "restorePoise",
-      "removeStatus"
-    ],
+    "$note": "Starting fields for added effects and statuses.",
+    "targetParam": "target",
     "noAmountOps": [
       "removeStatus",
       "moveEngagement",

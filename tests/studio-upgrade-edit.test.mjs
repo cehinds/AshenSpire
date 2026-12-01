@@ -25,7 +25,10 @@ const Block = await import('../tools/score-studio/studio/upgradeBlock.js');
 const { ChargedCostReader } = await import('../tools/score-studio/studio/chargedCosts.js');
 const Edit = await import('../tools/score-studio/studio/upgradeEdit.js');
 const AutoText = await import('../tools/score-studio/studio/upgradeAutoText.js');
-const { NewEffect } = await import('../tools/score-studio/studio/featureDefaults.js');
+const {
+    NewEffect,
+    TARGET_OPTIONS,
+} = await import('../tools/score-studio/studio/featureDefaults.js');
 const { TextFromEffects } = await import('../tools/score-studio/studio/effectText.js');
 
 const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/studio-upgrade-edit.json', import.meta.url));
@@ -196,11 +199,17 @@ test('upgrade editor can add statuses, change targets, and number repeated token
     };
     Edit.AddUpgradeStatus(card, 'bleed', scoring);
     Edit.AddUpgradeEffect(card, 'damage');
+    Edit.AddUpgradeEffect(card, 'block');
     Edit.SetUpgradeEffectTarget(card, 1, 'allEnemies');
+    Edit.SetUpgradeEffectTarget(card, 3, 'enemy');
     assert.equal(card.upgrade.effects[1].op, 'applyStatus');
     assert.equal(card.upgrade.effects[1].status, 'bleed');
     assert.equal(card.upgrade.effects[1].target, 'allEnemies');
-    assert.equal(card.upgrade.effects[2].target, 'enemy');
+    assert.equal(card.upgrade.effects[2].target, 'self');
+    assert.equal(card.upgrade.effects[3].target, 'enemy');
+    assert.ok(TARGET_OPTIONS.includes('self'));
+    assert.ok(TARGET_OPTIONS.includes('enemy'));
+    assert.ok(TARGET_OPTIONS.includes('allAllies'));
     const drawEffect = NewEffect(card, 'draw');
     assert.equal('target' in drawEffect, false, 'draw omits unsupported target parameter');
     const text = TextFromEffects(Edit.UpgradedView(card));

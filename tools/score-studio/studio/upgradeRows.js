@@ -1,18 +1,19 @@
-// One inspector row per numeric upgrade value: the number the upgraded card stores and plays.
-// The ids, classes, fields and words come from upgradeRows.json.
 import upgradeTable from './upgradeRows.json' with { type: 'json' };
-import editConfig from './upgradeEdit.json' with { type: 'json' };
 import {
     ApplyLiveCardEdit,
     CommitLiveCardEdit,
     CreateEditBurst,
     MutateSelectedCard,
 } from './cardEdit.js';
-import { IsTargetlessOp } from './featureDefaults.js';
+import {
+    IsTargetlessOp,
+    TARGET_OPTIONS,
+    TargetLabel,
+} from './featureDefaults.js';
 import { StudioText } from '../studioText.js';
 import { UpgradeOf } from './upgradeBlock.js';
 
-// The Card upgrade section swaps in writers that also keep the upgraded text Auto.
+// Upgrade section swaps these in so Auto text stays in sync.
 let writeUpgradeNumber = (
     definition,
     index,
@@ -32,13 +33,11 @@ let writeUpgradeTarget = (
     UpgradeOf(definition).effects[index].target = target;
 };
 
-/** Sets how a typed upgrade number is written to the card. */
 export function UseUpgradeNumberWriter(writer)
 {
     writeUpgradeNumber = writer;
 }
 
-/** Sets how a picked upgrade effect target is written to the card. */
 export function UseUpgradeTargetWriter(writer)
 {
     writeUpgradeTarget = writer;
@@ -85,7 +84,11 @@ function upgradeLabel(effect)
     return label;
 }
 
-function upgradeInput(effect, index, field)
+function upgradeInput(
+    effect,
+    index,
+    field,
+)
 {
     const input = createElementOf(upgradeTable.tags.input);
     setAttributes(input, {
@@ -120,18 +123,30 @@ function upgradeTargetSelect(effect, index)
     select.title = StudioText(upgradeTable.text.targetTip);
     select.setAttribute(upgradeTable.attributes.label, select.title);
     select.dataset[upgradeTable.dataset.target] = String(index);
-    const current = effect.target || editConfig.targets[0];
-    const choices = editConfig.targets.includes(current)
-        ? editConfig.targets
-        : [...editConfig.targets, current];
+    const current = effect.target || TARGET_OPTIONS[0];
+    const choices = TARGET_OPTIONS.includes(current)
+        ? TARGET_OPTIONS
+        : [
+            ...TARGET_OPTIONS,
+            current,
+        ];
     for (const choice of choices)
     {
-        select.add(new Option(choice, choice, false, choice === current));
+        select.add(new Option(
+            TargetLabel(choice),
+            choice,
+            false,
+            choice === current,
+        ));
     }
     return select;
 }
 
-function upgradeValueRow(effect, index, field)
+function upgradeValueRow(
+    effect,
+    index,
+    field,
+)
 {
     const row = createElementOf(upgradeTable.tags.row, upgradeTable.classes.row);
     const controls = createElementOf(
@@ -144,14 +159,17 @@ function upgradeValueRow(effect, index, field)
     }
     if (field)
     {
-        controls.append(upgradeInput(effect, index, field));
+        controls.append(upgradeInput(
+            effect,
+            index,
+            field,
+        ));
     }
     controls.append(removeButton(index));
     row.append(upgradeLabel(effect), controls);
     return row;
 }
 
-/** Lists the selected card's upgrade effects, one editable row each. */
 export function RenderUpgradeRows(definition)
 {
     const list = document.getElementById(upgradeTable.listId);
@@ -164,7 +182,11 @@ export function RenderUpgradeRows(definition)
     effects.forEach((effect, index) =>
     {
         const field = upgradeValueField(effect);
-        list.appendChild(upgradeValueRow(effect, index, field));
+        list.appendChild(upgradeValueRow(
+            effect,
+            index,
+            field,
+        ));
     });
 }
 
@@ -182,7 +204,11 @@ function applyUpgradeTarget(target)
     }
     MutateSelectedCard((draftCard) =>
     {
-        writeUpgradeTarget(draftCard, index, target.value);
+        writeUpgradeTarget(
+            draftCard,
+            index,
+            target.value,
+        );
     }, {
         autoName: false,
         autoText: false,
