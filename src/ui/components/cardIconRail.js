@@ -1,3 +1,4 @@
+// Builds and renders the card icon rail from balance.cardIconRail config and uiStrings.
 import {
   CanonicalIconId,
   IconIdFor,
@@ -9,10 +10,8 @@ import {
   TAG_NOT_MATCHED,
   TagPatternIndex,
 } from '../../model/cardIconRailConfig.js';
-import {
-  t,
-  UiFullText,
-} from '../strings.js';
+import { uiStrings } from '../../content/generated/uiStrings.js';
+import { UiFullText } from '../strings.js';
 import { esc } from './tooltip.js';
 
 const PERCENT = '%';
@@ -24,20 +23,20 @@ const COUNT_PLUS = '+';
 const ICON_VIEW_BOX = '0 0 32 32';
 const ICON_SIZE = 32;
 const RAIL_LABEL = 'Primary card tags';
+const UI_SHORT_TEXT = new Map(uiStrings.map(entry => [entry.id, entry.short]));
 
-function assignedIconId(tag, config)
+function resolveAssignedIconId(tag, config)
 {
   const assignment = config.assign.find(entry =>
-  {
-    return entry.tags.some(pattern => MatchesTagPattern(pattern, tag.id));
-  });
+    entry.tags.some(pattern => MatchesTagPattern(pattern, tag.id)),
+  );
   return assignment?.icon || null;
 }
 
 // A custom icon keeps its own id; a built-in one is named by its shape so equal shapes merge.
-function iconKey(tag, config)
+function resolveIconKey(tag, config)
 {
-  const assigned = assignedIconId(tag, config);
+  const assigned = resolveAssignedIconId(tag, config);
   if (!assigned)
   {
     return IconIdFor(tag);
@@ -45,7 +44,7 @@ function iconKey(tag, config)
   return config.icons[assigned] ? assigned : CanonicalIconId(assigned);
 }
 
-function groupPlace(tag, config)
+function resolveGroupPosition(tag, config)
 {
   for (const [groupIndex, group] of config.groups.entries())
   {
@@ -64,7 +63,7 @@ function groupPlace(tag, config)
   };
 }
 
-function isHiddenTag(tag, iconId, config, footerWords)
+function isHiddenRailTag(tag, iconId, config, footerWords)
 {
   const { hide } = config;
   const hiddenByTag = hide.tags.some(pattern => MatchesTagPattern(pattern, tag.id));
@@ -73,28 +72,28 @@ function isHiddenTag(tag, iconId, config, footerWords)
   return hiddenByTag || hiddenByIcon || hiddenByFooter;
 }
 
-function compareEntries(left, right)
+function compareRailEntries(left, right)
 {
   return left.groupIndex - right.groupIndex
     || left.patternIndex - right.patternIndex
     || left.position - right.position;
 }
 
-function orderedEntries(tags, config, footerWords)
+function buildOrderedEntries(tags, config, footerWords)
 {
   const entries = tags.map((tag, position) =>
   {
-    const iconId = iconKey(tag, config);
+    const iconId = resolveIconKey(tag, config);
     return {
       tag,
       iconId,
       position,
-      ...groupPlace(tag, config),
+      ...resolveGroupPosition(tag, config),
     };
   });
   return entries
-    .filter(entry => !isHiddenTag(entry.tag, entry.iconId, config, footerWords))
-    .sort(compareEntries);
+    .filter(entry => !isHiddenRailTag(entry.tag, entry.iconId, config, footerWords))
+    .sort(compareRailEntries);
 }
 
 function mergeSharedIcons(entries, config)
@@ -123,7 +122,7 @@ function mergeSharedIcons(entries, config)
   return [...byIcon.values()];
 }
 
-function capByGroup(entries, config)
+function enforceGroupLimits(entries, config)
 {
   const shown = new Map();
   return entries.filter(entry =>
@@ -136,7 +135,7 @@ function capByGroup(entries, config)
   });
 }
 
-function rowFor(entry, config)
+function buildRailRow(entry, config)
 {
   const override = config.icons[entry.iconId] || {};
   const tag = override.label
@@ -161,31 +160,30 @@ function rowFor(entry, config)
 /** The icons the rail shows for a card's tags: hidden ones removed, merged, grouped, capped. */
 export function CardIconRailRows(tags, config = ActiveRailConfig(), footerWords = [])
 {
-  const ordered = orderedEntries(tags || [], config, footerWords);
+  const ordered = buildOrderedEntries(tags || [], config, footerWords);
   const merged = mergeSharedIcons(ordered, config);
-  return capByGroup(merged, config)
+  return enforceGroupLimits(merged, config)
     .slice(0, config.maxIcons)
-    .map(entry => rowFor(entry, config));
+    .map(entry => buildRailRow(entry, config));
 }
 
-function countOf(tag)
+function normalizeTagCount(tag)
 {
   return Number.isInteger(tag.count) && tag.count >= 0 ? tag.count : null;
 }
 
-function countFormulaText(tag)
+function formatCountFormula(tag)
 {
-  return tag.countFormula ? ' + ' + tag.countFormula : '';
+  return tag.countFormula ? ` + ${tag.countFormula}` : '';
 }
 
 // The tooltip a symbol shows when selected: its name and blurb, from uiStrings.
-// A numbered trait's N in the blurb takes the card's value ("On hit: 1 Ward damage").
-function symbolTip(tag)
+function buildSymbolTooltip(tag)
 {
-  const count = countOf(tag);
+  const count = normalizeTagCount(tag);
   const traitName = count === null
     ? tag.label
-    : `${tag.label} ${count}${countFormulaText(tag)}`;
+    : `${tag.label} ${count}${formatCountFormula(tag)}`;
   const blurb = (tag.blurb || tag.label).replace(/\bN\b/g, tag.count ?? 'N');
   return UiFullText('card.tag.tooltip', {
     name: traitName,
@@ -193,13 +191,13 @@ function symbolTip(tag)
   });
 }
 
-function tagName(tag)
+function formatTagAriaLabel(tag)
 {
-  const count = countOf(tag);
-  return tag.label + (count === null ? '' : ` ${count}${countFormulaText(tag)}`);
+  const count = normalizeTagCount(tag);
+  return tag.label + (count === null ? '' : ` ${count}${formatCountFormula(tag)}`);
 }
 
-function glyphStyle(row)
+function buildGlyphStyleAttr(row)
 {
   const parts = [];
   if (row.color)
@@ -217,18 +215,18 @@ function glyphStyle(row)
   return parts.length ? ` style="${esc(parts.join(';'))}"` : '';
 }
 
-function glyphHtml(row)
+function buildIconGlyphHtml(row)
 {
   const body = row.asset
     ? `<image href="${esc(row.asset)}" width="${ICON_SIZE}" height="${ICON_SIZE}"/>`
     : row.markup;
   return `<svg viewBox="${ICON_VIEW_BOX}" fill="currentColor" fill-rule="evenodd"`
-    + ` aria-hidden="true" focusable="false"${glyphStyle(row)}>${body}</svg>`;
+    + ` aria-hidden="true" focusable="false"${buildGlyphStyleAttr(row)}>${body}</svg>`;
 }
 
-function countBadgeHtml(tag)
+function buildCountBadgeHtml(tag)
 {
-  const count = countOf(tag);
+  const count = normalizeTagCount(tag);
   if (count === null)
   {
     return '';
@@ -237,18 +235,20 @@ function countBadgeHtml(tag)
   return `<span class="card-tag-count" aria-hidden="true">${count}${plus}</span>`;
 }
 
-function symbolHtml(row)
+function buildTagSymbolHtml(row)
 {
   const { tag } = row;
-  const tips = row.tags.map(member => symbolTip(member.id === tag.id ? tag : member));
+  const tips = row.tags.map(member =>
+    buildSymbolTooltip(member.id === tag.id ? tag : member),
+  );
   return '<span class="card-tag-symbol" role="img" tabindex="0"'
     + ` data-tip="${esc(tips.join(TIP_SEPARATOR))}" data-tag-id="${esc(tag.id)}"`
-    + ` data-icon-id="${esc(row.iconId)}" aria-label="${esc(tagName(tag))}"`
+    + ` data-icon-id="${esc(row.iconId)}" aria-label="${esc(formatTagAriaLabel(tag))}"`
     + ` aria-description="${esc(tag.blurb || tag.label)}">`
-    + `${glyphHtml(row)}${countBadgeHtml(tag)}</span>`;
+    + `${buildIconGlyphHtml(row)}${buildCountBadgeHtml(tag)}</span>`;
 }
 
-function railStyle(config)
+function buildRailStyleVars(config)
 {
   const { placement, dense } = config;
   return [
@@ -265,28 +265,22 @@ function railStyle(config)
   ].join(';');
 }
 
-function rangeLabel(range)
+// Looks up the range chip's display label from balanceCardIconRail.rangeLabels and uiStrings.
+function resolveRangeChipLabel(range, config = ActiveRailConfig())
 {
-  const labels = {
-    melee: () => t('deckEditor.range.melee'),
-    reach: () => t('deckEditor.range.reach'),
-    ranged: () => t('deckEditor.range.ranged'),
-  };
-  return labels[range]
-    ? labels[range]()
-    : range;
+  const stringId = config.rangeLabels?.[range];
+  return (stringId && UI_SHORT_TEXT.get(stringId)) || range;
 }
 
-// The combat hand's range chip (Melee / Reach / Ranged) closes the rail, in the
-// tag chip's own style (as-tag), so it sits with the symbols and never over the cost or name.
-export function CardRangeChipHtml(range)
+/** Renders the hand range chip (Melee / Reach / Ranged) at the end of the tag rail. */
+export function CardRangeChipHtml(range, config = ActiveRailConfig())
 {
   if (!range)
   {
     return '';
   }
   return `<span class="as-tag card-range-chip" data-range="${esc(range)}">`
-    + `${esc(rangeLabel(range))}</span>`;
+    + `${esc(resolveRangeChipLabel(range, config))}</span>`;
 }
 
 /** The rail's HTML: one symbol per row of CardIconRailRows, then the range chip. */
@@ -299,8 +293,9 @@ export function CardTagRailHtml(tags, range = null, options = {})
     return '';
   }
   const { placement } = config;
+  const symbols = rows.map(buildTagSymbolHtml).join('');
   return `<div class="card-tag-rail" aria-label="${RAIL_LABEL}"`
     + ` data-rail-side="${esc(placement.side)}" data-rail-anchor="${esc(placement.anchor)}"`
-    + ` style="${esc(railStyle(config))}">`
-    + `${rows.map(symbolHtml).join('')}${CardRangeChipHtml(range)}</div>`;
+    + ` style="${esc(buildRailStyleVars(config))}">`
+    + `${symbols}${CardRangeChipHtml(range, config)}</div>`;
 }

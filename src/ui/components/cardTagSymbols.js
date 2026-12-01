@@ -131,10 +131,18 @@ export function cardSideTags(model, def = {}, registries = null, preview = null,
   });
 }
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const ICON_VIEW_BOX = '0 0 32 32';
+const SIGIL_CAMPS = Object.freeze([
+  'physical',
+  'spell',
+]);
+
 /** The card rail's solid symbol for one tag id (e.g. 'effect:evade') as a bare SVG element. */
-export function tagSymbolSvg(tagId, className = 'tag-symbol-art') {
-  const node = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  node.setAttribute('viewBox', '0 0 32 32');
+export function tagSymbolSvg(tagId, className = 'tag-symbol-art')
+{
+  const node = document.createElementNS(SVG_NS, 'svg');
+  node.setAttribute('viewBox', ICON_VIEW_BOX);
   node.setAttribute('fill', 'currentColor');
   node.setAttribute('fill-rule', 'evenodd');
   node.setAttribute('aria-hidden', 'true');
@@ -144,7 +152,14 @@ export function tagSymbolSvg(tagId, className = 'tag-symbol-art') {
   return node;
 }
 
-export function cardCategorySigilHtml(camp) {
-  if (!['physical', 'spell'].includes(camp)) return '';
-  return '<span class="combat-sigil" data-sigil="' + camp + '" aria-hidden="true"><svg viewBox="0 0 32 32" fill="currentColor" fill-rule="evenodd" focusable="false">' + ShapeFor({ id: 'camp:' + camp }) + '</svg></span>';
+export function cardCategorySigilHtml(camp)
+{
+  if (!SIGIL_CAMPS.includes(camp))
+  {
+    return '';
+  }
+  const shape = ShapeFor({ id: `camp:${camp}` });
+  return `<span class="combat-sigil" data-sigil="${camp}" aria-hidden="true">`
+    + `<svg viewBox="${ICON_VIEW_BOX}" fill="currentColor" fill-rule="evenodd" focusable="false">`
+    + `${shape}</svg></span>`;
 }

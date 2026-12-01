@@ -68,6 +68,11 @@
       "footerWord": false,
       "icons": [],
       "tags": []
+    },
+    "rangeLabels": {
+      "melee": "deckEditor.range.melee",
+      "reach": "deckEditor.range.reach",
+      "ranged": "deckEditor.range.ranged"
     }
   },
   "templates": {
@@ -119,7 +124,8 @@
     "base.dense.offsetYPercent": "Distance from the top of the card when its rules text is dense, as a percent of the card height.",
     "base.dense.gapCqw": "Space between icons when the rules text is dense, in card-width hundredths.",
     "base.dense.sizeCqw": "Icon width and height when the rules text is dense, in card-width hundredths.",
-    "base.hide.footerWord": "When true, an icon whose tag name already prints in the card footer is hidden.",
+    "base.hide.footerWord": "Hide icons whose tag name already prints in the card footer.",
+    "base.rangeLabels": "uiStrings keys for the hand range chip, keyed by range id.",
     "templates.{template}.name": "A template's name in Score Studio.",
     "templates.minimal.overrides.maxIcons": "The Minimal template caps the rail at this many icons.",
     "templates.minimal.overrides.sizeCqw": "The Minimal template draws icons this wide and tall, in card-width hundredths.",
