@@ -213,7 +213,9 @@
     "spCost": "SP Cost ",
     "mpCost": "MP Cost ",
     "addLabel": "Add a change to the upgraded card",
-    "addPrompt": "+ Add upgrade change...",
+    "addPrompt": "+ Add effect or status...",
+    "effectsGroup": "Effects",
+    "statusesGroup": "Statuses",
     "add": "Add",
     "text": "Upgraded card text",
     "autoTextTip": "Write the upgraded card text from its upgraded effects",
@@ -225,10 +227,11 @@
     "derivedSeparator": ", "
   },
   "upgradeRows": {
-    "$note": "The inspector's upgrade value rows: one numeric value of the upgraded card each.",
+    "$note": "The inspector's upgrade value rows: one row per effect of the upgraded card.",
     "listLabel": "Upgrade values",
     "label": "Upgrade: ",
     "valueTip": "The upgraded card's own number",
+    "targetTip": "Who this upgraded effect targets",
     "remove": "Remove this change from the upgraded card"
   },
   "textWarnings": {

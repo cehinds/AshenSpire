@@ -45,12 +45,18 @@ export class FieldRenderer
         context.refresh();
     }
 
-    RowList(rows, onAdd)
+    RowList(rows, onAdd, extraActions = [])
     {
         const addButton = Button(this.ui.text.add, this.classes.add, onAdd);
+        const footer = extraActions.length
+            ? El('div', { className: this.classes.rowActions }, [
+                addButton,
+                ...extraActions,
+            ])
+            : addButton;
         return El('div', { className: this.classes.rows }, [
             ...rows,
-            addButton,
+            footer,
         ]);
     }
 

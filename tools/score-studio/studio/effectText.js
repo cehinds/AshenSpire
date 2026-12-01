@@ -91,6 +91,22 @@ function effectClause(effect, area)
     return EffectClause[effect.op](effect, amount, area);
 }
 
+// Number repeated {token} occurrences ({damage}, {damage.2}) to match playingCard.js bindings.
+function numberRepeatedTokens(clauses)
+{
+    const counts = new Map();
+    const dot = SUBCLASS_PREFIX.at(-1);
+    return clauses.map((clause) =>
+        clause.replace(/\{([A-Za-z0-9_]+)\}/g, (match, name) =>
+        {
+            const seen = (counts.get(name) || 0) + 1;
+            counts.set(name, seen);
+            return seen === 1
+                ? match
+                : [match.slice(0, -1), dot, seen, match.at(-1)].join(NO_EFFECT_TEXT.slice(0, 0));
+        }));
+}
+
 export function TextFromEffects(def)
 {
     if (def.id?.startsWith(SUBCLASS_PREFIX))
@@ -100,7 +116,9 @@ export function TextFromEffects(def)
     const area = (def.tags || []).includes(AREA_TAG)
         ? AREA_SUFFIX
         : '';
-    const clauses = (def.effects || []).map(effect => effectClause(effect, area));
+    const clauses = numberRepeatedTokens(
+        (def.effects || []).map(effect => effectClause(effect, area)),
+    );
     for (const keyword of def.keywords || [])
     {
         clauses.push(`${Capitalise(keyword)}.`);

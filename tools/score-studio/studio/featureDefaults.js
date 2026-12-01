@@ -6,16 +6,51 @@ import { GetCardTarget } from './cardModel.js';
 const newFeature = editTable.newFeature;
 const SELF_TARGET = 'self';
 
-/** A new effect of op for the card: it targets self for self ops, else the card's target. */
+/** True when this effect op rejects a `target` parameter in the engine schema. */
+export function IsTargetlessOp(op)
+{
+    return newFeature.noTargetOps.includes(op);
+}
+
+function defaultTargetFor(def, op)
+{
+    if (newFeature.selfTargetOps.includes(op))
+    {
+        return SELF_TARGET;
+    }
+    const cardTarget = GetCardTarget(def);
+    const hostileOnFriendly = newFeature.hostileTargetOps.includes(op)
+        && newFeature.friendlyTargets.includes(cardTarget);
+    return hostileOnFriendly
+        ? newFeature.defaultHostileTarget
+        : cardTarget;
+}
+
+/** A new effect of op for the card: omits target on targetless ops and guards hostile defaults. */
 export function NewEffect(def, op)
 {
-    const target = newFeature.selfTargetOps.includes(op)
-        ? SELF_TARGET
-        : GetCardTarget(def);
+    const effect = { op };
+    if (!IsTargetlessOp(op))
+    {
+        effect.target = defaultTargetFor(def, op);
+    }
+    if (!newFeature.noAmountOps.includes(op))
+    {
+        effect.amount = newFeature.effectAmounts[op] ?? newFeature.defaultEffectAmount;
+    }
     return {
-        op,
-        target,
-        amount: newFeature.effectAmounts[op] ?? newFeature.defaultEffectAmount,
+        ...effect,
         ...(newFeature.effectExtras[op] || {}),
+    };
+}
+
+/** A new applyStatus effect with starting stacks and target from scoring config. */
+export function NewStatusEffect(status, scoring)
+{
+    return {
+        op: newFeature.applyStatusOp,
+        status,
+        stacks: newFeature.statusStacks[status] ?? newFeature.defaultStatusStacks,
+        target: scoring?.statuses?.[status]?.target || newFeature.defaultStatusTarget,
     };
 }

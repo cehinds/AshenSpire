@@ -2,6 +2,7 @@
 // keeps it so. Auto is per card; a card with no text of its own is Auto.
 import { TextFromEffects } from './effectText.js';
 import {
+    SetUpgradeEffectTarget,
     SetUpgradeText,
     UpgradedView,
 } from './upgradeEdit.js';
@@ -45,6 +46,18 @@ export function SetUpgradeNumber(
 {
     const autoBefore = IsUpgradeAutoText(definition);
     UpgradeOf(definition).effects[index][field] = value;
+    SyncUpgradeText(definition, autoBefore);
+}
+
+/** Sets one upgraded effect's target; Auto text follows it. */
+export function SetUpgradeTarget(
+    definition,
+    index,
+    target,
+)
+{
+    const autoBefore = IsUpgradeAutoText(definition);
+    SetUpgradeEffectTarget(definition, index, target);
     SyncUpgradeText(definition, autoBefore);
 }
 

@@ -133,9 +133,6 @@
     "failure": "build broke"
   },
   "variants": {
-    "keptId": "core.strike",
-    "repricedId": "core.defend",
-    "removedId": "core.smash",
     "newCard": {
       "name": "QA Variant Card",
       "type": "attack",

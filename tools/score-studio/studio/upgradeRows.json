@@ -15,12 +15,14 @@
     "name": "strong",
     "controls": "div",
     "input": "input",
+    "select": "select",
     "remove": "button"
   },
   "classes": {
     "row": "feature-row",
     "label": "feature-label",
     "controls": "feature-controls",
+    "targetSelect": "s-select s-select-sm",
     "remove": "s-btn s-btn-sm"
   },
   "attributes": {
@@ -35,6 +37,7 @@
   "dataset": {
     "index": "upgIndex",
     "field": "upgField",
+    "target": "upgTarget",
     "remove": "upgRemove"
   },
   "events": {
@@ -45,6 +48,7 @@
   "text": {
     "label": "cardsTab.upgradeRows.label",
     "valueTip": "cardsTab.upgradeRows.valueTip",
+    "targetTip": "cardsTab.upgradeRows.targetTip",
     "remove": "cardsTab.upgradeRows.remove"
   },
   "removeGlyph": "×",

@@ -81,3 +81,27 @@ test('a missing generated folder or a throwing build is reported, not thrown', (
     rmSync(bare, { recursive: true, force: true });
     assert.ok(result.error.includes('spawn failed'));
 });
+
+test('pack deck and reward saves trigger game-pack rebuild steps', () =>
+{
+    for (const packPath of [
+        'games/ashenspire/packs/core/starterDeck.json',
+        'games/ashenspire/packs/core/rewards.json',
+    ])
+    {
+        assert.equal(NeedsRebuild(packPath), true, packPath);
+        const ran = [];
+        const result = RebuildAfterSave(root, packPath, (steps) =>
+        {
+            ran.push(...steps.map((step) => step.label));
+            return { ok: true };
+        });
+        assert.equal(result.error, null);
+        assert.deepEqual(ran, [
+            'Build game packs',
+            'Build combat power table',
+            'Build level lists',
+            'Build game summary',
+        ]);
+    }
+});

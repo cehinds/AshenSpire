@@ -31,6 +31,8 @@ import { SuggestionLists } from './suggestionLists.js';
 import { UsersSummary } from './whereUsedPanel.js';
 
 const CHECKBOX_TYPE = 'checkbox';
+const FILE_INPUT_TYPE = 'file';
+const JSON_ACCEPT = '.json,application/json';
 const SCOPE_JOIN = '|';
 const FOCUSABLE_CONTROLS = 'input, select, textarea';
 const OBJECT_TYPE = 'object';
@@ -333,6 +335,7 @@ export class ContentSection
             kit: this.kit,
             problems: this.ScopeOf(this.selected),
             slots: this.slots,
+            setStatus: (text, isError) => this.setStatus?.(text, isError),
         };
     }
 
@@ -409,6 +412,53 @@ export class ContentSection
         ]);
     }
 
+    LoadJsonButton(entry)
+    {
+        const { loadJson, loadJsonTitle, loadedJson, loadJsonError } = this.ui.text;
+        const input = El('input', {
+            attributes: {
+                type: FILE_INPUT_TYPE,
+                accept: JSON_ACCEPT,
+                hidden: '',
+            },
+            on: {
+                change: async () =>
+                {
+                    const file = input.files?.[0];
+                    input.value = '';
+                    if (!file)
+                    {
+                        return;
+                    }
+                    try
+                    {
+                        const parsed = JSON.parse(await file.text());
+                        this.ApplyJson(parsed);
+                        this.RenderForm();
+                        this.setStatus?.(FillTemplate(loadedJson, {
+                            file: file.name,
+                            name: entry.Label(),
+                        }));
+                    }
+                    catch (error)
+                    {
+                        this.setStatus?.(
+                            FillTemplate(loadJsonError, { error: error.message }),
+                            true,
+                        );
+                    }
+                },
+            },
+        });
+        const button = Button(
+            loadJson,
+            this.classes.loadJson,
+            () => input.click(),
+            loadJsonTitle,
+        );
+        return El('span', {}, [button, input]);
+    }
+
     FormHead(entry)
     {
         this.limitsHost = this.config.cardLimits
@@ -419,6 +469,7 @@ export class ContentSection
             El('span', { className: this.classes.formKey, text: entry.key }),
             ...this.templates.HeadLines(entry),
             this.limitsHost,
+            this.LoadJsonButton(entry),
             this.JsonToggle(),
             this.DeleteButton(entry),
         ]);

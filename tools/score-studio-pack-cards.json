@@ -30,6 +30,9 @@
         "tools/combat-power-report.mjs"
       ],
       [
+        "tools/level-lists.mjs"
+      ],
+      [
         "tools/build-game.mjs"
       ]
     ]

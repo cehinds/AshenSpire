@@ -1,11 +1,18 @@
 // One inspector row per numeric upgrade value: the number the upgraded card stores and plays.
 // The ids, classes, fields and words come from upgradeRows.json.
 import upgradeTable from './upgradeRows.json' with { type: 'json' };
-import { ApplyLiveCardEdit, CommitLiveCardEdit, CreateEditBurst } from './cardEdit.js';
+import editConfig from './upgradeEdit.json' with { type: 'json' };
+import {
+    ApplyLiveCardEdit,
+    CommitLiveCardEdit,
+    CreateEditBurst,
+    MutateSelectedCard,
+} from './cardEdit.js';
+import { IsTargetlessOp } from './featureDefaults.js';
 import { StudioText } from '../studioText.js';
 import { UpgradeOf } from './upgradeBlock.js';
 
-// The Card upgrade section swaps in a writer that also keeps the upgraded text Auto.
+// The Card upgrade section swaps in writers that also keep the upgraded text Auto.
 let writeUpgradeNumber = (
     definition,
     index,
@@ -16,10 +23,25 @@ let writeUpgradeNumber = (
     UpgradeOf(definition).effects[index][field] = value;
 };
 
+let writeUpgradeTarget = (
+    definition,
+    index,
+    target,
+) =>
+{
+    UpgradeOf(definition).effects[index].target = target;
+};
+
 /** Sets how a typed upgrade number is written to the card. */
 export function UseUpgradeNumberWriter(writer)
 {
     writeUpgradeNumber = writer;
+}
+
+/** Sets how a picked upgrade effect target is written to the card. */
+export function UseUpgradeTargetWriter(writer)
+{
+    writeUpgradeTarget = writer;
 }
 
 function upgradeValueField(effect)
@@ -89,6 +111,26 @@ function removeButton(index)
     return button;
 }
 
+function upgradeTargetSelect(effect, index)
+{
+    const select = createElementOf(
+        upgradeTable.tags.select,
+        upgradeTable.classes.targetSelect,
+    );
+    select.title = StudioText(upgradeTable.text.targetTip);
+    select.setAttribute(upgradeTable.attributes.label, select.title);
+    select.dataset[upgradeTable.dataset.target] = String(index);
+    const current = effect.target || editConfig.targets[0];
+    const choices = editConfig.targets.includes(current)
+        ? editConfig.targets
+        : [...editConfig.targets, current];
+    for (const choice of choices)
+    {
+        select.add(new Option(choice, choice, false, choice === current));
+    }
+    return select;
+}
+
 function upgradeValueRow(effect, index, field)
 {
     const row = createElementOf(upgradeTable.tags.row, upgradeTable.classes.row);
@@ -96,12 +138,20 @@ function upgradeValueRow(effect, index, field)
         upgradeTable.tags.controls,
         upgradeTable.classes.controls,
     );
-    controls.append(upgradeInput(effect, index, field), removeButton(index));
+    if (!IsTargetlessOp(effect.op))
+    {
+        controls.append(upgradeTargetSelect(effect, index));
+    }
+    if (field)
+    {
+        controls.append(upgradeInput(effect, index, field));
+    }
+    controls.append(removeButton(index));
     row.append(upgradeLabel(effect), controls);
     return row;
 }
 
-/** Lists the selected card's numeric upgrade values, one editable row each. */
+/** Lists the selected card's upgrade effects, one editable row each. */
 export function RenderUpgradeRows(definition)
 {
     const list = document.getElementById(upgradeTable.listId);
@@ -114,11 +164,30 @@ export function RenderUpgradeRows(definition)
     effects.forEach((effect, index) =>
     {
         const field = upgradeValueField(effect);
-        if (field)
-        {
-            list.appendChild(upgradeValueRow(effect, index, field));
-        }
+        list.appendChild(upgradeValueRow(effect, index, field));
     });
+}
+
+function applyUpgradeTarget(target)
+{
+    const raw = target.dataset?.[upgradeTable.dataset.target];
+    if (raw === undefined)
+    {
+        return false;
+    }
+    const index = Number(raw);
+    if (!Number.isInteger(index))
+    {
+        return false;
+    }
+    MutateSelectedCard((draftCard) =>
+    {
+        writeUpgradeTarget(draftCard, index, target.value);
+    }, {
+        autoName: false,
+        autoText: false,
+    });
+    return true;
 }
 
 function applyUpgradeNumber(burst, target)
@@ -157,6 +226,10 @@ export function Wire()
     );
     list.addEventListener(upgradeTable.events.commit, (event) =>
     {
+        if (applyUpgradeTarget(event.target))
+        {
+            return;
+        }
         if (applyUpgradeNumber(burst, event.target))
         {
             CommitLiveCardEdit();

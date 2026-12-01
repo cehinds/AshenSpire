@@ -209,7 +209,12 @@ test('pack cards: resourceVariants syncs added, re-priced, and removed cards onl
     );
     const variantsText = readFileSync(variantsPath, TEXT_ENCODING);
     const before = JSON.parse(variantsText);
-    const { keptId, repricedId, removedId, newCard, repriceSet } = cases.variants;
+    const { newCard, repriceSet } = cases.variants;
+    const keptId = strikeId;
+    const otherIds = packCards
+        .map((card) => card.id)
+        .filter((id) => id !== keptId && id in before);
+    const [repricedId, removedId] = otherIds;
     const data = saveData(
         [
             cardChange(keptId, merge.strikeSet),

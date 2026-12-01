@@ -2,7 +2,7 @@
 // The game merges the block over the card (upgradedDefinition): effects and keywords replace the
 // card's lists whole, so a change to either starts from a copy of the card's own list.
 import editConfig from './upgradeEdit.json' with { type: 'json' };
-import { NewEffect } from './featureDefaults.js';
+import { IsTargetlessOp, NewEffect, NewStatusEffect } from './featureDefaults.js';
 import { UpgradeOf } from './upgradeBlock.js';
 
 const TEXT_FIELD = editConfig.textField;
@@ -94,6 +94,27 @@ export function SetUpgradeCost(
 export function AddUpgradeEffect(definition, op)
 {
     ownEffects(definition).push(NewEffect(definition, op));
+}
+
+/** Adds a new applyStatus effect to the upgraded card. */
+export function AddUpgradeStatus(definition, status, scoring)
+{
+    ownEffects(definition).push(NewStatusEffect(status, scoring));
+}
+
+/** Sets the target on one upgraded effect when that op accepts a target. */
+export function SetUpgradeEffectTarget(
+    definition,
+    index,
+    target,
+)
+{
+    const effect = ownEffects(definition)[index];
+    if (!effect || IsTargetlessOp(effect.op))
+    {
+        return;
+    }
+    effect.target = target;
 }
 
 /** Removes the upgraded card's effect at index. */

@@ -25,6 +25,8 @@ const Block = await import('../tools/score-studio/studio/upgradeBlock.js');
 const { ChargedCostReader } = await import('../tools/score-studio/studio/chargedCosts.js');
 const Edit = await import('../tools/score-studio/studio/upgradeEdit.js');
 const AutoText = await import('../tools/score-studio/studio/upgradeAutoText.js');
+const { NewEffect } = await import('../tools/score-studio/studio/featureDefaults.js');
+const { TextFromEffects } = await import('../tools/score-studio/studio/effectText.js');
 
 const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/studio-upgrade-edit.json', import.meta.url));
 const ROOT_PATH = fileURLToPath(new URL('../', import.meta.url));
@@ -182,4 +184,53 @@ test('clearing a cost on a card with an upgrade marks it designer-edited', () =>
     Edit.SetUpgradeCost(definition, 'sp', '');
     assert.equal(definition._upgradeEdited, true);
     assert.equal(definition.upgrade.staminaCost, undefined);
+});
+
+test('upgrade editor can add statuses, change targets, and number repeated tokens', () =>
+{
+    const card = {
+        id: 'custom.qa_upgrade',
+        name: 'QA Card',
+        effects: [{ op: 'damage', target: 'enemy', amount: 8 }],
+        tags: ['camp:physical', 'targeting.self'],
+    };
+    Edit.AddUpgradeStatus(card, 'bleed', scoring);
+    Edit.AddUpgradeEffect(card, 'damage');
+    Edit.SetUpgradeEffectTarget(card, 1, 'allEnemies');
+    assert.equal(card.upgrade.effects[1].op, 'applyStatus');
+    assert.equal(card.upgrade.effects[1].status, 'bleed');
+    assert.equal(card.upgrade.effects[1].target, 'allEnemies');
+    assert.equal(card.upgrade.effects[2].target, 'enemy');
+    const drawEffect = NewEffect(card, 'draw');
+    assert.equal('target' in drawEffect, false, 'draw omits unsupported target parameter');
+    const text = TextFromEffects(Edit.UpgradedView(card));
+    assert.ok(text.includes('{damage}'), 'first damage uses {damage}');
+    assert.ok(text.includes('{damage.2}'), 'second damage uses {damage.2}');
+});
+
+test('projectGameCard zeroes disabled resource costs on Studio-upgraded cards', () =>
+{
+    const withUpgradeCost = packCards.find((card) =>
+        (card.upgrade?.manaCost ?? 0) > 0 || (card.upgrade?.staminaCost ?? 0) > 0);
+    assert.ok(withUpgradeCost, 'at least one core card has an authored upgrade cost');
+    for (const include of [['sp'], ['mp'], []])
+    {
+        const profile = Profile.resolveGameProfile({
+            formatVersion: 1,
+            core: 'ashen.core@2.0.0',
+            modules: { resources: { include } },
+        });
+        const projected = Profile.projectGameCard(profile, {
+            cardId: withUpgradeCost.id,
+            upgraded: true,
+        });
+        if (!include.includes('sp'))
+        {
+            assert.equal(projected.staminaCost, 0, `${withUpgradeCost.id}+ SP zeroed`);
+        }
+        if (!include.includes('mp'))
+        {
+            assert.equal(projected.manaCost, 0, `${withUpgradeCost.id}+ MP zeroed`);
+        }
+    }
 });

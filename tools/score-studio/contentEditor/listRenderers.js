@@ -1,7 +1,93 @@
 // Renderers for lists: plain values one per line, or objects with configured sub-fields.
+import { Button, El } from './dom.js';
 import { SetFieldValue } from './fieldPaths.js';
 import { ARIA_LABEL, FieldRenderer, NUMBER_TYPE } from './fieldRenderer.js';
 import { ChildPath } from './formKit/fieldProblems.js';
+import { FillTemplate } from '../../../src/model/textTemplate.js';
+
+const JSON_ACCEPT = '.json,application/json';
+const FILE_INPUT_TYPE = 'file';
+const CARDS_ARRAY_KEY = 'cards';
+const CARD_ID_KEY = 'id';
+
+function extractListFromJson(parsed, isObjects)
+{
+    if (Array.isArray(parsed))
+    {
+        return parsed;
+    }
+    if (!isObjects && Array.isArray(parsed?.[CARDS_ARRAY_KEY]))
+    {
+        return parsed[CARDS_ARRAY_KEY]
+            .map((card) => (typeof card === 'string'
+                ? card
+                : card?.[CARD_ID_KEY]))
+            .filter(Boolean);
+    }
+    return null;
+}
+
+function listLoadButton(renderer, context, isObjects)
+{
+    const { listLoadJson, listLoadJsonTitle, listNotArray, loadJsonError } = renderer.ui.text;
+    const input = El('input', {
+        attributes: {
+            type: FILE_INPUT_TYPE,
+            accept: JSON_ACCEPT,
+            hidden: '',
+        },
+        on: {
+            change: async () =>
+            {
+                const file = input.files?.[0];
+                input.value = '';
+                if (!file)
+                {
+                    return;
+                }
+                try
+                {
+                    const parsed = JSON.parse(await file.text());
+                    const next = extractListFromJson(parsed, isObjects);
+                    if (!next)
+                    {
+                        context.setStatus?.(listNotArray, true);
+                        return;
+                    }
+                    context.onChange(next);
+                    context.refresh();
+                }
+                catch (error)
+                {
+                    context.setStatus?.(FillTemplate(loadJsonError, { error: error.message }), true);
+                }
+            },
+        },
+    });
+    const button = Button(
+        listLoadJson,
+        renderer.classes.loadJson,
+        () => input.click(),
+        listLoadJsonTitle,
+    );
+    return El('span', {}, [button, input]);
+}
+
+function listExtraActions(renderer, context, items, isObjects)
+{
+    const actions = [listLoadButton(renderer, context, isObjects)];
+    if (items.length > 0)
+    {
+        const { listClear, listClearTitle } = renderer.ui.text;
+        actions.push(Button(
+            listClear,
+            renderer.classes.clear,
+            () => renderer.Change(context, items, () => items.splice(0, items.length)),
+            listClearTitle,
+        ));
+    }
+    return actions;
+}
 
 // With `omitEmpty`, a list left with no items removes its key, as an unset criteria list means all.
 function listContext(field, context)
@@ -97,6 +183,7 @@ export class ListRenderer extends FieldRenderer
                 items,
                 () => blank,
             ),
+            listExtraActions(this, context, items, false),
         );
     }
 
@@ -167,6 +254,7 @@ export class ObjectsRenderer extends FieldRenderer
                 items,
                 () => ({}),
             ),
+            listExtraActions(this, context, items, true),
         );
     }
 
