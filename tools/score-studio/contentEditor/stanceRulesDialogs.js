@@ -233,13 +233,16 @@ export class StanceRulesDialogs
         let list = this.model.List();
         for (const entry of entries)
         {
-            list = [
-                ...list,
-                {
-                    ...structuredClone(entry),
-                    id: UniqueStanceId(list, entry.id),
-                },
-            ];
+            const copy = {
+                ...structuredClone(entry),
+                id: UniqueStanceId(list, entry.id),
+            };
+            delete copy.maneuver;
+            if (copy.kind === 'tag')
+            {
+                copy.enabled = false;
+            }
+            list = [...list, copy];
         }
         this.model.SetList(list);
         this.onChange();
