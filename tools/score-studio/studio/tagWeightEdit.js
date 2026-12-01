@@ -1,41 +1,48 @@
 // Edits a tag's weight from its Active features row: the same weight the Weights view edits,
-// staged the same way. Enter or leaving the box commits; Escape cancels.
+// staged the same way until Apply. Enter or leaving the box stages; Escape cancels.
 import { state } from './studioState.js';
-import { KeyName } from './kit/dom.js';
+import { DomEvent, KeyName } from './kit/dom.js';
 import {
-    ApplyPendingWeights,
     ApplyWeightEdit,
-    PendingWeightCount,
+    ShownScoring,
 } from './weightStaging.js';
 import { SetTagValue, TagValueOf } from './tagWeightRows.js';
+import { RenderWeights } from './weightsPanel.js';
 
 const EDIT_SELECTOR = '[data-tag-weight]';
 const NUMBER_TYPE = 'number';
 const INPUT_CLASS = 'tag-weight-input';
 const STEP_ANY = 'any';
-const BLUR_EVENT = 'blur';
-const KEYDOWN_EVENT = 'keydown';
+const WEIGHTS_CONTAINER_ID = 'weights-container';
 const NEW_TAG_WEIGHT = 0;
 
-function ensureTag(tag)
+function currentTagEntry(tag)
 {
-    state.scoring.tags[tag] ??= { weight: NEW_TAG_WEIGHT };
-    return state.scoring.tags[tag];
+    return ShownScoring().tags?.[tag] ?? { weight: NEW_TAG_WEIGHT };
 }
 
-/** Stages the weight like a Weights edit, and applies it at once when nothing else is staged. */
+function createWeightInput(tag)
+{
+    const input = document.createElement('input');
+    input.type = NUMBER_TYPE;
+    input.step = STEP_ANY;
+    input.className = INPUT_CLASS;
+    input.value = TagValueOf(currentTagEntry(tag));
+    return input;
+}
+
+/** Stages the weight like a Weights edit; Apply makes it live across cards. */
 export function CommitTagWeight(tag, value)
 {
-    const nothingElseStaged = PendingWeightCount() === 0;
     ApplyWeightEdit(() =>
     {
         const scoring = state.scoring.tags;
         scoring[tag] ??= { weight: NEW_TAG_WEIGHT };
         SetTagValue(tag, value);
     });
-    if (nothingElseStaged)
+    if (typeof document !== 'undefined' && document.getElementById(WEIGHTS_CONTAINER_ID))
     {
-        ApplyPendingWeights();
+        RenderWeights({ shifts: false });
     }
 }
 
@@ -49,11 +56,7 @@ export function StartTagWeightEdit(event)
     }
     const tag = holder.dataset.tagWeight;
     const original = holder.innerHTML;
-    const input = document.createElement('input');
-    input.type = NUMBER_TYPE;
-    input.step = STEP_ANY;
-    input.className = INPUT_CLASS;
-    input.value = TagValueOf(ensureTag(tag));
+    const input = createWeightInput(tag);
     holder.replaceChildren(input);
     input.focus();
     input.select();
@@ -69,12 +72,11 @@ export function StartTagWeightEdit(event)
         if (commit && Number.isFinite(value))
         {
             CommitTagWeight(tag, value);
-            return;
         }
         holder.innerHTML = original;
     };
-    input.addEventListener(BLUR_EVENT, () => finish(true));
-    input.addEventListener(KEYDOWN_EVENT, keyEvent =>
+    input.addEventListener(DomEvent.Blur, () => finish(true));
+    input.addEventListener(DomEvent.KeyDown, keyEvent =>
     {
         if (keyEvent.key === KeyName.Enter)
         {

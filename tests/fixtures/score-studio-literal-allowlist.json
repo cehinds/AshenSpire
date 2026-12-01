@@ -73,7 +73,7 @@
       "max": 0
     },
     "tools/score-studio/studio/addFeatureList.js": {
-      "max": 39
+      "max": 25
     },
     "tools/score-studio/studio/addFeatureSearch.js": {
       "max": 0
@@ -143,6 +143,9 @@
     },
     "tools/score-studio/studio/effectText.js": {
       "max": 53
+    },
+    "tools/score-studio/studio/featureBlocks.js": {
+      "max": 4
     },
     "tools/score-studio/studio/featureText.js": {
       "max": 101

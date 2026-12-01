@@ -509,6 +509,12 @@
       "$note": "Starts the tool UIs at boot (File > Save, tools dialogs, subclass lists, card selection, deck lists, the dock, templates) with the studio functions each calls. No Wire(); boot starts them after wiring."
     },
     {
+      "id": "featureBlocks",
+      "path": "./featureBlocks.js",
+      "enabled": true,
+      "$note": "Audited engine warning checks for Active features rows (EngineBlocks, FeatureWarningHtml), read from featureBlocks.json. No listeners."
+    },
+    {
       "id": "boot",
       "path": "./boot.js",
       "enabled": true,

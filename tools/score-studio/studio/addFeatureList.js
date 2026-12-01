@@ -1,8 +1,10 @@
 // The inspector's Add Feature list: every effect, status, keyword and tag a card can take.
 // The search box narrows it and picks the best match while typing.
 import editTable from './cardInspectorEdits.json' with { type: 'json' };
+import { COMBAT_OPCODES } from '../../../src/model/schemas.js';
+import { ActiveCustomTags } from '../../../src/model/customTags.js';
 import { state, StudioUi } from './studioState.js';
-import { studioRegistries } from './studioCore.js';
+import { Capitalise, studioRegistries } from './studioCore.js';
 import {
     AddFeatureRank,
     RankAddFeatureOptions,
@@ -23,23 +25,6 @@ const TAG_VALUE_PREFIX = 'tag:';
 const GROUP_TAG = 'optgroup';
 const OPTION_TAG = 'option';
 const GROUP_OPTION_SELECTOR = `${GROUP_TAG} ${OPTION_TAG}`;
-// The effects Add Feature offers, by op, in list order; their words are addFeature.effects.
-const ADD_FEATURE_EFFECT_OPS = Object.freeze([
-    'damage',
-    'block',
-    'gainBarrier',
-    'restorePoise',
-    'poiseDamage',
-    'draw',
-    'heal',
-    'restoreStamina',
-    'restoreMana',
-    'applyReflect',
-    'gainCounterStacks',
-    'removeStatus',
-    'moveEngagement',
-    'pullEnemy',
-]);
 const AddFeatureText = Object.freeze({
     prompt: 'editorDock.addFeature.prompt',
     noMatch: 'editorDock.addFeature.noMatch',
@@ -58,12 +43,29 @@ const AddFeatureText = Object.freeze({
 // Tags listed even without a weight of their own, by exact key or by prefix.
 const AddFeatureTags = editTable.addFeatureTags;
 
+function effectLabel(op)
+{
+    const ownKey = `${AddFeatureText.effectPrefix}${op}`;
+    const ownLabel = StudioText(ownKey);
+    return ownLabel !== ownKey
+        ? ownLabel
+        : Capitalise(op);
+}
+
 function effectOption(op)
 {
     return [
         `${EFFECT_VALUE_PREFIX}${op}`,
-        StudioText(`${AddFeatureText.effectPrefix}${op}`),
+        effectLabel(op),
     ];
+}
+
+// Every engine combat opcode except applyStatus (covered by the Statuses group).
+export function EffectOptions()
+{
+    return COMBAT_OPCODES
+        .filter(op => op !== APPLY_STATUS_OP)
+        .map(effectOption);
 }
 
 // A status with its own words in addFeature.statusLabels shows them; the rest show their id.
@@ -92,31 +94,29 @@ function keywordOption(id)
     ];
 }
 
-function isAlwaysListed(key)
+// Every scoring tag (including zero-weight tags) and every registered game tag.
+function allTagEntries(scoringTags)
 {
-    return AddFeatureTags.alwaysListed.includes(key)
-        || AddFeatureTags.alwaysListedPrefixes.some(prefix => key.startsWith(prefix));
-}
-
-function listsTag([key, weight])
-{
-    if (key[0] === SCORING_NOTE_PREFIX || !weight)
+    const byId = new Map();
+    for (const tag of studioRegistries.tags || [])
     {
-        return false;
+        byId.set(tag.id, tag.label || tag.id);
     }
-    const weighted = weight.weight || weight.multiplier || weight.pMultiplier;
-    return Boolean(weighted || isAlwaysListed(key));
-}
-
-// Every registered tag the scoring has no row for, labelled as the game labels them.
-function registeredTagLabels(scoringTags)
-{
-    return (studioRegistries.tags || [])
-        .filter(tag => !scoringTags[tag.id])
-        .map(tag => [
-            tag.id,
-            tag.label || tag.id,
-        ]);
+    for (const customTag of ActiveCustomTags().tags || [])
+    {
+        if (customTag && customTag.id)
+        {
+            byId.set(customTag.id, customTag.name || customTag.id);
+        }
+    }
+    for (const [key, weight] of Object.entries(scoringTags))
+    {
+        if (key[0] !== SCORING_NOTE_PREFIX && weight)
+        {
+            byId.set(key, weight.label || byId.get(key) || key);
+        }
+    }
+    return [...byId.entries()];
 }
 
 // A stance tag shows the stance list's words; a stance the list turns off is not offered.
@@ -138,16 +138,7 @@ function stanceTagOptions(options)
 export function TagOptions()
 {
     const scoringTags = state.scoring.tags || {};
-    const weighted = Object.entries(scoringTags)
-        .filter(listsTag)
-        .map(([key, weight]) => [
-            key,
-            weight.label || key,
-        ]);
-    const options = [
-        ...weighted,
-        ...registeredTagLabels(scoringTags),
-    ]
+    const options = allTagEntries(scoringTags)
         .sort(([first], [second]) => first.localeCompare(second))
         .map(([key, label]) => [
             `${TAG_VALUE_PREFIX}${key}`,
@@ -208,7 +199,7 @@ function appendMatchingGroups(select, words)
 {
     let total = 0;
     let matched = 0;
-    for (const [label, options] of Object.entries(StudioUi.addFeatureGroups))
+    for (const [label, options] of Object.entries(StudioUi.addFeatureGroups || {}))
     {
         total += options.length;
         const hits = RankAddFeatureOptions(options, words);
@@ -277,7 +268,7 @@ export function PopulateAddFeatureDropdown()
     const statusIds = Object.keys(state.scoring.statuses || {}).sort();
     const keywordIds = Object.keys(state.scoring.keywords || {}).sort();
     StudioUi.addFeatureGroups = {
-        [StudioText(AddFeatureText.effectsGroup)]: ADD_FEATURE_EFFECT_OPS.map(effectOption),
+        [StudioText(AddFeatureText.effectsGroup)]: EffectOptions(),
         [StudioText(AddFeatureText.statusesGroup)]: statusIds.map(statusOption),
         [StudioText(AddFeatureText.keywordsGroup)]: keywordIds.map(keywordOption),
         [StudioText(AddFeatureText.tagsGroup)]: TagOptions(),

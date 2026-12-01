@@ -124,7 +124,9 @@ export class EntryList
     {
         const options = entries.map((entry, index) => El('option', {
             text: entry.Label(),
-            attributes: { value: String(index) },
+            attributes: {
+                value: String(index),
+            },
         }));
         const select = El(
             'select',

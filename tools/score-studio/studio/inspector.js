@@ -11,6 +11,8 @@ import {
     InfoButtonHtml,
     InfoLineHtml,
 } from './featureText.js';
+import { RenderAddFeatureOptions } from './addFeatureList.js';
+import { FeatureWarningHtml } from './featureBlocks.js';
 import { RenderNameHint } from './naming.js';
 import { FaceAmountFor, RenderTextWarnings } from './cardText.js';
 import {
@@ -517,7 +519,11 @@ function keywordRowHtml(
     return `${label}${controlsHtml(chip, remove)}${InfoLineHtml(info)}`;
 }
 
-function tagRowHtml(tag, chip)
+function tagRowHtml(
+    tag,
+    chip,
+    warning = '',
+)
 {
     const info = DescribeFeature(FeatureKind.tag, tag);
     const label = `${labelOpenHtml(info)}${text(RowText.tagPrefix)}`
@@ -525,7 +531,7 @@ function tagRowHtml(tag, chip)
     const remove = removeButtonHtml(`data-rm-tag="${EscapeHtml(tag)}"`);
     const editable = `<span class="${TAG_WEIGHT_CLASS}" data-tag-weight="${EscapeHtml(tag)}" `
         + `title="${text(RowText.tagWeightTip)}">${chip}</span>`;
-    return `${label}${controlsHtml(editable, remove)}${InfoLineHtml(info)}`;
+    return `${label}${controlsHtml(`${warning}${editable}`, remove)}${InfoLineHtml(info)}`;
 }
 
 function appendFeatureRow(list, html)
@@ -560,31 +566,54 @@ function renderFeatureList(def, sc)
     {
         if (effect.op !== EffectOp.loseHp)
         {
+            const kind = effect.op === EffectOp.applyStatus
+                ? FeatureKind.status
+                : FeatureKind.effect;
+            const warning = FeatureWarningHtml(def, {
+                kind,
+                key: effect.status ?? effect.op,
+                effect,
+            });
             appendFeatureRow(
                 list,
                 effectRowContent(
                     def,
                     effect,
                     index,
-                    nextChip(),
+                    `${warning}${nextChip()}`,
                 ),
             );
         }
     });
     (def.keywords || []).forEach((keyword, index) =>
     {
+        const warning = FeatureWarningHtml(def, {
+            kind: FeatureKind.keyword,
+            key: keyword,
+        });
         appendFeatureRow(
             list,
             keywordRowHtml(
                 keyword,
                 index,
-                nextChip(),
+                `${warning}${nextChip()}`,
             ),
         );
     });
     ShownTagsOf(def).forEach(tag =>
     {
-        appendFeatureRow(list, tagRowHtml(tag, nextChip()));
+        const warning = FeatureWarningHtml(def, {
+            kind: FeatureKind.tag,
+            key: tag,
+        });
+        appendFeatureRow(
+            list,
+            tagRowHtml(
+                tag,
+                nextChip(),
+                warning,
+            ),
+        );
     });
     appendEmptyNote(list);
 }
@@ -614,6 +643,7 @@ export function RenderInspector()
     renderBasicsFields(def);
     renderOverrideFields(def);
     renderFeatureList(def, sc);
+    RenderAddFeatureOptions();
     RenderUpgradeRows(def);
     RenderCostChips(def, sc);
     RenderScoreParts(def, sc);

@@ -902,6 +902,9 @@
       "$include": "sections/rarities.json"
     },
     {
+      "$include": "sections/customTags.json"
+    },
+    {
       "id": "starterDecks",
       "label": "Starting decks",
       "file": "games/ashenspire/packs/core/starterDeck.json",

@@ -68,6 +68,7 @@ import { balanceStanceReading } from './generated/balanceStanceReading.js';
 import { balanceCounterReturn } from './generated/balanceCounterReturn.js';
 import { balanceCardTypes } from './generated/balanceCardTypes.js';
 import { balanceRarities } from './generated/balanceRarities.js';
+import { balanceCustomTags } from './generated/balanceCustomTags.js';
 
 // The symbol key a sentence about a number sits under: `Object.keys`, JSON and structuredClone skip it,
 // so the engine still reads plain numbers. `Symbol.for`, so a second copy of this module shares it.
@@ -318,4 +319,5 @@ export const balance = {
   counterReturn: balanceCounterReturn,
   cardTypes: balanceCardTypes,
   rarities: balanceRarities,
+  customTags: balanceCustomTags,
 };

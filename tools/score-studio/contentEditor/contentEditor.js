@@ -23,6 +23,7 @@ import { ShipPanel } from './shipPanel.js';
 import { WhereUsedPanel } from './whereUsedPanel.js';
 import { Splitter } from './splitter.js';
 import { StanceRulesSection } from './stanceRulesSection.js';
+import { CustomTagsSection } from './customTagsSection.js';
 import { WordingSection } from './wordingSection.js';
 
 const OPENED_FLAG = 'contentEditorOpened';
@@ -35,6 +36,7 @@ const FOLDER_SEPARATOR = '/';
 // A section's `kind` picks its class; a section without one is a JSON field form.
 const SECTION_KINDS = {
     stanceRules: StanceRulesSection,
+    customTags: CustomTagsSection,
     wording: WordingSection,
 };
 

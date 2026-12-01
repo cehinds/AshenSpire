@@ -440,10 +440,174 @@
       ],
       "success": [
         {
-          "kind": "count",
+          "kind": "text",
           "label": "Trait tags beyond the weighted ones are offered",
-          "selector": "#add-feature-select option",
-          "min": 5
+          "selector": "#add-feature-select",
+          "includes": "trait:projectile"
+        },
+        {
+          "kind": "text",
+          "label": "At least ten trait tags match",
+          "selector": "#add-feature-select",
+          "matches": "^[1-9][0-9] matches"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "feature-warning-chip",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "#add-feature-search",
+            "text": "enterStance"
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Audited blocked effect shows a warning chip",
+          "selector": ".feature-warn-chip"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "custom-composite-tag",
+      "url": "/tools/score-studio/",
+      "ready": "#customization-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "rules"
+          }
+        },
+        {
+          "wait": {
+            "ms": 3000
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "customTags"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        },
+        {
+          "click": ".ct-root .sr-toolbar button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ct-dialog [data-ct-field=\"name\"]",
+            "text": "Sweep Smash"
+          }
+        },
+        {
+          "select": {
+            "selector": ".ct-dialog [data-ct-member-select]",
+            "value": "maneuver:sweep"
+          }
+        },
+        {
+          "click": ".ct-dialog [data-ct-add-member]"
+        },
+        {
+          "select": {
+            "selector": ".ct-dialog [data-ct-effect-select]",
+            "value": "damage"
+          }
+        },
+        {
+          "click": ".ct-dialog [data-ct-add-effect]"
+        },
+        {
+          "click": ".ct-dialog .s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Sweep Smash appears in Custom tags list",
+          "selector": ".ct-list",
+          "includes": "Sweep Smash"
         },
         {
           "kind": "consoleErrors",
