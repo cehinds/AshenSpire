@@ -262,8 +262,26 @@ function pointerEvent(dom, type, extra)
   return event;
 }
 
-test('a touch long-press opens the menu; a mouse press, a move or an early lift does not', (context) =>
-  withKitDom(dom =>
+function dispatchTouchEvent(dom, target, type, extra = {})
+{
+  target.dispatchEvent(pointerEvent(dom, type, {
+    pointerType: 'touch',
+    ...extra,
+  }));
+}
+
+function dispatchClick(dom, target)
+{
+  const event = new dom.Event('click', {
+    cancelable: true,
+    bubbles: true,
+  });
+  target.dispatchEvent(event);
+  return event;
+}
+
+test('a touch long-press opens the menu; a mouse press, a move or an early lift does not',
+  (context) => withKitDom(dom =>
   {
     context.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
     const spec = { items: [{ label: 'One', action: 'one' }] };
@@ -273,47 +291,51 @@ test('a touch long-press opens the menu; a mouse press, a move or an early lift 
       harness.root.dispatchEvent(pointerEvent(dom, 'pointerdown', { pointerType }));
       if (move)
       {
-        harness.root.dispatchEvent(pointerEvent(dom, 'pointermove', { pointerType, clientX: 80 }));
+        harness.root.dispatchEvent(pointerEvent(dom, 'pointermove', {
+          pointerType,
+          clientX: 80,
+        }));
       }
       context.mock.timers.tick(600);
     };
+
     press('mouse', false);
     assert.equal(harness.menu.IsOpen, false);
+
     press('touch', true);
     assert.equal(harness.menu.IsOpen, false);
-    harness.root.dispatchEvent(pointerEvent(dom, 'pointerdown', { pointerType: 'touch' }));
+
+    dispatchTouchEvent(dom, harness.root, 'pointerdown');
     context.mock.timers.tick(200);
-    harness.root.dispatchEvent(pointerEvent(dom, 'pointerup', { pointerType: 'touch' }));
+    dispatchTouchEvent(dom, harness.root, 'pointerup');
     context.mock.timers.tick(600);
     assert.equal(harness.menu.IsOpen, false);
+
     press('touch', false);
     assert.equal(harness.menu.IsOpen, true);
-    // Android fires native contextmenu during long-press; it is ignored without re-opening.
+
+    // Android fires native contextmenu during long-press; ignore it without re-opening.
     let resolveCount = 0;
     const androidHarness = menuHarness(dom, () =>
     {
       resolveCount += 1;
       return spec;
     });
-    androidHarness.root.dispatchEvent(pointerEvent(dom, 'pointerdown', { pointerType: 'touch' }));
+    dispatchTouchEvent(dom, androidHarness.root, 'pointerdown');
     context.mock.timers.tick(600);
     assert.equal(resolveCount, 1);
+
     const nativeMenu = new dom.Event('contextmenu', { cancelable: true });
     androidHarness.root.dispatchEvent(nativeMenu);
     assert.equal(nativeMenu.defaultPrevented, true);
     assert.equal(resolveCount, 1);
-    androidHarness.root.dispatchEvent(pointerEvent(dom, 'pointerup', { pointerType: 'touch' }));
-    // Lifting after more than 700ms still swallows the single synthetic click, and only that one.
+
+    // Lifting after >700ms still swallows the single synthetic click, and only that one.
+    dispatchTouchEvent(dom, androidHarness.root, 'pointerup');
     context.mock.timers.tick(1200);
-    const firstClick = new dom.Event('click', { cancelable: true, bubbles: true });
-    androidHarness.root.dispatchEvent(firstClick);
-    assert.equal(firstClick.defaultPrevented, true);
-    const secondClick = new dom.Event('click', { cancelable: true, bubbles: true });
-    androidHarness.root.dispatchEvent(secondClick);
-    assert.equal(secondClick.defaultPrevented, false);
-    const click = new dom.Event('click', { cancelable: true, bubbles: true });
-    harness.root.dispatchEvent(click);
-    assert.equal(click.defaultPrevented, true);
+    assert.equal(dispatchClick(dom, androidHarness.root).defaultPrevented, true);
+    assert.equal(dispatchClick(dom, androidHarness.root).defaultPrevented, false);
+    assert.equal(dispatchClick(dom, harness.root).defaultPrevented, true);
   }));
 
 test('text inputs and textareas keep the native browser context menu', () => withKitDom(dom =>
