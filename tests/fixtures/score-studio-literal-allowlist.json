@@ -123,6 +123,12 @@
     "tools/score-studio/studio/cardText.js": {
       "max": 42
     },
+    "tools/score-studio/studio/cardTypeMigration.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/cardTypeMigrationModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/cardWeightRows.js": {
       "max": 38
     },

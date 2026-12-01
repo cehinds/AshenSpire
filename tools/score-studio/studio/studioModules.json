@@ -515,6 +515,19 @@
       "$note": "Audited engine warning checks for Active features rows (EngineBlocks, FeatureWarningHtml), read from featureBlocks.json. No listeners."
     },
     {
+      "id": "cardTypeMigrationModel",
+      "path": "./cardTypeMigrationModel.js",
+      "enabled": true,
+      "$note": "Pure tag filtering, footer preview, and Card Type update helpers for cardTypeMigration.js."
+    },
+    {
+      "id": "cardTypeMigration",
+      "path": "./cardTypeMigration.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Tools > Set Card Type by tag modal for bulk footer/Card Type migration."
+    },
+    {
       "id": "boot",
       "path": "./boot.js",
       "enabled": true,

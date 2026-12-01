@@ -693,6 +693,67 @@
         }
       ],
       "failure": []
+    },
+    {
+      "name": "card-type-migration-modal-and-migrated-smash-footer",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.smash\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.smash\"]"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "#menu-tools"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": "#menu-set-card-type-by-tag"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Migrated Smash card keeps maneuver:smash in Active features",
+          "selector": "#active-features-list",
+          "includes": "maneuver:smash"
+        },
+        {
+          "kind": "visible",
+          "label": "Set Card Type by tag modal opens from Tools menu",
+          "selector": "#card-type-migration-dialog[open]"
+        },
+        {
+          "kind": "visible",
+          "label": "Modal exposes tag and Card Type pickers",
+          "selector": "#card-type-migration-tag"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
     }
   ]
 }

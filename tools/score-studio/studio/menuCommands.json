@@ -342,6 +342,14 @@
           "action": "cardTemplates"
         },
         {
+          "kind": "command",
+          "id": "menu-set-card-type-by-tag",
+          "labelKey": "menus.toolsMenu.setCardTypeByTag",
+          "action": "studioUi",
+          "ui": "cardTypeMigrationUi",
+          "method": "open"
+        },
+        {
           "kind": "group",
           "labelKey": "menus.toolsMenu.items"
         },
