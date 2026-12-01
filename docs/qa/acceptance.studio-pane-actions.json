@@ -1,7 +1,7 @@
 {
-  "$note": "Desktop run; the phone run is acceptance.studio-pane-actions.phone.json.",
-  "request": "where are there options here to quickly duplicate, delete, choose deck, remove form deck, save, etc. and undock should be an icon. why isn't there a button on there to save as template or load from template?",
-  "editorWrite": true,
+  "$note": "Desktop QA for pane actions, undocked header, and Save split menu.",
+  "request": "Editor pane action strip, icon undock toggle, compact Weights toolbar, single-line undocked header, and split Save menu.",
+  "editorWrite": false,
   "viewports": [
     {
       "name": "desktop",

@@ -1,7 +1,7 @@
 {
-  "$note": "Phone run: the editor panel holds the pane; menus open full width.",
-  "request": "where are there options here to quickly duplicate, delete, choose deck, remove form deck, save, etc. and undock should be an icon. why isn't there a button on there to save as template or load from template?",
-  "editorWrite": true,
+  "$note": "Phone QA for pane actions, undocked header, and Save split menu.",
+  "request": "Editor pane action strip, icon undock toggle, compact Weights toolbar, single-line undocked header, and split Save menu on phone.",
+  "editorWrite": false,
   "viewports": [
     {
       "name": "phone",
