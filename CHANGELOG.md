@@ -34,11 +34,11 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-01
 
-- **Score Studio edits stance rules offline and adds counter stacks to any card** ([#3225](https://github.com/cehinds/AshenSpire/pull/3225), `0.7.5.423`). Stances are tags from one approved list in Customize > Game rules > Stance rules, searching "counter" lists only counter features, and Game rules edits save from workspace drafts.
+- **Score Studio edits stance rules offline and adds counter stacks** ([#3225](https://github.com/cehinds/AshenSpire/pull/3225), `0.7.5.423`). Stances come from one list in Game rules > Stance rules, "counter" search shows only counter features, and Game rules edits save offline.
 
 ## 2026-11-30
 
-- **Score Studio edits card art layers and art by tag** ([#3222](https://github.com/cehinds/AshenSpire/pull/3222), `0.7.5.423`). Swap, hide and restack a card's layers, give a tag its own art, and the game draws the same.
+- **Score Studio edits card art layers and tag art** ([#3222](https://github.com/cehinds/AshenSpire/pull/3222), `0.7.5.423`). Swap, hide, and restack card layers or set art per tag; the game matches.
 - **Score Studio edits price, upgrades and card text the way the game shows them** ([#3221](https://github.com/cehinds/AshenSpire/pull/3221), `0.7.5.421`). Price is a Formula or Set choice, cards get a Card upgrade section, card text matches the face, and all-enemies damage is its own score part.
 - **Enemy intents use the stance triangle** ([#3218](https://github.com/cehinds/AshenSpire/pull/3218), `0.7.5.419`). Follow-ups, promoted moves and charging intents show the triangle stance and its Counter or Sweep mark, and hidden reads and predictions can show triangle words set in Score Studio.
 - **Score Studio has one menu bar for web and desktop** ([#3219](https://github.com/cehinds/AshenSpire/pull/3219), `0.7.5.417`). File, Edit, View, Deck, Cards, Tools, Window and Help work the same in the browser and the Windows app, with update progress and advanced settings.
@@ -1944,7 +1944,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 - **Behind the scenes: every card, relic and event has a way in** ([#1281](https://github.com/cehinds/AshenSpire/pull/1281), `0.7.1.466`). Nothing you play changes. A new check walks the game's content and finds a route by which each card, relic and event can actually reach a player, so nothing authored sits unreachable.
 
-- **Behind the scenes: leaving a fight and coming back is now tested** ([#1280](https://github.com/cehinds/AshenSpire/pull/1280), `0.7.1.465`). Nothing you play changes. A new automated test abandons a run in the middle of a fight, reloads it, and checks that you land back at the fight's start with the same deck, HP and enemies, as the spec promises.
+- **Behind the scenes: leaving and reloading a fight is tested** ([#1280](https://github.com/cehinds/AshenSpire/pull/1280), `0.7.1.465`). No gameplay change. Automated test confirms abandoning and reloading a fight restores its start state.
 
 - **Behind the scenes: every merged pull request is checked for its changelog entry, however it landed** ([#1275](https://github.com/cehinds/AshenSpire/pull/1275), `0.7.1.464`). Nothing you see in the game changes. The check that each merged pull request has an entry in this changelog used to recognise only one kind of merge, so squashed merges and hand-titled merges slipped past it; it now recognises all three kinds, and the four entries it had missed (#1262, #1263, #1268 and #1269) are written in.
 

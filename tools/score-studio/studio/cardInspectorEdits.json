@@ -1,5 +1,5 @@
 {
-  "$note": "Card inspector edits, read by studio/cardInspectorEdits.js and studio/cardFeatureEdits.js: the inspector width kept between visits, and what a feature added from the Add feature list or a quick-add chip starts with. inspectorBindings are wired in order; each idPath names an inspectorFieldIds entry, and an arg names the select edit, school or cost in cardInspectorEdits.js.",
+  "$note": "Card inspector layout defaults, field bindings, and starter features for cardInspectorEdits.js and cardFeatureEdits.js.",
   "inspectorFieldIds": {
     "$note": "The card inspector's own fields, read by studio/cardInspectorEdits.js.",
     "name": "edit-name",

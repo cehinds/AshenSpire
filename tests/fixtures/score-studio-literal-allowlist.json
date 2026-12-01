@@ -1,5 +1,5 @@
 {
-  "$note": "Literal ratchet for Score Studio code (tests/score-studio-no-literals.test.mjs). Each file may hold at most `max` literals; lower a max as values move to JSON, never raise it. Refresh the counts with `node tools/score-studio-literal-baseline.mjs --write`.",
+  "$note": "Literal count caps for Score Studio files (tests/score-studio-no-literals.test.mjs). Lower maxes as values move to JSON; never raise.",
   "scan": {
     "$note": "What the ratchet reads: every file ending in `extension` under `roots`, plus each path in `extraFiles`. Strings, static template parts and numbers are counted; import and export paths, comments and regular expressions are not. Numbers in `ignoredNumbers` are not counted, nor empty strings unless `countEmptyStrings` is true.",
     "roots": [
