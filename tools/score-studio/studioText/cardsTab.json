@@ -100,9 +100,15 @@
     "costRule": "Price ",
     "costRuleFormula": "Formula",
     "costRuleSet": "Set",
+    "costRuleShown": "{rule} ({stamina} SP, {mana} MP)",
+    "costRuleFormulaTip": "Priced by the cost formula from its effects: {stamina} SP, {mana} MP. Choose Set to price it yourself.",
+    "costRuleSetTip": "Priced at the SP and MP set on this card: {stamina} SP, {mana} MP. Choose Formula to let the cost formula price it.",
+    "costRuleXTip": "This card's price is fixed by its kind (X, curse or status), so it has no price to choose.",
     "text": "Card text",
     "autoText": " Auto",
     "autoTextTip": "Rewrite the card text from its effects as you edit its features",
+    "textGeneratedTip": "Written from the card's effects and shown as the face prints it. Turn Auto off to write your own.",
+    "textFacePrint": "Face prints: {text}",
     "textHint": "Use {tokens} like {damage} or {frail} to show the card's numbers. ",
     "textFromEffects": "Write from effects",
     "textFromEffectsTip": "Replace the text with one written from the card's effects"
@@ -193,11 +199,37 @@
     "$note": "The toast when typing a name turns Auto-name off.",
     "autoNameOff": "Auto-name off: you named this card"
   },
+  "sectionOrder": {
+    "$note": "Dragging the Properties sections into a new order: the grip's label, the toast after a keyboard move and the Reset section order item.",
+    "gripLabel": "Move section (drag, or Alt+Up and Alt+Down)",
+    "moved": "Moved {name}",
+    "reset": "Section order reset"
+  },
+  "upgradeSection": {
+    "$note": "The Card upgrade section: what the upgraded card changes. {kind} and {weight} are a rolled upgrade step and its weight.",
+    "heading": "Card upgrade",
+    "preview": " Upgraded",
+    "previewTip": "Show the card face upgraded",
+    "spCost": "SP Cost ",
+    "mpCost": "MP Cost ",
+    "addLabel": "Add a change to the upgraded card",
+    "addPrompt": "+ Add upgrade change...",
+    "add": "Add",
+    "text": "Upgraded card text",
+    "autoTextTip": "Write the upgraded card text from its upgraded effects",
+    "keywordOn": "{keyword} on",
+    "keywordOff": "+ {keyword}",
+    "derivedLabel": "Then {count} kinds of rolled upgrade (read-only)",
+    "derivedTip": "The game adds more upgrades by rolling these steps, with these weights: {list}. Change them in Game content, Card upgrades, not on the card.",
+    "derivedEntry": "{kind} {weight}",
+    "derivedSeparator": ", "
+  },
   "upgradeRows": {
     "$note": "The inspector's upgrade value rows: one numeric value of the upgraded card each.",
     "listLabel": "Upgrade values",
     "label": "Upgrade: ",
-    "valueTip": "The upgraded card's own number"
+    "valueTip": "The upgraded card's own number",
+    "remove": "Remove this change from the upgraded card"
   },
   "textWarnings": {
     "$note": "Stale card text: the gallery tile chip and each line under the text box ({token} in chipTip is literal).",
@@ -288,6 +320,7 @@
     "heading": "Name words",
     "intro": "Each row's words are a pool: a card picks one by its id and keeps it until rerolled (Auto-name again). Double-click a word to edit it.",
     "tables": {
+      "$note": "Each naming table's row label, named by namingPools.json textKey.",
       "base": "Base word",
       "element": "Element word",
       "effect": "Second-effect word",

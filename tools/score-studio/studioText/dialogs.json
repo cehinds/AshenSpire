@@ -72,6 +72,12 @@
     "reset": "Reset filters",
     "done": "Done"
   },
+  "restoreNames": {
+    "$note": "The Restore names picker shown as a dialog, for the desktop app's native Edit menu.",
+    "heading": "Restore names",
+    "close": "Close",
+    "closeTip": "Close the Restore names list"
+  },
   "saveNames": {
     "$note": "The Save names as dialog that names a saved set of card names.",
     "heading": "Save names as",

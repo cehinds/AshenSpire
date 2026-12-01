@@ -1,6 +1,7 @@
 {
   "$note": "The Card icons view of the customization pane: which file it edits, which cards it previews, its settings rows, and the ids, classes and tags its parts carry. Words are in studioText/cardIcons.json.",
   "filePath": "content/source/balanceCardIconRail.json",
+  "paneViewId": "icons",
   "viewId": "card-icons-view",
   "baseTemplateId": "default",
   "fallbackTemplateSlug": "template",

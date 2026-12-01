@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { Sha256Hex } from '../desktop/studio/snapshotFiles.mjs';
 import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -127,4 +128,207 @@ test('a second workspace change while one runs is refused', async () =>
     assert.equal((await first).ok, true);
     const third = await handlers.copyEditsToRepo();
     assert.doesNotMatch(third.message, /still running/);
+});
+
+const MANIFEST_COMMIT = 'b'.repeat(40);
+const BAD_ARCHIVE_SHA = 'c'.repeat(64);
+const INSTALLER_TEXT = 'installer-bytes';
+
+function FakeRelease(manifest)
+{
+    return async (url) =>
+    {
+        const isManifest = String(url).endsWith('studio-manifest.json');
+        const encoder = new TextEncoder();
+        const payload = isManifest
+            ? JSON.stringify(manifest)
+            : INSTALLER_TEXT;
+        const headers = new Map([['content-length', String(payload.length)]]);
+        const body = new ReadableStream({
+            start(controller)
+            {
+                controller.enqueue(encoder.encode(payload));
+                controller.close();
+            },
+        });
+        return { ok: true, status: 200, body, headers, json: async () => manifest };
+    };
+}
+
+function Manifest(shellVersion)
+{
+    return {
+        channel: 'dev',
+        version: '9.9.9.9',
+        commit: MANIFEST_COMMIT,
+        builtAt: '2026-01-01T00:00:00Z',
+        shellVersion,
+        snapshot: { asset: 'ScoreStudio-snapshot.tar.gz', sha256: BAD_ARCHIVE_SHA, bytes: 15 },
+    };
+}
+
+async function WithFetch(fake, task)
+{
+    const original = globalThis.fetch;
+    globalThis.fetch = fake;
+    try
+    {
+        return await task();
+    }
+    finally
+    {
+        globalThis.fetch = original;
+    }
+}
+
+test('installUpdate reports downloading, verifying and never restarts on a bad archive', async () =>
+{
+    const events = [];
+    const session = MakeSession({ emitProgress: (event) => events.push(event) });
+    const result = await WithFetch(
+        FakeRelease(Manifest(config.shellVersion)),
+        () => Handlers(session).installUpdate('dev'),
+    );
+    assert.equal(result.ok, false);
+    assert.equal(session.restarts, 0);
+    assert.deepEqual(
+        [...new Set(events.map((event) => event.stage))],
+        ['downloading', 'verifying'],
+    );
+    assert.ok(events.every((event) => event.kind === 'snapshot'));
+});
+
+test('installUpdate says shellRequired for a newer shell, opening no browser', async () =>
+{
+    const opened = [];
+    const session = MakeSession({
+        shell: { openExternal: async (url) => opened.push(url) },
+    });
+    const result = await WithFetch(
+        FakeRelease(Manifest(config.shellVersion + 1)),
+        () => Handlers(session).installUpdate('dev'),
+    );
+    assert.equal(result.shellRequired, true);
+    assert.equal(result.ok, false);
+    assert.deepEqual(opened, []);
+});
+
+const INSTALLER_SHA = Sha256Hex(INSTALLER_TEXT);
+const INSTALLER_RECORD = {
+    asset: 'ScoreStudio-Setup.exe',
+    sha256: INSTALLER_SHA,
+    bytes: INSTALLER_TEXT.length,
+};
+
+function ReleaseWith(installer)
+{
+    return FakeRelease({ ...Manifest(config.shellVersion), installer });
+}
+
+function DownloadWith(handlers, record)
+{
+    return WithFetch(ReleaseWith(record), () => handlers.downloadInstaller('dev'));
+}
+
+function InstallerSession(overrides = {})
+{
+    const opened = [];
+    const session = MakeSession({
+        shell: {
+            openPath: async (file) =>
+            {
+                opened.push(file);
+                return '';
+            },
+        },
+        quit: () => session.quits.push(true),
+        ...overrides,
+    });
+    session.quits = [];
+    session.opened = opened;
+    return session;
+}
+
+test('downloadInstaller verifies the installer, then runInstaller opens and quits', async () =>
+{
+    const events = [];
+    const session = InstallerSession({ emitProgress: (event) => events.push(event) });
+    const handlers = Handlers(session);
+    assert.equal((await handlers.runInstaller()).ok, false);
+    const downloaded = await DownloadWith(handlers, INSTALLER_RECORD);
+    assert.equal(downloaded.ok, true);
+    assert.equal(readFileSync(session.installerFile, 'utf8'), INSTALLER_TEXT);
+    assert.ok(events.length > 0 && events.every((event) => event.kind === 'installer'));
+    assert.equal(events.at(-1).receivedBytes, INSTALLER_TEXT.length);
+    assert.equal((await handlers.runInstaller()).ok, true);
+    assert.deepEqual(session.opened, [session.installerFile]);
+    assert.equal(session.quits.length, 1);
+});
+
+const REFUSED_INSTALLERS = [
+    { name: 'a release without an installer record', record: undefined, message: /does not list/ },
+    {
+        name: 'a wrong sha256',
+        record: { ...INSTALLER_RECORD, sha256: 'f'.repeat(64) },
+        message: /size or sha256/,
+    },
+    {
+        name: 'a wrong size',
+        record: { ...INSTALLER_RECORD, bytes: INSTALLER_TEXT.length + 1 },
+        message: /size or sha256/,
+    },
+];
+
+for (const refused of REFUSED_INSTALLERS)
+{
+    test(`downloadInstaller refuses ${refused.name}; nothing runs`, async () =>
+    {
+        const session = InstallerSession();
+        const handlers = Handlers(session);
+        const result = await DownloadWith(handlers, refused.record);
+        assert.equal(result.ok, false);
+        assert.match(result.message, refused.message);
+        assert.equal(session.installerFile, '');
+        assert.equal((await handlers.runInstaller()).ok, false);
+        assert.deepEqual(session.opened, []);
+    });
+}
+
+test('a failed second download clears the first installer so it cannot be run', async () =>
+{
+    const session = InstallerSession();
+    const handlers = Handlers(session);
+    await DownloadWith(handlers, INSTALLER_RECORD);
+    assert.ok(session.installerFile);
+    const bad = { ...INSTALLER_RECORD, sha256: 'f'.repeat(64) };
+    await DownloadWith(handlers, bad);
+    assert.equal(session.installerFile, '');
+    assert.equal((await handlers.runInstaller()).ok, false);
+});
+
+test('runInstaller waits its turn behind a running workspace change', async () =>
+{
+    const session = InstallerSession();
+    session.operationRunning = true;
+    const result = await Handlers(session).runInstaller();
+    assert.equal(result.ok, false);
+    assert.match(result.message, /still running/);
+});
+
+test('restartStudio restarts the Studio on request', async () =>
+{
+    const session = MakeSession();
+    await Handlers(session).restartStudio();
+    assert.equal(session.restarts, 1);
+});
+
+test('reportMenuState keeps the page hidden and disabled flags for the next menu build', async () =>
+{
+    const session = MakeSession();
+    const handlers = Handlers(session);
+    await handlers.reportMenuState({ 'menu-project-export-game': { hidden: true } });
+    assert.deepEqual(
+        session.menuState,
+        { 'menu-project-export-game': { hidden: true, disabled: false } },
+    );
 });

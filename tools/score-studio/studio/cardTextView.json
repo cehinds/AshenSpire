@@ -1,0 +1,18 @@
+{
+  "$note": "The Card text boxes and the face-print line under each, read by studio/cardTextView.js: one pair for the card, one for its upgrade.",
+  "card": {
+    "autoToggle": "toggle-auto-text",
+    "textInput": "edit-text",
+    "facePrint": "text-face-print"
+  },
+  "upgrade": {
+    "autoToggle": "toggle-auto-upgrade-text",
+    "textInput": "upgrade-text",
+    "facePrint": "upgrade-text-print"
+  },
+  "generatedClass": "text-generated",
+  "textKeys": {
+    "generatedTip": "cardsTab.basics.textGeneratedTip",
+    "facePrint": "cardsTab.basics.textFacePrint"
+  }
+}

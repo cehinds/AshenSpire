@@ -1,7 +1,7 @@
 import {
-  canonicalIconId,
-  iconIdFor,
-  iconMarkup,
+  CanonicalIconId,
+  IconIdFor,
+  IconMarkup,
 } from './cardIconGlyphs.js';
 import {
   ActiveRailConfig,
@@ -40,9 +40,9 @@ function iconKey(tag, config)
   const assigned = assignedIconId(tag, config);
   if (!assigned)
   {
-    return iconIdFor(tag);
+    return IconIdFor(tag);
   }
-  return config.icons[assigned] ? assigned : canonicalIconId(assigned);
+  return config.icons[assigned] ? assigned : CanonicalIconId(assigned);
 }
 
 function groupPlace(tag, config)
@@ -150,7 +150,7 @@ function rowFor(entry, config)
     groupId: config.groups[entry.groupIndex]?.id || null,
     tag,
     tags: entry.tags,
-    markup: iconMarkup(override.glyph || entry.iconId),
+    markup: IconMarkup(override.glyph || entry.iconId),
     asset: override.asset || null,
     color: override.color || null,
     outlineColor: override.outlineColor || null,
@@ -279,7 +279,7 @@ function rangeLabel(range)
 
 // The combat hand's range chip (Melee / Reach / Ranged) closes the rail, in the
 // tag chip's own style (as-tag), so it sits with the symbols and never over the cost or name.
-export function cardRangeChipHtml(range)
+export function CardRangeChipHtml(range)
 {
   if (!range)
   {
@@ -290,7 +290,7 @@ export function cardRangeChipHtml(range)
 }
 
 /** The rail's HTML: one symbol per row of CardIconRailRows, then the range chip. */
-export function cardTagRailHtml(tags, range = null, options = {})
+export function CardTagRailHtml(tags, range = null, options = {})
 {
   const config = options.config || ActiveRailConfig();
   const rows = CardIconRailRows(tags, config, options.footerWords || []);
@@ -302,5 +302,5 @@ export function cardTagRailHtml(tags, range = null, options = {})
   return `<div class="card-tag-rail" aria-label="${RAIL_LABEL}"`
     + ` data-rail-side="${esc(placement.side)}" data-rail-anchor="${esc(placement.anchor)}"`
     + ` style="${esc(railStyle(config))}">`
-    + `${rows.map(symbolHtml).join('')}${cardRangeChipHtml(range)}</div>`;
+    + `${rows.map(symbolHtml).join('')}${CardRangeChipHtml(range)}</div>`;
 }

@@ -17,7 +17,8 @@
     "target": "edit-target",
     "stamina": "edit-sp",
     "mana": "edit-mp",
-    "hpCost": "edit-loseHp"
+    "hpCost": "edit-loseHp",
+    "costRule": "edit-cost-rule"
   },
   "featureFieldIds": {
     "$note": "The card inspector's feature fields and buttons, read by studio/cardFeatureEdits.js; the Add feature list's id is shared, in config/dom.json.",
@@ -249,6 +250,11 @@
       ]
     },
     {
+      "idPath": "costRule",
+      "event": "change",
+      "action": "editCostRule"
+    },
+    {
       "idPath": "hpCost",
       "event": "focus",
       "action": "endCostBurst"
@@ -327,7 +333,9 @@
   "addFeatureTags": {
     "$note": "Tags the Add feature list always offers, on any card type, even without a scoring weight: these ids, and every registered tag starting with one of these prefixes.",
     "alwaysListed": [
-      "bonusPoise"
+      "bonusPoise",
+      "smash",
+      "sweep"
     ],
     "alwaysListedPrefixes": [
       "school:",

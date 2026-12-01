@@ -34,7 +34,7 @@ function bandLabel(identity, mark)
 }
 
 /** The words the card footer prints, lower-cased, for the rail's hide-if-printed rule. */
-export function cardFooterWords(identity)
+export function CardFooterWords(identity)
 {
   if (!identity)
   {

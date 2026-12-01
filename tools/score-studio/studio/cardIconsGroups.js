@@ -19,8 +19,8 @@ import {
 } from './cardIconsParts.js';
 import { RailTagCatalog } from './cardIconsCatalog.js';
 import {
-    iconIdFor,
-    iconMarkup,
+    IconIdFor,
+    IconMarkup,
 } from '../../../src/ui/components/cardIconGlyphs.js';
 import { MatchesTagPattern } from '../../../src/model/cardIconRailConfig.js';
 import { StudioText } from '../studioText.js';
@@ -41,7 +41,7 @@ const QUIET = Object.freeze({ structural: false });
 function chipGlyph(pattern)
 {
     const sample = RailTagCatalog().find(tag => MatchesTagPattern(pattern, tag.id));
-    return sample ? GlyphElement(iconMarkup(iconIdFor(sample))) : null;
+    return sample ? GlyphElement(IconMarkup(IconIdFor(sample))) : null;
 }
 
 function removeButton(context, groupIndex, patternIndex, pattern)

@@ -8,7 +8,7 @@ import {
     CreateEditBurst,
     MutateSelectedCard,
 } from './cardEdit.js';
-import { GetCardTarget } from './cardModel.js';
+import { NewEffect } from './featureDefaults.js';
 import {
     AppendClauseForFeature,
     AuthoredAmountForFace,
@@ -48,21 +48,7 @@ const FeatureKind = Object.freeze({
     tag: 'tag',
 });
 const APPLY_STATUS_OP = 'applyStatus';
-const SELF_TARGET = 'self';
 const newFeature = editTable.newFeature;
-
-function newEffect(def, op)
-{
-    const target = newFeature.selfTargetOps.includes(op)
-        ? SELF_TARGET
-        : GetCardTarget(def);
-    return {
-        op,
-        target,
-        amount: newFeature.effectAmounts[op] ?? newFeature.defaultEffectAmount,
-        ...(newFeature.effectExtras[op] || {}),
-    };
-}
 
 function newStatus(status)
 {
@@ -81,7 +67,7 @@ function addFeatureTo(def, { kind, key })
     def.tags ||= [];
     if (kind === FeatureKind.effect)
     {
-        def.effects.push(newEffect(def, key));
+        def.effects.push(NewEffect(def, key));
     }
     else if (kind === FeatureKind.status)
     {

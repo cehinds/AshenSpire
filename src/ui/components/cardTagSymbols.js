@@ -5,15 +5,15 @@ import { ActiveRailConfig } from '../../model/cardIconRailConfig.js';
 import { cardBonusTags } from '../../model/cardBonusTags.js';
 import { coreSmashHelp } from '../../model/smashClause.js';
 import {
-  hasTagSymbol,
-  shapeFor,
+  HasTagSymbol,
+  ShapeFor,
 } from './cardIconGlyphs.js';
 
 export {
-  cardRangeChipHtml,
-  cardTagRailHtml,
+  CardRangeChipHtml as cardRangeChipHtml,
+  CardTagRailHtml as cardTagRailHtml,
 } from './cardIconRail.js';
-export { hasTagSymbol };
+export { HasTagSymbol as hasTagSymbol };
 
 // Traits that have a symbol on the card rail; other traits stay in the inspection list.
 const SYMBOL_TRAITS = new Set(['flux', 'impact', 'reaction', 'counterstrike']);
@@ -138,11 +138,11 @@ export function tagSymbolSvg(tagId, className = 'tag-symbol-art') {
   node.setAttribute('aria-hidden', 'true');
   node.setAttribute('focusable', 'false');
   node.setAttribute('class', className);
-  node.innerHTML = shapeFor({ id: tagId });
+  node.innerHTML = ShapeFor({ id: tagId });
   return node;
 }
 
 export function cardCategorySigilHtml(camp) {
   if (!['physical', 'spell'].includes(camp)) return '';
-  return '<span class="combat-sigil" data-sigil="' + camp + '" aria-hidden="true"><svg viewBox="0 0 32 32" fill="currentColor" fill-rule="evenodd" focusable="false">' + shapeFor({ id: 'camp:' + camp }) + '</svg></span>';
+  return '<span class="combat-sigil" data-sigil="' + camp + '" aria-hidden="true"><svg viewBox="0 0 32 32" fill="currentColor" fill-rule="evenodd" focusable="false">' + ShapeFor({ id: 'camp:' + camp }) + '</svg></span>';
 }

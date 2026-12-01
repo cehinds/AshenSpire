@@ -6,7 +6,7 @@ import {
     playingCardModel,
 } from '../../../src/model/playingCard.js';
 import { cardSideTags } from '../../../src/ui/components/cardTagSymbols.js';
-import { iconIdFor } from '../../../src/ui/components/cardIconGlyphs.js';
+import { IconIdFor } from '../../../src/ui/components/cardIconGlyphs.js';
 
 let cachedTags = null;
 
@@ -52,7 +52,7 @@ export function TagsByBuiltInIcon()
     const byIcon = new Map();
     for (const tag of RailTagCatalog())
     {
-        const iconId = iconIdFor(tag);
+        const iconId = IconIdFor(tag);
         byIcon.set(iconId, [...(byIcon.get(iconId) || []), tag]);
     }
     return byIcon;

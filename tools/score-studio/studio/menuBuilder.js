@@ -7,6 +7,7 @@ import {
     CloseMenus,
     MenuItemButton,
     MenuMarkup,
+    RefreshCommandStates,
 } from './menus.js';
 import { BuildGalleryControls } from './galleryControls.js';
 import { StudioText } from '../studioText.js';
@@ -18,7 +19,15 @@ import { SetFiltersOpen } from './filterPanel.js';
 import { DomEvent, KeyName } from './kit/dom.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 import { Toast } from './toast.js';
-import { InitDesktopPanel } from '../desktopPanel.js';
+import {
+    CreateDesktopAdapter,
+    FindDesktopBridge,
+    SupportsNativeMenu,
+} from '../desktopBridge.js';
+import { CreateDesktopActions } from '../desktopCommands.js';
+import { ConnectNativeMenu } from '../nativeMenuLink.js';
+import { CreateWebUpdateAdapter, LoadPageVersion } from '../studioVersion.js';
+import { WatchDocumentTitle } from '../documentTitle.js';
 
 const GROUP_LABEL_CLASS = 'studio-menu-group-label';
 const MOVED_BUTTON_CLASSES = Object.freeze([
@@ -87,6 +96,28 @@ function markTemplatesSaved(outcome, sentTemplates)
     RefreshDirtyStatus();
 }
 
+// Shows page nodes in a dialog's slot, then returns each to its place when the dialog closes.
+function hostInDialog(entry)
+{
+    const dialog = document.getElementById(entry.dialogId);
+    const slot = document.getElementById(entry.slotId);
+    const homes = entry.moveIds
+        .map(id => document.getElementById(id))
+        .filter(Boolean)
+        .map(node => ({
+            node,
+            parent: node.parentNode,
+            next: node.nextSibling,
+        }));
+    CloseMenus();
+    homes.forEach(home => slot.append(home.node));
+    dialog.addEventListener(DomEvent.Close, () =>
+    {
+        homes.forEach(home => home.parent.insertBefore(home.node, home.next));
+    }, { once: true });
+    dialog.showModal();
+}
+
 const MenuActions = Object.freeze({
     studioSave: entry =>
     {
@@ -112,8 +143,19 @@ const MenuActions = Object.freeze({
         document.getElementById(entry.focusId).focus();
     },
     renameCurrent,
+    hostInDialog,
     showTab: entry => tabButton(entry.tab).click(),
     customizationView: entry => SetCustomizationView(entry.view),
+    // A customize view when the pane has it, else the older workspace tab.
+    viewOrTab: entry =>
+    {
+        if (StudioUi.cardEditorDockUi?.hasView?.(entry.view))
+        {
+            SetCustomizationView(entry.view);
+            return;
+        }
+        tabButton(entry.tab).click();
+    },
     dock: () => StudioUi.cardEditorDockUi?.setDocked(true),
     undock: () =>
     {
@@ -135,6 +177,15 @@ const MenuActions = Object.freeze({
     },
 });
 
+// The desktop app's actions (and Advanced settings) join the menu actions in BuildStudioMenubar.
+let desktopActions = {};
+const nativeCommands = menuTable.nativeCommands;
+
+function actionFor(entry)
+{
+    return MenuActions[entry.action] ?? desktopActions[entry.action];
+}
+
 function commandLabel(entry)
 {
     const key = entry.webLabelKey && !isLocalServer
@@ -146,7 +197,7 @@ function commandLabel(entry)
 function addCommand(panel, entry)
 {
     const button = MenuItemButton(entry.id, commandLabel(entry));
-    button.addEventListener(DomEvent.Click, () => MenuActions[entry.action](entry));
+    button.addEventListener(DomEvent.Click, () => actionFor(entry)(entry));
     panel.append(button);
     if (entry.ariaKeyShortcuts)
     {
@@ -214,6 +265,26 @@ function addSeparator(panel)
     panel.append(rule);
 }
 
+// A submenu with its own entries (Git and Test under Tools); menus.js wires it like any menu.
+function addNestedMenu(panel, entry)
+{
+    const markup = menuTable.nestedMenu;
+    const wrapper = document.createElement(ElementTag.div);
+    wrapper.className = MenuMarkup.menuClass;
+    const button = MenuItemButton(entry.id, StudioText(entry.labelKey));
+    button.setAttribute(markup.popupAttribute, markup.popupValue);
+    button.setAttribute(markup.expandedAttribute, markup.expandedValue);
+    button.setAttribute(markup.controlsAttribute, entry.panelId);
+    const nested = document.createElement(ElementTag.div);
+    nested.id = entry.panelId;
+    nested.className = markup.panelClass;
+    nested.setAttribute(MenuMarkup.roleAttribute, markup.panelRole);
+    nested.hidden = true;
+    wrapper.append(button, nested);
+    panel.append(wrapper);
+    fillPanel(nested, entry.entries);
+}
+
 function addGroupLabel(panel, entry)
 {
     const heading = document.createElement(ElementTag.div);
@@ -252,7 +323,28 @@ function addLink(panel, entry)
     panel.append(link);
 }
 
+// The Help menu's version line: filled in once the page knows its version.
+let versionLine = null;
+
+function addInfo(panel, entry)
+{
+    versionLine = MenuItemButton(entry.id, StudioText(entry.unknownKey));
+    versionLine.disabled = true;
+    versionLine.dataset.labelKey = entry.labelKey;
+    panel.append(versionLine);
+}
+
+function showVersion(version)
+{
+    if (versionLine && version)
+    {
+        versionLine.textContent = StudioText(versionLine.dataset.labelKey, { version });
+    }
+}
+
 const EntryBuilders = Object.freeze({
+    info: addInfo,
+    menu: addNestedMenu,
     command: addCommand,
     move: moveIntoMenu,
     moveLabel: moveLabelIntoMenu,
@@ -262,25 +354,119 @@ const EntryBuilders = Object.freeze({
     link: addLink,
 });
 
-// Only the desktop app calls this: InitDesktopPanel adds nothing without its bridge.
-function addDesktopEntry({ group: groupText, id, text, run })
+// desktopOnly menus and entries belong to the desktop app's native menu; an entry that needs
+// the bridge shows only where the bridge exists.
+let hasBridge = false;
+
+function isInPageEntry(entry)
 {
-    const panel = document.getElementById(menuTable.desktopPanel.panelId);
-    const heading = document.createElement(ElementTag.div);
-    heading.className = GROUP_LABEL_CLASS;
-    heading.textContent = groupText;
-    const button = MenuItemButton(id, text);
-    button.addEventListener(DomEvent.Click, run);
-    panel.append(heading, button);
+    const needsBridge = entry.requires === nativeCommands.bridgeRequirement;
+    return !entry.desktopOnly && (hasBridge || !needsBridge);
+}
+
+function fillPanel(panel, entries)
+{
+    for (const entry of entries.filter(isInPageEntry))
+    {
+        EntryBuilders[entry.kind](panel, entry);
+    }
 }
 
 function buildMenu(menu)
 {
-    const panel = document.getElementById(menu.panelId);
-    for (const entry of menu.entries)
+    fillPanel(document.getElementById(menu.panelId), menu.entries);
+}
+
+// Every entry of every menu, submenu entries included.
+function flattenEntries(entries)
+{
+    return entries.flatMap(entry => [entry, ...flattenEntries(entry.entries ?? [])]);
+}
+
+const EntryRunners = Object.freeze({
+    command: (entry, value) => actionFor(entry)(entry, value),
+    choices: (entry, value) => actionFor(entry)(entry, value),
+    move: entry => movedNode(entry)?.click(),
+    moveLabel: entry => document.getElementById(entry.inputId)?.click(),
+    submenu: entry => document.getElementById(entry.buttonId)?.click(),
+});
+
+function entryId(entry)
+{
+    return entry.id ?? entry.fallbackId ?? entry.inputId ?? entry.buttonId;
+}
+
+function runnableEntries()
+{
+    return flattenEntries(menuTable.menus.flatMap(menu => menu.entries))
+        .filter(entry => EntryRunners[entry.kind] && entryId(entry));
+}
+
+function findRunnableEntry(commandId)
+{
+    const [id] = commandId.split(nativeCommands.choiceSeparator);
+    return runnableEntries().find(entry => entryId(entry) === id);
+}
+
+/** True when the table has a runnable entry for a native command id (a choice adds ":value"). */
+export function IsMenuCommand(commandId)
+{
+    const entry = findRunnableEntry(String(commandId));
+    if (!entry)
     {
-        EntryBuilders[entry.kind](panel, entry);
+        return false;
     }
+    const needsAction = nativeCommands.actionKinds.includes(entry.kind);
+    return !needsAction || actionFor(entry) !== undefined;
+}
+
+/** Runs the table entry a native menu item names, as its in-page item would. */
+export function RunMenuCommand(commandId)
+{
+    const [, value] = String(commandId).split(nativeCommands.choiceSeparator);
+    const entry = findRunnableEntry(String(commandId));
+    EntryRunners[entry.kind](entry, value);
+}
+
+// Each runnable entry's own hidden and disabled flags, for the native menu to follow.
+function collectMenuState()
+{
+    const states = {};
+    runnableEntries().forEach(entry =>
+    {
+        const node = entryNode(entry);
+        if (node)
+        {
+            states[entryId(entry)] = {
+                hidden: node.hidden,
+                disabled: Boolean(node.disabled),
+            };
+        }
+    });
+    return states;
+}
+
+function entryNode(entry)
+{
+    if (entry.inputId)
+    {
+        return document.getElementById(entry.inputId)?.closest(ElementTag.label);
+    }
+    if (entry.buttonId)
+    {
+        return document.getElementById(entry.buttonId);
+    }
+    return movedNode(entry) ?? document.getElementById(entryId(entry));
+}
+
+// The web check needs the version this page loaded with, so it waits for the same promise.
+function lazyWebAdapter(pageVersion)
+{
+    const ready = pageVersion.then(version => CreateWebUpdateAdapter({ pageVersion: version }));
+    return {
+        getInfo: async () => (await ready).getInfo(),
+        checkForUpdate: async () => (await ready).checkForUpdate(),
+    };
 }
 
 /** Writes the game's Studio files. When the Save lands, the templates it sent become saved. */
@@ -311,14 +497,43 @@ export function SaveStudioFiles()
 /** Fills the menu bar, then the gallery controls, then hides the old toolbar the menus replace. */
 export function BuildStudioMenubar()
 {
-    for (const menu of menuTable.menus)
+    const bridge = FindDesktopBridge();
+    const adapter = bridge
+        ? CreateDesktopAdapter(bridge)
+        : null;
+    hasBridge = Boolean(adapter);
+    const pageVersion = adapter
+        ? adapter.getInfo().then(info => info.version)
+        : LoadPageVersion();
+    pageVersion.then(showVersion);
+    pageVersion.then(version => WatchDocumentTitle(
+        { labelId: nativeCommands.projectLabelId, version },
+    ));
+    desktopActions = CreateDesktopActions(
+        {
+            adapter,
+            updateAdapter: adapter ?? lazyWebAdapter(pageVersion),
+            toast: Toast,
+        },
+    );
+    for (const menu of menuTable.menus.filter(isInPageEntry))
     {
         buildMenu(menu);
     }
-    InitDesktopPanel(
+    ConnectNativeMenu(
         {
-            toast: Toast,
-            addMenuEntry: addDesktopEntry,
+            adapter: SupportsNativeMenu(bridge)
+                ? adapter
+                : null,
+            run: RunMenuCommand,
+            isKnown: IsMenuCommand,
+            menubar: document.getElementById(menuTable.menubarId),
+            labelId: nativeCommands.projectLabelId,
+            state: {
+                settings: nativeCommands,
+                refresh: RefreshCommandStates,
+                collect: collectMenuState,
+            },
         },
     );
     BuildGalleryControls();

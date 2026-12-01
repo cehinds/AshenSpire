@@ -90,7 +90,7 @@ function rawIconIdFor(tag)
 }
 
 /** The SVG body drawn for an icon id (a built-in shape, an action or a tradition sigil). */
-export function iconMarkup(iconId)
+export function IconMarkup(iconId)
 {
   if (iconId.startsWith(ACTION_PREFIX))
   {
@@ -117,7 +117,7 @@ function builtInIconIds()
 const CANONICAL_BY_MARKUP = new Map();
 for (const iconId of builtInIconIds())
 {
-  const markup = iconMarkup(iconId);
+  const markup = IconMarkup(iconId);
   if (markup && !CANONICAL_BY_MARKUP.has(markup))
   {
     CANONICAL_BY_MARKUP.set(markup, iconId);
@@ -125,36 +125,36 @@ for (const iconId of builtInIconIds())
 }
 
 /** Every built-in icon id, one per distinct shape, in library order. */
-export function builtInIcons()
+export function BuiltInIcons()
 {
   return [...CANONICAL_BY_MARKUP.values()];
 }
 
 /** The icon a tag shows when no assignment names one: one id per distinct shape. */
-export function iconIdFor(tag)
+export function IconIdFor(tag)
 {
   const iconId = rawIconIdFor(tag);
-  return CANONICAL_BY_MARKUP.get(iconMarkup(iconId)) || iconId;
+  return CANONICAL_BY_MARKUP.get(IconMarkup(iconId)) || iconId;
 }
 
 /** The id that names an icon's shape, so two ids drawing one shape count as the same icon. */
-export function canonicalIconId(iconId)
+export function CanonicalIconId(iconId)
 {
-  return CANONICAL_BY_MARKUP.get(iconMarkup(iconId)) || iconId;
+  return CANONICAL_BY_MARKUP.get(IconMarkup(iconId)) || iconId;
 }
 
-export function shapeFor(tag)
+export function ShapeFor(tag)
 {
-  return iconMarkup(iconIdFor(tag));
+  return IconMarkup(IconIdFor(tag));
 }
 
 /** True when the tag id has its own mark (not the generic Skill fallback). */
-export function hasTagSymbol(tagId)
+export function HasTagSymbol(tagId)
 {
   const genericMarks = [
     SHAPES.skill,
     ACTION_SIGILS.skill.shape,
     ACTION_SIGILS.spell.shape,
   ];
-  return !genericMarks.includes(shapeFor({ id: tagId }));
+  return !genericMarks.includes(ShapeFor({ id: tagId }));
 }

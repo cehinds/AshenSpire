@@ -19,8 +19,8 @@ import {
     TagsByBuiltInIcon,
 } from './cardIconsCatalog.js';
 import {
-    builtInIcons,
-    iconMarkup,
+    BuiltInIcons,
+    IconMarkup,
 } from '../../../src/ui/components/cardIconGlyphs.js';
 import { StudioText } from '../studioText.js';
 
@@ -127,7 +127,7 @@ function glyphSelect(context, iconId)
         value: '',
         textContent: StudioText('cardIcons.icons.glyphSame'),
     }));
-    for (const builtIn of builtInIcons())
+    for (const builtIn of BuiltInIcons())
     {
         select.append(Make('option', '', {
             value: builtIn,
@@ -224,7 +224,7 @@ function iconRow(context, iconId)
         title: iconId,
     });
     row.append(
-        GlyphElement(iconMarkup(drawn)),
+        GlyphElement(IconMarkup(drawn)),
         name,
         tagsCell(context, iconId),
         glyphSelect(context, iconId),

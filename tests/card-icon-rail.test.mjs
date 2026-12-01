@@ -17,11 +17,11 @@ import {
   MergeRailSettings,
   ResolveRailConfig,
 } from '../src/model/cardIconRailConfig.js';
-import { shapeFor } from '../src/ui/components/cardIconGlyphs.js';
+import { ShapeFor } from '../src/ui/components/cardIconGlyphs.js';
 import { cardSideTags } from '../src/ui/components/cardTagSymbols.js';
 import {
   CardIconRailRows,
-  cardTagRailHtml,
+  CardTagRailHtml,
 } from '../src/ui/components/cardIconRail.js';
 import { POISE_ON_MODULES } from './helpers/poise-on.mjs';
 
@@ -120,9 +120,9 @@ test('on every shipped card the default rail is the old icon list, deduped and o
     const rows = CardIconRailRows(before, defaultConfig);
     const markups = rows.map(row => row.markup);
     assert.equal(new Set(markups).size, markups.length, 'no icon shows twice: ' + cardId);
-    const beforeMarkups = new Set(before.map(shapeFor));
+    const beforeMarkups = new Set(before.map(ShapeFor));
     assert.deepEqual(new Set(markups), beforeMarkups, 'only duplicates go: ' + cardId);
-    const expected = expectedAfter(before, shapeFor);
+    const expected = expectedAfter(before, ShapeFor);
     assert.deepEqual(rows.map(row => row.tag.id), expected, 'order follows the config: ' + cardId);
   }
 });
@@ -141,7 +141,7 @@ test('a merged icon keeps the tooltip of every tag it stands for', () =>
       blurb: 'Vulnerable blurb.',
     },
   ];
-  const html = cardTagRailHtml(tags, null, { config: defaultConfig });
+  const html = CardTagRailHtml(tags, null, { config: defaultConfig });
   assert.equal((html.match(/data-tag-id=/g) || []).length, 1);
   assert.match(html, /Physical blurb\./);
   assert.match(html, /Vulnerable blurb\./);

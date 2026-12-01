@@ -54,6 +54,7 @@ import {
 } from './itemsGallery.js';
 import { RenderArtTab } from './artTab.js';
 import { CardIconsView } from './cardIconsView.js';
+import cardIconsViewConfig from './cardIconsView.json' with { type: 'json' };
 import { MatchingCustomLayers } from './artLayers.js';
 import { RefreshCommandStates } from './menus.js';
 import { IsTextEntry } from './shortcuts.js';
@@ -114,7 +115,7 @@ const PaneView = Object.freeze({
     design: 'design',
     weights: 'weights',
     decks: 'decks',
-    icons: 'icons',
+    icons: cardIconsViewConfig.paneViewId,
 });
 const FieldId = Object.freeze({
     cardName: 'edit-name',

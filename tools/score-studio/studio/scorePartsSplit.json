@@ -1,0 +1,12 @@
+{
+  "$note": "How the Score Breakdown reports an all-enemies card's parts, read by studio/scorePartsSplit.js.",
+  "areaPartName": "area",
+  "$note_areaPartName": "The key of the separate part that holds the points the all-enemies multiplier adds; the words come from studioText weightsTab.breakdown.areaPart.",
+  "defaultAreaTag": "targeting:area",
+  "singleTargetTag": "targeting:single",
+  "targetingTagPrefixes": [
+    "targeting:",
+    "targeting."
+  ],
+  "defaultEnemies": 2
+}
