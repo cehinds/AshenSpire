@@ -6,7 +6,8 @@
     "$note": "Procedural sprite id prefixes whose rows appear in Art layers and can be hidden or swapped.",
     "hideablePrefixes": [
       "modifier-",
-      "element-cue"
+      "element-cue",
+      "status-"
     ]
   },
   "matchPrefixes": {

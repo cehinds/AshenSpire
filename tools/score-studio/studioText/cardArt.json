@@ -23,6 +23,8 @@
     "elementCue": "Element cue",
     "modifierChevrons": "Modifier arrows",
     "modifierAura": "Modifier aura",
-    "modifierObject": "Modifier object"
+    "modifierObject": "Modifier object",
+    "statusGlow": "Status glow",
+    "statusMark": "Status mark"
   }
 }

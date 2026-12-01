@@ -219,15 +219,14 @@ function dropLayer(draggedId, targetId)
     setOrder(order);
 }
 
-function proceduralLabelKey(layerId)
+function proceduralRule(layerId)
 {
-    const rule = (rowConfig.proceduralLabelRules || []).find((entry) =>
+    return (rowConfig.proceduralLabelRules || []).find((entry) =>
     {
         const hasPrefix = !entry.prefix || layerId.startsWith(entry.prefix);
         const hasSuffix = !entry.suffix || layerId.endsWith(entry.suffix);
         return hasPrefix && hasSuffix;
-    });
-    return rule?.textKey || null;
+    }) || null;
 }
 
 // A configured layer has its own words; a procedural sprite uses its studioText map or sprite label.
@@ -237,7 +236,7 @@ function layerLabel(layerId, sprite = null)
     {
         return StudioText(rowConfig.text.layerName + layerId);
     }
-    const key = proceduralLabelKey(layerId);
+    const key = proceduralRule(layerId)?.textKey;
     return key
         ? StudioText(key)
         : sprite?.label || layerId;
@@ -263,7 +262,9 @@ function assetSelect(layerId, sprite, effectiveAsset, ownAsset)
     defaultOption.textContent = StudioText(rowConfig.text.defaultOption);
     defaultOption.selected = !ownAsset;
     select.append(defaultOption);
-    const kind = balance.cardArt.layers[layerId]?.assetKind ?? CardArtAssetKind(effectiveAsset);
+    const kind = balance.cardArt.layers[layerId]?.assetKind
+        ?? proceduralRule(layerId)?.assetKind
+        ?? CardArtAssetKind(effectiveAsset);
     const choices = new Set([
         ...CardArtAssetsOfKind(kind),
         effectiveAsset,
