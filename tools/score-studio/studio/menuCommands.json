@@ -59,6 +59,14 @@
         },
         {
           "kind": "command",
+          "id": "menu-studio-publish",
+          "labelKey": "fileMenu.menu.publish",
+          "action": "studioUi",
+          "ui": "publishUi",
+          "method": "Open"
+        },
+        {
+          "kind": "command",
           "id": "menu-import-export",
           "labelKey": "fileMenu.menu.importExport",
           "action": "studioUi",

@@ -1,0 +1,66 @@
+{
+  "request": "File > Publish… opens the Publish modal, checks saved changes against dev, and notes that promotion to test happens through review.",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "file-publish-modal",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-file",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#menu-file"
+        },
+        {
+          "wait": {
+            "ms": 200
+          }
+        },
+        {
+          "click": "#menu-studio-publish"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Publish modal opens",
+          "selector": "dialog.publish-dialog"
+        },
+        {
+          "kind": "text",
+          "label": "Publish modal titles Publish to dev",
+          "selector": "dialog.publish-dialog h3",
+          "includes": "Publish to dev"
+        },
+        {
+          "kind": "text",
+          "label": "Publish modal explains --editor-write when server is read-only",
+          "selector": "dialog.publish-dialog .publish-dialog-body",
+          "includes": "--editor-write"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    }
+  ]
+}

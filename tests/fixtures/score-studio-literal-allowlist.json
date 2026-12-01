@@ -231,6 +231,9 @@
     "tools/score-studio/studio/poolGenerator.js": {
       "max": 59
     },
+    "tools/score-studio/studio/publishUi.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/quickActions.js": {
       "max": 0
     },

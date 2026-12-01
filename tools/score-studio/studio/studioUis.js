@@ -85,6 +85,7 @@ import { initDeckListPanel } from '../deckListPanel.js';
 import { initDeckWorkspace } from '../deckWorkspace.js';
 import { DeckFileUi } from '../deckFileUi.js';
 import { ImportExportUi } from '../importExportUi.js';
+import { PublishUi } from './publishUi.js';
 import { StudioSaveFileNames } from '../studioSaveFiles.js';
 import { TestDeckInSandbox } from './cardFeatureEdits.js';
 import { RenderCardWithLayers } from './cardFace.js';
@@ -498,6 +499,7 @@ export function InitToolUis()
     initDeckWorkspaceUi();
     initDeckFileUi();
     StudioUi.importExportUi = new ImportExportUi({ projectUi: () => StudioUi.projectUi });
+    StudioUi.publishUi = new PublishUi({ toast: Toast });
     initEditorDock();
     StudioUi.cardSaveButtonUi = InitCardSaveButton({ save: SaveStudioFiles });
     wireDeckButtons();
