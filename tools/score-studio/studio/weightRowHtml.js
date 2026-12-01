@@ -1,30 +1,17 @@
 // One weight row's markup: its label, its sentence with the number box, and its controls.
+import rowHtmlConfig from './weightRowHtml.json' with { type: 'json' };
 import { weightSentence } from '../weightExamples.js';
 import { EscapeHtml, SafeNum } from './studioCore.js';
 import { FeatureTitleText, InfoButtonHtml } from './featureText.js';
 import { StudioText } from '../studioText.js';
 
-const ControlText = Object.freeze({
-    multTitle: 'weightsTab.rowControls.multTitle',
-    multLabel: 'weightsTab.rowControls.multLabel',
-    multAria: 'weightsTab.rowControls.multAria',
-    surchargeTitle: 'weightsTab.rowControls.surchargeTitle',
-    surchargeLabel: 'weightsTab.rowControls.surchargeLabel',
-    surchargeAria: 'weightsTab.rowControls.surchargeAria',
-    perAria: 'weightsTab.rowControls.perAria',
-    pointsAria: 'weightsTab.rowControls.pointsAria',
-    reset: 'weightsTab.rowControls.reset',
-    resetPer: 'weightsTab.rowControls.resetPer',
-    resetAria: 'weightsTab.rowControls.resetAria',
-    resetGlyph: 'weightsTab.rowControls.resetGlyph',
-});
+const ControlText = rowHtmlConfig.controlText;
 const SentencePart = Object.freeze({
     before: 'before',
     mid: 'mid',
     after: 'after',
 });
 const STUB_PER = 1;
-const COST_PER_TITLE_TEXT = 'weightsTab.rowControls.costPerTitle';
 const CHECKED_ATTRIBUTE = 'checked';
 const SELECTED_ATTRIBUTE = 'selected';
 const ROW_CLASS = 'weight-row';
@@ -84,9 +71,10 @@ function perStubHtml(entry)
     const value = EscapeHtml(entry.perFixed ?? STUB_PER);
     const title = entry.perFixed === undefined
         ? ''
-        : `title="${controlHtml(COST_PER_TITLE_TEXT)}"`;
-    return `<label class="weight-per-label weight-per-stub" ${title}><input type="number" disabled `
-        + `tabindex="-1" value="${value}" aria-label="${label}" /></label>`;
+        : `title="${controlHtml(ControlText.costPerTitle)}"`;
+    return `<label class="weight-per-label weight-per-stub" ${title}>`
+        + `<input type="number" disabled tabindex="-1" value="${value}"`
+        + ` aria-label="${label}" /></label>`;
 }
 
 function perOptionHtml(option, selected)

@@ -395,6 +395,12 @@
       "$note": "The Weights menu ask modal: a category list, a name field, or both, with Cancel and confirm. No listeners of its own."
     },
     {
+      "id": "turnedOffWeights",
+      "path": "./turnedOffWeights.js",
+      "enabled": true,
+      "$note": "The notice under the Weights tab cards naming costs turned off in Game rules › Costs, with an Open Costs link. No boot listeners; weightsPanel calls it."
+    },
+    {
       "id": "weightsPanel",
       "path": "./weightsPanel.js",
       "enabled": true,
