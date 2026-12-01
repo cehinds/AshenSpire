@@ -489,7 +489,8 @@
         "path": "bonusKey",
         "label": "Bonus row",
         "type": "text",
-        "hint": "The stanceBenefits row that holds its bonus numbers. Blank: no bonus row."
+        "readOnly": true,
+        "hint": "The fixed stanceBenefits row that holds this stance's bonus numbers. Blank: no bonus row."
       },
       {
         "path": "relatedTags",
