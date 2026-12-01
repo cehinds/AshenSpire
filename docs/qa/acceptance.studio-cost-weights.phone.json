@@ -1,6 +1,6 @@
 {
-  "$note": "Phone run for cost weights per and enabled switches; desktop run is acceptance.studio-cost-weights.json.",
-  "request": "SP/MP/ACTION weights get a real configurable per (points per N); ACTION can be turned on/off, OFF by default, from Game rules > Costs; ACTION row hidden in Weights while off, shown when on.",
+  "$note": "Phone QA for cost weights per and enabled switches.",
+  "request": "Configurable per for SP/MP/ACTION weights; ACTION defaults off and hides from Weights when off.",
   "editorWrite": false,
   "viewports": [
     {
