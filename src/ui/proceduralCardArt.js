@@ -2,6 +2,12 @@ import { layeredCardArtCatalog as base } from '../content/layeredCardArt.generat
 import { reviewedCardArtCatalog as reviewed } from '../content/reviewedCardArt.generated.js';
 import { approvedCardArt } from './layeredCardArt.js';
 import { cardRank } from '../model/cardRank.js';
+import {
+    ConfiguredStatusSymbol,
+    StatusCueId as statusCueId,
+    StatusSymbolConfig,
+    StatusSymbolSprites,
+} from './cardStatusSymbols.js';
 
 const actions = ['attack', 'smash', 'counter', 'evade', 'sweep', 'defend'];
 const weaponActions = ['attack', 'smash', 'counter', 'sweep'];
@@ -72,8 +78,6 @@ for (const [assetId, sprite] of spritesByAsset) {
     row.push(sprite); statusesById.set(match[1], row);
   }
 }
-const statusAliases = { bleeding: 'bleed', burning: 'burn', frozen: 'frost', chilled: 'frost', blight: 'necroticBlight' };
-const statusCueId = id => Object.hasOwn(statusAliases, id) ? statusAliases[id] : id;
 const globalCache = new Map(), registryCaches = new WeakMap();
 const canonicalTags = tags => [...new Set((Array.isArray(tags) ? tags : []).map(tag => typeof tag === 'string' ? tag : tag?.id)
   .filter(tag => typeof tag === 'string' && tag.length <= 100 && /^[\w:.-]+$/.test(tag))
@@ -97,12 +101,31 @@ function elementIdentity(tags) {
   }
   return { elements: [] };
 }
-function statusExists(registries, id) {
+function statusExists(registries, id, symbol)
+{
   const registry = registries?.statuses;
-  if (!registry) return statusesById.has(statusCueId(id));
+  if (!registry)
+  {
+      return Boolean(symbol) || statusesById.has(statusCueId(id));
+  }
   if (typeof registry.has === 'function' && !registry.has(id)) return false;
   try { return !!(typeof registry.get === 'function' ? registry.get(id) : registry.find?.(row => row.id === id)); }
   catch { return false; }
+}
+
+function cardStatuses(tags, registries, config)
+{
+    const statuses = new Map();
+    for (const tag of tags.filter((tag) => tag.startsWith('status:')))
+    {
+        const id = tag.slice('status:'.length);
+        const symbol = ConfiguredStatusSymbol(config, id);
+        if (statusExists(registries, id, symbol))
+        {
+            statuses.set(id, symbol);
+        }
+    }
+    return statuses;
 }
 function withOpacity(sprite, intensity) {
   const result = clone(sprite);
@@ -144,13 +167,15 @@ function effectGroups(tags, secondaryTags) {
   return { tags: unscoped, groups: { main, secondary } };
 }
 
-function groupObject(tags, allTags, registries) {
+function groupObject(tags, allTags, availableStatuses)
+{
   const modifiers = selectStatModifiers(tags, allTags);
   // An explicit effect identity outranks compatibility aliases such as Retain.
   const utility = base.selection.utility.find(rule => rule.tags.some(tag => tag.startsWith('effect:') && tags.includes(tag)))
     || base.selection.utility.find(rule => rule.tags.some(tag => tags.includes(tag)));
   const status = tags.filter(tag => tag.startsWith('status:')).map(tag => tag.slice(7))
-    .find(id => statusObjects.has(statusCueId(id)) && statusExists(registries, id));
+    .find((id) => availableStatuses.has(id)
+        && (availableStatuses.get(id) || statusObjects.has(statusCueId(id))));
   const candidates = { stat: modifiers.length ? { modifiers } : null, utility: utility ? { utility } : null, status: status ? { status } : null };
   return modifierArt.effectObjectOrder.map(kind => candidates[kind]).find(Boolean);
 }
@@ -257,22 +282,53 @@ export function proceduralCardArt({ type, tags, secondaryTags, rank } = {}, { re
   const element = selectedElements[0] || (category === 'magical' ? 'force' : null);
   const templateElement = element === 'blood' ? 'force' : element;
   const stanceObjectWins = modifierArt.stanceActions.includes(maneuver);
+  const config = StatusSymbolConfig(registries);
+  const availableStatuses = cardStatuses(tags, registries, config);
   const effectGroupsInOrder = modifierArt.effectGroupOrder.map(role => context.groups[role]);
-  const effectObject = stanceObjectWins ? null : effectGroupsInOrder.map(group => groupObject(group, tags, registries)).find(Boolean);
+  const effectObject = stanceObjectWins
+      ? null
+      : effectGroupsInOrder.map((group) => groupObject(group, tags, availableStatuses))
+          .find(Boolean);
+  const primarySymbol = availableStatuses.get(effectObject?.status);
   const visibleModifiers = effectObject?.modifiers
     || effectGroupsInOrder.map(group => selectStatModifiers(group, tags)).find(group => group.length) || [];
   const utility = effectObject?.utility;
   const replacedStatuses = new Set(visibleModifiers.flatMap(modifier => modifier.statuses));
   const cueRoom = 3 - Number(visibleModifiers.length > 0);
-  const cueElements = (selectedElements.length ? selectedElements : element ? [element] : []).slice(0, Math.min(cueRoom, 2));
+  const elementRoom = Math.min(cueRoom - Number(Boolean(primarySymbol)), 2);
+  const cueElements = (selectedElements.length ? selectedElements : element ? [element] : [])
+      .slice(0, elementRoom);
   rank = cardRank({ rank });
-  const statuses = tags.filter(tag => tag.startsWith('status:')).map(tag => tag.slice(7))
-    .filter(id => !replacedStatuses.has(id) && statusExists(registries, id)).slice(0, cueRoom - cueElements.length);
+  const orderedStatuses = primarySymbol
+      ? new Set([effectObject.status, ...availableStatuses.keys()])
+      : availableStatuses.keys();
+  const statuses = [...orderedStatuses]
+      .filter((id) => (primarySymbol && id === effectObject.status) || !replacedStatuses.has(id))
+      .slice(0, cueRoom - cueElements.length);
+  const symbols = statuses.map((status) => availableStatuses.get(status));
+  const symbolChoices = symbols.map((symbol) => symbol && [symbol.asset.id, symbol.treatment]);
+  const symbolLayout = config.statusSymbolLayout ?? StatusSymbolConfig().statusSymbolLayout;
   // A presentation `fx:` tag paints its approved effect layer while the four visual identities have room (one at most).
   const effectRoom = Math.min(1, cueRoom - cueElements.length - statuses.length);
   const effects = tags.filter(tag => tag.startsWith('fx:') && Object.hasOwn(effectLayers, tag)).slice(0, effectRoom);
   const modifierTags = visibleModifiers.map(modifier => modifier.tag);
-  const key = JSON.stringify([category, maneuver, selectedElements, projectile, weapon, utility?.code, effectObject?.status, Boolean(effectObject?.modifiers), statuses, effects, modifierTags, rank]);
+  const key = JSON.stringify([
+      category,
+      maneuver,
+      selectedElements,
+      projectile,
+      weapon,
+      utility?.code,
+      effectObject?.status,
+      primarySymbol?.asset.id,
+      Boolean(effectObject?.modifiers),
+      statuses,
+      symbolChoices,
+      symbols.some(Boolean) && symbolLayout,
+      effects,
+      modifierTags,
+      rank,
+  ]);
   let cache = globalCache;
   if (registries && typeof registries === 'object') {
     if (!registryCaches.has(registries)) registryCaches.set(registries, new Map());
@@ -327,6 +383,15 @@ export function proceduralCardArt({ type, tags, secondaryTags, rank } = {}, { re
   // Status utilities can use their approved symbol, while action silhouettes stay fixed.
   if (effectObject?.modifiers) {
     art.sprites = art.sprites.filter(sprite => sprite.id === 'background');
+  } else if (primarySymbol) {
+    art.sprites = [
+        art.sprites.find((sprite) => sprite.id === 'background'),
+        ...StatusSymbolSprites({
+            symbol: primarySymbol,
+            status: effectObject.status,
+            space: art.coordinateSpace,
+        }),
+    ];
   } else if (maneuver === 'skill' && !utility) {
     const statusObject = statusObjects.get(statusCueId(effectObject?.status));
     if (statusObject) {
@@ -373,7 +438,31 @@ export function proceduralCardArt({ type, tags, secondaryTags, rank } = {}, { re
   // Status overlays must paint over the complete weapon/shield assembly.
   // Boost the cloned cue only; keep the approved catalog and rank scale intact.
   let statusZ = Math.max(0, ...[...art.sprites, ...cueSprites].map(sprite => Number(sprite.css.zIndex ?? sprite.zIndex ?? 0))) + 1;
+  let symbolSlot = 0;
+  const fixedMarks = new Set();
   for (const id of statuses) {
+    const symbol = availableStatuses.get(id);
+    if (symbol && statusCueId(id) === statusCueId(effectObject?.status))
+    {
+        continue;
+    }
+    const position = symbolLayout?.positions?.[symbolSlot];
+    if (symbol && position)
+    {
+        const stack = StatusSymbolSprites({
+            symbol,
+            status: id,
+            layout: symbolLayout,
+            position,
+            space: art.coordinateSpace,
+            zIndex: statusZ,
+        });
+        cueSprites.push(...stack);
+        statusZ += stack.length;
+        fixedMarks.add(`status-${id}-mark`);
+        symbolSlot++;
+        continue;
+    }
     const cues = statusesById.get(statusCueId(id)) || statusesById.get('prepared');
     for (const source of cues || []) {
       const cue = clone(source), opacity = Math.min(0.65, Number(cue.css.opacity ?? 1) * 1.3);
@@ -391,12 +480,14 @@ export function proceduralCardArt({ type, tags, secondaryTags, rank } = {}, { re
     cueSprites.push(layer);
   }
   const intensity = 0.55 + (Math.min(rank, 5) - 1) * 0.1125;
-  art.sprites = [...art.sprites, ...cueSprites].map(sprite => {
-    const decorative = sprite.id !== 'background' && !/^(?:object|secondaryObject)(?:-|$)/.test(sprite.id);
-    return decorative ? withOpacity(sprite, intensity) : sprite;
-  });
+  const decorative = (sprite) => sprite.id !== 'background'
+      && !/^(?:object|secondaryObject)(?:-|$)/.test(sprite.id)
+      && !fixedMarks.has(sprite.id);
+  art.sprites = [...art.sprites, ...cueSprites].map((sprite) => decorative(sprite)
+      ? withOpacity(sprite, intensity)
+      : sprite);
   // Ordinary recipes without an existing decoration receive the rank aura.
-  if (!visibleModifiers.length && !art.sprites.some(sprite => sprite.id !== 'background' && !/^(?:object|secondaryObject)(?:-|$)/.test(sprite.id))) {
+  if (!visibleModifiers.length && !art.sprites.some(decorative)) {
     art.sprites.push({ ...withOpacity(spritesByAsset.get('I.effect.0'), intensity * 0.5), id: 'rank-aura' });
   }
   if (visibleModifiers.length) {
