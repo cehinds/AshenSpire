@@ -337,6 +337,12 @@ body.studio-body .ce-feature-panel-line > .ce-feature-line-value {
 }
 body.studio-body .ce-feature-mistake { color: var(--st-bad); }
 body.studio-body .ce-feature-warning { color: var(--st-warn, #e0b050); }
+body.studio-body .ce-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--studio-gap-1);
+}
 body.studio-body .ce-feature-actions {
   display: flex;
   flex-wrap: wrap;

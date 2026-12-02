@@ -288,18 +288,15 @@
     "max": 780
   },
   "newFeature": {
-    "$note": "A new effect targets self for selfTargetOps, else the card's target; it starts at effectAmounts[op] or defaultEffectAmount, plus effectExtras[op]. A new status starts at statusStacks[status] or defaultStatusStacks, on the status's own target or defaultStatusTarget.",
-    "selfTargetOps": [
-      "block",
-      "draw",
-      "heal",
-      "restoreStamina",
-      "restoreMana",
-      "applyReflect",
-      "gainCounterStacks",
-      "gainBarrier",
-      "restorePoise",
-      "removeStatus"
+    "$note": "Starting fields for added effects and statuses.",
+    "targetParam": "target",
+    "noAmountOps": [
+      "removeStatus",
+      "moveEngagement",
+      "pullEnemy",
+      "swapRows",
+      "stagger",
+      "shuffleDiscardIntoDraw"
     ],
     "effectAmounts": {
       "$note": "Starting amount per effect op.",
@@ -314,6 +311,9 @@
       "$note": "Fields an effect op starts with besides its amount.",
       "removeStatus": {
         "status": "weak"
+      },
+      "moveEngagement": {
+        "bands": -1
       }
     },
     "statusStacks": {
@@ -322,7 +322,8 @@
       "barrier": 1
     },
     "defaultStatusStacks": 2,
-    "defaultStatusTarget": "enemy"
+    "defaultStatusTarget": "enemy",
+    "applyStatusOp": "applyStatus"
   },
   "directStackOps": {
     "$note": "Effect ops whose amount is the stacks themselves (no hero scaling), with the words (a studioText key) shown on the amount box and, in rowNames, as the row's name.",

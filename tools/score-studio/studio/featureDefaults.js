@@ -1,21 +1,49 @@
-// What a feature added to a card starts with, from cardInspectorEdits.json's newFeature table.
-// Shared by the Add feature list and the card upgrade's added changes.
+import opsCatalog from '../../../engine/runtime/ops.json' with { type: 'json' };
+import cardsTabText from '../studioText/cardsTab.json' with { type: 'json' };
 import editTable from './cardInspectorEdits.json' with { type: 'json' };
 import { GetCardTarget } from './cardModel.js';
 
 const newFeature = editTable.newFeature;
-const SELF_TARGET = 'self';
+const NOTE_PREFIX = '$';
 
-/** A new effect of op for the card: it targets self for self ops, else the card's target. */
+export const TARGET_OPTIONS = Object.freeze(
+    Object.keys(cardsTabText.targets).filter(key => !key.startsWith(NOTE_PREFIX)),
+);
+
+export function TargetLabel(target)
+{
+    return cardsTabText.targets[target] || target;
+}
+
+export function IsTargetlessOp(op)
+{
+    const params = opsCatalog.ops[op]?.params;
+    return Boolean(params && !Object.hasOwn(params, newFeature.targetParam));
+}
+
 export function NewEffect(def, op)
 {
-    const target = newFeature.selfTargetOps.includes(op)
-        ? SELF_TARGET
-        : GetCardTarget(def);
+    const effect = { op };
+    if (!IsTargetlessOp(op))
+    {
+        effect.target = GetCardTarget(def);
+    }
+    if (!newFeature.noAmountOps.includes(op))
+    {
+        effect.amount = newFeature.effectAmounts[op] ?? newFeature.defaultEffectAmount;
+    }
     return {
-        op,
-        target,
-        amount: newFeature.effectAmounts[op] ?? newFeature.defaultEffectAmount,
+        ...effect,
         ...(newFeature.effectExtras[op] || {}),
+    };
+}
+
+export function NewStatusEffect(status, scoring)
+{
+    return {
+        op: newFeature.applyStatusOp,
+        status,
+        stacks: newFeature.statusStacks[status] ?? newFeature.defaultStatusStacks,
+        target: scoring?.statuses?.[status]?.target || newFeature.defaultStatusTarget,
     };
 }

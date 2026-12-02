@@ -1,5 +1,5 @@
 {
-  "$note": "The inspector's upgrade value rows, read by studio/upgradeRows.js. Each upgrade effect with a finite number in the first of valueFields gets one row; its input runs from valueMin to valueMax, and the row shows the status name for a statusOp effect, the op otherwise.",
+  "$note": "Card upgrade effect row config.",
   "listId": "upgrade-features-list",
   "valueFields": [
     "amount",
@@ -15,12 +15,14 @@
     "name": "strong",
     "controls": "div",
     "input": "input",
+    "select": "select",
     "remove": "button"
   },
   "classes": {
     "row": "feature-row",
     "label": "feature-label",
     "controls": "feature-controls",
+    "targetSelect": "s-select s-select-sm",
     "remove": "s-btn s-btn-sm"
   },
   "attributes": {
@@ -35,6 +37,7 @@
   "dataset": {
     "index": "upgIndex",
     "field": "upgField",
+    "target": "upgTarget",
     "remove": "upgRemove"
   },
   "events": {
@@ -45,6 +48,7 @@
   "text": {
     "label": "cardsTab.upgradeRows.label",
     "valueTip": "cardsTab.upgradeRows.valueTip",
+    "targetTip": "cardsTab.upgradeRows.targetTip",
     "remove": "cardsTab.upgradeRows.remove"
   },
   "removeGlyph": "×",

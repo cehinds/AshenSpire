@@ -54,6 +54,11 @@ import {
     RenderItemsGrid,
 } from './itemsGallery.js';
 import { RenderArtTab } from './artTab.js';
+import {
+    EnsurePlayViewLoaded,
+    PLAY_HOST_ID,
+    PLAY_VIEW_ID,
+} from './playView.js';
 import { MatchingCustomLayers } from './artLayers.js';
 import { RefreshCommandStates } from './menus.js';
 import { IsTextEntry } from './shortcuts.js';
@@ -399,6 +404,10 @@ function renderPaneView(view)
         StudioUi.deckListPanelUi?.refresh();
         StudioUi.deckListPanelUi?.rehost();
     }
+    else if (view === PLAY_VIEW_ID)
+    {
+        EnsurePlayViewLoaded();
+    }
 }
 
 function initEditorDock()
@@ -425,6 +434,7 @@ function initEditorDock()
             weights: document.getElementById(FieldId.weightsTab),
             decks: () => StudioUi.deckListPanelUi?.element,
             rules: document.getElementById(FieldId.contentTab),
+            play: document.getElementById(PLAY_HOST_ID),
         },
         renderContextFields: RenderContextFields,
         isHiddenByFilters: IsHiddenByFilters,
