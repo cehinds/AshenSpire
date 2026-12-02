@@ -293,6 +293,7 @@ function hostCardBlock(node)
 function refreshDeckViewState()
 {
     StudioUi.deckWorkspaceUi?.refresh();
+    StudioUi.deckFileUi?.refresh();
     SaveWorkingContext();
 }
 
@@ -339,9 +340,11 @@ function initDeckFileUi()
         showDecksView: () => SetCustomizationView(DECKS_VIEW),
         save: SaveStudioFiles,
         isDecksUnsaved: decksUnsaved,
+        scoreCard: ScoreCardEntry,
         toast: Toast,
         notify: message => StudioUi.projectUi.Notify(message),
     });
+    StudioUi.deckFileUi.refresh();
 }
 
 function initDeckLists()

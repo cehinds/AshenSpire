@@ -15,6 +15,7 @@ import {
     RenderDialog,
     RenderHeading,
     RenderNameField,
+    RenderNote,
     RenderRadioChoice,
     RenderSelectField,
     ShowDialog,
@@ -24,6 +25,11 @@ import {
     NewDeckFrom,
     SaveDeckAs,
 } from './deckFileActions.js';
+import {
+    ComputeDeckStats,
+    ImportDeckBundle,
+} from './deckActions.js';
+import { RuleBreakText } from './deckRulesUi.js';
 import {
     deckCatalogOptions,
     resolveStudioDeck,
@@ -155,6 +161,120 @@ function renderSaveAsDialog(copyName)
             value: copyName,
         }),
         renderCancelAndConfirm(text('saveDeckAsDialog.save')),
+    ]);
+}
+
+function renderRenameDeckDialog(currentName)
+{
+    return RenderDialog([
+        RenderHeading(text('renameDeckDialog.heading')),
+        RenderNameField({
+            name: fields.name,
+            label: text('newDeckDialog.nameLabel'),
+            placeholder: text('newDeckDialog.namePlaceholder'),
+            value: currentName,
+        }),
+        renderCancelAndConfirm(text('renameDeckDialog.save')),
+    ]);
+}
+
+function renderStatChips(labelKey, entries)
+{
+    const { statsClasses } = fileTable;
+    const items = entries.length
+        ? entries.map((content) => Render({
+            tag: DialogTags.span,
+            className: statsClasses.chip,
+            textContent: content,
+        }))
+        : [
+            Render({
+                tag: DialogTags.span,
+                className: statsClasses.chip,
+                textContent: text('deckStatsDialog.empty'),
+            }),
+        ];
+    return Render({
+        tag: DialogTags.div,
+        className: statsClasses.section,
+    }, [
+        Render({
+            tag: DialogTags.div,
+            className: statsClasses.label,
+            textContent: text(labelKey),
+        }),
+        Render({
+            tag: DialogTags.div,
+            className: statsClasses.chips,
+        }, items),
+    ]);
+}
+
+function renderStatsWarnings(state, ruleBreaks)
+{
+    const {
+        listTags,
+        statsClasses,
+    } = fileTable;
+    const classLabel = (classId) => resolveStudioDeck(
+        state,
+        `${fileTable.classDeckPrefix}${classId}`,
+    )?.name ?? classId;
+    const content = ruleBreaks.length
+        ? Render({
+            tag: listTags.list,
+            className: statsClasses.warnings,
+        }, ruleBreaks.map((item) => Render({
+            tag: listTags.item,
+            textContent: RuleBreakText(item, classLabel),
+        })))
+        : RenderNote(text('deckStatsDialog.noWarnings'));
+    return Render({
+        tag: DialogTags.div,
+        className: statsClasses.section,
+    }, [
+        Render({
+            tag: DialogTags.div,
+            className: statsClasses.label,
+            textContent: text('deckStatsDialog.warnings'),
+        }),
+        content,
+    ]);
+}
+
+function renderStatsDialog(
+    state,
+    deck,
+    stats,
+)
+{
+    const curveEntries = stats.costCurve
+        .map((count, cost) => count
+            ? text('deckStatsDialog.costBucket', { cost, count })
+            : null)
+        .filter(Boolean);
+    const typeEntries = Object.entries(stats.byType).map(([label, count]) =>
+        text('deckStatsDialog.countItem', { label, count }));
+    const rarityEntries = Object.entries(stats.byRarity).map(([label, count]) =>
+        text('deckStatsDialog.countItem', { label, count }));
+    return RenderDialog([
+        RenderHeading(text('deckStatsDialog.heading', { name: deck.name })),
+        RenderNote(text('deckStatsDialog.summary', {
+            total: stats.totalCards,
+            unique: stats.uniqueCards,
+            avgCp: stats.averageCp,
+        })),
+        renderStatChips('deckStatsDialog.costCurve', curveEntries),
+        renderStatChips('deckStatsDialog.types', typeEntries),
+        renderStatChips('deckStatsDialog.rarities', rarityEntries),
+        renderStatsWarnings(state, stats.ruleBreaks),
+        RenderActions([
+            RenderButton({
+                label: text('deckStatsDialog.close'),
+                value: DialogValues.cancel,
+                primary: true,
+            }),
+        ]),
     ]);
 }
 
@@ -312,7 +432,120 @@ export class DeckFileUi
         return this.#ctx.save();
     }
 
-    /** Enables File > Save deck only while the decks differ from the saved decks file. */
+    async OpenRename()
+    {
+        const open = this.#activeDeck();
+        if (!open)
+        {
+            this.#ctx.toast(text('saveDeckAsDialog.noDeck'));
+            return;
+        }
+        const { value, formData } = await this.#dialogs.show(renderRenameDeckDialog(open.name));
+        if (value !== DialogValues.create)
+        {
+            return;
+        }
+        const nextName = String(formData.get(fields.name) || '').trim();
+        if (!nextName)
+        {
+            return;
+        }
+        this.#ctx.workspace.renameDeck(open.id, nextName);
+        this.#ctx.toast(text('toast.renamed', { name: nextName }));
+    }
+
+    async OpenDelete()
+    {
+        const open = this.#activeDeck();
+        if (!open)
+        {
+            this.#ctx.toast(text('saveDeckAsDialog.noDeck'));
+            return;
+        }
+        if (open.readOnly)
+        {
+            this.#ctx.toast(text('toast.cannotDeleteBuiltIn'));
+            return;
+        }
+        await this.#ctx.workspace.deleteDeck(open.id);
+    }
+
+    OpenImport()
+    {
+        const input = Render({
+            tag: DialogTags.input,
+            type: DialogInputTypes.file,
+            accept: fileTable.importAccept,
+            hidden: true,
+        });
+        input.addEventListener(DialogEvents.change, async () =>
+        {
+            const file = input.files?.[0];
+            input.remove();
+            if (!file)
+            {
+                return;
+            }
+            try
+            {
+                const rawText = await file.text();
+                const imported = ImportDeckBundle(this.#ctx.state, rawText);
+                this.#ctx.showDecksView();
+                this.#ctx.workspace.adoptImportedDeck(imported);
+                this.#ctx.toast(text('toast.imported', { name: imported.deck.name }));
+            }
+            catch (error)
+            {
+                await this.#ctx.notify(text('toast.importFailed', { message: error.message }));
+            }
+        });
+        document.body.append(input);
+        input.click();
+    }
+
+    ExportDeck()
+    {
+        const open = this.#activeDeck();
+        if (!open)
+        {
+            this.#ctx.toast(text('saveDeckAsDialog.noDeck'));
+            return;
+        }
+        this.#ctx.workspace.exportDeck(open.id);
+    }
+
+    async OpenStats()
+    {
+        const open = this.#activeDeck();
+        if (!open)
+        {
+            this.#ctx.toast(text('saveDeckAsDialog.noDeck'));
+            return;
+        }
+        const stats = ComputeDeckStats(
+            this.#ctx.state,
+            open,
+            this.#ctx.scoreCard,
+        );
+        await this.#dialogs.show(renderStatsDialog(
+            this.#ctx.state,
+            open,
+            stats,
+        ));
+    }
+
+    TestDeck()
+    {
+        const open = this.#activeDeck();
+        if (!open)
+        {
+            this.#ctx.toast(text('saveDeckAsDialog.noDeck'));
+            return;
+        }
+        this.#ctx.workspace.testDeck(open.id);
+    }
+
+    /** Updates Deck menu item enabled states from the open deck and save status. */
     refresh()
     {
         const item = document.getElementById(fileTable.saveItemId);
@@ -320,6 +553,34 @@ export class DeckFileUi
         {
             item.disabled = !this.#ctx.isDecksUnsaved();
         }
+        const open = this.#activeDeck();
+        const hasDeck = Boolean(open);
+        for (const id of [
+            fileTable.renameItemId,
+            fileTable.exportItemId,
+            fileTable.statsItemId,
+            fileTable.testItemId,
+        ])
+        {
+            const button = document.getElementById(id);
+            if (button)
+            {
+                button.disabled = !hasDeck;
+            }
+        }
+        const deleteButton = document.getElementById(fileTable.deleteItemId);
+        if (deleteButton)
+        {
+            deleteButton.disabled = !hasDeck || Boolean(open.readOnly);
+        }
+    }
+
+    #activeDeck()
+    {
+        const deck = resolveStudioDeck(this.#ctx.state, this.#ctx.activeDeckId());
+        return deck && deck.kind !== fileTable.copyDeckKind
+            ? deck
+            : null;
     }
 
     // A deck that cannot be made (a missing source) shows a modal instead of vanishing.

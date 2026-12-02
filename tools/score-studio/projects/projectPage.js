@@ -8,14 +8,21 @@ import {
 import {
     HasUnshippedEdits,
     RefreshDirtyStatus,
+    RemovedCoreIds,
 } from '../studio/history.js';
+import { NormalizeStudioCard } from '../studio/cardModel.js';
 import { StudioSaveFileNames } from '../studioSaveFiles.js';
 import { SaveGameFiles } from '../studio/menuBuilder.js';
 import {
     state,
     StudioUi,
 } from '../studio/studioState.js';
-import { Clone } from '../studio/studioCore.js';
+import {
+    Clone,
+    registries,
+} from '../studio/studioCore.js';
+import { studioDecks as shippedDecks } from '../../../src/content/generated/studioDecks.js';
+import { BuildProjectGameChanges } from './projectChanges.js';
 import { Toast } from '../studio/toast.js';
 import { isLocalServer } from '../studio/studioEnv.js';
 import {
@@ -192,6 +199,30 @@ export async function ReconcileProjectDraft()
     }
 }
 
+function gameCardOf(id)
+{
+    if (!registries.cards.has(id))
+    {
+        return null;
+    }
+    return NormalizeStudioCard(Clone(registries.cards.get(id)));
+}
+
+function computeProjectGameChanges()
+{
+    return BuildProjectGameChanges({
+        cards: state.cards,
+        gameCardOf,
+        removedCardIds: RemovedCoreIds(),
+        customDecks: state.customDecks,
+        shippedDecks: shippedDecks?.decks || [],
+        scoring: state.scoring,
+        repoScoring: state.repoScoring,
+        gameContent: state.gameContent,
+        gameContentBases: state.gameContentBases,
+    });
+}
+
 /** Opens the last project and wires File > New project, Load project and Export project. */
 export async function InitProjects()
 {
@@ -201,6 +232,7 @@ export async function InitProjects()
         session: opened.session,
         toast: Toast,
         isLocalServer,
+        computeChanges: computeProjectGameChanges,
     });
     StudioUi.projectUi.paintNow();
     if (opened.recoveredFrom)

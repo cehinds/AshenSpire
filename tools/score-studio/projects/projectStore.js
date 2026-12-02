@@ -8,6 +8,7 @@ import {
     ProjectIdFromName,
     ProjectSummary,
 } from './projectFormat.js';
+import { StudioText } from '../studioText.js';
 
 function isoNow()
 {
@@ -119,5 +120,38 @@ export class ProjectStore
             ...parsed,
             id,
         });
+    }
+
+    /** Renames an existing non-default project and saves it. */
+    async Rename(id, nextName)
+    {
+        if (id === DefaultProjectId)
+        {
+            throw new Error(StudioText('projects.error.cannotRenameDefault'));
+        }
+        const trimmed = String(nextName ?? '').trim();
+        if (!trimmed)
+        {
+            throw new Error(StudioText('projects.error.emptyName'));
+        }
+        const record = await this.Read(id);
+        if (!record)
+        {
+            throw new Error(StudioText('projects.error.notFound', { id }));
+        }
+        return this.Save({
+            ...record,
+            name: trimmed,
+        });
+    }
+
+    /** Deletes a non-default project from storage. */
+    async Remove(id)
+    {
+        if (id === DefaultProjectId)
+        {
+            throw new Error(StudioText('projects.error.cannotDeleteDefault'));
+        }
+        await this.#backend.remove(id);
     }
 }

@@ -1,0 +1,118 @@
+{
+  "$note": "Phone QA for File project extras and Deck menu extras.",
+  "request": "Verify File Changes vs game and Deck stats dialogs work on phone viewport.",
+  "viewports": [
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "editorWrite": false,
+  "scenes": [
+    {
+      "name": "File > Changes vs game opens cleanly on phone",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1200,
+      "actions": [
+        {
+          "click": "#menu-file"
+        },
+        {
+          "wait": {
+            "ms": 250
+          }
+        },
+        {
+          "click": "#menu-project-changes"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Changes vs game dialog opens on phone",
+          "selector": "dialog[open].project-changes-dialog"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "Deck > Deck stats opens cleanly on phone",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1200,
+      "actions": [
+        {
+          "click": "#menu-deck"
+        },
+        {
+          "wait": {
+            "ms": 250
+          }
+        },
+        {
+          "click": "#menu-deck-open"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": "dialog[open] .project-row[data-deck-id]:not([data-deck-id=\"all\"])"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": "#menu-deck"
+        },
+        {
+          "wait": {
+            "ms": 250
+          }
+        },
+        {
+          "click": "#menu-deck-stats"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Deck stats dialog opens on phone",
+          "selector": "dialog[open] .deck-stats-chips"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    }
+  ]
+}
