@@ -422,5 +422,38 @@
     "upgradeTags": "Upgrade tags",
     "effectCount": "Effect count",
     "drawbackCount": "Drawback count"
+  },
+  "usage": {
+    "$note": "Weights rows nothing uses can be removed; new weights are added from the Add weight row. {names} are card or item names, {count} how many more, {key} the weight.",
+    "usedBy": "Used by {names}",
+    "andMore": "{names} and {count} more",
+    "remove": "×",
+    "removeTip": "Nothing uses {key}: remove this weight",
+    "removeAria": "Remove the {key} weight",
+    "removeHeading": "Remove the {key} weight?",
+    "removeNote": "No card or item uses it. Enemies and rules are not checked. Undo brings it back.",
+    "removeConfirm": "Remove",
+    "removeCancel": "Cancel",
+    "removed": "Removed the {key} weight; Apply to keep it.",
+    "addLabel": "Add weight",
+    "addGroupAria": "Weight group to add to",
+    "addKeyAria": "Key of the new weight",
+    "addKeyPlaceholder": "Pick or type a key",
+    "addButton": "Add",
+    "addTip": "Add a weight for something the game uses that has none",
+    "added": "Added the {key} weight; set its number, then Apply.",
+    "exists": "The {key} weight already exists.",
+    "noKey": "Type or pick a key first.",
+    "usedByScorer": "Used by the scorer",
+    "refused": "The scorer reads {key}, so it cannot be removed.",
+    "revealed": "Showing the {key} weight."
+  },
+  "columns": {
+    "$note": "Column titles shown once on a weight group's heading line while it is open, over the fixed value, per, unit and multiply columns of every row.",
+    "points": "Points",
+    "per": "Per",
+    "multiply": "Multiply",
+    "surcharge": "",
+    "unit": ""
   }
 }

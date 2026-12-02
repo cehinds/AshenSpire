@@ -137,9 +137,9 @@ test('undocked Edit opens the one pane in a modal, native cancel returns focus, 
 test('card and item modal actions address only the selected object, including item focus return', () => withKitDom(dom => {
   const { api, doc, calls, state } = fixture(dom);
   api.setDocked(false);
-  api.edit('b'); doc.getElementById('card-editor-rename').click(); doc.getElementById('card-editor-balance').click();
+  api.edit('b'); doc.getElementById('card-editor-rename').click();
   assert.ok(calls.some(row => row[0] === 'renameCard' && row[1] === 'b'));
-  assert.ok(calls.some(row => row[0] === 'balanceCard' && row[1] === 'b'));
+  assert.equal(doc.getElementById('card-editor-balance').hidden, true, 'a card rebalances from the strip menu');
   api.editItem('weapon:two');
   assert.equal(state.selectedItemKey, 'weapon:two');
   assert.ok(doc.getElementById('card-editor-modal').querySelector('#item-edit-name'));
@@ -535,3 +535,49 @@ test(
     assert.equal(note.hidden, true);
   }),
 );
+
+test('the pane toggle is an icon whose title and label say Undock or Dock and still toggles', () => withKitDom(dom => {
+  const { api, doc } = fixture(dom);
+  const toggle = doc.getElementById('customization-dock-toggle');
+  assert.equal(toggle.title, StudioText('editorDock.pane.undock'));
+  assert.equal(toggle.getAttribute('aria-label'), StudioText('editorDock.pane.undock'));
+  assert.notEqual(toggle.textContent, StudioText('editorDock.pane.undock'));
+  toggle.click();
+  assert.equal(api.isDocked(), false);
+  assert.equal(toggle.title, StudioText('editorDock.pane.dock'));
+  assert.equal(toggle.getAttribute('aria-label'), StudioText('editorDock.pane.dock'));
+}));
+
+test('the Weights toolbar sits under the header row in Weights and returns home elsewhere', () => withKitDom(dom => {
+  const { api, doc } = fixture(dom);
+  const tab = doc.getElementById('tab-weights');
+  const toolbar = doc.createElement('div');
+  toolbar.className = 'weights-toolbar';
+  tab.prepend(toolbar);
+  api.setView('weights');
+  const slot = doc.getElementById('customization-view-toolbar');
+  assert.equal(toolbar.parentNode, slot);
+  assert.equal(slot.hidden, false);
+  const siblings = [...slot.parentNode.children];
+  assert.equal(siblings[siblings.indexOf(slot) - 1].className, 'customization-toolbar');
+  api.setView('properties');
+  assert.equal(slot.hidden, true);
+  assert.equal(toolbar.closest('#tab-weights'), tab);
+}));
+
+test('the undocked header is one line: name with a pencil, then Dock and Close icons with titles', () => withKitDom(dom => {
+  const { api, doc } = fixture(dom);
+  api.setDocked(false);
+  api.edit('b');
+  const head = doc.querySelector('.card-editor-modal-head');
+  const [titleBar, actions] = [...head.children];
+  assert.equal(titleBar.querySelector('h2').id, 'card-editor-modal-title');
+  assert.ok(titleBar.querySelector('#card-editor-rename'));
+  const dock = actions.querySelector('#card-editor-modal-dock');
+  const close = actions.querySelector('#card-editor-modal-close');
+  assert.equal(dock.title, StudioText('editorDock.modal.dock'));
+  assert.equal(close.title, StudioText('editorDock.modal.close'));
+  assert.equal(close.getAttribute('aria-label'), StudioText('editorDock.modal.close'));
+  assert.notEqual(dock.textContent, StudioText('editorDock.modal.dock'));
+  assert.equal(titleBar.querySelector('#card-editor-rename').title, StudioText('editorDock.modal.rename'));
+}));

@@ -1,0 +1,39 @@
+{
+  "$note": "Cases for the pane header action strip: card, deck rows and templates in, which controls are on and what each menu lists.",
+  "decks": [
+    { "id": "all", "name": "All", "kind": "all", "readOnly": true, "cardIds": ["c1"] },
+    { "id": "class:warrior", "name": "Warrior", "kind": "class", "readOnly": true, "cardIds": ["c1"] },
+    { "id": "deck.mine", "name": "Mine", "kind": "custom", "readOnly": false, "cardIds": ["c1"] },
+    { "id": "deck.other", "name": "Other", "kind": "custom", "readOnly": false, "cardIds": [] }
+  ],
+  "templates": [
+    { "id": "template.one", "name": "Strike" }
+  ],
+  "cases": [
+    {
+      "name": "an unsaved added card in a deck",
+      "input": { "card": { "id": "c1", "_custom": true }, "unsaved": true, "added": true, "inGame": false },
+      "on": ["save", "duplicate", "delete", "addToDeck", "removeFromDeck", "saveTemplate", "loadTemplate", "more"],
+      "lit": ["save"],
+      "addMenu": [
+        { "id": "class:warrior", "enabled": false },
+        { "id": "deck.mine", "enabled": false },
+        { "id": "deck.other", "enabled": true }
+      ],
+      "removeMenu": ["deck.mine"]
+    },
+    {
+      "name": "a saved game card in no custom deck",
+      "input": { "card": { "id": "c2", "_edited": true }, "unsaved": false, "added": false, "inGame": true },
+      "on": ["duplicate", "addToDeck", "saveTemplate", "loadTemplate", "more"],
+      "lit": [],
+      "addMenu": [
+        { "id": "class:warrior", "enabled": true },
+        { "id": "deck.mine", "enabled": true },
+        { "id": "deck.other", "enabled": true }
+      ],
+      "removeMenu": [],
+      "canReset": true
+    }
+  ]
+}

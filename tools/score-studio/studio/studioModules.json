@@ -354,6 +354,48 @@
       "$note": "The card editor's Save button beside the card options menu: lit while the selected card differs from the game's card file. studioUis wires it after the dock."
     },
     {
+      "id": "paneActionModel",
+      "path": "./paneActionModel.js",
+      "enabled": true,
+      "$note": "Pane header icon strip: the rows and menu items drawn from paneActions.json and the facts. Pure, no listeners."
+    },
+    {
+      "id": "paneActionFacts",
+      "path": "./paneActionFacts.js",
+      "enabled": true,
+      "$note": "Pane header icon strip: the facts its enabled rules read (unsaved, deck membership, templates). Pure, no listeners."
+    },
+    {
+      "id": "paneActionStrip",
+      "path": "./paneActionStrip.js",
+      "enabled": true,
+      "$note": "Pane header icon strip: draws the icon buttons and their menus. Listeners live on the strip it is given."
+    },
+    {
+      "id": "paneActionHandlers",
+      "path": "./paneActionHandlers.js",
+      "enabled": true,
+      "$note": "Pane header icon strip: runs each action through the Studio's existing handlers. studioUis hands it to the dock."
+    },
+    {
+      "id": "weightUsage",
+      "path": "./weightUsage.js",
+      "enabled": true,
+      "$note": "Which scoring weights no card or item uses, and the ids the game names that have no weight. Pure, no listeners."
+    },
+    {
+      "id": "weightUsageUi",
+      "path": "./weightUsageUi.js",
+      "enabled": true,
+      "$note": "The Weights view's remove button, used-by hover and Add weight row. Listeners are on the controls it draws."
+    },
+    {
+      "id": "paneNameDialog",
+      "path": "./paneNameDialog.js",
+      "enabled": true,
+      "$note": "The Save as name modal: asks one name and resolves it, or null when cancelled. No listeners beyond its own dialog."
+    },
+    {
       "id": "cardIconsModel",
       "path": "./cardIconsModel.js",
       "enabled": true,

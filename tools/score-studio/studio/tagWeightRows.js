@@ -149,6 +149,15 @@ function isWeightedTag(tag)
     return tag.weight !== 0 || hasTagMultiplier(tag);
 }
 
+// A tag with no shipped entry was added by the owner, so it always lists, even at 0. A shipped
+// tag at 0 revealed from the Add weight row stays listed until the page reloads.
+const justAddedTags = new Set();
+
+export function KeepTagShown(key)
+{
+    justAddedTags.add(key);
+}
+
 function isShownTag(
     repo,
     key,
@@ -160,6 +169,10 @@ function isShownTag(
         return false;
     }
     const repoEntry = repo.tags?.[key];
+    if (justAddedTags.has(key) || !repoEntry)
+    {
+        return true;
+    }
     return key === ALWAYS_SHOWN_TAG || isWeightedTag(entry)
         || Boolean(repoEntry && isWeightedTag(repoEntry));
 }

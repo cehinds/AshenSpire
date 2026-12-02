@@ -23,10 +23,12 @@ const SentencePart = Object.freeze({
     mid: 'mid',
     after: 'after',
 });
+const STUB_PER = 1;
 const CHECKED_ATTRIBUTE = 'checked';
 const SELECTED_ATTRIBUTE = 'selected';
 const ROW_CLASS = 'weight-row';
 const HAS_PER_CLASS = ' has-per';
+const HAS_PER_BOX_CLASS = ' has-per-box';
 const COMPACT_CLASS = ' is-compact';
 const SENTENCE_OPEN_HTML = '<span class="weight-sentence">';
 const SENTENCE_CLOSE_HTML = '</span>';
@@ -54,10 +56,9 @@ function multControlHtml(entry)
     }
     const label = controlHtml(ControlText.multAria, { label: entry.label });
     const title = controlHtml(ControlText.multTitle);
-    const words = controlHtml(ControlText.multLabel);
     return `<label class="weight-per-label weight-mult-label" title="${title}">`
         + `<input type="checkbox" class="weight-mult" ${checkedAttribute(entry.mult.value)} `
-        + `aria-label="${label}" /> ${words}</label>`;
+        + `aria-label="${label}" /></label>`;
 }
 
 // "surcharge" switch for upgrade tags, keywords, categories, weighted tags and multi-effect bonus:
@@ -70,10 +71,17 @@ function surchargeControlHtml(entry)
     }
     const label = controlHtml(ControlText.surchargeAria, { label: entry.label });
     const title = controlHtml(ControlText.surchargeTitle);
-    const words = controlHtml(ControlText.surchargeLabel);
     return `<label class="weight-per-label weight-surcharge-label" title="${title}">`
         + `<input type="checkbox" class="weight-surcharge" `
-        + `${checkedAttribute(entry.surcharge.value)} aria-label="${label}" /> ${words}</label>`;
+        + `${checkedAttribute(entry.surcharge.value)} aria-label="${label}" /></label>`;
+}
+
+// Rows with no per amount show the default 1 as a disabled box, so the columns line up.
+function perStubHtml(entry)
+{
+    const label = controlHtml(ControlText.perAria, { label: entry.label });
+    return `<label class="weight-per-label weight-per-stub"><input type="number" disabled `
+        + `tabindex="-1" value="${STUB_PER}" aria-label="${label}" /></label>`;
 }
 
 function perOptionHtml(option, selected)
@@ -198,7 +206,7 @@ export function WeightRowHtml(
         wordsHtml(SentencePart.before, words.before),
         weightBoxHtml(entry, numVal),
         wordsHtml(SentencePart.mid, words.mid),
-        perControlHtml(entry),
+        perControlHtml(entry) || perStub(entry, compact),
         wordsHtml(SentencePart.after, words.after),
         multControlHtml(entry),
         surchargeControlHtml(entry),
@@ -212,6 +220,13 @@ export function WeightRowHtml(
     ].join('');
 }
 
+function perStub(entry, compact)
+{
+    return compact
+        ? ''
+        : perStubHtml(entry);
+}
+
 export function RowClassName(entry, compact)
 {
     const hasPer = entry.per || entry.mult || entry.surcharge
@@ -220,5 +235,8 @@ export function RowClassName(entry, compact)
     const compactClass = compact
         ? COMPACT_CLASS
         : '';
-    return ROW_CLASS + hasPer + compactClass;
+    const perBox = entry.per
+        ? HAS_PER_BOX_CLASS
+        : '';
+    return ROW_CLASS + hasPer + perBox + compactClass;
 }
