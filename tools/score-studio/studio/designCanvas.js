@@ -80,6 +80,24 @@ export function DesignTransformControls(card)
 
 export function WireDesignCanvas(addLayer)
 {
+    document.addEventListener('pointerdown', event =>
+    {
+        const sprite = event.target.closest?.('[data-art-layer]');
+        if (!sprite?.closest('#' + ui.preview))
+        {
+            return;
+        }
+        const card = SelectedCardDef();
+        if (!card || IsLayerLocked(card.art?.layers, sprite.dataset.artLayer))
+        {
+            return;
+        }
+        Object.assign(LayerSelection(card),
+            { ids: [sprite.dataset.artLayer], active: sprite.dataset.artLayer, region: 'layer' });
+        pointerGesture(event, false);
+    });
+    new MutationObserver(() => RefreshDesignCanvasHandles())
+        .observe(document.body, { childList: true, subtree: true });
     document.addEventListener('dragover', event =>
     {
         if (event.target.closest?.('#' + ui.preview)
@@ -114,7 +132,9 @@ function pointerGesture(event, rotate)
     }
     event.preventDefault();
     const preview = document.getElementById(ui.preview);
-    const bounds = preview.getBoundingClientRect();
+    const sprite = [...preview.querySelectorAll('[data-art-layer]')]
+        .find(node => node.dataset.artLayer === selection.active);
+    const bounds = (sprite?.parentElement || preview).getBoundingClientRect();
     const initial = { ...transformFor(card, selection) };
     const target = { ...selection };
     const startAngle = Math.atan2(event.clientY - bounds.top - bounds.height / 2,
@@ -170,4 +190,44 @@ export function DesignGestureControls(host)
     move.addEventListener('pointerdown', event => pointerGesture(event, false));
     rotate.addEventListener('pointerdown', event => pointerGesture(event, true));
     host.append(move, rotate);
+}
+
+export function RefreshDesignCanvasHandles()
+{
+    const preview = document.getElementById(ui.preview);
+    if (!preview || preview.querySelector('.' + ui.classes.overlay))
+    {
+        return;
+    }
+    const card = SelectedCardDef();
+    if (!card)
+    {
+        return;
+    }
+    const selection = LayerSelection(card);
+    for (const sprite of preview.querySelectorAll('[data-art-layer]'))
+    {
+        const locked = IsLayerLocked(card.art?.layers, sprite.dataset.artLayer);
+        sprite.style.pointerEvents = locked ? 'none' : 'auto';
+        sprite.style.touchAction = 'none';
+        sprite.style.cursor = locked ? 'default' : 'move';
+    }
+    if (!selection.active || IsLayerLocked(card.art?.layers, selection.active))
+    {
+        return;
+    }
+    const sprite = [...preview.querySelectorAll('[data-art-layer]')]
+        .find(node => node.dataset.artLayer === selection.active);
+    if (!sprite)
+    {
+        return;
+    }
+    const bounds = sprite.getBoundingClientRect();
+    const container = preview.getBoundingClientRect();
+    const handle = button(ui.rotateHandle, () => {});
+    handle.className = ui.classes.overlay;
+    handle.style.left = (bounds.right - container.left) + 'px';
+    handle.style.top = (bounds.top - container.top) + 'px';
+    handle.addEventListener('pointerdown', event => pointerGesture(event, true));
+    preview.append(handle);
 }

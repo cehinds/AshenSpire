@@ -278,8 +278,11 @@ function render(session)
     const preview = document.getElementById(config.previewId);
     if (preview)
     {
-        preview.draggable = Boolean(config.kinds[kind].layers && draft.originalId);
-        preview.ondragstart = event =>
+        const source = preview.cloneNode(true);
+        source.removeAttribute('id');
+        source.classList.add(canvasConfig.classes.source);
+        source.draggable = Boolean(config.kinds[kind].layers && draft.originalId);
+        source.ondragstart = event =>
         {
             const saved = draft.originalId && JSON.stringify(draft.value)
                 === JSON.stringify(draft.original);
@@ -292,7 +295,8 @@ function render(session)
             }
             event.dataTransfer.setData(canvasConfig.mime, draft.originalId);
         };
-        preview.title = draft.originalId ? canvasConfig.drag : canvasConfig.draft;
+        source.title = draft.originalId ? canvasConfig.drag : canvasConfig.draft;
+        form.append(source);
     }
 }
 

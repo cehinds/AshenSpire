@@ -67,7 +67,8 @@
     "move": "design-layer-move",
     "target": "design-geometry-target",
     "transforms": "design-transform-controls",
-    "overlay": "design-canvas-selection"
+    "overlay": "design-canvas-selection",
+    "source": "design-library-drag-source"
   },
   "percent": 100,
   "degreesPerRadian": 57.29577951308232,

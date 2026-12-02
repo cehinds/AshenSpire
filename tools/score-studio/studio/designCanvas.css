@@ -6,3 +6,9 @@
 .design-layer-lock { margin-left:auto;font-size:10px; }
 .card-art-row { display:flex;align-items:center;gap:4px; }
 .card-art-row > input[type=checkbox] { flex:none; }
+
+.design-canvas-selection { position:absolute;z-index:999;max-width:90px;touch-action:none; }
+#inspector-card-preview { position:relative; }
+
+.design-library-drag-source { max-width:120px;max-height:160px;overflow:hidden;cursor:grab; }
+.design-library-drag-source * { pointer-events:none !important; }
