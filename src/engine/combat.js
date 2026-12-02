@@ -1254,7 +1254,8 @@ function endPlayerTurn(combat, discardIds = [])
     let inHandFired = false;
     for (const card of [...combat.piles.hand])
     {
-        const hook = resolveCombatCard(combat, card).onTurnEndInHand;
+        const definition = resolveCombatCard(combat, card);
+        const hook = definition.onTurnEndInHand;
         if (!Array.isArray(hook) || !hook.length)
         {
             continue;
@@ -1270,6 +1271,16 @@ function endPlayerTurn(combat, discardIds = [])
                     cardInstanceId: card.instanceId,
                     cardId: card.cardId,
                     trigger: 'turnEndInHand',
+                    ...(definition.reactionIds?.endTurnInHand
+                        ? {
+                            triggeredBy: {
+                                kind: 'card',
+                                id: card.cardId,
+                                ownerId: p.id,
+                                reactionId: definition.reactionIds.endTurnInHand,
+                            },
+                        }
+                        : {}),
                 },
             });
         }
@@ -3744,6 +3755,16 @@ function doPlayCard(
         ordinalThisTurn: p.counters.cardsPlayedThisTurn,
         ordinalThisCombat: p.counters.cardsPlayedThisCombat,
         attackOrdinal: null,
+        ...(def.reactionIds?.played
+            ? {
+                triggeredBy: {
+                    kind: 'card',
+                    id: inst.cardId,
+                    ownerId: p.id,
+                    reactionId: def.reactionIds.played,
+                },
+            }
+            : {}),
         ...(chosen != null ? { choice: chosen } : {}),
     };
     if (kind === 'attack')

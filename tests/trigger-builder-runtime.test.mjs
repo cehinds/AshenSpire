@@ -8,6 +8,12 @@ import { createCombat } from '../src/engine/combat.js';
 import { fireOwnerHooks, emitEvent } from '../src/engine/triggers.js';
 import { executeAction } from '../src/engine/actions.js';
 import { CombatVisualPlans } from '../src/model/combatVisualBindings.js';
+import { readFile } from 'node:fs/promises';
+import { dispatch } from '../src/engine/combat.js';
+
+const lifecycleCard = JSON.parse(await readFile(
+    new URL('./fixtures/card-lifecycle-runtime.json', import.meta.url), 'utf8',
+));
 
 function combatFixture(phases = null)
 {
@@ -30,6 +36,15 @@ function combatFixture(phases = null)
     ];
     const bundle = {
         ...contentBundle,
+        cards: [...contentBundle.cards, { ...contentBundle.cards[0], ...lifecycleCard }],
+        tagging: [
+            ...contentBundle.tagging,
+            ...contentBundle.tagging.filter((row) => row.family === 'card'
+                && row.objectId === 'defend').map((row) => ({
+                ...row,
+                objectId: lifecycleCard.id,
+            })),
+        ],
         statuses: contentBundle.statuses.map((status) => status.id === 'strength'
             ? { ...status, hooks }
             : status),
@@ -132,4 +147,24 @@ test('enemy phase outcome receipts carry the actual phase identity and enemy def
     assert.equal(receipt.triggeredBy.id, enemy.enemyId);
     assert.equal(receipt.triggeredBy.reactionId, 'enemy-reaction');
     assert.equal(receipt.targetId, enemy.id);
+});
+
+test('Played and End turn in hand retain existing queues and emit distinct lifecycle provenance', () =>
+{
+    const combat = combatFixture();
+    delete combat.player.statuses.strength;
+    combat.piles.hand = [{ instanceId: 'fixture-play', cardId: lifecycleCard.id }];
+    const played = dispatch(combat, { type: 'playCard', cardInstanceId: 'fixture-play' });
+    const outcomes = played.events.filter((event) => event.triggeredBy?.id === lifecycleCard.id);
+    assert.deepEqual(outcomes.filter((event) => ['healed', 'blockGained'].includes(event.type))
+        .map((event) => event.type), ['healed', 'blockGained']);
+    assert.ok(outcomes.every((event) => event.triggeredBy.reactionId === 'fixture-played'));
+    combat.player.hp = Math.max(1, combat.player.maxHp - 10);
+    combat.piles.hand = [{ instanceId: 'fixture-held', cardId: lifecycleCard.id }];
+    const ended = dispatch(combat, { type: 'endTurn' });
+    const held = ended.events.filter((event) => event.type === 'healed'
+        && event.triggeredBy?.reactionId === 'fixture-held');
+    assert.equal(held.length, 1);
+    assert.equal(held[0].cardId, lifecycleCard.id);
+    assert.equal(held[0].triggeredBy.kind, 'card');
 });

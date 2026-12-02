@@ -57,6 +57,11 @@ export function emitEvent(ctx, type, payload = {}) {
   if (action?.meta?.preparing) { if (payload.preparing === undefined) payload = { ...payload, preparing: true }; }
   else if (action?.meta?.moveId && payload.moveId === undefined) payload = { ...payload, moveId: action.meta.moveId };
   if (action?.meta?.triggeredBy && payload.triggeredBy === undefined) payload = { ...payload, triggeredBy: action.meta.triggeredBy };
+  if (action?.meta?.triggeredBy?.kind === 'card' && action.meta.cardId
+    && payload.cardId === undefined)
+  {
+    payload = { ...payload, cardId: action.meta.cardId };
+  }
   // Co-op player entities share id 'player'. Attribute the actual target in
   // the canonical bus so detached transactions and live enemy effects agree.
   // Solo receipts keep their existing shape.

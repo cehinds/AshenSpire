@@ -18,6 +18,12 @@ export function entityCrossProblems(b, err, ctx) {
   // ---- entity-specific cross checks ----------------------------------------
   for (const card of b.cards || []) {
     const path = `cards.${card.id}`;
+    const reactionIds = Object.values(card.reactionIds || {});
+    if (reactionIds.some((id) => typeof id !== 'string' || !id.trim())
+      || new Set(reactionIds).size !== reactionIds.length)
+    {
+      err(`${path}.reactionIds`, 'lifecycle reaction IDs must be nonempty and distinct');
+    }
     if (typeof card.class === 'string' && card.class !== 'colorless' && !ids.classes.has(card.class)) {
       err(`${path}.class`, `class '${card.class}' is neither a class id nor 'colorless'`);
     }
