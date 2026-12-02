@@ -1,4 +1,5 @@
 import { SelectedCardDef, MutateSelectedCard } from './cardEdit.js';
+import { studioRegistries } from './studioCore.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import { LayerSelection, SaveTransform, IsLayerLocked } from './designLayerState.js';
 import ui from './designCanvas.json' with { type: 'json' };
@@ -88,7 +89,8 @@ export function WireDesignCanvas(addLayer)
             return;
         }
         const card = SelectedCardDef();
-        if (!card || IsLayerLocked(card.art?.layers, sprite.dataset.artLayer))
+        if (!card || sprite.dataset.artLayer === studioRegistries.balance.cardArt.fixedLayer
+            || IsLayerLocked(card.art?.layers, sprite.dataset.artLayer))
         {
             return;
         }
@@ -207,7 +209,8 @@ export function RefreshDesignCanvasHandles()
     const selection = LayerSelection(card);
     for (const sprite of preview.querySelectorAll('[data-art-layer]'))
     {
-        const locked = IsLayerLocked(card.art?.layers, sprite.dataset.artLayer);
+        const locked = sprite.dataset.artLayer === studioRegistries.balance.cardArt.fixedLayer
+            || IsLayerLocked(card.art?.layers, sprite.dataset.artLayer);
         sprite.style.pointerEvents = locked ? 'none' : 'auto';
         sprite.style.touchAction = 'none';
         sprite.style.cursor = locked ? 'default' : 'move';
