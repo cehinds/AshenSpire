@@ -48,6 +48,12 @@
     "discardAndSwitch": "Discard and switch",
     "cancel": "Cancel"
   },
+  "gameRules": {
+    "$note": "Words for the Game rules files written with the game files.",
+    "written": "Wrote {count} Game rules file(s) to the game.",
+    "downloaded": "Downloaded {count} Game rules file(s) as game-rules-files.json; put them at their paths in the repo.",
+    "failed": "Could not write the Game rules files: {message}"
+  },
   "toast": {
     "$note": "Toasts after a project save, export, import or failure.",
     "saved": "Saved project {name}.",

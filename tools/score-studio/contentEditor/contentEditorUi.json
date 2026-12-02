@@ -4,6 +4,9 @@
   "text": {
     "search": "Search",
     "notSaved": "Not saved",
+    "splitterTip": "Drag to resize the list; double-click to reset",
+    "more": "More",
+    "moreMark": "⋮",
     "conflictTitle": "The game file changed since you edited it",
     "conflictBody": "{path} was changed in the game after you started your edit. Keep your version, or use the game's?",
     "conflictKeep": "Keep mine",
@@ -59,6 +62,14 @@
     "listSeparator": ", ",
     "messageSeparator": " "
   },
+  "splitter": {
+    "$note": "The file list width, kept in this browser: pixels, with its bounds, and the CSS variable the list reads.",
+    "storage": "ashenspire:gameRulesListWidth",
+    "min": 180,
+    "max": 560,
+    "default": 300,
+    "cssVariable": "--ce-list-width"
+  },
   "buttons": [
     {
       "action": "Save",
@@ -76,6 +87,7 @@
       "action": "Check",
       "text": "Check",
       "className": "button",
+      "overflow": true,
       "title": "Build and check the game data"
     }
   ],
@@ -176,10 +188,13 @@
   "classes": {
     "root": "content-editor",
     "toolbar": "ce-toolbar",
-    "sectionSelect": "ce-section-select",
+    "sectionSelect": "ce-control ce-section-select",
     "status": "ce-status",
     "error": "is-error",
     "dirtyPill": "studio-pill is-dirty ce-dirty",
+    "overflowable": "ce-overflowable",
+    "more": "s-btn s-btn-sm ce-more",
+    "moreOpen": "is-more-open",
     "conflictDialog": "ce-conflict-dialog",
     "conflictActions": "ce-conflict-actions",
     "button": "s-btn s-btn-sm",
@@ -189,6 +204,8 @@
     "search": "ce-search",
     "list": "ce-list",
     "entry": "ce-entry",
+    "entrySelect": "ce-control ce-entry-select",
+    "splitter": "ce-splitter",
     "entryName": "ce-entry-name",
     "entryValue": "ce-entry-value",
     "selected": "is-selected",
@@ -198,7 +215,7 @@
     "formTitle": "ce-form-title",
     "formKey": "ce-form-key",
     "formBody": "ce-form-body",
-    "jsonToggle": "ce-json-toggle",
+    "jsonToggle": "studio-toggle ce-json-toggle",
     "limitsHost": "ce-limits-host",
     "limits": "ce-limits",
     "limitsOver": "is-over",
@@ -231,7 +248,8 @@
     "newId": "ce-control ce-new-id",
     "inherited": "is-inherited",
     "inheritCell": "ce-inherit-cell",
-    "override": "ce-override",
+    "booleanToggle": "studio-toggle ce-bool-toggle",
+    "override": "studio-toggle ce-override",
     "templateNote": "ce-template-note",
     "templateProblem": "ce-template-problem"
   },

@@ -1,0 +1,78 @@
+{
+  "id": "cardTypes",
+  "label": "Card types",
+  "file": "content/source/balanceCardTypes.json",
+  "keyField": "id",
+  "labelField": "name",
+  "listValue": "{baseType}",
+  "entries": [
+    {
+      "each": "types"
+    }
+  ],
+  "fields": [
+    {
+      "path": "name",
+      "label": "Name",
+      "type": "text",
+      "hint": "The word the Card Type picker shows."
+    },
+    {
+      "path": "faceLabel",
+      "label": "Face word",
+      "type": "text",
+      "hint": "The word the card face footer prints for this type."
+    },
+    {
+      "path": "baseType",
+      "label": "Engine type",
+      "type": "select",
+      "options": [
+        "attack",
+        "skill",
+        "auto",
+        "power",
+        "curse",
+        "status"
+      ],
+      "optionWords": {
+        "auto": "Attack if it deals damage, else Skill"
+      },
+      "hint": "The type the card keeps in the engine."
+    },
+    {
+      "path": "maneuver",
+      "label": "Stance tag",
+      "type": "text",
+      "hint": "The stance tag the type adds, written without maneuver:. Blank adds none."
+    },
+    {
+      "path": "stance",
+      "label": "Stance",
+      "type": "select",
+      "from": {
+        "file": "engine/modules/stances/defaults.json",
+        "path": "triangle.stances"
+      },
+      "allowEmpty": true,
+      "hint": "The stance list entry it plays; turning that entry off hides the type."
+    },
+    {
+      "path": "scoringKind",
+      "label": "Scoring kind",
+      "type": "select",
+      "options": [
+        "attack",
+        "skill",
+        "spell",
+        "sweep",
+        "counter",
+        "defend",
+        "power",
+        "curse",
+        "status"
+      ],
+      "hint": "The scoring category the type is read as."
+    }
+  ]
+}

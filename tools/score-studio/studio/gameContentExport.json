@@ -1,0 +1,12 @@
+{
+  "$note": "Export configuration for drafted Game rules files (studio/gameContentExport.js).",
+  "downloadName": "game-rules-files.json",
+  "downloadType": "application/json",
+  "downloadTag": "a",
+  "jsonIndent": 2,
+  "text": {
+    "written": "projects.gameRules.written",
+    "downloaded": "projects.gameRules.downloaded",
+    "failed": "projects.gameRules.failed"
+  }
+}

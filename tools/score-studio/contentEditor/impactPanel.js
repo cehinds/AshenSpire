@@ -10,7 +10,6 @@ const WORKER_OPTIONS = {
 };
 const MESSAGE_CONTENT = 'content';
 const MESSAGE_GROUPS = 'groups';
-const OPEN_ATTRIBUTE = 'open';
 const NO_CHANGE = {
     groups: [],
     crossings: [],
@@ -39,9 +38,6 @@ export class ImpactPanel
         const hint = El('div', { className: this.classes.hint, text: this.text.hint });
         this.element = El('details', {
             className: this.classes.root,
-            attributes: {
-                [OPEN_ATTRIBUTE]: '',
-            },
         }, [
             this.summary,
             hint,
