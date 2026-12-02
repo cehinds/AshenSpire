@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-01
 
-- **Score Studio decks work like the card gallery** ([#3228](https://github.com/cehinds/AshenSpire/pull/3228), `0.7.5.428`). Browse decks as tiles with cost curves, drag cards onto decks, reorder decks, edit checked rows together, see per-card appearances, and view deck rule warnings and stats.
-- **Card icons show once in priority order and can be edited in Score Studio** ([#3226](https://github.com/cehinds/AshenSpire/pull/3226), `0.7.5.428`). Card rails deduplicate shared shapes, order type before stance and status, and read their layout, colors, assignments and templates from Score Studio > Customize > Card icons.
+- **Score Studio decks work like the card gallery** ([#3228](https://github.com/cehinds/AshenSpire/pull/3228), `0.7.5.430`). Browse decks as tiles with cost curves, drag cards onto decks, reorder decks, edit checked rows together, see per-card appearances, and view deck rule warnings and stats.
+- **Card icons show once in priority order and can be edited in Score Studio** ([#3226](https://github.com/cehinds/AshenSpire/pull/3226), `0.7.5.430`). Card rails deduplicate shared shapes, order type before stance and status, and read their layout, colors, assignments and templates from Score Studio > Customize > Card icons.
 - **Score Studio edits stance rules offline and adds counter stacks** ([#3225](https://github.com/cehinds/AshenSpire/pull/3225), `0.7.5.428`). Stances come from one list in Game rules > Stance rules, counter search shows only counter features, and Game rules edits save offline.
 - **Score Studio Art layers shows and edits procedural card art sprites** ([#3227](https://github.com/cehinds/AshenSpire/pull/3227), `0.7.5.426`). Buff, debuff, status and element cue sprites appear as their own rows in Art layers so you can swap, hide or restack them per card.
 
