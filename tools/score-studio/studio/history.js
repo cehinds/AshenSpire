@@ -56,6 +56,7 @@ function dirtyStatusKey(dirty)
 
 function restoreOptionalFields(snapshot)
 {
+    state.scenarios = Array.isArray(snapshot.scenarios) ? snapshot.scenarios : [];
     if (Array.isArray(snapshot.items))
     {
         state.items = snapshot.items;
@@ -98,6 +99,7 @@ export function SnapshotState()
         itemArtLayers: state.itemArtLayers,
         customClasses: state.customClasses,
         customDecks: state.customDecks,
+        scenarios: state.scenarios,
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
     });
@@ -175,7 +177,8 @@ export function HasUnshippedEdits()
 
 export function IsDirty()
 {
-    return HasUnshippedEdits() || hasCustomEntries(state.customDecks);
+    return HasUnshippedEdits() || hasCustomEntries(state.customDecks)
+        || hasCustomEntries(state.scenarios);
 }
 
 export function RefreshDirtyStatus()

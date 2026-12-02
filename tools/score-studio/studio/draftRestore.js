@@ -92,6 +92,7 @@ function restoreLists(draft, draftArtLayers)
     {
         state.customDecks = draft.customDecks;
     }
+    state.scenarios = Array.isArray(draft.scenarios) ? draft.scenarios : [];
     const catalog = draft.subclassCatalog;
     if (catalog?.kind === SUBCLASS_CATALOG_KIND && Array.isArray(catalog.lists))
     {

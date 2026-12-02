@@ -83,6 +83,26 @@
       "result": "sandbox-scenario-result",
       "classId": "sandbox-class",
       "enemyId": "sandbox-enemy"
-    }
+    },
+    "successKeys": [
+      "saved",
+      "started",
+      "imported",
+      "exported"
+    ],
+    "success": "success",
+    "error": "error",
+    "transfer": {
+      "kind": "ashen-studio-scenarios",
+      "version": 1,
+      "filename": "studio-scenarios.json",
+      "accept": ".json,application/json",
+      "importLabel": "Import scenarios",
+      "exportLabel": "Export scenarios",
+      "legacyLabel": "Import device scenarios",
+      "maxEntries": 1000
+    },
+    "savedTooltip": "Stores in the project draft. Save the project to persist or export it.",
+    "valueType": "string"
   }
 }

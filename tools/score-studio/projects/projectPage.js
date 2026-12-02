@@ -71,6 +71,7 @@ function emptySnapshot()
         removedCardIds: [...state.coreCardIds],
         customClasses: [],
         customDecks: [],
+        scenarios: [],
         templates: [],
     };
 }

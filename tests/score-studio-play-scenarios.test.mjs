@@ -5,6 +5,9 @@ import {
     LoadScenarios,
     SaveScenario,
     ScenarioProblem,
+    ScenarioFile,
+    ParseScenarioFile,
+    UpsertScenario,
 } from '../tools/score-studio/studio/playScenarioModel.js';
 
 const fixture = JSON.parse(readFileSync(
@@ -51,4 +54,22 @@ test('corrupt or blocked storage leaves scenarios empty and reports write failur
     };
     assert.deepEqual(LoadScenarios(blocked), []);
     assert.throws(() => SaveScenario(blocked, [], fixture.scenario), /blocked/);
+});
+
+
+test('portable scenarios round trip and merge without replacing another project entry', () =>
+{
+    const row = structuredClone(fixture.scenario);
+    const exported = JSON.stringify(ScenarioFile([row]));
+    const imported = ParseScenarioFile(exported);
+    const otherProject = { ...row, id: 'other-project-scenario' };
+    const merged = UpsertScenario([otherProject], imported[0]);
+    assert.equal(merged.length, 2);
+    assert.deepEqual(imported, [row]);
+    imported[0].name = 'Edited after import';
+    assert.equal(row.name, fixture.scenario.name);
+    assert.throws(() => ParseScenarioFile('{}'));
+    assert.throws(() => ParseScenarioFile(JSON.stringify(ScenarioFile([
+        { ...row, seed: -1 },
+    ]))));
 });

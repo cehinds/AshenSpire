@@ -2,7 +2,7 @@
   "$note": "Words of Score Studio's Combat Sandbox tab (A/B slots, scenario controls, hand and log) and the Effects Timing tab's frame. The class picker uses cardsTab.json's class words.",
   "slots": {
     "$note": "The A/B slot menu, the active slot pill and the Apply button.",
-    "menu": "Slots ▾",
+    "menu": "Slots \u00e2\u2013\u00be",
     "saveA": "Save to A",
     "loadA": "Load A",
     "saveB": "Save to B",
@@ -25,15 +25,18 @@
     "name": "Scenario name",
     "deck": "Deck",
     "seed": "Seed",
-    "save": "Save scenario on this device",
+    "save": "Save scenario",
     "fresh": "New scenario",
     "selectedCard": "Selected card and active deck",
     "needName": "Enter a name to save the scenario.",
     "badSeed": "Enter a whole seed from 0 to 4294967295.",
     "unavailable": "A saved class, enemy or deck is unavailable. Choose another before launching.",
-    "saved": "Saved on this device.",
+    "saved": "Saved to project draft. Save the project to keep or export it.",
     "unsaved": "Local storage is unavailable. You can still launch the scenario.",
-    "started": "Started {classId} against {enemyId}, seed {seed}."
+    "started": "Started {classId} against {enemyId}, seed {seed}.",
+    "imported": "Scenarios imported to the project draft. Save the project to keep them.",
+    "exported": "Scenarios exported.",
+    "invalidFile": "Choose a valid Studio scenario file."
   },
   "arena": {
     "$note": "The hand and combat log section headings.",
@@ -56,7 +59,7 @@
   },
   "controls": {
     "$note": "Toasts and log lines from the A/B slots, Apply, Refill and End turn; {slot} is A or B.",
-    "slotSaved": "Saved current weights → Slot {slot}",
+    "slotSaved": "Saved current weights \u00e2\u2020\u2019 Slot {slot}",
     "slotEmpty": "Slot {slot} is empty",
     "slotLabel": "Slot {slot}",
     "slotLoaded": "Loaded Slot {slot}",
@@ -64,7 +67,7 @@
     "refilled": "Refilled player to {stamina} SP & {mana} MP.",
     "alreadyEnded": "Combat already ended ({result}). Click Reset to start again.",
     "ended": "Combat ended: {result}",
-    "endedTurn": "Ended turn → Turn {turn}",
+    "endedTurn": "Ended turn \u00e2\u2020\u2019 Turn {turn}",
     "endTurnError": "End turn error: {message}"
   },
   "panels": {
@@ -91,23 +94,23 @@
   },
   "hand": {
     "$note": "A hand card's footer: the edited card's name and the play button with its SP and MP costs.",
-    "editedCard": "★ Edited Card",
+    "editedCard": "\u00e2\u02dc\u2026 Edited Card",
     "play": "Play",
     "playCosts": "Play ({costs})",
     "playFree": "Play (Free)",
     "staminaCost": "{cost} SP",
     "manaCost": "{cost} MP",
-    "costSeparator": " · "
+    "costSeparator": " \u00c2\u00b7 "
   },
   "log": {
     "$note": "The turn line and the combat log lines from starting a combat and playing cards.",
-    "turnInfo": "Turn {turn} · Phase: {phase} · Config: {config}",
+    "turnInfo": "Turn {turn} \u00c2\u00b7 Phase: {phase} \u00c2\u00b7 Config: {config}",
     "startedDeck": "Combat started: {classId} vs {enemy}. Playing the deck {deck}.",
     "started": "Combat started: {classId} vs {enemy}. Injected \"{card}\" into opening hand.",
     "noCard": "none",
     "emptyDeck": "{deck} has no cards to play. Add cards, then Test deck again.",
     "played": "Played {card}",
-    "playedAt": "Played {card} → {target}",
+    "playedAt": "Played {card} \u00e2\u2020\u2019 {target}",
     "playerTarget": "Player",
     "cannotPlay": "Cannot play {card}: {error}",
     "playError": "Play error: {message}"

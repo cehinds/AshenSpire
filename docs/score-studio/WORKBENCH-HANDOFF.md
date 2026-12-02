@@ -133,3 +133,12 @@ visibility. Menu wiring is idempotent; the single-click unit checks both opening
 and closing after duplicate registration. These five focused tests pass.
 Root found keyboard dropdown operation works; IAB mouse-coordinate distortion
 made its mouse observation inconclusive, so real mouse acceptance uses Chrome.
+
+Scenario continuity checkpoint: named scenarios now belong to `state.scenarios`
+and the existing draft/project snapshot, including undo/redo and project export.
+Save scenario stages a project draft; Save project explicitly persists it.
+Import/export uses a versioned scenario JSON file and validates before changing
+the project. Import device scenarios explicitly merges the old device list;
+opening another project never imports or substitutes that legacy list.
+Top toasts report saved/imported/exported/started success or an explicit failure.
+Focused scenario/chooser/Play-host tests passed 9/9 after these changes.

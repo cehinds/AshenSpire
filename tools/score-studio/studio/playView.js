@@ -115,6 +115,10 @@ export function ShowPlayMode(scenario = false)
         host.append(arena);
     }
     arena.hidden = !scenario;
+    if (scenario)
+    {
+        host.dispatchEvent(new Event(config.refreshEvent, { bubbles: true }));
+    }
     host.querySelector(config.frameStageSelector).hidden = scenario;
     const picker = document.getElementById(config.modeId);
     if (picker)

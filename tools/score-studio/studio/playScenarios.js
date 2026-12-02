@@ -1,16 +1,21 @@
+import playConfig from './playView.json' with { type: 'json' };
 import controls from './sandboxControls.json' with { type: 'json' };
+import { downloadJsonFile } from '../studioToolsModal.js';
 import { StudioText } from '../studioText.js';
 import { deckCatalogOptions } from '../deckCatalog.js';
 import { ShowPlayMode } from './playView.js';
 import { state } from './studioState.js';
 import { ClearSandboxDeck, StartSandboxCombat } from './sandbox.js';
-import { LoadScenarios, SaveScenario, ScenarioProblem } from './playScenarioModel.js';
+import { SaveDraft } from './draft.js';
+import { PushHistory } from './history.js';
+import { Toast } from './toast.js';
+import { SyncSearchableChoice } from './kit/searchableChoice.js';
+import { LoadScenarios, UpsertScenario, ScenarioProblem, ScenarioFile, ParseScenarioFile } from './playScenarioModel.js';
 
 const config = controls.scenario;
 const TEXT_PREFIX = 'sandboxTab.scenario.';
 const CHANGE_EVENT = 'change';
 const CLICK_EVENT = 'click';
-let rows = [];
 let bound = false;
 
 function field(key)
@@ -20,7 +25,9 @@ function field(key)
 
 function report(key, tokens)
 {
-    field('result').textContent = StudioText(TEXT_PREFIX + key, tokens);
+    const message = StudioText(TEXT_PREFIX + key, tokens);
+    field('result').textContent = message;
+    Toast(message, config.successKeys.includes(key) ? config.success : config.error);
 }
 
 function option(id, label)
@@ -46,13 +53,15 @@ function refreshDecks()
         field('deck').append(option(selected, selected));
     }
     field('deck').value = selected;
+    SyncSearchableChoice(field('deck'));
 }
 
 function refreshPicker(selected = '')
 {
     field('picker').replaceChildren(option('', StudioText(TEXT_PREFIX + 'fresh')),
-        ...rows.map(row => option(row.id, row.name)));
+        ...state.scenarios.map(row => option(row.id, row.name)));
     field('picker').value = selected;
+    SyncSearchableChoice(field('picker'));
 }
 
 function read()
@@ -80,7 +89,7 @@ function available()
 function choose()
 {
     refreshDecks();
-    const row = rows.find(value => value.id === field('picker').value);
+    const row = state.scenarios.find(value => value.id === field('picker').value);
     if (!row)
     {
         field('name').value = '';
@@ -93,6 +102,7 @@ function choose()
     for (const key of ['name', 'classId', 'enemyId', 'deck', 'seed'])
     {
         field(key).value = key === 'deck' ? row.deckId : row[key];
+        SyncSearchableChoice(field(key));
     }
     if (ScenarioProblem(row, available()))
     {
@@ -109,16 +119,11 @@ function save()
         report(problem);
         return;
     }
-    try
-    {
-        rows = SaveScenario(localStorage, rows, row);
-        refreshPicker(row.id);
-        report('saved');
-    }
-    catch
-    {
-        report('unsaved');
-    }
+    PushHistory();
+    state.scenarios = UpsertScenario(state.scenarios, row);
+    SaveDraft({ autoName: false });
+    refreshPicker(row.id);
+    report('saved');
 }
 
 function launch()
@@ -139,6 +144,7 @@ export function OpenPlayScenarios(action)
 {
     ShowPlayMode(true);
     refreshDecks();
+    refreshPicker(field('picker').value);
     if (action === 'launch')
     {
         launch();
@@ -155,15 +161,13 @@ export function BindPlayScenarios()
         return;
     }
     bound = true;
-    try
+    document.addEventListener(playConfig.scenario.refreshEvent, () =>
     {
-        rows = LoadScenarios(localStorage);
-    }
-    catch
-    {
-        rows = [];
-        report('unsaved');
-    }
+        refreshPicker(field('picker').value);
+        refreshDecks();
+    });
+    mountTransferControls();
+    field('save').title = config.savedTooltip;
     refreshPicker();
     refreshDecks();
     field('seed').value = state.sandbox.seed ?? 0;
@@ -171,4 +175,60 @@ export function BindPlayScenarios()
     field('configure').addEventListener(CLICK_EVENT, () => OpenPlayScenarios('configure'));
     field('launch').addEventListener(CLICK_EVENT, launch);
     field('save').addEventListener(CLICK_EVENT, save);
+}
+
+function adoptScenarios(imported)
+{
+    PushHistory();
+    for (const row of imported)
+    {
+        state.scenarios = UpsertScenario(state.scenarios, row);
+    }
+    SaveDraft({ autoName: false });
+    refreshPicker();
+    report('imported');
+}
+
+function mountTransferControls()
+{
+    const transfer = config.transfer;
+    const file = document.createElement('input');
+    file.type = 'file';
+    file.accept = transfer.accept;
+    file.hidden = true;
+    file.addEventListener(CHANGE_EVENT, async () =>
+    {
+        try
+        {
+            if (file.files?.[0])
+            {
+                adoptScenarios(ParseScenarioFile(await file.files[0].text()));
+            }
+        }
+        catch
+        {
+            report('invalidFile');
+        }
+        file.value = '';
+    });
+    const parent = field('configure').parentElement;
+    parent.append(file);
+    const actions = [
+        [transfer.importLabel, () => file.click()],
+        [transfer.exportLabel, () =>
+        {
+            downloadJsonFile(transfer.filename, ScenarioFile(state.scenarios));
+            report('exported');
+        }],
+        [transfer.legacyLabel, () => adoptScenarios(LoadScenarios(localStorage))],
+    ];
+    for (const [label, run] of actions)
+    {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = field('configure').className;
+        button.textContent = label;
+        button.addEventListener(CLICK_EVENT, run);
+        parent.append(button);
+    }
 }

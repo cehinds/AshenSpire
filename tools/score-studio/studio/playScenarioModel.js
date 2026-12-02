@@ -32,10 +32,42 @@ export function LoadScenarios(storage)
     }
 }
 
-export function SaveScenario(storage, rows, value)
+export function UpsertScenario(rows, value)
 {
     const next = rows.filter(row => row.id !== value.id);
     next.push(structuredClone(value));
+    return next;
+}
+
+export function SaveScenario(storage, rows, value)
+{
+    const next = UpsertScenario(rows, value);
     storage.setItem(config.storage, JSON.stringify(next));
     return next;
+}
+
+export function ScenarioFile(rows)
+{
+    return { kind: config.transfer.kind, version: config.transfer.version, scenarios: rows };
+}
+
+export function ParseScenarioFile(value)
+{
+    const data = JSON.parse(value);
+    if (data?.kind !== config.transfer.kind || data.version !== config.transfer.version
+        || !Array.isArray(data.scenarios) || data.scenarios.length > config.transfer.maxEntries)
+    {
+        throw new Error(config.transfer.kind);
+    }
+    for (const row of data.scenarios)
+    {
+        const fields = [row.id, row.name, row.classId, row.enemyId, row.deckId];
+        if (!fields.every(value => typeof value === controls.scenario.valueType)
+            || !row.id || !row.name || !Number.isInteger(row.seed)
+            || row.seed < 0 || row.seed > config.maxSeed)
+        {
+            throw new Error(config.transfer.kind);
+        }
+    }
+    return structuredClone(data.scenarios);
 }

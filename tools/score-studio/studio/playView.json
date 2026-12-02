@@ -9,7 +9,8 @@
     "scenarioLabel": "Scenario",
     "modeId": "play-mode",
     "modeLabel": "Play mode",
-    "hostClass": "play-scenario-host"
+    "hostClass": "play-scenario-host",
+    "refreshEvent": "studio-scenarios-shown"
   },
   "viewId": "play",
   "tabPanelId": "tab-play",

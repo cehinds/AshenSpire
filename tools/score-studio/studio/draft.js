@@ -35,6 +35,7 @@ function draftRecord()
         generatorSettings: state.generatorSettings,
         customClasses: state.customClasses,
         customDecks: state.customDecks,
+        scenarios: state.scenarios,
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
         weightSettings: state.weightSettings,
