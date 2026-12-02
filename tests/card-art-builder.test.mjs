@@ -13,6 +13,7 @@ import { applyCardArtStyle, cardArtStyle } from '../src/ui/cardArtStyle.js';
 import { t, UiFullText } from '../src/ui/strings.js';
 import { mountProceduralBuilder } from '../src/ui/tools/cardArtProceduralBuilder.js';
 import { withModalDom } from './helpers/dom.mjs';
+import { StanceCast } from './helpers/triangle-stances.mjs';
 import { BUILDER_TYPES, BUILDER_ELEMENTS, BUILDER_RANK_MAX, BUILDER_PREVIEW_ID,
   normalizeBuilderInput, builderInputFromControls, createBuilderPreview, builderInputJson } from '../src/ui/tools/cardArtBuilderModel.js';
 
@@ -117,7 +118,7 @@ test('every builder type and category renders the same native Core recipe with c
       if (type === 'evade') {
         if (category === 'physical')
         {
-          const defend = builderInputFromControls({ type: 'defend', category, rank });
+          const defend = builderInputFromControls({ type: StanceCast(registries).guard, category, rank });
           const native = createBuilderPreview(registries, defend, previewText);
           const counterpart = playingCardModel(registries, { cardId: BUILDER_PREVIEW_ID },
             { definition: native.definition, rules: run });

@@ -2,6 +2,7 @@
 // Extensible Chromium workflow & heuristic suite for Score Studio and local game build.
 // Add new workflow objects to buildWorkflows() to extend coverage; all writes stay in temp dir.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -67,6 +68,13 @@ function buildWorkflows(
     consoleErrors,
 )
 {
+    const cards = JSON.parse(readFileSync(resolve(server.tempRoot, 'games/ashenspire/packs/core/cards.json'), 'utf8'));
+    const editable = cards.find((card) =>
+        card.id.startsWith('custom.') && card.upgrade?.effects?.[0]?.target === 'enemy'
+        && cards.filter((other) => other.name.toLowerCase().includes(card.name.toLowerCase())).length === 1);
+    assert.ok(editable, 'Expected a uniquely searchable custom card with an enemy-targeted upgrade');
+    const tileSelector = `.studio-card-tile[data-card-id=${JSON.stringify(editable.id)}]`;
+    const editedName = `${editable.name} QA`;
     return [
         {
             name: '1. Boot & card face heuristics',
@@ -100,10 +108,10 @@ function buildWorkflows(
                 await clickTracked(
                     page,
                     metrics,
-                    '.studio-card-tile[data-card-id="custom.card_mx3wv6zf"]',
-                    'Select Blood Rite tile',
+                    tileSelector,
+                    'Select card with upgrade targets',
                 );
-                await page.locator('#edit-name').fill('Blood Rite QA');
+                await page.locator('#edit-name').fill(editedName);
                 metrics.Click('Edit card name');
                 const spInput = page.locator('#edit-sp');
                 await spInput.fill('2');
@@ -115,9 +123,9 @@ function buildWorkflows(
                 await targetSelect.selectOption('allEnemies');
                 metrics.Click('Change upgrade target');
                 const tileText = await page
-                    .locator('.studio-card-tile[data-card-id="custom.card_mx3wv6zf"]')
+                    .locator(tileSelector)
                     .innerText();
-                assert.ok(tileText.includes('Blood Rite QA'));
+                assert.ok(tileText.includes(editedName));
                 metrics.Note(`${targetCount} universal targets on upgrade row`);
             },
         },
@@ -137,7 +145,7 @@ function buildWorkflows(
                 metrics.Shortcut('Ctrl+Z');
                 await pause();
                 const restoredName = await page.locator('#edit-name').inputValue();
-                assert.equal(restoredName, 'Blood Rite', 'Undo restored original card name');
+                assert.equal(restoredName, editable.name, 'Undo restored original card name');
                 metrics.Note('1-click quickbar Undo + Ctrl+Z (0 menus)');
             },
         },
@@ -262,8 +270,8 @@ function buildWorkflows(
                 await clickTracked(
                     page,
                     metrics,
-                    '.studio-card-tile[data-card-id="custom.card_mx3wv6zf"]',
-                    'Select Blood Rite tile',
+                    tileSelector,
+                    'Select card with upgrade targets',
                 );
                 await clickTracked(
                     page,
@@ -591,8 +599,8 @@ function buildWorkflows(
             name: '14. Heuristic: Search filter & 0 uncaught JS errors',
             run: async (page, metrics) =>
             {
-                await page.locator('#card-search').fill('Blood Rite');
-                metrics.Click('Search Blood Rite');
+                await page.locator('#card-search').fill(editable.name);
+                metrics.Click('Search selected card name');
                 await pause();
                 assert.equal(await page.locator('.studio-card-tile').count(), 1);
                 await page.locator('#card-search').fill('');
