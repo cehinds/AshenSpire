@@ -1951,3 +1951,4 @@ body.studio-body .publish-pr-link {
   overflow-y: auto;
   font-size: 0.85rem;
 }
+body.studio-body .studio-toast { top: 16px; bottom: auto; }

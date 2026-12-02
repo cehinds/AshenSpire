@@ -1,5 +1,6 @@
 import { Button, CreateElement } from './dom.js';
-import { SetFieldValue } from './fieldPaths.js';
+import { GetFieldValue, SetFieldValue } from './fieldPaths.js';
+import { DuplicateCollectionRow, MoveCollectionRow } from './collectionRows.js';
 import {
     ARIA_LABEL,
     FieldRenderer,
@@ -189,6 +190,55 @@ function addAction(
         );
 }
 
+function rowActions(renderer, field, context, items, index, row)
+{
+    if (!field.collectionActions)
+    {
+        return row;
+    }
+    const words = renderer.ui.text.collection;
+    const change = (action) => renderer.Change(context, items, action);
+    const move = (target) => change(() =>
+    {
+        MoveCollectionRow(items, index, target);
+    });
+    const duplicate = Button(words.duplicate, renderer.classes.collectionAction,
+        () => change(() => DuplicateCollectionRow(items, index)), words.duplicateTitle);
+    const up = Button(words.up, renderer.classes.collectionAction, () => move(index - 1), words.upTitle);
+    const down = Button(words.down, renderer.classes.collectionAction, () => move(index + 1), words.downTitle);
+    up.disabled = index === 0;
+    down.disabled = index === items.length - 1;
+    row.append(duplicate, up, down);
+    row.draggable = true;
+    row.addEventListener('dragstart', (event) =>
+    {
+        event.stopPropagation();
+        event.dataTransfer.setData('application/x-studio-row', String(index));
+        event.dataTransfer.effectAllowed = 'move';
+    });
+    row.addEventListener('dragover', (event) =>
+    {
+        event.preventDefault();
+        event.stopPropagation();
+    });
+    row.addEventListener('drop', (event) =>
+    {
+        event.preventDefault();
+        event.stopPropagation();
+        const raw = event.dataTransfer.getData('application/x-studio-row');
+        const source = raw === '' ? -1 : Number(raw);
+        if (!Number.isInteger(source) || source < 0 || source >= items.length || source === index)
+        {
+            return;
+        }
+        change(() =>
+        {
+            MoveCollectionRow(items, source, index);
+        });
+    });
+    return row;
+}
+
 export class ListRenderer extends FieldRenderer
 {
     Control(
@@ -213,7 +263,7 @@ export class ListRenderer extends FieldRenderer
                 items,
                 index,
             );
-            return this.Row([input], remove);
+            return rowActions(this, field, context, items, index, this.Row([input], remove));
         });
         const blank = field.itemType === NUMBER_TYPE
             ? 0
@@ -287,11 +337,11 @@ export class ObjectsRenderer extends FieldRenderer
                 items,
                 index,
             );
-            return this.Row(
+            return rowActions(this, field, context, items, index, this.Row(
                 inputs,
                 remove,
                 JSON.stringify(item),
-            );
+            ));
         });
         return this.RowList(
             rows,
@@ -360,7 +410,7 @@ export class ObjectsRenderer extends FieldRenderer
         const renderer = this.registry[subField.type];
         const control = renderer.Control(
             compactField,
-            item[subField.path],
+            GetFieldValue(item, subField.path),
             subContext,
         );
         control.title = subField.label;

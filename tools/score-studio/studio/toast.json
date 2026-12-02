@@ -1,0 +1,26 @@
+{
+  "id": "studio-toast",
+  "hiddenClass": "hidden",
+  "visibleMs": 4000,
+  "neutral": "status",
+  "outcomes": {
+    "status": {
+      "role": "status",
+      "live": "polite"
+    },
+    "success": {
+      "role": "status",
+      "live": "polite",
+      "background": "#174d2c",
+      "foreground": "#ffffff",
+      "border": "#65d88d"
+    },
+    "error": {
+      "role": "alert",
+      "live": "assertive",
+      "background": "#721e25",
+      "foreground": "#ffffff",
+      "border": "#ff9292"
+    }
+  }
+}

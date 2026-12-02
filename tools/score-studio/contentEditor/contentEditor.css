@@ -554,3 +554,4 @@ body.studio-body .ce-form-body:has(> .ce-field-number):not(:has(> :not(.ce-field
 body.studio-body .ce-form-body:has(> .ce-field-number):not(:has(> :not(.ce-field-number))) .ce-problem {
   grid-column: 1;
 }
+body.studio-body .ce-collection-action { flex: 0 0 auto; }

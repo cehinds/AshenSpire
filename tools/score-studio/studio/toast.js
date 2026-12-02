@@ -1,19 +1,28 @@
-// The Score Studio toast: one short status line that hides itself.
-const TOAST_ELEMENT_ID = 'studio-toast';
-const HIDDEN_CLASS = 'hidden';
-const TOAST_VISIBLE_MS = 2800;
+import config from './toast.json' with { type: 'json' };
 
 let toastTimer = null;
 
-/** Shows a message in the toast, restarting its hide timer. */
-export function Toast(message)
+/** Show an explicit outcome; callers that omit it keep the neutral status. */
+export function Toast(message, outcome = config.neutral)
 {
-    const toastElement = document.getElementById(TOAST_ELEMENT_ID);
-    toastElement.textContent = message;
-    toastElement.classList.remove(HIDDEN_CLASS);
+    const element = document.getElementById(config.id);
+    if (!element)
+    {
+        return;
+    }
+    const kind = config.outcomes[outcome] ? outcome : config.neutral;
+    const presentation = config.outcomes[kind];
+    element.textContent = message;
+    element.dataset.outcome = kind;
+    element.style.background = presentation.background || '';
+    element.style.color = presentation.foreground || '';
+    element.style.borderColor = presentation.border || '';
+    element.setAttribute('role', presentation.role);
+    element.setAttribute('aria-live', presentation.live);
+    element.classList.remove(config.hiddenClass);
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() =>
     {
-        toastElement.classList.add(HIDDEN_CLASS);
-    }, TOAST_VISIBLE_MS);
+        element.classList.add(config.hiddenClass);
+    }, config.visibleMs);
 }

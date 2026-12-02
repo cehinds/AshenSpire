@@ -1,0 +1,407 @@
+[
+  {
+    "id": "progressionUnlocks",
+    "label": "Progression unlocks",
+    "file": "content/source/progressionUnlockRows.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "path": "",
+        "label": "Progression unlocks"
+      }
+    ],
+    "fields": [
+      {
+        "path": "",
+        "label": "Rows",
+        "type": "objects",
+        "collectionActions": true,
+        "fields": [
+          {
+            "path": "classId",
+            "label": "Class",
+            "type": "select",
+            "from": {
+              "file": "content/source/classes.json"
+            }
+          },
+          {
+            "path": "level",
+            "label": "Level",
+            "type": "number"
+          },
+          {
+            "path": "kind",
+            "label": "Kind",
+            "type": "select",
+            "options": [
+              "feat",
+              "cards",
+              "relic"
+            ]
+          },
+          {
+            "path": "ref",
+            "label": "Reference",
+            "type": "select",
+            "from": {
+              "any": [
+                {
+                  "section": "cards"
+                },
+                {
+                  "section": "relics"
+                },
+                {
+                  "file": "content/source/classSkillFeats.json"
+                },
+                {
+                  "file": "content/source/progressionFeatRows.json"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wealdEncounters",
+    "label": "Weald encounters",
+    "file": "content/source/wealdEncounters.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "path": "",
+        "label": "Weald encounters"
+      }
+    ],
+    "fields": [
+      {
+        "path": "",
+        "label": "Rows",
+        "type": "objects",
+        "collectionActions": true,
+        "fields": [
+          {
+            "path": "id",
+            "label": "Id",
+            "type": "text"
+          },
+          {
+            "path": "enemies",
+            "label": "Enemies",
+            "type": "list",
+            "itemType": "select",
+            "from": {
+              "section": "enemies"
+            },
+            "collectionActions": true
+          },
+          {
+            "path": "weight",
+            "label": "Weight",
+            "type": "number"
+          },
+          {
+            "path": "pool",
+            "label": "Pool",
+            "type": "select",
+            "options": [
+              "normal",
+              "elite",
+              "boss"
+            ]
+          },
+          {
+            "path": "seat",
+            "label": "Seat",
+            "type": "text"
+          },
+          {
+            "path": "floorBand.min",
+            "label": "Floor min",
+            "type": "number"
+          },
+          {
+            "path": "floorBand.max",
+            "label": "Floor max",
+            "type": "number"
+          },
+          {
+            "path": "targetBand.min",
+            "label": "Target min",
+            "type": "number"
+          },
+          {
+            "path": "targetBand.max",
+            "label": "Target max",
+            "type": "number"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "marchesEncounters",
+    "label": "Marches encounters",
+    "file": "content/source/marchesEncounters.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "path": "",
+        "label": "Marches encounters"
+      }
+    ],
+    "fields": [
+      {
+        "path": "",
+        "label": "Rows",
+        "type": "objects",
+        "collectionActions": true,
+        "fields": [
+          {
+            "path": "id",
+            "label": "Id",
+            "type": "text"
+          },
+          {
+            "path": "enemies",
+            "label": "Enemies",
+            "type": "list",
+            "itemType": "select",
+            "from": {
+              "section": "enemies"
+            },
+            "collectionActions": true
+          },
+          {
+            "path": "weight",
+            "label": "Weight",
+            "type": "number"
+          },
+          {
+            "path": "pool",
+            "label": "Pool",
+            "type": "select",
+            "options": [
+              "normal",
+              "elite",
+              "boss"
+            ]
+          },
+          {
+            "path": "seat",
+            "label": "Seat",
+            "type": "text"
+          },
+          {
+            "path": "floorBand.min",
+            "label": "Floor min",
+            "type": "number"
+          },
+          {
+            "path": "floorBand.max",
+            "label": "Floor max",
+            "type": "number"
+          },
+          {
+            "path": "targetBand.min",
+            "label": "Target min",
+            "type": "number"
+          },
+          {
+            "path": "targetBand.max",
+            "label": "Target max",
+            "type": "number"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "reachEncounters",
+    "label": "Reach encounters",
+    "file": "content/source/reachEncounters.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "path": "",
+        "label": "Reach encounters"
+      }
+    ],
+    "fields": [
+      {
+        "path": "",
+        "label": "Rows",
+        "type": "objects",
+        "collectionActions": true,
+        "fields": [
+          {
+            "path": "id",
+            "label": "Id",
+            "type": "text"
+          },
+          {
+            "path": "enemies",
+            "label": "Enemies",
+            "type": "list",
+            "itemType": "select",
+            "from": {
+              "section": "enemies"
+            },
+            "collectionActions": true
+          },
+          {
+            "path": "weight",
+            "label": "Weight",
+            "type": "number"
+          },
+          {
+            "path": "pool",
+            "label": "Pool",
+            "type": "select",
+            "options": [
+              "normal",
+              "elite",
+              "boss"
+            ]
+          },
+          {
+            "path": "seat",
+            "label": "Seat",
+            "type": "text"
+          },
+          {
+            "path": "floorBand.min",
+            "label": "Floor min",
+            "type": "number"
+          },
+          {
+            "path": "floorBand.max",
+            "label": "Floor max",
+            "type": "number"
+          },
+          {
+            "path": "targetBand.min",
+            "label": "Target min",
+            "type": "number"
+          },
+          {
+            "path": "targetBand.max",
+            "label": "Target max",
+            "type": "number"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rewardBalance",
+    "label": "Reward odds",
+    "file": "content/source/balanceRewards.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "path": "",
+        "label": "Reward odds"
+      }
+    ],
+    "fields": [
+      {
+        "path": "cardChoices",
+        "label": "Card choices",
+        "type": "number"
+      },
+      {
+        "path": "bossRelicChoices",
+        "label": "Boss relic choices",
+        "type": "number"
+      },
+      {
+        "path": "rarityWeights.normal.common",
+        "label": "Normal common",
+        "type": "number"
+      },
+      {
+        "path": "rarityWeights.normal.uncommon",
+        "label": "Normal uncommon",
+        "type": "number"
+      },
+      {
+        "path": "rarityWeights.normal.rare",
+        "label": "Normal rare",
+        "type": "number"
+      },
+      {
+        "path": "rarityWeights.elite.common",
+        "label": "Elite common",
+        "type": "number"
+      },
+      {
+        "path": "rarityWeights.elite.uncommon",
+        "label": "Elite uncommon",
+        "type": "number"
+      },
+      {
+        "path": "rarityWeights.elite.rare",
+        "label": "Elite rare",
+        "type": "number"
+      },
+      {
+        "path": "rarityWeights.boss.common",
+        "label": "Boss common",
+        "type": "number"
+      },
+      {
+        "path": "rarityWeights.boss.uncommon",
+        "label": "Boss uncommon",
+        "type": "number"
+      },
+      {
+        "path": "rarityWeights.boss.rare",
+        "label": "Boss rare",
+        "type": "number"
+      }
+    ]
+  },
+  {
+    "id": "shopStock",
+    "label": "Merchant stock",
+    "file": "content/source/balanceShop.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "path": "",
+        "label": "Merchant stock"
+      }
+    ],
+    "fields": [
+      {
+        "path": "cardStock",
+        "label": "Card stock",
+        "type": "number"
+      },
+      {
+        "path": "relicStock",
+        "label": "Relic stock",
+        "type": "number"
+      },
+      {
+        "path": "flaskStock",
+        "label": "Flask stock",
+        "type": "number"
+      },
+      {
+        "path": "armamentStock",
+        "label": "Armament stock",
+        "type": "number"
+      },
+      {
+        "path": "weaponArtStock",
+        "label": "Weaponart stock",
+        "type": "number"
+      }
+    ]
+  }
+]

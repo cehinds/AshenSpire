@@ -60,7 +60,15 @@
       "overrideTitle": "Tick to set this value here. Untick to use the template value again."
     },
     "listSeparator": ", ",
-    "messageSeparator": " "
+    "messageSeparator": " ",
+    "collection": {
+      "duplicate": "Copy",
+      "duplicateTitle": "Duplicate this line",
+      "up": "↑",
+      "upTitle": "Move up",
+      "down": "↓",
+      "downTitle": "Move down"
+    }
   },
   "splitter": {
     "$note": "The file list width, kept in this browser: pixels, with its bounds, and the CSS variable the list reads.",
@@ -251,7 +259,8 @@
     "booleanToggle": "studio-toggle ce-bool-toggle",
     "override": "studio-toggle ce-override",
     "templateNote": "ce-template-note",
-    "templateProblem": "ce-template-problem"
+    "templateProblem": "ce-template-problem",
+    "collectionAction": "ce-collection-action"
   },
   "mechanics": {
     "$note": "Words and class names of the Mechanics sections: feature lines, rule rows, and the panels under the form.",

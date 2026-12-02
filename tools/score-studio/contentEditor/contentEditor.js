@@ -1,5 +1,6 @@
 // The Score Studio "Game rules" tab: pick a section, edit entries, then Save, Revert or Check.
 // Every word, class name, route and size comes from the JSON files contentConfig.js loads.
+import { Toast } from '../studio/toast.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { CheckOutput } from './checkOutput.js';
 import { AdoptDrafts } from './adoptDrafts.js';
@@ -246,6 +247,7 @@ class ContentEditor
         catch (error)
         {
             this.SetStatus(error.message, true);
+            Toast(error.message, 'error');
         }
     }
 
@@ -381,6 +383,7 @@ class ContentEditor
                 { count },
             );
             this.SetStatus(message, true);
+            Toast(message, 'error');
         }
         return count > 0;
     }
@@ -411,18 +414,24 @@ class ContentEditor
         if (refused.length > 0)
         {
             await this.current.Open();
-            this.SetStatus(refused.join(this.text.messageSeparator), true);
+            const message = refused.join(this.text.messageSeparator);
+            this.SetStatus(message, true);
+            Toast(message, 'error');
             return;
         }
-        this.SetStatus(this.FilesMessage(
+        const message = this.FilesMessage(
             this.text.saved,
             this.text.nothingToSave,
             saved,
-        ));
+        );
+        this.SetStatus(message);
+        Toast(message, 'success');
         this.AnnounceScoringSave(saved);
         if (rebuildErrors.length > 0)
         {
-            this.SetStatus(rebuildErrors.join(this.text.messageSeparator), true);
+            const message = rebuildErrors.join(this.text.messageSeparator);
+            this.SetStatus(message, true);
+            Toast(message, 'error');
         }
         this.ScheduleReload();
         this.shipPanel.Refresh();

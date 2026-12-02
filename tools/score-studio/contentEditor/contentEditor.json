@@ -908,6 +908,9 @@
       "$include": "sections/rarities.json"
     },
     {
+      "$include": "sections/collectionRules.json"
+    },
+    {
       "$include": "sections/customTags.json"
     },
     {
@@ -1320,6 +1323,23 @@
       "listValue": "{classPools.mode}",
       "fields": [
         {
+          "path": "offerCount",
+          "label": "Offers",
+          "type": "number"
+        },
+        {
+          "path": "takeCount",
+          "label": "Picks",
+          "type": "number"
+        },
+        {
+          "path": "categories",
+          "label": "Categories",
+          "type": "list",
+          "itemType": "text",
+          "collectionActions": true
+        },
+        {
           "path": "classPools.enabled",
           "label": "Class pool filtering",
           "type": "boolean"
@@ -1347,8 +1367,9 @@
           "path": "classPools.cardLists.reaver",
           "label": "Reaver reward deck list",
           "type": "list",
-          "itemType": "text",
-          "suggest": {
+          "itemType": "select",
+          "collectionActions": true,
+          "from": {
             "file": "games/ashenspire/packs/core/cards.json"
           }
         },
@@ -1356,8 +1377,9 @@
           "path": "classPools.cardLists.rogue",
           "label": "Rogue reward deck list",
           "type": "list",
-          "itemType": "text",
-          "suggest": {
+          "itemType": "select",
+          "collectionActions": true,
+          "from": {
             "file": "games/ashenspire/packs/core/cards.json"
           }
         },
@@ -1365,8 +1387,9 @@
           "path": "classPools.cardLists.starseer",
           "label": "Starseer reward deck list",
           "type": "list",
-          "itemType": "text",
-          "suggest": {
+          "itemType": "select",
+          "collectionActions": true,
+          "from": {
             "file": "games/ashenspire/packs/core/cards.json"
           }
         },
@@ -1374,8 +1397,9 @@
           "path": "classPools.cardLists.herald",
           "label": "Herald reward deck list",
           "type": "list",
-          "itemType": "text",
-          "suggest": {
+          "itemType": "select",
+          "collectionActions": true,
+          "from": {
             "file": "games/ashenspire/packs/core/cards.json"
           }
         }
@@ -1393,6 +1417,18 @@
       ],
       "listValue": "Offer {offerCount}",
       "fields": [
+        {
+          "path": "offerCount",
+          "label": "Offers",
+          "type": "number"
+        },
+        {
+          "path": "itemsPerCategory",
+          "label": "Items per category",
+          "type": "list",
+          "itemType": "number",
+          "collectionActions": true
+        },
         {
           "path": "classFilter.enabled",
           "label": "Shop class filtering",
