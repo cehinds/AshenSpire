@@ -64,3 +64,21 @@ test('the real Health preset survives the Arcane Ward projection and stack inven
     const inventory = EditableCardSprites(base.componentArt.sprites, card.art.layers.added, registry);
     assert.ok(inventory.some(sprite => sprite.id === 'design-layer-1'));
 });
+import { simpleCardArt } from '../src/ui/cardArtComposition.js';
+import { CARD_ART_DECORATION_LAYER } from '../src/ui/cardArtStack.js';
+
+test('simple card decorations keep their original place when a local transform is applied', () =>
+{
+    const card = { id: 'fixture', type: 'attack', cardTags: ['camp:spell', 'maneuver:attack', 'element:frost'], effects: [] };
+    const baseline = simpleCardArt(card, { registries });
+    const baselineHtml = cardArtLayersHtml(baseline);
+    assert.ok(baselineHtml.indexOf('data-art-composition') < baselineHtml.indexOf('data-art-element'));
+    assert.ok(baselineHtml.indexOf('data-art-element') < baselineHtml.indexOf('data-global-card-art'));
+    const edited = simpleCardArt({ ...card, art: { layers: { transforms: { 'global-shared': { x: 5 } } } } }, { registries });
+    const inventory = edited.unifiedLayers.map(sprite => sprite.id);
+    assert.ok(inventory.includes(CARD_ART_DECORATION_LAYER));
+    const html = cardArtLayersHtml(edited);
+    assert.ok(html.indexOf('data-art-composition') < html.indexOf('data-art-element'));
+    assert.ok(html.indexOf('data-art-element') < html.indexOf('data-art-layer="global-shared"'));
+    assert.equal((html.match(/data-art-element/g) || []).length, 1);
+});

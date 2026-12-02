@@ -1,3 +1,4 @@
+import { CARD_ART_DECORATION_LAYER } from '../../../src/ui/cardArtStack.js';
 import { Toast } from './toast.js';
 import { DesignTransformControls, WireDesignCanvas } from './designCanvas.js';
 import { LayerStackSelection, LayerStackToolbar } from './designLayerStack.js';
@@ -78,7 +79,7 @@ function defaultSprites(def)
     {
         return null;
     }
-    const sprites = CardArtSpriteInventory(art.componentArt, art.globalLayers);
+    const sprites = CardArtSpriteInventory(art.componentArt, art.globalLayers, art.layers);
     return EditableCardSprites(sprites, def.art?.layers?.added, studioRegistries);
 }
 
@@ -141,7 +142,7 @@ function editLayers(edit)
 
 export function ApplyDesignComponent(assetId, layerId)
 {
-    if (IsLayerLocked(SelectedCardDef()?.art?.layers, layerId))
+    if (layerId === CARD_ART_DECORATION_LAYER || IsLayerLocked(SelectedCardDef()?.art?.layers, layerId))
     {
         return;
     }
@@ -267,6 +268,10 @@ function proceduralRule(layerId)
 // A configured layer has its own words; a procedural sprite uses its studioText map or sprite label.
 function layerLabel(layerId, sprite = null)
 {
+    if (layerId === CARD_ART_DECORATION_LAYER)
+    {
+        return rowConfig.decorationLabel;
+    }
     if (Object.hasOwn(balance.cardArt.layers, layerId))
     {
         return StudioText(rowConfig.text.layerName + layerId);
@@ -425,13 +430,15 @@ function layerRow(layerId, sprite, def)
     label.className = Cls.label;
     label.textContent = layerLabel(layerId, sprite);
     const shown = !(own.hidden || []).includes(layerId);
-    row.append(
+    const choice = layerId === CARD_ART_DECORATION_LAYER
+        ? null : assetSelect(layerId, sprite, effective, own.assets?.[layerId]);
+    row.append(...[
         gripButton(layerId),
         thumbnail(effective, sprite),
         label,
-        assetSelect(layerId, sprite, effective, own.assets?.[layerId]),
+        choice,
         visibilityToggle(layerId, shown),
-    );
+    ].filter(Boolean));
     if (layerId !== BACKGROUND_LAYER)
     {
         LayerStackSelection(row, def, layerId, rowLayerIds(def, defaultSprites(def)),

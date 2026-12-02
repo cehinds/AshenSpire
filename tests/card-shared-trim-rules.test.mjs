@@ -38,3 +38,16 @@ test('one matcher serves the native renderer and the Studio coverage count', () 
     }
     assert.equal(CardArtRuleMatches(def, { matchKind: 'tag', matchValue: 'other' }), false);
 });
+import { readFileSync } from 'node:fs';
+
+test('shared status rules match real buildup and supported card effect fields', () =>
+{
+    const cards = JSON.parse(readFileSync(new URL('../content/source/cards/combatExpansionNewCards.json', import.meta.url)));
+    const card = cards.find(row => row.effects?.some(effect => effect.op === 'buildup'));
+    const status = card.effects.find(effect => effect.op === 'buildup').status;
+    assert.equal(CardArtRuleMatches(card, { matchKind: 'status', matchValue: status }), true);
+    assert.equal(CardArtRuleMatches({ effects: [], comboHook: { effects: [{ op: 'buildup', status }] } },
+        { matchKind: 'status', matchValue: status }), true);
+    assert.equal(CardArtRuleMatches({ effects: [], metadata: { effects: [{ op: 'buildup', status }] } },
+        { matchKind: 'status', matchValue: status }), false);
+});

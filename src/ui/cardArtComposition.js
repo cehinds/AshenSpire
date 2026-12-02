@@ -1,3 +1,4 @@
+import { CARD_ART_DECORATION_LAYER } from './cardArtStack.js';
 import { approvedCardArt } from './layeredCardArt.js';
 import { ApplyCardArtOverrides, ApplyCompositionOverrides } from './cardArtOverrides.js';
 import { objectTagIds } from '../content/tags.js';
@@ -66,27 +67,31 @@ const damageElement = (def, tags) => {
 };
 
 /** The visible component and shared sprites, in their default bottom-to-top order. */
-export function CardArtSpriteInventory(componentArt, globalLayers = []) {
+export function CardArtSpriteInventory(componentArt, globalLayers = [], decorations = []) {
   const sprites = componentArt?.sprites || [];
   const top = Math.max(0, ...sprites.map(sprite => Number(sprite.css?.zIndex) || 0));
-  return [...sprites, ...globalLayers.map((sprite, index) => ({
-    ...sprite, css: { ...sprite.css, zIndex: String(top + index + 1) },
+  const motif = decorations.length ? [{ id: CARD_ART_DECORATION_LAYER,
+    decorative: true, css: { position: 'absolute', left: '0%', top: '0%', width: '100%',
+      height: '100%', transformOrigin: '50% 50%', zIndex: String(top + 1) } }] : [];
+  return [...sprites, ...motif, ...globalLayers.map((sprite, index) => ({
+    ...sprite, css: { ...sprite.css, zIndex: String(top + motif.length + index + 1) },
   }))];
 }
 
 function withGlobalCardArt(art, def, registries, tags = []) {
   if (!art) return art;
   const globalLayers = GlobalCardArtSprites(def, registries);
-  if (!globalLayers.length) return ApplyCompositionOverrides(art, def, tags, registries);
+  if (!globalLayers.length && !art.layers?.length)
+    return ApplyCompositionOverrides(art, def, tags, registries);
   const cardLayers = def?.art?.layers;
   if (!cardLayers) {
     const component = ApplyCompositionOverrides(art, def, tags, registries);
-    return Object.freeze({ ...component, globalLayers });
+    return globalLayers.length ? Object.freeze({ ...component, globalLayers }) : component;
   }
-  const inventory = CardArtSpriteInventory(art.componentArt, globalLayers);
+  const inventory = CardArtSpriteInventory(art.componentArt, globalLayers, art.layers);
   const resolved = ApplyCardArtOverrides({ ...art.componentArt, sprites: inventory }, def, tags, registries);
   const globalIds = new Set(globalLayers.map(layer => layer.id));
-  const components = resolved.sprites.filter(sprite => !globalIds.has(sprite.id));
+  const components = resolved.sprites.filter(sprite => !globalIds.has(sprite.id) && !sprite.decorative);
   const globals = resolved.sprites.filter(sprite => globalIds.has(sprite.id));
   return Object.freeze({ ...art, path: resolved.path || art.path,
     componentArt: art.componentArt ? { ...resolved, sprites: components } : null,

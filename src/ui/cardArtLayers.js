@@ -39,11 +39,11 @@ export function cardArtLayersHtml(composition) {
     return `${glow}<svg data-art-${theme ? 'element' : 'status'}="${esc(layer.id)}" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:hidden;color:${tint};opacity:${theme ? '.34' : '.42'}" fill="none" stroke="currentColor" stroke-width="${theme ? '.55' : '.8'}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g${!theme && index > 1 ? ` transform="translate(0 ${index % 2 ? 7 : -7})"` : ''}>${motif}</g></svg>`;
   }).join('');
   const global = composition.unifiedLayers
-    ? unifiedLayersHtml(composition) : GlobalCardArtHtml(composition.globalLayers);
-  return layers || components || global ? `<span data-card-art-layers aria-hidden="true" style="position:absolute;inset:0;display:block;overflow:hidden;pointer-events:none;border-radius:inherit">${background}${components}${layers}${global}</span>` : '';
+    ? unifiedLayersHtml(composition, layers) : GlobalCardArtHtml(composition.globalLayers);
+  return layers || components || global ? `<span data-card-art-layers aria-hidden="true" style="position:absolute;inset:0;display:block;overflow:hidden;pointer-events:none;border-radius:inherit">${background}${components}${composition.unifiedLayers ? '' : layers}${global}</span>` : '';
 }
 
-function unifiedLayersHtml(composition)
+function unifiedLayersHtml(composition, decorations)
 {
     const globals = new Set((composition.globalLayers || []).map(layer => layer.id));
     const sprites = [...composition.unifiedLayers]
@@ -51,9 +51,12 @@ function unifiedLayersHtml(composition)
         .sort((first, second) => Number(first.css.zIndex) - Number(second.css.zIndex));
     return sprites.map((sprite, index) =>
     {
-        const body = globals.has(sprite.id)
-            ? CardArtComponentHtml(sprite)
-            : componentLayersHtml({ ...composition.componentArt, sprites: [sprite] });
+        const style = Object.entries(sprite.css).map(([key, value]) =>
+            `${key.replace(/[A-Z]/g, char => '-' + char.toLowerCase())}:${value}`).join(';');
+        const body = sprite.decorative
+            ? `<span data-art-layer="${esc(sprite.id)}" style="${esc(style)}">${decorations}</span>`
+            : globals.has(sprite.id) ? CardArtComponentHtml(sprite)
+                : componentLayersHtml({ ...composition.componentArt, sprites: [sprite] });
         return `<span style="position:absolute;inset:0;z-index:${index + 1};pointer-events:none">`
             + body + '</span>';
     }).join('');

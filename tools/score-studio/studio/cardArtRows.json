@@ -103,5 +103,6 @@
     "pixel": "px",
     "ariaLabel": "aria-label"
   },
-  "noText": ""
+  "noText": "",
+  "decorationLabel": "Decorative motifs"
 }

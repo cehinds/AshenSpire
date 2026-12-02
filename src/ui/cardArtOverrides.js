@@ -1,3 +1,5 @@
+import { CardAppliedStatusIds } from './globalCardArtLayers.js';
+import { CARD_ART_DECORATION_LAYER } from './cardArtStack.js';
 // Card art layer overrides: a card's own choices beat its first matching tag's art, which beats
 // the maneuver default. Art only; no card text or rule is ever read from here.
 import { layeredCardArtCatalog } from '../content/layeredCardArt.generated.js';
@@ -11,7 +13,6 @@ import { AddedCardSprites, PinnedStack, WithSpriteTransform } from './cardDesign
 
 const BACKGROUND_LAYER = balance.cardArt.fixedLayer;
 const GLOBAL_PREFIX = 'global-';
-const APPLY_STATUS_OP = 'applyStatus';
 const NO_PREFIXES = Object.freeze({ keyword: '', status: '' });
 
 function layerConfig(registries)
@@ -54,18 +55,11 @@ function hasTagArt(config)
     });
 }
 
-function appliedStatuses(effects)
-{
-    return (effects || [])
-        .filter((effect) => effect?.op === APPLY_STATUS_OP && typeof effect.status === 'string')
-        .map((effect) => effect.status);
-}
-
 // A card matches tag art by its tags, then its keywords and the statuses it applies.
 function matchTags(def, tags, prefixes)
 {
     const keywords = (def?.keywords || []).map((keyword) => prefixes.keyword + keyword);
-    const statuses = appliedStatuses(def?.effects).map((status) => prefixes.status + status);
+    const statuses = CardAppliedStatusIds(def).map((status) => prefixes.status + status);
     return [
         ...tags,
         ...keywords,
@@ -81,6 +75,10 @@ function assetFor(
     priorities,
 )
 {
+    if (layerId === CARD_ART_DECORATION_LAYER)
+    {
+        return null;
+    }
     const own = cardLayers?.assets?.[layerId];
     return own || tagAssetFor(tagArt, layerId, tags, priorities);
 }

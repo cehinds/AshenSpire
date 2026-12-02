@@ -1,3 +1,4 @@
+import { cardTokenEffects } from '../model/validate/tokenBindings.js';
 import { cardArtLayers } from '../content/generated/cardArtLayers.js';
 import { reviewedCardArtCatalog } from '../content/reviewedCardArt.generated.js';
 import { layeredCardArtCatalog } from '../content/layeredCardArt.generated.js';
@@ -7,6 +8,15 @@ const center = 50;
 const defaultScale = 80;
 const fullPercent = 100;
 const blendModes = new Set(['normal', 'screen', 'multiply', 'overlay', 'color']);
+
+/** Status grants from the card's supported effect-bearing fields. */
+export function CardAppliedStatusIds(def)
+{
+    const effects = [...cardTokenEffects(def), ...(Array.isArray(def?.comboHook?.effects)
+        ? def.comboHook.effects : [])];
+    return effects.filter(effect => ['applyStatus', 'buildup'].includes(effect?.op)
+        && typeof effect.status === 'string').map(effect => effect.status);
+}
 
 export function CardArtRuleMatches(def, rule)
 {
@@ -19,8 +29,7 @@ export function CardArtRuleMatches(def, rule)
         case 'default': return true;
         case 'type': return def.type === rule.matchValue;
         case 'status':
-            return (def.effects || []).some(effect =>
-                effect?.op === 'applyStatus' && effect.status === rule.matchValue);
+            return CardAppliedStatusIds(def).includes(rule.matchValue);
         case 'tag':
             return [...(def.tags || []), ...(def.cardTags || [])]
                 .some(tag => (typeof tag === 'string' ? tag : tag?.id) === rule.matchValue);
