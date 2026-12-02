@@ -34,11 +34,11 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-02
 
-- **Score Studio publishes saved edits as a pull request to dev** ([#3229](https://github.com/cehinds/AshenSpire/pull/3229), `0.7.5.432`). File > Publish previews saved Studio changes grouped by kind, blocks unrelated dirty files, and opens a chore pull request targeting dev.
+- **Score Studio publishes saved edits as a pull request to dev** ([#3229](https://github.com/cehinds/AshenSpire/pull/3229), `0.7.5.434`). File > Publish previews saved Studio changes grouped by kind, blocks unrelated dirty files, and opens a chore pull request targeting dev.
 
 ## 2026-12-01
 
-- **Score Studio adds pane action strip, single-line undocked header, and split Save menu** ([#3230](https://github.com/cehinds/AshenSpire/pull/3230), `0.7.5.432`). Quick actions sit in the pane header with an icon undock toggle, Weights uses a compact toolbar, and Save opens a split menu.
+- **Score Studio adds pane action strip, single-line undocked header, and split Save menu** ([#3230](https://github.com/cehinds/AshenSpire/pull/3230), `0.7.5.434`). Quick actions sit in the pane header with an icon undock toggle, Weights uses a compact toolbar, and Save opens a split menu.
 - **Score Studio decks work like the card gallery** ([#3228](https://github.com/cehinds/AshenSpire/pull/3228), `0.7.5.432`). Browse decks as tiles with cost curves, drag cards onto decks, reorder decks, edit checked rows together, see per-card appearances, and view deck rule warnings and stats.
 - **Card icons show once in priority order and can be edited in Score Studio** ([#3226](https://github.com/cehinds/AshenSpire/pull/3226), `0.7.5.430`). Card rails deduplicate shared shapes, order type before stance and status, and read their layout, colors, assignments and templates from Score Studio > Customize > Card icons.
 - **Score Studio edits stance rules offline and adds counter stacks** ([#3225](https://github.com/cehinds/AshenSpire/pull/3225), `0.7.5.428`). Stances come from one list in Game rules > Stance rules, counter search shows only counter features, and Game rules edits save offline.
