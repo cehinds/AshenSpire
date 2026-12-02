@@ -73,7 +73,7 @@
       "max": 0
     },
     "tools/score-studio/studio/addFeatureList.js": {
-      "max": 38
+      "max": 25
     },
     "tools/score-studio/studio/addFeatureSearch.js": {
       "max": 0
@@ -154,7 +154,7 @@
       "max": 93
     },
     "tools/score-studio/studio/cardModel.js": {
-      "max": 91
+      "max": 70
     },
     "tools/score-studio/studio/cardSaveButton.js": {
       "max": 0
@@ -163,6 +163,12 @@
       "max": 44
     },
     "tools/score-studio/studio/cardTextView.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/cardTypeMigration.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/cardTypeMigrationModel.js": {
       "max": 0
     },
     "tools/score-studio/studio/cardWeightRows.js": {
@@ -195,6 +201,9 @@
     "tools/score-studio/studio/faceRulesText.js": {
       "max": 4
     },
+    "tools/score-studio/studio/featureBlocks.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/featureDefaults.js": {
       "max": 1
     },
@@ -209,6 +218,9 @@
     },
     "tools/score-studio/studio/galleryView.js": {
       "max": 25
+    },
+    "tools/score-studio/studio/gameContentExport.js": {
+      "max": 0
     },
     "tools/score-studio/studio/gameRulesHost.js": {
       "max": 1
@@ -294,6 +306,9 @@
     "tools/score-studio/studio/quickActions.js": {
       "max": 0
     },
+    "tools/score-studio/studio/quickChips.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/rebalancePreview.js": {
       "max": 21
     },
@@ -347,6 +362,9 @@
     },
     "tools/score-studio/studio/studioUis.js": {
       "max": 19
+    },
+    "tools/score-studio/studio/tagWeightEdit.js": {
+      "max": 0
     },
     "tools/score-studio/studio/tagWeightRows.js": {
       "max": 53

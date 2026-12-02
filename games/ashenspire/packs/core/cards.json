@@ -117,7 +117,8 @@
     "textTemplate": "Break {breakBlock} Block. Deal {damage} damage.",
     "flavor": "Core adapter fixture. Values are provisional and authored in cards.json.",
     "damageSchool": "physical",
-    "exposureBuildupPerHit": 0
+    "exposureBuildupPerHit": 0,
+    "cardType": "attack"
   },
   {
     "id": "core.sweep",
@@ -178,7 +179,8 @@
     "textTemplate": "Break {breakBlock} Block. Deal {damage} damage.",
     "flavor": "Core adapter fixture. Values are provisional and authored in cards.json.",
     "damageSchool": "physical",
-    "exposureBuildupPerHit": 0
+    "exposureBuildupPerHit": 0,
+    "cardType": "attack"
   },
   {
     "id": "core.starseerSpecial",
@@ -1404,7 +1406,8 @@
     },
     "flavor": "Core adapter fixture. Values are provisional and authored in cards.json.",
     "damageSchool": "physical",
-    "exposureBuildupPerHit": 0
+    "exposureBuildupPerHit": 0,
+    "cardType": "attack"
   },
   {
     "id": "core.rendingSmash",
@@ -1466,7 +1469,8 @@
     },
     "flavor": "Core adapter fixture. Values are provisional and authored in cards.json.",
     "damageSchool": "physical",
-    "exposureBuildupPerHit": 0
+    "exposureBuildupPerHit": 0,
+    "cardType": "attack"
   },
   {
     "id": "core.wideSweep",
@@ -1619,7 +1623,8 @@
     },
     "flavor": "Core adapter fixture. Values are provisional and authored in cards.json.",
     "damageSchool": "physical",
-    "exposureBuildupPerHit": 0
+    "exposureBuildupPerHit": 0,
+    "cardType": "attack"
   },
   {
     "id": "core.skullsplitter",
@@ -1681,7 +1686,8 @@
     },
     "flavor": "Core adapter fixture. Values are provisional and authored in cards.json.",
     "damageSchool": "physical",
-    "exposureBuildupPerHit": 0
+    "exposureBuildupPerHit": 0,
+    "cardType": "attack"
   },
   {
     "id": "core.whirlwind",
@@ -2611,7 +2617,8 @@
     },
     "flavor": "Core adapter fixture. Values are provisional and authored in cards.json.",
     "damageSchool": "physical",
-    "exposureBuildupPerHit": 0
+    "exposureBuildupPerHit": 0,
+    "cardType": "attack"
   },
   {
     "id": "core.rallyingRoar",
@@ -5864,7 +5871,8 @@
         }
       ],
       "textTemplate": "Deal {damage} damage. Apply {vulnerable} Vulnerable."
-    }
+    },
+    "cardType": "attack"
   },
   {
     "id": "custom.card_mx3wku1i",

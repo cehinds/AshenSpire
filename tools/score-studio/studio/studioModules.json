@@ -263,10 +263,28 @@
       "$note": "Ranks the Add Feature options for a search by name and id (rules in addFeatureSearch.json). No listeners."
     },
     {
+      "id": "quickChips",
+      "path": "./quickChips.js",
+      "enabled": true,
+      "$note": "Which features the quick-add chips show: the most recent first, then the defaults. Pure helpers, no listeners."
+    },
+    {
+      "id": "tagWeightEdit",
+      "path": "./tagWeightEdit.js",
+      "enabled": true,
+      "$note": "Edits a tag weight in place from its Active features row, staged like a Weights edit. No listeners."
+    },
+    {
       "id": "stanceTags",
       "path": "./stanceTags.js",
       "enabled": true,
       "$note": "The stances a card can take as tags and the Card Types the picker shows, read from the approved stance list. No listeners."
+    },
+    {
+      "id": "gameContentExport",
+      "path": "./gameContentExport.js",
+      "enabled": true,
+      "$note": "Writes the drafted Game rules files with the game files: through the editor server, else one download. No listeners."
     },
     {
       "id": "gameRulesHost",
@@ -685,6 +703,25 @@
       "path": "./studioUis.js",
       "enabled": true,
       "$note": "Starts the tool UIs at boot (File > Save, tools dialogs, subclass lists, card selection, deck lists, the dock, templates) with the studio functions each calls. No Wire(); boot starts them after wiring."
+    },
+    {
+      "id": "featureBlocks",
+      "path": "./featureBlocks.js",
+      "enabled": true,
+      "$note": "Audited engine warning checks for Active features rows (EngineBlocks, FeatureWarningHtml), read from featureBlocks.json. No listeners."
+    },
+    {
+      "id": "cardTypeMigrationModel",
+      "path": "./cardTypeMigrationModel.js",
+      "enabled": true,
+      "$note": "Pure tag filtering, footer preview, and Card Type update helpers for cardTypeMigration.js."
+    },
+    {
+      "id": "cardTypeMigration",
+      "path": "./cardTypeMigration.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Tools > Set Card Type by tag modal for bulk footer/Card Type migration."
     },
     {
       "id": "cardAppearancesModel",

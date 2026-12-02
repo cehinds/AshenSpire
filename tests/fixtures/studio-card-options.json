@@ -1,14 +1,39 @@
 {
   "$note": "The Card Type picker choices and the rarities the game lists, offered even when no card holds them.",
-  "rarities": ["starter", "common", "uncommon", "rare", "special"],
+  "rarities": [
+    "starter",
+    "common",
+    "uncommon",
+    "rare",
+    "special"
+  ],
   "pickerKinds": {
     "smash": {
-      "tags": ["maneuver:smash", "classification.attack"],
+      "tags": [
+        "maneuver:smash",
+        "classification.attack"
+      ],
       "type": "attack"
     },
     "attack": {
-      "tags": ["maneuver:attack", "classification.attack"],
+      "tags": [
+        "maneuver:attack",
+        "classification.attack"
+      ],
       "type": "attack"
+    }
+  },
+  "storedKinds": {
+    "attackWithSmashTag": {
+      "card": {
+        "type": "attack",
+        "cardType": "attack",
+        "tags": [
+          "maneuver:smash",
+          "classification.attack"
+        ]
+      },
+      "kind": "attack"
     }
   }
 }

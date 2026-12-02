@@ -402,6 +402,20 @@ body.studio-body .customization-card-save.s-btn:disabled {
   opacity: 0.6;
   cursor: default;
 }
+body.studio-body .tag-weight-edit { cursor: pointer; }
+body.studio-body .tag-weight-input { width: 5em; height: var(--studio-control-h, 28px); }
+body.studio-body .feature-warn-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--as-warning, #f0b84c);
+  background: color-mix(in srgb, var(--as-warning, #f0b84c) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--as-warning, #f0b84c) 40%, transparent);
+  cursor: help;
+}
 body.studio-body .customization-toolbar .pane-icon-button
 {
     margin-left: auto;

@@ -1,0 +1,13 @@
+{
+  "id": "customTags",
+  "label": "Custom tags",
+  "kind": "customTags",
+  "file": "content/source/balanceCustomTags.json",
+  "entries": [
+    {
+      "path": "",
+      "label": "Custom tags"
+    }
+  ],
+  "fields": []
+}
