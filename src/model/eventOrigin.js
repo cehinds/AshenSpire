@@ -3,6 +3,7 @@ const ORIGIN_REGISTRIES = Object.freeze({
     relic: 'relics',
     status: 'statuses',
     stance: 'stances',
+    enemy: 'enemies',
 });
 
 export function EventOriginMatches(event, origin)

@@ -725,6 +725,7 @@ const enemyMoveSchema = obj({
 });
 
 const enemyPhaseSchema = obj({
+  reactionId: opt(str),
   on: en(...TRIGGER_EVENTS),
   pct: opt(num),
   once: opt(bool),

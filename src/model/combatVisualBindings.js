@@ -13,7 +13,7 @@ export const CombatVisualEvents = Object.freeze({
     relicTriggered: [],
 });
 
-const BINDING_KEYS = new Set(['id', 'on', 'origin', 'visuals', 'status']);
+const BINDING_KEYS = new Set(['id', 'on', 'origin', 'visuals', 'status', 'reactionId', 'propertyTag']);
 const VISUAL_KEYS = new Set(['kind', 'recipient']);
 
 function originExists(origin, bundle)
@@ -44,7 +44,41 @@ function visualProblems(visual, recipients)
     return problems;
 }
 
-export function CombatVisualBindingProblems(bindings, bundle)
+function reactionExists(binding, bundle, authored)
+{
+    if (!binding.reactionId)
+    {
+        return binding.reactionId === undefined;
+    }
+    const { kind, id } = binding.origin || {};
+    const candidates = [...authored];
+    const table = kind === 'status' ? bundle.statuses : bundle.enemies;
+    const definition = (table || []).find((row) => row.id === id);
+    const hooks = kind === 'status' ? definition?.hooks : definition?.phases;
+    candidates.push(...(hooks || []).map((rule) =>
+    {
+        return { kind, id, reactionId: rule.reactionId };
+    }));
+    for (const rule of bundle.propertyRules || [])
+    {
+        const assigned = (bundle.tagging || []).some((row) => row.family === kind
+            && row.objectId === id && row.tagId === rule.tag);
+        if (assigned)
+        {
+            candidates.push(...(rule.triggers || []).map((trigger) =>
+            {
+                return { kind, id, propertyTag: rule.tag, reactionId: trigger.reactionId };
+            }));
+        }
+    }
+    return typeof binding.reactionId === 'string' && candidates.some((row) =>
+    {
+        return row.kind === kind && row.id === id && row.reactionId === binding.reactionId
+            && (!binding.propertyTag || row.propertyTag === binding.propertyTag);
+    });
+}
+
+export function CombatVisualBindingProblems(bindings, bundle, authored = [])
 {
     if (!Array.isArray(bindings))
     {
@@ -70,6 +104,10 @@ export function CombatVisualBindingProblems(bindings, bundle)
         if (!recipients || !recipients.length || !originExists(binding.origin, bundle))
         {
             problems.push(`${at}: Unsupported event or unknown origin reference.`);
+        }
+        if (!reactionExists(binding, bundle, authored))
+        {
+            problems.push(`${at}: Unknown reaction reference.`);
         }
         if (!Array.isArray(binding.visuals) || !binding.visuals.length)
         {
@@ -114,6 +152,8 @@ export function CombatVisualPlans(event, registries, stock = [])
     for (const binding of registries?.combatVisualBindings || [])
     {
         if (binding.on !== event.type || !EventOriginMatches(event, binding.origin)
+            || binding.reactionId && binding.reactionId !== event.triggeredBy?.reactionId
+            || binding.propertyTag && binding.propertyTag !== event.triggeredBy?.propertyTag
             || binding.status && binding.status !== event.status)
         {
             continue;

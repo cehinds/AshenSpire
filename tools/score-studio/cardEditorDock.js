@@ -1,6 +1,7 @@
 import { StudioText } from './studioText.js';
 import { SyncSearchableChoice } from './studio/kit/searchableChoice.js';
 import paneTable from './studio/paneActions.json' with { type: 'json' };
+import triggerConfig from './studio/triggerBuilder.json' with { type: 'json' };
 
 // One customization pane and one copy of every form. Switching galleries or
 // docking reparents live DOM nodes, preserving inputs, listeners and selection.
@@ -12,6 +13,7 @@ const VIEWS = [
     'design',
     'weights',
     'naming',
+    triggerConfig.paneView,
     'decks',
     'icons',
     'rules',
@@ -154,6 +156,7 @@ const VIEW_NAMES = Object.freeze(
         design: StudioText('editorDock.views.design'),
         weights: StudioText('editorDock.views.weights'),
         naming: StudioText('editorDock.views.naming'),
+        [triggerConfig.paneView]: triggerConfig.text.title,
         decks: StudioText('editorDock.views.decks'),
         icons: StudioText('editorDock.views.icons'),
         rules: StudioText('editorDock.views.rules'),
@@ -174,6 +177,7 @@ const VIEW_SCOPES = {
     design: 'shared',
     weights: 'global',
     naming: 'global',
+    [triggerConfig.paneView]: 'global',
     decks: 'deck',
     icons: 'global',
     rules: 'game',
@@ -187,6 +191,7 @@ const SCOPE_TEXT = Object.freeze(
         design: () => StudioText('editorDock.scope.design'),
         weights: () => StudioText('editorDock.scope.weights'),
         naming: () => StudioText('editorDock.scope.naming'),
+        [triggerConfig.paneView]: () => StudioText('editorDock.scope.triggers'),
         decks: () => StudioText('editorDock.scope.decks'),
         icons: () => StudioText('editorDock.scope.icons'),
         rules: () => StudioText('editorDock.scope.rules'),
@@ -733,6 +738,7 @@ export function initCardEditorDock(ctx)
             design: ctx.views?.design || doc.getElementById(DockId.ArtTab),
             weights: ctx.views?.weights || doc.getElementById(DockId.WeightsTab),
             naming: ctx.views?.weights || doc.getElementById(DockId.WeightsTab),
+            [triggerConfig.paneView]: ctx.views?.triggers,
             decks: ctx.views?.decks,
             icons: ctx.views?.icons,
             rules: ctx.views?.rules,

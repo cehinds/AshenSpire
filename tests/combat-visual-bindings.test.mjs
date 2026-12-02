@@ -71,3 +71,37 @@ test('exact origins never use tags and relic announcement reads its actual field
         kind: 'relic', id: 'fixtureRelic',
     }), true);
 });
+
+test('per-reaction visuals remain distinct after hook reordering and use seat fallback', () =>
+{
+    const bindings = ['first', 'second'].map((reactionId, index) =>
+    {
+        return {
+            ...fixture.bindings[0],
+            id: reactionId,
+            reactionId,
+            visuals: [{ kind: index ? 'emberbolt' : 'starbolt', recipient: 'target' }],
+        };
+    });
+    const bundle = {
+        ...fixture.bundle,
+        propertyRules: [{
+            tag: 'fixtureProperty',
+            triggers: [{ reactionId: 'second' }, { reactionId: 'first' }],
+        }],
+        tagging: [{ family: 'relic', objectId: 'fixtureRelic', tagId: 'fixtureProperty' }],
+    };
+    assert.deepEqual(CombatVisualBindingProblems(bindings, bundle), []);
+    const event = {
+        ...fixture.receipt,
+        targetPlayerId: undefined,
+        playerId: 'seat-two',
+        triggeredBy: { ...fixture.receipt.triggeredBy, reactionId: 'second' },
+    };
+    const decorated = decorateCombatEffects([event], { combatVisualBindings: bindings });
+    assert.deepEqual(decorated[0].authoredVisualPlans, [
+        { kind: 'emberbolt', targetId: 'seat-two' },
+    ]);
+    bindings[0].reactionId = 'missing';
+    assert.match(CombatVisualBindingProblems(bindings, bundle).join(' '), /reaction reference/);
+});

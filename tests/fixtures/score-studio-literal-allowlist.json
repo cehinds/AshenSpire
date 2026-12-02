@@ -542,6 +542,15 @@
     },
     "tools/score-studio/studio/workspaceTabs.js": {
       "max": 20
+    },
+    "tools/score-studio/studio/triggerBuilderModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerBuilderRows.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerBuilderPane.js": {
+      "max": 0
     }
   }
 }

@@ -22,6 +22,10 @@ import {
 } from './content-editor-request.mjs';
 import { RunShipScript, ShipJob, StartShip } from './content-editor-ship.mjs';
 import { ReadStringUsage } from './content-editor-string-usage.mjs';
+import triggerConfig from './score-studio/studio/triggerBuilder.json' with { type: 'json' };
+import { ReadTriggerCatalog, SaveTriggerReaction } from './trigger-builder-store.mjs';
+import { acquire, lockEnv } from './lib/build-lock.mjs';
+import { RunPackCardsBuildStep } from './score-studio-pack-cards.mjs';
 
 export const CONTENT_API_PREFIX = CONTENT_API.prefix;
 
@@ -34,6 +38,12 @@ const GATE = new ContentGate();
 const SHIP_JOB = new ShipJob();
 
 const ROUTES = {
+    [`${METHOD_GET} ${triggerConfig.route}`]: async (req, root) => ReadTriggerCatalog(root),
+    [`${METHOD_POST} ${triggerConfig.route}`]: async (req, root) =>
+    {
+        const body = await ReadJsonBody(req);
+        return GATE.RunCheck(() => SaveTriggerReaction(root, body), 'checkBusy');
+    },
     [`${METHOD_GET} ${routes.file}`]: async (req, root, query) =>
     {
         return { text: await ReadContentFile(root, query.get('path')) };
@@ -57,14 +67,32 @@ const ROUTES = {
                 body.text,
                 body.baseHash,
             );
-        const saved = await GATE.RunSave(write);
-        ForgetUsage(root, saved.path);
-        const { rebuilt, error } = RebuildAfterSave(root, saved.path);
-        return {
-            ...saved,
-            rebuilt,
-            rebuildError: error,
-        };
+        return GATE.RunSave(async () =>
+        {
+            const release = await acquire(root, 'Studio content save');
+            try
+            {
+                const saved = await write();
+                ForgetUsage(root, saved.path);
+                const runLocked = (steps) =>
+                {
+                    for (const step of steps)
+                    {
+                        RunPackCardsBuildStep(root, step.args, {
+                            ...process.env,
+                            ...lockEnv(release),
+                        });
+                    }
+                    return { ok: true };
+                };
+                const { rebuilt, error } = RebuildAfterSave(root, saved.path, runLocked);
+                return { ...saved, rebuilt, rebuildError: error };
+            }
+            finally
+            {
+                release();
+            }
+        });
     },
     [`${METHOD_GET} ${routes.usage}`]: async (req, root, query) =>
     {

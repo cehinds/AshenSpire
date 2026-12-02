@@ -388,6 +388,7 @@ export function validateEffects(effects, path, vctx)
 }
 
 const TRIGGER_FIELDS = new Set([
+    'reactionId',
     'on',
     'if',
     'do',
@@ -422,6 +423,11 @@ export function validateTriggers(triggers, path, vctx)
             {
                 err(`${p}.${key}`, `Unknown trigger field '${key}'`);
             }
+        }
+        if (trig.reactionId !== undefined
+            && (typeof trig.reactionId !== 'string' || !trig.reactionId.trim()))
+        {
+            err(`${p}.reactionId`, 'must be a nonempty stable reaction ID');
         }
         if (!TRIGGER_EVENTS.includes(trig.on))
         {
@@ -625,7 +631,8 @@ export function validatePredicate(pred, path, vctx)
             }
             break;
         case 'eventOriginIs':
-            if (!EventOriginReferenceExists(pred, vctx.bundle || vctx.ids))
+            if (!['card', 'move', 'relic', 'status', 'stance'].includes(pred.kind)
+                || !EventOriginReferenceExists(pred, vctx.bundle || vctx.ids))
             {
                 err(`${path}.id`, 'Unknown or unsupported exact event origin reference');
             }

@@ -49,7 +49,7 @@ export function combatEffectForEvent(event={}){
 export function decorateCombatEffects(events,registries,barriers=new Map()){
  let defenseCast=null;
  return events.map(raw=>{
-  const event = {...raw, authoredVisualPlans: CombatVisualPlans(raw, registries)};
+  const event = {...raw, authoredVisualPlans: CombatVisualPlans(combatEffectReceipt(raw), registries)};
   if(event.type==='cardPlayed'){
    const card=resolveCard(registries,{cardId:event.cardId,profileId:event.profileId,upgraded:event.upgraded});
    const kind=combatEffectPlan({...card,cardTags:combatEffectTags(registries,card)})?.kind;

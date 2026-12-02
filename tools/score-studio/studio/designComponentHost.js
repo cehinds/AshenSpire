@@ -2,6 +2,7 @@ import { SearchableChoice } from './kit/searchableChoice.js';
 import { ActiveDesignScope, BindDesignScope, SelectDesignScope } from './designScopes.js';
 import { ReleaseDesignRules, RenderDesignRules } from './designSharedRules.js';
 import { ClearDesignComponent } from './designComponentPreview.js';
+import triggerConfig from './triggerBuilder.json' with { type: 'json' };
 import config from './designComponents.json' with { type: 'json' };
 
 function panelShell(container, scope)
@@ -58,6 +59,16 @@ export function RenderComponentHost(container, def, services)
     if (scope === 'rules')
     {
         RenderDesignRules(body, def);
+    }
+    else if (scope === triggerConfig.paneView)
+    {
+        import('./triggerBuilderPane.js').then(({ RenderTriggerBuilder }) =>
+        {
+            if (body.isConnected)
+            {
+                RenderTriggerBuilder(body);
+            }
+        });
     }
     else if (scope === 'library')
     {

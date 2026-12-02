@@ -1,0 +1,247 @@
+{
+  "paths": {
+    "nodes": "content/source/nodeEffects.json",
+    "tagging": "content/source/tagging.csv",
+    "statuses": "content/source/statuses.json",
+    "visuals": "content/source/combatVisualBindings.json",
+    "enemies": "games/ashenspire/packs/core/enemies"
+  },
+  "route": "/__content/reaction",
+  "paneView": "triggers",
+  "toast": {
+    "success": "success",
+    "error": "error"
+  },
+  "classes": {
+    "form": "design-component-form",
+    "row": "design-component-actions",
+    "field": "design-component-field",
+    "note": "ce-hint"
+  },
+  "text": {
+    "title": "Triggers",
+    "owner": "Owner",
+    "source": "Source",
+    "ownerSource": "Owner's event",
+    "anySource": "Any event source",
+    "trigger": "Trigger",
+    "reaction": "Reaction",
+    "new": "New reaction",
+    "gameplay": "Gameplay effects",
+    "visuals": "Visual effects",
+    "visualEvent": "Visual receipt",
+    "visualHint": "Visuals follow confirmed outcomes caused by this owner. They do not change gameplay.",
+    "add": "Add",
+    "remove": "Remove",
+    "duplicate": "Duplicate",
+    "up": "Move up",
+    "down": "Move down",
+    "save": "Save reaction",
+    "reload": "Reload",
+    "once": "Once per combat",
+    "limit": "Per turn (0 = unlimited)",
+    "operation": "Effect",
+    "target": "Target",
+    "amount": "Amount",
+    "status": "Status",
+    "kind": "Visual",
+    "recipient": "Recipient",
+    "loading": "Loading triggers\u2026",
+    "saved": "Reaction saved and runtime rebuilt.",
+    "saving": "Saving and rebuilding\u2026",
+    "shared": "Shared property: this edit affects",
+    "canonical": "Saved in",
+    "unsupported": "This rule uses settings outside the builder. Its existing data is preserved.",
+    "enemySource": "Enemy phase events have no owner source filter; use Any event source.",
+    "externalHint": "External means another in-game card, move, relic, status or stance. Exact IDs use event provenance.",
+    "noVisualOwner": "This owner has no proven origin on outcome receipts; visual authoring is unavailable.",
+    "noOwners": "No supported listener owners are available.",
+    "noGameplay": "Add at least one gameplay effect.",
+    "selfFeedback": "This effect can emit its own trigger event. Add a finite gate.",
+    "scriptUnsupported": "Scripted or unsupported operation paths cannot be authored here.",
+    "invalidAmount": "Enter a finite amount.",
+    "invalidSource": "Choose an existing source supported by this event.",
+    "invalidEvent": "Choose a supported event for this owner.",
+    "invalidVisualEvent": "Choose a confirmed outcome receipt produced by these effects."
+  },
+  "defaults": {
+    "on": "playerTurnStart",
+    "effect": {
+      "op": "block",
+      "target": "self",
+      "amount": 1
+    },
+    "visual": {
+      "kind": "starbolt",
+      "recipient": "target"
+    },
+    "visualEvent": "blockGained",
+    "indent": 2
+  },
+  "operations": {
+    "block": {
+      "label": "Gain Block",
+      "event": "blockGained",
+      "value": "amount"
+    },
+    "heal": {
+      "label": "Heal",
+      "event": "healed",
+      "value": "amount"
+    },
+    "damage": {
+      "label": "Deal damage",
+      "event": "damageDealt",
+      "value": "amount"
+    },
+    "restoreMana": {
+      "label": "Restore Mana",
+      "event": "manaRestored",
+      "value": "amount"
+    },
+    "restoreStamina": {
+      "label": "Recover Stamina",
+      "event": "staminaRecovered",
+      "value": "amount"
+    },
+    "applyStatus": {
+      "label": "Apply status",
+      "event": "statusApplied",
+      "value": "stacks",
+      "status": true
+    }
+  },
+  "targets": [
+    "self",
+    "owner",
+    "enemy",
+    "allEnemies",
+    "player"
+  ],
+  "events": [
+    "combatStart",
+    "playerTurnStart",
+    "playerTurnEnd",
+    "enemyTurnStart",
+    "enemyTurnEnd",
+    "cardPlayed",
+    "damageDealt",
+    "statusApplied",
+    "healed",
+    "blockGained",
+    "manaRestored",
+    "staminaRecovered",
+    "relicTriggered"
+  ],
+  "statusEvents": [
+    "ownerTurnStart",
+    "ownerTurnEnd"
+  ],
+  "originEvents": {
+    "card": [
+      "cardPlayed",
+      "damageDealt",
+      "statusApplied",
+      "healed",
+      "blockGained",
+      "manaRestored",
+      "staminaRecovered"
+    ],
+    "move": [
+      "damageDealt",
+      "statusApplied",
+      "healed",
+      "blockGained",
+      "manaRestored",
+      "staminaRecovered"
+    ],
+    "relic": [
+      "relicTriggered",
+      "damageDealt",
+      "statusApplied",
+      "healed",
+      "blockGained",
+      "manaRestored",
+      "staminaRecovered"
+    ],
+    "status": [
+      "damageDealt",
+      "statusApplied",
+      "healed",
+      "blockGained",
+      "manaRestored",
+      "staminaRecovered"
+    ],
+    "stance": [
+      "damageDealt",
+      "statusApplied",
+      "healed",
+      "blockGained",
+      "manaRestored",
+      "staminaRecovered"
+    ]
+  },
+  "outputs": {
+    "files": [
+      "games/ashenspire/game.lock.json",
+      "games/ashenspire/packs/core/characters.json",
+      "games/ashenspire/packs/core/enemies/_reference.json",
+      "games/ashenspire/packs/core/enemies/_reference.md"
+    ],
+    "trees": [
+      "src/content/generated",
+      "src/framework/data"
+    ]
+  },
+  "buildSteps": [
+    [
+      "tools/enemy-sheets.mjs",
+      "--write"
+    ],
+    [
+      "tools/content-build.mjs"
+    ],
+    [
+      "tools/game-config.mjs",
+      "build"
+    ]
+  ],
+  "codes": {
+    "number": "number",
+    "string": "string",
+    "status": "status",
+    "enemy": "enemy",
+    "owner": "owner",
+    "any": "any",
+    "eventSourceIsOwner": "eventSourceIsOwner",
+    "eventOriginIs": "eventOriginIs",
+    "all": "all",
+    "div": "div",
+    "p": "p",
+    "button": "button",
+    "buttonType": "button",
+    "input": "input",
+    "checkbox": "checkbox",
+    "ariaLabel": "aria-label",
+    "click": "click",
+    "change": "change",
+    "dragstart": "dragstart",
+    "dragover": "dragover",
+    "drop": "drop",
+    "dragData": "application/x-studio-reaction-row",
+    "post": "POST",
+    "contentType": "Content-Type",
+    "jsonMime": "application/json",
+    "colon": ":",
+    "separator": " \u00b7 ",
+    "space": " ",
+    "comma": ", ",
+    "blank": "",
+    "unknownIndex": "Unknown reaction index."
+  },
+  "ownerSourceEvents": [
+    "cardPlayed",
+    "damageDealt",
+    "statusApplied"
+  ]
+}

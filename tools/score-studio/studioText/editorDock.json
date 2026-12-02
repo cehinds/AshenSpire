@@ -30,7 +30,8 @@
     "icons": "Card icons",
     "rules": "Game rules",
     "play": "Play",
-    "naming": "Naming"
+    "naming": "Naming",
+    "triggers": "Triggers"
   },
   "scope": {
     "$note": "The line under the name saying what an edit in each view reaches.",
@@ -42,7 +43,8 @@
     "rules": "Game rules and settings \u00b7 every card and fight follows them",
     "play": "Local build \u00b7 play-test saved game changes live",
     "choose": "Choose a {noun} in the library to edit it.",
-    "naming": "Shared card naming rules"
+    "naming": "Shared card naming rules",
+    "triggers": "Canonical reactions · gameplay and presentation"
   },
   "contextFields": {
     "$note": "Labels of the column beside the card outside Properties.",

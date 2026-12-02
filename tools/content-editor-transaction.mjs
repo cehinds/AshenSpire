@@ -162,16 +162,13 @@ export async function SaveContentTransaction(root, changes, options)
     {
         throw new Error('A transaction needs distinct source paths.');
     }
-    return withLocks(paths, async () =>
+    const release = await (options.acquire || acquire)(root, HOLDER);
+    try
     {
-        const release = await (options.acquire || acquire)(root, HOLDER);
-        try
-        {
-            return await commit(root, changes, options, release);
-        }
-        finally
-        {
-            release();
-        }
-    });
+        return await withLocks(paths, () => commit(root, changes, options, release));
+    }
+    finally
+    {
+        release();
+    }
 }
