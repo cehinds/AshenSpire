@@ -1,3 +1,4 @@
+import { RefreshComponentActions } from './componentActions.js';
 // The card editor's Save: lit while the selected card differs from the game's card file.
 // Edits still auto-save to the temp draft; this writes only the selected card.
 import { state, StudioUi } from './studioState.js';
@@ -67,6 +68,7 @@ class CardSaveButton
     refresh()
     {
         StudioUi.cardEditorDockUi?.refreshActions?.();
+        RefreshComponentActions();
         if (this.#saving)
         {
             return;
@@ -90,6 +92,7 @@ class CardSaveButton
         }
         this.#saving = true;
         StudioUi.cardEditorDockUi?.refreshActions?.();
+        RefreshComponentActions();
         this.#button.disabled = true;
         this.#button.textContent = StudioText(TextKey.saving);
         try
