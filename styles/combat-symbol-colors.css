@@ -90,7 +90,7 @@
 :root .card-tag-symbol[data-tag-id] svg[fill='currentColor'],
 :root .combat :is(.combat-health-evade-icon, .combat-health-precision-icon, .combat-health-counter-icon, .combat-health-reflect-icon) > svg[fill='currentColor'] {
   stroke: var(--combat-symbol-outline) !important;
-  stroke-width: 1.5px !important;
+  stroke-width: var(--combat-symbol-outline-width, 1.5px) !important;
   paint-order: stroke fill;
   filter: drop-shadow(0 -1px 0 var(--combat-symbol-trim, var(--combat-symbol-black-trim)))
           drop-shadow(0 1px 0 var(--combat-symbol-trim, var(--combat-symbol-black-trim)))

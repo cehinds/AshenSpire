@@ -1,0 +1,44 @@
+/* The Art layers rows in a card's Properties and the Change art button on its preview. */
+body.studio-body .inspector-preview-wrap { position: relative; }
+body.studio-body .change-art-button {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+body.studio-body .inspector-preview-wrap:hover .change-art-button,
+body.studio-body .change-art-button:focus-visible { opacity: 1; }
+@media (hover: none) { body.studio-body .change-art-button { opacity: 1; } }
+body.studio-body .card-art-layers-list { display: flex; flex-direction: column; gap: 4px; }
+body.studio-body .card-art-row {
+  display: grid;
+  grid-template-columns: 22px 34px 92px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+body.studio-body .card-art-row.is-dragging { opacity: 0.45; }
+body.studio-body .card-art-grip { cursor: grab; background: none; border: 0; color: inherit; }
+body.studio-body .card-art-grip:disabled { cursor: default; opacity: 0.35; }
+body.studio-body .card-art-thumb {
+  width: 34px;
+  height: 42px;
+  object-fit: contain;
+  background: #0b0e14;
+  border-radius: 4px;
+}
+body.studio-body .card-art-label { font-size: 12px; }
+body.studio-body .card-art-asset { min-width: 0; width: 100%; }
+body.studio-body .card-art-menu {
+  position: fixed;
+  z-index: 1000;
+  background: #12161f;
+  border: 1px solid var(--st-border);
+  border-radius: 6px;
+  padding: 4px;
+}
+body.studio-body .card-art-menu-item { background: none; border: 0; color: inherit; padding: 4px 10px; cursor: pointer; }

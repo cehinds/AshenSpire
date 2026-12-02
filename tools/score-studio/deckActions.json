@@ -1,0 +1,11 @@
+{
+  "$note": "How the deck tile menu actions behave, read by deckActions.js.",
+  "export": {
+    "$note": "The deck export file: its type, its name ending, the JSON indent and how long the download link lives.",
+    "mimeType": "application/json",
+    "fileSuffix": ".deck.json",
+    "indent": 2,
+    "revokeAfterMs": 4000,
+    "fallbackFileName": "deck"
+  }
+}

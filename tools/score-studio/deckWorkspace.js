@@ -1,6 +1,7 @@
 // The Decks view: a deck list and name box in the right pane, and a toggle on each card tile
 // that adds or removes that card in the open deck, so the gallery never has to change.
 import workspaceTable from './deckWorkspace.json' with { type: 'json' };
+import tileTable from './deckTiles.json' with { type: 'json' };
 import { createCustomDeck } from './customDecks.js';
 import {
     addSelectedCardsToDeck,
@@ -12,7 +13,28 @@ import {
 } from './deckCatalog.js';
 import { copyDeckList } from './deckListPanel.js';
 import { ConfirmDeckChange } from './deckConfirm.js';
+import { DeckSize } from './deckCopies.js';
+import { DeckRuleBreaks } from './deckRules.js';
+import { RuleBreakText } from './deckRulesUi.js';
 import { DeckHeader } from './deckHeader.js';
+import {
+    DeckCostCurve,
+    RenderDeckTileParts,
+    RenderTileMenuButton,
+} from './deckTiles.js';
+import {
+    AssignDeckClass,
+    DeckExportBundle,
+    DownloadDeckBundle,
+    DuplicateDeck,
+    MergeDeckInto,
+    MoveDeckBefore,
+    ShiftDeck,
+    ToggleActiveDeck,
+} from './deckActions.js';
+import { CreateDeckReorder } from './deckTileReorder.js';
+import { OpenDeckTileMenu } from './deckTileMenu.js';
+import { DeckMenuEntries } from './deckTileMenuEntries.js';
 import { StudioText } from './studioText.js';
 
 const {
@@ -45,15 +67,24 @@ const TextKey = Object.freeze({
     copied: 'gallery.deckWorkspace.copied',
     dropped: 'gallery.deckWorkspace.dropped',
     dropNone: 'gallery.deckWorkspace.dropNone',
-    removeMark: 'gallery.deckWorkspace.removeMark',
-    removeDeckTip: 'gallery.deckWorkspace.removeDeckTip',
     confirmHeading: 'gallery.deckWorkspace.confirmHeading',
     confirmNote: 'gallery.deckWorkspace.confirmNote',
     confirmYes: 'gallery.deckWorkspace.confirmYes',
     confirmNo: 'gallery.deckWorkspace.confirmNo',
     deckRemoved: 'gallery.deckWorkspace.deckRemoved',
 });
+const MenuText = Object.freeze({
+    duplicated: 'gallery.deckMenu.duplicated',
+    classAssigned: 'gallery.deckMenu.classAssigned',
+    classCleared: 'gallery.deckMenu.classCleared',
+    listMerged: 'gallery.deckMenu.listMerged',
+    activeSet: 'gallery.deckMenu.activeSet',
+    activeCleared: 'gallery.deckMenu.activeCleared',
+    exported: 'gallery.deckMenu.exported',
+    testWarn: 'gallery.deckRules.testWarn',
+});
 const ClassDeckPrefix = 'class:';
+const DECK_ID_ATTRIBUTE = 'deck-id';
 const ElementTag = Object.freeze({
     button: 'button',
     div: 'div',
@@ -215,7 +246,7 @@ function cardCountText(count)
 // "12 cards · Reaver", or just the count when the deck has no class.
 function infoText(state, deck)
 {
-    const count = cardCountText(deck.cardIds.length);
+    const count = cardCountText(DeckSize(deck));
     const classDeck = resolveStudioDeck(state, `${ClassDeckPrefix}${deck.assignedClassId}`);
     if (!classDeck)
     {
@@ -247,6 +278,7 @@ class DeckWorkspace
     // Built-in list id to the copy made from it, so later edits keep landing in that copy.
     #copies = new Map();
     #dragBound = new WeakSet();
+    #reorder;
 
     constructor(ctx)
     {
@@ -254,6 +286,12 @@ class DeckWorkspace
         this.#state = ctx.state;
         this.#document = ctx.document || globalThis.document;
         this.#pane = this.#document.querySelector(workspaceTable.paneSelector);
+        this.#reorder = CreateDeckReorder({
+            document: this.#document,
+            nextDeckId: deckId => this.#nextCustomDeckId(deckId),
+            move: (deckId, beforeId) => this.#reorderDeck(MoveDeckBefore, deckId, beforeId),
+            shift: (deckId, step) => this.#reorderDeck(ShiftDeck, deckId, step),
+        });
         this.#list = this.#renderListShell();
         this.#nameInput = this.#renderNameInput();
         this.#host = renderElement(
@@ -265,7 +303,7 @@ class DeckWorkspace
             mutateDeck: (deckId, change) => this.mutateDeck(deckId, change),
             isUnsaved: ctx.isDecksUnsaved,
             save: ctx.save,
-            testDeck: ctx.testDeck,
+            testDeck: deckId => this.#testDeck(deckId),
             toast: ctx.toast,
             document: this.#document,
         });
@@ -365,62 +403,199 @@ class DeckWorkspace
         const row = renderElement(
             this.#document,
             ElementTag.div,
-            classes.row,
+            `${classes.row} ${tileTable.classes.tile}`,
         );
         row.dataset[data.deckId] = option.id;
         row.classList.toggle(classes.readOnly, Boolean(deck.readOnly));
         row.classList.toggle(classes.current, option.id === this.#ctx.activeDeckId());
         row.title = this.#rowTip(deck);
-        const name = renderElement(
+        const main = RenderDeckTileParts(
             this.#document,
-            ElementTag.span,
-            classes.rowName,
-            deck.name,
+            {
+                name: deck.name,
+                info: infoText(this.#state, deck),
+                curve: DeckCostCurve(this.#state.cards, deck),
+                isActive: Boolean(deck.isActiveDeckList),
+                warnings: this.#warningCount(deck),
+            },
         );
-        const info = renderElement(
-            this.#document,
-            ElementTag.span,
-            classes.rowInfo,
-            infoText(this.#state, deck),
-        );
-        const main = renderElement(
-            this.#document,
-            ElementTag.button,
-            classes.rowMain,
-        );
-        main.type = ElementTag.button;
-        main.append(name, info);
         row.append(main);
+        row.append(this.#renderMenuButton(deck));
         if (!deck.readOnly)
         {
-            row.append(this.#renderRemoveButton(deck));
+            row.tabIndex = 0;
+            this.#reorder.wire(row, deck.id);
         }
-        row.addEventListener(DomEventName.click, () => this.open(option.id));
+        row.addEventListener(DomEventName.click, () =>
+        {
+            this.open(option.id);
+            this.#focusRow(option.id);
+        });
         this.#wireDropTarget(row, () => option.id, true);
         return row;
     }
 
-    #renderRemoveButton(deck)
+    #renderMenuButton(deck)
     {
-        const remove = renderElement(
-            this.#document,
-            ElementTag.button,
-            classes.rowRemove,
-            StudioText(TextKey.removeMark),
-        );
-        remove.type = ElementTag.button;
-        const tip = StudioText(
-            TextKey.removeDeckTip,
-            { name: deck.name },
-        );
-        remove.title = tip;
-        remove.setAttribute('aria-label', tip);
-        remove.addEventListener(DomEventName.click, (event) =>
+        const button = RenderTileMenuButton(this.#document, deck.name);
+        button.addEventListener(DomEventName.click, (event) =>
         {
             event.stopPropagation();
-            this.#confirmRemoveDeck(deck);
+            OpenDeckTileMenu(
+                this.#document,
+                button,
+                DeckMenuEntries(this.#state, deck, this.#menuHandlers(deck)),
+            );
         });
-        return remove;
+        button.addEventListener(DomEventName.keydown, event => event.stopPropagation());
+        return button;
+    }
+
+    #warningCount(deck)
+    {
+        if (deck.readOnly || deck.kind === workspaceTable.allKind)
+        {
+            return 0;
+        }
+        return DeckRuleBreaks(deck, this.#state.cards).length;
+    }
+
+    // Test deck plays whatever the deck holds; broken rules only show as a warning.
+    #testDeck(deckId)
+    {
+        const deck = resolveStudioDeck(this.#state, deckId);
+        const breaks = deck && !deck.readOnly
+            ? DeckRuleBreaks(deck, this.#state.cards)
+            : [];
+        if (breaks.length)
+        {
+            const classLabel = classId => resolveStudioDeck(
+                this.#state,
+                `${ClassDeckPrefix}${classId}`,
+            )?.name ?? classId;
+            this.#ctx.toast?.(StudioText(
+                MenuText.testWarn,
+                {
+                    deck: deck.name,
+                    count: breaks.length,
+                    first: RuleBreakText(breaks[0], classLabel),
+                },
+            ));
+        }
+        this.#ctx.testDeck(deckId);
+    }
+
+    #nextCustomDeckId(deckId)
+    {
+        const decks = this.#state.customDecks || [];
+        return decks[decks.findIndex(deck => deck.id === deckId) + 1]?.id ?? null;
+    }
+
+    #focusRow(deckId)
+    {
+        const selector = `[data-${DECK_ID_ATTRIBUTE}="${CSS.escape(deckId)}"] .${tileTable.classes.main}`;
+        this.#list.querySelector(selector)?.focus();
+    }
+
+    // Reorders through the deck list and keeps the keyboard focus on the moved tile.
+    #reorderDeck(reorder, deckId, argument)
+    {
+        const decks = this.#state.customDecks || [];
+        const next = reorder(decks, deckId, argument);
+        if (next === decks)
+        {
+            return;
+        }
+        this.#commit(next);
+        this.#focusRow(deckId);
+    }
+
+    #menuHandlers(deck)
+    {
+        return {
+            open: () => this.open(deck.id),
+            rename: () => this.#startRename(deck),
+            duplicate: () => this.#duplicate(deck),
+            assignClass: classId => this.#assignClass(deck, classId),
+            assignList: targetId => this.#mergeInto(deck, targetId),
+            setActive: () => this.#toggleActive(deck),
+            test: () => this.#testDeck(deck.id),
+            export: () => this.#exportDeck(deck),
+            delete: () => this.#confirmRemoveDeck(deck),
+        };
+    }
+
+    #startRename(deck)
+    {
+        this.open(deck.id);
+        this.#nameInput.focus();
+        this.#nameInput.select();
+    }
+
+    #duplicate(deck)
+    {
+        const name = UniqueDeckName(
+            this.#state.customDecks || [],
+            StudioText(TextKey.copiedName, { name: deck.name }),
+        );
+        const copy = DuplicateDeck(this.#state, deck.id, name);
+        this.#commit(copy.customDecks);
+        this.open(copy.deck.id);
+        this.#ctx.toast?.(StudioText(
+            MenuText.duplicated,
+            {
+                name: deck.name,
+                copy: copy.deck.name,
+            },
+        ));
+    }
+
+    #assignClass(deck, classId)
+    {
+        this.mutateDeck(deck.id, decks => AssignDeckClass(decks, deck.id, classId));
+        const className = resolveStudioDeck(this.#state, `${ClassDeckPrefix}${classId}`)?.name;
+        this.#ctx.toast?.(StudioText(
+            classId
+                ? MenuText.classAssigned
+                : MenuText.classCleared,
+            {
+                deck: deck.name,
+                class: className,
+            },
+        ));
+    }
+
+    #mergeInto(deck, targetId)
+    {
+        this.#commit(MergeDeckInto(this.#state.customDecks, deck.id, targetId));
+        this.#ctx.toast?.(StudioText(
+            MenuText.listMerged,
+            {
+                deck: deck.name,
+                target: resolveStudioDeck(this.#state, targetId)?.name,
+            },
+        ));
+    }
+
+    #toggleActive(deck)
+    {
+        const becomesActive = !deck.isActiveDeckList;
+        this.mutateDeck(deck.id, decks => ToggleActiveDeck(decks, deck.id));
+        this.#ctx.toast?.(StudioText(
+            becomesActive
+                ? MenuText.activeSet
+                : MenuText.activeCleared,
+            { deck: deck.name },
+        ));
+    }
+
+    #exportDeck(deck)
+    {
+        DownloadDeckBundle(this.#document, deck, DeckExportBundle(this.#state, deck));
+        this.#ctx.toast?.(StudioText(
+            MenuText.exported,
+            { name: deck.name },
+        ));
     }
 
     async #confirmRemoveDeck(deck)
@@ -652,7 +827,7 @@ class DeckWorkspace
                 ? [...selected]
                 : [card.id];
             event.dataTransfer.effectAllowed = DropEffect.copy;
-            event.dataTransfer.setData(workspaceTable.dragType, this.#dragIds.join(','));
+            event.dataTransfer.setData(workspaceTable.dragType, JSON.stringify(this.#dragIds));
         });
         tile.addEventListener(DomEventName.dragend, () =>
         {
@@ -670,10 +845,35 @@ class DeckWorkspace
         }
     }
 
-    #canDrop(deckId)
+    #draggedCardIds(event)
+    {
+        if (this.#dragIds.length)
+        {
+            return this.#dragIds;
+        }
+        const raw = event?.dataTransfer?.getData?.(workspaceTable.dragType);
+        if (!raw)
+        {
+            return [];
+        }
+        try
+        {
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed)
+                ? parsed.filter(id => typeof id === 'string' && id)
+                : [];
+        }
+        catch
+        {
+            return raw.split(',').filter(Boolean);
+        }
+    }
+
+    #canDrop(deckId, event)
     {
         const deck = resolveStudioDeck(this.#state, deckId);
-        return this.#dragIds.length > 0 && Boolean(deck) && deck.kind !== workspaceTable.allKind;
+        const ids = this.#draggedCardIds(event);
+        return ids.length > 0 && Boolean(deck) && deck.kind !== workspaceTable.allKind;
     }
 
     // A row takes the drop for its own deck; the panel takes it for the open deck.
@@ -683,7 +883,7 @@ class DeckWorkspace
         element.addEventListener(DomEventName.dragover, (event) =>
         {
             stop(event);
-            if (!this.#canDrop(deckIdOf()))
+            if (!this.#canDrop(deckIdOf(), event))
             {
                 return;
             }
@@ -702,17 +902,17 @@ class DeckWorkspace
         {
             stop(event);
             element.classList.remove(classes.dropTarget);
-            if (this.#canDrop(deckIdOf()))
+            if (this.#canDrop(deckIdOf(), event))
             {
                 event.preventDefault();
-                this.#dropCards(deckIdOf());
+                this.#dropCards(deckIdOf(), event);
             }
         });
     }
 
-    #dropCards(deckId)
+    #dropCards(deckId, event)
     {
-        const ids = this.#dragIds;
+        const ids = this.#draggedCardIds(event);
         this.#dragIds = [];
         let added = 0;
         const targetId = this.mutateDeck(deckId, (decks, id) =>

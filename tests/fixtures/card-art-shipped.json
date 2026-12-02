@@ -1,0 +1,9 @@
+{
+  "$note": "Cases for tests/card-art-shipped-unchanged.test.mjs: the card file, the plain art tags and the art config source.",
+  "cardsFile": "games/ashenspire/packs/core/cards.json",
+  "plainArtTags": [
+    "smash",
+    "sweep"
+  ],
+  "cardArtSource": "content/source/balanceCardArt.json"
+}

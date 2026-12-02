@@ -38,11 +38,16 @@ import {
 } from './views.js';
 import { AutoNameSelectedCards } from './naming.js';
 import {
+    AdjustStaminaCost,
+    SetCardsRarity,
+} from './deckCardEdits.js';
+import {
     CardMenuActions,
     TemplateCardProblem,
 } from './cardJsonDialog.js';
 import { PrepareCardEdit } from './cardEdit.js';
 import { RenderWeights } from './weightsPanel.js';
+import { OpenGameRules } from './gameRulesHost.js';
 import {
     PrepareRebalanceCommit,
     RenderRebalancePreview,
@@ -53,6 +58,13 @@ import {
     RenderItemsGrid,
 } from './itemsGallery.js';
 import { RenderArtTab } from './artTab.js';
+import { CardIconsView } from './cardIconsView.js';
+import cardIconsViewConfig from './cardIconsView.json' with { type: 'json' };
+import {
+    EnsurePlayViewLoaded,
+    PLAY_HOST_ID,
+    PLAY_VIEW_ID,
+} from './playView.js';
 import { MatchingCustomLayers } from './artLayers.js';
 import { RefreshCommandStates } from './menus.js';
 import { IsTextEntry } from './shortcuts.js';
@@ -117,12 +129,15 @@ const PaneView = Object.freeze({
     design: 'design',
     weights: 'weights',
     decks: 'decks',
+    icons: cardIconsViewConfig.paneViewId,
+    rules: 'rules',
 });
 const FieldId = Object.freeze({
     cardName: 'edit-name',
     itemName: 'item-edit-name',
     artTab: 'tab-art',
     weightsTab: 'tab-weights',
+    contentTab: 'tab-content',
     openDecks: 'btn-open-decks',
     itemDecks: 'btn-custom-decks-items',
 });
@@ -342,6 +357,9 @@ function initDeckLists()
             ScoreCardEntry(card),
         ),
         mutateDeck: (deckId, change) => StudioUi.deckWorkspaceUi.mutateDeck(deckId, change),
+        adjustCost: AdjustStaminaCost,
+        setRarity: SetCardsRarity,
+        applyAutoNames: AutoNameSelectedCards,
         hostEntity: hostCardBlock,
         getContext: () => StudioUi.activeGallery,
         selectedItemKeys: () => state.selectedItemKey
@@ -391,15 +409,28 @@ function renderPaneView(view)
     {
         RenderWeights();
     }
+    else if (view === PaneView.rules)
+    {
+        OpenGameRules();
+    }
     else if (view === PaneView.decks)
     {
         StudioUi.deckListPanelUi?.refresh();
         StudioUi.deckListPanelUi?.rehost();
     }
+    else if (view === PaneView.icons)
+    {
+        StudioUi.cardIconsUi?.Show();
+    }
+    else if (view === PLAY_VIEW_ID)
+    {
+        EnsurePlayViewLoaded();
+    }
 }
 
 function initEditorDock()
 {
+    StudioUi.cardIconsUi = new CardIconsView();
     StudioUi.cardEditorDockUi = initCardEditorDock({
         state,
         selectCard: SelectStudioCard,
@@ -422,6 +453,9 @@ function initEditorDock()
             design: document.getElementById(FieldId.artTab),
             weights: document.getElementById(FieldId.weightsTab),
             decks: () => StudioUi.deckListPanelUi?.element,
+            icons: () => StudioUi.cardIconsUi?.element,
+            rules: document.getElementById(FieldId.contentTab),
+            play: document.getElementById(PLAY_HOST_ID),
         },
         renderContextFields: RenderContextFields,
         isHiddenByFilters: IsHiddenByFilters,

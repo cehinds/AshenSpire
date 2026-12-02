@@ -16,6 +16,12 @@ import { iconForStance } from './CombatRoundsScreenModel.js';
 import { enemyMoveCarrier } from '../../engine/combatCardTactics.js';
 import { combatIntentStance } from '../../model/combatIntentVisibility.js';
 import { combatIntentPresentation } from './CombatIntentModel.js';
+import { StanceLook } from '../../model/stanceLook.js';
+import { EnemyDefinitionOf } from '../../model/enemyMoveSet.js';
+import { TriangleRules } from '../../model/stanceTriangle.js';
+
+const ACTION_SYMBOL = 'action';
+const FALLBACK_ICON = 'prepare';
 
 /**
  * followUpPlan({ queue, def }) → the actor's turn plan, taken before its phase. queue: its planned follow-ups
@@ -31,19 +37,109 @@ export function followUpPlan({ queue = [], def = null, enemyId = null, combat = 
 // The symbol is what the current-intent presentation draws for that move (same function, same profile), so a read
 // follow-up shows exactly the icon it would show as the current intent: counter for a counter authored as a block,
 // buff for a buff, cast for a spell. Called only for a slot whose read passed.
-function iconFor(plan, index) {
-  const move = plan.def?.moves?.[plan.ids[index]];
-  if (!move) return 'prepare';
-  const enemy = plan.combat?.enemies?.find(row => row.id === plan.enemyId);
-  if (enemy) {
-    try {
-      const profile = enemyMoveCarrier(enemy, move, plan.ids[index], plan.combat).combatProfile || {};
-      const intent = { kind: move.intent, moveId: plan.ids[index], combatProfile: profile, profile, hidden: false };
-      intent.stance = combatIntentStance(intent, profile);
-      return combatIntentPresentation(intent).parts[0]?.icon || 'prepare';
-    } catch { /* fall through to the tags */ }
+function symbolFor(plan, index)
+{
+  const moveId = plan.ids[index];
+  const move = plan.def?.moves?.[moveId];
+  if (!move)
+  {
+    return actionSymbol(FALLBACK_ICON);
   }
-  return iconForStance(stanceFor(moveKind(move), Array.isArray(move.tags) ? move.tags : []));
+  const enemy = plan.combat?.enemies?.find(row => row.id === plan.enemyId);
+  const presented = enemy
+    ? presentedSymbol(plan, enemy, move, moveId)
+    : null;
+  return presented ?? tagSymbol(move);
+}
+
+// The symbol the current-intent presentation draws for the move, or null when it cannot be built.
+function presentedSymbol(plan, enemy, move, moveId)
+{
+  try
+  {
+    const carrier = enemyMoveCarrier(enemy, move, moveId, plan.combat);
+    const profile = carrier.combatProfile || {};
+    const intent = { kind: move.intent, moveId, combatProfile: profile, profile, hidden: false };
+    intent.stance = combatIntentStance(intent, profile);
+    const icon = combatIntentPresentation(intent).parts[0]?.icon || FALLBACK_ICON;
+    return FollowUpStanceSymbol(actionSymbol(icon), plan.combat, carrier);
+  }
+  catch
+  {
+    return null;
+  }
+}
+
+// The symbol the move's own tags give, when no presentation can be built.
+function tagSymbol(move)
+{
+  const tags = Array.isArray(move.tags)
+    ? move.tags
+    : [];
+  return actionSymbol(iconForStance(stanceFor(moveKind(move), tags)));
+}
+
+function actionSymbol(icon)
+{
+  return { kind: ACTION_SYMBOL, icon };
+}
+
+// The move as the engine plays it, or null when it cannot be built.
+function moveCarrierOf(combat, enemy, move, moveId)
+{
+  try
+  {
+    return enemyMoveCarrier(enemy, move, moveId, combat);
+  }
+  catch
+  {
+    return null;
+  }
+}
+
+/**
+ * A read follow-up under the stance triangle: its triangle stance's mark (stances.triangle.icons),
+ * with its tag's mark beside it; `maneuverIcon` keeps the old mark. Unchanged off the triangle.
+ */
+export function FollowUpStanceSymbol(symbol, subject, carrier)
+{
+  const look = StanceLook(subject, carrier);
+  if (symbol?.kind !== ACTION_SYMBOL || !look?.icon)
+  {
+    return symbol;
+  }
+  return {
+    ...symbol,
+    icon: look.icon,
+    maneuverIcon: symbol.icon,
+    triangleStance: look.stance,
+    stanceTag: look.tag,
+    tagIcon: look.tagIcon,
+  };
+}
+
+/**
+ * The player-turn follow-up symbols (followUpSymbols) with the triangle's look: symbol i is
+ * the plan's action i + 1. Unchanged off the triangle or for a "?" slot.
+ */
+export function PlannedFollowUpLooks(symbols, { combat, enemy, actions })
+{
+  if (!TriangleRules(combat?.registries))
+  {
+    return symbols;
+  }
+  const def = EnemyDefinitionOf(combat.registries, enemy);
+  return symbols.map((symbol, index) =>
+  {
+    const moveId = actions[index + 1]?.id;
+    const move = def?.moves?.[moveId];
+    if (symbol.kind !== ACTION_SYMBOL || !move)
+    {
+      return symbol;
+    }
+    const carrier = moveCarrierOf(combat, enemy, move, moveId);
+    return FollowUpStanceSymbol(symbol, combat, carrier);
+  });
 }
 
 /**
@@ -54,7 +150,10 @@ export function remainingFollowUps(plan, trace) {
   if (!plan) return [];
   const out = [];
   for (let i = plan.cursor; i < plan.total; i++) {
-    out.push(Array.isArray(trace) && trace[(plan.offset || 0) + i]?.read === true ? { kind: 'action', icon: iconFor(plan, i) } : { kind: 'unknown' });
+    const read = Array.isArray(trace) && trace[(plan.offset || 0) + i]?.read === true;
+    out.push(read
+      ? symbolFor(plan, i)
+      : { kind: 'unknown' });
   }
   return out;
 }
@@ -94,7 +193,25 @@ export function PromoteFollowUp(plan, trace) {
 
 /** The head intent a promoted follow-up shows: only its icon (read) or "?", with no move, value or stance. */
 export function PromotedIntent(symbol) {
-  return { kind: 'unknown', promoted: true, icon: symbol?.kind === 'action' ? symbol.icon : null, revealed: true, hidden: false };
+  const read = symbol?.kind === ACTION_SYMBOL;
+  const intent = {
+    kind: 'unknown',
+    promoted: true,
+    icon: read
+      ? symbol.maneuverIcon ?? symbol.icon
+      : null,
+    revealed: true,
+    hidden: false,
+  };
+  if (!read || !symbol.triangleStance)
+  {
+    return intent;
+  }
+  return {
+    ...intent,
+    triangleStance: symbol.triangleStance,
+    stanceTag: symbol.stanceTag,
+  };
 }
 
 /**

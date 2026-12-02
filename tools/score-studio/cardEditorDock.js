@@ -6,7 +6,15 @@ import paneTable from './studio/paneActions.json' with { type: 'json' };
 export const CARD_EDITOR_DOCK_KEY = 'ashenspire:scoreStudioEditorDocked:v1';
 const VIEW_KEY = 'ashenspire:scoreStudioCustomizationView:v1';
 const PREVIEW_KEY = 'ashenspire:scoreStudioEntityPreview:v1';
-const VIEWS = ['properties', 'design', 'weights', 'decks'];
+const VIEWS = [
+    'properties',
+    'design',
+    'weights',
+    'decks',
+    'icons',
+    'rules',
+    'play',
+];
 // Page ids the pane creates or finds.
 const DockId = Object.freeze(
     {
@@ -25,6 +33,7 @@ const DockId = Object.freeze(
         Empty: 'customization-empty',
         ArtTab: 'tab-art',
         WeightsTab: 'tab-weights',
+        PlayHost: 'play-game-host',
         DockToggle: 'customization-dock-toggle',
         CardGalleryToggle: 'card-editor-gallery-toggle',
         ItemGalleryToggle: 'item-editor-gallery-toggle',
@@ -143,6 +152,9 @@ const VIEW_NAMES = Object.freeze(
         design: StudioText('editorDock.views.design'),
         weights: StudioText('editorDock.views.weights'),
         decks: StudioText('editorDock.views.decks'),
+        icons: StudioText('editorDock.views.icons'),
+        rules: StudioText('editorDock.views.rules'),
+        play: StudioText('editorDock.views.play'),
     },
 );
 // What the column beside the card holds outside Properties.
@@ -151,9 +163,18 @@ const CONTEXT_LABELS = Object.freeze(
         design: StudioText('editorDock.contextFields.design'),
         weights: StudioText('editorDock.contextFields.weights'),
         decks: StudioText('editorDock.contextFields.decks'),
+        play: StudioText('editorDock.contextFields.play'),
     },
 );
-const VIEW_SCOPES = { properties: 'card', design: 'shared', weights: 'global', decks: 'deck' };
+const VIEW_SCOPES = {
+    properties: 'card',
+    design: 'shared',
+    weights: 'global',
+    decks: 'deck',
+    icons: 'global',
+    rules: 'game',
+    play: 'play',
+};
 // What an edit in each view reaches: the selected card only, shared art rules,
 // global scoring or one deck's membership.
 const SCOPE_TEXT = Object.freeze(
@@ -162,6 +183,9 @@ const SCOPE_TEXT = Object.freeze(
         design: () => StudioText('editorDock.scope.design'),
         weights: () => StudioText('editorDock.scope.weights'),
         decks: () => StudioText('editorDock.scope.decks'),
+        icons: () => StudioText('editorDock.scope.icons'),
+        rules: () => StudioText('editorDock.scope.rules'),
+        play: () => StudioText('editorDock.scope.play'),
     },
 );
 // The filter notice and its Clear button use the same name for id and class.
@@ -704,11 +728,18 @@ export function initCardEditorDock(ctx)
             design: ctx.views?.design || doc.getElementById(DockId.ArtTab),
             weights: ctx.views?.weights || doc.getElementById(DockId.WeightsTab),
             decks: ctx.views?.decks,
+            icons: ctx.views?.icons,
+            rules: ctx.views?.rules,
+            play: ctx.views?.play || doc.getElementById(DockId.PlayHost),
         };
         for (const [id, candidate] of Object.entries(nodes))
         {
             const node = typeof candidate === 'function' ? candidate() : candidate;
-            if (!node || attached.has(node))
+            if (!node)
+            {
+                continue;
+            }
+            if (attached.has(node) && (id !== view || node.parentNode === slots[id]))
             {
                 continue;
             }
@@ -717,6 +748,23 @@ export function initCardEditorDock(ctx)
             node.classList.add(DockClass.MountedView);
             attached.add(node);
         }
+    }
+    const viewTabs = doc.createElement('div');
+    viewTabs.className = 'customization-view-tabs';
+    viewTabs.setAttribute('role', 'tablist');
+    viewTabs.setAttribute('aria-label', StudioText('editorDock.pane.viewLabel'));
+    const viewTabButtons = new Map();
+    for (const [value, text] of Object.entries(VIEW_NAMES))
+    {
+        const tabButton = button(
+            text,
+            () => setView(value),
+            's-btn s-btn-sm customization-view-tab',
+        );
+        tabButton.dataset.viewTab = value;
+        tabButton.setAttribute('role', 'tab');
+        viewTabs.append(tabButton);
+        viewTabButtons.set(value, tabButton);
     }
     const toggles = [];
     const toggle = () =>
@@ -744,7 +792,14 @@ export function initCardEditorDock(ctx)
     const actionStrip = doc.createElement('div');
     actionStrip.id = paneTable.strip.id;
     actionStrip.className = paneTable.strip.class;
-    toolbar.append(label, select, actionStrip, backToDeck, paneToggle);
+    toolbar.append(
+        label,
+        select,
+        viewTabs,
+        actionStrip,
+        backToDeck,
+        paneToggle,
+    );
     // The icon strip shows while a card is active; the composition root draws it.
     function refreshActions()
     {
@@ -760,7 +815,12 @@ export function initCardEditorDock(ctx)
     viewToolbar.id = paneTable.viewToolbar.id;
     viewToolbar.className = paneTable.viewToolbar.class;
     viewToolbar.hidden = true;
-    pane.append(toolbar, viewToolbar, entity, content);
+    pane.append(
+        toolbar,
+        viewToolbar,
+        entity,
+        content,
+    );
     function placeViewToolbar()
     {
         const node = slots.weights?.querySelector(DockSelector.WeightsToolbar)
@@ -1335,6 +1395,13 @@ export function initCardEditorDock(ctx)
     {
         attachViews();
         select.value = view;
+        const hasPlayHost = Boolean(ctx.views?.play || doc.getElementById(DockId.PlayHost));
+        for (const [key, tabButton] of viewTabButtons.entries())
+        {
+            tabButton.hidden = key === 'play' && !hasPlayHost;
+            tabButton.classList.toggle('is-active', key === view);
+            tabButton.setAttribute('aria-selected', String(key === view));
+        }
         for (const [key, slot] of Object.entries(slots))
         {
             slot.hidden = key !== view;
@@ -1523,6 +1590,7 @@ export function initCardEditorDock(ctx)
         setView,
         isDocked: () => docked,
         getView: () => view,
+        hasView: id => VIEWS.includes(id),
         element: pane,
     };
 }

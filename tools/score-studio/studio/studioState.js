@@ -76,6 +76,12 @@ export const state = {
     subclassCatalog: null,
     // The Weights tab's categories, row moves and defaults (weightSettings.js); set on first use.
     weightSettings: null,
+    // Game rules files edited without the editor server, by repo path to file text.
+    gameContent: {},
+    // The disk text each drafted file was taken from, so a save can tell the file changed since.
+    gameContentBases: {},
+    // The order of each inspector's Properties sections (sectionOrder.js), by container id.
+    sectionOrder: {},
     selectedLayerIdx: 0,
     // 'cards' or 'items'.
     artTarget: 'cards',

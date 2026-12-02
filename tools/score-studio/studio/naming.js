@@ -11,6 +11,7 @@ import { ScoreCardEntry } from './cardModel.js';
 import { ClearNewDraft, RefreshSubclassEdit, SelectedCardDef } from './cardEdit.js';
 import { UpdateCardTileInPlace } from './cardGallery.js';
 import { RenderCardWithLayers } from './cardFace.js';
+import { UpgradePreview } from './upgradePreview.js';
 import { SyncAllViews } from './views.js';
 import { StudioText } from '../studioText.js';
 
@@ -111,7 +112,12 @@ function refreshSelectedName(selected)
         nameInput.value = selected.name;
     }
     document.getElementById(SHEET_TITLE_ID).textContent = selected.name;
-    RenderCardWithLayers(selected, document.getElementById(CARD_PREVIEW_ID));
+    RenderCardWithLayers(
+        selected,
+        document.getElementById(CARD_PREVIEW_ID),
+        null,
+        UpgradePreview.upgraded,
+    );
     RenderNameHint(selected);
     StudioUi.cardEditorDockUi?.refreshEntity?.();
 }

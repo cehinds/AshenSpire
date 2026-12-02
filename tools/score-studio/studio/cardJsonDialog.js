@@ -23,6 +23,7 @@ import {
 } from './cardEdit.js';
 import { SetCustomizationView } from './views.js';
 import { WriteStoredJson } from './studioEnv.js';
+import { ResetSectionOrder } from './sectionOrder.js';
 import { StudioText } from '../studioText.js';
 
 const STUDIO_FLAG_PREFIX = '_';
@@ -80,6 +81,7 @@ const MenuText = Object.freeze({
     rebalance: 'editorDock.cardMenu.rebalance',
     editArt: 'editorDock.cardMenu.editArt',
     viewJson: 'editorDock.cardMenu.viewJson',
+    resetSectionOrder: 'editorDock.cardMenu.resetSectionOrder',
     exportJson: 'editorDock.cardMenu.exportJson',
     exportJsonHint: 'editorDock.cardMenu.exportJsonHint',
     undock: 'editorDock.pane.undock',
@@ -280,6 +282,7 @@ function viewActions(def)
     return [
         menuAction(MenuText.editArt, () => SetCustomizationView(DESIGN_VIEW)),
         menuAction(MenuText.viewJson, () => OpenCardJson(def.id)),
+        menuAction(MenuText.resetSectionOrder, ResetSectionOrder),
         exportAction(def),
         {
             label: StudioText(MenuText.undock),

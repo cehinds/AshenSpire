@@ -1,0 +1,363 @@
+{
+  "$note": "Desktop QA for the Decks pane.",
+  "request": "Customize > Decks: deck tiles with cost curve, menu, drag reorder, card/multi-card drag-in, selection bar, rules warnings, stats, and sort/group.",
+  "editorWrite": false,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "drag-card-onto-tile-and-multi-drag",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "decks"
+          }
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[placeholder=\"My deck\"]",
+            "text": "Drag Deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#card-selection-mode"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".studio-card-tile:nth-of-type(2) input[data-card-selection]"
+        },
+        {
+          "click": ".studio-card-tile:nth-of-type(3) input[data-card-selection]"
+        },
+        {
+          "click": ".studio-card-tile:nth-of-type(4) input[data-card-selection]"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "drag": {
+            "from": ".studio-card-tile:nth-of-type(2)",
+            "to": "#deck-workspace-list .deck-workspace-row[data-deck-id]:last-child"
+          }
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Multi-select drag added all three selected cards",
+          "selector": ".deck-member",
+          "eq": 3
+        },
+        {
+          "kind": "visible",
+          "label": "Deck rules warning chip shows for under-size deck",
+          "selector": ".deck-rule-chip"
+        },
+        {
+          "kind": "visible",
+          "label": "Deck stats strip is shown",
+          "selector": ".deck-stats"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "tile-menu-duplicate-and-reorder-persists",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "decks"
+          }
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[placeholder=\"My deck\"]",
+            "text": "Alpha Deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": "#deck-workspace-list .deck-workspace-row[data-deck-id]:last-child .deck-tile-menu"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".deck-tile-popup .deck-tile-popup-item:nth-child(3)"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#deck-workspace-list .deck-workspace-row[data-deck-id]:last-child"
+        },
+        {
+          "key": "Alt+ArrowUp"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "reload": ".studio-card-tile"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        },
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "decks"
+          }
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The duplicated deck stays above Alpha Deck after reload",
+          "selector": "#deck-workspace-list .deck-workspace-row[data-deck-id]:last-child .deck-workspace-name",
+          "matches": "^Alpha Deck$"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "selection-bar-cost-plus-one",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "decks"
+          }
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[placeholder=\"My deck\"]",
+            "text": "Bar Deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": ".studio-card-tile:nth-of-type(2) .deck-edit-toggle"
+        },
+        {
+          "click": ".studio-card-tile:nth-of-type(3) .deck-edit-toggle"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".deck-member:nth-of-type(1) .deck-member-check"
+        },
+        {
+          "click": ".deck-member:nth-of-type(2) .deck-member-check"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".deck-bar [data-deck-bar-action=\"costUp\"]"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The selection bar is visible with checked rows",
+          "selector": ".deck-bar:not([hidden])"
+        },
+        {
+          "kind": "text",
+          "label": "The selection bar counts 2 selected rows",
+          "selector": ".deck-bar-count",
+          "includes": "2"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "where-it-appears-shows-decks-starters-and-pools",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "#card-appearances-section summary"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Where it appears section opens in card properties",
+          "selector": "#card-appearances-section[open] #card-appearances-list"
+        },
+        {
+          "kind": "count",
+          "label": "Starting deck rows render with copy steppers",
+          "selector": "#card-appearances-list .appearances-row",
+          "min": 5
+        },
+        {
+          "kind": "visible",
+          "label": "Card pool assignment picker is visible",
+          "selector": "#card-appearances-list .appearances-pool-select"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    }
+  ]
+}

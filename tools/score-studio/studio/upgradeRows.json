@@ -1,5 +1,5 @@
 {
-  "$note": "The inspector's upgrade value rows, read by studio/upgradeRows.js. Each upgrade effect with a finite number in the first of valueFields gets one row; its input runs from valueMin to valueMax, and the row shows the status name for a statusOp effect, the op otherwise.",
+  "$note": "Card upgrade effect row config.",
   "listId": "upgrade-features-list",
   "valueFields": [
     "amount",
@@ -14,23 +14,31 @@
     "label": "span",
     "name": "strong",
     "controls": "div",
-    "input": "input"
+    "input": "input",
+    "select": "select",
+    "remove": "button"
   },
   "classes": {
     "row": "feature-row",
     "label": "feature-label",
-    "controls": "feature-controls"
+    "controls": "feature-controls",
+    "targetSelect": "s-select s-select-sm",
+    "remove": "s-btn s-btn-sm"
   },
   "attributes": {
     "type": "type",
     "min": "min",
     "max": "max",
     "value": "value",
-    "title": "title"
+    "title": "title",
+    "buttonType": "type",
+    "label": "aria-label"
   },
   "dataset": {
     "index": "upgIndex",
-    "field": "upgField"
+    "field": "upgField",
+    "target": "upgTarget",
+    "remove": "upgRemove"
   },
   "events": {
     "burstEnd": "focusin",
@@ -39,6 +47,10 @@
   },
   "text": {
     "label": "cardsTab.upgradeRows.label",
-    "valueTip": "cardsTab.upgradeRows.valueTip"
-  }
+    "valueTip": "cardsTab.upgradeRows.valueTip",
+    "targetTip": "cardsTab.upgradeRows.targetTip",
+    "remove": "cardsTab.upgradeRows.remove"
+  },
+  "removeGlyph": "×",
+  "buttonType": "button"
 }

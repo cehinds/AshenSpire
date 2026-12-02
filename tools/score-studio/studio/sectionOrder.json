@@ -1,0 +1,52 @@
+{
+  "$note": "Inspector section drag order and defaults for studio/sectionOrder.js.",
+  "storage": "ashenspire:scoreStudioSectionOrder:v1",
+  "containers": [
+    {
+      "id": "card-inspector",
+      "defaultOrder": [
+        "basics",
+        "features",
+        "upgrade",
+        "appearances",
+        "override",
+        "breakdown"
+      ]
+    },
+    {
+      "id": "item-inspector-pane",
+      "defaultOrder": [
+        "item-basics",
+        "item-traits",
+        "item-override",
+        "item-breakdown"
+      ]
+    }
+  ],
+  "sectionSelector": "details[data-section]",
+  "headSelector": "summary.section-head",
+  "grip": {
+    "tag": "span",
+    "className": "section-grip",
+    "role": "button",
+    "glyph": "⠿",
+    "tabIndex": 0
+  },
+  "classes": {
+    "dragging": "is-dragging-section",
+    "dropBefore": "drop-before",
+    "dropAfter": "drop-after"
+  },
+  "dragType": "text/x-studio-section",
+  "dragEffect": "move",
+  "moveKeys": {
+    "up": "ArrowUp",
+    "down": "ArrowDown"
+  },
+  "text": {
+    "gripLabel": "cardsTab.sectionOrder.gripLabel",
+    "moved": "cardsTab.sectionOrder.moved",
+    "reset": "cardsTab.sectionOrder.reset"
+  },
+  "titleSelector": "h3"
+}

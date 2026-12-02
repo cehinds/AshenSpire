@@ -1,5 +1,14 @@
-/* Keep the empty selection state to one compact gallery control row. */
-body.studio-body section.card-selection-toolbar { display: none !important; }
+/* Show the contextual selection toolbar only while Select mode is active. */
+body.studio-body section.card-selection-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  border: 1px solid var(--st-border);
+  border-radius: var(--studio-radius, 6px);
+  background: var(--st-surface-2);
+}
 body.studio-body .card-selection-toolbar [hidden] { display: none; }
 body.studio-body .card-selection-toolbar[hidden] { display: none; }
 body.studio-body .card-selection-toolbar .filter-row { flex-wrap: wrap; }

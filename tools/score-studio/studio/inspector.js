@@ -1,5 +1,6 @@
 // The card inspector: Card Basics, the scoring override and the Active Features rows with chips.
 // The Add Feature list and search are addFeatureList.js.
+import editTable from './cardInspectorEdits.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
 import { EscapeHtml, SafeNum } from './studioCore.js';
 import { upgradeNames } from '../subclassCatalog.js';
@@ -13,7 +14,7 @@ import {
 import { RenderNameHint } from './naming.js';
 import { FaceAmountFor, RenderTextWarnings } from './cardText.js';
 import {
-    CardKindOf,
+    PickerKindOf,
     CardSchoolsOf,
     GetCardTarget,
     LiveCardIdFor,
@@ -21,11 +22,16 @@ import {
 } from './cardModel.js';
 import {
     ChargedCardCosts,
+    CostRuleLabels,
+    CostRuleOf,
     CostRuleOutputId,
-    CostRuleTextKey,
+    CostRuleTipKey,
+    IsPriceFixed,
     IsXCostCard,
 } from './chargedCosts.js';
 import { RenderCardWithLayers } from './cardFace.js';
+import { RenderCardArtRows } from './cardArtRows.js';
+import { RenderCardAppearances } from './cardAppearances.js';
 import {
     ChipHtml,
     FeatureScoreChips,
@@ -35,8 +41,12 @@ import {
 } from './inspectorScore.js';
 import { RenderScoreParts } from './scoreBreakdown.js';
 import { SelectedCardDef } from './cardEdit.js';
+import { ApplyCardKindOptions } from './stanceTags.js';
 import { StudioText } from '../studioText.js';
 import { RenderUpgradeRows } from './upgradeRows.js';
+import { RenderUpgradeSection } from './upgradeSection.js';
+import { RenderCardTextView } from './cardTextView.js';
+import { UpgradePreview } from './upgradePreview.js';
 
 // Tags kept off the Active Features list: bookkeeping the inspector edits elsewhere.
 const HIDDEN_TAG_PREFIXES = Object.freeze([
@@ -91,7 +101,6 @@ const EffectOp = Object.freeze({
     loseHp: 'loseHp',
     applyStatus: 'applyStatus',
     grantCardCharge: 'grantCardCharge',
-    gainBarrier: 'gainBarrier',
 });
 const SELF_TARGET = 'self';
 const SPELL_ABILITY = 'spell';
@@ -110,8 +119,6 @@ const RowText = Object.freeze({
     formula: 'editorDock.featureRows.formula',
     stacksFormulaTip: 'editorDock.featureRows.stacksFormulaTip',
     amountFormulaTip: 'editorDock.featureRows.amountFormulaTip',
-    gainBarrier: 'editorDock.featureRows.gainBarrier',
-    gainBarrierAmountTip: 'editorDock.featureRows.gainBarrierAmountTip',
     ownAmountTip: 'editorDock.featureRows.ownAmountTip',
     keywordMultiplier: 'editorDock.featureRows.keywordMultiplier',
     nextSpellCharge: 'editorDock.featureRows.nextSpellCharge',
@@ -194,12 +201,7 @@ function renderNameFields(def, sc)
     byId(InspectorId.deleteCard).classList.toggle(HIDDEN_CLASS, !isAddedCard(def));
     const resettable = def._edited && !def._custom;
     byId(InspectorId.resetCard).classList.toggle(HIDDEN_CLASS, !resettable);
-    const textInput = byId(InspectorId.text);
-    const text = def.textTemplate || '';
-    if (textInput.value !== text)
-    {
-        textInput.value = text;
-    }
+    RenderCardTextView(def);
     RenderTextWarnings(def);
 }
 
@@ -233,7 +235,16 @@ function showUnlessFocused(input, value)
 
 function renderCostRule(def)
 {
-    byId(InspectorId.costRule).textContent = StudioText(CostRuleTextKey(def));
+    const rule = byId(InspectorId.costRule);
+    rule.value = CostRuleOf(def);
+    rule.disabled = IsPriceFixed(def);
+    const costs = shownCosts(def);
+    rule.title = StudioText(CostRuleTipKey(def), costs);
+    const labels = CostRuleLabels(def, costs);
+    for (const option of rule.options)
+    {
+        option.textContent = labels[option.value];
+    }
 }
 
 /** Shows the card's charged SP and MP; live edits call it so a changed effect reprices at once. */
@@ -247,7 +258,12 @@ export function RenderShownCosts(def)
 
 function renderBasicsFields(def)
 {
-    byId(InspectorId.type).value = CardKindOf(def);
+    const kind = PickerKindOf(def);
+    ApplyCardKindOptions(
+        byId(InspectorId.type),
+        kind,
+    );
+    byId(InspectorId.type).value = kind;
     byId(InspectorId.cardClass).value = def.class || DEFAULT_CLASS;
     byId(InspectorId.rarity).value = def.rarity || DEFAULT_RARITY;
     const schools = CardSchoolsOf(def);
@@ -401,14 +417,13 @@ function amountControlHtml(
     {
         return formulaHtml(RowText.amountFormulaTip);
     }
-    const isDirectStacks = effect.op === EffectOp.gainBarrier;
+    const directTip = editTable.directStackOps.tips[effect.op];
+    const isDirectStacks = Boolean(directTip);
     const ownAmount = SafeNum(effect.amount, DEFAULT_AMOUNT);
     const shown = isDirectStacks
         ? ownAmount
         : (FaceAmountFor(def, index) ?? ownAmount);
-    const titleKey = isDirectStacks
-        ? RowText.gainBarrierAmountTip
-        : RowText.ownAmountTip;
+    const titleKey = directTip ?? RowText.ownAmountTip;
     return `<input type="number" min="0" max="${MAX_AMOUNT}" value="${EscapeHtml(shown)}" `
         + `data-eff-amt="${index}" title="${text(titleKey)}" />`;
 }
@@ -421,8 +436,9 @@ function effectRowHtml(
 )
 {
     const info = DescribeFeature(FeatureKind.effect, effect.op);
-    const name = effect.op === EffectOp.gainBarrier
-        ? StudioText(RowText.gainBarrier)
+    const nameKey = editTable.directStackOps.rowNames[effect.op];
+    const name = nameKey
+        ? StudioText(nameKey)
         : effect.op;
     const title = EscapeHtml(FeatureTitleText(info));
     const prefix = text(RowText.effectPrefix);
@@ -597,7 +613,12 @@ export function RenderInspector()
         return;
     }
     StudioUi.cardEditorDockUi?.refreshEntity?.();
-    RenderCardWithLayers(def, byId(InspectorId.preview));
+    RenderCardWithLayers(
+        def,
+        byId(InspectorId.preview),
+        null,
+        UpgradePreview.upgraded,
+    );
     byId(InspectorId.sheetTitle).textContent = def.name || '';
     const sc = ScoreCardEntry(def);
     RenderScoreSummary(def, sc);
@@ -607,6 +628,9 @@ export function RenderInspector()
     renderOverrideFields(def);
     renderFeatureList(def, sc);
     RenderUpgradeRows(def);
+    RenderCardAppearances(def);
+    RenderCardArtRows(def);
+    RenderUpgradeSection(def);
     RenderCostChips(def, sc);
     RenderScoreParts(def, sc);
 }
