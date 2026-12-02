@@ -1,3 +1,4 @@
+import canvasConfig from './designCanvas.json' with { type: 'json' };
 import apiConfig from '../contentEditor/contentApi.json' with { type: 'json' };
 import uiConfig from '../contentEditor/contentEditorUi.json' with { type: 'json' };
 import { AskConflictChoice } from '../contentEditor/conflictDialog.js';
@@ -274,6 +275,25 @@ function render(session)
     session.host.replaceChildren(form);
     activeSession = session;
     update(session);
+    const preview = document.getElementById(config.previewId);
+    if (preview)
+    {
+        preview.draggable = Boolean(config.kinds[kind].layers && draft.originalId);
+        preview.ondragstart = event =>
+        {
+            const saved = draft.originalId && JSON.stringify(draft.value)
+                === JSON.stringify(draft.original);
+            if (!saved)
+            {
+                event.preventDefault();
+                session.receipt = canvasConfig.draft;
+                update(session);
+                return;
+            }
+            event.dataTransfer.setData(canvasConfig.mime, draft.originalId);
+        };
+        preview.title = draft.originalId ? canvasConfig.drag : canvasConfig.draft;
+    }
 }
 
 export async function RenderDesignLibrary(host, def, services)

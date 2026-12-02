@@ -1,0 +1,10 @@
+{
+  "stack": ["front", "middle", "back", "base"],
+  "locks": { "middle": 1 },
+  "moves": [
+    { "chosen": ["front"], "target": "back", "expected": ["back", "middle", "front", "base"] },
+    { "chosen": ["front", "back"], "target": "base", "expected": ["base", "middle", "front", "back"] }
+  ],
+  "added": ["new", "front", "middle", "back", "base"],
+  "addedExpected": ["new", "middle", "front", "back", "base"]
+}

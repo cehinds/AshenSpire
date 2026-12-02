@@ -1,3 +1,6 @@
+import { DesignTransformControls, WireDesignCanvas } from './designCanvas.js';
+import { LayerStackSelection, LayerStackToolbar } from './designLayerStack.js';
+import canvasConfig from './designCanvas.json' with { type: 'json' };
 // The Art layers section in a card's Properties and the Change art entry points on its preview.
 // Choices are stored on the card (def.art.layers) and change only that card.
 import {
@@ -366,13 +369,22 @@ function gripButton(layerId)
     return grip;
 }
 
+function RenderInspectorRows()
+{
+    const def = SelectedCardDef();
+    for (const list of document.querySelectorAll('.card-art-layers-list'))
+    {
+        RenderDesignCardArtRows(list, def);
+    }
+}
+
 function wireDrag(row, layerId)
 {
     if (layerId === BACKGROUND_LAYER)
     {
         return;
     }
-    row.draggable = true;
+    row.draggable = !IsLayerLocked(SelectedCardDef()?.art?.layers, layerId);
     row.addEventListener(DragEvent.start, (event) =>
     {
         draggedLayer = layerId;
@@ -384,7 +396,16 @@ function wireDrag(row, layerId)
     row.addEventListener(DragEvent.drop, (event) =>
     {
         event.preventDefault();
-        dropLayer(draggedLayer, layerId);
+        event.stopPropagation();
+        const asset = event.dataTransfer.getData(canvasConfig.mime);
+        if (asset)
+        {
+            ApplyDesignComponent(asset, layerId);
+        }
+        else
+        {
+            dropLayer(draggedLayer, layerId);
+        }
     });
 }
 
@@ -394,7 +415,7 @@ function layerRow(layerId, sprite, def)
     const row = document.createElement(Tag.row);
     row.className = Cls.row;
     row.dataset[LAYER_KEY] = layerId;
-    const effective = own.assets?.[layerId] || sprite.assetId;
+    const effective = own.assets?.[layerId] || sprite?.assetId;
     const label = document.createElement(Tag.label);
     label.className = Cls.label;
     label.textContent = layerLabel(layerId, sprite);
@@ -406,6 +427,11 @@ function layerRow(layerId, sprite, def)
         assetSelect(layerId, sprite, effective, own.assets?.[layerId]),
         visibilityToggle(layerId, shown),
     );
+    if (layerId !== BACKGROUND_LAYER)
+    {
+        LayerStackSelection(row, def, layerId, rowLayerIds(def, defaultSprites(def)),
+            editLayers, () => RenderInspectorRows());
+    }
     wireDrag(row, layerId);
     return row;
 }
@@ -438,7 +464,11 @@ export function RenderDesignCardArtRows(list, def)
         list.append(emptyNote());
         return;
     }
-    for (const layerId of rowLayerIds(def, sprites))
+    const ids = rowLayerIds(def, sprites);
+    list.append(LayerStackToolbar(def, ids.filter(id => id !== BACKGROUND_LAYER),
+        moveLayer, () => RenderDesignCardArtRows(list, def)));
+    list.append(DesignTransformControls(def));
+    for (const layerId of ids)
     {
         const sprite = sprites.find((candidate) => candidate.id === layerId);
         list.append(layerRow(layerId, sprite, def));
@@ -542,6 +572,7 @@ function onDocumentClick(event)
 /** Wires Change art, its right-click menu and Reset to default layers. */
 export function Wire()
 {
+    WireDesignCanvas(AddDesignLayer);
     document.addEventListener(DomEvent.Click, onDocumentClick);
     document.addEventListener(CONTEXT_MENU_EVENT, (event) =>
     {

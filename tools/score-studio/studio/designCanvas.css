@@ -1,0 +1,8 @@
+.design-transform-controls { display:flex;flex-wrap:wrap;gap:4px;align-items:end; }
+.design-transform-controls label { display:grid;font-size:10px;gap:2px; }
+.design-transform-controls input { width:70px;text-align:right; }
+.design-transform-controls button { touch-action:none;user-select:none; }
+.design-layer-selected { outline:1px solid var(--accent,#c5a661); }
+.design-layer-lock { margin-left:auto;font-size:10px; }
+.card-art-row { display:flex;align-items:center;gap:4px; }
+.card-art-row > input[type=checkbox] { flex:none; }

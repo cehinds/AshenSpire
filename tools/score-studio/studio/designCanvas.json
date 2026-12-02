@@ -21,7 +21,7 @@
     "x": "Horizontal offset (%)",
     "y": "Vertical offset (%)",
     "scale": "Scale",
-    "rotation": "Rotation (°)"
+    "rotation": "Rotation (\u00c2\u00b0)"
   },
   "limits": {
     "x": [
@@ -68,5 +68,7 @@
     "target": "design-geometry-target",
     "transforms": "design-transform-controls",
     "overlay": "design-canvas-selection"
-  }
+  },
+  "percent": 100,
+  "degreesPerRadian": 57.29577951308232
 }
