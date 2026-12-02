@@ -396,6 +396,12 @@ class StudioSaveController
         return this.#revision;
     }
 
+    acceptSavedSnapshot(name, { revision, document })
+    {
+        this.#rememberLoaded(registeredFiles.get(name), document);
+        this.#revision = revision;
+    }
+
     #changedFiles()
     {
         return RegisteredStudioSaveFiles()

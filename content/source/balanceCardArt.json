@@ -1616,5 +1616,1971 @@
         "blendMode": "screen"
       }
     }
+  },
+  "artLibraryCutouts": {
+    "art.equipment.shortbow": {
+      "id": "art.equipment.shortbow",
+      "name": "Shortbow",
+      "path": "assets/equipment/icon_shortbow.webp"
+    },
+    "art.effect.piercing-arrow": {
+      "id": "art.effect.piercing-arrow",
+      "name": "Piercing arrow",
+      "path": "assets/pose-effects/piercingEntry3.webp"
+    },
+    "art.ornament.medallion": {
+      "id": "art.ornament.medallion",
+      "name": "Engraved medallion",
+      "path": "assets/player-polish/ui/creation/medallion-trim.png"
+    },
+    "art.effect.ritual": {
+      "id": "art.effect.ritual",
+      "name": "Ritual shimmer",
+      "path": "assets/combat-effects/ritual3.webp"
+    },
+    "art.effect.arcane-ward": {
+      "id": "art.effect.arcane-ward",
+      "name": "Arcane ward",
+      "path": "assets/combat-effects/arcaneWard3.webp"
+    },
+    "art.effect.halo": {
+      "id": "art.effect.halo",
+      "name": "Guard halo",
+      "path": "assets/combat-effects/guardPulse3.webp"
+    },
+    "art.bottle.crimson": {
+      "id": "art.bottle.crimson",
+      "name": "Crimson flask",
+      "path": "assets/ui/flasks/flask-crimson.webp"
+    },
+    "art.fx.heal": {
+      "id": "art.fx.heal",
+      "name": "Heal",
+      "path": "assets/combat-effects/heal3.webp"
+    },
+    "art.fx.impact": {
+      "id": "art.fx.impact",
+      "name": "Impact",
+      "path": "assets/combat-effects/impact3.webp"
+    },
+    "art.fx.focusMotes": {
+      "id": "art.fx.focusMotes",
+      "name": "Focus motes",
+      "path": "assets/combat-effects/focusMotes3.webp"
+    },
+    "art.fx.heavyImpact": {
+      "id": "art.fx.heavyImpact",
+      "name": "Heavy impact",
+      "path": "assets/combat-effects/heavyImpact3.webp"
+    },
+    "art.fx.barrierBreak": {
+      "id": "art.fx.barrierBreak",
+      "name": "Barrier break",
+      "path": "assets/combat-effects/barrierBreak3.webp"
+    },
+    "art.fx.arcaneBurst": {
+      "id": "art.fx.arcaneBurst",
+      "name": "Arcane burst",
+      "path": "assets/combat-effects/arcaneBurst3.webp"
+    },
+    "art.fx.frostbite": {
+      "id": "art.fx.frostbite",
+      "name": "Frostbite",
+      "path": "assets/combat-effects/frostbite3.webp"
+    },
+    "art.fx.frostAura": {
+      "id": "art.fx.frostAura",
+      "name": "Frost aura",
+      "path": "assets/combat-effects/frostAura3.webp"
+    },
+    "art.fx.cleanse": {
+      "id": "art.fx.cleanse",
+      "name": "Cleanse",
+      "path": "assets/combat-effects/cleanse3.webp"
+    },
+    "art.fx.poisoned": {
+      "id": "art.fx.poisoned",
+      "name": "Poisoned",
+      "path": "assets/combat-effects/poisoned3.webp"
+    },
+    "art.fx.insanity": {
+      "id": "art.fx.insanity",
+      "name": "Insanity",
+      "path": "assets/combat-effects/insanity3.webp"
+    },
+    "art.fx.ward": {
+      "id": "art.fx.ward",
+      "name": "Ward",
+      "path": "assets/combat-effects/ward3.webp"
+    },
+    "art.fx.whirlwind": {
+      "id": "art.fx.whirlwind",
+      "name": "Whirlwind",
+      "path": "assets/combat-effects/whirlwind3.webp"
+    },
+    "art.fx.sacredAura": {
+      "id": "art.fx.sacredAura",
+      "name": "Sacred aura",
+      "path": "assets/combat-effects/sacredAura3.webp"
+    },
+    "art.fx.bind": {
+      "id": "art.fx.bind",
+      "name": "Bind",
+      "path": "assets/combat-effects/bind3.webp"
+    }
+  },
+  "artLibrary": {
+    "icon.health": {
+      "label": "Health",
+      "kind": "icon",
+      "tags": [
+        "health",
+        "hp",
+        "healing",
+        "life"
+      ],
+      "back": {
+        "assetId": "cue.bleed.glow",
+        "scale": 0.82,
+        "x": 0.05,
+        "y": 0.05,
+        "rotation": 20,
+        "opacity": 0.45
+      },
+      "focal": {
+        "assetId": "stat.hp",
+        "scale": 1.04,
+        "filter": "sepia(.95) saturate(5.8) hue-rotate(311deg) contrast(1.14)"
+      },
+      "front": {
+        "assetId": "O.effect.4",
+        "scale": 0.38,
+        "x": -0.14,
+        "y": -0.17,
+        "rotation": 10,
+        "opacity": 0.8,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)",
+        "blendMode": "screen"
+      }
+    },
+    "icon.mana": {
+      "label": "Mana",
+      "kind": "icon",
+      "tags": [
+        "mana",
+        "mp",
+        "magic",
+        "resource"
+      ],
+      "back": {
+        "assetId": "I.effect.0",
+        "scale": 0.93,
+        "y": 0.14,
+        "opacity": 0.55,
+        "filter": "sepia(.94) saturate(4.3) hue-rotate(163deg) contrast(1.1)"
+      },
+      "focal": {
+        "assetId": "stat.mp",
+        "scale": 1.03,
+        "filter": "sepia(.94) saturate(4.3) hue-rotate(163deg) contrast(1.1)"
+      }
+    },
+    "icon.stamina": {
+      "label": "Stamina",
+      "kind": "icon",
+      "tags": [
+        "stamina",
+        "sp",
+        "energy",
+        "resource"
+      ],
+      "back": {
+        "assetId": "F.effect.0",
+        "scale": 0.98,
+        "x": -0.02,
+        "y": 0.02,
+        "rotation": -18,
+        "opacity": 0.61,
+        "filter": "sepia(.87) saturate(3.5) hue-rotate(74deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "stat.sp",
+        "scale": 1.04,
+        "filter": "sepia(.87) saturate(3.5) hue-rotate(74deg) contrast(1.08)"
+      }
+    },
+    "icon.sword": {
+      "label": "Sword",
+      "kind": "icon",
+      "tags": [
+        "sword",
+        "blade",
+        "melee",
+        "weapon"
+      ],
+      "back": {
+        "assetId": "O.effect.0",
+        "scale": 0.97,
+        "x": -0.03,
+        "y": -0.03,
+        "opacity": 0.77,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)"
+      },
+      "focal": {
+        "assetId": "O.object.0",
+        "scale": 1.03,
+        "filter": "saturate(.4) brightness(1.44) contrast(1.08)"
+      },
+      "front": {
+        "assetId": "O.effect.4",
+        "scale": 0.31,
+        "x": 0.13,
+        "y": -0.2,
+        "opacity": 0.87,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)",
+        "blendMode": "screen"
+      }
+    },
+    "icon.shield": {
+      "label": "Shield",
+      "kind": "icon",
+      "tags": [
+        "shield",
+        "guard",
+        "block",
+        "defense"
+      ],
+      "back": {
+        "assetId": "cue.unbreakable.glow",
+        "scale": 0.94,
+        "y": -0.015,
+        "opacity": 0.57,
+        "filter": "sepia(.94) saturate(4.3) hue-rotate(163deg) contrast(1.1)"
+      },
+      "focal": {
+        "assetId": "O.object.4",
+        "scale": 1.03,
+        "filter": "saturate(.4) brightness(1.44) contrast(1.08)"
+      }
+    },
+    "icon.bow": {
+      "label": "Bow",
+      "kind": "icon",
+      "tags": [
+        "bow",
+        "archery",
+        "ranged",
+        "weapon"
+      ],
+      "back": {
+        "assetId": "O.effect.0",
+        "scale": 0.8,
+        "x": -0.04,
+        "y": 0.02,
+        "rotation": -7,
+        "opacity": 0.32,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "art.equipment.shortbow",
+        "scale": 0.96,
+        "filter": "sepia(.7) saturate(1.6) brightness(1.24)"
+      }
+    },
+    "icon.spellbook": {
+      "label": "Spellbook",
+      "kind": "icon",
+      "tags": [
+        "spellbook",
+        "spell",
+        "tome",
+        "magic"
+      ],
+      "back": {
+        "assetId": "I.effect.0",
+        "y": 0.01,
+        "rotation": -18,
+        "opacity": 0.7
+      },
+      "focal": {
+        "assetId": "stat.int",
+        "scale": 1.02,
+        "y": 0.03,
+        "filter": "sepia(.7) saturate(1.6) brightness(1.24)"
+      },
+      "front": {
+        "assetId": "cue.invulnerability.glow",
+        "scale": 0.27,
+        "x": 0.17,
+        "y": -0.22,
+        "opacity": 0.89,
+        "filter": "sepia(.9) saturate(3.5) hue-rotate(222deg) contrast(1.1)",
+        "blendMode": "screen"
+      }
+    },
+    "icon.potion": {
+      "label": "Potion",
+      "kind": "icon",
+      "tags": [
+        "potion",
+        "flask",
+        "elixir",
+        "bottle"
+      ],
+      "back": {
+        "assetId": "H.effect.0",
+        "scale": 0.74,
+        "x": 0.1,
+        "y": -0.16,
+        "rotation": -12,
+        "opacity": 0.48,
+        "filter": "sepia(.95) saturate(5.8) hue-rotate(311deg) contrast(1.14)"
+      },
+      "focal": {
+        "assetId": "art.bottle.crimson",
+        "scale": 1.16,
+        "filter": "saturate(1.45) brightness(1.3)"
+      },
+      "front": {
+        "assetId": "O.effect.4",
+        "scale": 0.29,
+        "x": 0.13,
+        "y": -0.01,
+        "opacity": 0.78,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)",
+        "blendMode": "screen"
+      }
+    },
+    "icon.gold": {
+      "label": "Gold",
+      "kind": "icon",
+      "tags": [
+        "gold",
+        "coin",
+        "currency",
+        "treasure"
+      ],
+      "back": {
+        "assetId": "art.fx.focusMotes",
+        "scale": 0.8,
+        "y": -0.04,
+        "rotation": 15,
+        "opacity": 0.46,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "stat.gold",
+        "scale": 1.05,
+        "y": 0.035,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "front": {
+        "assetId": "O.effect.4",
+        "scale": 0.35,
+        "x": 0.15,
+        "y": -0.19,
+        "rotation": 12,
+        "opacity": 0.93,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)",
+        "blendMode": "screen"
+      }
+    },
+    "icon.experience": {
+      "label": "Experience",
+      "kind": "icon",
+      "tags": [
+        "experience",
+        "xp",
+        "progression",
+        "level"
+      ],
+      "back": {
+        "assetId": "cue.strength.glow",
+        "scale": 0.87,
+        "y": -0.085,
+        "opacity": 0.72,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "stat.xp",
+        "scale": 1.05,
+        "y": 0.06,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      }
+    },
+    "icon.strength": {
+      "label": "Strength",
+      "kind": "icon",
+      "tags": [
+        "strength",
+        "power",
+        "fist",
+        "muscle"
+      ],
+      "back": {
+        "assetId": "cue.strength.glow",
+        "scale": 1.04,
+        "x": 0.06,
+        "y": -0.08,
+        "rotation": 10,
+        "opacity": 0.74,
+        "filter": "sepia(.95) saturate(4.8) hue-rotate(339deg) brightness(1.16)"
+      },
+      "focal": {
+        "assetId": "stat.str",
+        "scale": 1.03,
+        "filter": "sepia(.7) saturate(1.6) brightness(1.24)"
+      }
+    },
+    "icon.agility": {
+      "label": "Agility",
+      "kind": "icon",
+      "tags": [
+        "agility",
+        "dexterity",
+        "movement",
+        "boot"
+      ],
+      "back": {
+        "assetId": "cue.evade.glow",
+        "scale": 0.89,
+        "x": -0.1,
+        "y": 0.035,
+        "rotation": -10,
+        "opacity": 0.82,
+        "filter": "sepia(.87) saturate(3.5) hue-rotate(74deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "stat.dex",
+        "scale": 0.98,
+        "x": 0.06,
+        "y": 0.035,
+        "filter": "saturate(.4) brightness(1.44) contrast(1.08)"
+      }
+    },
+    "icon.endurance": {
+      "label": "Endurance",
+      "kind": "icon",
+      "tags": [
+        "endurance",
+        "constitution",
+        "armor",
+        "chestplate"
+      ],
+      "back": {
+        "assetId": "cue.grounded.glow",
+        "scale": 0.9,
+        "y": 0.06,
+        "opacity": 0.54,
+        "filter": "sepia(.7) saturate(1.6) brightness(1.24)"
+      },
+      "focal": {
+        "assetId": "stat.con",
+        "scale": 1.03,
+        "y": 0.015,
+        "filter": "saturate(.4) brightness(1.44) contrast(1.08)"
+      }
+    },
+    "icon.wisdom": {
+      "label": "Wisdom",
+      "kind": "icon",
+      "tags": [
+        "wisdom",
+        "knowledge",
+        "insight",
+        "perception"
+      ],
+      "back": {
+        "assetId": "cue.communion.glow",
+        "scale": 0.85,
+        "y": -0.08,
+        "opacity": 0.6,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "stat.wis",
+        "scale": 1.02,
+        "y": 0.035,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "front": {
+        "assetId": "cue.invulnerability.glow",
+        "scale": 0.23,
+        "x": 0.025,
+        "y": -0.145,
+        "opacity": 0.71,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)",
+        "blendMode": "screen"
+      }
+    },
+    "icon.perception": {
+      "label": "Perception",
+      "kind": "icon",
+      "tags": [
+        "perception",
+        "eye",
+        "sight",
+        "awareness"
+      ],
+      "back": {
+        "assetId": "cue.precision.glow",
+        "scale": 1.05,
+        "opacity": 0.84,
+        "filter": "sepia(.94) saturate(4.3) hue-rotate(163deg) contrast(1.1)"
+      },
+      "focal": {
+        "assetId": "symbol.eye",
+        "scale": 0.72,
+        "filter": "saturate(.82) brightness(1.78)"
+      }
+    },
+    "icon.fire": {
+      "label": "Fire",
+      "kind": "icon",
+      "tags": [
+        "element",
+        "fire",
+        "flame",
+        "ember"
+      ],
+      "back": {
+        "assetId": "cue.burn.glow",
+        "x": -0.09,
+        "y": 0.02,
+        "rotation": -13,
+        "opacity": 0.72,
+        "filter": "sepia(.95) saturate(4.8) hue-rotate(339deg) brightness(1.16)"
+      },
+      "focal": {
+        "assetId": "H.object.0",
+        "scale": 0.95,
+        "x": 0.02,
+        "y": -0.01,
+        "filter": "saturate(1.45) brightness(1.3)"
+      }
+    },
+    "icon.ice": {
+      "label": "Ice",
+      "kind": "icon",
+      "tags": [
+        "element",
+        "ice",
+        "frost",
+        "cold"
+      ],
+      "back": {
+        "assetId": "cue.frost.glow",
+        "scale": 1.13,
+        "opacity": 0.82,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)"
+      },
+      "focal": {
+        "assetId": "art.fx.frostbite",
+        "scale": 1.13,
+        "y": 0.06,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)"
+      }
+    },
+    "icon.lightning": {
+      "label": "Lightning",
+      "kind": "icon",
+      "tags": [
+        "element",
+        "lightning",
+        "electricity",
+        "thunder"
+      ],
+      "back": {
+        "assetId": "cue.paralysis.glow",
+        "scale": 1.05,
+        "x": 0.045,
+        "y": 0.01,
+        "rotation": 12,
+        "opacity": 0.8,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "symbol.bolt",
+        "scale": 0.88,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      }
+    },
+    "icon.poison": {
+      "label": "Poison",
+      "kind": "icon",
+      "tags": [
+        "element",
+        "poison",
+        "venom",
+        "toxic"
+      ],
+      "back": {
+        "assetId": "art.fx.poisoned",
+        "scale": 1.12,
+        "y": 0.04,
+        "opacity": 0.9
+      },
+      "focal": {
+        "assetId": "symbol.vial",
+        "scale": 0.63,
+        "x": -0.03,
+        "y": 0.02,
+        "rotation": -16,
+        "filter": "sepia(.91) saturate(5) hue-rotate(47deg) contrast(1.08)"
+      },
+      "front": {
+        "assetId": "cue.venom.glow",
+        "scale": 0.5,
+        "x": 0.13,
+        "y": 0.05,
+        "rotation": -7,
+        "opacity": 0.86,
+        "filter": "sepia(.91) saturate(5) hue-rotate(47deg) contrast(1.08)",
+        "blendMode": "screen"
+      }
+    },
+    "icon.moon": {
+      "label": "Moon",
+      "kind": "icon",
+      "tags": [
+        "moon",
+        "lunar",
+        "night",
+        "crescent"
+      ],
+      "back": {
+        "assetId": "I.effect.0",
+        "scale": 0.81,
+        "x": -0.025,
+        "y": 0.045,
+        "rotation": -30,
+        "opacity": 0.53
+      },
+      "focal": {
+        "assetId": "symbol.moon",
+        "scale": 0.9,
+        "y": 0.01,
+        "rotation": -7,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)"
+      },
+      "front": {
+        "assetId": "cue.invulnerability.glow",
+        "scale": 0.27,
+        "x": 0.16,
+        "y": -0.01,
+        "opacity": 0.87,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)",
+        "blendMode": "screen"
+      }
+    },
+    "layer.circular-halo": {
+      "label": "Circular halo",
+      "kind": "layer",
+      "tags": [
+        "circle",
+        "halo",
+        "aura",
+        "ring"
+      ],
+      "focal": {
+        "assetId": "art.effect.halo",
+        "scale": 1.35,
+        "opacity": 0.95,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)"
+      },
+      "front": {
+        "assetId": "art.fx.focusMotes",
+        "scale": 0.95,
+        "rotation": 20,
+        "opacity": 0.46,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)",
+        "blendMode": "screen"
+      }
+    },
+    "layer.runic-ring": {
+      "label": "Runic ring",
+      "kind": "layer",
+      "tags": [
+        "runic",
+        "ring",
+        "rune",
+        "sigil",
+        "arcane"
+      ],
+      "back": {
+        "assetId": "art.ornament.medallion",
+        "scale": 0.89,
+        "rotation": 45,
+        "opacity": 0.89,
+        "filter": "sepia(.9) saturate(3.5) hue-rotate(222deg) contrast(1.1)"
+      },
+      "focal": {
+        "assetId": "art.effect.arcane-ward",
+        "scale": 1.11,
+        "y": 0.01,
+        "filter": "saturate(1.45) brightness(1.3)"
+      },
+      "front": {
+        "assetId": "cue.silenced.glow",
+        "scale": 0.42,
+        "opacity": 0.68,
+        "filter": "sepia(.9) saturate(3.5) hue-rotate(222deg) contrast(1.1)",
+        "blendMode": "screen"
+      }
+    },
+    "layer.orbital-trail": {
+      "label": "Orbital trail",
+      "kind": "layer",
+      "tags": [
+        "orbit",
+        "orbital",
+        "comet",
+        "trail"
+      ],
+      "focal": {
+        "assetId": "I.effect.0",
+        "scale": 0.97,
+        "rotation": -20,
+        "filter": "saturate(1.45) brightness(1.3)"
+      },
+      "front": {
+        "assetId": "art.fx.focusMotes",
+        "scale": 0.96,
+        "x": 0.05,
+        "y": -0.025,
+        "rotation": 30,
+        "opacity": 0.74,
+        "filter": "sepia(.9) saturate(3.5) hue-rotate(222deg) contrast(1.1)",
+        "blendMode": "screen"
+      }
+    },
+    "layer.crossed-blades": {
+      "label": "Crossed blades",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "crossed",
+        "swords",
+        "duel",
+        "steel"
+      ],
+      "back": {
+        "assetId": "O.object.0",
+        "scale": 0.92,
+        "x": 0.025,
+        "y": 0.005,
+        "rotation": 75,
+        "opacity": 0.95,
+        "filter": "saturate(.4) brightness(1.44) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "O.object.0",
+        "scale": 0.92,
+        "x": -0.03,
+        "y": 0.005,
+        "rotation": -13,
+        "filter": "saturate(.4) brightness(1.44) contrast(1.08)"
+      },
+      "front": {
+        "assetId": "O.effect.4",
+        "scale": 0.32,
+        "y": 0.01,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)",
+        "blendMode": "screen"
+      }
+    },
+    "layer.shield-silhouette": {
+      "label": "Shield silhouette",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "shield",
+        "outline",
+        "defense",
+        "silhouette"
+      ],
+      "focal": {
+        "assetId": "Y.effect.4",
+        "scale": 0.95,
+        "opacity": 0.93,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)"
+      }
+    },
+    "layer.open-pages": {
+      "label": "Open pages",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "open",
+        "pages",
+        "book",
+        "tome"
+      ],
+      "back": {
+        "assetId": "F.object.0",
+        "scale": 0.59,
+        "x": 0.18,
+        "y": -0.1,
+        "rotation": 32,
+        "opacity": 0.74,
+        "filter": "sepia(.7) saturate(1.6) brightness(1.24)"
+      },
+      "focal": {
+        "assetId": "stat.int",
+        "scale": 1.02,
+        "x": -0.03,
+        "y": 0.07,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)"
+      }
+    },
+    "layer.arrow-cluster": {
+      "label": "Arrow cluster",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "arrows",
+        "volley",
+        "archery",
+        "shafts"
+      ],
+      "back": {
+        "assetId": "art.effect.piercing-arrow",
+        "scale": 1.11,
+        "x": -0.13,
+        "y": -0.11,
+        "rotation": -55,
+        "opacity": 0.91,
+        "filter": "sepia(.7) saturate(1.6) brightness(1.24)"
+      },
+      "focal": {
+        "assetId": "art.effect.piercing-arrow",
+        "scale": 1.16,
+        "rotation": -34,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "front": {
+        "assetId": "art.effect.piercing-arrow",
+        "scale": 1.11,
+        "x": 0.13,
+        "y": 0.11,
+        "rotation": -15,
+        "opacity": 0.94,
+        "filter": "sepia(.7) saturate(1.6) brightness(1.24)"
+      }
+    },
+    "layer.potion-mist": {
+      "label": "Potion mist",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "potion",
+        "mist",
+        "vapor",
+        "alchemy"
+      ],
+      "back": {
+        "assetId": "H.effect.0",
+        "scale": 0.89,
+        "x": -0.1,
+        "y": 0.01,
+        "rotation": -18,
+        "opacity": 0.86,
+        "filter": "sepia(.9) saturate(3.5) hue-rotate(222deg) contrast(1.1)"
+      },
+      "focal": {
+        "assetId": "H.effect.0",
+        "scale": 0.76,
+        "x": 0.14,
+        "y": -0.04,
+        "rotation": 24,
+        "opacity": 0.82,
+        "filter": "sepia(.94) saturate(4.3) hue-rotate(163deg) contrast(1.1)"
+      },
+      "front": {
+        "assetId": "art.fx.focusMotes",
+        "scale": 0.88,
+        "y": 0.025,
+        "opacity": 0.53,
+        "filter": "sepia(.9) saturate(3.5) hue-rotate(222deg) contrast(1.1)",
+        "blendMode": "screen"
+      }
+    },
+    "layer.coin-scatter": {
+      "label": "Coin scatter",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "coins",
+        "currency",
+        "gold",
+        "scatter"
+      ],
+      "back": {
+        "assetId": "stat.gold",
+        "scale": 0.48,
+        "x": -0.21,
+        "y": -0.17,
+        "rotation": -17,
+        "opacity": 0.92,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "stat.gold",
+        "scale": 0.56,
+        "x": 0.16,
+        "y": 0.13,
+        "rotation": 16,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "front": {
+        "assetId": "stat.gold",
+        "scale": 0.39,
+        "x": -0.16,
+        "y": 0.22,
+        "rotation": -8,
+        "opacity": 0.85,
+        "filter": "sepia(.7) saturate(1.6) brightness(1.24)"
+      }
+    },
+    "layer.star-cluster": {
+      "label": "Star cluster",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "stars",
+        "constellation",
+        "astral"
+      ],
+      "back": {
+        "assetId": "cue.invulnerability.glow",
+        "scale": 0.43,
+        "x": -0.21,
+        "y": 0.14,
+        "opacity": 0.98,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "cue.invulnerability.glow",
+        "scale": 0.65,
+        "x": 0.045,
+        "y": -0.11,
+        "rotation": 9,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)"
+      },
+      "front": {
+        "assetId": "cue.invulnerability.glow",
+        "scale": 0.3,
+        "x": 0.25,
+        "y": 0.155,
+        "opacity": 0.9,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)"
+      }
+    },
+    "layer.impact-rays": {
+      "label": "Impact rays",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "impact",
+        "rays",
+        "burst",
+        "flash"
+      ],
+      "back": {
+        "assetId": "art.fx.impact",
+        "scale": 1.25,
+        "opacity": 0.81,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "O.effect.1",
+        "scale": 1.02,
+        "y": 0.02,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      }
+    },
+    "layer.motion-streaks": {
+      "label": "Motion streaks",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "motion",
+        "speed",
+        "streaks"
+      ],
+      "back": {
+        "assetId": "cue.evade.glow",
+        "scale": 0.82,
+        "x": -0.03,
+        "y": -0.13,
+        "rotation": -11,
+        "opacity": 0.63,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)"
+      },
+      "focal": {
+        "assetId": "cue.evade.glow",
+        "scale": 0.9,
+        "x": 0.02,
+        "y": 0.08,
+        "rotation": -11,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)"
+      }
+    },
+    "layer.stone-fragments": {
+      "label": "Stone fragments",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "stone",
+        "rock",
+        "fragments",
+        "debris"
+      ],
+      "back": {
+        "assetId": "cue.stoneskin.glow",
+        "scale": 1.13,
+        "rotation": -18,
+        "opacity": 0.98,
+        "filter": "sepia(.7) saturate(1.6) brightness(1.24)"
+      },
+      "focal": {
+        "assetId": "mineral.pebble",
+        "scale": 0.39,
+        "x": 0.15,
+        "y": -0.15,
+        "rotation": 32,
+        "filter": "saturate(.4) brightness(1.44) contrast(1.08)"
+      },
+      "front": {
+        "assetId": "mineral.pebble",
+        "scale": 0.29,
+        "x": -0.24,
+        "y": 0.18,
+        "rotation": -20,
+        "opacity": 0.87,
+        "filter": "saturate(.4) brightness(1.44) contrast(1.08)"
+      }
+    },
+    "layer.eye-shaped-aura": {
+      "label": "Eye-shaped aura",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "eye",
+        "aura",
+        "watch",
+        "vision"
+      ],
+      "back": {
+        "assetId": "I.effect.0",
+        "scale": 0.85,
+        "rotation": 25,
+        "opacity": 0.72,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)"
+      },
+      "focal": {
+        "assetId": "symbol.eye",
+        "scale": 0.73,
+        "opacity": 0.83,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)"
+      },
+      "front": {
+        "assetId": "cue.precision.glow",
+        "scale": 0.41,
+        "x": 0.005,
+        "opacity": 0.9,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)",
+        "blendMode": "screen"
+      }
+    },
+    "layer.target-reticle": {
+      "label": "Target reticle",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "target",
+        "crosshair",
+        "aim"
+      ],
+      "focal": {
+        "assetId": "cue.precision.glow",
+        "scale": 0.98,
+        "filter": "sepia(.95) saturate(5.8) hue-rotate(311deg) contrast(1.14)"
+      },
+      "front": {
+        "assetId": "cue.precision.mark",
+        "scale": 0.98,
+        "opacity": 0.9,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)",
+        "blendMode": "screen"
+      }
+    },
+    "layer.ember-field": {
+      "label": "Ember field",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "ember",
+        "field",
+        "flame",
+        "sparks"
+      ],
+      "back": {
+        "assetId": "cue.burn.glow",
+        "scale": 0.74,
+        "x": -0.175,
+        "y": 0.08,
+        "rotation": 10,
+        "opacity": 0.88,
+        "filter": "sepia(.95) saturate(4.8) hue-rotate(339deg) brightness(1.16)"
+      },
+      "focal": {
+        "assetId": "cue.burn.glow",
+        "scale": 0.8,
+        "x": 0.15,
+        "y": -0.065,
+        "rotation": 21,
+        "opacity": 0.95,
+        "filter": "sepia(.95) saturate(4.8) hue-rotate(339deg) brightness(1.16)"
+      },
+      "front": {
+        "assetId": "O.effect.4",
+        "scale": 0.32,
+        "x": 0.14,
+        "y": -0.26,
+        "rotation": 9,
+        "opacity": 0.88,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)",
+        "blendMode": "screen"
+      }
+    },
+    "layer.crystal-shards": {
+      "label": "Crystal shards",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "crystal",
+        "shards",
+        "ice",
+        "splinters"
+      ],
+      "back": {
+        "assetId": "art.fx.frostbite",
+        "scale": 0.99,
+        "x": -0.12,
+        "y": 0.065,
+        "rotation": -22,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)"
+      },
+      "focal": {
+        "assetId": "art.fx.frostbite",
+        "scale": 0.79,
+        "x": 0.15,
+        "y": 0.025,
+        "rotation": 27,
+        "opacity": 0.92,
+        "filter": "sepia(.9) saturate(3.5) hue-rotate(222deg) contrast(1.1)"
+      }
+    },
+    "layer.branching-sparks": {
+      "label": "Branching sparks",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "branch",
+        "sparks",
+        "lightning",
+        "forks"
+      ],
+      "back": {
+        "assetId": "cue.paralysis.glow",
+        "scale": 0.83,
+        "x": -0.085,
+        "y": 0.055,
+        "rotation": 35,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "Z.effect.6",
+        "scale": 0.82,
+        "x": 0.05,
+        "y": -0.025,
+        "rotation": -34,
+        "opacity": 0.88,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "front": {
+        "assetId": "cue.frost.glow",
+        "scale": 0.46,
+        "x": 0.18,
+        "y": -0.18,
+        "opacity": 0.7,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)",
+        "blendMode": "screen"
+      }
+    },
+    "layer.dripping-streaks": {
+      "label": "Dripping streaks",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "drip",
+        "streaks",
+        "liquid",
+        "blood"
+      ],
+      "back": {
+        "assetId": "cue.bleed.glow",
+        "scale": 0.74,
+        "x": -0.14,
+        "y": -0.035,
+        "opacity": 0.91,
+        "filter": "sepia(.95) saturate(5.8) hue-rotate(311deg) contrast(1.14)"
+      },
+      "focal": {
+        "assetId": "cue.bleed.mark",
+        "scale": 0.97,
+        "x": 0.11,
+        "y": 0.035,
+        "opacity": 0.98,
+        "filter": "sepia(.95) saturate(5.8) hue-rotate(311deg) contrast(1.14)"
+      }
+    },
+    "layer.crescent-arc": {
+      "label": "Crescent arc",
+      "kind": "layer",
+      "tags": [
+        "layer",
+        "crescent",
+        "arc",
+        "slash",
+        "lunar"
+      ],
+      "focal": {
+        "assetId": "C.effect.0",
+        "scale": 0.99,
+        "rotation": -55,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)"
+      },
+      "front": {
+        "assetId": "C.effect.0",
+        "scale": 0.78,
+        "x": -0.025,
+        "y": 0.015,
+        "rotation": -68,
+        "opacity": 0.56,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.healing-pulse": {
+      "label": "Healing pulse",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "heal",
+        "healing",
+        "pulse",
+        "renewal"
+      ],
+      "back": {
+        "assetId": "art.effect.halo",
+        "scale": 1.25,
+        "y": 0.015,
+        "opacity": 0.77,
+        "filter": "sepia(.87) saturate(3.5) hue-rotate(74deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "art.fx.heal",
+        "scale": 1.12,
+        "x": -0.01,
+        "filter": "sepia(.87) saturate(3.5) hue-rotate(74deg) contrast(1.08)"
+      },
+      "front": {
+        "assetId": "cue.regen.glow",
+        "scale": 0.53,
+        "x": 0.11,
+        "y": -0.1,
+        "opacity": 0.85,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.mana-surge": {
+      "label": "Mana surge",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "mana",
+        "surge",
+        "azure",
+        "magic"
+      ],
+      "back": {
+        "assetId": "I.effect.0",
+        "scale": 1.03,
+        "x": -0.055,
+        "y": 0.07,
+        "rotation": -19,
+        "opacity": 0.77,
+        "filter": "sepia(.94) saturate(4.3) hue-rotate(163deg) contrast(1.1)"
+      },
+      "focal": {
+        "assetId": "Z.effect.2",
+        "scale": 0.89,
+        "x": 0.035,
+        "y": -0.015,
+        "rotation": -19,
+        "filter": "saturate(1.45) brightness(1.3)"
+      },
+      "front": {
+        "assetId": "art.fx.focusMotes",
+        "scale": 0.73,
+        "x": 0.07,
+        "y": -0.05,
+        "rotation": 11,
+        "opacity": 0.85,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.stamina-rush": {
+      "label": "Stamina rush",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "stamina",
+        "rush",
+        "vigor",
+        "speed"
+      ],
+      "back": {
+        "assetId": "F.effect.0",
+        "scale": 1.06,
+        "x": -0.09,
+        "y": 0.075,
+        "rotation": -8,
+        "opacity": 0.82,
+        "filter": "sepia(.87) saturate(3.5) hue-rotate(74deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "cue.prepared.glow",
+        "scale": 0.84,
+        "x": 0.02,
+        "y": -0.03,
+        "rotation": 165,
+        "filter": "sepia(.87) saturate(3.5) hue-rotate(74deg) contrast(1.08)"
+      },
+      "front": {
+        "assetId": "cue.strength.glow",
+        "scale": 0.47,
+        "x": 0.15,
+        "y": -0.12,
+        "rotation": 32,
+        "opacity": 0.66,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.flame-burst": {
+      "label": "Flame burst",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "flame",
+        "ignition",
+        "fire",
+        "burst"
+      ],
+      "back": {
+        "assetId": "Z.effect.5",
+        "scale": 0.91,
+        "x": 0.07,
+        "y": -0.065,
+        "rotation": 16,
+        "opacity": 0.86
+      },
+      "focal": {
+        "assetId": "H.object.0",
+        "scale": 0.86,
+        "x": -0.04,
+        "y": 0.015,
+        "rotation": -12,
+        "filter": "saturate(1.45) brightness(1.3)"
+      },
+      "front": {
+        "assetId": "art.fx.impact",
+        "scale": 0.83,
+        "y": 0.16,
+        "rotation": 8,
+        "opacity": 0.85,
+        "filter": "sepia(.95) saturate(4.8) hue-rotate(339deg) brightness(1.16)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.frost-burst": {
+      "label": "Frost burst",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "frost",
+        "chill",
+        "crystal",
+        "explosion"
+      ],
+      "back": {
+        "assetId": "art.fx.frostAura",
+        "scale": 1.23,
+        "y": 0.015,
+        "opacity": 0.8,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)"
+      },
+      "focal": {
+        "assetId": "art.fx.frostbite",
+        "scale": 1.1,
+        "y": 0.055,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)"
+      },
+      "front": {
+        "assetId": "cue.frost.glow",
+        "scale": 0.79,
+        "x": -0.045,
+        "y": -0.06,
+        "rotation": 16,
+        "opacity": 0.8,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.lightning-arc": {
+      "label": "Lightning arc",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "lightning",
+        "arc",
+        "electrical",
+        "chain"
+      ],
+      "back": {
+        "assetId": "cue.paralysis.glow",
+        "scale": 0.92,
+        "x": -0.14,
+        "y": 0.01,
+        "rotation": -25,
+        "opacity": 0.84,
+        "filter": "sepia(.94) saturate(4.3) hue-rotate(163deg) contrast(1.1)"
+      },
+      "focal": {
+        "assetId": "Z.effect.6",
+        "scale": 1.01,
+        "x": 0.03,
+        "y": 0.02,
+        "rotation": 31,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)"
+      },
+      "front": {
+        "assetId": "O.effect.4",
+        "scale": 0.44,
+        "x": 0.25,
+        "y": -0.17,
+        "rotation": -10,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.poison-cloud": {
+      "label": "Poison cloud",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "poison",
+        "cloud",
+        "gas",
+        "miasma"
+      ],
+      "back": {
+        "assetId": "H.effect.0",
+        "scale": 0.96,
+        "x": -0.11,
+        "y": -0.045,
+        "rotation": -12,
+        "opacity": 0.68,
+        "filter": "sepia(.91) saturate(5) hue-rotate(47deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "art.fx.poisoned",
+        "scale": 1.19,
+        "x": 0.03,
+        "y": 0.06
+      },
+      "front": {
+        "assetId": "cue.venom.glow",
+        "scale": 0.48,
+        "x": 0.18,
+        "y": -0.05,
+        "rotation": 12,
+        "opacity": 0.7,
+        "filter": "sepia(.91) saturate(5) hue-rotate(47deg) contrast(1.08)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.bleeding-drops": {
+      "label": "Bleeding drops",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "bleeding",
+        "blood",
+        "droplets",
+        "wound"
+      ],
+      "back": {
+        "assetId": "cue.bleed.glow",
+        "scale": 1.05,
+        "x": -0.04,
+        "y": -0.02,
+        "filter": "sepia(.95) saturate(5.8) hue-rotate(311deg) contrast(1.14)"
+      },
+      "focal": {
+        "assetId": "cue.bleed.mark",
+        "scale": 0.63,
+        "x": 0.18,
+        "y": 0.15,
+        "rotation": -8,
+        "opacity": 0.92,
+        "filter": "sepia(.95) saturate(5.8) hue-rotate(311deg) contrast(1.14)"
+      },
+      "front": {
+        "assetId": "C.effect.0",
+        "scale": 0.72,
+        "x": -0.055,
+        "y": -0.12,
+        "rotation": -65,
+        "opacity": 0.66,
+        "filter": "sepia(.95) saturate(5.8) hue-rotate(311deg) contrast(1.14)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.necrotic-decay": {
+      "label": "Necrotic decay",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "necrotic",
+        "decay",
+        "blight",
+        "rot"
+      ],
+      "back": {
+        "assetId": "cue.necroticBlight.glow",
+        "scale": 1.06,
+        "x": -0.015,
+        "rotation": -8,
+        "filter": "saturate(1.45) brightness(1.3)"
+      },
+      "focal": {
+        "assetId": "Z.effect.1",
+        "scale": 0.83,
+        "x": 0.06,
+        "y": -0.03,
+        "rotation": 11,
+        "opacity": 0.91
+      },
+      "front": {
+        "assetId": "cue.crimsonBlight.glow",
+        "scale": 0.59,
+        "x": -0.17,
+        "y": 0.155,
+        "rotation": -24,
+        "opacity": 0.72,
+        "filter": "sepia(.9) saturate(3.5) hue-rotate(222deg) contrast(1.1)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.holy-radiance": {
+      "label": "Holy radiance",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "holy",
+        "sacred",
+        "radiance",
+        "light"
+      ],
+      "back": {
+        "assetId": "art.fx.sacredAura",
+        "scale": 1.19,
+        "y": 0.035,
+        "opacity": 0.91,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "Z.effect.0",
+        "scale": 0.85,
+        "y": -0.04,
+        "rotation": -43,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)"
+      },
+      "front": {
+        "assetId": "cue.invulnerability.glow",
+        "scale": 0.47,
+        "x": 0.035,
+        "y": -0.11,
+        "opacity": 0.82,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.arcane-discharge": {
+      "label": "Arcane discharge",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "arcane",
+        "discharge",
+        "burst",
+        "magic"
+      ],
+      "back": {
+        "assetId": "I.effect.0",
+        "scale": 0.98,
+        "y": 0.035,
+        "rotation": -12,
+        "opacity": 0.75
+      },
+      "focal": {
+        "assetId": "art.fx.arcaneBurst",
+        "scale": 1.15,
+        "rotation": 10,
+        "filter": "saturate(1.45) brightness(1.3)"
+      },
+      "front": {
+        "assetId": "Z.effect.7",
+        "scale": 0.59,
+        "x": 0.14,
+        "y": -0.13,
+        "rotation": 21,
+        "opacity": 0.7,
+        "filter": "sepia(.9) saturate(3.5) hue-rotate(222deg) contrast(1.1)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.psychic-distortion": {
+      "label": "Psychic distortion",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "psychic",
+        "mind",
+        "confusion",
+        "distortion"
+      ],
+      "back": {
+        "assetId": "cue.decoy.glow",
+        "scale": 0.93,
+        "x": -0.14,
+        "y": 0.06,
+        "rotation": -14,
+        "opacity": 0.67,
+        "filter": "sepia(.9) saturate(3.5) hue-rotate(222deg) contrast(1.1)"
+      },
+      "focal": {
+        "assetId": "art.fx.insanity",
+        "scale": 1.04,
+        "x": 0.065,
+        "rotation": 15,
+        "filter": "saturate(1.45) brightness(1.3)"
+      },
+      "front": {
+        "assetId": "cue.confused.glow",
+        "scale": 0.52,
+        "x": 0.12,
+        "y": -0.15,
+        "rotation": 22,
+        "opacity": 0.84,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.wind-gust": {
+      "label": "Wind gust",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "wind",
+        "gust",
+        "air",
+        "push"
+      ],
+      "back": {
+        "assetId": "art.fx.whirlwind",
+        "scale": 1.1,
+        "x": -0.08,
+        "y": 0.11,
+        "rotation": -14,
+        "opacity": 0.67,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)"
+      },
+      "focal": {
+        "assetId": "Z.effect.9",
+        "scale": 0.95,
+        "x": 0.025,
+        "y": -0.05,
+        "rotation": 12,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)"
+      },
+      "front": {
+        "assetId": "cue.evade.glow",
+        "scale": 0.58,
+        "x": 0.05,
+        "y": -0.12,
+        "rotation": -24,
+        "opacity": 0.7,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.earth-impact": {
+      "label": "Earth impact",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "earth",
+        "impact",
+        "rubble",
+        "quake"
+      ],
+      "back": {
+        "assetId": "cue.stoneskin.glow",
+        "scale": 0.89,
+        "y": 0.015,
+        "rotation": -10,
+        "opacity": 0.88,
+        "filter": "sepia(.7) saturate(1.6) brightness(1.24)"
+      },
+      "focal": {
+        "assetId": "art.fx.heavyImpact",
+        "scale": 1.24,
+        "y": 0.065,
+        "filter": "sepia(.7) saturate(1.6) brightness(1.24)"
+      },
+      "front": {
+        "assetId": "mineral.pebble",
+        "scale": 0.29,
+        "x": 0.2,
+        "y": -0.16,
+        "rotation": 26,
+        "opacity": 0.95,
+        "filter": "saturate(.4) brightness(1.44) contrast(1.08)"
+      }
+    },
+    "effect.barrier-shimmer": {
+      "label": "Barrier shimmer",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "barrier",
+        "shimmer",
+        "ward",
+        "protection"
+      ],
+      "back": {
+        "assetId": "art.fx.ward",
+        "scale": 1.18,
+        "y": 0.05,
+        "opacity": 0.74,
+        "filter": "sepia(.94) saturate(4.3) hue-rotate(163deg) contrast(1.1)"
+      },
+      "focal": {
+        "assetId": "cue.astralArmor.glow",
+        "scale": 1.04,
+        "y": 0.01,
+        "rotation": 180,
+        "opacity": 0.98,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)"
+      },
+      "front": {
+        "assetId": "O.effect.4",
+        "scale": 0.43,
+        "x": 0.19,
+        "y": -0.12,
+        "opacity": 0.87,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.barrier-fracture": {
+      "label": "Barrier fracture",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "shield",
+        "barrier",
+        "fracture",
+        "break"
+      ],
+      "back": {
+        "assetId": "art.fx.barrierBreak",
+        "scale": 1.2,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)"
+      },
+      "focal": {
+        "assetId": "cue.frost.glow",
+        "scale": 0.94,
+        "y": -0.01,
+        "rotation": -12,
+        "opacity": 0.94,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)"
+      },
+      "front": {
+        "assetId": "cue.entombed.mark",
+        "scale": 0.62,
+        "x": 0.1,
+        "y": -0.035,
+        "rotation": 10,
+        "opacity": 0.74,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.cleansing-flare": {
+      "label": "Cleansing flare",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "cleanse",
+        "purge",
+        "dispel",
+        "flare"
+      ],
+      "back": {
+        "assetId": "H.effect.0",
+        "scale": 0.91,
+        "y": -0.12,
+        "opacity": 0.53,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)"
+      },
+      "focal": {
+        "assetId": "art.fx.cleanse",
+        "scale": 1.19,
+        "y": 0.055,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "front": {
+        "assetId": "cue.communion.glow",
+        "scale": 0.67,
+        "y": -0.03,
+        "opacity": 0.9,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.stealth-fade": {
+      "label": "Stealth fade",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "stealth",
+        "fade",
+        "disappear",
+        "shadow"
+      ],
+      "back": {
+        "assetId": "cue.decoy.glow",
+        "scale": 0.79,
+        "x": -0.13,
+        "y": 0.025,
+        "rotation": -8,
+        "opacity": 0.49,
+        "filter": "sepia(.9) saturate(3.5) hue-rotate(222deg) contrast(1.1)"
+      },
+      "focal": {
+        "assetId": "cue.concealed.glow",
+        "scale": 1.02,
+        "x": 0.015,
+        "rotation": -8,
+        "opacity": 0.95,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)"
+      },
+      "front": {
+        "assetId": "cue.concealed.mark",
+        "scale": 0.65,
+        "x": 0.175,
+        "y": -0.025,
+        "rotation": -5,
+        "opacity": 0.63,
+        "filter": "sepia(.5) saturate(3.4) hue-rotate(150deg) brightness(1.2)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.summoning-swirl": {
+      "label": "Summoning swirl",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "summon",
+        "ritual",
+        "portal",
+        "swirl"
+      ],
+      "back": {
+        "assetId": "art.effect.ritual",
+        "scale": 1.23,
+        "y": 0.125,
+        "opacity": 0.92,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "art.fx.bind",
+        "scale": 1.01,
+        "y": -0.045,
+        "rotation": -9,
+        "opacity": 0.98,
+        "filter": "sepia(.9) saturate(3.5) hue-rotate(222deg) contrast(1.1)"
+      },
+      "front": {
+        "assetId": "art.fx.focusMotes",
+        "scale": 0.83,
+        "x": 0.035,
+        "y": -0.13,
+        "rotation": -12,
+        "opacity": 0.78,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)",
+        "blendMode": "screen"
+      }
+    },
+    "effect.power-charge": {
+      "label": "Power charge",
+      "kind": "effect",
+      "tags": [
+        "effect",
+        "power",
+        "charge",
+        "focus",
+        "channel"
+      ],
+      "back": {
+        "assetId": "art.fx.focusMotes",
+        "scale": 1.2,
+        "rotation": 13,
+        "opacity": 0.78,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "focal": {
+        "assetId": "cue.strength.glow",
+        "scale": 0.99,
+        "y": -0.015,
+        "filter": "sepia(.96) saturate(2.6) hue-rotate(351deg) contrast(1.08)"
+      },
+      "front": {
+        "assetId": "art.fx.impact",
+        "scale": 0.68,
+        "y": 0.14,
+        "opacity": 0.76,
+        "filter": "grayscale(.75) brightness(1.4) contrast(1.12)",
+        "blendMode": "screen"
+      }
+    }
   }
 }

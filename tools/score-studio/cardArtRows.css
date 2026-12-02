@@ -42,3 +42,28 @@ body.studio-body .card-art-menu {
   padding: 4px;
 }
 body.studio-body .card-art-menu-item { background: none; border: 0; color: inherit; padding: 4px 10px; cursor: pointer; }
+
+/* The Design dock can be narrower than the five-column Properties inspector. */
+body.studio-body .customization-context-fields .card-art-row {
+  grid-template-columns: 16px 26px minmax(0, 1fr) 20px;
+  grid-template-areas: "grip thumb label visible" "asset asset asset asset";
+  gap: 2px 4px;
+  padding: 3px 2px 6px;
+}
+body.studio-body .customization-context-fields .card-art-grip { grid-area: grip; }
+body.studio-body .customization-context-fields .card-art-thumb {
+  grid-area: thumb;
+  width: 26px;
+  height: 26px;
+}
+body.studio-body .customization-context-fields .card-art-label {
+  grid-area: label;
+  min-width: 0;
+}
+body.studio-body .customization-context-fields .card-art-visible { grid-area: visible; }
+body.studio-body .customization-context-fields .card-art-asset {
+  grid-area: asset;
+  width: 100%;
+  max-width: 100%;
+  min-height: 28px;
+}

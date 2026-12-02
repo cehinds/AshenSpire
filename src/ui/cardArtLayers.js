@@ -37,7 +37,19 @@ export function cardArtLayersHtml(composition) {
     const glow = theme ? `<span style="position:absolute;inset:0;background:radial-gradient(ellipse at 15% 65%,${color(theme.glow)}24,transparent 42%),radial-gradient(ellipse at 85% 30%,${color(theme.glow)}1c,transparent 40%)"></span>` : '';
     return `${glow}<svg data-art-${theme ? 'element' : 'status'}="${esc(layer.id)}" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:hidden;color:${tint};opacity:${theme ? '.34' : '.42'}" fill="none" stroke="currentColor" stroke-width="${theme ? '.55' : '.8'}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g${!theme && index > 1 ? ` transform="translate(0 ${index % 2 ? 7 : -7})"` : ''}>${motif}</g></svg>`;
   }).join('');
-  return layers || components ? `<span data-card-art-layers aria-hidden="true" style="position:absolute;inset:0;display:block;overflow:hidden;pointer-events:none;border-radius:inherit">${background}${components}${layers}</span>` : '';
+  const global = GlobalCardArtHtml(composition.globalLayers);
+  return layers || components || global ? `<span data-card-art-layers aria-hidden="true" style="position:absolute;inset:0;display:block;overflow:hidden;pointer-events:none;border-radius:inherit">${background}${components}${layers}${global}</span>` : '';
+}
+
+export function GlobalCardArtHtml(sprites)
+{
+    if (!sprites?.length)
+    {
+        return '';
+    }
+    return '<span data-global-card-art aria-hidden="true" style="position:absolute;inset:0;'
+        + 'display:block;overflow:hidden;pointer-events:none">'
+        + sprites.map(CardArtComponentHtml).join('') + '</span>';
 }
 
 // A uniformly scaled 512×640 stage keeps shaft alignment and PNG aspect ratios
@@ -74,9 +86,8 @@ function installStatTintFilters() {
   doc.body.insertAdjacentHTML('afterbegin', `<svg id="${tintDefinitionsId}" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none"><defs>${filters}</defs></svg>`);
 }
 
-function componentLayersHtml(art) {
-  if (!art) return '';
-  const images = art.sprites.filter(layer => layer.id !== 'background').map(layer => {
+export function CardArtComponentHtml(layer)
+{
     let spriteCss = layer.css;
     if (layer.modifierTint) {
       installStatTintFilters();
@@ -85,8 +96,19 @@ function componentLayersHtml(art) {
       spriteCss = { ...spriteCss, filter: [filter, spriteCss.filter].filter(Boolean).join(' ') };
     }
     const css = Object.entries(spriteCss).map(([key, value]) => `${key.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}:${value}`).join(';');
+    if (layer.parts?.length)
+    {
+        const children = layer.parts.map(CardArtComponentHtml).join('');
+        return `<span data-card-art-preset="${esc(layer.assetId)}" `
+            + `data-art-layer="${esc(layer.id)}" style="${esc(css)}">${children}</span>`;
+    }
     return `<img data-card-art-component="${esc(layer.assetId)}" data-art-layer="${esc(layer.id)}" alt="" aria-hidden="true" draggable="false" src="${esc(cardCutoutUrl(layer.path))}" style="${esc(css)}" />`;
-  }).join('');
+}
+
+function componentLayersHtml(art) {
+  if (!art) return '';
+  const images = art.sprites.filter(layer => layer.id !== 'background')
+    .map(CardArtComponentHtml).join('');
   return `<span data-art-composition="${esc(art.code)}" style="position:absolute;inset:0;container-type:size;pointer-events:none"><span style="position:absolute;left:50%;top:50%;width:min(100cqw,80cqh);height:min(125cqw,100cqh);transform:translate(-50%,-50%)">${images}</span></span>`;
 }
 

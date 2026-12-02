@@ -283,14 +283,14 @@ function finishLayerEdit()
     }
 }
 
-async function postLayers(target, fields)
+async function postLayers(target, layers)
 {
     const response = await fetch(target.saveEndpoint, {
         method: POST_METHOD,
         headers: {
             [CONTENT_TYPE_HEADER]: JSON_TYPE,
         },
-        body: JSON.stringify({ [target.bodyField]: state[fields.layers] }),
+        body: JSON.stringify({ [target.bodyField]: layers, revision: StudioUi.studioSaveUi.revision() }),
     });
     const data = await response.json();
     if (!data.ok)
@@ -307,8 +307,13 @@ async function saveLayers()
     const fields = StateField[kind];
     try
     {
-        const data = await postLayers(target, fields);
-        state[fields.repo] = Clone(state[fields.layers]);
+        const submitted = Clone(state[fields.layers]);
+        const data = await postLayers(target, submitted);
+        state[fields.repo] = submitted;
+        if (data.studioSnapshot)
+        {
+            StudioUi.studioSaveUi.acceptArtLayerSnapshot(data.studioSnapshot);
+        }
         WriteDraftNow();
         RefreshDirtyStatus();
         Toast(StudioText(target.savedToastKey, {

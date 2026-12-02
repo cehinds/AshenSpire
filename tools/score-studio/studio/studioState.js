@@ -3,28 +3,13 @@ import { scoring as shippedScoring } from '../../../src/content/generated/scorin
 import {
     itemArtLayers as shippedItemArtLayers,
 } from '../../../src/content/generated/itemArtLayers.js';
+import { cardArtLayers as shippedCardArtLayers } from '../../../src/content/generated/cardArtLayers.js';
 import { DEFAULT_NAME_SET_ID } from '../nameSets.js';
 import { GalleryKind } from '../workingContext.js';
 import { StudioText } from '../studioText.js';
 
 export const PATH_STORAGE_KEY = 'ashenspire:scoreStudioPath:v1';
 const DEFAULT_REPO_PATH = 'content/source/scoring.json';
-const ART_LAYERS_VERSION = 1;
-const DEFAULT_CARD_ART_LAYER = Object.freeze({
-    id: 'layer-1',
-    name: 'Fire Overlay',
-    matchKind: 'tag',
-    matchValue: 'school:fire',
-    mode: 'stack',
-    assetId: 'Z.effect.5',
-    zIndex: 10,
-    x: 50,
-    y: 50,
-    scale: 85,
-    opacity: 35,
-    blendMode: 'screen',
-    enabled: true,
-});
 const DEFAULT_SANDBOX = Object.freeze({
     combat: null,
     classId: 'reaver',
@@ -38,16 +23,6 @@ const DEFAULT_AB_SLOTS = Object.freeze({
     B: null,
     activeLabel: StudioText('sandboxTab.slots.active'),
 });
-
-function defaultArtLayers()
-{
-    return {
-        version: ART_LAYERS_VERSION,
-        layers: [
-            structuredClone(DEFAULT_CARD_ART_LAYER),
-        ],
-    };
-}
 
 // Data objects keep their names (tools/code-quality README); they are mutated, never reassigned.
 export const state = {
@@ -87,7 +62,7 @@ export const state = {
     artTarget: 'cards',
     selectedItemLayerIdx: 0,
     viewMode: 'grid',
-    artLayers: defaultArtLayers(),
+    artLayers: structuredClone(shippedCardArtLayers),
     // Art layers as loaded from the repo or the built-in default; set in boot.
     repoArtLayers: null,
     itemArtLayers: structuredClone(shippedItemArtLayers),

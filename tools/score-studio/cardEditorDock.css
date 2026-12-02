@@ -322,6 +322,13 @@ body.studio-body .customization-context-fields { display: flex; flex-direction: 
 body.studio-body .customization-context-fields[hidden] { display: none !important; }
 /* Design: the art layers on this card, each with Show, Edit and its opacity. */
 body.studio-body .customization-context-fields .art-context-list { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+body.studio-body .card-design-trim {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+body.studio-body .card-design-trim select { min-width: 0; }
 body.studio-body .customization-context-fields .art-context-row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 2px 6px; min-width: 0;
   padding: 4px 6px; border: 1px solid var(--st-border); border-radius: 4px; background: var(--st-surface-2);

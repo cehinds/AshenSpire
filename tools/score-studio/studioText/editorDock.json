@@ -34,7 +34,7 @@
   "scope": {
     "$note": "The line under the name saying what an edit in each view reaches.",
     "properties": "Selected {noun} · edits change only {name}",
-    "design": "Shared art layers · rules apply to every matching card",
+    "design": "Card artwork",
     "weights": "Global scoring · changes rescore every card",
     "decks": "Deck membership · changes only the chosen deck",
     "icons": "Card icons · one rail for every card face",

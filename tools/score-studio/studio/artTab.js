@@ -1,4 +1,6 @@
 // The Art & Layers tab: layer lists, the PNG asset gallery, the Design picker and its preview.
+import { CardArtOptionGroups, FillCardArtOptions } from './cardArtLibraryOptions.js';
+import { balance } from '../../../src/content/balance.js';
 import { reviewedCardArtCatalog } from '../../../src/content/reviewedCardArt.generated.js';
 import { ITEM_MOTIF_OPTIONS } from '../itemStudio.js';
 import {
@@ -377,6 +379,25 @@ function layerHeadLines(
     ];
 }
 
+function layerAssetField(layer, idx, isItems)
+{
+    const label = StudioText('artTab.layerCard.assetId');
+    if (isItems)
+    {
+        return textFieldHtml(
+            label,
+            'assetId',
+            idx,
+            layer.assetId,
+            StudioText('artTab.layerCard.assetIdPlaceholder'),
+        );
+    }
+    const select = document.createElement('select');
+    const groups = CardArtOptionGroups(balance.cardArt, { selected: layer.assetId });
+    FillCardArtOptions(select, groups, layer.assetId, StudioText('artTab.layerCard.noAsset'));
+    return selectLines(label, 'assetId', idx, select.innerHTML).join('\n');
+}
+
 function layerMatchLines(
     layer,
     idx,
@@ -397,13 +418,7 @@ function layerMatchLines(
         layer.matchValue,
         placeholder,
     );
-    const assetId = textFieldHtml(
-        StudioText('artTab.layerCard.assetId'),
-        'assetId',
-        idx,
-        layer.assetId,
-        StudioText('artTab.layerCard.assetIdPlaceholder'),
-    );
+    const assetId = layerAssetField(layer, idx, isItems);
     return [
         ...selectLines(
             StudioText('artTab.layerCard.matchRule'),

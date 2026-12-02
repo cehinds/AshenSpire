@@ -8,6 +8,7 @@ import { gameModule } from '../../model/gameProfile.js';
 import { stanceOf, stanceEntryBonuses, stanceRulesFor, stanceRatingBonus } from '../../model/stanceRules.js';
 import { cardSideTags } from './cardTagSymbols.js';
 import { illustratedCardHtml, illustratedArtwork, fitIllustratedCards } from './illustratedCard.js';
+import { CardTrimFor } from './cardTrim.js';
 import {applyCardAppearance} from './cardAppearance.js';
 import { bindCardInspection, openCardInspection } from './cardInspection.js';
 import { cardActions } from '../../services/cardActions.js';
@@ -504,6 +505,7 @@ export function renderCard(registries, ref, opts = {}) {
     el.dataset.faceOmitted = String(projection.omitted);
     if (projection.summarized) el.dataset.faceSummary = 'true'; else delete el.dataset.faceSummary;
     const faceHtml = illustratedCardHtml(model,{
+      trim: CardTrimFor(def, registries),
       // The printed price is live; the full weight table stays in Information.
       rules: rulesHtml,
       roomyRules: projection.roomy ? clauseHtml(projection.roomy.clauses) : null,

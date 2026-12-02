@@ -5,7 +5,13 @@ import { studioCardOverrides, studioRegistries } from './studioCore.js';
 import { CardOwnRulesFor, ProjectEditedCard } from './cardText.js';
 import { LiveCardIdFor } from './cardModel.js';
 import { upgradedDefinition } from '../../../src/model/cardUpgrade.js';
+import { state } from './studioState.js';
 import { FaceRulesText } from './faceRulesText.js';
+
+export const faceRegistries = {
+    ...studioRegistries,
+    get cardArtLayers() { return state.artLayers; },
+};
 
 const CARD_FACE_LEVEL = 'inspect';
 
@@ -56,7 +62,7 @@ export function BuildCardFace(
         showArt: true,
     };
     return renderCard(
-        studioRegistries,
+        faceRegistries,
         {
             cardId: liveId,
         },

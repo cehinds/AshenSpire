@@ -1,0 +1,31 @@
+{
+  "id": "cardArtLibrary",
+  "label": "Card art library",
+  "labelField": "label",
+  "file": "content/source/balanceCardArt.json",
+  "entries": [
+    {
+      "path": "",
+      "label": "Art library"
+    },
+    {
+      "each": "artLibrary",
+      "fieldSet": "libraryTreatment"
+    }
+  ],
+  "fixedEntries": true,
+  "fields": [
+    {
+      "path": "artLibrary",
+      "label": "Library compositions",
+      "type": "json",
+      "hint": "Reusable artwork grouped into icons, supporting layers and effects. Select a library entry to edit its cutouts and placement."
+    },
+    {
+      "path": "artLibraryCutouts",
+      "label": "Additional cutouts",
+      "type": "json",
+      "hint": "Shipped transparent images used by the library. Each ID has a display name and an asset path."
+    }
+  ]
+}

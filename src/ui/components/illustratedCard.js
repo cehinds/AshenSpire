@@ -20,6 +20,7 @@ import {
   cardSigilsHtml,
 } from './combatSigilView.js';
 import { fitIllustratedCards } from './illustratedCardFitter.js';
+import { CardTrimFinish, CardTrimHtml } from './cardTrim.js';
 import { esc } from './tooltip.js';
 
 const CARD_CFG = balance.illustratedCard;
@@ -442,6 +443,7 @@ export function illustratedCardHtml(
     rules,
     painting,
     equipmentArtwork = false,
+    trim = null,
     artworkKind = ART_KINDS.illustrated,
     artworkPosition = null,
     artworkComposition = null,
@@ -503,11 +505,13 @@ export function illustratedCardHtml(
   const hasHiddenRules = !completeRules
     && (rulesOverflow || faceLineCount > RULES_CFG.maxCompactLines);
   return `<div class="illustrated-card-face" data-card-layout-id="${esc(model.id)}"`
+    + (trim ? ` data-card-trim="${esc(trim.id)}"` : '')
     + ` data-cost-layout="${costLayout}" aria-label="${esc(model.name)}"`
     + ` data-design-width="${doc.width}" data-full-rules="${completeRules}"`
     + ` data-rules-hidden="${hasHiddenRules}" data-rules-overflow="${hasHiddenRules}"`
-    + ` style="--illustrated-ratio:${doc.width}/${doc.height}">`
-    + `${layersHtml}${backdrops}${footerTrim}${railHtml}${rankHtml}</div>`;
+    + ` style="--illustrated-ratio:${doc.width}/${doc.height}${CardTrimFinish(trim)}">`
+    + `${layersHtml}${backdrops}${footerTrim}${CardTrimHtml(trim, CARD_LAYERS.trim)}`
+    + `${railHtml}${rankHtml}</div>`;
 }
 
 export { fitIllustratedCards };

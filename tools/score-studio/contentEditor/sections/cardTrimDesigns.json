@@ -1,0 +1,16 @@
+{
+  "id": "cardTrimDesigns",
+  "label": "Card trim designs",
+  "file": "content/source/balanceIllustratedCard.json",
+  "entries": [
+    { "path": "", "label": "Card trim designs" }
+  ],
+  "fields": [
+    {
+      "path": "trims",
+      "label": "Trim catalog",
+      "type": "json",
+      "hint": "Names, searchable theme tags, metal finishes and engraving colors for the card frames in Design."
+    }
+  ]
+}

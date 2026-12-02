@@ -1,0 +1,31 @@
+[
+  {
+    "path": "label",
+    "label": "Name",
+    "type": "text"
+  },
+  {
+    "path": "kind",
+    "label": "Library group",
+    "type": "select",
+    "options": [
+      "icon",
+      "layer",
+      "effect"
+    ],
+    "optionWords": {
+      "icon": "Icons",
+      "layer": "Supporting layers",
+      "effect": "Effects"
+    }
+  },
+  {
+    "path": "tags",
+    "label": "Descriptive tags",
+    "type": "list",
+    "itemType": "text"
+  },
+  {
+    "$include": "fieldSets/cutoutComposition.json"
+  }
+]

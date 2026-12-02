@@ -1,0 +1,14 @@
+{
+  "preset": "icon.test",
+  "cutouts": ["I.effect.0", "symbol.stone", "O.effect.4"],
+  "status": "ward",
+  "layer": "object",
+  "recipe": {
+    "kind": "icon",
+    "label": "Test crystal",
+    "tags": ["crystal"],
+    "back": { "assetId": "I.effect.0", "opacity": 0.6 },
+    "focal": { "assetId": "symbol.stone", "rotation": 17 },
+    "front": { "assetId": "O.effect.4", "scale": 0.7 }
+  }
+}

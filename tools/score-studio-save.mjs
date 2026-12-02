@@ -175,48 +175,90 @@ export function saveStudioScoring(rootDir, { path: relPath, scoring, rebuild = t
     return { path: rel, rebuilt };
 }
 
-export function saveStudioArtLayers(rootDir, { path: relPath, artLayers } = {})
+export function saveStudioArtLayers(rootDir, { path, artLayers, revision, rebuild = true } = {})
 {
-    if (!artLayers || typeof artLayers !== 'object' || !Array.isArray(artLayers.layers))
-    {
-        throw new Error('Art layers config must be an object with a "layers" array.');
-    }
-    const { target, rel } = resolveRepoPath(rootDir, relPath, DEFAULT_ART_LAYERS_PATH);
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, JSON.stringify(artLayers, null, 2) + '\n', 'utf8');
-    return { path: rel, layerCount: artLayers.layers.length };
+    return saveArtRuleSet(rootDir, path, DEFAULT_ART_LAYERS_PATH, artLayers, rebuild, 'Art', revision);
 }
 
-export function saveStudioItemArtLayers(
-    rootDir,
-    { path: relPath, itemArtLayers, rebuild = true } = {},
-)
+export function saveStudioItemArtLayers(rootDir, { path, itemArtLayers, revision, rebuild = true } = {})
 {
-    if (!itemArtLayers || typeof itemArtLayers !== 'object' || !Array.isArray(itemArtLayers.layers))
+    return saveArtRuleSet(rootDir, path, DEFAULT_ITEM_ART_LAYERS_PATH, itemArtLayers, rebuild, 'Item art', revision);
+}
+
+function syncSavedLayerSnapshot(rootDir, rel, config, revision)
+{
+    const name = StudioSaveFileNames.ArtLayers;
+    if (!existsSync(resolve(rootDir, StudioSaveFiles[name].path)))
     {
-        throw new Error('Item art layers config must be an object with a "layers" array.');
+        return null;
     }
-    const { target, rel } = resolveRepoPath(rootDir, relPath, DEFAULT_ITEM_ART_LAYERS_PATH);
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, JSON.stringify(itemArtLayers, null, 2) + '\n', 'utf8');
-    const rebuilt = [];
-    if (rebuild && rel === DEFAULT_ITEM_ART_LAYERS_PATH)
+    const saved = ReadStudioSave(rootDir);
+    const doc = saved.files[name];
+    const key = rel === DEFAULT_ART_LAYERS_PATH ? 'cardArtLayers' : 'itemArtLayers';
+    const updated = { ...doc, [key]: config };
+    const result = SaveStudioSave(rootDir, {
+        revision: revision ?? saved.revision,
+        files: { [name]: updated },
+    });
+    return { revision: result.revision, document: { ...updated, savedAt: result.savedAt ?? doc.savedAt } };
+}
+
+function saveArtRuleSet(rootDir, relPath, defaultPath, config, rebuild, label, revision)
+{
+    if (!Array.isArray(config?.layers))
     {
-        const r = spawnSync(process.execPath, [resolve(rootDir, 'tools/content-build.mjs')], {
+        throw new Error(`${label} layers config must be an object with a "layers" array.`);
+    }
+    const { target, rel } = resolveRepoPath(rootDir, relPath, defaultPath);
+    mkdirSync(dirname(target), { recursive: true });
+    const bytes = JSON.stringify(config, null, 2) + '\n';
+    const result = { path: rel, layerCount: config.layers.length, rebuilt: [] };
+    if (!rebuild || rel !== defaultPath)
+    {
+        writeFileAtomic(target, bytes);
+        return result;
+    }
+    const release = tryAcquire(rootDir, 'Studio art layers');
+    if (typeof release !== 'function')
+    {
+        throw new Error(busyMessage(release.heldBy));
+    }
+    try
+    {
+        const generated = resolve(rootDir, rel.replace('content/source/', 'src/content/generated/')
+            .replace(/\.json$/, '.js'));
+        const writes = [{ name: 'source', target }, { name: 'module', target: generated }];
+        const prior = Object.fromEntries(writes.map(file =>
+            [file.name, existsSync(file.target) ? readFileSync(file.target) : null]));
+        writeFileAtomic(target, bytes);
+        const script = 'tools/content-build.mjs';
+        const run = spawnSync(process.execPath, [resolve(rootDir, script)], {
             cwd: rootDir,
             encoding: 'utf8',
+            env: { ...process.env, ...lockEnv(release) },
         });
-        if (r.status !== 0)
+        if (run.status !== 0)
         {
-            throw new Error(
-                `Saved ${rel}, but tools/content-build.mjs failed: ${
-                    (r.stderr || r.stdout || '').trim().slice(0, 400)
-                }`,
-            );
+            restorePriorBytes(writes, prior);
+            throw new Error(`Art layer save rolled back: ${script} failed: `
+                + (run.stderr || run.stdout || run.error?.message || '').trim().slice(0, 400));
         }
-        rebuilt.push('tools/content-build.mjs');
+        try
+        {
+            result.studioSnapshot = syncSavedLayerSnapshot(rootDir, rel, config, revision);
+        }
+        catch (error)
+        {
+            restorePriorBytes(writes, prior);
+            throw error;
+        }
+        result.rebuilt.push(script);
+        return result;
     }
-    return { path: rel, layerCount: itemArtLayers.layers.length, rebuilt };
+    finally
+    {
+        release();
+    }
 }
 
 export function saveStudioDecks(rootDir, { path: relPath, bundle } = {})

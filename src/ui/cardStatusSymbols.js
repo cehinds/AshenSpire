@@ -33,9 +33,25 @@ export const StatusSymbolAssets = Object.freeze(Object.fromEntries([...usedObjec
     .map((id) => [id, reviewed.assets[id] ?? base.assets[id]])));
 
 export const StatusTreatmentAssets = Object.freeze(Object.fromEntries(
-    Object.entries({ ...base.assets, ...reviewed.assets })
+    Object.entries({ ...base.assets, ...reviewed.assets, ...balance.cardArt.artLibraryCutouts })
         .filter(([id]) => !/(^|\.)background(\.|$)/.test(id)),
 ));
+
+export function CardArtPreset(config, id)
+{
+    const library = config?.artLibrary || {};
+    return Object.hasOwn(library, id) ? library[id] : null;
+}
+
+export function CardArtCutout(config, id)
+{
+    const extra = config?.artLibraryCutouts || {};
+    if (Object.hasOwn(extra, id))
+    {
+        return extra[id];
+    }
+    return Object.hasOwn(StatusTreatmentAssets, id) ? StatusTreatmentAssets[id] : null;
+}
 
 export function StatusSymbolConfig(registries)
 {
@@ -57,13 +73,12 @@ export function ConfiguredStatusSymbol(config, id)
     const assetId = symbols?.[tag] ?? symbols?.[canonical];
     const treatments = config.statusTreatments
         ?? (!config.statusSymbols && balance.cardArt.statusTreatments);
-    const treatment = treatments?.[tag] ?? treatments?.[canonical];
+    const assignment = treatments?.[tag] ?? treatments?.[canonical];
+    const treatment = CardArtPreset(config, assignment?.presetId) ?? assignment;
     const fallback = Object.hasOwn(StatusSymbolAssets, assetId) && StatusSymbolAssets[assetId];
     const focalId = treatment?.focal?.assetId;
-    const asset = Object.hasOwn(StatusTreatmentAssets, focalId)
-        ? StatusTreatmentAssets[focalId]
-        : fallback;
-    return asset ? { asset, treatment } : null;
+    const asset = CardArtCutout(config, focalId) || fallback;
+    return asset ? { asset, treatment, config } : null;
 }
 
 function limit(value, fallback, low, high)
@@ -127,7 +142,7 @@ export function StatusSymbolSprites({ symbol, status, space, layout, position, z
     {
         const layer = treatment?.[slot] ?? {};
         const focal = slot === 'focal';
-        const layerAsset = focal ? asset : StatusTreatmentAssets[layer.assetId];
+        const layerAsset = focal ? asset : CardArtCutout(symbol.config, layer.assetId);
         if (!layerAsset?.path)
         {
             continue;
@@ -155,4 +170,35 @@ export function StatusSymbolSprites({ symbol, status, space, layout, position, z
         sprites.push(sprite);
     }
     return sprites;
+}
+
+// A square unit space makes each cutout relative to its enclosing layer in any card or preview.
+export function CardArtPresetParts(config, presetId, layerId = presetId)
+{
+    const preset = CardArtPreset(config, presetId);
+    if (!preset)
+    {
+        return [];
+    }
+    const space = { width: 1, height: 1 };
+    const anchor = { ...space, x: 0.5, y: 0.5, opacity: 1 };
+    const parts = [];
+    for (const role of ['back', 'focal', 'front'])
+    {
+        const layer = preset[role];
+        const asset = CardArtCutout(config, layer?.assetId);
+        if (asset?.path)
+        {
+            parts.push(layerSprite({
+                asset,
+                id: `${layerId}-${role}`,
+                anchor,
+                layer,
+                space,
+                zIndex: parts.length,
+                filter: StatusTreatmentFilter(layer.filter),
+            }));
+        }
+    }
+    return parts;
 }

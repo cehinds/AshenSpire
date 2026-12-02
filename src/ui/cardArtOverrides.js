@@ -1,6 +1,11 @@
 // Card art layer overrides: a card's own choices beat its first matching tag's art, which beats
 // the maneuver default. Art only; no card text or rule is ever read from here.
 import { layeredCardArtCatalog } from '../content/layeredCardArt.generated.js';
+import {
+    CardArtCutout,
+    CardArtPreset,
+    CardArtPresetParts,
+} from './cardStatusSymbols.js';
 import { balance } from '../content/balance.js';
 
 const BACKGROUND_LAYER = balance.cardArt.fixedLayer;
@@ -68,21 +73,31 @@ function assetFor(
 )
 {
     const own = cardLayers?.assets?.[layerId];
-    const assetId = own || tagAssetFor(tagArt, layerId, tags);
-    return assetId && Object.hasOwn(layeredCardArtCatalog.assets, assetId)
-        ? assetId
-        : null;
+    return own || tagAssetFor(tagArt, layerId, tags);
 }
 
-function withAsset(sprite, assetId)
+function withAsset(sprite, assetId, config)
 {
     if (!assetId || assetId === sprite.assetId)
     {
         return sprite;
     }
-    const asset = layeredCardArtCatalog.assets[assetId];
+    const preset = CardArtPreset(config, assetId);
+    if (preset && sprite.id !== BACKGROUND_LAYER)
+    {
+        const parts = CardArtPresetParts(config, assetId, sprite.id);
+        return parts.length ? { ...sprite, assetId, label: preset.label, parts } : sprite;
+    }
+    const asset = Object.hasOwn(layeredCardArtCatalog.assets, assetId)
+        ? layeredCardArtCatalog.assets[assetId]
+        : CardArtCutout(config, assetId);
+    if (!asset)
+    {
+        return sprite;
+    }
+    const { parts, ...single } = sprite;
     return {
-        ...sprite,
+        ...single,
         assetId,
         path: asset.path,
         label: asset.name,
@@ -170,7 +185,7 @@ export function ApplyCardArtOverrides(
             config?.tagArt,
             matching,
         );
-        return withAsset(sprite, assetId);
+        return withAsset(sprite, assetId, config);
     });
     if (cardLayers?.order?.length)
     {

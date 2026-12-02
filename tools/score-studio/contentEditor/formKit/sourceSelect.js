@@ -58,6 +58,11 @@ export class SelectRenderer extends FieldRenderer
     // `optionLabels` is a dot path in the edited entry to a { value: shown name } map.
     OptionLabels(field, context)
     {
+        if (field.from && field.sourceLabel)
+        {
+            return Object.fromEntries(context.items(field.from).map(({ value, item }) =>
+                [value, item?.[field.sourceLabel] || value]));
+        }
         if (!field.optionLabels)
         {
             return {};

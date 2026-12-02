@@ -1,49 +1,24 @@
 // A card face as the studio draws it: the game's face under the card's live id.
 // The custom art layers sit over it, with the combat-power rank badge on the art.
-import { renderCard, fitCardFace } from '../../../src/ui/components/card.js';
+import { fitCardFace } from '../../../src/ui/components/card.js';
 import { cardShapeCssProperties } from '../../../src/ui/models/CardSizeModel.js';
-import { reviewedCardArtCatalog } from '../../../src/content/reviewedCardArt.generated.js';
+import { GlobalCardArtHtml } from '../../../src/ui/cardArtLayers.js';
+import { GlobalCardArtSprites } from '../../../src/ui/globalCardArtLayers.js';
 import { RankName } from '../../../src/model/combatPower.js';
 import { state } from './studioState.js';
 import {
     EscapeHtml,
-    SafeNum,
-    studioCardOverrides,
-    studioRegistries,
 } from './studioCore.js';
 import { RomanFor } from './naming.js';
-import {
-    CardOwnRulesFor,
-    ProjectEditedCard,
-} from './cardText.js';
 import {
     LIVE_ID_PREFIX,
     LiveCardIdFor,
     ScoreCardEntry,
 } from './cardModel.js';
-import { MatchingCustomLayers } from './artLayers.js';
 import { StudioText } from '../studioText.js';
-import { BuildCardFace } from './cardFaceBuild.js';
+import { BuildCardFace, faceRegistries } from './cardFaceBuild.js';
 
-const CARD_FACE_LEVEL = 'inspect';
 const CARD_SHAPE_PROPS = cardShapeCssProperties();
-const ALLOWED_BLEND_MODES = new Set([
-    'normal',
-    'screen',
-    'multiply',
-    'overlay',
-    'color',
-]);
-const DEFAULT_BLEND_MODE = 'normal';
-// Where an art layer sits when its own position, size, opacity or z-order is missing.
-const LayerDefault = Object.freeze({
-    x: 50,
-    y: 50,
-    scale: 80,
-    opacity: 100,
-    zIndex: 1,
-});
-const PERCENT = 100;
 const RANK_BADGE_CLASS = 'studio-rank-badge';
 const RANK_BADGE_SELECTOR = `:scope > .${RANK_BADGE_CLASS}`;
 const BadgeText = Object.freeze({
@@ -62,16 +37,7 @@ const FACE_ERROR_STYLE = 'padding:10px;text-align:center;';
 const ElementTag = Object.freeze({
     inline: 'span',
     block: 'div',
-    image: 'img',
 });
-// The fixed parts of an art layer image's style; position, size and blend come from the layer.
-const LayerStyle = Object.freeze({
-    position: 'absolute',
-    objectFit: 'contain',
-    transform: 'translate(-50%,-50%)',
-    pointerEvents: 'none',
-});
-
 // The gallery card under its live id may be a live copy; the rank badge reads the studio card.
 function studioCardFor(def)
 {
@@ -171,54 +137,21 @@ function mountCardFace(face, container)
     });
 }
 
-function layerOpacity(layer)
-{
-    const percent = Math.max(0, Math.min(PERCENT, SafeNum(layer.opacity, LayerDefault.opacity)));
-    return String(percent / PERCENT);
-}
-
-function layerImage(layer, asset)
-{
-    const image = document.createElement(ElementTag.image);
-    const size = `${SafeNum(layer.scale, LayerDefault.scale)}%`;
-    image.src = asset.path;
-    image.alt = '';
-    Object.assign(image.style, {
-        position: LayerStyle.position,
-        left: `${SafeNum(layer.x, LayerDefault.x)}%`,
-        top: `${SafeNum(layer.y, LayerDefault.y)}%`,
-        width: size,
-        height: size,
-        objectFit: LayerStyle.objectFit,
-        transform: LayerStyle.transform,
-        opacity: layerOpacity(layer),
-        mixBlendMode: ALLOWED_BLEND_MODES.has(layer.blendMode)
-            ? layer.blendMode
-            : DEFAULT_BLEND_MODE,
-        zIndex: String(Math.round(SafeNum(layer.zIndex, LayerDefault.zIndex))),
-        pointerEvents: LayerStyle.pointerEvents,
-    });
-    return image;
-}
-
 function appendLayerOverlay(def, container)
 {
-    const layers = MatchingCustomLayers(def);
-    if (!layers.length)
+    // Simple faces already paint the same rules inside their native artwork viewport.
+    if (container.querySelector('[data-card-art="simple"]'))
     {
         return;
     }
-    const overlay = document.createElement(ElementTag.block);
-    overlay.className = CUSTOM_LAYER_OVERLAY_CLASS;
-    for (const layer of layers)
+    const html = GlobalCardArtHtml(GlobalCardArtSprites(def, faceRegistries));
+    if (html)
     {
-        const asset = reviewedCardArtCatalog.assets[layer.assetId];
-        if (asset)
-        {
-            overlay.appendChild(layerImage(layer, asset));
-        }
+        const overlay = document.createElement(ElementTag.block);
+        overlay.className = CUSTOM_LAYER_OVERLAY_CLASS;
+        overlay.innerHTML = html;
+        container.appendChild(overlay);
     }
-    container.appendChild(overlay);
 }
 
 export function RankShiftOf(rank, baseRank)

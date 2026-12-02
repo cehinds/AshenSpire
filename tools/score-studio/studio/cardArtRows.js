@@ -1,5 +1,10 @@
 // The Art layers section in a card's Properties and the Change art entry points on its preview.
 // Choices are stored on the card (def.art.layers) and change only that card.
+import {
+    CardArtOptionGroups,
+    FillCardArtOptions,
+} from './cardArtLibraryOptions.js';
+import { CardArtCutout, CardArtPreset, StatusTreatmentAssets } from '../../../src/ui/cardStatusSymbols.js';
 import rowConfig from './cardArtRows.json' with { type: 'json' };
 import { balance } from '../../../src/content/balance.js';
 import { layeredCardArtCatalog } from '../../../src/content/layeredCardArt.generated.js';
@@ -242,37 +247,27 @@ function layerLabel(layerId, sprite = null)
         : sprite?.label || layerId;
 }
 
-function assetOption(assetId, selected)
-{
-    const option = document.createElement(Tag.option);
-    option.value = assetId;
-    const assetName = layeredCardArtCatalog.assets?.[assetId]?.name ?? assetId;
-    option.textContent = [assetId, assetName].join(Text.optionJoin);
-    option.selected = assetId === selected;
-    return option;
-}
-
 function assetSelect(layerId, sprite, effectiveAsset, ownAsset)
 {
     const select = document.createElement(Tag.select);
     select.className = Cls.asset;
     select.setAttribute(Text.ariaLabel, layerLabel(layerId, sprite));
-    const defaultOption = document.createElement(Tag.option);
-    defaultOption.value = rowConfig.noText;
-    defaultOption.textContent = StudioText(rowConfig.text.defaultOption);
-    defaultOption.selected = !ownAsset;
-    select.append(defaultOption);
+    const config = studioRegistries.balance.cardArt;
+    const background = layerId === BACKGROUND_LAYER;
     const kind = balance.cardArt.layers[layerId]?.assetKind
         ?? proceduralRule(layerId)?.assetKind
         ?? CardArtAssetKind(effectiveAsset);
-    const choices = new Set([
+    const cutoutIds = new Set([
         ...CardArtAssetsOfKind(kind),
+        ...(!background ? Object.keys(StatusTreatmentAssets) : []),
         effectiveAsset,
     ]);
-    for (const assetId of choices)
-    {
-        select.append(assetOption(assetId, ownAsset));
-    }
+    const groups = CardArtOptionGroups(config, {
+        cutoutIds,
+        selected: ownAsset,
+        presets: !background,
+    });
+    FillCardArtOptions(select, groups, ownAsset, StudioText(rowConfig.text.defaultOption));
     select.addEventListener(DomEvent.Change, () => setAsset(layerId, select.value));
     return select;
 }
@@ -280,7 +275,10 @@ function assetSelect(layerId, sprite, effectiveAsset, ownAsset)
 // A catalog asset's path, else the procedural sprite's own path when it is the shown asset.
 function thumbnailPath(assetId, sprite)
 {
-    const asset = layeredCardArtCatalog.assets?.[assetId];
+    const config = studioRegistries.balance.cardArt;
+    const preset = CardArtPreset(config, assetId);
+    const id = preset?.focal?.assetId ?? assetId;
+    const asset = CardArtCutout(config, id) || layeredCardArtCatalog.assets[id];
     if (asset)
     {
         return asset.path;
@@ -403,6 +401,11 @@ export function RenderCardArtRows(def)
     {
         return;
     }
+    RenderDesignCardArtRows(list, def);
+}
+
+export function RenderDesignCardArtRows(list, def)
+{
     list.replaceChildren();
     const sprites = defaultSprites(def);
     if (!sprites)

@@ -314,6 +314,11 @@ class StudioSaveUi
         return outcome;
     }
 
+    acceptArtLayerSnapshot(snapshot)
+    {
+        this.#controller.acceptSavedSnapshot(StudioSaveFileNames.ArtLayers, snapshot);
+    }
+
     revision()
     {
         return this.#controller.revision();

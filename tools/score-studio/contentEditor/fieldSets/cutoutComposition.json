@@ -1,0 +1,197 @@
+[
+  {
+    "path": "back.assetId",
+    "label": "Back cutout",
+    "type": "select",
+    "from": {
+      "module": "src/ui/cardStatusSymbols.js",
+      "export": "StatusTreatmentAssets"
+    },
+    "allowEmpty": true,
+    "emptyText": "No cutout",
+    "sourceLabel": "name"
+  },
+  {
+    "path": "back.filter",
+    "label": "Back lighting filter",
+    "type": "text",
+    "omitEmpty": true,
+    "hint": "CSS color and shadow filters applied to this cutout."
+  },
+  {
+    "path": "back.scale",
+    "label": "Back scale",
+    "type": "number",
+    "omitEmpty": true,
+    "hint": "Size relative to the symbol box. One keeps its original size."
+  },
+  {
+    "path": "back.x",
+    "label": "Back horizontal offset",
+    "type": "number",
+    "omitEmpty": true,
+    "hint": "Fraction of the symbol width. Positive moves right."
+  },
+  {
+    "path": "back.y",
+    "label": "Back vertical offset",
+    "type": "number",
+    "omitEmpty": true,
+    "hint": "Fraction of the symbol height. Positive moves down."
+  },
+  {
+    "path": "back.rotation",
+    "label": "Back rotation",
+    "type": "number",
+    "omitEmpty": true,
+    "hint": "Clockwise rotation in degrees."
+  },
+  {
+    "path": "back.opacity",
+    "label": "Back opacity",
+    "type": "number",
+    "omitEmpty": true,
+    "hint": "One is fully visible. Zero is transparent."
+  },
+  {
+    "path": "back.blendMode",
+    "label": "Back blend mode",
+    "type": "select",
+    "from": {
+      "module": "src/ui/cardStatusSymbols.js",
+      "export": "StatusTreatmentBlendModes"
+    },
+    "allowEmpty": true,
+    "emptyText": "Use default blend"
+  },
+  {
+    "path": "focal.assetId",
+    "label": "Focal cutout",
+    "type": "select",
+    "from": {
+      "module": "src/ui/cardStatusSymbols.js",
+      "export": "StatusTreatmentAssets"
+    },
+    "allowEmpty": true,
+    "emptyText": "Use default object",
+    "sourceLabel": "name"
+  },
+  {
+    "path": "focal.filter",
+    "label": "Focal lighting filter",
+    "type": "text",
+    "omitEmpty": true,
+    "hint": "CSS color and shadow filters applied to this cutout."
+  },
+  {
+    "path": "focal.scale",
+    "label": "Focal scale",
+    "type": "number",
+    "omitEmpty": true,
+    "hint": "Size relative to the symbol box. One keeps its original size."
+  },
+  {
+    "path": "focal.x",
+    "label": "Focal horizontal offset",
+    "type": "number",
+    "omitEmpty": true,
+    "hint": "Fraction of the symbol width. Positive moves right."
+  },
+  {
+    "path": "focal.y",
+    "label": "Focal vertical offset",
+    "type": "number",
+    "omitEmpty": true,
+    "hint": "Fraction of the symbol height. Positive moves down."
+  },
+  {
+    "path": "focal.rotation",
+    "label": "Focal rotation",
+    "type": "number",
+    "omitEmpty": true,
+    "hint": "Clockwise rotation in degrees."
+  },
+  {
+    "path": "focal.opacity",
+    "label": "Focal opacity",
+    "type": "number",
+    "omitEmpty": true,
+    "hint": "One is fully visible. Zero is transparent."
+  },
+  {
+    "path": "focal.blendMode",
+    "label": "Focal blend mode",
+    "type": "select",
+    "from": {
+      "module": "src/ui/cardStatusSymbols.js",
+      "export": "StatusTreatmentBlendModes"
+    },
+    "allowEmpty": true,
+    "emptyText": "Use default blend"
+  },
+  {
+    "path": "front.assetId",
+    "label": "Front cutout",
+    "type": "select",
+    "from": {
+      "module": "src/ui/cardStatusSymbols.js",
+      "export": "StatusTreatmentAssets"
+    },
+    "allowEmpty": true,
+    "emptyText": "No cutout",
+    "sourceLabel": "name"
+  },
+  {
+    "path": "front.filter",
+    "label": "Front lighting filter",
+    "type": "text",
+    "omitEmpty": true,
+    "hint": "CSS color and shadow filters applied to this cutout."
+  },
+  {
+    "path": "front.scale",
+    "label": "Front scale",
+    "type": "number",
+    "omitEmpty": true,
+    "hint": "Size relative to the symbol box. One keeps its original size."
+  },
+  {
+    "path": "front.x",
+    "label": "Front horizontal offset",
+    "type": "number",
+    "omitEmpty": true,
+    "hint": "Fraction of the symbol width. Positive moves right."
+  },
+  {
+    "path": "front.y",
+    "label": "Front vertical offset",
+    "type": "number",
+    "omitEmpty": true,
+    "hint": "Fraction of the symbol height. Positive moves down."
+  },
+  {
+    "path": "front.rotation",
+    "label": "Front rotation",
+    "type": "number",
+    "omitEmpty": true,
+    "hint": "Clockwise rotation in degrees."
+  },
+  {
+    "path": "front.opacity",
+    "label": "Front opacity",
+    "type": "number",
+    "omitEmpty": true,
+    "hint": "One is fully visible. Zero is transparent."
+  },
+  {
+    "path": "front.blendMode",
+    "label": "Front blend mode",
+    "type": "select",
+    "from": {
+      "module": "src/ui/cardStatusSymbols.js",
+      "export": "StatusTreatmentBlendModes"
+    },
+    "allowEmpty": true,
+    "emptyText": "Use default blend"
+  }
+]

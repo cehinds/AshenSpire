@@ -2,6 +2,7 @@ import { approvedCardArt } from './layeredCardArt.js';
 import { ApplyCardArtOverrides, ApplyCompositionOverrides } from './cardArtOverrides.js';
 import { objectTagIds } from '../content/tags.js';
 import { tagService } from '../model/tagService.js';
+import { GlobalCardArtSprites } from './globalCardArtLayers.js';
 import { proceduralCardArt } from './proceduralCardArt.js';
 import { CardEffectArtFacts } from './cardStatModifiers.js';
 import { ConfiguredStatusSymbol, StatusSymbolConfig } from './cardStatusSymbols.js';
@@ -64,6 +65,12 @@ const damageElement = (def, tags) => {
   return types.length === 1 ? cardArtElement(types[0]) : null;
 };
 
+function withGlobalCardArt(art, def, registries) {
+  if (!art) return art;
+  const globalLayers = GlobalCardArtSprites(def, registries);
+  return globalLayers.length ? Object.freeze({ ...art, globalLayers }) : art;
+}
+
 /** Projected tags select the action and element. The effective payload also owns
  * its stat modifiers and any statuses with an assigned art symbol. */
 export function proceduralDefinitionArt(def, { ref, registries } = {}) {
@@ -110,7 +117,7 @@ export function proceduralDefinitionArt(def, { ref, registries } = {}) {
       secondaryTags: facts.secondary,
       rank,
   }, { registries });
-  return ApplyCompositionOverrides(art, def, tags, registries);
+  return withGlobalCardArt(ApplyCompositionOverrides(art, def, tags, registries), def, registries);
 }
 
 /** Every active status can contribute a small motif; registry labels are data, not markup. */
@@ -165,11 +172,11 @@ export function simpleCardArt(def, { ref, registries = null, large = false, vari
   // Primary action consumes one of four visual identities; element consumes another.
   const statuses = Object.freeze(cardArtStatuses(def, tags, registries).slice(0, element ? 2 : 3));
   const layers = Object.freeze([...(theme ? [Object.freeze({ kind: 'element', ...theme })] : []), ...statuses.map(status => Object.freeze({ kind: 'status', ...status }))]);
-  return Object.freeze({
+  return withGlobalCardArt(Object.freeze({
     path: componentArt?.path || `assets/cards/library/${category}-${maneuver}-${String(selectedVariant).padStart(2, '0')}-${large ? 1024 : 512}.webp`,
     kind: 'simple', fit: 'cover', position: '50% 50%', category, maneuver, element, variant: selectedVariant,
     filter: !componentArt && category === 'magical' ? theme.filter : '', statuses, layers, componentArt,
-  });
+  }), def, registries);
 }
 
 /** Six actions × ten presentation elements; variants apply to retained flat bases. */

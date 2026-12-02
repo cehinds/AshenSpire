@@ -5,11 +5,15 @@ import { tmpdir } from 'node:os';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { alternativeArtCatalog } from '../src/ui/alternativeArtCatalog.js';
+import { cardArtLayersHtml } from '../src/ui/cardArtLayers.js';
+import { proceduralDefinitionArt } from '../src/ui/cardArtComposition.js';
+import { balance } from '../src/content/balance.js';
 import { RECIPIENT_EFFECT_ATLAS } from '../src/content/recipientEffectAtlas.js';
 import { scoring as shippedScoring } from '../src/content/generated/scoring.js';
 import { ValidateScoringConfig, GetActiveScoring, SetCustomScoring, ClearCustomScoring, HasCustomScoring } from '../src/model/activeScoring.js';
 import { ScoreCard, BaseFace } from '../src/model/combatPower.js';
-import { readStudioConfig, saveStudioScoring, saveStudioArtLayers } from '../tools/score-studio-save.mjs';
+import { ReadStudioSave, readStudioConfig, saveStudioScoring, saveStudioArtLayers } from '../tools/score-studio-save.mjs';
+import { StudioSaveDocument, StudioSaveFileNames, StudioSaveFiles } from '../tools/score-studio/studioSaveFiles.js';
 import { StudioSourcePaths } from './helpers/score-studio-source.mjs';
 import { StudioText } from '../tools/score-studio/studioText.js';
 
@@ -62,9 +66,93 @@ test('score-studio-save: reads/writes custom paths inside repo and rejects escap
     assert.equal(saved.path, 'content/source/custom-scoring.json');
     assert.equal(JSON.parse(readFileSync(join(dir, 'content/source/custom-scoring.json'), 'utf8')).version, shippedScoring.version);
 
-    const art = saveStudioArtLayers(dir, { artLayers: { version: 1, layers: [{ id: 'l1', assetId: 'Z.effect.5', opacity: 50 }] } });
+    const art = saveStudioArtLayers(dir, { rebuild: false, artLayers: { version: 1, layers: [{ id: 'l1', assetId: 'Z.effect.5', opacity: 50 }] } });
     assert.equal(art.path, 'content/source/cardArtLayers.json');
     assert.equal(art.layerCount, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a failed global art rebuild restores the saved rules and the prior runtime module', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ashen-art-rollback-'));
+  try {
+    const source = 'content/source/cardArtLayers.json';
+    const module = 'src/content/generated/cardArtLayers.js';
+    for (const path of ['tools', dirname(source), dirname(module)]) {
+      mkdirSync(join(dir, path), { recursive: true });
+    }
+    writeFileSync(join(dir, source), '{"version":1,"layers":[]}');
+    writeFileSync(join(dir, module), 'export const previous = true;');
+    writeFileSync(join(dir, 'tools/content-build.mjs'),
+      `import {writeFileSync} from 'node:fs';writeFileSync('${module}','incomplete');process.exit(1);`);
+    assert.throws(() => saveStudioArtLayers(dir, { artLayers: { layers: [{ id: 'draft' }] } }), /rolled back/);
+    assert.equal(readFileSync(join(dir, source), 'utf8'), '{"version":1,"layers":[]}');
+    assert.equal(readFileSync(join(dir, module), 'utf8'), 'export const previous = true;');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a global art save refreshes an existing Studio snapshot and preserves sibling rules', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ashen-art-snapshot-'));
+  try {
+    const name = StudioSaveFileNames.ArtLayers;
+    const target = join(dir, StudioSaveFiles[name].path);
+    mkdirSync(dirname(target), { recursive: true });
+    mkdirSync(join(dir, 'tools'), { recursive: true });
+    writeFileSync(join(dir, 'tools/content-build.mjs'), 'process.exit(0);');
+    const itemArtLayers = { layers: [{ id: 'other-editor' }] };
+    const prior = StudioSaveDocument(name, { cardArtLayers: { layers: [] }, itemArtLayers }, 'previous');
+    writeFileSync(target, JSON.stringify(prior));
+    const previous = ReadStudioSave(dir);
+    const artLayers = { layers: [{ id: 'submitted' }] };
+    const result = saveStudioArtLayers(dir, { artLayers, revision: previous.revision });
+    const current = ReadStudioSave(dir);
+    assert.equal(result.studioSnapshot.revision, current.revision);
+    assert.deepEqual(result.studioSnapshot.document, current.files[name]);
+    assert.deepEqual(current.files[name].cardArtLayers, artLayers);
+    assert.deepEqual(current.files[name].itemArtLayers, itemArtLayers);
+    assert.throws(() => saveStudioArtLayers(dir, {
+      artLayers: { layers: [] }, revision: previous.revision,
+    }), { statusCode: 409 });
+    assert.deepEqual(readStudioConfig(dir).artLayers, artLayers);
+    assert.deepEqual(ReadStudioSave(dir), current);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('saved global art rules paint matching presets and cutouts once in layer order', () => {
+  const preset = Object.keys(balance.cardArt.artLibrary)[0];
+  const cutout = balance.cardArt.artLibrary[preset].focal.assetId;
+  const def = {
+    type: 'attack', cardTags: ['camp:physical', 'maneuver:attack'],
+    effects: [{ op: 'applyStatus', status: 'fixtureStatus' }],
+  };
+  const rules = { version: 1, layers: [
+    { id: 'upper', assetId: preset, matchKind: 'tag', matchValue: def.cardTags[0],
+      x: 31, y: 47, scale: 55, opacity: 60, blendMode: 'screen', zIndex: 2 },
+    { id: 'lower', assetId: cutout, matchKind: 'status', matchValue: 'fixtureStatus', zIndex: 1 },
+    { id: 'off', assetId: cutout, matchKind: 'default', enabled: false },
+    { id: 'other', assetId: preset, matchKind: 'type', matchValue: 'other-type' },
+  ] };
+  const dir = mkdtempSync(join(tmpdir(), 'ashen-art-rules-'));
+  try {
+    saveStudioArtLayers(dir, { artLayers: rules, rebuild: false });
+    const { artLayers } = readStudioConfig(dir);
+    const art = proceduralDefinitionArt(def, { registries: { cardArtLayers: artLayers } });
+    assert.deepEqual(art.globalLayers.map(layer => layer.id), ['global-lower', 'global-upper']);
+    const html = cardArtLayersHtml(art);
+    assert.equal(html.match(/data-global-card-art/g)?.length, 1);
+    assert.ok(html.indexOf('data-art-layer="global-lower"') < html.indexOf('data-art-layer="global-upper"'));
+    assert.ok(html.includes(`data-card-art-preset="${preset}"`));
+    assert.ok(html.includes('data-art-layer="global-upper-focal"'));
+    assert.ok(html.includes('left:31%;top:47%;width:55%;height:55%'));
+    assert.ok(html.includes('opacity:0.6;mix-blend-mode:screen'));
+    assert.doesNotMatch(cardArtLayersHtml(proceduralDefinitionArt(def, {
+      registries: { cardArtLayers: { layers: [] } },
+    })), /data-global-card-art/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

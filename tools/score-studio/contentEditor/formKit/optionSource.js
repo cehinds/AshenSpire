@@ -309,10 +309,7 @@ export function SourceItems(named, context)
     const moduleRows = IsModuleSource(resolved)
         ? ModuleSourceValue(resolved)
         : null;
-    const hasModuleRows = Array.isArray(moduleRows) && moduleRows.every((item) =>
-    {
-        return item !== null && typeof item === 'object';
-    });
+    const hasModuleRows = moduleRows !== null && typeof moduleRows === 'object';
     if (!isFile && !hasModuleRows)
     {
         return SourceOptions(named, context).map((value) => ({
@@ -324,9 +321,17 @@ export function SourceItems(named, context)
     const items = hasModuleRows
         ? moduleRows
         : fileItems(resolved, context);
-    const listed = Array.isArray(items)
-        ? items
-        : [];
+    if (items && typeof items === 'object' && !Array.isArray(items))
+    {
+        return Object.entries(items)
+            .filter(([id]) => !id.startsWith(METADATA_PREFIX))
+            .map(([id, item]) => ({ value: withAffixes([id], resolved)[0], item }));
+    }
+    const listed = Array.isArray(items) ? items : [];
+    if (listed.some((item) => item === null || typeof item !== 'object'))
+    {
+        return SourceOptions(named, context).map((value) => ({ value, item: null }));
+    }
     return listed
         .filter((item) => item?.[key] !== undefined && item?.[key] !== null)
         .map((item) => ({

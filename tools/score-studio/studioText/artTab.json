@@ -1,5 +1,9 @@
 {
   "$note": "Words of Score Studio's Art & Layers tab: the layer stack, the live preview and the cutout asset list.",
+  "trim": {
+    "label": "Card trim",
+    "default": "Original frame"
+  },
   "layers": {
     "$note": "The layer stack section: its target switch, buttons and description.",
     "heading": "Procedural Layer Stack & Priority",
@@ -40,6 +44,7 @@
     "matchValue": "Match Value",
     "itemMatchPlaceholder": "e.g. hitBurn,statPoise or weaponPoise>=3",
     "cardMatchPlaceholder": "e.g. school:fire",
+    "noAsset": "Choose artwork",
     "assetId": "PNG Asset ID",
     "assetIdPlaceholder": "click thumbnail →",
     "mode": "Mode",

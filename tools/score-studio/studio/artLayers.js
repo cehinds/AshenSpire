@@ -1,4 +1,5 @@
 // Card and item art layers: matching, the active list, one control edit and the rows by the card.
+import { MatchingCardArtRules } from '../../../src/ui/globalCardArtLayers.js';
 import { GalleryKind } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
 import { EscapeHtml, SafeNum } from './studioCore.js';
@@ -10,6 +11,8 @@ import { RenderInspector } from './inspector.js';
 import { RenderItemInspector } from './itemInspector.js';
 import { RenderArtPreviewOnly, RenderArtTab } from './artTab.js';
 import { StudioText } from '../studioText.js';
+import { CardTrimPicker } from './cardTrimPicker.js';
+import { RenderDesignCardArtRows } from './cardArtRows.js';
 
 const ITEMS_TARGET = 'items';
 const DEFAULT_ENTITY_KINDS = Object.freeze([
@@ -20,13 +23,6 @@ const DEFAULT_ENTITY_KINDS = Object.freeze([
 const FULL_OPACITY = 100;
 const NO_OPACITY = 0;
 const OPACITY_FIELD = 'opacity';
-const DEFAULT_MATCH = 'default';
-const APPLY_STATUS_OP = 'applyStatus';
-const MatchKind = Object.freeze({
-    type: 'type',
-    tag: 'tag',
-    status: 'status',
-});
 const Selector = Object.freeze({
     label: 'label',
     opacityValue: '.opacity-val',
@@ -58,51 +54,9 @@ function listLayerCardSelector(idx)
     return `#art-layers-list .layer-card[data-layer-card-idx="${idx}"]`;
 }
 
-function matchesCard(
-    layer,
-    def,
-    tags,
-    statuses,
-)
+export function MatchingCustomLayers(def, options)
 {
-    if (layer.matchKind === DEFAULT_MATCH)
-    {
-        return true;
-    }
-    if (layer.matchKind === MatchKind.type)
-    {
-        return def.type === layer.matchValue;
-    }
-    if (layer.matchKind === MatchKind.tag)
-    {
-        return tags.includes(layer.matchValue);
-    }
-    if (layer.matchKind === MatchKind.status)
-    {
-        return statuses.includes(layer.matchValue);
-    }
-    return false;
-}
-
-// The card art layers that apply to a card, in z-order.
-// `includeDisabled` keeps switched-off ones, so they can be switched back on beside the card.
-export function MatchingCustomLayers(def, { includeDisabled = false } = {})
-{
-    const tags = def.tags || [];
-    const statuses = (def.effects || [])
-        .filter((effect) => effect.op === APPLY_STATUS_OP)
-        .map((effect) => effect.status);
-    return (state.artLayers.layers || [])
-        .filter((layer) => (includeDisabled || layer.enabled !== false) && layer.assetId)
-        .filter((layer) =>
-            matchesCard(
-                layer,
-                def,
-                tags,
-                statuses,
-            )
-        )
-        .sort((first, second) => (first.zIndex ?? 0) - (second.zIndex ?? 0));
+    return MatchingCardArtRules(def, state.artLayers, options);
 }
 
 export function ActiveArtLayersObj()
@@ -371,15 +325,18 @@ export function RenderCardArtFields(container, def)
     const layers = MatchingCustomLayers(def, { includeDisabled: true });
     const list = document.createElement(DIV_TAG);
     list.className = CONTEXT_LIST_CLASS;
+    const trimPicker = CardTrimPicker(def);
+    const artRows = document.createElement(DIV_TAG);
+    RenderDesignCardArtRows(artRows, def);
     if (!layers.length)
     {
         list.innerHTML = NO_MATCH_HTML;
-        container.replaceChildren(list);
+        container.replaceChildren(trimPicker, artRows, list);
         return true;
     }
     const rows = layers.map((layer) => artContextRowHtml(layer, allLayers.indexOf(layer)));
     list.innerHTML = rows.join('');
     wireArtContextList(list);
-    container.replaceChildren(list);
+    container.replaceChildren(trimPicker, artRows, list);
     return true;
 }

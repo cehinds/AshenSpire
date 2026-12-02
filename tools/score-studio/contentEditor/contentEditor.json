@@ -210,6 +210,9 @@
     }
   },
   "fieldSets": {
+    "libraryTreatment": {
+      "$include": "fieldSets/libraryTreatment.json"
+    },
     "statusTreatment": {
       "$include": "fieldSets/statusTreatment.json"
     },
@@ -1851,6 +1854,12 @@
           "hint": "Score Studio's own words. Keep each {token} as it is."
         }
       ]
+    },
+    {
+      "$include": "sections/cardTrimDesigns.json"
+    },
+    {
+      "$include": "sections/cardArtLibrary.json"
     },
     {
       "id": "cardArtByTag",
