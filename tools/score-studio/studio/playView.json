@@ -1,0 +1,18 @@
+{
+  "$note": "Local game build test view and pane config.",
+  "viewId": "play",
+  "tabPanelId": "tab-play",
+  "hostId": "play-game-host",
+  "frameId": "play-game-frame",
+  "reloadId": "btn-play-reload",
+  "desktopId": "btn-play-desktop",
+  "mobileId": "btn-play-mobile",
+  "srcAttribute": "src",
+  "dataSrcField": "src",
+  "activeClass": "is-active",
+  "mobileClass": "is-mobile",
+  "reloadParam": "studioReload",
+  "queryJoin": "?",
+  "querySeparator": "=",
+  "ampersand": "&"
+}

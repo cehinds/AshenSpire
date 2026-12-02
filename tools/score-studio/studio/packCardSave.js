@@ -30,6 +30,12 @@ function packNamespaceCards()
     return state.cards.filter((card) => IsStudioPackCardId(card.id));
 }
 
+/** The card as the game file holds it now (the last Save, else as loaded), or null if new. */
+export function PackBaselineCardOf(id)
+{
+    return packCardBaseline.baselineOf(id);
+}
+
 export function PackCardChanges()
 {
     return packCardBaseline.changes(packNamespaceCards(), isEditedCard);

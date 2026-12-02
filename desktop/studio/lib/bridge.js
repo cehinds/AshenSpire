@@ -3,11 +3,20 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const Settings = require('./settings');
+const { Fill } = require('./template');
+const { CleanItemStates } = require('./nativeMenu');
 const Updater = require('./updater');
 const Workspace = require('./workspace');
 
 const OPEN_DIRECTORY = 'openDirectory';
 const FOLDER_KEYS = { workspace: 'workspace', repo: 'repo' };
+const KIND = { snapshot: 'snapshot', installer: 'installer' };
+
+// Player-facing words come from studioDesktop.json desktop.messages.
+function Message(session, key, tokens = {})
+{
+    return Fill(session.config.desktop.messages[key], tokens);
+}
 
 function Save(session)
 {
@@ -83,6 +92,7 @@ function GetInfo(session)
         installedChannel: session.settings.installed.channel,
         channels: session.config.channels.map(({ id, label }) => ({ id, label })),
         mode: session.settings.mode,
+        modes: session.config.desktop.modes,
         repoFolder: session.settings.repoFolder,
         workspaceFolder: session.paths.workspace,
         shellVersion: session.config.shellVersion,
@@ -100,7 +110,8 @@ async function CheckForUpdate(session, channel)
     const current = CurrentOf(session);
     if (!IsChannel(session, channel))
     {
-        return { status: 'error', current, latest: null, message: `Unknown channel: ${channel}` };
+        const message = Message(session, 'unknownChannel', { channel });
+        return { status: 'error', current, latest: null, message };
     }
     const fetched = await Updater.FetchManifest(session.config, channel);
     if (fetched.status !== 'ok')
@@ -112,6 +123,7 @@ async function CheckForUpdate(session, channel)
         manifest: fetched.manifest,
         channel,
         shellVersion: session.config.shellVersion,
+        allowDowngrade: session.config.updateCheck.allowDowngrade,
     });
     return { status, current, latest: LatestOf(fetched.manifest), message: '' };
 }
@@ -158,7 +170,7 @@ async function InstallerFallback(session, channel)
     return {
         ok: false,
         kept: [],
-        message: 'This build needs a newer app. The installer is opening.',
+        message: Message(session, 'installerOpening'),
     };
 }
 
@@ -167,18 +179,48 @@ function FailedUpdate(message)
     return { ok: false, kept: [], message };
 }
 
-async function InstallPrepared(session, manifest)
+function NoProgress()
 {
+    return undefined;
+}
+
+// Download chunks arrive far faster than the page needs; a change of stage always passes.
+function ThrottledEmitter(session, kind)
+{
+    const send = session.emitProgress || NoProgress;
+    const minIntervalMs = session.config.updateCheck.progressMinIntervalMs;
+    let lastStage = '';
+    let lastSentAt = 0;
+    return (event) =>
+    {
+        const now = Date.now();
+        const isDone = event.totalBytes > 0 && event.receivedBytes >= event.totalBytes;
+        const isDue = event.stage !== lastStage || isDone || now - lastSentAt >= minIntervalMs;
+        if (!isDue)
+        {
+            return;
+        }
+        lastStage = event.stage;
+        lastSentAt = now;
+        send({ kind, ...event });
+    };
+}
+
+async function InstallPrepared(session, manifest, options = {})
+{
+    const emit = ThrottledEmitter(session, KIND.snapshot);
     const prepared = await Updater.PrepareSnapshot({
         config: session.config,
         manifest,
         snapshotsDir: session.paths.snapshots,
         installedSnapshotDir: InstalledSnapshotDir(session),
+        onProgress: emit,
     });
     if (prepared.status !== 'ok')
     {
         return FailedUpdate(prepared.message);
     }
+    emit({ stage: Updater.STAGE.installing });
     const merged = MergeAndRecord(session, manifest, prepared);
     session.settings.lastUpdate = {
         kept: merged.kept,
@@ -186,16 +228,24 @@ async function InstallPrepared(session, manifest)
         channel: manifest.channel,
     };
     Save(session);
-    await session.restart();
-    return { ok: true, kept: merged.kept, message: `Updated to ${manifest.version}.` };
+    if (!options.deferRestart)
+    {
+        await session.restart();
+    }
+    return {
+        ok: true,
+        kept: merged.kept,
+        version: manifest.version,
+        message: Message(session, 'updatedTo', { version: manifest.version }),
+    };
 }
 
 // One manifest is read and used for both the comparison and the install.
-async function ApplyUpdateUnguarded(session, channel)
+async function ApplyUpdateUnguarded(session, channel, options = {})
 {
     if (!IsChannel(session, channel))
     {
-        return FailedUpdate(`Unknown channel: ${channel}`);
+        return FailedUpdate(Message(session, 'unknownChannel', { channel }));
     }
     const fetched = await Updater.FetchManifest(session.config, channel);
     if (fetched.status !== 'ok')
@@ -207,26 +257,27 @@ async function ApplyUpdateUnguarded(session, channel)
         manifest: fetched.manifest,
         channel,
         shellVersion: session.config.shellVersion,
+        allowDowngrade: session.config.updateCheck.allowDowngrade,
     });
     if (status === 'shell-required')
     {
-        return InstallerFallback(session, channel);
+        return options.deferRestart
+            ? { ...FailedUpdate(Message(session, 'installerNeeded')), shellRequired: true }
+            : InstallerFallback(session, channel);
     }
     if (status === 'current')
     {
-        return FailedUpdate('Up to date.');
+        return FailedUpdate(Message(session, 'upToDate'));
     }
-    return InstallPrepared(session, fetched.manifest);
+    return InstallPrepared(session, fetched.manifest, options);
 }
-
-const BUSY_MESSAGE = 'Another change is still running.';
 
 // One workspace-changing call at a time: a second update, mode switch or copy is refused.
 async function Exclusive(session, busyResult, task)
 {
     if (session.operationRunning)
     {
-        return { ...busyResult, ok: false, message: BUSY_MESSAGE };
+        return { ...busyResult, ok: false, message: Message(session, 'busy') };
     }
     session.operationRunning = true;
     try
@@ -239,15 +290,15 @@ async function Exclusive(session, busyResult, task)
     }
 }
 
-async function ApplyUpdate(session, channel)
+async function ApplyUpdate(session, channel, options = {})
 {
     try
     {
-        return await ApplyUpdateUnguarded(session, channel);
+        return await ApplyUpdateUnguarded(session, channel, options);
     }
     catch (error)
     {
-        return FailedUpdate(`The update did not install: ${error.message}`);
+        return FailedUpdate(Message(session, 'updateFailed', { error: error.message }));
     }
 }
 
@@ -268,7 +319,7 @@ async function ChooseRepoFolder(session)
     const current = session.settings.repoFolder;
     if (picked.canceled || !picked.filePaths.length)
     {
-        return { ok: false, repoFolder: current, message: 'No folder chosen.' };
+        return { ok: false, repoFolder: current, message: Message(session, 'noFolder') };
     }
     const folder = picked.filePaths[0];
     if (!Workspace.IsRepoFolder(folder, session.config.repoMarkers))
@@ -276,7 +327,7 @@ async function ChooseRepoFolder(session)
         return {
             ok: false,
             repoFolder: current,
-            message: 'That folder is not an AshenSpire checkout.',
+            message: Message(session, 'notCheckout'),
         };
     }
     const changed = folder !== current;
@@ -293,11 +344,12 @@ async function SetMode(session, mode)
 {
     if (!session.config.desktop.modes.includes(mode))
     {
-        return { ok: false, mode: session.settings.mode, message: `Unknown mode: ${mode}` };
+        const message = Message(session, 'unknownMode', { mode });
+        return { ok: false, mode: session.settings.mode, message };
     }
     if (mode === FOLDER_KEYS.repo && !IsUsableRepo(session))
     {
-        return { ok: false, mode: session.settings.mode, message: 'Link a repo folder first.' };
+        return { ok: false, mode: session.settings.mode, message: Message(session, 'linkFirst') };
     }
     session.settings.mode = mode;
     Save(session);
@@ -305,17 +357,19 @@ async function SetMode(session, mode)
     return { ok: true, mode, message: '' };
 }
 
-function CopyMessage(copied, conflicts)
+function CopyMessage(session, copied, conflicts)
 {
-    const skipped = conflicts.length ? `, ${conflicts.length} skipped as conflicts` : '';
-    return `Copied ${copied.length} files${skipped}.`;
+    const skipped = conflicts.length
+        ? Message(session, 'copySkipped', { conflicts: conflicts.length })
+        : '';
+    return Message(session, 'copied', { copied: copied.length, skipped });
 }
 
 function CopyEditsToRepo(session)
 {
     if (!IsUsableRepo(session))
     {
-        return { ok: false, copied: [], conflicts: [], message: 'Link a repo folder first.' };
+        return { ok: false, copied: [], conflicts: [], message: Message(session, 'linkFirst') };
     }
     const { copied, conflicts } = Workspace.CopyEditsToRepo({
         workspaceDir: session.paths.workspace,
@@ -323,7 +377,7 @@ function CopyEditsToRepo(session)
         baseFiles: InstalledFiles(session),
         ignore: session.config.workspace.ignore,
     });
-    return { ok: true, copied, conflicts, message: CopyMessage(copied, conflicts) };
+    return { ok: true, copied, conflicts, message: CopyMessage(session, copied, conflicts) };
 }
 
 async function OpenFolder(session, which)
@@ -338,6 +392,110 @@ async function OpenFolder(session, which)
     return { ok: true };
 }
 
+function InstallerPath(session)
+{
+    const { desktop, assets } = session.config;
+    return path.join(session.userDataDir, desktop.installerDownloadFolder, assets.installer);
+}
+
+// The release manifest vouches for the installer; it is checked before the app will run it.
+async function VerifiedInstaller(session, channel)
+{
+    const fetched = await Updater.FetchManifest(session.config, channel);
+    if (fetched.status !== 'ok')
+    {
+        return { message: fetched.message };
+    }
+    const { installer } = fetched.manifest;
+    return installer
+        ? { installer }
+        : { message: Message(session, 'installerUnlisted') };
+}
+
+async function DownloadInstaller(session, channel)
+{
+    session.installerFile = '';
+    if (!IsChannel(session, channel))
+    {
+        return { ok: false, message: Message(session, 'unknownChannel', { channel }) };
+    }
+    const emit = ThrottledEmitter(session, KIND.installer);
+    const target = InstallerPath(session);
+    const url = Updater.ReleaseAssetUrl(session.config, channel, session.config.assets.installer);
+    try
+    {
+        const listed = await VerifiedInstaller(session, channel);
+        if (!listed.installer)
+        {
+            return { ok: false, message: listed.message };
+        }
+        fs.rmSync(path.dirname(target), { recursive: true, force: true });
+        await Updater.DownloadAsset(
+            url,
+            target,
+            session.config.updateCheck.downloadTimeoutMs,
+            fetch,
+            (counts) => emit({ stage: Updater.STAGE.downloading, ...counts }),
+        );
+        const { sha256, bytes } = listed.installer;
+        if (!Updater.VerifyArchive(target, sha256, bytes))
+        {
+            fs.rmSync(path.dirname(target), { recursive: true, force: true });
+            return { ok: false, message: Message(session, 'installerCorrupt') };
+        }
+        session.installerFile = target;
+        return { ok: true, message: '' };
+    }
+    catch (error)
+    {
+        fs.rmSync(path.dirname(target), { recursive: true, force: true });
+        const message = Message(session, 'installerFailed', { error: error.message });
+        return { ok: false, message };
+    }
+}
+
+// The downloaded installer opens, then the app quits so the installer can replace its files.
+async function RunInstaller(session)
+{
+    const file = session.installerFile;
+    if (!file || !fs.existsSync(file))
+    {
+        return { ok: false, message: Message(session, 'noInstaller') };
+    }
+    const failure = await session.shell.openPath(file);
+    if (failure)
+    {
+        return { ok: false, message: failure };
+    }
+    session.quit();
+    return { ok: true, message: '' };
+}
+
+async function RestartStudio(session)
+{
+    await session.restart();
+    return { ok: true };
+}
+
+// The page's hidden and disabled entries, kept for the next native menu build.
+function ReportMenuState(session, reported)
+{
+    session.menuState = CleanItemStates(reported);
+    return { ok: true };
+}
+
+// The page's project name, trimmed to the configured length, for the window title.
+function ReportWindowTitle(session, label)
+{
+    const limit = session.config.desktop.window.maxProjectLabelLength;
+    session.projectLabel = String(label ?? '').slice(0, limit);
+    if (session.refreshTitle)
+    {
+        session.refreshTitle();
+    }
+    return { ok: true };
+}
+
 function Handlers(session)
 {
     return {
@@ -345,6 +503,18 @@ function Handlers(session)
         checkForUpdate: (channel) => CheckForUpdate(session, channel),
         applyUpdate: (channel) =>
             Exclusive(session, { kept: [] }, () => ApplyUpdate(session, channel)),
+        installUpdate: (channel) =>
+            Exclusive(
+                session,
+                { kept: [] },
+                () => ApplyUpdate(session, channel, { deferRestart: true }),
+            ),
+        restartStudio: () => Exclusive(session, {}, () => RestartStudio(session)),
+        downloadInstaller: (channel) =>
+            Exclusive(session, {}, () => DownloadInstaller(session, channel)),
+        runInstaller: () => Exclusive(session, {}, () => RunInstaller(session)),
+        reportMenuState: (reported) => ReportMenuState(session, reported),
+        reportWindowTitle: (label) => ReportWindowTitle(session, label),
         setChannel: (channel) => SetChannel(session, channel),
         chooseRepoFolder: () => Exclusive(session, {}, () => ChooseRepoFolder(session)),
         setMode: (mode) => Exclusive(session, {}, () => SetMode(session, mode)),

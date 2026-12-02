@@ -1,0 +1,22 @@
+{
+  "$note": "The deck tiles in the Decks pane, read by deckTiles.js. Words are in studioText/gallery.json under deckTile.",
+  "curve": {
+    "$note": "The mini cost curve on a tile: one bar per SP cost from 0, the last bar holding every cost at or above it.",
+    "buckets": 6
+  },
+  "classes": {
+    "tile": "deck-tile",
+    "main": "deck-workspace-main",
+    "name": "deck-workspace-name",
+    "info": "deck-workspace-info",
+    "curve": "deck-tile-curve",
+    "bar": "deck-tile-bar",
+    "badge": "deck-tile-badge",
+    "warn": "deck-tile-warn",
+    "menu": "deck-tile-menu",
+    "head": "deck-tile-head",
+    "foot": "deck-tile-foot"
+  },
+  "barProperty": "--bar-height",
+  "menuMark": "⋮"
+}

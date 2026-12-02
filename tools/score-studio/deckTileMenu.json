@@ -1,0 +1,65 @@
+{
+  "$note": "The deck tile menu, read by deckTileMenu.js and deckTileMenuEntries.js. Words are in studioText/gallery.json under deckMenu.",
+  "items": [
+    {
+      "id": "open",
+      "textKey": "gallery.deckMenu.open"
+    },
+    {
+      "id": "rename",
+      "textKey": "gallery.deckMenu.rename",
+      "editable": true
+    },
+    {
+      "id": "duplicate",
+      "textKey": "gallery.deckMenu.duplicate"
+    },
+    {
+      "id": "assignClass",
+      "textKey": "gallery.deckMenu.assignClass",
+      "submenu": "classes",
+      "editable": true
+    },
+    {
+      "id": "assignList",
+      "textKey": "gallery.deckMenu.assignList",
+      "submenu": "decks",
+      "editable": true
+    },
+    {
+      "id": "setActive",
+      "textKey": "gallery.deckMenu.setActive",
+      "editable": true
+    },
+    {
+      "id": "test",
+      "textKey": "gallery.deckMenu.test"
+    },
+    {
+      "id": "export",
+      "textKey": "gallery.deckMenu.export"
+    },
+    {
+      "id": "delete",
+      "textKey": "gallery.deckMenu.delete",
+      "editable": true,
+      "danger": true
+    }
+  ],
+  "classes": {
+    "popup": "deck-tile-popup",
+    "item": "deck-tile-popup-item",
+    "sub": "deck-tile-popup-sub",
+    "danger": "is-danger",
+    "checked": "is-checked",
+    "expanded": "is-expanded"
+  },
+  "role": {
+    "menu": "menu",
+    "item": "menuitem"
+  },
+  "submenuMark": "▸",
+  "checkedMark": "✓",
+  "noClassValue": "",
+  "activeItemId": "setActive"
+}

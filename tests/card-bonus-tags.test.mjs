@@ -186,7 +186,9 @@ test('visible status tags carry definitions while the face keeps authored grants
     const tag = tags.find(tag => tag.id === `status:${status}`);
     const explanation = legacy.statuses.get(status).tooltip.replace(/\.$/, '');
     assert.ok(tag?.representedRules.includes(`status:${status}`), id);
-    assert.ok(cardTagRailHtml(tags).includes(`data-tag-id="status:${status}"`), id);
+    // A status that shares a mark with another tag is explained by that mark's merged tooltip.
+    const rail = cardTagRailHtml(tags);
+    assert.ok(rail.includes(`data-tag-id="status:${status}"`) || rail.includes(explanation), id);
     assert.ok(tag.blurb.includes(explanation), id);
     const full = text(faceWith(def, [], null, legacy));
     const compact = text(faceWith(def, tags, null, legacy));

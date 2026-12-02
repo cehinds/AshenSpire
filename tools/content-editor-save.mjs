@@ -2,6 +2,7 @@
 // It also finds the uiStrings ids code asks for.
 // It answers only on localhost when serve runs with --editor-write; routes live in contentApi.json.
 import { ListContentChanges } from './content-editor-changes.mjs';
+import { RebuildAfterSave } from './content-editor-build.mjs';
 import { RunContentCheck } from './content-editor-check.mjs';
 import { ApiMessage, CONTENT_API } from './content-editor-config.mjs';
 import { CONTENT_STATUS, ContentError } from './content-editor-error.mjs';
@@ -58,7 +59,12 @@ const ROUTES = {
             );
         const saved = await GATE.RunSave(write);
         ForgetUsage(root, saved.path);
-        return saved;
+        const { rebuilt, error } = RebuildAfterSave(root, saved.path);
+        return {
+            ...saved,
+            rebuilt,
+            rebuildError: error,
+        };
     },
     [`${METHOD_GET} ${routes.usage}`]: async (req, root, query) =>
     {

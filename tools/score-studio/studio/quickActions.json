@@ -1,0 +1,30 @@
+{
+  "$note": "Topbar quick action bar, clickable weight chips, and Delete shortcut config.",
+  "quickIds": {
+    "undo": "quick-undo",
+    "redo": "quick-redo",
+    "newCard": "quick-new-card",
+    "save": "quick-save",
+    "play": "quick-play",
+    "content": "quick-content"
+  },
+  "sourceIds": {
+    "undo": "btn-undo",
+    "redo": "btn-redo",
+    "newCard": "btn-new-card",
+    "deleteCard": "btn-delete-card",
+    "customizationPane": "studio-customization-pane",
+    "contentTab": "menu-window-content"
+  },
+  "disabledAttribute": "disabled",
+  "featureScoreSelector": ".feature-score",
+  "selectedCardSelector": ".studio-card-tile.is-selected",
+  "tunableClass": "is-tunable",
+  "openDialogSelector": "dialog[open]",
+  "deleteKeyName": "Delete",
+  "views": {
+    "weights": "weights",
+    "play": "play"
+  },
+  "chipTuneTipKey": "cardsTab.contextMenu.chipTuneTip"
+}

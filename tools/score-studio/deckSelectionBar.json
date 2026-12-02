@@ -1,0 +1,68 @@
+{
+  "$note": "The bar over the open deck's rows that acts on the checked cards, read by deckSelectionBar.js. Words are in studioText/gallery.json under deckBar.",
+  "actions": [
+    {
+      "id": "selectAll",
+      "textKey": "gallery.deckBar.selectAll",
+      "always": true
+    },
+    {
+      "id": "selectNone",
+      "textKey": "gallery.deckBar.selectNone",
+      "always": true
+    },
+    {
+      "id": "remove",
+      "textKey": "gallery.deckBar.remove",
+      "editsDeck": true
+    },
+    {
+      "id": "duplicate",
+      "textKey": "gallery.deckBar.duplicate",
+      "editsDeck": true
+    },
+    {
+      "id": "moveTo",
+      "textKey": "gallery.deckBar.moveTo",
+      "submenu": "decks",
+      "editsDeck": true
+    },
+    {
+      "id": "copyTo",
+      "textKey": "gallery.deckBar.copyTo",
+      "submenu": "decks"
+    },
+    {
+      "id": "costDown",
+      "textKey": "gallery.deckBar.costDown"
+    },
+    {
+      "id": "costUp",
+      "textKey": "gallery.deckBar.costUp"
+    },
+    {
+      "id": "autoRename",
+      "textKey": "gallery.deckBar.autoRename"
+    },
+    {
+      "id": "setRarity",
+      "textKey": "gallery.deckBar.setRarity",
+      "submenu": "rarities"
+    }
+  ],
+  "rarities": [
+    "common",
+    "uncommon",
+    "rare",
+    "starter",
+    "special"
+  ],
+  "costStep": 1,
+  "classes": {
+    "bar": "deck-bar",
+    "button": "s-btn s-btn-sm deck-bar-button",
+    "count": "deck-bar-count",
+    "check": "deck-member-check"
+  },
+  "dataAction": "deckBarAction"
+}

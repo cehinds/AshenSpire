@@ -76,6 +76,11 @@ import {
   StudioSaveEndpoint,
   StudioSaveMaxBytes,
 } from './score-studio/studioSaveFiles.js';
+import {
+  GetPublishPreview,
+  RunStudioPublish,
+  StudioPublishEndpoints,
+} from './studio-publish.mjs';
 import { artPath, packTreeOf, HIGH_TREE } from './art-source.mjs';
 import { authoringRoot, compositeSourcePath, isAuthoringFile } from './art-authoring.mjs';
 import { existsSync, readdirSync, statSync, watch as fsWatch } from 'node:fs';
@@ -152,6 +157,7 @@ const studioApiPaths = Object.freeze([
   '/__studio/subclass-catalog',
   StudioSaveEndpoint,
   ProjectEndpoint,
+  ...StudioPublishEndpoints,
 ]);
 
 function studioPayloadLimit(urlPath)
@@ -586,6 +592,25 @@ export function serve({
           }
           return;
         }
+        if (StudioPublishEndpoints.includes(urlPath) && req.method === 'GET')
+        {
+          try
+          {
+            reply(httpOk, {
+              ok: true,
+              writable: editorWrite,
+              ...GetPublishPreview(rootResolved),
+            });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, {
+              ok: false,
+              error: error.message,
+            });
+          }
+          return;
+        }
         if (urlPath === ProjectEndpoint && req.method === 'GET')
         {
           try
@@ -629,7 +654,11 @@ export function serve({
             chunks.push(chunk);
           }
           const body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-          if (urlPath === StudioSaveEndpoint)
+          if (StudioPublishEndpoints.includes(urlPath))
+          {
+            reply(httpOk, { ok: true, ...RunStudioPublish(rootResolved, body) });
+          }
+          else if (urlPath === StudioSaveEndpoint)
           {
             reply(httpOk, { ok: true, ...SaveStudioSave(rootResolved, body, studioSaveSeams) });
           }

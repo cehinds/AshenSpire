@@ -1,0 +1,106 @@
+{
+  "$note": "Phone QA for the Decks pane.",
+  "request": "Customize > Decks on phone: deck tiles, tile menu, rules warnings, selection bar, and stats.",
+  "editorWrite": false,
+  "viewports": [
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "tile-menu-duplicate-and-rules",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "decks"
+          }
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[placeholder=\"My deck\"]",
+            "text": "Phone Deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": "#deck-workspace-list .deck-workspace-row[data-deck-id]:last-child .deck-tile-menu"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".deck-tile-popup .deck-tile-popup-item:nth-child(3)"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Deck tiles show cost curves",
+          "selector": ".deck-tile-curve"
+        },
+        {
+          "kind": "visible",
+          "label": "Deck rules warning chip shows",
+          "selector": ".deck-rule-chip"
+        },
+        {
+          "kind": "text",
+          "label": "Duplicated deck is created",
+          "selector": "#deck-workspace-list .deck-workspace-row[data-deck-id]:last-child .deck-workspace-name",
+          "includes": "Phone Deck"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    }
+  ]
+}

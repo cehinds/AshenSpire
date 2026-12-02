@@ -152,6 +152,12 @@ export function RemovedCoreIds()
     return state.coreCardIds.filter(id => !present.has(id));
 }
 
+// Game rules files edited without the editor server and not yet written to the game.
+export function GameContentCount()
+{
+    return Object.keys(state.gameContent || {}).length;
+}
+
 // Edits the game does not ship; custom decks are counted apart because the game ships some.
 export function HasUnshippedEdits()
 {
@@ -163,6 +169,7 @@ export function HasUnshippedEdits()
         || hasCustomEntries(state.customClasses)
         || ArtLayersChanged()
         || WeightSettingsChanged()
+        || GameContentCount() > 0
         || Boolean(StudioUi.cardTemplatesUi?.changed());
 }
 

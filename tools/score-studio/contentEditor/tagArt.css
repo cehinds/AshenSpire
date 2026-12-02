@@ -1,0 +1,20 @@
+/* The tagArt field: tag chip, asset thumbnail and asset picker on one line. */
+body.studio-body .ce-tagart-line { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+body.studio-body .ce-tagart-chip {
+  --tagart-color: #9fc3e8;
+  max-width: 48%;
+  border: 1px solid var(--tagart-color);
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: #12161f;
+  color: inherit;
+}
+body.studio-body .ce-tagart-thumb {
+  width: 30px;
+  height: 38px;
+  flex: none;
+  object-fit: contain;
+  background: #0b0e14;
+  border-radius: 4px;
+}
+body.studio-body .ce-tagart-asset { flex: 1; min-width: 0; }

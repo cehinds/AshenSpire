@@ -8,6 +8,7 @@ import {
 
 const ElementTag = Object.freeze({
     div: 'div',
+    span: 'span',
     button: 'button',
 });
 const DomEvent = Object.freeze({
@@ -136,6 +137,14 @@ export class PaneStrip
         entry.type = BUTTON_TYPE;
         entry.setAttribute(Attribute.role, Role.menuItem);
         entry.textContent = item.label;
+        entry.dataset.paneAction = item.action || '';
+        entry.dataset.paneItem = item.id;
+        if (item.shortcut)
+        {
+            const keys = this.#element(ElementTag.span, classes.shortcutClass);
+            keys.textContent = item.shortcut;
+            entry.append(keys);
+        }
         entry.disabled = !item.enabled;
         if (item.hint)
         {

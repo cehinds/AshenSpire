@@ -973,7 +973,6 @@
           "src/ui/components/card.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/cardChoiceModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/cardOptionGrid.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
-          "src/ui/components/cardTagSymbols.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/cardUpgradeModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/choiceModal.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
           "src/ui/components/combatActionRow.js › dynamic": "keys built at run time (template, variable or ternary); not readable statically",
@@ -3929,6 +3928,29 @@
       "$note": "THE POSITIONAL CARD KEYS (SPEC §7.3, §9 M4): `1`–`9` name hand slots 1–9,",
       "on": true,
       "tests": {}
+    },
+    "tests/card-icon-rail.test.mjs": {
+      "category": "cards",
+      "$note": "The card icon rail: each icon once, in the config's group order, under the config's rules.",
+      "on": true,
+      "tests": {
+        "the default template only merges and orders: no cap, hide or assignment trims it": true,
+        "on every shipped card the default rail is the old icon list, deduped and ordered": true,
+        "a merged icon keeps the tooltip of every tag it stands for": true,
+        "rail rule: ${railCase.name}": true,
+        "a template holds only overrides: resolving it changes just those keys": true
+      }
+    },
+    "tests/card-icons-studio-model.test.mjs": {
+      "category": "tooling",
+      "$note": "The Card icons view's edit rules: one edit changes one line of the config file, and templates hold only differences.",
+      "on": true,
+      "tests": {
+        "the file reads and writes back byte for byte": true,
+        "card icons edit: ${editCase.name}": true,
+        "save as template adds a template of just the differences, with a fresh id": true,
+        "deleting a template removes it and the game falls back to the base template": true
+      }
     },
     "tests/card-inspection-context-actions.test.mjs": {
       "category": "cards",
@@ -10176,6 +10198,14 @@
         "approved footer follows the chosen wide preset and alternative appearance only": true,
         "desktop ${width}: fixed footer, smaller proportional cards, and variable fan": true,
         "approved B fade changes only the desktop backing, preserving all layout geometry": true
+      }
+    },
+    "tests/desktop-forwarded-headers.test.mjs": {
+      "category": "general",
+      "$note": "The desktop proxy must give the Studio's own writes an Origin,",
+      "on": true,
+      "tests": {
+        "the stable-origin proxy forwards the Origin the server expects": true
       }
     },
     "tests/dev-sweep-fixes.test.mjs": {
@@ -18742,6 +18772,22 @@
         "no second list of game-write buttons is kept in code or in the project config": true
       }
     },
+    "tests/score-studio-naming-pools.test.mjs": {
+      "category": "tooling",
+      "$note": "Naming word pools: a name picks one word per pool by seed, rerolls move it, and Studio's chip",
+      "on": true,
+      "tests": {
+        "a pick is the same for the same seed and the first word without one": true,
+        "rerolling a card moves its pick across the pool": true,
+        "one-word pools leave every core card name unchanged": true,
+        "added pools give stable names that only use pool words": true,
+        "an emptied element pool falls back to the next element rule": true,
+        "chip add, edit and remove round-trip through the table JSON": true,
+        "rows are added once and removed": true,
+        "a chip hover finds the cards whose name holds the word": true,
+        "a names file carries the naming config and gives it back": true
+      }
+    },
     "tests/score-studio-no-literals.test.mjs": {
       "category": "tooling",
       "$note": "Literal ratchet: no Score Studio file may hold more literals than its allowlist max.",
@@ -18808,7 +18854,21 @@
         "a project whose restore failed is never rebaselined over; it opens as recovered": true,
         "memory-only storage refuses every switch and keeps the workspace": true,
         "Save as stores the workspace as a new project, switches to it and leaves the original": true,
-        "Save as from the default project makes a normal project and never writes the game": true
+        "Save as from the default project makes a normal project and never writes the game": true,
+        "Save deck reads the open project saved decks, and a project save clears it": true,
+        "Save deck sees a deck pushed in place into the saved decks array": true,
+        "the default project compares decks with the game file, not a project snapshot": true,
+        "a Save that cannot write the reload draft marks the handoff, and boot restores the project": true,
+        "when neither the draft nor the marker can be written, boot still restores the project": true,
+        "the game project with no draft restores nothing from a project record": true,
+        "a draft cleared on purpose is not mistaken for a failed handoff": true,
+        "a draft write that succeeds after the marker clears it, so a newer draft wins": true,
+        "a marker for another project or no snapshot applies nothing": true,
+        "a Save that writes the reload draft with autosave on leaves no marker": true,
+        "an autosave made while a slow project Save runs stays the draft": true,
+        "a Save whose draft and store both fail keeps the older draft and sets no marker": true,
+        "a deck added while a slow Save runs still counts as unsaved": true,
+        "a project restored from the handoff that fails to apply opens as recovered": true
       }
     },
     "tests/score-studio-projects.test.mjs": {
@@ -21471,6 +21531,26 @@
       },
       "reasons": {
         "every property rule resolves to its historical values or an explicit authored retune": "Old test: pins a number or list that a JSON retune changed. Off until a data-driven test replaces it."
+      }
+    },
+    "tests/triangle-hidden-intents.test.mjs": {
+      "category": "general",
+      "$note": "Under stances.ruleset triangle every intent read beyond the known one (charging, promoted,",
+      "on": true,
+      "tests": {
+        "triangle: a charging intent wears its triangle stance mark and keeps its tag": true,
+        "triangle: a promoted follow-up shows its triangle word and mark and keeps its tag": true,
+        "triangle: a read follow-up of a real enemy move carries its triangle look": true,
+        "maneuvers: charging, promoted and follow-up reads are unchanged": true,
+        "triangle: a hidden or partial read that hid the stance still hides it": true,
+        "triangle.reads: a mapped read family shows the triangle word and mark": true,
+        "triangle.reads: an unmapped family keeps its old word exactly": true,
+        "triangle.predictionStances: a mapped category shows its stance word and tag": true,
+        "triangle reads: the knowledge view word is the stance triangle.reads names": true,
+        "every clue label names a read family": true,
+        "triangle: same-stance follow-up numbers compare the old marks, as before": true,
+        "without the keys, and under maneuvers, reads and predictions are unchanged": true,
+        "triangle: a follow-up resolves its stance with the fight, as the live move does": true
       }
     },
     "tests/triangle-snapshot-stances.test.mjs": {
