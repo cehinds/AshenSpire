@@ -951,6 +951,7 @@ export const SCHEMAS = Object.freeze({
     textTemplate: str,
     // The glance face's authored summary: at most two short lines (five words each), same {tokens} as textTemplate. The face shows it in place of the Inspect cue when the computed face cannot be said in five-word clauses (SPEC card face rules).
     faceTemplate: opt(arr(str)),
+    faceWording: opt(obj({ mode: en('auto', 'authored', 'custom'), text: opt(str) })),
     // Core 2 with Ward off: the rules text when this card's Ward damage reads as Poise damage; {poiseDamage} is all of its Poise (model/wardOffCardText.js).
     wardOffTextTemplate: opt(str),
     upgrade: opt(
