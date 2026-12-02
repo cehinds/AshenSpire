@@ -52,10 +52,11 @@ class CardSaveButton
     #save;
     #saving = false;
 
-    constructor(button, save)
+    constructor(button, save, menuHost)
     {
         this.#button = button;
         this.#save = save;
+        this.menuHost = menuHost;
     }
 
     isSaving()
@@ -74,6 +75,7 @@ class CardSaveButton
         const onCards = StudioUi.activeGallery === GalleryKind.Cards;
         const savable = onCards && Boolean(cardId) && IsStudioPackCardId(cardId);
         this.#button.hidden = !savable;
+        this.menuHost.hidden = !savable;
         if (savable)
         {
             paint(this.#button, isUnsaved(cardId));
@@ -116,8 +118,12 @@ export function InitCardSaveButton(deps)
     }
     let ui = null;
     const button = createButton(() => ui.run());
-    ui = new CardSaveButton(button, deps.save);
+    const menuHost = document.createElement(config.menuHostTag);
+    menuHost.id = config.menuHostId;
+    menuHost.className = config.menuHostClass;
+    ui = new CardSaveButton(button, deps.save, menuHost);
     anchor.after(button);
+    button.after(menuHost);
     ui.refresh();
     return ui;
 }

@@ -18,7 +18,7 @@ import { consumables } from './consumables.js';
 import { companions } from './companions.js';
 import { statuses } from './statuses.js';
 import { stances } from './stances.js';
-import { HudBarRows } from '../model/hudBarRows.js';
+import { HudBarRows } from './hudBarRows.js';
 import { keywords } from './keywords.js';
 import { reaverCards } from './cards/reaver.js';
 import { starseerCards } from './cards/starseer.js';

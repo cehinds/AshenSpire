@@ -30,6 +30,9 @@
         "tools/combat-power-report.mjs"
       ],
       [
+        "tools/level-lists.mjs"
+      ],
+      [
         "tools/build-game.mjs"
       ]
     ]
@@ -43,6 +46,38 @@
     ],
     "trees": [
       "src/content/generated"
+    ]
+  },
+  "resourceVariants": {
+    "$note": "Disabled-resource cost variants kept in sync when Score Studio adds, re-prices, or removes pack cards.",
+    "path": "games/ashenspire/packs/core/resourceVariants.json",
+    "writeName": "resourceVariants",
+    "costFields": [
+      "cost",
+      "staminaCost",
+      "manaCost"
+    ],
+    "entries": [
+      {
+        "key": "none",
+        "sp": false,
+        "mp": false
+      },
+      {
+        "key": "sp",
+        "sp": true,
+        "mp": false
+      },
+      {
+        "key": "mp",
+        "sp": false,
+        "mp": true
+      },
+      {
+        "key": "sp,mp",
+        "sp": true,
+        "mp": true
+      }
     ]
   },
   "schema": {

@@ -12,7 +12,18 @@ const fixture = mkdtempSync(join(tmpdir(), 'ashen-generated-writers-'));
 process.on('exit', () => rmSync(fixture, { recursive: true, force: true }));
 // Exercise the production CLIs and their import-only ROOT discovery entirely
 // outside the repository. No test probe may collide with a shared importer.
-for (const name of ['src', 'engine', 'games/ashenspire', 'content/source', 'tools/base-cards.mjs', 'tools/game-config.mjs', 'tools/catalog-json.mjs', 'tools/lib']) {
+const SANDBOX_PATHS = [
+  'src',
+  'engine',
+  'games/ashenspire',
+  'content/source',
+  'tools/base-cards.mjs',
+  'tools/game-config.mjs',
+  'tools/catalog-json.mjs',
+  'tools/lib',
+  'tools/dirorder.mjs',
+];
+for (const name of SANDBOX_PATHS) {
   const out = join(fixture, name); mkdirSync(dirname(out), { recursive: true });
   cpSync(join(root, name), out, { recursive: true });
 }

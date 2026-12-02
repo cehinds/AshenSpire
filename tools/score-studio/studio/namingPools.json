@@ -1,0 +1,81 @@
+{
+  "$note": "The Weights tab's Naming word pools: which naming tables show as editable pools, in this order. Each row maps a tag or object to the words a name picks from (one per card, stable until rerolled).",
+  "tables": [
+    {
+      "$note": "Base word by maneuver tag, or attack/skill by camp and range.",
+      "path": ["card", "base"],
+      "textKey": "cardsTab.namingPools.tables.base"
+    },
+    {
+      "$note": "Element word by school or damage tag (magic cards).",
+      "path": ["card", "element"],
+      "textKey": "cardsTab.namingPools.tables.element"
+    },
+    {
+      "$note": "Second-effect word by the scored part or tag it names.",
+      "path": ["card", "effect"],
+      "textKey": "cardsTab.namingPools.tables.effect"
+    },
+    {
+      "$note": "Rarity word by card rarity.",
+      "path": ["card", "rarity"],
+      "textKey": "cardsTab.namingPools.tables.rarity"
+    },
+    {
+      "$note": "Element word by tradition tag, when a magic card has no element.",
+      "path": ["card", "tradition"],
+      "textKey": "cardsTab.namingPools.tables.tradition"
+    },
+    {
+      "$note": "Words used when no table names a part (fallback.damage: a martial hit with no element).",
+      "path": ["card", "fallback"],
+      "textKey": "cardsTab.namingPools.tables.fallback"
+    },
+    {
+      "$note": "Item base word by gear type.",
+      "path": ["item", "base"],
+      "textKey": "cardsTab.namingPools.tables.itemBase"
+    },
+    {
+      "$note": "Item effect word by mod.",
+      "path": ["item", "mod"],
+      "textKey": "cardsTab.namingPools.tables.itemMod"
+    },
+    {
+      "$note": "Item effect word by trigger op.",
+      "path": ["item", "op"],
+      "textKey": "cardsTab.namingPools.tables.itemOp"
+    },
+    {
+      "$note": "Item rarity word.",
+      "path": ["item", "rarity"],
+      "textKey": "cardsTab.namingPools.tables.itemRarity"
+    }
+  ],
+  "keySources": {
+    "$note": "Card fields whose values the Add row picker offers, besides every key already in a table.",
+    "cardFields": ["tags", "rarity", "type", "class"]
+  },
+  "classes": {
+    "group": "weight-group-card studio-section naming-pools-group",
+    "table": "naming-pool-table",
+    "tableHead": "naming-pool-table-head",
+    "row": "naming-pool-row",
+    "rowLayout": "weight-row",
+    "key": "naming-pool-key",
+    "chips": "naming-pool-chips",
+    "chip": "naming-pool-chip",
+    "chipInput": "naming-pool-chip-input",
+    "chipRemove": "naming-pool-chip-remove",
+    "addWord": "naming-pool-add-word",
+    "removeRow": "naming-pool-remove-row",
+    "addRow": "naming-pool-add-row",
+    "addRowInput": "naming-pool-add-row-input",
+    "pending": "is-pending",
+    "sectionHead": "section-head",
+    "intro": "weight-example",
+    "empty": "is-empty"
+  },
+  "sectionId": "weights-naming-pools",
+  "keyListId": "naming-pool-key-list"
+}

@@ -1,0 +1,187 @@
+// Pure deck edits for the tile menu: duplicate, assign, merge, reorder and export.
+// Each takes the deck list (or the state) and returns the next one; nothing here touches the page.
+import actionTable from './deckActions.json' with { type: 'json' };
+import {
+    buildStudioBundle,
+    setActiveDeckList,
+} from './customDecks.js';
+import { resolveStudioDeck } from './deckCatalog.js';
+
+const { export: exportTable } = actionTable;
+const SLUG_PATTERN = /[^a-z0-9]+/gi;
+const SLUG_JOINER = '_';
+const LINK_TAG = 'a';
+
+/** The deck list with `deck` inserted right after `afterId`, or last when that id is absent. */
+function insertAfter(decks, afterId, deck)
+{
+    const index = decks.findIndex(row => row.id === afterId);
+    if (index < 0)
+    {
+        return [
+            ...decks,
+            deck,
+        ];
+    }
+    return [
+        ...decks.slice(0, index + 1),
+        deck,
+        ...decks.slice(index + 1),
+    ];
+}
+
+function freshId(decks, sourceId)
+{
+    const taken = new Set(decks.map(row => row.id));
+    let number = 2;
+    while (taken.has(`${sourceId}${SLUG_JOINER}${number}`))
+    {
+        number += 1;
+    }
+    return `${sourceId}${SLUG_JOINER}${number}`;
+}
+
+/** A copy of any deck (a built-in list too) as a custom deck named `name`, placed after it. */
+export function DuplicateDeck(state, deckId, name)
+{
+    const decks = state.customDecks || [];
+    const source = resolveStudioDeck(state, deckId);
+    if (!source)
+    {
+        return null;
+    }
+    const stored = decks.find(row => row.id === deckId);
+    const deck = {
+        ...structuredClone(stored || {}),
+        id: freshId(
+            decks,
+            stored
+                ? deckId
+                : source.id.replace(SLUG_PATTERN, SLUG_JOINER),
+        ),
+        name,
+        assignedClassId: source.assignedClassId || null,
+        isActiveDeckList: false,
+        cardIds: [...source.cardIds],
+        itemKeys: [...source.itemKeys],
+        notes: source.notes || '',
+    };
+    return {
+        deck,
+        customDecks: insertAfter(decks, deckId, deck),
+    };
+}
+
+/** The deck list with one deck's class set (null clears it). */
+export function AssignDeckClass(decks, deckId, classId)
+{
+    return decks.map(deck => deck.id === deckId
+        ? {
+            ...deck,
+            assignedClassId: classId || null,
+        }
+        : deck
+    );
+}
+
+/** The deck list with this deck the active one, or none when it already was. */
+export function ToggleActiveDeck(decks, deckId)
+{
+    const wasActive = Boolean(decks.find(deck => deck.id === deckId)?.isActiveDeckList);
+    return setActiveDeckList(
+        decks,
+        wasActive
+            ? null
+            : deckId,
+    );
+}
+
+/** The deck list with every card of one deck added to another; copies stay as they are. */
+export function MergeDeckInto(decks, fromId, toId)
+{
+    const source = decks.find(deck => deck.id === fromId);
+    if (!source || fromId === toId)
+    {
+        return decks;
+    }
+    return decks.map(deck => deck.id === toId
+        ? {
+            ...deck,
+            cardIds: [...new Set([
+                ...deck.cardIds,
+                ...source.cardIds,
+            ])],
+        }
+        : deck
+    );
+}
+
+/** The deck list with one deck moved to sit before another; null puts it last. */
+export function MoveDeckBefore(decks, deckId, beforeId)
+{
+    const moving = decks.find(deck => deck.id === deckId);
+    if (!moving || deckId === beforeId)
+    {
+        return decks;
+    }
+    const rest = decks.filter(deck => deck.id !== deckId);
+    const index = rest.findIndex(deck => deck.id === beforeId);
+    const target = index < 0
+        ? rest.length
+        : index;
+    return [
+        ...rest.slice(0, target),
+        moving,
+        ...rest.slice(target),
+    ];
+}
+
+/** The deck list with one deck moved up (-1) or down (1) one place. */
+export function ShiftDeck(decks, deckId, step)
+{
+    const index = decks.findIndex(deck => deck.id === deckId);
+    const next = index + step;
+    if (index < 0 || next < 0 || next >= decks.length)
+    {
+        return decks;
+    }
+    const shifted = [...decks];
+    [shifted[index], shifted[next]] = [
+        shifted[next],
+        shifted[index],
+    ];
+    return shifted;
+}
+
+/** The importable bundle for one deck, with the cards it holds. */
+export function DeckExportBundle(state, deck)
+{
+    const held = new Set(deck.cardIds);
+    const stored = (state.customDecks || []).find(row => row.id === deck.id) || deck;
+    return buildStudioBundle({
+        name: deck.name,
+        cards: (state.cards || []).filter(card => held.has(card.id)),
+        customDecks: [stored],
+    });
+}
+
+/** The file name a deck's export downloads as. */
+export function DeckExportFileName(deck)
+{
+    const stem = String(deck.name || '').trim().replace(SLUG_PATTERN, SLUG_JOINER)
+        || exportTable.fallbackFileName;
+    return `${stem}${exportTable.fileSuffix}`;
+}
+
+/** Downloads the bundle as a JSON file through a temporary link. */
+export function DownloadDeckBundle(documentRef, deck, bundle)
+{
+    const json = `${JSON.stringify(bundle, null, exportTable.indent)}\n`;
+    const blob = new Blob([json], { type: exportTable.mimeType });
+    const url = URL.createObjectURL(blob);
+    const link = documentRef.createElement(LINK_TAG);
+    link.href = url;
+    link.download = DeckExportFileName(deck);
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), exportTable.revokeAfterMs);
+}

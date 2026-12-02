@@ -56,7 +56,7 @@ test('URL-only class consumers receive fixed-whitelist escaped SVGs with explici
 test('official CSS comment stripping preserves the bounded historical glyph modifier', () => {
   const css=stripCssComments(readFileSync(new URL('../styles/player-polish.css',import.meta.url),'utf8'));
   assert.match(css,/\.engraved-icon\.engraved-glyph\s*\{[^}]*mask:none/);
-  assert.match(css,/\.engraved-glyph > svg\s*\{[^}]*width:100%; height:100%; overflow:hidden/);
+  assert.match(css,/\.engraved-glyph > svg\s*\{[^}]*width:100%;\s*height:100%;\s*overflow:hidden/);
 });
 
 test('authored class choices recover each original identity in folded and unfolded slots', async () => {

@@ -12,6 +12,7 @@ import {
 } from '../../../src/model/chargedCost.js';
 import { studioRegistries, UNLOCK_META } from './studioCore.js';
 import pricingConfig from './chargedCosts.json' with { type: 'json' };
+import { StudioText } from '../studioText.js';
 
 const PRICE_CARD_INSTANCE_PREFIX = 'studio-price-card-';
 // One reader per registries object, built on first use; edits reach it through the overrides.
@@ -40,7 +41,7 @@ function referenceCombat(registries, reference, classId)
 }
 
 // Each price uses a new hand instance, so an edited card is never read from a cached instance.
-function pricedInHand(combat, cardId)
+function pricedInHand(combat, cardId, upgraded = false)
 {
     const hand = combat.piles.hand;
     pricedCards.count += 1;
@@ -48,6 +49,9 @@ function pricedInHand(combat, cardId)
     hand.push({
         cardId,
         instanceId,
+        ...(upgraded
+            ? { upgraded }
+            : {}),
     });
     try
     {
@@ -105,15 +109,110 @@ export function StudioLiveCard(projected, definition)
     return formulaPricedCard;
 }
 
-/** The id of the card editor element that names how the card is priced. */
+/** The id of the card editor element that sets how the card is priced. */
 export const CostRuleOutputId = pricingConfig.costRuleText.outputId;
 
-/** The Studio text key naming how the card is priced: by the formula, or at a set price. */
-export function CostRuleTextKey(definition)
+/** The two ways a card is priced: by the cost formula, or at the SP and MP it sets. */
+export const CostRule = Object.freeze({ ...pricingConfig.costRuleText.values });
+
+/** How the card is priced now: CostRule.formula or CostRule.set. */
+export function CostRuleOf(definition)
 {
     return isFormulaPriced(definition)
-        ? pricingConfig.costRuleText.formula
-        : pricingConfig.costRuleText.set;
+        ? CostRule.formula
+        : CostRule.set;
+}
+
+/** True when the card's price is fixed by its kind or X cost, so Price cannot change. */
+export function IsPriceFixed(definition)
+{
+    return IsXCostCard(definition) || pricingConfig.fixedByTypes.includes(definition?.type);
+}
+
+/** The Studio text key of the Price hover: how the card's price was worked out. */
+export function CostRuleTipKey(definition)
+{
+    if (IsPriceFixed(definition))
+    {
+        return pricingConfig.costRuleText.tips.x;
+    }
+    return pricingConfig.costRuleText.tips[CostRuleOf(definition)];
+}
+
+/** The words of each Price choice; the chosen one also shows the price the game charges. */
+export function CostRuleLabels(definition, costs)
+{
+    const chosen = CostRuleOf(definition);
+    return Object.fromEntries(Object.entries(CostRule).map(([name, rule]) =>
+    {
+        const label = StudioText(pricingConfig.costRuleText.texts[name]);
+        return [
+            rule,
+            rule === chosen && !IsPriceFixed(definition)
+                ? StudioText(pricingConfig.costRuleText.shown, {
+                    rule: label,
+                    ...costs,
+                })
+                : label,
+        ];
+    }));
+}
+
+// Formula puts back the shipped card's own prices when it is formula-priced (as un-pinning does).
+// A card that shipped with a set price drops them, so the cost formula prices it.
+function releaseCosts(definition, shipped)
+{
+    const pinned = [
+        ...Object.keys(pricingConfig.pin.fields),
+        ...pricingConfig.pin.priceFields,
+    ];
+    const restoresShipped = Boolean(shipped) && isFormulaPriced(shipped);
+    for (const field of pinned)
+    {
+        if (restoresShipped)
+        {
+            restoreShippedField(definition, shipped, field);
+            continue;
+        }
+        if (!pricingConfig.pin.releaseKeeps.includes(field))
+        {
+            delete definition[field];
+        }
+    }
+}
+
+function restoreShippedField(definition, shipped, field)
+{
+    if (shipped[field] === undefined)
+    {
+        delete definition[field];
+        return;
+    }
+    definition[field] = structuredClone(shipped[field]);
+}
+
+/**
+ * Switches how the card is priced. Set pins the card at the SP and MP it shows;
+ * Formula drops the set price so the cost formula prices it, with the shipped card's own
+ * prices back when it has them. An X card keeps its X.
+ */
+export function ApplyCostRule(
+    definition,
+    rule,
+    shown,
+    shipped = null,
+)
+{
+    if (IsPriceFixed(definition) || rule === CostRuleOf(definition))
+    {
+        return;
+    }
+    if (rule === CostRule.set)
+    {
+        pinCosts(definition, shown);
+        return;
+    }
+    releaseCosts(definition, shipped);
 }
 
 /**
@@ -205,10 +304,14 @@ export function ChargedCostReader(registries = studioRegistries, reference = Ref
         }
         return combatsByClass.get(classId);
     };
-    return cardId =>
+    return (cardId, upgraded = false) =>
     {
         const classId = ReferenceClassFor(registries.cards.get(cardId), registries, reference);
-        return pricedInHand(combatFor(classId), cardId);
+        return pricedInHand(
+            combatFor(classId),
+            cardId,
+            upgraded,
+        );
     };
 }
 

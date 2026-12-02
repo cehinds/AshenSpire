@@ -3,20 +3,28 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
+const {
+    app,
+    BrowserWindow,
+    dialog,
+    ipcMain,
+    Menu,
+    shell,
+} = require('electron');
 const config = require('./studioDesktop.json');
 const {
     Handlers,
     MergeAndRecord,
     WriteBaseFiles,
 } = require('./lib/bridge');
+const NativeMenu = require('./lib/nativeMenu');
 const Server = require('./lib/server');
 const Settings = require('./lib/settings');
 const Workspace = require('./lib/workspace');
 const { ServeStableOrigin } = require('./lib/stableOrigin');
+const { WindowTitle } = require('./lib/windowTitle');
 
 const MODE_REPO = 'repo';
-const LOADING_TITLE = config.appName;
 const BLANK_PAGE = 'about:blank';
 const ABORTED_LOAD = 'ERR_ABORTED';
 const STABLE_ORIGIN = `http://localhost:${config.server.port}`;
@@ -64,6 +72,9 @@ function BuildSession()
         dialog,
         shell,
         restart: RestartAndReload,
+        quit: () => app.quit(),
+        refreshTitle: () => RefreshTitle(),
+        emitProgress: (event) => SendToPage('updateProgress', event),
     };
 }
 
@@ -216,6 +227,8 @@ async function RestartAndReload()
     {
         return;
     }
+    RefreshTitle();
+    RefreshMenu();
     if (session.activeRoot === previousRoot)
     {
         await LoadPage(mainWindow, url);
@@ -295,12 +308,26 @@ function GuardNavigation(window)
     });
 }
 
+// The page's own <title> never replaces the configured one.
+function KeepConfiguredTitle(window)
+{
+    window.on('page-title-updated', (event) => event.preventDefault());
+}
+
+function RefreshTitle()
+{
+    if (mainWindow)
+    {
+        mainWindow.setTitle(WindowTitle(config, session.settings, session.projectLabel));
+    }
+}
+
 async function OpenWindow(url)
 {
     mainWindow = new BrowserWindow({
         width: config.desktop.window.width,
         height: config.desktop.window.height,
-        title: LOADING_TITLE,
+        title: WindowTitle(config, session.settings),
         webPreferences: {
             preload: path.join(__dirname, 'preload.js'),
             contextIsolation: true,
@@ -311,6 +338,7 @@ async function OpenWindow(url)
     });
     const window = mainWindow;
     GuardNavigation(window);
+    KeepConfiguredTitle(window);
     window.on('closed', () =>
     {
         if (mainWindow === window)
@@ -321,17 +349,90 @@ async function OpenWindow(url)
     await LoadPage(mainWindow, url);
 }
 
+function SendToPage(eventName, payload)
+{
+    if (mainWindow && !mainWindow.isDestroyed())
+    {
+        mainWindow.webContents.send(config.desktop.events[eventName], payload);
+    }
+}
+
+function MenuState()
+{
+    const { settings } = session;
+    return {
+        version: settings.installed.version,
+        channel: settings.channel,
+        channels: config.channels,
+        mode: settings.mode,
+        modes: config.desktop.modes,
+    };
+}
+
+// The page's own table and words build the native menu, so both bars are one definition.
+function ReadMenuSources(root)
+{
+    const { tablePath, textFolder } = config.desktop.nativeMenu;
+    return {
+        table: JSON.parse(fs.readFileSync(path.join(root, tablePath), 'utf8')),
+        areas: NativeMenu.ReadStudioText(path.join(root, textFolder)),
+    };
+}
+
+function RefreshMenu()
+{
+    if (config.desktop.nativeMenu.showDefault)
+    {
+        return;
+    }
+    try
+    {
+        const nativeConfig = config.desktop.nativeMenu;
+        const sources = ReadMenuSources(session.activeRoot);
+        const template = NativeMenu.BuildTemplate({
+            ...sources,
+            state: MenuState(),
+            nativeConfig,
+            itemStates: session.menuState || {},
+        });
+        const wired = NativeMenu.AttachClicks(template, {
+            onCommand: (commandId) => SendToPage('menuCommand', commandId),
+            onLink: OpenExternalIfAllowed,
+        });
+        Menu.setApplicationMenu(Menu.buildFromTemplate(wired));
+    }
+    catch (error)
+    {
+        console.error(`The native menu was not built: ${error.message}`);
+    }
+}
+
 function RegisterHandlers()
 {
     const handlers = Handlers(session);
     Object.entries(config.desktop.ipc).forEach(([name, channel]) =>
     {
-        ipcMain.handle(channel, (event, ...args) => handlers[name](...args));
+        ipcMain.handle(channel, async (event, ...args) =>
+        {
+            const result = await handlers[name](...args);
+            RefreshMenu();
+            return result;
+        });
     });
+}
+
+// Until the Studio's table-built menu replaces it, no default bar shows (RefreshMenu sets it).
+function ApplyNativeMenu()
+{
+    if (!config.desktop.nativeMenu.showDefault)
+    {
+        Menu.setApplicationMenu(null);
+    }
 }
 
 async function Boot()
 {
+    ApplyNativeMenu();
     session = BuildSession();
     fs.mkdirSync(session.paths.snapshots, { recursive: true });
     RegisterHandlers();
@@ -347,6 +448,7 @@ async function Boot()
     try
     {
         await OpenWindow(await StartStudio());
+        RefreshMenu();
     }
     catch (error)
     {

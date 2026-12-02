@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const repository = fileURLToPath(new URL('..', import.meta.url));
 const frameworkFiles = [
-    'package.json', 'tools/framework-data-build.mjs', 'tools/lib',
+    'package.json', 'tools/framework-data-build.mjs', 'tools/lib', 'tools/dirorder.mjs',
     'engine/kernel', 'engine/contracts/framework-combat-mechanics.schema.json',
     'content/framework',
 ];
@@ -129,6 +129,7 @@ test('framework tuning stays live across portable restore while each run keeps i
         'engine', 'src', 'games/ashenspire', 'content/source',
         'tools/game-config.mjs', 'tools/base-cards.mjs', 'tools/catalog-json.mjs',
         'tests/helpers/config-lifetime-probe.mjs', 'tests/fixtures/dev-profile-73ef.json.gz',
+        'tests/fixtures/config-lifetime-reaction-card.json',
     ]);
     const profileBuild = () => runOk(root, 'tools/game-config.mjs', 'build');
     const profileCheck = () => runOk(root, 'tools/game-config.mjs', 'check');

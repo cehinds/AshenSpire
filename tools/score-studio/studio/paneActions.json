@@ -6,6 +6,13 @@
     "undockGlyph": "⇱",
     "dockGlyph": "⇲"
   },
+  "modalHead": {
+    "$note": "The undocked editor's header: the pencil after the name renames, then Dock and Close icons on the right. Sizes are the --card-editor-icon-* CSS tokens.",
+    "titleBarClass": "card-editor-modal-titlebar",
+    "iconClass": "s-btn s-btn-sm card-editor-icon-button",
+    "renameGlyph": "✎",
+    "closeGlyph": "×"
+  },
   "viewToolbar": {
     "$note": "The slot under the header row that holds the Weights toolbar while the Weights view is shown.",
     "id": "customization-view-toolbar",
@@ -24,7 +31,8 @@
     "wrapClass": "pane-action-wrap",
     "litClass": "is-dirty",
     "labelKey": "editorDock.paneActions.label",
-    "menuCaret": "▾"
+    "menuCaret": "▾",
+    "shortcutClass": "pane-action-shortcut"
   },
   "actions": [
     {
@@ -138,10 +146,34 @@
         "enabledFact": "canReset"
       },
       {
+        "id": "rebalance",
+        "labelKey": "editorDock.paneActions.rebalance",
+        "action": "rebalance"
+      },
+      {
         "id": "viewJson",
         "labelKey": "editorDock.paneActions.viewJson",
         "action": "viewJson"
       }
     ]
+  },
+  "nameDialog": {
+    "$note": "The Save as name modal's markup names and its name length limit.",
+    "dialogTag": "dialog",
+    "dialogClass": "studio-modal",
+    "formTag": "form",
+    "headingTag": "h3",
+    "blockTag": "div",
+    "labelTag": "label",
+    "inputTag": "input",
+    "buttonTag": "button",
+    "noteClass": "studio-muted",
+    "labelClass": "pane-name-label",
+    "actionsClass": "modal-actions",
+    "buttonClass": "s-btn",
+    "primaryClass": "s-btn s-btn-primary",
+    "confirmValue": "confirm",
+    "cancelValue": "cancel",
+    "maxLength": 60
   }
 }

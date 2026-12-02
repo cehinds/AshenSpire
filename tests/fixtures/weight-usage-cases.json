@@ -6,7 +6,7 @@
       "name": "Alpha",
       "effects": [
         {
-          "op": "damage",
+          "op": "gainEnergy",
           "status": "burn"
         }
       ],
@@ -14,7 +14,7 @@
         "range:melee"
       ],
       "keywords": [
-        "exhaust"
+        "unplayable"
       ]
     },
     {
@@ -22,7 +22,7 @@
       "name": "Beta",
       "effects": [
         {
-          "op": "block"
+          "op": "addCard"
         },
         {
           "op": "newOp",
@@ -39,16 +39,13 @@
   ],
   "scoring": {
     "effects": {
-      "damage": {},
-      "block": {},
+      "gainEnergy": {},
+      "addCard": {},
       "unusedEffect": {}
     },
-    "statuses": {
-      "burn": {},
-      "stale": {}
-    },
+    "statuses": {},
     "keywords": {
-      "exhaust": {},
+      "unplayable": {},
       "stale": {}
     },
     "tags": {
@@ -59,15 +56,11 @@
     }
   },
   "used": {
-    "effects:damage": [
+    "effects:gainEnergy": [
       "Alpha"
     ],
     "effects:unusedEffect": [],
-    "statuses:burn": [
-      "Alpha"
-    ],
-    "statuses:stale": [],
-    "keywords:exhaust": [
+    "keywords:unplayable": [
       "Alpha"
     ],
     "keywords:stale": [],
@@ -85,6 +78,7 @@
       "newOp"
     ],
     "statuses": [
+      "burn",
       "newStatus"
     ],
     "keywords": [

@@ -22,11 +22,14 @@
     "dockEditor": "Dock editor"
   },
   "views": {
-    "$note": "The four views the pane can show.",
+    "$note": "The views the pane can show.",
     "properties": "Properties",
     "design": "Design",
     "weights": "Weights",
-    "decks": "Deck lists"
+    "decks": "Deck lists",
+    "icons": "Card icons",
+    "rules": "Game rules",
+    "play": "Play"
   },
   "scope": {
     "$note": "The line under the name saying what an edit in each view reaches.",
@@ -34,6 +37,9 @@
     "design": "Shared art layers · rules apply to every matching card",
     "weights": "Global scoring · changes rescore every card",
     "decks": "Deck membership · changes only the chosen deck",
+    "icons": "Card icons · one rail for every card face",
+    "rules": "Game rules and settings · every card and fight follows them",
+    "play": "Local build · play-test saved game changes live",
     "choose": "Choose a {noun} in the library to edit it."
   },
   "contextFields": {
@@ -41,6 +47,7 @@
     "design": "Art layers on this card",
     "weights": "Weights for this card",
     "decks": "Decks with this card",
+    "play": "Local game test view",
     "fallback": "Fields for this card"
   },
   "entity": {
@@ -62,7 +69,33 @@
     "saving": "Saving…",
     "saveTip": "Unsaved: this card's edits are only in the auto-saved draft. Save writes them to the game's card file.",
     "savedTip": "This card matches the game's card file.",
-    "failed": "Save failed: {message}"
+    "failed": "Save failed: {message}",
+    "menuTip": "More ways to save this card",
+    "menu": {
+      "$note": "The Save split button's menu. Save writes every edited card and file, as File > Save does, so there is no separate Save all.",
+      "save": "Save",
+      "saveOff": "Nothing to save: this card matches the game's card file",
+      "saveAs": "Save as…",
+      "toDeck": "Save to deck",
+      "noDeck": "No deck to add this card to",
+      "saveTemplate": "Save as template…",
+      "revert": "Revert to saved",
+      "revertOff": "Nothing to revert: this card matches its saved version, or was never saved",
+      "exportJson": "Export card JSON…",
+      "copyJson": "Copy card JSON",
+      "publish": "Publish…",
+      "publishSoon": "Publish to dev is coming",
+      "saveAsHeading": "Save {name} as a new card",
+      "saveAsNote": "A copy is saved under the new name and selected.",
+      "saveAsLabel": "Name",
+      "saveAsConfirm": "Save copy",
+      "saveAsCancel": "Cancel",
+      "revertHeading": "Revert {name} to its saved version?",
+      "revertNote": "Your unsaved edits to this card are discarded. Undo brings them back.",
+      "revertConfirm": "Revert",
+      "revertCancel": "Cancel",
+      "reverted": "Reverted {name} to its saved version."
+    }
   },
   "filterNote": {
     "$note": "The notice shown when the gallery filters hide the active card or item.",
@@ -127,6 +160,7 @@
     "removeFromDeck": "Remove from deck…",
     "rebalance": "Rebalance…",
     "editArt": "Edit card art",
+    "resetSectionOrder": "Reset section order",
     "viewJson": "View or edit JSON…",
     "exportJson": "Export card JSON",
     "exportJsonHint": "Download this card as an importable JSON file"
@@ -158,6 +192,7 @@
     "matchOne": "{count} match",
     "matchMany": "{count} matches",
     "searchPlaceholder": "Search {total} features",
+    "stanceTag": "{name} stance ({id})",
     "statusOption": "Status: {id}",
     "keywordOption": "Keyword: {id}",
     "effects": {
@@ -172,6 +207,7 @@
       "restoreStamina": "Restore SP",
       "restoreMana": "Restore MP",
       "applyReflect": "Reflect",
+      "gainCounterStacks": "Counter stacks",
       "removeStatus": "Cleanse Debuff",
       "moveEngagement": "Move Engagement",
       "pullEnemy": "Pull Enemy"
@@ -195,6 +231,8 @@
     "amountFormulaTip": "Formula-computed value",
     "gainBarrier": "Gain Bonus Poise (gainBarrier)",
     "gainBarrierAmountTip": "Bonus Poise stacks (+5 Poise per stack)",
+    "gainCounterStacks": "Gain Counter stacks",
+    "gainCounterStacksAmountTip": "Counter stacks gained when the card is played",
     "ownAmountTip": "The card's own number, before the hero's bonus",
     "keywordMultiplier": "×{multiplier}",
     "nextSpellCharge": "Next spell charge",
@@ -271,6 +309,7 @@
       "confirm": "Apply",
       "cancel": "Cancel"
     },
-    "applied": "Applied {template} to {name}."
+    "applied": "Applied {template} to {name}.",
+    "rebalance": "Rebalance power"
   }
 }

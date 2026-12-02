@@ -1,6 +1,10 @@
 // Gallery view chrome: the rank, type, class and rarity choices, and the gallery tabs.
 // It also keeps each gallery's scroll and redraws art after an art layer edit.
 import { RankName } from '../../../src/model/combatPower.js';
+import {
+    CARD_RARITIES,
+    CARD_TYPES,
+} from '../../../src/model/schemas.js';
 import { GalleryKind, PerGallery } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
 import { Capitalise, EscapeHtml } from './studioCore.js';
@@ -176,10 +180,16 @@ export function RefreshGalleryArtSoon()
     });
 }
 
-function distinctCardValues({ field, fallback })
+// The game's own list first, then any other value a loaded card holds, so an empty project
+// still offers every choice.
+function distinctCardValues({ field, fallback }, gameValues = [])
 {
     const values = state.cards.map(card => card[field] || fallback);
-    return [...new Set(values)].sort();
+    const others = [...new Set(values)].filter(value => !gameValues.includes(value)).sort();
+    return [
+        ...gameValues,
+        ...others,
+    ];
 }
 
 function cardClassChoices()
@@ -215,9 +225,9 @@ function selectById(id)
 // Type, class and rarity choices come from loaded cards and custom classes, so none match nothing.
 export function PopulateCardOptions()
 {
-    const types = distinctCardValues(CardOptionField.type);
+    const types = distinctCardValues(CardOptionField.type, CARD_TYPES);
     const classes = cardClassChoices();
-    const rarities = distinctCardValues(CardOptionField.rarity);
+    const rarities = distinctCardValues(CardOptionField.rarity, CARD_RARITIES);
     fillSelect(
         selectById(CardOptionSelectId.filterType),
         types,

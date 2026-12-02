@@ -38,7 +38,7 @@
   "listMarker": "[]",
   "pathSeparator": ".",
   "newEntries": {
-    "$note": "The entry a new weight starts as: no score change until its number is set, except tags, which are shown only while weighted, so they start at 1.",
+    "$note": "The entry a new weight starts as. Every one starts at 0 so scores do not change on add; a just-added tag stays listed until the next reload even at 0.",
     "effects": {
       "weight": 0,
       "per": 1
@@ -51,7 +51,7 @@
       "flat": 0
     },
     "tags": {
-      "weight": 1
+      "weight": 0
     }
   },
   "ui": {
@@ -65,5 +65,48 @@
     "listId": "weights-add-candidates",
     "addButtonClass": "s-btn s-btn-sm",
     "sentenceSelector": ".weight-sentence"
-  }
+  },
+  "engineReads": {
+    "$note": "Keys the scorer and the card generator read by name, so removing one breaks card scoring. engineReads lists them per group; engineGroups names groups whose every key is read, because the generator's rider pool offers any status. The test scans src/model for quoted keys and fails when this list falls behind. engineTagFields name the scoring.cardModel fields whose value is a tag the scorer reads by name.",
+    "effects": [
+      "damage",
+      "block",
+      "ward",
+      "poiseDamage",
+      "blockBreak",
+      "heal",
+      "loseHp",
+      "draw",
+      "restoreMana",
+      "restoreStamina",
+      "applyReflect",
+      "counterStack",
+      "moveEngagement",
+      "pullEnemy",
+      "removeStatus",
+      "discard"
+    ],
+    "keywords": [
+      "exhaust",
+      "wither",
+      "costGrowth",
+      "ethereal",
+      "retain",
+      "innate"
+    ]
+  },
+  "engineGroups": [
+    "statuses"
+  ],
+  "scannedModules": [
+    "src/model/combatPower.js",
+    "src/model/cardGenerator.js",
+    "src/model/cardPoolPlan.js"
+  ],
+  "tagGroup": "tags",
+  "engineTagFields": [
+    "areaTag",
+    "counterstrikeTag",
+    "honedTag"
+  ]
 }

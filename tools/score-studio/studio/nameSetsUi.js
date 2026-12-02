@@ -14,8 +14,12 @@ import {
     TurnOnAutoNames,
     ValidNameSets,
 } from '../nameSets.js';
+import { NamingConfigOfFile } from '../namingPoolEdits.js';
+import { scoring as shippedScoring } from '../../../src/content/generated/scoring.js';
 import { state, StudioUi } from './studioState.js';
-import { EscapeHtml } from './studioCore.js';
+import { Clone, EscapeHtml } from './studioCore.js';
+import { ApplyWeightEdit, ShownScoring } from './weightStaging.js';
+import { RenderWeights } from './weightsPanel.js';
 import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
@@ -212,7 +216,7 @@ function deleteNameSet(id)
 function downloadNameSet(set)
 {
     const json = JSON.stringify(
-        NameSetFile(set),
+        NameSetFile(set, ShownScoring().naming || shippedScoring.naming),
         null,
         JSON_INDENT,
     ) + '\n';
@@ -268,11 +272,29 @@ function openSaveNamesAsDialog()
     );
 }
 
+// A naming config in the file is staged like a Weights edit; Apply renames auto-named cards.
+function stageLoadedNaming(data)
+{
+    const naming = NamingConfigOfFile(data);
+    if (!naming)
+    {
+        return;
+    }
+    ApplyWeightEdit(() =>
+    {
+        state.scoring.naming = Clone(naming);
+    });
+    RenderWeights();
+}
+
 async function readNameSetsFile(file)
 {
     try
     {
-        return ParseNameSetFile(JSON.parse(await file.text()));
+        const data = JSON.parse(await file.text());
+        const sets = ParseNameSetFile(data);
+        stageLoadedNaming(data);
+        return sets;
     }
     catch (error)
     {

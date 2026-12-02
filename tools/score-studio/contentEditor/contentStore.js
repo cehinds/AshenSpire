@@ -113,6 +113,7 @@ export class ContentStore
         return {
             saved: files.filter((file, index) => results[index].saved).map((file) => file.path),
             refused: results.map((result) => result.refused).filter(Boolean),
+            rebuildErrors: results.map((result) => result.rebuildError).filter(Boolean),
         };
     }
 

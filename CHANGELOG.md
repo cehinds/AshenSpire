@@ -32,8 +32,29 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-02
+
+- **Score Studio publishes saved edits as a pull request to dev** ([#3229](https://github.com/cehinds/AshenSpire/pull/3229), `0.7.5.434`). File > Publish previews saved Studio changes grouped by kind, blocks unrelated dirty files, and opens a chore pull request targeting dev.
+
+## 2026-12-01
+
+- **Score Studio adds pane action strip, single-line undocked header, and split Save menu** ([#3230](https://github.com/cehinds/AshenSpire/pull/3230), `0.7.5.434`). Quick actions sit in the pane header with an icon undock toggle, Weights uses a compact toolbar, and Save opens a split menu.
+- **Score Studio decks work like the card gallery** ([#3228](https://github.com/cehinds/AshenSpire/pull/3228), `0.7.5.432`). Browse decks as tiles with cost curves, drag cards onto decks, reorder decks, edit checked rows together, see per-card appearances, and view deck rule warnings and stats.
+- **Card icons show once in priority order and can be edited in Score Studio** ([#3226](https://github.com/cehinds/AshenSpire/pull/3226), `0.7.5.430`). Card rails deduplicate shared shapes, order type before stance and status, and read their layout, colors, assignments and templates from Score Studio > Customize > Card icons.
+- **Score Studio edits stance rules offline and adds counter stacks** ([#3225](https://github.com/cehinds/AshenSpire/pull/3225), `0.7.5.428`). Stances come from one list in Game rules > Stance rules, counter search shows only counter features, and Game rules edits save offline.
+- **Score Studio Art layers shows and edits procedural card art sprites** ([#3227](https://github.com/cehinds/AshenSpire/pull/3227), `0.7.5.426`). Buff, debuff, status and element cue sprites appear as their own rows in Art layers so you can swap, hide or restack them per card.
+
 ## 2026-11-30
 
+- **Score Studio edits card art layers and art by tag** ([#3222](https://github.com/cehinds/AshenSpire/pull/3222), `0.7.5.423`). Swap, hide and restack a card's layers, give a tag its own art, and the game draws the same.
+- **Score Studio edits price, upgrades and card text the way the game shows them** ([#3221](https://github.com/cehinds/AshenSpire/pull/3221), `0.7.5.421`). Price is a Formula or Set choice, cards get a Card upgrade section, card text matches the face, and all-enemies damage is its own score part.
+- **Enemy intents use the stance triangle** ([#3218](https://github.com/cehinds/AshenSpire/pull/3218), `0.7.5.419`). Follow-ups, promoted moves and charging intents show the triangle stance and its Counter or Sweep mark, and hidden reads and predictions can show triangle words set in Score Studio.
+- **Score Studio has one menu bar for web and desktop** ([#3219](https://github.com/cehinds/AshenSpire/pull/3219), `0.7.5.417`). File, Edit, View, Deck, Cards, Tools, Window and Help work the same in the browser and the Windows app, with update progress and advanced settings.
+- **Score Studio checks pass again after Name words** ([#3220](https://github.com/cehinds/AshenSpire/pull/3220), `0.7.5.415`). The word-pool labels use full text keys and the new module is listed.
+- **Studio projects keep the newest save and track deck changes per project** ([#3213](https://github.com/cehinds/AshenSpire/pull/3213), `0.7.5.413`). A reload after Save always opens the saved work, and Save deck follows the open project's own saved decks.
+- **Tests that blocked the move to test pass again** ([#3215](https://github.com/cehinds/AshenSpire/pull/3215), `0.7.5.411`). Nine failing checks were fixed at their cause, and a test now uses its own reaction card instead of a Core card.
+- **Score Studio name words: word pools for card names** ([#3216](https://github.com/cehinds/AshenSpire/pull/3216), `0.7.5.409`). Weights > Naming lists each tag's words as chips you add, double-click to edit, or remove. A card picks one word per pool and keeps it; Auto-name again rerolls.
+- **Windows Score Studio saves again** ([#3212](https://github.com/cehinds/AshenSpire/pull/3212), `0.7.5.407`). Save and New project no longer fail with "Save must come from the local Score Studio" in the installed app.
 - **Core plays the stance triangle; old stances become tags** ([#3208](https://github.com/cehinds/AshenSpire/pull/3208), `0.7.5.405`). Attack beats smash, smash beats defend, defend beats attack, and skill is neutral. Counter, Sweep and Prepared ride on cards as tags, and Score Studio edits who beats whom and what each win gives.
 - **Merged work can move on to review again** ([#3210](https://github.com/cehinds/AshenSpire/pull/3210), `0.7.5.403`). The architecture check no longer mistakes a reaction-window name in the enemy reaction code for the browser.
 - **Score Studio projects, a Deck menu and Import / export** ([#3205](https://github.com/cehinds/AshenSpire/pull/3205), `0.7.5.401`). File has New, Open, Save and Save as project, and a Deck menu makes, opens and saves decks. Only the game project writes the game files.

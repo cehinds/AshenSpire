@@ -65,6 +65,8 @@ pierce,card,Pierce,9FC3E8,†,,,,,A precise physical form; presentation only.
 ranged,card,Ranged,7FA8C9,➶,,,,,Authored ranged presentation; no position system.
 precision,card,Precision,C9A227,◎,,,,,Deliberate aim and finesse; presentation only.
 guile,card,Guile,647B73,◇,,,,,"Preparation, misdirection, and stolen openings."
+smash,card,Smash,DB9871,⚒,,,,,Art tag: gives a card the smash art (a hammer). Presentation only; the maneuver still decides how it plays.
+sweep,card,Sweep,93C9BC,🌀,,,,,Art tag: gives a card the sweep art (a scythe). Presentation only; the maneuver still decides how it plays.
 venom,card,Venom,7FAF63,☠,,,,,Poisons that punish enemies over time.
 extractable,card,Extractable,C9A227,⚙,,,,,"A smith can lift this card out of the item that lends it, and seat it in another item's mount. Strikes and defends do not carry it today."
 bound,item,Bound,C9A227,⛓,,,,,Carries its own cards. They arrive with the piece and are named in equipmentGrants.csv.

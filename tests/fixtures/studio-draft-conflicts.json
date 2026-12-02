@@ -1,0 +1,10 @@
+{
+  "$note": "A drafted Game rules file is saved against the disk text it was taken from, so a file that changed since conflicts; other files keep the store's own base; a missing drafted file is skipped.",
+  "path": "games/ashenspire/bundles/core/bundle.json",
+  "otherPath": "content/source/statuses.json",
+  "draftText": "{\"v\":2}",
+  "baseTextOfDraft": "{\"v\":1}",
+  "storeBaseText": "{\"v\":9}",
+  "diskNow": "{\"v\":3}",
+  "diskThird": "{\"v\":4}"
+}

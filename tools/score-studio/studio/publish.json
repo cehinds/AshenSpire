@@ -1,0 +1,109 @@
+{
+  "$note": "Configuration for File > Publish to dev (tools/studio-publish.mjs and tools/score-studio/studio/publishUi.js). Every allowed Studio save prefix, branch prefix, endpoint path, tag name, text key, and modal class lives here.",
+  "endpoints": {
+    "$note": "Localhost --editor-write endpoints accepted by tools/serve.mjs.",
+    "primary": "/studio/publish",
+    "studioAlias": "/__studio/publish"
+  },
+  "branchPrefix": "chore/StudioPublish-",
+  "baseBranch": "dev",
+  "allowedTargets": [
+    "dev"
+  ],
+  "maxTitleLength": 120,
+  "allowedPrefixes": [
+    {
+      "$note": "Authored balance, scoring, mechanics, and text JSON/CSV source files.",
+      "prefix": "content/source/",
+      "group": "contentSource"
+    },
+    {
+      "$note": "Authored game packs such as core cards, starter decks, and card pools.",
+      "prefix": "games/ashenspire/packs/",
+      "group": "packs"
+    },
+    {
+      "$note": "Authored game bundles such as core stance rules.",
+      "prefix": "games/ashenspire/bundles/",
+      "group": "bundles"
+    },
+    {
+      "$note": "Engine module defaults and rule definitions.",
+      "prefix": "engine/modules/",
+      "group": "engineModules"
+    },
+    {
+      "$note": "Generated JS modules rebuilt by tools/content-build.mjs from content/source/.",
+      "prefix": "src/content/generated/",
+      "group": "generated"
+    }
+  ],
+  "tags": {
+    "$note": "HTML element tags and input types used by studio/publishUi.js.",
+    "dialog": "dialog",
+    "heading": "h3",
+    "groupHeading": "h4",
+    "div": "div",
+    "list": "ul",
+    "item": "li",
+    "label": "label",
+    "input": "input",
+    "select": "select",
+    "option": "option",
+    "button": "button",
+    "paragraph": "p",
+    "link": "a",
+    "textType": "text",
+    "buttonType": "button"
+  },
+  "textKeys": {
+    "$note": "StudioText keys under studioText/fileMenu.json for the Publish modal.",
+    "heading": "fileMenu.publish.heading",
+    "loading": "fileMenu.publish.loading",
+    "close": "fileMenu.publish.close",
+    "submit": "fileMenu.publish.submit",
+    "publishing": "fileMenu.publish.publishing",
+    "titleLabel": "fileMenu.publish.titleLabel",
+    "titlePlaceholder": "fileMenu.publish.titlePlaceholder",
+    "defaultTitle": "fileMenu.publish.defaultTitle",
+    "targetLabel": "fileMenu.publish.targetLabel",
+    "needTitle": "fileMenu.publish.needTitle",
+    "noChanges": "fileMenu.publish.noChanges",
+    "needsServer": "fileMenu.publish.needsServer",
+    "needsWrite": "fileMenu.publish.needsWrite",
+    "unrelated": "fileMenu.publish.unrelated",
+    "loadFailed": "fileMenu.publish.loadFailed",
+    "publishFailed": "fileMenu.publish.publishFailed",
+    "created": "fileMenu.publish.created",
+    "createdToast": "fileMenu.publish.createdToast",
+    "testNote": "fileMenu.publish.testNote",
+    "listSeparator": "fileMenu.publish.listSeparator",
+    "groupPrefix": "fileMenu.publish.groups."
+  },
+  "ui": {
+    "$note": "DOM ids, classes, and HTTP headers for the Publish modal (studio/publishUi.js).",
+    "dialogClass": "studio-dialog publish-dialog",
+    "bodyClass": "publish-dialog-body",
+    "groupClass": "publish-group",
+    "groupHeadingClass": "publish-group-heading",
+    "fileListClass": "publish-file-list",
+    "fieldClass": "publish-field",
+    "inputClass": "publish-title-input",
+    "actionsClass": "publish-dialog-actions",
+    "noticeClass": "publish-notice",
+    "errorClass": "publish-error",
+    "resultClass": "publish-result",
+    "linkClass": "publish-pr-link",
+    "buttonClass": "s-btn",
+    "primaryButtonClass": "s-btn s-btn-primary",
+    "titleInputId": "publish-pr-title",
+    "targetSelectId": "publish-pr-target",
+    "submitButtonId": "btn-publish-submit",
+    "closeButtonId": "btn-publish-close",
+    "linkTarget": "_blank",
+    "linkRel": "noopener noreferrer",
+    "contentTypeHeader": "Content-Type",
+    "jsonContentType": "application/json",
+    "postMethod": "POST"
+  }
+}

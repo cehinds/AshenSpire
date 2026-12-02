@@ -11,6 +11,7 @@ import {
     WithScoring,
 } from './weightStaging.js';
 import { RenderNamingLimitGroup } from './namingLimitGroup.js';
+import { RenderNamingPoolsGroup } from './namingPoolsGroup.js';
 import {
     AllWeightsFilter,
     FillCategoryFilter,
@@ -131,6 +132,7 @@ export function RenderWeights({ shifts = true } = {})
     if (categoryFilter === AllWeightsFilter || categoryFilter === NamingFilter)
     {
         RenderNamingLimitGroup(container, query);
+        RenderNamingPoolsGroup(container, query);
     }
     if (categoryFilter === AllWeightsFilter)
     {

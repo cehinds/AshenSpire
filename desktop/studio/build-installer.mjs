@@ -2,6 +2,7 @@
 // Builds the Score Studio installer; usage and layout are in desktop/studio/README.md.
 // Usage: build-installer.mjs --channel <id> [--out <dir>] [--stage-only] [--reuse-snapshot]
 
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import {
     copyFileSync,
@@ -400,6 +401,21 @@ function BuildSetup(version)
     copyFileSync(setup, fixed);
     const megabytes = (statSync(setup).size / BYTES_PER_MB).toFixed(1);
     console.log(`build-installer: wrote ${setup} (${megabytes} MB) and ${fixed}`);
+    RecordInstallerInManifest(fixed);
+}
+
+// The released manifest vouches for the installer, so the app can verify it before running it.
+function RecordInstallerInManifest(installerFile)
+{
+    const content = readFileSync(installerFile);
+    const manifestPath = join(OUT, CONFIG.assets.manifest);
+    const manifest = ReadJson(manifestPath);
+    manifest.installer = {
+        asset: CONFIG.assets.installer,
+        sha256: createHash('sha256').update(content).digest('hex'),
+        bytes: content.length,
+    };
+    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
 function Main()

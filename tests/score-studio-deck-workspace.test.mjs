@@ -105,7 +105,7 @@ test('the All list cannot be edited', () =>
   assert.equal(EnsureEditableDeck(freshState(), fixture.editable.allDeckId), null);
 });
 
-function workspaceFixture(dom)
+function workspaceFixture(dom, extra = {})
 {
   const { document: doc } = dom;
   doc.body.innerHTML = '<div id="tab-cards"><div class="cards-gallery-pane"></div></div>'
@@ -113,24 +113,25 @@ function workspaceFixture(dom)
   const state = freshState();
   const toasts = [];
   const opened = [];
+  const history = [];
   const workspace = initDeckWorkspace({
     document: doc,
     state,
-    pushHistory() {},
+    pushHistory: () => history.push(true),
     saveDraft() {},
     syncAllViews() {},
     toast: text => toasts.push(text),
     getView: () => 'decks',
     getGallery: () => 'cards',
     getPanelElement: () => doc.getElementById('panel'),
-    selectedCardIds: () => [],
+    selectedCardIds: () => extra.selectedCardIds || [],
     isDecksUnsaved: () => false,
     save() {},
     testDeck() {},
     activeDeckId: () => opened.at(-1) ?? 'custom.deck',
     openDeck: id => opened.push(id),
   });
-  return { state, workspace, toasts, opened };
+  return { state, workspace, toasts, opened, history };
 }
 
 test('a second edit of a built-in list lands in the copy already made', () => withKitDom(dom =>
@@ -146,3 +147,54 @@ test('a second edit of a built-in list lands in the copy already made', () => wi
     ['core.a', 'core.b'],
   );
 }));
+
+function createMockDataTransfer()
+{
+  const values = new Map();
+  return {
+    values,
+    transfer: {
+      effectAllowed: '',
+      dropEffect: '',
+      setData: (type, value) => values.set(type, value),
+      getData: type => values.get(type) || '',
+    },
+  };
+}
+
+test('dragging one of three selected cards adds all three in one history step', () =>
+  withKitDom(dom =>
+  {
+    const spec = fixture.multiDrag;
+    const {
+      state,
+      workspace,
+      toasts,
+      history,
+    } = workspaceFixture(dom, {
+      selectedCardIds: spec.selectedIds,
+    });
+    state.cards.push(...structuredClone(spec.extraCards));
+
+    const tile = dom.document.createElement('div');
+    workspace.decorateTile(tile, spec.draggedCard);
+
+    const { values, transfer } = createMockDataTransfer();
+    const dragStart = new dom.Event('dragstart', { cancelable: true });
+    dragStart.dataTransfer = transfer;
+    tile.dispatchEvent(dragStart);
+    assert.deepEqual(JSON.parse(values.get(spec.mimeType)), spec.selectedIds);
+
+    const deckRow = dom.document.querySelector(spec.targetDeckSelector);
+    const drop = new dom.Event('drop', {
+      cancelable: true,
+      bubbles: true,
+    });
+    drop.dataTransfer = transfer;
+    deckRow.dispatchEvent(drop);
+
+    const deck = state.customDecks.find(entry => entry.id === spec.targetDeckId);
+    assert.deepEqual(deck.cardIds, spec.expectedCardIds);
+    assert.equal(history.length, spec.expectedHistoryCount);
+    assert.ok(toasts.at(-1).includes(spec.expectedToastSubstring));
+  }));

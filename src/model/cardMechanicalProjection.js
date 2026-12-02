@@ -33,6 +33,8 @@ const transient = new Set([
   '_autoName',
   '_autoNameCore',
   '_autoNameBudget',
+  '_nameRoll',
+  '_upgradeEdited',
 ]);
 // Neutral-face inputs only; piles, enemy state and stance receipts never change the baseline.
 const contextFields = [

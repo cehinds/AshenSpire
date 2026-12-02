@@ -1,0 +1,30 @@
+{
+  "$note": "Words of the card Properties Art layers section, the Change art button and its right-click menu.",
+  "heading": "Art layers",
+  "reset": "Reset to default layers",
+  "changeArt": "Change art",
+  "changeArtTip": "Pick this card's art layers",
+  "empty": "This card has no layered art.",
+  "defaultOption": "Default",
+  "gripTip": "Drag to restack, or Alt+Up and Alt+Down. Changes only this card.",
+  "gripFixedTip": "The background stays at the bottom.",
+  "visibleTip": "Show this layer on this card",
+  "lockedTip": "The background is always shown.",
+  "layerNames": {
+    "$note": "Names of the layers in content/source/balanceCardArt.json.",
+    "background": "Background",
+    "backEffect": "Back effect",
+    "object": "Object",
+    "secondaryObject": "Second object",
+    "foreground": "Foreground effect"
+  },
+  "proceduralNames": {
+    "$note": "Labels for procedural sprite rows not listed in balanceCardArt.json layers.",
+    "elementCue": "Element cue",
+    "modifierChevrons": "Modifier arrows",
+    "modifierAura": "Modifier aura",
+    "modifierObject": "Modifier object",
+    "statusGlow": "Status glow",
+    "statusMark": "Status mark"
+  }
+}

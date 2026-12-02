@@ -9,9 +9,9 @@
     "cost": "Cost"
   },
   "$note": {
-    "chargedCostField": "The card field the game charges for each resource (sp is Stamina).",
+    "chargedCostField.{resource}": "The card field the game charges for each resource (sp is Stamina).",
     "fallbackCostField": "The card field charged when a card lacks the charged field.",
     "actionCostField": "The field the action-cost formula and ability grades use.",
-    "costFields": "Every Stamina cost field and its Studio name; Studio writes all of them."
+    "costFields.{field}": "Every Stamina cost field and its Studio name; Studio writes all of them."
   }
 }
