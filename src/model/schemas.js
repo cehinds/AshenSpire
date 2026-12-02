@@ -973,7 +973,19 @@ export const SCHEMAS = Object.freeze({
       })
     ),
     // Per-card art: layers.assets swaps a layer's asset, layers.hidden hides layers, layers.order stacks them bottom to top (ui/cardArtOverrides.js).
-    art: opt(obj({ variant: opt(int), layers: opt(obj({ assets: opt(mapOf(str)), hidden: opt(arr(str)), order: opt(arr(str)) })) })),
+    art: opt(obj({
+      variant: opt(int),
+      trim: opt(union(str, nul)),
+      layout: opt(mapOf(mapOf(any))),
+      layers: opt(obj({
+        assets: opt(mapOf(str)),
+        hidden: opt(arr(str)),
+        order: opt(arr(str)),
+        added: opt(mapOf(str)),
+        locked: opt(mapOf(int)),
+        transforms: opt(mapOf(mapOf(any))),
+      })),
+    })),
     icon: opt(str),
     flavor: opt(str),
     script: opt(ref('scripts')),
