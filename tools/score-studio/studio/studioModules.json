@@ -1,5 +1,5 @@
 {
-  "$note": "Score Studio modules, one concern each, in boot wiring order. Boot imports every enabled module (path is relative to this file), then wires each module marked wiredByBoot, in this order, by calling its Wire() export; a module wired by another (poolGenerator by nameSetsUi) is not marked. enabled: false skips its Wire() (callers still import its functions statically). Every module under studio/ except this loader is listed, wired or not, so the source-contract test reads it.",
+  "$note": "Score Studio modules in boot wiring order; every module under studio/ is listed here.",
   "modules": [
     {
       "id": "kitDom",
@@ -296,6 +296,12 @@
       "path": "./cardEdit.js",
       "enabled": true,
       "$note": "Edits to the selected card: one Undo step per typing burst, live number edits rescored in place, Auto text and MutateSelectedCard. No listeners; cardInspectorEdits and cardFeatureEdits wire the inspector controls."
+    },
+    {
+      "id": "deckCardEdits",
+      "path": "./deckCardEdits.js",
+      "enabled": true,
+      "$note": "Edits to the cards checked in the Decks pane: Cost -1 and +1 and Set rarity, one Undo step each. No listeners."
     },
     {
       "id": "featureDefaults",
@@ -618,6 +624,19 @@
       "path": "./studioUis.js",
       "enabled": true,
       "$note": "Starts the tool UIs at boot (File > Save, tools dialogs, subclass lists, card selection, deck lists, the dock, templates) with the studio functions each calls. No Wire(); boot starts them after wiring."
+    },
+    {
+      "id": "cardAppearancesModel",
+      "path": "./cardAppearancesModel.js",
+      "enabled": true,
+      "$note": "Pure queries and edits for per-card appearances in custom decks, starterDeck.json, and cardPools.json."
+    },
+    {
+      "id": "cardAppearances",
+      "path": "./cardAppearances.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Renders and edits the card inspector's Where it appears section."
     },
     {
       "id": "playView",

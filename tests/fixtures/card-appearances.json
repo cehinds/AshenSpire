@@ -1,0 +1,87 @@
+{
+  "$note": "Synthetic decks, starter decks, and card pools for tests/card-appearances.test.mjs.",
+  "cardId": "test.blade",
+  "otherCardId": "test.shield",
+  "customDecks": [
+    {
+      "id": "deck.alpha",
+      "name": "Alpha",
+      "cardIds": [
+        "test.blade",
+        "test.shield"
+      ],
+      "copies": {
+        "test.blade": 2
+      }
+    },
+    {
+      "id": "deck.beta",
+      "name": "Beta",
+      "cardIds": [
+        "test.shield"
+      ]
+    }
+  ],
+  "starterDeck": {
+    "shared": [
+      {
+        "card": "test.blade",
+        "copies": 3
+      }
+    ],
+    "classSpecials": {
+      "reaver": "test.blade"
+    },
+    "classDecks": {
+      "reaver": [
+        {
+          "card": "test.blade",
+          "copies": 2
+        }
+      ],
+      "rogue": [
+        {
+          "card": "test.shield",
+          "copies": 4
+        }
+      ]
+    }
+  },
+  "cardPools": {
+    "strike": {
+      "slot": "mainHand",
+      "byTag": {
+        "default": "test.blade"
+      },
+      "byClass": {}
+    },
+    "special": {
+      "slot": "mainHand",
+      "byTag": {},
+      "byClass": {
+        "class.reaver": {
+          "default": "test.blade"
+        }
+      }
+    },
+    "defend": {
+      "slot": "offHand",
+      "byTag": {
+        "default": "test.shield"
+      },
+      "byClass": {}
+    }
+  },
+  "targets": {
+    "shared": "shared",
+    "reaver": "reaver",
+    "rogue": "rogue",
+    "defendPool": "defend",
+    "strikePool": "strike",
+    "specialPool": "special",
+    "byTag": "byTag",
+    "byClass": "byClass",
+    "defaultTag": "default",
+    "reaverClassKey": "class.reaver"
+  }
+}

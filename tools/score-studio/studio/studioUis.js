@@ -38,6 +38,10 @@ import {
 } from './views.js';
 import { AutoNameSelectedCards } from './naming.js';
 import {
+    AdjustStaminaCost,
+    SetCardsRarity,
+} from './deckCardEdits.js';
+import {
     CardMenuActions,
     TemplateCardProblem,
 } from './cardJsonDialog.js';
@@ -349,6 +353,9 @@ function initDeckLists()
             ScoreCardEntry(card),
         ),
         mutateDeck: (deckId, change) => StudioUi.deckWorkspaceUi.mutateDeck(deckId, change),
+        adjustCost: AdjustStaminaCost,
+        setRarity: SetCardsRarity,
+        applyAutoNames: AutoNameSelectedCards,
         hostEntity: hostCardBlock,
         getContext: () => StudioUi.activeGallery,
         selectedItemKeys: () => state.selectedItemKey
