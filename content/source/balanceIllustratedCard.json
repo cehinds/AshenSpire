@@ -84,10 +84,10 @@
         "Arcane"
       ],
       "motif": "runes",
-      "finish": "sepia(0.8) saturate(2.3) hue-rotate(215deg) brightness(1.16)",
-      "metal": "#dcc7ff",
-      "shadow": "#302043",
-      "enamel": "#9b64f3"
+      "finish": "saturate(0.58) sepia(0.35) hue-rotate(210deg) brightness(0.88) contrast(1.13)",
+      "metal": "#b9abc9",
+      "shadow": "#302d3a",
+      "enamel": "#9166bd"
     },
     "divine": {
       "name": "Sunburst",
@@ -95,10 +95,10 @@
         "Divine"
       ],
       "motif": "sunburst",
-      "finish": "saturate(0.84) brightness(1.27)",
-      "metal": "#fff0bd",
-      "shadow": "#765025",
-      "enamel": "#f5bb4d"
+      "finish": "saturate(0.66) brightness(0.92) contrast(1.12)",
+      "metal": "#c7a25f",
+      "shadow": "#443220",
+      "enamel": "#e0ad4c"
     },
     "nature": {
       "name": "Briarleaf",
@@ -106,10 +106,10 @@
         "Nature"
       ],
       "motif": "leaves",
-      "finish": "sepia(0.8) saturate(1.8) hue-rotate(68deg) brightness(1.05)",
-      "metal": "#bfedaf",
-      "shadow": "#193d2c",
-      "enamel": "#4aa777"
+      "finish": "sepia(0.45) saturate(0.85) hue-rotate(56deg) brightness(0.86) contrast(1.1)",
+      "metal": "#779480",
+      "shadow": "#24392f",
+      "enamel": "#468c63"
     },
     "necrotic": {
       "name": "Gravebarb",
@@ -117,10 +117,10 @@
         "Necrotic"
       ],
       "motif": "barbs",
-      "finish": "sepia(0.72) saturate(1.05) hue-rotate(244deg) brightness(0.92)",
-      "metal": "#d7d4ae",
-      "shadow": "#35273d",
-      "enamel": "#93945d"
+      "finish": "sepia(0.58) saturate(0.58) hue-rotate(256deg) brightness(0.78) contrast(1.14)",
+      "metal": "#8d7b8b",
+      "shadow": "#302534",
+      "enamel": "#936899"
     },
     "martial": {
       "name": "Ironbound",
@@ -128,10 +128,129 @@
         "Martial"
       ],
       "motif": "plates",
-      "finish": "saturate(0.18) brightness(1.04) contrast(1.14)",
-      "metal": "#d8e4ed",
-      "shadow": "#2c333e",
-      "enamel": "#a55742"
+      "finish": "saturate(0.12) brightness(0.88) contrast(1.12)",
+      "metal": "#969da8",
+      "shadow": "#30343b",
+      "enamel": "#855c48"
+    },
+    "fire": {
+      "name": "Ember Copper",
+      "tags": [
+        "Fire",
+        "Burn"
+      ],
+      "motif": "barbs",
+      "finish": "sepia(0.86) saturate(1.55) hue-rotate(335deg) brightness(0.88) contrast(1.13)",
+      "metal": "#cc845d",
+      "shadow": "#592e22",
+      "enamel": "#e76e2f"
+    },
+    "blood": {
+      "name": "Crimson Steel",
+      "tags": [
+        "Blood",
+        "Bleed"
+      ],
+      "motif": "barbs",
+      "finish": "sepia(0.83) saturate(2.3) hue-rotate(304deg) brightness(0.76) contrast(1.14)",
+      "metal": "#b05f67",
+      "shadow": "#461f2b",
+      "enamel": "#aa263e"
+    },
+    "frost": {
+      "name": "Rime Silver",
+      "tags": [
+        "Frost",
+        "Cold"
+      ],
+      "motif": "runes",
+      "finish": "sepia(0.6) saturate(0.65) hue-rotate(140deg) brightness(1.04) contrast(1.07)",
+      "metal": "#b7cfdb",
+      "shadow": "#415a6c",
+      "enamel": "#a2d7e8"
+    },
+    "lightning": {
+      "name": "Storm Cobalt",
+      "tags": [
+        "Lightning",
+        "Shock"
+      ],
+      "motif": "runes",
+      "finish": "sepia(0.78) saturate(1.62) hue-rotate(172deg) brightness(0.88) contrast(1.12)",
+      "metal": "#728bb9",
+      "shadow": "#263653",
+      "enamel": "#4b74c5"
+    },
+    "poison": {
+      "name": "Viper Brass",
+      "tags": [
+        "Poison",
+        "Venom"
+      ],
+      "motif": "leaves",
+      "finish": "sepia(0.76) saturate(1.35) hue-rotate(27deg) brightness(0.89) contrast(1.15)",
+      "metal": "#a3a265",
+      "shadow": "#444926",
+      "enamel": "#9ca842"
+    },
+    "psychic": {
+      "name": "Mirage Rose Gold",
+      "tags": [
+        "Psychic",
+        "Illusion"
+      ],
+      "motif": "sunburst",
+      "finish": "sepia(0.78) saturate(0.96) hue-rotate(294deg) brightness(1.01) contrast(1.08)",
+      "metal": "#c99e9d",
+      "shadow": "#594143",
+      "enamel": "#ca7894"
+    },
+    "shadow": {
+      "name": "Umbral Blacksteel",
+      "tags": [
+        "Shadow",
+        "Concealed"
+      ],
+      "motif": "plates",
+      "finish": "saturate(0.14) brightness(0.62) contrast(1.14)",
+      "metal": "#636574",
+      "shadow": "#24252e",
+      "enamel": "#50536b"
+    },
+    "radiant": {
+      "name": "Pearl Silver",
+      "tags": [
+        "Radiant",
+        "Cleanse"
+      ],
+      "motif": "sunburst",
+      "finish": "saturate(0.18) sepia(0.22) brightness(1.14) contrast(1.04)",
+      "metal": "#d5cdbc",
+      "shadow": "#655f5a",
+      "enamel": "#ded9cc"
+    },
+    "tide": {
+      "name": "Tideworn Verdigris",
+      "tags": [
+        "Tide Sigil"
+      ],
+      "motif": "leaves",
+      "finish": "sepia(0.7) saturate(1.4) hue-rotate(112deg) brightness(0.90) contrast(1.11)",
+      "metal": "#689f9b",
+      "shadow": "#28444b",
+      "enamel": "#2e9d9c"
+    },
+    "earth": {
+      "name": "Bedrock Bronze",
+      "tags": [
+        "Earth",
+        "Grounded"
+      ],
+      "motif": "plates",
+      "finish": "sepia(0.75) saturate(1.12) hue-rotate(348deg) brightness(0.77) contrast(1.13)",
+      "metal": "#a88960",
+      "shadow": "#463526",
+      "enamel": "#866744"
     }
   }
 }

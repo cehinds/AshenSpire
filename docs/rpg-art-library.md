@@ -30,11 +30,35 @@ The library contains 60 editable compositions made from transparent game artwork
 - In Score Studio, open **Cards → Design**, select an artwork row and choose an entry under **Icons**, **Supporting layers** or **Effects**. Individual cutouts are also available. Use **File → Save** to persist per-card artwork and trim choices.
 - To reuse an overlay across cards, open **Art & Layers**, select **Cards**, add a layer and set its match to a tag, applied status, card type or all cards. Choose an asset, position, scale, opacity and blend. **Save Layers to Repo** rebuilds the game’s global rules. Simple artwork paints matching overlays in order of increasing z-index. The shipped rule list starts empty. The existing global card modes both stack matched overlays.
 - Edit a recipe in the content editor’s **Card art library** section. A composition can use a back, focal and front cutout. Its tags describe its subject for the editor. A card gets the composition when an art row, status treatment or global rule selects it.
-- **Cards → Design → Card trim** offers five frames: Runesilver (Arcane), Sunburst (Divine), Briarleaf (Nature), Gravebarb (Necrotic) and Ironbound (Martial). Select the default option to clear an assigned trim. The theme tags label each catalog entry. Existing cards retain their usual frame until a trim is selected. Edit the definitions under **Card trim designs**.
+- In **Cards → Design → Card trim**, choose a finish by name and theme. Use **File → Save** to keep it on that card, or select **Original frame** to clear it. The tags describe each finish for manual selection.
+
+## Metallic card trims
+
+All fifteen finishes have a beveled rim, raised ornament and cut jewel. The upper-left opening leaves space for the cost ribbon.
+
+| Trim | Finish | Associated tags |
+| --- | --- | --- |
+| Runesilver | Lavender silver | Arcane |
+| Sunburst | Antique gold | Divine |
+| Briarleaf | Moss green | Nature |
+| Gravebarb | Smoked violet | Necrotic |
+| Ironbound | Gunmetal | Martial |
+| Ember Copper | Warm copper | Fire, Burn |
+| Crimson Steel | Crimson steel | Blood, Bleed |
+| Rime Silver | Icy silver | Frost, Cold |
+| Storm Cobalt | Cobalt blue | Lightning, Shock |
+| Viper Brass | Yellow-green brass | Poison, Venom |
+| Mirage Rose Gold | Rose gold | Psychic, Illusion |
+| Umbral Blacksteel | Blackened steel | Shadow, Concealed |
+| Pearl Silver | Pearl silver | Radiant, Cleanse |
+| Tideworn Verdigris | Teal patina | Tide Sigil |
+| Bedrock Bronze | Earthen bronze | Earth, Grounded |
+
+To change a finish for every card that uses it, open **Rules → Card trim designs**, edit the catalog entry and select **Save**. The card stores the trim ID, so updated colors also appear on cards that already use it.
 
 [Icon sheet](qa/rpg-art-library/icon-sheet.png) · [Layer sheet](qa/rpg-art-library/layer-sheet.png) · [Effect sheet](qa/rpg-art-library/effect-sheet.png)
 
-[Desktop trim sheet](qa/rpg-art-library/desktop-trims.png) | [Phone trim sheet](qa/rpg-art-library/phone-trims.png) | [Saved Studio trim](qa/rpg-art-library/studio-trim-reloaded.png)
+[Fifteen trims on desktop](qa/rpg-art-library/metal-trims-desktop.webp) · [Fifteen trims on phone](qa/rpg-art-library/metal-trims-phone.webp) · [Before and after, with enlarged corners](qa/rpg-art-library/metal-trims-comparison.webp) · [Saved Studio trim catalog](qa/rpg-art-library/metal-trims-saved.webp)
 
 [Desktop Design panel](qa/rpg-art-library/studio-design.webp) | [Mobile Design panel](qa/rpg-art-library/studio-design-mobile.webp) | [Global layer selector](qa/rpg-art-library/studio-global.webp)
 

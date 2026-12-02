@@ -55,7 +55,7 @@ export function CardTrimFor(def, registries)
     {
         return null;
     }
-    return { id, ...catalog[id] };
+    return { ...catalog[id], id };
 }
 
 export function CardTrimFinish(trim)
@@ -68,13 +68,13 @@ export function CardTrimFinish(trim)
     return `;--card-trim-finish:${esc(filter)}`;
 }
 
-export function CardTrimHtml(trim, plane)
+// The cost ribbon occupies the unfinished upper-left length of the bezel.
+const bezel = 'M81 12H283L289 8H325L349 32V223L352 229V448L349 454V508'
+    + 'L329 530H285L279 527H81L75 530H31L11 508V454L8 448V229L11 223V98';
+
+function ornaments(drawing)
 {
-    if (!trim)
-    {
-        return '';
-    }
-    const { corner, edge, crest, jewel } = engravings[trim.motif];
+    const { corner, edge, crest } = drawing;
     const path = (drawing, transform) => `<path transform="${transform}" d="${drawing}"/>`;
     const corners = [
         'translate(316 25)',
@@ -88,14 +88,86 @@ export function CardTrimHtml(trim, plane)
         'translate(20 378) scale(-1 1)',
     ].map((transform) => path(edge, transform)).join('');
     const crowns = path(crest, 'translate(180 25)') + path(crest, 'translate(180 517) scale(1 -1)');
-    const jewels = path(jewel, 'translate(180 25)') + path(jewel, 'translate(180 517) scale(1 -1)');
-    const lines = corners + rails + crowns;
+    return corners + rails + crowns;
+}
+
+function metalGradient(metal, shadow)
+{
+    const stops = [
+        ['0%', metal],
+        ['14%', '#f2eee7'],
+        ['23%', metal],
+        ['36%', shadow],
+        ['43%', metal],
+        ['47%', '#fbf6e9'],
+        ['52%', metal],
+        ['69%', shadow],
+        ['79%', metal],
+        ['86%', '#e4e6df'],
+        ['92%', metal],
+        ['100%', shadow],
+    ];
+    const bands = stops.map(([at, tint]) => `<stop offset="${at}" stop-color="${tint}"/>`);
+    return '<linearGradient id="alloy" gradientUnits="userSpaceOnUse"'
+        + ' x1="18" y1="55" x2="320" y2="484">' + bands.join('') + '</linearGradient>'
+        + '<linearGradient id="chasing" href="#alloy" x1="-14" y1="-24" x2="18" y2="28"/>';
+}
+
+function bezelSurface(shadow)
+{
+    return `<use href="#rim" transform="translate(0 1.2)" stroke="${shadow}" stroke-width="8.4"/>`
+        + '<use href="#rim" stroke="#211c1a" stroke-width="7.2"/>'
+        + '<use href="#rim" stroke="url(#alloy)" stroke-width="5.6"/>'
+        + '<use href="#rim" transform="translate(1.7 1.7)" stroke="#171519"'
+        + ' stroke-opacity=".78" stroke-width="1.25"/>'
+        + '<use href="#rim" transform="translate(-1.7 -1.7)" stroke="url(#alloy)"'
+        + ' stroke-width="1.25"/>'
+        + '<path d="M85 9.8H126M216 9.8H249M288 6H305M350 94V113M353 301V341'
+        + 'M9 126V155M6.3 298V322M10 506L24 521M108 525H143M239 525H258"'
+        + ' stroke="#fffaf0" stroke-opacity=".73" stroke-width="1.15"/>';
+}
+
+function insetJewel(drawing, enamel, metal)
+{
+    return `<path d="${drawing}" fill="${enamel}" stroke="#201c21" stroke-width="3.8"/>`
+        + `<path d="${drawing}" fill="${enamel}" stroke="${metal}" stroke-width="1.7"/>`
+        + '<g clip-path="url(#gem-cut)">'
+        + '<path d="M-10-8 2-7-2 1-8 4Z" fill="#fffcf1" opacity=".65"/>'
+        + '<path d="M2-7 9-3-2 1Z" fill="#fff" opacity=".24"/>'
+        + '<path d="M-2 1 9-3 4 8-3 9Z" fill="#161222" opacity=".5"/></g>';
+}
+
+function materialImage(trim)
+{
+    const drawing = engravings[trim.motif];
+    const metal = color(trim.metal);
+    const shadow = color(trim.shadow);
+    const enamel = color(trim.enamel);
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="360" height="540"'
+        + ' viewBox="0 0 360 540" fill="none" stroke-linecap="round" stroke-linejoin="round">'
+        + `<defs>${metalGradient(metal, shadow)}<path id="rim" d="${bezel}"/>`
+        + `<g id="work">${ornaments(drawing)}</g>`
+        + `<clipPath id="gem-cut"><path d="${drawing.jewel}"/></clipPath>`
+        + `<g id="gem">${insetJewel(drawing.jewel, enamel, metal)}</g></defs>`
+        + bezelSurface(shadow)
+        + `<use href="#work" transform="translate(.6 1)" stroke="${shadow}" stroke-width="5.4"/>`
+        + '<use href="#work" stroke="url(#chasing)" stroke-width="3.5"/>'
+        + '<use href="#work" transform="translate(-.55 -.75)" stroke="#fff8e8"'
+        + ' stroke-opacity=".46" stroke-width=".85"/>'
+        + '<use href="#gem" transform="translate(180 25)"/>'
+        + '<use href="#gem" transform="translate(180 517)"/></svg>';
+    // A private SVG document keeps paint references independent of the page's base URL.
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+
+export function CardTrimHtml(trim, plane)
+{
+    if (!trim)
+    {
+        return '';
+    }
     return `<div class="ic-plane card-trim-engraving" data-card-layer="${plane}"`
         + ` data-trim-motif="${esc(trim.motif)}" style="z-index:${plane}">`
-        + '<svg viewBox="0 0 360 540" preserveAspectRatio="none" aria-hidden="true"'
-        + ' focusable="false" fill="none" stroke-linecap="round" stroke-linejoin="round">'
-        + `<g stroke="${color(trim.shadow)}" stroke-width="4.5">${lines}</g>`
-        + `<g stroke="${color(trim.metal)}" stroke-width="1.8">${lines}</g>`
-        + `<g fill="${color(trim.enamel)}" stroke="${color(trim.metal)}" stroke-width="1.3">`
-        + `${jewels}</g></svg></div>`;
+        + `<img class="card-trim-metal" src="${materialImage(trim)}" alt=""`
+        + ' aria-hidden="true" draggable="false"/></div>';
 }
