@@ -52,8 +52,12 @@ export function RenderComponentHost(container, def, services)
     {
         if (container.isConnected)
         {
-            RenderComponentHost(container, def, services);
-            services.refreshFace();
+            const current = services.currentCard();
+            if (current)
+            {
+                RenderComponentHost(container, current, services);
+                services.refreshFace();
+            }
         }
     });
     if (scope === 'rules')

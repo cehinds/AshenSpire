@@ -43,3 +43,24 @@ test('shared layers join the local stack and local edits do not change shared ru
     assert.deepEqual(rules, beforeRules);
     assert.equal(PinnedStack(['new', ...ordered.map(sprite => sprite.id)], card.art.layers.locked)[0], component);
 });
+import { resolveGameProfile } from '../src/model/gameProfile.js';
+import { EditableCardSprites } from '../src/ui/cardArtOverrides.js';
+
+test('the real Health preset survives the Arcane Ward projection and stack inventory', () =>
+{
+    const card = structuredClone(resolveGameProfile('core').content.cards.find(row => row.id === 'core.arcaneWard'));
+    card.art = { layers: {
+        added: { 'design-layer-1': 'icon.health' },
+        order: ['status-ward-back-aura', 'object', 'status-ward-front', 'design-layer-1', 'element-cue'],
+        locked: { 'element-cue': 0 },
+    } };
+    const registry = { balance, cardArtLayers: { layers: [] } };
+    const art = proceduralDefinitionArt(card, { registries: registry });
+    const layer = art.componentArt.sprites.find(sprite => sprite.id === 'design-layer-1');
+    assert.equal(layer.assetId, 'icon.health');
+    assert.equal(layer.parts.length, 3);
+    assert.match(cardArtLayersHtml(art), /data-art-layer="design-layer-1"/);
+    const base = proceduralDefinitionArt({ ...card, art: undefined }, { registries: registry });
+    const inventory = EditableCardSprites(base.componentArt.sprites, card.art.layers.added, registry);
+    assert.ok(inventory.some(sprite => sprite.id === 'design-layer-1'));
+});

@@ -78,6 +78,7 @@ export function RenderDesignWorkbench(def = SelectedCardDef())
     }
     return RenderComponentHost(host, def, {
         registries: studioRegistries,
+        currentCard: SelectedCardDef,
         slots: DesignComponentSlots,
         thisCard,
         apply,
