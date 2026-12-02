@@ -74,13 +74,13 @@
       "path": "./costRulesSync.js",
       "enabled": true,
       "wiredByBoot": true,
-      "$note": "Keeps the Weights draft's cost switches (enabled, per) equal to Game rules › Costs. Wire() listens for the Game content editor saving the scoring file."
+      "$note": "Syncs Weights cost switches (enabled, per) from Game rules › Costs saves."
     },
     {
       "id": "scoringFileEvent",
       "path": "./scoringFileEvent.js",
       "enabled": true,
-      "$note": "The scoring file's path and the name of the event the Game content editor raises when it saves it."
+      "$note": "Shared scoring file path and save event raised by Game rules."
     },
     {
       "id": "draft",

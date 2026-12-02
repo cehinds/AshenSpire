@@ -181,7 +181,7 @@
       "max": 48
     },
     "tools/score-studio/studio/costRulesSync.js": {
-      "max": 3
+      "max": 0
     },
     "tools/score-studio/studio/deckCardEdits.js": {
       "max": 0
@@ -328,7 +328,7 @@
       "max": 0
     },
     "tools/score-studio/studio/scoringFileEvent.js": {
-      "max": 2
+      "max": 0
     },
     "tools/score-studio/studio/scoringPersistence.js": {
       "max": 59

@@ -348,7 +348,7 @@ function costScoreRows(def)
             part: CostPart.sp,
             count: StaminaCostOf(def) ?? 0,
             unitWeight: costs?.sp?.weight,
-            per: 1,
+            per: costs?.sp?.per ?? 1,
             sign: 1,
         },
         {
@@ -356,7 +356,7 @@ function costScoreRows(def)
             part: CostPart.mp,
             count: def.manaCost ?? 0,
             unitWeight: costs?.mp?.weight,
-            per: 1,
+            per: costs?.mp?.per ?? 1,
             sign: 1,
         },
         {

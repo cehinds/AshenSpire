@@ -1,7 +1,13 @@
-// The Game content Costs section lists each cost and edits its enabled switch and per.
+// The Game rules Costs section lists each cost and edits its enabled switch and per.
 // Saves go to a temp copy; only the edited value may change in scoring.json.
 import assert from 'node:assert/strict';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import {
+    copyFileSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    rmSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -51,7 +57,11 @@ function tempApi(root)
 {
     return {
         ReadFile: async () => readAt(root),
-        SaveFile: async (path, text, baseText) =>
+        SaveFile: async (
+            path,
+            text,
+            baseText,
+        ) =>
         {
             const response = FakeResponse();
             const body = {
@@ -59,11 +69,19 @@ function tempApi(root)
                 text,
                 baseHash: TextHash(baseText),
             };
-            await HandleContentRequest(StudioPut(body), response, {
-                root,
-                editorWrite: true,
-            });
-            assert.equal(response.status, CONTENT_STATUS.ok, response.body?.error);
+            await HandleContentRequest(
+                StudioPut(body),
+                response,
+                {
+                    root,
+                    editorWrite: true,
+                },
+            );
+            assert.equal(
+                response.status,
+                CONTENT_STATUS.ok,
+                response.body?.error,
+            );
             return response.body;
         },
     };
@@ -71,17 +89,29 @@ function tempApi(root)
 
 async function openSection(root)
 {
-    const store = new ContentStore(tempApi(root), INDENT, () =>
-    {});
+    const store = new ContentStore(
+        tempApi(root),
+        INDENT,
+        () =>
+        {},
+    );
     await store.Load(FIXTURE.file);
-    const entries = await LoadEntries(SECTION, EDITOR_CONFIG.fieldSets, store);
+    const entries = await LoadEntries(
+        SECTION,
+        EDITOR_CONFIG.fieldSets,
+        store,
+    );
     return {
         store,
         entries,
     };
 }
 
-function applyEdit(store, entry, edit)
+function applyEdit(
+    store,
+    entry,
+    edit,
+)
 {
     const field = SECTION.fields.find((candidate) => candidate.path === edit.path);
     assert.ok(field, edit.path);
@@ -91,7 +121,11 @@ function applyEdit(store, entry, edit)
         AfterChange: () =>
         {},
     };
-    ContentSection.prototype.ApplyField.call(section, field, edit.value);
+    ContentSection.prototype.ApplyField.call(
+        section,
+        field,
+        edit.value,
+    );
 }
 
 test('the Costs section lists every cost in scoring.json', async () =>
@@ -113,12 +147,20 @@ test('each Costs edit saves only its own value', async () =>
         const before = JSON.parse(readAt(root));
         const { store, entries } = await openSection(root);
         const entry = entries[FIXTURE.entryKeys.indexOf(edit.entry)];
-        applyEdit(store, entry, edit);
+        applyEdit(
+            store,
+            entry,
+            edit,
+        );
         await store.SaveAll();
         const after = JSON.parse(readAt(root));
         assert.equal(after[FIXTURE.costsPath][edit.entry][edit.path], edit.value);
         delete after[FIXTURE.costsPath][edit.entry][edit.path];
         delete before[FIXTURE.costsPath][edit.entry][edit.path];
-        assert.deepEqual(after, before, `${edit.entry}.${edit.path}: nothing else changed`);
+        assert.deepEqual(
+            after,
+            before,
+            `${edit.entry}.${edit.path}: nothing else changed`,
+        );
     }
 });
