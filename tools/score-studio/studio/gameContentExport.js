@@ -90,17 +90,17 @@ export async function ExportGameContent()
         if (api)
         {
             await writeThroughServer(api, paths);
-            Toast(StudioText(ExportText.written, { count: paths.length }));
+            Toast(StudioText(ExportText.written, { count: paths.length }), 'success');
         }
         else
         {
             download(paths);
-            Toast(StudioText(ExportText.downloaded, { count: paths.length }));
+            Toast(StudioText(ExportText.downloaded, { count: paths.length }), 'success');
         }
     }
     catch (error)
     {
-        Toast(StudioText(ExportText.failed, { message: error.message }));
+        Toast(StudioText(ExportText.failed, { message: error.message }), 'error');
         return 0;
     }
     return paths.length;

@@ -203,7 +203,7 @@ function rowActions(renderer, field, context, items, index, row)
         MoveCollectionRow(items, index, target);
     });
     const duplicate = Button(words.duplicate, renderer.classes.collectionAction,
-        () => change(() => DuplicateCollectionRow(items, index)), words.duplicateTitle);
+        () => change(() => DuplicateCollectionRow(items, index, field.uniqueKey, words.copySuffix)), words.duplicateTitle);
     const up = Button(words.up, renderer.classes.collectionAction, () => move(index - 1), words.upTitle);
     const down = Button(words.down, renderer.classes.collectionAction, () => move(index + 1), words.downTitle);
     up.disabled = index === 0;

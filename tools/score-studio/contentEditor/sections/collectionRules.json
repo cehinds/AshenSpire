@@ -138,7 +138,8 @@
             "label": "Target max",
             "type": "number"
           }
-        ]
+        ],
+        "uniqueKey": "id"
       }
     ]
   },
@@ -215,7 +216,8 @@
             "label": "Target max",
             "type": "number"
           }
-        ]
+        ],
+        "uniqueKey": "id"
       }
     ]
   },
@@ -292,7 +294,8 @@
             "label": "Target max",
             "type": "number"
           }
-        ]
+        ],
+        "uniqueKey": "id"
       }
     ]
   },

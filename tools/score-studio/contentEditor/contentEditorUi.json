@@ -67,7 +67,8 @@
       "up": "↑",
       "upTitle": "Move up",
       "down": "↓",
-      "downTitle": "Move down"
+      "downTitle": "Move down",
+      "copySuffix": "Copy"
     }
   },
   "splitter": {

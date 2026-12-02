@@ -10,11 +10,25 @@ export function MoveCollectionRow(items, source, target)
 }
 
 /** A duplicate is independent, including fields the editor does not render. */
-export function DuplicateCollectionRow(items, index)
+export function DuplicateCollectionRow(items, index, uniqueKey, suffix = 'Copy')
 {
     if (index < 0 || index >= items.length)
     {
         return;
     }
-    items.splice(index + 1, 0, structuredClone(items[index]));
+    const copy = structuredClone(items[index]);
+    if (uniqueKey && copy[uniqueKey])
+    {
+        const base = String(copy[uniqueKey]) + suffix;
+        const ids = new Set(items.map(item => item[uniqueKey]));
+        let id = base;
+        let count = 2;
+        while (ids.has(id))
+        {
+            id = base + count;
+            count += 1;
+        }
+        copy[uniqueKey] = id;
+    }
+    items.splice(index + 1, 0, copy);
 }
