@@ -48,6 +48,14 @@ export function CardCategories(face) {
   return [face.camp === 'spell' ? 'magic' : 'martial', ...(hybrid ? ['magic', 'hybrid'] : []), CardKind(face)];
 }
 
+function positivePer(row)
+{
+  const per = Number(row?.per);
+  return Number.isFinite(per) && per > 0
+    ? per
+    : 1;
+}
+
 // The slim view of a scoring table: just what the scorer reads. Not cached: the simulator edits weights in place.
 function slimOf(full) {
   const tags = {};
@@ -57,15 +65,33 @@ function slimOf(full) {
     for (const kk of ['weight', 'per', 'multiplier', 'pMultiplier', 'perN', 'surchargeEnabled']) if (kk in v) o[kk] = v[kk];
     tags[k] = o;
   }
+  const costEntries = Object.entries(full.costs);
+  const effectEntries = Object.entries(full.effects);
+  const statusEntries = Object.entries(full.statuses);
   return {
     full, model: full.model, tags, keywords: full.keywords,
-    costs: Object.fromEntries(Object.entries(full.costs).map(([k, v]) => [k, v.weight])),
-    effects: Object.fromEntries(Object.entries(full.effects).map(([k, v]) => [k, [v.weight, v.per]])),
-    statuses: Object.fromEntries(Object.entries(full.statuses).map(([k, v]) => [k, [v.weight, v.target]])),
+    costs: Object.fromEntries(costEntries.map(([k, v]) => [k, ActiveWeight(v)])),
+    costPer: Object.fromEntries(costEntries.map(([k, v]) => [k, positivePer(v)])),
+    effects: Object.fromEntries(
+      effectEntries.map(([k, v]) => [k, [ActiveWeight(v), positivePer(v)]]),
+    ),
+    statuses: Object.fromEntries(
+      statusEntries.map(([k, v]) => [k, [ActiveWeight(v), v.target]]),
+    ),
     // Owner 2026-11-27: a cost, effect or status with `multiplier: true` scores P x weight x units instead of weight x units.
     multiplied: { costs: multipliedKeys(full.costs), effects: multipliedKeys(full.effects), statuses: multipliedKeys(full.statuses) },
     decayOne: new Set(full.cardModel.decayOneStatuses),
   };
+}
+
+/** A row's weight, or 0 when `enabled: false` (the single switch check). */
+export function ActiveWeight(row)
+{
+  if (!row || row.enabled === false)
+  {
+    return 0;
+  }
+  return row.weight;
 }
 
 const multipliedKeys = (section) => new Set(Object.entries(section || {}).filter(([, v]) => v && v.multiplier === true).map(([k]) => k));
@@ -160,16 +186,27 @@ function scorePrepared(c, scoring, S, context) {
   const addFx = (k, v) => { add(k, v); if (v) fx[k] = (fx[k] || 0) + v; };
   // Multiplier-form costs, effects and statuses wait for P: [part key, weight, units, is an effect part].
   const deferred = [];
-  const cost = (part, k, units) => {
-    if (S.multiplied.costs.has(k)) deferred.push([part, S.costs[k], units, false]);
-    else add(part, S.costs[k] * units);
+  const cost = (part, k, units) =>
+  {
+    const weight = S.costs[k] || 0;
+    const perUnits = units / (S.costPer[k] || 1);
+    if (S.multiplied.costs.has(k))
+    {
+      deferred.push([part, weight, perUnits, false]);
+    }
+    else
+    {
+      add(part, weight * perUnits);
+    }
   };
   const effect = (part, k, amt, scale = 1) => {
     if (S.multiplied.effects.has(k)) deferred.push([part, S.effects[k][0], amt / S.effects[k][1] * scale, true]);
     else addFx(part, ew(S, k, amt) * scale);
   };
   const area = c.tags.includes(CM.areaTag) ? M.ENEMIES : 1;
-  cost('SP', 'sp', c.sp); cost('MP', 'mp', c.mp);
+  cost('SP', 'sp', c.sp);
+  cost('MP', 'mp', c.mp);
+  cost('ACTION', 'action', c.action || 0);
   effect('damage', 'damage', c.dmg, area);
   const blockBreakRule = MechanicRule('blockBreak', context);
   if (c.blockBreak && (!blockBreakRule || blockBreakRule.enabled !== false) && S.effects.blockBreak) {
@@ -178,7 +215,8 @@ function scorePrepared(c, scoring, S, context) {
   effect('block', 'block', c.blk);
   effect('poise', 'poiseDamage', c.poise, area);
   for (const [s, n, tgt] of c.statuses) {
-    const st = S.statuses[s]; if (!st) continue;
+    const st = S.statuses[s];
+    if (!st || S.full.statuses?.[s]?.enabled === false) continue;
     const self = tgt === 'self', good = (st[1] === 'self') === self;
     const exact = exactStatus(S, s, n);
     const scale = (good ? 1 : -1) * (self ? 1 : area);
@@ -200,7 +238,9 @@ function scorePrepared(c, scoring, S, context) {
     add(t, w.weight * (w.per === 'hit' ? Math.max(1, c.hits) * area : 1));
   }
   if (c.tags.includes(CM.honedTag) && S.tags[CM.honedTag]?.surchargeEnabled !== false) add(CM.honedTag, S.tags[CM.honedTag].perN);
-  const P = Object.entries(parts).filter(([k, v]) => k !== 'SP' && k !== 'MP' && v > 0).reduce((s, [, v]) => s + v, 0);
+  const P = Object.entries(parts)
+    .filter(([k, v]) => k !== 'SP' && k !== 'MP' && k !== 'ACTION' && v > 0)
+    .reduce((s, [, v]) => s + v, 0);
   // Multiplier-form entries scale with P and never feed it (as categories do): a -0.1 SP weight takes 10% of P per SP.
   for (const [part, weight, units, isEffect] of deferred) (isEffect ? addFx : add)(part, P * weight * units);
   // A pMultiplier tag adds P x pMultiplier, once per hit (and per enemy) when its flat form counts hits (owner, 2026-11-27).
@@ -563,7 +603,9 @@ export function CardNameParts(c, ups = 0, scoring = GetActiveScoring(), seed = c
   // A range-built base (Strike, Shot, Touch, Bolt) also names its range tag.
   const named = new Set(!man && isAttack ? ['damage', ...(area ? [] : Object.keys(G.range))] : []);
   const DUP = { block: ['maneuver:defend', 'maneuver:counter'], counter: ['maneuver:counter'], evade: ['maneuver:evade'], 'maneuver:smash': ['maneuver:smash'], 'maneuver:sweep': ['maneuver:sweep'] };
-  const top = Object.entries(s.parts).filter(([k, v]) => k !== 'SP' && k !== 'MP' && v > 0).sort((x, y) => y[1] - x[1]);
+  const top = Object.entries(s.parts)
+    .filter(([k, v]) => k !== 'SP' && k !== 'MP' && k !== 'ACTION' && v > 0)
+    .sort((x, y) => y[1] - x[1]);
   const dmgV = s.parts.damage || 0;
   let effect = null, source = null;
   for (const [k, v] of top) {

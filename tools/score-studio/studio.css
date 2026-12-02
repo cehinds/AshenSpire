@@ -1919,3 +1919,29 @@ body.studio-body .publish-pr-link {
   color: var(--st-accent);
   word-break: break-all;
 }
+
+.card-type-migration-modal {
+  margin: auto;
+  max-width: 460px;
+  width: calc(100vw - 32px);
+}
+
+.card-type-migration-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-type-migration-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card-type-migration-preview {
+  margin: 0;
+  padding-left: 18px;
+  max-height: 180px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+}

@@ -102,7 +102,7 @@
     "criteria": {
       "profile": "core",
       "classes": [
-        "reaver"
+        "rogue"
       ],
       "seeds": 2,
       "pools": [
@@ -112,10 +112,10 @@
       "shopId": "1:shop1"
     },
     "failing": [
-      "reaver › combat:boss › seed 1",
-      "reaver › combat:boss › seed 2",
-      "reaver › combat:normal › seed 1",
-      "reaver › combat:normal › seed 2"
+      "rogue › combat:boss › seed 1",
+      "rogue › combat:boss › seed 2",
+      "rogue › combat:normal › seed 1",
+      "rogue › combat:normal › seed 2"
     ]
   },
   {
@@ -130,7 +130,7 @@
     "criteria": {
       "profile": "core",
       "classes": [
-        "reaver"
+        "rogue"
       ],
       "seeds": 2,
       "pools": [
@@ -143,10 +143,10 @@
       ]
     },
     "failing": [
-      "reaver › combat:boss › seed 1",
-      "reaver › combat:boss › seed 2",
-      "reaver › combat:normal › seed 1",
-      "reaver › combat:normal › seed 2"
+      "rogue › combat:boss › seed 1",
+      "rogue › combat:boss › seed 2",
+      "rogue › combat:normal › seed 1",
+      "rogue › combat:normal › seed 2"
     ]
   },
   {

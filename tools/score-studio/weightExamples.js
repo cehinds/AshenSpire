@@ -453,9 +453,17 @@ function gearFieldExample(id, scoring, label)
     });
 }
 
-function costExample(id, scoring, example)
+function costExample(
+    id,
+    scoring,
+    example,
+)
 {
-    const weight = Number(scoring.costs?.[id]?.weight) || 0;
+    const row = scoring.costs?.[id];
+    const weight = Number(row?.weight) || 0;
+    const per = Number(row?.per) > 0
+        ? Number(row.per)
+        : 1;
     const isMultiplied = multiplied(scoring, 'costs', id);
     const scale = isMultiplied
         ? example.positive
@@ -463,7 +471,7 @@ function costExample(id, scoring, example)
     const text = exampleText('cost', {
         amount: EXAMPLE_COST_AMOUNT,
         cost: String(id).toUpperCase(),
-        points: pts(scale * weight * EXAMPLE_COST_AMOUNT),
+        points: pts(scale * weight * EXAMPLE_COST_AMOUNT / per),
     });
     return isMultiplied
         ? ledBy(example, text)

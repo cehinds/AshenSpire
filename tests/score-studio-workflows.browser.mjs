@@ -2,9 +2,9 @@
 // Extensible Chromium workflow & heuristic suite for Score Studio and local game build.
 // Add new workflow objects to buildWorkflows() to extend coverage; all writes stay in temp dir.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 import {
     FormatWorkflowReport,
     LaunchBrowser,
@@ -68,7 +68,7 @@ function buildWorkflows(
     consoleErrors,
 )
 {
-    const cards = JSON.parse(readFileSync(resolve(server.tempRoot, 'games/ashenspire/packs/core/cards.json'), 'utf8'));
+    const cards = ReadResolvedContent('games/ashenspire/packs/core/cards.json', server.tempRoot);
     const editable = cards.find((card) =>
         card.id.startsWith('custom.') && card.upgrade?.effects?.[0]?.target === 'enemy'
         && cards.filter((other) => other.name.toLowerCase().includes(card.name.toLowerCase())).length === 1);

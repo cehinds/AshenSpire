@@ -2,7 +2,7 @@
 // the naming group, and the Game rules view at a section.
 import { StudioUi } from './studioState.js';
 import { NamingFilter } from './weightCategoryCards.js';
-import { ShowContentSection } from '../contentEditor/contentEditor.js';
+import { ShowGameRulesSection } from './gameRulesHost.js';
 import {
     DomSelectors,
     FillConfigTemplate,
@@ -16,7 +16,6 @@ const GROUP_FILTER_ID = 'weights-group-filter';
 const ROW_SELECTOR_TEMPLATE = '.weight-row[data-weight-key="{key}"]';
 const INPUT_SELECTOR = 'input';
 const SCROLL_OPTIONS = Object.freeze({ block: 'center' });
-const CONTENT_SETTLE_MS = 400;
 
 function showTab(tab)
 {
@@ -50,6 +49,5 @@ export async function OpenGameRules(sectionId)
     {
         return;
     }
-    await new Promise(resolve => setTimeout(resolve, CONTENT_SETTLE_MS));
-    await ShowContentSection(sectionId);
+    await ShowGameRulesSection(sectionId);
 }

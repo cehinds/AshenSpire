@@ -183,7 +183,7 @@ test('the menus are in the owner order and Window is a table of openers', () =>
     rows.forEach((row) => assert.ok(row.id && row.labelKey && row.action, row.id));
     assert.equal(new Set(rows.map((row) => row.id)).size, rows.length);
     const tabs = rows.filter((row) => row.action === 'showTab').map((row) => row.tab);
-    assert.deepEqual(tabs, ['cards', 'items', 'weights', 'art', 'effects', 'sandbox']);
+    assert.deepEqual(tabs, ['cards', 'items', 'weights', 'art', 'effects', 'sandbox', 'play']);
     const rules = rows.find((row) => row.id === 'menu-window-content');
     assert.equal(rules.action, 'viewOrTab');
     assert.deepEqual([rules.view, rules.tab], ['gameRules', 'content']);

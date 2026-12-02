@@ -1,5 +1,5 @@
 {
-  "$note": "Words of Score Studio's top bar: the menu bar, workspace tabs, toolbar actions, More menu and art banner. index.html names a key with data-text (text), data-text-end (trailing text) or data-text-title, data-text-aria-label, data-text-placeholder, data-text-value (attributes).",
+  "$note": "Score Studio top bar, menu, and toolbar text keys.",
   "topbar": {
     "$note": "The draft pill before the first save status, the tool's name and the browser tab title (with the project name when one is open).",
     "draftLoading": "Loading…",
@@ -139,6 +139,7 @@
     "batchCards": "Batch generate cards…",
     "balanceCards": "Rebalance power for cards…",
     "cardTemplates": "Card templates…",
+    "setCardTypeByTag": "Set Card Type by tag…",
     "items": "Items",
     "batchItems": "Batch generate items…",
     "balanceItems": "Rebalance power for items…",

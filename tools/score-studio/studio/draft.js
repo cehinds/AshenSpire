@@ -39,6 +39,8 @@ function draftRecord()
         templates: state.templates,
         weightSettings: state.weightSettings,
         gameContent: state.gameContent,
+        recentFeatures: state.recentFeatures,
+        gameRulesLayout: state.gameRulesLayout,
         gameContentBases: state.gameContentBases,
         sectionOrder: state.sectionOrder,
         studioSaveRevision: studioSaveUi?.revision() ?? null,
