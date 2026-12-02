@@ -13,6 +13,7 @@ import {
     ApplyScoringOverride,
 } from '../../../src/model/combatPower.js';
 import { CardDefinitionToScoreFace } from '../../../src/model/cardUpgradeCp.js';
+import { balance } from '../../../src/content/balance.js';
 import { state } from './studioState.js';
 import {
     SafeNum,
@@ -81,44 +82,19 @@ const ATTACK_ICON_TYPES = Object.freeze([
 export const LIVE_ID_PREFIX = '__studio_live_';
 // The studio's Card Type is the play style: the type plus the maneuver tag combatProfileFor reads.
 // Martial is the physical camp, Magic the spell camp.
-export const CARD_KINDS = Object.freeze([
-    'attack',
-    'skill',
-    'spell',
-    'sweep',
-    'counter',
-    'defend',
-    'power',
-    'curse',
-    'status',
-]);
-const KIND_MANEUVERS = Object.freeze({
-    attack: 'attack',
-    smash: 'smash',
-    sweep: 'sweep',
-    counter: 'counter',
-    defend: 'defend',
-    spell: 'casting',
-});
-const PLAIN_KINDS = Object.freeze([
-    'power',
-    'curse',
-    'status',
-]);
-const ATTACK_TYPE_KINDS = Object.freeze([
-    'attack',
-    'smash',
-    'sweep',
-]);
-const SMASH_KIND = 'smash';
-const SMASH_MANEUVER_TAG = 'maneuver:smash';
-const SKILL_TYPE_KINDS = Object.freeze([
-    'skill',
-    'defend',
-]);
+// Every Card Type is a row of balance.cardTypes (content/source/balanceCardTypes.json).
+export const CARD_TYPE_ROWS = Object.freeze(balance.cardTypes.types);
+// The scoring categories the types are read as, in first-seen order.
+export const CARD_KINDS = Object.freeze([...new Set(CARD_TYPE_ROWS.map(row => row.scoringKind))]);
+const AUTO_BASE_TYPE = 'auto';
 const ATTACK_TYPE = 'attack';
 const SKILL_TYPE = 'skill';
 const SPELL_KIND = 'spell';
+const PLAIN_BASE_TYPES = Object.freeze([
+    'power',
+    'curse',
+    'status',
+]);
 const SPELL_CAMP = 'spell';
 // Both schools is a physical hit with a magic share (the game's packet hit).
 const HYBRID_MAGIC_SHARE = 0.5;
@@ -252,19 +228,17 @@ function normalizeSchool(def)
     }
 }
 
+function typeRow(kind)
+{
+    return CARD_TYPE_ROWS.find(row => row.id === kind);
+}
+
 function typeForKind(def, kind)
 {
-    if (PLAIN_KINDS.includes(kind))
+    const baseType = typeRow(kind)?.baseType ?? AUTO_BASE_TYPE;
+    if (baseType !== AUTO_BASE_TYPE)
     {
-        return kind;
-    }
-    if (ATTACK_TYPE_KINDS.includes(kind))
-    {
-        return ATTACK_TYPE;
-    }
-    if (SKILL_TYPE_KINDS.includes(kind))
-    {
-        return SKILL_TYPE;
+        return baseType;
     }
     return hasDamageEffect(def)
         ? ATTACK_TYPE
@@ -278,7 +252,7 @@ function maneuverForKind(def, kind)
         : null;
     return keptManeuver
         ? keptManeuver.slice(MANEUVER_TAG_PREFIX.length)
-        : KIND_MANEUVERS[kind];
+        : typeRow(kind)?.maneuver;
 }
 
 function isKindTag(tag)
@@ -300,7 +274,7 @@ function syncSchoolsToKind(def, kind)
         return;
     }
     const schools = CardSchoolsOf(def);
-    if (!PLAIN_KINDS.includes(kind) && schools.magic && !schools.martial)
+    if (!PLAIN_BASE_TYPES.includes(typeRow(kind)?.baseType) && schools.magic && !schools.martial)
     {
         SetCardSchools(def, {
             martial: true,
@@ -350,7 +324,7 @@ function applyMagicShare(
 function syncCastingToSchools(def, spellOnly)
 {
     const casting = def.tags.includes(CASTING_MANEUVER_TAG);
-    if (spellOnly && !casting && !PLAIN_KINDS.includes(def.type))
+    if (spellOnly && !casting && !PLAIN_BASE_TYPES.includes(def.type))
     {
         SetCardKind(def, SPELL_KIND);
         return;
@@ -482,19 +456,27 @@ export function CardKindOf(def)
     return CardKind(def);
 }
 
-// The Card Type picker's choice: Smash is an Attack carrying the smash maneuver.
-// It is a picker choice only; scoring still reads the card as an Attack.
+// The Card Type picker's choice: the type stored on the card, else the type its tags read as
+// (an Attack carrying the smash maneuver reads as Smash, as it always printed).
 export function PickerKindOf(def)
 {
+    if (typeRow(def.cardType))
+    {
+        return def.cardType;
+    }
     const kind = CardKind(def);
-    const isSmash = kind === ATTACK_TYPE && tagsOf(def).includes(SMASH_MANEUVER_TAG);
-    return isSmash
-        ? SMASH_KIND
-        : kind;
+    const tags = tagsOf(def);
+    const tagged = CARD_TYPE_ROWS.find(row =>
+        row.scoringKind === kind
+        && row.maneuver
+        && row.id !== kind
+        && tags.includes(`${MANEUVER_TAG_PREFIX}${row.maneuver}`));
+    return tagged?.id ?? kind;
 }
 
 export function SetCardKind(def, kind)
 {
+    def.cardType = kind;
     const keptTags = tagsOf(def).filter(tag => !isKindTag(tag));
     const maneuver = maneuverForKind(def, kind);
     def.type = typeForKind(def, kind);

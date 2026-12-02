@@ -177,7 +177,8 @@ function isShownTag(
         || Boolean(repoEntry && isWeightedTag(repoEntry));
 }
 
-function tagValue(tag)
+/** The number a tag's weight row shows: its multiplier, else its weight. */
+export function TagValueOf(tag)
 {
     return tag.multiplier ?? tag.pMultiplier ?? tag.weight ?? 0;
 }
@@ -204,7 +205,8 @@ function tagPerControl(
     };
 }
 
-function setTagValue(key, value)
+/** Writes a tag's weight (or multiplier) the way the Weights row does. */
+export function SetTagValue(key, value)
 {
     const tag = state.scoring.tags[key];
     if (tag.multiplier !== undefined)
@@ -259,12 +261,12 @@ function tagRow(
     return {
         id: key,
         label: withKeyLabel(entry, key),
-        val: tagValue(entry),
+        val: TagValueOf(entry),
         base: repoEntry
-            ? tagValue(repoEntry)
+            ? TagValueOf(repoEntry)
             : undefined,
         step: StepFor(isMult),
-        set: (value) => setTagValue(key, value),
+        set: (value) => SetTagValue(key, value),
         per: tagPerControl(
             key,
             entry,

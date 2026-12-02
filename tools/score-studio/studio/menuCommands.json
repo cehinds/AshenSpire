@@ -1,5 +1,5 @@
 {
-  "$note": "Score Studio menu bar table (read by menuBuilder.js, menus.js, and desktop nativeMenu.js). Entries use studioText keys and named actions.",
+  "$note": "Score Studio menu bar entries and actions for menuBuilder.js and menus.js.",
   "menubarId": "studio-menubar",
   "separator": {
     "$note": "The divider between menu groups: its CSS class and ARIA role.",
@@ -385,6 +385,14 @@
           "id": "menu-card-templates",
           "labelKey": "menus.toolsMenu.cardTemplates",
           "action": "cardTemplates"
+        },
+        {
+          "kind": "command",
+          "id": "menu-set-card-type-by-tag",
+          "labelKey": "menus.toolsMenu.setCardTypeByTag",
+          "action": "studioUi",
+          "ui": "cardTypeMigrationUi",
+          "method": "open"
         },
         {
           "kind": "move",

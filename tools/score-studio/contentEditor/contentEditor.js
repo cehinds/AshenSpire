@@ -21,7 +21,9 @@ import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
 import { ShipPanel } from './shipPanel.js';
 import { WhereUsedPanel } from './whereUsedPanel.js';
+import { Splitter } from './splitter.js';
 import { StanceRulesSection } from './stanceRulesSection.js';
+import { CustomTagsSection } from './customTagsSection.js';
 import { WordingSection } from './wordingSection.js';
 
 const OPENED_FLAG = 'contentEditorOpened';
@@ -34,6 +36,7 @@ const FOLDER_SEPARATOR = '/';
 // A section's `kind` picks its class; a section without one is a JSON field form.
 const SECTION_KINDS = {
     stanceRules: StanceRulesSection,
+    customTags: CustomTagsSection,
     wording: WordingSection,
 };
 
@@ -91,6 +94,7 @@ class ContentEditor
         this.checkOutput = new CheckOutput(this.ui);
         this.shipPanel = this.CreateShipPanel(config, api);
         this.toolbar.element.append(this.shipPanel.toggle);
+        this.toolbar.AddOverflow([this.shipPanel.toggle]);
         this.impact = new ImpactPanel({
             store: this.store,
             config: config.impact,
@@ -194,7 +198,6 @@ class ContentEditor
             'div',
             { className: this.classes.listPane },
             [
-                this.search,
                 this.panes.newBar,
                 this.panes.list,
             ],
@@ -204,9 +207,15 @@ class ContentEditor
             { className: this.classes.body },
             [
                 listPane,
+                new Splitter(
+                    listPane,
+                    this.ui,
+                    this.config.layout,
+                ).element,
                 this.panes.scroller,
             ],
         );
+        this.toolbar.sectionSelect.after(this.search);
         return El(
             'div',
             { className: this.classes.root },
@@ -455,7 +464,11 @@ class ContentEditor
 }
 
 /** Builds the Game content tab the first time it is shown; a failed open retries next time. */
-export async function OpenContentEditor(panel, drafts = null)
+export async function OpenContentEditor(
+    panel,
+    drafts = null,
+    layout = null,
+)
 {
     if (panel.dataset[OPENED_FLAG])
     {
@@ -471,6 +484,7 @@ export async function OpenContentEditor(panel, drafts = null)
             path => AskConflictChoice(config.ui, path),
         );
         config.contentApi = listing;
+        config.layout = layout;
         config.sections = await ExpandFileSections(
             config.sections,
             (folder) => listing.ListFolder(folder),

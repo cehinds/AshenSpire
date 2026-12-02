@@ -11,6 +11,9 @@ import {
     InfoButtonHtml,
     InfoLineHtml,
 } from './featureText.js';
+import { RenderAddFeatureOptions } from './addFeatureList.js';
+import { FeatureWarningHtml } from './featureBlocks.js';
+import { WrapTagWeightChipHtml } from './tagWeightEdit.js';
 import { RenderNameHint } from './naming.js';
 import { FaceAmountFor, RenderTextWarnings } from './cardText.js';
 import {
@@ -527,13 +530,18 @@ function keywordRowHtml(
     return `${label}${controlsHtml(chip, remove)}${InfoLineHtml(info)}`;
 }
 
-function tagRowHtml(tag, chip)
+function tagRowHtml(
+    tag,
+    chip,
+    warning = '',
+)
 {
     const info = DescribeFeature(FeatureKind.tag, tag);
     const label = `${labelOpenHtml(info)}${text(RowText.tagPrefix)}`
         + `<strong>${EscapeHtml(tag)}</strong> ${InfoButtonHtml()}</span>`;
     const remove = removeButtonHtml(`data-rm-tag="${EscapeHtml(tag)}"`);
-    return `${label}${controlsHtml(chip, remove)}${InfoLineHtml(info)}`;
+    const editable = WrapTagWeightChipHtml(tag, chip);
+    return `${label}${controlsHtml(warning + editable, remove)}${InfoLineHtml(info)}`;
 }
 
 function appendFeatureRow(list, html)
@@ -556,6 +564,76 @@ function appendEmptyNote(list)
     list.appendChild(empty);
 }
 
+function appendEffectRows(
+    list,
+    def,
+    nextChip,
+)
+{
+    (def.effects || []).forEach((effect, index) =>
+    {
+        if (effect.op === EffectOp.loseHp)
+        {
+            return;
+        }
+        const kind = effect.op === EffectOp.applyStatus
+            ? FeatureKind.status
+            : FeatureKind.effect;
+        const warning = FeatureWarningHtml(def, {
+            kind,
+            key: effect.status ?? effect.op,
+            effect,
+        });
+        appendFeatureRow(
+            list,
+            effectRowContent(
+                def,
+                effect,
+                index,
+                warning + nextChip(),
+            ),
+        );
+    });
+}
+
+function appendKeywordAndTagRows(
+    list,
+    def,
+    nextChip,
+)
+{
+    (def.keywords || []).forEach((keyword, index) =>
+    {
+        const warning = FeatureWarningHtml(def, {
+            kind: FeatureKind.keyword,
+            key: keyword,
+        });
+        appendFeatureRow(
+            list,
+            keywordRowHtml(
+                keyword,
+                index,
+                warning + nextChip(),
+            ),
+        );
+    });
+    ShownTagsOf(def).forEach(tag =>
+    {
+        const warning = FeatureWarningHtml(def, {
+            kind: FeatureKind.tag,
+            key: tag,
+        });
+        appendFeatureRow(
+            list,
+            tagRowHtml(
+                tag,
+                nextChip(),
+                warning,
+            ),
+        );
+    });
+}
+
 // Active features list (only what is on this card). Each row carries a score chip, in row order.
 function renderFeatureList(def, sc)
 {
@@ -564,36 +642,16 @@ function renderFeatureList(def, sc)
     const chips = FeatureScoreChips(FeatureScoreRows(def, sc.face), sc.parts || {});
     let rowIndex = 0;
     const nextChip = () => ChipHtml(chips[rowIndex++]);
-    (def.effects || []).forEach((effect, index) =>
-    {
-        if (effect.op !== EffectOp.loseHp)
-        {
-            appendFeatureRow(
-                list,
-                effectRowContent(
-                    def,
-                    effect,
-                    index,
-                    nextChip(),
-                ),
-            );
-        }
-    });
-    (def.keywords || []).forEach((keyword, index) =>
-    {
-        appendFeatureRow(
-            list,
-            keywordRowHtml(
-                keyword,
-                index,
-                nextChip(),
-            ),
-        );
-    });
-    ShownTagsOf(def).forEach(tag =>
-    {
-        appendFeatureRow(list, tagRowHtml(tag, nextChip()));
-    });
+    appendEffectRows(
+        list,
+        def,
+        nextChip,
+    );
+    appendKeywordAndTagRows(
+        list,
+        def,
+        nextChip,
+    );
     appendEmptyNote(list);
 }
 
@@ -627,6 +685,7 @@ export function RenderInspector()
     renderBasicsFields(def);
     renderOverrideFields(def);
     renderFeatureList(def, sc);
+    RenderAddFeatureOptions();
     RenderUpgradeRows(def);
     RenderCardAppearances(def);
     RenderCardArtRows(def);

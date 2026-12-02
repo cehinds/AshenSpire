@@ -12,6 +12,7 @@ export class EditorToolbar
         this.dirtyPill.hidden = true;
         this.sectionSelect = this.SectionSelect(sections, onSection);
         const pairs = ui.buttons.map((spec) => [spec.action, this.ActionButton(spec, onAction)]);
+        this.ui = ui;
         this.buttons = new Map(pairs);
         this.element = El('div', { className: this.classes.toolbar }, [
             this.sectionSelect,
@@ -38,8 +39,27 @@ export class EditorToolbar
 
     ActionButton(spec, onAction)
     {
-        const className = this.classes[spec.className];
+        const overflow = spec.overflow
+            ? ` ${this.classes.overflowable}`
+            : '';
+        const className = `${this.classes[spec.className]}${overflow}`;
         return Button(spec.text, className, () => onAction(spec.action), spec.title);
+    }
+
+    // Buttons marked overflowable (and any added here) fold into one More button when narrow.
+    AddOverflow(extraButtons)
+    {
+        for (const button of extraButtons)
+        {
+            button.classList.add(this.classes.overflowable);
+        }
+        const more = Button(
+            this.ui.text.moreMark,
+            this.classes.more,
+            () => this.element.classList.toggle(this.classes.moreOpen),
+            this.ui.text.more,
+        );
+        this.element.append(more);
     }
 
     ShowSection(sectionId)
