@@ -1,22 +1,24 @@
-// Keeps the Weights draft's cost switches (enabled, per) equal to the ones Game rules saved.
-// Game rules › Costs is their one authority; the Weights rows only show them.
+// Keeps the Weights draft's cost switches synced with Game rules › Costs saves.
+import config from './costRulesSync.json' with { type: 'json' };
 import { state } from './studioState.js';
 import { SyncAllViews } from './views.js';
-import { SCORING_FILE_SAVED_EVENT } from './scoringFileEvent.js';
+import {
+    SCORING_FILE_PATH,
+    SCORING_FILE_SAVED_EVENT,
+} from './scoringFileEvent.js';
 
-const COSTS_SECTION = 'costs';
-const RULE_KEYS = Object.freeze([
-    'enabled',
-    'per',
-]);
+const {
+    costsSection,
+    ruleKeys,
+} = config;
 
-/** Copies each cost's enabled and per from `saved` onto `target`; a key `saved` lacks is removed. */
+/** Copies enabled and per from `saved` onto `target`; missing keys are removed. */
 export function MergeCostRules(target, saved)
 {
-    const savedCosts = saved?.[COSTS_SECTION] || {};
-    for (const [cost, row] of Object.entries(target?.[COSTS_SECTION] || {}))
+    const savedCosts = saved?.[costsSection] || {};
+    for (const [cost, row] of Object.entries(target?.[costsSection] || {}))
     {
-        for (const key of RULE_KEYS)
+        for (const key of ruleKeys)
         {
             const value = savedCosts[cost]?.[key];
             if (value === undefined)
@@ -32,11 +34,14 @@ export function MergeCostRules(target, saved)
 function applySavedScoring(event)
 {
     MergeCostRules(state.scoring, event.detail);
-    MergeCostRules(state.repoScoring, event.detail);
+    if (!Object.hasOwn(state.gameContent || {}, SCORING_FILE_PATH))
+    {
+        MergeCostRules(state.repoScoring, event.detail);
+    }
     SyncAllViews();
 }
 
-/** Listens for the Game content editor's scoring save. */
+/** Listens for the Game rules editor's scoring save. */
 export function Wire()
 {
     document.addEventListener(SCORING_FILE_SAVED_EVENT, applySavedScoring);

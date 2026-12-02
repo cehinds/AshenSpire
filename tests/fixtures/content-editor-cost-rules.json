@@ -1,5 +1,5 @@
 {
-  "$note": "Cases for the Game content Costs section over content/source/scoring.json.",
+  "$note": "Cases for the Game rules Costs section over content/source/scoring.json.",
   "io": {
     "encoding": "utf8",
     "tempPrefix": "cost-rules-"

@@ -92,7 +92,7 @@
       "success": [
         {
           "kind": "visible",
-          "label": "Game content Costs section opens",
+          "label": "Game rules Costs section opens",
           "selector": "#tab-content .ce-form-body"
         },
         {

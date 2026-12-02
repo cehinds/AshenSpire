@@ -1,4 +1,4 @@
-// The Score Studio "Game content" tab: pick a section, edit entries, then Save, Revert or Check.
+// The Score Studio "Game rules" tab: pick a section, edit entries, then Save, Revert or Check.
 // Every word, class name, route and size comes from the JSON files contentConfig.js loads.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { CheckOutput } from './checkOutput.js';
@@ -481,7 +481,7 @@ class ContentEditor
     }
 }
 
-/** Builds the Game content tab the first time it is shown; a failed open retries next time. */
+/** Builds the Game rules tab the first time it is shown; a failed open retries next time. */
 export async function OpenContentEditor(
     panel,
     drafts = null,
@@ -490,14 +490,23 @@ export async function OpenContentEditor(
 {
     if (panel.dataset[OPENED_FLAG])
     {
+        await openingEditor;
         return;
     }
     panel.dataset[OPENED_FLAG] = String(true);
-    openingEditor = openEditorFor(panel);
+    openingEditor = openEditorFor(
+        panel,
+        drafts,
+        layout,
+    );
     await openingEditor;
 }
 
-async function openEditorFor(panel)
+async function openEditorFor(
+    panel,
+    drafts,
+    layout,
+)
 {
     try
     {
@@ -517,27 +526,37 @@ async function openEditorFor(panel)
         loadStylesheet(new URL(config.ship.stylesheet, config.folderUrl).href);
         panel.replaceChildren();
         const editor = new ContentEditor(panel, config);
-        openEditor = editor;
         await editor.AdoptDrafts(drafts);
         await editor.ShowSection(initialSectionId(config));
+        openEditor = editor;
         editor.shipPanel.Resume();
     }
     catch (error)
     {
+        openEditor = null;
         delete panel.dataset[OPENED_FLAG];
         showOpenError(panel, error);
     }
 }
 
-/** Opens the Game content tab's editor if needed, then shows one section. */
+/** Opens the Game rules editor if needed, then shows one section; false if section is absent. */
 export async function ShowContentSection(panel, sectionId)
 {
-    await OpenContentEditor(panel);
+    if (panel && !openingEditor)
+    {
+        await OpenContentEditor(panel);
+    }
     await openingEditor;
-    await openEditor?.ShowSection(sectionId);
+    const known = openEditor?.config.sections.some(section => section.id === sectionId);
+    if (!known)
+    {
+        return false;
+    }
+    await openEditor.ShowSection(sectionId);
+    return true;
 }
 
-/** Saves the Game content editor when its panel is showing; false leaves the key to the caller. */
+/** Saves the Game rules editor when its panel is showing; false leaves the key to the caller. */
 export function SaveShownContentEditor(panel)
 {
     const shown = panel?.classList.contains(SHOWN_PANEL_CLASS);
