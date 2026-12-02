@@ -2,6 +2,7 @@
 // Auto on, the box is those words (read-only, written from the effects); Auto off, the box is the
 // designer's template and the line under it shows what the face prints from it.
 // The same pair of controls serves the card's text and its upgrade's text.
+import { RenderCardWording } from './cardWording.js';
 import viewConfig from './cardTextView.json' with { type: 'json' };
 import { FaceTextFor } from './cardFaceBuild.js';
 import { StudioText } from '../studioText.js';
@@ -68,6 +69,7 @@ export function RenderTextBoxView(
 /** Shows the card's own text box and face-print line. */
 export function RenderCardTextView(def)
 {
+    RenderCardWording(def, elementFor(viewConfig.card.facePrint));
     RenderTextBoxView(
         viewConfig.card,
         FaceTextFor(def),

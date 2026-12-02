@@ -1,0 +1,13 @@
+{
+  "hostClass": "card-wording-controls",
+  "label": "Face wording",
+  "hint": "Choose how this card's face describes its rules.",
+  "customLabel": "Custom face wording",
+  "customHint": "Use the same {tokens} as the description. Costs and downsides must remain visible.",
+  "warning": "Face uses the automatic summary until custom wording includes: ",
+  "options": [
+    { "value": "auto", "label": "Automatic summary" },
+    { "value": "authored", "label": "Authored description" },
+    { "value": "custom", "label": "Custom face wording" }
+  ]
+}

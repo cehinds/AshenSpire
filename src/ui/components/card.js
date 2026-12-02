@@ -51,6 +51,7 @@ import { ACTION_SIGILS, SCHOOL_SIGILS, mirrorSigil } from '../../content/combatS
 import { compactCardRules, sigilExplanationHtml } from './combatSigilView.js';
 import { armsAsCoreCounter } from '../../model/profileStance.js';
 import { WitherFaceCount, CostGrowthFaceText, CardRuleRiderLines, cardFaceLines } from '../../model/cardFaceText.js';
+import { MissingFaceWording } from '../../model/cardFaceWording.js';
 import { cardFaceProjection, FACE_EFFECT_LINES } from '../../model/cardFaceProjection.js';
 import { roomyBudgetFor } from '../../model/cardFaceBudget.js';
 import { evadeGrantOnlyCard, CounterStacksForCard, FixCoreCounterStacks } from '../../model/fixCoreMechanics.js';
@@ -500,7 +501,28 @@ export function renderCard(registries, ref, opts = {}) {
     const projection = cardFaceProjection(def, { lines: faceLines, authoredHtml: appliedRules, faceHtml: summaryHtml, summaryComplete: generatedSummary.length > 0, registries,
       effects: opts.preview?.chargedEffects || def.effects || [], roomy: registries.gameProfile?.foundation?.mode === 'configured' && opts.level !== 'inspect' ? roomyBudgetFor(faceRules) : roomyBudgetFor(null), roomyLines: allFaceLines });
     const clauseHtml = clauses => compactCardRules(clauses.map((line, i) => `<span class="face-line" data-face-kind="${line.kind}"${line.downside || line.kind === 'cost' ? ' data-face-downside="true"' : ''} data-face-clause="${i}">${line.html.replace(/\.$/, '')}.</span>`).join(' '));
-    const rulesHtml = clauseHtml(projection.clauses);
+    const wording = def.faceWording;
+    const exactWording = wording?.mode === 'authored'
+      || (wording?.mode === 'custom' && !MissingFaceWording(def, registries).length);
+    const exactRules = exactWording && wording?.mode === 'custom'
+      ? fillTemplate({ ...def, textTemplate: wording.text }, model.tokens, model.baseTokens,
+        model.damageSequences, wardPoise, registries, opts.rules ?? opts.preview?.faceRules ?? null)
+      : appliedRules;
+    const exactRiders = allFaceLines
+      ? CardRuleRiderLines(def, opts.rules || null, model.instanceId || null)
+        .map(line => ` ${line.html}.`).join('')
+      : wording?.mode === 'custom' ? riderRules : '';
+    const exactCosts = (def.keywords || []).filter(keyword => ['exhaust', 'ethereal'].includes(keyword))
+      .filter(keyword => !new RegExp(`\\b${keyword}\\b`, 'i').test(exactRules))
+      .map(keyword => ` ${esc(keyword[0].toUpperCase() + keyword.slice(1))}.`).join('');
+    const printedWording = `${exactRules}${exactRiders}${exactCosts}`.replace(/<[^>]*>/g, '').toLowerCase();
+    const reservedCosts = projection.clauses.filter(line => line.downside || line.kind === 'cost')
+      .map(line => line.html).concat((projection.hiddenDownsides || []).map(esc));
+    const exactReserved = reservedCosts.filter(html =>
+      !printedWording.includes(html.replace(/<[^>]*>/g, '').replace(/[.]$/, '').toLowerCase()))
+      .map(html => ` ${html.replace(/[.]$/, '')}.`).join('');
+    const rulesHtml = exactWording ? `<span class="face-line" data-face-kind="effect">${exactRules}${exactRiders}${exactCosts}${exactReserved}</span>`
+      : clauseHtml(projection.clauses);
     el.dataset.faceLines = String(projection.clauses.length);
     el.dataset.faceOmitted = String(projection.omitted);
     if (projection.summarized) el.dataset.faceSummary = 'true'; else delete el.dataset.faceSummary;
@@ -509,7 +531,7 @@ export function renderCard(registries, ref, opts = {}) {
       trim: CardTrimFor(def, registries),
       // The printed price is live; the full weight table stays in Information.
       rules: rulesHtml,
-      roomyRules: projection.roomy ? clauseHtml(projection.roomy.clauses) : null,
+      roomyRules: !exactWording && projection.roomy ? clauseHtml(projection.roomy.clauses) : null,
       painting:artwork===null?null:artwork?.path,
       equipmentArtwork:artwork?.equipment,
       artworkKind:artwork?.kind,
@@ -517,7 +539,7 @@ export function renderCard(registries, ref, opts = {}) {
       artworkComposition:artwork,
       // Enlarging the face never enlarges its effect budget; the adjacent
       // Information reading carries every authored rule and damage receipt.
-      completeRules: false,
+      completeRules: Boolean(exactWording),
       rulesOverflow: projection.omitted,
       glyph:engravedIconHtml(engravedGlyphId(model.icon))||esc(model.icon),
     });

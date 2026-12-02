@@ -179,3 +179,14 @@
 }
 :root .card-trim-engraving { pointer-events: none; }
 :root .card-trim-metal { display: block; width: 100%; height: 100%; object-fit: fill; }
+:root .illustrated-card-face[data-full-rules="true"][data-rules-overflow="true"]::after {
+  content: "…";
+  position: absolute;
+  z-index: 20;
+  right: 8%;
+  bottom: 14%;
+  color: white;
+  background: #301c10;
+  border-radius: 50%;
+  padding: 0 0.3em;
+}
