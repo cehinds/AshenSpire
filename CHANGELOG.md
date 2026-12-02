@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-02
 
-- **Score Studio adds configurable per and enabled switches for cost weights** ([#3232](https://github.com/cehinds/AshenSpire/pull/3232), `0.7.5.440`). SP, MP, and ACTION weights support custom per divisors and on/off switches in Game rules > Costs, with ACTION off by default and hidden from Weights when off.
+- **Score Studio adds configurable per and enabled switches for cost weights** ([#3232](https://github.com/cehinds/AshenSpire/pull/3232), `0.7.5.442`). SP, MP, and ACTION weights support custom per divisors and on/off switches in Game rules > Costs, with ACTION off by default and hidden from Weights when off.
 - **Score Studio edits card types, rarities, custom tags, and tag-based card type migration** ([#3233](https://github.com/cehinds/AshenSpire/pull/3233), `0.7.5.440`). Card types, Rarities, and Custom tags sit in Game rules, Cards › Set Card Type by tag migrates tagged cards in bulk, and physical smash cards now use Attack with the smash maneuver tag.
 - **Cards show layered status art with editable compositions** ([#3235](https://github.com/cehinds/AshenSpire/pull/3235), `0.7.5.438`). Ward forms a magical barrier, and six status treatments combine independent art layers. Score Studio edits their objects, effects, filters and placement.
 
