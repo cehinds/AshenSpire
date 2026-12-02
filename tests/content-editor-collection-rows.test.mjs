@@ -57,3 +57,49 @@ test('duplicate assigns a fresh id when the collection requires one', () =>
     DuplicateCollectionRow(rows, 0, 'id', 'Copy');
     assert.equal(rows[1].id, 'oneCopy2');
 });
+import { CreateFieldRenderers } from '../tools/score-studio/contentEditor/fieldRenderers.js';
+import { UI_CONFIG } from './helpers/content-editor-config.mjs';
+import { installDom } from './helpers/dom.mjs';
+
+test('object collection rows expose labeled expandable fields and preserve draft writes', () =>
+{
+    const restore = installDom();
+    try
+    {
+        const rows = [{ id: 'encounter-one', weight: 2, extra: { keep: true } }, { id: 'two' }];
+        const field = {
+            collectionActions: true,
+            fields: [
+                { path: 'id', label: 'Id', type: 'text' },
+                { path: 'weight', label: 'Weight', type: 'number' },
+            ],
+        };
+        let written;
+        const context = {
+            path: 'encounters',
+            slots: { Add() {} },
+            onChange: next => { written = next; },
+            refresh() {},
+        };
+        const renderer = CreateFieldRenderers(UI_CONFIG).objects;
+        const control = renderer.Control(field, rows, context);
+        const first = control.children[0];
+        assert.equal(first.tagName, 'DETAILS');
+        assert.equal(first.open, true);
+        assert.equal(control.children[1].open, false);
+        assert.equal(first.draggable, undefined);
+        const [summary, fields] = first.children;
+        assert.equal(summary.children[0].textContent, 'encounter-one');
+        assert.equal(fields.children[1].children[0].textContent, 'Weight');
+        const input = fields.children[1].children[1];
+        input.value = '5';
+        input.dispatchEvent({ type: 'input' });
+        assert.equal(written[0].weight, 5);
+        assert.deepEqual(written[0].extra, { keep: true });
+        assert.equal(written[1].id, 'two');
+    }
+    finally
+    {
+        restore();
+    }
+});
