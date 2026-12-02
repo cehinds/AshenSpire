@@ -10,6 +10,7 @@ import { balance } from '../content/balance.js';
 import { AddedCardSprites, PinnedStack, WithSpriteTransform } from './cardDesignGeometry.js';
 
 const BACKGROUND_LAYER = balance.cardArt.fixedLayer;
+const GLOBAL_PREFIX = 'global-';
 const APPLY_STATUS_OP = 'applyStatus';
 const NO_PREFIXES = Object.freeze({ keyword: '', status: '' });
 
@@ -22,6 +23,10 @@ function layerConfig(registries)
 export function CanHideCardArtLayer(layerId, registries = null)
 {
     const config = layerConfig(registries);
+    if (layerId.startsWith(GLOBAL_PREFIX))
+    {
+        return true;
+    }
     if (Object.hasOwn(config?.layers || {}, layerId))
     {
         return config.layers[layerId]?.canHide === true;

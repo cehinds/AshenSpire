@@ -13,7 +13,7 @@ import rowConfig from './cardArtRows.json' with { type: 'json' };
 import { balance } from '../../../src/content/balance.js';
 import { layeredCardArtCatalog } from '../../../src/content/layeredCardArt.generated.js';
 import { CardArtAssetKind, CardArtAssetsOfKind } from '../../../src/content/cardArtAssets.js';
-import { proceduralDefinitionArt } from '../../../src/ui/cardArtComposition.js';
+import { CardArtSpriteInventory, proceduralDefinitionArt } from '../../../src/ui/cardArtComposition.js';
 import {
     CanHideCardArtLayer,
     LayerStackOrder,
@@ -74,8 +74,12 @@ function defaultSprites(def)
         },
         { registries: studioRegistries },
     );
-    const sprites = art?.componentArt?.sprites;
-    return sprites ? EditableCardSprites(sprites, def.art?.layers?.added, studioRegistries) : null;
+    if (!art?.componentArt?.sprites && !art?.globalLayers?.length)
+    {
+        return null;
+    }
+    const sprites = CardArtSpriteInventory(art.componentArt, art.globalLayers);
+    return EditableCardSprites(sprites, def.art?.layers?.added, studioRegistries);
 }
 
 function ownLayers(def)

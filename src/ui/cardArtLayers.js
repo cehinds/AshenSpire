@@ -28,7 +28,8 @@ export function cardArtLayersHtml(composition) {
   // Keep this outside the component stage's stacking context: blend only with
   // the existing background image, before any object/effect PNG is painted.
   const background = treatment ? `<span data-art-background-color="${esc(treatment.id)}" style="position:absolute;inset:0;background:${color(treatment.color)};mix-blend-mode:color;pointer-events:none"></span>` : '';
-  const components = componentLayersHtml(composition.componentArt);
+  const components = composition.unifiedLayers
+    ? '' : componentLayersHtml(composition.componentArt);
   const layers = (composition.layers || []).slice(0, 3).map((layer, index) => {
     const theme = layer.kind === 'element' && Object.hasOwn(CARD_ART_ELEMENTS, layer.id) && CARD_ART_ELEMENTS[layer.id];
     const motif = Object.hasOwn(MOTIFS, layer.motif) && MOTIFS[layer.motif];
@@ -37,8 +38,25 @@ export function cardArtLayersHtml(composition) {
     const glow = theme ? `<span style="position:absolute;inset:0;background:radial-gradient(ellipse at 15% 65%,${color(theme.glow)}24,transparent 42%),radial-gradient(ellipse at 85% 30%,${color(theme.glow)}1c,transparent 40%)"></span>` : '';
     return `${glow}<svg data-art-${theme ? 'element' : 'status'}="${esc(layer.id)}" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;overflow:hidden;color:${tint};opacity:${theme ? '.34' : '.42'}" fill="none" stroke="currentColor" stroke-width="${theme ? '.55' : '.8'}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g${!theme && index > 1 ? ` transform="translate(0 ${index % 2 ? 7 : -7})"` : ''}>${motif}</g></svg>`;
   }).join('');
-  const global = GlobalCardArtHtml(composition.globalLayers);
+  const global = composition.unifiedLayers
+    ? unifiedLayersHtml(composition) : GlobalCardArtHtml(composition.globalLayers);
   return layers || components || global ? `<span data-card-art-layers aria-hidden="true" style="position:absolute;inset:0;display:block;overflow:hidden;pointer-events:none;border-radius:inherit">${background}${components}${layers}${global}</span>` : '';
+}
+
+function unifiedLayersHtml(composition)
+{
+    const globals = new Set((composition.globalLayers || []).map(layer => layer.id));
+    const sprites = [...composition.unifiedLayers]
+        .filter(layer => layer.id !== 'background')
+        .sort((first, second) => Number(first.css.zIndex) - Number(second.css.zIndex));
+    return sprites.map((sprite, index) =>
+    {
+        const body = globals.has(sprite.id)
+            ? CardArtComponentHtml(sprite)
+            : componentLayersHtml({ ...composition.componentArt, sprites: [sprite] });
+        return `<span style="position:absolute;inset:0;z-index:${index + 1};pointer-events:none">`
+            + body + '</span>';
+    }).join('');
 }
 
 export function GlobalCardArtHtml(sprites)

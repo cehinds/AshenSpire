@@ -65,10 +65,32 @@ const damageElement = (def, tags) => {
   return types.length === 1 ? cardArtElement(types[0]) : null;
 };
 
-function withGlobalCardArt(art, def, registries) {
+/** The visible component and shared sprites, in their default bottom-to-top order. */
+export function CardArtSpriteInventory(componentArt, globalLayers = []) {
+  const sprites = componentArt?.sprites || [];
+  const top = Math.max(0, ...sprites.map(sprite => Number(sprite.css?.zIndex) || 0));
+  return [...sprites, ...globalLayers.map((sprite, index) => ({
+    ...sprite, css: { ...sprite.css, zIndex: String(top + index + 1) },
+  }))];
+}
+
+function withGlobalCardArt(art, def, registries, tags = []) {
   if (!art) return art;
   const globalLayers = GlobalCardArtSprites(def, registries);
-  return globalLayers.length ? Object.freeze({ ...art, globalLayers }) : art;
+  if (!globalLayers.length) return ApplyCompositionOverrides(art, def, tags, registries);
+  const cardLayers = def?.art?.layers;
+  if (!cardLayers) {
+    const component = ApplyCompositionOverrides(art, def, tags, registries);
+    return Object.freeze({ ...component, globalLayers });
+  }
+  const inventory = CardArtSpriteInventory(art.componentArt, globalLayers);
+  const resolved = ApplyCardArtOverrides({ ...art.componentArt, sprites: inventory }, def, tags, registries);
+  const globalIds = new Set(globalLayers.map(layer => layer.id));
+  const components = resolved.sprites.filter(sprite => !globalIds.has(sprite.id));
+  const globals = resolved.sprites.filter(sprite => globalIds.has(sprite.id));
+  return Object.freeze({ ...art, path: resolved.path || art.path,
+    componentArt: art.componentArt ? { ...resolved, sprites: components } : null,
+    globalLayers: globals, unifiedLayers: resolved.sprites });
 }
 
 /** Projected tags select the action and element. The effective payload also owns
@@ -117,7 +139,7 @@ export function proceduralDefinitionArt(def, { ref, registries } = {}) {
       secondaryTags: facts.secondary,
       rank,
   }, { registries });
-  return withGlobalCardArt(ApplyCompositionOverrides(art, def, tags, registries), def, registries);
+  return withGlobalCardArt(art, def, registries, tags);
 }
 
 /** Every active status can contribute a small motif; registry labels are data, not markup. */
@@ -167,7 +189,7 @@ export function simpleCardArt(def, { ref, registries = null, large = false, vari
   const requestedVariant = variant ?? def.art?.variant;
   const selectedVariant = Number.isInteger(requestedVariant) && requestedVariant >= 1 && requestedVariant <= 5
     ? requestedVariant : category === 'magical' ? theme.variant : physicalVariant(def, ref);
-  const componentArt = ApplyCardArtOverrides(approvedCardArt({category, maneuver, element, tags, def}), def, tags, registries);
+  const componentArt = approvedCardArt({category, maneuver, element, tags, def});
   if (maneuver === 'skill' && !componentArt) return null;
   // Primary action consumes one of four visual identities; element consumes another.
   const statuses = Object.freeze(cardArtStatuses(def, tags, registries).slice(0, element ? 2 : 3));
@@ -176,7 +198,7 @@ export function simpleCardArt(def, { ref, registries = null, large = false, vari
     path: componentArt?.path || `assets/cards/library/${category}-${maneuver}-${String(selectedVariant).padStart(2, '0')}-${large ? 1024 : 512}.webp`,
     kind: 'simple', fit: 'cover', position: '50% 50%', category, maneuver, element, variant: selectedVariant,
     filter: !componentArt && category === 'magical' ? theme.filter : '', statuses, layers, componentArt,
-  }), def, registries);
+  }), def, registries, tags);
 }
 
 /** Six actions × ten presentation elements; variants apply to retained flat bases. */

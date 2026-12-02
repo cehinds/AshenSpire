@@ -85,7 +85,7 @@ export function GlobalCardArtSprites(def, registries)
             mixBlendMode: blendModes.has(rule.blendMode) ? rule.blendMode : 'normal',
             pointerEvents: 'none',
         };
-        sprites.push({ id, assetId, path: asset?.path, parts, css });
+        sprites.push({ id, assetId, label: rule.name || id, path: asset?.path, parts, css });
     }
     return sprites;
 }
