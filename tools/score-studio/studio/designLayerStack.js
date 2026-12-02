@@ -27,7 +27,7 @@ export function LayerStackSelection(row, card, id, order, mutate, redraw)
     row.classList.toggle(ui.classes.selected, choose.checked);
 }
 
-export function LayerStackToolbar(card, ids, move, redraw)
+export function LayerStackToolbar(card, ids, move, redraw, remove)
 {
     const host = document.createElement('div');
     for (const [label, action] of [
@@ -38,6 +38,7 @@ export function LayerStackToolbar(card, ids, move, redraw)
             selection.active = selection.ids[0];
             redraw();
         }],
+        [ui.remove, remove],
         [ui.up, () => move(LayerSelection(card).active, -1)],
         [ui.down, () => move(LayerSelection(card).active, 1)],
     ])

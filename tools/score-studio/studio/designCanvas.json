@@ -70,5 +70,7 @@
     "overlay": "design-canvas-selection"
   },
   "percent": 100,
-  "degreesPerRadian": 57.29577951308232
+  "degreesPerRadian": 57.29577951308232,
+  "remove": "Remove added layers",
+  "removeBlocked": "Cannot remove: a locked layer must keep its position."
 }

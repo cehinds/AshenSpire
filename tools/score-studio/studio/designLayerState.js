@@ -1,4 +1,4 @@
-import { DesignTransform, MoveInStack, PinnedStack } from '../../../src/ui/cardDesignGeometry.js';
+import { DesignTransform, MoveInStack, PinnedStack, RemoveFromStack } from '../../../src/ui/cardDesignGeometry.js';
 import { CardArtCutout, CardArtPreset } from '../../../src/ui/cardStatusSymbols.js';
 import ui from './designCanvas.json' with { type: 'json' };
 
@@ -107,4 +107,31 @@ export function SaveTransform(card, target, values)
             delete container[key];
         }
     }
+}
+
+export function RemoveLayers(layers, topFirst, chosen)
+{
+    const removing = chosen.filter(id => Object.hasOwn(layers.added || {}, id));
+    const order = RemoveFromStack(topFirst, removing, layers.locked);
+    if (!order)
+    {
+        return false;
+    }
+    for (const id of removing)
+    {
+        if (IsLayerLocked(layers, id))
+        {
+            continue;
+        }
+        for (const key of ['added', 'assets', 'transforms'])
+        {
+            if (layers[key])
+            {
+                delete layers[key][id];
+            }
+        }
+        layers.hidden = layers.hidden?.filter(candidate => candidate !== id) || [];
+    }
+    layers.order = order.reverse();
+    return true;
 }

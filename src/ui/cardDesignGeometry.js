@@ -137,3 +137,12 @@ export function AddedCardSprites(added, config, createSprite, above = 0)
     }
     return result;
 }
+
+export function RemoveFromStack(current, removing, locked = {})
+{
+    const removable = removing.filter(id => !Object.hasOwn(locked, id));
+    const remaining = current.filter(id => !removable.includes(id));
+    const cannotKeepAnchor = Object.entries(locked).some(([id, index]) =>
+        remaining.includes(id) && index >= remaining.length);
+    return cannotKeepAnchor ? null : PinnedStack(remaining, locked);
+}

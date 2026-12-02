@@ -1,3 +1,4 @@
+import { Toast } from './toast.js';
 import { DesignTransformControls, WireDesignCanvas } from './designCanvas.js';
 import { LayerStackSelection, LayerStackToolbar } from './designLayerStack.js';
 import canvasConfig from './designCanvas.json' with { type: 'json' };
@@ -27,7 +28,7 @@ import { StudioText } from '../studioText.js';
 import { SearchableChoice } from './kit/searchableChoice.js';
 import { EditableCardSprites } from '../../../src/ui/cardArtOverrides.js';
 import { MoveInStack, PinnedStack } from '../../../src/ui/cardDesignGeometry.js';
-import { AddLayer, IsLayerLocked, LayerSelection } from './designLayerState.js';
+import { AddLayer, IsLayerLocked, LayerSelection, RemoveLayers } from './designLayerState.js';
 import { SetCustomizationView } from './views.js';
 import { SelectDesignScope } from './designScopes.js';
 import {
@@ -466,7 +467,7 @@ export function RenderDesignCardArtRows(list, def)
     }
     const ids = rowLayerIds(def, sprites);
     list.append(LayerStackToolbar(def, ids.filter(id => id !== BACKGROUND_LAYER),
-        moveLayer, () => RenderDesignCardArtRows(list, def)));
+        moveLayer, () => RenderDesignCardArtRows(list, def), removeSelectedLayers));
     list.append(DesignTransformControls(def));
     for (const layerId of ids)
     {
@@ -510,6 +511,22 @@ export function AddDesignLayer(asset, offset)
         }
     });
     return id;
+}
+
+function removeSelectedLayers()
+{
+    const def = SelectedCardDef();
+    const topFirst = currentOrder()?.reverse() || [];
+    const selected = LayerSelection(def).ids;
+    const probe = structuredClone(ownLayers(def));
+    if (!RemoveLayers(probe, topFirst, selected))
+    {
+        Toast(canvasConfig.removeBlocked, 'error');
+        return;
+    }
+    editLayers(layers => RemoveLayers(layers, topFirst, selected));
+    Object.assign(LayerSelection(def), { ids: [], active: null });
+    RenderInspectorRows();
 }
 
 export function MoveDesignLayer(id, direction)
