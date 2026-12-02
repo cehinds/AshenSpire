@@ -179,3 +179,18 @@ test('a choice enhanced in a detached rule row stays mounted and syncs after ins
     SyncSearchableChoice(select);
     assert.equal(host.parentNode, null);
 });
+
+test('a detached hidden native select produces an initially hidden choice', () =>
+{
+    const { doc } = testPicker();
+    const label = doc.createElement('label');
+    const select = doc.createElement('select');
+    select.options = [{ value: 'x', label: 'X' }];
+    select.value = 'x';
+    select.hidden = true;
+    Object.defineProperty(select, 'selectedOptions', { get: () => select.options });
+    label.append(select);
+    const host = SearchableChoice(select, { label: 'Hidden' });
+    assert.equal(host.parentNode, label);
+    assert.equal(host.hidden, true);
+});

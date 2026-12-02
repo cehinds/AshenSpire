@@ -158,13 +158,10 @@ export function SearchableChoice(select, { label, termsFor, focusKey, allowNew =
     let recent = new Map();
     const sync = () =>
     {
-        if (!select.isConnected)
+        if (!select.isConnected && select.parentElement !== host)
         {
-            if (select.parentElement !== host)
-            {
-                close();
-                host.remove();
-            }
+            close();
+            host.remove();
             return;
         }
         if (select.parentElement !== host && select.isConnected)
