@@ -6,7 +6,7 @@
     "notSaved": "Not saved",
     "splitterTip": "Drag to resize the list; double-click to reset",
     "more": "More",
-    "moreMark": "⋮",
+    "moreMark": "\u00e2\u2039\u00ae",
     "conflictTitle": "The game file changed since you edited it",
     "conflictBody": "{path} was changed in the game after you started your edit. Keep your version, or use the game's?",
     "conflictKeep": "Keep mine",
@@ -33,7 +33,7 @@
     "listClearTitle": "Remove every item from this list",
     "listNotArray": "JSON file must contain a list (array) for this field.",
     "add": "+ Add",
-    "remove": "×",
+    "remove": "\u00c3\u2014",
     "removeTitle": "Remove this line",
     "cardLimits": {
       "effects": {
@@ -44,7 +44,7 @@
         "capped": "Drawbacks {count}/{limit}",
         "uncapped": "Drawbacks {count}"
       },
-      "separator": " · "
+      "separator": " \u00c2\u00b7 "
     },
     "templates": {
       "newButton": "+ New",
@@ -64,11 +64,13 @@
     "collection": {
       "duplicate": "Copy",
       "duplicateTitle": "Duplicate this line",
-      "up": "↑",
+      "up": "\u00e2\u2020\u2018",
       "upTitle": "Move up",
-      "down": "↓",
+      "down": "\u00e2\u2020\u201c",
       "downTitle": "Move down",
-      "copySuffix": "Copy"
+      "copySuffix": "Copy",
+      "grip": "\u283f",
+      "gripTitle": "Drag to reorder; use arrows with the keyboard"
     }
   },
   "splitter": {
@@ -261,7 +263,12 @@
     "override": "studio-toggle ce-override",
     "templateNote": "ce-template-note",
     "templateProblem": "ce-template-problem",
-    "collectionAction": "ce-collection-action"
+    "collectionAction": "ce-collection-action",
+    "collectionObject": "ce-collection-object",
+    "collectionSummary": "ce-collection-summary",
+    "collectionFields": "ce-collection-fields",
+    "collectionField": "ce-collection-field",
+    "collectionActions": "ce-collection-actions"
   },
   "mechanics": {
     "$note": "Words and class names of the Mechanics sections: feature lines, rule rows, and the panels under the form.",

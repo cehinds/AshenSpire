@@ -13,6 +13,7 @@ const JSON_ACCEPT = '.json,application/json';
 const FILE_INPUT_TYPE = 'file';
 const CARDS_ARRAY_KEY = 'cards';
 const CARD_ID_KEY = 'id';
+const expandedCollections = new Map();
 
 function extractListFromJson(parsed, isObjects)
 {
@@ -208,9 +209,14 @@ function rowActions(renderer, field, context, items, index, row)
     const down = Button(words.down, renderer.classes.collectionAction, () => move(index + 1), words.downTitle);
     up.disabled = index === 0;
     down.disabled = index === items.length - 1;
-    row.append(duplicate, up, down);
-    row.draggable = true;
-    row.addEventListener('dragstart', (event) =>
+    const grip = Button(words.grip, renderer.classes.collectionAction,
+        () => {}, words.gripTitle);
+    grip.draggable = true;
+    const actions = CreateElement('span', { className: renderer.classes.collectionActions },
+        [grip, duplicate, up, down]);
+    actions.addEventListener('click', event => event.stopPropagation());
+    row.append(actions);
+    grip.addEventListener('dragstart', (event) =>
     {
         event.stopPropagation();
         event.dataTransfer.setData('application/x-studio-row', String(index));
@@ -337,11 +343,37 @@ export class ObjectsRenderer extends FieldRenderer
                 items,
                 index,
             );
-            return rowActions(this, field, context, items, index, this.Row(
-                inputs,
-                remove,
-                JSON.stringify(item),
-            ));
+            const heading = field.summaryKey || field.uniqueKey || field.fields[0]?.path;
+            const title = String(GetFieldValue(item, heading) || item.id || index + 1);
+            const summary = CreateElement('summary',
+                { className: this.classes.collectionSummary },
+                [CreateElement('span', { text: title, title })]);
+            const removeButton = Button(this.ui.text.remove, this.classes.remove,
+                remove, this.ui.text.removeTitle);
+            removeButton.addEventListener('click', event => event.stopPropagation());
+            rowActions(this, field, context, items, index, summary);
+            summary.append(removeButton);
+            const details = CreateElement('details',
+                { className: this.classes.collectionObject },
+                [summary, CreateElement('div',
+                    { className: this.classes.collectionFields }, inputs)]);
+            const expansionKey = JSON.stringify([context.path, field.fields.map(row => row.path)]);
+            const expanded = expandedCollections.get(expansionKey);
+            details.open = expanded ? expanded.has(index) : index === 0;
+            details.addEventListener('toggle', () =>
+            {
+                const indices = expandedCollections.get(expansionKey) || new Set([0]);
+                if (details.open)
+                {
+                    indices.add(index);
+                }
+                else
+                {
+                    indices.delete(index);
+                }
+                expandedCollections.set(expansionKey, indices);
+            });
+            return details;
         });
         return this.RowList(
             rows,
@@ -419,6 +451,8 @@ export class ObjectsRenderer extends FieldRenderer
             path: subContext.path,
             control,
         });
-        return control;
+        return CreateElement('label',
+            { className: this.classes.collectionField, title: subField.hint || subField.label },
+            [CreateElement('span', { text: subField.label }), control]);
     }
 }
