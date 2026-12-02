@@ -154,3 +154,12 @@ explicit order, duplicates, unknown IDs and fallback (17/17 art tests); the
 priority form test proves mapped options and isolated edits. No production
 priority values have been authored. Native-source disposal removes orphaned
 chooser wrappers; searchable controls tests pass 5/5.
+
+Canvas UI follow-up targets the real preview ID for centering, keeps each layer
+in a single grid row with the lock icon and selection checkbox at the right,
+and gives short transform labels full hover help. Icon gesture controls retain
+their existing handlers and accessible labels; model tests remain 6/6.
+Review also found scenario class selection being overwritten by an assigned deck
+class. Scenarios now pass an authoritative class option; ordinary Test deck keeps
+its existing class-following behavior. Legacy device imports validate the full
+portable shape and catch unavailable storage before mutating a project.

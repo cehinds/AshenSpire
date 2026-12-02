@@ -18,10 +18,10 @@
     "rules": "Rules text"
   },
   "labels": {
-    "x": "Horizontal offset (%)",
-    "y": "Vertical offset (%)",
+    "x": "X (%)",
+    "y": "Y (%)",
     "scale": "Scale",
-    "rotation": "Rotation (\u00b0)"
+    "rotation": "Angle (\u00b0)"
   },
   "limits": {
     "x": [
@@ -71,10 +71,27 @@
     "source": "design-library-drag-source",
     "button": "design-canvas-button",
     "control": "design-canvas-control",
-    "toolbar": "design-stack-toolbar"
+    "toolbar": "design-stack-toolbar",
+    "position": "design-layer-position",
+    "selection": "design-layer-choice"
   },
   "percent": 100,
   "degreesPerRadian": 57.29577951308232,
   "remove": "Remove added layers",
-  "removeBlocked": "Cannot remove: a locked layer must keep its position."
+  "removeBlocked": "Cannot remove: a locked layer must keep its position.",
+  "glyphs": {
+    "locked": "\ud83d\udd12",
+    "unlocked": "\ud83d\udd13",
+    "up": "\u2191",
+    "down": "\u2193",
+    "move": "\u2194",
+    "rotate": "\u21bb",
+    "reset": "\u21ba"
+  },
+  "hints": {
+    "x": "Horizontal offset (%)",
+    "y": "Vertical offset (%)",
+    "scale": "Scale",
+    "rotation": "Rotation (\u00b0)"
+  }
 }

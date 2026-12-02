@@ -5,10 +5,12 @@ export function LayerStackSelection(row, card, id, order, mutate, redraw)
 {
     const selection = LayerSelection(card);
     const position = document.createElement('span');
+    position.className = ui.classes.position;
     position.textContent = String(order.indexOf(id));
     row.prepend(position);
     const choose = document.createElement('input');
     choose.type = 'checkbox';
+    choose.className = ui.classes.selection;
     choose.checked = selection.ids.includes(id);
     choose.setAttribute('aria-label', ui.select);
     choose.addEventListener('change', () =>
@@ -20,7 +22,9 @@ export function LayerStackSelection(row, card, id, order, mutate, redraw)
     lock.type = 'button';
     lock.className = ui.classes.lock + ' ' + ui.classes.button;
     const locked = IsLayerLocked(card.art?.layers, id);
-    lock.textContent = locked ? ui.unlock : ui.lock;
+    lock.textContent = locked ? ui.glyphs.locked : ui.glyphs.unlocked;
+    lock.title = locked ? ui.unlock : ui.lock;
+    lock.setAttribute('aria-label', lock.title);
     lock.setAttribute('aria-pressed', String(locked));
     lock.addEventListener('click', () => mutate(layers => PinLayer(layers, order, id)));
     row.append(lock, choose);
@@ -31,7 +35,7 @@ export function LayerStackToolbar(card, ids, move, redraw, remove)
 {
     const host = document.createElement('div');
     host.className = ui.classes.toolbar;
-    for (const [label, action] of [
+    for (const [label, action, glyph] of [
         [ui.all, () =>
         {
             const selection = LayerSelection(card);
@@ -40,14 +44,16 @@ export function LayerStackToolbar(card, ids, move, redraw, remove)
             redraw();
         }],
         [ui.remove, remove],
-        [ui.up, () => move(LayerSelection(card).active, -1)],
-        [ui.down, () => move(LayerSelection(card).active, 1)],
+        [ui.up, () => move(LayerSelection(card).active, -1), ui.glyphs.up],
+        [ui.down, () => move(LayerSelection(card).active, 1), ui.glyphs.down],
     ])
     {
         const control = document.createElement('button');
         control.type = 'button';
         control.className = ui.classes.button;
-        control.textContent = label;
+        control.textContent = glyph || label;
+        control.title = label;
+        control.setAttribute('aria-label', label);
         control.addEventListener('click', action);
         host.append(control);
     }

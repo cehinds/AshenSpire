@@ -6,12 +6,14 @@ import ui from './designCanvas.json' with { type: 'json' };
 
 const editOptions = { autoName: false, autoText: false };
 
-function button(label, action)
+function button(label, action, glyph = label)
 {
     const control = document.createElement('button');
     control.type = 'button';
     control.className = ui.classes.button;
-    control.textContent = label;
+    control.textContent = glyph;
+    control.title = label;
+    control.setAttribute('aria-label', label);
     control.addEventListener('click', action);
     return control;
 }
@@ -50,6 +52,7 @@ export function DesignTransformControls(card)
     {
         const label = document.createElement('label');
         label.textContent = labelText;
+        label.title = ui.hints[key];
         const input = document.createElement('input');
         input.type = 'number';
         input.className = ui.classes.control;
@@ -92,7 +95,7 @@ export function DesignTransformControls(card)
     host.append(button(ui.reset, () =>
     {
         MutateSelectedCard(def => SaveTransform(def, selection, {}), editOptions);
-    }));
+    }, ui.glyphs.reset));
     return host;
 }
 
@@ -204,8 +207,8 @@ function pointerGesture(event, rotate)
 
 export function DesignGestureControls(host)
 {
-    const move = button(ui.moveHandle, () => {});
-    const rotate = button(ui.rotateHandle, () => {});
+    const move = button(ui.moveHandle, () => {}, ui.glyphs.move);
+    const rotate = button(ui.rotateHandle, () => {}, ui.glyphs.rotate);
     move.addEventListener('pointerdown', event => pointerGesture(event, false));
     rotate.addEventListener('pointerdown', event => pointerGesture(event, true));
     host.append(move, rotate);
@@ -244,7 +247,7 @@ export function RefreshDesignCanvasHandles()
     }
     const bounds = sprite.getBoundingClientRect();
     const container = preview.getBoundingClientRect();
-    const handle = button(ui.rotateHandle, () => {});
+    const handle = button(ui.rotateHandle, () => {}, ui.glyphs.rotate);
     handle.className = ui.classes.overlay;
     handle.style.left = (bounds.right - container.left) + 'px';
     handle.style.top = (bounds.top - container.top) + 'px';
