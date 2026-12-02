@@ -139,6 +139,15 @@ export class OpenFileStore
         return run;
     }
 
+    /** Saves a selected entry over the latest saved baseline, leaving other live drafts alone. */
+    SaveSnapshot(snapshot)
+    {
+        const run = this.saving.then(() => this.SaveNow(snapshot(this.SavedValue())));
+        this.saving = run.catch(() =>
+        {});
+        return run;
+    }
+
     // A stale save rereads the file; a refused create keeps the new file unsaved, with nothing
     // of ours on disk to reread.
     async Refused(
@@ -186,23 +195,27 @@ export class OpenFileStore
     }
 
     /** { saved, refused, rebuildError }: refused holds the server's words when the file changed. */
-    async SaveNow()
+    async SaveNow(value = this.value)
     {
-        if (!this.dirty)
+        const shape = JSON.stringify(value);
+        if (shape === this.savedShape)
         {
             return { saved: false, refused: null };
         }
-        const shape = JSON.stringify(this.value);
         const revision = this.editRevision;
         const text = this.codec.Format(
             this.text,
-            this.value,
+            value,
             this.indent,
         );
         const creating = Boolean(this.isNew);
         const attempt = await this.TryWrite(text, creating);
         if (attempt.error)
         {
+            if (value !== this.value && attempt.error.stale)
+            {
+                return { saved: false, refused: attempt.error.message };
+            }
             return this.Refused(
                 attempt.error,
                 creating,

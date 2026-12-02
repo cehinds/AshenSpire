@@ -55,10 +55,10 @@ export class TemplatePicker
         return input;
     }
 
-    Open()
+    Open(onCreate = this.onCreate)
     {
         const select = this.TemplateSelect();
-        const create = () => this.Create(select.value, input);
+        const create = () => this.Create(select.value, input, onCreate);
         const cancel = () => this.Render(this.templates);
         const input = this.IdInput((event) =>
         {
@@ -84,9 +84,9 @@ export class TemplatePicker
         input.focus();
     }
 
-    async Create(templateId, input)
+    async Create(templateId, input, onCreate = this.onCreate)
     {
-        const made = await this.onCreate(templateId, input.value);
+        const made = await onCreate(templateId, input.value);
         if (made)
         {
             this.Render(this.templates);

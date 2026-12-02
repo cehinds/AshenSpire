@@ -34,6 +34,7 @@ export function CreateFromTemplate({
     templateId,
     id,
     extension,
+    value = null,
 })
 {
     const trimmed = String(id ?? '').trim();
@@ -47,6 +48,9 @@ export function CreateFromTemplate({
     const add = section.folder
         ? addToFolder
         : addToArrayFile;
-    add(section, store, templates.NewEntry(trimmed, templateId), key);
+    const created = value
+        ? { ...structuredClone(value), [templates.keyField]: trimmed }
+        : templates.NewEntry(trimmed, templateId);
+    add(section, store, created, key);
     return { key };
 }

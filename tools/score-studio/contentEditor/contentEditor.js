@@ -1,6 +1,7 @@
 // The Score Studio "Game rules" tab: pick a section, edit entries, then Save, Revert or Check.
 // Every word, class name, route and size comes from the JSON files contentConfig.js loads.
 import { Toast } from '../studio/toast.js';
+import { RegisterComponentActions, RefreshComponentActions } from '../studio/componentActions.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { CheckOutput } from './checkOutput.js';
 import { AdoptDrafts } from './adoptDrafts.js';
@@ -79,6 +80,8 @@ class ContentEditor
     constructor(panel, config)
     {
         this.config = config;
+        this.panel = panel;
+        RegisterComponentActions(SHOWN_PANEL_CLASS, () => this.ComponentActions());
         this.ui = config.ui;
         this.classes = config.ui.classes;
         this.text = config.ui.text;
@@ -271,6 +274,50 @@ class ContentEditor
     {
         this.toolbar.ShowUnsaved(this.ShortNames(this.store.DirtyPaths()));
         this.impact.Schedule();
+        RefreshComponentActions();
+    }
+
+    ComponentActions()
+    {
+        if (!this.panel.isConnected || this.panel.closest('[hidden]')
+            || !this.panel.classList.contains(SHOWN_PANEL_CLASS))
+        {
+            return null;
+        }
+        const section = this.current;
+        const entry = section?.selected;
+        const templates = section?.templates;
+        const canCreate = Boolean(templates?.templates);
+        return {
+            label: entry?.Label() ?? section?.config.label,
+            new: { enabled: canCreate, run: () => templates.picker.Open() },
+            save: { enabled: Boolean(entry && this.store.File(entry.file).dirty),
+                run: () => this.SaveEntry(entry) },
+            saveAs: { enabled: Boolean(canCreate && entry), run: () =>
+            {
+                const value = structuredClone(entry.Read());
+                templates.picker.Open((template, id) => templates.Create(template, id, value));
+            } },
+        };
+    }
+
+    SaveEntry(entry)
+    {
+        if (this.HeldByProblems())
+        {
+            return Promise.resolve();
+        }
+        return this.Run(async () =>
+        {
+            const result = await this.store.File(entry.file).SaveSnapshot(entry.SavedRoot);
+            const message = result.refused || result.rebuildError || this.FilesMessage(
+                this.text.saved, this.text.nothingToSave, result.saved ? [entry.file] : [],
+            );
+            this.SetStatus(message, Boolean(result.refused || result.rebuildError));
+            Toast(message, result.refused || result.rebuildError ? 'error' : 'success');
+            this.AnnounceScoringSave(result.saved ? [entry.file] : []);
+            RefreshComponentActions();
+        });
     }
 
     WarnUnsaved(event)
@@ -348,6 +395,7 @@ class ContentEditor
         {
             this.SetStatus(this.text.loading);
             await this.current.Open();
+            RefreshComponentActions();
             this.SetStatus('');
         });
     }

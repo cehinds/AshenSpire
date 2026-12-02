@@ -1,0 +1,1051 @@
+[
+  {
+    "id": "rewardOffers",
+    "label": "Reward offers and rank ups",
+    "file": "games/ashenspire/packs/core/rewards.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "path": "",
+        "label": "Reward offers and rank ups"
+      }
+    ],
+    "fields": [
+      {
+        "path": "combatOfferCount.min",
+        "label": "Combat offer count / Min",
+        "type": "number",
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      },
+      {
+        "path": "combatOfferCount.max",
+        "label": "Combat offer count / Max",
+        "type": "number",
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      },
+      {
+        "path": "combatOfferCount.appliesAtOfferCount",
+        "label": "Combat offer count / Applies at offer count",
+        "type": "number",
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      },
+      {
+        "path": "eliteRelic.choices",
+        "label": "Elite relic / Choices",
+        "type": "number",
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      },
+      {
+        "path": "armamentReward.elite.chancePct",
+        "label": "Armament reward / Elite / Chance %",
+        "type": "number",
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      },
+      {
+        "path": "armamentReward.elite.min",
+        "label": "Armament reward / Elite / Min",
+        "type": "number",
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      },
+      {
+        "path": "armamentReward.elite.max",
+        "label": "Armament reward / Elite / Max",
+        "type": "number",
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      },
+      {
+        "path": "armamentReward.boss.chancePct",
+        "label": "Armament reward / Boss / Chance %",
+        "type": "number",
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      },
+      {
+        "path": "armamentReward.boss.min",
+        "label": "Armament reward / Boss / Min",
+        "type": "number",
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      },
+      {
+        "path": "armamentReward.boss.max",
+        "label": "Armament reward / Boss / Max",
+        "type": "number",
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      },
+      {
+        "path": "rewardGroups",
+        "label": "Reward groups",
+        "type": "objects",
+        "collectionActions": true,
+        "uniqueKey": "id",
+        "fields": [
+          {
+            "path": "id",
+            "label": "Id",
+            "type": "text"
+          },
+          {
+            "path": "weight",
+            "label": "Weight",
+            "type": "number"
+          },
+          {
+            "path": "categories",
+            "label": "Categories",
+            "type": "list",
+            "itemType": "text",
+            "collectionActions": true
+          }
+        ],
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      },
+      {
+        "path": "treasureRewardGroups",
+        "label": "Treasure reward groups",
+        "type": "objects",
+        "collectionActions": true,
+        "uniqueKey": "id",
+        "fields": [
+          {
+            "path": "id",
+            "label": "Id",
+            "type": "text"
+          },
+          {
+            "path": "weight",
+            "label": "Weight",
+            "type": "number"
+          },
+          {
+            "path": "categories",
+            "label": "Categories",
+            "type": "list",
+            "itemType": "text",
+            "collectionActions": true
+          }
+        ],
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      },
+      {
+        "path": "rankUp.chancePct.normal",
+        "label": "Rank up / Chance % / Normal",
+        "type": "number",
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      },
+      {
+        "path": "rankUp.chancePct.elite",
+        "label": "Rank up / Chance % / Elite",
+        "type": "number",
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      },
+      {
+        "path": "rankUp.chancePct.boss",
+        "label": "Rank up / Chance % / Boss",
+        "type": "number",
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      },
+      {
+        "path": "rankUp.bonusPickPct",
+        "label": "Rank up / Bonus pick %",
+        "type": "number",
+        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+      }
+    ],
+    "saveFieldsOnly": true
+  },
+  {
+    "id": "rewardEligibility",
+    "label": "Reward eligibility",
+    "file": "games/ashenspire/packs/core/rewards.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "path": "eligibility",
+        "label": "Reward eligibility"
+      }
+    ],
+    "fields": [
+      {
+        "path": "playableOnly",
+        "label": "Playable only",
+        "type": "boolean",
+        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+      },
+      {
+        "path": "combatCards.skipOwned",
+        "label": "Combat cards / Skip owned",
+        "type": "boolean",
+        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+      },
+      {
+        "path": "excludeCardIds",
+        "label": "Exclude card ids",
+        "type": "list",
+        "itemType": "text",
+        "collectionActions": true,
+        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+      },
+      {
+        "path": "weapons.groups",
+        "label": "Weapons / Groups",
+        "type": "list",
+        "itemType": "text",
+        "collectionActions": true,
+        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+      },
+      {
+        "path": "armor.groups",
+        "label": "Armor / Groups",
+        "type": "list",
+        "itemType": "text",
+        "collectionActions": true,
+        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+      },
+      {
+        "path": "weaponArts.skipOwned",
+        "label": "Weapon arts / Skip owned",
+        "type": "boolean",
+        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+      },
+      {
+        "path": "weaponArts.cardIds",
+        "label": "Weapon arts / Card ids",
+        "type": "list",
+        "itemType": "text",
+        "collectionActions": true,
+        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+      },
+      {
+        "path": "weaponArts.legacyClaimIds",
+        "label": "Weapon arts / Legacy claim ids",
+        "type": "list",
+        "itemType": "text",
+        "collectionActions": true,
+        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+      },
+      {
+        "path": "potions.excludeKinds",
+        "label": "Potions / Exclude kinds",
+        "type": "list",
+        "itemType": "text",
+        "collectionActions": true,
+        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+      },
+      {
+        "path": "relics.allow",
+        "label": "Relics / Allow",
+        "type": "list",
+        "itemType": "text",
+        "collectionActions": true,
+        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+      },
+      {
+        "path": "relics.pools",
+        "label": "Relics / Pools",
+        "type": "list",
+        "itemType": "text",
+        "collectionActions": true,
+        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+      },
+      {
+        "path": "relics.weights.brimmingGourd",
+        "label": "Relics / Weights / Brimming gourd",
+        "type": "number",
+        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+      },
+      {
+        "path": "relics.combatIds",
+        "label": "Relics / Combat ids",
+        "type": "list",
+        "itemType": "text",
+        "collectionActions": true,
+        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+      }
+    ]
+  },
+  {
+    "id": "rewardEquipmentGroups",
+    "label": "Reward equipment groups",
+    "file": "games/ashenspire/packs/core/rewards.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "each": "equipmentGroups"
+      }
+    ],
+    "fields": [
+      {
+        "path": "family",
+        "label": "Family",
+        "type": "select",
+        "options": [
+          "armament",
+          "armour"
+        ]
+      },
+      {
+        "path": "allTags",
+        "label": "All tags",
+        "type": "list",
+        "itemType": "text",
+        "collectionActions": true
+      },
+      {
+        "path": "members",
+        "label": "Members",
+        "type": "list",
+        "itemType": "text",
+        "collectionActions": true
+      }
+    ]
+  },
+  {
+    "id": "merchantPrices",
+    "label": "Merchant prices",
+    "file": "games/ashenspire/packs/core/shops.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "path": "",
+        "label": "Merchant prices"
+      }
+    ],
+    "fields": [
+      {
+        "path": "price",
+        "label": "Price",
+        "type": "number",
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "rankPricePct",
+        "label": "Rank price %",
+        "type": "number",
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "rankedOfferChancePct.1",
+        "label": "Ranked offer chance % / 1",
+        "type": "number",
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "rankedOfferChancePct.2",
+        "label": "Ranked offer chance % / 2",
+        "type": "number",
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "priceTable.card.common",
+        "label": "Price table / Card / Common",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "priceTable.card.uncommon",
+        "label": "Price table / Card / Uncommon",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "priceTable.card.rare",
+        "label": "Price table / Card / Rare",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "priceTable.relic.common",
+        "label": "Price table / Relic / Common",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "priceTable.relic.uncommon",
+        "label": "Price table / Relic / Uncommon",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "priceTable.relic.rare",
+        "label": "Price table / Relic / Rare",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "priceTable.armament.common",
+        "label": "Price table / Armament / Common",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "priceTable.armament.uncommon",
+        "label": "Price table / Armament / Uncommon",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "priceTable.armament.rare",
+        "label": "Price table / Armament / Rare",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "priceTable.armour.common",
+        "label": "Price table / Armour / Common",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "priceTable.armour.uncommon",
+        "label": "Price table / Armour / Uncommon",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "priceTable.armour.rare",
+        "label": "Price table / Armour / Rare",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "priceTable.weaponArt",
+        "label": "Price table / Weapon art",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      },
+      {
+        "path": "priceTable.flask",
+        "label": "Price table / Flask",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+      }
+    ],
+    "saveFieldsOnly": true
+  },
+  {
+    "id": "merchantServices",
+    "label": "Merchant services",
+    "file": "games/ashenspire/packs/core/shops.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "path": "",
+        "label": "Merchant services"
+      }
+    ],
+    "fields": [
+      {
+        "path": "rankUp.stockChancePct",
+        "label": "Rank up / Stock chance %",
+        "type": "number",
+        "hint": "Edits the canonical merchant services source; Save writes this entry."
+      },
+      {
+        "path": "cardCopy.stockChancePct",
+        "label": "Card copy / Stock chance %",
+        "type": "number",
+        "hint": "Edits the canonical merchant services source; Save writes this entry."
+      },
+      {
+        "path": "cardCopy.uses",
+        "label": "Card copy / Uses",
+        "type": "number",
+        "hint": "Edits the canonical merchant services source; Save writes this entry."
+      },
+      {
+        "path": "cardCopy.price",
+        "label": "Card copy / Price",
+        "type": "number",
+        "hint": "Edits the canonical merchant services source; Save writes this entry."
+      },
+      {
+        "path": "cardRemoval.enabled",
+        "label": "Card removal / Enabled",
+        "type": "boolean",
+        "hint": "Edits the canonical merchant services source; Save writes this entry."
+      },
+      {
+        "path": "cardRemoval.uses",
+        "label": "Card removal / Uses",
+        "type": "number",
+        "hint": "Edits the canonical merchant services source; Save writes this entry."
+      },
+      {
+        "path": "trader.always",
+        "label": "Trader / Always",
+        "type": "list",
+        "itemType": "text",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant services source; Save writes this entry."
+      },
+      {
+        "path": "trader.optional",
+        "label": "Trader / Optional",
+        "type": "list",
+        "itemType": "text",
+        "collectionActions": true,
+        "hint": "Edits the canonical merchant services source; Save writes this entry."
+      },
+      {
+        "path": "trader.minCategories",
+        "label": "Trader / Min categories",
+        "type": "number",
+        "hint": "Edits the canonical merchant services source; Save writes this entry."
+      },
+      {
+        "path": "trader.maxCategories",
+        "label": "Trader / Max categories",
+        "type": "number",
+        "hint": "Edits the canonical merchant services source; Save writes this entry."
+      },
+      {
+        "path": "trader.smithChance",
+        "label": "Trader / Smith chance",
+        "type": "number",
+        "hint": "Edits the canonical merchant services source; Save writes this entry."
+      }
+    ],
+    "saveFieldsOnly": true
+  },
+  {
+    "id": "smithServices",
+    "label": "Blacksmith services",
+    "file": "games/ashenspire/packs/core/shops.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "path": "blacksmith",
+        "label": "Blacksmith services"
+      }
+    ],
+    "fields": [
+      {
+        "path": "restSmithMaxTier",
+        "label": "Rest smith max tier",
+        "type": "number",
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "stoneDiscount",
+        "label": "Stone discount",
+        "type": "number",
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "prices.tierUpgrade",
+        "label": "Prices / Tier upgrade",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "prices.cardUpgrade",
+        "label": "Prices / Card upgrade",
+        "type": "number",
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "prices.cardUpgradePerUpgrade",
+        "label": "Prices / Card upgrade per upgrade",
+        "type": "number",
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "prices.cardUpgradePerRank",
+        "label": "Prices / Card upgrade per rank",
+        "type": "number",
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "prices.rankUp",
+        "label": "Prices / Rank up",
+        "type": "number",
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "rankUpStones",
+        "label": "Rank up stones",
+        "type": "number",
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "cardCopy.stockChancePct",
+        "label": "Card copy / Stock chance %",
+        "type": "number",
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "cardCopy.uses",
+        "label": "Card copy / Uses",
+        "type": "number",
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "cardCopy.price",
+        "label": "Card copy / Price",
+        "type": "number",
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "upgradeRankChance",
+        "label": "Upgrade rank chance",
+        "type": "number",
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "armamentStock",
+        "label": "Armament stock",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "weaponArtStock",
+        "label": "Weapon art stock",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "tierWeights.0",
+        "label": "Tier weights / 0",
+        "type": "number",
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "tierWeights.1",
+        "label": "Tier weights / 1",
+        "type": "number",
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "tierWeights.2",
+        "label": "Tier weights / 2",
+        "type": "number",
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "tierWeights.3",
+        "label": "Tier weights / 3",
+        "type": "number",
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      },
+      {
+        "path": "tierPriceMult",
+        "label": "Tier price mult",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+      }
+    ]
+  },
+  {
+    "id": "equipmentDrops",
+    "label": "Equipment drops",
+    "file": "content/source/balanceEquipment.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "path": "drops",
+        "label": "Equipment drops"
+      }
+    ],
+    "fields": [
+      {
+        "path": "enabled",
+        "label": "Enabled",
+        "type": "boolean",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "requireFound",
+        "label": "Require found",
+        "type": "boolean",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "permanentOnFind",
+        "label": "Permanent on find",
+        "type": "boolean",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "reveal",
+        "label": "Reveal",
+        "type": "text",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "chance.normal",
+        "label": "Chance / Normal",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "chance.treasure",
+        "label": "Chance / Treasure",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "chance.elite",
+        "label": "Chance / Elite",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "chance.boss",
+        "label": "Chance / Boss",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "chance.shop",
+        "label": "Chance / Shop",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "rarityWeights.normal.common",
+        "label": "Rarity weights / Normal / Common",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "rarityWeights.normal.uncommon",
+        "label": "Rarity weights / Normal / Uncommon",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "rarityWeights.normal.rare",
+        "label": "Rarity weights / Normal / Rare",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "rarityWeights.treasure.common",
+        "label": "Rarity weights / Treasure / Common",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "rarityWeights.treasure.uncommon",
+        "label": "Rarity weights / Treasure / Uncommon",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "rarityWeights.treasure.rare",
+        "label": "Rarity weights / Treasure / Rare",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "rarityWeights.elite.common",
+        "label": "Rarity weights / Elite / Common",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "rarityWeights.elite.uncommon",
+        "label": "Rarity weights / Elite / Uncommon",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "rarityWeights.elite.rare",
+        "label": "Rarity weights / Elite / Rare",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "rarityWeights.boss.common",
+        "label": "Rarity weights / Boss / Common",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "rarityWeights.boss.uncommon",
+        "label": "Rarity weights / Boss / Uncommon",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "rarityWeights.boss.rare",
+        "label": "Rarity weights / Boss / Rare",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "preferUnfound",
+        "label": "Prefer unfound",
+        "type": "boolean",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      },
+      {
+        "path": "consolationCinders",
+        "label": "Consolation cinders",
+        "type": "number",
+        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+      }
+    ]
+  },
+  {
+    "id": "rewardDrops",
+    "label": "Flask and card drops",
+    "file": "content/source/balanceRewards.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "path": "",
+        "label": "Flask and card drops"
+      }
+    ],
+    "fields": [
+      {
+        "path": "flaskDropBasePct",
+        "label": "Flask drop base %",
+        "type": "number",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "flaskDropStepPct",
+        "label": "Flask drop step %",
+        "type": "number",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "sourceBonuses.combatFeatChancePct",
+        "label": "Source bonuses / Combat feat chance %",
+        "type": "number",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "sourceBonuses.classFeatChancePct",
+        "label": "Source bonuses / Class feat chance %",
+        "type": "number",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "sourceBonuses.classCardChancePct",
+        "label": "Source bonuses / Class card chance %",
+        "type": "number",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "cardRewards.afterCombat.normal",
+        "label": "Card rewards / After combat / Normal",
+        "type": "boolean",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "cardRewards.afterCombat.elite",
+        "label": "Card rewards / After combat / Elite",
+        "type": "boolean",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "cardRewards.afterCombat.boss",
+        "label": "Card rewards / After combat / Boss",
+        "type": "boolean",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "cardRewards.chancePct.normal",
+        "label": "Card rewards / Chance % / Normal",
+        "type": "number",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "cardRewards.chancePct.elite",
+        "label": "Card rewards / Chance % / Elite",
+        "type": "number",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "cardRewards.chancePct.boss",
+        "label": "Card rewards / Chance % / Boss",
+        "type": "number",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "cardRewards.onLevelUp",
+        "label": "Card rewards / On level up",
+        "type": "boolean",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "cardRewards.onLevelUpMaxPerFight",
+        "label": "Card rewards / On level up max per fight",
+        "type": "number",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "cinders.normal",
+        "label": "Cinders / Normal",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "cinders.elite",
+        "label": "Cinders / Elite",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "cinders.boss",
+        "label": "Cinders / Boss",
+        "type": "list",
+        "itemType": "number",
+        "collectionActions": true,
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "elementAffinity.classes.herald",
+        "label": "Element affinity / Classes / Herald",
+        "type": "list",
+        "itemType": "text",
+        "collectionActions": true,
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "elementAffinity.classes.starseer",
+        "label": "Element affinity / Classes / Starseer",
+        "type": "list",
+        "itemType": "text",
+        "collectionActions": true,
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "elementAffinity.offerWeightMult",
+        "label": "Element affinity / Offer weight mult",
+        "type": "number",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "elementAffinity.startingChoice.maxPicks",
+        "label": "Element affinity / Starting choice / Max picks",
+        "type": "number",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "elementAffinity.startingChoice.source",
+        "label": "Element affinity / Starting choice / Source",
+        "type": "text",
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+      },
+      {
+        "path": "elementAffinity.startingChoice.rarities",
+        "label": "Element affinity / Starting choice / Rarities",
+        "type": "list",
+        "itemType": "select",
+        "collectionActions": true,
+        "hint": "Edits the canonical flask and card drops source; Save writes this entry.",
+        "from": {
+          "file": "content/source/balanceRarities.json",
+          "path": "rarities",
+          "key": "id"
+        }
+      }
+    ],
+    "saveFieldsOnly": true
+  },
+  {
+    "id": "coreProgression",
+    "label": "Core progression settings",
+    "file": "games/ashenspire/bundles/core/bundle.json",
+    "fixedEntries": true,
+    "entries": [
+      {
+        "path": "modules.progression.settings",
+        "label": "Core progression settings"
+      }
+    ],
+    "fields": [
+      {
+        "path": "entitlementPolicy",
+        "label": "Entitlement policy",
+        "type": "text",
+        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+      },
+      {
+        "path": "cardRanks",
+        "label": "Card ranks",
+        "type": "boolean",
+        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+      },
+      {
+        "path": "upgradeMode",
+        "label": "Upgrade mode",
+        "type": "text",
+        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+      },
+      {
+        "path": "characterLevels",
+        "label": "Character levels",
+        "type": "boolean",
+        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+      },
+      {
+        "path": "attributePointsPerLevel",
+        "label": "Attribute points per level",
+        "type": "number",
+        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+      },
+      {
+        "path": "classXpMultiplier",
+        "label": "Class xp multiplier",
+        "type": "number",
+        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+      },
+      {
+        "path": "weaponXpMultiplier",
+        "label": "Weapon xp multiplier",
+        "type": "number",
+        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+      },
+      {
+        "path": "characterXpMultiplier",
+        "label": "Character xp multiplier",
+        "type": "number",
+        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+      }
+    ]
+  }
+]

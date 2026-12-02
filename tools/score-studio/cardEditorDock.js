@@ -1,4 +1,8 @@
-import { RefreshComponentActions } from './studio/componentActions.js';
+import {
+    CurrentComponentActions,
+    OnComponentActionsChange,
+    RefreshComponentActions,
+} from './studio/componentActions.js';
 import { StudioText } from './studioText.js';
 import { SyncSearchableChoice } from './studio/kit/searchableChoice.js';
 import paneTable from './studio/paneActions.json' with { type: 'json' };
@@ -798,7 +802,7 @@ export function initCardEditorDock(ctx)
     // The icon strip shows while a card is active; the composition root draws it.
     function refreshActions()
     {
-        const shown = view !== triggerConfig.paneView
+        const shown = view !== triggerConfig.paneView && view !== 'rules'
             && !!ctx.renderPaneActions && context === 'cards' && isValid('cards');
         actionStrip.hidden = !shown;
         if (shown)
@@ -925,6 +929,14 @@ export function initCardEditorDock(ctx)
     head.className = DockClass.ModalHead;
     const title = doc.createElement('h2');
     title.id = DockId.ModalTitle;
+    function refreshComponentTitle()
+    {
+        if (view === triggerConfig.paneView)
+        {
+            title.textContent = CurrentComponentActions()?.label ?? triggerConfig.text.title;
+        }
+    }
+    OnComponentActionsChange(refreshComponentTitle);
     const titleBar = doc.createElement('div');
     titleBar.className = paneTable.modalHead.titleBarClass;
     const actions = doc.createElement('div');
@@ -1300,7 +1312,7 @@ export function initCardEditorDock(ctx)
     }
     function renderEntity()
     {
-        entity.hidden = view === triggerConfig.paneView;
+        entity.hidden = view === triggerConfig.paneView || view === 'rules';
         const noun = nounFor(context);
         const valid = isValid(context);
         const name = valid
@@ -1413,6 +1425,7 @@ export function initCardEditorDock(ctx)
         title.textContent = view === 'properties'
             ? StudioText('editorDock.modal.editTitle', { name: selectedName() || nounFor(context) })
             : StudioText('editorDock.modal.customizeTitle', { view: viewName });
+        refreshComponentTitle();
         rename.hidden = view !== 'properties';
         balance.hidden = view !== 'properties' || context === 'cards';
         for (const node of toggles)

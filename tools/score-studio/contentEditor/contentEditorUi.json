@@ -87,9 +87,9 @@
   "buttons": [
     {
       "action": "Save",
-      "text": "Save",
+      "text": "Save all",
       "className": "primaryButton",
-      "title": "Write your changes to the files"
+      "title": "Save all modified Game rules files; top Save saves the current entry"
     },
     {
       "action": "Revert",

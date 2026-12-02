@@ -1,5 +1,6 @@
 // One configured section: its entry list on the left and the selected entry's form on the right.
 import { RenderCardLimits } from './cardLimitsBadge.js';
+import { RefreshComponentActions } from '../studio/componentActions.js';
 import { ChargeEntryFields } from './chargedCostField.js';
 import { LoadEntries } from './contentEntries.js';
 import { ValueOrDefault } from './defaultFrom.js';
@@ -177,6 +178,7 @@ export class ContentSection
         this.list.Render(entries, this.selected);
         this.templates.ShowPicker();
         this.RenderForm();
+        RefreshComponentActions();
     }
 
     // Reloads the entries so a new one shows, then selects it by its list key.
@@ -265,6 +267,7 @@ export class ContentSection
         this.selected = entry;
         this.list.MarkSelected(entry);
         this.RenderForm();
+        RefreshComponentActions();
     }
 
     // The problems of one entry, named apart from every other section's and file's entries.

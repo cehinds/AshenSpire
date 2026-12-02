@@ -250,3 +250,19 @@ test('an id that starts with an underscore is refused', () =>
     const result = create(enemies, store, [], HIDDEN_ID);
     assert.equal(result.problem, FillTemplate(MESSAGES.badId, { id: HIDDEN_ID }));
 });
+
+test('Duplicate As copies authored fields, changes only id, and refuses a taken id', () =>
+{
+    const config = section('cards');
+    const templates = templatesFor(config);
+    const store = openStore({ [config.file]: [] });
+    const value = { id: 'qa.original', name: 'Authored', extends: firstTemplate(templates),
+        effects: [{ op: 'block', amount: 3 }] };
+    const createCopy = (id, entries = []) => CreateFromTemplate({ section: config, store,
+        templates, entries, templateId: firstTemplate(templates), id, extension: EXTENSION, value });
+    assert.equal(createCopy(NEW_ID).key, NEW_ID);
+    assert.deepEqual(store.Root(config.file)[0], { ...value, id: NEW_ID });
+    assert.ok(createCopy(NEW_ID, [{ key: NEW_ID }]).problem);
+    assert.equal(store.Root(config.file).length, 1);
+    assert.equal(value.id, 'qa.original');
+});

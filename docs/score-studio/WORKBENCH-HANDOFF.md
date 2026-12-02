@@ -223,3 +223,28 @@ snapshot is stored, instead of leaving the backend's unchanged-files message.
 Project-session and action-registry suites pass 31/31. Scenario portable-file
 export remains browser-unverified: root saw the exported feedback but did not
 observe a completed download; the shared download helper is unchanged.
+## Structured Core rules and contextual actions (2026-12-02)
+
+New `contentEditor/sections/rewardShopRules.json` exposes the actual Core reward offer,
+rank-up, eligibility and equipment-group settings; merchant price arrays, rank odds,
+copy/removal/trader and smith services; equipment drop and rarity weights; flask/card
+chances, pity, cinder ranges, element/starting-rarity availability; and active Core
+progression multipliers. These are editor configuration only: production values were
+not changed. Existing searchable section selection and scalar/list/object controls are reused.
+
+Game rules registers the current entry with the shared New/Save/Save As registry.
+New and Duplicate As are enabled only for existing template-capable sections. Other
+fixed settings disable those actions. Current-entry Save uses the existing guarded
+file writer and queued baseline, preserving unrelated same-file and other-file drafts;
+shared-root reward/shop forms explicitly own only their configured fields. Stale partial
+saves retain drafts. The separate local Game rules toolbar Save still saves all loaded
+dirty rules files; its existing behavior is not represented as a current-entry action.
+Unrelated card strip/header are hidden in Rules. Component catalog and miniature updated.
+
+Verification: config/store/templates/create + entry-save tests passed; temporary-file
+backend test confirms one branch persisted while another stays dirty; identity-based
+array save, shared-root ownership and stale refusal are covered. Literal ratchet passes.
+Fresh browser QA of these additions remains outstanding. Equipment group creation and
+arbitrary schema editing remain unsupported; existing equipment groups are editable.
+Text id lists preserve canonical/legacy ids but are not all source-backed selectors.
+Scenario portable download remains unverified in browser; no full acceptance claim.

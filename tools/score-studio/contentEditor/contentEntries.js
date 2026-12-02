@@ -47,10 +47,28 @@ function entryKeys(group, container)
     return Object.keys(container).filter((key) => !skipped.has(key));
 }
 
-function pathAccess(store, file, path)
+function pathAccess(store, file, path, paths = null)
 {
     return {
         read: () => GetFieldValue(store.Root(file), path),
+        snapshot: (saved) =>
+        {
+            const value = structuredClone(GetFieldValue(store.Root(file), path));
+            if (paths && saved)
+            {
+                for (const ownedPath of paths)
+                {
+                    SetFieldValue(saved, ownedPath, structuredClone(GetFieldValue(value, ownedPath)));
+                }
+                return saved;
+            }
+            if (!path)
+            {
+                return value;
+            }
+            SetFieldValue(saved, path, value);
+            return saved;
+        },
         write: (value) =>
         {
             if (!path)
@@ -65,11 +83,36 @@ function pathAccess(store, file, path)
 }
 
 // A key may hold dots, as a file path does, so an item is reached through its container.
-function itemAccess(store, file, each, key)
+function itemSnapshot(saved, each, key, keyField, value)
+{
+    const items = GetFieldValue(saved, each);
+    if (!Array.isArray(items))
+    {
+        items[key] = value;
+        return saved;
+    }
+    const index = keyField
+        ? items.findIndex((item) => item?.[keyField] === value?.[keyField])
+        : key;
+    if (index < 0)
+    {
+        items.push(value);
+    }
+    else
+    {
+        items[index] = value;
+    }
+    return saved;
+}
+
+function itemAccess(store, file, each, key, keyField)
 {
     const container = () => GetFieldValue(store.Root(file), each);
     return {
         read: () => container()?.[key],
+        snapshot: (saved) => itemSnapshot(
+            saved, each, key, keyField, structuredClone(container()?.[key]),
+        ),
         write: (value) =>
         {
             container()[key] = value;
@@ -102,6 +145,7 @@ function makeEntry({
         lockedKeys: lockedKeys || [],
         Read: access.read,
         Write: access.write,
+        SavedRoot: access.snapshot,
         View: () => entry.Read(),
         FileRoot: () => store.Root(file),
         Label: () => labelOf(entry.View()),
@@ -156,6 +200,7 @@ function eachEntries(section, group, base)
             removeItem(
                 container,
                 key,
+                section.keyField,
                 item,
             );
             base.store.MarkChanged(base.file);
@@ -211,6 +256,7 @@ async function fileEntries(section, fieldSets, store)
                 store,
                 section.file,
                 group.path,
+                section.saveFieldsOnly ? base.fields.map((field) => field.path) : null,
             ),
             labelOf,
         }));

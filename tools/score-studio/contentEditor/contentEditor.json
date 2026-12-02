@@ -911,6 +911,9 @@
       "$include": "sections/collectionRules.json"
     },
     {
+      "$include": "sections/rewardShopRules.json"
+    },
+    {
       "$include": "sections/customTags.json"
     },
     {
@@ -1312,6 +1315,7 @@
     },
     {
       "id": "rewardRules",
+      "saveFieldsOnly": true,
       "label": "Rewards",
       "file": "games/ashenspire/packs/core/rewards.json",
       "entries": [
@@ -1407,6 +1411,7 @@
     },
     {
       "id": "shopRules",
+      "saveFieldsOnly": true,
       "label": "Shops",
       "file": "games/ashenspire/packs/core/shops.json",
       "entries": [

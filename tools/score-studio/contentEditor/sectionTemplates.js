@@ -109,7 +109,7 @@ export class SectionTemplates
         this.hooks.onOverridden();
     }
 
-    async Create(templateId, id)
+    async Create(templateId, id, value = null)
     {
         const result = CreateFromTemplate({
             section: this.config,
@@ -119,6 +119,7 @@ export class SectionTemplates
             templateId,
             id,
             extension: this.templateSource.extension,
+            value,
         });
         if (result.problem)
         {
