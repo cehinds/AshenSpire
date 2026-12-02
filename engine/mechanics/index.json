@@ -260,21 +260,27 @@
       "tag": "counter:melee",
       "family": "counter",
       "portability": "legacy",
-      "modules": []
+      "modules": [
+        "stances"
+      ]
     },
     {
       "id": "counter_ranged",
       "tag": "counter:ranged",
       "family": "counter",
       "portability": "legacy",
-      "modules": []
+      "modules": [
+        "stances"
+      ]
     },
     {
       "id": "counter_spell",
       "tag": "counter:spell",
       "family": "counter",
       "portability": "legacy",
-      "modules": []
+      "modules": [
+        "stances"
+      ]
     },
     {
       "id": "damage.arcane",
@@ -867,7 +873,8 @@
       "family": "maneuver",
       "portability": "legacy",
       "modules": [
-        "deck-training"
+        "deck-training",
+        "stances"
       ]
     },
     {
@@ -886,7 +893,8 @@
       "portability": "legacy",
       "modules": [
         "deck-training",
-        "reward-ranks"
+        "reward-ranks",
+        "stances"
       ]
     },
     {
@@ -895,7 +903,8 @@
       "family": "maneuver",
       "portability": "legacy",
       "modules": [
-        "deck-training"
+        "deck-training",
+        "stances"
       ]
     },
     {
@@ -912,7 +921,8 @@
       "portability": "legacy",
       "modules": [
         "deck-training",
-        "reward-ranks"
+        "reward-ranks",
+        "stances"
       ]
     },
     {
@@ -922,7 +932,8 @@
       "portability": "legacy",
       "modules": [
         "deck-training",
-        "reward-ranks"
+        "reward-ranks",
+        "stances"
       ]
     },
     {

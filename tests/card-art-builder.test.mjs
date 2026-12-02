@@ -13,6 +13,7 @@ import { applyCardArtStyle, cardArtStyle } from '../src/ui/cardArtStyle.js';
 import { t, UiFullText } from '../src/ui/strings.js';
 import { mountProceduralBuilder } from '../src/ui/tools/cardArtProceduralBuilder.js';
 import { withModalDom } from './helpers/dom.mjs';
+import { StanceCast } from './helpers/triangle-stances.mjs';
 import { BUILDER_TYPES, BUILDER_ELEMENTS, BUILDER_RANK_MAX, BUILDER_PREVIEW_ID,
   normalizeBuilderInput, builderInputFromControls, createBuilderPreview, builderInputJson } from '../src/ui/tools/cardArtBuilderModel.js';
 
@@ -115,7 +116,14 @@ test('every builder type and category renders the same native Core recipe with c
       const model = playingCardModel(registries, { cardId: BUILDER_PREVIEW_ID }, { definition: preview.definition, rules: run });
       assert.deepEqual(model.costs, { variable: false, action: 0, mana: 0, stamina: 0 });
       if (type === 'evade') {
-        if (category === 'physical') assert.equal(model.type.subtype, 'Defense');
+        if (category === 'physical')
+        {
+          const defend = builderInputFromControls({ type: StanceCast(registries).guard, category, rank });
+          const native = createBuilderPreview(registries, defend, previewText);
+          const counterpart = playingCardModel(registries, { cardId: BUILDER_PREVIEW_ID },
+            { definition: native.definition, rules: run });
+          assert.equal(model.type.subtype, counterpart.type.subtype);
+        }
         assert.equal(preview.definition.evade, false);
         assert.deepEqual(preview.definition.effects, []);
         assert.doesNotMatch(markup, /Prepare one Evade/);

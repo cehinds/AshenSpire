@@ -1,0 +1,446 @@
+{
+  "request": "I need more layered art for my cards. use the art currently used for objects for tags that currently don't have objects or effects or backgrounds. first make a list of tags missing specific art objects or layers or effects then start creating them",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "ward-skill",
+      "url": "/docs/card-art-review.html",
+      "ready": "#procedural-tab",
+      "settleMs": 200,
+      "actions": [
+        {
+          "click": "#procedural-tab"
+        },
+        {
+          "select": {
+            "selector": "#builder-category",
+            "value": "physical"
+          }
+        },
+        {
+          "select": {
+            "selector": "#builder-type",
+            "value": "skill"
+          }
+        },
+        {
+          "fill": {
+            "selector": "#builder-extra-tags",
+            "text": "status:ward"
+          }
+        },
+        {
+          "click": "#builder-native .card"
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Back effect appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"status-ward-back-aura\"][data-card-art-component=\"I.effect.0\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "Focal cutout appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"object\"][data-card-art-component=\"cue.astralArmor.glow\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "Front effect appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"status-ward-front\"][data-card-art-component=\"cue.astralArmor.mark\"]",
+          "eq": 1
+        },
+        {
+          "kind": "visible",
+          "label": "The native card still renders the selected composition",
+          "selector": "#builder-native [data-art-composition]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "The native preview loads without script or asset errors",
+          "max": 0
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The generic Prepared mark covers the assigned artwork",
+          "selector": "#builder-native [data-card-art-component='cue.prepared.mark']"
+        }
+      ]
+    },
+    {
+      "name": "vulnerable-counter",
+      "url": "/docs/card-art-review.html",
+      "ready": "#procedural-tab",
+      "settleMs": 200,
+      "actions": [
+        {
+          "click": "#procedural-tab"
+        },
+        {
+          "select": {
+            "selector": "#builder-category",
+            "value": "physical"
+          }
+        },
+        {
+          "select": {
+            "selector": "#builder-type",
+            "value": "counter"
+          }
+        },
+        {
+          "fill": {
+            "selector": "#builder-extra-tags",
+            "text": "status:vulnerable"
+          }
+        },
+        {
+          "click": "#builder-native .card"
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Back effect appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"status-vulnerable-back\"][data-card-art-component=\"cue.entombed.glow\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "Focal cutout appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"status-vulnerable-mark\"][data-card-art-component=\"cue.precision.glow\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "Front effect appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"status-vulnerable-front\"][data-card-art-component=\"cue.weak.mark\"]",
+          "eq": 1
+        },
+        {
+          "kind": "visible",
+          "label": "The native card still renders the selected composition",
+          "selector": "#builder-native [data-art-composition]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "The native preview loads without script or asset errors",
+          "max": 0
+        },
+        {
+          "kind": "visible",
+          "label": "The Counter retains its secondary weapon",
+          "selector": "#builder-native [data-art-layer='secondaryObject']"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The generic Prepared mark covers the assigned artwork",
+          "selector": "#builder-native [data-card-art-component='cue.prepared.mark']"
+        }
+      ]
+    },
+    {
+      "name": "insanity-skill",
+      "url": "/docs/card-art-review.html",
+      "ready": "#procedural-tab",
+      "settleMs": 200,
+      "actions": [
+        {
+          "click": "#procedural-tab"
+        },
+        {
+          "select": {
+            "selector": "#builder-category",
+            "value": "physical"
+          }
+        },
+        {
+          "select": {
+            "selector": "#builder-type",
+            "value": "skill"
+          }
+        },
+        {
+          "fill": {
+            "selector": "#builder-extra-tags",
+            "text": "status:insanity"
+          }
+        },
+        {
+          "click": "#builder-native .card"
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Back effect appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"status-insanity-back-aura\"][data-card-art-component=\"cue.decoy.glow\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "Focal cutout appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"object\"][data-card-art-component=\"cue.confused.glow\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "Front effect appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"status-insanity-front\"][data-card-art-component=\"cue.confused.mark\"]",
+          "eq": 1
+        },
+        {
+          "kind": "visible",
+          "label": "The native card still renders the selected composition",
+          "selector": "#builder-native [data-art-composition]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "The native preview loads without script or asset errors",
+          "max": 0
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The generic Prepared mark covers the assigned artwork",
+          "selector": "#builder-native [data-card-art-component='cue.prepared.mark']"
+        }
+      ]
+    },
+    {
+      "name": "starstoneCharge-counter",
+      "url": "/docs/card-art-review.html",
+      "ready": "#procedural-tab",
+      "settleMs": 200,
+      "actions": [
+        {
+          "click": "#procedural-tab"
+        },
+        {
+          "select": {
+            "selector": "#builder-category",
+            "value": "physical"
+          }
+        },
+        {
+          "select": {
+            "selector": "#builder-type",
+            "value": "counter"
+          }
+        },
+        {
+          "fill": {
+            "selector": "#builder-extra-tags",
+            "text": "status:starstoneCharge"
+          }
+        },
+        {
+          "click": "#builder-native .card"
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Back effect appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"status-starstoneCharge-back\"][data-card-art-component=\"I.effect.0\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "Focal cutout appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"status-starstoneCharge-mark\"][data-card-art-component=\"symbol.stone\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "Front effect appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"status-starstoneCharge-front\"][data-card-art-component=\"cue.invulnerability.glow\"]",
+          "eq": 1
+        },
+        {
+          "kind": "visible",
+          "label": "The native card still renders the selected composition",
+          "selector": "#builder-native [data-art-composition]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "The native preview loads without script or asset errors",
+          "max": 0
+        },
+        {
+          "kind": "visible",
+          "label": "The Counter retains its secondary weapon",
+          "selector": "#builder-native [data-art-layer='secondaryObject']"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The generic Prepared mark covers the assigned artwork",
+          "selector": "#builder-native [data-card-art-component='cue.prepared.mark']"
+        }
+      ]
+    },
+    {
+      "name": "shock-skill",
+      "url": "/docs/card-art-review.html",
+      "ready": "#procedural-tab",
+      "settleMs": 200,
+      "actions": [
+        {
+          "click": "#procedural-tab"
+        },
+        {
+          "select": {
+            "selector": "#builder-category",
+            "value": "physical"
+          }
+        },
+        {
+          "select": {
+            "selector": "#builder-type",
+            "value": "skill"
+          }
+        },
+        {
+          "fill": {
+            "selector": "#builder-extra-tags",
+            "text": "status:shock"
+          }
+        },
+        {
+          "click": "#builder-native .card"
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Back effect appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"status-shock-back-aura\"][data-card-art-component=\"cue.paralysis.glow\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "Focal cutout appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"object\"][data-card-art-component=\"Z.effect.6\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "Front effect appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"status-shock-front\"][data-card-art-component=\"Z.effect.6\"]",
+          "eq": 1
+        },
+        {
+          "kind": "visible",
+          "label": "The native card still renders the selected composition",
+          "selector": "#builder-native [data-art-composition]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "The native preview loads without script or asset errors",
+          "max": 0
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The generic Prepared mark covers the assigned artwork",
+          "selector": "#builder-native [data-card-art-component='cue.prepared.mark']"
+        }
+      ]
+    },
+    {
+      "name": "waxingMoon-counter",
+      "url": "/docs/card-art-review.html",
+      "ready": "#procedural-tab",
+      "settleMs": 200,
+      "actions": [
+        {
+          "click": "#procedural-tab"
+        },
+        {
+          "select": {
+            "selector": "#builder-category",
+            "value": "physical"
+          }
+        },
+        {
+          "select": {
+            "selector": "#builder-type",
+            "value": "counter"
+          }
+        },
+        {
+          "fill": {
+            "selector": "#builder-extra-tags",
+            "text": "status:waxingMoon"
+          }
+        },
+        {
+          "click": "#builder-native .card"
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Back effect appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"status-waxingMoon-back\"][data-card-art-component=\"I.effect.0\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "Focal cutout appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"status-waxingMoon-mark\"][data-card-art-component=\"cue.sleep.glow\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "Front effect appears once on the native card",
+          "selector": "#builder-native [data-art-layer=\"status-waxingMoon-front\"][data-card-art-component=\"cue.sleep.mark\"]",
+          "eq": 1
+        },
+        {
+          "kind": "visible",
+          "label": "The native card still renders the selected composition",
+          "selector": "#builder-native [data-art-composition]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "The native preview loads without script or asset errors",
+          "max": 0
+        },
+        {
+          "kind": "visible",
+          "label": "The Counter retains its secondary weapon",
+          "selector": "#builder-native [data-art-layer='secondaryObject']"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The generic Prepared mark covers the assigned artwork",
+          "selector": "#builder-native [data-card-art-component='cue.prepared.mark']"
+        }
+      ]
+    }
+  ]
+}

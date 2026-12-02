@@ -30,6 +30,29 @@ Status tags select approved PNG marks/glows (a restrained approved
 generic cue for other registered statuses). Action plus element and statuses
 never exceeds four visual identities.
 
+In Score Studio, open **Game content → Card art by tag** and select a status
+treatment to edit its back, focal and front cutouts. Each layer has its own
+scale, offset, rotation, opacity, blend mode and lighting filter.
+`content/source/balanceCardArt.json` stores the recipes under `statusTreatments`.
+A focal cutout in the recipe takes precedence over the object in `statusSymbols`.
+A status with only an object assignment still paints that single cutout.
+
+Simple places the three layers together. When a status supplies a Skill’s main
+object, the back layer sits in the aura band and the front layer paints above
+the focal cutout. When another action, status or utility supplies the main
+object, the three layers occupy one status mark position. The focal mark keeps
+its configured opacity across ranks. Rank adjusts the decorative layers.
+Each painted status consumes one of the card’s four visual identities.
+
+Starstone Charge places a crystal between orbital haze and a glow. Vulnerable
+paints a fractured surface beneath a pink-red reticle and the Weak mark.
+Insanity offsets Decoy and Confused glows beneath the Confused mark. Ward
+rotates the Astral Armor glow and mark through 180 degrees to make a dome over
+orbital haze. Shock forks two blue Lightning projectiles at different angles
+over a Paralysis spark. Waxing Moon layers orbital haze with the Sleep glow
+and mark. The [tag art inventory](card-art-tag-gaps.md) lists the three source
+assets and coverage for each.
+
 A specific Attack, Smash, Sweep, Defend, Counter or Evade silhouette wins
 first, including a weapon or staff for a spell attack. Counter keeps its shield
 and foreground weapon as one stance assembly. Otherwise, a supported secondary
@@ -85,11 +108,11 @@ Invalid ranks become 1. The definition adapter prefers live resolved rank,
 then zero-based abilityRank plus one, before reference rank; abilityRank 0 is
 explicitly the first visual rank. This affects presentation only.
 
-`proceduralDefinitionArt` adapts older definitions that lack explicit cardTags:
-it can read their declared utility/status effects and attack damage. Explicit
-cardTags, including an empty list, suppress this compatibility inference. Thus
-new tags-only definitions work and optional unrelated effects cannot alter
-their art. Simple resolves before dedicated or curated ID-based art. Reviewed
+`proceduralDefinitionArt` adapts definitions without explicit `cardTags` by
+reading their declared utility and status effects and attack damage. Explicit
+tags select the base art. Effective stat modifiers and applied or built-up
+statuses with a Studio treatment or object assignment can also contribute their layers.
+Simple resolves before dedicated or curated ID-based art. Reviewed
 retains the earlier curated ID snapshots and compatibility formula; Legacy
 retains the original illustrations and outline chain. Custom component
 appearance overrides still apply afterward. Any failed component abandons
