@@ -48,10 +48,11 @@ export class OpenFileStore
     Reset(text)
     {
         const value = this.codec.Parse(text);
+        const saved = this.codec.Parse(this.api.SavedText?.(this.path) ?? text);
         this.loaded = true;
         this.text = text;
         this.value = value;
-        this.savedShape = JSON.stringify(this.value);
+        this.savedShape = JSON.stringify(saved);
         this.Refresh();
     }
 
@@ -124,7 +125,7 @@ export class OpenFileStore
     {
         const revision = this.editRevision;
         return this.ApplyRead(
-            await this.api.ReadFile(this.path),
+            await (this.api.RevertFile?.(this.path) ?? this.api.ReadFile(this.path)),
             revision,
             false,
         );

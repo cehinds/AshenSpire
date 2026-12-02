@@ -82,7 +82,11 @@
     "clear": "Clear lifecycle effects",
     "readOnlyPhase": "This existing phase is read-only here. Choose New reaction.",
     "removed": "Reaction removed and runtime rebuilt.",
-    "drag": "Drag to reorder"
+    "drag": "Drag to reorder",
+    "dirtyCard": "This card has unsaved edits. Save or revert them in Properties before saving its reaction.",
+    "cardMissingAfterSave": "Saved card could not be loaded. Reload Studio before editing it again.",
+    "keptCardDraft": "Reaction saved. Newer card edits were kept in Properties.",
+    "runtimeNeedsReload": "Reaction saved. Reload Studio before starting a scenario because its runtime changed."
   },
   "defaults": {
     "on": "playerTurnStart",

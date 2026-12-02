@@ -12,6 +12,7 @@ import {
 } from './triggerBuilderModel.js';
 import { Toast } from './toast.js';
 import { RegisterComponentActions, RefreshComponentActions } from './componentActions.js';
+import { TriggerCardBridge } from '../triggerCardBridge.js';
 
 const words = config.text;
 const codes = config.codes;
@@ -19,6 +20,7 @@ const api = new ContentApi(apiConfig);
 const host = document.createElement(codes.div);
 let session = null;
 let loading = null;
+let cardBridge = null;
 
 function text(value)
 {
@@ -147,9 +149,11 @@ function preparedTrigger()
 async function save(remove = false)
 {
     const current = session;
+    const owner = structuredClone(current.owner);
+    const draft = structuredClone(current.draft);
     const trigger = preparedTrigger();
-    const problems = ReactionProblems(current.owner, trigger,
-        chosenSource(current.draft.source), current.catalog.references);
+    const problems = ReactionProblems(owner, trigger,
+        chosenSource(draft.source), current.catalog.references);
     if (problems.length && !remove)
     {
         Toast(problems.join(codes.space), config.toast.error);
@@ -159,8 +163,9 @@ async function save(remove = false)
     draw();
     try
     {
+        const token = cardBridge?.BeforeSave(owner);
         const baseHashes = {};
-        for (const path of [current.owner.path, config.paths.visuals])
+        for (const path of [owner.path, config.paths.visuals])
         {
             baseHashes[path] = await api.Hash(current.store.File(path).text);
         }
@@ -168,16 +173,18 @@ async function save(remove = false)
             method: codes.post,
             headers: { [codes.contentType]: codes.jsonMime },
             body: JSON.stringify({
-                ownerKey: current.owner.key,
-                ...current.draft,
+                ownerKey: owner.key,
+                ...draft,
                 trigger,
-                source: chosenSource(current.draft.source),
+                source: chosenSource(draft.source),
                 baseHashes,
                 remove,
             }),
         });
-        await load(current.owner.key, remove ? undefined : current.draft.index);
-        Toast(remove ? words.removed : words.saved, config.toast.success);
+        await load(owner.key, remove ? undefined : draft.index);
+        const keptDraft = cardBridge?.AfterSave(owner, session.catalog, token);
+        const message = keptDraft ? words.keptCardDraft : remove ? words.removed : words.saved;
+        Toast(message, config.toast.success);
     }
     catch (error)
     {
@@ -307,6 +314,7 @@ function draw()
         return;
     }
     const form = block(config.classes.form);
+    form.inert = session.saving === true;
     const choices = block(config.classes.selectors);
     if (!session.owner)
     {
@@ -400,8 +408,17 @@ export function TriggerBuilderHost()
     return host;
 }
 
+export function ConfigureTriggerBridge(services)
+{
+    cardBridge = new TriggerCardBridge(services);
+}
+
 export async function RenderTriggerBuilder(container = host)
 {
+    if (container.closest(codes.hiddenAncestor))
+    {
+        return;
+    }
     if (session?.host === container && session.catalog)
     {
         draw();

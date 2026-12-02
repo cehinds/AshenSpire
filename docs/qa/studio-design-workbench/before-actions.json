@@ -1,0 +1,22 @@
+{
+  "method": "Explicit pointer actions logged; Name fill is one field interaction rather than an actual click. Search and match-value text entries excluded from click total. Cleanup excluded.",
+  "actions": [
+    "1. Focus card search",
+    "2. Select Arcane Ward result",
+    "3. Open Design",
+    "4. Open trim dropdown",
+    "5. Choose Runesilver",
+    "6. Open card context menu",
+    "7. Add shared art layer",
+    "8. Focus/type shared rule name (fill)",
+    "9. Open match rule dropdown",
+    "10. Choose Status",
+    "11. Focus match value",
+    "12. Open artwork dropdown",
+    "13. Choose Runic ring",
+    "14. Save shared layers",
+    "15. Leave card Design for Rules to edit trim library",
+    "16. Open Game content section list",
+    "17. Select Card trim designs"
+  ]
+}

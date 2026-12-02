@@ -161,7 +161,7 @@ function freshBundle(root)
 
 export async function ReadTriggerCatalog(root)
 {
-    const { bundle, profileCore } = await freshBundle(root);
+    const { bundle, profileCore, profile } = await freshBundle(root);
     const sources = {};
     const owners = [
         ...CardReactionOwners(await source(root, config.paths.cards, sources)),
@@ -171,7 +171,7 @@ export async function ReadTriggerCatalog(root)
         ...await enemyOwners(root, sources),
     ];
     const visuals = await source(root, config.paths.visuals, sources);
-    return { owners, sources, visuals, references: references(bundle), bundle, profileCore };
+    return { owners, sources, visuals, references: references(bundle), bundle, profileCore, profile };
 }
 
 function grammarProblems(trigger, bundle, selected)
@@ -227,7 +227,14 @@ function visualCatalog(catalog, selected, draft)
     const id = draft.trigger.reactionId;
     if (draft.remove)
     {
-        return id ? catalog.visuals.filter((binding) => binding.reactionId !== id) : catalog.visuals;
+        return id ? catalog.visuals.filter((binding) =>
+        {
+            const sameOwner = binding.origin.kind === selected.kind
+                && binding.origin.id === selected.id;
+            const sharedProperty = selected.kind === 'relic'
+                && binding.propertyTag === selected.pointer[0];
+            return binding.reactionId !== id || !(sameOwner || sharedProperty);
+        }) : catalog.visuals;
     }
     const previous = catalog.visuals.find((binding) => binding.reactionId === id
         && binding.origin.kind === selected.kind && binding.origin.id === selected.id

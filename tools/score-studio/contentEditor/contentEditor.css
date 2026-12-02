@@ -103,6 +103,24 @@ body.studio-body .ce-form-body {
   max-width: 900px;
 }
 body.studio-body .ce-field { display: contents; }
+body.studio-body .ce-form-body.ce-form-stacked {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+body.studio-body .ce-form-stacked > .ce-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--studio-gap-1);
+  min-width: 0;
+}
+body.studio-body .ce-form-stacked > .ce-field-objects,
+body.studio-body .ce-form-stacked > .ce-field-list { grid-column: 1 / -1; }
+body.studio-body .ce-form-stacked > .ce-field > .ce-label {
+  text-align: left;
+  white-space: normal;
+  overflow: visible;
+  padding-top: 0;
+}
+body.studio-body .ce-form-stacked > .ce-field > .ce-control { width: 100%; }
 body.studio-body .ce-label {
   padding-top: 5px;
   color: var(--st-muted);

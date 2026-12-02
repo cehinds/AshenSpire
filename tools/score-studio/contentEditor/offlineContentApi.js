@@ -136,6 +136,20 @@ export class DraftedContentApi extends ContentApi
             : super.ReadFile(path);
     }
 
+    /** Revert discards an adopted workspace draft only after the canonical file was read. */
+    async RevertFile(path)
+    {
+        const text = await super.ReadFile(path);
+        this.drafts.Remove(path);
+        return text;
+    }
+
+    /** Adopted drafts compare against their canonical base, not against themselves. */
+    SavedText(path)
+    {
+        return this.drafts.Has(path) ? this.drafts.Base?.(path) : undefined;
+    }
+
     async SaveFile(
         path,
         text,

@@ -567,7 +567,7 @@ export class ContentSection
         this.slots = new ProblemSlots(this.kit);
         this.formBody = CreateElement(
             'div',
-            { className: this.classes.formBody },
+            { className: [this.classes.formBody, this.config.formClass].filter(Boolean).join(' ') },
             this.FormFields(entry),
         );
         const parts = [

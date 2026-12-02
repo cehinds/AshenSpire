@@ -1,5 +1,52 @@
 # Score Studio workbench continuation
 
+## Stopped by the user — 2026-12-02
+
+The user explicitly said: "alright stop all work. push what you have to origin".
+All workers were interrupted. This is an unfinished checkpoint, not merge approval.
+Do not resume implementation without a new user instruction. Keep the branch and worktree;
+cleanup is authorized only after completed work is merged and no unsaved work remains.
+
+The stop checkpoint includes unverified in-progress changes for Rules pane activity,
+canonical Revert, clearer field labels/layout, and the trigger-to-card/runtime bridge.
+These files were interrupted mid-work. Do not infer acceptance from earlier tests.
+The running local preview server is on port 4898; its schemas/catalog functions are cached
+at startup. Restart it before checking the new trigger profile bridge after resuming.
+
+Latest completed checkpoints include `e39e309dd9` (live shared-rule stack refresh),
+`90fd4091be` (searchable picker lifecycle), `2cebe276d9` (structured Core settings),
+`a1edfaf8d8` / `8669dee51c` (responsive shell/rules picker), and `ea49e5a6db`
+(compact trigger rows and typed, list-scoped drag payloads).
+
+Observed GUI results after the prior audit update:
+
+- Component contextual Save persisted a temporary Runesilver name across reload.
+  The original name was restored through Studio and saved; canonical/generated diffs
+  were clean. Save As created `arcane-copy` / `Runesilver copy`; Cancel discarded it.
+- Shared-rule selectors work after the detached-widget fix. A temporary Ward rule
+  matched 4/119 cards, saved, and appeared after reload. Its local 25-degree transform
+  worked. Undo, rule deletion and Save restored canonical/generated files. The subsequent
+  no-reload stack refresh fix `e39e309dd9` still needs actual browser verification.
+- An empty reaction was rejected before writing, with a visible red top toast and
+  the reason "Add at least one gameplay effect." Screenshot 21 records the alert.
+- Compact trigger layout was observed at desktop size. Earlier screenshots 19/20 show
+  failures before polish. The final mobile shell and compact trigger layout need fresh
+  1280x800 and 390x844 captures. Chrome viewport override was reset to normal.
+- New reward fields were visible. The main Rules actions incorrectly fell back to Project,
+  Revert did not restore a temporary minimum edit, and labels were truncated. Those are
+  the interrupted Rules fixes. The temporary value was manually restored from 4 to 3
+  through its field; no reward source was saved during that check.
+- Card/stance adapters passed the worker's isolated six-owner compiler roundtrip and
+  focused engine tests. Fresh-runtime and editor baseline synchronization are in the
+  unfinished checkpoint; GUI card-trigger-to-Properties/Play acceptance remains undone.
+
+Original `buildordinal.json` state is preserved locally, excluded from code commits.
+The task's automatically exported Studio workspace files remain under
+`content/source/studio/`; copies are checkpointed under `checkpoints/2026-12-02/studio/`
+for continuation without promoting those incidental exports into runtime source.
+Audit captures and the small baseline action ledger are included with this checkpoint;
+capture 09 remains rejected evidence due to the old IAB viewport issue.
+
 Updated 2026-12-02. Branch: `codex/rpg-art-library-trims`.
 
 ## Checkpoint status

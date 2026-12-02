@@ -22,6 +22,7 @@ test('real owner compilers roundtrip relic, feature status and enemy reactions i
         await mkdir(dirname(join(root, path)), { recursive: true });
         await cp(join(REPOSITORY, path), join(root, path), { recursive: true });
     }));
+    let liveRuntime;
     for (const requested of ['relic', 'status', 'enemy', 'stance', 'played', 'endTurnInHand'])
     {
         const lifecycle = ['played', 'endTurnInHand'].includes(requested) ? requested : null;
@@ -31,6 +32,13 @@ test('real owner compilers roundtrip relic, feature status and enemy reactions i
             && (!lifecycle || owner.lifecycle === lifecycle)
             && (kind !== 'status' || owner.path.includes('/features/')));
         assert.ok(selected, kind);
+        if (requested === 'played')
+        {
+            liveRuntime = await import(pathToFileURL(
+                join(root, 'tools/score-studio/studio/studioCore.js'),
+            ).href);
+        }
+        const previousRuntime = liveRuntime?.CurrentStudioRuntime();
         const result = await SaveTriggerReaction(root, {
             ownerKey: selected.key,
             index: lifecycle ? 0 : selected.rules.length,
@@ -87,6 +95,12 @@ test('real owner compilers roundtrip relic, feature status and enemy reactions i
             const card = JSON.parse(await readFile(join(root, selected.path), 'utf8'))
                 .find((row) => row.id === selected.id);
             assert.equal(card.reactionIds[lifecycle], saved.reactionId);
+            liveRuntime.InstallStudioRuntime(reread.bundle, reread.profile);
+            const current = liveRuntime.CurrentStudioRuntime();
+            assert.notEqual(current.gameProfile.hash, previousRuntime.gameProfile.hash);
+            assert.equal(current.cards.get(selected.id).reactionIds[lifecycle], saved.reactionId);
+            assert.notEqual(previousRuntime.cards.get(selected.id).reactionIds?.[lifecycle],
+                saved.reactionId);
         }
     }
 });

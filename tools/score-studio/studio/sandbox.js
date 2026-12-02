@@ -15,6 +15,7 @@ import {
     EscapeHtml,
     registries,
     studioRegistries,
+    CurrentStudioRuntime,
     UNLOCK_META,
 } from './studioCore.js';
 import { GetCardTarget, LiveCardIdFor } from './cardModel.js';
@@ -167,15 +168,16 @@ function pickDeckClass(deckId)
 
 function createSandboxCombat(classId, enemyId, seed)
 {
+    const currentRegistries = CurrentStudioRuntime();
     const run = createRunState({
-        registries: studioRegistries,
+        registries: currentRegistries,
         classId,
         seed,
         profileMeta: UNLOCK_META,
     });
     applySandboxDeck(run, classId);
     const combat = createRunCombat({
-        registries: studioRegistries,
+        registries: currentRegistries,
         run,
         rng: createRng(seed),
         enemyIds: [enemyId],
@@ -593,7 +595,7 @@ function renderHand(combat, enemy)
     handElement.innerHTML = '';
     for (const instance of combat.piles.hand)
     {
-        const def = studioRegistries.cards.get(instance.cardId);
+        const def = combat.registries.cards.get(instance.cardId);
         if (def)
         {
             handElement.appendChild(handCard(

@@ -13,67 +13,67 @@
     "fields": [
       {
         "path": "combatOfferCount.min",
-        "label": "Combat offer count / Min",
+        "label": "Minimum combat offers",
         "type": "number",
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Smallest number of choices in a combat reward. The count is rolled once for that offer."
       },
       {
         "path": "combatOfferCount.max",
-        "label": "Combat offer count / Max",
+        "label": "Maximum combat offers",
         "type": "number",
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Largest number of choices in a combat reward. The count is rolled once for that offer."
       },
       {
         "path": "combatOfferCount.appliesAtOfferCount",
-        "label": "Combat offer count / Applies at offer count",
+        "label": "Range enabled at count",
         "type": "number",
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Use the combat min/max range only when the configured base offer count equals this value. Other base counts override the range."
       },
       {
         "path": "eliteRelic.choices",
-        "label": "Elite relic / Choices",
+        "label": "Elite relic choices",
         "type": "number",
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Number of relic choices offered by an elite relic reward."
       },
       {
         "path": "armamentReward.elite.chancePct",
-        "label": "Armament reward / Elite / Chance %",
+        "label": "Elite gear chance %",
         "type": "number",
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Chance that a elite reward includes an armament offer."
       },
       {
         "path": "armamentReward.elite.min",
-        "label": "Armament reward / Elite / Min",
+        "label": "Elite minimum gear offers",
         "type": "number",
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Smallest number of armament choices after a successful elite drop roll."
       },
       {
         "path": "armamentReward.elite.max",
-        "label": "Armament reward / Elite / Max",
+        "label": "Elite maximum gear offers",
         "type": "number",
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Largest number of armament choices after a successful elite drop roll."
       },
       {
         "path": "armamentReward.boss.chancePct",
-        "label": "Armament reward / Boss / Chance %",
+        "label": "Boss gear chance %",
         "type": "number",
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Chance that a boss reward includes an armament offer."
       },
       {
         "path": "armamentReward.boss.min",
-        "label": "Armament reward / Boss / Min",
+        "label": "Boss minimum gear offers",
         "type": "number",
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Smallest number of armament choices after a successful boss drop roll."
       },
       {
         "path": "armamentReward.boss.max",
-        "label": "Armament reward / Boss / Max",
+        "label": "Boss maximum gear offers",
         "type": "number",
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Largest number of armament choices after a successful boss drop roll."
       },
       {
         "path": "rewardGroups",
-        "label": "Reward groups",
+        "label": "Combat reward groups",
         "type": "objects",
         "collectionActions": true,
         "uniqueKey": "id",
@@ -96,7 +96,7 @@
             "collectionActions": true
           }
         ],
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Weighted categories used for combat rewards. Higher weight increases relative frequency; zero excludes a group."
       },
       {
         "path": "treasureRewardGroups",
@@ -123,34 +123,35 @@
             "collectionActions": true
           }
         ],
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Weighted categories used for treasure rewards. Higher weight increases relative frequency; zero excludes a group."
       },
       {
         "path": "rankUp.chancePct.normal",
-        "label": "Rank up / Chance % / Normal",
+        "label": "Normal rank-up chance %",
         "type": "number",
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Chance for a rank-up reward after a normal encounter."
       },
       {
         "path": "rankUp.chancePct.elite",
-        "label": "Rank up / Chance % / Elite",
+        "label": "Elite rank-up chance %",
         "type": "number",
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Chance for a rank-up reward after a elite encounter."
       },
       {
         "path": "rankUp.chancePct.boss",
-        "label": "Rank up / Chance % / Boss",
+        "label": "Boss rank-up chance %",
         "type": "number",
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Chance for a rank-up reward after a boss encounter."
       },
       {
         "path": "rankUp.bonusPickPct",
-        "label": "Rank up / Bonus pick %",
+        "label": "Bonus rank-up pick %",
         "type": "number",
-        "hint": "Edits the canonical reward offers and rank ups source; Save writes this entry."
+        "hint": "Chance that a rank-up reward grants a bonus pick."
       }
     ],
-    "saveFieldsOnly": true
+    "saveFieldsOnly": true,
+    "formClass": "ce-form-stacked"
   },
   {
     "id": "rewardEligibility",
@@ -168,13 +169,13 @@
         "path": "playableOnly",
         "label": "Playable only",
         "type": "boolean",
-        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+        "hint": "Enable or disable playable only."
       },
       {
         "path": "combatCards.skipOwned",
-        "label": "Combat cards / Skip owned",
+        "label": "Combat cards skip owned",
         "type": "boolean",
-        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+        "hint": "Enable or disable combat cards skip owned."
       },
       {
         "path": "excludeCardIds",
@@ -182,85 +183,86 @@
         "type": "list",
         "itemType": "text",
         "collectionActions": true,
-        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+        "hint": "Ordered exclude card ids. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "weapons.groups",
-        "label": "Weapons / Groups",
+        "label": "Weapons groups",
         "type": "list",
         "itemType": "text",
         "collectionActions": true,
-        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+        "hint": "Ordered weapons groups. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "armor.groups",
-        "label": "Armor / Groups",
+        "label": "Armor groups",
         "type": "list",
         "itemType": "text",
         "collectionActions": true,
-        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+        "hint": "Ordered armor groups. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "weaponArts.skipOwned",
-        "label": "Weapon arts / Skip owned",
+        "label": "Weapon arts skip owned",
         "type": "boolean",
-        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+        "hint": "Enable or disable weapon arts skip owned."
       },
       {
         "path": "weaponArts.cardIds",
-        "label": "Weapon arts / Card ids",
+        "label": "Weapon arts card ids",
         "type": "list",
         "itemType": "text",
         "collectionActions": true,
-        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+        "hint": "Ordered weapon arts card ids. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "weaponArts.legacyClaimIds",
-        "label": "Weapon arts / Legacy claim ids",
+        "label": "Weapon arts legacy claim ids",
         "type": "list",
         "itemType": "text",
         "collectionActions": true,
-        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+        "hint": "Ordered weapon arts legacy claim ids. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "potions.excludeKinds",
-        "label": "Potions / Exclude kinds",
+        "label": "Potions exclude kinds",
         "type": "list",
         "itemType": "text",
         "collectionActions": true,
-        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+        "hint": "Ordered potions exclude kinds. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "relics.allow",
-        "label": "Relics / Allow",
+        "label": "Relics allow",
         "type": "list",
         "itemType": "text",
         "collectionActions": true,
-        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+        "hint": "Ordered relics allow. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "relics.pools",
-        "label": "Relics / Pools",
+        "label": "Relics pools",
         "type": "list",
         "itemType": "text",
         "collectionActions": true,
-        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+        "hint": "Ordered relics pools. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "relics.weights.brimmingGourd",
-        "label": "Relics / Weights / Brimming gourd",
+        "label": "Relics weights brimming gourd",
         "type": "number",
-        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+        "hint": "Relative selection weight for relics weights brimming gourd. Higher values make this outcome more likely; zero excludes it."
       },
       {
         "path": "relics.combatIds",
-        "label": "Relics / Combat ids",
+        "label": "Relics combat ids",
         "type": "list",
         "itemType": "text",
         "collectionActions": true,
-        "hint": "Edits the canonical reward eligibility source; Save writes this entry."
+        "hint": "Ordered relics combat ids. Add, remove or reorder values; existing ids are preserved."
       }
-    ]
+    ],
+    "formClass": "ce-form-stacked"
   },
   {
     "id": "rewardEquipmentGroups",
@@ -280,23 +282,27 @@
         "options": [
           "armament",
           "armour"
-        ]
+        ],
+        "hint": "Value used for family."
       },
       {
         "path": "allTags",
         "label": "All tags",
         "type": "list",
         "itemType": "text",
-        "collectionActions": true
+        "collectionActions": true,
+        "hint": "Ordered all tags. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "members",
         "label": "Members",
         "type": "list",
         "itemType": "text",
-        "collectionActions": true
+        "collectionActions": true,
+        "hint": "Ordered members. Add, remove or reorder values; existing ids are preserved."
       }
-    ]
+    ],
+    "formClass": "ce-form-stacked"
   },
   {
     "id": "merchantPrices",
@@ -314,140 +320,141 @@
         "path": "price",
         "label": "Price",
         "type": "number",
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Amount used for price. Changes apply when a new offer or run is generated."
       },
       {
         "path": "rankPricePct",
         "label": "Rank price %",
         "type": "number",
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Rank price as a percentage (0 to 100)."
       },
       {
         "path": "rankedOfferChancePct.1",
-        "label": "Ranked offer chance % / 1",
+        "label": "Ranked offer chance % 1",
         "type": "number",
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Amount used for ranked offer chance % 1. Changes apply when a new offer or run is generated."
       },
       {
         "path": "rankedOfferChancePct.2",
-        "label": "Ranked offer chance % / 2",
+        "label": "Ranked offer chance % 2",
         "type": "number",
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Amount used for ranked offer chance % 2. Changes apply when a new offer or run is generated."
       },
       {
         "path": "priceTable.card.common",
-        "label": "Price table / Card / Common",
+        "label": "Card common prices",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Possible purchase prices for card common. The merchant selects from this table."
       },
       {
         "path": "priceTable.card.uncommon",
-        "label": "Price table / Card / Uncommon",
+        "label": "Card uncommon prices",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Possible purchase prices for card uncommon. The merchant selects from this table."
       },
       {
         "path": "priceTable.card.rare",
-        "label": "Price table / Card / Rare",
+        "label": "Card rare prices",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Possible purchase prices for card rare. The merchant selects from this table."
       },
       {
         "path": "priceTable.relic.common",
-        "label": "Price table / Relic / Common",
+        "label": "Relic common prices",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Possible purchase prices for relic common. The merchant selects from this table."
       },
       {
         "path": "priceTable.relic.uncommon",
-        "label": "Price table / Relic / Uncommon",
+        "label": "Relic uncommon prices",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Possible purchase prices for relic uncommon. The merchant selects from this table."
       },
       {
         "path": "priceTable.relic.rare",
-        "label": "Price table / Relic / Rare",
+        "label": "Relic rare prices",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Possible purchase prices for relic rare. The merchant selects from this table."
       },
       {
         "path": "priceTable.armament.common",
-        "label": "Price table / Armament / Common",
+        "label": "Armament common prices",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Possible purchase prices for armament common. The merchant selects from this table."
       },
       {
         "path": "priceTable.armament.uncommon",
-        "label": "Price table / Armament / Uncommon",
+        "label": "Armament uncommon prices",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Possible purchase prices for armament uncommon. The merchant selects from this table."
       },
       {
         "path": "priceTable.armament.rare",
-        "label": "Price table / Armament / Rare",
+        "label": "Armament rare prices",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Possible purchase prices for armament rare. The merchant selects from this table."
       },
       {
         "path": "priceTable.armour.common",
-        "label": "Price table / Armour / Common",
+        "label": "Armour common prices",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Possible purchase prices for armour common. The merchant selects from this table."
       },
       {
         "path": "priceTable.armour.uncommon",
-        "label": "Price table / Armour / Uncommon",
+        "label": "Armour uncommon prices",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Possible purchase prices for armour uncommon. The merchant selects from this table."
       },
       {
         "path": "priceTable.armour.rare",
-        "label": "Price table / Armour / Rare",
+        "label": "Armour rare prices",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Possible purchase prices for armour rare. The merchant selects from this table."
       },
       {
         "path": "priceTable.weaponArt",
-        "label": "Price table / Weapon art",
+        "label": "Weapon art prices",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Possible purchase prices for weapon art. The merchant selects from this table."
       },
       {
         "path": "priceTable.flask",
-        "label": "Price table / Flask",
+        "label": "Flask prices",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant prices source; Save writes this entry."
+        "hint": "Possible purchase prices for flask. The merchant selects from this table."
       }
     ],
-    "saveFieldsOnly": true
+    "saveFieldsOnly": true,
+    "formClass": "ce-form-stacked"
   },
   {
     "id": "merchantServices",
@@ -463,76 +470,77 @@
     "fields": [
       {
         "path": "rankUp.stockChancePct",
-        "label": "Rank up / Stock chance %",
+        "label": "Rank up stock chance %",
         "type": "number",
-        "hint": "Edits the canonical merchant services source; Save writes this entry."
+        "hint": "Rank up stock chance as a percentage (0 to 100)."
       },
       {
         "path": "cardCopy.stockChancePct",
-        "label": "Card copy / Stock chance %",
+        "label": "Card copy stock chance %",
         "type": "number",
-        "hint": "Edits the canonical merchant services source; Save writes this entry."
+        "hint": "Card copy stock chance as a percentage (0 to 100)."
       },
       {
         "path": "cardCopy.uses",
-        "label": "Card copy / Uses",
+        "label": "Card copy uses",
         "type": "number",
-        "hint": "Edits the canonical merchant services source; Save writes this entry."
+        "hint": "Amount used for card copy uses. Changes apply when a new offer or run is generated."
       },
       {
         "path": "cardCopy.price",
-        "label": "Card copy / Price",
+        "label": "Card copy price",
         "type": "number",
-        "hint": "Edits the canonical merchant services source; Save writes this entry."
+        "hint": "Amount used for card copy price. Changes apply when a new offer or run is generated."
       },
       {
         "path": "cardRemoval.enabled",
-        "label": "Card removal / Enabled",
+        "label": "Card removal enabled",
         "type": "boolean",
-        "hint": "Edits the canonical merchant services source; Save writes this entry."
+        "hint": "Enable or disable card removal enabled."
       },
       {
         "path": "cardRemoval.uses",
-        "label": "Card removal / Uses",
+        "label": "Card removal uses",
         "type": "number",
-        "hint": "Edits the canonical merchant services source; Save writes this entry."
+        "hint": "Amount used for card removal uses. Changes apply when a new offer or run is generated."
       },
       {
         "path": "trader.always",
-        "label": "Trader / Always",
+        "label": "Trader always",
         "type": "list",
         "itemType": "text",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant services source; Save writes this entry."
+        "hint": "Ordered trader always. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "trader.optional",
-        "label": "Trader / Optional",
+        "label": "Trader optional",
         "type": "list",
         "itemType": "text",
         "collectionActions": true,
-        "hint": "Edits the canonical merchant services source; Save writes this entry."
+        "hint": "Ordered trader optional. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "trader.minCategories",
-        "label": "Trader / Min categories",
+        "label": "Trader min categories",
         "type": "number",
-        "hint": "Edits the canonical merchant services source; Save writes this entry."
+        "hint": "Amount used for trader min categories. Changes apply when a new offer or run is generated."
       },
       {
         "path": "trader.maxCategories",
-        "label": "Trader / Max categories",
+        "label": "Trader max categories",
         "type": "number",
-        "hint": "Edits the canonical merchant services source; Save writes this entry."
+        "hint": "Amount used for trader max categories. Changes apply when a new offer or run is generated."
       },
       {
         "path": "trader.smithChance",
-        "label": "Trader / Smith chance",
+        "label": "Trader smith chance",
         "type": "number",
-        "hint": "Edits the canonical merchant services source; Save writes this entry."
+        "hint": "Amount used for trader smith chance. Changes apply when a new offer or run is generated."
       }
     ],
-    "saveFieldsOnly": true
+    "saveFieldsOnly": true,
+    "formClass": "ce-form-stacked"
   },
   {
     "id": "smithServices",
@@ -550,75 +558,75 @@
         "path": "restSmithMaxTier",
         "label": "Rest smith max tier",
         "type": "number",
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Amount used for rest smith max tier. Changes apply when a new offer or run is generated."
       },
       {
         "path": "stoneDiscount",
         "label": "Stone discount",
         "type": "number",
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Amount used for stone discount. Changes apply when a new offer or run is generated."
       },
       {
         "path": "prices.tierUpgrade",
-        "label": "Prices / Tier upgrade",
+        "label": "Prices tier upgrade",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Ordered prices tier upgrade. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "prices.cardUpgrade",
-        "label": "Prices / Card upgrade",
+        "label": "Prices card upgrade",
         "type": "number",
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Amount used for prices card upgrade. Changes apply when a new offer or run is generated."
       },
       {
         "path": "prices.cardUpgradePerUpgrade",
-        "label": "Prices / Card upgrade per upgrade",
+        "label": "Prices card upgrade per upgrade",
         "type": "number",
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Amount used for prices card upgrade per upgrade. Changes apply when a new offer or run is generated."
       },
       {
         "path": "prices.cardUpgradePerRank",
-        "label": "Prices / Card upgrade per rank",
+        "label": "Prices card upgrade per rank",
         "type": "number",
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Amount used for prices card upgrade per rank. Changes apply when a new offer or run is generated."
       },
       {
         "path": "prices.rankUp",
-        "label": "Prices / Rank up",
+        "label": "Prices rank up",
         "type": "number",
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Amount used for prices rank up. Changes apply when a new offer or run is generated."
       },
       {
         "path": "rankUpStones",
         "label": "Rank up stones",
         "type": "number",
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Amount used for rank up stones. Changes apply when a new offer or run is generated."
       },
       {
         "path": "cardCopy.stockChancePct",
-        "label": "Card copy / Stock chance %",
+        "label": "Card copy stock chance %",
         "type": "number",
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Card copy stock chance as a percentage (0 to 100)."
       },
       {
         "path": "cardCopy.uses",
-        "label": "Card copy / Uses",
+        "label": "Card copy uses",
         "type": "number",
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Amount used for card copy uses. Changes apply when a new offer or run is generated."
       },
       {
         "path": "cardCopy.price",
-        "label": "Card copy / Price",
+        "label": "Card copy price",
         "type": "number",
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Amount used for card copy price. Changes apply when a new offer or run is generated."
       },
       {
         "path": "upgradeRankChance",
         "label": "Upgrade rank chance",
         "type": "number",
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Amount used for upgrade rank chance. Changes apply when a new offer or run is generated."
       },
       {
         "path": "armamentStock",
@@ -626,7 +634,7 @@
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Ordered armament stock. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "weaponArtStock",
@@ -634,31 +642,31 @@
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Ordered weapon art stock. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "tierWeights.0",
-        "label": "Tier weights / 0",
+        "label": "Tier weights 0",
         "type": "number",
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Relative selection weight for tier weights 0. Higher values make this outcome more likely; zero excludes it."
       },
       {
         "path": "tierWeights.1",
-        "label": "Tier weights / 1",
+        "label": "Tier weights 1",
         "type": "number",
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Relative selection weight for tier weights 1. Higher values make this outcome more likely; zero excludes it."
       },
       {
         "path": "tierWeights.2",
-        "label": "Tier weights / 2",
+        "label": "Tier weights 2",
         "type": "number",
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Relative selection weight for tier weights 2. Higher values make this outcome more likely; zero excludes it."
       },
       {
         "path": "tierWeights.3",
-        "label": "Tier weights / 3",
+        "label": "Tier weights 3",
         "type": "number",
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Relative selection weight for tier weights 3. Higher values make this outcome more likely; zero excludes it."
       },
       {
         "path": "tierPriceMult",
@@ -666,9 +674,10 @@
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical blacksmith services source; Save writes this entry."
+        "hint": "Ordered tier price mult. Add, remove or reorder values; existing ids are preserved."
       }
-    ]
+    ],
+    "formClass": "ce-form-stacked"
   },
   {
     "id": "equipmentDrops",
@@ -686,141 +695,142 @@
         "path": "enabled",
         "label": "Enabled",
         "type": "boolean",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Enable or disable enabled."
       },
       {
         "path": "requireFound",
         "label": "Require found",
         "type": "boolean",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Enable or disable require found."
       },
       {
         "path": "permanentOnFind",
         "label": "Permanent on find",
         "type": "boolean",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Enable or disable permanent on find."
       },
       {
         "path": "reveal",
         "label": "Reveal",
         "type": "text",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Value used for reveal."
       },
       {
         "path": "chance.normal",
-        "label": "Chance / Normal",
+        "label": "Chance normal",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Amount used for chance normal. Changes apply when a new offer or run is generated."
       },
       {
         "path": "chance.treasure",
-        "label": "Chance / Treasure",
+        "label": "Chance treasure",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Amount used for chance treasure. Changes apply when a new offer or run is generated."
       },
       {
         "path": "chance.elite",
-        "label": "Chance / Elite",
+        "label": "Chance elite",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Amount used for chance elite. Changes apply when a new offer or run is generated."
       },
       {
         "path": "chance.boss",
-        "label": "Chance / Boss",
+        "label": "Chance boss",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Amount used for chance boss. Changes apply when a new offer or run is generated."
       },
       {
         "path": "chance.shop",
-        "label": "Chance / Shop",
+        "label": "Chance shop",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Amount used for chance shop. Changes apply when a new offer or run is generated."
       },
       {
         "path": "rarityWeights.normal.common",
-        "label": "Rarity weights / Normal / Common",
+        "label": "Normal common weight",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Relative common equipment weight after a successful normal drop roll. Zero excludes this rarity."
       },
       {
         "path": "rarityWeights.normal.uncommon",
-        "label": "Rarity weights / Normal / Uncommon",
+        "label": "Normal uncommon weight",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Relative uncommon equipment weight after a successful normal drop roll. Zero excludes this rarity."
       },
       {
         "path": "rarityWeights.normal.rare",
-        "label": "Rarity weights / Normal / Rare",
+        "label": "Normal rare weight",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Relative rare equipment weight after a successful normal drop roll. Zero excludes this rarity."
       },
       {
         "path": "rarityWeights.treasure.common",
-        "label": "Rarity weights / Treasure / Common",
+        "label": "Treasure common weight",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Relative common equipment weight after a successful treasure drop roll. Zero excludes this rarity."
       },
       {
         "path": "rarityWeights.treasure.uncommon",
-        "label": "Rarity weights / Treasure / Uncommon",
+        "label": "Treasure uncommon weight",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Relative uncommon equipment weight after a successful treasure drop roll. Zero excludes this rarity."
       },
       {
         "path": "rarityWeights.treasure.rare",
-        "label": "Rarity weights / Treasure / Rare",
+        "label": "Treasure rare weight",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Relative rare equipment weight after a successful treasure drop roll. Zero excludes this rarity."
       },
       {
         "path": "rarityWeights.elite.common",
-        "label": "Rarity weights / Elite / Common",
+        "label": "Elite common weight",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Relative common equipment weight after a successful elite drop roll. Zero excludes this rarity."
       },
       {
         "path": "rarityWeights.elite.uncommon",
-        "label": "Rarity weights / Elite / Uncommon",
+        "label": "Elite uncommon weight",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Relative uncommon equipment weight after a successful elite drop roll. Zero excludes this rarity."
       },
       {
         "path": "rarityWeights.elite.rare",
-        "label": "Rarity weights / Elite / Rare",
+        "label": "Elite rare weight",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Relative rare equipment weight after a successful elite drop roll. Zero excludes this rarity."
       },
       {
         "path": "rarityWeights.boss.common",
-        "label": "Rarity weights / Boss / Common",
+        "label": "Boss common weight",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Relative common equipment weight after a successful boss drop roll. Zero excludes this rarity."
       },
       {
         "path": "rarityWeights.boss.uncommon",
-        "label": "Rarity weights / Boss / Uncommon",
+        "label": "Boss uncommon weight",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Relative uncommon equipment weight after a successful boss drop roll. Zero excludes this rarity."
       },
       {
         "path": "rarityWeights.boss.rare",
-        "label": "Rarity weights / Boss / Rare",
+        "label": "Boss rare weight",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Relative rare equipment weight after a successful boss drop roll. Zero excludes this rarity."
       },
       {
         "path": "preferUnfound",
-        "label": "Prefer unfound",
+        "label": "Prefer undiscovered gear",
         "type": "boolean",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Prefer equipment the player has not discovered when selecting a drop."
       },
       {
         "path": "consolationCinders",
         "label": "Consolation cinders",
         "type": "number",
-        "hint": "Edits the canonical equipment drops source; Save writes this entry."
+        "hint": "Cinders awarded when an equipment drop produces a consolation reward."
       }
-    ]
+    ],
+    "formClass": "ce-form-stacked"
   },
   {
     "id": "rewardDrops",
@@ -836,147 +846,147 @@
     "fields": [
       {
         "path": "flaskDropBasePct",
-        "label": "Flask drop base %",
+        "label": "Base flask chance %",
         "type": "number",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Initial flask drop chance before the pity increase."
       },
       {
         "path": "flaskDropStepPct",
-        "label": "Flask drop step %",
+        "label": "Flask pity increase %",
         "type": "number",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Percentage points added to flask chance after a failed drop."
       },
       {
         "path": "sourceBonuses.combatFeatChancePct",
-        "label": "Source bonuses / Combat feat chance %",
+        "label": "Source bonuses combat feat chance %",
         "type": "number",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Source bonuses combat feat chance as a percentage (0 to 100)."
       },
       {
         "path": "sourceBonuses.classFeatChancePct",
-        "label": "Source bonuses / Class feat chance %",
+        "label": "Source bonuses class feat chance %",
         "type": "number",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Source bonuses class feat chance as a percentage (0 to 100)."
       },
       {
         "path": "sourceBonuses.classCardChancePct",
-        "label": "Source bonuses / Class card chance %",
+        "label": "Source bonuses class card chance %",
         "type": "number",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Source bonuses class card chance as a percentage (0 to 100)."
       },
       {
         "path": "cardRewards.afterCombat.normal",
-        "label": "Card rewards / After combat / Normal",
+        "label": "Card rewards after combat normal",
         "type": "boolean",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Enable or disable card rewards after combat normal."
       },
       {
         "path": "cardRewards.afterCombat.elite",
-        "label": "Card rewards / After combat / Elite",
+        "label": "Card rewards after combat elite",
         "type": "boolean",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Enable or disable card rewards after combat elite."
       },
       {
         "path": "cardRewards.afterCombat.boss",
-        "label": "Card rewards / After combat / Boss",
+        "label": "Card rewards after combat boss",
         "type": "boolean",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Enable or disable card rewards after combat boss."
       },
       {
         "path": "cardRewards.chancePct.normal",
-        "label": "Card rewards / Chance % / Normal",
+        "label": "Card rewards chance % normal",
         "type": "number",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Amount used for card rewards chance % normal. Changes apply when a new offer or run is generated."
       },
       {
         "path": "cardRewards.chancePct.elite",
-        "label": "Card rewards / Chance % / Elite",
+        "label": "Card rewards chance % elite",
         "type": "number",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Amount used for card rewards chance % elite. Changes apply when a new offer or run is generated."
       },
       {
         "path": "cardRewards.chancePct.boss",
-        "label": "Card rewards / Chance % / Boss",
+        "label": "Card rewards chance % boss",
         "type": "number",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Amount used for card rewards chance % boss. Changes apply when a new offer or run is generated."
       },
       {
         "path": "cardRewards.onLevelUp",
-        "label": "Card rewards / On level up",
+        "label": "Card rewards on level up",
         "type": "boolean",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Enable or disable card rewards on level up."
       },
       {
         "path": "cardRewards.onLevelUpMaxPerFight",
-        "label": "Card rewards / On level up max per fight",
+        "label": "Card rewards on level up max per fight",
         "type": "number",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Amount used for card rewards on level up max per fight. Changes apply when a new offer or run is generated."
       },
       {
         "path": "cinders.normal",
-        "label": "Cinders / Normal",
+        "label": "Cinders normal",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Ordered cinders normal. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "cinders.elite",
-        "label": "Cinders / Elite",
+        "label": "Cinders elite",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Ordered cinders elite. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "cinders.boss",
-        "label": "Cinders / Boss",
+        "label": "Cinders boss",
         "type": "list",
         "itemType": "number",
         "collectionActions": true,
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Ordered cinders boss. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "elementAffinity.classes.herald",
-        "label": "Element affinity / Classes / Herald",
+        "label": "Element affinity classes herald",
         "type": "list",
         "itemType": "text",
         "collectionActions": true,
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Ordered element affinity classes herald. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "elementAffinity.classes.starseer",
-        "label": "Element affinity / Classes / Starseer",
+        "label": "Element affinity classes starseer",
         "type": "list",
         "itemType": "text",
         "collectionActions": true,
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Ordered element affinity classes starseer. Add, remove or reorder values; existing ids are preserved."
       },
       {
         "path": "elementAffinity.offerWeightMult",
-        "label": "Element affinity / Offer weight mult",
+        "label": "Element affinity offer weight mult",
         "type": "number",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Relative selection weight for element affinity offer weight mult. Higher values make this outcome more likely; zero excludes it."
       },
       {
         "path": "elementAffinity.startingChoice.maxPicks",
-        "label": "Element affinity / Starting choice / Max picks",
+        "label": "Element affinity starting choice max picks",
         "type": "number",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Amount used for element affinity starting choice max picks. Changes apply when a new offer or run is generated."
       },
       {
         "path": "elementAffinity.startingChoice.source",
-        "label": "Element affinity / Starting choice / Source",
+        "label": "Element affinity starting choice source",
         "type": "text",
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry."
+        "hint": "Value used for element affinity starting choice source."
       },
       {
         "path": "elementAffinity.startingChoice.rarities",
-        "label": "Element affinity / Starting choice / Rarities",
+        "label": "Starting rarity availability",
         "type": "list",
         "itemType": "select",
         "collectionActions": true,
-        "hint": "Edits the canonical flask and card drops source; Save writes this entry.",
+        "hint": "Rarities eligible for the starting spell choice. Remove a rarity to exclude it.",
         "from": {
           "file": "content/source/balanceRarities.json",
           "path": "rarities",
@@ -984,7 +994,8 @@
         }
       }
     ],
-    "saveFieldsOnly": true
+    "saveFieldsOnly": true,
+    "formClass": "ce-form-stacked"
   },
   {
     "id": "coreProgression",
@@ -1002,50 +1013,51 @@
         "path": "entitlementPolicy",
         "label": "Entitlement policy",
         "type": "text",
-        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+        "hint": "Value used for entitlement policy."
       },
       {
         "path": "cardRanks",
         "label": "Card ranks",
         "type": "boolean",
-        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+        "hint": "Enable or disable card ranks."
       },
       {
         "path": "upgradeMode",
         "label": "Upgrade mode",
         "type": "text",
-        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+        "hint": "Value used for upgrade mode."
       },
       {
         "path": "characterLevels",
         "label": "Character levels",
         "type": "boolean",
-        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+        "hint": "Enable or disable character levels."
       },
       {
         "path": "attributePointsPerLevel",
         "label": "Attribute points per level",
         "type": "number",
-        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+        "hint": "Amount used for attribute points per level. Changes apply when a new offer or run is generated."
       },
       {
         "path": "classXpMultiplier",
-        "label": "Class xp multiplier",
+        "label": "Class XP multiplier",
         "type": "number",
-        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+        "hint": "Scales class experience earned in Core runs. 1 keeps the base experience."
       },
       {
         "path": "weaponXpMultiplier",
-        "label": "Weapon xp multiplier",
+        "label": "Weapon XP multiplier",
         "type": "number",
-        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+        "hint": "Scales weapon experience earned in Core runs. 1 keeps the base experience."
       },
       {
         "path": "characterXpMultiplier",
-        "label": "Character xp multiplier",
+        "label": "Character XP multiplier",
         "type": "number",
-        "hint": "Edits the canonical core progression settings source; Save writes this entry."
+        "hint": "Scales character experience earned in Core runs. 1 keeps the base experience."
       }
-    ]
+    ],
+    "formClass": "ce-form-stacked"
   }
 ]

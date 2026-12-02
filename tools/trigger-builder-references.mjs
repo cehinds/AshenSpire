@@ -10,8 +10,5 @@ const { resolveGameProfile, applyGameProfileToContent } = await import(pathToFil
 ).href);
 const profile = resolveGameProfile();
 const configured = applyGameProfileToContent(contentBundle, profile);
-const tables = Object.fromEntries(Object.entries(configured).filter(([, value]) =>
-{
-    return Array.isArray(value);
-}));
-parentPort.postMessage({ bundle: tables, profileCore: profile.author.core });
+const { scripts, ...bundle } = configured;
+parentPort.postMessage({ bundle, profileCore: profile.author.core, profile });

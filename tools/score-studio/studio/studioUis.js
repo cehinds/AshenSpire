@@ -4,9 +4,14 @@ import { state, StudioUi } from './studioState.js';
 import {
     Clone,
     studioCardOverrides,
+    InstallStudioRuntime,
 } from './studioCore.js';
 import { Toast } from './toast.js';
-import { RenderTriggerBuilder, TriggerBuilderHost } from './triggerBuilderPane.js';
+import {
+    RenderTriggerBuilder,
+    TriggerBuilderHost,
+    ConfigureTriggerBridge,
+} from './triggerBuilderPane.js';
 import triggerConfig from './triggerBuilder.json' with { type: 'json' };
 import {
     PushHistory,
@@ -22,6 +27,7 @@ import {
     CardDefToFace,
     LIVE_ID_PREFIX,
     NormalizeStudioCard,
+    LiveCardIdFor,
     ScoreCardEntry,
 } from './cardModel.js';
 import {
@@ -120,6 +126,7 @@ import {
     PackCardChanges,
     PackRemovedIds,
     SnapshotPackCards,
+    PackBaselineCardOf,
 } from './packCardSave.js';
 import { fitCardFace } from '../../../src/ui/components/card.js';
 import { DomEvent } from './kit/dom.js';
@@ -541,6 +548,20 @@ export function InitSaveUi()
 /** Gallery zoom, the tools dialogs, subclass lists, card selection, deck lists and the dock. */
 export function InitToolUis()
 {
+    ConfigureTriggerBridge({
+        cards: () => state.cards,
+        baselineOf: PackBaselineCardOf,
+        markSaved: MarkPackCardsSaved,
+        normalize: NormalizeStudioCard,
+        cardOverride: LiveCardIdFor,
+        installRuntime: InstallStudioRuntime,
+        changed: () =>
+        {
+            SyncAllViews();
+            SaveDraft();
+            RefreshDirtyStatus();
+        },
+    });
     initGalleryZoom({ onCardsResize: fitGalleryCards });
     initToolsDialogs();
     initSubclassCatalog();

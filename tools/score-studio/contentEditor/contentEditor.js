@@ -10,6 +10,7 @@ import { OpenContentApi } from './offlineContentApi.js';
 import { LoadContentConfig } from './contentConfig.js';
 import { ContentSection } from './contentSection.js';
 import { ContentStore } from './contentStore.js';
+import { ContentPanelShown } from './contentPanelShown.js';
 import { El, TextInput } from './dom.js';
 import { EditorToolbar } from './editorToolbar.js';
 import { CreateFieldRenderers } from './fieldRenderers.js';
@@ -279,8 +280,7 @@ class ContentEditor
 
     ComponentActions()
     {
-        if (!this.panel.isConnected || this.panel.closest('[hidden]')
-            || !this.panel.classList.contains(SHOWN_PANEL_CLASS))
+        if (!ContentPanelShown(this.panel))
         {
             return null;
         }
@@ -616,7 +616,7 @@ export async function ShowContentSection(panel, sectionId)
 /** Saves the Game rules editor when its panel is showing; false leaves the key to the caller. */
 export function SaveShownContentEditor(panel)
 {
-    const shown = panel?.classList.contains(SHOWN_PANEL_CLASS);
+    const shown = ContentPanelShown(panel);
     if (!openEditor || !shown)
     {
         return false;

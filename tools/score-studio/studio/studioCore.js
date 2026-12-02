@@ -56,6 +56,7 @@ export const registries = Profile.bindGameProfileRegistries(
     profile,
 );
 export const studioCardOverrides = new Map();
+let savedRuntime = registries;
 export const studioRegistries = {
     ...registries,
     cards: {
@@ -71,6 +72,37 @@ export const studioRegistries = {
         all: overriddenOrGameCards,
     },
 };
+
+/** Fresh launches keep their own registries; an in-progress scenario is never replaced. */
+export function InstallStudioRuntime(bundle, profileSnapshot)
+{
+    savedRuntime = Profile.bindGameProfileRegistries(createRegistries({
+        ...bundle,
+        scripts: contentBundle.scripts,
+    }), profileSnapshot);
+}
+
+export function CurrentStudioRuntime()
+{
+    const base = savedRuntime;
+    const overrides = new Map([...studioCardOverrides].map(([id, card]) =>
+    {
+        return [id, structuredClone(card)];
+    }));
+    return {
+        ...base,
+        cards: {
+            ...base.cards,
+            get: id => overrides.get(id) ?? base.cards.get(id),
+            has: id => overrides.has(id) || base.cards.has(id),
+            ids: () => [...new Set([...overrides.keys(), ...base.cards.ids()])],
+            all: () => [
+                ...overrides.values(),
+                ...base.cards.all().filter(card => !overrides.has(card.id)),
+            ],
+        },
+    };
+}
 export const UNLOCK_META = {
     gameProfileUnlocks: {
         [profile.id]: {
