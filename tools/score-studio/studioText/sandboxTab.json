@@ -2,7 +2,7 @@
   "$note": "Words of Score Studio's Combat Sandbox tab (A/B slots, scenario controls, hand and log) and the Effects Timing tab's frame. The class picker uses cardsTab.json's class words.",
   "slots": {
     "$note": "The A/B slot menu, the active slot pill and the Apply button.",
-    "menu": "Slots \u00e2\u2013\u00be",
+    "menu": "Slots \u25be",
     "saveA": "Save to A",
     "loadA": "Load A",
     "saveB": "Save to B",
@@ -59,7 +59,7 @@
   },
   "controls": {
     "$note": "Toasts and log lines from the A/B slots, Apply, Refill and End turn; {slot} is A or B.",
-    "slotSaved": "Saved current weights \u00e2\u2020\u2019 Slot {slot}",
+    "slotSaved": "Saved current weights \u2192 Slot {slot}",
     "slotEmpty": "Slot {slot} is empty",
     "slotLabel": "Slot {slot}",
     "slotLoaded": "Loaded Slot {slot}",
@@ -67,7 +67,7 @@
     "refilled": "Refilled player to {stamina} SP & {mana} MP.",
     "alreadyEnded": "Combat already ended ({result}). Click Reset to start again.",
     "ended": "Combat ended: {result}",
-    "endedTurn": "Ended turn \u00e2\u2020\u2019 Turn {turn}",
+    "endedTurn": "Ended turn \u2192 Turn {turn}",
     "endTurnError": "End turn error: {message}"
   },
   "panels": {
@@ -94,23 +94,23 @@
   },
   "hand": {
     "$note": "A hand card's footer: the edited card's name and the play button with its SP and MP costs.",
-    "editedCard": "\u00e2\u02dc\u2026 Edited Card",
+    "editedCard": "\u2605 Edited Card",
     "play": "Play",
     "playCosts": "Play ({costs})",
     "playFree": "Play (Free)",
     "staminaCost": "{cost} SP",
     "manaCost": "{cost} MP",
-    "costSeparator": " \u00c2\u00b7 "
+    "costSeparator": " \u00b7 "
   },
   "log": {
     "$note": "The turn line and the combat log lines from starting a combat and playing cards.",
-    "turnInfo": "Turn {turn} \u00c2\u00b7 Phase: {phase} \u00c2\u00b7 Config: {config}",
+    "turnInfo": "Turn {turn} \u00b7 Phase: {phase} \u00b7 Config: {config}",
     "startedDeck": "Combat started: {classId} vs {enemy}. Playing the deck {deck}.",
     "started": "Combat started: {classId} vs {enemy}. Injected \"{card}\" into opening hand.",
     "noCard": "none",
     "emptyDeck": "{deck} has no cards to play. Add cards, then Test deck again.",
     "played": "Played {card}",
-    "playedAt": "Played {card} \u00e2\u2020\u2019 {target}",
+    "playedAt": "Played {card} \u2192 {target}",
     "playerTarget": "Player",
     "cannotPlay": "Cannot play {card}: {error}",
     "playError": "Play error: {message}"

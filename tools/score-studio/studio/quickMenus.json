@@ -60,7 +60,7 @@
           "action": "save"
         },
         {
-          "label": "Save as\u00e2\u20ac\u00a6",
+          "label": "Save as\u2026",
           "action": "saveAs"
         },
         {

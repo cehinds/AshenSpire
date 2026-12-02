@@ -6,4 +6,4 @@ The existing renderer escapes authored and custom text and supplies live token v
 
 The optional card field is `faceWording: { mode: "auto" | "authored" | "custom", text?: string }`. The absent field keeps existing behavior. The Studio save path preserves other card and wording fields.
 
-Focused tests cover schema presence, the save merge, token and downside validation, escaping, live values, and existing compact/fitter behavior. Browser inspection is still needed for wording control focus, the overflow cue and Information access. The naming pools and icon configuration remain in their existing panes; discoverability links were not implemented in this slice.
+Focused tests cover schema presence, the save merge, token and downside validation, escaping, live values, and existing compact/fitter behavior. Browser inspection is still needed for wording control focus, the overflow cue and Information access. Naming and icon discoverability was added separately in commit fb468ac0b0; use the existing panes and stores.

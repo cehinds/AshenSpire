@@ -1791,7 +1791,7 @@
       "listValues": [
         "testSwitches"
       ],
-      "listValue": "{category} \u00c2\u00b7 {testsOn}/{testsTotal} on",
+      "listValue": "{category} \u00b7 {testsOn}/{testsTotal} on",
       "fields": [
         {
           "path": "on",
