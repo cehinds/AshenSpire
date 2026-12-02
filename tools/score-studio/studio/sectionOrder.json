@@ -1,5 +1,5 @@
 {
-  "$note": "The order of the inspector's Properties sections, read by studio/sectionOrder.js. Each section's grip is its drag handle; the order is a Studio setting kept in storage, in the draft and in a project's snapshot. A section missing from a saved order keeps its place from defaultOrder.",
+  "$note": "Inspector section drag order and defaults for studio/sectionOrder.js.",
   "storage": "ashenspire:scoreStudioSectionOrder:v1",
   "containers": [
     {

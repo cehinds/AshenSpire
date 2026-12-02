@@ -23,7 +23,11 @@ function clampCopies(value)
     return Math.max(minCopies, Math.min(maxCopies, Math.round(numeric)));
 }
 
-function updateDeckEntries(entries, cardId, copies)
+function updateDeckEntries(
+    entries,
+    cardId,
+    copies,
+)
 {
     const nextCopies = clampCopies(copies);
     const list = (entries || []).map(entry => ({ ...entry }));
@@ -121,7 +125,6 @@ function collectPoolEntries(cardId, cardPools)
     return matches;
 }
 
-/** Collects every deck, starter deck, and card pool entry referencing `cardId`. */
 export function CollectCardAppearances(cardId, sources)
 {
     const pools = sources?.cardPools || {};
@@ -133,13 +136,21 @@ export function CollectCardAppearances(cardId, sources)
     };
 }
 
-/** Returns a cloned starterDeck with `cardId` set to `copies` in `targetKey` (0 removes it). */
-export function SetStarterDeckCopies(starterDeck, targetKey, cardId, copies)
+export function SetStarterDeckCopies(
+    starterDeck,
+    targetKey,
+    cardId,
+    copies,
+)
 {
     const next = structuredClone(starterDeck);
     if (targetKey === sharedDeckId)
     {
-        next.shared = updateDeckEntries(next.shared, cardId, copies);
+        next.shared = updateDeckEntries(
+            next.shared,
+            cardId,
+            copies,
+        );
         return next;
     }
     next.classDecks = next.classDecks || {};
@@ -151,8 +162,12 @@ export function SetStarterDeckCopies(starterDeck, targetKey, cardId, copies)
     return next;
 }
 
-/** Returns a cloned cardPools mapping `poolId.byTag[tagKey]` to `cardId`. */
-export function SetCardPoolCard(cardPools, poolId, cardId, tagKey = defaultTag)
+export function SetCardPoolCard(
+    cardPools,
+    poolId,
+    cardId,
+    tagKey = defaultTag,
+)
 {
     const next = structuredClone(cardPools);
     if (!next[poolId])
@@ -164,8 +179,13 @@ export function SetCardPoolCard(cardPools, poolId, cardId, tagKey = defaultTag)
     return next;
 }
 
-/** Returns a cloned cardPools with the given pool entry removed. */
-export function RemoveCardPoolCard(cardPools, poolId, scope, scopeKey, tagKey = '')
+export function RemoveCardPoolCard(
+    cardPools,
+    poolId,
+    scope,
+    scopeKey,
+    tagKey = '',
+)
 {
     const next = structuredClone(cardPools);
     const pool = next[poolId];

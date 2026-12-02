@@ -35,13 +35,25 @@ const contentApi = new ContentApi(contentApiConfig);
 
 const fileState = {
     starterDeck: structuredClone(starterDeckSeed),
-    starterDeckBase: JSON.stringify(starterDeckSeed, null, jsonIndent),
+    starterDeckBase: JSON.stringify(
+        starterDeckSeed,
+        null,
+        jsonIndent,
+    ),
     cardPools: structuredClone(cardPoolsSeed),
-    cardPoolsBase: JSON.stringify(cardPoolsSeed, null, jsonIndent),
+    cardPoolsBase: JSON.stringify(
+        cardPoolsSeed,
+        null,
+        jsonIndent,
+    ),
     loadedFromServer: false,
 };
 
-function makeNode(tag, className = '', content = '')
+function makeNode(
+    tag,
+    className = '',
+    content = '',
+)
 {
     const node = document.createElement(tag);
     if (className)
@@ -92,9 +104,18 @@ async function syncFilesFromServer()
     }
 }
 
-async function saveContentFile(path, data, setBase, getBase)
+async function saveContentFile(
+    path,
+    data,
+    setBase,
+    getBase,
+)
 {
-    const serialized = JSON.stringify(data, null, jsonIndent);
+    const serialized = JSON.stringify(
+        data,
+        null,
+        jsonIndent,
+    );
     if (!isLocalServer)
     {
         Toast(StudioText(text.draftOnly));
@@ -102,7 +123,11 @@ async function saveContentFile(path, data, setBase, getBase)
     }
     try
     {
-        await contentApi.SaveFile(path, serialized, getBase());
+        await contentApi.SaveFile(
+            path,
+            serialized,
+            getBase(),
+        );
         setBase(serialized);
         Toast(StudioText(text.saved, { file: path }));
     }
@@ -147,7 +172,13 @@ function openCustomDeck(deckId)
 function buildGroup(titleKey)
 {
     const group = makeNode(tags.div, classes.group);
-    group.append(makeNode(tags.h4, classes.groupHead, StudioText(titleKey)));
+    group.append(
+        makeNode(
+            tags.h4,
+            classes.groupHead,
+            StudioText(titleKey),
+        ),
+    );
     return group;
 }
 
@@ -156,28 +187,59 @@ function renderDecksGroup(decks)
     const group = buildGroup(text.decksGroup);
     if (!decks.length)
     {
-        group.append(makeNode(tags.span, classes.muted, StudioText(text.noDecks)));
+        group.append(
+            makeNode(
+                tags.span,
+                classes.muted,
+                StudioText(text.noDecks),
+            ),
+        );
         return group;
     }
     const wrap = makeNode(tags.div, classes.chips);
     for (const deck of decks)
     {
         const label = deck.copies > 1
-            ? StudioText(text.deckCopies, { name: deck.name, count: deck.copies })
+            ? StudioText(
+                text.deckCopies,
+                {
+                    name: deck.name,
+                    count: deck.copies,
+                },
+            )
             : deck.name;
-        const button = makeNode(tags.button, classes.chipButton, label);
+        const button = makeNode(
+            tags.button,
+            classes.chipButton,
+            label,
+        );
         button.type = dom.buttonType;
-        button.title = StudioText(text.openDeckTip, { name: deck.name });
-        button.addEventListener(DomEvent.Click, () => openCustomDeck(deck.id));
+        button.title = StudioText(
+            text.openDeckTip,
+            { name: deck.name },
+        );
+        button.addEventListener(
+            DomEvent.Click,
+            () => openCustomDeck(deck.id),
+        );
         wrap.append(button);
     }
     group.append(wrap);
     return group;
 }
 
-function buildStepperButton(glyph, tip, disabled, onClick)
+function buildStepperButton(
+    glyph,
+    tip,
+    disabled,
+    onClick,
+)
 {
-    const button = makeNode(tags.button, classes.stepButton, glyph);
+    const button = makeNode(
+        tags.button,
+        classes.stepButton,
+        glyph,
+    );
     button.type = dom.buttonType;
     button.title = tip;
     button.disabled = disabled;
@@ -189,11 +251,19 @@ function renderStarterRow(def, entry)
 {
     const row = makeNode(tags.div, classes.row);
     const labelText = formatStarterLabel(entry);
-    const labelWrap = makeNode(tags.span, classes.rowLabel, labelText);
+    const labelWrap = makeNode(
+        tags.span,
+        classes.rowLabel,
+        labelText,
+    );
     if (entry.isSpecial)
     {
         labelWrap.append(
-            makeNode(tags.span, classes.specialBadge, StudioText(text.specialBadge)),
+            makeNode(
+                tags.span,
+                classes.specialBadge,
+                StudioText(text.specialBadge),
+            ),
         );
     }
     const stepper = makeNode(tags.div, classes.stepper);
@@ -215,7 +285,11 @@ function renderStarterRow(def, entry)
             entry.copies <= minCopies,
             () => updateCopies(-1),
         ),
-        makeNode(tags.span, classes.stepCount, String(entry.copies)),
+        makeNode(
+            tags.span,
+            classes.stepCount,
+            String(entry.copies),
+        ),
         buildStepperButton(
             StudioText(text.plusGlyph),
             StudioText(text.incTip, { deck: labelText }),
@@ -248,10 +322,23 @@ function renderPoolChip(def, match)
         slot: match.slot,
         key: detail,
     });
-    chip.append(makeNode(tags.span, '', label));
-    const remove = makeNode(tags.button, classes.chipRemove, StudioText(text.removeGlyph));
+    chip.append(
+        makeNode(
+            tags.span,
+            '',
+            label,
+        ),
+    );
+    const remove = makeNode(
+        tags.button,
+        classes.chipRemove,
+        StudioText(text.removeGlyph),
+    );
     remove.type = dom.buttonType;
-    remove.title = StudioText(text.removePoolTip, { pool: match.poolId });
+    remove.title = StudioText(
+        text.removePoolTip,
+        { pool: match.poolId },
+    );
     remove.addEventListener(DomEvent.Click, () =>
     {
         fileState.cardPools = RemoveCardPoolCard(
@@ -272,16 +359,28 @@ function renderPoolAdder(def, availablePools)
 {
     const bar = makeNode(tags.div, classes.poolAdd);
     const select = makeNode(tags.select, classes.poolSelect);
-    const prompt = makeNode(tags.option, '', StudioText(text.addPoolPrompt));
+    const prompt = makeNode(
+        tags.option,
+        '',
+        StudioText(text.addPoolPrompt),
+    );
     prompt.value = '';
     select.append(prompt);
     for (const poolId of availablePools)
     {
-        const option = makeNode(tags.option, '', poolId);
+        const option = makeNode(
+            tags.option,
+            '',
+            poolId,
+        );
         option.value = poolId;
         select.append(option);
     }
-    const addButton = makeNode(tags.button, classes.chipButton, StudioText(text.addPoolButton));
+    const addButton = makeNode(
+        tags.button,
+        classes.chipButton,
+        StudioText(text.addPoolButton),
+    );
     addButton.type = dom.buttonType;
     addButton.addEventListener(DomEvent.Click, () =>
     {
@@ -289,7 +388,11 @@ function renderPoolAdder(def, availablePools)
         {
             return;
         }
-        fileState.cardPools = SetCardPoolCard(fileState.cardPools, select.value, def.id);
+        fileState.cardPools = SetCardPoolCard(
+            fileState.cardPools,
+            select.value,
+            def.id,
+        );
         RenderCardAppearances(def);
         saveCardPools();
     });
@@ -297,12 +400,22 @@ function renderPoolAdder(def, availablePools)
     return bar;
 }
 
-function renderPoolsGroup(def, matches, availablePools)
+function renderPoolsGroup(
+    def,
+    matches,
+    availablePools,
+)
 {
     const group = buildGroup(text.poolsGroup);
     if (!matches.length)
     {
-        group.append(makeNode(tags.span, classes.muted, StudioText(text.noPools)));
+        group.append(
+            makeNode(
+                tags.span,
+                classes.muted,
+                StudioText(text.noPools),
+            ),
+        );
     }
     else
     {
@@ -317,7 +430,6 @@ function renderPoolsGroup(def, matches, availablePools)
     return group;
 }
 
-/** Renders the card's Where it appears section (custom decks, starter decks, card pools). */
 export function RenderCardAppearances(def)
 {
     const host = MaybeById(dom.listId);
@@ -338,11 +450,14 @@ export function RenderCardAppearances(def)
     host.replaceChildren(
         renderDecksGroup(appearances.decks),
         renderStarterGroup(def, appearances.starterDecks),
-        renderPoolsGroup(def, appearances.cardPools, appearances.availablePools),
+        renderPoolsGroup(
+            def,
+            appearances.cardPools,
+            appearances.availablePools,
+        ),
     );
 }
 
-/** Refreshes starterDeck.json and cardPools.json from the local server when available. */
 export function Wire()
 {
     syncFilesFromServer();
