@@ -12,6 +12,18 @@ function layerConfig(registries)
     return registries?.balance?.cardArt ?? balance.cardArt;
 }
 
+/** True when config allows hiding this layer (explicit canHide or a configured procedural prefix). */
+export function CanHideCardArtLayer(layerId, registries = null)
+{
+    const config = layerConfig(registries);
+    if (Object.hasOwn(config?.layers || {}, layerId))
+    {
+        return config.layers[layerId]?.canHide === true;
+    }
+    const prefixes = config?.proceduralLayers?.hideablePrefixes || [];
+    return prefixes.some((prefix) => layerId.startsWith(prefix));
+}
+
 function tagAssetFor(tagArt, layerId, tags)
 {
     const byTag = tagArt?.[layerId];
@@ -81,12 +93,12 @@ function withAsset(sprite, assetId)
 export function LayerStackOrder(
     sprites,
     order = [],
-    layerIds = [],
+    layerIds = null,
 )
 {
     const stacked = sprites.filter((sprite) =>
     {
-        return sprite.id !== BACKGROUND_LAYER && layerIds.includes(sprite.id);
+        return sprite.id !== BACKGROUND_LAYER && (!layerIds || layerIds.includes(sprite.id));
     });
     const byZIndex = [...stacked].sort((first, second) =>
     {
@@ -165,14 +177,13 @@ export function ApplyCardArtOverrides(
         sprites = restacked(
             sprites,
             cardLayers.order,
-            Object.keys(config?.layers || {}),
+            null,
         );
     }
     const background = sprites.find((sprite) => sprite.id === BACKGROUND_LAYER);
     const visible = sprites.filter((sprite) =>
     {
-        const canHide = config?.layers?.[sprite.id]?.canHide === true;
-        return !(canHide && hidden.has(sprite.id));
+        return !(CanHideCardArtLayer(sprite.id, registries) && hidden.has(sprite.id));
     });
     const path = background?.path ?? componentArt.path;
     const sameLayers = visible.length === componentArt.sprites.length

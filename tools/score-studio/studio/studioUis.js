@@ -38,11 +38,16 @@ import {
 } from './views.js';
 import { AutoNameSelectedCards } from './naming.js';
 import {
+    AdjustStaminaCost,
+    SetCardsRarity,
+} from './deckCardEdits.js';
+import {
     CardMenuActions,
     TemplateCardProblem,
 } from './cardJsonDialog.js';
 import { PrepareCardEdit } from './cardEdit.js';
 import { RenderWeights } from './weightsPanel.js';
+import { OpenGameRules } from './gameRulesHost.js';
 import {
     PrepareRebalanceCommit,
     RenderRebalancePreview,
@@ -53,6 +58,8 @@ import {
     RenderItemsGrid,
 } from './itemsGallery.js';
 import { RenderArtTab } from './artTab.js';
+import { CardIconsView } from './cardIconsView.js';
+import cardIconsViewConfig from './cardIconsView.json' with { type: 'json' };
 import {
     EnsurePlayViewLoaded,
     PLAY_HOST_ID,
@@ -85,6 +92,7 @@ import { initDeckListPanel } from '../deckListPanel.js';
 import { initDeckWorkspace } from '../deckWorkspace.js';
 import { DeckFileUi } from '../deckFileUi.js';
 import { ImportExportUi } from '../importExportUi.js';
+import { PublishUi } from './publishUi.js';
 import { StudioSaveFileNames } from '../studioSaveFiles.js';
 import { TestDeckInSandbox } from './cardFeatureEdits.js';
 import { RenderCardWithLayers } from './cardFace.js';
@@ -93,6 +101,10 @@ import { InitCardTemplatesUi } from '../cardTemplatesUi.js';
 import { RegisterStudioSaveFile } from '../studioSave.js';
 import { InitStudioSaveUi } from '../studioSaveUi.js';
 import { InitCardSaveButton } from './cardSaveButton.js';
+import {
+    CreatePaneActions,
+    MountSaveMenu,
+} from './paneActionHandlers.js';
 import { ApplyWeightsFile, ReadWeightsFile } from './weightSettingsState.js';
 import { SaveStudioFiles } from './menuBuilder.js';
 import {
@@ -118,12 +130,15 @@ const PaneView = Object.freeze({
     design: 'design',
     weights: 'weights',
     decks: 'decks',
+    icons: cardIconsViewConfig.paneViewId,
+    rules: 'rules',
 });
 const FieldId = Object.freeze({
     cardName: 'edit-name',
     itemName: 'item-edit-name',
     artTab: 'tab-art',
     weightsTab: 'tab-weights',
+    contentTab: 'tab-content',
     openDecks: 'btn-open-decks',
     itemDecks: 'btn-custom-decks-items',
 });
@@ -343,6 +358,9 @@ function initDeckLists()
             ScoreCardEntry(card),
         ),
         mutateDeck: (deckId, change) => StudioUi.deckWorkspaceUi.mutateDeck(deckId, change),
+        adjustCost: AdjustStaminaCost,
+        setRarity: SetCardsRarity,
+        applyAutoNames: AutoNameSelectedCards,
         hostEntity: hostCardBlock,
         getContext: () => StudioUi.activeGallery,
         selectedItemKeys: () => state.selectedItemKey
@@ -392,10 +410,18 @@ function renderPaneView(view)
     {
         RenderWeights();
     }
+    else if (view === PaneView.rules)
+    {
+        OpenGameRules();
+    }
     else if (view === PaneView.decks)
     {
         StudioUi.deckListPanelUi?.refresh();
         StudioUi.deckListPanelUi?.rehost();
+    }
+    else if (view === PaneView.icons)
+    {
+        StudioUi.cardIconsUi?.Show();
     }
     else if (view === PLAY_VIEW_ID)
     {
@@ -405,10 +431,12 @@ function renderPaneView(view)
 
 function initEditorDock()
 {
+    StudioUi.cardIconsUi = new CardIconsView();
     StudioUi.cardEditorDockUi = initCardEditorDock({
         state,
         selectCard: SelectStudioCard,
         getCardActions: CardMenuActions,
+        renderPaneActions: CreatePaneActions(),
         narrowQuery: NARROW_LAYOUT_QUERY,
         renameCard: () =>
         {
@@ -426,6 +454,8 @@ function initEditorDock()
             design: document.getElementById(FieldId.artTab),
             weights: document.getElementById(FieldId.weightsTab),
             decks: () => StudioUi.deckListPanelUi?.element,
+            icons: () => StudioUi.cardIconsUi?.element,
+            rules: document.getElementById(FieldId.contentTab),
             play: document.getElementById(PLAY_HOST_ID),
         },
         renderContextFields: RenderContextFields,
@@ -498,8 +528,10 @@ export function InitToolUis()
     initDeckWorkspaceUi();
     initDeckFileUi();
     StudioUi.importExportUi = new ImportExportUi({ projectUi: () => StudioUi.projectUi });
+    StudioUi.publishUi = new PublishUi({ toast: Toast });
     initEditorDock();
     StudioUi.cardSaveButtonUi = InitCardSaveButton({ save: SaveStudioFiles });
+    MountSaveMenu(StudioUi.cardSaveButtonUi?.menuHost);
     wireDeckButtons();
 }
 

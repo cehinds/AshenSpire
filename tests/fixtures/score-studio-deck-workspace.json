@@ -120,5 +120,41 @@
     "builtInDeckId": "subclass-list.qa",
     "allDeckId": "all",
     "copyName": "Template (copy)"
+  },
+  "multiDrag": {
+    "selectedIds": [
+      "core.b",
+      "core.c",
+      "core.d"
+    ],
+    "extraCards": [
+      {
+        "id": "core.c",
+        "name": "Card C",
+        "type": "skill",
+        "cost": 1
+      },
+      {
+        "id": "core.d",
+        "name": "Card D",
+        "type": "skill",
+        "cost": 1
+      }
+    ],
+    "draggedCard": {
+      "id": "core.b",
+      "name": "Beta"
+    },
+    "mimeType": "application/x-ashenspire-cards",
+    "targetDeckId": "custom.deck",
+    "targetDeckSelector": "[data-deck-id=\"custom.deck\"]",
+    "expectedCardIds": [
+      "core.a",
+      "core.b",
+      "core.c",
+      "core.d"
+    ],
+    "expectedHistoryCount": 1,
+    "expectedToastSubstring": "3 cards"
   }
 }

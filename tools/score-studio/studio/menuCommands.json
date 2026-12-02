@@ -1,5 +1,5 @@
 {
-  "$note": "Score Studio's menu bar as data, read by studio/menuBuilder.js and studio/menus.js. Each menu lists its entries in order: command (a new button running a named action), move (a page button moved in and relabelled), moveLabel (a file input's label moved in), group (a heading), submenu (a nested menu moved in) and link. Labels are Studio text keys (studioText/*.json); an action names a function in menuBuilder.js and carries its own ids. hiddenToolbarSelector is the old toolbar the menus replace; notReadyTextKey is the toast when Save is pressed before the projects have opened. A menu entry of kind menu is a submenu with its own panelId and entries. hostInDialog shows page nodes (moveIds) in a dialog slot and puts them back on close. desktopOnly entries are read only by the desktop app's native menu (desktop/studio/lib/nativeMenu.js), which builds from this same table.",
+  "$note": "Score Studio menu bar table (read by menuBuilder.js, menus.js, and desktop nativeMenu.js). Entries use studioText keys and named actions.",
   "menubarId": "studio-menubar",
   "separator": {
     "$note": "The divider between menu groups: its CSS class and ARIA role.",
@@ -56,6 +56,14 @@
           "action": "studioUi",
           "method": "ExportToGame",
           "ui": "projectUi"
+        },
+        {
+          "kind": "command",
+          "id": "menu-studio-publish",
+          "labelKey": "fileMenu.menu.publish",
+          "action": "studioUi",
+          "ui": "publishUi",
+          "method": "Open"
         },
         {
           "kind": "command",
@@ -623,6 +631,13 @@
           "labelKey": "editorDock.views.decks",
           "action": "customizationView",
           "view": "decks"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-icons-view",
+          "labelKey": "editorDock.views.icons",
+          "action": "customizationView",
+          "view": "icons"
         },
         {
           "kind": "command",

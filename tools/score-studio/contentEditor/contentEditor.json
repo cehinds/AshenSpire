@@ -896,6 +896,9 @@
   },
   "sections": [
     {
+      "$include": "sections/stances.json"
+    },
+    {
       "id": "starterDecks",
       "label": "Starting decks",
       "file": "games/ashenspire/packs/core/starterDeck.json",
@@ -1447,9 +1450,6 @@
     },
     {
       "$include": "sections/counterStacks.json"
-    },
-    {
-      "$include": "sections/stances.json"
     },
     {
       "$include": "sections/effectCount.json"

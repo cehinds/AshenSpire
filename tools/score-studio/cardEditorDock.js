@@ -1,4 +1,5 @@
 import { StudioText } from './studioText.js';
+import paneTable from './studio/paneActions.json' with { type: 'json' };
 
 // One customization pane and one copy of every form. Switching galleries or
 // docking reparents live DOM nodes, preserving inputs, listeners and selection.
@@ -10,6 +11,8 @@ const VIEWS = [
     'design',
     'weights',
     'decks',
+    'icons',
+    'rules',
     'play',
 ];
 // Page ids the pane creates or finds.
@@ -112,6 +115,7 @@ const DockSelector = Object.freeze(
         CardsGridTiles: '#cards-grid .studio-card-tile',
         ItemsGridTiles: '#items-grid .item-grid-tile',
         Resizer: '.inspector-resizer',
+        WeightsToolbar: '.weights-toolbar',
     },
 );
 // Data attributes the pane writes.
@@ -148,6 +152,8 @@ const VIEW_NAMES = Object.freeze(
         design: StudioText('editorDock.views.design'),
         weights: StudioText('editorDock.views.weights'),
         decks: StudioText('editorDock.views.decks'),
+        icons: StudioText('editorDock.views.icons'),
+        rules: StudioText('editorDock.views.rules'),
         play: StudioText('editorDock.views.play'),
     },
 );
@@ -165,6 +171,8 @@ const VIEW_SCOPES = {
     design: 'shared',
     weights: 'global',
     decks: 'deck',
+    icons: 'global',
+    rules: 'game',
     play: 'play',
 };
 // What an edit in each view reaches: the selected card only, shared art rules,
@@ -175,6 +183,8 @@ const SCOPE_TEXT = Object.freeze(
         design: () => StudioText('editorDock.scope.design'),
         weights: () => StudioText('editorDock.scope.weights'),
         decks: () => StudioText('editorDock.scope.decks'),
+        icons: () => StudioText('editorDock.scope.icons'),
+        rules: () => StudioText('editorDock.scope.rules'),
         play: () => StudioText('editorDock.scope.play'),
     },
 );
@@ -217,6 +227,18 @@ function toggleText(isPaneToggle, docked)
     return docked
         ? StudioText('editorDock.pane.undockEditor')
         : StudioText('editorDock.pane.dockEditor');
+}
+
+// The pane's toggle is an icon: the glyph shows, the Undock or Dock word is its title and label.
+function paintPaneToggle(node, docked)
+{
+    const word = toggleText(true, docked);
+    const glyph = docked
+        ? paneTable.dockToggle.undockGlyph
+        : paneTable.dockToggle.dockGlyph;
+    node.textContent = glyph;
+    node.title = word;
+    node.setAttribute('aria-label', word);
 }
 
 function renderFilterNotePart(doc, text)
@@ -706,6 +728,8 @@ export function initCardEditorDock(ctx)
             design: ctx.views?.design || doc.getElementById(DockId.ArtTab),
             weights: ctx.views?.weights || doc.getElementById(DockId.WeightsTab),
             decks: ctx.views?.decks,
+            icons: ctx.views?.icons,
+            rules: ctx.views?.rules,
             play: ctx.views?.play || doc.getElementById(DockId.PlayHost),
         };
         for (const [id, candidate] of Object.entries(nodes))
@@ -752,7 +776,11 @@ export function initCardEditorDock(ctx)
             openModal();
         }
     };
-    const paneToggle = button(StudioText('editorDock.pane.undock'), toggle);
+    const paneToggle = button(
+        paneTable.dockToggle.undockGlyph,
+        toggle,
+        paneTable.dockToggle.buttonClass,
+    );
     paneToggle.id = DockId.DockToggle;
     toggles.push(paneToggle);
     const backToDeck = button(
@@ -761,14 +789,56 @@ export function initCardEditorDock(ctx)
     );
     backToDeck.id = DockId.BackToDeck;
     backToDeck.hidden = true;
+    const actionStrip = doc.createElement('div');
+    actionStrip.id = paneTable.strip.id;
+    actionStrip.className = paneTable.strip.class;
     toolbar.append(
         label,
         select,
         viewTabs,
+        actionStrip,
         backToDeck,
         paneToggle,
     );
-    pane.append(toolbar, entity, content);
+    // The icon strip shows while a card is active; the composition root draws it.
+    function refreshActions()
+    {
+        const shown = !!ctx.renderPaneActions && context === 'cards' && isValid('cards');
+        actionStrip.hidden = !shown;
+        if (shown)
+        {
+            ctx.renderPaneActions(actionStrip);
+        }
+    }
+    // The Weights toolbar sits here, directly under the header row, while that view is shown.
+    const viewToolbar = doc.createElement('div');
+    viewToolbar.id = paneTable.viewToolbar.id;
+    viewToolbar.className = paneTable.viewToolbar.class;
+    viewToolbar.hidden = true;
+    pane.append(
+        toolbar,
+        viewToolbar,
+        entity,
+        content,
+    );
+    function placeViewToolbar()
+    {
+        const node = slots.weights?.querySelector(DockSelector.WeightsToolbar)
+            || viewToolbar.querySelector(DockSelector.WeightsToolbar);
+        if (!node)
+        {
+            return;
+        }
+        rememberHome(node);
+        const inPane = view === 'weights';
+        viewToolbar.hidden = !inPane;
+        if (inPane)
+        {
+            viewToolbar.append(node);
+            return;
+        }
+        homes.get(node).after(node);
+    }
     rememberHome(entity);
     // Moves the active card's main component into a Decks view row, or back to its header.
     function setEntityHost(node)
@@ -859,6 +929,8 @@ export function initCardEditorDock(ctx)
     head.className = DockClass.ModalHead;
     const title = doc.createElement('h2');
     title.id = DockId.ModalTitle;
+    const titleBar = doc.createElement('div');
+    titleBar.className = paneTable.modalHead.titleBarClass;
     const actions = doc.createElement('div');
     actions.className = DockClass.ModalActions;
     const actOnSelection = (cardAction, itemAction) => () =>
@@ -868,9 +940,18 @@ export function initCardEditorDock(ctx)
             (context === 'items' ? itemAction : cardAction)?.(selectedId(context));
         }
     };
-    const rename = button(
+    const iconButton = (glyph, word, action, className) =>
+    {
+        const node = button(glyph, action, className);
+        node.title = word;
+        node.setAttribute('aria-label', word);
+        return node;
+    };
+    const rename = iconButton(
+        paneTable.modalHead.renameGlyph,
         StudioText('editorDock.modal.rename'),
         actOnSelection(ctx.renameCard, ctx.renameItem),
+        paneTable.modalHead.iconClass,
     );
     rename.id = DockId.Rename;
     const balance = button(
@@ -878,12 +959,24 @@ export function initCardEditorDock(ctx)
         actOnSelection(ctx.balanceCard, ctx.balanceItem),
     );
     balance.id = DockId.Balance;
-    const modalDock = button(StudioText('editorDock.modal.dock'), () => setDocked(true));
+    const modalDock = iconButton(
+        paneTable.dockToggle.dockGlyph,
+        StudioText('editorDock.modal.dock'),
+        () => setDocked(true),
+        paneTable.modalHead.iconClass,
+    );
     modalDock.id = DockId.ModalDock;
-    const closeButton = button(StudioText('editorDock.modal.close'), close);
+    const closeButton = iconButton(
+        paneTable.modalHead.closeGlyph,
+        StudioText('editorDock.modal.close'),
+        close,
+        paneTable.modalHead.iconClass,
+    );
     closeButton.id = DockId.ModalClose;
-    actions.append(rename, balance, modalDock, closeButton);
-    head.append(title, actions);
+    // Rebalance power for a card lives in the strip's more menu; items keep it here.
+    actions.append(balance, modalDock, closeButton);
+    titleBar.append(title, rename);
+    head.append(titleBar, actions);
     // The floating editor moves by its title bar.
     let dialogDrag = null;
     head.addEventListener('pointerdown', event =>
@@ -1313,19 +1406,23 @@ export function initCardEditorDock(ctx)
         {
             slot.hidden = key !== view;
         }
+        placeViewToolbar();
         decorateAll();
         renderEntity();
+        refreshActions();
         applyPanel();
         const viewName = select.querySelector(`option[value="${view}"]`)?.textContent || view;
         title.textContent = view === 'properties'
             ? StudioText('editorDock.modal.editTitle', { name: selectedName() || nounFor(context) })
             : StudioText('editorDock.modal.customizeTitle', { view: viewName });
-        rename.hidden = balance.hidden = view !== 'properties';
+        rename.hidden = view !== 'properties';
+        balance.hidden = view !== 'properties' || context === 'cards';
         for (const node of toggles)
         {
             node.textContent = toggleText(node === paneToggle, docked);
             node.setAttribute('aria-pressed', String(docked));
         }
+        paintPaneToggle(paneToggle, docked);
     }
     select.addEventListener('change', () => setView(select.value));
     dialog.addEventListener('cancel', event =>
@@ -1476,6 +1573,7 @@ export function initCardEditorDock(ctx)
         decorateItemTile: (tile, def) => decorate(tile, def, 'items'),
         open: openModal,
         refresh,
+        refreshActions,
         refreshEntity: renderEntity,
         refreshContextFields: () =>
         {

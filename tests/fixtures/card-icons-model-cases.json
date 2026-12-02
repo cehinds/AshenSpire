@@ -1,0 +1,70 @@
+{
+  "$note": "Card icons view edit cases: ops laid on a template's working copy, then saved; document holds the dotted paths the saved file must have, changedLines how many lines of the file differ.",
+  "baseTemplateId": "default",
+  "cases": [
+    {
+      "name": "a number edit in the base template changes one line",
+      "template": "default",
+      "ops": [{ "op": "set", "path": "sizeCqw", "value": 9 }],
+      "document": { "base.sizeCqw": 9 },
+      "changedLines": 1
+    },
+    {
+      "name": "a number edit in another template changes only that template",
+      "template": "minimal",
+      "ops": [{ "op": "set", "path": "sizeCqw", "value": 9 }],
+      "document": { "base.sizeCqw": 8, "templates.minimal.overrides.sizeCqw": 9 },
+      "changedLines": 1
+    },
+    {
+      "name": "setting a template value back to base drops its override and its note",
+      "template": "minimal",
+      "ops": [{ "op": "set", "path": "sizeCqw", "value": 8 }],
+      "absent": ["templates.minimal.overrides.sizeCqw", "$note:templates.minimal.overrides.sizeCqw"]
+    },
+    {
+      "name": "moving a group reorders the groups only",
+      "template": "default",
+      "ops": [{ "op": "moveGroup", "from": 0, "to": 2 }],
+      "document": { "base.groups.2.id": "type", "base.groups.0.id": "stance" }
+    },
+    {
+      "name": "moving a tag pattern puts it in the other group",
+      "template": "default",
+      "ops": [{ "op": "moveTag", "fromGroup": 0, "fromIndex": 0, "toGroup": 1, "toIndex": 0 }],
+      "document": { "base.groups.1.tags.0": "category:*" }
+    },
+    {
+      "name": "assigning tags to an icon writes one assignment",
+      "template": "default",
+      "ops": [{ "op": "assign", "icon": "power", "tags": ["status:bleed", "status:weak"] }],
+      "document": { "base.assign.0.icon": "power", "base.assign.0.tags.1": "status:weak" }
+    },
+    {
+      "name": "an icon override is written, then cleared with an empty value",
+      "template": "default",
+      "ops": [
+        { "op": "override", "icon": "guard", "key": "color", "value": "#ff0000" },
+        { "op": "override", "icon": "guard", "key": "color", "value": "" }
+      ],
+      "absent": ["base.icons.guard"]
+    },
+    {
+      "name": "an icon outline width gets its own note",
+      "template": "default",
+      "ops": [{ "op": "override", "icon": "guard", "key": "outlineWidthPx", "value": 3 }],
+      "document": { "base.icons.guard.outlineWidthPx": 3 },
+      "present": ["$note:base.icons.guard.outlineWidthPx"]
+    },
+    {
+      "name": "hiding an icon lists it once",
+      "template": "default",
+      "ops": [
+        { "op": "hideIcon", "icon": "guard", "hidden": true },
+        { "op": "hideIcon", "icon": "guard", "hidden": true }
+      ],
+      "document": { "base.hide.icons.0": "guard" },
+      "absent": ["base.hide.icons.1"]
+    }
+  ]
+}

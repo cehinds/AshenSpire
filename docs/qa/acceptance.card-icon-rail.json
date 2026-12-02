@@ -1,0 +1,489 @@
+{
+  "$note": "Card icon rail: each icon once in type, stance, status order; config-driven; Card icons view in Score Studio. The phone run is acceptance.card-icon-rail.phone.json.",
+  "request": "Card icon rail: icons duplicate (Smash shows a shield, a hammer, a shield). Each icon shows once, ordered type then stance then status, set from one JSON config, with templates, and a Card icons view under Customize in Score Studio to edit it, with a preview of six real cards. Game and Studio draw the same rail.",
+  "editorWrite": true,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "hammer-blow-shows-each-icon-once",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "icons"
+          }
+        },
+        {
+          "wait": {
+            "ms": 3500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The Card icons view is open",
+          "selector": "#card-icons-view"
+        },
+        {
+          "kind": "count",
+          "label": "The Smash card with a Vulnerable status shows two icons, not three",
+          "selector": ".card-icons-preview-card:nth-child(2) .card-tag-symbol",
+          "eq": 2
+        },
+        {
+          "kind": "visible",
+          "label": "Type icon (physical) comes first",
+          "selector": ".card-icons-preview-card:nth-child(2) .card-tag-symbol:nth-child(1)[data-tag-id=\"camp:physical\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "Stance icon (Smash) comes second",
+          "selector": ".card-icons-preview-card:nth-child(2) .card-tag-symbol:nth-child(2)[data-tag-id=\"maneuver:smash\"]"
+        },
+        {
+          "kind": "count",
+          "label": "Six preview cards are drawn",
+          "selector": ".card-icons-preview-card",
+          "eq": 6
+        },
+        {
+          "kind": "count",
+          "label": "Groups run Type, Stance, Status",
+          "selector": ".card-icons-group",
+          "eq": 3
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "The old rail still repeats an icon (three or more)",
+          "selector": ".card-icons-preview-card:nth-child(2) .card-tag-symbol",
+          "min": 3
+        }
+      ]
+    },
+    {
+      "name": "max-one-shows-one-icon",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "icons"
+          }
+        },
+        {
+          "wait": {
+            "ms": 3500
+          }
+        },
+        {
+          "fill": {
+            "selector": "[data-setting=\"maxIcons\"] input",
+            "text": "1"
+          }
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Max icons 1 leaves one icon on the Smash card",
+          "selector": ".card-icons-preview-card:nth-child(2) .card-tag-symbol",
+          "eq": 1
+        },
+        {
+          "kind": "text",
+          "label": "The view says there are unsaved edits",
+          "selector": ".card-icons-status",
+          "includes": "Unsaved"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Two icons still show after Max icons 1",
+          "selector": ".card-icons-preview-card:nth-child(2) .card-tag-symbol",
+          "min": 2
+        }
+      ]
+    },
+    {
+      "name": "base-color-updates-preview",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "icons"
+          }
+        },
+        {
+          "wait": {
+            "ms": 3500
+          }
+        },
+        {
+          "fill": {
+            "selector": "[data-setting=\"baseColor\"] input",
+            "text": "#ff0000"
+          }
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "style",
+          "label": "The first preview icon is drawn in the new fill color",
+          "selector": ".card-icons-preview-card:nth-child(2) .card-tag-symbol:nth-child(1) svg",
+          "prop": "color",
+          "equals": "rgb(255, 0, 0)"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "style",
+          "label": "The icon keeps the old gold fill",
+          "selector": ".card-icons-preview-card:nth-child(2) .card-tag-symbol:nth-child(1) svg",
+          "prop": "color",
+          "equals": "rgb(232, 189, 120)"
+        }
+      ]
+    },
+    {
+      "name": "template-round-trip",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "icons"
+          }
+        },
+        {
+          "wait": {
+            "ms": 3500
+          }
+        },
+        {
+          "fill": {
+            "selector": "[data-setting=\"maxIcons\"] input",
+            "text": "1"
+          }
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".card-icons-toolbar button:nth-of-type(2)"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[name=\"name\"]",
+            "text": "QA Rail"
+          }
+        },
+        {
+          "click": "dialog[open] button[value=\"create\"]"
+        },
+        {
+          "wait": {
+            "ms": 2000
+          }
+        },
+        {
+          "fill": {
+            "selector": "[data-setting=\"maxIcons\"] input",
+            "text": "5"
+          }
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The new template is in the template list",
+          "selector": ".card-icons-toolbar",
+          "includes": "QA Rail"
+        },
+        {
+          "kind": "count",
+          "label": "Edited to Max icons 5, the Smash card shows two icons",
+          "selector": ".card-icons-preview-card:nth-child(2) .card-tag-symbol",
+          "eq": 2
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The save failed",
+          "selector": ".card-icons-status",
+          "includes": "Save failed"
+        }
+      ]
+    },
+    {
+      "name": "template-load-then-delete-asks-first",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "icons"
+          }
+        },
+        {
+          "wait": {
+            "ms": 3500
+          }
+        },
+        {
+          "select": {
+            "selector": ".card-icons-toolbar select:first-of-type",
+            "value": "qa-rail"
+          }
+        },
+        {
+          "click": ".card-icons-toolbar button:nth-of-type(3)"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".card-icons-toolbar button:nth-of-type(4)"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Loading the saved template brings back Max icons 1",
+          "selector": ".card-icons-preview-card:nth-child(2) .card-tag-symbol",
+          "eq": 1
+        },
+        {
+          "kind": "text",
+          "label": "Delete asks in a modal",
+          "selector": "dialog[open] h3",
+          "includes": "Delete template?"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Loading changed nothing (two icons)",
+          "selector": ".card-icons-preview-card:nth-child(2) .card-tag-symbol",
+          "min": 2
+        },
+        {
+          "kind": "count",
+          "label": "No modal opened before the delete",
+          "selector": "dialog[open] h3",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "name": "template-delete-confirmed",
+      "url": "/tools/score-studio/",
+      "ready": "#menu-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "icons"
+          }
+        },
+        {
+          "wait": {
+            "ms": 3500
+          }
+        },
+        {
+          "select": {
+            "selector": ".card-icons-toolbar select:first-of-type",
+            "value": "qa-rail"
+          }
+        },
+        {
+          "click": ".card-icons-toolbar button:nth-of-type(4)"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "dialog[open] button[value=\"confirm\"]"
+        },
+        {
+          "wait": {
+            "ms": 2000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The other templates are still listed",
+          "selector": ".card-icons-toolbar",
+          "includes": "Minimal"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "The deleted template is still listed",
+          "selector": ".card-icons-toolbar",
+          "includes": "QA Rail"
+        },
+        {
+          "kind": "text",
+          "label": "The save failed",
+          "selector": ".card-icons-status",
+          "includes": "Save failed"
+        }
+      ]
+    },
+    {
+      "name": "game-fight-rail",
+      "url": "?shot=combat&shotSeed=4",
+      "ready": ".hand .card",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The hand shows at least three cards",
+          "selector": ".hand .card",
+          "min": 3
+        },
+        {
+          "kind": "visible",
+          "label": "A hand card carries the card rail",
+          "selector": ".hand .card .card-tag-rail"
+        },
+        {
+          "kind": "visible",
+          "label": "The rail is the config one (placement attribute set)",
+          "selector": ".hand .card .card-tag-rail[data-rail-side=\"right\"][data-rail-anchor=\"top\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator\\.vibrate",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "count",
+          "label": "Hand is empty",
+          "selector": ".hand .card",
+          "eq": 0
+        }
+      ]
+    }
+  ]
+}

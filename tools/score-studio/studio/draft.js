@@ -38,6 +38,8 @@ function draftRecord()
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
         weightSettings: state.weightSettings,
+        gameContent: state.gameContent,
+        gameContentBases: state.gameContentBases,
         sectionOrder: state.sectionOrder,
         studioSaveRevision: studioSaveUi?.revision() ?? null,
     };
