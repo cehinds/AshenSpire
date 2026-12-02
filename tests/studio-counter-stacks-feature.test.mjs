@@ -20,7 +20,7 @@ test('a quick chip adds Counter stacks, and a new one starts on self', () =>
 {
   const values = editTable.quickAddChips.chips.map(chip => chip.value);
   assert.ok(values.includes(fixture.addFeatureValue));
-  assert.ok(editTable.newFeature.selfTargetOps.includes(fixture.op));
+  assert.equal(editTable.newFeature.effectExtras[fixture.op]?.target, 'self');
   assert.ok(editTable.directStackOps.tips[fixture.op]);
 });
 

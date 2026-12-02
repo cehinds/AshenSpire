@@ -1452,6 +1452,8 @@ const SCORE_STUDIO_TREES = [
   'tests/checkers/templateRules.mjs',
   'tests/checkers/probes/probeIds.mjs',
   'tests/checkers/templates/templates.json',
+  'games/ashenspire/packs/core/cardPools.json',
+  'games/ashenspire/packs/core/starterDeck.json',
 ];
 const SCORE_STUDIO_TIMING_FILES = [
   'tools/recipient-effects-runtime-preview.html',

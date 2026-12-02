@@ -34,8 +34,8 @@ const preGearRegistries = bindGameProfileRegistries(createRegistries(applyGamePr
 const carrier = { combatProfile: { camp: 'physical', maneuver: 'attack', range: 'melee' } };
 const unlocks = { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
 // Precision and Evasion only price the d20, so these fights carry the rules of one saved before the 2026-11-14 ruling (no hitRoll key).
-function live(enemyId = 'wanderingSoldier', registries = reg) {
-  const run = createRunState({ registries, classId: 'reaver', seed: 511, profileMeta: unlocks });
+function live(enemyId = 'wanderingSoldier', registries = reg, classId = 'reaver') {
+  const run = createRunState({ registries, classId, seed: 511, profileMeta: unlocks });
   const combat = legacyRolls(createRunCombat({ registries, run, rng: createRng(511), enemyIds: [enemyId] }));
   return { combat, player: combat.player, enemy: combat.enemies[0] };
 }
@@ -94,7 +94,7 @@ test('Precision = 1 + statMix + stacks and Evasion = 8 + DEX + 2 per Evade stack
 test('an offensive stance entry grants exactly one stack; preview equals live', () => {
   assert.equal(precisionEntryGrant(null, null, 1), 1);
   assert.equal(precisionEntryGrant(null, null, 0), 0);
-  const { combat, player, enemy } = live();
+  const { combat, player, enemy } = live('wanderingSoldier', reg, 'rogue');
   const card = combat.piles.hand.find(row => row.cardId === 'core.strike');
   assert.ok(card);
   const preview = previewCard(combat, card.instanceId, enemy.id), shown = previewCardHit(combat, card.instanceId, enemy.id);

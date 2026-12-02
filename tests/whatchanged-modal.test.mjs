@@ -8,7 +8,7 @@ import { nextUpgradeStep } from '../src/model/cardUpgradeLimits.js';
 import { openWhatChangedModal } from '../src/ui/components/whatChangedModal.js';
 import { withKitDom } from './helpers/dom.mjs';
 
-const newRun = () => createRunState({ registries, classId: 'reaver', seed: 511, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });
+const newRun = () => createRunState({ registries, classId: 'rogue', seed: 511, profileMeta: { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } } });
 
 test('rows, faces and the cost strip are drawn; Continue closes and calls onClose', () => {
   withKitDom((dom) => {
