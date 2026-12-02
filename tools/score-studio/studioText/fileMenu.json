@@ -7,6 +7,7 @@
     "saveDeck": "Save deck",
     "saveDeckAs": "Save deck as…",
     "importExport": "Import / export…",
+    "publish": "Publish…",
     "projectGroup": "Project",
     "cardGroup": "Cards",
     "deckMenu": "Deck"
@@ -127,6 +128,37 @@
         "label": "Revert to the game's",
         "hover": "Replace the scoring config with the one the game ships."
       }
+    }
+  },
+  "publish": {
+    "$note": "The File > Publish… modal that opens a chore/StudioPublish-* pull request into dev.",
+    "heading": "Publish to dev",
+    "loading": "Checking saved changes…",
+    "close": "Close",
+    "submit": "Publish PR",
+    "publishing": "Creating branch and pull request…",
+    "titleLabel": "Pull request title",
+    "titlePlaceholder": "Score Studio balance update",
+    "defaultTitle": "Score Studio update",
+    "targetLabel": "Target branch",
+    "needTitle": "Enter a pull request title.",
+    "noChanges": "No saved Studio changes found in the repo yet. Save your edits to the game first.",
+    "needsServer": "Publishing requires running Score Studio on the local server (npm run studio).",
+    "needsWrite": "Publishing requires launching the local server with --editor-write (npm run studio).",
+    "unrelated": "Publish blocked by unrelated dirty files: {files}",
+    "loadFailed": "Could not check saved changes.",
+    "publishFailed": "Publish failed.",
+    "created": "Pull request opened against dev:",
+    "createdToast": "Opened publish pull request.",
+    "testNote": "Promotion to test happens through review after this PR is reviewed and merged to dev.",
+    "listSeparator": ", ",
+    "groups": {
+      "$note": "Labels for each group of Studio save targets shown in the Publish modal.",
+      "contentSource": "Balance & rules (content/source)",
+      "packs": "Card & deck packs",
+      "bundles": "Game bundles",
+      "engineModules": "Engine modules",
+      "generated": "Generated content"
     }
   }
 }

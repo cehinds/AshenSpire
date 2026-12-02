@@ -1,0 +1,76 @@
+{
+  "$note": "Cases for tests/card-art-overrides.test.mjs: a smash card, tag art config and card choices.",
+  "card": {
+    "id": "fixture.smash",
+    "type": "attack",
+    "cardTags": [
+      "camp:physical",
+      "maneuver:smash"
+    ]
+  },
+  "defaultObject": "O.object.1",
+  "tagObject": "L.object.4",
+  "cardObject": "O.object.0",
+  "tagArt": {
+    "maneuver:smash": "L.object.4"
+  },
+  "order": [
+    "object",
+    "foreground",
+    "backEffect"
+  ],
+  "layers": {
+    "background": {
+      "assetKind": "background",
+      "canHide": false
+    },
+    "backEffect": {
+      "assetKind": "effect",
+      "canHide": true
+    },
+    "object": {
+      "assetKind": "object",
+      "canHide": true
+    },
+    "secondaryObject": {
+      "assetKind": "object",
+      "canHide": true
+    },
+    "foreground": {
+      "assetKind": "effect",
+      "canHide": true
+    }
+  },
+  "prefixes": {
+    "keyword": "keyword:",
+    "status": "status:"
+  },
+  "keyword": "exhaust",
+  "prefixedTagArt": {
+    "keyword:exhaust": "O.object.4"
+  },
+  "prefixedAsset": "O.object.4",
+  "modifierCard": {
+    "id": "fixture.weakAttack",
+    "type": "attack",
+    "tags": [
+      "camp:physical",
+      "maneuver:attack"
+    ],
+    "effects": [
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 1
+      },
+      {
+        "op": "applyStatus",
+        "target": "enemy",
+        "status": "weak",
+        "stacks": 1
+      }
+    ]
+  },
+  "modifierSprite": "modifier-debuff-damage-aura",
+  "modifierSwapAsset": "O.effect.1"
+}

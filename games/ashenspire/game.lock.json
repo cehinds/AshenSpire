@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "profiles": {
     "default": {
-      "hash": "sha256:3fc065ea9ab9b487e29eab20ad0612813b1b37dc4779bfa0c4ed4ba11d262f75",
+      "hash": "sha256:5ef56f33411988b4a7d64185eaf5aeec5fae4ae2f638db84a02434d8dab23f15",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -634,7 +634,7 @@
           "path": "games/ashenspire/packs/core/cards.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:f1ab960efa1b92711fb9e41bda3161ef4895cfc78268dd21f53ff3a7be21e58b"
+          "hash": "sha256:b69cba37a0e8781440cfce4c129a263c47834b619df5cfb267dbecb38acda1c7"
         },
         {
           "path": "games/ashenspire/packs/core/characters.json",
@@ -658,7 +658,7 @@
           "path": "games/ashenspire/packs/core/enemyLevelCards.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:3c71ba74ea17762df97096447a761a78b76581d3171ca6ae5de180914a627d83"
+          "hash": "sha256:cc685c3f5766701700e2e9a8cbb30dbafb3a56e211409d6f1659e06a80ecf80e"
         },
         {
           "path": "games/ashenspire/packs/core/enemyRelics.json",
@@ -688,7 +688,7 @@
           "path": "games/ashenspire/packs/core/resourceVariants.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:86b7377173f1d279fabd4211278aa51049fefcba9fd590550bf6e40789c5e351"
+          "hash": "sha256:66961e58aadca484d5025b69ac0036e33e926494c607cabb320b6295862de7c5"
         },
         {
           "path": "games/ashenspire/packs/core/rests.json",
@@ -700,7 +700,7 @@
           "path": "games/ashenspire/packs/core/rewards.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:1044eda98bf47b215dafc3fa314f38fd2e047e4c4042530c6400e8788e3bc956"
+          "hash": "sha256:6b26d5ebb599531bb7ed7e04259ade25043de15c31ae19f4bb1837d20fd28483"
         },
         {
           "path": "games/ashenspire/packs/core/routes.json",
@@ -718,7 +718,7 @@
           "path": "games/ashenspire/packs/core/starterDeck.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:f7c7f96bf7ef61ee9fc6a2b975684e5d6fb204e81668044df339232bf345143d"
+          "hash": "sha256:08b72453876c023056bffd51f887eca5faa21d45f4e0b7fa48bb463d9c119fc8"
         },
         {
           "path": "games/ashenspire/packs/core/stats.json",
@@ -732,7 +732,7 @@
       "runtimeHash": "sha256:965855d99a6affbf9bb64b603a2f55933e8761997562a97bf4c251e875f6a2a1"
     },
     "core": {
-      "hash": "sha256:3fc065ea9ab9b487e29eab20ad0612813b1b37dc4779bfa0c4ed4ba11d262f75",
+      "hash": "sha256:5ef56f33411988b4a7d64185eaf5aeec5fae4ae2f638db84a02434d8dab23f15",
       "formatVersion": 1,
       "core": "ashen.core@2.0.0",
       "artifacts": [
@@ -1364,7 +1364,7 @@
           "path": "games/ashenspire/packs/core/cards.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:f1ab960efa1b92711fb9e41bda3161ef4895cfc78268dd21f53ff3a7be21e58b"
+          "hash": "sha256:b69cba37a0e8781440cfce4c129a263c47834b619df5cfb267dbecb38acda1c7"
         },
         {
           "path": "games/ashenspire/packs/core/characters.json",
@@ -1388,7 +1388,7 @@
           "path": "games/ashenspire/packs/core/enemyLevelCards.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:3c71ba74ea17762df97096447a761a78b76581d3171ca6ae5de180914a627d83"
+          "hash": "sha256:cc685c3f5766701700e2e9a8cbb30dbafb3a56e211409d6f1659e06a80ecf80e"
         },
         {
           "path": "games/ashenspire/packs/core/enemyRelics.json",
@@ -1418,7 +1418,7 @@
           "path": "games/ashenspire/packs/core/resourceVariants.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:86b7377173f1d279fabd4211278aa51049fefcba9fd590550bf6e40789c5e351"
+          "hash": "sha256:66961e58aadca484d5025b69ac0036e33e926494c607cabb320b6295862de7c5"
         },
         {
           "path": "games/ashenspire/packs/core/rests.json",
@@ -1430,7 +1430,7 @@
           "path": "games/ashenspire/packs/core/rewards.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:1044eda98bf47b215dafc3fa314f38fd2e047e4c4042530c6400e8788e3bc956"
+          "hash": "sha256:6b26d5ebb599531bb7ed7e04259ade25043de15c31ae19f4bb1837d20fd28483"
         },
         {
           "path": "games/ashenspire/packs/core/routes.json",
@@ -1448,7 +1448,7 @@
           "path": "games/ashenspire/packs/core/starterDeck.json",
           "id": "ashen.core-content",
           "version": "2.0.0",
-          "hash": "sha256:f7c7f96bf7ef61ee9fc6a2b975684e5d6fb204e81668044df339232bf345143d"
+          "hash": "sha256:08b72453876c023056bffd51f887eca5faa21d45f4e0b7fa48bb463d9c119fc8"
         },
         {
           "path": "games/ashenspire/packs/core/stats.json",

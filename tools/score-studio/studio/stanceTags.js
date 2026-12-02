@@ -58,8 +58,8 @@ export function AvailableCardKinds(kinds, list = ApprovedStanceList())
         row.id,
         row.stance,
     ]));
-    const off = new Set(list.filter(isOff).map(entry => entry.id));
-    return kinds.filter(kind => !off.has(stanceOfKind[kind]));
+    const enabled = new Set(list.filter(entry => !isOff(entry)).map(entry => entry.id));
+    return kinds.filter(kind => !stanceOfKind[kind] || enabled.has(stanceOfKind[kind]));
 }
 
 // The picker lists every configured Card Type, so a new row is a new choice.

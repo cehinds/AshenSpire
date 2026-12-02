@@ -1,0 +1,7 @@
+{
+  "$note": "Cases for tests/studio-score-parts-split.test.mjs. The sweep card is the first core card whose damage hits all enemies.",
+  "cardsFile": "games/ashenspire/packs/core/cards.json",
+  "areaTarget": "allEnemies",
+  "damageOp": "damage",
+  "tolerance": 1e-9
+}

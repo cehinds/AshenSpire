@@ -1,0 +1,111 @@
+{
+  "request": "why isn't there an option here to change the name pairing for certain base words for certain tags or objects, and where can I give the option to choose from multiple options for each pairing. for example, if I generate a name it shouldn't always be the same name, it should be pulling from a pool of potential terms that I preset (from a json loaded into the tool and interactable through an interface) to generate the name, and be able to change the names in the interface quickly by double clicking on a name because it is an input field too but looks like tags that have (word x) with x allowing it to be closed",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "naming-word-pools",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "weights"
+          }
+        },
+        {
+          "select": {
+            "selector": "#weights-group-filter",
+            "value": "naming"
+          }
+        },
+        {
+          "click": ".naming-pool-table[data-table=\"0\"] > summary"
+        },
+        {
+          "fill": {
+            "selector": ".naming-pool-row[data-key=\"attack:martial:melee\"] .naming-pool-add-word",
+            "text": "Blow"
+          }
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "scrollTo": {
+            "selector": ".naming-pool-row[data-key=\"attack:martial:melee\"]",
+            "top": 0
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Name words group shows in Weights > Naming",
+          "selector": ".naming-pools-group"
+        },
+        {
+          "kind": "count",
+          "label": "Ten naming tables are editable pools",
+          "selector": ".naming-pool-table",
+          "eq": 10
+        },
+        {
+          "kind": "count",
+          "label": "The Strike row holds two chips after adding Blow",
+          "selector": ".naming-pool-row[data-key=\"attack:martial:melee\"] .naming-pool-chip",
+          "eq": 2
+        },
+        {
+          "kind": "visible",
+          "label": "Each chip has its x to remove it",
+          "selector": ".naming-pool-row[data-key=\"attack:martial:melee\"] .naming-pool-chip-remove"
+        },
+        {
+          "kind": "visible",
+          "label": "The edited row is marked pending until Apply",
+          "selector": ".naming-pool-row.is-pending[data-key=\"attack:martial:melee\"]"
+        },
+        {
+          "kind": "within",
+          "label": "Chips stay inside their row",
+          "selector": ".naming-pool-row[data-key=\"attack:martial:melee\"] .naming-pool-chips",
+          "container": ".naming-pool-row[data-key=\"attack:martial:melee\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors (missing card art 404s ignored: art packs are not fetched in the sandbox)",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "A word was added to a row with no key",
+          "selector": ".naming-pool-row[data-key=\"undefined\"]"
+        },
+        {
+          "kind": "count",
+          "label": "The Strike row still has only its one shipped word",
+          "selector": ".naming-pool-row[data-key=\"attack:martial:melee\"] .naming-pool-chip",
+          "eq": 1
+        }
+      ]
+    }
+  ]
+}

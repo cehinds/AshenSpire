@@ -6,6 +6,7 @@ import {
     CloseMenus,
 } from './menus.js';
 import { SaveStudioFiles } from './menuBuilder.js';
+import { SaveSelectedCardAs } from './paneActionHandlers.js';
 import { SaveShownContentEditor } from '../contentEditor/contentEditor.js';
 import {
     CloseInspectorSheet,
@@ -25,6 +26,7 @@ const ChordActions = Object.freeze({
         }
         SaveStudioFiles();
     },
+    saveAs: () => SaveSelectedCardAs(),
     click: chord => document.getElementById(chord.clickId).click(),
 });
 

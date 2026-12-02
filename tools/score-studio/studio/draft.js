@@ -11,6 +11,7 @@ import { SyncAutoNames } from './naming.js';
 import draftConfig from './draft.json' with { type: 'json' };
 import { DomEvent } from './kit/dom.js';
 import { DraftScope } from './draftScope.js';
+import { ClearDraftAsClean, ClearHandoffMarker } from '../projects/projectHandoff.js';
 
 const pagePath = globalThis.location?.pathname ?? '';
 const draftScope = DraftScope(pagePath, draftConfig.entryPath);
@@ -41,6 +42,7 @@ function draftRecord()
         recentFeatures: state.recentFeatures,
         gameRulesLayout: state.gameRulesLayout,
         gameContentBases: state.gameContentBases,
+        sectionOrder: state.sectionOrder,
         studioSaveRevision: studioSaveUi?.revision() ?? null,
     };
 }
@@ -57,10 +59,14 @@ function writeOrClearDraft()
     const keepsDraft = IsDirty() || Boolean(StudioUi.studioSaveUi?.hasUnsavedChanges());
     if (!keepsDraft)
     {
-        localStorage.removeItem(DRAFT_STORAGE_KEY);
+        ClearDraftAsClean(localStorage, {
+            scope: draftScope,
+            draft: DRAFT_STORAGE_KEY,
+        });
         return;
     }
     localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draftRecord()));
+    ClearHandoffMarker(localStorage, draftScope);
 }
 
 function flushWhenHidden()
@@ -120,6 +126,7 @@ export function StoreDraft(draft)
     try
     {
         localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+        ClearHandoffMarker(localStorage, draftScope);
         state.draftStorageFailed = false;
     }
     catch

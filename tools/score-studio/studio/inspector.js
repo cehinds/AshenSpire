@@ -24,11 +24,16 @@ import {
 } from './cardModel.js';
 import {
     ChargedCardCosts,
+    CostRuleLabels,
+    CostRuleOf,
     CostRuleOutputId,
-    CostRuleTextKey,
+    CostRuleTipKey,
+    IsPriceFixed,
     IsXCostCard,
 } from './chargedCosts.js';
 import { RenderCardWithLayers } from './cardFace.js';
+import { RenderCardArtRows } from './cardArtRows.js';
+import { RenderCardAppearances } from './cardAppearances.js';
 import {
     ChipHtml,
     FeatureScoreChips,
@@ -41,6 +46,9 @@ import { SelectedCardDef } from './cardEdit.js';
 import { ApplyCardKindOptions } from './stanceTags.js';
 import { StudioText } from '../studioText.js';
 import { RenderUpgradeRows } from './upgradeRows.js';
+import { RenderUpgradeSection } from './upgradeSection.js';
+import { RenderCardTextView } from './cardTextView.js';
+import { UpgradePreview } from './upgradePreview.js';
 
 // Tags kept off the Active Features list: bookkeeping the inspector edits elsewhere.
 const HIDDEN_TAG_PREFIXES = Object.freeze([
@@ -197,12 +205,7 @@ function renderNameFields(def, sc)
     byId(InspectorId.deleteCard).classList.toggle(HIDDEN_CLASS, !isAddedCard(def));
     const resettable = def._edited && !def._custom;
     byId(InspectorId.resetCard).classList.toggle(HIDDEN_CLASS, !resettable);
-    const textInput = byId(InspectorId.text);
-    const text = def.textTemplate || '';
-    if (textInput.value !== text)
-    {
-        textInput.value = text;
-    }
+    RenderCardTextView(def);
     RenderTextWarnings(def);
 }
 
@@ -236,7 +239,16 @@ function showUnlessFocused(input, value)
 
 function renderCostRule(def)
 {
-    byId(InspectorId.costRule).textContent = StudioText(CostRuleTextKey(def));
+    const rule = byId(InspectorId.costRule);
+    rule.value = CostRuleOf(def);
+    rule.disabled = IsPriceFixed(def);
+    const costs = shownCosts(def);
+    rule.title = StudioText(CostRuleTipKey(def), costs);
+    const labels = CostRuleLabels(def, costs);
+    for (const option of rule.options)
+    {
+        option.textContent = labels[option.value];
+    }
 }
 
 /** Shows the card's charged SP and MP; live edits call it so a changed effect reprices at once. */
@@ -634,7 +646,12 @@ export function RenderInspector()
         return;
     }
     StudioUi.cardEditorDockUi?.refreshEntity?.();
-    RenderCardWithLayers(def, byId(InspectorId.preview));
+    RenderCardWithLayers(
+        def,
+        byId(InspectorId.preview),
+        null,
+        UpgradePreview.upgraded,
+    );
     byId(InspectorId.sheetTitle).textContent = def.name || '';
     const sc = ScoreCardEntry(def);
     RenderScoreSummary(def, sc);
@@ -645,6 +662,9 @@ export function RenderInspector()
     renderFeatureList(def, sc);
     RenderAddFeatureOptions();
     RenderUpgradeRows(def);
+    RenderCardAppearances(def);
+    RenderCardArtRows(def);
+    RenderUpgradeSection(def);
     RenderCostChips(def, sc);
     RenderScoreParts(def, sc);
 }

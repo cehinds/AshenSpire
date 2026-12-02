@@ -65,7 +65,10 @@ import { balanceBlockBreakFace } from './generated/balanceBlockBreakFace.js';
 import { balanceStanceDefense } from './generated/balanceStanceDefense.js';
 import { balanceDesignChoices } from './generated/balanceDesignChoices.js';
 import { balanceStanceReading } from './generated/balanceStanceReading.js';
+import { balanceCardArt } from './generated/balanceCardArt.js';
 import { balanceCounterReturn } from './generated/balanceCounterReturn.js';
+import { balanceCardIconRail } from './generated/balanceCardIconRail.js';
+import { balanceIllustratedCard } from './generated/balanceIllustratedCard.js';
 import { balanceCardTypes } from './generated/balanceCardTypes.js';
 import { balanceRarities } from './generated/balanceRarities.js';
 import { balanceCustomTags } from './generated/balanceCustomTags.js';
@@ -317,6 +320,9 @@ export const balance = {
   designChoices: balanceDesignChoices,
   stanceReading: balanceStanceReading,
   counterReturn: balanceCounterReturn,
+  cardIconRail: balanceCardIconRail,
+  cardArt: balanceCardArt,
+  illustratedCard: balanceIllustratedCard,
   cardTypes: balanceCardTypes,
   rarities: balanceRarities,
   customTags: balanceCustomTags,

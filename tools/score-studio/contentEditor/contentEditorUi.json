@@ -23,6 +23,15 @@
     "failed": "A check failed. Fix the file it names, Save, then Check again.",
     "jsonToggle": "JSON",
     "jsonToggleTitle": "Edit the whole entry as JSON, for anything without a field.",
+    "loadJson": "Load JSON",
+    "loadJsonTitle": "Replace this entry from a JSON file",
+    "loadedJson": "Loaded {file} into {name}. Save to keep it.",
+    "loadJsonError": "Could not load JSON: {error}",
+    "listLoadJson": "Load JSON",
+    "listLoadJsonTitle": "Replace this list from a JSON file",
+    "listClear": "Clear",
+    "listClearTitle": "Remove every item from this list",
+    "listNotArray": "JSON file must contain a list (array) for this field.",
     "add": "+ Add",
     "remove": "×",
     "removeTitle": "Remove this line",
@@ -138,7 +147,8 @@
       "messageJoiner": " ",
       "listJoiner": ", ",
       "allChoice": "All",
-      "optionHint": "{id}: {description}"
+      "optionHint": "{id}: {description}",
+      "tagArtTagLabel": "Tag"
     },
     "allExceptOnly": {
       "$note": "The allExceptOnly field: the JSON keys it writes, what a missing all means, and its words.",
@@ -160,6 +170,19 @@
       "previewLabel": "ce-preview-label",
       "previewText": "ce-preview-text",
       "optionGroup": "ce-option-group"
+    },
+    "tagArt": {
+      "$note": "The tagArt field: its classes and the words of its tag picker.",
+      "classes": {
+        "line": "ce-tagart-line",
+        "chip": "ce-tagart-chip",
+        "thumb": "ce-tagart-thumb",
+        "asset": "ce-tagart-asset",
+        "colorVar": "--tagart-color"
+      },
+      "text": {
+        "tagLabel": "tagArtTagLabel"
+      }
     }
   },
   "classes": {
@@ -209,9 +232,12 @@
     "fixedKey": "ce-fixed-key",
     "rows": "ce-rows",
     "row": "ce-row",
+    "rowActions": "ce-row-actions",
     "mapGroup": "ce-map-group",
     "mapNote": "ce-map-note",
     "add": "s-btn s-btn-sm ce-add",
+    "clear": "s-btn s-btn-sm ce-clear",
+    "loadJson": "s-btn s-btn-sm ce-load-json",
     "remove": "s-btn s-btn-sm ce-remove",
     "invalid": "is-invalid",
     "newBar": "ce-new-bar",

@@ -1,0 +1,6 @@
+{
+  "$note": "Words of the menu entries that only the desktop shell and the update check need (desktop/studio/lib/nativeMenu.js reads them with menuCommands.json): the update check and the version line. {tokens} are filled by the menu.",
+  "checkUpdate": "Check for updates…",
+  "version": "Score Studio v{version}",
+  "versionUnknown": "Score Studio"
+}

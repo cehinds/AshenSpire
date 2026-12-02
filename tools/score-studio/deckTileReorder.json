@@ -1,0 +1,12 @@
+{
+  "$note": "Reordering deck tiles, read by deckTileReorder.js: the drag type, the marks on the tile a deck would land before or after, and the keys that move a focused tile.",
+  "dragType": "application/x-ashenspire-deck",
+  "classes": {
+    "before": "is-drop-before",
+    "after": "is-drop-after"
+  },
+  "keySteps": {
+    "ArrowUp": -1,
+    "ArrowDown": 1
+  }
+}

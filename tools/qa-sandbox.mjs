@@ -22,6 +22,9 @@ import { execFileSync } from 'node:child_process';
 import { ResolveSpecIncludes } from './lib/acceptanceSpecIncludes.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const SANDBOX_CONFIG = JSON.parse(
+  readFileSync(new URL('./qa-sandbox.json', import.meta.url), 'utf8'),
+);
 
 export const CHECK_KINDS = ['visible', 'hidden', 'count', 'text', 'within', 'noOverlap', 'style', 'consoleErrors', 'stamped', 'scrollTop'];
 export const ACTION_KINDS = [
@@ -36,6 +39,7 @@ export const ACTION_KINDS = [
   'drag',
   'select',
   'fill',
+  'reload',
 ];
 
 // ---------- pure: spec validation ----------
@@ -83,6 +87,7 @@ export function validateAction(action, where) {
   if (kind === 'drag' && !(v && isStr(v.from) && isStr(v.to))) return [`${where}: drag needs {from, to} selectors`];
   if (kind === 'fill' && !(v && isStr(v.selector) && (typeof v.text === 'string' || isStr(v.textFile)))) return [`${where}: fill needs {selector, text} or {selector, textFile}`];
   if (kind === 'select' && !(v && isStr(v.selector) && isStr(v.value))) return [`${where}: select needs {selector, value}`];
+  if (kind === 'reload' && !isStr(v)) return [`${where}: reload needs the selector to wait for`];
   if (kind === 'wait' && !(v && Number.isFinite(v.ms))) return [`${where}: wait needs {ms}`];
   if (kind === 'hold' && !(v && isStr(v.selector) && Number.isFinite(v.ms))) return [`${where}: hold needs {selector, ms}`];
   if (kind === 'hold' && v.position != null && !['x', 'y'].every(axis => Number.isFinite(v.position[axis]) && v.position[axis] >= 0 && v.position[axis] <= 1)) return [`${where}: hold position needs x and y fractions between 0 and 1`];
@@ -255,31 +260,140 @@ async function collectFacts(page, check, consoleErrors) {
   }, { check });
 }
 
-async function runActions(page, actions) {
-  for (const a of actions || []) {
-    if (a.stamp) await page.evaluate((selector) => { for (const e of document.querySelectorAll(selector)) e.__qaStamp = true; }, a.stamp);
-    else if (a.drag) {
-      // A pointer drag from the centre of one element to the centre of another, in steps (a press, a move past the slop, a release).
-      const from = await (await page.waitForSelector(a.drag.from, { timeout: 5000 })).boundingBox();
-      const to = await (await page.waitForSelector(a.drag.to, { timeout: 5000 })).boundingBox();
-      await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
-      await page.mouse.up();
+async function runDragAction(page, drag)
+{
+  const timeout = SANDBOX_CONFIG.actionTimeoutMs;
+  const fromElement = await page.waitForSelector(drag.from, { timeout });
+  const usesHtml5Drag = await fromElement.evaluate(
+    (element, selector) => Boolean(element.closest(selector)),
+    SANDBOX_CONFIG.draggableSelector,
+  );
+  if (usesHtml5Drag)
+  {
+    await page.dragAndDrop(drag.from, drag.to);
+    return;
+  }
+  const fromBox = await fromElement.boundingBox();
+  const toElement = await page.waitForSelector(drag.to, { timeout });
+  const toBox = await toElement.boundingBox();
+  const ratio = SANDBOX_CONFIG.centerRatio;
+  await page.mouse.move(
+    fromBox.x + fromBox.width * ratio,
+    fromBox.y + fromBox.height * ratio,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    toBox.x + toBox.width * ratio,
+    toBox.y + toBox.height * ratio,
+    { steps: SANDBOX_CONFIG.dragSteps },
+  );
+  await page.mouse.up();
+}
+
+async function runReloadAction(page, selector)
+{
+  await page.reload();
+  await page.waitForSelector(selector, {
+    state: SANDBOX_CONFIG.attachedState,
+    timeout: SANDBOX_CONFIG.reloadTimeoutMs,
+  });
+}
+
+async function runScrollToAction(page, scrollTo)
+{
+  await page.evaluate(({ selector, top }) =>
+  {
+    const element = document.querySelector(selector);
+    if (element)
+    {
+      element.scrollTop = top;
     }
-    else if (a.scrollTo) await page.evaluate(({ selector, top }) => { const e = document.querySelector(selector); if (e) e.scrollTop = top; }, a.scrollTo);
-    else if (a.fill) await page.fill(a.fill.selector, a.fill.text, { timeout: 5000 });
-    else if (a.select) await page.selectOption(a.select.selector, a.select.value, { timeout: 5000 });
-    else if (a.click) await page.click(a.click, { timeout: 5000 });
-    else if (a.rightClick) await page.click(a.rightClick, { button: 'right', timeout: 5000 });
-    else if (a.tap) await page.tap(a.tap, { timeout: 5000 }).catch(() => page.click(a.tap, { timeout: 5000 }));
-    else if (a.hold) {
-      const box = await (await page.waitForSelector(a.hold.selector, { timeout: 5000 })).boundingBox();
-      const position = a.hold.position || { x: .5, y: .5 };
-      await page.mouse.move(box.x + box.width * position.x, box.y + box.height * position.y);
-      await page.mouse.down(); await page.waitForTimeout(a.hold.ms); await page.mouse.up();
-    } else if (a.key) await page.keyboard.press(a.key);
-    else if (a.wait) await page.waitForTimeout(a.wait.ms);
+  }, scrollTo);
+}
+
+async function runHoldAction(page, hold)
+{
+  const timeout = SANDBOX_CONFIG.actionTimeoutMs;
+  const element = await page.waitForSelector(hold.selector, { timeout });
+  const box = await element.boundingBox();
+  const ratio = SANDBOX_CONFIG.centerRatio;
+  const position = hold.position || {
+    x: ratio,
+    y: ratio,
+  };
+  await page.mouse.move(
+    box.x + box.width * position.x,
+    box.y + box.height * position.y,
+  );
+  await page.mouse.down();
+  await page.waitForTimeout(hold.ms);
+  await page.mouse.up();
+}
+
+async function runActions(page, actions)
+{
+  const timeout = SANDBOX_CONFIG.actionTimeoutMs;
+  for (const action of actions || [])
+  {
+    if (action.stamp)
+    {
+      await page.evaluate((selector) =>
+      {
+        for (const element of document.querySelectorAll(selector))
+        {
+          element.__qaStamp = true;
+        }
+      }, action.stamp);
+    }
+    else if (action.drag)
+    {
+      await runDragAction(page, action.drag);
+    }
+    else if (action.reload)
+    {
+      await runReloadAction(page, action.reload);
+    }
+    else if (action.scrollTo)
+    {
+      await runScrollToAction(page, action.scrollTo);
+    }
+    else if (action.fill)
+    {
+      await page.fill(action.fill.selector, action.fill.text, { timeout });
+    }
+    else if (action.select)
+    {
+      await page.selectOption(action.select.selector, action.select.value, { timeout });
+    }
+    else if (action.click)
+    {
+      await page.click(action.click, { timeout });
+    }
+    else if (action.rightClick)
+    {
+      await page.click(action.rightClick, {
+        button: SANDBOX_CONFIG.rightMouseButton,
+        timeout,
+      });
+    }
+    else if (action.tap)
+    {
+      await page
+        .tap(action.tap, { timeout })
+        .catch(() => page.click(action.tap, { timeout }));
+    }
+    else if (action.hold)
+    {
+      await runHoldAction(page, action.hold);
+    }
+    else if (action.key)
+    {
+      await page.keyboard.press(action.key);
+    }
+    else if (action.wait)
+    {
+      await page.waitForTimeout(action.wait.ms);
+    }
   }
 }
 
@@ -442,6 +556,14 @@ export async function main(argv) {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main(process.argv.slice(2)).then((code) => process.exit(code), (e) => { console.error(`qa-sandbox: ${e.message}`); process.exit(2); });
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
+{
+  main(process.argv.slice(2)).then(
+    (code) => process.exit(code),
+    (error) =>
+    {
+      console.error(`${SANDBOX_CONFIG.errorPrefix}${error.message}`);
+      process.exit(SANDBOX_CONFIG.exitCodes.error);
+    },
+  );
 }

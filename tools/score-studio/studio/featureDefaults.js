@@ -1,0 +1,49 @@
+import opsCatalog from '../../../engine/runtime/ops.json' with { type: 'json' };
+import cardsTabText from '../studioText/cardsTab.json' with { type: 'json' };
+import editTable from './cardInspectorEdits.json' with { type: 'json' };
+import { GetCardTarget } from './cardModel.js';
+
+const newFeature = editTable.newFeature;
+const NOTE_PREFIX = '$';
+
+export const TARGET_OPTIONS = Object.freeze(
+    Object.keys(cardsTabText.targets).filter(key => !key.startsWith(NOTE_PREFIX)),
+);
+
+export function TargetLabel(target)
+{
+    return cardsTabText.targets[target] || target;
+}
+
+export function IsTargetlessOp(op)
+{
+    const params = opsCatalog.ops[op]?.params;
+    return Boolean(params && !Object.hasOwn(params, newFeature.targetParam));
+}
+
+export function NewEffect(def, op)
+{
+    const effect = { op };
+    if (!IsTargetlessOp(op))
+    {
+        effect.target = GetCardTarget(def);
+    }
+    if (!newFeature.noAmountOps.includes(op))
+    {
+        effect.amount = newFeature.effectAmounts[op] ?? newFeature.defaultEffectAmount;
+    }
+    return {
+        ...effect,
+        ...(newFeature.effectExtras[op] || {}),
+    };
+}
+
+export function NewStatusEffect(status, scoring)
+{
+    return {
+        op: newFeature.applyStatusOp,
+        status,
+        stacks: newFeature.statusStacks[status] ?? newFeature.defaultStatusStacks,
+        target: scoring?.statuses?.[status]?.target || newFeature.defaultStatusTarget,
+    };
+}

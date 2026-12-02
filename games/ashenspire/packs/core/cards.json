@@ -5600,5 +5600,421 @@
       "maneuver:smash",
       "classification.attack"
     ]
+  },
+  {
+    "id": "custom.card_mx3sl2zw",
+    "name": "Strike",
+    "class": "reaver",
+    "rarity": "common",
+    "type": "attack",
+    "icon": "skill",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "damageSchool": "physical",
+    "effects": [
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 6
+      }
+    ],
+    "keywords": [],
+    "tags": [
+      "camp:physical",
+      "targeting:single",
+      "targeting.enemy",
+      "maneuver:attack",
+      "classification.attack"
+    ],
+    "textTemplate": "Deal {damage} damage.",
+    "upgrade": {
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 10
+        }
+      ],
+      "textTemplate": "Deal {damage} damage."
+    }
+  },
+  {
+    "id": "custom.card_mx3sm2uc",
+    "name": "Guard",
+    "class": "reaver",
+    "rarity": "common",
+    "type": "skill",
+    "icon": "skill",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "damageSchool": "physical",
+    "effects": [
+      {
+        "op": "block",
+        "target": "self",
+        "amount": 6
+      }
+    ],
+    "keywords": [],
+    "tags": [
+      "camp:physical",
+      "targeting.self",
+      "maneuver:defend",
+      "classification.skill"
+    ],
+    "textTemplate": "Gain {block} Block.",
+    "upgrade": {
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 9
+        }
+      ],
+      "textTemplate": "Gain {block} Block."
+    }
+  },
+  {
+    "id": "custom.card_mx3smotc",
+    "name": "Technique",
+    "class": "reaver",
+    "rarity": "common",
+    "type": "skill",
+    "icon": "skill",
+    "cost": 2,
+    "staminaCost": 2,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "damageSchool": "physical",
+    "effects": [
+      {
+        "op": "draw",
+        "amount": 2
+      }
+    ],
+    "keywords": [],
+    "tags": [
+      "camp:physical",
+      "targeting.self",
+      "classification.skill"
+    ],
+    "textTemplate": "Draw {draw}.",
+    "manaAsWritten": true,
+    "upgrade": {
+      "staminaCost": 1,
+      "cost": 1
+    }
+  },
+  {
+    "id": "custom.card_mx3sw2kj",
+    "name": "Expose",
+    "class": "reaver",
+    "rarity": "common",
+    "type": "skill",
+    "icon": "skill",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "damageSchool": "physical",
+    "effects": [
+      {
+        "op": "applyStatus",
+        "status": "vulnerable",
+        "stacks": 2,
+        "target": "enemy"
+      }
+    ],
+    "keywords": [],
+    "tags": [
+      "camp:physical",
+      "targeting:single",
+      "targeting.enemy",
+      "classification.skill"
+    ],
+    "textTemplate": "Apply {vulnerable} Vulnerable.",
+    "upgrade": {
+      "effects": [
+        {
+          "op": "applyStatus",
+          "status": "vulnerable",
+          "stacks": 2,
+          "target": "enemy"
+        }
+      ],
+      "textTemplate": "Apply {vulnerable} Vulnerable.",
+      "staminaCost": 0,
+      "cost": 0
+    }
+  },
+  {
+    "id": "custom.card_mx3tb89q",
+    "name": "Sweep",
+    "class": "reaver",
+    "rarity": "common",
+    "type": "attack",
+    "icon": "skill",
+    "cost": 2,
+    "staminaCost": 2,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "damageSchool": "physical",
+    "effects": [
+      {
+        "op": "damage",
+        "target": "allEnemies",
+        "amount": 10
+      }
+    ],
+    "keywords": [],
+    "tags": [
+      "camp:physical",
+      "targeting:area",
+      "targeting.allEnemies",
+      "maneuver:sweep",
+      "classification.attack"
+    ],
+    "textTemplate": "Deal {damage} damage to ALL enemies.",
+    "manaAsWritten": true,
+    "upgrade": {
+      "staminaCost": 1,
+      "cost": 1
+    }
+  },
+  {
+    "id": "custom.card_mx3tg7ok",
+    "name": "Mighty Technique",
+    "class": "reaver",
+    "rarity": "common",
+    "type": "skill",
+    "icon": "skill",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "damageSchool": "physical",
+    "effects": [
+      {
+        "op": "applyStatus",
+        "status": "strength",
+        "stacks": 2,
+        "target": "self"
+      }
+    ],
+    "keywords": [
+      "exhaust"
+    ],
+    "tags": [
+      "camp:physical",
+      "targeting.self",
+      "classification.skill"
+    ],
+    "textTemplate": "Gain {strength} Strength. Exhaust.",
+    "manaAsWritten": true,
+    "upgrade": {
+      "manaCost": 1,
+      "keywords": [],
+      "textTemplate": "Gain {strength} Strength."
+    }
+  },
+  {
+    "id": "custom.card_mx3tqotw",
+    "name": "Smash",
+    "class": "reaver",
+    "rarity": "common",
+    "type": "attack",
+    "icon": "skill",
+    "cost": 2,
+    "staminaCost": 2,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "damageSchool": "physical",
+    "effects": [
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 9
+      },
+      {
+        "op": "applyStatus",
+        "status": "vulnerable",
+        "stacks": 2,
+        "target": "enemy"
+      }
+    ],
+    "keywords": [],
+    "tags": [
+      "camp:physical",
+      "targeting:single",
+      "targeting.enemy",
+      "maneuver:smash",
+      "classification.attack"
+    ],
+    "textTemplate": "Deal {damage} damage. Apply {vulnerable} Vulnerable.",
+    "manaAsWritten": true,
+    "upgrade": {
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 10
+        },
+        {
+          "op": "applyStatus",
+          "status": "vulnerable",
+          "stacks": 3,
+          "target": "enemy"
+        }
+      ],
+      "textTemplate": "Deal {damage} damage. Apply {vulnerable} Vulnerable."
+    }
+  },
+  {
+    "id": "custom.card_mx3wku1i",
+    "name": "Battle Cry",
+    "class": "reaver",
+    "rarity": "common",
+    "type": "attack",
+    "icon": "skill",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "damageSchool": "magic",
+    "effects": [
+      {
+        "op": "applyStatus",
+        "status": "frail",
+        "stacks": 2,
+        "target": "allEnemies"
+      },
+      {
+        "op": "damage",
+        "target": "allEnemies",
+        "amount": 7
+      }
+    ],
+    "keywords": [],
+    "tags": [
+      "targeting:area",
+      "targeting.allEnemies",
+      "damage:psychic",
+      "school:force",
+      "camp:spell",
+      "source:spell",
+      "maneuver:sweep",
+      "range:reach",
+      "classification.attack"
+    ],
+    "textTemplate": "Apply {frail} Frail to ALL enemies. Deal {damage} damage to ALL enemies.",
+    "manaAsWritten": true,
+    "upgrade": {
+      "manaCost": 0
+    }
+  },
+  {
+    "id": "custom.card_mx3wv6zf",
+    "name": "Blood Rite",
+    "class": "reaver",
+    "rarity": "common",
+    "type": "attack",
+    "icon": "skill",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 1,
+    "costRule": "fixed",
+    "damageSchool": "physical",
+    "effects": [
+      {
+        "op": "applyStatus",
+        "status": "bleed",
+        "stacks": 10,
+        "target": "enemy"
+      },
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 18
+      }
+    ],
+    "keywords": [],
+    "tags": [
+      "camp:physical",
+      "targeting:single",
+      "targeting.enemy",
+      "school:force",
+      "classification.attack"
+    ],
+    "textTemplate": "Apply {bleed} Bleed. Deal {damage} damage.",
+    "manaAsWritten": true,
+    "upgrade": {
+      "keywords": [
+        "retain"
+      ],
+      "effects": [
+        {
+          "op": "applyStatus",
+          "status": "bleed",
+          "stacks": 20,
+          "target": "enemy"
+        },
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 18
+        },
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 6
+        }
+      ],
+      "textTemplate": "Apply {bleed} Bleed. Deal {damage} damage. Deal {damage.2} damage. Retain."
+    }
+  },
+  {
+    "id": "custom.card_mx3xutx6",
+    "name": "Shot",
+    "class": "reaver",
+    "rarity": "common",
+    "type": "attack",
+    "icon": "skill",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "damageSchool": "physical",
+    "effects": [
+      {
+        "op": "damage",
+        "target": "enemy",
+        "amount": 7
+      }
+    ],
+    "keywords": [],
+    "tags": [
+      "targeting:single",
+      "targeting.enemy",
+      "range:reach",
+      "camp:physical",
+      "maneuver:attack",
+      "classification.attack"
+    ],
+    "textTemplate": "Deal {damage} damage.",
+    "manaAsWritten": true,
+    "upgrade": {
+      "effects": [
+        {
+          "op": "damage",
+          "target": "enemy",
+          "amount": 12
+        }
+      ],
+      "textTemplate": "Deal {damage} damage."
+    }
   }
 ]

@@ -1,0 +1,103 @@
+{
+  "$note": "The Art layers section of a card's Properties, read by studio/cardArtRows.js: element ids, classes, selectors and the words' keys. Layer ids, asset kinds and which layers can hide come from content/source/balanceCardArt.json.",
+  "ids": {
+    "section": "card-art-layers-section",
+    "list": "card-art-layers-list",
+    "reset": "btn-reset-card-art",
+    "changeArt": "btn-change-art",
+    "preview": "inspector-card-preview",
+    "previewWrap": "inspector-preview-wrap",
+    "menu": "card-art-context-menu"
+  },
+  "classes": {
+    "row": "card-art-row",
+    "grip": "card-art-grip",
+    "thumb": "card-art-thumb",
+    "asset": "card-art-asset",
+    "visible": "card-art-visible",
+    "label": "card-art-label",
+    "dragging": "is-dragging",
+    "dropTarget": "is-drop-target",
+    "menu": "card-art-menu",
+    "menuItem": "card-art-menu-item",
+    "empty": "studio-muted"
+  },
+  "selectors": {
+    "previewWrap": ".inspector-preview-wrap",
+    "assetSelect": ".card-art-asset",
+    "grip": ".card-art-grip"
+  },
+  "dataKeys": {
+    "layer": "artLayer"
+  },
+  "mouseButtonSecondary": 2,
+  "text": {
+    "empty": "cardArt.empty",
+    "defaultOption": "cardArt.defaultOption",
+    "gripTip": "cardArt.gripTip",
+    "gripFixedTip": "cardArt.gripFixedTip",
+    "visibleTip": "cardArt.visibleTip",
+    "lockedTip": "cardArt.lockedTip",
+    "layerName": "cardArt.layerNames."
+  },
+  "proceduralLabelRules": [
+    {
+      "prefix": "element-cue",
+      "textKey": "cardArt.proceduralNames.elementCue",
+      "assetKind": "effect"
+    },
+    {
+      "prefix": "modifier-",
+      "suffix": "-chevrons",
+      "textKey": "cardArt.proceduralNames.modifierChevrons",
+      "assetKind": "effect"
+    },
+    {
+      "prefix": "modifier-",
+      "suffix": "-aura",
+      "textKey": "cardArt.proceduralNames.modifierAura",
+      "assetKind": "effect"
+    },
+    {
+      "prefix": "modifier-",
+      "suffix": "-object",
+      "textKey": "cardArt.proceduralNames.modifierObject",
+      "assetKind": "object"
+    },
+    {
+      "prefix": "status-",
+      "suffix": "-glow",
+      "textKey": "cardArt.proceduralNames.statusGlow",
+      "assetKind": "effect"
+    },
+    {
+      "prefix": "status-",
+      "suffix": "-mark",
+      "textKey": "cardArt.proceduralNames.statusMark",
+      "assetKind": "object"
+    }
+  ],
+  "tags": {
+    "row": "div",
+    "button": "button",
+    "option": "option",
+    "select": "select",
+    "image": "img",
+    "input": "input",
+    "label": "span",
+    "note": "p",
+    "checkbox": "checkbox"
+  },
+  "strings": {
+    "idPrefix": "#",
+    "layerAttribute": "[data-art-layer=\"",
+    "attributeEnd": "\"]",
+    "dragData": "text/plain",
+    "nearest": "nearest",
+    "changeArtText": "cardArt.changeArt",
+    "optionJoin": " — ",
+    "pixel": "px",
+    "ariaLabel": "aria-label"
+  },
+  "noText": ""
+}

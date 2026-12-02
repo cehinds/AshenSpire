@@ -7,13 +7,11 @@
     "role": "separator"
   },
   "notReadyTextKey": "projects.toast.notReady",
-  "desktopPanel": {
-    "$note": "The Desktop panel's menu entry (desktopPanel.js), added to this menu only inside the desktop app.",
-    "panelId": "studio-tools-menu"
-  },
   "menus": [
     {
-      "$note": "File: the project commands, Import / export, New card and Advanced settings. Deck commands are in the Deck menu; the config import and export controls moved into the Import / export dialog (importExportUi.json).",
+      "id": "file",
+      "headingKey": "menus.menubar.file",
+      "$note": "File: the project commands, Import / export, Advanced settings, the update check and Exit (app only).",
       "panelId": "studio-file-menu",
       "entries": [
         {
@@ -61,6 +59,14 @@
         },
         {
           "kind": "command",
+          "id": "menu-studio-publish",
+          "labelKey": "fileMenu.menu.publish",
+          "action": "studioUi",
+          "ui": "publishUi",
+          "method": "Open"
+        },
+        {
+          "kind": "command",
           "id": "menu-import-export",
           "labelKey": "fileMenu.menu.importExport",
           "action": "studioUi",
@@ -71,25 +77,32 @@
           "kind": "separator"
         },
         {
-          "kind": "move",
-          "id": "btn-new-card",
-          "labelKey": "menus.fileMenu.newCard"
-        },
-        {
-          "kind": "separator"
-        },
-        {
-          "kind": "submenu",
-          "buttonId": "btn-more",
+          "kind": "command",
+          "id": "menu-advanced-settings",
           "labelKey": "menus.fileMenu.advancedSettings",
-          "removeClasses": [
-            "s-btn-icon"
-          ]
+          "action": "advancedSettings"
+        },
+        {
+          "kind": "command",
+          "id": "desktop-check-update",
+          "labelKey": "desktopMenu.checkUpdate",
+          "action": "checkUpdate"
+        },
+        {
+          "kind": "separator",
+          "desktopOnly": true
+        },
+        {
+          "kind": "role",
+          "role": "quit",
+          "desktopOnly": true
         }
       ]
     },
     {
-      "$note": "Edit: undo and redo, renaming, the card selection and generated names.",
+      "id": "edit",
+      "headingKey": "menus.menubar.edit",
+      "$note": "Edit: undo and redo, the card selection, renaming and generated names.",
       "panelId": "studio-edit-menu",
       "entries": [
         {
@@ -103,16 +116,7 @@
           "labelKey": "menus.editMenu.redo"
         },
         {
-          "kind": "command",
-          "id": "menu-rename-current",
-          "labelKey": "menus.editMenu.renameCard",
-          "action": "renameCurrent",
-          "cardInputId": "edit-name",
-          "itemInputId": "item-edit-name"
-        },
-        {
-          "kind": "group",
-          "labelKey": "menus.editMenu.cardSelection"
+          "kind": "separator"
         },
         {
           "kind": "command",
@@ -143,6 +147,17 @@
           "method": "removeAdded"
         },
         {
+          "kind": "separator"
+        },
+        {
+          "kind": "command",
+          "id": "menu-rename-current",
+          "labelKey": "menus.editMenu.renameCard",
+          "action": "renameCurrent",
+          "cardInputId": "edit-name",
+          "itemInputId": "item-edit-name"
+        },
+        {
           "kind": "move",
           "id": "btn-rename-all",
           "labelKey": "menus.editMenu.nameAllCards"
@@ -159,67 +174,55 @@
         },
         {
           "kind": "submenu",
-          "buttonId": "btn-restore-names"
+          "buttonId": "btn-restore-names",
+          "labelKey": "cardsTab.toolbar.restoreNames",
+          "native": false
+        },
+        {
+          "kind": "command",
+          "id": "menu-restore-names-dialog",
+          "labelKey": "dialogs.restoreNames.heading",
+          "action": "hostInDialog",
+          "dialogId": "restore-names-host",
+          "slotId": "restore-names-host-body",
+          "moveIds": [
+            "restore-names-list",
+            "btn-restore-names-apply"
+          ],
+          "desktopOnly": true
+        },
+        {
+          "kind": "separator",
+          "desktopOnly": true
+        },
+        {
+          "kind": "role",
+          "role": "cut",
+          "desktopOnly": true
+        },
+        {
+          "kind": "role",
+          "role": "copy",
+          "desktopOnly": true
+        },
+        {
+          "kind": "role",
+          "role": "paste",
+          "desktopOnly": true
+        },
+        {
+          "kind": "role",
+          "role": "selectAll",
+          "desktopOnly": true
         }
       ]
     },
     {
-      "$note": "View: the galleries, the customization pane's views and dock, card filters and size, and sections.",
+      "id": "view",
+      "headingKey": "menus.menubar.view",
+      "$note": "View: the docked editor, card filters and size, section folding and (app only) zoom and reload.",
       "panelId": "studio-view-menu",
       "entries": [
-        {
-          "kind": "command",
-          "id": "menu-view-cards",
-          "labelKey": "menus.tabs.cardsLong",
-          "action": "showTab",
-          "tab": "cards"
-        },
-        {
-          "kind": "command",
-          "id": "menu-view-items",
-          "labelKey": "menus.tabs.itemsLong",
-          "action": "showTab",
-          "tab": "items"
-        },
-        {
-          "kind": "command",
-          "id": "menu-view-content",
-          "labelKey": "menus.tabs.content",
-          "action": "showTab",
-          "tab": "content"
-        },
-        {
-          "kind": "group",
-          "labelKey": "menus.viewMenu.customizationPane"
-        },
-        {
-          "kind": "command",
-          "id": "menu-view-properties",
-          "labelKey": "editorDock.views.properties",
-          "action": "customizationView",
-          "view": "properties"
-        },
-        {
-          "kind": "command",
-          "id": "menu-view-design",
-          "labelKey": "menus.viewMenu.designView",
-          "action": "customizationView",
-          "view": "design"
-        },
-        {
-          "kind": "command",
-          "id": "menu-view-weights",
-          "labelKey": "editorDock.views.weights",
-          "action": "customizationView",
-          "view": "weights"
-        },
-        {
-          "kind": "command",
-          "id": "menu-view-decks",
-          "labelKey": "editorDock.views.decks",
-          "action": "customizationView",
-          "view": "decks"
-        },
         {
           "kind": "command",
           "id": "menu-view-dock",
@@ -259,10 +262,54 @@
           "kind": "move",
           "id": "btn-expand-all",
           "labelKey": "menus.viewMenu.expandSections"
+        },
+        {
+          "kind": "separator",
+          "desktopOnly": true
+        },
+        {
+          "kind": "role",
+          "role": "reload",
+          "desktopOnly": true
+        },
+        {
+          "kind": "role",
+          "role": "toggleDevTools",
+          "desktopOnly": true
+        },
+        {
+          "kind": "separator",
+          "desktopOnly": true
+        },
+        {
+          "kind": "role",
+          "role": "resetZoom",
+          "desktopOnly": true
+        },
+        {
+          "kind": "role",
+          "role": "zoomIn",
+          "desktopOnly": true
+        },
+        {
+          "kind": "role",
+          "role": "zoomOut",
+          "desktopOnly": true
+        },
+        {
+          "kind": "separator",
+          "desktopOnly": true
+        },
+        {
+          "kind": "role",
+          "role": "togglefullscreen",
+          "desktopOnly": true
         }
       ]
     },
     {
+      "id": "deck",
+      "headingKey": "menus.menubar.deck",
       "$note": "Deck: New deck (blank, from selected cards or a copy), Open deck, Save deck and Save deck as.",
       "panelId": "studio-deck-menu",
       "entries": [
@@ -301,29 +348,20 @@
       ]
     },
     {
-      "$note": "Tools: card and item generation and rebalancing, card templates and deck lists.",
-      "panelId": "studio-tools-menu",
+      "id": "cards",
+      "headingKey": "menus.menubar.cards",
+      "$note": "Cards: new and generated cards, rebalancing, card templates and the subclass catalog.",
+      "panelId": "studio-cards-menu",
       "entries": [
         {
-          "kind": "group",
-          "labelKey": "menus.toolsMenu.cards"
-        },
-        {
-          "kind": "command",
-          "id": "menu-balance-selected",
-          "labelKey": "menus.toolsMenu.balanceSelected",
-          "action": "selection",
-          "method": "balanceSelected"
+          "kind": "move",
+          "id": "btn-new-card",
+          "labelKey": "menus.fileMenu.newCard"
         },
         {
           "kind": "move",
           "id": "btn-generate-cards",
           "labelKey": "menus.toolsMenu.generatePool"
-        },
-        {
-          "kind": "move",
-          "id": "btn-subclass-lists",
-          "labelKey": "menus.toolsMenu.subclassLists"
         },
         {
           "kind": "move",
@@ -334,6 +372,13 @@
           "kind": "move",
           "id": "btn-auto-balance-cards",
           "labelKey": "menus.toolsMenu.balanceCards"
+        },
+        {
+          "kind": "command",
+          "id": "menu-balance-selected",
+          "labelKey": "menus.toolsMenu.balanceSelected",
+          "action": "selection",
+          "method": "balanceSelected"
         },
         {
           "kind": "command",
@@ -349,6 +394,19 @@
           "ui": "cardTypeMigrationUi",
           "method": "open"
         },
+        {
+          "kind": "move",
+          "id": "btn-subclass-lists",
+          "labelKey": "menus.toolsMenu.subclassLists"
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "headingKey": "menus.menubar.tools",
+      "$note": "Tools: item generation and balancing, deck lists, and the Git links and Test controls as submenus.",
+      "panelId": "studio-tools-menu",
+      "entries": [
         {
           "kind": "group",
           "labelKey": "menus.toolsMenu.items"
@@ -392,80 +450,314 @@
           "action": "deckLists",
           "view": "decks",
           "focusSelector": "[data-deck-select]"
+        },
+        {
+          "kind": "separator"
+        },
+        {
+          "kind": "menu",
+          "id": "menu-tools-git",
+          "panelId": "studio-git-menu",
+          "labelKey": "menus.menubar.git",
+          "entries": [
+            {
+              "kind": "link",
+              "id": "menu-git-repository",
+              "labelKey": "menus.gitMenu.repository",
+              "href": "https://github.com/cehinds/AshenSpire"
+            },
+            {
+              "kind": "link",
+              "id": "menu-git-pulls",
+              "labelKey": "menus.gitMenu.pullRequests",
+              "href": "https://github.com/cehinds/AshenSpire/pulls"
+            },
+            {
+              "kind": "link",
+              "id": "menu-git-history",
+              "labelKey": "menus.gitMenu.devHistory",
+              "href": "https://github.com/cehinds/AshenSpire/commits/dev/"
+            }
+          ]
+        },
+        {
+          "kind": "menu",
+          "id": "menu-tools-test",
+          "panelId": "studio-test-menu",
+          "labelKey": "menus.menubar.test",
+          "entries": [
+            {
+              "kind": "move",
+              "selector": ".studio-tab[data-tab=\"sandbox\"]",
+              "fallbackId": "sandbox-tab-button",
+              "labelKey": "menus.testMenu.openSimulator"
+            },
+            {
+              "kind": "command",
+              "id": "menu-test-play-local",
+              "labelKey": "menus.testMenu.playLocal",
+              "action": "showTab",
+              "tab": "play"
+            },
+            {
+              "kind": "move",
+              "id": "btn-send-sandbox",
+              "labelKey": "menus.testMenu.testSelected"
+            },
+            {
+              "kind": "move",
+              "id": "btn-apply-sandbox",
+              "labelKey": "menus.testMenu.applyScoring"
+            },
+            {
+              "kind": "group",
+              "labelKey": "menus.testMenu.simulationControls"
+            },
+            {
+              "kind": "move",
+              "id": "btn-sandbox-reset",
+              "labelKey": "menus.testMenu.resetSimulation"
+            },
+            {
+              "kind": "move",
+              "id": "btn-sandbox-refill",
+              "labelKey": "menus.testMenu.refill"
+            },
+            {
+              "kind": "move",
+              "id": "btn-sandbox-endturn",
+              "labelKey": "menus.testMenu.endTurn"
+            },
+            {
+              "kind": "group",
+              "labelKey": "menus.testMenu.effects"
+            },
+            {
+              "kind": "move",
+              "id": "effects-tab-button",
+              "labelKey": "menus.testMenu.effectsTiming"
+            }
+          ]
         }
       ]
     },
     {
-      "$note": "Git: links to this checkout's verified origin; the menu performs no Git writes.",
-      "panelId": "studio-git-menu",
+      "id": "window",
+      "headingKey": "menus.menubar.window",
+      "$note": "Window: every Studio tab, editor pane and dialog, one row each (id, label, what it opens); the app adds the window controls.",
+      "panelId": "studio-window-menu",
       "entries": [
         {
-          "kind": "link",
-          "id": "menu-git-repository",
-          "labelKey": "menus.gitMenu.repository",
-          "href": "https://github.com/cehinds/AshenSpire"
+          "kind": "group",
+          "labelKey": "menus.windowMenu.tabs"
         },
         {
-          "kind": "link",
-          "id": "menu-git-pulls",
-          "labelKey": "menus.gitMenu.pullRequests",
-          "href": "https://github.com/cehinds/AshenSpire/pulls"
+          "kind": "command",
+          "id": "menu-window-cards",
+          "labelKey": "menus.tabs.cardsLong",
+          "action": "showTab",
+          "tab": "cards"
         },
         {
-          "kind": "link",
-          "id": "menu-git-history",
-          "labelKey": "menus.gitMenu.devHistory",
-          "href": "https://github.com/cehinds/AshenSpire/commits/dev/"
+          "kind": "command",
+          "id": "menu-window-items",
+          "labelKey": "menus.tabs.itemsLong",
+          "action": "showTab",
+          "tab": "items"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-weights",
+          "labelKey": "menus.tabs.weights",
+          "action": "showTab",
+          "tab": "weights"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-art",
+          "labelKey": "menus.tabs.artLong",
+          "action": "showTab",
+          "tab": "art"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-effects",
+          "labelKey": "menus.tabs.effectsLong",
+          "action": "showTab",
+          "tab": "effects"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-sandbox",
+          "labelKey": "menus.tabs.sandboxLong",
+          "action": "showTab",
+          "tab": "sandbox"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-play",
+          "labelKey": "menus.tabs.playLong",
+          "action": "showTab",
+          "tab": "play"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-content",
+          "labelKey": "menus.windowMenu.gameRules",
+          "action": "viewOrTab",
+          "view": "gameRules",
+          "tab": "content"
+        },
+        {
+          "kind": "group",
+          "labelKey": "menus.windowMenu.panes"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-properties",
+          "labelKey": "editorDock.views.properties",
+          "action": "customizationView",
+          "view": "properties"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-design",
+          "labelKey": "menus.viewMenu.designView",
+          "action": "customizationView",
+          "view": "design"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-weights-view",
+          "labelKey": "editorDock.views.weights",
+          "action": "customizationView",
+          "view": "weights"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-decks-view",
+          "labelKey": "editorDock.views.decks",
+          "action": "customizationView",
+          "view": "decks"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-icons-view",
+          "labelKey": "editorDock.views.icons",
+          "action": "customizationView",
+          "view": "icons"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-play-view",
+          "labelKey": "editorDock.views.play",
+          "action": "customizationView",
+          "view": "play"
+        },
+        {
+          "kind": "group",
+          "labelKey": "menus.windowMenu.dialogs"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-import-export",
+          "labelKey": "fileMenu.menu.importExport",
+          "action": "studioUi",
+          "ui": "importExportUi",
+          "method": "Open"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-advanced",
+          "labelKey": "menus.fileMenu.advancedSettings",
+          "action": "advancedSettings"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-check-update",
+          "labelKey": "desktopMenu.checkUpdate",
+          "action": "checkUpdate"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-deck-lists",
+          "labelKey": "menus.toolsMenu.deckLists",
+          "action": "click",
+          "clickId": "btn-open-decks"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-manage-decks",
+          "labelKey": "menus.toolsMenu.manageDecks",
+          "action": "click",
+          "clickId": "btn-custom-decks"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-generate",
+          "labelKey": "menus.toolsMenu.generatePool",
+          "action": "click",
+          "clickId": "btn-generate-cards"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-rebalance",
+          "labelKey": "menus.toolsMenu.balanceCards",
+          "action": "click",
+          "clickId": "btn-auto-balance-cards"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-templates",
+          "labelKey": "menus.toolsMenu.cardTemplates",
+          "action": "cardTemplates"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-subclass",
+          "labelKey": "menus.toolsMenu.subclassLists",
+          "action": "click",
+          "clickId": "btn-subclass-lists"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-filters",
+          "labelKey": "menus.viewMenu.filters",
+          "action": "click",
+          "clickId": "btn-filters"
+        },
+        {
+          "kind": "separator",
+          "desktopOnly": true
+        },
+        {
+          "kind": "role",
+          "role": "minimize",
+          "desktopOnly": true
+        },
+        {
+          "kind": "role",
+          "role": "zoom",
+          "desktopOnly": true
+        },
+        {
+          "kind": "role",
+          "role": "close",
+          "desktopOnly": true
         }
       ]
     },
     {
-      "$note": "Test: the combat simulator, its controls, and Effects timing. The Sandbox tab takes fallbackId when it has no id.",
-      "panelId": "studio-test-menu",
+      "id": "help",
+      "panelId": "studio-help-menu",
+      "headingKey": "menus.menubar.help",
+      "$note": "Help: the build version. Check for updates is under File.",
       "entries": [
         {
-          "kind": "move",
-          "selector": ".studio-tab[data-tab=\"sandbox\"]",
-          "fallbackId": "sandbox-tab-button",
-          "labelKey": "menus.testMenu.openSimulator"
-        },
-        {
-          "kind": "move",
-          "id": "btn-send-sandbox",
-          "labelKey": "menus.testMenu.testSelected"
-        },
-        {
-          "kind": "move",
-          "id": "btn-apply-sandbox",
-          "labelKey": "menus.testMenu.applyScoring"
-        },
-        {
-          "kind": "group",
-          "labelKey": "menus.testMenu.simulationControls"
-        },
-        {
-          "kind": "move",
-          "id": "btn-sandbox-reset",
-          "labelKey": "menus.testMenu.resetSimulation"
-        },
-        {
-          "kind": "move",
-          "id": "btn-sandbox-refill",
-          "labelKey": "menus.testMenu.refill"
-        },
-        {
-          "kind": "move",
-          "id": "btn-sandbox-endturn",
-          "labelKey": "menus.testMenu.endTurn"
-        },
-        {
-          "kind": "group",
-          "labelKey": "menus.testMenu.effects"
-        },
-        {
-          "kind": "move",
-          "id": "effects-tab-button",
-          "labelKey": "menus.testMenu.effectsTiming"
+          "kind": "info",
+          "labelKey": "desktopMenu.version",
+          "id": "desktop-version",
+          "unknownKey": "desktopMenu.versionUnknown"
         }
       ]
     }
@@ -493,5 +785,35 @@
     "nameAllKey": "menus.editMenu.nameAllCards",
     "renameCardKey": "menus.editMenu.renameCard",
     "renameItemKey": "menus.editMenu.renameItem"
+  },
+  "nativeCommands": {
+    "$note": "How the desktop app's native menu names entries: a choice item's id is the entry id, the separator and the value; actionKinds are the entry kinds that need an action. stateReportDelayMs, stateReportEvents and stateAttributes say when the page reports each entry's hidden and disabled flags to the native menu. An entry with requires: bridgeRequirement shows only where the desktop bridge exists; the in-page bar skips it on the web. projectLabelId is the header's project name, which the desktop app shows in its window title.",
+    "choiceSeparator": ":",
+    "actionKinds": [
+      "command",
+      "choices"
+    ],
+    "stateReportDelayMs": 150,
+    "stateReportEvents": [
+      "click",
+      "keyup",
+      "change"
+    ],
+    "stateAttributes": [
+      "hidden",
+      "disabled"
+    ],
+    "bridgeRequirement": "bridge",
+    "projectLabelId": "studio-project-name"
+  },
+  "nestedMenu": {
+    "$note": "The markup of a menu entry of kind menu: its heading button's popup, expanded and controls attributes, and the panel's class and role.",
+    "popupAttribute": "aria-haspopup",
+    "popupValue": "menu",
+    "expandedAttribute": "aria-expanded",
+    "expandedValue": "false",
+    "controlsAttribute": "aria-controls",
+    "panelClass": "studio-menu-panel",
+    "panelRole": "menu"
   }
 }

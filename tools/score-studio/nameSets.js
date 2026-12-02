@@ -157,16 +157,21 @@ export function JoinSavedConfig(scoring, nameSets)
 // A names file (Save names / Save as / Load names): one set as JSON, marked so a scoring file is not mistaken for it.
 export const NAME_SET_FILE_KIND = 'ashenspire.cardNames';
 
-/** The JSON a Save names download holds for one set. */
-export function NameSetFile(set)
+/** The JSON a Save names download holds for one set, with the naming config (word pools). */
+export function NameSetFile(set, naming)
 {
-    return {
+    const file = {
         kind: NAME_SET_FILE_KIND,
         version: 1,
         label: set.label,
         savedAt: set.savedAt,
         names: set.names,
     };
+    if (isPlainObject(naming))
+    {
+        file.naming = naming;
+    }
+    return file;
 }
 
 /** A safe download name from a set's label: "Names 2026-11-24 14:05" -> "names-2026-11-24-14-05.json". */

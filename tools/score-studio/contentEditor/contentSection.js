@@ -4,7 +4,7 @@ import { ChargeEntryFields } from './chargedCostField.js';
 import { LoadEntries } from './contentEntries.js';
 import { ValueOrDefault } from './defaultFrom.js';
 import { FillTemplate } from '../../../src/model/textTemplate.js';
-import { Button, El } from './dom.js';
+import { Button, CreateElement } from './dom.js';
 import { EntryList } from './entryList.js';
 import {
     CloneJson,
@@ -31,14 +31,31 @@ import { SuggestionLists } from './suggestionLists.js';
 import { UsersSummary } from './whereUsedPanel.js';
 
 const CHECKBOX_TYPE = 'checkbox';
+const FILE_INPUT_TYPE = 'file';
+const JSON_ACCEPT = '.json,application/json';
 const SCOPE_JOIN = '|';
 const FOCUSABLE_CONTROLS = 'input, select, textarea';
 const OBJECT_TYPE = 'object';
+const ENTRY_PATTERN_START = '.{';
 
 // A section's card pricing rules, or undefined for a section that prices nothing.
 function sectionPricing(section)
 {
     return section.config?.formulaPricing;
+}
+
+// The note for `path`, or for its entries: a map's note is keyed `<path>.{name}` (balanceNotes.js).
+function noteForPath(notes, path)
+{
+    if (Object.hasOwn(notes, path))
+    {
+        return notes[path];
+    }
+    const entriesKey = Object.keys(notes)
+        .find((key) => key.startsWith(`${path}${ENTRY_PATTERN_START}`));
+    return entriesKey === undefined
+        ? undefined
+        : notes[entriesKey];
 }
 
 // A field without its own hint shows the entry's note for its path, so the words live once.
@@ -47,7 +64,7 @@ function withNoteHint(field, entryValue, noteKey)
     const notes = entryValue?.[noteKey];
     const hasNotes = notes !== null && typeof notes === OBJECT_TYPE;
     const note = hasNotes
-        ? notes[field.path]
+        ? noteForPath(notes, field.path)
         : undefined;
     if (field.hint || !note)
     {
@@ -318,6 +335,7 @@ export class ContentSection
             kit: this.kit,
             problems: this.ScopeOf(this.selected),
             slots: this.slots,
+            setStatus: (text, isError) => this.setStatus?.(text, isError),
         };
     }
 
@@ -376,7 +394,7 @@ export class ContentSection
 
     JsonToggle()
     {
-        const checkbox = El('input', {
+        const checkbox = CreateElement('input', {
             attributes: { type: CHECKBOX_TYPE },
             on: {
                 change: () =>
@@ -388,25 +406,102 @@ export class ContentSection
         });
         checkbox.checked = this.showJson;
         const { jsonToggle, jsonToggleTitle } = this.ui.text;
-        return El('label', { className: this.classes.jsonToggle, title: jsonToggleTitle }, [
-            checkbox,
-            jsonToggle,
-        ]);
+        return CreateElement(
+            'label',
+            {
+                className: this.classes.jsonToggle,
+                title: jsonToggleTitle,
+            },
+            [
+                checkbox,
+                jsonToggle,
+            ],
+        );
+    }
+
+    LoadJsonButton(entry)
+    {
+        const {
+            loadJson,
+            loadJsonTitle,
+            loadedJson,
+            loadJsonError,
+        } = this.ui.text;
+        const fileInput = CreateElement('input', {
+            attributes: {
+                type: FILE_INPUT_TYPE,
+                accept: JSON_ACCEPT,
+                hidden: '',
+            },
+            on: {
+                change: async () =>
+                {
+                    const file = fileInput.files?.[0];
+                    fileInput.value = '';
+                    if (!file)
+                    {
+                        return;
+                    }
+                    try
+                    {
+                        const parsed = JSON.parse(await file.text());
+                        this.ApplyJson(parsed);
+                        this.RenderForm();
+                        this.setStatus?.(FillTemplate(loadedJson, {
+                            file: file.name,
+                            name: entry.Label(),
+                        }));
+                    }
+                    catch (error)
+                    {
+                        this.setStatus?.(
+                            FillTemplate(loadJsonError, { error: error.message }),
+                            true,
+                        );
+                    }
+                },
+            },
+        });
+        const loadButton = Button(
+            loadJson,
+            this.classes.loadJson,
+            () => fileInput.click(),
+            loadJsonTitle,
+        );
+        return CreateElement(
+            'span',
+            {},
+            [
+                loadButton,
+                fileInput,
+            ],
+        );
     }
 
     FormHead(entry)
     {
         this.limitsHost = this.config.cardLimits
-            ? El('div', { className: this.classes.limitsHost })
+            ? CreateElement('div', { className: this.classes.limitsHost })
             : null;
-        return El('div', { className: this.classes.formHead }, [
-            El('span', { className: this.classes.formTitle, text: entry.Label() }),
-            El('span', { className: this.classes.formKey, text: entry.key }),
-            ...this.templates.HeadLines(entry),
-            this.limitsHost,
-            this.JsonToggle(),
-            this.DeleteButton(entry),
-        ]);
+        return CreateElement(
+            'div',
+            { className: this.classes.formHead },
+            [
+                CreateElement('span', {
+                    className: this.classes.formTitle,
+                    text: entry.Label(),
+                }),
+                CreateElement('span', {
+                    className: this.classes.formKey,
+                    text: entry.key,
+                }),
+                ...this.templates.HeadLines(entry),
+                this.limitsHost,
+                this.LoadJsonButton(entry),
+                this.JsonToggle(),
+                this.DeleteButton(entry),
+            ],
+        );
     }
 
     FormFields(entry)
@@ -461,7 +556,11 @@ export class ContentSection
         this.formScope = this.ScopeOf(entry);
         this.formScope.ResetFields();
         this.slots = new ProblemSlots(this.kit);
-        this.formBody = El('div', { className: this.classes.formBody }, this.FormFields(entry));
+        this.formBody = CreateElement(
+            'div',
+            { className: this.classes.formBody },
+            this.FormFields(entry),
+        );
         const parts = [
             this.FormHead(entry),
             this.formBody,

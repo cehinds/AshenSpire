@@ -36,7 +36,12 @@ import { projectCombatIntent as projectIntentUncached } from '../models/CombatIn
 import { flushDeferredIntentClears } from '../models/CombatIntentProjectionModel.js';
 import { ProjectPlannedFollowUpDamage } from '../models/CombatIntentProjectionModel.js';
 import { combatIntentPresentation, SameStanceNumbers } from '../models/CombatIntentModel.js';
-import { createFollowMemo, CreateFollowUpReduction, PromoteFollowUpRow } from '../models/IntentFollowUpModel.js';
+import {
+  createFollowMemo,
+  CreateFollowUpReduction,
+  PlannedFollowUpLooks,
+  PromoteFollowUpRow,
+} from '../models/IntentFollowUpModel.js';
 import { SnapshotIntentShift, AnimateIntentShift } from '../components/intentShift.js';
 import { stackedEnemyReactionIntent } from '../models/ReactionIncomingModel.js';
 import { formationOccupancy } from '../../model/formationOccupancy.js';
@@ -97,6 +102,7 @@ import { combatToolsModel, COMBAT_LOG_DEFAULT_SIZE } from '../models/CombatTools
 import { mountCombatTools, closeCombatFullLog } from '../components/combatTools.js';
 import { createReactionNote, latestReactionNote } from '../components/reactionNote.js';
 import { projectEnemyKnowledge } from '../../model/enemyKnowledgeView.js';
+import { WithPredictionWords } from '../models/PredictionLookModel.js';
 import { knowledgePredictionModel } from '../../engine/enemyKnowledge.js';
 import { openCardChoiceModal } from '../components/cardChoiceModal.js';
 import { AutoCardChoice } from '../../model/cardChoices.js';
@@ -1268,7 +1274,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
       role: 'enemy',
       deckInspection,
       ...(learning ? { learning, perception: combat.skills?.perception?.level || 0,
-        prediction: knowledgePredictionModel(combat, entity),
+        prediction: WithPredictionWords(knowledgePredictionModel(combat, entity), registries),
         onPredict: (actionSerial, maneuver) => {
           dispatch(combat, { type: 'predictIntent', enemyInstanceId: entity.id, actionSerial, maneuver });
           return { accepted: true, prediction: maneuver };
@@ -2510,7 +2516,14 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     if (!multiActionOn(combat)) return null;
     const intent = previewMemo.memo(`intent:${enemy.id}`, () => previewIntent(combat, enemy.id));
     const actions = previewMemo.memo(`plan:${enemy.id}`, () => enemyPlanActions(combat, enemy));
-    const symbols = followUpSymbols(actions, perceptionLevel(combat), readStage(intent));
+    const symbols = PlannedFollowUpLooks(
+      followUpSymbols(actions, perceptionLevel(combat), readStage(intent)),
+      {
+        combat,
+        enemy,
+        actions,
+      },
+    );
     if (!symbols.some(symbol => symbol.kind === 'action')) return symbols;
     // Owner, 2026-11-14: follow-ups of the head's own stance show their own number too (the HP each costs after the ones before it).
     const head = combatIntentPresentation(projectCombatIntent(combat, enemy.id)).parts[0];

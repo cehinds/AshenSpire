@@ -14,6 +14,7 @@ import { ValidateScoringConfig } from '../../../src/model/activeScoring.js';
 import { RefreshRestoredNaming } from '../weightsStaging.js';
 import { StudioText } from '../studioText.js';
 import { RestoreWeightSettings } from './weightSettingsState.js';
+import { RestoreSectionOrder } from './sectionOrder.js';
 
 const RULE_CATEGORY = 'rule';
 const NOTE_PREFIX = '$';
@@ -142,6 +143,7 @@ async function applyDraft(draft)
     state.recentFeatures = Array.isArray(draft.recentFeatures)
         ? draft.recentFeatures
         : [];
+    RestoreSectionOrder(draft.sectionOrder);
     restoreLists(draft, draftArtLayers);
     StudioUi.cardTemplatesUi.restoreDraft(draft.templates);
     restoreItems(draft);
@@ -188,7 +190,9 @@ export async function RestoreDraft()
 {
     try
     {
-        const draft = JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY) || 'null');
+        // A saved project whose draft could not be stored restores from memory.
+        const draft = StudioUi.handoffDraft
+            ?? JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY) || 'null');
         if (!draft?.scoring || !isValidScoring(draft.scoring))
         {
             return false;

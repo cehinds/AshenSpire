@@ -47,12 +47,25 @@ function element(tag, className)
     return node;
 }
 
+// The column titles once, on the heading line; CSS hides them while the group is folded.
+function columnTitles()
+{
+    const titles = element(cardConfig.titlesElement, cardConfig.titlesClassName);
+    for (const column of cardConfig.columns)
+    {
+        const cell = element(cardConfig.titleCellElement, column.className);
+        cell.textContent = StudioText(column.textKey);
+        titles.append(cell);
+    }
+    return titles;
+}
+
 function cardSummary(title)
 {
     const summary = element(cardConfig.summaryElement, cardConfig.summaryClassName);
     const heading = element(cardConfig.headingElement);
     heading.textContent = title;
-    summary.append(heading);
+    summary.append(heading, columnTitles());
     return summary;
 }
 

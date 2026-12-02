@@ -11,6 +11,7 @@ import {
     WithScoring,
 } from './weightStaging.js';
 import { RenderNamingLimitGroup } from './namingLimitGroup.js';
+import { RenderNamingPoolsGroup } from './namingPoolsGroup.js';
 import {
     AllWeightsFilter,
     FillCategoryFilter,
@@ -19,6 +20,7 @@ import {
     ShownWeightEntries,
 } from './weightCategoryCards.js';
 import { RefreshWeightBulkMenu } from './weightBulkMenu.js';
+import { RenderAddWeightRow } from './weightUsageUi.js';
 import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
 
@@ -130,6 +132,11 @@ export function RenderWeights({ shifts = true } = {})
     if (categoryFilter === AllWeightsFilter || categoryFilter === NamingFilter)
     {
         RenderNamingLimitGroup(container, query);
+        RenderNamingPoolsGroup(container, query);
+    }
+    if (categoryFilter === AllWeightsFilter)
+    {
+        RenderAddWeightRow(container);
     }
     renderDescriptionGaps();
     UpdateWeightsToolbar();
