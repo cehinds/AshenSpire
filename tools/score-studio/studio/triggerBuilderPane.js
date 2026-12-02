@@ -28,6 +28,13 @@ function text(value)
     return node;
 }
 
+function block(className)
+{
+    const node = document.createElement(codes.div);
+    node.className = className;
+    return node;
+}
+
 function choiceOptions(catalog, event)
 {
     const options = [
@@ -299,16 +306,18 @@ function draw()
     {
         return;
     }
-    const form = document.createElement(codes.div);
-    form.className = config.classes.form;
+    const form = block(config.classes.form);
+    const choices = block(config.classes.selectors);
     if (!session.owner)
     {
-        ownerChooser(form);
+        ownerChooser(choices);
+        form.append(choices);
         session.host.replaceChildren(form);
         RefreshComponentActions();
         return;
     }
-    selectors(form);
+    selectors(choices);
+    form.append(choices);
     if (readOnlyPhase())
     {
         form.append(text(words.readOnlyPhase));
@@ -328,18 +337,22 @@ function draw()
     {
         form.append(text(problems.join(codes.space)));
     }
-    gates(form);
+    const limits = block(config.classes.gates);
+    gates(limits);
+    form.append(limits);
     effects(form);
     const button = TriggerButton(session.saving ? words.saving : words.save, () => save());
     button.disabled = session.saving === true || readOnlyPhase();
-    form.append(button, TriggerButton(words.reload, reloadCurrent));
+    const actions = block(config.classes.actions);
+    actions.append(button, TriggerButton(words.reload, reloadCurrent));
     if (session.draft.index < session.owner.rules.length && !readOnlyPhase())
     {
         const label = session.owner.kind === codes.card ? words.clear : words.delete;
         const remove = TriggerButton(label, () => save(true));
         remove.disabled = session.saving === true;
-        form.append(remove);
+        actions.append(remove);
     }
+    form.append(actions);
     session.host.replaceChildren(form);
     RefreshComponentActions();
 }

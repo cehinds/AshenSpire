@@ -10,6 +10,7 @@ import {
     ReactionProblems,
     MoveReactionEffect,
     ReactionSelectionIndex,
+    ReactionDropIndex,
 } from '../tools/score-studio/studio/triggerBuilderModel.js';
 import { CardReactionOwners } from '../tools/score-studio/studio/triggerCardOwners.js';
 
@@ -121,6 +122,25 @@ test('reload retains stable reaction selection across reorder and never selects 
     assert.equal(ReactionSelectionIndex(owner, 0, 'first'), 1);
     assert.equal(ReactionSelectionIndex(owner, 1, 'deleted'), owner.rules.length);
     assert.equal(ReactionSelectionIndex(owner, 0), 0);
+});
+
+test('effect drag accepts only the active row in the same rendered list', () =>
+{
+    const scope = { listId: 4, kind: 'gameplay', activeIndex: 1, length: 3 };
+    const payload = { listId: 4, kind: 'gameplay', index: 1 };
+    assert.equal(ReactionDropIndex(JSON.stringify(payload), scope), 1);
+    for (const text of [
+        '', '1', '{}', 'null', 'not-json',
+        JSON.stringify({ ...payload, listId: 5 }),
+        JSON.stringify({ ...payload, kind: 'visual' }),
+        JSON.stringify({ ...payload, index: 0 }),
+        JSON.stringify({ ...payload, index: 3 }),
+        JSON.stringify({ ...payload, index: 0.5 }),
+    ])
+    {
+        assert.equal(ReactionDropIndex(text, scope), null, text);
+    }
+    assert.equal(ReactionDropIndex(JSON.stringify(payload), { ...scope, activeIndex: null }), null);
 });
 
 test('card lifecycle save uses direct effects and preserves the other lifecycle and unknown data', async () =>

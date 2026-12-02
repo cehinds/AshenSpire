@@ -15,10 +15,17 @@
     "error": "error"
   },
   "classes": {
-    "form": "design-component-form",
+    "form": "trigger-builder-form",
     "row": "design-component-actions",
     "field": "design-component-field",
-    "note": "ce-hint"
+    "note": "ce-hint",
+    "effectRow": "trigger-builder-row",
+    "rowFields": "trigger-builder-row-fields",
+    "actions": "trigger-builder-actions",
+    "gates": "trigger-builder-gates",
+    "selectors": "trigger-builder-selectors",
+    "drag": "trigger-builder-drag",
+    "list": "trigger-builder-list"
   },
   "text": {
     "title": "Triggers",
@@ -74,7 +81,8 @@
     "cardHint": "For reactions to another source, choose a relic or status owner.",
     "clear": "Clear lifecycle effects",
     "readOnlyPhase": "This existing phase is read-only here. Choose New reaction.",
-    "removed": "Reaction removed and runtime rebuilt."
+    "removed": "Reaction removed and runtime rebuilt.",
+    "drag": "Drag to reorder"
   },
   "defaults": {
     "on": "playerTurnStart",
@@ -253,7 +261,11 @@
     "unknownIndex": "Unknown reaction index.",
     "hiddenAncestor": "[hidden]",
     "card": "card",
-    "stance": "stance"
+    "stance": "stance",
+    "dragend": "dragend",
+    "move": "move",
+    "visualList": "visual",
+    "gameplayList": "gameplay"
   },
   "ownerSourceEvents": [
     "cardPlayed",
@@ -288,5 +300,12 @@
     "relicTriggered": "Relic activates",
     "ownerTurnStart": "Owner's turn starts",
     "ownerTurnEnd": "Owner's turn ends"
+  },
+  "icons": {
+    "up": "\u2191",
+    "down": "\u2193",
+    "duplicate": "\u29c9",
+    "remove": "\u00d7",
+    "drag": "\u283f"
   }
 }

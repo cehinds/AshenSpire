@@ -70,6 +70,26 @@ export function MoveReactionEffect(effects, from, to)
     return copy;
 }
 
+export function ReactionDropIndex(text, scope)
+{
+    try
+    {
+        const payload = JSON.parse(text);
+        const index = payload?.index;
+        if (payload?.listId !== scope.listId || payload.kind !== scope.kind
+            || index !== scope.activeIndex || !Number.isInteger(index)
+            || index < 0 || index >= scope.length)
+        {
+            return null;
+        }
+        return index;
+    }
+    catch
+    {
+        return null;
+    }
+}
+
 export function ReactionProblems(owner, trigger, source, references)
 {
     const problems = [];

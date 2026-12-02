@@ -1,10 +1,11 @@
 import config from './triggerBuilder.json' with { type: 'json' };
 import { ComponentField, ComponentSelect } from './designComponentFields.js';
 import { CombatVisualKinds, CombatVisualEvents } from '../../../src/model/combatVisualBindings.js';
-import { MoveReactionEffect } from './triggerBuilderModel.js';
+import { MoveReactionEffect, ReactionDropIndex } from './triggerBuilderModel.js';
 
 const words = config.text;
 const codes = config.codes;
+let listSerial = 0;
 
 export function TriggerButton(text, callback)
 {
@@ -34,34 +35,61 @@ export function TriggerNumber(label, value, change)
     return ComponentField(label, input);
 }
 
-function listActions(row, entries, index, change)
+function listActions(row, entries, index, change, scope)
 {
+    const actionsHost = document.createElement(codes.div);
+    actionsHost.className = config.classes.actions;
     const actions = [
-        [words.up, () => change(MoveReactionEffect(entries, index, index - 1))],
-        [words.down, () => change(MoveReactionEffect(entries, index, index + 1))],
-        [words.duplicate, () => change(entries.toSpliced(index + 1, 0,
+        [config.icons.up, words.up, () => change(MoveReactionEffect(entries, index, index - 1))],
+        [config.icons.down, words.down, () => change(MoveReactionEffect(entries, index, index + 1))],
+        [config.icons.duplicate, words.duplicate, () => change(entries.toSpliced(index + 1, 0,
             structuredClone(entries[index])))],
-        [words.remove, () => change(entries.filter((entry, at) => at !== index))],
+        [config.icons.remove, words.remove, () => change(entries.filter((entry, at) => at !== index))],
     ];
-    for (const [label, callback] of actions)
+    for (const [icon, label, callback] of actions)
     {
-        row.append(TriggerButton(label, callback));
+        const button = TriggerButton(icon, callback);
+        button.title = label;
+        button.setAttribute(codes.ariaLabel, label);
+        actionsHost.append(button);
     }
-    row.draggable = true;
-    row.addEventListener(codes.dragstart, (event) =>
-    {
-        event.dataTransfer.setData(codes.dragData, String(index));
-    });
+    addDragHandle(actionsHost, index, scope);
+    row.append(actionsHost);
     row.addEventListener(codes.dragover, (event) => event.preventDefault());
     row.addEventListener(codes.drop, (event) =>
     {
         event.preventDefault();
-        const from = Number(event.dataTransfer.getData(codes.dragData));
-        if (Number.isInteger(from))
+        const from = ReactionDropIndex(event.dataTransfer.getData(codes.dragData), scope);
+        scope.activeIndex = null;
+        if (from !== null)
         {
             change(MoveReactionEffect(entries, from, index));
         }
     });
+}
+
+function addDragHandle(host, index, scope)
+{
+    const handle = TriggerButton(config.icons.drag, () => {});
+    handle.className = config.classes.drag;
+    handle.title = words.drag;
+    handle.setAttribute(codes.ariaLabel, words.drag);
+    handle.draggable = true;
+    handle.addEventListener(codes.dragstart, (event) =>
+    {
+        scope.activeIndex = index;
+        event.dataTransfer.effectAllowed = codes.move;
+        event.dataTransfer.setData(codes.dragData, JSON.stringify({
+            listId: scope.listId,
+            kind: scope.kind,
+            index,
+        }));
+    });
+    handle.addEventListener(codes.dragend, () =>
+    {
+        scope.activeIndex = null;
+    });
+    host.append(handle);
 }
 
 function effectControls(row, effect, update, references)
@@ -118,23 +146,33 @@ function visualControls(row, visual, update, event)
 export function TriggerRows(entries, change, { visual = false, event, references } = {})
 {
     const list = document.createElement(codes.div);
+    list.className = config.classes.list;
+    const scope = {
+        listId: ++listSerial,
+        kind: visual ? codes.visualList : codes.gameplayList,
+        activeIndex: null,
+        length: entries.length,
+    };
     entries.forEach((entry, index) =>
     {
         const row = document.createElement(codes.div);
-        row.className = config.classes.form;
+        row.className = config.classes.effectRow;
+        const fields = document.createElement(codes.div);
+        fields.className = config.classes.rowFields;
         const update = (value) => change(entries.map((existing, at) =>
         {
             return at === index ? value : existing;
         }));
         if (visual)
         {
-            visualControls(row, entry, update, event);
+            visualControls(fields, entry, update, event);
         }
         else
         {
-            effectControls(row, entry, update, references);
+            effectControls(fields, entry, update, references);
         }
-        listActions(row, entries, index, change);
+        row.append(fields);
+        listActions(row, entries, index, change, scope);
         list.append(row);
     });
     const prototype = visual ? config.defaults.visual : config.defaults.effect;
