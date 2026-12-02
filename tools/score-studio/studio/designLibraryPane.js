@@ -1,6 +1,7 @@
+import { RegisterComponentActions, RefreshComponentActions } from './componentActions.js';
 import { CardArtCutout } from '../../../src/ui/cardStatusSymbols.js';
 import { assetUrl } from '../../../src/ui/assetmap.js';
-import { DesignDragPayload } from './designDrag.js';
+import { DesignDragPayload, WireDesignPointerDrag } from './designDrag.js';
 import canvasConfig from './designCanvas.json' with { type: 'json' };
 import apiConfig from '../contentEditor/contentApi.json' with { type: 'json' };
 import uiConfig from '../contentEditor/contentEditorUi.json' with { type: 'json' };
@@ -185,6 +186,7 @@ function update(session)
     session.message.textContent = problem || session.receipt || (changed ? words.pending : '');
     remember(session);
     stage(session);
+    RefreshComponentActions();
     if (session.drag?.isConnected)
     {
         const next = dragSource(session);
@@ -291,6 +293,7 @@ function dragSource(session)
     const name = document.createElement(canvasConfig.tokens.span);
     name.textContent = draft.value[config.kinds[kind].titleKey] || draft.id;
     source.append(name);
+    WireDesignPointerDrag(source, () => ({ kind, id: draft.originalId }));
     source.addEventListener(canvasConfig.tokens.dragstart, event =>
     {
         if (!draft.originalId || JSON.stringify(draft.value) !== JSON.stringify(draft.original))
@@ -390,3 +393,19 @@ export function OpenDesignLibraryAction(command)
         return save(session);
     }
 }
+
+RegisterComponentActions(config.classes.host, () =>
+{
+    const session = activeSession;
+    if (!session?.host.isConnected || session.host.closest(config.hiddenSelector))
+    {
+        return null;
+    }
+    return {
+        label: config.kinds[session.kind].label,
+        new: { enabled: !session.busy, run: () => choose(session, null, config.commands.new) },
+        save: { enabled: !session.busy && !session.save.disabled, run: () => save(session) },
+        saveAs: { enabled: !session.busy,
+            run: () => choose(session, session.key, config.commands.copy) },
+    };
+});

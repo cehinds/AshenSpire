@@ -142,6 +142,10 @@ export function WireDesignCanvas(addLayer)
             event.preventDefault();
         }
     });
+    document.addEventListener(ui.pointerDropEvent, event =>
+    {
+        applyDroppedComponent(event.detail, addLayer);
+    });
     document.addEventListener(ui.tokens.drop, event =>
     {
         if (!event.target.closest?.(ui.tokens.separator + ui.preview))
@@ -154,23 +158,28 @@ export function WireDesignCanvas(addLayer)
             return;
         }
         event.preventDefault();
-        const applied = ApplyDesignDrop(payload, {
-            art: id => addLayer(id),
-            trim: id =>
-            {
-                if (!SelectedCardDef() || !Object.hasOwn(CardTrimCatalog(studioRegistries), id))
-                {
-                    return false;
-                }
-                ApplyDesignTrim(id);
-                return true;
-            },
-        });
-        const message = applied
-            ? payload.kind === ui.dragKinds.trim ? ui.dropTrimSuccess : ui.dropArtSuccess
-            : ui.dropFailed;
-        Toast(message, applied ? ui.outcomes.success : ui.outcomes.error);
+        applyDroppedComponent(payload, addLayer);
     });
+}
+
+function applyDroppedComponent(payload, addLayer)
+{
+    const applied = ApplyDesignDrop(payload, {
+        art: id => addLayer(id),
+        trim: id =>
+        {
+            if (!SelectedCardDef() || !Object.hasOwn(CardTrimCatalog(studioRegistries), id))
+            {
+                return false;
+            }
+            ApplyDesignTrim(id);
+            return true;
+        },
+    });
+    const message = applied
+        ? payload.kind === ui.dragKinds.trim ? ui.dropTrimSuccess : ui.dropArtSuccess
+        : ui.dropFailed;
+    Toast(message, applied ? ui.outcomes.success : ui.outcomes.error);
 }
 
 function pointerAngle(event, bounds)

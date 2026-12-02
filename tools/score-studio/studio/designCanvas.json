@@ -152,5 +152,7 @@
   "dragTrim": "Drag trim onto the card to apply it.",
   "dropArtSuccess": "Artwork added. Save the card to keep it.",
   "dropTrimSuccess": "Trim applied. Save the card to keep it.",
-  "dropFailed": "Could not apply that component to this card."
+  "dropFailed": "Could not apply that component to this card.",
+  "pointerDropEvent": "studio-design-pointer-drop",
+  "dragThreshold": 4
 }

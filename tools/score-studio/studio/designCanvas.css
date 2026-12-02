@@ -45,3 +45,4 @@ body.studio-body .design-library-drag-source { display:flex;align-items:center;g
 body.studio-body .design-library-drag-source img { width:48px;height:48px;object-fit:contain; }
 body.studio-body .design-library-drag-source[draggable="false"] { cursor:not-allowed;opacity:.65; }
 body.studio-body .design-library-trim-sample { box-sizing:border-box;width:36px;height:48px;border:4px double;border-radius:7px;flex:none; }
+body.studio-body .design-library-drag-source { touch-action: none; user-select: none; }
