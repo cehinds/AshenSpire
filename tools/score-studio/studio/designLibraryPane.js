@@ -37,6 +37,7 @@ function action(label, callback)
 {
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = config.classes.action;
     button.textContent = label;
     button.addEventListener('click', callback);
     return button;
@@ -133,6 +134,7 @@ function entriesForSearch(session, id)
 function idField(session)
 {
     const input = document.createElement('input');
+    input.type = config.inputTypes.text;
     input.value = session.draft.id;
     input.readOnly = Boolean(session.draft.originalId);
     input.setAttribute('aria-label', words.id);

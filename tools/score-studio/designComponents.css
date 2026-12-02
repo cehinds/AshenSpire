@@ -72,8 +72,8 @@
 
 .design-component-field {
     display: grid;
-    grid-template-columns: minmax(5rem, .7fr) minmax(7rem, 1.3fr);
-    gap: .35rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .15rem;
     align-items: center;
 }
 
@@ -102,4 +102,21 @@
     .design-component-field {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+body.studio-body .design-component-field input[type="text"],
+body.studio-body .design-component-field input[type="number"] {
+    box-sizing: border-box;
+    min-height: var(--studio-control-h);
+    padding: 0 var(--studio-gap-2);
+    background: var(--st-bg);
+    color: var(--st-text);
+    border: 1px solid var(--st-border);
+    border-radius: var(--studio-radius);
+    font: inherit;
+}
+
+body.studio-body .design-component-field input:focus-visible {
+    outline: 2px solid var(--st-accent);
+    outline-offset: 1px;
 }

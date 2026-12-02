@@ -50,7 +50,8 @@
     "form": "design-component-form",
     "actions": "design-component-actions",
     "field": "design-component-field",
-    "message": "design-component-message"
+    "message": "design-component-message",
+    "action": "s-btn s-btn-sm"
   },
   "kinds": {
     "trim": {
@@ -180,5 +181,8 @@
   "indent": 2,
   "previewId": "inspector-card-preview",
   "scopeLabel": "Design scope",
-  "idAttribute": "id"
+  "idAttribute": "id",
+  "inputTypes": {
+    "text": "text"
+  }
 }

@@ -69,6 +69,7 @@ function finishField(field, current, change, balance)
 {
     const holder = document.createElement('span');
     const custom = document.createElement('input');
+    custom.type = config.inputTypes.text;
     custom.setAttribute('aria-label', config.text.customFilter);
     custom.value = current || '';
     custom.addEventListener('input', () => change(custom.value));
