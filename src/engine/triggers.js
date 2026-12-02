@@ -217,11 +217,17 @@ function scanTriggers(ctx, event, rangeCarrier = null) {
         for (const trig of rule.triggers || []) {
           const i = index++;
           if (trig.on !== event.type) continue;
-          schedule(`property:${pKey}:${sourceKey}:${i}`, trig, player, announce, {
-            kind: mounts[sourceKey].kind || 'property',
-            id: mounts[sourceKey].id ?? sourceKey,
-            propertyTag: rule.tag,
-          });
+          schedule(
+            `property:${pKey}:${sourceKey}:${i}`,
+            trig,
+            player,
+            announce,
+            {
+              kind: mounts[sourceKey].kind || 'property',
+              id: mounts[sourceKey].id ?? sourceKey,
+              propertyTag: rule.tag,
+            },
+          );
         }
       }
     }
@@ -312,11 +318,25 @@ function maybeFire(ctx, key, trigger, owner, event, origin = null, rangeCarrier 
   const actions=[];
   for (const [effectIndex,eff] of (trigger.do || []).entries()) {
     const inherited=RangeLineage.inheritedRangeAction(ctx,key,owner,event,eff,effectIndex,null,rangeCarrier);
-    actions.push({ effect: eff, source: owner, owner, target, ...(inherited ? {card:inherited.carrier} : {}), meta: { event, ...(inherited ? {rangeSiteBatches:inherited.batches} : {}), ...(origin ? { triggeredBy: {
-      ...origin,
-      ownerId: owner?.id ?? null,
-      ...(trigger.reactionId ? { reactionId: trigger.reactionId } : {}),
-    } } : {}) } });
+    const triggeredBy = origin
+      ? {
+        ...origin,
+        ownerId: owner?.id ?? null,
+        ...(trigger.reactionId ? { reactionId: trigger.reactionId } : {}),
+      }
+      : null;
+    actions.push({
+      effect: eff,
+      source: owner,
+      owner,
+      target,
+      ...(inherited ? { card: inherited.carrier } : {}),
+      meta: {
+        event,
+        ...(inherited ? { rangeSiteBatches: inherited.batches } : {}),
+        ...(triggeredBy ? { triggeredBy } : {}),
+      },
+    });
   }
   for(const action of RangeLineage.acceptIndependentTrigger(ctx,owner,actions,key))ctx.enqueue(action);
   return true;
@@ -368,15 +388,21 @@ function firePhase(ctx, enemy, phase, index, event) {
   if (phase.if && !evalPredicate(ctx, phase.if, { owner: enemy, target: ctx.player, event })) return;
   st.fires += 1;
   for (const eff of phase.do || []) {
-    ctx.enqueue({ effect: eff, source: enemy, owner: enemy, target: ctx.player, meta: {
-      event,
-      triggeredBy: {
-        kind: 'enemy',
-        id: enemy.enemyId,
-        ownerId: enemy.id,
-        ...(phase.reactionId ? { reactionId: phase.reactionId } : {}),
+    ctx.enqueue({
+      effect: eff,
+      source: enemy,
+      owner: enemy,
+      target: ctx.player,
+      meta: {
+        event,
+        triggeredBy: {
+          kind: 'enemy',
+          id: enemy.enemyId,
+          ownerId: enemy.id,
+          ...(phase.reactionId ? { reactionId: phase.reactionId } : {}),
+        },
       },
-    } });
+    });
   }
   for (const moveId of phase.unlockMoves || []) {
     if (!enemy.unlockedMoves.includes(moveId)) enemy.unlockedMoves.push(moveId);

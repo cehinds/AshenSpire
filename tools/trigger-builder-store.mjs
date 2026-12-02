@@ -143,7 +143,7 @@ function freshBundle(root)
 
 export async function ReadTriggerCatalog(root)
 {
-    const bundle = await freshBundle(root);
+    const { bundle, profileCore } = await freshBundle(root);
     const sources = {};
     const owners = [
         ...await relicOwners(root, sources, bundle),
@@ -151,7 +151,7 @@ export async function ReadTriggerCatalog(root)
         ...await enemyOwners(root, sources),
     ];
     const visuals = await source(root, config.paths.visuals, sources);
-    return { owners, sources, visuals, references: references(bundle), bundle };
+    return { owners, sources, visuals, references: references(bundle), bundle, profileCore };
 }
 
 function grammarProblems(trigger, bundle)
@@ -196,21 +196,28 @@ function visualCatalog(catalog, selected, draft)
     {
         return id ? catalog.visuals.filter((binding) => binding.reactionId !== id) : catalog.visuals;
     }
-    const bindings = catalog.visuals.filter((binding) => binding.reactionId !== id
-        || binding.origin.kind !== selected.kind || binding.origin.id !== selected.id);
+    const previous = catalog.visuals.find((binding) => binding.reactionId === id
+        && binding.origin.kind === selected.kind && binding.origin.id === selected.id
+        && (!binding.profileCore || binding.profileCore === catalog.profileCore));
+    const profileCore = previous ? previous.profileCore : catalog.profileCore;
+    const bindings = catalog.visuals.filter((binding) => binding !== previous);
     if (draft.visuals?.length)
     {
         bindings.push({
-            id: `${selected.kind}:${selected.id}:${selected.kind === 'relic'
+            ...previous,
+            id: previous?.id || `${selected.kind}:${selected.id}:${selected.kind === 'relic'
                 ? selected.pointer[0] : ''}:${id}`,
             reactionId: id,
+            ...(profileCore ? { profileCore } : {}),
             on: draft.visualEvent,
             origin: { kind: selected.kind, id: selected.id },
             visuals: draft.visuals,
             ...(selected.kind === 'relic' ? { propertyTag: selected.pointer[0] } : {}),
         });
     }
-    const problems = CombatVisualBindingProblems(bindings, catalog.bundle, [{
+    const relevant = bindings.filter((binding) => !binding.profileCore
+        || binding.profileCore === catalog.profileCore);
+    const problems = CombatVisualBindingProblems(relevant, catalog.bundle, [{
         kind: selected.kind,
         id: selected.id,
         reactionId: id,

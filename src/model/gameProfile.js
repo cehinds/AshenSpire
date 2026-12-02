@@ -26,6 +26,7 @@ import { ProjectEnemyContent } from './enemyProjection.js';
 import { ApplyEnemyHpOverrides } from './enemyHpOverride.js';
 import { CardTraditionTags, SpellTraditionsActive } from './spellTraditions.js';
 import { effectScales } from '../content/generated/effectScales.js';
+import { combatVisualBindings } from '../content/generated/combatVisualBindings.js';
 export { GameConfigError };
 const STAMINA_POOL = 'sp';
 const MANA_POOL = 'mp';
@@ -411,6 +412,14 @@ function projectGearSignatures(bundle, profile)
 export function applyGameProfileToContent(baseBundle, profileOrAuthor = 'default')
 {
     const profile = resolveGameProfile(profileOrAuthor), bundle = cloneLegacy(baseBundle);
+    const visualRows = [
+        ...combatVisualBindings.filter((binding) => binding.profileCore === profile.author.core),
+        ...(baseBundle.combatVisualBindings || []),
+    ];
+    bundle.combatVisualBindings = [...new Map(visualRows.filter((binding) =>
+    {
+        return !binding.profileCore || binding.profileCore === profile.author.core;
+    }).map((binding) => [binding.id, cloneLegacy(binding)])).values()];
     bundle.cards = (bundle.cards || []).map(def =>
         ProjectRetreatRuleFace(def, { gameProfile: profile })
     );

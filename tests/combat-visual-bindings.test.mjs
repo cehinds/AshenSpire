@@ -8,6 +8,7 @@ import {
 } from '../src/model/combatVisualBindings.js';
 import { createRegistries } from '../src/model/registries.js';
 import { contentBundle } from '../src/content/index.js';
+import { resolveGameProfile, applyGameProfileToContent } from '../src/model/gameProfile.js';
 import { decorateCombatEffects } from '../src/model/combatEffectEvents.js';
 
 const fixture = JSON.parse(await readFile(
@@ -104,4 +105,20 @@ test('per-reaction visuals remain distinct after hook reordering and use seat fa
     ]);
     bindings[0].reactionId = 'missing';
     assert.match(CombatVisualBindingProblems(bindings, bundle).join(' '), /reaction reference/);
+});
+
+test('profile projection preserves unscoped visuals and includes only the exact core scope', () =>
+{
+    const profile = resolveGameProfile();
+    const rows = [
+        { ...fixture.bindings[0], id: 'unscoped' },
+        { ...fixture.bindings[0], id: 'matching', profileCore: profile.author.core },
+        { ...fixture.bindings[0], id: 'other', profileCore: 'other.core@1.0.0' },
+    ];
+    const original = JSON.stringify(rows);
+    const projected = applyGameProfileToContent({ ...contentBundle, combatVisualBindings: rows });
+    assert.deepEqual(projected.combatVisualBindings.map((row) => row.id), ['unscoped', 'matching']);
+    assert.equal(JSON.stringify(rows), original);
+    assert.match(CombatVisualBindingProblems([rows[2]], fixture.bundle).join(' '),
+        /Unknown profile core reference/);
 });

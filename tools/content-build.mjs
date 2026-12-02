@@ -85,6 +85,7 @@ import {
     StudioRetiredCardsWarning,
 } from './score-studio/studioSaveFiles.js';
 import { FillTemplate } from '../src/model/textTemplate.js';
+import { CombatVisualBindingProblems } from '../src/model/combatVisualBindings.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'content', 'source');
@@ -500,6 +501,14 @@ function compileDir(srcDir, outDir, { write } = {})
         if (name === 'weapons')
         {
             checkWeaponRanges(data, file);
+        }
+        if (name === 'combatVisualBindings')
+        {
+            const problems = CombatVisualBindingProblems(data, {}, [], true);
+            if (problems.length)
+            {
+                bthrow(`${file}: ${problems.join(' ')}`);
+            }
         }
         if (name === 'spellTraditions')
         {

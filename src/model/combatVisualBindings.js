@@ -1,5 +1,6 @@
 import { COMBAT_EFFECT_ART } from '../content/combatEffectArt.js';
 import { EventOriginMatches, EventOriginReferenceExists } from './eventOrigin.js';
+import { gameProfileCatalog } from '../content/generated/gameProfiles.js';
 export { EventOriginMatches } from './eventOrigin.js';
 
 export const CombatVisualKinds = Object.freeze(Object.keys(COMBAT_EFFECT_ART));
@@ -13,7 +14,16 @@ export const CombatVisualEvents = Object.freeze({
     relicTriggered: [],
 });
 
-const BINDING_KEYS = new Set(['id', 'on', 'origin', 'visuals', 'status', 'reactionId', 'propertyTag']);
+const BINDING_KEYS = new Set([
+    'id',
+    'on',
+    'origin',
+    'visuals',
+    'status',
+    'reactionId',
+    'propertyTag',
+    'profileCore',
+]);
 const VISUAL_KEYS = new Set(['kind', 'recipient']);
 
 function originExists(origin, bundle)
@@ -23,6 +33,13 @@ function originExists(origin, bundle)
         return false;
     }
     return EventOriginReferenceExists(origin, bundle);
+}
+
+function originShape(origin)
+{
+    return origin && typeof origin.id === 'string' && origin.id.trim()
+        && ['card', 'move', 'relic', 'status', 'stance', 'enemy'].includes(origin.kind)
+        && Object.keys(origin).every((key) => ['kind', 'id'].includes(key));
 }
 
 function visualProblems(visual, recipients)
@@ -78,7 +95,7 @@ function reactionExists(binding, bundle, authored)
     });
 }
 
-export function CombatVisualBindingProblems(bindings, bundle, authored = [])
+export function CombatVisualBindingProblems(bindings, bundle, authored = [], shapeOnly = false)
 {
     if (!Array.isArray(bindings))
     {
@@ -101,11 +118,22 @@ export function CombatVisualBindingProblems(bindings, bundle, authored = [])
             problems.push(`${at}: Unknown fields, missing or duplicate binding ID.`);
         }
         ids.add(binding.id);
-        if (!recipients || !recipients.length || !originExists(binding.origin, bundle))
+        const scoped = binding.profileCore !== undefined;
+        if (scoped && !Object.hasOwn(gameProfileCatalog.bundles, binding.profileCore))
+        {
+            problems.push(`${at}: Unknown profile core reference.`);
+        }
+        if (!recipients || !recipients.length || !originShape(binding.origin)
+            || !shapeOnly && !originExists(binding.origin, bundle))
         {
             problems.push(`${at}: Unsupported event or unknown origin reference.`);
         }
-        if (!reactionExists(binding, bundle, authored))
+        if (binding.reactionId !== undefined
+            && (typeof binding.reactionId !== 'string' || !binding.reactionId.trim()))
+        {
+            problems.push(`${at}: Invalid reaction ID.`);
+        }
+        if (!shapeOnly && !reactionExists(binding, bundle, authored))
         {
             problems.push(`${at}: Unknown reaction reference.`);
         }
@@ -114,7 +142,8 @@ export function CombatVisualBindingProblems(bindings, bundle, authored = [])
             problems.push(`${at}: Choose at least one visual.`);
             continue;
         }
-        if (binding.status && !(bundle.statuses || []).some((row) => row.id === binding.status))
+        if (!shapeOnly && binding.status
+            && !(bundle.statuses || []).some((row) => row.id === binding.status))
         {
             problems.push(`${at}: Unknown status reference.`);
         }

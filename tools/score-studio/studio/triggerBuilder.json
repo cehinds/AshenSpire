@@ -30,7 +30,7 @@
     "gameplay": "Gameplay effects",
     "visuals": "Visual effects",
     "visualEvent": "Visual receipt",
-    "visualHint": "Visuals follow confirmed outcomes caused by this owner. They do not change gameplay.",
+    "visualHint": "Appearance only; gameplay stays the same.",
     "add": "Add",
     "remove": "Remove",
     "duplicate": "Duplicate",
@@ -53,7 +53,7 @@
     "canonical": "Saved in",
     "unsupported": "This rule uses settings outside the builder. Its existing data is preserved.",
     "enemySource": "Enemy phase events have no owner source filter; use Any event source.",
-    "externalHint": "External means another in-game card, move, relic, status or stance. Exact IDs use event provenance.",
+    "externalHint": "Source filters the event. Visuals follow confirmed outcomes.",
     "noVisualOwner": "This owner has no proven origin on outcome receipts; visual authoring is unavailable.",
     "noOwners": "No supported listener owners are available.",
     "noGameplay": "Add at least one gameplay effect.",
@@ -63,7 +63,11 @@
     "invalidSource": "Choose an existing source supported by this event.",
     "invalidEvent": "Choose a supported event for this owner.",
     "invalidVisualEvent": "Choose a confirmed outcome receipt produced by these effects.",
-    "delete": "Delete reaction"
+    "delete": "Delete reaction",
+    "chooseOwner": "Choose owner",
+    "sharedSingle": "Used only by this owner.",
+    "sharedCount": "owners share these gameplay effects.",
+    "ownerTitle": "Reactions for the selected owner."
   },
   "defaults": {
     "on": "playerTurnStart",
@@ -239,7 +243,8 @@
     "space": " ",
     "comma": ", ",
     "blank": "",
-    "unknownIndex": "Unknown reaction index."
+    "unknownIndex": "Unknown reaction index.",
+    "hiddenAncestor": "[hidden]"
   },
   "ownerSourceEvents": [
     "cardPlayed",

@@ -10,6 +10,7 @@ import {
     ReactionVisualEvents,
 } from './triggerBuilderModel.js';
 import { Toast } from './toast.js';
+import { RegisterComponentActions, RefreshComponentActions } from './componentActions.js';
 
 const words = config.text;
 const codes = config.codes;
@@ -86,7 +87,8 @@ function selectRule(index)
     const binding = session.catalog.visuals.find((row) =>
     {
         return row.reactionId && row.reactionId === trigger.reactionId
-            && row.origin.kind === selected.kind && row.origin.id === selected.id;
+            && row.origin.kind === selected.kind && row.origin.id === selected.id
+            && (!row.profileCore || row.profileCore === session.catalog.profileCore);
     });
     session.draft = {
         index,
@@ -102,7 +104,14 @@ function selectRule(index)
 function chooseOwner(key)
 {
     session.owner = session.catalog.owners.find((entry) => entry.key === key);
-    selectRule(session.owner.rules.length);
+    if (session.owner)
+    {
+        selectRule(session.owner.rules.length);
+    }
+    else
+    {
+        draw();
+    }
 }
 
 function preparedTrigger()
@@ -165,13 +174,23 @@ async function save(remove = false)
     }
 }
 
+function ownerChooser(form)
+{
+    const { owner, catalog } = session;
+    const choices = catalog.owners.map((entry) =>
+    {
+        return { id: entry.key, label: [entry.kind, entry.label].join(codes.separator) };
+    });
+    choices.unshift({ id: codes.blank, label: words.chooseOwner });
+    const chooser = TriggerChoice(words.owner, choices, owner?.key || codes.blank, chooseOwner);
+    chooser.title = owner ? owner.path : words.ownerTitle;
+    form.append(chooser);
+}
+
 function selectors(form)
 {
     const { owner, catalog, draft } = session;
-    form.append(TriggerChoice(words.owner, catalog.owners.map((entry) =>
-    {
-        return { id: entry.key, label: [entry.kind, entry.label].join(codes.separator) };
-    }), owner.key, chooseOwner));
+    ownerChooser(form);
     const options = owner.rules.map((rule, index) =>
     {
         return { id: String(index), label: [index + 1, rule.on].join(codes.separator) };
@@ -245,17 +264,27 @@ function effects(form)
 
 function draw()
 {
-    if (!session?.owner)
+    if (!session?.catalog)
     {
         return;
     }
     const form = document.createElement(codes.div);
     form.className = config.classes.form;
+    if (!session.owner)
+    {
+        ownerChooser(form);
+        session.host.replaceChildren(form);
+        RefreshComponentActions();
+        return;
+    }
     selectors(form);
-    form.append(text([words.canonical, session.owner.path].join(codes.space)));
     if (session.owner.sharing.length)
     {
-        form.append(text([words.shared, session.owner.sharing.join(codes.comma)].join(codes.space)));
+        const sharing = session.owner.sharing;
+        const note = text(sharing.length === 1 ? words.sharedSingle
+            : [sharing.length, words.sharedCount].join(codes.space));
+        note.title = sharing.join(codes.comma);
+        form.append(note);
     }
     form.append(text(words.externalHint));
     const problems = ReactionProblems(session.owner, preparedTrigger(),
@@ -276,6 +305,7 @@ function draw()
         form.append(remove);
     }
     session.host.replaceChildren(form);
+    RefreshComponentActions();
 }
 
 async function load(key, index)
@@ -288,13 +318,20 @@ async function load(key, index)
     }
     session.catalog = catalog;
     session.store = store;
-    session.owner = catalog.owners.find((entry) => entry.key === key) || catalog.owners[0];
-    if (!session.owner)
+    session.owner = catalog.owners.find((entry) => entry.key === key) || null;
+    if (!catalog.owners.length)
     {
         session.host.textContent = words.noOwners;
         return;
     }
-    selectRule(index ?? session.owner.rules.length);
+    if (session.owner)
+    {
+        selectRule(index ?? session.owner.rules.length);
+    }
+    else
+    {
+        draw();
+    }
 }
 
 export function TriggerBuilderHost()
@@ -321,3 +358,24 @@ export async function RenderTriggerBuilder(container = host)
         container.textContent = error.message;
     }
 }
+
+export function TriggerBuilderActions()
+{
+    const active = session?.host.isConnected
+        && !session.host.closest(codes.hiddenAncestor);
+    if (!active)
+    {
+        return null;
+    }
+    const enabled = Boolean(session.owner) && !session.saving;
+    return {
+        label: session.owner?.label || words.title,
+        new: {
+            enabled,
+            run: () => selectRule(session.owner.rules.length),
+        },
+        save: { enabled, run: () => save() },
+    };
+}
+
+RegisterComponentActions(config.paneView, TriggerBuilderActions);

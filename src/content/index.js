@@ -188,7 +188,7 @@ export const coreContentBundle = {
   nodeVariables,
   variableBindings,
   nodeEffects,
-  combatVisualBindings,
+  combatVisualBindings: combatVisualBindings.filter((binding) => !binding.profileCore),
   attributes,
   creationModes,
   // `retired` is composed HERE, from its own file, so that reverting
