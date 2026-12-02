@@ -5,7 +5,7 @@
 > and [`COMPONENT-MODEL-ARCHITECTURE.md`](./COMPONENT-MODEL-ARCHITECTURE.md).
 
 - Source branch: `dev`
-- Source commit: `8e7e4000b2099343cacc07fe4c9e76ad6c1d0887`
+- Source commit: `4f2d6877a10e8b79064670ec677082f8e6ea0812`
 - Boundary status: **PASS**
 
 ## Core architecture that this refresh must preserve
@@ -52,8 +52,8 @@
 
 ## File-shape summary
 
-Tracked files: **7748**.
-Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 56, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 24, `.js` 1586, `.json` 2862, `.md` 635, `.mjs` 2250, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 156, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 1.
+Tracked files: **7750**.
+Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 56, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 24, `.js` 1586, `.json` 2864, `.md` 635, `.mjs` 2250, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 156, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 1.
 
 This file is an inventory, not architecture authority. A refresh may update
 the counts, source commit, and observed signals, but it must not rewrite the
