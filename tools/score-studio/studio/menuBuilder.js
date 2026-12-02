@@ -483,6 +483,12 @@ export function SaveGameFiles()
     });
 }
 
+/** The card header writes only its selected card through the shared save controller. */
+export function SaveCurrentCard()
+{
+    return StudioUi.studioSaveUi?.saveCurrentCard();
+}
+
 /** File > Save and Ctrl+S: the open project's Save; refused until the project has opened. */
 export function SaveStudioFiles()
 {

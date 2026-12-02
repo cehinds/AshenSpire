@@ -1,0 +1,9 @@
+{
+  "cards": [
+    { "id": "custom.contextSelected", "name": "Selected original", "type": "skill" },
+    { "id": "custom.contextOther", "name": "Other original", "type": "skill" }
+  ],
+  "editedNames": ["Selected edit", "Other edit"],
+  "newCard": { "id": "custom.contextNew", "name": "New card", "type": "skill" },
+  "removedOther": "custom.pendingRemoval"
+}

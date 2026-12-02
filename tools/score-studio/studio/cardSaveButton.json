@@ -21,7 +21,7 @@
     "actions": [
       {
         "id": "saveMenu",
-        "glyph": "▾",
+        "glyph": "\u00e2\u2013\u00be",
         "kind": "menu",
         "menu": "save",
         "titleKey": "editorDock.cardSave.menuTip"
@@ -92,5 +92,12 @@
       ]
     }
   },
-  "menuHostTag": "span"
+  "menuHostTag": "span",
+  "messages": {
+    "saved": "Saved this card.",
+    "unchanged": "This card is already saved.",
+    "downloaded": "Exported this card. Import the file to apply it."
+  },
+  "success": "success",
+  "error": "error"
 }

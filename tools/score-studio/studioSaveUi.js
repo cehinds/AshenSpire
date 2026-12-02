@@ -1,3 +1,4 @@
+import cardSaveConfig from './studio/cardSaveButton.json' with { type: 'json' };
 // File > Save in the Studio: its saved files, the #draft-status pill, the draft and the Save.
 // Card changes go into the game's card file, so the game plays the cards the Studio shows.
 
@@ -16,6 +17,8 @@ import {
     StudioSaveFiles,
     StudioSaveFileNames,
     StudioPackCardsPath,
+    StudioSaveDocument,
+    IsStudioPackCardId,
     StableJson,
 } from './studioSaveFiles.js';
 import { StudioText } from './studioText.js';
@@ -314,6 +317,58 @@ class StudioSaveUi
         }
         this.#deps.writeDraftNow();
         return outcome;
+    }
+
+    /** Saves only the selected card delta through the existing Studio backend. */
+    async saveCurrentCard()
+    {
+        CommitFocusedField(this.#deps.isTextEntry);
+        const id = this.#deps.state.selectedCardId;
+        const present = this.#deps.state.cards.some(card => card.id === id);
+        if (!present || !IsStudioPackCardId(id))
+        {
+            return { result: StudioSaveResult.Unchanged };
+        }
+        const cards = this.#deps.packCardChanges().filter(card => card.id === id);
+        if (!cards.length)
+        {
+            return { result: StudioSaveResult.Unchanged };
+        }
+        const snapshot = this.#deps.snapshotPackCards();
+        const sent = { cards: snapshot.cards.filter(card => card.id === id), removedIds: [] };
+        const name = StudioSaveFileNames.Cards;
+        const document = StudioSaveDocument(
+            name,
+            { cards, removedCardIds: [] },
+            null,
+        );
+        const outcome = await this.#controller.save({ [name]: document });
+        if (savedResults.includes(outcome.result))
+        {
+            this.#markCurrentCardSaved(sent);
+            this.#deps.writeDraftNow();
+        }
+        const failed = [StudioSaveResult.Failed, StudioSaveResult.Stale].includes(outcome.result);
+        const message = failed
+            ? outcome.message
+            : cardSaveConfig.messages[outcome.result];
+        this.#deps.toast(message, failed ? cardSaveConfig.error : cardSaveConfig.success);
+        this.#deps.refreshDirtyStatus();
+        return outcome;
+    }
+
+    #markCurrentCardSaved(sent)
+    {
+        this.#deps.markPackCardsSaved(sent);
+        const name = StudioSaveFileNames.Cards;
+        this.#controller.acceptSavedSnapshot(name, {
+            revision: this.#controller.revision(),
+            document: StudioSaveDocument(
+                name,
+                { cards: [], removedCardIds: [] },
+                null,
+            ),
+        });
     }
 
     acceptArtLayerSnapshot(snapshot)

@@ -356,18 +356,21 @@ class StudioSaveController
         return describers[this.status()]();
     }
 
-    async save()
+    async save(files = null)
     {
         if (!this.#isLocalServer)
         {
-            return this.#downloadAll();
+            return this.#downloadAll(files);
         }
-        if (this.status() === StudioSaveStatus.Saved)
+        if (!files && this.status() === StudioSaveStatus.Saved)
         {
             return { result: StudioSaveResult.Unchanged };
         }
-        const submittedJson = currentJsonByName();
-        const reply = await this.#postAll();
+        const submittedJson = files
+            ? new Map(Object.entries(files).map(([name, document]) =>
+                [name, StableJson(StudioSaveData(name, document))]))
+            : currentJsonByName();
+        const reply = await this.#postAll(files);
         if (reply.status === httpConflict)
         {
             return refusedOutcome(StudioSaveResult.Stale, reply.json?.error);
@@ -493,19 +496,19 @@ class StudioSaveController
         };
     }
 
-    #downloadAll()
+    #downloadAll(files = null)
     {
         const savedAt = this.#now();
         this.#download(StudioSaveDownloadName, {
             kind: StudioSaveDownloadKind,
             formatVersion: StudioSaveFormatVersion,
             savedAt,
-            files: documentsToSave(savedAt),
+            files: files ?? documentsToSave(savedAt),
         });
         return { result: StudioSaveResult.Downloaded };
     }
 
-    async #postAll()
+    async #postAll(files = null)
     {
         try
         {
@@ -516,7 +519,7 @@ class StudioSaveController
                 },
                 body: JSON.stringify({
                     revision: this.#revision,
-                    files: documentsToSave(null),
+                    files: files ?? documentsToSave(null),
                 }),
             });
         }

@@ -1,5 +1,5 @@
 // The card editor's Save: lit while the selected card differs from the game's card file.
-// Edits still auto-save to the temp draft; this writes them, as File > Save does.
+// Edits still auto-save to the temp draft; this writes only the selected card.
 import { state, StudioUi } from './studioState.js';
 import { PackCardChanges } from './packCardSave.js';
 import { IsStudioPackCardId } from '../studioSaveFiles.js';

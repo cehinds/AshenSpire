@@ -183,3 +183,18 @@ Review also found scenario class selection being overwritten by an assigned deck
 class. Scenarios now pass an authoritative class option; ordinary Test deck keeps
 its existing class-following behavior. Legacy device imports validate the full
 portable shape and catch unavailable storage before mutating a project.
+
+Contextual card Save checkpoint: the card header now calls SaveCurrentCard,
+which submits only the selected card's delta to the existing Studio save
+controller and backend. It does not call project Save or Game rules export.
+Only that card's sent snapshot becomes saved; other edited cards, pending removals,
+art/deck/template/weight drafts and edits made during the request remain dirty.
+A removed or unsupported selection sends nothing. New custom cards use the same
+validated merge and build path. Online export contains only the selected card.
+
+Verification: contextual Save uses a throwaway repository and real backend merge;
+four cases cover isolation, new/deleted selection, online export and in-flight edits.
+Those plus controller/baseline tests passed 30/30; backend/pack suites passed 21/21.
+Root browser verification of the final header Save is still pending.
+The four workspace-export files produced by the earlier all-workspace Save remain
+untracked and preserved; this checkpoint does not stage, discard or overwrite them.

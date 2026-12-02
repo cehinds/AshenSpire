@@ -6,6 +6,8 @@ import {
     studioCardOverrides,
 } from './studioCore.js';
 import { Toast } from './toast.js';
+import { RenderTriggerBuilder, TriggerBuilderHost } from './triggerBuilderPane.js';
+import triggerConfig from './triggerBuilder.json' with { type: 'json' };
 import {
     PushHistory,
     RefreshDirtyStatus,
@@ -111,7 +113,7 @@ import {
     MountSaveMenu,
 } from './paneActionHandlers.js';
 import { ApplyWeightsFile, ReadWeightsFile } from './weightSettingsState.js';
-import { SaveStudioFiles } from './menuBuilder.js';
+import { SaveCurrentCard, SaveStudioFiles } from './menuBuilder.js';
 import {
     HeldBackCardCount,
     MarkPackCardsSaved,
@@ -135,6 +137,7 @@ const PaneView = Object.freeze({
     design: 'design',
     weights: 'weights',
     naming: NAMING_VIEW,
+    triggers: triggerConfig.paneView,
     decks: 'decks',
     icons: cardIconsViewConfig.paneViewId,
     rules: 'rules',
@@ -423,6 +426,10 @@ function renderPaneView(view)
     {
         ShowNamingWeights();
     }
+    else if (view === PaneView.triggers)
+    {
+        RenderTriggerBuilder();
+    }
     else if (view === PaneView.rules)
     {
         OpenGameRules();
@@ -469,6 +476,7 @@ function initEditorDock()
             decks: () => StudioUi.deckListPanelUi?.element,
             icons: () => StudioUi.cardIconsUi?.element,
             rules: document.getElementById(FieldId.contentTab),
+            triggers: TriggerBuilderHost,
             play: document.getElementById(PLAY_HOST_ID),
         },
         renderContextFields: RenderContextFields,
@@ -543,7 +551,7 @@ export function InitToolUis()
     StudioUi.importExportUi = new ImportExportUi({ projectUi: () => StudioUi.projectUi });
     StudioUi.publishUi = new PublishUi({ toast: Toast });
     initEditorDock();
-    StudioUi.cardSaveButtonUi = InitCardSaveButton({ save: SaveStudioFiles });
+    StudioUi.cardSaveButtonUi = InitCardSaveButton({ save: SaveCurrentCard });
     MountSaveMenu(StudioUi.cardSaveButtonUi?.menuHost);
     wireDeckButtons();
 }
