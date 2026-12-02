@@ -10,6 +10,7 @@ function button(label, action)
 {
     const control = document.createElement('button');
     control.type = 'button';
+    control.className = ui.classes.button;
     control.textContent = label;
     control.addEventListener('click', action);
     return control;
@@ -28,6 +29,7 @@ export function DesignTransformControls(card)
     host.className = ui.classes.transforms;
     const selection = LayerSelection(card);
     const select = document.createElement('select');
+    select.className = ui.classes.control;
     select.setAttribute('aria-label', ui.target);
     for (const [value, label] of Object.entries(ui.regions))
     {
@@ -50,22 +52,37 @@ export function DesignTransformControls(card)
         label.textContent = labelText;
         const input = document.createElement('input');
         input.type = 'number';
+        input.className = ui.classes.control;
         input.min = ui.limits[key][0];
         input.max = ui.limits[key][1];
         input.step = ui.step[key];
         input.value = values[key] ?? (key === 'scale' ? 1 : 0);
         input.disabled = selection.region === 'layer'
             && (!selection.active || IsLayerLocked(card.art?.layers, selection.active));
-        input.addEventListener('change', () =>
+        const commit = () =>
         {
-            if (input.checkValidity())
-            {
-                MutateSelectedCard(def => SaveTransform(def, selection,
-                    { ...values, [key]: input.valueAsNumber }), editOptions);
-            }
-            else
+            if (!input.checkValidity())
             {
                 input.reportValidity();
+                return;
+            }
+            const current = SelectedCardDef();
+            const target = { ...LayerSelection(current) };
+            const next = { ...transformFor(current, target), [key]: input.valueAsNumber };
+            if (transformFor(current, target)[key] === next[key])
+            {
+                return;
+            }
+            MutateSelectedCard(def => SaveTransform(def, target, next), editOptions);
+        };
+        input.addEventListener('change', commit);
+        input.addEventListener('blur', commit);
+        input.addEventListener('keydown', event =>
+        {
+            if (event.key === 'Enter')
+            {
+                event.preventDefault();
+                commit();
             }
         });
         label.append(input);

@@ -468,12 +468,12 @@ export function RenderDesignCardArtRows(list, def)
     const ids = rowLayerIds(def, sprites);
     list.append(LayerStackToolbar(def, ids.filter(id => id !== BACKGROUND_LAYER),
         moveLayer, () => RenderDesignCardArtRows(list, def), removeSelectedLayers));
-    list.append(DesignTransformControls(def));
     for (const layerId of ids)
     {
         const sprite = sprites.find((candidate) => candidate.id === layerId);
         list.append(layerRow(layerId, sprite, def));
     }
+    list.append(DesignTransformControls(def));
 }
 
 /** Layer slots that accept a library composition on the chosen card. */

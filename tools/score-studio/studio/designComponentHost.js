@@ -1,18 +1,8 @@
+import { SearchableChoice } from './kit/searchableChoice.js';
 import { ActiveDesignScope, BindDesignScope, SelectDesignScope } from './designScopes.js';
 import { ReleaseDesignRules, RenderDesignRules } from './designSharedRules.js';
 import { ClearDesignComponent } from './designComponentPreview.js';
 import config from './designComponents.json' with { type: 'json' };
-
-function tabButton(scope, label, current)
-{
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = label;
-    button.dataset.designScope = scope;
-    button.setAttribute('aria-pressed', String(scope === current));
-    button.addEventListener('click', () => SelectDesignScope(scope));
-    return button;
-}
 
 function panelShell(container, scope)
 {
@@ -21,10 +11,18 @@ function panelShell(container, scope)
     pane.dataset.designPane = scope;
     const menu = document.createElement('nav');
     menu.className = config.classes.tabs;
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', config.scopeLabel);
     for (const [id, label] of Object.entries(config.tabs))
     {
-        menu.append(tabButton(id, label, scope));
+        const option = document.createElement('option');
+        option.value = id;
+        option.textContent = label;
+        select.append(option);
     }
+    select.value = scope;
+    select.addEventListener('change', () => SelectDesignScope(select.value));
+    menu.append(SearchableChoice(select));
     const body = document.createElement('div');
     body.className = config.classes.content;
     pane.append(menu, body);

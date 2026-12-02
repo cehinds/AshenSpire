@@ -1,5 +1,8 @@
 {
-  "commands": { "new": "new", "save": "save" },
+  "commands": {
+    "new": "new",
+    "save": "save"
+  },
   "tabs": {
     "card": "This card",
     "library": "Library",
@@ -17,7 +20,7 @@
     "cancel": "Cancel",
     "saved": "Component saved.",
     "draftSaved": "Component saved to workspace draft.",
-    "loading": "Loading components…",
+    "loading": "Loading components\u2026",
     "invalidId": "Use letters, numbers, dots, underscores or hyphens for the ID.",
     "duplicate": "This ID already exists.",
     "nameRequired": "Enter a name.",
@@ -174,5 +177,6 @@
   },
   "idPattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
   "indent": 2,
-  "previewId": "inspector-card-preview"
+  "previewId": "inspector-card-preview",
+  "scopeLabel": "Design scope"
 }

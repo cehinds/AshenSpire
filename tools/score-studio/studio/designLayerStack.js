@@ -18,7 +18,7 @@ export function LayerStackSelection(row, card, id, order, mutate, redraw)
     });
     const lock = document.createElement('button');
     lock.type = 'button';
-    lock.className = ui.classes.lock;
+    lock.className = ui.classes.lock + ' ' + ui.classes.button;
     const locked = IsLayerLocked(card.art?.layers, id);
     lock.textContent = locked ? ui.unlock : ui.lock;
     lock.setAttribute('aria-pressed', String(locked));
@@ -30,6 +30,7 @@ export function LayerStackSelection(row, card, id, order, mutate, redraw)
 export function LayerStackToolbar(card, ids, move, redraw, remove)
 {
     const host = document.createElement('div');
+    host.className = ui.classes.toolbar;
     for (const [label, action] of [
         [ui.all, () =>
         {
@@ -45,6 +46,7 @@ export function LayerStackToolbar(card, ids, move, redraw, remove)
     {
         const control = document.createElement('button');
         control.type = 'button';
+        control.className = ui.classes.button;
         control.textContent = label;
         control.addEventListener('click', action);
         host.append(control);
