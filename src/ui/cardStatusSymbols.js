@@ -3,7 +3,7 @@ import { layeredCardArtCatalog as base } from '../content/layeredCardArt.generat
 import { reviewedCardArtCatalog as reviewed } from '../content/reviewedCardArt.generated.js';
 import { StatusTreatmentBlendModes, StatusTreatmentFilter } from './cardArtTreatmentCss.js';
 
-export { StatusTreatmentBlendModes } from './cardArtTreatmentCss.js';
+export { StatusTreatmentBlendModes };
 
 const objectSlot = /^(?:object|secondaryObject)(?:-|$)/;
 const statusAliases = {
