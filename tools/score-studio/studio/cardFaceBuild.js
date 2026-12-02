@@ -7,9 +7,11 @@ import { LiveCardIdFor } from './cardModel.js';
 import { upgradedDefinition } from '../../../src/model/cardUpgrade.js';
 import { state } from './studioState.js';
 import { FaceRulesText } from './faceRulesText.js';
+import { PreviewComponent } from './designComponentPreview.js';
 
 export const faceRegistries = {
     ...studioRegistries,
+    get balance() { return studioRegistries.balance; },
     get cardArtLayers() { return state.artLayers; },
 };
 
@@ -48,21 +50,24 @@ export function BuildCardFace(
     def,
     liveId,
     upgraded = false,
+    inspector = false,
 )
 {
+    const preview = PreviewComponent(
+        faceRegistries,
+        FaceDefinition(def, liveId, upgraded),
+        def.id,
+        inspector,
+    );
     const faceOptions = {
         inspection: false,
         level: CARD_FACE_LEVEL,
-        definition: FaceDefinition(
-            def,
-            liveId,
-            upgraded,
-        ),
+        definition: preview.definition,
         rules: CardOwnRulesFor(def),
         showArt: true,
     };
     return renderCard(
-        faceRegistries,
+        preview.registries,
         {
             cardId: liveId,
         },

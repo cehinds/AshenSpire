@@ -1,0 +1,105 @@
+.studio-panel:has(> #card-design-workbench:not([hidden])) > .art-layout {
+    display: none;
+}
+
+#card-design-workbench {
+    container-type: inline-size;
+}
+
+#card-design-workbench .art-target-switch {
+    display: none;
+}
+
+.design-component-pane {
+    padding: .6rem;
+}
+
+.design-component-content {
+    max-width: 52rem;
+}
+
+.design-component-content > .card-design-trim {
+    display: grid;
+    grid-template-columns: minmax(5rem, .45fr) minmax(8rem, 1fr);
+    align-items: center;
+    padding-block: .5rem;
+}
+
+.design-component-pane,
+.design-component-content,
+.design-component-form,
+.design-component-field {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.design-component-tabs,
+.design-component-actions {
+    display: flex;
+    gap: .3rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.design-component-tabs {
+    padding-bottom: .4rem;
+    border-bottom: 1px solid var(--line, #4c483e);
+}
+
+.design-component-tabs button,
+.design-component-actions button {
+    font: inherit;
+    padding: .26rem .44rem;
+    cursor: pointer;
+}
+
+.design-component-tabs button[aria-pressed="true"] {
+    color: var(--gold, #f5d58f);
+    border-color: currentColor;
+}
+
+.design-component-form,
+.design-component-form details[open] {
+    display: grid;
+    gap: .45rem;
+}
+
+.design-component-form {
+    margin: .45rem 0;
+    padding: 0;
+    border: 0;
+}
+
+.design-component-field {
+    display: grid;
+    grid-template-columns: minmax(5rem, .7fr) minmax(7rem, 1.3fr);
+    gap: .35rem;
+    align-items: center;
+}
+
+.design-component-field input,
+.design-component-field select,
+.design-component-field .studio-search-choice {
+    width: 100%;
+    min-width: 0;
+}
+
+.design-component-field input[hidden] {
+    display: none;
+}
+
+.design-component-form summary {
+    cursor: pointer;
+    padding-block: .2rem;
+}
+
+.design-component-message {
+    font-size: .9em;
+    overflow-wrap: anywhere;
+}
+
+@container (max-width: 310px) {
+    .design-component-field {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

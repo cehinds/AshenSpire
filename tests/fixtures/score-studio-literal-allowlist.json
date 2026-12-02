@@ -82,13 +82,13 @@
       "max": 2
     },
     "tools/score-studio/studio/artLayerEdits.js": {
-      "max": 15
+      "max": 12
     },
     "tools/score-studio/studio/artLayers.js": {
-      "max": 76
+      "max": 74
     },
     "tools/score-studio/studio/artTab.js": {
-      "max": 201
+      "max": 196
     },
     "tools/score-studio/studio/boot.js": {
       "max": 14
@@ -99,8 +99,14 @@
     "tools/score-studio/studio/cardAppearancesModel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/cardArtLibraryOptions.js": {
+      "max": 3
+    },
     "tools/score-studio/studio/cardArtRows.js": {
       "max": 6
+    },
+    "tools/score-studio/studio/cardArtRuleChoices.js": {
+      "max": 12
     },
     "tools/score-studio/studio/cardCommands.js": {
       "max": 9
@@ -112,7 +118,7 @@
       "max": 6
     },
     "tools/score-studio/studio/cardFace.js": {
-      "max": 41
+      "max": 22
     },
     "tools/score-studio/studio/cardFaceBuild.js": {
       "max": 1
@@ -165,6 +171,9 @@
     "tools/score-studio/studio/cardTextView.js": {
       "max": 0
     },
+    "tools/score-studio/studio/cardTrimPicker.js": {
+      "max": 9
+    },
     "tools/score-studio/studio/cardWeightRows.js": {
       "max": 38
     },
@@ -176,6 +185,30 @@
     },
     "tools/score-studio/studio/deckCardEdits.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/designCatalogStore.js": {
+      "max": 8
+    },
+    "tools/score-studio/studio/designComponentFields.js": {
+      "max": 31
+    },
+    "tools/score-studio/studio/designComponentHost.js": {
+      "max": 10
+    },
+    "tools/score-studio/studio/designComponentPreview.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/designLibraryPane.js": {
+      "max": 22
+    },
+    "tools/score-studio/studio/designScopes.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/designSharedRules.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/designWorkbench.js": {
+      "max": 6
     },
     "tools/score-studio/studio/draft.js": {
       "max": 2
@@ -236,6 +269,9 @@
     },
     "tools/score-studio/studio/kit/dom.js": {
       "max": 22
+    },
+    "tools/score-studio/studio/kit/searchableChoice.js": {
+      "max": 63
     },
     "tools/score-studio/studio/kit/studioConfig.js": {
       "max": 10
@@ -337,7 +373,7 @@
       "max": 9
     },
     "tools/score-studio/studio/studioState.js": {
-      "max": 19
+      "max": 7
     },
     "tools/score-studio/studio/studioUis.js": {
       "max": 19

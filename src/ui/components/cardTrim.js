@@ -1,5 +1,6 @@
 import { balance } from '../../content/balance.js';
 import { StatusTreatmentFilter } from '../cardArtTreatmentCss.js';
+import { ConfiguredCardArtRules, MatchingCardArtRules } from '../globalCardArtLayers.js';
 import { esc } from './tooltip.js';
 
 // Engravings follow the 360 × 540 illustrated frame. The upper-left corner is
@@ -49,13 +50,22 @@ export function CardTrimCatalog(registries)
 
 export function CardTrimFor(def, registries)
 {
-    const id = def?.art?.trim;
-    const catalog = CardTrimCatalog(registries);
-    if (!Object.hasOwn(catalog, id) || !Object.hasOwn(engravings, catalog[id]?.motif))
+    if (def?.art?.trim === null)
     {
         return null;
     }
-    return { ...catalog[id], id };
+    const catalog = CardTrimCatalog(registries);
+    const valid = id => Object.hasOwn(catalog, id) && Object.hasOwn(engravings, catalog[id]?.motif);
+    const manual = def?.art?.trim;
+    if (valid(manual))
+    {
+        return { ...catalog[manual], id: manual };
+    }
+    // Rules are in ascending priority and source order. A later equal-priority rule wins.
+    const rules = ConfiguredCardArtRules(registries);
+    const match = MatchingCardArtRules(def, rules)
+        .findLast(rule => rule.target === 'trim' && valid(rule.trimId));
+    return match ? { ...catalog[match.trimId], id: match.trimId } : null;
 }
 
 export function CardTrimFinish(trim)

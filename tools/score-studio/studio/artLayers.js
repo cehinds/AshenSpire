@@ -1,4 +1,5 @@
 // Card and item art layers: matching, the active list, one control edit and the rows by the card.
+import { RuleCoverage } from './cardArtRuleChoices.js';
 import { MatchingCardArtRules } from '../../../src/ui/globalCardArtLayers.js';
 import { GalleryKind } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
@@ -13,6 +14,7 @@ import { RenderArtPreviewOnly, RenderArtTab } from './artTab.js';
 import { StudioText } from '../studioText.js';
 import { CardTrimPicker } from './cardTrimPicker.js';
 import { RenderDesignCardArtRows } from './cardArtRows.js';
+import { RenderDesignWorkbench } from './designWorkbench.js';
 
 const ITEMS_TARGET = 'items';
 const DEFAULT_ENTITY_KINDS = Object.freeze([
@@ -132,11 +134,21 @@ export function ApplyArtLayerInput(
     }
     else if (control.dataset.lField)
     {
-        layer[control.dataset.lField] = control.value;
+        const field = control.dataset.lField;
+        if (!isItems && field === 'matchKind' && layer.matchKind !== control.value)
+        {
+            layer.matchValue = '';
+        }
+        layer[field] = control.value;
     }
     else if (control.dataset.lNum)
     {
         setLayerNumber(control, layer);
+    }
+    const coverage = !isItems && control.closest('.layer-card')?.querySelector('[data-rule-coverage]');
+    if (coverage)
+    {
+        coverage.textContent = RuleCoverage(layer);
     }
     SaveDraft();
     RenderArtPreviewOnly();
@@ -308,6 +320,10 @@ function keepsArtRows(
 // Show and Opacity edit the layer as the Art layers list does; Edit finds it there.
 export function RenderCardArtFields(container, def)
 {
+    if (RenderDesignWorkbench(def))
+    {
+        return false;
+    }
     // Rows in use are kept, so a queued refresh never rebuilds the slider under the pointer.
     const allLayers = state.artLayers.layers || [];
     if (

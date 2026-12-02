@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { rewardDom } from './helpers/dom.mjs';
+import { SearchableChoice } from '../tools/score-studio/studio/kit/searchableChoice.js';
+
+function testPicker()
+{
+    const dom = rewardDom();
+    const doc = dom.document;
+    const prototype = Object.getPrototypeOf(doc.body);
+    Object.defineProperties(prototype, {
+        ownerDocument: { get: () => doc },
+        parentElement: { get() { return this.parentNode; } },
+    });
+    prototype.getClientRects = () => [{}];
+    prototype.focus = function() { doc.activeElement = this; };
+    prototype.select = () => {};
+    prototype.setSelectionRange = () => {};
+    doc.createDocumentFragment = () => doc.createElement('fragment');
+    doc.documentElement = { clientWidth: 800, clientHeight: 600 };
+    doc.addEventListener = doc.body.addEventListener.bind(doc.body);
+    doc.defaultView = {
+        ...dom,
+        AbortController,
+        requestAnimationFrame: queueMicrotask,
+    };
+    const render = (current = '') =>
+    {
+        const select = doc.createElement('select');
+        select.options = [
+            { value: '', label: 'Default' },
+            { value: 'first', label: 'Hammered' },
+            { value: 'second', label: 'Brushed' },
+        ];
+        select.value = current;
+        Object.defineProperty(select, 'selectedOptions', {
+            get: () => select.options.filter(option => option.value === select.value),
+        });
+        doc.body.replaceChildren(select);
+        const root = SearchableChoice(select, {
+            label: 'Finish',
+            termsFor: value => value ? ['metal'] : [],
+        });
+        return { input: root.querySelector('input'), select };
+    };
+    const send = (node, type, key) =>
+        node.dispatchEvent(new dom.Event(type, { bubbles: true, cancelable: true, key }));
+    return { doc, render, send };
+}
+
+test('filtering and cancel leave the stable id alone, Enter commits once and keeps focus', async () =>
+{
+    const { doc, render, send } = testPicker();
+    const { input, select } = render();
+    const committed = [];
+    select.addEventListener('input', () => committed.push(select.value));
+    let replacement;
+    select.addEventListener('change', () =>
+    {
+        committed.push(select.value);
+        replacement = render(select.value).input;
+        doc.activeElement = doc.body;
+    });
+    input.focus();
+    input.click();
+    assert.equal(input.getAttribute('aria-expanded'), 'true');
+    input.value = 'metal';
+    send(input, 'input');
+    assert.equal(doc.body.querySelectorAll('[role="option"]').length, 2);
+    send(input, 'keydown', 'ArrowDown');
+    send(input, 'keydown', 'ArrowUp');
+    send(input, 'keydown', 'Escape');
+    assert.equal(input.value, 'Default');
+    for (const end of ['blur', 'Enter'])
+    {
+        input.value = 'absent';
+        send(input, 'input');
+        send(input, end === 'blur' ? end : 'keydown', end);
+        assert.equal(input.value, 'Default');
+    }
+    assert.deepEqual(committed, []);
+    input.value = 'metal';
+    send(input, 'input');
+    send(input, 'keydown', 'ArrowDown');
+    send(input, 'keydown', 'Enter');
+    assert.deepEqual(committed, ['second', 'second']);
+    await Promise.resolve();
+    assert.equal(doc.activeElement, replacement);
+    assert.equal(replacement.value, 'Brushed');
+});
+
+test('browse and click commits the chosen option without typing', () =>
+{
+    const { doc, render, send } = testPicker();
+    const { input, select } = render();
+    input.focus();
+    input.click();
+    const options = doc.body.querySelectorAll('[role="option"]');
+    assert.equal(options.length, select.options.length);
+    assert.equal(send(options[1], 'pointerdown'), false);
+    options[1].click();
+    assert.equal(select.value, 'first');
+    assert.equal(input.value, 'Hammered');
+    assert.equal(input.getAttribute('aria-expanded'), 'false');
+});

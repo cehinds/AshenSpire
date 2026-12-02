@@ -7,6 +7,7 @@ import {
     CardArtPresetParts,
 } from './cardStatusSymbols.js';
 import { balance } from '../content/balance.js';
+import { AddedCardSprites, PinnedStack, WithSpriteTransform } from './cardDesignGeometry.js';
 
 const BACKGROUND_LAYER = balance.cardArt.fixedLayer;
 const APPLY_STATUS_OP = 'applyStatus';
@@ -161,6 +162,18 @@ function restacked(
     });
 }
 
+export function EditableCardSprites(sprites, added, registries)
+{
+    if (!added)
+    {
+        return sprites;
+    }
+    const above = Math.max(0, ...sprites.map(sprite => Number(sprite.css.zIndex) || 0));
+    const extras = AddedCardSprites(added, layerConfig(registries), withAsset, above);
+    const ids = new Set(sprites.map(sprite => sprite.id));
+    return [...sprites, ...extras.filter(sprite => !ids.has(sprite.id))];
+}
+
 /** The composition with tag art and the card's own layer choices applied. */
 export function ApplyCardArtOverrides(
     componentArt,
@@ -177,7 +190,8 @@ export function ApplyCardArtOverrides(
     const cardLayers = def?.art?.layers;
     const hidden = new Set(cardLayers?.hidden || []);
     const matching = matchTags(def, tags, config?.matchPrefixes || NO_PREFIXES);
-    let sprites = componentArt.sprites.map((sprite) =>
+    const candidates = EditableCardSprites(componentArt.sprites, cardLayers?.added, registries);
+    let sprites = candidates.map((sprite) =>
     {
         const assetId = assetFor(
             sprite.id,
@@ -185,20 +199,24 @@ export function ApplyCardArtOverrides(
             config?.tagArt,
             matching,
         );
-        return withAsset(sprite, assetId, config);
+        return WithSpriteTransform(withAsset(sprite, assetId, config), cardLayers?.transforms?.[sprite.id]);
     });
-    if (cardLayers?.order?.length)
+    if (cardLayers?.order?.length || Object.keys(cardLayers?.locked || {}).length)
     {
+        const ranked = LayerStackOrder(sprites, cardLayers.order).reverse();
+        const order = PinnedStack(ranked, cardLayers.locked).reverse();
         sprites = restacked(
             sprites,
-            cardLayers.order,
+            order,
             null,
         );
     }
     const background = sprites.find((sprite) => sprite.id === BACKGROUND_LAYER);
     const visible = sprites.filter((sprite) =>
     {
-        return !(CanHideCardArtLayer(sprite.id, registries) && hidden.has(sprite.id));
+        const hideable = CanHideCardArtLayer(sprite.id, registries)
+            || Object.hasOwn(cardLayers?.added || {}, sprite.id);
+        return !(hideable && hidden.has(sprite.id));
     });
     const path = background?.path ?? componentArt.path;
     const sameLayers = visible.length === componentArt.sprites.length

@@ -1,4 +1,5 @@
 import { StudioText } from './studioText.js';
+import { SyncSearchableChoice } from './studio/kit/searchableChoice.js';
 import paneTable from './studio/paneActions.json' with { type: 'json' };
 
 // One customization pane and one copy of every form. Switching galleries or
@@ -749,23 +750,6 @@ export function initCardEditorDock(ctx)
             attached.add(node);
         }
     }
-    const viewTabs = doc.createElement('div');
-    viewTabs.className = 'customization-view-tabs';
-    viewTabs.setAttribute('role', 'tablist');
-    viewTabs.setAttribute('aria-label', StudioText('editorDock.pane.viewLabel'));
-    const viewTabButtons = new Map();
-    for (const [value, text] of Object.entries(VIEW_NAMES))
-    {
-        const tabButton = button(
-            text,
-            () => setView(value),
-            's-btn s-btn-sm customization-view-tab',
-        );
-        tabButton.dataset.viewTab = value;
-        tabButton.setAttribute('role', 'tab');
-        viewTabs.append(tabButton);
-        viewTabButtons.set(value, tabButton);
-    }
     const toggles = [];
     const toggle = () =>
     {
@@ -795,7 +779,6 @@ export function initCardEditorDock(ctx)
     toolbar.append(
         label,
         select,
-        viewTabs,
         actionStrip,
         backToDeck,
         paneToggle,
@@ -1396,12 +1379,12 @@ export function initCardEditorDock(ctx)
         attachViews();
         select.value = view;
         const hasPlayHost = Boolean(ctx.views?.play || doc.getElementById(DockId.PlayHost));
-        for (const [key, tabButton] of viewTabButtons.entries())
+        const playOption = select.querySelector('option[value="play"]');
+        if (playOption)
         {
-            tabButton.hidden = key === 'play' && !hasPlayHost;
-            tabButton.classList.toggle('is-active', key === view);
-            tabButton.setAttribute('aria-selected', String(key === view));
+            playOption.hidden = !hasPlayHost;
         }
+        SyncSearchableChoice(select);
         for (const [key, slot] of Object.entries(slots))
         {
             slot.hidden = key !== view;

@@ -1,0 +1,72 @@
+{
+  "stack": "Layer stack",
+  "all": "Select all",
+  "up": "Move up",
+  "down": "Move down",
+  "lock": "Lock layer",
+  "unlock": "Unlock layer",
+  "select": "Select layer",
+  "visible": "Show layer",
+  "add": "Add artwork layer",
+  "drag": "Drag onto card to add",
+  "position": "Position and rotation",
+  "target": "Edit region",
+  "regions": {
+    "layer": "Selected layer",
+    "art": "Artwork region",
+    "title": "Card name",
+    "rules": "Rules text"
+  },
+  "labels": {
+    "x": "Horizontal offset (%)",
+    "y": "Vertical offset (%)",
+    "scale": "Scale",
+    "rotation": "Rotation (°)"
+  },
+  "limits": {
+    "x": [
+      -100,
+      100
+    ],
+    "y": [
+      -100,
+      100
+    ],
+    "scale": [
+      0.05,
+      4
+    ],
+    "rotation": [
+      -360,
+      360
+    ]
+  },
+  "step": {
+    "x": 1,
+    "y": 1,
+    "scale": 0.05,
+    "rotation": 1
+  },
+  "reset": "Reset transform",
+  "moveHandle": "Move selected artwork",
+  "rotateHandle": "Rotate selected artwork",
+  "layerPrefix": "design-layer-",
+  "commonLabel": "Layer",
+  "preview": "inspector-card-preview",
+  "mime": "application/x-ashen-design-art",
+  "added": "Added artwork layer",
+  "locked": "Layer is locked",
+  "regionGroup": "Card layout",
+  "chooseLayer": "Choose a layer to position or rotate.",
+  "draft": "Save this component to drag it onto a card.",
+  "classes": {
+    "stack": "design-layer-stack",
+    "row": "design-mini-row",
+    "selected": "design-layer-selected",
+    "lock": "design-layer-lock",
+    "move": "design-layer-move",
+    "target": "design-geometry-target",
+    "transforms": "design-transform-controls",
+    "overlay": "design-canvas-selection"
+  }
+}

@@ -67,3 +67,6 @@ body.studio-body .customization-context-fields .card-art-asset {
   max-width: 100%;
   min-height: 28px;
 }
+body.studio-body .customization-context-fields .card-art-row > .studio-search-choice {
+  grid-area: asset;
+}

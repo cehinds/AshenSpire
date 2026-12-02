@@ -1,0 +1,28 @@
+{
+  "newCard": {
+    "label": "New options",
+    "items": [
+      { "label": "New card", "button": "btn-new-card" },
+      { "label": "New component", "action": "newComponent" },
+      { "label": "New deck", "button": "menu-deck-new" },
+      { "label": "New project", "button": "menu-project-new" }
+    ]
+  },
+  "save": {
+    "label": "Save options",
+    "items": [
+      { "label": "Save", "action": "save" },
+      { "label": "Save as…", "action": "saveAs" },
+      { "label": "Save current component", "action": "saveComponent" }
+    ]
+  },
+  "play": {
+    "label": "Play options",
+    "items": [
+      { "label": "Choose scenario", "action": "choose" },
+      { "label": "Configure scenario", "action": "configure" },
+      { "label": "Launch scenario", "action": "launch" },
+      { "label": "Open local game", "action": "play" }
+    ]
+  }
+}

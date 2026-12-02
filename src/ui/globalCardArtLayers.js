@@ -8,31 +8,42 @@ const defaultScale = 80;
 const fullPercent = 100;
 const blendModes = new Set(['normal', 'screen', 'multiply', 'overlay', 'color']);
 
+export function CardArtRuleMatches(def, rule)
+{
+    if (!def || !rule)
+    {
+        return false;
+    }
+    switch (rule.matchKind)
+    {
+        case 'default': return true;
+        case 'type': return def.type === rule.matchValue;
+        case 'status':
+            return (def.effects || []).some(effect =>
+                effect?.op === 'applyStatus' && effect.status === rule.matchValue);
+        case 'tag':
+            return [...(def.tags || []), ...(def.cardTags || [])]
+                .some(tag => (typeof tag === 'string' ? tag : tag?.id) === rule.matchValue);
+        default: return false;
+    }
+}
+
 export function MatchingCardArtRules(def, rules, { includeDisabled = false } = {})
 {
     if (!def || !rules?.layers?.length)
     {
         return [];
     }
-    const tags = [...(def.tags || []), ...(def.cardTags || [])]
-        .map(tag => typeof tag === 'string' ? tag : tag?.id);
-    const statuses = (def.effects || []).filter(effect => effect?.op === 'applyStatus')
-        .map(effect => effect.status);
     return rules.layers.filter(rule =>
     {
-        if (!rule?.assetId || (!includeDisabled && rule.enabled === false))
-        {
-            return false;
-        }
-        switch (rule.matchKind)
-        {
-            case 'default': return true;
-            case 'type': return def.type === rule.matchValue;
-            case 'status': return statuses.includes(rule.matchValue);
-            case 'tag': return tags.includes(rule.matchValue);
-            default: return false;
-        }
+        const id = rule?.target === 'trim' ? rule.trimId : rule?.assetId;
+        return id && (includeDisabled || rule.enabled !== false) && CardArtRuleMatches(def, rule);
     }).sort((first, second) => (first.zIndex ?? 0) - (second.zIndex ?? 0));
+}
+
+export function ConfiguredCardArtRules(registries)
+{
+    return registries?.cardArtLayers ?? cardArtLayers;
 }
 
 function number(value, fallback)
@@ -42,11 +53,15 @@ function number(value, fallback)
 
 export function GlobalCardArtSprites(def, registries)
 {
-    const rules = registries?.cardArtLayers ?? cardArtLayers;
+    const rules = ConfiguredCardArtRules(registries);
     const config = StatusSymbolConfig(registries);
     const sprites = [];
     for (const rule of MatchingCardArtRules(def, rules))
     {
+        if (rule.target === 'trim')
+        {
+            continue;
+        }
         const { assetId } = rule;
         const id = `global-${rule.id}`;
         const parts = CardArtPresetParts(config, assetId, id);

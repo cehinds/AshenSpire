@@ -1,0 +1,73 @@
+.studio-search-choice {
+  position: relative;
+  display: inline-grid;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+}
+.studio-search-choice::after {
+  position: absolute;
+  right: .65rem;
+  width: .4rem;
+  height: .4rem;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  content: "";
+  transform: translateY(-2px) rotate(45deg);
+  pointer-events: none;
+}
+body.studio-body .studio-search-choice > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  padding-right: 1.65rem;
+  text-overflow: ellipsis;
+}
+.studio-search-choice[hidden], .studio-search-list[hidden] { display: none !important; }
+body.studio-body select[data-searchable-source] {
+  position: absolute !important;
+  inset: 0 auto auto 0 !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.studio-search-list {
+  position: fixed;
+  z-index: 1100;
+  box-sizing: border-box;
+  inset: auto;
+  margin: 0;
+  padding: 3px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  border: 1px solid var(--st-border, #494f61);
+  border-radius: 5px;
+  background: var(--st-surface-2, #20242f);
+  color: var(--st-text, #f0ede7);
+  box-shadow: 0 5px 16px #0008;
+  font: 13px/1.35 system-ui, sans-serif;
+  text-align: left;
+  white-space: normal;
+}
+.studio-search-list > span { display: block; padding: 5px 7px; }
+.studio-search-list > [role="option"] { cursor: pointer; border-radius: 3px; }
+.studio-search-list > [role="option"]:hover,
+.studio-search-list > [data-active] { background: var(--st-accent, #436faa); color: #fff; }
+.studio-search-list > [aria-selected="true"] { font-weight: 700; }
+.studio-search-list > .studio-choice-group {
+  color: var(--st-muted, #abb4c5);
+  font-size: 11px;
+  font-weight: 600;
+}
+.studio-quick-split { display: inline-flex; align-items: stretch; }
+.studio-quick-split > button { border-radius: 5px 0 0 5px; }
+.studio-quick-split .quick-menu-caret { height: 100%; padding-inline: 5px; border-radius: 0 5px 5px 0; }
+.studio-quick-split .studio-menu-panel { left: 0; right: auto; min-width: 148px; }
+.studio-auto-choice { min-width: 0; max-width: 100%; }

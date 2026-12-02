@@ -117,5 +117,71 @@
       "savedToastKey": "artTab.layerEdits.savedItems"
     }
   },
-  "downloadUrlLifetimeMs": 1000
+  "downloadUrlLifetimeMs": 1000,
+  "cardRuleControls": {
+    "fields": {
+      "target": "target",
+      "matchKind": "matchKind",
+      "matchValue": "matchValue",
+      "trimId": "trimId",
+      "assetId": "assetId"
+    },
+    "trimTarget": "trim",
+    "allCards": "default",
+    "selectors": {
+      "row": ".layer-card",
+      "rows": "#art-layers-list .layer-card",
+      "name": "[data-l-field=\"name\"]",
+      "choice": "[role=\"combobox\"]",
+      "field": "[data-l-field]"
+    },
+    "selectedClass": "is-selected",
+    "cardMatchKinds": [
+      "tag",
+      "status",
+      "type",
+      "default"
+    ],
+    "itemMatchKinds": [
+      "trait",
+      "element",
+      "poise",
+      "gearType",
+      "armourGroup",
+      "rarity",
+      "tag",
+      "default"
+    ],
+    "itemKinds": [
+      "weapon",
+      "armour",
+      "relic"
+    ],
+    "itemModes": [
+      "under",
+      "stack"
+    ],
+    "blendModes": [
+      "normal",
+      "screen",
+      "multiply",
+      "overlay",
+      "color"
+    ],
+    "ids": {
+      "assetSearch": "asset-search",
+      "assetGallery": "asset-gallery",
+      "assetCount": "asset-count",
+      "targetCards": "btn-art-target-cards",
+      "targetItems": "btn-art-target-items",
+      "description": "art-layers-desc",
+      "layersList": "art-layers-list"
+    },
+    "classes": {
+      "layerCard": "layer-card",
+      "selected": " is-selected",
+      "assetThumb": "asset-thumb",
+      "active": "is-active"
+    }
+  }
 }

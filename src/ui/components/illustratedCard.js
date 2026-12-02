@@ -14,6 +14,7 @@ import { playingCardArt } from '../cardArtwork.js';
 import { cardCutoutUrl } from '../layeredCardArt.js';
 import { UI_COMPONENTS as UI } from '../models/UiComponentId.js';
 import { rankAnchor } from './cardLayout.js';
+import { RegionGeometry } from '../cardDesignGeometry.js';
 import { cardTagRailHtml } from './cardTagSymbols.js';
 import {
   CardFooterWords,
@@ -369,7 +370,8 @@ function buildTextLayerBody(layer, context)
 function renderOneLayer(source, context)
 {
   const { doc, model, clip } = context;
-  const layer = resolveLayerGeometry(source, context);
+  const resolved = resolveLayerGeometry(source, context);
+  const layer = RegionGeometry(resolved, doc, context.layout);
   const isFooter = layer.bind === BIND.tags && Boolean(model.sigils);
   const position = buildLayerPositionStyle(layer, doc, isFooter);
   const body = isFooter
@@ -443,6 +445,7 @@ export function illustratedCardHtml(
     rules,
     painting,
     equipmentArtwork = false,
+    layout = null,
     trim = null,
     artworkKind = ART_KINDS.illustrated,
     artworkPosition = null,
@@ -464,6 +467,7 @@ export function illustratedCardHtml(
   const { faceRules, faceLineCount, renderedRules } = prepareRulesMarkup(rules, completeRules);
   const context = {
     doc,
+    layout,
     model,
     clip,
     values,

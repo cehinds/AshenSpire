@@ -84,6 +84,10 @@ export function RenderField(
 {
     const control = registry[field.type].Control(field, value, context);
     control.setAttribute(ARIA_LABEL, field.label);
+    if (field.hint)
+    {
+        control.title = field.hint;
+    }
     if (field.readOnly)
     {
         lockControl(control);

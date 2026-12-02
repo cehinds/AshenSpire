@@ -7,7 +7,7 @@ import { OpenContentEditor } from '../contentEditor/contentEditor.js';
 const CONTENT_PANEL_ID = 'tab-content';
 const KEEP_AUTO_NAMES_OFF = Object.freeze({ autoName: false });
 
-const workspaceFiles = Object.freeze({
+export const WorkspaceContentFiles = Object.freeze({
     Has: path => Object.hasOwn(state.gameContent, path),
     Paths: () => Object.keys(state.gameContent),
     Remove(path)
@@ -32,6 +32,6 @@ export function OpenGameRules()
 {
     return OpenContentEditor(
         document.getElementById(CONTENT_PANEL_ID),
-        workspaceFiles,
+        WorkspaceContentFiles,
     );
 }

@@ -505,6 +505,7 @@ export function renderCard(registries, ref, opts = {}) {
     el.dataset.faceOmitted = String(projection.omitted);
     if (projection.summarized) el.dataset.faceSummary = 'true'; else delete el.dataset.faceSummary;
     const faceHtml = illustratedCardHtml(model,{
+      layout: def?.art?.layout,
       trim: CardTrimFor(def, registries),
       // The printed price is live; the full weight table stays in Information.
       rules: rulesHtml,

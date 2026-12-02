@@ -6,6 +6,8 @@ import { IsTextEntry } from './shortcuts.js';
 import { isAddedCard } from '../cardSelection.js';
 import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
+import { RefreshStudioChoices } from './kit/studioChoices.js';
+import { QuickNew, WireQuickMenus } from './quickMenus.js';
 
 function mirrorDisabled(sourceId, quickId)
 {
@@ -52,10 +54,20 @@ function wireScoreChipTuning()
         }
     };
     markChips();
-    const observer = new MutationObserver(markChips);
+    RefreshStudioChoices();
+    const observer = new MutationObserver(records =>
+    {
+        if (records.some(record => record.type === config.children))
+        {
+            markChips();
+        }
+        RefreshStudioChoices(records);
+    });
     observer.observe(document.body, {
         childList: true,
         subtree: true,
+        attributes: true,
+        attributeFilter: config.choiceAttributes,
     });
     document.addEventListener(DomEvent.Click, (event) =>
     {
@@ -112,7 +124,7 @@ export function Wire()
     );
     wireQuickButton(
         config.quickIds.newCard,
-        () => document.getElementById(config.sourceIds.newCard)?.click(),
+        QuickNew,
     );
     wireQuickButton(config.quickIds.save, SaveStudioFiles);
     wireQuickButton(
@@ -124,5 +136,6 @@ export function Wire()
         () => document.getElementById(config.sourceIds.contentTab)?.click(),
     );
     wireScoreChipTuning();
+    WireQuickMenus();
     document.addEventListener(DomEvent.KeyDown, onDeleteKey);
 }

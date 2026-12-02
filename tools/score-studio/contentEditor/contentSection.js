@@ -478,6 +478,14 @@ export class ContentSection
         );
     }
 
+    DisplayKey(entry)
+    {
+        const compact = text => String(text).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+        return compact(entry.key) !== compact(entry.Label())
+            ? CreateElement('span', { className: this.classes.formKey, text: entry.key })
+            : null;
+    }
+
     FormHead(entry)
     {
         this.limitsHost = this.config.cardLimits
@@ -490,11 +498,9 @@ export class ContentSection
                 CreateElement('span', {
                     className: this.classes.formTitle,
                     text: entry.Label(),
+                    title: entry.key,
                 }),
-                CreateElement('span', {
-                    className: this.classes.formKey,
-                    text: entry.key,
-                }),
+                this.DisplayKey(entry),
                 ...this.templates.HeadLines(entry),
                 this.limitsHost,
                 this.LoadJsonButton(entry),

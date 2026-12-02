@@ -17,6 +17,8 @@
     "contentTab": "menu-window-content"
   },
   "disabledAttribute": "disabled",
+  "children": "childList",
+  "choiceAttributes": ["disabled", "hidden", "selected", "label", "class", "style"],
   "featureScoreSelector": ".feature-score",
   "selectedCardSelector": ".studio-card-tile.is-selected",
   "tunableClass": "is-tunable",

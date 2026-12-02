@@ -23,6 +23,7 @@
   <!-- Studio rules are scoped under body.studio-body so the game sheets above cannot restyle the studio chrome. -->
   <link rel="stylesheet" href="tools/score-studio/studio.css" />
   <link rel="stylesheet" href="tools/score-studio/cardEditorDock.css" />
+  <link rel="stylesheet" href="tools/score-studio/designComponents.css" />
   <link rel="stylesheet" href="tools/score-studio/cardSelection.css" />
   <link rel="stylesheet" href="tools/score-studio/deckListPanel.css" />
   <link rel="stylesheet" href="tools/score-studio/deckWorkspace.css" />
@@ -31,6 +32,7 @@
   <link rel="stylesheet" href="tools/score-studio/cardIconsView.css" />
   <link rel="stylesheet" href="tools/score-studio/galleryZoom.css" />
   <link rel="stylesheet" href="tools/score-studio/cardArtRows.css" />
+  <link rel="stylesheet" href="tools/score-studio/searchableChoice.css" />
   <link rel="stylesheet" href="tools/score-studio/contentEditor/tagArt.css" />
   <link rel="stylesheet" href="tools/score-studio/desktopDialogs.css" />
   <link rel="stylesheet" href="tools/score-studio/projects/projects.css" />
@@ -517,6 +519,7 @@
 
     <!-- TAB 3: ART & LAYERS -->
     <section id="tab-art" class="studio-panel">
+      <div id="card-design-workbench" hidden></div>
       <div class="art-layout">
         <div class="art-controls-pane">
           <details class="studio-section" data-section="art-layers" open>
@@ -573,6 +576,12 @@
           <button id="btn-apply-sandbox" class="s-btn" data-text="sandboxTab.slots.apply"></button>
         </div>
         <div class="scenario-controls">
+          <label><span data-text="sandboxTab.scenario.pick"></span><select id="sandbox-scenario"></select></label>
+          <button id="sandbox-configure-scenario" type="button" class="s-btn" data-text="sandboxTab.scenario.configure"></button>
+          <button id="sandbox-launch-scenario" type="button" class="s-btn s-btn-primary" data-text="sandboxTab.scenario.launch"></button>
+          <fieldset id="sandbox-scenario-fields" class="scenario-controls" hidden>
+            <legend data-text="sandboxTab.scenario.setup"></legend>
+            <label><span data-text="sandboxTab.scenario.name"></span><input id="sandbox-scenario-name" type="text"></label>
           <label data-text="sandboxTab.scenario.class"><select id="sandbox-class">
               <option value="reaver" data-text="cardsTab.classes.reaver"></option>
               <option value="rogue" data-text="cardsTab.classes.rogue"></option>
@@ -582,6 +591,11 @@
           </label>
           <label data-text="sandboxTab.scenario.enemy"><select id="sandbox-enemy"></select>
           </label>
+            <label><span data-text="sandboxTab.scenario.deck"></span><select id="sandbox-scenario-deck"></select></label>
+            <label><span data-text="sandboxTab.scenario.seed"></span><input id="sandbox-scenario-seed" type="number" min="0" max="4294967295" step="1"></label>
+            <button id="sandbox-save-scenario" type="button" class="s-btn" data-text="sandboxTab.scenario.save"></button>
+          </fieldset>
+          <output id="sandbox-scenario-result" aria-live="polite"></output>
           <button id="btn-sandbox-refill" class="s-btn" data-text-title="sandboxTab.scenario.refillTip" data-text="sandboxTab.scenario.refill"></button>
           <button id="btn-sandbox-reset" class="s-btn" data-text="sandboxTab.scenario.reset"></button>
           <button id="btn-sandbox-endturn" class="s-btn" data-text="sandboxTab.scenario.endTurn"></button>

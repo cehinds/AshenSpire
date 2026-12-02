@@ -17,6 +17,7 @@ import {
 } from './cardModel.js';
 import { StudioText } from '../studioText.js';
 import { BuildCardFace, faceRegistries } from './cardFaceBuild.js';
+import designConfig from './designComponents.json' with { type: 'json' };
 
 const CARD_SHAPE_PROPS = cardShapeCssProperties();
 const RANK_BADGE_CLASS = 'studio-rank-badge';
@@ -112,6 +113,7 @@ function renderCardFace(
         def,
         liveId,
         upgraded,
+        container.id === designConfig.previewId,
     );
     if (!face)
     {

@@ -32,6 +32,7 @@
   "text": {
     "label": "cardsTab.contextMenu.label",
     "edit": "cardsTab.contextMenu.edit",
+    "design": "cardArt.changeArt",
     "tuneWeights": "cardsTab.contextMenu.tuneWeights",
     "duplicate": "cardsTab.contextMenu.duplicate",
     "testSandbox": "cardsTab.contextMenu.testSandbox",

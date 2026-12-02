@@ -1,0 +1,177 @@
+{
+  "tabs": {
+    "card": "This card",
+    "library": "Library",
+    "rules": "Shared rules"
+  },
+  "text": {
+    "type": "Component type",
+    "component": "Component",
+    "slot": "Card layer",
+    "id": "ID",
+    "new": "New",
+    "copy": "Duplicate",
+    "save": "Save component",
+    "apply": "Apply to card",
+    "cancel": "Cancel",
+    "saved": "Component saved.",
+    "draftSaved": "Component saved to workspace draft.",
+    "loading": "Loading components…",
+    "invalidId": "Use letters, numbers, dots, underscores or hyphens for the ID.",
+    "duplicate": "This ID already exists.",
+    "nameRequired": "Enter a name.",
+    "missingChoice": "Choose a value for each required field.",
+    "focalRequired": "Choose a focal cutout.",
+    "invalidFilter": "Enter a supported lighting filter.",
+    "customFinish": "Custom lighting",
+    "customFilter": "Lighting filter",
+    "invalidNumber": "Enter a number in the indicated range.",
+    "conflict": "The component changed on disk. Cancel to load the latest version.",
+    "nextId": "-copy",
+    "shared": "Use in shared rule",
+    "pending": "Save the component to use it on a card.",
+    "newLabel": "New component",
+    "copySuffix": " copy",
+    "back": "Back",
+    "focal": "Focal",
+    "front": "Front",
+    "empty": "None",
+    "applied": "Applied to this card. Save the card to keep this assignment."
+  },
+  "classes": {
+    "host": "design-component-pane",
+    "tabs": "design-component-tabs",
+    "content": "design-component-content",
+    "form": "design-component-form",
+    "actions": "design-component-actions",
+    "field": "design-component-field",
+    "message": "design-component-message"
+  },
+  "kinds": {
+    "trim": {
+      "label": "Trim",
+      "file": "content/source/balanceIllustratedCard.json",
+      "branch": "illustratedCard",
+      "map": "trims",
+      "titleKey": "name",
+      "template": "arcane",
+      "idPrefix": "trim",
+      "defaults": {
+        "tags": [],
+        "motif": "runes",
+        "metal": "#b9abc9",
+        "shadow": "#302d3a",
+        "enamel": "#9166bd"
+      },
+      "fields": [
+        {
+          "path": "name",
+          "label": "Name",
+          "type": "text"
+        },
+        {
+          "path": "tags",
+          "label": "Tags (comma-separated)",
+          "type": "tags"
+        },
+        {
+          "path": "motif",
+          "label": "Motif",
+          "type": "select",
+          "options": {
+            "runes": "Runes",
+            "sunburst": "Sunburst",
+            "leaves": "Leaves",
+            "barbs": "Barbs",
+            "plates": "Plates"
+          }
+        },
+        {
+          "path": "metal",
+          "label": "Metal",
+          "type": "color"
+        },
+        {
+          "path": "shadow",
+          "label": "Shadow",
+          "type": "color"
+        },
+        {
+          "path": "enamel",
+          "label": "Enamel",
+          "type": "color"
+        },
+        {
+          "path": "finish",
+          "label": "Metal finish",
+          "type": "finish"
+        }
+      ]
+    },
+    "art": {
+      "label": "Art preset",
+      "file": "content/source/balanceCardArt.json",
+      "branch": "cardArt",
+      "map": "artLibrary",
+      "titleKey": "label",
+      "template": "icon.sword",
+      "idPrefix": "art",
+      "defaults": {
+        "kind": "icon",
+        "tags": []
+      },
+      "fields": [
+        {
+          "path": "label",
+          "label": "Name",
+          "type": "text"
+        },
+        {
+          "path": "kind",
+          "label": "Group",
+          "type": "select",
+          "options": {
+            "icon": "Icons",
+            "layer": "Supporting layers",
+            "effect": "Effects"
+          }
+        },
+        {
+          "path": "tags",
+          "label": "Tags (comma-separated)",
+          "type": "tags"
+        }
+      ],
+      "layers": [
+        "back",
+        "focal",
+        "front"
+      ]
+    }
+  },
+  "ranges": {
+    "scale": [
+      0.05,
+      3
+    ],
+    "rotation": [
+      -360,
+      360
+    ],
+    "opacity": [
+      0,
+      1
+    ],
+    "x": [
+      -1,
+      1
+    ],
+    "y": [
+      -1,
+      1
+    ]
+  },
+  "idPattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+  "indent": 2,
+  "previewId": "inspector-card-preview"
+}

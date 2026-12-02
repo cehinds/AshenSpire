@@ -1,0 +1,10 @@
+{
+  "empty": "No matches",
+  "recentLabel": "Recently used",
+  "recentPrefix": "ashenspire:studioChoices:v1:",
+  "recentLimit": 8,
+  "maximumIdLength": 180,
+  "viewportMargin": 6,
+  "minimumMenuWidth": 208,
+  "maximumMenuHeight": 280
+}

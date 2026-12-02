@@ -2,6 +2,7 @@
 // asset search, the layer list, Save Layers to Repo and Download JSON. Wire() adds their listeners.
 import layerTable from './artLayerEdits.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
+import { CurrentCardRuleScope } from './cardArtRuleChoices.js';
 import { Clone } from './studioCore.js';
 import { Toast } from './toast.js';
 import {
@@ -40,9 +41,11 @@ import { StudioText } from '../studioText.js';
 import { BindControls } from './kit/controlBinder.js';
 
 const FieldId = Object.freeze(layerTable.fieldIds);
-const LAYER_CARD_SELECTOR = '.layer-card';
-const LIST_LAYER_CARDS_SELECTOR = '#art-layers-list .layer-card';
-const SELECTED_CLASS = 'is-selected';
+const ruleUi = layerTable.cardRuleControls;
+const ruleField = ruleUi.fields;
+const LAYER_CARD_SELECTOR = ruleUi.selectors.row;
+const LIST_LAYER_CARDS_SELECTOR = ruleUi.selectors.rows;
+const SELECTED_CLASS = ruleUi.selectedClass;
 const ID_RADIX = 36;
 const JSON_TYPE = 'application/json';
 const POST_METHOD = 'POST';
@@ -111,6 +114,39 @@ function newLayer(layers)
         id: `${target.idPrefix}${Date.now().toString(ID_RADIX)}`,
         zIndex: layers.length + 1,
     };
+}
+
+export function CreateSharedCardArtRule({ target, id, label })
+{
+    if (state.artTarget === GalleryKind.Items)
+    {
+        return;
+    }
+    const layers = state.artLayers.layers;
+    const rule = {
+        ...newLayer(layers),
+        ...CurrentCardRuleScope(),
+        target,
+        name: label,
+        enabled: false,
+    };
+    if (target === ruleUi.trimTarget)
+    {
+        delete rule.assetId;
+        rule.trimId = id;
+    }
+    else
+    {
+        rule.assetId = id;
+    }
+    PushHistory();
+    layers.push(rule);
+    SetActiveArtLayerIdx(layers.length - 1);
+    SaveDraft();
+    RenderArtTab();
+    const row = document.querySelectorAll(LIST_LAYER_CARDS_SELECTOR)[layers.length - 1];
+    row?.querySelector(ruleUi.selectors.name)?.focus({ preventScroll: true });
+    return rule;
 }
 
 function addLayer()
@@ -270,9 +306,22 @@ function startLayerEdit()
     layerEditHistoryPushed = false;
 }
 
-function finishLayerEdit()
+function finishLayerEdit(event)
 {
     layerEditHistoryPushed = false;
+    const { lField, lIdx } = event.target.dataset;
+    if (!itemsTarget() && (lField === ruleField.target || lField === ruleField.matchKind))
+    {
+        const rule = state.artLayers.layers[Number(lIdx)];
+        RenderArtTab();
+        const output = rule.target === ruleUi.trimTarget ? ruleField.trimId : ruleField.assetId;
+        const matching = lField === ruleField.matchKind && rule.matchKind !== ruleUi.allCards;
+        const next = matching ? ruleField.matchValue : output;
+        const row = document.querySelectorAll(LIST_LAYER_CARDS_SELECTOR)[Number(lIdx)];
+        const field = [...row.querySelectorAll(ruleUi.selectors.field)]
+            .find(control => control.dataset.lField === next);
+        field?.parentElement.querySelector(ruleUi.selectors.choice)?.focus(NO_SCROLL);
+    }
     if (itemsTarget())
     {
         RenderItemsGrid();

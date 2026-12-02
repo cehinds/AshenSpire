@@ -1,0 +1,110 @@
+import { DesignTransform, MoveInStack, PinnedStack } from '../../../src/ui/cardDesignGeometry.js';
+import { CardArtCutout, CardArtPreset } from '../../../src/ui/cardStatusSymbols.js';
+import ui from './designCanvas.json' with { type: 'json' };
+
+let selection = { card: null, ids: [], active: null, region: 'layer' };
+
+export function LayerSelection(card)
+{
+    if (selection.card !== card.id)
+    {
+        selection = { card: card.id, ids: [], active: null, region: 'layer' };
+    }
+    return selection;
+}
+
+export function ToggleLayer(card, id, checked)
+{
+    const selection = LayerSelection(card);
+    const ids = new Set(selection.ids);
+    if (checked)
+    {
+        ids.add(id);
+    }
+    else
+    {
+        ids.delete(id);
+    }
+    selection.ids = [...ids];
+    selection.active = checked ? id : selection.ids.at(-1);
+    selection.region = 'layer';
+}
+
+export function IsLayerLocked(layers, id)
+{
+    return Object.hasOwn(layers?.locked || {}, id);
+}
+
+export function PinLayer(layers, topFirst, id)
+{
+    layers.locked ||= {};
+    if (IsLayerLocked(layers, id))
+    {
+        delete layers.locked[id];
+    }
+    else if (topFirst.includes(id))
+    {
+        layers.locked[id] = topFirst.indexOf(id);
+    }
+}
+
+export function MoveLayers(layers, topFirst, chosen, target)
+{
+    layers.order = MoveInStack(topFirst, chosen, target, layers.locked).reverse();
+}
+
+export function AddLayer(layers, topFirst, asset, config, offset)
+{
+    if (!CardArtPreset(config, asset) && !CardArtCutout(config, asset))
+    {
+        return null;
+    }
+    layers.added ||= {};
+    let index = 1;
+    while (Object.hasOwn(layers.added, ui.layerPrefix + index) || topFirst.includes(ui.layerPrefix + index))
+    {
+        index += 1;
+    }
+    const id = ui.layerPrefix + index;
+    layers.added[id] = asset;
+    layers.order = PinnedStack([id, ...topFirst], layers.locked).reverse();
+    if (offset)
+    {
+        layers.transforms ||= {};
+        layers.transforms[id] = DesignTransform(offset);
+    }
+    return id;
+}
+
+export function SaveTransform(card, target, values)
+{
+    const { region, active } = target;
+    if (region === 'layer' && (!active || IsLayerLocked(card.art?.layers, active)))
+    {
+        return;
+    }
+    card.art ||= {};
+    let container = card.art;
+    let key = 'layout';
+    if (region === 'layer')
+    {
+        card.art.layers ||= {};
+        container = card.art.layers;
+        key = 'transforms';
+    }
+    const id = region === 'layer' ? active : region;
+    const transformed = DesignTransform(values);
+    container[key] ||= {};
+    if (Object.keys(transformed).length)
+    {
+        container[key][id] = transformed;
+    }
+    else
+    {
+        delete container[key][id];
+        if (!Object.keys(container[key]).length)
+        {
+            delete container[key];
+        }
+    }
+}

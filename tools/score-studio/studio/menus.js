@@ -177,7 +177,7 @@ function onPanelClick(event)
     }
 }
 
-function wireMenu(menu)
+export function WireStudioMenu(menu)
 {
     const parts = {
         menu,
@@ -325,7 +325,7 @@ export function RefreshCommandStates()
 /** Opens, closes and walks every menu, and closes them on a click or focus outside. */
 export function Wire()
 {
-    document.querySelectorAll(MENU_SELECTOR).forEach(wireMenu);
+    document.querySelectorAll(MENU_SELECTOR).forEach(WireStudioMenu);
     document.addEventListener(DomEvent.Click, closeMenusOutside);
     document.addEventListener(DomEvent.FocusIn, closeMenusOutside);
 }

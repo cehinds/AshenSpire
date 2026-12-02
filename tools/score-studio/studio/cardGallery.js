@@ -1,3 +1,4 @@
+import { ChoiceRank, RecentChoiceIds, RememberChoice } from './kit/recentChoices.js';
 // The card gallery: the tiles and their captions, and the card filters.
 // It also holds the setters that make a card or item the active one.
 import { RankName } from '../../../src/model/combatPower.js';
@@ -293,13 +294,22 @@ export function GetFilteredCards()
         filters.deck,
         DECK_MEMBERSHIP_CARDS,
     );
-    return state.cards.filter(card =>
+    const filtered = state.cards.filter(card =>
         cardPassesFilters(
             card,
             filters,
             deckSet,
         )
     );
+    if (!filters.query)
+    {
+        return filtered;
+    }
+    const ids = RecentChoiceIds(GallerySearchId[GalleryKind.Cards]);
+    const recent = new Map(ids.map((id, index) => [id, index]));
+    return filtered.sort((first, second) => ChoiceRank(first.name, filters.query)
+        - ChoiceRank(second.name, filters.query)
+        || (recent.get(first.id) ?? Infinity) - (recent.get(second.id) ?? Infinity));
 }
 
 function cardTileClassName(def)
@@ -337,6 +347,7 @@ function cardTile(def)
     tile.tabIndex = 0;
     const selectTile = () =>
     {
+        RememberChoice(GallerySearchId[GalleryKind.Cards], def.id);
         SelectStudioCard(def.id);
     };
     tile.addEventListener(DomEvent.Click, selectTile);

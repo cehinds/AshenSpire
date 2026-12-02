@@ -15,6 +15,7 @@ import { RefreshRestoredNaming } from '../weightsStaging.js';
 import { StudioText } from '../studioText.js';
 import { dispatch } from '../../../src/engine/combat.js';
 import { ById } from './kit/dom.js';
+import { BindPlayScenarios } from './playScenarios.js';
 import { BindControls } from './kit/controlBinder.js';
 
 const FieldId = Object.freeze({
@@ -180,4 +181,5 @@ export function LoadAbSlots()
 export function Wire()
 {
     BindControls(controlTable.bindings, SandboxActions);
+    BindPlayScenarios();
 }

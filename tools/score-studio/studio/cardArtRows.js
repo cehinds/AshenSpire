@@ -21,6 +21,12 @@ import {
     SelectedCardDef,
 } from './cardEdit.js';
 import { StudioText } from '../studioText.js';
+import { SearchableChoice } from './kit/searchableChoice.js';
+import { EditableCardSprites } from '../../../src/ui/cardArtOverrides.js';
+import { MoveInStack, PinnedStack } from '../../../src/ui/cardDesignGeometry.js';
+import { AddLayer, IsLayerLocked, LayerSelection } from './designLayerState.js';
+import { SetCustomizationView } from './views.js';
+import { SelectDesignScope } from './designScopes.js';
 import {
     DomEvent,
     KeyName,
@@ -64,7 +70,8 @@ function defaultSprites(def)
         },
         { registries: studioRegistries },
     );
-    return art?.componentArt?.sprites || null;
+    const sprites = art?.componentArt?.sprites;
+    return sprites ? EditableCardSprites(sprites, def.art?.layers?.added, studioRegistries) : null;
 }
 
 function ownLayers(def)
@@ -76,7 +83,7 @@ function ownLayers(def)
 function rowLayerIds(def, sprites)
 {
     const stack = LayerStackOrder(sprites, ownLayers(def).order);
-    const ids = [...stack].reverse();
+    const ids = PinnedStack([...stack].reverse(), def.art?.layers?.locked);
     return sprites.some((sprite) => sprite.id === BACKGROUND_LAYER)
         ? [
             ...ids,
@@ -124,8 +131,12 @@ function editLayers(edit)
     }, EDIT_OPTIONS);
 }
 
-function setAsset(layerId, assetId)
+export function ApplyDesignComponent(assetId, layerId)
 {
+    if (IsLayerLocked(SelectedCardDef()?.art?.layers, layerId))
+    {
+        return;
+    }
     editLayers((layers) =>
     {
         layers.assets ||= {};
@@ -142,6 +153,10 @@ function setAsset(layerId, assetId)
 
 function setVisible(layerId, visible)
 {
+    if (IsLayerLocked(SelectedCardDef()?.art?.layers, layerId))
+    {
+        return;
+    }
     editLayers((layers) =>
     {
         const hidden = new Set(layers.hidden || []);
@@ -199,16 +214,18 @@ function focusGrip(layerId)
 // A step of -1 raises the layer one place in the bottom-to-top order.
 function moveLayer(layerId, step)
 {
-    const order = currentOrder();
-    const from = order?.indexOf(layerId);
-    const to = from - step;
-    if (!order || from < 0 || to < 0 || to >= order.length)
+    const def = SelectedCardDef();
+    const order = currentOrder()?.reverse() || [];
+    const free = order.filter(id => !IsLayerLocked(def?.art?.layers, id));
+    const picked = LayerSelection(def).ids;
+    const group = picked.includes(layerId) ? free.filter(id => picked.includes(id)) : [layerId];
+    const lead = step < 0 ? group[0] : group.at(-1);
+    const target = free[free.indexOf(lead) + step];
+    if (!free.includes(layerId) || !target)
     {
         return;
     }
-    order.splice(from, 1);
-    order.splice(to, 0, layerId);
-    setOrder(order);
+    setOrder(MoveInStack(order, group, target, def.art?.layers?.locked).reverse());
     focusGrip(layerId);
 }
 
@@ -219,9 +236,14 @@ function dropLayer(draggedId, targetId)
     {
         return;
     }
-    order.splice(order.indexOf(draggedId), 1);
-    order.splice(order.indexOf(targetId) + 1, 0, draggedId);
-    setOrder(order);
+    const def = SelectedCardDef();
+    if (IsLayerLocked(def.art?.layers, draggedId) || IsLayerLocked(def.art?.layers, targetId))
+    {
+        return;
+    }
+    const picked = LayerSelection(def).ids;
+    const group = picked.includes(draggedId) ? picked : [draggedId];
+    setOrder(MoveInStack(order.reverse(), group, targetId, def.art?.layers?.locked).reverse());
 }
 
 function proceduralRule(layerId)
@@ -268,8 +290,11 @@ function assetSelect(layerId, sprite, effectiveAsset, ownAsset)
         presets: !background,
     });
     FillCardArtOptions(select, groups, ownAsset, StudioText(rowConfig.text.defaultOption));
-    select.addEventListener(DomEvent.Change, () => setAsset(layerId, select.value));
-    return select;
+    select.addEventListener(DomEvent.Change, () => ApplyDesignComponent(select.value, layerId));
+    return SearchableChoice(select, {
+        termsFor: id => config.artLibrary?.[id]?.tags,
+        focusKey: layerId,
+    });
 }
 
 // A catalog asset's path, else the procedural sprite's own path when it is the shown asset.
@@ -420,17 +445,54 @@ export function RenderDesignCardArtRows(list, def)
     }
 }
 
-/** Opens the Art layers section and puts the cursor on its first asset list. */
+/** Layer slots that accept a library composition on the chosen card. */
+export function DesignComponentSlots(def)
+{
+    const sprites = defaultSprites(def) || [];
+    return rowLayerIds(def, sprites).filter(id => id !== BACKGROUND_LAYER
+        && !IsLayerLocked(def.art?.layers, id)).map(id =>
+    {
+        const sprite = sprites.find(candidate => candidate.id === id);
+        return { id, label: layerLabel(id, sprite) };
+    });
+}
+
+export function DesignSprites(def)
+{
+    return defaultSprites(def) || [];
+}
+
+export function AddDesignLayer(asset, offset)
+{
+    const def = SelectedCardDef();
+    const order = currentOrder();
+    if (!def || !order)
+    {
+        return null;
+    }
+    let id;
+    editLayers(layers =>
+    {
+        id = AddLayer(layers, order.reverse(), asset, studioRegistries.balance.cardArt, offset);
+        if (id)
+        {
+            Object.assign(LayerSelection(def), { ids: [id], active: id, region: 'layer' });
+        }
+    });
+    return id;
+}
+
+export function MoveDesignLayer(id, direction)
+{
+    moveLayer(id, direction);
+}
+
+/** Opens Design for the active card, including the editor panel on narrow screens. */
 export function OpenCardArtPicker()
 {
-    const section = MaybeById(Id.section);
-    if (!section)
-    {
-        return;
-    }
-    section.open = true;
-    section.scrollIntoView({ block: Text.nearest });
-    section.querySelector(Sel.assetSelect)?.focus();
+    SelectDesignScope(Text.cardScope);
+    SetCustomizationView(Text.designView);
+    document.querySelector(Sel.designSearch)?.focus({ preventScroll: true });
 }
 
 function closeMenu()

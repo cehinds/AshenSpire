@@ -2,7 +2,8 @@
   "$note": "Words of Score Studio's Art & Layers tab: the layer stack, the live preview and the cutout asset list.",
   "trim": {
     "label": "Card trim",
-    "default": "Original frame"
+    "default": "Follow shared trim rules",
+    "original": "Original frame"
   },
   "layers": {
     "$note": "The layer stack section: its target switch, buttons and description.",
@@ -13,7 +14,7 @@
     "add": "+ Add Layer",
     "save": "Save Layers to Repo",
     "download": "Download JSON",
-    "description": "Assign PNG assets to card components, set priority match rules (tag, school, status, type, or default), reorder Z-index layers, and adjust position, scale, opacity, and blend mode. Changes reflect live on the selected card and gallery.",
+    "description": "Shared rules can add artwork or choose a trim on matching cards. Save shared rules to apply them in the game.",
     "itemsDescription": "Configure layered art for weapons, armours, and relics (content/source/itemArtLayers.json). Match by trait, element, poise, weapon type, armour group, rarity, or default, and combine approved cutout PNGs with SVG motifs."
   },
   "preview": {
@@ -111,5 +112,18 @@
     "savedCards": "Saved {count} art layer(s) to {path}",
     "savedItems": "Saved {count} item art layer(s) to {path}",
     "saveFailed": "Save failed: {message}"
+  },
+  "rules": {
+    "heading": "Shared art rules",
+    "target": "Apply",
+    "art": "Artwork",
+    "trim": "Card trim",
+    "chooseTrim": "Choose a trim",
+    "chooseMatch": "Choose a value",
+    "priority": "Priority",
+    "priorityHelp": "Higher priority wins. Equal priorities use the last matching rule in the list. A trim selected on the card takes priority.",
+    "matchesSelected": "{count} of {total} cards match, including this card.",
+    "missesSelected": "{count} of {total} cards match. This card does not match.",
+    "tagLabel": "{label} ({id})"
   }
 }

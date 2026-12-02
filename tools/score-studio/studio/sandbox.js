@@ -165,19 +165,19 @@ function pickDeckClass(deckId)
     }
 }
 
-function createSandboxCombat(classId, enemyId)
+function createSandboxCombat(classId, enemyId, seed)
 {
     const run = createRunState({
         registries: studioRegistries,
         classId,
-        seed: SANDBOX_SEED,
+        seed,
         profileMeta: UNLOCK_META,
     });
     applySandboxDeck(run, classId);
     const combat = createRunCombat({
         registries: studioRegistries,
         run,
-        rng: createRng(SANDBOX_SEED),
+        rng: createRng(seed),
         enemyIds: [enemyId],
     });
     dispatch(combat, {
@@ -216,7 +216,8 @@ export function StartSandboxCombat(options = {})
     const liveId = testsCard
         ? LiveCardIdFor(activeCard)
         : null;
-    const combat = createSandboxCombat(classId, enemyId);
+    const seed = options.seed ?? state.sandbox.seed ?? SANDBOX_SEED;
+    const combat = createSandboxCombat(classId, enemyId, seed);
     if (activeCard && liveId)
     {
         combat.piles.hand.unshift({
@@ -231,6 +232,7 @@ export function StartSandboxCombat(options = {})
         combat,
         classId,
         enemyId,
+        seed,
         appliedScoring: Clone(state.scoring),
         customCardId: liveId,
         log: [startLogLine(classId, enemyName, activeCard)],

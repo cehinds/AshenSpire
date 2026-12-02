@@ -2,6 +2,7 @@ import config from './cardContextMenu.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
 import { SelectStudioCard } from './cardGallery.js';
 import { SetCustomizationView } from './views.js';
+import { OpenCardArtPicker } from './cardArtRows.js';
 import { isAddedCard } from '../cardSelection.js';
 import { StudioText } from '../studioText.js';
 import { DomEvent, KeyName } from './kit/dom.js';
@@ -107,6 +108,10 @@ function buildItems(card, selectedIds)
                 SetCustomizationView(config.views.properties);
                 document.getElementById(config.buttonIds.cardName)?.focus();
             },
+        }),
+        createActionItem({
+            label: StudioText(config.text.design),
+            action: OpenCardArtPicker,
         }),
         createActionItem({
             label: StudioText(config.text.tuneWeights),

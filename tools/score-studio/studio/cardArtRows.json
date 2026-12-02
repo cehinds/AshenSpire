@@ -23,6 +23,7 @@
     "empty": "studio-muted"
   },
   "selectors": {
+    "designSearch": "#card-design-workbench .studio-search-choice input",
     "previewWrap": ".inspector-preview-wrap",
     "assetSelect": ".card-art-asset",
     "grip": ".card-art-grip"
@@ -89,6 +90,8 @@
     "checkbox": "checkbox"
   },
   "strings": {
+    "designView": "design",
+    "cardScope": "card",
     "idPrefix": "#",
     "layerAttribute": "[data-art-layer=\"",
     "attributeEnd": "\"]",

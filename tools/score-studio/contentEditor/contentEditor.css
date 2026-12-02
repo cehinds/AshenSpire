@@ -471,3 +471,24 @@ body.studio-body #studio-customization-pane .ce-used { position: static; width: 
   gap: 6px;
   margin-top: 10px;
 }
+
+/* Compact scalar tables share the same keyboard order as their labels. */
+body.studio-body .ce-form-body:has(> .ce-field-number):not(:has(> :not(.ce-field-number))) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  max-width: 36rem;
+}
+body.studio-body .ce-form-body:has(> .ce-field-number):not(:has(> :not(.ce-field-number))) > .ce-field {
+  display: grid;
+  gap: var(--studio-gap-1);
+  min-width: 0;
+}
+body.studio-body .ce-form-body:has(> .ce-field-number):not(:has(> :not(.ce-field-number))) .ce-label {
+  padding: 0;
+  text-align: left;
+}
+body.studio-body .ce-form-body:has(> .ce-field-number):not(:has(> :not(.ce-field-number))) .ce-control {
+  width: 100%;
+}
+body.studio-body .ce-form-body:has(> .ce-field-number):not(:has(> :not(.ce-field-number))) .ce-problem {
+  grid-column: 1;
+}

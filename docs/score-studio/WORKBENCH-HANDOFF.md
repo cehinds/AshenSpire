@@ -1,0 +1,96 @@
+# Score Studio workbench continuation
+
+Updated 2026-12-02. Branch: `codex/rpg-art-library-trims`.
+
+## Checkpoint status
+
+This is an unfinished development checkpoint, not an acceptance or release receipt.
+The art library and metallic trims are committed through `99f7b3f395` and pushed.
+The subsequent workbench changes are partially implemented. Preserve all work;
+`buildordinal.json` is generated/preexisting local state and excluded from commits.
+
+Known immediate boot blocker: `studio/sandboxControls.js` imports
+`studio/playScenarios.js`, which has not yet been implemented. The new quick menu
+also expects that module and `OpenDesignLibraryAction` from `designLibraryPane.js`.
+Canvas transforms and layer locks are not yet connected to a complete editor.
+Do not infer browser acceptance from earlier tests.
+
+## Authority and working method
+
+- User requests root planning/management with Sol 6.1 and Terra subagents.
+- Check open PRs, changelog and actual code before implementing duplicate work.
+- Push small checkpoints frequently so another AI can continue after usage limits.
+- Delete this task's branch and local worktree only after merge and verification
+  that no unmerged edits remain. Preserve other worktrees and archives.
+- Gameplay/content changes must be authored through Studio; extend missing UI first.
+- Keep UI options, text, schemas and tunables in JSON and runtime behavior in code.
+- Browser verification uses the in-app browser; current local preview is port 4898.
+
+## Overlap audit
+
+Live GitHub pull collection checked 2026-12-02: only open PR #3050 (Review to Test),
+not a competing feature implementation. GitHub search returned issues despite its
+PR qualifier, so the pull collection was used instead. Fetched `origin/dev` is
+`e8915bc56d`; the local branch has three unique commits and is 88 commits behind.
+Recent merged receipts verified against live GitHub and fetched Dev changelog:
+
+| Existing work | Reuse |
+| --- | --- |
+| #3239 project/deck menu extras | Recent, rename/delete/revert, import/export, stats/test |
+| #3231 field/tile context menus | Right-click/long-press and hover actions |
+| #3233 types/rarities/custom tags | Extend these existing Game rules sections |
+| #3230 pane actions and split Save | Reconcile new toolbar with existing wiring |
+| #3226 card icon editor | Reuse assignments, templates and priority ordering |
+| #3216 naming pools | Surface existing tag word pools and naming conventions |
+| #3221 card text projection | Diagnose authored-description mismatch; do not replace blindly |
+| #3222/#3227/#3235 art editing | Extend layer/composition controls |
+| #3191/#3193/#3158 Studio JSON | Extend current config and control registry |
+
+Rewards currently exposes class-pool filtering and class card lists; Shops exposes
+class filters and smith chance. Enemy Levels already has structured act ranges.
+These are reuse foundations, not evidence that the requested workflows are done.
+
+## Requested acceptance scope
+
+1. Centralized reusable panes, searchable text-input dropdowns, recent/relevant
+   suggestions and compact contextual New/Save/Play menus.
+2. Art library create/duplicate/edit/save/apply; shared tag/type/status rules;
+   draggable card art, pointer rotation and numeric degrees/position/scale.
+3. Mini layer stack: top index 0, right-side locks and selection, Select all,
+   arrows and drag ordering. Locks reserve exact indices, including additions.
+   Intrinsic background stays bottom. Preserve legacy persisted ordering.
+4. Per-card artwork/name/rules layout, faithful authored wording, tag icons,
+   naming pools/conventions and art-object priority in the pane.
+5. Reference values as a grid, labels above with hover help, one friendly heading.
+6. Save/configure/select/launch real scenarios, without accidental auto-launch.
+7. Source -> Trigger -> Effects builder: selectable enemy/card/relic/external
+   source, one or more effects. User explicitly confirmed BOTH gameplay and
+   visual effects, shown in separate lists. Reuse declarative hook contract and
+   visual event mapping; validate runnable combinations and prevent trigger loops.
+8. Structured progression/reward/merchant/encounter/drop-rate/rarity/level-list
+   editors: add/remove/duplicate, drag/drop where meaningful, save/export.
+9. Visible top toasts: green outline success, red outline failure with concise
+   reason; accessible status feedback, tooltips, short labels, few headers.
+10. JSON-configured tool controls and game data; no inert settings. Verify writes
+    use the same sources runtime consumes, with unrelated data preserved.
+
+## Execution order and evidence
+
+First preserve checkpoint and reconcile fetched Dev; repair missing dependencies.
+Then assign disjoint files per wave: shared controls/scenarios, canvas/layers,
+configuration editors, triggers. Root reviews integration and real-browser flows.
+Run focused model/persistence tests, then core suite, then browser acceptance.
+Do not publish a passing receipt for partial or untested features.
+
+Earlier pre-expansion tests: Design Library models and shared trim precedence
+passed; core suite was 164/164 before the unfinished canvas/scenario additions.
+Searchable choice focused tests passed before later menu changes. Re-run after
+integration. See `design-workbench-audit.md` for baseline task/click evidence.
+Baseline screenshots live in `docs/qa/studio-design-workbench`; the tiny
+`09-after-initial.jpg` is rejected evidence due to browser viewport trouble.
+
+The in-app viewport helper compounded effective zoom during prior capture; avoid
+repeating viewport set/reset. Read browser troubleshooting or use a fresh surface.
+Final browser acceptance must track actual clicks separately from text entry and
+verify save/reload, lock positions, pointer gestures, failed-save feedback and
+runtime parity. Restore only test content created during this task via Studio.

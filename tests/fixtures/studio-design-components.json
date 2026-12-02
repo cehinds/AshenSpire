@@ -1,0 +1,16 @@
+{
+  "files": [
+    {
+      "kind": "trim",
+      "entry": "arcane",
+      "duplicate": "trim.frost.silver",
+      "name": "Frost silver"
+    },
+    {
+      "kind": "art",
+      "entry": "icon.sword",
+      "duplicate": "icon.sword.ice",
+      "name": "Frost sword"
+    }
+  ]
+}

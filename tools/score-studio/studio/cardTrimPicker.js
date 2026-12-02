@@ -2,12 +2,15 @@ import { CardTrimCatalog } from '../../../src/ui/components/cardTrim.js';
 import { StudioText } from '../studioText.js';
 import { MutateSelectedCard } from './cardEdit.js';
 import { studioRegistries } from './studioCore.js';
+import { SearchableChoice } from './kit/searchableChoice.js';
+
+const originalFrame = '@original';
 
 function setTrim(card, trim)
 {
     if (trim)
     {
-        card.art = { ...card.art, trim };
+        card.art = { ...card.art, trim: trim === originalFrame ? null : trim };
         return;
     }
     if (card.art)
@@ -20,6 +23,11 @@ function setTrim(card, trim)
     }
 }
 
+export function ApplyDesignTrim(id)
+{
+    MutateSelectedCard(card => setTrim(card, id), { autoName: false, autoText: false });
+}
+
 export function CardTrimPicker(def)
 {
     const label = document.createElement('label');
@@ -28,17 +36,14 @@ export function CardTrimPicker(def)
     const select = document.createElement('select');
     select.dataset.cardTrimPicker = '';
     select.add(new Option(StudioText('artTab.trim.default'), ''));
+    select.add(new Option(StudioText('artTab.trim.original'), originalFrame));
     for (const [id, trim] of Object.entries(CardTrimCatalog(studioRegistries)))
     {
         const text = [trim.name, ...(trim.tags || [])].join(' · ');
         select.add(new Option(text, id));
     }
-    select.value = def.art?.trim || '';
-    select.addEventListener('change', () =>
-    {
-        const trim = select.value;
-        MutateSelectedCard((card) => setTrim(card, trim), { autoName: false, autoText: false });
-    });
-    label.append(select);
+    select.value = def.art?.trim === null ? originalFrame : def.art?.trim || '';
+    select.addEventListener('change', () => ApplyDesignTrim(select.value));
+    label.append(SearchableChoice(select, { label: label.textContent }));
     return label;
 }

@@ -50,16 +50,6 @@
       "action": "restart"
     },
     {
-      "id": "sandbox-class",
-      "event": "change",
-      "action": "restart"
-    },
-    {
-      "id": "sandbox-enemy",
-      "event": "change",
-      "action": "restart"
-    },
-    {
       "id": "btn-sandbox-endturn",
       "event": "click",
       "action": "endTurn"
@@ -70,5 +60,29 @@
     "fallbackMaximum": 3,
     "minimum": 10
   },
-  "endTurnReactionLimit": 8
+  "endTurnReactionLimit": 8,
+  "scenario": {
+    "storage": "ashenspire:scoreStudioScenarios:v1",
+    "samplePrefix": "scenario-",
+    "maxSeed": 4294967295,
+    "classes": [
+      "reaver",
+      "rogue",
+      "starseer",
+      "herald"
+    ],
+    "ids": {
+      "picker": "sandbox-scenario",
+      "configure": "sandbox-configure-scenario",
+      "launch": "sandbox-launch-scenario",
+      "fields": "sandbox-scenario-fields",
+      "name": "sandbox-scenario-name",
+      "deck": "sandbox-scenario-deck",
+      "seed": "sandbox-scenario-seed",
+      "save": "sandbox-save-scenario",
+      "result": "sandbox-scenario-result",
+      "classId": "sandbox-class",
+      "enemyId": "sandbox-enemy"
+    }
+  }
 }
