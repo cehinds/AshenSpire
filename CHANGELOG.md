@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-01
+
+- **Score Studio Art layers shows and edits procedural card art sprites** ([#3227](https://github.com/cehinds/AshenSpire/pull/3227), `0.7.5.423`). Buff, debuff, status and element cue sprites appear as their own rows in Art layers so you can swap, hide or restack them per card.
+
 ## 2026-11-30
 
 - **Score Studio edits card art layers and art by tag** ([#3222](https://github.com/cehinds/AshenSpire/pull/3222), `0.7.5.423`). Swap, hide and restack a card's layers, give a tag its own art, and the game draws the same.
