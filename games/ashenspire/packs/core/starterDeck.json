@@ -36,15 +36,19 @@
   "classDecks": {
     "reaver": [
       {
-        "card": "core.strike",
+        "card": "custom.card_mx3sl2zw",
         "copies": 4
       },
       {
-        "card": "core.defend",
+        "card": "custom.card_mx3sm2uc",
         "copies": 4
       },
       {
-        "card": "core.reaverSpecial",
+        "card": "custom.card_mx3tqotw",
+        "copies": 1
+      },
+      {
+        "card": "custom.card_mx3tb89q",
         "copies": 1
       }
     ],

@@ -118,6 +118,7 @@
     "attack": "Attack",
     "skill": "Skill",
     "spell": "Spell",
+    "smash": "Smash",
     "sweep": "Sweep",
     "counter": "Counter",
     "defend": "Defend",
@@ -167,6 +168,7 @@
     "barrier": "+ Bonus Poise",
     "poiseDamage": "+ Poise Dmg",
     "draw": "+ Draw",
+    "counterStacks": "+ Counter stacks",
     "burn": "+ Burn",
     "venom": "+ Venom",
     "exhaust": "+ Exhaust",
@@ -213,7 +215,9 @@
     "spCost": "SP Cost ",
     "mpCost": "MP Cost ",
     "addLabel": "Add a change to the upgraded card",
-    "addPrompt": "+ Add upgrade change...",
+    "addPrompt": "+ Add effect or status...",
+    "effectsGroup": "Effects",
+    "statusesGroup": "Statuses",
     "add": "Add",
     "text": "Upgraded card text",
     "autoTextTip": "Write the upgraded card text from its upgraded effects",
@@ -225,10 +229,11 @@
     "derivedSeparator": ", "
   },
   "upgradeRows": {
-    "$note": "The inspector's upgrade value rows: one numeric value of the upgraded card each.",
+    "$note": "The inspector's upgrade value rows: one row per effect of the upgraded card.",
     "listLabel": "Upgrade values",
     "label": "Upgrade: ",
     "valueTip": "The upgraded card's own number",
+    "targetTip": "Who this upgraded effect targets",
     "remove": "Remove this change from the upgraded card"
   },
   "textWarnings": {
@@ -372,5 +377,20 @@
     "saved": "Saved {file}.",
     "draftOnly": "Updated preview; start npm run play to write repo files.",
     "saveFailed": "Could not save: {message}"
+  },
+  "contextMenu": {
+    "$note": "Right-click context menu on card tiles and clickable score chip hint.",
+    "label": "Card actions",
+    "edit": "Edit card",
+    "tuneWeights": "Tune card weights",
+    "duplicate": "Duplicate",
+    "testSandbox": "Test in simulator",
+    "addToDeck": "Add to deck…",
+    "select": "Select card",
+    "deselect": "Deselect card",
+    "delete": "Delete card",
+    "deleteSelected": "Delete {count} selected…",
+    "protectedHint": "Core cards are protected from deletion",
+    "chipTuneTip": "Click to tune this weight in the Weights pane"
   }
 }

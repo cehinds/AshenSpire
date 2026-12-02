@@ -1,7 +1,8 @@
-// Small render helpers for the content editor: build elements from options, never HTML strings.
-
-/** One element: { className, text, title, attributes, on: { event: handler } } plus children. */
-export function El(tag, options = {}, children = [])
+export function CreateElement(
+    tag,
+    options = {},
+    children = [],
+)
 {
     const element = document.createElement(tag);
     if (options.className)
@@ -28,13 +29,19 @@ export function El(tag, options = {}, children = [])
     return element;
 }
 
-/** A plain button with a click handler. */
-export function Button(text, className, onClick, title = '')
+export const El = CreateElement;
+
+export function Button(
+    text,
+    className,
+    onClick,
+    title = '',
+)
 {
     const attributes = {
         type: 'button',
     };
-    return El('button', {
+    return CreateElement('button', {
         className,
         text,
         title,
@@ -45,10 +52,17 @@ export function Button(text, className, onClick, title = '')
     });
 }
 
-/** An input whose `input` event hands its text to `onText`. */
-export function TextInput(value, onText, { className = '', type = 'text', list = '' } = {})
+export function TextInput(
+    value,
+    onText,
+    {
+        className = '',
+        type = 'text',
+        list = '',
+    } = {},
+)
 {
-    const input = El('input', {
+    const input = CreateElement('input', {
         className,
         attributes: {
             type,
@@ -66,10 +80,9 @@ export function TextInput(value, onText, { className = '', type = 'text', list =
     return input;
 }
 
-// One <option> of a dropdown: the text shown and the value it stands for.
 export function Option(text, value)
 {
-    return El('option', {
+    return CreateElement('option', {
         text,
         attributes: {
             value,
@@ -77,9 +90,14 @@ export function Option(text, value)
     });
 }
 
-/** A datalist of suggestions with a stable id. */
 export function DataList(id, options)
 {
-    const children = options.map((option) => El('option', { attributes: { value: option } }));
-    return El('datalist', { attributes: { id } }, children);
+    const children = options.map((option) =>
+        CreateElement('option', { attributes: { value: option } }),
+    );
+    return CreateElement(
+        'datalist',
+        { attributes: { id } },
+        children,
+    );
 }

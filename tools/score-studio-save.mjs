@@ -34,8 +34,11 @@ import {
 } from './score-studio/studioSaveFiles.js';
 import {
     MergedPackCardsText,
+    MergedResourceVariantsText,
     PackCardDataProblem,
     PackCardsSaveText,
+    PackResourceVariantsPath,
+    PackResourceVariantsWriteName,
     RebuildFromPackCards,
     RunPackCardsBuildStep,
 } from './score-studio-pack-cards.mjs';
@@ -996,6 +999,31 @@ function gameFileBytes(
         : merged;
 }
 
+function planResourceVariantsWrite(
+    mergedCardsText,
+    data,
+    plan,
+)
+{
+    const target = plan.pathOf(PackResourceVariantsPath);
+    if (!existsSync(target))
+    {
+        return null;
+    }
+    const prior = readFileSync(target, textEncoding);
+    const merged = MergedResourceVariantsText(prior, JSON.parse(mergedCardsText), data);
+    if (merged === prior)
+    {
+        return null;
+    }
+    plan.priorBytes[PackResourceVariantsWriteName] = prior;
+    return {
+        name: PackResourceVariantsWriteName,
+        target,
+        bytes: merged,
+    };
+}
+
 /** Splits the sent files into the writes a Save owes and the names whose data is unchanged. */
 function planStudioSaveWrites(dataByName, plan)
 {
@@ -1022,6 +1050,18 @@ function planStudioSaveWrites(dataByName, plan)
             target: plan.pathOf(spec.path),
             bytes,
         });
+        if (spec.savesToGame)
+        {
+            const variantsWrite = planResourceVariantsWrite(
+                bytes,
+                data,
+                plan,
+            );
+            if (variantsWrite)
+            {
+                writes.push(variantsWrite);
+            }
+        }
     }
     return {
         writes,
@@ -1031,7 +1071,7 @@ function planStudioSaveWrites(dataByName, plan)
 
 function writesGameFile(writes)
 {
-    return writes.some((write) => StudioSaveFiles[write.name].savesToGame);
+    return writes.some((write) => Boolean(StudioSaveFiles[write.name]?.savesToGame));
 }
 
 function defaultBuildStep(rootDir, env)
@@ -1186,7 +1226,9 @@ export function SaveStudioSave(
         savedAt: writes.length
             ? savedAt
             : null,
-        written: writes.map((write) => write.name),
+        written: writes
+            .filter((write) => write.name in StudioSaveFiles)
+            .map((write) => write.name),
         unchanged,
         rebuilt,
     };

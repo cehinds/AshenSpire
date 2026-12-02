@@ -17,5 +17,14 @@
     "object": "Object",
     "secondaryObject": "Second object",
     "foreground": "Foreground effect"
+  },
+  "proceduralNames": {
+    "$note": "Labels for procedural sprite rows not listed in balanceCardArt.json layers.",
+    "elementCue": "Element cue",
+    "modifierChevrons": "Modifier arrows",
+    "modifierAura": "Modifier aura",
+    "modifierObject": "Modifier object",
+    "statusGlow": "Status glow",
+    "statusMark": "Status mark"
   }
 }

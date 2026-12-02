@@ -1603,8 +1603,6 @@ body.studio-body .studio-card-tile.is-art-loading .studio-card-stage {
     animation: none;
   }
 }
-
-
 .card-appearances-list {
   display: flex;
   flex-direction: column;
@@ -1699,4 +1697,77 @@ body.studio-body .studio-card-tile.is-art-loading .studio-card-stage {
 .appearances-pool-select {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+body.studio-body .studio-quickbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  margin-left: auto;
+}
+body.studio-body .studio-quickbar .s-btn-sm {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+body.studio-body .play-game-host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+body.studio-body .play-frame-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--st-border);
+  background: var(--st-surface);
+}
+body.studio-body .play-viewport-switch {
+  display: inline-flex;
+  gap: 4px;
+}
+body.studio-body .play-viewport-switch .s-btn.is-active {
+  border-color: var(--st-accent);
+  color: var(--st-accent);
+}
+body.studio-body .play-frame-stage {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-height: 520px;
+  background: #0d0b08;
+  overflow: auto;
+}
+body.studio-body .play-game-frame {
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  border: 0;
+  background: #0d0b08;
+}
+body.studio-body .play-game-frame.is-mobile {
+  width: 390px;
+  max-width: 100%;
+  height: 844px;
+  margin: 12px auto;
+  border: 1px solid var(--st-border);
+  border-radius: 14px;
+}
+body.studio-body .card-context-menu {
+  position: fixed;
+  z-index: 200;
+  min-width: 196px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .45);
+}
+body.studio-body .feature-score.is-tunable {
+  cursor: pointer;
+}
+body.studio-body .feature-score.is-tunable:hover {
+  text-decoration: underline;
 }

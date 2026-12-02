@@ -1,0 +1,94 @@
+import playConfig from './playView.json' with { type: 'json' };
+import { DomEvent } from './kit/dom.js';
+
+export const PLAY_VIEW_ID = playConfig.viewId;
+export const PLAY_HOST_ID = playConfig.hostId;
+
+function frameElement()
+{
+    return document.getElementById(playConfig.frameId);
+}
+
+function hostElement()
+{
+    return document.getElementById(playConfig.hostId);
+}
+
+function setViewportMode(isMobile)
+{
+    const frame = frameElement();
+    const desktop = document.getElementById(playConfig.desktopId);
+    const mobile = document.getElementById(playConfig.mobileId);
+    frame?.classList.toggle(playConfig.mobileClass, isMobile);
+    desktop?.classList.toggle(playConfig.activeClass, !isMobile);
+    mobile?.classList.toggle(playConfig.activeClass, isMobile);
+}
+
+function cacheBustedUrl(baseUrl)
+{
+    const joiner = baseUrl.includes(playConfig.queryJoin)
+        ? playConfig.ampersand
+        : playConfig.queryJoin;
+    return [
+        baseUrl,
+        joiner,
+        playConfig.reloadParam,
+        playConfig.querySeparator,
+        String(Date.now()),
+    ].join('');
+}
+
+export function EnsurePlayViewLoaded()
+{
+    const frame = frameElement();
+    if (!frame || frame.hasAttribute(playConfig.srcAttribute))
+    {
+        return;
+    }
+    const targetSrc = frame.dataset[playConfig.dataSrcField];
+    if (targetSrc)
+    {
+        frame.src = targetSrc;
+    }
+}
+
+export function MountPlayInTab()
+{
+    const tabPanel = document.getElementById(playConfig.tabPanelId);
+    const host = hostElement();
+    if (tabPanel && host && host.parentNode !== tabPanel)
+    {
+        tabPanel.append(host);
+    }
+    EnsurePlayViewLoaded();
+}
+
+export function ReloadPlayView()
+{
+    const frame = frameElement();
+    if (!frame)
+    {
+        return;
+    }
+    const baseSrc = frame.dataset[playConfig.dataSrcField] || frame.src;
+    if (baseSrc)
+    {
+        frame.src = cacheBustedUrl(baseSrc);
+    }
+}
+
+export function Wire()
+{
+    document.getElementById(playConfig.reloadId)?.addEventListener(
+        DomEvent.Click,
+        ReloadPlayView,
+    );
+    document.getElementById(playConfig.desktopId)?.addEventListener(
+        DomEvent.Click,
+        () => setViewportMode(false),
+    );
+    document.getElementById(playConfig.mobileId)?.addEventListener(
+        DomEvent.Click,
+        () => setViewportMode(true),
+    );
+}

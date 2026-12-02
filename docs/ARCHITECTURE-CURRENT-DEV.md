@@ -5,7 +5,7 @@
 > and [`COMPONENT-MODEL-ARCHITECTURE.md`](./COMPONENT-MODEL-ARCHITECTURE.md).
 
 - Source branch: `dev`
-- Source commit: `78edfa56ad836527a88ca83d3f76a0e590ad376b`
+- Source commit: `f12070e57e559c9050963cb7572f428d1bd0a08c`
 - Boundary status: **PASS**
 
 ## Core architecture that this refresh must preserve
@@ -21,7 +21,7 @@
 
 | Area | Path | Tracked files |
 |---|---|---:|
-| Domain models and contracts | `src/model/` | 409 |
+| Domain models and contracts | `src/model/` | 410 |
 | Headless simulation/services | `src/engine/` | 91 |
 | Application lifecycle and action services | `src/services/` | 5 |
 | Screen presenters/hosts | `src/ui/screens/` | 26 |
@@ -31,8 +31,8 @@
 | Code-side content adapters | `src/content/` | 302 |
 | Authoritative JSON/CSV content | `content/source/` | 223 |
 | Transport | `src/net/` | 0 |
-| Tests | `tests/` | 1978 |
-| Architecture/tooling | `tools/` | 1272 |
+| Tests | `tests/` | 1994 |
+| Architecture/tooling | `tools/` | 1290 |
 
 ## Current implementation signals
 
@@ -52,8 +52,8 @@
 
 ## File-shape summary
 
-Tracked files: **7740**.
-Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 56, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 24, `.js` 1583, `.json` 2859, `.md` 635, `.mjs` 2248, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 156, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 1.
+Tracked files: **7780**.
+Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 57, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 24, `.js` 1596, `.json` 2876, `.md` 635, `.mjs` 2257, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 156, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 1.
 
 This file is an inventory, not architecture authority. A refresh may update
 the counts, source commit, and observed signals, but it must not rewrite the

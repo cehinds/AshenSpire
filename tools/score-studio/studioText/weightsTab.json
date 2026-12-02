@@ -259,6 +259,7 @@
     "openSavedFailed": "Open saved failed: {message}",
     "weightChanges": "{count} weight change(s)",
     "editedCards": "{count} edited or new card(s)",
+    "gameRulesEdited": "{count} Game rules file(s) edited",
     "artChanged": "Art layer changes",
     "artUnchanged": "No art layer changes",
     "reverted": "Reverted to the repo version",

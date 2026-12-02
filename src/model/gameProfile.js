@@ -201,6 +201,24 @@ function projectGameCardCore(subject, idOrInstance, { rampless = false, probe = 
         // A ranked ability card keeps its grade numbers; only a drawback-removal step applies.
         chosen = FastDataClone(ApplyDrawbackSteps(chosen, upgradeStepsOf(idOrInstance)));
     }
+    // An authored upgrade cost must still honor disabled resource pools (SP / MP off).
+    if (upgradedCopy)
+    {
+        if (!enabled.includes(STAMINA_POOL))
+        {
+            for (const field of StaminaCostFields(chargeRules))
+            {
+                if (chosen[field] !== undefined)
+                {
+                    chosen[field] = 0;
+                }
+            }
+        }
+        if (!enabled.includes(MANA_POOL) && chosen.manaCost !== undefined)
+        {
+            chosen.manaCost = 0;
+        }
+    }
     // Card ranks (SPEC 13.4o) when the profile turns them on: each rank past 1 adds 1 to the primary number, as Legacy's resolveCard does.
     if (
         typeof idOrInstance === 'object' && gameModule(subject, 'progression')?.cardRanks === true
@@ -407,8 +425,14 @@ export function applyGameProfileToContent(baseBundle, profileOrAuthor = 'default
         );
         // Existing registry schemas use tags through the tagging relation table.
         const raw = additions.map(({ tags, resourceCosts, kindIds, combatEffectsTiming, ...def }) =>
-            def
-        );
+        {
+            const hasDamage = [...(def.effects || []), ...(def.upgrade?.effects || [])].some(
+                effect => effect.op === 'damage',
+            );
+            return hasDamage && def.exposureBuildupPerHit === undefined
+                ? { ...def, exposureBuildupPerHit: 0 }
+                : def;
+        });
         bundle.cards = [
             ...(bundle.cards || []).filter(def => !raw.some(row => row.id === def.id)),
             ...raw,

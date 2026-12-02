@@ -22,11 +22,14 @@
     "dockEditor": "Dock editor"
   },
   "views": {
-    "$note": "The four views the pane can show.",
+    "$note": "The views the pane can show.",
     "properties": "Properties",
     "design": "Design",
     "weights": "Weights",
-    "decks": "Deck lists"
+    "decks": "Deck lists",
+    "icons": "Card icons",
+    "rules": "Game rules",
+    "play": "Play"
   },
   "scope": {
     "$note": "The line under the name saying what an edit in each view reaches.",
@@ -34,6 +37,9 @@
     "design": "Shared art layers · rules apply to every matching card",
     "weights": "Global scoring · changes rescore every card",
     "decks": "Deck membership · changes only the chosen deck",
+    "icons": "Card icons · one rail for every card face",
+    "rules": "Game rules and settings · every card and fight follows them",
+    "play": "Local build · play-test saved game changes live",
     "choose": "Choose a {noun} in the library to edit it."
   },
   "contextFields": {
@@ -41,6 +47,7 @@
     "design": "Art layers on this card",
     "weights": "Weights for this card",
     "decks": "Decks with this card",
+    "play": "Local game test view",
     "fallback": "Fields for this card"
   },
   "entity": {
@@ -159,6 +166,7 @@
     "matchOne": "{count} match",
     "matchMany": "{count} matches",
     "searchPlaceholder": "Search {total} features",
+    "stanceTag": "{name} stance ({id})",
     "statusOption": "Status: {id}",
     "keywordOption": "Keyword: {id}",
     "effects": {
@@ -173,6 +181,7 @@
       "restoreStamina": "Restore SP",
       "restoreMana": "Restore MP",
       "applyReflect": "Reflect",
+      "gainCounterStacks": "Counter stacks",
       "removeStatus": "Cleanse Debuff",
       "moveEngagement": "Move Engagement",
       "pullEnemy": "Pull Enemy"
@@ -196,6 +205,8 @@
     "amountFormulaTip": "Formula-computed value",
     "gainBarrier": "Gain Bonus Poise (gainBarrier)",
     "gainBarrierAmountTip": "Bonus Poise stacks (+5 Poise per stack)",
+    "gainCounterStacks": "Gain Counter stacks",
+    "gainCounterStacksAmountTip": "Counter stacks gained when the card is played",
     "ownAmountTip": "The card's own number, before the hero's bonus",
     "keywordMultiplier": "×{multiplier}",
     "nextSpellCharge": "Next spell charge",

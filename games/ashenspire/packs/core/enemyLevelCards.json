@@ -197,13 +197,13 @@
       }
     },
     {
-      "id": "blightHound.level.defend",
-      "name": "Defend",
+      "id": "blightHound.level.custom.card_mx3sm2uc",
+      "name": "Guard",
       "source": "shared",
-      "from": "core.defend",
+      "from": "custom.card_mx3sm2uc",
       "move": {
         "intent": "block",
-        "block": 5,
+        "block": 6,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -4141,13 +4141,13 @@
       }
     },
     {
-      "id": "reedpipePoacher.level.defend",
-      "name": "Defend",
+      "id": "reedpipePoacher.level.custom.card_mx3sm2uc",
+      "name": "Guard",
       "source": "shared",
-      "from": "core.defend",
+      "from": "custom.card_mx3sm2uc",
       "move": {
         "intent": "block",
-        "block": 5,
+        "block": 6,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -4595,13 +4595,13 @@
       }
     },
     {
-      "id": "blackrushStork.level.defend",
-      "name": "Defend",
+      "id": "blackrushStork.level.custom.card_mx3sm2uc",
+      "name": "Guard",
       "source": "shared",
-      "from": "core.defend",
+      "from": "custom.card_mx3sm2uc",
       "move": {
         "intent": "block",
-        "block": 5,
+        "block": 6,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -6001,13 +6001,13 @@
       }
     },
     {
-      "id": "mirrorFanAbbess.level.defend",
-      "name": "Defend",
+      "id": "mirrorFanAbbess.level.custom.card_mx3sm2uc",
+      "name": "Guard",
       "source": "shared",
-      "from": "core.defend",
+      "from": "custom.card_mx3sm2uc",
       "move": {
         "intent": "block",
-        "block": 5,
+        "block": 6,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -6229,13 +6229,13 @@
       }
     },
     {
-      "id": "rimewheelPenitent.level.defend",
-      "name": "Defend",
+      "id": "rimewheelPenitent.level.custom.card_mx3sm2uc",
+      "name": "Guard",
       "source": "shared",
-      "from": "core.defend",
+      "from": "custom.card_mx3sm2uc",
       "move": {
         "intent": "block",
-        "block": 5,
+        "block": 6,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -6804,13 +6804,13 @@
       }
     },
     {
-      "id": "sootwingBat.level.defend",
-      "name": "Defend",
+      "id": "sootwingBat.level.custom.card_mx3sm2uc",
+      "name": "Guard",
       "source": "shared",
-      "from": "core.defend",
+      "from": "custom.card_mx3sm2uc",
       "move": {
         "intent": "block",
-        "block": 5,
+        "block": 6,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -7135,13 +7135,13 @@
       }
     },
     {
-      "id": "slagwingHeron.level.defend",
-      "name": "Defend",
+      "id": "slagwingHeron.level.custom.card_mx3sm2uc",
+      "name": "Guard",
       "source": "shared",
-      "from": "core.defend",
+      "from": "custom.card_mx3sm2uc",
       "move": {
         "intent": "block",
-        "block": 5,
+        "block": 6,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1
@@ -7252,13 +7252,13 @@
       }
     },
     {
-      "id": "ashSilkWeaver.level.defend",
-      "name": "Defend",
+      "id": "ashSilkWeaver.level.custom.card_mx3sm2uc",
+      "name": "Guard",
       "source": "shared",
-      "from": "core.defend",
+      "from": "custom.card_mx3sm2uc",
       "move": {
         "intent": "block",
-        "block": 5,
+        "block": 6,
         "sp": 2,
         "weight": 25,
         "maxConsecutive": 1

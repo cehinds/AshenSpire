@@ -64,6 +64,10 @@ export const EFFECT_SCORE_KEYS = Object.freeze({
         part: 'reflect',
         weight: 'applyReflect',
     },
+    gainCounterStacks: {
+        part: 'counter',
+        weight: 'counterStack',
+    },
     pullEnemy: {
         part: 'pull',
         weight: 'pullEnemy',

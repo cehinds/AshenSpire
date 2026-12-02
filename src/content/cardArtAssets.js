@@ -10,6 +10,15 @@ export function CardArtAssetsOfKind(kind)
     });
 }
 
+const ASSET_KINDS = ['background', 'effect', 'object'];
+
+/** The kind (background, effect or object) an asset id names, or null for any other asset. */
+export function CardArtAssetKind(assetId)
+{
+    const parts = String(assetId).split('.');
+    return ASSET_KINDS.find((kind) => parts.includes(kind)) ?? null;
+}
+
 export const cardArtBackgroundAssets = CardArtAssetsOfKind('background');
 export const cardArtEffectAssets = CardArtAssetsOfKind('effect');
 export const cardArtObjectAssets = CardArtAssetsOfKind('object');

@@ -127,6 +127,7 @@ Paths are inside `content/source/` unless they start with `src/`.
 | Feat and progression-relic numbers | `balanceProgressionFeats.json`, `balanceProgressionRelics.json` | |
 | Relic powers (Forsaken Medallion and the rest) | `balancePowers.json` | |
 | Sigils: strength, drop chance | `balanceSigils.json` | Sigil names, rarity, cost and text: `sigils.json`. |
+| Card icon rail: icon order, groups, caps, size, colors, templates | `balanceCardIconRail.json` | Edit in Score Studio, Customize, Card icons. |
 | Equipment: swapping, mounts, rarity bonuses | `balanceEquipment.json` | |
 | Smithing stones and services | `balanceSmithing.json` | |
 | Poise and stagger | `balancePoise.json`, `balanceStagger.json` | |

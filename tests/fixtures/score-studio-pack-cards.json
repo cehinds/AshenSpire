@@ -131,5 +131,63 @@
     "lockBefore": "lock before",
     "lockAfter": "lock after",
     "failure": "build broke"
+  },
+  "variants": {
+    "newCard": {
+      "name": "QA Variant Card",
+      "type": "attack",
+      "cost": 1,
+      "staminaCost": 1,
+      "manaCost": 2
+    },
+    "repriceSet": {
+      "cost": 2,
+      "staminaCost": 2,
+      "manaCost": 1
+    },
+    "expectedNew": {
+      "none": {
+        "cost": 0,
+        "staminaCost": 0,
+        "manaCost": 0
+      },
+      "sp": {
+        "cost": 1,
+        "staminaCost": 1,
+        "manaCost": 0
+      },
+      "mp": {
+        "cost": 0,
+        "staminaCost": 0,
+        "manaCost": 2
+      },
+      "sp,mp": {
+        "cost": 1,
+        "staminaCost": 1,
+        "manaCost": 2
+      }
+    },
+    "expectedRepriced": {
+      "none": {
+        "cost": 0,
+        "staminaCost": 0,
+        "manaCost": 0
+      },
+      "sp": {
+        "cost": 2,
+        "staminaCost": 2,
+        "manaCost": 0
+      },
+      "mp": {
+        "cost": 0,
+        "staminaCost": 0,
+        "manaCost": 1
+      },
+      "sp,mp": {
+        "cost": 2,
+        "staminaCost": 2,
+        "manaCost": 1
+      }
+    }
   }
 }

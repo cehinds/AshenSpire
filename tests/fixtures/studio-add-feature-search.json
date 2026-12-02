@@ -1,0 +1,42 @@
+{
+  "$note": "Add feature options as [value, label] pairs; each case lists the values a search must return, best first.",
+  "options": [
+    ["effect:gainCounterStacks", "Counter stacks"],
+    ["effect:damage", "Damage"],
+    ["status:dazed", "Dazed"],
+    ["status:invulnerability", "Invulnerability"],
+    ["tag:counter:melee", "Counter melee (counter:melee)"],
+    ["tag:counter:ranged", "Counter ranged (counter:ranged)"],
+    ["tag:damage:arcane", "Arcane (damage:arcane)"],
+    ["tag:school:force", "Force (school:force)"],
+    ["tag:counterstrike", "Counterstrike (counterstrike)"]
+  ],
+  "cases": [
+    {
+      "search": "counter",
+      "expected": [
+        "effect:gainCounterStacks",
+        "tag:counter:melee",
+        "tag:counter:ranged",
+        "tag:counterstrike"
+      ]
+    },
+    {
+      "search": "counter melee",
+      "expected": [
+        "tag:counter:melee"
+      ]
+    },
+    {
+      "search": "dam",
+      "expected": [
+        "effect:damage",
+        "tag:damage:arcane"
+      ]
+    },
+    {
+      "search": "nothing",
+      "expected": []
+    }
+  ]
+}
