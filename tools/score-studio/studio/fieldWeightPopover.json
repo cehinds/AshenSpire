@@ -1,0 +1,15 @@
+{
+  "$note": "The small weight editor a field's right-click menu opens, read by fieldWeightPopover.js. Words are in studioText contextMenu.weightPopover.",
+  "popoverClass": "studio-weight-popover",
+  "headingClass": "studio-weight-popover-heading",
+  "rowClass": "studio-weight-popover-row",
+  "actionsClass": "studio-weight-popover-actions",
+  "inputClass": "studio-weight-popover-input",
+  "buttonClass": "s-btn s-btn-sm",
+  "layerSelector": "dialog[open]",
+  "inputType": "number",
+  "checkboxType": "checkbox",
+  "role": "dialog",
+  "edgeMarginPx": 8,
+  "gapPx": 4
+}

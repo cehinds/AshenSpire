@@ -47,6 +47,11 @@ import { SelectedCardDef } from './cardEdit.js';
 import { ApplyCardKindOptions } from './stanceTags.js';
 import { StudioText } from '../studioText.js';
 import { RenderUpgradeRows } from './upgradeRows.js';
+import {
+    EffectRowKey,
+    NamedWeightKey,
+    WEIGHT_KEY_ATTRIBUTE,
+} from './featureWeightKeys.js';
 import { RenderUpgradeSection } from './upgradeSection.js';
 import { RenderCardTextView } from './cardTextView.js';
 import { UpgradePreview } from './upgradePreview.js';
@@ -544,11 +549,19 @@ function tagRowHtml(
     return `${label}${controlsHtml(warning + editable, remove)}${InfoLineHtml(info)}`;
 }
 
-function appendFeatureRow(list, html)
+function appendFeatureRow(
+    list,
+    html,
+    weightKey,
+)
 {
     const row = document.createElement(ROW_TAG);
     row.className = FEATURE_ROW_CLASS;
     row.innerHTML = html;
+    if (weightKey)
+    {
+        row.setAttribute(WEIGHT_KEY_ATTRIBUTE, weightKey);
+    }
     list.appendChild(row);
 }
 
@@ -592,6 +605,7 @@ function appendEffectRows(
                 index,
                 warning + nextChip(),
             ),
+            EffectRowKey(effect),
         );
     });
 }
@@ -615,6 +629,7 @@ function appendKeywordAndTagRows(
                 index,
                 warning + nextChip(),
             ),
+            NamedWeightKey(keyword),
         );
     });
     ShownTagsOf(def).forEach(tag =>
@@ -630,6 +645,7 @@ function appendKeywordAndTagRows(
                 nextChip(),
                 warning,
             ),
+            NamedWeightKey(tag),
         );
     });
 }

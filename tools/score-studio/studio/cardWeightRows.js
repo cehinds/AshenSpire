@@ -2,6 +2,10 @@
 import { ParseUpgradeTag, UpgradeTagLabel } from '../../../src/model/combatPower.js';
 import { state } from './studioState.js';
 import { EFFECT_SCORE_KEYS } from './featureText.js';
+import {
+    EffectRowKey,
+    NamedWeightKey,
+} from './featureWeightKeys.js';
 import { CardKindOf, ScoreCardEntry } from './cardModel.js';
 import {
     CATEGORY_KEYS,
@@ -48,27 +52,11 @@ const CountPart = Object.freeze({
     'effect count': 'effectCount',
     'drawback count': 'drawbackCount',
 });
-const EffectOp = Object.freeze({
-    applyStatus: 'applyStatus',
-    gainBarrier: 'gainBarrier',
-    damage: 'damage',
-});
-const BARRIER_STATUS = 'barrier';
+const EffectOp = Object.freeze({ damage: 'damage' });
 const CostId = Object.freeze({
     sp: 'sp',
     mp: 'mp',
 });
-
-// The weight row an effect op is scored by: its EFFECT_SCORE_KEYS weight, else its own entry.
-function effectWeightKey(op)
-{
-    const weight = EFFECT_SCORE_KEYS[op]?.weight ?? (state.scoring.effects?.[op]
-        ? op
-        : null);
-    return weight
-        ? WeightKey(WeightGroup.effects, weight)
-        : null;
-}
 
 function upgradeWeightKey(def, part)
 {
@@ -79,19 +67,6 @@ function upgradeWeightKey(def, part)
     return upgrade
         ? WeightKey(WeightGroup.upgradeTags, upgrade.family)
         : null;
-}
-
-function namedWeightKey(part)
-{
-    if (state.scoring.keywords?.[part])
-    {
-        return WeightKey(WeightGroup.keywords, part);
-    }
-    if (state.scoring.tags?.[part])
-    {
-        return WeightKey(WeightGroup.tags, part);
-    }
-    return null;
 }
 
 // The weight row a ScoreCard part is scored by; upgrade parts are named by the card's tags.
@@ -119,18 +94,7 @@ function scorePartWeightKey(def, part)
     {
         return WeightKey(WeightGroup.effects, effect);
     }
-    return namedWeightKey(part) ?? upgradeWeightKey(def, part);
-}
-
-function effectRowKey(effect)
-{
-    if (effect.op === EffectOp.applyStatus)
-    {
-        return WeightKey(WeightGroup.statuses, effect.status);
-    }
-    return effect.op === EffectOp.gainBarrier
-        ? WeightKey(WeightGroup.statuses, BARRIER_STATUS)
-        : effectWeightKey(effect.op);
+    return NamedWeightKey(part) ?? upgradeWeightKey(def, part);
 }
 
 // Too few feature rows are topped up with the card's largest other score parts.
@@ -205,7 +169,7 @@ export function CardWeightKeys(def)
     }
     for (const effect of effects)
     {
-        const key = effectRowKey(effect);
+        const key = EffectRowKey(effect);
         if (key && !features.includes(key))
         {
             features.push(key);

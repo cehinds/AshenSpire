@@ -1,0 +1,81 @@
+{
+  "$note": "Neutral cards for the field reset tests: shipped is the game's card, edited the Studio copy.",
+  "shipped": {
+    "name": "Fixture one",
+    "rarity": "common",
+    "type": "attack",
+    "cost": 1,
+    "tags": [
+      "maneuver:attack",
+      "targeting:single",
+      "camp:spell"
+    ],
+    "_autoName": false
+  },
+  "edited": {
+    "name": "Changed",
+    "rarity": "rare",
+    "type": "skill",
+    "cost": 2,
+    "manaCost": 3,
+    "tags": [
+      "maneuver:casting",
+      "targeting:area",
+      "camp:spell",
+      "extra:tag"
+    ],
+    "_autoName": true
+  },
+  "resets": {
+    "name": {
+      "keys": [
+        "name",
+        "_autoName"
+      ]
+    },
+    "type": {
+      "keys": [
+        "type"
+      ],
+      "tagPrefixes": [
+        "maneuver:"
+      ]
+    },
+    "target": {
+      "tagPrefixes": [
+        "targeting:"
+      ]
+    },
+    "mana": {
+      "keys": [
+        "manaCost"
+      ]
+    }
+  },
+  "expect": {
+    "name": {
+      "name": "Fixture one",
+      "_autoName": false
+    },
+    "type": {
+      "type": "attack",
+      "tags": [
+        "targeting:area",
+        "camp:spell",
+        "extra:tag",
+        "maneuver:attack"
+      ]
+    },
+    "target": {
+      "tags": [
+        "maneuver:casting",
+        "camp:spell",
+        "extra:tag",
+        "targeting:single"
+      ]
+    },
+    "mana": {
+      "manaCost": null
+    }
+  }
+}

@@ -446,6 +446,18 @@ function syncWeightTwins(source)
     }
 }
 
+/** Redraws every row for one weight key from the stored value, after an edit made elsewhere. */
+export function SyncWeightRows(weightKey)
+{
+    for (const row of document.querySelectorAll(RowSelector.twins))
+    {
+        if (row.dataset.weightKey === weightKey)
+        {
+            row.weightSync?.();
+        }
+    }
+}
+
 function afterEdit(view)
 {
     showStored(view);

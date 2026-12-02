@@ -1,0 +1,9 @@
+{
+  "$note": "Weight-key lookup constants for featureWeightKeys.js and inspector.js.",
+  "attribute": "data-weight-key",
+  "barrierStatus": "barrier",
+  "effectOps": {
+    "applyStatus": "applyStatus",
+    "gainBarrier": "gainBarrier"
+  }
+}

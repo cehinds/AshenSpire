@@ -120,6 +120,9 @@
     "tools/score-studio/studio/cardFeatureEdits.js": {
       "max": 9
     },
+    "tools/score-studio/studio/cardFieldFacts.js": {
+      "max": 5
+    },
     "tools/score-studio/studio/cardGallery.js": {
       "max": 81
     },
@@ -165,6 +168,9 @@
     "tools/score-studio/studio/cardTextView.js": {
       "max": 0
     },
+    "tools/score-studio/studio/cardTileHover.js": {
+      "max": 12
+    },
     "tools/score-studio/studio/cardTypeMigration.js": {
       "max": 0
     },
@@ -172,13 +178,16 @@
       "max": 0
     },
     "tools/score-studio/studio/cardWeightRows.js": {
-      "max": 38
+      "max": 35
     },
     "tools/score-studio/studio/chargedCosts.js": {
       "max": 1
     },
     "tools/score-studio/studio/contextFields.js": {
       "max": 48
+    },
+    "tools/score-studio/studio/contextMenuHandlers.js": {
+      "max": 1
     },
     "tools/score-studio/studio/costRulesSync.js": {
       "max": 0
@@ -209,6 +218,24 @@
     },
     "tools/score-studio/studio/featureText.js": {
       "max": 101
+    },
+    "tools/score-studio/studio/featureWeightKeys.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/fieldListDialog.js": {
+      "max": 13
+    },
+    "tools/score-studio/studio/fieldMenuNavigation.js": {
+      "max": 7
+    },
+    "tools/score-studio/studio/fieldReset.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/fieldWeightEdit.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/fieldWeightPopover.js": {
+      "max": 23
     },
     "tools/score-studio/studio/filterPanel.js": {
       "max": 2
@@ -245,6 +272,12 @@
     },
     "tools/score-studio/studio/itemsGallery.js": {
       "max": 55
+    },
+    "tools/score-studio/studio/kit/contextMenu.js": {
+      "max": 8
+    },
+    "tools/score-studio/studio/kit/contextMenuRegistry.js": {
+      "max": 1
     },
     "tools/score-studio/studio/kit/controlBinder.js": {
       "max": 8

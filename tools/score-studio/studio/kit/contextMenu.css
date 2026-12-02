@@ -1,0 +1,46 @@
+body.studio-body .studio-context-menu
+{
+    position: fixed;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    min-width: 180px;
+    max-width: 280px;
+    padding: 4px;
+    background: var(--st-panel, #1c1c22);
+    border: 1px solid var(--st-border);
+    border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+}
+body.studio-body .studio-context-menu .studio-context-item
+{
+    justify-content: space-between;
+    white-space: normal;
+}
+body.studio-body .studio-context-menu .studio-context-item[disabled]
+{
+    opacity: .45;
+    cursor: not-allowed;
+}
+body.studio-body .studio-context-menu .studio-context-item.is-open
+{
+    background: var(--st-surface-2);
+}
+body.studio-body .studio-context-caret
+{
+    margin-left: 12px;
+    color: var(--st-muted);
+}
+body.studio-body .studio-context-sep
+{
+    height: 1px;
+    margin: 4px 0;
+    background: var(--st-border);
+}
+body.studio-body .studio-context-heading
+{
+    padding: 4px 8px;
+    color: var(--st-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+}
