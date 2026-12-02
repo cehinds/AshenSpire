@@ -211,6 +211,8 @@ function attach(primary, spec)
     caret.setAttribute(ui.controlsAttribute, panel.id);
     caret.setAttribute(ui.expandedAttribute, ui.closed);
     panel.append(...spec.items.map(menuItem));
+    caret.addEventListener(DomEvent.Click, refreshActionControls);
+    caret.addEventListener(DomEvent.KeyDown, refreshActionControls);
     primary.replaceWith(group);
     group.append(primary, menu);
     menu.append(caret, panel);

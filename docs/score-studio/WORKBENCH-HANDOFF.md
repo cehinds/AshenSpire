@@ -214,3 +214,12 @@ quick menu files retain zero literal budgets. The malformed card Save caret is
 corrected. Triggers hides the unrelated selected-card preview and card strip.
 Registry, dock and desktop-menu tests pass 41/41; final browser context switching,
 Save as and inactive/disabled-state acceptance remain with root.
+
+Context fallback follow-up: top Project actions initially painted before the
+asynchronous project session existed. Project initialization now refreshes the
+registered shell actions, and dropdown opening refreshes current availability.
+Default-project Save ends with the existing project-saved confirmation after the
+snapshot is stored, instead of leaving the backend's unchanged-files message.
+Project-session and action-registry suites pass 31/31. Scenario portable-file
+export remains browser-unverified: root saw the exported feedback but did not
+observe a completed download; the shared download helper is unchanged.

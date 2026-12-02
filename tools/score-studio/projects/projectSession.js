@@ -169,10 +169,7 @@ export class ProjectSession
             this.#deps.toast(toastText('storageFailed', { message: error.message }));
             return { result: StudioSaveResult.Failed };
         }
-        if (!this.IsDefault())
-        {
-            this.#deps.toast(toastText('saved', { name: this.Name }));
-        }
+        this.#deps.toast(toastText('saved', { name: this.Name }));
         return { result: StudioSaveResult.Saved };
     }
 

@@ -1,3 +1,4 @@
+import { RefreshComponentActions } from '../studio/componentActions.js';
 // Starts the Studio's projects at boot: picks where they are kept, opens the project the last
 // visit left open, and gives the menus and the title-bar label their handles on StudioUi.
 import draftConfig from '../studio/draft.json' with { type: 'json' };
@@ -236,6 +237,7 @@ export async function InitProjects()
         computeChanges: computeProjectGameChanges,
     });
     StudioUi.projectUi.paintNow();
+    RefreshComponentActions();
     if (opened.recoveredFrom)
     {
         await StudioUi.projectUi.Notify(StudioText(
