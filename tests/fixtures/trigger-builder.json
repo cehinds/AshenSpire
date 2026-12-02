@@ -1,0 +1,42 @@
+{
+  "bundle": {
+    "relics": [{"id": "fixtureRelic"}],
+    "statuses": [{"id": "fixtureStatus"}],
+    "enemies": [{"id": "fixtureEnemy"}]
+  },
+  "cases": [
+    {
+      "kind": "relic",
+      "id": "fixtureRelic",
+      "path": "content/source/nodeEffects.json",
+      "pointer": ["fixtureProperty", "triggers"],
+      "source": "{\n  \"untouched\": { \"odd\": [1,  2] },\n  \"fixtureProperty\": {\n    \"passives\": {\"fixture\": 1},\n    \"triggers\": []\n  }\n}\n",
+      "untouched": "\"untouched\": { \"odd\": [1,  2] }"
+    },
+    {
+      "kind": "status",
+      "id": "fixtureStatus",
+      "path": "content/source/features/defense/fixtureStatus.json",
+      "pointer": ["parts", "status", "hooks"],
+      "source": "{\n  \"id\": \"fixtureFeature\",\n  \"rules\": [{ \"on\": \"gained\", \"do\": [] }],\n  \"parts\": {\n    \"other\": {\"kept\": true},\n    \"status\": { \"name\": \"Fixture\" }\n  }\n}\n",
+      "untouched": "\"rules\": [{ \"on\": \"gained\", \"do\": [] }]"
+    },
+    {
+      "kind": "enemy",
+      "id": "fixtureEnemy",
+      "path": "games/ashenspire/packs/core/enemies/fixtureEnemy.json",
+      "pointer": ["behaviour", "phases"],
+      "source": "{\n  \"id\": \"fixtureEnemy\",\n  \"stats\": { \"kept\": [ 1,  2 ] },\n  \"behaviour\": {\"phases\": []}\n}\n",
+      "untouched": "\"stats\": { \"kept\": [ 1,  2 ] }"
+    }
+  ],
+  "trigger": {
+    "on": "playerTurnStart",
+    "once": true,
+    "do": [
+      {"op": "block", "target": "self", "amount": 2},
+      {"op": "heal", "target": "self", "amount": 1}
+    ]
+  },
+  "visuals": [{"kind": "starbolt", "recipient": "target"}]
+}

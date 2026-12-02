@@ -4,6 +4,7 @@ import { PrepareContentText, ResolveEditablePath } from './content-editor-files.
 import { TextHash } from './content-editor-hash.mjs';
 import { WithPathLock } from './content-editor-path-lock.mjs';
 import { acquire, lockEnv } from './lib/build-lock.mjs';
+import { CONTENT_STATUS, ContentError } from './content-editor-error.mjs';
 
 const ENCODING = 'utf8';
 const MISSING = 'ENOENT';
@@ -115,9 +116,8 @@ async function prepare(root, changes)
         const before = await readFile(absolute);
         if (TextHash(before.toString(ENCODING)) !== change.baseHash)
         {
-            const error = new Error(`${change.path} changed on disk; reload before saving.`);
-            error.stale = true;
-            throw error;
+            throw new ContentError(CONTENT_STATUS.conflict,
+                `${change.path} changed on disk; reload before saving.`, true);
         }
         prepared.push({
             path: change.path,

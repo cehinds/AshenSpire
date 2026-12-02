@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { evalPredicate } from '../src/engine/triggers.js';
-import { validatePredicate } from '../src/model/validate/effectGrammar.js';
+import { validatePredicate, validateTriggers } from '../src/model/validate/effectGrammar.js';
 
 test('exact origin predicate reads actual provenance and fails closed when missing', () =>
 {
@@ -18,6 +18,17 @@ test('exact origin predicate reads actual provenance and fails closed when missi
         p: 'all',
         preds: [predicate, { p: 'eventSourceIsOwner' }],
     }, { event, owner: { id: 'player' } }), false);
+});
+
+test('reaction identity cannot collide inside one hook list', () =>
+{
+    const errors = [];
+    const hook = { reactionId: 'duplicate', on: 'combatStart', do: [] };
+    validateTriggers([hook, hook], 'hooks', {
+        err: (path, text) => errors.push({ path, text }),
+        ids: {},
+    });
+    assert.ok(errors.some((error) => error.text.includes('duplicate reaction ID')));
 });
 
 test('exact origin validation checks ID and closed discriminator', () =>

@@ -62,7 +62,8 @@
     "invalidAmount": "Enter a finite amount.",
     "invalidSource": "Choose an existing source supported by this event.",
     "invalidEvent": "Choose a supported event for this owner.",
-    "invalidVisualEvent": "Choose a confirmed outcome receipt produced by these effects."
+    "invalidVisualEvent": "Choose a confirmed outcome receipt produced by these effects.",
+    "delete": "Delete reaction"
   },
   "defaults": {
     "on": "playerTurnStart",
@@ -186,7 +187,8 @@
       "games/ashenspire/game.lock.json",
       "games/ashenspire/packs/core/characters.json",
       "games/ashenspire/packs/core/enemies/_reference.json",
-      "games/ashenspire/packs/core/enemies/_reference.md"
+      "games/ashenspire/packs/core/enemies/_reference.md",
+      "games/ashenspire/runtime-history.json"
     ],
     "trees": [
       "src/content/generated",

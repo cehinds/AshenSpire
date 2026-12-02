@@ -1,0 +1,135 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { contentBundle } from '../src/content/index.js';
+import { createRegistries } from '../src/model/registries.js';
+import { createRunState } from '../src/model/state.js';
+import { createRng } from '../src/engine/rng.js';
+import { createCombat } from '../src/engine/combat.js';
+import { fireOwnerHooks, emitEvent } from '../src/engine/triggers.js';
+import { executeAction } from '../src/engine/actions.js';
+import { CombatVisualPlans } from '../src/model/combatVisualBindings.js';
+
+function combatFixture(phases = null)
+{
+    const hooks = [
+        {
+            on: 'ownerTurnStart',
+            reactionId: 'first-reaction',
+            once: true,
+            do: [
+                { op: 'heal', target: 'self', amount: 1 },
+                { op: 'block', target: 'self', amount: 2 },
+            ],
+        },
+        {
+            on: 'ownerTurnStart',
+            reactionId: 'second-reaction',
+            limitPerTurn: 1,
+            do: [{ op: 'heal', target: 'self', amount: 2 }],
+        },
+    ];
+    const bundle = {
+        ...contentBundle,
+        statuses: contentBundle.statuses.map((status) => status.id === 'strength'
+            ? { ...status, hooks }
+            : status),
+        enemies: contentBundle.enemies.map((enemy, index) => index === 0 && phases
+            ? { ...enemy, phases }
+            : enemy),
+    };
+    const registries = createRegistries(bundle);
+    const run = createRunState({ seed: 44, classId: 'herald', registries });
+    const combat = createCombat({
+        registries,
+        rng: createRng(55),
+        player: {
+            classId: 'herald',
+            attributes: run.attributes,
+            maxHp: run.maxHp,
+            hp: run.hp,
+            maxMana: run.maxMana,
+            mana: 0,
+            energyMax: run.energyMax,
+            drawPerTurn: run.drawPerTurn,
+            deck: run.deck,
+            relicIds: [],
+            loadout: run.loadout,
+        },
+        enemyIds: [contentBundle.enemies[0].id],
+    });
+    combat.player.hp = Math.max(1, combat.player.maxHp - 10);
+    combat.player.statuses.strength = { stacks: 1 };
+    return combat;
+}
+
+test('real hooks execute ordered effects, retain reaction identity and respect existing gates', () =>
+{
+    const combat = combatFixture();
+    const queued = [];
+    combat.enqueue = (action) => queued.push(action);
+    fireOwnerHooks(combat, combat.player, 'ownerTurnStart');
+    assert.deepEqual(queued.map((action) => action.effect.op), ['heal', 'block', 'heal']);
+    assert.deepEqual(queued.map((action) => action.meta.triggeredBy.reactionId), [
+        'first-reaction', 'first-reaction', 'second-reaction',
+    ]);
+    const before = combat.eventLog.length;
+    for (const action of queued)
+    {
+        combat._abilityAction = action;
+        executeAction(combat, action);
+    }
+    delete combat._abilityAction;
+    const healed = combat.eventLog.slice(before).filter((event) => event.type === 'healed');
+    assert.equal(healed.length, 2);
+    const registry = {
+        combatVisualBindings: ['first-reaction', 'second-reaction'].map((reactionId, index) =>
+        {
+            return {
+                id: reactionId,
+                reactionId,
+                on: 'healed',
+                origin: { kind: 'status', id: 'strength' },
+                visuals: [{ kind: index ? 'emberbolt' : 'starbolt', recipient: 'target' }],
+            };
+        }),
+    };
+    const stateBefore = JSON.stringify(combat.player);
+    const rngBefore = combat.rng.getCounters();
+    assert.deepEqual(healed.map((event) => CombatVisualPlans(event, registry)[0]?.kind), [
+        'starbolt', 'emberbolt',
+    ]);
+    assert.equal(JSON.stringify(combat.player), stateBefore);
+    assert.deepEqual(combat.rng.getCounters(), rngBefore);
+    queued.length = 0;
+    fireOwnerHooks(combat, combat.player, 'ownerTurnStart');
+    assert.equal(queued.length, 0);
+    combat.turn += 1;
+    fireOwnerHooks(combat, combat.player, 'ownerTurnStart');
+    assert.deepEqual(queued.map((action) => action.meta.triggeredBy.reactionId), [
+        'second-reaction',
+    ]);
+});
+
+test('enemy phase outcome receipts carry the actual phase identity and enemy definition', () =>
+{
+    const combat = combatFixture([{
+        reactionId: 'enemy-reaction',
+        on: 'blockGained',
+        once: true,
+        do: [{ op: 'heal', target: 'self', amount: 1 }],
+    }]);
+    const enemy = combat.enemies[0];
+    enemy.hp = Math.max(1, enemy.maxHp - 2);
+    const queued = [];
+    combat.enqueue = (action) => queued.push(action);
+    emitEvent(combat, 'blockGained', { targetId: combat.player.id, amount: 1 });
+    assert.equal(queued.length, 1);
+    combat._abilityAction = queued[0];
+    executeAction(combat, queued[0]);
+    delete combat._abilityAction;
+    const receipt = combat.eventLog.findLast((event) => event.type === 'healed');
+    assert.equal(receipt.triggeredBy.kind, 'enemy');
+    assert.equal(receipt.triggeredBy.id, enemy.enemyId);
+    assert.equal(receipt.triggeredBy.reactionId, 'enemy-reaction');
+    assert.equal(receipt.targetId, enemy.id);
+});

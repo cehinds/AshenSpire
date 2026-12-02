@@ -85,7 +85,8 @@ function selectRule(index)
     }
     const binding = session.catalog.visuals.find((row) =>
     {
-        return row.reactionId && row.reactionId === trigger.reactionId;
+        return row.reactionId && row.reactionId === trigger.reactionId
+            && row.origin.kind === selected.kind && row.origin.id === selected.id;
     });
     session.draft = {
         index,
@@ -118,13 +119,13 @@ function preparedTrigger()
     return trigger;
 }
 
-async function save()
+async function save(remove = false)
 {
     const current = session;
     const trigger = preparedTrigger();
     const problems = ReactionProblems(current.owner, trigger,
         chosenSource(current.draft.source), current.catalog.references);
-    if (problems.length)
+    if (problems.length && !remove)
     {
         Toast(problems.join(codes.space), config.toast.error);
         return;
@@ -147,9 +148,10 @@ async function save()
                 trigger,
                 source: chosenSource(current.draft.source),
                 baseHashes,
+                remove,
             }),
         });
-        await load(current.owner.key, current.draft.index);
+        await load(current.owner.key, remove ? undefined : current.draft.index);
         Toast(words.saved, config.toast.success);
     }
     catch (error)
@@ -264,9 +266,15 @@ function draw()
     }
     gates(form);
     effects(form);
-    const button = TriggerButton(session.saving ? words.saving : words.save, save);
+    const button = TriggerButton(session.saving ? words.saving : words.save, () => save());
     button.disabled = session.saving === true;
     form.append(button, TriggerButton(words.reload, () => load(session.owner.key)));
+    if (session.draft.index < session.owner.rules.length)
+    {
+        const remove = TriggerButton(words.delete, () => save(true));
+        remove.disabled = session.saving === true;
+        form.append(remove);
+    }
     session.host.replaceChildren(form);
 }
 

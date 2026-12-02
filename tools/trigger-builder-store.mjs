@@ -192,11 +192,17 @@ function validateDraft(selected, draft, catalog)
 function visualCatalog(catalog, selected, draft)
 {
     const id = draft.trigger.reactionId;
-    const bindings = catalog.visuals.filter((binding) => binding.reactionId !== id);
+    if (draft.remove)
+    {
+        return id ? catalog.visuals.filter((binding) => binding.reactionId !== id) : catalog.visuals;
+    }
+    const bindings = catalog.visuals.filter((binding) => binding.reactionId !== id
+        || binding.origin.kind !== selected.kind || binding.origin.id !== selected.id);
     if (draft.visuals?.length)
     {
         bindings.push({
-            id,
+            id: `${selected.kind}:${selected.id}:${selected.kind === 'relic'
+                ? selected.pointer[0] : ''}:${id}`,
             reactionId: id,
             on: draft.visualEvent,
             origin: { kind: selected.kind, id: selected.id },
@@ -226,10 +232,19 @@ export async function SaveTriggerReaction(root, draft, options = {})
         throw new Error(config.text.noOwners);
     }
     const existing = selected.rules[draft.index];
-    draft.trigger.reactionId = existing?.reactionId || randomUUID();
-    validateDraft(selected, draft, catalog);
+    if (draft.remove && !existing)
+    {
+        throw new Error('Unknown reaction to delete.');
+    }
+    draft.trigger.reactionId = draft.remove ? existing.reactionId
+        : existing?.reactionId || randomUUID();
+    if (!draft.remove)
+    {
+        validateDraft(selected, draft, catalog);
+    }
     const original = JSON.parse(catalog.sources[selected.path]);
-    const changed = ReplaceReaction(original, selected, draft.index, draft.trigger);
+    const changed = ReplaceReaction(original, selected, draft.index,
+        draft.remove ? null : draft.trigger);
     const values = new Map([
         [selected.path, changed],
         [config.paths.visuals, visualCatalog(catalog, selected, draft)],
@@ -246,9 +261,15 @@ export async function SaveTriggerReaction(root, draft, options = {})
         outputs: {
             files: [...config.outputs.files, ...catalog.owners
                 .filter((entry) => entry.kind === 'enemy').map((entry) => entry.path)],
-            trees: config.outputs.trees,
+            trees: [...config.outputs.trees, config.paths.enemies],
         },
-        validate: async () => validateDraft(selected, draft, catalog),
+        validate: async () =>
+        {
+            if (!draft.remove)
+            {
+                validateDraft(selected, draft, catalog);
+            }
+        },
         rebuild: options.rebuild || (async (lockEnvironment) =>
         {
             for (const step of config.buildSteps)

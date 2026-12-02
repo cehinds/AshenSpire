@@ -409,6 +409,7 @@ export function validateTriggers(triggers, path, vctx)
         err(path, `Expected triggers array, got ${describe(triggers)}`);
         return;
     }
+    const reactionIds = new Set();
     triggers.forEach((trig, i) =>
     {
         const p = `${path}[${i}]`;
@@ -429,6 +430,11 @@ export function validateTriggers(triggers, path, vctx)
         {
             err(`${p}.reactionId`, 'must be a nonempty stable reaction ID');
         }
+        if (trig.reactionId && reactionIds.has(trig.reactionId))
+        {
+            err(`${p}.reactionId`, 'duplicate reaction ID in this listener');
+        }
+        reactionIds.add(trig.reactionId);
         if (!TRIGGER_EVENTS.includes(trig.on))
         {
             err(`${p}.on`, `Unknown trigger event '${trig.on}' (closed set, SPEC §3.10)`);

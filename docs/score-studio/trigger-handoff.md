@@ -1,0 +1,61 @@
+# Trigger builder checkpoint
+
+Implemented in `a1008d5f99`, `9b351fb5d9`, `f79d08dcd2`, `ac036b9916`,
+`76f9089eb9`, `a8c5141c5c`, with first-level routing in `e3afe2e468`.
+This is development work, not a browser acceptance or release receipt.
+
+## Runnable scope
+
+Customize > Triggers opens the shared searchable pane, also available from Design.
+Owner adapters resolve existing relic property assignments, ordinary/feature-owned
+status hooks, and canonical enemy sheet phases. Shared property consumers are shown.
+Sources are supported exact card/move/relic/status/stance IDs, Any event source,
+or Owner's event where the receipt actually identifies its source.
+Gameplay and Visual lists support add/remove/duplicate, drag reorder and arrow buttons.
+New reaction, Save, canonical reload and Delete reaction are implemented.
+
+Gameplay writes nodeEffects, the status's owning source, or the enemy sheet.
+Visual bindings default empty in `content/source/combatVisualBindings.json`.
+Their consumer reads the active registry and actual confirmed outcome receipts.
+Stable authored `reactionId` propagates through trigger actions to receipts;
+property mounts also carry their actual propertyTag. A binding matches the owner,
+reaction ID and property tag, so another reaction's same-kind outcome cannot play it.
+Shared-node edits retain other owners' visual bindings; deleting that shared reaction
+removes every binding to the deleted ID.
+
+The transaction reserves the shared ContentGate exclusively, acquires the repository
+build lock, then sorted source path locks. Ordinary content PUT now shares the build
+lock across writing and rebuilding. Every source hash is checked before any write.
+Sources, generated trees, runtime history, character rows and enemy-sheet outputs are
+restored on failure. Builds run under the lock token and owner compilers are rebuilt.
+Fresh reference reads use an isolated worker so an already-running server sees rebuilt
+definitions rather than stale ESM imports.
+
+## Evidence
+
+- 57 focused tests passed: adapters, conflict rollback, runtime effect order/gates,
+  distinct per-reaction visuals, actual enemy phase provenance, co-op seat fallback,
+  ordinary Save/gate behavior and existing customization pane interactions.
+- Literal ratchet passed; the three new pane/model/rows modules each have max 0.
+- A real isolated compiler test copied runtime/tool sources into a temporary directory,
+  saved a relic, feature status and enemy reaction, ran all three real owner build steps,
+  then verified canonical reload and generated property/status/profile/visual data.
+- Runtime tests use real combat hooks and executeAction. Visual projection preserves
+  player state and RNG counters. No production balance values were edited for tests.
+- Root owns real-browser acceptance, screenshots and restoration of GUI test samples.
+  No trigger-browser acceptance is claimed here.
+
+## Remaining scope
+
+Direct Card Played / End turn in hand owner adapters and stance owning-module adapters
+are not implemented in this pane yet. Their definitions can be event Source filters;
+that does not make them arbitrary bus listener owners. No card.hooks or relic.triggers
+are written. New property assignment creation also remains outside this slice.
+The operation catalog currently exposes six real operations. Unsupported scripts and
+known unbounded operation self-feedback are refused; this is not universal cycle proof.
+Enemy hpBelowPct and other existing richer phase payloads remain preserved; the pane's
+new reaction choices use bus events, and unsupported existing rows cannot be resaved as
+if their unknown behavior were understood.
+
+Restart the local `--editor-write` server before checking the new route/schema.
+Preserve preexisting buildordinal and other agents' edits. Do not merge or publish.

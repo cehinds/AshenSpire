@@ -23,8 +23,26 @@ export function ReplaceReaction(root, owner, index, trigger)
     {
         throw new Error(codes.unknownIndex);
     }
-    rules[index] = structuredClone(trigger);
-    parent[key] = rules;
+    if (trigger === null)
+    {
+        if (index === rules.length)
+        {
+            throw new Error(codes.unknownIndex);
+        }
+        rules.splice(index, 1);
+    }
+    else
+    {
+        rules[index] = structuredClone(trigger);
+    }
+    if (trigger === null && !rules.length)
+    {
+        delete parent[key];
+    }
+    else
+    {
+        parent[key] = rules;
+    }
     return copy;
 }
 
