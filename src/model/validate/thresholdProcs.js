@@ -119,7 +119,12 @@ export function thresholdProcProblems(b, err, ctx) {
         err(`${movePath}.weight`, `Expected number, got ${describe(move.weight)}`);
       }
     }
+    const reactionIds = new Set();
     for (const [pi, phase] of (enemy.phases || []).entries()) {
+      if (phase.reactionId && reactionIds.has(phase.reactionId)) {
+        err(`${path}.phases[${pi}].reactionId`, 'duplicate reaction ID in this listener');
+      }
+      reactionIds.add(phase.reactionId);
       for (const mv of phase.unlockMoves || []) {
         if (!moveIds.has(mv)) err(`${path}.phases[${pi}].unlockMoves`, `unlockMoves '${mv}' is not one of this enemy's moves`);
       }

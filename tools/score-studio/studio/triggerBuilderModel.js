@@ -7,6 +7,18 @@ export function ReactionAt(root, pointer)
     return pointer.reduce((value, key) => value?.[key], root);
 }
 
+export function ReactionSelectionIndex(owner, index, reactionId)
+{
+    const fallback = owner.kind === codes.card ? 0 : owner.rules.length;
+    if (reactionId)
+    {
+        const matched = owner.rules.findIndex((rule) => rule.reactionId === reactionId);
+        return matched >= 0 ? matched : fallback;
+    }
+    return Number.isInteger(index) && index >= 0 && index <= owner.rules.length
+        ? index : fallback;
+}
+
 export function ReplaceReaction(root, owner, index, trigger)
 {
     const copy = structuredClone(root);
@@ -61,7 +73,10 @@ export function MoveReactionEffect(effects, from, to)
 export function ReactionProblems(owner, trigger, source, references)
 {
     const problems = [];
-    const events = [...config.events, ...(owner.kind === codes.status ? config.statusEvents : [])];
+    const cardLifecycle = config.cardLifecycles[owner.lifecycle];
+    const events = owner.kind === codes.card ? [cardLifecycle?.event]
+        : [...config.events, ...([codes.status, codes.stance].includes(owner.kind)
+            ? config.statusEvents : [])];
     if (!events.includes(trigger.on))
     {
         problems.push(config.text.invalidEvent);
@@ -101,6 +116,12 @@ export function ReactionProblems(owner, trigger, source, references)
     if (owner.kind === codes.enemy && trigger.limitPerTurn !== undefined)
     {
         problems.push(config.text.invalidEvent);
+    }
+    if (owner.kind === codes.card
+        && (trigger.once !== undefined || trigger.limitPerTurn !== undefined
+            || trigger.if !== undefined || source !== codes.any))
+    {
+        problems.push(config.text.invalidSource);
     }
     return [...new Set(problems)];
 }

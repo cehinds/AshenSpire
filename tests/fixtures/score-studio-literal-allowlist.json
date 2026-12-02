@@ -554,6 +554,9 @@
     },
     "tools/score-studio/studio/workspaceTabs.js": {
       "max": 20
+    },
+    "tools/score-studio/studio/triggerCardOwners.js": {
+      "max": 0
     }
   }
 }

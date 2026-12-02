@@ -9,7 +9,9 @@ import {
     ReactionAt,
     ReactionProblems,
     MoveReactionEffect,
+    ReactionSelectionIndex,
 } from '../tools/score-studio/studio/triggerBuilderModel.js';
+import { CardReactionOwners } from '../tools/score-studio/studio/triggerCardOwners.js';
 
 const fixture = JSON.parse(await readFile(
     new URL('./fixtures/trigger-builder.json', import.meta.url),
@@ -109,4 +111,65 @@ test('known self feedback requires a finite gate and effect movement preserves p
     const effects = [{ op: 'block', note: 'keep' }, { op: 'heal', amount: 2 }];
     assert.deepEqual(MoveReactionEffect(effects, 0, 1), [effects[1], effects[0]]);
     assert.deepEqual(effects[0], { op: 'block', note: 'keep' });
+});
+
+test('reload retains stable reaction selection across reorder and never selects its replacement', () =>
+{
+    const owner = { kind: 'status', rules: [
+        { reactionId: 'second' }, { reactionId: 'first' },
+    ] };
+    assert.equal(ReactionSelectionIndex(owner, 0, 'first'), 1);
+    assert.equal(ReactionSelectionIndex(owner, 1, 'deleted'), owner.rules.length);
+    assert.equal(ReactionSelectionIndex(owner, 0), 0);
+});
+
+test('card lifecycle save uses direct effects and preserves the other lifecycle and unknown data', async () =>
+{
+    const root = await mkdtemp(join(tmpdir(), 'trigger-card-'));
+    const path = 'games/ashenspire/packs/core/cards.json';
+    const cards = [{
+        id: 'fixtureCard',
+        name: 'Fixture',
+        extra: { untouched: true },
+        effects: [{ op: 'block', target: 'self', amount: 1 }],
+        onTurnEndInHand: [{ op: 'heal', target: 'self', amount: 1 }],
+        reactionIds: { endTurnInHand: 'existing-held' },
+    }];
+    await put(root, path, JSON.stringify(cards, null, 2));
+    await put(root, VISUAL_PATH, '[]\n');
+    const readCatalog = async () =>
+    {
+        const sources = {
+            [path]: await readFile(join(root, path), 'utf8'),
+            [VISUAL_PATH]: await readFile(join(root, VISUAL_PATH), 'utf8'),
+        };
+        const current = JSON.parse(sources[path]);
+        return {
+            owners: CardReactionOwners(current),
+            sources,
+            bundle: { cards: current },
+            visuals: JSON.parse(sources[VISUAL_PATH]),
+            references: {},
+        };
+    };
+    const catalog = await readCatalog();
+    await SaveTriggerReaction(root, {
+        ownerKey: catalog.owners[0].key,
+        index: 0,
+        source: 'any',
+        trigger: { on: 'cardPlayed', do: fixture.trigger.do },
+        visuals: fixture.visuals,
+        visualEvent: 'blockGained',
+        baseHashes: {
+            [path]: TextHash(catalog.sources[path]),
+            [VISUAL_PATH]: TextHash(catalog.sources[VISUAL_PATH]),
+        },
+    }, { readCatalog, rebuild: async () => ['fixture card compiler'] });
+    const changed = JSON.parse(await readFile(join(root, path), 'utf8'))[0];
+    assert.deepEqual(changed.effects, fixture.trigger.do);
+    assert.deepEqual(changed.onTurnEndInHand, cards[0].onTurnEndInHand);
+    assert.equal(changed.reactionIds.endTurnInHand, 'existing-held');
+    assert.ok(changed.reactionIds.played);
+    assert.deepEqual(changed.extra, cards[0].extra);
+    assert.equal(changed.hooks, undefined);
 });

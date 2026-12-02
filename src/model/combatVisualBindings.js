@@ -69,7 +69,12 @@ function reactionExists(binding, bundle, authored)
     }
     const { kind, id } = binding.origin || {};
     const candidates = [...authored];
-    const tables = { status: bundle.statuses, enemy: bundle.enemies, card: bundle.cards };
+    const tables = {
+        status: bundle.statuses,
+        stance: bundle.stances,
+        enemy: bundle.enemies,
+        card: bundle.cards,
+    };
     const table = tables[kind];
     const definition = (table || []).find((row) => row.id === id);
     if (kind === 'card')
@@ -79,7 +84,7 @@ function reactionExists(binding, bundle, authored)
             return { kind, id, reactionId };
         }));
     }
-    const hooks = kind === 'status' ? definition?.hooks : definition?.phases;
+    const hooks = ['status', 'stance'].includes(kind) ? definition?.hooks : definition?.phases;
     candidates.push(...(hooks || []).map((rule) =>
     {
         return { kind, id, reactionId: rule.reactionId };

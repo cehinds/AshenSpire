@@ -8,6 +8,23 @@ const record = value => value !== null && typeof value === 'object' && !Array.is
 const pointerPart = value => value.replaceAll('~', '~0').replaceAll('/', '~1');
 const moveKey = (enemyId, moveId) => JSON.stringify([enemyId, moveId]);
 
+function projectAuthoredReactions(definition, row)
+{
+    const authored = (row.phases || []).filter((phase) => phase.reactionId);
+    if (!authored.length)
+    {
+        return definition;
+    }
+    const ids = new Set(authored.map((phase) => phase.reactionId));
+    return {
+        ...definition,
+        phases: [
+            ...(definition.phases || []).filter((phase) => !ids.has(phase.reactionId)),
+            ...dataClone(authored),
+        ],
+    };
+}
+
 /** Validate the hint fields used by the Core enemy adapter at an authoring or projection boundary. */
 export function EnemyCardHintProblems(hints, { path = '$/cardHints', moveIds } = {})
 {
@@ -199,6 +216,7 @@ export function ProjectEnemyContent(bundle, content, sharedBundle, cloneMove)
         {
             return def;
         }
+        def = projectAuthoredReactions(def, row);
         const hasRange = row.rangeClosingMove !== undefined;
         const sharedMoves = Object.entries(def.moves || {});
         const moveIds = new Set(sharedMoves.map(([id]) => id));

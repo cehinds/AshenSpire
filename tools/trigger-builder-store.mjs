@@ -9,9 +9,12 @@ import { FormatJsonLike } from './score-studio/contentEditor/jsonText.js';
 import { ReactionAt, ReplaceReaction, ReactionProblems, ReactionVisualEvents }
     from './score-studio/studio/triggerBuilderModel.js';
 import { SaveContentTransaction } from './content-editor-transaction.mjs';
-import { RunPackCardsBuildStep } from './score-studio-pack-cards.mjs';
+import { RunPackCardsBuildStep, PackCardsBuildSteps } from './score-studio-pack-cards.mjs';
+import packCardsConfig from './score-studio-pack-cards.json' with { type: 'json' };
+import { CardReactionOwners, ReplaceCardReaction }
+    from './score-studio/studio/triggerCardOwners.js';
 import { CombatVisualBindingProblems } from '../src/model/combatVisualBindings.js';
-import { validateTriggers } from '../src/model/validate/effectGrammar.js';
+import { validateTriggers, validateEffects } from '../src/model/validate/effectGrammar.js';
 import { REGISTRY_TYPES } from '../src/model/schemas.js';
 
 const ENCODING = 'utf8';
@@ -106,6 +109,21 @@ async function enemyOwners(root, sources)
     return owners;
 }
 
+async function stanceOwners(root, sources, bundle)
+{
+    const stances = await source(root, config.paths.stances, sources);
+    const ids = new Set((bundle.stances || []).map((row) => row.id));
+    return stances.flatMap((stance, index) =>
+    {
+        if (!ids.has(stance.id) || stance.$feature)
+        {
+            return [];
+        }
+        return [owner('stance', stance.id, stance.name || stance.id,
+            config.paths.stances, [index, 'hooks'], stances)];
+    });
+}
+
 function references(bundle)
 {
     const rows = {};
@@ -146,29 +164,39 @@ export async function ReadTriggerCatalog(root)
     const { bundle, profileCore } = await freshBundle(root);
     const sources = {};
     const owners = [
+        ...CardReactionOwners(await source(root, config.paths.cards, sources)),
         ...await relicOwners(root, sources, bundle),
         ...await statusOwners(root, sources),
+        ...await stanceOwners(root, sources, bundle),
         ...await enemyOwners(root, sources),
     ];
     const visuals = await source(root, config.paths.visuals, sources);
     return { owners, sources, visuals, references: references(bundle), bundle, profileCore };
 }
 
-function grammarProblems(trigger, bundle)
+function grammarProblems(trigger, bundle, selected)
 {
     const problems = [];
     const ids = Object.fromEntries(REGISTRY_TYPES.map((type) =>
     {
         return [type, new Set((bundle[type] || []).map((entry) => entry.id))];
     }));
-    validateTriggers([trigger], 'reaction', {
+    const context = {
         ids,
         bundle,
         tagIds: new Set((bundle.tags || []).map((tag) => tag.id)),
         nodeIds: new Set((bundle.nodes || []).map((node) => node.id)),
         skillIds: new Set(),
         err: (path, text) => problems.push(`${path}: ${text}`),
-    });
+    };
+    if (selected.kind === 'card')
+    {
+        validateEffects(trigger.do, 'effects', context);
+    }
+    else
+    {
+        validateTriggers([trigger], 'reaction', context);
+    }
     return problems;
 }
 
@@ -176,8 +204,13 @@ function validateDraft(selected, draft, catalog)
 {
     const problems = [
         ...ReactionProblems(selected, draft.trigger, draft.source, catalog.references),
-        ...grammarProblems(draft.trigger, catalog.bundle),
+        ...grammarProblems(draft.trigger, catalog.bundle, selected),
     ];
+    if (selected.kind === 'enemy' && draft.index < selected.rules.length
+        && !selected.rules[draft.index].reactionId)
+    {
+        problems.push(config.text.readOnlyPhase);
+    }
     if (draft.visuals?.length
         && !ReactionVisualEvents(draft.trigger).includes(draft.visualEvent))
     {
@@ -243,15 +276,24 @@ export async function SaveTriggerReaction(root, draft, options = {})
     {
         throw new Error('Unknown reaction to delete.');
     }
+    if (draft.remove && selected.kind === 'enemy' && !existing.reactionId)
+    {
+        throw new Error(config.text.readOnlyPhase);
+    }
     draft.trigger.reactionId = draft.remove ? existing.reactionId
-        : existing?.reactionId || randomUUID();
+        : existing?.reactionId || selected.reactionId || randomUUID();
     if (!draft.remove)
     {
         validateDraft(selected, draft, catalog);
     }
     const original = JSON.parse(catalog.sources[selected.path]);
-    const changed = ReplaceReaction(original, selected, draft.index,
-        draft.remove ? null : draft.trigger);
+    if (selected.kind === 'card' && draft.index !== 0)
+    {
+        throw new Error(config.text.invalidEvent);
+    }
+    const changed = selected.kind === 'card'
+        ? ReplaceCardReaction(original, selected, draft.trigger, draft.remove)
+        : ReplaceReaction(original, selected, draft.index, draft.remove ? null : draft.trigger);
     const values = new Map([
         [selected.path, changed],
         [config.paths.visuals, visualCatalog(catalog, selected, draft)],
@@ -267,7 +309,8 @@ export async function SaveTriggerReaction(root, draft, options = {})
     return SaveContentTransaction(root, changes, {
         outputs: {
             files: [...config.outputs.files, ...catalog.owners
-                .filter((entry) => entry.kind === 'enemy').map((entry) => entry.path)],
+                .filter((entry) => entry.kind === 'enemy').map((entry) => entry.path),
+                ...packCardsConfig.buildOutputs.files, 'dist/build/ashenspire.build.json'],
             trees: [...config.outputs.trees, config.paths.enemies],
         },
         validate: async () =>
@@ -279,11 +322,14 @@ export async function SaveTriggerReaction(root, draft, options = {})
         },
         rebuild: options.rebuild || (async (lockEnvironment) =>
         {
-            for (const step of config.buildSteps)
+            const steps = selected.kind === 'card'
+                ? [config.buildSteps[1], ...PackCardsBuildSteps]
+                : config.buildSteps;
+            for (const step of steps)
             {
                 RunPackCardsBuildStep(root, step, { ...process.env, ...lockEnvironment });
             }
-            return config.buildSteps.map((step) => step.join(' '));
+            return steps.map((step) => step.join(' '));
         }),
     });
 }

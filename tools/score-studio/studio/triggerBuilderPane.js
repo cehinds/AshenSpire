@@ -8,6 +8,7 @@ import {
     ReactionProblems,
     ReactionSourcePredicate,
     ReactionVisualEvents,
+    ReactionSelectionIndex,
 } from './triggerBuilderModel.js';
 import { Toast } from './toast.js';
 import { RegisterComponentActions, RefreshComponentActions } from './componentActions.js';
@@ -60,12 +61,20 @@ function chosenSource(value)
     return { kind: value.slice(0, colon), id: value.slice(colon + 1) };
 }
 
+function eventOptions(events)
+{
+    return events.map((id) => typeof id === codes.string
+        ? { id, label: config.eventLabels[id] || id }
+        : id);
+}
+
 function selectRule(index)
 {
     const selected = session.owner;
     const existing = selected.rules[index];
     const trigger = structuredClone(existing || {
-        on: config.defaults.on,
+        on: selected.kind === codes.card ? config.cardLifecycles[selected.lifecycle].event
+            : config.defaults.on,
         do: [config.defaults.effect],
     });
     if (selected.kind === codes.enemy && !existing)
@@ -106,7 +115,7 @@ function chooseOwner(key)
     session.owner = session.catalog.owners.find((entry) => entry.key === key);
     if (session.owner)
     {
-        selectRule(session.owner.rules.length);
+        selectRule(session.owner.kind === codes.card ? 0 : session.owner.rules.length);
     }
     else
     {
@@ -161,7 +170,7 @@ async function save(remove = false)
             }),
         });
         await load(current.owner.key, remove ? undefined : current.draft.index);
-        Toast(words.saved, config.toast.success);
+        Toast(remove ? words.removed : words.saved, config.toast.success);
     }
     catch (error)
     {
@@ -193,26 +202,41 @@ function selectors(form)
     ownerChooser(form);
     const options = owner.rules.map((rule, index) =>
     {
-        return { id: String(index), label: [index + 1, rule.on].join(codes.separator) };
+        return {
+            id: String(index),
+            label: [index + 1, config.eventLabels[rule.on] || rule.on].join(codes.separator),
+        };
     });
-    options.push({ id: String(owner.rules.length), label: words.new });
+    if (owner.kind !== codes.card || !owner.rules.length)
+    {
+        options.push({ id: String(owner.rules.length), label: words.new });
+    }
     form.append(TriggerChoice(words.reaction, options, String(draft.index), (index) =>
     {
         selectRule(Number(index));
     }));
-    const events = [...config.events, ...(owner.kind === codes.status ? config.statusEvents : [])];
-    form.append(TriggerChoice(words.trigger, events, draft.trigger.on, (on) =>
+    const lifecycle = config.cardLifecycles[owner.lifecycle];
+    const events = owner.kind === codes.card ? [{ id: lifecycle.event, label: lifecycle.label }]
+        : [...config.events, ...([codes.status, codes.stance].includes(owner.kind)
+            ? config.statusEvents : [])];
+    form.append(TriggerChoice(words.trigger, eventOptions(events), draft.trigger.on, (on) =>
     {
         draft.trigger.on = on;
         draft.source = codes.any;
         draw();
     }));
-    form.append(TriggerChoice(words.source, choiceOptions(catalog, draft.trigger.on), draft.source,
+    const sources = owner.kind === codes.card ? [{ id: codes.any, label: words.thisCard }]
+        : choiceOptions(catalog, draft.trigger.on);
+    form.append(TriggerChoice(words.source, sources, draft.source,
         (source) => { draft.source = source; draw(); }));
 }
 
 function gates(form)
 {
+    if (session.owner.kind === codes.card)
+    {
+        return;
+    }
     const { trigger } = session.draft;
     const once = document.createElement(codes.input);
     once.type = codes.checkbox;
@@ -250,7 +274,7 @@ function effects(form)
     }, { references: catalog.references }));
     form.append(text(words.visuals), text(words.visualHint));
     const events = ReactionVisualEvents(draft.trigger);
-    form.append(TriggerChoice(words.visualEvent, events, draft.visualEvent, (event) =>
+    form.append(TriggerChoice(words.visualEvent, eventOptions(events), draft.visualEvent, (event) =>
     {
         draft.visualEvent = event;
         draw();
@@ -260,6 +284,13 @@ function effects(form)
         draft.visuals = rows;
         draw();
     }, { visual: true, event: draft.visualEvent }));
+}
+
+function readOnlyPhase()
+{
+    return session.owner.kind === codes.enemy
+        && session.draft.index < session.owner.rules.length
+        && !session.owner.rules[session.draft.index].reactionId;
 }
 
 function draw()
@@ -278,6 +309,10 @@ function draw()
         return;
     }
     selectors(form);
+    if (readOnlyPhase())
+    {
+        form.append(text(words.readOnlyPhase));
+    }
     if (session.owner.sharing.length)
     {
         const sharing = session.owner.sharing;
@@ -286,7 +321,7 @@ function draw()
         note.title = sharing.join(codes.comma);
         form.append(note);
     }
-    form.append(text(words.externalHint));
+    form.append(text(session.owner.kind === codes.card ? words.cardHint : words.externalHint));
     const problems = ReactionProblems(session.owner, preparedTrigger(),
         chosenSource(session.draft.source), session.catalog.references);
     if (problems.length)
@@ -296,11 +331,12 @@ function draw()
     gates(form);
     effects(form);
     const button = TriggerButton(session.saving ? words.saving : words.save, () => save());
-    button.disabled = session.saving === true;
-    form.append(button, TriggerButton(words.reload, () => load(session.owner.key)));
-    if (session.draft.index < session.owner.rules.length)
+    button.disabled = session.saving === true || readOnlyPhase();
+    form.append(button, TriggerButton(words.reload, reloadCurrent));
+    if (session.draft.index < session.owner.rules.length && !readOnlyPhase())
     {
-        const remove = TriggerButton(words.delete, () => save(true));
+        const label = session.owner.kind === codes.card ? words.clear : words.delete;
+        const remove = TriggerButton(label, () => save(true));
         remove.disabled = session.saving === true;
         form.append(remove);
     }
@@ -308,7 +344,19 @@ function draw()
     RefreshComponentActions();
 }
 
-async function load(key, index)
+async function reloadCurrent()
+{
+    try
+    {
+        await load(session.owner.key, session.draft.index, session.draft.trigger.reactionId);
+    }
+    catch (error)
+    {
+        Toast(error.message, config.toast.error);
+    }
+}
+
+async function load(key, index, reactionId)
 {
     const catalog = await api.Request(config.route);
     const store = new ContentStore(api, config.defaults.indent, () => {});
@@ -326,7 +374,7 @@ async function load(key, index)
     }
     if (session.owner)
     {
-        selectRule(index ?? session.owner.rules.length);
+        selectRule(ReactionSelectionIndex(session.owner, index, reactionId));
     }
     else
     {
@@ -371,10 +419,10 @@ export function TriggerBuilderActions()
     return {
         label: session.owner?.label || words.title,
         new: {
-            enabled,
+            enabled: enabled && (session.owner.kind !== codes.card || !session.owner.rules.length),
             run: () => selectRule(session.owner.rules.length),
         },
-        save: { enabled, run: () => save() },
+        save: { enabled: enabled && !readOnlyPhase(), run: () => save() },
     };
 }
 

@@ -4,7 +4,9 @@
     "tagging": "content/source/tagging.csv",
     "statuses": "content/source/statuses.json",
     "visuals": "content/source/combatVisualBindings.json",
-    "enemies": "games/ashenspire/packs/core/enemies"
+    "enemies": "games/ashenspire/packs/core/enemies",
+    "cards": "games/ashenspire/packs/core/cards.json",
+    "stances": "content/source/stances.json"
   },
   "route": "/__content/reaction",
   "paneView": "triggers",
@@ -67,7 +69,12 @@
     "chooseOwner": "Choose owner",
     "sharedSingle": "Used only by this owner.",
     "sharedCount": "owners share these gameplay effects.",
-    "ownerTitle": "Reactions for the selected owner."
+    "ownerTitle": "Reactions for the selected owner.",
+    "thisCard": "This card",
+    "cardHint": "For reactions to another source, choose a relic or status owner.",
+    "clear": "Clear lifecycle effects",
+    "readOnlyPhase": "This existing phase is read-only here. Choose New reaction.",
+    "removed": "Reaction removed and runtime rebuilt."
   },
   "defaults": {
     "on": "playerTurnStart",
@@ -244,11 +251,42 @@
     "comma": ", ",
     "blank": "",
     "unknownIndex": "Unknown reaction index.",
-    "hiddenAncestor": "[hidden]"
+    "hiddenAncestor": "[hidden]",
+    "card": "card",
+    "stance": "stance"
   },
   "ownerSourceEvents": [
     "cardPlayed",
     "damageDealt",
     "statusApplied"
-  ]
+  ],
+  "cardLifecycles": {
+    "played": {
+      "label": "Played",
+      "event": "cardPlayed",
+      "field": "effects"
+    },
+    "endTurnInHand": {
+      "label": "End turn in hand",
+      "event": "endTurnInHand",
+      "field": "onTurnEndInHand"
+    }
+  },
+  "eventLabels": {
+    "combatStart": "Combat starts",
+    "playerTurnStart": "Player turn starts",
+    "playerTurnEnd": "Player turn ends",
+    "enemyTurnStart": "Enemy turn starts",
+    "enemyTurnEnd": "Enemy turn ends",
+    "cardPlayed": "Card played",
+    "damageDealt": "Damage dealt",
+    "statusApplied": "Status applied",
+    "healed": "Healed",
+    "blockGained": "Block gained",
+    "manaRestored": "Mana restored",
+    "staminaRecovered": "Stamina recovered",
+    "relicTriggered": "Relic activates",
+    "ownerTurnStart": "Owner's turn starts",
+    "ownerTurnEnd": "Owner's turn ends"
+  }
 }
