@@ -8,88 +8,98 @@ const editOptions = { autoName: false, autoText: false };
 
 function button(label, action, glyph = label)
 {
-    const control = document.createElement('button');
-    control.type = 'button';
+    const control = document.createElement(ui.tokens.button);
+    control.type = ui.tokens.button;
     control.className = ui.classes.button;
     control.textContent = glyph;
     control.title = label;
-    control.setAttribute('aria-label', label);
-    control.addEventListener('click', action);
+    control.setAttribute(ui.tokens.ariaLabel, label);
+    control.addEventListener(ui.tokens.click, action);
     return control;
 }
 
 function transformFor(card, selection)
 {
-    return selection.region === 'layer'
+    return selection.region === ui.tokens.layer
         ? card.art?.layers?.transforms?.[selection.active] || {}
         : card.art?.layout?.[selection.region] || {};
 }
 
-export function DesignTransformControls(card)
+function regionPicker(host, card, selection)
 {
-    const host = document.createElement('div');
-    host.className = ui.classes.transforms;
-    const selection = LayerSelection(card);
-    const select = document.createElement('select');
+    const select = document.createElement(ui.tokens.select);
     select.className = ui.classes.control;
-    select.setAttribute('aria-label', ui.target);
+    select.setAttribute(ui.tokens.ariaLabel, ui.target);
     for (const [value, label] of Object.entries(ui.regions))
     {
-        const option = document.createElement('option');
+        const option = document.createElement(ui.tokens.option);
         option.value = value;
         option.textContent = label;
         select.append(option);
     }
     select.value = selection.region;
-    select.addEventListener('change', () =>
+    select.addEventListener(ui.tokens.change, () =>
     {
         selection.region = select.value;
         host.replaceWith(DesignTransformControls(card));
     });
-    host.append(select);
-    const values = transformFor(card, selection);
-    for (const [key, labelText] of Object.entries(ui.labels))
+    return select;
+}
+
+function commitTransformInput(input, key)
+{
+    if (!input.checkValidity())
     {
-        const label = document.createElement('label');
-        label.textContent = labelText;
-        label.title = ui.hints[key];
-        const input = document.createElement('input');
-        input.type = 'number';
-        input.className = ui.classes.control;
-        input.min = ui.limits[key][0];
-        input.max = ui.limits[key][1];
-        input.step = ui.step[key];
-        input.value = values[key] ?? (key === 'scale' ? 1 : 0);
-        input.disabled = selection.region === 'layer'
-            && (!selection.active || IsLayerLocked(card.art?.layers, selection.active));
-        const commit = () =>
+        input.reportValidity();
+        return;
+    }
+    const current = SelectedCardDef();
+    const target = { ...LayerSelection(current) };
+    const next = { ...transformFor(current, target), [key]: input.valueAsNumber };
+    if (transformFor(current, target)[key] !== next[key])
+    {
+        MutateSelectedCard(def => SaveTransform(def, target, next), editOptions);
+    }
+}
+
+function transformField(card, selection, key, labelText)
+{
+    const label = document.createElement(ui.tokens.label);
+    label.textContent = labelText;
+    label.title = ui.hints[key];
+    const input = document.createElement(ui.tokens.input);
+    input.type = ui.tokens.number;
+    input.className = ui.classes.control;
+    input.min = ui.limits[key][0];
+    input.max = ui.limits[key][1];
+    input.step = ui.step[key];
+    input.value = transformFor(card, selection)[key] ?? (key === ui.tokens.scale ? 1 : 0);
+    input.disabled = selection.region === ui.tokens.layer
+        && (!selection.active || IsLayerLocked(card.art?.layers, selection.active));
+    const commit = () => commitTransformInput(input, key);
+    input.addEventListener(ui.tokens.change, commit);
+    input.addEventListener(ui.tokens.blur, commit);
+    input.addEventListener(ui.tokens.keydown, event =>
+    {
+        if (event.key === ui.tokens.Enter)
         {
-            if (!input.checkValidity())
-            {
-                input.reportValidity();
-                return;
-            }
-            const current = SelectedCardDef();
-            const target = { ...LayerSelection(current) };
-            const next = { ...transformFor(current, target), [key]: input.valueAsNumber };
-            if (transformFor(current, target)[key] === next[key])
-            {
-                return;
-            }
-            MutateSelectedCard(def => SaveTransform(def, target, next), editOptions);
-        };
-        input.addEventListener('change', commit);
-        input.addEventListener('blur', commit);
-        input.addEventListener('keydown', event =>
-        {
-            if (event.key === 'Enter')
-            {
-                event.preventDefault();
-                commit();
-            }
-        });
-        label.append(input);
-        host.append(label);
+            event.preventDefault();
+            commit();
+        }
+    });
+    label.append(input);
+    return label;
+}
+
+export function DesignTransformControls(card)
+{
+    const host = document.createElement(ui.tokens.div);
+    host.className = ui.classes.transforms;
+    const selection = LayerSelection(card);
+    host.append(regionPicker(host, card, selection));
+    for (const [key, label] of Object.entries(ui.labels))
+    {
+        host.append(transformField(card, selection, key, label));
     }
     DesignGestureControls(host);
     host.append(button(ui.reset, () =>
@@ -101,10 +111,10 @@ export function DesignTransformControls(card)
 
 export function WireDesignCanvas(addLayer)
 {
-    document.addEventListener('pointerdown', event =>
+    document.addEventListener(ui.tokens.pointerdown, event =>
     {
-        const sprite = event.target.closest?.('[data-art-layer]');
-        if (!sprite?.closest('#' + ui.preview))
+        const sprite = event.target.closest?.(ui.tokens.dataArtLayer);
+        if (!sprite?.closest(ui.tokens.separator + ui.preview))
         {
             return;
         }
@@ -115,22 +125,22 @@ export function WireDesignCanvas(addLayer)
             return;
         }
         Object.assign(LayerSelection(card),
-            { ids: [sprite.dataset.artLayer], active: sprite.dataset.artLayer, region: 'layer' });
+            { ids: [sprite.dataset.artLayer], active: sprite.dataset.artLayer, region: ui.tokens.layer });
         pointerGesture(event, false);
     });
     new MutationObserver(() => RefreshDesignCanvasHandles())
         .observe(document.body, { childList: true, subtree: true });
-    document.addEventListener('dragover', event =>
+    document.addEventListener(ui.tokens.dragover, event =>
     {
-        if (event.target.closest?.('#' + ui.preview)
+        if (event.target.closest?.(ui.tokens.separator + ui.preview)
             && [...event.dataTransfer.types].includes(ui.mime))
         {
             event.preventDefault();
         }
     });
-    document.addEventListener('drop', event =>
+    document.addEventListener(ui.tokens.drop, event =>
     {
-        if (!event.target.closest?.('#' + ui.preview))
+        if (!event.target.closest?.(ui.tokens.separator + ui.preview))
         {
             return;
         }
@@ -143,81 +153,112 @@ export function WireDesignCanvas(addLayer)
     });
 }
 
-function pointerGesture(event, rotate)
+function pointerAngle(event, bounds)
+{
+    return Math.atan2(
+        event.clientY - bounds.top - bounds.height / ui.centerDivisor,
+        event.clientX - bounds.left - bounds.width / ui.centerDivisor,
+    );
+}
+
+function gestureValues(gesture, event)
+{
+    const { initial, bounds, origin, rotate } = gesture;
+    if (rotate)
+    {
+        return {
+            ...initial,
+            rotation: (initial.rotation || 0)
+                + (pointerAngle(event, bounds) - pointerAngle(origin, bounds)) * ui.degreesPerRadian,
+        };
+    }
+    return {
+        ...initial,
+        x: (initial.x || 0) + (event.clientX - origin.clientX) / bounds.width * ui.percent,
+        y: (initial.y || 0) + (event.clientY - origin.clientY) / bounds.height * ui.percent,
+    };
+}
+
+function beginGesture(event, rotate)
 {
     const card = SelectedCardDef();
     const selection = card && LayerSelection(card);
-    if (!selection || selection.region !== 'layer' || !selection.active
+    if (!selection || selection.region !== ui.tokens.layer || !selection.active
         || IsLayerLocked(card.art?.layers, selection.active))
     {
-        return;
+        return null;
     }
     event.preventDefault();
     const preview = document.getElementById(ui.preview);
-    const sprite = [...preview.querySelectorAll('[data-art-layer]')]
+    const sprite = [...preview.querySelectorAll(ui.tokens.dataArtLayer)]
         .find(node => node.dataset.artLayer === selection.active);
-    const bounds = (sprite?.parentElement || preview).getBoundingClientRect();
-    const initial = { ...transformFor(card, selection) };
-    const target = { ...selection };
-    const startAngle = Math.atan2(event.clientY - bounds.top - bounds.height / 2,
-        event.clientX - bounds.left - bounds.width / 2);
-    let values = initial;
+    return {
+        card,
+        preview,
+        target: { ...selection },
+        initial: { ...transformFor(card, selection) },
+        bounds: (sprite?.parentElement || preview).getBoundingClientRect(),
+        origin: event,
+        rotate,
+    };
+}
+
+function pointerGesture(event, rotate)
+{
+    const gesture = beginGesture(event, rotate);
+    if (!gesture)
+    {
+        return;
+    }
+    let values = gesture.initial;
     const move = next =>
     {
-        const angle = Math.atan2(next.clientY - bounds.top - bounds.height / 2,
-            next.clientX - bounds.left - bounds.width / 2);
-        values = rotate
-            ? { ...initial, rotation: (initial.rotation || 0)
-                + (angle - startAngle) * ui.degreesPerRadian }
-            : { ...initial, x: (initial.x || 0)
-                + (next.clientX - event.clientX) / bounds.width * ui.percent,
-                y: (initial.y || 0)
-                + (next.clientY - event.clientY) / bounds.height * ui.percent };
-        const copy = structuredClone(card);
-        SaveTransform(copy, target, values);
-        RenderCardWithLayers(copy, preview);
+        values = gestureValues(gesture, next);
+        const copy = structuredClone(gesture.card);
+        SaveTransform(copy, gesture.target, values);
+        RenderCardWithLayers(copy, gesture.preview);
     };
     const end = next =>
     {
-        document.removeEventListener('pointermove', move);
-        document.removeEventListener('pointerup', end);
-        document.removeEventListener('pointercancel', end);
-        document.removeEventListener('keydown', cancel);
-        if (next.type !== 'pointercancel' && next.key !== 'Escape')
+        document.removeEventListener(ui.tokens.pointermove, move);
+        document.removeEventListener(ui.tokens.pointerup, end);
+        document.removeEventListener(ui.tokens.pointercancel, end);
+        document.removeEventListener(ui.tokens.keydown, cancel);
+        if (next.type !== ui.tokens.pointercancel && next.key !== ui.tokens.Escape)
         {
-            MutateSelectedCard(def => SaveTransform(def, target, values), editOptions);
+            MutateSelectedCard(def => SaveTransform(def, gesture.target, values), editOptions);
         }
         else
         {
-            RenderCardWithLayers(card, preview);
+            RenderCardWithLayers(gesture.card, gesture.preview);
         }
     };
     const cancel = next =>
     {
-        if (next.key === 'Escape')
+        if (next.key === ui.tokens.Escape)
         {
             end(next);
         }
     };
-    document.addEventListener('pointermove', move);
-    document.addEventListener('pointerup', end);
-    document.addEventListener('pointercancel', end);
-    document.addEventListener('keydown', cancel);
+    document.addEventListener(ui.tokens.pointermove, move);
+    document.addEventListener(ui.tokens.pointerup, end);
+    document.addEventListener(ui.tokens.pointercancel, end);
+    document.addEventListener(ui.tokens.keydown, cancel);
 }
 
 export function DesignGestureControls(host)
 {
     const move = button(ui.moveHandle, () => {}, ui.glyphs.move);
     const rotate = button(ui.rotateHandle, () => {}, ui.glyphs.rotate);
-    move.addEventListener('pointerdown', event => pointerGesture(event, false));
-    rotate.addEventListener('pointerdown', event => pointerGesture(event, true));
+    move.addEventListener(ui.tokens.pointerdown, event => pointerGesture(event, false));
+    rotate.addEventListener(ui.tokens.pointerdown, event => pointerGesture(event, true));
     host.append(move, rotate);
 }
 
 export function RefreshDesignCanvasHandles()
 {
     const preview = document.getElementById(ui.preview);
-    if (!preview || preview.querySelector('.' + ui.classes.overlay))
+    if (!preview || preview.querySelector(ui.tokens.separatorText + ui.classes.overlay))
     {
         return;
     }
@@ -227,19 +268,19 @@ export function RefreshDesignCanvasHandles()
         return;
     }
     const selection = LayerSelection(card);
-    for (const sprite of preview.querySelectorAll('[data-art-layer]'))
+    for (const sprite of preview.querySelectorAll(ui.tokens.dataArtLayer))
     {
         const locked = sprite.dataset.artLayer === studioRegistries.balance.cardArt.fixedLayer
             || IsLayerLocked(card.art?.layers, sprite.dataset.artLayer);
-        sprite.style.pointerEvents = locked ? 'none' : 'auto';
-        sprite.style.touchAction = 'none';
-        sprite.style.cursor = locked ? 'default' : 'move';
+        sprite.style.pointerEvents = locked ? ui.tokens.none : ui.tokens.auto;
+        sprite.style.touchAction = ui.tokens.none;
+        sprite.style.cursor = locked ? ui.tokens.default : ui.tokens.move;
     }
     if (!selection.active || IsLayerLocked(card.art?.layers, selection.active))
     {
         return;
     }
-    const sprite = [...preview.querySelectorAll('[data-art-layer]')]
+    const sprite = [...preview.querySelectorAll(ui.tokens.dataArtLayer)]
         .find(node => node.dataset.artLayer === selection.active);
     if (!sprite)
     {
@@ -249,8 +290,8 @@ export function RefreshDesignCanvasHandles()
     const container = preview.getBoundingClientRect();
     const handle = button(ui.rotateHandle, () => {}, ui.glyphs.rotate);
     handle.className = ui.classes.overlay;
-    handle.style.left = (bounds.right - container.left) + 'px';
-    handle.style.top = (bounds.top - container.top) + 'px';
-    handle.addEventListener('pointerdown', event => pointerGesture(event, true));
+    handle.style.left = (bounds.right - container.left) + ui.tokens.px;
+    handle.style.top = (bounds.top - container.top) + ui.tokens.px;
+    handle.addEventListener(ui.tokens.pointerdown, event => pointerGesture(event, true));
     preview.append(handle);
 }

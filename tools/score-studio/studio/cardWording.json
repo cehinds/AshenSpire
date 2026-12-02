@@ -6,8 +6,33 @@
   "customHint": "Use the same {tokens} as the description. Costs and downsides must remain visible.",
   "warning": "Face uses the automatic summary until custom wording includes: ",
   "options": [
-    { "value": "auto", "label": "Automatic summary" },
-    { "value": "authored", "label": "Authored description" },
-    { "value": "custom", "label": "Custom face wording" }
-  ]
+    {
+      "value": "auto",
+      "label": "Automatic summary"
+    },
+    {
+      "value": "authored",
+      "label": "Authored description"
+    },
+    {
+      "value": "custom",
+      "label": "Custom face wording"
+    }
+  ],
+  "tokens": {
+    "TEXTAREA": "TEXTAREA",
+    "afterend": "afterend",
+    "auto": "auto",
+    "change": "change",
+    "custom": "custom",
+    "div": "div",
+    "label": "label",
+    "option": "option",
+    "role": "role",
+    "select": "select",
+    "separator": ", ",
+    "status": "status",
+    "textarea": "textarea"
+  },
+  "hostSelector": ".card-wording-controls"
 }

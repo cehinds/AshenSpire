@@ -2,13 +2,13 @@ import { DesignTransform, MoveInStack, PinnedStack, RemoveFromStack } from '../.
 import { CardArtCutout, CardArtPreset } from '../../../src/ui/cardStatusSymbols.js';
 import ui from './designCanvas.json' with { type: 'json' };
 
-let selection = { card: null, ids: [], active: null, region: 'layer' };
+let selection = { card: null, ids: [], active: null, region: ui.tokens.layer };
 
 export function LayerSelection(card)
 {
     if (selection.card !== card.id)
     {
-        selection = { card: card.id, ids: [], active: null, region: 'layer' };
+        selection = { card: card.id, ids: [], active: null, region: ui.tokens.layer };
     }
     return selection;
 }
@@ -27,7 +27,7 @@ export function ToggleLayer(card, id, checked)
     }
     selection.ids = [...ids];
     selection.active = checked ? id : selection.ids.at(-1);
-    selection.region = 'layer';
+    selection.region = ui.tokens.layer;
 }
 
 export function IsLayerLocked(layers, id)
@@ -79,20 +79,20 @@ export function AddLayer(layers, topFirst, asset, config, offset)
 export function SaveTransform(card, target, values)
 {
     const { region, active } = target;
-    if (region === 'layer' && (!active || IsLayerLocked(card.art?.layers, active)))
+    if (region === ui.tokens.layer && (!active || IsLayerLocked(card.art?.layers, active)))
     {
         return;
     }
     card.art ||= {};
     let container = card.art;
-    let key = 'layout';
-    if (region === 'layer')
+    let key = ui.tokens.layout;
+    if (region === ui.tokens.layer)
     {
         card.art.layers ||= {};
         container = card.art.layers;
-        key = 'transforms';
+        key = ui.tokens.transforms;
     }
-    const id = region === 'layer' ? active : region;
+    const id = region === ui.tokens.layer ? active : region;
     const transformed = DesignTransform(values);
     container[key] ||= {};
     if (Object.keys(transformed).length)
@@ -123,7 +123,7 @@ export function RemoveLayers(layers, topFirst, chosen)
         {
             continue;
         }
-        for (const key of ['added', 'assets', 'transforms'])
+        for (const key of [ui.tokens.added, ui.tokens.assets, ui.tokens.transforms])
         {
             if (layers[key])
             {

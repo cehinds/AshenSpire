@@ -178,5 +178,6 @@
   "idPattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
   "indent": 2,
   "previewId": "inspector-card-preview",
-  "scopeLabel": "Design scope"
+  "scopeLabel": "Design scope",
+  "idAttribute": "id"
 }

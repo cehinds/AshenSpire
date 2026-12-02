@@ -279,7 +279,7 @@ function render(session)
     if (preview)
     {
         const source = preview.cloneNode(true);
-        source.removeAttribute('id');
+        source.removeAttribute(config.idAttribute);
         source.classList.add(canvasConfig.classes.source);
         source.draggable = Boolean(config.kinds[kind].layers && draft.originalId);
         source.ondragstart = event =>

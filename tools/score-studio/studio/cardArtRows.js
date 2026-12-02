@@ -373,7 +373,7 @@ function gripButton(layerId)
 function RenderInspectorRows()
 {
     const def = SelectedCardDef();
-    for (const list of document.querySelectorAll('.card-art-layers-list'))
+    for (const list of document.querySelectorAll(Sel.allLists))
     {
         RenderDesignCardArtRows(list, def);
     }
@@ -507,7 +507,7 @@ export function AddDesignLayer(asset, offset)
         id = AddLayer(layers, order.reverse(), asset, studioRegistries.balance.cardArt, offset);
         if (id)
         {
-            Object.assign(LayerSelection(def), { ids: [id], active: id, region: 'layer' });
+            Object.assign(LayerSelection(def), { ids: [id], active: id, region: canvasConfig.tokens.layer });
         }
     });
     return id;
@@ -521,7 +521,7 @@ function removeSelectedLayers()
     const probe = structuredClone(ownLayers(def));
     if (!RemoveLayers(probe, topFirst, selected))
     {
-        Toast(canvasConfig.removeBlocked, 'error');
+        Toast(canvasConfig.removeBlocked, canvasConfig.outcomes.error);
         return;
     }
     editLayers(layers => RemoveLayers(layers, topFirst, selected));

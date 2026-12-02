@@ -8,5 +8,9 @@
     "written": "projects.gameRules.written",
     "downloaded": "projects.gameRules.downloaded",
     "failed": "projects.gameRules.failed"
+  },
+  "outcomes": {
+    "error": "error",
+    "success": "success"
   }
 }

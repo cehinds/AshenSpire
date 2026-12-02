@@ -26,7 +26,8 @@
     "designSearch": "#card-design-workbench .studio-search-choice input",
     "previewWrap": ".inspector-preview-wrap",
     "assetSelect": ".card-art-asset",
-    "grip": ".card-art-grip"
+    "grip": ".card-art-grip",
+    "allLists": ".card-art-layers-list"
   },
   "dataKeys": {
     "layer": "artLayer"
@@ -98,7 +99,7 @@
     "dragData": "text/plain",
     "nearest": "nearest",
     "changeArtText": "cardArt.changeArt",
-    "optionJoin": " — ",
+    "optionJoin": " \u00e2\u20ac\u201d ",
     "pixel": "px",
     "ariaLabel": "aria-label"
   },
