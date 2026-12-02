@@ -194,3 +194,15 @@ test('a detached hidden native select produces an initially hidden choice', () =
     assert.equal(host.parentNode, label);
     assert.equal(host.hidden, true);
 });
+
+test('removing a whole open choice closes its popup without stripping its detached row', () =>
+{
+    const { render } = testPicker();
+    const { input, select, root } = render();
+    input.click();
+    assert.equal(input.getAttribute('aria-expanded'), 'true');
+    root.remove();
+    SyncSearchableChoice(select);
+    assert.equal(input.getAttribute('aria-expanded'), 'false');
+    assert.equal(select.parentElement, root);
+});
