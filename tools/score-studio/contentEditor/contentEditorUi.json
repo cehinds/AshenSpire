@@ -70,7 +70,9 @@
       "downTitle": "Move down",
       "copySuffix": "Copy",
       "grip": "\u283f",
-      "gripTitle": "Drag to reorder; use arrows with the keyboard"
+      "gripTitle": "Drag to reorder; use arrows with the keyboard",
+      "toggle": "\u25b8",
+      "toggleTitle": "Expand or collapse details"
     }
   },
   "splitter": {
@@ -268,7 +270,8 @@
     "collectionSummary": "ce-collection-summary",
     "collectionFields": "ce-collection-fields",
     "collectionField": "ce-collection-field",
-    "collectionActions": "ce-collection-actions"
+    "collectionActions": "ce-collection-actions",
+    "collectionToggle": "ce-collection-toggle"
   },
   "mechanics": {
     "$note": "Words and class names of the Mechanics sections: feature lines, rule rows, and the panels under the form.",

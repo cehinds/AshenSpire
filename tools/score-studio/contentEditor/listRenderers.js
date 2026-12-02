@@ -347,7 +347,10 @@ export class ObjectsRenderer extends FieldRenderer
             const title = String(GetFieldValue(item, heading) || item.id || index + 1);
             const summary = CreateElement('summary',
                 { className: this.classes.collectionSummary },
-                [CreateElement('span', { text: title, title })]);
+                [CreateElement('span', { text: title, title }),
+                    CreateElement('span', { className: this.classes.collectionToggle,
+                        text: this.ui.text.collection.toggle,
+                        title: this.ui.text.collection.toggleTitle })]);
             const removeButton = Button(this.ui.text.remove, this.classes.remove,
                 remove, this.ui.text.removeTitle);
             removeButton.addEventListener('click', event => event.stopPropagation());

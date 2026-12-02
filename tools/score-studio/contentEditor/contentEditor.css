@@ -570,3 +570,6 @@ body.studio-body .ce-collection-field:has(> .ce-rows) { grid-column:1 / -1; }
 body.studio-body .ce-collection-field > .ce-rows { align-items:stretch; }
 body.studio-body .ce-collection-field .ce-row { flex-wrap:wrap; }
 body.studio-body .ce-collection-field .ce-row > .studio-search-choice { flex:1;min-width:150px; }
+
+body.studio-body .ce-collection-toggle { flex:none; }
+body.studio-body .ce-collection-object[open] > summary > .ce-collection-toggle { transform:rotate(90deg); }
