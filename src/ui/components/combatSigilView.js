@@ -33,6 +33,17 @@ function bandLabel(identity, mark)
   return identity.displayLabel || identity.stanceLabel || mark.label;
 }
 
+/** The words the card footer prints, lower-cased, for the rail's hide-if-printed rule. */
+export function CardFooterWords(identity)
+{
+  if (!identity)
+  {
+    return [];
+  }
+  const mark = identity.mirror ? mirrorSigil(identity.mirror).mark : ACTION_SIGILS[identity.action];
+  return [bandLabel(identity, mark).toLowerCase()];
+}
+
 export function cardSigilsHtml(identity) {
   if (!identity) return '';
   const mark = identity.mirror ? mirrorSigil(identity.mirror).mark : ACTION_SIGILS[identity.action];

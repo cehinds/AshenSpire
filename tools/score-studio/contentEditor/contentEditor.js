@@ -2,7 +2,9 @@
 // Every word, class name, route and size comes from the JSON files contentConfig.js loads.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { CheckOutput } from './checkOutput.js';
-import { ContentApi } from './contentApi.js';
+import { AdoptDrafts } from './adoptDrafts.js';
+import { AskConflictChoice } from './conflictDialog.js';
+import { OpenContentApi } from './offlineContentApi.js';
 import { LoadContentConfig } from './contentConfig.js';
 import { ContentSection } from './contentSection.js';
 import { ContentStore } from './contentStore.js';
@@ -19,6 +21,7 @@ import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
 import { ShipPanel } from './shipPanel.js';
 import { WhereUsedPanel } from './whereUsedPanel.js';
+import { StanceRulesSection } from './stanceRulesSection.js';
 import { WordingSection } from './wordingSection.js';
 
 const OPENED_FLAG = 'contentEditorOpened';
@@ -30,6 +33,7 @@ const SHOWN_PANEL_CLASS = 'is-active';
 const FOLDER_SEPARATOR = '/';
 // A section's `kind` picks its class; a section without one is a JSON field form.
 const SECTION_KINDS = {
+    stanceRules: StanceRulesSection,
     wording: WordingSection,
 };
 
@@ -72,7 +76,7 @@ class ContentEditor
         this.sections = new Map();
         this.renderers = CreateFieldRenderers(this.ui);
         this.problems = new FieldProblems(() => this.current?.ShowProblems());
-        const api = new ContentApi(config.api);
+        const api = config.contentApi;
         this.store = new ContentStore(
             api,
             this.ui.sizes.jsonIndent,
@@ -106,6 +110,25 @@ class ContentEditor
             api,
             unsavedFiles: () => this.store.DirtyPaths().map(ContentStore.ShortName),
             onBusy: (isBusy) => this.toolbar.SetDisabled(disabledWhileShipping, isBusy),
+        });
+    }
+
+    // Files drafted offline are loaded and marked changed, so Save writes them to the game.
+    async AdoptDrafts(drafts)
+    {
+        if (!drafts || this.store.api.isOffline)
+        {
+            return;
+        }
+        await AdoptDrafts({
+            store: this.store,
+            paths: drafts.Paths(),
+            onSkipped: (path, error, isMissing) => this.SetStatus(
+                isMissing
+                    ? FillTemplate(this.text.draftMissing, { path })
+                    : error.message,
+                true,
+            ),
         });
     }
 
@@ -432,7 +455,7 @@ class ContentEditor
 }
 
 /** Builds the Game content tab the first time it is shown; a failed open retries next time. */
-export async function OpenContentEditor(panel)
+export async function OpenContentEditor(panel, drafts = null)
 {
     if (panel.dataset[OPENED_FLAG])
     {
@@ -442,7 +465,12 @@ export async function OpenContentEditor(panel)
     try
     {
         const config = await LoadContentConfig();
-        const listing = new ContentApi(config.api);
+        const listing = await OpenContentApi(
+            config.api,
+            drafts,
+            path => AskConflictChoice(config.ui, path),
+        );
+        config.contentApi = listing;
         config.sections = await ExpandFileSections(
             config.sections,
             (folder) => listing.ListFolder(folder),
@@ -452,6 +480,7 @@ export async function OpenContentEditor(panel)
         panel.replaceChildren();
         const editor = new ContentEditor(panel, config);
         openEditor = editor;
+        await editor.AdoptDrafts(drafts);
         await editor.ShowSection(initialSectionId(config));
         editor.shipPanel.Resume();
     }

@@ -94,6 +94,7 @@ export const CARD_KINDS = Object.freeze([
 ]);
 const KIND_MANEUVERS = Object.freeze({
     attack: 'attack',
+    smash: 'smash',
     sweep: 'sweep',
     counter: 'counter',
     defend: 'defend',
@@ -106,8 +107,11 @@ const PLAIN_KINDS = Object.freeze([
 ]);
 const ATTACK_TYPE_KINDS = Object.freeze([
     'attack',
+    'smash',
     'sweep',
 ]);
+const SMASH_KIND = 'smash';
+const SMASH_MANEUVER_TAG = 'maneuver:smash';
 const SKILL_TYPE_KINDS = Object.freeze([
     'skill',
     'defend',
@@ -125,7 +129,6 @@ export const SCHOOL_CATEGORIES = Object.freeze([
 ]);
 // Maneuvers outside the Card Type list; an Attack pick keeps them.
 const KEPT_ATTACK_MANEUVERS = Object.freeze([
-    'maneuver:smash',
     'maneuver:ranged',
 ]);
 const AREA_TARGET_TAGS = Object.freeze([
@@ -477,6 +480,17 @@ export function CardDefToFace(def, scoringRef)
 export function CardKindOf(def)
 {
     return CardKind(def);
+}
+
+// The Card Type picker's choice: Smash is an Attack carrying the smash maneuver.
+// It is a picker choice only; scoring still reads the card as an Attack.
+export function PickerKindOf(def)
+{
+    const kind = CardKind(def);
+    const isSmash = kind === ATTACK_TYPE && tagsOf(def).includes(SMASH_MANEUVER_TAG);
+    return isSmash
+        ? SMASH_KIND
+        : kind;
 }
 
 export function SetCardKind(def, kind)

@@ -1,0 +1,171 @@
+{
+  "$note": "Stance list operations: each case starts from `list` and names the ids the result must hold. Entries are shortened to the fields each case reads.",
+  "list": [
+    {
+      "id": "attack",
+      "kind": "stance",
+      "enabled": true,
+      "name": "Attack",
+      "icon": "attack",
+      "beats": [
+        "smash"
+      ]
+    },
+    {
+      "id": "smash",
+      "kind": "stance",
+      "enabled": true,
+      "name": "Smash",
+      "icon": "smash",
+      "beats": [
+        "guard"
+      ]
+    },
+    {
+      "id": "guard",
+      "kind": "stance",
+      "enabled": true,
+      "name": "Defend",
+      "icon": "defense",
+      "beats": [
+        "attack"
+      ]
+    },
+    {
+      "id": "skill",
+      "kind": "stance",
+      "enabled": true,
+      "name": "Skill",
+      "neutral": true
+    },
+    {
+      "id": "counter",
+      "kind": "tag",
+      "enabled": true,
+      "name": "Counter",
+      "maneuver": "counter"
+    }
+  ],
+  "copyNameWord": "copy",
+  "disable": {
+    "ids": [
+      "smash",
+      "counter"
+    ],
+    "include": [
+      "attack",
+      "guard",
+      "skill"
+    ],
+    "tags": {}
+  },
+  "remove": {
+    "ids": [
+      "skill"
+    ],
+    "remaining": [
+      "attack",
+      "smash",
+      "guard",
+      "counter"
+    ]
+  },
+  "duplicate": {
+    "id": "attack",
+    "newId": "attack2",
+    "newName": "Attack copy",
+    "position": 1
+  },
+  "uniqueIds": {
+    "wanted": "attack",
+    "taken": [
+      "attack",
+      "attack2"
+    ],
+    "result": "attack3"
+  },
+  "copyBonuses": {
+    "rows": {
+      "attack": {
+        "damageMultiplier": 2
+      },
+      "smash": {
+        "poiseDamageBonus": 0.5,
+        "damageMultiplier": 1
+      },
+      "guard": {
+        "blockMultiplier": 1
+      }
+    },
+    "source": "attack",
+    "targets": [
+      "smash",
+      "guard"
+    ],
+    "expected": {
+      "attack": {
+        "damageMultiplier": 2
+      },
+      "smash": {
+        "poiseDamageBonus": 0.5,
+        "damageMultiplier": 2
+      },
+      "guard": {
+        "blockMultiplier": 1,
+        "damageMultiplier": 2
+      }
+    }
+  },
+  "problems": [
+    {
+      "name": "none enabled",
+      "disabled": [
+        "attack",
+        "smash",
+        "guard",
+        "skill"
+      ],
+      "codes": [
+        "noneEnabled"
+      ]
+    },
+    {
+      "name": "clean",
+      "disabled": [],
+      "codes": []
+    }
+  ],
+  "references": {
+    "triangle": {
+      "reads": {
+        "guarding": "guard",
+        "attacking": "gone"
+      },
+      "predictionStances": {
+        "Sweep": {
+          "stance": "attack",
+          "tag": "counter"
+        },
+        "Smash": {
+          "stance": "smash",
+          "tag": "nope"
+        },
+        "Ghost": {
+          "stance": "ghost"
+        }
+      }
+    },
+    "codes": [
+      "unknownReadStance",
+      "unknownPredictionTag",
+      "unknownPredictionStance"
+    ]
+  },
+  "duplicateTag": {
+    "id": "counter",
+    "newId": "counter2",
+    "tags": {
+      "counter": "counter"
+    }
+  }
+}
