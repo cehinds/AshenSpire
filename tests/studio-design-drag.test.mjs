@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ApplyDesignDrop, DesignDragPayload, ParseDesignDragPayload } from '../tools/score-studio/studio/designDrag.js';
+import { ApplyDesignDrop, DesignDragPayload, DesignReplacementId, ParseDesignDragPayload } from '../tools/score-studio/studio/designDrag.js';
 
 test('saved artwork and trim drag payloads dispatch to their matching handler', () =>
 {
@@ -94,4 +94,12 @@ test('native drag start cancels pointer fallback to avoid a second drop', () =>
     Object.assign(up, { pointerId: 1, clientX: 40, clientY: 40 });
     doc.dispatchEvent(up);
     assert.equal(drops, 0);
+});
+
+
+test('a layer replacement accepts an artwork ID but never a trim or malformed payload', () =>
+{
+    assert.equal(DesignReplacementId(DesignDragPayload('art', 'icon.health')), 'icon.health');
+    assert.equal(DesignReplacementId(DesignDragPayload('trim', 'gold')), null);
+    assert.equal(DesignReplacementId('icon.health'), null);
 });

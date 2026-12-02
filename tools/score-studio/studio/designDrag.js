@@ -19,6 +19,12 @@ export function ParseDesignDragPayload(raw)
     }
 }
 
+export function DesignReplacementId(raw)
+{
+    const payload = ParseDesignDragPayload(raw);
+    return payload?.kind === ui.dragKinds.art ? payload.id : null;
+}
+
 export function ApplyDesignDrop(payload, handlers)
 {
     if (!payload || !Object.hasOwn(ui.dragKinds, payload.kind))

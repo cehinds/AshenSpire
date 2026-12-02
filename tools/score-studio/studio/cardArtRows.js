@@ -1,3 +1,4 @@
+import { DesignReplacementId } from './designDrag.js';
 import { CARD_ART_DECORATION_LAYER } from '../../../src/ui/cardArtStack.js';
 import { Toast } from './toast.js';
 import { DesignTransformControls, WireDesignCanvas } from './designCanvas.js';
@@ -407,15 +408,17 @@ function wireDrag(row, layerId)
     {
         event.preventDefault();
         event.stopPropagation();
-        const asset = event.dataTransfer.getData(canvasConfig.mime);
-        if (asset)
+        const raw = event.dataTransfer.getData(canvasConfig.mime);
+        if (raw)
         {
-            ApplyDesignComponent(asset, layerId);
+            const assetId = DesignReplacementId(raw);
+            if (assetId)
+            {
+                ApplyDesignComponent(assetId, layerId);
+            }
+            return;
         }
-        else
-        {
-            dropLayer(draggedLayer, layerId);
-        }
+        dropLayer(draggedLayer, layerId);
     });
 }
 
