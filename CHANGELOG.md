@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-02
+
+- **Score Studio publishes saved edits as a pull request to dev** ([#3229](https://github.com/cehinds/AshenSpire/pull/3229), `0.7.5.434`). File > Publish previews saved Studio changes grouped by kind, blocks unrelated dirty files, and opens a chore pull request targeting dev.
+
 ## 2026-12-01
 
 - **Score Studio adds pane action strip, single-line undocked header, and split Save menu** ([#3230](https://github.com/cehinds/AshenSpire/pull/3230), `0.7.5.434`). Quick actions sit in the pane header with an icon undock toggle, Weights uses a compact toolbar, and Save opens a split menu.

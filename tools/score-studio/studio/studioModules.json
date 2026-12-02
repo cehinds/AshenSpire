@@ -702,6 +702,12 @@
       "$note": "Topbar quick action bar, clickable weight chips and Delete card shortcut."
     },
     {
+      "id": "publishUi",
+      "path": "./publishUi.js",
+      "enabled": true,
+      "$note": "File > Publish… modal (PublishUi): previews Studio save changes grouped by kind, posts to /studio/publish for a chore/StudioPublish-* PR into dev, and displays the PR link and review-to-test note. No listeners."
+    },
+    {
       "id": "boot",
       "path": "./boot.js",
       "enabled": true,
