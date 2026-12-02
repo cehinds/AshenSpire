@@ -23,7 +23,11 @@ const {
 } = config;
 const { tags, classes } = dom;
 
-function makeNode(tag, className = '', content = '')
+function makeNode(
+    tag,
+    className = '',
+    content = '',
+)
 {
     const node = document.createElement(tag);
     if (className)
@@ -37,14 +41,26 @@ function makeNode(tag, className = '', content = '')
     return node;
 }
 
-function buildSelectField(labelKey, selectId, options)
+function buildSelectField(
+    labelKey,
+    selectId,
+    options,
+)
 {
-    const field = makeNode(tags.label, classes.field, StudioText(labelKey));
+    const field = makeNode(
+        tags.label,
+        classes.field,
+        StudioText(labelKey),
+    );
     const select = makeNode(tags.select);
     select.id = selectId;
     for (const option of options)
     {
-        const node = makeNode(tags.option, '', option.label);
+        const node = makeNode(
+            tags.option,
+            '',
+            option.label,
+        );
         node.value = option.value;
         select.append(node);
     }
@@ -55,7 +71,11 @@ function buildSelectField(labelKey, selectId, options)
     };
 }
 
-function buildCheckbox(labelKey, inputId, checked)
+function buildCheckbox(
+    labelKey,
+    inputId,
+    checked,
+)
 {
     const label = makeNode(tags.label, classes.check);
     const input = makeNode(tags.input);
@@ -125,26 +145,58 @@ function buildControls(dialog)
         value: row.id,
         label: row.name,
     }));
-    const tagField = buildSelectField(text.tagLabel, dom.tagSelectId, tagOptions);
-    const typeField = buildSelectField(text.typeLabel, dom.typeSelectId, typeOptions);
-    const keepTags = buildCheckbox(text.keepTagsLabel, dom.keepTagsId, defaultKeepTags);
-    const skipSpells = buildCheckbox(text.skipSpellsLabel, dom.skipSpellsId, defaultSkipSpells);
+    const tagField = buildSelectField(
+        text.tagLabel,
+        dom.tagSelectId,
+        tagOptions,
+    );
+    const typeField = buildSelectField(
+        text.typeLabel,
+        dom.typeSelectId,
+        typeOptions,
+    );
+    const keepTags = buildCheckbox(
+        text.keepTagsLabel,
+        dom.keepTagsId,
+        defaultKeepTags,
+    );
+    const skipSpells = buildCheckbox(
+        text.skipSpellsLabel,
+        dom.skipSpellsId,
+        defaultSkipSpells,
+    );
     const summary = makeNode(tags.p, classes.summary);
     summary.id = dom.summaryId;
     const preview = makeNode(tags.ul, classes.preview);
     preview.id = dom.previewId;
-    const cancelButton = makeNode(tags.button, classes.button, StudioText(text.cancel));
+    const cancelButton = makeNode(
+        tags.button,
+        classes.button,
+        StudioText(text.cancel),
+    );
     cancelButton.type = dom.buttonType;
     cancelButton.id = dom.cancelId;
-    const applyButton = makeNode(tags.button, classes.primary, StudioText(text.apply));
+    const applyButton = makeNode(
+        tags.button,
+        classes.primary,
+        StudioText(text.apply),
+    );
     applyButton.type = dom.buttonType;
     applyButton.id = dom.applyId;
     const actions = makeNode(tags.div, classes.actions);
     actions.append(cancelButton, applyButton);
     const body = makeNode(tags.div, classes.body);
     body.append(
-        makeNode(tags.h3, '', StudioText(text.heading)),
-        makeNode(tags.p, classes.summary, StudioText(text.intro)),
+        makeNode(
+            tags.h3,
+            '',
+            StudioText(text.heading),
+        ),
+        makeNode(
+            tags.p,
+            classes.summary,
+            StudioText(text.intro),
+        ),
         tagField.field,
         typeField.field,
         keepTags.label,
@@ -166,7 +218,6 @@ function buildControls(dialog)
     };
 }
 
-/** Opens the Tools > Set Card Type by tag modal. */
 export function OpenCardTypeMigrationDialog()
 {
     const existing = document.getElementById(dom.dialogId);
@@ -179,14 +230,16 @@ export function OpenCardTypeMigrationDialog()
     controls.typeSelect.addEventListener(DomEvent.Change, refresh);
     controls.skipSpells.addEventListener(DomEvent.Change, refresh);
     controls.cancelButton.addEventListener(DomEvent.Click, () => dialog.close());
-    controls.applyButton.addEventListener(DomEvent.Click, () => runMigration(controls, dialog));
+    controls.applyButton.addEventListener(
+        DomEvent.Click,
+        () => runMigration(controls, dialog),
+    );
     dialog.addEventListener(DomEvent.Close, () => dialog.remove());
     document.body.append(dialog);
     refresh();
     dialog.showModal();
 }
 
-/** Registers the Set Card Type by tag modal handle on StudioUi. */
 export function Wire()
 {
     StudioUi.cardTypeMigrationUi = { open: OpenCardTypeMigrationDialog };

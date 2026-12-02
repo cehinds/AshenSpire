@@ -1,5 +1,5 @@
 {
-  "request": "why can't I add counter stacks to a card? stances should be tags from an editable approved list (customize > game rules > stance rules, with select, delete, duplicate, copy weights). Searching counter should show only counter entries.",
+  "request": "Phone QA for Game rules > Stance rules, Card types, Custom tags, counter search/stacks, and tag weights.",
   "viewports": [
     {
       "name": "phone",

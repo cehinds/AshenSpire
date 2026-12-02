@@ -3,7 +3,11 @@ import config from './cardTypeMigration.json' with { type: 'json' };
 
 const { spellCampTag } = config;
 
-function cardMatchesFilter(card, tag, skipSpells)
+function cardMatchesFilter(
+    card,
+    tag,
+    skipSpells,
+)
 {
     const tags = card?.tags || [];
     if (!tag || !tags.includes(tag))
@@ -17,7 +21,6 @@ function cardMatchesFilter(card, tag, skipSpells)
     return true;
 }
 
-/** Sorted unique tags found across all cards in the workspace. */
 export function CollectCardTags(cards)
 {
     const seen = new Set();
@@ -31,7 +34,6 @@ export function CollectCardTags(cards)
     return [...seen].sort((first, second) => first.localeCompare(second));
 }
 
-/** Lists every matching card whose Card Type or footer word will change. */
 export function PreviewCardTypeMigration(cards, options)
 {
     const {
@@ -43,7 +45,13 @@ export function PreviewCardTypeMigration(cards, options)
     const rows = [];
     for (const card of cards || [])
     {
-        if (!cardMatchesFilter(card, tag, skipSpells))
+        if (
+            !cardMatchesFilter(
+                card,
+                tag,
+                skipSpells,
+            )
+        )
         {
             continue;
         }
@@ -66,7 +74,6 @@ export function PreviewCardTypeMigration(cards, options)
     return rows;
 }
 
-/** Applies `targetCardType` to matching cards, keeping existing tags when `keepTags` is true. */
 export function ApplyCardTypeMigration(cards, options)
 {
     const {
@@ -79,7 +86,13 @@ export function ApplyCardTypeMigration(cards, options)
     let updatedCount = 0;
     for (const card of cards || [])
     {
-        if (!cardMatchesFilter(card, tag, skipSpells))
+        if (
+            !cardMatchesFilter(
+                card,
+                tag,
+                skipSpells,
+            )
+        )
         {
             continue;
         }
