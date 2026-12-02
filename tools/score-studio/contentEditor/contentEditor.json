@@ -210,6 +210,9 @@
     }
   },
   "fieldSets": {
+    "statusTreatment": {
+      "$include": "fieldSets/statusTreatment.json"
+    },
     "$include": "fieldSets/suites.json",
     "deckList": [
       {
@@ -1860,6 +1863,10 @@
         {
           "path": "",
           "label": "Card art by tag"
+        },
+        {
+          "each": "statusTreatments",
+          "fieldSet": "statusTreatment"
         }
       ],
       "fixedEntries": true,
@@ -1868,6 +1875,9 @@
         "layers"
       ],
       "fields": [
+        {
+          "$include": "fieldSets/statusSymbols.json"
+        },
         {
           "path": "tagArt.background",
           "label": "Background",

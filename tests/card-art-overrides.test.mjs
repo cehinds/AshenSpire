@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { simpleCardArt, proceduralDefinitionArt } from '../src/ui/cardArtComposition.js';
 import {
+  ApplyCompositionOverrides,
   CanHideCardArtLayer,
   LayerStackOrder,
 } from '../src/ui/cardArtOverrides.js';
@@ -68,6 +69,23 @@ test('the procedural face the game draws takes tag art and the card choice', () 
   const own = proceduralDefinitionArt(card, { registries });
   assert.equal(spriteOf(own, 'object').assetId, fixture.cardObject);
   assert.equal(proceduralDefinitionArt(fixture.card).componentArt.sprites.length > 0, true);
+});
+
+test('ineffective tag, object, hide and order selections preserve the cached composition', () =>
+{
+    const art = proceduralDefinitionArt(fixture.card);
+    const tag = fixture.card.cardTags.at(-1);
+    const registries = registriesWith({ [tag]: fixture.defaultObject });
+    const order = art.componentArt.sprites.map((sprite) => sprite.id);
+    const layers = {
+        assets: { object: fixture.defaultObject },
+        hidden: ['background'],
+        order,
+    };
+    const card = { ...fixture.card, art: { layers } };
+    const result = ApplyCompositionOverrides(art, card, card.cardTags, registries);
+    assert.strictEqual(result, art);
+    assert.strictEqual(result.componentArt.sprites, art.componentArt.sprites);
 });
 
 test('tag art never changes the card text or its tags', () =>

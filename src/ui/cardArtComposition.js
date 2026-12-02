@@ -4,6 +4,7 @@ import { objectTagIds } from '../content/tags.js';
 import { tagService } from '../model/tagService.js';
 import { proceduralCardArt } from './proceduralCardArt.js';
 import { CardEffectArtFacts } from './cardStatModifiers.js';
+import { ConfiguredStatusSymbol, StatusSymbolConfig } from './cardStatusSymbols.js';
 import { combatProfileFor } from '../model/combatCardProfile.js';
 
 export const CARD_ART_MANEUVERS = Object.freeze(['attack', 'smash', 'counter', 'evade', 'sweep', 'defend']);
@@ -63,10 +64,8 @@ const damageElement = (def, tags) => {
   return types.length === 1 ? cardArtElement(types[0]) : null;
 };
 
-/** Compatibility adapter only: old definitions may declare visual facts in DSL.
- * Explicit cardTags are authoritative for identity, even when empty. Live
- * stat modifiers supply additional presentation tags for every definition.
- */
+/** Projected tags select the action and element. The effective payload also owns
+ * its stat modifiers and any statuses with an assigned art symbol. */
 export function proceduralDefinitionArt(def, { ref, registries } = {}) {
   if (!def || typeof def !== 'object') return null;
   const explicit = Object.hasOwn(def, 'cardTags');
@@ -99,7 +98,18 @@ export function proceduralDefinitionArt(def, { ref, registries } = {}) {
   const rank = validRank(def.rank) ? def.rank : validAbility(def.abilityRank) ? def.abilityRank + 1
     : validRank(ref?.rank) ? ref.rank : validAbility(ref?.abilityRank) ? ref.abilityRank + 1 : 1;
   const facts = CardEffectArtFacts(def, registries, explicit ? tags : tagIds(def.tags));
-  const art = proceduralCardArt({ type: def.type, tags: [...tags, ...(explicit ? facts.modifiers : facts.tags)], secondaryTags: facts.secondary, rank }, { registries });
+  const config = StatusSymbolConfig(registries);
+  const configuredStatuses = facts.tags.filter((tag) => tag.startsWith('status:')
+      && ConfiguredStatusSymbol(config, tag.slice('status:'.length)));
+  const effectTags = explicit
+      ? [...facts.modifiers, ...configuredStatuses]
+      : facts.tags;
+  const art = proceduralCardArt({
+      type: def.type,
+      tags: [...tags, ...effectTags],
+      secondaryTags: facts.secondary,
+      rank,
+  }, { registries });
   return ApplyCompositionOverrides(art, def, tags, registries);
 }
 
