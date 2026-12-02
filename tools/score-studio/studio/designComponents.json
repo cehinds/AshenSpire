@@ -1,7 +1,8 @@
 {
   "commands": {
     "new": "new",
-    "save": "save"
+    "save": "save",
+    "copy": "copy"
   },
   "tabs": {
     "card": "This card",
@@ -184,5 +185,6 @@
   "idAttribute": "id",
   "inputTypes": {
     "text": "text"
-  }
+  },
+  "hiddenSelector": "[hidden]"
 }

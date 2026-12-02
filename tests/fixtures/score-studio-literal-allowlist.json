@@ -195,6 +195,9 @@
     "tools/score-studio/studio/chargedCosts.js": {
       "max": 1
     },
+    "tools/score-studio/studio/componentActions.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/contextFields.js": {
       "max": 48
     },
@@ -471,6 +474,15 @@
     "tools/score-studio/studio/toast.js": {
       "max": 2
     },
+    "tools/score-studio/studio/triggerBuilderModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerBuilderPane.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/triggerBuilderRows.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/turnedOffWeights.js": {
       "max": 0
     },
@@ -542,15 +554,6 @@
     },
     "tools/score-studio/studio/workspaceTabs.js": {
       "max": 20
-    },
-    "tools/score-studio/studio/triggerBuilderModel.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/triggerBuilderRows.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/triggerBuilderPane.js": {
-      "max": 0
     }
   }
 }

@@ -198,3 +198,19 @@ Those plus controller/baseline tests passed 30/30; backend/pack suites passed 21
 Root browser verification of the final header Save is still pending.
 The four workspace-export files produced by the earlier all-workspace Save remain
 untracked and preserved; this checkpoint does not stage, discard or overwrite them.
+
+Reusable contextual action checkpoint: `studio/componentActions.js` registers a
+provider returning null when inactive or `{ label, new, save, saveAs }`, with each
+action exposing `{ enabled, run }`. Refresh notifies only shell listeners; it does
+not redraw the component. New widgets can register without editing menu wiring.
+
+Top New/Save and the current-component/Save as menu entries use that active
+provider. Cards call the selected-card save button, decks reuse their commands,
+and Library/Triggers register their own operations. Missing operations are
+disabled; unregistered views explicitly fall back to the labelled Project scope.
+File Save/Ctrl+S keeps existing project semantics, and the menu offers an explicit
+Save project entry. Labels, titles and identifiers stay in JSON; registry and
+quick menu files retain zero literal budgets. The malformed card Save caret is
+corrected. Triggers hides the unrelated selected-card preview and card strip.
+Registry, dock and desktop-menu tests pass 41/41; final browser context switching,
+Save as and inactive/disabled-state acceptance remain with root.

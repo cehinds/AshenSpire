@@ -21,7 +21,7 @@
     "actions": [
       {
         "id": "saveMenu",
-        "glyph": "\u00e2\u2013\u00be",
+        "glyph": "\u25be",
         "kind": "menu",
         "menu": "save",
         "titleKey": "editorDock.cardSave.menuTip"

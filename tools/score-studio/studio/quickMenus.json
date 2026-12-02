@@ -21,14 +21,34 @@
     "newCommand": "new",
     "saveCommand": "save",
     "newDeckId": "menu-deck-new",
-    "saveDeckAsId": "menu-deck-save-as"
+    "saveDeckAsId": "menu-deck-save-as",
+    "cardViews": [
+      "properties",
+      "design"
+    ],
+    "cardScope": "card",
+    "saveAsCommand": "saveAs",
+    "saveDeckId": "menu-deck-save",
+    "newProjectId": "menu-project-new",
+    "saveProjectAsId": "menu-project-save-as",
+    "projectLabel": "Project",
+    "deckLabel": "Deck",
+    "cardLabel": "Card",
+    "currentLabel": "Current component",
+    "actionTitles": {
+      "new": "New {component}",
+      "save": "Save {component}",
+      "saveAs": "Save {component} as\u2026"
+    },
+    "componentToken": "{component}"
   },
   "actions": {
     "newComponent": "newComponent",
     "saveComponent": "saveComponent",
     "save": "save",
     "saveAs": "saveAs",
-    "play": "play"
+    "play": "play",
+    "projectSave": "projectSave"
   },
   "menus": {
     "newCard": {
@@ -39,7 +59,7 @@
           "button": "btn-new-card"
         },
         {
-          "label": "New component",
+          "label": "New current component",
           "action": "newComponent"
         },
         {
@@ -66,6 +86,10 @@
         {
           "label": "Save current component",
           "action": "saveComponent"
+        },
+        {
+          "label": "Save project (Ctrl+S)",
+          "action": "projectSave"
         }
       ]
     },

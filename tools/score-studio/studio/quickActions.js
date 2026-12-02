@@ -1,6 +1,5 @@
 import config from './quickActions.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
-import { SaveStudioFiles } from './menuBuilder.js';
 import { SetCustomizationView } from './views.js';
 import { IsTextEntry } from './shortcuts.js';
 import { isAddedCard } from '../cardSelection.js';
@@ -8,7 +7,7 @@ import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
 import { RefreshStudioChoices } from './kit/studioChoices.js';
 import { ShowPlayMode } from './playView.js';
-import { QuickNew, WireQuickMenus } from './quickMenus.js';
+import { QuickNew, QuickSave, WireQuickMenus } from './quickMenus.js';
 
 function mirrorDisabled(sourceId, quickId)
 {
@@ -127,7 +126,7 @@ export function Wire()
         config.quickIds.newCard,
         QuickNew,
     );
-    wireQuickButton(config.quickIds.save, SaveStudioFiles);
+    wireQuickButton(config.quickIds.save, QuickSave);
     wireQuickButton(
         config.quickIds.play,
         () =>

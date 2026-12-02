@@ -1,3 +1,4 @@
+import { RefreshComponentActions } from './studio/componentActions.js';
 import { StudioText } from './studioText.js';
 import { SyncSearchableChoice } from './studio/kit/searchableChoice.js';
 import paneTable from './studio/paneActions.json' with { type: 'json' };
@@ -797,7 +798,8 @@ export function initCardEditorDock(ctx)
     // The icon strip shows while a card is active; the composition root draws it.
     function refreshActions()
     {
-        const shown = !!ctx.renderPaneActions && context === 'cards' && isValid('cards');
+        const shown = view !== triggerConfig.paneView
+            && !!ctx.renderPaneActions && context === 'cards' && isValid('cards');
         actionStrip.hidden = !shown;
         if (shown)
         {
@@ -1298,6 +1300,7 @@ export function initCardEditorDock(ctx)
     }
     function renderEntity()
     {
+        entity.hidden = view === triggerConfig.paneView;
         const noun = nounFor(context);
         const valid = isValid(context);
         const name = valid
@@ -1404,6 +1407,7 @@ export function initCardEditorDock(ctx)
         decorateAll();
         renderEntity();
         refreshActions();
+        RefreshComponentActions();
         applyPanel();
         const viewName = select.querySelector(`option[value="${view}"]`)?.textContent || view;
         title.textContent = view === 'properties'

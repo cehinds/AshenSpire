@@ -602,3 +602,14 @@ test('Naming and Weights move one live editor without losing its inputs across c
         assert.equal(input.closest('[data-customization-view="naming"]').hidden, false);
         assert.equal(doc.querySelectorAll('#weight-value').length, 1);
     }));
+
+
+test('Triggers hides unrelated active-card preview and card action strip', () => withKitDom(dom =>
+{
+    const { api, doc } = fixture(dom, new Map(), { renderPaneActions() {} });
+    api.setView('triggers');
+    assert.equal(doc.getElementById('customization-entity').hidden, true);
+    assert.equal(doc.getElementById('customization-pane-actions').hidden, true);
+    api.setView('properties');
+    assert.equal(doc.getElementById('customization-entity').hidden, false);
+}));
