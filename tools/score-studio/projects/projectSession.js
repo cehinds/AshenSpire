@@ -124,6 +124,15 @@ export class ProjectSession
         return this.#deps.store.List();
     }
 
+    /** Projects ordered by most recently saved first, for File > Open recent. */
+    async RecentProjects()
+    {
+        const summaries = await this.List();
+        return [...summaries].sort((first, second) =>
+            String(second.savedAt ?? '').localeCompare(String(first.savedAt ?? ''))
+        );
+    }
+
     /** True when the workspace differs from the project as last saved. */
     HasUnsaved()
     {
@@ -227,6 +236,85 @@ export class ProjectSession
             () => this.#deps.store.Import(rawText),
             ToastKey.ImportFailed,
         );
+    }
+
+    /** Renames the active non-default project in place. */
+    async RenameProject(name)
+    {
+        if (this.StoreKind === ProjectBackendKind.Memory)
+        {
+            await this.#deps.notify(StudioText('projects.error.memoryOnly'));
+            return false;
+        }
+        try
+        {
+            const renamed = await this.#deps.store.Rename(this.Id, name);
+            this.#adopt(renamed, this.#savedDecksJson);
+            this.#deps.onSaved?.();
+            this.#deps.toast(toastText('renamed', { name: renamed.name }));
+            return true;
+        }
+        catch (error)
+        {
+            await this.#deps.notify(toastText('renameFailed', { message: error.message }));
+            return false;
+        }
+    }
+
+    /** Deletes a non-default project; if it is active, switches cleanly to the default project. */
+    async DeleteProject(id = this.Id)
+    {
+        if (this.StoreKind === ProjectBackendKind.Memory)
+        {
+            await this.#deps.notify(StudioText('projects.error.memoryOnly'));
+            return false;
+        }
+        try
+        {
+            const target = await this.#deps.store.Read(id);
+            await this.#deps.store.Remove(id);
+            if (id === this.Id)
+            {
+                const fallback = await this.#deps.store.Read(DefaultProjectId);
+                this.#activate(fallback);
+            }
+            else if (target)
+            {
+                this.#deps.toast(toastText('deleted', { name: target.name }));
+            }
+            return true;
+        }
+        catch (error)
+        {
+            await this.#deps.notify(toastText('deleteFailed', { message: error.message }));
+            return false;
+        }
+    }
+
+    /** Discards unsaved edits and reloads this project from its last saved snapshot. */
+    async RevertProject()
+    {
+        try
+        {
+            const saved = await this.#deps.store.Read(this.Id);
+            if (!saved)
+            {
+                throw new Error(StudioText('projects.error.notFound', { id: this.Id }));
+            }
+            const target = this.IsDefault()
+                ? {
+                    ...saved,
+                    snapshot: null,
+                }
+                : saved;
+            this.#activate(target);
+            return true;
+        }
+        catch (error)
+        {
+            await this.#deps.notify(toastText('revertFailed', { message: error.message }));
+            return false;
+        }
     }
 
     // The game's own files are the default project's copy on a server, so nothing else is stored.

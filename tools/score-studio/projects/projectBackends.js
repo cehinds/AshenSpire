@@ -11,6 +11,7 @@ import { StudioText } from '../studioText.js';
 const contentTypeHeader = 'Content-Type';
 const jsonContentType = 'application/json';
 const postMethod = 'POST';
+const deleteMethod = 'DELETE';
 const noStore = 'no-store';
 const readOnlyMode = 'readonly';
 const readWriteMode = 'readwrite';
@@ -48,6 +49,10 @@ export function CreateMemoryBackend()
         async write(record)
         {
             records.set(record.id, structuredClone(record));
+        },
+        async remove(id)
+        {
+            records.delete(id);
         },
     };
 }
@@ -116,6 +121,13 @@ export function CreateIndexedDbBackend(indexedDb = globalThis.indexedDB)
             const transaction = await open(readWriteMode);
             const done = transactionDone(transaction);
             tableOf(transaction).put(record);
+            await done;
+        },
+        async remove(id)
+        {
+            const transaction = await open(readWriteMode);
+            const done = transactionDone(transaction);
+            tableOf(transaction).delete(id);
             await done;
         },
     };
@@ -189,6 +201,14 @@ export async function CreateFileBackend(fetchJson)
                     headers: { [contentTypeHeader]: jsonContentType },
                     body: JSON.stringify({ project: record }),
                 },
+            );
+            requireOk(reply);
+        },
+        async remove(id)
+        {
+            const reply = await fetchJson(
+                projectUrl(id),
+                { method: deleteMethod },
             );
             requireOk(reply);
         },

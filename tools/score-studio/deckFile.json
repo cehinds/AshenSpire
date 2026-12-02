@@ -1,5 +1,5 @@
 {
-  "$note": "The File and Deck menu deck commands (deckFileActions.js, deckFileUi.js). Words are in studioText/fileMenu.json.",
+  "$note": "Deck menu commands and dialogs config (deckFileActions.js, deckFileUi.js).",
   "source": {
     "blank": "blank",
     "selection": "selection",
@@ -14,7 +14,20 @@
   "noClassValue": "",
   "classDeckPrefix": "class:",
   "saveItemId": "menu-deck-save",
+  "renameItemId": "menu-deck-rename",
+  "deleteItemId": "menu-deck-delete",
+  "exportItemId": "menu-deck-export",
+  "statsItemId": "menu-deck-stats",
+  "testItemId": "menu-deck-test",
+  "importAccept": ".json,application/json",
   "dataKey": "deckId",
   "copyDeckKind": "all",
-  "defaultNameKey": "gallery.decks.defaultName"
+  "defaultNameKey": "gallery.decks.defaultName",
+  "statsClasses": {
+    "section": "deck-stats-section",
+    "label": "deck-stats-label",
+    "chips": "deck-stats-chips",
+    "chip": "deck-stats-chip",
+    "warnings": "deck-stats-warnings"
+  }
 }

@@ -725,6 +725,59 @@ class DeckWorkspace
         this.open(created.deck.id);
     }
 
+    /** Adopts an imported deck bundle, adding any bundled custom cards not yet in the workspace. */
+    adoptImportedDeck(imported)
+    {
+        this.#ctx.pushHistory();
+        if (imported.importedCards?.length)
+        {
+            this.#state.cards = [
+                ...(this.#state.cards || []),
+                ...imported.importedCards,
+            ];
+        }
+        this.#state.customDecks = imported.customDecks;
+        this.#ctx.saveDraft({ autoName: false });
+        this.#ctx.syncAllViews();
+        this.open(imported.deck.id);
+    }
+
+    /** Renames a deck by id (copying a built-in list first). */
+    renameDeck(deckId, name)
+    {
+        return this.mutateDeck(
+            deckId,
+            (decks, targetId) => RenameDeck(decks, targetId, name),
+        );
+    }
+
+    /** Confirms and deletes a custom deck by id. */
+    deleteDeck(deckId)
+    {
+        const deck = resolveStudioDeck(this.#state, deckId);
+        if (!deck || deck.readOnly)
+        {
+            return Promise.resolve();
+        }
+        return this.#confirmRemoveDeck(deck);
+    }
+
+    /** Downloads a deck's JSON export bundle. */
+    exportDeck(deckId)
+    {
+        const deck = resolveStudioDeck(this.#state, deckId);
+        if (deck)
+        {
+            this.#exportDeck(deck);
+        }
+    }
+
+    /** Tests a deck in the sandbox, warning if any deck rules fail. */
+    testDeck(deckId)
+    {
+        this.#testDeck(deckId);
+    }
+
     #createDeck()
     {
         const created = CreateEmptyDeck(this.#state);

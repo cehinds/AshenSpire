@@ -49,3 +49,9 @@ body.studio-body .studio-menu-separator { border-top: 1px solid var(--st-border)
 body.studio-body .import-export-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 4px 8px; }
 body.studio-body .import-export-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
 body.studio-body .project-select { width: 100%; height: var(--studio-control-h); background: var(--st-surface-2); color: var(--st-text); border: 1px solid var(--st-border); border-radius: var(--studio-radius); padding: 0 8px; font: inherit; }
+body.studio-body .project-changes-dialog { min-width: min(680px, 94vw); max-width: 94vw; }
+body.studio-body .deck-stats-section { margin: 8px 0; }
+body.studio-body .deck-stats-label { font-size: 12px; color: var(--st-muted); margin-bottom: 4px; }
+body.studio-body .deck-stats-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+body.studio-body .deck-stats-chip { padding: 2px 8px; border: 1px solid var(--st-border); border-radius: var(--studio-radius); background: var(--st-surface-2); font-size: 12px; }
+body.studio-body .deck-stats-warnings { margin: 4px 0 0; padding-left: 18px; color: var(--st-warn); font-size: 12px; }

@@ -1,0 +1,29 @@
+{
+  "$note": "Diff labels and file groups for File > Changes vs game (projects/projectChanges.js).",
+  "paths": {
+    "cards": "games/ashenspire/packs/core/cards.json",
+    "decks": "content/source/studioDecks.json",
+    "scoring": "content/source/scoring.json"
+  },
+  "states": {
+    "modified": "modified",
+    "added": "added",
+    "deleted": "deleted"
+  },
+  "fields": {
+    "card": "card",
+    "deck": "deck",
+    "file": "file"
+  },
+  "markers": {
+    "added": "(added)",
+    "removed": "(removed)",
+    "empty": "—",
+    "edited": "edited"
+  },
+  "text": {
+    "lineTemplate": "{entry} · {field}: {before} → {after}"
+  },
+  "maxValueLength": 60,
+  "ellipsis": "…"
+}

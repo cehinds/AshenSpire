@@ -4,6 +4,12 @@
     "$note": "File menu entries for projects.",
     "newProject": "New project…",
     "loadProject": "Open project…",
+    "openRecent": "Open recent",
+    "recentEmpty": "No saved projects yet",
+    "renameProject": "Rename project…",
+    "deleteProject": "Delete project…",
+    "revertProject": "Revert project…",
+    "changesVsGame": "Changes vs game…",
     "exportProject": "Export project",
     "exportToGame": "Export to game…",
     "saveProject": "Save project (Ctrl+S)",
@@ -57,11 +63,16 @@
   "toast": {
     "$note": "Toasts after a project save, export, import or failure.",
     "saved": "Saved project {name}.",
+    "renamed": "Renamed project to {name}.",
+    "deleted": "Deleted project {name}.",
     "exported": "Exported project {name}.",
     "exportedToGame": "Exported project {name} to the game files.",
     "importFailed": "Could not import the project: {message}",
     "storageFailed": "Project storage failed: {message}",
     "switchFailed": "Could not open the project: {message}",
+    "renameFailed": "Could not rename the project: {message}",
+    "deleteFailed": "Could not delete the project: {message}",
+    "revertFailed": "Could not revert the project: {message}",
     "saveFailed": "Project not saved; staying in {name}.",
     "notReady": "Projects are still loading. Try Save again in a moment."
   },
@@ -74,6 +85,9 @@
     "badSnapshot": "The project's workspace is missing or damaged.",
     "tooLarge": "The project is too large to store.",
     "notFound": "No project named {id}.",
+    "emptyName": "Enter a project name.",
+    "cannotRenameDefault": "The default Game project cannot be renamed.",
+    "cannotDeleteDefault": "The default Game project cannot be deleted.",
     "readOnly": "Projects can only be written by a local server started with --editor-write.",
     "httpStatus": "The project server answered {status}.",
     "memoryOnly": "Project storage is unavailable in this browser, so switching projects would lose this workspace. Export your project to keep it."
@@ -94,5 +108,27 @@
     "heading": "Save project as",
     "copyName": "{name} copy",
     "save": "Save"
+  },
+  "renameDialog": {
+    "$note": "Rename project modal copy.",
+    "heading": "Rename project",
+    "save": "Rename"
+  },
+  "deleteDialog": {
+    "$note": "Delete project confirmation modal copy.",
+    "heading": "Delete project {name}?",
+    "note": "This permanently removes the saved project from storage.",
+    "confirm": "Delete project"
+  },
+  "revertDialog": {
+    "$note": "Revert project confirmation modal copy.",
+    "heading": "Revert {name}?",
+    "note": "Unsaved workspace edits will be discarded and the last saved snapshot reloaded.",
+    "confirm": "Revert project"
+  },
+  "changesDialog": {
+    "$note": "Changes vs game modal copy.",
+    "heading": "Changes vs game — {name}",
+    "close": "Close"
   }
 }
