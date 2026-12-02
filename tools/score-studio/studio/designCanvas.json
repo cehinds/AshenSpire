@@ -21,7 +21,7 @@
     "x": "Horizontal offset (%)",
     "y": "Vertical offset (%)",
     "scale": "Scale",
-    "rotation": "Rotation (\u00c2\u00b0)"
+    "rotation": "Rotation (\u00b0)"
   },
   "limits": {
     "x": [
