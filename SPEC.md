@@ -2129,6 +2129,10 @@ Player animations:
   - Three or more lines at the floor (or an uncarriable clause): show the Inspect cue instead.
   - The (i) Inspect badge over the selected hand card is centred on it.
   - Holding a hand card selects it at its Hold to confirm duration; keeping the hold 300 ms longer opens its inspection (owner, 2026-11-20). Dragging still plays it.
+- **Explicit card wording**: a card may opt into its authored description or a custom face template.
+  - Automatic faces keep the existing compact rules and limits.
+  - Explicit wording resolves the same live tokens and retains mechanical costs and downsides.
+  - If the wording cannot fit, the face indicates overflow and Information keeps the full rules.
 - **Card face summaries**: the Inspect cue is a last resort. A card whose computed face cannot be said in five-word clauses authors an optional `faceTemplate`.
   - One to three lines, at most five words each, same `{token}` bindings as `textTemplate` (numbers stay live), naming the main effect: a tag or status is named ("Gain 3 Foresight."), a pile move is plain ("Return 1 exhausted card."). A `[v2:...]` span shows only under the expanded combat rules.
   - Shown instead of the Inspect cue, after any downside the computed face reserved (Exhaust, a payment); details stay in Information.
