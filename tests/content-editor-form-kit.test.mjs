@@ -355,7 +355,9 @@ test('a checkbox writes true or false', () =>
             type: 'boolean',
         };
         const { changes, context } = kitContext(STATUS_FIELD_PATH);
-        const checkbox = renderers.boolean.Control(field, true, context);
+        const control = renderers.boolean.Control(field, true, context);
+        const checkbox = control.querySelector('input');
+        assert.equal(checkbox.getAttribute('type'), 'checkbox');
         checkbox.checked = false;
         fire(checkbox, CHANGE_EVENT);
         checkbox.checked = true;
@@ -400,3 +402,4 @@ test('a sectionsWith source names every flagged section, so a new mechanics fami
     const featureField = statuses.fields.find((field) => field.from?.sectionsWith);
     assert.deepEqual(SourceFolders(featureField.from, sections), flaggedFolders);
 });
+
