@@ -10,7 +10,11 @@
     "modeId": "play-mode",
     "modeLabel": "Play mode",
     "hostClass": "play-scenario-host",
-    "refreshEvent": "studio-scenarios-shown"
+    "refreshEvent": "studio-scenarios-shown",
+    "hostTag": "div",
+    "pickerTag": "select",
+    "optionTag": "option",
+    "labelAttribute": "aria-label"
   },
   "viewId": "play",
   "tabPanelId": "tab-play",

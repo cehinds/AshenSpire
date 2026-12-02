@@ -103,6 +103,39 @@
       "maxEntries": 1000
     },
     "savedTooltip": "Stores in the project draft. Save the project to persist or export it.",
-    "valueType": "string"
+    "valueType": "string",
+    "tokens": {
+      "all": "all",
+      "badSeed": "badSeed",
+      "button": "button",
+      "change": "change",
+      "classId": "classId",
+      "click": "click",
+      "configure": "configure",
+      "deck": "deck",
+      "emptyList": "[]",
+      "enemyId": "enemyId",
+      "exported": "exported",
+      "fields": "fields",
+      "file": "file",
+      "fresh": "fresh",
+      "imported": "imported",
+      "input": "input",
+      "invalidFile": "invalidFile",
+      "launch": "launch",
+      "name": "name",
+      "needName": "needName",
+      "option": "option",
+      "picker": "picker",
+      "result": "result",
+      "sandboxTabScenario": "sandboxTab.scenario.",
+      "save": "save",
+      "saved": "saved",
+      "seed": "seed",
+      "selectedCard": "selectedCard",
+      "started": "started",
+      "string": "string",
+      "unavailable": "unavailable"
+    }
   }
 }

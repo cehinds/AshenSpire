@@ -107,7 +107,7 @@ export function ShowPlayMode(scenario = false)
     }
     if (!arena)
     {
-        arena = document.createElement('div');
+        arena = document.createElement(config.hostTag);
         arena.id = config.hostId;
         arena.className = config.hostClass;
         const source = document.getElementById(config.sourceId);
@@ -140,15 +140,15 @@ function mountModeButtons()
     {
         return;
     }
-    const picker = document.createElement('select');
+    const picker = document.createElement(config.pickerTag);
     picker.id = config.modeId;
-    picker.setAttribute('aria-label', config.modeLabel);
+    picker.setAttribute(config.labelAttribute, config.modeLabel);
     for (const [value, label] of [
         [false, config.normalLabel],
         [true, config.scenarioLabel],
     ])
     {
-        const option = document.createElement('option');
+        const option = document.createElement(config.optionTag);
         option.value = String(value);
         option.textContent = label;
         picker.append(option);

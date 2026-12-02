@@ -6,13 +6,13 @@ export function ScenarioProblem(value, available)
 {
     if (!Number.isInteger(value.seed) || value.seed < 0 || value.seed > config.maxSeed)
     {
-        return 'badSeed';
+        return config.tokens.badSeed;
     }
     if (!available.classes.includes(value.classId)
         || !available.enemies.includes(value.enemyId)
         || (value.deckId && !available.decks.includes(value.deckId)))
     {
-        return 'unavailable';
+        return config.tokens.unavailable;
     }
     return null;
 }
@@ -21,9 +21,9 @@ export function LoadScenarios(storage)
 {
     try
     {
-        const rows = JSON.parse(storage.getItem(config.storage) || '[]');
+        const rows = JSON.parse(storage.getItem(config.storage) || config.tokens.emptyList);
         return Array.isArray(rows)
-            ? rows.filter(row => row && typeof row.id === 'string' && typeof row.name === 'string')
+            ? rows.filter(row => row && typeof row.id === config.tokens.string && typeof row.name === config.tokens.string)
             : [];
     }
     catch
