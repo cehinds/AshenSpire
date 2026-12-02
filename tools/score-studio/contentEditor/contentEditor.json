@@ -1464,6 +1464,9 @@
       "$include": "sections/effectCount.json"
     },
     {
+      "$include": "sections/costRules.json"
+    },
+    {
       "$include": "sections/cardLimits.json"
     },
     {

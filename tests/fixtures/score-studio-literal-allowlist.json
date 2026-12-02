@@ -180,6 +180,9 @@
     "tools/score-studio/studio/contextFields.js": {
       "max": 48
     },
+    "tools/score-studio/studio/costRulesSync.js": {
+      "max": 3
+    },
     "tools/score-studio/studio/deckCardEdits.js": {
       "max": 0
     },
@@ -324,6 +327,9 @@
     "tools/score-studio/studio/scoringControls.js": {
       "max": 0
     },
+    "tools/score-studio/studio/scoringFileEvent.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/scoringPersistence.js": {
       "max": 59
     },
@@ -366,6 +372,9 @@
     "tools/score-studio/studio/toast.js": {
       "max": 3
     },
+    "tools/score-studio/studio/turnedOffWeights.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/upgradeAutoText.js": {
       "max": 0
     },
@@ -406,7 +415,7 @@
       "max": 26
     },
     "tools/score-studio/studio/weightRowHtml.js": {
-      "max": 71
+      "max": 63
     },
     "tools/score-studio/studio/weightRowKit.js": {
       "max": 4

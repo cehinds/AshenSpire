@@ -1,0 +1,75 @@
+{
+  "$note": "Phone QA for cost weights per and enabled switches.",
+  "request": "Configurable per for SP/MP/ACTION weights; ACTION defaults off and hides from Weights when off.",
+  "editorWrite": false,
+  "viewports": [
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "action-hidden-in-weights-phone",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "weights"
+          }
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "SP weight row is shown",
+          "selector": "#weights-container .weight-row[data-weight-key=\"costs:sp\"]",
+          "eq": 1
+        },
+        {
+          "kind": "count",
+          "label": "ACTION weight row is hidden while turned off",
+          "selector": "#weights-container .weight-row[data-weight-key=\"costs:action\"]",
+          "eq": 0
+        },
+        {
+          "kind": "text",
+          "label": "Turned-off notice names ACTION",
+          "selector": ".weights-turned-off",
+          "includes": "ACTION"
+        },
+        {
+          "kind": "visible",
+          "label": "Open Costs link is shown",
+          "selector": ".weights-turned-off-link"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    }
+  ]
+}

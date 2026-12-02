@@ -1,0 +1,21 @@
+{
+  "$note": "The turned-off weights notice under the Weights tab cards, read by studio/turnedOffWeights.js.",
+  "tags": {
+    "notice": "p",
+    "link": "button"
+  },
+  "classes": {
+    "notice": "studio-muted weights-turned-off",
+    "link": "link-btn weights-turned-off-link"
+  },
+  "buttonType": "button",
+  "contentTab": "content",
+  "contentPanelId": "tab-content",
+  "costRulesSectionId": "costRules",
+  "separator": " ",
+  "text": {
+    "line": "weightsTab.turnedOff.text",
+    "link": "weightsTab.turnedOff.link",
+    "nameSeparator": "weightsTab.staging.nameSeparator"
+  }
+}

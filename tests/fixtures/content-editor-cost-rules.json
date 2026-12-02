@@ -1,0 +1,27 @@
+{
+  "$note": "Cases for the Game content Costs section over content/source/scoring.json.",
+  "io": {
+    "encoding": "utf8",
+    "tempPrefix": "cost-rules-"
+  },
+  "sectionId": "costRules",
+  "file": "content/source/scoring.json",
+  "costsPath": "costs",
+  "entryKeys": [
+    "sp",
+    "mp",
+    "action"
+  ],
+  "edits": [
+    {
+      "entry": "action",
+      "path": "enabled",
+      "value": true
+    },
+    {
+      "entry": "sp",
+      "path": "per",
+      "value": 2
+    }
+  ]
+}

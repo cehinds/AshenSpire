@@ -1,0 +1,26 @@
+{
+  "id": "costRules",
+  "label": "Costs",
+  "file": "content/source/scoring.json",
+  "entries": [
+    {
+      "each": "costs"
+    }
+  ],
+  "fixedEntries": true,
+  "fields": [
+    {
+      "path": "enabled",
+      "label": "On",
+      "type": "boolean",
+      "default": true,
+      "hint": "Off: this cost adds nothing to a card's score, and its row leaves the Weights list."
+    },
+    {
+      "path": "per",
+      "label": "Per",
+      "type": "number",
+      "hint": "Units of this cost the weight is for: the weight is points per this many units (1 = per 1)."
+    }
+  ]
+}
