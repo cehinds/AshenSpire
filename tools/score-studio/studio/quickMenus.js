@@ -5,6 +5,7 @@ import { SaveStudioFiles } from './menuBuilder.js';
 import { SetCustomizationView } from './views.js';
 import { ActiveDesignScope, SelectDesignScope } from './designScopes.js';
 import { StudioUi } from './studioState.js';
+import { SaveSelectedCardAs } from './paneActionHandlers.js';
 import { DomEvent } from './kit/dom.js';
 
 function click(id)
@@ -37,8 +38,15 @@ async function run(item)
         case 'newComponent': return component('new');
         case 'saveComponent': return component('save');
         case 'save': return SaveStudioFiles();
-        case 'saveAs': return click(StudioUi.cardEditorDockUi?.getView() === 'decks'
-            ? 'menu-deck-save-as' : 'menu-project-save-as');
+        case 'saveAs':
+        {
+            const view = StudioUi.cardEditorDockUi?.getView();
+            if (view === 'decks')
+            {
+                return click('menu-deck-save-as');
+            }
+            return SaveSelectedCardAs();
+        }
         case 'play': return SetCustomizationView('play');
         default:
         {

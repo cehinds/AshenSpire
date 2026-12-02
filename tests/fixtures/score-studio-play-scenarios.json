@@ -1,0 +1,17 @@
+{
+  "scenario": {
+    "id": "scenario-test",
+    "name": "Saved fight",
+    "classId": "reaver",
+    "enemyId": "fixture-enemy",
+    "deckId": "fixture-deck",
+    "seed": 0
+  },
+  "available": {
+    "classes": ["reaver"],
+    "enemies": ["fixture-enemy"],
+    "decks": ["fixture-deck"]
+  },
+  "invalidSeeds": [-1, 0.5, 4294967296],
+  "unavailableFields": ["classId", "enemyId", "deckId"]
+}

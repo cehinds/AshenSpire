@@ -1,4 +1,5 @@
 {
+  "commands": { "new": "new", "save": "save" },
   "tabs": {
     "card": "This card",
     "library": "Library",

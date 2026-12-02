@@ -13,6 +13,8 @@ let activeKind = Object.keys(config.kinds)[0];
 let selected = null;
 let repository;
 let sequence = 0;
+let activeSession = null;
+let pendingAction = null;
 
 async function catalogStore(services)
 {
@@ -270,6 +272,7 @@ function render(session)
     }
     form.append(actions(session), session.message);
     session.host.replaceChildren(form);
+    activeSession = session;
     update(session);
 }
 
@@ -294,6 +297,12 @@ export async function RenderDesignLibrary(host, def, services)
             || Object.keys(entries)[0];
         const session = { host, def, services, kind, entries, token };
         choose(session, id, id ? 'edit' : 'new');
+        if (pendingAction)
+        {
+            const command = pendingAction;
+            pendingAction = null;
+            OpenDesignLibraryAction(command);
+        }
     }
     catch (error)
     {
@@ -301,5 +310,24 @@ export async function RenderDesignLibrary(host, def, services)
         {
             host.textContent = error.message;
         }
+    }
+}
+
+/** Runs the quick menu action after the library has mounted. */
+export function OpenDesignLibraryAction(command)
+{
+    const session = activeSession;
+    if (!session?.host.isConnected || !canReport(session))
+    {
+        pendingAction = command;
+        return;
+    }
+    if (command === config.commands.new)
+    {
+        choose(session, null, config.commands.new);
+    }
+    else if (command === config.commands.save && !session.save.disabled)
+    {
+        return save(session);
     }
 }

@@ -94,3 +94,26 @@ repeating viewport set/reset. Read browser troubleshooting or use a fresh surfac
 Final browser acceptance must track actual clicks separately from text entry and
 verify save/reload, lock positions, pointer gestures, failed-save feedback and
 runtime parity. Restore only test content created during this task via Studio.
+
+## Integration checkpoint 2026-12-02
+
+Latest fetched Dev was merged as `6d563059ff`; incoming context menus, card types,
+project/deck extras and Game rules splitter persistence were retained.
+The preexisting generated `buildordinal.json` was restored byte-identically after
+merge (SHA256 `65CBA28C35C98EFD4C8C8988FCF5F1FC05544BCA97B267FB02172F019490A691`).
+A path-only stash and temporary backup remain available; neither is discarded.
+
+Boot recovery adds the missing scenario module over the existing real combat
+sandbox, with device-local named scenarios, class/enemy/deck/seed configuration,
+reference checks, and visible storage errors. Reset/Apply retain sandbox seed and
+deck. Quick Save as uses the shipped selected-card action; the card header's
+existing split Save remains separate. Design Library quick New/Save now target
+its mounted session, deferring the action while it loads.
+
+Verification: scenario persistence, invalid seeds/missing references and blocked
+storage tests plus desktop/context-menu suites passed 30/30. Relative import
+existence scan across Score Studio found zero missing paths. Core suite is still
+running; browser acceptance belongs to the root session and is not yet claimed.
+The no-literals guard remains red from unfinished checkpoint modules and the new
+scenario modules needing registry/config cleanup; do not treat this as a finished
+PR. Canvas and complete rules/source-trigger editors remain outside this wave.
