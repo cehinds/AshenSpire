@@ -8,6 +8,16 @@
     "summaryElement": "summary",
     "summaryClassName": "section-head",
     "headingElement": "h3",
+    "titlesElement": "span",
+    "titleCellElement": "span",
+    "titlesClassName": "weight-col-titles",
+    "columns": [
+      { "className": "weight-col-points", "textKey": "weightsTab.columns.points" },
+      { "className": "weight-col-per", "textKey": "weightsTab.columns.per" },
+      { "className": "weight-col-unit", "textKey": "weightsTab.columns.unit" },
+      { "className": "weight-col-mult", "textKey": "weightsTab.columns.multiply" },
+      { "className": "weight-col-surcharge", "textKey": "weightsTab.columns.surcharge" }
+    ],
     "sectionPrefix": "weights-"
   },
   "rowSelector": ".weight-row",

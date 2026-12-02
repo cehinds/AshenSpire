@@ -1,5 +1,5 @@
 {
-  "$note": "The card editor's Save button: it sits after the card name bar, and these classes show its state.",
+  "$note": "The card editor's Save button: it sits after the card name bar, and these classes show its state. The menu section is the split button's menu, read by the pane strip kit.",
   "anchorId": "customization-entity-name",
   "buttonId": "customization-card-save",
   "buttonClass": "s-btn s-btn-sm customization-card-save",
@@ -13,5 +13,84 @@
     "saveTip": "editorDock.cardSave.saveTip",
     "savedTip": "editorDock.cardSave.savedTip",
     "failed": "editorDock.cardSave.failed"
-  }
+  },
+  "menuHostId": "customization-card-save-menu",
+  "menuHostClass": "customization-card-save-menu",
+  "menu": {
+    "$note": "The Save split button's menu: a caret control and one menu in paneActionModel's item format. shortcut is shown beside the item; the chords are in shortcuts.json.",
+    "actions": [
+      {
+        "id": "saveMenu",
+        "glyph": "▾",
+        "kind": "menu",
+        "menu": "save",
+        "titleKey": "editorDock.cardSave.menuTip"
+      }
+    ],
+    "menus": {
+      "save": [
+        {
+          "id": "save",
+          "labelKey": "editorDock.cardSave.menu.save",
+          "hintKey": "editorDock.cardSave.menu.saveOff",
+          "action": "save",
+          "enabledFact": "unsaved",
+          "shortcut": "Ctrl+S"
+        },
+        {
+          "id": "saveAs",
+          "labelKey": "editorDock.cardSave.menu.saveAs",
+          "action": "saveAs",
+          "shortcut": "Ctrl+Shift+S"
+        },
+        {
+          "headingKey": "editorDock.cardSave.menu.toDeck"
+        },
+        {
+          "source": "decksToAdd",
+          "action": "saveToDeck",
+          "emptyKey": "editorDock.cardSave.menu.noDeck"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "saveTemplate",
+          "labelKey": "editorDock.cardSave.menu.saveTemplate",
+          "action": "saveTemplate"
+        },
+        {
+          "id": "revert",
+          "labelKey": "editorDock.cardSave.menu.revert",
+          "hintKey": "editorDock.cardSave.menu.revertOff",
+          "action": "revert",
+          "enabledFact": "canRevert"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "exportJson",
+          "labelKey": "editorDock.cardSave.menu.exportJson",
+          "action": "exportJson"
+        },
+        {
+          "id": "copyJson",
+          "labelKey": "editorDock.cardSave.menu.copyJson",
+          "action": "copyJson"
+        },
+        {
+          "separator": true
+        },
+        {
+          "id": "publish",
+          "labelKey": "editorDock.cardSave.menu.publish",
+          "hintKey": "editorDock.cardSave.menu.publishSoon",
+          "action": "publish",
+          "enabledFact": "canPublish"
+        }
+      ]
+    }
+  },
+  "menuHostTag": "span"
 }

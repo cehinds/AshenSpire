@@ -207,9 +207,9 @@
     },
     {
       "id": "gain-barrier-edits-stacks",
-      "pattern": "eff\\.op === 'gainBarrier'\\s*\\?\\s*wanted\\s*:\\s*AuthoredAmountForFace",
+      "pattern": "DIRECT_STACK_OPS\\.includes\\(eff\\.op\\)\\s*\\?\\s*wanted\\s*:\\s*AuthoredAmountForFace",
       "min": 1,
-      "why": "gainBarrier edits stacks directly without x5 Poise scaling."
+      "why": "Direct-stack ops (gainBarrier, gainCounterStacks) edit stacks without x5 Poise scaling."
     },
     {
       "id": "rebalance-faces-from-detached-cards",

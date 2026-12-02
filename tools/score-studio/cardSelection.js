@@ -392,7 +392,7 @@ export function initCardSelectionUi(ctx)
         }
         const ids = selectedIds();
         modeInput.checked = mode.enabled;
-        toolbar.hidden = true;
+        toolbar.hidden = !mode.enabled;
         grid.classList.toggle(SelectionClass.SelectionMode, mode.enabled);
         for (const control of toolbar.querySelectorAll(SelectionSelector.ModeOnly))
         {

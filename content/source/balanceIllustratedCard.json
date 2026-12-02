@@ -1,0 +1,80 @@
+{
+  "$note": "Illustrated card face geometry, layer z-order, default typography, and clip shapes (src/ui/components/illustratedCard.js).",
+  "layers": {
+    "background": 1,
+    "art": 2,
+    "backdrops": 3,
+    "footerTrim": 4,
+    "fills": 5,
+    "trim": 6,
+    "icons": 7,
+    "text": 8,
+    "rank": 9
+  },
+  "clips": {
+    "defaultPolygon": "polygon(12% 4%,88% 4%,95% 11%,95% 90%,88% 96.6%,12% 96.6%,5.2% 90%,5.2% 11%)",
+    "interiors": {
+      "base": "6% 10%,12% 5%,88% 5%,94% 10%,94% 90%,88% 96%,12% 96%,6% 90%",
+      "panel": "5% 12%,95% 12%,95% 88%,5% 88%",
+      "flag": "12% 5%,88% 5%,88% 84%,50% 77%,12% 84%"
+    },
+    "panelEdgeInsetPercent": 12,
+    "panelSideInsetPercent": 5,
+    "percentScale": 100
+  },
+  "rules": {
+    "maxCompactLines": 3,
+    "defaultFontSize": 20,
+    "defaultFontFamily": "Georgia",
+    "defaultFontWeight": "normal",
+    "defaultAlign": "center",
+    "defaultColor": "var(--parchment)",
+    "faceTypeFontSize": 30,
+    "faceTypeMinFontSize": 24,
+    "faceTypeFontWeight": "bold",
+    "faceTypeMaxLines": 1
+  },
+  "sigilFooter": {
+    "liftRatio": 0.061,
+    "xRatio": 0.1,
+    "yRatio": 0.858,
+    "wRatio": 0.8,
+    "hRatio": 0.116,
+    "fallbackPanelTopRatio": 0.58
+  },
+  "rankText": {
+    "minFontPx": 8,
+    "maxFontPx": 20,
+    "heightDivisor": 1.15
+  },
+  "costLayouts": {
+    "staminaMana": "staminaMana",
+    "staminaOnly": "staminaOnly",
+    "variableText": "X",
+    "typeSeparator": " · "
+  },
+  "artwork": {
+    "extendedPathPrefix": "assets/cards/extended/",
+    "kinds": {
+      "simple": "simple",
+      "illustrated": "illustrated",
+      "official": "official",
+      "equipment": "equipment"
+    },
+    "fits": {
+      "cover": "cover",
+      "contain": "contain",
+      "fill": "fill"
+    }
+  },
+  "bindings": {
+    "artwork": "artwork",
+    "rules": "rules",
+    "tags": "tags",
+    "panel": "panel",
+    "base": "base",
+    "cardTrimId": "card-trim",
+    "trimSuffix": "-trim"
+  },
+  "actionBaseFrameSvg": "<svg class=\"card-base-action-frame\" viewBox=\"0 0 360 540\" preserveAspectRatio=\"none\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M16 460H344M16 458V483L48 525H312L344 483V458\" fill=\"none\" stroke=\"#17110b\" stroke-width=\"5\"/><path d=\"M17 460H343M17 458V483L49 525H311L343 483V458\" fill=\"none\" stroke=\"#a37b43\" stroke-width=\"2.4\"/><path d=\"M19 460H341M19 462V482L50 523H310L341 482V462\" fill=\"none\" stroke=\"#e0bc7c\" stroke-width=\".7\"/><path d=\"M20 467 39 482 20 501M340 467 321 482 340 501\" fill=\"none\" stroke=\"#21180e\" stroke-width=\"4\"/><path d=\"M20 467 39 482 20 501M340 467 321 482 340 501\" fill=\"none\" stroke=\"#a98247\" stroke-width=\"1.4\"/></svg>"
+}

@@ -1,0 +1,16 @@
+{
+  "$note": "Defaults, selectors, and exit codes for tools/qa-sandbox.mjs.",
+  "actionTimeoutMs": 5000,
+  "reloadTimeoutMs": 30000,
+  "dragSteps": 8,
+  "centerRatio": 0.5,
+  "draggableSelector": "[draggable=\"true\"]",
+  "attachedState": "attached",
+  "rightMouseButton": "right",
+  "errorPrefix": "qa-sandbox: ",
+  "exitCodes": {
+    "ok": 0,
+    "fail": 1,
+    "error": 2
+  }
+}

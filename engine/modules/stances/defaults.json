@@ -59,8 +59,110 @@
       "noManeuver": "What a card with no maneuver resolves to.",
       "byEffect": "In order: a card that deals damage, else one that gives Block, else the fallback stance.",
       "overrides": "cardId to stance, for hand fixes; wins over map and byEffect.",
-      "blockBonus": "Which cards' Block takes winnerMultiplier (stances) and when (mode). anyEnemyIntent: the player's Block when any living enemy telegraphs a stance it beats; an enemy's Block against the player's current stance."
+      "blockBonus": "Which cards' Block takes winnerMultiplier (stances) and when (mode). anyEnemyIntent: the player's Block when any living enemy telegraphs a stance it beats; an enemy's Block against the player's current stance.",
+      "stances": "The approved stance list, in order: one entry per stance or stance tag. The engine keys include, beats, neutral, labels, icons, tags, tagIcons and tagLabels are derived from it (src/model/stanceList.js), so edit the list and let Save write them. Fields are described in engine/modules/stances/fields.json."
     },
+    "stances": [
+      {
+        "id": "attack",
+        "kind": "stance",
+        "enabled": true,
+        "name": "Attack",
+        "icon": "attack",
+        "neutral": false,
+        "beats": [
+          "smash"
+        ],
+        "bonusKey": "attack",
+        "relatedTags": [
+          "maneuver:attack"
+        ],
+        "effects": []
+      },
+      {
+        "id": "defend",
+        "kind": "stance",
+        "enabled": true,
+        "name": "Defend",
+        "icon": "defense",
+        "neutral": false,
+        "beats": [
+          "attack"
+        ],
+        "bonusKey": "defend",
+        "relatedTags": [
+          "maneuver:defend"
+        ],
+        "effects": []
+      },
+      {
+        "id": "smash",
+        "kind": "stance",
+        "enabled": true,
+        "name": "Smash",
+        "icon": "smash",
+        "neutral": false,
+        "beats": [
+          "defend"
+        ],
+        "bonusKey": "smash",
+        "relatedTags": [
+          "maneuver:smash"
+        ],
+        "effects": []
+      },
+      {
+        "id": "skill",
+        "kind": "stance",
+        "enabled": true,
+        "name": "Skill",
+        "icon": "skill",
+        "neutral": true,
+        "beats": [],
+        "bonusKey": "neutral",
+        "relatedTags": [],
+        "effects": []
+      },
+      {
+        "id": "counter",
+        "kind": "tag",
+        "enabled": true,
+        "name": "Counter",
+        "icon": "counter",
+        "maneuver": "counter",
+        "bonusKey": "counter",
+        "relatedTags": [
+          "maneuver:counter",
+          "counter:melee",
+          "counter:ranged",
+          "counter:spell"
+        ],
+        "effects": []
+      },
+      {
+        "id": "sweep",
+        "kind": "tag",
+        "enabled": true,
+        "name": "Sweep",
+        "icon": "sweep",
+        "maneuver": "sweep",
+        "relatedTags": [
+          "maneuver:sweep"
+        ],
+        "effects": []
+      },
+      {
+        "id": "prepared",
+        "kind": "tag",
+        "enabled": true,
+        "maneuver": "prepared",
+        "bonusKey": "prepared",
+        "relatedTags": [
+          "maneuver:prepared"
+        ],
+        "effects": []
+      }
+    ],
     "include": [
       "attack",
       "defend",

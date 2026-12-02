@@ -1,0 +1,72 @@
+{
+  "$note": "Config, paths, DOM structure, and text keys for the card inspector's Where it appears section.",
+  "files": {
+    "starterDeck": "games/ashenspire/packs/core/starterDeck.json",
+    "cardPools": "games/ashenspire/packs/core/cardPools.json"
+  },
+  "deckView": "decks",
+  "sharedDeckId": "shared",
+  "defaultTag": "default",
+  "classTextPrefix": "cardsTab.classes.",
+  "poolScopes": {
+    "byTag": "byTag",
+    "byClass": "byClass"
+  },
+  "jsonIndent": 2,
+  "minCopies": 0,
+  "maxCopies": 10,
+  "dom": {
+    "sectionId": "card-appearances-section",
+    "listId": "card-appearances-list",
+    "tags": {
+      "div": "div",
+      "h4": "h4",
+      "span": "span",
+      "button": "button",
+      "select": "select",
+      "option": "option"
+    },
+    "buttonType": "button",
+    "classes": {
+      "group": "appearances-group",
+      "groupHead": "appearances-group-head",
+      "chips": "appearances-chips",
+      "chip": "appearances-chip",
+      "chipButton": "s-btn s-btn-sm appearances-chip-btn",
+      "chipRemove": "appearances-chip-remove",
+      "rows": "appearances-rows",
+      "row": "appearances-row",
+      "rowLabel": "appearances-row-label",
+      "specialBadge": "appearances-special-badge",
+      "stepper": "appearances-stepper",
+      "stepButton": "s-btn s-btn-sm appearances-step-btn",
+      "stepCount": "appearances-step-count",
+      "poolAdd": "appearances-pool-add",
+      "poolSelect": "appearances-pool-select",
+      "muted": "studio-muted"
+    }
+  },
+  "text": {
+    "decksGroup": "cardsTab.appearances.decksGroup",
+    "noDecks": "cardsTab.appearances.noDecks",
+    "deckCopies": "cardsTab.appearances.deckCopies",
+    "openDeckTip": "cardsTab.appearances.openDeckTip",
+    "starterGroup": "cardsTab.appearances.starterGroup",
+    "sharedLabel": "cardsTab.appearances.sharedLabel",
+    "specialBadge": "cardsTab.appearances.specialBadge",
+    "decTip": "cardsTab.appearances.decTip",
+    "incTip": "cardsTab.appearances.incTip",
+    "poolsGroup": "cardsTab.appearances.poolsGroup",
+    "noPools": "cardsTab.appearances.noPools",
+    "poolChip": "cardsTab.appearances.poolChip",
+    "removePoolTip": "cardsTab.appearances.removePoolTip",
+    "removeGlyph": "cardsTab.appearances.removeGlyph",
+    "minusGlyph": "cardsTab.appearances.minusGlyph",
+    "plusGlyph": "cardsTab.appearances.plusGlyph",
+    "addPoolPrompt": "cardsTab.appearances.addPoolPrompt",
+    "addPoolButton": "cardsTab.appearances.addPoolButton",
+    "saved": "cardsTab.appearances.saved",
+    "draftOnly": "cardsTab.appearances.draftOnly",
+    "saveFailed": "cardsTab.appearances.saveFailed"
+  }
+}

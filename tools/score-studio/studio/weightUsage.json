@@ -1,0 +1,112 @@
+{
+  "$note": "Which scoring weights nothing uses, read by weightUsage.js. removableGroups are the Weights groups whose rows may be removed or added. A weight counts as used when its key appears as any text or key inside a card or item (deep scan); a tag key also counts when the text after tagSeparator does, since tags can be derived. candidatePaths say where the game names things that may lack a weight: a path is a field name, [] for a list, dots to go deeper. Enemies and code rules are not scanned, which the remove confirm says.",
+  "removableGroups": [
+    "effects",
+    "statuses",
+    "keywords",
+    "tags"
+  ],
+  "collections": [
+    "cards",
+    "items"
+  ],
+  "candidatePaths": {
+    "effects": [
+      "effects[].op"
+    ],
+    "statuses": [
+      "effects[].status"
+    ],
+    "keywords": [
+      "keywords[]"
+    ],
+    "tags": [
+      "tags[]"
+    ]
+  },
+  "looseGroups": [
+    "tags"
+  ],
+  "tagSeparator": ":",
+  "notePrefix": "$",
+  "maxNames": 5,
+  "nameFields": [
+    "name",
+    "id",
+    "key"
+  ],
+  "listMarker": "[]",
+  "pathSeparator": ".",
+  "newEntries": {
+    "$note": "The entry a new weight starts as. Every one starts at 0 so scores do not change on add; a just-added tag stays listed until the next reload even at 0.",
+    "effects": {
+      "weight": 0,
+      "per": 1
+    },
+    "statuses": {
+      "weight": 0,
+      "target": "enemy"
+    },
+    "keywords": {
+      "flat": 0
+    },
+    "tags": {
+      "weight": 0
+    }
+  },
+  "ui": {
+    "$note": "Markup names for the remove button and the Add weight row.",
+    "removeClass": "weight-remove-btn",
+    "addRowClass": "weight-add-row",
+    "addLabelClass": "weight-add-label",
+    "addId": "weights-add-row",
+    "groupSelectId": "weights-add-group",
+    "keyInputId": "weights-add-key",
+    "listId": "weights-add-candidates",
+    "addButtonClass": "s-btn s-btn-sm",
+    "sentenceSelector": ".weight-sentence"
+  },
+  "engineReads": {
+    "$note": "Keys the scorer and the card generator read by name, so removing one breaks card scoring. engineReads lists them per group; engineGroups names groups whose every key is read, because the generator's rider pool offers any status. The test scans src/model for quoted keys and fails when this list falls behind. engineTagFields name the scoring.cardModel fields whose value is a tag the scorer reads by name.",
+    "effects": [
+      "damage",
+      "block",
+      "ward",
+      "poiseDamage",
+      "blockBreak",
+      "heal",
+      "loseHp",
+      "draw",
+      "restoreMana",
+      "restoreStamina",
+      "applyReflect",
+      "counterStack",
+      "moveEngagement",
+      "pullEnemy",
+      "removeStatus",
+      "discard"
+    ],
+    "keywords": [
+      "exhaust",
+      "wither",
+      "costGrowth",
+      "ethereal",
+      "retain",
+      "innate"
+    ]
+  },
+  "engineGroups": [
+    "statuses"
+  ],
+  "scannedModules": [
+    "src/model/combatPower.js",
+    "src/model/cardGenerator.js",
+    "src/model/cardPoolPlan.js"
+  ],
+  "tagGroup": "tags",
+  "engineTagFields": [
+    "areaTag",
+    "counterstrikeTag",
+    "honedTag"
+  ]
+}

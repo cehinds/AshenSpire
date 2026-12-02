@@ -68,13 +68,26 @@ function failedRebuild(error)
     };
 }
 
+function stepLabelsFor(savedPath)
+{
+    if (new RegExp(CONTENT_API.rebuild.pathPattern).test(savedPath))
+    {
+        return [CONTENT_API.rebuild.stepLabel];
+    }
+    const rules = CONTENT_API.rebuild.rules || [];
+    const matched = rules.find((rule) => new RegExp(rule.pathPattern).test(savedPath));
+    return matched
+        ? matched.stepLabels
+        : NO_FILES;
+}
+
 /** True when saving this repo path should rebuild the generated modules. */
 export function NeedsRebuild(savedPath)
 {
-    return new RegExp(CONTENT_API.rebuild.pathPattern).test(savedPath);
+    return stepLabelsFor(savedPath).length > 0;
 }
 
-/** Runs the build step for a saved path; returns { rebuilt, error }. */
+/** Runs the build steps for a saved path; returns { rebuilt, error }. */
 export function RebuildAfterSave(
     root,
     savedPath,
@@ -82,26 +95,29 @@ export function RebuildAfterSave(
     buildSteps = OWNER_TOOLS.buildSteps,
 )
 {
-    if (!NeedsRebuild(savedPath))
+    const labels = stepLabelsFor(savedPath);
+    if (labels.length === 0)
     {
         return {
             rebuilt: NO_FILES,
             error: null,
         };
     }
-    const step = buildSteps.find((candidate) =>
+    const steps = [];
+    for (const label of labels)
     {
-        return candidate.label === CONTENT_API.rebuild.stepLabel;
-    });
-    if (!step)
-    {
-        return failedRebuild(ApiMessage('rebuildNoStep', { label: CONTENT_API.rebuild.stepLabel }));
+        const step = buildSteps.find((candidate) => candidate.label === label);
+        if (!step)
+        {
+            return failedRebuild(ApiMessage('rebuildNoStep', { label }));
+        }
+        steps.push(step);
     }
     const before = snapshot(root);
     const lines = [];
     try
     {
-        const result = runSteps([step], root, (line) => lines.push(line));
+        const result = runSteps(steps, root, (line) => lines.push(line));
         const rebuilt = changedFiles(before, snapshot(root));
         return {
             rebuilt,

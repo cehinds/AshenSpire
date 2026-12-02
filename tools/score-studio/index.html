@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="tools/score-studio/deckWorkspace.css" />
   <link rel="stylesheet" href="tools/score-studio/addCardTile.css" />
   <link rel="stylesheet" href="tools/score-studio/cardTemplates.css" />
+  <link rel="stylesheet" href="tools/score-studio/cardIconsView.css" />
   <link rel="stylesheet" href="tools/score-studio/galleryZoom.css" />
   <link rel="stylesheet" href="tools/score-studio/cardArtRows.css" />
   <link rel="stylesheet" href="tools/score-studio/contentEditor/tagArt.css" />
@@ -50,6 +51,14 @@
       <div class="studio-menu"><button id="menu-window" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-window-menu" data-text="menus.menubar.window"></button><div id="studio-window-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.window" hidden></div></div>
       <div class="studio-menu"><button id="menu-help" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-help-menu" data-text="menus.menubar.help"></button><div id="studio-help-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.help" hidden></div></div>
     </nav>
+    <div id="studio-quickbar" class="studio-quickbar" role="toolbar" data-text-aria-label="menus.quickBar.label">
+      <button id="quick-undo" class="s-btn s-btn-sm s-btn-icon" type="button" data-text-title="menus.quickBar.undoTip" data-text-aria-label="menus.quickBar.undoTip" data-text="menus.quickBar.undo" disabled></button>
+      <button id="quick-redo" class="s-btn s-btn-sm s-btn-icon" type="button" data-text-title="menus.quickBar.redoTip" data-text-aria-label="menus.quickBar.redoTip" data-text="menus.quickBar.redo" disabled></button>
+      <button id="quick-new-card" class="s-btn s-btn-sm s-btn-primary" type="button" data-text-title="menus.quickBar.newCardTip" data-text="menus.quickBar.newCard"></button>
+      <button id="quick-save" class="s-btn s-btn-sm" type="button" data-text-title="menus.quickBar.saveTip" data-text="menus.quickBar.save"></button>
+      <button id="quick-play" class="s-btn s-btn-sm" type="button" data-text-title="menus.quickBar.playTip" data-text="menus.quickBar.play"></button>
+      <button id="quick-content" class="s-btn s-btn-sm" type="button" data-text-title="menus.quickBar.contentTip" data-text="menus.quickBar.content"></button>
+    </div>
     <span id="studio-project-name" class="studio-project-name"></span>
     <nav class="studio-tabs" role="tablist" data-text-aria-label="menus.tabs.label" hidden>
       <button class="studio-tab is-active" data-tab="cards" role="tab" aria-selected="true"><span class="tab-long" data-text="menus.tabs.cardsLong"></span><span class="tab-short" data-text="menus.tabs.cardsShort"></span></button>
@@ -58,6 +67,7 @@
       <button class="studio-tab" data-tab="art" role="tab" aria-selected="false" hidden><span class="tab-long" data-text="menus.tabs.artLong"></span><span class="tab-short" data-text="menus.tabs.artShort"></span></button>
       <button id="effects-tab-button" class="studio-tab" data-tab="effects" role="tab" aria-selected="false" aria-controls="tab-effects"><span class="tab-long" data-text="menus.tabs.effectsLong"></span><span class="tab-short" data-text="menus.tabs.effectsShort"></span></button>
       <button class="studio-tab" data-tab="sandbox" role="tab" aria-selected="false"><span class="tab-long" data-text="menus.tabs.sandboxLong"></span><span class="tab-short" data-text="menus.tabs.sandboxShort"></span></button>
+      <button id="play-tab-button" class="studio-tab" data-tab="play" role="tab" aria-selected="false" aria-controls="tab-play"><span class="tab-long" data-text="menus.tabs.playLong"></span><span class="tab-short" data-text="menus.tabs.playShort"></span></button>
       <button class="studio-tab" data-tab="content" role="tab" aria-selected="false" data-text="menus.tabs.content"></button>
     </nav>
     <div class="studio-actions" hidden>
@@ -208,6 +218,7 @@
                   <option value="attack" data-text="cardsTab.cardTypes.attack"></option>
                   <option value="skill" data-text="cardsTab.cardTypes.skill"></option>
                   <option value="spell" data-text="cardsTab.cardTypes.spell"></option>
+                  <option value="smash" data-text="cardsTab.cardTypes.smash"></option>
                   <option value="sweep" data-text="cardsTab.cardTypes.sweep"></option>
                   <option value="counter" data-text="cardsTab.cardTypes.counter"></option>
                   <option value="defend" data-text="cardsTab.cardTypes.defend"></option>
@@ -280,16 +291,6 @@
             </div>
             <div id="add-feature-desc" class="add-feature-desc studio-muted" role="status"></div>
             <div class="quick-add-chips" id="quick-add-chips">
-              <button type="button" class="q-chip" data-quick-add="effect:damage" data-text="cardsTab.quickAdd.damage"></button>
-              <button type="button" class="q-chip" data-quick-add="effect:block" data-text="cardsTab.quickAdd.block"></button>
-              <button type="button" class="q-chip" data-quick-add="status:ward" data-text="cardsTab.quickAdd.ward"></button>
-              <button type="button" class="q-chip" data-quick-add="status:barrier" data-text="cardsTab.quickAdd.barrier"></button>
-              <button type="button" class="q-chip" data-quick-add="effect:poiseDamage" data-text="cardsTab.quickAdd.poiseDamage"></button>
-              <button type="button" class="q-chip" data-quick-add="effect:draw" data-text="cardsTab.quickAdd.draw"></button>
-              <button type="button" class="q-chip" data-quick-add="status:burn" data-text="cardsTab.quickAdd.burn"></button>
-              <button type="button" class="q-chip" data-quick-add="status:venom" data-text="cardsTab.quickAdd.venom"></button>
-              <button type="button" class="q-chip" data-quick-add="kw:exhaust" data-text="cardsTab.quickAdd.exhaust"></button>
-              <button type="button" class="q-chip" data-quick-add="kw:retain" data-text="cardsTab.quickAdd.retain"></button>
             </div>
             <div id="active-features-list" class="active-features-list"></div>
           </details>
@@ -320,6 +321,13 @@
               <div id="upgrade-text-print" class="studio-muted text-hint" role="status" hidden></div>
             </div>
             <div id="upgrade-derived" class="studio-muted text-hint upgrade-derived"></div>
+          </details>
+
+          <details id="card-appearances-section" class="inspector-section" data-section="appearances">
+            <summary class="section-head">
+              <h3 data-text="cardsTab.appearances.heading"></h3>
+            </summary>
+            <div id="card-appearances-list" class="card-appearances-list"></div>
           </details>
 
           <details id="card-art-layers-section" class="inspector-section" data-section="card-art-layers">
@@ -602,6 +610,21 @@
         <a href="tools/recipient-effects-runtime-preview.html" target="_blank" rel="noopener" data-text="sandboxTab.effects.openPreview"></a>
       </div>
       <iframe id="effects-timing-frame" data-text-title="sandboxTab.effects.frame" data-src="tools/recipient-effects-runtime-preview.html"></iframe>
+    </section>
+    <section id="tab-play" class="studio-panel" role="tabpanel" aria-labelledby="play-tab-button">
+      <div id="play-game-host" class="play-game-host">
+        <div id="play-game-toolbar" class="play-frame-toolbar">
+          <button id="btn-play-reload" class="s-btn s-btn-sm s-btn-primary" type="button" data-text-title="sandboxTab.play.reloadTip" data-text="sandboxTab.play.reload"></button>
+          <div class="play-viewport-switch" role="group">
+            <button id="btn-play-desktop" class="s-btn s-btn-sm is-active" type="button" data-text="sandboxTab.play.desktop"></button>
+            <button id="btn-play-mobile" class="s-btn s-btn-sm" type="button" data-text="sandboxTab.play.mobile"></button>
+          </div>
+          <a id="link-play-standalone" class="s-btn s-btn-sm" href="index.html" target="_blank" rel="noopener" data-text="sandboxTab.play.openTab"></a>
+        </div>
+        <div class="play-frame-stage">
+          <iframe id="play-game-frame" class="play-game-frame" data-text-title="sandboxTab.play.frame" data-src="index.html"></iframe>
+        </div>
+      </div>
     </section>
     <section id="tab-content" class="studio-panel" role="tabpanel"></section>
   </main>

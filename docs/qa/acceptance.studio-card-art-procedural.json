@@ -1,0 +1,127 @@
+{
+  "$note": "Desktop run for procedural card art rows; phone run is acceptance.studio-card-art-procedural.phone.json.",
+  "request": "cards drawn from procedural modifier sprites show their real sprite rows in Art layers, and swapping or hiding them updates the rendered card art",
+  "editorWrite": false,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "procedural-modifier-rows-and-swap",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.censure\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.censure\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#btn-change-art"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "select": {
+            "selector": ".card-art-row[data-art-layer=\"modifier-debuff-damage-object\"] .card-art-asset",
+            "value": "L.object.4"
+          }
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Modifier object sprite has an Art layers row",
+          "selector": ".card-art-row[data-art-layer=\"modifier-debuff-damage-object\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "Element cue sprite has an Art layers row",
+          "selector": ".card-art-row[data-art-layer=\"element-cue\"]"
+        },
+        {
+          "kind": "count",
+          "label": "The preview draws the swapped asset on the modifier sprite",
+          "selector": "#inspector-card-preview [data-card-art-component=\"L.object.4\"]",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "procedural-modifier-hide",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.censure\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.censure\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#btn-change-art"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".card-art-row[data-art-layer=\"modifier-debuff-damage-aura\"] .card-art-visible"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "The hidden modifier aura sprite is removed from the preview",
+          "selector": "#inspector-card-preview [data-art-layer=\"modifier-debuff-damage-aura\"]",
+          "eq": 0
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
+        }
+      ],
+      "failure": []
+    }
+  ]
+}

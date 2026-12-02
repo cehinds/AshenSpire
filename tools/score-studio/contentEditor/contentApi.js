@@ -34,6 +34,7 @@ export class ContentApi
         {
             const error = new Error(body.error || this.noServer);
             error.stale = Boolean(body.stale);
+            error.status = response.status;
             throw error;
         }
         return body;

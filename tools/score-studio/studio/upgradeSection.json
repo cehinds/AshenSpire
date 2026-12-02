@@ -22,12 +22,16 @@
   "text": {
     "keywordOn": "cardsTab.upgradeSection.keywordOn",
     "keywordOff": "cardsTab.upgradeSection.keywordOff",
+    "effectsGroup": "cardsTab.upgradeSection.effectsGroup",
+    "statusesGroup": "cardsTab.upgradeSection.statusesGroup",
     "derivedLabel": "cardsTab.upgradeSection.derivedLabel",
     "derivedTip": "cardsTab.upgradeSection.derivedTip",
     "derivedEntry": "cardsTab.upgradeSection.derivedEntry",
     "derivedSeparator": "cardsTab.upgradeSection.derivedSeparator"
   },
   "addEffectPrefix": "effect:",
+  "addStatusPrefix": "status:",
+  "optgroupTag": "optgroup",
   "removeAttribute": "data-upg-remove",
   "removeDataset": "upgRemove"
 }
