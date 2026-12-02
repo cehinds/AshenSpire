@@ -24,6 +24,7 @@ import { Toast } from './toast.js';
 import {
     ArtLayersChanged,
     EditedCards,
+    GameContentCount,
     UpdateUndoButtons,
     WeightChangeCount,
 } from './history.js';
@@ -92,6 +93,7 @@ const PersistText = Object.freeze({
     openSavedFailed: 'weightsTab.persistence.openSavedFailed',
     weightChanges: 'weightsTab.persistence.weightChanges',
     editedCards: 'weightsTab.persistence.editedCards',
+    gameRulesEdited: 'weightsTab.persistence.gameRulesEdited',
     artChanged: 'weightsTab.persistence.artChanged',
     artUnchanged: 'weightsTab.persistence.artUnchanged',
     reverted: 'weightsTab.persistence.reverted',
@@ -247,6 +249,8 @@ async function stageSavedConfig()
 function resetEditedContent()
 {
     studioCardOverrides.clear();
+    state.gameContent = {};
+    state.gameContentBases = {};
     state.cards = BuildCardList();
     state.subclassCatalog = null;
     state.customDecks = state.customDecks.filter(deck =>
@@ -459,6 +463,7 @@ export function DiscardSummaryHtml()
     const lines = [
         StudioText(PersistText.weightChanges, { count: weightChanges }),
         StudioText(PersistText.editedCards, { count: cardsEdited }),
+        StudioText(PersistText.gameRulesEdited, { count: GameContentCount() }),
         ArtLayersChanged()
             ? StudioText(PersistText.artChanged)
             : StudioText(PersistText.artUnchanged),

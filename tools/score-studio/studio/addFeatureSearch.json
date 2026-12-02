@@ -1,0 +1,19 @@
+{
+  "$note": "How the Add feature search ranks its matches, read by studio/addFeatureSearch.js. A search word must match the option's label or id; the feature's description never matches.",
+  "tokenBreak": "[^a-z0-9]+",
+  "valuePrefixes": [
+    "effect:",
+    "status:",
+    "kw:",
+    "tag:"
+  ],
+  "tiers": {
+    "$note": "Best first. exact: the whole label or id is the word. token: a word of the label or id is the word. prefix: a word of the label or id starts with it. contains: the label or id holds it. A match worse than the last tier listed is dropped.",
+    "order": [
+      "exact",
+      "token",
+      "prefix",
+      "contains"
+    ]
+  }
+}

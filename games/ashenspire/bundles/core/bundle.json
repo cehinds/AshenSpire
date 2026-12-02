@@ -63,6 +63,31 @@
           "tagLabels": {
             "counter": "Counter",
             "sweep": "Sweep"
+          },
+          "reads": {
+            "defending": "defend"
+          },
+          "predictionStances": {
+            "Attack": {
+              "stance": "attack"
+            },
+            "Ranged": {
+              "stance": "attack"
+            },
+            "Sweep": {
+              "stance": "attack",
+              "tag": "sweep"
+            },
+            "Smash": {
+              "stance": "smash"
+            },
+            "Defend": {
+              "stance": "defend"
+            },
+            "Counter": {
+              "stance": "defend",
+              "tag": "counter"
+            }
           }
         }
       }

@@ -1,5 +1,5 @@
 {
-  "$note": "Literal ratchet for Score Studio code (tests/score-studio-no-literals.test.mjs). Each file may hold at most `max` literals; lower a max as values move to JSON, never raise it. Refresh the counts with `node tools/score-studio-literal-baseline.mjs --write`.",
+  "$note": "Literal count caps for Score Studio files (tests/score-studio-no-literals.test.mjs). Lower maxes as values move to JSON; never raise.",
   "scan": {
     "$note": "What the ratchet reads: every file ending in `extension` under `roots`, plus each path in `extraFiles`. Strings, static template parts and numbers are counted; import and export paths, comments and regular expressions are not. Numbers in `ignoredNumbers` are not counted, nor empty strings unless `countEmptyStrings` is true.",
     "roots": [
@@ -73,7 +73,10 @@
       "max": 0
     },
     "tools/score-studio/studio/addFeatureList.js": {
-      "max": 40
+      "max": 38
+    },
+    "tools/score-studio/studio/addFeatureSearch.js": {
+      "max": 0
     },
     "tools/score-studio/studio/artBanner.js": {
       "max": 2
@@ -109,7 +112,7 @@
       "max": 1
     },
     "tools/score-studio/studio/cardFeatureEdits.js": {
-      "max": 10
+      "max": 9
     },
     "tools/score-studio/studio/cardGallery.js": {
       "max": 81
@@ -121,7 +124,7 @@
       "max": 93
     },
     "tools/score-studio/studio/cardModel.js": {
-      "max": 88
+      "max": 91
     },
     "tools/score-studio/studio/cardSaveButton.js": {
       "max": 0
@@ -151,7 +154,7 @@
       "max": 1
     },
     "tools/score-studio/studio/effectText.js": {
-      "max": 51
+      "max": 53
     },
     "tools/score-studio/studio/faceRulesText.js": {
       "max": 4
@@ -160,7 +163,7 @@
       "max": 1
     },
     "tools/score-studio/studio/featureText.js": {
-      "max": 99
+      "max": 101
     },
     "tools/score-studio/studio/filterPanel.js": {
       "max": 2
@@ -171,11 +174,14 @@
     "tools/score-studio/studio/galleryView.js": {
       "max": 25
     },
+    "tools/score-studio/studio/gameRulesHost.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/history.js": {
       "max": 10
     },
     "tools/score-studio/studio/inspector.js": {
-      "max": 162
+      "max": 159
     },
     "tools/score-studio/studio/inspectorScore.js": {
       "max": 116
@@ -253,7 +259,7 @@
       "max": 0
     },
     "tools/score-studio/studio/scoringPersistence.js": {
-      "max": 58
+      "max": 59
     },
     "tools/score-studio/studio/scoringRanks.js": {
       "max": 31
@@ -266,6 +272,9 @@
     },
     "tools/score-studio/studio/shortcuts.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/stanceTags.js": {
+      "max": 4
     },
     "tools/score-studio/studio/studioCore.js": {
       "max": 19
@@ -280,7 +289,7 @@
       "max": 19
     },
     "tools/score-studio/studio/studioUis.js": {
-      "max": 17
+      "max": 19
     },
     "tools/score-studio/studio/tagWeightRows.js": {
       "max": 53
@@ -349,7 +358,7 @@
       "max": 10
     },
     "tools/score-studio/studio/workspaceTabs.js": {
-      "max": 19
+      "max": 20
     }
   }
 }

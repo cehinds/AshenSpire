@@ -113,6 +113,7 @@ body.studio-body .customization-entity-preview .inspector-preview-wrap { min-wid
 body.studio-body #studio-customization-pane[data-scope="shared"] .customization-entity { border-left-color: var(--st-warn); }
 body.studio-body #studio-customization-pane[data-scope="global"] .customization-entity { border-left-color: var(--st-bad); }
 body.studio-body #studio-customization-pane[data-scope="deck"] .customization-entity { border-left-color: var(--st-good); }
+body.studio-body #studio-customization-pane[data-scope="game"] .customization-entity { display: none; }
 /* Outside Properties the preview is compact so the shared and global editors keep their room. */
 body.studio-body #studio-customization-pane:not([data-scope="card"]) .inspector-preview-wrap { padding: 6px; }
 body.studio-body #studio-customization-pane:not([data-scope="card"]) .subclass-upgrade-summary { display: none; }

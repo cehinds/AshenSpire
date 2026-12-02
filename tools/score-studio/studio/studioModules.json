@@ -244,6 +244,24 @@
       "$note": "The inspector's Add Feature list and search: every effect, status, keyword and tag a card can take. No listeners; cardFeatureEdits wires the list and search."
     },
     {
+      "id": "addFeatureSearch",
+      "path": "./addFeatureSearch.js",
+      "enabled": true,
+      "$note": "Ranks the Add Feature options for a search by name and id (rules in addFeatureSearch.json). No listeners."
+    },
+    {
+      "id": "stanceTags",
+      "path": "./stanceTags.js",
+      "enabled": true,
+      "$note": "The stances a card can take as tags and the Card Types the picker shows, read from the approved stance list. No listeners."
+    },
+    {
+      "id": "gameRulesHost",
+      "path": "./gameRulesHost.js",
+      "enabled": true,
+      "$note": "Opens the Game rules view over the workspace: without the editor server the files it edits live in the workspace draft and the open project. No listeners."
+    },
+    {
       "id": "inspectorScore",
       "path": "./inspectorScore.js",
       "enabled": true,

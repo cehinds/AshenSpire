@@ -1,5 +1,6 @@
 // The card inspector: Card Basics, the scoring override and the Active Features rows with chips.
 // The Add Feature list and search are addFeatureList.js.
+import editTable from './cardInspectorEdits.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
 import { EscapeHtml, SafeNum } from './studioCore.js';
 import { upgradeNames } from '../subclassCatalog.js';
@@ -13,7 +14,7 @@ import {
 import { RenderNameHint } from './naming.js';
 import { FaceAmountFor, RenderTextWarnings } from './cardText.js';
 import {
-    CardKindOf,
+    PickerKindOf,
     CardSchoolsOf,
     GetCardTarget,
     LiveCardIdFor,
@@ -39,6 +40,7 @@ import {
 } from './inspectorScore.js';
 import { RenderScoreParts } from './scoreBreakdown.js';
 import { SelectedCardDef } from './cardEdit.js';
+import { ApplyCardKindOptions } from './stanceTags.js';
 import { StudioText } from '../studioText.js';
 import { RenderUpgradeRows } from './upgradeRows.js';
 import { RenderUpgradeSection } from './upgradeSection.js';
@@ -98,7 +100,6 @@ const EffectOp = Object.freeze({
     loseHp: 'loseHp',
     applyStatus: 'applyStatus',
     grantCardCharge: 'grantCardCharge',
-    gainBarrier: 'gainBarrier',
 });
 const SELF_TARGET = 'self';
 const SPELL_ABILITY = 'spell';
@@ -117,8 +118,6 @@ const RowText = Object.freeze({
     formula: 'editorDock.featureRows.formula',
     stacksFormulaTip: 'editorDock.featureRows.stacksFormulaTip',
     amountFormulaTip: 'editorDock.featureRows.amountFormulaTip',
-    gainBarrier: 'editorDock.featureRows.gainBarrier',
-    gainBarrierAmountTip: 'editorDock.featureRows.gainBarrierAmountTip',
     ownAmountTip: 'editorDock.featureRows.ownAmountTip',
     keywordMultiplier: 'editorDock.featureRows.keywordMultiplier',
     nextSpellCharge: 'editorDock.featureRows.nextSpellCharge',
@@ -258,7 +257,12 @@ export function RenderShownCosts(def)
 
 function renderBasicsFields(def)
 {
-    byId(InspectorId.type).value = CardKindOf(def);
+    const kind = PickerKindOf(def);
+    ApplyCardKindOptions(
+        byId(InspectorId.type),
+        kind,
+    );
+    byId(InspectorId.type).value = kind;
     byId(InspectorId.cardClass).value = def.class || DEFAULT_CLASS;
     byId(InspectorId.rarity).value = def.rarity || DEFAULT_RARITY;
     const schools = CardSchoolsOf(def);
@@ -412,14 +416,13 @@ function amountControlHtml(
     {
         return formulaHtml(RowText.amountFormulaTip);
     }
-    const isDirectStacks = effect.op === EffectOp.gainBarrier;
+    const directTip = editTable.directStackOps.tips[effect.op];
+    const isDirectStacks = Boolean(directTip);
     const ownAmount = SafeNum(effect.amount, DEFAULT_AMOUNT);
     const shown = isDirectStacks
         ? ownAmount
         : (FaceAmountFor(def, index) ?? ownAmount);
-    const titleKey = isDirectStacks
-        ? RowText.gainBarrierAmountTip
-        : RowText.ownAmountTip;
+    const titleKey = directTip ?? RowText.ownAmountTip;
     return `<input type="number" min="0" max="${MAX_AMOUNT}" value="${EscapeHtml(shown)}" `
         + `data-eff-amt="${index}" title="${text(titleKey)}" />`;
 }
@@ -432,8 +435,9 @@ function effectRowHtml(
 )
 {
     const info = DescribeFeature(FeatureKind.effect, effect.op);
-    const name = effect.op === EffectOp.gainBarrier
-        ? StudioText(RowText.gainBarrier)
+    const nameKey = editTable.directStackOps.rowNames[effect.op];
+    const name = nameKey
+        ? StudioText(nameKey)
         : effect.op;
     const title = EscapeHtml(FeatureTitleText(info));
     const prefix = text(RowText.effectPrefix);

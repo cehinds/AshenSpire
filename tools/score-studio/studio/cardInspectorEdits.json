@@ -1,5 +1,5 @@
 {
-  "$note": "Card inspector edits, read by studio/cardInspectorEdits.js and studio/cardFeatureEdits.js: the inspector width kept between visits, and what a feature added from the Add feature list or a quick-add chip starts with. inspectorBindings are wired in order; each idPath names an inspectorFieldIds entry, and an arg names the select edit, school or cost in cardInspectorEdits.js.",
+  "$note": "Card inspector layout defaults, field bindings, and starter features for cardInspectorEdits.js and cardFeatureEdits.js.",
   "inspectorFieldIds": {
     "$note": "The card inspector's own fields, read by studio/cardInspectorEdits.js.",
     "name": "edit-name",
@@ -303,6 +303,7 @@
       "damage": 6,
       "block": 5,
       "gainBarrier": 1,
+      "gainCounterStacks": 1,
       "restorePoise": 5
     },
     "defaultEffectAmount": 2,
@@ -324,6 +325,70 @@
     "defaultStatusTarget": "enemy",
     "applyStatusOp": "applyStatus"
   },
+  "directStackOps": {
+    "$note": "Effect ops whose amount is the stacks themselves (no hero scaling), with the words (a studioText key) shown on the amount box and, in rowNames, as the row's name.",
+    "tips": {
+      "gainBarrier": "editorDock.featureRows.gainBarrierAmountTip",
+      "gainCounterStacks": "editorDock.featureRows.gainCounterStacksAmountTip"
+    },
+    "rowNames": {
+      "gainBarrier": "editorDock.featureRows.gainBarrier",
+      "gainCounterStacks": "editorDock.featureRows.gainCounterStacks"
+    }
+  },
+  "quickAddChips": {
+    "$note": "The one-tap chips under the Add feature list, in order: the Add feature value and the studioText key of its words.",
+    "chips": [
+      {
+        "value": "effect:damage",
+        "text": "cardsTab.quickAdd.damage"
+      },
+      {
+        "value": "effect:block",
+        "text": "cardsTab.quickAdd.block"
+      },
+      {
+        "value": "status:ward",
+        "text": "cardsTab.quickAdd.ward"
+      },
+      {
+        "value": "status:barrier",
+        "text": "cardsTab.quickAdd.barrier"
+      },
+      {
+        "value": "effect:poiseDamage",
+        "text": "cardsTab.quickAdd.poiseDamage"
+      },
+      {
+        "value": "effect:draw",
+        "text": "cardsTab.quickAdd.draw"
+      },
+      {
+        "value": "effect:gainCounterStacks",
+        "text": "cardsTab.quickAdd.counterStacks"
+      },
+      {
+        "value": "status:burn",
+        "text": "cardsTab.quickAdd.burn"
+      },
+      {
+        "value": "status:venom",
+        "text": "cardsTab.quickAdd.venom"
+      },
+      {
+        "value": "kw:exhaust",
+        "text": "cardsTab.quickAdd.exhaust"
+      },
+      {
+        "value": "kw:retain",
+        "text": "cardsTab.quickAdd.retain"
+      }
+    ],
+    "chipClass": "q-chip",
+    "chipElement": "button",
+    "chipType": "button",
+    "valueAttribute": "data-quick-add"
+  },
   "chargeFields": [
     "damage",
     "block",
@@ -344,5 +409,16 @@
       "maneuver:",
       "counter:"
     ]
+  },
+  "stanceTags": {
+    "$note": "How the approved stance list reaches the card editor. tagPrefix: a card's stance is the tag with this prefix (the engine's maneuver tags). kindStances: a Card Type that plays a list entry, so turning the entry off hides the type.",
+    "tagPrefix": "maneuver:",
+    "kindStances": {
+      "attack": "attack",
+      "smash": "smash",
+      "defend": "defend",
+      "sweep": "sweep",
+      "counter": "counter"
+    }
   }
 }

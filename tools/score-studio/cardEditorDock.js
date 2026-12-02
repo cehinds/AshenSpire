@@ -10,6 +10,7 @@ const VIEWS = [
     'design',
     'weights',
     'decks',
+    'rules',
     'play',
 ];
 // Page ids the pane creates or finds.
@@ -148,6 +149,7 @@ const VIEW_NAMES = Object.freeze(
         design: StudioText('editorDock.views.design'),
         weights: StudioText('editorDock.views.weights'),
         decks: StudioText('editorDock.views.decks'),
+        rules: StudioText('editorDock.views.rules'),
         play: StudioText('editorDock.views.play'),
     },
 );
@@ -165,6 +167,7 @@ const VIEW_SCOPES = {
     design: 'shared',
     weights: 'global',
     decks: 'deck',
+    rules: 'game',
     play: 'play',
 };
 // What an edit in each view reaches: the selected card only, shared art rules,
@@ -175,6 +178,7 @@ const SCOPE_TEXT = Object.freeze(
         design: () => StudioText('editorDock.scope.design'),
         weights: () => StudioText('editorDock.scope.weights'),
         decks: () => StudioText('editorDock.scope.decks'),
+        rules: () => StudioText('editorDock.scope.rules'),
         play: () => StudioText('editorDock.scope.play'),
     },
 );
@@ -706,6 +710,7 @@ export function initCardEditorDock(ctx)
             design: ctx.views?.design || doc.getElementById(DockId.ArtTab),
             weights: ctx.views?.weights || doc.getElementById(DockId.WeightsTab),
             decks: ctx.views?.decks,
+            rules: ctx.views?.rules,
             play: ctx.views?.play || doc.getElementById(DockId.PlayHost),
         };
         for (const [id, candidate] of Object.entries(nodes))
