@@ -462,10 +462,17 @@ body.studio-body #studio-customization-pane .ce-toolbar {
   container-type: inline-size;
 }
 body.studio-body #studio-customization-pane .ce-section-select { flex: 1 1 40%; }
+body.studio-body #studio-customization-pane .ce-toolbar > .studio-search-choice {
+  flex: 1 1 40%;
+  width: auto;
+  min-width: 0;
+}
 body.studio-body #studio-customization-pane .ce-toolbar .s-btn:first-of-type { margin-left: 0; }
 body.studio-body #studio-customization-pane .ce-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 body.studio-body #studio-customization-pane .ce-status.is-error { position: static; width: auto; height: auto; clip: auto; }
 @container (max-width: 520px) {
+  body.studio-body #studio-customization-pane .ce-toolbar { flex-wrap: wrap; }
+  body.studio-body #studio-customization-pane .ce-toolbar > .studio-search-choice { flex-basis: 100%; }
   body.studio-body #studio-customization-pane .ce-more { display: inline-flex; }
   body.studio-body #studio-customization-pane .ce-overflowable { display: none; }
   body.studio-body #studio-customization-pane .ce-toolbar.is-more-open { flex-wrap: wrap; }
