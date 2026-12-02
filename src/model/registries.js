@@ -270,6 +270,9 @@ export function createRegistries(contentBundle) {
     registries[table] = deepFreeze((table === 'classSkillFeats' ? collection(table, bundle[table] || []) : (bundle[table] || [])).map((row) => ({ ...row })));
   }
   registries.nodeEffects = deepFreeze({ ...(bundle.nodeEffects || {}) });
+  registries.combatVisualBindings = deepFreeze(
+    JSON.parse(JSON.stringify(bundle.combatVisualBindings || [])),
+  );
   registries.tree = nodeTree(registries);
 
   registries.balance = deepFreeze({ ...(bundle.balance || {}) });

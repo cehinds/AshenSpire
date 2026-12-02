@@ -1,0 +1,22 @@
+{
+  "bundle": {
+    "relics": [{"id": "fixtureRelic"}],
+    "statuses": [{"id": "fixtureStatus"}]
+  },
+  "bindings": [{
+    "id": "fixture-relic-gain",
+    "on": "blockGained",
+    "origin": {"kind": "relic", "id": "fixtureRelic"},
+    "visuals": [
+      {"kind": "starbolt", "recipient": "target"},
+      {"kind": "starbolt", "recipient": "target"}
+    ]
+  }],
+  "receipt": {
+    "type": "blockGained",
+    "amount": 2,
+    "targetId": "player",
+    "targetPlayerId": "seat-two",
+    "triggeredBy": {"kind": "relic", "id": "fixtureRelic", "ownerId": "player"}
+  }
+}

@@ -1,0 +1,73 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import {
+    CombatVisualBindingProblems,
+    CombatVisualPlans,
+    EventOriginMatches,
+} from '../src/model/combatVisualBindings.js';
+import { createRegistries } from '../src/model/registries.js';
+import { contentBundle } from '../src/content/index.js';
+import { decorateCombatEffects } from '../src/model/combatEffectEvents.js';
+
+const fixture = JSON.parse(await readFile(
+    new URL('./fixtures/combat-visual-bindings.json', import.meta.url),
+    'utf8',
+));
+
+test('confirmed receipt plans use exact provenance and seat, deduplicating kind/recipient', () =>
+{
+    const registry = { combatVisualBindings: fixture.bindings };
+    assert.deepEqual(CombatVisualPlans(fixture.receipt, registry), [
+        { kind: 'starbolt', targetId: 'seat-two' },
+    ]);
+    assert.deepEqual(CombatVisualPlans({ ...fixture.receipt, amount: 0 }, registry), []);
+    assert.deepEqual(CombatVisualPlans({ ...fixture.receipt, triggeredBy: null }, registry), []);
+    assert.deepEqual(CombatVisualPlans(fixture.receipt, registry, [
+        { kind: 'starbolt', targetId: 'seat-two' },
+    ]), [{ kind: 'starbolt', targetId: 'seat-two' }]);
+});
+
+test('visual registry is profile-owned and decoration changes no input bytes or RNG', () =>
+{
+    const active = createRegistries({ ...contentBundle, combatVisualBindings: fixture.bindings });
+    const other = createRegistries({ ...contentBundle, combatVisualBindings: [] });
+    const receipt = structuredClone(fixture.receipt);
+    const before = JSON.stringify(receipt);
+    const guarded = {
+        ...active,
+        rng: { float: () => { throw new Error('visuals used RNG'); } },
+    };
+    const decorated = decorateCombatEffects([receipt], guarded);
+    assert.equal(decorated[0].authoredVisualPlans.length, 1);
+    assert.deepEqual(decorateCombatEffects([receipt], other)[0].authoredVisualPlans, []);
+    assert.equal(JSON.stringify(receipt), before);
+    assert.equal(Object.isFrozen(active.combatVisualBindings), true);
+});
+
+test('visual validation refuses unknown kinds, origins, fields and missing receipt recipients', () =>
+{
+    assert.deepEqual(CombatVisualBindingProblems(fixture.bindings, fixture.bundle), []);
+    for (const transform of [
+        (row) => { row.visuals[0].kind = 'missing'; },
+        (row) => { row.origin.id = 'missing'; },
+        (row) => { row.visuals[0].recipient = 'source'; },
+        (row) => { row.script = 'unsupported'; },
+        (row) => { row.origin.guess = true; },
+    ])
+    {
+        const bindings = structuredClone(fixture.bindings);
+        transform(bindings[0]);
+        assert.ok(CombatVisualBindingProblems(bindings, fixture.bundle).length);
+    }
+});
+
+test('exact origins never use tags and relic announcement reads its actual field', () =>
+{
+    assert.equal(EventOriginMatches({ cardTags: ['fixtureCard'] }, {
+        kind: 'card', id: 'fixtureCard',
+    }), false);
+    assert.equal(EventOriginMatches({ type: 'relicTriggered', relicId: 'fixtureRelic' }, {
+        kind: 'relic', id: 'fixtureRelic',
+    }), true);
+});

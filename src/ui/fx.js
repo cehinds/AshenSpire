@@ -1597,15 +1597,35 @@ function visualPartsFor(e, beatKind, opts) {
     ? opts.recipientBatches.get(e) || [] : e.recipientEffects || (recipient ? [recipient] : []);
   const effect = recipes.length ? { targetId: e.recipientTargetId || e.targetId }
     : Array.isArray(e.recipientEffects) ? null : combatEffectForEvent(e);
-  if (!effect) return base;
+  const stock = effect?.kind ? [effect] : [];
+  const seen = new Set(stock.map(plan => JSON.stringify([plan.kind, plan.targetId])));
+  const authored = (e.authoredVisualPlans || []).filter(plan =>
+  {
+    const key = JSON.stringify([plan.kind, plan.targetId]);
+    if (seen.has(key))
+    {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+  if (!effect && !authored.length) return base;
   const playEffect = ctx => {
     if (recipes.length) {
       PlayRecipientEffectLayers(ctx.layer, recipes, { anchorFor: ctx.anchorFor,
         sourceId: e.recipientSourceId || e.sourcePlayerId || e.sourceId,
         targetId: e.recipientTargetId || e.targetId });
-    } else {
+    } else if (effect) {
       const anchor = ctx.anchorFor(effect.targetId);
       if (anchor) playCombatEffect(ctx.layer, anchorLocalBox(ctx.layer, anchor), effect.kind, { size: 190 });
+    }
+    for (const plan of authored)
+    {
+      const anchor = ctx.anchorFor(plan.targetId);
+      if (anchor)
+      {
+        playCombatEffect(ctx.layer, anchorLocalBox(ctx.layer, anchor), plan.kind);
+      }
     }
   };
   // SPEC §7.4 (sequential): the Stagger wobble is the defender's reaction, not

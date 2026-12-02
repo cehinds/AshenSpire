@@ -53,6 +53,7 @@ import { nodeTerms } from './generated/nodeTerms.js';
 import { nodeVariables } from './generated/nodeVariables.js';
 import { variableBindings } from './generated/variableBindings.js';
 import { nodeEffects } from './generated/nodeEffects.js';
+import { combatVisualBindings } from './generated/combatVisualBindings.js';
 import { scripts } from './scripts.js';
 import { SFX_RECIPES } from './sfx.js';
 import { SCALES, BEDS } from './music.js';
@@ -187,6 +188,7 @@ export const coreContentBundle = {
   nodeVariables,
   variableBindings,
   nodeEffects,
+  combatVisualBindings,
   attributes,
   creationModes,
   // `retired` is composed HERE, from its own file, so that reverting

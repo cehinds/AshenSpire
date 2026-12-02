@@ -42,6 +42,7 @@ export const KNOWN_BUNDLE_KEYS = new Set([
   'nodeVariables', // the variables a conferring node exposes
   'variableBindings', // what each variable reads, per scope — balance paths, never numbers
   'nodeEffects', // { [nodeId]: { passives?, triggers? } } naming variables
+  'combatVisualBindings',
   'attributeRules',
   'derivedStatRules',
   'characterCreation',

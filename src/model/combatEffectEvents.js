@@ -1,6 +1,7 @@
 import { STANCE_EFFECTS, STATUS_EFFECTS, PROC_EFFECTS } from '../content/combatDefenseEffects.js';
 import {resolveCard} from './registries.js';
 import {combatEffectPlan,combatEffectTags} from './combatEffects.js';
+import { CombatVisualPlans } from './combatVisualBindings.js';
 const lookup=(map,key)=>Object.hasOwn(map,key)?map[key]:null;
 
 // Co-op entities share the engine id "player". Presentation uses the actual
@@ -47,7 +48,8 @@ export function combatEffectForEvent(event={}){
 // Only a confirmed block gain from a barrier card establishes its visual.
 export function decorateCombatEffects(events,registries,barriers=new Map()){
  let defenseCast=null;
- return events.map(event=>{
+ return events.map(raw=>{
+  const event = {...raw, authoredVisualPlans: CombatVisualPlans(raw, registries)};
   if(event.type==='cardPlayed'){
    const card=resolveCard(registries,{cardId:event.cardId,profileId:event.profileId,upgraded:event.upgraded});
    const kind=combatEffectPlan({...card,cardTags:combatEffectTags(registries,card)})?.kind;

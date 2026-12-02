@@ -38,6 +38,7 @@ export const extractTemplateTokens = extractTemplateTokens_;
 import { deckRulesTableProblems as deckRulesTableProblems_ } from './validate/deckRulesTable.js';
 export const deckRulesTableProblems = deckRulesTableProblems_;
 import { rootProblems } from './validate/root.js';
+import { CombatVisualBindingProblems } from './combatVisualBindings.js';
 import { questProblems } from './validate/quests.js';
 import { idSetProblems } from './validate/idSets.js';
 import { cardCostProblems } from './validate/cardCosts.js';
@@ -116,6 +117,10 @@ function collectContentProblems(bundle, errors = [], options = {}) {
   const b = bundle || {};
   const ctx = { bundle };
   rootProblems(b, err, ctx);
+  for (const problem of CombatVisualBindingProblems(b.combatVisualBindings || [], b))
+  {
+    err('combatVisualBindings', problem);
+  }
 
   questProblems(b, err, ctx);
 
