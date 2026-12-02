@@ -25,6 +25,7 @@
       "why": "MP is worth twice SP (owner 2026-11-22): mp weight = 2 x sp weight."
     },
     "action": {
+      "enabled": false,
       "weight": -2,
       "why": "Reserved (cost.action, unused)."
     }
