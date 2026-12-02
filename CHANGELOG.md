@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-02
 
+- **Score Studio adds right-click and touch context menus on fields and tiles** ([#3231](https://github.com/cehinds/AshenSpire/pull/3231), `0.7.5.434`). Right-click or long-press fields to edit weights, view option lists, reset defaults, or jump to rules; gallery tiles gain hover actions and a context menu.
 - **Score Studio publishes saved edits as a pull request to dev** ([#3229](https://github.com/cehinds/AshenSpire/pull/3229), `0.7.5.434`). File > Publish previews saved Studio changes grouped by kind, blocks unrelated dirty files, and opens a chore pull request targeting dev.
 
 ## 2026-12-01
