@@ -119,7 +119,7 @@ function restacked(
     return sprites.map((sprite) =>
     {
         const slot = ids.indexOf(sprite.id);
-        if (slot < 0)
+        if (slot < 0 || Number(sprite.css.zIndex) === slots[slot])
         {
             return sprite;
         }
@@ -174,10 +174,17 @@ export function ApplyCardArtOverrides(
         const canHide = config?.layers?.[sprite.id]?.canHide === true;
         return !(canHide && hidden.has(sprite.id));
     });
+    const path = background?.path ?? componentArt.path;
+    const sameLayers = visible.length === componentArt.sprites.length
+        && visible.every((sprite, index) => sprite === componentArt.sprites[index]);
+    if (sameLayers && path === componentArt.path)
+    {
+        return componentArt;
+    }
     return {
         ...componentArt,
         sprites: visible,
-        path: background?.path ?? componentArt.path,
+        path,
     };
 }
 
@@ -201,6 +208,10 @@ export function ApplyCompositionOverrides(
         tags,
         registries,
     );
+    if (componentArt === composition.componentArt && componentArt.path === composition.path)
+    {
+        return composition;
+    }
     return {
         ...composition,
         path: componentArt.path,

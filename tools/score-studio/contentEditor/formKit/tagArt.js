@@ -5,6 +5,7 @@ import { FieldRenderer } from '../fieldRenderer.js';
 import { KitText } from './fieldChecks.js';
 import { METADATA_KEY_PREFIX } from '../../../../src/content/noteKeys.js';
 import { layeredCardArtCatalog } from '../../../../src/content/layeredCardArt.generated.js';
+import { StatusSymbolAssets } from '../../../../src/ui/cardStatusSymbols.js';
 import { cardCutoutUrl } from '../../../../src/ui/layeredCardArt.js';
 
 const SELECT_TAG = 'select';
@@ -72,14 +73,19 @@ function optionLookup(groups)
     return lookup;
 }
 
+function artAsset(assetId)
+{
+    return layeredCardArtCatalog.assets[assetId] ?? StatusSymbolAssets[assetId];
+}
+
 function assetName(assetId)
 {
-    return layeredCardArtCatalog.assets[assetId]?.name || assetId;
+    return artAsset(assetId)?.name || assetId;
 }
 
 function assetThumb(assetId, className)
 {
-    const asset = layeredCardArtCatalog.assets[assetId];
+    const asset = artAsset(assetId);
     return El(IMAGE_TAG, {
         className,
         attributes: {

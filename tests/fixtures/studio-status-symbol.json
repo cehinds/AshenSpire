@@ -1,0 +1,24 @@
+{
+  "section": "cardArtByTag",
+  "field": "statusSymbols",
+  "status": "status:retreat",
+  "label": "Retreat",
+  "object": "symbol.feather",
+  "baseStatus": "status:base.persistent-barrier",
+  "recipes": "statusTreatments",
+  "recipe": {
+    "back": {
+      "assetId": "I.effect.0",
+      "scale": 1.3
+    },
+    "focal": {
+      "rotation": -12
+    },
+    "front": {
+      "assetId": "C.effect.0",
+      "x": 0.2
+    }
+  },
+  "artField": "back.assetId",
+  "art": "O.effect.1"
+}
