@@ -374,6 +374,12 @@ The builder rejects known operation self-feedback without a finite existing `onc
 limits remain in force. This validation does not claim proof against every indirect
 event cycle and does not silently add gates or change existing authored behavior.
 
+Builder reactions carry an optional stable authored `reactionId`, preserved across edits
+and reordering. Firing a trigger propagates it in `triggeredBy.reactionId` on the actual
+effect actions and their outcome receipts. Builder visual bindings require that same
+ID as well as the owner origin; another reaction from the same owner cannot play them.
+The ID is presentation provenance, never a new trigger gate or gameplay operation.
+
 ### 3.7 Status model — statuses are content, not code
 
 `src/content/statuses.js` defines every status over a generic model interpreted by `src/engine/statuses.js`; adding a status needs no engine change. Schema:
