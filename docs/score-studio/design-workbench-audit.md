@@ -22,3 +22,40 @@ The complete baseline ledger records 17 interactions, including one scripted nam
 - Free-text condition values made spelling a prerequisite to selecting a valid rule. Matching the card under review and counting the rest of the gallery make the scope visible before saving.
 - Trim authoring required leaving Design and editing catalog JSON. Keeping creation, duplication, preview and assignment alongside the selected face lets a designer verify the result on the intended card.
 - The existing native face, shared session, undo history and repository save routes already implement the editor workbench’s core contracts. The pane can reuse these and keep local card edits distinct from presentation rules. [Editor specification](../EDITOR-SPEC.md)
+
+## Follow-up browser checks, 2026-12-02
+
+These are observed checkpoints, not full acceptance. Chrome was used through CUA after
+the in-app browser accumulated a viewport/input scale mismatch. Chrome measured
+1463 × 780 CSS pixels, device scale 1.75. A separate audit tab preserved the user's
+existing tabs. Typed filter entries and drag gestures are counted separately from clicks.
+
+| Task and starting point | Observed steps | Result |
+| --- | --- | --- |
+| Configure scenario, from gallery | Play options; Configure scenario; enter name; Save scenario; Launch | Four clicks, one text entry. Real sandbox combat started. First version opened the wrong pane; fixed and retested. Project/export persistence was subsequently added and needs its own reload/export check. |
+| Copy encounter, from gallery | Rules; filter section to Weald; choose Weald encounters; Copy; Revert | Four clicks, one search entry. Unique `loneSoldierCopy` appeared; Revert removed the draft copy. No gameplay source was saved in this test. |
+| Rotate, from This card | Select visible effect; type 30 degrees; Tab; Undo | One selection click, one numeric edit, one Undo click. Native barrier rotated; Undo restored zero. A separate direct artwork drag also changed position and undid correctly. |
+| Lock top slot, from This card | Lock layer 0; select Object; Up; Up again | Four clicks. Element cue remained locked at 0; Object moved to 1 and could not displace slot 0. Two Undo actions restored the original card. |
+| Match authored description, selected card | Choose Properties through pane filter; choose Authored description through wording filter; Save this card; reload | Three selection/save clicks, two filter entries, one reload. Arcane Ward displays `Gain 1 Block. Gain 1 Ward.` and survives reload. |
+| Drag Library artwork | Choose Art preset / Health; drag Library preview onto card; return to This card | Failed initial check: thumbnail showed stale Ward artwork and no layer was added. Revised thumbnail/payload implementation is awaiting another actual drag check. |
+
+The first encounter layout squeezed fields to unusable widths. It was changed to
+expandable, labeled rows and passed a subsequent readability check at the same pane width.
+The component selectors were initially unthemed; shared dropdown styling was corrected.
+Layer lock/select placement and preview centering were refined after screenshot review.
+
+The first real card Save was refused because the development server still held the old
+schema in memory. No source was written by that refusal. After restarting the verified
+port-4898 server, the Save completed, its rebuild completed, and reload retained the mode.
+The card-source diff adds only `faceWording.mode = authored` to `core.arcaneWard`.
+`node tools/game-config.mjs check` and the Core card Studio parity test passed afterward.
+
+That card Save also exported four Studio workspace files under `content/source/studio/`.
+They are preserved separately, not included with the card-source checkpoint. A scoped
+card Save correction is in progress so other workspace drafts do not save incidentally.
+The preexisting/generated `buildordinal.json` remains excluded from task commits.
+
+Outstanding acceptance includes final Library drag/drop, component create/save/reload,
+shared-rule matching and overrides, portable scenarios, narrow layout, top toast failure
+reasons, and the gameplay/visual trigger builder. Do not treat unit tests or the isolated
+rebuild report as substitutes for these GUI flows. See the workbench and scoped handoffs.

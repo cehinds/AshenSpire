@@ -382,7 +382,10 @@
       "tradition:divine"
     ],
     "textTemplate": "Gain {block} Block. Gain {ward} Ward.",
-    "flavor": "A thin pane of cold light, raised by habit."
+    "flavor": "A thin pane of cold light, raised by habit.",
+    "faceWording": {
+      "mode": "authored"
+    }
   },
   {
     "id": "core.glimmerVeil",
