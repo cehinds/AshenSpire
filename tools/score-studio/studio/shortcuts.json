@@ -12,7 +12,16 @@
       "alt": false,
       "inTextEntry": true,
       "action": "save",
-      "contentPanelId": "tab-content"
+      "contentPanelId": "tab-content",
+      "shift": false
+    },
+    {
+      "$note": "Ctrl+Shift+S: Save as a new card, from anywhere in the editor.",
+      "key": "s",
+      "alt": false,
+      "shift": true,
+      "inTextEntry": true,
+      "action": "saveAs"
     },
     {
       "$note": "Ctrl+Z: Undo.",

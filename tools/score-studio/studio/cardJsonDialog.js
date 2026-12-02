@@ -197,16 +197,32 @@ function resetAction(def, inGame)
     };
 }
 
+/** Downloads one card as an importable JSON file. */
+export function ExportCardJson(def)
+{
+    downloadJsonFile(`${def.id}${JSON_FILE_EXTENSION}`, {
+        name: def.name,
+        cards: [shownFields(def)],
+    });
+}
+
+/** Copies one card's JSON text to the clipboard. */
+export function CopyCardJson(def)
+{
+    const text = JSON.stringify(
+        shownFields(def),
+        null,
+        JSON_INDENT,
+    );
+    navigator.clipboard?.writeText(text).then(() => Toast(StudioText(JsonText.copied)));
+}
+
 function exportAction(def)
 {
     return {
         label: StudioText(MenuText.exportJson),
         hint: StudioText(MenuText.exportJsonHint),
-        run: () =>
-            downloadJsonFile(`${def.id}${JSON_FILE_EXTENSION}`, {
-                name: def.name,
-                cards: [shownFields(def)],
-            }),
+        run: () => ExportCardJson(def),
     };
 }
 

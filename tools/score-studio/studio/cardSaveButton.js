@@ -16,6 +16,12 @@ function isUnsaved(cardId)
     return PackCardChanges().some(change => change.id === cardId);
 }
 
+/** True while this pack card has edits the game's card file does not hold yet. */
+export function CardCanSave(cardId)
+{
+    return Boolean(cardId) && IsStudioPackCardId(cardId) && isUnsaved(cardId);
+}
+
 function paint(button, unsaved)
 {
     const textKey = unsaved
@@ -46,14 +52,21 @@ class CardSaveButton
     #save;
     #saving = false;
 
-    constructor(button, save)
+    constructor(button, save, menuHost)
     {
         this.#button = button;
         this.#save = save;
+        this.menuHost = menuHost;
+    }
+
+    isSaving()
+    {
+        return this.#saving;
     }
 
     refresh()
     {
+        StudioUi.cardEditorDockUi?.refreshActions?.();
         if (this.#saving)
         {
             return;
@@ -62,6 +75,7 @@ class CardSaveButton
         const onCards = StudioUi.activeGallery === GalleryKind.Cards;
         const savable = onCards && Boolean(cardId) && IsStudioPackCardId(cardId);
         this.#button.hidden = !savable;
+        this.menuHost.hidden = !savable;
         if (savable)
         {
             paint(this.#button, isUnsaved(cardId));
@@ -70,7 +84,12 @@ class CardSaveButton
 
     async run()
     {
+        if (this.#saving)
+        {
+            return;
+        }
         this.#saving = true;
+        StudioUi.cardEditorDockUi?.refreshActions?.();
         this.#button.disabled = true;
         this.#button.textContent = StudioText(TextKey.saving);
         try
@@ -99,8 +118,12 @@ export function InitCardSaveButton(deps)
     }
     let ui = null;
     const button = createButton(() => ui.run());
-    ui = new CardSaveButton(button, deps.save);
+    const menuHost = document.createElement(config.menuHostTag);
+    menuHost.id = config.menuHostId;
+    menuHost.className = config.menuHostClass;
+    ui = new CardSaveButton(button, deps.save, menuHost);
     anchor.after(button);
+    button.after(menuHost);
     ui.refresh();
     return ui;
 }

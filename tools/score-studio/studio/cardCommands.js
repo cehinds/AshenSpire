@@ -22,6 +22,7 @@ import {
 import { SyncAllViews } from './views.js';
 import { RenderInspector } from './inspector.js';
 import { SelectedCardDef } from './cardEdit.js';
+import { PackBaselineCardOf } from './packCardSave.js';
 import { AutoNameFor } from './naming.js';
 import { TextFromEffects } from './effectText.js';
 import { ResetGalleryFilters } from './filterPanel.js';
@@ -102,27 +103,53 @@ function dropCardOverrides(cardId)
     studioCardOverrides.delete(`${LIVE_ID_PREFIX}${cardId}`);
 }
 
-function duplicateCard()
+/** One copy of the selected card, selected after; a given name replaces "<name> (Copy)". */
+export function DuplicateSelectedCard(name = '')
 {
     const source = SelectedCardDef();
     if (!source)
     {
-        return;
+        return null;
     }
     PushHistory();
     const copy = NormalizeStudioCard({
         ...Clone(source),
         id: `${commandTable.copyIdPrefix}${Date.now().toString(ID_RADIX)}`,
-        name: StudioText(CommandText.copyName, { name: source.name }),
+        name: name || StudioText(CommandText.copyName, { name: source.name }),
         _custom: true,
         _edited: true,
-        _autoName: true,
+        _autoName: !name,
     });
     state.cards.unshift(copy);
     RenderCardsGrid();
     SelectStudioCard(copy.id, SelectionOptions.Reveal);
     SaveDraft();
     Toast(StudioText(CommandText.duplicated, { name: source.name }));
+    return copy;
+}
+
+function duplicateCard()
+{
+    DuplicateSelectedCard();
+}
+
+/** Puts the selected card back to its saved version (the last Save, else as the game loaded it). */
+export function RevertSelectedCard()
+{
+    const index = state.cards.findIndex(card => card.id === state.selectedCardId);
+    const saved = PackBaselineCardOf(state.selectedCardId);
+    if (index < 0 || !saved)
+    {
+        return null;
+    }
+    const name = state.cards[index].name;
+    PushHistory();
+    state.cards[index] = Clone(saved);
+    dropCardOverrides(saved.id);
+    RenderCardsGrid();
+    RenderInspector();
+    SaveDraft();
+    return name;
 }
 
 function resetCard()

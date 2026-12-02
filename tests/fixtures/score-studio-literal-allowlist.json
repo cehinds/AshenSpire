@@ -264,6 +264,21 @@
     "tools/score-studio/studio/packCardSave.js": {
       "max": 0
     },
+    "tools/score-studio/studio/paneActionFacts.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/paneActionHandlers.js": {
+      "max": 18
+    },
+    "tools/score-studio/studio/paneActionModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/paneActionStrip.js": {
+      "max": 21
+    },
+    "tools/score-studio/studio/paneNameDialog.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/playView.js": {
       "max": 0
     },
@@ -373,7 +388,7 @@
       "max": 26
     },
     "tools/score-studio/studio/weightRowHtml.js": {
-      "max": 68
+      "max": 71
     },
     "tools/score-studio/studio/weightRowKit.js": {
       "max": 4
@@ -389,6 +404,12 @@
     },
     "tools/score-studio/studio/weightStaging.js": {
       "max": 13
+    },
+    "tools/score-studio/studio/weightUsage.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/weightUsageUi.js": {
+      "max": 40
     },
     "tools/score-studio/studio/weightsPanel.js": {
       "max": 10

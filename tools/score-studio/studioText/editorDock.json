@@ -69,7 +69,33 @@
     "saving": "Saving…",
     "saveTip": "Unsaved: this card's edits are only in the auto-saved draft. Save writes them to the game's card file.",
     "savedTip": "This card matches the game's card file.",
-    "failed": "Save failed: {message}"
+    "failed": "Save failed: {message}",
+    "menuTip": "More ways to save this card",
+    "menu": {
+      "$note": "The Save split button's menu. Save writes every edited card and file, as File > Save does, so there is no separate Save all.",
+      "save": "Save",
+      "saveOff": "Nothing to save: this card matches the game's card file",
+      "saveAs": "Save as…",
+      "toDeck": "Save to deck",
+      "noDeck": "No deck to add this card to",
+      "saveTemplate": "Save as template…",
+      "revert": "Revert to saved",
+      "revertOff": "Nothing to revert: this card matches its saved version, or was never saved",
+      "exportJson": "Export card JSON…",
+      "copyJson": "Copy card JSON",
+      "publish": "Publish…",
+      "publishSoon": "Publish to dev is coming",
+      "saveAsHeading": "Save {name} as a new card",
+      "saveAsNote": "A copy is saved under the new name and selected.",
+      "saveAsLabel": "Name",
+      "saveAsConfirm": "Save copy",
+      "saveAsCancel": "Cancel",
+      "revertHeading": "Revert {name} to its saved version?",
+      "revertNote": "Your unsaved edits to this card are discarded. Undo brings them back.",
+      "revertConfirm": "Revert",
+      "revertCancel": "Cancel",
+      "reverted": "Reverted {name} to its saved version."
+    }
   },
   "filterNote": {
     "$note": "The notice shown when the gallery filters hide the active card or item.",
@@ -244,5 +270,46 @@
     "$note": "The act a card's rank falls in, shown in the gallery and the score breakdown. actPrefix replaces the tier id's act prefix.",
     "actPrefix": "Act ",
     "beyond": "Beyond"
+  },
+  "paneActions": {
+    "$note": "Hover titles and menu words of the icon strip in the pane header. {name} is the card or deck name.",
+    "label": "Card actions",
+    "save": "Save this card",
+    "saveOff": "Nothing to save: this card matches the game file",
+    "duplicate": "Duplicate this card",
+    "delete": "Delete this card",
+    "deleteOff": "Only cards you added can be deleted",
+    "addToDeck": "Add this card to a deck",
+    "addToDeckOff": "No deck to add this card to",
+    "removeFromDeck": "Remove this card from a deck",
+    "removeFromDeckOff": "This card is in none of your decks",
+    "saveTemplate": "Save this card as a template",
+    "loadTemplate": "New card or apply a template",
+    "more": "More card actions",
+    "reset": "Reset to default",
+    "resetOff": "No edits to reset",
+    "viewJson": "View or edit JSON…",
+    "newFromTemplate": "New card from template…",
+    "applyHeading": "Apply to this card",
+    "noTemplates": "No saved templates yet",
+    "noDecks": "No deck",
+    "builtInTag": "{name} (built-in, copied on add)",
+    "heldTip": "{name} already holds this card",
+    "confirmDelete": {
+      "$note": "The Delete confirm modal; {name} is the card.",
+      "heading": "Delete {name}?",
+      "note": "The card is removed from the gallery and every deck. Undo brings it back.",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    },
+    "confirmApply": {
+      "$note": "The Apply template confirm modal; {name} is the card, {template} the template.",
+      "heading": "Apply {template} to {name}?",
+      "note": "The template replaces this card's type, rarity, costs, effects, tags and keywords. Undo restores them.",
+      "confirm": "Apply",
+      "cancel": "Cancel"
+    },
+    "applied": "Applied {template} to {name}.",
+    "rebalance": "Rebalance power"
   }
 }

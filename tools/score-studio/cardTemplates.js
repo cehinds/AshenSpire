@@ -385,6 +385,17 @@ export function TemplateCardFields(card)
     return kept;
 }
 
+// Puts a template's mechanics onto an existing card; its id, name and flags stay.
+export function ApplyTemplateFields(card, template)
+{
+    for (const field of TEMPLATE_CARD_FIELDS)
+    {
+        delete card[field];
+    }
+    Object.assign(card, TemplateCardFields(template?.card));
+    return card;
+}
+
 // Why a template name cannot be used, or '' when it can.
 export function TemplateNameProblem(name)
 {
