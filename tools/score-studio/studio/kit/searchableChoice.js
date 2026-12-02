@@ -160,8 +160,11 @@ export function SearchableChoice(select, { label, termsFor, focusKey, allowNew =
     {
         if (!select.isConnected)
         {
-            close();
-            host.remove();
+            if (select.parentElement !== host)
+            {
+                close();
+                host.remove();
+            }
             return;
         }
         if (select.parentElement !== host && select.isConnected)

@@ -1952,3 +1952,16 @@ body.studio-body .publish-pr-link {
   font-size: 0.85rem;
 }
 body.studio-body .studio-toast { top: 16px; bottom: auto; }
+body.studio-body .layer-grid input[type="text"],
+body.studio-body .layer-grid input[type="number"] {
+  min-height: var(--studio-control-h);
+  padding: 0 var(--studio-gap-2);
+  color: var(--st-text);
+  background: var(--st-bg);
+  border: 1px solid var(--st-border);
+  border-radius: var(--studio-radius);
+  font: inherit;
+}
+body.studio-body .layer-grid input[type="checkbox"] { width: auto; }
+body.studio-body .layer-grid .studio-search-choice { width: 100%; min-width: 0; }
+body.studio-body .layer-grid input:focus-visible { outline: 2px solid var(--st-accent); outline-offset: 1px; }

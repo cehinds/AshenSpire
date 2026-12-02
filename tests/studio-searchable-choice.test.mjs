@@ -157,3 +157,25 @@ test('removing only a native source disposes its wrapper and popup', () =>
     assert.equal(doc.body.querySelectorAll('[role="combobox"]').length, 0);
     assert.equal(input.getAttribute('aria-expanded'), 'false');
 });
+
+test('a choice enhanced in a detached rule row stays mounted and syncs after insertion', () =>
+{
+    const { doc } = testPicker();
+    const row = doc.createElement('div');
+    const label = doc.createElement('label');
+    const select = doc.createElement('select');
+    select.options = [{ value: 'status', label: 'Status' }];
+    select.value = 'status';
+    Object.defineProperty(select, 'selectedOptions', { get: () => select.options });
+    label.append(select);
+    row.append(label);
+    const host = SearchableChoice(select, { label: 'Match rule' });
+    assert.equal(host.parentNode, label);
+    assert.equal(host.querySelector('select'), select);
+    doc.body.append(row);
+    SyncSearchableChoice(select);
+    assert.equal(host.querySelector('input').value, 'Status');
+    select.remove();
+    SyncSearchableChoice(select);
+    assert.equal(host.parentNode, null);
+});
