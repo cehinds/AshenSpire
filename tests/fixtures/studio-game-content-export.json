@@ -1,0 +1,7 @@
+{
+  "$note": "Exporting drafted Game rules files: through the server when it answers, else one download.",
+  "path": "games/ashenspire/bundles/core/bundle.json",
+  "draftText": "{\"v\":2}",
+  "baseText": "{\"v\":1}",
+  "downloadName": "game-rules-files.json"
+}

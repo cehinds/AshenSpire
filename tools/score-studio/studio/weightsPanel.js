@@ -21,6 +21,7 @@ import {
 } from './weightCategoryCards.js';
 import { RefreshWeightBulkMenu } from './weightBulkMenu.js';
 import { RenderAddWeightRow } from './weightUsageUi.js';
+import { RenderTurnedOffWeights } from './turnedOffWeights.js';
 import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
 
@@ -79,7 +80,10 @@ function renderCategoryCards(
         entries,
         appliedGroups,
     );
-    return entries.length;
+    return {
+        shownCount: entries.length,
+        groups,
+    };
 }
 
 function weightsFilterState()
@@ -123,7 +127,7 @@ export function RenderWeights({ shifts = true } = {})
     const { query, categoryFilter } = weightsFilterState();
     const container = document.getElementById(CONTAINER_ID);
     container.innerHTML = '';
-    const shownCount = renderCategoryCards(
+    const { shownCount, groups } = renderCategoryCards(
         container,
         query,
         categoryFilter,
@@ -136,6 +140,7 @@ export function RenderWeights({ shifts = true } = {})
     }
     if (categoryFilter === AllWeightsFilter)
     {
+        RenderTurnedOffWeights(container, groups);
         RenderAddWeightRow(container);
     }
     renderDescriptionGaps();

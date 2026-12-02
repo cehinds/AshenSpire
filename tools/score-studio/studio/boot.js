@@ -198,6 +198,7 @@ function restoreWorkingContext()
         RevealActiveTile(gallery);
     }
     StudioUi.deckWorkspaceUi?.refresh();
+    StudioUi.deckFileUi?.refresh();
     StudioUi.workingContextReady = true;
     SaveWorkingContext();
 }

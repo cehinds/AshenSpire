@@ -8,10 +8,12 @@ import {
     mkdirSync,
     readdirSync,
     readFileSync,
+    unlinkSync,
 } from 'node:fs';
 import { writeFileAtomic } from './lib/write-atomic.mjs';
 import { guardedRepoPath } from './score-studio-save.mjs';
 import {
+    DefaultProjectId,
     IsProjectId,
     ParseProjectRecord,
     ProjectDirectory,
@@ -137,5 +139,32 @@ export function SaveStudioProject(rootDir, body)
     return {
         id: body.project.id,
         savedAt: record.savedAt,
+    };
+}
+
+/** Deletes one stored project file; refuses the default Game project or missing files. */
+export function DeleteStudioProject(rootDir, id)
+{
+    if (!IsProjectId(id))
+    {
+        throw refuse(StudioText('projects.error.badId'));
+    }
+    if (id === DefaultProjectId)
+    {
+        throw refuse(StudioText('projects.error.cannotDeleteDefault'));
+    }
+    const pathOf = guardedRepoPath(rootDir, ProjectsLabel);
+    const target = pathOf(relativeFile(id));
+    if (!existsSync(target))
+    {
+        throw refuse(
+            StudioText('projects.error.notFound', { id }),
+            httpNotFound,
+        );
+    }
+    unlinkSync(target);
+    return {
+        id,
+        deleted: true,
     };
 }

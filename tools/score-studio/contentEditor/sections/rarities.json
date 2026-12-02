@@ -1,0 +1,20 @@
+{
+  "id": "rarities",
+  "label": "Rarity rules",
+  "file": "content/source/balanceRarities.json",
+  "keyField": "id",
+  "labelField": "name",
+  "entries": [
+    {
+      "each": "rarities"
+    }
+  ],
+  "fields": [
+    {
+      "path": "name",
+      "label": "Name",
+      "type": "text",
+      "hint": "The word the Rarity picker shows. Reward and shop odds per rarity are in Rewards and Shops."
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 // Feature descriptions: what a status, keyword, tag or effect does in play, and how it scores.
 // Game text is what the game already shows players; scoring text comes from the scoring table.
 import { state } from './studioState.js';
+import { ActiveCustomTags } from '../../../src/model/customTags.js';
 import {
     Capitalise,
     EscapeHtml,
@@ -266,9 +267,13 @@ function describeKeyword(id, scoring)
 function describeTag(id, scoring)
 {
     const tag = TAG_INFO.get(id);
+    const custom = (ActiveCustomTags().tags || []).find(entry => entry.id === id);
     return {
-        title: scoring.tags?.[id]?.label || tag?.label || id,
-        does: tag?.blurb || null,
+        title: scoring.tags?.[id]?.label || custom?.name || tag?.label || id,
+        does: tag?.blurb
+            || (custom?.members?.length
+                ? custom.members.join(StudioText(FeatureInfoText.bitSeparator))
+                : null),
         entry: scoring.tags?.[id],
     };
 }

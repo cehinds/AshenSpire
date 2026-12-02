@@ -1,0 +1,121 @@
+{
+  "$note": "Card field menu option lists, Game rules sections, reset specs, and weight lookup rules.",
+  "lists": {
+    "cardTypes": {
+      "nameKey": "contextMenu.lists.cardTypes",
+      "selectId": "edit-type",
+      "section": "cardTypes"
+    },
+    "rarities": {
+      "nameKey": "contextMenu.lists.rarities",
+      "selectId": "edit-rarity",
+      "section": "rarities"
+    },
+    "classes": {
+      "nameKey": "contextMenu.lists.classes",
+      "selectId": "edit-class",
+      "section": null
+    },
+    "targets": {
+      "nameKey": "contextMenu.lists.targets",
+      "selectId": "edit-target",
+      "section": null
+    },
+    "schools": {
+      "nameKey": "contextMenu.lists.schools",
+      "section": "combatRules",
+      "options": [
+        {
+          "value": "martial",
+          "labelKey": "cardsTab.basics.martial"
+        },
+        {
+          "value": "magic",
+          "labelKey": "cardsTab.basics.magic"
+        }
+      ]
+    }
+  },
+  "resets": {
+    "name": {
+      "keys": [
+        "name",
+        "_autoName"
+      ]
+    },
+    "type": {
+      "keys": [
+        "type",
+        "cardType"
+      ],
+      "tagPrefixes": [
+        "maneuver:"
+      ]
+    },
+    "rarity": {
+      "keys": [
+        "rarity"
+      ]
+    },
+    "class": {
+      "keys": [
+        "class"
+      ]
+    },
+    "target": {
+      "tagPrefixes": [
+        "targeting:",
+        "targeting."
+      ]
+    },
+    "sp": {
+      "keys": [
+        "cost",
+        "staminaCost",
+        "costRule"
+      ]
+    },
+    "mp": {
+      "keys": [
+        "manaCost"
+      ]
+    },
+    "school": {
+      "keys": [
+        "damageSchool"
+      ],
+      "tagPrefixes": [
+        "camp:",
+        "school:"
+      ]
+    },
+    "text": {
+      "keys": [
+        "textTemplate"
+      ]
+    }
+  },
+  "weightKinds": {
+    "$note": "How each target resolves its weight key (static, cardKind, rarity, school, or attribute).",
+    "cardKind": {
+      "group": "categories"
+    },
+    "rarity": {
+      "group": "rarity"
+    },
+    "school": {
+      "group": "categories",
+      "boxes": [
+        {
+          "id": "edit-martial",
+          "category": "martial"
+        },
+        {
+          "id": "edit-magic",
+          "category": "magic"
+        }
+      ],
+      "both": "hybrid"
+    }
+  }
+}

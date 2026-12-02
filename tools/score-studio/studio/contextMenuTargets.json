@@ -1,0 +1,268 @@
+{
+  "$note": "Right-click menu targets, actions, and rows; first matching target selector wins.",
+  "paneActions": [
+    "duplicate",
+    "delete",
+    "addToDeck",
+    "removeFromDeck",
+    "saveTemplate",
+    "newFromTemplate",
+    "applyTemplate"
+  ],
+  "buttonIds": {
+    "$note": "Page buttons a menu action presses.",
+    "testInFight": "btn-send-sandbox"
+  },
+  "targets": [
+    {
+      "id": "name",
+      "selector": ".name-input-row, label[for=\"edit-name\"], #name-hint",
+      "exclude": "input, textarea",
+      "menu": "cardField",
+      "facts": "cardField",
+      "generate": true,
+      "reset": "name"
+    },
+    {
+      "id": "cardType",
+      "selector": "label:has(> #edit-type)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "weight": {
+        "kind": "cardKind"
+      },
+      "list": "cardTypes",
+      "reset": "type"
+    },
+    {
+      "id": "rarity",
+      "selector": "label:has(> #edit-rarity)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "weight": {
+        "kind": "rarity"
+      },
+      "list": "rarities",
+      "reset": "rarity"
+    },
+    {
+      "id": "cardClass",
+      "selector": "label:has(> #edit-class)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "list": "classes",
+      "reset": "class"
+    },
+    {
+      "id": "school",
+      "selector": ".studio-field:has(#edit-martial)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "weight": {
+        "kind": "school"
+      },
+      "list": "schools",
+      "reset": "school"
+    },
+    {
+      "id": "target",
+      "selector": "label:has(> #edit-target)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "list": "targets",
+      "reset": "target"
+    },
+    {
+      "id": "spCost",
+      "selector": "label:has(> #edit-sp)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "weight": {
+        "kind": "static",
+        "key": "costs:sp"
+      },
+      "reset": "sp"
+    },
+    {
+      "id": "mpCost",
+      "selector": "label:has(> #edit-mp)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "weight": {
+        "kind": "static",
+        "key": "costs:mp"
+      },
+      "reset": "mp"
+    },
+    {
+      "id": "hpCost",
+      "selector": "label:has(> #edit-loseHp)",
+      "menu": "cardField",
+      "facts": "cardField",
+      "weight": {
+        "kind": "static",
+        "key": "effects:loseHp"
+      }
+    },
+    {
+      "id": "cardText",
+      "selector": ".form-wide:has(> #edit-text)",
+      "exclude": "input, textarea",
+      "menu": "cardField",
+      "facts": "cardField",
+      "reset": "text"
+    },
+    {
+      "id": "feature",
+      "selector": "#active-features-list .feature-row[data-weight-key]",
+      "menu": "cardField",
+      "facts": "cardField",
+      "weight": {
+        "kind": "attribute",
+        "name": "data-weight-key"
+      }
+    },
+    {
+      "id": "cardTile",
+      "selector": ".studio-card-tile[data-card-id]",
+      "menu": "cardTile",
+      "facts": "cardTile",
+      "idAttribute": "data-card-id"
+    }
+  ],
+  "menus": {
+    "cardTile": [
+      {
+        "id": "edit",
+        "labelKey": "contextMenu.tile.edit",
+        "action": "edit"
+      },
+      {
+        "id": "duplicate",
+        "labelKey": "contextMenu.tile.duplicate",
+        "action": "duplicate"
+      },
+      {
+        "id": "delete",
+        "labelKey": "contextMenu.tile.delete",
+        "action": "delete",
+        "enabledFact": "canDelete",
+        "hintKey": "contextMenu.tile.deleteOff"
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "addToDeck",
+        "labelKey": "contextMenu.tile.addToDeck",
+        "enabledFact": "canAddToDeck",
+        "submenu": [
+          {
+            "source": "decksToAdd",
+            "action": "addToDeck",
+            "emptyKey": "contextMenu.tile.noDecks"
+          }
+        ]
+      },
+      {
+        "id": "removeFromDeck",
+        "labelKey": "contextMenu.tile.removeFromDeck",
+        "enabledFact": "inDecks",
+        "submenu": [
+          {
+            "source": "decksHolding",
+            "action": "removeFromDeck",
+            "emptyKey": "contextMenu.tile.noDecks"
+          }
+        ]
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "saveTemplate",
+        "labelKey": "contextMenu.tile.saveTemplate",
+        "action": "saveTemplate"
+      },
+      {
+        "id": "loadTemplate",
+        "labelKey": "contextMenu.tile.loadTemplate",
+        "submenu": [
+          {
+            "id": "newFromTemplate",
+            "labelKey": "editorDock.paneActions.newFromTemplate",
+            "action": "newFromTemplate"
+          },
+          {
+            "separator": true
+          },
+          {
+            "headingKey": "editorDock.paneActions.applyHeading"
+          },
+          {
+            "source": "templates",
+            "action": "applyTemplate",
+            "emptyKey": "editorDock.paneActions.noTemplates"
+          }
+        ]
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "testInFight",
+        "labelKey": "contextMenu.tile.testInFight",
+        "action": "testInFight"
+      },
+      {
+        "id": "copyId",
+        "labelKey": "contextMenu.tile.copyId",
+        "action": "copyId"
+      }
+    ],
+    "cardField": [
+      {
+        "id": "editWeight",
+        "labelKey": "contextMenu.field.editWeight",
+        "action": "editWeight",
+        "enabledFact": "hasWeight",
+        "hintKey": "contextMenu.field.noWeight"
+      },
+      {
+        "id": "editList",
+        "labelKey": "contextMenu.field.editList",
+        "action": "editList",
+        "visibleFact": "hasList"
+      },
+      {
+        "id": "generateSettings",
+        "labelKey": "contextMenu.field.generateSettings",
+        "action": "generateSettings",
+        "visibleFact": "canGenerate"
+      },
+      {
+        "id": "resetDefault",
+        "labelKey": "contextMenu.field.resetDefault",
+        "action": "resetField",
+        "enabledFact": "canReset",
+        "hintKey": "contextMenu.field.noReset"
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "openWeights",
+        "labelKey": "contextMenu.field.openWeights",
+        "action": "openWeights",
+        "enabledFact": "hasWeight",
+        "hintKey": "contextMenu.field.noWeight"
+      },
+      {
+        "id": "openGameRules",
+        "labelKey": "contextMenu.field.openGameRules",
+        "action": "openGameRules",
+        "visibleFact": "hasList"
+      }
+    ]
+  }
+}

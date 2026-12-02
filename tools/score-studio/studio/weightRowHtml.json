@@ -1,0 +1,18 @@
+{
+  "$note": "Text keys for weight row controls, read by studio/weightRowHtml.js.",
+  "controlText": {
+    "multTitle": "weightsTab.rowControls.multTitle",
+    "multLabel": "weightsTab.rowControls.multLabel",
+    "multAria": "weightsTab.rowControls.multAria",
+    "surchargeTitle": "weightsTab.rowControls.surchargeTitle",
+    "surchargeLabel": "weightsTab.rowControls.surchargeLabel",
+    "surchargeAria": "weightsTab.rowControls.surchargeAria",
+    "perAria": "weightsTab.rowControls.perAria",
+    "costPerTitle": "weightsTab.rowControls.costPerTitle",
+    "pointsAria": "weightsTab.rowControls.pointsAria",
+    "reset": "weightsTab.rowControls.reset",
+    "resetPer": "weightsTab.rowControls.resetPer",
+    "resetAria": "weightsTab.rowControls.resetAria",
+    "resetGlyph": "weightsTab.rowControls.resetGlyph"
+  }
+}

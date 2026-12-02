@@ -1,0 +1,69 @@
+{
+  "$note": "Shared context menu markup, events, ARIA, keys, touch, and placement config.",
+  "menu": {
+    "$note": "Popup CSS classes, caret glyph, and open-dialog layer selector.",
+    "menuClass": "studio-context-menu",
+    "itemClass": "menu-item studio-context-item",
+    "separatorClass": "studio-context-sep",
+    "headingClass": "studio-context-heading",
+    "submenuClass": "studio-context-submenu",
+    "hasSubmenuClass": "has-submenu",
+    "openClass": "is-open",
+    "caretClass": "studio-context-caret",
+    "caret": "▸",
+    "layerSelector": "dialog[open]"
+  },
+  "events": {
+    "$note": "Pointer and key names the menu listens for.",
+    "contextMenu": "contextmenu",
+    "pointerDown": "pointerdown",
+    "pointerMove": "pointermove",
+    "pointerUp": "pointerup",
+    "pointerCancel": "pointercancel",
+    "pointerEnter": "pointerenter",
+    "keyDown": "keydown",
+    "click": "click",
+    "resize": "resize",
+    "scroll": "scroll",
+    "blur": "blur"
+  },
+  "attributes": {
+    "$note": "ARIA attributes and roles the menu sets.",
+    "role": "role",
+    "menu": "menu",
+    "menuItem": "menuitem",
+    "separator": "separator",
+    "popup": "aria-haspopup",
+    "expanded": "aria-expanded",
+    "orientation": "aria-orientation",
+    "vertical": "vertical",
+    "truthy": "true",
+    "falsy": "false"
+  },
+  "keys": {
+    "$note": "KeyboardEvent.key values the menu reacts to.",
+    "escape": "Escape",
+    "down": "ArrowDown",
+    "up": "ArrowUp",
+    "right": "ArrowRight",
+    "left": "ArrowLeft",
+    "home": "Home",
+    "end": "End",
+    "tab": "Tab"
+  },
+  "touch": {
+    "$note": "A press that stays within moveTolerancePx for longPressMs opens the menu. pointerTypes lists the devices that long-press.",
+    "pointerTypes": [
+      "touch",
+      "pen"
+    ],
+    "longPressMs": 500,
+    "moveTolerancePx": 10
+  },
+  "placement": {
+    "$note": "edgeMarginPx keeps a menu off the window edge; submenuGapPx is the overlap between a submenu and its parent.",
+    "edgeMarginPx": 6,
+    "submenuGapPx": -2
+  },
+  "keepNativeModifier": "shiftKey"
+}

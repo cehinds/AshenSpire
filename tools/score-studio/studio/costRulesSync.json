@@ -1,0 +1,10 @@
+{
+  "$note": "Shared scoring file sync constants for costRulesSync.js and scoringFileEvent.js.",
+  "scoringFilePath": "content/source/scoring.json",
+  "savedEvent": "studio:scoring-file-saved",
+  "costsSection": "costs",
+  "ruleKeys": [
+    "enabled",
+    "per"
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "$note": "Words of Score Studio's tool dialogs: rebalance power, batch generate, decks and classes, the card pool form, subclass lists, deck filters and File > Save. One group per module; {tokens} are filled by the code.",
+  "$note": "Score Studio tool dialog text keys, grouped by module.",
   "deckCatalog": {
     "$note": "deckCatalog.js: deck filter names, groups and labels shared by the card and item galleries.",
     "all": "All",
@@ -327,5 +327,20 @@
     "fullBundleName": "Score Studio Full Bundle",
     "exportedFullBundle": "Exported full Studio bundle JSON",
     "decksBundleName": "Score Studio Decks & Lists"
+  },
+  "cardTypeMigration": {
+    "$note": "Tools > Set Card Type by tag modal labels, preview row, and toast.",
+    "heading": "Set Card Type by tag",
+    "intro": "Assign a Card Type to matching cards without losing their tags. Save afterwards to write to the game.",
+    "tagLabel": "Cards with tag",
+    "typeLabel": "Set Card Type to",
+    "keepTagsLabel": "Keep existing tags (recommended)",
+    "skipSpellsLabel": "Skip Spell cards",
+    "summary": "{count} matching card(s) will update:",
+    "summaryEmpty": "No matching cards need updating.",
+    "row": "{name}: {before} → {after}",
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "applied": "Updated Card Type on {count} card(s). Press Save to write to the game."
   }
 }

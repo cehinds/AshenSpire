@@ -1,4 +1,4 @@
-// The Score Studio "Game content" tab: pick a section, edit entries, then Save, Revert or Check.
+// The Score Studio "Game rules" tab: pick a section, edit entries, then Save, Revert or Check.
 // Every word, class name, route and size comes from the JSON files contentConfig.js loads.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { CheckOutput } from './checkOutput.js';
@@ -21,8 +21,14 @@ import { ImpactPanel } from './impactPanel.js';
 import { LatestLoad } from './latestLoad.js';
 import { ShipPanel } from './shipPanel.js';
 import { WhereUsedPanel } from './whereUsedPanel.js';
+import { Splitter } from './splitter.js';
 import { StanceRulesSection } from './stanceRulesSection.js';
+import { CustomTagsSection } from './customTagsSection.js';
 import { WordingSection } from './wordingSection.js';
+import {
+    SCORING_FILE_PATH,
+    SCORING_FILE_SAVED_EVENT,
+} from '../studio/scoringFileEvent.js';
 
 const OPENED_FLAG = 'contentEditorOpened';
 const LISTBOX_ROLE = 'listbox';
@@ -34,10 +40,12 @@ const FOLDER_SEPARATOR = '/';
 // A section's `kind` picks its class; a section without one is a JSON field form.
 const SECTION_KINDS = {
     stanceRules: StanceRulesSection,
+    customTags: CustomTagsSection,
     wording: WordingSection,
 };
 
 let openEditor = null;
+let openingEditor = null;
 
 function loadStylesheet(href)
 {
@@ -91,6 +99,7 @@ class ContentEditor
         this.checkOutput = new CheckOutput(this.ui);
         this.shipPanel = this.CreateShipPanel(config, api);
         this.toolbar.element.append(this.shipPanel.toggle);
+        this.toolbar.AddOverflow([this.shipPanel.toggle]);
         this.impact = new ImpactPanel({
             store: this.store,
             config: config.impact,
@@ -194,7 +203,6 @@ class ContentEditor
             'div',
             { className: this.classes.listPane },
             [
-                this.search,
                 this.panes.newBar,
                 this.panes.list,
             ],
@@ -204,9 +212,15 @@ class ContentEditor
             { className: this.classes.body },
             [
                 listPane,
+                new Splitter(
+                    listPane,
+                    this.ui,
+                    this.config.layout,
+                ).element,
                 this.panes.scroller,
             ],
         );
+        this.toolbar.sectionSelect.after(this.search);
         return El(
             'div',
             { className: this.classes.root },
@@ -405,6 +419,7 @@ class ContentEditor
             this.text.nothingToSave,
             saved,
         ));
+        this.AnnounceScoringSave(saved);
         if (rebuildErrors.length > 0)
         {
             this.SetStatus(rebuildErrors.join(this.text.messageSeparator), true);
@@ -412,6 +427,18 @@ class ContentEditor
         this.ScheduleReload();
         this.shipPanel.Refresh();
         await this.panes.whereUsed.Refresh();
+    }
+
+    // The Weights draft learns the saved cost switches without a reload.
+    AnnounceScoringSave(saved)
+    {
+        if (!saved.includes(SCORING_FILE_PATH))
+        {
+            return;
+        }
+        document.dispatchEvent(new CustomEvent(SCORING_FILE_SAVED_EVENT, {
+            detail: this.store.Root(SCORING_FILE_PATH),
+        }));
     }
 
     Revert()
@@ -454,14 +481,33 @@ class ContentEditor
     }
 }
 
-/** Builds the Game content tab the first time it is shown; a failed open retries next time. */
-export async function OpenContentEditor(panel, drafts = null)
+/** Builds the Game rules tab the first time it is shown; a failed open retries next time. */
+export async function OpenContentEditor(
+    panel,
+    drafts = null,
+    layout = null,
+)
 {
     if (panel.dataset[OPENED_FLAG])
     {
+        await openingEditor;
         return;
     }
     panel.dataset[OPENED_FLAG] = String(true);
+    openingEditor = openEditorFor(
+        panel,
+        drafts,
+        layout,
+    );
+    await openingEditor;
+}
+
+async function openEditorFor(
+    panel,
+    drafts,
+    layout,
+)
+{
     try
     {
         const config = await LoadContentConfig();
@@ -471,6 +517,7 @@ export async function OpenContentEditor(panel, drafts = null)
             path => AskConflictChoice(config.ui, path),
         );
         config.contentApi = listing;
+        config.layout = layout;
         config.sections = await ExpandFileSections(
             config.sections,
             (folder) => listing.ListFolder(folder),
@@ -479,19 +526,37 @@ export async function OpenContentEditor(panel, drafts = null)
         loadStylesheet(new URL(config.ship.stylesheet, config.folderUrl).href);
         panel.replaceChildren();
         const editor = new ContentEditor(panel, config);
-        openEditor = editor;
         await editor.AdoptDrafts(drafts);
         await editor.ShowSection(initialSectionId(config));
+        openEditor = editor;
         editor.shipPanel.Resume();
     }
     catch (error)
     {
+        openEditor = null;
         delete panel.dataset[OPENED_FLAG];
         showOpenError(panel, error);
     }
 }
 
-/** Saves the Game content editor when its panel is showing; false leaves the key to the caller. */
+/** Opens the Game rules editor if needed, then shows one section; false if section is absent. */
+export async function ShowContentSection(panel, sectionId)
+{
+    if (panel && !openingEditor)
+    {
+        await OpenContentEditor(panel);
+    }
+    await openingEditor;
+    const known = openEditor?.config.sections.some(section => section.id === sectionId);
+    if (!known)
+    {
+        return false;
+    }
+    await openEditor.ShowSection(sectionId);
+    return true;
+}
+
+/** Saves the Game rules editor when its panel is showing; false leaves the key to the caller. */
 export function SaveShownContentEditor(panel)
 {
     const shown = panel?.classList.contains(SHOWN_PANEL_CLASS);

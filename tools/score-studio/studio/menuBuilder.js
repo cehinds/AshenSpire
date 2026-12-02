@@ -1,6 +1,7 @@
 // Fills the Studio menu bar from menuCommands.json: commands, moved page buttons, headings, links.
 // Each command names an action here; the action reads its ids from its own table entry.
 import menuTable from './menuCommands.json' with { type: 'json' };
+import { ExportGameContent } from './gameContentExport.js';
 import { state, StudioUi } from './studioState.js';
 import { RefreshDirtyStatus } from './history.js';
 import {
@@ -474,9 +475,10 @@ export function SaveGameFiles()
 {
     const sentTemplates = StudioUi.cardTemplatesUi?.workingCopy();
     const saving = StudioUi.studioSaveUi?.save();
-    return saving?.then(outcome =>
+    return saving?.then(async outcome =>
     {
         markTemplatesSaved(outcome, sentTemplates);
+        await ExportGameContent();
         return outcome;
     });
 }

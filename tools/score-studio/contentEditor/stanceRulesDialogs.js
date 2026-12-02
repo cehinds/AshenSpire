@@ -111,10 +111,14 @@ export class StanceRulesDialogs
             return;
         }
         const chosen = list.filter(entry => ids.includes(entry.id));
-        const sourceSelect = El('select', {}, chosen.map(entry => El('option', {
-            text: entry.name || entry.id,
-            attributes: { value: entry.id },
-        })));
+        const sourceSelect = El(
+            'select',
+            { className: this.classes.select },
+            chosen.map(entry => El('option', {
+                text: entry.name || entry.id,
+                attributes: { value: entry.id },
+            })),
+        );
         const targetBoxes = new Map();
         const targetRows = chosen.map(entry => this.TargetRow(entry, targetBoxes));
         const dialog = this.Open([
@@ -141,10 +145,13 @@ export class StanceRulesDialogs
 
     TargetRow(entry, targetBoxes)
     {
-        const box = El('input', { attributes: { type: CHECKBOX_TYPE } });
+        const box = El('input', {
+            className: this.classes.check,
+            attributes: { type: CHECKBOX_TYPE },
+        });
         box.checked = true;
         targetBoxes.set(entry.id, box);
-        return El('label', { className: this.classes.field }, [
+        return El('label', { className: this.classes.toggle }, [
             box,
             El('span', { text: entry.name || entry.id }),
         ]);
@@ -312,13 +319,20 @@ export class StanceRulesDialogs
         const value = draft[field.path];
         if (field.type === BOOLEAN_FIELD_TYPE)
         {
-            const box = El('input', { attributes: { type: CHECKBOX_TYPE } });
+            const box = El('input', {
+                className: this.classes.check,
+                attributes: { type: CHECKBOX_TYPE },
+            });
             box.checked = Boolean(value ?? field.default);
             readers.push(() =>
             {
                 draft[field.path] = box.checked;
             });
-            return box;
+            return El(
+                'label',
+                { className: this.classes.toggle },
+                [box],
+            );
         }
         if (field.type === SELECT_FIELD_TYPE)
         {
@@ -341,7 +355,7 @@ export class StanceRulesDialogs
             text: words[option] ?? option,
             attributes: { value: option },
         }));
-        const select = El('select', {}, [
+        const select = El('select', { className: this.classes.select }, [
             ...blank,
             ...options,
         ]);
@@ -360,12 +374,15 @@ export class StanceRulesDialogs
         const others = list.filter(other => other.kind !== 'tag' && other.id !== draft.id);
         const boxes = others.map(other =>
         {
-            const box = El('input', { attributes: { type: CHECKBOX_TYPE } });
+            const box = El('input', {
+                className: this.classes.check,
+                attributes: { type: CHECKBOX_TYPE },
+            });
             box.checked = chosen.has(other.id);
             return [
                 other.id,
                 box,
-                El('label', {}, [
+                El('label', { className: this.classes.toggle }, [
                     box,
                     El('span', { text: other.name || other.id }),
                 ]),
@@ -382,6 +399,7 @@ export class StanceRulesDialogs
     {
         const isList = field.type === LIST_FIELD_TYPE;
         const input = El(isList ? 'textarea' : 'input', {
+            className: this.classes.control,
             attributes: isList
                 ? { rows: 2 }
                 : { type: TEXT_TYPE },
@@ -414,7 +432,13 @@ export class StanceRulesDialogs
             .filter(([key]) => !skip.includes(key))
             .map(([key, value]) =>
             {
-                const input = El('input', { attributes: { type: NUMBER_TYPE, step: 'any' } });
+                const input = El('input', {
+                    className: this.classes.control,
+                    attributes: {
+                        type: NUMBER_TYPE,
+                        step: 'any',
+                    },
+                });
                 input.value = value;
                 this.bonusEdits.set(key, input);
                 return this.Field(key, input);

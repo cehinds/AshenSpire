@@ -1,5 +1,5 @@
 {
-  "$note": "Score Studio menu bar table (read by menuBuilder.js, menus.js, and desktop nativeMenu.js). Entries use studioText keys and named actions.",
+  "$note": "Score Studio menu bar entries and actions for menuBuilder.js and menus.js.",
   "menubarId": "studio-menubar",
   "separator": {
     "$note": "The divider between menu groups: its CSS class and ARIA role.",
@@ -31,6 +31,14 @@
           "ui": "projectUi"
         },
         {
+          "kind": "menu",
+          "id": "menu-project-recent",
+          "panelId": "studio-project-recent-menu",
+          "labelKey": "projects.menu.openRecent",
+          "native": false,
+          "entries": []
+        },
+        {
           "kind": "command",
           "id": "menu-studio-save",
           "labelKey": "projects.menu.saveProject",
@@ -44,6 +52,38 @@
           "labelKey": "projects.menu.saveProjectAs",
           "action": "studioUi",
           "method": "OpenSaveAs",
+          "ui": "projectUi"
+        },
+        {
+          "kind": "command",
+          "id": "menu-project-rename",
+          "labelKey": "projects.menu.renameProject",
+          "action": "studioUi",
+          "method": "OpenRename",
+          "ui": "projectUi"
+        },
+        {
+          "kind": "command",
+          "id": "menu-project-delete",
+          "labelKey": "projects.menu.deleteProject",
+          "action": "studioUi",
+          "method": "OpenDelete",
+          "ui": "projectUi"
+        },
+        {
+          "kind": "command",
+          "id": "menu-project-revert",
+          "labelKey": "projects.menu.revertProject",
+          "action": "studioUi",
+          "method": "OpenRevert",
+          "ui": "projectUi"
+        },
+        {
+          "kind": "command",
+          "id": "menu-project-changes",
+          "labelKey": "projects.menu.changesVsGame",
+          "action": "studioUi",
+          "method": "OpenChangesVsGame",
           "ui": "projectUi"
         },
         {
@@ -344,6 +384,63 @@
           "action": "studioUi",
           "ui": "deckFileUi",
           "method": "OpenSaveAs"
+        },
+        {
+          "kind": "separator"
+        },
+        {
+          "kind": "command",
+          "id": "menu-deck-rename",
+          "labelKey": "fileMenu.menu.renameDeck",
+          "action": "studioUi",
+          "ui": "deckFileUi",
+          "method": "OpenRename"
+        },
+        {
+          "kind": "command",
+          "id": "menu-deck-delete",
+          "labelKey": "fileMenu.menu.deleteDeck",
+          "action": "studioUi",
+          "ui": "deckFileUi",
+          "method": "OpenDelete"
+        },
+        {
+          "kind": "separator"
+        },
+        {
+          "kind": "command",
+          "id": "menu-deck-import",
+          "labelKey": "fileMenu.menu.importDeck",
+          "action": "studioUi",
+          "ui": "deckFileUi",
+          "method": "OpenImport"
+        },
+        {
+          "kind": "command",
+          "id": "menu-deck-export",
+          "labelKey": "fileMenu.menu.exportDeck",
+          "action": "studioUi",
+          "ui": "deckFileUi",
+          "method": "ExportDeck"
+        },
+        {
+          "kind": "separator"
+        },
+        {
+          "kind": "command",
+          "id": "menu-deck-stats",
+          "labelKey": "fileMenu.menu.deckStats",
+          "action": "studioUi",
+          "ui": "deckFileUi",
+          "method": "OpenStats"
+        },
+        {
+          "kind": "command",
+          "id": "menu-deck-test",
+          "labelKey": "fileMenu.menu.testDeck",
+          "action": "studioUi",
+          "ui": "deckFileUi",
+          "method": "TestDeck"
         }
       ]
     },
@@ -385,6 +482,14 @@
           "id": "menu-card-templates",
           "labelKey": "menus.toolsMenu.cardTemplates",
           "action": "cardTemplates"
+        },
+        {
+          "kind": "command",
+          "id": "menu-set-card-type-by-tag",
+          "labelKey": "menus.toolsMenu.setCardTypeByTag",
+          "action": "studioUi",
+          "ui": "cardTypeMigrationUi",
+          "method": "open"
         },
         {
           "kind": "move",
