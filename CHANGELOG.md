@@ -32,9 +32,13 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-02
+
+- **Score Studio publishes saved edits as a pull request to dev** ([#3229](https://github.com/cehinds/AshenSpire/pull/3229), `0.7.5.426`). File > Publish previews saved Studio changes grouped by kind, blocks unrelated dirty files, and opens a chore pull request targeting dev.
+
 ## 2026-12-01
 
-- **Score Studio publishes saved edits as a pull request to dev** ([#3229](https://github.com/cehinds/AshenSpire/pull/3229), `0.7.5.424`). File > Publish previews saved Studio changes grouped by kind, blocks unrelated dirty files, and opens a chore pull request targeting dev.
+- **Score Studio Art layers shows and edits procedural card art sprites** ([#3227](https://github.com/cehinds/AshenSpire/pull/3227), `0.7.5.426`). Buff, debuff, status and element cue sprites appear as their own rows in Art layers so you can swap, hide or restack them per card.
 
 ## 2026-11-30
 
