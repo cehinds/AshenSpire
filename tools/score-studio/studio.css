@@ -1603,6 +1603,102 @@ body.studio-body .studio-card-tile.is-art-loading .studio-card-stage {
     animation: none;
   }
 }
+.card-appearances-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.appearances-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.appearances-group-head {
+  margin: 0;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--studio-muted, #9aa4b2);
+}
+
+.appearances-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.appearances-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--studio-border, #39414f);
+  font-size: 0.8rem;
+}
+
+.appearances-chip-remove {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 0.9rem;
+}
+
+.appearances-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.appearances-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.appearances-row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.appearances-special-badge {
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--studio-accent, #c9a227);
+  color: var(--studio-accent, #c9a227);
+}
+
+.appearances-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.appearances-step-count {
+  min-width: 22px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.appearances-pool-add {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.appearances-pool-select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 body.studio-body .studio-quickbar {
   display: inline-flex;
   align-items: center;

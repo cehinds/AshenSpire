@@ -31,6 +31,7 @@ import {
 } from './chargedCosts.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import { RenderCardArtRows } from './cardArtRows.js';
+import { RenderCardAppearances } from './cardAppearances.js';
 import {
     ChipHtml,
     FeatureScoreChips,
@@ -627,6 +628,7 @@ export function RenderInspector()
     renderOverrideFields(def);
     renderFeatureList(def, sc);
     RenderUpgradeRows(def);
+    RenderCardAppearances(def);
     RenderCardArtRows(def);
     RenderUpgradeSection(def);
     RenderCostChips(def, sc);
