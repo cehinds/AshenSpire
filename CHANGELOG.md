@@ -34,8 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-02
 
-- **Score Studio adds configurable per and enabled switches for cost weights** ([#3232](https://github.com/cehinds/AshenSpire/pull/3232), `0.7.5.434`). SP, MP, and ACTION weights support custom per divisors and on/off switches in Game rules > Costs, with ACTION off by default and hidden from Weights when off.
-- **Score Studio publishes saved edits as a pull request to dev** ([#3229](https://github.com/cehinds/AshenSpire/pull/3229), `0.7.5.434`). File > Publish previews saved Studio changes grouped by kind, blocks unrelated dirty files, and opens a chore pull request targeting dev.
+- **Score Studio adds configurable per and enabled switches for cost weights** ([#3232](https://github.com/cehinds/AshenSpire/pull/3232), `0.7.5.436`). SP, MP, and ACTION weights support custom per divisors and on/off switches in Game rules > Costs, with ACTION off by default and hidden from Weights when off.
+- **Score Studio publishes saved edits as a pull request to dev** ([#3229](https://github.com/cehinds/AshenSpire/pull/3229), `0.7.5.436`). File > Publish previews saved Studio changes grouped by kind, blocks unrelated dirty files, and opens a chore pull request targeting dev.
 
 ## 2026-12-01
 
