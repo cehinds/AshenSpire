@@ -105,3 +105,29 @@ test('pack deck and reward saves trigger game-pack rebuild steps', () =>
         ]);
     }
 });
+
+test('encounter, progression, reward and merchant saves rebuild runtime owners', () =>
+{
+    for (const path of [
+        'content/source/wealdEncounters.json',
+        'content/source/marchesEncounters.json',
+        'content/source/reachEncounters.json',
+        'content/source/progressionUnlockRows.json',
+        'content/source/balanceRewards.json',
+        'content/source/balanceShop.json',
+    ])
+    {
+        const ran = [];
+        const result = RebuildAfterSave(root, path, steps =>
+        {
+            ran.push(...steps.map(step => step.label));
+            return { ok: true };
+        });
+        assert.equal(result.error, null, path);
+        assert.deepEqual(ran, [
+            'Build content tables', 'Build enemy level cards', 'Build game packs',
+            'Build combat power table', 'Build level lists', 'Build game summary',
+        ], path);
+    }
+    assert.equal(NeedsRebuild('games/ashenspire/packs/core/shops.json'), true);
+});

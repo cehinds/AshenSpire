@@ -104,7 +104,18 @@
     "stepLabel": "Build content tables",
     "rules": [
       {
-        "pathPattern": "^games/ashenspire/packs/core/(starterDeck|rewards|cards|resourceVariants)\\.json$",
+        "pathPattern": "^content/source/(wealdEncounters|marchesEncounters|reachEncounters|progressionUnlockRows|balanceRewards|balanceShop)\\.json$",
+        "stepLabels": [
+          "Build content tables",
+          "Build enemy level cards",
+          "Build game packs",
+          "Build combat power table",
+          "Build level lists",
+          "Build game summary"
+        ]
+      },
+      {
+        "pathPattern": "^games/ashenspire/packs/core/(starterDeck|rewards|shops|cards|resourceVariants)\\.json$",
         "stepLabels": [
           "Build game packs",
           "Build combat power table",

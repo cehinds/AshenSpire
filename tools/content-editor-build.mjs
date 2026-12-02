@@ -70,14 +70,14 @@ function failedRebuild(error)
 
 function stepLabelsFor(savedPath)
 {
-    if (new RegExp(CONTENT_API.rebuild.pathPattern).test(savedPath))
-    {
-        return [CONTENT_API.rebuild.stepLabel];
-    }
     const rules = CONTENT_API.rebuild.rules || [];
     const matched = rules.find((rule) => new RegExp(rule.pathPattern).test(savedPath));
-    return matched
-        ? matched.stepLabels
+    if (matched)
+    {
+        return matched.stepLabels;
+    }
+    return new RegExp(CONTENT_API.rebuild.pathPattern).test(savedPath)
+        ? [CONTENT_API.rebuild.stepLabel]
         : NO_FILES;
 }
 
