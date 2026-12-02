@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-02
 
-- **Score Studio adds project and deck menu extras** ([#3239](https://github.com/cehinds/AshenSpire/pull/3239), `0.7.5.448`). File gains Open recent, Rename, Delete, Revert and Changes vs game for projects; Deck gains Rename, Delete, Import, Export, Deck stats and Test deck.
+- **Score Studio adds project and deck menu extras** ([#3239](https://github.com/cehinds/AshenSpire/pull/3239), `0.7.5.450`). File gains Open recent, Rename, Delete, Revert and Changes vs game for projects; Deck gains Rename, Delete, Import, Export, Deck stats and Test deck.
 - **Score Studio adds right-click and touch context menus on fields and tiles** ([#3231](https://github.com/cehinds/AshenSpire/pull/3231), `0.7.5.448`). Right-click or long-press fields to edit weights, view option lists, reset defaults, or jump to rules; gallery tiles gain hover actions and a context menu.
 - **Fix feature-preview, Score Studio, and Reaver deck checks** ([#3237](https://github.com/cehinds/AshenSpire/pull/3237), `0.7.5.446`). Updated Reaver deck and pool test assumptions, synced Score Studio window menu and export tree lists, and indexed new Studio tools.
 - **Score Studio hardens cost-weight per math and Game rules section opening** ([#3238](https://github.com/cehinds/AshenSpire/pull/3238), `0.7.5.444`). Fixes the turned-off weights separator key, preserves offline drafts when jumping to Game rules sections, validates positive cost divisors, and respects disabled formula statuses.
