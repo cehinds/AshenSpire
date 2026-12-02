@@ -283,6 +283,7 @@ export const PREDICATES = Object.freeze([
   'eventSourceIsOwner',
   'eventTargetIsOwner',
   'eventStatusIs',
+  'eventOriginIs',
   // Progression gates (plan phase 1a). They read the skill and class ledger
   // phase 4 adds to run state, and answer false until it exists.
   'skillLevelAtLeast',

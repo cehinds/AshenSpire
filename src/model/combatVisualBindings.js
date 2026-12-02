@@ -1,4 +1,6 @@
 import { COMBAT_EFFECT_ART } from '../content/combatEffectArt.js';
+import { EventOriginMatches, EventOriginReferenceExists } from './eventOrigin.js';
+export { EventOriginMatches } from './eventOrigin.js';
 
 export const CombatVisualKinds = Object.freeze(Object.keys(COMBAT_EFFECT_ART));
 export const CombatVisualEvents = Object.freeze({
@@ -11,35 +13,8 @@ export const CombatVisualEvents = Object.freeze({
     relicTriggered: [],
 });
 
-const ORIGIN_REGISTRIES = Object.freeze({
-    card: 'cards',
-    relic: 'relics',
-    status: 'statuses',
-    stance: 'stances',
-});
 const BINDING_KEYS = new Set(['id', 'on', 'origin', 'visuals', 'status']);
 const VISUAL_KEYS = new Set(['kind', 'recipient']);
-
-export function EventOriginMatches(event, origin)
-{
-    if (!origin || typeof origin.id !== 'string')
-    {
-        return false;
-    }
-    if (origin.kind === 'card')
-    {
-        return event.cardId === origin.id;
-    }
-    if (origin.kind === 'move')
-    {
-        return event.moveId === origin.id;
-    }
-    if (origin.kind === 'relic' && event.type === 'relicTriggered')
-    {
-        return event.relicId === origin.id;
-    }
-    return event.triggeredBy?.kind === origin.kind && event.triggeredBy.id === origin.id;
-}
 
 function originExists(origin, bundle)
 {
@@ -47,15 +22,7 @@ function originExists(origin, bundle)
     {
         return false;
     }
-    const registry = ORIGIN_REGISTRIES[origin?.kind];
-    if (registry)
-    {
-        return (bundle[registry] || []).some((entry) => entry.id === origin.id);
-    }
-    return origin?.kind === 'move' && (bundle.enemyMoves || []).some((move) =>
-    {
-        return move.id === origin.id;
-    });
+    return EventOriginReferenceExists(origin, bundle);
 }
 
 function visualProblems(visual, recipients)

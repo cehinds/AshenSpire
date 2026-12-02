@@ -18,6 +18,7 @@ import { FORMULA_OPS, FORMULA_OF, isFormula } from '../formulas.js';
 import { RANGES } from '../combatRanges.js';
 import { STANCE_CHOICE_SELECTORS } from '../cardChoices.js';
 import { describe, isPlainObject } from './shared.js';
+import { EventOriginReferenceExists } from '../eventOrigin.js';
 
 const COMMON_EFFECT_FIELDS = ['op', 'target', 'amount', 'if', 'repeat', 'oncePerTurn', 'mode'];
 
@@ -496,6 +497,7 @@ const PREDICATE_FIELDS = {
     eventSourceIsOwner: [],
     eventTargetIsOwner: [],
     eventStatusIs: ['status'],
+    eventOriginIs: ['kind', 'id'],
     skillLevelAtLeast: ['skill', 'level'],
     classLevelAtLeast: ['level'],
     all: ['preds'],
@@ -620,6 +622,12 @@ export function validatePredicate(pred, path, vctx)
             if (typeof pred.status !== 'string' || !vctx.ids.statuses.has(pred.status))
             {
                 err(`${path}.status`, `Dangling reference: unknown status id '${pred.status}'`);
+            }
+            break;
+        case 'eventOriginIs':
+            if (!EventOriginReferenceExists(pred, vctx.bundle || vctx.ids))
+            {
+                err(`${path}.id`, 'Unknown or unsupported exact event origin reference');
             }
             break;
         case 'chargeAvailable':

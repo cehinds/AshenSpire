@@ -15,6 +15,7 @@ import { RANGES } from '../model/combatRanges.js';
 // Headless: no document/window/localStorage/timers.
 
 import { TRIGGER_EVENTS } from '../model/schemas.js';
+import { EventOriginMatches } from '../model/eventOrigin.js';
 import * as StatusHelpers from '../framework/statusSemantics.js';
 import * as Statuses from './statuses.js';
 import { abilityMetric, recordAbilityEvent, priorAbilityEntity } from './abilityRiders.js';
@@ -496,6 +497,8 @@ export function evalPredicate(ctx, pred, pctx = {}) {
       return !!pctx.event && !!pctx.owner && pctx.event.targetId === pctx.owner.id;
     case 'eventStatusIs':
       return !!pctx.event && pctx.event.status === pred.status;
+    case 'eventOriginIs':
+      return !!pctx.event && EventOriginMatches(pctx.event, pred);
     case 'everyNthCardThisCombat': {
       const meta = pctx.meta || {};
       const ordinal = meta.ordinalThisCombat != null ? meta.ordinalThisCombat : ctx.player.counters.cardsPlayedThisCombat;
