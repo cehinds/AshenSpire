@@ -388,6 +388,12 @@ changing scaling, consuming RNG or introducing trigger gates. A card lifecycle
 visual binding matches that card and lifecycle ID; its effects remain the existing
 ordered list and its unknown card fields and other lifecycle remain untouched.
 
+Visual bindings may name a closed `profileCore` reference to an authored core bundle.
+Unscoped bindings retain their legacy behavior. Base legacy content contains unscoped
+rows; profile projection adds only rows for that profile's exact core reference.
+Validation checks the matching projected registries, including actual Core card IDs.
+Studio's builder edits the default profile's matching rows and preserves other scopes.
+
 ### 3.7 Status model — statuses are content, not code
 
 `src/content/statuses.js` defines every status over a generic model interpreted by `src/engine/statuses.js`; adding a status needs no engine change. Schema:
