@@ -22,11 +22,12 @@
     "dockEditor": "Dock editor"
   },
   "views": {
-    "$note": "The views the customization pane can show.",
+    "$note": "The views the pane can show.",
     "properties": "Properties",
     "design": "Design",
     "weights": "Weights",
     "decks": "Deck lists",
+    "icons": "Card icons",
     "rules": "Game rules",
     "play": "Play"
   },
@@ -36,6 +37,7 @@
     "design": "Shared art layers · rules apply to every matching card",
     "weights": "Global scoring · changes rescore every card",
     "decks": "Deck membership · changes only the chosen deck",
+    "icons": "Card icons · one rail for every card face",
     "rules": "Game rules and settings · every card and fight follows them",
     "play": "Local build · play-test saved game changes live",
     "choose": "Choose a {noun} in the library to edit it."

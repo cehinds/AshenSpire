@@ -117,6 +117,30 @@
     "tools/score-studio/studio/cardGallery.js": {
       "max": 81
     },
+    "tools/score-studio/studio/cardIconsCatalog.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/cardIconsGroups.js": {
+      "max": 35
+    },
+    "tools/score-studio/studio/cardIconsIcons.js": {
+      "max": 55
+    },
+    "tools/score-studio/studio/cardIconsModel.js": {
+      "max": 14
+    },
+    "tools/score-studio/studio/cardIconsParts.js": {
+      "max": 44
+    },
+    "tools/score-studio/studio/cardIconsPreview.js": {
+      "max": 5
+    },
+    "tools/score-studio/studio/cardIconsStore.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/cardIconsView.js": {
+      "max": 48
+    },
     "tools/score-studio/studio/cardInspectorEdits.js": {
       "max": 8
     },

@@ -54,6 +54,8 @@ import {
     RenderItemsGrid,
 } from './itemsGallery.js';
 import { RenderArtTab } from './artTab.js';
+import { CardIconsView } from './cardIconsView.js';
+import cardIconsViewConfig from './cardIconsView.json' with { type: 'json' };
 import {
     EnsurePlayViewLoaded,
     PLAY_HOST_ID,
@@ -119,6 +121,7 @@ const PaneView = Object.freeze({
     design: 'design',
     weights: 'weights',
     decks: 'decks',
+    icons: cardIconsViewConfig.paneViewId,
     rules: 'rules',
 });
 const FieldId = Object.freeze({
@@ -404,6 +407,10 @@ function renderPaneView(view)
         StudioUi.deckListPanelUi?.refresh();
         StudioUi.deckListPanelUi?.rehost();
     }
+    else if (view === PaneView.icons)
+    {
+        StudioUi.cardIconsUi?.Show();
+    }
     else if (view === PLAY_VIEW_ID)
     {
         EnsurePlayViewLoaded();
@@ -412,6 +419,7 @@ function renderPaneView(view)
 
 function initEditorDock()
 {
+    StudioUi.cardIconsUi = new CardIconsView();
     StudioUi.cardEditorDockUi = initCardEditorDock({
         state,
         selectCard: SelectStudioCard,
@@ -433,6 +441,7 @@ function initEditorDock()
             design: document.getElementById(FieldId.artTab),
             weights: document.getElementById(FieldId.weightsTab),
             decks: () => StudioUi.deckListPanelUi?.element,
+            icons: () => StudioUi.cardIconsUi?.element,
             rules: document.getElementById(FieldId.contentTab),
             play: document.getElementById(PLAY_HOST_ID),
         },
