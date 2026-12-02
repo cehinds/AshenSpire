@@ -213,6 +213,9 @@
     "tools/score-studio/studio/designCanvas.js": {
       "max": 0
     },
+    "tools/score-studio/studio/designCardInventory.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/designCatalogStore.js": {
       "max": 8
     },

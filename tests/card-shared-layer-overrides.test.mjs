@@ -82,3 +82,18 @@ test('simple card decorations keep their original place when a local transform i
     assert.ok(html.indexOf('data-art-element') < html.indexOf('data-art-layer="global-shared"'));
     assert.equal((html.match(/data-art-element/g) || []).length, 1);
 });
+import { DesignCardInventory } from '../tools/score-studio/studio/designCardInventory.js';
+
+test('the card inventory reflects unsaved shared-rule additions and removals immediately', () =>
+{
+    const live = { layers: [] };
+    const studio = { balance, get cardArtLayers() { return live; } };
+    const card = structuredClone(resolveGameProfile('core').content.cards.find(row => row.id === 'core.arcaneWard'));
+    const ids = () => DesignCardInventory(card, studio).map(sprite => sprite.id);
+    assert.equal(ids().includes('global-live-ward'), false);
+    live.layers.push({ id: 'live-ward', name: 'Ward ring', assetId: cutout,
+        matchKind: 'status', matchValue: 'ward' });
+    assert.equal(ids().includes('global-live-ward'), true);
+    live.layers.length = 0;
+    assert.equal(ids().includes('global-live-ward'), false);
+});

@@ -182,6 +182,7 @@
       "selected": " is-selected",
       "assetThumb": "asset-thumb",
       "active": "is-active"
-    }
+    },
+    "labelAttribute": "aria-label"
   }
 }

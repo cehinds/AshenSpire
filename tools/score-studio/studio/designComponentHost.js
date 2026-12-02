@@ -37,8 +37,9 @@ export function RenderComponentHost(container, def, services)
     const pane = container.firstElementChild;
     const same = pane?.dataset.designPane === scope && pane.dataset.cardId === def.id;
     const cardVersion = JSON.stringify(def);
+    const rulesVersion = services.rulesVersion();
     if (same && (scope !== 'card' || (pane.cardVersion === cardVersion
-        && pane.balance === services.registries.balance)))
+        && pane.rulesVersion === rulesVersion && pane.balance === services.registries.balance)))
     {
         return true;
     }
@@ -47,6 +48,7 @@ export function RenderComponentHost(container, def, services)
     const body = panelShell(container, scope);
     container.firstElementChild.dataset.cardId = def.id;
     container.firstElementChild.cardVersion = cardVersion;
+    container.firstElementChild.rulesVersion = rulesVersion;
     container.firstElementChild.balance = services.registries.balance;
     BindDesignScope(() =>
     {

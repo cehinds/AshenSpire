@@ -15,20 +15,20 @@ import rowConfig from './cardArtRows.json' with { type: 'json' };
 import { balance } from '../../../src/content/balance.js';
 import { layeredCardArtCatalog } from '../../../src/content/layeredCardArt.generated.js';
 import { CardArtAssetKind, CardArtAssetsOfKind } from '../../../src/content/cardArtAssets.js';
-import { CardArtSpriteInventory, proceduralDefinitionArt } from '../../../src/ui/cardArtComposition.js';
+import { DesignCardInventory } from './designCardInventory.js';
 import {
     CanHideCardArtLayer,
     LayerStackOrder,
 } from '../../../src/ui/cardArtOverrides.js';
 import { cardCutoutUrl } from '../../../src/ui/layeredCardArt.js';
 import { studioRegistries } from './studioCore.js';
+import { faceRegistries } from './cardFaceBuild.js';
 import {
     MutateSelectedCard,
     SelectedCardDef,
 } from './cardEdit.js';
 import { StudioText } from '../studioText.js';
 import { SearchableChoice } from './kit/searchableChoice.js';
-import { EditableCardSprites } from '../../../src/ui/cardArtOverrides.js';
 import { MoveInStack, PinnedStack } from '../../../src/ui/cardDesignGeometry.js';
 import { AddLayer, IsLayerLocked, LayerSelection, RemoveLayers } from './designLayerState.js';
 import { SetCustomizationView } from './views.js';
@@ -69,19 +69,7 @@ let draggedLayer = null;
 
 function defaultSprites(def)
 {
-    const art = proceduralDefinitionArt(
-        {
-            ...def,
-            art: undefined,
-        },
-        { registries: studioRegistries },
-    );
-    if (!art?.componentArt?.sprites && !art?.globalLayers?.length)
-    {
-        return null;
-    }
-    const sprites = CardArtSpriteInventory(art.componentArt, art.globalLayers, art.layers);
-    return EditableCardSprites(sprites, def.art?.layers?.added, studioRegistries);
+    return DesignCardInventory(def, faceRegistries);
 }
 
 function ownLayers(def)

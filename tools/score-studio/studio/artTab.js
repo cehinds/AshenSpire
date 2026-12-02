@@ -546,6 +546,7 @@ function layerCard(
         for (const select of card.querySelectorAll('select[data-l-field]'))
         {
             const label = select.closest('label').firstChild.textContent.trim();
+            select.setAttribute(ruleUi.labelAttribute, label);
             const termsFor = select.dataset.lField === ruleUi.fields.assetId
                 ? id => studioRegistries.balance.cardArt.artLibrary?.[id]?.tags
                 : undefined;
