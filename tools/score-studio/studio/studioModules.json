@@ -244,6 +244,24 @@
       "$note": "The inspector's Add Feature list and search: every effect, status, keyword and tag a card can take. No listeners; cardFeatureEdits wires the list and search."
     },
     {
+      "id": "addFeatureSearch",
+      "path": "./addFeatureSearch.js",
+      "enabled": true,
+      "$note": "Ranks the Add Feature options for a search by name and id (rules in addFeatureSearch.json). No listeners."
+    },
+    {
+      "id": "stanceTags",
+      "path": "./stanceTags.js",
+      "enabled": true,
+      "$note": "The stances a card can take as tags and the Card Types the picker shows, read from the approved stance list. No listeners."
+    },
+    {
+      "id": "gameRulesHost",
+      "path": "./gameRulesHost.js",
+      "enabled": true,
+      "$note": "Opens the Game rules view over the workspace: without the editor server the files it edits live in the workspace draft and the open project. No listeners."
+    },
+    {
       "id": "inspectorScore",
       "path": "./inspectorScore.js",
       "enabled": true,
@@ -600,6 +618,27 @@
       "path": "./studioUis.js",
       "enabled": true,
       "$note": "Starts the tool UIs at boot (File > Save, tools dialogs, subclass lists, card selection, deck lists, the dock, templates) with the studio functions each calls. No Wire(); boot starts them after wiring."
+    },
+    {
+      "id": "playView",
+      "path": "./playView.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Local game build test view and pane: lazy iframe load, reload and desktop/mobile viewport toggle."
+    },
+    {
+      "id": "cardContextMenu",
+      "path": "./cardContextMenu.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Right-click contextual menu on card tiles for single and multi-card actions."
+    },
+    {
+      "id": "quickActions",
+      "path": "./quickActions.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Topbar quick action bar, clickable weight chips and Delete card shortcut."
     },
     {
       "id": "boot",

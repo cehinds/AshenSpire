@@ -78,3 +78,22 @@ node tools/game-config.mjs check
 For runtime changes, use the focused tests in `tests/game-profile-run.test.mjs` and the matching module tests. A passing resolver check proves schema/resolution only, not that every host behavior is covered by browser acceptance.
 
 Core order: base plus AR, outgoing/incoming status modifiers, attacker advantage and defender mitigation, floor, Evade outcome/failure multiplier, then configured defense pools. Current multiplies the existing offensive stance factor by `(1 - defenseMitigation)` before its existing once-per-action rounding and pool resolution. Neither the HUD nor previews apply an extra multiplier.
+
+## The approved stance list
+
+`/triangle/stances` is the one list of stances and stance tags (Counter, Sweep, Prepared).
+Studio (Customize > Game rules > Stance rules) and the game's own Customize screen edit this list.
+The engine keys `include`, `beats`, `neutral`, `icons`, `labels`, `tags`, `tagIcons` and `tagLabels` are derived from it by `StanceListEngineKeys` (`src/model/stanceList.js`) when it is saved.
+`tests/stance-list.test.mjs` checks the shipped list derives the shipped keys.
+
+One entry:
+- `id` (required): the stance id, or for a tag the tag id.
+- `kind` (required): `stance` or `tag`.
+- `enabled`: `false` keeps it listed but out of the game (default `true`).
+- `name`, `icon`: the word and action sigil it shows.
+- `neutral`, `beats`: stance only, the triangle matchups.
+- `maneuver`: tag only, the old maneuver id that gives a card the tag.
+- `bonusKey`: the row of `fixCoreMechanics.json` `stanceBenefits` that holds its bonus numbers.
+- `relatedTags`, `effects`: notes for Studio (card tags that go with it, lines saying what it does).
+
+The fields Studio shows for each setting, with their words, are in `fields.json`.

@@ -43,6 +43,7 @@ import {
 } from './cardJsonDialog.js';
 import { PrepareCardEdit } from './cardEdit.js';
 import { RenderWeights } from './weightsPanel.js';
+import { OpenGameRules } from './gameRulesHost.js';
 import {
     PrepareRebalanceCommit,
     RenderRebalancePreview,
@@ -55,6 +56,11 @@ import {
 import { RenderArtTab } from './artTab.js';
 import { CardIconsView } from './cardIconsView.js';
 import cardIconsViewConfig from './cardIconsView.json' with { type: 'json' };
+import {
+    EnsurePlayViewLoaded,
+    PLAY_HOST_ID,
+    PLAY_VIEW_ID,
+} from './playView.js';
 import { MatchingCustomLayers } from './artLayers.js';
 import { RefreshCommandStates } from './menus.js';
 import { IsTextEntry } from './shortcuts.js';
@@ -116,12 +122,14 @@ const PaneView = Object.freeze({
     weights: 'weights',
     decks: 'decks',
     icons: cardIconsViewConfig.paneViewId,
+    rules: 'rules',
 });
 const FieldId = Object.freeze({
     cardName: 'edit-name',
     itemName: 'item-edit-name',
     artTab: 'tab-art',
     weightsTab: 'tab-weights',
+    contentTab: 'tab-content',
     openDecks: 'btn-open-decks',
     itemDecks: 'btn-custom-decks-items',
 });
@@ -390,6 +398,10 @@ function renderPaneView(view)
     {
         RenderWeights();
     }
+    else if (view === PaneView.rules)
+    {
+        OpenGameRules();
+    }
     else if (view === PaneView.decks)
     {
         StudioUi.deckListPanelUi?.refresh();
@@ -398,6 +410,10 @@ function renderPaneView(view)
     else if (view === PaneView.icons)
     {
         StudioUi.cardIconsUi?.Show();
+    }
+    else if (view === PLAY_VIEW_ID)
+    {
+        EnsurePlayViewLoaded();
     }
 }
 
@@ -426,6 +442,8 @@ function initEditorDock()
             weights: document.getElementById(FieldId.weightsTab),
             decks: () => StudioUi.deckListPanelUi?.element,
             icons: () => StudioUi.cardIconsUi?.element,
+            rules: document.getElementById(FieldId.contentTab),
+            play: document.getElementById(PLAY_HOST_ID),
         },
         renderContextFields: RenderContextFields,
         isHiddenByFilters: IsHiddenByFilters,

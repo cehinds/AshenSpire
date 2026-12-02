@@ -10,6 +10,15 @@
     "strings": "/__content/strings",
     "usage": "/__content/usage"
   },
+  "offline": {
+    "$note": "The web Studio has no editor server: probeFolder is listed once to tell, and the messages are what its plain-fetch files say.",
+    "probeFolder": "content/source",
+    "messages": {
+      "notPublished": "{path} is not on this site ({status}).",
+      "notJson": "Not valid JSON, nothing saved: {error}",
+      "needsServer": "Needs the local editor server (npm run play)."
+    }
+  },
   "maxBodyBytes": 8388608,
   "listExtension": ".json",
   "hiddenPrefix": "_",
@@ -90,9 +99,20 @@
     }
   },
   "rebuild": {
-    "$note": "After a save of a path matching pathPattern, the server runs the owner build step with this label and lists the generated files it changed. The rebuild runs synchronously on the local server.",
+    "$note": "After a save of a path matching pathPattern or one of rules, the server runs the named owner build steps and lists the generated files they changed.",
     "pathPattern": "^content/source/balance[^/]*\\.json$",
     "stepLabel": "Build content tables",
+    "rules": [
+      {
+        "pathPattern": "^games/ashenspire/packs/core/(starterDeck|rewards|cards|resourceVariants)\\.json$",
+        "stepLabels": [
+          "Build game packs",
+          "Build combat power table",
+          "Build level lists",
+          "Build game summary"
+        ]
+      }
+    ],
     "generatedFolder": "src/content/generated",
     "hash": "sha256"
   }

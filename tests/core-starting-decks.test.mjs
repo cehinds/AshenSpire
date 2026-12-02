@@ -143,12 +143,23 @@ test('the genuine pre-registry starter art keeps its original save rank through 
 
 test('legacy unlimited rules offer only collected definitions of the matching training kind', async () => {
   const { unlimitedCardIds } = await import('../src/model/deckRules.js');
+  const rules = legacyReg.gameProfile.modules['deck-training']?.unlimited || [];
+  const pools = legacyReg.gameProfile.content.cardPools || {};
+  const poolIds = names => new Set((names || []).flatMap(name => [
+    ...Object.values(pools[name]?.byTag || {}),
+    ...Object.values(pools[name]?.byClass || {}).flatMap(row => Object.values(row)),
+  ]));
   for (const classId of Object.keys(starterSource.classDecks)) {
     const run = startLegacy(classId);
     const character = legacyReg.gameProfile.content.characters.find(row => row.id === classId);
     const kind = character.tags.includes('training.basic') ? 'Basic' : character.tags.includes('training.graduate') ? 'Cantrip' : null;
+    const matched = rules.filter(rule => !rule.requiresTag || character.tags.includes(rule.requiresTag));
+    const matchesRule = (card, rule) => poolIds(rule.pools).has(card.id)
+      || ((!rule.cards?.rarity || rule.cards.rarity.includes(card.rarity))
+        && (!rule.cards?.tagsAny || rule.cards.tagsAny.some(tag => (card.tags || []).includes(tag)))
+        && (!rule.cards?.tagsAll || rule.cards.tagsAll.every(tag => (card.tags || []).includes(tag))));
     const expected = legacyReg.gameProfile.content.cards.filter(card => run.collectedCardIds.includes(card.id) && basicCardKind(run, card) === kind
-      && (!card.class || card.class === 'colorless' || card.class === classId) && ['starter', 'common'].includes(card.rarity)).map(card => card.id);
+      && (!card.class || card.class === 'colorless' || card.class === classId) && matched.some(rule => matchesRule(card, rule))).map(card => card.id);
     assert.deepEqual(unlimitedCardIds(run), expected);
   }
 });

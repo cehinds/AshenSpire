@@ -3,9 +3,12 @@
 import rowConfig from './cardArtRows.json' with { type: 'json' };
 import { balance } from '../../../src/content/balance.js';
 import { layeredCardArtCatalog } from '../../../src/content/layeredCardArt.generated.js';
-import { CardArtAssetsOfKind } from '../../../src/content/cardArtAssets.js';
+import { CardArtAssetKind, CardArtAssetsOfKind } from '../../../src/content/cardArtAssets.js';
 import { proceduralDefinitionArt } from '../../../src/ui/cardArtComposition.js';
-import { LayerStackOrder } from '../../../src/ui/cardArtOverrides.js';
+import {
+    CanHideCardArtLayer,
+    LayerStackOrder,
+} from '../../../src/ui/cardArtOverrides.js';
 import { cardCutoutUrl } from '../../../src/ui/layeredCardArt.js';
 import { studioRegistries } from './studioCore.js';
 import {
@@ -59,11 +62,6 @@ function defaultSprites(def)
     return art?.componentArt?.sprites || null;
 }
 
-function layerIds()
-{
-    return Object.keys(balance.cardArt.layers);
-}
-
 function ownLayers(def)
 {
     return def.art?.layers || {};
@@ -72,11 +70,7 @@ function ownLayers(def)
 // Top of the stack first, as the rows read; the background is fixed at the bottom.
 function rowLayerIds(def, sprites)
 {
-    const stack = LayerStackOrder(
-        sprites,
-        ownLayers(def).order,
-        layerIds(),
-    );
+    const stack = LayerStackOrder(sprites, ownLayers(def).order);
     const ids = [...stack].reverse();
     return sprites.some((sprite) => sprite.id === BACKGROUND_LAYER)
         ? [
@@ -186,7 +180,6 @@ function currentOrder()
         ? LayerStackOrder(
             sprites,
             ownLayers(def).order,
-            layerIds(),
         )
         : null;
 }
@@ -226,9 +219,27 @@ function dropLayer(draggedId, targetId)
     setOrder(order);
 }
 
-function layerLabel(layerId)
+function proceduralRule(layerId)
 {
-    return StudioText(rowConfig.text.layerName + layerId);
+    return (rowConfig.proceduralLabelRules || []).find((entry) =>
+    {
+        const hasPrefix = !entry.prefix || layerId.startsWith(entry.prefix);
+        const hasSuffix = !entry.suffix || layerId.endsWith(entry.suffix);
+        return hasPrefix && hasSuffix;
+    }) || null;
+}
+
+// A configured layer has its own words; a procedural sprite uses its studioText map or sprite label.
+function layerLabel(layerId, sprite = null)
+{
+    if (Object.hasOwn(balance.cardArt.layers, layerId))
+    {
+        return StudioText(rowConfig.text.layerName + layerId);
+    }
+    const key = proceduralRule(layerId)?.textKey;
+    return key
+        ? StudioText(key)
+        : sprite?.label || layerId;
 }
 
 function assetOption(assetId, selected)
@@ -241,17 +252,19 @@ function assetOption(assetId, selected)
     return option;
 }
 
-function assetSelect(layerId, effectiveAsset, ownAsset)
+function assetSelect(layerId, sprite, effectiveAsset, ownAsset)
 {
     const select = document.createElement(Tag.select);
     select.className = Cls.asset;
-    select.setAttribute(Text.ariaLabel, layerLabel(layerId));
+    select.setAttribute(Text.ariaLabel, layerLabel(layerId, sprite));
     const defaultOption = document.createElement(Tag.option);
     defaultOption.value = rowConfig.noText;
     defaultOption.textContent = StudioText(rowConfig.text.defaultOption);
     defaultOption.selected = !ownAsset;
     select.append(defaultOption);
-    const kind = balance.cardArt.layers[layerId]?.assetKind;
+    const kind = balance.cardArt.layers[layerId]?.assetKind
+        ?? proceduralRule(layerId)?.assetKind
+        ?? CardArtAssetKind(effectiveAsset);
     const choices = new Set([
         ...CardArtAssetsOfKind(kind),
         effectiveAsset,
@@ -296,7 +309,7 @@ function visibilityToggle(layerId, shown)
     box.type = Tag.checkbox;
     box.className = Cls.visible;
     box.checked = shown;
-    const locked = balance.cardArt.layers[layerId]?.canHide === false;
+    const locked = !CanHideCardArtLayer(layerId, studioRegistries);
     box.disabled = locked;
     box.title = StudioText(locked
         ? rowConfig.text.lockedTip
@@ -361,13 +374,13 @@ function layerRow(layerId, sprite, def)
     const effective = own.assets?.[layerId] || sprite.assetId;
     const label = document.createElement(Tag.label);
     label.className = Cls.label;
-    label.textContent = layerLabel(layerId);
+    label.textContent = layerLabel(layerId, sprite);
     const shown = !(own.hidden || []).includes(layerId);
     row.append(
         gripButton(layerId),
         thumbnail(effective, sprite),
         label,
-        assetSelect(layerId, effective, own.assets?.[layerId]),
+        assetSelect(layerId, sprite, effective, own.assets?.[layerId]),
         visibilityToggle(layerId, shown),
     );
     wireDrag(row, layerId);

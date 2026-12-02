@@ -1,13 +1,10 @@
-// Base field renderer: Control(field, value, context); ContentSection.FieldContext builds context
-// (onChange, refresh, listId, options, items, path, problems, slots, kit, entryValue).
-import { Button, El } from './dom.js';
+import { Button, CreateElement } from './dom.js';
 
 export const NUMBER_TYPE = 'number';
 export const TEXT_TYPE = 'text';
 export const ARIA_LABEL = 'aria-label';
 const NEWLINE = '\n';
 
-/** The parts every renderer shares: config, a datalist hookup, rows with add and remove. */
 export class FieldRenderer
 {
     constructor(ui, registry)
@@ -37,30 +34,71 @@ export class FieldRenderer
         };
     }
 
-    /** Applies a structural edit (add, remove, rename), reports it, and redraws the form. */
-    Change(context, current, edit)
+    Change(
+        context,
+        current,
+        edit,
+    )
     {
         edit();
         context.onChange(current);
         context.refresh();
     }
 
-    RowList(rows, onAdd)
+    RowList(
+        rows,
+        onAdd,
+        extraActions = [],
+    )
     {
-        const addButton = Button(this.ui.text.add, this.classes.add, onAdd);
-        return El('div', { className: this.classes.rows }, [
-            ...rows,
-            addButton,
-        ]);
+        const addButton = Button(
+            this.ui.text.add,
+            this.classes.add,
+            onAdd,
+        );
+        const footer = extraActions.length
+            ? CreateElement(
+                'div',
+                { className: this.classes.rowActions },
+                [
+                    addButton,
+                    ...extraActions,
+                ],
+            )
+            : addButton;
+        return CreateElement(
+            'div',
+            { className: this.classes.rows },
+            [
+                ...rows,
+                footer,
+            ],
+        );
     }
 
-    Row(children, onRemove, title = '')
+    Row(
+        children,
+        onRemove,
+        title = '',
+    )
     {
         const { remove, removeTitle } = this.ui.text;
-        const removeButton = Button(remove, this.classes.remove, onRemove, removeTitle);
-        return El('div', { className: this.classes.row, title }, [
-            ...children,
-            removeButton,
-        ]);
+        const removeButton = Button(
+            remove,
+            this.classes.remove,
+            onRemove,
+            removeTitle,
+        );
+        return CreateElement(
+            'div',
+            {
+                className: this.classes.row,
+                title,
+            },
+            [
+                ...children,
+                removeButton,
+            ],
+        );
     }
 }

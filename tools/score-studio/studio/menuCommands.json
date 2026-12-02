@@ -477,6 +477,13 @@
               "labelKey": "menus.testMenu.openSimulator"
             },
             {
+              "kind": "command",
+              "id": "menu-test-play-local",
+              "labelKey": "menus.testMenu.playLocal",
+              "action": "showTab",
+              "tab": "play"
+            },
+            {
               "kind": "move",
               "id": "btn-send-sandbox",
               "labelKey": "menus.testMenu.testSelected"
@@ -572,6 +579,13 @@
         },
         {
           "kind": "command",
+          "id": "menu-window-play",
+          "labelKey": "menus.tabs.playLong",
+          "action": "showTab",
+          "tab": "play"
+        },
+        {
+          "kind": "command",
           "id": "menu-window-content",
           "labelKey": "menus.windowMenu.gameRules",
           "action": "viewOrTab",
@@ -616,6 +630,13 @@
           "labelKey": "editorDock.views.icons",
           "action": "customizationView",
           "view": "icons"
+        },
+        {
+          "kind": "command",
+          "id": "menu-window-play-view",
+          "labelKey": "editorDock.views.play",
+          "action": "customizationView",
+          "view": "play"
         },
         {
           "kind": "group",

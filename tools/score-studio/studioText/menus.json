@@ -35,7 +35,25 @@
     "effectsShort": "Effects",
     "sandboxLong": "Combat Sandbox",
     "sandboxShort": "Sandbox",
+    "playLong": "Play Local Build",
+    "playShort": "Play",
     "content": "Game content"
+  },
+  "quickBar": {
+    "$note": "One-click quick action bar in the Studio topbar.",
+    "label": "Quick actions",
+    "undo": "↶",
+    "undoTip": "Undo (Ctrl+Z)",
+    "redo": "↷",
+    "redoTip": "Redo (Ctrl+Y)",
+    "newCard": "+ New",
+    "newCardTip": "Create a new card",
+    "save": "Save",
+    "saveTip": "Save project / files (Ctrl+S)",
+    "play": "▶ Play",
+    "playTip": "Test local game build in the Play pane",
+    "content": "Rules",
+    "contentTip": "Open Game content rules editor"
   },
   "actions": {
     "$note": "Undo, Redo, Export and the More button beside them.",
@@ -139,6 +157,7 @@
   "testMenu": {
     "$note": "Test menu commands for the combat simulator and Effects timing.",
     "openSimulator": "Open combat simulator",
+    "playLocal": "Play local build",
     "testSelected": "Test selected card in simulator",
     "applyScoring": "Apply current scoring to simulator",
     "simulationControls": "Simulation controls",
