@@ -59,3 +59,29 @@ Outstanding acceptance includes final Library drag/drop, component create/save/r
 shared-rule matching and overrides, portable scenarios, narrow layout, top toast failure
 reasons, and the gameplay/visual trigger builder. Do not treat unit tests or the isolated
 rebuild report as substitutes for these GUI flows. See the workbench and scoped handoffs.
+
+## Subsequent verified workflows
+
+The following supersedes the outstanding items only where explicitly verified below.
+These checks used the same Chrome audit tab and 1463 × 780 CSS viewport.
+
+| Workflow | Actual interactions and outcome |
+| --- | --- |
+| Library trim drop | One drag from the Runesilver thumbnail to the card applied the trim and reported success after the pointer-path repair. Undo restored the assignment. |
+| Library artwork drop | From This card: filter/select Library, filter/select Art preset (Health selected), drag onto the card, filter/select This card. Three selection clicks, three filter entries, one drag. Health appeared as layer 0 and as three rendered parts. Earlier attempts stored the layer but showed stale UI after Undo; `c74679b835` repaired the stale selected-card closure. |
+| Numeric and pointer rotation | Enter 35 degrees, then drag the on-card rotation handle. The resulting transform was 85.4239 degrees in both preview and gallery. One numeric edit and one drag. |
+| Reserved layer slot | Lock Health at 0, drag Object from 3 to 1, then drag Object over 0. One click and two drags. Health remained locked at 0; Object remained at 1 after the blocked move. |
+| Layer persistence and cleanup | Contextual card Save, browser reload. Health, its rotation, order and lock all survived. Properties > Reset to default layers > contextual Save removed the temporary art. Source and generated game diffs were empty afterward; authored face wording remained. |
+| Scenario persistence | Configure QA Ward portable with Starseer, Save scenario, export, Launch. Real combat reported Starseer against Wandering Soldier with Arcane Ward injected. Reload retained the scenario name/class/seed. Explicit Save project cleared project dirty state. Export reported success, but the browser download event timed out and the file was not independently recovered: portable file roundtrip remains unverified. |
+| Reference max | Rules > HUD bars showed HP, Mana and Stamina in a three-column grid, labels above fields, descriptive hover help and no repeated raw property key. |
+| Trigger persistence | In Triggers, filter/select status Retreat, check Once per combat, add a Visual, filter/select ward, Save reaction. Five clicks and two filter entries from the open pane. Canonical Reload reset selection to New; selecting the saved reaction showed Once, Gain Block 1 and ward intact. Delete reaction rebuilt successfully and restored all canonical/generated sources with no remaining diff. Retaining selection and accurate deletion feedback were sent for correction. |
+
+Evidence: `15-reference-grid.jpg`, `16-art-drop-rotation.jpg`,
+`17-locked-layer-stack.jpg`, `18-trigger-gameplay-visual.jpg` under the audit capture
+directory. The captures demonstrate intermediate desktop workflows, not complete
+responsive acceptance. The test reaction was temporary and was removed through Studio.
+
+The primary contextual Save initially stayed disabled after a card edit even when the
+card's local Save enabled. The correction in `56e7f54d65` refreshes it through the existing
+dirty-status path; a fresh browser check remains necessary. The project fallback readiness
+and final Project saved feedback were also corrected following the scenario check.
