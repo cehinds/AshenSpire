@@ -1,0 +1,41 @@
+{
+  "$note": "Synthetic cards for tests/card-type-migration.test.mjs.",
+  "smashTag": "maneuver:smash",
+  "attackType": "attack",
+  "cards": [
+    {
+      "id": "test.heavyBlow",
+      "name": "Heavy Blow",
+      "type": "attack",
+      "tags": [
+        "camp:physical",
+        "maneuver:smash",
+        "classification.attack"
+      ]
+    },
+    {
+      "id": "test.arcaneSmash",
+      "name": "Arcane Smash",
+      "type": "attack",
+      "tags": [
+        "camp:spell",
+        "maneuver:smash",
+        "classification.attack"
+      ]
+    },
+    {
+      "id": "test.plainStrike",
+      "name": "Plain Strike",
+      "type": "attack",
+      "tags": [
+        "camp:physical",
+        "maneuver:attack",
+        "classification.attack"
+      ]
+    }
+  ],
+  "footers": {
+    "smash": "Smash",
+    "attack": "Attack"
+  }
+}

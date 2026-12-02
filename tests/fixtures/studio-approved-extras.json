@@ -1,0 +1,62 @@
+{
+  "$note": "Synthetic project and deck fixtures for tests/score-studio-approved-extras.test.mjs.",
+  "tempPrefix": "studio-approved-extras-",
+  "cards": [
+    {
+      "id": "test.alphaCard",
+      "name": "Alpha Card",
+      "type": "attack",
+      "cardType": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "cp": 12
+    },
+    {
+      "id": "test.betaCard",
+      "name": "Beta Card",
+      "type": "skill",
+      "cardType": "skill",
+      "rarity": "rare",
+      "cost": 2,
+      "cp": 18
+    }
+  ],
+  "bundledCard": {
+    "id": "test.gammaCard",
+    "name": "Gamma Card",
+    "type": "skill",
+    "cardType": "skill",
+    "rarity": "uncommon",
+    "cost": 0,
+    "cp": 9
+  },
+  "deck": {
+    "id": "deck_one",
+    "name": "Alpha List",
+    "cardIds": [
+      "test.alphaCard",
+      "test.betaCard"
+    ],
+    "copies": {
+      "test.alphaCard": 2
+    },
+    "itemKeys": [],
+    "notes": ""
+  },
+  "shippedDecks": [
+    {
+      "id": "deck_one",
+      "name": "Alpha List",
+      "cardIds": [
+        "test.alphaCard"
+      ],
+      "itemKeys": []
+    },
+    {
+      "id": "deck_removed",
+      "name": "Old List",
+      "cardIds": [],
+      "itemKeys": []
+    }
+  ]
+}

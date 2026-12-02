@@ -222,10 +222,11 @@ const Actions = Object.freeze({
 /** Save as, from the Ctrl+Shift+S chord: asks a name, then saves the copy as a new card. */
 export function SaveSelectedCardAs()
 {
-    runAction('saveAs', {});
+    RunPaneAction('saveAs', {});
 }
 
-function runAction(action, args)
+/** Runs one strip action on the active card; the tile menu shares it. */
+export function RunPaneAction(action, args)
 {
     const card = SelectedCardDef();
     if (!card || !Actions[action])
@@ -251,7 +252,7 @@ export function MountSaveMenu(host)
         strip: host,
         table: menuTable,
         getFacts: LivePaneFacts,
-        run: runAction,
+        run: RunPaneAction,
     }).render();
 }
 
@@ -268,7 +269,7 @@ export function CreatePaneActions()
                 strip,
                 table: paneTable,
                 getFacts: LivePaneFacts,
-                run: runAction,
+                run: RunPaneAction,
             }));
         }
         strips.get(strip).render();

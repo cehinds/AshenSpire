@@ -1,0 +1,29 @@
+{
+  "$note": "Gallery tile hover action column config read by cardTileHover.js.",
+  "tileSelector": ".studio-card-tile[data-card-id]",
+  "idAttribute": "data-card-id",
+  "columnClass": "studio-tile-actions",
+  "buttonClass": "s-btn s-btn-sm studio-tile-action",
+  "buttons": [
+    {
+      "id": "edit",
+      "glyph": "✎",
+      "action": "edit",
+      "titleKey": "contextMenu.hover.edit"
+    },
+    {
+      "id": "duplicate",
+      "glyph": "⧉",
+      "action": "duplicate",
+      "titleKey": "contextMenu.hover.duplicate"
+    },
+    {
+      "id": "delete",
+      "glyph": "✕",
+      "action": "delete",
+      "titleKey": "contextMenu.hover.delete",
+      "offTitleKey": "contextMenu.tile.deleteOff",
+      "enabledFact": "canDelete"
+    }
+  ]
+}

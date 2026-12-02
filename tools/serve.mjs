@@ -62,6 +62,7 @@ import {
   saveStudioSubclassCatalog,
 } from './score-studio-save.mjs';
 import {
+  DeleteStudioProject,
   ListStudioProjects,
   ReadStudioProject,
   SaveStudioProject,
@@ -642,6 +643,25 @@ export function serve({
           return;
         }
         if (!editorWrite) { reply(403, { ok: false, error: 'Score Studio repo writes require --editor-write (launch via `npm run studio`).' }); return; }
+        if (urlPath === ProjectEndpoint && req.method === 'DELETE')
+        {
+          if (req.headers.origin !== `http://${host}`)
+          {
+            reply(403, { ok: false, error: 'Delete must come from the local Score Studio.' });
+            return;
+          }
+          try
+          {
+            const query = new URL(req.url, `http://${host}`).searchParams;
+            const requested = query.get(ProjectIdQueryKey);
+            reply(httpOk, { ok: true, ...DeleteStudioProject(rootResolved, requested) });
+          }
+          catch (error)
+          {
+            reply(error.statusCode || httpBadRequest, { ok: false, error: error.message });
+          }
+          return;
+        }
         if (req.method !== 'POST' || req.headers.origin !== `http://${host}` || !String(req.headers['content-type']).startsWith('application/json')) {
           reply(403, { ok: false, error: 'Save must come from the local Score Studio.' }); return;
         }

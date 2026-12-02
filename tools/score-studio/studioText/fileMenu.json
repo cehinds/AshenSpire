@@ -6,6 +6,12 @@
     "openDeck": "Open deck…",
     "saveDeck": "Save deck",
     "saveDeckAs": "Save deck as…",
+    "renameDeck": "Rename deck…",
+    "deleteDeck": "Delete deck…",
+    "importDeck": "Import deck…",
+    "exportDeck": "Export deck",
+    "deckStats": "Deck stats…",
+    "testDeck": "Test deck",
     "importExport": "Import / export…",
     "publish": "Publish…",
     "projectGroup": "Project",
@@ -46,8 +52,36 @@
     "noDeck": "Open a deck first."
   },
   "toast": {
-    "$note": "Toasts after a deck is created from the File menu.",
-    "created": "Created deck {name}."
+    "$note": "Toasts after a deck action from the Deck menu.",
+    "created": "Created deck {name}.",
+    "renamed": "Renamed deck to {name}.",
+    "imported": "Imported deck {name}.",
+    "importFailed": "Could not import deck: {message}",
+    "cannotDeleteBuiltIn": "Built-in decks cannot be deleted."
+  },
+  "renameDeckDialog": {
+    "$note": "Deck > Rename deck… modal copy.",
+    "heading": "Rename deck",
+    "save": "Rename"
+  },
+  "deckStatsDialog": {
+    "$note": "Deck > Deck stats… modal copy.",
+    "heading": "Deck stats — {name}",
+    "summary": "{total} cards ({unique} unique) · Avg CP {avgCp}",
+    "costCurve": "Cost curve",
+    "types": "Card types",
+    "rarities": "Rarities",
+    "warnings": "Rule warnings",
+    "noWarnings": "No rule warnings.",
+    "empty": "None",
+    "close": "Close",
+    "costBucket": "{cost} SP: {count}",
+    "countItem": "{label}: {count}"
+  },
+  "deckImportError": {
+    "$note": "Validation messages when importing a deck JSON file.",
+    "badJson": "The file is not valid JSON.",
+    "missingDeck": "No deck entry found in the file."
   },
   "importExport": {
     "$note": "The Import / export dialog: one row per config, with its existing actions.",

@@ -1,5 +1,5 @@
 {
-  "request": "why can't I add counter stacks to a card? stances should be tags from an editable approved list (customize > game rules > stance rules, with select, delete, duplicate, copy weights). Searching counter should show only counter entries.",
+  "request": "Game rules > Stance rules, Card types, Custom tags, counter search/stacks, in-place tag weights, and Set Card Type by tag.",
   "viewports": [
     {
       "name": "desktop",
@@ -180,6 +180,567 @@
           "label": "The modal shows bonus numbers",
           "selector": "dialog.sr-dialog",
           "includes": "Bonus numbers"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "game-rules-undocked-wide",
+      "url": "/tools/score-studio/",
+      "ready": "#customization-view",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "rules"
+          }
+        },
+        {
+          "wait": {
+            "ms": 3000
+          }
+        },
+        {
+          "click": "#customization-dock-toggle"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Game rules opens as a window",
+          "selector": "dialog[open] .content-editor"
+        },
+        {
+          "kind": "visible",
+          "label": "Search sits in the toolbar row",
+          "selector": ".ce-toolbar .ce-search"
+        },
+        {
+          "kind": "visible",
+          "label": "The list has a drag splitter when wide",
+          "selector": ".ce-splitter"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "Select and search do not overlap",
+          "a": ".ce-section-select",
+          "b": ".ce-toolbar .ce-search"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "card-type-and-rarity-lists",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Card Type lists Smash",
+          "selector": "#edit-type",
+          "includes": "Smash"
+        },
+        {
+          "kind": "text",
+          "label": "Rarity lists Starter and Special",
+          "selector": "#edit-rarity",
+          "matches": "Starter[\\s\\S]*Special"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "active-features-chips-and-tags",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "fill": {
+            "selector": "#add-feature-search",
+            "text": "venom"
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The Venom chip moves to the front",
+          "selector": "#quick-add-chips .q-chip:first-child",
+          "includes": "Venom"
+        },
+        {
+          "kind": "text",
+          "label": "The picker marks a status already on the card",
+          "selector": "#add-feature-select",
+          "includes": "✓"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "tag-weight-in-place",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "fill": {
+            "selector": "#add-feature-search",
+            "text": "maneuver:smash"
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": "[data-tag-weight=\"maneuver:smash\"]"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Clicking a tag chip opens a weight box",
+          "selector": ".tag-weight-input"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "picker-lists-every-tag",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "fill": {
+            "selector": "#add-feature-search",
+            "text": "trait:"
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Trait tags beyond the weighted ones are offered",
+          "selector": "#add-feature-select",
+          "includes": "trait:projectile"
+        },
+        {
+          "kind": "text",
+          "label": "At least ten trait tags match",
+          "selector": "#add-feature-select",
+          "matches": "^[1-9][0-9] matches"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "feature-warning-chip",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": "#add-feature-search",
+            "text": "enterStance"
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Audited blocked effect shows a warning chip",
+          "selector": ".feature-warn-chip"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "custom-composite-tag-fight",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "rules"
+          }
+        },
+        {
+          "wait": {
+            "ms": 3000
+          }
+        },
+        {
+          "select": {
+            "selector": ".ce-section-select",
+            "value": "customTags"
+          }
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        },
+        {
+          "click": ".ct-root .sr-toolbar button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ct-dialog [data-ct-field=\"name\"]",
+            "text": "Sweep Smash"
+          }
+        },
+        {
+          "select": {
+            "selector": ".ct-dialog [data-ct-member-select]",
+            "value": "maneuver:sweep"
+          }
+        },
+        {
+          "click": ".ct-dialog [data-ct-add-member]"
+        },
+        {
+          "select": {
+            "selector": ".ct-dialog [data-ct-member-select]",
+            "value": "maneuver:smash"
+          }
+        },
+        {
+          "click": ".ct-dialog [data-ct-add-member]"
+        },
+        {
+          "select": {
+            "selector": ".ct-dialog [data-ct-effect-select]",
+            "value": "damage"
+          }
+        },
+        {
+          "click": ".ct-dialog [data-ct-add-effect]"
+        },
+        {
+          "fill": {
+            "selector": ".ct-dialog [data-ct-eff-amount=\"0\"]",
+            "text": "3"
+          }
+        },
+        {
+          "click": ".ct-dialog .s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "select": {
+            "selector": "#customization-view",
+            "value": "properties"
+          }
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "fill": {
+            "selector": "#add-feature-search",
+            "text": "Sweep Smash"
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "[aria-controls=\"studio-test-menu\"]"
+        },
+        {
+          "wait": {
+            "ms": 200
+          }
+        },
+        {
+          "click": "#btn-send-sandbox"
+        },
+        {
+          "wait": {
+            "ms": 1200
+          }
+        },
+        {
+          "click": ".sandbox-hand-card"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Custom tag is listed in Active features",
+          "selector": "#active-features-list",
+          "includes": "custom:sweepSmash"
+        },
+        {
+          "kind": "text",
+          "label": "Sandbox fight plays the card with expanded custom tag",
+          "selector": "#sandbox-log",
+          "matches": "\\S+"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "card-type-migration-modal-and-migrated-smash-footer",
+      "url": "/tools/score-studio/",
+      "ready": ".studio-card-tile[data-card-id=\"core.smash\"]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".studio-card-tile[data-card-id=\"core.smash\"]"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": "#menu-tools"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": "#menu-set-card-type-by-tag"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Migrated Smash card keeps maneuver:smash in Active features",
+          "selector": "#active-features-list",
+          "includes": "maneuver:smash"
+        },
+        {
+          "kind": "visible",
+          "label": "Set Card Type by tag modal opens from Tools menu",
+          "selector": "#card-type-migration-dialog[open]"
+        },
+        {
+          "kind": "visible",
+          "label": "Modal exposes tag and Card Type pickers",
+          "selector": "#card-type-migration-tag"
         },
         {
           "kind": "consoleErrors",

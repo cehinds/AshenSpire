@@ -91,6 +91,15 @@ export function ValidateScoringConfig(obj) {
   if (obj.costs && typeof obj.costs === 'object') {
     if (!Number.isFinite(obj.costs.sp?.weight)) errors.push('costs.sp.weight must be a finite number.');
     if (!Number.isFinite(obj.costs.mp?.weight)) errors.push('costs.mp.weight must be a finite number.');
+    for (const [id, entry] of Object.entries(obj.costs)) {
+      if (id[0] === '$' || !entry || typeof entry !== 'object') continue;
+      if ('per' in entry && (!Number.isFinite(entry.per) || entry.per <= 0)) {
+        errors.push(`costs.${id}.per must be a positive number.`);
+      }
+      if ('enabled' in entry && typeof entry.enabled !== 'boolean') {
+        errors.push(`costs.${id}.enabled must be true or false.`);
+      }
+    }
   }
   // A cost, effect or status may carry `multiplier: true` (scores P x weight per unit); absent or false is flat.
   for (const section of ['costs', 'effects', 'statuses']) {

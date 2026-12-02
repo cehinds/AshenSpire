@@ -169,6 +169,7 @@
     "poiseDamage": "+ Poise Dmg",
     "draw": "+ Draw",
     "counterStacks": "+ Counter stacks",
+    "plusName": "+ {name}",
     "burn": "+ Burn",
     "venom": "+ Venom",
     "exhaust": "+ Exhaust",

@@ -20,6 +20,18 @@
       "$note": "BindControls(bindings, actions, options): the one loop that wires a module's JSON bindings table to its actions, in table order, and returns unbind. No listeners of its own."
     },
     {
+      "id": "kitContextMenu",
+      "path": "./kit/contextMenu.js",
+      "enabled": true,
+      "$note": "The shared context menu: right-click and touch long-press open it, Escape and an outside press close it without reaching a dialog, arrows move, submenus nest. Listens only where Attach is called."
+    },
+    {
+      "id": "kitContextMenuRegistry",
+      "path": "./kit/contextMenuRegistry.js",
+      "enabled": true,
+      "$note": "Turns the context-menu registry JSON into menu items and finds the target under a press. Pure, no listeners."
+    },
+    {
       "id": "state",
       "path": "./studioState.js",
       "enabled": true,
@@ -68,6 +80,19 @@
       "path": "./poolGenerator.js",
       "enabled": true,
       "$note": "The Generate cards dialog: pool priorities, preview, and cards fitted to exact CP. Wire() adds its listeners; nameSetsUi wires it where Generate cards was wired."
+    },
+    {
+      "id": "costRulesSync",
+      "path": "./costRulesSync.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Syncs Weights cost switches (enabled, per) from Game rules › Costs saves."
+    },
+    {
+      "id": "scoringFileEvent",
+      "path": "./scoringFileEvent.js",
+      "enabled": true,
+      "$note": "Shared scoring file path and save event raised by Game rules."
     },
     {
       "id": "draft",
@@ -250,10 +275,28 @@
       "$note": "Ranks the Add Feature options for a search by name and id (rules in addFeatureSearch.json). No listeners."
     },
     {
+      "id": "quickChips",
+      "path": "./quickChips.js",
+      "enabled": true,
+      "$note": "Which features the quick-add chips show: the most recent first, then the defaults. Pure helpers, no listeners."
+    },
+    {
+      "id": "tagWeightEdit",
+      "path": "./tagWeightEdit.js",
+      "enabled": true,
+      "$note": "Edits a tag weight in place from its Active features row, staged like a Weights edit. No listeners."
+    },
+    {
       "id": "stanceTags",
       "path": "./stanceTags.js",
       "enabled": true,
       "$note": "The stances a card can take as tags and the Card Types the picker shows, read from the approved stance list. No listeners."
+    },
+    {
+      "id": "gameContentExport",
+      "path": "./gameContentExport.js",
+      "enabled": true,
+      "$note": "Writes the drafted Game rules files with the game files: through the editor server, else one download. No listeners."
     },
     {
       "id": "gameRulesHost",
@@ -376,6 +419,62 @@
       "path": "./paneActionHandlers.js",
       "enabled": true,
       "$note": "Pane header icon strip: runs each action through the Studio's existing handlers. studioUis hands it to the dock."
+    },
+    {
+      "id": "contextMenuHandlers",
+      "path": "./contextMenuHandlers.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Right-click menus: finds the target under a press from contextMenuTargets.json, gathers its facts and runs the choice through the pane strip's command functions. Wire() attaches the shared menu to the page."
+    },
+    {
+      "id": "cardTileHover",
+      "path": "./cardTileHover.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Edit, Duplicate and Delete icon column on a gallery card tile, added on first hover and run through the pane strip's command functions. Wire() listens on the cards grid."
+    },
+    {
+      "id": "featureWeightKeys",
+      "path": "./featureWeightKeys.js",
+      "enabled": true,
+      "$note": "The Weights row key a card's effect, status, keyword or tag is scored by. Pure, no listeners."
+    },
+    {
+      "id": "fieldWeightEdit",
+      "path": "./fieldWeightEdit.js",
+      "enabled": true,
+      "$note": "Reads and stages one weight by its Weights row key through the same staged edit the Weights rows make. No listeners."
+    },
+    {
+      "id": "fieldWeightPopover",
+      "path": "./fieldWeightPopover.js",
+      "enabled": true,
+      "$note": "The small weight editor a field's right-click menu opens: the number, the multiply switch and Apply. Listeners live only while it is open."
+    },
+    {
+      "id": "fieldReset",
+      "path": "./fieldReset.js",
+      "enabled": true,
+      "$note": "Reset to default for one card field: copies the field's keys and tags back from the game's card. Pure, no listeners."
+    },
+    {
+      "id": "cardFieldFacts",
+      "path": "./cardFieldFacts.js",
+      "enabled": true,
+      "$note": "What a card field's right-click menu reads when it opens: weight key, option list and whether a reset would change anything. No listeners."
+    },
+    {
+      "id": "fieldMenuNavigation",
+      "path": "./fieldMenuNavigation.js",
+      "enabled": true,
+      "$note": "Where a field menu's Open in rows go: the pane's Weights view, the naming group in Weights and the Game rules view. No listeners."
+    },
+    {
+      "id": "fieldListDialog",
+      "path": "./fieldListDialog.js",
+      "enabled": true,
+      "$note": "The Edit list modal: a field's options read from its control, with a button that opens the Game rules view. No listeners until opened."
     },
     {
       "id": "weightUsage",
@@ -528,6 +627,12 @@
       "$note": "The Weights menu ask modal: a category list, a name field, or both, with Cancel and confirm. No listeners of its own."
     },
     {
+      "id": "turnedOffWeights",
+      "path": "./turnedOffWeights.js",
+      "enabled": true,
+      "$note": "The notice under the Weights tab cards naming costs turned off in Game rules › Costs, with an Open Costs link. No boot listeners; weightsPanel calls it."
+    },
+    {
       "id": "weightsPanel",
       "path": "./weightsPanel.js",
       "enabled": true,
@@ -668,6 +773,25 @@
       "$note": "Starts the tool UIs at boot (File > Save, tools dialogs, subclass lists, card selection, deck lists, the dock, templates) with the studio functions each calls. No Wire(); boot starts them after wiring."
     },
     {
+      "id": "featureBlocks",
+      "path": "./featureBlocks.js",
+      "enabled": true,
+      "$note": "Audited engine warning checks for Active features rows (EngineBlocks, FeatureWarningHtml), read from featureBlocks.json. No listeners."
+    },
+    {
+      "id": "cardTypeMigrationModel",
+      "path": "./cardTypeMigrationModel.js",
+      "enabled": true,
+      "$note": "Pure tag filtering, footer preview, and Card Type update helpers for cardTypeMigration.js."
+    },
+    {
+      "id": "cardTypeMigration",
+      "path": "./cardTypeMigration.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Tools > Set Card Type by tag modal for bulk footer/Card Type migration."
+    },
+    {
       "id": "cardAppearancesModel",
       "path": "./cardAppearancesModel.js",
       "enabled": true,
@@ -690,9 +814,8 @@
     {
       "id": "cardContextMenu",
       "path": "./cardContextMenu.js",
-      "enabled": true,
-      "wiredByBoot": true,
-      "$note": "Right-click contextual menu on card tiles for single and multi-card actions."
+      "enabled": false,
+      "$note": "Superseded by contextMenuHandlers unified tile and field context menu."
     },
     {
       "id": "quickActions",

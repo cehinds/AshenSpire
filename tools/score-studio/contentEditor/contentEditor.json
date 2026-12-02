@@ -902,6 +902,15 @@
       "$include": "sections/stances.json"
     },
     {
+      "$include": "sections/cardTypes.json"
+    },
+    {
+      "$include": "sections/rarities.json"
+    },
+    {
+      "$include": "sections/customTags.json"
+    },
+    {
       "id": "starterDecks",
       "label": "Starting decks",
       "file": "games/ashenspire/packs/core/starterDeck.json",
@@ -1456,6 +1465,9 @@
     },
     {
       "$include": "sections/effectCount.json"
+    },
+    {
+      "$include": "sections/costRules.json"
     },
     {
       "$include": "sections/cardLimits.json"

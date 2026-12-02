@@ -1,0 +1,57 @@
+{
+  "$note": "Config, DOM ids/classes, and text keys for Tools > Set Card Type by tag modal.",
+  "spellCampTag": "camp:spell",
+  "defaultKeepTags": true,
+  "defaultSkipSpells": true,
+  "dom": {
+    "dialogId": "card-type-migration-dialog",
+    "tagSelectId": "card-type-migration-tag",
+    "typeSelectId": "card-type-migration-type",
+    "keepTagsId": "card-type-migration-keep-tags",
+    "skipSpellsId": "card-type-migration-skip-spells",
+    "previewId": "card-type-migration-preview",
+    "summaryId": "card-type-migration-summary",
+    "applyId": "card-type-migration-apply",
+    "cancelId": "card-type-migration-cancel",
+    "tags": {
+      "dialog": "dialog",
+      "div": "div",
+      "h3": "h3",
+      "p": "p",
+      "label": "label",
+      "select": "select",
+      "option": "option",
+      "input": "input",
+      "button": "button",
+      "ul": "ul",
+      "li": "li"
+    },
+    "inputTypeCheckbox": "checkbox",
+    "buttonType": "button",
+    "classes": {
+      "dialog": "studio-modal card-type-migration-modal",
+      "body": "card-type-migration-body",
+      "field": "card-type-migration-field",
+      "check": "studio-check",
+      "summary": "studio-muted",
+      "preview": "card-type-migration-preview",
+      "actions": "modal-actions",
+      "button": "s-btn",
+      "primary": "s-btn s-btn-primary"
+    }
+  },
+  "text": {
+    "heading": "toolsDialogs.cardTypeMigration.heading",
+    "intro": "toolsDialogs.cardTypeMigration.intro",
+    "tagLabel": "toolsDialogs.cardTypeMigration.tagLabel",
+    "typeLabel": "toolsDialogs.cardTypeMigration.typeLabel",
+    "keepTagsLabel": "toolsDialogs.cardTypeMigration.keepTagsLabel",
+    "skipSpellsLabel": "toolsDialogs.cardTypeMigration.skipSpellsLabel",
+    "summary": "toolsDialogs.cardTypeMigration.summary",
+    "summaryEmpty": "toolsDialogs.cardTypeMigration.summaryEmpty",
+    "row": "toolsDialogs.cardTypeMigration.row",
+    "apply": "toolsDialogs.cardTypeMigration.apply",
+    "cancel": "toolsDialogs.cardTypeMigration.cancel",
+    "applied": "toolsDialogs.cardTypeMigration.applied"
+  }
+}

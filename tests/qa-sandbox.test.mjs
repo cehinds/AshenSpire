@@ -143,7 +143,7 @@ test('a spec includes shared JSON files', () =>
   const specUrl = new URL('../docs/qa/acceptance.class-buffs.json', import.meta.url);
   const loaded = includedSpec(fileURLToPath(specUrl));
   const firstScene = loaded.scenes[0];
-  assert.equal(firstScene.actions[0].click, '#menu-view');
+  assert.equal(firstScene.actions[0].click, '#menu-window');
   assert.ok(firstScene.success.some((check) => check.kind === 'consoleErrors'));
   assert.ok(firstScene.failure.some((check) => check.kind === 'visible'));
 });

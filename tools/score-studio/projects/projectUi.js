@@ -2,6 +2,12 @@
 // Confirmations are modals; the session decides, this file only asks and shows.
 import uiTable from './projectUi.json' with { type: 'json' };
 import bootTable from '../studio/boot.json' with { type: 'json' };
+import changeListUi from '../contentEditor/changeListUi.json' with { type: 'json' };
+import { ChangeList } from '../contentEditor/changeList.js';
+import {
+    CloseMenus,
+    MenuItemButton,
+} from '../studio/menus.js';
 import {
     ProjectMaxBytes,
     ProjectTemplate,
@@ -209,18 +215,88 @@ function renderNoticeDialog(message)
     ]);
 }
 
+function renderRenameDialog(initialName)
+{
+    return RenderDialog([
+        RenderHeading(text('renameDialog.heading')),
+        renderNameField(initialName),
+        RenderActions([
+            RenderButton({
+                label: text('newDialog.cancel'),
+                value: DialogValues.cancel,
+                validates: false,
+            }),
+            RenderButton({
+                label: text('renameDialog.save'),
+                value: DialogValues.create,
+                primary: true,
+            }),
+        ]),
+    ]);
+}
+
+function renderConfirmDialog({
+    heading,
+    note,
+    confirmLabel,
+})
+{
+    return RenderDialog([
+        RenderHeading(heading),
+        RenderNote(note),
+        RenderActions([
+            RenderButton({
+                label: text('newDialog.cancel'),
+                value: DialogValues.cancel,
+                validates: false,
+            }),
+            RenderButton({
+                label: confirmLabel,
+                value: DialogValues.ok,
+                primary: true,
+            }),
+        ]),
+    ]);
+}
+
+function ensureChangesStylesheet()
+{
+    const href = new URL(uiTable.changesStylesheet, document.baseURI).href;
+    const exists = [...document.querySelectorAll(uiTable.stylesheetSelector)]
+        .some(link => link.href === href);
+    if (exists)
+    {
+        return;
+    }
+    const link = document.createElement(uiTable.stylesheetTag);
+    link.rel = uiTable.stylesheetRel;
+    link.href = href;
+    document.head.append(link);
+}
+
 export class ProjectUi
 {
     #session;
     #toast;
     #isLocalServer;
+    #computeChanges;
     #refreshTimer = null;
 
-    constructor({ session, toast, isLocalServer })
+    constructor({
+        session,
+        toast,
+        isLocalServer,
+        computeChanges = null,
+    })
     {
         this.#session = session;
         this.#toast = toast;
         this.#isLocalServer = isLocalServer;
+        this.#computeChanges = computeChanges;
+        document.getElementById(ids.fileMenuButton)?.addEventListener(
+            DialogEvents.click,
+            () => this.RefreshRecentMenu(),
+        );
     }
 
     /** The question before a switch drops unsaved changes: Save, Discard or Cancel. */
@@ -258,6 +334,132 @@ export class ProjectUi
             return;
         }
         await this.#session.SaveAs(formData.get(fields.name));
+    }
+
+    async OpenRename()
+    {
+        if (this.#session.IsDefault())
+        {
+            await this.Notify(text('error.cannotRenameDefault'));
+            return;
+        }
+        const { value, formData } = await ShowDialog(renderRenameDialog(this.#session.Name));
+        if (value !== DialogValues.create)
+        {
+            return;
+        }
+        const renamed = await this.#session.RenameProject(formData.get(fields.name));
+        if (renamed)
+        {
+            this.paintNow();
+        }
+    }
+
+    async OpenDelete()
+    {
+        if (this.#session.IsDefault())
+        {
+            await this.Notify(text('error.cannotDeleteDefault'));
+            return;
+        }
+        const { value } = await ShowDialog(renderConfirmDialog({
+            heading: text('deleteDialog.heading', { name: this.#session.Name }),
+            note: text('deleteDialog.note'),
+            confirmLabel: text('deleteDialog.confirm'),
+        }));
+        if (value === DialogValues.ok)
+        {
+            await this.#session.DeleteProject();
+        }
+    }
+
+    async OpenRevert()
+    {
+        const { value } = await ShowDialog(renderConfirmDialog({
+            heading: text('revertDialog.heading', { name: this.#session.Name }),
+            note: text('revertDialog.note'),
+            confirmLabel: text('revertDialog.confirm'),
+        }));
+        if (value === DialogValues.ok)
+        {
+            await this.#session.RevertProject();
+        }
+    }
+
+    async OpenChangesVsGame()
+    {
+        ensureChangesStylesheet();
+        const changes = this.#computeChanges
+            ? this.#computeChanges()
+            : { files: [] };
+        const view = new ChangeList({
+            ...changeListUi,
+            text: {
+                ...changeListUi.text,
+                heading: text('changesDialog.listHeading'),
+                none: text('changesDialog.none'),
+            },
+        });
+        view.Show(changes);
+        const dialog = RenderDialog([
+            RenderHeading(text('changesDialog.heading', { name: this.#session.Name })),
+            view.element,
+            RenderActions([
+                RenderButton({
+                    label: text('changesDialog.close'),
+                    value: DialogValues.cancel,
+                    primary: true,
+                }),
+            ]),
+        ]);
+        dialog.classList.add(uiTable.changesDialogClass);
+        await ShowDialog(dialog);
+    }
+
+    async RefreshRecentMenu()
+    {
+        const panel = document.getElementById(ids.recentPanel);
+        if (!panel)
+        {
+            return;
+        }
+        let summaries = [];
+        try
+        {
+            summaries = (await this.#session.RecentProjects()).slice(0, uiTable.recentLimit);
+        }
+        catch
+        {
+            summaries = [];
+        }
+        if (!summaries.length)
+        {
+            const empty = MenuItemButton('', text('menu.recentEmpty'));
+            empty.disabled = true;
+            panel.replaceChildren(empty);
+            return;
+        }
+        panel.replaceChildren(...summaries.map((summary) => this.#renderRecentItem(summary)));
+    }
+
+    #renderRecentItem(summary)
+    {
+        const isCurrent = summary.id === this.#session.Id;
+        const suffix = isCurrent
+            ? ` (${text('loadDialog.current')})`
+            : '';
+        const button = MenuItemButton('', `${summary.name}${suffix}`);
+        button.title = rowHover(summary);
+        button.dataset[uiTable.dataKey] = summary.id;
+        button.addEventListener(DialogEvents.click, () =>
+        {
+            CloseMenus();
+            if (!isCurrent)
+            {
+                this.#session.OpenProject(summary.id);
+            }
+        });
+        return button;
     }
 
     async OpenLoad()
@@ -319,6 +521,18 @@ export class ProjectUi
         {
             exportItem.hidden = this.#session.IsDefault();
         }
+        const isDefault = this.#session.IsDefault();
+        const renameItem = document.getElementById(ids.renameItem);
+        if (renameItem)
+        {
+            renameItem.disabled = isDefault;
+        }
+        const deleteItem = document.getElementById(ids.deleteItem);
+        if (deleteItem)
+        {
+            deleteItem.disabled = isDefault;
+        }
+        this.RefreshRecentMenu();
     }
 
     // Buttons that write the game's files make no sense inside another project.
