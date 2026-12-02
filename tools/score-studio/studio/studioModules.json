@@ -82,6 +82,19 @@
       "$note": "The Generate cards dialog: pool priorities, preview, and cards fitted to exact CP. Wire() adds its listeners; nameSetsUi wires it where Generate cards was wired."
     },
     {
+      "id": "costRulesSync",
+      "path": "./costRulesSync.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Syncs Weights cost switches (enabled, per) from Game rules › Costs saves."
+    },
+    {
+      "id": "scoringFileEvent",
+      "path": "./scoringFileEvent.js",
+      "enabled": true,
+      "$note": "Shared scoring file path and save event raised by Game rules."
+    },
+    {
       "id": "draft",
       "path": "./draft.js",
       "enabled": true,
@@ -614,6 +627,12 @@
       "$note": "The Weights menu ask modal: a category list, a name field, or both, with Cancel and confirm. No listeners of its own."
     },
     {
+      "id": "turnedOffWeights",
+      "path": "./turnedOffWeights.js",
+      "enabled": true,
+      "$note": "The notice under the Weights tab cards naming costs turned off in Game rules › Costs, with an Open Costs link. No boot listeners; weightsPanel calls it."
+    },
+    {
       "id": "weightsPanel",
       "path": "./weightsPanel.js",
       "enabled": true,
@@ -795,9 +814,8 @@
     {
       "id": "cardContextMenu",
       "path": "./cardContextMenu.js",
-      "enabled": true,
-      "wiredByBoot": true,
-      "$note": "Right-click contextual menu on card tiles for single and multi-card actions."
+      "enabled": false,
+      "$note": "Superseded by contextMenuHandlers unified tile and field context menu."
     },
     {
       "id": "quickActions",

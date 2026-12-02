@@ -1,5 +1,5 @@
 {
-  "$note": "The hover buttons on a gallery card tile, read by cardTileHover.js: one column of equal-width icon buttons. action names a pane strip action or edit; titleKey is the tooltip ({name} is the card); offTitleKey replaces it while the button is off; enabledFact names a fact the tile's card gives (canDelete is true for cards you added).",
+  "$note": "Gallery tile hover action column config read by cardTileHover.js.",
   "tileSelector": ".studio-card-tile[data-card-id]",
   "idAttribute": "data-card-id",
   "columnClass": "studio-tile-actions",

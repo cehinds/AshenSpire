@@ -1,4 +1,5 @@
 // The Weights row each card feature is scored by: an effect, a status, a keyword or a tag.
+import config from './featureWeightKeys.json' with { type: 'json' };
 import { state } from './studioState.js';
 import { EFFECT_SCORE_KEYS } from './featureText.js';
 import {
@@ -6,11 +7,13 @@ import {
     WeightKey,
 } from './weightRows.js';
 
-const EffectOp = Object.freeze({
-    applyStatus: 'applyStatus',
-    gainBarrier: 'gainBarrier',
-});
-const BARRIER_STATUS = 'barrier';
+const {
+    attribute,
+    barrierStatus,
+    effectOps,
+} = config;
+
+export const WEIGHT_KEY_ATTRIBUTE = attribute;
 
 // The weight row an effect op is scored by: its EFFECT_SCORE_KEYS weight, else its own entry.
 function effectWeightKey(op)
@@ -38,11 +41,11 @@ export function NamedWeightKey(part)
 
 export function EffectRowKey(effect)
 {
-    if (effect.op === EffectOp.applyStatus)
+    if (effect.op === effectOps.applyStatus)
     {
         return WeightKey(WeightGroup.statuses, effect.status);
     }
-    return effect.op === EffectOp.gainBarrier
-        ? WeightKey(WeightGroup.statuses, BARRIER_STATUS)
+    return effect.op === effectOps.gainBarrier
+        ? WeightKey(WeightGroup.statuses, barrierStatus)
         : effectWeightKey(effect.op);
 }

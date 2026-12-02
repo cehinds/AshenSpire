@@ -40,7 +40,11 @@ const BUTTON_TYPE = 'button';
 const NO_CLASS = '';
 const CAPTURE = true;
 
-function make(tag, className, text = '')
+function make(
+    tag,
+    className,
+    text = '',
+)
 {
     const node = document.createElement(tag);
     node.className = className;
@@ -51,13 +55,24 @@ function make(tag, className, text = '')
 function labelled(text, control)
 {
     const row = make(Tag.label, config.rowClass);
-    row.append(make(Tag.span, NO_CLASS, text), control);
+    row.append(
+        make(
+            Tag.span,
+            NO_CLASS,
+            text,
+        ),
+        control,
+    );
     return row;
 }
 
 function makeButton(text)
 {
-    const button = make(Tag.button, config.buttonClass, text);
+    const button = make(
+        Tag.button,
+        config.buttonClass,
+        text,
+    );
     button.type = BUTTON_TYPE;
     return button;
 }
@@ -100,7 +115,11 @@ export class FieldWeightPopover
         popover.dataset.weightKey = weightKey;
         const heading = StudioText(Text.heading, { field: entry.label });
         popover.append(
-            make(Tag.div, config.headingClass, heading),
+            make(
+                Tag.div,
+                config.headingClass,
+                heading,
+            ),
             ...this.#controls(weightKey, entry),
         );
         const layer = anchor.closest(config.layerSelector) || document.body;
@@ -147,13 +166,21 @@ export class FieldWeightPopover
         const rows = [labelled(StudioText(Text.weight), number)];
         if (entry.mult)
         {
-            rows.push(this.#multiplyRow(weightKey, entry, number));
+            rows.push(this.#multiplyRow(
+                weightKey,
+                entry,
+                number,
+            ));
         }
         rows.push(this.#actions(weightKey, number));
         return rows;
     }
 
-    #multiplyRow(weightKey, entry, number)
+    #multiplyRow(
+        weightKey,
+        entry,
+        number,
+    )
     {
         const box = make(Tag.input, NO_CLASS);
         box.type = config.checkboxType;
@@ -207,11 +234,27 @@ export class FieldWeightPopover
                 this.Close();
             }
         };
-        document.addEventListener(DomEvent.keyDown, onKey, CAPTURE);
-        document.addEventListener(DomEvent.pointerDown, onPointer, CAPTURE);
+        document.addEventListener(
+            DomEvent.keyDown,
+            onKey,
+            CAPTURE,
+        );
+        document.addEventListener(
+            DomEvent.pointerDown,
+            onPointer,
+            CAPTURE,
+        );
         this.#unbind = [
-            () => document.removeEventListener(DomEvent.keyDown, onKey, CAPTURE),
-            () => document.removeEventListener(DomEvent.pointerDown, onPointer, CAPTURE),
+            () => document.removeEventListener(
+                DomEvent.keyDown,
+                onKey,
+                CAPTURE,
+            ),
+            () => document.removeEventListener(
+                DomEvent.pointerDown,
+                onPointer,
+                CAPTURE,
+            ),
         ];
     }
 }

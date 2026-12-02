@@ -81,7 +81,14 @@ function resetField(context)
         return;
     }
     const shipped = registries.cards.get(cardId);
-    MutateSelectedCard(def => ResetField(def, shipped, spec), { autoName: false });
+    MutateSelectedCard(
+        def => ResetField(
+            def,
+            shipped,
+            spec,
+        ),
+        { autoName: false },
+    );
 }
 
 function openGameRules(context)
@@ -104,12 +111,20 @@ function resolvePress({ target })
     }
     const { facts, context } = provided;
     return {
-        items: MenuItems(registry, hit.target.menu, facts),
+        items: MenuItems(
+            registry,
+            hit.target.menu,
+            facts,
+        ),
         context,
     };
 }
 
-function runAction(action, args, context)
+function runAction(
+    action,
+    args,
+    context,
+)
 {
     if (PANE_ACTIONS.has(action))
     {

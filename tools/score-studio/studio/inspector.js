@@ -50,6 +50,7 @@ import { RenderUpgradeRows } from './upgradeRows.js';
 import {
     EffectRowKey,
     NamedWeightKey,
+    WEIGHT_KEY_ATTRIBUTE,
 } from './featureWeightKeys.js';
 import { RenderUpgradeSection } from './upgradeSection.js';
 import { RenderCardTextView } from './cardTextView.js';
@@ -88,7 +89,6 @@ const InspectorId = Object.freeze({
 });
 const HIDDEN_CLASS = 'hidden';
 const FEATURE_ROW_CLASS = 'feature-row';
-const WEIGHT_KEY_ATTRIBUTE = 'data-weight-key';
 const ROW_TAG = 'div';
 const SUBCLASS_PREFIX = 'subclass.';
 const MUTED_CLASS = 'studio-muted';

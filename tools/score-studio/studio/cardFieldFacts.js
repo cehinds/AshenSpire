@@ -19,7 +19,11 @@ const { weightKinds } = menuData;
 
 function schoolKey()
 {
-    const { boxes, both, group } = weightKinds.school;
+    const {
+        boxes,
+        both,
+        group,
+    } = weightKinds.school;
     const checked = boxes
         .filter(box => document.getElementById(box.id)?.checked)
         .map(box => box.category);
@@ -32,7 +36,11 @@ function schoolKey()
         : checked[0]);
 }
 
-function weightKeyFor(spec, def, element)
+function weightKeyFor(
+    spec,
+    def,
+    element,
+)
 {
     if (!spec)
     {
@@ -55,7 +63,11 @@ function canResetField(def, resetId)
     {
         return false;
     }
-    return FieldDiffers(def, registries.cards.get(def.id), spec);
+    return FieldDiffers(
+        def,
+        registries.cards.get(def.id),
+        spec,
+    );
 }
 
 /** The facts and context of a press on a card field; null while no card is active. */
@@ -67,7 +79,11 @@ export function CardFieldFacts(hit)
         return null;
     }
     const { target, element } = hit;
-    const weightKey = weightKeyFor(target.weight, def, element);
+    const weightKey = weightKeyFor(
+        target.weight,
+        def,
+        element,
+    );
     const hasWeight = Boolean(weightKey && ShownWeightEntry(weightKey));
     return {
         facts: {

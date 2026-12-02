@@ -1,7 +1,7 @@
 {
-  "$note": "The shared context menu's markup names, keys and timings, read by kit/contextMenu.js. Items come from the caller; this file holds only what every menu shares.",
+  "$note": "Shared context menu markup, events, ARIA, keys, touch, and placement config.",
   "menu": {
-    "$note": "menuClass is the popup; itemClass a choice; submenuClass a nested popup. openClass marks an item whose submenu is open. layerSelector finds the open dialog a menu must sit inside, so a modal editor does not hide it.",
+    "$note": "Popup CSS classes, caret glyph, and open-dialog layer selector.",
     "menuClass": "studio-context-menu",
     "itemClass": "menu-item studio-context-item",
     "separatorClass": "studio-context-sep",

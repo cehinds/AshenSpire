@@ -189,6 +189,9 @@
     "tools/score-studio/studio/contextMenuHandlers.js": {
       "max": 1
     },
+    "tools/score-studio/studio/costRulesSync.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/deckCardEdits.js": {
       "max": 0
     },
@@ -217,13 +220,13 @@
       "max": 101
     },
     "tools/score-studio/studio/featureWeightKeys.js": {
-      "max": 3
+      "max": 0
     },
     "tools/score-studio/studio/fieldListDialog.js": {
       "max": 13
     },
     "tools/score-studio/studio/fieldMenuNavigation.js": {
-      "max": 8
+      "max": 7
     },
     "tools/score-studio/studio/fieldReset.js": {
       "max": 0
@@ -253,7 +256,7 @@
       "max": 10
     },
     "tools/score-studio/studio/inspector.js": {
-      "max": 160
+      "max": 159
     },
     "tools/score-studio/studio/inspectorScore.js": {
       "max": 116
@@ -357,6 +360,9 @@
     "tools/score-studio/studio/scoringControls.js": {
       "max": 0
     },
+    "tools/score-studio/studio/scoringFileEvent.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/scoringPersistence.js": {
       "max": 59
     },
@@ -399,6 +405,9 @@
     "tools/score-studio/studio/toast.js": {
       "max": 3
     },
+    "tools/score-studio/studio/turnedOffWeights.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/upgradeAutoText.js": {
       "max": 0
     },
@@ -439,7 +448,7 @@
       "max": 26
     },
     "tools/score-studio/studio/weightRowHtml.js": {
-      "max": 71
+      "max": 63
     },
     "tools/score-studio/studio/weightRowKit.js": {
       "max": 4

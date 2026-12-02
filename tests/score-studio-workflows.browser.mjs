@@ -160,10 +160,15 @@ function buildWorkflows(
                     button: 'right',
                 });
                 metrics.RightClick('Selected blank card tile');
-                const contextMenu = page.locator('#card-context-menu');
+                const contextMenu = page.locator('.studio-context-menu');
                 await contextMenu.waitFor({ state: 'visible' });
-                await contextMenu.locator('button').filter({ hasText: /^Delete card$/ }).click();
-                metrics.Click('Context menu > Delete card');
+                await contextMenu.locator('[data-item-id="delete"]').click();
+                metrics.Click('Context menu > Delete');
+                const confirmDelete = page.locator('dialog[open] button.s-btn-primary');
+                if (await confirmDelete.isVisible({ timeout: 500 }).catch(() => false))
+                {
+                    await confirmDelete.click();
+                }
                 await pause();
                 assert.equal(await page.locator('.studio-card-tile').count(), beforeCount);
                 metrics.Note('Quickbar + New & right-click Delete (0 top menus)');
@@ -532,20 +537,25 @@ function buildWorkflows(
                 const coreTile = page.locator('.studio-card-tile[data-card-id^="core."]').first();
                 await coreTile.click({ button: 'right' });
                 metrics.RightClick('Core card tile');
-                const menu = page.locator('#card-context-menu');
+                const menu = page.locator('.studio-context-menu');
                 await menu.waitFor({ state: 'visible' });
-                const deleteItem = menu.locator('button').filter({ hasText: /^Delete card$/ });
+                const deleteItem = menu.locator('[data-item-id="delete"]');
                 assert.equal(
                     await deleteItem.isDisabled(),
                     true,
                     'core card Delete action is disabled in context menu',
                 );
-                await menu.locator('button').filter({ hasText: /^Tune card weights$/ }).click();
-                metrics.Click('Context menu > Tune card weights');
+                await page.keyboard.press('Escape');
+                await clickTracked(
+                    page,
+                    metrics,
+                    '.customization-view-tab[data-view-tab="weights"]',
+                    'Switch dock to Weights view',
+                );
                 assert.equal(
                     await page.locator('#studio-customization-pane').getAttribute('data-scope'),
                     'global',
-                    'Tune card weights switched dock to Weights view',
+                    'Weights tab switched dock to Weights view',
                 );
                 await clickTracked(
                     page,

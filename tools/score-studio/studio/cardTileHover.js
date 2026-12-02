@@ -39,7 +39,11 @@ function factsFor(card)
     return { canDelete: isAddedCard(card) };
 }
 
-function titleOf(spec, card, enabled)
+function titleOf(
+    spec,
+    card,
+    enabled,
+)
 {
     const key = !enabled && spec.offTitleKey
         ? spec.offTitleKey
@@ -58,10 +62,18 @@ function runButton(spec, card)
     RunPaneAction(spec.action, {});
 }
 
-function paintButton(button, spec, card)
+function paintButton(
+    button,
+    spec,
+    card,
+)
 {
     const enabled = !spec.enabledFact || factsFor(card)[spec.enabledFact];
-    const title = titleOf(spec, card, enabled);
+    const title = titleOf(
+        spec,
+        card,
+        enabled,
+    );
     button.title = title;
     button.setAttribute(Attr.ariaLabel, title);
     button.disabled = !enabled;
@@ -77,7 +89,7 @@ function buildButton(spec)
     return button;
 }
 
-function buildColumn(tile, card)
+function buildColumn(tile)
 {
     const column = document.createElement(Tag.div);
     column.className = hoverTable.columnClass;
@@ -104,10 +116,14 @@ function showColumn(tile)
     {
         return;
     }
-    const column = tile.querySelector(`.${hoverTable.columnClass}`) || buildColumn(tile, card);
+    const column = tile.querySelector(`.${hoverTable.columnClass}`) || buildColumn(tile);
     hoverTable.buttons.forEach((spec, index) =>
     {
-        paintButton(column.children[index], spec, card);
+        paintButton(
+            column.children[index],
+            spec,
+            card,
+        );
     });
 }
 

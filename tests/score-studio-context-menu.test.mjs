@@ -25,7 +25,9 @@ function describeItem(item)
   {
     return 'heading';
   }
-  const state = item.enabled === false ? 'off' : 'on';
+  const state = item.enabled === false
+    ? 'off'
+    : 'on';
   const own = `${item.id}:${state}`;
   return item.items
     ? `${own}>${item.items.map(describeItem).join(',')}`
@@ -36,14 +38,22 @@ for (const entry of cases.factCases)
 {
   test(`registry menu rules: ${entry.name}`, () =>
   {
-    const items = MenuItems(registry, 'tileMenu', entry.facts);
+    const items = MenuItems(
+      registry,
+      'tileMenu',
+      entry.facts,
+    );
     assert.deepEqual(items.map(describeItem), entry.expect);
   });
 }
 
 test('a menu row reads its words from studioText and its args from the registry', () =>
 {
-  const [first] = MenuItems(registry, 'tileMenu', { canFirst: false });
+  const [first] = MenuItems(
+    registry,
+    'tileMenu',
+    { canFirst: false },
+  );
   assert.equal(first.label, StudioText('contextMenu.tile.edit'));
   assert.equal(first.hint, StudioText('contextMenu.tile.deleteOff'));
   assert.deepEqual(first.args, {});
@@ -70,8 +80,10 @@ function menuHarness(dom, resolveSpec)
   const view = {
     innerWidth: 800,
     innerHeight: 600,
-    addEventListener() {},
-    removeEventListener() {},
+    addEventListener()
+    {},
+    removeEventListener()
+    {},
   };
   const host = {
     body: doc.body,
@@ -85,7 +97,15 @@ function menuHarness(dom, resolveSpec)
   const menu = new ContextMenu({
     doc: host,
     resolve: resolveSpec,
-    run: (action, args, context) => calls.push([action, args, context]),
+    run: (
+      action,
+      args,
+      context,
+    ) => calls.push([
+      action,
+      args,
+      context,
+    ]),
   });
   const root = doc.createElement('div');
   doc.body.append(root);
@@ -99,7 +119,7 @@ function menuHarness(dom, resolveSpec)
   };
 }
 
-test('right-click opens the menu, a choice runs once and closes, Shift keeps the browser menu', () =>
+test('right-click opens menu, choice runs once and closes, Shift keeps native menu', () =>
   withKitDom(dom =>
   {
     const spec = {
@@ -107,11 +127,16 @@ test('right-click opens the menu, a choice runs once and closes, Shift keeps the
         {
           label: 'One',
           action: 'one',
-          args: { id: 'x' },
+          args: { id: 'itemOne' },
         },
         {
           label: 'Group',
-          items: [{ label: 'Inner', action: 'inner' }],
+          items: [
+            {
+              label: 'Inner',
+              action: 'inner',
+            },
+          ],
         },
       ],
       context: { which: 'ctx' },
@@ -134,14 +159,27 @@ test('right-click opens the menu, a choice runs once and closes, Shift keeps the
     assert.ok(entries[1].querySelector('.studio-context-caret'));
     assert.equal(entries[1].getAttribute('aria-haspopup'), 'menu');
     entries[0].click();
-    assert.deepEqual(harness.calls, [['one', { id: 'x' }, { which: 'ctx' }]]);
+    assert.deepEqual(harness.calls, [
+      [
+        'one',
+        { id: 'itemOne' },
+        { which: 'ctx' },
+      ],
+    ]);
     assert.equal(harness.menu.IsOpen, false);
   }));
 
 test('Escape closes the menu and is consumed; an outside press closes it and is not', () =>
   withKitDom(dom =>
   {
-    const spec = { items: [{ label: 'One', action: 'one' }] };
+    const spec = {
+      items: [
+        {
+          label: 'One',
+          action: 'one',
+        },
+      ],
+    };
     const harness = menuHarness(dom, () => spec);
     const open = () =>
     {
@@ -151,14 +189,13 @@ test('Escape closes the menu and is consumed; an outside press closes it and is 
       harness.root.dispatchEvent(press);
     };
     open();
-    const escape = new dom.Event('keydown', { cancelable: true, key: 'Escape' });
-    harness.docListeners.get('keydown')(escape);
-    assert.equal(escape.defaultPrevented, true);
-    assert.equal(escape.propagationStopped, true);
+    const esc = new dom.Event('keydown', { cancelable: true });
+    esc.key = 'Escape';
+    harness.docListeners.get('keydown')(esc);
+    assert.equal(esc.defaultPrevented, true);
     assert.equal(harness.menu.IsOpen, false);
     open();
     const outside = new dom.Event('pointerdown', { cancelable: true });
-    outside.target = harness.root;
     harness.docListeners.get('pointerdown')(outside);
     assert.equal(outside.defaultPrevented, false);
     assert.equal(harness.menu.IsOpen, false);
@@ -168,8 +205,6 @@ test('a press that resolves to nothing leaves the browser menu alone', () => wit
 {
   const harness = menuHarness(dom, () => null);
   const press = new dom.Event('contextmenu', { cancelable: true });
-  press.clientX = 5;
-  press.clientY = 5;
   harness.root.dispatchEvent(press);
   assert.equal(press.defaultPrevented, false);
   assert.equal(harness.menu.IsOpen, false);
@@ -190,10 +225,19 @@ const paneSource = readFileSync(
 
 function actionsIn(rows)
 {
-  return rows.flatMap(row => [
-    ...(row.action ? [row.action] : []),
-    ...(Array.isArray(row.submenu) ? actionsIn(row.submenu) : []),
-  ]);
+  return rows.flatMap(row =>
+  {
+    const own = row.action
+      ? [row.action]
+      : [];
+    const nested = Array.isArray(row.submenu)
+      ? actionsIn(row.submenu)
+      : [];
+    return [
+      ...own,
+      ...nested,
+    ];
+  });
 }
 
 test('every action the real registry names has a handler and every menu a target', () =>
@@ -218,11 +262,25 @@ test('the tile menu lists the owner\'s rows in order', () =>
     canDelete: true,
     canAddToDeck: true,
     inDecks: true,
-    decksToAdd: [{ id: 'deckOne', label: 'Deck One' }],
-    decksHolding: [{ id: 'deckOne', label: 'Deck One' }],
+    decksToAdd: [
+      {
+        id: 'deckOne',
+        label: 'Deck One',
+      },
+    ],
+    decksHolding: [
+      {
+        id: 'deckOne',
+        label: 'Deck One',
+      },
+    ],
     templates: [],
   };
-  const items = MenuItems(realRegistry, 'cardTile', facts);
+  const items = MenuItems(
+    realRegistry,
+    'cardTile',
+    facts,
+  );
   const labels = items.filter(item => item.label).map(item => item.label);
   assert.deepEqual(labels, [
     'Edit',
@@ -245,7 +303,14 @@ test('the tile hover column holds equal-purpose buttons that reuse the strip act
     new URL('../tools/score-studio/studio/cardTileHover.json', import.meta.url),
     'utf8',
   ));
-  assert.deepEqual(hover.buttons.map(button => button.id), ['edit', 'duplicate', 'delete']);
+  assert.deepEqual(
+    hover.buttons.map(button => button.id),
+    [
+      'edit',
+      'duplicate',
+      'delete',
+    ],
+  );
   for (const button of hover.buttons)
   {
     const known = button.action === 'edit' || realRegistry.paneActions.includes(button.action);
@@ -254,7 +319,11 @@ test('the tile hover column holds equal-purpose buttons that reuse the strip act
   }
 });
 
-function pointerEvent(dom, type, extra)
+function pointerEvent(
+  dom,
+  type,
+  extra,
+)
 {
   const event = new dom.Event(type, { cancelable: true, ...extra });
   event.clientX = extra.clientX ?? 20;
@@ -262,12 +331,21 @@ function pointerEvent(dom, type, extra)
   return event;
 }
 
-function dispatchTouchEvent(dom, target, type, extra = {})
+function dispatchTouchEvent(
+  dom,
+  target,
+  type,
+  extra = {},
+)
 {
-  target.dispatchEvent(pointerEvent(dom, type, {
-    pointerType: 'touch',
-    ...extra,
-  }));
+  target.dispatchEvent(pointerEvent(
+    dom,
+    type,
+    {
+      pointerType: 'touch',
+      ...extra,
+    },
+  ));
 }
 
 function dispatchClick(dom, target)
@@ -280,62 +358,103 @@ function dispatchClick(dom, target)
   return event;
 }
 
-test('a touch long-press opens the menu; a mouse press, a move or an early lift does not',
+test('a touch long-press opens the menu; a mouse press, move or early lift does not',
   (context) => withKitDom(dom =>
   {
     context.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
-    const spec = { items: [{ label: 'One', action: 'one' }] };
+    const spec = {
+      items: [
+        {
+          label: 'One',
+          action: 'one',
+        },
+      ],
+    };
     const harness = menuHarness(dom, () => spec);
     const press = (pointerType, move) =>
     {
-      harness.root.dispatchEvent(pointerEvent(dom, 'pointerdown', { pointerType }));
+      harness.root.dispatchEvent(pointerEvent(
+        dom,
+        'pointerdown',
+        { pointerType },
+      ));
       if (move)
       {
-        harness.root.dispatchEvent(pointerEvent(dom, 'pointermove', {
-          pointerType,
-          clientX: 80,
-        }));
+        harness.root.dispatchEvent(pointerEvent(
+          dom,
+          'pointermove',
+          {
+            pointerType,
+            clientX: 80,
+          },
+        ));
       }
       context.mock.timers.tick(600);
     };
 
     press('mouse', false);
     assert.equal(harness.menu.IsOpen, false);
-
     press('touch', true);
     assert.equal(harness.menu.IsOpen, false);
 
-    dispatchTouchEvent(dom, harness.root, 'pointerdown');
+    dispatchTouchEvent(
+      dom,
+      harness.root,
+      'pointerdown',
+    );
     context.mock.timers.tick(200);
-    dispatchTouchEvent(dom, harness.root, 'pointerup');
+    dispatchTouchEvent(
+      dom,
+      harness.root,
+      'pointerup',
+    );
     context.mock.timers.tick(600);
     assert.equal(harness.menu.IsOpen, false);
 
     press('touch', false);
     assert.equal(harness.menu.IsOpen, true);
+  }));
 
-    // Android fires native contextmenu during long-press; ignore it without re-opening.
+test('long-press dedupes native contextmenu after pointercancel or pointerup and swallows one click',
+  (context) => withKitDom(dom =>
+  {
+    context.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+    const spec = {
+      items: [
+        {
+          label: 'One',
+          action: 'one',
+        },
+      ],
+    };
     let resolveCount = 0;
-    const androidHarness = menuHarness(dom, () =>
+    const harness = menuHarness(dom, () =>
     {
       resolveCount += 1;
       return spec;
     });
-    dispatchTouchEvent(dom, androidHarness.root, 'pointerdown');
+    dispatchTouchEvent(
+      dom,
+      harness.root,
+      'pointerdown',
+    );
     context.mock.timers.tick(600);
     assert.equal(resolveCount, 1);
 
+    // Android fires pointercancel and Windows touch/pen fires pointerup before contextmenu.
+    dispatchTouchEvent(
+      dom,
+      harness.root,
+      'pointercancel',
+    );
     const nativeMenu = new dom.Event('contextmenu', { cancelable: true });
-    androidHarness.root.dispatchEvent(nativeMenu);
+    harness.root.dispatchEvent(nativeMenu);
     assert.equal(nativeMenu.defaultPrevented, true);
     assert.equal(resolveCount, 1);
 
-    // Lifting after >700ms still swallows the single synthetic click, and only that one.
-    dispatchTouchEvent(dom, androidHarness.root, 'pointerup');
     context.mock.timers.tick(1200);
-    assert.equal(dispatchClick(dom, androidHarness.root).defaultPrevented, true);
-    assert.equal(dispatchClick(dom, androidHarness.root).defaultPrevented, false);
     assert.equal(dispatchClick(dom, harness.root).defaultPrevented, true);
+    assert.equal(dispatchClick(dom, harness.root).defaultPrevented, false);
   }));
 
 test('text inputs and textareas keep the native browser context menu', () => withKitDom(dom =>

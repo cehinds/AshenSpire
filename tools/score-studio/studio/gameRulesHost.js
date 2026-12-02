@@ -8,7 +8,10 @@ import { state } from './studioState.js';
 import { SaveDraft } from './draft.js';
 import { PopulateAddFeatureDropdown } from './addFeatureList.js';
 import { SyncAllViews } from './views.js';
-import { OpenContentEditor } from '../contentEditor/contentEditor.js';
+import {
+    OpenContentEditor,
+    ShowContentSection,
+} from '../contentEditor/contentEditor.js';
 
 const CONTENT_PANEL_ID = 'tab-content';
 const KEEP_AUTO_NAMES_OFF = Object.freeze({ autoName: false });
@@ -99,4 +102,11 @@ export function OpenGameRules()
         workspaceFiles,
         layout,
     );
+}
+
+/** Opens Game rules with workspace drafts and layout, then shows one section. */
+export async function ShowGameRulesSection(sectionId)
+{
+    await OpenGameRules();
+    return ShowContentSection(null, sectionId);
 }

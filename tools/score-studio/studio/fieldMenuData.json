@@ -1,5 +1,5 @@
 {
-  "$note": "What a card field's right-click menu reads, by field: lists are the option lists Edit list opens, resets are the card parts Reset to default copies back from the game's card. A list reads its options from the page's select (selectId) or from fixed options; section is the Game rules section that edits it (null opens the Game rules view at its first section). A reset names whole card keys and tag prefixes.",
+  "$note": "Card field menu option lists, Game rules sections, reset specs, and weight lookup rules.",
   "lists": {
     "cardTypes": {
       "nameKey": "contextMenu.lists.cardTypes",
@@ -96,7 +96,7 @@
     }
   },
   "weightKinds": {
-    "$note": "How a target's weight key is found: static uses key; cardKind and rarity read the selected card; school reads the Martial and Magic boxes; attribute reads the matched element.",
+    "$note": "How each target resolves its weight key (static, cardKind, rarity, school, or attribute).",
     "cardKind": {
       "group": "categories"
     },

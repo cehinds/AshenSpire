@@ -1,5 +1,4 @@
-// Turns the context-menu registry (a JSON table) into menu items. A target names a selector and a
-// menu; a menu is a list of rows. Pure: the caller hands in the facts its rules and sources read.
+// Turns the context-menu registry (JSON) into menu items from caller-supplied facts.
 import { StudioText } from '../../studioText.js';
 
 const SEPARATOR_ITEM = Object.freeze({ separator: true });
@@ -44,14 +43,30 @@ function sourceItems(spec, facts)
     }));
 }
 
-function submenuRows(spec, registry, facts)
+function submenuRows(
+    spec,
+    registry,
+    facts,
+)
 {
     return typeof spec.submenu === 'string'
-        ? MenuItems(registry, spec.submenu, facts)
-        : rowsOf(spec.submenu, registry, facts);
+        ? MenuItems(
+            registry,
+            spec.submenu,
+            facts,
+        )
+        : rowsOf(
+            spec.submenu,
+            registry,
+            facts,
+        );
 }
 
-function fixedItem(spec, registry, facts)
+function fixedItem(
+    spec,
+    registry,
+    facts,
+)
 {
     const enabled = isOn(spec, facts);
     const item = {
@@ -64,12 +79,20 @@ function fixedItem(spec, registry, facts)
     };
     if (spec.submenu)
     {
-        item.items = submenuRows(spec, registry, facts);
+        item.items = submenuRows(
+            spec,
+            registry,
+            facts,
+        );
     }
     return item;
 }
 
-function rowItems(spec, registry, facts)
+function rowItems(
+    spec,
+    registry,
+    facts,
+)
 {
     if (!visible(spec, facts))
     {
@@ -85,18 +108,38 @@ function rowItems(spec, registry, facts)
     }
     return spec.source
         ? sourceItems(spec, facts)
-        : [fixedItem(spec, registry, facts)];
+        : [fixedItem(
+            spec,
+            registry,
+            facts,
+        )];
 }
 
-function rowsOf(specs, registry, facts)
+function rowsOf(
+    specs,
+    registry,
+    facts,
+)
 {
-    return specs.flatMap(spec => rowItems(spec, registry, facts));
+    return specs.flatMap(spec => rowItems(
+        spec,
+        registry,
+        facts,
+    ));
 }
 
 /** The items of one menu, built from the facts when it opens. */
-export function MenuItems(registry, menuId, facts)
+export function MenuItems(
+    registry,
+    menuId,
+    facts,
+)
 {
-    return rowsOf(registry.menus[menuId] || [], registry, facts);
+    return rowsOf(
+        registry.menus[menuId] || [],
+        registry,
+        facts,
+    );
 }
 
 /** The first target whose selector the element sits in: { target, element }, or null. */

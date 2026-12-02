@@ -1,6 +1,5 @@
-// The Studio's one context menu: opens on right-click and on a touch long-press, closes on
-// Escape or an outside press without ever reaching a dialog, moves with the arrow keys and nests
-// submenus. The caller resolves a press to items; the menu never knows what they do.
+// Shared context menu: opens on right-click or touch long-press, handles arrow keys and submenus.
+// The caller resolves a press into items; the menu never knows what actions do.
 import config from './contextMenu.json' with { type: 'json' };
 
 const {
@@ -20,7 +19,11 @@ const FIRST_LEVEL = 0;
 const CAPTURE = true;
 const CLASS_SEPARATOR = ' ';
 
-function element(doc, tag, className)
+function element(
+    doc,
+    tag,
+    className,
+)
 {
     const node = doc.createElement(tag);
     node.className = className;
@@ -38,14 +41,14 @@ function pressPoint(event)
     if (hasPoint || !event.target?.getBoundingClientRect)
     {
         return {
-            x: event.clientX,
-            y: event.clientY,
+            left: event.clientX,
+            top: event.clientY,
         };
     }
     const box = event.target.getBoundingClientRect();
     return {
-        x: box.left,
-        y: box.bottom,
+        left: box.left,
+        top: box.bottom,
     };
 }
 
@@ -94,21 +97,29 @@ export class ContextMenu
         ];
         for (const [name, listener] of listeners)
         {
-            root.addEventListener(name, listener, CAPTURE);
+            root.addEventListener(
+                name,
+                listener,
+                CAPTURE,
+            );
         }
         return () =>
         {
             for (const [name, listener] of listeners)
             {
-                root.removeEventListener(name, listener, CAPTURE);
+                root.removeEventListener(
+                    name,
+                    listener,
+                    CAPTURE,
+                );
             }
         };
     }
 
     /** Opens at a point with resolved items; `layer` is where the popup is added. */
     Open({
-        x,
-        y,
+        x: left,
+        y: top,
         items,
         context,
         layer,
@@ -120,9 +131,9 @@ export class ContextMenu
         this.#layer = layer || this.#doc.body;
         this.#showPopup({
             items,
-            x,
-            y,
-            altX: x,
+            left,
+            top,
+            altLeft: left,
         });
         this.#bindOpenListeners();
         enabledEntries(this.#popups[FIRST_LEVEL])[0]?.focus();
@@ -155,7 +166,9 @@ export class ContextMenu
     {
         if (this.#openedByPress)
         {
+            this.#openedByPress = false;
             event.preventDefault();
+            event.stopPropagation();
             return;
         }
         if (event[KEEP_NATIVE_MODIFIER])
@@ -163,26 +176,36 @@ export class ContextMenu
             return;
         }
         const point = pressPoint(event);
-        if (this.#openFor(event.target, point.x, point.y))
+        const opened = this.#openFor(
+            event.target,
+            point.left,
+            point.top,
+        );
+        if (opened)
         {
             event.preventDefault();
+            event.stopPropagation();
         }
     }
 
-    #openFor(target, x, y)
+    #openFor(
+        target,
+        left,
+        top,
+    )
     {
         const spec = this.#resolve({
             target,
-            x,
-            y,
+            x: left,
+            y: top,
         });
         if (!spec?.items?.length)
         {
             return false;
         }
         this.Open({
-            x,
-            y,
+            x: left,
+            y: top,
             items: spec.items,
             context: spec.context,
             layer: target.closest?.(MenuConfig.layerSelector),
@@ -193,18 +216,28 @@ export class ContextMenu
     #onPointerDown(event)
     {
         this.#cancelPress();
+        this.#openedByPress = false;
         if (!Touch.pointerTypes.includes(event.pointerType))
         {
             return;
         }
-        const { target, clientX, clientY } = event;
+        const {
+            target,
+            clientX,
+            clientY,
+        } = event;
         this.#pressStart = {
-            x: clientX,
-            y: clientY,
+            left: clientX,
+            top: clientY,
         };
         this.#pressTimer = setTimeout(() =>
         {
-            if (this.#openFor(target, clientX, clientY))
+            const opened = this.#openFor(
+                target,
+                clientX,
+                clientY,
+            );
+            if (opened)
             {
                 this.#swallowNextClick = true;
                 this.#openedByPress = true;
@@ -219,8 +252,8 @@ export class ContextMenu
             return;
         }
         const moved = Math.hypot(
-            event.clientX - this.#pressStart.x,
-            event.clientY - this.#pressStart.y,
+            event.clientX - this.#pressStart.left,
+            event.clientY - this.#pressStart.top,
         );
         if (moved > Touch.moveTolerancePx)
         {
@@ -232,7 +265,6 @@ export class ContextMenu
     {
         clearTimeout(this.#pressTimer);
         this.#pressTimer = 0;
-        this.#openedByPress = false;
     }
 
     #onClick(event)
@@ -253,16 +285,49 @@ export class ContextMenu
     {
         const view = this.#doc.defaultView;
         const listeners = [
-            [this.#doc, Events.pointerDown, event => this.#onOutside(event), CAPTURE],
-            [this.#doc, Events.keyDown, event => this.#onKey(event), CAPTURE],
-            [this.#doc, Events.scroll, () => this.Close(), CAPTURE],
-            [view, Events.resize, () => this.Close(), false],
-            [view, Events.blur, () => this.Close(), false],
+            {
+                target: this.#doc,
+                name: Events.pointerDown,
+                listener: event => this.#onOutside(event),
+                capture: CAPTURE,
+            },
+            {
+                target: this.#doc,
+                name: Events.keyDown,
+                listener: event => this.#onKey(event),
+                capture: CAPTURE,
+            },
+            {
+                target: this.#doc,
+                name: Events.scroll,
+                listener: () => this.Close(),
+                capture: CAPTURE,
+            },
+            {
+                target: view,
+                name: Events.resize,
+                listener: () => this.Close(),
+                capture: false,
+            },
+            {
+                target: view,
+                name: Events.blur,
+                listener: () => this.Close(),
+                capture: false,
+            },
         ];
-        for (const [target, name, listener, capture] of listeners)
+        for (const entry of listeners)
         {
-            target.addEventListener(name, listener, capture);
-            this.#unbind.push(() => target.removeEventListener(name, listener, capture));
+            entry.target.addEventListener(
+                entry.name,
+                entry.listener,
+                entry.capture,
+            );
+            this.#unbind.push(() => entry.target.removeEventListener(
+                entry.name,
+                entry.listener,
+                entry.capture,
+            ));
         }
     }
 
@@ -354,9 +419,9 @@ export class ContextMenu
 
     #showPopup({
         items,
-        x,
-        y,
-        altX,
+        left,
+        top,
+        altLeft,
     })
     {
         const level = this.#popups.length;
@@ -365,26 +430,40 @@ export class ContextMenu
         {
             classes.push(MenuConfig.submenuClass);
         }
-        const popup = element(this.#doc, BLOCK_TAG, classes.join(CLASS_SEPARATOR));
+        const popup = element(
+            this.#doc,
+            BLOCK_TAG,
+            classes.join(CLASS_SEPARATOR),
+        );
         popup.setAttribute(Aria.role, Aria.menu);
         popup.setAttribute(Aria.orientation, Aria.vertical);
         popup.append(...items.map(item => this.#entry(item, level)));
         this.#layer.append(popup);
         this.#popups.push(popup);
-        this.#place(popup, x, y, altX);
+        this.#place(
+            popup,
+            left,
+            top,
+            altLeft,
+        );
         return popup;
     }
 
-    #place(popup, x, y, altX)
+    #place(
+        popup,
+        anchorLeft,
+        anchorTop,
+        altLeft,
+    )
     {
         const view = this.#doc.defaultView;
         const margin = Placement.edgeMarginPx;
         const { width, height } = popup.getBoundingClientRect();
-        const fitsRight = x + width + margin <= view.innerWidth;
+        const fitsRight = anchorLeft + width + margin <= view.innerWidth;
         const left = fitsRight
-            ? x
-            : Math.max(margin, Math.min(altX - width, view.innerWidth - width - margin));
-        const top = Math.max(margin, Math.min(y, view.innerHeight - height - margin));
+            ? anchorLeft
+            : Math.max(margin, Math.min(altLeft - width, view.innerWidth - width - margin));
+        const top = Math.max(margin, Math.min(anchorTop, view.innerHeight - height - margin));
         popup.style.left = `${left}px`;
         popup.style.top = `${top}px`;
     }
@@ -393,13 +472,21 @@ export class ContextMenu
     {
         if (item.separator)
         {
-            const line = element(this.#doc, BLOCK_TAG, MenuConfig.separatorClass);
+            const line = element(
+                this.#doc,
+                BLOCK_TAG,
+                MenuConfig.separatorClass,
+            );
             line.setAttribute(Aria.role, Aria.separator);
             return line;
         }
         if (item.heading)
         {
-            const heading = element(this.#doc, BLOCK_TAG, MenuConfig.headingClass);
+            const heading = element(
+                this.#doc,
+                BLOCK_TAG,
+                MenuConfig.headingClass,
+            );
             heading.textContent = item.heading;
             return heading;
         }
@@ -408,7 +495,11 @@ export class ContextMenu
 
     #choice(item, level)
     {
-        const entry = element(this.#doc, ENTRY_TAG, MenuConfig.itemClass);
+        const entry = element(
+            this.#doc,
+            ENTRY_TAG,
+            MenuConfig.itemClass,
+        );
         entry.type = BUTTON_TYPE;
         entry.setAttribute(Aria.role, Aria.menuItem);
         entry.textContent = item.label;
@@ -420,7 +511,11 @@ export class ContextMenu
         }
         if (item.items)
         {
-            this.#markSubmenu(entry, item, level);
+            this.#markSubmenu(
+                entry,
+                item,
+                level,
+            );
             return entry;
         }
         entry.addEventListener(Events.click, () => this.#choose(item));
@@ -428,16 +523,28 @@ export class ContextMenu
         return entry;
     }
 
-    #markSubmenu(entry, item, level)
+    #markSubmenu(
+        entry,
+        item,
+        level,
+    )
     {
         entry.classList.add(MenuConfig.hasSubmenuClass);
         entry.dataset.submenu = '';
         entry.setAttribute(Aria.popup, Aria.menu);
         entry.setAttribute(Aria.expanded, Aria.falsy);
-        const caret = element(this.#doc, SPAN_TAG, MenuConfig.caretClass);
+        const caret = element(
+            this.#doc,
+            SPAN_TAG,
+            MenuConfig.caretClass,
+        );
         caret.textContent = MenuConfig.caret;
         entry.append(caret);
-        const open = () => this.#openSubmenu(entry, item, level);
+        const open = () => this.#openSubmenu(
+            entry,
+            item,
+            level,
+        );
         entry.addEventListener(Events.click, open);
         entry.addEventListener(Events.pointerEnter, () => !entry.disabled && open());
     }
@@ -450,7 +557,11 @@ export class ContextMenu
         }
     }
 
-    #openSubmenu(entry, item, level)
+    #openSubmenu(
+        entry,
+        item,
+        level,
+    )
     {
         const alreadyOpen = entry.classList.contains(MenuConfig.openClass);
         if (alreadyOpen && this.#popups.length > level + 1)
@@ -463,9 +574,9 @@ export class ContextMenu
         const box = entry.getBoundingClientRect();
         const popup = this.#showPopup({
             items: item.items,
-            x: box.right + Placement.submenuGapPx,
-            y: box.top,
-            altX: box.left - Placement.submenuGapPx,
+            left: box.right + Placement.submenuGapPx,
+            top: box.top,
+            altLeft: box.left - Placement.submenuGapPx,
         });
         enabledEntries(popup)[0]?.focus();
     }
@@ -474,6 +585,10 @@ export class ContextMenu
     {
         const context = this.#context;
         this.Close();
-        this.#run(item.action, item.args || {}, context);
+        this.#run(
+            item.action,
+            item.args || {},
+            context,
+        );
     }
 }
