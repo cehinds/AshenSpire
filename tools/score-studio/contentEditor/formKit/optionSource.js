@@ -301,13 +301,19 @@ export function SourceOptions(named, context)
     return withAffixes(resolved.options || [], resolved);
 }
 
-// Each option with the item it came from, so a control can show the item's own words.
-// Sources that do not read a file's items give `item: null`.
+// Keep the source record when a control shows the display name beside its stored ID.
 export function SourceItems(named, context)
 {
     const resolved = ResolveSource(named, context.sections);
     const isFile = Boolean(resolved?.file) && !isUnion(resolved);
-    if (!isFile)
+    const moduleRows = IsModuleSource(resolved)
+        ? ModuleSourceValue(resolved)
+        : null;
+    const hasModuleRows = Array.isArray(moduleRows) && moduleRows.every((item) =>
+    {
+        return item !== null && typeof item === 'object';
+    });
+    if (!isFile && !hasModuleRows)
     {
         return SourceOptions(named, context).map((value) => ({
             value,
@@ -315,7 +321,9 @@ export function SourceItems(named, context)
         }));
     }
     const key = resolved.key || DEFAULT_KEY;
-    const items = fileItems(resolved, context);
+    const items = hasModuleRows
+        ? moduleRows
+        : fileItems(resolved, context);
     const listed = Array.isArray(items)
         ? items
         : [];
