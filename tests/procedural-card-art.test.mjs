@@ -23,6 +23,11 @@ import { optionRowList } from '../src/ui/components/optionRowList.js';
 import { restoreArtPlaceholders } from '../src/ui/artFallback.js';
 
 const recipe = (type = 'attack', tags = ['camp:physical'], rank = 1) => proceduralCardArt({ type, tags, rank });
+// These cases exercise the reviewed fallback when an author leaves a status unassigned.
+const unassignedStatuses = {
+  registries: { balance: { cardArt: { statusSymbols: {}, statusTreatments: {} } } },
+};
+const unassignedRecipe = (type, tags, rank) => proceduralCardArt({ type, tags, rank }, unassignedStatuses);
 const modifierSprites = art => art.componentArt.sprites.filter(sprite => sprite.id.startsWith('modifier-'));
 
 test('configured stat cutouts render with fixed neutral objects and light directional accents in both camps', () => {
@@ -182,14 +187,14 @@ test('generic physical Skills use the approved static object while spells and sp
   const object = art => art.componentArt.sprites.find(sprite => sprite.id === 'object');
   const catalog = JSON.stringify(reviewed.proceduralObjects);
   const tags = ['camp:physical', 'element:fire', 'status:burn'];
-  const first = recipe('skill', tags, 1);
-  const fifth = recipe('skill', tags, 5);
+  const first = unassignedRecipe('skill', tags, 1);
+  const fifth = unassignedRecipe('skill', tags, 5);
   assert.equal(object(first).assetId, 'skill.object');
   assert.equal(object(first).path, 'assets-display/card-cutouts/skill.object.png');
   assert.deepEqual(object(first).transform, { x: 256, y: 320, width: 490, height: 490, rotation: 0, opacity: 0.9, blendMode: 'normal' });
   assert.deepEqual(object(fifth), object(first), 'rank scales decorations only');
   assert.ok(Object.isFrozen(object(first).css));
-  assert.strictEqual(recipe('skill', [...tags].reverse(), 1), first);
+  assert.strictEqual(unassignedRecipe('skill', [...tags].reverse(), 1), first);
   assert.equal(JSON.stringify(reviewed.proceduralObjects), catalog);
   assert.ok(!first.componentArt.sprites.some(sprite => sprite.assetId === 'I.object.0'));
   const aura = art => art.componentArt.sprites.filter(sprite => sprite.assetId === 'I.effect.0');
@@ -300,7 +305,8 @@ test('element background takes precedence over magic and physical defaults, neve
       ? { id: 'camp:spell', color: PROCEDURAL_BACKGROUND_COLORS.magic }
       : { id: 'camp:physical', color: PROCEDURAL_BACKGROUND_COLORS.physical });
     assert.deepEqual(burn.componentArt.backgroundColor, plain.componentArt.backgroundColor);
-    assert.ok(burn.componentArt.sprites.some(sprite => sprite.assetId.startsWith('cue.burn.')), 'Burn retains its status effect');
+    const burnMark = burn.componentArt.sprites.find(sprite => sprite.id === 'status-burn-mark');
+    assert.equal(burnMark?.assetId, contentBundle.balance.cardArt.statusTreatments['status:burn'].focal.assetId);
     assert.deepEqual(earth.componentArt.backgroundColor, { id: 'element:earth', color: PROCEDURAL_BACKGROUND_COLORS.element.earth });
     assert.deepEqual(both.componentArt.backgroundColor, earth.componentArt.backgroundColor);
     assert.strictEqual(both, recipe('defend', ['element:earth', 'status:burn', `camp:${camp}`]));
@@ -311,7 +317,9 @@ test('element background takes precedence over magic and physical defaults, neve
       const html = cardArtLayersHtml(art);
       assert.ok(html.indexOf('data-art-background-color=') < html.indexOf('data-card-art-component='), 'recoloring is behind object and effect PNGs');
       assert.match(html, /mix-blend-mode:color/);
-      assert.doesNotMatch(html, /data-art-background-tint|brightness\(|sepia\(/);
+      assert.doesNotMatch(html, /data-art-background-tint/);
+      const background = html.match(/<span data-art-background-color=[^>]*>/)[0];
+      assert.doesNotMatch(background, /brightness\(|sepia\(/);
       assert.ok(html.indexOf('data-art-background-color=') < html.indexOf('data-art-composition='), 'color treatment precedes the isolated component stage');
     }
     const html = cardArtLayersHtml(both);
@@ -472,7 +480,7 @@ test('status PNG overlays paint above weapons with a bounded boost and preserve 
   const catalogBefore = JSON.stringify(reviewed);
   const sources = new Map(Object.values(reviewed.records).flatMap(row => row.sprites.map(sprite => [sprite.assetId, sprite])));
   for (const camp of ['physical', 'spell']) for (const type of ['attack', 'counter', 'defend']) {
-    const rows = [1, 3, 5].map(rank => recipe(type, [`camp:${camp}`, 'element:fire', 'status:burn', 'status:weak'], rank));
+    const rows = [1, 3, 5].map(rank => unassignedRecipe(type, [`camp:${camp}`, 'element:fire', 'status:burn', 'status:weak'], rank));
     for (let index = 0; index < rows.length; index++) {
       const sprites = rows[index].componentArt.sprites, status = sprites.filter(row => row.id.startsWith('status-'));
       const objects = sprites.filter(row => /^(object|secondaryObject)/.test(row.id));
@@ -611,16 +619,16 @@ test('Simple is procedural before dedicated and curated ID routes, while Reviewe
 });
 test('legacy adapter infers declared utility/status facts only when explicit cardTags are absent', () => {
   const def = { type: 'skill', tags: ['camp:physical'], effects: [{ op: 'heal', amount: 5 }, { op: 'applyStatus', status: 'burn' }] };
-  const inferred = proceduralDefinitionArt(def);
+  const inferred = proceduralDefinitionArt(def, unassignedStatuses);
   assert.ok(inferred.componentArt.sprites.some(sprite => sprite.assetId === 'G.object.0'));
   assert.deepEqual(inferred.statuses, [{ id: 'burn' }]);
   const explicit = { ...def, cardTags: ['camp:physical', 'effect:draw'] };
-  const first = proceduralDefinitionArt(explicit);
-  const changed = proceduralDefinitionArt({ ...explicit, effects: [{ op: 'removeStatus', target: 'self' }], evade: true, attack: { damageType: 'fire' } });
+  const first = proceduralDefinitionArt(explicit, unassignedStatuses);
+  const changed = proceduralDefinitionArt({ ...explicit, effects: [{ op: 'removeStatus', target: 'self' }], evade: true, attack: { damageType: 'fire' } }, unassignedStatuses);
   assert.strictEqual(first, changed);
   assert.ok(first.componentArt.sprites.some(sprite => sprite.assetId === 'F.object.0'));
   assert.deepEqual(first.statuses, []);
-  assert.equal(proceduralDefinitionArt({ ...def, cardTags: [] }), null);
+  assert.equal(proceduralDefinitionArt({ ...def, cardTags: [] }, unassignedStatuses), null);
   const healing = proceduralDefinitionArt({ type: 'skill', tags: ['camp:spell'], effects: [{ op: 'heal', amount: 8 }, { op: 'retain' }] });
   assert.ok(healing.componentArt.sprites.some(sprite => sprite.assetId === 'G.object.0'), 'healing plus Retain keeps the healing leaf; retaining a card is not drawing');
   assert.ok(!healing.componentArt.sprites.some(sprite => sprite.assetId === 'F.object.0'));
