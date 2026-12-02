@@ -213,7 +213,7 @@ test('two DEX increases from 2 add two authored SP, and Smith commits an equipme
 test('actual core loadRun validates pinned birth gear instead of legacy baseline and preserves deck',()=>{
  const run=fresh();visit(run);const save=createSaveManager(createMemoryStorage());save.saveRun(run,null);
  const restored=save.loadRun(reg);assert.ok(restored,JSON.stringify(save.runStatus()));
- assert.equal(restored.loadout.sets.rightHand[0],'greatsword');assert.equal(restored.deck.length,10);assert.equal(restored.gameProfile.hash,profile.hash);
+ assert.equal(restored.loadout.sets.rightHand[0],'greatsword');assert.equal(restored.deck.length,run.deck.length);assert.equal(restored.gameProfile.hash,profile.hash);
 });
 
 

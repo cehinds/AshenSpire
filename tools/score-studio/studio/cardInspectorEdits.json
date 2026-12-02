@@ -309,6 +309,9 @@
     "defaultEffectAmount": 2,
     "effectExtras": {
       "$note": "Fields an effect op starts with besides its amount.",
+      "gainCounterStacks": {
+        "target": "self"
+      },
       "removeStatus": {
         "status": "weak"
       },

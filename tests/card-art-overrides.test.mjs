@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 import { simpleCardArt, proceduralDefinitionArt } from '../src/ui/cardArtComposition.js';
 import {
   ApplyCompositionOverrides,
@@ -99,7 +100,7 @@ test('tag art never changes the card text or its tags', () =>
 test('a card art choice saves to the card file and the schema accepts it', async () =>
 {
   const { PackCardDataProblem } = await import('../tools/score-studio-pack-cards.mjs');
-  const [{ id: shippedId }] = JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/cards.json', import.meta.url), 'utf8'));
+  const [{ id: shippedId }] = ReadResolvedContent('games/ashenspire/packs/core/cards.json');
   const art = { layers: { assets: { object: fixture.cardObject }, hidden: ['foreground'], order: fixture.order } };
   const data = { cards: [{ id: shippedId, set: { art }, unset: [] }], removedCardIds: [] };
   assert.equal(PackCardDataProblem(data), null);

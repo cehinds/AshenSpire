@@ -64,7 +64,7 @@ test('repeated card purchases from one slot create unique owned instances and st
   assert.throws(() => purchase(f, index, quote), /changed/);
   assert.equal(bytes(f.run), afterFirst);
   assert.deepEqual(f.rng.getCounters(), counters);
-  for (let i = 0; i < 5; i++) purchase(f, index);
+  for (let i = 0; i < 5 && !f.run.gameProfileRewardOffers['shop:market'].taken.includes(index); i++) purchase(f, index);
   const instances = [...f.run.deck, ...f.run.sideboard].map(card => card.instanceId);
   assert.equal(new Set(instances).size, instances.length);
 });

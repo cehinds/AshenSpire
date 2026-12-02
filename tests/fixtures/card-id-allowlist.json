@@ -3406,8 +3406,6 @@
       "strike"
     ],
     "tests/preview-memo-live-state.test.mjs": [
-      "core.defend",
-      "core.strike",
       "greatswordSunderingHew"
     ],
     "tests/preview-memo-prewarm.test.mjs": [
