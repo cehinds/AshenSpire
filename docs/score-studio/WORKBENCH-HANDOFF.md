@@ -4,16 +4,35 @@ Updated 2026-12-02. Branch: `codex/rpg-art-library-trims`.
 
 ## Checkpoint status
 
-This is an unfinished development checkpoint, not an acceptance or release receipt.
-The art library and metallic trims are committed through `99f7b3f395` and pushed.
-The subsequent workbench changes are partially implemented. Preserve all work;
+This remains an unfinished development checkpoint, not an acceptance or release receipt.
+The branch is pushed through frequent scoped checkpoints. Preserve all work;
 `buildordinal.json` is generated/preexisting local state and excluded from commits.
 
-Known immediate boot blocker: `studio/sandboxControls.js` imports
-`studio/playScenarios.js`, which has not yet been implemented. The new quick menu
-also expects that module and `OpenDesignLibraryAction` from `designLibraryPane.js`.
-Canvas transforms and layer locks are not yet connected to a complete editor.
-Do not infer browser acceptance from earlier tests.
+The old boot blockers are repaired: `playScenarios.js` and
+`OpenDesignLibraryAction` now exist, Dev was integrated in `6d563059ff`, and root
+observed successful Studio boot without captured errors. Scenarios and normal
+runs share the central Play pane; project/portable persistence is implemented.
+Naming, icons and optional main-object tag priority use the existing stores.
+Canvas numeric transforms, real pointer translation, rotation and Undo were
+observed by root; later layout/config refactors still need fresh browser review.
+The latest core PASS predates those later edits and is not full-current acceptance.
+
+Scoped continuation sources:
+
+- [Canvas implementation](canvas-handoff.md): functional baseline; later seven-case
+  model suite and metadata-preserving edits are recorded below.
+- [Collection editors](collection-editor-handoff.md): structured source ownership
+  and temporary-file verification; the old checkbox test has since been repaired.
+- [Card face wording](wording-handoff.md): modes, safety checks and outstanding visual review.
+- [Trigger builder contract](trigger-builder-plan.md): approved source/runtime boundaries;
+  implementation is active in another worker. Its proposed-status heading is historical,
+  so inspect the newest source and worker checkpoint before continuing it.
+- [Initial browser audit](design-workbench-audit.md): baseline evidence only.
+
+Outstanding: finish and review the trigger builder, rebuild current source, run
+current guards and proportionate integration tests, then complete all requested
+browser Save/reload/runtime checks and fresh desktop/phone screenshots. Do not
+infer full acceptance from individual model tests or earlier screenshots.
 
 ## Authority and working method
 
@@ -31,7 +50,8 @@ Do not infer browser acceptance from earlier tests.
 Live GitHub pull collection checked 2026-12-02: only open PR #3050 (Review to Test),
 not a competing feature implementation. GitHub search returned issues despite its
 PR qualifier, so the pull collection was used instead. Fetched `origin/dev` is
-`e8915bc56d`; the local branch has three unique commits and is 88 commits behind.
+`e8915bc56d` at the initial audit; the branch was then behind Dev. That comparison
+is historical: integration commit `6d563059ff` brought those fetched changes in.
 Recent merged receipts verified against live GitHub and fetched Dev changelog:
 
 | Existing work | Reuse |
