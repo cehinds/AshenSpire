@@ -18,9 +18,10 @@ const registries = bindGameProfileRegistries(createRegistries(applyGameProfileTo
 // The one-pick Core block is covered by tests/core-rest-one-pick.test.mjs.
 const LEGACY_RESTS = { servicesPerVisit: 'all', services: ['smith', 'levelUp', 'upgradeCard'],
   recovery: { hp: 'full', sp: 'full', mp: 'full', healingFlasks: 'full', mpFlasks: 'full' }, smith: { free: true, tiersPerService: 1 } };
-function fixture({ legacyDeck = false } = {}) {
+function fixture({ legacyDeck = false, classId = 'reaver' } = {}) {
   const reg = legacyDeck ? legacyCoreRegistries() : registries; // legacyDeck: the pre-rest Core, whose Basics mint without limit
-  const run = createRunState({ seed: 73, classId: 'reaver', registries: reg, runId: 'rest-ui-test' });
+  const profileMeta = classId === 'reaver' ? undefined : { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
+  const run = createRunState({ seed: 73, classId, registries: reg, runId: 'rest-ui-test', profileMeta });
   run.gameProfile.content.rests = structuredClone(LEGACY_RESTS);
   run.mapGraph = buildActMap(registries, createRng(73), run.seatOrder[0], 1);
   run.mapNodeId = Object.values(run.mapGraph.nodes).find(n => n.type === 'shrine').id; // the first rest of act 1 (a branch may open narrow)
@@ -94,7 +95,7 @@ test('normal Smithing quotes keep their authored cost and affordability', () => 
 test('the Core deck editor mints collected trained basics and rejects uncollected or legacy attack mints before mutation', async () => {
   const { deckEditorModel, openDeckEdit } = await import('../src/ui/models/DeckEditorModel.js');
   const { createGameProfileRestDraft } = await import('../src/model/gameProfileRest.js');
-  const { run } = fixture({ legacyDeck: true });
+  const { run } = fixture({ legacyDeck: true, classId: 'rogue' });
   const registries = legacyCoreRegistries();
   const draft = createGameProfileRestDraft(run);
   const session = openDeckEdit(registries, draft);
