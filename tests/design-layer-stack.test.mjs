@@ -1,4 +1,4 @@
-import { RemoveLayers, PinLayer } from '../tools/score-studio/studio/designLayerState.js';
+import { RemoveLayers, PinLayer, SaveTransform } from '../tools/score-studio/studio/designLayerState.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -77,4 +77,23 @@ test('a refused hidden removal is atomic and locking stores the displayed index'
     assert.equal(layers.locked.front, 0);
     PinLayer(layers, order, 'front');
     assert.equal(Object.hasOwn(layers.locked, 'front'), false);
+});
+
+
+test('ordinary transform edits preserve extension metadata and Reset clears the whole transform', () =>
+{
+    const entry = fixture.metadataTransform;
+    for (const region of ['layer', 'art'])
+    {
+        const card = { id: 'fixture-transform', art: {} };
+        const target = { region, active: 'front' };
+        const container = region === 'layer'
+            ? (card.art.layers = { transforms: { front: structuredClone(entry.existing) } }).transforms
+            : (card.art.layout = { art: structuredClone(entry.existing) });
+        const key = region === 'layer' ? 'front' : 'art';
+        SaveTransform(card, target, entry.edit);
+        assert.deepEqual(container[key], entry.expected);
+        SaveTransform(card, target, {});
+        assert.equal(container[key], undefined);
+    }
 });

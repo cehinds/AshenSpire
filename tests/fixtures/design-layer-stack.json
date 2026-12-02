@@ -92,5 +92,24 @@
         "middle": 1
       }
     }
+  },
+  "metadataTransform": {
+    "existing": {
+      "x": 4,
+      "rotation": 8,
+      "review": {
+        "anchor": "kept"
+      }
+    },
+    "edit": {
+      "rotation": 30
+    },
+    "expected": {
+      "x": 4,
+      "rotation": 30,
+      "review": {
+        "anchor": "kept"
+      }
+    }
   }
 }

@@ -97,7 +97,7 @@ export function SaveTransform(card, target, values)
     container[key] ||= {};
     if (Object.keys(transformed).length)
     {
-        container[key][id] = transformed;
+        container[key][id] = { ...container[key][id], ...transformed };
     }
     else
     {
