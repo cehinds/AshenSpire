@@ -41,9 +41,10 @@
     "choiceNote": "They changed after your local draft was made (another tab, or a git pull).",
     "useSaved": "Use the saved file",
     "keepDraft": "Keep my draft",
-    "failedMessage": "Save failed. The save files may be read-only or open elsewhere.",
+    "failedMessage": "Save failed. Try again.",
     "loadFailedStatus": "Could not read the Studio save files ({status}).",
-    "saveFailedStatus": "Save failed ({status})."
+    "saveFailedStatus": "Save failed ({status}).",
+    "failedReason": "Save failed: {message}"
   },
   "studioSaveUi": {
     "$note": "studioSaveUi.js: the File > Save menu item and the toasts after a Save or a failed load.",

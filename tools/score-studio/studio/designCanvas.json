@@ -136,7 +136,8 @@
     "transforms": "transforms",
     "dragstart": "dragstart",
     "img": "img",
-    "copy": "copy"
+    "copy": "copy",
+    "string": "string"
   },
   "centerDivisor": 2,
   "outcomes": {

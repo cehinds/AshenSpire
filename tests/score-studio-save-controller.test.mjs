@@ -630,8 +630,9 @@ test('studio save: a failed save gives a plain message, and the full detail',
     const outcome = await controller.save();
     assert.equal(outcome.result, StudioSaveResult.Failed);
     assert.equal(outcome.detail, detail);
-    assert.match(outcome.message, /^Save failed\./);
-    assert.doesNotMatch(outcome.message, /EPERM|tmp|[\\/]/);
+    assert.match(outcome.message, /^Save failed: Studio save failed/);
+    assert.match(outcome.message, /EPERM/);
+    assert.doesNotMatch(outcome.message, /[\\/]/);
     assert.equal(
       ShortStudioSaveMessage('EACCES: open \'/tmp/qa/artLayers.json\''),
       'EACCES: open \'artLayers.json\'',
@@ -901,4 +902,20 @@ test('studio save: after a Save the loaded weights file is the one just written'
   assert.equal(outcome.result, StudioSaveResult.Saved);
   assert.deepEqual(controller.loadedFile(weightsName), page.data);
   assert.equal(controller.isFileChanged(weightsName), false);
+});
+
+test('studio save uses the generic failure only when the server gives no reason', async () =>
+{
+  const { studio } = setup();
+  const controller = CreateStudioSave({
+    isLocalServer: true,
+    fetchJson: async (url, init = {}) => init.method === postMethod
+      ? { status: httpServerError, json: { ok: false } }
+      : { status: httpOk, json: { ok: true, revision: revisionOne, files: {} } },
+    download: () => undefined,
+  });
+  await loadWithBaseline(controller);
+  studio.cards = [qaCard];
+  const outcome = await controller.save();
+  assert.equal(outcome.message, 'Save failed. Try again.');
 });

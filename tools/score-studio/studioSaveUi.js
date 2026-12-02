@@ -304,7 +304,9 @@ class StudioSaveUi
         {
             this.#markCardsSaved(sentCards);
         }
-        this.#deps.toast(this.#outcomeText(outcome));
+        const failed = outcome.result === StudioSaveResult.Failed
+            || outcome.result === StudioSaveResult.Stale;
+        this.#deps.toast(this.#outcomeText(outcome), failed ? 'error' : 'success');
         if (outcome.result === StudioSaveResult.Failed)
         {
             this.#showFailed(pill, outcome.detail);

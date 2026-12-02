@@ -10,7 +10,7 @@ export function ParseDesignDragPayload(raw)
     try
     {
         const payload = JSON.parse(raw);
-        return Object.hasOwn(ui.dragKinds, payload.kind) && typeof payload.id === 'string'
+        return Object.hasOwn(ui.dragKinds, payload.kind) && typeof payload.id === ui.tokens.string
             && payload.id ? payload : null;
     }
     catch

@@ -222,6 +222,9 @@
     "tools/score-studio/studio/designComponentPreview.js": {
       "max": 0
     },
+    "tools/score-studio/studio/designDrag.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/designLayerStack.js": {
       "max": 0
     },

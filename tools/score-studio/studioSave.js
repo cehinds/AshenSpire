@@ -381,7 +381,11 @@ class StudioSaveController
             const detail = reply.json?.error || statusDetail;
             return {
                 result: StudioSaveResult.Failed,
-                message: failedMessage,
+                message: reply.json?.error
+                    ? StudioText('toolsDialogs.studioSave.failedReason', {
+                        message: ShortStudioSaveMessage(reply.json.error),
+                    })
+                    : failedMessage,
                 detail,
             };
         }
