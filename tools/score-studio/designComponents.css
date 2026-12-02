@@ -120,3 +120,64 @@ body.studio-body .design-component-field input:focus-visible {
     outline: 2px solid var(--st-accent);
     outline-offset: 1px;
 }
+
+/* Trigger controls stay compact in the narrow pane without hiding their labels. */
+body.studio-body .trigger-builder-form {
+    display: grid;
+    gap: var(--studio-gap-2);
+    min-width: 0;
+    max-width: 100%;
+}
+
+body.studio-body .trigger-builder-selectors,
+body.studio-body .trigger-builder-row-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--studio-gap-2);
+    min-width: 0;
+}
+
+body.studio-body .trigger-builder-selectors > :first-child,
+body.studio-body .trigger-builder-row-fields > :first-child {
+    grid-column: 1 / -1;
+}
+
+body.studio-body .trigger-builder-row {
+    display: grid;
+    gap: var(--studio-gap-1);
+    min-width: 0;
+    padding: var(--studio-gap-2);
+    border: 1px solid var(--st-border);
+    border-radius: var(--studio-radius);
+    background: var(--st-surface-2);
+}
+
+body.studio-body .trigger-builder-actions,
+body.studio-body .trigger-builder-gates {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--studio-gap-1);
+    min-width: 0;
+}
+
+body.studio-body .trigger-builder-actions button,
+body.studio-body .trigger-builder-drag {
+    flex: 0 0 auto;
+    min-width: 28px;
+    min-height: 28px;
+}
+
+body.studio-body .trigger-builder-drag {
+    cursor: grab;
+    touch-action: none;
+}
+
+body.studio-body .trigger-builder-form .design-component-field,
+body.studio-body .trigger-builder-form .studio-search-choice {
+    min-width: 0;
+}
+
+body.studio-body .trigger-builder-gates .design-component-field {
+    width: auto;
+}
