@@ -160,13 +160,17 @@ function buildWorkflows(
                     button: 'right',
                 });
                 metrics.RightClick('Selected blank card tile');
-                const contextMenu = page.locator('#card-context-menu');
+                const contextMenu = page.locator('.studio-context-menu');
                 await contextMenu.waitFor({ state: 'visible' });
-                await contextMenu.locator('button').filter({ hasText: /^Delete card$/ }).click();
-                metrics.Click('Context menu > Delete card');
+                await contextMenu.locator('[data-item-id="delete"]').click();
+                metrics.Click('Context menu > Delete');
+                const confirmBtn = page.locator('dialog.studio-modal[open] button[value="confirm"]');
+                await confirmBtn.waitFor({ state: 'visible' });
+                await confirmBtn.click();
+                metrics.Click('Confirm delete modal');
                 await pause();
                 assert.equal(await page.locator('.studio-card-tile').count(), beforeCount);
-                metrics.Note('Quickbar + New & right-click Delete (0 top menus)');
+                metrics.Note('Quickbar + New & right-click Delete with confirm modal');
             },
         },
         {
@@ -532,20 +536,24 @@ function buildWorkflows(
                 const coreTile = page.locator('.studio-card-tile[data-card-id^="core."]').first();
                 await coreTile.click({ button: 'right' });
                 metrics.RightClick('Core card tile');
-                const menu = page.locator('#card-context-menu');
+                const menu = page.locator('.studio-context-menu');
                 await menu.waitFor({ state: 'visible' });
-                const deleteItem = menu.locator('button').filter({ hasText: /^Delete card$/ });
+                const deleteItem = menu.locator('[data-item-id="delete"]');
                 assert.equal(
                     await deleteItem.isDisabled(),
                     true,
                     'core card Delete action is disabled in context menu',
                 );
-                await menu.locator('button').filter({ hasText: /^Tune card weights$/ }).click();
-                metrics.Click('Context menu > Tune card weights');
+                await page.keyboard.press('Escape');
+                await page.locator('label:has(> #edit-sp)').click({ button: 'right' });
+                metrics.RightClick('SP cost field');
+                await menu.waitFor({ state: 'visible' });
+                await menu.locator('[data-item-id="openWeights"]').click();
+                metrics.Click('Field context menu > Open in Weights');
                 assert.equal(
                     await page.locator('#studio-customization-pane').getAttribute('data-scope'),
                     'global',
-                    'Tune card weights switched dock to Weights view',
+                    'Open in Weights switched dock to Weights view',
                 );
                 await clickTracked(
                     page,
@@ -553,7 +561,7 @@ function buildWorkflows(
                     '.customization-view-tab[data-view-tab="properties"]',
                     'Back to Properties',
                 );
-                metrics.Note('Core delete protected; right-click Tune weights works in 2 clicks');
+                metrics.Note('Core delete protected; field right-click Open in Weights works');
             },
         },
         {

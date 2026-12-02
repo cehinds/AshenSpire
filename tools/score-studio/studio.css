@@ -1846,12 +1846,6 @@ body.studio-body .play-game-frame.is-mobile {
   border: 1px solid var(--st-border);
   border-radius: 14px;
 }
-body.studio-body .card-context-menu {
-  position: fixed;
-  z-index: 200;
-  min-width: 196px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / .45);
-}
 body.studio-body .feature-score.is-tunable {
   cursor: pointer;
 }

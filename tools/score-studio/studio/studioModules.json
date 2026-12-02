@@ -756,13 +756,6 @@
       "$note": "Local game build test view and pane: lazy iframe load, reload and desktop/mobile viewport toggle."
     },
     {
-      "id": "cardContextMenu",
-      "path": "./cardContextMenu.js",
-      "enabled": true,
-      "wiredByBoot": true,
-      "$note": "Right-click contextual menu on card tiles for single and multi-card actions."
-    },
-    {
       "id": "quickActions",
       "path": "./quickActions.js",
       "enabled": true,

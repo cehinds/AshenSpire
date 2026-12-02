@@ -105,9 +105,6 @@
     "tools/score-studio/studio/cardCommands.js": {
       "max": 9
     },
-    "tools/score-studio/studio/cardContextMenu.js": {
-      "max": 0
-    },
     "tools/score-studio/studio/cardEdit.js": {
       "max": 6
     },
