@@ -380,6 +380,14 @@ effect actions and their outcome receipts. Builder visual bindings require that 
 ID as well as the owner origin; another reaction from the same owner cannot play them.
 The ID is presentation provenance, never a new trigger gate or gameplay operation.
 
+Cards keep their existing direct `effects` (Played) and `onTurnEndInHand` lifecycle
+lists. Optional presentation metadata `reactionIds: {played?, endTurnInHand?}` gives
+each lifecycle one stable ID. The existing action queues carry that lifecycle's
+actual card ID and reaction ID into outcome provenance, without adding `card.hooks`,
+changing scaling, consuming RNG or introducing trigger gates. A card lifecycle
+visual binding matches that card and lifecycle ID; its effects remain the existing
+ordered list and its unknown card fields and other lifecycle remain untouched.
+
 ### 3.7 Status model — statuses are content, not code
 
 `src/content/statuses.js` defines every status over a generic model interpreted by `src/engine/statuses.js`; adding a status needs no engine change. Schema:
