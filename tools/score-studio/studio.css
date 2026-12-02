@@ -107,7 +107,7 @@ body.studio-body .sandbox-poise-bonus { color: #c49bff; font-weight: 700; }
 body.studio-body .studio-topbar {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "menus name brand";
+  grid-template-areas: "menus name brand" "quick quick quick";
   align-items: center;
   gap: var(--studio-gap-2);
   min-height: 44px;
@@ -844,7 +844,7 @@ body.studio-body .studio-toast {
     z-index: 20;
     flex-shrink: 0;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "menus brand" "name name";
+    grid-template-areas: "menus brand" "quick quick" "name name";
     row-gap: 0;
     padding: env(safe-area-inset-top, 0px) max(var(--studio-gap-2), env(safe-area-inset-right, 0px)) 0 max(var(--studio-gap-2), env(safe-area-inset-left, 0px));
   }
@@ -1787,11 +1787,33 @@ body.studio-body .weight-col-titles .weight-col-surcharge { justify-self: center
 }
 
 body.studio-body .studio-quickbar {
+  grid-area: quick;
+  grid-column: 1 / -1;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   flex-wrap: nowrap;
   margin-left: auto;
+}
+@media (max-width: 600px) {
+  body.studio-body .studio-topbar {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "brand" "menus" "quick" "name";
+  }
+  body.studio-body .studio-brand { justify-content: space-between; }
+  body.studio-body .studio-menubar { flex-wrap: wrap; }
+  body.studio-body .studio-quickbar {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    margin-left: 0;
+    min-width: 0;
+  }
+  body.studio-body .studio-quickbar .studio-quick-split { max-width: 100%; }
+  body.studio-body .studio-quickbar .studio-quick-split > .s-btn {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 body.studio-body .studio-quickbar .s-btn-sm {
   height: 26px;
