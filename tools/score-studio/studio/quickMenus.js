@@ -5,6 +5,7 @@ import { SaveStudioFiles } from './menuBuilder.js';
 import { SetCustomizationView } from './views.js';
 import { ActiveDesignScope, SelectDesignScope } from './designScopes.js';
 import { StudioUi } from './studioState.js';
+import { ShowPlayMode } from './playView.js';
 import { SaveSelectedCardAs } from './paneActionHandlers.js';
 import { DomEvent } from './kit/dom.js';
 
@@ -47,7 +48,11 @@ async function run(item)
             }
             return SaveSelectedCardAs();
         }
-        case 'play': return SetCustomizationView('play');
+        case 'play':
+        {
+            SetCustomizationView('play');
+            return ShowPlayMode();
+        }
         default:
         {
             SetCustomizationView('play');
@@ -106,6 +111,9 @@ export function WireQuickMenus()
     for (const [key, spec] of Object.entries(table))
     {
         const primary = document.getElementById(quick.quickIds[key]);
-        if (primary) attach(primary, spec);
+        if (primary && !document.getElementById(primary.id + '-actions'))
+        {
+            attach(primary, spec);
+        }
     }
 }

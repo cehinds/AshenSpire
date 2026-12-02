@@ -117,3 +117,19 @@ running; browser acceptance belongs to the root session and is not yet claimed.
 The no-literals guard remains red from unfinished checkpoint modules and the new
 scenario modules needing registry/config cleanup; do not treat this as a finished
 PR. Canvas and complete rules/source-trigger editors remain outside this wave.
+
+Core verification completed with exit 0: `node tests/run-node.mjs --no-selftests
+--no-discovered`. Its linkcheck linked 3865/3865 module graphs; its fixed-seed
+runsim completed 20 runs with zero crashes or softlocks. Many mechanic tests
+remain deliberately disabled by repository configuration. Root observed Studio
+boot without captured browser errors; quick dropdown interaction needs retest.
+
+Scenario routing follow-up: the existing scenario controls and playable combat
+arena now move together into `play-game-host`, so Customize > Play shows them.
+One Play mode selector switches between Local game and Scenario; quick Choose,
+Configure and Launch select Scenario, while primary Play restores Local game.
+A DOM ownership test verifies one arena, no duplicate fields and reversible view
+visibility. Menu wiring is idempotent; the single-click unit checks both opening
+and closing after duplicate registration. These five focused tests pass.
+Root found keyboard dropdown operation works; IAB mouse-coordinate distortion
+made its mouse observation inconclusive, so real mouse acceptance uses Chrome.

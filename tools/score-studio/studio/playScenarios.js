@@ -1,6 +1,7 @@
 import controls from './sandboxControls.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
 import { deckCatalogOptions } from '../deckCatalog.js';
+import { ShowPlayMode } from './playView.js';
 import { state } from './studioState.js';
 import { ClearSandboxDeck, StartSandboxCombat } from './sandbox.js';
 import { LoadScenarios, SaveScenario, ScenarioProblem } from './playScenarioModel.js';
@@ -136,6 +137,7 @@ function launch()
 
 export function OpenPlayScenarios(action)
 {
+    ShowPlayMode(true);
     refreshDecks();
     if (action === 'launch')
     {

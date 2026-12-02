@@ -1,5 +1,16 @@
 {
   "$note": "Local game build test view and pane config.",
+  "scenario": {
+    "sourceId": "tab-sandbox",
+    "hostId": "play-scenario-host",
+    "toolbarId": "play-game-toolbar",
+    "frameStageSelector": ".play-frame-stage",
+    "normalLabel": "Local game",
+    "scenarioLabel": "Scenario",
+    "modeId": "play-mode",
+    "modeLabel": "Play mode",
+    "hostClass": "play-scenario-host"
+  },
   "viewId": "play",
   "tabPanelId": "tab-play",
   "hostId": "play-game-host",

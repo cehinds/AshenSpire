@@ -35,6 +35,7 @@ const PANEL_WALK_KEYS = Object.freeze([
     KeyName.End,
 ]);
 const commandStates = menuTable.commandStates;
+const wiredMenus = new WeakSet();
 
 /** The menu markup every menu builder shares: the menu class, its selector and item role. */
 export const MenuMarkup = Object.freeze({
@@ -179,6 +180,11 @@ function onPanelClick(event)
 
 export function WireStudioMenu(menu)
 {
+    if (wiredMenus.has(menu))
+    {
+        return;
+    }
+    wiredMenus.add(menu);
     const parts = {
         menu,
         ...menuParts(menu),

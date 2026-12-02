@@ -79,6 +79,7 @@ export function ReloadPlayView()
 
 export function Wire()
 {
+    mountModeButtons();
     document.getElementById(playConfig.reloadId)?.addEventListener(
         DomEvent.Click,
         ReloadPlayView,
@@ -91,4 +92,62 @@ export function Wire()
         DomEvent.Click,
         () => setViewportMode(true),
     );
+}
+
+/** Keeps normal runs and configured fights in the same dockable Play host. */
+export function ShowPlayMode(scenario = false)
+{
+    const host = hostElement();
+    const config = playConfig.scenario;
+    let arena = document.getElementById(config.hostId);
+    if (!host)
+    {
+        return;
+    }
+    if (!arena)
+    {
+        arena = document.createElement('div');
+        arena.id = config.hostId;
+        arena.className = config.hostClass;
+        const source = document.getElementById(config.sourceId);
+        arena.append(...Array.from(source?.children || []));
+        host.append(arena);
+    }
+    arena.hidden = !scenario;
+    host.querySelector(config.frameStageSelector).hidden = scenario;
+    const picker = document.getElementById(config.modeId);
+    if (picker)
+    {
+        picker.value = String(scenario);
+    }
+    if (!scenario)
+    {
+        EnsurePlayViewLoaded();
+    }
+}
+
+function mountModeButtons()
+{
+    const config = playConfig.scenario;
+    const toolbar = document.getElementById(config.toolbarId);
+    if (!toolbar || document.getElementById(config.modeId))
+    {
+        return;
+    }
+    const picker = document.createElement('select');
+    picker.id = config.modeId;
+    picker.setAttribute('aria-label', config.modeLabel);
+    for (const [value, label] of [
+        [false, config.normalLabel],
+        [true, config.scenarioLabel],
+    ])
+    {
+        const option = document.createElement('option');
+        option.value = String(value);
+        option.textContent = label;
+        picker.append(option);
+    }
+    picker.addEventListener(DomEvent.Change, () => ShowPlayMode(picker.value === String(true)));
+    toolbar.append(picker);
+    ShowPlayMode();
 }
