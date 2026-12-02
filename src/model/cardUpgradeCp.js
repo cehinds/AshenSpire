@@ -46,7 +46,11 @@ export function CardDefinitionToScoreFace(
     {
         return face;
     }
-    def = ExpandCustomTags(def, rules?.customTags ?? registries?.customTags);
+    const customTags = rules?.customTags
+        ?? rules?.balance?.customTags
+        ?? registries?.customTags
+        ?? registries?.balance?.customTags;
+    def = ExpandCustomTags(def, customTags);
     const reference = registries && rules
         ? { registries, rules }
         : CardScoreReferenceContext(def, { registries });

@@ -1,5 +1,5 @@
 {
-  "$note": "The Card Types a card can take, in picker order. id: stored on the card as cardType. name: the picker word. faceLabel: the word the card face footer prints. baseType: the engine type the card keeps (attack, skill, or auto: Attack when it deals damage). maneuver: the stance tag the type adds (maneuver:<id>), blank for none. stance: the stance list entry this type plays, so turning that entry off hides the type. scoringKind: the scoring category the type is read as.",
+  "$note": "Card Types in picker order: id, label, footer word, baseType, maneuver/stance link, and scoringKind.",
   "types": [
     {
       "id": "attack",

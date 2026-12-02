@@ -2,7 +2,11 @@
 // Pure helpers; cardFeatureEdits draws the chips and records each add.
 
 /** The recent list with `value` moved to the front, kept to `limit` entries. */
-export function NextRecentFeatures(recent, value, limit)
+export function NextRecentFeatures(
+    recent,
+    value,
+    limit,
+)
 {
     return [
         value,
@@ -11,7 +15,11 @@ export function NextRecentFeatures(recent, value, limit)
 }
 
 /** The chip values to show: recent ones first, then defaults not already shown, `count` in all. */
-export function ChipValues(recent, defaults, count)
+export function ChipValues(
+    recent,
+    defaults,
+    count,
+)
 {
     const shown = [];
     for (const value of [...recent, ...defaults])

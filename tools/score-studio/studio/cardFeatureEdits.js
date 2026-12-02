@@ -40,7 +40,6 @@ import {
 } from './kit/studioConfig.js';
 
 const FieldId = Object.freeze(editTable.featureFieldIds);
-const CHIP_PLUS_TEXT = 'cardsTab.quickAdd.plusName';
 const DIRECT_STACK_OPS = Object.keys(editTable.directStackOps.tips);
 const ADD_SELECT_ID = DomIds.addFeatureSelect;
 const featureBindings = editTable.featureBindings;
@@ -192,7 +191,7 @@ function buildQuickChips()
         button.setAttribute(valueAttribute, value);
         button.textContent = textOf.has(value)
             ? StudioText(textOf.get(value))
-            : StudioText(CHIP_PLUS_TEXT, { name: featureName(value) });
+            : StudioText(editTable.quickAddChips.plusNameText, { name: featureName(value) });
         button.title = FeatureTitleText(FeatureValueInfo(value));
         container.appendChild(button);
     }

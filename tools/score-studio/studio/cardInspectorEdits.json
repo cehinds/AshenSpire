@@ -394,7 +394,8 @@
     "chipClass": "q-chip",
     "chipElement": "button",
     "chipType": "button",
-    "valueAttribute": "data-quick-add"
+    "valueAttribute": "data-quick-add",
+    "plusNameText": "cardsTab.quickAdd.plusName"
   },
   "chargeFields": [
     "damage",

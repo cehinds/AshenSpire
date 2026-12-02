@@ -207,7 +207,11 @@ class ContentEditor
             { className: this.classes.body },
             [
                 listPane,
-                new Splitter(listPane, this.ui, this.config.layout).element,
+                new Splitter(
+                    listPane,
+                    this.ui,
+                    this.config.layout,
+                ).element,
                 this.panes.scroller,
             ],
         );
@@ -460,7 +464,11 @@ class ContentEditor
 }
 
 /** Builds the Game content tab the first time it is shown; a failed open retries next time. */
-export async function OpenContentEditor(panel, drafts = null, layout = null)
+export async function OpenContentEditor(
+    panel,
+    drafts = null,
+    layout = null,
+)
 {
     if (panel.dataset[OPENED_FLAG])
     {

@@ -679,7 +679,11 @@ export function resolveCard(registries, instanceOrRef, breakMeterVersion = insta
   // An upgrade can carry a Block break of its own, so the gate runs on the resolved card.
   const resolved = resolveCardAuthored(registries, instanceOrRef, breakMeterVersion, ruleContext);
   const gated = GateBlockBreakFace(resolved, ruleContext);
-  return ExpandCustomTags(gated, ruleContext?.customTags ?? registries?.customTags);
+  const customTags = ruleContext?.customTags
+    ?? ruleContext?.balance?.customTags
+    ?? registries?.customTags
+    ?? registries?.balance?.customTags;
+  return ExpandCustomTags(gated, customTags);
 }
 
 function resolveCardAuthored(registries, instanceOrRef, breakMeterVersion = instanceOrRef.breakMeterVersion ?? registries.breakMeterVersion, ruleContext = registries) {

@@ -99,7 +99,10 @@ function playAndMeasureEnemyHp(card, customTagsConfig)
     const base = createRegistries(contentBundle);
     const registries = {
         ...base,
-        customTags: customTagsConfig,
+        balance: {
+            ...base.balance,
+            customTags: customTagsConfig,
+        },
         cards: {
             ...base.cards,
             get: id => id === card.id ? card : base.cards.get(id),
@@ -155,7 +158,11 @@ test('ExpandCustomTags expands members and effects idempotently and guards cycle
 
     const cyclic = {
         tags: [
-            { id: 'custom:a', members: ['custom:b'], effects: [{ op: 'draw', target: 'self', amount: 1 }] },
+            {
+                id: 'custom:a',
+                members: ['custom:b'],
+                effects: [{ op: 'draw', target: 'self', amount: 1 }],
+            },
             { id: 'custom:b', members: ['custom:a'], effects: [] },
         ],
     };
@@ -163,7 +170,7 @@ test('ExpandCustomTags expands members and effects idempotently and guards cycle
     assert.equal(cycleExpanded.effects.length, 2);
 });
 
-test('custom tag matches direct members + effects in resolveCard, combat play, CP, and face text', () =>
+test('custom tag matches direct members + effects in resolveCard, combat, CP, and face', () =>
 {
     const withCustom = sampleCard(['custom:sweepSmash']);
     const direct = sampleCard(SWEEP_SMASH.members, SWEEP_SMASH.effects);
@@ -171,7 +178,10 @@ test('custom tag matches direct members + effects in resolveCard, combat play, C
     const base = createRegistries(contentBundle);
     const reg = {
         ...base,
-        customTags: CUSTOM_CONFIG,
+        balance: {
+            ...base.balance,
+            customTags: CUSTOM_CONFIG,
+        },
         cards: {
             ...base.cards,
             get: id => id === withCustom.id ? withCustom : base.cards.get(id),

@@ -13,6 +13,7 @@ import {
 } from './featureText.js';
 import { RenderAddFeatureOptions } from './addFeatureList.js';
 import { FeatureWarningHtml } from './featureBlocks.js';
+import { WrapTagWeightChipHtml } from './tagWeightEdit.js';
 import { RenderNameHint } from './naming.js';
 import { FaceAmountFor, RenderTextWarnings } from './cardText.js';
 import {
@@ -105,7 +106,6 @@ const EffectOp = Object.freeze({
     grantCardCharge: 'grantCardCharge',
 });
 const SELF_TARGET = 'self';
-const TAG_WEIGHT_CLASS = 'tag-weight-edit';
 const SPELL_ABILITY = 'spell';
 const MAX_STACKS = 30;
 const MAX_AMOUNT = 99;
@@ -123,7 +123,6 @@ const RowText = Object.freeze({
     stacksFormulaTip: 'editorDock.featureRows.stacksFormulaTip',
     amountFormulaTip: 'editorDock.featureRows.amountFormulaTip',
     ownAmountTip: 'editorDock.featureRows.ownAmountTip',
-    tagWeightTip: 'editorDock.featureRows.tagWeightTip',
     keywordMultiplier: 'editorDock.featureRows.keywordMultiplier',
     nextSpellCharge: 'editorDock.featureRows.nextSpellCharge',
     nextAttackCharge: 'editorDock.featureRows.nextAttackCharge',
@@ -541,9 +540,8 @@ function tagRowHtml(
     const label = `${labelOpenHtml(info)}${text(RowText.tagPrefix)}`
         + `<strong>${EscapeHtml(tag)}</strong> ${InfoButtonHtml()}</span>`;
     const remove = removeButtonHtml(`data-rm-tag="${EscapeHtml(tag)}"`);
-    const editable = `<span class="${TAG_WEIGHT_CLASS}" data-tag-weight="${EscapeHtml(tag)}" `
-        + `title="${text(RowText.tagWeightTip)}">${chip}</span>`;
-    return `${label}${controlsHtml(`${warning}${editable}`, remove)}${InfoLineHtml(info)}`;
+    const editable = WrapTagWeightChipHtml(tag, chip);
+    return `${label}${controlsHtml(warning + editable, remove)}${InfoLineHtml(info)}`;
 }
 
 function appendFeatureRow(list, html)
@@ -566,37 +564,44 @@ function appendEmptyNote(list)
     list.appendChild(empty);
 }
 
-// Active features list (only what is on this card). Each row carries a score chip, in row order.
-function renderFeatureList(def, sc)
+function appendEffectRows(
+    list,
+    def,
+    nextChip,
+)
 {
-    const list = byId(InspectorId.featureList);
-    list.innerHTML = '';
-    const chips = FeatureScoreChips(FeatureScoreRows(def, sc.face), sc.parts || {});
-    let rowIndex = 0;
-    const nextChip = () => ChipHtml(chips[rowIndex++]);
     (def.effects || []).forEach((effect, index) =>
     {
-        if (effect.op !== EffectOp.loseHp)
+        if (effect.op === EffectOp.loseHp)
         {
-            const kind = effect.op === EffectOp.applyStatus
-                ? FeatureKind.status
-                : FeatureKind.effect;
-            const warning = FeatureWarningHtml(def, {
-                kind,
-                key: effect.status ?? effect.op,
-                effect,
-            });
-            appendFeatureRow(
-                list,
-                effectRowContent(
-                    def,
-                    effect,
-                    index,
-                    `${warning}${nextChip()}`,
-                ),
-            );
+            return;
         }
+        const kind = effect.op === EffectOp.applyStatus
+            ? FeatureKind.status
+            : FeatureKind.effect;
+        const warning = FeatureWarningHtml(def, {
+            kind,
+            key: effect.status ?? effect.op,
+            effect,
+        });
+        appendFeatureRow(
+            list,
+            effectRowContent(
+                def,
+                effect,
+                index,
+                warning + nextChip(),
+            ),
+        );
     });
+}
+
+function appendKeywordAndTagRows(
+    list,
+    def,
+    nextChip,
+)
+{
     (def.keywords || []).forEach((keyword, index) =>
     {
         const warning = FeatureWarningHtml(def, {
@@ -608,7 +613,7 @@ function renderFeatureList(def, sc)
             keywordRowHtml(
                 keyword,
                 index,
-                `${warning}${nextChip()}`,
+                warning + nextChip(),
             ),
         );
     });
@@ -627,6 +632,26 @@ function renderFeatureList(def, sc)
             ),
         );
     });
+}
+
+// Active features list (only what is on this card). Each row carries a score chip, in row order.
+function renderFeatureList(def, sc)
+{
+    const list = byId(InspectorId.featureList);
+    list.innerHTML = '';
+    const chips = FeatureScoreChips(FeatureScoreRows(def, sc.face), sc.parts || {});
+    let rowIndex = 0;
+    const nextChip = () => ChipHtml(chips[rowIndex++]);
+    appendEffectRows(
+        list,
+        def,
+        nextChip,
+    );
+    appendKeywordAndTagRows(
+        list,
+        def,
+        nextChip,
+    );
     appendEmptyNote(list);
 }
 

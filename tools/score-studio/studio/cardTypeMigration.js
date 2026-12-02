@@ -1,4 +1,4 @@
-// Tools > Set Card Type by tag modal: previews footer changes and updates matching cards in one step.
+// Tools > Set Card Type by tag modal: previews footer changes and updates matching cards.
 import { combatCardType } from '../../../src/model/playingCard.js';
 import { StudioText } from '../studioText.js';
 import { state, StudioUi } from './studioState.js';
@@ -116,14 +116,26 @@ function renderPreview(controls)
 
 function runMigration(controls, dialog)
 {
-    PushHistory();
-    const updatedCount = ApplyCardTypeMigration(state.cards, {
+    const options = {
         tag: controls.tagSelect.value,
         targetCardType: controls.typeSelect.value,
         keepTags: controls.keepTags.checked,
         skipSpells: controls.skipSpells.checked,
         applyKind: SetCardKind,
+    };
+    const previewRows = PreviewCardTypeMigration(state.cards, {
+        tag: options.tag,
+        targetCardType: options.targetCardType,
+        skipSpells: options.skipSpells,
+        resolveFooter: combatCardType,
     });
+    if (!previewRows.length)
+    {
+        dialog.close();
+        return;
+    }
+    PushHistory();
+    const updatedCount = ApplyCardTypeMigration(state.cards, options);
     dialog.close();
     if (!updatedCount)
     {
@@ -135,40 +147,8 @@ function runMigration(controls, dialog)
     Toast(StudioText(text.applied, { count: updatedCount }));
 }
 
-function buildControls(dialog)
+function buildActionRow()
 {
-    const tagOptions = CollectCardTags(state.cards).map(tag => ({
-        value: tag,
-        label: tag,
-    }));
-    const typeOptions = CARD_TYPE_ROWS.map(row => ({
-        value: row.id,
-        label: row.name,
-    }));
-    const tagField = buildSelectField(
-        text.tagLabel,
-        dom.tagSelectId,
-        tagOptions,
-    );
-    const typeField = buildSelectField(
-        text.typeLabel,
-        dom.typeSelectId,
-        typeOptions,
-    );
-    const keepTags = buildCheckbox(
-        text.keepTagsLabel,
-        dom.keepTagsId,
-        defaultKeepTags,
-    );
-    const skipSpells = buildCheckbox(
-        text.skipSpellsLabel,
-        dom.skipSpellsId,
-        defaultSkipSpells,
-    );
-    const summary = makeNode(tags.p, classes.summary);
-    summary.id = dom.summaryId;
-    const preview = makeNode(tags.ul, classes.preview);
-    preview.id = dom.previewId;
     const cancelButton = makeNode(
         tags.button,
         classes.button,
@@ -185,6 +165,59 @@ function buildControls(dialog)
     applyButton.id = dom.applyId;
     const actions = makeNode(tags.div, classes.actions);
     actions.append(cancelButton, applyButton);
+    return {
+        actions,
+        cancelButton,
+        applyButton,
+    };
+}
+
+function buildFilterFields()
+{
+    const tagOptions = CollectCardTags(state.cards).map(tag => ({
+        value: tag,
+        label: tag,
+    }));
+    const typeOptions = CARD_TYPE_ROWS.map(row => ({
+        value: row.id,
+        label: row.name,
+    }));
+    return {
+        tagField: buildSelectField(
+            text.tagLabel,
+            dom.tagSelectId,
+            tagOptions,
+        ),
+        typeField: buildSelectField(
+            text.typeLabel,
+            dom.typeSelectId,
+            typeOptions,
+        ),
+        keepTags: buildCheckbox(
+            text.keepTagsLabel,
+            dom.keepTagsId,
+            defaultKeepTags,
+        ),
+        skipSpells: buildCheckbox(
+            text.skipSpellsLabel,
+            dom.skipSpellsId,
+            defaultSkipSpells,
+        ),
+    };
+}
+
+function buildControls(dialog)
+{
+    const fields = buildFilterFields();
+    const summary = makeNode(tags.p, classes.summary);
+    summary.id = dom.summaryId;
+    const preview = makeNode(tags.ul, classes.preview);
+    preview.id = dom.previewId;
+    const {
+        actions,
+        cancelButton,
+        applyButton,
+    } = buildActionRow();
     const body = makeNode(tags.div, classes.body);
     body.append(
         makeNode(
@@ -197,20 +230,20 @@ function buildControls(dialog)
             classes.summary,
             StudioText(text.intro),
         ),
-        tagField.field,
-        typeField.field,
-        keepTags.label,
-        skipSpells.label,
+        fields.tagField.field,
+        fields.typeField.field,
+        fields.keepTags.label,
+        fields.skipSpells.label,
         summary,
         preview,
         actions,
     );
     dialog.append(body);
     return {
-        tagSelect: tagField.select,
-        typeSelect: typeField.select,
-        keepTags: keepTags.input,
-        skipSpells: skipSpells.input,
+        tagSelect: fields.tagField.select,
+        typeSelect: fields.typeField.select,
+        keepTags: fields.keepTags.input,
+        skipSpells: fields.skipSpells.input,
         summary,
         preview,
         cancelButton,

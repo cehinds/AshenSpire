@@ -126,11 +126,19 @@ export class CustomTagsSection extends ContentSection
         return El(
             'div',
             { className: this.tagClasses.list },
-            tags.map((tag, index) => this.Row(tags, tag, index)),
+            tags.map((tag, index) => this.Row(
+                tags,
+                tag,
+                index,
+            )),
         );
     }
 
-    Row(tags, tag, index)
+    Row(
+        tags,
+        tag,
+        index,
+    )
     {
         const shownName = tag.name || tag.id;
         const meta = FillTemplate(this.words.rowMeta, {
@@ -141,7 +149,11 @@ export class CustomTagsSection extends ContentSection
             Button(
                 shownName,
                 this.tagClasses.name,
-                () => this.OpenEdit(tags, tag, index),
+                () => this.OpenEdit(
+                    tags,
+                    tag,
+                    index,
+                ),
                 FillTemplate(this.words.editTip, { name: shownName }),
             ),
             El('span', { className: this.tagClasses.meta, text: meta }),
@@ -174,7 +186,11 @@ export class CustomTagsSection extends ContentSection
         });
     }
 
-    OpenEdit(tags, tag, index)
+    OpenEdit(
+        tags,
+        tag,
+        index,
+    )
     {
         const existingIds = new Set(tags.map(entry => entry.id));
         this.dialogs.EditTag(tag, {

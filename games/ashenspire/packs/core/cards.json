@@ -5871,7 +5871,8 @@
         }
       ],
       "textTemplate": "Deal {damage} damage. Apply {vulnerable} Vulnerable."
-    }
+    },
+    "cardType": "attack"
   },
   {
     "id": "custom.card_mx3wku1i",

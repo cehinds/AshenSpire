@@ -11,7 +11,11 @@ const PIXELS = 'px';
 export class Splitter
 {
     // `layout` ({ Get, Set }) keeps the width with the project; without it, in this browser.
-    constructor(listPane, ui, layout = null)
+    constructor(
+        listPane,
+        ui,
+        layout = null,
+    )
     {
         this.layout = layout;
         this.listPane = listPane;

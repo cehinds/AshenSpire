@@ -83,7 +83,11 @@ export class CustomTagsDialogs
 
     Open(children)
     {
-        const dialog = El('dialog', { className: this.classes.dialog }, children);
+        const dialog = El(
+            'dialog',
+            { className: this.classes.dialog },
+            children,
+        );
         dialog.addEventListener('close', () => dialog.remove());
         document.body.append(dialog);
         dialog.showModal();
@@ -92,15 +96,23 @@ export class CustomTagsDialogs
 
     Field(label, control)
     {
-        return El('label', { className: this.classes.field }, [
-            El('span', { className: this.classes.fieldLabel, text: label }),
-            control,
-        ]);
+        return El(
+            'label',
+            { className: this.classes.field },
+            [
+                El('span', { className: this.classes.fieldLabel, text: label }),
+                control,
+            ],
+        );
     }
 
     Actions(buttons)
     {
-        return El('div', { className: this.classes.dialogActions }, buttons);
+        return El(
+            'div',
+            { className: this.classes.dialogActions },
+            buttons,
+        );
     }
 
     ConfirmDelete(tag, onConfirm)
@@ -113,87 +125,135 @@ export class CustomTagsDialogs
             El('h3', { text: this.text.deleteTitle }),
             El('p', { text: body }),
         ]);
-        const cancel = Button(this.text.cancel, this.classes.button, () => dialog.close());
-        const confirm = Button(this.text.deleteConfirm, this.classes.primaryButton, () =>
-        {
-            dialog.close();
-            onConfirm();
-            this.onChange();
-        });
+        const cancel = Button(
+            this.text.cancel,
+            this.classes.button,
+            () => dialog.close(),
+        );
+        const confirm = Button(
+            this.text.deleteConfirm,
+            this.classes.primaryButton,
+            () =>
+            {
+                dialog.close();
+                onConfirm();
+                this.onChange();
+            },
+        );
         dialog.append(this.Actions([
             cancel,
             confirm,
         ]));
     }
 
-    EditTag(entry, { isNew, existingIds, onSave })
+    EditTag(
+        entry,
+        {
+            isNew,
+            existingIds,
+            onSave,
+        },
+    )
     {
         const draft = structuredClone(entry);
         draft.members = Array.isArray(draft.members) ? draft.members : [];
         draft.effects = Array.isArray(draft.effects) ? draft.effects : [];
         const problem = El('div', { className: this.classes.problem });
-        const { nameInput, idInput, iconSelect } = this.HeaderControls(draft, isNew);
-        const membersBlock = this.MembersEditor(draft);
-        const effectsBlock = this.EffectsEditor(draft);
+        const controls = this.HeaderControls(draft, isNew);
         const title = isNew
             ? this.text.newTitle
             : FillTemplate(this.text.editTitle, { name: entry.name || entry.id });
         const dialog = this.Open([
             El('h3', { text: title }),
-            this.Field(this.text.nameLabel, nameInput),
-            this.Field(this.text.idLabel, idInput),
-            this.Field(this.text.iconLabel, iconSelect),
-            membersBlock,
-            effectsBlock,
+            this.Field(this.text.nameLabel, controls.nameInput),
+            this.Field(this.text.idLabel, controls.idInput),
+            this.Field(this.text.iconLabel, controls.iconSelect),
+            this.MembersEditor(draft),
+            this.EffectsEditor(draft),
             problem,
         ]);
-        const cancel = Button(this.text.cancel, this.classes.button, () => dialog.close());
-        const save = Button(this.text.save, this.classes.primaryButton, () =>
-        {
-            const error = this.ValidateAndCommit({
-                draft,
-                nameInput,
-                idInput,
-                iconSelect,
-                existingIds,
-                originalId: isNew ? null : entry.id,
-            });
-            if (error)
-            {
-                problem.textContent = error;
-                return;
-            }
-            dialog.close();
-            onSave(draft);
-            this.onChange();
+        const onConfirm = () => this.SaveEditedTag({
+            dialog,
+            draft,
+            controls,
+            existingIds,
+            originalId: isNew ? null : entry.id,
+            problem,
+            onSave,
         });
         dialog.append(this.Actions([
-            cancel,
-            save,
+            Button(
+                this.text.cancel,
+                this.classes.button,
+                () => dialog.close(),
+            ),
+            Button(
+                this.text.save,
+                this.classes.primaryButton,
+                onConfirm,
+            ),
         ]));
+    }
+
+    SaveEditedTag({
+        dialog,
+        draft,
+        controls,
+        existingIds,
+        originalId,
+        problem,
+        onSave,
+    })
+    {
+        const error = this.ValidateAndCommit({
+            draft,
+            nameInput: controls.nameInput,
+            idInput: controls.idInput,
+            iconSelect: controls.iconSelect,
+            existingIds,
+            originalId,
+        });
+        if (error)
+        {
+            problem.textContent = error;
+            return;
+        }
+        dialog.close();
+        onSave(draft);
+        this.onChange();
+    }
+
+    TextInput(
+        fieldKey,
+        placeholder,
+        value,
+    )
+    {
+        const input = El('input', {
+            className: this.classes.control,
+            attributes: {
+                type: 'text',
+                placeholder,
+                'data-ct-field': fieldKey,
+            },
+        });
+        input.value = value || '';
+        return input;
     }
 
     HeaderControls(draft, isNew)
     {
         let idTouched = !isNew;
-        const nameInput = El('input', {
-            className: this.classes.control,
-            attributes: {
-                type: 'text',
-                placeholder: this.text.namePlaceholder,
-                'data-ct-field': 'name',
-            },
-        });
-        nameInput.value = draft.name || '';
-        const idInput = El('input', {
-            className: this.classes.control,
-            attributes: {
-                type: 'text',
-                placeholder: this.text.idPlaceholder,
-                'data-ct-field': 'id',
-            },
-        });
-        idInput.value = draft.id || '';
+        const nameInput = this.TextInput(
+            'name',
+            this.text.namePlaceholder,
+            draft.name,
+        );
+        const idInput = this.TextInput(
+            'id',
+            this.text.idPlaceholder,
+            draft.id,
+        );
         nameInput.addEventListener('input', () =>
         {
             if (!idTouched)
@@ -208,11 +268,10 @@ export class CustomTagsDialogs
         {
             idTouched = true;
         });
-        const iconSelect = this.IconSelect(draft.icon || '');
         return {
             nameInput,
             idInput,
-            iconSelect,
+            iconSelect: this.IconSelect(draft.icon || ''),
         };
     }
 
@@ -222,7 +281,11 @@ export class CustomTagsDialogs
             text: icon || this.text.iconNone,
             attributes: { value: icon },
         }));
-        const select = El('select', { className: this.classes.select }, options);
+        const select = El(
+            'select',
+            { className: this.classes.select },
+            options,
+        );
         select.value = current;
         return select;
     }
@@ -251,100 +314,162 @@ export class CustomTagsDialogs
         return null;
     }
 
+    RenderMemberChips(chipsHost, draft)
+    {
+        if (!draft.members.length)
+        {
+            chipsHost.replaceChildren(El('span', {
+                className: this.classes.empty,
+                text: this.text.membersEmpty,
+            }));
+            return;
+        }
+        chipsHost.replaceChildren(...draft.members.map(tagId => El(
+            'span',
+            { className: this.classes.chip },
+            [
+                El('span', { text: tagId }),
+                Button(
+                    REMOVE_MARK,
+                    this.classes.chipRemove,
+                    () =>
+                    {
+                        draft.members = draft.members.filter(id => id !== tagId);
+                        this.RenderMemberChips(chipsHost, draft);
+                    },
+                ),
+            ],
+        )));
+    }
+
     MembersEditor(draft)
     {
         const chipsHost = El('div', { className: this.classes.chips });
-        const renderChips = () =>
-        {
-            if (!draft.members.length)
-            {
-                chipsHost.replaceChildren(El('span', {
-                    className: this.classes.empty,
-                    text: this.text.membersEmpty,
-                }));
-                return;
-            }
-            chipsHost.replaceChildren(...draft.members.map(tagId => El(
-                'span',
-                { className: this.classes.chip },
-                [
-                    El('span', { text: tagId }),
-                    Button(REMOVE_MARK, this.classes.chipRemove, () =>
-                    {
-                        draft.members = draft.members.filter(id => id !== tagId);
-                        renderChips();
-                    }),
-                ],
-            )));
-        };
         const select = this.SelectWithPlaceholder(
             this.text.membersPlaceholder,
             registeredTagOptions(),
             'data-ct-member-select',
         );
-        const addButton = Button(this.text.membersAdd, this.classes.button, () =>
-        {
-            const tagId = select.value;
-            if (tagId && !draft.members.includes(tagId))
+        const addButton = Button(
+            this.text.membersAdd,
+            this.classes.button,
+            () =>
             {
-                draft.members.push(tagId);
-                select.value = '';
-                renderChips();
-            }
-        });
+                const tagId = select.value;
+                if (tagId && !draft.members.includes(tagId))
+                {
+                    draft.members.push(tagId);
+                    select.value = '';
+                    this.RenderMemberChips(chipsHost, draft);
+                }
+            },
+        );
         addButton.dataset.ctAddMember = 'true';
-        renderChips();
-        return El('div', {}, [
-            El('h4', { className: this.classes.sectionTitle, text: this.text.membersTitle }),
+        this.RenderMemberChips(chipsHost, draft);
+        return this.EditorSection(
+            this.text.membersTitle,
             chipsHost,
-            El('div', { className: this.classes.addRow }, [
-                select,
-                addButton,
-            ]),
-        ]);
+            select,
+            addButton,
+        );
+    }
+
+    RenderEffectsList(listHost, draft)
+    {
+        if (!draft.effects.length)
+        {
+            listHost.replaceChildren(El('span', {
+                className: this.classes.empty,
+                text: this.text.effectsEmpty,
+            }));
+            return;
+        }
+        const render = () => this.RenderEffectsList(listHost, draft);
+        listHost.replaceChildren(...draft.effects.map((effect, index) => this.EffectRow(
+            draft,
+            effect,
+            index,
+            render,
+        )));
     }
 
     EffectsEditor(draft)
     {
         const listHost = El('div', { className: this.classes.effectsList });
-        const renderEffects = () =>
-        {
-            if (!draft.effects.length)
-            {
-                listHost.replaceChildren(El('span', {
-                    className: this.classes.empty,
-                    text: this.text.effectsEmpty,
-                }));
-                return;
-            }
-            listHost.replaceChildren(...draft.effects.map((effect, index) =>
-                this.EffectRow(draft, effect, index, renderEffects)));
-        };
         const select = this.SelectWithPlaceholder(
             this.text.effectsPlaceholder,
             combatOpOptions(),
             'data-ct-effect-select',
         );
-        const addButton = Button(this.text.effectsAdd, this.classes.button, () =>
-        {
-            const op = select.value;
-            if (op)
+        const addButton = Button(
+            this.text.effectsAdd,
+            this.classes.button,
+            () =>
             {
-                draft.effects.push(defaultEffectFor(op));
-                select.value = '';
-                renderEffects();
+                const op = select.value;
+                if (op)
+                {
+                    draft.effects.push(defaultEffectFor(op));
+                    select.value = '';
+                    this.RenderEffectsList(listHost, draft);
+                }
+            },
+        );
+        addButton.dataset.ctAddEffect = 'true';
+        this.RenderEffectsList(listHost, draft);
+        return this.EditorSection(
+            this.text.effectsTitle,
+            listHost,
+            select,
+            addButton,
+        );
+    }
+
+    EditorSection(
+        title,
+        bodyHost,
+        select,
+        addButton,
+    )
+    {
+        return El(
+            'div',
+            {},
+            [
+                El('h4', { className: this.classes.sectionTitle, text: title }),
+                bodyHost,
+                El(
+                    'div',
+                    { className: this.classes.addRow },
+                    [
+                        select,
+                        addButton,
+                    ],
+                ),
+            ],
+        );
+    }
+
+    EffectAmountInput(effect, index)
+    {
+        const input = El('input', {
+            className: this.classes.effectAmount,
+            attributes: {
+                type: 'number',
+                step: '1',
+                'data-ct-eff-amount': String(index),
+            },
+        });
+        input.value = String(effect.amount ?? 1);
+        input.addEventListener('change', () =>
+        {
+            const num = Number(input.value);
+            if (Number.isFinite(num))
+            {
+                effect.amount = num;
             }
         });
-        addButton.dataset.ctAddEffect = 'true';
-        renderEffects();
-        return El('div', {}, [
-            El('h4', { className: this.classes.sectionTitle, text: this.text.effectsTitle }),
-            listHost,
-            El('div', { className: this.classes.addRow }, [
-                select,
-                addButton,
-            ]),
-        ]);
+        return input;
     }
 
     EffectRow(
@@ -354,23 +479,6 @@ export class CustomTagsDialogs
         onRender,
     )
     {
-        const amountInput = El('input', {
-            className: this.classes.effectAmount,
-            attributes: {
-                type: 'number',
-                step: '1',
-                'data-ct-eff-amount': String(index),
-            },
-        });
-        amountInput.value = String(effect.amount ?? 1);
-        amountInput.addEventListener('change', () =>
-        {
-            const num = Number(amountInput.value);
-            if (Number.isFinite(num))
-            {
-                effect.amount = num;
-            }
-        });
         const targetSelect = El(
             'select',
             { className: this.classes.select },
@@ -384,20 +492,32 @@ export class CustomTagsDialogs
         {
             effect.target = targetSelect.value;
         });
-        const remove = Button(REMOVE_MARK, this.classes.remove, () =>
-        {
-            draft.effects.splice(index, 1);
-            onRender();
-        });
-        return El('div', { className: this.classes.effectRow }, [
-            El('span', { className: this.classes.effectOp, text: effectLabel(effect.op) }),
-            amountInput,
-            targetSelect,
-            remove,
-        ]);
+        const remove = Button(
+            REMOVE_MARK,
+            this.classes.remove,
+            () =>
+            {
+                draft.effects.splice(index, 1);
+                onRender();
+            },
+        );
+        return El(
+            'div',
+            { className: this.classes.effectRow },
+            [
+                El('span', { className: this.classes.effectOp, text: effectLabel(effect.op) }),
+                this.EffectAmountInput(effect, index),
+                targetSelect,
+                remove,
+            ],
+        );
     }
 
-    SelectWithPlaceholder(placeholder, options, dataAttr)
+    SelectWithPlaceholder(
+        placeholder,
+        options,
+        dataAttr,
+    )
     {
         const nodes = [
             El('option', { text: placeholder, attributes: { value: '' } }),
@@ -406,9 +526,13 @@ export class CustomTagsDialogs
                 attributes: { value },
             })),
         ];
-        return El('select', {
-            className: this.classes.select,
-            attributes: { [dataAttr]: 'true' },
-        }, nodes);
+        return El(
+            'select',
+            {
+                className: this.classes.select,
+                attributes: { [dataAttr]: 'true' },
+            },
+            nodes,
+        );
     }
 }

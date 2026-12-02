@@ -1,11 +1,12 @@
-// Save and Export write the drafted Game rules files: to the server when it answers (the draft is
-// then dropped), else as one download. Cases come from tests/fixtures/studio-game-content-export.json.
+// Save and Export write drafted Game rules files to the server or a download.
+// Cases come from tests/fixtures/studio-game-content-export.json.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const FIXTURE_PATH = fileURLToPath(new URL('./fixtures/studio-game-content-export.json', import.meta.url));
+const FIXTURE_URL = new URL('./fixtures/studio-game-content-export.json', import.meta.url);
+const FIXTURE_PATH = fileURLToPath(FIXTURE_URL);
 const fixture = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
 const store = new Map();
 globalThis.localStorage ??= {

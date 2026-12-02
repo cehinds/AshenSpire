@@ -108,6 +108,10 @@ export function ApplyCardTypeMigration(cards, options)
         {
             applyKind(card, targetCardType);
         }
+        else
+        {
+            continue;
+        }
         card._edited = true;
         updatedCount += 1;
     }

@@ -1,6 +1,7 @@
 // Checks whether an Active features entry is blocked or a no-op in the engine's combat path.
 // The audited table lives in studio/featureBlocks.json; warnings never stop authoring.
 import blockConfig from './featureBlocks.json' with { type: 'json' };
+import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { EscapeHtml } from './studioCore.js';
 import { StudioText } from '../studioText.js';
 
@@ -92,5 +93,9 @@ export function FeatureWarningHtml(def, feature)
     }
     const badge = EscapeHtml(StudioText(ChipConfig.badgeKey));
     const title = EscapeHtml(StudioText(ChipConfig.titleKey, { reason }));
-    return `<span class="${ChipConfig.className}" title="${title}">${badge}</span>`;
+    return FillTemplate(ChipConfig.template, {
+        className: ChipConfig.className,
+        title,
+        badge,
+    });
 }

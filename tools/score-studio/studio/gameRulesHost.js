@@ -2,7 +2,8 @@
 // server is not running, the files it edits live in the workspace draft and the open project.
 import { SetActiveCustomTags } from '../../../src/model/customTags.js';
 import customTagsConfig from '../contentEditor/customTags.json' with { type: 'json' };
-import customTagsSectionConfig from '../contentEditor/sections/customTags.json' with { type: 'json' };
+import customTagsSectionConfig
+    from '../contentEditor/sections/customTags.json' with { type: 'json' };
 import { state } from './studioState.js';
 import { SaveDraft } from './draft.js';
 import { PopulateAddFeatureDropdown } from './addFeatureList.js';
@@ -14,8 +15,7 @@ const KEEP_AUTO_NAMES_OFF = Object.freeze({ autoName: false });
 const CUSTOM_TAGS_FILE = customTagsSectionConfig.file;
 let customTagsListenerWired = false;
 
-/** Syncs the engine's live custom tags from the workspace draft if drafted, else shipped. */
-export function SyncCustomTagsFromDraft()
+function syncCustomTagsDraft()
 {
     const raw = state.gameContent?.[CUSTOM_TAGS_FILE];
     if (!raw)
@@ -56,7 +56,7 @@ const workspaceFiles = Object.freeze({
         delete state.gameContentBases[path];
         if (path === CUSTOM_TAGS_FILE)
         {
-            SyncCustomTagsFromDraft();
+            syncCustomTagsDraft();
         }
         SaveDraft(KEEP_AUTO_NAMES_OFF);
     },
@@ -69,7 +69,7 @@ const workspaceFiles = Object.freeze({
         state.gameContentBases[path] ??= baseText;
         if (path === CUSTOM_TAGS_FILE)
         {
-            SyncCustomTagsFromDraft();
+            syncCustomTagsDraft();
         }
         SaveDraft(KEEP_AUTO_NAMES_OFF);
     },
@@ -83,6 +83,12 @@ const layout = Object.freeze({
         SaveDraft(KEEP_AUTO_NAMES_OFF);
     },
 });
+
+/** Syncs the engine's live custom tags from the workspace draft if drafted, else shipped. */
+export function SyncCustomTagsFromDraft()
+{
+    syncCustomTagsDraft();
+}
 
 /** Builds the Game rules sections the first time the view is shown. */
 export function OpenGameRules()

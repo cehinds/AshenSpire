@@ -99,6 +99,10 @@ export class BooleanRenderer extends FieldRenderer
         // `default` is what a missing key means, as a category without `on` is on.
         const shown = value ?? field.default;
         box.checked = shown === true;
-        return El('label', { className: this.classes.booleanToggle }, [box]);
+        return El(
+            'label',
+            { className: this.classes.booleanToggle },
+            [box],
+        );
     }
 }

@@ -328,7 +328,11 @@ export class StanceRulesDialogs
             {
                 draft[field.path] = box.checked;
             });
-            return El('label', { className: this.classes.toggle }, [box]);
+            return El(
+                'label',
+                { className: this.classes.toggle },
+                [box],
+            );
         }
         if (field.type === SELECT_FIELD_TYPE)
         {

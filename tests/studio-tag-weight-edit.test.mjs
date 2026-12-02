@@ -121,7 +121,7 @@ function resetScoring()
     state.autosave = false;
 }
 
-test('clicking a tag chip stages the weight without applying it early, then Apply recomputes CP', () =>
+test('clicking a tag chip stages the weight until Apply recomputes CP', () =>
 {
     resetScoring();
     const beforeCp = cardCp(state.scoring);
@@ -133,7 +133,11 @@ test('clicking a tag chip stages the weight without applying it early, then Appl
     holder.child.trigger('keydown', { key: 'Enter' });
 
     assert.equal(PendingWeightCount(), 1, 'edit is staged, not auto-applied');
-    assert.equal(state.scoring.tags[SAMPLE_TAG], undefined, 'applied scoring unchanged before Apply');
+    assert.equal(
+        state.scoring.tags[SAMPLE_TAG],
+        undefined,
+        'applied scoring unchanged before Apply',
+    );
 
     const staged = StagedScoring();
     const rows = WithScoring(staged, () => TagRows(state.repoScoring));

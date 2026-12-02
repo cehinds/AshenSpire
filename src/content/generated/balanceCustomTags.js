@@ -2,4 +2,4 @@
 // Do not edit by hand — edit the source file and re-run the build.
 
 import { withNotes } from '../noteKeys.js';
-export const balanceCustomTags = withNotes({"$note":"Custom composite tags (balance.customTags). Each entry bundles member tag ids and effect objects; src/model/customTags.js ExpandCustomTags expands any custom tag carried by a card into its member tags and appended effects during card resolution.","tags":[]});
+export const balanceCustomTags = withNotes({"$note":"Custom composite tags (balance.customTags) expanded into member tags and effects by ExpandCustomTags.","tags":[]});

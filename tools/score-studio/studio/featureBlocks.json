@@ -1,5 +1,5 @@
 {
-  "$note": "Audited engine blocks for Active features rows (studio/featureBlocks.js). Every combat opcode in src/model/schemas.js COMBAT_OPCODES, every status in scoring.statuses, and every keyword in scoring.keywords was run on a sample card through resolveCard + combat dispatch(playCard). Any op/keyword that threw or was a no-op without extra fields is recorded here with its required fields and studioText warning key.",
+  "$note": "Audited combat blocks for Active features rows; maps blocked opcodes, keywords, and statuses to required fields and warnings.",
   "kinds": {
     "$note": "Feature kind names matching inspector.js and cardFeatureEdits.js.",
     "effect": "effect",
@@ -11,7 +11,8 @@
     "$note": "Warning chip markup configuration for blocked Active features rows.",
     "className": "feature-warn-chip",
     "badgeKey": "editorDock.featureWarnings.badge",
-    "titleKey": "editorDock.featureWarnings.title"
+    "titleKey": "editorDock.featureWarnings.title",
+    "template": "<span class=\"{className}\" title=\"{title}\">{badge}</span>"
   },
   "effects": {
     "$note": "Effect opcodes that throw or no-op in combat play when required fields are missing or when the op is engine-internal.",

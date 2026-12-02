@@ -90,7 +90,11 @@ const AUTO_BASE_TYPE = 'auto';
 const ATTACK_TYPE = 'attack';
 const SKILL_TYPE = 'skill';
 const SPELL_KIND = 'spell';
-const PLAIN_BASE_TYPES = Object.freeze(['power', 'curse', 'status']);
+const PLAIN_BASE_TYPES = Object.freeze([
+    'power',
+    'curse',
+    'status',
+]);
 const SPELL_CAMP = 'spell';
 // Both schools is a physical hit with a magic share (the game's packet hit).
 const HYBRID_MAGIC_SHARE = 0.5;
