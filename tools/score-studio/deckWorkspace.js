@@ -747,7 +747,11 @@ class DeckWorkspace
     {
         return this.mutateDeck(
             deckId,
-            (decks, targetId) => RenameDeck(decks, targetId, name),
+            (decks, targetId) => RenameDeck(
+                decks,
+                targetId,
+                name,
+            ),
         );
     }
 

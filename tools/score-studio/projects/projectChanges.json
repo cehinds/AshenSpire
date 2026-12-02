@@ -6,14 +6,15 @@
     "scoring": "content/source/scoring.json"
   },
   "states": {
-    "modified": "modified",
+    "changed": "changed",
     "added": "added",
-    "deleted": "deleted"
+    "removed": "removed"
   },
   "fields": {
     "card": "card",
     "deck": "deck",
-    "file": "file"
+    "file": "file",
+    "value": "value"
   },
   "markers": {
     "added": "(added)",

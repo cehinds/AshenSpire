@@ -210,13 +210,44 @@ function renderStatChips(labelKey, entries)
     ]);
 }
 
+function renderStatsWarnings(state, ruleBreaks)
+{
+    const {
+        listTags,
+        statsClasses,
+    } = fileTable;
+    const classLabel = (classId) => resolveStudioDeck(
+        state,
+        `${fileTable.classDeckPrefix}${classId}`,
+    )?.name ?? classId;
+    const content = ruleBreaks.length
+        ? Render({
+            tag: listTags.list,
+            className: statsClasses.warnings,
+        }, ruleBreaks.map((item) => Render({
+            tag: listTags.item,
+            textContent: RuleBreakText(item, classLabel),
+        })))
+        : RenderNote(text('deckStatsDialog.noWarnings'));
+    return Render({
+        tag: DialogTags.div,
+        className: statsClasses.section,
+    }, [
+        Render({
+            tag: DialogTags.div,
+            className: statsClasses.label,
+            textContent: text('deckStatsDialog.warnings'),
+        }),
+        content,
+    ]);
+}
+
 function renderStatsDialog(
     state,
     deck,
     stats,
 )
 {
-    const { statsClasses } = fileTable;
     const curveEntries = stats.costCurve
         .map((count, cost) => count
             ? text('deckStatsDialog.costBucket', { cost, count })
@@ -226,19 +257,6 @@ function renderStatsDialog(
         text('deckStatsDialog.countItem', { label, count }));
     const rarityEntries = Object.entries(stats.byRarity).map(([label, count]) =>
         text('deckStatsDialog.countItem', { label, count }));
-    const classLabel = (classId) => resolveStudioDeck(
-        state,
-        `${fileTable.classDeckPrefix}${classId}`,
-    )?.name ?? classId;
-    const warningBlock = stats.ruleBreaks.length
-        ? Render({
-            tag: 'ul',
-            className: statsClasses.warnings,
-        }, stats.ruleBreaks.map((item) => Render({
-            tag: 'li',
-            textContent: RuleBreakText(item, classLabel),
-        })))
-        : RenderNote(text('deckStatsDialog.noWarnings'));
     return RenderDialog([
         RenderHeading(text('deckStatsDialog.heading', { name: deck.name })),
         RenderNote(text('deckStatsDialog.summary', {
@@ -249,17 +267,7 @@ function renderStatsDialog(
         renderStatChips('deckStatsDialog.costCurve', curveEntries),
         renderStatChips('deckStatsDialog.types', typeEntries),
         renderStatChips('deckStatsDialog.rarities', rarityEntries),
-        Render({
-            tag: DialogTags.div,
-            className: statsClasses.section,
-        }, [
-            Render({
-                tag: DialogTags.div,
-                className: statsClasses.label,
-                textContent: text('deckStatsDialog.warnings'),
-            }),
-            warningBlock,
-        ]),
+        renderStatsWarnings(state, stats.ruleBreaks),
         RenderActions([
             RenderButton({
                 label: text('deckStatsDialog.close'),

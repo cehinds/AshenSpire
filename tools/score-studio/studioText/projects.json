@@ -129,6 +129,8 @@
   "changesDialog": {
     "$note": "Changes vs game modal copy.",
     "heading": "Changes vs game — {name}",
+    "listHeading": "Changes vs game",
+    "none": "No changes vs game files.",
     "close": "Close"
   }
 }

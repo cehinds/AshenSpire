@@ -1,4 +1,4 @@
-// Unit tests for §12 approved extras: project recent/rename/delete/revert/changes and deck import/stats.
+// Unit tests for §12 extras: project recent/rename/delete/revert/changes and deck import/stats.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -38,12 +38,9 @@ function memoryStorage()
     };
 }
 
-function makeSession(store, storage, overrides = {})
+function baseSessionDeps(store, storage)
 {
-    const reloads = [];
-    const toasts = [];
-    const notices = [];
-    const session = new ProjectSession({
+    return {
         store,
         storage,
         keys: {
@@ -53,6 +50,7 @@ function makeSession(store, storage, overrides = {})
         },
         snapshot: () => ({
             savedAt: '2026-12-02T00:00:00.000Z',
+            scoring: shippedScoring,
             customCards: [],
             customDecks: [],
         }),
@@ -77,12 +75,26 @@ function makeSession(store, storage, overrides = {})
         {},
         isAutosaveOn: () => false,
         confirmSwitch: async () => 'discard',
-        toast: (message) => toasts.push(message),
-        notify: async (message) => notices.push(message),
-        reload: () => reloads.push(true),
         download: () =>
         {},
         now: () => '2026-12-02T12:00:00.000Z',
+    };
+}
+
+function makeSession(
+    store,
+    storage,
+    overrides = {},
+)
+{
+    const reloads = [];
+    const toasts = [];
+    const notices = [];
+    const session = new ProjectSession({
+        ...baseSessionDeps(store, storage),
+        toast: (message) => toasts.push(message),
+        notify: async (message) => notices.push(message),
+        reload: () => reloads.push(true),
         ...overrides,
     });
     return {
@@ -143,7 +155,7 @@ test('DeleteStudioProject removes stored file on disk and refuses default projec
     }
 });
 
-test('ProjectSession lists recent by savedAt, renames, reverts, and deletes active project', async () =>
+test('ProjectSession lists recent, renames, reverts, and deletes active project', async () =>
 {
     const baseBackend = CreateMemoryBackend();
     const backend = {
@@ -194,6 +206,38 @@ test('ProjectSession lists recent by savedAt, renames, reverts, and deletes acti
     assert.equal(storage.getItem(activeKey), DefaultProjectId);
 });
 
+test('ProjectSession RevertProject restores default project without recovery', async () =>
+{
+    const baseBackend = CreateMemoryBackend();
+    const store = new ProjectStore({
+        backend: {
+            ...baseBackend,
+            kind: 'browser',
+        },
+        now: () => '2026-12-02T00:00:01.000Z',
+    });
+    const storage = memoryStorage();
+    const { session, reloads } = makeSession(store, storage);
+    await session.Init();
+    const saved = await session.Save();
+    assert.equal(saved.result, 'saved');
+
+    assert.equal(await session.RevertProject(), true);
+    assert.equal(reloads.length, 1);
+    assert.ok(storage.getItem('draft'));
+
+    const reloaded = makeSession(store, storage, { draftRestored: () => true });
+    const { recoveredFrom } = await reloaded.session.Init();
+    assert.equal(recoveredFrom, null);
+    assert.equal(reloaded.session.Id, DefaultProjectId);
+
+    const memStore = new ProjectStore({ backend: CreateMemoryBackend() });
+    const mem = makeSession(memStore, memoryStorage());
+    await mem.session.Init();
+    assert.equal(await mem.session.RevertProject(), false);
+    assert.equal(mem.notices.length, 1);
+});
+
 test('BuildProjectGameChanges reports card, deck, scoring, and Game rules diffs', () =>
 {
     const baseCards = new Map(fixture.cards.map((card) => [card.id, card]));
@@ -211,17 +255,24 @@ test('BuildProjectGameChanges reports card, deck, scoring, and Game rules diffs'
         removedCardIds: ['test.betaCard'],
         customDecks: [fixture.deck],
         shippedDecks: fixture.shippedDecks,
-        scoring: { costs: { sp: { weight: -6 } } },
-        repoScoring: { costs: { sp: { weight: -5 } } },
+        scoring: {
+            version: 2,
+            costs: { sp: { weight: -6 } },
+        },
+        repoScoring: {
+            version: 1,
+            costs: { sp: { weight: -5 } },
+        },
         gameContent: { 'content/source/balanceRarities.json': '{"rarities":[]}' },
         gameContentBases: { 'content/source/balanceRarities.json': '{"rarities":[1]}' },
     });
     assert.equal(result.files.length, 4);
+    assert.equal(result.files[0].state, 'changed');
     assert.ok(result.files[0].rows.some((row) => row.field === 'cost'));
     assert.ok(result.files[0].rows.some((row) => row.after === '(added)'));
     assert.ok(result.files[0].rows.some((row) => row.after === '(removed)'));
     assert.equal(result.files[1].rows.length, 2);
-    assert.equal(result.files[2].rows.length, 1);
+    assert.equal(result.files[2].rows.length, 2);
     assert.equal(result.files[3].path, 'content/source/balanceRarities.json');
 });
 
@@ -257,6 +308,7 @@ test('ImportDeckBundle imports exported bundles, standalone decks, and bundled c
     );
     const imported = ImportDeckBundle(state, JSON.stringify(bundle));
     assert.notEqual(imported.deck.id, fixture.deck.id);
+    assert.deepEqual(imported.deck.copies, fixture.deck.copies);
     assert.equal(imported.customDecks.length, 2);
     assert.deepEqual(
         imported.importedCards.map((card) => card.id),

@@ -261,15 +261,15 @@ function renderConfirmDialog({
 
 function ensureChangesStylesheet()
 {
-    const href = new URL(uiTable.changesStylesheet, import.meta.url).href;
-    const exists = [...document.querySelectorAll('link[rel="stylesheet"]')]
+    const href = new URL(uiTable.changesStylesheet, document.baseURI).href;
+    const exists = [...document.querySelectorAll(uiTable.stylesheetSelector)]
         .some(link => link.href === href);
     if (exists)
     {
         return;
     }
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
+    const link = document.createElement(uiTable.stylesheetTag);
+    link.rel = uiTable.stylesheetRel;
     link.href = href;
     document.head.append(link);
 }
@@ -392,7 +392,14 @@ export class ProjectUi
         const changes = this.#computeChanges
             ? this.#computeChanges()
             : { files: [] };
-        const view = new ChangeList(changeListUi);
+        const view = new ChangeList({
+            ...changeListUi,
+            text: {
+                ...changeListUi.text,
+                heading: text('changesDialog.listHeading'),
+                none: text('changesDialog.none'),
+            },
+        });
         view.Show(changes);
         const dialog = RenderDialog([
             RenderHeading(text('changesDialog.heading', { name: this.#session.Name })),
@@ -432,26 +439,27 @@ export class ProjectUi
             panel.replaceChildren(empty);
             return;
         }
-        const items = summaries.map((summary) =>
+        panel.replaceChildren(...summaries.map((summary) => this.#renderRecentItem(summary)));
+    }
+
+    #renderRecentItem(summary)
+    {
+        const isCurrent = summary.id === this.#session.Id;
+        const suffix = isCurrent
+            ? ` (${text('loadDialog.current')})`
+            : '';
+        const button = MenuItemButton('', `${summary.name}${suffix}`);
+        button.title = rowHover(summary);
+        button.dataset[uiTable.dataKey] = summary.id;
+        button.addEventListener(DialogEvents.click, () =>
         {
-            const isCurrent = summary.id === this.#session.Id;
-            const suffix = isCurrent
-                ? ` (${text('loadDialog.current')})`
-                : '';
-            const button = MenuItemButton('', `${summary.name}${suffix}`);
-            button.title = rowHover(summary);
-            button.dataset[uiTable.dataKey] = summary.id;
-            button.addEventListener(DialogEvents.click, () =>
+            CloseMenus();
+            if (!isCurrent)
             {
-                CloseMenus();
-                if (!isCurrent)
-                {
-                    this.#session.OpenProject(summary.id);
-                }
-            });
-            return button;
+                this.#session.OpenProject(summary.id);
+            }
         });
-        panel.replaceChildren(...items);
+        return button;
     }
 
     async OpenLoad()

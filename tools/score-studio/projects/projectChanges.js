@@ -119,38 +119,56 @@ function cardDiffRows(
     return rows;
 }
 
+function isPlainObject(value)
+{
+    return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function deckListOf(source)
+{
+    if (Array.isArray(source))
+    {
+        return source;
+    }
+    return Array.isArray(source?.decks)
+        ? source.decks
+        : [];
+}
+
+function deckEntryDiffRow(id, deck, prev)
+{
+    if (!prev)
+    {
+        return makeRow(
+            deck.name || id,
+            fields.deck,
+            markers.empty,
+            markers.added,
+        );
+    }
+    if (StableJson(deck) === StableJson(prev))
+    {
+        return null;
+    }
+    return makeRow(
+        deck.name || id,
+        fields.deck,
+        prev.cardIds?.length ?? 0,
+        deck.cardIds?.length ?? 0,
+    );
+}
+
 function deckDiffRows(customDecks, shippedDecks)
 {
     const rows = [];
-    const beforeList = Array.isArray(shippedDecks)
-        ? shippedDecks
-        : shippedDecks?.decks || [];
-    const afterList = Array.isArray(customDecks)
-        ? customDecks
-        : [];
-    const beforeById = new Map(beforeList.map(deck => [deck.id, deck]));
-    const afterById = new Map(afterList.map(deck => [deck.id, deck]));
+    const beforeById = new Map(deckListOf(shippedDecks).map(deck => [deck.id, deck]));
+    const afterById = new Map(deckListOf(customDecks).map(deck => [deck.id, deck]));
     for (const [id, deck] of afterById)
     {
-        const prev = beforeById.get(id);
-        if (!prev)
+        const row = deckEntryDiffRow(id, deck, beforeById.get(id));
+        if (row)
         {
-            rows.push(makeRow(
-                deck.name || id,
-                fields.deck,
-                markers.empty,
-                markers.added,
-            ));
-            continue;
-        }
-        if (StableJson(deck) !== StableJson(prev))
-        {
-            rows.push(makeRow(
-                deck.name || id,
-                fields.deck,
-                prev.cardIds?.length ?? 0,
-                deck.cardIds?.length ?? 0,
-            ));
+            rows.push(row);
         }
     }
     for (const [id, prev] of beforeById)
@@ -162,6 +180,39 @@ function deckDiffRows(customDecks, shippedDecks)
                 fields.deck,
                 prev.cardIds?.length ?? 0,
                 markers.removed,
+            ));
+        }
+    }
+    return rows;
+}
+
+function scoringSectionDiffRows(section, before, after)
+{
+    if (!isPlainObject(before) || !isPlainObject(after))
+    {
+        return [
+            makeRow(
+                section,
+                fields.value,
+                before,
+                after,
+            ),
+        ];
+    }
+    const rows = [];
+    const keys = new Set([
+        ...Object.keys(before),
+        ...Object.keys(after),
+    ]);
+    for (const key of keys)
+    {
+        if (StableJson(after[key]) !== StableJson(before[key]))
+        {
+            rows.push(makeRow(
+                section,
+                key,
+                before[key],
+                after[key],
             ));
         }
     }
@@ -181,27 +232,13 @@ function scoringDiffRows(scoring, repoScoring)
     ]);
     for (const section of sections)
     {
-        if (StableJson(scoring[section]) === StableJson(repoScoring[section]))
+        if (StableJson(scoring[section]) !== StableJson(repoScoring[section]))
         {
-            continue;
-        }
-        const beforeObj = repoScoring[section] || {};
-        const afterObj = scoring[section] || {};
-        const keys = new Set([
-            ...Object.keys(beforeObj),
-            ...Object.keys(afterObj),
-        ]);
-        for (const key of keys)
-        {
-            if (StableJson(afterObj[key]) !== StableJson(beforeObj[key]))
-            {
-                rows.push(makeRow(
-                    section,
-                    key,
-                    beforeObj[key],
-                    afterObj[key],
-                ));
-            }
+            rows.push(...scoringSectionDiffRows(
+                section,
+                repoScoring[section],
+                scoring[section],
+            ));
         }
     }
     return rows;
@@ -217,20 +254,39 @@ function gameRulesDiffFiles(gameContent, gameContentBases)
         {
             continue;
         }
+        const beforeMarker = base
+            ? markers.edited
+            : markers.empty;
         files.push({
             path,
-            state: states.modified,
+            state: states.changed,
             rows: [
                 makeRow(
                     path,
                     fields.file,
-                    base ? markers.edited : markers.empty,
+                    beforeMarker,
                     markers.edited,
                 ),
             ],
         });
     }
     return files;
+}
+
+function pushFileGroup(
+    files,
+    path,
+    rows,
+)
+{
+    if (rows.length)
+    {
+        files.push({
+            path,
+            state: states.changed,
+            rows,
+        });
+    }
 }
 
 /** Returns `{ files }` in ChangeList format comparing the open workspace against game files. */
@@ -247,37 +303,21 @@ export function BuildProjectGameChanges({
 })
 {
     const files = [];
-    const cardRows = cardDiffRows(
-        cards,
-        gameCardOf,
-        removedCardIds,
+    pushFileGroup(
+        files,
+        paths.cards,
+        cardDiffRows(cards, gameCardOf, removedCardIds),
     );
-    if (cardRows.length)
-    {
-        files.push({
-            path: paths.cards,
-            state: states.modified,
-            rows: cardRows,
-        });
-    }
-    const deckRows = deckDiffRows(customDecks, shippedDecks);
-    if (deckRows.length)
-    {
-        files.push({
-            path: paths.decks,
-            state: states.modified,
-            rows: deckRows,
-        });
-    }
-    const scoringRows = scoringDiffRows(scoring, repoScoring);
-    if (scoringRows.length)
-    {
-        files.push({
-            path: paths.scoring,
-            state: states.modified,
-            rows: scoringRows,
-        });
-    }
+    pushFileGroup(
+        files,
+        paths.decks,
+        deckDiffRows(customDecks, shippedDecks),
+    );
+    pushFileGroup(
+        files,
+        paths.scoring,
+        scoringDiffRows(scoring, repoScoring),
+    );
     files.push(...gameRulesDiffFiles(gameContent, gameContentBases));
     return { files };
 }

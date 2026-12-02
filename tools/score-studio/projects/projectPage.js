@@ -8,7 +8,9 @@ import {
 import {
     HasUnshippedEdits,
     RefreshDirtyStatus,
+    RemovedCoreIds,
 } from '../studio/history.js';
+import { NormalizeStudioCard } from '../studio/cardModel.js';
 import { StudioSaveFileNames } from '../studioSaveFiles.js';
 import { SaveGameFiles } from '../studio/menuBuilder.js';
 import {
@@ -17,7 +19,7 @@ import {
 } from '../studio/studioState.js';
 import {
     Clone,
-    studioRegistries,
+    registries,
 } from '../studio/studioCore.js';
 import { studioDecks as shippedDecks } from '../../../src/content/generated/studioDecks.js';
 import { BuildProjectGameChanges } from './projectChanges.js';
@@ -197,12 +199,21 @@ export async function ReconcileProjectDraft()
     }
 }
 
+function gameCardOf(id)
+{
+    if (!registries.cards.has(id))
+    {
+        return null;
+    }
+    return NormalizeStudioCard(Clone(registries.cards.get(id)));
+}
+
 function computeProjectGameChanges()
 {
     return BuildProjectGameChanges({
         cards: state.cards,
-        gameCardOf: (id) => studioRegistries.cards.get(id) ?? null,
-        removedCardIds: state.removedCardIds,
+        gameCardOf,
+        removedCardIds: RemovedCoreIds(),
         customDecks: state.customDecks,
         shippedDecks: shippedDecks?.decks || [],
         scoring: state.scoring,

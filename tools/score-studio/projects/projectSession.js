@@ -12,7 +12,11 @@ import {
     SnapshotSignature,
 } from './projectFormat.js';
 import { ProjectBackendKind } from './projectBackends.js';
-import { TryWriteReloadDraft, WriteReloadHandoff } from './projectHandoff.js';
+import {
+    HandoffMarkerKey,
+    TryWriteReloadDraft,
+    WriteReloadHandoff,
+} from './projectHandoff.js';
 import { StableJson } from '../studioSaveFiles.js';
 import { StudioSaveResult } from '../studioSave.js';
 import { StudioText } from '../studioText.js';
@@ -294,6 +298,11 @@ export class ProjectSession
     /** Discards unsaved edits and reloads this project from its last saved snapshot. */
     async RevertProject()
     {
+        if (this.StoreKind === ProjectBackendKind.Memory)
+        {
+            await this.#deps.notify(StudioText('projects.error.memoryOnly'));
+            return false;
+        }
         try
         {
             const saved = await this.#deps.store.Read(this.Id);
@@ -301,13 +310,7 @@ export class ProjectSession
             {
                 throw new Error(StudioText('projects.error.notFound', { id: this.Id }));
             }
-            const target = this.IsDefault()
-                ? {
-                    ...saved,
-                    snapshot: null,
-                }
-                : saved;
-            this.#activate(target);
+            this.#activate(saved);
             return true;
         }
         catch (error)
@@ -555,6 +558,10 @@ export class ProjectSession
             {
                 key: this.#switchedKey(),
                 value: switchedFlag,
+            },
+            {
+                key: HandoffMarkerKey(keys.scope),
+                value: null,
             },
         ];
     }

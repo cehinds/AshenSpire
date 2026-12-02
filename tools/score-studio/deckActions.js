@@ -10,6 +10,7 @@ import { resolveStudioDeck } from './deckCatalog.js';
 import {
     CopiesOf,
     DeckSize,
+    PrunedCopies,
 } from './deckCopies.js';
 import { DeckCostCurve } from './deckTiles.js';
 import { DeckRuleBreaks } from './deckRules.js';
@@ -19,6 +20,7 @@ const { export: exportTable } = actionTable;
 const SLUG_PATTERN = /[^a-z0-9]+/gi;
 const SLUG_JOINER = '_';
 const LINK_TAG = 'a';
+const CP_DECIMAL_SCALE = 10;
 
 /** The deck list with `deck` inserted right after `afterId`, or last when that id is absent. */
 function insertAfter(decks, afterId, deck)
@@ -219,14 +221,20 @@ function extractImportedDeck(parsed)
     const bundleDeck = Array.isArray(parsed.customDecks)
         ? parsed.customDecks[0]
         : null;
-    const rawDeck = bundleDeck || (Array.isArray(parsed.cardIds) ? parsed : null);
+    const standaloneDeck = Array.isArray(parsed.cardIds)
+        ? parsed
+        : null;
+    const rawDeck = bundleDeck || standaloneDeck;
     if (!rawDeck || !Array.isArray(rawDeck.cardIds))
     {
         throw new Error(StudioText('fileMenu.deckImportError.missingDeck'));
     }
+    const bundledCards = Array.isArray(parsed.cards)
+        ? parsed.cards
+        : [];
     return {
         rawDeck,
-        bundledCards: Array.isArray(parsed.cards) ? parsed.cards : [],
+        bundledCards,
     };
 }
 
@@ -248,6 +256,14 @@ export function ImportDeckBundle(state, rawTextOrObject)
         },
         existingIds,
     );
+    const copies = PrunedCopies({
+        cardIds: deck.cardIds,
+        copies: rawDeck.copies,
+    });
+    if (copies)
+    {
+        deck.copies = copies;
+    }
     const knownCardIds = new Set((state.cards || []).map(card => card.id));
     const importedCards = bundledCards
         .filter(card => card?.id && !knownCardIds.has(card.id))
@@ -265,7 +281,11 @@ export function ImportDeckBundle(state, rawTextOrObject)
     };
 }
 
-function incrementCount(map, key, amount)
+function incrementCount(
+    map,
+    key,
+    amount,
+)
 {
     if (!key)
     {
@@ -274,14 +294,13 @@ function incrementCount(map, key, amount)
     map[key] = (map[key] || 0) + amount;
 }
 
-/** Computes card count, cost curve, type/rarity breakdowns, avg CP, and rule warnings. */
-export function ComputeDeckStats(
-    state,
+function collectDeckCardStats(
+    cards,
     deck,
-    scoreCard = null,
+    scoreCard,
 )
 {
-    const cardById = new Map((state.cards || []).map(card => [card.id, card]));
+    const cardById = new Map((cards || []).map(card => [card.id, card]));
     const byType = {};
     const byRarity = {};
     let totalCp = 0;
@@ -314,10 +333,35 @@ export function ComputeDeckStats(
         }
     }
     return {
+        byType,
+        byRarity,
+        totalCp,
+        cpCount,
+    };
+}
+
+/** Computes card count, cost curve, type/rarity breakdowns, avg CP, and rule warnings. */
+export function ComputeDeckStats(
+    state,
+    deck,
+    scoreCard = null,
+)
+{
+    const {
+        byType,
+        byRarity,
+        totalCp,
+        cpCount,
+    } = collectDeckCardStats(
+        state.cards,
+        deck,
+        scoreCard,
+    );
+    return {
         totalCards: DeckSize(deck),
         uniqueCards: (deck.cardIds || []).length,
         averageCp: cpCount
-            ? Math.round((totalCp / cpCount) * 10) / 10
+            ? Math.round((totalCp / cpCount) * CP_DECIMAL_SCALE) / CP_DECIMAL_SCALE
             : 0,
         costCurve: DeckCostCurve(state.cards, deck),
         byType,

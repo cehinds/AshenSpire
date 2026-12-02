@@ -19,6 +19,9 @@
   "refreshDelayMs": 250,
   "recentLimit": 8,
   "hiddenClass": "hidden",
-  "changesStylesheet": "../contentEditor/changeList.css",
+  "changesStylesheet": "contentEditor/changeList.css",
+  "stylesheetSelector": "link[rel=\"stylesheet\"]",
+  "stylesheetTag": "link",
+  "stylesheetRel": "stylesheet",
   "changesDialogClass": "project-changes-dialog"
 }
