@@ -206,9 +206,14 @@ export function StartSandboxCombat(options = {})
     if (options.deckId)
     {
         pinnedDeckId = options.deckId;
-        pickDeckClass(options.deckId);
+        if (!options.classId)
+        {
+            pickDeckClass(options.deckId);
+        }
     }
-    const classId = document.getElementById(SandboxId.classPicker).value || DEFAULT_CLASS_ID;
+    const classId = options.classId
+        || document.getElementById(SandboxId.classPicker).value
+        || DEFAULT_CLASS_ID;
     const enemyId = document.getElementById(SandboxId.enemyPicker).value || DEFAULT_ENEMY_ID;
     const activeCard = state.cards.find((card) => card.id === state.selectedCardId)
         || state.cards[0];

@@ -136,7 +136,7 @@ function launch()
         return;
     }
     ClearSandboxDeck();
-    StartSandboxCombat({ deckId: row.deckId, seed: row.seed });
+    StartSandboxCombat({ deckId: row.deckId, seed: row.seed, classId: row.classId });
     report('started', row);
 }
 
@@ -220,7 +220,18 @@ function mountTransferControls()
             downloadJsonFile(transfer.filename, ScenarioFile(state.scenarios));
             report('exported');
         }],
-        [transfer.legacyLabel, () => adoptScenarios(LoadScenarios(localStorage))],
+        [transfer.legacyLabel, () =>
+        {
+            try
+            {
+                const rows = LoadScenarios(localStorage);
+                adoptScenarios(ParseScenarioFile(JSON.stringify(ScenarioFile(rows))));
+            }
+            catch
+            {
+                report('invalidFile');
+            }
+        }],
     ];
     for (const [label, run] of actions)
     {
