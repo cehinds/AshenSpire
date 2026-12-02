@@ -174,11 +174,11 @@
     "tools/score-studio/studio/cardTextView.js": {
       "max": 0
     },
-    "tools/score-studio/studio/cardTrimPicker.js": {
-      "max": 9
-    },
     "tools/score-studio/studio/cardTileHover.js": {
       "max": 12
+    },
+    "tools/score-studio/studio/cardTrimPicker.js": {
+      "max": 9
     },
     "tools/score-studio/studio/cardTypeMigration.js": {
       "max": 0
@@ -318,8 +318,14 @@
     "tools/score-studio/studio/kit/dom.js": {
       "max": 22
     },
+    "tools/score-studio/studio/kit/recentChoices.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/searchableChoice.js": {
       "max": 63
+    },
+    "tools/score-studio/studio/kit/studioChoices.js": {
+      "max": 0
     },
     "tools/score-studio/studio/kit/studioConfig.js": {
       "max": 10
@@ -376,6 +382,9 @@
       "max": 0
     },
     "tools/score-studio/studio/quickChips.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/quickMenus.js": {
       "max": 0
     },
     "tools/score-studio/studio/rebalancePreview.js": {

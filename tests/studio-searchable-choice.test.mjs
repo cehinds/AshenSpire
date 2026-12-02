@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { rewardDom } from './helpers/dom.mjs';
-import { SearchableChoice } from '../tools/score-studio/studio/kit/searchableChoice.js';
+import { SearchableChoice, SyncSearchableChoice } from '../tools/score-studio/studio/kit/searchableChoice.js';
 
 function testPicker()
 {
@@ -24,7 +24,7 @@ function testPicker()
         AbortController,
         requestAnimationFrame: queueMicrotask,
     };
-    const render = (current = '') =>
+    const render = (current = '', hidden = false) =>
     {
         const select = doc.createElement('select');
         select.options = [
@@ -33,6 +33,7 @@ function testPicker()
             { value: 'second', label: 'Brushed' },
         ];
         select.value = current;
+        select.hidden = hidden;
         Object.defineProperty(select, 'selectedOptions', {
             get: () => select.options.filter(option => option.value === select.value),
         });
@@ -41,7 +42,7 @@ function testPicker()
             label: 'Finish',
             termsFor: value => value ? ['metal'] : [],
         });
-        return { input: root.querySelector('input'), select };
+        return { input: root.querySelector('input'), select, root };
     };
     const send = (node, type, key) =>
         node.dispatchEvent(new dom.Event(type, { bubbles: true, cancelable: true, key }));
@@ -102,4 +103,44 @@ test('browse and click commits the chosen option without typing', () =>
     assert.equal(select.value, 'first');
     assert.equal(input.value, 'Hammered');
     assert.equal(input.getAttribute('aria-expanded'), 'false');
+});
+
+
+test('intentional hidden and disabled selects keep the enhancer hidden or unavailable', () =>
+{
+    const { render } = testPicker();
+    const { input, select, root } = render('', true);
+    assert.equal(root.hidden, true);
+    input.click();
+    assert.equal(input.getAttribute('aria-expanded'), 'false');
+    select.hidden = false;
+    SyncSearchableChoice(select);
+    assert.equal(root.hidden, false);
+    input.click();
+    assert.equal(input.getAttribute('aria-expanded'), 'true');
+    select.disabled = true;
+    SyncSearchableChoice(select);
+    assert.equal(input.disabled, true);
+    assert.equal(input.getAttribute('aria-expanded'), 'false');
+    select.disabled = false;
+    select.hidden = true;
+    SyncSearchableChoice(select);
+    assert.equal(root.hidden, true);
+    assert.equal(input.disabled, false);
+});
+
+test('open choices mirror option replacement and label updates without stealing focus', () =>
+{
+    const { doc, render, send } = testPicker();
+    const { input, select } = render();
+    input.focus();
+    input.click();
+    select.options = [{ value: 'new', label: 'Replacement' }];
+    SyncSearchableChoice(select, 'Updated label');
+    assert.equal(doc.body.querySelectorAll('[role="option"]').length, 1);
+    assert.equal(doc.body.querySelector('[role="option"]').textContent, 'Replacement');
+    assert.equal(input.getAttribute('aria-label'), 'Updated label');
+    assert.equal(doc.activeElement, input);
+    send(select, 'focus');
+    assert.equal(doc.activeElement, input);
 });

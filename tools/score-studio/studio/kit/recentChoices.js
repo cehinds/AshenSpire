@@ -2,7 +2,7 @@ import config from './searchableChoice.json' with { type: 'json' };
 
 function valid(value)
 {
-    return typeof value === 'string' && value.length > 0 && value.length <= config.maximumIdLength;
+    return typeof value === config.valueType && value.length > 0 && value.length <= config.maximumIdLength;
 }
 
 export function RecentChoiceIds(group)
@@ -38,8 +38,17 @@ export function RememberChoice(group, id)
 export function ChoiceRank(label, query)
 {
     const name = label.toLowerCase();
-    if (name === query) return 0;
-    if (name.startsWith(query)) return 1;
-    if (name.includes(query)) return 2;
-    return 3;
+    if (name === query)
+    {
+        return config.ranks.exact;
+    }
+    if (name.startsWith(query))
+    {
+        return config.ranks.prefix;
+    }
+    if (name.includes(query))
+    {
+        return config.ranks.contains;
+    }
+    return config.ranks.other;
 }

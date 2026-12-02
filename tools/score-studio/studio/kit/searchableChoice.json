@@ -6,5 +6,27 @@
   "maximumIdLength": 180,
   "viewportMargin": 6,
   "minimumMenuWidth": 208,
-  "maximumMenuHeight": 280
+  "maximumMenuHeight": 280,
+  "valueType": "string",
+  "ranks": {
+    "exact": 0,
+    "prefix": 1,
+    "contains": 2,
+    "other": 3
+  },
+  "sourceAttribute": "data-searchable-source",
+  "autoClass": "studio-auto-choice",
+  "hiddenClass": "hidden",
+  "hiddenDisplay": "none",
+  "labelledByAttribute": "aria-labelledby",
+  "labelAttribute": "aria-label",
+  "selectSelector": "select",
+  "selectTag": "SELECT",
+  "childListType": "childList",
+  "listSelector": ".studio-search-list",
+  "choiceGroupClass": "studio-choice-group",
+  "focusEvent": "focus",
+  "space": " ",
+  "focusSelector": "[data-choice-focus]",
+  "listIdPrefix": "studio-search-list-"
 }

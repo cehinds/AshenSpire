@@ -39,7 +39,7 @@ function choiceRows(list, matches, recent)
         if (group && group !== lastGroup)
         {
             const heading = doc.createElement('span');
-            heading.className = 'studio-choice-group';
+            heading.className = ui.choiceGroupClass;
             heading.textContent = group;
             fragment.append(heading);
         }
@@ -102,7 +102,7 @@ function retainFocus(input)
         }
         for (const root of ancestors.filter(node => node.isConnected))
         {
-            const fields = Array.from(root.querySelectorAll('[data-choice-focus]'));
+            const fields = Array.from(root.querySelectorAll(ui.focusSelector));
             const next = fields.find(field => field.dataset.choiceFocus === input.dataset.choiceFocus
                 && !field.disabled && field.getClientRects().length);
             if (next)
@@ -137,7 +137,7 @@ export function SearchableChoice(select, { label, termsFor, focusKey, allowNew =
     input.setAttribute('aria-label', label || select.getAttribute('aria-label') || select.name);
     input.dataset.choiceFocus = focusKey || select.id || input.getAttribute('aria-label');
     const list = doc.createElement('span');
-    list.id = 'studio-search-list-' + ++sequence;
+    list.id = ui.listIdPrefix + ++sequence;
     list.className = 'studio-search-list';
     list.setAttribute('role', 'listbox');
     list.setAttribute('aria-label', input.getAttribute('aria-label'));
@@ -150,6 +150,7 @@ export function SearchableChoice(select, { label, termsFor, focusKey, allowNew =
     select.setAttribute('aria-hidden', 'true');
     host.append(input, select, list);
     input.value = selectedLabel(select);
+    let queryText = "";
     let matches = [];
     let choices = [];
     let active = -1;
@@ -162,8 +163,12 @@ export function SearchableChoice(select, { label, termsFor, focusKey, allowNew =
             select.replaceWith(host);
             host.append(select);
         }
-        const hidden = select.hidden || select.style.display === 'none'
-            || select.classList.contains('hidden');
+        const hidden = select.hidden || select.style.display === ui.hiddenDisplay
+            || select.classList.contains(ui.hiddenClass);
+        if (hidden || select.disabled)
+        {
+            close();
+        }
         if (host.hidden !== hidden)
         {
             host.hidden = hidden;
@@ -171,6 +176,11 @@ export function SearchableChoice(select, { label, termsFor, focusKey, allowNew =
         if (input.disabled !== select.disabled)
         {
             input.disabled = select.disabled;
+        }
+        if (!list.hidden)
+        {
+            choices = indexedOptions(select, termsFor);
+            draw(queryText);
         }
         if (list.hidden && input.value !== selectedLabel(select))
         {
@@ -199,6 +209,7 @@ export function SearchableChoice(select, { label, termsFor, focusKey, allowNew =
 
     function draw(query)
     {
+        queryText = query;
         const words = query.toLowerCase().trim().split(/\s+/);
         matches = choices.filter(choice => words.every(word => choice.text.includes(word)))
             .map(choice => choice.option);
@@ -229,7 +240,7 @@ export function SearchableChoice(select, { label, termsFor, focusKey, allowNew =
 
     function open()
     {
-        if (!list.hidden)
+        if (!list.hidden || select.disabled || host.hidden)
         {
             return;
         }
@@ -354,7 +365,13 @@ export function SearchableChoice(select, { label, termsFor, focusKey, allowNew =
     return host;
 }
 
-export function SyncSearchableChoice(select)
+export function SyncSearchableChoice(select, label)
 {
-    widgets.get(select)?.sync();
+    const widget = widgets.get(select);
+    if (widget && label)
+    {
+        widget.input.setAttribute(ui.labelAttribute, label);
+        widget.host.querySelector(ui.listSelector)?.setAttribute(ui.labelAttribute, label);
+    }
+    widget?.sync();
 }

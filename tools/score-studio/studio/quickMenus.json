@@ -1,28 +1,94 @@
 {
-  "newCard": {
-    "label": "New options",
-    "items": [
-      { "label": "New card", "button": "btn-new-card" },
-      { "label": "New component", "action": "newComponent" },
-      { "label": "New deck", "button": "menu-deck-new" },
-      { "label": "New project", "button": "menu-project-new" }
-    ]
+  "ui": {
+    "groupTag": "span",
+    "buttonTag": "button",
+    "groupClass": "studio-quick-split",
+    "panelClass": "studio-menu-panel",
+    "panelSuffix": "-actions",
+    "buttonClass": "s-btn s-btn-sm quick-menu-caret",
+    "caret": "\u25be",
+    "roleAttribute": "role",
+    "labelAttribute": "aria-label",
+    "popupAttribute": "aria-haspopup",
+    "controlsAttribute": "aria-controls",
+    "expandedAttribute": "aria-expanded",
+    "buttonType": "button",
+    "closed": "false",
+    "designView": "design",
+    "libraryScope": "library",
+    "decksView": "decks",
+    "playView": "play",
+    "newCommand": "new",
+    "saveCommand": "save",
+    "newDeckId": "menu-deck-new",
+    "saveDeckAsId": "menu-deck-save-as"
   },
-  "save": {
-    "label": "Save options",
-    "items": [
-      { "label": "Save", "action": "save" },
-      { "label": "Save as…", "action": "saveAs" },
-      { "label": "Save current component", "action": "saveComponent" }
-    ]
+  "actions": {
+    "newComponent": "newComponent",
+    "saveComponent": "saveComponent",
+    "save": "save",
+    "saveAs": "saveAs",
+    "play": "play"
   },
-  "play": {
-    "label": "Play options",
-    "items": [
-      { "label": "Choose scenario", "action": "choose" },
-      { "label": "Configure scenario", "action": "configure" },
-      { "label": "Launch scenario", "action": "launch" },
-      { "label": "Open local game", "action": "play" }
-    ]
+  "menus": {
+    "newCard": {
+      "label": "New options",
+      "items": [
+        {
+          "label": "New card",
+          "button": "btn-new-card"
+        },
+        {
+          "label": "New component",
+          "action": "newComponent"
+        },
+        {
+          "label": "New deck",
+          "button": "menu-deck-new"
+        },
+        {
+          "label": "New project",
+          "button": "menu-project-new"
+        }
+      ]
+    },
+    "save": {
+      "label": "Save options",
+      "items": [
+        {
+          "label": "Save",
+          "action": "save"
+        },
+        {
+          "label": "Save as\u00e2\u20ac\u00a6",
+          "action": "saveAs"
+        },
+        {
+          "label": "Save current component",
+          "action": "saveComponent"
+        }
+      ]
+    },
+    "play": {
+      "label": "Play options",
+      "items": [
+        {
+          "label": "Choose scenario",
+          "action": "choose"
+        },
+        {
+          "label": "Configure scenario",
+          "action": "configure"
+        },
+        {
+          "label": "Launch scenario",
+          "action": "launch"
+        },
+        {
+          "label": "Open local game",
+          "action": "play"
+        }
+      ]
+    }
   }
 }

@@ -9,6 +9,8 @@ import { ShowPlayMode } from './playView.js';
 import { SaveSelectedCardAs } from './paneActionHandlers.js';
 import { DomEvent } from './kit/dom.js';
 
+const ui = table.ui;
+
 function click(id)
 {
     document.getElementById(id)?.click();
@@ -16,13 +18,13 @@ function click(id)
 
 function libraryScope()
 {
-    return StudioUi.cardEditorDockUi?.getView() === 'design' && ActiveDesignScope() === 'library';
+    return StudioUi.cardEditorDockUi?.getView() === ui.designView && ActiveDesignScope() === ui.libraryScope;
 }
 
 async function component(command)
 {
-    SetCustomizationView('design');
-    SelectDesignScope('library');
+    SetCustomizationView(ui.designView);
+    SelectDesignScope(ui.libraryScope);
     const library = await import('./designLibraryPane.js');
     return library.OpenDesignLibraryAction(command);
 }
@@ -36,26 +38,26 @@ async function run(item)
     }
     switch (item.action)
     {
-        case 'newComponent': return component('new');
-        case 'saveComponent': return component('save');
-        case 'save': return SaveStudioFiles();
-        case 'saveAs':
+        case table.actions.newComponent: return component(ui.newCommand);
+        case table.actions.saveComponent: return component(ui.saveCommand);
+        case table.actions.save: return SaveStudioFiles();
+        case table.actions.saveAs:
         {
             const view = StudioUi.cardEditorDockUi?.getView();
-            if (view === 'decks')
+            if (view === ui.decksView)
             {
-                return click('menu-deck-save-as');
+                return click(ui.saveDeckAsId);
             }
             return SaveSelectedCardAs();
         }
-        case 'play':
+        case table.actions.play:
         {
-            SetCustomizationView('play');
+            SetCustomizationView(ui.playView);
             return ShowPlayMode();
         }
         default:
         {
-            SetCustomizationView('play');
+            SetCustomizationView(ui.playView);
             const scenarios = await import('./playScenarios.js');
             return scenarios.OpenPlayScenarios(item.action);
         }
@@ -64,35 +66,41 @@ async function run(item)
 
 export function QuickNew()
 {
-    if (libraryScope()) return component('new');
-    if (StudioUi.cardEditorDockUi?.getView() === 'decks') return click('menu-deck-new');
+    if (libraryScope())
+    {
+        return component(ui.newCommand);
+    }
+    if (StudioUi.cardEditorDockUi?.getView() === ui.decksView)
+    {
+        return click(ui.newDeckId);
+    }
     return click(quick.sourceIds.newCard);
 }
 
 function attach(primary, spec)
 {
-    const group = document.createElement('span');
-    group.className = 'studio-quick-split';
-    const menu = document.createElement('span');
+    const group = document.createElement(ui.groupTag);
+    group.className = ui.groupClass;
+    const menu = document.createElement(ui.groupTag);
     menu.className = MenuMarkup.menuClass;
-    const panel = document.createElement('span');
-    panel.id = primary.id + '-actions';
-    panel.className = 'studio-menu-panel';
-    panel.setAttribute('role', MenuMarkup.menuRole);
+    const panel = document.createElement(ui.groupTag);
+    panel.id = primary.id + ui.panelSuffix;
+    panel.className = ui.panelClass;
+    panel.setAttribute(ui.roleAttribute, MenuMarkup.menuRole);
     panel.hidden = true;
-    const caret = document.createElement('button');
-    caret.type = 'button';
-    caret.className = 's-btn s-btn-sm quick-menu-caret';
-    caret.textContent = '▾';
-    caret.setAttribute('aria-label', spec.label);
-    caret.setAttribute('aria-haspopup', MenuMarkup.menuRole);
-    caret.setAttribute('aria-controls', panel.id);
-    caret.setAttribute('aria-expanded', 'false');
+    const caret = document.createElement(ui.buttonType);
+    caret.type = ui.buttonType;
+    caret.className = ui.buttonClass;
+    caret.textContent = ui.caret;
+    caret.setAttribute(ui.labelAttribute, spec.label);
+    caret.setAttribute(ui.popupAttribute, MenuMarkup.menuRole);
+    caret.setAttribute(ui.controlsAttribute, panel.id);
+    caret.setAttribute(ui.expandedAttribute, ui.closed);
     for (const item of spec.items)
     {
         const button = MenuItemButton(null, item.label);
         button.addEventListener(DomEvent.Click, () => run(item));
-        if (item.action === 'saveComponent')
+        if (item.action === table.actions.saveComponent)
         {
             const update = () => { button.disabled = !libraryScope(); };
             caret.addEventListener(DomEvent.Click, update);
@@ -108,10 +116,10 @@ function attach(primary, spec)
 
 export function WireQuickMenus()
 {
-    for (const [key, spec] of Object.entries(table))
+    for (const [key, spec] of Object.entries(table.menus))
     {
         const primary = document.getElementById(quick.quickIds[key]);
-        if (primary && !document.getElementById(primary.id + '-actions'))
+        if (primary && !document.getElementById(primary.id + ui.panelSuffix))
         {
             attach(primary, spec);
         }

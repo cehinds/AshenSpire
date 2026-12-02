@@ -1,4 +1,5 @@
 import playConfig from './playView.json' with { type: 'json' };
+import { SyncSearchableChoice } from './kit/searchableChoice.js';
 import { DomEvent } from './kit/dom.js';
 
 export const PLAY_VIEW_ID = playConfig.viewId;
@@ -119,6 +120,7 @@ export function ShowPlayMode(scenario = false)
     if (picker)
     {
         picker.value = String(scenario);
+        SyncSearchableChoice(picker);
     }
     if (!scenario)
     {
