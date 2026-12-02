@@ -1791,7 +1791,7 @@
       "listValues": [
         "testSwitches"
       ],
-      "listValue": "{category} · {testsOn}/{testsTotal} on",
+      "listValue": "{category} \u00c2\u00b7 {testsOn}/{testsTotal} on",
       "fields": [
         {
           "path": "on",
@@ -1931,6 +1931,19 @@
       "fields": [
         {
           "$include": "fieldSets/statusSymbols.json"
+        },
+        {
+          "path": "tagArtPriority.object",
+          "label": "Main object priority",
+          "type": "list",
+          "itemType": "select",
+          "from": {
+            "entry": "tagArt.object"
+          },
+          "collectionActions": true,
+          "omitEmpty": true,
+          "shownWhen": "tagArt",
+          "hint": "Highest first. Drag to reorder. Only matching mapped tags compete; unlisted tags keep card order. A card-specific art choice wins."
         },
         {
           "path": "tagArt.background",

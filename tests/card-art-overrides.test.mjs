@@ -165,3 +165,15 @@ test('unknown layer ids are not hideable; configured procedural sprites are', ()
   assert.equal(CanHideCardArtLayer('element-cue'), true);
   assert.equal(CanHideCardArtLayer('unknown-layer'), false);
 });
+
+
+test('configured main-object priority is stable, ignores unknowns and preserves fallback order', () =>
+{
+    for (const row of fixture.priorityCases)
+    {
+        const registries = registriesWith(fixture.priorityArt);
+        registries.balance.cardArt.tagArtPriority = { object: row.priority };
+        const art = simpleCardArt(fixture.card, { registries });
+        assert.equal(spriteOf(art, 'object').assetId, row.expected);
+    }
+});

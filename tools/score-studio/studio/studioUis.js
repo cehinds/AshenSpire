@@ -46,7 +46,12 @@ import {
     TemplateCardProblem,
 } from './cardJsonDialog.js';
 import { PrepareCardEdit } from './cardEdit.js';
-import { RenderWeights } from './weightsPanel.js';
+import {
+    NAMING_VIEW,
+    RenderWeights,
+    ShowNamingWeights,
+    ShowRegularWeights,
+} from './weightsPanel.js';
 import { OpenGameRules } from './gameRulesHost.js';
 import {
     PrepareRebalanceCommit,
@@ -129,6 +134,7 @@ const ITEMS_TAB = 'items';
 const PaneView = Object.freeze({
     design: 'design',
     weights: 'weights',
+    naming: NAMING_VIEW,
     decks: 'decks',
     icons: cardIconsViewConfig.paneViewId,
     rules: 'rules',
@@ -411,7 +417,11 @@ function renderPaneView(view)
     }
     else if (view === PaneView.weights)
     {
-        RenderWeights();
+        ShowRegularWeights();
+    }
+    else if (view === PaneView.naming)
+    {
+        ShowNamingWeights();
     }
     else if (view === PaneView.rules)
     {

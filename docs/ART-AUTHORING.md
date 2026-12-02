@@ -129,3 +129,12 @@ records remain preserved.
 ## Online documents and local interactive galleries
 
 Retained Markdown documents use immutable AI-Art links for moved images and downloads, so their online previews keep working after relocation. Interactive HTML galleries keep relative project paths and game-code imports. For local or offline review, keep both checkouts available and use the composite server commands above with an explicit `ASHEN_ART_CHECKOUT` or `--asset-root`; opening the game HTML directly from disk does not compose the separate art tree. The composite server serves game code from AshenSpire and editable art from AI-Art without allowing an art checkout to replace executable game modules.
+
+
+### Main object tag priority
+
+Game rules > Card art by tag > Main object priority orders mapped tags highest first.
+The optional `balance.cardArt.tagArtPriority.object` list applies only to tags the card matches.
+Unknown and duplicate entries do not change fallback selection.
+Unlisted tags retain card order, followed by keywords and applied statuses.
+A card-specific layer asset still wins; no priority list preserves existing artwork.

@@ -144,3 +144,16 @@ test('open choices mirror option replacement and label updates without stealing 
     send(select, 'focus');
     assert.equal(doc.activeElement, input);
 });
+
+
+test('removing only a native source disposes its wrapper and popup', () =>
+{
+    const { doc, render } = testPicker();
+    const { input, select, root } = render();
+    input.click();
+    select.remove();
+    SyncSearchableChoice(select);
+    assert.equal(root.parentNode, null);
+    assert.equal(doc.body.querySelectorAll('[role="combobox"]').length, 0);
+    assert.equal(input.getAttribute('aria-expanded'), 'false');
+});

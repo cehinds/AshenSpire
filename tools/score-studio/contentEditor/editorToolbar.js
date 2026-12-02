@@ -1,4 +1,5 @@
 // The Game content toolbar: section picker, "Not saved" pill, status line, configured buttons.
+import { SyncSearchableChoice } from '../studio/kit/searchableChoice.js';
 import { Button, El } from './dom.js';
 
 export class EditorToolbar
@@ -6,6 +7,7 @@ export class EditorToolbar
     /** `onSection(id)` runs on a section pick; `onAction(action)` on a button press. */
     constructor({ ui, sections, onSection, onAction })
     {
+        this.ui = ui;
         this.classes = ui.classes;
         this.status = El('span', { className: this.classes.status });
         this.dirtyPill = El('span', { className: this.classes.dirtyPill, text: ui.text.notSaved });
@@ -30,6 +32,7 @@ export class EditorToolbar
         });
         const select = El('select', {
             className: this.classes.sectionSelect,
+            attributes: { 'aria-label': this.ui.text.sectionPickerLabel },
             on: {
                 change: () => onSection(select.value),
             },
@@ -65,6 +68,7 @@ export class EditorToolbar
     ShowSection(sectionId)
     {
         this.sectionSelect.value = sectionId;
+        SyncSearchableChoice(this.sectionSelect);
     }
 
     SetStatus(text, isError = false)

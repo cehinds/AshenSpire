@@ -1,3 +1,4 @@
+import { SyncSearchableChoice } from './kit/searchableChoice.js';
 // The Weights tab: one card per category of weight rows, the Naming group, the gaps line and
 // toolbar count.
 // Edits are staged until Apply.
@@ -25,6 +26,8 @@ import { RenderTurnedOffWeights } from './turnedOffWeights.js';
 import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
 
+export const NAMING_VIEW = NamingFilter;
+
 const SEARCH_ID = 'weights-search';
 const GROUP_FILTER_ID = 'weights-group-filter';
 const CONTAINER_ID = 'weights-container';
@@ -32,6 +35,7 @@ const DESCRIPTION_GAPS_ID = 'weights-desc-gaps';
 const WEIGHTS_VIEW = 'weights';
 const SCORING_NOTE_PREFIX = '$';
 const TAG_FEATURE = 'tag';
+let previousWeightFilter = null;
 const GapsText = Object.freeze({
     one: 'weightsTab.descriptionGaps.one',
     many: 'weightsTab.descriptionGaps.many',
@@ -161,4 +165,34 @@ export function Wire()
 {
     document.getElementById(SEARCH_ID).addEventListener(DomEvent.Input, RenderWeights);
     document.getElementById(GROUP_FILTER_ID).addEventListener(DomEvent.Change, RenderWeights);
+}
+
+/** Opens the existing naming editor through the first-level Customize choice. */
+export function ShowNamingWeights()
+{
+    const picker = document.getElementById(GROUP_FILTER_ID);
+    if (previousWeightFilter === null)
+    {
+        previousWeightFilter = {
+            value: picker.value,
+            query: document.getElementById(SEARCH_ID).value,
+        };
+    }
+    picker.value = NamingFilter;
+    document.getElementById(SEARCH_ID).value = '';
+    SyncSearchableChoice(picker);
+    RenderWeights();
+}
+
+export function ShowRegularWeights()
+{
+    if (previousWeightFilter)
+    {
+        const picker = document.getElementById(GROUP_FILTER_ID);
+        picker.value = previousWeightFilter.value;
+        document.getElementById(SEARCH_ID).value = previousWeightFilter.query;
+        previousWeightFilter = null;
+        SyncSearchableChoice(picker);
+    }
+    RenderWeights();
 }

@@ -73,7 +73,8 @@
       "gripTitle": "Drag to reorder; use arrows with the keyboard",
       "toggle": "\u25b8",
       "toggleTitle": "Expand or collapse details"
-    }
+    },
+    "sectionPickerLabel": "Game rules section"
   },
   "splitter": {
     "$note": "The file list width, kept in this browser: pixels, with its bounds, and the CSS variable the list reads.",

@@ -16,7 +16,12 @@ function controlLabel(select)
 
 function update(select)
 {
-    if (!select.isConnected || select.multiple || select.size > 1)
+    if (!select.isConnected)
+    {
+        SyncSearchableChoice(select);
+        return;
+    }
+    if (select.multiple || select.size > 1)
     {
         return;
     }
@@ -48,7 +53,7 @@ export function RefreshStudioChoices(records)
         {
             continue;
         }
-        for (const node of record.addedNodes)
+        for (const node of [...record.addedNodes, ...record.removedNodes])
         {
             if (node.tagName === config.selectTag)
             {

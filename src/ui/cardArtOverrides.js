@@ -30,10 +30,12 @@ export function CanHideCardArtLayer(layerId, registries = null)
     return prefixes.some((prefix) => layerId.startsWith(prefix));
 }
 
-function tagAssetFor(tagArt, layerId, tags)
+function tagAssetFor(tagArt, layerId, tags, priorities)
 {
     const byTag = tagArt?.[layerId];
-    const matching = tags.find((tag) => Object.hasOwn(byTag || {}, tag));
+    const preferred = (priorities?.[layerId] || []).filter(tag => tags.includes(tag));
+    const ordered = [...new Set([...preferred, ...tags])];
+    const matching = ordered.find((tag) => Object.hasOwn(byTag || {}, tag));
     return matching === undefined
         ? null
         : byTag[matching];
@@ -71,10 +73,11 @@ function assetFor(
     cardLayers,
     tagArt,
     tags,
+    priorities,
 )
 {
     const own = cardLayers?.assets?.[layerId];
-    return own || tagAssetFor(tagArt, layerId, tags);
+    return own || tagAssetFor(tagArt, layerId, tags, priorities);
 }
 
 function withAsset(sprite, assetId, config)
@@ -198,6 +201,7 @@ export function ApplyCardArtOverrides(
             cardLayers,
             config?.tagArt,
             matching,
+            config?.tagArtPriority,
         );
         return WithSpriteTransform(withAsset(sprite, assetId, config), cardLayers?.transforms?.[sprite.id]);
     });

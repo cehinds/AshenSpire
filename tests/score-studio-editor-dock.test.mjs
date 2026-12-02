@@ -581,3 +581,24 @@ test('the undocked header is one line: name with a pencil, then Dock and Close i
   assert.notEqual(dock.textContent, StudioText('editorDock.modal.dock'));
   assert.equal(titleBar.querySelector('#card-editor-rename').title, StudioText('editorDock.modal.rename'));
 }));
+
+
+test('Naming and Weights move one live editor without losing its inputs across contexts', () =>
+    withKitDom(dom =>
+    {
+        const { api, doc } = fixture(dom);
+        const input = doc.getElementById('weight-value');
+        input.value = 'Unsaved working value';
+        api.setView('naming');
+        const naming = input.closest('[data-customization-view="naming"]');
+        assert.ok(naming);
+        assert.equal(naming.hidden, false);
+        api.setContext('items');
+        api.setView('weights');
+        assert.equal(input.closest('[data-customization-view="weights"]').hidden, false);
+        assert.equal(input.value, 'Unsaved working value');
+        assert.equal(doc.querySelectorAll('#weight-value').length, 1);
+        api.setView('naming');
+        assert.equal(input.closest('[data-customization-view="naming"]').hidden, false);
+        assert.equal(doc.querySelectorAll('#weight-value').length, 1);
+    }));

@@ -72,5 +72,39 @@
     ]
   },
   "modifierSprite": "modifier-debuff-damage-aura",
-  "modifierSwapAsset": "O.effect.1"
+  "modifierSwapAsset": "O.effect.1",
+  "priorityCases": [
+    {
+      "priority": [
+        "maneuver:smash",
+        "camp:physical"
+      ],
+      "expected": "L.object.4"
+    },
+    {
+      "priority": [
+        "camp:physical",
+        "maneuver:smash"
+      ],
+      "expected": "O.object.0"
+    },
+    {
+      "priority": [
+        "missing",
+        "maneuver:smash",
+        "maneuver:smash"
+      ],
+      "expected": "L.object.4"
+    },
+    {
+      "priority": [
+        "missing"
+      ],
+      "expected": "O.object.0"
+    }
+  ],
+  "priorityArt": {
+    "camp:physical": "O.object.0",
+    "maneuver:smash": "L.object.4"
+  }
 }

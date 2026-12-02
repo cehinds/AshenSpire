@@ -11,6 +11,7 @@ const VIEWS = [
     'properties',
     'design',
     'weights',
+    'naming',
     'decks',
     'icons',
     'rules',
@@ -152,6 +153,7 @@ const VIEW_NAMES = Object.freeze(
         properties: StudioText('editorDock.views.properties'),
         design: StudioText('editorDock.views.design'),
         weights: StudioText('editorDock.views.weights'),
+        naming: StudioText('editorDock.views.naming'),
         decks: StudioText('editorDock.views.decks'),
         icons: StudioText('editorDock.views.icons'),
         rules: StudioText('editorDock.views.rules'),
@@ -171,6 +173,7 @@ const VIEW_SCOPES = {
     properties: 'card',
     design: 'shared',
     weights: 'global',
+    naming: 'global',
     decks: 'deck',
     icons: 'global',
     rules: 'game',
@@ -183,6 +186,7 @@ const SCOPE_TEXT = Object.freeze(
         properties: tokens => StudioText('editorDock.scope.properties', tokens),
         design: () => StudioText('editorDock.scope.design'),
         weights: () => StudioText('editorDock.scope.weights'),
+        naming: () => StudioText('editorDock.scope.naming'),
         decks: () => StudioText('editorDock.scope.decks'),
         icons: () => StudioText('editorDock.scope.icons'),
         rules: () => StudioText('editorDock.scope.rules'),
@@ -728,6 +732,7 @@ export function initCardEditorDock(ctx)
         const nodes = {
             design: ctx.views?.design || doc.getElementById(DockId.ArtTab),
             weights: ctx.views?.weights || doc.getElementById(DockId.WeightsTab),
+            naming: ctx.views?.weights || doc.getElementById(DockId.WeightsTab),
             decks: ctx.views?.decks,
             icons: ctx.views?.icons,
             rules: ctx.views?.rules,
@@ -813,7 +818,7 @@ export function initCardEditorDock(ctx)
             return;
         }
         rememberHome(node);
-        const inPane = view === 'weights';
+        const inPane = view === 'weights' || view === 'naming';
         viewToolbar.hidden = !inPane;
         if (inPane)
         {

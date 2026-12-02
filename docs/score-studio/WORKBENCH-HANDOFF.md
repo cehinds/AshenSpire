@@ -142,3 +142,15 @@ the project. Import device scenarios explicitly merges the old device list;
 opening another project never imports or substitutes that legacy list.
 Top toasts report saved/imported/exported/started success or an explicit failure.
 Focused scenario/chooser/Play-host tests passed 9/9 after these changes.
+
+Naming, priority and picker checkpoint: Customize > Naming reuses the same live
+Weights editor, preserving the prior Weights filter and search when returning.
+Card/Item context switches retain the single editor and unsaved inputs (dock
+suite 24/24). Card icons was already a first-level Customize choice.
+Game rules section now has a stable accessible label separate from its value.
+Main object priority is an optional ordered list of mapped tag IDs, edited with
+the existing searchable list and collection drag controls. Runtime tests cover
+explicit order, duplicates, unknown IDs and fallback (17/17 art tests); the
+priority form test proves mapped options and isolated edits. No production
+priority values have been authored. Native-source disposal removes orphaned
+chooser wrappers; searchable controls tests pass 5/5.

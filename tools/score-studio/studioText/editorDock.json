@@ -16,7 +16,7 @@
     "customize": "Customize",
     "viewLabel": "Customization view",
     "undock": "Undock",
-    "backToDeck": "‹ Back to deck",
+    "backToDeck": "\u00e2\u20ac\u00b9 Back to deck",
     "dock": "Dock",
     "undockEditor": "Undock editor",
     "dockEditor": "Dock editor"
@@ -29,18 +29,20 @@
     "decks": "Deck lists",
     "icons": "Card icons",
     "rules": "Game rules",
-    "play": "Play"
+    "play": "Play",
+    "naming": "Naming"
   },
   "scope": {
     "$note": "The line under the name saying what an edit in each view reaches.",
-    "properties": "Selected {noun} · edits change only {name}",
+    "properties": "Selected {noun} \u00c2\u00b7 edits change only {name}",
     "design": "Card artwork",
-    "weights": "Global scoring · changes rescore every card",
-    "decks": "Deck membership · changes only the chosen deck",
-    "icons": "Card icons · one rail for every card face",
-    "rules": "Game rules and settings · every card and fight follows them",
-    "play": "Local build · play-test saved game changes live",
-    "choose": "Choose a {noun} in the library to edit it."
+    "weights": "Global scoring \u00c2\u00b7 changes rescore every card",
+    "decks": "Deck membership \u00c2\u00b7 changes only the chosen deck",
+    "icons": "Card icons \u00c2\u00b7 one rail for every card face",
+    "rules": "Game rules and settings \u00c2\u00b7 every card and fight follows them",
+    "play": "Local build \u00c2\u00b7 play-test saved game changes live",
+    "choose": "Choose a {noun} in the library to edit it.",
+    "naming": "Shared card naming rules"
   },
   "contextFields": {
     "$note": "Labels of the column beside the card outside Properties.",
@@ -59,14 +61,14 @@
     "noneSelected": "No {noun} selected",
     "empty": "No {noun} selected. Choose a {noun} in the library.",
     "basics": "Card basics",
-    "menuIcon": "⋮",
+    "menuIcon": "\u00e2\u2039\u00ae",
     "menuLabel": "Card options"
   },
   "cardSave": {
     "$note": "The card editor's Save button: it writes the selected card into the game's card file.",
     "save": "Save",
     "saved": "Saved",
-    "saving": "Saving…",
+    "saving": "Saving\u00e2\u20ac\u00a6",
     "saveTip": "Unsaved: this card's edits are only in the auto-saved draft. Save writes them to the game's card file.",
     "savedTip": "This card matches the game's card file.",
     "failed": "Save failed: {message}",
@@ -75,15 +77,15 @@
       "$note": "The Save split button's menu. Save writes every edited card and file, as File > Save does, so there is no separate Save all.",
       "save": "Save",
       "saveOff": "Nothing to save: this card matches the game's card file",
-      "saveAs": "Save as…",
+      "saveAs": "Save as\u00e2\u20ac\u00a6",
       "toDeck": "Save to deck",
       "noDeck": "No deck to add this card to",
-      "saveTemplate": "Save as template…",
+      "saveTemplate": "Save as template\u00e2\u20ac\u00a6",
       "revert": "Revert to saved",
       "revertOff": "Nothing to revert: this card matches its saved version, or was never saved",
-      "exportJson": "Export card JSON…",
+      "exportJson": "Export card JSON\u00e2\u20ac\u00a6",
       "copyJson": "Copy card JSON",
-      "publish": "Publish…",
+      "publish": "Publish\u00e2\u20ac\u00a6",
       "publishSoon": "Publish to dev is coming",
       "saveAsHeading": "Save {name} as a new card",
       "saveAsNote": "A copy is saved under the new name and selected.",
@@ -100,7 +102,7 @@
   "filterNote": {
     "$note": "The notice shown when the gallery filters hide the active card or item.",
     "text": "Hidden by current filters",
-    "separator": " · ",
+    "separator": " \u00c2\u00b7 ",
     "clear": "Clear",
     "clearLabel": "Clear filters",
     "noteTitle": "The current filters hide this {noun} in the library. It stays active and editable.",
@@ -138,11 +140,11 @@
     "$note": "The Deck lists view beside the card: each deck holding it, its remove button, and the Add to deck select.",
     "template": "template",
     "templateTip": "Read-only template",
-    "remove": "✕",
+    "remove": "\u00e2\u0153\u2022",
     "removeLabel": "Remove {card} from {deck}",
     "empty": "Not in any deck yet.",
     "addLabel": "Add {card} to a deck",
-    "addPrompt": "Add to deck…",
+    "addPrompt": "Add to deck\u00e2\u20ac\u00a6",
     "noOtherDeck": "No other deck to add to",
     "removed": "Removed {card} from {deck}.",
     "added": "Added {card} to {deck}."
@@ -150,18 +152,18 @@
   "cardMenu": {
     "$note": "The card options menu beside the card: each item and the hint shown when it is off. Undock and Add to deck reuse pane.undock and deckFields.addPrompt.",
     "duplicate": "Duplicate",
-    "saveTemplate": "Save as template…",
+    "saveTemplate": "Save as template\u00e2\u20ac\u00a6",
     "saveTemplateHint": "Keep this card's mechanics to start new cards from",
     "delete": "Delete",
     "deleteHint": "Only cards you added can be deleted",
     "reset": "Reset to default",
     "resetNotInGame": "Not a game card",
     "resetNoEdits": "No edits to reset",
-    "removeFromDeck": "Remove from deck…",
-    "rebalance": "Rebalance…",
+    "removeFromDeck": "Remove from deck\u00e2\u20ac\u00a6",
+    "rebalance": "Rebalance\u00e2\u20ac\u00a6",
     "editArt": "Edit card art",
     "resetSectionOrder": "Reset section order",
-    "viewJson": "View or edit JSON…",
+    "viewJson": "View or edit JSON\u00e2\u20ac\u00a6",
     "exportJson": "Export card JSON",
     "exportJsonHint": "Download this card as an importable JSON file"
   },
@@ -240,7 +242,7 @@
     "statusLabels": {
       "$note": "Statuses listed under their own words instead of the Status: {id} line, keyed by status id.",
       "barrier": "Status: Bonus Poise (barrier)",
-      "ward": "Status: Ward — Temp HP (ward)"
+      "ward": "Status: Ward \u00e2\u20ac\u201d Temp HP (ward)"
     }
   },
   "featureRows": {
@@ -249,7 +251,7 @@
     "effectPrefix": "Effect: ",
     "keywordPrefix": "Keyword: ",
     "tagPrefix": "Tag: ",
-    "remove": "×",
+    "remove": "\u00c3\u2014",
     "targetEnemy": "Enemy",
     "formula": "formula",
     "stacksFormulaTip": "Formula-computed stack count",
@@ -260,7 +262,7 @@
     "gainCounterStacksAmountTip": "Counter stacks gained when the card is played",
     "tagWeightTip": "Click to edit this tag's weight (the same weight the Weights view edits)",
     "ownAmountTip": "The card's own number, before the hero's bonus",
-    "keywordMultiplier": "×{multiplier}",
+    "keywordMultiplier": "\u00c3\u2014{multiplier}",
     "nextSpellCharge": "Next spell charge",
     "nextAttackCharge": "Next attack charge",
     "empty": "No active features. Use \"+ Add Feature\" above.",
@@ -282,7 +284,7 @@
   },
   "featureWarnings": {
     "$note": "Warning chip shown on an Active features row when the engine blocks or ignores that feature on a plain card.",
-    "badge": "⚠ Needs config",
+    "badge": "\u00e2\u0161\u00a0 Needs config",
     "title": "Engine warning: {reason}",
     "grantRollMode": "Needs a roll name and advantage or disadvantage in card JSON.",
     "modifyCards": "Needs a card zone (from) and changes object in card JSON.",
@@ -306,7 +308,7 @@
   "rankBadge": {
     "$note": "The rank badge on a card's art and its tooltip; {was} is the was line when the rank moved.",
     "unranked": "U",
-    "title": "{rank} · CP {cp}{was}",
+    "title": "{rank} \u00c2\u00b7 CP {cp}{was}",
     "was": " (was {rank})"
   },
   "acts": {
@@ -331,8 +333,8 @@
     "more": "More card actions",
     "reset": "Reset to default",
     "resetOff": "No edits to reset",
-    "viewJson": "View or edit JSON…",
-    "newFromTemplate": "New card from template…",
+    "viewJson": "View or edit JSON\u00e2\u20ac\u00a6",
+    "newFromTemplate": "New card from template\u00e2\u20ac\u00a6",
     "applyHeading": "Apply to this card",
     "noTemplates": "No saved templates yet",
     "noDecks": "No deck",
