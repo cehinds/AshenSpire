@@ -35,6 +35,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 ## 2026-12-02
 
 - **Score Studio adds right-click and touch context menus on fields and tiles** ([#3231](https://github.com/cehinds/AshenSpire/pull/3231), `0.7.5.438`). Right-click or long-press fields to edit weights, view option lists, reset defaults, or jump to rules; gallery tiles gain hover actions and a context menu.
+- **Score Studio edits card types, rarities, custom tags, and tag-based card type migration** ([#3233](https://github.com/cehinds/AshenSpire/pull/3233), `0.7.5.438`). Card types, Rarities, and Custom tags sit in Game rules, Cards › Set Card Type by tag migrates tagged cards in bulk, and physical smash cards now use Attack with the smash maneuver tag.
 - **Cards show layered status art with editable compositions** ([#3235](https://github.com/cehinds/AshenSpire/pull/3235), `0.7.5.438`). Ward forms a magical barrier, and six status treatments combine independent art layers. Score Studio edits their objects, effects, filters and placement.
 
 - **Score Studio publishes saved edits as a pull request to dev** ([#3229](https://github.com/cehinds/AshenSpire/pull/3229), `0.7.5.436`). File > Publish previews saved Studio changes grouped by kind, blocks unrelated dirty files, and opens a chore pull request targeting dev.

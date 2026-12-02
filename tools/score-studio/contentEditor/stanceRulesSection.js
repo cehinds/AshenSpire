@@ -199,7 +199,7 @@ export class StanceRulesSection extends ContentSection
             text: name,
             attributes: { value: name },
         }));
-        const select = El('select', {}, [
+        const select = El('select', { className: this.rulesClasses.select }, [
             placeholder,
             ...options,
         ]);

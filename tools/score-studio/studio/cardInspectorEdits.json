@@ -83,6 +83,11 @@
       },
       {
         "idPath": "field.featureList",
+        "event": "click",
+        "action": "editTagWeight"
+      },
+      {
+        "idPath": "field.featureList",
         "event": "focusin",
         "action": "endFeatureBurst"
       },
@@ -384,10 +389,13 @@
         "text": "cardsTab.quickAdd.retain"
       }
     ],
+    "count": 10,
+    "recentLimit": 30,
     "chipClass": "q-chip",
     "chipElement": "button",
     "chipType": "button",
-    "valueAttribute": "data-quick-add"
+    "valueAttribute": "data-quick-add",
+    "plusNameText": "cardsTab.quickAdd.plusName"
   },
   "chargeFields": [
     "damage",
@@ -398,6 +406,7 @@
     "buildup"
   ],
   "addFeatureTags": {
+    "checkedMark": "✓ ",
     "$note": "Tags the Add feature list always offers, on any card type, even without a scoring weight: these ids, and every registered tag starting with one of these prefixes.",
     "alwaysListed": [
       "bonusPoise",
@@ -412,13 +421,6 @@
   },
   "stanceTags": {
     "$note": "How the approved stance list reaches the card editor. tagPrefix: a card's stance is the tag with this prefix (the engine's maneuver tags). kindStances: a Card Type that plays a list entry, so turning the entry off hides the type.",
-    "tagPrefix": "maneuver:",
-    "kindStances": {
-      "attack": "attack",
-      "smash": "smash",
-      "defend": "defend",
-      "sweep": "sweep",
-      "counter": "counter"
-    }
+    "tagPrefix": "maneuver:"
   }
 }

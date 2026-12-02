@@ -448,11 +448,73 @@ body.studio-body #studio-customization-pane .ce-search {
 }
 body.studio-body #studio-customization-pane .ce-list { flex: none; max-height: 9rem; }
 /* A section with one file goes straight to its editor: no list, no search. */
-body.studio-body #studio-customization-pane .ce-list-pane:has(.ce-list > .ce-entry:only-child) { display: none; }
+body.studio-body #studio-customization-pane .ce-list-pane:has(.ce-list > .ce-entry:only-of-type) { display: none; }
 body.studio-body #studio-customization-pane .ce-form-pane { display: flex; flex-direction: column; overflow: visible; }
 body.studio-body #studio-customization-pane .ce-impact { order: 9; width: auto; margin: var(--studio-gap-2); }
 body.studio-body #studio-customization-pane .ce-form-row { flex-direction: column; align-items: stretch; }
 body.studio-body #studio-customization-pane .ce-used { position: static; width: auto; }
+
+/* The overflow button shows only when the toolbar is narrow; wide, Check and Changes sit inline. */
+body.studio-body .ce-more { display: none; }
+body.studio-body #studio-customization-pane .ce-toolbar {
+  position: relative;
+  flex-wrap: nowrap;
+  container-type: inline-size;
+}
+body.studio-body #studio-customization-pane .ce-section-select { flex: 1 1 40%; }
+body.studio-body #studio-customization-pane .ce-toolbar .s-btn:first-of-type { margin-left: 0; }
+body.studio-body #studio-customization-pane .ce-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+body.studio-body #studio-customization-pane .ce-status.is-error { position: static; width: auto; height: auto; clip: auto; }
+@container (max-width: 520px) {
+  body.studio-body #studio-customization-pane .ce-more { display: inline-flex; }
+  body.studio-body #studio-customization-pane .ce-overflowable { display: none; }
+  body.studio-body #studio-customization-pane .ce-toolbar.is-more-open { flex-wrap: wrap; }
+  body.studio-body #studio-customization-pane .ce-toolbar.is-more-open .ce-overflowable { display: inline-flex; }
+}
+
+/* Many files: a compact select picks the file; one file has no list at all. */
+body.studio-body .ce-entry-select { display: none; }
+body.studio-body #studio-customization-pane .ce-entry-select {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--studio-gap-2));
+  margin: var(--studio-gap-2);
+  height: var(--studio-control-h, 32px);
+  background: var(--st-surface-2);
+  color: var(--st-text);
+  border: 1px solid var(--st-border);
+  border-radius: var(--studio-radius, 4px);
+}
+body.studio-body #studio-customization-pane .ce-list { max-height: none; overflow: visible; }
+body.studio-body #studio-customization-pane .ce-list > .ce-entry { display: none; }
+
+/* The search shares the toolbar row with the section select. */
+body.studio-body .ce-toolbar .ce-search { margin: 0; flex: 1 1 55%; min-width: 0; }
+body.studio-body #studio-customization-pane .ce-toolbar .ce-search { width: auto; }
+body.studio-body .ce-splitter { display: none; }
+
+/* Wide: the list sits left of the editor with a drag handle; narrow: the compact select. */
+body.studio-body #studio-customization-pane .content-editor { container-type: inline-size; }
+@container (min-width: 720px) {
+  body.studio-body #studio-customization-pane .ce-body { flex-direction: row; }
+  body.studio-body #studio-customization-pane .ce-list-pane {
+    width: var(--ce-list-width, 300px);
+    flex: none;
+    border-bottom: 0;
+    border-right: 0;
+  }
+  body.studio-body #studio-customization-pane .ce-entry-select { display: none; }
+  body.studio-body #studio-customization-pane .ce-list > .ce-entry { display: flex; }
+  body.studio-body #studio-customization-pane .ce-list { overflow: auto; }
+  body.studio-body #studio-customization-pane .ce-splitter {
+    display: block;
+    flex: none;
+    width: 6px;
+    cursor: col-resize;
+    background: var(--st-border);
+  }
+}
+.ce-conflict-dialog { max-width: min(520px, 94vw); border: 1px solid var(--st-border); border-radius: var(--studio-radius, 6px); background: var(--st-surface); color: var(--st-text); padding: 12px; }
 
 .ce-conflict-dialog {
   inset: 0;

@@ -4,6 +4,7 @@ import { CardChargeRules, IsVariableCost, StaminaCostOf } from './chargedCost.js
 import { GetActiveScoring } from './activeScoring.js';
 import { VisibleCardRank } from './cardRank.js';
 import { applyUpgradeSteps, upgradeStepsOf } from './cardUpgrade.js';
+import { ExpandCustomTags } from './customTags.js';
 import {
     CardScoreReferenceContext,
     ProjectCardMechanicalValues,
@@ -45,6 +46,11 @@ export function CardDefinitionToScoreFace(
     {
         return face;
     }
+    const customTags = rules?.customTags
+        ?? rules?.balance?.customTags
+        ?? registries?.customTags
+        ?? registries?.balance?.customTags;
+    def = ExpandCustomTags(def, customTags);
     const reference = registries && rules
         ? { registries, rules }
         : CardScoreReferenceContext(def, { registries });

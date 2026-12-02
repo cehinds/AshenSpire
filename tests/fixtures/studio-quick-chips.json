@@ -1,0 +1,9 @@
+{
+  "$note": "Quick chips: the most recently added features first, then the defaults, count in all.",
+  "defaults": ["effect:damage", "effect:block", "status:ward", "status:barrier"],
+  "recent": ["status:venom", "effect:block"],
+  "count": 4,
+  "chips": ["status:venom", "effect:block", "effect:damage", "status:ward"],
+  "added": { "value": "effect:damage", "limit": 3, "recent": ["effect:damage", "status:venom", "effect:block"] },
+  "capped": { "value": "kw:retain", "limit": 2, "recent": ["kw:retain", "status:venom"] }
+}

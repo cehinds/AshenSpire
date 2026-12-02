@@ -4,12 +4,12 @@
     "cardTypes": {
       "nameKey": "contextMenu.lists.cardTypes",
       "selectId": "edit-type",
-      "section": null
+      "section": "cardTypes"
     },
     "rarities": {
       "nameKey": "contextMenu.lists.rarities",
       "selectId": "edit-rarity",
-      "section": null
+      "section": "rarities"
     },
     "classes": {
       "nameKey": "contextMenu.lists.classes",
@@ -45,7 +45,8 @@
     },
     "type": {
       "keys": [
-        "type"
+        "type",
+        "cardType"
       ],
       "tagPrefixes": [
         "maneuver:"

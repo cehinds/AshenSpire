@@ -78,6 +78,10 @@ export const state = {
     weightSettings: null,
     // Game rules files edited without the editor server, by repo path to file text.
     gameContent: {},
+    // Feature values (effect:damage, tag:...) in the order they were last added.
+    recentFeatures: [],
+    // Game rules view layout kept with the workspace and its project: the file list width.
+    gameRulesLayout: {},
     // The disk text each drafted file was taken from, so a save can tell the file changed since.
     gameContentBases: {},
     // The order of each inspector's Properties sections (sectionOrder.js), by container id.
@@ -120,6 +124,7 @@ export const StudioUi = {
     artContextHold: false,
     studioToolsUi: null,
     cardTemplatesUi: null,
+    cardTypeMigrationUi: null,
     subclassCatalogUi: null,
     studioSaveUi: null,
     cardSelectionUi: null,
