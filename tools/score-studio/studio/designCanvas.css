@@ -41,3 +41,7 @@ body.studio-body .design-transform-controls > label { min-width:0;font-size:11px
 body.studio-body .design-transform-controls > button { min-width:28px;min-height:28px;white-space:nowrap; }
 body.studio-body .customization-entity-preview #inspector-card-preview { margin-inline:auto;align-self:center; }
 body.studio-body .customization-entity-preview #inspector-card-preview > .card { margin-inline:auto; }
+body.studio-body .design-library-drag-source { display:flex;align-items:center;gap:8px;max-width:none;max-height:none;min-height:48px;padding:4px;border:1px solid var(--st-border);border-radius:4px; }
+body.studio-body .design-library-drag-source img { width:48px;height:48px;object-fit:contain; }
+body.studio-body .design-library-drag-source[draggable="false"] { cursor:not-allowed;opacity:.65; }
+body.studio-body .design-library-trim-sample { box-sizing:border-box;width:36px;height:48px;border:4px double;border-radius:7px;flex:none; }

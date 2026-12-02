@@ -2,6 +2,10 @@ import { SelectedCardDef, MutateSelectedCard } from './cardEdit.js';
 import { studioRegistries } from './studioCore.js';
 import { RenderCardWithLayers } from './cardFace.js';
 import { LayerSelection, SaveTransform, IsLayerLocked } from './designLayerState.js';
+import { ApplyDesignDrop, ParseDesignDragPayload } from './designDrag.js';
+import { ApplyDesignTrim } from './cardTrimPicker.js';
+import { CardTrimCatalog } from '../../../src/ui/components/cardTrim.js';
+import { Toast } from './toast.js';
 import ui from './designCanvas.json' with { type: 'json' };
 
 const editOptions = { autoName: false, autoText: false };
@@ -144,12 +148,28 @@ export function WireDesignCanvas(addLayer)
         {
             return;
         }
-        const asset = event.dataTransfer.getData(ui.mime);
-        if (asset)
+        const payload = ParseDesignDragPayload(event.dataTransfer.getData(ui.mime));
+        if (!payload)
         {
-            event.preventDefault();
-            addLayer(asset);
+            return;
         }
+        event.preventDefault();
+        const applied = ApplyDesignDrop(payload, {
+            art: id => addLayer(id),
+            trim: id =>
+            {
+                if (!SelectedCardDef() || !Object.hasOwn(CardTrimCatalog(studioRegistries), id))
+                {
+                    return false;
+                }
+                ApplyDesignTrim(id);
+                return true;
+            },
+        });
+        const message = applied
+            ? payload.kind === ui.dragKinds.trim ? ui.dropTrimSuccess : ui.dropArtSuccess
+            : ui.dropFailed;
+        Toast(message, applied ? ui.outcomes.success : ui.outcomes.error);
     });
 }
 

@@ -1,3 +1,6 @@
+import { CardArtCutout } from '../../../src/ui/cardStatusSymbols.js';
+import { assetUrl } from '../../../src/ui/assetmap.js';
+import { DesignDragPayload } from './designDrag.js';
 import canvasConfig from './designCanvas.json' with { type: 'json' };
 import apiConfig from '../contentEditor/contentApi.json' with { type: 'json' };
 import uiConfig from '../contentEditor/contentEditorUi.json' with { type: 'json' };
@@ -180,6 +183,12 @@ function update(session)
     session.message.textContent = problem || session.receipt || (changed ? words.pending : '');
     remember(session);
     stage(session);
+    if (session.drag?.isConnected)
+    {
+        const next = dragSource(session);
+        session.drag.replaceWith(next);
+        session.drag = next;
+    }
 }
 
 function canReport(session)
@@ -250,6 +259,51 @@ function actions(session)
     return bar;
 }
 
+function dragSource(session)
+{
+    const { draft, kind, services } = session;
+    const source = document.createElement(canvasConfig.tokens.div);
+    source.className = canvasConfig.classes.source;
+    const saved = draft.originalId && JSON.stringify(draft.value) === JSON.stringify(draft.original);
+    source.draggable = Boolean(saved);
+    source.title = saved
+        ? kind === canvasConfig.dragKinds.trim ? canvasConfig.dragTrim : canvasConfig.dragArt
+        : canvasConfig.draft;
+    const assetId = draft.value.focal?.assetId;
+    const asset = CardArtCutout(services.registries.balance.cardArt, assetId);
+    if (asset?.path)
+    {
+        const image = document.createElement(canvasConfig.tokens.img);
+        image.src = assetUrl(asset.path);
+        image.alt = '';
+        source.append(image);
+    }
+    if (kind === canvasConfig.dragKinds.trim)
+    {
+        const sample = document.createElement(canvasConfig.tokens.span);
+        sample.className = canvasConfig.classes.trimSample;
+        sample.style.borderColor = draft.value.metal || '';
+        sample.style.backgroundColor = draft.value.enamel || '';
+        source.append(sample);
+    }
+    const name = document.createElement(canvasConfig.tokens.span);
+    name.textContent = draft.value[config.kinds[kind].titleKey] || draft.id;
+    source.append(name);
+    source.addEventListener(canvasConfig.tokens.dragstart, event =>
+    {
+        if (!draft.originalId || JSON.stringify(draft.value) !== JSON.stringify(draft.original))
+        {
+            event.preventDefault();
+            session.receipt = canvasConfig.draft;
+            update(session);
+            return;
+        }
+        event.dataTransfer.setData(canvasConfig.mime, DesignDragPayload(kind, draft.originalId));
+        event.dataTransfer.effectAllowed = canvasConfig.tokens.copy;
+    });
+    return source;
+}
+
 function render(session)
 {
     const { kind, draft, services } = session;
@@ -266,7 +320,8 @@ function render(session)
     });
     session.message = block(config.classes.message);
     session.message.setAttribute('role', 'status');
-    form.append(...pickers(session), start, idField(session), ...fields);
+    session.drag = dragSource(session);
+    form.append(...pickers(session), session.drag, start, idField(session), ...fields);
     if (config.kinds[kind].layers)
     {
         form.append(slotField(session));
@@ -275,29 +330,7 @@ function render(session)
     session.host.replaceChildren(form);
     activeSession = session;
     update(session);
-    const preview = document.getElementById(config.previewId);
-    if (preview)
-    {
-        const source = preview.cloneNode(true);
-        source.removeAttribute(config.idAttribute);
-        source.classList.add(canvasConfig.classes.source);
-        source.draggable = Boolean(config.kinds[kind].layers && draft.originalId);
-        source.ondragstart = event =>
-        {
-            const saved = draft.originalId && JSON.stringify(draft.value)
-                === JSON.stringify(draft.original);
-            if (!saved)
-            {
-                event.preventDefault();
-                session.receipt = canvasConfig.draft;
-                update(session);
-                return;
-            }
-            event.dataTransfer.setData(canvasConfig.mime, draft.originalId);
-        };
-        source.title = draft.originalId ? canvasConfig.drag : canvasConfig.draft;
-        form.append(source);
-    }
+
 }
 
 export async function RenderDesignLibrary(host, def, services)

@@ -73,7 +73,8 @@
     "control": "design-canvas-control",
     "toolbar": "design-stack-toolbar",
     "position": "design-layer-position",
-    "selection": "design-layer-choice"
+    "selection": "design-layer-choice",
+    "trimSample": "design-library-trim-sample"
   },
   "percent": 100,
   "degreesPerRadian": 57.29577951308232,
@@ -132,11 +133,23 @@
     "separatorText": ".",
     "space": " ",
     "span": "span",
-    "transforms": "transforms"
+    "transforms": "transforms",
+    "dragstart": "dragstart",
+    "img": "img",
+    "copy": "copy"
   },
   "centerDivisor": 2,
   "outcomes": {
     "error": "error",
     "success": "success"
-  }
+  },
+  "dragKinds": {
+    "art": "art",
+    "trim": "trim"
+  },
+  "dragArt": "Drag artwork onto the card to add a layer.",
+  "dragTrim": "Drag trim onto the card to apply it.",
+  "dropArtSuccess": "Artwork added. Save the card to keep it.",
+  "dropTrimSuccess": "Trim applied. Save the card to keep it.",
+  "dropFailed": "Could not apply that component to this card."
 }
