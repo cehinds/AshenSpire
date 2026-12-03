@@ -193,6 +193,8 @@ function registerDecksFile(deps)
         name: decksName,
         path: StudioSaveFiles[decksName].path,
         read: () => ({ decks: state.customDecks }),
+        // Decks lose their itemKeys into loadouts, so neither file is written without the other.
+        canSave: LoadoutsLoaded,
         apply: (data) =>
         {
             state.customDecks = MigrateDecksIntoStore(clone(data.decks));
