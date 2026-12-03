@@ -91,7 +91,7 @@ export function MergeVisibleOrder(fullOrder, newVisibleOrder)
     ];
 }
 
-/** Rows in `order` first (ids not in it keep their place after), the way a custom sort lists them. */
+/** Rows in `order` first (other ids keep their place after), the way a custom sort lists them. */
 export function ApplyCustomOrder(rows, order, idOf)
 {
     if (!order?.length)

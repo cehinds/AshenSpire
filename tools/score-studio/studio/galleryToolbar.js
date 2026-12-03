@@ -397,7 +397,8 @@ function syncTileChecks()
 {
     for (const type of contentTypes)
     {
-        const grid = document.querySelector(FillConfigTemplate(selectors.tile, { kind: type.tileKind }))?.parentElement;
+        const tileSelector = FillConfigTemplate(selectors.tile, { kind: type.tileKind });
+        const grid = document.querySelector(tileSelector)?.parentElement;
         if (grid)
         {
             SyncTileChecks(grid, type.tileKind);

@@ -104,7 +104,9 @@ function addItemsToLoadouts(loadoutIds, itemKeys)
         text.added,
         {
             count: itemKeys.length,
-            name: loadoutIds.map(loadoutId => nameOf(kinds.loadout, loadoutId)).join(handlerConfig.nameJoiner),
+            name: loadoutIds
+                .map(loadoutId => nameOf(kinds.loadout, loadoutId))
+                .join(handlerConfig.nameJoiner),
         },
     ));
 }

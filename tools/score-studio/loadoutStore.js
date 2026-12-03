@@ -1,4 +1,4 @@
-// tools/score-studio/loadoutStore.js — the Studio's loadouts: named item lists a class can start with.
+// tools/score-studio/loadoutStore.js — the Studio's loadouts: named item lists for a class.
 //
 // Loadouts hold item keys (decks hold only cards). The store owns the list, announces every change
 // and asks the page to record an undo point first; nothing here touches the page itself.

@@ -244,7 +244,7 @@ function buildCheckbox(doc, tile, kind, id, name)
 
 /**
  * Makes a node a draggable drop target of `kind` for tile drag and drop, with no checkbox or menu
- * button (the Deploy & Lists pane rows). A mergeOnly node never reorders; it only asks Add or Replace.
+ * button (the Deploy & Lists pane rows). A mergeOnly node never reorders; it only merges.
  */
 export function MarkTile(node, {
     kind,
