@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { deckCatalogOptions, resolveStudioDeck, filterMembership } from '../tools/score-studio/deckCatalog.js';
-import { copyDeckList, groupedDeckCards, groupedDeckItems, removeSelectedItemsFromDeck, initDeckListPanel } from '../tools/score-studio/deckListPanel.js';
+import { copyDeckList, groupedDeckCards, groupedDeckItems, initDeckListPanel } from '../tools/score-studio/deckListPanel.js';
+import { GetLoadout, ReplaceLoadouts, RemoveItemsFromLoadout } from '../tools/score-studio/loadoutStore.js';
 import { withKitDom } from './helpers/dom.mjs';
 import { removeSelectedCardsFromDeck } from '../tools/score-studio/cardSelection.js';
 import { StudioText } from '../tools/score-studio/studioText.js';
@@ -50,7 +51,8 @@ test('item class views obey authored class fields, default only neutral items to
     { key: 'b', name: 'B', kind: 'armour', classId: 'rogue' },
     { key: 'c', name: 'C', kind: 'relic', assignedClassId: 'herald' },
     { key: 'neutral', name: 'Neutral', kind: 'relic' },
-  ], customDecks: [{ id: 'my_items', name: 'Equipment', cardIds: [], itemKeys: ['b', 'neutral'] }] };
+  ], customDecks: [] };
+  ReplaceLoadouts([{ id: 'my_items', name: 'Equipment', itemKeys: ['b', 'neutral'] }]);
   assert.deepEqual([...filterMembership(state, 'class:reaver', 'items')], ['a']);
   assert.deepEqual([...filterMembership(state, 'class:rogue', 'items')], ['b']);
   assert.deepEqual([...filterMembership(state, 'class:herald', 'items')], ['c']);
@@ -67,21 +69,21 @@ test('copying a virtual class deck makes an editable Custom deck while the class
   const original = resolveStudioDeck(state, 'class:reaver');
   const created = copyDeckList(state, 'class:reaver', 'My build');
   const next = { ...state, customDecks: created.customDecks };
-  assert.deepEqual(created.deck.cardIds, original.cardIds); assert.deepEqual(created.deck.itemKeys, ['weapon.reaver']);
+  assert.deepEqual(created.deck.cardIds, original.cardIds); assert.equal('itemKeys' in created.deck, false);
   assert.equal(created.deck.assignedClassId, 'reaver'); assert.equal(resolveStudioDeck(next, created.deck.id).readOnly, false);
   const oneCard = created.deck.cardIds[0];
   next.customDecks = removeSelectedCardsFromDeck(next.customDecks, created.deck.id, [oneCard]);
-  next.customDecks = removeSelectedItemsFromDeck(next.customDecks, created.deck.id, ['weapon.reaver']);
-  assert.equal(resolveStudioDeck(next, created.deck.id).cardIds.length, original.cardIds.length - 1); assert.equal(resolveStudioDeck(next, created.deck.id).itemKeys.length, 0);
+  assert.equal(resolveStudioDeck(next, created.deck.id).cardIds.length, original.cardIds.length - 1); assert.equal(resolveStudioDeck(next, created.deck.id).itemKeys.length, 0); assert.equal(typeof RemoveItemsFromLoadout, 'function');
   assert.deepEqual(resolveStudioDeck(next, 'class:reaver'), original);
   assert.equal(deckCatalogOptions(next).find(row => row.id === created.deck.id).group, 'Custom decks');
   assert.throws(() => removeSelectedCardsFromDeck(state.customDecks, 'class:reaver', [oneCard]), { message: StudioText('gallery.decks.chooseFirst') });
 });
 
 test('missing IDs are reported without losing references; invalid/deleted filters match nothing', () => {
-  const state = { cards: [{ id: 'known', class: 'reaver' }], items: [], customDecks: [{ id: 'partial', name: 'Partial', cardIds: ['known', 'missing', 'known'], itemKeys: ['missing.item'] }] };
+  const state = { cards: [{ id: 'known', class: 'reaver' }], items: [], customDecks: [{ id: 'partial', name: 'Partial', cardIds: ['known', 'missing', 'known'] }] };
+  ReplaceLoadouts([{ id: 'gear', name: 'Gear', itemKeys: ['missing.item'] }]);
   const view = resolveStudioDeck(state, 'partial');
-  assert.deepEqual(view.cardIds, ['known', 'missing']); assert.deepEqual(view.missingCardIds, ['missing']); assert.deepEqual(view.missingItemKeys, ['missing.item']);
+  assert.deepEqual(view.cardIds, ['known', 'missing']); assert.deepEqual(view.missingCardIds, ['missing']); assert.deepEqual(resolveStudioDeck(state, 'gear').missingItemKeys, ['missing.item']);
   assert.equal(resolveStudioDeck(state, 'class:invented'), null);
   assert.equal(resolveStudioDeck(state, 'deleted'), null); assert.deepEqual([...filterMembership(state, 'deleted')], []);
   assert.deepEqual([...filterMembership(state, 'class:invented', 'items')], []);

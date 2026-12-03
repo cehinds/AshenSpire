@@ -3,6 +3,7 @@
 import { state, StudioUi } from './studioState.js';
 import { Clone } from './studioCore.js';
 import { DRAFT_STORAGE_KEY } from './draft.js';
+import { ReplaceLoadouts } from '../loadoutStore.js';
 import {
     DRAFT_STATUS_ID,
     IsDirty,
@@ -91,6 +92,10 @@ function restoreLists(draft, draftArtLayers)
     if (Array.isArray(draft.customDecks))
     {
         state.customDecks = draft.customDecks;
+    }
+    if (Array.isArray(draft.loadouts))
+    {
+        ReplaceLoadouts(draft.loadouts);
     }
     const catalog = draft.subclassCatalog;
     if (catalog?.kind === SUBCLASS_CATALOG_KIND && Array.isArray(catalog.lists))

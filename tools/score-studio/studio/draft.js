@@ -10,6 +10,7 @@ import {
 import { SyncAutoNames } from './naming.js';
 import draftConfig from './draft.json' with { type: 'json' };
 import { DomEvent } from './kit/dom.js';
+import { ListLoadouts } from '../loadoutStore.js';
 import { DraftScope } from './draftScope.js';
 import { ClearDraftAsClean, ClearHandoffMarker } from '../projects/projectHandoff.js';
 
@@ -35,6 +36,7 @@ function draftRecord()
         generatorSettings: state.generatorSettings,
         customClasses: state.customClasses,
         customDecks: state.customDecks,
+        loadouts: ListLoadouts(),
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
         weightSettings: state.weightSettings,

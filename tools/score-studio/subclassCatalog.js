@@ -368,7 +368,6 @@ export function mergeSubclassCatalog(
             assignedClassId: list.classId,
             isActiveDeckList: false,
             cardIds: [...list.cardIds],
-            itemKeys: [],
             notes: SUBCLASS_CATALOG.find(style => style.id === list.id)?.description || '',
             subclassSeed: catalog.seed,
             subclassMetadata: metadata.filter(row => list.cardIds.includes(row.cardId)),
@@ -674,7 +673,6 @@ export function initSubclassCatalogUi(ctx)
                 assignedClassId: list.classId,
                 isActiveDeckList: false,
                 cardIds: [...list.cardIds],
-                itemKeys: [],
             });
         }
     }

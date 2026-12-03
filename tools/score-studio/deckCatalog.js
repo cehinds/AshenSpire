@@ -1,5 +1,6 @@
 // Read-only class views and persisted custom decks share one selector vocabulary.
 import { StudioText } from './studioText.js';
+import { GetLoadout } from './loadoutStore.js';
 
 const ALL_DECK_ID = 'all';
 const CLASS_DECK_PREFIX = 'class:';
@@ -12,6 +13,7 @@ const DeckKind = Object.freeze(
         all: 'all',
         class: 'class',
         custom: 'custom',
+        loadout: 'loadout',
     },
 );
 const BUILTIN_CLASSES = [
@@ -81,6 +83,20 @@ function deckOptionLabel(deck)
     );
 }
 
+// A loadout read like a deck, so the item filters and the list panel treat both alike.
+function loadoutAsDeck(loadout)
+{
+    return {
+        ...loadout,
+        group: StudioText('toolsDialogs.deckCatalog.loadoutGroup'),
+        kind: DeckKind.loadout,
+        readOnly: false,
+        virtual: false,
+        cardIds: [],
+        itemKeys: [...loadout.itemKeys],
+    };
+}
+
 export function resolveStudioDeck(state, id)
 {
     const cards = state.cards || [], items = state.items || [];
@@ -122,6 +138,10 @@ export function resolveStudioDeck(state, id)
             itemKeys: items.filter(item => itemClass(item) === row.id).map(item => item.key),
         };
     }
+    else if (GetLoadout(id))
+    {
+        deck = loadoutAsDeck(GetLoadout(id));
+    }
     else
     {
         const row = (state.customDecks || []).find(entry => entry.id === id);
@@ -139,7 +159,7 @@ export function resolveStudioDeck(state, id)
             readOnly: classList,
             virtual: false,
             cardIds: [...(row.cardIds || [])],
-            itemKeys: [...(row.itemKeys || [])],
+            itemKeys: [],
         };
     }
     const cardIds = unique(deck.cardIds), itemKeys = unique(deck.itemKeys);
