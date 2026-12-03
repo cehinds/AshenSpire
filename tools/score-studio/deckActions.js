@@ -73,7 +73,6 @@ export function DuplicateDeck(state, deckId, name)
         assignedClassId: source.assignedClassId || null,
         isActiveDeckList: false,
         cardIds: [...source.cardIds],
-        itemKeys: [...source.itemKeys],
         notes: source.notes || '',
     };
     return {

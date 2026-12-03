@@ -75,7 +75,7 @@ export function createCustomClass(
     };
 }
 
-// Create a normalized custom deck definition (can hold card IDs, item keys, or both).
+// Create a normalized custom deck definition; decks hold card ids, loadouts hold item keys.
 export function createCustomDeck(
     {
         id,
@@ -83,7 +83,6 @@ export function createCustomDeck(
         assignedClassId = null,
         isActiveDeckList = false,
         cardIds = [],
-        itemKeys = [],
         notes = '',
     } = {},
     existingIds = new Set(),
@@ -104,7 +103,6 @@ export function createCustomDeck(
         assignedClassId: assignedClassId || null,
         isActiveDeckList: !!isActiveDeckList,
         cardIds: [...new Set((cardIds || []).map(String).filter(Boolean))],
-        itemKeys: [...new Set((itemKeys || []).map(String).filter(Boolean))],
         notes: String(notes || ''),
     };
 }

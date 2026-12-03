@@ -1,0 +1,40 @@
+{
+  "$note": "The Decks and Loadouts tiles in the gallery grid, read by listsGallery.js and tileDragDrop.js. Words are in studioText/gallery.json under toolbar.",
+  "classes": {
+    "tile": "ws-tile lists-tile",
+    "top": "ws-tile-top",
+    "name": "ws-tile-name",
+    "meta": "ws-tile-meta",
+    "active": "is-active-entity",
+    "empty": "studio-muted lists-empty",
+    "tileMain": "lists-tile-main"
+  },
+  "tags": {
+    "tile": "div",
+    "part": "span",
+    "empty": "p"
+  },
+  "attributes": {
+    "role": "role",
+    "listItem": "listitem",
+    "tabIndex": "tabindex"
+  },
+  "gridIdPrefix": "lists-grid-",
+  "kindTextKeys": {
+    "deck": "gallery.toolbar.kindDeck",
+    "loadout": "gallery.toolbar.kindLoadout"
+  },
+  "emptyTextKeys": {
+    "deck": "gallery.toolbar.emptyDecks",
+    "loadout": "gallery.toolbar.emptyLoadouts"
+  },
+  "textKeys": {
+    "metaCards": "gallery.toolbar.metaCards",
+    "metaItems": "gallery.toolbar.metaItems",
+    "classless": "gallery.toolbar.classless"
+  },
+  "editAction": "edit",
+  "deckKind": "deck",
+  "loadoutKind": "loadout",
+  "subclassListPrefix": "subclass-list."
+}

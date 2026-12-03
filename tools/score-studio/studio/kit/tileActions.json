@@ -1,0 +1,110 @@
+{
+  "$note": "The shared gallery tile actions read by tileActions.js: the hover checkbox, the three-dot button, the action menu per tile kind and the CSS sizes. Words are in studioText/gallery.json under tileActions.",
+  "sizes": {
+    "$note": "Pixel sizes written to CSS variables by InstallTileActionStyles; tileActions.css reads them.",
+    "checkboxPx": 16,
+    "moreButtonPx": 22,
+    "iconPx": 14,
+    "insetPx": 6
+  },
+  "cssVariables": {
+    "checkboxPx": "--tile-check-size",
+    "moreButtonPx": "--tile-more-size",
+    "iconPx": "--tile-icon-size",
+    "insetPx": "--tile-inset"
+  },
+  "classes": {
+    "host": "has-tile-actions",
+    "check": "tile-action-check",
+    "more": "tile-action-more",
+    "checked": "is-tile-checked",
+    "selecting": "has-tile-selection",
+    "menuOpen": "is-tile-menu-open"
+  },
+  "selectors": {
+    "more": ".tile-action-more",
+    "check": ".tile-action-check"
+  },
+  "attributes": {
+    "kind": "tileKind",
+    "id": "tileId",
+    "name": "tileName",
+    "kindSelector": "[data-tile-kind]",
+    "menuAction": "tileAction"
+  },
+  "dom": {
+    "$note": "The element names, input types, ARIA names and text keys tileActions.js builds the tile controls from.",
+    "actionKind": "tileAction",
+    "checkboxType": "checkbox",
+    "buttonType": "button",
+    "buttonTag": "button",
+    "inputTag": "input",
+    "ariaExpanded": "aria-expanded",
+    "ariaLabel": "aria-label",
+    "ariaHasPopup": "aria-haspopup",
+    "menuPopup": "menu",
+    "unit": "px",
+    "moreLabelKey": "gallery.tileActions.moreLabel",
+    "selectLabelKey": "gallery.tileActions.selectLabel"
+  },
+  "menuMark": "⋮",
+  "separator": "separator",
+  "defaultKind": "card",
+  "entries": {
+    "edit": {
+      "textKey": "gallery.tileActions.edit",
+      "shortcut": "Enter",
+      "iconPath": "M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"
+    },
+    "duplicate": {
+      "textKey": "gallery.tileActions.duplicate",
+      "shortcut": "Ctrl+D",
+      "iconPath": "M9 9h11v11H9zM5 15V4h11"
+    },
+    "addToDeck": {
+      "textKey": "gallery.tileActions.addToDeck",
+      "iconPath": "M12 5v14M5 12h14"
+    },
+    "addToLoadout": {
+      "textKey": "gallery.tileActions.addToLoadout",
+      "iconPath": "M12 5v14M5 12h14"
+    },
+    "toggleLocalDeploy": {
+      "textKey": "gallery.tileActions.toggleLocalDeploy",
+      "iconPath": "M12 15V3M7 8l5-5 5 5M5 21h14"
+    },
+    "copyJson": {
+      "textKey": "gallery.tileActions.copyJson",
+      "shortcut": "Ctrl+Shift+C",
+      "iconPath": "M8 4C6 4 6 6 6 8s0 3-2 4c2 1 2 2 2 4s0 4 2 4M16 4c2 0 2 2 2 4s0 3 2 4c-2 1-2 2-2 4s0 4-2 4"
+    },
+    "exportJson": {
+      "textKey": "gallery.tileActions.exportJson",
+      "iconPath": "M12 3v12M7 10l5 5 5-5M5 21h14"
+    },
+    "delete": {
+      "textKey": "gallery.tileActions.delete",
+      "shortcut": "Del",
+      "danger": true,
+      "iconPath": "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"
+    }
+  },
+  "kinds": {
+    "card": {
+      "$note": "A card tile: add it to a deck.",
+      "entries": ["edit", "duplicate", "addToDeck", "separator", "copyJson", "exportJson", "separator", "delete"]
+    },
+    "item": {
+      "$note": "An equipment tile: add it to a loadout.",
+      "entries": ["edit", "duplicate", "addToLoadout", "separator", "copyJson", "exportJson", "separator", "delete"]
+    },
+    "deck": {
+      "$note": "A deck tile: it can deploy locally.",
+      "entries": ["edit", "duplicate", "toggleLocalDeploy", "separator", "copyJson", "exportJson", "separator", "delete"]
+    },
+    "loadout": {
+      "$note": "A loadout tile: it can deploy locally.",
+      "entries": ["edit", "duplicate", "toggleLocalDeploy", "separator", "copyJson", "exportJson", "separator", "delete"]
+    }
+  }
+}

@@ -32,6 +32,12 @@
       "$note": "Turns the context-menu registry JSON into menu items and finds the target under a press. Pure, no listeners."
     },
     {
+      "id": "kitTileActions",
+      "path": "./kit/tileActions.js",
+      "enabled": true,
+      "$note": "The shared gallery tile actions: the hover checkbox, the three-dot button, and one action menu per tile kind from tileActions.json, with SetTileActionHandler to register what each action does. Listens only on the tiles it decorates and where AttachTileContextMenu is called."
+    },
+    {
       "id": "kitHoverTooltip",
       "path": "./kit/hoverTooltip.js",
       "enabled": true,
@@ -73,6 +79,57 @@
       "path": "./galleryControls.js",
       "enabled": true,
       "$note": "The Cards and Items gallery Rebalance split button and deck list field, from galleryControls.json. No Wire(); its buttons carry their own listeners and menuBuilder builds it."
+    },
+    {
+      "id": "galleryClasses",
+      "path": "./galleryClasses.js",
+      "enabled": true,
+      "$note": "The classes the gallery toolbar offers: the game class registry then the custom classes, and a class id's name. Pure reads, no listeners."
+    },
+    {
+      "id": "galleryToolbarModel",
+      "path": "./galleryToolbarModel.js",
+      "enabled": true,
+      "$note": "What the toolbar's class, kind and sort choices do to a list of rows, and the custom order moves. Pure, no listeners."
+    },
+    {
+      "id": "gallerySelection",
+      "path": "./gallerySelection.js",
+      "enabled": true,
+      "$note": "One selection per tile kind for the toolbar and the tile checkboxes: cards use the card selection, items, decks and loadouts keep sets. No listeners of its own."
+    },
+    {
+      "id": "galleryFilterMenu",
+      "path": "./galleryFilterMenu.js",
+      "enabled": true,
+      "$note": "The funnel button and its sort, kind and Clear all popover, built when it opens. Listens on the funnel and closes on an outside press."
+    },
+    {
+      "id": "listsGallery",
+      "path": "./listsGallery.js",
+      "enabled": true,
+      "$note": "The Decks and Loadouts tiles shown in the gallery grid instead of cards or equipment. No Wire(); the toolbar drives it."
+    },
+    {
+      "id": "tileDragDrop",
+      "path": "./tileDragDrop.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Drag a tile to reorder it, drop cards on a deck or equipment on a loadout, or drop a list on a list for the Add or Replace choice. Wired at boot with document-level drag listeners."
+    },
+    {
+      "id": "tileActionHandlers",
+      "path": "./tileActionHandlers.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "What each tile menu action and each drop does to the Studio: edit, duplicate, copy and export JSON, delete, add to a list, reorder and merge. Wired at boot."
+    },
+    {
+      "id": "galleryToolbar",
+      "path": "./galleryToolbar.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The single-row toolbar of the Cards and Items galleries: type, search, class, funnel and Select all, with the batch bar. Wired at boot after the gallery controls exist."
     },
     {
       "id": "menuBuilder",

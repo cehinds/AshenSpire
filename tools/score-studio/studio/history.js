@@ -5,6 +5,13 @@ import { PendingWeightCount } from './weightStaging.js';
 import { SyncAllViews } from './views.js';
 import { studioCardOverrides } from './studioCore.js';
 import { SaveDraft } from './draft.js';
+import {
+    ListLoadouts,
+    LoadoutsChanged,
+    OnLoadoutsChanged,
+    ReplaceLoadouts,
+    SetLoadoutBeforeChange,
+} from '../loadoutStore.js';
 import { StudioText } from '../studioText.js';
 import historyTable from './history.json' with { type: 'json' };
 import { BindControls } from './kit/controlBinder.js';
@@ -72,6 +79,14 @@ function restoreOptionalFields(snapshot)
     {
         state.customDecks = snapshot.customDecks;
     }
+    if (snapshot.galleryOrder)
+    {
+        state.galleryOrder = snapshot.galleryOrder;
+    }
+    if (Array.isArray(snapshot.loadouts))
+    {
+        ReplaceLoadouts(snapshot.loadouts);
+    }
 }
 
 // Moves one snapshot from one stack to the other, keeping the current state on the other side.
@@ -98,9 +113,17 @@ export function SnapshotState()
         itemArtLayers: state.itemArtLayers,
         customClasses: state.customClasses,
         customDecks: state.customDecks,
+        loadouts: ListLoadouts(),
+        galleryOrder: state.galleryOrder,
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
     });
+}
+
+/** Undoes the last recorded change, as the Undo button does. */
+export function UndoLast()
+{
+    HistoryActions.undo();
 }
 
 export function UpdateUndoButtons()
@@ -175,7 +198,9 @@ export function HasUnshippedEdits()
 
 export function IsDirty()
 {
-    return HasUnshippedEdits() || hasCustomEntries(state.customDecks);
+    return HasUnshippedEdits()
+        || hasCustomEntries(state.customDecks)
+        || LoadoutsChanged();
 }
 
 export function RefreshDirtyStatus()
@@ -211,9 +236,21 @@ export function RestoreSnapshot(snapshotText)
     SaveDraft();
 }
 
+// A loadout edit records its undo point first and keeps the draft after, as every edit does.
+function wireLoadouts()
+{
+    SetLoadoutBeforeChange(PushHistory);
+    OnLoadoutsChanged(() =>
+    {
+        RefreshDirtyStatus();
+        SaveDraft();
+    });
+}
+
 // The Undo and Redo buttons, from history.json's bindings.
 export function Wire()
 {
+    wireLoadouts();
     BindControls(
         historyTable.bindings,
         HistoryActions,

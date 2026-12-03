@@ -117,6 +117,7 @@ import {
 import { fitCardFace } from '../../../src/ui/components/card.js';
 import { DomEvent } from './kit/dom.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
+import { NotifyGallerySelectionChanged } from './gallerySelection.js';
 
 const ALL_DECKS_ID = 'all';
 const DECKS_VIEW = 'decks';
@@ -250,6 +251,7 @@ function initCardSelection()
         onSelectionChange: () =>
         {
             StudioUi.deckListPanelUi?.refresh();
+            NotifyGallerySelectionChanged();
             RefreshCommandStates();
         },
     });

@@ -23,6 +23,7 @@ import {
 } from './deckRulesUi.js';
 import { DeckSelectionHandlers } from './deckSelectionHandlers.js';
 import { StudioText } from './studioText.js';
+import { RemoveItemsFromLoadout } from './loadoutStore.js';
 
 // Class names the panel, its groups and rows carry.
 const DeckListClass = Object.freeze(
@@ -206,51 +207,6 @@ export function groupedDeckItems(state, deckId, query = '')
     };
 }
 
-export function addSelectedItemsToDeck(decks, deckId, keys)
-{
-    if (!(decks || []).some(deck => deck.id === deckId))
-    {
-        throw new Error(StudioText('gallery.decks.chooseFirst'));
-    }
-    if (deckId.startsWith(SUBCLASS_LIST_PREFIX))
-    {
-        throw new Error(StudioText('gallery.deckList.templateItems'));
-    }
-    return decks.map(deck =>
-        deck.id === deckId
-            ? { ...deck, itemKeys: unique([...(deck.itemKeys || []), ...keys]) }
-            : deck
-    );
-}
-
-export function removeSelectedItemsFromDeck(decks, deckId, keys)
-{
-    if (!(decks || []).some(deck => deck.id === deckId))
-    {
-        throw new Error(StudioText('gallery.decks.chooseFirst'));
-    }
-    if (deckId.startsWith(SUBCLASS_LIST_PREFIX))
-    {
-        throw new Error(StudioText('gallery.decks.chooseCustom'));
-    }
-    const wanted = new Set(keys || []);
-    return decks.map(deck =>
-        deck.id === deckId
-            ? { ...deck, itemKeys: (deck.itemKeys || []).filter(key => !wanted.has(key)) }
-            : deck
-    );
-}
-
-export function createDeckFromItems(state, name, keys)
-{
-    const available = new Set((state.items || []).map(item => item.key));
-    const deck = createCustomDeck({
-        name: String(name || '').trim() || StudioText('gallery.decks.defaultName'),
-        itemKeys: unique(keys).filter(key => available.has(key)),
-    }, new Set((state.customDecks || []).map(row => row.id)));
-    return { deck, customDecks: [...(state.customDecks || []), deck] };
-}
-
 export function copyDeckList(state, deckId, name)
 {
     const source = resolveStudioDeck(state, deckId);
@@ -262,7 +218,6 @@ export function copyDeckList(state, deckId, name)
         name: String(name || '').trim()
             || StudioText('gallery.deckList.copyName', { name: source.name }),
         cardIds: source.cardIds || [],
-        itemKeys: source.itemKeys || [],
         assignedClassId: source.assignedClassId || null,
     }, new Set((state.customDecks || []).map(row => row.id)));
     return { deck, customDecks: [...(state.customDecks || []), deck] };
@@ -703,11 +658,16 @@ export function initDeckListPanel(ctx)
             {
                 try
                 {
-                    const decks = isItem
-                        ? removeSelectedItemsFromDeck(state.customDecks, deck.id, [id])
-                        : removeSelectedCardsFromDeck(state.customDecks, deck.id, [id]);
-                    ctx.pushHistory();
-                    state.customDecks = decks;
+                    if (isItem)
+                    {
+                        RemoveItemsFromLoadout(deck.id, [id]);
+                    }
+                    else
+                    {
+                        const decks = removeSelectedCardsFromDeck(state.customDecks, deck.id, [id]);
+                        ctx.pushHistory();
+                        state.customDecks = decks;
+                    }
                     changed();
                     ctx.toast?.(
                         StudioText('gallery.deckList.removed', {
