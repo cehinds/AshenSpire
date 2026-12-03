@@ -1,6 +1,7 @@
 // The card gallery: the tiles and their captions, and the card filters.
 // It also holds the setters that make a card or item the active one.
 import { RankName } from '../../../src/model/combatPower.js';
+import { NotifyGalleryRendered } from './gallerySelection.js';
 import { filterMembership } from '../deckCatalog.js';
 import { createAddCardTile } from '../addCardTile.js';
 import {
@@ -574,6 +575,7 @@ export function FinishGalleryRender(
         document.getElementById(GallerySearchId[kind]),
     );
     consumeReveal(kind);
+    NotifyGalleryRendered();
 }
 
 function galleryTileSelector(kind, id)
