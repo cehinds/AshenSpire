@@ -88,6 +88,38 @@ export function ValidateManifest(manifest, config, stock)
     return strategy;
 }
 
+// Deploy entries repeat an id once per copy; a stored deck keeps each id once plus a copies map.
+function collapseCopies(entries)
+{
+    const counts = new Map();
+    for (const entry of entries)
+    {
+        counts.set(entry, (counts.get(entry) ?? 0) + 1);
+    }
+    const copies = Object.fromEntries([...counts].filter(([, count]) => count > 1));
+    return {
+        ids: [...counts.keys()],
+        copies,
+    };
+}
+
+function storedEntries(list, kindConfig)
+{
+    const entries = entriesOf(list, kindConfig);
+    if (!kindConfig.copiesField)
+    {
+        return { [kindConfig.itemField]: [...entries] };
+    }
+    const { ids, copies } = collapseCopies(entries);
+    const hasCopies = Object.keys(copies).length > 0;
+    return {
+        [kindConfig.itemField]: ids,
+        [kindConfig.copiesField]: hasCopies
+            ? copies
+            : undefined,
+    };
+}
+
 function recordFor(list, kindConfig, existing, nowIso)
 {
     const stamp = nowIso
@@ -100,7 +132,7 @@ function recordFor(list, kindConfig, existing, nowIso)
         id: list.id,
         name: list.name,
         assignedClassId: list.assignedClassId ?? null,
-        [kindConfig.itemField]: [...entriesOf(list, kindConfig)],
+        ...storedEntries(list, kindConfig),
         ...copied,
         notes: list.notes ?? existing?.notes ?? '',
         ...stamp,

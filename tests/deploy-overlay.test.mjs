@@ -271,3 +271,24 @@ test('git helpers refuse branch names outside the configured pattern', async () 
         assert.equal(created.ok, false, name);
     }
 });
+
+test('a deck with repeated cards stores each id once with its copies', () =>
+{
+    const deckKind = config.kinds.find((kind) => kind.copiesField);
+    const repeated = cases.copies;
+    const manifest = {
+        schema: config.manifestSchema,
+        mergeStrategy: config.defaultMergeStrategy,
+        lists: [repeated.list],
+    };
+    const { decks, deployed } = ApplyLocalDeployOverlay(
+        structuredClone(cases.sources),
+        manifest,
+        config,
+    );
+    const stored = decks[deckKind.promotedCollection].find((deck) => deck.id === repeated.list.id);
+    assert.deepEqual(stored[deckKind.itemField], repeated.storedIds);
+    assert.deepEqual(stored[deckKind.copiesField], repeated.storedCopies);
+    const entries = Object.values(deployed.byTarget).flatMap((target) => target.entries);
+    assert.deepEqual(entries, repeated.list[deckKind.itemField]);
+});

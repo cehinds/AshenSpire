@@ -609,5 +609,27 @@
       "extraStudioIds": [],
       "stampedFields": []
     }
+  },
+  "copies": {
+    "list": {
+      "id": "deck_copies",
+      "kind": "deck",
+      "name": "Copies",
+      "assignedClassId": "herald",
+      "cardIds": [
+        "c.1",
+        "c.1",
+        "c.1",
+        "c.2"
+      ],
+      "deployMode": "replaceStarting"
+    },
+    "storedIds": [
+      "c.1",
+      "c.2"
+    ],
+    "storedCopies": {
+      "c.1": 3
+    }
   }
 }
