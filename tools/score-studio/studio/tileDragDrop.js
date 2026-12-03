@@ -233,8 +233,8 @@ function openChoicePopover(event, sourceTile, targetTile, apply)
     title.textContent = StudioText(
         popover.titleKey,
         {
-            source: sourceTile.textContent,
-            target: targetTile.textContent,
+            source: sourceTile.dataset[attributes.name],
+            target: targetTile.dataset[attributes.name],
         },
     );
     const buttons = doc.createElement(tag.div);

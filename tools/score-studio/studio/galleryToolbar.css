@@ -298,9 +298,10 @@ body.studio-body .has-tile-actions.is-drop-after::after
 {
     content: "";
     position: absolute;
-    top: 2px;
-    bottom: 2px;
-    width: 3px;
+    top: 0;
+    bottom: 0;
+    z-index: var(--gal-menu-layer, 40);
+    width: 4px;
     border-radius: 3px;
     background: var(--st-accent);
     box-shadow: 0 0 8px var(--st-accent);
@@ -308,31 +309,31 @@ body.studio-body .has-tile-actions.is-drop-after::after
 }
 body.studio-body .has-tile-actions.is-drop-before::before
 {
-    left: -7px;
+    left: 0;
 }
 body.studio-body .has-tile-actions.is-drop-after::after
 {
-    right: -7px;
+    right: 0;
 }
 body.studio-body .is-tile-dragged
 {
     opacity: .45;
 }
-body.studio-body .is-tile-dragging .is-drop-dimmed
+body.studio-body.is-tile-dragging .is-drop-dimmed
 {
     opacity: .35;
 }
-body.studio-body .is-tile-dragging .is-drop-valid
+body.studio-body.is-tile-dragging .is-drop-valid
 {
     outline: 2px dashed var(--st-accent);
     outline-offset: 2px;
 }
-body.studio-body .is-tile-dragging .is-drop-valid.is-drop-hover
+body.studio-body.is-tile-dragging .is-drop-valid.is-drop-hover
 {
     outline: 2px solid var(--st-good);
     background: rgb(76 195 138 / .16);
 }
-body.studio-body .is-tile-dragging .is-drop-valid.is-drop-hover::after
+body.studio-body.is-tile-dragging .is-drop-valid.is-drop-hover::after
 {
     content: attr(data-drop-label);
     position: absolute;

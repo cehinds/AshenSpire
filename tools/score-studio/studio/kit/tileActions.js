@@ -256,6 +256,7 @@ export function DecorateTile(tile, {
     const doc = tile.ownerDocument || document;
     tile.dataset[attributes.kind] = kind;
     tile.dataset[attributes.id] = id;
+    tile.dataset[attributes.name] = name;
     tile.classList.add(classes.host);
     tile.draggable = true;
     tile.append(

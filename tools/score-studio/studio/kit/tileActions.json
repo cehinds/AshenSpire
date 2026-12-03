@@ -28,6 +28,7 @@
   "attributes": {
     "kind": "tileKind",
     "id": "tileId",
+    "name": "tileName",
     "kindSelector": "[data-tile-kind]",
     "menuAction": "tileAction"
   },
