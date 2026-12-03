@@ -432,5 +432,90 @@
     "a..b",
     "",
     null
-  ]
+  ],
+  "startingDeck": {
+    "classIds": [
+      "herald",
+      "starseer"
+    ],
+    "samples": [
+      {
+        "label": "a class list wins over the every-class list",
+        "classId": "herald",
+        "byTarget": {
+          "deck:herald:replaceStarting": {
+            "ids": [
+              "a"
+            ],
+            "entries": [
+              "c.1",
+              "c.1",
+              "c.2"
+            ]
+          },
+          "deck:*:replaceStarting": {
+            "ids": [
+              "b"
+            ],
+            "entries": [
+              "c.9"
+            ]
+          }
+        },
+        "expected": [
+          "c.1",
+          "c.1",
+          "c.2"
+        ]
+      },
+      {
+        "label": "the every-class list covers a class with no list of its own",
+        "classId": "starseer",
+        "byTarget": {
+          "deck:herald:replaceStarting": {
+            "ids": [
+              "a"
+            ],
+            "entries": [
+              "c.1"
+            ]
+          },
+          "deck:*:replaceStarting": {
+            "ids": [
+              "b"
+            ],
+            "entries": [
+              "c.9"
+            ]
+          }
+        },
+        "expected": [
+          "c.9"
+        ]
+      },
+      {
+        "label": "other modes and kinds never replace the starting deck",
+        "classId": "herald",
+        "byTarget": {
+          "deck:herald:addToPool": {
+            "ids": [
+              "a"
+            ],
+            "entries": [
+              "c.1"
+            ]
+          },
+          "loadout:herald:replaceStarting": {
+            "ids": [
+              "b"
+            ],
+            "entries": [
+              "armour:a"
+            ]
+          }
+        },
+        "expected": []
+      }
+    ]
+  }
 }
