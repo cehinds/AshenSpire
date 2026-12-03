@@ -33,8 +33,10 @@ export function ListBundle(kind, id)
             customDecks: [record],
         });
     }
+    const itemKeys = new Set(record.itemKeys);
     return buildStudioBundle({
         name: record.name,
+        items: state.items.filter(item => itemKeys.has(item.key)),
         loadouts: [record],
     });
 }
