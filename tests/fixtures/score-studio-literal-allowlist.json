@@ -195,6 +195,9 @@
     "tools/score-studio/studio/deckCardEdits.js": {
       "max": 0
     },
+    "tools/score-studio/studio/deckItemMigrationApply.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/deployClient.js": {
       "max": 0
     },

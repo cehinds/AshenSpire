@@ -23,6 +23,7 @@ import {
     MarkLoadoutsSaved,
     ReplaceLoadouts,
 } from './loadoutStore.js';
+import { MigrateDecksIntoStore } from './studio/deckItemMigrationApply.js';
 import { StudioText } from './studioText.js';
 import { ApplyScoringChanges, ScoringChanges } from './weightsStaging.js';
 
@@ -194,7 +195,7 @@ function registerDecksFile(deps)
         read: () => ({ decks: state.customDecks }),
         apply: (data) =>
         {
-            state.customDecks = clone(data.decks);
+            state.customDecks = MigrateDecksIntoStore(clone(data.decks));
         },
     });
 }
@@ -548,8 +549,8 @@ export function InitStudioSaveUi(deps)
     });
     registerCardsFile(deps);
     registerArtLayersFile(deps);
-    registerDecksFile(deps);
     registerLoadoutsFile();
+    registerDecksFile(deps);
     registerWeightsFile(deps);
     return new StudioSaveUi(deps, controller);
 }

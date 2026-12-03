@@ -972,6 +972,12 @@
       "$note": "The hand-off that lets the topbar reveal the Deploy & Lists pane without importing it. No listeners."
     },
     {
+      "id": "deckItemMigrationApply",
+      "path": "./deckItemMigrationApply.js",
+      "enabled": true,
+      "$note": "Moves old decks' item keys into loadouts for a restored draft, a saved decks file, an imported bundle and a deck file. No listeners."
+    },
+    {
       "id": "gitBranchDialogs",
       "path": "./gitBranchDialogs.js",
       "enabled": true,

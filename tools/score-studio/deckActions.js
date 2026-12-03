@@ -272,6 +272,9 @@ export function ImportDeckBundle(state, rawTextOrObject)
         }));
     return {
         deck,
+        deckItemKeys: Array.isArray(rawDeck.itemKeys)
+            ? rawDeck.itemKeys.map(String)
+            : [],
         customDecks: [
             ...decks,
             deck,

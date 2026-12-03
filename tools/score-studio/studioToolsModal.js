@@ -32,6 +32,7 @@ import {
     RemoveItemsFromLoadout,
     RunWithoutUndoPoint,
 } from './loadoutStore.js';
+import { MigrateDecksIntoStore } from './studio/deckItemMigrationApply.js';
 
 const esc = (s) =>
     String(s ?? '').replace(
@@ -951,7 +952,7 @@ export function initStudioToolsModals(ctx)
         if (bundle.customDecks.length)
         {
             const seen = new Set((state.customDecks || []).map((d) => d.id));
-            for (const deck of bundle.customDecks)
+            for (const deck of MigrateDecksIntoStore(bundle.customDecks))
             {
                 if (!deck?.id)
                 {
