@@ -1,17 +1,11 @@
 // Reusable JSON-configurable floating hover tooltip for Score Studio modals and dropdowns.
 import defaultConfig from './hoverTooltip.json' with { type: 'json' };
 
-const DomEvent = Object.freeze({
-    focus: 'focus',
-    blur: 'blur',
-    pointerenter: 'pointerenter',
-    pointerleave: 'pointerleave',
-});
-const Side = Object.freeze({
-    left: 'left',
-    right: 'right',
-});
-const PIXEL_UNIT = 'px';
+const {
+    events: DomEvent,
+    sides: Side,
+    pixelUnit: PIXEL_UNIT,
+} = defaultConfig.dom;
 
 function mergeConfig(overrides)
 {
@@ -66,6 +60,19 @@ function computeLeft(boundaryRect, config)
         : Math.max(config.viewportMarginPx, leftStart);
 }
 
+function computeTop(anchorRect, config)
+{
+    return Math.min(
+        Math.max(config.viewportMarginPx, anchorRect.top),
+        window.innerHeight - config.bottomReservePx,
+    );
+}
+
+function pixels(value)
+{
+    return `${value}${PIXEL_UNIT}`;
+}
+
 /** Builds ordered tooltip detail strings from a JSON field list and a map of formatters. */
 export function FormatTooltipParts(record, fields, formatters)
 {
@@ -90,57 +97,58 @@ export function FormatTooltipParts(record, fields, formatters)
     return parts;
 }
 
-/** Creates a floating hover tooltip controller configured by hoverTooltip.json + caller overrides. */
-export function CreateHoverTooltip({
-    doc,
-    config: overrides = {},
-    boundaryElement = null,
-})
+class HoverTooltip
 {
-    const config = mergeConfig(overrides);
-    const { tags, classes } = config;
-    const node = makeNode(doc, tags.block, classes.root);
-    node.hidden = true;
-    let timerId = 0;
-
-    function clearTimer()
+    constructor(
+        doc,
+        config,
+        boundaryElement,
+    )
     {
-        if (!timerId)
+        this.doc = doc;
+        this.config = config;
+        this.boundaryElement = boundaryElement;
+        this.timerId = 0;
+        this.node = makeNode(
+            doc,
+            config.tags.block,
+            config.classes.root,
+        );
+        this.node.hidden = true;
+        this.show = this.show.bind(this);
+        this.schedule = this.schedule.bind(this);
+        this.hide = this.hide.bind(this);
+        this.bind = this.bind.bind(this);
+    }
+
+    clearTimer()
+    {
+        if (!this.timerId)
         {
             return;
         }
-        clearTimeout(timerId);
-        timerId = 0;
+        clearTimeout(this.timerId);
+        this.timerId = 0;
     }
 
-    function positionAt(anchor)
+    positionAt(anchor)
     {
         if (!anchor)
         {
             return;
         }
+        const { config } = this;
         const anchorRect = anchor.getBoundingClientRect();
-        const boundaryRect = (boundaryElement || anchor).getBoundingClientRect();
-        const left = computeLeft(boundaryRect, config);
-        const top = Math.min(
-            Math.max(config.viewportMarginPx, anchorRect.top),
-            window.innerHeight - config.bottomReservePx,
-        );
-        node.style.width = `${config.widthPx}${PIXEL_UNIT}`;
-        node.style.left = `${left}${PIXEL_UNIT}`;
-        node.style.top = `${top}${PIXEL_UNIT}`;
+        const boundaryRect = (this.boundaryElement || anchor).getBoundingClientRect();
+        this.node.style.width = pixels(config.widthPx);
+        this.node.style.left = pixels(computeLeft(boundaryRect, config));
+        this.node.style.top = pixels(computeTop(anchorRect, config));
     }
 
-    function show(content, anchor = null)
+    buildChildren(content, parts)
     {
-        clearTimer();
-        const parts = content?.parts || [];
-        if (!config.enabled || !parts.length)
-        {
-            node.hidden = true;
-            node.replaceChildren();
-            return;
-        }
+        const { doc, config } = this;
+        const { tags, classes } = config;
         const children = [];
         if (config.showTitle && content.title)
         {
@@ -157,42 +165,62 @@ export function CreateHoverTooltip({
             meta.append(makeNode(doc, tags.span, '', part));
         }
         children.push(meta);
-        node.replaceChildren(...children);
-        node.hidden = false;
-        positionAt(anchor);
+        return children;
     }
 
-    function schedule(content, anchor)
+    show(content, anchor = null)
     {
-        clearTimer();
-        if (!config.enabled)
+        this.clearTimer();
+        const parts = content?.parts || [];
+        if (!this.config.enabled || !parts.length)
+        {
+            this.node.hidden = true;
+            this.node.replaceChildren();
+            return;
+        }
+        this.node.replaceChildren(...this.buildChildren(content, parts));
+        this.node.hidden = false;
+        this.positionAt(anchor);
+    }
+
+    schedule(content, anchor)
+    {
+        this.clearTimer();
+        if (!this.config.enabled)
         {
             return;
         }
-        timerId = setTimeout(
-            () => show(content, anchor),
-            config.delayMs,
+        this.timerId = setTimeout(
+            () => this.show(content, anchor),
+            this.config.delayMs,
         );
     }
 
-    function hide()
+    hide()
     {
-        show(null);
+        this.show(null);
     }
 
-    function bind(element, getContent)
+    bind(element, getContent)
     {
-        element.addEventListener(DomEvent.pointerenter, () => schedule(getContent(), element));
-        element.addEventListener(DomEvent.pointerleave, hide);
-        element.addEventListener(DomEvent.focus, () => schedule(getContent(), element));
-        element.addEventListener(DomEvent.blur, hide);
+        const scheduleFor = () => this.schedule(getContent(), element);
+        element.addEventListener(DomEvent.pointerEnter, scheduleFor);
+        element.addEventListener(DomEvent.pointerLeave, this.hide);
+        element.addEventListener(DomEvent.focus, scheduleFor);
+        element.addEventListener(DomEvent.blur, this.hide);
     }
+}
 
-    return {
-        node,
-        show,
-        schedule,
-        hide,
-        bind,
-    };
+/** Creates a floating hover tooltip driven by hoverTooltip.json plus the caller's overrides. */
+export function CreateHoverTooltip({
+    doc,
+    config: overrides = {},
+    boundaryElement = null,
+})
+{
+    return new HoverTooltip(
+        doc,
+        mergeConfig(overrides),
+        boundaryElement,
+    );
 }
