@@ -18,7 +18,7 @@ const config = JSON.parse(readFileSync(
   new URL('../tools/score-studio/studio/kit/tileActions.json', import.meta.url),
   'utf8',
 ));
-const TILE_ID = 'core.strike';
+const TILE_ID = 'fixture.cardA';
 const OTHER_ID = 'core.guard';
 
 function namesFromJson(kind)

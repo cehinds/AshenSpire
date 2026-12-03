@@ -4,10 +4,10 @@
     {
       "id": "deck_old_kit",
       "name": "Old kit",
-      "assignedClassId": "reaver",
+      "assignedClassId": "fixtureClass",
       "isActiveDeckList": false,
       "cardIds": [
-        "core.strike"
+        "fixture.cardA"
       ],
       "itemKeys": [
         "armour:reaver.vigil",
@@ -34,7 +34,7 @@
     "id": "deck_from_file",
     "name": "From file",
     "cardIds": [
-      "core.strike"
+      "fixture.cardA"
     ],
     "itemKeys": [
       "relic:core.charm"

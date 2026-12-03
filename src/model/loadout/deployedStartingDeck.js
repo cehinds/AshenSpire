@@ -12,7 +12,7 @@ function targetKey(deployment, classPart)
 }
 
 /** The deployed Studio card ids for a class, its own list before the every-class list. */
-export function deployedStartingCardIds(classId, deployment = studioDeploy)
+export function DeployedStartingCardIds(classId, deployment = studioDeploy)
 {
   const byTarget = deployment.byTarget || {};
   const classKey = targetKey(deployment, classId);
@@ -52,10 +52,10 @@ function warnDropped(studioId)
  * The deployed starting deck as card ids this game knows, [] when none applies.
  * Ids the game cannot resolve are dropped with one warning each, never thrown.
  */
-export function resolveDeployedStartingCardIds(registries, classId, deployment = studioDeploy)
+export function ResolveDeployedStartingCardIds(registries, classId, deployment = studioDeploy)
 {
   const resolved = [];
-  for (const studioId of deployedStartingCardIds(classId, deployment))
+  for (const studioId of DeployedStartingCardIds(classId, deployment))
   {
     const gameId = gameCardIdFor(registries, studioId, deployment);
     if (gameId === null)

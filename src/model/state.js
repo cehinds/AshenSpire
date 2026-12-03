@@ -43,7 +43,7 @@ import { bindTurnStamina } from './turnStamina.js';
 // The classic loader can reach state while the loadout facade is initializing.
 // Read its exports when a run is created/restored, after that cycle settles.
 import * as Loadout from './loadout.js';
-import { resolveDeployedStartingCardIds } from './loadout/deployedStartingDeck.js';
+import { ResolveDeployedStartingCardIds } from './loadout/deployedStartingDeck.js';
 import { chargeKindForFlask, createFlaskCharges, flaskCapacity } from './gracerefill.js';
 import { syncFlaskGrowth } from './flaskgrowth.js';
 import { classAttributePreset, creationModeSnapshot, defaultCreationModeId, normalizeRunAttributes } from './attributes.js';
@@ -242,7 +242,7 @@ export function createRunState({
   if (![null, 1, 2].includes(reactionRulesVersion) || (reactionRulesVersion >= 1 && combatExpansionVersion !== 2)) throw new Error('Reaction rules require an expanded run');
   const profileSubject = { gameProfile };
   const configured = isConfiguredRun(profileSubject);
-  const deployedCardIds = resolveDeployedStartingCardIds(registries, classId, studioDeployment);
+  const deployedCardIds = ResolveDeployedStartingCardIds(registries, classId, studioDeployment);
   const deployed = deployedCardIds.length > 0;
   const levelRewardRules = RunLevelRewardRules(registries, gameProfile);
   // A configured profile (Core 2) fights expanded combat with the profile's own
