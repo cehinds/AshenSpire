@@ -60,6 +60,19 @@ test('the class picker lists All classes, each class and Classless', () =>
   assert.deepEqual(rows.map((row) => row.label), ['All classes', 'Reaver', 'Classless']);
 });
 
+test('the class picker follows the configured order, custom classes after in registry order', () =>
+{
+  const registry = ['herald', 'zeal', 'rogue', 'starseer', 'reaver'];
+  const rows = ClassPickerRows(
+    registry.map((id) => ({ id, name: id })),
+    { all: 'All classes', classless: 'Classless' },
+  );
+  assert.deepEqual(
+    rows.map((row) => row.label),
+    ['All classes', 'starseer', 'reaver', 'rogue', 'herald', 'zeal', 'Classless'],
+  );
+});
+
 test('name and class sort a copy; custom keeps the saved order and appends the rest', () =>
 {
   const view = CreateToolbarView();

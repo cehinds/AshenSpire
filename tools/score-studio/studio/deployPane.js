@@ -2,6 +2,7 @@
 // list rows, and the sticky footer (merge strategy, Reset, Promote…, Deploy & Play).
 import paneConfig from './deployPane.json' with { type: 'json' };
 import manifestConfig from './deployManifest.json' with { type: 'json' };
+import tileConfig from './kit/tileActions.json' with { type: 'json' };
 import { LoadDeployConfig } from './deployClient.js';
 import {
     IsDeployed,
@@ -111,6 +112,29 @@ export class DeployPane
             ? rows
             : [this.#renderEmpty()]));
         this.#syncFooter();
+    }
+
+    /** Shows the list's tab, unfolds its row and scrolls it into view (a tile's Edit). */
+    RevealRow(kind, id)
+    {
+        const tab = paneConfig.tabs.find(entry => entry.kind === kind);
+        if (!tab)
+        {
+            return;
+        }
+        this.tabId = tab.id;
+        WriteStoredJson(StorageKey.tab, tab.id);
+        this.search = '';
+        this.searchInput.value = '';
+        this.openKeys.add(rowKey({
+            kind,
+            id,
+        }));
+        this.#markActiveTab();
+        this.Refresh();
+        const rowOfList = [...this.listElement.children]
+            .find(row => row.dataset[tileConfig.attributes.id] === id);
+        rowOfList?.scrollIntoView({ block: paneConfig.scrollBlock });
     }
 
     /** Focuses the filter, for Configure Deploy Lists…. */
@@ -260,6 +284,7 @@ export class DeployPane
                     isRenaming: this.renamingKey === rowKey(row.list),
                     showMode: isDeployTab,
                     reorderable: isDeployTab,
+                    acceptsDrops: !isDeployTab,
                     isDeployed: IsDeployed(deploy, row.list.id),
                     deployMode: row.deployMode,
                     modes,

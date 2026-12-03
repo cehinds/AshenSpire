@@ -314,7 +314,7 @@ async function withServer(options, run)
   });
 }
 
-test('studio save: cards go to the game card file; the rest sit in content/source/studio/', () =>
+test('studio save: cards go to the game card file; the rest sit in content/source/studio/ or the loadouts deploy file', () =>
 {
   const specs = Object.values(StudioSaveFiles);
   assert.deepEqual(specs.map((spec) => spec.path), [
@@ -323,6 +323,7 @@ test('studio save: cards go to the game card file; the rest sit in content/sourc
     'content/source/studio/templates.json',
     'content/source/studio/decks.json',
     'content/source/studio/weights.json',
+    'content/source/studioLoadouts.json',
   ]);
 });
 
@@ -333,6 +334,7 @@ test('studio save: a first save merges the card into the game card file, rebuild
   {
     const empty = ReadStudioSave(root);
     assert.deepEqual(Object.values(empty.files), [
+      null,
       null,
       null,
       null,

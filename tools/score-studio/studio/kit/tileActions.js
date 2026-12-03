@@ -242,6 +242,27 @@ function buildCheckbox(doc, tile, kind, id, name)
     return box;
 }
 
+/**
+ * Makes a node a draggable drop target of `kind` for tile drag and drop, with no checkbox or menu
+ * button (the Deploy & Lists pane rows). A mergeOnly node never reorders; it only asks Add or Replace.
+ */
+export function MarkTile(node, {
+    kind,
+    id,
+    name,
+    mergeOnly = false,
+})
+{
+    node.dataset[attributes.kind] = kind;
+    node.dataset[attributes.id] = id;
+    node.dataset[attributes.name] = name;
+    if (mergeOnly)
+    {
+        node.dataset[attributes.mergeOnly] = mergeOnly;
+    }
+    node.draggable = true;
+}
+
 /** Adds the checkbox and the three-dot button to a tile; a tile already decorated is skipped. */
 export function DecorateTile(tile, {
     kind,
@@ -254,11 +275,15 @@ export function DecorateTile(tile, {
         return;
     }
     const doc = tile.ownerDocument || document;
-    tile.dataset[attributes.kind] = kind;
-    tile.dataset[attributes.id] = id;
-    tile.dataset[attributes.name] = name;
+    MarkTile(
+        tile,
+        {
+            kind,
+            id,
+            name,
+        },
+    );
     tile.classList.add(classes.host);
-    tile.draggable = true;
     tile.append(
         buildCheckbox(
             doc,

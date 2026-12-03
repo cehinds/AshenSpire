@@ -28,7 +28,8 @@ import {
     StudioSaveFileNames,
     StudioSaveFormatVersion,
     StudioSaveData,
-    StudioSaveDocument,
+    StudioSaveDiskDocument,
+    StudioSaveWireDocument,
     StudioSaveHeaderKeys,
     StableJson,
 } from './score-studio/studioSaveFiles.js';
@@ -76,6 +77,7 @@ const studioSaveDataChecks = Object.freeze({
     [StudioSaveFileNames.Templates]: checkTemplatesData,
     [StudioSaveFileNames.Decks]: checkDecksData,
     [StudioSaveFileNames.Weights]: checkWeightsData,
+    [StudioSaveFileNames.Loadouts]: checkLoadoutsData,
 });
 
 export const StudioSaveStaleMessage = 'The Studio save files changed since this Studio loaded them'
@@ -774,6 +776,31 @@ function checkDecksData(data)
     );
 }
 
+function isLoadout(loadout)
+{
+    const hasText = isPlainObject(loadout)
+        && typeof loadout.id === 'string'
+        && typeof loadout.name === 'string';
+    return hasText
+        && Boolean(loadout.id)
+        && Array.isArray(loadout.itemKeys)
+        && loadout.itemKeys.every((key) => typeof key === 'string');
+}
+
+function checkLoadoutsData(data)
+{
+    requireArrayOf(
+        data.loadouts,
+        isLoadout,
+        'loadouts must be an array of { id, name, itemKeys } with text item keys.',
+    );
+    const ids = data.loadouts.map((loadout) => loadout.id);
+    if (new Set(ids).size !== ids.length)
+    {
+        refuse('loadouts must have unique ids.');
+    }
+}
+
 function requireObjects(data, keys)
 {
     for (const key of keys)
@@ -843,7 +870,7 @@ function studioSaveSerialize(
     savedAt,
 )
 {
-    const document = StudioSaveDocument(
+    const document = StudioSaveDiskDocument(
         name,
         data,
         savedAt,
@@ -885,6 +912,14 @@ function parseOrNull(bytes)
     return bytes === null
         ? null
         : JSON.parse(bytes);
+}
+
+function wireDocumentOrNull(name, bytes)
+{
+    const document = parseOrNull(bytes);
+    return document === null
+        ? null
+        : StudioSaveWireDocument(name, document);
 }
 
 function restorePriorBytes(written, priorBytes)
@@ -1176,7 +1211,7 @@ export function ReadStudioSave(rootDir)
         paths[name] = spec.path;
         files[name] = spec.savesToGame
             ? null
-            : parseOrNull(bytesByName[name]);
+            : wireDocumentOrNull(name, bytesByName[name]);
     }
     return {
         revision: studioSaveRevisionOf(bytesByName),

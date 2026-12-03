@@ -5,6 +5,7 @@ import paneConfig from './deployPane.json' with { type: 'json' };
 import manifestConfig from './deployManifest.json' with { type: 'json' };
 import {
     DeployText,
+    DeployPluralText,
     Words,
 } from './deployText.js';
 import {
@@ -12,6 +13,7 @@ import {
     EntryName,
 } from './deployListsSource.js';
 import { Render } from '../dialogKit.js';
+import { MarkTile } from './kit/tileActions.js';
 
 const {
     attributes: Attribute,
@@ -181,7 +183,7 @@ function renderSub(list)
             classPill,
             Render({
                 tag: Tags.name,
-                textContent: DeployText(countWords, { count: list.entries.length }),
+                textContent: DeployPluralText(countWords, list.entries.length),
             }),
         ],
     );
@@ -344,6 +346,18 @@ export function RenderListCard(list, context, handlers)
     if (context.reorderable)
     {
         wireReorder(card, list, handlers);
+    }
+    if (context.acceptsDrops)
+    {
+        MarkTile(
+            card,
+            {
+                kind: list.kind,
+                id: list.id,
+                name: list.name,
+                mergeOnly: true,
+            },
+        );
     }
     return card;
 }

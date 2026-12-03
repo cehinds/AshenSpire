@@ -13,6 +13,7 @@ const {
 } = toastConfig;
 const NO_TIMER = 0;
 const NO_DURATION = 0;
+const NO_INSET = 0;
 const HoverHold = Symbol();
 const FocusHold = Symbol();
 
@@ -24,13 +25,30 @@ function pixels(value)
     return `${value}${toastConfig.pixelUnit}`;
 }
 
-function placeContainer(container)
+// The top edge of the window for a top anchor is the bottom of the topbar, so no toast covers it.
+function topInset()
+{
+    const topbar = document.querySelector(toastConfig.topbarSelector);
+    return topbar
+        ? Math.max(topbar.getBoundingClientRect().bottom, NO_INSET)
+        : NO_INSET;
+}
+
+function placeSides(container)
 {
     const sides = toastConfig.anchors[toastConfig.anchor];
     for (const [side, offsetSetting] of Object.entries(sides))
     {
-        container.style[side] = pixels(toastConfig[offsetSetting]);
+        const inset = side === toastConfig.insetSide
+            ? topInset()
+            : NO_INSET;
+        container.style[side] = pixels(toastConfig[offsetSetting] + inset);
     }
+}
+
+function placeContainer(container)
+{
+    placeSides(container);
     container.style.gap = pixels(toastConfig.gapPx);
     container.className = toastConfig.containerClass;
     container.setAttribute(Attribute.role, toastConfig.containerRole);
@@ -51,7 +69,9 @@ function ensureContainer()
     {
         placeContainer(container);
         placedContainers.add(container);
+        window.addEventListener(ToastEvent.resize, () => placeSides(container));
     }
+    placeSides(container);
     return container;
 }
 

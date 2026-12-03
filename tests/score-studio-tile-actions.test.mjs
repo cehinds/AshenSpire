@@ -5,6 +5,7 @@ import { withKitDom } from './helpers/dom.mjs';
 import {
   ClearTileActionHandlers,
   DecorateTile,
+  MarkTile,
   RunTileAction,
   SetTileActionHandler,
   SetTileSelectionProvider,
@@ -101,4 +102,18 @@ test('a decorated tile gets one checkbox and one button and follows the selectio
     chosen.add(OTHER_ID);
     SyncTileChecks(grid, 'card');
     assert.equal(box.checked, false);
+  }));
+
+test('a marked pane row is a draggable drop target with no checkbox or menu button', () =>
+  withKitDom(() =>
+  {
+    const row = document.createElement('div');
+    MarkTile(row, { kind: 'deck', id: 'deck_a', name: 'Deck A', mergeOnly: true });
+    assert.equal(row.dataset[config.attributes.kind], 'deck');
+    assert.equal(row.dataset[config.attributes.id], 'deck_a');
+    assert.equal(row.dataset[config.attributes.name], 'Deck A');
+    assert.equal(Boolean(row.dataset[config.attributes.mergeOnly]), true);
+    assert.equal(row.draggable, true);
+    assert.equal(row.querySelector(`.${config.classes.check}`), null);
+    assert.equal(row.querySelector(`.${config.classes.more}`), null);
   }));

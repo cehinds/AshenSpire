@@ -3,6 +3,7 @@
 import promoteConfig from './deployPromote.json' with { type: 'json' };
 import {
     DeployText,
+    DeployPluralText,
     Words,
 } from './deployText.js';
 import {
@@ -65,7 +66,7 @@ function renderSummary(list, routeTable)
             Render({
                 tag: Tags.span,
                 className: Classes.meta,
-                textContent: DeployText(PromoteWords.entries, { count: list.entries.length }),
+                textContent: DeployPluralText(PromoteWords.entries, list.entries.length),
             }),
             Render({
                 tag: Tags.span,

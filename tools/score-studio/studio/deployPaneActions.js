@@ -18,6 +18,7 @@ import {
 import { ApplyDeploySummary } from './deployStatus.js';
 import {
     DeployText,
+    DeployPluralText,
     Words,
 } from './deployText.js';
 import {
@@ -39,6 +40,12 @@ import {
 } from './deployListsSource.js';
 import { AskName } from './paneNameDialog.js';
 import { ReloadPlayView } from './playView.js';
+import { StudioSaveResult } from '../studioSave.js';
+
+const RefusedResults = Object.freeze([
+    StudioSaveResult.Failed,
+    StudioSaveResult.Stale,
+]);
 
 const ToastWords = Words.pane.toasts;
 const ActionWords = Words.pane.actions;
@@ -75,7 +82,7 @@ export async function DeployAndPlay()
     ApplyDeploySummary(answer.data.summary);
     ReloadPlayView();
     NotifySuccess(
-        DeployText(ToastWords.deployed, { count: manifest.lists.length }),
+        DeployPluralText(ToastWords.deployed, manifest.lists.length),
         {
             label: DeployText(ToastWords.switchToPlay),
             run: () => SwitchToPlay(false),
@@ -125,7 +132,7 @@ export async function PromoteDeployedLists(routeTable)
         return;
     }
     NotifySuccess(
-        DeployText(ToastWords.promoted, { count: chosen.length }),
+        DeployPluralText(ToastWords.promoted, chosen.length),
         {
             label: DeployText(ToastWords.publish),
             run: OpenPublish,
@@ -138,7 +145,11 @@ export async function SaveList(list, routeTable)
 {
     try
     {
-        await SaveDeployLists();
+        const outcome = await SaveDeployLists();
+        if (RefusedResults.includes(outcome?.result))
+        {
+            throw new Error(outcome.detail ?? outcome.message ?? outcome.result);
+        }
         NotifySuccess(DeployText(
             ActionWords.saved,
             {

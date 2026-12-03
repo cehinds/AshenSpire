@@ -29,6 +29,7 @@
     "kind": "tileKind",
     "id": "tileId",
     "name": "tileName",
+    "mergeOnly": "tileMergeOnly",
     "kindSelector": "[data-tile-kind]",
     "menuAction": "tileAction"
   },

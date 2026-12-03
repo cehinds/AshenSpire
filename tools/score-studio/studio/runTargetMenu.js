@@ -10,6 +10,7 @@ import {
 } from './deployStatus.js';
 import {
     DeployText,
+    DeployPluralText,
     Words,
 } from './deployText.js';
 import {
@@ -163,16 +164,17 @@ export class RunTargetMenu
         const target = findTarget(this.targetId);
         const status = DeployStatus();
         const showCount = target.action === Actions.localOverlay && status.listCount > NO_LISTS;
-        this.main.textContent = DeployText(
-            showCount
-                ? Words.topbar.runLabelWithLists
-                : Words.topbar.runLabel,
-            {
-                glyph: DeployText(Words.topbar.runGlyph),
-                target: this.#targetLabel(target),
-                count: status.listCount,
-            },
-        );
+        const tokens = {
+            glyph: DeployText(Words.topbar.runGlyph),
+            target: this.#targetLabel(target),
+        };
+        this.main.textContent = showCount
+            ? DeployPluralText(
+                Words.topbar.runLabelWithLists,
+                status.listCount,
+                tokens,
+            )
+            : DeployText(Words.topbar.runLabel, tokens);
         this.main.title = status.unavailable && target.usesLocalServer
             ? DeployText(Words.topbar.unavailableTip)
             : DeployText(Words.topbar.runTip);

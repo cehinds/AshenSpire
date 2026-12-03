@@ -16,11 +16,12 @@
   },
   "galleries": {
     "cards": {
-      "$note": "The Cards gallery row. content is what its picker shows first.",
+      "$note": "The Cards gallery row. content is what its picker shows first; searchPlaceholderKey is its search words when the content has none of its own.",
       "rowSelector": "#tab-cards .filter-bar > .filter-row",
       "paneSelector": "#tab-cards .cards-gallery-pane",
       "oldTypeSelectId": "gallery-type-cards",
       "searchId": "card-search",
+      "searchPlaceholderKey": "cardsTab.gallery.searchPlaceholder",
       "filtersButtonId": "btn-filters",
       "filterCountId": "filter-count",
       "newButtonId": "btn-new-card",
@@ -35,6 +36,7 @@
       "paneSelector": "#tab-items .cards-gallery-pane",
       "oldTypeSelectId": "gallery-type-items",
       "searchId": "item-filter-search",
+      "searchPlaceholderKey": "itemsTab.gallery.searchPlaceholder",
       "filtersButtonId": "btn-item-filters",
       "filterCountId": "item-filter-count",
       "newButtonId": null,
@@ -61,12 +63,14 @@
       "id": "decks",
       "labelKey": "gallery.toolbar.typeDecks",
       "gallery": null,
+      "searchPlaceholderKey": "gallery.toolbar.searchDecks",
       "tileKind": "deck"
     },
     {
       "id": "loadouts",
       "labelKey": "gallery.toolbar.typeLoadouts",
       "gallery": null,
+      "searchPlaceholderKey": "gallery.toolbar.searchLoadouts",
       "tileKind": "loadout"
     }
   ],
@@ -90,9 +94,15 @@
     "class": "class"
   },
   "classes": {
-    "$note": "allId is the unfiltered choice; classlessId is the class a card or item without one counts as.",
+    "$note": "allId is the unfiltered choice; classlessId is the class a card or item without one counts as; order lists the class ids the picker shows first, in that order (others follow in registry order).",
     "allId": "all",
-    "classlessId": "colorless"
+    "classlessId": "colorless",
+    "order": [
+      "starseer",
+      "reaver",
+      "rogue",
+      "herald"
+    ]
   },
   "itemKinds": [
     "weapon",

@@ -8,6 +8,7 @@ import {
 } from './deployStatus.js';
 import {
     DeployText,
+    DeployPluralText,
     Words,
 } from './deployText.js';
 import { RevealDeployPane } from './deployPaneRegistry.js';
@@ -27,12 +28,10 @@ function statusWords(status)
         return DeployText(Words.topbar.statusUnknown);
     }
     return status.active
-        ? DeployText(
+        ? DeployPluralText(
             Words.topbar.statusDeployed,
-            {
-                count: status.listCount,
-                strategy: status.mergeStrategy,
-            },
+            status.listCount,
+            { strategy: status.mergeStrategy },
         )
         : DeployText(Words.topbar.statusStock);
 }

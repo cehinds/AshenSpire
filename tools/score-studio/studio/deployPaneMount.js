@@ -1,6 +1,7 @@
 // Puts the Deploy & Lists pane on the page: inside the dock kit (a 50% split under Properties by
 // default), revealable from the topbar, and wired to the gallery's Deploy tile action.
 import paneConfig from './deployPane.json' with { type: 'json' };
+import manifestConfig from './deployManifest.json' with { type: 'json' };
 import { DeployPane } from './deployPane.js';
 import {
     ResolveWords,
@@ -54,6 +55,11 @@ export function InitDeployPane()
         pane.FocusFirstControl();
     });
     SetTileActionHandler(paneConfig.tileActionName, toggleFromTiles);
+    SetTileActionHandler(paneConfig.editLoadoutActionName, ({ id }) =>
+    {
+        dock.Reveal();
+        pane.RevealRow(manifestConfig.kinds.loadout.id, id);
+    });
     return {
         pane,
         dock,

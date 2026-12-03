@@ -137,5 +137,7 @@
   },
   "idSeparator": ":",
   "inputDelayMs": 0,
-  "tileActionName": "toggleLocalDeploy"
+  "tileActionName": "toggleLocalDeploy",
+  "editLoadoutActionName": "editLoadout",
+  "scrollBlock": "nearest"
 }
