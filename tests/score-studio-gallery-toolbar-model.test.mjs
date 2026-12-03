@@ -5,6 +5,7 @@ import {
   ClassPickerRows,
   CreateToolbarView,
   MatchesToolbar,
+  MergeVisibleOrder,
   MoveInOrder,
   SortRows,
   ToolbarFilterCount,
@@ -84,6 +85,15 @@ test('name and class sort a copy; custom keeps the saved order and appends the r
   view.sort = 'custom';
   assert.deepEqual(ids(SortRows(view, ROWS, ACCESSORS, ['b', 'c'])), ['b', 'c', 'a']);
   assert.equal(ApplyCustomOrder(ROWS, [], ACCESSORS.idOf), ROWS);
+});
+
+test('a reorder while filtered keeps the hidden ids where they were', () =>
+{
+  const full = ['a', 'x', 'b', 'y', 'c'];
+  const shownNow = ['a', 'b', 'c'];
+  const reordered = MoveInOrder(shownNow, ['c'], 'a');
+  assert.deepEqual(MergeVisibleOrder(full, reordered), ['c', 'x', 'a', 'y', 'b']);
+  assert.deepEqual(MergeVisibleOrder(['x'], ['n']), ['x', 'n']);
 });
 
 test('moving puts the ids before the target, or last, and keeps their displayed order', () =>

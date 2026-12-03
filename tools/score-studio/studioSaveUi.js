@@ -20,9 +20,11 @@ import {
 } from './studioSaveFiles.js';
 import {
     ListLoadouts,
+    LoadoutsLoaded,
     MarkLoadoutsSaved,
     ReplaceLoadouts,
 } from './loadoutStore.js';
+import { MigrateDecksIntoStore } from './studio/deckItemMigrationApply.js';
 import { StudioText } from './studioText.js';
 import { ApplyScoringChanges, ScoringChanges } from './weightsStaging.js';
 
@@ -46,7 +48,6 @@ const draftCarriedFiles = Object.freeze([
     StudioSaveFileNames.ArtLayers,
     StudioSaveFileNames.Decks,
     StudioSaveFileNames.Weights,
-    StudioSaveFileNames.Loadouts,
 ]);
 const toastText = Object.freeze({
     [StudioSaveResult.Saved]: StudioText(
@@ -194,7 +195,7 @@ function registerDecksFile(deps)
         read: () => ({ decks: state.customDecks }),
         apply: (data) =>
         {
-            state.customDecks = clone(data.decks);
+            state.customDecks = MigrateDecksIntoStore(clone(data.decks));
         },
     });
 }
@@ -206,6 +207,7 @@ function registerLoadoutsFile()
         name: loadoutsName,
         path: StudioSaveFiles[loadoutsName].path,
         read: () => ({ loadouts: ListLoadouts() }),
+        canSave: LoadoutsLoaded,
         apply: (data) =>
         {
             ReplaceLoadouts(data.loadouts, { silent: true });
@@ -302,12 +304,23 @@ class StudioSaveUi
     }
 
     // With a draft, the files it carries (cards, art layers) come from the draft.
-    applySavedFiles({ draftApplies })
+    applySavedFiles({ draftApplies, draft })
     {
         const skipNames = draftApplies
-            ? draftCarriedFiles
+            ? this.#carriedFileNames(draft)
             : [];
         this.#controller.applyLoaded(skipNames);
+    }
+
+    // The loadouts file is carried by the draft only when the draft holds a loadouts list.
+    #carriedFileNames(draft)
+    {
+        return Array.isArray(draft?.loadouts)
+            ? [
+                ...draftCarriedFiles,
+                StudioSaveFileNames.Loadouts,
+            ]
+            : draftCarriedFiles;
     }
 
     async save()
@@ -328,6 +341,10 @@ class StudioSaveUi
             this.#markLoadoutsSaved(sentLoadouts);
         }
         this.#deps.toast(this.#outcomeText(outcome));
+        if (!LoadoutsLoaded())
+        {
+            this.#deps.toast(StudioText('toolsDialogs.studioSaveUi.loadoutsNotLoaded'));
+        }
         if (outcome.result === StudioSaveResult.Failed)
         {
             this.#showFailed(pill, outcome.detail);
@@ -548,8 +565,8 @@ export function InitStudioSaveUi(deps)
     });
     registerCardsFile(deps);
     registerArtLayersFile(deps);
-    registerDecksFile(deps);
     registerLoadoutsFile();
+    registerDecksFile(deps);
     registerWeightsFile(deps);
     return new StudioSaveUi(deps, controller);
 }

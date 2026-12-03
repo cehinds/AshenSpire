@@ -4,6 +4,7 @@ import { state, StudioUi } from './studioState.js';
 import { Clone } from './studioCore.js';
 import { DRAFT_STORAGE_KEY } from './draft.js';
 import { ReplaceLoadouts } from '../loadoutStore.js';
+import { MigrateDecksIntoStore } from './deckItemMigrationApply.js';
 import {
     DRAFT_STATUS_ID,
     IsDirty,
@@ -89,10 +90,6 @@ function restoreLists(draft, draftArtLayers)
     {
         state.customClasses = draft.customClasses;
     }
-    if (Array.isArray(draft.customDecks))
-    {
-        state.customDecks = draft.customDecks;
-    }
     if (draft.galleryOrder)
     {
         state.galleryOrder = draft.galleryOrder;
@@ -100,6 +97,10 @@ function restoreLists(draft, draftArtLayers)
     if (Array.isArray(draft.loadouts))
     {
         ReplaceLoadouts(draft.loadouts);
+    }
+    if (Array.isArray(draft.customDecks))
+    {
+        state.customDecks = MigrateDecksIntoStore(draft.customDecks);
     }
     const catalog = draft.subclassCatalog;
     if (catalog?.kind === SUBCLASS_CATALOG_KIND && Array.isArray(catalog.lists))
@@ -131,7 +132,10 @@ function restoreItems(draft)
 async function applyDraft(draft)
 {
     await StudioUi.studioSaveUi.reconcileDraft(draft);
-    StudioUi.studioSaveUi.applySavedFiles({ draftApplies: true });
+    StudioUi.studioSaveUi.applySavedFiles({
+        draftApplies: true,
+        draft,
+    });
     const draftArtLayers = Array.isArray(draft.artLayers?.layers)
         ? draft.artLayers
         : null;

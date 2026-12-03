@@ -1,6 +1,6 @@
-// tools/score-studio-save.mjs — local repo read/write helpers for Score Studio (scoring.json + cardArtLayers.json).
+// tools/score-studio-save.mjs — local repo read/write helpers for Score Studio's files.
 //
-// Used by tools/serve.mjs on localhost only. All paths are validated to stay inside the repository root.
+// Used by tools/serve.mjs on localhost only. Every path is checked to stay inside the repo root.
 
 import {
     readFileSync,
@@ -287,7 +287,7 @@ function csvRows(text)
     return lines.map(line => Object.fromEntries(cells(line).map((value, i) => [header[i], value])));
 }
 
-/** Add a validated catalog to both content pipelines. Every write is rolled back if any builder fails. */
+/** Add a validated catalog to both content pipelines; a failed builder rolls every write back. */
 export function saveStudioSubclassCatalog(rootDir, { catalog, rebuild = true } = {})
 {
     const release = tryAcquire(rootDir, 'Subclass catalog export');
@@ -511,7 +511,7 @@ function saveSubclassCatalogLocked(rootDir, { catalog, rebuild, env })
     }
     const writes = new Map();
     const putJson = (path, value) => writes.set(path, JSON.stringify(value, null, 2) + '\n');
-    // Canonical base content stores card tags in tagging.csv and damage carriers in cardExposure.csv.
+    // Base content keeps card tags in tagging.csv and damage carriers in cardExposure.csv.
     for (const classId of SUBCLASS_CLASSES)
     {
         const path = `content/source/cards/${classId}Cards.json`, old = sourceCards.get(path);
@@ -586,7 +586,7 @@ function saveSubclassCatalogLocked(rootDir, { catalog, rebuild, env })
     }
     putJson(variantsPath, variants);
     writes.set(SUBCLASS_CATALOG_PATH, SerializeSubclassCatalog(merged));
-    // Builders only write these generated trees and the profile lock. Preserve exact preexisting bytes.
+    // Builders only write these generated trees and the profile lock; keep prior bytes exactly.
     const snapshots = new Map();
     const snapshotFile = rel =>
         snapshots.set(rel, existsSync(pathOf(rel)) ? readFileSync(pathOf(rel)) : null);

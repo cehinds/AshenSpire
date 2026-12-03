@@ -368,12 +368,22 @@ function chooseContent(galleryKey, contentId)
     refreshGallery(galleryKey);
 }
 
+// The shown count is measured on a full refresh; a checkbox click only reads it.
+function recountVisible(toolbar)
+{
+    toolbar.visibleTotal = visibleIds(toolbar.galleryKey).length;
+}
+
 function syncSelection(toolbar)
 {
     const galleryKey = toolbar.galleryKey;
     const kind = selectionKind(galleryKey);
     const picked = SelectionOf(kind).count();
-    const total = visibleIds(galleryKey).length;
+    if (toolbar.visibleTotal === undefined)
+    {
+        recountVisible(toolbar);
+    }
+    const total = toolbar.visibleTotal;
     toolbar.selectAll.box.checked = total > 0 && picked >= total;
     toolbar.selectAll.box.indeterminate = picked > 0 && picked < total;
     toolbar.batch.bar.hidden = picked === 0;
@@ -387,7 +397,8 @@ function syncTileChecks()
 {
     for (const type of contentTypes)
     {
-        const grid = document.querySelector(FillConfigTemplate(selectors.tile, { kind: type.tileKind }))?.parentElement;
+        const tileSelector = FillConfigTemplate(selectors.tile, { kind: type.tileKind });
+        const grid = document.querySelector(tileSelector)?.parentElement;
         if (grid)
         {
             SyncTileChecks(grid, type.tileKind);
@@ -442,6 +453,7 @@ function refreshGallery(galleryKey)
     refreshPickers(toolbar);
     toolbar.filter.update();
     rerenderContent(galleryKey);
+    recountVisible(toolbar);
     syncSelection(toolbar);
     syncTileChecks();
 }
@@ -454,10 +466,21 @@ export function RefreshGalleryToolbars()
         const toolbar = toolbars.get(galleryKey);
         refreshPickers(toolbar);
         toolbar.filter.update();
+        recountVisible(toolbar);
         syncSelection(toolbar);
     }
     syncTileChecks();
     RefreshAllLists();
+}
+
+// A checkbox click changes only the picked count and the tiles' checked marks.
+function RefreshSelectionState()
+{
+    for (const toolbar of toolbars.values())
+    {
+        syncSelection(toolbar);
+    }
+    syncTileChecks();
 }
 
 /** Builds both galleries' toolbars. */
@@ -469,6 +492,6 @@ export function Wire()
     {
         buildToolbar(galleryKey);
     }
-    OnGallerySelectionChanged(RefreshGalleryToolbars);
+    OnGallerySelectionChanged(RefreshSelectionState);
     StudioUi.galleryToolbarUi = { refresh: RefreshGalleryToolbars };
 }

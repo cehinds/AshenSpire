@@ -11,6 +11,7 @@ import {
     MarkDropPlacement,
 } from '../deckTileReorder.js';
 import { StudioText } from '../studioText.js';
+import { ConfirmDeckChange } from '../deckConfirm.js';
 import { DomEvent, KeyName } from './kit/dom.js';
 import { SelectionOf } from './gallerySelection.js';
 import reorderConfig from '../deckTileReorder.json' with { type: 'json' };
@@ -227,6 +228,24 @@ function popoverButton(doc, label, className, onPick)
     return button;
 }
 
+// Replace removes what the target held, so it asks in a modal first; Add never asks.
+function confirmReplace(doc, sourceTile, targetTile)
+{
+    const names = {
+        source: sourceTile.dataset[attributes.name],
+        target: targetTile.dataset[attributes.name],
+    };
+    return ConfirmDeckChange(
+        doc,
+        {
+            heading: StudioText(popover.confirm.headingKey),
+            note: StudioText(popover.confirm.noteKey, names),
+            confirmText: StudioText(popover.confirm.confirmKey),
+            cancelText: StudioText(popover.confirm.cancelKey),
+        },
+    );
+}
+
 function openChoicePopover(event, sourceTile, targetTile, apply)
 {
     closePopover();
@@ -256,7 +275,13 @@ function openChoicePopover(event, sourceTile, targetTile, apply)
             doc,
             StudioText(popover.replaceKey),
             popover.buttonClass,
-            () => apply(modes.replace),
+            async () =>
+            {
+                if (await confirmReplace(doc, sourceTile, targetTile))
+                {
+                    apply(modes.replace);
+                }
+            },
         ),
     );
     popoverNode.append(
@@ -337,7 +362,7 @@ function finish(doc)
     drag = NO_DRAG;
 }
 
-/** Wires the drag listeners on the document; the Add or Replace popover closes on any outside press. */
+/** Wires the drag listeners on the document; an outside press closes the Add or Replace popover. */
 export function Wire()
 {
     const doc = document;

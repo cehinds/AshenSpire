@@ -46,7 +46,14 @@
     "unit": "px",
     "titleKey": "gallery.tileActions.listDropTitle",
     "addKey": "gallery.tileActions.addComponents",
-    "replaceKey": "gallery.tileActions.replaceComponents"
+    "replaceKey": "gallery.tileActions.replaceComponents",
+    "confirm": {
+      "$note": "The modal that asks before Replace overwrites a list.",
+      "headingKey": "gallery.tileActions.replaceConfirmHeading",
+      "noteKey": "gallery.tileActions.replaceConfirmNote",
+      "confirmKey": "gallery.tileActions.replaceConfirmButton",
+      "cancelKey": "gallery.tileActions.replaceConfirmCancel"
+    }
   },
   "modes": {
     "add": "add",

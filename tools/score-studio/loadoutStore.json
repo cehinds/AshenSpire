@@ -8,5 +8,6 @@
   "idPrefix": "loadout_",
   "idFallbackSlug": "loadout",
   "firstDuplicateSuffix": 2,
+  "missingStatus": 404,
   "defaultNameKey": "toolsDialogs.loadouts.defaultName"
 }

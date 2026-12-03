@@ -73,7 +73,25 @@ export function ClassPickerRows(classes, labels)
     ];
 }
 
-/** Rows in `order` first (ids not in it keep their place after), the way a custom sort lists them. */
+/**
+ * The full order after a reorder of the shown ids: the shown ids take, in their new order, the
+ * places the shown ids held; every hidden id keeps its place. Shown ids not in the full order
+ * go last.
+ */
+export function MergeVisibleOrder(fullOrder, newVisibleOrder)
+{
+    const shown = new Set(newVisibleOrder);
+    const queue = [...newVisibleOrder];
+    const merged = fullOrder.map(id => (shown.has(id)
+        ? queue.shift()
+        : id));
+    return [
+        ...merged,
+        ...queue,
+    ];
+}
+
+/** Rows in `order` first (other ids keep their place after), the way a custom sort lists them. */
 export function ApplyCustomOrder(rows, order, idOf)
 {
     if (!order?.length)

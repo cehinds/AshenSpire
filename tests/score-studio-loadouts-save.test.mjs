@@ -29,7 +29,10 @@ const textEncoding = 'utf8';
 const pathSeparator = '/';
 const fixedTime = '2026-11-30T10:00:00.000Z';
 const fixture = JSON.parse(
-  readFileSync(new URL('./fixtures/score-studio-loadouts-save.json', import.meta.url), textEncoding),
+  readFileSync(
+    new URL('./fixtures/score-studio-loadouts-save.json', import.meta.url),
+    textEncoding,
+  ),
 );
 const loadoutsName = StudioSaveFileNames.Loadouts;
 const clock = Object.freeze({

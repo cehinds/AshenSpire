@@ -195,6 +195,9 @@
     "tools/score-studio/studio/deckCardEdits.js": {
       "max": 0
     },
+    "tools/score-studio/studio/deckItemMigrationApply.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/deployClient.js": {
       "max": 0
     },
@@ -510,7 +513,19 @@
     "tools/score-studio/studio/tileActionHandlers.js": {
       "max": 0
     },
+    "tools/score-studio/studio/tileActionShared.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/tileDragDrop.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/tileJsonActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/tileListActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/tileRecordActions.js": {
       "max": 0
     },
     "tools/score-studio/studio/toast.js": {

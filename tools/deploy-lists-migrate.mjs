@@ -13,53 +13,17 @@ import {
     RepositoryRoot,
     WriteJsonFile,
 } from './deploy-lists-io.mjs';
+import { MigrateDeckItems } from './score-studio/deckItemMigration.js';
 
-const ITEM_KEYS_FIELD = 'itemKeys';
 const WRITE_FLAG = '--write';
-
-function loadoutIdFor(deck, config)
-{
-    const bareId = deck.id.startsWith(config.deckIdPrefix)
-        ? deck.id.slice(config.deckIdPrefix.length)
-        : deck.id;
-    return config.loadoutIdPrefix + bareId;
-}
-
-function buildLoadout(deck, config, nowIso)
-{
-    return {
-        id: loadoutIdFor(deck, config),
-        kind: config.loadoutKind,
-        name: deck.name,
-        assignedClassId: deck.assignedClassId ?? null,
-        itemKeys: [...deck.itemKeys],
-        deployMode: config.loadoutDeployMode,
-        notes: deck.notes ?? '',
-        createdAt: nowIso,
-        updatedAt: nowIso,
-    };
-}
-
-function hasItemKeys(deck)
-{
-    return Array.isArray(deck[ITEM_KEYS_FIELD]) && deck[ITEM_KEYS_FIELD].length > 0;
-}
 
 export function MigrateDeckItemsToLoadouts(decksBundle, loadoutsBundle, config, nowIso)
 {
     const decks = CloneJson(decksBundle);
     const loadouts = CloneJson(loadoutsBundle);
-    const knownIds = new Set(loadouts.loadouts.map((loadout) => loadout.id));
-    for (const deck of decks.customDecks)
-    {
-        const loadoutId = loadoutIdFor(deck, config);
-        if (hasItemKeys(deck) && !knownIds.has(loadoutId))
-        {
-            loadouts.loadouts.push(buildLoadout(deck, config, nowIso));
-            knownIds.add(loadoutId);
-        }
-        delete deck[ITEM_KEYS_FIELD];
-    }
+    const migrated = MigrateDeckItems(decks.customDecks, loadouts.loadouts, config, nowIso);
+    decks.customDecks = migrated.decks;
+    loadouts.loadouts.push(...migrated.addedLoadouts);
     return { decks, loadouts };
 }
 

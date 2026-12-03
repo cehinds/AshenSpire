@@ -58,6 +58,7 @@
     "unchanged": "No Studio changes since the last Save",
     "downloaded": "Downloaded {name}",
     "loadFailed": "Could not read the Studio save files: {message}",
+    "loadoutsNotLoaded": "Loadouts were not saved: the loadouts file could not be read. Reload, then save again.",
     "heldBack": "{count} card change(s) outside core. and custom. stay in the draft.",
     "withHeldBack": "{text} {heldBack}"
   },
