@@ -137,6 +137,7 @@ function resolveDeployment(lists, strategy, config)
             kind: config.startingTarget.kind,
             deployMode: config.startingTarget.deployMode,
         },
+        coreCardPrefix: config.coreCardPrefix.value,
         byTarget,
         ignored,
     };

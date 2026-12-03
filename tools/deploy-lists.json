@@ -68,6 +68,10 @@
     "kind": "deck",
     "deployMode": "replaceStarting"
   },
+  "coreCardPrefix": {
+    "$note": "Studio ids for Core cards start with this; a game without that prefix uses the bare id.",
+    "value": "core."
+  },
   "localDeployPath": ".studio-local/deploy.json",
   "localGeneratedDir": ".studio-local/generated",
   "generatedModulesDir": "src/content/generated",

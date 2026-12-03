@@ -230,6 +230,11 @@ function reconcileConfiguredGearGrants(registries, run) {
 }
 
 export function reconcileGrantedCards(registries, run) {
+  // A deployed starting deck is exactly the deployed list; gear lends it nothing.
+  if (run.startingDeckDeployed === true)
+  {
+    return undefined;
+  }
   if (run.gameProfile?.foundation?.mode !== 'legacy' && run.gameProfile && (!gameModule(run, 'cards') || gameModule(run, 'cards')?.mode === 'configured')) {
     // A Core (configured-cards) deck is its authored list, except for the cards
     // the worn gear's data-driven grantedCards lend it (owner 2026-10-19).
