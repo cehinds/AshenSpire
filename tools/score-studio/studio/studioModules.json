@@ -952,6 +952,18 @@
       "$note": "Builds the branch menu, Run menu and status pill into #studio-deploybar and refreshes them from the server."
     },
     {
+      "id": "deployManifest",
+      "path": "./deployManifest.js",
+      "enabled": true,
+      "$note": "The local deploy manifest as plain data with pure updates (toggle, move, mode, strategy) and the body the server takes. No DOM, no storage."
+    },
+    {
+      "id": "deployManifestStore",
+      "path": "./deployManifestStore.js",
+      "enabled": true,
+      "$note": "Keeps the local deploy manifest in this browser until it is deployed and announces every change. No listeners of its own."
+    },
+    {
       "id": "boot",
       "path": "./boot.js",
       "enabled": true,

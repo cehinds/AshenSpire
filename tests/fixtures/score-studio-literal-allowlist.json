@@ -198,6 +198,12 @@
     "tools/score-studio/studio/deployClient.js": {
       "max": 0
     },
+    "tools/score-studio/studio/deployManifest.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployManifestStore.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/deployNavigation.js": {
       "max": 0
     },

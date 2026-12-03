@@ -18799,6 +18799,19 @@
         "a missing config or a dead network is unavailable, never a throw": true
       }
     },
+    "tests/score-studio-deploy-manifest.test.mjs": {
+      "category": "tooling",
+      "$note": "The local deploy manifest's pure updates and the server manifest built from it.",
+      "on": true,
+      "tests": {
+        "toggling adds a list at the end and removes it the second time": true,
+        "moving a list reorders the deploy and ignores a bad index": true,
+        "mode and merge strategy change without touching the other lists": true,
+        "a stored deploy is made safe: unknown kinds, repeats and a missing strategy": true,
+        "the server manifest carries each kind in its own field and skips lists that are gone": true,
+        "pruning drops the lists that no longer exist": true
+      }
+    },
     "tests/score-studio-desktop-adapter.test.mjs": {
       "category": "tooling",
       "$note": "The desktop bridge adapter (tools/score-studio/desktopBridge.js): absent in the browser,",
