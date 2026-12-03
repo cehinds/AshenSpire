@@ -161,6 +161,30 @@
       "$note": "What each tile menu action and each drop does to the Studio: edit, duplicate, copy and export JSON, delete, add to a list, reorder and merge. Wired at boot."
     },
     {
+      "id": "tileActionShared",
+      "path": "./tileActionShared.js",
+      "enabled": true,
+      "$note": "The words, undo toast and record lookups the tile actions share. No listeners."
+    },
+    {
+      "id": "tileRecordActions",
+      "path": "./tileRecordActions.js",
+      "enabled": true,
+      "$note": "The tile actions on one record: edit, duplicate and delete. No listeners."
+    },
+    {
+      "id": "tileListActions",
+      "path": "./tileListActions.js",
+      "enabled": true,
+      "$note": "The tile actions on lists: add to a list, drops, merges and reorder. No listeners."
+    },
+    {
+      "id": "tileJsonActions",
+      "path": "./tileJsonActions.js",
+      "enabled": true,
+      "$note": "The tile actions that copy or export a record as JSON. No listeners."
+    },
+    {
       "id": "galleryToolbar",
       "path": "./galleryToolbar.js",
       "enabled": true,
