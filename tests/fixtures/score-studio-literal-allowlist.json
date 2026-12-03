@@ -285,6 +285,12 @@
     "tools/score-studio/studio/kit/dom.js": {
       "max": 22
     },
+    "tools/score-studio/studio/kit/hoverTooltip.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/searchableDropdown.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/studioConfig.js": {
       "max": 10
     },
