@@ -469,6 +469,12 @@ export function createRunState({
     derivedStatOptions,
     preserveDeficits: false,
   });
+  // A deployed list replaces the opening deck outright, before the setup below
+  // stamps it: no gear grants and no minted starters.
+  if (deployed)
+  {
+    deployDeck(run, deployedCardIds, idGen);
+  }
   // Starting choices must see package and weapon grants, because those cards
   // count toward copy limits and distinct-family eligibility.
   Loadout.reconcileGrantedCards(registries, run);
@@ -488,7 +494,12 @@ export function createRunState({
   // statement about the deck a run BEGINS with, not about later arrivals.
   Loadout.orderStartingDeck(registries, run);
   if (!configured && !deployed) ensureExpandedStarterCoverage(registries, run);
+  const stampedDeployedDeck = run.deck;
   initializeGameProfileRun(registries, run, { profileMeta });
+  if (deployed)
+  {
+    run.deck = stampedDeployedDeck;
+  }
   // Core: the authored deck exists now; add what the worn gear's grantedCards lend (owner 2026-10-19).
   if (configured) {
     Loadout.reconcileGrantedCards(registries, run);
@@ -498,14 +509,6 @@ export function createRunState({
         if (card.equipmentRole === 'weaponArt' && registries.cards.get(card.cardId).rarity === 'rare') card.rank = starterArtRank;
       }
     }
-  }
-  // A deployed list replaces the opening deck outright: no gear grants, no minted starters.
-  if (deployed)
-  {
-    run.deck = createDeck(deployedCardIds, idGen);
-    run.startingDeckDeployed = true;
-    run.sideboard = [];
-    run.equipmentAttackSlotCount = 0;
   }
   // The growth chain binds from birth: a starting relic carrying a
   // balance.flaskGrowth row grows the maximum before the first node.
@@ -519,6 +522,14 @@ export function createRunState({
   StampFeatureModelVersions(run, featureCatalog);
   closeLedger(run);
   return run;
+}
+
+function deployDeck(run, cardIds, idGen)
+{
+  run.deck = createDeck(cardIds, idGen);
+  run.startingDeckDeployed = true;
+  run.sideboard = [];
+  run.equipmentAttackSlotCount = 0;
 }
 
 function derivedOptions(registries, extra = {}) {

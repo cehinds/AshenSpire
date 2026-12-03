@@ -584,11 +584,16 @@
       "classId": "herald",
       "extraStudioIds": [
         "custom.card_x"
+      ],
+      "stampedFields": [
+        "damageSchool",
+        "exposureBuildupPerHit"
       ]
     },
     "core": {
       "classId": "reaver",
-      "extraStudioIds": []
+      "extraStudioIds": [],
+      "stampedFields": []
     }
   }
 }

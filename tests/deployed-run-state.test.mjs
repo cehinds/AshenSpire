@@ -107,6 +107,22 @@ for (const mode of Object.keys(modes))
         assert.deepEqual(cardIdsOf(run), [...sample.gameIds].sort());
     });
 
+    test(`${mode}: deployed cards get the opening rank and the same stamps`, () =>
+    {
+        const { registries } = modes[mode];
+        const gradedId = registries.cards.all().find((card) => card.gradeProfiles).id;
+        const stampedId = registries.cards.all()
+            .find((card) => !card.gradeProfiles && card.damageSchool).id;
+        const run = runWith(mode, deploymentFor(mode, [gradedId, stampedId]));
+        const graded = run.deck.find((card) => card.cardId === gradedId);
+        const stamped = run.deck.find((card) => card.cardId === stampedId);
+        assert.equal(graded.abilityRank, 0);
+        for (const field of runCases[mode].stampedFields)
+        {
+            assert.ok(field in stamped, `${field} is stamped on a deployed card`);
+        }
+    });
+
     test(`${mode}: unknown ids are dropped, not thrown`, () =>
     {
         const entries = [...sample.studioIds, ...runCases.unknownIds];
