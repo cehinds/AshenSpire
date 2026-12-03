@@ -1,5 +1,5 @@
 {
-  "$note": "The Score Studio toast stack (studio/toast.js): how long a toast stays, how many show at once, where the stack sits and what each part is called in the page.",
+  "$note": "The Score Studio toast stack (studio/toast.js): how long a toast stays, how many show at once, where the stack sits (a top anchor starts below the topbar, offsetTopPx is the gap) and what each part is called in the page.",
   "elementId": "studio-toast",
   "containerClass": "studio-toast",
   "hiddenClass": "hidden",
@@ -22,6 +22,8 @@
       "role": "alert"
     }
   },
+  "topbarSelector": ".studio-topbar",
+  "insetSide": "top",
   "anchor": "top-right",
   "anchors": {
     "$note": "Each anchor's two sides and the offset setting that spaces each side from the window edge.",
@@ -42,7 +44,7 @@
       "left": "offsetLeftPx"
     }
   },
-  "offsetTopPx": 56,
+  "offsetTopPx": 8,
   "offsetRightPx": 16,
   "offsetBottomPx": 16,
   "offsetLeftPx": 16,
@@ -69,7 +71,8 @@
     "pointerEnter": "pointerenter",
     "pointerLeave": "pointerleave",
     "focusIn": "focusin",
-    "focusOut": "focusout"
+    "focusOut": "focusout",
+    "resize": "resize"
   },
   "attributes": {
     "role": "role",
