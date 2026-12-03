@@ -202,8 +202,6 @@
       "confirmMany": "editorDock.cardSave.menu.saveToDecksConfirm",
       "cardOne": "editorDock.cardSave.menu.deckCardOne",
       "cardMany": "editorDock.cardSave.menu.deckCardMany",
-      "itemOne": "editorDock.cardSave.menu.deckItemOne",
-      "itemMany": "editorDock.cardSave.menu.deckItemMany",
       "activeBadge": "editorDock.cardSave.menu.deckActiveBadge",
       "activeDeck": "editorDock.cardSave.menu.deckActive",
       "builtIn": "editorDock.cardSave.menu.deckBuiltIn",
@@ -230,7 +228,6 @@
       "fields": [
         "class",
         "cardCount",
-        "itemCount",
         "active",
         "kind",
         "createdAt",

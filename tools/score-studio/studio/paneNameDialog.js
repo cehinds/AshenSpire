@@ -115,13 +115,6 @@ function formatCardCount(count)
         : StudioText(DeckTextKey.cardMany, { count: total });
 }
 
-function formatItemCount(count)
-{
-    return count === 1
-        ? StudioText(DeckTextKey.itemOne)
-        : StudioText(DeckTextKey.itemMany, { count });
-}
-
 function formatDate(value)
 {
     if (!value)
@@ -156,11 +149,6 @@ function formatClass(deck)
 const DeckDetailFormatters = Object.freeze({
     class: formatClass,
     cardCount: deck => formatCardCount(deck.cardCount),
-    itemCount: deck => (
-        deck.itemCount > 0
-            ? formatItemCount(deck.itemCount)
-            : ''
-    ),
     active: deck => (
         deck.isActive
             ? StudioText(DeckTextKey.activeDeck)
