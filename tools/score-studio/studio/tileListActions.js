@@ -129,7 +129,14 @@ export async function addToLoadoutAction({ ids })
     }
 }
 
+// A drag sets the order by hand, so the view switches to the custom sort that shows it.
 function applyOrder(kind, order)
+{
+    storeOrder(kind, order);
+    ToolbarViewFor(galleryKeys[kind]).sort = handlerConfig.customSort;
+}
+
+function storeOrder(kind, order)
 {
     const orderKey = orderKeys[kind];
     if (kind === kinds.deck)
@@ -151,7 +158,6 @@ function applyOrder(kind, order)
         ...state.galleryOrder,
         [orderKey]: order,
     };
-    ToolbarViewFor(galleryKeys[kind]).sort = handlerConfig.customSort;
 }
 
 // Every id of the kind in its current order: the saved custom order first, then the rest.

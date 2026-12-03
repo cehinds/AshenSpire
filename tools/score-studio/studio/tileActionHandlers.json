@@ -36,7 +36,9 @@
   "customDeckKind": "custom",
   "galleryKeys": {
     "card": "cards",
-    "item": "items"
+    "item": "items",
+    "deck": "decks",
+    "loadout": "loadouts"
   },
   "file": {
     "extension": ".json",
