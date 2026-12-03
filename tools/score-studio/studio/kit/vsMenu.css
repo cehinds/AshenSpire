@@ -107,8 +107,10 @@ body.studio-body .vs-menu-check input { margin: 0; accent-color: var(--st-accent
 body.studio-body .studio-deploybar {
   display: inline-flex;
   align-items: center;
+  grid-column: 2 / -1;
   gap: 8px;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 body.studio-body .ws-status-pill {
   display: inline-flex;
@@ -122,6 +124,7 @@ body.studio-body .ws-status-pill {
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
+  flex: 0 0 auto;
   cursor: pointer;
 }
 body.studio-body .ws-status-pill.is-live {

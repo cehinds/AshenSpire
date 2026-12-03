@@ -59,6 +59,7 @@ body.studio-body .dock-pane[data-dock-mode="bottomDrawer"] .dock-reflow {
 }
 body.studio-body .deploy-empty { margin: 8px 2px; }
 body.studio-body .list-card {
+  flex: 0 0 auto;
   border: 1px solid var(--st-border);
   border-radius: 8px;
   background: var(--st-surface-2);

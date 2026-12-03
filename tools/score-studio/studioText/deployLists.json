@@ -136,7 +136,7 @@
       "foldTip": "Hide the contents",
       "removeChip": "Remove {name}",
       "chipRemove": "×",
-      "targetPath": "Saved to {path}",
+      "targetPath": "File: {path}",
       "renameTip": "Double-click to rename",
       "remove": "Remove from deploy",
       "removeGlyph": "×",
