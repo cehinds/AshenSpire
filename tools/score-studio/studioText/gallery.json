@@ -153,7 +153,9 @@
       "one": "{count} item",
       "other": "{count} items"
     },
-    "classless": "Classless"
+    "classless": "Classless",
+    "searchDecks": "Search decks…",
+    "searchLoadouts": "Search loadouts…"
   },
   "tileActions": {
     "$note": "studio/kit/tileActions.js and tileActionHandlers.js: the tile menu entries, the tile buttons' labels and the toasts after an action.",

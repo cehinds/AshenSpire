@@ -200,10 +200,24 @@ export function RenderLists(galleryKey)
     SyncTileChecks(grid, tileKind);
 }
 
+function setSearchPlaceholder(galleryKey, contentId)
+{
+    const spec = galleries[galleryKey];
+    const input = document.getElementById(spec.searchId);
+    const key = toolbarConfig.contentTypes.find(type => type.id === contentId)
+        ?.searchPlaceholderKey
+        ?? spec.searchPlaceholderKey;
+    if (input)
+    {
+        input.placeholder = StudioText(key);
+    }
+}
+
 /** Switches a gallery to a content type, showing or hiding its list grid. */
 export function SetListsContent(galleryKey, contentId)
 {
     contentOfGallery.set(galleryKey, contentId);
+    setSearchPlaceholder(galleryKey, contentId);
     const pane = document.querySelector(galleries[galleryKey].paneSelector);
     const showLists = ShowsLists(galleryKey);
     pane.classList.toggle(css.listsView, showLists);
