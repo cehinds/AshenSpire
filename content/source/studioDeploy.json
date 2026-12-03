@@ -1,0 +1,9 @@
+{
+  "mergeStrategy": "lastWins",
+  "targetKey": {
+    "separator": ":",
+    "classlessToken": "*"
+  },
+  "byTarget": {},
+  "ignored": []
+}

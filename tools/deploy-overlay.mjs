@@ -201,12 +201,13 @@ function moduleText(exportName, value)
 export function WriteLocalGenerated(root, config)
 {
     const manifest = ReadLocalDeploy(root, config);
+    const outDir = join(root, config.localGeneratedDir);
     if (!manifest)
     {
+        rmSync(outDir, { recursive: true, force: true });
         return false;
     }
     const overlaid = ApplyLocalDeployOverlay(ReadPromotedSources(root, config), manifest, config);
-    const outDir = join(root, config.localGeneratedDir);
     mkdirSync(outDir, { recursive: true });
     for (const [part, exportName] of Object.entries(config.generatedModules))
     {
