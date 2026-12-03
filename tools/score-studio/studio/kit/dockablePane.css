@@ -137,15 +137,37 @@ body.studio-body .dock-float {
   body.studio-body .dock-splitter { transition: none; }
 }
 
-/* In the customization pane the split shares what is left under its header with the content. */
-body.studio-body .studio-customization-pane:has(> .dock-pane[data-dock-mode="splitBottom"]) > #customization-content {
-  flex: calc(1 - var(--dock-grow, 0.5)) 1 0%;
-  min-height: 80px;
+body.studio-body .dock-caret {
+  color: var(--st-muted);
+  font-size: 12px;
+  transition: transform .12s ease;
 }
-body.studio-body .studio-customization-pane:has(> .dock-pane[data-dock-mode="splitBottom"]) {
+body.studio-body .dock-pane[data-dock-collapsed="true"] .dock-caret { transform: rotate(-90deg); }
+body.studio-body .dock-pane[data-dock-collapsed="true"] {
+  flex: 0 0 auto;
+  min-height: 0;
+  height: auto;
+}
+body.studio-body .dock-pane[data-dock-collapsed="true"] > .dock-body { display: none; }
+body.studio-body .dock-pane[data-dock-collapsed="true"] .dock-head { border-bottom: 0; }
+
+/* The split: everything above the pane (header, card, fields) is one scroll region. */
+body.studio-body .studio-customization-pane:has(> .dock-pane[data-dock-mode="splitBottom"]) > .customization-body {
+  display: flex;
+  flex: calc(1 - var(--dock-grow, 0.5)) 1 0%;
+  flex-direction: column;
+  min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
 }
+body.studio-body .studio-customization-pane:has(> .dock-pane[data-dock-collapsed="true"]) > .customization-body {
+  flex: 1 1 0%;
+}
+body.studio-body .studio-customization-pane:has(> .dock-pane[data-dock-mode="splitBottom"]) > .customization-body > #customization-content {
+  flex: 0 0 auto;
+  overflow: visible;
+}
 body.studio-body .studio-customization-pane:has(> .dock-pane[data-dock-mode="splitBottom"]) .customization-preview-body {
-  max-height: 100px;
-  overflow: auto;
+  max-height: none;
+  overflow: visible;
 }

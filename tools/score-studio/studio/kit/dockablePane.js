@@ -14,6 +14,7 @@ import { VsMenu } from './vsMenu.js';
 import {
     RenderMenuHead,
     RenderMenuItem,
+    RenderMenuSeparator,
 } from './vsMenuParts.js';
 import { Render } from '../../dialogKit.js';
 import {
@@ -66,6 +67,8 @@ export class DockablePane
         this.options = options;
         this.text = options.text;
         this.layout = NormalizeLayout(ReadStoredJson(dockConfig.storageName, null));
+        this.collapsed = ReadStoredJson(dockConfig.collapsedStorageName, false) === true;
+        this.recentDrag = false;
         this.splitter = new DockSplitter(this.#splitterHost(), this.text.splitterTip);
         this.#buildPane();
         this.#buildGhost();
@@ -80,6 +83,35 @@ export class DockablePane
     get Mode()
     {
         return this.layout[LayoutKey.mode];
+    }
+
+    get IsCollapsed()
+    {
+        const canCollapse = dockConfig.collapsibleModes.includes(this.#effectiveMode());
+        return this.collapsed && canCollapse;
+    }
+
+    /** Folds the pane to its title bar (or unfolds it); the choice is kept in this browser. */
+    ToggleCollapsed()
+    {
+        if (!dockConfig.collapsibleModes.includes(this.#effectiveMode()))
+        {
+            return;
+        }
+        this.collapsed = !this.collapsed;
+        WriteStoredJson(dockConfig.collapsedStorageName, this.collapsed);
+        this.#syncCollapsed();
+    }
+
+    #syncCollapsed()
+    {
+        const isCollapsed = this.IsCollapsed;
+        this.pane.setAttribute(Attribute.collapsed, String(isCollapsed));
+        this.caret.setAttribute(Attribute.ariaExpanded, String(!isCollapsed));
+        this.head.title = isCollapsed
+            ? this.text.expand
+            : this.text.headTip;
+        this.splitter.element.hidden = isCollapsed;
     }
 
     /** Puts the pane where the stored layout says; call once the page is built. */
@@ -151,6 +183,7 @@ export class DockablePane
         const clamped = ClampSize(size, dockConfig.sizes[mode]);
         this.pane.style.setProperty(CssVariable.size, sizeText(mode, clamped));
         this.pane.style.setProperty(CssVariable.grow, String(clamped));
+        this.options.splitColumn?.()?.style.setProperty(CssVariable.grow, String(clamped));
     }
 
     #commitSize(mode, size)
@@ -170,6 +203,11 @@ export class DockablePane
     #buildPane()
     {
         const grip = renderGrip(this.text);
+        this.caret = Render({
+            tag: Tags.caret,
+            className: Classes.caret,
+            textContent: this.text.caretGlyph,
+        });
         const menu = Render({
             tag: Tags.menu,
             className: Classes.menu,
@@ -180,6 +218,7 @@ export class DockablePane
                 className: Classes.titleWrap,
             },
             [
+                this.caret,
                 grip,
                 menu,
                 Render({
@@ -226,6 +265,7 @@ export class DockablePane
             onOpen: () => this.#renderMenu(menu),
         });
         this.head.addEventListener(Events.pointerDown, event => this.#startTitleDrag(event));
+        this.head.addEventListener(Events.click, event => this.#clickTitle(event));
     }
 
     #renderClose()
@@ -254,7 +294,24 @@ export class DockablePane
                 this.SetMode(mode);
             },
         }));
-        menu.replaceChildren(RenderMenuHead(this.text.menuHead), ...items);
+        const canCollapse = dockConfig.collapsibleModes.includes(this.#effectiveMode());
+        const collapse = RenderMenuItem({
+            label: this.IsCollapsed
+                ? this.text.expand
+                : this.text.collapse,
+            disabled: !canCollapse,
+            onPick: () =>
+            {
+                this.menuController.Close();
+                this.ToggleCollapsed();
+            },
+        });
+        menu.replaceChildren(
+            RenderMenuHead(this.text.menuHead),
+            ...items,
+            RenderMenuSeparator(),
+            collapse,
+        );
     }
 
     #buildGhost()
@@ -265,6 +322,29 @@ export class DockablePane
             hidden: true,
         });
         document.body.append(this.ghost);
+    }
+
+    #clickTitle(event)
+    {
+        const isControl = event.target.closest(dockConfig.dom.noDragSelector);
+        if (isControl || this.recentDrag)
+        {
+            return;
+        }
+        this.ToggleCollapsed();
+    }
+
+    // A drag ends with a click on the title; it must not fold the pane.
+    #guardClick()
+    {
+        this.recentDrag = true;
+        setTimeout(
+            () =>
+            {
+                this.recentDrag = false;
+            },
+            dockConfig.clickGuardMs,
+        );
     }
 
     #startTitleDrag(event)
@@ -280,11 +360,13 @@ export class DockablePane
             onCommit: (point) =>
             {
                 this.ghost.hidden = true;
+                this.#guardClick();
                 this.SetMode(this.#zoneAt(point));
             },
             onCancel: () =>
             {
                 this.ghost.hidden = true;
+                this.#guardClick();
             },
         });
     }
@@ -320,6 +402,7 @@ export class DockablePane
     #unmount()
     {
         this.splitter.element.remove();
+        this.options.splitColumn?.()?.style.removeProperty(CssVariable.grow);
         this.floatShell?.remove();
         this.backdrop?.remove();
         this.floatShell = null;
@@ -345,11 +428,13 @@ export class DockablePane
         if (mode === Mode.floating)
         {
             this.#mountFloating();
+            this.#syncCollapsed();
             return;
         }
         this.splitter.Configure(mode);
         this.#applySize(mode, this.layout[LayoutKey.sizes][mode]);
         this.#mountDocked(mode);
+        this.#syncCollapsed();
     }
 
     #mountDocked(mode)

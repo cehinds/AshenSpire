@@ -54,6 +54,7 @@ const DockClass = Object.freeze(
     {
         Pane: 'studio-customization-pane',
         Toolbar: 'customization-toolbar',
+        Body: 'customization-body',
         Entity: 'customization-entity',
         EntityHeading: 'customization-entity-heading',
         EntityName: 'customization-entity-name',
@@ -815,12 +816,16 @@ export function initCardEditorDock(ctx)
     viewToolbar.id = paneTable.viewToolbar.id;
     viewToolbar.className = paneTable.viewToolbar.class;
     viewToolbar.hidden = true;
-    pane.append(
+    // One wrapper so the dock's split can scroll the whole upper half as a single region.
+    const body = doc.createElement('div');
+    body.className = DockClass.Body;
+    body.append(
         toolbar,
         viewToolbar,
         entity,
         content,
     );
+    pane.append(body);
     function placeViewToolbar()
     {
         const node = slots.weights?.querySelector(DockSelector.WeightsToolbar)

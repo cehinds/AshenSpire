@@ -1,6 +1,12 @@
 {
   "$note": "The dock kit's settings (studio/kit/dockablePane.js and dockGeometry.js): modes, drop zones, size bounds, class names and the storage key. Words live in studioText/deployLists.json.",
   "storageName": "ashenspire:scoreStudioDockLayout:v1",
+  "collapsedStorageName": "ashenspire:scoreStudioDockCollapsed:v1",
+  "collapsibleModes": [
+    "splitBottom",
+    "bottomDrawer"
+  ],
+  "clickGuardMs": 80,
   "defaultMode": "splitBottom",
   "fallbackDockedMode": "splitBottom",
   "splitFallbackMode": "fullRight",
@@ -170,6 +176,7 @@
     "head": "div",
     "block": "div",
     "title": "h2",
+    "caret": "span",
     "grip": "button",
     "controls": "div",
     "close": "button",
@@ -184,6 +191,7 @@
     "pane": "dock-pane",
     "head": "dock-head",
     "titleWrap": "dock-title-wrap",
+    "caret": "dock-caret",
     "title": "dock-title",
     "grip": "dock-grip",
     "controls": "dock-controls",
@@ -204,6 +212,7 @@
   },
   "attributes": {
     "mode": "data-dock-mode",
+    "collapsed": "data-dock-collapsed",
     "role": "role",
     "ariaLabel": "aria-label",
     "ariaHasPopup": "aria-haspopup",
