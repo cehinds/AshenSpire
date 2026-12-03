@@ -132,7 +132,10 @@ function restoreItems(draft)
 async function applyDraft(draft)
 {
     await StudioUi.studioSaveUi.reconcileDraft(draft);
-    StudioUi.studioSaveUi.applySavedFiles({ draftApplies: true });
+    StudioUi.studioSaveUi.applySavedFiles({
+        draftApplies: true,
+        draft,
+    });
     const draftArtLayers = Array.isArray(draft.artLayers?.layers)
         ? draft.artLayers
         : null;

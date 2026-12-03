@@ -17,6 +17,13 @@ import {
   InitStudioSaveUi,
 } from '../tools/score-studio/studioSaveUi.js';
 import {
+  ListLoadouts,
+  LoadShippedLoadouts,
+  LoadoutsLoaded,
+  ReplaceLoadouts,
+  ResetLoadoutsLoaded,
+} from '../tools/score-studio/loadoutStore.js';
+import {
   StudioCardTemplatesKind,
   StudioSaveDownloadKind,
   StudioSaveDownloadName,
@@ -901,4 +908,99 @@ test('studio save: after a Save the loaded weights file is the one just written'
   assert.equal(outcome.result, StudioSaveResult.Saved);
   assert.deepEqual(controller.loadedFile(weightsName), page.data);
   assert.equal(controller.isFileChanged(weightsName), false);
+});
+
+const loadoutsName = StudioSaveFileNames.Loadouts;
+const httpMissing = 404;
+const shippedLoadout = Object.freeze({
+  id: 'loadout_shipped',
+  name: 'Shipped',
+  itemKeys: ['armour:reaver.vigil'],
+});
+const draftLoadout = Object.freeze({
+  id: 'loadout_draft',
+  name: 'Draft',
+  itemKeys: [],
+});
+
+function shippedFetch(status, body)
+{
+  return async () => ({
+    status,
+    ok: status >= httpOk && status < httpOk + 100,
+    json: async () => body,
+  });
+}
+
+test('loadouts: a failed shipped fetch leaves the store not loaded; a 404 is an empty file', async () =>
+{
+  const failures = [
+    async () => { throw new Error('offline'); },
+    shippedFetch(httpServerError, {}),
+  ];
+  for (const failing of failures)
+  {
+    ResetLoadoutsLoaded();
+    await LoadShippedLoadouts(failing);
+    assert.equal(LoadoutsLoaded(), false);
+  }
+  ResetLoadoutsLoaded();
+  await LoadShippedLoadouts(shippedFetch(httpMissing, {}));
+  assert.equal(LoadoutsLoaded(), true);
+  ResetLoadoutsLoaded();
+  await LoadShippedLoadouts(shippedFetch(httpOk, { loadouts: [shippedLoadout] }));
+  assert.equal(LoadoutsLoaded(), true);
+  assert.deepEqual(ListLoadouts().map((row) => row.id), [shippedLoadout.id]);
+});
+
+test('loadouts: a Save leaves the loadouts file out until the shipped file was read', async () =>
+{
+  ClearStudioSaveFiles();
+  RegisterStudioSaveFile({
+    name: loadoutsName,
+    path: StudioSaveFiles[loadoutsName].path,
+    read: () => ({ loadouts: ListLoadouts() }),
+    canSave: LoadoutsLoaded,
+  });
+  const { requests, fetchJson } = createFakeServer({}, httpOk);
+  const controller = CreateStudioSave({
+    isLocalServer: true,
+    fetchJson,
+    download: () => undefined,
+  });
+  await loadWithBaseline(controller);
+  ResetLoadoutsLoaded();
+  await controller.save();
+  assert.deepEqual(Object.keys(JSON.parse(findPost(requests).body).files), []);
+  await LoadShippedLoadouts(shippedFetch(httpOk, { loadouts: [shippedLoadout] }));
+  ReplaceLoadouts([shippedLoadout, draftLoadout], { silent: true });
+  await controller.save();
+  const lastPost = requests.filter((request) => request.method === postMethod).at(-1);
+  assert.deepEqual(Object.keys(JSON.parse(lastPost.body).files), [loadoutsName]);
+});
+
+test('loadouts: the saved file applies unless the draft carries a loadouts list', async () =>
+{
+  const savedFiles = {
+    [loadoutsName]: savedDocument(loadoutsName, { loadouts: [shippedLoadout] }),
+  };
+  for (const draft of [{}, { loadouts: [draftLoadout] }])
+  {
+    ReplaceLoadouts([draftLoadout], { silent: true });
+    const ui = setupSaveUi({
+      savedFiles,
+      choice: StudioSaveChoice.KeepDraft,
+      storage: {},
+      asked: { count: 0 },
+    });
+    await ui.loadSavedFiles();
+    ui.applySavedFiles({
+      draftApplies: true,
+      draft,
+    });
+    const expected = Array.isArray(draft.loadouts)
+      ? draftLoadout.id
+      : shippedLoadout.id;
+    assert.equal(ListLoadouts()[0].id, expected);
+  }
 });

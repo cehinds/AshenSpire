@@ -11,6 +11,7 @@ const SLUG_JOINER = '_';
 
 let loadouts = [];
 let loadedSignature = '[]';
+let hasLoaded = false;
 let beforeChange = null;
 const listeners = new Set();
 
@@ -116,6 +117,12 @@ function signatureOf(rows)
 export function LoadoutsChanged()
 {
     return signatureOf(loadouts) !== loadedSignature;
+}
+
+/** Test seam: forget that the shipped file was read. */
+export function ResetLoadoutsLoaded()
+{
+    hasLoaded = false;
 }
 
 /** Takes the current list as what the shipped file holds, after a Save wrote it. */
@@ -281,21 +288,38 @@ export function LoadoutsDocument()
     };
 }
 
-/** Loads the shipped file; a missing file leaves the list empty. */
+/** True once the shipped file was read (or is known to be absent); a Save needs it. */
+export function LoadoutsLoaded()
+{
+    return hasLoaded;
+}
+
+/**
+ * Loads the shipped file. A missing file (404) is an empty list; any other failure leaves the
+ * store not loaded, so nothing writes an empty list over the file.
+ */
 export async function LoadShippedLoadouts(fetchImpl = fetch)
 {
     try
     {
         const response = await fetchImpl(loadoutConfig.shippedPath);
-        if (!response.ok)
+        if (response.status === loadoutConfig.missingStatus)
+        {
+            ReplaceLoadouts([], { silent: true });
+        }
+        else if (!response.ok)
         {
             return;
         }
-        ReplaceLoadouts(LoadoutsFromDocument(await response.json()), { silent: true });
+        else
+        {
+            ReplaceLoadouts(LoadoutsFromDocument(await response.json()), { silent: true });
+        }
     }
     catch
     {
-        ReplaceLoadouts([], { silent: true });
+        return;
     }
+    hasLoaded = true;
     loadedSignature = signatureOf(loadouts);
 }
