@@ -44,6 +44,42 @@
       "$note": "Reusable JSON-configurable floating hover tooltip (delay, side flip, field order, width/gap) for Score Studio modals and dropdowns. Listeners are on bound nodes."
     },
     {
+      "id": "kitDockGeometry",
+      "path": "./kit/dockGeometry.js",
+      "enabled": true,
+      "$note": "The dock kit's pure parts from dockablePane.json: drop-zone hit test, ghost rectangles, size clamping, splitter drag sizes and stored-layout parsing. No DOM, no listeners."
+    },
+    {
+      "id": "kitPointerDrag",
+      "path": "./kit/pointerDrag.js",
+      "enabled": true,
+      "$note": "One pointer drag for the dock kit: start threshold, move, drop, and Escape or a cancelled pointer to put things back. Listeners last for one drag."
+    },
+    {
+      "id": "kitVsMenu",
+      "path": "./kit/vsMenu.js",
+      "enabled": true,
+      "$note": "The Visual-Studio-style dropdown: open and close, one open at a time, Escape, outside press and arrow keys. Listens on its own triggers and the document."
+    },
+    {
+      "id": "kitVsMenuParts",
+      "path": "./kit/vsMenuParts.js",
+      "enabled": true,
+      "$note": "Render helpers for VsMenu entries: heading, item, separator and check row. No listeners of its own."
+    },
+    {
+      "id": "kitDockSplitter",
+      "path": "./kit/dockSplitter.js",
+      "enabled": true,
+      "$note": "The draggable, keyboard-operable bar between a docked pane and the workspace. Listens only on its own bar."
+    },
+    {
+      "id": "kitDockablePane",
+      "path": "./kit/dockablePane.js",
+      "enabled": true,
+      "$note": "A Visual-Studio-style pane that docks as a split, left, right, bottom drawer or floating window, with ghost drop zones and a stored layout. Listens on its title bar and, for Escape, the document."
+    },
+    {
       "id": "kitSearchableDropdown",
       "path": "./kit/searchableDropdown.js",
       "enabled": true,
@@ -898,6 +934,121 @@
       "path": "./publishUi.js",
       "enabled": true,
       "$note": "File > Publish… modal (PublishUi): previews Studio save changes grouped by kind, posts to /studio/publish for a chore/StudioPublish-* PR into dev, and displays the PR link and review-to-test note. No listeners."
+    },
+    {
+      "id": "deployClient",
+      "path": "./deployClient.js",
+      "enabled": true,
+      "$note": "The one client for the local server's deploy and git routes: reads the route table at runtime, answers { ok, unavailable, error, data } and never throws. No listeners."
+    },
+    {
+      "id": "deployStatus",
+      "path": "./deployStatus.js",
+      "enabled": true,
+      "$note": "The shared local-deploy status (active or stock, list count, merge strategy) with change listeners; refreshed from the server. No listeners of its own."
+    },
+    {
+      "id": "deployText",
+      "path": "./deployText.js",
+      "enabled": true,
+      "$note": "Reads a Deployable Lists word from studioText by its path under the deployLists area. Pure."
+    },
+    {
+      "id": "deployNotify",
+      "path": "./deployNotify.js",
+      "enabled": true,
+      "$note": "The toast forms the deploy controls share: success, info, and an error that stays and offers Retry. No listeners."
+    },
+    {
+      "id": "deployNavigation",
+      "path": "./deployNavigation.js",
+      "enabled": true,
+      "$note": "Where the deploy controls send the user: the reloaded Play view and the File > Publish dialog. No listeners."
+    },
+    {
+      "id": "deployPaneRegistry",
+      "path": "./deployPaneRegistry.js",
+      "enabled": true,
+      "$note": "The hand-off that lets the topbar reveal the Deploy & Lists pane without importing it. No listeners."
+    },
+    {
+      "id": "gitBranchDialogs",
+      "path": "./gitBranchDialogs.js",
+      "enabled": true,
+      "$note": "The New branch and Manage branches modals. Listens only inside the dialogs it opens."
+    },
+    {
+      "id": "gitBranchMenu",
+      "path": "./gitBranchMenu.js",
+      "enabled": true,
+      "$note": "The topbar Git branch split control; git runs only through the server routes. Listens on its own buttons."
+    },
+    {
+      "id": "runTargetMenu",
+      "path": "./runTargetMenu.js",
+      "enabled": true,
+      "$note": "The topbar Run split control: build target, feature flags and Configure Deploy Lists. Listens on its own buttons."
+    },
+    {
+      "id": "statusPill",
+      "path": "./statusPill.js",
+      "enabled": true,
+      "$note": "The topbar live status pill (Stock build or Local deploy: N lists). Listens on its own button."
+    },
+    {
+      "id": "deployTopbar",
+      "path": "./deployTopbar.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Builds the branch menu, Run menu and status pill into #studio-deploybar and refreshes them from the server."
+    },
+    {
+      "id": "deployManifest",
+      "path": "./deployManifest.js",
+      "enabled": true,
+      "$note": "The local deploy manifest as plain data with pure updates (toggle, move, mode, strategy) and the body the server takes. No DOM, no storage."
+    },
+    {
+      "id": "deployManifestStore",
+      "path": "./deployManifestStore.js",
+      "enabled": true,
+      "$note": "Keeps the local deploy manifest in this browser until it is deployed and announces every change. No listeners of its own."
+    },
+    {
+      "id": "deployListsSource",
+      "path": "./deployListsSource.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists pane's window onto decks (Studio state) and loadouts (loadoutStore.js): list, find, rename, remove an entry, clone, export and save. Listens only through loadoutStore."
+    },
+    {
+      "id": "deployPromoteDialog",
+      "path": "./deployPromoteDialog.js",
+      "enabled": true,
+      "$note": "The Promote… modal: deployed lists as foldable rows with checkboxes; resolves the checked ids. Listens only inside the dialog."
+    },
+    {
+      "id": "deployPaneActions",
+      "path": "./deployPaneActions.js",
+      "enabled": true,
+      "$note": "What the Deploy & Lists pane's buttons do: Deploy & Play, Reset, Promote, Save, Save as, Export and the deploy toggle. No listeners of its own."
+    },
+    {
+      "id": "deployPaneRows",
+      "path": "./deployPaneRows.js",
+      "enabled": true,
+      "$note": "Renders one list row of the Deploy & Lists pane with its drawer of chips, path and inline actions. Listeners are on the nodes it builds."
+    },
+    {
+      "id": "deployPane",
+      "path": "./deployPane.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists pane's content: tabs, filter, rows and the sticky footer. Listens on its own nodes and the deploy stores."
+    },
+    {
+      "id": "deployPaneMount",
+      "path": "./deployPaneMount.js",
+      "enabled": true,
+      "$note": "Mounts the Deploy & Lists pane in the dock kit, registers how the topbar reveals it and the gallery's Deploy tile action. Called from studioUis.js."
     },
     {
       "id": "boot",

@@ -18787,6 +18787,31 @@
         "decks save refuses ${refused.label}": true
       }
     },
+    "tests/score-studio-deploy-client.test.mjs": {
+      "category": "tooling",
+      "$note": "The Studio's client for the local deploy and git routes: routes from the config, JSON bodies, and unavailable answers instead of throws.",
+      "on": true,
+      "tests": {
+        "GET local-deploy reads the route from the config and answers its data": true,
+        "POST sends a JSON body and DELETE sends none": true,
+        "a 403 or 404 marks the server unavailable instead of throwing": true,
+        "a server error keeps its message and is not marked unavailable": true,
+        "a missing config or a dead network is unavailable, never a throw": true
+      }
+    },
+    "tests/score-studio-deploy-manifest.test.mjs": {
+      "category": "tooling",
+      "$note": "The local deploy manifest's pure updates and the server manifest built from it.",
+      "on": true,
+      "tests": {
+        "toggling adds a list at the end and removes it the second time": true,
+        "moving a list reorders the deploy and ignores a bad index": true,
+        "mode and merge strategy change without touching the other lists": true,
+        "a stored deploy is made safe: unknown kinds, repeats and a missing strategy": true,
+        "the server manifest carries each kind in its own field and skips lists that are gone": true,
+        "pruning drops the lists that no longer exist": true
+      }
+    },
     "tests/score-studio-desktop-adapter.test.mjs": {
       "category": "tooling",
       "$note": "The desktop bridge adapter (tools/score-studio/desktopBridge.js): absent in the browser,",
@@ -18968,6 +18993,20 @@
         "ChangedFiles lists new workspace files beside edited base files": true,
         "ChangedFiles skips ignored prefixes and missing files": true,
         "IsRepoFolder: ${testCase.name}": true
+      }
+    },
+    "tests/score-studio-dock-geometry.test.mjs": {
+      "category": "tooling",
+      "$note": "The dock kit's pure parts: drop-zone hit test, ghost rectangles, size clamping, splitter sizes and stored-layout parsing.",
+      "on": true,
+      "tests": {
+        "the pointer picks the zone its position names, in the configured order": true,
+        "an empty workspace falls back to the catch-all zone": true,
+        "a zone ghost is its fractions of the workspace in page pixels": true,
+        "clamping holds a size inside its bounds and replaces a non-number with the default": true,
+        "a splitter drag measures from its own edge and clamps to the bounds": true,
+        "a stored layout is made safe: unknown modes, stray sizes and floating as last dock": true,
+        "unreadable stored text gives the default layout, readable text keeps its mode": true
       }
     },
     "tests/score-studio-editor-dock.test.mjs": {

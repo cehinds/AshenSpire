@@ -195,6 +195,51 @@
     "tools/score-studio/studio/deckCardEdits.js": {
       "max": 0
     },
+    "tools/score-studio/studio/deployClient.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployListsSource.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployManifest.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployManifestStore.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployNavigation.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployNotify.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployPane.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployPaneActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployPaneMount.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployPaneRegistry.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployPaneRows.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployPromoteDialog.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployStatus.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployText.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployTopbar.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/draft.js": {
       "max": 2
     },
@@ -267,6 +312,12 @@
     "tools/score-studio/studio/gameRulesHost.js": {
       "max": 1
     },
+    "tools/score-studio/studio/gitBranchDialogs.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/gitBranchMenu.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/history.js": {
       "max": 10
     },
@@ -297,10 +348,22 @@
     "tools/score-studio/studio/kit/controlBinder.js": {
       "max": 8
     },
+    "tools/score-studio/studio/kit/dockGeometry.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/dockSplitter.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/dockablePane.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/dom.js": {
       "max": 22
     },
     "tools/score-studio/studio/kit/hoverTooltip.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/pointerDrag.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/searchableDropdown.js": {
@@ -313,6 +376,12 @@
       "max": 0
     },
     "tools/score-studio/studio/listsGallery.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/vsMenu.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/vsMenuParts.js": {
       "max": 0
     },
     "tools/score-studio/studio/loadingUi.js": {
@@ -372,6 +441,9 @@
     "tools/score-studio/studio/rebalancePreview.js": {
       "max": 21
     },
+    "tools/score-studio/studio/runTargetMenu.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/sandbox.js": {
       "max": 93
     },
@@ -407,6 +479,9 @@
     },
     "tools/score-studio/studio/stanceTags.js": {
       "max": 4
+    },
+    "tools/score-studio/studio/statusPill.js": {
+      "max": 0
     },
     "tools/score-studio/studio/studioCore.js": {
       "max": 19

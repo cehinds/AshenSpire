@@ -1,0 +1,141 @@
+{
+  "$note": "The Deploy & Lists pane (studio/deployPane.js and helpers): page ids, tab ids, tags, classes and storage. Words live in studioText/deployLists.json under pane and promote.",
+  "paneId": "studio-deploy-lists-pane",
+  "storageKeys": {
+    "tab": "ashenspire:scoreStudioDeployTab:v1",
+    "open": "ashenspire:scoreStudioDeployOpenRows:v1"
+  },
+  "tabs": [
+    {
+      "$note": "Pane tabs in order; `kind` is the list kind a tab shows (none for Local Deploy, which shows the deployed lists).",
+      "id": "deploy"
+    },
+    {
+      "id": "decks",
+      "kind": "deck"
+    },
+    {
+      "id": "loadouts",
+      "kind": "loadout"
+    }
+  ],
+  "defaultTab": "deploy",
+  "splitColumnSelectors": [
+    "#studio-customization-pane",
+    "#card-inspector"
+  ],
+  "tags": {
+    "root": "div",
+    "block": "div",
+    "tabs": "div",
+    "tab": "button",
+    "search": "input",
+    "list": "div",
+    "row": "div",
+    "main": "div",
+    "name": "span",
+    "nameInput": "input",
+    "check": "input",
+    "sub": "div",
+    "pill": "span",
+    "select": "select",
+    "option": "option",
+    "unfold": "button",
+    "drawer": "div",
+    "chips": "div",
+    "chip": "span",
+    "chipLabel": "span",
+    "chipRemove": "button",
+    "path": "div",
+    "actions": "div",
+    "action": "button",
+    "footer": "div",
+    "label": "label",
+    "empty": "p",
+    "drag": "span",
+    "remove": "button"
+  },
+  "classes": {
+    "root": "deploy-pane",
+    "tabsBar": "dock-tabs-bar",
+    "tabs": "dock-tabs",
+    "tab": "dock-tab",
+    "tabActive": "is-active",
+    "search": "dock-search",
+    "list": "deploy-list dock-reflow",
+    "card": "list-card",
+    "cardOpen": "is-open",
+    "cardDragging": "is-dragging",
+    "cardDropTarget": "is-drop-target",
+    "row": "list-row",
+    "main": "list-row-main",
+    "name": "list-name-text",
+    "nameInput": "list-rename-input",
+    "sub": "list-row-sub",
+    "pill": "tag-pill",
+    "pillClassless": "is-classless",
+    "pillDeck": "is-deck",
+    "pillLoadout": "is-loadout",
+    "mode": "list-row-mode",
+    "unfold": "list-unfold-btn",
+    "drawer": "list-drawer",
+    "chips": "drawer-chips",
+    "chip": "drawer-chip",
+    "chipRemove": "drawer-chip-remove",
+    "path": "drawer-path",
+    "actions": "drawer-actions",
+    "action": "s-btn s-btn-sm",
+    "footer": "dock-footer",
+    "footerRight": "dock-footer-right",
+    "primary": "s-btn s-btn-sm s-btn-primary",
+    "button": "s-btn s-btn-sm",
+    "empty": "studio-muted deploy-empty",
+    "drag": "deploy-drag-handle",
+    "remove": "deploy-remove",
+    "toggle": "deploy-toggle",
+    "toggleOn": "is-on"
+  },
+  "types": {
+    "search": "search",
+    "text": "text",
+    "button": "button",
+    "checkbox": "checkbox"
+  },
+  "attributes": {
+    "role": "role",
+    "ariaSelected": "aria-selected",
+    "ariaLabel": "aria-label",
+    "ariaExpanded": "aria-expanded",
+    "draggable": "draggable"
+  },
+  "roles": {
+    "tablist": "tablist",
+    "tab": "tab"
+  },
+  "events": {
+    "click": "click",
+    "input": "input",
+    "change": "change",
+    "dblClick": "dblclick",
+    "keyDown": "keydown",
+    "blur": "blur",
+    "dragStart": "dragstart",
+    "dragOver": "dragover",
+    "dragEnd": "dragend",
+    "drop": "drop"
+  },
+  "keys": {
+    "enter": "Enter",
+    "escape": "Escape"
+  },
+  "values": {
+    "true": "true",
+    "false": "false",
+    "dragData": "text/plain",
+    "moveEffect": "move",
+    "classSeparator": " "
+  },
+  "idSeparator": ":",
+  "inputDelayMs": 0,
+  "tileActionName": "toggleLocalDeploy"
+}

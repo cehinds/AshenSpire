@@ -1,0 +1,53 @@
+{
+  "$note": "Settings of the Visual-Studio-style dropdown menu kit (studio/kit/vsMenu.js and vsMenuParts.js): class names, tags, attributes and keys. Words live in studioText/deployLists.json.",
+  "tags": {
+    "menu": "div",
+    "item": "button",
+    "head": "div",
+    "separator": "div",
+    "check": "label",
+    "input": "input",
+    "span": "span"
+  },
+  "classes": {
+    "menu": "vs-menu",
+    "item": "vs-menu-item",
+    "head": "vs-menu-head",
+    "separator": "vs-menu-sep",
+    "check": "vs-menu-check",
+    "selected": "is-selected",
+    "muted": "studio-muted",
+    "disabled": "is-disabled"
+  },
+  "attributes": {
+    "role": "role",
+    "ariaExpanded": "aria-expanded",
+    "ariaChecked": "aria-checked",
+    "ariaHasPopup": "aria-haspopup"
+  },
+  "roles": {
+    "menu": "menu",
+    "item": "menuitem",
+    "check": "menuitemcheckbox"
+  },
+  "values": {
+    "buttonType": "button",
+    "checkboxType": "checkbox",
+    "popupMenu": "menu",
+    "true": "true",
+    "false": "false",
+    "classSeparator": " "
+  },
+  "focusSelector": "button:not([disabled]), input:not([disabled])",
+  "keys": {
+    "escape": "Escape",
+    "arrowDown": "ArrowDown",
+    "arrowUp": "ArrowUp"
+  },
+  "events": {
+    "pointerDown": "pointerdown",
+    "keyDown": "keydown",
+    "click": "click",
+    "change": "change"
+  }
+}

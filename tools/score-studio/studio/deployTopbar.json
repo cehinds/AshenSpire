@@ -1,0 +1,101 @@
+{
+  "$note": "The topbar's Git branch menu, Run target menu and status pill (studio/deployTopbar.js and its helpers): page ids, classes, run targets with their actions, feature flags and storage keys. Words live in studioText/deployLists.json under topbar.",
+  "textRoot": "deployLists",
+  "keySeparator": ".",
+  "dialogFields": {
+    "branch": "branch"
+  },
+  "mountId": "studio-deploybar",
+  "ids": {
+    "branchMain": "vs-branch-btn",
+    "branchCaret": "vs-branch-caret",
+    "runMain": "top-play",
+    "runCaret": "vs-run-caret",
+    "pill": "status-pill"
+  },
+  "tags": {
+    "button": "button",
+    "block": "div",
+    "span": "span"
+  },
+  "classes": {
+    "split": "vs-split",
+    "splitMain": "vs-split-main",
+    "splitMainRun": "vs-split-main is-run",
+    "caret": "vs-split-caret",
+    "caretRun": "vs-split-caret is-run",
+    "pill": "ws-status-pill",
+    "pillLive": "is-live",
+    "pillDot": "ws-status-dot",
+    "menuRight": "is-right"
+  },
+  "values": {
+    "buttonType": "button",
+    "menuPopup": "menu",
+    "false": "false",
+    "wordSeparator": " "
+  },
+  "storageKeys": {
+    "target": "ashenspire:scoreStudioRunTarget:v1",
+    "flags": "ashenspire:scoreStudioFeatureFlags:v1"
+  },
+  "defaultTarget": "localOverlay",
+  "actions": {
+    "localOverlay": "localOverlay",
+    "stock": "stock",
+    "openUrl": "openUrl"
+  },
+  "targets": [
+    {
+      "$note": "Run targets in menu order. `action` says what Run does; `openUrl` targets open `url` in a new tab. `usesLocalServer` targets need the editor-write server.",
+      "id": "localOverlay",
+      "action": "localOverlay",
+      "usesLocalServer": true
+    },
+    {
+      "id": "devBuild",
+      "action": "openUrl",
+      "url": "https://cehinds.github.io/AshenSpire/branches/dev/latest/",
+      "usesLocalServer": false
+    },
+    {
+      "id": "testBuild",
+      "action": "openUrl",
+      "url": "https://cehinds.github.io/AshenSpire/test/latest/",
+      "usesLocalServer": false
+    },
+    {
+      "id": "stock",
+      "action": "stock",
+      "usesLocalServer": true
+    }
+  ],
+  "flags": [
+    {
+      "$note": "Feature flags shown as checkboxes under the Run menu; `default` is the first-visit state. They are kept in this browser.",
+      "id": "expandedCombat",
+      "default": true
+    },
+    {
+      "id": "classlessLoadouts",
+      "default": true
+    },
+    {
+      "id": "debugHud",
+      "default": false
+    }
+  ],
+  "openUrlTarget": "_blank",
+  "openUrlFeatures": "noopener",
+  "views": {
+    "play": "play"
+  },
+  "tones": {
+    "success": "success",
+    "error": "error",
+    "info": "info",
+    "warning": "warning"
+  },
+  "errorToastDurationMs": 0,
+  "notePrefix": "$"
+}

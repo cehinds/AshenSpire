@@ -51,6 +51,7 @@ export function SyncAllViews()
     StudioUi.deckWorkspaceUi?.refresh();
     StudioUi.deckFileUi?.refresh();
     RefreshGalleryToolbars();
+    StudioUi.deployPaneUi?.refresh();
     StudioUi.cardTemplatesUi?.refresh();
     // The sandbox hand's rank badges follow undo, redo, slot loads, imports and Revert too.
     if (state.sandbox.combat)
