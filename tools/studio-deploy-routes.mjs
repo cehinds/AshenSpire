@@ -250,7 +250,7 @@ export function ServeLocalGenerated(req, res, urlPath, context)
         return false;
     }
     const moduleName = urlPath.slice(GENERATED_URL_PREFIX.length, -MODULE_EXTENSION.length);
-    if (!Object.values(config.generatedModules).includes(moduleName))
+    if (!config.generatedModules.some((module) => module.exportName === moduleName))
     {
         return false;
     }

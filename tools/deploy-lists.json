@@ -61,6 +61,11 @@
     "orderedStack",
     "singleReplace"
   ],
+  "mergeStrategyRoles": {
+    "$note": "Which strategy keeps the first list for a target and which stacks every list.",
+    "keepFirst": "singleReplace",
+    "stackAll": "orderedStack"
+  },
   "defaultMergeStrategy": "lastWins",
   "targetKey": {
     "$note": "A deployment target is kind, class and mode joined by the separator; no class means every class.",
@@ -79,11 +84,20 @@
   "localDeployPath": ".studio-local/deploy.json",
   "localGeneratedDir": ".studio-local/generated",
   "generatedModulesDir": "src/content/generated",
-  "generatedModules": {
-    "decks": "studioDecks",
-    "loadouts": "studioLoadouts",
-    "deploy": "studioDeploy"
-  },
+  "generatedModules": [
+    {
+      "exportName": "studioDecks",
+      "part": "decks"
+    },
+    {
+      "exportName": "studioLoadouts",
+      "part": "loadouts"
+    },
+    {
+      "exportName": "studioDeploy",
+      "part": "deployed"
+    }
+  ],
   "promotedDecksPath": "content/source/studioDecks.json",
   "promotedLoadoutsPath": "content/source/studioLoadouts.json",
   "manifestSchema": "ashenspire.studio.deploy.v1",

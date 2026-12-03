@@ -138,14 +138,27 @@ function resolveDeployment(lists, strategy, config)
         const key = targetKeyFor(list, config);
         const entries = entriesOf(list, kindConfigFor(config, list.kind));
         const target = byTarget[key];
-        if (strategy === 'singleReplace' && target)
+        if (strategy === config.mergeStrategyRoles.keepFirst && target)
         {
             ignored.push({ id: list.id, target: key });
             continue;
         }
-        byTarget[key] = strategy === 'orderedStack' && target
-            ? { ids: [...target.ids, list.id], entries: [...target.entries, ...entries] }
-            : { ids: [list.id], entries: [...entries] };
+        const stacked = strategy === config.mergeStrategyRoles.stackAll && target;
+        byTarget[key] = stacked
+            ? {
+                ids: [
+                    ...target.ids,
+                    list.id,
+                ],
+                entries: [
+                    ...target.entries,
+                    ...entries,
+                ],
+            }
+            : {
+                ids: [list.id],
+                entries: [...entries],
+            };
     }
     return {
         mergeStrategy: strategy,
@@ -234,10 +247,9 @@ export function WriteLocalGenerated(root, config)
     }
     const overlaid = ApplyLocalDeployOverlay(ReadPromotedSources(root, config), manifest, config);
     mkdirSync(outDir, { recursive: true });
-    for (const [part, exportName] of Object.entries(config.generatedModules))
+    for (const { exportName, part } of config.generatedModules)
     {
-        const value = overlaid[part === 'deploy' ? 'deployed' : part];
-        writeFileSync(join(outDir, `${exportName}.js`), moduleText(exportName, value));
+        writeFileSync(join(outDir, `${exportName}.js`), moduleText(exportName, overlaid[part]));
     }
     return true;
 }
