@@ -86,8 +86,13 @@ test('the server manifest carries each kind in its own field and skips lists tha
     'deck:deck_a': {
       id: 'deck_a',
       name: 'Opening',
-      assignedClassId: 'starseer',
-      entries: ['core.strike'],
+      assignedClassId: 'fixtureClass',
+      entries: ['fixture.cardA'],
+      deployEntries: [
+        'fixture.cardA',
+        'fixture.cardA',
+        'fixture.cardA',
+      ],
     },
     'loadout:loadout_b': {
       id: 'loadout_b',
@@ -109,8 +114,12 @@ test('the server manifest carries each kind in its own field and skips lists tha
       id: 'deck_a',
       kind: 'deck',
       name: 'Opening',
-      assignedClassId: 'starseer',
-      cardIds: ['core.strike'],
+      assignedClassId: 'fixtureClass',
+      cardIds: [
+        'fixture.cardA',
+        'fixture.cardA',
+        'fixture.cardA',
+      ],
       deployMode: 'replaceStarting',
     },
     {

@@ -8,6 +8,7 @@ import { SaveDraft } from './draft.js';
 import { SyncAllViews } from './views.js';
 import { SaveStudioFiles } from './menuBuilder.js';
 import { DuplicateDeck } from '../deckActions.js';
+import { CopiesOf } from '../deckCopies.js';
 import { downloadJsonFile } from '../studioToolsModal.js';
 import {
     CreateLoadout,
@@ -22,6 +23,13 @@ const { kinds: Kinds } = manifestConfig;
 const DeckKind = Kinds.deck.id;
 const LoadoutKind = Kinds.loadout.id;
 
+// The game builds one card per entry, so a deck deploys each card as many times as its copies.
+function deckDeployEntries(deck)
+{
+    const cardIds = deck.cardIds || [];
+    return cardIds.flatMap(cardId => Array(CopiesOf(deck, cardId)).fill(cardId));
+}
+
 function deckList(deck)
 {
     return {
@@ -30,6 +38,7 @@ function deckList(deck)
         name: deck.name,
         assignedClassId: deck.assignedClassId || null,
         entries: [...(deck.cardIds || [])],
+        deployEntries: deckDeployEntries(deck),
         deployMode: manifestConfig.defaultDeployMode,
     };
 }
@@ -42,6 +51,7 @@ function loadoutList(loadout)
         name: loadout.name,
         assignedClassId: loadout.assignedClassId || null,
         entries: [...(loadout.itemKeys || [])],
+        deployEntries: [...(loadout.itemKeys || [])],
         deployMode: loadout.deployMode || manifestConfig.defaultDeployMode,
     };
 }

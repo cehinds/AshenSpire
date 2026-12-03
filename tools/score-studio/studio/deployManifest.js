@@ -142,7 +142,7 @@ export function BuildManifest(deploy, resolveList)
                 kind: entry[Entry.kind],
                 name: list.name,
                 assignedClassId: list.assignedClassId || null,
-                [Kinds[entry[Entry.kind]].entriesField]: [...list.entries],
+                [Kinds[entry[Entry.kind]].entriesField]: [...(list.deployEntries || list.entries)],
                 deployMode: entry[Entry.deployMode],
             });
         }
