@@ -3,30 +3,47 @@
   "kinds": [
     {
       "id": "deck",
+      "sourceKey": "decks",
       "itemField": "cardIds",
       "promotedPath": "content/source/studioDecks.json",
       "promotedCollection": "customDecks",
+      "recordFields": [],
+      "recordDefaults": {
+        "isActiveDeckList": false
+      },
       "phase1Enabled": true
     },
     {
       "id": "loadout",
+      "sourceKey": "loadouts",
       "itemField": "itemKeys",
       "promotedPath": "content/source/studioLoadouts.json",
       "promotedCollection": "loadouts",
+      "recordFields": [
+        "kind",
+        "deployMode"
+      ],
+      "recordDefaults": {},
       "phase1Enabled": true
     },
     {
       "id": "rewardList",
+      "sourceKey": null,
       "itemField": "cardIds",
       "promotedPath": null,
       "promotedCollection": null,
+      "recordFields": [],
+      "recordDefaults": {},
       "phase1Enabled": false
     },
     {
       "id": "classProgression",
+      "sourceKey": null,
       "itemField": "cardIds",
       "promotedPath": null,
       "promotedCollection": null,
+      "recordFields": [],
+      "recordDefaults": {},
       "phase1Enabled": false
     }
   ],
