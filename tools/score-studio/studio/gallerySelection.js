@@ -7,6 +7,7 @@ import { SetTileSelectionProvider } from './kit/tileActions.js';
 const CARD_KIND = toolbarConfig.contentTypes[0].tileKind;
 const sets = new Map();
 const listeners = new Set();
+const renderListeners = new Set();
 let cardCache = null;
 
 function setFor(kind)
@@ -35,6 +36,25 @@ export function NotifyGallerySelectionChanged()
     {
         listener();
     }
+}
+
+/** Tells every listener a gallery grid finished drawing, so counts of what is shown are stale. */
+export function NotifyGalleryRendered()
+{
+    for (const listener of [...renderListeners])
+    {
+        listener();
+    }
+}
+
+/** Runs the callback after any gallery grid render; returns the function that stops it. */
+export function OnGalleryRendered(callback)
+{
+    renderListeners.add(callback);
+    return () =>
+    {
+        renderListeners.delete(callback);
+    };
 }
 
 /** Runs the callback after any selection change; returns the function that stops it. */

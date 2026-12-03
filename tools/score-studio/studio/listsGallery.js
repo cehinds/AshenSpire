@@ -17,7 +17,10 @@ import {
     RunTileAction,
     SyncTileChecks,
 } from './kit/tileActions.js';
-import { SelectionOf } from './gallerySelection.js';
+import {
+    NotifyGalleryRendered,
+    SelectionOf,
+} from './gallerySelection.js';
 import { DomEvent } from './kit/dom.js';
 
 const {
@@ -198,6 +201,7 @@ export function RenderLists(galleryKey)
     }
     grid.dataset.contentId = contentId;
     SyncTileChecks(grid, tileKind);
+    NotifyGalleryRendered();
 }
 
 function setSearchPlaceholder(galleryKey, contentId)

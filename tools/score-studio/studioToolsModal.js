@@ -952,12 +952,9 @@ export function initStudioToolsModals(ctx)
         if (bundle.customDecks.length)
         {
             const seen = new Set((state.customDecks || []).map((d) => d.id));
-            for (const deck of MigrateDecksIntoStore(bundle.customDecks))
+            const namedDecks = bundle.customDecks.filter((deck) => deck?.id);
+            for (const deck of MigrateDecksIntoStore(namedDecks))
             {
-                if (!deck?.id)
-                {
-                    continue;
-                }
                 if (seen.has(deck.id))
                 {
                     const i = state.customDecks.findIndex((d) => d.id === deck.id);

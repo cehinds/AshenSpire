@@ -23,6 +23,7 @@ import {
     ClearSelectionOfKind,
     InstallSelectionProviders,
     OnGallerySelectionChanged,
+    OnGalleryRendered,
     SelectAllOfKind,
     SelectionOf,
 } from './gallerySelection.js';
@@ -476,6 +477,16 @@ export function RefreshGalleryToolbars()
     RefreshAllLists();
 }
 
+// A grid drew again (search, filter reset): the shown count moved, so count it and re-sync.
+function RefreshAfterRender()
+{
+    for (const toolbar of toolbars.values())
+    {
+        recountVisible(toolbar);
+        syncSelection(toolbar);
+    }
+}
+
 // A checkbox click changes only the picked count and the tiles' checked marks.
 function RefreshSelectionState()
 {
@@ -496,6 +507,7 @@ export function Wire()
         buildToolbar(galleryKey);
     }
     OnGallerySelectionChanged(RefreshSelectionState);
+    OnGalleryRendered(RefreshAfterRender);
     // Loadout edits skip SyncAllViews, so the tiles and type counts follow the store directly.
     OnLoadoutsChanged(RefreshGalleryToolbars);
     StudioUi.galleryToolbarUi = { refresh: RefreshGalleryToolbars };

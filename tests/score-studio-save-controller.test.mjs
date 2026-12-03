@@ -911,6 +911,7 @@ test('studio save: after a Save the loaded weights file is the one just written'
 });
 
 const loadoutsName = StudioSaveFileNames.Loadouts;
+const decksName = StudioSaveFileNames.Decks;
 const httpMissing = 404;
 const shippedLoadout = Object.freeze({
   id: 'loadout_shipped',
@@ -1003,4 +1004,39 @@ test('loadouts: the saved file applies unless the draft carries a loadouts list'
       : shippedLoadout.id;
     assert.equal(ListLoadouts()[0].id, expected);
   }
+});
+
+test('loadouts: while they are not loaded, decks stay unwritten too, so no items are lost', async () =>
+{
+  ClearStudioSaveFiles();
+  const oldDeckAfterMigration = { id: 'deck_old', name: 'Old', cardIds: [] };
+  RegisterStudioSaveFile({
+    name: decksName,
+    path: StudioSaveFiles[decksName].path,
+    read: () => ({ decks: [oldDeckAfterMigration] }),
+    canSave: LoadoutsLoaded,
+  });
+  RegisterStudioSaveFile({
+    name: loadoutsName,
+    path: StudioSaveFiles[loadoutsName].path,
+    read: () => ({ loadouts: ListLoadouts() }),
+    canSave: LoadoutsLoaded,
+  });
+  const { requests, fetchJson } = createFakeServer({}, httpOk);
+  const controller = CreateStudioSave({
+    isLocalServer: true,
+    fetchJson,
+    download: () => undefined,
+  });
+  await loadWithBaseline(controller);
+  ResetLoadoutsLoaded();
+  await controller.save();
+  assert.deepEqual(Object.keys(JSON.parse(findPost(requests).body).files), []);
+  await LoadShippedLoadouts(shippedFetch(httpOk, { loadouts: [shippedLoadout] }));
+  await controller.save();
+  const lastPost = requests.filter((request) => request.method === postMethod).at(-1);
+  assert.deepEqual(
+    Object.keys(JSON.parse(lastPost.body).files).sort(),
+    [decksName, loadoutsName].sort(),
+  );
 });
