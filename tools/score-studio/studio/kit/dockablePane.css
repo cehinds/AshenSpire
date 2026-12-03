@@ -11,7 +11,8 @@ body.studio-body .dock-pane {
   overflow: hidden;
 }
 body.studio-body .dock-pane[data-dock-mode="splitBottom"] {
-  flex: 0 0 var(--dock-size);
+  flex: var(--dock-grow, 0.5) 1 0%;
+  min-height: 140px;
   border-width: 0;
   border-top-width: 1px;
 }
@@ -134,4 +135,10 @@ body.studio-body .dock-float {
 @media (prefers-reduced-motion: reduce) {
   body.studio-body .dock-ghost,
   body.studio-body .dock-splitter { transition: none; }
+}
+
+/* In the customization pane the split shares what is left under its header with the content. */
+body.studio-body .studio-customization-pane:has(> .dock-pane[data-dock-mode="splitBottom"]) > #customization-content {
+  flex: calc(1 - var(--dock-grow, 0.5)) 1 0%;
+  min-height: 120px;
 }

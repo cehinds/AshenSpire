@@ -1,6 +1,6 @@
 {
   "$note": "The local deploy manifest the Deploy & Lists pane keeps in this browser until it is deployed (studio/deployManifest.js): where it is kept, its server schema name, and the list kinds with the field that holds their entries.",
-  "storageKey": "ashenspire:scoreStudioLocalDeploy:v1",
+  "storageName": "ashenspire:scoreStudioLocalDeploy:v1",
   "schema": "ashenspire.studio.deploy.v1",
   "defaultMergeStrategy": "lastWins",
   "defaultDeployMode": "replaceStarting",
@@ -22,5 +22,6 @@
   "stateKeys": {
     "mergeStrategy": "mergeStrategy",
     "lists": "lists"
-  }
+  },
+  "nameSeparator": " "
 }

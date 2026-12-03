@@ -12,7 +12,7 @@ import {
 } from './studioEnv.js';
 
 const listeners = new Set();
-let deploy = ParseDeploy(ReadStoredJson(manifestConfig.storageKey, null));
+let deploy = ParseDeploy(ReadStoredJson(manifestConfig.storageName, null));
 
 export function CurrentDeploy()
 {
@@ -30,7 +30,7 @@ export function OnDeployManifestChanged(listener)
 export function UpdateDeploy(update)
 {
     deploy = update(deploy);
-    WriteStoredJson(manifestConfig.storageKey, deploy);
+    WriteStoredJson(manifestConfig.storageName, deploy);
     listeners.forEach(listener => listener(deploy));
     return deploy;
 }

@@ -194,6 +194,14 @@
       "promoted": "Promoted {count} lists into the repo files.",
       "publish": "Publish to dev",
       "promoteFailed": "Promote failed: {error}"
+    },
+    "saveAs": {
+      "$note": "The Save as… name dialog.",
+      "heading": "Save as a new list",
+      "note": "",
+      "label": "Name",
+      "confirm": "Save",
+      "cancel": "Cancel"
     }
   },
   "promote": {

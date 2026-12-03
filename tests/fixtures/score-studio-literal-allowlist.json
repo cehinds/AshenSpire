@@ -198,6 +198,9 @@
     "tools/score-studio/studio/deployClient.js": {
       "max": 0
     },
+    "tools/score-studio/studio/deployListsSource.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/deployManifest.js": {
       "max": 0
     },
@@ -210,7 +213,22 @@
     "tools/score-studio/studio/deployNotify.js": {
       "max": 0
     },
+    "tools/score-studio/studio/deployPane.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployPaneActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployPaneMount.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/deployPaneRegistry.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployPaneRows.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployPromoteDialog.js": {
       "max": 0
     },
     "tools/score-studio/studio/deployStatus.js": {

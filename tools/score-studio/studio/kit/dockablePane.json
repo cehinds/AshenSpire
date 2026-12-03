@@ -1,6 +1,6 @@
 {
   "$note": "The dock kit's settings (studio/kit/dockablePane.js and dockGeometry.js): modes, drop zones, size bounds, class names and the storage key. Words live in studioText/deployLists.json.",
-  "storageKey": "ashenspire:scoreStudioDockLayout:v1",
+  "storageName": "ashenspire:scoreStudioDockLayout:v1",
   "defaultMode": "splitBottom",
   "fallbackDockedMode": "splitBottom",
   "splitFallbackMode": "fullRight",
@@ -235,7 +235,8 @@
   "cssVariables": {
     "size": "--dock-size",
     "floatWidth": "--dock-float-width",
-    "floatHeight": "--dock-float-height"
+    "floatHeight": "--dock-float-height",
+    "grow": "--dock-grow"
   },
   "css": {
     "px": "px",
@@ -247,7 +248,8 @@
     "workspaceSelector": ".studio-main",
     "bodyClassFloating": "dock-floating-open",
     "noDragSelector": "button, input, select, textarea, a",
-    "focusSelector": "button:not([hidden]), input, select, textarea"
+    "focusSelector": "button:not([hidden]), input, select, textarea",
+    "splitContentSelector": "#customization-content"
   },
   "events": {
     "pointerDown": "pointerdown",

@@ -65,7 +65,7 @@ export class DockablePane
     {
         this.options = options;
         this.text = options.text;
-        this.layout = NormalizeLayout(ReadStoredJson(dockConfig.storageKey, null));
+        this.layout = NormalizeLayout(ReadStoredJson(dockConfig.storageName, null));
         this.splitter = new DockSplitter(this.#splitterHost(), this.text.splitterTip);
         this.#buildPane();
         this.#buildGhost();
@@ -125,17 +125,32 @@ export class DockablePane
     {
         if (mode === Mode.splitBottom)
         {
-            return this.options.splitColumn().getBoundingClientRect();
+            return this.#splitRect();
         }
         return mode === Mode.bottomDrawer
             ? document.documentElement.getBoundingClientRect()
             : this.#workspace().getBoundingClientRect();
     }
 
+    // The split shares the space under the host's header: from its content top to its bottom.
+    #splitRect()
+    {
+        const column = this.options.splitColumn();
+        const content = column.querySelector(dockConfig.dom.splitContentSelector);
+        const top = (content || column).getBoundingClientRect().top;
+        const bottom = column.getBoundingClientRect().bottom;
+        return {
+            top,
+            bottom,
+            height: bottom - top,
+        };
+    }
+
     #applySize(mode, size)
     {
         const clamped = ClampSize(size, dockConfig.sizes[mode]);
         this.pane.style.setProperty(CssVariable.size, sizeText(mode, clamped));
+        this.pane.style.setProperty(CssVariable.grow, String(clamped));
     }
 
     #commitSize(mode, size)
@@ -149,7 +164,7 @@ export class DockablePane
 
     #save()
     {
-        WriteStoredJson(dockConfig.storageKey, this.layout);
+        WriteStoredJson(dockConfig.storageName, this.layout);
     }
 
     #buildPane()

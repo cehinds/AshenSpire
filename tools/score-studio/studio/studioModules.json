@@ -964,6 +964,42 @@
       "$note": "Keeps the local deploy manifest in this browser until it is deployed and announces every change. No listeners of its own."
     },
     {
+      "id": "deployListsSource",
+      "path": "./deployListsSource.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists pane's window onto decks (Studio state) and loadouts (loadoutStore.js): list, find, rename, remove an entry, clone, export and save. Listens only through loadoutStore."
+    },
+    {
+      "id": "deployPromoteDialog",
+      "path": "./deployPromoteDialog.js",
+      "enabled": true,
+      "$note": "The Promote… modal: deployed lists as foldable rows with checkboxes; resolves the checked ids. Listens only inside the dialog."
+    },
+    {
+      "id": "deployPaneActions",
+      "path": "./deployPaneActions.js",
+      "enabled": true,
+      "$note": "What the Deploy & Lists pane's buttons do: Deploy & Play, Reset, Promote, Save, Save as, Export and the deploy toggle. No listeners of its own."
+    },
+    {
+      "id": "deployPaneRows",
+      "path": "./deployPaneRows.js",
+      "enabled": true,
+      "$note": "Renders one list row of the Deploy & Lists pane with its drawer of chips, path and inline actions. Listeners are on the nodes it builds."
+    },
+    {
+      "id": "deployPane",
+      "path": "./deployPane.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists pane's content: tabs, filter, rows and the sticky footer. Listens on its own nodes and the deploy stores."
+    },
+    {
+      "id": "deployPaneMount",
+      "path": "./deployPaneMount.js",
+      "enabled": true,
+      "$note": "Mounts the Deploy & Lists pane in the dock kit, registers how the topbar reveals it and the gallery's Deploy tile action. Called from studioUis.js."
+    },
+    {
       "id": "boot",
       "path": "./boot.js",
       "enabled": true,

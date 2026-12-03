@@ -38,3 +38,16 @@ export function DeployText(path, tokens)
     ].join(topbarConfig.keySeparator);
     return StudioText(key, tokens);
 }
+
+/** A copy of a Words subtree with every key path replaced by its word. */
+export function ResolveWords(tree)
+{
+    const resolved = {};
+    for (const [key, value] of Object.entries(tree))
+    {
+        resolved[key] = Array.isArray(value)
+            ? DeployText(value)
+            : ResolveWords(value);
+    }
+    return resolved;
+}
