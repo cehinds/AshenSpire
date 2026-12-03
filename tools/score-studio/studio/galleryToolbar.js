@@ -4,7 +4,10 @@
 import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
 import { StudioText } from '../studioText.js';
-import { ListLoadouts } from '../loadoutStore.js';
+import {
+    ListLoadouts,
+    OnLoadoutsChanged,
+} from '../loadoutStore.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 import { DomEvent } from './kit/dom.js';
 import { FillConfigTemplate } from './kit/studioConfig.js';
@@ -493,5 +496,7 @@ export function Wire()
         buildToolbar(galleryKey);
     }
     OnGallerySelectionChanged(RefreshSelectionState);
+    // Loadout edits skip SyncAllViews, so the tiles and type counts follow the store directly.
+    OnLoadoutsChanged(RefreshGalleryToolbars);
     StudioUi.galleryToolbarUi = { refresh: RefreshGalleryToolbars };
 }
