@@ -25,6 +25,13 @@ import { InitFocusedRebalanceUi } from './focusedRebalanceUi.js';
 import { removeCardsAndReferences } from './cardSelection.js';
 import { SelectionOptions } from './workingContext.js';
 import { StudioText } from './studioText.js';
+import {
+    AddItemsToLoadout,
+    GetLoadout,
+    ListLoadouts,
+    RemoveItemsFromLoadout,
+    RunWithoutUndoPoint,
+} from './loadoutStore.js';
 
 const esc = (s) =>
     String(s ?? '').replace(
@@ -162,6 +169,7 @@ const ScopePrefix = Object.freeze(
     {
         class: 'class:',
         deck: 'deck:',
+        loadout: 'loadout:',
         kind: 'kind:',
     },
 );
@@ -248,7 +256,7 @@ function deckOptionLabel(deck)
         {
             name: deck.name,
             cards: deck.cardIds.length,
-            items: deck.itemKeys.length,
+            items: 0,
             tag: deckOptionTag(deck),
         },
     );
@@ -346,7 +354,7 @@ function deckCounts(deck)
         'toolsDialogs.toolsModal.deckCounts',
         {
             cards: deck.cardIds.length,
-            items: deck.itemKeys.length,
+            items: 0,
         },
     );
 }
@@ -1177,7 +1185,7 @@ export function initStudioToolsModals(ctx)
                     `${ScopePrefix.kind}${ItemKind.relic}`,
                 ),
             );
-            for (const d of state.customDecks || [])
+            for (const d of ListLoadouts())
             {
                 sel.append(
                     new Option(
@@ -1188,7 +1196,7 @@ export function initStudioToolsModals(ctx)
                                 count: d.itemKeys.length,
                             },
                         ),
-                        `${ScopePrefix.deck}${d.id}`,
+                        `${ScopePrefix.loadout}${d.id}`,
                     ),
                 );
             }
@@ -1248,12 +1256,10 @@ export function initStudioToolsModals(ctx)
             const kind = scope.slice(ScopePrefix.kind.length);
             return state.items.filter((i) => i.kind === kind);
         }
-        if (scope.startsWith(ScopePrefix.deck))
+        if (scope.startsWith(ScopePrefix.loadout))
         {
-            const deck = (state.customDecks || []).find((d) =>
-                d.id === scope.slice(ScopePrefix.deck.length)
-            );
-            const set = new Set(deck?.itemKeys || []);
+            const loadout = GetLoadout(scope.slice(ScopePrefix.loadout.length));
+            const set = new Set(loadout?.itemKeys || []);
             return state.items.filter((i) => set.has(i.key));
         }
         return [...state.items];
@@ -1483,6 +1489,9 @@ export function initStudioToolsModals(ctx)
             toast(StudioText('toolsDialogs.toolsModal.nothingInScope'));
             return;
         }
+        const loadoutTarget = scope.startsWith(ScopePrefix.loadout)
+            ? GetLoadout(scope.slice(ScopePrefix.loadout.length))
+            : null;
         let deckTarget = scope.startsWith(ScopePrefix.deck)
             ? (state.customDecks || []).find((d) => d.id === scope.slice(ScopePrefix.deck.length))
             : null;
@@ -1572,14 +1581,14 @@ export function initStudioToolsModals(ctx)
             for (const gen of res.created)
             {
                 state.items.unshift(gen);
-                if (deckTarget && !deckTarget.itemKeys.includes(gen.key))
-                {
-                    deckTarget.itemKeys.push(gen.key);
-                }
             }
-            if (deckTarget && removedSet.size)
+            if (loadoutTarget)
             {
-                deckTarget.itemKeys = deckTarget.itemKeys.filter((k) => !removedSet.has(k));
+                RunWithoutUndoPoint(() =>
+                {
+                    AddItemsToLoadout(loadoutTarget.id, res.created.map((gen) => gen.key));
+                    RemoveItemsFromLoadout(loadoutTarget.id, [...removedSet]);
+                });
             }
             syncAllViews();
             saveDraft({ autoName: false });
@@ -1739,10 +1748,6 @@ export function initStudioToolsModals(ctx)
             for (const entry of items.reverse())
             {
                 state.items.unshift(entry);
-                if (deck && !deck.itemKeys.includes(entry.key))
-                {
-                    deck.itemKeys.push(entry.key);
-                }
             }
             if (items.length)
             {
@@ -2071,7 +2076,6 @@ export function initStudioToolsModals(ctx)
             assignedClassId,
             isActiveDeckList: setActive,
             cardIds: fromFilter ? getFilteredCards().map((c) => c.id) : [],
-            itemKeys: [],
         }, existing);
         state.customDecks.push(deck);
         if (setActive)
@@ -2215,16 +2219,10 @@ export function initStudioToolsModals(ctx)
             {
                 deck.cardIds.push(state.selectedCardId);
             }
-            const addedItem = Boolean(state.selectedItemKey)
-                && !deck.itemKeys.includes(state.selectedItemKey);
-            if (addedItem)
-            {
-                deck.itemKeys.push(state.selectedItemKey);
-            }
             syncAllViews();
             renderDecksModal();
             saveDraft({ autoName: false });
-            toast(addedSelectedText(addedCard, addedItem, deck.name));
+            toast(addedSelectedText(addedCard, false, deck.name));
             return;
         }
         const expBtn = e.target.closest(DataSelector.exportDeck);
@@ -2236,11 +2234,10 @@ export function initStudioToolsModals(ctx)
                 return;
             }
             const cardSet = new Set(deck.cardIds);
-            const itemSet = new Set(deck.itemKeys);
             const bundle = buildStudioBundle({
                 name: deck.name,
                 cards: state.cards.filter((c) => cardSet.has(c.id)),
-                items: state.items.filter((i) => itemSet.has(i.key)),
+                items: [],
                 customClasses: deck.assignedClassId
                     ? state.customClasses.filter((c) => c.id === deck.assignedClassId)
                     : [],

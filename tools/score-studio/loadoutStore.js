@@ -59,10 +59,26 @@ function announce()
     }
 }
 
+let undoPointSuspended = false;
+
+/** Runs edits the caller already recorded an undo point for. */
+export function RunWithoutUndoPoint(edits)
+{
+    undoPointSuspended = true;
+    try
+    {
+        edits();
+    }
+    finally
+    {
+        undoPointSuspended = false;
+    }
+}
+
 // Every mutation goes through here so the page records one undo point before it changes.
 function change(mutate)
 {
-    if (beforeChange)
+    if (beforeChange && !undoPointSuspended)
     {
         beforeChange();
     }

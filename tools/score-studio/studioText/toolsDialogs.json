@@ -12,6 +12,7 @@
     "customGroup": "Custom decks",
     "classKind": "Class",
     "customKind": "Custom",
+    "loadoutGroup": "Loadouts",
     "activeTag": " ★ Active",
     "option": "{name} · {kind}{active}"
   },

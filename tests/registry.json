@@ -19315,8 +19315,6 @@
         "creating a custom deck from selected/template cards deduplicates, ignores missing IDs and preserves template membership": true,
         "deck panel reports missing references without confusing them with another deck or deleting them": true,
         "item deck rows group by kind and search item fields without leaking retained card membership": true,
-        "item add/remove changes only target deck item keys, retaining its cards and other decks": true,
-        "creating an item deck uses only existing selected items and copies no retained card selection": true,
         "copying a read-only subclass template preserves both its card and item memberships in a regular deck": true
       }
     },
