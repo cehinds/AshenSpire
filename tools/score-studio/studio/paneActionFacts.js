@@ -25,7 +25,6 @@ function addTarget(deck, cardId)
             ? StudioText(HELD_TIP_KEY, { name: deck.name })
             : undefined,
         cardCount: deck.cardIds.length,
-        itemCount: (deck.itemKeys || []).length,
         isActive: Boolean(deck.isActiveDeckList),
         readOnly: Boolean(deck.readOnly),
         assignedClassId: deck.assignedClassId || null,

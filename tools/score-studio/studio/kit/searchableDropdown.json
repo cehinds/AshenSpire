@@ -37,6 +37,14 @@
     "flagOff": "false",
     "scrollNearest": "nearest"
   },
+  "dom": {
+    "$note": "Pointer event names and the chip-overflow tooltip separator the code uses; not meant to be overridden.",
+    "events": {
+      "enter": "pointerenter",
+      "leave": "pointerleave"
+    },
+    "chipOverflowSeparator": "\n"
+  },
   "glyphs": {
     "caret": "▾",
     "remove": "×"

@@ -1,25 +1,16 @@
 // Reusable searchable dropdown kit: supports single or multi-select, Outlook-style hover
 // checkboxes, Select all, removable chips with overflow count, and a configurable hover tooltip.
 import defaultConfig from './searchableDropdown.json' with { type: 'json' };
+import { DomEvent, KeyName } from './dom.js';
 import { CreateHoverTooltip } from './hoverTooltip.js';
 
-const DomEvent = Object.freeze({
-    change: 'change',
-    click: 'click',
-    focus: 'focus',
-    input: 'input',
-    keydown: 'keydown',
-    pointerenter: 'pointerenter',
-    pointerleave: 'pointerleave',
-});
-const Key = Object.freeze({
-    down: 'ArrowDown',
-    up: 'ArrowUp',
-    enter: 'Enter',
-    escape: 'Escape',
-});
+const {
+    events: PointerEventName,
+    chipOverflowSeparator: CHIP_OVERFLOW_SEPARATOR,
+} = defaultConfig.dom;
 const NO_ACTIVE_INDEX = -1;
-const NEWLINE_JOIN = '\n';
+const NEXT_STEP = 1;
+const PREVIOUS_STEP = -1;
 
 function mergeConfig(overrides)
 {
@@ -88,12 +79,61 @@ function buildSelectAllRow(
     const checkedCount = enabledMatches.filter(item => selectedIds.has(item.id)).length;
     checkbox.checked = checkedCount === enabledMatches.length;
     checkbox.indeterminate = checkedCount > 0 && checkedCount < enabledMatches.length;
-    checkbox.addEventListener(DomEvent.change, () => onToggleAll(checkbox.checked));
+    checkbox.addEventListener(DomEvent.Change, () => onToggleAll(checkbox.checked));
     row.append(
         checkbox,
         makeNode(doc, tags.span, '', texts.selectAll || ''),
     );
     return row;
+}
+
+function markDisabled(option, config)
+{
+    const { aria, behavior } = config;
+    if (!behavior.allowDisabledHover)
+    {
+        option.disabled = true;
+        return;
+    }
+    option.setAttribute(aria.disabled, aria.flagOn);
+}
+
+function buildOptionName(
+    doc,
+    config,
+    item,
+    selected,
+)
+{
+    const { tags, input, behavior, classes } = config;
+    const nameWrap = makeNode(doc, tags.span, classes.optionName);
+    if (behavior.multiSelect)
+    {
+        const checkbox = doc.createElement(tags.input);
+        checkbox.type = input.checkboxType;
+        checkbox.className = classes.check;
+        checkbox.checked = selected;
+        checkbox.tabIndex = NO_ACTIVE_INDEX;
+        nameWrap.append(checkbox);
+    }
+    nameWrap.append(makeNode(doc, tags.span, '', item.label));
+    if (item.badge)
+    {
+        nameWrap.append(makeNode(doc, tags.span, classes.badge, item.badge));
+    }
+    return nameWrap;
+}
+
+function bindOption(
+    option,
+    item,
+    handlers,
+)
+{
+    option.addEventListener(PointerEventName.enter, () => handlers.onHover(item, option));
+    option.addEventListener(PointerEventName.leave, handlers.onLeave);
+    option.addEventListener(DomEvent.Focus, () => handlers.onHover(item, option));
+    option.addEventListener(DomEvent.Click, () => handlers.onPick(item));
 }
 
 function buildOptionNode(
@@ -104,56 +144,81 @@ function buildOptionNode(
     handlers,
 )
 {
-    const {
-        tags,
-        input,
-        aria,
-        behavior,
-        classes,
-    } = config;
+    const { tags, input, aria, classes } = config;
     const option = makeNode(doc, tags.button, classes.option);
     option.type = input.buttonType;
     option.setAttribute(aria.role, aria.optionRole);
     if (item.disabled)
     {
-        if (behavior.allowDisabledHover)
-        {
-            option.setAttribute(aria.disabled, aria.flagOn);
-        }
-        else
-        {
-            option.disabled = true;
-        }
+        markDisabled(option, config);
     }
     option.classList.toggle(classes.selected, stateFlags.selected);
     option.classList.toggle(classes.active, stateFlags.active);
-
-    const nameWrap = makeNode(doc, tags.span, classes.optionName);
-    if (behavior.multiSelect)
-    {
-        const checkbox = doc.createElement(tags.input);
-        checkbox.type = input.checkboxType;
-        checkbox.className = classes.check;
-        checkbox.checked = stateFlags.selected;
-        checkbox.tabIndex = NO_ACTIVE_INDEX;
-        nameWrap.append(checkbox);
-    }
-    nameWrap.append(makeNode(doc, tags.span, '', item.label));
-    if (item.badge)
-    {
-        nameWrap.append(makeNode(doc, tags.span, classes.badge, item.badge));
-    }
-    option.append(nameWrap);
+    option.append(buildOptionName(
+        doc,
+        config,
+        item,
+        stateFlags.selected,
+    ));
     if (item.meta)
     {
         option.append(makeNode(doc, tags.span, classes.optionMeta, item.meta));
     }
-
-    option.addEventListener(DomEvent.pointerenter, () => handlers.onHover(item, option));
-    option.addEventListener(DomEvent.pointerleave, handlers.onLeave);
-    option.addEventListener(DomEvent.focus, () => handlers.onHover(item, option));
-    option.addEventListener(DomEvent.click, () => handlers.onPick(item));
+    bindOption(option, item, handlers);
     return option;
+}
+
+function buildChip(
+    doc,
+    config,
+    texts,
+    item,
+    onRemove,
+)
+{
+    const {
+        tags,
+        input,
+        aria,
+        glyphs,
+        classes,
+    } = config;
+    const chip = makeNode(doc, tags.span, classes.chip);
+    const remove = makeNode(doc, tags.button, classes.chipRemove, glyphs.remove);
+    remove.type = input.buttonType;
+    const removeLabel = texts.formatRemove
+        ? texts.formatRemove(item.label)
+        : item.label;
+    remove.title = removeLabel;
+    remove.setAttribute(aria.label, removeLabel);
+    remove.addEventListener(DomEvent.Click, () => onRemove(item.id));
+    chip.append(
+        makeNode(doc, tags.span, '', item.label),
+        remove,
+    );
+    return chip;
+}
+
+function buildOverflowChip(
+    doc,
+    config,
+    texts,
+    hiddenItems,
+)
+{
+    const overflowLabel = texts.formatOverflow
+        ? texts.formatOverflow(hiddenItems.length)
+        : String(hiddenItems.length);
+    const overflow = makeNode(
+        doc,
+        config.tags.span,
+        config.classes.overflow,
+        overflowLabel,
+    );
+    overflow.title = hiddenItems
+        .map(entry => entry.label)
+        .join(CHIP_OVERFLOW_SEPARATOR);
+    return overflow;
 }
 
 function renderChipTray(
@@ -165,14 +230,7 @@ function renderChipTray(
     onRemove,
 )
 {
-    const {
-        tags,
-        input,
-        aria,
-        glyphs,
-        behavior,
-        classes,
-    } = config;
+    const { behavior } = config;
     chipsNode.replaceChildren();
     chipsNode.hidden = !behavior.showChips || pickedItems.length === 0;
     if (chipsNode.hidden)
@@ -182,172 +240,215 @@ function renderChipTray(
     const visible = pickedItems.slice(0, behavior.maxVisibleChips);
     for (const item of visible)
     {
-        const chip = makeNode(doc, tags.span, classes.chip);
-        const remove = makeNode(doc, tags.button, classes.chipRemove, glyphs.remove);
-        remove.type = input.buttonType;
-        const removeLabel = texts.formatRemove
-            ? texts.formatRemove(item.label)
-            : item.label;
-        remove.title = removeLabel;
-        remove.setAttribute(aria.label, removeLabel);
-        remove.addEventListener(DomEvent.click, () => onRemove(item.id));
-        chip.append(
-            makeNode(doc, tags.span, '', item.label),
-            remove,
-        );
-        chipsNode.append(chip);
+        chipsNode.append(buildChip(
+            doc,
+            config,
+            texts,
+            item,
+            onRemove,
+        ));
     }
-    const extraCount = pickedItems.length - visible.length;
-    if (extraCount > 0)
+    const hiddenItems = pickedItems.slice(behavior.maxVisibleChips);
+    if (hiddenItems.length > 0)
     {
-        const overflowLabel = texts.formatOverflow
-            ? texts.formatOverflow(extraCount)
-            : String(extraCount);
-        const overflow = makeNode(doc, tags.span, classes.overflow, overflowLabel);
-        overflow.title = pickedItems
-            .slice(behavior.maxVisibleChips)
-            .map(entry => entry.label)
-            .join(NEWLINE_JOIN);
-        chipsNode.append(overflow);
+        chipsNode.append(buildOverflowChip(
+            doc,
+            config,
+            texts,
+            hiddenItems,
+        ));
     }
 }
 
-/** Creates a configurable searchable dropdown (single or multi-select) with optional chips & tooltip. */
-export function CreateSearchableDropdown({
-    doc,
-    items,
-    texts = {},
-    config: overrides = {},
-    initialIds = [],
-    onSelectionChange = () => undefined,
-})
+function enabledIndicesOf(matches)
 {
-    const config = mergeConfig(overrides);
-    const {
-        tags,
-        input: inputConfig,
-        aria,
-        glyphs,
-        behavior,
-        classes,
-    } = config;
-    const selectedIds = new Set(initialIds);
-    let open = false;
-    let filtering = false;
-    let activeIndex = NO_ACTIVE_INDEX;
+    return matches
+        .map((item, index) => (
+            item.disabled
+                ? NO_ACTIVE_INDEX
+                : index
+        ))
+        .filter(index => index >= 0);
+}
 
-    const picker = makeNode(doc, tags.block, classes.picker);
-    const combo = makeNode(doc, tags.block, classes.combo);
-    const searchInput = makeNode(doc, tags.input, classes.search);
-    searchInput.type = inputConfig.searchType;
-    searchInput.placeholder = texts.searchPlaceholder || '';
-    searchInput.autocomplete = inputConfig.autocompleteOff;
-
-    const caret = makeNode(doc, tags.button, classes.caret, glyphs.caret);
-    caret.type = inputConfig.buttonType;
-    caret.setAttribute(aria.expanded, aria.flagOff);
-
-    const list = makeNode(doc, tags.block, classes.list);
-    list.setAttribute(aria.role, aria.listboxRole);
-    list.hidden = true;
-
-    const chips = makeNode(doc, tags.block, classes.chips);
-    chips.hidden = true;
-
-    const tooltip = CreateHoverTooltip({
-        doc,
-        config: config.tooltip,
-        boundaryElement: list,
-    });
-
-    function filteredItems()
+// Steps through the enabled rows, wrapping at both ends; a first step lands on an end row.
+function nextActiveIndex(
+    enabledIndices,
+    activeIndex,
+    step,
+)
+{
+    const count = enabledIndices.length;
+    const currentPos = enabledIndices.indexOf(activeIndex);
+    if (currentPos < 0)
     {
-        const query = filtering
-            ? searchInput.value.trim().toLowerCase()
+        return step > 0
+            ? enabledIndices[0]
+            : enabledIndices[count - 1];
+    }
+    return enabledIndices[(currentPos + step + count) % count];
+}
+
+class SearchableDropdown
+{
+    constructor({
+        doc,
+        items,
+        texts,
+        config,
+        initialIds,
+        onSelectionChange,
+    })
+    {
+        this.doc = doc;
+        this.items = items;
+        this.texts = texts;
+        this.config = mergeConfig(config);
+        this.onSelectionChange = onSelectionChange;
+        this.selectedIds = new Set(initialIds);
+        this.open = false;
+        this.filtering = false;
+        this.activeIndex = NO_ACTIVE_INDEX;
+        this.buildNodes();
+        this.optionHandlers = {
+            onHover: (item, option) => this.tooltip.schedule(tooltipContentFor(item), option),
+            onLeave: this.tooltip.hide,
+            onPick: item => this.pickItem(item),
+        };
+        this.bindEvents();
+    }
+
+    buildNodes()
+    {
+        const { doc, config } = this;
+        const {
+            tags,
+            input,
+            aria,
+            glyphs,
+            classes,
+        } = config;
+        this.picker = makeNode(doc, tags.block, classes.picker);
+        this.combo = makeNode(doc, tags.block, classes.combo);
+        this.searchInput = makeNode(doc, tags.input, classes.search);
+        this.searchInput.type = input.searchType;
+        this.searchInput.placeholder = this.texts.searchPlaceholder || '';
+        this.searchInput.autocomplete = input.autocompleteOff;
+        this.caret = makeNode(doc, tags.button, classes.caret, glyphs.caret);
+        this.caret.type = input.buttonType;
+        this.caret.setAttribute(aria.expanded, aria.flagOff);
+        this.list = makeNode(doc, tags.block, classes.list);
+        this.list.setAttribute(aria.role, aria.listboxRole);
+        this.list.hidden = true;
+        this.chips = makeNode(doc, tags.block, classes.chips);
+        this.chips.hidden = true;
+        this.tooltip = CreateHoverTooltip({
+            doc,
+            config: config.tooltip,
+            boundaryElement: this.list,
+        });
+        this.combo.append(this.searchInput, this.caret);
+        this.picker.append(
+            this.combo,
+            this.list,
+            this.tooltip.node,
+        );
+    }
+
+    filteredItems()
+    {
+        const query = this.filtering
+            ? this.searchInput.value.trim().toLowerCase()
             : '';
         if (!query)
         {
-            return items;
+            return this.items;
         }
-        return items.filter(item => item.label.toLowerCase().includes(query));
+        return this.items.filter(item => item.label.toLowerCase().includes(query));
     }
 
-    function selectedItems()
+    selectedItems()
     {
-        return items.filter(item => selectedIds.has(item.id));
+        return this.items.filter(item => this.selectedIds.has(item.id));
     }
 
-    function hasSelectAllHeader(enabledMatches)
+    hasSelectAllHeader(enabledMatches)
     {
+        const { behavior } = this.config;
         return behavior.multiSelect && behavior.showSelectAll && enabledMatches.length > 0;
     }
 
-    function headerOffset(enabledMatches)
+    headerOffset(enabledMatches)
     {
-        return hasSelectAllHeader(enabledMatches)
+        return this.hasSelectAllHeader(enabledMatches)
             ? 1
             : 0;
     }
 
-    function notify()
+    notify()
     {
         renderChipTray(
-            doc,
-            config,
-            texts,
-            chips,
-            selectedItems(),
-            removeItem,
+            this.doc,
+            this.config,
+            this.texts,
+            this.chips,
+            this.selectedItems(),
+            itemId => this.removeItem(itemId),
         );
-        if (open)
+        if (this.open)
         {
-            renderList();
+            this.renderList();
         }
-        onSelectionChange([...selectedIds]);
+        this.onSelectionChange([...this.selectedIds]);
     }
 
-    function removeItem(itemId)
+    removeItem(itemId)
     {
-        selectedIds.delete(itemId);
-        notify();
+        this.selectedIds.delete(itemId);
+        this.notify();
     }
 
-    function pickItem(item)
+    toggleItem(itemId)
+    {
+        if (this.selectedIds.has(itemId))
+        {
+            this.selectedIds.delete(itemId);
+            return;
+        }
+        this.selectedIds.add(itemId);
+    }
+
+    pickItem(item)
     {
         if (item.disabled)
         {
             return;
         }
+        const { behavior } = this.config;
         if (behavior.multiSelect)
         {
-            if (selectedIds.has(item.id))
-            {
-                selectedIds.delete(item.id);
-            }
-            else
-            {
-                selectedIds.add(item.id);
-            }
+            this.toggleItem(item.id);
         }
         else
         {
-            selectedIds.clear();
-            selectedIds.add(item.id);
-            filtering = false;
-            searchInput.value = item.label;
+            this.selectedIds.clear();
+            this.selectedIds.add(item.id);
+            this.filtering = false;
+            this.searchInput.value = item.label;
         }
         if (behavior.closeOnSelect && !behavior.multiSelect)
         {
-            setOpen(false);
+            this.setOpen(false);
         }
-        notify();
+        this.notify();
     }
 
-    function setOpen(next)
+    setOpen(next)
     {
-        open = next;
-        list.hidden = !next;
-        caret.setAttribute(
+        const { aria } = this.config;
+        this.open = next;
+        this.list.hidden = !next;
+        this.caret.setAttribute(
             aria.expanded,
             next
                 ? aria.flagOn
@@ -355,210 +456,252 @@ export function CreateSearchableDropdown({
         );
         if (next)
         {
-            renderList();
-        }
-        else
-        {
-            tooltip.hide();
-        }
-    }
-
-    function renderList()
-    {
-        const matches = filteredItems();
-        const enabledMatches = matches.filter(item => !item.disabled);
-        list.classList.toggle(classes.hasSelection, selectedIds.size > 0);
-        list.replaceChildren();
-        if (!matches.length)
-        {
-            list.append(makeNode(doc, tags.block, classes.empty, texts.emptyText || ''));
-            activeIndex = NO_ACTIVE_INDEX;
-            tooltip.hide();
+            this.renderList();
             return;
         }
-        if (hasSelectAllHeader(enabledMatches))
-        {
-            const selectAllRow = buildSelectAllRow(
-                doc,
-                config,
-                texts,
-                enabledMatches,
-                selectedIds,
-                checked =>
-                {
-                    for (const entry of enabledMatches)
-                    {
-                        if (checked)
-                        {
-                            selectedIds.add(entry.id);
-                        }
-                        else
-                        {
-                            selectedIds.delete(entry.id);
-                        }
-                    }
-                    notify();
-                },
-            );
-            list.append(selectAllRow);
-        }
-        if (activeIndex >= matches.length)
-        {
-            activeIndex = NO_ACTIVE_INDEX;
-        }
-        const handlers = {
-            onHover: (item, option) => tooltip.schedule(tooltipContentFor(item), option),
-            onLeave: tooltip.hide,
-            onPick: pickItem,
-        };
-        matches.forEach((item, index) =>
-        {
-            const option = buildOptionNode(
-                doc,
-                config,
-                item,
-                {
-                    selected: selectedIds.has(item.id),
-                    active: index === activeIndex,
-                },
-                handlers,
-            );
-            list.append(option);
-        });
-        if (activeIndex >= 0 && matches[activeIndex])
-        {
-            const activeNode = list.children[activeIndex + headerOffset(enabledMatches)];
-            tooltip.show(tooltipContentFor(matches[activeIndex]), activeNode);
-        }
-        else
-        {
-            tooltip.hide();
-        }
+        this.tooltip.hide();
     }
 
-    function moveActive(step)
+    toggleAll(enabledMatches, checked)
     {
-        const matches = filteredItems();
+        for (const entry of enabledMatches)
+        {
+            if (checked)
+            {
+                this.selectedIds.add(entry.id);
+            }
+            else
+            {
+                this.selectedIds.delete(entry.id);
+            }
+        }
+        this.notify();
+    }
+
+    buildSelectAll(enabledMatches)
+    {
+        return buildSelectAllRow(
+            this.doc,
+            this.config,
+            this.texts,
+            enabledMatches,
+            this.selectedIds,
+            checked => this.toggleAll(enabledMatches, checked),
+        );
+    }
+
+    renderEmpty()
+    {
+        const { tags, classes } = this.config;
+        this.list.append(makeNode(
+            this.doc,
+            tags.block,
+            classes.empty,
+            this.texts.emptyText || '',
+        ));
+        this.activeIndex = NO_ACTIVE_INDEX;
+        this.tooltip.hide();
+    }
+
+    appendOptions(matches)
+    {
+        matches.forEach((item, index) =>
+        {
+            this.list.append(buildOptionNode(
+                this.doc,
+                this.config,
+                item,
+                {
+                    selected: this.selectedIds.has(item.id),
+                    active: index === this.activeIndex,
+                },
+                this.optionHandlers,
+            ));
+        });
+    }
+
+    syncTooltip(matches, enabledMatches)
+    {
+        if (this.activeIndex < 0 || !matches[this.activeIndex])
+        {
+            this.tooltip.hide();
+            return;
+        }
+        const activeNode = this.list.children[
+            this.activeIndex + this.headerOffset(enabledMatches)
+        ];
+        this.tooltip.show(tooltipContentFor(matches[this.activeIndex]), activeNode);
+    }
+
+    renderList()
+    {
+        const matches = this.filteredItems();
         const enabledMatches = matches.filter(item => !item.disabled);
-        const enabledIndices = matches
-            .map((item, index) => (item.disabled ? NO_ACTIVE_INDEX : index))
-            .filter(index => index >= 0);
+        this.list.classList.toggle(this.config.classes.hasSelection, this.selectedIds.size > 0);
+        this.list.replaceChildren();
+        if (!matches.length)
+        {
+            this.renderEmpty();
+            return;
+        }
+        if (this.hasSelectAllHeader(enabledMatches))
+        {
+            this.list.append(this.buildSelectAll(enabledMatches));
+        }
+        if (this.activeIndex >= matches.length)
+        {
+            this.activeIndex = NO_ACTIVE_INDEX;
+        }
+        this.appendOptions(matches);
+        this.syncTooltip(matches, enabledMatches);
+    }
+
+    moveActive(step)
+    {
+        const matches = this.filteredItems();
+        const enabledIndices = enabledIndicesOf(matches);
         if (!enabledIndices.length)
         {
             return;
         }
-        const currentPos = enabledIndices.indexOf(activeIndex);
-        const wrappedPos = (currentPos + step + enabledIndices.length) % enabledIndices.length;
-        const fallbackPos = step > 0
-            ? 0
-            : enabledIndices.length - 1;
-        const nextPos = currentPos < 0
-            ? fallbackPos
-            : wrappedPos;
-        activeIndex = enabledIndices[nextPos];
-        renderList();
-        const targetNode = list.children[activeIndex + headerOffset(enabledMatches)];
-        targetNode?.scrollIntoView({ block: aria.scrollNearest });
+        const enabledMatches = matches.filter(item => !item.disabled);
+        this.activeIndex = nextActiveIndex(enabledIndices, this.activeIndex, step);
+        this.renderList();
+        const targetNode = this.list.children[
+            this.activeIndex + this.headerOffset(enabledMatches)
+        ];
+        targetNode?.scrollIntoView({ block: this.config.aria.scrollNearest });
     }
 
-    function handleKeydown(event)
+    stepWithArrow(event, step)
     {
-        if (event.key === Key.down)
+        event.preventDefault();
+        if (!this.open)
+        {
+            this.setOpen(true);
+        }
+        this.moveActive(step);
+    }
+
+    pickCandidate(event)
+    {
+        const matches = this.filteredItems();
+        const candidate = this.activeIndex >= 0
+            ? matches[this.activeIndex]
+            : matches.find(item => !item.disabled);
+        if (candidate && !candidate.disabled)
         {
             event.preventDefault();
-            if (!open)
-            {
-                setOpen(true);
-            }
-            moveActive(1);
-            return;
+            this.pickItem(candidate);
         }
-        if (event.key === Key.up)
+    }
+
+    handleKeydown(event)
+    {
+        if (event.key === KeyName.ArrowDown)
         {
-            event.preventDefault();
-            if (!open)
-            {
-                setOpen(true);
-            }
-            moveActive(-1);
+            this.stepWithArrow(event, NEXT_STEP);
             return;
         }
-        if (event.key === Key.enter && open)
+        if (event.key === KeyName.ArrowUp)
         {
-            const matches = filteredItems();
-            const candidate = activeIndex >= 0
-                ? matches[activeIndex]
-                : matches.find(item => !item.disabled);
-            if (candidate && !candidate.disabled)
-            {
-                event.preventDefault();
-                pickItem(candidate);
-            }
+            this.stepWithArrow(event, PREVIOUS_STEP);
             return;
         }
-        if (event.key === Key.escape && open)
+        if (event.key === KeyName.Enter && this.open)
+        {
+            this.pickCandidate(event);
+            return;
+        }
+        if (event.key === KeyName.Escape && this.open)
         {
             event.preventDefault();
             event.stopPropagation();
-            setOpen(false);
+            this.setOpen(false);
         }
     }
 
-    searchInput.addEventListener(DomEvent.focus, () =>
+    handleFocus()
     {
-        filtering = false;
-        setOpen(true);
-        if (!behavior.multiSelect)
+        this.filtering = false;
+        this.setOpen(true);
+        if (!this.config.behavior.multiSelect)
         {
-            searchInput.select();
+            this.searchInput.select();
         }
-    });
-    searchInput.addEventListener(DomEvent.click, () =>
-    {
-        if (!open)
-        {
-            filtering = false;
-            setOpen(true);
-        }
-    });
-    searchInput.addEventListener(DomEvent.input, () =>
-    {
-        filtering = true;
-        activeIndex = NO_ACTIVE_INDEX;
-        setOpen(true);
-    });
-    searchInput.addEventListener(DomEvent.keydown, handleKeydown);
-    caret.addEventListener(DomEvent.click, () =>
-    {
-        if (open)
-        {
-            setOpen(false);
-        }
-        else
-        {
-            filtering = false;
-            setOpen(true);
-            searchInput.focus();
-        }
-    });
+    }
 
-    combo.append(searchInput, caret);
-    picker.append(
-        combo,
-        list,
-        tooltip.node,
-    );
-    return {
-        node: picker,
-        chips,
-        input: searchInput,
-        getValues: () => [...selectedIds],
-        closeIfOutside: target =>
+    handleSearchClick()
+    {
+        if (this.open)
         {
-            if (open && !picker.contains(target))
-            {
-                setOpen(false);
-            }
-        },
+            return;
+        }
+        this.filtering = false;
+        this.setOpen(true);
+    }
+
+    handleInput()
+    {
+        this.filtering = true;
+        this.activeIndex = NO_ACTIVE_INDEX;
+        this.setOpen(true);
+    }
+
+    handleCaretClick()
+    {
+        if (this.open)
+        {
+            this.setOpen(false);
+            return;
+        }
+        this.filtering = false;
+        this.setOpen(true);
+        this.searchInput.focus();
+    }
+
+    bindEvents()
+    {
+        const { searchInput, caret } = this;
+        searchInput.addEventListener(DomEvent.Focus, () => this.handleFocus());
+        searchInput.addEventListener(DomEvent.Click, () => this.handleSearchClick());
+        searchInput.addEventListener(DomEvent.Input, () => this.handleInput());
+        searchInput.addEventListener(DomEvent.KeyDown, event => this.handleKeydown(event));
+        caret.addEventListener(DomEvent.Click, () => this.handleCaretClick());
+    }
+
+    closeIfOutside(target)
+    {
+        if (this.open && !this.picker.contains(target))
+        {
+            this.setOpen(false);
+        }
+    }
+}
+
+/** Creates a configurable searchable dropdown (single or multi-select) with chips and tooltip. */
+export function CreateSearchableDropdown({
+    doc,
+    items,
+    texts = {},
+    config = {},
+    initialIds = [],
+    onSelectionChange = () => undefined,
+})
+{
+    const dropdown = new SearchableDropdown({
+        doc,
+        items,
+        texts,
+        config,
+        initialIds,
+        onSelectionChange,
+    });
+    return {
+        node: dropdown.picker,
+        chips: dropdown.chips,
+        input: dropdown.searchInput,
+        getValues: () => [...dropdown.selectedIds],
+        closeIfOutside: target => dropdown.closeIfOutside(target),
     };
 }

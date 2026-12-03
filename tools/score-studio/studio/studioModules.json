@@ -59,7 +59,7 @@
       "id": "toast",
       "path": "./toast.js",
       "enabled": true,
-      "$note": "The status toast (Toast). No listeners."
+      "$note": "The toast stack from toast.json: Toast(message, options) with tone, inline action, close button, pause on hover and a visible cap, and ClearToasts. No listeners until a toast shows."
     },
     {
       "id": "menus",

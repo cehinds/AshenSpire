@@ -19031,6 +19031,22 @@
         "a key with no uiStrings row keeps its studioText word, and so does an unknown source": true
       }
     },
+    "tests/score-studio-toast.test.mjs": {
+      "category": "tooling",
+      "$note": "The Score Studio toast stack: plain and action toasts, tones, pause on hover, the visible cap.",
+      "on": true,
+      "tests": {
+        "a plain toast shows its text, then hides itself": true,
+        "the stack is a polite status region and an error toast is an alert": true,
+        "an action toast calls onAction and then closes": true,
+        "the close button dismisses a toast": true,
+        "hovering a toast pauses its timer and leaving resumes it": true,
+        "focus inside a toast also pauses its timer": true,
+        "a custom duration sets the time and zero keeps the toast until closed": true,
+        "maxVisible caps the stack and the newest toast is on top": true,
+        "the stack sits at its configured corner and spacing": true
+      }
+    },
     "tests/score-studio-ui-text.test.mjs": {
       "category": "tooling",
       "$note": "Score Studio's own words live in tools/score-studio/studioText/*.json.",

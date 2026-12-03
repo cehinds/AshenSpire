@@ -93,8 +93,6 @@
       "saveToDeckCancel": "Cancel",
       "deckCardOne": "1 card",
       "deckCardMany": "{count} cards",
-      "deckItemOne": "1 item",
-      "deckItemMany": "{count} items",
       "deckActiveBadge": "Active",
       "deckActive": "Active deck",
       "deckBuiltIn": "Built-in",
