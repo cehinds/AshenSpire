@@ -1,3 +1,4 @@
+// The local deploy manifest's pure updates and the server manifest built from it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {

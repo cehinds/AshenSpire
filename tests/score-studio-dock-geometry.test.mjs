@@ -1,3 +1,4 @@
+// The dock kit's pure parts: drop zones, ghosts, size clamps, splitters and saved layouts.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

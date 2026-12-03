@@ -10304,7 +10304,21 @@
         "promoting only a deck leaves the loadouts file alone": true,
         "promoting an unknown list id throws": true,
         "the local manifest is written, read and cleared": true,
-        "git helpers refuse branch names outside the configured pattern": true
+        "git helpers refuse branch names outside the configured pattern": true,
+        "a deck with repeated cards stores each id once with its copies": true
+      }
+    },
+    "tests/deployed-run-state.test.mjs": {
+      "category": "general",
+      "$note": "createRunState honours a deployed starting deck in legacy and Core mode.",
+      "on": true,
+      "tests": {
+        "${mode}: valid Studio ids make exactly that deck": true,
+        "${mode}: a restamp lends the deployed deck no gear cards": true,
+        "${mode}: deployed cards get the opening rank and the same stamps": true,
+        "${mode}: unknown ids are dropped, not thrown": true,
+        "${mode}: an all-invalid list falls back to the stock deck": true,
+        "${mode}: an empty stock deployment leaves the deck unchanged": true
       }
     },
     "tests/deployed-starting-deck.test.mjs": {
@@ -18736,6 +18750,20 @@
         "the New deck dialog path makes a copy, and a missing source shows a notice": true
       }
     },
+    "tests/score-studio-deck-item-migration.test.mjs": {
+      "category": "tooling",
+      "$note": "Old decks (with item keys) become loadouts at every Studio entry point, through one migration.",
+      "on": true,
+      "tests": {
+        "the migration makes one loadout per deck with items and strips itemKeys": true,
+        "the migration is idempotent: a loadout with the id already is kept": true,
+        "draft restore, saved decks file and bundle import share the store migration": true,
+        "a deck file import keeps its item keys for the migration": true,
+        "every entry point runs the shared migration": true,
+        "a deck without an id is skipped, not thrown on": true,
+        "every grid render tells the toolbar to recount, and the toolbar listens": true
+      }
+    },
     "tests/score-studio-deck-pane.test.mjs": {
       "category": "tooling",
       "$note": "The Decks pane tiles, menu actions, ordering, selection edits and rules.",
@@ -18789,7 +18817,7 @@
     },
     "tests/score-studio-deploy-client.test.mjs": {
       "category": "tooling",
-      "$note": "The Studio's client for the local deploy and git routes: routes from the config, JSON bodies, and unavailable answers instead of throws.",
+      "$note": "The Studio's deploy and git route client: config routes, JSON bodies, no throws when offline.",
       "on": true,
       "tests": {
         "GET local-deploy reads the route from the config and answers its data": true,
@@ -18997,7 +19025,7 @@
     },
     "tests/score-studio-dock-geometry.test.mjs": {
       "category": "tooling",
-      "$note": "The dock kit's pure parts: drop-zone hit test, ghost rectangles, size clamping, splitter sizes and stored-layout parsing.",
+      "$note": "The dock kit's pure parts: drop zones, ghosts, size clamps, splitters and saved layouts.",
       "on": true,
       "tests": {
         "the pointer picks the zone its position names, in the configured order": true,
@@ -19122,7 +19150,9 @@
         "class and kind narrow the rows and each counts once": true,
         "a row without a class counts as classless": true,
         "the class picker lists All classes, each class and Classless": true,
+        "the class picker follows the configured order, custom classes after in registry order": true,
         "name and class sort a copy; custom keeps the saved order and appends the rest": true,
+        "a reorder while filtered keeps the hidden ids where they were": true,
         "moving puts the ids before the target, or last, and keeps their displayed order": true
       }
     },
@@ -19162,6 +19192,16 @@
         "the unsubscribe function stops the callback": true,
         "the shipped document round-trips and a missing file leaves an empty list": true,
         "changed compares against the loaded shipped list, not timestamps": true
+      }
+    },
+    "tests/score-studio-loadouts-save.test.mjs": {
+      "category": "tooling",
+      "$note": "The Studio loadouts file: a Save writes the deploy loadouts file in its own shape, and an edit",
+      "on": true,
+      "tests": {
+        "loadouts save: the file lives at the deploy config path in its own shape": true,
+        "loadouts save: an edit round-trips through the save path": true,
+        "loadouts save refuses ${refused.label}": true
       }
     },
     "tests/score-studio-naming-pools.test.mjs": {
@@ -19345,7 +19385,11 @@
         "studio save: the weights file applies on load, but not under a draft": true,
         "studio save: Use the saved file puts the saved weights and settings into the draft": true,
         "studio save: the saved weights file gives its settings to a draft made before them": true,
-        "studio save: after a Save the loaded weights file is the one just written": true
+        "studio save: after a Save the loaded weights file is the one just written": true,
+        "loadouts: a failed shipped fetch leaves the store not loaded; a 404 is an empty file": true,
+        "loadouts: a Save leaves the loadouts file out until the shipped file was read": true,
+        "loadouts: the saved file applies unless the draft carries a loadouts list": true,
+        "loadouts: while they are not loaded, decks stay unwritten too, so no items are lost": true
       }
     },
     "tests/score-studio-selection.test.mjs": {
@@ -19416,7 +19460,7 @@
       "$note": "The Studio's own Save: fixed files, schema, revision and all-or-nothing writes.",
       "on": true,
       "tests": {
-        "studio save: cards go to the game card file; the rest sit in content/source/studio/": true,
+        "studio save: cards go to the game card file; the rest sit in content/source/studio/ or the loadouts deploy file": true,
         "studio save: a first save merges the card into the game card file, rebuilds,  + …": true,
         "studio save: a save with no data change keeps every byte, savedAt included": true,
         "studio save: a stale revision is refused with 409 and the files keep their bytes": true,
@@ -19452,7 +19496,8 @@
         "Delete is the last entry, marked dangerous, and separators keep the JSON places": true,
         "an unknown kind falls back to the default kind": true,
         "handlers run by name, an action without one does nothing and a hook can be set": true,
-        "a decorated tile gets one checkbox and one button and follows the selection": true
+        "a decorated tile gets one checkbox and one button and follows the selection": true,
+        "a marked pane row is a draggable drop target with no checkbox or menu button": true
       }
     },
     "tests/score-studio-toast.test.mjs": {

@@ -1,3 +1,4 @@
+// The Studio's deploy and git route client: config routes, JSON bodies, no throws when offline.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
