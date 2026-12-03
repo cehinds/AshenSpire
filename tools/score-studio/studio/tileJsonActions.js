@@ -20,7 +20,8 @@ const {
     text,
 } = handlerConfig;
 
-function bundleOf(kind, id)
+/** A deck or loadout as a Studio bundle, the shape File > Import reads back. */
+export function ListBundle(kind, id)
 {
     const record = recordOf(kind, id);
     if (kind === kinds.deck)
@@ -32,11 +33,10 @@ function bundleOf(kind, id)
             customDecks: [record],
         });
     }
-    return {
-        schema: handlerConfig.file.loadoutSchema,
+    return buildStudioBundle({
         name: record.name,
         loadouts: [record],
-    };
+    });
 }
 
 export function copyJsonAction({ kind, id })
@@ -49,7 +49,7 @@ export function copyJsonAction({ kind, id })
     }
     const data = kind === kinds.item
         ? recordOf(kind, id)
-        : bundleOf(kind, id);
+        : ListBundle(kind, id);
     const json = JSON.stringify(
         data,
         null,
@@ -73,6 +73,6 @@ export function exportJsonAction({ kind, id })
             name: nameOf(kind, id),
             items: [recordOf(kind, id)],
         }
-        : bundleOf(kind, id);
+        : ListBundle(kind, id);
     downloadJsonFile(jsonFileName(id), data);
 }

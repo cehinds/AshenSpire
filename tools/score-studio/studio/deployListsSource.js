@@ -10,6 +10,7 @@ import { SaveStudioFiles } from './menuBuilder.js';
 import { DuplicateDeck } from '../deckActions.js';
 import { CopiesOf } from '../deckCopies.js';
 import { downloadJsonFile } from '../studioToolsModal.js';
+import { ListBundle } from './tileJsonActions.js';
 import {
     CreateLoadout,
     GetLoadout,
@@ -177,20 +178,12 @@ export function CloneDeployList(kind, id, name)
     return deckList(copied.deck);
 }
 
-/** Downloads one list as a JSON file. */
+/** Downloads one list as a Studio bundle, so File > Import can read it back with its copies. */
 export function ExportDeployList(list)
 {
     downloadJsonFile(
         `${list.id}${sourceConfig.exportSuffix}`,
-        {
-            schema: sourceConfig.exportSchema,
-            kind: list.kind,
-            id: list.id,
-            name: list.name,
-            assignedClassId: list.assignedClassId,
-            [Kinds[list.kind].entriesField]: list.entries,
-            deployMode: list.deployMode,
-        },
+        ListBundle(list.kind, list.id),
     );
 }
 

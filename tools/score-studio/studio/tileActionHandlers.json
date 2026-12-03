@@ -40,8 +40,7 @@
   },
   "file": {
     "extension": ".json",
-    "indent": 2,
-    "loadoutSchema": "ashenspire.studio.loadouts.v1"
+    "indent": 2
   },
   "pathJoiner": ".",
   "nameJoiner": ", ",
