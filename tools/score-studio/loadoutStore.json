@@ -1,0 +1,12 @@
+{
+  "$note": "loadoutStore.js: the loadout record shape, its id rules and the shipped file the Studio loads loadouts from.",
+  "schema": "ashenspire.studio.loadouts.v1",
+  "fileName": "Score Studio Loadouts",
+  "shippedPath": "/content/source/studioLoadouts.json",
+  "kind": "loadout",
+  "deployMode": "replaceStarting",
+  "idPrefix": "loadout_",
+  "idFallbackSlug": "loadout",
+  "firstDuplicateSuffix": 2,
+  "defaultNameKey": "toolsDialogs.loadouts.defaultName"
+}

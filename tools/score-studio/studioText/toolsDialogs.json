@@ -25,6 +25,10 @@
     "notObject": "Imported JSON must be an object or array.",
     "nothingToImport": "JSON contains no cards, items, customClasses, or customDecks."
   },
+  "loadouts": {
+    "$note": "loadoutStore.js: the name a loadout gets when none is given.",
+    "defaultName": "New loadout"
+  },
   "studioSave": {
     "$note": "studioSave.js: the File > Save pill words and titles, the draft-or-saved choice and Save failures.",
     "pillDraft": "Draft",
