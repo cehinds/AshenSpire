@@ -3,6 +3,7 @@
 import manifestConfig from './deployManifest.json' with { type: 'json' };
 import {
     DeleteLocalDeploy,
+    LoadDeployConfig,
     PostLocalDeploy,
     PostPromote,
 } from './deployClient.js';
@@ -60,6 +61,22 @@ function retryOffer(run)
     };
 }
 
+// Some kinds reach the local build before the game reads them.
+// Say so, rather than imply that play changed.
+async function noteKindsNotInGame(manifest)
+{
+    const config = await LoadDeployConfig();
+    const kinds = config?.kinds ?? [];
+    const deployedKinds = new Set(manifest.lists.map(list => list.kind));
+    const unused = kinds.some(kind =>
+        deployedKinds.has(kind.id) && kind.appliesInGame === false
+    );
+    if (unused)
+    {
+        NotifyInfo(DeployText(ToastWords.notInGame));
+    }
+}
+
 /** Writes the local deploy to the server, then reloads Play so it reads the overlay. */
 export async function DeployAndPlay()
 {
@@ -88,6 +105,7 @@ export async function DeployAndPlay()
             run: () => SwitchToPlay(false),
         },
     );
+    await noteKindsNotInGame(manifest);
 }
 
 /** Takes the local deploy off the server and out of this browser's manifest. */
