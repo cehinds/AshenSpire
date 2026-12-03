@@ -101,17 +101,33 @@ function localDeployStatus(root)
     };
 }
 
+function buildLocalDeploy(context)
+{
+    return context.runBuild(context.root, `${BUILD_TOOL} ${config.localDeployFlag}`);
+}
+
+// A failed build must not leave the new manifest behind, so the old state comes back.
+async function restoreLocalDeploy(context, previous)
+{
+    if (previous === null)
+    {
+        ClearLocalDeploy(context.root, config);
+        return;
+    }
+    WriteLocalDeploy(context.root, previous, config);
+    await buildLocalDeploy(context);
+}
+
 async function postLocalDeploy(req, res, context)
 {
     const manifest = await readJsonBody(req);
     ValidateManifest(manifest, config);
+    const previous = ReadLocalDeploy(context.root, config);
     WriteLocalDeploy(context.root, manifest, config);
-    const buildError = await context.runBuild(
-        context.root,
-        `${BUILD_TOOL} ${config.localDeployFlag}`,
-    );
+    const buildError = await buildLocalDeploy(context);
     if (buildError)
     {
+        await restoreLocalDeploy(context, previous);
         reply(res, HTTP_BAD_REQUEST, { ok: false, error: buildError });
         return;
     }
