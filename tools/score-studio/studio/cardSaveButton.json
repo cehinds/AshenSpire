@@ -44,12 +44,11 @@
           "shortcut": "Ctrl+Shift+S"
         },
         {
-          "headingKey": "editorDock.cardSave.menu.toDeck"
-        },
-        {
-          "source": "decksToAdd",
+          "id": "saveToDeck",
+          "labelKey": "editorDock.cardSave.menu.toDeck",
+          "hintKey": "editorDock.cardSave.menu.noDeck",
           "action": "saveToDeck",
-          "emptyKey": "editorDock.cardSave.menu.noDeck"
+          "enabledFact": "canAddToDeck"
         },
         {
           "separator": true

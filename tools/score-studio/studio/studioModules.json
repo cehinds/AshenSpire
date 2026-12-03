@@ -32,6 +32,18 @@
       "$note": "Turns the context-menu registry JSON into menu items and finds the target under a press. Pure, no listeners."
     },
     {
+      "id": "kitHoverTooltip",
+      "path": "./kit/hoverTooltip.js",
+      "enabled": true,
+      "$note": "Reusable JSON-configurable floating hover tooltip (delay, side flip, field order, width/gap) for Score Studio modals and dropdowns. Listeners are on bound nodes."
+    },
+    {
+      "id": "kitSearchableDropdown",
+      "path": "./kit/searchableDropdown.js",
+      "enabled": true,
+      "$note": "Reusable searchable dropdown (single or multi-select) with JSON-configured checkboxes, Select all, chips, and floating hover tooltips. Listeners are on its own nodes."
+    },
+    {
       "id": "state",
       "path": "./studioState.js",
       "enabled": true,

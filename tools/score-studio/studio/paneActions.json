@@ -166,6 +166,8 @@
     "blockTag": "div",
     "labelTag": "label",
     "inputTag": "input",
+    "selectTag": "select",
+    "optionTag": "option",
     "buttonTag": "button",
     "noteClass": "studio-muted",
     "labelClass": "pane-name-label",
@@ -173,7 +175,38 @@
     "buttonClass": "s-btn",
     "primaryClass": "s-btn s-btn-primary",
     "confirmValue": "confirm",
+    "confirmOpenValue": "confirmOpen",
     "cancelValue": "cancel",
-    "maxLength": 60
+    "maxLength": 60,
+    "deckDialogClass": "studio-modal pane-deck-dialog",
+    "deckRowClass": "pane-deck-row",
+    "deckLabelClass": "pane-deck-label"
+  },
+  "deckPicker": {
+    "$note": "Overrides for studio/kit/searchableDropdown.json and studio/kit/hoverTooltip.json used by the Save to deck modal.",
+    "behavior": {
+      "multiSelect": true,
+      "showSelectAll": true,
+      "showChips": true,
+      "maxVisibleChips": 5,
+      "allowDisabledHover": true,
+      "closeOnSelect": false
+    },
+    "tooltip": {
+      "$note": "Hover tooltip overrides and field order. Reorder or remove entries in fields to customize.",
+      "enabled": true,
+      "delayMs": 300,
+      "fields": [
+        "class",
+        "cardCount",
+        "itemCount",
+        "active",
+        "kind",
+        "createdAt",
+        "updatedAt",
+        "hint",
+        "notes"
+      ]
+    }
   }
 }

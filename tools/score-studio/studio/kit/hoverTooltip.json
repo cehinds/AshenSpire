@@ -1,0 +1,20 @@
+{
+  "$note": "Default configuration for the reusable floating hover tooltip (studio/kit/hoverTooltip.js). Callers can override any setting or provide a custom fields order in their own JSON.",
+  "enabled": true,
+  "delayMs": 300,
+  "widthPx": 240,
+  "gapPx": 8,
+  "viewportMarginPx": 8,
+  "bottomReservePx": 120,
+  "preferredSide": "right",
+  "showTitle": true,
+  "tags": {
+    "block": "div",
+    "span": "span"
+  },
+  "classes": {
+    "root": "pane-deck-detail",
+    "title": "pane-deck-detail-title",
+    "meta": "pane-deck-detail-meta"
+  }
+}
