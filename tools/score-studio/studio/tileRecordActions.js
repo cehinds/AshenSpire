@@ -77,6 +77,8 @@ function duplicateItem(id)
         key: `${source.kind}${handlerConfig.itemKeyJoiner}${copyId}`,
         name: say(text.copyName, { name: source.name }),
         _custom: true,
+        // The draft keeps only edited items, so a new copy counts as one.
+        _edited: true,
     };
     PushHistory();
     state.items.unshift(copy);
