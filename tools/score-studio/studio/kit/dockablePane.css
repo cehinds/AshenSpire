@@ -171,3 +171,31 @@ body.studio-body .studio-customization-pane:has(> .dock-pane[data-dock-mode="spl
   max-height: none;
   overflow: visible;
 }
+
+/* Only one scroll bar above the pane: inner lists grow to their natural height here. */
+body.studio-body .studio-customization-pane:has(> .dock-pane[data-dock-mode="splitBottom"]) :is(.asset-gallery, .deck-workspace-list) {
+  max-height: none;
+  overflow: visible;
+}
+
+/* Dead space: a tighter header, entity bar and inspector padding while the split is on. */
+body.studio-body .studio-customization-pane:has(> .dock-pane[data-dock-mode="splitBottom"]) .customization-toolbar {
+  gap: 4px;
+  padding: 4px 8px;
+}
+body.studio-body .studio-customization-pane:has(> .dock-pane[data-dock-mode="splitBottom"]) .customization-toolbar > label {
+  display: none;
+}
+body.studio-body .studio-customization-pane:has(> .dock-pane[data-dock-mode="splitBottom"]) .customization-entity {
+  gap: 4px;
+  padding: 6px 10px;
+}
+body.studio-body .studio-customization-pane:has(> .dock-pane[data-dock-mode="splitBottom"]) .customization-entity-name {
+  flex-wrap: wrap;
+}
+body.studio-body #studio-customization-pane:has(> .dock-pane[data-dock-mode="splitBottom"]) .card-inspector {
+  padding: 8px;
+}
+body.studio-body .dock-pane[data-dock-mode="splitBottom"] .dock-head { padding: 4px 10px; }
+body.studio-body .dock-pane[data-dock-mode="splitBottom"] .dock-tabs-bar { padding: 5px 10px; }
+body.studio-body .dock-pane[data-dock-mode="splitBottom"] .deploy-list { padding: 6px 10px; }
