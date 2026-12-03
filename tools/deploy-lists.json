@@ -63,6 +63,11 @@
     "separator": ":",
     "classlessToken": "*"
   },
+  "startingTarget": {
+    "$note": "The target the game reads for a class starting deck.",
+    "kind": "deck",
+    "deployMode": "replaceStarting"
+  },
   "localDeployPath": ".studio-local/deploy.json",
   "localGeneratedDir": ".studio-local/generated",
   "generatedModulesDir": "src/content/generated",

@@ -133,6 +133,10 @@ function resolveDeployment(lists, strategy, config)
             separator: config.targetKey.separator,
             classlessToken: config.targetKey.classlessToken,
         },
+        startingTarget: {
+            kind: config.startingTarget.kind,
+            deployMode: config.startingTarget.deployMode,
+        },
         byTarget,
         ignored,
     };

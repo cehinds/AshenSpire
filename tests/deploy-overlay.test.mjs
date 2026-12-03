@@ -160,6 +160,10 @@ test('the stock deployment is empty and carries the configured target key', () =
         separator: config.targetKey.separator,
         classlessToken: config.targetKey.classlessToken,
     });
+    assert.deepEqual(stock.startingTarget, {
+        kind: config.startingTarget.kind,
+        deployMode: config.startingTarget.deployMode,
+    });
 });
 
 function makePromoteRoot()
