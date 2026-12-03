@@ -18,6 +18,11 @@ import {
     StudioPackCardsPath,
     StableJson,
 } from './studioSaveFiles.js';
+import {
+    ListLoadouts,
+    MarkLoadoutsSaved,
+    ReplaceLoadouts,
+} from './loadoutStore.js';
 import { StudioText } from './studioText.js';
 import { ApplyScoringChanges, ScoringChanges } from './weightsStaging.js';
 
@@ -41,6 +46,7 @@ const draftCarriedFiles = Object.freeze([
     StudioSaveFileNames.ArtLayers,
     StudioSaveFileNames.Decks,
     StudioSaveFileNames.Weights,
+    StudioSaveFileNames.Loadouts,
 ]);
 const toastText = Object.freeze({
     [StudioSaveResult.Saved]: StudioText(
@@ -193,6 +199,21 @@ function registerDecksFile(deps)
     });
 }
 
+function registerLoadoutsFile()
+{
+    const loadoutsName = StudioSaveFileNames.Loadouts;
+    RegisterStudioSaveFile({
+        name: loadoutsName,
+        path: StudioSaveFiles[loadoutsName].path,
+        read: () => ({ loadouts: ListLoadouts() }),
+        apply: (data) =>
+        {
+            ReplaceLoadouts(data.loadouts, { silent: true });
+            MarkLoadoutsSaved();
+        },
+    });
+}
+
 // The weights file's read and apply come from the page (deps.weights), since they need its state.
 function registerWeightsFile(deps)
 {
@@ -299,10 +320,12 @@ class StudioSaveUi
             pill.textContent = StudioSavePillText.Saving;
         }
         const sentCards = this.#deps.snapshotPackCards();
+        const sentLoadouts = StableJson(ListLoadouts());
         const outcome = await this.#controller.save();
         if (savedResults.includes(outcome.result))
         {
             this.#markCardsSaved(sentCards);
+            this.#markLoadoutsSaved(sentLoadouts);
         }
         this.#deps.toast(this.#outcomeText(outcome));
         if (outcome.result === StudioSaveResult.Failed)
@@ -371,6 +394,9 @@ class StudioSaveUi
             [StudioSaveFileNames.Decks]: {
                 decks: arrayOr(draft.customDecks, state.customDecks),
             },
+            [StudioSaveFileNames.Loadouts]: {
+                loadouts: arrayOr(draft.loadouts, ListLoadouts()),
+            },
             [StudioSaveFileNames.Weights]: draftWeightsData(draft, state.repoScoring),
         };
     }
@@ -382,6 +408,7 @@ class StudioSaveUi
         const optionalKeys = {
             [StudioSaveFileNames.Templates]: draft.templates,
             [StudioSaveFileNames.Decks]: draft.customDecks,
+            [StudioSaveFileNames.Loadouts]: draft.loadouts,
             [StudioSaveFileNames.Weights]: draft.weightSettings?.categories,
         };
         const carried = draftCarriedFiles.filter((name) => !(name in optionalKeys));
@@ -426,6 +453,7 @@ class StudioSaveUi
         };
         const savedTemplates = this.#controller.loadedFile(StudioSaveFileNames.Templates);
         const savedDecks = this.#controller.loadedFile(StudioSaveFileNames.Decks);
+        const savedLoadouts = this.#controller.loadedFile(StudioSaveFileNames.Loadouts);
         // Saved cards already live in the game's card file, so the draft drops its card edits.
         Object.assign(
             draft,
@@ -436,6 +464,7 @@ class StudioSaveUi
                 itemArtLayers: savedArt.itemArtLayers,
                 templates: savedTemplates?.templates ?? [],
                 customDecks: savedDecks?.decks ?? state.customDecks,
+                loadouts: savedLoadouts?.loadouts ?? ListLoadouts(),
             }),
         );
         this.#putSavedWeightsIntoDraft(draft);
@@ -471,6 +500,15 @@ class StudioSaveUi
         if (unchangedSinceSend)
         {
             this.#controller.acceptCurrent(StudioSaveFileNames.Cards);
+        }
+    }
+
+    // An edit made while the Save was in flight keeps the loadouts Draft.
+    #markLoadoutsSaved(sentLoadouts)
+    {
+        if (StableJson(ListLoadouts()) === sentLoadouts)
+        {
+            MarkLoadoutsSaved();
         }
     }
 
@@ -511,6 +549,7 @@ export function InitStudioSaveUi(deps)
     registerCardsFile(deps);
     registerArtLayersFile(deps);
     registerDecksFile(deps);
+    registerLoadoutsFile();
     registerWeightsFile(deps);
     return new StudioSaveUi(deps, controller);
 }

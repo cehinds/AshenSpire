@@ -118,6 +118,12 @@ export function LoadoutsChanged()
     return signatureOf(loadouts) !== loadedSignature;
 }
 
+/** Takes the current list as what the shipped file holds, after a Save wrote it. */
+export function MarkLoadoutsSaved()
+{
+    loadedSignature = signatureOf(loadouts);
+}
+
 /** Replaces the whole list (load, undo, draft restore) without an undo point. */
 export function ReplaceLoadouts(rows, { silent = false } = {})
 {

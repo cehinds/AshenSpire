@@ -39,6 +39,12 @@ import {
 } from './deployListsSource.js';
 import { AskName } from './paneNameDialog.js';
 import { ReloadPlayView } from './playView.js';
+import { StudioSaveResult } from '../studioSave.js';
+
+const RefusedResults = Object.freeze([
+    StudioSaveResult.Failed,
+    StudioSaveResult.Stale,
+]);
 
 const ToastWords = Words.pane.toasts;
 const ActionWords = Words.pane.actions;
@@ -138,7 +144,11 @@ export async function SaveList(list, routeTable)
 {
     try
     {
-        await SaveDeployLists();
+        const outcome = await SaveDeployLists();
+        if (RefusedResults.includes(outcome?.result))
+        {
+            throw new Error(outcome.detail ?? outcome.message ?? outcome.result);
+        }
         NotifySuccess(DeployText(
             ActionWords.saved,
             {
