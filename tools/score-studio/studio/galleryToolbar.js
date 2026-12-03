@@ -375,21 +375,29 @@ function chooseContent(galleryKey, contentId)
 // The shown count is measured on a full refresh; a checkbox click only reads it.
 function recountVisible(toolbar)
 {
-    toolbar.visibleTotal = visibleIds(toolbar.galleryKey).length;
+    toolbar.visibleIds = visibleIds(toolbar.galleryKey);
+}
+
+// Select all follows the shown tiles only; hidden picks still count for the batch bar.
+function pickedVisibleCount(toolbar, selection)
+{
+    return toolbar.visibleIds.filter(id => selection.isSelected(id)).length;
 }
 
 function syncSelection(toolbar)
 {
     const galleryKey = toolbar.galleryKey;
     const kind = selectionKind(galleryKey);
-    const picked = SelectionOf(kind).count();
-    if (toolbar.visibleTotal === undefined)
+    const selection = SelectionOf(kind);
+    const picked = selection.count();
+    if (toolbar.visibleIds === undefined)
     {
         recountVisible(toolbar);
     }
-    const total = toolbar.visibleTotal;
-    toolbar.selectAll.box.checked = total > 0 && picked >= total;
-    toolbar.selectAll.box.indeterminate = picked > 0 && picked < total;
+    const total = toolbar.visibleIds.length;
+    const pickedShown = pickedVisibleCount(toolbar, selection);
+    toolbar.selectAll.box.checked = total > 0 && pickedShown === total;
+    toolbar.selectAll.box.indeterminate = pickedShown > 0 && pickedShown < total;
     toolbar.batch.bar.hidden = picked === 0;
     toolbar.batch.count.textContent = StudioText(
         textKeys.batchCount,
