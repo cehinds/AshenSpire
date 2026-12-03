@@ -52,6 +52,10 @@
     "addToPool",
     "overrideRewards"
   ],
+  "classIdPattern": {
+    "$note": "A list class is null or an id of these characters, so it never holds the key separator.",
+    "value": "^[A-Za-z0-9_-]+$"
+  },
   "mergeStrategies": [
     "lastWins",
     "orderedStack",

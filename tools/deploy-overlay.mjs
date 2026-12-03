@@ -50,12 +50,31 @@ function entriesOf(list, kindConfig)
     return entries;
 }
 
+function requireClassId(list, config)
+{
+    const classId = list.assignedClassId ?? null;
+    if (classId === null)
+    {
+        return;
+    }
+    const classPattern = new RegExp(config.classIdPattern.value);
+    const isReserved = classId === config.targetKey.classlessToken;
+    if (typeof classId !== 'string' || !classPattern.test(classId) || isReserved)
+    {
+        fail(`list '${list.id}' has an unusable class '${classId}'`);
+    }
+}
+
 export function ValidateManifest(manifest, config)
 {
+    if (!manifest || typeof manifest !== 'object' || !Array.isArray(manifest.lists))
+    {
+        fail('the manifest needs a lists array');
+    }
     const strategy = manifest.mergeStrategy ?? config.defaultMergeStrategy;
     requireKnown('merge strategy', strategy, config.mergeStrategies);
     const seenIds = new Set();
-    for (const list of manifest.lists ?? [])
+    for (const list of manifest.lists)
     {
         if (typeof list.id !== 'string' || list.id === '' || seenIds.has(list.id))
         {
@@ -63,6 +82,7 @@ export function ValidateManifest(manifest, config)
         }
         seenIds.add(list.id);
         requireKnown('deploy mode', list.deployMode, config.deployModes);
+        requireClassId(list, config);
         entriesOf(list, kindConfigFor(config, list.kind));
     }
     return strategy;
@@ -155,7 +175,7 @@ export function ApplyLocalDeployOverlay(sources, deployManifest, config)
         decks: CloneJson(sources.decks),
         loadouts: CloneJson(sources.loadouts),
     };
-    const lists = deployManifest.lists ?? [];
+    const lists = deployManifest.lists;
     for (const list of lists)
     {
         const kindConfig = kindConfigFor(config, list.kind);
