@@ -25,6 +25,15 @@ const coreRegistries = bindGameProfileRegistries(
 );
 const legacyRegistries = createRegistries(contentBundle);
 const meta = { gameProfileUnlocks: { core: { completedRunIds: ['a', 'b', 'c'] } } };
+const CORE_PREFIX = studioDeploy.coreCardPrefix;
+const legacyIds = new Set(legacyRegistries.cards.all().map((card) => card.id));
+// Cards both games hold: the legacy id, and the Core id that is the same card with the prefix.
+const sharedIds = coreRegistries.cards.all()
+    .map((card) => card.id)
+    .filter((id) => id.startsWith(CORE_PREFIX))
+    .map((id) => id.slice(CORE_PREFIX.length))
+    .filter((id) => legacyIds.has(id));
+const picks = runCases.sharedPicks.map((index) => sharedIds[index]);
 const modes = {
     legacy: {
         registries: legacyRegistries,
@@ -37,6 +46,19 @@ const modes = {
         profileMeta: meta,
     },
 };
+
+function samplesFor(mode)
+{
+    const prefixed = (id) => CORE_PREFIX + id;
+    const gameIds = mode === 'core'
+        ? picks.map(prefixed)
+        : picks;
+    const studioIds = [
+        ...picks.map(prefixed),
+        ...runCases[mode].extraStudioIds,
+    ];
+    return { studioIds, gameIds };
+}
 
 function deploymentFor(mode, entries)
 {
@@ -68,7 +90,7 @@ const cardIdsOf = (run) => run.deck.map((card) => card.cardId).sort();
 
 for (const mode of Object.keys(modes))
 {
-    const sample = runCases[mode];
+    const sample = samplesFor(mode);
     test(`${mode}: valid Studio ids make exactly that deck`, () =>
     {
         const run = runWith(mode, deploymentFor(mode, sample.studioIds));
