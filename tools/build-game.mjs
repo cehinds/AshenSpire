@@ -12,6 +12,8 @@ import { readFileSync, readdirSync, existsSync, realpathSync, mkdirSync, writeFi
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { LoadDeployConfig } from './deploy-lists-io.mjs';
+import { WriteLocalGenerated } from './deploy-overlay.mjs';
 import { canonicalGameJSON, resolveGameAuthor, validateGameSchema } from '../engine/kernel/gameConfig.js';
 import { loadGameProfileCatalog } from './game-config.mjs';
 import { compileBindings, validateModifiers, validateParameters, validateParameterSchema, parameterDefaults } from '../engine/runtime/bindings.mjs';
@@ -471,7 +473,23 @@ export function summarize(artifact, bytes) {
 }
 export const summaryText = summary => JSON.stringify(summary, null, 2) + '\n';
 
+// The local deploy overlay is for a developer's own build; a check never carries it.
+function localDeployRequested(argv)
+{
+  const config = LoadDeployConfig();
+  if (!argv.includes(config.localDeployFlag))
+  {
+    return false;
+  }
+  if (argv.includes('--check'))
+  {
+    throw new Error(`${config.localDeployFlag} cannot run with --check`);
+  }
+  return true;
+}
+
 async function main(argv) {
+  const localDeploy = localDeployRequested(argv);
   // The standalone build refuses anything the dedicated validators refuse (map generator parity with
   // src/content/mapconfig.js and src/engine/mapgen.js, UI rules), so an artifact never skips them.
   const gameArg = argv.find(a => a.startsWith('--game='));
@@ -492,6 +510,11 @@ async function main(argv) {
     mkdirSync(path.dirname(out), { recursive: true });
     writeFileSync(out, text);
     writeFileSync(file, summaryText(summary));
+  }
+  if (localDeploy)
+  {
+    const wrote = WriteLocalGenerated(ROOT, LoadDeployConfig());
+    console.log(wrote ? 'local deploy modules written' : 'no local deploy manifest');
   }
   const r = summary.report;
   console.log(`${check ? 'build ok (summary current)' : 'built'}: ${artifactFile(game)} ${summary.bytes} bytes ${summary.hash}`);
