@@ -4,6 +4,7 @@
 import topbarConfig from './deployTopbar.json' with { type: 'json' };
 import deployListsText from '../studioText/deployLists.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
+import { PluralPick } from './kit/plural.js';
 
 const NOTE_PREFIX = topbarConfig.notePrefix;
 
@@ -50,4 +51,16 @@ export function ResolveWords(tree)
             : ResolveWords(value);
     }
     return resolved;
+}
+
+/** The plural-aware word: `words` holds a `one` and an `other` subtree; the count picks one. */
+export function DeployPluralText(words, count, tokens)
+{
+    return DeployText(
+        PluralPick(words, count),
+        {
+            ...tokens,
+            count,
+        },
+    );
 }

@@ -5,6 +5,7 @@ import paneConfig from './deployPane.json' with { type: 'json' };
 import manifestConfig from './deployManifest.json' with { type: 'json' };
 import {
     DeployText,
+    DeployPluralText,
     Words,
 } from './deployText.js';
 import {
@@ -181,7 +182,7 @@ function renderSub(list)
             classPill,
             Render({
                 tag: Tags.name,
-                textContent: DeployText(countWords, { count: list.entries.length }),
+                textContent: DeployPluralText(countWords, list.entries.length),
             }),
         ],
     );

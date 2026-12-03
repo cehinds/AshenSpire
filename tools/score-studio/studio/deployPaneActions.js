@@ -18,6 +18,7 @@ import {
 import { ApplyDeploySummary } from './deployStatus.js';
 import {
     DeployText,
+    DeployPluralText,
     Words,
 } from './deployText.js';
 import {
@@ -81,7 +82,7 @@ export async function DeployAndPlay()
     ApplyDeploySummary(answer.data.summary);
     ReloadPlayView();
     NotifySuccess(
-        DeployText(ToastWords.deployed, { count: manifest.lists.length }),
+        DeployPluralText(ToastWords.deployed, manifest.lists.length),
         {
             label: DeployText(ToastWords.switchToPlay),
             run: () => SwitchToPlay(false),
@@ -131,7 +132,7 @@ export async function PromoteDeployedLists(routeTable)
         return;
     }
     NotifySuccess(
-        DeployText(ToastWords.promoted, { count: chosen.length }),
+        DeployPluralText(ToastWords.promoted, chosen.length),
         {
             label: DeployText(ToastWords.publish),
             run: OpenPublish,

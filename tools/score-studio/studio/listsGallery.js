@@ -4,6 +4,7 @@ import listsConfig from './listsGallery.json' with { type: 'json' };
 import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
 import { state } from './studioState.js';
 import { StudioText } from '../studioText.js';
+import { PluralStudioText } from './kit/plural.js';
 import { ListLoadouts } from '../loadoutStore.js';
 import { GalleryClassName } from './galleryClasses.js';
 import {
@@ -53,9 +54,9 @@ function deckRows()
             name: deck.name,
             classId: deck.assignedClassId,
             kind: listsConfig.deckKind,
-            meta: StudioText(
+            meta: PluralStudioText(
                 textKeys.metaCards,
-                { count: (deck.cardIds || []).length },
+                (deck.cardIds || []).length,
             ),
         }));
 }
@@ -67,9 +68,9 @@ function loadoutRows()
         name: loadout.name,
         classId: loadout.assignedClassId,
         kind: listsConfig.loadoutKind,
-        meta: StudioText(
+        meta: PluralStudioText(
             textKeys.metaItems,
-            { count: loadout.itemKeys.length },
+            loadout.itemKeys.length,
         ),
     }));
 }

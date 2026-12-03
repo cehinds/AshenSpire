@@ -363,6 +363,9 @@
     "tools/score-studio/studio/kit/hoverTooltip.js": {
       "max": 0
     },
+    "tools/score-studio/studio/kit/plural.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/pointerDrag.js": {
       "max": 0
     },
@@ -375,13 +378,13 @@
     "tools/score-studio/studio/kit/tileActions.js": {
       "max": 0
     },
-    "tools/score-studio/studio/listsGallery.js": {
-      "max": 0
-    },
     "tools/score-studio/studio/kit/vsMenu.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/vsMenuParts.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/listsGallery.js": {
       "max": 0
     },
     "tools/score-studio/studio/loadingUi.js": {

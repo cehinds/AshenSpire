@@ -143,8 +143,16 @@
     "emptyLoadouts": "No loadouts match. Add equipment to a new loadout from an item's menu.",
     "kindDeck": "Deck",
     "kindLoadout": "Loadout",
-    "metaCards": "{count} cards",
-    "metaItems": "{count} items",
+    "metaCards": {
+      "$note": "Singular and plural forms of a tile count.",
+      "one": "{count} card",
+      "other": "{count} cards"
+    },
+    "metaItems": {
+      "$note": "Singular and plural forms of a tile count.",
+      "one": "{count} item",
+      "other": "{count} items"
+    },
     "classless": "Classless"
   },
   "tileActions": {

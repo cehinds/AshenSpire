@@ -42,12 +42,20 @@
     "runTip": "Run the selected build target",
     "runGlyph": "▶",
     "runLabel": "{glyph} {target}",
-    "runLabelWithLists": "{glyph} {target} ({count} lists)",
+    "runLabelWithLists": {
+      "$note": "Singular and plural forms of a count label.",
+      "one": "{glyph} {target} ({count} list)",
+      "other": "{glyph} {target} ({count} lists)"
+    },
     "targetMenuHead": "Build target",
     "flagsHead": "Feature flags",
     "configure": "Configure Deploy Lists…",
     "statusStock": "Stock build",
-    "statusDeployed": "Local deploy: {count} lists ({strategy})",
+    "statusDeployed": {
+      "$note": "Singular and plural forms of a count label.",
+      "one": "Local deploy: {count} list ({strategy})",
+      "other": "Local deploy: {count} lists ({strategy})"
+    },
     "statusUnknown": "Deploy status unavailable",
     "statusTip": "Open Deploy & Lists",
     "targets": {
@@ -128,8 +136,16 @@
       "$note": "Words for the pane row entries.",
       "classless": "Classless",
       "classLabel": "Class: {name}",
-      "cards": "{count} cards",
-      "gear": "{count} gear",
+      "cards": {
+        "$note": "Singular and plural forms of a count label.",
+        "one": "{count} card",
+        "other": "{count} cards"
+      },
+      "gear": {
+        "$note": "Singular and plural forms of a count label.",
+        "one": "{count} gear",
+        "other": "{count} gear"
+      },
       "unfold": "▾",
       "fold": "▴",
       "unfoldTip": "Show the contents",
@@ -182,7 +198,11 @@
     "unavailable": "Deploying needs a local Studio started with --editor-write.",
     "toasts": {
       "$note": "Words for the pane toasts entries.",
-      "deployed": "Deployed {count} lists and reloaded Play.",
+      "deployed": {
+        "$note": "Singular and plural forms of a count label.",
+        "one": "Deployed {count} list and reloaded Play.",
+        "other": "Deployed {count} lists and reloaded Play."
+      },
       "switchToPlay": "Switch to Play",
       "deployFailed": "Deploy failed: {error}",
       "retry": "Retry",
@@ -191,7 +211,11 @@
       "nothingToDeploy": "Add at least one list to the local deploy first.",
       "added": "{name} added to the local deploy.",
       "removed": "{name} removed from the local deploy.",
-      "promoted": "Promoted {count} lists into the repo files.",
+      "promoted": {
+        "$note": "Singular and plural forms of a count label.",
+        "one": "Promoted {count} list into the repo files.",
+        "other": "Promoted {count} lists into the repo files."
+      },
       "publish": "Publish to dev",
       "promoteFailed": "Promote failed: {error}"
     },
@@ -213,6 +237,10 @@
     "nothing": "No deployed lists to promote.",
     "rowUnfold": "▾",
     "rowFold": "▴",
-    "entries": "{count} entries"
+    "entries": {
+      "$note": "Singular and plural forms of a count label.",
+      "one": "{count} entry",
+      "other": "{count} entries"
+    }
   }
 }
