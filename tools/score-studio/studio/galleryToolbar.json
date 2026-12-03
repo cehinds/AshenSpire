@@ -1,0 +1,205 @@
+{
+  "$note": "The single-row gallery toolbar read by galleryToolbar.js, galleryToolbarModel.js, gallerySelection.js and listsGallery.js: what each gallery's row holds, the content types, the sorts and the sizes. Words are in studioText/gallery.json under toolbar.",
+  "layout": {
+    "$note": "Written to CSS variables by galleryToolbar.js; galleryToolbar.css reads them.",
+    "controlHeightPx": 28,
+    "dropdownPaddingPx": 6,
+    "typeWidthPx": 124,
+    "classWidthPx": 132,
+    "variables": {
+      "controlHeightPx": "--gal-control-height",
+      "dropdownPaddingPx": "--gal-dropdown-padding",
+      "typeWidthPx": "--gal-type-width",
+      "classWidthPx": "--gal-class-width"
+    },
+    "unit": "px"
+  },
+  "galleries": {
+    "cards": {
+      "$note": "The Cards gallery row. content is what its picker shows first.",
+      "rowSelector": "#tab-cards .filter-bar > .filter-row",
+      "paneSelector": "#tab-cards .cards-gallery-pane",
+      "oldTypeSelectId": "gallery-type-cards",
+      "searchId": "card-search",
+      "filtersButtonId": "btn-filters",
+      "filterCountId": "filter-count",
+      "newButtonId": "btn-new-card",
+      "gridId": "cards-grid",
+      "content": "cards",
+      "kindSelectId": "filter-type",
+      "classSelectId": "filter-class"
+    },
+    "items": {
+      "$note": "The Items gallery row; it has no class select, so the class choice is filtered by the toolbar itself.",
+      "rowSelector": "#tab-items .filter-bar > .filter-row",
+      "paneSelector": "#tab-items .cards-gallery-pane",
+      "oldTypeSelectId": "gallery-type-items",
+      "searchId": "item-filter-search",
+      "filtersButtonId": "btn-item-filters",
+      "filterCountId": "item-filter-count",
+      "newButtonId": null,
+      "gridId": "items-grid",
+      "content": "items",
+      "kindSelectId": "item-filter-kind",
+      "classSelectId": null
+    }
+  },
+  "contentTypes": [
+    {
+      "id": "cards",
+      "labelKey": "gallery.toolbar.typeCards",
+      "gallery": "cards",
+      "tileKind": "card"
+    },
+    {
+      "id": "items",
+      "labelKey": "gallery.toolbar.typeItems",
+      "gallery": "items",
+      "tileKind": "item"
+    },
+    {
+      "id": "decks",
+      "labelKey": "gallery.toolbar.typeDecks",
+      "gallery": null,
+      "tileKind": "deck"
+    },
+    {
+      "id": "loadouts",
+      "labelKey": "gallery.toolbar.typeLoadouts",
+      "gallery": null,
+      "tileKind": "loadout"
+    }
+  ],
+  "sorts": [
+    {
+      "id": "custom",
+      "labelKey": "gallery.toolbar.sortCustom"
+    },
+    {
+      "id": "name",
+      "labelKey": "gallery.toolbar.sortName"
+    },
+    {
+      "id": "class",
+      "labelKey": "gallery.toolbar.sortClass"
+    }
+  ],
+  "defaultSort": "custom",
+  "sortIds": {
+    "name": "name",
+    "class": "class"
+  },
+  "classes": {
+    "$note": "allId is the unfiltered choice; classlessId is the class a card or item without one counts as.",
+    "allId": "all",
+    "classlessId": "colorless"
+  },
+  "itemKinds": [
+    "weapon",
+    "armour",
+    "relic"
+  ],
+  "ids": {
+    "type": "gal-type-host",
+    "class": "gal-class-host",
+    "filterWrap": "gal-filter-wrap",
+    "filterButton": "gal-filter-btn",
+    "filterCount": "gal-filter-count",
+    "filterMenu": "gal-filter-menu",
+    "selectAll": "gal-select-all",
+    "batchBar": "gal-batch-bar",
+    "batchCount": "gal-batch-count",
+    "batchClear": "gal-batch-clear",
+    "listsGrid": "lists-grid"
+  },
+  "css": {
+    "row": "gal-toolbar-row",
+    "typeHost": "gal-picker gal-type-picker",
+    "classHost": "gal-picker gal-class-picker",
+    "filterWrap": "gal-filter-wrap",
+    "filterButton": "gal-filter-btn",
+    "filterCount": "gal-filter-count",
+    "hasFilters": "has-filters",
+    "menu": "gal-filter-menu",
+    "menuHead": "gal-filter-head",
+    "menuItem": "gal-filter-item",
+    "menuCheck": "gal-filter-check",
+    "menuSep": "gal-filter-sep",
+    "selected": "is-selected",
+    "selectAllWrap": "gal-select-all-wrap",
+    "actions": "gal-actions",
+    "batchBar": "gal-batch-bar",
+    "batchButton": "s-btn s-btn-sm",
+    "listsGrid": "cards-grid lists-grid",
+    "listsView": "is-lists-view",
+    "hidden": "hidden",
+    "muted": "studio-muted"
+  },
+  "dropdown": {
+    "$note": "Overrides for the searchable dropdown kit: single choice, closes on pick.",
+    "behavior": {
+      "multiSelect": false,
+      "showSelectAll": false,
+      "showChips": false,
+      "closeOnSelect": true
+    },
+    "tooltip": {
+      "enabled": false
+    }
+  },
+  "funnelPath": "M22 3H2l8 9.46V19l4 2v-8.54z",
+  "svg": {
+    "namespace": "http://www.w3.org/2000/svg",
+    "viewBox": "0 0 24 24",
+    "svgTag": "svg",
+    "pathTag": "path",
+    "viewBoxAttribute": "viewBox",
+    "pathAttribute": "d"
+  },
+  "dom": {
+    "div": "div",
+    "span": "span",
+    "label": "label",
+    "button": "button",
+    "input": "input",
+    "checkbox": "checkbox",
+    "buttonType": "button",
+    "ariaExpanded": "aria-expanded",
+    "ariaHasPopup": "aria-haspopup",
+    "ariaLabel": "aria-label",
+    "menuPopup": "menu",
+    "pointerDown": "pointerdown"
+  },
+  "textKeys": {
+    "classAll": "gallery.toolbar.classAll",
+    "classClassless": "gallery.toolbar.classClassless",
+    "typePlaceholder": "gallery.toolbar.typePlaceholder",
+    "selectAll": "gallery.toolbar.selectAll",
+    "batchHint": "gallery.toolbar.batchHint",
+    "batchClear": "gallery.toolbar.batchClear",
+    "batchCount": "gallery.toolbar.batchCount",
+    "typeLabel": "gallery.toolbar.typeLabel",
+    "classLabel": "gallery.toolbar.classLabel",
+    "filterTitle": "gallery.toolbar.filterTitle",
+    "sortHead": "gallery.toolbar.sortHead",
+    "kindHead": "gallery.toolbar.kindHead",
+    "moreFilters": "gallery.toolbar.moreFilters",
+    "clearFilters": "gallery.toolbar.clearFilters"
+  },
+  "selectors": {
+    "balanceSplit": ".gallery-balance-split",
+    "pool": ".pool-label",
+    "tab": "[data-tab=\"{tab}\"]",
+    "tile": "[data-tile-kind=\"{kind}\"]"
+  },
+  "idTemplates": {
+    "selectAll": "gal-select-all-{gallery}",
+    "batchBar": "gal-batch-bar-{gallery}"
+  },
+  "tileKinds": {
+    "card": "card",
+    "item": "item",
+    "deck": "deck",
+    "loadout": "loadout"
+  }
+}
