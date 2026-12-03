@@ -1,0 +1,40 @@
+{
+  "$note": "How Score Studio talks to the local server's deploy and git routes (studio/deployClient.js): where the route table lives, the HTTP words and which statuses mean the server cannot do it.",
+  "configUrl": "/tools/deploy-lists.json",
+  "unavailableStatuses": [
+    403,
+    404,
+    405
+  ],
+  "methods": {
+    "get": "GET",
+    "post": "POST",
+    "delete": "DELETE"
+  },
+  "headers": {
+    "contentType": "Content-Type",
+    "json": "application/json"
+  },
+  "endpointKeys": {
+    "localDeploy": "localDeploy",
+    "promoteDeploy": "promoteDeploy",
+    "gitBranches": "gitBranches",
+    "gitSwitch": "gitSwitch",
+    "gitBranch": "gitBranch",
+    "gitFetch": "gitFetch"
+  },
+  "cacheMode": "no-store",
+  "bodyKeys": {
+    "branch": "branch",
+    "name": "name",
+    "listIds": "listIds"
+  },
+  "errors": {
+    "noConfig": "The deploy route table could not be read.",
+    "noEndpoint": "The deploy route table has no route for this action.",
+    "network": "The local Studio server did not answer.",
+    "notJson": "The server's answer was not JSON.",
+    "unavailable": "This server cannot deploy; start Studio with --editor-write.",
+    "failed": "The request failed."
+  }
+}

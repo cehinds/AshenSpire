@@ -102,3 +102,32 @@ body.studio-body .vs-menu-check {
 }
 body.studio-body .vs-menu-check:hover { background: var(--st-surface); }
 body.studio-body .vs-menu-check input { margin: 0; accent-color: var(--st-accent); }
+
+/* The deploy bar in the topbar: branch, Run and the status pill. */
+body.studio-body .studio-deploybar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+body.studio-body .ws-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--st-border);
+  border-radius: 999px;
+  background: var(--st-surface-2);
+  color: var(--st-muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+body.studio-body .ws-status-pill.is-live {
+  border-color: color-mix(in srgb, var(--st-good) 50%, transparent);
+  background: color-mix(in srgb, var(--st-good) 12%, transparent);
+  color: var(--st-text);
+}
+body.studio-body .ws-status-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--st-muted); }
+body.studio-body .ws-status-pill.is-live .ws-status-dot { background: var(--st-good); }

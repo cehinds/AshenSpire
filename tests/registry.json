@@ -18582,6 +18582,18 @@
         "decks save refuses ${refused.label}": true
       }
     },
+    "tests/score-studio-deploy-client.test.mjs": {
+      "category": "tooling",
+      "$note": "The Studio's client for the local deploy and git routes: routes from the config, JSON bodies, and unavailable answers instead of throws.",
+      "on": true,
+      "tests": {
+        "GET local-deploy reads the route from the config and answers its data": true,
+        "POST sends a JSON body and DELETE sends none": true,
+        "a 403 or 404 marks the server unavailable instead of throwing": true,
+        "a server error keeps its message and is not marked unavailable": true,
+        "a missing config or a dead network is unavailable, never a throw": true
+      }
+    },
     "tests/score-studio-desktop-bridge.test.mjs": {
       "category": "tooling",
       "$note": "the desktop IPC handlers (desktop/studio/lib/bridge.js)",

@@ -195,6 +195,27 @@
     "tools/score-studio/studio/deckCardEdits.js": {
       "max": 0
     },
+    "tools/score-studio/studio/deployClient.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployNavigation.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployNotify.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployPaneRegistry.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployStatus.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployText.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployTopbar.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/draft.js": {
       "max": 2
     },
@@ -251,6 +272,12 @@
     },
     "tools/score-studio/studio/gameRulesHost.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/gitBranchDialogs.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/gitBranchMenu.js": {
+      "max": 0
     },
     "tools/score-studio/studio/history.js": {
       "max": 10
@@ -369,6 +396,9 @@
     "tools/score-studio/studio/rebalancePreview.js": {
       "max": 21
     },
+    "tools/score-studio/studio/runTargetMenu.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/sandbox.js": {
       "max": 93
     },
@@ -404,6 +434,9 @@
     },
     "tools/score-studio/studio/stanceTags.js": {
       "max": 4
+    },
+    "tools/score-studio/studio/statusPill.js": {
+      "max": 0
     },
     "tools/score-studio/studio/studioCore.js": {
       "max": 19

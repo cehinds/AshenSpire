@@ -89,7 +89,8 @@
       "targetSelected": "Run target: {target}.",
       "runStock": "Restored the stock build, opening Play.",
       "runLocal": "Opening Play with the local overlay.",
-      "runUrl": "Opened {target}."
+      "runUrl": "Opened {target}.",
+      "runFailed": "Could not restore the stock build: {error}"
     },
     "dialogs": {
       "$note": "Words for the topbar dialogs entries.",
@@ -102,7 +103,8 @@
       "manageNote": "Pick a branch to switch to it. Uncommitted changes can block a switch.",
       "switch": "Switch",
       "close": "Close"
-    }
+    },
+    "branchLabel": "{glyph} {branch}"
   },
   "pane": {
     "$note": "The Deploy & Lists pane: tabs, search, rows, footer.",

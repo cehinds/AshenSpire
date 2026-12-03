@@ -879,6 +879,73 @@
       "$note": "File > Publish… modal (PublishUi): previews Studio save changes grouped by kind, posts to /studio/publish for a chore/StudioPublish-* PR into dev, and displays the PR link and review-to-test note. No listeners."
     },
     {
+      "id": "deployClient",
+      "path": "./deployClient.js",
+      "enabled": true,
+      "$note": "The one client for the local server's deploy and git routes: reads the route table at runtime, answers { ok, unavailable, error, data } and never throws. No listeners."
+    },
+    {
+      "id": "deployStatus",
+      "path": "./deployStatus.js",
+      "enabled": true,
+      "$note": "The shared local-deploy status (active or stock, list count, merge strategy) with change listeners; refreshed from the server. No listeners of its own."
+    },
+    {
+      "id": "deployText",
+      "path": "./deployText.js",
+      "enabled": true,
+      "$note": "Reads a Deployable Lists word from studioText by its path under the deployLists area. Pure."
+    },
+    {
+      "id": "deployNotify",
+      "path": "./deployNotify.js",
+      "enabled": true,
+      "$note": "The toast forms the deploy controls share: success, info, and an error that stays and offers Retry. No listeners."
+    },
+    {
+      "id": "deployNavigation",
+      "path": "./deployNavigation.js",
+      "enabled": true,
+      "$note": "Where the deploy controls send the user: the reloaded Play view and the File > Publish dialog. No listeners."
+    },
+    {
+      "id": "deployPaneRegistry",
+      "path": "./deployPaneRegistry.js",
+      "enabled": true,
+      "$note": "The hand-off that lets the topbar reveal the Deploy & Lists pane without importing it. No listeners."
+    },
+    {
+      "id": "gitBranchDialogs",
+      "path": "./gitBranchDialogs.js",
+      "enabled": true,
+      "$note": "The New branch and Manage branches modals. Listens only inside the dialogs it opens."
+    },
+    {
+      "id": "gitBranchMenu",
+      "path": "./gitBranchMenu.js",
+      "enabled": true,
+      "$note": "The topbar Git branch split control; git runs only through the server routes. Listens on its own buttons."
+    },
+    {
+      "id": "runTargetMenu",
+      "path": "./runTargetMenu.js",
+      "enabled": true,
+      "$note": "The topbar Run split control: build target, feature flags and Configure Deploy Lists. Listens on its own buttons."
+    },
+    {
+      "id": "statusPill",
+      "path": "./statusPill.js",
+      "enabled": true,
+      "$note": "The topbar live status pill (Stock build or Local deploy: N lists). Listens on its own button."
+    },
+    {
+      "id": "deployTopbar",
+      "path": "./deployTopbar.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Builds the branch menu, Run menu and status pill into #studio-deploybar and refreshes them from the server."
+    },
+    {
       "id": "boot",
       "path": "./boot.js",
       "enabled": true,

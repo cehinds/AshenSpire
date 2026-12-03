@@ -41,7 +41,11 @@ export class VsMenu
         this.triggers = triggers;
         this.onOpen = onOpen;
         this.menu.hidden = true;
-        triggers.forEach(trigger => On(trigger, MenuEvents.click, event => this.#toggleFrom(event)));
+        triggers.forEach(trigger => On(
+            trigger,
+            MenuEvents.click,
+            event => this.#toggleFrom(event),
+        ));
         On(document, MenuEvents.pointerDown, event => this.#closeOnOutside(event));
         On(this.root, MenuEvents.keyDown, event => this.#handleKey(event));
     }
