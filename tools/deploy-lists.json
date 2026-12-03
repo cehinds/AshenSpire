@@ -1,0 +1,77 @@
+{
+  "$note": "Deployable Lists: every kind, mode, strategy, path and endpoint the deploy overlay and its server routes use.",
+  "kinds": [
+    {
+      "id": "deck",
+      "itemField": "cardIds",
+      "promotedPath": "content/source/studioDecks.json",
+      "promotedCollection": "customDecks",
+      "phase1Enabled": true
+    },
+    {
+      "id": "loadout",
+      "itemField": "itemKeys",
+      "promotedPath": "content/source/studioLoadouts.json",
+      "promotedCollection": "loadouts",
+      "phase1Enabled": true
+    },
+    {
+      "id": "rewardList",
+      "itemField": "cardIds",
+      "promotedPath": null,
+      "promotedCollection": null,
+      "phase1Enabled": false
+    },
+    {
+      "id": "classProgression",
+      "itemField": "cardIds",
+      "promotedPath": null,
+      "promotedCollection": null,
+      "phase1Enabled": false
+    }
+  ],
+  "deployModes": [
+    "replaceStarting",
+    "addToPool",
+    "overrideRewards"
+  ],
+  "mergeStrategies": [
+    "lastWins",
+    "orderedStack",
+    "singleReplace"
+  ],
+  "defaultMergeStrategy": "lastWins",
+  "targetKey": {
+    "$note": "A deployment target is kind, class and mode joined by the separator; no class means every class.",
+    "separator": ":",
+    "classlessToken": "*"
+  },
+  "localDeployPath": ".studio-local/deploy.json",
+  "localGeneratedDir": ".studio-local/generated",
+  "generatedModulesDir": "src/content/generated",
+  "generatedModules": {
+    "decks": "studioDecks",
+    "loadouts": "studioLoadouts",
+    "deploy": "studioDeploy"
+  },
+  "promotedDecksPath": "content/source/studioDecks.json",
+  "promotedLoadoutsPath": "content/source/studioLoadouts.json",
+  "manifestSchema": "ashenspire.studio.deploy.v1",
+  "loadoutsSchema": "ashenspire.studio.loadouts.v1",
+  "loadoutsName": "Score Studio Loadouts",
+  "loadoutIdPrefix": "loadout_",
+  "deckIdPrefix": "deck_",
+  "loadoutKind": "loadout",
+  "loadoutDeployMode": "replaceStarting",
+  "localDeployFlag": "--local-deploy",
+  "branchNamePattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$",
+  "gitRemote": "origin",
+  "endpoints": {
+    "localDeploy": "/studio/local-deploy",
+    "promoteDeploy": "/studio/promote-deploy",
+    "gitBranches": "/studio/git/branches",
+    "gitSwitch": "/studio/git/switch",
+    "gitBranch": "/studio/git/branch",
+    "gitFetch": "/studio/git/fetch"
+  }
+}
