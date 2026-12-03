@@ -1,0 +1,250 @@
+{
+  "$note": "The dock kit's settings (studio/kit/dockablePane.js and dockGeometry.js): modes, drop zones, size bounds, class names and the storage key. Words live in studioText/deployLists.json.",
+  "storageKey": "ashenspire:scoreStudioDockLayout:v1",
+  "defaultMode": "splitBottom",
+  "fallbackDockedMode": "splitBottom",
+  "floatingMode": "floating",
+  "fractionUnit": "fraction",
+  "dragThresholdPx": 10,
+  "keyboardStepPx": 24,
+  "keyboardStepFraction": 0.05,
+  "modes": [
+    "splitBottom",
+    "dockLeft",
+    "fullRight",
+    "bottomDrawer",
+    "floating"
+  ],
+  "sizes": {
+    "$note": "Per-mode size, kept as a fraction of the column (splitBottom) or in px. Bounds are enforced while dragging, on load and on restore.",
+    "splitBottom": {
+      "unit": "fraction",
+      "default": 0.5,
+      "min": 0.2,
+      "max": 0.8
+    },
+    "dockLeft": {
+      "unit": "px",
+      "default": 380,
+      "min": 260,
+      "max": 720
+    },
+    "fullRight": {
+      "unit": "px",
+      "default": 420,
+      "min": 280,
+      "max": 720
+    },
+    "bottomDrawer": {
+      "unit": "px",
+      "default": 280,
+      "min": 160,
+      "max": 560
+    },
+    "floatingWidth": {
+      "unit": "px",
+      "default": 640,
+      "min": 360,
+      "max": 1200
+    },
+    "floatingHeight": {
+      "unit": "px",
+      "default": 520,
+      "min": 280,
+      "max": 900
+    }
+  },
+  "splitterAxis": {
+    "$note": "How each mode's splitter reads the pointer: its axis, the rect edge it counts from, the sign of the distance (a size grows away from that edge) and the rect extent a fraction divides by.",
+    "splitBottom": {
+      "axis": "y",
+      "edge": "bottom",
+      "sign": -1,
+      "extent": "height"
+    },
+    "dockLeft": {
+      "axis": "x",
+      "edge": "left",
+      "sign": 1,
+      "extent": "width"
+    },
+    "fullRight": {
+      "axis": "x",
+      "edge": "right",
+      "sign": -1,
+      "extent": "width"
+    },
+    "bottomDrawer": {
+      "axis": "y",
+      "edge": "bottom",
+      "sign": -1,
+      "extent": "height"
+    }
+  },
+  "zones": [
+    {
+      "$note": "Drop zones in test order; each `when` bound is a fraction of the workspace (omitted bounds are open). The last zone has no `when` and catches the rest. `ghost` is the preview rectangle as fractions of the workspace.",
+      "id": "bottomDrawer",
+      "when": {
+        "minY": 0.8,
+        "maxX": 0.7
+      },
+      "ghost": {
+        "left": 0,
+        "top": 0.62,
+        "width": 1,
+        "height": 0.38
+      }
+    },
+    {
+      "id": "dockLeft",
+      "when": {
+        "maxX": 0.15
+      },
+      "ghost": {
+        "left": 0,
+        "top": 0,
+        "width": 0.3,
+        "height": 1
+      }
+    },
+    {
+      "id": "splitBottom",
+      "when": {
+        "minX": 0.7,
+        "minY": 0.45
+      },
+      "ghost": {
+        "left": 0.7,
+        "top": 0.5,
+        "width": 0.3,
+        "height": 0.5
+      }
+    },
+    {
+      "id": "fullRight",
+      "when": {
+        "minX": 0.7
+      },
+      "ghost": {
+        "left": 0.7,
+        "top": 0,
+        "width": 0.3,
+        "height": 1
+      }
+    },
+    {
+      "id": "floating",
+      "ghost": {
+        "left": 0.2,
+        "top": 0.15,
+        "width": 0.6,
+        "height": 0.7
+      }
+    }
+  ],
+  "layoutKeys": {
+    "mode": "mode",
+    "lastDocked": "lastDocked",
+    "sizes": "sizes"
+  },
+  "tags": {
+    "pane": "aside",
+    "head": "div",
+    "block": "div",
+    "title": "h2",
+    "grip": "button",
+    "controls": "div",
+    "close": "button",
+    "menu": "div",
+    "menuItem": "button",
+    "splitter": "div",
+    "ghost": "div",
+    "backdrop": "div",
+    "float": "div"
+  },
+  "classes": {
+    "pane": "dock-pane",
+    "head": "dock-head",
+    "titleWrap": "dock-title-wrap",
+    "title": "dock-title",
+    "grip": "dock-grip",
+    "controls": "dock-controls",
+    "close": "dock-close",
+    "body": "dock-body",
+    "menu": "vs-menu dock-menu",
+    "menuItem": "vs-menu-item",
+    "menuHead": "vs-menu-head",
+    "selected": "is-selected",
+    "splitter": "dock-splitter",
+    "splitterColumn": "is-column",
+    "splitterRow": "is-row",
+    "splitterActive": "is-active",
+    "ghost": "dock-ghost",
+    "backdrop": "dock-backdrop",
+    "float": "dock-float",
+    "dragging": "is-dragging"
+  },
+  "attributes": {
+    "mode": "data-dock-mode",
+    "role": "role",
+    "ariaLabel": "aria-label",
+    "ariaHasPopup": "aria-haspopup",
+    "ariaExpanded": "aria-expanded",
+    "ariaOrientation": "aria-orientation",
+    "ariaValueNow": "aria-valuenow",
+    "ariaValueMin": "aria-valuemin",
+    "ariaValueMax": "aria-valuemax",
+    "ariaModal": "aria-modal",
+    "tabIndex": "tabindex"
+  },
+  "roles": {
+    "menu": "menu",
+    "menuItem": "menuitem",
+    "separator": "separator",
+    "dialog": "dialog"
+  },
+  "values": {
+    "menuPopup": "menu",
+    "orientationHorizontal": "horizontal",
+    "orientationVertical": "vertical",
+    "modalOff": "false",
+    "buttonType": "button",
+    "splitterTabIndex": "0",
+    "true": "true",
+    "false": "false"
+  },
+  "cssVariables": {
+    "size": "--dock-size",
+    "floatWidth": "--dock-float-width",
+    "floatHeight": "--dock-float-height"
+  },
+  "css": {
+    "px": "px",
+    "fractionPercent": 100,
+    "percent": "%"
+  },
+  "dom": {
+    "$note": "Page nodes the kit mounts against: the workspace row, and the body class while the floating window is open.",
+    "workspaceSelector": ".studio-main",
+    "bodyClassFloating": "dock-floating-open"
+  },
+  "events": {
+    "pointerDown": "pointerdown",
+    "pointerMove": "pointermove",
+    "pointerUp": "pointerup",
+    "pointerCancel": "pointercancel",
+    "keyDown": "keydown",
+    "click": "click",
+    "resize": "resize",
+    "dblClick": "dblclick"
+  },
+  "keys": {
+    "escape": "Escape",
+    "arrowUp": "ArrowUp",
+    "arrowDown": "ArrowDown",
+    "arrowLeft": "ArrowLeft",
+    "arrowRight": "ArrowRight",
+    "home": "Home"
+  }
+}

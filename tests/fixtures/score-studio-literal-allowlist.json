@@ -282,6 +282,9 @@
     "tools/score-studio/studio/kit/controlBinder.js": {
       "max": 8
     },
+    "tools/score-studio/studio/kit/dockGeometry.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/dom.js": {
       "max": 22
     },

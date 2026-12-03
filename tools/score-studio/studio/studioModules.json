@@ -38,6 +38,12 @@
       "$note": "Reusable JSON-configurable floating hover tooltip (delay, side flip, field order, width/gap) for Score Studio modals and dropdowns. Listeners are on bound nodes."
     },
     {
+      "id": "kitDockGeometry",
+      "path": "./kit/dockGeometry.js",
+      "enabled": true,
+      "$note": "The dock kit's pure parts from dockablePane.json: drop-zone hit test, ghost rectangles, size clamping, splitter drag sizes and stored-layout parsing. No DOM, no listeners."
+    },
+    {
       "id": "kitSearchableDropdown",
       "path": "./kit/searchableDropdown.js",
       "enabled": true,
