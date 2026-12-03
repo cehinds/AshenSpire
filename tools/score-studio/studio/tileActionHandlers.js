@@ -36,6 +36,7 @@ import {
 } from '../loadoutStore.js';
 import dragConfig from './tileDragDrop.json' with { type: 'json' };
 import {
+    MergeVisibleOrder,
     MoveInOrder,
     ToolbarViewFor,
 } from './galleryToolbarModel.js';
@@ -381,7 +382,7 @@ async function confirmDelete(name)
     return ConfirmDeckChange(document, asked);
 }
 
-function removeItem(id)
+function removeItemWithHistory(id)
 {
     const entry = state.items.find(item => item.key === id);
     if (!entry?._custom)
@@ -389,6 +390,7 @@ function removeItem(id)
         Toast(say(text.cannotDelete, { name: nameOf(kinds.item, id) }));
         return false;
     }
+    PushHistory();
     state.items = state.items.filter(item => item.key !== id);
     return true;
 }
@@ -399,11 +401,11 @@ function removeRecord(kind, id)
     {
         return RemoveLoadout(id);
     }
-    PushHistory();
-    if (kind === kinds.item && !removeItem(id))
+    if (kind === kinds.item)
     {
-        return false;
+        return removeItemWithHistory(id) && finishRemoval();
     }
+    PushHistory();
     if (kind === kinds.deck)
     {
         state.customDecks = state.customDecks.filter(deck => deck.id !== id);
@@ -454,9 +456,39 @@ function applyOrder(kind, order)
     ToolbarViewFor(galleryKeys[kind]).sort = handlerConfig.customSort;
 }
 
+function finishRemoval()
+{
+    afterStateChange();
+    return true;
+}
+
+// Every id of the kind in its current order: the saved custom order first, then the rest.
+function fullOrderOf(kind)
+{
+    if (kind === kinds.deck)
+    {
+        return state.customDecks.map(deck => deck.id);
+    }
+    if (kind === kinds.loadout)
+    {
+        return ListLoadouts().map(row => row.id);
+    }
+    const everyId = kind === kinds.card
+        ? state.cards.map(card => card.id)
+        : state.items.map(item => item.key);
+    const saved = (state.galleryOrder?.[orderKeys[kind]] ?? []).filter(id => everyId.includes(id));
+    return [
+        ...saved,
+        ...everyId.filter(id => !saved.includes(id)),
+    ];
+}
+
 function reorderAction({ kind, ids, beforeId, displayedIds })
 {
-    const order = MoveInOrder(displayedIds, ids, beforeId);
+    const order = MergeVisibleOrder(
+        fullOrderOf(kind),
+        MoveInOrder(displayedIds, ids, beforeId),
+    );
     if (kind !== kinds.loadout)
     {
         PushHistory();
