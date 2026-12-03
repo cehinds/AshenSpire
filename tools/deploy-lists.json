@@ -67,20 +67,8 @@
     "stackAll": "orderedStack"
   },
   "defaultMergeStrategy": "lastWins",
-  "targetKey": {
-    "$note": "A deployment target is kind, class and mode joined by the separator; no class means every class.",
-    "separator": ":",
-    "classlessToken": "*"
-  },
-  "startingTarget": {
-    "$note": "The target the game reads for a class starting deck.",
-    "kind": "deck",
-    "deployMode": "replaceStarting"
-  },
-  "coreCardPrefix": {
-    "$note": "Studio ids for Core cards start with this; a game without that prefix uses the bare id.",
-    "value": "core."
-  },
+  "stockDeployPath": "content/source/studioDeploy.json",
+  "stockDeployNote": "The stock deployment document owns the target key, starting target and core card prefix.",
   "localDeployPath": ".studio-local/deploy.json",
   "localGeneratedDir": ".studio-local/generated",
   "generatedModulesDir": "src/content/generated",

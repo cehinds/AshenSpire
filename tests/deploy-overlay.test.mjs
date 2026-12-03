@@ -156,15 +156,10 @@ test('the stock deployment is empty and carries the configured target key', () =
     assert.deepEqual(stock.byTarget, {});
     assert.deepEqual(stock.ignored, []);
     assert.equal(stock.mergeStrategy, config.defaultMergeStrategy);
-    assert.deepEqual(stock.targetKey, {
-        separator: config.targetKey.separator,
-        classlessToken: config.targetKey.classlessToken,
-    });
-    assert.equal(stock.coreCardPrefix, config.coreCardPrefix.value);
-    assert.deepEqual(stock.startingTarget, {
-        kind: config.startingTarget.kind,
-        deployMode: config.startingTarget.deployMode,
-    });
+    assert.equal(config.targetKey, undefined, 'the stock document owns the key format');
+    assert.deepEqual(Object.keys(stock.targetKey).sort(), ['classlessToken', 'separator']);
+    assert.equal(typeof stock.coreCardPrefix, 'string');
+    assert.deepEqual(Object.keys(stock.startingTarget).sort(), ['deployMode', 'kind']);
 });
 
 function makePromoteRoot()
@@ -175,6 +170,9 @@ function makePromoteRoot()
     mkdirSync(join(decksPath, '..'), { recursive: true });
     writeFileSync(decksPath, JsonText(cases.promote.decksFile));
     writeFileSync(loadoutsPath, JsonText(cases.promote.loadoutsFile));
+    const stockPath = join(root, config.stockDeployPath);
+    mkdirSync(join(stockPath, '..'), { recursive: true });
+    writeFileSync(stockPath, JsonText(cases.sources.deploy));
     WriteLocalDeploy(root, manifestWith(config.defaultMergeStrategy), config);
     return root;
 }

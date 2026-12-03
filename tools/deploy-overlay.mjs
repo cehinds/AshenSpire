@@ -50,7 +50,7 @@ function entriesOf(list, kindConfig)
     return entries;
 }
 
-function requireClassId(list, config)
+function requireClassId(list, config, stock)
 {
     const classId = list.assignedClassId ?? null;
     if (classId === null)
@@ -58,14 +58,14 @@ function requireClassId(list, config)
         return;
     }
     const classPattern = new RegExp(config.classIdPattern.value);
-    const isReserved = classId === config.targetKey.classlessToken;
+    const isReserved = classId === stock.targetKey.classlessToken;
     if (typeof classId !== 'string' || !classPattern.test(classId) || isReserved)
     {
         fail(`list '${list.id}' has an unusable class '${classId}'`);
     }
 }
 
-export function ValidateManifest(manifest, config)
+export function ValidateManifest(manifest, config, stock)
 {
     if (!manifest || typeof manifest !== 'object' || !Array.isArray(manifest.lists))
     {
@@ -82,7 +82,7 @@ export function ValidateManifest(manifest, config)
         }
         seenIds.add(list.id);
         requireKnown('deploy mode', list.deployMode, config.deployModes);
-        requireClassId(list, config);
+        requireClassId(list, config, stock);
         entriesOf(list, kindConfigFor(config, list.kind));
     }
     return strategy;
@@ -119,23 +119,23 @@ function upsertRecord(records, list, kindConfig, nowIso)
     records[index] = record;
 }
 
-function targetKeyFor(list, config)
+function targetKeyFor(list, stock)
 {
-    const classPart = list.assignedClassId ?? config.targetKey.classlessToken;
+    const classPart = list.assignedClassId ?? stock.targetKey.classlessToken;
     return [
         list.kind,
         classPart,
         list.deployMode,
-    ].join(config.targetKey.separator);
+    ].join(stock.targetKey.separator);
 }
 
-function resolveDeployment(lists, strategy, config)
+function resolveDeployment(lists, strategy, config, stock)
 {
     const byTarget = {};
     const ignored = [];
     for (const list of lists)
     {
-        const key = targetKeyFor(list, config);
+        const key = targetKeyFor(list, stock);
         const entries = entriesOf(list, kindConfigFor(config, list.kind));
         const target = byTarget[key];
         if (strategy === config.mergeStrategyRoles.keepFirst && target)
@@ -161,16 +161,8 @@ function resolveDeployment(lists, strategy, config)
             };
     }
     return {
+        ...stock,
         mergeStrategy: strategy,
-        targetKey: {
-            separator: config.targetKey.separator,
-            classlessToken: config.targetKey.classlessToken,
-        },
-        startingTarget: {
-            kind: config.startingTarget.kind,
-            deployMode: config.startingTarget.deployMode,
-        },
-        coreCardPrefix: config.coreCardPrefix.value,
         byTarget,
         ignored,
     };
@@ -183,7 +175,7 @@ function sourceRecords(bundle, kindConfig)
 
 export function ApplyLocalDeployOverlay(sources, deployManifest, config)
 {
-    const strategy = ValidateManifest(deployManifest, config);
+    const strategy = ValidateManifest(deployManifest, config, sources.deploy);
     const overlaid = {
         decks: CloneJson(sources.decks),
         loadouts: CloneJson(sources.loadouts),
@@ -194,7 +186,7 @@ export function ApplyLocalDeployOverlay(sources, deployManifest, config)
         const kindConfig = kindConfigFor(config, list.kind);
         upsertRecord(sourceRecords(overlaid[kindConfig.sourceKey], kindConfig), list, kindConfig);
     }
-    return { ...overlaid, deployed: resolveDeployment(lists, strategy, config) };
+    return { ...overlaid, deployed: resolveDeployment(lists, strategy, config, sources.deploy) };
 }
 
 export function ReadLocalDeploy(root, config)
@@ -204,7 +196,7 @@ export function ReadLocalDeploy(root, config)
 
 export function WriteLocalDeploy(root, manifest, config)
 {
-    ValidateManifest(manifest, config);
+    ValidateManifest(manifest, config, ReadStockDeploy(root, config));
     WriteJsonFile(join(root, config.localDeployPath), manifest);
 }
 
@@ -223,9 +215,15 @@ function emptyLoadouts(config)
     };
 }
 
+export function ReadStockDeploy(root, config)
+{
+    return ReadJsonFile(join(root, config.stockDeployPath));
+}
+
 export function ReadPromotedSources(root, config)
 {
     return {
+        deploy: ReadStockDeploy(root, config),
         decks: ReadJsonFile(join(root, config.promotedDecksPath)),
         loadouts: ReadJsonFileOr(join(root, config.promotedLoadoutsPath), emptyLoadouts(config)),
     };

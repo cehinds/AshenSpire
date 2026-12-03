@@ -11,7 +11,6 @@ import {
     DeploySummary,
     PromoteDeployLists,
     ReadLocalDeploy,
-    ValidateManifest,
     WriteLocalDeploy,
 } from './deploy-overlay.mjs';
 import {
@@ -126,7 +125,6 @@ async function restoreLocalDeploy(context, previous)
 async function postLocalDeploy(req, res, context)
 {
     const manifest = await readJsonBody(req);
-    ValidateManifest(manifest, config);
     const previous = ReadLocalDeploy(context.root, config);
     WriteLocalDeploy(context.root, manifest, config);
     const buildError = await buildLocalDeploy(context);
