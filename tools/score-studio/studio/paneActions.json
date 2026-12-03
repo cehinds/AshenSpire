@@ -166,8 +166,6 @@
     "blockTag": "div",
     "labelTag": "label",
     "inputTag": "input",
-    "selectTag": "select",
-    "optionTag": "option",
     "buttonTag": "button",
     "noteClass": "studio-muted",
     "labelClass": "pane-name-label",
@@ -180,7 +178,40 @@
     "maxLength": 60,
     "deckDialogClass": "studio-modal pane-deck-dialog",
     "deckRowClass": "pane-deck-row",
-    "deckLabelClass": "pane-deck-label"
+    "deckLabelClass": "pane-deck-label",
+    "formMethod": "dialog",
+    "pointerDownEvent": "pointerdown"
+  },
+  "deckDialogText": {
+    "$note": "StudioText keys the Save to deck modal reads: modal is its heading, note, label and buttons; picker is the dropdown's counts, badges, tooltip lines and chip words.",
+    "modal": {
+      "heading": "editorDock.cardSave.menu.saveToDeckHeading",
+      "note": "editorDock.cardSave.menu.saveToDeckNote",
+      "label": "editorDock.cardSave.menu.saveToDeckLabel",
+      "searchPlaceholder": "editorDock.cardSave.menu.saveToDeckSearch",
+      "emptyText": "editorDock.cardSave.menu.saveToDeckEmpty",
+      "confirmText": "editorDock.cardSave.menu.saveToDeckConfirm",
+      "confirmOpenText": "editorDock.cardSave.menu.saveToDeckConfirmOpen",
+      "cancelText": "editorDock.cardSave.menu.saveToDeckCancel"
+    },
+    "picker": {
+      "selectAll": "editorDock.cardSave.menu.saveToDeckSelectAll",
+      "remove": "editorDock.cardSave.menu.saveToDeckRemove",
+      "overflowOne": "editorDock.cardSave.menu.saveToDeckOverflowOne",
+      "overflowMany": "editorDock.cardSave.menu.saveToDeckOverflowMany",
+      "confirmMany": "editorDock.cardSave.menu.saveToDecksConfirm",
+      "cardOne": "editorDock.cardSave.menu.deckCardOne",
+      "cardMany": "editorDock.cardSave.menu.deckCardMany",
+      "itemOne": "editorDock.cardSave.menu.deckItemOne",
+      "itemMany": "editorDock.cardSave.menu.deckItemMany",
+      "activeBadge": "editorDock.cardSave.menu.deckActiveBadge",
+      "activeDeck": "editorDock.cardSave.menu.deckActive",
+      "builtIn": "editorDock.cardSave.menu.deckBuiltIn",
+      "custom": "editorDock.cardSave.menu.deckCustom",
+      "classLabel": "editorDock.cardSave.menu.deckClass",
+      "created": "editorDock.cardSave.menu.deckCreated",
+      "updated": "editorDock.cardSave.menu.deckUpdated"
+    }
   },
   "deckPicker": {
     "$note": "Overrides for studio/kit/searchableDropdown.json and studio/kit/hoverTooltip.json used by the Save to deck modal.",

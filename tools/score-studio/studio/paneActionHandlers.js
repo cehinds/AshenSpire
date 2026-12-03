@@ -51,16 +51,7 @@ const SaveAsText = Object.freeze({
     confirmText: 'editorDock.cardSave.menu.saveAsConfirm',
     cancelText: 'editorDock.cardSave.menu.saveAsCancel',
 });
-const SaveToDeckText = Object.freeze({
-    heading: 'editorDock.cardSave.menu.saveToDeckHeading',
-    note: 'editorDock.cardSave.menu.saveToDeckNote',
-    label: 'editorDock.cardSave.menu.saveToDeckLabel',
-    searchPlaceholder: 'editorDock.cardSave.menu.saveToDeckSearch',
-    emptyText: 'editorDock.cardSave.menu.saveToDeckEmpty',
-    confirmText: 'editorDock.cardSave.menu.saveToDeckConfirm',
-    confirmOpenText: 'editorDock.cardSave.menu.saveToDeckConfirmOpen',
-    cancelText: 'editorDock.cardSave.menu.saveToDeckCancel',
-});
+const SaveToDeckText = paneTable.deckDialogText.modal;
 const ConfirmPart = Object.freeze({
     heading: 'heading',
     note: 'note',
@@ -156,16 +147,21 @@ async function applyTemplate(card, templateId)
     Toast(StudioText(Text.applied, tokens));
 }
 
-async function saveAs(card)
+function dialogTexts(textKeys, card)
 {
     const asked = {};
-    for (const [part, key] of Object.entries(SaveAsText))
+    for (const [part, key] of Object.entries(textKeys))
     {
         asked[part] = StudioText(key, { name: card.name });
     }
+    return asked;
+}
+
+async function saveAs(card)
+{
     const name = await AskName(
         document,
-        asked,
+        dialogTexts(SaveAsText, card),
         card.name,
     );
     if (name && DuplicateSelectedCard(name))
@@ -183,22 +179,27 @@ async function revert(card)
     }
 }
 
+async function chooseDecks(card)
+{
+    const chosen = await AskDeck(
+        document,
+        dialogTexts(SaveToDeckText, card),
+        LivePaneFacts().decksToAdd,
+    );
+    return {
+        targetIds: chosen?.deckIds || [],
+        openDeck: Boolean(chosen?.openDeck),
+    };
+}
+
 async function saveToDeck(card, deckId)
 {
-    let targetIds = deckId ? [deckId] : [];
-    let openDeck = false;
-    if (!targetIds.length)
-    {
-        const decks = LivePaneFacts().decksToAdd;
-        const asked = {};
-        for (const [part, key] of Object.entries(SaveToDeckText))
-        {
-            asked[part] = StudioText(key, { name: card.name });
+    const { targetIds, openDeck } = deckId
+        ? {
+            targetIds: [deckId],
+            openDeck: false,
         }
-        const chosen = await AskDeck(document, asked, decks);
-        targetIds = chosen?.deckIds || [];
-        openDeck = Boolean(chosen?.openDeck);
-    }
+        : await chooseDecks(card);
     if (!targetIds.length)
     {
         return;
