@@ -66,15 +66,17 @@ function retryOffer(run)
 async function noteKindsNotInGame(manifest)
 {
     const config = await LoadDeployConfig();
-    const kinds = config?.kinds ?? [];
-    const deployedKinds = new Set(manifest.lists.map(list => list.kind));
-    const unused = kinds.some(kind =>
-        deployedKinds.has(kind.id) && kind.appliesInGame === false
+    const consumers = new Set(config?.gameConsumers?.value ?? []);
+    const separator = manifestConfig.consumerSeparator;
+    const unused = manifest.lists.filter(list =>
+        !consumers.has([list.kind, list.deployMode].join(separator))
     );
-    if (unused)
+    if (!unused.length)
     {
-        NotifyInfo(DeployText(ToastWords.notInGame));
+        return;
     }
+    const names = unused.map(list => list.name).join(manifestConfig.nameListSeparator);
+    NotifyInfo(DeployText(ToastWords.notInGame, { names }));
 }
 
 /** Writes the local deploy to the server, then reloads Play so it reads the overlay. */

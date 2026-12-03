@@ -13,8 +13,6 @@
       },
       "copiesField": "copies",
       "$noteCopiesField": "A stored deck keeps each card id once and its extra copies here; deploy entries repeat ids.",
-      "appliesInGame": true,
-      "$noteAppliesInGame": "True when the game reads this kind's deployed lists; false shows a notice after deploying.",
       "phase1Enabled": true
     },
     {
@@ -28,7 +26,6 @@
         "deployMode"
       ],
       "recordDefaults": {},
-      "appliesInGame": false,
       "phase1Enabled": true
     },
     {
@@ -52,6 +49,12 @@
       "phase1Enabled": false
     }
   ],
+  "gameConsumers": {
+    "$note": "The kind:mode pairs the game reads today; any other deployed list gets a notice after Deploy & Play.",
+    "value": [
+      "deck:replaceStarting"
+    ]
+  },
   "deployModes": [
     "replaceStarting",
     "addToPool",

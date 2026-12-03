@@ -204,7 +204,7 @@
         "other": "Deployed {count} lists and reloaded Play."
       },
       "switchToPlay": "Switch to Play",
-      "notInGame": "Loadouts are in the local build, but the game does not use them for starting gear yet.",
+      "notInGame": "In the local build, but the game does not read this kind or mode yet: {names}.",
       "deployFailed": "Deploy failed: {error}",
       "retry": "Retry",
       "reset": "Restored stock build",

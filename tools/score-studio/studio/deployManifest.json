@@ -23,5 +23,7 @@
     "mergeStrategy": "mergeStrategy",
     "lists": "lists"
   },
-  "nameSeparator": " "
+  "nameSeparator": " ",
+  "consumerSeparator": ":",
+  "nameListSeparator": ", "
 }
