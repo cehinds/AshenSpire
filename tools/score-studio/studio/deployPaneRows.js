@@ -13,6 +13,7 @@ import {
     EntryName,
 } from './deployListsSource.js';
 import { Render } from '../dialogKit.js';
+import { MarkTile } from './kit/tileActions.js';
 
 const {
     attributes: Attribute,
@@ -345,6 +346,18 @@ export function RenderListCard(list, context, handlers)
     if (context.reorderable)
     {
         wireReorder(card, list, handlers);
+    }
+    if (context.acceptsDrops)
+    {
+        MarkTile(
+            card,
+            {
+                kind: list.kind,
+                id: list.id,
+                name: list.name,
+                mergeOnly: true,
+            },
+        );
     }
     return card;
 }

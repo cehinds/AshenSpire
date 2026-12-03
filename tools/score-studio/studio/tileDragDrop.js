@@ -68,6 +68,10 @@ export function DropIntent(dragKind, targetKind, sameGrid, nearEdge)
 
 function isNearEdge(event, tile)
 {
+    if (tile.dataset[attributes.mergeOnly])
+    {
+        return false;
+    }
     const box = tile.getBoundingClientRect();
     const share = Math.min(dragConfig.edgeShare, dragConfig.maxEdgeShare);
     const across = (event.clientX - box.left) / box.width;
@@ -104,8 +108,10 @@ function markTargets(doc, on)
     for (const tile of doc.querySelectorAll(attributes.kindSelector))
     {
         const kind = tileKind(tile);
-        const isTarget = kind === rule.target && tile !== drag.tile;
-        const isSibling = kind === drag.kind && tile.parentElement === drag.tile.parentElement;
+        const isOwnKind = kind === drag.kind;
+        const sharesGrid = tile.parentElement === drag.tile.parentElement;
+        const isTarget = kind === rule.target && tile !== drag.tile && (!isOwnKind || sharesGrid);
+        const isSibling = isOwnKind && sharesGrid;
         tile.classList.toggle(marks.valid, on && isTarget);
         tile.classList.toggle(marks.dimmed, on && !isTarget && !isSibling);
         if (on && isTarget)

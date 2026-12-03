@@ -66,6 +66,8 @@ body.studio-body .list-card {
   overflow: hidden;
 }
 body.studio-body .list-card.is-drop-target { outline: 2px dashed var(--st-accent); outline-offset: -2px; }
+body.studio-body .list-card[data-tile-kind] { position: relative; }
+body.studio-body.is-tile-dragging .list-card.is-drop-valid { outline-offset: -2px; }
 body.studio-body .list-row {
   display: flex;
   align-items: center;

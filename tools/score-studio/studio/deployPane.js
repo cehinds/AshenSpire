@@ -260,6 +260,7 @@ export class DeployPane
                     isRenaming: this.renamingKey === rowKey(row.list),
                     showMode: isDeployTab,
                     reorderable: isDeployTab,
+                    acceptsDrops: !isDeployTab,
                     isDeployed: IsDeployed(deploy, row.list.id),
                     deployMode: row.deployMode,
                     modes,
