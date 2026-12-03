@@ -1,0 +1,104 @@
+/* The Visual-Studio-style dropdown menu and split button (studio/kit/vsMenu.js). */
+body.studio-body .vs-split {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+}
+body.studio-body .vs-split-main,
+body.studio-body .vs-split-caret {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  border: 1px solid var(--st-border);
+  background: var(--st-surface-2);
+  color: var(--st-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+body.studio-body .vs-split-main {
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: 6px 0 0 6px;
+  max-width: 260px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+body.studio-body .vs-split-caret {
+  justify-content: center;
+  width: 22px;
+  padding: 0;
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  color: var(--st-muted);
+  font-size: 11px;
+}
+body.studio-body .vs-split-main:hover,
+body.studio-body .vs-split-caret:hover { background: var(--st-surface); color: var(--st-text); }
+body.studio-body .vs-split-main:disabled,
+body.studio-body .vs-split-caret:disabled { opacity: .5; cursor: not-allowed; }
+body.studio-body .vs-split-main.is-run,
+body.studio-body .vs-split-caret.is-run {
+  border-color: color-mix(in srgb, var(--st-good) 55%, transparent);
+  background: color-mix(in srgb, var(--st-good) 16%, transparent);
+  color: var(--st-good);
+}
+body.studio-body .vs-split-main.is-run:hover,
+body.studio-body .vs-split-caret.is-run:hover {
+  background: color-mix(in srgb, var(--st-good) 26%, transparent);
+}
+body.studio-body .vs-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 75;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 230px;
+  padding: 4px;
+  border: 1px solid var(--st-border);
+  border-radius: 6px;
+  background: var(--st-surface-2);
+  box-shadow: 0 10px 28px rgb(0 0 0 / .5);
+}
+body.studio-body .vs-menu.is-right { left: auto; right: 0; }
+body.studio-body .vs-menu[hidden] { display: none; }
+body.studio-body .vs-menu-head {
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--st-muted);
+}
+body.studio-body .vs-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--st-text);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+body.studio-body .vs-menu-item:hover,
+body.studio-body .vs-menu-item:focus-visible { background: var(--st-surface); }
+body.studio-body .vs-menu-item:disabled { opacity: .5; cursor: not-allowed; }
+body.studio-body .vs-menu-item.is-selected { color: var(--st-accent); font-weight: 600; }
+body.studio-body .vs-menu-sep { height: 1px; margin: 4px 0; background: var(--st-border); }
+body.studio-body .vs-menu-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+body.studio-body .vs-menu-check:hover { background: var(--st-surface); }
+body.studio-body .vs-menu-check input { margin: 0; accent-color: var(--st-accent); }

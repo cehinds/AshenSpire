@@ -1,0 +1,208 @@
+{
+  "$note": "Words of Deployable Lists: the dockable pane kit, the Git branch and Run controls in the topbar, and the Deploy & Lists pane with its promote dialog.",
+  "dock": {
+    "$note": "The dock kit's title bar, its Dock to menu and the ghost drop zones.",
+    "title": "Deploy & Lists",
+    "grip": "⋮⋮",
+    "gripTip": "Dock to… (or drag the title bar to dock)",
+    "headTip": "Drag to dock: Properties split, Left, Right, Bottom drawer or a floating window",
+    "menuHead": "Dock to…",
+    "closeGlyph": "×",
+    "closeTip": "Close the floating window",
+    "splitterTip": "Drag to resize, double-click to reset",
+    "modes": {
+      "$note": "Words for the dock modes entries.",
+      "splitBottom": "50% split in Properties",
+      "dockLeft": "Dock left",
+      "fullRight": "Full right pane",
+      "bottomDrawer": "Bottom drawer",
+      "floating": "Floating window"
+    },
+    "zones": {
+      "$note": "Words for the dock zones entries.",
+      "splitBottom": "Drop: 50% split in Properties",
+      "dockLeft": "Drop: dock left",
+      "fullRight": "Drop: full right pane",
+      "bottomDrawer": "Drop: bottom drawer",
+      "floating": "Drop: floating window"
+    }
+  },
+  "topbar": {
+    "$note": "The Git branch menu, the Run target menu and the status pill.",
+    "branchTip": "Current Git branch",
+    "branchGlyph": "⎇",
+    "caret": "▾",
+    "branchMenuHead": "Branches",
+    "currentHint": "current",
+    "newBranch": "+ New branch…",
+    "manageBranches": "Manage branches…",
+    "fetchSync": "↻ Fetch / Sync",
+    "noBranches": "No branches found",
+    "unavailableTip": "Needs a local Studio started with --editor-write",
+    "runTip": "Run the selected build target",
+    "runGlyph": "▶",
+    "runLabel": "{glyph} {target}",
+    "runLabelWithLists": "{glyph} {target} ({count} lists)",
+    "targetMenuHead": "Build target",
+    "flagsHead": "Feature flags",
+    "configure": "Configure Deploy Lists…",
+    "statusStock": "Stock build",
+    "statusDeployed": "Local deploy: {count} lists ({strategy})",
+    "statusUnknown": "Deploy status unavailable",
+    "statusTip": "Open Deploy & Lists",
+    "targets": {
+      "$note": "Words for the topbar targets entries.",
+      "localOverlay": {
+        "$note": "Words for the topbar targets localOverlay entries.",
+        "label": "Local Overlay",
+        "hint": "local"
+      },
+      "devBuild": {
+        "$note": "Words for the topbar targets devBuild entries.",
+        "label": "Dev Build",
+        "hint": "dev"
+      },
+      "testBuild": {
+        "$note": "Words for the topbar targets testBuild entries.",
+        "label": "Test Build",
+        "hint": "test"
+      },
+      "stock": {
+        "$note": "Words for the topbar targets stock entries.",
+        "label": "Stock (Clean)",
+        "hint": "base"
+      }
+    },
+    "flags": {
+      "$note": "Words for the topbar flags entries.",
+      "expandedCombat": "Expanded Combat",
+      "classlessLoadouts": "Classless Loadouts",
+      "debugHud": "Debug Combat HUD"
+    },
+    "toasts": {
+      "$note": "Words for the topbar toasts entries.",
+      "switched": "Switched to {branch}.",
+      "created": "Created and switched to {branch}.",
+      "fetched": "Fetched from origin.",
+      "failed": "Git failed: {error}",
+      "retry": "Retry",
+      "targetSelected": "Run target: {target}.",
+      "runStock": "Restored the stock build, opening Play.",
+      "runLocal": "Opening Play with the local overlay.",
+      "runUrl": "Opened {target}."
+    },
+    "dialogs": {
+      "$note": "Words for the topbar dialogs entries.",
+      "newBranchTitle": "New branch",
+      "newBranchLabel": "Branch name",
+      "newBranchPlaceholder": "feature/my-lists",
+      "create": "Create",
+      "cancel": "Cancel",
+      "manageTitle": "Manage branches",
+      "manageNote": "Pick a branch to switch to it. Uncommitted changes can block a switch.",
+      "switch": "Switch",
+      "close": "Close"
+    }
+  },
+  "pane": {
+    "$note": "The Deploy & Lists pane: tabs, search, rows, footer.",
+    "tabs": {
+      "$note": "Words for the pane tabs entries.",
+      "deploy": "Local Deploy",
+      "decks": "Decks",
+      "loadouts": "Loadouts"
+    },
+    "tabsLabel": "Lists",
+    "searchPlaceholder": "Filter lists…",
+    "searchLabel": "Filter lists",
+    "empty": {
+      "$note": "Words for the pane empty entries.",
+      "deploy": "Nothing deployed yet. Add a deck or loadout with its Deploy toggle.",
+      "decks": "No decks yet.",
+      "loadouts": "No loadouts yet.",
+      "filtered": "No list matches the filter."
+    },
+    "row": {
+      "$note": "Words for the pane row entries.",
+      "classless": "Classless",
+      "classLabel": "Class: {name}",
+      "cards": "{count} cards",
+      "gear": "{count} gear",
+      "unfold": "▾",
+      "fold": "▴",
+      "unfoldTip": "Show the contents",
+      "foldTip": "Hide the contents",
+      "removeChip": "Remove {name}",
+      "chipRemove": "×",
+      "targetPath": "Saved to {path}",
+      "renameTip": "Double-click to rename",
+      "remove": "Remove from deploy",
+      "removeGlyph": "×",
+      "deployToggle": "Deploy",
+      "dragTip": "Drag to reorder",
+      "kindDeck": "Deck",
+      "kindLoadout": "Loadout"
+    },
+    "actions": {
+      "$note": "Words for the pane actions entries.",
+      "rename": "✎ Rename",
+      "save": "Save",
+      "saveAs": "Save as…",
+      "exportJson": "Export JSON",
+      "copySuffix": "(Copy)",
+      "saved": "Saved {name} to {path}.",
+      "cloned": "Cloned {name} as {copy}.",
+      "exported": "Exported {name}.",
+      "saveFailed": "Could not save {name}: {error}",
+      "exportFile": "{id}.json"
+    },
+    "modes": {
+      "$note": "Words for the pane modes entries.",
+      "replaceStarting": "Replace",
+      "addToPool": "Add",
+      "overrideRewards": "Rewards"
+    },
+    "modesTip": "How this list changes the game",
+    "footer": {
+      "$note": "Words for the pane footer entries.",
+      "mergeLabel": "Merge",
+      "mergeTip": "How lists aimed at the same target combine",
+      "reset": "Reset",
+      "promote": "Promote…",
+      "deployPlay": "Deploy & Play",
+      "strategies": {
+        "$note": "Words for the pane footer strategies entries.",
+        "lastWins": "Last wins",
+        "orderedStack": "Ordered stack",
+        "singleReplace": "Single replace"
+      }
+    },
+    "unavailable": "Deploying needs a local Studio started with --editor-write.",
+    "toasts": {
+      "$note": "Words for the pane toasts entries.",
+      "deployed": "Deployed {count} lists and reloaded Play.",
+      "switchToPlay": "Switch to Play",
+      "deployFailed": "Deploy failed: {error}",
+      "retry": "Retry",
+      "reset": "Restored stock build",
+      "resetFailed": "Reset failed: {error}",
+      "nothingToDeploy": "Add at least one list to the local deploy first.",
+      "added": "{name} added to the local deploy.",
+      "removed": "{name} removed from the local deploy.",
+      "promoted": "Promoted {count} lists into the repo files.",
+      "publish": "Publish to dev",
+      "promoteFailed": "Promote failed: {error}"
+    }
+  },
+  "promote": {
+    "$note": "The Promote… dialog: pick deployed lists to write into the repo's content files.",
+    "title": "Promote lists",
+    "note": "Writes the checked lists into the repo files below. Publish to dev sends them on.",
+    "confirm": "Promote",
+    "cancel": "Cancel",
+    "nothing": "No deployed lists to promote.",
+    "rowUnfold": "▾",
+    "rowFold": "▴",
+    "entries": "{count} entries"
+  }
+}

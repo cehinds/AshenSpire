@@ -44,6 +44,36 @@
       "$note": "The dock kit's pure parts from dockablePane.json: drop-zone hit test, ghost rectangles, size clamping, splitter drag sizes and stored-layout parsing. No DOM, no listeners."
     },
     {
+      "id": "kitPointerDrag",
+      "path": "./kit/pointerDrag.js",
+      "enabled": true,
+      "$note": "One pointer drag for the dock kit: start threshold, move, drop, and Escape or a cancelled pointer to put things back. Listeners last for one drag."
+    },
+    {
+      "id": "kitVsMenu",
+      "path": "./kit/vsMenu.js",
+      "enabled": true,
+      "$note": "The Visual-Studio-style dropdown: open and close, one open at a time, Escape, outside press and arrow keys. Listens on its own triggers and the document."
+    },
+    {
+      "id": "kitVsMenuParts",
+      "path": "./kit/vsMenuParts.js",
+      "enabled": true,
+      "$note": "Render helpers for VsMenu entries: heading, item, separator and check row. No listeners of its own."
+    },
+    {
+      "id": "kitDockSplitter",
+      "path": "./kit/dockSplitter.js",
+      "enabled": true,
+      "$note": "The draggable, keyboard-operable bar between a docked pane and the workspace. Listens only on its own bar."
+    },
+    {
+      "id": "kitDockablePane",
+      "path": "./kit/dockablePane.js",
+      "enabled": true,
+      "$note": "A Visual-Studio-style pane that docks as a split, left, right, bottom drawer or floating window, with ghost drop zones and a stored layout. Listens on its title bar and, for Escape, the document."
+    },
+    {
       "id": "kitSearchableDropdown",
       "path": "./kit/searchableDropdown.js",
       "enabled": true,

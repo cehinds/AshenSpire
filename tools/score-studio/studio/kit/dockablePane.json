@@ -3,6 +3,7 @@
   "storageKey": "ashenspire:scoreStudioDockLayout:v1",
   "defaultMode": "splitBottom",
   "fallbackDockedMode": "splitBottom",
+  "splitFallbackMode": "fullRight",
   "floatingMode": "floating",
   "fractionUnit": "fraction",
   "dragThresholdPx": 10,
@@ -60,25 +61,41 @@
       "axis": "y",
       "edge": "bottom",
       "sign": -1,
-      "extent": "height"
+      "extent": "height",
+      "orientation": "horizontal",
+      "classKey": "splitterRow",
+      "arrowDecrease": "ArrowUp",
+      "arrowIncrease": "ArrowDown"
     },
     "dockLeft": {
       "axis": "x",
       "edge": "left",
       "sign": 1,
-      "extent": "width"
+      "extent": "width",
+      "orientation": "vertical",
+      "classKey": "splitterColumn",
+      "arrowDecrease": "ArrowLeft",
+      "arrowIncrease": "ArrowRight"
     },
     "fullRight": {
       "axis": "x",
       "edge": "right",
       "sign": -1,
-      "extent": "width"
+      "extent": "width",
+      "orientation": "vertical",
+      "classKey": "splitterColumn",
+      "arrowDecrease": "ArrowLeft",
+      "arrowIncrease": "ArrowRight"
     },
     "bottomDrawer": {
       "axis": "y",
       "edge": "bottom",
       "sign": -1,
-      "extent": "height"
+      "extent": "height",
+      "orientation": "horizontal",
+      "classKey": "splitterRow",
+      "arrowDecrease": "ArrowUp",
+      "arrowIncrease": "ArrowDown"
     }
   },
   "zones": [
@@ -212,7 +229,8 @@
     "buttonType": "button",
     "splitterTabIndex": "0",
     "true": "true",
-    "false": "false"
+    "false": "false",
+    "classSeparator": " "
   },
   "cssVariables": {
     "size": "--dock-size",
@@ -227,7 +245,9 @@
   "dom": {
     "$note": "Page nodes the kit mounts against: the workspace row, and the body class while the floating window is open.",
     "workspaceSelector": ".studio-main",
-    "bodyClassFloating": "dock-floating-open"
+    "bodyClassFloating": "dock-floating-open",
+    "noDragSelector": "button, input, select, textarea, a",
+    "focusSelector": "button:not([hidden]), input, select, textarea"
   },
   "events": {
     "pointerDown": "pointerdown",
@@ -246,5 +266,7 @@
     "arrowLeft": "ArrowLeft",
     "arrowRight": "ArrowRight",
     "home": "Home"
-  }
+  },
+  "floatingWidthKey": "floatingWidth",
+  "floatingHeightKey": "floatingHeight"
 }
