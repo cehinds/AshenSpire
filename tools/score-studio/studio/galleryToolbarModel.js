@@ -54,7 +54,7 @@ export function MatchesToolbar(view, row)
     return view.kinds.size === 0 || view.kinds.has(row.kind);
 }
 
-/** The class picker's rows: All classes first, then each class, then the classless choice. */
+/** The class picker rows: All first, the classes in the configured order, then Classless. */
 export function ClassPickerRows(classes, labels)
 {
     return [
@@ -62,7 +62,7 @@ export function ClassPickerRows(classes, labels)
             id: classConfig.allId,
             label: labels.all,
         },
-        ...classes.map(row => ({
+        ...ApplyCustomOrder(classes, classConfig.order, row => row.id).map(row => ({
             id: row.id,
             label: row.name || row.id,
         })),
