@@ -517,5 +517,38 @@
         "expected": []
       }
     ]
+  },
+  "runState": {
+    "unknownIds": [
+      "custom.card_not_in_game",
+      "core.notARealCard"
+    ],
+    "legacy": {
+      "classId": "herald",
+      "studioIds": [
+        "core.strike",
+        "core.strike",
+        "core.defend",
+        "custom.card_x"
+      ],
+      "gameIds": [
+        "strike",
+        "strike",
+        "defend"
+      ]
+    },
+    "core": {
+      "classId": "reaver",
+      "studioIds": [
+        "core.strike",
+        "core.strike",
+        "core.defend"
+      ],
+      "gameIds": [
+        "core.strike",
+        "core.strike",
+        "core.defend"
+      ]
+    }
   }
 }
