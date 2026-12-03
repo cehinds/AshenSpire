@@ -32,6 +32,12 @@
       "$note": "Turns the context-menu registry JSON into menu items and finds the target under a press. Pure, no listeners."
     },
     {
+      "id": "kitTileActions",
+      "path": "./kit/tileActions.js",
+      "enabled": true,
+      "$note": "The shared gallery tile actions: the hover checkbox, the three-dot button, and one action menu per tile kind from tileActions.json, with SetTileActionHandler to register what each action does. Listens only on the tiles it decorates and where AttachTileContextMenu is called."
+    },
+    {
       "id": "kitHoverTooltip",
       "path": "./kit/hoverTooltip.js",
       "enabled": true,

@@ -19390,6 +19390,19 @@
         "a key with no uiStrings row keeps its studioText word, and so does an unknown source": true
       }
     },
+    "tests/score-studio-tile-actions.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "every kind offers the entries its JSON lists, in order": true,
+        "cards add to a deck, items to a loadout, lists toggle local deploy": true,
+        "Delete is the last entry, marked dangerous, and separators keep the JSON places": true,
+        "an unknown kind falls back to the default kind": true,
+        "handlers run by name, an action without one does nothing and a hook can be set": true,
+        "a decorated tile gets one checkbox and one button and follows the selection": true
+      }
+    },
     "tests/score-studio-toast.test.mjs": {
       "category": "tooling",
       "$note": "",

@@ -44,3 +44,35 @@ body.studio-body .studio-context-heading
     font-size: 11px;
     text-transform: uppercase;
 }
+body.studio-body .studio-context-menu .studio-context-item
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+body.studio-body .studio-context-label
+{
+    flex: 1 1 auto;
+    text-align: left;
+}
+body.studio-body .studio-context-icon
+{
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+body.studio-body .studio-context-shortcut
+{
+    margin-left: 14px;
+    color: var(--st-muted);
+    font-size: 11px;
+}
+body.studio-body .studio-context-menu .studio-context-item.is-danger
+{
+    color: var(--st-bad);
+}

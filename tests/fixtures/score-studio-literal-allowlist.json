@@ -294,6 +294,9 @@
     "tools/score-studio/studio/kit/studioConfig.js": {
       "max": 10
     },
+    "tools/score-studio/studio/kit/tileActions.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/loadingUi.js": {
       "max": 24
     },
