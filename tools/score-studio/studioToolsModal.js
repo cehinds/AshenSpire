@@ -29,6 +29,7 @@ import {
     AddItemsToLoadout,
     GetLoadout,
     ListLoadouts,
+    MergeLoadouts,
     RemoveItemsFromLoadout,
     RunWithoutUndoPoint,
 } from './loadoutStore.js';
@@ -827,6 +828,7 @@ export function initStudioToolsModals(ctx)
             items: state.items,
             customClasses: state.customClasses || [],
             customDecks: state.customDecks || [],
+            loadouts: ListLoadouts(),
         });
     }
 
@@ -949,6 +951,8 @@ export function initStudioToolsModals(ctx)
                 }
             }
         }
+        // Bundle loadouts land before its decks, so a deck's old itemKeys never duplicate them.
+        MergeLoadouts(bundle.loadouts);
         if (bundle.customDecks.length)
         {
             const seen = new Set((state.customDecks || []).map((d) => d.id));

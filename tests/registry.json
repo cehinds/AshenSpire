@@ -19191,7 +19191,9 @@
         "the before-change hook runs before each mutation, not on replace": true,
         "the unsubscribe function stops the callback": true,
         "the shipped document round-trips and a missing file leaves an empty list": true,
-        "changed compares against the loaded shipped list, not timestamps": true
+        "changed compares against the loaded shipped list, not timestamps": true,
+        "merge replaces loadouts by id, appends new ones and skips the undo hook": true,
+        "a full bundle carries loadouts out and back in": true
       }
     },
     "tests/score-studio-loadouts-save.test.mjs": {

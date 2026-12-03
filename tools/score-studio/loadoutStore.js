@@ -132,6 +132,19 @@ export function MarkLoadoutsSaved()
 }
 
 /** Replaces the whole list (load, undo, draft restore) without an undo point. */
+/** Puts each row in place of the loadout with its id, or appends it; one change, no undo point. */
+export function MergeLoadouts(rows)
+{
+    const incoming = (Array.isArray(rows) ? rows : []).filter((row) => row && row.id);
+    const incomingIds = new Set(incoming.map((row) => row.id));
+    const kept = loadouts.filter((row) => !incomingIds.has(row.id));
+    ReplaceLoadouts([
+        ...kept,
+        ...incoming,
+    ]);
+    return incoming.length;
+}
+
 export function ReplaceLoadouts(rows, { silent = false } = {})
 {
     const now = new Date().toISOString();

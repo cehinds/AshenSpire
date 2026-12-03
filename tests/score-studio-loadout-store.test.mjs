@@ -8,6 +8,7 @@ import {
   LoadShippedLoadouts,
   LoadoutsChanged,
   LoadoutsDocument,
+  MergeLoadouts,
   OnLoadoutsChanged,
   RemoveItemsFromLoadout,
   RemoveLoadout,
@@ -15,6 +16,10 @@ import {
   SetLoadoutBeforeChange,
   UpsertLoadout,
 } from '../tools/score-studio/loadoutStore.js';
+import {
+  buildStudioBundle,
+  parseStudioBundle,
+} from '../tools/score-studio/customDecks.js';
 
 const CLASS_ID = 'starseer';
 const FIRST_KEY = 'weapon:a';
@@ -135,4 +140,32 @@ test('changed compares against the loaded shipped list, not timestamps', async (
   assert.equal(LoadoutsChanged(), true);
   RemoveItemsFromLoadout('loadout_a', [SECOND_KEY]);
   assert.equal(LoadoutsChanged(), false);
+});
+
+test('merge replaces loadouts by id, appends new ones and skips the undo hook', () =>
+{
+  fresh();
+  const kept = CreateLoadout({ name: NAME, itemKeys: [FIRST_KEY] });
+  let undoPoints = 0;
+  SetLoadoutBeforeChange(() => undoPoints++);
+  const merged = MergeLoadouts([
+    { ...kept, itemKeys: [SECOND_KEY] },
+    { id: 'loadout_imported', name: NAME, itemKeys: [THIRD_KEY] },
+    null,
+  ]);
+  assert.equal(merged, 2);
+  assert.equal(undoPoints, 0);
+  assert.deepEqual(GetLoadout(kept.id).itemKeys, [SECOND_KEY]);
+  assert.deepEqual(GetLoadout('loadout_imported').itemKeys, [THIRD_KEY]);
+  assert.equal(ListLoadouts().length, 2);
+});
+
+test('a full bundle carries loadouts out and back in', () =>
+{
+  const loadouts = [{ id: 'loadout_bundle', name: NAME, itemKeys: [FIRST_KEY] }];
+  const bundle = buildStudioBundle({ customDecks: [], loadouts });
+  const parsed = parseStudioBundle(JSON.stringify(bundle));
+  assert.deepEqual(parsed.loadouts, loadouts);
+  assert.deepEqual(parseStudioBundle({ loadouts }).loadouts, loadouts);
+  assert.deepEqual(parseStudioBundle({ customDecks: [{ id: 'deck_a' }] }).loadouts, []);
 });
