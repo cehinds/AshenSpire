@@ -820,12 +820,47 @@ body.studio-body .rebalance-spinner { width: 12px; height: 12px; border: 2px sol
 body.studio-body .export-diff { background: #0e1117; border: 1px solid var(--st-border); border-radius: 6px; padding: 10px; max-height: 260px; overflow-y: auto; font-family: ui-monospace, Consolas, monospace; font-size: 12px; margin: 10px 0; white-space: pre-wrap; }
 body.studio-body .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 
-body.studio-body .studio-toast { position: fixed; bottom: 16px; right: 16px; background: var(--st-surface-2); border: 1px solid var(--st-accent); color: var(--st-text); padding: 8px 14px; border-radius: 8px; font-weight: 600; z-index: 9999; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
-/* A long message wraps inside the viewport instead of running off its left edge. */
+/* The toast stack: toast.js sets its corner and spacing; each toast is one bordered row. */
 body.studio-body .studio-toast {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   max-width: calc(100vw - 32px);
-  overflow-wrap: anywhere;
+  pointer-events: none;
 }
+body.studio-body .studio-toast-item {
+  display: flex;
+  align-items: center;
+  gap: var(--studio-gap-2);
+  max-width: 100%;
+  padding: 8px 10px 8px 14px;
+  background: var(--st-surface-2);
+  border: 1px solid var(--st-accent);
+  border-radius: 8px;
+  color: var(--st-text);
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0,0,0,.5);
+  pointer-events: auto;
+}
+body.studio-body .studio-toast-message { min-width: 0; overflow-wrap: anywhere; }
+body.studio-body .studio-toast-success { border-color: var(--st-good); }
+body.studio-body .studio-toast-warning { border-color: var(--st-warn); }
+body.studio-body .studio-toast-error { border-color: var(--st-bad); }
+body.studio-body .studio-toast-action { flex: none; }
+body.studio-body .studio-toast-close {
+  flex: none;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  color: var(--st-muted);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+body.studio-body .studio-toast-close:hover,
+body.studio-body .studio-toast-close:focus-visible { color: var(--st-text); }
 
 /* NARROW SCREENS (900px and below): one column, the page scrolls instead of inner boxes,
    and the inspector opens as a full-screen sheet when a card is tapped. */
