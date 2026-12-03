@@ -8,6 +8,7 @@ import { equipmentKitPlan } from './kit.js';
 import { buildEquippedWeaponCardPlan } from './weaponPlan.js';
 import { startingDeckConfig, boundGrantProblems, sortBySourceOrder } from './grantSources.js';
 import { startingDeckPlan } from './deckPlan.js';
+import { deployedStartingCardIds } from './deployedStartingDeck.js';
 
 /**
  * The composed-deck half of validateEquipment.
@@ -262,6 +263,11 @@ function selectableStartingLoadouts(registries, classId) {
 
 /** The starting deck as instance-ready refs. */
 export function startingDeckRefs(registries, loadout, classId) {
+  const deployedCardIds = deployedStartingCardIds(classId);
+  if (deployedCardIds.length > 0)
+  {
+    return deployedCardIds.map((cardId) => ({ cardId }));
+  }
   const cls = registries.classes.get(classId);
   const plan = startingDeckPlan(registries, loadout, classId);
   const copies = ((registries.balance || {}).equipment || {}).roleCopies || {};
