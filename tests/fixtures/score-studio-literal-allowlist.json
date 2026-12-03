@@ -240,8 +240,23 @@
     "tools/score-studio/studio/filterPanel.js": {
       "max": 2
     },
+    "tools/score-studio/studio/galleryClasses.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/galleryControls.js": {
       "max": 21
+    },
+    "tools/score-studio/studio/galleryFilterMenu.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/gallerySelection.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/galleryToolbar.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/galleryToolbarModel.js": {
+      "max": 0
     },
     "tools/score-studio/studio/galleryView.js": {
       "max": 25
@@ -295,6 +310,9 @@
       "max": 10
     },
     "tools/score-studio/studio/kit/tileActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/listsGallery.js": {
       "max": 0
     },
     "tools/score-studio/studio/loadingUi.js": {
@@ -410,6 +428,12 @@
     },
     "tools/score-studio/studio/tagWeightRows.js": {
       "max": 53
+    },
+    "tools/score-studio/studio/tileActionHandlers.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/tileDragDrop.js": {
+      "max": 0
     },
     "tools/score-studio/studio/toast.js": {
       "max": 0

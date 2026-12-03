@@ -116,6 +116,37 @@
     "menuLabel": "Deck actions for {name}",
     "warnTip": "{count} deck rule warning(s)"
   },
+  "toolbar": {
+    "$note": "studio/galleryToolbar.js and listsGallery.js: the single-row gallery toolbar, its filter menu, the batch bar and the Decks and Loadouts tiles.",
+    "typeCards": "Cards",
+    "typeItems": "Equipment",
+    "typeDecks": "Decks",
+    "typeLoadouts": "Loadouts",
+    "typeLabel": "Show in the gallery",
+    "typePlaceholder": "Show",
+    "classLabel": "Class",
+    "classAll": "All classes",
+    "classClassless": "Classless",
+    "filterTitle": "Filter and sort gallery",
+    "sortHead": "Sort order",
+    "sortCustom": "Custom (drag to reorder)",
+    "sortName": "Name (A–Z)",
+    "sortClass": "Class",
+    "kindHead": "Kind",
+    "moreFilters": "More filters…",
+    "clearFilters": "Clear all filters",
+    "selectAll": "Select all",
+    "batchCount": "{count} selected",
+    "batchHint": "Drag them onto a Deck or Loadout tile to add them.",
+    "batchClear": "Clear selection",
+    "emptyDecks": "No decks match. Create one from the Decks pane.",
+    "emptyLoadouts": "No loadouts match. Add equipment to a new loadout from an item's menu.",
+    "kindDeck": "Deck",
+    "kindLoadout": "Loadout",
+    "metaCards": "{count} cards",
+    "metaItems": "{count} items",
+    "classless": "Classless"
+  },
   "tileActions": {
     "$note": "studio/kit/tileActions.js and tileActionHandlers.js: the tile menu entries, the tile buttons' labels and the toasts after an action.",
     "edit": "Edit",
@@ -141,7 +172,44 @@
     "replaceComponents": "Replace components",
     "merged": "Added the components of {source} to {target}.",
     "replaced": "Replaced the components of {target} with those of {source}.",
-    "undo": "Undo"
+    "undo": "Undo",
+    "copyName": "{name} copy",
+    "cannotDelete": "{name} comes with the game and cannot be deleted.",
+    "noLocalDeploy": "Local deploy is not available yet.",
+    "editLoadoutMissing": "Open the Deploy and Lists pane to edit {name}.",
+    "confirmDelete": {
+      "$note": "The delete confirmation modal: heading, note and its two buttons.",
+      "heading": "Delete {name}?",
+      "note": "You can bring it back with Undo.",
+      "confirmText": "Delete",
+      "cancelText": "Cancel"
+    },
+    "picker": {
+      "$note": "The list chooser modal for Add to Deck and Add to Loadout.",
+      "deck": {
+        "$note": "The deck chooser words.",
+        "heading": "Add to a deck",
+        "note": "Choose the decks that should get these cards.",
+        "label": "Deck",
+        "searchPlaceholder": "Search decks…",
+        "emptyText": "No decks yet.",
+        "confirmText": "Add",
+        "confirmOpenText": "Add and open",
+        "cancelText": "Cancel"
+      },
+      "loadout": {
+        "$note": "The loadout chooser words.",
+        "heading": "Add to a loadout",
+        "note": "Choose the loadouts that should get this equipment.",
+        "label": "Loadout",
+        "searchPlaceholder": "Search loadouts…",
+        "emptyText": "No loadouts yet.",
+        "confirmText": "Add",
+        "confirmOpenText": "Add and open",
+        "cancelText": "Cancel"
+      }
+    },
+    "reordered": "Moved {name}."
   },
   "deckMenu": {
     "$note": "The menu on a deck tile in the Decks pane.",

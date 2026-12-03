@@ -179,6 +179,22 @@ export function UpsertLoadout(loadout)
     return structuredClone(row);
 }
 
+/** Puts the loadouts in the given id order; ids not listed keep their place after. */
+export function ReorderLoadouts(orderedIds)
+{
+    const rank = new Map(orderedIds.map((id, at) => [id, at]));
+    const listed = loadouts.filter(row => rank.has(row.id));
+    const unlisted = loadouts.filter(row => !rank.has(row.id));
+    listed.sort((first, second) => rank.get(first.id) - rank.get(second.id));
+    change(() =>
+    {
+        loadouts = [
+            ...listed,
+            ...unlisted,
+        ];
+    });
+}
+
 /** True when a loadout was removed. */
 export function RemoveLoadout(id)
 {

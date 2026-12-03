@@ -310,12 +310,27 @@ class SearchableDropdown
         this.filtering = false;
         this.activeIndex = NO_ACTIVE_INDEX;
         this.buildNodes();
+        this.showInitialChoice();
         this.optionHandlers = {
             onHover: (item, option) => this.tooltip.schedule(tooltipContentFor(item), option),
             onLeave: this.tooltip.hide,
             onPick: item => this.pickItem(item),
         };
         this.bindEvents();
+    }
+
+    // A single-choice picker shows its starting choice in the box, as a later pick does.
+    showInitialChoice()
+    {
+        if (this.config.behavior.multiSelect)
+        {
+            return;
+        }
+        const chosen = this.items.find(item => this.selectedIds.has(item.id));
+        if (chosen)
+        {
+            this.searchInput.value = chosen.label;
+        }
     }
 
     buildNodes()

@@ -79,6 +79,10 @@ function restoreOptionalFields(snapshot)
     {
         state.customDecks = snapshot.customDecks;
     }
+    if (snapshot.galleryOrder)
+    {
+        state.galleryOrder = snapshot.galleryOrder;
+    }
     if (Array.isArray(snapshot.loadouts))
     {
         ReplaceLoadouts(snapshot.loadouts);
@@ -110,9 +114,16 @@ export function SnapshotState()
         customClasses: state.customClasses,
         customDecks: state.customDecks,
         loadouts: ListLoadouts(),
+        galleryOrder: state.galleryOrder,
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
     });
+}
+
+/** Undoes the last recorded change, as the Undo button does. */
+export function UndoLast()
+{
+    HistoryActions.undo();
 }
 
 export function UpdateUndoButtons()

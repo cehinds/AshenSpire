@@ -775,6 +775,14 @@ export function initCardSelectionUi(ctx)
             selectionChanged();
         },
         selectVisible,
+        deselect: ids =>
+        {
+            for (const id of ids)
+            {
+                selected.delete(id);
+            }
+            selectionChanged();
+        },
         renameSelected: () => withSelection(rename),
         balanceSelected: () => withSelection(ids => ctx.openBalanceSelection?.([...ids])),
         removeAdded: () => withSelection(removeAdded),

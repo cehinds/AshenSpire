@@ -11,6 +11,13 @@ import { Clone, EscapeHtml, studioRegistries } from './studioCore.js';
 import { SetItemsLoading } from './loadingUi.js';
 import { BeginGalleryRender, FinishGalleryRender, SelectStudioItem } from './cardGallery.js';
 import { StudioText } from '../studioText.js';
+import { DecorateTile, SyncTileChecks } from './kit/tileActions.js';
+import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import {
+    MatchesToolbar,
+    SortRows,
+    ToolbarViewFor,
+} from './galleryToolbarModel.js';
 
 const FILTER_ALL = 'all';
 const ITEMS_DECK_KIND = 'items';
@@ -42,6 +49,12 @@ const ItemClass = Object.freeze({
 const ITEMS_GRID_ID = 'items-grid';
 const ITEMS_COUNT_ID = 'items-count';
 const ELEMENT_TAG = 'div';
+const ITEM_TILE_KIND = toolbarConfig.tileKinds.item;
+const ITEM_SORT_ACCESSORS = Object.freeze({
+    idOf: row => row.entry.key,
+    nameOf: row => row.entry.name,
+    classOf: row => row.entry.class || row.entry.classId || row.entry.assignedClassId,
+});
 const CLICK_EVENT = 'click';
 const CARD_HOST_STYLE = Object.freeze({
     width: '100%',
@@ -227,6 +240,14 @@ function passesItemFilters(entry, filters)
         state.scoring,
         state.itemRules,
     );
+    const toolbarRow = {
+        classId: entry.class || entry.classId || entry.assignedClassId,
+        kind: entry.kind,
+    };
+    if (!MatchesToolbar(ToolbarViewFor(GalleryKind.Items), toolbarRow))
+    {
+        return false;
+    }
     if (filters.kind !== FILTER_ALL && entry.kind !== filters.kind)
     {
         return false;
@@ -322,6 +343,14 @@ function itemTile(entry, score)
     tile.appendChild(itemTileMeta(entry, score));
     tile.addEventListener(CLICK_EVENT, () => SelectStudioItem(entry.key));
     StudioUi.cardEditorDockUi?.decorateItemTile?.(tile, entry);
+    DecorateTile(
+        tile,
+        {
+            kind: ITEM_TILE_KIND,
+            id: entry.key,
+            name: entry.name,
+        },
+    );
     return tile;
 }
 
@@ -344,7 +373,12 @@ function sortedFilteredItems()
             second,
         )
     );
-    return filtered;
+    return SortRows(
+        ToolbarViewFor(GalleryKind.Items),
+        filtered,
+        ITEM_SORT_ACCESSORS,
+        state.galleryOrder?.items,
+    );
 }
 
 function showItemsCount(shown)
@@ -380,6 +414,7 @@ export function RenderItemsGrid()
         grid.appendChild(itemTile(entry, score));
     }
     StudioUi.cardEditorDockUi?.refresh();
+    SyncTileChecks(grid, ITEM_TILE_KIND);
     SetItemsLoading(false);
     FinishGalleryRender(
         GalleryKind.Items,

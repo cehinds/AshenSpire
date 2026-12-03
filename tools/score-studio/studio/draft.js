@@ -37,6 +37,7 @@ function draftRecord()
         customClasses: state.customClasses,
         customDecks: state.customDecks,
         loadouts: ListLoadouts(),
+        galleryOrder: state.galleryOrder,
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
         weightSettings: state.weightSettings,

@@ -11,6 +11,7 @@ import { RenderItemInspector } from './itemInspector.js';
 import { RenderWeights } from './weightsPanel.js';
 import { PopulateRebalanceStatusOptions } from './rebalancePreview.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
+import { RefreshGalleryToolbars } from './galleryToolbar.js';
 
 const EDITOR_PANEL = 'editor';
 
@@ -49,6 +50,7 @@ export function SyncAllViews()
     StudioUi.deckListPanelUi?.refresh();
     StudioUi.deckWorkspaceUi?.refresh();
     StudioUi.deckFileUi?.refresh();
+    RefreshGalleryToolbars();
     StudioUi.cardTemplatesUi?.refresh();
     // The sandbox hand's rank badges follow undo, redo, slot loads, imports and Revert too.
     if (state.sandbox.combat)

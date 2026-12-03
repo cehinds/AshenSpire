@@ -28,8 +28,10 @@ import {
     RunPaneAction,
 } from './paneActionHandlers.js';
 import { Toast } from './toast.js';
+import tileConfig from './kit/tileActions.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
 
+const tileAttributes = tileConfig.attributes;
 const PANE_ACTIONS = new Set(registry.paneActions);
 const Text = Object.freeze({
     idCopied: 'contextMenu.tile.idCopied',
@@ -99,6 +101,10 @@ function openGameRules(context)
 
 function resolvePress({ target })
 {
+    if (target.closest?.(tileAttributes.kindSelector))
+    {
+        return null;
+    }
     const hit = MatchTarget(registry, target);
     if (!hit)
     {

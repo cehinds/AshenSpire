@@ -257,6 +257,7 @@ export function DecorateTile(tile, {
     tile.dataset[attributes.kind] = kind;
     tile.dataset[attributes.id] = id;
     tile.classList.add(classes.host);
+    tile.draggable = true;
     tile.append(
         buildCheckbox(
             doc,

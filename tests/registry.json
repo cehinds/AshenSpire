@@ -19074,6 +19074,19 @@
         "all twelve subclass signatures keep conditions/charges and rebase authored upgrades": "Known engine bug (tests/disabled/known-engine-bugs.json). Off until the named fix lands."
       }
     },
+    "tests/score-studio-gallery-toolbar-model.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a fresh view filters nothing and counts zero": true,
+        "class and kind narrow the rows and each counts once": true,
+        "a row without a class counts as classless": true,
+        "the class picker lists All classes, each class and Classless": true,
+        "name and class sort a copy; custom keeps the saved order and appends the rest": true,
+        "moving puts the ids before the target, or last, and keeps their displayed order": true
+      }
+    },
     "tests/score-studio-gallery-zoom.test.mjs": {
       "category": "tooling",
       "$note": "",

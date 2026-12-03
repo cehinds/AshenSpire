@@ -37,6 +37,13 @@ import {
 import { StudioText } from '../studioText.js';
 import { DomEvent, KeyName } from './kit/dom.js';
 import { DomIds } from './kit/studioConfig.js';
+import { DecorateTile, SyncTileChecks } from './kit/tileActions.js';
+import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import {
+    MatchesToolbar,
+    SortRows,
+    ToolbarViewFor,
+} from './galleryToolbarModel.js';
 
 export const GallerySearchId = Object.freeze({
     [GalleryKind.Cards]: 'card-search',
@@ -94,6 +101,12 @@ const TileClass = Object.freeze({
     meta: 'studio-card-meta',
 });
 const TILE_TAG = 'div';
+const CARD_TILE_KIND = toolbarConfig.tileKinds.card;
+const CARD_SORT_ACCESSORS = Object.freeze({
+    idOf: card => card.id,
+    nameOf: card => card.name,
+    classOf: card => card.class,
+});
 const SELECT_KEYS = new Set([
     KeyName.Enter,
     KeyName.Space,
@@ -158,6 +171,14 @@ function shiftHtmlFor(def, sc)
 
 function decorateCardTile(tile, def)
 {
+    DecorateTile(
+        tile,
+        {
+            kind: CARD_TILE_KIND,
+            id: def.id,
+            name: def.name,
+        },
+    );
     StudioUi.cardSelectionUi?.decorateTile(tile, def);
     StudioUi.cardEditorDockUi?.decorateTile(tile, def);
     StudioUi.deckWorkspaceUi?.decorateTile(tile, def);
@@ -266,6 +287,14 @@ function cardPassesFilters(
     {
         return false;
     }
+    const toolbarRow = {
+        classId: card.class,
+        kind: card.type,
+    };
+    if (!MatchesToolbar(ToolbarViewFor(GalleryKind.Cards), toolbarRow))
+    {
+        return false;
+    }
     if (filters.type !== FILTER_ALL && card.type !== filters.type)
     {
         return false;
@@ -368,7 +397,12 @@ export function RenderCardsGrid()
 {
     const grid = document.getElementById(CARDS_GRID_ID);
     grid.classList.toggle(SINGLE_VIEW_CLASS, state.viewMode === SINGLE_VIEW_MODE);
-    const filtered = GetFilteredCards();
+    const filtered = SortRows(
+        ToolbarViewFor(GalleryKind.Cards),
+        GetFilteredCards(),
+        CARD_SORT_ACCESSORS,
+        state.galleryOrder?.cards,
+    );
     const galleryView = BeginGalleryRender(
         GalleryKind.Cards,
         grid,
@@ -384,6 +418,7 @@ export function RenderCardsGrid()
         grid.appendChild(cardTile(def));
     }
     finishCardsGridLoading(grid);
+    SyncTileChecks(grid, CARD_TILE_KIND);
     FinishGalleryRender(
         GalleryKind.Cards,
         grid,

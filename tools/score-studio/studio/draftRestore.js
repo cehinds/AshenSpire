@@ -93,6 +93,10 @@ function restoreLists(draft, draftArtLayers)
     {
         state.customDecks = draft.customDecks;
     }
+    if (draft.galleryOrder)
+    {
+        state.galleryOrder = draft.galleryOrder;
+    }
     if (Array.isArray(draft.loadouts))
     {
         ReplaceLoadouts(draft.loadouts);
