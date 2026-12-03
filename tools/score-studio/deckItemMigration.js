@@ -3,11 +3,17 @@
 
 const ITEM_KEYS_FIELD = 'itemKeys';
 
+// A deck without a text id has no loadout id (null); it is left as it is.
 function loadoutIdFor(deck, config)
 {
-    const bareId = deck.id.startsWith(config.deckIdPrefix)
-        ? deck.id.slice(config.deckIdPrefix.length)
-        : deck.id;
+    const deckId = deck?.id;
+    if (typeof deckId !== 'string' || !deckId)
+    {
+        return null;
+    }
+    const bareId = deckId.startsWith(config.deckIdPrefix)
+        ? deckId.slice(config.deckIdPrefix.length)
+        : deckId;
     return config.loadoutIdPrefix + bareId;
 }
 
@@ -28,11 +34,15 @@ function buildLoadout(deck, config, nowIso)
 
 function hasItemKeys(deck)
 {
-    return Array.isArray(deck[ITEM_KEYS_FIELD]) && deck[ITEM_KEYS_FIELD].length > 0;
+    return Array.isArray(deck?.[ITEM_KEYS_FIELD]) && deck[ITEM_KEYS_FIELD].length > 0;
 }
 
 function withoutItemKeys(deck)
 {
+    if (!deck || typeof deck !== 'object')
+    {
+        return deck;
+    }
     const { [ITEM_KEYS_FIELD]: removed, ...rest } = deck;
     return rest;
 }
@@ -48,7 +58,7 @@ export function MigrateDeckItems(decks, loadouts, config, nowIso)
     for (const deck of decks)
     {
         const loadoutId = loadoutIdFor(deck, config);
-        if (hasItemKeys(deck) && !knownIds.has(loadoutId))
+        if (loadoutId && hasItemKeys(deck) && !knownIds.has(loadoutId))
         {
             added.push(buildLoadout(deck, config, nowIso));
             knownIds.add(loadoutId);

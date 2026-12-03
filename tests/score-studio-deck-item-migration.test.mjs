@@ -66,3 +66,21 @@ test('every entry point runs the shared migration', () =>
     assert.ok(source.includes(fixture.migrationCall), path);
   }
 });
+
+test('a deck without an id is skipped, not thrown on', () =>
+{
+  const idless = { name: 'No id', cardIds: [], itemKeys: ['relic:core.charm'] };
+  const result = MigrateDeckItems([null, idless, ...fixture.oldDecks], [], deployConfig, NOW);
+  assert.deepEqual(result.addedLoadouts.map((row) => row.id), [fixture.expectedLoadoutId]);
+  assert.equal(result.decks[0], null);
+  assert.equal('itemKeys' in result.decks[1], false);
+});
+
+test('every grid render tells the toolbar to recount, and the toolbar listens', () =>
+{
+  const sourceOf = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  const studio = 'tools/score-studio/studio/';
+  assert.ok(sourceOf(`${studio}cardGallery.js`).includes('NotifyGalleryRendered();'));
+  assert.ok(sourceOf(`${studio}listsGallery.js`).includes('NotifyGalleryRendered();'));
+  assert.ok(sourceOf(`${studio}galleryToolbar.js`).includes('OnGalleryRendered(RefreshAfterRender)'));
+});
