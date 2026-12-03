@@ -67,6 +67,14 @@ export function DropIntent(dragKind, targetKind, sameGrid, nearEdge)
         : null;
 }
 
+// Pane rows are merge-only targets, so a list from the gallery may merge onto them across grids.
+function sharesMergeGrid(tile)
+{
+    const isSibling = tile.parentElement === drag.tile.parentElement;
+    const isMergeOnly = Boolean(tile.dataset[attributes.mergeOnly]);
+    return isSibling || isMergeOnly;
+}
+
 function isNearEdge(event, tile)
 {
     if (tile.dataset[attributes.mergeOnly])
@@ -88,7 +96,7 @@ function intentFor(event, tile)
     return DropIntent(
         drag.kind,
         tileKind(tile),
-        tile.parentElement === drag.tile.parentElement,
+        sharesMergeGrid(tile),
         isNearEdge(event, tile),
     );
 }
@@ -110,7 +118,7 @@ function markTargets(doc, on)
     {
         const kind = tileKind(tile);
         const isOwnKind = kind === drag.kind;
-        const sharesGrid = tile.parentElement === drag.tile.parentElement;
+        const sharesGrid = sharesMergeGrid(tile);
         const isTarget = kind === rule.target && tile !== drag.tile && (!isOwnKind || sharesGrid);
         const isSibling = isOwnKind && sharesGrid;
         tile.classList.toggle(marks.valid, on && isTarget);
