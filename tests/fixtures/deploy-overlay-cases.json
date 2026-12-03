@@ -349,6 +349,58 @@
         ]
       },
       "message": "rewardList"
+    },
+    {
+      "label": "manifest without lists",
+      "manifest": {
+        "mergeStrategy": "lastWins"
+      },
+      "message": "lists"
+    },
+    {
+      "label": "class holding the key separator",
+      "manifest": {
+        "lists": [
+          {
+            "id": "x",
+            "kind": "deck",
+            "cardIds": [],
+            "deployMode": "replaceStarting",
+            "assignedClassId": "a:b"
+          }
+        ]
+      },
+      "message": "a:b"
+    },
+    {
+      "label": "class that is the classless token",
+      "manifest": {
+        "lists": [
+          {
+            "id": "x",
+            "kind": "deck",
+            "cardIds": [],
+            "deployMode": "replaceStarting",
+            "assignedClassId": "*"
+          }
+        ]
+      },
+      "message": "unusable class"
+    },
+    {
+      "label": "non-string class",
+      "manifest": {
+        "lists": [
+          {
+            "id": "x",
+            "kind": "deck",
+            "cardIds": [],
+            "deployMode": "replaceStarting",
+            "assignedClassId": 7
+          }
+        ]
+      },
+      "message": "unusable class"
     }
   ],
   "migration": {
@@ -517,5 +569,26 @@
         "expected": []
       }
     ]
+  },
+  "runState": {
+    "unknownIds": [
+      "custom.card_not_in_game",
+      "core.card_not_in_game"
+    ],
+    "sharedPicks": [
+      0,
+      0,
+      1
+    ],
+    "legacy": {
+      "classId": "herald",
+      "extraStudioIds": [
+        "custom.card_x"
+      ]
+    },
+    "core": {
+      "classId": "reaver",
+      "extraStudioIds": []
+    }
   }
 }

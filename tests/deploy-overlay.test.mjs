@@ -160,6 +160,7 @@ test('the stock deployment is empty and carries the configured target key', () =
         separator: config.targetKey.separator,
         classlessToken: config.targetKey.classlessToken,
     });
+    assert.equal(stock.coreCardPrefix, config.coreCardPrefix.value);
     assert.deepEqual(stock.startingTarget, {
         kind: config.startingTarget.kind,
         deployMode: config.startingTarget.deployMode,

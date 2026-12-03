@@ -26,7 +26,7 @@ const LOOPBACK_ADDRESSES = [
     '::1',
     '::ffff:127.0.0.1',
 ];
-const LOCAL_HOST_PATTERN = /^(localhost|127\.0\.0\.1):\d+$/;
+const LOCAL_HOST_PATTERN = /^(localhost|127\.0\.0\.1|\[::1\]):\d+$/;
 const JSON_CONTENT_TYPE = /^application\/json(?:\s*;|$)/i;
 const BODY_LIMIT_BYTES = 1 << 20;
 const HTTP_OK = 200;
@@ -34,8 +34,13 @@ const HTTP_BAD_REQUEST = 400;
 const HTTP_FORBIDDEN = 403;
 const HTTP_METHOD_NOT_ALLOWED = 405;
 const HTTP_TOO_LARGE = 413;
-const MESSAGE_NOT_LOCAL_STUDIO = 'Changes must come from the local Score Studio.';
-const MESSAGE_NEEDS_EDITOR_WRITE = 'Deploy tools need a local --editor-write server.';
+const MESSAGES = Object.freeze({
+    notLocalStudio: 'Changes must come from the local Score Studio.',
+    needsEditorWrite: 'Deploy tools need a local --editor-write server.',
+    methodNotAllowed: 'Method not allowed.',
+    sendJsonPost: 'Send a JSON POST.',
+    bodyTooLarge: 'Request body is too large.',
+});
 const BUILD_TOOL = 'content-build.mjs';
 const GENERATED_URL_PREFIX = '/src/content/generated/';
 const MODULE_EXTENSION = '.js';
@@ -75,7 +80,7 @@ async function readJsonBody(req)
         size += chunk.length;
         if (size > BODY_LIMIT_BYTES)
         {
-            const tooLarge = new Error('Request body is too large.');
+            const tooLarge = new Error(MESSAGES.bodyTooLarge);
             tooLarge.status = HTTP_TOO_LARGE;
             throw tooLarge;
         }
@@ -101,17 +106,33 @@ function localDeployStatus(root)
     };
 }
 
+function buildLocalDeploy(context)
+{
+    return context.runBuild(context.root, `${BUILD_TOOL} ${config.localDeployFlag}`);
+}
+
+// A failed build must not leave the new manifest behind, so the old state comes back.
+async function restoreLocalDeploy(context, previous)
+{
+    if (previous === null)
+    {
+        ClearLocalDeploy(context.root, config);
+        return;
+    }
+    WriteLocalDeploy(context.root, previous, config);
+    await buildLocalDeploy(context);
+}
+
 async function postLocalDeploy(req, res, context)
 {
     const manifest = await readJsonBody(req);
     ValidateManifest(manifest, config);
+    const previous = ReadLocalDeploy(context.root, config);
     WriteLocalDeploy(context.root, manifest, config);
-    const buildError = await context.runBuild(
-        context.root,
-        `${BUILD_TOOL} ${config.localDeployFlag}`,
-    );
+    const buildError = await buildLocalDeploy(context);
     if (buildError)
     {
+        await restoreLocalDeploy(context, previous);
         reply(res, HTTP_BAD_REQUEST, { ok: false, error: buildError });
         return;
     }
@@ -168,14 +189,14 @@ async function handleGet(urlPath, res, context)
         replyGit(res, await ListBranches(context.root));
         return;
     }
-    reply(res, HTTP_METHOD_NOT_ALLOWED, { ok: false, error: 'Method not allowed.' });
+    reply(res, HTTP_METHOD_NOT_ALLOWED, { ok: false, error: MESSAGES.methodNotAllowed });
 }
 
 function handleDelete(urlPath, res, context)
 {
     if (urlPath !== config.endpoints.localDeploy)
     {
-        reply(res, HTTP_METHOD_NOT_ALLOWED, { ok: false, error: 'Method not allowed.' });
+        reply(res, HTTP_METHOD_NOT_ALLOWED, { ok: false, error: MESSAGES.methodNotAllowed });
         return;
     }
     ClearLocalDeploy(context.root, config);
@@ -192,7 +213,7 @@ async function dispatch(req, res, urlPath, context)
     const sameOrigin = req.headers.origin === `http://${req.headers.host}`;
     if (!sameOrigin)
     {
-        reply(res, HTTP_FORBIDDEN, { ok: false, error: MESSAGE_NOT_LOCAL_STUDIO });
+        reply(res, HTTP_FORBIDDEN, { ok: false, error: MESSAGES.notLocalStudio });
         return;
     }
     if (req.method === 'DELETE')
@@ -203,7 +224,7 @@ async function dispatch(req, res, urlPath, context)
     const handler = mutatingHandlers[urlPath];
     if (req.method !== 'POST' || !handler || !isSameOriginJson(req))
     {
-        reply(res, HTTP_METHOD_NOT_ALLOWED, { ok: false, error: 'Send a JSON POST.' });
+        reply(res, HTTP_METHOD_NOT_ALLOWED, { ok: false, error: MESSAGES.sendJsonPost });
         return;
     }
     await handler(req, res, context);
@@ -213,7 +234,7 @@ export async function HandleDeployRequest(req, res, urlPath, context)
 {
     if (!IsLocalEditorRequest(req, context.editorWrite))
     {
-        reply(res, HTTP_FORBIDDEN, { ok: false, error: MESSAGE_NEEDS_EDITOR_WRITE });
+        reply(res, HTTP_FORBIDDEN, { ok: false, error: MESSAGES.needsEditorWrite });
         return;
     }
     try
@@ -234,7 +255,7 @@ export function ServeLocalGenerated(req, res, urlPath, context)
         return false;
     }
     const moduleName = urlPath.slice(GENERATED_URL_PREFIX.length, -MODULE_EXTENSION.length);
-    if (!Object.values(config.generatedModules).includes(moduleName))
+    if (!config.generatedModules.some((module) => module.exportName === moduleName))
     {
         return false;
     }

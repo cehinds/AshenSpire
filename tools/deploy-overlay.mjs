@@ -50,12 +50,31 @@ function entriesOf(list, kindConfig)
     return entries;
 }
 
+function requireClassId(list, config)
+{
+    const classId = list.assignedClassId ?? null;
+    if (classId === null)
+    {
+        return;
+    }
+    const classPattern = new RegExp(config.classIdPattern.value);
+    const isReserved = classId === config.targetKey.classlessToken;
+    if (typeof classId !== 'string' || !classPattern.test(classId) || isReserved)
+    {
+        fail(`list '${list.id}' has an unusable class '${classId}'`);
+    }
+}
+
 export function ValidateManifest(manifest, config)
 {
+    if (!manifest || typeof manifest !== 'object' || !Array.isArray(manifest.lists))
+    {
+        fail('the manifest needs a lists array');
+    }
     const strategy = manifest.mergeStrategy ?? config.defaultMergeStrategy;
     requireKnown('merge strategy', strategy, config.mergeStrategies);
     const seenIds = new Set();
-    for (const list of manifest.lists ?? [])
+    for (const list of manifest.lists)
     {
         if (typeof list.id !== 'string' || list.id === '' || seenIds.has(list.id))
         {
@@ -63,6 +82,7 @@ export function ValidateManifest(manifest, config)
         }
         seenIds.add(list.id);
         requireKnown('deploy mode', list.deployMode, config.deployModes);
+        requireClassId(list, config);
         entriesOf(list, kindConfigFor(config, list.kind));
     }
     return strategy;
@@ -118,14 +138,27 @@ function resolveDeployment(lists, strategy, config)
         const key = targetKeyFor(list, config);
         const entries = entriesOf(list, kindConfigFor(config, list.kind));
         const target = byTarget[key];
-        if (strategy === 'singleReplace' && target)
+        if (strategy === config.mergeStrategyRoles.keepFirst && target)
         {
             ignored.push({ id: list.id, target: key });
             continue;
         }
-        byTarget[key] = strategy === 'orderedStack' && target
-            ? { ids: [...target.ids, list.id], entries: [...target.entries, ...entries] }
-            : { ids: [list.id], entries: [...entries] };
+        const stacked = strategy === config.mergeStrategyRoles.stackAll && target;
+        byTarget[key] = stacked
+            ? {
+                ids: [
+                    ...target.ids,
+                    list.id,
+                ],
+                entries: [
+                    ...target.entries,
+                    ...entries,
+                ],
+            }
+            : {
+                ids: [list.id],
+                entries: [...entries],
+            };
     }
     return {
         mergeStrategy: strategy,
@@ -137,6 +170,7 @@ function resolveDeployment(lists, strategy, config)
             kind: config.startingTarget.kind,
             deployMode: config.startingTarget.deployMode,
         },
+        coreCardPrefix: config.coreCardPrefix.value,
         byTarget,
         ignored,
     };
@@ -154,7 +188,7 @@ export function ApplyLocalDeployOverlay(sources, deployManifest, config)
         decks: CloneJson(sources.decks),
         loadouts: CloneJson(sources.loadouts),
     };
-    const lists = deployManifest.lists ?? [];
+    const lists = deployManifest.lists;
     for (const list of lists)
     {
         const kindConfig = kindConfigFor(config, list.kind);
@@ -213,10 +247,9 @@ export function WriteLocalGenerated(root, config)
     }
     const overlaid = ApplyLocalDeployOverlay(ReadPromotedSources(root, config), manifest, config);
     mkdirSync(outDir, { recursive: true });
-    for (const [part, exportName] of Object.entries(config.generatedModules))
+    for (const { exportName, part } of config.generatedModules)
     {
-        const value = overlaid[part === 'deploy' ? 'deployed' : part];
-        writeFileSync(join(outDir, `${exportName}.js`), moduleText(exportName, value));
+        writeFileSync(join(outDir, `${exportName}.js`), moduleText(exportName, overlaid[part]));
     }
     return true;
 }
