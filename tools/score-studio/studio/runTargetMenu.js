@@ -41,6 +41,7 @@ const {
     values: Values,
 } = topbarConfig;
 const NO_LISTS = 0;
+const NO_FLAGS = 0;
 
 function findTarget(id)
 {
@@ -207,18 +208,11 @@ export class RunTargetMenu
                 : '',
             onPick: () => this.#choose(target),
         }));
-        const flags = topbarConfig.flags.map(flag => RenderMenuCheck({
-            label: DeployText(Words.topbar.flags[flag.id]),
-            checked: Boolean(this.flags[flag.id]),
-            onChange: checked => this.#setFlag(flag.id, checked),
-        }));
         this.menu.replaceChildren(
             RenderMenuHead(DeployText(Words.topbar.targetMenuHead)),
             ...targets,
             RenderMenuSeparator(),
-            RenderMenuHead(DeployText(Words.topbar.flagsHead)),
-            ...flags,
-            RenderMenuSeparator(),
+            ...this.#renderFlags(),
             RenderMenuItem({
                 label: DeployText(Words.topbar.configure),
                 onPick: () =>
@@ -228,6 +222,26 @@ export class RunTargetMenu
                 },
             }),
         );
+    }
+
+    /** The flag checkboxes with their head and separator, or nothing when no flag is shown. */
+    #renderFlags()
+    {
+        const shown = topbarConfig.flags.filter(flag => flag.shown);
+        if (shown.length === NO_FLAGS)
+        {
+            return [];
+        }
+        const checks = shown.map(flag => RenderMenuCheck({
+            label: DeployText(Words.topbar.flags[flag.id]),
+            checked: Boolean(this.flags[flag.id]),
+            onChange: checked => this.#setFlag(flag.id, checked),
+        }));
+        return [
+            RenderMenuHead(DeployText(Words.topbar.flagsHead)),
+            ...checks,
+            RenderMenuSeparator(),
+        ];
     }
 
     #setFlag(flagId, checked)

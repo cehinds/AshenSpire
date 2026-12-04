@@ -75,16 +75,19 @@
   ],
   "flags": [
     {
-      "$note": "Feature flags shown as checkboxes under the Run menu; `default` is the first-visit state. They are kept in this browser.",
+      "$note": "Feature flags shown as checkboxes under the Run menu; `default` is the first-visit state, kept in this browser. `shown` is false until the launched game reads the flag, so no checkbox does nothing.",
       "id": "expandedCombat",
+      "shown": false,
       "default": true
     },
     {
       "id": "classlessLoadouts",
+      "shown": false,
       "default": true
     },
     {
       "id": "debugHud",
+      "shown": false,
       "default": false
     }
   ],
