@@ -210,8 +210,8 @@ test('listeners hear every change, and stop when they unsubscribe', () =>
   const count = resolvedIds().length;
   RegisterFeature(NOTES);
   UnregisterFeature('notes');
-  SetFeatureEnabled('cards', false);
-  SetFeatureEnabled('cards', true);
+  SetFeatureEnabled('sandbox', false);
+  SetFeatureEnabled('sandbox', true);
   assert.deepEqual(heard, [count + 1, count, count - 1, count]);
   stop();
   RegisterFeature(NOTES);
@@ -223,12 +223,101 @@ test('listeners hear every change, and stop when they unsubscribe', () =>
 test('switching a feature off keeps it known, and a feature that requires it goes too', () =>
 {
   freshRegistry();
-  RegisterFeature({ ...NOTES, requires: ['cards'] });
-  SetFeatureEnabled('cards', false);
-  assert.equal(resolvedIds().includes('cards'), false);
+  RegisterFeature({ ...NOTES, requires: ['sandbox'] });
+  SetFeatureEnabled('sandbox', false);
+  assert.equal(resolvedIds().includes('sandbox'), false);
   assert.equal(resolvedIds().includes('notes'), false);
-  SetFeatureEnabled('cards', true);
+  SetFeatureEnabled('sandbox', true);
   assert.equal(resolvedIds().includes('notes'), true);
   UnregisterFeature('notes');
   InitFeatures({});
+});
+
+const {
+  DescribeFeature,
+} = await import('../tools/score-studio/studio/features/features.js');
+const {
+  EnabledFeatureIds,
+  SetFeaturePersistence,
+} = await import('../tools/score-studio/studio/features/featureRegistry.js');
+
+test('core features cannot be switched off, by the list or by their own entry', () =>
+{
+  const entries = [
+    { id: 'must', core: true, enabled: false },
+    { id: 'also', core: true },
+    { id: 'plain' },
+  ];
+  const resolved = ResolveFeatures({ features: entries, disabled: ['must', 'also', 'plain'] });
+  assert.deepEqual(ids(resolved), ['must', 'also']);
+});
+
+test('the features of the seed that Studio needs are core', () =>
+{
+  const core = FEATURES.filter((entry) => entry.core).map((entry) => entry.id);
+  assert.deepEqual(core, ['cards', 'items', 'properties', 'propertiesView']);
+});
+
+test('a feature that is off in its entry can be switched on from Settings', () =>
+{
+  const entries = [{ id: 'quiet', enabled: false }, { id: 'loud' }];
+  assert.deepEqual(ids(ResolveFeatures({ features: entries })), ['loud']);
+  const forced = ResolveFeatures({ features: entries, enabled: ['quiet'] });
+  assert.deepEqual(ids(forced), ['quiet', 'loud']);
+  const both = ResolveFeatures({ features: entries, enabled: ['quiet'], disabled: ['quiet'] });
+  assert.deepEqual(ids(both), ['loud']);
+});
+
+test('the registry switches a feature on in both directions and keeps both lists', () =>
+{
+  InitFeatures({});
+  RegisterFeature({ id: 'quiet', enabled: false, hosts: ['pane'] });
+  const written = [];
+  SetFeaturePersistence((disabled, enabled) => written.push({ disabled, enabled }));
+  assert.equal(resolvedIds().includes('quiet'), false);
+  assert.equal(SetFeatureEnabled('quiet', true), true);
+  assert.equal(resolvedIds().includes('quiet'), true);
+  assert.deepEqual(EnabledFeatureIds(), ['quiet']);
+  assert.equal(SetFeatureEnabled('quiet', false), true);
+  assert.equal(resolvedIds().includes('quiet'), false);
+  assert.deepEqual(EnabledFeatureIds(), []);
+  assert.deepEqual(written.at(-1), { disabled: ['quiet'], enabled: [] });
+  UnregisterFeature('quiet');
+  SetFeaturePersistence(null);
+  InitFeatures({});
+});
+
+test('a core feature stays on, says no, and tells nobody', () =>
+{
+  InitFeatures({});
+  let heard = 0;
+  const stop = OnFeaturesChanged(() => { heard += 1; });
+  assert.equal(SetFeatureEnabled('cards', false), false);
+  assert.equal(resolvedIds().includes('cards'), true);
+  assert.equal(heard, 0);
+  stop();
+  InitFeatures({ disabled: ['cards', 'items'] });
+  assert.equal(resolvedIds().includes('cards'), true, 'a stored choice cannot brick Studio either');
+  InitFeatures({});
+});
+
+test('a feature is described as core, wanted, on, or held back by what it requires', () =>
+{
+  const entries = [
+    { id: 'base' },
+    { id: 'core', core: true },
+    { id: 'child', requires: ['base', 'other'] },
+    { id: 'other' },
+  ];
+  const state = (id, extra = {}) => DescribeFeature(
+    entries.find((entry) => entry.id === id),
+    { known: entries, ...extra },
+  );
+  const resolved = ResolveFeatures({ features: entries, disabled: ['other'] });
+  const shape = (isCore, wanted, isOn, blockedBy) => ({ isCore, wanted, isOn, blockedBy });
+  const off = { resolved, disabled: ['other'] };
+  assert.deepEqual(state('core', { resolved, disabled: [] }), shape(true, true, true, []));
+  assert.deepEqual(state('child', off), shape(false, true, false, ['other']));
+  assert.deepEqual(state('other', off), shape(false, false, false, []));
+  assert.deepEqual(state('base', off), shape(false, true, true, []));
 });

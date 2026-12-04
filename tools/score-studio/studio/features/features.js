@@ -16,27 +16,42 @@ function isDisabledByModule(entry, modules)
     return Boolean(entry.module) && module?.enabled === false;
 }
 
+// Core features are always wanted. Otherwise a feature is wanted when it is on in its entry or
+// was switched on in Settings, was not switched off there, and its module is not disabled.
+function isWanted(entry, { modules, disabled, enabled })
+{
+    if (entry.core)
+    {
+        return true;
+    }
+    const isOnInEntry = entry.enabled !== false || enabled.includes(entry.id);
+    return isOnInEntry
+        && !disabled.includes(entry.id)
+        && !isDisabledByModule(entry, modules);
+}
+
 /**
  * The features that are on, in the order given. A feature is on unless its `enabled` is false,
  * it is in `disabled` (switched off in Settings), its module is disabled, or a feature it
- * `requires` is off. `modules` is [{ id, enabled }] from studioModules.json.
+ * `requires` is off. `core` features are always on. `enabled` lists features switched on in
+ * Settings that their entry has off. `modules` is [{ id, enabled }] from studioModules.json.
  */
 export function ResolveFeatures({
     features,
     modules = [],
     disabled = [],
+    enabled = [],
 })
 {
     const unique = features.filter((entry, index) =>
     {
         return features.findIndex((other) => other.id === entry.id) === index;
     });
-    let on = unique.filter((entry) =>
-    {
-        return entry.enabled !== false
-            && !disabled.includes(entry.id)
-            && !isDisabledByModule(entry, modules);
-    });
+    let on = unique.filter((entry) => isWanted(entry, {
+        modules,
+        disabled,
+        enabled,
+    }));
     let changed = true;
     while (changed)
     {
@@ -73,4 +88,27 @@ export function AvailableViews(resolved, isPaneShown = () => false)
         const hasPane = entry.hosts.includes(PANE_HOST);
         return !(hasPane && isPaneShown(entry.id));
     });
+}
+
+/**
+ * Where a feature stands, for Settings: core, wanted (the person or its entry wants it on), on
+ * now, and the features it requires that are not on. state: { known, resolved, disabled, enabled }.
+ */
+export function DescribeFeature(entry, state)
+{
+    const disabled = state.disabled ?? [];
+    const enabled = state.enabled ?? [];
+    const wanted = Boolean(entry.core)
+        || ((entry.enabled !== false || enabled.includes(entry.id)) && !disabled.includes(entry.id));
+    const isOn = state.resolved.some((candidate) => candidate.id === entry.id);
+    const missing = (entry.requires ?? [])
+        .filter((id) => !state.resolved.some((candidate) => candidate.id === id));
+    return {
+        isCore: Boolean(entry.core),
+        wanted,
+        isOn,
+        blockedBy: wanted && !isOn
+            ? missing
+            : [],
+    };
 }

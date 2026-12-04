@@ -27,7 +27,8 @@
       ],
       "defaultHost": "pane",
       "family": "document",
-      "tab": "cards"
+      "tab": "cards",
+      "core": true
     },
     {
       "id": "items",
@@ -41,7 +42,8 @@
       ],
       "defaultHost": "pane",
       "family": "document",
-      "tab": "items"
+      "tab": "items",
+      "core": true
     },
     {
       "id": "effects",
@@ -103,7 +105,8 @@
       "family": "inspector",
       "role": "customization",
       "home": "right",
-      "ownHeader": true
+      "ownHeader": true,
+      "core": true
     },
     {
       "id": "deploy",
@@ -130,7 +133,8 @@
         "view"
       ],
       "defaultHost": "view",
-      "viewOrder": 1
+      "viewOrder": 1,
+      "core": true
     },
     {
       "id": "design",

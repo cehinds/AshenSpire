@@ -8,15 +8,17 @@ const state = {
     entries: [],
     modules: [],
     disabled: [],
+    enabled: [],
     listeners: [],
     persist: null,
 };
 
-function reset(modules, disabled)
+function reset(modules, disabled, enabled)
 {
     state.entries = structuredClone(featureTable.features);
     state.modules = modules;
     state.disabled = disabled;
+    state.enabled = enabled;
 }
 
 function notify()
@@ -24,12 +26,15 @@ function notify()
     state.listeners.forEach((listener) => listener());
 }
 
-reset([], []);
+reset([], [], []);
 
-/** Starts from features.json: the module flags (studioModules.json) and the ids switched off. */
-export function InitFeatures({ modules = [], disabled = [] } = {})
+/**
+ * Starts from features.json with the module flags (studioModules.json), the ids switched off in
+ * Settings, and the ids switched on there that their entry has off.
+ */
+export function InitFeatures({ modules = [], disabled = [], enabled = [] } = {})
 {
-    reset(modules, disabled);
+    reset(modules, disabled, enabled);
 }
 
 /** The features that are on now, in order. */
@@ -39,6 +44,7 @@ export function ResolvedFeatures()
         features: state.entries,
         modules: state.modules,
         disabled: state.disabled,
+        enabled: state.enabled,
     });
 }
 
@@ -52,6 +58,12 @@ export function KnownFeatures()
 export function DisabledFeatureIds()
 {
     return [...state.disabled];
+}
+
+/** The ids switched on in Settings that their entry has off. */
+export function EnabledFeatureIds()
+{
+    return [...state.enabled];
 }
 
 /** Adds a feature, or replaces the one with the same id in its place. */
@@ -82,18 +94,32 @@ export function UnregisterFeature(id)
     return true;
 }
 
-/** Switches a feature on or off the way Settings does. */
+/**
+ * Switches a feature on or off the way Settings does. A core feature cannot be switched off:
+ * that returns false and changes nothing.
+ */
 export function SetFeatureEnabled(id, isOn)
 {
-    const rest = state.disabled.filter((disabledId) => disabledId !== id);
+    const entry = state.entries.find((known) => known.id === id);
+    if (entry?.core && !isOn)
+    {
+        return false;
+    }
+    const withoutOff = state.disabled.filter((disabledId) => disabledId !== id);
+    const withoutOn = state.enabled.filter((enabledId) => enabledId !== id);
+    const needsOn = isOn && entry?.enabled === false;
     state.disabled = isOn
-        ? rest
-        : [...rest, id];
-    state.persist?.([...state.disabled]);
+        ? withoutOff
+        : [...withoutOff, id];
+    state.enabled = needsOn
+        ? [...withoutOn, id]
+        : withoutOn;
+    state.persist?.([...state.disabled], [...state.enabled]);
     notify();
+    return true;
 }
 
-/** Gives the function that keeps the ids switched off; null stops keeping them. */
+/** Gives the function that keeps the ids switched off and on; null stops keeping them. */
 export function SetFeaturePersistence(write)
 {
     state.persist = write;

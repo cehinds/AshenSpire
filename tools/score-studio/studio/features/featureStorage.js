@@ -10,16 +10,27 @@ import {
     WriteStoredJson,
 } from '../studioEnv.js';
 
+// A bare array is the first version of the stored list: the ids switched off.
+function idList(value)
+{
+    return Array.isArray(value)
+        ? value.filter((id) => typeof id === 'string')
+        : [];
+}
+
 /** Starts the registry from the stored choices and the module flags, and keeps later choices. */
 export function InitStoredFeatures(modules)
 {
-    const stored = ReadStoredJson(featureTable.storage, []);
-    const disabled = Array.isArray(stored)
-        ? stored.filter((id) => typeof id === 'string')
-        : [];
+    const stored = ReadStoredJson(featureTable.storage, {});
     InitFeatures({
         modules,
-        disabled,
+        disabled: idList(Array.isArray(stored)
+            ? stored
+            : stored?.disabled),
+        enabled: idList(stored?.enabled),
     });
-    SetFeaturePersistence((ids) => WriteStoredJson(featureTable.storage, ids));
+    SetFeaturePersistence((disabled, enabled) => WriteStoredJson(featureTable.storage, {
+        disabled,
+        enabled,
+    }));
 }

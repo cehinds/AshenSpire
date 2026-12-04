@@ -77,18 +77,21 @@ test('a saved layout that names a feature that is now off is repaired without it
   });
 });
 
-test('switching off the tool features leaves the zones empty', () =>
+test('switching off Deploy empties its zone, and a core feature cannot be switched off', () =>
 {
   withKitDom((dom) =>
   {
-    InitFeatures({ disabled: ['deploy', 'properties'] });
+    InitFeatures({ disabled: ['deploy', 'properties', 'cards'] });
     try
     {
       fakeStudioPage(dom);
       const started = startWorkspace(memoryStorage());
-      assert.deepEqual([...started.panes.keys()], ['cards', 'items', 'effects', 'sandbox', 'play']);
+      assert.deepEqual(
+        [...started.panes.keys()],
+        ['cards', 'items', 'effects', 'sandbox', 'play', 'properties'],
+      );
       assert.deepEqual(started.layout.zones.left, []);
-      assert.deepEqual(started.layout.zones.right, []);
+      assert.equal(started.layout.zones.right.length, 1);
     }
     finally
     {

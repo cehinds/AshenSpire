@@ -125,20 +125,20 @@ function stubStorage(initial)
 
 test('boot starts the registry from the stored choices and keeps new ones', () =>
 {
-  const values = stubStorage(JSON.stringify(['deploy']));
+  const values = stubStorage(JSON.stringify({ disabled: ['deploy'], enabled: [] }));
   InitStoredFeatures([]);
   assert.deepEqual(DisabledFeatureIds(), ['deploy']);
   SetFeatureEnabled('sandbox', false);
-  assert.deepEqual(JSON.parse(values.get(STORAGE_KEY)), ['deploy', 'sandbox']);
+  assert.deepEqual(JSON.parse(values.get(STORAGE_KEY)), { disabled: ['deploy', 'sandbox'], enabled: [] });
   SetFeatureEnabled('deploy', true);
-  assert.deepEqual(JSON.parse(values.get(STORAGE_KEY)), ['sandbox']);
+  assert.deepEqual(JSON.parse(values.get(STORAGE_KEY)), { disabled: ['sandbox'], enabled: [] });
   SetFeaturePersistence(null);
   InitFeatures({});
 });
 
 test('stored junk starts with every feature on', () =>
 {
-  for (const junk of ['{broken', '{"a":1}', '[1, null]', '"text"'])
+  for (const junk of ['{broken', '{"a":1}', '[1, null]', '"text"', '{"disabled":5}'])
   {
     stubStorage(junk);
     InitStoredFeatures([]);
@@ -163,6 +163,15 @@ test('a module that is off in the manifest takes its features with it', () =>
   });
   assert.equal(ids(ResolvedFeatures()).includes('extra'), false);
   assert.equal(ids(ResolvedFeatures()).includes('plain'), true);
+  SetFeaturePersistence(null);
+  InitFeatures({});
+});
+
+test('the first version of the stored list, a bare array of ids, still reads', () =>
+{
+  stubStorage(JSON.stringify(['deploy']));
+  InitStoredFeatures([]);
+  assert.deepEqual(DisabledFeatureIds(), ['deploy']);
   SetFeaturePersistence(null);
   InitFeatures({});
 });
