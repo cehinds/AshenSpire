@@ -173,7 +173,9 @@
     },
     "events": {
       "error": "error",
-      "rejection": "unhandledrejection"
+      "rejection": "unhandledrejection",
+      "copy": "copy",
+      "input": "input"
     },
     "classes": {
       "chip": "chip",
@@ -184,10 +186,68 @@
       "badge": "badge",
       "active": "active"
     },
-    "ids": {
-      "body": "output-body"
+    "tags": {
+      "div": "div",
+      "span": "span",
+      "button": "button",
+      "input": "input",
+      "pre": "pre"
     },
-    "filterInputType": "search"
+    "ids": {
+      "list": "output-list"
+    },
+    "badgeStyle": {
+      "margin-left": "6px",
+      "background": "var(--red)",
+      "color": "#fff"
+    },
+    "dataLineId": "outputLine",
+    "dataLineAttribute": "output-line",
+    "clipboardType": "text/plain",
+    "filterStyle": {
+      "flex": "0 1 180px",
+      "min-width": "80px"
+    },
+    "levelClass": {
+      "warn": "warning",
+      "network": "warning"
+    },
+    "$note_levelClass": "The mockup's row colour class for a level (it has error and warning).",
+    "filterInputType": "search",
+    "toggleOnClass": "primary",
+    "copyFlashMs": 1200,
+    "glyphs": {
+      "autoScroll": "⇣"
+    },
+    "clipboard": {
+      "fieldTag": "textarea",
+      "readOnlyAttribute": "readonly",
+      "command": "copy",
+      "fieldStyle": {
+        "position": "fixed",
+        "top": "0",
+        "left": "0",
+        "opacity": "0"
+      }
+    },
+    "rowStyle": {
+      "height": "auto",
+      "min-height": "22px",
+      "align-items": "flex-start",
+      "padding-top": "2px",
+      "padding-bottom": "2px"
+    },
+    "textStyle": {
+      "white-space": "pre-wrap",
+      "overflow-wrap": "anywhere",
+      "text-overflow": "clip",
+      "flex": "1 1 auto",
+      "min-width": "0"
+    },
+    "stackStyle": {
+      "margin": "0 0 0 24px",
+      "padding": "2px 8px"
+    }
   },
   "git": {
     "$note": "The Git pane (N) shows only the Branches view.",

@@ -61,7 +61,9 @@
     "empty": "Nothing here. Errors, warnings, failed requests and toasts appear as they happen.",
     "copied": "Copied {count} lines.",
     "copyFailed": "Could not copy to the clipboard.",
-    "stackToggle": "{count} more stack lines",
+    "copiedShort": "Copied",
+    "badgeOverflow": "{max}+",
+    "stackToggle": "... {count} more stack lines (press to open)",
     "badgeTip": "{count} errors in Output.",
     "copyFormat": {
       "$note": "One copied line. {repeat} is empty for a single line.",
