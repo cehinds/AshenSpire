@@ -108,6 +108,30 @@
     "pinnedToast": "Row B pinned open.",
     "foldedToast": "Row B folds away; point at the thin bar to show it."
   },
+  "customize": {
+    "$note": "Customize toolbar: the menu rows that open it, its heading, the Reset row and the name of each part.",
+    "head": "Show in the gallery toolbar",
+    "reset": "Reset to default",
+    "resetTip": "Show every part and put them back in their first order.",
+    "resetDone": "Gallery toolbar reset.",
+    "dragTip": "Drag to reorder",
+    "moveUp": "Move left",
+    "moveDown": "Move right",
+    "menuLabel": "Customize gallery toolbar…",
+    "menuTip": "Choose which parts of the gallery toolbar show, and their order. Right-click the toolbar for the same.",
+    "pinnedLabel": "Gallery toolbar pinned (B)",
+    "pinnedTip": "Off: row B folds to a thin bar and drops down when you point at it.",
+    "parts": {
+      "$note": "The name of each part in the Customize list.",
+      "selectAll": "Select all",
+      "count": "Count",
+      "history": "Undo and redo",
+      "codeTools": "Code tools",
+      "search": "Search",
+      "display": "Display and grouping",
+      "filter": "Filter"
+    }
+  },
   "history": {
     "$note": "Undo and redo tips.",
     "undoTip": "Undo (Ctrl+Z)",

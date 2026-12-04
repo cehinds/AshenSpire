@@ -6,6 +6,7 @@ import { InstallExplorer } from './explorer/explorerInstall.js';
 import { LinkGalleryFilter } from './gallery/galleryFilterLink.js';
 import { InstallRowB } from './gallery/rowB.js';
 import { InstallHosted } from './hosted/hostedInstall.js';
+import { InstallOutputCollector } from './hosted/outputCollector.js';
 import { InstallWorkspaceKeys } from './keys/keysInstall.js';
 import { ApplyComponents } from './kit/components.js';
 import { InstallPanelsInteraction } from './panels/panelsInteraction.js';
@@ -15,6 +16,12 @@ import { InstallPhoneLayout } from './responsive/phoneLayout.js';
 import { InstallStatusBar } from './status/statusBar.js';
 import { InstallViewScale } from './status/viewScale.js';
 import { InstallTopbar } from './topbar/topbar.js';
+
+// Output collects from the first moment this module loads, before the frame is built.
+if (typeof document !== 'undefined')
+{
+    InstallOutputCollector();
+}
 
 function frameElement()
 {

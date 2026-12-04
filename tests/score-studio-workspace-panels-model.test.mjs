@@ -88,7 +88,7 @@ test('the default panels hold the mockup\'s arrangement and only known panes', (
 {
     const panels = fresh();
     assert.deepEqual(panels.zones.right, ['P']);
-    assert.deepEqual(panels.zones.bottom, ['L']);
+    assert.deepEqual(panels.zones.bottom, ['L', 'OUT']);
     assert.deepEqual(panels.tree.P, ['D', 'F']);
     assert.deepEqual(panels.tree.D, ['E2', 'E3', 'E4', 'E6', 'E5']);
     assert.deepEqual(panels.zones.center, ['C:loadout', 'C:deck', 'C:card', 'C:item']);
@@ -198,7 +198,7 @@ test('tidying drops empty and one-child splits and tab groups', () =>
     NormalizeSplits(panels);
     assert.equal(panels.tree[split], undefined);
     assert.equal(panels.splitDir[split], undefined);
-    assert.deepEqual(panels.zones.bottom, ['L']);
+    assert.deepEqual(panels.zones.bottom, ['L', 'OUT']);
     JoinTabs(panels, 'F', 'D');
     Detach(panels, 'F');
     NormalizeLayout(panels);
@@ -351,7 +351,7 @@ test('recipes hide panes, open them at home and fold docks', () =>
     assert.deepEqual(wide.autoHide, { left: true, right: true, bottom: true });
     const panels = fresh();
     assert.equal(ApplyRecipe(panels, { open: ['S'] }), null);
-    assert.deepEqual(panels.zones.bottom, ['L', 'S']);
+    assert.deepEqual(panels.zones.bottom, ['L', 'OUT', 'S']);
 });
 
 test('a saved layout restores its panes and its pane folds, and keeps section folds', () =>

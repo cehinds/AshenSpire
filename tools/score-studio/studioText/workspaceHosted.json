@@ -35,6 +35,69 @@
     "clearTip": "Clear the console.",
     "noErrors": "No errors or warnings."
   },
+  "output": {
+    "$note": "The Output pane: level names, the chips and tool row, the empty state, the copy format of a line, and the labels of where a line came from.",
+    "levels": {
+      "$note": "The level names on a chip.",
+      "error": "Errors",
+      "warn": "Warnings",
+      "info": "Info",
+      "log": "Log",
+      "network": "Network",
+      "toast": "Toasts"
+    },
+    "chip": "{level} {count}",
+    "chipTip": "Show or hide {level} lines.",
+    "filterPlaceholder": "Filter text",
+    "filterTip": "Show only the lines that hold this text.",
+    "copyAll": "Copy all",
+    "copyAllTip": "Copy the lines shown, with times and levels, as plain text.",
+    "copyLine": "Copy",
+    "copyLineTip": "Copy this line.",
+    "clear": "Clear",
+    "clearTip": "Clear the output.",
+    "autoScroll": "Auto-scroll",
+    "autoScrollTip": "Keep the newest line in view.",
+    "empty": "Nothing here. Errors, warnings, failed requests and toasts appear as they happen.",
+    "copied": "Copied {count} lines.",
+    "copyFailed": "Could not copy to the clipboard.",
+    "copiedShort": "Copied",
+    "badgeOverflow": "{max}+",
+    "stackToggle": "... {count} more stack lines",
+    "stackFoldTip": "Show or fold the whole stack.",
+    "badgeTip": "{count} errors in Output.",
+    "copyFormat": {
+      "$note": "One copied line. {repeat} is empty for a single line.",
+      "line": "[{time}] {level} {source}: {message}{repeat}",
+      "repeat": " (x{count})",
+      "levelNames": {
+        "$note": "The level as written in copied text.",
+        "error": "ERROR",
+        "warn": "WARN",
+        "info": "INFO",
+        "log": "LOG",
+        "network": "NETWORK",
+        "toast": "TOAST"
+      }
+    },
+    "sources": {
+      "$note": "Where a line came from, by source id.",
+      "console": "console",
+      "window": "window",
+      "promise": "promise",
+      "fetch": "fetch",
+      "resource": "resource",
+      "toast": "studio"
+    },
+    "messages": {
+      "$note": "Lines the collector writes itself.",
+      "failedRequest": "{status} {method} {url}",
+      "requestRejected": "Request failed: {method} {url}: {reason}",
+      "resourceFailed": "Failed to load {url}",
+      "uncaught": "{message} ({file}:{line}:{column})",
+      "unhandledRejection": "Unhandled promise rejection: {reason}"
+    }
+  },
   "git": {
     "$note": "The Git pane keeps one tab.",
     "branches": "Branches",

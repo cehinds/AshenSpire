@@ -57,6 +57,7 @@
     { "id": "J", "feature": "play", "home": { "well": true } },
     { "id": "K", "feature": null, "home": { "well": true } },
     { "id": "L", "feature": null, "home": { "zone": "bottom" } },
+    { "id": "OUT", "feature": null, "home": { "zone": "bottom" } },
     { "id": "M", "feature": null, "hidden": true, "home": { "zone": "left" } },
     { "id": "N", "feature": "git", "home": { "zone": "left" } },
     { "id": "O", "feature": null, "hidden": true },
