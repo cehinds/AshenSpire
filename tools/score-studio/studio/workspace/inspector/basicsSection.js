@@ -33,7 +33,9 @@ function removeField(fieldId, label)
 function fieldDropdown(card, row)
 {
     const button = El(tags.button, classes.ctl);
-    button.append(row.text, El(tags.span, classes.caret, glyphs.view));
+    const value = El(tags.span, '', row.text);
+    Object.assign(value.style, basics.valueText.style);
+    button.append(value, El(tags.span, classes.caret, glyphs.view));
     button.dataset[attributes.menu] = attributes.menuValue;
     button.addEventListener(DomEvent.Click, (event) =>
     {

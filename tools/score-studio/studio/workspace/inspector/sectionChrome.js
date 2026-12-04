@@ -23,12 +23,12 @@ import {
     BackBlocker,
     BackToApplied,
     CardHasUnsavedFile,
+    MemoryFor,
     SaveCardToFile,
     SectionTools,
     UndoBlocker,
     UndoSection,
 } from './sectionTools.js';
-import { TrackSection } from './sectionMemory.js';
 import { AccentStyle, AppendToLabel } from './toolButton.js';
 
 const { classes, tags, glyphs, sectionMenu, sections } = inspector;
@@ -49,7 +49,7 @@ function titleOf(sectionId)
 
 function cardActions(sectionId, card)
 {
-    const memory = TrackSection(sectionId, card);
+    const memory = MemoryFor(sectionId, card);
     return [
         {
             icon: glyphs.undo,

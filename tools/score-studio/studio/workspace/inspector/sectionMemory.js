@@ -26,8 +26,12 @@ export function SliceOf(sectionId, def)
     return JSON.stringify(slice);
 }
 
-/** The section's memory for the card; a change since the last look joins its history. */
-export function TrackSection(sectionId, def)
+/**
+ * The section's memory for the card; a change since the last look joins its history. With a
+ * revision (Studio's history count), a change that happened with no recorded edit (the card
+ * settling after it loads) is taken as the starting state, not as the person's change.
+ */
+export function TrackSection(sectionId, def, revision)
 {
     const now = SliceOf(sectionId, def);
     const key = memoryKey(sectionId, def.id);
@@ -37,10 +41,21 @@ export function TrackSection(sectionId, def)
             saved: now,
             last: now,
             history: [],
+            revision,
         });
     }
     const memory = memories.get(key);
-    if (memory.last !== now)
+    const settled = revision !== undefined && revision === memory.revision;
+    memory.revision = revision;
+    if (memory.last !== now && settled)
+    {
+        const wasKept = memory.saved === memory.last;
+        memory.last = now;
+        memory.saved = wasKept
+            ? now
+            : memory.saved;
+    }
+    else if (memory.last !== now)
     {
         memory.history = [...memory.history, memory.last].slice(-memoryConfig.historyMax);
         memory.last = now;

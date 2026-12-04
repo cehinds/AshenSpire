@@ -33,7 +33,7 @@ export function OpenSectionInCode(sectionId, card)
         );
         return false;
     }
-    RevealKeys(tools.memory.keys[sectionId]);
+    RevealKeys(file.path, tools.memory.keys[sectionId]);
     OpenTab(file);
     RevealPane(panes.code);
     WorkspaceToast(

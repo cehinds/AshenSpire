@@ -307,6 +307,16 @@
       "changedSlug": "card-s-own-values",
       "hiddenStyle": { "visibility": "hidden" }
     },
+    "valueText": {
+      "$note": "The value inside a field's dropdown shrinks and ends in an ellipsis, so the caret stays flush right on every row.",
+      "style": {
+        "flex": "1 1 auto",
+        "minWidth": "0",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis",
+        "textAlign": "left"
+      }
+    },
     "weightColumn": {
       "$note": "Every row reserves the weight chip's column so the dropdown carets and the chips line up; a row with no chip holds an empty one.",
       "style": { "minWidth": "34px", "textAlign": "right", "flex": "none" }

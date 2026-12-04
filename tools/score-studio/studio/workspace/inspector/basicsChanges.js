@@ -6,7 +6,8 @@ import tools from '../config/sectionTools.json' with { type: 'json' };
 import { IsStudioPackCardId } from '../../../studioSaveFiles.js';
 import { CardCanSave } from '../../cardSaveButton.js';
 import { BasicsRows } from './cardViewModel.js';
-import { SectionChanged, TrackSection } from './sectionMemory.js';
+import { SectionChanged } from './sectionMemory.js';
+import { MemoryFor } from './sectionTools.js';
 
 const sectionId = inspector.ids.basics;
 
@@ -30,7 +31,7 @@ function cardAsApplied(card, savedText)
 /** The ids of the fields shown whose value differs from what was last applied or saved. */
 export function ChangedFieldIds(card, shownIds)
 {
-    const memory = TrackSection(sectionId, card);
+    const memory = MemoryFor(sectionId, card);
     const savedToFile = IsStudioPackCardId(card.id) && !CardCanSave(card.id);
     if (!SectionChanged(memory) || savedToFile)
     {

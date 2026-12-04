@@ -30,6 +30,7 @@ const TAB_COMPONENT = 'tab.code';
 const EVENT_SCROLL = 'scroll';
 const EVENT_KEY_UP = 'keyup';
 const EVENT_SELECT = 'select';
+const EVENT_MOUSE_DOWN = 'mousedown';
 const NO_DRAFT = null;
 const view = {
     body: null,
@@ -44,6 +45,9 @@ const view = {
     pendingKeys: null,
 };
 const LINE_HEIGHT_PROPERTY = 'lineHeight';
+const SETTLE_TRIES = 6;
+const NO_TRIES = 0;
+const ONE_TRY = 1;
 const TOP_LINES_SHOWN = 2;
 
 function words(name, tokens)
@@ -231,6 +235,7 @@ function buildArea()
     area.setAttribute(attributes.ariaLabel, words('editorLabel'));
     area.addEventListener(DomEvent.Input, onInput);
     area.addEventListener(DomEvent.KeyDown, onKeyDown);
+    [EVENT_MOUSE_DOWN, DomEvent.KeyDown].forEach((type) => area.addEventListener(type, releaseKeys));
     area.addEventListener(EVENT_SCROLL, () =>
     {
         view.gutter.scrollTop = area.scrollTop;
@@ -280,17 +285,24 @@ function buildMain()
     return main;
 }
 
-// Selects the lines of the keys asked for and scrolls them near the top; used once, after the
-// area is in the page.
-function settlePendingKeys()
+// Selects the lines of the keys asked for and scrolls them near the top. The dock may attach the
+// body a moment after it is drawn, so an area not in the page yet is tried again next frame.
+function settlePendingKeys(triesLeft = SETTLE_TRIES)
 {
-    const keys = view.pendingKeys;
-    if (!keys || !view.area?.isConnected)
+    const pending = view.pendingKeys;
+    if (!pending || pending.path !== view.file?.path)
     {
         return;
     }
-    view.pendingKeys = null;
-    const range = KeyLineRange(view.area.value, keys);
+    if (!view.area?.isConnected)
+    {
+        if (triesLeft > NO_TRIES)
+        {
+            requestAnimationFrame(() => settlePendingKeys(triesLeft - ONE_TRY));
+        }
+        return;
+    }
+    const range = KeyLineRange(view.area.value, pending.keys);
     if (!range)
     {
         return;
@@ -303,10 +315,21 @@ function settlePendingKeys()
     paintStatus();
 }
 
-/** Asks the next draw of the Code view to select the lines of these top-level JSON keys. */
-export function RevealKeys(keys)
+/**
+ * Asks the Code view to select the lines of these top-level JSON keys in the file, on every draw
+ * until the person clicks or types in the editor.
+ */
+export function RevealKeys(path, keys)
 {
-    view.pendingKeys = keys;
+    view.pendingKeys = {
+        path,
+        keys,
+    };
+}
+
+function releaseKeys()
+{
+    view.pendingKeys = null;
 }
 
 /** Draws the whole Code view: tabs, editor and status. */

@@ -94,10 +94,26 @@ function keySpans(lines)
     ));
 }
 
+// The keys that sit one after another from the first one found; later ones are left out so the
+// selection does not swallow the keys between.
+function firstRun(spans)
+{
+    const run = [spans[START]];
+    for (const span of spans.slice(FIRST_LINE))
+    {
+        if (span.first !== run.at(LAST).last + FIRST_LINE)
+        {
+            break;
+        }
+        run.push(span);
+    }
+    return run;
+}
+
 /**
  * Where the top-level keys sit in a pretty-printed JSON text: from the first line of the first
- * key found to the last line of the last one. Returns { startLine, endLine (from 1), start, end
- * (text offsets) }, or null when none of the keys is there.
+ * key found to the last line of the run of keys that follow it.
+ * Returns { startLine, endLine (from 1), start, end (text offsets) }, or null when none is there.
  */
 export function KeyLineRange(text, keys)
 {
@@ -107,8 +123,9 @@ export function KeyLineRange(text, keys)
     {
         return null;
     }
-    const first = Math.min(...spans.map((span) => span.first));
-    const last = Math.max(...spans.map((span) => span.last));
+    const run = firstRun(spans);
+    const first = run[START].first;
+    const last = run.at(LAST).last;
     return {
         startLine: first + FIRST_LINE,
         endLine: last + FIRST_LINE,

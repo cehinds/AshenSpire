@@ -97,3 +97,16 @@ test('each card has its own memory', () =>
   assert.equal(memory.SectionChanged(memory.TrackSection(BASICS, first)), true);
   assert.equal(memory.SectionChanged(memory.TrackSection(BASICS, second)), false);
 });
+
+test('a change with no recorded edit is the starting state, not an edit', () =>
+{
+  memory.ForgetSectionMemory();
+  const def = card();
+  memory.TrackSection(BASICS, def, 1);
+  def.rarity = 'rare';
+  assert.equal(memory.SectionChanged(memory.TrackSection(BASICS, def, 1)), false);
+  def.rarity = 'epic';
+  const tracked = memory.TrackSection(BASICS, def, 2);
+  assert.equal(memory.SectionChanged(tracked), true);
+  assert.equal(JSON.parse(memory.StepBack(tracked)).rarity, 'rare');
+});

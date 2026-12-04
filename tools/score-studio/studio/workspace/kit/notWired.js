@@ -19,7 +19,10 @@ function nameOf(node)
         return label;
     }
     const tip = node.title.split(notWired.titleSeparator)[FIRST_PART];
-    return tip || node.textContent.trim();
+    const isOnlyTheNotice = tip.includes(StudioText(textKeys.notWired));
+    return isOnlyTheNotice
+        ? node.textContent.trim()
+        : tip;
 }
 
 /** Makes the control look disabled yet stay clickable; the click shows the not-available toast. */

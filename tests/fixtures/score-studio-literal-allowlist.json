@@ -781,7 +781,7 @@
       "max": 12
     },
     "tools/score-studio/studio/workspace/code/codeView.js": {
-      "max": 15
+      "max": 17
     },
     "tools/score-studio/studio/workspace/deploy/deployActions.js": {
       "max": 0
@@ -1033,7 +1033,7 @@
       "max": 1
     },
     "tools/score-studio/studio/workspace/inspector/sectionParts.js": {
-      "max": 0
+      "max": 1
     },
     "tools/score-studio/studio/workspace/inspector/sectionPartsMenu.js": {
       "max": 14

@@ -1,8 +1,7 @@
 // What the inspector remembers: the view it shows, the lock, the Card basics fields shown and
 // each section's settings. Only the last two persist; the card itself stays in Studio's state.
 import inspector from '../config/inspector.json' with { type: 'json' };
-import tools from '../config/sectionTools.json' with { type: 'json' };
-import { DefaultParts, ValidParts } from './sectionParts.js';
+import { DefaultParts, PartSectionIds, ValidParts } from './sectionParts.js';
 import { ReadStoredJson, WriteStoredJson } from '../../studioEnv.js';
 import { state } from '../../studioState.js';
 import { FindGalleryEntity, GalleryKind } from '../../../workingContext.js';
@@ -21,7 +20,7 @@ function defaultPrefs()
 {
     return {
         parts: Object.fromEntries(
-            Object.keys(tools.parts).map((id) => [id, DefaultParts(id)]),
+            PartSectionIds().map((id) => [id, DefaultParts(id)]),
         ),
         sections: structuredClone(
             Object.fromEntries(
@@ -42,7 +41,7 @@ function storedParts(stored, defaults)
     }
     for (const [id, list] of Object.entries(stored.parts ?? {}))
     {
-        if (Array.isArray(list))
+        if (Array.isArray(list) && PartSectionIds().includes(id))
         {
             parts[id] = ValidParts(id, list);
         }

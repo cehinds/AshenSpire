@@ -6,6 +6,7 @@ import tools from '../config/sectionTools.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { CardCanSave } from '../../cardSaveButton.js';
+import { HistoryRevision } from '../../history.js';
 import { StudioUi } from '../../studioState.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
@@ -31,6 +32,12 @@ function words(key, tokens)
     return StudioText(`${SECTION_TEXT}.${key}`, tokens);
 }
 
+/** The section's memory for the card, as of Studio's history now. */
+export function MemoryFor(sectionId, card)
+{
+    return TrackSection(sectionId, card, HistoryRevision());
+}
+
 function nameOf(sectionId)
 {
     return TitleOf(GetPanels(), sectionId);
@@ -39,7 +46,7 @@ function nameOf(sectionId)
 /** What stops Undo for the section, as a sentence; null when it can step back. */
 export function UndoBlocker(sectionId, card)
 {
-    return SectionChanged(TrackSection(sectionId, card))
+    return SectionChanged(MemoryFor(sectionId, card))
         ? null
         : words('undoNothing', { name: nameOf(sectionId) });
 }
@@ -47,7 +54,7 @@ export function UndoBlocker(sectionId, card)
 /** What stops Apply for the section, as a sentence; null when it has changes to keep. */
 export function ApplyBlocker(sectionId, card)
 {
-    return SectionChanged(TrackSection(sectionId, card))
+    return SectionChanged(MemoryFor(sectionId, card))
         ? null
         : words('applyNothing', { name: nameOf(sectionId) });
 }
@@ -55,7 +62,7 @@ export function ApplyBlocker(sectionId, card)
 /** What stops Back to applied, as a sentence; null when there is something to drop. */
 export function BackBlocker(sectionId, card)
 {
-    return SectionChanged(TrackSection(sectionId, card))
+    return SectionChanged(MemoryFor(sectionId, card))
         ? null
         : words('backNothing', { name: nameOf(sectionId) });
 }
@@ -63,7 +70,7 @@ export function BackBlocker(sectionId, card)
 /** Steps the section back one change; a toast says so. */
 export function UndoSection(sectionId, card)
 {
-    const previous = StepBack(TrackSection(sectionId, card));
+    const previous = StepBack(MemoryFor(sectionId, card));
     if (previous === null)
     {
         WorkspaceToast(`${words('undo')}: ${UndoBlocker(sectionId, card)}`, null);
@@ -77,7 +84,7 @@ export function UndoSection(sectionId, card)
 /** Keeps the section's state as applied; a toast says how many keys changed. */
 export function ApplySection(sectionId, card)
 {
-    const memory = TrackSection(sectionId, card);
+    const memory = MemoryFor(sectionId, card);
     if (!SectionChanged(memory))
     {
         WorkspaceToast(`${words('apply')}: ${ApplyBlocker(sectionId, card)}`, null);
@@ -99,7 +106,7 @@ export function ApplySection(sectionId, card)
 /** Drops every change since the last Apply. */
 export function BackToApplied(sectionId, card)
 {
-    const saved = BackToSaved(TrackSection(sectionId, card));
+    const saved = BackToSaved(MemoryFor(sectionId, card));
     WriteSlice(sectionId, card.id, saved);
     WorkspaceToast(words('backedToast', { name: nameOf(sectionId) }), null);
 }
@@ -141,7 +148,7 @@ function toolButton(options)
 
 function undoButton(sectionId, card, flashing)
 {
-    const memory = TrackSection(sectionId, card);
+    const memory = MemoryFor(sectionId, card);
     return toolButton({
         icon: glyphs.undo,
         word: flashing
@@ -177,7 +184,7 @@ function applyButton(sectionId, card, flashing)
 export function SectionTools(sectionId, card)
 {
     const holder = El(tags.span, classes.sectionTools);
-    const changed = SectionChanged(TrackSection(sectionId, card));
+    const changed = SectionChanged(MemoryFor(sectionId, card));
     const flash = FlashOf(sectionId, card.id);
     if (changed || flash === FlashAction.Undo)
     {

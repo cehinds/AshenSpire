@@ -6,6 +6,13 @@ const { parts } = tools;
 const NO_INDEX = -1;
 const ONE = 1;
 const FIRST = 0;
+const NOTE_MARK = '$';
+
+/** The ids of the sections that have parts. */
+export function PartSectionIds()
+{
+    return Object.keys(parts).filter((id) => !id.startsWith(NOTE_MARK));
+}
 
 /** True when the section has parts the pencil can show, hide or order. */
 export function HasParts(sectionId)
