@@ -1,6 +1,7 @@
 // The small parts the inspector's header and sections share: a value dropdown, a ⋮ button,
 // an undo toast and the empty states. Plain element builders; no state of their own.
 import inspector from '../config/inspector.json' with { type: 'json' };
+import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { UndoLast } from '../../history.js';
@@ -27,6 +28,18 @@ export function ValueButton(text, title, open)
         event.stopPropagation();
         open(button);
     });
+    return button;
+}
+
+/** A disabled dropdown button for a value Studio shows but does not edit; its tip says so. */
+export function LockedButton(text, tip)
+{
+    const button = ValueButton(
+        text,
+        `${tip} · ${StudioText(kit.textKeys.notWired)}`,
+        () => undefined,
+    );
+    button.disabled = true;
     return button;
 }
 
