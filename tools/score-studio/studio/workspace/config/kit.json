@@ -127,6 +127,11 @@
     "role": "dialog",
     "roleAttribute": "role",
     "checkboxType": "checkbox",
+    "tabKey": "Tab",
+    "focusableSelector": "button, input, select, textarea, [tabindex]",
+    "tabIndexAttribute": "tabindex",
+    "skippedTabIndex": "-1",
+    "enterSubmitTags": ["INPUT"],
     "textType": "text",
     "rowTypes": {
       "select": "select",

@@ -36,7 +36,8 @@ function liveAnchor(anchor)
 }
 
 // The page may redraw its controls right after a pick, so the focus is also checked next frame.
-function giveFocusBack(anchor)
+/** Puts the focus on the control (or on its twin, when the page redrew it) once things settle. */
+export function ReturnFocusTo(anchor)
 {
     liveAnchor(anchor)?.focus();
     requestAnimationFrame(() =>
@@ -70,7 +71,7 @@ export function CloseMenu()
     state.openAnchor = null;
     if (hadFocus)
     {
-        giveFocusBack(anchor);
+        ReturnFocusTo(anchor);
     }
 }
 

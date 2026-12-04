@@ -61,12 +61,21 @@ function installKitDom()
             }
         }
     };
-    dom.pressKey = key =>
+    dom.pressKey = (key, extra = {}) =>
     {
+        const event = {
+            key,
+            target: document.activeElement,
+            defaultPrevented: false,
+            preventDefault() { this.defaultPrevented = true; },
+            stopPropagation() {},
+            ...extra,
+        };
         for (const entry of [...documentListeners].filter(({ type }) => type === 'keydown'))
         {
-            entry.listener({ key, preventDefault() {}, stopPropagation() {} });
+            entry.listener(event);
         }
+        return event;
     };
     dom.document.head = dom.document.body;
     const restore = installDom(dom);
@@ -470,6 +479,43 @@ test('FormModal resolves each row by its key and skips section heads', async () 
     }
     finally
     {
+        restore();
+    }
+});
+
+test('Tab stays inside a dialog, and Enter in a form text row confirms it', async () =>
+{
+    const { dom, restore } = installKitDom();
+    const proto = Object.getPrototypeOf(document.createElement('div'));
+    proto.focus = function focus()
+    {
+        document.activeElement = this;
+    };
+    try
+    {
+        const frame = dialogFrame();
+        const form = FormModal({
+            title: 'Form',
+            rows: [{ key: 'name', label: 'Name', type: 'text', value: 'x' }],
+        });
+        const [field] = frame.querySelectorAll('.modal input');
+        const [cancel, confirm] = frame.querySelectorAll('.modal-buttons button');
+        confirm.focus();
+        const forward = dom.pressKey('Tab');
+        assert.equal(forward.defaultPrevented, true);
+        assert.equal(document.activeElement, field);
+        dom.pressKey('Tab', { shiftKey: true });
+        assert.equal(document.activeElement, confirm);
+        cancel.focus();
+        dom.pressKey('Enter');
+        assert.equal(frame.querySelector('.modal-backdrop') === null, false);
+        field.focus();
+        dom.pressKey('Enter');
+        assert.deepEqual(await form, { name: 'x' });
+    }
+    finally
+    {
+        delete proto.focus;
         restore();
     }
 });
