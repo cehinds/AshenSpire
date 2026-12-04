@@ -7,6 +7,7 @@ import { WorkspaceToast } from '../kit/toast.js';
 import { BasicsRows } from './cardViewModel.js';
 import { WithCardSelected } from './cardFieldEdits.js';
 import { PickAndApply } from './inspectorUi.js';
+import { DeckMenuRunner } from './cardDeckMenu.js';
 
 const { menu, glyphs } = inspector;
 const SEPARATOR_ENTRY = '-';
@@ -30,27 +31,28 @@ function isDanger(action)
     return menu.dangerKeys.some((key) => StudioText(key) === action.label);
 }
 
-function runnerOf(card, action)
+function runnerOf(card, action, anchor)
 {
     if (action.enabled === false)
     {
         return () => WorkspaceToast(action.hint || action.label, null);
     }
-    return () => WithCardSelected(card.id, () => action.run());
+    return DeckMenuRunner(card, action, anchor)
+        ?? (() => WithCardSelected(card.id, () => action.run()));
 }
 
-function itemOf(card, action)
+function itemOf(card, action, anchor)
 {
     return {
         icon: iconOf(action),
         label: action.label,
         tip: action.hint,
         danger: isDanger(action),
-        run: runnerOf(card, action),
+        run: runnerOf(card, action, anchor),
     };
 }
 
-function studioItems(card)
+function studioItems(card, anchor)
 {
     const actions = [];
     WithCardSelected(card.id, () => actions.push(...CardMenuActions()));
@@ -58,7 +60,7 @@ function studioItems(card)
         .filter((action) => !isSkipped(action))
         .map((action) => action.separator
             ? SEPARATOR_ENTRY
-            : itemOf(card, action));
+            : itemOf(card, action, anchor));
 }
 
 function tightItem(card, fieldId, anchor)
@@ -78,5 +80,5 @@ export function CardMenuItems(card, anchor, tight)
     const fields = tight
         ? [...menu.tightFields.map((fieldId) => tightItem(card, fieldId, anchor)), SEPARATOR_ENTRY]
         : [];
-    return [...fields, ...studioItems(card)];
+    return [...fields, ...studioItems(card, anchor)];
 }

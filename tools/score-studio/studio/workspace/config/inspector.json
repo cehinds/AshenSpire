@@ -201,6 +201,24 @@
       "editorDock.cardMenu.resetSectionOrder",
       "editorDock.pane.undock"
     ],
+    "deckMenu": {
+      "$note": "Add to deck and Remove from deck open a menu of decks instead of a dialog. labelKey names the Studio card action, action is the pane action it runs, headKey the heading; heldMark shows beside a deck that already holds the card.",
+      "heldMark": "✓",
+      "directions": {
+        "add": {
+          "labelKey": "editorDock.deckFields.addPrompt",
+          "action": "addToDeck",
+          "icon": "+",
+          "headKey": "workspaceInspector.menu.deck.addHead"
+        },
+        "remove": {
+          "labelKey": "editorDock.cardMenu.removeFromDeck",
+          "action": "removeFromDeck",
+          "icon": "−",
+          "headKey": "workspaceInspector.menu.deck.removeHead"
+        }
+      }
+    },
     "tightFields": ["class", "type"],
     "tightLabels": {
       "$note": "The header buttons the narrow state hides: the mockup's CSS finds them by this data label.",

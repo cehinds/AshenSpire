@@ -374,6 +374,268 @@
         }
       ],
       "failure": []
+    },
+    {
+      "name": "add to deck then it is held",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#props .deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[name=\"name\"]",
+            "text": "QA deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Properties\"))"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".tile[data-tile-kind=\"card\"]:nth-of-type(2)"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".d-head .menu-button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Add to deck\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"QA deck\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".tile[data-tile-kind=\"card\"]:nth-of-type(2)"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".d-head .menu-button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Add to deck\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The Add to deck menu is headed Add to deck",
+          "selector": ".menu .head",
+          "includes": "Add to deck"
+        },
+        {
+          "kind": "text",
+          "label": "The deck that now holds the card is marked in the Add menu",
+          "selector": ".menu .mi .hint",
+          "includes": "✓"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "add then remove from deck",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": "#props .deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[name=\"name\"]",
+            "text": "QA deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Properties\"))"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".tile[data-tile-kind=\"card\"]:nth-of-type(2)"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".d-head .menu-button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Add to deck\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"QA deck\")"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        },
+        {
+          "click": ".tile[data-tile-kind=\"card\"]:nth-of-type(2)"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        },
+        {
+          "click": ".d-head .menu-button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Remove from deck\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The Remove menu is headed Remove from deck",
+          "selector": ".menu .head",
+          "includes": "Remove from deck"
+        },
+        {
+          "kind": "count",
+          "label": "The Remove menu lists the deck that holds the card",
+          "selector": ".menu .mi",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
     }
   ]
 }
