@@ -32,6 +32,7 @@ import {
     SwitchToPlay,
 } from './deployNavigation.js';
 import { AskPromote } from './deployPromoteDialog.js';
+import { PromoteWithCurrentLists } from './deployPromoteFlow.js';
 import {
     CloneDeployList,
     ExportDeployList,
@@ -142,7 +143,12 @@ export async function PromoteDeployedLists(routeTable)
     {
         return;
     }
-    const answer = await PostPromote(chosen);
+    const answer = await PromoteWithCurrentLists({
+        manifest: BuildManifest(CurrentDeploy(), FindDeployList),
+        chosen,
+        postDeploy: PostLocalDeploy,
+        postPromote: PostPromote,
+    });
     if (!answer.ok)
     {
         NotifyError(
@@ -151,6 +157,7 @@ export async function PromoteDeployedLists(routeTable)
         );
         return;
     }
+    ApplyDeploySummary(answer.deployed.data.summary);
     NotifySuccess(
         DeployPluralText(ToastWords.promoted, chosen.length),
         {

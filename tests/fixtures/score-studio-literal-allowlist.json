@@ -252,6 +252,9 @@
     "tools/score-studio/studio/deployPromoteDialog.js": {
       "max": 0
     },
+    "tools/score-studio/studio/deployPromoteFlow.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/deployRowMenus.js": {
       "max": 0
     },
