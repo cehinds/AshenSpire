@@ -9,7 +9,8 @@ import { ValueButton } from './inspectorUi.js';
 const { classes, tags, attributes } = inspector;
 const PIXELS = 'px';
 
-function pickValue(anchor, row, options)
+/** Opens the row's picker under the anchor; a pick calls options.apply(row, value). */
+export function PickRowValue(anchor, row, options)
 {
     ValuePicker(
         anchor,
@@ -31,7 +32,8 @@ function valueCell(row, options)
         cell.append(El(tags.span, classes.lineValue, row.text));
         return cell;
     }
-    const button = ValueButton(row.text, row.tip, (anchor) => pickValue(anchor, row, options));
+    const open = (anchor) => PickRowValue(anchor, row, options);
+    const button = ValueButton(row.text, row.tip, open);
     button.disabled = Boolean(row.locked);
     cell.append(button);
     return cell;

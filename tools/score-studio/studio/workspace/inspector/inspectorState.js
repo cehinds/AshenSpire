@@ -3,10 +3,12 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { ReadStoredJson, WriteStoredJson } from '../../studioEnv.js';
 import { state } from '../../studioState.js';
+import { FindGalleryEntity, GalleryKind } from '../../../workingContext.js';
 
 const { basics, views, sections } = inspector;
 const listeners = new Set();
 const ui = {
+    kind: GalleryKind.Cards,
     view: views.default,
     lockedCardId: null,
     openEffectKey: null,
@@ -93,6 +95,26 @@ export function InspectedCard()
 {
     const locked = state.cards.find((card) => card.id === ui.lockedCardId);
     return locked ?? state.cards.find((card) => card.id === state.selectedCardId);
+}
+
+/** What the inspector shows: GalleryKind.Cards or GalleryKind.Items (the last one touched). */
+export function InspectedKind()
+{
+    return ui.kind;
+}
+
+/** Sets what the inspector shows without a redraw; true when it was another kind. */
+export function ShowInspectedKind(kind)
+{
+    const changed = ui.kind !== kind;
+    ui.kind = kind;
+    return changed;
+}
+
+/** The equipment the inspector shows: the selected gear item, or undefined. */
+export function InspectedItem()
+{
+    return FindGalleryEntity(state, GalleryKind.Items, state.selectedItemKey);
 }
 
 /** The key of the effect row unfolded, or null; it is not kept past the page. */

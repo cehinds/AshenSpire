@@ -35,7 +35,7 @@ const POISE_DAMAGE_FIELD = 'poiseDamage';
 const RANGE_FIELD = 'range';
 const POISE_FIELD = 'poise';
 const TRAIT_ID_PREFIX = 'trait:';
-const PART_ID_PREFIX = 'part:';
+export const PART_ID_PREFIX = 'part:';
 const PartId = Object.freeze({
     cp: 'cp',
     rank: 'rank',
