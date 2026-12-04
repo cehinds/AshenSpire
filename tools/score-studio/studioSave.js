@@ -290,6 +290,12 @@ class StudioSaveController
         return this.#loadedData.get(name) ?? null;
     }
 
+    /** True when the save folder holds this file, so there is a saved copy to compare. */
+    isOnDisk(name)
+    {
+        return Boolean(this.#onDisk.get(name));
+    }
+
     anyOnDisk()
     {
         return RegisteredStudioSaveFiles().some((file) => this.#onDisk.get(file.name));

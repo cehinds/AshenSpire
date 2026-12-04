@@ -420,8 +420,8 @@ class StudioSaveUi
         };
     }
 
-    // Templates, decks and weight settings count only when the draft carries them.
-    // An older draft keeps the saved ones.
+    // Templates, decks, loadouts and weight settings count only when the draft carries them.
+    // A file with no saved copy has nothing to differ from, so it never raises the choice.
     #draftComparedNames(draft)
     {
         const optionalKeys = {
@@ -436,7 +436,7 @@ class StudioSaveUi
         return [
             ...carried,
             ...optional,
-        ];
+        ].filter((name) => this.#controller.isOnDisk(name));
     }
 
     #draftMatchesSavedFiles(draft)
