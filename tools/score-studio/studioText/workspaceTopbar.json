@@ -43,7 +43,6 @@
   },
   "menus": {
     "$note": "The menu bar: its section heads, and the words Studio's own menu commands do not have.",
-    "burgerHead": "{menu}",
     "unavailable": "Not available right now.",
     "heads": {
       "$note": "Section heads inside the menus.",
@@ -62,17 +61,19 @@
       "devTools": "Dev tools",
       "layouts": "Layouts",
       "show": "Show",
-      "menuBar": "Menu bar"
+      "menuBar": "Menu bar",
+      "gitPanels": "Git panels",
+      "branches": "Branches",
+      "pullRequests": "Pull requests",
+      "online": "On GitHub",
+      "test": "Test"
     },
     "items": {
       "$note": "Entries with no Studio command behind them yet; they show disabled.",
       "newLoadout": "New loadout",
       "newItem": "New equipment",
-      "history": "History…",
-      "pullRequests": "Pull requests",
-      "shortcuts": "Keyboard shortcuts",
-      "gallerySeparate": "Separate sections",
-      "galleryCombined": "One combined set"
+      "newBranch": "New branch…",
+      "shortcuts": "Keyboard shortcuts"
     },
     "window": {
       "$note": "The Window menu's own rows.",
