@@ -31,6 +31,8 @@ import dockText from './studioText/dock.json' with { type: 'json' };
 import workspaceText from './studioText/workspace.json' with { type: 'json' };
 import workspaceKitText from './studioText/workspaceKit.json' with { type: 'json' };
 import workspacePanelsText from './studioText/workspacePanels.json' with { type: 'json' };
+import workspaceRowBText from './studioText/workspaceRowB.json' with { type: 'json' };
+import workspaceStatusText from './studioText/workspaceStatus.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
@@ -63,6 +65,8 @@ const STUDIO_TEXT = Object.freeze(
         workspace: workspaceText,
         workspaceKit: workspaceKitText,
         workspacePanels: workspacePanelsText,
+        workspaceRowB: workspaceRowBText,
+        workspaceStatus: workspaceStatusText,
     },
 );
 
