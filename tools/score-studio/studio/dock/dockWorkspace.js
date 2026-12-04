@@ -124,10 +124,7 @@ class DockWorkspace
         this.windowList.Clear();
         this.layoutsList.Clear();
         this.isBuilt = false;
-        for (const { node, placeholder } of this.mounts)
-        {
-            placeholder.replaceWith(node);
-        }
+        this.mounts.forEach(({ node, placeholder }) => placeholder.replaceWith(node));
         this.mounts = [];
         notifyMode(false);
         notifyPanes();
