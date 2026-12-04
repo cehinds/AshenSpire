@@ -1,0 +1,71 @@
+{
+  "$note": "Panes split into parts (panels/panelsPartitions.js). body finds the split; each part names its element, its starting width (or grow) and its limits. A new split pane is a new entry in hosts.",
+  "hosts": {
+    "S": {
+      "body": ".assets-body",
+      "parts": [
+        {
+          "id": "S2",
+          "name": "Asset list",
+          "selector": ":scope > .asset-sets",
+          "size": 170,
+          "min": 110,
+          "max": 360
+        },
+        {
+          "id": "S3",
+          "name": "Asset editor",
+          "selector": ":scope > .asset-editor",
+          "grow": true
+        },
+        {
+          "id": "S4",
+          "name": "Library",
+          "selector": ":scope > .asset-library",
+          "size": 220,
+          "min": 150,
+          "max": 460
+        }
+      ]
+    }
+  },
+  "splitterPx": 8,
+  "sameRowPx": 4,
+  "growWidth": "minmax(0, 1fr)",
+  "dragIgnore": "button, input, select, a",
+  "templateProperty": "--parts",
+  "keySeparator": ":",
+  "flag": "1",
+  "attributes": {
+    "unbound": ":not([data-parts-bound])",
+    "bound": "partsBound",
+    "handle": "partHandle",
+    "dragged": "dragged"
+  },
+  "classes": {
+    "partitioned": "partitioned",
+    "splitter": "part-splitter",
+    "handle": "part-handle",
+    "paneBody": ["section-pane-body", "part-pane-body"],
+    "dragActive": "drag-active"
+  },
+  "splitterSelector": ":scope > .part-splitter",
+  "nodeSelector": "[data-node=\"{host}\"]",
+  "tags": {
+    "div": "div"
+  },
+  "events": {
+    "pointerDown": "pointerdown",
+    "pointerMove": "pointermove",
+    "pointerUp": "pointerup",
+    "contextMenu": "contextmenu",
+    "scroll": "scroll"
+  },
+  "textPrefix": "workspacePanels.sections.",
+  "textKeys": {
+    "handleTip": "partHandleTip",
+    "splitterTip": "partSplitterTip",
+    "notShowing": "notShowing",
+    "fallbackPane": "fallbackPane"
+  }
+}
