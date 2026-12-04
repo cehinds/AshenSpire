@@ -473,7 +473,9 @@
     "headingText": "dock.windowPanes",
     "paneIdAttribute": "data-dock-pane",
     "roleAttribute": "role",
-    "textArea": "dock.layouts"
+    "textArea": "dock.layouts",
+    "checkAttribute": "data-check",
+    "checkText": "dock.glyphs.check"
   },
   "layoutBook": {
     "$note": "Saved layouts: the storage keys, their version stamp and how many a person may keep. statuses are what Save returns, dialogs and notices name the text each flow shows, and dialogParts are the pieces of a dialog's text.",

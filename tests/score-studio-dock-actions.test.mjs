@@ -2,6 +2,7 @@
 // windows, drops, the dock menu's actions and the Window menu's Panes list.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { withKitDom } from './helpers/dom.mjs';
 import {
   fakeMedia,
@@ -191,6 +192,8 @@ test('the Window menu Panes list shows every pane, ticks the shown ones and togg
     assert.equal(page.windowHost.hidden, false);
     assert.equal(items().length, started.panes.size);
     assert.ok(items().every((item) => item.getAttribute('aria-checked') === 'true'));
+    assert.ok(items().every((item) => item.getAttribute('data-check') === 'dock.glyphs.check'),
+      'the tick comes from the text file through data-check');
     const deployItem = items().find((item) => item.getAttribute('data-dock-pane') === 'deploy');
     deployItem.click();
     assert.equal(started.layout.IsHidden('deploy'), true);
@@ -442,4 +445,11 @@ test('opening an auto-hidden document from its edge tab starts its Studio tab', 
     started.actions.EdgeClick('left', 'effects');
     assert.equal(tabClicks.at(-1), 'effects');
   });
+});
+
+test('the Window menu tick is drawn from data-check, not a character typed in the CSS', () =>
+{
+  const css = readFileSync(new URL('../tools/score-studio/studio/dock/dockWorkspace.css', import.meta.url), 'utf8');
+  assert.match(css, /\.dockws-window-item\.is-checked::before\s*\{\s*content:\s*attr\(data-check\)/);
+  assert.equal(/[^\x00-\x7F]/.test(css.split('.dockws-window-item.is-checked')[1].split('}')[0]), false);
 });

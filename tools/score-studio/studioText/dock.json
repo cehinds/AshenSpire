@@ -18,7 +18,8 @@
     "close": "×",
     "fold": "▾",
     "unfold": "▸",
-    "unpin": "📌"
+    "unpin": "📌",
+    "check": "✓"
   },
   "tips": {
     "$note": "Hover text of the title bar buttons and the edge strip.",
