@@ -11,8 +11,10 @@ import {
   ResolveEntries,
   ValidateConfig,
 } from '../tools/studio-mockup-parity/config.mjs';
+import { CheckAreas, ParseArgs } from '../tools/studio-mockup-parity/args.mjs';
 
 const MIN_SELECTORS = 60;
+const TEXT = LoadConfig().text;
 
 test('the shipped config validates', () =>
 {
@@ -72,4 +74,34 @@ test('area names cover every pixel area and every selector tag', () =>
 test('Fill replaces known placeholders and keeps unknown ones', () =>
 {
   assert.equal(Fill('{a} and {b}', { a: 1 }), '1 and {b}');
+});
+
+test('arguments parse flags, values and the area list', () =>
+{
+  const options = ParseArgs(
+    ['--self', '--areas', 'topbar, b-row', '--studio', 'http://x/s.html'],
+    TEXT,
+  );
+  assert.equal(options.self, true);
+  assert.deepEqual(options.areas, ['topbar', 'b-row']);
+  assert.equal(options.studio, 'http://x/s.html');
+});
+
+test('arguments default to an empty run', () =>
+{
+  assert.deepEqual(ParseArgs([], TEXT), { self: false, help: false, areas: [] });
+});
+
+test('an unknown flag and a flag without a value are rejected', () =>
+{
+  assert.throws(() => ParseArgs(['--nope'], TEXT), /Unknown option: --nope/);
+  assert.throws(() => ParseArgs(['--studio'], TEXT), /--studio needs a value/);
+  assert.throws(() => ParseArgs(['--studio', '--self'], TEXT), /--studio needs a value/);
+});
+
+test('an unknown area is rejected and known areas pass', () =>
+{
+  const known = AreaNames(LoadConfig());
+  CheckAreas(['topbar'], known, TEXT);
+  assert.throws(() => CheckAreas(['nope'], known, TEXT), /Unknown area "nope"/);
 });
