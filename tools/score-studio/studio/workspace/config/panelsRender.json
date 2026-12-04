@@ -182,6 +182,12 @@
     "edgeTab": "tab.edge",
     "pin": "pin"
   },
+  "events": {
+    "contextMenu": "contextmenu",
+    "auxClick": "auxclick",
+    "pointerEnter": "pointerenter",
+    "pointerLeave": "pointerleave"
+  },
   "mouseMiddle": 1,
   "mouseMain": 0,
   "hiddenPaneFlag": "hidden"
