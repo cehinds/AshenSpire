@@ -28,6 +28,7 @@ import gitText from './studioText/git.json' with { type: 'json' };
 import historyText from './studioText/history.json' with { type: 'json' };
 import statusBarText from './studioText/statusBar.json' with { type: 'json' };
 import dockText from './studioText/dock.json' with { type: 'json' };
+import workspaceText from './studioText/workspace.json' with { type: 'json' };
 import workspaceKitText from './studioText/workspaceKit.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
@@ -58,6 +59,7 @@ const STUDIO_TEXT = Object.freeze(
         git: gitText,
         history: historyText,
         dock: dockText,
+        workspace: workspaceText,
         workspaceKit: workspaceKitText,
     },
 );

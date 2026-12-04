@@ -1,7 +1,5 @@
 {
   "$note": "The workspace kit's sizes, timings, classes and glyphs (studio/workspace/kit/*.js). Words are in studioText/workspaceKit.json.",
-  "frameId": "frame",
-  "frameIdNote": "The workspace frame's id. It moves to config/workspace.json when that file exists; the kit reads it here until then.",
   "pixelUnit": "px",
   "textKeys": {
     "notWired": "workspace.notWired",

@@ -1,6 +1,8 @@
 {
   "$note": "Words the workspace page shows. Area first, then the part; panels, menus and the status bar add theirs as they land.",
   "frame": {
+    "$note": "The workspace frame itself.",
     "label": "Score Studio workspace"
-  }
+  },
+  "notWired": "Not available in Studio yet."
 }

@@ -1,6 +1,6 @@
 // What the kit needs from the page around it: the frame it draws in and a few hooks the
 // workspace sets once. Nothing here knows what a pane or a gallery is.
-import kit from '../config/kit.json' with { type: 'json' };
+import workspaceConfig from '../config/workspace.json' with { type: 'json' };
 
 const DEFAULT_ZOOM = 1;
 const NO_TIP = '';
@@ -23,13 +23,13 @@ export function ConfigureKit(changes)
 /** The element menus, toasts and dialogs are drawn in. */
 export function KitFrame()
 {
-    return settings.frame ?? document.getElementById(kit.frameId);
+    return settings.frame ?? document.getElementById(workspaceConfig.frameId);
 }
 
 /** True while the page holds the workspace frame. */
 export function IsWorkspaceOn()
 {
-    return document.getElementById(kit.frameId) !== null;
+    return document.getElementById(workspaceConfig.frameId) !== null;
 }
 
 /** The page zoom the frame is scaled by (1 when none is set). */

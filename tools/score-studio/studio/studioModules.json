@@ -1630,6 +1630,72 @@
       "$note": "Mounts the Deploy & Lists pane in the dock kit, registers how the topbar reveals it and the gallery's Deploy tile action. Called from studioUis.js."
     },
     {
+      "id": "workspaceKitEl",
+      "path": "./workspace/kit/el.js",
+      "enabled": true,
+      "$note": "Workspace kit: the mockup el() element builder and search highlight."
+    },
+    {
+      "id": "workspaceKitHost",
+      "path": "./workspace/kit/kitHost.js",
+      "enabled": true,
+      "$note": "Workspace kit: the frame the kit draws in and the page hooks it calls."
+    },
+    {
+      "id": "workspaceKitComponents",
+      "path": "./workspace/kit/components.js",
+      "enabled": true,
+      "$note": "Workspace kit: the mockup COMPONENTS, ICONS and LAYERS from config, applied as runtime CSS."
+    },
+    {
+      "id": "workspaceKitFold",
+      "path": "./workspace/kit/fold.js",
+      "enabled": true,
+      "$note": "Workspace kit: section and menu-head folding."
+    },
+    {
+      "id": "workspaceKitMenu",
+      "path": "./workspace/kit/menu.js",
+      "enabled": true,
+      "$note": "Workspace kit: menu placement, show, bind and close; unwired items are disabled, never mock."
+    },
+    {
+      "id": "workspaceKitValuePicker",
+      "path": "./workspace/kit/valuePicker.js",
+      "enabled": true,
+      "$note": "Workspace kit: the mockup value picker."
+    },
+    {
+      "id": "workspaceKitFilterPopover",
+      "path": "./workspace/kit/filterPopover.js",
+      "enabled": true,
+      "$note": "Workspace kit: the generic filter popover."
+    },
+    {
+      "id": "workspaceKitReorder",
+      "path": "./workspace/kit/reorder.js",
+      "enabled": true,
+      "$note": "Workspace kit: drag to reorder with a drop line."
+    },
+    {
+      "id": "workspaceKitToast",
+      "path": "./workspace/kit/toast.js",
+      "enabled": true,
+      "$note": "Workspace kit: the mockup toast stack; Studio Toast routes here on the workspace page."
+    },
+    {
+      "id": "workspaceKitModal",
+      "path": "./workspace/kit/modal.js",
+      "enabled": true,
+      "$note": "Workspace kit: the mockup modal and form modal."
+    },
+    {
+      "id": "workspaceBoot",
+      "path": "./workspace/workspaceBoot.js",
+      "enabled": true,
+      "$note": "Boots the workspace page (the mockup frame) when the page has it; marks it ready after saved work loads."
+    },
+    {
       "id": "boot",
       "path": "./boot.js",
       "enabled": true,

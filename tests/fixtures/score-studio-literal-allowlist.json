@@ -879,6 +879,39 @@
     "tools/score-studio/studio/weightsPanel.js": {
       "max": 10
     },
+    "tools/score-studio/studio/workspace/kit/components.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/workspace/kit/el.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/kit/filterPopover.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/kit/fold.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/kit/kitHost.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/kit/menu.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/kit/modal.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/kit/reorder.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/kit/toast.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/kit/valuePicker.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/workspaceBoot.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspaceTabs.js": {
       "max": 20
     }
