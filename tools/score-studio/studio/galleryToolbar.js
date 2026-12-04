@@ -7,7 +7,7 @@ import { StudioText } from '../studioText.js';
 import { OnLoadoutsChanged } from '../loadoutStore.js';
 import { DomEvent } from './kit/dom.js';
 import { FillConfigTemplate } from './kit/studioConfig.js';
-import { SyncTileChecks } from './kit/tileActions.js';
+import { SyncAllTileChecks } from './kit/tileActions.js';
 import { ToolbarViewFor, ViewsFor } from './galleryToolbarModel.js';
 import { CreateFilterMenu } from './galleryFilterMenu.js';
 import { BuildViewToggle } from './galleryViewMode.js';
@@ -223,12 +223,7 @@ function syncTileChecks()
 {
     for (const type of contentTypes.filter(candidate => candidate.tileKind))
     {
-        const tileSelector = FillConfigTemplate(selectors.tile, { kind: type.tileKind });
-        const grid = document.querySelector(tileSelector)?.parentElement;
-        if (grid)
-        {
-            SyncTileChecks(grid, type.tileKind);
-        }
+        SyncAllTileChecks(document, type.tileKind);
     }
 }
 
