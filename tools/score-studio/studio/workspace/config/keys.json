@@ -28,7 +28,14 @@
   "$note_pinSelector": "The toolbar's pin button; Ctrl+F1 clicks it.",
   "openList": {
     "$note": "Opening a deck or loadout from the gallery: the inspector's D view that shows lists.",
-    "viewId": "decks"
+    "viewId": "decks",
+    "rowSelector": ".list-row[data-key=\"{id}\"]",
+    "$note_rowSelector": "Finds the deck's row in the Deploy & Lists pane; {id} is the list id.",
+    "idToken": "{id}",
+    "scroll": {
+      "block": "nearest"
+    },
+    "$note_scroll": "How the revealed row scrolls into view."
   },
   "entries": [
     {

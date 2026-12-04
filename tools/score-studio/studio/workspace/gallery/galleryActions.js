@@ -1,6 +1,5 @@
 // What the gallery's controls do in Studio, one table per kind of control: action id to the
 // Studio function. A control whose action is missing here is shown disabled, never faked.
-import deployConfig from '../config/deploy.json' with { type: 'json' };
 import gallery from '../config/gallery.json' with { type: 'json' };
 import keys from '../config/keys.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
@@ -31,8 +30,7 @@ function editListTile(entry)
 
 function deployRowSelector(id)
 {
-    const keyName = deployConfig.attributes.keyData;
-    return `${deployConfig.rowSelector}[data-${keyName}="${CSS.escape(id)}"]`;
+    return keys.openList.rowSelector.replace(keys.openList.idToken, CSS.escape(id));
 }
 
 function revealDeployRow(id)
@@ -40,7 +38,7 @@ function revealDeployRow(id)
     RevealDeployPaneWindow();
     DeployPaneState().openIds.add(id);
     RedrawDeployNow();
-    document.querySelector(deployRowSelector(id))?.scrollIntoView({ block: 'nearest' });
+    document.querySelector(deployRowSelector(id))?.scrollIntoView(keys.openList.scroll);
 }
 
 // A deck or loadout opens the mockup's way: its Deploy row unfolds and the D view shows lists.
