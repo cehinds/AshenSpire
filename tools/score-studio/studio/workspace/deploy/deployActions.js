@@ -1,6 +1,6 @@
 // What the Deploy & Lists pane's controls do: one table, action id to the Studio function.
 // Rows pass their id and kind; the Studio's own list is looked up here, so the real functions
-// (deployPaneActions.js, deployListsSource.js, the manifest store) do the work and show their toasts.
+// (deployPaneActions.js, deployListsSource.js, the manifest store) do the work and toast.
 import deployConfig from '../config/deploy.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import {

@@ -3,20 +3,24 @@
   "filter": {
     "$note": "The Filter popover's vocabulary for lists: kind names and tips, sorts and their tips.",
     "kindLabels": {
+      "$note": "The list kinds as the Filter names them.",
       "loadout": "Loadouts",
       "deck": "Decks"
     },
     "kindTips": {
+      "$note": "What each list kind is, shown on hover in the Filter.",
       "loadout": "Gear lists for a class.",
       "deck": "Card lists for a class."
     },
     "sorts": {
+      "$note": "The Filter sorts for lists.",
       "custom": "Custom (deploy order)",
       "name": "Name",
       "class": "Class",
       "kind": "Type"
     },
     "sortTips": {
+      "$note": "What each sort does, shown on hover.",
       "custom": "Deployed lists first, in deploy order; drag a deployed row to change it.",
       "name": "A to Z by name.",
       "class": "Grouped by class.",

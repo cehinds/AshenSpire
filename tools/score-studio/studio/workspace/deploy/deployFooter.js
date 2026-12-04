@@ -1,5 +1,5 @@
 // The Deploy & Lists pane as a whole: the body (tools, rows, summary footer; the mockup's
-// renderFBody and renderHBody), its redraw, and the install that fills pane F when the dock draws it.
+// renderFBody and renderHBody), its redraw, and the install that fills pane F as the dock draws.
 import deployConfig from '../config/deploy.json' with { type: 'json' };
 import { OnDeployManifestChanged } from '../../deployManifestStore.js';
 import { SetPaneRevealer } from '../../deployPaneRegistry.js';
