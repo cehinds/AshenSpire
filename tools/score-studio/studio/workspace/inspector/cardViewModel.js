@@ -1,0 +1,243 @@
+// The adapter: the selected Studio card as the shapes the mockup's inspector draws. It reads
+// the card, the scoring and Studio's own option lists; it never changes them.
+import inspector from '../config/inspector.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import {
+    CARD_TYPE_ROWS,
+    CardSchoolsOf,
+    GetCardTarget,
+    LiveCardIdFor,
+    PickerKindOf,
+    ScoreCardEntry,
+} from '../../cardModel.js';
+import {
+    ChargedCardCosts,
+    CostRuleLabels,
+    CostRuleOf,
+    IsPriceFixed,
+    IsXCostCard,
+} from '../../chargedCosts.js';
+import { AvailableCardKinds } from '../../stanceTags.js';
+
+const { basics } = inspector;
+const FIELD_TEXT = 'workspaceInspector.fields';
+const HP_COST_OP = 'loseHp';
+const NUMBER_FIELD = 'number';
+const [MARTIAL_SCHOOL, MAGIC_SCHOOL, BOTH_SCHOOLS] = basics.schools;
+const FIRST_NUMBER = 0;
+const COST_RULE_FIELD = 'costRule';
+
+const FieldReaders = Object.freeze({
+    class: (def) => def.class || basics.defaults.class,
+    school: (def) => schoolOf(def),
+    type: (def) => PickerKindOf(def),
+    rarity: (def) => def.rarity || basics.defaults.rarity,
+    target: (def) => GetCardTarget(def),
+    spCost: (def, deps) => deps.costsOf(def).stamina,
+    mpCost: (def, deps) => deps.costsOf(def).mana,
+    hpCost: (def) => hpCostOf(def),
+    costRule: (def) => CostRuleOf(def),
+});
+
+function schoolOf(def)
+{
+    const { martial, magic } = CardSchoolsOf(def);
+    if (martial && magic)
+    {
+        return BOTH_SCHOOLS;
+    }
+    return magic
+        ? MAGIC_SCHOOL
+        : MARTIAL_SCHOOL;
+}
+
+function hpCostOf(def)
+{
+    const hpEffect = (def.effects || []).find((effect) => effect.op === HP_COST_OP);
+    return hpEffect?.amount || FIRST_NUMBER;
+}
+
+function authoredCosts(def)
+{
+    return {
+        stamina: def.staminaCost ?? def.cost ?? FIRST_NUMBER,
+        mana: def.manaCost ?? FIRST_NUMBER,
+    };
+}
+
+/** The SP and MP a fight charges for the card; an X card shows its authored costs. */
+export function ShownCosts(def)
+{
+    if (IsXCostCard(def))
+    {
+        return authoredCosts(def);
+    }
+    return ChargedCardCosts(LiveCardIdFor(def)) ?? authoredCosts(def);
+}
+
+function optionsOfSelect(selectId)
+{
+    const select = typeof document === 'undefined'
+        ? null
+        : document.getElementById(selectId);
+    if (!select)
+    {
+        return [];
+    }
+    return [...select.options].map((option) => (
+        {
+            value: option.value,
+            label: option.textContent,
+        }
+    ));
+}
+
+/** What the view model reads from outside the card: option lists, the score and the costs. */
+export const DefaultDeps = Object.freeze({
+    optionsOf: optionsOfSelect,
+    scoreOf: (def) => ScoreCardEntry(def),
+    costsOf: ShownCosts,
+});
+
+function textOf(path)
+{
+    return StudioText(`${FIELD_TEXT}.${path}`);
+}
+
+function listFromText(group, ids)
+{
+    return ids.map((id) => (
+        {
+            value: id,
+            label: textOf(`${group}.${id}`),
+        }
+    ));
+}
+
+function typeChoices()
+{
+    const shown = AvailableCardKinds(CARD_TYPE_ROWS.map((row) => row.id));
+    return CARD_TYPE_ROWS
+        .filter((row) => shown.includes(row.id))
+        .map((row) => (
+            {
+                value: row.id,
+                label: row.name,
+            }
+        ));
+}
+
+function numberChoices(spec)
+{
+    return Array.from(
+        { length: spec.max - FIRST_NUMBER + 1 },
+        (unused, index) => (
+            {
+                value: FIRST_NUMBER + index,
+                label: String(FIRST_NUMBER + index),
+            }
+        ),
+    );
+}
+
+function costRuleChoices(def, deps)
+{
+    const labels = CostRuleLabels(def, deps.costsOf(def));
+    return basics.costRules.map((id) => (
+        {
+            value: id,
+            label: labels[id] ?? textOf(`costRules.${id}`),
+        }
+    ));
+}
+
+/** The options a field offers: { value, label } rows, in the order the Studio lists them. */
+export function FieldChoices(fieldId, def, deps = DefaultDeps)
+{
+    const spec = basics.fields.find((field) => field.id === fieldId);
+    if (spec.kind === NUMBER_FIELD)
+    {
+        return numberChoices(spec);
+    }
+    const builders = {
+        school: () => listFromText('schools', basics.schools),
+        type: typeChoices,
+        costRule: () => costRuleChoices(def, deps),
+    };
+    return builders[fieldId]?.() ?? deps.optionsOf(spec.select);
+}
+
+function labelOfValue(choices, value)
+{
+    const found = choices.find((choice) => choice.value === String(value));
+    return found?.label ?? String(value);
+}
+
+/** One card's value of a field: the value Studio holds and the words shown for it. */
+export function FieldValue(fieldId, def, deps = DefaultDeps)
+{
+    const raw = FieldReaders[fieldId](def, deps);
+    const spec = basics.fields.find((field) => field.id === fieldId);
+    if (spec.kind === NUMBER_FIELD)
+    {
+        return {
+            value: Number(raw),
+            text: String(raw),
+        };
+    }
+    return {
+        value: String(raw),
+        text: labelOfValue(FieldChoices(fieldId, def, deps), raw),
+    };
+}
+
+function rowOf(spec, def, deps)
+{
+    const own = FieldValue(spec.id, def, deps);
+    return {
+        id: spec.id,
+        kind: spec.kind,
+        label: textOf(`${spec.id}.label`),
+        tip: textOf(`${spec.id}.tip`),
+        value: own.value,
+        text: own.text,
+        choices: FieldChoices(spec.id, def, deps),
+        allowNumber: spec.kind === NUMBER_FIELD,
+        source: spec.keys.some((key) => def[key] !== undefined)
+            ? basics.ownSource
+            : basics.defaultSource,
+        locked: spec.id === COST_RULE_FIELD && IsPriceFixed(def),
+    };
+}
+
+/** The Card basics rows for the shown field ids, in that order. */
+export function BasicsRows(def, shownIds, deps = DefaultDeps)
+{
+    return shownIds
+        .map((id) => basics.fields.find((field) => field.id === id))
+        .filter(Boolean)
+        .map((spec) => rowOf(spec, def, deps));
+}
+
+/** The field ids the + Add menu can still offer. */
+export function FreeFieldIds(shownIds)
+{
+    return basics.fields.map((field) => field.id).filter((id) => !shownIds.includes(id));
+}
+
+/** The header's and the sections' view of one card: name, CP, class and type words. */
+export function CardViewModel(def, deps = DefaultDeps)
+{
+    if (!def)
+    {
+        return null;
+    }
+    const entry = deps.scoreOf(def);
+    return {
+        id: def.id,
+        name: def.name || '',
+        cp: Math.round(entry?.cp ?? FIRST_NUMBER),
+        className: FieldValue('class', def, deps),
+        typeName: FieldValue('type', def, deps),
+    };
+}

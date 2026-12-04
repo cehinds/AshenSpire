@@ -42,8 +42,8 @@ const HP_COST_OP = 'loseHp';
 const SELF_TARGET = 'self';
 const AUTO_NAME_OFF_TEXT = 'cardsTab.inspectorEdits.autoNameOff';
 
-// Edits the HP cost effect in place so the feature rows' effect indexes stay valid while typing.
-function setHpCost(def, amount)
+/** Edits the HP cost effect in place so the feature rows' effect indexes stay valid while typing. */
+export function SetHpCost(def, amount)
 {
     def.effects ||= [];
     const hpEffect = def.effects.find(effect => effect.op === HP_COST_OP);
@@ -64,7 +64,7 @@ function setHpCost(def, amount)
 const CostSetters = Object.freeze({
     stamina: (def, amount) => PinStudioStamina(def, amount, shownCosts()),
     mana: (def, amount) => PinStudioMana(def, amount, shownCosts()),
-    hpCost: setHpCost,
+    hpCost: SetHpCost,
 });
 
 // The basics selects, each applying its chosen value to the card.

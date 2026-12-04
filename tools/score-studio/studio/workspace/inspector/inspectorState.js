@@ -1,0 +1,126 @@
+// What the inspector remembers: the view it shows, the lock, the Card basics fields shown and
+// each section's settings. Only the last two persist; the card itself stays in Studio's state.
+import inspector from '../config/inspector.json' with { type: 'json' };
+import { ReadStoredJson, WriteStoredJson } from '../../studioEnv.js';
+import { state } from '../../studioState.js';
+
+const { basics, views, sections } = inspector;
+const listeners = new Set();
+const ui = {
+    view: views.default,
+    lockedCardId: null,
+    prefs: null,
+};
+
+function defaultPrefs()
+{
+    return {
+        shown: [...basics.shown],
+        sections: structuredClone(
+            Object.fromEntries(
+                Object.entries(sections).map(([id, section]) => [id, section.defaults]),
+            ),
+        ),
+    };
+}
+
+function preferences()
+{
+    if (!ui.prefs)
+    {
+        const stored = ReadStoredJson(inspector.storageKey, {});
+        const defaults = defaultPrefs();
+        ui.prefs = {
+            shown: Array.isArray(stored.shown)
+                ? stored.shown
+                : defaults.shown,
+            sections: {
+                ...defaults.sections,
+                ...stored.sections,
+            },
+        };
+    }
+    return ui.prefs;
+}
+
+function savePreferences()
+{
+    WriteStoredJson(inspector.storageKey, preferences());
+}
+
+/** Runs the listener after any change of the inspector's own state; returns its remover. */
+export function OnInspectorChange(listener)
+{
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
+
+/** Tells every listener the inspector's state changed. */
+export function NotifyInspectorChange()
+{
+    [...listeners].forEach((listener) => listener());
+}
+
+/** The view the header shows: properties or one of the Studio views. */
+export function CurrentView()
+{
+    return ui.view;
+}
+
+/** Shows a view of the card; the inspector redraws. */
+export function SetCurrentView(viewId)
+{
+    ui.view = viewId;
+    NotifyInspectorChange();
+}
+
+/** The id of the card Properties is locked on, or null. */
+export function LockedCardId()
+{
+    return ui.lockedCardId;
+}
+
+/** Locks Properties on a card, or frees it with null. */
+export function SetLockedCardId(cardId)
+{
+    ui.lockedCardId = cardId;
+    NotifyInspectorChange();
+}
+
+/** The card the inspector shows: the locked card while it exists, else the selected one. */
+export function InspectedCard()
+{
+    const locked = state.cards.find((card) => card.id === ui.lockedCardId);
+    return locked ?? state.cards.find((card) => card.id === state.selectedCardId);
+}
+
+/** The Card basics field ids shown, in order. */
+export function ShownFieldIds()
+{
+    return [...preferences().shown];
+}
+
+/** Replaces the Card basics fields shown. */
+export function SetShownFieldIds(ids)
+{
+    preferences().shown = [...ids];
+    savePreferences();
+    NotifyInspectorChange();
+}
+
+/** A section's settings as one object of text values. */
+export function SectionSettings(sectionId)
+{
+    return {
+        ...sections[sectionId]?.defaults,
+        ...preferences().sections[sectionId],
+    };
+}
+
+/** Replaces a section's settings. */
+export function SetSectionSettings(sectionId, values)
+{
+    preferences().sections[sectionId] = { ...values };
+    savePreferences();
+    NotifyInspectorChange();
+}

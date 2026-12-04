@@ -1,0 +1,143 @@
+// Puts the inspector in the dock: when the panels draw the D pane and the card sections, this
+// fills their header, rows and views from the selected Studio card. Wire() installs it; the old
+// inspector tells it (through StudioUi) when the card or its edits changed.
+import inspector from '../config/inspector.json' with { type: 'json' };
+import sections from '../config/sections.json' with { type: 'json' };
+import { StudioUi } from '../../studioState.js';
+import { IsWorkspaceOn } from '../kit/kitHost.js';
+import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
+import { FoldPropsSection, SectionSplitter } from '../panels/panelsSections.js';
+import { GetSectionHeight } from '../panels/panelsSectionsModel.js';
+import { IsFolded } from '../panels/panelsStore.js';
+import { Pixels } from '../kit/el.js';
+import { FillBasicsSection } from './basicsSection.js';
+import { RenderDHeader } from './dHeader.js';
+import { IsPropertiesView, ReleaseUndrawnView, RenderDView } from './dViews.js';
+import { InspectedCard, OnInspectorChange } from './inspectorState.js';
+import { RedrawInspector } from './inspectorRedraw.js';
+import { FillTextSection } from './textSection.js';
+
+const { selectors, ids } = inspector;
+const SizedClass = sections.classes.sized;
+const CardSectionIds = Object.values(ids).filter((id) => id !== ids.properties);
+const SectionFillers = Object.freeze({
+    [ids.basics]: FillBasicsSection,
+    [ids.text]: FillTextSection,
+});
+const state = { shownCardId: undefined };
+
+function foldKeyOf(sectionId)
+{
+    return `${sections.foldKeys.props}${sectionId}`;
+}
+
+function drawSection(node, sectionId)
+{
+    if (!IsPropertiesView())
+    {
+        return;
+    }
+    const rows = node.querySelector(selectors.rows);
+    const label = rows?.querySelector(selectors.label);
+    if (!label)
+    {
+        return;
+    }
+    SectionFillers[sectionId]?.(rows, label, InspectedCard());
+    const targets = [...rows.children].filter((child) => child !== label);
+    FoldPropsSection(label, targets, sectionId);
+}
+
+function sizeSection(sectionNode, sectionId)
+{
+    const height = GetSectionHeight(sectionId);
+    if (height && !IsFolded(foldKeyOf(sectionId)))
+    {
+        sectionNode.style.height = Pixels(height);
+        sectionNode.classList.add(SizedClass);
+    }
+}
+
+function addSplitters(body)
+{
+    const sectionNodes = [...body.querySelectorAll(selectors.eSection)];
+    sectionNodes.forEach((sectionNode, index) =>
+    {
+        const sectionId = sectionNode.dataset.node;
+        sizeSection(sectionNode, sectionId);
+        const isLast = index === sectionNodes.length - 1;
+        if (!isLast && !IsFolded(foldKeyOf(sectionId)))
+        {
+            sectionNode.after(SectionSplitter(sectionId, sectionNode));
+        }
+    });
+}
+
+function drawProperties(node, head)
+{
+    const custom = head?.querySelector(selectors.custom);
+    if (custom)
+    {
+        RenderDHeader(custom);
+    }
+    const body = node.querySelector(selectors.nodeBody);
+    if (!body)
+    {
+        return;
+    }
+    if (IsPropertiesView())
+    {
+        addSplitters(body);
+        return;
+    }
+    body.replaceChildren(RenderDView());
+}
+
+function onNodeDrawn(node, id, head)
+{
+    if (id === ids.properties)
+    {
+        drawProperties(node, head);
+        return;
+    }
+    if (CardSectionIds.includes(id))
+    {
+        drawSection(node, id);
+    }
+}
+
+// Another view redraws only when the card shown changes, so editing inside it is not interrupted.
+function onCardEdited()
+{
+    const shownId = InspectedCard()?.id;
+    if (IsPropertiesView() || shownId !== state.shownCardId)
+    {
+        RedrawInspector();
+    }
+    state.shownCardId = shownId;
+}
+
+/** Installs the inspector on the panels' hooks; returns the function that removes it. */
+export function InstallInspector()
+{
+    StudioUi.workspaceInspectorUi = { refresh: onCardEdited };
+    const removers = [
+        OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn),
+        OnPanelsHook(PanelsHooks.panelsDrawn, ReleaseUndrawnView),
+        OnInspectorChange(RedrawInspector),
+    ];
+    return () =>
+    {
+        StudioUi.workspaceInspectorUi = null;
+        removers.forEach((remove) => remove());
+    };
+}
+
+/** Studio's boot wiring: the inspector joins the dock when the page is the workspace. */
+export function Wire()
+{
+    if (IsWorkspaceOn())
+    {
+        InstallInspector();
+    }
+}
