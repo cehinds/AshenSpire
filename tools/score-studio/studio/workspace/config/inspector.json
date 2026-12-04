@@ -446,6 +446,8 @@
   },
   "text": {
     "$note": "Card text: the id of Studio's own Auto text switch, which Studio's edit functions read.",
-    "autoToggleId": "toggle-auto-text"
+    "autoToggleId": "toggle-auto-text",
+    "warningClasses": "mt text-warning",
+    "warningColor": "var(--amber)"
   }
 }
