@@ -156,13 +156,8 @@
   color: var(--muted);
   font-size: 12px;
   line-height: 22px;
-  opacity: 0;
   cursor: pointer;
 }
-.dockws-root .node-head:hover .dockws-pane-button,
-.dockws-root .doc-tabs:hover .dockws-pane-button,
-.dockws-root .float-win .dockws-pane-button,
-.dockws-root .dockws-pane-button:focus-visible { opacity: 1; }
 .dockws-root .dockws-pane-button:hover { border-color: var(--line); color: var(--fg); }
 .dockws-root .dockws-pane-button.is-pinned {
   color: var(--accent);

@@ -208,7 +208,7 @@
     "floatCloseTip": "dock.floatClose",
     "cssVariables": {
       "--dockws-tab-height": "24px",
-      "--dockws-title-height": "36px",
+      "--dockws-title-height": "30px",
       "--dockws-icon": "16px",
       "--dockws-splitter": "4px",
       "--dockws-edge": "22px",

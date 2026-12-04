@@ -579,7 +579,7 @@ test('the workspace root carries the sizes the stylesheet reads', () =>
       assert.equal(renderer.Root.style.getPropertyValue(name), value);
     }
     assert.equal(WORKSPACE_CONFIG.dom.cssVariables['--dockws-tab-height'], '24px');
-    assert.equal(WORKSPACE_CONFIG.dom.cssVariables['--dockws-title-height'], '36px');
+    assert.equal(WORKSPACE_CONFIG.dom.cssVariables['--dockws-title-height'], '30px');
     assert.equal(WORKSPACE_CONFIG.dom.cssVariables['--dockws-guide'], '28px');
   });
 });
