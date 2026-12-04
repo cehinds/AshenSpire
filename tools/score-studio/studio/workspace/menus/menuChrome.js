@@ -13,6 +13,7 @@ import {
     KitFrame,
 } from '../kit/kitHost.js';
 import { WorkspaceToast } from '../kit/toast.js';
+import { MenuHeadsNow } from '../debug/debugMenu.js';
 import { FitTopbar } from '../topbar/topbarFit.js';
 
 const { glyphs, ids } = topbar;
@@ -132,6 +133,6 @@ export function MenuBarRows()
 {
     return [
         { head: StudioText(`${HEADS_ROOT}.menuBar`) },
-        ...menuMap.heads.map(menuRow),
+        ...MenuHeadsNow(menuMap.heads).map(menuRow),
     ];
 }

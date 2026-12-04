@@ -54,6 +54,7 @@ import {
     MarkWorkspaceReady,
     RestoreWorkspaceView,
 } from './workspace/workspaceBoot.js';
+import { LoadAppSettings } from './workspace/settings/appSettings.js';
 import {
     ReadWorkingContext,
     ResolveWorkingContext,
@@ -247,6 +248,7 @@ async function boot()
     BuildStudioMenubar();
     WireBootModules();
     // The workspace must exist before the tool UIs mount.
+    await LoadAppSettings();
     InitWorkspace();
     InitToolUis();
     applyWebMode();

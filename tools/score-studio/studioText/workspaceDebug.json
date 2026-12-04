@@ -1,0 +1,58 @@
+{
+  "$note": "Words of the Debug menu, the feedback labels and the environment banner.",
+  "toggles": {
+    "$note": "One row per toggle of config/debug.json: its name and what it shows.",
+    "showLabels": {
+      "$note": "The row and its tip.",
+      "label": "Show labels",
+      "tip": "Put a tag on every area and part. Click a tag to see its name and options and copy a reference."
+    },
+    "outlineSections": {
+      "$note": "The row and its tip.",
+      "label": "Outline panes and sections",
+      "tip": "Draw a box around every pane and section with its id."
+    },
+    "highlightUnwired": {
+      "$note": "The row and its tip.",
+      "label": "Highlight unwired controls",
+      "tip": "Outline every control that does nothing yet."
+    },
+    "verboseOutput": {
+      "$note": "The row and its tip.",
+      "label": "Verbose Output",
+      "tip": "Keep every line in the Output pane and log each click with the tag of the part clicked."
+    }
+  },
+  "popover": {
+    "$note": "The menu a label opens. {path} is the chain of codes and names, {state} the part's state right now.",
+    "path": "Where: {path}",
+    "state": "Now: {state}",
+    "options": "Options",
+    "option": "{code}  {text}",
+    "copy": "Copy reference",
+    "copied": "Copied {reference}",
+    "copyFailed": "Could not copy. Select it: {reference}",
+    "about": "{about}"
+  },
+  "state": {
+    "$note": "The words that describe a part's state.",
+    "shown": "shown",
+    "hidden": "hidden",
+    "disabled": "disabled",
+    "enabled": "enabled",
+    "checked": "checked",
+    "unchecked": "unchecked",
+    "text": "text \"{text}\"",
+    "value": "value \"{value}\"",
+    "none": "not on screen"
+  },
+  "click": {
+    "$note": "The Output line for a click while Verbose Output is on.",
+    "line": "[debug] click {reference}"
+  },
+  "banner": {
+    "$note": "The environment banner's dismiss button.",
+    "dismiss": "Hide this banner",
+    "dismissGlyph": "✕"
+  }
+}

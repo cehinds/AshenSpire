@@ -14,6 +14,11 @@ import {
     RunMenuCommand,
 } from '../../menuBuilder.js';
 import { RefreshCommandStates } from '../../menus.js';
+import {
+    DebugRows,
+    EnsureDebugButton,
+    MenuHeadsNow,
+} from '../debug/debugMenu.js';
 import { KitFrame } from '../kit/kitHost.js';
 import {
     FetchFromOrigin,
@@ -101,6 +106,7 @@ const SECTIONS = {
     view: () => provided('view'),
     layouts: LayoutRows,
     show: ShowRows,
+    debug: DebugRows,
     menuBar: MenuBarRows,
 };
 
@@ -131,13 +137,14 @@ export function MenuRowsFor(name)
 function mergedRows()
 {
     RefreshCommandStates();
-    return BuildMergedRows(menuMap.menus, menuMap.heads, DEPS);
+    return BuildMergedRows(menuMap.menus, MenuHeadsNow(menuMap.heads), DEPS);
 }
 
 /** Binds the menu buttons and the burger, applies the hidden menus and the layout keys. */
 export function InstallMenubar()
 {
     const frame = KitFrame();
+    EnsureDebugButton(frame);
     frame.querySelectorAll(ids.menuButtons).forEach((button) =>
     {
         const name = button.textContent.trim();
