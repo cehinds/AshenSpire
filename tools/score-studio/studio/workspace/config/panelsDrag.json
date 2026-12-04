@@ -23,6 +23,7 @@
     "floatControls": "group float-controls",
     "floatButton": "ctl icon ghost",
     "dockBar": "dock-bar",
+    "edgeTab": "edge-tab",
     "stackSplitter": "stack-splitter",
     "zoneSplitter": "zone-splitter",
     "axisPrefix": "axis-",
@@ -34,6 +35,7 @@
   "selectors": {
     "$note": "What the drag looks for under the pointer and around the dragged pane.",
     "control": "button, input, select, label, a",
+    "button": "button",
     "edgeTab": ".edge-tab",
     "nodeOrEdgeTab": ".node, .edge-tab",
     "tabStrip": ".tab-strip",

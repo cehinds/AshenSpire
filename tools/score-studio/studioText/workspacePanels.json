@@ -83,7 +83,7 @@
     "panelsNote": "Every panel and C section: tree (children; T ids are tab groups), zones (center is the gallery), floats, sizes, autoHide, tabs (each group's shown member)."
   },
   "interaction": {
-    "$note": "Tips and badges of dragging, floating windows and splitters; {size}, {share}, {dock} and {name} are filled in.",
+    "$note": "Tips and badges of dragging, floating windows and splitters; {size}, {share} and {dock} are filled in.",
     "floatFullScreen": "Full screen",
     "floatRestore": "Restore size",
     "floatDock": "Dock it back in place",
