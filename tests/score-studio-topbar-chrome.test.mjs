@@ -1,5 +1,5 @@
-// The dock topbar's markup: menus, then the Run mount, then one right group that holds the project
-// name and the draft pill; the deploy controls mount into those two places, and the theme styles
+// The topbar markup: the parked dock header keeps its menu ids and Run mounts, the workspace
+// topbar shows the project name, and the draft pill keeps its id; the deploy controls mount into those two places, and the theme styles
 // that draw them are linked after the tokens and apply only in the dock.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,12 @@ import topbarConfig from '../tools/score-studio/studio/deployTopbar.json' with {
 const ROOT = 'tools/score-studio/';
 const html = readFileSync(`${ROOT}index.html`, 'utf8');
 const topbar = html.slice(html.indexOf('<header class="studio-topbar">'), html.indexOf('</header>'));
-const rightGroup = topbar.slice(topbar.indexOf(`id="${topbarConfig.rightMountId}"`));
+const WORKSPACE_TOPBAR_START = '<div class="topbar"';
+const WORKSPACE_TOPBAR_END = '<div class="b-row"';
+const workspaceTopbar = html.slice(
+  html.indexOf(WORKSPACE_TOPBAR_START),
+  html.indexOf(WORKSPACE_TOPBAR_END),
+);
 
 test('the topbar has the Run mount and the right group the deploy controls fill', () =>
 {
@@ -21,10 +26,10 @@ test('the topbar has the Run mount and the right group the deploy controls fill'
   );
 });
 
-test('the right group holds the project name and the draft pill, ids unchanged', () =>
+test('the workspace topbar shows the project name and the page keeps the draft pill id', () =>
 {
-  assert.ok(rightGroup.includes('id="studio-project-name"'));
-  assert.ok(rightGroup.includes('id="draft-status"'));
+  assert.ok(workspaceTopbar.includes('id="studio-project-name"'));
+  assert.ok(html.includes('id="draft-status"'));
 });
 
 test('the menu names keep their ids', () =>

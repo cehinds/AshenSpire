@@ -28,7 +28,8 @@
     "rebal-after-label",
     "generate-form",
     "decks-form",
-    "studio-quickbar"
+    "studio-quickbar",
+    "weights-intro"
   ],
   "builtByCode": []
 }
