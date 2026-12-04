@@ -42,6 +42,9 @@ function deps(changes = {})
     maxRank: () => 3,
     scoreOf: () => ({ cp: 14.6, rank: 2 }),
     partsOf: () => ({ damage: 2, SP: -5, nothing: 0 }),
+    rawOf: () => -3,
+    rarityDiscountOf: () => 0,
+    partWordsOf: (scored, key) => ({ label: key, title: '' }),
     partTipOf: key => `about ${key}`,
     formatScore: value => (value > 0 ? `+${value}` : String(value)),
     rankNameOf: rank => `Rank ${rank}`,
@@ -162,6 +165,50 @@ test('score parts: CP, rank, then each non-zero part, the biggest first', () =>
   assert.equal(rows[0].text, '15');
   assert.equal(rows[2].text, '-5');
   assert.equal(rows[2].tip, 'about SP');
+});
+
+test('score parts: rarity and rounding rows make the parts add up to the CP', () =>
+{
+  const rows = model.PartRows(card, deps({
+    scoreOf: () => ({ cp: 1, rank: 0, raw: 11, rarity: 'uncommon' }),
+    partsOf: () => ({ damage: 12.5, SP: -2 }),
+    rawOf: () => 11,
+    rarityDiscountOf: () => 10,
+  }));
+  const [cp, , ...parts] = rows;
+  assert.deepEqual(parts.map(row => row.id), ['part:damage', 'rarity', 'part:SP', 'rounding']);
+  assert.equal(parts.reduce((total, row) => total + row.value, 0), Number(cp.text));
+  assert.match(rows.find(row => row.id === 'rarity').label, /Uncommon/);
+});
+
+test('score parts: an override marks the CP and keeps the scored CP the parts add up to', () =>
+{
+  const rows = model.PartRows(card, deps({
+    scoreOf: () => ({ cp: 42, rank: 1, raw: 11, rarity: 'uncommon', overridden: true }),
+    partsOf: () => ({ damage: 11 }),
+    rawOf: () => 11,
+    rarityDiscountOf: () => 10,
+  }));
+  assert.deepEqual(rows.map(row => row.id), ['cp', 'scored', 'rank', 'part:damage', 'rarity']);
+  assert.match(rows[0].text, /^42 \(/);
+  assert.equal(rows[1].text, '1');
+});
+
+test('score parts: part keys read as words and every part has a tip', () =>
+{
+  const keys = ['pullRetreat', 'category:sweep', 'maneuver:smash', 'ramp.honed', 'effect count'];
+  const rows = model.PartRows(card, deps({
+    partsOf: () => Object.fromEntries(keys.map(key => [key, 3])),
+    partTipOf: () => '',
+    rawOf: () => 15,
+  })).filter(row => row.id.startsWith('part:'));
+  assert.deepEqual(
+    rows.map(row => row.label),
+    ['Pull retreat', 'Category: Sweep', 'Maneuver: Smash', 'Ramp: Honed', 'Effect count'],
+  );
+  // pullRetreat has no tip of its own here: the feature text describes it, and the test hides it.
+  const tipless = rows.filter(row => !row.tip).map(row => row.id);
+  assert.deepEqual(tipless, ['part:pullRetreat']);
 });
 
 test('every Studio-only section has a label word and its words', () =>

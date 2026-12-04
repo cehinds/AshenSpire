@@ -7,10 +7,6 @@ import appearancesConfig from '../../cardAppearances.json' with { type: 'json' }
 import { RankName } from '../../../../../src/model/combatPower.js';
 import { StudioText } from '../../../studioText.js';
 import { state } from '../../studioState.js';
-import { ScoreCardEntry } from '../../cardModel.js';
-import { DescribePartKey, FeatureTitleText } from '../../featureText.js';
-import { FormatScore } from '../../inspectorScore.js';
-import { PartsWithAreaSplit } from '../../scorePartsSplit.js';
 import { IsTargetlessOp, TARGET_OPTIONS, TargetLabel } from '../../featureDefaults.js';
 import { UpgradeCostOf, UpgradeCostPools } from '../../upgradeEdit.js';
 import { AppearancesOf } from '../../cardAppearances.js';
@@ -21,7 +17,6 @@ const { studioSections, effects } = inspector;
 const { targetRow } = studioSections;
 const STUDIO_TEXT = 'workspaceInspector.studio';
 const FIRST_NUMBER = 0;
-const NO_PARTS = {};
 
 /** What the rows read from outside the card: the files, the art, the override and the score. */
 export const DefaultStudioDeps = Object.freeze({
@@ -34,16 +29,6 @@ export const DefaultStudioDeps = Object.freeze({
     layersCustomised: ArtLayersCustomised,
     overrideOf: (def) => def.scoringOverride || state.scoring.overrides?.[def.id] || null,
     maxRank: () => state.scoring.rank?.maxRank ?? FIRST_NUMBER,
-    scoreOf: (def) => ScoreCardEntry(def),
-    partsOf: (scored) => PartsWithAreaSplit(scored, state.scoring) || NO_PARTS,
-    partTipOf: (key) =>
-    {
-        const info = DescribePartKey(key);
-        return info
-            ? FeatureTitleText(info)
-            : '';
-    },
-    formatScore: FormatScore,
     rankNameOf: RankName,
 });
 
@@ -398,33 +383,4 @@ export function OverrideRows(def, deps = DefaultStudioDeps)
     ];
 }
 
-/** The CP and rank, then each part of the score that is not zero, the biggest first. */
-export function PartRows(def, deps = DefaultStudioDeps)
-{
-    const scored = deps.scoreOf(def);
-    const parts = Object.entries(deps.partsOf(scored))
-        .filter(([, value]) => deps.formatScore(value) !== deps.formatScore(FIRST_NUMBER))
-        .sort(([, first], [, second]) => Math.abs(second) - Math.abs(first));
-    return [
-        {
-            id: studioSections.scoreRowIds.cp,
-            label: studioWords('scoreParts.cp'),
-            tip: studioWords('scoreParts.cpTip'),
-            text: String(Math.round(scored.cp)),
-        },
-        {
-            id: studioSections.scoreRowIds.rank,
-            label: studioWords('scoreParts.rank'),
-            tip: studioWords('scoreParts.rankTip'),
-            text: deps.rankNameOf(scored.rank),
-        },
-        ...parts.map(([key, value]) => (
-            {
-                id: `part:${key}`,
-                label: key,
-                tip: deps.partTipOf(key),
-                text: deps.formatScore(value),
-            }
-        )),
-    ];
-}
+export { PartRows } from './scorePartsRows.js';

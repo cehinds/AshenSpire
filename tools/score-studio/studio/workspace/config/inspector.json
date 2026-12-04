@@ -403,7 +403,23 @@
     },
     "poolSeparator": ", ",
     "none": "-",
-    "scoreRowIds": { "cp": "cp", "rank": "rank" },
+    "scoreRowIds": {
+      "cp": "cp",
+      "rank": "rank",
+      "scored": "scored",
+      "rarity": "rarity",
+      "rounding": "rounding"
+    },
+    "scoreParts": {
+      "$note": "How Score parts names a part key: a key that starts with a prefix reads as the prefix's words (studio words scoreParts.prefixes.<key> and scoreParts.prefixTips.<key>) with the rest of the key as {name}.",
+      "prefixes": [
+        { "prefix": "category:", "key": "category" },
+        { "prefix": "maneuver:", "key": "maneuver" },
+        { "prefix": "range:", "key": "range" },
+        { "prefix": "damage:", "key": "damageType" },
+        { "prefix": "ramp.", "key": "ramp" }
+      ]
+    },
     "classes": {
       "$note": "The mockup row parts the sections use; the ported CSS styles them.",
       "node": "node e-section studio-sections",

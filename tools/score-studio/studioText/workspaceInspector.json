@@ -359,7 +359,36 @@
       "rank": "Rank",
       "rankTip": "The rank this CP gives.",
       "none": "No parts score.",
-      "partTip": "{about}"
+      "partTip": "{about}",
+      "cpOverridden": "{cp} (override)",
+      "scored": "Scored CP",
+      "scoredTip": "The CP the parts below add up to, before the override replaces it.",
+      "rarity": "{rarity} rarity",
+      "rarityTip": "Rarity discount: CP = raw − {discount}.",
+      "rounding": "Rounding",
+      "roundingTip": "The raw score is rounded to a whole number; this is what the rounding moved.",
+      "prefixes": {
+        "$note": "How a part key with a prefix reads; {name} is the rest of the key.",
+        "category": "Category: {name}",
+        "maneuver": "Maneuver: {name}",
+        "range": "Range: {name}",
+        "damageType": "Damage type: {name}",
+        "ramp": "Ramp: {name}"
+      },
+      "prefixTips": {
+        "$note": "The tip of a part key with a prefix, when the feature text has none.",
+        "category": "Points for the {name} category the card belongs to.",
+        "maneuver": "Points for the {name} maneuver the card uses.",
+        "range": "Points for the card's {name} range.",
+        "damageType": "Points for dealing {name} damage.",
+        "ramp": "Points for the {name} ramp the card grows with."
+      },
+      "tips": {
+        "$note": "The tip of a part key the feature text does not describe, by key.",
+        "effect count": "Points for how many effects the card has.",
+        "area": "Points for hitting more than one enemy.",
+        "HP cost": "Points taken off for the HP the card costs."
+      }
     }
   },
   "item": {

@@ -1077,6 +1077,9 @@
     "tools/score-studio/studio/workspace/inspector/sectionSliceEdit.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/inspector/scorePartsRows.js": {
+      "max": 19
+    },
     "tools/score-studio/studio/workspace/inspector/sectionTools.js": {
       "max": 18
     },
@@ -1090,7 +1093,7 @@
       "max": 6
     },
     "tools/score-studio/studio/workspace/inspector/studioViewModel.js": {
-      "max": 70
+      "max": 65
     },
     "tools/score-studio/studio/workspace/inspector/tagPicker.js": {
       "max": 7

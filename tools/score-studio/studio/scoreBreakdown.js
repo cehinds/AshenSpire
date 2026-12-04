@@ -168,6 +168,12 @@ const FEATURE_SCORE_CLASS = 'feature-score';
 const FEATURE_COUNT_CLASS = 'feature-count';
 const FEATURE_TOTAL_CLASS = 'feature-total';
 
+/** The points the rarity takes off the raw score (0 for none), as CombatPower takes them off. */
+export function RarityDiscountOf(rarity, scoringRef = state.scoring)
+{
+    return rarityDiscount(rarity, scoringRef);
+}
+
 function rarityDiscount(rarity, scoringRef = state.scoring)
 {
     // Same lookup as CombatPower, layers included: rarity.discount wins over items.rarityDiscount.
@@ -522,6 +528,12 @@ function partLabelAndTitle(scored, key)
         label: multiplierLabel(key),
         title: FeatureTitleText(DescribePartKey(key)),
     };
+}
+
+/** The Score Breakdown's words for a part: { label, title }, the area share included. */
+export function PartLabelAndTitle(scored, key)
+{
+    return partLabelAndTitle(scored, key);
 }
 
 function partPillsHtml(scored)
