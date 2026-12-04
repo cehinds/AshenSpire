@@ -1,0 +1,26 @@
+{
+  "$note": "Ids parked in index.html's #studio-legacy that no literal in the code names (menus and dialogs are wired by class and attribute), and ids code builds or asks for dynamically.",
+  "dynamicPrefixes": ["field-score-", "tab-"],
+  "dynamicSuffixes": ["-loading", "-loading-title", "-loading-detail"],
+  "structural": [
+    "menu-edit",
+    "menu-help",
+    "btn-more",
+    "btn-card-tools-menu",
+    "btn-card-names-menu",
+    "btn-card-actions",
+    "btn-item-tools-menu",
+    "btn-slots",
+    "btn-save-names-confirm",
+    "btn-rename-all-skip",
+    "btn-rename-all-save",
+    "item-inspector-resizer",
+    "play-game-toolbar",
+    "link-play-standalone",
+    "rebal-focused",
+    "rebal-after-label",
+    "generate-form",
+    "decks-form"
+  ],
+  "builtByCode": []
+}
