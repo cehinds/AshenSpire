@@ -17,17 +17,21 @@ function playtestShowsGame()
     return runPlaces.openWhenClosed || PlacedPanel(GetPanels(), runPlaces.pane);
 }
 
+// Puts the game where Run shows it: the Playtest pane when it is used, else the Play view.
+function revealGameHost()
+{
+    if (!playtestShowsGame())
+    {
+        SetCurrentView(PLAY_VIEW);
+        return;
+    }
+    RevealPane(runPlaces.pane);
+    RenderPanelsNow();
+}
+
 /** Reveals where the game is shown and reloads it there so it reads the current build. */
 export function ShowGame()
 {
-    if (playtestShowsGame())
-    {
-        RevealPane(runPlaces.pane);
-        RenderPanelsNow();
-    }
-    else
-    {
-        SetCurrentView(PLAY_VIEW);
-    }
+    revealGameHost();
     ReloadPlayView();
 }
