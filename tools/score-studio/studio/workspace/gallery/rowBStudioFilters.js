@@ -24,10 +24,12 @@ export function LegacyOptions(controlId)
     {
         return [];
     }
-    return [...select.options].map(option => ({
-        value: option.value,
-        label: option.textContent,
-    }));
+    return [...select.options]
+        .filter(option => !option.value.startsWith(studioFilters.actionValuePrefix))
+        .map(option => ({
+            value: option.value,
+            label: option.textContent,
+        }));
 }
 
 /** Puts a value into a legacy select so the card gallery's own filters read it. */

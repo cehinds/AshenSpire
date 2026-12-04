@@ -178,6 +178,7 @@
     "$note": "The More group of the filter popover: Studio's own card filters, kept in the legacy controls the card gallery reads.",
     "allValue": "all",
     "shiftedValue": "shifted",
+    "actionValuePrefix": "__",
     "controls": {
       "rank": "filter-rank",
       "shift": "filter-shift",
