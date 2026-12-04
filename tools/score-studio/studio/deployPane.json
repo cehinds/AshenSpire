@@ -37,6 +37,7 @@
     "meta": "mt",
     "push": "push",
     "renameInput": "rename-input",
+    "modeSearch": "ctl",
     "body": "list-body",
     "chips": "chips",
     "chip": "chip",

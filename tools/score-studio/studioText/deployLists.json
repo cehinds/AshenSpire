@@ -152,6 +152,8 @@
       "moreLabel": "Actions for {name}",
       "modeCaret": " ▾",
       "modeTip": "Deploy mode: {tip}",
+      "modeSearch": "Search modes…",
+      "selectedMark": "✓",
       "showItems": "Show items",
       "hideItems": "Hide items",
       "moveUp": "Move up in the deploy order",

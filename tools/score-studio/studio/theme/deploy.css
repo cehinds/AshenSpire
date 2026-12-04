@@ -342,6 +342,15 @@ body.studio-body .vs-menu.is-popover .vs-menu-item
 {
     white-space: nowrap;
 }
+body.studio-body .vs-menu.is-popover .vs-menu-item[hidden]
+{
+    display: none;
+}
+body.studio-body .vs-menu.is-popover input.ctl
+{
+    width: 100%;
+    margin-bottom: 4px;
+}
 /* The Promote dialog's rows (studio/deployPromoteDialog.js). */
 body.studio-body .promote-row
 {
