@@ -38,11 +38,41 @@ function mapInnerClasses(dialog)
     return added;
 }
 
+// A dialog with several top-level children gets one wrapper to be the panel.
+function panelOf(dialog)
+{
+    if (dialog.children.length === 1)
+    {
+        return {
+            box: dialog.firstElementChild,
+            wrapped: false,
+        };
+    }
+    const box = document.createElement(dialogs.wrapperTag);
+    box.append(...dialog.childNodes);
+    dialog.append(box);
+    // Code that adds content to the open dialog later still lands inside the panel.
+    const follower = new MutationObserver(() =>
+    {
+        if (box.parentNode !== dialog)
+        {
+            dialog.append(box);
+        }
+        box.append(...[...dialog.childNodes].filter((node) => node !== box));
+    });
+    follower.observe(dialog, { childList: true });
+    return {
+        box,
+        wrapped: true,
+        follower,
+    };
+}
+
 function isFramable(dialog)
 {
     return !framed.has(dialog)
         && dialog.open
-        && dialog.firstElementChild !== null
+        && dialog.childNodes.length > 0
         && dialog.matches(events.modalPseudo)
         && !dialog.matches(dialogs.skipSelector);
 }
@@ -54,9 +84,11 @@ export function FrameDialog(dialog)
     {
         return false;
     }
-    const box = dialog.firstElementChild;
+    const { box, wrapped, follower } = panelOf(dialog);
     framed.set(dialog, {
         box,
+        wrapped,
+        follower,
         backdropClasses: AddMissingClasses(dialog, dialogs.backdropClasses),
         backdropStyle: SetInlineStyle(dialog, dialogs.backdropStyle),
         boxClasses: AddMissingClasses(box, dialogs.boxClasses),
@@ -87,6 +119,12 @@ export function UnframeDialog(dialog)
     });
     RestoreInlineStyle(dialog, record.backdropStyle);
     RestoreInlineStyle(record.box, record.boxStyle);
+    if (record.wrapped)
+    {
+        record.follower.disconnect();
+        dialog.append(...record.box.childNodes);
+        record.box.remove();
+    }
     return true;
 }
 

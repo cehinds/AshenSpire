@@ -48,7 +48,7 @@
     "$note": "Old Studio classes inside a dialog and the mockup classes that go with them: the footer row, the buttons and the form controls. The old button classes come off while the dialog shows.",
     "list": [
       {
-        "selector": ".modal-actions",
+        "selector": ".modal-actions, .publish-dialog-actions",
         "add": ["modal-buttons"],
         "remove": []
       },
@@ -79,5 +79,6 @@
     "modalPseudo": ":modal",
     "click": "click"
   },
-  "tagName": "DIALOG"
+  "tagName": "DIALOG",
+  "wrapperTag": "div"
 }
