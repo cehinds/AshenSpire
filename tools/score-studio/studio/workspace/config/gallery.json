@@ -115,14 +115,6 @@
       "toggleLocalDeploy"
     ],
     "$note_unwired": "Studio tile actions the workspace shows disabled: Studio has no handler for them yet.",
-    "confirms": {
-      "$note": "The tile actions that ask in a modal first, by action id: the studioText keys of the title, the text and the confirm button.",
-      "delete": {
-        "title": "workspaceGallery.tile.confirmDelete.heading",
-        "text": "workspaceGallery.tile.confirmDelete.note",
-        "confirm": "workspaceGallery.tile.confirmDelete.confirm"
-      }
-    },
     "anchorId": "tile-menu"
   },
   "events": {

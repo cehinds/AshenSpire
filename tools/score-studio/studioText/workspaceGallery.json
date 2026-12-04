@@ -5,13 +5,7 @@
     "tip": "Click to edit. Right-click for actions. Drag to reorder.",
     "selectLabel": "Select {name}",
     "actionsLabel": "Actions for {name}",
-    "cpNone": "–",
-    "confirmDelete": {
-      "$note": "Asked before a tile's Delete runs; {name} is the tile's name, or the count when several are picked.",
-      "heading": "Delete {name}?",
-      "note": "It is removed from the gallery and from every list that holds it. Undo brings it back.",
-      "confirm": "Delete"
-    }
+    "cpNone": "–"
   },
   "badge": {
     "$note": "The kind chip on a tile; equipment reads as gear.",
