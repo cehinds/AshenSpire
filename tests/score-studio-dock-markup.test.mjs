@@ -120,3 +120,15 @@ test('drop guides are the mockup dock-guide: dark chip, accent border, accent fi
   const hover = css.match(/\.dockws-guide\.is-hover\s*\{([^}]*)\}/)?.[1] ?? '';
   assert.match(hover, /background:\s*var\(--accent\)/);
 });
+
+test('context menus in the dock are the mockup menu: 28px rows, raised hover, small uppercase heads', () =>
+{
+  const css = readFileSync(filePath('../tools/score-studio/studio/theme/menus.css'), 'utf8');
+  const menu = css.match(/body\.dock-workspace-on \.studio-context-menu \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(menu, /min-width:\s*210px/);
+  assert.match(menu, /border-radius:\s*8px/);
+  const row = css.match(/\.studio-context-menu \.studio-context-item \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(row, /height:\s*28px/);
+  assert.match(row, /font-size:\s*12\.5px/);
+  assert.match(css, /\.studio-context-heading \{[^}]*font-size:\s*10\.5px/);
+});
