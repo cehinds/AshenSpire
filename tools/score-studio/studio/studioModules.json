@@ -1768,6 +1768,60 @@
       "$note": "What a pane is called: a known pane's title, a packed dock's name, a torn-off section's name,"
     },
     {
+      "id": "workspacePanelsPartitions",
+      "path": "./workspace/panels/panelsPartitions.js",
+      "enabled": true,
+      "$note": "A pane split into parts (config/partitions.json): each part resizes at its border, tears off"
+    },
+    {
+      "id": "workspacePanelsPartitionsModel",
+      "path": "./workspace/panels/panelsPartitionsModel.js",
+      "enabled": true,
+      "$note": "The sizing rules of split panes (config/partitions.json), pure: a part's width, the grid"
+    },
+    {
+      "id": "workspacePanelsSections",
+      "path": "./workspace/panels/panelsSections.js",
+      "enabled": true,
+      "$note": "Every titled section inside every pane folds on its label and drags to a new place in its"
+    },
+    {
+      "id": "workspacePanelsSectionsDom",
+      "path": "./workspace/panels/panelsSectionsDom.js",
+      "enabled": true,
+      "$note": "A pane's sections as elements: a section is a label plus every sibling after it up to the"
+    },
+    {
+      "id": "workspacePanelsSectionsDrag",
+      "path": "./workspace/panels/panelsSectionsDrag.js",
+      "enabled": true,
+      "$note": "Dragging a section by its label: inside its pane a line shows where it lands; out of the pane"
+    },
+    {
+      "id": "workspacePanelsSectionsHost",
+      "path": "./workspace/panels/panelsSectionsHost.js",
+      "enabled": true,
+      "$note": "What the sections need from the page around them, set once by the workspace: the view a host"
+    },
+    {
+      "id": "workspacePanelsSectionsModel",
+      "path": "./workspace/panels/panelsSectionsModel.js",
+      "enabled": true,
+      "$note": "What the sections inside panes remember, and the pure rules for them: a pane's section order,"
+    },
+    {
+      "id": "workspacePanelsSectionsSize",
+      "path": "./workspace/panels/panelsSectionsSize.js",
+      "enabled": true,
+      "$note": "The line under a card section: drag it to size the section, double-click to fit its content."
+    },
+    {
+      "id": "workspacePanelsSectionsTearOff",
+      "path": "./workspace/panels/panelsSectionsTearOff.js",
+      "enabled": true,
+      "$note": "A section or a part of a split pane tears off into a pane of its own: by the menu on its"
+    },
+    {
       "id": "workspaceBoot",
       "path": "./workspace/workspaceBoot.js",
       "enabled": true,
