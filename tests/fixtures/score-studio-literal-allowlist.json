@@ -450,6 +450,9 @@
     "tools/score-studio/studio/history/historyList.js": {
       "max": 0
     },
+    "tools/score-studio/studio/history/historyPane.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/history/historyTimeline.js": {
       "max": 0
     },

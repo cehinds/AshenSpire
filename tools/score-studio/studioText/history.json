@@ -1,0 +1,20 @@
+{
+  "$note": "The History pane's words: each timeline entry names what changed.",
+  "opened": "Opened",
+  "edited": "Edited {areas}",
+  "other": "Other",
+  "empty": "Nothing yet",
+  "areas": {
+    "$note": "What each timeline entry says changed.",
+    "scoring": "weights",
+    "cards": "cards",
+    "items": "items",
+    "art": "art layers",
+    "classes": "classes",
+    "decks": "decks",
+    "loadouts": "loadouts",
+    "order": "order",
+    "subclasses": "subclasses",
+    "templates": "templates"
+  }
+}

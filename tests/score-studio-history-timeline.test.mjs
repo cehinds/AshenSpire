@@ -75,3 +75,15 @@ test('with nothing to undo or redo there is just the current state', () =>
   assert.equal(entries.length, 1);
   assert.equal(entries[0].kind, 'current');
 });
+
+test('the History pane is a feature that names its factory, off until Settings turns it on', async () =>
+{
+  const features = (await import('../tools/score-studio/studio/features/features.json', { with: { type: 'json' } })).default.features;
+  const modules = (await import('../tools/score-studio/studio/studioModules.json', { with: { type: 'json' } })).default.modules;
+  const entry = features.find((feature) => feature.id === 'history');
+  assert.equal(entry.enabled, false);
+  assert.equal(entry.content.paneFactory, timelineTable.factory);
+  assert.deepEqual(entry.hosts, ['pane']);
+  const wiring = modules.find((module) => module.id === 'historyPane');
+  assert.equal(wiring.wiredByBoot, true);
+});

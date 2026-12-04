@@ -30,6 +30,7 @@ const DirtyStatusKey = Object.freeze({
 });
 const UNDO_STACK = 'undoStack';
 const REDO_STACK = 'redoStack';
+let revision = 0;
 const HistoryActions = Object.freeze({
     undo: () =>
     {
@@ -98,6 +99,7 @@ function stepHistory(sourceStackKey, targetStackKey)
     }
     state[targetStackKey].push(SnapshotState());
     RestoreSnapshot(state[sourceStackKey].pop());
+    revision += 1;
     UpdateUndoButtons();
 }
 
@@ -141,7 +143,37 @@ export function PushHistory()
         state.undoStack.shift();
     }
     state.redoStack = [];
+    revision += 1;
     UpdateUndoButtons();
+}
+
+/** Changes whenever an undo point is recorded or a step is taken; cheap to poll. */
+export function HistoryRevision()
+{
+    return revision;
+}
+
+/** The stacks and the state as it is now, for the History pane's timeline. */
+export function HistorySnapshots()
+{
+    return {
+        undoStack: state.undoStack,
+        redoStack: state.redoStack,
+        current: SnapshotState(),
+    };
+}
+
+/** Steps back and forward by these counts, as that many presses of Undo and Redo. */
+export function StepHistory({ undo, redo })
+{
+    for (let step = 0; step < undo; step += 1)
+    {
+        HistoryActions.undo();
+    }
+    for (let step = 0; step < redo; step += 1)
+    {
+        HistoryActions.redo();
+    }
 }
 
 export function EditedCards()

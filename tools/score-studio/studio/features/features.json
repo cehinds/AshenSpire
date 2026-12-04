@@ -144,6 +144,20 @@
       "home": "left"
     },
     {
+      "id": "history",
+      "titleKey": "dock.panes.history",
+      "enabled": false,
+      "content": {
+        "paneFactory": "history"
+      },
+      "hosts": [
+        "pane"
+      ],
+      "defaultHost": "pane",
+      "family": "tool",
+      "home": "bottom"
+    },
+    {
       "id": "propertiesView",
       "viewId": "properties",
       "viewTitleKey": "editorDock.views.properties",

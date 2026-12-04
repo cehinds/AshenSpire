@@ -230,6 +230,13 @@
       "$note": "Puts the chrome features (a status bar) in the page while they are on. Follows the registry."
     },
     {
+      "id": "historyPane",
+      "path": "./history/historyPane.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The History pane: the undo and redo stacks as a timeline. Registers the factory the history feature names."
+    },
+    {
       "id": "statusWiring",
       "path": "./status/statusWiring.js",
       "enabled": true,

@@ -70,9 +70,15 @@ const OLD_PANES = ['cards', 'items', 'effects', 'sandbox', 'play', 'properties',
 const on = (overrides = {}) => ResolveFeatures({ features: FEATURES, ...overrides });
 const ids = (list) => list.map((entry) => entry.id);
 
-test('every feature is on by default and ids are unique', () =>
+// Features that ship switched off until someone turns them on in Settings.
+const OFF_BY_DEFAULT = ['history'];
+
+test('every feature but the optional ones is on by default and ids are unique', () =>
 {
-  assert.equal(on().length, FEATURES.length);
+  assert.deepEqual(
+    FEATURES.filter((feature) => !on().some((entry) => entry.id === feature.id)).map((feature) => feature.id),
+    OFF_BY_DEFAULT,
+  );
   assert.equal(new Set(ids(FEATURES)).size, FEATURES.length);
 });
 
