@@ -223,6 +223,34 @@
           }
         },
         {
+          "click": ".ce-new"
+        },
+        {
+          "select": {
+            "selector": ".ce-template-select",
+            "value": "attack"
+          }
+        },
+        {
+          "fill": {
+            "selector": ".ce-new-id",
+            "text": "qa.keptAttack"
+          }
+        },
+        {
+          "click": ".ce-new-row .s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        },
+        {
+          "wait": {
+            "ms": 1000
+          }
+        },
+        {
           "click": ".ce-delete"
         },
         {
@@ -237,6 +265,11 @@
           "label": "An unused card deletes, pending Save",
           "selector": ".ce-status",
           "includes": "Deleted New Card. Save to write it."
+        },
+        {
+          "kind": "visible",
+          "label": "The file is marked Not saved",
+          "selector": ".ce-dirty"
         },
         {
           "kind": "noOverlap",
