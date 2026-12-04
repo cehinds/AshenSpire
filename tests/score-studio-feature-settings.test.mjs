@@ -277,6 +277,8 @@ test('with the dock off a pane-only feature is fixed with a reason, a view one i
     assert.equal(boxFor(body, 'deploy').disabled, true);
     assert.equal(boxFor(body, 'play').disabled, false, 'Play is also a view');
     assert.equal(boxFor(body, 'weights').disabled, false);
+    assert.equal(boxFor(body, 'statusBar').disabled, true, 'the status bar needs the dock');
+    assert.match(rowOf(body, 'statusBar').title, /dock workspace/);
   });
 });
 

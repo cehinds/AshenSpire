@@ -1,96 +1,173 @@
-// The status bar is a chrome feature: its items are a JSON list, and each item names a provider
-// that returns the text it shows. Empty items hide.
+// The status bar is a chrome feature in the dock: its items are a JSON list, each item names a
+// module whose Create returns the function that reads its text, and each item re-reads only when
+// one of its events is announced. An item with no value is hidden.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { withKitDom } from './helpers/dom.mjs';
+import { Create } from '../tools/score-studio/studio/status/statusBar.js';
+import { RegisterStudioModule } from '../tools/score-studio/studio/studioModuleRegistry.js';
 import {
-  BuildStatusBar,
-  RegisterStatusProvider,
-} from '../tools/score-studio/studio/status/statusBar.js';
-import statusTable from '../tools/score-studio/studio/status/statusBar.json' with { type: 'json' };
+  EmitStudioEvent,
+  OnStudioEvent,
+  StudioEventNames,
+} from '../tools/score-studio/studio/studioEvents.js';
 import featureTable from '../tools/score-studio/studio/features/features.json' with { type: 'json' };
+import manifest from '../tools/score-studio/studio/studioModules.json' with { type: 'json' };
 
-const ITEMS = [
-  { id: 'one', provider: 'testOne', labelKey: 'k.one' },
-  { id: 'two', provider: 'testTwo', labelKey: 'k.two' },
-];
+const text = (key, tokens) => `${key}=${tokens?.value}`;
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-const textOf = (key, tokens) => `${key}=${tokens?.value}`;
-
-function itemElement(bar, id)
+function setup(dom, items)
 {
-  return bar.element.children.find((child) => child.getAttribute('data-status') === id);
+  const reads = { one: 0, two: 0 };
+  const values = { one: '42', two: '' };
+  for (const name of ['one', 'two'])
+  {
+    RegisterStudioModule(`item-${name}`, {
+      Create: () => () =>
+      {
+        reads[name] += 1;
+        return values[name];
+      },
+    });
+  }
+  const entry = {
+    id: 'testStatus',
+    content: {
+      items: items ?? [
+        { id: 'one', module: 'item-one', labelKey: 'k.one', events: ['zoom'] },
+        { id: 'two', module: 'item-two', labelKey: 'k.two', events: ['layout'] },
+      ],
+    },
+  };
+  const bar = Create({
+    entry,
+    document: dom.document,
+    text,
+    onEvent: OnStudioEvent,
+    events: StudioEventNames,
+  });
+  const item = (id) => bar.children.find((child) => child.getAttribute('data-status') === id);
+  return { bar, reads, values, item };
 }
 
-test('an item shows its label filled with what its provider returns', () =>
+test('each item shows its label filled with its value, and an empty one is hidden', () =>
 {
   withKitDom((dom) =>
   {
-    RegisterStatusProvider('testOne', () => '42');
-    RegisterStatusProvider('testTwo', () => '');
-    const bar = BuildStatusBar({ document: dom.document, text: textOf, items: ITEMS });
-    assert.equal(itemElement(bar, 'one').textContent, 'k.one=42');
+    const { bar, item } = setup(dom);
+    assert.equal(item('one').textContent, 'k.one=42');
+    assert.equal(item('one').hidden, false);
+    assert.equal(item('two').hidden, true);
+    bar.Dispose();
   });
 });
 
-test('an item with no value is hidden until its provider has one', () =>
+test('an item reads again only when one of its own events is announced', async () =>
 {
-  withKitDom((dom) =>
+  await withKitDom(async (dom) =>
   {
-    let value = '';
-    RegisterStatusProvider('testOne', () => '1');
-    RegisterStatusProvider('testTwo', () => value);
-    const bar = BuildStatusBar({ document: dom.document, text: textOf, items: ITEMS });
-    assert.equal(itemElement(bar, 'two').hidden, true);
-    value = '7';
-    bar.Refresh();
-    assert.equal(itemElement(bar, 'two').hidden, false);
-    assert.equal(itemElement(bar, 'two').textContent, 'k.two=7');
+    const { bar, reads, values, item } = setup(dom);
+    assert.deepEqual(reads, { one: 1, two: 1 });
+    values.one = '50';
+    EmitStudioEvent(StudioEventNames.zoom);
+    await tick();
+    assert.deepEqual(reads, { one: 2, two: 1 });
+    assert.equal(item('one').textContent, 'k.one=50');
+    EmitStudioEvent(StudioEventNames.history);
+    await tick();
+    assert.deepEqual(reads, { one: 2, two: 1 });
+    bar.Dispose();
   });
 });
 
-test('a provider that throws or is missing leaves its item empty, never breaks the bar', () =>
+test('events in one burst read an item once', async () =>
 {
-  withKitDom((dom) =>
+  await withKitDom(async (dom) =>
   {
-    RegisterStatusProvider('testOne', () =>
-    {
-      throw new Error('broken');
+    const { bar, reads } = setup(dom);
+    EmitStudioEvent(StudioEventNames.zoom);
+    EmitStudioEvent(StudioEventNames.zoom);
+    EmitStudioEvent(StudioEventNames.zoom);
+    await tick();
+    assert.equal(reads.one, 2);
+    bar.Dispose();
+  });
+});
+
+test('an item whose value did not change is not touched', async () =>
+{
+  await withKitDom(async (dom) =>
+  {
+    const { bar, item, values } = setup(dom);
+    const element = item('two');
+    const writes = [];
+    let hidden = element.hidden;
+    Object.defineProperty(element, 'hidden', {
+      get: () => hidden,
+      set: (value) =>
+      {
+        writes.push(value);
+        hidden = value;
+      },
     });
-    const bar = BuildStatusBar({
-      document: dom.document,
-      text: textOf,
-      items: [...ITEMS, { id: 'three', provider: 'nobody', labelKey: 'k.three' }],
-    });
-    assert.doesNotThrow(() => bar.Refresh());
-    assert.equal(itemElement(bar, 'one').hidden, true);
-    assert.equal(itemElement(bar, 'three').hidden, true);
+    EmitStudioEvent(StudioEventNames.layout);
+    await tick();
+    assert.deepEqual(writes, [], 'still empty, so hidden is not written again');
+    values.two = 'x';
+    EmitStudioEvent(StudioEventNames.layout);
+    await tick();
+    assert.deepEqual(writes, [false]);
+    bar.Dispose();
   });
 });
 
-test('the items come from JSON: zoom, problems, layout, draft', () =>
+test('Dispose stops listening', async () =>
 {
-  assert.deepEqual(statusTable.items.map((item) => item.id), ['zoom', 'problems', 'layout', 'draft']);
-  for (const item of statusTable.items)
+  await withKitDom(async (dom) =>
   {
-    assert.ok(item.provider && item.labelKey, item.id);
-  }
+    const { bar, reads } = setup(dom);
+    bar.Dispose();
+    EmitStudioEvent(StudioEventNames.zoom);
+    await tick();
+    assert.equal(reads.one, 1);
+  });
 });
 
-test('every provider the JSON names has its own small module', () =>
+test('a provider that throws, or an item with no module, is empty and hidden, never breaks the bar', () =>
 {
-  for (const item of statusTable.items)
+  withKitDom((dom) =>
   {
-    const path = `tools/score-studio/studio/status/${item.provider}Status.js`;
-    assert.ok(readFileSync(path, 'utf8').includes('export function Provide'), path);
-  }
+    RegisterStudioModule('item-throws', {
+      Create: () => () =>
+      {
+        throw new Error('broken');
+      },
+    });
+    const { bar, item } = setup(dom, [
+      { id: 'a', module: 'item-throws', labelKey: 'k.a', events: [] },
+      { id: 'b', module: 'nobody', labelKey: 'k.b', events: [] },
+    ]);
+    assert.equal(item('a').hidden, true);
+    assert.equal(item('b').hidden, true);
+    bar.Dispose();
+  });
 });
 
-test('the status bar is a chrome feature in features.json, on by default, named by a factory', () =>
+test('the status bar feature: chrome host, needs the dock, items are modules in the manifest', () =>
 {
   const entry = featureTable.features.find((feature) => feature.id === 'statusBar');
   assert.deepEqual(entry.hosts, ['chrome']);
-  assert.equal(entry.enabled, true);
-  assert.equal(entry.content.chromeFactory, 'statusBar');
+  assert.equal(entry.requiresDock, true);
+  assert.equal(entry.module, 'statusBar');
+  assert.deepEqual(entry.content.items.map((item) => item.id), ['zoom', 'problems', 'layout', 'draft']);
+  for (const item of entry.content.items)
+  {
+    const module = manifest.modules.find((candidate) => candidate.id === item.module);
+    assert.ok(module, item.id);
+    const source = readFileSync(`tools/score-studio/studio/${module.path.slice(2)}`, 'utf8');
+    assert.ok(source.includes('export function Create'), item.module);
+    assert.ok(item.events.length > 0, 'an item says which events refresh it');
+  }
 });

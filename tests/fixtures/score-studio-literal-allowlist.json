@@ -657,9 +657,6 @@
     "tools/score-studio/studio/status/statusBar.js": {
       "max": 0
     },
-    "tools/score-studio/studio/status/statusWiring.js": {
-      "max": 0
-    },
     "tools/score-studio/studio/status/zoomStatus.js": {
       "max": 0
     },

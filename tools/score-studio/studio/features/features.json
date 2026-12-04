@@ -274,8 +274,50 @@
       ],
       "defaultHost": "chrome",
       "content": {
-        "chromeFactory": "statusBar"
-      }
+        "items": [
+          {
+            "id": "zoom",
+            "module": "zoomStatus",
+            "labelKey": "statusBar.zoom",
+            "events": [
+              "zoom"
+            ],
+            "options": {
+              "outputId": "card-zoom-value"
+            }
+          },
+          {
+            "id": "problems",
+            "module": "problemsStatus",
+            "labelKey": "statusBar.problems",
+            "events": [
+              "content",
+              "history"
+            ]
+          },
+          {
+            "id": "layout",
+            "module": "layoutStatus",
+            "labelKey": "statusBar.layout",
+            "events": [
+              "layout"
+            ]
+          },
+          {
+            "id": "draft",
+            "module": "draftStatus",
+            "labelKey": "statusBar.draft",
+            "events": [
+              "draft"
+            ],
+            "options": {
+              "pillId": "draft-status"
+            }
+          }
+        ]
+      },
+      "requiresDock": true,
+      "module": "statusBar"
     }
   ]
 }

@@ -137,7 +137,7 @@ function fixedReason(feature, described, state)
         return StudioText('advancedSettings.features.needs', { names: names.join(', ') });
     }
     const isPaneOnly = feature.hosts?.includes('pane') && !feature.hosts.includes('view');
-    return isPaneOnly && !state.dockOn
+    return (isPaneOnly || feature.requiresDock) && !state.dockOn
         ? StudioText('advancedSettings.features.needsDock')
         : '';
 }

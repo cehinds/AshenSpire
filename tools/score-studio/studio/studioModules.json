@@ -227,7 +227,38 @@
       "id": "chromeHost",
       "path": "./features/chromeHost.js",
       "enabled": true,
-      "$note": "Puts the chrome features (a status bar) in the page while they are on. Follows the registry."
+      "$note": "Puts the chrome features (a status bar) in the page while they are on. Follows the registry.",
+      "wiredByBoot": true
+    },
+    {
+      "id": "statusBar",
+      "path": "./status/statusBar.js",
+      "enabled": true,
+      "$note": "The status bar's element: items from its feature entry, each refreshed by its own events."
+    },
+    {
+      "id": "zoomStatus",
+      "path": "./status/zoomStatus.js",
+      "enabled": true,
+      "$note": "Status item: the gallery zoom percent."
+    },
+    {
+      "id": "problemsStatus",
+      "path": "./status/problemsStatus.js",
+      "enabled": true,
+      "$note": "Status item: how many card and deck-rule problems Studio flags."
+    },
+    {
+      "id": "layoutStatus",
+      "path": "./status/layoutStatus.js",
+      "enabled": true,
+      "$note": "Status item: the dock layout's name."
+    },
+    {
+      "id": "draftStatus",
+      "path": "./status/draftStatus.js",
+      "enabled": true,
+      "$note": "Status item: the draft status words."
     },
     {
       "id": "historyPane",
@@ -240,13 +271,6 @@
       "path": "./git/gitPane.js",
       "enabled": true,
       "$note": "The Git pane: branches, switch and fetch over the local server's git routes. Registers the factory the git feature names."
-    },
-    {
-      "id": "statusWiring",
-      "path": "./status/statusWiring.js",
-      "enabled": true,
-      "wiredByBoot": true,
-      "$note": "Starts the status bar: registers its providers and factory and keeps it in the page while its feature is on."
     },
     {
       "id": "studioModuleRegistry",

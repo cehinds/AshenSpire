@@ -1,5 +1,5 @@
 // Features that live in the window's chrome, like the status bar: put in the page when the
-// feature is on, taken out when it is off, built by a factory the feature names.
+// feature is on (and the dock, if it needs the dock), taken out and disposed when it is not.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { withKitDom } from './helpers/dom.mjs';
@@ -7,8 +7,8 @@ import { ResolveFeatures } from '../tools/score-studio/studio/features/features.
 import {
   ChromeFeatures,
   ChromeHost,
-  RegisterChromeFactory,
 } from '../tools/score-studio/studio/features/chromeHost.js';
+import { RegisterStudioModule } from '../tools/score-studio/studio/studioModuleRegistry.js';
 import {
   InitFeatures,
   OnFeaturesChanged,
@@ -22,7 +22,8 @@ const BAR = {
   id: 'testBar',
   titleKey: 'dock.panes.cards',
   hosts: ['chrome'],
-  content: { chromeFactory: 'testBar' },
+  module: 'testBar',
+  content: {},
 };
 
 test('chrome features are the ones with a chrome host, in order', () =>
@@ -37,83 +38,102 @@ test('chrome features are the ones with a chrome host, in order', () =>
   assert.deepEqual(ChromeFeatures(resolved).map((entry) => entry.id), ['b', 'c']);
 });
 
-function makeHost(dom, getFeatures)
+function makeHost(dom, getFeatures, isDockOn = () => true)
 {
   const parent = dom.document.createElement('div');
   dom.document.body.append(parent);
-  let built = 0;
-  RegisterChromeFactory('testBar', () =>
-  {
-    built += 1;
-    return dom.document.createElement('footer');
+  const counts = { built: 0, disposed: 0 };
+  RegisterStudioModule('testBar', {
+    Create: () =>
+    {
+      counts.built += 1;
+      const element = dom.document.createElement('footer');
+      element.Dispose = () =>
+      {
+        counts.disposed += 1;
+      };
+      return element;
+    },
   });
-  const host = new ChromeHost({
-    parent,
-    getFeatures,
-  });
-  return {
-    host,
-    parent,
-    built: () => built,
-  };
+  const host = new ChromeHost({ parent, getFeatures, isDockOn });
+  return { host, parent, counts };
 }
 
 test('a chrome feature that is on is put in the page once, and left alone on the next sync', () =>
 {
   withKitDom((dom) =>
   {
-    const { host, parent, built } = makeHost(dom, () => [BAR]);
+    const { host, parent, counts } = makeHost(dom, () => [BAR]);
     host.Sync();
     host.Sync();
     assert.equal(parent.children.length, 1);
     assert.equal(parent.children[0].getAttribute('data-feature'), 'testBar');
-    assert.equal(built(), 1);
+    assert.equal(counts.built, 1);
   });
 });
 
-test('a chrome feature that goes off is taken out, and comes back as a new element', () =>
+test('a chrome feature that goes off is taken out and disposed, and comes back new', () =>
 {
   withKitDom((dom) =>
   {
     let features = [BAR];
-    const { host, parent, built } = makeHost(dom, () => features);
+    const { host, parent, counts } = makeHost(dom, () => features);
     host.Sync();
     features = [];
     host.Sync();
     assert.equal(parent.children.length, 0);
+    assert.equal(counts.disposed, 1);
     features = [BAR];
     host.Sync();
     assert.equal(parent.children.length, 1);
-    assert.equal(built(), 2);
+    assert.equal(counts.built, 2);
   });
 });
 
-test('a chrome feature with no factory is skipped, not thrown on', () =>
+test('a feature that requires the dock is in the page only while the dock is on', () =>
+{
+  withKitDom((dom) =>
+  {
+    let dockOn = false;
+    const { host, parent, counts } = makeHost(
+      dom,
+      () => [{ ...BAR, requiresDock: true }],
+      () => dockOn,
+    );
+    host.Sync();
+    assert.equal(parent.children.length, 0);
+    assert.equal(counts.built, 0);
+    dockOn = true;
+    host.Sync();
+    assert.equal(parent.children.length, 1);
+    dockOn = false;
+    host.Sync();
+    assert.equal(parent.children.length, 0);
+    assert.equal(counts.disposed, 1);
+  });
+});
+
+test('a chrome feature with no module is skipped, not thrown on', () =>
 {
   withKitDom((dom) =>
   {
     const parent = dom.document.createElement('div');
     const host = new ChromeHost({
       parent,
-      getFeatures: () => [{ id: 'orphan', hosts: ['chrome'], content: { chromeFactory: 'nope' } }],
+      getFeatures: () => [{ id: 'orphan', hosts: ['chrome'], module: 'nope' }],
+      isDockOn: () => true,
     });
     assert.doesNotThrow(() => host.Sync());
     assert.equal(parent.children.length, 0);
   });
 });
 
-test('the host follows the registry: switching the feature off and on, registering and removing', () =>
+test('the host follows the registry: switching off and on, registering and removing', () =>
 {
   withKitDom((dom) =>
   {
     InitFeatures({});
-    const parent = dom.document.createElement('div');
-    dom.document.body.append(parent);
-    RegisterChromeFactory('testBar', () => dom.document.createElement('footer'));
-    const host = new ChromeHost({
-      parent,
-      getFeatures: ResolvedFeatures,
-    });
+    const { host, parent } = makeHost(dom, ResolvedFeatures);
     const stop = OnFeaturesChanged(() => host.Sync());
     RegisterFeature(BAR);
     assert.equal(parent.children.length, 1);

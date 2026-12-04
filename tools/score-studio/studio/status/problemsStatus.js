@@ -4,10 +4,15 @@ import { state } from '../studioState.js';
 import { CardJsonProblem } from '../cardJsonDialog.js';
 import { DeckRuleBreaks } from '../../deckRules.js';
 
-export function Provide()
+function countProblems()
 {
     const cardProblems = state.cards.filter((card) => CardJsonProblem(card)).length;
     const deckProblems = (state.customDecks ?? [])
         .reduce((total, deck) => total + DeckRuleBreaks(deck, state.cards).length, 0);
     return String(cardProblems + deckProblems);
+}
+
+export function Create()
+{
+    return countProblems;
 }
