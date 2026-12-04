@@ -17,6 +17,11 @@
     "toastStack": ".toast-stack",
     "toastText": ":scope > span:first-child"
   },
+  "parking": {
+    "$note": "The hidden spot that holds a hosted element while its pane is drawn again, so a game frame is moved, never detached (a detached frame reloads).",
+    "id": "hosted-parking",
+    "moveMethod": "moveBefore"
+  },
   "events": {
     "$note": "Document events the hosted panes listen to.",
     "click": "click"

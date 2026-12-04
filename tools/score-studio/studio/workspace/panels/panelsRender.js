@@ -55,6 +55,7 @@ function drawnSignature()
 
 function paintFull(frame)
 {
+    RunPanelsHook(PanelsHooks.beforeDraw, frame);
     RenderZones();
     const body = document.getElementById(render.ids.body);
     frame.style.setProperty(render.cssVars.bodyTop, `${body.offsetTop}${render.pixelUnit}`);
@@ -113,6 +114,10 @@ export function RedrawNode(id)
 {
     const frame = frameElement();
     const drawn = frame && drawnNodeOf(frame, id);
+    if (drawn)
+    {
+        RunPanelsHook(PanelsHooks.beforeDraw, drawn);
+    }
     const fresh = drawn && RenderNode(id);
     if (!fresh)
     {
