@@ -1570,6 +1570,12 @@
       "$note": "The Promote… modal: deployed lists as foldable rows with checkboxes; resolves the checked ids. Listens only inside the dialog."
     },
     {
+      "id": "deployPromoteFlow",
+      "path": "./deployPromoteFlow.js",
+      "enabled": true,
+      "$note": "Redeploys the confirmed lists, then promotes them, so the repo gets what the modal showed. No DOM."
+    },
+    {
       "id": "deployPaneActions",
       "path": "./deployPaneActions.js",
       "enabled": true,
