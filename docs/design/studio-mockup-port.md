@@ -237,3 +237,19 @@ pages publish set and the docs.
 - **Desktop app and pages site:** command ids stay; the new `css/` folder and page join the
   publish set.
 - **Network:** nothing may call `loadMonaco`.
+
+## 8. Developer loop (every coder)
+
+- **While working:** `npm run ws:test` runs the focused workspace tests (about 5 s). Add your own
+  test files as arguments.
+- **Before reporting:** `npm run ws:check -- --areas <areas>` refreshes the literal counts, runs the
+  focused tests, starts its own server on a free port, runs the mockup comparison (data-driven parts
+  such as the status pill and branch name are masked) and writes a 1280x800 screenshot to
+  `qa-sandbox-out/ws-check/`. About 30 s. It must print `ws:check OK`.
+- **No registration by hand:** workspace modules need no `studioModules.json` row; they load through
+  `workspaceBoot.js` imports, and a test fails if a file is unreachable. `ws:check` (or
+  `npm run ws:register`) refreshes the literal allowlist.
+- **Merging (integrator):** `npm run ws:merge -- --push <target> <worker branch>…` merges each
+  branch, settles registry conflicts, refreshes the counts, runs the full Studio tests and pushes.
+- Settings (tests, Chrome and Playwright locations, server, pages) live in
+  `tools/workspace-dev/workspaceDev.json`.
