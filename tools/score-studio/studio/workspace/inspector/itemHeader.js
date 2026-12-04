@@ -16,7 +16,12 @@ import { ItemEdits } from './itemFieldEdits.js';
 import { ItemHeader } from './itemViewModel.js';
 import { InspectedItem } from './inspectorState.js';
 import { RedrawInspector } from './inspectorRedraw.js';
-import { PickField, ToastWithUndo, ValueButton } from './inspectorUi.js';
+import {
+    CpChip,
+    PickField,
+    ToastWithUndo,
+    ValueButton,
+} from './inspectorUi.js';
 
 const { classes, tags, attributes, glyphs, menu, item } = inspector;
 const ITEM_TEXT = 'workspaceInspector.item';
@@ -108,7 +113,7 @@ function identityOf(entry)
     {
         identity.append(El(tags.span, classes.dSep, glyphs.separator), typeButton(view.typeRow));
     }
-    const cp = El(tags.span, classes.cp, headerWords('cp', { cp: view.cp, rank: view.rankName }));
+    const cp = CpChip(headerWords('cp', { cp: view.cp, rank: view.rankName }));
     cp.title = headerWords('cpTip');
     identity.append(cp);
     return identity;
