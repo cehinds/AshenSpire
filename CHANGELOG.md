@@ -32,10 +32,13 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-04
+
+- **Deploy & Lists keeps deck copy counts right** ([#3243](https://github.com/cehinds/AshenSpire/pull/3243), `0.7.5.452`). Removing a card from a deck drops its copy count, so adding it back deploys one copy, not the old number.
+
 ## 2026-12-02
 
-- **Deploy & Lists keeps deck copy counts right** ([#3243](https://github.com/cehinds/AshenSpire/pull/3243), `0.7.5.450`). Removing a card from a deck drops its copy count, so adding it back deploys one copy, not the old number.
-- **Score Studio adds deployable decks and loadouts with a local test build** ([#3242](https://github.com/cehinds/AshenSpire/pull/3242), `0.7.5.450`). Decks hold cards and loadouts hold gear; Deploy & Play tries them in a local build and Reset restores stock. A one-row gallery toolbar, tile menus, drag and drop and a dockable Deploy & Lists pane come with it.
+- **Score Studio adds deployable decks and loadouts with a local test build** ([#3242](https://github.com/cehinds/AshenSpire/pull/3242), `0.7.5.452`). Decks hold cards and loadouts hold gear; Deploy & Play tries them in a local build and Reset restores stock. A one-row gallery toolbar, tile menus, drag and drop and a dockable Deploy & Lists pane come with it.
 - **Score Studio adds project and deck menu extras** ([#3239](https://github.com/cehinds/AshenSpire/pull/3239), `0.7.5.450`). File gains Open recent, Rename, Delete, Revert and Changes vs game for projects; Deck gains Rename, Delete, Import, Export, Deck stats and Test deck.
 - **Score Studio adds right-click and touch context menus on fields and tiles** ([#3231](https://github.com/cehinds/AshenSpire/pull/3231), `0.7.5.448`). Right-click or long-press fields to edit weights, view option lists, reset defaults, or jump to rules; gallery tiles gain hover actions and a context menu.
 - **Fix feature-preview, Score Studio, and Reaver deck checks** ([#3237](https://github.com/cehinds/AshenSpire/pull/3237), `0.7.5.446`). Updated Reaver deck and pool test assumptions, synced Score Studio window menu and export tree lists, and indexed new Studio tools.
