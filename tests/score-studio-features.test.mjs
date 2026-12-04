@@ -54,8 +54,7 @@ const OLD_PANE_ENTRIES = {
     "titleKey": "dock.panes.properties",
     "mount": "#studio-customization-pane",
     "home": "right",
-    "role": "customization",
-    "ownHeader": true
+    "role": "customization"
   },
   "deploy": {
     "family": "tool",

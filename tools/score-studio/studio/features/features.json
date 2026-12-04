@@ -140,7 +140,6 @@
       "family": "inspector",
       "role": "customization",
       "home": "right",
-      "ownHeader": true,
       "core": true,
       "settingsTitleKey": "advancedSettings.features.propertiesPane"
     },

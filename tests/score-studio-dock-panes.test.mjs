@@ -65,8 +65,8 @@ test('title bar buttons follow the family flags; documents have no title bar', (
       .map((b) => b.getAttribute('data-action'));
     assert.deepEqual(toolActions, ['pin', 'fold', 'close']);
     const inspector = CreatePane(resolve('properties'), { text: echo });
-    assert.equal(inspector.Head, null, 'the content has its own header');
-    const inspectorActions = inspector.Buttons.querySelectorAll('button')
+    assert.ok(inspector.Head, 'the Properties pane shows the node head');
+    const inspectorActions = inspector.Head.querySelectorAll('button')
       .map((b) => b.getAttribute('data-action'));
     assert.deepEqual(inspectorActions, ['pin', 'fold']);
     assert.equal(inspector.Title, 'dock.panes.properties');
@@ -526,20 +526,18 @@ test('the Deploy pane mounts in its dock pane, goes to the kit on a teardown and
   });
 });
 
-test('a pane with its own header gets a slim strip with its buttons, and no title bar', () =>
+test('the Properties pane shows the mockup head with its buttons, and no tab strip for one pane', () =>
 {
   withKitDom((dom) =>
   {
     const { renderer, panes } = buildWorkspace(dom, LEGACY);
     const right = zoneOf(renderer, 'right');
     const strip = right.querySelector('.dockws-tabs');
-    assert.equal(strip.classList.contains('dockws-hidden'), false);
-    const tabs = strip.querySelectorAll('.dockws-tab').map((tab) => tab.getAttribute('data-pane'));
-    assert.deepEqual(tabs, ['properties']);
-    assert.equal(right.querySelector('.dockws-pane-head'), null);
-    assert.equal(panes.get('properties').Buttons.parentNode, strip);
-    const leftHead = zoneOf(renderer, 'left').querySelector('.dockws-pane-head');
-    assert.ok(leftHead, 'other tools keep theirs');
+    assert.equal(strip.classList.contains('dockws-hidden'), true, 'one pane: no doc tabs');
+    const head = right.querySelector('.dockws-pane-head');
+    assert.ok(head, 'the head shows');
+    assert.equal(panes.get('properties').Buttons.parentNode, head, 'pin and menu sit in the head');
+    assert.equal(panes.get('properties').Title, 'dock.panes.properties');
   });
 });
 
