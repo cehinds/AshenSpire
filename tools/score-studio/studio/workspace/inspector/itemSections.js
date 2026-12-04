@@ -28,6 +28,7 @@ import {
     ValueButton,
 } from './inspectorUi.js';
 import { DecorateItemLabel } from './sectionChrome.js';
+import { ItemSectionTitle } from './itemTitles.js';
 import { ToolButton } from './toolButton.js';
 
 const { item, ids, classes, tags, glyphs, selectors } = inspector;
@@ -76,7 +77,7 @@ function retitle(label, sectionId)
     const title = label.querySelector(selectors.labelTitle);
     if (title)
     {
-        title.textContent = itemWords(`sections.${item.sectionTitles[sectionId]}`);
+        title.textContent = ItemSectionTitle(sectionId);
     }
 }
 
@@ -100,7 +101,6 @@ function autoNameButton(entry)
 
 function fillBasics(rows, label, entry)
 {
-    retitle(label, ids.basics);
     DecorateItemLabel(label, ids.basics, [autoNameButton(entry)]);
     ItemBasicsRows(entry).forEach((row) => rows.append(rowNode(row)));
 }
@@ -203,7 +203,6 @@ function baseLine(entry, rows)
 
 function fillTraits(rows, label, entry)
 {
-    retitle(label, ids.effects);
     const isRelic = entry.kind === item.kinds.relic;
     DecorateItemLabel(
         label,
@@ -227,14 +226,12 @@ function fillTraits(rows, label, entry)
 
 function fillOverride(rows, label, entry)
 {
-    retitle(label, ids.tags);
     DecorateItemLabel(label, ids.tags);
     ItemOverrideRows(entry).forEach((row) => rows.append(rowNode(row)));
 }
 
 function fillParts(rows, label, entry)
 {
-    retitle(label, ids.text);
     DecorateItemLabel(label, ids.text);
     const parts = ItemPartRows(entry);
     parts.forEach((row) => rows.append(rowNode(row)));
@@ -262,6 +259,7 @@ export function FillItemSection(sectionId, rows, label, entry)
     {
         return;
     }
+    retitle(label, sectionId);
     if (!entry)
     {
         rows.append(EmptyLine(itemWords('noItem')));
