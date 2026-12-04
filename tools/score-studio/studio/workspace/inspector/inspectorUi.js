@@ -7,6 +7,7 @@ import { DomEvent } from '../../kit/dom.js';
 import { UndoLast } from '../../history.js';
 import { ApplyFieldValue } from './cardFieldEdits.js';
 import { El } from '../kit/el.js';
+import { MakeActivatable } from '../kit/activatable.js';
 import { MakeComponent } from '../kit/components.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -49,6 +50,7 @@ export function AddLink(text, title, open)
     const add = El(tags.span, classes.addLink, text);
     add.dataset[attributes.menu] = attributes.menuValue;
     add.title = title;
+    MakeActivatable(add, title);
     add.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();

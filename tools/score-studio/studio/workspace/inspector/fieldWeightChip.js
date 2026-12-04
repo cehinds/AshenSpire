@@ -5,6 +5,7 @@ import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { FieldWeightPopover } from '../../fieldWeightPopover.js';
 import { ShownWeightEntry } from '../../fieldWeightEdit.js';
+import { MakeActivatable } from '../kit/activatable.js';
 import { El } from '../kit/el.js';
 import { WeightChipText } from './cardViewModel.js';
 
@@ -12,6 +13,7 @@ const { classes, tags } = inspector;
 const WEIGHT_TIP_TEXT = 'workspaceInspector.basics.weightTip';
 const popover = new FieldWeightPopover();
 
+// Listens in the bubble phase: the popover's own change handler stages the edit first.
 function refreshWhileOpen(chip, weightKey)
 {
     const refresh = () =>
@@ -23,10 +25,10 @@ function refreshWhileOpen(chip, weightKey)
         }
         if (!popover.IsOpen || !chip.isConnected)
         {
-            document.removeEventListener(DomEvent.Change, refresh, true);
+            document.removeEventListener(DomEvent.Change, refresh);
         }
     };
-    document.addEventListener(DomEvent.Change, refresh, true);
+    document.addEventListener(DomEvent.Change, refresh);
 }
 
 /** The chip for one Card basics row: row.weight is { key, text }. */
@@ -37,6 +39,7 @@ export function FieldWeightChip(row)
         field: row.label,
         weight: row.weight.text,
     });
+    MakeActivatable(chip, chip.title);
     chip.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();

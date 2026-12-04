@@ -4,6 +4,7 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
+import { MakeActivatable } from '../kit/activatable.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -73,6 +74,7 @@ function weightSpan(chip)
         return weight;
     }
     weight.title = tagsWords('weightTip', { weight: chip.weightText });
+    MakeActivatable(weight, weight.title);
     weight.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();

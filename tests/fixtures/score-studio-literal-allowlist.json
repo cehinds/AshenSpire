@@ -1116,6 +1116,9 @@
     "tools/score-studio/studio/workspace/keys/workspaceKeys.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/kit/activatable.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/kit/components.js": {
       "max": 4
     },

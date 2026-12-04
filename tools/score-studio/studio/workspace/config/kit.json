@@ -209,6 +209,13 @@
       "clearTip": "workspaceKit.filter.clearTip"
     }
   },
+  "activatable": {
+    "$note": "A plain element made to act like a button (kit/activatable.js): Tab reaches it and Enter or Space clicks it.",
+    "tabIndex": 0,
+    "role": "button",
+    "roleAttribute": "role",
+    "labelAttribute": "aria-label"
+  },
   "picker": {
     "$note": "The value dropdown: its classes, the current-value mark, and the data keys on its rows.",
     "checkGlyph": "✓",

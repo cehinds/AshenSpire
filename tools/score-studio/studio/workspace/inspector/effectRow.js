@@ -5,6 +5,7 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
+import { MakeActivatable } from '../kit/activatable.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { WarningChip } from './warningChip.js';
@@ -255,7 +256,7 @@ function openKeyOf(card, row)
 export function EffectRowNode(card, row)
 {
     const picker = pickerOf(card, row);
-    const line = summaryLine(card, row, picker);
+    const line = MakeActivatable(summaryLine(card, row, picker));
     const key = openKeyOf(card, row);
     const isOpen = OpenEffectKey() === key;
     line.classList.toggle(classes.open, isOpen);
