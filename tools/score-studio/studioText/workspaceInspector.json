@@ -308,6 +308,13 @@
       "none": "None",
       "copies": "{count}",
       "changed": "{name}: {value} copies.",
+      "changedOne": "{name}: 1 copy.",
+      "confirm": {
+        "$note": "Asked before a starter copies change writes the starter deck file; {deck} is the starter deck, {file} the file.",
+        "title": "Change the {deck} starter deck?",
+        "text": "This writes {file} in the repo at once. The toast's Undo writes the old number back.",
+        "confirm": "Save to file"
+      },
       "poolEntry": "{pool} {key}",
       "deckCopies": "{name} ×{count}"
     },

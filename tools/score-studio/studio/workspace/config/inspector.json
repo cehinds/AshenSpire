@@ -382,6 +382,15 @@
     "countMax": 20,
     "costMax": 10,
     "copiesMax": 10,
+    "starter": {
+      "$note": "A starter copies row's studio words (under workspaceInspector.studio): its toast for one copy, and the title, text and button of the modal asked before it writes the starter deck file.",
+      "changedOne": "appearances.changedOne",
+      "confirm": {
+        "title": "appearances.confirm.title",
+        "text": "appearances.confirm.text",
+        "confirm": "appearances.confirm.confirm"
+      }
+    },
     "valueFields": ["amount", "stacks"],
     "costPools": ["sp", "mp"],
     "targetRow": {

@@ -4,12 +4,11 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
-import { WorkspaceToast } from '../kit/toast.js';
 import { BindSections } from '../panels/panelsSections.js';
 import { ArtContent, BindArtReorder } from './artSection.js';
 import { ChoiceRowNode } from './choiceRows.js';
-import { MutedLine, ToastWithUndo } from './inspectorUi.js';
-import { StudioEdits } from './studioEdits.js';
+import { MutedLine } from './inspectorUi.js';
+import { ApplyStudioChoice } from './studioApply.js';
 import {
     AppearanceRows,
     OverrideRows,
@@ -32,23 +31,6 @@ function studioWords(path, tokens)
     return StudioText(`${STUDIO_TEXT}.${path}`, tokens);
 }
 
-function labelOfChoice(row, value)
-{
-    return row.choices.find((choice) => choice.value === value)?.label ?? String(value);
-}
-
-function applyChoice(card, row, value)
-{
-    StudioEdits[row.action](card.id, ...row.args, value);
-    const words = studioWords(row.changed, { name: row.label, value: labelOfChoice(row, value) });
-    if (row.undoable === false)
-    {
-        WorkspaceToast(words, null);
-        return;
-    }
-    ToastWithUndo(words);
-}
-
 function rowNode(card, row)
 {
     return ChoiceRowNode(
@@ -58,7 +40,7 @@ function rowNode(card, row)
             labelWidth: studioSections.labelWidth,
         },
         {
-            apply: (picked, value) => applyChoice(card, picked, value),
+            apply: (picked, value) => ApplyStudioChoice(card, picked, value),
             placeholder: studioWords('upgrade.typeNumber'),
         },
     );

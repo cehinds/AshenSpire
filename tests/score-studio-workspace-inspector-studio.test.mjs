@@ -91,6 +91,26 @@ test('appearances: custom decks, a copies row per starter deck, pools', () =>
   assert.equal(rows.at(-1).choices, undefined);
 });
 
+test('a starter copies row asks before it writes the starter deck file', () =>
+{
+  const row = model.AppearanceRows(card, deps())[1];
+  assert.ok(row.confirm.tokens.deck.length > 0);
+  assert.match(row.confirm.tokens.file, /starterDeck\.json$/);
+  for (const key of [row.confirm.title, row.confirm.text, row.confirm.confirm, row.changedOne])
+  {
+    assert.ok(key.split('.').reduce((node, part) => node?.[part], words.studio), key);
+  }
+  assert.equal(row.choices.length, inspector.studioSections.copiesMax + 1);
+});
+
+test('typed upgrade numbers carry the range they are kept to', () =>
+{
+  const [value] = model.UpgradeRows(card, deps());
+  assert.deepEqual(value.range, { min: 0, max: inspector.studioSections.countMax });
+  const cost = model.UpgradeRows(card, deps()).find(row => row.id === 'cost:sp');
+  assert.deepEqual(cost.range, { min: 0, max: inspector.studioSections.costMax });
+});
+
 test('art layers read Shown or Hidden, and a locked layer says so', () =>
 {
   const [glow, background] = model.ArtRows(card, deps());

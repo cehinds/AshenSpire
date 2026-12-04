@@ -65,6 +65,14 @@ function numberChoices(max)
     );
 }
 
+function rangeTo(max)
+{
+    return {
+        min: FIRST_NUMBER,
+        max,
+    };
+}
+
 function valueFieldOf(effect)
 {
     return studioSections.valueFields
@@ -128,6 +136,7 @@ function upgradeEffectRow(effect, index)
         value: effect[field],
         choices: numberChoices(studioSections.countMax),
         allowNumber: true,
+        range: rangeTo(studioSections.countMax),
         action: 'upgradeValue',
         args: [index, field],
         changed: 'upgrade.changed',
@@ -151,6 +160,7 @@ function upgradeCostRow(def, pool, deps)
             ...numberChoices(studioSections.costMax),
         ],
         allowNumber: true,
+        range: rangeTo(studioSections.costMax),
         action: 'upgradeCost',
         args: [pool],
         changed: 'upgrade.changed',
@@ -224,7 +234,15 @@ function starterRow(entry)
         action: 'starterCopies',
         args: [entry.key],
         changed: 'appearances.changed',
+        changedOne: studioSections.starter.changedOne,
         undoable: false,
+        confirm: {
+            ...studioSections.starter.confirm,
+            tokens: {
+                deck: name,
+                file: appearancesConfig.files.starterDeck,
+            },
+        },
     };
 }
 

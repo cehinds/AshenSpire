@@ -92,10 +92,12 @@ export const StudioEdits = Object.freeze({
         cardId,
         (def) => SetUpgradeCost(def, pool, value),
     ),
-    starterCopies: (cardId, deckKey, value) =>
+    // Writes a repo file, so it resolves false when the save failed and the row went back.
+    starterCopies: async (cardId, deckKey, value) =>
     {
-        SetStarterCopies({ id: cardId }, deckKey, Number(value));
+        const saved = await SetStarterCopies({ id: cardId }, deckKey, Number(value));
         RedrawInspector();
+        return saved;
     },
     artShown: (cardId, layerId, shown) => WithCardSelected(
         cardId,
