@@ -1011,6 +1011,9 @@
     "tools/score-studio/studio/workspace/inspector/cardViewModel.js": {
       "max": 13
     },
+    "tools/score-studio/studio/workspace/inspector/choiceRows.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/inspector/dHeader.js": {
       "max": 15
     },
@@ -1018,7 +1021,7 @@
       "max": 9
     },
     "tools/score-studio/studio/workspace/inspector/effectRow.js": {
-      "max": 27
+      "max": 26
     },
     "tools/score-studio/studio/workspace/inspector/effectsSection.js": {
       "max": 8
@@ -1042,7 +1045,19 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/inspectorUi.js": {
-      "max": 3
+      "max": 4
+    },
+    "tools/score-studio/studio/workspace/inspector/itemFieldEdits.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/itemHeader.js": {
+      "max": 14
+    },
+    "tools/score-studio/studio/workspace/inspector/itemSections.js": {
+      "max": 17
+    },
+    "tools/score-studio/studio/workspace/inspector/itemViewModel.js": {
+      "max": 54
     },
     "tools/score-studio/studio/workspace/inspector/sectionChrome.js": {
       "max": 29
@@ -1051,7 +1066,7 @@
       "max": 2
     },
     "tools/score-studio/studio/workspace/inspector/studioSections.js": {
-      "max": 6
+      "max": 5
     },
     "tools/score-studio/studio/workspace/inspector/studioViewModel.js": {
       "max": 59

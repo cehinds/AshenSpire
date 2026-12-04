@@ -5,9 +5,9 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
-import { ValuePicker } from '../kit/valuePicker.js';
 import { BindSections } from '../panels/panelsSections.js';
-import { MutedLine, ToastWithUndo, ValueButton } from './inspectorUi.js';
+import { ChoiceRowNode } from './choiceRows.js';
+import { MutedLine, ToastWithUndo } from './inspectorUi.js';
 import { StudioEdits } from './studioEdits.js';
 import {
     AppearanceRows,
@@ -19,7 +19,6 @@ import {
 
 const { classes, tags, attributes, studioSections } = inspector;
 const STUDIO_TEXT = 'workspaceInspector.studio';
-const PIXELS = 'px';
 const RowBuilders = Object.freeze({
     upgrades: UpgradeRows,
     appearances: AppearanceRows,
@@ -50,43 +49,19 @@ function applyChoice(card, row, value)
     ToastWithUndo(words);
 }
 
-function pickValue(anchor, card, row)
+function rowNode(card, row)
 {
-    ValuePicker(
-        anchor,
-        row.choices,
-        row.value,
-        (value) => applyChoice(card, row, value),
+    return ChoiceRowNode(
+        row,
         {
-            allowNumber: Boolean(row.allowNumber),
+            columns: studioSections.columns,
+            labelWidth: studioSections.labelWidth,
+        },
+        {
+            apply: (picked, value) => applyChoice(card, picked, value),
             placeholder: studioWords('upgrade.typeNumber'),
         },
     );
-}
-
-function valueCell(card, row)
-{
-    const cell = El(tags.span, classes.fieldCell);
-    if (!row.choices)
-    {
-        cell.append(El(tags.span, classes.lineValue, row.text));
-        return cell;
-    }
-    const button = ValueButton(row.text, row.tip, (anchor) => pickValue(anchor, card, row));
-    button.disabled = Boolean(row.locked);
-    cell.append(button);
-    return cell;
-}
-
-function rowNode(card, row)
-{
-    const line = El(tags.div, classes.row);
-    line.style.setProperty(attributes.fieldCols, String(studioSections.columns));
-    line.style.setProperty(attributes.fieldLabel, `${studioSections.labelWidth}${PIXELS}`);
-    const key = El(tags.span, classes.key, row.label);
-    key.title = row.tip;
-    line.append(key, valueCell(card, row));
-    return line;
 }
 
 function labelNode(sectionId)

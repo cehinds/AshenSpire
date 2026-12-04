@@ -3,12 +3,11 @@
 // Name, count and target edit the card through Studio; the multiplier and points are Studio's
 // own score and show disabled, with the reason as their tip.
 import inspector from '../config/inspector.json' with { type: 'json' };
-import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
-import { ToastWithUndo, ValueButton } from './inspectorUi.js';
+import { LockedButton as lockedButton, ToastWithUndo, ValueButton } from './inspectorUi.js';
 import { MultiplierText, StatusChoices, TargetChoices } from './effectsViewModel.js';
 import { FeatureEdits } from './featureEdits.js';
 import { OpenEffectKey, ToggleOpenEffect } from './inspectorState.js';
@@ -20,11 +19,6 @@ const BUTTON_SELECTOR = 'button';
 function effectsWords(key, tokens)
 {
     return StudioText(`${EFFECTS_TEXT}.${key}`, tokens);
-}
-
-function disabledTip(tip)
-{
-    return `${tip} · ${StudioText(kit.textKeys.notWired)}`;
 }
 
 function countChoices(row)
@@ -115,13 +109,6 @@ function pickerOf(card, row)
             : null,
         target: targetPicker(card, row),
     };
-}
-
-function lockedButton(text, tip)
-{
-    const button = ValueButton(text, disabledTip(tip), () => undefined);
-    button.disabled = true;
-    return button;
 }
 
 function nameButton(row, picker)

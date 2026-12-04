@@ -15,6 +15,7 @@ import { state, StudioUi } from './studioState.js';
 import { EscapeHtml } from './studioCore.js';
 import { RenderItemCardPreview } from './itemsGallery.js';
 import { StudioText } from '../studioText.js';
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 
 const RELIC = 'relic';
 const WEAPON = 'weapon';
@@ -428,6 +429,12 @@ function renderItemScoreParts(score)
 
 export function RenderItemInspector()
 {
+    if (IsWorkspaceOn())
+    {
+        // The workspace draws the item from its own inspector; the hidden sheet is not kept.
+        StudioUi.workspaceInspectorUi?.refreshItem?.();
+        return;
+    }
     const entry = FindGalleryEntity(
         state,
         GalleryKind.Items,

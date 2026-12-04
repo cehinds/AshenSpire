@@ -102,9 +102,22 @@ export function SectionTools(card)
     return tools;
 }
 
-function moreItems(sectionId, card)
+function applyMenuItem(card)
 {
     const saveable = CardCanSave(card.id);
+    return {
+        icon: glyphs.apply,
+        label: sectionText('apply'),
+        tip: sectionText('applyTip'),
+        run: saveable
+            ? applyCard
+            : () => WorkspaceToast(sectionText('applyTip'), null),
+    };
+}
+
+// Only a card has a JSON file to apply to; an item's menu has no Apply.
+function moreItems(sectionId, card)
+{
     return [
         { head: titleOf(sectionId) },
         {
@@ -113,14 +126,9 @@ function moreItems(sectionId, card)
             tip: sectionText('undoTip'),
             run: UndoLast,
         },
-        {
-            icon: glyphs.apply,
-            label: sectionText('apply'),
-            tip: sectionText('applyTip'),
-            run: saveable
-                ? applyCard
-                : () => WorkspaceToast(sectionText('applyTip'), null),
-        },
+        ...(card
+            ? [applyMenuItem(card)]
+            : []),
         SEPARATOR_ENTRY,
         ...DockMenuItems(sectionId),
     ];
@@ -192,6 +200,17 @@ function codeButton(sectionId)
     button.disabled = true;
     button.title = `${name} · ${StudioText(kit.textKeys.notWired)}`;
     return button;
+}
+
+/** An item section's label chrome: the free space, the leading nodes, then ⋮ (Undo and dock). */
+export function DecorateItemLabel(label, sectionId, leading = [])
+{
+    AppendToLabel(
+        label,
+        El(tags.span, classes.grow),
+        ...leading,
+        moreButton(sectionId, null),
+    );
 }
 
 /**
