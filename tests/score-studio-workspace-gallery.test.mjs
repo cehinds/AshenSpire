@@ -151,3 +151,19 @@ test('the section order, the kinds and the New tiles agree', () =>
     assert.deepEqual([...gallery.kindOrder].sort(), newTileKinds.sort());
     assert.deepEqual(gallery.faceKinds.filter(kind => !gallery.kindOrder.includes(kind)), []);
 });
+
+test('a card row carries the rank, whether it moved and its decks for the More filters', () =>
+{
+  const RANK = 'B';
+  const BASELINE = 'C';
+  const source = fixtureSource({
+    cardRank: () => RANK,
+    baselineRankOf: () => BASELINE,
+    deckIdsOf: cardId => (cardId === 'bolt' ? ['deck-a'] : []),
+  });
+  const bolt = EntriesOfKind(BuildGalleryEntries(source), 'card')
+    .find(entry => entry.id === 'bolt');
+  assert.equal(bolt.rank, RANK);
+  assert.equal(bolt.shifted, true);
+  assert.deepEqual(bolt.deckIds, ['deck-a']);
+});

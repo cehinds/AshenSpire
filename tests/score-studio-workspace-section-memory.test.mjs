@@ -111,14 +111,16 @@ test('a change with no recorded edit is the starting state, not an edit', () =>
   assert.equal(JSON.parse(memory.StepBack(tracked)).rarity, 'rare');
 });
 
-test('Card basics memory keeps school fields and the card target read from the page', async () =>
+test('Card basics memory keeps school fields and the derived target and HP cost', async () =>
 {
-  const { SliceOf, SetSectionTargetReader } = await import(
+  const { SliceOf, SetSectionDerivedReader } = await import(
     '../tools/score-studio/studio/workspace/inspector/sectionMemory.js'
   );
   const BASICS = 'E2';
   const TARGET = 'enemy';
-  SetSectionTargetReader(() => TARGET);
+  const HP_COST = 2;
+  SetSectionDerivedReader('target', () => TARGET);
+  SetSectionDerivedReader('hpCost', () => HP_COST);
   const card = {
     id: 'target-card',
     damageSchool: 'fire',
@@ -131,8 +133,10 @@ test('Card basics memory keeps school fields and the card target read from the p
     ],
   };
   const slice = JSON.parse(SliceOf(BASICS, card));
-  SetSectionTargetReader(null);
+  SetSectionDerivedReader('target', null);
+  SetSectionDerivedReader('hpCost', null);
   assert.equal(slice.damageSchool, 'fire');
   assert.equal(slice.magicShare, 0.5);
   assert.equal(slice['@target'], TARGET);
+  assert.equal(slice['@hpCost'], HP_COST);
 });

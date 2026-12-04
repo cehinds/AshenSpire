@@ -23,6 +23,11 @@ export function StudioEntrySource()
         galleryOrder: state.galleryOrder,
         classNameOf: GalleryClassName,
         cardPower: card => ScoreCardEntry(card).cp,
+        cardRank: card => ScoreCardEntry(card).rank,
+        baselineRankOf: cardId => state.baselineRanks?.[cardId],
+        deckIdsOf: cardId => (state.customDecks || [])
+            .filter(deck => (deck.cardIds || []).includes(cardId))
+            .map(deck => deck.id),
         itemPower: item => scoreItemEntry(
             item,
             state.scoring,

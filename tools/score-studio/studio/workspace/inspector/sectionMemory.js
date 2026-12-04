@@ -4,7 +4,7 @@ import tools from '../config/sectionTools.json' with { type: 'json' };
 
 const { memory: memoryConfig } = tools;
 const memories = new Map();
-let readTarget = null;
+const derivedReaders = new Map();
 const NO_ENTRIES = 0;
 const LAST_ENTRY = -1;
 
@@ -13,10 +13,15 @@ function memoryKey(sectionId, cardId)
     return `${sectionId}|${cardId}`;
 }
 
-/** How a card's one target is read (Studio's GetCardTarget); the page sets it, tests may not. */
-export function SetSectionTargetReader(reader)
+/** How a derived value (config memory.derived) is read from a card; the page sets these. */
+export function SetSectionDerivedReader(name, reader)
 {
-    readTarget = reader;
+    if (reader)
+    {
+        derivedReaders.set(name, reader);
+        return;
+    }
+    derivedReaders.delete(name);
 }
 
 /** The card keys the section edits, as JSON text (a key the card lacks is left out). */
@@ -30,9 +35,13 @@ export function SliceOf(sectionId, def)
             slice[key] = def[key];
         }
     }
-    if (memoryConfig.targetSections[sectionId] && def && readTarget)
+    for (const name of memoryConfig.derived[sectionId] ?? [])
     {
-        slice[memoryConfig.targetSliceKey] = readTarget(def);
+        const read = derivedReaders.get(name);
+        if (def && read)
+        {
+            slice[`${memoryConfig.derivedPrefix}${name}`] = read(def);
+        }
     }
     return JSON.stringify(slice);
 }

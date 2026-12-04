@@ -3,11 +3,12 @@
 import tools from '../config/sectionTools.json' with { type: 'json' };
 import { MutateSelectedCard } from '../../cardEdit.js';
 import { GetCardTarget, SetCardTarget } from '../../cardModel.js';
-import { SetSectionTargetReader } from './sectionMemory.js';
+import { HpCostOp, SetHpCost } from '../../cardInspectorEdits.js';
+import { SetSectionDerivedReader } from './sectionMemory.js';
 import { WithCardSelected } from './cardFieldEdits.js';
 
 const { memory } = tools;
-SetSectionTargetReader(GetCardTarget);
+const NO_HP_COST = 0;
 const KEEP_NAMES = {
     autoName: false,
     autoText: false,
@@ -20,6 +21,38 @@ function restoreTarget(def, target)
     const restoredTags = def.tags;
     SetCardTarget(def, target);
     def.tags = restoredTags;
+}
+
+function hpCostOf(def)
+{
+    const hpEffect = (def.effects || []).find((effect) => effect.op === HpCostOp);
+    return hpEffect?.amount ?? NO_HP_COST;
+}
+
+// Each derived value's reader (for the memory) and writer (for Undo), by its config name.
+const DERIVED = Object.freeze({
+    target: {
+        read: GetCardTarget,
+        write: restoreTarget,
+    },
+    hpCost: {
+        read: hpCostOf,
+        write: SetHpCost,
+    },
+});
+
+Object.entries(DERIVED).forEach(([name, field]) => SetSectionDerivedReader(name, field.read));
+
+function restoreDerived(sectionId, def, data)
+{
+    for (const name of memory.derived[sectionId] ?? [])
+    {
+        const key = `${memory.derivedPrefix}${name}`;
+        if (key in data)
+        {
+            DERIVED[name].write(def, data[key]);
+        }
+    }
 }
 
 function restoreKeys(sectionId, data)
@@ -35,11 +68,7 @@ function restoreKeys(sectionId, data)
             }
             delete def[key];
         }
-        const savedTarget = data[memory.targetSliceKey];
-        if (memory.targetSections[sectionId] && savedTarget)
-        {
-            restoreTarget(def, savedTarget);
-        }
+        restoreDerived(sectionId, def, data);
     };
 }
 

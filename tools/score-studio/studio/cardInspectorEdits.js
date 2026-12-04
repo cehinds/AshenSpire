@@ -39,6 +39,8 @@ const INSPECTOR_WIDTH_PROPERTY = '--inspector-width';
 const PREVIEW_WIDTH_PROPERTY = '--inspector-card-width';
 const PIXEL_UNIT = 'px';
 const HP_COST_OP = 'loseHp';
+/** The effect op an HP cost is written as, for code that reads it back. */
+export const HpCostOp = HP_COST_OP;
 const SELF_TARGET = 'self';
 const AUTO_NAME_OFF_TEXT = 'cardsTab.inspectorEdits.autoNameOff';
 

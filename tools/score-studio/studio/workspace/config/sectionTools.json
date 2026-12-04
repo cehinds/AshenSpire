@@ -9,11 +9,11 @@
       "E4": ["tags", "keywords"],
       "E5": ["textTemplate"]
     },
-    "targetSections": {
-      "$note": "Sections whose Target field rewrites every targeted effect's target. They keep the card's one target and put it back on those effects, so other effect edits stay.",
-      "E2": true
+    "derived": {
+      "$note": "Values a section's fields set inside the card's effects (Target rewrites every targeted effect, HP cost sets the loseHp effect). Each is kept as one value and put back through the field's own setter, so other effect edits stay.",
+      "E2": ["target", "hpCost"]
     },
-    "targetSliceKey": "@target"
+    "derivedPrefix": "@"
   },
   "flash": {
     "$note": "After Apply or Undo the button says what it did for holdMs, fades for fadeMs, then the tools hide again when there is nothing left to apply or undo.",

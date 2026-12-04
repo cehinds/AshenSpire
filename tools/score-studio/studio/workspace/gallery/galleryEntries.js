@@ -29,10 +29,26 @@ function namesOf(ids, records, idOf)
     return ids.map(id => byId.get(id) || id);
 }
 
+// What Row B's More filters narrow by: the rank, whether it moved, and the decks holding it.
+function cardFilterFacts(source, def)
+{
+    const rank = source.cardRank?.(def);
+    if (rank === undefined)
+    {
+        return {};
+    }
+    return {
+        rank: String(rank),
+        shifted: rank !== source.baselineRankOf?.(def.id),
+        deckIds: source.deckIdsOf?.(def.id) ?? [],
+    };
+}
+
 function cardEntry(source, def)
 {
     const cp = source.cardPower(def);
     return {
+        ...cardFilterFacts(source, def),
         kind: kinds.card,
         id: def.id,
         name: def.name,
