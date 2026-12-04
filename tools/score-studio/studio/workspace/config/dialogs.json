@@ -37,6 +37,17 @@
         }
       },
       {
+        "$note": "The list chooser (Add to a deck or loadout): tall enough for its open list, which must not be clipped.",
+        "selector": ".pane-deck-dialog",
+        "style": {
+          "width": "min(480px, 94%)",
+          "minHeight": "min(480px, 94%)",
+          "overflow": "visible",
+          "display": "flex",
+          "flexDirection": "column"
+        }
+      },
+      {
         "selector": ".studio-modal-wide, .subclass-catalog-modal, .card-filters-modal, .item-filters-modal, .generate-cards-modal, .content-modal, .desktop-panel",
         "style": {
           "width": "min(820px, 94%)"
@@ -51,6 +62,15 @@
         "selector": ".modal-actions, .publish-dialog-actions",
         "add": ["modal-buttons"],
         "remove": []
+      },
+      {
+        "$note": "The list chooser's buttons sit at the foot of its taller panel.",
+        "selector": ".pane-deck-dialog .modal-actions",
+        "add": [],
+        "remove": [],
+        "style": {
+          "marginTop": "auto"
+        }
       },
       {
         "selector": ".s-btn",

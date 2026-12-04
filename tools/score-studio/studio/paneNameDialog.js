@@ -7,7 +7,9 @@ import { FormatTooltipParts } from './kit/hoverTooltip.js';
 import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
 
 const dialogConfig = paneTable.nameDialog;
-const DeckTextKey = paneTable.deckDialogText.picker;
+const DefaultTextKeys = paneTable.deckDialogText.picker;
+// The picker words in use; a caller can swap some (loadouts say items, not cards) while it shows.
+const wordKeys = { current: DefaultTextKeys };
 const SINGLE_DECK = 1;
 
 function renderElement(
@@ -111,8 +113,8 @@ function formatCardCount(count)
 {
     const total = Number(count) || 0;
     return total === 1
-        ? StudioText(DeckTextKey.cardOne)
-        : StudioText(DeckTextKey.cardMany, { count: total });
+        ? StudioText(wordKeys.current.cardOne)
+        : StudioText(wordKeys.current.cardMany, { count: total });
 }
 
 function formatDate(value)
@@ -143,7 +145,7 @@ function formatClass(deck)
     }
     const initial = deck.assignedClassId.charAt(0).toUpperCase();
     const name = initial + deck.assignedClassId.slice(1);
-    return StudioText(DeckTextKey.classLabel, { name });
+    return StudioText(wordKeys.current.classLabel, { name });
 }
 
 const DeckDetailFormatters = Object.freeze({
@@ -151,16 +153,16 @@ const DeckDetailFormatters = Object.freeze({
     cardCount: deck => formatCardCount(deck.cardCount),
     active: deck => (
         deck.isActive
-            ? StudioText(DeckTextKey.activeDeck)
+            ? StudioText(wordKeys.current.activeDeck)
             : ''
     ),
     kind: deck => (
         deck.readOnly
-            ? StudioText(DeckTextKey.builtIn)
-            : StudioText(DeckTextKey.custom)
+            ? StudioText(wordKeys.current.builtIn)
+            : StudioText(wordKeys.current.custom)
     ),
-    createdAt: deck => formatDated(DeckTextKey.created, deck.createdAt),
-    updatedAt: deck => formatDated(DeckTextKey.updated, deck.updatedAt),
+    createdAt: deck => formatDated(wordKeys.current.created, deck.createdAt),
+    updatedAt: deck => formatDated(wordKeys.current.updated, deck.updatedAt),
     hint: deck => deck.hint || '',
     notes: deck => deck.notes || '',
 });
@@ -173,7 +175,7 @@ function toDropdownItem(deck)
         label: deck.label,
         disabled: Boolean(deck.disabled),
         badge: deck.isActive
-            ? StudioText(DeckTextKey.activeBadge)
+            ? StudioText(wordKeys.current.activeBadge)
             : '',
         meta: formatCardCount(deck.cardCount),
         detailTitle: deck.label,
@@ -186,12 +188,12 @@ function deckDropdownTexts(texts)
     return {
         searchPlaceholder: texts.searchPlaceholder,
         emptyText: texts.emptyText,
-        selectAll: StudioText(DeckTextKey.selectAll),
-        formatRemove: name => StudioText(DeckTextKey.remove, { name }),
+        selectAll: StudioText(wordKeys.current.selectAll),
+        formatRemove: name => StudioText(wordKeys.current.remove, { name }),
         formatOverflow: count => (
             count === 1
-                ? StudioText(DeckTextKey.overflowOne)
-                : StudioText(DeckTextKey.overflowMany, { count })
+                ? StudioText(wordKeys.current.overflowOne)
+                : StudioText(wordKeys.current.overflowMany, { count })
         ),
     };
 }
@@ -217,7 +219,7 @@ function renderDeckConfirms(doc, texts)
         confirmButton.disabled = count === 0;
         confirmOpenButton.disabled = count === 0;
         confirmButton.textContent = count > SINGLE_DECK
-            ? StudioText(DeckTextKey.confirmMany, { count })
+            ? StudioText(wordKeys.current.confirmMany, { count })
             : texts.confirmText;
     };
     return {
@@ -314,11 +316,20 @@ export function AskName(doc, texts, initial)
     });
 }
 
-/** Asks for one or more decks in a modal; resolves { deckIds, openDeck }, or null. */
-export function AskDeck(doc, texts, decks)
+/**
+ * Asks for one or more decks in a modal; resolves { deckIds, openDeck }, or null. keyOverrides
+ * swaps some of the picker words (studioText keys) while the modal shows.
+ */
+export function AskDeck(
+    doc,
+    texts,
+    decks,
+    keyOverrides = {},
+)
 {
     return new Promise(resolve =>
     {
+        wordKeys.current = { ...DefaultTextKeys, ...keyOverrides };
         const dialog = renderElement(
             doc,
             dialogConfig.dialogTag,
@@ -346,6 +357,7 @@ export function AskDeck(doc, texts, decks)
         dialog.addEventListener(DomEvent.Close, () =>
         {
             const choice = readDeckChoice(dialog, picker);
+            wordKeys.current = DefaultTextKeys;
             dialog.remove();
             resolve(choice);
         });
