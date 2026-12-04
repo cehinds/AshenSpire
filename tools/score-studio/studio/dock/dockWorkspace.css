@@ -1,6 +1,6 @@
 /* The dock workspace: Visual Studio style zones, tab strips, splitters and edge strips.
    Everything is scoped to body.dock-workspace-on, so the old layout never sees these rules. */
-body.dock-workspace-on .dock-workspace {
+body.dock-workspace-on .dockws-root {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -9,9 +9,9 @@ body.dock-workspace-on .dock-workspace {
   width: 100%;
   background: var(--st-bg);
 }
-body.dock-workspace-on .dock-hidden { display: none !important; }
-body.dock-workspace-on .dock-parking { display: none; }
-body.dock-workspace-on .dock-upper {
+body.dock-workspace-on .dockws-hidden { display: none !important; }
+body.dock-workspace-on .dockws-parking { display: none; }
+body.dock-workspace-on .dockws-upper {
   flex: 1 1 0;
   display: flex;
   min-width: 0;
@@ -19,7 +19,7 @@ body.dock-workspace-on .dock-upper {
 }
 
 /* Zones: a stack of nodes, vertical at the sides and horizontal at the bottom. */
-body.dock-workspace-on .dock-zone {
+body.dock-workspace-on .dockws-zone {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -27,22 +27,22 @@ body.dock-workspace-on .dock-zone {
   overflow: hidden;
   background: var(--st-surface);
 }
-body.dock-workspace-on .dock-zone-center { flex: 1 1 0; }
-body.dock-workspace-on .dock-zone-left,
-body.dock-workspace-on .dock-zone-right { flex: 0 0 auto; }
-body.dock-workspace-on .dock-zone-bottom { flex: 0 0 auto; flex-direction: row; }
-body.dock-workspace-on .dock-zone.is-autohide { display: none; }
-body.dock-workspace-on .dock-zone > * { flex: 1 1 0; min-width: 0; min-height: 0; }
+body.dock-workspace-on .dockws-zone-center { flex: 1 1 0; }
+body.dock-workspace-on .dockws-zone-left,
+body.dock-workspace-on .dockws-zone-right { flex: 0 0 auto; }
+body.dock-workspace-on .dockws-zone-bottom { flex: 0 0 auto; flex-direction: row; }
+body.dock-workspace-on .dockws-zone.is-autohide { display: none; }
+body.dock-workspace-on .dockws-zone > * { flex: 1 1 0; min-width: 0; min-height: 0; }
 
 /* Tab groups: a dense strip over the active pane. */
-body.dock-workspace-on .dock-group {
+body.dock-workspace-on .dockws-group {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
   background: var(--st-surface);
 }
-body.dock-workspace-on .dock-tabs {
+body.dock-workspace-on .dockws-tabs {
   flex: 0 0 auto;
   display: flex;
   align-items: stretch;
@@ -52,7 +52,7 @@ body.dock-workspace-on .dock-tabs {
   border-bottom: 1px solid var(--st-border);
   scrollbar-width: none;
 }
-body.dock-workspace-on .dock-tab {
+body.dock-workspace-on .dockws-tab {
   flex: 0 0 auto;
   padding: 0 12px;
   border: 0;
@@ -63,13 +63,13 @@ body.dock-workspace-on .dock-tab {
   line-height: 22px;
   cursor: pointer;
 }
-body.dock-workspace-on .dock-tab:hover { color: var(--st-text); }
-body.dock-workspace-on .dock-tab.is-active {
+body.dock-workspace-on .dockws-tab:hover { color: var(--st-text); }
+body.dock-workspace-on .dockws-tab.is-active {
   color: var(--st-text);
   background: var(--st-surface);
   border-bottom-color: var(--st-accent);
 }
-body.dock-workspace-on .dock-group-body {
+body.dock-workspace-on .dockws-group-body {
   flex: 1 1 0;
   display: flex;
   flex-direction: column;
@@ -78,15 +78,15 @@ body.dock-workspace-on .dock-group-body {
 }
 
 /* Panes: only the active one of a group shows. */
-body.dock-workspace-on .dock-pane {
+body.dock-workspace-on .dockws-pane {
   display: none;
   flex: 1 1 0;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
 }
-body.dock-workspace-on .dock-pane.is-active { display: flex; }
-body.dock-workspace-on .dock-pane-head {
+body.dock-workspace-on .dockws-pane.is-active { display: flex; }
+body.dock-workspace-on .dockws-pane-head {
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -96,7 +96,7 @@ body.dock-workspace-on .dock-pane-head {
   background: var(--st-surface-2);
   border-bottom: 1px solid var(--st-border);
 }
-body.dock-workspace-on .dock-pane-title {
+body.dock-workspace-on .dockws-pane-title {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -105,9 +105,9 @@ body.dock-workspace-on .dock-pane-title {
   font-size: 12px;
   font-weight: 600;
 }
-body.dock-workspace-on .has-strip .dock-pane-title { visibility: hidden; }
-body.dock-workspace-on .dock-pane-buttons { display: flex; gap: 2px; }
-body.dock-workspace-on .dock-pane-button {
+body.dock-workspace-on .has-strip .dockws-pane-title { visibility: hidden; }
+body.dock-workspace-on .dockws-pane-buttons { display: flex; gap: 2px; }
+body.dock-workspace-on .dockws-pane-button {
   width: 20px;
   height: 20px;
   padding: 0;
@@ -119,12 +119,12 @@ body.dock-workspace-on .dock-pane-button {
   line-height: 20px;
   cursor: pointer;
 }
-body.dock-workspace-on .dock-pane-button:hover {
+body.dock-workspace-on .dockws-pane-button:hover {
   background: var(--st-border);
   color: var(--st-text);
 }
-body.dock-workspace-on .dock-pane.is-folded .dock-pane-body { display: none; }
-body.dock-workspace-on .dock-pane-body {
+body.dock-workspace-on .dockws-pane.is-folded .dockws-pane-body { display: none; }
+body.dock-workspace-on .dockws-pane-body {
   flex: 1 1 0;
   display: flex;
   flex-direction: column;
@@ -132,22 +132,22 @@ body.dock-workspace-on .dock-pane-body {
   min-height: 0;
   overflow: hidden;
 }
-body.dock-workspace-on .dock-pane-body > * { flex: 1 1 0; min-height: 0; }
+body.dock-workspace-on .dockws-pane-body > * { flex: 1 1 0; min-height: 0; }
 
 /* A Studio panel in a pane is always shown, filling the pane. */
-body.dock-workspace-on .dock-pane-body > .studio-panel {
+body.dock-workspace-on .dockws-pane-body > .studio-panel {
   display: flex;
   flex-direction: column;
   width: auto;
   height: auto;
   overflow: hidden;
 }
-body.studio-body.dock-workspace-on .dock-pane-body .cards-layout {
+body.studio-body.dock-workspace-on .dockws-pane-body .cards-layout {
   display: flex;
   flex-direction: column;
   height: 100%;
 }
-body.studio-body.dock-workspace-on .dock-pane-body .cards-gallery-pane {
+body.studio-body.dock-workspace-on .dockws-pane-body .cards-gallery-pane {
   flex: 1 1 0;
   min-height: 0;
   border-right: 0;
@@ -155,39 +155,39 @@ body.studio-body.dock-workspace-on .dock-pane-body .cards-gallery-pane {
 body.studio-body.dock-workspace-on .inspector-resizer { display: none; }
 
 /* Splits and splitters. */
-body.dock-workspace-on .dock-split {
+body.dock-workspace-on .dockws-split {
   display: flex;
   min-width: 0;
   min-height: 0;
 }
-body.dock-workspace-on .dock-split-row { flex-direction: row; }
-body.dock-workspace-on .dock-split-column { flex-direction: column; }
-body.dock-workspace-on .dock-split > * { min-width: 0; min-height: 0; }
-body.dock-workspace-on .dock-splitter {
+body.dock-workspace-on .dockws-split-row { flex-direction: row; }
+body.dock-workspace-on .dockws-split-column { flex-direction: column; }
+body.dock-workspace-on .dockws-split > * { min-width: 0; min-height: 0; }
+body.dock-workspace-on .dockws-splitter {
   flex: 0 0 5px;
   background: var(--st-border);
   transition: background .12s ease;
 }
-body.dock-workspace-on .dock-splitter:hover,
-body.dock-workspace-on .dock-splitter.is-dragging { background: var(--st-accent); }
-body.dock-workspace-on .dock-splitter-row,
-body.dock-workspace-on .dock-splitter-left,
-body.dock-workspace-on .dock-splitter-right { cursor: col-resize; }
-body.dock-workspace-on .dock-splitter-column,
-body.dock-workspace-on .dock-splitter-bottom { cursor: row-resize; }
+body.dock-workspace-on .dockws-splitter:hover,
+body.dock-workspace-on .dockws-splitter.is-dragging { background: var(--st-accent); }
+body.dock-workspace-on .dockws-splitter-row,
+body.dock-workspace-on .dockws-splitter-left,
+body.dock-workspace-on .dockws-splitter-right { cursor: col-resize; }
+body.dock-workspace-on .dockws-splitter-column,
+body.dock-workspace-on .dockws-splitter-bottom { cursor: row-resize; }
 
 /* Edge strips of auto hide zones: titles in a thin bar, vertical at the sides. */
-body.dock-workspace-on .dock-edge {
+body.dock-workspace-on .dockws-edge {
   flex: 0 0 22px;
   display: flex;
   gap: 2px;
   padding: 4px 0;
   background: var(--st-surface-2);
 }
-body.dock-workspace-on .dock-edge-left,
-body.dock-workspace-on .dock-edge-right { flex-direction: column; }
-body.dock-workspace-on .dock-edge-bottom { flex-direction: row; padding: 0 4px; }
-body.dock-workspace-on .dock-edge-tab {
+body.dock-workspace-on .dockws-edge-left,
+body.dock-workspace-on .dockws-edge-right { flex-direction: column; }
+body.dock-workspace-on .dockws-edge-bottom { flex-direction: row; padding: 0 4px; }
+body.dock-workspace-on .dockws-edge-tab {
   padding: 6px 2px;
   border: 0;
   background: transparent;
@@ -195,7 +195,7 @@ body.dock-workspace-on .dock-edge-tab {
   font-size: 12px;
   cursor: pointer;
 }
-body.dock-workspace-on .dock-edge-tab:hover { color: var(--st-text); background: var(--st-border); }
-body.dock-workspace-on .dock-edge-left .dock-edge-tab,
-body.dock-workspace-on .dock-edge-right .dock-edge-tab { writing-mode: vertical-rl; }
-body.dock-workspace-on .dock-edge-bottom .dock-edge-tab { padding: 2px 8px; }
+body.dock-workspace-on .dockws-edge-tab:hover { color: var(--st-text); background: var(--st-border); }
+body.dock-workspace-on .dockws-edge-left .dockws-edge-tab,
+body.dock-workspace-on .dockws-edge-right .dockws-edge-tab { writing-mode: vertical-rl; }
+body.dock-workspace-on .dockws-edge-bottom .dockws-edge-tab { padding: 2px 8px; }

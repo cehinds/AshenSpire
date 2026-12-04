@@ -146,14 +146,14 @@ test('the renderer draws the zones, a tab strip for the centre and the active bo
   {
     const { renderer, panes } = buildWorkspace(dom);
     const center = zoneOf(renderer, 'center');
-    const tabs = center.querySelectorAll('.dock-tab').map((tab) => tab.getAttribute('data-pane'));
+    const tabs = center.querySelectorAll('.dockws-tab').map((tab) => tab.getAttribute('data-pane'));
     assert.deepEqual(tabs, ['cards', 'items', 'effects', 'sandbox', 'play']);
     assert.equal(panes.get('cards').Element.classList.contains('is-active'), true);
     assert.equal(panes.get('items').Element.classList.contains('is-active'), false);
-    const strip = center.querySelector('.dock-tabs');
-    assert.equal(strip.classList.contains('dock-hidden'), false);
-    assert.equal(zoneOf(renderer, 'right').classList.contains('dock-hidden'), false);
-    assert.equal(zoneOf(renderer, 'bottom').classList.contains('dock-hidden'), true);
+    const strip = center.querySelector('.dockws-tabs');
+    assert.equal(strip.classList.contains('dockws-hidden'), false);
+    assert.equal(zoneOf(renderer, 'right').classList.contains('dockws-hidden'), false);
+    assert.equal(zoneOf(renderer, 'bottom').classList.contains('dockws-hidden'), true);
     assert.equal(zoneOf(renderer, 'bottom').classList.contains('is-autohide'), true);
   });
 });
@@ -164,8 +164,8 @@ test('a single tool pane shows its title bar and no tab strip', () =>
   {
     const { renderer } = buildWorkspace(dom);
     const left = zoneOf(renderer, 'left');
-    assert.equal(left.querySelector('.dock-tabs').classList.contains('dock-hidden'), true);
-    assert.ok(left.querySelector('.dock-pane-head'));
+    assert.equal(left.querySelector('.dockws-tabs').classList.contains('dockws-hidden'), true);
+    assert.ok(left.querySelector('.dockws-pane-head'));
   });
 });
 
@@ -198,9 +198,9 @@ test('a move re-renders into a split with splitters, keeping the same pane eleme
     layout.Move('items', { kind: 'split', node: 'T1', side: 'right' });
     renderer.Render();
     const center = zoneOf(renderer, 'center');
-    const split = center.querySelector('.dock-split');
+    const split = center.querySelector('.dockws-split');
     assert.ok(split);
-    assert.equal(split.querySelectorAll('.dock-splitter').length, 1);
+    assert.equal(split.querySelectorAll('.dockws-splitter').length, 1);
     assert.equal(panes.get('items').Element, element);
     assert.equal(split.contains(element), true);
   });
@@ -217,10 +217,10 @@ test('a hidden pane is parked in the page, and an auto hide zone gets an edge st
     layout.Show('deploy');
     layout.SetAutoHide('left', true);
     renderer.Render();
-    const edge = renderer.Root.querySelector('.dock-edge-left');
-    assert.equal(edge.classList.contains('dock-hidden'), false);
+    const edge = renderer.Root.querySelector('.dockws-edge-left');
+    assert.equal(edge.classList.contains('dockws-hidden'), false);
     assert.deepEqual(
-      edge.querySelectorAll('.dock-edge-tab').map((tab) => tab.getAttribute('data-pane')),
+      edge.querySelectorAll('.dockws-edge-tab').map((tab) => tab.getAttribute('data-pane')),
       ['deploy'],
     );
     assert.equal(zoneOf(renderer, 'left').classList.contains('is-autohide'), true);
@@ -233,7 +233,7 @@ test('clicking a tab reports the pane to activate', () =>
   withKitDom((dom) =>
   {
     const { renderer, activated } = buildWorkspace(dom);
-    renderer.Root.querySelector('.dock-tab[data-pane="items"]').click();
+    renderer.Root.querySelector('.dockws-tab[data-pane="items"]').click();
     assert.deepEqual(activated, ['items']);
   });
 });
@@ -330,7 +330,7 @@ test('InitDockWorkspace mounts the panels in panes, saves the layout and hosts l
     assert.ok(started);
     assert.equal(dom.document.body.classList.contains('dock-workspace-on'), true);
     assert.equal(panel.parentNode, started.panes.get('sandbox').Body);
-    assert.ok(main.querySelector('.dock-workspace'));
+    assert.ok(main.querySelector('.dockws-root'));
     assert.equal(DockHostFor('properties'), started.panes.get('properties').Body);
     assert.equal(DockHostFor('nothing'), null);
     const saved = JSON.parse(storage.values.get(WORKSPACE_CONFIG.storageKey));
@@ -351,7 +351,7 @@ test('a tab click activates the pane and presses the Studio tab button', () =>
       storage,
       text: echo,
     });
-    started.renderer.Root.querySelector('.dock-tab[data-pane="effects"]').click();
+    started.renderer.Root.querySelector('.dockws-tab[data-pane="effects"]').click();
     assert.deepEqual(tabClicks, ['effects']);
     assert.equal(started.layout.FindGroup('effects').active, 'effects');
     assert.equal(started.panes.get('effects').Element.classList.contains('is-active'), true);
