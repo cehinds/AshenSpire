@@ -18,7 +18,9 @@
       "rules": "Rules that touch this card.",
       "play": "Playtest this card.",
       "decks": "The decks this card is in."
-    }
+    },
+    "openedIn": "{view} is open in {pane}.",
+    "openIn": "Show {pane}"
   },
   "header": {
     "$note": "The D header's tips; {name} is the card's name, {field} a field's label.",

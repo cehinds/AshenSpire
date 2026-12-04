@@ -10,6 +10,12 @@ import { OpenGameRules } from '../../gameRulesHost.js';
 import { EnsurePlayViewLoaded } from '../../playView.js';
 import { RenderWeights } from '../../weightsPanel.js';
 import { El } from '../kit/el.js';
+import { HostElement, HostKeyOf, ReleaseHosted } from '../hosted/hostElement.js';
+import { RevealPane } from '../hosted/revealPane.js';
+import { TitleOf } from '../panels/panelsContext.js';
+import { PlacedPanel } from '../panels/panelsQueries.js';
+import { GetPanels } from '../panels/panelsStore.js';
+import { DomEvent } from '../../kit/dom.js';
 import { CurrentView, SetCurrentView } from './inspectorState.js';
 
 const { classes, tags, views } = inspector;
@@ -18,8 +24,9 @@ const MISSING_TEXT = 'workspaceInspector.header.viewMissing';
 const CURRENT_MARK = '✓';
 const NOTE_KEY = '$note';
 const IMPORTANT = 'important';
-const noHome = { mounted: null, parent: null, nextSibling: null, page: null };
-const mounted = { ...noHome };
+const HOST_KEY = inspector.ids.properties;
+const mounted = { element: null, page: null };
+const known = new Map();
 
 const StartActions = Object.freeze({
     renderArt: () => RenderArtTab(),
@@ -35,12 +42,19 @@ function viewSpec(viewId)
     return views.list.find((view) => view.id === viewId);
 }
 
+// A mounted element leaves the document with its old page while the dock redraws, so the last
+// one found is remembered.
 function elementOf(view)
 {
     const { selector, handle } = view.mount;
-    return selector
+    const found = selector
         ? document.querySelector(selector)
         : StudioUi[handle]?.element ?? null;
+    if (found)
+    {
+        known.set(view.id, found);
+    }
+    return found ?? known.get(view.id) ?? null;
 }
 
 function styleMounted(element)
@@ -57,39 +71,37 @@ function unstyleMounted(element)
         .forEach((property) => element.style.removeProperty(property));
 }
 
-function rememberHome(element, page)
+// The element is hosted through the hosted registry, so a pane that takes it later (Playtest)
+// records its real home and this view never moves what a pane owns.
+function mountElement(element, page)
 {
-    if (mounted.mounted !== element)
+    if (mounted.element !== element)
     {
         releaseMounted();
-        mounted.parent = element.parentNode;
-        mounted.nextSibling = element.nextSibling;
     }
-    mounted.mounted = element;
+    mounted.element = element;
     mounted.page = page;
     styleMounted(element);
+    HostElement(HOST_KEY, element, page);
 }
 
 function releaseMounted()
 {
-    const { mounted: element, parent, nextSibling } = mounted;
-    if (element)
+    const { element } = mounted;
+    mounted.element = null;
+    mounted.page = null;
+    if (!element || HostKeyOf(element) !== HOST_KEY)
     {
-        unstyleMounted(element);
+        return;
     }
-    if (element && parent?.isConnected)
-    {
-        parent.insertBefore(element, nextSibling?.parentNode === parent
-            ? nextSibling
-            : null);
-    }
-    Object.assign(mounted, noHome);
+    unstyleMounted(element);
+    ReleaseHosted(HOST_KEY);
 }
 
 /** Gives a mounted Studio element back to where it lives when its page is no longer drawn. */
 export function ReleaseUndrawnView()
 {
-    if (mounted.mounted && !mounted.page?.isConnected)
+    if (mounted.element && !mounted.page?.isConnected)
     {
         releaseMounted();
     }
@@ -129,9 +141,39 @@ export function ViewMenuItems()
     ));
 }
 
-function startOnceDrawn(view)
+// The element lives in a pane now (Playtest, a tool pane): say so and offer to show that pane.
+function showOpenInPane(page, view, paneId)
 {
-    queueMicrotask(() => StartActions[view.start]?.());
+    const pane = TitleOf(GetPanels(), paneId);
+    const button = El(tags.button, classes.ctl, StudioText(`${VIEW_TEXT}.openIn`, { pane }));
+    button.addEventListener(DomEvent.Click, () => RevealPane(paneId));
+    page.replaceChildren(
+        El(tags.div, classes.muted, StudioText(`${VIEW_TEXT}.openedIn`, {
+            view: ViewLabel(view.id),
+            pane,
+        })),
+        button,
+    );
+}
+
+// Runs once the dock has drawn, so a pane that claims the element while it draws wins.
+function settleView(view, page)
+{
+    if (!page.isConnected)
+    {
+        return;
+    }
+    const element = elementOf(view);
+    const owner = element && HostKeyOf(element);
+    if (owner && owner !== HOST_KEY)
+    {
+        releaseMounted();
+        showOpenInPane(page, view, owner);
+        return;
+    }
+    page.replaceChildren();
+    mountElement(element, page);
+    StartActions[view.start]?.();
 }
 
 /** The page of the current view: its Studio element inside .d-page, hosted and started. */
@@ -140,14 +182,18 @@ export function RenderDView()
     const view = viewSpec(CurrentView());
     const page = El(tags.div, classes.dPage);
     page.setAttribute(workspace.hostedAttribute, '');
-    const element = elementOf(view);
-    if (!element)
+    if (view.pane && PlacedPanel(GetPanels(), view.pane))
+    {
+        // Its pane is open and claims the element as it draws; give the element back first.
+        releaseMounted();
+        showOpenInPane(page, view, view.pane);
+        return page;
+    }
+    if (!elementOf(view))
     {
         page.append(El(tags.div, classes.muted, StudioText(MISSING_TEXT)));
         return page;
     }
-    rememberHome(element, page);
-    page.append(element);
-    startOnceDrawn(view);
+    queueMicrotask(() => settleView(view, page));
     return page;
 }

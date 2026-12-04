@@ -117,7 +117,7 @@
   },
   "lockIcon": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"7\" width=\"9\" height=\"7\" rx=\"1.5\"/><path d=\"M5.5 7V5a2.5 2.5 0 0 1 5 0v2\"/></svg>",
   "views": {
-    "$note": "The D header's view menu, in order. mount is where the view's Studio element lives (a selector, or a StudioUi handle whose element it is); start is the Studio function that fills it.",
+    "$note": "The D header's view menu, in order. mount is where the view's Studio element lives (a selector, or a StudioUi handle whose element it is); start is the Studio function that fills it. pane is the workspace pane that can show the same element: while it is open the view says so and offers to show it.",
     "default": "properties",
     "mountedStyle": {
       "$note": "What a mounted Studio element is given so it shows in the page: the old pane's own rule for its views (a tab panel is hidden until it is the active tab).",
@@ -135,13 +135,15 @@
         "id": "design",
         "icon": "◐",
         "mount": { "selector": "#tab-art" },
-        "start": "renderArt"
+        "start": "renderArt",
+        "pane": "X:design"
       },
       {
         "id": "weights",
         "icon": "⚖",
         "mount": { "selector": "#tab-weights" },
-        "start": "renderWeights"
+        "start": "renderWeights",
+        "pane": "X:weights"
       },
       {
         "id": "icons",
@@ -153,13 +155,15 @@
         "id": "rules",
         "icon": "§",
         "mount": { "selector": "#tab-content" },
-        "start": "openRules"
+        "start": "openRules",
+        "pane": "X:rules"
       },
       {
         "id": "play",
         "icon": "▶",
         "mount": { "selector": "#play-game-host" },
-        "start": "loadPlay"
+        "start": "loadPlay",
+        "pane": "J"
       },
       {
         "id": "decks",

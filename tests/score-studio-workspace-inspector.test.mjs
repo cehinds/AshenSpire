@@ -174,6 +174,23 @@ test('the inspector words exist for every view and field', () =>
   }
 });
 
+test('a view that shares its element with a pane names a pane the workspace has', () =>
+{
+  const hosted = readJson('studio/workspace/config/hosted.json');
+  const known = new Set([
+    hosted.play.pane,
+    ...hosted.toolPanes.list.map(tool => tool.id),
+  ]);
+  const text = readJson('studioText/workspaceInspector.json');
+  const shared = inspector.views.list.filter(view => view.pane);
+  assert.ok(shared.length >= 4);
+  for (const view of shared)
+  {
+    assert.ok(known.has(view.pane), view.pane);
+  }
+  assert.ok(text.views.openedIn.includes('{pane}') && text.views.openIn.includes('{pane}'));
+});
+
 test('the code button sits on card sections only and has its words', () =>
 {
   const text = readJson('studioText/workspaceInspector.json');
