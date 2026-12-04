@@ -597,6 +597,9 @@
     "tools/score-studio/studio/poolGenerator.js": {
       "max": 59
     },
+    "tools/score-studio/studio/publishButton.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/publishUi.js": {
       "max": 0
     },
@@ -657,6 +660,9 @@
     "tools/score-studio/studio/stanceTags.js": {
       "max": 4
     },
+    "tools/score-studio/studio/status/branchStatus.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/status/draftStatus.js": {
       "max": 0
     },
@@ -668,6 +674,12 @@
     },
     "tools/score-studio/studio/status/statusBar.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/status/statusItem.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/status/statusSelect.js": {
+      "max": 2
     },
     "tools/score-studio/studio/status/zoomStatus.js": {
       "max": 0

@@ -1,11 +1,12 @@
 {
-  "$note": "What Studio announces when something changes. history: an undo point was recorded or a step taken. content: the views were synced to the content. draft: the draft status changed. zoom: a gallery zoom changed. layout: the dock layout or its panes changed.",
+  "$note": "What Studio announces when something changes. history: an undo point was recorded or a step taken. content: the views were synced to the content. draft: the draft status changed. zoom: a gallery zoom changed. layout: the dock layout or its panes changed. branch: the current Git branch was read or changed.",
   "names": {
     "history": "history",
     "content": "content",
     "draft": "draft",
     "zoom": "zoom",
-    "layout": "layout"
+    "layout": "layout",
+    "branch": "branch"
   },
   "unknown": "Unknown Studio event: "
 }

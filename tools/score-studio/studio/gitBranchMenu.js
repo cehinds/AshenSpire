@@ -28,6 +28,10 @@ import {
     RenderMenuSeparator,
 } from './kit/vsMenuParts.js';
 import { Render } from '../dialogKit.js';
+import {
+    EmitStudioEvent,
+    StudioEventNames,
+} from './studioEvents.js';
 
 const {
     classes: Classes,
@@ -115,6 +119,7 @@ export class GitBranchMenu
         this.caret.title = tip;
         this.main.disabled = this.unavailable;
         this.caret.disabled = this.unavailable;
+        EmitStudioEvent(StudioEventNames.branch);
     }
 
     #renderMenu()
