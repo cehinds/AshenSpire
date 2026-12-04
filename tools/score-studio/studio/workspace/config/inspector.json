@@ -410,6 +410,13 @@
       "rarity": "rarity",
       "rounding": "rounding"
     },
+    "disabledPointerEvents": "none",
+    "keyStyle": {
+      "$note": "A section row's label stays on one line and ends in an ellipsis when it is too long; its tip carries the full words.",
+      "whiteSpace": "nowrap",
+      "overflow": "hidden",
+      "textOverflow": "ellipsis"
+    },
     "overrideChanged": {
       "$note": "The studio words (under workspaceInspector.studio) of an Override row's toast: the switch has its own, every other row uses default.",
       "enabled": "override.switchChanged",

@@ -6,7 +6,7 @@ import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { ValueButton } from './inspectorUi.js';
 
-const { classes, tags, attributes } = inspector;
+const { classes, tags, attributes, studioSections } = inspector;
 const PIXELS = 'px';
 
 /** Opens the row's picker under the anchor; a pick calls options.apply(row, value). */
@@ -48,6 +48,7 @@ export function RowFrame(layout, label, tip)
     line.style.setProperty(attributes.fieldLabel, `${layout.labelWidth}${PIXELS}`);
     const key = El(tags.span, classes.key, label);
     key.title = tip;
+    Object.assign(key.style, studioSections.keyStyle);
     const cell = El(tags.span, classes.fieldCell);
     line.append(key, cell);
     return { line, cell };

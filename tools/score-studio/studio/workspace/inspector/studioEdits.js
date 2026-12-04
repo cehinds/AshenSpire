@@ -111,10 +111,16 @@ export const StudioEdits = Object.freeze({
         cardId,
         () => SetArtLayerOrder(topFirstIds),
     ),
-    artStep: (cardId, layerId, step) => WithCardSelected(
-        cardId,
-        () => StepArtLayer(layerId, step),
-    ),
+    // Resolves true when the layer moved, false at the top or bottom of the stack.
+    artStep: (cardId, layerId, step) =>
+    {
+        let moved = false;
+        WithCardSelected(cardId, () =>
+        {
+            moved = StepArtLayer(layerId, step);
+        });
+        return moved;
+    },
     artReset: (cardId) => WithCardSelected(cardId, ResetArtLayers),
     override: setOverride,
 });

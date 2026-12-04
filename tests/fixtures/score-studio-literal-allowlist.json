@@ -1080,6 +1080,9 @@
     "tools/score-studio/studio/workspace/inspector/scorePartsRows.js": {
       "max": 19
     },
+    "tools/score-studio/studio/workspace/inspector/disabledFeedback.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/sectionTools.js": {
       "max": 18
     },
