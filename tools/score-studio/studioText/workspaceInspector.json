@@ -229,6 +229,7 @@
     "perStack": "+{weight}/stack",
     "nameTip": "{name}: click to change.",
     "nameLockedTip": "{name}. To use another effect, remove this one and add it.",
+    "nameLockedReason": "To use another effect, remove this one and add it.",
     "stacksTip": "Stacks. Click to change; type any number.",
     "amountTip": "Amount. Click to change; type any number.",
     "targetTip": "Target. Click to change.",
@@ -249,7 +250,22 @@
       "amount": "Amount",
       "target": "Target",
       "multiplier": "Multiplier",
-      "points": "Points"
+      "points": "Points",
+      "duration": "Duration",
+      "trigger": "Trigger",
+      "condition": "Condition"
+    },
+    "fixed": {
+      "$note": "Details an effect does not hold itself, shown locked: the words for a status row and for any other effect, and the reason.",
+      "durationStatus": "Per status",
+      "durationEffect": "Instant",
+      "durationTip": "How long it lasts. A status lasts as its own decay says (Weights, Statuses); an effect is instant.",
+      "triggerStatus": "On play",
+      "triggerEffect": "On play",
+      "triggerTip": "When it happens. Every effect on a card runs when the card is played.",
+      "conditionStatus": "Always",
+      "conditionEffect": "Always",
+      "conditionTip": "When it is allowed to happen. An effect has no condition of its own."
     },
     "targets": {
       "$note": "Short words for the targets, by Studio's target id.",

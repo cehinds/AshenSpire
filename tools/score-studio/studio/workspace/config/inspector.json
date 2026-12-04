@@ -256,19 +256,20 @@
     }
   },
   "basics": {
-    "$note": "The Card basics fields. kind list picks from choices; number picks 0 to max or a typed number. keys are the card's own properties: a field the card holds none of reads as the game's default. The ones a card starts with are in sectionTools.json parts.E2; + Add offers the rest.",
+    "$note": "The Card basics fields. derived names the value sectionTools.json memory.derived keeps for a field whose value lives in the card's effects. kind list picks from choices; number picks 0 to max or a typed number. keys are the card's own properties: a field the card holds none of reads as the game's default. The ones a card starts with are in sectionTools.json parts.E2; + Add offers the rest.",
     "defaultColumns": 2,
     "defaultLabelWidth": 56,
     "minLabelWidth": 24,
+    "numberRange": { "$note": "What a typed number field takes: whole numbers from min to max. The pick list shows 0 to the field's max.", "min": 0, "max": 99, "whole": true },
     "fields": [
       { "id": "class", "keys": ["class"], "kind": "list", "select": "edit-class" },
       { "id": "school", "keys": ["tags"], "kind": "list" },
       { "id": "type", "keys": ["cardType","type"], "kind": "list" },
       { "id": "rarity", "keys": ["rarity"], "kind": "list", "select": "edit-rarity" },
-      { "id": "target", "keys": ["tags"], "kind": "list", "select": "edit-target" },
+      { "id": "target", "keys": ["tags"], "kind": "list", "select": "edit-target", "derived": "target" },
       { "id": "spCost", "keys": ["staminaCost","cost"], "kind": "number", "max": 10 },
       { "id": "mpCost", "keys": ["manaCost"], "kind": "number", "max": 10 },
-      { "id": "hpCost", "keys": ["effects"], "kind": "number", "max": 10 },
+      { "id": "hpCost", "keys": ["effects"], "kind": "number", "max": 10, "derived": "hpCost" },
       { "id": "costRule", "keys": ["costRule"], "kind": "list" }
     ],
     "schools": ["martial", "magic", "both"],
@@ -359,18 +360,28 @@
     "multiplierGlyph": "×",
     "separator": "·",
     "countMax": 20,
+    "fixedDetails": ["duration", "trigger", "condition"],
+    "ranges": {
+      "$note": "What a typed effect count takes, by the count's field: stacks are at least 1, an amount may be 0.",
+      "stacks": { "min": 1, "max": 99, "whole": true },
+      "amount": { "min": 0, "max": 99, "whole": true }
+    },
     "keySeparator": "#",
-    "addPrefixes": ["effect:", "status:"]
+    "addPrefixes": ["effect:", "status:"],
+    "statusAddPrefix": "status:"
   },
   "tagsSection": {
-    "$note": "The Tags section. Chips show the card's tags and keywords; + Add offers the Add feature list's keywords and tags, grouped by family (the text before the first : or .).",
+    "$note": "The Tags section. Chips show the card's tags and keywords; + Add offers the Add feature list's keywords and tags, grouped by family (the text before the first : or .). The first time the picker opens, every family heading but openHeads (and Recent) starts folded; a typed search always shows its matches.",
     "addPrefixes": ["kw:", "tag:"],
     "kindPrefixes": { "keyword": "kw:", "tag": "tag:" },
     "keywordFamily": "keyword",
     "familySplit": "[:.]",
     "weightChoices": [-3, -2, -1, 0, 1, 2, 3],
+    "weightStyle": { "cursor": "pointer" },
+    "weightDecimals": 2,
     "plusSign": "+",
-    "foldScope": "tags"
+    "foldScope": "tags",
+    "openHeads": ["keyword"]
   },
   "studioSections": {
     "$note": "The sections only Studio has, drawn after Card text in the mockup's section chrome: one node holding a label and its rows per section, in this order. Each folds and reorders through the panels' section binding under hostId.",

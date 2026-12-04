@@ -190,3 +190,33 @@ test('the config has no repeated top-level key, and the Effects words exist', ()
     assert.ok(words.effects.details[key] || key === 'effect', key);
   }
 });
+
+test('the details an effect does not hold have a label, words for both kinds and a reason', () =>
+{
+  assert.deepEqual(inspector.effects.fixedDetails, ['duration', 'trigger', 'condition']);
+  for (const id of inspector.effects.fixedDetails)
+  {
+    assert.ok(words.effects.details[id], id);
+    for (const part of ['Status', 'Effect', 'Tip'])
+    {
+      assert.ok(words.effects.fixed[`${id}${part}`], `${id}${part}`);
+    }
+  }
+});
+
+test('an added effect that helps you starts on self, one that hurts starts on the card target', async () =>
+{
+  const { NewEffect } = await import('../tools/score-studio/studio/featureDefaults.js');
+  const enemyCard = { tags: ['target:enemy'], effects: [{ op: 'damage', target: 'enemy', amount: 1 }] };
+  for (const op of ['block', 'heal', 'gainWard', 'gainBarrier', 'restorePoise'])
+  {
+    assert.equal(NewEffect(enemyCard, op).target, 'self', op);
+  }
+  assert.equal(NewEffect(enemyCard, 'damage').target, 'enemy');
+});
+
+test('Gain Ward is scored as block, so its row shows the points the card gets for it', async () =>
+{
+  const { EFFECT_SCORE_KEYS } = await import('../tools/score-studio/studio/featureText.js');
+  assert.equal(EFFECT_SCORE_KEYS.gainWard.part, 'block');
+});

@@ -23,17 +23,23 @@ export function OpenMenuAnchor()
     return state.openAnchor;
 }
 
-/** Closes the open menu and clears its anchor's open state. */
+/** Closes the open menu and clears its anchor's open state; focus in the menu goes back to it. */
 export function CloseMenu()
 {
     if (!state.openMenu)
     {
         return;
     }
-    state.openAnchor?.classList.remove(classes.open);
+    const anchor = state.openAnchor;
+    const hadFocus = state.openMenu.contains(document.activeElement);
+    anchor?.classList.remove(classes.open);
     state.openMenu.remove();
     state.openMenu = null;
     state.openAnchor = null;
+    if (hadFocus)
+    {
+        anchor?.focus?.();
+    }
 }
 
 /** Marks the anchor as the open menu's owner, so a second click on it closes the menu. */
