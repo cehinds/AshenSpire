@@ -345,6 +345,9 @@
     "tools/score-studio/studio/dock/dockWorkspaceFlag.js": {
       "max": 0
     },
+    "tools/score-studio/studio/dock/paneFactories.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/dock/studioPane.js": {
       "max": 0
     },

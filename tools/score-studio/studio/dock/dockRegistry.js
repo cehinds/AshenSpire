@@ -16,6 +16,10 @@ const COPIED_FIELDS = Object.freeze(
 function paneEntry(feature)
 {
     const entry = { mount: feature.content?.pane };
+    if (feature.content?.paneFactory)
+    {
+        entry.factory = feature.content.paneFactory;
+    }
     for (const field of COPIED_FIELDS)
     {
         if (feature[field] !== undefined)

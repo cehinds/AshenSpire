@@ -10,6 +10,7 @@ import {
     CreateWindowPanesList,
 } from './dockMenus.js';
 import { DockRenderer } from './dockRenderer.js';
+import { BuildPaneContent } from './paneFactories.js';
 import { CreatePane } from './studioPane.js';
 
 const DOM = workspace.dom;
@@ -17,7 +18,9 @@ const DOM = workspace.dom;
 // A placeholder keeps the panel's old place so a teardown can put it back.
 function mountExisting(pane, selector, mounts)
 {
-    const node = document.querySelector(selector);
+    const node = selector
+        ? document.querySelector(selector)
+        : null;
     if (!node)
     {
         return;
@@ -32,7 +35,7 @@ function mountExisting(pane, selector, mounts)
     };
 }
 
-/** One pane for a registry entry, taking over the Studio panel it names; null when it has none. */
+/** One pane for a registry entry: its factory's element, or the Studio panel it names. */
 export function MakePane({ registry, paneId, text, actions, mounts })
 {
     const entry = ResolvePane(registry, paneId);
@@ -40,6 +43,13 @@ export function MakePane({ registry, paneId, text, actions, mounts })
         text,
         actions,
     });
+    const built = entry.factory
+        ? BuildPaneContent(entry.factory, entry)
+        : null;
+    if (built)
+    {
+        pane.Mount(built);
+    }
     const mount = mountExisting(pane, entry.mount, mounts);
     if (mount)
     {

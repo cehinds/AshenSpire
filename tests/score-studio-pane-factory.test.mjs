@@ -1,0 +1,127 @@
+// A pane whose content a module builds: the feature names a factory, the dock calls it when the
+// pane is made and drops the element with the pane. No panel in the page is taken over.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { withKitDom } from './helpers/dom.mjs';
+import {
+  fakeStudioPage,
+  memoryStorage,
+  startWorkspace,
+} from './helpers/dock-workspace-fixture.mjs';
+import { RegisterPaneFactory } from '../tools/score-studio/studio/dock/paneFactories.js';
+import {
+  InitFeatures,
+  RegisterFeature,
+  SetFeatureEnabled,
+  UnregisterFeature,
+} from '../tools/score-studio/studio/features/featureRegistry.js';
+
+const TIMELINE = {
+  id: 'timeline',
+  titleKey: 'dock.panes.timeline',
+  enabled: true,
+  content: { paneFactory: 'timelineTest' },
+  hosts: ['pane'],
+  defaultHost: 'pane',
+  family: 'tool',
+};
+
+function run(body)
+{
+  withKitDom((dom) =>
+  {
+    InitFeatures({});
+    const started = [];
+    try
+    {
+      body(dom, (storage) =>
+      {
+        const workspace = startWorkspace(storage);
+        started.push(workspace);
+        return workspace;
+      });
+    }
+    finally
+    {
+      started.forEach((workspace) => workspace.Teardown());
+      InitFeatures({});
+    }
+  });
+}
+
+function registerFactory(dom, counter)
+{
+  RegisterPaneFactory('timelineTest', () =>
+  {
+    counter.built += 1;
+    const element = dom.document.createElement('div');
+    element.className = 'timeline-test';
+    return element;
+  });
+}
+
+test('a pane feature with a factory gets a pane holding the element the factory built', () =>
+{
+  run((dom, start) =>
+  {
+    fakeStudioPage(dom);
+    const counter = { built: 0 };
+    registerFactory(dom, counter);
+    const started = start(memoryStorage());
+    RegisterFeature(TIMELINE);
+    const pane = started.panes.get('timeline');
+    assert.ok(pane);
+    assert.equal(pane.Body.children[0].className, 'timeline-test');
+    assert.equal(counter.built, 1);
+    assert.equal(started.mounts.some((mount) => mount.paneId === 'timeline'), false);
+  });
+});
+
+test('a feature with a factory is in the layout from the first draw when it is on at start', () =>
+{
+  run((dom, start) =>
+  {
+    fakeStudioPage(dom);
+    registerFactory(dom, { built: 0 });
+    RegisterFeature(TIMELINE);
+    const started = start(memoryStorage());
+    assert.ok(started.layout.FindGroup('timeline'));
+    assert.ok(started.renderer.Root.querySelector('.timeline-test'));
+  });
+});
+
+test('switching the feature off drops the pane and its element; on builds a new one', () =>
+{
+  run((dom, start) =>
+  {
+    fakeStudioPage(dom);
+    const counter = { built: 0 };
+    registerFactory(dom, counter);
+    const started = start(memoryStorage());
+    RegisterFeature(TIMELINE);
+    SetFeatureEnabled('timeline', false);
+    assert.equal(started.panes.has('timeline'), false);
+    assert.equal(started.renderer.Root.querySelector('.timeline-test'), null);
+    SetFeatureEnabled('timeline', true);
+    assert.ok(started.renderer.Root.querySelector('.timeline-test'));
+    assert.equal(counter.built, 2);
+    UnregisterFeature('timeline');
+    assert.equal(started.renderer.Root.querySelector('.timeline-test'), null);
+  });
+});
+
+test('a factory that is not registered gives an empty pane, not a throw', () =>
+{
+  run((dom, start) =>
+  {
+    fakeStudioPage(dom);
+    const started = start(memoryStorage());
+    RegisterFeature({
+      ...TIMELINE,
+      id: 'ghost',
+      content: { paneFactory: 'nobody' },
+    });
+    assert.ok(started.panes.get('ghost'));
+    assert.equal(started.panes.get('ghost').Body.children.length, 0);
+  });
+});
