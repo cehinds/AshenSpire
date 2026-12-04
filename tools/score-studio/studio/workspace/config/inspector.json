@@ -7,7 +7,8 @@
     "section": "section",
     "span": "span",
     "button": "button",
-    "input": "input"
+    "input": "input",
+    "image": "img"
   },
   "classes": {
     "$note": "The mockup's class names for the inspector's markup; the ported CSS styles them.",
@@ -197,6 +198,20 @@
     "dangerKeys": [
       "editorDock.cardMenu.delete"
     ],
+    "confirms": {
+      "$note": "The actions that ask in a modal before they run, by their studioText label key; each names the keys of the title, the text and the confirm button. {name} is the card.",
+      "editorDock.cardMenu.delete": {
+        "title": "editorDock.paneActions.confirmDelete.heading",
+        "text": "editorDock.paneActions.confirmDelete.note",
+        "confirm": "editorDock.paneActions.confirmDelete.confirm"
+      },
+      "editorDock.cardMenu.reset": {
+        "title": "workspaceInspector.menu.confirmReset.heading",
+        "text": "workspaceInspector.menu.confirmReset.note",
+        "confirm": "workspaceInspector.menu.confirmReset.confirm"
+      }
+    },
+    "confirmNameToken": "name",
     "skipKeys": [
       "editorDock.cardMenu.resetSectionOrder",
       "editorDock.pane.undock"
@@ -260,6 +275,11 @@
     "$note": "Where the value and the label sit in each entry of Studio's Add feature list ([value, label]).",
     "entry": { "value": 0, "label": 1 }
   },
+  "warningChip": {
+    "$note": "The chip beside a feature the engine cannot play (Studio's audit in featureBlocks.json): its classes and colour. The words are the audit's.",
+    "classes": "chip feature-warn-chip",
+    "color": "var(--amber)"
+  },
   "effects": {
     "$note": "The Effects section. statusOp rows count stacks, every other op counts its amount; loseHp is Card basics' HP cost. The words for names come from the Studio keys named here.",
     "hiddenOp": "loseHp",
@@ -304,6 +324,30 @@
       "$note": "The mockup row parts the sections use; the ported CSS styles them.",
       "node": "node e-section studio-sections",
       "rows": "rows"
+    },
+    "art": {
+      "$note": "The Art layers rows: a grip to reorder this card's layers, a thumbnail that opens the asset list, the Shown or Hidden toggle and Reset. Sizes are px; the grip is an icon so the row text stays the layer and its state.",
+      "rowClass": "card-art-row",
+      "rowSelector": ".card-art-row",
+      "gripSelector": ".card-art-grip",
+      "gripClass": "grip card-art-grip",
+      "gripFixedClass": "grip card-art-grip is-fixed",
+      "thumbClass": "card-art-thumb",
+      "assetClass": "card-art-asset",
+      "resetClass": "card-art-reset",
+      "gripSvg": "<svg viewBox=\"0 0 8 14\" width=\"8\" height=\"14\" aria-hidden=\"true\"><g fill=\"currentColor\"><circle cx=\"2\" cy=\"2\" r=\"1.1\"/><circle cx=\"6\" cy=\"2\" r=\"1.1\"/><circle cx=\"2\" cy=\"7\" r=\"1.1\"/><circle cx=\"6\" cy=\"7\" r=\"1.1\"/><circle cx=\"2\" cy=\"12\" r=\"1.1\"/><circle cx=\"6\" cy=\"12\" r=\"1.1\"/></g></svg>",
+      "gripTabIndex": 0,
+      "thumbWidthPx": 26,
+      "thumbHeightPx": 18,
+      "thumbAlt": "",
+      "thumbFit": "contain",
+      "assetButtonFlex": "0 0 auto",
+      "assetButtonWidth": "auto",
+      "axis": "y",
+      "stepKeys": {
+        "ArrowUp": -1,
+        "ArrowDown": 1
+      }
     }
   },
   "sections": {
@@ -361,7 +405,13 @@
       "cp": "cp"
     },
     "pointsRounding": 10,
-    "hiddenMenuActions": ["edit"]
+    "hiddenMenuActions": ["edit"],
+    "confirmDelete": {
+      "$note": "The words of the modal the item menu's Delete asks with; {name} is the item.",
+      "title": "workspaceInspector.item.confirmDelete.heading",
+      "text": "workspaceInspector.item.confirmDelete.note",
+      "confirm": "workspaceInspector.item.confirmDelete.confirm"
+    }
   },
   "text": {
     "$note": "Card text: the id of Studio's own Auto text switch, which Studio's edit functions read.",

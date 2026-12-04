@@ -3,6 +3,8 @@ import config from './turnedOffWeights.json' with { type: 'json' };
 import { ShowGameRulesSection } from './gameRulesHost.js';
 import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
+import { OpenPaneAtHome } from './workspace/panels/panelsOpenPane.js';
 import {
     DomSelectors,
     FillConfigTemplate,
@@ -10,6 +12,10 @@ import {
 
 function openCostRules()
 {
+    if (IsWorkspaceOn())
+    {
+        OpenPaneAtHome(config.rulesPaneId);
+    }
     const tabSelector = FillConfigTemplate(DomSelectors.workspaceTab, { tab: config.contentTab });
     document.querySelector(tabSelector)?.click();
     ShowGameRulesSection(config.costRulesSectionId);

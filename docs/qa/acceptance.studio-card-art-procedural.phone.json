@@ -107,7 +107,7 @@
           }
         },
         {
-          "click": ".node[data-node=\"studio\"] .row:has(.k:text-is(\"Modifier aura\")) .val"
+          "click": ".node[data-node=\"studio\"] .row:has(.k:text-is(\"Modifier aura\")) .val:not(.card-art-asset)"
         },
         {
           "wait": {

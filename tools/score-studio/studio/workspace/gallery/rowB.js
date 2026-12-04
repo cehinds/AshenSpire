@@ -306,6 +306,20 @@ function followStudio()
     OnGallerySelectionChanged(() => paintSelectAll(FilteredEntries()));
 }
 
+/** Shows the card search Studio restored on load in row B's box and filters the gallery by it. */
+export function RestoreRowBSearch()
+{
+    const [cardSearchId] = rowB.studioFilters.searchIds;
+    const restored = byId(cardSearchId)?.value ?? '';
+    const box = byId(ids.search);
+    if (!box || !restored)
+    {
+        return;
+    }
+    box.value = restored;
+    SetFilterQuery(restored);
+}
+
 /** Builds row B and binds it to the shared filter state and to Studio. */
 export function InstallRowB()
 {

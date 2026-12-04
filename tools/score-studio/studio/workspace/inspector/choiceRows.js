@@ -24,19 +24,33 @@ export function PickRowValue(anchor, row, options)
     );
 }
 
-function valueCell(row, options)
+function fillValueCell(cell, row, options)
 {
-    const cell = El(tags.span, classes.fieldCell);
     if (!row.choices)
     {
         cell.append(El(tags.span, classes.lineValue, row.text));
-        return cell;
+        return;
     }
     const open = (anchor) => PickRowValue(anchor, row, options);
     const button = ValueButton(row.text, row.tip, open);
     button.disabled = Boolean(row.locked);
     cell.append(button);
-    return cell;
+}
+
+/**
+ * A row's line, its label and an empty value cell: { line, cell }. layout is { columns,
+ * labelWidth }; the caller fills the cell.
+ */
+export function RowFrame(layout, label, tip)
+{
+    const line = El(tags.div, classes.row);
+    line.style.setProperty(attributes.fieldCols, String(layout.columns));
+    line.style.setProperty(attributes.fieldLabel, `${layout.labelWidth}${PIXELS}`);
+    const key = El(tags.span, classes.key, label);
+    key.title = tip;
+    const cell = El(tags.span, classes.fieldCell);
+    line.append(key, cell);
+    return { line, cell };
 }
 
 /**
@@ -45,11 +59,7 @@ function valueCell(row, options)
  */
 export function ChoiceRowNode(row, layout, options)
 {
-    const line = El(tags.div, classes.row);
-    line.style.setProperty(attributes.fieldCols, String(layout.columns));
-    line.style.setProperty(attributes.fieldLabel, `${layout.labelWidth}${PIXELS}`);
-    const key = El(tags.span, classes.key, row.label);
-    key.title = row.tip;
-    line.append(key, valueCell(row, options));
+    const { line, cell } = RowFrame(layout, row.label, row.tip);
+    fillValueCell(cell, row, options);
     return line;
 }
