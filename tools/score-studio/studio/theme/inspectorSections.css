@@ -190,7 +190,7 @@ body.studio-body .inspector-section .feature-row :is(input, select)
     padding: 0 5px;
     font-size: 12px;
     color: var(--fg);
-    text-align: right;
+    text-align: left;
     background: transparent;
     border: 1px solid transparent;
     border-radius: var(--radius);
@@ -240,4 +240,40 @@ body.studio-body .inspector-section .q-chip:hover
 {
     color: var(--link);
     border-color: var(--accent);
+}
+
+/* Effects: the add bar stays folded until "+ Add" in the section head is ticked, as in the mockup. */
+body.studio-body details[data-section="features"]
+{
+    position: relative;
+}
+body.studio-body .add-feature-open
+{
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+body.studio-body .add-feature-link
+{
+    position: absolute;
+    top: 0;
+    right: 30px;
+    display: flex;
+    align-items: center;
+    height: 22px;
+    font-size: 12px;
+    color: var(--link);
+    cursor: pointer;
+}
+body.studio-body .add-feature-open:focus-visible + .add-feature-link
+{
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+body.studio-body details[data-section="features"]:not(:has(.add-feature-open:checked))
+    :is(.add-feature-bar, .add-feature-desc, .quick-add-chips)
+{
+    display: none;
 }

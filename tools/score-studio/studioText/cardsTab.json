@@ -158,7 +158,9 @@
     "searchLabel": "Search features to add",
     "addLabel": "Add feature to card",
     "addPrompt": "+ Add Effect, Status, Keyword, or Tag...",
-    "add": "Add"
+    "add": "Add",
+    "addLink": "+ Add",
+    "addLinkLabel": "Show the search and list for adding an effect, status, keyword or tag"
   },
   "quickAdd": {
     "$note": "The one-tap feature chips under the add list.",
