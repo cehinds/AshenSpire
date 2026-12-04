@@ -1170,6 +1170,9 @@
     "tools/score-studio/studio/workspace/panels/panelsNormalize.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/panels/panelsOpenPane.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/panels/panelsPartitions.js": {
       "max": 4
     },
