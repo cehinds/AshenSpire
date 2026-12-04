@@ -34,36 +34,3 @@ test('the menu names keep their ids', () =>
     assert.ok(topbar.includes(`id="menu-${id}"`), id);
   }
 });
-
-test('the theme styles are linked after the tokens', () =>
-{
-  const at = (name) => html.indexOf(`studio/theme/${name}.css`);
-  assert.ok(at('tokens') > 0);
-  for (const name of ['chrome', 'menus', 'status'])
-  {
-    assert.ok(at(name) > at('tokens'), name);
-  }
-});
-
-test('the topbar and menu styles apply only in the dock', () =>
-{
-  for (const name of ['chrome', 'menus'])
-  {
-    const css = readFileSync(`${ROOT}studio/theme/${name}.css`, 'utf8');
-    const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}');
-    for (const rule of rules)
-    {
-      const selectors = rule.split('{')[0].trim();
-      const isClassicRule = selectors.startsWith('.studio-publish-btn')
-        || selectors.startsWith('.studio-topbar-right');
-      if (!selectors || selectors.startsWith(':root') || isClassicRule)
-      {
-        continue;
-      }
-      for (const selector of selectors.split(','))
-      {
-        assert.ok(selector.trim().startsWith('body.dock-workspace-on'), `${name}: ${selector}`);
-      }
-    }
-  }
-});

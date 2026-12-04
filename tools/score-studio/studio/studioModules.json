@@ -56,130 +56,10 @@
       "$note": "Reusable JSON-configurable floating hover tooltip (delay, side flip, field order, width/gap) for Score Studio modals and dropdowns. Listeners are on bound nodes."
     },
     {
-      "id": "kitDockGeometry",
-      "path": "./kit/dockGeometry.js",
-      "enabled": true,
-      "$note": "The dock kit's pure parts from dockablePane.json: drop-zone hit test, ghost rectangles, size clamping, splitter drag sizes and stored-layout parsing. No DOM, no listeners."
-    },
-    {
       "id": "kitPointerDrag",
       "path": "./kit/pointerDrag.js",
       "enabled": true,
       "$note": "One pointer drag for the dock kit: start threshold, move, drop, and Escape or a cancelled pointer to put things back. Listeners last for one drag."
-    },
-    {
-      "id": "dockConfig",
-      "path": "./dock/dockConfig.js",
-      "enabled": true,
-      "$note": "Resolves extends chains for the dock's pane families and layouts: ResolveExtends and ResolvePane. No DOM, no listeners."
-    },
-    {
-      "id": "dockNodes",
-      "path": "./dock/dockNodes.js",
-      "enabled": true,
-      "$note": "The dock layout's node classes: TabGroup and Split with their sizes, plus the JSON reader for one node. No DOM, no listeners."
-    },
-    {
-      "id": "dockTree",
-      "path": "./dock/dockTree.js",
-      "enabled": true,
-      "$note": "Questions and small edits on a dock layout's tree: parents, zones, groups, new ids and where a pane belongs. No DOM, no listeners."
-    },
-    {
-      "id": "dockNormalize",
-      "path": "./dock/dockNormalize.js",
-      "enabled": true,
-      "$note": "Tidies a dock layout after every change: empty containers, one-child and nested same-direction splits, orphans, active tabs and sizes. No DOM, no listeners."
-    },
-    {
-      "id": "dockMoves",
-      "path": "./dock/dockMoves.js",
-      "enabled": true,
-      "$note": "The dock layout's moves: one entry per target kind (zone, tab, split, float) with its check, no-op test and edit. No DOM, no listeners."
-    },
-    {
-      "id": "dockSerialize",
-      "path": "./dock/dockSerialize.js",
-      "enabled": true,
-      "$note": "Reads a saved or configured dock layout into a valid tree, places missing panes at home, and writes it back to JSON. No DOM, no listeners."
-    },
-    {
-      "id": "dockStudioPane",
-      "path": "./dock/studioPane.js",
-      "enabled": true,
-      "$note": "The dock workspace's panes: StudioPane with its title bar, DocumentPane, ToolPane and InspectorPane, and CreatePane. Builds elements, no listeners beyond its own buttons."
-    },
-    {
-      "id": "dockGroupView",
-      "path": "./dock/dockGroupView.js",
-      "enabled": true,
-      "$note": "Draws one tab group of a dock layout: its tab strip and active pane body. Listeners on its own tabs."
-    },
-    {
-      "id": "dockSplitView",
-      "path": "./dock/dockSplitView.js",
-      "enabled": true,
-      "$note": "Draws the splits of a dock layout and runs the splitter and zone edge drags. Listeners on its own splitters."
-    },
-    {
-      "id": "dockRenderer",
-      "path": "./dock/dockRenderer.js",
-      "enabled": true,
-      "$note": "Draws a dock layout: zones, tab groups, splits, splitters and edge strips, reconciling elements so mounted nodes stay put. Listeners only on its own splitters, tabs and edge tabs."
-    },
-    {
-      "id": "dockFloatRect",
-      "path": "./dock/dockFloatRect.js",
-      "enabled": true,
-      "$note": "The maths of a floating window's rect: clamping on screen, moving, resizing from a handle and placing under the pointer. No DOM, no listeners."
-    },
-    {
-      "id": "dockDropTargets",
-      "path": "./dock/dockDropTargets.js",
-      "enabled": true,
-      "$note": "What a dragged pane can drop on: the compass, the outer guides, their previews and the move each makes. No DOM, no listeners."
-    },
-    {
-      "id": "dockFlyout",
-      "path": "./dock/dockFlyout.js",
-      "enabled": true,
-      "$note": "Which auto hide pane is slid out over the workspace. No DOM, no listeners."
-    },
-    {
-      "id": "dockMenu",
-      "path": "./dock/dockMenu.js",
-      "enabled": true,
-      "$note": "The dock menu's items per pane family and the move each action makes. No DOM, no listeners."
-    },
-    {
-      "id": "dockDom",
-      "path": "./dock/dockDom.js",
-      "enabled": true,
-      "$note": "Two DOM helpers the dock workspace shares: CreateElement and ReconcileChildren."
-    },
-    {
-      "id": "dockFloatWindows",
-      "path": "./dock/dockFloatWindows.js",
-      "enabled": true,
-      "$note": "The floating windows of a dock layout: title bar, close button and resize handles. Listeners on its own buttons and handles."
-    },
-    {
-      "id": "dockDrag",
-      "path": "./dock/dockDrag.js",
-      "enabled": true,
-      "$note": "Drag a pane or a floating window: the drop guides, the preview and the hand-off of the drop. Listens on the workspace for a press."
-    },
-    {
-      "id": "dockActions",
-      "path": "./dock/dockActions.js",
-      "enabled": true,
-      "$note": "What the dock workspace does on activate, close, pin, flyout, drop, float and the dock menu choices. No listeners."
-    },
-    {
-      "id": "dockMenus",
-      "path": "./dock/dockMenus.js",
-      "enabled": true,
-      "$note": "The dock menu on pane titles, double click to float, and the Window menu's Panes list. Listeners on the workspace and its own items."
     },
     {
       "id": "menuHideWhenDock",
@@ -188,28 +68,10 @@
       "$note": "Marks the menu element built for an entry the dock workspace replaces. No DOM listeners."
     },
     {
-      "id": "dockSectionPanes",
-      "path": "./dock/dockSectionPanes.js",
-      "enabled": true,
-      "$note": "Ids and registry entries for panes made from torn-off sections. No DOM, no listeners."
-    },
-    {
-      "id": "dockSections",
-      "path": "./dock/dockSections.js",
-      "enabled": true,
-      "$note": "Tears a section off a pane into a pane of its own and puts it back where it was. No listeners."
-    },
-    {
       "id": "features",
       "path": "./features/features.js",
       "enabled": true,
       "$note": "The Studio's features as data: which are on, and which are dock panes and Properties views. No DOM, no listeners."
-    },
-    {
-      "id": "dockRegistry",
-      "path": "./dock/dockRegistry.js",
-      "enabled": true,
-      "$note": "Builds the dock's pane registry from the features that can be panes. No DOM, no listeners."
     },
     {
       "id": "featureRegistry",
@@ -222,25 +84,6 @@
       "path": "./features/featureViews.js",
       "enabled": true,
       "$note": "The Properties views the registry gives right now: id, label and element selector. No DOM, no listeners."
-    },
-    {
-      "id": "dockFeatureSync",
-      "path": "./dock/dockFeatureSync.js",
-      "enabled": true,
-      "$note": "Brings a built dock up to the features that are on: makes and drops panes, repairs the layout. No listeners."
-    },
-    {
-      "id": "dockLayoutWiring",
-      "path": "./dock/dockLayoutWiring.js",
-      "enabled": true,
-      "$note": "Builds the dock's layout manager with Studio's dialogs and toast, and its Layouts list."
-    },
-    {
-      "id": "chromeHost",
-      "path": "./features/chromeHost.js",
-      "enabled": true,
-      "$note": "Puts the chrome features (a status bar) in the page while they are on. Follows the registry.",
-      "wiredByBoot": true
     },
     {
       "id": "statusBar",
@@ -264,7 +107,7 @@
       "id": "layoutStatus",
       "path": "./status/layoutStatus.js",
       "enabled": true,
-      "$note": "Status item: the dock layout's name."
+      "$note": "Status item: the window layout's name."
     },
     {
       "id": "draftStatus",
@@ -381,72 +224,6 @@
       "$note": "Keeps the features switched off in Settings between sessions and starts the registry at boot."
     },
     {
-      "id": "dockWorkspaceFlag",
-      "path": "./dock/dockWorkspaceFlag.js",
-      "enabled": true,
-      "$note": "The dock workspace's switch and its saved layout in storage. No DOM, no listeners."
-    },
-    {
-      "id": "dockLayout",
-      "path": "./dock/dockLayout.js",
-      "enabled": true,
-      "$note": "The dock workspace's layout model: tab groups, splits, floats, hidden panes, Move, Hide, Show and Normalize, with FromJSON and FromConfig, delegating to the dock modules above. No DOM, no listeners."
-    },
-    {
-      "id": "dockFlyoutDismiss",
-      "path": "./dock/dockFlyoutDismiss.js",
-      "enabled": true,
-      "$note": "Closes the auto hide flyout on an outside press or Escape unless a dialog or a handled event owns it. Document listeners while the dock is on."
-    },
-    {
-      "id": "dockStudioTabs",
-      "path": "./dock/dockStudioTabs.js",
-      "enabled": true,
-      "$note": "Keeps the dock's tabs and Studio's hidden tab buttons in step. Watches the tab buttons' class."
-    },
-    {
-      "id": "dockParts",
-      "path": "./dock/dockParts.js",
-      "enabled": true,
-      "$note": "Builds the dock workspace's panes and its renderer, actions, drag, menus and Window list."
-    },
-    {
-      "id": "dockLayoutBook",
-      "path": "./dock/dockLayoutBook.js",
-      "enabled": true,
-      "$note": "The dock's layouts by name: built-ins and saved layouts in storage, with a limit. No DOM, no listeners."
-    },
-    {
-      "id": "dockLayoutManager",
-      "path": "./dock/dockLayoutManager.js",
-      "enabled": true,
-      "$note": "Apply, save, rename, delete and reset dock layouts through injected dialogs. No DOM, no listeners."
-    },
-    {
-      "id": "dockLayoutMenu",
-      "path": "./dock/dockLayoutMenu.js",
-      "enabled": true,
-      "$note": "Fills Window > Layouts while the dock is on. Listeners on its own items."
-    },
-    {
-      "id": "dockShortcuts",
-      "path": "./dock/dockShortcuts.js",
-      "enabled": true,
-      "$note": "Which dock layout number a Ctrl+Alt+digit key event asks for. No DOM, no listeners."
-    },
-    {
-      "id": "dockWorkspace",
-      "path": "./dock/dockWorkspace.js",
-      "enabled": true,
-      "$note": "Boots the dock workspace behind ?workspace=dock: panes, the saved layout, tab button sync and DockHostFor and RevealPane. Off, it does nothing."
-    },
-    {
-      "id": "deployPlacement",
-      "path": "./deployPlacement.js",
-      "enabled": true,
-      "$note": "Where the Deploy & Lists pane lives: the dock workspace's Deploy pane while it is on, else the dock kit. Follows the workspace turning on and off."
-    },
-    {
       "id": "kitVsMenu",
       "path": "./kit/vsMenu.js",
       "enabled": true,
@@ -457,18 +234,6 @@
       "path": "./kit/vsMenuParts.js",
       "enabled": true,
       "$note": "Render helpers for VsMenu entries: heading, item, separator and check row. No listeners of its own."
-    },
-    {
-      "id": "kitDockSplitter",
-      "path": "./kit/dockSplitter.js",
-      "enabled": true,
-      "$note": "The draggable, keyboard-operable bar between a docked pane and the workspace. Listens only on its own bar."
-    },
-    {
-      "id": "kitDockablePane",
-      "path": "./kit/dockablePane.js",
-      "enabled": true,
-      "$note": "A Visual-Studio-style pane that docks as a split, left, right, bottom drawer or floating window, with ghost drop zones and a stored layout. Listens on its title bar and, for Escape, the document."
     },
     {
       "id": "kitSearchableDropdown",
@@ -617,13 +382,6 @@
       "path": "./galleryAllSync.js",
       "enabled": true,
       "$note": "Which galleries a shared toolbar change on the All view redraws or resets: Cards and Items. Pure; no Wire()."
-    },
-    {
-      "id": "galleryRowB",
-      "path": "./galleryRowB.js",
-      "enabled": true,
-      "wiredByBoot": true,
-      "$note": "With the dock on, moves the quickbar's buttons and the front gallery's toolbar into one row under the topbar. Wired after the gallery toolbar."
     },
     {
       "id": "galleryToolbarParts",

@@ -21,7 +21,7 @@
     "normaliseCss": ".controls,.notes,.lbl{display:none!important}body{margin:0!important}.page,.frame-wrap{padding:0!important;gap:0!important;margin:0!important}.frame{height:100vh!important}"
   },
   "studio": {
-    "defaultPath": "tools/score-studio/workspace.html?layout=Default",
+    "defaultPath": "tools/score-studio/index.html?layout=Default",
     "readySelector": "[data-workspace-ready]"
   },
   "maskCss": "#status-pill,#btn-branch .branch-name,#select-all,.toast-stack{visibility:hidden!important}*{color:transparent!important;text-shadow:none!important;caret-color:transparent!important;animation:none!important;transition:none!important}::placeholder{color:transparent!important}.art.face,img{visibility:hidden!important}",

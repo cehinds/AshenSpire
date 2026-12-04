@@ -243,9 +243,6 @@
     "tools/score-studio/studio/deployPaneRows.js": {
       "max": 0
     },
-    "tools/score-studio/studio/deployPlacement.js": {
-      "max": 0
-    },
     "tools/score-studio/studio/deployPopover.js": {
       "max": 2
     },
@@ -268,108 +265,6 @@
       "max": 0
     },
     "tools/score-studio/studio/deployTopbar.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/dockActions.js": {
-      "max": 2
-    },
-    "tools/score-studio/studio/dock/dockConfig.js": {
-      "max": 15
-    },
-    "tools/score-studio/studio/dock/dockDom.js": {
-      "max": 1
-    },
-    "tools/score-studio/studio/dock/dockDrag.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/dockDropTargets.js": {
-      "max": 2
-    },
-    "tools/score-studio/studio/dock/dockFeatureSync.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/dockFloatRect.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/dockFloatWindows.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/dockFlyout.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/dockFlyoutDismiss.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/dockGroupView.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/dockLayout.js": {
-      "max": 6
-    },
-    "tools/score-studio/studio/dock/dockLayoutBook.js": {
-      "max": 2
-    },
-    "tools/score-studio/studio/dock/dockLayoutManager.js": {
-      "max": 2
-    },
-    "tools/score-studio/studio/dock/dockLayoutMenu.js": {
-      "max": 5
-    },
-    "tools/score-studio/studio/dock/dockLayoutWiring.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/dockMenu.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/dockMenus.js": {
-      "max": 1
-    },
-    "tools/score-studio/studio/dock/dockMoves.js": {
-      "max": 9
-    },
-    "tools/score-studio/studio/dock/dockNodes.js": {
-      "max": 4
-    },
-    "tools/score-studio/studio/dock/dockNormalize.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/dockParts.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/dockRegistry.js": {
-      "max": 6
-    },
-    "tools/score-studio/studio/dock/dockRenderer.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/dockSectionPanes.js": {
-      "max": 2
-    },
-    "tools/score-studio/studio/dock/dockSections.js": {
-      "max": 1
-    },
-    "tools/score-studio/studio/dock/dockSerialize.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/dockShortcuts.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/dockSplitView.js": {
-      "max": 5
-    },
-    "tools/score-studio/studio/dock/dockStudioTabs.js": {
-      "max": 3
-    },
-    "tools/score-studio/studio/dock/dockTree.js": {
-      "max": 2
-    },
-    "tools/score-studio/studio/dock/dockWorkspace.js": {
-      "max": 1
-    },
-    "tools/score-studio/studio/dock/dockWorkspaceFlag.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/dock/studioPane.js": {
       "max": 0
     },
     "tools/score-studio/studio/draft.js": {
@@ -397,9 +292,6 @@
       "max": 101
     },
     "tools/score-studio/studio/featureWeightKeys.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/features/chromeHost.js": {
       "max": 0
     },
     "tools/score-studio/studio/features/featureContext.js": {
@@ -452,9 +344,6 @@
     },
     "tools/score-studio/studio/galleryFilterMenu.js": {
       "max": 0
-    },
-    "tools/score-studio/studio/galleryRowB.js": {
-      "max": 3
     },
     "tools/score-studio/studio/galleryRowFront.js": {
       "max": 0
@@ -578,15 +467,6 @@
     },
     "tools/score-studio/studio/kit/controlBinder.js": {
       "max": 8
-    },
-    "tools/score-studio/studio/kit/dockGeometry.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/kit/dockSplitter.js": {
-      "max": 0
-    },
-    "tools/score-studio/studio/kit/dockablePane.js": {
-      "max": 0
     },
     "tools/score-studio/studio/kit/dom.js": {
       "max": 22

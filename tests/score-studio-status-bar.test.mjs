@@ -156,11 +156,10 @@ test('a provider that throws, or an item with no module, is empty and hidden, ne
   });
 });
 
-test('the status bar feature: chrome host, needs the dock, items are modules in the manifest', () =>
+test('the status bar feature: chrome host, items are modules in the manifest', () =>
 {
   const entry = featureTable.features.find((feature) => feature.id === 'statusBar');
   assert.deepEqual(entry.hosts, ['chrome']);
-  assert.equal(entry.requiresDock, true);
   assert.equal(entry.module, 'statusBar');
   assert.deepEqual(entry.content.items.map((item) => item.id), ['zoom', 'problems', 'layout', 'draft', 'spacer', 'branch']);
   for (const item of entry.content.items)
@@ -190,15 +189,4 @@ test('the status bar branch is the last path segment of the current branch, read
   assert.equal(read(), 'x');
   SetCurrentBranch('');
   assert.equal(read(), '', 'no branch known: nothing shown');
-});
-
-test('the topbar branch button keeps room for its name beside the other controls', () =>
-{
-  const css = readFileSync(
-    new URL('../tools/score-studio/studio/theme/chrome.css', import.meta.url),
-    'utf8',
-  );
-  const rule = css.match(/\.studio-topbar-right \.vs-split-main\s*\{([^}]*)\}/)?.[1] ?? '';
-  assert.match(rule, /min-width:\s*\d+px/, 'it cannot shrink to its glyph');
-  assert.match(rule, /text-overflow:\s*ellipsis/);
 });

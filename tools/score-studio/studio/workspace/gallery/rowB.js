@@ -179,14 +179,6 @@ function bindToolbarPeek()
             setPeek(false);
         }
     });
-    document.addEventListener(DomEvent.KeyDown, event =>
-    {
-        if (event.ctrlKey && event.key === peek.pinKey)
-        {
-            event.preventDefault();
-            SetToolbarPinned(!ui.pinned);
-        }
-    });
 }
 
 function paintSelectAll(rows)
