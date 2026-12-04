@@ -1065,6 +1065,9 @@
     "tools/score-studio/studio/workspace/inspector/sectionFlash.js": {
       "max": 8
     },
+    "tools/score-studio/studio/workspace/inspector/sectionKeyboard.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/sectionMemory.js": {
       "max": 1
     },

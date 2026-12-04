@@ -16,6 +16,7 @@ import { TitleOf } from '../panels/panelsContext.js';
 import { GetPanels } from '../panels/panelsStore.js';
 import { SectionSettings, SetSectionSettings } from './inspectorState.js';
 import { OpenSectionInCode } from './sectionCode.js';
+import { MakeKeyboardOperable } from './sectionKeyboard.js';
 import { PressFor } from './sectionFlash.js';
 import { TogglePartsMenu } from './sectionPartsMenu.js';
 import {
@@ -46,6 +47,13 @@ function sectionText(key, tokens)
 function focusKey(sectionId, name)
 {
     return [sectionId, name].join(tools.focusKeys.separator);
+}
+
+// A leading control (+ Add) takes Tab and Enter, and keeps its place for the focus across redraws.
+function operableLead(node, sectionId)
+{
+    MarkFocusKey(node, focusKey(sectionId, tools.focusKeys.add));
+    return MakeKeyboardOperable(node);
 }
 
 function titleOf(sectionId)
@@ -194,7 +202,7 @@ export function DecorateItemLabel(label, sectionId, leading = [])
     AppendToLabel(
         label,
         El(tags.span, classes.grow),
-        ...leading,
+        ...leading.map((node) => operableLead(node, sectionId)),
         moreButton(sectionId, null),
     );
 }
@@ -205,7 +213,10 @@ export function DecorateItemLabel(label, sectionId, leading = [])
  */
 export function DecorateSectionLabel(label, sectionId, card, leading = [])
 {
-    const chrome = [El(tags.span, classes.grow), ...leading];
+    const chrome = [
+        El(tags.span, classes.grow),
+        ...leading.map((node) => operableLead(node, sectionId)),
+    ];
     if (card && sectionMenu.withTools.includes(sectionId))
     {
         chrome.push(SectionTools(sectionId, card));

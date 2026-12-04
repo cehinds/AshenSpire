@@ -35,6 +35,19 @@ function liveAnchor(anchor)
         .find((twin) => twin.dataset[menu.focusKeyDataKey] === key) ?? null;
 }
 
+// The page may redraw its controls right after a pick, so the focus is also checked next frame.
+function giveFocusBack(anchor)
+{
+    liveAnchor(anchor)?.focus();
+    requestAnimationFrame(() =>
+    {
+        if (document.activeElement === document.body)
+        {
+            liveAnchor(anchor)?.focus();
+        }
+    });
+}
+
 /** Marks a menu button so the focus finds its way back to it when a redraw replaces it. */
 export function MarkFocusKey(button, key)
 {
@@ -57,7 +70,7 @@ export function CloseMenu()
     state.openAnchor = null;
     if (hadFocus)
     {
-        liveAnchor(anchor)?.focus();
+        giveFocusBack(anchor);
     }
 }
 
