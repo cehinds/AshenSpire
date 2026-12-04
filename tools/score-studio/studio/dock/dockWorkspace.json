@@ -86,7 +86,7 @@
     "height": 320
   },
   "dom": {
-    "$note": "Page names the dock workspace builds or reads: the host, tab buttons, tags, classes and attributes (dockWorkspace.css styles the classes). cssVariables are set on the workspace root: tab and title bar heights, icon button, splitter, edge strip, accent line and drop guide.",
+    "$note": "Page names the dock workspace builds or reads: the host, tab buttons, tags, classes and attributes (theme/dock.css styles the classes). cssVariables are set on the workspace root: tab and title bar heights, icon button, splitter, edge strip, accent line and drop guide.",
     "bodyClass": "dock-workspace-on",
     "hostSelector": ".studio-main",
     "tabButtonSelector": ".studio-tab[data-tab=\"{tab}\"]",
@@ -208,7 +208,7 @@
     "floatCloseTip": "dock.floatClose",
     "cssVariables": {
       "--dockws-tab-height": "24px",
-      "--dockws-title-height": "22px",
+      "--dockws-title-height": "36px",
       "--dockws-icon": "16px",
       "--dockws-splitter": "4px",
       "--dockws-edge": "22px",
@@ -218,6 +218,23 @@
     "tabCloseText": {
       "glyph": "dock.glyphs.close",
       "tip": "dock.tips.close"
+    },
+    "mockupClasses": {
+      "$note": "Each dock class and the mockup class names the same element also carries, so studio/theme/dock.css (the mockup's rules) styles it. The dockws classes stay as the code's hooks.",
+      "dockws-zone": "zone",
+      "dockws-group": "tab-group-node node",
+      "dockws-tabs": "doc-tabs",
+      "dockws-tab": "doc-tab",
+      "dockws-edge": "tab-strip",
+      "dockws-edge-tab": "edge-tab",
+      "dockws-pane": "node",
+      "dockws-pane-head": "node-head",
+      "dockws-pane-title": "node-title",
+      "dockws-pane-buttons": "dock-btns",
+      "dockws-pane-body": "node-body",
+      "dockws-split": "split-node",
+      "dockws-float": "float-win",
+      "dockws-preview": "dock-ghost"
     }
   },
   "splitters": {
@@ -473,7 +490,9 @@
     "headingText": "dock.windowPanes",
     "paneIdAttribute": "data-dock-pane",
     "roleAttribute": "role",
-    "textArea": "dock.layouts"
+    "textArea": "dock.layouts",
+    "checkAttribute": "data-check",
+    "checkText": "dock.glyphs.check"
   },
   "layoutBook": {
     "$note": "Saved layouts: the storage keys, their version stamp and how many a person may keep. statuses are what Save returns, dialogs and notices name the text each flow shows, and dialogParts are the pieces of a dialog's text.",

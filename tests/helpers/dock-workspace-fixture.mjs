@@ -1,4 +1,5 @@
 // A small fake Studio page and the helpers that start the dock workspace on it.
+import { readFileSync } from 'node:fs';
 import { REGISTRY } from './dock-registry.mjs';
 import { InitDockWorkspace } from '../../tools/score-studio/studio/dock/dockWorkspace.js';
 
@@ -69,6 +70,18 @@ export function fakeStudioPage(dom)
   return { main, tabClicks, windowHost, layoutsHost };
 }
 
+
+// Storage holding the layout the dock used to start with (Deploy left, Properties right), for
+// tests of the dock's behaviour that were written against that arrangement.
+export function legacyStorage()
+{
+  const storage = memoryStorage();
+  storage.setItem(
+    'scoreStudio.dock.layout',
+    readFileSync(new URL('../fixtures/dock-legacy-layout.json', import.meta.url), 'utf8'),
+  );
+  return storage;
+}
 
 export function memoryStorage()
 {

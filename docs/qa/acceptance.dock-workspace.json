@@ -1,0 +1,155 @@
+{
+  "request": "The dock workspace is the default Score Studio layout: Cards, Items, Effects, Sandbox and Play as centre tabs, Properties on the right, Deploy and Lists on the left, a status bar at the bottom. Window, Layouts applies Playtesting. ?workspace=classic shows the old layout.",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "default load shows the dock",
+      "url": "/tools/score-studio/index.html",
+      "ready": ".dockws-root",
+      "actions": [
+        {
+          "wait": {
+            "ms": 2500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Cards centre tab",
+          "selector": ".dockws-zone-center .dockws-tab[data-pane=\"cards\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "Items centre tab",
+          "selector": ".dockws-zone-center .dockws-tab[data-pane=\"items\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "Effects centre tab",
+          "selector": ".dockws-zone-center .dockws-tab[data-pane=\"effects\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "Sandbox centre tab",
+          "selector": ".dockws-zone-center .dockws-tab[data-pane=\"sandbox\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "Play centre tab",
+          "selector": ".dockws-zone-center .dockws-tab[data-pane=\"play\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "Properties on the right",
+          "selector": ".dockws-zone-right .dockws-tab[data-pane=\"properties\"]"
+        },
+        {
+          "kind": "count",
+          "label": "Deploy and Lists is in the dock",
+          "selector": "[data-pane=\"deploy\"]",
+          "min": 1
+        },
+        {
+          "kind": "visible",
+          "label": "Status bar at the bottom",
+          "selector": "[data-feature=\"statusBar\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The old tab bar is still showing",
+          "selector": ".studio-tabs"
+        }
+      ]
+    },
+    {
+      "name": "Window, Layouts applies Playtesting",
+      "url": "/tools/score-studio/index.html",
+      "ready": ".dockws-root",
+      "actions": [
+        {
+          "wait": {
+            "ms": 2000
+          }
+        },
+        {
+          "click": "#menu-window"
+        },
+        {
+          "click": "[data-dock-layout=\"Playtesting\"]"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The status bar names the Playtesting layout",
+          "selector": "[data-feature=\"statusBar\"]",
+          "includes": "Playtesting"
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "?workspace=classic shows the old layout",
+      "url": "/tools/score-studio/index.html?workspace=classic",
+      "ready": "#menu-view",
+      "actions": [
+        {
+          "wait": {
+            "ms": 2500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "No dock panes",
+          "selector": ".dockws-root",
+          "eq": 0
+        },
+        {
+          "kind": "count",
+          "label": "No status bar",
+          "selector": "[data-feature=\"statusBar\"]",
+          "eq": 0
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The dock shows in classic",
+          "selector": ".dockws-root"
+        }
+      ]
+    }
+  ]
+}

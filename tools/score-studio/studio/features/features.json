@@ -293,19 +293,38 @@
         "items": [
           {
             "id": "zoom",
+            "kind": "select",
+            "className": "status-zoom",
             "module": "zoomStatus",
             "labelKey": "statusBar.zoom",
+            "titleKey": "statusBar.zoomTitle",
             "events": [
               "zoom"
             ],
             "options": {
-              "outputId": "card-zoom-value"
+              "outputId": "card-zoom-value",
+              "sliderId": "card-scale-slider",
+              "steps": [
+                50,
+                75,
+                100,
+                125,
+                150,
+                200
+              ]
             }
           },
           {
             "id": "problems",
             "module": "problemsStatus",
             "labelKey": "statusBar.problems",
+            "labelKeysByValue": {
+              "0": "statusBar.noProblems"
+            },
+            "tone": "warn",
+            "toneByValue": {
+              "0": "ok"
+            },
             "events": [
               "content",
               "history"
@@ -324,10 +343,26 @@
             "module": "draftStatus",
             "labelKey": "statusBar.draft",
             "events": [
-              "draft"
+              "draft",
+              "history"
             ],
             "options": {
               "pillId": "draft-status"
+            }
+          },
+          {
+            "id": "spacer",
+            "kind": "spacer"
+          },
+          {
+            "id": "branch",
+            "module": "branchStatus",
+            "labelKey": "statusBar.branch",
+            "events": [
+              "branch"
+            ],
+            "options": {
+              "buttonId": "vs-branch-btn"
             }
           }
         ]

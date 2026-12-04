@@ -12,7 +12,7 @@ test('the event names come from JSON', () =>
 {
   assert.deepEqual(
     Object.keys(StudioEventNames).sort(),
-    ['content', 'draft', 'history', 'layout', 'zoom'],
+    ['branch', 'content', 'draft', 'history', 'layout', 'zoom'],
   );
 });
 

@@ -27,8 +27,15 @@ test('a user with no saved dock layout and old kit settings gets the Default lay
   {
     fakeStudioPage(dom);
     const started = startWorkspace(storageWithOldKeys());
-    assert.equal(started.layout.ZoneOf(started.layout.FindGroup('deploy').id), 'left');
-    assert.equal(started.layout.ZoneOf(started.layout.FindGroup('properties').id), 'right');
+    for (const pane of ['properties', 'deploy'])
+    {
+      assert.equal(started.layout.ZoneOf(started.layout.FindGroup(pane).id), 'right', pane);
+    }
+    const propertiesAt = started.layout.FindGroup('properties');
+    const deployAt = started.layout.FindGroup('deploy');
+    const stack = started.layout.ParentOf?.(propertiesAt.id) ?? null;
+    assert.notEqual(propertiesAt.id, deployAt.id, 'two groups in a stack, not one group');
+    assert.ok(stack === null || stack.children.includes(deployAt.id));
     for (const pane of ['cards', 'items', 'effects', 'sandbox', 'play'])
     {
       assert.equal(started.layout.ZoneOf(started.layout.FindGroup(pane).id), 'center', pane);

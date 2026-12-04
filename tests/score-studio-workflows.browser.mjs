@@ -13,7 +13,8 @@ import {
 } from './helpers/score-studio-workflow-harness.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const STUDIO_PATH = 'tools/score-studio/';
+// The workflows drive the classic tab bar and inspector column, so they pin the classic layout.
+const STUDIO_PATH = 'tools/score-studio/?workspace=classic';
 const DRAFT_KEY = 'ashenspire:scoreStudioDraft:v1';
 const TIMEOUT_MS = 60000;
 const ACTION_TIMEOUT_MS = 10000;

@@ -222,6 +222,12 @@
     "tools/score-studio/studio/deployPaneActions.js": {
       "max": 0
     },
+    "tools/score-studio/studio/deployPaneFilter.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployPaneHead.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/deployPaneMount.js": {
       "max": 0
     },
@@ -234,7 +240,16 @@
     "tools/score-studio/studio/deployPlacement.js": {
       "max": 0
     },
+    "tools/score-studio/studio/deployPopover.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/deployPromoteDialog.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployRowMenus.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployRunTarget.js": {
       "max": 0
     },
     "tools/score-studio/studio/deployStatus.js": {
@@ -600,6 +615,9 @@
     "tools/score-studio/studio/poolGenerator.js": {
       "max": 59
     },
+    "tools/score-studio/studio/publishButton.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/publishUi.js": {
       "max": 0
     },
@@ -660,6 +678,9 @@
     "tools/score-studio/studio/stanceTags.js": {
       "max": 4
     },
+    "tools/score-studio/studio/status/branchStatus.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/status/draftStatus.js": {
       "max": 0
     },
@@ -671,6 +692,12 @@
     },
     "tools/score-studio/studio/status/statusBar.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/status/statusItem.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/status/statusSelect.js": {
+      "max": 2
     },
     "tools/score-studio/studio/status/zoomStatus.js": {
       "max": 0

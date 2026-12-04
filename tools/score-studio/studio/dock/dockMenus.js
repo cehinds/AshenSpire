@@ -113,13 +113,14 @@ export function AttachDockMenus({ root, host, text })
     };
 }
 
-function windowItem(paneId, host)
+function windowItem(paneId, host, text)
 {
     const item = document.createElement(WINDOW_MENU.itemTag);
     item.type = WINDOW_MENU.itemType;
     item.className = [WINDOW_MENU.itemClass, CLASSES.windowItem].join(' ');
     item.setAttribute(WINDOW_MENU.roleAttribute, WINDOW_MENU.checkedRole);
     item.setAttribute(WINDOW_MENU.paneIdAttribute, paneId);
+    item.setAttribute(WINDOW_MENU.checkAttribute, text(WINDOW_MENU.checkText));
     item.textContent = host.panes.get(paneId).Title;
     item.addEventListener(EVENTS.click, () =>
     {
@@ -159,7 +160,7 @@ export function CreateWindowPanesList({ host, text })
     // The panes in the list change when features come and go; the list is made again then.
     const build = () =>
     {
-        items = wantedIds().map((paneId) => windowItem(paneId, host));
+        items = wantedIds().map((paneId) => windowItem(paneId, host, text));
         mount.replaceChildren(document.createElement(WINDOW_MENU.separatorTag), heading, ...items);
         mount.hidden = false;
     };

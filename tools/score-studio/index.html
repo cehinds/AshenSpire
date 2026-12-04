@@ -34,11 +34,18 @@
   <link rel="stylesheet" href="tools/score-studio/studio/theme/tokens.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/theme/toolbar.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/theme/gallery.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/dock/dockWorkspace.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/status/statusBar.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/theme/tools.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/theme/inspector.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/theme/inspectorRows.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/theme/inspectorSections.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/theme/inspectorItem.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/theme/chrome.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/theme/menus.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/theme/dock.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/theme/status.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/history/historyPane.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/git/gitPane.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/deployPane.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/theme/deploy.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/kit/tileActions.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/galleryToolbar.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/sectionResizer.css" />
@@ -53,10 +60,6 @@
 </head>
 <body class="studio-body">
   <header class="studio-topbar">
-    <div class="studio-brand">
-      <span id="draft-status" class="studio-pill is-loading" data-text="menus.topbar.draftLoading"></span>
-      <span class="studio-title" data-text="menus.topbar.title"></span>
-    </div>
     <nav id="studio-menubar" class="studio-menubar" role="menubar" data-text-aria-label="menus.menubar.label">
       <div class="studio-menu"><button id="menu-file" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-file-menu" data-text="menus.menubar.file"></button><div id="studio-file-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.file" hidden></div></div>
       <div class="studio-menu"><button id="menu-edit" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-edit-menu" data-text="menus.menubar.edit"></button><div id="studio-edit-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.edit" hidden></div></div>
@@ -76,7 +79,13 @@
       <button id="quick-content" class="s-btn s-btn-sm" type="button" data-text-title="menus.quickBar.contentTip" data-text="menus.quickBar.content"></button>
     </div>
     <div id="studio-deploybar" class="studio-deploybar"></div>
-    <span id="studio-project-name" class="studio-project-name"></span>
+    <div id="studio-topbar-right" class="studio-topbar-right">
+      <span id="studio-project-name" class="studio-project-name"></span>
+      <div class="studio-brand">
+        <span id="draft-status" class="studio-pill is-loading" data-text="menus.topbar.draftLoading"></span>
+        <span class="studio-title" data-text="menus.topbar.title"></span>
+      </div>
+    </div>
     <nav class="studio-tabs" role="tablist" data-text-aria-label="menus.tabs.label" hidden>
       <button class="studio-tab is-active" data-tab="cards" role="tab" aria-selected="true"><span class="tab-long" data-text="menus.tabs.cardsLong"></span><span class="tab-short" data-text="menus.tabs.cardsShort"></span></button>
       <button class="studio-tab" data-tab="items" role="tab" aria-selected="false"><span class="tab-long" data-text="menus.tabs.itemsLong"></span><span class="tab-short" data-text="menus.tabs.itemsShort"></span></button>
@@ -221,7 +230,7 @@
                 </div>
               </div>
             </summary>
-            <div class="form-grid">
+            <div class="form-grid inspector-rows">
               <div class="form-wide">
                 <label for="edit-name" data-text="cardsTab.basics.name"></label>
                 <div class="name-input-row">
@@ -307,7 +316,7 @@
               <label class="studio-toggle" data-text-title="cardsTab.upgradeSection.previewTip" data-text-end="cardsTab.upgradeSection.preview"><input id="toggle-upgraded-preview" type="checkbox" /></label>
             </summary>
             <div id="upgrade-features-list" class="active-features-list" data-text-aria-label="cardsTab.upgradeRows.listLabel"></div>
-            <div class="form-grid upgrade-costs">
+            <div class="form-grid inspector-rows upgrade-costs">
               <label><span class="cost-label" data-text="cardsTab.upgradeSection.spCost"></span><input id="upgrade-sp" type="number" min="0" max="10" /></label>
               <label><span class="cost-label" data-text="cardsTab.upgradeSection.mpCost"></span><input id="upgrade-mp" type="number" min="0" max="10" /></label>
             </div>
@@ -349,7 +358,7 @@
               <h3 data-text="cardsTab.override.heading"></h3>
               <label class="studio-toggle" data-text-end="cardsTab.override.enable"><input id="edit-override-enabled" type="checkbox" /></label>
             </summary>
-            <div id="override-fields" class="form-grid hidden">
+            <div id="override-fields" class="form-grid inspector-rows hidden">
               <label data-text="cardsTab.override.rank"><input id="edit-override-rank" type="number" min="0" max="10" data-text-placeholder="cardsTab.override.auto" /></label>
               <label data-text="cardsTab.override.cp"><input id="edit-override-cp" type="number" data-text-placeholder="cardsTab.override.auto" /></label>
             </div>
@@ -420,7 +429,7 @@
               <h3 data-text="itemsTab.basics.heading"></h3>
               <button id="btn-item-autoname" class="s-btn s-btn-sm" type="button" data-text-title="itemsTab.basics.autoNameTip" data-text="itemsTab.basics.autoName"></button>
             </summary>
-            <div class="form-grid">
+            <div class="form-grid inspector-rows">
               <label class="form-wide" data-text="itemsTab.basics.name"><input id="item-edit-name" type="text" />
                 <span id="item-convention-hint" class="studio-muted name-hint"></span>
               </label>
@@ -470,7 +479,7 @@
               <h3 data-text="cardsTab.override.heading"></h3>
               <label class="studio-toggle" data-text-end="cardsTab.override.enable"><input id="item-override-enabled" type="checkbox" /></label>
             </summary>
-            <div id="item-override-fields" class="form-grid hidden">
+            <div id="item-override-fields" class="form-grid inspector-rows hidden">
               <label data-text="cardsTab.override.rank"><input id="item-override-rank" type="number" min="0" max="10" data-text-placeholder="cardsTab.override.auto" /></label>
               <label data-text="cardsTab.override.cp"><input id="item-override-cp" type="number" data-text-placeholder="cardsTab.override.auto" /></label>
             </div>

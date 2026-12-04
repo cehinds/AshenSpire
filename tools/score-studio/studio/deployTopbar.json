@@ -6,12 +6,14 @@
     "branch": "branch"
   },
   "mountId": "studio-deploybar",
+  "rightMountId": "studio-topbar-right",
   "ids": {
     "branchMain": "vs-branch-btn",
     "branchCaret": "vs-branch-caret",
     "runMain": "top-play",
     "runCaret": "vs-run-caret",
-    "pill": "status-pill"
+    "pill": "status-pill",
+    "publish": "btn-publish"
   },
   "tags": {
     "button": "button",
@@ -25,6 +27,7 @@
     "caret": "vs-split-caret",
     "caretRun": "vs-split-caret is-run",
     "pill": "ws-status-pill",
+    "publish": "studio-publish-btn",
     "pillLive": "is-live",
     "pillDot": "ws-status-dot",
     "menuRight": "is-right"

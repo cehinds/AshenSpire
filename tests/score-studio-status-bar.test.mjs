@@ -161,10 +161,14 @@ test('the status bar feature: chrome host, needs the dock, items are modules in 
   assert.deepEqual(entry.hosts, ['chrome']);
   assert.equal(entry.requiresDock, true);
   assert.equal(entry.module, 'statusBar');
-  assert.deepEqual(entry.content.items.map((item) => item.id), ['zoom', 'problems', 'layout', 'draft']);
+  assert.deepEqual(entry.content.items.map((item) => item.id), ['zoom', 'problems', 'layout', 'draft', 'spacer', 'branch']);
   for (const item of entry.content.items)
   {
     const module = manifest.modules.find((candidate) => candidate.id === item.module);
+    if (item.kind === 'spacer')
+    {
+      continue;
+    }
     assert.ok(module, item.id);
     const source = readFileSync(`tools/score-studio/studio/${module.path.slice(2)}`, 'utf8');
     assert.ok(source.includes('export function Create'), item.module);

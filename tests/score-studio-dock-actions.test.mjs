@@ -2,10 +2,12 @@
 // windows, drops, the dock menu's actions and the Window menu's Panes list.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { withKitDom } from './helpers/dom.mjs';
 import {
   fakeMedia,
   fakeStudioPage,
+  legacyStorage,
   memoryStorage,
   startWorkspace,
 } from './helpers/dock-workspace-fixture.mjs';
@@ -16,7 +18,7 @@ function startWith(dom)
   const page = fakeStudioPage(dom);
   return {
     ...page,
-    started: startWorkspace(memoryStorage()),
+    started: startWorkspace(legacyStorage()),
   };
 }
 
@@ -186,11 +188,13 @@ test('the Window menu Panes list shows every pane, ticks the shown ones and togg
   {
     const media = fakeMedia();
     const page = fakeStudioPage(dom);
-    const started = startWorkspace(memoryStorage(), media);
+    const started = startWorkspace(legacyStorage(), media);
     const items = () => page.windowHost.querySelectorAll('.dockws-window-item');
     assert.equal(page.windowHost.hidden, false);
     assert.equal(items().length, started.panes.size);
     assert.ok(items().every((item) => item.getAttribute('aria-checked') === 'true'));
+    assert.ok(items().every((item) => item.getAttribute('data-check') === 'dock.glyphs.check'),
+      'the tick comes from the text file through data-check');
     const deployItem = items().find((item) => item.getAttribute('data-dock-pane') === 'deploy');
     deployItem.click();
     assert.equal(started.layout.IsHidden('deploy'), true);
@@ -241,7 +245,7 @@ test('a smaller window draws floats on screen but keeps the saved wide positions
   {
     const media = fakeMedia();
     fakeStudioPage(dom);
-    const started = startWorkspace(memoryStorage(), media);
+    const started = startWorkspace(legacyStorage(), media);
     started.renderer.Root.box = ROOT_BOX;
     started.actions.MovePane('items', {
       kind: 'float',
@@ -273,7 +277,7 @@ test('a workspace with no size draws floats where they were saved', () =>
   withKitDom((dom) =>
   {
     fakeStudioPage(dom);
-    const started = startWorkspace(memoryStorage());
+    const started = startWorkspace(legacyStorage());
     started.renderer.Root.box = ROOT_BOX;
     started.actions.MovePane('items', {
       kind: 'float',
@@ -302,7 +306,7 @@ test('a float window drag starts from the clamped rect, not the saved one', () =
   withKitDom((dom) =>
   {
     fakeStudioPage(dom);
-    const started = startWorkspace(memoryStorage());
+    const started = startWorkspace(legacyStorage());
     started.renderer.Root.box = ROOT_BOX;
     started.actions.MovePane('items', {
       kind: 'float',
@@ -357,7 +361,7 @@ test('Studio opening the tab of a closed pane shows the pane again', () =>
 function openFlyout(dom)
 {
   fakeStudioPage(dom);
-  const started = startWorkspace(memoryStorage());
+  const started = startWorkspace(legacyStorage());
   started.layout.SetAutoHide('left', true);
   started.actions.EdgeClick('left', 'deploy');
   return started;
@@ -428,5 +432,78 @@ test('closing a window with a split of groups closes every pane in it', () =>
     assert.equal(started.layout.IsHidden('effects'), true);
     assert.equal(started.layout.IsHidden('sandbox'), true);
     assert.deepEqual(Object.keys(started.layout.floats), []);
+  });
+});
+
+test('opening an auto-hidden document from its edge tab starts its Studio tab', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { started, tabClicks } = startWith(dom);
+    started.actions.MovePane('effects', { kind: 'zone', zone: 'left' });
+    started.layout.SetAutoHide('left', true);
+    tabClicks.length = 0;
+    started.actions.EdgeClick('left', 'effects');
+    assert.equal(tabClicks.at(-1), 'effects');
+  });
+});
+
+test('the Window menu tick is drawn from data-check, not a character typed in the CSS', () =>
+{
+  const css = readFileSync(new URL('../tools/score-studio/studio/theme/dock.css', import.meta.url), 'utf8');
+  assert.match(css, /\.dockws-window-item\.is-checked::before\s*\{\s*content:\s*attr\(data-check\)/);
+  assert.equal(/[^\x00-\x7F]/.test(css.split('.dockws-window-item.is-checked')[1].split('}')[0]), false);
+});
+
+test('a pane hidden and shown again returns to its old place in the group, not the end', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = startWorkspace(legacyStorage());
+    const group = () => started.layout.FindGroup('effects');
+    const before = [...group().children];
+    const index = before.indexOf('effects');
+    assert.ok(index >= 0 && index < before.length - 1, 'effects is not last');
+    started.layout.Hide('effects');
+    started.layout.Show('effects');
+    assert.deepEqual(group().children, before);
+    assert.equal(group().children.indexOf('effects'), index);
+  });
+});
+
+test('the old index survives a save and a reload of the layout', () =>
+{
+  withKitDom((dom) =>
+  {
+    const storage = memoryStorage();
+    fakeStudioPage(dom);
+    const started = startWorkspace(storage);
+    const before = [...started.layout.FindGroup('effects').children];
+    started.layout.Hide('effects');
+    started.actions.host.Refresh?.();
+    started.Teardown();
+    const again = startWorkspace(storage);
+    again.layout.Show('effects');
+    assert.deepEqual(again.layout.FindGroup('effects').children, before);
+    again.Teardown();
+  });
+});
+
+test('floating a pane out of a split lets the pane left behind take the whole space again', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = startWorkspace(legacyStorage());
+    const groupId = started.layout.FindGroup('properties').id;
+    started.actions.MovePane('sandbox', { kind: 'split', node: groupId, side: 'bottom' });
+    const groupElement = () => started.renderer.Root.querySelector(`[data-node="${groupId}"]`);
+    assert.ok(groupElement(), 'the Properties group is drawn');
+    assert.notEqual(groupElement().style.flex, '', 'in a split it has a share of the space');
+    started.actions.MovePane('sandbox', { kind: 'float', rect: { left: 40, top: 40 } });
+    assert.equal(started.layout.FindGroup('properties').id, groupId);
+    assert.equal(groupElement().style.flex, '', 'alone again it carries no leftover share');
+    started.Teardown();
   });
 });

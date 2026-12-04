@@ -5,6 +5,7 @@ import { deckCatalogOptions, resolveStudioDeck, filterMembership } from '../tool
 import { copyDeckList, groupedDeckCards, groupedDeckItems, initDeckListPanel } from '../tools/score-studio/deckListPanel.js';
 import { GetLoadout, ReplaceLoadouts, RemoveItemsFromLoadout } from '../tools/score-studio/loadoutStore.js';
 import { withKitDom } from './helpers/dom.mjs';
+import { FillDeckFilter } from '../tools/score-studio/studioToolsModal.js';
 import { removeSelectedCardsFromDeck } from '../tools/score-studio/cardSelection.js';
 import { StudioText } from '../tools/score-studio/studioText.js';
 import { GenerateSubclassCatalog } from '../src/model/subclassCardGenerator.js';
@@ -115,4 +116,54 @@ test('the Items filter lists loadouts so migrated equipment lists stay selectabl
   assert.equal(loadout.itemCount, 1);
   assert.equal(loadout.label, StudioText('toolsDialogs.deckCatalog.option', { name: 'Kit', kind: StudioText('toolsDialogs.deckCatalog.loadoutKind'), active: '' }));
   ReplaceLoadouts([]);
+});
+
+// A select with just what FillDeckFilter uses: options in groups, a value, change events.
+function fakeSelectPage()
+{
+  const node = () => ({ children: [], append(...more) { this.children.push(...more); } });
+  const select = {
+    ...node(),
+    value: '',
+    listeners: [],
+    get options() { return this.children.flatMap(child => child.children.length ? child.children : [child]); },
+    replaceChildren() { this.children = []; },
+    addEventListener(type, listener) { this.listeners.push(listener); },
+    dispatchEvent() { this.listeners.forEach(listener => listener()); },
+    dataset: {},
+  };
+  Object.defineProperty(select, 'value', {
+    get() { return this.current ?? ''; },
+    set(next) { this.current = this.options.some(option => option.value === next) ? next : ''; },
+  });
+  return {
+    select,
+    globals: {
+      Option: function Option(label, value) { return { ...node(), textContent: label, value }; },
+      document: { getElementById: () => select, createElement: () => node() },
+    },
+  };
+}
+
+test('a deck filter whose loadout was deleted falls back to All and tells the gallery', () => {
+  const { select, globals } = fakeSelectPage();
+  const saved = { Option: globalThis.Option, document: globalThis.document };
+  Object.assign(globalThis, globals);
+  try {
+    ReplaceLoadouts([{ id: 'kit', name: 'Kit', itemKeys: [] }]);
+    const state = { cards: [], items: [], customClasses: [], customDecks: [] };
+    FillDeckFilter('filter-item-deck', state);
+    select.value = 'kit';
+    let changes = 0;
+    select.addEventListener('change', () => { changes += 1; });
+    FillDeckFilter('filter-item-deck', state);
+    assert.equal(changes, 0);
+    ReplaceLoadouts([]);
+    FillDeckFilter('filter-item-deck', state);
+    assert.equal(select.value, 'all');
+    assert.equal(changes, 1);
+  } finally {
+    Object.assign(globalThis, saved);
+    ReplaceLoadouts([]);
+  }
 });

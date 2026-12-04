@@ -140,4 +140,35 @@ Each step is one or more small commits, pushed as made, reviewed before the next
 4. **Layouts.** Window ▸ Layouts, save your own, reset.
 5. **Sections.** Fold, reorder and tear off Inspector sections; split-pane parts.
 6. **The rest of the mockup:** status bar, History, Code, Terminal, Git, Extensions.
-7. **Switch over.** The flag on by default, the old tab bar removed.
+7. **Switch over.** The dock is on by default (`?workspace=classic` or the Settings box gives the
+   old layout); the old tab bar stays only as the hidden internal tab switch.
+8. **Mockup parity.** The mockup is the base; Studio is ported into it (the port map below).
+
+## Port map: the workspace mockup to Studio
+
+The mockup (`mockup/index.html`: its CSS, and the markup its render functions build) is the base.
+The dock engine (model, registry, renderer, layouts, features) stays; it is the tested, data-driven
+version of the mockup's behaviour. Each area below is built and compared at 1280x800 with the
+mockup before the next. Theme CSS lives in `tools/score-studio/studio/theme/`, one file per
+concern, reading the mockup's values from `tokens.css`.
+
+| Mockup area | Fed by (Studio source) | Theme file | Code changed | Status |
+| --- | --- | --- | --- | --- |
+| Tokens (colours, control height, radius, fonts, `--right-w`) | the mockup's `:root` | `tokens.css` | none | done |
+| Topbar row: menus, Local Overlay, Publish, branch, deploy pill | menubar, `deployTopbar`, `gitBranchMenu` | `chrome.css`, `menus.css` | topbar render helpers | done |
+| Status bar: zoom, problems, layout, draft | the status feature (`studio/status/`) | `status.css` | status items | done |
+| Dock frame: zones, tab groups, doc tabs, node heads, edge tabs, splitters, float windows, flyouts, drop guides | `dockRenderer`, `dockGroupView`, `studioPane`, `dockSplitView`, `dockFloatWindows` | `dock.css` | `CreateElement` adds the mockup classes beside the `dockws-*` hooks (`dom.mockupClasses` in `dockWorkspace.json`); the old `dockWorkspace.css` is deleted | done |
+| Default arrangement: gallery centre, Properties over Deploy & Lists on the right (400 px), bottom edge auto-hidden | `dockLayouts.json` (Default) | none | config only; the other layouts extend it | done |
+| Inspector (Properties): dense one-line label and value rows, section heads | `cardEditorDock.js`, the customization pane forms | `inspector*.css` | Inspector render helpers | done |
+| Deploy & Lists rows | `deployPane.js` and its panels | `deploy.css` | pane render helpers | done |
+| Gallery: toolbar row, grouped rows (Loadouts, Decks, Cards with "+ New" first) | `listsGallery.js`, the cards grid | gallery theme file | gallery toolbar and group helpers | with the gallery agent |
+| Embedded tools: Effects timing page, Play toolbar, Sandbox | `recipient-effects-runtime-preview.html/.css`, Play and Sandbox panels | `tools.css` | tool chrome | done |
+
+Rules that hold for every area:
+
+- Studio's ids and hooks stay (the dock drives Studio through them); only classes and markup the
+  mockup also has are added or changed.
+- The dockws classes are code hooks and carry structure only; every look rule is a mockup selector
+  in the theme files, scoped under `.dockws-root` so the classic layout never sees it.
+- Every value (sizes, colours, glyphs, words) is config or a token; nothing new is typed in code.
+- Mockup-only annotations (letter badges, the intro bar, `data-lbl`) are not ported.

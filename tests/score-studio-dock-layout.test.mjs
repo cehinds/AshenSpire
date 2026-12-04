@@ -92,7 +92,13 @@ test('ResolvePane merges the family chain, then the pane, and adds the id', () =
   assert.throws(() => ResolvePane(registry, 'ghost'), /unknown pane "ghost"/);
 });
 
-const defaultLayout = () => DockLayout.FromConfig(LAYOUTS, 'Default', REGISTRY);
+// The model tests below were written against the arrangement the dock used to start with (Deploy
+// left, Properties right); the Default now stacks Properties over Deploy on the right.
+const LEGACY_LAYOUT = JSON.parse(
+  readFileSync(new URL('./fixtures/dock-legacy-layout.json', import.meta.url), 'utf8'),
+);
+const defaultLayout = () => DockLayout.FromJSON(structuredClone(LEGACY_LAYOUT), REGISTRY);
+const builtInDefault = () => DockLayout.FromConfig(LAYOUTS, 'Default', REGISTRY);
 const groupIdOf = (layout, paneId) => layout.FindGroup(paneId)?.id;
 
 function allPanes(layout)
@@ -116,17 +122,22 @@ function assertSplitSizesSumToOne(layout)
   }
 }
 
-test('Default layout holds every registry pane once, in the zones the design gives', () =>
+test('Default layout holds every registry pane once, in the mockup arrangement', () =>
 {
-  const layout = defaultLayout();
+  const layout = builtInDefault();
   const json = layout.ToJSON();
   assert.deepEqual(allPanes(layout).sort(), Object.keys(REGISTRY.panes).sort());
   assert.equal(json.zones.center, 'T1');
   assert.deepEqual(json.nodes.T1.children, CENTER_PANES);
-  assert.deepEqual(json.nodes.T3.children, ['properties']);
-  assert.deepEqual(json.zones.left, ['T2']);
+  assert.deepEqual(json.zones.left, []);
+  assert.equal(json.zones.right.length, 1);
+  const stack = json.nodes[json.zones.right[0]];
+  assert.equal(stack.kind, 'split');
+  assert.equal(stack.direction, 'column', 'Properties over Deploy & Lists');
+  assert.deepEqual(stack.children.map((id) => json.nodes[id].children), [['properties'], ['deploy']]);
   assert.deepEqual(json.zones.bottom, []);
   assert.deepEqual(json.autoHide, { left: false, right: false, bottom: true });
+  assert.equal(json.zoneSizes.right, 400);
 });
 
 test('Wide gallery turns every auto hide on and Card editing hides Deploy', () =>
@@ -137,7 +148,7 @@ test('Wide gallery turns every auto hide on and Card editing hides Deploy', () =
   const json = editing.ToJSON();
   assert.deepEqual(json.zones.left, []);
   assert.equal(editing.IsHidden('deploy'), true);
-  assert.deepEqual(json.hidden.deploy, { zone: 'left', node: 'T2' });
+  assert.deepEqual(json.hidden.deploy, { zone: 'right', node: 'T2', index: 0 });
   assert.throws(() => DockLayout.FromConfig(LAYOUTS, 'Nope', REGISTRY), /unknown entry/);
 });
 
@@ -239,7 +250,7 @@ test('Hide then Show returns the pane to the same group', () =>
   const layout = defaultLayout();
   assert.equal(layout.Hide('sandbox'), true);
   assert.equal(layout.FindGroup('sandbox'), null);
-  assert.deepEqual(layout.ToJSON().hidden.sandbox, { zone: 'center', node: 'T1' });
+  assert.deepEqual(layout.ToJSON().hidden.sandbox, { zone: 'center', node: 'T1', index: 3 });
   assert.equal(layout.Hide('sandbox'), false);
   assert.equal(layout.Show('sandbox'), true);
   assert.equal(groupIdOf(layout, 'sandbox'), 'T1');

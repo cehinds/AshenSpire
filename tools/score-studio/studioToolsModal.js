@@ -231,6 +231,8 @@ function targetNoun(target)
         : StudioText('toolsDialogs.toolsModal.cardsNoun');
 }
 
+const CHANGE_EVENT = 'change';
+
 function allDecksLabel(selectId)
 {
     return selectId === ElementId.filterItemDeck
@@ -520,7 +522,9 @@ function manageDecksGroup()
 }
 
 // The deck filter keeps its choice when it still exists and never rests on Manage decks.
-function fillDeckFilter(id, state)
+// A rebuild that loses the chosen deck or loadout (it was deleted) falls back to All and tells
+// the gallery, so the grid redraws instead of showing the deleted list's members.
+export function FillDeckFilter(id, state)
 {
     const select = document.getElementById(id);
     if (!select)
@@ -543,6 +547,10 @@ function fillDeckFilter(id, state)
         select.value = ALL_VALUE;
     }
     select.dataset.previousDeckValue = select.value;
+    if (previous && previous !== select.value)
+    {
+        select.dispatchEvent(new Event(CHANGE_EVENT));
+    }
 }
 
 function sumValues(counts)
@@ -815,7 +823,7 @@ export function initStudioToolsModals(ctx)
         );
         for (const id of [ElementId.filterDeck, ElementId.filterItemDeck])
         {
-            fillDeckFilter(id, state);
+            FillDeckFilter(id, state);
         }
     }
 

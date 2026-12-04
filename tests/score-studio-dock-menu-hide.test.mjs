@@ -9,7 +9,7 @@ import { MarkHideWhenDock } from '../tools/score-studio/studio/menuHideWhenDock.
 const STUDIO = '../tools/score-studio/studio/';
 const read = (name) => readFileSync(new URL(`${STUDIO}${name}`, import.meta.url), 'utf8');
 const table = JSON.parse(read('menuCommands.json'));
-const css = read('dock/dockWorkspace.css');
+const css = read('theme/dock.css');
 const windowMenu = table.menus.find((menu) => menu.id === 'window');
 
 test('the Tabs group of the Window menu is flagged, and Editor panes and the rest are not', () =>

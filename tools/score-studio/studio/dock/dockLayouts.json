@@ -4,11 +4,9 @@
     "Default": {
       "version": 1,
       "zones": {
-        "left": [
-          "T2"
-        ],
+        "left": [],
         "right": [
-          "T3"
+          "S2"
         ],
         "bottom": [],
         "center": "T1"
@@ -38,12 +36,24 @@
             "properties"
           ],
           "active": "properties"
+        },
+        "S2": {
+          "kind": "split",
+          "direction": "column",
+          "children": [
+            "T3",
+            "T2"
+          ],
+          "sizes": [
+            0.62,
+            0.38
+          ]
         }
       },
       "floats": {},
       "zoneSizes": {
         "left": 260,
-        "right": 420,
+        "right": 400,
         "bottom": 220
       },
       "autoHide": {
@@ -102,7 +112,13 @@
     "Deploy & test": {
       "extends": "Default",
       "zones": {
-        "center": "S1"
+        "center": "S1",
+        "left": [
+          "T2"
+        ],
+        "right": [
+          "T3"
+        ]
       },
       "nodes": {
         "T1": {

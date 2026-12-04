@@ -128,11 +128,17 @@ export class DockActions
     EdgeClick(zone, paneId)
     {
         this.host.flyout.Toggle(zone, paneId);
-        if (this.host.flyout.IsOpen)
+        const opened = this.host.flyout.IsOpen;
+        if (opened)
         {
             this.#layout.Activate(paneId);
         }
         this.host.Refresh();
+        // An auto-hidden document starts its content (Effects src, Play, Sandbox) when shown.
+        if (opened)
+        {
+            this.host.ClickTab(paneId);
+        }
     }
 
     CloseFlyout()

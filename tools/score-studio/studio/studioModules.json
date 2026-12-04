@@ -261,6 +261,12 @@
       "$note": "Status item: the draft status words."
     },
     {
+      "id": "branchStatus",
+      "path": "./status/branchStatus.js",
+      "enabled": true,
+      "$note": "Status item: the current Git branch, as the topbar's branch button shows it."
+    },
+    {
       "id": "historyList",
       "path": "./history/historyList.js",
       "enabled": true,
@@ -1417,11 +1423,17 @@
       "$note": "The topbar live status pill (Stock build or Local deploy: N lists). Listens on its own button."
     },
     {
+      "id": "publishButton",
+      "path": "./publishButton.js",
+      "enabled": true,
+      "$note": "The topbar Publish button; it opens the File > Publish dialog."
+    },
+    {
       "id": "deployTopbar",
       "path": "./deployTopbar.js",
       "enabled": true,
       "wiredByBoot": true,
-      "$note": "Builds the branch menu, Run menu and status pill into #studio-deploybar and refreshes them from the server."
+      "$note": "Builds the branch menu, Run menu and status pill into the topbar (Run in the centre; Publish, branch and status at the right) and refreshes them from the server."
     },
     {
       "id": "deployManifest",
@@ -1454,16 +1466,46 @@
       "$note": "What the Deploy & Lists pane's buttons do: Deploy & Play, Reset, Promote, Save, Save as, Export and the deploy toggle. No listeners of its own."
     },
     {
+      "id": "deployPopover",
+      "path": "./deployPopover.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists pane's floating menu, opened under a button so no row clips it. Listens on the document only while open."
+    },
+    {
+      "id": "deployRowMenus",
+      "path": "./deployRowMenus.js",
+      "enabled": true,
+      "$note": "The entries of a Deploy & Lists row's mode picker and ⋮ menu. No listeners of its own."
+    },
+    {
+      "id": "deployPaneHead",
+      "path": "./deployPaneHead.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists head: the Deploy N & Play split button and its Reset, Promote and merge menu. Listens on its buttons."
+    },
+    {
+      "id": "deployPaneFilter",
+      "path": "./deployPaneFilter.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists Filter button: kinds shown and Only deployed. Listens on its button."
+    },
+    {
+      "id": "deployRunTarget",
+      "path": "./deployRunTarget.js",
+      "enabled": true,
+      "$note": "The run target word for the Deploy & Lists summary line, and a signal when the topbar changes it. No DOM."
+    },
+    {
       "id": "deployPaneRows",
       "path": "./deployPaneRows.js",
       "enabled": true,
-      "$note": "Renders one list row of the Deploy & Lists pane with its drawer of chips, path and inline actions. Listeners are on the nodes it builds."
+      "$note": "Renders one dense list row of the Deploy & Lists pane: checkbox, kind badge, name, class and count, mode picker and ⋮, with the open row's chips and file. Listeners are on the nodes it builds."
     },
     {
       "id": "deployPane",
       "path": "./deployPane.js",
       "enabled": true,
-      "$note": "The Deploy & Lists pane's content: tabs, filter, rows and the sticky footer. Listens on its own nodes and the deploy stores."
+      "$note": "The Deploy & Lists pane's content: the deploy head, search and Filter, rows and the summary line. Listens on its own nodes and the deploy stores."
     },
     {
       "id": "deployPaneMount",
