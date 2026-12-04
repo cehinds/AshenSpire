@@ -105,7 +105,8 @@
       "pointerDown": "pointerdown",
       "dblclick": "dblclick",
       "contextMenu": "contextmenu",
-      "keyDown": "keydown"
+      "keyDown": "keydown",
+      "resize": "resize"
     },
     "classes": {
       "root": "dockws-root",
@@ -397,13 +398,16 @@
         "labelKey": "dock.menu.close",
         "requires": "closable"
       }
-    }
+    },
+    "autoHideAction": "autoHide",
+    "closeAction": "close"
   },
   "flyout": {
-    "$note": "The auto hide flyout: the keys that close it and the class names it needs.",
+    "$note": "The auto hide flyout: the keys that close it, and what counts as a dialog that owns Escape and presses.",
     "closeKeys": [
       "Escape"
-    ]
+    ],
+    "modalSelector": "dialog[open], [aria-modal=\"true\"]"
   },
   "windowMenu": {
     "$note": "The Window menu's Panes list, filled while the dock is on: the host the menu builder makes, and the item markup.",

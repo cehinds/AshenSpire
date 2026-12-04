@@ -221,3 +221,136 @@ test('showing a closed document pane presses its Studio tab so its content start
     assert.equal(tabClicks.at(-1), 'effects');
   });
 });
+
+const ROOT_BOX = {
+  left: 0,
+  top: 0,
+  width: 1000,
+  height: 700,
+};
+const SMALL_BOX = {
+  left: 0,
+  top: 0,
+  width: 500,
+  height: 400,
+};
+
+test('floats are clamped again when the window resizes, and the listener ends with the dock', () =>
+{
+  withKitDom((dom) =>
+  {
+    const media = fakeMedia();
+    fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage(), media);
+    started.renderer.Root.box = ROOT_BOX;
+    started.actions.MovePane('items', {
+      kind: 'float',
+      rect: {
+        left: 900,
+        top: 600,
+        width: 400,
+        height: 300,
+      },
+    });
+    const floatId = started.layout.FindGroup('items').id;
+    assert.equal(started.layout.floats[floatId].left, 900);
+    started.renderer.Root.box = SMALL_BOX;
+    dom.window.dispatchEvent(new dom.Event('resize'));
+    const rect = started.layout.floats[floatId];
+    assert.ok(rect.left <= SMALL_BOX.width - 80, `left ${rect.left} stays on screen`);
+    assert.ok(rect.top <= SMALL_BOX.height - 24, `top ${rect.top} stays on screen`);
+    assert.ok(rect.width <= SMALL_BOX.width);
+    media.setNarrow(true);
+    assert.equal((dom.window.listeners.get('resize') ?? []).length, 0);
+  });
+});
+
+test('a float window drag starts from the clamped rect, not the saved one', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage());
+    started.renderer.Root.box = ROOT_BOX;
+    started.actions.MovePane('items', {
+      kind: 'float',
+      rect: {
+        left: 100,
+        top: 100,
+        width: 400,
+        height: 300,
+      },
+    });
+    const floatId = started.layout.FindGroup('items').id;
+    started.layout.floats[floatId].left = 5000;
+    started.renderer.Render();
+    const clamped = started.renderer.FloatRect(floatId).left;
+    assert.ok(clamped < 1000);
+    const title = started.renderer.Root.querySelector('.dockws-float-title');
+    const press = (type, x, y, target = dom.window) => target.dispatchEvent(
+      new dom.Event(type, { bubbles: true, clientX: x, clientY: y, button: 0 }),
+    );
+    press('pointerdown', 500, 50, title);
+    press('pointermove', 490, 50);
+    press('pointermove', 400, 50);
+    press('pointerup', 400, 50);
+    assert.equal(started.layout.floats[floatId].left, clamped - 100);
+  });
+});
+
+test('Studio opening the tab of a closed pane shows the pane again', () =>
+{
+  withKitDom((dom, win) =>
+  {
+    let notify = null;
+    win.MutationObserver = class
+    {
+      constructor(callback) { notify = callback; }
+      observe() {}
+      disconnect() {}
+    };
+    globalThis.MutationObserver = win.MutationObserver;
+    fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage());
+    started.actions.Close('sandbox');
+    assert.equal(started.layout.IsHidden('sandbox'), true);
+    dom.document.querySelector('.studio-tab[data-tab="cards"]').classList.remove('is-active');
+    dom.document.querySelector('.studio-tab[data-tab="sandbox"]').classList.add('is-active');
+    notify();
+    assert.equal(started.layout.IsHidden('sandbox'), false);
+    assert.equal(started.layout.FindGroup('sandbox').active, 'sandbox');
+  });
+});
+
+function openFlyout(dom)
+{
+  fakeStudioPage(dom);
+  const started = startWorkspace(memoryStorage());
+  started.layout.SetAutoHide('left', true);
+  started.actions.EdgeClick('left', 'deploy');
+  return started;
+}
+
+test('the flyout ignores Escape that was handled, or that belongs to an open dialog', () =>
+{
+  withKitDom((dom, win) =>
+  {
+    const started = openFlyout(dom);
+    win.press('Escape', { defaultPrevented: true });
+    assert.equal(started.flyout.IsOpen, true, 'a handled Escape leaves it open');
+    const dialog = dom.document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    dom.document.body.append(dialog);
+    win.press('Escape');
+    assert.equal(started.flyout.IsOpen, true, 'an open dialog keeps it open');
+    dialog.remove();
+    const modal = dom.document.createElement('div');
+    modal.setAttribute('aria-modal', 'true');
+    dom.document.body.append(modal);
+    win.press('Escape');
+    assert.equal(started.flyout.IsOpen, true, 'an aria-modal element keeps it open');
+    modal.remove();
+    win.press('Escape');
+    assert.equal(started.flyout.IsOpen, false);
+  });
+});

@@ -43,6 +43,15 @@ export class FloatLayer
         return ClampFloatRect(this.layout.floats[id], this.#bounds());
     }
 
+    /** Writes every window's on-screen rect back into the layout. */
+    ClampAll()
+    {
+        for (const id of Object.keys(this.layout.floats))
+        {
+            this.layout.floats[id] = this.RectOf(id);
+        }
+    }
+
     /** Redraws one window's rect now, for a drag in progress. */
     Apply(id)
     {

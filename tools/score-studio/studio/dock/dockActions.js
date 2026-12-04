@@ -10,12 +10,8 @@ import { FirstGroupUnder } from './dockTree.js';
 const ZONES = workspace.zones;
 const SIDE_ZONES = workspace.sideZones;
 const TARGET_KINDS = workspace.targetKinds;
-const MENU_ACTIONS = Object.freeze(
-    {
-        autoHide: 'autoHide',
-        close: 'close',
-    },
-);
+const AUTO_HIDE_ACTION = workspace.dockMenu.autoHideAction;
+const CLOSE_ACTION = workspace.dockMenu.closeAction;
 
 export class DockActions
 {
@@ -150,12 +146,12 @@ export class DockActions
 
     RunMenuAction(actionName, { paneId })
     {
-        if (actionName === MENU_ACTIONS.autoHide)
+        if (actionName === AUTO_HIDE_ACTION)
         {
             this.TogglePin(paneId);
             return;
         }
-        if (actionName === MENU_ACTIONS.close)
+        if (actionName === CLOSE_ACTION)
         {
             this.Close(paneId);
             return;

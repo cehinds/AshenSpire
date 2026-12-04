@@ -142,6 +142,12 @@ export class DockRenderer
         };
     }
 
+    /** The rect a float window is drawn at: its saved rect, clamped to the workspace. */
+    FloatRect(id)
+    {
+        return this.floatLayer.RectOf(id);
+    }
+
     /** The element of a zone, or of its edge strip, for outside-click tests. */
     ZoneElement(zone)
     {

@@ -151,7 +151,7 @@ export class DockDragController
             geometry: null,
             hit: null,
             startRect: source.floatId
-                ? { ...this.layout.floats[source.floatId] }
+                ? this.renderer.FloatRect(source.floatId)
                 : null,
         };
         BeginPointerDrag({

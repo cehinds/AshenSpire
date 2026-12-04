@@ -164,6 +164,24 @@
       "$note": "The dock workspace's layout model: tab groups, splits, floats, hidden panes, Move, Hide, Show and Normalize, with FromJSON and FromConfig, delegating to the dock modules above. No DOM, no listeners."
     },
     {
+      "id": "dockFlyoutDismiss",
+      "path": "./dock/dockFlyoutDismiss.js",
+      "enabled": true,
+      "$note": "Closes the auto hide flyout on an outside press or Escape unless a dialog or a handled event owns it. Document listeners while the dock is on."
+    },
+    {
+      "id": "dockStudioTabs",
+      "path": "./dock/dockStudioTabs.js",
+      "enabled": true,
+      "$note": "Keeps the dock's tabs and Studio's hidden tab buttons in step. Watches the tab buttons' class."
+    },
+    {
+      "id": "dockParts",
+      "path": "./dock/dockParts.js",
+      "enabled": true,
+      "$note": "Builds the dock workspace's panes and its renderer, actions, drag, menus and Window list."
+    },
+    {
       "id": "dockWorkspace",
       "path": "./dock/dockWorkspace.js",
       "enabled": true,

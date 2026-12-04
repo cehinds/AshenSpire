@@ -5,23 +5,16 @@
 import workspace from './dockWorkspace.json' with { type: 'json' };
 import registry from './dockPanes.json' with { type: 'json' };
 import layoutsConfig from './dockLayouts.json' with { type: 'json' };
-import { ResolvePane } from './dockConfig.js';
 import { DockLayout } from './dockLayout.js';
-import { DockActions } from './dockActions.js';
-import { DockDragController } from './dockDrag.js';
 import { FlyoutState } from './dockFlyout.js';
 import {
-    AttachDockMenus,
-    CreateWindowPanesList,
-} from './dockMenus.js';
-import { DockRenderer } from './dockRenderer.js';
-import { FirstGroupInZone } from './dockTree.js';
-import { CreatePane } from './studioPane.js';
+    CreatePanes,
+    CreateParts,
+} from './dockParts.js';
+import { StudioTabSync } from './dockStudioTabs.js';
 import { StudioText } from '../../studioText.js';
 
 const DOM = workspace.dom;
-const ZONES = workspace.zones;
-const CLASS_ATTRIBUTE = 'class';
 const CHANGE_EVENT = 'change';
 
 /** The roles adapters ask for: `DockHostForRole(DockRoles.deployLists)`. */
@@ -79,9 +72,9 @@ class DockWorkspace
         this.layout = null;
         this.renderer = null;
         this.actions = null;
-        this.flyout = new FlyoutState();
-        this.observer = null;
+        this.tabs = null;
         this.windowList = null;
+        this.flyout = new FlyoutState();
         this.unbinders = [];
     }
 
@@ -92,14 +85,19 @@ class DockWorkspace
             return;
         }
         document.body.classList.add(DOM.bodyClass);
-        this.#createPanes();
+        const created = CreatePanes({
+            text: this.text,
+            getActions: () => this.actions,
+        });
+        this.panes = created.panes;
+        this.mounts = created.mounts;
         this.layout = this.#loadLayout();
         this.#createParts();
         document.querySelector(DOM.hostSelector).append(this.renderer.Root);
         this.isBuilt = true;
         this.#refresh();
-        this.#observeTabs();
-        this.#syncStudioToCentre();
+        this.tabs.Observe();
+        this.tabs.SyncToCentre();
         notifyMode(true);
     }
 
@@ -111,7 +109,7 @@ class DockWorkspace
             return;
         }
         this.#save();
-        this.observer?.disconnect();
+        this.tabs.Disconnect();
         this.unbinders.forEach((unbind) => unbind());
         this.unbinders = [];
         this.windowList.Clear();
@@ -124,7 +122,7 @@ class DockWorkspace
         notifyMode(false);
         this.renderer.Root.remove();
         document.body.classList.remove(DOM.bodyClass);
-        this.#clickActiveStudioTab();
+        this.tabs.ClickActive();
         this.panes = new Map();
         this.renderer = null;
         this.flyout.Close();
@@ -154,120 +152,40 @@ class DockWorkspace
         }
     }
 
-    #createPanes()
-    {
-        const actions = {
-            onPin: (paneId) => this.actions.TogglePin(paneId),
-            onClose: (paneId) => this.actions.Close(paneId),
-        };
-        for (const paneId of Object.keys(registry.panes))
-        {
-            const entry = ResolvePane(registry, paneId);
-            const pane = CreatePane(entry, {
-                text: this.text,
-                actions,
-            });
-            this.#mountExisting(pane, entry.mount);
-            this.panes.set(paneId, pane);
-        }
-    }
-
-    // The renderer, the actions on it, drag, menus and the Window menu list.
+    // The renderer and what acts on it, then the Studio tab sync and the window resize clamp.
     #createParts()
     {
-        const host = {
-            layout: this.layout,
-            registry,
-            panes: this.panes,
-            flyout: this.flyout,
-            Renderer: () => this.renderer,
-            Refresh: () => this.#refresh(),
-            ClickTab: (paneId) => this.#clickTab(paneId),
-        };
-        this.actions = new DockActions(host);
-        this.renderer = new DockRenderer({
+        const parts = CreateParts({
             layout: this.layout,
             panes: this.panes,
             text: this.text,
             flyout: this.flyout,
-            handlers: {
-                onActivatePane: (paneId) => this.actions.Activate(paneId),
-                onEdgeClick: (zone, paneId) => this.actions.EdgeClick(zone, paneId),
-                onCloseFloat: (floatId) => this.actions.CloseFloat(floatId),
-                onChange: () => this.#save(),
-            },
+            Save: () => this.#save(),
+            Refresh: () => this.#refresh(),
+            ClickTab: (paneId) => this.tabs.ClickTab(paneId),
         });
-        new DockDragController({
-            renderer: this.renderer,
-            layout: this.layout,
-            panes: this.panes,
-            handlers: {
-                onDrop: (source, target) => this.actions.Drop(source, target),
-                onFloatMoved: () => this.#save(),
-            },
-        }).Attach();
-        const menuHost = {
-            panes: this.panes,
+        this.actions = parts.actions;
+        this.renderer = parts.renderer;
+        this.windowList = parts.windowList;
+        this.unbinders = [...parts.unbinders, this.#clampFloatsOnResize()];
+        this.tabs = new StudioTabSync({
             layout: this.layout,
             actions: this.actions,
-        };
-        this.unbinders.push(AttachDockMenus({
-            root: this.renderer.Root,
-            host: menuHost,
-            text: this.text,
-        }));
-        this.windowList = CreateWindowPanesList({
-            host: menuHost,
-            text: this.text,
+            IsBuilt: () => this.isBuilt,
+            Refresh: () => this.#refresh(),
         });
-        this.unbinders.push(this.#dismissFlyoutOutside());
     }
 
-    // A press outside the flyout, or Escape, slides it back.
-    #dismissFlyoutOutside()
+    // Floats saved on a bigger screen come back on screen when the window shrinks.
+    #clampFloatsOnResize()
     {
-        const onPress = (event) =>
+        const onResize = () =>
         {
-            const zone = this.flyout.Zone;
-            const isInside = zone && (this.renderer.ZoneElement(zone).contains(event.target)
-                || this.renderer.EdgeElement(zone).contains(event.target));
-            if (this.flyout.IsOpen && !isInside)
-            {
-                this.actions.CloseFlyout();
-            }
+            this.renderer.floatLayer.ClampAll();
+            this.#refresh();
         };
-        const onKey = (event) =>
-        {
-            if (workspace.flyout.closeKeys.includes(event.key))
-            {
-                this.actions.CloseFlyout();
-            }
-        };
-        document.addEventListener(DOM.events.pointerDown, onPress, true);
-        document.addEventListener(DOM.events.keyDown, onKey, true);
-        return () =>
-        {
-            document.removeEventListener(DOM.events.pointerDown, onPress, true);
-            document.removeEventListener(DOM.events.keyDown, onKey, true);
-        };
-    }
-
-    // A placeholder keeps the panel's old place so a teardown can put it back.
-    #mountExisting(pane, selector)
-    {
-        const node = document.querySelector(selector);
-        if (!node)
-        {
-            return;
-        }
-        const placeholder = document.createElement(DOM.tags.block);
-        placeholder.hidden = true;
-        node.replaceWith(placeholder);
-        pane.Mount(node);
-        this.mounts.push({
-            node,
-            placeholder,
-        });
+        window.addEventListener(DOM.events.resize, onResize);
+        return () => window.removeEventListener(DOM.events.resize, onResize);
     }
 
     #loadLayout()
@@ -300,85 +218,6 @@ class DockWorkspace
         this.renderer.Render();
         this.#save();
         this.windowList.Refresh();
-    }
-
-    #tabButton(tab)
-    {
-        const selector = DOM.tabButtonSelector.replace(DOM.tabToken, tab);
-        return document.querySelector(selector);
-    }
-
-    // The hidden Studio tab button keeps running openTab, so no tab logic is copied here.
-    #clickTab(paneId)
-    {
-        const tab = registry.panes[paneId]?.tab;
-        if (tab)
-        {
-            this.#tabButton(tab)?.click();
-        }
-    }
-
-    #activeStudioTab()
-    {
-        const selector = `${DOM.tabButtonsSelector}.${DOM.activeTabClass}`;
-        return document.querySelector(selector);
-    }
-
-    // Studio starts on one tab; the saved layout may have another centre pane active.
-    #syncStudioToCentre()
-    {
-        const group = FirstGroupInZone(this.layout, ZONES.center);
-        const tab = registry.panes[group?.active]?.tab;
-        const studioTab = this.#activeStudioTab()?.dataset[DOM.tabDatasetName];
-        if (tab && tab !== studioTab)
-        {
-            this.#tabButton(tab)?.click();
-        }
-    }
-
-    // After a teardown the panels' own active flags are stale; opening the tab again fixes them.
-    #clickActiveStudioTab()
-    {
-        this.#activeStudioTab()?.click();
-    }
-
-    #paneForTab(tab)
-    {
-        const found = Object.entries(registry.panes).find(([, entry]) => entry.tab === tab);
-        return found?.[0] ?? null;
-    }
-
-    // Studio switches tabs itself (menus, shortcuts); the dock follows its active tab button.
-    #observeTabs()
-    {
-        if (typeof MutationObserver !== 'function')
-        {
-            return;
-        }
-        this.observer = new MutationObserver(() => this.#syncActiveTab());
-        for (const button of document.querySelectorAll(DOM.tabButtonsSelector))
-        {
-            this.observer.observe(button, {
-                attributes: true,
-                attributeFilter: [CLASS_ATTRIBUTE],
-            });
-        }
-    }
-
-    #syncActiveTab()
-    {
-        if (!this.isBuilt)
-        {
-            return;
-        }
-        const tab = this.#activeStudioTab()?.dataset[DOM.tabDatasetName];
-        const paneId = this.#paneForTab(tab);
-        if (!paneId || this.layout.FindGroup(paneId)?.active === paneId)
-        {
-            return;
-        }
-        this.layout.Activate(paneId);
-        this.#refresh();
     }
 }
 

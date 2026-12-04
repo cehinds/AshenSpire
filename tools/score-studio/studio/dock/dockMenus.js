@@ -10,7 +10,7 @@ const { attributes: ATTRIBUTES, events: EVENTS, classes: CLASSES } = DOM;
 const SELECTORS = DOM.selectors;
 const SIDE_ZONES = workspace.sideZones;
 const WINDOW_MENU = workspace.windowMenu;
-const AUTO_HIDE_ACTION = 'autoHide';
+const AUTO_HIDE_ACTION = workspace.dockMenu.autoHideAction;
 
 // The title bar or tab under a press; a button on a title bar is not one.
 function gripAt(target)
