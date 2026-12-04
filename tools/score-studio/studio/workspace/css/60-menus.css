@@ -1,0 +1,31 @@
+  /* Menus and the filter popover share one look. */
+  .menu {
+    position: absolute;
+    z-index: 45;
+    min-width: 210px;
+    max-height: 70%;
+    overflow: auto;
+    background: #20242f;
+    border: 1px solid #353b4b;
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+    padding: 4px;
+    display: grid;
+    align-content: start;
+  }
+  .menu .mi { height: 28px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 5px; cursor: pointer; font-size: 12.5px; }
+  .menu .mi:hover { background: var(--raised); }
+  .menu .mi .ic { width: 14px; text-align: center; color: var(--muted); }
+  .menu .mi .hint { margin-left: auto; color: var(--muted); font-size: 11px; font-family: var(--mono); }
+  .menu .mi.danger { color: var(--red); }
+  .menu .head { font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding: 8px 8px 2px; display: flex; justify-content: space-between; }
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; width: auto; }
+  .menu .mi input { margin: 0; }
+  .menu .order { margin-left: auto; display: flex; gap: 2px; opacity: 0; }
+  .menu .mi:hover .order { opacity: 1; }
+  .menu .order button { width: 20px; height: 20px; border: 1px solid var(--line); border-radius: 4px; background: var(--raised); color: var(--muted); cursor: pointer; font-size: 10px; }
+  .menu .sortline { display: flex; gap: 6px; padding: 4px 8px; }
+  .menu .sortline select { flex: 1; }
+  .menu .link { color: #9db9ff; }
+
+

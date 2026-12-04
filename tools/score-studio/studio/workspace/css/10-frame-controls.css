@@ -1,0 +1,100 @@
+  .frame {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  /* One control system: one height, radius, border and hover everywhere. */
+  .ctl {
+    height: var(--control-h);
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--raised);
+    color: var(--fg);
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .ctl:hover { border-color: #3a4152; }
+  .ctl:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .ctl.ghost { background: transparent; border-color: transparent; }
+  .ctl.ghost:hover { border-color: var(--line); background: var(--raised); }
+  .ctl.icon { width: var(--control-h); padding: 0; justify-content: center; flex: none; }
+  .ctl.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ctl.run { background: var(--green-soft); border-color: rgba(63, 178, 127, .45); color: #8be0b6; }
+  .ctl .count { background: var(--accent); color: #fff; border-radius: 8px; font-size: 10px; padding: 0 5px; line-height: 15px; }
+  .caret { color: var(--muted); font-size: 10px; }
+  /* Flat buttons: no box until hover or while their menu is open; X5b brings the box back. */
+  button.ctl, label.ctl { background: transparent; border-color: transparent; }
+  button.ctl:hover, label.ctl:hover, button.ctl.is-open { background: var(--raised); border-color: #3a4152; }
+  button.ctl.primary { background: transparent; border-color: transparent; color: #9db9ff; font-weight: 600; }
+  button.ctl.primary:hover, button.ctl.primary.is-open { background: var(--accent-soft); border-color: var(--accent); }
+  button.ctl.run { background: transparent; border-color: transparent; color: #8be0b6; font-weight: 600; }
+  button.ctl.run:hover, button.ctl.run.is-open { background: var(--green-soft); border-color: rgba(63, 178, 127, .55); }
+  .frame select.ctl { background: transparent; border-color: transparent; }
+  .frame select.ctl:hover, .frame select.ctl:focus { background: var(--raised); border-color: #3a4152; }
+  .dock-guide {
+    position: fixed;
+    z-index: 62;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    background: #20242f;
+    border: 1px solid var(--accent);
+    color: #9db9ff;
+    font-size: 15px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .5);
+  }
+  .dock-guide.on { background: var(--accent); color: #fff; }
+  .split { display: inline-flex; flex: none; }
+  .split .ctl:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .split .ctl:last-child { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: none; width: 24px; padding: 0; justify-content: center; }
+  input.ctl { cursor: text; }
+  input.ctl::placeholder { color: var(--muted); }
+  .pill {
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    background: var(--raised);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
+  .pill.on { background: var(--green-soft); color: #8be0b6; border-color: rgba(63, 178, 127, .4); }
+  .pill.on .dot { background: var(--green); }
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: #9db9ff;
+    flex: none;
+  }
+  .badge.loadout { background: var(--amber-soft); color: #f0c77e; }
+  .badge.item { background: var(--violet-soft); color: #c9b2ff; }
+  .badge.card { background: var(--green-soft); color: #8be0b6; }
+
