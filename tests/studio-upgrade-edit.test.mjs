@@ -12,6 +12,7 @@ import { scoring } from '../src/content/generated/scoring.js';
 import { isCostOptOut } from '../src/model/actionCosts.js';
 import * as Profile from '../src/model/gameProfile.js';
 import { MemoryStorage } from './helpers/studioStorage.mjs';
+import { EmitStudioEvent, StudioEventNames } from '../tools/score-studio/studio/studioEvents.js';
 
 globalThis.localStorage ??= MemoryStorage();
 globalThis.location ??= { search: '' };
@@ -244,16 +245,42 @@ test('projectGameCard zeroes disabled resource costs on Studio-upgraded cards', 
     }
 });
 
-test('turning Auto on then restoring the custom text (Undo) leaves the upgrade custom', () =>
+// The Auto toggle as the editors run it: set the mode, then rewrite when the mode reads Auto.
+function toggleAuto(card, on)
+{
+  AutoText.SetUpgradeAutoText(card, on);
+  AutoText.SyncUpgradeText(card, AutoText.IsUpgradeAutoText(card));
+}
+
+function undoTo(card, upgrade)
+{
+  card.upgrade = structuredClone(upgrade);
+  EmitStudioEvent(StudioEventNames.historyStep);
+}
+
+test('Auto on rewrites custom upgrade text, and Undo brings back the text and the custom mode', () =>
 {
   const card = sweepCard();
   Edit.AddUpgradeEffect(card, Case.addedOp);
   AutoText.SetUpgradeAutoText(card, false);
   Edit.SetUpgradeText(card, Case.typedText);
   const custom = structuredClone(card.upgrade);
-  AutoText.SetUpgradeAutoText(card, true);
-  AutoText.SyncUpgradeText(card, true);
+  toggleAuto(card, true);
+  assert.notEqual(card.upgrade.textTemplate, Case.typedText, 'Auto on writes the effects text');
   assert.equal(AutoText.IsUpgradeAutoText(card), true);
-  card.upgrade = custom;
+  undoTo(card, custom);
   assert.equal(AutoText.IsUpgradeAutoText(card), false, 'the restored text reads as custom');
+});
+
+test('typing custom text then Undo back to the effects text reads as Auto again', () =>
+{
+  const card = sweepCard();
+  Edit.AddUpgradeEffect(card, Case.addedOp);
+  toggleAuto(card, true);
+  const automatic = structuredClone(card.upgrade);
+  AutoText.SetUpgradeAutoText(card, false);
+  Edit.SetUpgradeText(card, Case.typedText);
+  assert.equal(AutoText.IsUpgradeAutoText(card), false);
+  undoTo(card, automatic);
+  assert.equal(AutoText.IsUpgradeAutoText(card), true);
 });

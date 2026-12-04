@@ -90,3 +90,15 @@ test('an import lays the pasted section keys over the current ones', () =>
   assert.deepEqual(JSON.parse(merged.slice), { effects: [{ op: 'block' }] });
   assert.equal(MergedImport(EFFECTS, card, { name: 'Only this' }).empty, true);
 });
+
+test('an import whose value is the wrong kind changes nothing and names the key', () =>
+{
+  const card = {
+    id: 'import-kind-card',
+    name: 'Import kind card',
+    effects: [DAMAGE],
+  };
+  const result = MergedImport(EFFECTS, card, { effects: 'not a list' });
+  assert.deepEqual(result.mismatched, ['effects']);
+  assert.equal(result.slice, undefined);
+});

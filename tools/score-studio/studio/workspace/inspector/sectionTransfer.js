@@ -42,9 +42,29 @@ export function SectionData(sectionId, card)
         .map(([name, sliceKey]) => [name, slice[sliceKey]]));
 }
 
+const ARRAY_KIND = 'array';
+const NULL_KIND = 'null';
+
+function kindOf(value)
+{
+    if (Array.isArray(value))
+    {
+        return ARRAY_KIND;
+    }
+    return value === null
+        ? NULL_KIND
+        : typeof value;
+}
+
+function sameKind(current, pasted)
+{
+    return kindOf(current) === kindOf(pasted);
+}
+
 /**
  * The slice to write for pasted JSON: the card's current slice with the section's keys the JSON
- * holds laid over it. Returns { slice } or { empty: true } when the JSON holds none of them.
+ * holds laid over it. Returns { slice }, { empty: true } when the JSON holds none of them, or
+ * { mismatched } naming keys whose value is not the kind the card holds (a word for a number).
  */
 export function MergedImport(sectionId, card, pasted)
 {
@@ -54,6 +74,13 @@ export function MergedImport(sectionId, card, pasted)
         return { empty: true };
     }
     const merged = JSON.parse(SliceOf(sectionId, card));
+    const isWrongKind = ([name, sliceKey]) =>
+        sliceKey in merged && !sameKind(merged[sliceKey], pasted[name]);
+    const mismatched = known.filter(isWrongKind).map(([name]) => name);
+    if (mismatched.length)
+    {
+        return { mismatched };
+    }
     known.forEach(([name, sliceKey]) =>
     {
         merged[sliceKey] = pasted[name];
@@ -155,6 +182,11 @@ export async function ImportSection(sectionId, card)
     if (result.empty)
     {
         WorkspaceToast(words('importEmpty', { name, keys: namesOf(sectionId).join(', ') }), null);
+        return;
+    }
+    if (result.mismatched)
+    {
+        WorkspaceToast(words('importWrongKind', { keys: result.mismatched.join(', ') }), null);
         return;
     }
     WriteSlice(sectionId, card.id, result.slice);

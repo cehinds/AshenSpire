@@ -196,6 +196,7 @@
     "importNotObject": "it must be an object of keys.",
     "importBad": "Not valid JSON: {reason}",
     "importEmpty": "Nothing to import: that JSON has none of the keys {name} holds ({keys}).",
+    "importWrongKind": "Nothing imported: {keys} must keep the kind of value the card has (a number stays a number).",
     "partsHead": "Show in {name}",
     "partsReset": "Reset to default",
     "partsResetTip": "Show the parts {name} starts with, in their order.",
