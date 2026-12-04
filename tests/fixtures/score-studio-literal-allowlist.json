@@ -784,7 +784,7 @@
       "max": 17
     },
     "tools/score-studio/studio/workspace/debug/debugInstall.js": {
-      "max": 2
+      "max": 0
     },
     "tools/score-studio/studio/workspace/debug/debugMenu.js": {
       "max": 6

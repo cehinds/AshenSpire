@@ -2,10 +2,26 @@
   "$note": "How Studio tells which environment it runs in, and the Debug menu's toggles and overlay (studio/workspace/debug/*.js). What each environment does is in appsettings.json; words are in studioText/workspaceDebug.json.",
   "environment": {
     "$note": "Detection only. The channel is the folder before score-studio in the page address (the site publishes <channel>/score-studio/).",
-    "ids": ["local", "dev", "test", "release", "main"],
-    "localHosts": ["localhost", "127.0.0.1", "[::1]", ""],
+    "ids": [
+      "local",
+      "dev",
+      "test",
+      "release",
+      "main"
+    ],
+    "localHosts": [
+      "localhost",
+      "127.0.0.1",
+      "[::1]",
+      ""
+    ],
     "$note_localHosts": "An empty host is a file page.",
-    "channels": ["dev", "test", "release", "main"],
+    "channels": [
+      "dev",
+      "test",
+      "release",
+      "main"
+    ],
     "folder": "score-studio",
     "rootAliasChannel": "dev",
     "$note_rootAliasChannel": "The older /score-studio/ address opens this channel's Studio.",
@@ -15,7 +31,11 @@
     "override": {
       "$note": "?env=<id> picks the environment for testing, only where the page is detected as one of allowedIn.",
       "param": "env",
-      "allowedIn": ["local", "dev", "test"]
+      "allowedIn": [
+        "local",
+        "dev",
+        "test"
+      ]
     }
   },
   "settingsFiles": {
@@ -35,14 +55,21 @@
     "menuValue": "1"
   },
   "toggles": [
-    { "id": "showLabels" },
-    { "id": "outlineSections" },
-    { "id": "highlightUnwired" },
-    { "id": "verboseOutput" }
+    {
+      "id": "showLabels"
+    },
+    {
+      "id": "outlineSections"
+    },
+    {
+      "id": "highlightUnwired"
+    },
+    {
+      "id": "verboseOutput"
+    }
   ],
   "overlay": {
     "$note": "The layer over the frame that draws labels and boxes. Sizes are px.",
-    "stylesheet": "../debug.css",
     "layerId": "debug-layer",
     "tags": {
       "layer": "div",
@@ -69,8 +96,15 @@
     "paneSelector": "[data-node]",
     "paneAttribute": "node",
     "titleSelector": "[title]",
-    "events": { "resize": "resize", "scroll": "scroll" },
-    "watchedAttributes": ["class", "style", "hidden"],
+    "events": {
+      "resize": "resize",
+      "scroll": "scroll"
+    },
+    "watchedAttributes": [
+      "class",
+      "style",
+      "hidden"
+    ],
     "textMaxChars": 80,
     "stateMaxChars": 24,
     "ellipsis": "…"

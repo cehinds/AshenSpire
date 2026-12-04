@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const model = await import('../tools/score-studio/studio/workspace/code/codeModel.js');
 const TEXT = JSON.stringify(
   {
-    id: 'core.strike',
+    id: 'core.fixtureCard',
     name: 'Strike',
     class: 'colorless',
     rarity: 'common',

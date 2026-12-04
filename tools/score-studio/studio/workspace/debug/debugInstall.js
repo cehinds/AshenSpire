@@ -11,7 +11,6 @@ import {
 } from './labelLayer.js';
 
 const { overlay } = debug;
-const STYLESHEET_REL = 'stylesheet';
 let queued = false;
 
 function queueRefresh()
@@ -26,14 +25,6 @@ function queueRefresh()
         queued = false;
         RefreshOverlay();
     });
-}
-
-function addStylesheet()
-{
-    const link = document.createElement('link');
-    link.rel = STYLESHEET_REL;
-    link.href = new URL(overlay.stylesheet, import.meta.url).href;
-    document.head.append(link);
 }
 
 function watchLayout(frame)
@@ -64,7 +55,6 @@ export function InstallDebug()
     {
         return;
     }
-    addStylesheet();
     watchLayout(KitFrame());
     OnToggleChange(queueRefresh);
     queueRefresh();

@@ -13,7 +13,13 @@
       "$note": "Values a section's fields set inside the card's effects (Target rewrites every targeted effect, HP cost sets the loseHp effect). Each is kept as one value and put back through the field's own setter, so other effect edits stay.",
       "E2": ["target", "hpCost"]
     },
-    "derivedPrefix": "@"
+    "derivedPrefix": "@",
+    "regeneratesText": {
+      "$note": "Sections whose Undo or Back to applied lets Auto text rewrite the card text from the restored mechanics (custom text is kept). Card text (E5) restores its own text instead.",
+      "E2": true,
+      "E3": true,
+      "E4": true
+    }
   },
   "flash": {
     "$note": "After Apply or Undo the button says what it did for holdMs, fades for fadeMs, then the tools hide again when there is nothing left to apply or undo.",

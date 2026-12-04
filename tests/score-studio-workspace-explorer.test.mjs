@@ -63,7 +63,7 @@ function fixtureSource()
             { name: 'cards', path: SAVE_CARDS_PATH },
         ],
         cards: [
-            { id: 'core.strike', name: 'Strike', changed: false },
+            { id: 'core.fixtureCard', name: 'Strike', changed: false },
             { id: 'custom.slash', name: 'Slash', changed: true },
         ],
         items: [{ key: 'weapon:sword', name: 'Vigil Blade' }],
@@ -97,8 +97,8 @@ test('the files are the Save files and one JSON file per record', () =>
     assert.deepEqual(saved.map((file) => file.path), [SAVE_DECKS_PATH, SAVE_CARDS_PATH]);
     assert.deepEqual(saved.map((file) => file.ref), ['decks', 'cards']);
     assert.ok(saved.every((file) => file.generated));
-    const card = files.find((file) => file.ref === 'core.strike');
-    assert.equal(card.path, 'cards/core.strike.json');
+    const card = files.find((file) => file.ref === 'core.fixtureCard');
+    assert.equal(card.path, 'cards/core.fixtureCard.json');
     assert.equal(card.kind, kinds.card);
     assert.equal(card.label, 'Strike');
 });
@@ -139,7 +139,7 @@ test('rows list folders before files, sorted, with their depth', () =>
     assert.equal(rows[1].depth, 1);
     assert.deepEqual(
         pathsOf(rows).filter((path) => path.startsWith('cards/')),
-        ['cards/core.strike.json', 'cards/custom.slash.json'],
+        ['cards/core.fixtureCard.json', 'cards/custom.slash.json'],
     );
 });
 
@@ -195,10 +195,10 @@ test('the Window menu offers the explorer and the code view, and both panes are 
 });
 
 const CARD_FILE = {
-    path: 'cards/core.strike.json',
-    name: 'core.strike.json',
+    path: 'cards/core.fixtureCard.json',
+    name: 'core.fixtureCard.json',
     kind: kinds.card,
-    ref: 'core.strike',
+    ref: 'core.fixtureCard',
 };
 const SAVE_FILE = {
     path: SAVE_DECKS_PATH,
@@ -263,7 +263,7 @@ test('a read-only document is never applied', () =>
 test('valid JSON goes to the document, and its refusal comes back as the problem', () =>
 {
     const accepting = fakeDocument();
-    const text = '{"id": "core.strike", "name": "Strike II"}';
+    const text = '{"id": "core.fixtureCard", "name": "Strike II"}';
     const ok = ApplyText(accepting, text);
     assert.equal(ok.ok, true);
     assert.equal(ok.name, 'Strike');
@@ -303,7 +303,7 @@ test('a failed apply keeps the edits and the problem; an applied one clears both
     assert.equal(IsDirty(CARD_FILE.path), true);
     assert.equal(ProblemOf(CARD_FILE.path).line, 1);
     assert.deepEqual(document.applied, []);
-    const fixed = '{"id": "core.strike"}';
+    const fixed = '{"id": "core.fixtureCard"}';
     SetDraft(CARD_FILE.path, fixed);
     const applied = ApplyEdit(CARD_FILE, document, fixed);
     assert.equal(applied.ok, true);

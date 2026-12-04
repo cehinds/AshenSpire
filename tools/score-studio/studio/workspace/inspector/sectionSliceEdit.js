@@ -72,12 +72,21 @@ function restoreKeys(sectionId, data)
     };
 }
 
+// The card's name never changes on a restore; its Auto text follows restored mechanics.
+function restoreOptions(sectionId)
+{
+    return {
+        ...KEEP_NAMES,
+        autoText: Boolean(memory.regeneratesText[sectionId]),
+    };
+}
+
 /** Writes the slice text (from sectionMemory.js) onto the card as one edit. */
 export function WriteSlice(sectionId, cardId, sliceText)
 {
     const data = JSON.parse(sliceText);
     WithCardSelected(
         cardId,
-        () => MutateSelectedCard(restoreKeys(sectionId, data), KEEP_NAMES),
+        () => MutateSelectedCard(restoreKeys(sectionId, data), restoreOptions(sectionId)),
     );
 }

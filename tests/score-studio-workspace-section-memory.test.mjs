@@ -12,7 +12,7 @@ const EFFECTS = 'E3';
 function card(changes = {})
 {
   return {
-    id: 'strike',
+    id: 'fixture-card',
     rarity: 'common',
     class: 'colorless',
     effects: [{ op: 'damage', amount: 6 }],
