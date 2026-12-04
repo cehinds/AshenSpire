@@ -413,12 +413,12 @@ body.studio-body .ce-impact-more { color: var(--st-muted); }
 }
 
 /* Game rules inside the Customize pane: Studio's own pane layout instead of the tab's. */
-body.studio-body #studio-customization-pane .content-editor { overflow: visible; }
-body.studio-body #studio-customization-pane .ce-toolbar {
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .content-editor { overflow: visible; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-toolbar {
   flex-wrap: wrap;
   padding: 10px 12px;
 }
-body.studio-body #studio-customization-pane .ce-section-select {
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-section-select {
   flex: 1 1 60%;
   min-width: 0;
   height: var(--studio-control-h, 32px);
@@ -427,15 +427,15 @@ body.studio-body #studio-customization-pane .ce-section-select {
   border: 1px solid var(--st-border);
   border-radius: var(--studio-radius, 4px);
 }
-body.studio-body #studio-customization-pane .ce-toolbar .s-btn:first-of-type { margin-left: auto; }
-body.studio-body #studio-customization-pane .ce-status { flex: 1 1 100%; order: 5; }
-body.studio-body #studio-customization-pane .ce-body { flex-direction: column; overflow: visible; }
-body.studio-body #studio-customization-pane .ce-list-pane {
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-toolbar .s-btn:first-of-type { margin-left: auto; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-status { flex: 1 1 100%; order: 5; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-body { flex-direction: column; overflow: visible; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-list-pane {
   width: auto;
   border-right: 0;
   border-bottom: 1px solid var(--st-border);
 }
-body.studio-body #studio-customization-pane .ce-search {
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-search {
   display: block;
   box-sizing: border-box;
   width: calc(100% - 2 * var(--studio-gap-2));
@@ -446,35 +446,35 @@ body.studio-body #studio-customization-pane .ce-search {
   border-radius: var(--studio-radius, 4px);
   padding: 0 8px;
 }
-body.studio-body #studio-customization-pane .ce-list { flex: none; max-height: 9rem; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-list { flex: none; max-height: 9rem; }
 /* A section with one file goes straight to its editor: no list, no search. */
-body.studio-body #studio-customization-pane .ce-list-pane:has(.ce-list > .ce-entry:only-of-type) { display: none; }
-body.studio-body #studio-customization-pane .ce-form-pane { display: flex; flex-direction: column; overflow: visible; }
-body.studio-body #studio-customization-pane .ce-impact { order: 9; width: auto; margin: var(--studio-gap-2); }
-body.studio-body #studio-customization-pane .ce-form-row { flex-direction: column; align-items: stretch; }
-body.studio-body #studio-customization-pane .ce-used { position: static; width: auto; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-list-pane:has(.ce-list > .ce-entry:only-of-type) { display: none; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-form-pane { display: flex; flex-direction: column; overflow: visible; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-impact { order: 9; width: auto; margin: var(--studio-gap-2); }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-form-row { flex-direction: column; align-items: stretch; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-used { position: static; width: auto; }
 
 /* The overflow button shows only when the toolbar is narrow; wide, Check and Changes sit inline. */
 body.studio-body .ce-more { display: none; }
-body.studio-body #studio-customization-pane .ce-toolbar {
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-toolbar {
   position: relative;
   flex-wrap: nowrap;
   container-type: inline-size;
 }
-body.studio-body #studio-customization-pane .ce-section-select { flex: 1 1 40%; }
-body.studio-body #studio-customization-pane .ce-toolbar .s-btn:first-of-type { margin-left: 0; }
-body.studio-body #studio-customization-pane .ce-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-body.studio-body #studio-customization-pane .ce-status.is-error { position: static; width: auto; height: auto; clip: auto; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-section-select { flex: 1 1 40%; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-toolbar .s-btn:first-of-type { margin-left: 0; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-status.is-error { position: static; width: auto; height: auto; clip: auto; }
 @container (max-width: 520px) {
-  body.studio-body #studio-customization-pane .ce-more { display: inline-flex; }
-  body.studio-body #studio-customization-pane .ce-overflowable { display: none; }
-  body.studio-body #studio-customization-pane .ce-toolbar.is-more-open { flex-wrap: wrap; }
-  body.studio-body #studio-customization-pane .ce-toolbar.is-more-open .ce-overflowable { display: inline-flex; }
+  body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-more { display: inline-flex; }
+  body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-overflowable { display: none; }
+  body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-toolbar.is-more-open { flex-wrap: wrap; }
+  body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-toolbar.is-more-open .ce-overflowable { display: inline-flex; }
 }
 
 /* Many files: a compact select picks the file; one file has no list at all. */
 body.studio-body .ce-entry-select { display: none; }
-body.studio-body #studio-customization-pane .ce-entry-select {
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-entry-select {
   display: block;
   box-sizing: border-box;
   width: calc(100% - 2 * var(--studio-gap-2));
@@ -485,28 +485,28 @@ body.studio-body #studio-customization-pane .ce-entry-select {
   border: 1px solid var(--st-border);
   border-radius: var(--studio-radius, 4px);
 }
-body.studio-body #studio-customization-pane .ce-list { max-height: none; overflow: visible; }
-body.studio-body #studio-customization-pane .ce-list > .ce-entry { display: none; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-list { max-height: none; overflow: visible; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-list > .ce-entry { display: none; }
 
 /* The search shares the toolbar row with the section select. */
 body.studio-body .ce-toolbar .ce-search { margin: 0; flex: 1 1 55%; min-width: 0; }
-body.studio-body #studio-customization-pane .ce-toolbar .ce-search { width: auto; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-toolbar .ce-search { width: auto; }
 body.studio-body .ce-splitter { display: none; }
 
 /* Wide: the list sits left of the editor with a drag handle; narrow: the compact select. */
-body.studio-body #studio-customization-pane .content-editor { container-type: inline-size; }
+body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .content-editor { container-type: inline-size; }
 @container (min-width: 720px) {
-  body.studio-body #studio-customization-pane .ce-body { flex-direction: row; }
-  body.studio-body #studio-customization-pane .ce-list-pane {
+  body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-body { flex-direction: row; }
+  body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-list-pane {
     width: var(--ce-list-width, 300px);
     flex: none;
     border-bottom: 0;
     border-right: 0;
   }
-  body.studio-body #studio-customization-pane .ce-entry-select { display: none; }
-  body.studio-body #studio-customization-pane .ce-list > .ce-entry { display: flex; }
-  body.studio-body #studio-customization-pane .ce-list { overflow: auto; }
-  body.studio-body #studio-customization-pane .ce-splitter {
+  body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-entry-select { display: none; }
+  body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-list > .ce-entry { display: flex; }
+  body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-list { overflow: auto; }
+  body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .ce-splitter {
     display: block;
     flex: none;
     width: 6px;
