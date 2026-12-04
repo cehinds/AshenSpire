@@ -63,16 +63,14 @@ function nameInput(entry)
     return input;
 }
 
-function kindButton(view)
+// The kind cannot change, so it is plain text with its tip, not a button that does nothing.
+function kindLabel(view)
 {
-    const button = ValueButton(
-        view.kindText,
-        headerWords('kindTip', { kind: view.kindText }),
-        () => undefined,
-    );
-    button.disabled = true;
-    button.dataset[attributes.dataLabel] = KIND_LABEL;
-    return button;
+    const label = El(tags.span, item.kindLabelClasses);
+    label.textContent = view.kindText;
+    label.title = headerWords('kindTip', { kind: view.kindText });
+    label.dataset[attributes.dataLabel] = KIND_LABEL;
+    return label;
 }
 
 function pickType(anchor, row)
@@ -98,18 +96,29 @@ function typeButton(row)
     return button;
 }
 
+// A click on the CP reads like a value, so it says what it is instead of folding the Inspector.
+function cpChip(view)
+{
+    const cp = El(tags.span, classes.cp, headerWords('cp', { cp: view.cp, rank: view.rankName }));
+    cp.title = headerWords('cpTip');
+    cp.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        WorkspaceToast(headerWords('cpTip'), null);
+    });
+    return cp;
+}
+
 function identityOf(entry)
 {
     const view = ItemHeader(entry);
     const identity = El(tags.div, classes.dCard);
-    identity.append(nameInput(entry), kindButton(view));
+    identity.append(nameInput(entry), kindLabel(view));
     if (view.typeRow)
     {
         identity.append(El(tags.span, classes.dSep, glyphs.separator), typeButton(view.typeRow));
     }
-    const cp = El(tags.span, classes.cp, headerWords('cp', { cp: view.cp, rank: view.rankName }));
-    cp.title = headerWords('cpTip');
-    identity.append(cp);
+    identity.append(cpChip(view));
     return identity;
 }
 

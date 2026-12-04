@@ -445,6 +445,7 @@
     "$note": "The equipment inspector: a gear tile selected in the gallery shows its item in the same header and sections. Rows per kind, the number picks and the section ids it fills (the card's panes show the item while one is inspected).",
     "labelWidth": 110,
     "columns": 1,
+    "kindLabelClasses": "ctl val ghost",
     "kinds": {
       "weapon": "weapon",
       "armour": "armour",
