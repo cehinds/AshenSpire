@@ -5,6 +5,25 @@ import assert from 'node:assert/strict';
 import sections from '../tools/score-studio/studio/workspace/config/sections.json' with { type: 'json' };
 import partitions from '../tools/score-studio/studio/workspace/config/partitions.json' with { type: 'json' };
 import { StudioText } from '../tools/score-studio/studioText.js';
+import { installDom, rewardDom } from './helpers/dom.mjs';
+import {
+    GetPanels,
+    IsFolded,
+    MutatePanels,
+    ResetPanelsStore,
+} from '../tools/score-studio/studio/workspace/panels/panelsStore.js';
+import { PanelsHooks, RunPanelsHook } from '../tools/score-studio/studio/workspace/panels/panelsHooks.js';
+import {
+    BindSections,
+    ConfigureSections,
+    InstallPanelsSections,
+    SubFoldKey,
+} from '../tools/score-studio/studio/workspace/panels/panelsSections.js';
+import { DropSection } from '../tools/score-studio/studio/workspace/panels/panelsSectionsDom.js';
+import {
+    FillSectionPane,
+    TearOffNow,
+} from '../tools/score-studio/studio/workspace/panels/panelsSectionsTearOff.js';
 import { DefaultPanels } from '../tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js';
 import { Detach } from '../tools/score-studio/studio/workspace/panels/panelsModel.js';
 import { NormalizeLayout } from '../tools/score-studio/studio/workspace/panels/panelsNormalize.js';
@@ -274,4 +293,228 @@ test('the section words resolve', () =>
         const full = partitions.textPrefix + key;
         assert.notEqual(StudioText(full), full);
     });
+});
+
+// ---- The DOM behaviour: binding a pane's section labels ----
+
+const BODY_PANE = 'D';
+const LABEL_CLASS = 'section-label';
+const ITEM_CLASS = 'row';
+const SUB_LABEL_CLASS = sections.classes.subLabel;
+const BOUND_KEY = sections.attributes.bound;
+
+function installSectionsDom()
+{
+    const dom = rewardDom();
+    const proto = Object.getPrototypeOf(dom.document.createElement('div'));
+    Object.defineProperty(proto, 'parentElement', {
+        configurable: true,
+        get()
+        {
+            return this.parentNode;
+        },
+    });
+    const restore = installDom(dom);
+    ResetPanelsStore();
+    ResetSectionsUi();
+    ConfigureSections({
+        viewOf: () => ({}),
+        renderHost: () => null,
+        onChange: () => undefined,
+    });
+    const removeHandlers = InstallPanelsSections();
+    return {
+        dom,
+        restore: () =>
+        {
+            removeHandlers();
+            restore();
+        },
+    };
+}
+
+function section(dom, name)
+{
+    const label = dom.document.createElement('div');
+    label.className = LABEL_CLASS;
+    label.textContent = name;
+    const item = dom.document.createElement('div');
+    item.className = ITEM_CLASS;
+    item.textContent = `${name} body`;
+    return [label, item];
+}
+
+function paneBody(dom, names)
+{
+    const body = dom.document.createElement('div');
+    body.className = 'node-body';
+    names.forEach((name) => body.append(...section(dom, name)));
+    return body;
+}
+
+function labelNames(body)
+{
+    return body.children
+        .filter((child) => child.classList.contains(LABEL_CLASS))
+        .map((child) => child.textContent);
+}
+
+function withSectionsDom(run)
+{
+    const { dom, restore } = installSectionsDom();
+    try
+    {
+        run(dom);
+    }
+    finally
+    {
+        restore();
+    }
+}
+
+function click(dom, node)
+{
+    node.dispatchEvent(new dom.Event('click', { bubbles: true }));
+}
+
+test('binding makes a label fold its section and remember it in the store', () =>
+{
+    withSectionsDom((dom) =>
+    {
+        const body = paneBody(dom, NAMES);
+        BindSections(body, BODY_PANE);
+        const label = body.children[2];
+        const item = body.children[3];
+        assert.equal(label.classList.contains(SUB_LABEL_CLASS), true);
+        assert.equal(label.dataset[BOUND_KEY], sections.flag);
+        click(dom, label);
+        assert.equal(IsFolded(SubFoldKey(BODY_PANE, SECTION_NAME)), true);
+        assert.equal(item.hidden, true);
+        click(dom, label);
+        assert.equal(IsFolded(SubFoldKey(BODY_PANE, SECTION_NAME)), false);
+        assert.equal(item.hidden, false);
+    });
+});
+
+test('a bound label is skipped when the pane binds again', () =>
+{
+    withSectionsDom((dom) =>
+    {
+        const body = paneBody(dom, NAMES);
+        BindSections(body, BODY_PANE);
+        const label = body.children[0];
+        const listeners = label.listeners.get('click').length;
+        BindSections(body, BODY_PANE);
+        assert.equal(label.listeners.get('click').length, listeners);
+    });
+});
+
+test('dropping a section keeps its order for the pane and a redraw restores it', () =>
+{
+    withSectionsDom((dom) =>
+    {
+        const body = paneBody(dom, NAMES);
+        BindSections(body, BODY_PANE);
+        DropSection(body.children[4], body, 0);
+        assert.deepEqual(labelNames(body), [OTHER_NAME, 'Basics', SECTION_NAME]);
+        assert.equal(body.children[1].textContent, `${OTHER_NAME} body`);
+        const redrawn = paneBody(dom, NAMES);
+        BindSections(redrawn, BODY_PANE);
+        assert.deepEqual(labelNames(redrawn), [OTHER_NAME, 'Basics', SECTION_NAME]);
+        const snapshot = JSON.parse(JSON.stringify(SnapshotSectionsUi()));
+        ResetSectionsUi();
+        RestoreSectionsUi(snapshot);
+        const restored = paneBody(dom, NAMES);
+        BindSections(restored, BODY_PANE);
+        assert.deepEqual(labelNames(restored), [OTHER_NAME, 'Basics', SECTION_NAME]);
+    });
+});
+
+test('another pane with the same sections keeps its own order', () =>
+{
+    withSectionsDom((dom) =>
+    {
+        const body = paneBody(dom, NAMES);
+        BindSections(body, BODY_PANE);
+        DropSection(body.children[4], body, 0);
+        const other = paneBody(dom, NAMES);
+        BindSections(other, 'P');
+        assert.deepEqual(labelNames(other), NAMES);
+    });
+});
+
+test('a torn-off section leaves its pane and returns when its pane closes', () =>
+{
+    withSectionsDom((dom) =>
+    {
+        const id = TearOffNow({ host: BODY_PANE, name: SECTION_NAME }, FLOAT_CHOICE);
+        assert.equal(GetPanels().sectionPanes[id].name, SECTION_NAME);
+        const body = paneBody(dom, NAMES);
+        BindSections(body, BODY_PANE);
+        assert.deepEqual(labelNames(body), ['Basics', OTHER_NAME]);
+        MutatePanels((panels) =>
+        {
+            Detach(panels, id);
+            NormalizeLayout(panels);
+        });
+        const again = paneBody(dom, NAMES);
+        BindSections(again, BODY_PANE);
+        assert.deepEqual(labelNames(again), NAMES);
+    });
+});
+
+test('the paneBodyDrawn hook binds, and fills a torn-off pane from its first pane', () =>
+{
+    withSectionsDom((dom) =>
+    {
+        const id = TearOffNow({ host: BODY_PANE, name: SECTION_NAME }, FLOAT_CHOICE);
+        const hostBody = paneBody(dom, NAMES);
+        ConfigureSections({ renderHost: () => hostBody });
+        const body = dom.document.createElement('div');
+        RunPanelsHook(PanelsHooks.paneBodyDrawn, body, id);
+        assert.equal(body.classList.contains(sections.classes.paneBody), true);
+        const wrap = body.children[0];
+        assert.equal(wrap.children[0].textContent, SECTION_NAME);
+        assert.equal(wrap.children[0].classList.contains(SUB_LABEL_CLASS), true);
+    });
+});
+
+test('a torn-off pane whose section is not showing says so', () =>
+{
+    withSectionsDom((dom) =>
+    {
+        const id = TearOffNow({ host: BODY_PANE, name: 'Missing' }, FLOAT_CHOICE);
+        ConfigureSections({ renderHost: () => paneBody(dom, NAMES) });
+        const body = dom.document.createElement('div');
+        FillSectionPane(body, id);
+        const note = body.children[0];
+        assert.equal(note.className, sections.classes.empty);
+        assert.match(note.textContent, /Missing/);
+    });
+});
+
+test('the install removes its handlers again', () =>
+{
+    const { dom, restore } = installSectionsDom();
+    try
+    {
+        const body = paneBody(dom, NAMES);
+        RunPanelsHook(PanelsHooks.paneBodyDrawn, body, BODY_PANE);
+        assert.equal(body.children[0].dataset[BOUND_KEY], sections.flag);
+    }
+    finally
+    {
+        restore();
+    }
+    const later = installDom(rewardDom());
+    try
+    {
+        const body = paneBody({ document }, NAMES);
+        RunPanelsHook(PanelsHooks.paneBodyDrawn, body, BODY_PANE);
+        assert.equal(body.children[0].dataset[BOUND_KEY], undefined);
+    }
+    finally
+    {
+        later();
+    }
 });
