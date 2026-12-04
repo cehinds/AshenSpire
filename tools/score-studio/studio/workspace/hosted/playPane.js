@@ -11,7 +11,7 @@ import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { GamePlaceNow, PlaceGame } from '../topbar/runMenu.js';
 import { GetPanels } from '../panels/panelsStore.js';
-import { HostElement, HostKeyOf } from './hostElement.js';
+import { HostedElementOf, HostElement, HostKeyOf } from './hostElement.js';
 
 const { tags, classes, play } = hosted;
 const TEXT_ROOT = 'workspaceHosted.play';
@@ -116,7 +116,7 @@ function watchTaken(body, element, claim)
 /** Fills J's body with the Play host and starts the game frame. */
 export function DrawPlayBody(body)
 {
-    const element = document.querySelector(play.selector);
+    const element = HostedElementOf(play.pane) ?? document.querySelector(play.selector);
     if (!element)
     {
         body.append(El(tags.div, classes.empty, words('missing')));

@@ -72,6 +72,15 @@ export function HostKeyOf(element)
     return found?.[0] ?? null;
 }
 
+/**
+ * The element the pane under this key hosts, or null. A full redraw clears the old body first, so
+ * a query of the page misses an element still inside it; this finds it wherever it sits.
+ */
+export function HostedElementOf(key)
+{
+    return records.get(key)?.element ?? null;
+}
+
 /** True when the pane under this key hosts something now. */
 export function IsHosting(key)
 {
