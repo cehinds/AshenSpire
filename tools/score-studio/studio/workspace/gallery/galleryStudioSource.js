@@ -1,0 +1,38 @@
+// What the gallery adapter reads from Studio: its cards, equipment, decks, loadouts and scoring.
+import listsConfig from '../../listsGallery.json' with { type: 'json' };
+import { scoreItemEntry } from '../../../itemStudio.js';
+import { ListLoadouts } from '../../../loadoutStore.js';
+import { ScoreCardEntry } from '../../cardModel.js';
+import { GalleryClassName } from '../../galleryClasses.js';
+import { state } from '../../studioState.js';
+import { BuildGalleryEntries } from './galleryEntries.js';
+
+function isListedDeck(deck)
+{
+    return !deck.id?.startsWith(listsConfig.subclassListPrefix);
+}
+
+/** The source BuildGalleryEntries reads, taken from Studio's state now. */
+export function StudioEntrySource()
+{
+    return {
+        cards: state.cards,
+        items: state.items,
+        decks: (state.customDecks || []).filter(isListedDeck),
+        loadouts: ListLoadouts(),
+        galleryOrder: state.galleryOrder,
+        classNameOf: GalleryClassName,
+        cardPower: card => ScoreCardEntry(card).cp,
+        itemPower: item => scoreItemEntry(
+            item,
+            state.scoring,
+            state.itemRules,
+        ).cp,
+    };
+}
+
+/** Every gallery row Studio holds now, in section order. */
+export function GalleryEntries()
+{
+    return BuildGalleryEntries(StudioEntrySource());
+}

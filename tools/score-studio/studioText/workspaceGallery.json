@@ -20,10 +20,12 @@
     "item": "{kind} · {rarity}",
     "itemKindOnly": "{kind}",
     "deck": {
+      "$note": "Singular and plural forms of a tile count.",
       "one": "{count} card",
       "other": "{count} cards"
     },
     "loadout": {
+      "$note": "Singular and plural forms of a tile count.",
       "one": "{count} gear",
       "other": "{count} gear"
     },
@@ -36,24 +38,16 @@
     "emptyLoadout": "Empty. Drag gear here."
   },
   "new": {
-    "$note": "The + New tile and menu: one word per kind, its tip, and the name of what it makes.",
-    "loadout": {
-      "label": "Loadout",
-      "tip": "A gear list for a class.",
-      "name": "New loadout"
-    },
-    "deck": {
-      "label": "Deck",
-      "tip": "A card list for a class."
-    },
-    "card": {
-      "label": "Card",
-      "tip": "A single card; opens in Properties."
-    },
-    "item": {
-      "label": "Gear",
-      "tip": "A weapon, armour, relic or consumable."
-    },
+    "$note": "The + New tile: a word and a tip per kind, and the name of a new loadout. {label} and {tip} are filled in.",
+    "loadoutLabel": "Loadout",
+    "loadoutTip": "A gear list for a class.",
+    "loadoutName": "New loadout",
+    "deckLabel": "Deck",
+    "deckTip": "A card list for a class.",
+    "cardLabel": "Card",
+    "cardTip": "A single card; opens in Properties.",
+    "itemLabel": "Gear",
+    "itemTip": "A weapon, armour, relic or consumable.",
     "single": "+ New {label}",
     "several": "+ {label}",
     "singleTip": "New {label}: {tip}"
