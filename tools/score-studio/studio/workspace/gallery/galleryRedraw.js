@@ -1,0 +1,28 @@
+// The two calls the old Studio renderers make into the workspace gallery. It has no imports,
+// so the old modules can use it without a cycle; the gallery sets what the calls run.
+let redrawer = () => undefined;
+let selectedHandler = () => undefined;
+
+/** Sets what a redraw request runs (the gallery's coalesced redraw). */
+export function SetGalleryRedrawer(draw)
+{
+    redrawer = draw;
+}
+
+/** Asks the workspace gallery to draw its tiles again from Studio's data. */
+export function RequestGalleryRedraw()
+{
+    redrawer();
+}
+
+/** Sets what runs when Studio makes a card or item the active one. */
+export function SetGallerySelectedHandler(handler)
+{
+    selectedHandler = handler;
+}
+
+/** Tells the workspace gallery that the active card or item of a kind changed. */
+export function NotifyGallerySelected(kind)
+{
+    selectedHandler(kind);
+}

@@ -4,6 +4,8 @@ import listsConfig from './listsGallery.json' with { type: 'json' };
 import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
 import { state } from './studioState.js';
 import { StudioText } from '../studioText.js';
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
+import { RequestGalleryRedraw } from './workspace/gallery/galleryRedraw.js';
 import { PluralStudioText } from './kit/plural.js';
 import { ListLoadouts } from '../loadoutStore.js';
 import { GalleryClassName } from './galleryClasses.js';
@@ -176,6 +178,11 @@ export function ShowsLists(galleryKey)
 /** Redraws the gallery's list tiles (only when they are the content shown). */
 export function RenderLists(galleryKey)
 {
+    if (IsWorkspaceOn())
+    {
+        RequestGalleryRedraw();
+        return;
+    }
     if (!ShowsLists(galleryKey))
     {
         return;
