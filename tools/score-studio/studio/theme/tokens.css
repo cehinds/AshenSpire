@@ -23,6 +23,8 @@
   --mono: "JetBrains Mono", ui-monospace, monospace;
   --link: #9db9ff;
   --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%238a92a6'/%3E%3C/svg%3E");
+  /* Card faces keep the old gallery's spacing. */
+  --gallery-face-gap: 14px;
   /* One stacking scale for the page's layers, lowest first. */
   --z-row: 10;
   --z-dock-float: 40;

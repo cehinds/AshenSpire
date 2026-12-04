@@ -1,6 +1,6 @@
 {
   "$note": "The gallery's view toggle read by galleryViewMode.js: compact mockup tiles or full card faces. The mode is a class on the body that gallery.css reads. Words are in studioText/gallery.json under viewMode.",
-  "default": "compact",
+  "default": "faces",
   "order": [
     "compact",
     "faces"
