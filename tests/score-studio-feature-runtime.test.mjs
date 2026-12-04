@@ -270,3 +270,56 @@ test('a modified layout is not marked by the remembered places', () =>
     assert.equal(started.layoutManager.IsModified(), false);
   });
 });
+
+test('registering a feature again with a new title updates its pane in place', () =>
+{
+  run((dom) =>
+  {
+    const page = fakeStudioPage(dom);
+    const started = start(memoryStorage());
+    started.actions.Activate('items');
+    const pane = started.panes.get('effects');
+    const panel = dom.document.getElementById('tab-effects');
+    const parent = panel.parentNode;
+    page.tabClicks.length = 0;
+    const changed = {
+      ...KnownFeatures().find((entry) => entry.id === 'effects'),
+      titleKey: 'dock.panes.sandbox',
+    };
+    RegisterFeature(changed);
+    assert.equal(started.panes.get('effects'), pane, 'the same pane, not a new one');
+    assert.equal(pane.entry.titleKey, 'dock.panes.sandbox');
+    assert.equal(panel.parentNode, parent, 'its panel never moved');
+    assert.equal(started.layout.FindGroup('items').active, 'items', 'focus did not move');
+    const order = ['cards', 'items', 'effects', 'sandbox', 'play'];
+    assert.deepEqual(started.layout.nodes.T1.children, order);
+    assert.deepEqual(started.layout.remembered, {});
+    const tab = started.renderer.Root.querySelector('.dockws-tab[data-pane="effects"]');
+    assert.equal(tab.querySelector('.dockws-tab-label').textContent, pane.Title);
+  });
+});
+
+test('registering a feature again with a new panel builds a new pane in its place', () =>
+{
+  run((dom) =>
+  {
+    fakeStudioPage(dom);
+    const other = dom.document.createElement('section');
+    other.id = 'tab-other';
+    dom.document.getElementById('tab-cards').parentNode.append(other);
+    const started = start(memoryStorage());
+    started.actions.Activate('items');
+    const pane = started.panes.get('effects');
+    const changed = {
+      ...KnownFeatures().find((entry) => entry.id === 'effects'),
+      content: { pane: '#tab-other' },
+    };
+    RegisterFeature(changed);
+    assert.notEqual(started.panes.get('effects'), pane);
+    assert.equal(other.parentNode, started.panes.get('effects').Body);
+    assert.equal(dom.document.getElementById('tab-effects').parentNode.className, 'studio-main');
+    const order = ['cards', 'items', 'effects', 'sandbox', 'play'];
+    assert.deepEqual(started.layout.nodes.T1.children, order);
+    assert.equal(started.layout.FindGroup('items').active, 'items');
+  });
+});

@@ -48,6 +48,12 @@ export class StudioPane
         return this.entry.id;
     }
 
+    /** Takes a changed registry entry that needs no new pane (a title, say). */
+    UpdateEntry(entry)
+    {
+        this.entry = entry;
+    }
+
     // A pane made at runtime brings its own title; the others name a text key.
     get Title()
     {
