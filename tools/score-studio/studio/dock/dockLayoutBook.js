@@ -122,16 +122,16 @@ export class DockLayoutBook
             : null;
     }
 
-    /** Saves under `name`, replacing a saved layout of that name; saved, builtin, full or failed. */
+    /** Saves under `name`, in place when it exists: saved, builtin, full or failed. */
     Save(name, layoutJson)
     {
         if (this.IsBuiltIn(name))
         {
             return 'builtin';
         }
-        const others = this.#readSaved().filter((entry) => entry.name !== name);
-        const isReplace = others.length < this.SavedNames().length;
-        if (!isReplace && this.IsFull)
+        const saved = this.#readSaved();
+        const index = saved.findIndex((entry) => entry.name === name);
+        if (index < FIRST && this.IsFull)
         {
             return 'full';
         }
@@ -139,8 +139,15 @@ export class DockLayoutBook
             name,
             layout: structuredClone(layoutJson),
         };
-        const isStored = this.#writeSaved([...others, entry]);
-        return isStored
+        const entries = index < FIRST
+            ? [...saved, entry]
+            : saved.map((existing, at) =>
+            {
+                return at === index
+                    ? entry
+                    : existing;
+            });
+        return this.#writeSaved(entries)
             ? 'saved'
             : 'failed';
     }

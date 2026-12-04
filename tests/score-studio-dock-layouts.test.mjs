@@ -433,3 +433,17 @@ test('a storage failure is reported by Save, Rename and Delete and changes nothi
   assert.match(notices.at(-1), /saveFailed/);
   assert.deepEqual(book.SavedNames(), ['Mine']);
 });
+
+test('saving over a saved layout keeps its place in the list, so its number is stable', () =>
+{
+  const book = newBook();
+  ['One', 'Two', 'Three'].forEach((name) => book.Save(name, defaultJson()));
+  const changed = DockLayout.FromConfig(LAYOUTS, 'Wide gallery', REGISTRY).ToJSON();
+  assert.equal(book.Save('One', changed), 'saved');
+  assert.deepEqual(book.SavedNames(), ['One', 'Two', 'Three']);
+  assert.equal(book.Save('Two', changed), 'saved');
+  assert.deepEqual(book.SavedNames(), ['One', 'Two', 'Three']);
+  assert.deepEqual(book.Load('Two').ToJSON().autoHide, changed.autoHide);
+  const numbers = book.Names().map((entry) => entry.name);
+  assert.equal(numbers.indexOf('One'), Object.keys(LAYOUTS.layouts).length);
+});
