@@ -194,6 +194,30 @@
       "$note": "Builds the dock workspace's panes and its renderer, actions, drag, menus and Window list."
     },
     {
+      "id": "dockLayoutBook",
+      "path": "./dock/dockLayoutBook.js",
+      "enabled": true,
+      "$note": "The dock's layouts by name: built-ins and saved layouts in storage, with a limit. No DOM, no listeners."
+    },
+    {
+      "id": "dockLayoutManager",
+      "path": "./dock/dockLayoutManager.js",
+      "enabled": true,
+      "$note": "Apply, save, rename, delete and reset dock layouts through injected dialogs. No DOM, no listeners."
+    },
+    {
+      "id": "dockLayoutMenu",
+      "path": "./dock/dockLayoutMenu.js",
+      "enabled": true,
+      "$note": "Fills Window > Layouts while the dock is on. Listeners on its own items."
+    },
+    {
+      "id": "dockShortcuts",
+      "path": "./dock/dockShortcuts.js",
+      "enabled": true,
+      "$note": "Which dock layout number a Ctrl+Alt+digit key event asks for. No DOM, no listeners."
+    },
+    {
       "id": "dockWorkspace",
       "path": "./dock/dockWorkspace.js",
       "enabled": true,

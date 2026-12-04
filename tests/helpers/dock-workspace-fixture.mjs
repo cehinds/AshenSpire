@@ -63,7 +63,11 @@ export function fakeStudioPage(dom)
   windowHost.setAttribute('data-dock-panes', '');
   windowHost.hidden = true;
   body.append(windowHost);
-  return { main, tabClicks, windowHost };
+  const layoutsHost = dom.document.createElement('div');
+  layoutsHost.setAttribute('data-dock-layouts', '');
+  layoutsHost.hidden = true;
+  body.append(layoutsHost);
+  return { main, tabClicks, windowHost, layoutsHost };
 }
 
 

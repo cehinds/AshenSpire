@@ -6,6 +6,9 @@ import workspace from './dockWorkspace.json' with { type: 'json' };
 import registry from './dockPanes.json' with { type: 'json' };
 import layoutsConfig from './dockLayouts.json' with { type: 'json' };
 import { DockLayout } from './dockLayout.js';
+import { DockLayoutBook } from './dockLayoutBook.js';
+import { DockLayoutManager } from './dockLayoutManager.js';
+import { CreateLayoutsList } from './dockLayoutMenu.js';
 import { FlyoutState } from './dockFlyout.js';
 import {
     CreatePanes,
@@ -13,6 +16,9 @@ import {
 } from './dockParts.js';
 import { StudioTabSync } from './dockStudioTabs.js';
 import { StudioText } from '../../studioText.js';
+import { ConfirmDeckChange } from '../../deckConfirm.js';
+import { AskName } from '../paneNameDialog.js';
+import { Toast } from '../toast.js';
 
 const DOM = workspace.dom;
 const CHANGE_EVENT = 'change';
@@ -74,6 +80,9 @@ class DockWorkspace
         this.actions = null;
         this.tabs = null;
         this.windowList = null;
+        this.book = null;
+        this.layoutManager = null;
+        this.layoutsList = null;
         this.flyout = new FlyoutState();
         this.unbinders = [];
     }
@@ -91,6 +100,11 @@ class DockWorkspace
         });
         this.panes = created.panes;
         this.mounts = created.mounts;
+        this.book = new DockLayoutBook({
+            storage: this.storage,
+            registry,
+            layoutsConfig,
+        });
         this.layout = this.#loadLayout();
         this.#createParts();
         document.querySelector(DOM.hostSelector).append(this.renderer.Root);
@@ -113,6 +127,7 @@ class DockWorkspace
         this.unbinders.forEach((unbind) => unbind());
         this.unbinders = [];
         this.windowList.Clear();
+        this.layoutsList.Clear();
         this.isBuilt = false;
         for (const { node, placeholder } of this.mounts)
         {
@@ -141,6 +156,12 @@ class DockWorkspace
     {
         const found = Object.entries(registry.panes).find(([, entry]) => entry.role === role);
         return found?.[0] ?? null;
+    }
+
+    /** Applies the Nth layout of the Layouts menu; false when there is none or the dock is off. */
+    ApplyLayoutNumber(number)
+    {
+        return this.isBuilt && this.layoutManager.ApplyNumber(number);
     }
 
     /** Brings a pane into view: shown if it was closed, slid out if auto hidden, and active. */
@@ -174,6 +195,32 @@ class DockWorkspace
             IsBuilt: () => this.isBuilt,
             Refresh: () => this.#refresh(),
         });
+        this.#createLayoutManager();
+    }
+
+    // Named layouts: applying one adopts it in place, then redraws and opens the centre tab.
+    #createLayoutManager()
+    {
+        this.layoutManager = new DockLayoutManager({
+            book: this.book,
+            getLayout: () => this.layout,
+            text: this.text,
+            dialogs: {
+                askName: (texts, initial) => AskName(document, texts, initial),
+                confirm: (texts) => ConfirmDeckChange(document, texts),
+            },
+            notify: (message) => Toast(message),
+            onApplied: () =>
+            {
+                this.#refresh();
+                this.tabs.SyncToCentre();
+            },
+        });
+        this.layoutManager.Start();
+        this.layoutsList = CreateLayoutsList({
+            manager: this.layoutManager,
+            text: this.text,
+        });
     }
 
     // Floats saved on a bigger screen come back on screen when the window shrinks.
@@ -191,9 +238,12 @@ class DockWorkspace
     #loadLayout()
     {
         const stored = readStoredLayout(this.storage);
-        return stored
-            ? DockLayout.FromJSON(stored, registry)
-            : DockLayout.FromConfig(layoutsConfig, workspace.defaultLayout, registry);
+        if (stored)
+        {
+            return DockLayout.FromJSON(stored, registry);
+        }
+        return this.book.Load(this.book.CurrentName)
+            ?? DockLayout.FromConfig(layoutsConfig, workspace.defaultLayout, registry);
     }
 
     #save()
@@ -218,6 +268,7 @@ class DockWorkspace
         this.renderer.Render();
         this.#save();
         this.windowList.Refresh();
+        this.layoutsList?.Refresh();
     }
 }
 
@@ -298,6 +349,12 @@ export function RevealRole(role)
     }
     current.Reveal(paneId);
     return true;
+}
+
+/** Applies the Nth dock layout when the dock is on; false when it did nothing. */
+export function ApplyDockLayoutNumber(number)
+{
+    return current?.ApplyLayoutNumber(number) ?? false;
 }
 
 /** The body element of a pane when the workspace is on, else null. */

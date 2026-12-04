@@ -13,6 +13,8 @@ import {
     IsInspectorSheetOpen,
 } from './inspectorSheet.js';
 import { DomEvent } from './kit/dom.js';
+import { DockLayoutShortcutNumber } from './dock/dockShortcuts.js';
+import { ApplyDockLayoutNumber } from './dock/dockWorkspace.js';
 
 const escapeShortcut = shortcutTable.escape;
 const textEntryInputTypes = new Set(shortcutTable.textEntryInputTypes);
@@ -57,6 +59,18 @@ function chordFor(event)
         && modifierMatches(chord.alt, event.altKey));
 }
 
+// Ctrl+Alt+digit applies a dock layout while the dock is on; typing in a field is left alone.
+function runDockLayoutShortcut(event)
+{
+    const number = DockLayoutShortcutNumber(event);
+    if (!number || IsTextEntry(event.target) || !ApplyDockLayoutNumber(number))
+    {
+        return false;
+    }
+    event.preventDefault();
+    return true;
+}
+
 function onKeydown(event)
 {
     if (event.key === escapeShortcut.key)
@@ -65,6 +79,10 @@ function onKeydown(event)
         return;
     }
     if (!event.ctrlKey && !event.metaKey)
+    {
+        return;
+    }
+    if (runDockLayoutShortcut(event))
     {
         return;
     }

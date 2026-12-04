@@ -157,7 +157,9 @@
       "windowItem": "dockws-window-item",
       "tabClose": "dockws-tab-close",
       "tabLabel": "dockws-tab-label",
-      "pinned": "is-pinned"
+      "pinned": "is-pinned",
+      "layoutItem": "dockws-layout-item",
+      "layoutCommand": "dockws-layout-command"
     },
     "paneActions": {
       "pin": "pin",
@@ -455,5 +457,28 @@
     "itemType": "button",
     "headingText": "dock.windowPanes",
     "paneIdAttribute": "data-dock-pane"
+  },
+  "layoutBook": {
+    "$note": "Saved layouts: the storage keys, their version stamp and how many a person may keep.",
+    "savedKey": "scoreStudio.dock.savedLayouts",
+    "currentNameKey": "scoreStudio.dock.layoutName",
+    "version": 1,
+    "maxSavedLayouts": 12,
+    "maxNameLength": 40,
+    "numberedShortcuts": 9
+  },
+  "layoutMenu": {
+    "$note": "The Window menu's Layouts list: the host the menu builder makes, the item roles and attributes, and the commands in order.",
+    "hostSelector": "[data-dock-layouts]",
+    "radioRole": "menuitemradio",
+    "layoutAttribute": "data-dock-layout",
+    "commandAttribute": "data-dock-layout-command",
+    "commands": [
+      "save",
+      "rename",
+      "delete",
+      "reset",
+      "resetAll"
+    ]
   }
 }

@@ -46,5 +46,58 @@
     "close": "Close"
   },
   "floatClose": "Close the window",
-  "windowPanes": "Panes"
+  "windowPanes": "Panes",
+  "layouts": {
+    "$note": "Words of the Layouts menu and its dialogs.",
+    "heading": "Layouts",
+    "modifiedName": "{name} *",
+    "shortcutHint": "Ctrl+Alt+{number}",
+    "commands": {
+      "$note": "The command rows under the layout list.",
+      "save": "Save current layout…",
+      "rename": "Rename…",
+      "delete": "Delete",
+      "reset": "Reset this layout",
+      "resetAll": "Reset all"
+    },
+    "save": {
+      "$note": "Save current layout.",
+      "heading": "Save layout",
+      "note": "Keep the current arrangement under a name.",
+      "label": "Name",
+      "confirmText": "Save",
+      "cancelText": "Cancel"
+    },
+    "rename": {
+      "$note": "Rename a saved layout.",
+      "heading": "Rename layout",
+      "note": "Give this saved layout another name.",
+      "label": "Name",
+      "confirmText": "Rename",
+      "cancelText": "Cancel"
+    },
+    "replace": {
+      "$note": "A saved layout of that name exists.",
+      "heading": "Replace layout?",
+      "note": "A saved layout named {name} already exists. Replace it?",
+      "confirmText": "Replace",
+      "cancelText": "Cancel"
+    },
+    "delete": {
+      "$note": "Delete a saved layout.",
+      "heading": "Delete layout?",
+      "note": "Delete the saved layout {name}? This cannot be undone.",
+      "confirmText": "Delete",
+      "cancelText": "Cancel"
+    },
+    "resetAll": {
+      "$note": "Back to Default.",
+      "heading": "Reset the workspace?",
+      "note": "Go back to the Default layout and drop the changes made since.",
+      "confirmText": "Reset",
+      "cancelText": "Cancel"
+    },
+    "limit": "You can keep up to {count} saved layouts. Delete one first.",
+    "builtinName": "{name} is a built-in layout. Choose another name."
+  }
 }

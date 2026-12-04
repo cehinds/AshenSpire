@@ -279,6 +279,15 @@
     "tools/score-studio/studio/dock/dockLayout.js": {
       "max": 6
     },
+    "tools/score-studio/studio/dock/dockLayoutBook.js": {
+      "max": 5
+    },
+    "tools/score-studio/studio/dock/dockLayoutManager.js": {
+      "max": 16
+    },
+    "tools/score-studio/studio/dock/dockLayoutMenu.js": {
+      "max": 8
+    },
     "tools/score-studio/studio/dock/dockMenu.js": {
       "max": 0
     },
@@ -302,6 +311,9 @@
     },
     "tools/score-studio/studio/dock/dockSerialize.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/dock/dockShortcuts.js": {
+      "max": 0
     },
     "tools/score-studio/studio/dock/dockSplitView.js": {
       "max": 5

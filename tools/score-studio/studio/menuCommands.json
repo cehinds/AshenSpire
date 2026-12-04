@@ -758,6 +758,12 @@
           "hostAttribute": "data-dock-panes"
         },
         {
+          "kind": "host",
+          "$note": "Another empty container: the dock workspace's Layouts list.",
+          "native": false,
+          "hostAttribute": "data-dock-layouts"
+        },
+        {
           "kind": "group",
           "labelKey": "menus.windowMenu.dialogs"
         },
