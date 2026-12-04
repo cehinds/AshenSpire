@@ -86,6 +86,44 @@ body.studio-body .inspector-section .section-head .s-btn:hover
     background: var(--raised);
     border-color: var(--line);
 }
+body.studio-body .inspector-section .section-pin
+{
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+body.studio-body .inspector-section .section-pin svg
+{
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+}
+body.studio-body .inspector-section .section-pin:hover
+{
+    color: var(--fg);
+    background: var(--raised);
+    border-color: var(--line);
+}
+body.studio-body .inspector-section .section-pin[aria-pressed="true"]
+{
+    color: var(--accent);
+}
+body.studio-body .inspector-section .feature-row .feature-score
+{
+    border: 0;
+    background: transparent;
+    font-family: var(--mono);
+    font-size: 11.5px;
+}
 body.studio-body .inspector-section.is-dragging-section
 {
     opacity: 0.5;
@@ -111,6 +149,40 @@ body.studio-body .inspector-section .feature-row
     background: var(--raised);
     border: 0;
     border-radius: var(--radius);
+}
+/* Name, then its number and target, then the score on the right: "Frail 2 Enemy  x1 +4". */
+body.studio-body .inspector-section .feature-row
+{
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 4px;
+}
+body.studio-body .inspector-section .feature-row .feature-controls
+{
+    display: contents;
+}
+body.studio-body .inspector-section .feature-row .feature-label
+{
+    order: 0;
+    flex: 0 1 auto;
+    font-weight: 600;
+}
+body.studio-body .inspector-section .feature-row :is(input, select)
+{
+    order: 1;
+}
+body.studio-body .inspector-section .feature-row .feature-score
+{
+    order: 2;
+    margin-left: auto;
+}
+body.studio-body .inspector-section .feature-row .s-btn
+{
+    order: 3;
+}
+body.studio-body .inspector-section .feature-row .feature-desc
+{
+    order: 4;
 }
 body.studio-body .inspector-section .feature-row :is(input, select)
 {

@@ -8,6 +8,10 @@ import {
     WriteStoredJson,
 } from './studioEnv.js';
 import { DomEvent } from './kit/dom.js';
+import {
+    IsSectionPinned,
+    WireSectionPins,
+} from './sectionPins.js';
 
 
 function storedSections()
@@ -21,6 +25,10 @@ function setAllSectionsOpen(open)
     const stored = storedSections();
     document.querySelectorAll(sectionTable.sectionSelector).forEach(section =>
     {
+        if (!open && IsSectionPinned(section))
+        {
+            return;
+        }
         section.open = open;
         stored[section.dataset.section] = open;
     });
@@ -52,6 +60,7 @@ export function RememberSection(section)
 export function Wire()
 {
     document.querySelectorAll(sectionTable.sectionSelector).forEach(RememberSection);
+    WireSectionPins();
     const collapse = document.getElementById(sectionTable.collapseButtonId);
     collapse.addEventListener(DomEvent.Click, () => setAllSectionsOpen(false));
     const expand = document.getElementById(sectionTable.expandButtonId);

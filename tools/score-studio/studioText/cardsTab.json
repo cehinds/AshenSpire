@@ -153,7 +153,7 @@
   },
   "features": {
     "$note": "The Active Features section's search, add list and Add button.",
-    "heading": "Active Features",
+    "heading": "Effects",
     "searchPlaceholder": "Search features",
     "searchLabel": "Search features to add",
     "addLabel": "Add feature to card",

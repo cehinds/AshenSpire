@@ -1,0 +1,110 @@
+/* The selection line: name, CP, a "Properties" view picker and the card menu.
+   The card preview is a hover card on the name, not a block in the header. */
+
+body.studio-body .customization-view-tabs
+{
+    display: none;
+}
+body.studio-body .customization-entity
+{
+    position: relative;
+}
+body.studio-body .customization-entity-head
+{
+    gap: 4px;
+}
+body.studio-body .customization-entity-head > #customization-view
+{
+    position: static;
+    order: 5;
+    flex: none;
+    width: auto;
+    max-width: 130px;
+    height: 24px;
+    margin: 0;
+    padding: 0 18px 0 6px;
+    overflow: visible;
+    clip: auto;
+    font-size: 12.5px;
+    color: var(--fg);
+    text-align: right;
+    text-align-last: right;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%238a92a6'/%3E%3C/svg%3E") no-repeat right 6px center;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    appearance: none;
+    cursor: pointer;
+}
+body.studio-body .customization-entity-head > #customization-view:hover
+{
+    background-color: var(--raised);
+    border-color: var(--line);
+}
+body.studio-body .customization-entity-head > #customization-view:focus-visible
+{
+    border-color: var(--accent);
+    outline: none;
+}
+body.studio-body .customization-entity-head > #customization-view option
+{
+    color: var(--fg);
+    background: var(--panel);
+}
+body.studio-body .customization-entity-head > .customization-card-menu-wrap
+{
+    position: relative;
+    top: auto;
+    right: auto;
+    order: 6;
+    flex: none;
+}
+
+/* Rank and rarity are in Card Basics and the gallery; the line keeps the name and CP. */
+body.studio-body .customization-entity-name :is(.inspector-score-rank, .inspector-score-rarity)
+{
+    display: none;
+}
+
+/* The picker stays on the selection line in the views that have no card. */
+body.studio-body #studio-customization-pane:is([data-scope="play"], [data-scope="game"])
+    .customization-entity
+{
+    display: flex;
+}
+body.studio-body #studio-customization-pane:is([data-scope="play"], [data-scope="game"])
+    :is(.customization-preview-body, .customization-card-menu-wrap)
+{
+    display: none;
+}
+
+/* Hover card. */
+body.studio-body .customization-entity .customization-preview-body
+{
+    position: absolute;
+    top: 100%;
+    left: 8px;
+    z-index: 40;
+    display: none;
+    width: max-content;
+    max-width: calc(100% - 16px);
+    padding: 8px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+body.studio-body .customization-entity .customization-preview-body .inspector-card-preview
+{
+    width: 170px;
+    max-width: none;
+}
+body.studio-body .customization-entity .customization-preview-body .inspector-preview-wrap
+{
+    container-type: normal;
+}
+body.studio-body .customization-entity:has(.customization-entity-name:is(:hover, :focus-visible))
+    .customization-preview-body:not([hidden]),
+body.studio-body .customization-entity .customization-preview-body:not([hidden]):hover
+{
+    display: flex;
+}

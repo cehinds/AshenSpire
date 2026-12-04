@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="tools/score-studio/studio/theme/tokens.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/theme/tools.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/theme/inspector.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/theme/inspectorHead.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/theme/inspectorRows.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/theme/inspectorSections.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/theme/inspectorItem.css" />
@@ -237,9 +238,6 @@
                 </div>
                 <span id="name-hint" class="studio-muted name-hint"></span>
               </div>
-              <label><span class="cost-label" data-text="cardsTab.basics.type"><span id="field-score-type" class="feature-score"></span></span>
-                <select id="edit-type"></select>
-              </label>
               <label><span class="cost-label" data-text="cardsTab.basics.class"><span id="field-score-class" class="feature-score"></span></span>
                 <select id="edit-class">
                   <option value="colorless" data-text="cardsTab.classes.colorless"></option>
@@ -248,6 +246,15 @@
                   <option value="starseer" data-text="cardsTab.classes.starseer"></option>
                   <option value="herald" data-text="cardsTab.classes.herald"></option>
                 </select>
+              </label>
+              <div class="studio-field"><span class="cost-label" data-text="cardsTab.basics.school"><span id="field-score-camp" class="feature-score"></span></span>
+                <div class="school-checks">
+                  <label class="studio-check" data-text-end="cardsTab.basics.martial"><input id="edit-martial" type="checkbox" /></label>
+                  <label class="studio-check" data-text-end="cardsTab.basics.magic"><input id="edit-magic" type="checkbox" /></label>
+                </div>
+              </div>
+              <label><span class="cost-label" data-text="cardsTab.basics.type"><span id="field-score-type" class="feature-score"></span></span>
+                <select id="edit-type"></select>
               </label>
               <label><span class="cost-label" data-text="cardsTab.basics.rarity"><span id="field-score-rarity" class="feature-score"></span></span>
                 <select id="edit-rarity">
@@ -258,12 +265,6 @@
                   <option value="boss" data-text="cardsTab.rarities.boss"></option>
                 </select>
               </label>
-              <div class="studio-field"><span class="cost-label" data-text="cardsTab.basics.school"><span id="field-score-camp" class="feature-score"></span></span>
-                <div class="school-checks">
-                  <label class="studio-check" data-text-end="cardsTab.basics.martial"><input id="edit-martial" type="checkbox" /></label>
-                  <label class="studio-check" data-text-end="cardsTab.basics.magic"><input id="edit-magic" type="checkbox" /></label>
-                </div>
-              </div>
               <label><span class="cost-label" data-text="cardsTab.basics.target"><span id="field-score-target" class="feature-score"></span></span>
                 <select id="edit-target">
                   <option value="enemy" data-text="cardsTab.targets.enemy"></option>

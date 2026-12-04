@@ -11,6 +11,8 @@ body.studio-body .inspector-rows
     grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
     gap: 4px 12px;
     align-items: center;
+    --source-dot: radial-gradient(circle, var(--accent) 0 3px, transparent 3.5px);
+    --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%238a92a6'/%3E%3C/svg%3E");
 }
 @container (max-width: 300px)
 {
@@ -44,10 +46,7 @@ body.studio-body .inspector-rows > label.form-wide > .name-hint
 }
 body.studio-body .inspector-rows > .studio-field
 {
-    display: grid;
-    grid-template-columns: subgrid;
-    grid-column: 1 / -1;
-    align-items: center;
+    display: contents;
     font-size: 12px;
     color: var(--muted);
 }
@@ -65,12 +64,12 @@ body.studio-body .inspector-rows :is(input:not([type="checkbox"]), select)
 {
     width: 100%;
     height: 26px;
-    padding: 0 6px;
+    padding: 0 6px 0 16px;
     font-size: 12.5px;
     color: var(--fg);
+    background: var(--source-dot) no-repeat left 6px center / 8px 8px;
     text-align: right;
     text-align-last: right;
-    background: transparent;
     border: 1px solid transparent;
     border-radius: var(--radius);
     appearance: none;
@@ -101,9 +100,9 @@ body.studio-body .inspector-rows :is(input:not([type="checkbox"]), select):focus
 }
 body.studio-body .inspector-rows select:is(:hover, :focus-visible)
 {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%238a92a6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 6px center;
+    background-image: var(--source-dot), var(--select-caret);
+    background-position: left 6px center, right 6px center;
+    background-size: 8px 8px, 8px 5px;
 }
 body.studio-body .inspector-rows select option
 {
@@ -119,9 +118,8 @@ body.studio-body .inspector-rows .feature-score
 }
 body.studio-body .inspector-rows .school-checks
 {
-    grid-column: 2 / -1;
     justify-content: flex-end;
-    gap: 10px;
+    gap: 8px;
     min-height: 26px;
 }
 body.studio-body .inspector-rows .studio-check
@@ -151,51 +149,40 @@ body.studio-body .inspector-rows .form-wide textarea:focus-visible
     outline: none;
 }
 
-/* The name beside the card: label, then the name with its auto switch on the same line. */
-body.studio-body .customization-quick-fields.inspector-rows
-{
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-}
-body.studio-body .customization-quick-fields.inspector-rows > .form-wide
+/* The name row: label, then the name with its auto switch on the same line. */
+body.studio-body .inspector-rows > .form-wide:has(.name-input-row)
 {
     display: grid;
     grid-template-columns: subgrid;
     grid-column: 1 / -1;
     align-items: center;
-    padding-right: 24px;
 }
-body.studio-body .customization-quick-fields.inspector-rows > .form-wide > label[for="edit-name"]
+body.studio-body .inspector-rows > .form-wide > label[for="edit-name"]
 {
-    grid-row: auto;
     grid-column: 1;
     font-size: 12px;
     color: var(--muted);
 }
-body.studio-body .customization-quick-fields.inspector-rows .name-input-row
+body.studio-body .inspector-rows .name-input-row
 {
     display: flex;
-    grid-column: 2;
-    grid-row: auto;
+    grid-column: 2 / -1;
     gap: 6px;
 }
-body.studio-body .customization-quick-fields.inspector-rows .name-input-row > input
+body.studio-body .inspector-rows .name-input-row > input
 {
-    grid-column: auto;
-    grid-row: auto;
     flex: 1 1 auto;
 }
-body.studio-body .customization-quick-fields.inspector-rows .name-input-row .studio-switch
+body.studio-body .inspector-rows .name-input-row .studio-switch
 {
-    grid-column: auto;
-    grid-row: auto;
     flex-direction: row;
     gap: 4px;
-    align-self: center;
     font-size: 11px;
     color: var(--muted);
 }
-body.studio-body .customization-quick-fields.inspector-rows .name-input-row .studio-switch input
+body.studio-body .inspector-rows .name-hint
 {
-    margin: 0;
+    grid-column: 1 / -1;
+    justify-self: end;
+    font-size: 11px;
 }
