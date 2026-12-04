@@ -1,0 +1,83 @@
+{
+  "$note": "Where every panel starts, the five preset arrangements, and the built-in window layouts. Titles and notes are in studioText workspacePanels.",
+  "schema": "ashenspire.studio.workspaceLayout.v2",
+  "schemas": ["ashenspire.studio.workspaceLayout.v2", "ashenspire.studio.workspaceLayout.v1"],
+  "savedLayoutKeys": 9,
+  "$note_savedLayoutKeys": "How many saved layouts get a Ctrl+Alt+number shortcut.",
+  "defaultLayoutId": "default",
+  "unmatchedPresetLetter": "f",
+  "$note_unmatchedPresetLetter": "The preset letter shown when the arrangement matches none of the presets.",
+  "shapeKeys": ["tree", "zones", "floats", "autoHide"],
+  "$note_shapeKeys": "Presets compare by where panes sit, not by sizes, tabs or bookkeeping added later.",
+  "defaultPanels": {
+    "tree": {
+      "P": ["D", "F"],
+      "D": ["E2", "E3", "E4", "E6", "E5"]
+    },
+    "zones": {
+      "left": [],
+      "right": ["P"],
+      "bottom": ["L"],
+      "center": ["C:loadout", "C:deck", "C:card", "C:item"]
+    },
+    "floats": {},
+    "autoHide": { "left": false, "right": false, "bottom": true },
+    "paneHidden": { "left": [], "right": [], "bottom": [] },
+    "paneHome": {},
+    "splitDir": {},
+    "dockTitles": {},
+    "dockHome": {},
+    "sectionPanes": {},
+    "sizes": { "left": 440, "right": 440, "bottom": 0.36 },
+    "tabs": {},
+    "flex": {},
+    "well": {
+      "root": { "type": "group", "id": "g1", "tabs": ["gallery"], "active": "gallery" }
+    }
+  },
+  "presets": {
+    "$note": "Each preset is the default with these paths replaced (dot paths into the panels).",
+    "a": {},
+    "b": {
+      "zones": { "left": ["P"], "right": [], "bottom": [] }
+    },
+    "c": {
+      "zones": { "left": [], "right": [], "bottom": ["P"] }
+    },
+    "d": {
+      "zones.right": [],
+      "floats.P": { "x": 360, "y": 60, "w": 420, "h": 560 }
+    },
+    "e": {
+      "tree.P": ["D"],
+      "floats.F": { "x": 300, "y": 120, "w": 440, "h": 380 }
+    }
+  },
+  "layouts": {
+    "$note": "Window > Layouts. hide and open list pane ids; autoHide sets docks to edge tabs; gameWhere places Playtest.",
+    "list": [
+      { "id": "default" },
+      { "id": "cardEditing", "hide": ["L"] },
+      {
+        "id": "coding",
+        "open": ["K", "N", "L"],
+        "autoHide": { "bottom": false }
+      },
+      {
+        "id": "playtesting",
+        "gameWhere": "center",
+        "open": ["J", "M", "L"],
+        "autoHide": { "bottom": false }
+      },
+      {
+        "id": "assetEditing",
+        "open": ["S", "R"],
+        "autoHide": { "bottom": false }
+      },
+      {
+        "id": "wideGallery",
+        "autoHide": { "left": true, "right": true, "bottom": true }
+      }
+    ]
+  }
+}
