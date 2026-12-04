@@ -7,6 +7,8 @@
 //   NotifyGalleryFilter()         call after changing the state's fields directly
 //   SetFilterQuery(query)         the search text; notifies
 //   SetEntriesSource(fn)          fn() returns the rows to filter (the grid's entries)
+//   HasEntriesSource()            true once a source is named
+//   EntriesSourceRows()           the source's rows before any filter
 //   FilteredEntries()             the source's rows after the filter, search and sort
 //   ApplyFilter(filter, rows, query, nameOf)   the same, for any filter and rows
 //   KindCounts(rows)              { kind: number } for the popover and the count
@@ -25,7 +27,7 @@ import rowB from '../config/rowB.json' with { type: 'json' };
 const { filter: filterConfig, views, studioFilters } = rowB;
 const NO_SORT = 0;
 const listeners = new Set();
-let entriesSource = () => [];
+let entriesSource = null;
 let state = null;
 
 function MakeStudioFilters()
@@ -116,6 +118,20 @@ export function SetEntriesSource(source)
     entriesSource = source;
 }
 
+/** True once a source is named. */
+export function HasEntriesSource()
+{
+    return entriesSource !== null;
+}
+
+/** The source's rows before any filter. */
+export function EntriesSourceRows()
+{
+    return entriesSource
+        ? entriesSource()
+        : [];
+}
+
 function matchesStudio(filter, row)
 {
     const { rank, shifted, deck } = filter.studio ?? MakeStudioFilters();
@@ -174,7 +190,7 @@ export function ApplyFilter(filter, rows, query, nameOf = row => row.name)
 export function FilteredEntries()
 {
     const { filter, query } = Current();
-    return ApplyFilter(filter, entriesSource(), query);
+    return ApplyFilter(filter, EntriesSourceRows(), query);
 }
 
 /** How many rows each kind has. */
@@ -192,6 +208,10 @@ export function KindCounts(rows)
 export function SetClassVocabulary(names)
 {
     const current = Current();
+    if (names.join() === current.classNames.join())
+    {
+        return;
+    }
     const known = new Set(current.classNames);
     const unticked = new Set(current.classNames.filter(name => !current.filter.classes.has(name)));
     current.classNames = [...names];
@@ -242,5 +262,5 @@ export function ResetGalleryFilterState()
 {
     state = null;
     listeners.clear();
-    entriesSource = () => [];
+    entriesSource = null;
 }
