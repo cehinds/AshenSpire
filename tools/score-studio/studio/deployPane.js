@@ -49,6 +49,7 @@ import {
     TargetPath,
 } from './deployListsSource.js';
 import { Render } from '../dialogKit.js';
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 
 const {
     attributes: Attribute,
@@ -111,6 +112,10 @@ export class DeployPane
     /** Draws the rows again from the Studio's lists and the local deploy. */
     Refresh()
     {
+        if (IsWorkspaceOn())
+        {
+            return;
+        }
         const rows = this.#rows();
         this.listElement.replaceChildren(...(rows.length
             ? rows

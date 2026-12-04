@@ -61,7 +61,7 @@
   "pointerCursor": "pointer",
   "searchFlex": "1",
   "searchDataKey": "search",
-  "frameMountSelector": "[data-node=\"F\"]",
+  "searchSelector": "[data-node=\"F\"] .f-tools input",
   "headCustomSelector": ".custom",
   "sortFields": {
     "$note": "The sorts the Filter offers for lists, in order; the words are in workspaceDeploy.filter.sorts.",
