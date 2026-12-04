@@ -9,7 +9,8 @@
     "play": "Play",
     "properties": "Properties",
     "deploy": "Deploy & Lists",
-    "history": "History"
+    "history": "History",
+    "git": "Git"
   },
   "glyphs": {
     "$note": "Characters on a pane's title bar buttons.",

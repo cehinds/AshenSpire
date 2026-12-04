@@ -71,7 +71,7 @@ const on = (overrides = {}) => ResolveFeatures({ features: FEATURES, ...override
 const ids = (list) => list.map((entry) => entry.id);
 
 // Features that ship switched off until someone turns them on in Settings.
-const OFF_BY_DEFAULT = ['history'];
+const OFF_BY_DEFAULT = ['history', 'git'];
 
 test('every feature but the optional ones is on by default and ids are unique', () =>
 {

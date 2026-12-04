@@ -438,6 +438,12 @@
     "tools/score-studio/studio/gameRulesHost.js": {
       "max": 1
     },
+    "tools/score-studio/studio/git/gitList.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/git/gitPane.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/gitBranchDialogs.js": {
       "max": 0
     },

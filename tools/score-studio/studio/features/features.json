@@ -158,6 +158,20 @@
       "home": "bottom"
     },
     {
+      "id": "git",
+      "titleKey": "dock.panes.git",
+      "enabled": false,
+      "content": {
+        "paneFactory": "git"
+      },
+      "hosts": [
+        "pane"
+      ],
+      "defaultHost": "pane",
+      "family": "tool",
+      "home": "bottom"
+    },
+    {
       "id": "propertiesView",
       "viewId": "properties",
       "viewTitleKey": "editorDock.views.properties",

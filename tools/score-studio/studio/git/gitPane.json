@@ -1,0 +1,26 @@
+{
+  "$note": "The Git pane: the branches the local server reports, switch and fetch. It shows a note when the server cannot run git. factory names the pane factory the feature uses; refreshMs is how often the branch list is read while the pane is in the page.",
+  "factory": "git",
+  "refreshMs": 5000,
+  "view": {
+    "blockTag": "div",
+    "buttonTag": "button",
+    "buttonType": "button",
+    "typeAttribute": "type",
+    "clickEvent": "click",
+    "paneClass": "git-pane",
+    "listClass": "git-list",
+    "rowClass": "git-row",
+    "fetchClass": "git-fetch",
+    "noteClass": "git-note",
+    "currentClass": "is-current",
+    "currentAttribute": "aria-current",
+    "currentValue": "true",
+    "text": {
+      "branch": "git.branch",
+      "fetch": "git.fetch",
+      "unavailable": "git.unavailable",
+      "empty": "git.empty"
+    }
+  }
+}

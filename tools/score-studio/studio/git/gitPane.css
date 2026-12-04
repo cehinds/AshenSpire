@@ -1,0 +1,16 @@
+/* The Git pane: a column of branches, the current one raised, and a Fetch button. */
+.git-pane { height: 100%; overflow: auto; background: var(--st-surface); }
+.git-list { display: flex; flex-direction: column; }
+.git-row, .git-fetch {
+  text-align: left;
+  padding: 3px 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--st-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+.git-row:hover, .git-fetch:hover { background: var(--st-bg); }
+.git-row.is-current { border-left-color: var(--st-accent, #5b9cf5); background: var(--st-bg); }
+.git-note { padding: 6px 10px; font-size: 12px; color: var(--st-text); opacity: 0.7; }

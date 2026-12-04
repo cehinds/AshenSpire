@@ -206,6 +206,7 @@ test('the Features list has a heading and three groups: panes, views, then the w
       'properties',
       'deploy',
       'history',
+      'git',
     ]);
     const viewRows = order.slice(viewsAt + 1, windowAt).filter(Boolean);
     assert.deepEqual(viewRows, ['design', 'weights', 'decks', 'icons', 'rules']);

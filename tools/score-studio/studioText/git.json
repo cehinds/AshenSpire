@@ -1,0 +1,7 @@
+{
+  "$note": "The Git pane's words. {branch} is a branch name.",
+  "branch": "⎇ {branch}",
+  "fetch": "Fetch",
+  "unavailable": "Git needs the local editor server (--editor-write).",
+  "empty": "No branches"
+}

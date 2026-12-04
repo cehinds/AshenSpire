@@ -237,6 +237,13 @@
       "$note": "The History pane: the undo and redo stacks as a timeline. Registers the factory the history feature names."
     },
     {
+      "id": "gitPane",
+      "path": "./git/gitPane.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "The Git pane: branches, switch and fetch over the local server's git routes. Registers the factory the git feature names."
+    },
+    {
       "id": "statusWiring",
       "path": "./status/statusWiring.js",
       "enabled": true,
