@@ -12,6 +12,11 @@ import {
   ValidateConfig,
 } from '../tools/studio-mockup-parity/config.mjs';
 import { CheckAreas, ParseArgs } from '../tools/studio-mockup-parity/args.mjs';
+import {
+  BuildMarkdown,
+  BuildSummary,
+  ExitCodeFor,
+} from '../tools/studio-mockup-parity/report.mjs';
 import { CompareFacts } from '../tools/studio-mockup-parity/compare.mjs';
 import {
   DiffOptions,
@@ -200,6 +205,61 @@ test('a selector absent in Studio is a breach and absent in the mockup is unusab
   const missingMockup = CompareFacts([ENTRY], [null], present, config);
   assert.deepEqual(missingMockup.absentInMockup, ['.a']);
   assert.equal(missingMockup.checked, 0);
+});
+
+function resultWith(layer1Breaches, layer2Areas)
+{
+  return {
+    mockupUrl: 'http://m/',
+    studioUrl: 'http://s/',
+    areas: ['topbar'],
+    layer1: { checked: 2, breaches: layer1Breaches },
+    layer2: layer2Areas,
+  };
+}
+
+const CLEAN_AREA = {
+  area: 'topbar',
+  differing: 0,
+  total: 100,
+  percent: 0,
+  budget: 0.5,
+  breach: false,
+};
+
+test('a clean result reports PASS and exits ok', () =>
+{
+  const config = LoadConfig();
+  const result = resultWith([], [CLEAN_AREA]);
+  const markdown = BuildMarkdown(result, config.text);
+  assert.match(markdown, /Result: PASS/);
+  assert.match(markdown, /No breaches\./);
+  assert.match(markdown, /\| topbar \| 0 \/ 100 \| 0% \| 0\.5% \| ok \|/);
+  assert.equal(ExitCodeFor(result, config.exitCodes), config.exitCodes.ok);
+});
+
+test('any layer 1 or layer 2 breach reports FAIL and exits 1', () =>
+{
+  const config = LoadConfig();
+  const selectorBreach = { area: 'topbar', selector: '.a', problem: 'w 1 vs 9' };
+  const pixelBreach = { ...CLEAN_AREA, differing: 9, percent: 9, breach: true };
+  for (const result of [
+    resultWith([selectorBreach], [CLEAN_AREA]),
+    resultWith([], [pixelBreach]),
+  ])
+  {
+    assert.match(BuildMarkdown(result, config.text), /Result: FAIL/);
+    assert.equal(ExitCodeFor(result, config.exitCodes), config.exitCodes.breach);
+  }
+  const markdown = BuildMarkdown(resultWith([selectorBreach], []), config.text);
+  assert.match(markdown, /\| topbar \| `\.a` \| w 1 vs 9 \|/);
+});
+
+test('the summary line counts breaches per layer', () =>
+{
+  const config = LoadConfig();
+  const result = resultWith([], [{ ...CLEAN_AREA, breach: true }]);
+  assert.match(BuildSummary(result, 'r.md', config.text), /layer 1 0 breaches, layer 2 1/);
 });
 
 test('an unknown area is rejected and known areas pass', () =>
