@@ -1,0 +1,50 @@
+{
+  "$note": "Words of the Solution Explorer and the Code view (studio/workspace/explorer/*.js, studio/workspace/code/*.js).",
+  "explorer": {
+    "$note": "The Solution Explorer: its search box, tool tips, list and row tips.",
+    "search": "Search Solution Explorer",
+    "searchLabel": "Search Solution Explorer",
+    "favoritesTip": "Show favorites only",
+    "changesTip": "Show pending changes only",
+    "collapseTip": "Collapse All",
+    "syncTip": "Sync with Active Document",
+    "newFileTip": "New File…",
+    "sectionLabel": "AshenSpire ({count})",
+    "nothing": "Nothing matches.",
+    "folderTip": "{path}. Click to fold.",
+    "fileTip": "{path}. Click to open it in Code.",
+    "recordTip": "{name}. {path}. Click to select it and open it in Code.",
+    "generatedBadge": "gen",
+    "generatedTip": "Written by File > Save from what Studio holds."
+  },
+  "code": {
+    "$note": "The Code view: its empty state, banners, buttons and status line.",
+    "empty": "Open a file from the Solution Explorer.",
+    "gone": "This record is not in Studio any more.",
+    "language": "JSON",
+    "edited": "Edited: not applied yet.",
+    "apply": "Apply",
+    "applyTip": "Check the JSON and apply it to the record (Ctrl+S).",
+    "revert": "Revert",
+    "revertTip": "Throw away the edits and show what Studio holds.",
+    "readOnly": {
+      "$note": "Why a file cannot be edited here, by what it is.",
+      "save": "Read-only: File > Save writes this file from what Studio holds.",
+      "item": "Read-only: edit this equipment in the Inspector.",
+      "deck": "Read-only: edit this deck in the Deploy and Lists pane.",
+      "loadout": "Read-only: edit this loadout in the Deploy and Lists pane."
+    },
+    "status": {
+      "$note": "The status line under the editor.",
+      "position": "Ln {line}, Col {column}",
+      "lines": "{count} lines",
+      "encoding": "Spaces: 2  ·  UTF-8  ·  LF",
+      "readOnly": "Read-only",
+      "error": "Line {line}: {message}",
+      "errorKept": "Nothing was saved.",
+      "unknownLine": "?"
+    },
+    "tabTip": "{path}",
+    "editorLabel": "Code editor"
+  }
+}

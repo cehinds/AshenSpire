@@ -1,0 +1,126 @@
+{
+  "$note": "The Solution Explorer (U) and the Code view (K): the pane ids, the mockup's markup names around them and the paths of the records Studio lists as files (studio/workspace/explorer/*.js, studio/workspace/code/*.js). Words are in studioText/workspaceExplorer.json.",
+  "panes": {
+    "$note": "The pane ids of the Solution Explorer and the Code view.",
+    "explorer": "U",
+    "code": "K"
+  },
+  "kinds": {
+    "$note": "What a listed file is: a record Studio edits, or one of the files its Save writes.",
+    "card": "card",
+    "item": "item",
+    "deck": "deck",
+    "loadout": "loadout",
+    "save": "save"
+  },
+  "paths": {
+    "$note": "Each record kind is one JSON file in a folder of its own; a '/' inside an id is swapped so it stays one file name.",
+    "folders": {
+      "card": "cards",
+      "item": "equipment",
+      "deck": "decks",
+      "loadout": "loadouts"
+    },
+    "separator": "/",
+    "separatorReplacement": "_",
+    "extension": ".json",
+    "foldedByDefault": [
+      "cards",
+      "equipment",
+      "decks",
+      "loadouts"
+    ]
+  },
+  "json": {
+    "$note": "How a file's JSON text is written.",
+    "indent": 2,
+    "internalFieldPrefix": "_",
+    "positionPattern": "position (\\d+)",
+    "linePattern": "line (\\d+)",
+    "endPattern": "end of JSON input",
+    "lineBreak": "\n"
+  },
+  "tags": {
+    "div": "div",
+    "span": "span",
+    "button": "button",
+    "input": "input",
+    "textarea": "textarea"
+  },
+  "ids": {
+    "$note": "Element ids the mockup gives the two bodies.",
+    "explorerView": "explorer-view",
+    "codeView": "code-view"
+  },
+  "classes": {
+    "$note": "The mockup's class names; the ported CSS styles them.",
+    "tools": "x-tools",
+    "control": "ctl",
+    "iconControl": "ctl icon ghost",
+    "on": "on",
+    "list": "x-list",
+    "sectionLabel": "section-label",
+    "muted": "mt",
+    "row": "x-row",
+    "file": "x-file",
+    "folder": "x-folder",
+    "active": "active",
+    "changed": "changed",
+    "caret": "caret",
+    "icon": "x-icon",
+    "name": "x-name",
+    "grow": "grow",
+    "changedMark": "x-git",
+    "generatedMark": "x-gen",
+    "codeMain": "code-main",
+    "codeTabs": "code-tabs",
+    "codeEditor": "code-editor",
+    "codeGutter": "code-gutter",
+    "codeArea": "code-area",
+    "gutterLine": "gl",
+    "gutterDot": "dot",
+    "gutterNumber": "num",
+    "gutterError": "error",
+    "codeStatus": "code-status mt",
+    "codeStatusError": "has-error",
+    "banner": "live-banner",
+    "bannerOn": "on",
+    "primary": "ctl primary",
+    "empty": "empty"
+  },
+  "glyphs": {
+    "$note": "The mockup's glyphs.",
+    "folded": "▸",
+    "open": "▾",
+    "folder": "📁",
+    "favorites": "★",
+    "changes": "±",
+    "collapse": "⊟",
+    "sync": "⇄",
+    "newFile": "+",
+    "dirty": " ●",
+    "warning": "⚠"
+  },
+  "fileIcons": {
+    "$note": "The icon text of a file by its extension; fallback is used for the rest.",
+    "json": "{}",
+    "fallback": "·"
+  },
+  "indent": {
+    "$note": "A row's left padding in pixels: base plus one step per depth.",
+    "basePx": 6,
+    "stepPx": 12
+  },
+  "attributes": {
+    "$note": "Attributes and properties the markup sets.",
+    "path": "path",
+    "folder": "folder",
+    "wrapOff": "off",
+    "ariaLabel": "aria-label",
+    "readOnly": "readOnly"
+  },
+  "applyKeys": {
+    "$note": "Ctrl+S in the editor applies the file.",
+    "apply": "s"
+  }
+}

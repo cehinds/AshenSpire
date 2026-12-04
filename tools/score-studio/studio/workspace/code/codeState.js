@@ -1,0 +1,143 @@
+// What the Code view has open: its tabs, the one that shows, the edits not applied yet and the
+// problem each file last had. No DOM, so the explorer and the view share it and a test can drive it.
+const NOT_FOUND = -1;
+const ONE = 1;
+const FIRST = 0;
+
+const listeners = new Set();
+const code = {
+    tabs: [],
+    active: null,
+    drafts: new Map(),
+    problems: new Map(),
+};
+
+/** Calls the listener after the tabs, the edits or the problems change; returns its stopper. */
+export function OnCodeChange(listener)
+{
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
+
+/** Tells the listeners that the Code view's state changed. */
+export function EmitCodeChange()
+{
+    for (const listener of [...listeners])
+    {
+        listener();
+    }
+}
+
+/** The open files (the explorer's file records), in tab order. */
+export function OpenTabs()
+{
+    return [...code.tabs];
+}
+
+/** The open file that shows, or null. */
+export function ActiveTab()
+{
+    return code.tabs.find((tab) => tab.path === code.active) || null;
+}
+
+/** The path of the file that shows, or null. */
+export function ActivePath()
+{
+    return ActiveTab()?.path ?? null;
+}
+
+/** Opens the file in a tab (once) and shows it. */
+export function OpenTab(file)
+{
+    if (!code.tabs.some((tab) => tab.path === file.path))
+    {
+        code.tabs.push(file);
+    }
+    code.active = file.path;
+    EmitCodeChange();
+}
+
+/** Shows an open tab. */
+export function ActivateTab(path)
+{
+    if (code.active === path)
+    {
+        return;
+    }
+    code.active = path;
+    EmitCodeChange();
+}
+
+/** Closes the tab with its edits and problem; the tab next to it shows when it was active. */
+export function CloseTab(path)
+{
+    const at = code.tabs.findIndex((tab) => tab.path === path);
+    if (at === NOT_FOUND)
+    {
+        return;
+    }
+    code.tabs.splice(at, ONE);
+    code.drafts.delete(path);
+    code.problems.delete(path);
+    if (code.active === path)
+    {
+        const next = code.tabs[Math.min(at, code.tabs.length - ONE)];
+        code.active = next?.path ?? null;
+    }
+    EmitCodeChange();
+}
+
+/** The edited text of a file, or undefined when it has no edits. */
+export function DraftOf(path)
+{
+    return code.drafts.get(path);
+}
+
+/** True while the file has edits that are not applied. */
+export function IsDirty(path)
+{
+    return code.drafts.has(path);
+}
+
+/** Keeps the edited text, or drops the edits when the text is null. */
+export function SetDraft(path, text)
+{
+    if (text === null)
+    {
+        code.drafts.delete(path);
+        return;
+    }
+    code.drafts.set(path, text);
+}
+
+/** The file's last problem { line, message }, or undefined. */
+export function ProblemOf(path)
+{
+    return code.problems.get(path);
+}
+
+/** Keeps the file's problem, or clears it when the problem is null. */
+export function SetProblem(path, problem)
+{
+    if (problem === null)
+    {
+        code.problems.delete(path);
+        return;
+    }
+    code.problems.set(path, problem);
+}
+
+/** True when any open file has edits not applied. */
+export function AnyDirty()
+{
+    return code.drafts.size > FIRST;
+}
+
+/** Test seam: forget everything. */
+export function ResetCodeState()
+{
+    code.tabs.length = FIRST;
+    code.active = null;
+    code.drafts.clear();
+    code.problems.clear();
+}

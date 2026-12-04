@@ -60,7 +60,7 @@
       { "id": "cardEditing", "hide": ["L"] },
       {
         "id": "coding",
-        "open": ["K", "N", "L"],
+        "open": ["K", "U", "N", "L"],
         "autoHide": { "bottom": false }
       },
       {
