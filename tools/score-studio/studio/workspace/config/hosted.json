@@ -5,18 +5,10 @@
     "div": "div",
     "span": "span",
     "button": "button",
-    "pre": "pre",
-    "input": "input",
-    "dialog": "dialog"
-  },
-  "events": {
-    "$note": "DOM events the hosted panes listen to.",
-    "click": "click",
-    "input": "input",
-    "keydown": "keydown"
+    "pre": "pre"
   },
   "selectors": {
-    "$note": "Where the hosted panes look: a node's custom head slot, the hidden Studio tab button of a tab (the token is replaced), a dialog, and the frame's toast stack.",
+    "$note": "Where the hosted panes look: a node's custom head slot, the hidden Studio tab button of a tab (the token is replaced), the frame's toast stack and the text of a toast.",
     "custom": ".custom",
     "studioTab": ".studio-tab[data-tab=\"{tab}\"]",
     "tabToken": "{tab}",
@@ -35,12 +27,10 @@
     "overflow": "auto"
   },
   "important": "important",
-  "tabClickedAttribute": "data-hosted-started",
   "classes": {
     "$note": "The mockup's class names for the hosted panes' own markup; the ported CSS styles them.",
     "ctl": "ctl",
     "ctlGhost": "ctl ghost",
-    "ctlIconGhost": "ctl icon ghost",
     "grow": "grow",
     "termTabs": "term-tabs",
     "termBody": "term-body",
@@ -51,24 +41,11 @@
     "resultText": "result-text",
     "levelPrefix": "level-",
     "muted": "mt",
-    "empty": "empty",
-    "gameBody": "game-body",
-    "historyBody": "history-body",
-    "gitBody": "git-body",
-    "gamePlaceholder": "game-idle",
-    "dropdown": "ctl dropdown"
+    "empty": "empty"
   },
   "ids": {
     "$note": "Element ids the hosted panes set, as the mockup has them.",
-    "termOut": "term-out",
-    "gameView": "game-view"
-  },
-  "attributes": {
-    "$note": "Attributes the hosted panes set.",
-    "menu": "menu",
-    "menuValue": "1",
-    "disabled": "disabled",
-    "ariaLabel": "aria-label"
+    "termOut": "term-out"
   },
   "toolPanes": {
     "$note": "Studio tools that open as panes, closed by default. selector finds the element, tab is the hidden Studio tab button that starts it (null: the start action alone), start names the call that draws it.",
@@ -115,7 +92,11 @@
     "pane": "J",
     "feature": "play",
     "selector": "#play-game-host",
-    "places": ["center", "side", "float"],
+    "places": [
+      "center",
+      "side",
+      "float"
+    ],
     "glyphs": {
       "run": "▶",
       "reload": "⟳",
@@ -126,7 +107,10 @@
   "terminal": {
     "$note": "The Terminal pane (L): its tabs, how many console lines it keeps, the stamp on a line and the glyphs in the Errors list.",
     "pane": "L",
-    "tabs": ["console", "errors"],
+    "tabs": [
+      "console",
+      "errors"
+    ],
     "defaultTab": "console",
     "maxConsoleLines": 200,
     "stampLength": 8,
