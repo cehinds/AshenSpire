@@ -343,7 +343,17 @@ function showVersion(version)
     }
 }
 
+// An empty hidden container that another module fills (the dock workspace's Panes list).
+function addHost(panel, entry)
+{
+    const host = document.createElement(ElementTag.div);
+    host.setAttribute(entry.hostAttribute, '');
+    host.hidden = true;
+    panel.append(host);
+}
+
 const EntryBuilders = Object.freeze({
+    host: addHost,
     info: addInfo,
     menu: addNestedMenu,
     command: addCommand,

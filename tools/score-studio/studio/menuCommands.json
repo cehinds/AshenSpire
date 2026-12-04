@@ -752,6 +752,12 @@
           "view": "play"
         },
         {
+          "kind": "host",
+          "native": false,
+          "$note": "An empty container other modules fill; the dock workspace puts its Panes list here while it is on.",
+          "hostAttribute": "data-dock-panes"
+        },
+        {
           "kind": "group",
           "labelKey": "menus.windowMenu.dialogs"
         },
