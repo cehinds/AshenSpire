@@ -106,7 +106,8 @@
       "role": "customization",
       "home": "right",
       "ownHeader": true,
-      "core": true
+      "core": true,
+      "settingsTitleKey": "advancedSettings.features.propertiesPane"
     },
     {
       "id": "deploy",
@@ -134,7 +135,8 @@
       ],
       "defaultHost": "view",
       "viewOrder": 1,
-      "core": true
+      "core": true,
+      "hideInSettings": true
     },
     {
       "id": "design",

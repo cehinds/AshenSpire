@@ -98,8 +98,8 @@ export function DescribeFeature(entry, state)
 {
     const disabled = state.disabled ?? [];
     const enabled = state.enabled ?? [];
-    const wanted = Boolean(entry.core)
-        || ((entry.enabled !== false || enabled.includes(entry.id)) && !disabled.includes(entry.id));
+    const isOnInEntry = entry.enabled !== false || enabled.includes(entry.id);
+    const wanted = Boolean(entry.core) || (isOnInEntry && !disabled.includes(entry.id));
     const isOn = state.resolved.some((candidate) => candidate.id === entry.id);
     const missing = (entry.requires ?? [])
         .filter((id) => !state.resolved.some((candidate) => candidate.id === id));

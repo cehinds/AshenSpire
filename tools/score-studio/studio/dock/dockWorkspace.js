@@ -373,6 +373,12 @@ export function OnDockModeChange(listener)
     modeListeners.push(listener);
 }
 
+/** True while the dock workspace is built. */
+export function IsDockOn()
+{
+    return Boolean(current?.isBuilt);
+}
+
 /** True when the dock is on and this feature is shown as a pane of its own. */
 export function IsFeaturePaneShown(paneId)
 {

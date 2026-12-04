@@ -74,7 +74,7 @@ test('Settings lists every feature with a box, ticked while it is on', () =>
   {
     InitFeatures({ disabled: ['effects'] });
     const body = openSettings(dom);
-    for (const feature of KnownFeatures())
+    for (const feature of KnownFeatures().filter((entry) => !entry.hideInSettings))
     {
       assert.ok(boxFor(body, feature.id), `${feature.id} has a box`);
     }
@@ -129,9 +129,10 @@ test('boot starts the registry from the stored choices and keeps new ones', () =
   InitStoredFeatures([]);
   assert.deepEqual(DisabledFeatureIds(), ['deploy']);
   SetFeatureEnabled('sandbox', false);
-  assert.deepEqual(JSON.parse(values.get(STORAGE_KEY)), { disabled: ['deploy', 'sandbox'], enabled: [] });
+  const stored = () => JSON.parse(values.get(STORAGE_KEY));
+  assert.deepEqual(stored(), { disabled: ['deploy', 'sandbox'], enabled: [] });
   SetFeatureEnabled('deploy', true);
-  assert.deepEqual(JSON.parse(values.get(STORAGE_KEY)), { disabled: ['sandbox'], enabled: [] });
+  assert.deepEqual(stored(), { disabled: ['sandbox'], enabled: [] });
   SetFeaturePersistence(null);
   InitFeatures({});
 });
@@ -174,4 +175,123 @@ test('the first version of the stored list, a bare array of ids, still reads', (
   assert.deepEqual(DisabledFeatureIds(), ['deploy']);
   SetFeaturePersistence(null);
   InitFeatures({});
+});
+
+const rowOf = (body, id) => boxFor(body, id)?.closest('.desktop-row');
+const labelOf = (body, id) => rowOf(body, id)?.querySelector('.desktop-row-label')?.textContent;
+const headings = (body) => body.querySelectorAll('.desktop-row-heading')
+  .map((node) => node.textContent);
+
+test('the Features list has a heading and two groups, panes then views', () =>
+{
+  withKitDom((dom) =>
+  {
+    InitFeatures({});
+    const body = openSettings(dom);
+    const rows = body.querySelectorAll('.desktop-row, .desktop-row-heading');
+    const order = rows.map((node) => node.classList.contains('desktop-row-heading')
+      ? `# ${node.textContent}`
+      : node.querySelector('input')?.id.replace('advanced-feature-', ''));
+    const panesAt = order.indexOf('# Panes');
+    const viewsAt = order.indexOf('# Properties views');
+    assert.deepEqual(headings(body), ['Features', 'Panes', 'Properties views']);
+    assert.ok(order.indexOf('# Features') < panesAt && panesAt < viewsAt);
+    assert.deepEqual(order.slice(panesAt + 1, viewsAt), [
+      'cards',
+      'items',
+      'effects',
+      'sandbox',
+      'play',
+      'properties',
+      'deploy',
+    ]);
+    const viewRows = order.slice(viewsAt + 1).filter(Boolean);
+    assert.deepEqual(viewRows, ['design', 'weights', 'decks', 'icons', 'rules']);
+  });
+});
+
+test('the Properties view has no box, and its pane is called the Properties pane', () =>
+{
+  withKitDom((dom) =>
+  {
+    InitFeatures({});
+    const body = openSettings(dom);
+    assert.equal(boxFor(body, 'propertiesView'), null);
+    assert.equal(labelOf(body, 'properties'), 'Properties pane');
+    const labels = KnownFeatures()
+      .map((feature) => labelOf(body, feature.id))
+      .filter(Boolean);
+    assert.equal(new Set(labels).size, labels.length, 'no label appears twice');
+  });
+});
+
+test('core features show ticked and fixed, with a reason on hover', () =>
+{
+  withKitDom((dom) =>
+  {
+    InitFeatures({ disabled: ['cards'] });
+    const body = openSettings(dom);
+    for (const id of ['cards', 'items', 'properties'])
+    {
+      assert.equal(boxFor(body, id).checked, true, id);
+      assert.equal(boxFor(body, id).disabled, true, id);
+      assert.match(rowOf(body, id).title, /cannot be switched off/);
+    }
+    assert.equal(boxFor(body, 'weights').disabled, false, 'an ordinary feature is free');
+    InitFeatures({});
+  });
+});
+
+test('a feature held back by one it requires is fixed, unticked and says what it needs', () =>
+{
+  withKitDom((dom) =>
+  {
+    InitFeatures({ disabled: ['weights'] });
+    RegisterFeature({
+      id: 'needy',
+      titleKey: 'dock.panes.play',
+      hosts: ['view'],
+      requires: ['weights'],
+    });
+    const body = openSettings(dom);
+    assert.equal(boxFor(body, 'needy').checked, false);
+    assert.equal(boxFor(body, 'needy').disabled, true);
+    assert.match(rowOf(body, 'needy').title, /Needs Weights/);
+    assert.equal(boxFor(body, 'weights').disabled, false, 'the one it needs can be switched on');
+    InitFeatures({});
+  });
+});
+
+test('with the dock off a pane-only feature is fixed with a reason, a view one is not', () =>
+{
+  withKitDom((dom) =>
+  {
+    InitFeatures({});
+    const body = openSettings(dom);
+    assert.equal(boxFor(body, 'sandbox').disabled, true);
+    assert.match(rowOf(body, 'sandbox').title, /dock workspace/);
+    assert.equal(boxFor(body, 'deploy').disabled, true);
+    assert.equal(boxFor(body, 'play').disabled, false, 'Play is also a view');
+    assert.equal(boxFor(body, 'weights').disabled, false);
+  });
+});
+
+test('a feature that is off in its entry shows unticked and can be ticked', () =>
+{
+  withKitDom((dom) =>
+  {
+    InitFeatures({});
+    RegisterFeature({
+      id: 'quiet',
+      titleKey: 'dock.panes.play',
+      enabled: false,
+      hosts: ['view'],
+    });
+    const body = openSettings(dom);
+    assert.equal(boxFor(body, 'quiet').checked, false);
+    boxFor(body, 'quiet').checked = true;
+    boxFor(body, 'quiet').dispatchEvent(new dom.Event('change', { bubbles: true }));
+    assert.equal(ids(ResolvedFeatures()).includes('quiet'), true);
+    InitFeatures({});
+  });
 });

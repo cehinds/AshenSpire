@@ -20,9 +20,15 @@ import {
     FailureMessage,
 } from './desktopDialogs.js';
 import { StudioText } from './studioText.js';
+import { IsDockOn } from './studio/dock/dockWorkspace.js';
+import {
+    DescribeFeature,
+} from './studio/features/features.js';
 import {
     DisabledFeatureIds,
+    EnabledFeatureIds,
     KnownFeatures,
+    ResolvedFeatures,
     SetFeatureEnabled,
 } from './studio/features/featureRegistry.js';
 
@@ -34,6 +40,7 @@ const CssClass = Object.freeze(
         value: 'desktop-row-value',
         path: 'desktop-path',
         input: 'desktop-input',
+        heading: 'desktop-row-heading',
     },
 );
 const DIALOG_FORM_METHOD = 'dialog';
@@ -100,22 +107,79 @@ function textRow(row)
     return createRow(row, [input, button]);
 }
 
-// One box for each feature: ticked while it is on. Switching one takes effect at once.
+// A feature's name in the list: its own settings title, else its pane or view title.
+function featureTitle(feature)
+{
+    return StudioText(feature.settingsTitleKey ?? feature.titleKey ?? feature.viewTitleKey);
+}
+
+function heading(textKey)
+{
+    return CreateElement('div', CssClass.heading, StudioText(textKey));
+}
+
+// What fixes a box, if anything: Studio needs it, a feature it requires is off, or it is a pane
+// and the dock is not on.
+function fixedReason(feature, described, state)
+{
+    if (described.isCore)
+    {
+        return StudioText('advancedSettings.features.core');
+    }
+    if (described.blockedBy.length)
+    {
+        const names = described.blockedBy.map(id =>
+        {
+            const needed = state.known.find(known => known.id === id);
+            return featureTitle(needed ?? { titleKey: id });
+        });
+        return StudioText('advancedSettings.features.needs', { names: names.join(', ') });
+    }
+    const isPaneOnly = !feature.hosts?.includes('view');
+    return isPaneOnly && !state.dockOn
+        ? StudioText('advancedSettings.features.needsDock')
+        : '';
+}
+
+function featureRow(row, feature, state)
+{
+    const described = DescribeFeature(feature, state);
+    const reason = fixedReason(feature, described, state);
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.id = `${FIELD_ID_PREFIX}feature-${feature.id}`;
+    box.checked = described.isOn;
+    box.disabled = reason !== '';
+    box.addEventListener(EVENT_CHANGE, () => SetFeatureEnabled(feature.id, box.checked));
+    const line = createRow({
+        ...row,
+        labelKey: feature.settingsTitleKey ?? feature.titleKey ?? feature.viewTitleKey,
+    }, [box]);
+    line.title = reason || line.title;
+    return line;
+}
+
+// One box for each feature, in a group of panes and a group of Properties views. Switching one
+// takes effect at once.
 function featureRows(row)
 {
-    const off = DisabledFeatureIds();
-    return KnownFeatures().map((feature) =>
-    {
-        const box = document.createElement('input');
-        box.type = 'checkbox';
-        box.id = `${FIELD_ID_PREFIX}feature-${feature.id}`;
-        box.checked = feature.enabled !== false && !off.includes(feature.id);
-        box.addEventListener(EVENT_CHANGE, () => SetFeatureEnabled(feature.id, box.checked));
-        return createRow({
-            ...row,
-            labelKey: feature.titleKey ?? feature.viewTitleKey,
-        }, [box]);
-    });
+    const state = {
+        known: KnownFeatures(),
+        resolved: ResolvedFeatures(),
+        disabled: DisabledFeatureIds(),
+        enabled: EnabledFeatureIds(),
+        dockOn: IsDockOn(),
+    };
+    const listed = state.known.filter(feature => !feature.hideInSettings);
+    const panes = listed.filter(feature => feature.hosts?.includes('pane'));
+    const views = listed.filter(feature => !feature.hosts?.includes('pane'));
+    return [
+        heading('advancedSettings.features.heading'),
+        heading('advancedSettings.features.panes'),
+        ...panes.map(feature => featureRow(row, feature, state)),
+        heading('advancedSettings.features.views'),
+        ...views.map(feature => featureRow(row, feature, state)),
+    ];
 }
 
 /**
