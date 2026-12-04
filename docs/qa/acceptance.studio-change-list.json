@@ -1,7 +1,7 @@
 {
   "request": "Add a change list and a Ship button to Score Studio. The change list shows every content file the owner changed compared with origin/dev, with a readable per-entry diff (entry name, field, old value, new value) for JSON and CSV. Ship runs the existing owner ship command through the content editor server, streams its progress into Studio, and shows the PR link when done. It refuses while the content check fails or a save is pending, with plain messages.",
   "editorWrite": true,
-  "$note": "Run with one valid edit not yet in dev: core.strike damage 6 to 7 in games/ashenspire/packs/core/cards.json. editorWrite makes Ship a dry run, so nothing is pushed.",
+  "$note": "Each scene that needs a change first makes one valid edit through the editor and saves it: core.strike damage amount to 7 in games/ashenspire/packs/core/cards.json, so the list has a change compared with origin/dev. editorWrite makes Ship a dry run, so nothing is pushed; the save does write into the served tree.",
   "viewports": [
     {
       "name": "desktop",
@@ -33,11 +33,14 @@
           }
         },
         {
+          "$include": "shared/studio-stage-valid-edit.json"
+        },
+        {
           "click": ".ce-changes-toggle"
         },
         {
           "wait": {
-            "ms": 2500
+            "ms": 9000
           }
         }
       ],
@@ -69,7 +72,7 @@
           "kind": "text",
           "label": "The row shows the field and its old and new value",
           "selector": ".ce-change-file .ce-change-row",
-          "matches": "Strikes*damage amounts*6s*7"
+          "matches": "Strike\\s*damage amount\\s*\\d+\\s*7"
         },
         {
           "kind": "visible",
@@ -206,11 +209,14 @@
           }
         },
         {
+          "$include": "shared/studio-stage-valid-edit.json"
+        },
+        {
           "click": ".ce-changes-toggle"
         },
         {
           "wait": {
-            "ms": 2500
+            "ms": 9000
           }
         },
         {

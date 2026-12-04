@@ -1,0 +1,65 @@
+/* The top bar's own additions to the mockup: the project name beside the menus, and the second
+   row the bar takes when the menus would run into the fold button. --menus-w is the width the
+   menu buttons take, set by the fit. */
+.topbar .menus
+{
+    max-width: 100%;
+}
+
+.topbar .menus .ctl
+{
+    flex: none;
+}
+
+.topbar .menus,
+.topbar .topbar-center,
+.topbar .topbar-right
+{
+    grid-row: 1;
+}
+
+.topbar > .studio-project-name
+{
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    justify-self: start;
+    box-sizing: border-box;
+    min-width: 0;
+    margin-left: calc(var(--menus-w, 0px) + 8px);
+    max-width: calc(100% - var(--menus-w, 0px) - 8px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.topbar > .studio-project-name.is-dirty
+{
+    color: var(--amber);
+}
+
+.topbar.is-wrap
+{
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+}
+
+.topbar.is-wrap > .studio-project-name
+{
+    margin-left: 0;
+    max-width: 100%;
+}
+
+.topbar.is-wrap .topbar-right
+{
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.topbar.is-wrap .menus
+{
+    grid-column: 1 / -1;
+    grid-row: 2;
+}

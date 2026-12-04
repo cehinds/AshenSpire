@@ -49,6 +49,15 @@
     "viewMissing": "This view is not available yet.",
     "recentHint": "recent"
   },
+  "menu": {
+    "$note": "Words of the card menu's own sub-menus.",
+    "deck": {
+      "$note": "The menus Add to deck and Remove from deck open: a heading, and a line when no deck fits.",
+      "addHead": "Add to deck",
+      "removeHead": "Remove from deck",
+      "none": "No deck holds this card."
+    }
+  },
   "fields": {
     "$note": "Card basics fields: the label on the left and the tip on hover.",
     "class": {

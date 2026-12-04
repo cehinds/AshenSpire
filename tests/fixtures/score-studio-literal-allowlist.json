@@ -951,6 +951,9 @@
     "tools/score-studio/studio/workspace/inspector/basicsSection.js": {
       "max": 14
     },
+    "tools/score-studio/studio/workspace/inspector/cardDeckMenu.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/inspector/cardFieldEdits.js": {
       "max": 0
     },
@@ -1279,7 +1282,7 @@
       "max": 8
     },
     "tools/score-studio/studio/workspace/topbar/topbarFit.js": {
-      "max": 2
+      "max": 3
     },
     "tools/score-studio/studio/workspace/workspaceBoot.js": {
       "max": 2

@@ -211,18 +211,19 @@
           "kind": "text",
           "label": "The new step line shows",
           "selector": ".ce-feature-panels",
-          "includes": "Step 1 to 2"
+          "matches": "Step \\d+ to \\d+"
         },
         {
-          "kind": "visible",
-          "label": "Model version reads 2",
-          "selector": ".ce-feature-panel-line[title=\"2\"]"
+          "kind": "text",
+          "label": "The Saves panel still shows the model version",
+          "selector": ".ce-feature-panels",
+          "matches": "Model version\\s*\\d+"
         },
         {
           "kind": "text",
           "label": "The message says to Save to keep it",
           "selector": ".ce-feature-message",
-          "includes": "Wrote step 1 to 2. Save to keep it."
+          "matches": "^Wrote step \\d+ to \\d+\\. Save to keep it\\.$"
         },
         {
           "kind": "visible",

@@ -8,6 +8,7 @@ import { BasicsRows } from './cardViewModel.js';
 import { WithCardSelected } from './cardFieldEdits.js';
 import { RunAfterConfirm } from './confirmAction.js';
 import { PickAndApply } from './inspectorUi.js';
+import { DeckMenuRunner } from './cardDeckMenu.js';
 
 const { menu, glyphs } = inspector;
 const SEPARATOR_ENTRY = '-';
@@ -36,11 +37,16 @@ function confirmKeyOf(action)
     return Object.keys(menu.confirms).find((key) => StudioText(key) === action.label);
 }
 
-function runnerOf(card, action)
+function runnerOf(card, action, anchor)
 {
     if (action.enabled === false)
     {
         return () => WorkspaceToast(action.hint || action.label, null);
+    }
+    const deckMenu = DeckMenuRunner(card, action, anchor);
+    if (deckMenu)
+    {
+        return deckMenu;
     }
     const run = () => WithCardSelected(card.id, () => action.run());
     const key = confirmKeyOf(action);
@@ -49,18 +55,18 @@ function runnerOf(card, action)
         : run;
 }
 
-function itemOf(card, action)
+function itemOf(card, action, anchor)
 {
     return {
         icon: iconOf(action),
         label: action.label,
         tip: action.hint,
         danger: isDanger(action),
-        run: runnerOf(card, action),
+        run: runnerOf(card, action, anchor),
     };
 }
 
-function studioItems(card)
+function studioItems(card, anchor)
 {
     const actions = [];
     WithCardSelected(card.id, () => actions.push(...CardMenuActions()));
@@ -68,7 +74,7 @@ function studioItems(card)
         .filter((action) => !isSkipped(action))
         .map((action) => action.separator
             ? SEPARATOR_ENTRY
-            : itemOf(card, action));
+            : itemOf(card, action, anchor));
 }
 
 function tightItem(card, fieldId, anchor)
@@ -88,5 +94,5 @@ export function CardMenuItems(card, anchor, tight)
     const fields = tight
         ? [...menu.tightFields.map((fieldId) => tightItem(card, fieldId, anchor)), SEPARATOR_ENTRY]
         : [];
-    return [...fields, ...studioItems(card)];
+    return [...fields, ...studioItems(card, anchor)];
 }

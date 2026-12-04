@@ -22,10 +22,10 @@ import {
     InstallTerminalListeners,
     ShowErrorsTab,
 } from './terminalPane.js';
-import { DrawToolPane } from './toolPanes.js';
+import { DrawToolPane, ToolPaneOfTabButton } from './toolPanes.js';
 import { InstallToastLog } from './toastLog.js';
 
-const { selectors, play, terminal, git, history, output } = hosted;
+const { selectors, events, play, terminal, git, history, output } = hosted;
 let installed = false;
 
 const BodyDrawers = new Map([
@@ -80,6 +80,17 @@ function openGit()
     RevealPane(git.pane);
 }
 
+// Studio code opens a tool by pressing its hidden tab button; the workspace shows its pane.
+function onTabButtonPress(event)
+{
+    const button = event.target.closest?.(selectors.tabButton);
+    const pane = ToolPaneOfTabButton(button);
+    if (pane)
+    {
+        RevealPane(pane);
+    }
+}
+
 /** Installs the hosted panes on the dock's hooks. Safe to call once; later calls do nothing. */
 export function InstallHosted()
 {
@@ -93,6 +104,7 @@ export function InstallHosted()
     InstallTerminalListeners();
     InstallOutputPane();
     InstallOutputBadge();
+    document.addEventListener(events.click, onTabButtonPress, true);
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
     OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn);
     OnPanelsHook(PanelsHooks.panelsDrawn, onPanelsDrawn);
