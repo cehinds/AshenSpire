@@ -1,0 +1,19 @@
+  /* Narrow screens: menus fold into one button, the right column stacks under the gallery. */
+  @media (max-width: 1100px) {
+    .brand { display: none; }
+  }
+  /* Phones only: docks stack under C; an auto-hidden dock is a row of tabs that opens below itself. */
+  @media (max-width: 600px) {
+    .frame { height: auto; }
+    .body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 520px auto auto auto; }
+    .body > * { grid-column: 1 !important; grid-row: auto !important; }
+    .zone:not(:empty) { min-height: 420px; border: 0; border-top: 1px solid var(--line); }
+    .zone.auto-hidden:not(:empty) { min-height: 0; }
+    .zone.has-strip { padding: 0 !important; }
+    .zone.auto-hidden .tab-strip, .zone.has-strip > .tab-strip { position: static; flex-direction: row; flex-wrap: wrap; width: 100%; height: auto; padding: 2px 6px; }
+    .zone .tab-strip .tab-group { flex-direction: row; }
+    .zone .edge-tab { writing-mode: horizontal-tb; transform: none; padding: 2px 10px; }
+    .zone.auto-hidden .flyout, .zone.has-strip .flyout { position: relative; inset: auto; width: auto; height: 420px; transform: none; display: none; }
+    .zone.flyout-open .flyout { display: flex; opacity: 1; pointer-events: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
