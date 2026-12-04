@@ -507,3 +507,28 @@ test('floating a pane out of a split lets the pane left behind take the whole sp
     started.Teardown();
   });
 });
+
+test('Studio opening the tab of an auto-hidden pane slides its flyout out', () =>
+{
+  withKitDom((dom, win) =>
+  {
+    let notify = null;
+    win.MutationObserver = class
+    {
+      constructor(callback) { notify = callback; }
+      observe() {}
+      disconnect() {}
+    };
+    globalThis.MutationObserver = win.MutationObserver;
+    fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage());
+    started.actions.MovePane('sandbox', { kind: 'zone', zone: 'bottom' });
+    started.layout.SetAutoHide('bottom', true);
+    started.actions.CloseFlyout();
+    dom.document.querySelector('.studio-tab[data-tab="cards"]').classList.remove('is-active');
+    dom.document.querySelector('.studio-tab[data-tab="sandbox"]').classList.add('is-active');
+    notify();
+    assert.equal(started.flyout.IsOpen, true);
+    assert.equal(started.flyout.PaneId, 'sandbox');
+  });
+});

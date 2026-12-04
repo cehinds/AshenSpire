@@ -40,7 +40,7 @@ function activeStudioTab()
 
 export class StudioTabSync
 {
-    /** host: { layout, registry, actions, IsBuilt(), Refresh() }. */
+    /** host: { layout, registry, actions, flyout, IsBuilt(), Refresh() }. */
     constructor(host)
     {
         this.host = host;
@@ -109,7 +109,16 @@ export class StudioTabSync
         this.observer?.disconnect();
     }
 
-    // A closed pane is shown again; an open one only becomes the active tab.
+    // A pane in an auto-hidden zone is out of sight unless its flyout is the one open.
+    #inClosedAutoHide(paneId)
+    {
+        const zone = this.host.actions.ZoneOfPane(paneId);
+        const flyout = this.host.flyout;
+        const showing = flyout.IsOpen && flyout.PaneId === paneId;
+        return workspace.sideZones.includes(zone) && this.host.layout.autoHide[zone] && !showing;
+    }
+
+    // A closed or auto-hidden pane is brought into view; an open one only becomes the active tab.
     #followStudio()
     {
         if (!this.host.IsBuilt())
@@ -123,7 +132,7 @@ export class StudioTabSync
         {
             return;
         }
-        if (layout.IsHidden(paneId))
+        if (layout.IsHidden(paneId) || this.#inClosedAutoHide(paneId))
         {
             this.host.actions.Reveal(paneId);
             return;

@@ -193,6 +193,7 @@ class DockWorkspace
             layout: this.layout,
             registry: this.registry,
             actions: this.actions,
+            flyout: this.flyout,
             IsBuilt: () => this.isBuilt,
             Refresh: () => this.#refresh(),
         });
