@@ -99,9 +99,9 @@
         },
         {
           "kind": "count",
-          "label": "Pane has Local Deploy, Decks and Loadouts tabs",
-          "selector": "#studio-deploy-lists-pane .dock-tab",
-          "eq": 3
+          "label": "Pane head has the Deploy & Play split button and its caret",
+          "selector": "#studio-deploy-lists-pane .f-head .split button",
+          "eq": 2
         },
         {
           "kind": "text",
