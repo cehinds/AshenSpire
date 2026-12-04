@@ -1,0 +1,135 @@
+{
+  "$note": "Words of the workspace inspector: the D header, the views, the card menu and the Card basics and Card text sections.",
+  "views": {
+    "$note": "The D header's view menu: the label of each view, and its tip.",
+    "properties": "Properties",
+    "design": "Design",
+    "weights": "Weights",
+    "icons": "Card icons",
+    "rules": "Game rules",
+    "play": "Play",
+    "decks": "Deck lists",
+    "tips": {
+      "$note": "One line per view, shown on hover.",
+      "properties": "Edit the card's sections.",
+      "design": "How the card looks: frame, art, rarity glow.",
+      "weights": "Where its combat power comes from.",
+      "icons": "Pick the icon shown on the card.",
+      "rules": "Rules that touch this card.",
+      "play": "Playtest this card.",
+      "decks": "The decks this card is in."
+    }
+  },
+  "header": {
+    "$note": "The D header's tips; {name} is the card's name, {field} a field's label.",
+    "nameTip": "Card name. Type to rename; Enter saves, Esc cancels.",
+    "nameLabel": "Card name",
+    "cp": "CP {cp}",
+    "fieldTip": "{field}: {value}. Click to change.",
+    "tightTip": "Shown here because the header is too narrow for it.",
+    "menuTip": "Card actions: Duplicate, Template, Delete and more",
+    "lockOnTip": "Unlock: Properties follows the card you click",
+    "lockOffTip": "Lock Properties on {name} while you click other cards",
+    "locked": "Properties locked on {name}.",
+    "unlocked": "Properties follows your selection again.",
+    "renamed": "Renamed to {name}.",
+    "noCard": "Pick a card in the gallery.",
+    "searchField": "Search {field}…",
+    "viewMissing": "This view is not available yet."
+  },
+  "fields": {
+    "$note": "Card basics fields: the label on the left and the tip on hover.",
+    "class": {
+      "label": "Class",
+      "tip": "Which class can use it."
+    },
+    "school": {
+      "label": "School",
+      "tip": "Magic uses Mana; Martial uses Stamina."
+    },
+    "type": {
+      "label": "Type",
+      "tip": "How the card plays: its Card Type."
+    },
+    "rarity": {
+      "label": "Rarity",
+      "tip": "How often it shows up."
+    },
+    "target": {
+      "label": "Target",
+      "tip": "Who it hits."
+    },
+    "spCost": {
+      "label": "SP cost",
+      "tip": "Stamina a fight charges for it."
+    },
+    "mpCost": {
+      "label": "MP cost",
+      "tip": "Mana a fight charges for it."
+    },
+    "hpCost": {
+      "label": "HP cost",
+      "tip": "Health it costs to play."
+    },
+    "costRule": {
+      "label": "Price",
+      "tip": "Formula lets the cost formula price it; Set keeps the SP and MP shown."
+    },
+    "schools": {
+      "$note": "The School choices.",
+      "martial": "Martial",
+      "magic": "Magic",
+      "both": "Both"
+    },
+    "costRules": {
+      "$note": "The Price choices.",
+      "formula": "Formula",
+      "set": "Set"
+    },
+    "typeNumber": "Type a number…",
+    "sourceOwn": "{field} is set on this card.",
+    "sourceDefault": "{field} is as the game has it."
+  },
+  "basics": {
+    "$note": "The Card basics section.",
+    "add": "+ Add",
+    "addTip": "Add a field to Card basics",
+    "removeTip": "Remove {field} from card basics",
+    "everyField": "Every field is already shown.",
+    "none": "No fields. + Add picks one.",
+    "searchFields": "Search fields…",
+    "added": "Added {field}.",
+    "removed": "Removed {field}.",
+    "changed": "{field}: {value}.",
+    "noCard": "Pick a card in the gallery to edit it."
+  },
+  "text": {
+    "$note": "The Card text section.",
+    "auto": "Auto",
+    "custom": "Custom",
+    "autoTip": "Auto writes the text from the effects. Click to type your own.",
+    "customTip": "The text is as typed. Click to write it from the effects.",
+    "editTip": "Click to edit the card text.",
+    "editTitle": "Card text",
+    "editLabel": "Text",
+    "apply": "Apply",
+    "empty": "No text.",
+    "autoOn": "Card text is written from the effects.",
+    "autoOff": "Card text is as typed."
+  },
+  "section": {
+    "$note": "A section's chrome: undo and apply, the pencil and the more menu; {name} is the section.",
+    "undo": "Undo",
+    "undoTip": "Step back one change",
+    "apply": "Apply",
+    "applyTip": "Save this card to its JSON file",
+    "pencilTip": "Edit how {name} works",
+    "moreTip": "{name}: undo, apply and more",
+    "settingsTitle": "Edit {name}",
+    "settingsSaved": "Updated {name} settings.",
+    "settingsNote": "How Card basics lays out its fields.",
+    "columns": "Columns",
+    "labelWidth": "Label width (px)",
+    "save": "Save"
+  }
+}

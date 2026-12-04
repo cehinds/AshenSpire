@@ -1,0 +1,211 @@
+{
+  "$note": "The inspector's classes, ids, glyphs, views and card basics fields (studio/workspace/inspector/*.js). Words are in studioText/workspaceInspector.json.",
+  "storageKey": "scoreStudio.workspace.inspector",
+  "$note_storageKey": "Where the inspector keeps its own preferences: the basics fields shown and each section's settings.",
+  "tags": {
+    "div": "div",
+    "span": "span",
+    "button": "button",
+    "input": "input"
+  },
+  "classes": {
+    "$note": "The mockup's class names for the inspector's markup; the ported CSS styles them.",
+    "dHead": "d-head",
+    "tight": "tight",
+    "dCard": "d-card",
+    "dSep": "caret d-sep",
+    "dView": "ctl d-view",
+    "dRight": "group d-right",
+    "dPage": "d-page",
+    "dPageRows": "d-page rows",
+    "nameEdit": "ctl name-edit",
+    "cp": "cp",
+    "caret": "caret",
+    "lock": "ctl icon ghost lock",
+    "lockOn": "on",
+    "rows": "rows",
+    "row": "row",
+    "key": "k",
+    "muted": "mt",
+    "grow": "grow",
+    "empty": "empty",
+    "lineRow": "line-row",
+    "lineValue": "v",
+    "sectionLabel": "section-label",
+    "fieldCell": "field-cell",
+    "inherited": "inherited",
+    "sourceDot": "source-dot",
+    "remove": "x",
+    "noFold": "no-fold",
+    "addLink": "no-fold add-link",
+    "sectionTools": "no-fold section-tools",
+    "toolButton": "ctl ghost mini",
+    "toolSave": "save",
+    "toolIcon": "tool-icon",
+    "toolWord": "tool-word",
+    "sectionPencil": "ctl icon ghost no-fold sec-edit",
+    "sectionMore": "no-fold sec-more sec-edit",
+    "ctl": "ctl",
+    "group": "group",
+    "dropdown": "dropdown"
+  },
+  "attributes": {
+    "$note": "Data and aria attributes the inspector sets.",
+    "ariaLabel": "aria-label",
+    "ariaPressed": "aria-pressed",
+    "menu": "menu",
+    "menuValue": "1",
+    "field": "field",
+    "source": "source",
+    "fieldCols": "--field-cols",
+    "fieldLabel": "--field-label"
+  },
+  "selectors": {
+    "$note": "Where the header and the sections live inside a drawn node.",
+    "custom": ".custom",
+    "nodeBody": ":scope > .node-body",
+    "rows": ":scope > .rows",
+    "label": ":scope > .section-label",
+    "labelName": ":scope > .section-label > span",
+    "eSection": ":scope > .e-section",
+    "dCard": ".d-card"
+  },
+  "ids": {
+    "$note": "Pane ids the inspector fills.",
+    "properties": "D",
+    "basics": "E2",
+    "effects": "E3",
+    "tags": "E4",
+    "text": "E5",
+    "triggers": "E6"
+  },
+  "glyphs": {
+    "view": "▾",
+    "separator": "·",
+    "remove": "×",
+    "pencil": "✎",
+    "undo": "↶",
+    "apply": "✓",
+    "fieldIcon": "◆"
+  },
+  "lockIcon": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"7\" width=\"9\" height=\"7\" rx=\"1.5\"/><path d=\"M5.5 7V5a2.5 2.5 0 0 1 5 0v2\"/></svg>",
+  "views": {
+    "$note": "The D header's view menu, in order. mount is where the view's Studio element lives (a selector, or a StudioUi handle whose element it is); start is the Studio function that fills it.",
+    "default": "properties",
+    "list": [
+      {
+        "id": "properties",
+        "icon": "☰"
+      },
+      {
+        "id": "design",
+        "icon": "◐",
+        "mount": { "selector": "#tab-art" },
+        "start": "renderArt"
+      },
+      {
+        "id": "weights",
+        "icon": "⚖",
+        "mount": { "selector": "#tab-weights" },
+        "start": "renderWeights"
+      },
+      {
+        "id": "icons",
+        "icon": "◇",
+        "mount": { "handle": "cardIconsUi" },
+        "start": "showIcons"
+      },
+      {
+        "id": "rules",
+        "icon": "§",
+        "mount": { "selector": "#tab-content" },
+        "start": "openRules"
+      },
+      {
+        "id": "play",
+        "icon": "▶",
+        "mount": { "selector": "#play-game-host" },
+        "start": "loadPlay"
+      },
+      {
+        "id": "decks",
+        "icon": "▤",
+        "mount": { "handle": "deckListPanelUi" },
+        "start": "refreshDecks"
+      }
+    ]
+  },
+  "fit": {
+    "$note": "The header's narrow state: the class and type buttons move into the card menu when the name has no room.",
+    "overlapSlackPx": 1
+  },
+  "menu": {
+    "$note": "How the card menu shows Studio's own actions: an icon per action (by its studioText key), the danger ones, and the ones the workspace has no use for.",
+    "defaultIcon": "◆",
+    "icons": {
+      "editorDock.cardMenu.duplicate": "⧉",
+      "editorDock.cardMenu.saveTemplate": "⤓",
+      "editorDock.cardMenu.delete": "🗑",
+      "editorDock.cardMenu.reset": "↺",
+      "editorDock.deckFields.addPrompt": "+",
+      "editorDock.cardMenu.removeFromDeck": "−",
+      "editorDock.cardMenu.rebalance": "⚖",
+      "editorDock.cardMenu.editArt": "◐",
+      "editorDock.cardMenu.viewJson": "{ }",
+      "editorDock.cardMenu.exportJson": "⤓"
+    },
+    "dangerKeys": [
+      "editorDock.cardMenu.delete"
+    ],
+    "skipKeys": [
+      "editorDock.cardMenu.resetSectionOrder",
+      "editorDock.pane.undock"
+    ],
+    "tightFields": ["class", "type"]
+  },
+  "basics": {
+    "$note": "The Card basics fields. kind list picks from choices; number picks 0 to max or a typed number. shown lists the ones a card starts with; + Add offers the rest.",
+    "shown": ["class", "school", "type", "rarity", "target", "spCost", "mpCost"],
+    "defaultColumns": 2,
+    "defaultLabelWidth": 56,
+    "minLabelWidth": 24,
+    "fields": [
+      { "id": "class", "kind": "list", "select": "edit-class" },
+      { "id": "school", "kind": "list" },
+      { "id": "type", "kind": "list" },
+      { "id": "rarity", "kind": "list", "select": "edit-rarity" },
+      { "id": "target", "kind": "list", "select": "edit-target" },
+      { "id": "spCost", "kind": "number", "max": 10 },
+      { "id": "mpCost", "kind": "number", "max": 10 },
+      { "id": "hpCost", "kind": "number", "max": 10 },
+      { "id": "costRule", "kind": "list" }
+    ],
+    "schools": ["martial", "magic", "both"],
+    "costRules": ["formula", "set"],
+    "defaults": {
+      "class": "colorless",
+      "rarity": "common"
+    },
+    "ownSource": "own",
+    "defaultSource": "default"
+  },
+  "sections": {
+    "$note": "Each card section's settings (the pencil): the keys and their starting values.",
+    "E2": {
+      "columnChoices": ["1", "2", "3"],
+      "defaults": {
+        "columns": "2",
+        "labelWidth": "56"
+      }
+    }
+  },
+  "sectionMenu": {
+    "$note": "The sections that show Undo and Apply when the card has unsaved edits, and the ones with a settings pencil.",
+    "withTools": ["E2", "E5"],
+    "withPencil": ["E2"]
+  },
+  "text": {
+    "$note": "Card text: the id of Studio's own Auto text switch, which Studio's edit functions read.",
+    "autoToggleId": "toggle-auto-text"
+  }
+}

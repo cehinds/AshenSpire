@@ -1,0 +1,155 @@
+// The workspace inspector (docs/design/studio-mockup-port.md, tasks 3.5 and 3.6a): the adapter
+// that turns a Studio card into the mockup's rows, and the config the header and sections read.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import commandTable from '../tools/score-studio/studio/cardCommands.json' with { type: 'json' };
+import inspector from '../tools/score-studio/studio/workspace/config/inspector.json' with { type: 'json' };
+import featureTable from '../tools/score-studio/studio/features/features.json' with { type: 'json' };
+
+const store = new Map();
+globalThis.localStorage ??= {
+  getItem: key => store.get(key) ?? null,
+  setItem: (key, value) => store.set(key, String(value)),
+  removeItem: key => store.delete(key),
+};
+globalThis.location ??= { pathname: '/', search: '', href: 'http://localhost/' };
+// cardEdit.js first: the Studio modules import each other in a ring that starts there.
+await import('../tools/score-studio/studio/cardEdit.js');
+const model = await import('../tools/score-studio/studio/workspace/inspector/cardViewModel.js');
+
+const OPTIONS = {
+  'edit-class': [
+    { value: 'colorless', label: 'Colorless' },
+    { value: 'reaver', label: 'Reaver' },
+  ],
+  'edit-rarity': [
+    { value: 'common', label: 'Common' },
+    { value: 'rare', label: 'Rare' },
+  ],
+  'edit-target': [
+    { value: 'enemy', label: 'Enemy' },
+    { value: 'self', label: 'Self' },
+  ],
+};
+const FIXTURE_CP = 7;
+const FIXTURE_COSTS = { stamina: 2, mana: 1 };
+const deps = {
+  optionsOf: selectId => OPTIONS[selectId] ?? [],
+  scoreOf: () => ({ cp: FIXTURE_CP + 0.4 }),
+  costsOf: () => FIXTURE_COSTS,
+};
+
+function fixtureCard(changes = {})
+{
+  return {
+    id: 'fixture.card',
+    ...structuredClone(commandTable.blankCard),
+    name: 'Fixture strike',
+    class: 'reaver',
+    rarity: 'rare',
+    _edited: false,
+    ...changes,
+  };
+}
+
+test('the view model reads the header: name, CP, class and type words', () =>
+{
+  const view = model.CardViewModel(fixtureCard(), deps);
+  assert.equal(view.id, 'fixture.card');
+  assert.equal(view.name, 'Fixture strike');
+  assert.equal(view.cp, FIXTURE_CP);
+  assert.deepEqual(view.className, { value: 'reaver', text: 'Reaver' });
+  assert.equal(view.typeName.value, 'skill');
+});
+
+test('no card gives no view model', () =>
+{
+  assert.equal(model.CardViewModel(undefined, deps), null);
+});
+
+test('the basics rows follow the shown list, with Studio values and words', () =>
+{
+  const rows = model.BasicsRows(fixtureCard(), inspector.basics.shown, deps);
+  assert.deepEqual(rows.map(row => row.id), inspector.basics.shown);
+  const byId = Object.fromEntries(rows.map(row => [row.id, row]));
+  assert.equal(byId.rarity.text, 'Rare');
+  assert.equal(byId.class.value, 'reaver');
+  assert.equal(byId.spCost.text, String(FIXTURE_COSTS.stamina));
+  assert.equal(byId.mpCost.text, String(FIXTURE_COSTS.mana));
+  assert.equal(byId.target.value, 'self');
+  assert.equal(byId.school.value, 'martial');
+  assert.equal(byId.class.label, 'Class');
+});
+
+test('a list field offers the Studio options; a number field offers 0 to max', () =>
+{
+  const rarityChoices = model.FieldChoices('rarity', fixtureCard(), deps);
+  assert.deepEqual(rarityChoices.map(choice => choice.value), ['common', 'rare']);
+  const costChoices = model.FieldChoices('spCost', fixtureCard(), deps);
+  assert.equal(costChoices.length, 11);
+  assert.equal(costChoices[0].value, '0');
+  const schools = model.FieldChoices('school', fixtureCard(), deps);
+  assert.deepEqual(schools.map(choice => choice.value), inspector.basics.schools);
+});
+
+test('the Type choices are the configured Card Types', () =>
+{
+  const types = model.FieldChoices('type', fixtureCard(), deps);
+  assert.ok(types.length > 1);
+  assert.ok(types.every(choice => choice.value && choice.label));
+});
+
+test('the fields not shown yet are what + Add offers', () =>
+{
+  const free = model.FreeFieldIds(inspector.basics.shown);
+  assert.deepEqual(free, ['hpCost', 'costRule']);
+  assert.deepEqual(model.FreeFieldIds(inspector.basics.fields.map(field => field.id)), []);
+});
+
+test('an edited card marks its fields as its own', () =>
+{
+  const edited = model.BasicsRows(fixtureCard({ _edited: true }), ['class'], deps);
+  const untouched = model.BasicsRows(fixtureCard(), ['class'], deps);
+  assert.equal(edited[0].source, inspector.basics.ownSource);
+  assert.equal(untouched[0].source, inspector.basics.defaultSource);
+});
+
+test('an HP cost effect shows as the HP cost', () =>
+{
+  const card = fixtureCard({ effects: [{ op: 'loseHp', target: 'self', amount: 3 }] });
+  const [row] = model.BasicsRows(card, ['hpCost'], deps);
+  assert.equal(row.value, '3');
+});
+
+test('every view the header offers names a Studio feature or is Properties', () =>
+{
+  const viewIds = new Set(featureTable.features
+    .map(feature => feature.viewId ?? feature.id));
+  const mounted = inspector.views.list.filter(view => view.id !== inspector.views.default);
+  assert.ok(mounted.length >= 6);
+  for (const view of mounted)
+  {
+    assert.ok(viewIds.has(view.id), view.id);
+    assert.ok(view.mount && view.start, `${view.id} mounts and starts`);
+  }
+});
+
+test('the inspector words exist for every view and field', () =>
+{
+  const text = JSON.parse(readFileSync(
+    fileURLToPath(new URL('../tools/score-studio/studioText/workspaceInspector.json', import.meta.url)),
+    'utf8',
+  ));
+  for (const view of inspector.views.list)
+  {
+    assert.ok(text.views[view.id], view.id);
+    assert.ok(text.views.tips[view.id], view.id);
+  }
+  for (const field of inspector.basics.fields)
+  {
+    assert.ok(text.fields[field.id].label, field.id);
+    assert.ok(text.fields[field.id].tip, field.id);
+  }
+});
