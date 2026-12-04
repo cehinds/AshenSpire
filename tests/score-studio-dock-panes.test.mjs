@@ -264,31 +264,43 @@ test('clicking a tab reports the pane to activate', () =>
 const WORKSPACE_CONFIG = JSON.parse(
   readFileSync(new URL(`${DOCK_DIR}dockWorkspace.json`, import.meta.url), 'utf8'),
 );
-test('the flag decision: query flag or JSON, and only outside the narrow layout', () =>
+const storageWith = (value) => ({ getItem: () => value ?? null });
+
+test('the flag decision: classic opts out, dock opts in, then the saved choice, then the default', () =>
 {
   const off = { ...WORKSPACE_CONFIG, enabled: false };
   const on = { ...WORKSPACE_CONFIG, enabled: true };
-  const decide = (search, isNarrow, config) => ShouldUseDockWorkspace({ search, isNarrow, config });
+  const decide = (search, isNarrow, config, saved) => ShouldUseDockWorkspace({
+    search,
+    isNarrow,
+    config,
+    storage: storageWith(saved),
+  });
   assert.equal(decide('', false, off), false);
   assert.equal(decide('?workspace=dock', false, off), true);
   assert.equal(decide('?x=1&workspace=dock', false, off), true);
   assert.equal(decide('?workspace=other', false, off), false);
   assert.equal(decide('', false, on), true);
+  assert.equal(decide('?workspace=classic', false, on), false, 'classic opts out');
+  assert.equal(decide('?workspace=classic', false, on, 'on'), false, 'and beats a saved choice');
+  assert.equal(decide('', false, on, 'off'), false, 'the Settings choice turns it off');
+  assert.equal(decide('', false, off, 'on'), true, 'and on');
+  assert.equal(decide('?workspace=dock', false, on, 'off'), true, 'the query beats it');
   assert.equal(decide('?workspace=dock', true, off), false);
   assert.equal(decide('', true, on), false);
-  assert.equal(WORKSPACE_CONFIG.enabled, false, 'the flag ships off');
+  assert.equal(WORKSPACE_CONFIG.enabled, true, 'the dock is the default');
   assert.equal(WORKSPACE_CONFIG.minWidthPx, undefined, 'the breakpoint has one source');
 });
 
 const studioTab = (dom, tab) => dom.document.querySelector(`.studio-tab[data-tab="${tab}"]`);
 
-test('InitDockWorkspace returns null when the flag is off and leaves the page alone', () =>
+test('InitDockWorkspace returns null for ?workspace=classic and leaves the page alone', () =>
 {
   withKitDom((dom) =>
   {
     const { main } = fakeStudioPage(dom);
     const before = main.children.length;
-    assert.equal(InitDockWorkspace({ search: '', text: echo }), null);
+    assert.equal(InitDockWorkspace({ search: '?workspace=classic', text: echo }), null);
     assert.equal(main.children.length, before);
     assert.equal(dom.document.body.classList.contains('dock-workspace-on'), false);
     assert.equal(DockHostFor('properties'), null);

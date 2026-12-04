@@ -305,7 +305,8 @@ function watchNarrow(media)
 export function InitDockWorkspace(options = {})
 {
     const search = options.search ?? globalThis.location?.search ?? '';
-    if (!IsDockRequested(search))
+    const storage = options.storage ?? DefaultStorage();
+    if (!IsDockRequested(search, undefined, storage))
     {
         return null;
     }
@@ -314,7 +315,7 @@ export function InitDockWorkspace(options = {})
         ? matchMedia?.(options.narrowQuery)
         : null;
     current = new DockWorkspace({
-        storage: options.storage ?? DefaultStorage(),
+        storage,
         text: options.text,
     });
     if (!media?.matches)
