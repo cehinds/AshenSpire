@@ -5,6 +5,7 @@ import { StudioText } from '../../../studioText.js';
 import { DomEvent, KeyName } from '../../kit/dom.js';
 import { El, Pixels } from './el.js';
 import { FoldMenuHeads } from './fold.js';
+import { MenuKey } from './menuKeys.js';
 import { EntryTip, KitFrame, KitZoom } from './kitHost.js';
 import { WorkspaceToast } from './toast.js';
 
@@ -48,9 +49,11 @@ export function MenuPosition({ anchorBox, hostBox, zoom, menuSize, alignRight })
     const below = (anchorBox.bottom - hostBox.top) / zoom + menu.gapPx;
     const roomBelow = hostBox.height / zoom - below;
     const above = (anchorBox.top - hostBox.top) / zoom - menuSize.height - menu.gapPx;
-    const top = roomBelow < menuSize.height
-        ? Math.max(menu.edgePx, above)
+    const preferred = roomBelow < menuSize.height
+        ? above
         : below;
+    const bottomLimit = hostBox.height / zoom - menuSize.height - menu.edgePx;
+    const top = Math.max(menu.edgePx, Math.min(preferred, bottomLimit));
     const left = alignRight
         ? (anchorBox.right - hostBox.left) / zoom - menuSize.width
         : (anchorBox.left - hostBox.left) / zoom;
@@ -78,10 +81,38 @@ function installDismiss()
     });
     document.addEventListener(DomEvent.KeyDown, event =>
     {
+        if (state.openMenu && MenuKey(event, state.openMenu, CloseMenu))
+        {
+            return;
+        }
         if (event.key === KeyName.Escape)
         {
             CloseMenu();
         }
+    });
+}
+
+// The part of the frame on screen: a frame taller than the window is cut at the window's edge.
+function visibleBox(frame)
+{
+    const box = frame.getBoundingClientRect();
+    const onScreen = (globalThis.innerHeight ?? Number.POSITIVE_INFINITY) - box.top;
+    return {
+        top: box.top,
+        left: box.left,
+        width: box.width,
+        height: Math.min(box.height, onScreen),
+    };
+}
+
+// A menu taller than the frame scrolls inside it instead of running off the screen.
+function limitHeight(menuNode, host)
+{
+    const room = host.height / KitZoom() - 2 * menu.edgePx;
+    menuNode.style.maxHeight = Pixels(room);
+    Object.entries(menu.scrollStyle).forEach(([property, value]) =>
+    {
+        menuNode.style.setProperty(property, value);
     });
 }
 
@@ -91,9 +122,11 @@ export function PlaceMenu(menuNode, anchor, alignRight)
     const frame = KitFrame();
     installDismiss();
     frame.append(menuNode);
+    const host = visibleBox(frame);
+    limitHeight(menuNode, host);
     const position = MenuPosition({
         anchorBox: anchor.getBoundingClientRect(),
-        hostBox: frame.getBoundingClientRect(),
+        hostBox: host,
         zoom: KitZoom(),
         menuSize: {
             width: menuNode.offsetWidth,
@@ -132,6 +165,8 @@ function buildItem(entry)
         ? ` ${classes.danger}`
         : '';
     const item = El(tags.div, classes.item + dangerClass);
+    item.setAttribute(menu.roleAttribute, menu.itemRole);
+    item.tabIndex = Number(menu.itemTabIndex);
     const tip = EntryTip(entry);
     if (tip)
     {
