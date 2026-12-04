@@ -1108,6 +1108,16 @@ export function initCardEditorDock(ctx)
     }
     function dockPane()
     {
+        // The dock workspace gives the pane its own body instead of a spot beside the gallery.
+        const dockHost = ctx.dockHost?.();
+        if (dockHost)
+        {
+            if (pane.parentNode !== dockHost)
+            {
+                dockHost.append(pane);
+            }
+            return;
+        }
         const home = homes.get(properties[context]);
         if (home)
         {

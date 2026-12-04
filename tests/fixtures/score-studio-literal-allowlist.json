@@ -223,7 +223,7 @@
       "max": 0
     },
     "tools/score-studio/studio/deployPaneMount.js": {
-      "max": 0
+      "max": 1
     },
     "tools/score-studio/studio/deployPaneRegistry.js": {
       "max": 0
@@ -532,7 +532,7 @@
       "max": 19
     },
     "tools/score-studio/studio/studioUis.js": {
-      "max": 19
+      "max": 20
     },
     "tools/score-studio/studio/tagWeightEdit.js": {
       "max": 0

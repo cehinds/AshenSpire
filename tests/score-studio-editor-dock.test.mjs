@@ -581,3 +581,23 @@ test('the undocked header is one line: name with a pencil, then Dock and Close i
   assert.notEqual(dock.textContent, StudioText('editorDock.modal.dock'));
   assert.equal(titleBar.querySelector('#card-editor-rename').title, StudioText('editorDock.modal.rename'));
 }));
+
+test('a dockHost puts the customization pane in the host and keeps it there across contexts', () => withKitDom(dom => {
+  const host = dom.document.createElement('div');
+  host.id = 'dock-host';
+  const { api, doc } = fixture(dom, new Map(), { dockHost: () => host });
+  const pane = host.children[0];
+  assert.equal(pane.id, 'studio-customization-pane');
+  assert.equal(pane.parentNode, host);
+  api.setContext('items');
+  assert.equal(pane.parentNode, host);
+  api.setContext('cards');
+  assert.equal(pane.parentNode, host);
+  assert.equal(doc.getElementById('tab-cards').querySelector('#studio-customization-pane'), null);
+  assert.equal(host.children.length, 1);
+}));
+
+test('without a dockHost the pane still sits beside the active gallery', () => withKitDom(dom => {
+  const { doc } = fixture(dom, new Map(), { dockHost: () => null });
+  assert.ok(doc.getElementById('tab-cards').querySelector('#studio-customization-pane'));
+}));

@@ -46,6 +46,7 @@ import {
     InitToolUis,
 } from './studioUis.js';
 import { isLocalServer } from './studioEnv.js';
+import { InitDockWorkspace } from './dock/dockWorkspace.js';
 import {
     ReadWorkingContext,
     ResolveWorkingContext,
@@ -235,6 +236,8 @@ async function boot()
     PopulateRebalanceStatusOptions();
     BuildStudioMenubar();
     WireBootModules();
+    // The dock workspace (when on) must exist before the tool UIs mount into its panes.
+    InitDockWorkspace();
     InitToolUis();
     applyWebMode();
     InitTemplatesUi();

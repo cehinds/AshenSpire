@@ -94,6 +94,7 @@ import { DeckFileUi } from '../deckFileUi.js';
 import { ImportExportUi } from '../importExportUi.js';
 import { PublishUi } from './publishUi.js';
 import { InitDeployPane } from './deployPaneMount.js';
+import { DockHostFor } from './dock/dockWorkspace.js';
 import { StudioSaveFileNames } from '../studioSaveFiles.js';
 import { TestDeckInSandbox } from './cardFeatureEdits.js';
 import { RenderCardWithLayers } from './cardFace.js';
@@ -123,6 +124,7 @@ import { NotifyGallerySelectionChanged } from './gallerySelection.js';
 const ALL_DECKS_ID = 'all';
 const DECKS_VIEW = 'decks';
 const EDITOR_PANEL = 'editor';
+const PROPERTIES_PANE_ID = 'properties';
 const DECK_SELECT_SELECTOR = '#deck-edit-name';
 const OPEN_FILTER_DIALOGS_SELECTOR = '#card-filters-modal[open], #item-filters-modal[open]';
 const GRID_CARDS_SELECTOR = '#cards-grid .card';
@@ -443,6 +445,7 @@ function initEditorDock()
         selectCard: SelectStudioCard,
         getCardActions: CardMenuActions,
         renderPaneActions: CreatePaneActions(),
+        dockHost: () => DockHostFor(PROPERTIES_PANE_ID),
         narrowQuery: NARROW_LAYOUT_QUERY,
         renameCard: () =>
         {
