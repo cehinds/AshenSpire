@@ -27,7 +27,7 @@ function showStateTips(entries)
     }
     entries.forEach((entry, index) =>
     {
-        if (entry.stateTip)
+        if (entry.stateTip !== undefined)
         {
             menuNode.children[index].title = entry.stateTip;
         }

@@ -161,6 +161,16 @@ function placeTarget(place)
         };
 }
 
+/** Puts the Playtest pane at a Run in place (center, side or float). */
+export function PlaceGame(placeId)
+{
+    const place = runPlaces.list.find((candidate) => candidate.id === placeId);
+    if (place)
+    {
+        MovePane(runPlaces.pane, placeTarget(place));
+    }
+}
+
 function targetItems()
 {
     const unavailable = DeployStatus().unavailable;
@@ -176,7 +186,7 @@ function targetItems()
             hint: DeployText(Words.topbar.targets[target.id].hint),
             stateTip: blocked
                 ? DeployText(Words.topbar.unavailableTip)
-                : '',
+                : undefined,
             run: blocked
                 ? undefined
                 : () => chooseTarget(target),
@@ -193,7 +203,7 @@ function placeItems()
             : '',
         label: runWords(`places.${place.id}.label`),
         tip: runWords(`places.${place.id}.tip`),
-        run: () => MovePane(runPlaces.pane, placeTarget(place)),
+        run: () => PlaceGame(place.id),
     }));
 }
 

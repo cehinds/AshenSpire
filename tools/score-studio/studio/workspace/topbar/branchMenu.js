@@ -63,7 +63,8 @@ export async function RefreshBranches()
     EmitStudioEvent(StudioEventNames.branch);
 }
 
-async function fetchFromOrigin()
+/** Fetches from origin and rereads the branches. */
+export async function FetchFromOrigin()
 {
     const answer = await PostFetch();
     if (!answer.ok)
@@ -72,7 +73,7 @@ async function fetchFromOrigin()
             DeployText(Words.topbar.toasts.failed, { error: answer.error }),
             {
                 label: DeployText(Words.topbar.toasts.retry),
-                run: fetchFromOrigin,
+                run: FetchFromOrigin,
             },
         );
         return;
@@ -123,7 +124,7 @@ export function BranchMenuItems()
         },
         {
             label: DeployText(Words.topbar.fetchSync),
-            run: fetchFromOrigin,
+            run: FetchFromOrigin,
         },
     ];
 }
