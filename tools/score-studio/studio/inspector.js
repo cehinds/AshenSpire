@@ -55,6 +55,7 @@ import {
 import { RenderUpgradeSection } from './upgradeSection.js';
 import { RenderCardTextView } from './cardTextView.js';
 import { UpgradePreview } from './upgradePreview.js';
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 
 // Tags kept off the Active Features list: bookkeeping the inspector edits elsewhere.
 const HIDDEN_TAG_PREFIXES = Object.freeze([
@@ -680,6 +681,12 @@ export function ShownTagsOf(def)
 
 export function RenderInspector()
 {
+    if (IsWorkspaceOn())
+    {
+        // The workspace draws the card from its own inspector; the hidden sheet is not kept.
+        StudioUi.workspaceInspectorUi?.refresh();
+        return;
+    }
     const def = SelectedCardDef();
     if (!def)
     {
