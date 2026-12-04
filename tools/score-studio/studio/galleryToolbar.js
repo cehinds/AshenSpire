@@ -49,6 +49,7 @@ import {
     typeOf,
     typeRows,
 } from './galleryToolbarPickers.js';
+import { BuildActionsMenu } from './galleryActionsMenu.js';
 import { filterModel, rerenderContent } from './galleryToolbarFilter.js';
 import {
     buildBatchBar,
@@ -124,7 +125,7 @@ function assembleRow(parts, toolbar)
         type: toolbar.typeHost,
         class: toolbar.classHost,
         tools: BuildToolsSlot(),
-        actions,
+        actions: BuildActionsMenu(actions),
         display: BuildViewToggle(),
         filter: toolbar.filter.node,
         legacy,

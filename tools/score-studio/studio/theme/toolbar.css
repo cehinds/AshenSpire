@@ -238,3 +238,41 @@ body.studio-body .gal-filter-meta
     margin-left: auto;
     color: var(--muted);
 }
+
+/* The card actions open under the row's more button, as the mockup keeps its row to a few icons. */
+body.studio-body .gal-more-wrap
+{
+    position: relative;
+    display: inline-flex;
+    flex: none;
+}
+body.studio-body .gal-more-panel
+{
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: var(--z-popover);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    min-width: 220px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    box-shadow: 0 10px 30px rgb(0 0 0 / .5);
+}
+body.studio-body .gal-more-panel[hidden]
+{
+    display: none;
+}
+body.studio-body .gal-more-panel .gal-actions
+{
+    flex-direction: column;
+    align-items: stretch;
+}
+body.studio-body .gal-more-panel .pool-label
+{
+    white-space: normal;
+}

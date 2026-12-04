@@ -60,6 +60,17 @@
     "class",
     "legacy"
   ],
+  "more": {
+    "$note": "The row's more button: the gallery's own actions open under it. keepOpenSelector names the controls that open a menu of their own, so the panel stays.",
+    "wrapClass": "gal-more-wrap",
+    "buttonClass": "ctl icon ghost gal-more-btn",
+    "panelClass": "gal-more-panel",
+    "openClass": "is-open",
+    "glyphKey": "gallery.toolbar.moreIcon",
+    "titleKey": "gallery.toolbar.moreTitle",
+    "pressableSelector": "button",
+    "keepOpenSelector": ".gallery-balance-caret, .studio-menu-panel"
+  },
   "history": {
     "$note": "The undo and redo buttons mirror the top bar's, which keep the real state.",
     "group": "group gal-history",
