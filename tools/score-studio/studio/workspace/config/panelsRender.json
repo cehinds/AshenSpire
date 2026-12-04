@@ -95,6 +95,7 @@
   "selectors": {
     "headOrLabel": ".node-head, .section-label, .c-head",
     "nodeHeadOrLabel": ".node-head, .section-label",
+    "anyNode": "[data-node]",
     "pin": ".pin",
     "ownPin": ":scope > .pin",
     "edgeTab": ".edge-tab",

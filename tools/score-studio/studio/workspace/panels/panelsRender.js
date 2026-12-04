@@ -7,6 +7,7 @@ import { ConfigureKit } from '../kit/kitHost.js';
 import { ApplyFlyoutClasses } from './panelsEdge.js';
 import { RenderFloats } from './panelsFloatWindows.js';
 import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
+import { RenderNode } from './panelsNode.js';
 import { NormalizeLayout } from './panelsNormalize.js';
 import { RenderWell } from './panelsWell.js';
 import { RenderZones } from './panelsZones.js';
@@ -34,7 +35,7 @@ let lastDrawn = null;
 
 function frameElement()
 {
-    return document.getElementById(workspace.frameId);
+    return globalThis.document?.getElementById(workspace.frameId);
 }
 
 // Everything a full paint reads, except which flyout is open (that has its own fast path).
@@ -54,6 +55,7 @@ function drawnSignature()
 
 function paintFull(frame)
 {
+    RunPanelsHook(PanelsHooks.beforeDraw, frame);
     RenderZones();
     const body = document.getElementById(render.ids.body);
     frame.style.setProperty(render.cssVars.bodyTop, `${body.offsetTop}${render.pixelUnit}`);
@@ -96,6 +98,35 @@ export function RedrawPanels()
 {
     lastDrawn = null;
     RenderPanelsNow();
+}
+
+function drawnNodeOf(frame, id)
+{
+    return [...frame.querySelectorAll(render.selectors.anyNode)]
+        .find((node) => node.dataset[render.dataKeys.node] === id);
+}
+
+/**
+ * Draws one pane's node again in place, leaving every other pane alone (so a hosted body such as
+ * the game frame is never detached). Returns false when the node is not on the page.
+ */
+export function RedrawNode(id)
+{
+    const frame = frameElement();
+    const drawn = frame && drawnNodeOf(frame, id);
+    if (drawn)
+    {
+        RunPanelsHook(PanelsHooks.beforeDraw, drawn);
+    }
+    const fresh = drawn && RenderNode(id);
+    if (!fresh)
+    {
+        return false;
+    }
+    fresh.style.flex = drawn.style.flex;
+    drawn.replaceWith(fresh);
+    RunPanelsHook(PanelsHooks.panelsDrawn, frame);
+    return true;
 }
 
 /** Starts the dock: tidies the panels, draws them and redraws on every store change. */

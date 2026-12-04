@@ -7,7 +7,12 @@ import { SetStatusActions } from '../status/statusBar.js';
 import { DrawGitBody, DrawGitTools } from './gitPane.js';
 import { DrawHistoryBody } from './historyPane.js';
 import { MoveDialogsToBody } from './hostedDialogs.js';
-import { ReleaseDetached, RunPendingStarts } from './hostElement.js';
+import {
+    ParkHosted,
+    PlaceParked,
+    ReleaseDetached,
+    RunPendingStarts,
+} from './hostElement.js';
 import { DrawPlayBody, DrawPlayTools } from './playPane.js';
 import { InstallOutputBadge } from './outputBadge.js';
 import {
@@ -65,6 +70,7 @@ function onNodeDrawn(node, id, head)
 
 function onPanelsDrawn()
 {
+    PlaceParked();
     ReleaseDetached();
     RunPendingStarts();
 }
@@ -107,6 +113,7 @@ export function InstallHosted()
     document.addEventListener(events.click, onTabButtonPress, true);
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
     OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn);
+    OnPanelsHook(PanelsHooks.beforeDraw, ParkHosted);
     OnPanelsHook(PanelsHooks.panelsDrawn, onPanelsDrawn);
     SetStatusActions({
         openErrors,
