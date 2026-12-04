@@ -147,7 +147,8 @@
     "apply": "Apply",
     "empty": "No text.",
     "autoOn": "Card text is written from the effects.",
-    "autoOff": "Card text is as typed."
+    "autoOff": "Card text is as typed.",
+    "facePrint": "Face prints: {text}"
   },
   "section": {
     "$note": "A section's chrome: undo and apply, the code button, the pencil and the more menu; {name} is the section, {card} the card.",
