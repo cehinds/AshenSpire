@@ -18,10 +18,14 @@ import { ResolvePane } from '../tools/score-studio/studio/dock/dockConfig.js';
 import { DeployPlacement } from '../tools/score-studio/studio/deployPlacement.js';
 import { DockLayout } from '../tools/score-studio/studio/dock/dockLayout.js';
 import {
+  ApplyDockLayoutNumber,
   DockHostFor,
   DockHostForRole,
+  DockLayoutMenuState,
   DockRoles,
   InitDockWorkspace,
+  IsDockOn,
+  IsFeaturePaneShown,
   OnDockModeChange,
   RevealPane,
   RevealRole,
@@ -624,5 +628,25 @@ test('a section pane takes its title from its entry and has a strip, not a title
     const actions = buttons.map((b) => b.getAttribute('data-action'));
     assert.deepEqual(actions, ['pin', 'fold', 'close']);
     assert.equal(entry.home, 'right');
+  });
+});
+
+test('with the narrow query matching the dock stays off and no dock-only call throws', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage(), fakeMedia(true));
+    assert.equal(started.isBuilt, false);
+    assert.doesNotThrow(() => DockHostForRole('customization'));
+    assert.equal(DockHostForRole('customization'), null);
+    assert.doesNotThrow(() => RevealRole('customization'));
+    assert.equal(RevealRole('customization'), false);
+    assert.equal(DockHostFor('properties'), null);
+    assert.equal(RevealPane('properties'), false);
+    assert.equal(IsFeaturePaneShown('properties'), false);
+    assert.equal(DockLayoutMenuState(), null);
+    assert.equal(ApplyDockLayoutNumber(1), false);
+    assert.equal(IsDockOn(), false);
   });
 });

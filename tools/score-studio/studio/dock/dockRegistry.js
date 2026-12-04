@@ -43,3 +43,10 @@ export function BuildDockRegistry(families, resolved)
         panes,
     };
 }
+
+/** The id of the pane with this role, or null; a missing registry (the dock is off) has none. */
+export function PaneIdWithRole(registry, role)
+{
+    const found = Object.entries(registry?.panes ?? {}).find(([, entry]) => entry.role === role);
+    return found?.[0] ?? null;
+}

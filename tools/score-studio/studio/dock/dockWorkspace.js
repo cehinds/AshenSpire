@@ -4,7 +4,7 @@
 // narrow breakpoint tears the dock down to the old layout and back.
 import workspace from './dockWorkspace.json' with { type: 'json' };
 import paneFamilies from './dockPanes.json' with { type: 'json' };
-import { BuildDockRegistry } from './dockRegistry.js';
+import { BuildDockRegistry, PaneIdWithRole } from './dockRegistry.js';
 import {
     OnFeaturesChanged,
     ResolvedFeatures,
@@ -145,11 +145,10 @@ class DockWorkspace
             : null;
     }
 
-    /** The pane id that has this role, or null. */
+    /** The pane id that has this role, or null (also while the dock is not built). */
     PaneIdForRole(role)
     {
-        const found = Object.entries(this.registry.panes).find(([, entry]) => entry.role === role);
-        return found?.[0] ?? null;
+        return PaneIdWithRole(this.registry, role);
     }
 
     /** Applies the Nth layout of the Layouts menu; false when there is none or the dock is off. */
