@@ -19,7 +19,7 @@ body.studio-body .customization-view-tabs
 body.studio-body .customization-view-tab.s-btn
 {
     height: 24px;
-    padding: 0 8px;
+    padding: 0 6px;
     font-size: 12px;
     color: var(--muted);
     background: transparent;
@@ -44,4 +44,102 @@ body.studio-body .customization-view-tab.s-btn:focus-visible
 {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
+}
+
+/* Pane actions: ghost icon buttons that show their frame on hover. */
+body.studio-body .customization-pane-actions
+{
+    gap: 2px;
+}
+body.studio-body .customization-pane-actions .pane-action.s-btn,
+body.studio-body .customization-toolbar .pane-icon-button.s-btn
+{
+    height: 24px;
+    min-width: 24px;
+    padding: 0 6px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    box-shadow: none;
+}
+body.studio-body .customization-pane-actions .pane-action.s-btn:hover,
+body.studio-body .customization-toolbar .pane-icon-button.s-btn:hover
+{
+    color: var(--fg);
+    background: var(--raised);
+    border-color: var(--line);
+}
+
+/* Selection header: name and rank on one line, CP on the right. */
+body.studio-body .customization-entity
+{
+    gap: 4px;
+    padding: 8px 10px;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+}
+body.studio-body #studio-customization-pane:is([data-scope="shared"], [data-scope="global"],
+    [data-scope="deck"]) .customization-entity
+{
+    border-left: 3px solid var(--accent);
+}
+body.studio-body .customization-entity-heading
+{
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+}
+body.studio-body .customization-entity-name
+{
+    gap: 6px;
+    padding: 2px 4px;
+    border-radius: var(--radius);
+}
+body.studio-body .customization-entity-name::before
+{
+    width: 5px;
+    height: 5px;
+    border-color: var(--muted);
+}
+body.studio-body .customization-entity-name:hover
+{
+    background: var(--raised);
+    border-color: var(--line);
+}
+body.studio-body .customization-entity-name .inspector-score-summary
+{
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+}
+body.studio-body .customization-entity-name .inspector-score-big
+{
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: #9db9ff;
+}
+body.studio-body .customization-entity .inspector-preview-wrap
+{
+    gap: 10px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+body.studio-body .customization-card-save.s-btn
+{
+    height: 22px;
+    padding: 0 8px;
+    font-size: 11px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+}
+body.studio-body .customization-card-save.s-btn:hover
+{
+    color: var(--fg);
+    background: var(--raised);
+    border-color: var(--line);
 }
