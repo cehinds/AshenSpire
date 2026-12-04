@@ -50,6 +50,7 @@
     "dragActive": "drag-active"
   },
   "splitterSelector": ":scope > .part-splitter",
+  "nodeSelector": "[data-node=\"{host}\"]",
   "tags": {
     "div": "div"
   },
