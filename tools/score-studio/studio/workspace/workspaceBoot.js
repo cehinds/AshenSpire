@@ -2,6 +2,7 @@
 // Panels, the top bar and the other areas start here as the build waves land.
 import workspace from './config/workspace.json' with { type: 'json' };
 import { InstallCode } from './code/codeInstall.js';
+import { InstallDebug } from './debug/debugInstall.js';
 import { InstallExplorer } from './explorer/explorerInstall.js';
 import { LinkGalleryFilter } from './gallery/galleryFilterLink.js';
 import { InstallRowB, RestoreRowBSearch } from './gallery/rowB.js';
@@ -16,6 +17,7 @@ import { InstallPanelsSections } from './panels/panelsSections.js';
 import { InstallPhoneLayout } from './responsive/phoneLayout.js';
 import { InstallStatusBar } from './status/statusBar.js';
 import { InstallViewScale } from './status/viewScale.js';
+import { InstallEnvBanner } from './settings/envBanner.js';
 import { InstallTopbar } from './topbar/topbar.js';
 
 // Output collects from the first moment this module loads, before the frame is built.
@@ -46,6 +48,7 @@ export function InitWorkspace()
     {
         return false;
     }
+    InstallEnvBanner();
     ApplyComponents();
     InstallTooltip();
     InitPanels();
@@ -62,6 +65,7 @@ export function InitWorkspace()
     InstallPhoneLayout();
     InstallTopbar();
     InstallWorkspaceKeys();
+    InstallDebug();
     return true;
 }
 

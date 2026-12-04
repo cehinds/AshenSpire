@@ -1,6 +1,6 @@
 {
   "$note": "The workspace menu bar: which of Studio's commands (menuCommands.json ids) sit in which menu, in order. command runs Studio's command through RunMenuCommand; link opens its address; info shows its text; action and section name rows the code builds from the panels; a row with notWired has nothing behind it yet and shows disabled. head is a text key. Every Studio command id is either here or in dropped, and a test checks that.",
-  "heads": ["File", "Edit", "View", "Git", "Tools", "Window", "Help"],
+  "heads": ["File", "Edit", "View", "Debug", "Git", "Tools", "Window", "Help"],
   "lockedMenu": "Window",
   "$note_lockedMenu": "This menu cannot be hidden, so the others can always be turned back on.",
   "menus": {
@@ -65,6 +65,9 @@
         "labelKey": "menus.viewMenu.filters",
         "icon": "⧩"
       }
+    ],
+    "Debug": [
+      { "section": "debug" }
     ],
     "Git": [
       { "head": "workspaceTopbar.menus.heads.gitPanels" },

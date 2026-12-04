@@ -49,7 +49,8 @@
   },
   "pages": {
     "$note": "Paths the parity tool and the screenshot open on the server.",
-    "studio": "/tools/score-studio/index.html?layout=Default",
+    "$note_studio": "env=release: the checks compare the page with no Debug menu and no banner, as the mockup has.",
+    "studio": "/tools/score-studio/index.html?layout=Default&env=release",
     "mockup": "/docs/design/mockup/studio-workspace-mockup.html",
     "readySelector": "[data-workspace-ready]"
   },
