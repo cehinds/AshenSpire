@@ -37,7 +37,7 @@ function remember(beforeText, afterText, areas)
     memoSize += NEXT;
 }
 
-/** The top-level keys of two snapshots (JSON text) whose content differs; each pair is worked out once. */
+/** The top-level keys of two snapshots (JSON text) that differ; each pair is worked out once. */
 export function ChangedAreas(beforeText, afterText)
 {
     const known = memo.get(beforeText)?.get(afterText);

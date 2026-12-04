@@ -21,6 +21,17 @@
       "headingKey": "advancedSettings.features.window"
     }
   ],
+  "settings": {
+    "headingKey": "advancedSettings.features.heading",
+    "coreKey": "advancedSettings.features.core",
+    "needsKey": "advancedSettings.features.needs",
+    "needsDockKey": "advancedSettings.features.needsDock",
+    "nameSeparator": ", ",
+    "blockTag": "div",
+    "controlTag": "input",
+    "checkboxType": "checkbox",
+    "idInfix": "feature-"
+  },
   "viewOutcomes": {
     "revealed": "revealed",
     "off": "off",

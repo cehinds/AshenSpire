@@ -60,7 +60,7 @@ export class SectionTearer
         return paneId;
     }
 
-    /** Creates the panes for the sections the layout says are torn off, if not made; drops stale. */
+    /** Makes the panes for the sections the layout says are torn off; drops the stale ones. */
     Restore()
     {
         for (const [paneId, saved] of Object.entries(this.host.layout.sectionPanes))

@@ -44,6 +44,8 @@ const CssClass = Object.freeze(
         heading: 'desktop-row-heading',
     },
 );
+const FEATURE_SETTINGS = featureTable.settings;
+const HOSTS = featureTable.hostNames;
 const DIALOG_FORM_METHOD = 'dialog';
 const FIELD_ID_PREFIX = 'advanced-';
 const EVENT_INPUT = 'input';
@@ -116,7 +118,7 @@ function featureTitle(feature)
 
 function heading(textKey)
 {
-    return CreateElement('div', CssClass.heading, StudioText(textKey));
+    return CreateElement(FEATURE_SETTINGS.blockTag, CssClass.heading, StudioText(textKey));
 }
 
 // What fixes a box, if anything: Studio needs it, a feature it requires is off, or it is a pane
@@ -125,7 +127,7 @@ function fixedReason(feature, described, state)
 {
     if (described.isCore)
     {
-        return StudioText('advancedSettings.features.core');
+        return StudioText(FEATURE_SETTINGS.coreKey);
     }
     if (described.blockedBy.length)
     {
@@ -134,11 +136,12 @@ function fixedReason(feature, described, state)
             const needed = state.known.find(known => known.id === id);
             return featureTitle(needed ?? { titleKey: id });
         });
-        return StudioText('advancedSettings.features.needs', { names: names.join(', ') });
+        const list = names.join(FEATURE_SETTINGS.nameSeparator);
+        return StudioText(FEATURE_SETTINGS.needsKey, { names: list });
     }
-    const isPaneOnly = feature.hosts?.includes('pane') && !feature.hosts.includes('view');
+    const isPaneOnly = feature.hosts?.includes(HOSTS.pane) && !feature.hosts.includes(HOSTS.view);
     return (isPaneOnly || feature.requiresDock) && !state.dockOn
-        ? StudioText('advancedSettings.features.needsDock')
+        ? StudioText(FEATURE_SETTINGS.needsDockKey)
         : '';
 }
 
@@ -146,9 +149,9 @@ function featureRow(row, feature, state)
 {
     const described = DescribeFeature(feature, state);
     const reason = fixedReason(feature, described, state);
-    const box = document.createElement('input');
-    box.type = 'checkbox';
-    box.id = `${FIELD_ID_PREFIX}feature-${feature.id}`;
+    const box = document.createElement(FEATURE_SETTINGS.controlTag);
+    box.type = FEATURE_SETTINGS.checkboxType;
+    box.id = `${FIELD_ID_PREFIX}${FEATURE_SETTINGS.idInfix}${feature.id}`;
     box.checked = described.isOn;
     box.disabled = reason !== '';
     box.addEventListener(EVENT_CHANGE, () => SetFeatureEnabled(feature.id, box.checked));
@@ -179,11 +182,14 @@ function featureRows(row)
             !claimed.has(feature.id) && feature.hosts?.includes(group.host));
         members.forEach(feature => claimed.add(feature.id));
         return members.length
-            ? [heading(group.headingKey), ...members.map(feature => featureRow(row, feature, state))]
+            ? [
+                heading(group.headingKey),
+                ...members.map(feature => featureRow(row, feature, state)),
+            ]
             : [];
     });
     return [
-        heading('advancedSettings.features.heading'),
+        heading(FEATURE_SETTINGS.headingKey),
         ...groupRows,
     ];
 }
