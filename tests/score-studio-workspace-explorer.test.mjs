@@ -42,6 +42,8 @@ import {
     StatusText,
 } from '../tools/score-studio/studio/workspace/code/codeStatus.js';
 
+import { GuardUnappliedCode } from '../tools/score-studio/studio/workspace/code/codeUnload.js';
+
 const STUDIO_URL = '../tools/score-studio/';
 const readJson = (path) => JSON.parse(readFileSync(
     fileURLToPath(new URL(STUDIO_URL + path, import.meta.url)),
@@ -344,4 +346,21 @@ test('the status line puts the problem first and says nothing was saved', () =>
     assert.ok(loud.includes('Nothing was saved'));
     assert.ok(loud.includes('Read-only'));
     assert.ok(ProblemText({ line: null, message: 'x' }).includes('Line ?'));
+});
+
+test('leaving the page is blocked only while a Code file has edits not applied', () =>
+{
+    ResetCodeState();
+    const blocked = [];
+    const event = {
+        preventDefault: () => blocked.push(true),
+        returnValue: undefined,
+    };
+    assert.equal(GuardUnappliedCode(event), false);
+    assert.deepEqual(blocked, []);
+    SetDraft(CARD_FILE.path, '{}');
+    assert.equal(GuardUnappliedCode(event), true);
+    assert.deepEqual(blocked, [true]);
+    assert.equal(event.returnValue, '');
+    ResetCodeState();
 });

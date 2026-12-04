@@ -783,6 +783,9 @@
     "tools/score-studio/studio/workspace/code/codeStatus.js": {
       "max": 12
     },
+    "tools/score-studio/studio/workspace/code/codeUnload.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/code/codeView.js": {
       "max": 17
     },
