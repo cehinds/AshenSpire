@@ -34,6 +34,7 @@ export const DockRoles = workspace.roles;
 
 let current = null;
 const modeListeners = [];
+const paneListeners = [];
 
 /** True when the query string or dockWorkspace.json asks for the dock workspace. */
 export function IsDockRequested(search = '', config = workspace)
@@ -70,6 +71,11 @@ function readStoredLayout(storage)
 function notifyMode(isOn)
 {
     modeListeners.forEach((listener) => listener(isOn));
+}
+
+function notifyPanes()
+{
+    paneListeners.forEach((listener) => listener());
 }
 
 class DockWorkspace
@@ -145,6 +151,7 @@ class DockWorkspace
         }
         this.mounts = [];
         notifyMode(false);
+        notifyPanes();
         this.renderer.Root.remove();
         document.body.classList.remove(DOM.bodyClass);
         this.tabs.ClickActive();
@@ -296,6 +303,7 @@ class DockWorkspace
         this.#save();
         this.windowList.Refresh();
         this.layoutsList?.Refresh();
+        notifyPanes();
     }
 }
 
@@ -355,6 +363,18 @@ export function InitDockWorkspace(options = {})
 export function OnDockModeChange(listener)
 {
     modeListeners.push(listener);
+}
+
+/** True when the dock is on and this feature is shown as a pane of its own. */
+export function IsFeaturePaneShown(paneId)
+{
+    return Boolean(current?.isBuilt && current.layout.FindGroup(paneId));
+}
+
+/** Calls the listener whenever the dock redraws, so the panes shown may have changed. */
+export function OnDockPanesChanged(listener)
+{
+    paneListeners.push(listener);
 }
 
 /** The body element of the pane with this role when the dock is on, else null. */

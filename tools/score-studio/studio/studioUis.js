@@ -97,9 +97,14 @@ import { InitDeployPane } from './deployPaneMount.js';
 import {
     DockHostForRole,
     DockRoles,
+    IsFeaturePaneShown,
     OnDockModeChange,
+    OnDockPanesChanged,
     RevealRole,
 } from './dock/dockWorkspace.js';
+import { CurrentViews } from './features/featureViews.js';
+import { StudioText } from '../studioText.js';
+import { ResolvedFeatures } from './features/featureRegistry.js';
 import { StudioSaveFileNames } from '../studioSaveFiles.js';
 import { TestDeckInSandbox } from './cardFeatureEdits.js';
 import { RenderCardWithLayers } from './cardFace.js';
@@ -444,6 +449,7 @@ function renderPaneView(view)
 function initEditorDock()
 {
     OnDockModeChange(() => StudioUi.cardEditorDockUi?.redock());
+    OnDockPanesChanged(() => StudioUi.cardEditorDockUi?.syncViews());
     StudioUi.cardIconsUi = new CardIconsView();
     StudioUi.cardEditorDockUi = initCardEditorDock({
         state,
@@ -451,6 +457,7 @@ function initEditorDock()
         getCardActions: CardMenuActions,
         renderPaneActions: CreatePaneActions(),
         dockHost: () => DockHostForRole(DockRoles.customization),
+        featureViews: () => CurrentViews(ResolvedFeatures(), IsFeaturePaneShown, StudioText),
         revealInDock: () => RevealRole(DockRoles.customization),
         narrowQuery: NARROW_LAYOUT_QUERY,
         renameCard: () =>

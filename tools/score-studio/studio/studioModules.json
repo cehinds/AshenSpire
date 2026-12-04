@@ -206,6 +206,12 @@
       "$note": "The features that are on, from features.json with the module flags and Settings applied. No DOM, no listeners."
     },
     {
+      "id": "featureViews",
+      "path": "./features/featureViews.js",
+      "enabled": true,
+      "$note": "The Properties views the registry gives right now: id, label and element selector. No DOM, no listeners."
+    },
+    {
       "id": "dockLayout",
       "path": "./dock/dockLayout.js",
       "enabled": true,
