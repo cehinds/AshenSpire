@@ -12,6 +12,7 @@ import { ToolbarViewFor, ViewsFor } from './galleryToolbarModel.js';
 import { CreateFilterMenu } from './galleryFilterMenu.js';
 import { BuildViewToggle } from './galleryViewMode.js';
 import { ShowsAll } from './galleryContentKinds.js';
+import { ShareSearchWithItems } from './gallerySearchShare.js';
 import {
     RenderSections,
     SyncSections,
@@ -135,16 +136,6 @@ function assembleRow(parts, toolbar)
     parts.row.replaceChildren(...rowOrder.map(partId => rowNodes[partId]));
 }
 
-// The All view has one search box; the equipment section reads the items search, so it follows.
-function shareSearchWithItems(galleryKey, query)
-{
-    const itemSearch = document.getElementById(galleries.items.searchId);
-    if (ShowsAll(galleryKey) && itemSearch)
-    {
-        itemSearch.value = query;
-    }
-}
-
 function buildToolbar(galleryKey)
 {
     const parts = rowParts(galleryKey);
@@ -164,7 +155,12 @@ function buildToolbar(galleryKey)
     parts.row.parentElement.append(toolbar.batch.bar);
     parts.search.addEventListener(DomEvent.Input, () =>
     {
-        shareSearchWithItems(galleryKey, parts.search.value);
+        ShareSearchWithItems({
+            showsAll: ShowsAll(galleryKey),
+            itemSearch: document.getElementById(galleries.items.searchId),
+            query: parts.search.value,
+            renderItems: RenderItemsGrid,
+        });
         RenderLists(galleryKey);
         RenderSections(galleryKey);
     });

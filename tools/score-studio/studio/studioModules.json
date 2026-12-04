@@ -577,6 +577,12 @@
       "$note": "The single-row toolbar of the Cards and Items galleries: All, count, undo and redo, search, type, class and Filter, with the batch bar. Wired at boot after the gallery controls exist."
     },
     {
+      "id": "gallerySearchShare",
+      "path": "./gallerySearchShare.js",
+      "enabled": true,
+      "$note": "The All view's search also feeds the Items search and redraws the Items grid."
+    },
+    {
       "id": "galleryToolbarPickers",
       "path": "./galleryToolbarPickers.js",
       "enabled": true,
