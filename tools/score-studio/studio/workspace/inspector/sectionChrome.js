@@ -170,6 +170,12 @@ function pencilButton(sectionId)
 {
     const pencil = El(tags.button, classes.sectionPencil, glyphs.pencil);
     pencil.title = sectionText('pencilTip', { name: titleOf(sectionId) });
+    if (!sections[sectionId])
+    {
+        pencil.disabled = true;
+        pencil.title = `${pencil.title} · ${StudioText(kit.textKeys.notWired)}`;
+        return pencil;
+    }
     pencil.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
