@@ -2376,6 +2376,72 @@
       "$note": "The Studio tools that open as panes (Effects, Sandbox, Weights, Design, Game rules): each moves"
     },
     {
+      "id": "workspaceEffectRow",
+      "path": "./workspace/inspector/effectRow.js",
+      "enabled": true,
+      "$note": "One effect, as the mockup's effectRow draws it: name, count, target, then the multiplier and"
+    },
+    {
+      "id": "workspaceEffectsSection",
+      "path": "./workspace/inspector/effectsSection.js",
+      "enabled": true,
+      "$note": "Effects (E3): the card's effects, one row each, as the mockup's effectsSection draws them."
+    },
+    {
+      "id": "workspaceEffectsViewModel",
+      "path": "./workspace/inspector/effectsViewModel.js",
+      "enabled": true,
+      "$note": "The adapter for the Effects section: the card's effects as the rows the mockup's effectRow"
+    },
+    {
+      "id": "workspaceFeatureChoices",
+      "path": "./workspace/inspector/featureChoices.js",
+      "enabled": true,
+      "$note": "What + Add offers in the Effects and Tags sections: Studio's own Add feature list, narrowed"
+    },
+    {
+      "id": "workspaceFeatureEdits",
+      "path": "./workspace/inspector/featureEdits.js",
+      "enabled": true,
+      "$note": "The effect, keyword and tag edits: one table of action ids, each running Studio's own edit"
+    },
+    {
+      "id": "workspaceStudioEdits",
+      "path": "./workspace/inspector/studioEdits.js",
+      "enabled": true,
+      "$note": "The edits of the Studio-only sections, as one table of action ids. A row names its action and"
+    },
+    {
+      "id": "workspaceStudioSections",
+      "path": "./workspace/inspector/studioSections.js",
+      "enabled": true,
+      "$note": "The sections only Studio has (Upgrades, Appearances, Art layers, Override, Score parts), drawn"
+    },
+    {
+      "id": "workspaceStudioViewModel",
+      "path": "./workspace/inspector/studioViewModel.js",
+      "enabled": true,
+      "$note": "The adapter for the sections only Studio has: the card's upgrade, its appearances, art layers,"
+    },
+    {
+      "id": "workspaceTagPicker",
+      "path": "./workspace/inspector/tagPicker.js",
+      "enabled": true,
+      "$note": "The tag picker the mockup draws under + Add in Tags: a search box and the tags the card lacks,"
+    },
+    {
+      "id": "workspaceTagsSection",
+      "path": "./workspace/inspector/tagsSection.js",
+      "enabled": true,
+      "$note": "Tags (E4): the card's tags and keywords as chips, as the mockup's tagsSection draws them."
+    },
+    {
+      "id": "workspaceTagsViewModel",
+      "path": "./workspace/inspector/tagsViewModel.js",
+      "enabled": true,
+      "$note": "The adapter for the Tags section: the card's tags and keywords as the chips the mockup draws,"
+    },
+    {
       "id": "workspaceBoot",
       "path": "./workspace/workspaceBoot.js",
       "enabled": true,
