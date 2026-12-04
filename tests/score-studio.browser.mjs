@@ -502,16 +502,16 @@ try {
   });
   assert.match(schoolNote, /10 martial cards became magic to fit the school counts/, 'Preview reports martial cards made magic');
 
-  // 12. At 390 x 844, keyboard only: File, Enter opens the menu, Enter on a row runs it,
-  // and focus returns to the File heading.
+  // 12. At 390 x 844 the menus fold into the burger. Keyboard only: burger, Enter opens the menu,
+  // Enter on a row runs it, and focus returns to the burger.
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
   await OpenStudio(phone, server.url);
-  const fileButton = phone.locator('.topbar [data-menu]:text-is("File")');
+  const fileButton = phone.locator('#btn-burger');
   await fileButton.focus();
   await phone.keyboard.press('Enter');
-  assert.ok(await phone.locator(MENU_ROW).first().isVisible(), 'Enter on File opens the File menu');
+  assert.ok(await phone.locator(MENU_ROW).first().isVisible(), 'Enter on the burger opens the menu');
   await phone.keyboard.press('Enter');
-  assert.equal(await phone.evaluate(() => document.activeElement?.textContent.trim()), 'File', 'after the menu row runs focus is back on File');
+  assert.equal(await phone.evaluate(() => document.activeElement?.textContent.trim()), '☰', 'after the menu row runs focus is back on the burger');
   await phone.close();
 
   assert.deepEqual(pageErrors, [], 'no uncaught errors while editing');
