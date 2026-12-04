@@ -1,0 +1,24 @@
+/* The workspace mockup's design values: colours, control height, radius and fonts.
+   Every theme file reads these; change a value here, not in a rule. */
+:root {
+  --bg: #12141a;
+  --panel: #181b23;
+  --raised: #1f2330;
+  --line: #2a2f3c;
+  --fg: #e3e6ee;
+  --muted: #8a92a6;
+  --accent: #5b8cff;
+  --accent-soft: rgba(91, 140, 255, 0.16);
+  --green: #3fb27f;
+  --green-soft: rgba(63, 178, 127, 0.15);
+  --amber: #e0a84a;
+  --amber-soft: rgba(224, 168, 74, 0.15);
+  --violet-soft: rgba(168, 128, 255, 0.16);
+  --red: #e5675f;
+  --label: #f2c94c;
+  --control-h: 28px;
+  --radius: 6px;
+  --right-w: clamp(300px, 31vw, 420px);
+  --font: "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
