@@ -21,4 +21,12 @@
   --right-w: clamp(300px, 31vw, 420px);
   --font: "Inter", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
+  /* One stacking scale for the page's layers, lowest first. */
+  --z-row: 10;
+  --z-dock-float: 40;
+  --z-flyout: 50;
+  --z-dock-overlay: 60;
+  --z-popover: 70;
+  --z-menu: 80;
+  --z-dialog: 100;
 }

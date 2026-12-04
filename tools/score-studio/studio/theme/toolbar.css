@@ -176,7 +176,7 @@ body.studio-body .toolbar .gal-picker .pane-deck-caret
 body.studio-body .b-row
 {
     position: relative;
-    z-index: var(--z-galleryToolbar, 20);
+    z-index: var(--z-popover);
     flex: none;
 }
 body.studio-body .b-row > .is-in-row-b

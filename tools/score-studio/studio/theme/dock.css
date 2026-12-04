@@ -270,7 +270,7 @@ body.studio-body.dock-workspace-on .inspector-resizer { display: none; }
 
 /* Dragging: tabs and heads are grips, not text. Drop guides and the preview. */
 .dockws-root .dockws-float-title { user-select: none; touch-action: none; }
-.dockws-root .dockws-overlay { position: absolute; inset: 0; z-index: 60; pointer-events: none; }
+.dockws-root .dockws-overlay { position: absolute; inset: 0; z-index: var(--z-dock-overlay); pointer-events: none; }
 .dockws-root .dock-ghost {
   position: absolute;
   background: rgba(91, 140, 255, .12);
@@ -293,7 +293,7 @@ body.studio-body.dock-workspace-on .inspector-resizer { display: none; }
 .dockws-root .dockws-guide.is-hover { background: var(--accent); color: #fff; }
 
 /* Floating windows sit above the workspace; only the windows take the pointer. */
-.dockws-root .dockws-floats { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
+.dockws-root .dockws-floats { position: absolute; inset: 0; z-index: var(--z-dock-float); pointer-events: none; }
 .dockws-root .float-win {
   position: absolute;
   display: flex;
@@ -357,7 +357,7 @@ body.studio-body.dock-workspace-on .inspector-resizer { display: none; }
 .dockws-root .zone.is-autohide.is-flyout {
   display: flex;
   position: absolute;
-  z-index: 50;
+  z-index: var(--z-flyout);
   background: var(--panel);
   box-shadow: 0 0 40px rgba(0, 0, 0, .55);
 }
