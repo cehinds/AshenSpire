@@ -190,3 +190,14 @@ test('the config has no repeated top-level key, and the Effects words exist', ()
     assert.ok(words.effects.details[key] || key === 'effect', key);
   }
 });
+
+test('an added effect that helps you starts on self, one that hurts starts on the card target', async () =>
+{
+  const { NewEffect } = await import('../tools/score-studio/studio/featureDefaults.js');
+  const enemyCard = { tags: ['target:enemy'], effects: [{ op: 'damage', target: 'enemy', amount: 1 }] };
+  for (const op of ['block', 'heal', 'gainWard', 'gainBarrier', 'restorePoise'])
+  {
+    assert.equal(NewEffect(enemyCard, op).target, 'self', op);
+  }
+  assert.equal(NewEffect(enemyCard, 'damage').target, 'enemy');
+});
