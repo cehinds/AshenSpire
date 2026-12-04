@@ -58,15 +58,30 @@ function share(rect, part)
     };
 }
 
-/** The smallest group rect under the point, or null. */
+const NOT_FLOATING = null;
+
+function smallest(groups)
+{
+    return [...groups].sort((first, second) =>
+    {
+        return first.rect.width * first.rect.height - second.rect.width * second.rect.height;
+    })[0] ?? null;
+}
+
+/**
+ * The group under the point: in the topmost floating window there when one is, else the smallest
+ * docked group. A group's floatOrder is its window's stacking order, or null when it is docked.
+ */
 export function GroupUnder(groups, point)
 {
     const hits = groups.filter((group) => contains(group.rect, point));
-    hits.sort((first, second) =>
+    const floating = hits.filter((group) => (group.floatOrder ?? NOT_FLOATING) !== NOT_FLOATING);
+    if (!floating.length)
     {
-        return first.rect.width * first.rect.height - second.rect.width * second.rect.height;
-    });
-    return hits[0] ?? null;
+        return smallest(hits);
+    }
+    const top = Math.max(...floating.map((group) => group.floatOrder));
+    return smallest(floating.filter((group) => group.floatOrder === top));
 }
 
 function splitTarget(node, side)

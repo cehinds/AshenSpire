@@ -27,6 +27,7 @@ const ZONES = workspace.zones;
 const SIDE_ZONES = workspace.sideZones;
 const NO_SHARE = '';
 const FIRST = 0;
+const NOT_FLOATING = null;
 
 function setHidden(element, hidden)
 {
@@ -82,17 +83,28 @@ export class DockRenderer
         {
             zones[zone] = PlainRect(element);
         }
-        const groupIds = Object.keys(this.zoneElements)
+        const docked = Object.keys(this.zoneElements)
             .flatMap((zone) => RootIds(this.layout, zone))
-            .flatMap((id) => GroupIdsUnder(this.layout, id));
+            .flatMap((id) => GroupIdsUnder(this.layout, id))
+            .map((id) => this.#groupGeometry(id, NOT_FLOATING));
+        // Windows are drawn in key order, so a later one is on top of an earlier one.
+        const floating = Object.keys(this.layout.floats)
+            .flatMap((floatId, order) => GroupIdsUnder(this.layout, floatId)
+                .map((id) => this.#groupGeometry(id, order)));
         return {
             workspace: PlainRect(this.Root),
             zones,
             zoneSizes: { ...this.layout.zoneSizes },
-            groups: groupIds.map((id) => ({
-                id,
-                rect: PlainRect(this.records.get(id).element),
-            })),
+            groups: [...docked, ...floating],
+        };
+    }
+
+    #groupGeometry(id, floatOrder)
+    {
+        return {
+            id,
+            rect: PlainRect(this.records.get(id).element),
+            floatOrder,
         };
     }
 

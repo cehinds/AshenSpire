@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { withKitDom } from './helpers/dom.mjs';
+import { fakeStudioPage, memoryStorage, startWorkspace } from './helpers/dock-workspace-fixture.mjs';
 import { REGISTRY } from './helpers/dock-registry.mjs';
 import { ResolvePane } from '../tools/score-studio/studio/dock/dockConfig.js';
 import { DockLayout } from '../tools/score-studio/studio/dock/dockLayout.js';
@@ -349,4 +351,35 @@ test('every drop guide has a glyph, and the guides are 32px squares', () =>
     assert.equal(handle.rect.height, 32);
   }
   assert.equal(WORKSPACE.drop.glyphs['compass-center'], '▣');
+});
+
+test('a floating window wins over the docked group beneath it, the topmost window first', () =>
+{
+  const groups = [
+    { id: 'dock', rect: { left: 0, top: 0, width: 800, height: 600 }, floatOrder: null },
+    { id: 'low', rect: { left: 100, top: 100, width: 300, height: 300 }, floatOrder: 0 },
+    { id: 'high', rect: { left: 200, top: 200, width: 300, height: 300 }, floatOrder: 1 },
+    { id: 'small', rect: { left: 220, top: 220, width: 50, height: 50 }, floatOrder: 1 },
+  ];
+  assert.equal(GroupUnder(groups, { x: 150, y: 150 }).id, 'low', 'over a float, not the dock');
+  assert.equal(GroupUnder(groups, { x: 350, y: 350 }).id, 'high', 'the topmost float wins');
+  assert.equal(GroupUnder(groups, { x: 230, y: 230 }).id, 'small', 'inside one float, the smallest group');
+  assert.equal(GroupUnder(groups, { x: 700, y: 500 }).id, 'dock', 'over empty dock area, the dock group');
+});
+
+test('the renderer geometry lists the groups of floating windows, with their stacking order', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage());
+    started.actions.MovePane('items', { kind: 'float', rect: { left: 40, top: 40 } });
+    started.actions.MovePane('effects', { kind: 'float', rect: { left: 80, top: 80 } });
+    const groups = started.renderer.Geometry().groups;
+    const floating = groups.filter((group) => group.floatOrder !== null);
+    assert.equal(floating.length, 2);
+    assert.deepEqual(floating.map((group) => group.floatOrder), [0, 1]);
+    assert.ok(groups.some((group) => group.floatOrder === null), 'docked groups are still listed');
+    started.Teardown();
+  });
 });
