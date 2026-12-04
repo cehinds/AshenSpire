@@ -15,7 +15,7 @@
       "actions": [
         {
           "wait": {
-            "ms": 2500
+            "ms": 5000
           }
         }
       ],
@@ -64,8 +64,14 @@
           "selector": "[data-feature=\"statusBar\"]"
         },
         {
+          "kind": "count",
+          "label": "The card grid has tiles",
+          "selector": ".studio-card-tile",
+          "min": 20
+        },
+        {
           "kind": "consoleErrors",
-          "label": "No console errors besides missing art files",
+          "label": "No console or page errors besides missing art files",
           "max": 0,
           "ignore": [
             "Failed to load resource"
@@ -77,6 +83,11 @@
           "kind": "visible",
           "label": "The old tab bar is still showing",
           "selector": ".studio-tabs"
+        },
+        {
+          "kind": "visible",
+          "label": "A Failed to load banner shows",
+          "selector": "#cards-loading.is-error"
         }
       ]
     },
@@ -87,7 +98,7 @@
       "actions": [
         {
           "wait": {
-            "ms": 2000
+            "ms": 5000
           }
         },
         {
@@ -98,7 +109,7 @@
         },
         {
           "wait": {
-            "ms": 800
+            "ms": 5000
           }
         }
       ],
@@ -108,9 +119,29 @@
           "label": "The status bar names the Playtesting layout",
           "selector": "[data-feature=\"statusBar\"]",
           "includes": "Playtesting"
+        },
+        {
+          "kind": "count",
+          "label": "The card grid has tiles",
+          "selector": ".studio-card-tile",
+          "min": 20
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console or page errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
         }
       ],
-      "failure": []
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "A Failed to load banner shows",
+          "selector": "#cards-loading.is-error"
+        }
+      ]
     },
     {
       "name": "?workspace=classic shows the old layout",
@@ -119,7 +150,7 @@
       "actions": [
         {
           "wait": {
-            "ms": 2500
+            "ms": 5000
           }
         }
       ],
@@ -137,8 +168,14 @@
           "eq": 0
         },
         {
+          "kind": "count",
+          "label": "The card grid has tiles",
+          "selector": ".studio-card-tile",
+          "min": 20
+        },
+        {
           "kind": "consoleErrors",
-          "label": "No console errors besides missing art files",
+          "label": "No console or page errors besides missing art files",
           "max": 0,
           "ignore": [
             "Failed to load resource"
@@ -150,6 +187,11 @@
           "kind": "visible",
           "label": "The dock shows in classic",
           "selector": ".dockws-root"
+        },
+        {
+          "kind": "visible",
+          "label": "A Failed to load banner shows",
+          "selector": "#cards-loading.is-error"
         }
       ]
     }

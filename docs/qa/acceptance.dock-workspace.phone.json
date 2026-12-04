@@ -15,7 +15,7 @@
       "actions": [
         {
           "wait": {
-            "ms": 2500
+            "ms": 5000
           }
         }
       ],
@@ -27,8 +27,14 @@
           "eq": 0
         },
         {
+          "kind": "count",
+          "label": "The card grid has tiles",
+          "selector": ".studio-card-tile",
+          "min": 20
+        },
+        {
           "kind": "consoleErrors",
-          "label": "No console errors besides missing art files",
+          "label": "No console or page errors besides missing art files",
           "max": 0,
           "ignore": [
             "Failed to load resource"
@@ -40,6 +46,11 @@
           "kind": "visible",
           "label": "The dock shows on a phone",
           "selector": ".dockws-root"
+        },
+        {
+          "kind": "visible",
+          "label": "A Failed to load banner shows",
+          "selector": "#cards-loading.is-error"
         }
       ]
     }
