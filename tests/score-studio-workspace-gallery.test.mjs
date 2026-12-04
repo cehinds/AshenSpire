@@ -2,6 +2,8 @@
 // docs/design/studio-mockup-port.md).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import gallery from '../tools/score-studio/studio/workspace/config/gallery.json' with { type: 'json' };
+import { StudioText } from '../tools/score-studio/studioText.js';
 import {
     BuildGalleryEntries,
     EntriesOfKind,
@@ -125,4 +127,27 @@ test('InCustomOrder keeps rows as they are with no order', () =>
     const rows = [{ id: 'b' }, { id: 'a' }];
     assert.equal(InCustomOrder(rows, [], row => row.id), rows);
     assert.equal(InCustomOrder(rows, undefined, row => row.id), rows);
+});
+
+test('every text key the gallery builds at run time resolves to a word', () =>
+{
+    const keys = [
+        ...gallery.kindOrder.map(kind => `workspaceGallery.badge.${kind}`),
+        ...gallery.kindOrder.flatMap(kind => [
+            `workspaceGallery.new.${kind}Label`,
+            `workspaceGallery.new.${kind}Tip`,
+        ]),
+        ...gallery.tableColumns.map(column => `workspaceGallery.tableHead.${column}`),
+    ];
+    for (const key of keys)
+    {
+        assert.notEqual(StudioText(key), key, key);
+    }
+});
+
+test('the section order, the kinds and the New tiles agree', () =>
+{
+    const newTileKinds = Object.keys(gallery.newTiles).filter(key => !key.startsWith('$'));
+    assert.deepEqual([...gallery.kindOrder].sort(), newTileKinds.sort());
+    assert.deepEqual(gallery.faceKinds.filter(kind => !gallery.kindOrder.includes(kind)), []);
 });
