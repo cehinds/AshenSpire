@@ -33,7 +33,9 @@
     "empty": "empty",
     "splitter": "section-splitter",
     "snapped": "snapped",
-    "sized": "sized"
+    "sized": "sized",
+    "nodeBody": "node-body",
+    "dragActive": "drag-active"
   },
   "tags": {
     "div": "div"
