@@ -1080,6 +1080,9 @@
     "tools/score-studio/studio/workspace/inspector/sectionPartsMenu.js": {
       "max": 14
     },
+    "tools/score-studio/studio/workspace/inspector/sectionReach.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/inspector/sectionSliceEdit.js": {
       "max": 0
     },

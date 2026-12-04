@@ -8,6 +8,11 @@ const { keyboard } = tools;
 /** Makes the node focusable, announced as a button, and pressed by Enter or Space. */
 export function MakeKeyboardOperable(node)
 {
+    if (node.dataset[keyboard.boundDataKey])
+    {
+        return node;
+    }
+    node.dataset[keyboard.boundDataKey] = keyboard.boundValue;
     node.tabIndex = keyboard.tabIndex;
     node.setAttribute(keyboard.roleAttribute, keyboard.role);
     node.addEventListener(DomEvent.KeyDown, (event) =>

@@ -97,7 +97,15 @@
     "tabIndex": 0,
     "role": "button",
     "roleAttribute": "role",
-    "keys": ["Enter", " "]
+    "keys": ["Enter", " "],
+    "boundDataKey": "keyboardBound",
+    "boundValue": "1",
+    "$note_reach": "The clickable parts of a section's rows that are not buttons: a weight chip, the card text and its Auto or Custom mark.",
+    "reach": [
+      ".w[title]",
+      ".v[title]",
+      "[data-node='E5'] .line-row > span[title]"
+    ]
   },
   "toolStyle": {
     "$note": "A section label's buttons in the pin's blue: the pin's accent and light weight, on the mockup's own box so the label keeps its positions. flashing adds the soft blue ground of a button that is saying Applied or Undone.",

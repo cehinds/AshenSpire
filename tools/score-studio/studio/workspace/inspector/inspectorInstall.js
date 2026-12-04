@@ -27,6 +27,7 @@ import {
 } from './inspectorState.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 import { FillTagsSection } from './tagsSection.js';
+import { InstallSectionReach } from './sectionReach.js';
 import { DrawStudioSections, RenderStudioHost } from './studioSections.js';
 import { FillTextSection } from './textSection.js';
 import { FillItemSection } from './itemSections.js';
@@ -189,6 +190,7 @@ export function InstallInspector()
     };
     const removers = [
         OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn),
+        InstallSectionReach(),
         OnPanelsHook(PanelsHooks.panelsDrawn, ReleaseUndrawnView),
         OnInspectorChange(RedrawInspector),
         RegisterHostRenderer(inspector.studioSections.hostId, drawStudioHost),
