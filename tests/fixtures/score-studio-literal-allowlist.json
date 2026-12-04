@@ -1117,7 +1117,10 @@
       "max": 5
     },
     "tools/score-studio/studio/workspace/inspector/textSection.js": {
-      "max": 20
+      "max": 18
+    },
+    "tools/score-studio/studio/workspace/inspector/textModal.js": {
+      "max": 1
     },
     "tools/score-studio/studio/workspace/inspector/toolButton.js": {
       "max": 2

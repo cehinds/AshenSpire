@@ -7,12 +7,12 @@ import { TextWarningLines } from '../../cardText.js';
 import { UndoLast } from '../../history.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
-import { FormModal } from '../kit/modal.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
 import { IsAutoText, SetAutoText, SetCardText } from './cardFieldEdits.js';
 import { ShownParts } from './inspectorState.js';
 import { MutedLine, ToastWithUndo } from './inspectorUi.js';
+import { EditWordsModal } from './textModal.js';
 
 const { classes, tags } = inspector;
 const {
@@ -25,8 +25,6 @@ const {
 } = inspector.text;
 const TEXT_KEY = 'workspaceInspector.text';
 const BASICS_NO_CARD = 'workspaceInspector.basics.noCard';
-const TEXTAREA_ROW = 'textarea';
-const TEXT_ROW_KEY = 'text';
 const PART = Object.freeze({
     mode: 'mode',
     warnings: 'warnings',
@@ -67,23 +65,17 @@ function toastWithAction(message, run)
 
 async function editText(card)
 {
-    const result = await FormModal({
+    const text = await EditWordsModal({
         title: textWords('editTitle'),
         confirm: textWords('apply'),
-        rows: [
-            {
-                key: TEXT_ROW_KEY,
-                label: textWords('editLabel'),
-                type: TEXTAREA_ROW,
-                value: card.textTemplate || '',
-            },
-        ],
+        label: textWords('editLabel'),
+        value: card.textTemplate || '',
     });
-    if (!result)
+    if (text === null)
     {
         return;
     }
-    SetCardText(card.id, result[TEXT_ROW_KEY]);
+    SetCardText(card.id, text);
     ToastWithUndo(textWords('autoOff'));
 }
 

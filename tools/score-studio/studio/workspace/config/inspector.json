@@ -412,7 +412,7 @@
       "rounding": "rounding"
     },
     "upgradeExtras": {
-      "$note": "What the Upgrades section adds to the numbers: the ids of its text, Auto and Preview rows, the prefixes of the + Add choices (effect or status), the text box row type and the preview face's inline style (the ported CSS has no rule for it).",
+      "$note": "What the Upgrades section adds to the numbers: the ids of its text, Auto and Preview rows, the prefixes of the + Add choices (effect or status) and the preview face's inline style (the ported CSS has no rule for it).",
       "ids": {
         "text": "upgrade:text",
         "auto": "upgrade:auto",
@@ -420,7 +420,6 @@
       },
       "effectPrefix": "effect:",
       "statusPrefix": "status:",
-      "textareaRow": "textarea",
       "faceStyle": {
         "display": "flex",
         "justifyContent": "center",
@@ -548,6 +547,13 @@
     "warningClasses": "mt text-warning",
     "warningColor": "var(--amber)",
     "buttonRole": "button",
+    "modalBox": {
+      "$note": "The words dialog's text box: its selector, row type and rows, and an inline style that wraps long text.",
+      "selector": ".form-modal textarea",
+      "rowType": "textarea",
+      "rows": 6,
+      "style": { "whiteSpace": "pre-wrap" }
+    },
     "roleAttribute": "role",
     "pointerCursor": "pointer",
     "undoKey": "workspaceInspector.section.undo",

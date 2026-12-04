@@ -11,11 +11,11 @@ import { LiveCardIdFor } from '../../cardModel.js';
 import { IsUpgradeAutoText } from '../../upgradeAutoText.js';
 import { UpgradePreview } from '../../upgradePreview.js';
 import { El } from '../kit/el.js';
-import { FormModal } from '../kit/modal.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { AddLink, ToastWithUndo } from './inspectorUi.js';
 import { EffectName } from './effectsViewModel.js';
 import { StudioEdits } from './studioEdits.js';
+import { EditWordsModal } from './textModal.js';
 
 const { tags, classes, glyphs, studioSections } = inspector;
 const { upgradeExtras } = studioSections;
@@ -183,23 +183,17 @@ export async function EditUpgradeText(card, deps = DefaultUpgradeDeps)
     const shown = deps.isAutoText(card)
         ? deps.upgradedTextOf(card)
         : template;
-    const result = await FormModal({
+    const text = await EditWordsModal({
         title: words('textEditTitle'),
         confirm: words('textApply'),
-        rows: [
-            {
-                key: upgradeExtras.ids.text,
-                label: words('textLabel'),
-                type: upgradeExtras.textareaRow,
-                value: shown,
-            },
-        ],
+        label: words('textLabel'),
+        value: shown,
     });
-    if (!result)
+    if (text === null)
     {
         return;
     }
-    StudioEdits.upgradeText(card.id, result[upgradeExtras.ids.text]);
+    StudioEdits.upgradeText(card.id, text);
     ToastWithUndo(words('textChanged'));
 }
 
