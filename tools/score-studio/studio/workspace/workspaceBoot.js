@@ -6,6 +6,7 @@ import { InstallRowB } from './gallery/rowB.js';
 import { InstallHosted } from './hosted/hostedInstall.js';
 import { InstallWorkspaceKeys } from './keys/keysInstall.js';
 import { ApplyComponents } from './kit/components.js';
+import { InstallTooltip } from './kit/tooltip.js';
 import { InstallPanelsInteraction } from './panels/panelsInteraction.js';
 import { InitPanels, RedrawPanels } from './panels/panelsRender.js';
 import { InstallPanelsSections } from './panels/panelsSections.js';
@@ -37,6 +38,7 @@ export function InitWorkspace()
         return false;
     }
     ApplyComponents();
+    InstallTooltip();
     InitPanels();
     InstallPanelsSections();
     InstallPanelsInteraction();
