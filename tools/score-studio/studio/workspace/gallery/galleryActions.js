@@ -1,0 +1,46 @@
+// What the gallery's controls do in Studio, one table per kind of control: action id to the
+// Studio function. A control whose action is missing here is shown disabled, never faked.
+import gallery from '../config/gallery.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { CreateLoadout } from '../../../loadoutStore.js';
+import { SelectStudioCard, SelectStudioItem } from '../../cardGallery.js';
+import { RunTileAction } from '../../kit/tileActions.js';
+import { StudioUi } from '../../studioState.js';
+
+const { kinds, selectors } = gallery;
+const EDIT_ACTION = 'edit';
+const NEW_DECK_UI = 'deckFileUi';
+const NEW_DECK_METHOD = 'OpenNew';
+
+function editListTile(entry)
+{
+    RunTileAction(
+        EDIT_ACTION,
+        {
+            kind: entry.kind,
+            id: entry.id,
+            ids: [entry.id],
+        },
+    );
+}
+
+/** Makes a row the one Studio edits: a card or equipment is selected, a list is opened. */
+export const SelectActions = Object.freeze({
+    [kinds.card]: entry => SelectStudioCard(entry.id),
+    [kinds.item]: entry => SelectStudioItem(entry.id),
+    [kinds.deck]: editListTile,
+    [kinds.loadout]: editListTile,
+});
+
+/** The Studio functions the + New tiles and the New menu call. */
+export const NewActions = Object.freeze({
+    newCard: () => document.querySelector(selectors.newCardButton).click(),
+    newDeck: () => StudioUi[NEW_DECK_UI]?.[NEW_DECK_METHOD]?.(),
+    newLoadout: () => CreateLoadout({ name: StudioText('workspaceGallery.new.loadoutName') }),
+});
+
+/** Selects a row through its kind's action. */
+export function SelectEntry(entry)
+{
+    SelectActions[entry.kind](entry);
+}
