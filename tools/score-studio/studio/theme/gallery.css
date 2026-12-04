@@ -228,6 +228,10 @@ body.studio-body.gal-view-faces .gal-tile.studio-card-tile .gal-art
     aspect-ratio: var(--card-ratio, 2 / 3);
     background: transparent;
 }
+body.studio-body.gal-view-faces :is(#cards-grid, #items-grid) .gal-new
+{
+    height: auto;
+}
 body.studio-body.gal-view-faces .gal-tile.studio-card-tile .gal-badge
 {
     display: none;
