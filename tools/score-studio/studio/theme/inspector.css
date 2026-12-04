@@ -46,29 +46,15 @@ body.studio-body .customization-view-tab.s-btn:focus-visible
     outline-offset: 1px;
 }
 
-/* Pane actions: ghost icon buttons that show their frame on hover. */
-body.studio-body .customization-pane-actions
+/* The mockup has no icon row: its actions live in the header's ⋮ menu. The row shows only
+   while "Back to deck" is on it. */
+body.studio-body .customization-toolbar:not(:has(#customization-back-to-deck:not([hidden])))
 {
-    gap: 2px;
+    display: none;
 }
-body.studio-body .customization-pane-actions .pane-action.s-btn,
-body.studio-body .customization-toolbar .pane-icon-button.s-btn
+body.studio-body .customization-toolbar > :is(.customization-pane-actions, #customization-dock-toggle)
 {
-    height: 24px;
-    min-width: 24px;
-    padding: 0 6px;
-    color: var(--muted);
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--radius);
-    box-shadow: none;
-}
-body.studio-body .customization-pane-actions .pane-action.s-btn:hover,
-body.studio-body .customization-toolbar .pane-icon-button.s-btn:hover
-{
-    color: var(--fg);
-    background: var(--raised);
-    border-color: var(--line);
+    display: none;
 }
 
 /* Selection header: name and rank on one line, CP on the right. */

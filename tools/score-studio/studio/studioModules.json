@@ -1069,6 +1069,12 @@
       "$note": "Pane header icon strip: runs each action through the Studio's existing handlers. studioUis hands it to the dock."
     },
     {
+      "id": "paneMenuActions",
+      "path": "./paneMenuActions.js",
+      "enabled": true,
+      "$note": "Card options menu: repeats the pane strip's save, add/remove deck and template actions, so the hidden icon row loses none. studioUis appends it to the menu."
+    },
+    {
       "id": "contextMenuHandlers",
       "path": "./contextMenuHandlers.js",
       "enabled": true,

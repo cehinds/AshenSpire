@@ -59,6 +59,23 @@ body.studio-body .customization-entity-head > .customization-card-menu-wrap
     flex: none;
 }
 
+/* The menu escapes the pane's clipping and scrolls when it is taller than the window. */
+body.studio-body .customization-entity-head .customization-card-menu
+{
+    position: fixed;
+    top: var(--card-menu-top, 0);
+    right: var(--card-menu-right, 0);
+    left: auto;
+    max-width: 260px;
+    max-height: calc(100dvh - var(--card-menu-top, 0px) - 12px);
+    overflow-y: auto;
+}
+
+body.studio-body .customization-entity-head .customization-card-menu .menu-item
+{
+    white-space: normal;
+}
+
 /* Rank and rarity are in Card Basics and the gallery; the line keeps the name and CP. */
 body.studio-body .customization-entity-name :is(.inspector-score-rank, .inspector-score-rarity)
 {
