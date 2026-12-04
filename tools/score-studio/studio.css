@@ -1068,51 +1068,6 @@ body.studio-body .items-grid {
   gap: 12px;
   align-content: start;
 }
-body.studio-body .item-grid-tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 8px;
-  border: 1px solid var(--st-border);
-  border-radius: 8px;
-  background: var(--st-surface);
-  cursor: pointer;
-  transition: border-color 120ms ease, background 120ms ease;
-}
-body.studio-body .item-grid-tile:hover {
-  border-color: var(--st-accent);
-  background: var(--st-surface-2);
-}
-body.studio-body .item-grid-tile.is-selected {
-  border-color: var(--st-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--st-accent) 35%, transparent);
-}
-body.studio-body .item-grid-tile .equipment-poker-card {
-  width: 100%;
-  max-width: 170px;
-  pointer-events: none;
-}
-body.studio-body .item-tile-meta {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--st-muted);
-}
-body.studio-body .item-kind-pill {
-  padding: 1px 6px;
-  border-radius: 999px;
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  background: var(--st-surface-2);
-  border: 1px solid var(--st-border);
-  color: var(--st-text);
-}
 body.studio-body .item-preview-host {
   display: flex;
   justify-content: center;
