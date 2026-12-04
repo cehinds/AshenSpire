@@ -1,0 +1,31 @@
+/* The Game rules editor in a workspace pane: the wide layout the old customization pane gave it,
+   the list left of the form with a drag handle between them. */
+body.studio-body [data-studio-hosted] .content-editor
+{
+    container-type: inline-size;
+}
+
+@container (min-width: 720px)
+{
+    body.studio-body [data-studio-hosted] .ce-body
+    {
+        flex-direction: row;
+    }
+
+    body.studio-body [data-studio-hosted] .ce-list-pane
+    {
+        width: var(--ce-list-width, 300px);
+        flex: none;
+        border-bottom: 0;
+        border-right: 0;
+    }
+
+    body.studio-body [data-studio-hosted] .ce-splitter
+    {
+        display: block;
+        flex: none;
+        width: 6px;
+        cursor: col-resize;
+        background: var(--st-border);
+    }
+}
