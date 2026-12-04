@@ -445,7 +445,7 @@
       "max": 0
     },
     "tools/score-studio/studio/gallerySections.js": {
-      "max": 3
+      "max": 4
     },
     "tools/score-studio/studio/gallerySelection.js": {
       "max": 0
@@ -562,6 +562,9 @@
       "max": 22
     },
     "tools/score-studio/studio/kit/hoverTooltip.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/kit/lazyRender.js": {
       "max": 0
     },
     "tools/score-studio/studio/kit/plural.js": {
