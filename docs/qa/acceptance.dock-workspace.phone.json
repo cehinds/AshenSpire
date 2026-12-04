@@ -1,0 +1,47 @@
+{
+  "request": "On a phone-width window Score Studio keeps the old layout: the dock workspace is for wide windows only.",
+  "viewports": [
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "phone keeps the old layout",
+      "url": "/tools/score-studio/index.html",
+      "ready": "#menu-view",
+      "actions": [
+        {
+          "wait": {
+            "ms": 2500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "No dock panes",
+          "selector": ".dockws-root",
+          "eq": 0
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The dock shows on a phone",
+          "selector": ".dockws-root"
+        }
+      ]
+    }
+  ]
+}
