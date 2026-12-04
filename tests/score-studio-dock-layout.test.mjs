@@ -137,7 +137,7 @@ test('Wide gallery turns every auto hide on and Card editing hides Deploy', () =
   const json = editing.ToJSON();
   assert.deepEqual(json.zones.left, []);
   assert.equal(editing.IsHidden('deploy'), true);
-  assert.deepEqual(json.hidden.deploy, { zone: 'left', node: 'T2' });
+  assert.deepEqual(json.hidden.deploy, { zone: 'left', node: 'T2', index: 0 });
   assert.throws(() => DockLayout.FromConfig(LAYOUTS, 'Nope', REGISTRY), /unknown entry/);
 });
 
@@ -239,7 +239,7 @@ test('Hide then Show returns the pane to the same group', () =>
   const layout = defaultLayout();
   assert.equal(layout.Hide('sandbox'), true);
   assert.equal(layout.FindGroup('sandbox'), null);
-  assert.deepEqual(layout.ToJSON().hidden.sandbox, { zone: 'center', node: 'T1' });
+  assert.deepEqual(layout.ToJSON().hidden.sandbox, { zone: 'center', node: 'T1', index: 3 });
   assert.equal(layout.Hide('sandbox'), false);
   assert.equal(layout.Show('sandbox'), true);
   assert.equal(groupIdOf(layout, 'sandbox'), 'T1');

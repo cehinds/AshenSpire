@@ -189,6 +189,7 @@ export class DockLayout
         this.hidden[paneId] = {
             zone: this.ZoneOf(group.id),
             node: group.id,
+            index: group.children.indexOf(paneId),
         };
         group.Remove(paneId);
         this.Normalize();
@@ -207,7 +208,7 @@ export class DockLayout
         const group = this.nodes[remembered.node];
         if (group instanceof TabGroup)
         {
-            group.Insert(paneId);
+            group.Insert(paneId, remembered.index);
         }
         else
         {

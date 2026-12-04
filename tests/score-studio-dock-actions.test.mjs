@@ -453,3 +453,38 @@ test('the Window menu tick is drawn from data-check, not a character typed in th
   assert.match(css, /\.dockws-window-item\.is-checked::before\s*\{\s*content:\s*attr\(data-check\)/);
   assert.equal(/[^\x00-\x7F]/.test(css.split('.dockws-window-item.is-checked')[1].split('}')[0]), false);
 });
+
+test('a pane hidden and shown again returns to its old place in the group, not the end', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage());
+    const group = () => started.layout.FindGroup('effects');
+    const before = [...group().children];
+    const index = before.indexOf('effects');
+    assert.ok(index >= 0 && index < before.length - 1, 'effects is not last');
+    started.layout.Hide('effects');
+    started.layout.Show('effects');
+    assert.deepEqual(group().children, before);
+    assert.equal(group().children.indexOf('effects'), index);
+  });
+});
+
+test('the old index survives a save and a reload of the layout', () =>
+{
+  withKitDom((dom) =>
+  {
+    const storage = memoryStorage();
+    fakeStudioPage(dom);
+    const started = startWorkspace(storage);
+    const before = [...started.layout.FindGroup('effects').children];
+    started.layout.Hide('effects');
+    started.actions.host.Refresh?.();
+    started.Teardown();
+    const again = startWorkspace(storage);
+    again.layout.Show('effects');
+    assert.deepEqual(again.layout.FindGroup('effects').children, before);
+    again.Teardown();
+  });
+});
