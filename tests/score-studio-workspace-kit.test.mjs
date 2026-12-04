@@ -78,7 +78,9 @@ function click(node, dom)
     node.dispatchEvent(new dom.Event('click', { bubbles: true }));
 }
 
-const MOCKUP_FILE =new URL('../docs/design/mockup/studio-workspace-mockup.html', import.meta.url);
+const MOCKUP_FILE = fileURLToPath(
+    new URL('../docs/design/mockup/studio-workspace-mockup.html', import.meta.url),
+);
 const NEWLINE = '\n';
 const COMPONENTS_FIRST_LINE = 'const PIN_ICON';
 const COMPONENTS_LAST_LINE = '  function makeComponent';
@@ -448,6 +450,13 @@ test('FormModal resolves each row by its key and skips section heads', async () 
     }
 });
 
+const WORKSPACE_DIRECTORY = fileURLToPath(
+    new URL('../tools/score-studio/studio/workspace', import.meta.url),
+);
+const KIT_TEXT_FILE = fileURLToPath(
+    new URL('../tools/score-studio/studioText/workspaceKit.json', import.meta.url),
+);
+
 function filesUnder(directory)
 {
     return readdirSync(directory, { withFileTypes: true }).flatMap(entry =>
@@ -461,11 +470,9 @@ function filesUnder(directory)
 
 test('no workspace file carries the mockup "(mock)" fallback', () =>
 {
-    const root = fileURLToPath(new URL('../tools/score-studio/studio/workspace', import.meta.url));
-    const kitText = fileURLToPath(new URL('../tools/score-studio/studioText/workspaceKit.json', import.meta.url));
-    const files = [...filesUnder(root), kitText];
+    const files = [...filesUnder(WORKSPACE_DIRECTORY), KIT_TEXT_FILE];
     assert.ok(files.length > 10);
-    const offenders = files.filter(path => readFileSync(path, 'utf8').includes('(mock)'));
+    const offenders = files.filter(file => readFileSync(file, 'utf8').includes('(mock)'));
     assert.deepEqual(offenders, []);
 });
 
