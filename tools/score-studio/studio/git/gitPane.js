@@ -6,9 +6,10 @@ import { StudioText } from '../../studioText.js';
 import { GetBranches, PostFetch } from '../deployClient.js';
 import { DeployText, Words } from '../deployText.js';
 import { NotifyError, NotifySuccess } from '../deployNotify.js';
-import { ConfirmedBranchSwitch } from './branchSwitchStudio.js';
 import { BuildGitList, FocusGitKey, GitFocusKey } from './gitList.js';
 import { CreateGitRefresher } from './gitRefresher.js';
+
+const NONE = 0;
 
 async function loadState()
 {
@@ -37,6 +38,13 @@ async function fetchRemote()
     NotifySuccess(DeployText(Words.topbar.toasts.fetched, {}));
 }
 
+// Loaded when a branch is pressed, so the pane itself needs none of Studio's save and draft code.
+async function switchBranch(branch, current)
+{
+    const { ConfirmedBranchSwitch } = await import('./branchSwitchStudio.js');
+    return ConfirmedBranchSwitch(branch, current);
+}
+
 function drawInto(root, refresher, state)
 {
     const focusedKey = root.contains(document.activeElement)
@@ -46,16 +54,21 @@ function drawInto(root, refresher, state)
         document,
         text: StudioText,
         state,
-        onSwitch: (branch) => refresher.Run(() => ConfirmedBranchSwitch(branch, state.current)),
+        onSwitch: (branch) => refresher.Run(() => switchBranch(branch, state.current)),
         onFetch: () => refresher.Run(fetchRemote),
-        onRefresh: () => refresher.Request(),
+        onRefresh: () => refresher.Refresh(),
     });
     root.replaceChildren(list);
     FocusGitKey(list, focusedKey);
 }
 
+function isShown(root)
+{
+    return root.isConnected && root.getClientRects().length > NONE;
+}
+
 /** The pane's content: standard Create(context) for a feature's module. */
-export function Create()
+export function Create(context = {})
 {
     const root = document.createElement(table.view.blockTag);
     root.className = table.view.paneClass;
@@ -67,6 +80,16 @@ export function Create()
         (observed) => refresher.SetVisible(observed.some((entry) => entry.isIntersecting)),
     );
     observer.observe(root);
-    root.Dispose = () => observer.disconnect();
+    // A tab made active, or a pane shown again, changes the layout without the observer firing.
+    const stopLayout = context.onEvent?.(
+        context.events.layout,
+        () => refresher.SetVisible(isShown(root)),
+    );
+    root.Dispose = () =>
+    {
+        observer.disconnect();
+        stopLayout?.();
+    };
+    refresher.Draw();
     return root;
 }

@@ -16,5 +16,7 @@
     "saveFailed": "Not switched: the save failed.",
     "failed": "Could not switch: {error}"
   },
-  "refresh": "Refresh"
+  "refresh": "Refresh",
+  "loading": "Loading branches…",
+  "count": "{count} branches"
 }

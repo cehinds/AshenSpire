@@ -60,30 +60,60 @@ export function FocusGitKey(list, key)
     list.querySelector(VIEW.focusSelector.replace(VIEW.keyToken, key))?.focus();
 }
 
-/**
- * state: { branches, current, unavailable, busy }. onSwitch(branch), onFetch() and onRefresh()
- * are the actions.
- */
-export function BuildGitList(args)
+function makeToolbar(args)
 {
     const { document, text, state, onFetch, onRefresh } = args;
-    const list = document.createElement(VIEW.blockTag);
-    list.className = VIEW.listClass;
+    const toolbar = document.createElement(VIEW.blockTag);
+    toolbar.className = VIEW.toolbarClass;
     const action = (className, label, key, onPress) => makeButton({
         document,
-        className,
+        className: `${VIEW.smallButtonClass} ${className}`,
         label,
         key,
         isBusy: state.busy,
         onPress,
     });
-    list.append(action(VIEW.refreshClass, text(VIEW.text.refresh), VIEW.keys.refresh, onRefresh));
+    toolbar.append(action(VIEW.refreshClass, text(VIEW.text.refresh), VIEW.keys.refresh, onRefresh));
+    if (!state.unavailable)
+    {
+        toolbar.append(action(VIEW.fetchClass, text(VIEW.text.fetch), VIEW.keys.fetch, onFetch));
+        const count = document.createElement(VIEW.blockTag);
+        count.className = VIEW.countClass;
+        count.textContent = text(VIEW.text.count, { count: state.branches.length });
+        toolbar.append(count);
+    }
+    return toolbar;
+}
+
+function bodyNote(args)
+{
+    const { state, text } = args;
     if (state.unavailable)
     {
-        list.append(makeNote(document, text(VIEW.text.unavailable)));
-        return list;
+        return makeNote(args.document, text(VIEW.text.unavailable));
     }
-    state.branches.forEach((branch) => list.append(makeRow(args, branch)));
-    list.append(action(VIEW.fetchClass, text(VIEW.text.fetch), VIEW.keys.fetch, onFetch));
+    return state.busy && !state.hasRead
+        ? makeNote(args.document, text(VIEW.text.loading))
+        : null;
+}
+
+/**
+ * state: { branches, current, unavailable, busy, hasRead }. onSwitch(branch), onFetch() and
+ * onRefresh() are the actions.
+ */
+export function BuildGitList(args)
+{
+    const list = args.document.createElement(VIEW.blockTag);
+    list.className = VIEW.listClass;
+    list.append(makeToolbar(args));
+    const note = bodyNote(args);
+    if (note)
+    {
+        list.append(note);
+    }
+    if (!args.state.unavailable)
+    {
+        args.state.branches.forEach((branch) => list.append(makeRow(args, branch)));
+    }
     return list;
 }

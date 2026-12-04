@@ -112,3 +112,23 @@ test('the pressed control is found again after a redraw by its key', () =>
     assert.equal(focused, 'fetch');
   });
 });
+
+test('Refresh reads even when hidden, and a read that throws frees the buttons', async () =>
+{
+  const calls = { load: 0, renders: [] };
+  const refresher = CreateGitRefresher({
+    load: async () =>
+    {
+      calls.load += 1;
+      throw new Error('down');
+    },
+    render: (value) => calls.renders.push({ ...value }),
+  });
+  refresher.Refresh();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(calls.load, 1);
+  const last = calls.renders.at(-1);
+  assert.equal(last.busy, false);
+  assert.equal(last.unavailable, true);
+});

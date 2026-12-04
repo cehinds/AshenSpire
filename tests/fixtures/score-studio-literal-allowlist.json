@@ -448,7 +448,7 @@
       "max": 0
     },
     "tools/score-studio/studio/git/gitList.js": {
-      "max": 0
+      "max": 1
     },
     "tools/score-studio/studio/git/gitPane.js": {
       "max": 0

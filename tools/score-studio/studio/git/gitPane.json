@@ -1,5 +1,5 @@
 {
-  "$note": "The Git pane: the branches the local server reports, switch, fetch and refresh. It reads the server when it is shown or Refresh is pressed, never on a timer. It shows a note when the server cannot run git.",
+  "$note": "The Git pane: the branches the local server reports, switch, fetch and refresh. It reads the server when it is shown or Refresh is pressed, never on a timer. It shows a note while loading, and when the server cannot run git.",
   "view": {
     "blockTag": "div",
     "buttonTag": "button",
@@ -19,7 +19,9 @@
       "fetch": "git.fetch",
       "unavailable": "git.unavailable",
       "empty": "git.empty",
-      "refresh": "git.refresh"
+      "refresh": "git.refresh",
+      "loading": "git.loading",
+      "count": "git.count"
     },
     "refreshClass": "git-refresh",
     "keyAttribute": "data-key",
@@ -30,6 +32,11 @@
     },
     "focusSelector": "[data-key=\"{key}\"]",
     "keyToken": "{key}",
-    "disabledAttribute": "disabled"
+    "disabledAttribute": "disabled",
+    "toolbarClass": "git-toolbar",
+    "countClass": "git-count",
+    "smallButtonClass": "s-btn s-btn-sm",
+    "rowButtonClass": "git-row",
+    "countKey": "count"
   }
 }
