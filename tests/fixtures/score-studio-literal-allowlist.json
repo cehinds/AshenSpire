@@ -243,6 +243,9 @@
     "tools/score-studio/studio/deployTopbar.js": {
       "max": 0
     },
+    "tools/score-studio/studio/dock/dockConfig.js": {
+      "max": 15
+    },
     "tools/score-studio/studio/draft.js": {
       "max": 2
     },

@@ -1,0 +1,55 @@
+{
+  "$note": "Built-in dock layouts. Default is complete; every other layout extends one and lists only its changes. hide closes panes, open shows and activates them.",
+  "layouts": {
+    "Default": {
+      "version": 1,
+      "zones": {
+        "left": ["T2"],
+        "right": ["T3"],
+        "bottom": [],
+        "center": "T1"
+      },
+      "nodes": {
+        "T1": {
+          "kind": "tabs",
+          "children": ["cards", "items", "weights", "art", "sandbox", "play", "content"],
+          "active": "cards"
+        },
+        "T2": {
+          "kind": "tabs",
+          "children": ["deploy"],
+          "active": "deploy"
+        },
+        "T3": {
+          "kind": "tabs",
+          "children": ["inspector", "itemInspector"],
+          "active": "inspector"
+        }
+      },
+      "floats": {},
+      "zoneSizes": {
+        "left": 260,
+        "right": 420,
+        "bottom": 220
+      },
+      "autoHide": {
+        "left": false,
+        "right": false,
+        "bottom": true
+      },
+      "hidden": {}
+    },
+    "Wide gallery": {
+      "extends": "Default",
+      "autoHide": {
+        "left": true,
+        "right": true,
+        "bottom": true
+      }
+    },
+    "Card editing": {
+      "extends": "Default",
+      "hide": ["deploy"]
+    }
+  }
+}

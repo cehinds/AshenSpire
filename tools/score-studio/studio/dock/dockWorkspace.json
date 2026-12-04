@@ -1,0 +1,57 @@
+{
+  "$note": "The dock workspace's switch, storage and the names and limits the layout model reads. Off by default; ?workspace=dock turns it on.",
+  "enabled": false,
+  "queryFlag": {
+    "name": "workspace",
+    "value": "dock"
+  },
+  "storageKey": "scoreStudio.dock.layout",
+  "version": 1,
+  "zoneSizes": {
+    "$note": "Pixel width (left, right) or height (bottom) of a side zone: its limits and its default.",
+    "left": { "min": 160, "max": 520, "default": 260 },
+    "right": { "min": 240, "max": 720, "default": 420 },
+    "bottom": { "min": 120, "max": 480, "default": 220 }
+  },
+  "zones": {
+    "left": "left",
+    "right": "right",
+    "bottom": "bottom",
+    "center": "center",
+    "float": "float"
+  },
+  "sideZones": ["left", "right", "bottom"],
+  "fallbackHomeZone": "center",
+  "nodeKinds": {
+    "tabs": "tabs",
+    "split": "split"
+  },
+  "nodeIdPrefixes": {
+    "tabs": "T",
+    "split": "S"
+  },
+  "directions": {
+    "row": "row",
+    "column": "column"
+  },
+  "sides": {
+    "$note": "The split direction a drop side makes, and whether the new pane goes after the target.",
+    "left": { "direction": "row", "after": false },
+    "right": { "direction": "row", "after": true },
+    "top": { "direction": "column", "after": false },
+    "bottom": { "direction": "column", "after": true }
+  },
+  "targetKinds": {
+    "zone": "zone",
+    "tab": "tab",
+    "split": "split",
+    "float": "float"
+  },
+  "floatRect": {
+    "$note": "A floating window's size and place when a move gives none.",
+    "left": 320,
+    "top": 80,
+    "width": 420,
+    "height": 320
+  }
+}

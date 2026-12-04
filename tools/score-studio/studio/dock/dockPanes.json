@@ -1,0 +1,85 @@
+{
+  "$note": "The dock workspace's pane registry. A pane is its family chain merged base first, then its own entry; mount is the CSS selector of the existing Studio element the pane holds.",
+  "families": {
+    "pane": {
+      "foldable": true,
+      "draggable": true,
+      "closable": true,
+      "autoHide": true
+    },
+    "document": {
+      "extends": "pane",
+      "class": "DocumentPane",
+      "home": "center"
+    },
+    "tool": {
+      "extends": "pane",
+      "class": "ToolPane",
+      "home": "right"
+    },
+    "inspector": {
+      "extends": "tool",
+      "class": "InspectorPane",
+      "closable": false
+    }
+  },
+  "panes": {
+    "cards": {
+      "family": "document",
+      "titleKey": "dock.panes.cards",
+      "mount": "#tab-cards"
+    },
+    "items": {
+      "family": "document",
+      "titleKey": "dock.panes.items",
+      "mount": "#tab-items"
+    },
+    "weights": {
+      "family": "pane",
+      "titleKey": "dock.panes.weights",
+      "mount": "#tab-weights",
+      "home": "center"
+    },
+    "art": {
+      "family": "pane",
+      "titleKey": "dock.panes.art",
+      "mount": "#tab-art",
+      "home": "center"
+    },
+    "sandbox": {
+      "family": "pane",
+      "titleKey": "dock.panes.sandbox",
+      "mount": "#tab-sandbox",
+      "home": "center"
+    },
+    "play": {
+      "family": "pane",
+      "titleKey": "dock.panes.play",
+      "mount": "#tab-play",
+      "home": "center"
+    },
+    "content": {
+      "family": "document",
+      "titleKey": "dock.panes.content",
+      "mount": "#tab-content"
+    },
+    "inspector": {
+      "family": "inspector",
+      "titleKey": "dock.panes.inspector",
+      "mount": "#card-inspector",
+      "home": "right"
+    },
+    "itemInspector": {
+      "family": "inspector",
+      "titleKey": "dock.panes.itemInspector",
+      "mount": "#item-inspector-pane",
+      "home": "right"
+    },
+    "deploy": {
+      "family": "tool",
+      "titleKey": "dock.panes.deploy",
+      "mount": "#deploy-pane",
+      "home": "left"
+    }
+  }
+}

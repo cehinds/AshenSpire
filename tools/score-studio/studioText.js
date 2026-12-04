@@ -24,6 +24,7 @@ import advancedSettingsText from './studioText/advancedSettings.json' with { typ
 import fileMenuText from './studioText/fileMenu.json' with { type: 'json' };
 import projectsText from './studioText/projects.json' with { type: 'json' };
 import deployListsText from './studioText/deployLists.json' with { type: 'json' };
+import dockText from './studioText/dock.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
@@ -49,6 +50,7 @@ const STUDIO_TEXT = Object.freeze(
         projects: projectsText,
         fileMenu: fileMenuText,
         deployLists: deployListsText,
+        dock: dockText,
     },
 );
 
