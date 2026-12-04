@@ -15,11 +15,12 @@ import { studioDeploy } from '../src/content/generated/studioDeploy.js';
 
 const SEED = 7;
 const CLASS_ID = 'herald';
-const DEPLOYED_CARD_IDS = ['strike'];
+
 const NODE_ID = 'n1_4';
 const ENCOUNTER_ID = 'patrol';
 const ENEMY_IDS = ['wanderingSoldier'];
 const registries = createRegistries(contentBundle);
+const DEPLOYED_CARD_IDS = [registries.cards.all().find((card) => card.damageSchool).id];
 
 function deployment()
 {
