@@ -40,38 +40,47 @@
   "fields": {
     "$note": "Card basics fields: the label on the left and the tip on hover.",
     "class": {
+      "$note": "The Class field.",
       "label": "Class",
       "tip": "Which class can use it."
     },
     "school": {
+      "$note": "The School field.",
       "label": "School",
       "tip": "Magic uses Mana; Martial uses Stamina."
     },
     "type": {
+      "$note": "The Type field.",
       "label": "Type",
       "tip": "How the card plays: its Card Type."
     },
     "rarity": {
+      "$note": "The Rarity field.",
       "label": "Rarity",
       "tip": "How often it shows up."
     },
     "target": {
+      "$note": "The Target field.",
       "label": "Target",
       "tip": "Who it hits."
     },
     "spCost": {
+      "$note": "The SP cost field.",
       "label": "SP cost",
       "tip": "Stamina a fight charges for it."
     },
     "mpCost": {
+      "$note": "The MP cost field.",
       "label": "MP cost",
       "tip": "Mana a fight charges for it."
     },
     "hpCost": {
+      "$note": "The HP cost field.",
       "label": "HP cost",
       "tip": "Health it costs to play."
     },
     "costRule": {
+      "$note": "The Price field.",
       "label": "Price",
       "tip": "Formula lets the cost formula price it; Set keeps the SP and MP shown."
     },

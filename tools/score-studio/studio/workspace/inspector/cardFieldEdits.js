@@ -3,6 +3,8 @@
 // names its card and the selection is lent to Studio for that one call.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { state } from '../../studioState.js';
+import { SelectStudioCard } from '../../cardGallery.js';
+import { SelectionOptions } from '../../../workingContext.js';
 import { registries } from '../../studioCore.js';
 import { WriteStoredJson } from '../../studioEnv.js';
 import { AUTO_TEXT_KEY, MutateSelectedCard } from '../../cardEdit.js';
@@ -54,13 +56,18 @@ const FieldSetters = Object.freeze({
 });
 
 /**
- * Runs the edit with the card selected, then gives the selection back unless the edit chose
- * another card itself (Duplicate and Delete do).
+ * Runs the edit with the card selected (through Studio's setter), then selects the previous card
+ * again unless the edit chose another card itself (Duplicate and Delete do).
  */
 export function WithCardSelected(cardId, edit)
 {
     const previous = state.selectedCardId;
-    state.selectedCardId = cardId;
+    if (previous === cardId)
+    {
+        edit();
+        return;
+    }
+    SelectStudioCard(cardId, SelectionOptions.Deferred);
     try
     {
         edit();
@@ -69,7 +76,7 @@ export function WithCardSelected(cardId, edit)
     {
         if (state.selectedCardId === cardId)
         {
-            state.selectedCardId = previous;
+            SelectStudioCard(previous, SelectionOptions.Deferred);
         }
     }
 }
