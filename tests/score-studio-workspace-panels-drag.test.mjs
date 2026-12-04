@@ -19,6 +19,15 @@ import {
     ZoneBox,
 } from '../tools/score-studio/studio/workspace/panels/panelsDragTargets.js';
 import { withKitDom } from './helpers/dom.mjs';
+import { ReleaseClickGuard } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
+import { InstallPanelDrag, StartPanelDrag } from '../tools/score-studio/studio/workspace/panels/panelsDrag.js';
+import { IsTabDragging } from '../tools/score-studio/studio/workspace/panels/panelsDragState.js';
+import {
+    EdgeLineBox,
+    EdgeSlot,
+    InstallEdgeDrag,
+    PointerLeftStrip,
+} from '../tools/score-studio/studio/workspace/panels/panelsEdgeDrag.js';
 import {
     InstallFloats,
     StoreFloatSize,
@@ -774,5 +783,501 @@ test('a float window resize writes the new size into the stored float', () =>
         {
             delete globalThis.ResizeObserver;
         }
+    });
+});
+
+test('an edge tab slot is the tab the pointer is before, or after the last', () =>
+{
+    const tabs = [
+        { left: 0, top: 0, width: 100, height: 30 },
+        { left: 0, top: 30, width: 100, height: 30 },
+        { left: 0, top: 60, width: 100, height: 30 },
+    ];
+    assert.deepEqual(EdgeSlot('right', tabs, { x: 50, y: 10 }), { index: 0, before: true });
+    assert.deepEqual(EdgeSlot('right', tabs, { x: 50, y: 40 }), { index: 1, before: true });
+    assert.deepEqual(EdgeSlot('right', tabs, { x: 50, y: 500 }), { index: 2, before: false });
+    const across = [
+        { left: 0, top: 0, width: 80, height: 26 },
+        { left: 80, top: 0, width: 80, height: 26 },
+    ];
+    assert.deepEqual(EdgeSlot('bottom', across, { x: 100, y: 0 }), { index: 1, before: true });
+    assert.deepEqual(EdgeSlot('bottom', across, { x: 150, y: 0 }), { index: 1, before: false });
+});
+
+test('the edge drop line sits on the near or far side of a tab along the strip', () =>
+{
+    const tab = { left: 100, top: 40, width: 80, height: 26 };
+    assert.deepEqual(EdgeLineBox('bottom', tab, true), { left: 99, top: 40, width: 2, height: 26 });
+    assert.deepEqual(EdgeLineBox('bottom', tab, false), { left: 179, top: 40, width: 2, height: 26 });
+    assert.deepEqual(EdgeLineBox('left', tab, true), { left: 100, top: 39, width: 80, height: 2 });
+    assert.deepEqual(EdgeLineBox('left', tab, false), { left: 100, top: 65, width: 80, height: 2 });
+});
+
+test('the pointer leaves a strip only beyond the slack on any side', () =>
+{
+    const strip = { left: 100, top: 100, width: 200, height: 30 };
+    assert.equal(PointerLeftStrip(strip, { x: 150, y: 115 }, 10), false);
+    assert.equal(PointerLeftStrip(strip, { x: 92, y: 115 }, 10), false);
+    assert.equal(PointerLeftStrip(strip, { x: 89, y: 115 }, 10), true);
+    assert.equal(PointerLeftStrip(strip, { x: 150, y: 141 }, 10), true);
+    assert.equal(PointerLeftStrip(strip, { x: 311, y: 115 }, 10), true);
+});
+
+const GUIDE_SIZE = 32;
+
+// A page with the elements a drag reads, and boxes for the guides it draws.
+function dragPage(dom)
+{
+    store.ResetPanelsStore();
+    const proto = Object.getPrototypeOf(dom.document.body);
+    const measured = proto.getBoundingClientRect;
+    proto.getBoundingClientRect = function box()
+    {
+        if (this.classList.contains('dock-guide'))
+        {
+            return {
+                left: parseFloat(this.style.left),
+                top: parseFloat(this.style.top),
+                width: GUIDE_SIZE,
+                height: GUIDE_SIZE,
+            };
+        }
+        return measured.call(this);
+    };
+    const frame = drawnElement(dom, 'frame');
+    frame.id = 'frame';
+    frame.box = FRAME;
+    const body = drawnElement(dom, 'body');
+    body.id = 'body';
+    body.box = BODY;
+    const grid = drawnElement(dom, 'grid');
+    grid.id = 'grid';
+    grid.box = { left: 450, top: 40, width: 300, height: 400 };
+    frame.append(body, grid);
+    dom.document.body.append(frame);
+    dom.document.elementsFromPoint = () => [];
+    return { frame, body, grid };
+}
+
+function pressOn(dom, head, id, at)
+{
+    const node = head.closest('.node') || head;
+    StartPanelDrag(id, {
+        target: head,
+        currentTarget: head,
+        button: 0,
+        clientX: at.x,
+        clientY: at.y,
+    }, node);
+    return node;
+}
+
+function movePointer(dom, x, y)
+{
+    dom.document.dispatchEvent(pointerEvent(dom, 'pointermove', { clientX: x, clientY: y }));
+}
+
+function releasePointer(dom)
+{
+    dom.document.dispatchEvent(pointerEvent(dom, 'pointerup', {}));
+    ReleaseClickGuard();
+}
+
+function guideCentre(dom, matches)
+{
+    const guide = dom.document.body.querySelectorAll('.dock-guide').find(matches);
+    return {
+        x: parseFloat(guide.style.left) + GUIDE_SIZE / 2,
+        y: parseFloat(guide.style.top) + GUIDE_SIZE / 2,
+    };
+}
+
+function startDragOf(dom, id)
+{
+    const head = drawnElement(dom, 'node-head');
+    const node = drawnElement(dom, 'node', id);
+    node.append(head);
+    dom.document.body.append(node);
+    pressOn(dom, head, id, { x: 600, y: 300 });
+    return node;
+}
+
+test('a press that has not moved a few px starts no drag', () =>
+{
+    withKitDom((dom) =>
+    {
+        dragPage(dom);
+        startDragOf(dom, 'L');
+        movePointer(dom, 602, 301);
+        assert.equal(dom.document.body.querySelectorAll('.drag-chip').length, 0);
+        assert.equal(IsTabDragging(), false);
+        releasePointer(dom);
+        assert.ok(store.GetPanels().zones.bottom.includes('L'));
+    });
+});
+
+test('a press on a control does not start a drag', () =>
+{
+    withKitDom((dom) =>
+    {
+        dragPage(dom);
+        const button = drawnElement(dom, 'x');
+        button.tagName = 'BUTTON';
+        const node = drawnElement(dom, 'node', 'L');
+        node.append(button);
+        StartPanelDrag('L', {
+            target: button,
+            currentTarget: node,
+            button: 0,
+            clientX: 0,
+            clientY: 0,
+        }, node);
+        movePointer(dom, 400, 400);
+        assert.equal(dom.document.body.querySelectorAll('.drag-chip').length, 0);
+    });
+});
+
+test('dragging shows the chip, guides and ghost, and a drop on an edge guide docks the pane', () =>
+{
+    withKitDom((dom) =>
+    {
+        dragPage(dom);
+        const node = startDragOf(dom, 'P');
+        movePointer(dom, 700, 400);
+        const body = dom.document.body;
+        assert.equal(body.querySelector('.drag-chip').textContent, 'Inspector');
+        assert.equal(body.querySelectorAll('.dock-guide').length, 3);
+        assert.equal(body.classList.contains('drag-active'), true);
+        assert.equal(node.classList.contains('dragging'), true);
+        assert.equal(IsTabDragging(), true);
+        const bottom = guideCentre(dom, (guide) => guide.dataset.zone === 'bottom');
+        movePointer(dom, bottom.x, bottom.y);
+        const lit = body.querySelectorAll('.dock-guide.on');
+        assert.equal(lit.length, 1);
+        const ghost = body.querySelector('.dock-ghost');
+        assert.equal(ghost.style.height, `${BODY.height * SIZES.bottom}px`);
+        releasePointer(dom);
+        assert.deepEqual(store.GetPanels().zones.bottom.includes('P'), true);
+        assert.equal(store.GetPanels().zones.right.includes('P'), false);
+        assert.equal(body.querySelectorAll('.dock-guide, .drag-chip, .dock-ghost').length, 0);
+        assert.equal(body.classList.contains('drag-active'), false);
+        assert.equal(node.classList.contains('dragging'), false);
+        assert.equal(IsTabDragging(), false);
+    });
+});
+
+test('Escape cancels a drag and leaves the layout alone', () =>
+{
+    withKitDom((dom) =>
+    {
+        dragPage(dom);
+        startDragOf(dom, 'P');
+        movePointer(dom, 700, 400);
+        const bottom = guideCentre(dom, (guide) => guide.dataset.zone === 'bottom');
+        movePointer(dom, bottom.x, bottom.y);
+        dom.document.dispatchEvent(new dom.Event('keydown', { key: 'Escape' }));
+        assert.equal(dom.document.body.querySelectorAll('.dock-guide, .drag-chip').length, 0);
+        assert.ok(store.GetPanels().zones.right.includes('P'));
+        assert.ok(!store.GetPanels().zones.bottom.includes('P'));
+        assert.equal(IsTabDragging(), false);
+    });
+});
+
+test('a drop away from every guide floats the pane at the snapped rect', () =>
+{
+    withKitDom((dom) =>
+    {
+        dragPage(dom);
+        startDragOf(dom, 'L');
+        movePointer(dom, 640, 300);
+        const ghost = dom.document.body.querySelector('.dock-ghost');
+        assert.equal(ghost.style.left, '448px');
+        releasePointer(dom);
+        const rect = store.GetPanels().floats.L;
+        assert.deepEqual(
+            [rect.x % 16, rect.y % 16, rect.w, rect.h],
+            [0, 0, 380, 320],
+        );
+        assert.ok(!store.GetPanels().zones.bottom.includes('L'));
+    });
+});
+
+test('a drop on a compass button next to a pane lands in that pane stack', () =>
+{
+    withKitDom((dom) =>
+    {
+        dragPage(dom);
+        const zone = drawnElement(dom, 'zone');
+        zone.id = 'zone-right';
+        const target = drawnElement(dom, 'node', 'P');
+        target.box = { left: 760, top: 40, width: 440, height: 300 };
+        zone.append(target);
+        dom.document.body.append(zone);
+        dom.document.elementsFromPoint = () => [target];
+        startDragOf(dom, 'L');
+        movePointer(dom, 900, 200);
+        movePointer(dom, 900, 200);
+        const compass = dom.document.body.querySelectorAll('.dock-guide')
+            .filter((guide) => guide.dataset.where);
+        assert.deepEqual(compass.map((guide) => guide.dataset.where), [
+            'before',
+            'after',
+            'split:left',
+            'split:right',
+            'inside',
+            'tab',
+        ]);
+        const after = guideCentre(dom, (guide) => guide.dataset.where === 'after');
+        movePointer(dom, after.x, after.y);
+        const ghost = dom.document.body.querySelector('.dock-ghost');
+        assert.equal(ghost.style.top, '190px');
+        releasePointer(dom);
+        assert.deepEqual(store.GetPanels().zones.right, ['P', 'L']);
+    });
+});
+
+test('a drop on the compass tab joins the pane to the hovered one', () =>
+{
+    withKitDom((dom) =>
+    {
+        dragPage(dom);
+        const target = drawnElement(dom, 'node', 'P');
+        target.box = { left: 760, top: 40, width: 440, height: 300 };
+        dom.document.body.append(target);
+        dom.document.elementsFromPoint = () => [target];
+        startDragOf(dom, 'L');
+        movePointer(dom, 900, 200);
+        const join = guideCentre(dom, (guide) => guide.dataset.where === 'tab');
+        movePointer(dom, join.x, join.y);
+        releasePointer(dom);
+        const groups = Object.keys(store.GetPanels().tabs);
+        assert.equal(groups.length, 1);
+        assert.deepEqual(store.GetPanels().tree[groups[0]].sort(), ['L', 'P']);
+    });
+});
+
+test('the compass is not offered over the dragged pane itself or a pane inside it', () =>
+{
+    withKitDom((dom) =>
+    {
+        dragPage(dom);
+        const inside = drawnElement(dom, 'node', 'D');
+        inside.box = { left: 760, top: 40, width: 440, height: 300 };
+        dom.document.body.append(inside);
+        dom.document.elementsFromPoint = () => [inside];
+        startDragOf(dom, 'P');
+        movePointer(dom, 900, 200);
+        const compass = dom.document.body.querySelectorAll('.dock-guide')
+            .filter((guide) => guide.dataset.where);
+        assert.deepEqual(compass.map((guide) => guide.dataset.where), ['before', 'after']);
+    });
+});
+
+test('a drop on a well strip takes the slot under the pointer', () =>
+{
+    withKitDom((dom) =>
+    {
+        dragPage(dom);
+        const strip = drawnElement(dom, 'well-strip');
+        strip.dataset.group = 'g1';
+        strip.box = { left: 450, top: 40, width: 300, height: 26 };
+        const tab = drawnElement(dom, 'well-tab');
+        tab.box = { left: 450, top: 40, width: 100, height: 26 };
+        strip.append(tab);
+        dom.document.body.append(strip);
+        dom.document.elementsFromPoint = () => [tab];
+        startDragOf(dom, 'L');
+        movePointer(dom, 700, 50);
+        const line = dom.document.body.querySelector('.dock-ghost');
+        assert.equal(line.style.left, '549px');
+        assert.equal(line.style.width, '3px');
+        releasePointer(dom);
+        assert.deepEqual(store.GetPanels().well.root.tabs, ['gallery', 'L']);
+    });
+});
+
+test('a drop on a well guide splits the group on that side', () =>
+{
+    withKitDom((dom) =>
+    {
+        dragPage(dom);
+        const group = drawnElement(dom, 'well-group');
+        group.dataset.group = 'g1';
+        group.box = { left: 450, top: 40, width: 300, height: 400 };
+        dom.document.body.append(group);
+        dom.document.elementsFromPoint = () => [group];
+        startDragOf(dom, 'L');
+        movePointer(dom, 520, 300);
+        const right = guideCentre(dom, (guide) => guide.dataset.well === 'right');
+        movePointer(dom, right.x, right.y);
+        const ghost = dom.document.body.querySelector('.dock-ghost');
+        assert.equal(ghost.style.left, '600px');
+        assert.equal(ghost.style.width, '150px');
+        releasePointer(dom);
+        const root = store.GetPanels().well.root;
+        assert.equal(root.type, 'split');
+        assert.equal(root.dir, 'row');
+    });
+});
+
+test('a drop on an edge tab joins it, and a drop on a strip docks to that zone', () =>
+{
+    withKitDom((dom) =>
+    {
+        const { frame } = dragPage(dom);
+        const zone = drawnElement(dom, 'zone');
+        zone.id = 'zone-left';
+        const strip = drawnElement(dom, 'tab-strip');
+        strip.box = { left: 0, top: 40, width: 26, height: 300 };
+        const edgeTab = drawnElement(dom, 'edge-tab');
+        edgeTab.dataset.tab = 'F';
+        edgeTab.box = { left: 0, top: 40, width: 26, height: 80 };
+        strip.append(edgeTab);
+        zone.append(strip);
+        frame.append(zone);
+        dom.document.elementsFromPoint = () => [edgeTab];
+        startDragOf(dom, 'L');
+        movePointer(dom, 10, 60);
+        assert.equal(edgeTab.classList.contains('drop-target'), true);
+        dom.document.elementsFromPoint = () => [strip];
+        movePointer(dom, 10, 200);
+        assert.equal(edgeTab.classList.contains('drop-target'), false);
+        assert.equal(strip.classList.contains('drop-split'), true);
+        releasePointer(dom);
+        assert.ok(store.GetPanels().zones.left.includes('L'));
+        assert.equal(strip.classList.contains('drop-split'), false);
+    });
+});
+
+test('dragging the dock bar moves the whole dock under its own chip title', () =>
+{
+    withKitDom((dom) =>
+    {
+        dragPage(dom);
+        const remove = InstallPanelDrag();
+        const zone = drawnElement(dom, 'zone');
+        const bar = drawnElement(dom, 'dock-bar');
+        zone.append(bar);
+        dom.document.body.append(zone);
+        RunPanelsHook(PanelsHooks.zoneDrawn, zone, 'right');
+        assert.equal(bar.title, 'Drag to float or move the whole right dock');
+        bar.dispatchEvent(pointerEvent(dom, 'pointerdown', {
+            target: bar,
+            clientX: 600,
+            clientY: 300,
+        }));
+        movePointer(dom, 700, 400);
+        assert.equal(dom.document.body.querySelector('.drag-chip').textContent, 'Right dock');
+        remove();
+    });
+});
+
+test('heads and tabs start a drag, the gallery tab and a headless pane do not', () =>
+{
+    withKitDom((dom) =>
+    {
+        dragPage(dom);
+        const remove = InstallPanelDrag();
+        const node = drawnElement(dom, 'node', 'L');
+        const head = drawnElement(dom, 'node-head');
+        node.append(head);
+        dom.document.body.append(node);
+        RunPanelsHook(PanelsHooks.nodeDrawn, node, 'L', head);
+        RunPanelsHook(PanelsHooks.nodeDrawn, node, 'E', null);
+        head.dispatchEvent(pointerEvent(dom, 'pointerdown', {
+            target: head,
+            clientX: 600,
+            clientY: 300,
+        }));
+        movePointer(dom, 700, 400);
+        assert.equal(dom.document.body.querySelector('.drag-chip').textContent, 'Terminal');
+        dom.document.dispatchEvent(new dom.Event('keydown', { key: 'Escape' }));
+        const gallery = drawnElement(dom, 'tab');
+        RunPanelsHook(PanelsHooks.tabDrawn, gallery, 'gallery', 'g1');
+        gallery.dispatchEvent(pointerEvent(dom, 'pointerdown', {
+            target: gallery,
+            clientX: 600,
+            clientY: 300,
+        }));
+        movePointer(dom, 800, 500);
+        assert.equal(dom.document.body.querySelectorAll('.drag-chip').length, 0);
+        remove();
+    });
+});
+
+function edgeStrip(dom)
+{
+    const strip = drawnElement(dom, 'tab-strip');
+    strip.box = { left: 1200, top: 40, width: 26, height: 200 };
+    const first = drawnElement(dom, 'edge-tab');
+    first.dataset.tab = 'P';
+    first.box = { left: 1200, top: 40, width: 26, height: 80 };
+    const second = drawnElement(dom, 'edge-tab');
+    second.dataset.tab = 'L';
+    second.box = { left: 1200, top: 120, width: 26, height: 80 };
+    strip.append(first, second);
+    dom.document.body.append(strip);
+    return { strip, first, second };
+}
+
+test('dragging an edge tab along its strip reorders the dock, and Escape-free drop stores it', () =>
+{
+    withKitDom((dom) =>
+    {
+        dragPage(dom);
+        store.MutatePanels((panels) =>
+        {
+            MoveTo(panels, 'L', { type: 'stack', stack: 'zone:right', slot: 1 });
+        });
+        const remove = InstallEdgeDrag();
+        const { second } = edgeStrip(dom);
+        RunPanelsHook(PanelsHooks.edgeTabDrawn, second, 'L', 'right');
+        second.dispatchEvent(pointerEvent(dom, 'pointerdown', { clientX: 1210, clientY: 150 }));
+        movePointer(dom, 1210, 60);
+        const line = dom.document.body.querySelector('.edge-drop-line');
+        assert.equal(line.style.top, '39px');
+        assert.equal(second.classList.contains('dragging'), true);
+        assert.equal(IsTabDragging(), true);
+        releasePointer(dom);
+        assert.deepEqual(store.GetPanels().zones.right, ['L', 'P']);
+        assert.equal(dom.document.body.querySelector('.edge-drop-line'), null);
+        assert.equal(IsTabDragging(), false);
+        remove();
+    });
+});
+
+test('dragging an edge tab out of its strip hands over to a pane drag', () =>
+{
+    withKitDom((dom) =>
+    {
+        dragPage(dom);
+        const remove = InstallEdgeDrag();
+        const { second } = edgeStrip(dom);
+        RunPanelsHook(PanelsHooks.edgeTabDrawn, second, 'L', 'right');
+        second.dispatchEvent(pointerEvent(dom, 'pointerdown', { clientX: 1210, clientY: 150 }));
+        movePointer(dom, 800, 300);
+        movePointer(dom, 800, 300);
+        assert.equal(dom.document.body.querySelector('.drag-chip').textContent, 'Terminal');
+        assert.equal(dom.document.body.querySelector('.edge-drop-line'), null);
+        releasePointer(dom);
+        assert.ok(!store.GetPanels().zones.bottom.includes('L'));
+        remove();
+    });
+});
+
+test('an edge tab dropped beside one of another dock refuses and keeps the order', () =>
+{
+    withKitDom((dom) =>
+    {
+        dragPage(dom);
+        const remove = InstallEdgeDrag();
+        const { second } = edgeStrip(dom);
+        RunPanelsHook(PanelsHooks.edgeTabDrawn, second, 'L', 'right');
+        const before = JSON.stringify(store.GetPanels().zones);
+        second.dispatchEvent(pointerEvent(dom, 'pointerdown', { clientX: 1210, clientY: 150 }));
+        movePointer(dom, 1210, 60);
+        releasePointer(dom);
+        assert.equal(JSON.stringify(store.GetPanels().zones), before);
+        remove();
     });
 });
