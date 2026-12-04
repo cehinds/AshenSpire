@@ -10,12 +10,12 @@
   "scenes": [
     {
       "name": "file-publish-modal",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-file",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#menu-file"
+          "click": ".topbar [data-menu]:text-is(\"File\")"
         },
         {
           "wait": {
@@ -23,7 +23,7 @@
           }
         },
         {
-          "click": "#menu-studio-publish"
+          "click": ".menu .mi:has-text(\"Publish…\")"
         },
         {
           "wait": {
