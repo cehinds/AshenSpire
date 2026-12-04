@@ -261,6 +261,12 @@
       "$note": "Status item: the draft status words."
     },
     {
+      "id": "branchStatus",
+      "path": "./status/branchStatus.js",
+      "enabled": true,
+      "$note": "Status item: the current Git branch, as the topbar's branch button shows it."
+    },
+    {
       "id": "historyList",
       "path": "./history/historyList.js",
       "enabled": true,
