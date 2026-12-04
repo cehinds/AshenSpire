@@ -430,6 +430,29 @@ function renderPoolsGroup(
     return group;
 }
 
+/** The decks, starter decks and pools that hold the card, from the files as loaded. */
+export function AppearancesOf(def)
+{
+    return CollectCardAppearances(def.id, {
+        customDecks: state.customDecks,
+        starterDeck: fileState.starterDeck,
+        cardPools: fileState.cardPools,
+    });
+}
+
+/** Sets how many copies of the card the starter deck holds, and saves the file. */
+export function SetStarterCopies(def, deckKey, copies)
+{
+    fileState.starterDeck = SetStarterDeckCopies(
+        fileState.starterDeck,
+        deckKey,
+        def.id,
+        copies,
+    );
+    RenderCardAppearances(def);
+    saveStarterDeck();
+}
+
 export function RenderCardAppearances(def)
 {
     const host = MaybeById(dom.listId);
