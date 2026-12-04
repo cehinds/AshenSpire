@@ -538,3 +538,67 @@ test('Moves that nest same-direction splits end up flat', () =>
   }
   assertSplitSizesSumToOne(layout);
 });
+
+const BUILT_IN_NAMES = ['Default', 'Card editing', 'Wide gallery', 'Playtesting', 'Deploy & test'];
+
+test('the built-in layouts are the five of the mockup, in order', () =>
+{
+  assert.deepEqual(Object.keys(LAYOUTS.layouts), BUILT_IN_NAMES);
+  for (const name of BUILT_IN_NAMES)
+  {
+    const layout = DockLayout.FromConfig(LAYOUTS, name, REGISTRY);
+    const placed = allPanes(layout).concat(Object.keys(layout.hidden)).sort();
+    assert.deepEqual(placed, Object.keys(REGISTRY.panes).sort(), name);
+    assertSplitSizesSumToOne(layout);
+  }
+});
+
+test('Playtesting opens Play in the centre and pins Sandbox along the bottom', () =>
+{
+  const layout = DockLayout.FromConfig(LAYOUTS, 'Playtesting', REGISTRY);
+  const json = layout.ToJSON();
+  assert.equal(layout.FindGroup('play').active, 'play');
+  assert.equal(layout.ZoneOf(groupIdOf(layout, 'sandbox')), 'bottom');
+  assert.equal(layout.ZoneOf(groupIdOf(layout, 'play')), 'center');
+  assert.equal(json.autoHide.bottom, false);
+  assert.equal(json.autoHide.left, false);
+});
+
+test('Deploy & test pins Deploy on the left and splits Play right of the gallery', () =>
+{
+  const layout = DockLayout.FromConfig(LAYOUTS, 'Deploy & test', REGISTRY);
+  const json = layout.ToJSON();
+  assert.equal(json.autoHide.left, false);
+  assert.equal(layout.ZoneOf(groupIdOf(layout, 'deploy')), 'left');
+  const split = json.nodes[json.zones.center];
+  assert.equal(split.kind, 'split');
+  assert.equal(split.direction, 'row');
+  assert.equal(split.children[0], groupIdOf(layout, 'cards'));
+  assert.equal(split.children[1], groupIdOf(layout, 'play'));
+  assert.deepEqual(split.sizes, [0.6, 0.4]);
+});
+
+test('Card editing and Wide gallery keep their definitions', () =>
+{
+  const editing = DockLayout.FromConfig(LAYOUTS, 'Card editing', REGISTRY);
+  assert.equal(editing.IsHidden('deploy'), true);
+  assert.ok(editing.FindGroup('properties'));
+  const wide = DockLayout.FromConfig(LAYOUTS, 'Wide gallery', REGISTRY);
+  assert.deepEqual(wide.ToJSON().autoHide, { left: true, right: true, bottom: true });
+});
+
+test('Adopt takes over another layout in place', () =>
+{
+  const layout = defaultLayout();
+  const other = DockLayout.FromConfig(LAYOUTS, 'Playtesting', REGISTRY);
+  const zones = layout.zones;
+  layout.Adopt(other);
+  assert.deepEqual(layout.ToJSON(), other.ToJSON());
+  assert.notEqual(layout.zones, zones);
+  layout.Move('play', { kind: 'zone', zone: 'bottom', index: 0 });
+  assert.ok(layout.FindGroup('play'), 'moves work on the adopted state');
+  const ids = Object.keys(layout.nodes);
+  assert.equal(new Set(ids).size, ids.length);
+  layout.Move('cards', { kind: 'float', rect: {} });
+  assert.ok(!ids.includes(layout.FindGroup('cards').id), 'new ids never collide');
+});

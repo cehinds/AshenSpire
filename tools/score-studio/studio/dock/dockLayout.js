@@ -78,6 +78,19 @@ export class DockLayout
         return LayoutToJSON(this);
     }
 
+    /** Takes over another layout's state in place, so everything holding this layout follows. */
+    Adopt(other)
+    {
+        this.version = other.version;
+        this.nodes = other.nodes;
+        this.zones = other.zones;
+        this.floats = other.floats;
+        this.zoneSizes = other.zoneSizes;
+        this.autoHide = other.autoHide;
+        this.hidden = other.hidden;
+        this.nextNumber = other.nextNumber;
+    }
+
     FindGroup(paneId)
     {
         return FindGroup(this, paneId);

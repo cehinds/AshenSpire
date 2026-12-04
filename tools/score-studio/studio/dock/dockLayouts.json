@@ -53,19 +53,90 @@
       },
       "hidden": {}
     },
+    "Card editing": {
+      "extends": "Default",
+      "hide": [
+        "deploy"
+      ],
+      "$note": "Properties beside the gallery with Deploy closed."
+    },
     "Wide gallery": {
       "extends": "Default",
       "autoHide": {
         "left": true,
         "right": true,
         "bottom": true
-      }
+      },
+      "$note": "Every side zone auto hidden, so the gallery has the whole width."
     },
-    "Card editing": {
+    "Playtesting": {
       "extends": "Default",
-      "hide": [
-        "deploy"
-      ]
+      "zones": {
+        "bottom": [
+          "T4"
+        ]
+      },
+      "nodes": {
+        "T1": {
+          "children": [
+            "cards",
+            "items",
+            "effects",
+            "play"
+          ],
+          "active": "play"
+        },
+        "T4": {
+          "kind": "tabs",
+          "children": [
+            "sandbox"
+          ],
+          "active": "sandbox"
+        }
+      },
+      "autoHide": {
+        "bottom": false
+      },
+      "$note": "Play open in the centre and Sandbox pinned along the bottom."
+    },
+    "Deploy & test": {
+      "extends": "Default",
+      "zones": {
+        "center": "S1"
+      },
+      "nodes": {
+        "T1": {
+          "children": [
+            "cards",
+            "items",
+            "effects",
+            "sandbox"
+          ]
+        },
+        "T5": {
+          "kind": "tabs",
+          "children": [
+            "play"
+          ],
+          "active": "play"
+        },
+        "S1": {
+          "kind": "split",
+          "direction": "row",
+          "children": [
+            "T1",
+            "T5"
+          ],
+          "sizes": [
+            0.6,
+            0.4
+          ]
+        }
+      },
+      "autoHide": {
+        "left": false
+      },
+      "$note": "Deploy pinned on the left and Play split to the right of the gallery."
     }
   }
 }
