@@ -960,6 +960,42 @@
     "tools/score-studio/studio/workspace/gallery/rowBStudioFilters.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/inspector/basicsSection.js": {
+      "max": 16
+    },
+    "tools/score-studio/studio/workspace/inspector/cardFieldEdits.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/cardMenu.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/workspace/inspector/cardViewModel.js": {
+      "max": 13
+    },
+    "tools/score-studio/studio/workspace/inspector/dHeader.js": {
+      "max": 15
+    },
+    "tools/score-studio/studio/workspace/inspector/dViews.js": {
+      "max": 7
+    },
+    "tools/score-studio/studio/workspace/inspector/inspectorInstall.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/inspectorRedraw.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/inspectorState.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/inspectorUi.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/workspace/inspector/sectionChrome.js": {
+      "max": 26
+    },
+    "tools/score-studio/studio/workspace/inspector/textSection.js": {
+      "max": 18
+    },
     "tools/score-studio/studio/workspace/kit/components.js": {
       "max": 4
     },

@@ -2159,6 +2159,79 @@
       "$note": "Joins row B's filter state to the gallery grid: the grid's rows are what the filter counts,"
     },
     {
+      "id": "workspaceBasicsSection",
+      "path": "./workspace/inspector/basicsSection.js",
+      "enabled": true,
+      "$note": "Card basics (E2): the card's fields as label and dropdown rows, in the columns the section's"
+    },
+    {
+      "id": "workspaceCardFieldEdits",
+      "path": "./workspace/inspector/cardFieldEdits.js",
+      "enabled": true,
+      "$note": "The inspector's edits, each through Studio's own edit functions so history, the draft, the"
+    },
+    {
+      "id": "workspaceCardMenu",
+      "path": "./workspace/inspector/cardMenu.js",
+      "enabled": true,
+      "$note": "The card's ⋮ menu: Studio's own card actions (CardMenuActions) in the mockup's menu shape,"
+    },
+    {
+      "id": "workspaceCardViewModel",
+      "path": "./workspace/inspector/cardViewModel.js",
+      "enabled": true,
+      "$note": "The adapter: the selected Studio card as the shapes the mockup's inspector draws. It reads"
+    },
+    {
+      "id": "workspaceDHeader",
+      "path": "./workspace/inspector/dHeader.js",
+      "enabled": true,
+      "$note": "The D header: the card's name, class and type on the left, the view menu, the lock and ⋮ on"
+    },
+    {
+      "id": "workspaceDViews",
+      "path": "./workspace/inspector/dViews.js",
+      "enabled": true,
+      "$note": "The D header's views. Properties shows the card sections; every other view moves the Studio"
+    },
+    {
+      "id": "workspaceInspectorInstall",
+      "path": "./workspace/inspector/inspectorInstall.js",
+      "enabled": true,
+      "$note": "Puts the inspector in the dock: when the panels draw the D pane and the card sections, this",
+      "wiredByBoot": true
+    },
+    {
+      "id": "workspaceInspectorRedraw",
+      "path": "./workspace/inspector/inspectorRedraw.js",
+      "enabled": true,
+      "$note": "Asks for the dock to be drawn again after the inspector's card or state changed; many asks in"
+    },
+    {
+      "id": "workspaceInspectorState",
+      "path": "./workspace/inspector/inspectorState.js",
+      "enabled": true,
+      "$note": "What the inspector remembers: the view it shows, the lock, the Card basics fields shown and"
+    },
+    {
+      "id": "workspaceInspectorUi",
+      "path": "./workspace/inspector/inspectorUi.js",
+      "enabled": true,
+      "$note": "The small parts the inspector's header and sections share: a value dropdown, a ⋮ button,"
+    },
+    {
+      "id": "workspaceSectionChrome",
+      "path": "./workspace/inspector/sectionChrome.js",
+      "enabled": true,
+      "$note": "The chrome of a card section's label: its name, the free space, Undo and Apply while the card"
+    },
+    {
+      "id": "workspaceTextSection",
+      "path": "./workspace/inspector/textSection.js",
+      "enabled": true,
+      "$note": "Card text (E5): the words the card face prints. Auto writes them from the effects; Custom keeps"
+    },
+    {
       "id": "workspaceBoot",
       "path": "./workspace/workspaceBoot.js",
       "enabled": true,
