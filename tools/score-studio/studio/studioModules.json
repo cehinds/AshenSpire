@@ -200,6 +200,12 @@
       "$note": "Builds the dock's pane registry from the features that can be panes. No DOM, no listeners."
     },
     {
+      "id": "featureRegistry",
+      "path": "./features/featureRegistry.js",
+      "enabled": true,
+      "$note": "The features that are on, from features.json with the module flags and Settings applied. No DOM, no listeners."
+    },
+    {
       "id": "dockLayout",
       "path": "./dock/dockLayout.js",
       "enabled": true,

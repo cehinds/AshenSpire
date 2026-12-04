@@ -1,7 +1,6 @@
 // Keeps the dock and Studio's hidden tab buttons in step: a dock tab presses the Studio button
 // so openTab runs, and a tab Studio opens itself (a menu, a shortcut) moves the dock to it.
 import workspace from './dockWorkspace.json' with { type: 'json' };
-import registry from './dockPanes.json' with { type: 'json' };
 import {
     FirstGroupInZone,
     GroupIdsUnder,
@@ -15,12 +14,6 @@ const SHOWN_ZONES = [
     ZONES.center,
     ...workspace.sideZones,
 ];
-
-function paneForTab(tab)
-{
-    const found = Object.entries(registry.panes).find(([, entry]) => entry.tab === tab);
-    return found?.[0] ?? null;
-}
 
 function tabButton(tab)
 {
@@ -47,17 +40,24 @@ function activeStudioTab()
 
 export class StudioTabSync
 {
-    /** host: { layout, actions, IsBuilt(), Refresh() }. */
+    /** host: { layout, registry, actions, IsBuilt(), Refresh() }. */
     constructor(host)
     {
         this.host = host;
         this.observer = null;
     }
 
+    #paneForTab(tab)
+    {
+        const entries = Object.entries(this.host.registry.panes);
+        const found = entries.find(([, entry]) => entry.tab === tab);
+        return found?.[0] ?? null;
+    }
+
     // The hidden Studio tab button keeps running openTab, so no tab logic is copied here.
     ClickTab(paneId)
     {
-        const tab = registry.panes[paneId]?.tab;
+        const tab = this.host.registry.panes[paneId]?.tab;
         if (tab)
         {
             tabButton(tab)?.click();
@@ -72,9 +72,9 @@ export class StudioTabSync
         const focused = FirstGroupInZone(layout, ZONES.center)?.active;
         const others = shownGroupIds(layout)
             .map((groupId) => layout.nodes[groupId].active)
-            .filter((paneId) => registry.panes[paneId]?.tab && paneId !== focused);
+            .filter((paneId) => this.host.registry.panes[paneId]?.tab && paneId !== focused);
         others.forEach((paneId) => this.ClickTab(paneId));
-        const tab = registry.panes[focused]?.tab;
+        const tab = this.host.registry.panes[focused]?.tab;
         const studioTab = activeStudioTab()?.dataset[DOM.tabDatasetName];
         if (tab && (others.length || tab !== studioTab))
         {
@@ -118,7 +118,7 @@ export class StudioTabSync
         }
         const layout = this.host.layout;
         const tab = activeStudioTab()?.dataset[DOM.tabDatasetName];
-        const paneId = paneForTab(tab);
+        const paneId = this.#paneForTab(tab);
         if (!paneId)
         {
             return;

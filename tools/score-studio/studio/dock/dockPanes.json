@@ -1,5 +1,5 @@
 {
-  "$note": "The dock workspace's pane registry. A pane is its family chain merged base first, then its own entry; mount is the CSS selector of the existing Studio element the pane holds. A document pane's tab names the hidden .studio-tab button that opens it. A pane's role is the name Studio parts use to find it. ownHeader means the Studio content has its own header, so the dock shows only a slim strip. The section family is for sections torn off a pane at runtime; those entries live in the layout, not here.",
+  "$note": "The dock workspace's pane families. A pane's settings are its family chain merged base first, then its feature's entry in studio/features/features.json. ownHeader means the Studio content has its own header, so the dock shows only a slim strip.",
   "families": {
     "pane": {
       "foldable": true,
@@ -28,53 +28,6 @@
       "class": "SectionPane",
       "home": "right",
       "ownHeader": true
-    }
-  },
-  "panes": {
-    "cards": {
-      "family": "document",
-      "titleKey": "dock.panes.cards",
-      "mount": "#tab-cards",
-      "tab": "cards"
-    },
-    "items": {
-      "family": "document",
-      "titleKey": "dock.panes.items",
-      "mount": "#tab-items",
-      "tab": "items"
-    },
-    "effects": {
-      "family": "document",
-      "titleKey": "dock.panes.effects",
-      "mount": "#tab-effects",
-      "tab": "effects"
-    },
-    "sandbox": {
-      "family": "document",
-      "titleKey": "dock.panes.sandbox",
-      "mount": "#tab-sandbox",
-      "tab": "sandbox"
-    },
-    "play": {
-      "family": "document",
-      "titleKey": "dock.panes.play",
-      "mount": "#tab-play",
-      "tab": "play"
-    },
-    "properties": {
-      "family": "inspector",
-      "titleKey": "dock.panes.properties",
-      "mount": "#studio-customization-pane",
-      "home": "right",
-      "role": "customization",
-      "ownHeader": true
-    },
-    "deploy": {
-      "family": "tool",
-      "titleKey": "dock.panes.deploy",
-      "mount": "#studio-deploy-lists-pane",
-      "home": "left",
-      "role": "deployLists"
     }
   }
 }

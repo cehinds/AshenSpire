@@ -1,11 +1,9 @@
 // A small fake Studio page and the helpers that start the dock workspace on it.
+import { REGISTRY } from './dock-registry.mjs';
 import { InitDockWorkspace } from '../../tools/score-studio/studio/dock/dockWorkspace.js';
-import { readFileSync } from 'node:fs';
 
 const DOCK_DIR = '../../tools/score-studio/studio/dock/';
-export const REGISTRY = JSON.parse(
-  readFileSync(new URL(`${DOCK_DIR}dockPanes.json`, import.meta.url), 'utf8'),
-);
+export { REGISTRY };
 export const echo = (key) => key;
 
 export const NARROW_QUERY = '(max-width: 900px)';

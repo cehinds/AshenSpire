@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { REGISTRY } from './helpers/dock-registry.mjs';
 import { ResolvePane } from '../tools/score-studio/studio/dock/dockConfig.js';
 import { DockLayout } from '../tools/score-studio/studio/dock/dockLayout.js';
 import {
@@ -27,7 +28,6 @@ const DOCK_DIR = '../tools/score-studio/studio/dock/';
 const readDockJson = (name) => JSON.parse(
   readFileSync(new URL(`${DOCK_DIR}${name}`, import.meta.url), 'utf8'),
 );
-const REGISTRY = readDockJson('dockPanes.json');
 const LAYOUTS = readDockJson('dockLayouts.json');
 const WORKSPACE = readDockJson('dockWorkspace.json');
 const echo = (key) => key;

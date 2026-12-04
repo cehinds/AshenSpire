@@ -1,7 +1,6 @@
 // Builds the dock workspace's parts: a pane for each registry entry (taking over the Studio
 // panels the registry names), and the renderer with its actions, drag, menus and Window list.
 import workspace from './dockWorkspace.json' with { type: 'json' };
-import registry from './dockPanes.json' with { type: 'json' };
 import { ResolvePane } from './dockConfig.js';
 import { DockActions } from './dockActions.js';
 import { DockDragController } from './dockDrag.js';
@@ -34,7 +33,7 @@ function mountExisting(pane, selector, mounts)
 }
 
 /** Panes for every registry entry; `getActions()` is read when a title bar button is pressed. */
-export function CreatePanes({ text, getActions })
+export function CreatePanes({ registry, text, getActions })
 {
     const panes = new Map();
     const mounts = [];
@@ -120,7 +119,7 @@ export function CreateParts(context)
     let renderer = null;
     const actions = new DockActions({
         layout: context.layout,
-        registry,
+        registry: context.registry,
         panes: context.panes,
         flyout: context.flyout,
         Renderer: () => renderer,

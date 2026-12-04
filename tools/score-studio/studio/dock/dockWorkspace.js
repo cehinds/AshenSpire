@@ -3,7 +3,9 @@
 // and keeps the hidden Studio tab buttons and the dock's active tabs in step. Crossing the
 // narrow breakpoint tears the dock down to the old layout and back.
 import workspace from './dockWorkspace.json' with { type: 'json' };
-import registry from './dockPanes.json' with { type: 'json' };
+import paneFamilies from './dockPanes.json' with { type: 'json' };
+import { BuildDockRegistry } from './dockRegistry.js';
+import { ResolvedFeatures } from '../features/featureRegistry.js';
 import layoutsConfig from './dockLayouts.json' with { type: 'json' };
 import { DockLayout } from './dockLayout.js';
 import { DockLayoutBook } from './dockLayoutBook.js';
@@ -84,6 +86,7 @@ class DockWorkspace
         this.actions = null;
         this.tabs = null;
         this.windowList = null;
+        this.registry = null;
         this.book = null;
         this.layoutManager = null;
         this.layoutsList = null;
@@ -99,7 +102,9 @@ class DockWorkspace
             return;
         }
         document.body.classList.add(DOM.bodyClass);
+        this.registry = BuildDockRegistry(paneFamilies.families, ResolvedFeatures());
         const created = CreatePanes({
+            registry: this.registry,
             text: this.text,
             getActions: () => this.actions,
         });
@@ -107,7 +112,7 @@ class DockWorkspace
         this.mounts = created.mounts;
         this.book = new DockLayoutBook({
             storage: this.storage,
-            registry,
+            registry: this.registry,
             layoutsConfig,
         });
         this.layout = this.#loadLayout();
@@ -159,7 +164,7 @@ class DockWorkspace
     /** The pane id that has this role, or null. */
     PaneIdForRole(role)
     {
-        const found = Object.entries(registry.panes).find(([, entry]) => entry.role === role);
+        const found = Object.entries(this.registry.panes).find(([, entry]) => entry.role === role);
         return found?.[0] ?? null;
     }
 
@@ -182,6 +187,7 @@ class DockWorkspace
     #createParts()
     {
         const parts = CreateParts({
+            registry: this.registry,
             layout: this.layout,
             panes: this.panes,
             text: this.text,
@@ -197,6 +203,7 @@ class DockWorkspace
         this.unbinders = [...parts.unbinders, this.#redrawFloatsOnResize()];
         this.tabs = new StudioTabSync({
             layout: this.layout,
+            registry: this.registry,
             actions: this.actions,
             IsBuilt: () => this.isBuilt,
             Refresh: () => this.#refresh(),
@@ -260,10 +267,10 @@ class DockWorkspace
         const stored = readStoredLayout(this.storage);
         if (stored)
         {
-            return DockLayout.FromJSON(stored, registry);
+            return DockLayout.FromJSON(stored, this.registry);
         }
         return this.book.Load(this.book.CurrentName)
-            ?? DockLayout.FromConfig(layoutsConfig, workspace.defaultLayout, registry);
+            ?? DockLayout.FromConfig(layoutsConfig, workspace.defaultLayout, this.registry);
     }
 
     #save()
