@@ -1690,6 +1690,12 @@
       "$note": "Workspace kit: the mockup modal and form modal."
     },
     {
+      "id": "workspacePanelsHooks",
+      "path": "./workspace/panels/panelsHooks.js",
+      "enabled": true,
+      "$note": "The panels renderer's named hooks; drag, floats, splitters and sections register on them."
+    },
+    {
       "id": "workspacePanelsLayoutsModel",
       "path": "./workspace/panels/panelsLayoutsModel.js",
       "enabled": true,
