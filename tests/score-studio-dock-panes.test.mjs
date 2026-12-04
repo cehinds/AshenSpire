@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { withKitDom } from './helpers/dom.mjs';
 import { ResolvePane } from '../tools/score-studio/studio/dock/dockConfig.js';
+import { DockLayout } from '../tools/score-studio/studio/dock/dockLayout.js';
+import { DockRenderer } from '../tools/score-studio/studio/dock/dockRenderer.js';
 import {
   CreatePane,
   DocumentPane,
@@ -97,5 +99,135 @@ test('Mount moves a node into the body once, and activation calls the hooks', ()
     pane.SetShown(true);
     pane.SetShown(true);
     assert.deepEqual(hooks, ['activate', 'show']);
+  });
+});
+
+const LAYOUTS = JSON.parse(
+  readFileSync(new URL(`${DOCK_DIR}dockLayouts.json`, import.meta.url), 'utf8'),
+);
+
+function buildWorkspace(dom, layoutName = 'Default')
+{
+  const layout = DockLayout.FromConfig(LAYOUTS, layoutName, REGISTRY);
+  const panes = new Map();
+  const mounted = {};
+  for (const paneId of Object.keys(REGISTRY.panes))
+  {
+    const pane = CreatePane(resolve(paneId), { text: echo });
+    const node = dom.document.createElement('section');
+    node.id = `mount-${paneId}`;
+    pane.Mount(node);
+    panes.set(paneId, pane);
+    mounted[paneId] = node;
+  }
+  const activated = [];
+  const renderer = new DockRenderer({
+    layout,
+    panes,
+    text: echo,
+    handlers: { onActivatePane: (id) => activated.push(id) },
+  });
+  dom.document.body.append(renderer.Root);
+  renderer.Render();
+  return { layout, panes, mounted, renderer, activated };
+}
+
+const zoneOf = (renderer, zone) => renderer.Root.querySelector(`[data-zone="${zone}"]`);
+
+test('the renderer draws the zones, a tab strip for the centre and the active body', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { renderer, panes } = buildWorkspace(dom);
+    const center = zoneOf(renderer, 'center');
+    const tabs = center.querySelectorAll('.dock-tab').map((tab) => tab.getAttribute('data-pane'));
+    assert.deepEqual(tabs, ['cards', 'items', 'effects', 'sandbox', 'play']);
+    assert.equal(panes.get('cards').Element.classList.contains('is-active'), true);
+    assert.equal(panes.get('items').Element.classList.contains('is-active'), false);
+    const strip = center.querySelector('.dock-tabs');
+    assert.equal(strip.classList.contains('dock-hidden'), false);
+    assert.equal(zoneOf(renderer, 'right').classList.contains('dock-hidden'), false);
+    assert.equal(zoneOf(renderer, 'bottom').classList.contains('dock-hidden'), true);
+    assert.equal(zoneOf(renderer, 'bottom').classList.contains('is-autohide'), true);
+  });
+});
+
+test('a single tool pane shows its title bar and no tab strip', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { renderer } = buildWorkspace(dom);
+    const left = zoneOf(renderer, 'left');
+    assert.equal(left.querySelector('.dock-tabs').classList.contains('dock-hidden'), true);
+    assert.ok(left.querySelector('.dock-pane-head'));
+  });
+});
+
+test('two renders leave every mounted node and pane element where it is', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { renderer, mounted, panes } = buildWorkspace(dom);
+    const parents = Object.fromEntries(
+      Object.entries(mounted).map(([id, node]) => [id, node.parentNode]),
+    );
+    const paneParents = [...panes.values()].map((pane) => pane.Element.parentNode);
+    renderer.Render();
+    renderer.Render();
+    for (const [id, node] of Object.entries(mounted))
+    {
+      assert.equal(node.parentNode, parents[id]);
+      assert.equal(node.parentNode, panes.get(id).Body);
+    }
+    assert.deepEqual([...panes.values()].map((pane) => pane.Element.parentNode), paneParents);
+  });
+});
+
+test('a move re-renders into a split with splitters, keeping the same pane element', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { layout, renderer, panes } = buildWorkspace(dom);
+    const element = panes.get('items').Element;
+    layout.Move('items', { kind: 'split', node: 'T1', side: 'right' });
+    renderer.Render();
+    const center = zoneOf(renderer, 'center');
+    const split = center.querySelector('.dock-split');
+    assert.ok(split);
+    assert.equal(split.querySelectorAll('.dock-splitter').length, 1);
+    assert.equal(panes.get('items').Element, element);
+    assert.equal(split.contains(element), true);
+  });
+});
+
+test('a hidden pane is parked in the page, and an auto hide zone gets an edge strip', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { layout, renderer, panes } = buildWorkspace(dom);
+    layout.Hide('deploy');
+    renderer.Render();
+    assert.equal(panes.get('deploy').Element.parentNode, renderer.parking);
+    layout.Show('deploy');
+    layout.SetAutoHide('left', true);
+    renderer.Render();
+    const edge = renderer.Root.querySelector('.dock-edge-left');
+    assert.equal(edge.classList.contains('dock-hidden'), false);
+    assert.deepEqual(
+      edge.querySelectorAll('.dock-edge-tab').map((tab) => tab.getAttribute('data-pane')),
+      ['deploy'],
+    );
+    assert.equal(zoneOf(renderer, 'left').classList.contains('is-autohide'), true);
+    assert.ok(panes.get('deploy').Element.isConnected, 'the pane stays in the page');
+  });
+});
+
+test('clicking a tab reports the pane to activate', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { renderer, activated } = buildWorkspace(dom);
+    renderer.Root.querySelector('.dock-tab[data-pane="items"]').click();
+    assert.deepEqual(activated, ['items']);
   });
 });

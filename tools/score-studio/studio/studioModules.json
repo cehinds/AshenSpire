@@ -98,6 +98,12 @@
       "$note": "The dock workspace's panes: StudioPane with its title bar, DocumentPane, ToolPane and InspectorPane, and CreatePane. Builds elements, no listeners beyond its own buttons."
     },
     {
+      "id": "dockRenderer",
+      "path": "./dock/dockRenderer.js",
+      "enabled": true,
+      "$note": "Draws a dock layout: zones, tab groups, splits, splitters and edge strips, reconciling elements so mounted nodes stay put. Listeners only on its own splitters, tabs and edge tabs."
+    },
+    {
       "id": "dockLayout",
       "path": "./dock/dockLayout.js",
       "enabled": true,
