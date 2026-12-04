@@ -8,6 +8,10 @@ import {
     ViewsFor,
 } from './galleryToolbarModel.js';
 import { ShowsAll } from './galleryContentKinds.js';
+import {
+    GalleriesToRedraw,
+    GalleriesToReset,
+} from './galleryAllSync.js';
 import { RenderSections } from './gallerySections.js';
 import { ListsContentOf, RenderLists, ShowsLists } from './listsGallery.js';
 import { RenderCardsGrid } from './cardGallery.js';
@@ -27,11 +31,29 @@ export function legacyCount(galleryKey)
     return Number(badge?.textContent) || 0;
 }
 
+const galleryRedraw = {
+    [GalleryKind.Cards]: RenderCardsGrid,
+    [GalleryKind.Items]: RenderItemsGrid,
+};
+
+function allScope(galleryKey)
+{
+    return {
+        showsAll: ShowsAll(galleryKey),
+        ownGallery: ResetGalleryOf(ListsContentOf(galleryKey), galleryKey),
+    };
+}
+
+function redrawGalleries(galleryKeys)
+{
+    galleryKeys.forEach(key => galleryRedraw[key]());
+}
+
 export function rerenderContent(galleryKey)
 {
     if (ShowsAll(galleryKey))
     {
-        RenderCardsGrid();
+        redrawGalleries(GalleriesToRedraw(allScope(galleryKey)));
         RenderSections(galleryKey);
         return;
     }
@@ -51,11 +73,6 @@ export function rerenderContent(galleryKey)
 function clickLegacy(galleryKey)
 {
     document.getElementById(galleries[galleryKey].filtersButtonId)?.click();
-}
-
-function filterResetKind(galleryKey)
-{
-    return ResetGalleryOf(ListsContentOf(galleryKey), galleryKey);
 }
 
 export function filterModel(galleryKey, toolbar)
@@ -97,7 +114,7 @@ export function filterModel(galleryKey, toolbar)
                 fresh.sort = toolbarConfig.defaultSort;
                 fresh.kinds.clear();
             });
-            ResetGalleryFilters(filterResetKind(galleryKey));
+            GalleriesToReset(allScope(galleryKey)).forEach(ResetGalleryFilters);
             toolbar.afterChange();
         },
         badgeCount: () => ToolbarFilterCount(view()) + legacyCount(galleryKey),
