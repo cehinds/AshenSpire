@@ -40,6 +40,14 @@ function startTool(tool)
     StartActions[tool.start]?.();
 }
 
+/** The pane id of the tool whose hidden Studio tab button this is, or null. */
+export function ToolPaneOfTabButton(button)
+{
+    const tab = button?.dataset?.tab;
+    const tool = toolPanes.list.find((candidate) => candidate.tab && candidate.tab === tab);
+    return tool?.id ?? null;
+}
+
 /** Fills a tool pane's body with its Studio element and starts it. */
 export function DrawToolPane(body, id)
 {

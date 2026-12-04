@@ -12,9 +12,14 @@
     "custom": ".custom",
     "studioTab": ".studio-tab[data-tab=\"{tab}\"]",
     "tabToken": "{tab}",
+    "tabButton": ".studio-tab[data-tab]",
     "dialog": "dialog",
     "toastStack": ".toast-stack",
     "toastText": ":scope > span:first-child"
+  },
+  "events": {
+    "$note": "Document events the hosted panes listen to.",
+    "click": "click"
   },
   "hostedStyle": {
     "$note": "What a hosted Studio tab panel is given so it shows in a pane body: the old dock's own rule for a shown tab panel.",
