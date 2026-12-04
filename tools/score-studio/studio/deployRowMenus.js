@@ -9,7 +9,15 @@ import {
     RenderMenuSeparator,
 } from './kit/vsMenuParts.js';
 import { CloseDeployPopover } from './deployPopover.js';
+import { Render } from '../dialogKit.js';
 
+const {
+    attributes: Attribute,
+    classes: Classes,
+    events: Events,
+    tags: Tags,
+    types: Types,
+} = paneConfig;
 const RowWords = Words.pane.row;
 const ActionWords = Words.pane.actions;
 
@@ -22,15 +30,49 @@ function pickAndClose(run)
     };
 }
 
-/** The deploy modes, the current one marked; the hover tip says what each does. */
+function matchesQuery(mode, query)
+{
+    return !query
+        || mode.label.toLowerCase().includes(query)
+        || mode.tip.toLowerCase().includes(query);
+}
+
+function renderModeSearch(onQuery)
+{
+    const input = Render({
+        tag: Tags.input,
+        type: Types.text,
+        className: Classes.modeSearch,
+        placeholder: DeployText(RowWords.modeSearch),
+    });
+    input.setAttribute(Attribute.ariaLabel, DeployText(RowWords.modeSearch));
+    input.addEventListener(Events.input, () => onQuery(input.value.trim().toLowerCase()));
+    return input;
+}
+
+/** The deploy modes, searchable, the current one ticked; the hover tip says what each does. */
 export function BuildModeMenu(context, onPick)
 {
-    return context.modes.map(mode => RenderMenuItem({
-        label: mode.label,
-        title: mode.tip,
-        selected: mode.value === context.deployMode,
-        onPick: pickAndClose(() => onPick(mode.value)),
+    const items = context.modes.map(mode => ({
+        mode,
+        node: RenderMenuItem({
+            label: mode.label,
+            hint: mode.value === context.deployMode
+                ? DeployText(RowWords.selectedMark)
+                : '',
+            title: mode.tip,
+            selected: mode.value === context.deployMode,
+            onPick: pickAndClose(() => onPick(mode.value)),
+        }),
     }));
+    const filter = (query) => items.forEach(({ mode, node }) =>
+    {
+        node.hidden = !matchesQuery(mode, query);
+    });
+    return [
+        renderModeSearch(filter),
+        ...items.map(({ node }) => node),
+    ];
 }
 
 function actionItem(words, run)

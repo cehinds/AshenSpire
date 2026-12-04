@@ -180,7 +180,7 @@ body.studio-body .deploy-pane .list-line
 body.studio-body .deploy-pane .list-line input[type="checkbox"]
 {
     flex: none;
-    margin: 0;
+    margin: 3px 3px 3px 4px;
     accent-color: var(--accent);
 }
 body.studio-body .deploy-pane .list-line .nm
@@ -230,12 +230,9 @@ body.studio-body .deploy-pane .list-line .ctl.mode
     height: 24px;
     padding: 0 6px;
     overflow: hidden;
-    color: var(--muted);
     font-size: 12px;
-}
-body.studio-body .deploy-pane .list-line .ctl.mode:hover
-{
-    color: var(--fg);
+    text-overflow: clip;
+    white-space: nowrap;
 }
 body.studio-body .deploy-pane mark
 {
@@ -330,6 +327,7 @@ body.studio-body .deploy-pane .f-footer
 }
 body.studio-body .deploy-pane .h-summary
 {
+    padding: 0 12px 8px;
     color: var(--muted);
     font-size: 12px;
 }
@@ -343,6 +341,15 @@ body.studio-body .vs-menu.is-popover
 body.studio-body .vs-menu.is-popover .vs-menu-item
 {
     white-space: nowrap;
+}
+body.studio-body .vs-menu.is-popover .vs-menu-item[hidden]
+{
+    display: none;
+}
+body.studio-body .vs-menu.is-popover input.ctl
+{
+    width: 100%;
+    margin-bottom: 4px;
 }
 /* The Promote dialog's rows (studio/deployPromoteDialog.js). */
 body.studio-body .promote-row
