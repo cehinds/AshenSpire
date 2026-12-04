@@ -60,7 +60,8 @@ test('MarkHideWhenDock marks the element just built for a flagged entry, and no 
 test('the stylesheet hides marked entries only while the dock is on', () =>
 {
   const attribute = table.hideWhenDockAttribute;
-  const rule = new RegExp(`body\\.dock-workspace-on \\[${attribute}\\]\\s*\\{[^}]*display:\\s*none`);
+  const selector = `body\.dock-workspace-on \[${attribute}\]`;
+  const rule = new RegExp(`${selector}\s*\{[^}]*display:\s*none`);
   assert.match(css, rule);
   assert.doesNotMatch(css.replace(rule, ''), new RegExp(`\\[${attribute}\\]`));
 });
