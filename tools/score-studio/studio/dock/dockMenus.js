@@ -154,12 +154,23 @@ export function CreateWindowPanesList({ host, text })
     const heading = document.createElement(WINDOW_MENU.headingTag);
     heading.className = WINDOW_MENU.headingClass;
     heading.textContent = text(WINDOW_MENU.headingText);
-    const paneIds = [...host.panes.keys()].filter((paneId) => !host.layout.sectionPanes[paneId]);
-    const items = paneIds.map((paneId) => windowItem(paneId, host));
-    mount.replaceChildren(document.createElement(WINDOW_MENU.separatorTag), heading, ...items);
-    mount.hidden = false;
+    let items = [];
+    const wantedIds = () => [...host.panes.keys()].filter((id) => !host.layout.sectionPanes[id]);
+    // The panes in the list change when features come and go; the list is made again then.
+    const build = () =>
+    {
+        items = wantedIds().map((paneId) => windowItem(paneId, host));
+        mount.replaceChildren(document.createElement(WINDOW_MENU.separatorTag), heading, ...items);
+        mount.hidden = false;
+    };
+    const listedIds = () => items.map((item) => item.getAttribute(WINDOW_MENU.paneIdAttribute));
+    build();
     const refresh = () =>
     {
+        if (listedIds().join() !== wantedIds().join())
+        {
+            build();
+        }
         for (const item of items)
         {
             const isShown = !host.layout.IsHidden(item.getAttribute(WINDOW_MENU.paneIdAttribute));

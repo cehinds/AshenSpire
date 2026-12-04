@@ -93,6 +93,21 @@ export class SectionTearer
         return true;
     }
 
+    /** Puts back every torn-off section whose pane the layout no longer has. */
+    Reconcile()
+    {
+        const lost = this.host.mounts.filter((mount) => mount.paneId
+            && mount.paneId.startsWith(SECTION_PANES.idPrefix)
+            && !Object.hasOwn(this.host.layout.sectionPanes, mount.paneId));
+        for (const { node, placeholder, paneId } of lost)
+        {
+            placeholder.replaceWith(node);
+            this.host.mounts.splice(this.host.mounts.findIndex((mount) => mount.node === node), 1);
+            this.host.panes.get(paneId)?.Element.remove();
+            this.host.panes.delete(paneId);
+        }
+    }
+
     #paneIdOf(section)
     {
         const mount = this.host.mounts.find((entry) => entry.node === section && entry.paneId);

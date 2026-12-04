@@ -104,7 +104,10 @@ import {
 } from './dock/dockWorkspace.js';
 import { CurrentViews } from './features/featureViews.js';
 import { StudioText } from '../studioText.js';
-import { ResolvedFeatures } from './features/featureRegistry.js';
+import {
+    OnFeaturesChanged,
+    ResolvedFeatures,
+} from './features/featureRegistry.js';
 import { StudioSaveFileNames } from '../studioSaveFiles.js';
 import { TestDeckInSandbox } from './cardFeatureEdits.js';
 import { RenderCardWithLayers } from './cardFace.js';
@@ -450,6 +453,7 @@ function initEditorDock()
 {
     OnDockModeChange(() => StudioUi.cardEditorDockUi?.redock());
     OnDockPanesChanged(() => StudioUi.cardEditorDockUi?.syncViews());
+    OnFeaturesChanged(() => StudioUi.cardEditorDockUi?.syncViews());
     StudioUi.cardIconsUi = new CardIconsView();
     StudioUi.cardEditorDockUi = initCardEditorDock({
         state,

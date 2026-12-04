@@ -26,10 +26,35 @@ function mountExisting(pane, selector, mounts)
     placeholder.hidden = true;
     node.replaceWith(placeholder);
     pane.Mount(node);
-    mounts.push({
+    return {
         node,
         placeholder,
+    };
+}
+
+/** One pane for a registry entry, taking over the Studio panel it names; null when it has none. */
+export function MakePane({ registry, paneId, text, actions, mounts })
+{
+    const entry = ResolvePane(registry, paneId);
+    const pane = CreatePane(entry, {
+        text,
+        actions,
     });
+    const mount = mountExisting(pane, entry.mount, mounts);
+    if (mount)
+    {
+        mounts.push({ ...mount, paneId });
+    }
+    return pane;
+}
+
+/** The title bar button handlers of every pane; `getActions()` is read when one is pressed. */
+export function PaneButtonActions(getActions)
+{
+    return {
+        onPin: (paneId) => getActions().TogglePin(paneId),
+        onClose: (paneId) => getActions().Close(paneId),
+    };
 }
 
 /** Panes for every registry entry; `getActions()` is read when a title bar button is pressed. */
@@ -37,19 +62,16 @@ export function CreatePanes({ registry, text, getActions })
 {
     const panes = new Map();
     const mounts = [];
-    const actions = {
-        onPin: (paneId) => getActions().TogglePin(paneId),
-        onClose: (paneId) => getActions().Close(paneId),
-    };
+    const actions = PaneButtonActions(getActions);
     for (const paneId of Object.keys(registry.panes))
     {
-        const entry = ResolvePane(registry, paneId);
-        const pane = CreatePane(entry, {
+        panes.set(paneId, MakePane({
+            registry,
+            paneId,
             text,
             actions,
-        });
-        mountExisting(pane, entry.mount, mounts);
-        panes.set(paneId, pane);
+            mounts,
+        }));
     }
     return {
         panes,

@@ -261,6 +261,9 @@
     "tools/score-studio/studio/dock/dockDropTargets.js": {
       "max": 2
     },
+    "tools/score-studio/studio/dock/dockFeatureSync.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/dock/dockFloatRect.js": {
       "max": 0
     },
@@ -287,6 +290,9 @@
     },
     "tools/score-studio/studio/dock/dockLayoutMenu.js": {
       "max": 5
+    },
+    "tools/score-studio/studio/dock/dockLayoutWiring.js": {
+      "max": 0
     },
     "tools/score-studio/studio/dock/dockMenu.js": {
       "max": 0

@@ -212,6 +212,18 @@
       "$note": "The Properties views the registry gives right now: id, label and element selector. No DOM, no listeners."
     },
     {
+      "id": "dockFeatureSync",
+      "path": "./dock/dockFeatureSync.js",
+      "enabled": true,
+      "$note": "Brings a built dock up to the features that are on: makes and drops panes, repairs the layout. No listeners."
+    },
+    {
+      "id": "dockLayoutWiring",
+      "path": "./dock/dockLayoutWiring.js",
+      "enabled": true,
+      "$note": "Builds the dock's layout manager with Studio's dialogs and toast, and its Layouts list."
+    },
+    {
       "id": "dockLayout",
       "path": "./dock/dockLayout.js",
       "enabled": true,

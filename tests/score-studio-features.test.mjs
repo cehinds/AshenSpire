@@ -189,7 +189,7 @@ test('a feature registered at runtime joins the list, in place when it replaces 
   InitFeatures({});
 });
 
-test('a feature unregistered at runtime leaves the list, built-in or not, until registered again', () =>
+test('a feature unregistered at runtime leaves the list until registered again', () =>
 {
   freshRegistry();
   const before = resolvedIds();

@@ -5,12 +5,14 @@
 import workspace from './dockWorkspace.json' with { type: 'json' };
 import paneFamilies from './dockPanes.json' with { type: 'json' };
 import { BuildDockRegistry } from './dockRegistry.js';
-import { ResolvedFeatures } from '../features/featureRegistry.js';
+import {
+    OnFeaturesChanged,
+    ResolvedFeatures,
+} from '../features/featureRegistry.js';
 import layoutsConfig from './dockLayouts.json' with { type: 'json' };
 import { DockLayout } from './dockLayout.js';
 import { DockLayoutBook } from './dockLayoutBook.js';
-import { DockLayoutManager } from './dockLayoutManager.js';
-import { CreateLayoutsList } from './dockLayoutMenu.js';
+import { CreateLayoutManager } from './dockLayoutWiring.js';
 import {
     BindSectionTearOff,
     SectionTearer,
@@ -20,11 +22,9 @@ import {
     CreatePanes,
     CreateParts,
 } from './dockParts.js';
+import { ApplyFeatures } from './dockFeatureSync.js';
 import { StudioTabSync } from './dockStudioTabs.js';
 import { StudioText } from '../../studioText.js';
-import { ConfirmDeckChange } from '../../deckConfirm.js';
-import { AskName } from '../paneNameDialog.js';
-import { Toast } from '../toast.js';
 
 const DOM = workspace.dom;
 const CHANGE_EVENT = 'change';
@@ -207,7 +207,11 @@ class DockWorkspace
         this.actions = parts.actions;
         this.renderer = parts.renderer;
         this.windowList = parts.windowList;
-        this.unbinders = [...parts.unbinders, this.#redrawFloatsOnResize()];
+        this.unbinders = [
+            ...parts.unbinders,
+            this.#redrawFloatsOnResize(),
+            OnFeaturesChanged(() => ApplyFeatures(this)),
+        ];
         this.tabs = new StudioTabSync({
             layout: this.layout,
             registry: this.registry,
@@ -236,29 +240,33 @@ class DockWorkspace
         this.unbinders.push(BindSectionTearOff(this.actions));
     }
 
-    // Named layouts: applying one adopts it in place, then redraws and opens the centre tab.
+    // Named layouts: applying one adopts it in place, then redraws and opens the shown tabs.
     #createLayoutManager()
     {
-        this.layoutManager = new DockLayoutManager({
+        const made = CreateLayoutManager({
             book: this.book,
             getLayout: () => this.layout,
             text: this.text,
-            dialogs: {
-                askName: (texts, initial) => AskName(document, texts, initial),
-                confirm: (texts) => ConfirmDeckChange(document, texts),
-            },
-            notify: (message) => Toast(message),
             onApplied: () =>
             {
                 this.#refresh();
                 this.tabs.SyncShown();
             },
         });
-        this.layoutManager.Start();
-        this.layoutsList = CreateLayoutsList({
-            manager: this.layoutManager,
-            text: this.text,
-        });
+        this.layoutManager = made.manager;
+        this.layoutsList = made.list;
+    }
+
+    /** Redraws, saves and updates the menus; the feature sync calls it. */
+    Refresh()
+    {
+        this.#refresh();
+    }
+
+    /** Tells the adapters to place their content again; the feature sync calls it. */
+    AnnounceMode()
+    {
+        notifyMode(true);
     }
 
     // Floats are drawn on screen when the window shrinks; their saved rect is left alone.
