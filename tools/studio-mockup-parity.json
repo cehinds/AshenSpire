@@ -24,7 +24,8 @@
     "defaultPath": "tools/score-studio/index.html?layout=Default",
     "readySelector": "[data-workspace-ready]"
   },
-  "maskCss": "#status-pill,#btn-branch .branch-name,#select-all,.toast-stack{visibility:hidden!important}*{color:transparent!important;text-shadow:none!important;caret-color:transparent!important;animation:none!important;transition:none!important}::placeholder{color:transparent!important}.art.face,img{visibility:hidden!important}",
+  "$note_maskCss": "Hidden in both pages before the pixel diff: data-driven parts (pill, branch, select-all, toasts) and owner-requested additions the mockup lacks (the Output edge tab).",
+  "maskCss": "#status-pill,#btn-branch .branch-name,#select-all,.toast-stack,.tab-group:has(> .edge-tab[data-tab=OUT]){visibility:hidden!important}*{color:transparent!important;text-shadow:none!important;caret-color:transparent!important;animation:none!important;transition:none!important}::placeholder{color:transparent!important}.art.face,img{visibility:hidden!important}",
   "diffColours": { "differing": [255, 0, 0, 255], "matching": [255, 255, 255, 255], "matchingScale": 0.25 },
   "areas": {
     "topbar": { "selector": ".topbar" },
