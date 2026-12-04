@@ -45,7 +45,10 @@ import {
     InitTemplatesUi,
     InitToolUis,
 } from './studioUis.js';
-import { isLocalServer } from './studioEnv.js';
+import {
+    isLocalServer,
+    NARROW_LAYOUT_QUERY,
+} from './studioEnv.js';
 import { InitDockWorkspace } from './dock/dockWorkspace.js';
 import {
     ReadWorkingContext,
@@ -237,7 +240,7 @@ async function boot()
     BuildStudioMenubar();
     WireBootModules();
     // The dock workspace (when on) must exist before the tool UIs mount into its panes.
-    InitDockWorkspace();
+    InitDockWorkspace({ narrowQuery: NARROW_LAYOUT_QUERY });
     InitToolUis();
     applyWebMode();
     InitTemplatesUi();

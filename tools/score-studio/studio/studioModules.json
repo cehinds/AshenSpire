@@ -116,6 +116,12 @@
       "$note": "Boots the dock workspace behind ?workspace=dock: panes, the saved layout, tab button sync and DockHostFor and RevealPane. Off, it does nothing."
     },
     {
+      "id": "deployPlacement",
+      "path": "./deployPlacement.js",
+      "enabled": true,
+      "$note": "Where the Deploy & Lists pane lives: the dock workspace's Deploy pane while it is on, else the dock kit. Follows the workspace turning on and off."
+    },
+    {
       "id": "kitVsMenu",
       "path": "./kit/vsMenu.js",
       "enabled": true,

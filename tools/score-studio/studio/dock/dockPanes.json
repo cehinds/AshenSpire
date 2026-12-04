@@ -1,5 +1,5 @@
 {
-  "$note": "The dock workspace's pane registry. A pane is its family chain merged base first, then its own entry; mount is the CSS selector of the existing Studio element the pane holds. A document pane's tab names the hidden .studio-tab button that opens it.",
+  "$note": "The dock workspace's pane registry. A pane is its family chain merged base first, then its own entry; mount is the CSS selector of the existing Studio element the pane holds. A document pane's tab names the hidden .studio-tab button that opens it. A pane's role is the name Studio parts use to find it.",
   "families": {
     "pane": {
       "foldable": true,
@@ -10,7 +10,8 @@
     "document": {
       "extends": "pane",
       "class": "DocumentPane",
-      "home": "center"
+      "home": "center",
+      "autoHide": false
     },
     "tool": {
       "extends": "pane",
@@ -58,13 +59,15 @@
       "family": "inspector",
       "titleKey": "dock.panes.properties",
       "mount": "#studio-customization-pane",
-      "home": "right"
+      "home": "right",
+      "role": "customization"
     },
     "deploy": {
       "family": "tool",
       "titleKey": "dock.panes.deploy",
       "mount": "#studio-deploy-lists-pane",
-      "home": "left"
+      "home": "left",
+      "role": "deployLists"
     }
   }
 }

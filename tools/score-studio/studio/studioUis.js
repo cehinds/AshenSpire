@@ -94,7 +94,12 @@ import { DeckFileUi } from '../deckFileUi.js';
 import { ImportExportUi } from '../importExportUi.js';
 import { PublishUi } from './publishUi.js';
 import { InitDeployPane } from './deployPaneMount.js';
-import { DockHostFor } from './dock/dockWorkspace.js';
+import {
+    DockHostForRole,
+    DockRoles,
+    OnDockModeChange,
+    RevealRole,
+} from './dock/dockWorkspace.js';
 import { StudioSaveFileNames } from '../studioSaveFiles.js';
 import { TestDeckInSandbox } from './cardFeatureEdits.js';
 import { RenderCardWithLayers } from './cardFace.js';
@@ -124,7 +129,6 @@ import { NotifyGallerySelectionChanged } from './gallerySelection.js';
 const ALL_DECKS_ID = 'all';
 const DECKS_VIEW = 'decks';
 const EDITOR_PANEL = 'editor';
-const PROPERTIES_PANE_ID = 'properties';
 const DECK_SELECT_SELECTOR = '#deck-edit-name';
 const OPEN_FILTER_DIALOGS_SELECTOR = '#card-filters-modal[open], #item-filters-modal[open]';
 const GRID_CARDS_SELECTOR = '#cards-grid .card';
@@ -439,13 +443,15 @@ function renderPaneView(view)
 
 function initEditorDock()
 {
+    OnDockModeChange(() => StudioUi.cardEditorDockUi?.redock());
     StudioUi.cardIconsUi = new CardIconsView();
     StudioUi.cardEditorDockUi = initCardEditorDock({
         state,
         selectCard: SelectStudioCard,
         getCardActions: CardMenuActions,
         renderPaneActions: CreatePaneActions(),
-        dockHost: () => DockHostFor(PROPERTIES_PANE_ID),
+        dockHost: () => DockHostForRole(DockRoles.customization),
+        revealInDock: () => RevealRole(DockRoles.customization),
         narrowQuery: NARROW_LAYOUT_QUERY,
         renameCard: () =>
         {

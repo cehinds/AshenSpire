@@ -446,6 +446,13 @@ export class DockablePane
         }
     }
 
+    /** Takes the pane out of the page, for a host that shows it somewhere else. */
+    Detach()
+    {
+        this.#unmount();
+        this.pane.remove();
+    }
+
     /** Brings the pane into view and focuses its first control. */
     Reveal()
     {

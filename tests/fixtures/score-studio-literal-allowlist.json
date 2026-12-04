@@ -223,12 +223,15 @@
       "max": 0
     },
     "tools/score-studio/studio/deployPaneMount.js": {
-      "max": 1
+      "max": 0
     },
     "tools/score-studio/studio/deployPaneRegistry.js": {
       "max": 0
     },
     "tools/score-studio/studio/deployPaneRows.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployPlacement.js": {
       "max": 0
     },
     "tools/score-studio/studio/deployPromoteDialog.js": {
@@ -268,7 +271,7 @@
       "max": 2
     },
     "tools/score-studio/studio/dock/dockWorkspace.js": {
-      "max": 3
+      "max": 4
     },
     "tools/score-studio/studio/dock/studioPane.js": {
       "max": 1
@@ -532,7 +535,7 @@
       "max": 19
     },
     "tools/score-studio/studio/studioUis.js": {
-      "max": 20
+      "max": 19
     },
     "tools/score-studio/studio/tagWeightEdit.js": {
       "max": 0

@@ -79,7 +79,6 @@
     "width": 420,
     "height": 320
   },
-  "minWidthPx": 901,
   "dom": {
     "$note": "Page names the dock workspace builds or reads: the host, tab buttons, tags, classes and attributes (dockWorkspace.css styles the classes).",
     "bodyClass": "dock-workspace-on",
@@ -184,5 +183,10 @@
     }
   },
   "sizeUnit": "px",
-  "defaultLayout": "Default"
+  "defaultLayout": "Default",
+  "roles": {
+    "$note": "Roles an adapter asks for instead of a pane id; dockPanes.json gives each pane its role.",
+    "customization": "customization",
+    "deployLists": "deployLists"
+  }
 }
