@@ -12,6 +12,12 @@ import {
   ValidateConfig,
 } from '../tools/studio-mockup-parity/config.mjs';
 import { CheckAreas, ParseArgs } from '../tools/studio-mockup-parity/args.mjs';
+import {
+  DiffOptions,
+  DiffRgba,
+  IsBreach,
+  PercentDiffering,
+} from '../tools/studio-mockup-parity/pixelDiff.mjs';
 
 const MIN_SELECTORS = 60;
 const TEXT = LoadConfig().text;
@@ -97,6 +103,57 @@ test('an unknown flag and a flag without a value are rejected', () =>
   assert.throws(() => ParseArgs(['--nope'], TEXT), /Unknown option: --nope/);
   assert.throws(() => ParseArgs(['--studio'], TEXT), /--studio needs a value/);
   assert.throws(() => ParseArgs(['--studio', '--self'], TEXT), /--studio needs a value/);
+});
+
+const SYNTHETIC_PIXELS = 4;
+const OPAQUE = 255;
+
+function solidBuffer(red, green, blue)
+{
+  const buffer = new Uint8ClampedArray(SYNTHETIC_PIXELS * 4);
+  for (let pixel = 0; pixel < SYNTHETIC_PIXELS; pixel += 1)
+  {
+    buffer.set([red, green, blue, OPAQUE], pixel * 4);
+  }
+  return buffer;
+}
+
+test('identical buffers report zero differing pixels', () =>
+{
+  const options = DiffOptions(LoadConfig());
+  const result = DiffRgba(solidBuffer(10, 20, 30), solidBuffer(10, 20, 30), options);
+  assert.equal(result.differing, 0);
+  assert.equal(result.total, SYNTHETIC_PIXELS);
+});
+
+test('a channel gap at the threshold is equal and one above it differs', () =>
+{
+  const options = DiffOptions(LoadConfig());
+  const base = solidBuffer(100, 100, 100);
+  const atThreshold = solidBuffer(100 + options.threshold, 100, 100);
+  const aboveThreshold = solidBuffer(100, 100, 101 + options.threshold);
+  assert.equal(DiffRgba(base, atThreshold, options).differing, 0);
+  assert.equal(DiffRgba(base, aboveThreshold, options).differing, SYNTHETIC_PIXELS);
+});
+
+test('only the changed pixel is marked in the diff image', () =>
+{
+  const options = DiffOptions(LoadConfig());
+  const base = solidBuffer(50, 50, 50);
+  const changed = solidBuffer(50, 50, 50);
+  changed.set([200, 50, 50, OPAQUE], 4);
+  const result = DiffRgba(base, changed, options);
+  assert.equal(result.differing, 1);
+  assert.deepEqual([...result.diff.slice(4, 8)], options.differing);
+  assert.notDeepEqual([...result.diff.slice(0, 4)], options.differing);
+});
+
+test('percent and breach use a strict budget', () =>
+{
+  assert.equal(PercentDiffering(1, 200), 0.5);
+  assert.equal(PercentDiffering(0, 0), 0);
+  assert.equal(IsBreach(0.5, 0.5), false);
+  assert.equal(IsBreach(0.51, 0.5), true);
 });
 
 test('an unknown area is rejected and known areas pass', () =>

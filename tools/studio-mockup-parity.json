@@ -25,7 +25,7 @@
     "readySelector": "[data-workspace-ready]"
   },
   "maskCss": "*{color:transparent!important;text-shadow:none!important;caret-color:transparent!important;animation:none!important;transition:none!important}::placeholder{color:transparent!important}.art.face,img{visibility:hidden!important}",
-  "diffColours": { "differing": [255, 0, 0, 255], "matching": [255, 255, 255, 255], "matchingAlphaScale": 0.25 },
+  "diffColours": { "differing": [255, 0, 0, 255], "matching": [255, 255, 255, 255], "matchingScale": 0.25 },
   "areas": {
     "topbar": { "selector": ".topbar" },
     "b-row": { "selector": "#b-row" },
