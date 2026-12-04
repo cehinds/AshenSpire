@@ -1690,6 +1690,78 @@
       "$note": "Workspace kit: the mockup modal and form modal."
     },
     {
+      "id": "workspacePanelsLayoutsModel",
+      "path": "./workspace/panels/panelsLayoutsModel.js",
+      "enabled": true,
+      "$note": "Layouts as data: the default arrangement and its presets, the built-in and saved window"
+    },
+    {
+      "id": "workspacePanelsModel",
+      "path": "./workspace/panels/panelsModel.js",
+      "enabled": true,
+      "$note": "The panels model's core: completing the panels, taking a pane out, swapping an id in place and"
+    },
+    {
+      "id": "workspacePanelsModelDocks",
+      "path": "./workspace/panels/panelsModelDocks.js",
+      "enabled": true,
+      "$note": "Per-pane auto hide and whole docks: a pane's pin hides just that pane to the dock's edge and"
+    },
+    {
+      "id": "workspacePanelsModelMove",
+      "path": "./workspace/panels/panelsModelMove.js",
+      "enabled": true,
+      "$note": "Moving a pane to a drop target, and where a pane goes back to. Pure: every function takes the"
+    },
+    {
+      "id": "workspacePanelsModelSplits",
+      "path": "./workspace/panels/panelsModelSplits.js",
+      "enabled": true,
+      "$note": "Side by side in any dock: a split holds panes in the other direction. Pure: every function"
+    },
+    {
+      "id": "workspacePanelsModelWell",
+      "path": "./workspace/panels/panelsModelWell.js",
+      "enabled": true,
+      "$note": "The gallery well as a tree, like VS: a split holds groups or more splits, side by side (row)"
+    },
+    {
+      "id": "workspacePanelsNormalize",
+      "path": "./workspace/panels/panelsNormalize.js",
+      "enabled": true,
+      "$note": "What the mockup does before every paint: tidy splits and packed docks, drop the records of"
+    },
+    {
+      "id": "workspacePanelsQueries",
+      "path": "./workspace/panels/panelsQueries.js",
+      "enabled": true,
+      "$note": "Read-only questions about where panes sit. Pure: every function takes the panels, which are"
+    },
+    {
+      "id": "workspacePanelsShared",
+      "path": "./workspace/panels/panelsShared.js",
+      "enabled": true,
+      "$note": "The constants every panels module reads, from config/panes.json, zoneFit.json and layouts.json,"
+    },
+    {
+      "id": "workspacePanelsSizing",
+      "path": "./workspace/panels/panelsSizing.js",
+      "enabled": true,
+      "$note": "Sizes: the CSS size of each dock, where a dragged dock edge snaps, and how a stack splitter"
+    },
+    {
+      "id": "workspacePanelsStore",
+      "path": "./workspace/panels/panelsStore.js",
+      "enabled": true,
+      "$note": "The one owner of the workspace panels' mutable state. No other module changes it directly."
+    },
+    {
+      "id": "workspacePanelsTitles",
+      "path": "./workspace/panels/panelsTitles.js",
+      "enabled": true,
+      "$note": "What a pane is called: a known pane's title, a packed dock's name, a torn-off section's name,"
+    },
+    {
       "id": "workspaceBoot",
       "path": "./workspace/workspaceBoot.js",
       "enabled": true,
