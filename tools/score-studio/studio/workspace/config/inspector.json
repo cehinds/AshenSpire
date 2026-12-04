@@ -365,6 +365,14 @@
     "copiesMax": 10,
     "valueFields": ["amount", "stacks"],
     "costPools": ["sp", "mp"],
+    "targetRow": {
+      "$note": "An upgraded effect's target row: its id prefix, the edit action it runs and the studio words (under workspaceInspector.studio) for its label, tip and toast.",
+      "idPrefix": "target:",
+      "action": "upgradeTarget",
+      "labelKey": "upgrade.targetLabel",
+      "tipKey": "upgrade.targetTip",
+      "changedKey": "upgrade.targetChanged"
+    },
     "poolSeparator": ", ",
     "none": "-",
     "scoreRowIds": { "cp": "cp", "rank": "rank" },

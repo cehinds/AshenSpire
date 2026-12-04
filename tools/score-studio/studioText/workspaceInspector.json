@@ -257,6 +257,9 @@
       "same": "Same",
       "costTip": "The {pool} once upgraded. Same keeps the base cost ({base}).",
       "valueTip": "{name} once upgraded. Click to change.",
+      "targetLabel": "{name} target",
+      "targetTip": "Who {name} targets once upgraded. Click to change.",
+      "targetChanged": "Upgraded {name}: {value}.",
       "typeNumber": "Type a number…",
       "changed": "Upgraded {name}: {value}."
     },
