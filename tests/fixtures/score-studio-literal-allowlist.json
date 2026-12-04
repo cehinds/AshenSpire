@@ -441,6 +441,9 @@
     "tools/score-studio/studio/galleryRowB.js": {
       "max": 3
     },
+    "tools/score-studio/studio/galleryRowFront.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/gallerySections.js": {
       "max": 3
     },

@@ -571,6 +571,12 @@
       "$note": "The single-row toolbar of the Cards and Items galleries: All, count, undo and redo, search, type, class and Filter, with the batch bar. Wired at boot after the gallery controls exist."
     },
     {
+      "id": "galleryRowFront",
+      "path": "./galleryRowFront.js",
+      "enabled": true,
+      "$note": "Picks which gallery row B follows: the active Studio tab, the last one touched, then the first shown. Pure; no Wire()."
+    },
+    {
       "id": "galleryRowB",
       "path": "./galleryRowB.js",
       "enabled": true,

@@ -1,8 +1,10 @@
 // Row B (the mockup's area B). With the dock on, the quickbar's buttons and the front gallery's
-// toolbar share one full-width row under the topbar; the dock off puts everything back where it was.
+// toolbar share one full-width row under the topbar.
+// The dock off puts everything back where it was.
 import rowConfig from './galleryRowB.json' with { type: 'json' };
 import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
 import { GalleryToolbarRows } from './galleryToolbar.js';
+import { ChooseFrontGallery } from './galleryRowFront.js';
 import {
     IsDockOn,
     OnDockModeChange,
@@ -23,6 +25,7 @@ const moved = {
     rows: [],
     observer: null,
     frontKey: null,
+    lastFocusedKey: null,
     pending: false,
 };
 
@@ -93,11 +96,40 @@ function isShown(element)
     return Boolean(element) && element.getClientRects().length > 0;
 }
 
+function galleryKeys()
+{
+    return Object.keys(rowConfig.frontPanels);
+}
+
+function activeTabKey()
+{
+    const tab = document.querySelector(rowConfig.activeTabSelector);
+    return tab?.dataset[rowConfig.tabDatasetName] ?? null;
+}
+
 function frontGallery()
 {
-    return Object.keys(rowConfig.frontPanels).find(key =>
+    const shownKeys = galleryKeys().filter(key =>
         isShown(document.querySelector(rowConfig.frontPanels[key]))
-    ) ?? null;
+    );
+    return ChooseFrontGallery({
+        keys: galleryKeys(),
+        shownKeys,
+        activeTabKey: activeTabKey(),
+        lastFocusedKey: moved.lastFocusedKey,
+    });
+}
+
+function rememberFocus(event)
+{
+    const key = galleryKeys().find(candidate =>
+        event.target.closest?.(rowConfig.frontPanels[candidate])
+    );
+    if (key && key !== moved.lastFocusedKey)
+    {
+        moved.lastFocusedKey = key;
+        scheduleSync();
+    }
 }
 
 function syncFront()
@@ -140,6 +172,7 @@ function attach()
     moveQuickbar(moved.host);
     GalleryToolbarRows().forEach(spec => moveRow(moved.host, spec));
     document.body.classList.add(rowConfig.bodyClass);
+    rowConfig.focusEvents.forEach(name => document.addEventListener(name, rememberFocus, true));
     moved.observer = new MutationObserver(scheduleSync);
     moved.observer.observe(
         document.querySelector(rowConfig.mainSelector),
@@ -159,6 +192,7 @@ function detach()
         return;
     }
     moved.observer.disconnect();
+    rowConfig.focusEvents.forEach(name => document.removeEventListener(name, rememberFocus, true));
     const quickbar = document.getElementById(rowConfig.quickbarId);
     for (const { button, className } of moved.quickButtons)
     {
