@@ -125,6 +125,132 @@
       "warning": "warning"
     }
   },
+  "output": {
+    "$note": "The Output pane: what the collector keeps from page load (console, uncaught errors, failed requests, toasts), how many lines it holds, which repeats fold into one line with a count, and the levels of the filter chips and the edge-tab badge. Words are in studioText workspaceHosted.output.",
+    "pane": "OUT",
+    "maxLines": 1000,
+    "levels": ["error", "warn", "info", "log", "network", "toast"],
+    "levelIds": {
+      "error": "error",
+      "network": "network",
+      "toast": "toast"
+    },
+    "stackLevels": ["error", "warn"],
+    "$note_stackLevels": "Console levels that keep the stack of the call.",
+    "messageJoin": " ",
+    "defaultMethod": "GET",
+    "badgeLevels": ["error"],
+    "badgeMax": 99,
+    "collapseLevels": ["network"],
+    "$note_collapseLevels": "A repeat of the same level, source and message anywhere in the log adds to one line's count (the card-art 404 flood). Other levels fold only when the line before is identical.",
+    "consoleLevels": {
+      "error": "error",
+      "warn": "warn",
+      "info": "info",
+      "log": "log"
+    },
+    "$note_consoleLevels": "Console method to the level of its line.",
+    "failedStatus": 400,
+    "$note_failedStatus": "A fetch response with this status or above is a failed request.",
+    "resourceTags": ["IMG", "SCRIPT", "LINK"],
+    "stack": {
+      "foldLines": 3,
+      "skipFrames": 3,
+      "indent": "  ",
+      "lineBreak": "\n"
+    },
+    "stamp": {
+      "start": 0,
+      "length": 8
+    },
+    "sources": {
+      "console": "console",
+      "window": "window",
+      "promise": "promise",
+      "fetch": "fetch",
+      "resource": "resource",
+      "toast": "toast"
+    },
+    "events": {
+      "error": "error",
+      "rejection": "unhandledrejection",
+      "copy": "copy",
+      "input": "input"
+    },
+    "classes": {
+      "chip": "chip",
+      "chipOff": "inherited",
+      "line": "line-row result-row",
+      "stack": "term-out",
+      "filter": "ctl",
+      "badge": "badge",
+      "active": "active"
+    },
+    "tags": {
+      "div": "div",
+      "span": "span",
+      "button": "button",
+      "input": "input",
+      "pre": "pre"
+    },
+    "ids": {
+      "list": "output-list"
+    },
+    "badgeStyle": {
+      "margin-left": "6px",
+      "background": "var(--red)",
+      "color": "#fff"
+    },
+    "dataLineId": "outputLine",
+    "dataLineAttribute": "output-line",
+    "clipboardType": "text/plain",
+    "filterStyle": {
+      "flex": "0 1 180px",
+      "min-width": "80px"
+    },
+    "levelClass": {
+      "warn": "warning",
+      "network": "warning"
+    },
+    "$note_levelClass": "The mockup's row colour class for a level (it has error and warning).",
+    "filterInputType": "search",
+    "toggleOnClass": "primary",
+    "copyFlashMs": 1200,
+    "glyphs": {
+      "folded": "▸",
+      "unfolded": "▾",
+      "autoScroll": "⇣"
+    },
+    "clipboard": {
+      "fieldTag": "textarea",
+      "readOnlyAttribute": "readonly",
+      "command": "copy",
+      "fieldStyle": {
+        "position": "fixed",
+        "top": "0",
+        "left": "0",
+        "opacity": "0"
+      }
+    },
+    "rowStyle": {
+      "height": "auto",
+      "min-height": "22px",
+      "align-items": "flex-start",
+      "padding-top": "2px",
+      "padding-bottom": "2px"
+    },
+    "textStyle": {
+      "white-space": "pre-wrap",
+      "overflow-wrap": "anywhere",
+      "text-overflow": "clip",
+      "flex": "1 1 auto",
+      "min-width": "0"
+    },
+    "stackStyle": {
+      "margin": "0 0 0 24px",
+      "padding": "2px 8px"
+    }
+  },
   "git": {
     "$note": "The Git pane (N) shows only the Branches view.",
     "pane": "N",

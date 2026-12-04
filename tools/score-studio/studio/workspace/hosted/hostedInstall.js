@@ -9,6 +9,12 @@ import { DrawHistoryBody } from './historyPane.js';
 import { MoveDialogsToBody } from './hostedDialogs.js';
 import { ReleaseDetached, RunPendingStarts } from './hostElement.js';
 import { DrawPlayBody, DrawPlayTools } from './playPane.js';
+import { InstallOutputBadge } from './outputBadge.js';
+import {
+    DrawOutputBody,
+    DrawOutputTools,
+    InstallOutputPane,
+} from './outputPane.js';
 import { RevealPane } from './revealPane.js';
 import {
     DrawTerminalBody,
@@ -19,18 +25,20 @@ import {
 import { DrawToolPane } from './toolPanes.js';
 import { InstallToastLog } from './toastLog.js';
 
-const { selectors, play, terminal, git, history } = hosted;
+const { selectors, play, terminal, git, history, output } = hosted;
 let installed = false;
 
 const BodyDrawers = new Map([
     [play.pane, DrawPlayBody],
     [terminal.pane, DrawTerminalBody],
+    [output.pane, DrawOutputBody],
     [git.pane, DrawGitBody],
     [history.pane, DrawHistoryBody],
 ]);
 const ToolDrawers = new Map([
     [play.pane, DrawPlayTools],
     [terminal.pane, DrawTerminalTools],
+    [output.pane, DrawOutputTools],
     [git.pane, DrawGitTools],
 ]);
 
@@ -83,6 +91,8 @@ export function InstallHosted()
     MoveDialogsToBody();
     InstallToastLog();
     InstallTerminalListeners();
+    InstallOutputPane();
+    InstallOutputBadge();
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
     OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn);
     OnPanelsHook(PanelsHooks.panelsDrawn, onPanelsDrawn);

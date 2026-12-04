@@ -25,7 +25,7 @@ export function RecordConsoleLine(text)
     {
         lines.splice(0, lines.length - terminal.maxConsoleLines);
     }
-    listeners.forEach((listener) => listener(line));
+    listeners.forEach((listener) => listener(line, text));
 }
 
 /** The console's lines so far, oldest first. */
@@ -41,7 +41,7 @@ export function ClearConsole()
     listeners.forEach((listener) => listener(null));
 }
 
-/** Calls the listener with each new line (null when the console was cleared); returns remover. */
+/** Calls the listener with each new line and its bare text (null when cleared); returns remover. */
 export function OnConsoleLine(listener)
 {
     listeners.add(listener);
