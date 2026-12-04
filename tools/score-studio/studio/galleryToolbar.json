@@ -26,7 +26,7 @@
       "filterCountId": "filter-count",
       "newButtonId": "btn-new-card",
       "gridId": "cards-grid",
-      "content": "cards",
+      "content": "all",
       "kindSelectId": "filter-type",
       "classSelectId": "filter-class"
     },
@@ -56,6 +56,7 @@
     "class",
     "tools",
     "actions",
+    "display",
     "filter",
     "legacy"
   ],
@@ -81,7 +82,15 @@
     "count": "tb-count",
     "tools": "group tb-extra"
   },
+  "allContentId": "all",
   "contentTypes": [
+    {
+      "id": "all",
+      "labelKey": "gallery.toolbar.typeAll",
+      "gallery": "cards",
+      "searchPlaceholderKey": "gallery.toolbar.searchAll",
+      "tileKind": null
+    },
     {
       "id": "cards",
       "labelKey": "gallery.toolbar.typeCards",

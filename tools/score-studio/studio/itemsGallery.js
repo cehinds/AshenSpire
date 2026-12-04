@@ -362,7 +362,8 @@ function itemTile(entry, score)
 }
 
 // The filtered items with their scores, in the chosen sort order.
-function sortedFilteredItems()
+/** The filtered items with their scores, in the order the gallery shows them. */
+export function SortedFilteredItems()
 {
     const sort = document.getElementById(ITEM_FILTER_IDS.sort)?.value || DEFAULT_SORT;
     const filtered = GetFilteredItems().map((entry) => ({
@@ -408,7 +409,7 @@ export function RenderItemsGrid()
     {
         return;
     }
-    const filtered = sortedFilteredItems();
+    const filtered = SortedFilteredItems();
     showItemsCount(filtered.length);
     const galleryView = BeginGalleryRender(
         GalleryKind.Items,

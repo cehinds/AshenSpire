@@ -124,7 +124,7 @@
       "max": 5
     },
     "tools/score-studio/studio/cardGallery.js": {
-      "max": 81
+      "max": 59
     },
     "tools/score-studio/studio/cardIconsCatalog.js": {
       "max": 0
@@ -429,14 +429,23 @@
     "tools/score-studio/studio/galleryClasses.js": {
       "max": 0
     },
+    "tools/score-studio/studio/galleryContentKinds.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/galleryControls.js": {
       "max": 20
     },
     "tools/score-studio/studio/galleryFilterMenu.js": {
       "max": 0
     },
+    "tools/score-studio/studio/gallerySections.js": {
+      "max": 3
+    },
     "tools/score-studio/studio/gallerySelection.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/galleryTile.js": {
+      "max": 1
     },
     "tools/score-studio/studio/galleryToolbar.js": {
       "max": 0
@@ -449,6 +458,9 @@
     },
     "tools/score-studio/studio/galleryView.js": {
       "max": 25
+    },
+    "tools/score-studio/studio/galleryViewMode.js": {
+      "max": 5
     },
     "tools/score-studio/studio/gameContentExport.js": {
       "max": 0
@@ -565,7 +577,7 @@
       "max": 0
     },
     "tools/score-studio/studio/listsGallery.js": {
-      "max": 0
+      "max": 2
     },
     "tools/score-studio/studio/loadingUi.js": {
       "max": 24

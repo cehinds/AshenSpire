@@ -571,6 +571,30 @@
       "$note": "The toolbar's spacer, undo and redo group, shown-count text and tools slot. No Wire(); the toolbar builds them."
     },
     {
+      "id": "galleryContentKinds",
+      "path": "./galleryContentKinds.js",
+      "enabled": true,
+      "$note": "Which tile kinds and tiles a gallery shows for its content choice, All included. No Wire()."
+    },
+    {
+      "id": "gallerySections",
+      "path": "./gallerySections.js",
+      "enabled": true,
+      "$note": "The grouped gallery: Loadouts, Decks, Cards and Equipment sections with New tiles. No Wire(); the toolbar draws it."
+    },
+    {
+      "id": "galleryTile",
+      "path": "./galleryTile.js",
+      "enabled": true,
+      "$note": "The mockup gallery tile: kind chip, name, subtitle and art or preview. No Wire()."
+    },
+    {
+      "id": "galleryViewMode",
+      "path": "./galleryViewMode.js",
+      "enabled": true,
+      "$note": "The toggle between compact tiles and full card faces, kept as a body class. No Wire()."
+    },
+    {
       "id": "menuBuilder",
       "path": "./menuBuilder.js",
       "enabled": true,

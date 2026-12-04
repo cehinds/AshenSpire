@@ -213,3 +213,36 @@ body.studio-body .gal-empty
     padding: 20px 4px;
     color: var(--muted);
 }
+
+/* View toggle: card faces instead of compact tiles. */
+body.studio-body.gal-view-faces .gal-tile.studio-card-tile
+{
+    height: auto;
+    padding: 8px 8px 10px;
+    align-content: start;
+}
+body.studio-body.gal-view-faces .gal-tile.studio-card-tile .gal-art
+{
+    position: relative;
+    inset: auto;
+    aspect-ratio: var(--card-ratio, 2 / 3);
+    background: transparent;
+}
+body.studio-body.gal-view-faces .gal-tile.studio-card-tile .gal-badge
+{
+    display: none;
+}
+body.studio-body.gal-view-faces .gal-sections .cards-grid,
+body.studio-body.gal-view-faces .cards-grid
+{
+    grid-template-columns: repeat(auto-fill, minmax(var(--card-tile-width, 185px), 1fr));
+}
+body.studio-body .gal-sections #cards-grid
+{
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+body.studio-body.gal-view-faces #cards-grid,
+body.studio-body.gal-view-faces .gal-sections #cards-grid
+{
+    grid-template-columns: repeat(auto-fill, minmax(var(--gallery-tile-size, 185px), 1fr));
+}

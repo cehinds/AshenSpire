@@ -118,6 +118,8 @@
   },
   "toolbar": {
     "$note": "studio/galleryToolbar.js and listsGallery.js: the single-row gallery toolbar, its filter menu, the batch bar and the Decks and Loadouts tiles.",
+    "typeAll": "All",
+    "searchAll": "Search the gallery…",
     "typeCards": "Cards",
     "typeItems": "Equipment",
     "typeDecks": "Decks",
@@ -163,6 +165,23 @@
     "classless": "Classless",
     "searchDecks": "Search decks…",
     "searchLoadouts": "Search loadouts…"
+  },
+  "sections": {
+    "$note": "studio/gallerySections.js: the section headings of the grouped gallery and their New tiles.",
+    "loadouts": "Loadouts",
+    "decks": "Decks",
+    "cards": "Cards",
+    "equipment": "Equipment",
+    "newLoadout": "+ New loadout",
+    "newLoadoutTip": "Make an empty loadout. Drag gear onto it.",
+    "newLoadoutName": "New loadout",
+    "newDeck": "+ New deck",
+    "newDeckTip": "Make a deck: blank, from selected cards, or a copy."
+  },
+  "viewMode": {
+    "$note": "studio/galleryViewMode.js: the tip of the toggle between compact tiles and card faces.",
+    "compactTip": "Show compact tiles",
+    "facesTip": "Show full card faces"
   },
   "galleryTile": {
     "$note": "studio/galleryTile.js: the kind chip on a gallery tile and the preview of an empty list.",
