@@ -180,7 +180,8 @@ test('the tool panes and Playtest ask the registry for their element before the 
 {
   ['toolPanes', 'playPane'].forEach((file) =>
   {
-    assert.match(read(), /HostedElementOf([^)]*) ??/);
+    const source = read(`studio/workspace/hosted/${file}.js`);
+    assert.match(source, /HostedElementOf\([^)]*\) \?\?/);
   });
 });
 
