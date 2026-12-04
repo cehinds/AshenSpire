@@ -92,6 +92,7 @@ export function ResolveEntries(config)
       selector: row.selector,
       compare: row.compare ?? preset.compare ?? [],
       styles: ExpandStyles(row.styles ?? preset.styles ?? [], config.styleGroups),
+      dataDriven: row.dataDriven ?? null,
     };
   });
 }
