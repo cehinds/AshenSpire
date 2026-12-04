@@ -16,6 +16,7 @@ import {
     ItemOverrideRows,
     ItemPartRows,
     ItemTraitChoices,
+    ItemTraitRowFor,
     ItemTraitRows,
     PART_ID_PREFIX,
 } from './itemViewModel.js';
@@ -27,11 +28,12 @@ import {
     ToastWithUndo,
     ValueButton,
 } from './inspectorUi.js';
+import { InspectedItem } from './inspectorState.js';
 import { DecorateItemLabel } from './sectionChrome.js';
 import { ItemSectionTitle } from './itemTitles.js';
 import { ToolButton } from './toolButton.js';
 
-const { item, ids, classes, tags, glyphs, selectors } = inspector;
+const { item, ids, classes, tags, glyphs, selectors, attributes } = inspector;
 const ITEM_TEXT = 'workspaceInspector.item';
 const LAYOUT = {
     columns: item.columns,
@@ -135,6 +137,14 @@ function removeButton(row)
     return remove;
 }
 
+// The name cannot change here; its tip says how, and the not-available toast names the trait.
+function traitName(row)
+{
+    const name = LockedButton(row.name, row.nameTip);
+    name.setAttribute(attributes.ariaLabel, row.name);
+    return name;
+}
+
 function traitLine(row)
 {
     const line = El(tags.div, classes.effectRow);
@@ -150,7 +160,7 @@ function traitLine(row)
     points.classList.add(classes.pts);
     line.title = row.tip;
     line.append(
-        LockedButton(row.name, row.tip),
+        traitName(row),
         amount,
         El(tags.span, classes.grow),
         points,
@@ -159,11 +169,16 @@ function traitLine(row)
     return line;
 }
 
-function addTrait(choices, value)
+// A trait the item already has is raised, not added a second time; the toast says which.
+function addTrait(value)
 {
+    const entry = InspectedItem();
+    const existed = Boolean(ItemTraitRowFor(entry, value));
     AddItemTrait(value);
-    const picked = choices.find((choice) => choice.value === value);
-    ToastWithUndo(itemWords('traits.added', { name: picked?.label ?? value }));
+    const row = ItemTraitRowFor(InspectedItem(), value);
+    ToastWithUndo(existed
+        ? itemWords('traits.raised', { name: row.name, value: row.text })
+        : itemWords('traits.added', { name: row.name }));
 }
 
 function addTraitLink()
@@ -173,12 +188,11 @@ function addTraitLink()
         itemWords('traits.addTip'),
         (anchor) =>
         {
-            const choices = ItemTraitChoices();
             ValuePicker(
                 anchor,
-                choices,
+                ItemTraitChoices(),
                 null,
-                (value) => addTrait(choices, value),
+                addTrait,
                 { placeholder: itemWords('traits.searchAdd') },
             );
         },

@@ -407,7 +407,7 @@
       "searchAdd": "Search traits…",
       "none": "No added traits.",
       "relicNote": "A relic has no traits; its properties show below.",
-      "base": "Base: {label} ({raw})",
+      "base": "Base: {label} {amount}",
       "baseTip": "Given by the item's type or group; it cannot be removed here.",
       "property": "Property: {prop}",
       "passiveRelic": "Passive or trigger relic",
@@ -418,6 +418,8 @@
       "removeTip": "Remove this trait",
       "removed": "Removed {name}.",
       "added": "Added {name}.",
+      "raised": "{name} is now {value}.",
+      "nameTip": "{name}. To change the trait, remove it and add another.",
       "changed": "{name}: {value}.",
       "typeNumber": "Type a number…"
     },

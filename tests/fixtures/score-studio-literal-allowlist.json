@@ -1051,7 +1051,7 @@
       "max": 15
     },
     "tools/score-studio/studio/workspace/inspector/itemSections.js": {
-      "max": 16
+      "max": 17
     },
     "tools/score-studio/studio/workspace/inspector/itemTitles.js": {
       "max": 2
@@ -1060,7 +1060,7 @@
       "max": 4
     },
     "tools/score-studio/studio/workspace/inspector/itemViewModel.js": {
-      "max": 54
+      "max": 57
     },
     "tools/score-studio/studio/workspace/inspector/sectionChrome.js": {
       "max": 24
