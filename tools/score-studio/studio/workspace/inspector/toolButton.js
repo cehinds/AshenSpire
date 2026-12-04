@@ -1,6 +1,7 @@
 // The small parts every section label is made of: a ghost button with an icon and a word, and
 // the place chrome goes (before the pin the dock menu's drag adds last).
 import inspector from '../config/inspector.json' with { type: 'json' };
+import tools from '../config/sectionTools.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 
 const { classes, tags, attributes } = inspector;
@@ -17,6 +18,17 @@ export function AppendToLabel(label, ...nodes)
     label.append(...nodes);
 }
 
+/** Gives a section label's button the pin's blue look; flashing adds the soft blue ground. */
+export function AccentStyle(button, flashing = false)
+{
+    Object.assign(button.style, tools.toolStyle.rest);
+    if (flashing)
+    {
+        Object.assign(button.style, tools.toolStyle.flashing);
+    }
+    return button;
+}
+
 /** A ghost button with an icon and a word; narrow panes keep only the icon. */
 export function ToolButton(icon, word, extraClass)
 {
@@ -26,5 +38,5 @@ export function ToolButton(icon, word, extraClass)
         El(tags.span, classes.toolWord, ` ${word}`),
     );
     button.setAttribute(attributes.ariaLabel, word);
-    return button;
+    return AccentStyle(button);
 }

@@ -10,6 +10,7 @@ import { FormModal } from '../kit/modal.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
 import { IsAutoText, SetAutoText, SetCardText } from './cardFieldEdits.js';
+import { ShownParts } from './inspectorState.js';
 import { ToastWithUndo } from './inspectorUi.js';
 
 const { classes, tags } = inspector;
@@ -18,6 +19,10 @@ const BASICS_NO_CARD = 'workspaceInspector.basics.noCard';
 const TEXTAREA_ROW = 'textarea';
 const POINTER_CURSOR = 'pointer';
 const TEXT_ROW_KEY = 'text';
+const PART = Object.freeze({
+    mode: 'mode',
+    warnings: 'warnings',
+});
 
 function textWords(key)
 {
@@ -101,7 +106,16 @@ export function FillTextSection(rows, label, card)
         return;
     }
     DecorateSectionLabel(label, inspector.ids.text, card);
+    const shown = ShownParts(inspector.ids.text);
     const line = El(tags.div, classes.lineRow);
-    line.append(wordsSpan(card), autoMark(card));
-    rows.append(line, ...TextWarningLines(card).map(warningLine));
+    line.append(wordsSpan(card));
+    if (shown.includes(PART.mode))
+    {
+        line.append(autoMark(card));
+    }
+    rows.append(line);
+    if (shown.includes(PART.warnings))
+    {
+        rows.append(...TextWarningLines(card).map(warningLine));
+    }
 }

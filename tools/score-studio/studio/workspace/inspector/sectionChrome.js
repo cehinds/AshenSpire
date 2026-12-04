@@ -29,7 +29,7 @@ import {
     UndoSection,
 } from './sectionTools.js';
 import { TrackSection } from './sectionMemory.js';
-import { AppendToLabel } from './toolButton.js';
+import { AccentStyle, AppendToLabel } from './toolButton.js';
 
 const { classes, tags, glyphs, sectionMenu, sections } = inspector;
 const SECTION_TEXT = 'workspaceInspector.section';
@@ -117,7 +117,7 @@ function moreButton(sectionId, card)
     const more = MenuButton(classes.sectionMore);
     more.title = sectionText('moreTip', { name: titleOf(sectionId) });
     BindMenu(more, () => moreItems(sectionId, card), true);
-    return more;
+    return AccentStyle(more);
 }
 
 async function editSettings(sectionId)
@@ -164,7 +164,7 @@ function pencilButton(sectionId, card)
         event.stopPropagation();
         TogglePartsMenu(pencil, sectionId, card, onLayout);
     });
-    return pencil;
+    return AccentStyle(pencil);
 }
 
 function codeButton(sectionId, card)
@@ -177,7 +177,7 @@ function codeButton(sectionId, card)
         PressFor(button);
         OpenSectionInCode(sectionId, card);
     });
-    return button;
+    return AccentStyle(button);
 }
 
 /** An item section's label chrome: the free space, the leading nodes, then ⋮ (Undo and dock). */

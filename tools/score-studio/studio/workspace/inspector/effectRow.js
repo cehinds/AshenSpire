@@ -11,11 +11,16 @@ import { WarningChip } from './warningChip.js';
 import { LockedButton as lockedButton, ToastWithUndo, ValueButton } from './inspectorUi.js';
 import { MultiplierText, StatusChoices, TargetChoices } from './effectsViewModel.js';
 import { FeatureEdits } from './featureEdits.js';
-import { OpenEffectKey, ToggleOpenEffect } from './inspectorState.js';
+import { OpenEffectKey, ShownParts, ToggleOpenEffect } from './inspectorState.js';
 
 const { classes, tags, glyphs, attributes, effects } = inspector;
 const EFFECTS_TEXT = 'workspaceInspector.effects';
 const BUTTON_SELECTOR = 'button';
+const PART = Object.freeze({
+    target: 'target',
+    multiplier: 'multiplier',
+    points: 'points',
+});
 
 function effectsWords(key, tokens)
 {
@@ -166,7 +171,8 @@ function summaryLine(card, row, picker)
     {
         line.append(countButton(row, picker));
     }
-    if (row.target !== null)
+    const shown = ShownParts(inspector.ids.effects);
+    if (row.target !== null && shown.includes(PART.target))
     {
         line.append(
             El(tags.span, classes.caret, effects.separator),
@@ -177,12 +183,16 @@ function summaryLine(card, row, picker)
     {
         line.append(WarningChip(row.warning));
     }
-    line.append(
-        El(tags.span, classes.grow),
-        lockedButton(MultiplierText(row.multiplier), effectsWords('multiplierTip')),
-        pointsButton(row),
-        removeButton(card, row),
-    );
+    line.append(El(tags.span, classes.grow));
+    if (shown.includes(PART.multiplier))
+    {
+        line.append(lockedButton(MultiplierText(row.multiplier), effectsWords('multiplierTip')));
+    }
+    if (shown.includes(PART.points))
+    {
+        line.append(pointsButton(row));
+    }
+    line.append(removeButton(card, row));
     return line;
 }
 

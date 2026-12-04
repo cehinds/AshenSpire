@@ -45,6 +45,23 @@
       "shown": ["mode", "warnings"]
     }
   },
+  "toolStyle": {
+    "$note": "A section label's buttons in the pin's blue: the same accent, icon size and light weight in a tight column. flashing adds the soft blue ground of a button that is saying Applied or Undone.",
+    "rest": {
+      "color": "var(--accent)",
+      "fontSize": "11px",
+      "fontWeight": "400",
+      "height": "16px",
+      "minWidth": "16px",
+      "padding": "0 3px",
+      "margin": "0 0 0 2px",
+      "lineHeight": "1"
+    },
+    "flashing": {
+      "background": "var(--accent-soft)",
+      "borderColor": "var(--accent)"
+    }
+  },
   "menu": {
     "$note": "The fields menu's glyphs: the move buttons and the mark on a shown part.",
     "up": "▲",

@@ -302,6 +302,15 @@
       "rarity": "rarity",
       "school": "school"
     },
+    "dot": {
+      "$note": "The source dot shows only on a field changed since the last Apply or Save (the blue slug); every other row keeps its place but hides the dot.",
+      "changedSlug": "card-s-own-values",
+      "hiddenStyle": { "visibility": "hidden" }
+    },
+    "weightColumn": {
+      "$note": "Every row reserves the weight chip's column so the dropdown carets and the chips line up; a row with no chip holds an empty one.",
+      "style": { "minWidth": "34px", "textAlign": "right", "flex": "none" }
+    },
     "weightChip": {
       "$note": "The chip's words: the sign shown for a zero weight, the plus sign and the multiplier glyph.",
       "zeroSign": "±",

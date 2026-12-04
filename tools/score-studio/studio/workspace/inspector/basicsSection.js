@@ -6,6 +6,7 @@ import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { ValuePicker } from '../kit/valuePicker.js';
+import { ChangedFieldIds } from './basicsChanges.js';
 import { BasicsRows, FreeFieldIds } from './cardViewModel.js';
 import { FieldWeightChip } from './fieldWeightChip.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
@@ -48,7 +49,29 @@ function sourceTip(row)
     return StudioText(`${FIELD_TEXT}.${key}`, { field: row.label });
 }
 
-function fieldCell(card, row)
+function sourceDot(cell, changed)
+{
+    const dot = El(tags.span, classes.sourceDot);
+    dot.title = cell.title;
+    if (changed)
+    {
+        cell.dataset[attributes.source] = basics.dot.changedSlug;
+        return dot;
+    }
+    Object.assign(dot.style, basics.dot.hiddenStyle);
+    return dot;
+}
+
+function weightColumn(row)
+{
+    const chip = row.weight
+        ? FieldWeightChip(row)
+        : El(tags.span, classes.weight);
+    Object.assign(chip.style, basics.weightColumn.style);
+    return chip;
+}
+
+function fieldCell(card, row, changed)
 {
     const cell = El(tags.span, classes.fieldCell);
     cell.dataset[attributes.field] = row.id;
@@ -58,8 +81,6 @@ function fieldCell(card, row)
         cell.classList.add(classes.inherited);
     }
     cell.title = sourceTip(row);
-    const dot = El(tags.span, classes.sourceDot);
-    dot.title = cell.title;
     const remove = El(tags.button, classes.remove, glyphs.remove);
     remove.title = basicsText('removeTip', { field: row.label });
     remove.addEventListener(DomEvent.Click, (event) =>
@@ -67,12 +88,7 @@ function fieldCell(card, row)
         event.stopPropagation();
         removeField(row.id, row.label);
     });
-    cell.append(dot, fieldDropdown(card, row));
-    if (row.weight)
-    {
-        cell.append(FieldWeightChip(row));
-    }
-    cell.append(remove);
+    cell.append(sourceDot(cell, changed), fieldDropdown(card, row), weightColumn(row), remove);
     return cell;
 }
 
@@ -88,7 +104,7 @@ function layoutOf()
     };
 }
 
-function rowOf(chunk, card, layout)
+function rowOf(chunk, card, layout, changed)
 {
     const line = El(tags.div, classes.row);
     line.style.setProperty(attributes.fieldCols, String(layout.columns));
@@ -97,7 +113,7 @@ function rowOf(chunk, card, layout)
     {
         const key = El(tags.span, classes.key, row.label);
         key.title = row.tip;
-        line.append(key, fieldCell(card, row));
+        line.append(key, fieldCell(card, row, changed.has(row.id)));
     });
     return line;
 }
@@ -163,7 +179,10 @@ export function FillBasicsSection(rows, label, card)
     DecorateSectionLabel(label, inspector.ids.basics, card, [addLink(card)]);
     const shown = BasicsRows(card, ShownFieldIds());
     const layout = layoutOf();
-    chunksOf(shown, layout.columns).forEach((chunk) => rows.append(rowOf(chunk, card, layout)));
+    const changed = ChangedFieldIds(card, shown.map((row) => row.id));
+    chunksOf(shown, layout.columns).forEach(
+        (chunk) => rows.append(rowOf(chunk, card, layout, changed)),
+    );
     if (!shown.length)
     {
         rows.append(El(tags.div, classes.muted, basicsText('none')));

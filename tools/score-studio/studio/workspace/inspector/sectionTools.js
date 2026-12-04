@@ -21,7 +21,7 @@ import {
     TrackSection,
 } from './sectionMemory.js';
 import { WriteSlice } from './sectionSliceEdit.js';
-import { ToolButton } from './toolButton.js';
+import { AccentStyle, ToolButton } from './toolButton.js';
 
 const { classes, tags, glyphs } = inspector;
 const SECTION_TEXT = 'workspaceInspector.section';
@@ -120,6 +120,7 @@ function flashed(button, mark)
 {
     button.classList.add(tools.flash.pressedClass);
     button.setAttribute(tools.flash.dataAttribute, mark);
+    AccentStyle(button, true);
 }
 
 function toolButton(options)

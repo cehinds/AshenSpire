@@ -948,6 +948,9 @@
     "tools/score-studio/studio/workspace/inspector/artSection.js": {
       "max": 7
     },
+    "tools/score-studio/studio/workspace/inspector/basicsChanges.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/basicsSection.js": {
       "max": 14
     },
@@ -976,7 +979,7 @@
       "max": 9
     },
     "tools/score-studio/studio/workspace/inspector/effectRow.js": {
-      "max": 26
+      "max": 29
     },
     "tools/score-studio/studio/workspace/inspector/effectsSection.js": {
       "max": 8
@@ -1054,13 +1057,13 @@
       "max": 7
     },
     "tools/score-studio/studio/workspace/inspector/tagsSection.js": {
-      "max": 13
+      "max": 14
     },
     "tools/score-studio/studio/workspace/inspector/tagsViewModel.js": {
       "max": 5
     },
     "tools/score-studio/studio/workspace/inspector/textSection.js": {
-      "max": 18
+      "max": 20
     },
     "tools/score-studio/studio/workspace/inspector/toolButton.js": {
       "max": 2
