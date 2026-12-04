@@ -17,7 +17,7 @@
     "zones": {
       "left": [],
       "right": ["P"],
-      "bottom": ["L"],
+      "bottom": ["L", "OUT"],
       "center": ["C:loadout", "C:deck", "C:card", "C:item"]
     },
     "floats": {},
