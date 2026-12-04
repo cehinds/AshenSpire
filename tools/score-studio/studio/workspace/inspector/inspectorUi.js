@@ -59,12 +59,12 @@ export function AddLink(text, title, open)
     return add;
 }
 
-/** Says what changed, with an Undo that steps Studio's history back. */
-export function ToastWithUndo(message)
+/** Says what changed, with an Undo that steps Studio's history back (or runs the given undo). */
+export function ToastWithUndo(message, undo = UndoLast)
 {
     WorkspaceToast(message, {
         label: StudioText(UNDO_TEXT),
-        run: UndoLast,
+        run: undo,
     });
 }
 

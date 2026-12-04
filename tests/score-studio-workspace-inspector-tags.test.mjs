@@ -95,6 +95,13 @@ test('a flat keyword shows its sign; no card has no chips', () =>
   assert.deepEqual(model.TagChips(null, deps()), []);
 });
 
+test('a weight is rounded to two places for reading', () =>
+{
+  assert.equal(model.SignedWeight(-1 / 3), '-0.33');
+  assert.equal(model.SignedWeight(2.5), '+2.5');
+  assert.equal(model.TagWeightText({ multiplier: 1 / 3 }), '×0.33');
+});
+
 test('a family is the text before the first : or .', () =>
 {
   assert.equal(model.TagFamily('maneuver:strike'), 'maneuver');
