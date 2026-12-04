@@ -30,6 +30,20 @@ export function ValueButton(text, title, open)
     return button;
 }
 
+/** The + Add link of a section label; the click calls open(link). */
+export function AddLink(text, title, open)
+{
+    const add = El(tags.span, classes.addLink, text);
+    add.dataset[attributes.menu] = attributes.menuValue;
+    add.title = title;
+    add.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        open(add);
+    });
+    return add;
+}
+
 /** Says what changed, with an Undo that steps Studio's history back. */
 export function ToastWithUndo(message)
 {

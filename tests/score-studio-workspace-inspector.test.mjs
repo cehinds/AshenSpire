@@ -123,6 +123,22 @@ test('a field the card holds is its own; one it lacks reads as the default', () 
   assert.equal(inherited[0].source, inspector.basics.defaultSource);
 });
 
+test('an own field that differs from the game card is a local edit; each source has a slug', () =>
+{
+  const edited = model.BasicsRows(
+    fixtureCard(),
+    ['class', 'rarity'],
+    { ...deps, differsOf: (card, fieldId) => fieldId === 'rarity' },
+  );
+  assert.equal(edited[0].source, inspector.basics.ownSource);
+  assert.equal(edited[1].source, inspector.basics.editedSource);
+  const { sourceSlugs } = inspector.basics;
+  const slugs = [inspector.basics.ownSource, inspector.basics.editedSource, inspector.basics.defaultSource]
+    .map(source => sourceSlugs[source]);
+  assert.equal(new Set(slugs).size, slugs.length);
+  assert.ok(slugs.every(Boolean));
+});
+
 test('an HP cost effect shows as the HP cost', () =>
 {
   const card = fixtureCard({ effects: [{ op: 'loseHp', target: 'self', amount: 3 }] });
@@ -156,4 +172,34 @@ test('the inspector words exist for every view and field', () =>
     assert.ok(text.fields[field.id].label, field.id);
     assert.ok(text.fields[field.id].tip, field.id);
   }
+});
+
+test('a view that shares its element with a pane names a pane the workspace has', () =>
+{
+  const hosted = readJson('studio/workspace/config/hosted.json');
+  const known = new Set([
+    hosted.play.pane,
+    ...hosted.toolPanes.list.map(tool => tool.id),
+  ]);
+  const text = readJson('studioText/workspaceInspector.json');
+  const shared = inspector.views.list.filter(view => view.pane);
+  assert.ok(shared.length >= 4);
+  for (const view of shared)
+  {
+    assert.ok(known.has(view.pane), view.pane);
+  }
+  assert.ok(text.views.openedIn.includes('{pane}') && text.views.openIn.includes('{pane}'));
+});
+
+test('the code button sits on card sections only and has its words', () =>
+{
+  const text = readJson('studioText/workspaceInspector.json');
+  const cardSections = Object.values(inspector.ids);
+  assert.ok(inspector.sectionMenu.withCode.length > 0);
+  for (const id of inspector.sectionMenu.withCode)
+  {
+    assert.ok(cardSections.includes(id), id);
+  }
+  assert.ok(text.section.codeTip.includes('{name}'));
+  assert.ok(inspector.glyphs.code && inspector.classes.sectionCode.includes('sec-code'));
 });

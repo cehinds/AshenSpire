@@ -4,6 +4,7 @@
   "$note_storageKey": "Where the inspector keeps its own preferences: the basics fields shown and each section's settings.",
   "tags": {
     "div": "div",
+    "section": "section",
     "span": "span",
     "button": "button",
     "input": "input"
@@ -44,10 +45,28 @@
     "toolIcon": "tool-icon",
     "toolWord": "tool-word",
     "sectionPencil": "ctl icon ghost no-fold sec-edit",
+    "sectionCode": "ctl icon ghost no-fold sec-edit sec-code",
     "sectionMore": "no-fold sec-more sec-edit",
     "ctl": "ctl",
     "group": "group",
-    "dropdown": "dropdown"
+    "dropdown": "dropdown",
+    "effectRow": "line-row effect-row",
+    "effectWrap": "effect-wrap",
+    "effectDetails": "effect-details",
+    "effectField": "effect-field",
+    "effectMath": "effect-math mt",
+    "open": "open",
+    "pts": "pts",
+    "chips": "chips",
+    "chip": "chip",
+    "weight": "w",
+    "tagPicker": "menu tag-picker",
+    "tagList": "tag-list",
+    "head": "head",
+    "menuItem": "mi",
+    "hint": "hint",
+    "active": "active",
+    "searchInput": "ctl"
   },
   "attributes": {
     "$note": "Data and aria attributes the inspector sets.",
@@ -58,6 +77,10 @@
     "field": "field",
     "source": "source",
     "dataLabel": "lbl",
+    "node": "node",
+    "effect": "effect",
+    "tag": "tag",
+    "keyword": "keyword",
     "fieldCols": "--field-cols",
     "fieldLabel": "--field-label"
   },
@@ -70,7 +93,8 @@
     "labelName": ":scope > .section-label > span",
     "eSection": ":scope > .e-section",
     "dCard": ".d-card",
-    "pin": ":scope > .pin"
+    "pin": ":scope > .pin",
+    "menuItems": ".mi"
   },
   "ids": {
     "$note": "Pane ids the inspector fills.",
@@ -86,13 +110,14 @@
     "separator": "·",
     "remove": "×",
     "pencil": "✎",
+    "code": "</>",
     "undo": "↶",
     "apply": "✓",
     "fieldIcon": "◆"
   },
   "lockIcon": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"7\" width=\"9\" height=\"7\" rx=\"1.5\"/><path d=\"M5.5 7V5a2.5 2.5 0 0 1 5 0v2\"/></svg>",
   "views": {
-    "$note": "The D header's view menu, in order. mount is where the view's Studio element lives (a selector, or a StudioUi handle whose element it is); start is the Studio function that fills it.",
+    "$note": "The D header's view menu, in order. mount is where the view's Studio element lives (a selector, or a StudioUi handle whose element it is); start is the Studio function that fills it. pane is the workspace pane that can show the same element: while it is open the view says so and offers to show it.",
     "default": "properties",
     "mountedStyle": {
       "$note": "What a mounted Studio element is given so it shows in the page: the old pane's own rule for its views (a tab panel is hidden until it is the active tab).",
@@ -110,13 +135,15 @@
         "id": "design",
         "icon": "◐",
         "mount": { "selector": "#tab-art" },
-        "start": "renderArt"
+        "start": "renderArt",
+        "pane": "X:design"
       },
       {
         "id": "weights",
         "icon": "⚖",
         "mount": { "selector": "#tab-weights" },
-        "start": "renderWeights"
+        "start": "renderWeights",
+        "pane": "X:weights"
       },
       {
         "id": "icons",
@@ -128,13 +155,15 @@
         "id": "rules",
         "icon": "§",
         "mount": { "selector": "#tab-content" },
-        "start": "openRules"
+        "start": "openRules",
+        "pane": "X:rules"
       },
       {
         "id": "play",
         "icon": "▶",
         "mount": { "selector": "#play-game-host" },
-        "start": "loadPlay"
+        "start": "loadPlay",
+        "pane": "J"
       },
       {
         "id": "decks",
@@ -201,7 +230,79 @@
       "rarity": "common"
     },
     "ownSource": "own",
-    "defaultSource": "default"
+    "editedSource": "edited",
+    "defaultSource": "default",
+    "sourceSlugs": {
+      "$note": "The mockup's data-source slug per source: its CSS colours the dot (blue own, green local edit, grey default).",
+      "own": "card-s-own-values",
+      "edited": "deploy-overlay-local-lists",
+      "default": "defaults"
+    },
+    "sourceTipKeys": {
+      "own": "sourceOwn",
+      "edited": "sourceEdited",
+      "default": "sourceDefault"
+    },
+    "resetIds": {
+      "$note": "The field-reset spec (fieldMenuData.json resets) that tells whether a field differs from the game card.",
+      "class": "class",
+      "school": "school",
+      "type": "type",
+      "rarity": "rarity",
+      "target": "target",
+      "spCost": "sp",
+      "mpCost": "mp"
+    }
+  },
+  "addList": {
+    "$note": "Where the value and the label sit in each entry of Studio's Add feature list ([value, label]).",
+    "entry": { "value": 0, "label": 1 }
+  },
+  "effects": {
+    "$note": "The Effects section. statusOp rows count stacks, every other op counts its amount; loseHp is Card basics' HP cost. The words for names come from the Studio keys named here.",
+    "hiddenOp": "loseHp",
+    "statusOp": "applyStatus",
+    "stacksField": "stacks",
+    "amountField": "amount",
+    "kinds": { "status": "status", "effect": "effect" },
+    "statusNamePrefix": "editorDock.featureRows.statusNames.",
+    "opNamePrefix": "editorDock.addFeature.effects.",
+    "multiplierGlyph": "×",
+    "separator": "·",
+    "countMax": 20,
+    "keySeparator": "#",
+    "addPrefixes": ["effect:", "status:"]
+  },
+  "tagsSection": {
+    "$note": "The Tags section. Chips show the card's tags and keywords; + Add offers the Add feature list's keywords and tags, grouped by family (the text before the first : or .).",
+    "addPrefixes": ["kw:", "tag:"],
+    "kindPrefixes": { "keyword": "kw:", "tag": "tag:" },
+    "keywordFamily": "keyword",
+    "familySplit": "[:.]",
+    "weightChoices": [-3, -2, -1, 0, 1, 2, 3],
+    "plusSign": "+",
+    "foldScope": "tags"
+  },
+  "studioSections": {
+    "$note": "The sections only Studio has, drawn after Card text in the mockup's section chrome: one node holding a label and its rows per section, in this order. Each folds and reorders through the panels' section binding under hostId.",
+    "hostId": "D",
+    "nodeId": "studio",
+    "order": ["upgrades", "appearances", "art", "override", "scoreParts"],
+    "labelWidth": 96,
+    "columns": 1,
+    "countMax": 20,
+    "costMax": 10,
+    "copiesMax": 10,
+    "valueFields": ["amount", "stacks"],
+    "costPools": ["sp", "mp"],
+    "poolSeparator": ", ",
+    "none": "-",
+    "scoreRowIds": { "cp": "cp", "rank": "rank" },
+    "classes": {
+      "$note": "The mockup row parts the sections use; the ported CSS styles them.",
+      "node": "node e-section studio-sections",
+      "rows": "rows"
+    }
   },
   "sections": {
     "$note": "Each card section's settings (the pencil): the keys and their starting values.",
@@ -214,9 +315,10 @@
     }
   },
   "sectionMenu": {
-    "$note": "The sections that show Undo and Apply when the card has unsaved edits, and the ones with a settings pencil.",
-    "withTools": ["E2", "E5"],
-    "withPencil": ["E2"]
+    "$note": "The sections that show Undo and Apply when the card has unsaved edits, the ones with the pencil (disabled where the section has no settings yet), and the ones with the code button (disabled: Studio has no code editor).",
+    "withTools": ["E2", "E3", "E4", "E5"],
+    "withPencil": ["E2", "E3", "E4", "E5"],
+    "withCode": ["E2", "E3", "E4", "E5"]
   },
   "text": {
     "$note": "Card text: the id of Studio's own Auto text switch, which Studio's edit functions read.",

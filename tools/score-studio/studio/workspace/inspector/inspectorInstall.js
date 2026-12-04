@@ -11,10 +11,13 @@ import { GetSectionHeight } from '../panels/panelsSectionsModel.js';
 import { IsFolded } from '../panels/panelsStore.js';
 import { Pixels } from '../kit/el.js';
 import { FillBasicsSection } from './basicsSection.js';
+import { FillEffectsSection } from './effectsSection.js';
 import { RenderDHeader } from './dHeader.js';
 import { IsPropertiesView, ReleaseUndrawnView, RenderDView } from './dViews.js';
 import { InspectedCard, OnInspectorChange } from './inspectorState.js';
 import { RedrawInspector } from './inspectorRedraw.js';
+import { FillTagsSection } from './tagsSection.js';
+import { DrawStudioSections } from './studioSections.js';
 import { FillTextSection } from './textSection.js';
 
 const { selectors, ids } = inspector;
@@ -22,6 +25,8 @@ const SizedClass = sections.classes.sized;
 const CardSectionIds = Object.values(ids).filter((id) => id !== ids.properties);
 const SectionFillers = Object.freeze({
     [ids.basics]: FillBasicsSection,
+    [ids.effects]: FillEffectsSection,
+    [ids.tags]: FillTagsSection,
     [ids.text]: FillTextSection,
 });
 const state = { shownCardId: undefined };
@@ -87,6 +92,7 @@ function drawProperties(node, head)
     }
     if (IsPropertiesView())
     {
+        DrawStudioSections(body, InspectedCard());
         addSplitters(body);
         return;
     }

@@ -67,7 +67,8 @@ function newStatus(status)
     };
 }
 
-function addFeatureTo(def, { kind, key })
+/** Puts a feature of kind effect, status, kw or tag on the card, with its text clause. */
+export function AddFeatureTo(def, { kind, key })
 {
     def.effects ||= [];
     def.keywords ||= [];
@@ -111,7 +112,7 @@ function addFeatureValue(value)
     const separator = value.indexOf(FEATURE_KIND_SEPARATOR);
     const kind = value.slice(0, separator);
     const key = value.slice(separator + 1);
-    MutateSelectedCard(def => addFeatureTo(def, {
+    MutateSelectedCard(def => AddFeatureTo(def, {
         kind,
         key,
     }));

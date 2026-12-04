@@ -8,7 +8,7 @@ import { WorkspaceToast } from '../kit/toast.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { BasicsRows, FreeFieldIds } from './cardViewModel.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
-import { PickAndApply } from './inspectorUi.js';
+import { AddLink, PickAndApply } from './inspectorUi.js';
 import { SectionSettings, SetShownFieldIds, ShownFieldIds } from './inspectorState.js';
 
 const { classes, tags, attributes, glyphs, basics } = inspector;
@@ -43,9 +43,7 @@ function fieldDropdown(card, row)
 
 function sourceTip(row)
 {
-    const key = row.source === basics.ownSource
-        ? 'sourceOwn'
-        : 'sourceDefault';
+    const key = basics.sourceTipKeys[row.source];
     return StudioText(`${FIELD_TEXT}.${key}`, { field: row.label });
 }
 
@@ -53,8 +51,8 @@ function fieldCell(card, row)
 {
     const cell = El(tags.span, classes.fieldCell);
     cell.dataset[attributes.field] = row.id;
-    cell.dataset[attributes.source] = row.source;
-    if (row.source !== basics.ownSource)
+    cell.dataset[attributes.source] = basics.sourceSlugs[row.source];
+    if (row.source === basics.defaultSource)
     {
         cell.classList.add(classes.inherited);
     }
@@ -141,15 +139,11 @@ function addFieldPicker(anchor, card)
 
 function addLink(card)
 {
-    const add = El(tags.span, classes.addLink, basicsText('add'));
-    add.dataset[attributes.menu] = attributes.menuValue;
-    add.title = basicsText('addTip');
-    add.addEventListener(DomEvent.Click, (event) =>
-    {
-        event.stopPropagation();
-        addFieldPicker(add, card);
-    });
-    return add;
+    return AddLink(
+        basicsText('add'),
+        basicsText('addTip'),
+        (anchor) => addFieldPicker(anchor, card),
+    );
 }
 
 /** Fills the Card basics section: the + Add link and chrome on the label, the rows under it. */

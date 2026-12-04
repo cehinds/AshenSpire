@@ -2,6 +2,7 @@
 // has unsaved edits, the pencil that edits how the section works, and ⋮ with the dock options.
 // Undo steps Studio's history back; Apply saves the card to its JSON file.
 import inspector from '../config/inspector.json' with { type: 'json' };
+import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { StudioUi } from '../../studioState.js';
 import { UndoLast } from '../../history.js';
@@ -169,6 +170,12 @@ function pencilButton(sectionId)
 {
     const pencil = El(tags.button, classes.sectionPencil, glyphs.pencil);
     pencil.title = sectionText('pencilTip', { name: titleOf(sectionId) });
+    if (!sections[sectionId])
+    {
+        pencil.disabled = true;
+        pencil.title = `${pencil.title} · ${StudioText(kit.textKeys.notWired)}`;
+        return pencil;
+    }
     pencil.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
@@ -177,9 +184,19 @@ function pencilButton(sectionId)
     return pencil;
 }
 
+// Drawn where the mockup draws it; Studio has no code editor, so it is disabled.
+function codeButton(sectionId)
+{
+    const button = El(tags.button, classes.sectionCode, glyphs.code);
+    const name = sectionText('codeTip', { name: titleOf(sectionId) });
+    button.disabled = true;
+    button.title = `${name} · ${StudioText(kit.textKeys.notWired)}`;
+    return button;
+}
+
 /**
  * Adds the section's chrome to its label: the free space, the leading nodes (+ Add), then the
- * tools, the pencil and ⋮ for the sections that have them.
+ * tools, the code button, the pencil and ⋮ for the sections that have them.
  */
 export function DecorateSectionLabel(label, sectionId, card, leading = [])
 {
@@ -187,6 +204,10 @@ export function DecorateSectionLabel(label, sectionId, card, leading = [])
     if (card && sectionMenu.withTools.includes(sectionId))
     {
         chrome.push(SectionTools(card));
+    }
+    if (card && sectionMenu.withCode.includes(sectionId))
+    {
+        chrome.push(codeButton(sectionId));
     }
     if (sectionMenu.withPencil.includes(sectionId))
     {

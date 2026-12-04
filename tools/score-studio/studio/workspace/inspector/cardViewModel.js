@@ -18,6 +18,9 @@ import {
     IsXCostCard,
 } from '../../chargedCosts.js';
 import { AvailableCardKinds } from '../../stanceTags.js';
+import { registries } from '../../studioCore.js';
+import { FieldDiffers } from '../../fieldReset.js';
+import fieldMenuData from '../../fieldMenuData.json' with { type: 'json' };
 
 const { basics } = inspector;
 const FIELD_TEXT = 'workspaceInspector.fields';
@@ -92,11 +95,23 @@ function optionsOfSelect(selectId)
     ));
 }
 
+// True when the field's value on the card is not the one the game card has.
+function differsFromGame(def, fieldId)
+{
+    const spec = fieldMenuData.resets[basics.resetIds[fieldId]];
+    if (!spec || !registries.cards.has(def.id))
+    {
+        return false;
+    }
+    return FieldDiffers(def, registries.cards.get(def.id), spec);
+}
+
 /** What the view model reads from outside the card: option lists, the score and the costs. */
 export const DefaultDeps = Object.freeze({
     optionsOf: optionsOfSelect,
     scoreOf: (def) => ScoreCardEntry(def),
     costsOf: ShownCosts,
+    differsOf: differsFromGame,
 });
 
 function textOf(path)
@@ -191,6 +206,17 @@ export function FieldValue(fieldId, def, deps = DefaultDeps)
     };
 }
 
+function sourceOf(spec, def, deps)
+{
+    if (!spec.keys.some((key) => def[key] !== undefined))
+    {
+        return basics.defaultSource;
+    }
+    return deps.differsOf?.(def, spec.id)
+        ? basics.editedSource
+        : basics.ownSource;
+}
+
 function rowOf(spec, def, deps)
 {
     const own = FieldValue(spec.id, def, deps);
@@ -203,9 +229,7 @@ function rowOf(spec, def, deps)
         text: own.text,
         choices: FieldChoices(spec.id, def, deps),
         allowNumber: spec.kind === NUMBER_FIELD,
-        source: spec.keys.some((key) => def[key] !== undefined)
-            ? basics.ownSource
-            : basics.defaultSource,
+        source: sourceOf(spec, def, deps),
         locked: spec.id === COST_RULE_FIELD && IsPriceFixed(def),
     };
 }

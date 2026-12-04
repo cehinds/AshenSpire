@@ -395,6 +395,31 @@ function emptyNote()
     return note;
 }
 
+/** The card's art layers, top of the stack first: { id, label, shown, canHide }. */
+export function ArtLayerList(def)
+{
+    const sprites = defaultSprites(def);
+    if (!sprites)
+    {
+        return [];
+    }
+    const hidden = ownLayers(def).hidden || [];
+    return rowLayerIds(def, sprites).map((layerId) => (
+        {
+            id: layerId,
+            label: layerLabel(layerId, sprites.find((sprite) => sprite.id === layerId)),
+            shown: !hidden.includes(layerId),
+            canHide: CanHideCardArtLayer(layerId, studioRegistries),
+        }
+    ));
+}
+
+/** Shows or hides one art layer of the selected card, as one undoable edit. */
+export function SetArtLayerShown(layerId, shown)
+{
+    setVisible(layerId, shown);
+}
+
 /** Redraws the Art layers rows for the open card; called by the inspector. */
 export function RenderCardArtRows(def)
 {
