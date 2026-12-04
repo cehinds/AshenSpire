@@ -53,15 +53,13 @@ export function FilterChanges(filter, vocabulary)
     return changes;
 }
 
-function text(key, tokens)
-{
-    return StudioText(textKeys[key], tokens);
-}
-
 function buildTypesHead()
 {
     const head = El(tags.div, kit.menu.classes.head);
-    head.append(El(tags.span, '', text('show')), El(tags.span, '', text('order')));
+    head.append(
+        El(tags.span, '', StudioText(textKeys.show)),
+        El(tags.span, '', StudioText(textKeys.order)),
+    );
     return head;
 }
 
@@ -78,7 +76,7 @@ function setMembership(set, value, on)
 function buildMoveButton(glyph, tipKey, disabled)
 {
     const button = El(tags.button, '', glyph);
-    button.title = text(tipKey);
+    button.title = StudioText(tipKey);
     button.disabled = disabled;
     return button;
 }
@@ -87,8 +85,9 @@ function buildOrderButtons(context, index)
 {
     const { filter } = context;
     const order = El(tags.span, classes.order);
-    const up = buildMoveButton(glyphs.up, 'moveUp', index === 0);
-    const down = buildMoveButton(glyphs.down, 'moveDown', index === filter.order.length - 1);
+    const up = buildMoveButton(glyphs.up, textKeys.moveUp, index === 0);
+    const isLast = index === filter.order.length - 1;
+    const down = buildMoveButton(glyphs.down, textKeys.moveDown, isLast);
     const move = by => event =>
     {
         event.preventDefault();
@@ -106,14 +105,14 @@ function buildKindRow(context, kind, index)
 {
     const { filter, counts, vocabulary } = context;
     const label = `${vocabulary.kindLabels[kind]}${filterConfig.countSeparator}${counts[kind]}`;
-    const tip = vocabulary.kindTips[kind] + text('dragTipSuffix');
+    const tip = vocabulary.kindTips[kind] + StudioText(textKeys.dragTipSuffix);
     const row = CheckRow(label, filter.shown.has(kind), on =>
     {
         setMembership(filter.shown, kind, on);
         context.change();
     }, buildOrderButtons(context, index), tip);
     const grip = El(tags.span, classes.grip, glyphs.grip);
-    grip.title = text('dragToReorder');
+    grip.title = StudioText(textKeys.dragToReorder);
     grip.addEventListener(DomEvent.Click, event => event.preventDefault());
     row.prepend(grip);
     row.dataset[filterConfig.keyDataKey] = kind;
@@ -125,20 +124,20 @@ function buildKindRows(context)
     const { filter } = context;
     const rows = [
         buildTypesHead(),
-        CheckRow(text('all'), AllState(filter.shown, filter.order), on =>
+        CheckRow(StudioText(textKeys.all), AllState(filter.shown, filter.order), on =>
         {
             filter.order.forEach(kind => setMembership(filter.shown, kind, on));
             context.change();
-        }, null, text('allTip')),
+        }, null, StudioText(textKeys.allTip)),
     ];
     filter.order.forEach((kind, index) => rows.push(buildKindRow(context, kind, index)));
     if (context.options.deployedToggle)
     {
-        rows.push(CheckRow(text('onlyDeployed'), filter.onlyDeployed, on =>
+        rows.push(CheckRow(StudioText(textKeys.onlyDeployed), filter.onlyDeployed, on =>
         {
             filter.onlyDeployed = on;
             context.refresh();
-        }, null, text('onlyDeployedTip')));
+        }, null, StudioText(textKeys.onlyDeployedTip)));
     }
     return rows;
 }
@@ -147,7 +146,7 @@ function buildClassRow(context, className)
 {
     const { filter, vocabulary } = context;
     const tip = vocabulary.classTips?.[className]
-        || text('classTip', { class: className });
+        || StudioText(textKeys.classTip, { class: className });
     return CheckRow(className, filter.classes.has(className), on =>
     {
         setMembership(filter.classes, className, on);
@@ -158,14 +157,15 @@ function buildClassRow(context, className)
 function buildClassRows(context)
 {
     const { filter, vocabulary } = context;
+    const allClasses = AllState(filter.classes, vocabulary.classes);
     const rows = [
         El(tags.hr),
-        El(tags.div, kit.menu.classes.head, text('class')),
-        CheckRow(text('allClasses'), AllState(filter.classes, vocabulary.classes), on =>
+        El(tags.div, kit.menu.classes.head, StudioText(textKeys.class)),
+        CheckRow(StudioText(textKeys.allClasses), allClasses, on =>
         {
             vocabulary.classes.forEach(name => setMembership(filter.classes, name, on));
             context.change();
-        }, null, text('allClassesTip')),
+        }, null, StudioText(textKeys.allClassesTip)),
     ];
     vocabulary.classes.forEach(name => rows.push(buildClassRow(context, name)));
     return rows;
@@ -175,7 +175,7 @@ function buildSortSelect(context)
 {
     const { filter, vocabulary } = context;
     const select = El(tags.select, classes.control);
-    select.setAttribute(filterConfig.ariaLabelAttribute, text('sortBy'));
+    select.setAttribute(filterConfig.ariaLabelAttribute, StudioText(textKeys.sortBy));
     for (const [value, label] of vocabulary.sorts)
     {
         const option = El(tags.option, '', label);
@@ -199,10 +199,10 @@ function buildDirectionButton(context)
         ? glyphs.descending
         : glyphs.ascending;
     const tipKey = filter.descending
-        ? 'descending'
-        : 'ascending';
+        ? textKeys.descending
+        : textKeys.ascending;
     const button = El(tags.button, classes.directionButton, glyph);
-    button.title = text(tipKey);
+    button.title = StudioText(tipKey);
     button.addEventListener(DomEvent.Click, event =>
     {
         event.preventDefault();
@@ -218,16 +218,16 @@ function buildSortRows(context)
     line.append(buildSortSelect(context), buildDirectionButton(context));
     const rows = [
         El(tags.hr),
-        El(tags.div, kit.menu.classes.head, text('sort')),
+        El(tags.div, kit.menu.classes.head, StudioText(textKeys.sort)),
         line,
     ];
     if (context.options.deployedToggle)
     {
-        rows.push(CheckRow(text('groupByType'), context.filter.group, on =>
+        rows.push(CheckRow(StudioText(textKeys.groupByType), context.filter.group, on =>
         {
             context.filter.group = on;
             context.refresh();
-        }, null, text('groupByTypeTip')));
+        }, null, StudioText(textKeys.groupByTypeTip)));
     }
     return rows;
 }
@@ -235,8 +235,8 @@ function buildSortRows(context)
 function buildClearRow(context)
 {
     const { filter, vocabulary } = context;
-    const clear = El(tags.div, classes.clear, text('clear'));
-    clear.title = text('clearTip');
+    const clear = El(tags.div, classes.clear, StudioText(textKeys.clear));
+    clear.title = StudioText(textKeys.clearTip);
     clear.addEventListener(DomEvent.Click, () =>
     {
         filter.shown = new Set(filter.defaultShown);
@@ -265,7 +265,8 @@ function rebuildMenu(context)
 
 /**
  * The popover menu for a filter { shown, defaultShown, order, classes, sort, descending, ... }.
- * options: deployedToggle, and vocabulary { kindLabels, kindTips, classes, classTips, sorts, sortTips }.
+ * options: deployedToggle, and vocabulary { kindLabels, kindTips, classes, classTips, sorts,
+ * sortTips }.
  */
 export function FilterPopover(filter, counts, refresh, options)
 {

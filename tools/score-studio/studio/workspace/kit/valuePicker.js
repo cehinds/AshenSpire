@@ -141,7 +141,7 @@ function onPickerKey(view, event)
     }
 }
 
-/** Opens a dropdown at the anchor; choices are { value, label, tip, hint }; a second click closes. */
+/** Opens a dropdown at the anchor; a second click closes it. Choices: value, label, tip, hint. */
 export function ValuePicker(anchor, choices, current, onPick, options = {})
 {
     const settings = { ...DEFAULT_OPTIONS, ...options };
