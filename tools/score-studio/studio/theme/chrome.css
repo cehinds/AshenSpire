@@ -59,13 +59,10 @@ body.dock-workspace-on .studio-project-name {
 body.dock-workspace-on .studio-publish-btn { order: 1; }
 body.dock-workspace-on .studio-topbar-right > .vs-split { order: 2; }
 body.dock-workspace-on .studio-topbar-right > .ws-status-pill { order: 3; }
-body.dock-workspace-on .studio-topbar-right > .studio-brand { order: 4; }
-body.dock-workspace-on .studio-title { display: none; }
-body.dock-workspace-on .studio-brand {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
+/* The mockup's topbar has no project name or draft pill: the status bar shows both. */
+body.dock-workspace-on .studio-title,
+body.dock-workspace-on .studio-project-name,
+body.dock-workspace-on .studio-brand { display: none; }
 
 /* The menu names, and every flat control in the row: no box until hover or while open. */
 body.dock-workspace-on .studio-menubar {

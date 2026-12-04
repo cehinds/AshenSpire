@@ -273,6 +273,12 @@
       "$note": "Status item: the draft status words."
     },
     {
+      "id": "projectStatus",
+      "path": "./status/projectStatus.js",
+      "enabled": true,
+      "$note": "Status item: the project name, as the title bar's label shows it."
+    },
+    {
       "id": "branchStatus",
       "path": "./status/branchStatus.js",
       "enabled": true,

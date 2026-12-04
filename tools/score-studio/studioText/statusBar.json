@@ -6,6 +6,7 @@
   "problems": "⚠ {value} problems",
   "layout": "Layout {value}",
   "draft": "{value}",
+  "project": "{value}",
   "zoomTitle": "Zoom the card gallery",
   "noProblems": "✓ No issues found",
   "branch": "⎇ {value}"
