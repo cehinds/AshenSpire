@@ -1,0 +1,41 @@
+{
+  "$note": "The workspace's one tooltip (kit/tooltip.js): when it shows, how far it sits from its control and the screen edge, and where it goes. Texts stay in the title attributes or data-ws-tip (not the game's data-tip, which the game's own tooltip owns).",
+  "delayMs": 450,
+  "offsetPx": 8,
+  "marginPx": 8,
+  "lowerThirdFraction": 0.3333,
+  "$note_lowerThirdFraction": "A control whose centre is in this bottom share of the screen gets its tip above it, any other below.",
+  "maxWidthPx": 300,
+  "attributes": {
+    "tip": "data-ws-tip",
+    "savedTitle": "data-ws-tip-title",
+    "title": "title",
+    "role": "role"
+  },
+  "selectors": {
+    "target": "[title], [data-ws-tip]",
+    "menu": ".menu"
+  },
+  "classes": {
+    "tip": "ws-tip",
+    "visible": "show"
+  },
+  "role": "tooltip",
+  "tag": "div",
+  "events": {
+    "pointerOver": "pointerover",
+    "pointerOut": "pointerout",
+    "pointerDown": "pointerdown",
+    "focusIn": "focusin",
+    "focusOut": "focusout",
+    "scroll": "scroll",
+    "wheel": "wheel",
+    "keyDown": "keydown"
+  },
+  "sides": {
+    "below": "below",
+    "above": "above",
+    "right": "right",
+    "left": "left"
+  }
+}
