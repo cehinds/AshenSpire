@@ -1,0 +1,279 @@
+// The workspace's dialogs: one for confirm, rename and pick-many, and one form dialog with
+// text, long text, dropdown and checkbox rows. Each resolves with the answer, or the cancel value.
+import kit from '../config/kit.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { DomEvent, KeyName } from '../../kit/dom.js';
+import { BehaviourOf, MakeComponent } from './components.js';
+import { El } from './el.js';
+import { KitFrame } from './kitHost.js';
+import { CloseMenu } from './menu.js';
+
+const { modal, tags, textKeys } = kit;
+const { classes, rowTypes } = modal;
+
+function createShell(title, text)
+{
+    const backdrop = El(tags.div, classes.backdrop);
+    const box = MakeComponent(kit.componentNames.modal);
+    box.setAttribute(modal.roleAttribute, modal.role);
+    box.append(El(tags.heading, '', title));
+    if (text)
+    {
+        box.append(El(tags.paragraph, classes.paragraph, text));
+    }
+    return { backdrop, box };
+}
+
+function buildButtons(spec, finish, content)
+{
+    const dangerClass = spec.danger
+        ? ` ${classes.danger}`
+        : '';
+    const confirm = El(tags.button, classes.primary + dangerClass, spec.confirm);
+    const cancel = El(tags.button, classes.button, spec.cancelLabel);
+    confirm.addEventListener(DomEvent.Click, () => finish(content.read()));
+    cancel.addEventListener(DomEvent.Click, () => finish(spec.cancelValue));
+    const buttons = El(tags.div, classes.buttons);
+    buttons.append(cancel, confirm);
+    return { buttons, confirm };
+}
+
+function keyHandler(content, finish, confirm)
+{
+    const behaviour = BehaviourOf(kit.componentNames.modal);
+    return event =>
+    {
+        if (event.key === KeyName.Escape && behaviour.closeOnEsc)
+        {
+            finish(null);
+        }
+        if (event.key === KeyName.Enter && content.enterConfirms)
+        {
+            confirm.click();
+        }
+    };
+}
+
+function bindBackdrop(backdrop, finish)
+{
+    const behaviour = BehaviourOf(kit.componentNames.modal);
+    backdrop.addEventListener(DomEvent.Click, event =>
+    {
+        if (event.target === backdrop && behaviour.closeOnBackdrop)
+        {
+            finish(null);
+        }
+    });
+}
+
+// Opens a dialog: spec.fill(box) adds the content and returns { read, focus, enterConfirms }.
+function runDialog(spec)
+{
+    return new Promise(resolve =>
+    {
+        CloseMenu();
+        const shell = createShell(spec.title, spec.text);
+        const content = spec.fill(shell.box);
+        const finish = value =>
+        {
+            shell.backdrop.remove();
+            document.removeEventListener(DomEvent.KeyDown, onKey);
+            resolve(value);
+        };
+        const { buttons, confirm } = buildButtons(spec, finish, content);
+        const onKey = keyHandler(content, finish, confirm);
+        shell.box.append(buttons);
+        shell.backdrop.append(shell.box);
+        bindBackdrop(shell.backdrop, finish);
+        document.addEventListener(DomEvent.KeyDown, onKey);
+        KitFrame().append(shell.backdrop);
+        content.focus(confirm);
+    });
+}
+
+function dialogDefaults(options)
+{
+    return {
+        confirm: StudioText(textKeys.modalOk),
+        danger: false,
+        cancelLabel: StudioText(textKeys.modalCancel),
+        cancelValue: null,
+        ...options,
+    };
+}
+
+function buildInput(box, value)
+{
+    const field = El(tags.input, classes.control);
+    field.value = value;
+    box.append(field);
+    return field;
+}
+
+function buildFieldRows(box, fields)
+{
+    const rows = [];
+    for (const [name, value] of fields || [])
+    {
+        const row = El(tags.label, classes.row);
+        const field = El(tags.input, classes.control);
+        field.value = value;
+        rows.push([name, field]);
+        row.append(El(tags.span, classes.key, name), field);
+        box.append(row);
+    }
+    return rows;
+}
+
+function buildPicks(box, choices)
+{
+    const picks = [];
+    for (const choice of choices || [])
+    {
+        const row = El(tags.label, classes.item);
+        const check = El(tags.input);
+        check.type = modal.checkboxType;
+        check.checked = true;
+        picks.push([choice, check]);
+        row.append(check, El(tags.span, '', choice));
+        box.append(row);
+    }
+    return picks;
+}
+
+function modalAnswer(options, field, fieldRows, picks)
+{
+    if (field)
+    {
+        return field.value.trim();
+    }
+    if (fieldRows.length > 0)
+    {
+        return Object.fromEntries(fieldRows.map(([name, row]) => [name, row.value]));
+    }
+    return options.choices
+        ? picks.filter(([, check]) => check.checked).map(([name]) => name)
+        : true;
+}
+
+function fillModal(options)
+{
+    return box =>
+    {
+        if (options.pre)
+        {
+            box.classList.add(classes.wide);
+            box.append(El(tags.pre, classes.pre, options.pre));
+        }
+        const field = options.input === undefined
+            ? null
+            : buildInput(box, options.input);
+        if (options.fields)
+        {
+            box.classList.add(classes.wide);
+        }
+        const fieldRows = buildFieldRows(box, options.fields);
+        const picks = buildPicks(box, options.choices);
+        return {
+            enterConfirms: Boolean(field) || fieldRows.length > 0,
+            read: () => modalAnswer(options, field, fieldRows, picks),
+            focus: confirm =>
+            {
+                (field || fieldRows[0]?.[1] || confirm).focus();
+                field?.select?.();
+            },
+        };
+    };
+}
+
+/**
+ * One dialog for confirm, rename and pick-many. options: title, text, pre, input, choices, fields,
+ * confirm, danger, cancelLabel, cancelValue. Resolves with the answer, or the cancel value.
+ */
+export function Modal(options)
+{
+    const spec = dialogDefaults(options);
+    return runDialog({ ...spec, fill: fillModal(spec) });
+}
+
+function buildFormInput(row)
+{
+    if (row.type === rowTypes.select)
+    {
+        const select = El(tags.select, classes.control);
+        row.options.forEach(option => select.append(El(tags.option, '', option)));
+        select.value = row.value;
+        return select;
+    }
+    if (row.type === rowTypes.textarea)
+    {
+        const area = El(tags.textarea, classes.control);
+        area.value = row.value;
+        return area;
+    }
+    const isCheck = row.type === rowTypes.check;
+    const input = El(tags.input, isCheck ? '' : classes.control);
+    if (isCheck)
+    {
+        input.type = modal.checkboxType;
+        input.checked = Boolean(row.value);
+        return input;
+    }
+    input.type = modal.textType;
+    input.value = row.value;
+    return input;
+}
+
+/** One form row: its label element and a read() for its value. */
+export function FormRow(row)
+{
+    const isCheck = row.type === rowTypes.check;
+    const checkClass = isCheck
+        ? ` ${classes.checkRow}`
+        : '';
+    const line = El(tags.label, classes.row + checkClass);
+    if (row.tip)
+    {
+        line.title = row.tip;
+    }
+    const input = buildFormInput(row);
+    line.append(El(tags.span, classes.key, row.label), input);
+    return {
+        line,
+        read: () => isCheck
+            ? input.checked
+            : input.value,
+    };
+}
+
+function fillForm(rows)
+{
+    return box =>
+    {
+        box.classList.add(classes.wide, classes.formModal);
+        const readers = [];
+        for (const row of rows)
+        {
+            if (row.type === rowTypes.head)
+            {
+                box.append(El(tags.div, classes.sectionLabel, row.label));
+                continue;
+            }
+            const built = FormRow(row);
+            box.append(built.line);
+            readers.push([row.key, built.read]);
+        }
+        return {
+            enterConfirms: false,
+            read: () => Object.fromEntries(readers.map(([key, read]) => [key, read()])),
+            focus: confirm => confirm.focus(),
+        };
+    };
+}
+
+/** A form dialog: options title, text, rows, confirm, danger. Resolves to the values, or null. */
+export function FormModal(options)
+{
+    const spec = dialogDefaults(options);
+    return runDialog({ ...spec, fill: fillForm(spec.rows) });
+}

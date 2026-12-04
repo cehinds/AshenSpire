@@ -1,0 +1,11 @@
+{
+  "$note": "z-index per layer; higher sits on top. Menus, toasts and dialogs stay above all of these.",
+  "layers": {
+    "topbar": 22,
+    "galleryToolbar": 20,
+    "floatingPanes": 16,
+    "autoHiddenPanes": 14,
+    "dockedPanes": 10,
+    "documentWell": 1
+  }
+}
