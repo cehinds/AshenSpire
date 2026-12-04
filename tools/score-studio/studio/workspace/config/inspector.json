@@ -115,6 +115,7 @@
     "code": "</>",
     "undo": "↶",
     "apply": "✓",
+    "backToApplied": "↺",
     "fieldIcon": "◆",
     "autoName": "✦"
   },
@@ -255,8 +256,7 @@
     }
   },
   "basics": {
-    "$note": "The Card basics fields. kind list picks from choices; number picks 0 to max or a typed number. keys are the card's own properties: a field the card holds none of reads as the game's default. shown lists the ones a card starts with; + Add offers the rest.",
-    "shown": ["class", "school", "type", "rarity", "target", "spCost", "mpCost"],
+    "$note": "The Card basics fields. kind list picks from choices; number picks 0 to max or a typed number. keys are the card's own properties: a field the card holds none of reads as the game's default. The ones a card starts with are in sectionTools.json parts.E2; + Add offers the rest.",
     "defaultColumns": 2,
     "defaultLabelWidth": 56,
     "minLabelWidth": 24,

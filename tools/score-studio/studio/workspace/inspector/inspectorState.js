@@ -1,11 +1,13 @@
 // What the inspector remembers: the view it shows, the lock, the Card basics fields shown and
 // each section's settings. Only the last two persist; the card itself stays in Studio's state.
 import inspector from '../config/inspector.json' with { type: 'json' };
+import tools from '../config/sectionTools.json' with { type: 'json' };
+import { DefaultParts, ValidParts } from './sectionParts.js';
 import { ReadStoredJson, WriteStoredJson } from '../../studioEnv.js';
 import { state } from '../../studioState.js';
 import { FindGalleryEntity, GalleryKind } from '../../../workingContext.js';
 
-const { basics, views, sections } = inspector;
+const { views, sections } = inspector;
 const listeners = new Set();
 const ui = {
     kind: GalleryKind.Cards,
@@ -18,13 +20,34 @@ const ui = {
 function defaultPrefs()
 {
     return {
-        shown: [...basics.shown],
+        parts: Object.fromEntries(
+            Object.keys(tools.parts).map((id) => [id, DefaultParts(id)]),
+        ),
         sections: structuredClone(
             Object.fromEntries(
                 Object.entries(sections).map(([id, section]) => [id, section.defaults]),
             ),
         ),
     };
+}
+
+// The Card basics fields were stored as "shown" before every section had parts.
+function storedParts(stored, defaults)
+{
+    const parts = { ...defaults.parts };
+    const basicsId = inspector.ids.basics;
+    if (Array.isArray(stored.shown))
+    {
+        parts[basicsId] = stored.shown;
+    }
+    for (const [id, list] of Object.entries(stored.parts ?? {}))
+    {
+        if (Array.isArray(list))
+        {
+            parts[id] = ValidParts(id, list);
+        }
+    }
+    return parts;
 }
 
 function preferences()
@@ -34,9 +57,7 @@ function preferences()
         const stored = ReadStoredJson(inspector.storageKey, {});
         const defaults = defaultPrefs();
         ui.prefs = {
-            shown: Array.isArray(stored.shown)
-                ? stored.shown
-                : defaults.shown,
+            parts: storedParts(stored, defaults),
             sections: {
                 ...defaults.sections,
                 ...stored.sections,
@@ -132,18 +153,36 @@ export function ToggleOpenEffect(key)
     NotifyInspectorChange();
 }
 
+/** The parts a section shows, in order. */
+export function ShownParts(sectionId)
+{
+    return [...preferences().parts[sectionId]];
+}
+
+/** Replaces the parts a section shows. */
+export function SetShownParts(sectionId, ids)
+{
+    preferences().parts[sectionId] = ValidParts(sectionId, ids);
+    savePreferences();
+    NotifyInspectorChange();
+}
+
+/** Brings the section's default parts back. */
+export function ResetShownParts(sectionId)
+{
+    SetShownParts(sectionId, DefaultParts(sectionId));
+}
+
 /** The Card basics field ids shown, in order. */
 export function ShownFieldIds()
 {
-    return [...preferences().shown];
+    return ShownParts(inspector.ids.basics);
 }
 
 /** Replaces the Card basics fields shown. */
 export function SetShownFieldIds(ids)
 {
-    preferences().shown = [...ids];
-    savePreferences();
-    NotifyInspectorChange();
+    SetShownParts(inspector.ids.basics, ids);
 }
 
 /** A section's settings as one object of text values. */
