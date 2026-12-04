@@ -1,6 +1,6 @@
-/* The top bar's own additions to the mockup: the project name beside the menus, and the second
-   row the bar takes when the menus would run into the fold button. --menus-w is the width the
-   menu buttons take, set by the fit. */
+/* The top bar's own additions to the mockup: the project name beside the menus, and the burger
+   that holds the menus when they would run into the fold button. --menus-w is the width the
+   menus (or the burger) take, set by the fit. */
 .topbar .menus
 {
     max-width: 100%;
@@ -40,26 +40,12 @@
     color: var(--amber);
 }
 
-.topbar.is-wrap
+.topbar.is-burger .menus .ctl:not(.menu-burger)
 {
-    grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: 4px;
+    display: none;
 }
 
-.topbar.is-wrap > .studio-project-name
+.topbar.is-burger .menu-burger
 {
-    margin-left: 0;
-    max-width: 100%;
-}
-
-.topbar.is-wrap .topbar-right
-{
-    grid-column: 2;
-    grid-row: 1;
-}
-
-.topbar.is-wrap .menus
-{
-    grid-column: 1 / -1;
-    grid-row: 2;
+    display: inline-flex;
 }

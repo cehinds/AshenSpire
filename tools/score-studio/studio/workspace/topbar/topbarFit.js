@@ -5,7 +5,7 @@ import { KitFrame } from '../kit/kitHost.js';
 import { Pixels } from '../kit/el.js';
 
 const { fit, ids } = topbar;
-const STAGE_CLASSES = [...Object.values(fit.stages), fit.wrap.stage];
+const STAGE_CLASSES = [...Object.values(fit.stages), fit.burger.stage];
 const PARTS = Object.keys(fit.widths);
 const LAST_STEP = 0;
 const SIDES = 2;
@@ -52,9 +52,9 @@ export function PickTopbarStage(width, menusWidth)
 }
 
 /** True when the menus and the fold button leave the project name too little room. */
-export function MenusNeedWrap(width, menusWidth, foldWidth)
+export function MenusNeedBurger(width, menusWidth, foldWidth)
 {
-    return menusWidth + fit.gap + foldWidth + fit.wrap.nameMinPx > width;
+    return menusWidth + fit.gap + foldWidth + fit.burger.nameMinPx > width;
 }
 
 function menusRowWidth(bar)
@@ -75,11 +75,14 @@ function innerWidth(bar)
     return bar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
 }
 
-function wrapMenus(bar, stage, width, menusWidth)
+function foldMenus(bar, stage, width, menusWidth)
 {
     const foldWidth = bar.querySelector(`#${ids.fold}`).offsetWidth;
-    const wraps = stage === fit.stages.menu && MenusNeedWrap(width, menusWidth, foldWidth);
-    bar.classList.toggle(fit.wrap.stage, wraps);
+    const folds = stage === fit.stages.menu && MenusNeedBurger(width, menusWidth, foldWidth);
+    bar.classList.toggle(fit.burger.stage, folds);
+    return folds
+        ? bar.querySelector(`#${ids.burger}`).offsetWidth
+        : menusWidth;
 }
 
 /** Picks the stage for the bar's width now and writes its class and size variables. */
@@ -96,8 +99,8 @@ export function FitTopbar()
     const picked = PickTopbarStage(width, menusWidth);
     bar.classList.add(picked.stage);
     bar.dataset[fit.stageAttribute] = picked.stage;
-    bar.style.setProperty(fit.wrap.menusWidthVariable, Pixels(menusWidth));
-    wrapMenus(bar, picked.stage, width, menusWidth);
+    const shownWidth = foldMenus(bar, picked.stage, width, menusWidth);
+    bar.style.setProperty(fit.burger.menusWidthVariable, Pixels(shownWidth));
     PARTS.forEach((part) =>
     {
         bar.style.setProperty(fit.variables[part], Pixels(picked.sizes[part]));
