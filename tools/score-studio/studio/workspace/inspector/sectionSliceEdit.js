@@ -3,6 +3,7 @@
 import tools from '../config/sectionTools.json' with { type: 'json' };
 import { MutateSelectedCard } from '../../cardEdit.js';
 import { GetCardTarget, SetCardTarget } from '../../cardModel.js';
+import { DropStaleTextClauses } from '../../cardText.js';
 import { HpCostOp, SetHpCost } from '../../cardInspectorEdits.js';
 import { SetSectionDerivedReader } from './sectionMemory.js';
 import { WithCardSelected } from './cardFieldEdits.js';
@@ -55,7 +56,17 @@ function restoreDerived(sectionId, def, data)
     }
 }
 
-function restoreKeys(sectionId, data)
+// Custom card text keeps its words, but a sentence about a mechanic the restore took away goes.
+function dropTextOfRemovedMechanics(sectionId, def, dropStale)
+{
+    if (memory.regeneratesText[sectionId])
+    {
+        dropStale(def);
+    }
+}
+
+/** The edit that puts the slice's keys on a card; dropStale clears text of removed mechanics. */
+export function RestoreKeysEdit(sectionId, data, dropStale = DropStaleTextClauses)
 {
     return (def) =>
     {
@@ -69,6 +80,7 @@ function restoreKeys(sectionId, data)
             delete def[key];
         }
         restoreDerived(sectionId, def, data);
+        dropTextOfRemovedMechanics(sectionId, def, dropStale);
     };
 }
 
@@ -87,6 +99,6 @@ export function WriteSlice(sectionId, cardId, sliceText)
     const data = JSON.parse(sliceText);
     WithCardSelected(
         cardId,
-        () => MutateSelectedCard(restoreKeys(sectionId, data), restoreOptions(sectionId)),
+        () => MutateSelectedCard(RestoreKeysEdit(sectionId, data), restoreOptions(sectionId)),
     );
 }
