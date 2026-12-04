@@ -22,7 +22,8 @@ const SECTIONS_SELECTOR = '.gal-sections';
 const REVEAL_SCROLL_OPTIONS = Object.freeze({ block: 'nearest' });
 const pendingReveal = new Set();
 
-function galleryTileSelector(kind, id)
+/** The CSS selector of one gallery tile, by kind and id. */
+export function GalleryTileSelector(kind, id)
 {
     const tileClass = GalleryTileClass[kind];
     const idAttribute = `${DataAttributePrefix}${TileIdAttribute[kind]}`;
@@ -37,7 +38,7 @@ function activeTile(kind)
         return null;
     }
     const grid = GalleryGrid(kind);
-    return grid?.querySelector(galleryTileSelector(kind, id)) || null;
+    return grid?.querySelector(GalleryTileSelector(kind, id)) || null;
 }
 
 function scrollToActiveTile(kind)

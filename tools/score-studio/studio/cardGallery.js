@@ -49,12 +49,13 @@ import { DomEvent, KeyName } from './kit/dom.js';
 import { DomIds } from './kit/studioConfig.js';
 import { DecorateTile, SyncTileChecks } from './kit/tileActions.js';
 import {
-    consumeReveal,
     GalleryTileClass,
+    GalleryTileSelector,
+    RevealActiveTile,
     SELECTED_TILE_CLASS,
     SelectStudioCard,
     SelectStudioItem,
-    RevealActiveTile,
+    consumeReveal,
 } from './galleryActive.js';
 export { SelectStudioCard, SelectStudioItem, RevealActiveTile };
 import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
@@ -197,7 +198,7 @@ function decorateCardTile(tile, def)
 
 export function UpdateCardTileInPlace(cardId)
 {
-    const tile = document.querySelector(galleryTileSelector(GalleryKind.Cards, cardId));
+    const tile = document.querySelector(GalleryTileSelector(GalleryKind.Cards, cardId));
     const def = state.cards.find(card => card.id === cardId);
     if (!tile || !def)
     {
