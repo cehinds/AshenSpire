@@ -204,7 +204,18 @@ function repairPoiseBonus(entity) {
   if (bonus > poise.max && Number.isSafeInteger(poise.max)) poise.max += bonus;
 }
 
-export function restoreCombatSnapshot({ registries, rng, snapshot, fallbackAttackSlotCount, fallbackRemovedAttackSlotIds, fallbackDerivedStatRuleSnapshot, fallbackAttributeMode, fallbackPoolDeck, fallbackStartingDeckDeployed, expectedGameProfile = null }) {
+export function restoreCombatSnapshot({
+  registries,
+  rng,
+  snapshot,
+  fallbackAttackSlotCount,
+  fallbackRemovedAttackSlotIds,
+  fallbackDerivedStatRuleSnapshot,
+  fallbackAttributeMode,
+  fallbackPoolDeck,
+  fallbackStartingDeckDeployed,
+  expectedGameProfile = null,
+}) {
   // A fight saved before the range rename reads melee/reach/ranged (combatRanges.js);
   // the caller's object is left as saved.
   const saved = structuredClone(snapshot);
