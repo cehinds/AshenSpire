@@ -56,6 +56,12 @@
       "$note": "One pointer drag for the dock kit: start threshold, move, drop, and Escape or a cancelled pointer to put things back. Listeners last for one drag."
     },
     {
+      "id": "dockConfig",
+      "path": "./dock/dockConfig.js",
+      "enabled": true,
+      "$note": "Resolves extends chains for the dock's pane families and layouts: ResolveExtends and ResolvePane. No DOM, no listeners."
+    },
+    {
       "id": "kitVsMenu",
       "path": "./kit/vsMenu.js",
       "enabled": true,
