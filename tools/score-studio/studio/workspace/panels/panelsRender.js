@@ -91,6 +91,13 @@ function storeFoldedKeys()
     };
 }
 
+/** Draws everything again, even when nothing changed (after handlers were installed). */
+export function RedrawPanels()
+{
+    lastDrawn = null;
+    RenderPanelsNow();
+}
+
 /** Starts the dock: tidies the panels, draws them and redraws on every store change. */
 export function InitPanels()
 {

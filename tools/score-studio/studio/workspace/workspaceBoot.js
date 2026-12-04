@@ -2,7 +2,9 @@
 // Panels, the top bar and the other areas start here as the build waves land.
 import workspace from './config/workspace.json' with { type: 'json' };
 import { ApplyComponents } from './kit/components.js';
-import { InitPanels } from './panels/panelsRender.js';
+import { InstallPanelsInteraction } from './panels/panelsInteraction.js';
+import { InitPanels, RedrawPanels } from './panels/panelsRender.js';
+import { InstallPanelsSections } from './panels/panelsSections.js';
 
 function frameElement()
 {
@@ -28,6 +30,9 @@ export function InitWorkspace()
     }
     ApplyComponents();
     InitPanels();
+    InstallPanelsSections();
+    InstallPanelsInteraction();
+    RedrawPanels();
     return true;
 }
 

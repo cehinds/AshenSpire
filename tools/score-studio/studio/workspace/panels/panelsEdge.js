@@ -29,7 +29,7 @@ import {
 } from './panelsStore.js';
 import { MakeTab } from './panelsTabs.js';
 import { PanelTabMenu } from './panelsTabMenus.js';
-import { IsTabDragging } from './panelsTabState.js';
+import { IsTabDragging } from './panelsDragState.js';
 import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
 
 const {
