@@ -1,5 +1,5 @@
 {
-  "request": "The dock workspace is the default Score Studio layout: Cards, Items, Effects, Sandbox and Play as centre tabs, Properties on the right, Deploy and Lists on the left, a status bar at the bottom. Window, Layouts applies Playtesting. ?workspace=classic shows the old layout.",
+  "request": "The dock workspace is the default Score Studio layout, as in the workspace mockup: the Gallery in the centre, the Inspector (Properties) over Deploy and Lists in the right dock, Effects, Sandbox and Play as auto-hidden edge tabs along the bottom, Items reopenable from Window, a status bar at the bottom. Window, Layouts applies Playtesting. ?workspace=classic shows the old layout.",
   "viewports": [
     {
       "name": "desktop",
@@ -22,38 +22,40 @@
       "success": [
         {
           "kind": "visible",
-          "label": "Cards centre tab",
-          "selector": ".dockws-zone-center .dockws-tab[data-pane=\"cards\"]"
-        },
-        {
-          "kind": "visible",
-          "label": "Items centre tab",
-          "selector": ".dockws-zone-center .dockws-tab[data-pane=\"items\"]"
-        },
-        {
-          "kind": "visible",
-          "label": "Effects centre tab",
-          "selector": ".dockws-zone-center .dockws-tab[data-pane=\"effects\"]"
-        },
-        {
-          "kind": "visible",
-          "label": "Sandbox centre tab",
-          "selector": ".dockws-zone-center .dockws-tab[data-pane=\"sandbox\"]"
-        },
-        {
-          "kind": "visible",
-          "label": "Play centre tab",
-          "selector": ".dockws-zone-center .dockws-tab[data-pane=\"play\"]"
-        },
-        {
-          "kind": "visible",
-          "label": "Properties on the right",
-          "selector": ".dockws-zone-right .dockws-tab[data-pane=\"properties\"]"
+          "label": "The Gallery is the centre document tab",
+          "selector": ".dockws-zone-center .doc-tab[data-pane=\"cards\"]"
         },
         {
           "kind": "count",
-          "label": "Deploy and Lists is in the dock",
-          "selector": "[data-pane=\"deploy\"]",
+          "label": "The centre holds the Gallery alone",
+          "selector": ".dockws-zone-center .doc-tab",
+          "eq": 1
+        },
+        {
+          "kind": "visible",
+          "label": "Effects is an edge tab along the bottom",
+          "selector": ".dockws-edge-bottom .edge-tab[data-pane=\"effects\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "Sandbox is an edge tab along the bottom",
+          "selector": ".dockws-edge-bottom .edge-tab[data-pane=\"sandbox\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "Play is an edge tab along the bottom",
+          "selector": ".dockws-edge-bottom .edge-tab[data-pane=\"play\"]"
+        },
+        {
+          "kind": "count",
+          "label": "The Inspector is in the right dock",
+          "selector": ".dockws-zone-right .dockws-pane[data-pane=\"properties\"]",
+          "min": 1
+        },
+        {
+          "kind": "count",
+          "label": "Deploy and Lists is in the right dock",
+          "selector": ".dockws-zone-right .dockws-pane[data-pane=\"deploy\"]",
           "min": 1
         },
         {
