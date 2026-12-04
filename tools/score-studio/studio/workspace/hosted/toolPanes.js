@@ -7,7 +7,7 @@ import { OpenGameRules } from '../../gameRulesHost.js';
 import { RenderSandbox } from '../../sandbox.js';
 import { RenderWeights } from '../../weightsPanel.js';
 import { El } from '../kit/el.js';
-import { ActivateStudioTab, HostElement } from './hostElement.js';
+import { ActivateStudioTab, HostedElementOf, HostElement } from './hostElement.js';
 
 const { tags, classes, toolPanes, start: StartName } = hosted;
 const MISSING_TEXT = 'workspaceHosted.tools.missing';
@@ -56,7 +56,7 @@ export function DrawToolPane(body, id)
     {
         return;
     }
-    const element = document.querySelector(tool.selector);
+    const element = HostedElementOf(id) ?? document.querySelector(tool.selector);
     if (!element)
     {
         body.append(El(tags.div, classes.empty, StudioText(MISSING_TEXT)));

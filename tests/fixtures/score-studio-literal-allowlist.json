@@ -1350,6 +1350,9 @@
     "tools/score-studio/studio/workspace/topbar/runMenu.js": {
       "max": 17
     },
+    "tools/score-studio/studio/workspace/topbar/showGame.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/topbar/stateMenu.js": {
       "max": 0
     },

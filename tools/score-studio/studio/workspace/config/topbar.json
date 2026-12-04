@@ -88,7 +88,7 @@
   },
   "branchPathSeparator": "/",
   "runPlaces": {
-    "$note": "Run in: where the Playtest pane sits. well puts it beside the gallery, zone docks it, float opens a window.",
+    "$note": "Run in: where the Playtest pane sits. well puts it beside the gallery, zone docks it, float opens a window. openWhenClosed: Run opens a closed Playtest pane in its home place (false shows the game in the Inspector Play view instead).",
     "list": [
       {
         "id": "center",
@@ -110,7 +110,8 @@
         }
       }
     ],
-    "pane": "J"
+    "pane": "J",
+    "openWhenClosed": true
   },
   "storage": {
     "$note": "Menu bar preferences kept in this browser: which menus are hidden and whether toasts show.",

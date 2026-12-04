@@ -155,6 +155,36 @@ test('a parked element moves into a pane body and goes home when the body leaves
   assert.equal(mover.HostKeyOf(element), null);
 });
 
+test('a redraw finds the hosted element in its old body and keeps it in the pane', () =>
+{
+  const legacy = new FakeNode();
+  const element = new FakeNode();
+  legacy.append(element);
+  const oldBody = new FakeNode();
+  mover.HostElement('X:redraw', element, oldBody, { styled: true });
+  oldBody.connectedFlag = false;
+  assert.equal(mover.HostedElementOf('X:redraw'), element);
+  const newBody = new FakeNode();
+  mover.HostElement('X:redraw', mover.HostedElementOf('X:redraw'), newBody, { styled: true });
+  mover.ReleaseDetached();
+  assert.equal(element.parentNode, newBody);
+  assert.equal(mover.HostKeyOf(element), 'X:redraw');
+  assert.ok(element.attributes.has('data-studio-hosted'));
+  newBody.connectedFlag = false;
+  mover.ReleaseDetached();
+  assert.equal(element.parentNode, legacy);
+  assert.equal(mover.HostedElementOf('X:redraw'), null);
+});
+
+test('the tool panes and Playtest ask the registry for their element before the page', () =>
+{
+  ['toolPanes', 'playPane'].forEach((file) =>
+  {
+    const source = read(`studio/workspace/hosted/${file}.js`);
+    assert.match(source, /HostedElementOf\([^)]*\) \?\?/);
+  });
+});
+
 test('a second pane takes the element and the first is told', () =>
 {
   const legacy = new FakeNode();
