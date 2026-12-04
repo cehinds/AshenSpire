@@ -647,3 +647,110 @@ test('redock re-places the pane after the dock host appears or goes away', () =>
   api.redock();
   assert.ok(doc.getElementById('tab-cards').querySelector('#studio-customization-pane'));
 }));
+
+const OLD_VIEW_IDS = ['properties', 'design', 'weights', 'decks', 'icons', 'rules', 'play'];
+const viewTabIds = (doc) => doc.getElementById('studio-customization-pane')
+  .querySelectorAll('.customization-view-tab')
+  .map((tab) => tab.dataset.viewTab);
+const viewOptionIds = (doc) => doc.getElementById('customization-view')
+  .querySelectorAll('option')
+  .map((option) => option.getAttribute('value'));
+const withPlayHost = (dom, extra = {}) => fixture(dom, new Map(), {
+  views: {
+    decks: () => dom.document.getElementById('deck-panel'),
+    play: () => dom.document.getElementById('play-game-host'),
+  },
+  ...extra,
+});
+
+function addPlayHost(dom)
+{
+  const section = dom.document.createElement('section');
+  section.id = 'tab-play';
+  const host = dom.document.createElement('div');
+  host.id = 'play-game-host';
+  section.append(host);
+  dom.document.body.append(section);
+  return host;
+}
+
+test('the Properties views are the same views in the same order as before the registry', () => withKitDom(dom => {
+  const { api, doc } = fixture(dom);
+  assert.deepEqual(viewTabIds(doc), OLD_VIEW_IDS);
+  const playTab = doc.getElementById('studio-customization-pane').querySelector('[data-view-tab="play"]');
+  assert.equal(playTab.hidden, true, 'Play has no host on this page');
+  OLD_VIEW_IDS.forEach((id) => assert.equal(api.hasView(id), true, id));
+  assert.equal(api.hasView('nothing'), false);
+  assert.deepEqual(viewOptionIds(doc), OLD_VIEW_IDS);
+  const labels = doc.getElementById('customization-view').querySelectorAll('option')
+    .map((option) => option.textContent);
+  assert.deepEqual(labels, OLD_VIEW_IDS.map((id) => StudioText(`editorDock.views.${id}`)));
+}));
+
+test('with a Play host the Play view is there, last, and holds the host', () => withKitDom(dom => {
+  const { api, doc } = withPlayHost(dom, { document: dom.document });
+  const host = addPlayHost(dom);
+  api.refresh();
+  assert.deepEqual(viewTabIds(doc), OLD_VIEW_IDS);
+  api.setView('play');
+  assert.equal(host.parentNode.dataset.customizationView, 'play');
+}));
+
+test('a view list from the registry decides which views exist', () => withKitDom(dom => {
+  const views = [
+    { id: 'properties', label: 'Properties' },
+    { id: 'rules', label: 'Rules' },
+  ];
+  const { api, doc } = fixture(dom, new Map(), { featureViews: () => views });
+  assert.deepEqual(viewTabIds(doc), ['properties', 'rules']);
+  assert.deepEqual(viewOptionIds(doc), ['properties', 'rules']);
+  assert.equal(api.hasView('play'), false);
+  assert.equal(api.hasView('rules'), true);
+  assert.throws(() => api.setView('play'), /Unknown customization view/);
+  assert.equal(doc.getElementById('customization-view').querySelectorAll('option')[1].textContent, 'Rules');
+}));
+
+test('a saved view that the registry no longer has opens Properties', () => withKitDom(dom => {
+  const stored = new Map([['ashenspire:scoreStudioCustomizationView:v1', 'play']]);
+  const { api } = fixture(dom, stored, { featureViews: () => [{ id: 'properties', label: 'Properties' }] });
+  assert.equal(api.getView(), 'properties');
+}));
+
+test('syncViews drops a view that left the list and gives its element back to its place', () => withKitDom(dom => {
+  const state = { list: OLD_VIEW_IDS.map((id) => ({ id, label: id })) };
+  const host = addPlayHost(dom);
+  const { api, doc } = fixture(dom, new Map(), {
+    featureViews: () => state.list,
+    views: { play: () => host, decks: () => doc2().getElementById('deck-panel') },
+  });
+  function doc2() { return dom.document; }
+  api.setView('play');
+  assert.equal(host.parentNode.dataset.customizationView, 'play');
+  state.list = state.list.filter((entry) => entry.id !== 'play');
+  api.syncViews();
+  assert.deepEqual(viewTabIds(dom.document), OLD_VIEW_IDS.filter((id) => id !== 'play'));
+  assert.equal(api.getView(), 'properties', 'the open view that left gives way to Properties');
+  assert.equal(host.parentNode.id, 'tab-play', 'the host is back where it came from');
+  state.list = OLD_VIEW_IDS.map((id) => ({ id, label: id }));
+  api.syncViews();
+  assert.deepEqual(viewTabIds(dom.document), OLD_VIEW_IDS);
+  api.setView('play');
+  assert.equal(host.parentNode.dataset.customizationView, 'play');
+}));
+
+test('syncViews with the same list changes nothing', () => withKitDom(dom => {
+  const list = OLD_VIEW_IDS.map((id) => ({ id, label: id }));
+  const { api, doc } = fixture(dom, new Map(), { featureViews: () => list });
+  const before = doc.getElementById('studio-customization-pane').querySelectorAll('.customization-view-tab');
+  api.syncViews();
+  const after = doc.getElementById('studio-customization-pane').querySelectorAll('.customization-view-tab');
+  assert.deepEqual(after, before);
+}));
+
+test('a view whose element the page lacks has its tab hidden, one the Studio hands over has not', () => withKitDom(dom => {
+  const { doc } = fixture(dom);
+  const tab = (id) => doc.getElementById('studio-customization-pane').querySelector(`[data-view-tab="${id}"]`);
+  assert.equal(tab('design').hidden, false, 'its element is on the page');
+  assert.equal(tab('decks').hidden, false, 'the Studio hands its element over');
+  assert.equal(tab('play').hidden, true, 'its element is not on the page');
+}));
