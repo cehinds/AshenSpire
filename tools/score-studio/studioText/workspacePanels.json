@@ -93,5 +93,21 @@
     "layoutSaved": "Saved layout {title}.",
     "layoutDeleted": "Deleted layout {title}.",
     "undo": "Undo"
+  },
+  "sections": {
+    "$note": "Sections inside panes: their tips, the tear-off menu and the parts of a split pane. {pane}, {name}, {part}, {left} and {right} are names.",
+    "fallbackPane": "this pane",
+    "foldOnly": "Click to fold. Drag to move it within this pane.",
+    "tearable": "Click to fold. Drag to move it; drag it out of {pane} to give it a pane of its own. Right-click for more.",
+    "openBeside": "Open beside {pane}",
+    "openBesideTip": "Its own pane, side by side.",
+    "openWell": "Open in C",
+    "openWellTip": "A tab in the document area.",
+    "openFloat": "Open floating",
+    "openFloatTip": "A window you can move, then dock anywhere.",
+    "notShowing": "{name} is not showing in {pane} right now.",
+    "sizeTip": "Drag to size {pane}. Double-click to fit its content.",
+    "partHandleTip": "{part}: drag it out of {pane} to give it a pane of its own; right-click for more.",
+    "partSplitterTip": "Drag to resize {left} and {right}"
   }
 }
