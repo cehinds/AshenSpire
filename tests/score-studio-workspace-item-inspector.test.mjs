@@ -23,6 +23,7 @@ globalThis.location ??= { pathname: '/', search: '', href: 'http://localhost/' }
 // cardEdit.js first: the Studio modules import each other in a ring that starts there.
 await import('../tools/score-studio/studio/cardEdit.js');
 const model = await import('../tools/score-studio/studio/workspace/inspector/itemViewModel.js');
+const titles = await import('../tools/score-studio/studio/workspace/inspector/itemTitles.js');
 
 const sword = {
   key: 'weapon:sword',
@@ -119,6 +120,16 @@ test('traits: the type gives base chips, the item its own editable rows', () =>
   assert.equal(rows[0].action, 'traitAmount');
   assert.deepEqual(rows[1].args, [1]);
   assert.deepEqual(model.ItemTraitRows(charm, deps()), []);
+});
+
+test('the four item sections take the item names; other panes keep theirs', () =>
+{
+  assert.equal(titles.ItemSectionTitle('E2'), words.item.sections.basics);
+  assert.equal(titles.ItemSectionTitle('E3'), words.item.sections.traits);
+  assert.equal(titles.ItemSectionTitle('E4'), words.item.sections.override);
+  assert.equal(titles.ItemSectionTitle('E5'), words.item.sections.parts);
+  assert.equal(titles.ItemSectionTitle('E6'), null);
+  assert.equal(titles.InspectedItemSectionTitle('E3'), null);
 });
 
 test('a base chip shows the label and amount, never the raw code', () =>
