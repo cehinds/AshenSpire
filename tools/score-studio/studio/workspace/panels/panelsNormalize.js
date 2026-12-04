@@ -1,6 +1,6 @@
 // What the mockup does before every paint: tidy splits and packed docks, drop the records of
 // torn-off sections whose pane closed, and complete the panels. Pure.
-import { NormalizePanels } from './panelsModel.js';
+import { NormalizePanels, NormalizeTabGroups } from './panelsModel.js';
 import { NormalizeDockStacks } from './panelsModelDocks.js';
 import { NormalizeSplits } from './panelsModelSplits.js';
 import { PlacedPanel } from './panelsQueries.js';
@@ -20,6 +20,7 @@ export function NormalizeSectionPanes(panels)
 export function NormalizeLayout(panels)
 {
     NormalizePanels(panels);
+    NormalizeTabGroups(panels);
     NormalizeSplits(panels);
     NormalizeDockStacks(panels);
     NormalizeSectionPanes(panels);
