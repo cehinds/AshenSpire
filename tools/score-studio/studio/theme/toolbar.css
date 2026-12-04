@@ -217,6 +217,6 @@ body.studio-body.row-b-on.dock-workspace-on .studio-topbar
 }
 body.studio-body .gal-quick .ctl.primary
 {
-    color: #9db9ff;
+    color: var(--link);
     font-weight: 600;
 }

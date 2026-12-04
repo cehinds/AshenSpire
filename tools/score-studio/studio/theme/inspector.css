@@ -35,7 +35,7 @@ body.studio-body .customization-view-tab.s-btn:hover
 }
 body.studio-body .customization-view-tab.s-btn.is-active
 {
-    color: #9db9ff;
+    color: var(--link);
     font-weight: 600;
     background: var(--accent-soft);
     border-color: transparent;
@@ -119,7 +119,7 @@ body.studio-body .customization-entity-name .inspector-score-big
     font-family: var(--mono);
     font-size: 13px;
     font-weight: 600;
-    color: #9db9ff;
+    color: var(--link);
 }
 body.studio-body .customization-entity .inspector-preview-wrap
 {

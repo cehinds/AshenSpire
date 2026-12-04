@@ -2,7 +2,7 @@
 // menus, so a toolbar popover or a menu is never painted under a floating window or a flyout.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const themeFile = (name) => fileURLToPath(new URL(`../tools/score-studio/studio/theme/${name}`, import.meta.url));
@@ -44,4 +44,19 @@ test("row B sits above the dock's layers, so its popovers paint over floats and 
   assert.ok(values.popover > values['dock-overlay']);
   assert.ok(values.popover > values.flyout);
   assert.ok(values.popover > values['dock-float']);
+});
+
+test('the link blue and the select caret live in tokens.css, not typed into rules', () =>
+{
+  const tokens = read('tokens.css');
+  assert.match(tokens, /--link:\s*#9db9ff/);
+  assert.match(tokens, /--select-caret:\s*url\(/);
+  const files = readdirSync(fileURLToPath(new URL('../tools/score-studio/studio/theme/', import.meta.url)))
+    .filter((name) => name.endsWith('.css') && name !== 'tokens.css');
+  for (const name of files)
+  {
+    const css = read(name);
+    assert.equal(/#9db9ff/i.test(css), false, `${name} uses var(--link)`);
+    assert.equal(/%238a92a6/i.test(css), false, `${name} uses var(--select-caret)`);
+  }
 });

@@ -40,7 +40,7 @@ body.studio-body .deploy-pane button.ctl.is-open {
   border-color: var(--deploy-line-strong);
   background: var(--raised);
 }
-body.studio-body .deploy-pane button.ctl.accent { color: #9db9ff; font-weight: 600; }
+body.studio-body .deploy-pane button.ctl.accent { color: var(--link); font-weight: 600; }
 body.studio-body .deploy-pane button.ctl.accent:hover,
 body.studio-body .deploy-pane button.ctl.accent.is-open {
   border-color: var(--accent);
@@ -187,7 +187,7 @@ body.studio-body .deploy-pane .badge {
   overflow: hidden;
   border-radius: 4px;
   background: var(--accent-soft);
-  color: #9db9ff;
+  color: var(--link);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: .05em;

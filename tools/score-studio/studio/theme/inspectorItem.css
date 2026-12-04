@@ -35,7 +35,7 @@ body.studio-body #item-inspector-pane .score-metric strong
     font-family: var(--mono);
     font-size: 13px;
     font-weight: 600;
-    color: #9db9ff;
+    color: var(--link);
 }
 body.studio-body #item-inspector-pane .item-type-base-list
 {

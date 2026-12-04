@@ -286,7 +286,7 @@ body.studio-body.dock-workspace-on .inspector-resizer { display: none; }
   border-radius: 6px;
   background: #20242f;
   border: 1px solid var(--accent);
-  color: #9db9ff;
+  color: var(--link);
   font-size: 15px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, .5);
 }
