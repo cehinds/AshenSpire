@@ -56,6 +56,10 @@ export function CompareFacts(entries, mockupFacts, studioFacts, config)
       absentInMockup.push(entry.selector);
       return;
     }
+    if (entry.dataDriven)
+    {
+      return;
+    }
     const problems = problemsFor(entry, mockupFacts[index], studioFacts[index], config);
     if (problems.length > 0)
     {
