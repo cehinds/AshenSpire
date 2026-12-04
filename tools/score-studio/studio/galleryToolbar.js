@@ -60,6 +60,7 @@ const {
     idTemplates,
     classes: classConfig,
 } = toolbarConfig;
+const CLASS_SEPARATOR = ' ';
 const toolbars = new Map();
 
 function typeOf(contentId)
@@ -332,7 +333,8 @@ function assembleRow(parts, toolbar)
         ...others,
     );
     actions.append(...actionNodes);
-    parts.row.classList.add(css.row);
+    parts.row.classList.add(...css.row.split(CLASS_SEPARATOR));
+    parts.search.classList.add(...css.search.split(CLASS_SEPARATOR));
     parts.row.replaceChildren(
         toolbar.typeHost,
         parts.search,

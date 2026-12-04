@@ -123,7 +123,8 @@
     "listsGrid": "lists-grid"
   },
   "css": {
-    "row": "gal-toolbar-row",
+    "row": "toolbar gal-toolbar-row",
+    "search": "ctl search",
     "typeHost": "gal-picker gal-type-picker",
     "classHost": "gal-picker gal-class-picker",
     "filterWrap": "gal-filter-wrap",
@@ -136,7 +137,7 @@
     "menuCheck": "gal-filter-check",
     "menuSep": "gal-filter-sep",
     "selected": "is-selected",
-    "selectAllWrap": "gal-select-all-wrap",
+    "selectAllWrap": "ctl ghost gal-select-all-wrap",
     "actions": "gal-actions",
     "batchBar": "gal-batch-bar",
     "batchButton": "s-btn s-btn-sm",
