@@ -60,7 +60,7 @@
   },
   "pages": {
     "$note": "Paths under the served repo root.",
-    "studio": "tools/score-studio/",
+    "studio": "tools/score-studio/index.html",
     "componentCatalog": "docs/component-catalog.html"
   },
   "cards": {
@@ -123,13 +123,11 @@
   },
   "selectors": {
     "$note": "Page selectors; {id} is replaced by a card id.",
-    "cardTile": "[data-card-id=\"{id}\"]",
-    "cardSelection": "input[data-card-selection=\"{id}\"]",
-    "anyCardTile": ".studio-card-tile",
-    "selectionMode": "#card-selection-mode",
-    "quickBalanceCards": "#btn-quick-balance-cards",
-    "quickBalanceItems": "#btn-quick-balance-items",
+    "cardTile": ".tile[data-tile-id=\"{id}\"]",
+    "cardSelection": ".tile[data-tile-id=\"{id}\"] input.check",
+    "anyCardTile": ".tile.card-shape",
     "rebalanceModal": "#rebalance-modal",
+    "rebalancePanel": "#rebalance-modal > :first-child",
     "rebalanceCancel": "#rebalance-modal button[value=\"cancel\"]",
     "navigation": "#rebal-navigation",
     "cardBeforeFace": "#rebal-card-before .illustrated-card-face",
@@ -160,18 +158,32 @@
     "undo": "#btn-undo",
     "nextCard": "#btn-rebal-next-card",
     "cardPosition": "#rebal-card-position",
-    "galleryContentType": "#tab-cards .gallery-content-type",
     "scope": "#rebal-scope",
     "effectsSection": "#rebal-effects-section",
     "subclassCatalogInput": "#input-subclass-catalog",
     "subclassCatalogModal": "#subclass-catalog-modal",
     "deleteCard": "#btn-delete-card",
-    "componentComposition": "#score-studio-composition"
+    "componentComposition": "#score-studio-composition",
+    "workspaceReady": "[data-workspace-ready]",
+    "menuButton": ".topbar [data-menu]:text-is(\"{menu}\")",
+    "menuItem": ".menu .mi:has-text(\"{item}\")",
+    "deleteCardMenuItem": ".menu .mi:has-text(\"Delete\")"
   },
   "labels": {
     "$note": "Page text the test waits for or checks: the first and second preview variations and the item navigation label.",
     "firstVariation": "Variation 1",
     "secondVariation": "Variation 2",
     "nextItem": "Next item"
+  },
+  "menus": {
+    "$note": "Topbar menu rows that open the rebalance dialog: the menu button text and the row text.",
+    "quickBalanceCards": {
+      "menu": "Tools",
+      "item": "Rebalance power for selected cards…"
+    },
+    "quickBalanceItems": {
+      "menu": "Tools",
+      "item": "Rebalance power for items…"
+    }
   }
 }
