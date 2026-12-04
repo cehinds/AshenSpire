@@ -1834,3 +1834,16 @@ body.studio-body .publish-pr-link {
   overflow-y: auto;
   font-size: 0.85rem;
 }
+
+/* Views hosted in the workspace Inspector: a narrow page stacks the two-column editors. */
+body.studio-body [data-studio-hosted] { container-type: inline-size; }
+@container (max-width: 640px) {
+  body.studio-body .art-layout { display: flex; flex-direction: column; height: auto; overflow: visible; }
+  body.studio-body .art-controls-pane,
+  body.studio-body .art-preview-pane { overflow: visible; }
+  body.studio-body .art-preview-pane { order: -1; border-bottom: 1px solid var(--st-border); }
+  body.studio-body .art-controls-pane { border-right: none; }
+  body.studio-body .layer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.studio-body .layer-grid input,
+  body.studio-body .layer-grid select { min-width: 0; width: 100%; box-sizing: border-box; }
+}
