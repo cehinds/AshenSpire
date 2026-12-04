@@ -134,6 +134,7 @@
     "apply": "Apply",
     "applyTip": "Save this card to its JSON file",
     "pencilTip": "Edit how {name} works",
+    "codeTip": "Edit the code behind {name}",
     "moreTip": "{name}: undo, apply and more",
     "settingsTitle": "Edit {name}",
     "settingsSaved": "Updated {name} settings.",

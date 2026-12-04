@@ -44,6 +44,7 @@
     "toolIcon": "tool-icon",
     "toolWord": "tool-word",
     "sectionPencil": "ctl icon ghost no-fold sec-edit",
+    "sectionCode": "ctl icon ghost no-fold sec-edit sec-code",
     "sectionMore": "no-fold sec-more sec-edit",
     "ctl": "ctl",
     "group": "group",
@@ -86,6 +87,7 @@
     "separator": "·",
     "remove": "×",
     "pencil": "✎",
+    "code": "</>",
     "undo": "↶",
     "apply": "✓",
     "fieldIcon": "◆"
@@ -236,9 +238,10 @@
     }
   },
   "sectionMenu": {
-    "$note": "The sections that show Undo and Apply when the card has unsaved edits, and the ones with a settings pencil.",
-    "withTools": ["E2", "E5"],
-    "withPencil": ["E2"]
+    "$note": "The sections that show Undo and Apply when the card has unsaved edits, the ones with a settings pencil, and the ones with the code button (disabled: Studio has no code editor).",
+    "withTools": ["E2", "E3", "E4", "E5"],
+    "withPencil": ["E2"],
+    "withCode": ["E2", "E3", "E4", "E5"]
   },
   "text": {
     "$note": "Card text: the id of Studio's own Auto text switch, which Studio's edit functions read.",

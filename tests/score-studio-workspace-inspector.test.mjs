@@ -173,3 +173,16 @@ test('the inspector words exist for every view and field', () =>
     assert.ok(text.fields[field.id].tip, field.id);
   }
 });
+
+test('the code button sits on card sections only and has its words', () =>
+{
+  const text = readJson('studioText/workspaceInspector.json');
+  const cardSections = Object.values(inspector.ids);
+  assert.ok(inspector.sectionMenu.withCode.length > 0);
+  for (const id of inspector.sectionMenu.withCode)
+  {
+    assert.ok(cardSections.includes(id), id);
+  }
+  assert.ok(text.section.codeTip.includes('{name}'));
+  assert.ok(inspector.glyphs.code && inspector.classes.sectionCode.includes('sec-code'));
+});
