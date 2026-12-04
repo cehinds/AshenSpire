@@ -10,7 +10,8 @@ import {
     CreateWindowPanesList,
 } from './dockMenus.js';
 import { DockRenderer } from './dockRenderer.js';
-import { BuildPaneContent } from './paneFactories.js';
+import { FeatureContext } from '../features/featureContext.js';
+import { CreateFromModule } from '../studioModuleRegistry.js';
 import { CreatePane } from './studioPane.js';
 
 const DOM = workspace.dom;
@@ -43,8 +44,8 @@ export function MakePane({ registry, paneId, text, actions, mounts })
         text,
         actions,
     });
-    const built = entry.factory
-        ? BuildPaneContent(entry.factory, entry)
+    const built = entry.module
+        ? CreateFromModule(entry.module, FeatureContext(entry))
         : null;
     if (built)
     {

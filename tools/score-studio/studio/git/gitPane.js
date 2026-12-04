@@ -2,7 +2,6 @@
 // (deployClient.js); without --editor-write the pane says so and offers nothing.
 import table from './gitPane.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
-import { RegisterPaneFactory } from '../dock/paneFactories.js';
 import { GetBranches, PostFetch } from '../deployClient.js';
 import { DeployText, Words } from '../deployText.js';
 import { NotifyError, NotifySuccess } from '../deployNotify.js';
@@ -67,7 +66,8 @@ function buildPane()
     return root;
 }
 
-export function Wire()
+/** The pane's content: standard Create(context) for a feature's module. */
+export function Create()
 {
-    RegisterPaneFactory(table.factory, buildPane);
+    return buildPane();
 }

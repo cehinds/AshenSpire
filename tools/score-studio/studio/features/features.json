@@ -147,29 +147,27 @@
       "id": "history",
       "titleKey": "dock.panes.history",
       "enabled": false,
-      "content": {
-        "paneFactory": "history"
-      },
+      "content": {},
       "hosts": [
         "pane"
       ],
       "defaultHost": "pane",
       "family": "tool",
-      "home": "bottom"
+      "home": "bottom",
+      "module": "historyPane"
     },
     {
       "id": "git",
       "titleKey": "dock.panes.git",
       "enabled": false,
-      "content": {
-        "paneFactory": "git"
-      },
+      "content": {},
       "hosts": [
         "pane"
       ],
       "defaultHost": "pane",
       "family": "tool",
-      "home": "bottom"
+      "home": "bottom",
+      "module": "gitPane"
     },
     {
       "id": "propertiesView",

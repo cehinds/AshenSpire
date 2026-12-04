@@ -565,7 +565,7 @@
   },
   "structuralPaneFields": [
     "mount",
-    "factory",
+    "module",
     "family",
     "ownHeader",
     "role"

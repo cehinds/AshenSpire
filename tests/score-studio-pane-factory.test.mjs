@@ -1,4 +1,4 @@
-// A pane whose content a module builds: the feature names a factory, the dock calls it when the
+// A pane whose content a module builds: the feature names its module, the dock calls Create when the
 // pane is made and drops the element with the pane. No panel in the page is taken over.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import {
   memoryStorage,
   startWorkspace,
 } from './helpers/dock-workspace-fixture.mjs';
-import { RegisterPaneFactory } from '../tools/score-studio/studio/dock/paneFactories.js';
+import { RegisterStudioModule } from '../tools/score-studio/studio/studioModuleRegistry.js';
 import {
   InitFeatures,
   RegisterFeature,
@@ -16,11 +16,14 @@ import {
   UnregisterFeature,
 } from '../tools/score-studio/studio/features/featureRegistry.js';
 
+const RegisterPaneFactory = (id, create) => RegisterStudioModule(id, { Create: create });
+
 const TIMELINE = {
   id: 'timeline',
   titleKey: 'dock.panes.timeline',
   enabled: true,
-  content: { paneFactory: 'timelineTest' },
+  module: 'timelineTest',
+  content: {},
   hosts: ['pane'],
   defaultHost: 'pane',
   family: 'tool',
@@ -119,7 +122,7 @@ test('a factory that is not registered gives an empty pane, not a throw', () =>
     RegisterFeature({
       ...TIMELINE,
       id: 'ghost',
-      content: { paneFactory: 'nobody' },
+      module: 'nobody',
     });
     assert.ok(started.panes.get('ghost'));
     assert.equal(started.panes.get('ghost').Body.children.length, 0);

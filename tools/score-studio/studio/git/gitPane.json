@@ -1,6 +1,5 @@
 {
   "$note": "The Git pane: the branches the local server reports, switch and fetch. It shows a note when the server cannot run git. factory names the pane factory the feature uses; refreshMs is how often the branch list is read while the pane is in the page.",
-  "factory": "git",
   "refreshMs": 5000,
   "view": {
     "blockTag": "div",

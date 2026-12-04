@@ -2,7 +2,6 @@
 // The pane polls a revision number and draws again only when it changed.
 import table from './historyTimeline.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
-import { RegisterPaneFactory } from '../dock/paneFactories.js';
 import { HistoryRevision, HistorySnapshots, StepHistory } from '../history.js';
 import { BuildHistoryList } from './historyList.js';
 import { BuildTimeline, StepsFor } from './historyTimeline.js';
@@ -43,7 +42,8 @@ function buildPane()
     return root;
 }
 
-export function Wire()
+/** The pane's content: standard Create(context) for a feature's module. */
+export function Create()
 {
-    RegisterPaneFactory(table.factory, buildPane);
+    return buildPane();
 }

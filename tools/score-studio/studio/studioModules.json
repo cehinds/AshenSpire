@@ -233,14 +233,12 @@
       "id": "historyPane",
       "path": "./history/historyPane.js",
       "enabled": true,
-      "wiredByBoot": true,
       "$note": "The History pane: the undo and redo stacks as a timeline. Registers the factory the history feature names."
     },
     {
       "id": "gitPane",
       "path": "./git/gitPane.js",
       "enabled": true,
-      "wiredByBoot": true,
       "$note": "The Git pane: branches, switch and fetch over the local server's git routes. Registers the factory the git feature names."
     },
     {
@@ -249,6 +247,18 @@
       "enabled": true,
       "wiredByBoot": true,
       "$note": "Starts the status bar: registers its providers and factory and keeps it in the page while its feature is on."
+    },
+    {
+      "id": "studioModuleRegistry",
+      "path": "./studioModuleRegistry.js",
+      "enabled": true,
+      "$note": "The imported modules by manifest id; a feature's Create(context) is looked up here."
+    },
+    {
+      "id": "featureContext",
+      "path": "./features/featureContext.js",
+      "enabled": true,
+      "$note": "What a feature module's Create(context) is given: its entry, the page, text and change events."
     },
     {
       "id": "studioEvents",

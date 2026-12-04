@@ -345,9 +345,6 @@
     "tools/score-studio/studio/dock/dockWorkspaceFlag.js": {
       "max": 0
     },
-    "tools/score-studio/studio/dock/paneFactories.js": {
-      "max": 0
-    },
     "tools/score-studio/studio/dock/studioPane.js": {
       "max": 0
     },
@@ -379,6 +376,9 @@
       "max": 0
     },
     "tools/score-studio/studio/features/chromeHost.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/features/featureContext.js": {
       "max": 0
     },
     "tools/score-studio/studio/features/featureRegistry.js": {
@@ -677,6 +677,9 @@
     },
     "tools/score-studio/studio/studioModuleLoader.js": {
       "max": 9
+    },
+    "tools/score-studio/studio/studioModuleRegistry.js": {
+      "max": 1
     },
     "tools/score-studio/studio/studioState.js": {
       "max": 19

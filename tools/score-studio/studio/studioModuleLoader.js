@@ -1,5 +1,7 @@
 // Loads the Score Studio modules named in studioModules.json and wires them in manifest order.
 // The manifest sits beside this loader, so its module paths resolve against import.meta.url.
+import { RegisterStudioModule } from './studioModuleRegistry.js';
+
 const MANIFEST_FILE = './studioModules.json';
 const WIRE_EXPORT = 'Wire';
 
@@ -25,6 +27,7 @@ async function loadEntry(entry)
 {
     const studioModule = await import(new URL(entry.path, import.meta.url).href);
     loadedModules.set(entry.id, studioModule);
+    RegisterStudioModule(entry.id, studioModule);
 }
 
 /** { id, enabled } for each module in the manifest, for the feature registry. */

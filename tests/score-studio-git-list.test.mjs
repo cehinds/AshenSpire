@@ -62,5 +62,5 @@ test('the Git pane is a feature naming its factory, off until Settings turns it 
 {
   const entry = featureTable.features.find((feature) => feature.id === 'git');
   assert.equal(entry.enabled, false);
-  assert.equal(entry.content.paneFactory, 'git');
+  assert.equal(entry.module, 'gitPane');
 });
