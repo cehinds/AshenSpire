@@ -363,12 +363,7 @@ export function DockHostForRole(role)
 export function RevealRole(role)
 {
     const paneId = current?.PaneIdForRole(role);
-    if (!paneId || !current.isBuilt)
-    {
-        return false;
-    }
-    current.Reveal(paneId);
-    return true;
+    return Boolean(paneId) && RevealPane(paneId);
 }
 
 /** Applies the Nth dock layout when the dock is on; false when it did nothing. */
@@ -392,4 +387,12 @@ export function RevealPane(paneId)
     }
     current.Reveal(paneId);
     return true;
+}
+
+/** The current dock layout's name, or an empty string when the dock is off. */
+export function DockLayoutName()
+{
+    return current?.isBuilt
+        ? current.layoutManager.CurrentName
+        : '';
 }
