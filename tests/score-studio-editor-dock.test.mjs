@@ -44,7 +44,7 @@ function fixture(dom, stored = new Map(), extra = {}, { scoreSummary = false } =
   </main>`;
   const state = { selectedCardId: 'a', selectedItemKey: 'weapon:one', cards: [{ id: 'a', name: 'Alpha' }, { id: 'b', name: 'Beta' }] };
   const calls = [];
-  const ctx = { document: doc, state, views: { decks: doc.getElementById('deck-panel') },
+  const ctx = { document: doc, state, viewFactories: { deckList: () => doc.getElementById('deck-panel') },
     storage: { getItem: key => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) },
     selectCard: id => { state.selectedCardId = id; calls.push(['selectCard', id]); },
     selectItem: id => { state.selectedItemKey = id; calls.push(['selectItem', id]); },
@@ -656,13 +656,7 @@ const viewTabIds = (doc) => doc.getElementById('studio-customization-pane')
 const viewOptionIds = (doc) => doc.getElementById('customization-view')
   .querySelectorAll('option')
   .map((option) => option.getAttribute('value'));
-const withPlayHost = (dom, extra = {}) => fixture(dom, new Map(), {
-  views: {
-    decks: () => dom.document.getElementById('deck-panel'),
-    play: () => dom.document.getElementById('play-game-host'),
-  },
-  ...extra,
-});
+const withPlayHost = (dom, extra = {}) => fixture(dom, new Map(), extra);
 
 function addPlayHost(dom)
 {
@@ -719,13 +713,11 @@ test('a saved view that the registry no longer has opens Properties', () => with
 }));
 
 test('syncViews drops a view that left the list and gives its element back to its place', () => withKitDom(dom => {
-  const state = { list: OLD_VIEW_IDS.map((id) => ({ id, label: id })) };
+  const withSelector = (id) => ({ id, label: id, selector: id === 'play' ? '#play-game-host' : null });
+  const state = { list: OLD_VIEW_IDS.map(withSelector) };
+  const { api } = fixture(dom, new Map(), { featureViews: () => state.list });
   const host = addPlayHost(dom);
-  const { api, doc } = fixture(dom, new Map(), {
-    featureViews: () => state.list,
-    views: { play: () => host, decks: () => doc2().getElementById('deck-panel') },
-  });
-  function doc2() { return dom.document; }
+  api.refresh();
   api.setView('play');
   assert.equal(host.parentNode.dataset.customizationView, 'play');
   state.list = state.list.filter((entry) => entry.id !== 'play');
@@ -733,7 +725,7 @@ test('syncViews drops a view that left the list and gives its element back to it
   assert.deepEqual(viewTabIds(dom.document), OLD_VIEW_IDS.filter((id) => id !== 'play'));
   assert.equal(api.getView(), 'properties', 'the open view that left gives way to Properties');
   assert.equal(host.parentNode.id, 'tab-play', 'the host is back where it came from');
-  state.list = OLD_VIEW_IDS.map((id) => ({ id, label: id }));
+  state.list = OLD_VIEW_IDS.map(withSelector);
   api.syncViews();
   assert.deepEqual(viewTabIds(dom.document), OLD_VIEW_IDS);
   api.setView('play');
@@ -783,4 +775,71 @@ test('a view that leaves the list is left for Properties without overwriting the
   api.syncViews();
   assert.equal(api.getView(), 'properties');
   assert.equal(stored.get(key), 'play', 'the choice made by hand is kept for the next start');
+}));
+
+function roomsView(dom)
+{
+  const node = dom.document.createElement('div');
+  node.id = 'rooms-host';
+  const toolbar = dom.document.createElement('div');
+  toolbar.className = 'rooms-toolbar';
+  node.append(toolbar);
+  const entityHost = dom.document.createElement('div');
+  // Studio's element sits in the page; the factory puts the test's one there the first time.
+  const attached = () =>
+  {
+    if (!node.parentNode)
+    {
+      dom.document.body.append(node);
+    }
+    return node;
+  };
+  return {
+    node,
+    toolbar,
+    entityHost,
+    attached,
+    entry: {
+      id: 'rooms',
+      label: 'Rooms',
+      factory: 'roomsFactory',
+      toolbar: '.rooms-toolbar',
+      hostsEntity: true,
+      contextLabel: 'Rooms fields',
+      scope: 'room',
+    },
+  };
+}
+
+test('a view only the registry describes gets its element, toolbar, scope and label from data', () => withKitDom(dom => {
+  const rooms = roomsView(dom);
+  const { api, doc } = fixture(dom, new Map(), {
+    featureViews: () => [{ id: 'properties', label: 'Properties' }, rooms.entry],
+    viewFactories: { roomsFactory: () => rooms.attached() },
+    renderContextFields: () => false,
+  }, { scoreSummary: true });
+  api.setView('rooms');
+  assert.equal(rooms.node.parentNode.dataset.customizationView, 'rooms');
+  assert.equal(doc.getElementById('studio-customization-pane').getAttribute('data-scope'), 'room');
+  const slot = doc.getElementById('customization-view-toolbar');
+  assert.equal(rooms.toolbar.parentNode, slot, 'its toolbar sits under the header row');
+  assert.equal(slot.hidden, false);
+  assert.equal(doc.querySelector('.customization-context-fields').getAttribute('aria-label'), 'Rooms fields');
+  api.setView('properties');
+  assert.equal(slot.hidden, true);
+  assert.equal(rooms.toolbar.closest('#rooms-host'), rooms.node, 'the toolbar went home');
+}));
+
+test('a view the registry says hosts the entity keeps it, and gives it back on leaving', () => withKitDom(dom => {
+  const rooms = roomsView(dom);
+  const { api, doc } = fixture(dom, new Map(), {
+    featureViews: () => [{ id: 'properties', label: 'Properties' }, rooms.entry],
+    viewFactories: { roomsFactory: () => rooms.attached() },
+  });
+  api.setView('rooms');
+  api.setEntityHost(rooms.entityHost);
+  assert.ok(rooms.entityHost.children.length > 0, 'the card header moved into the host');
+  api.setView('properties');
+  assert.equal(rooms.entityHost.children.length, 0, 'leaving the view releases it');
+  assert.ok(doc.getElementById('customization-entity'));
 }));

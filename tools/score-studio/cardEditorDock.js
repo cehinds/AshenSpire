@@ -4,8 +4,8 @@ import featureTable from './studio/features/features.json' with { type: 'json' }
 import {
     AvailableViews,
     ResolveFeatures,
-    ViewId,
 } from './studio/features/features.js';
+import { ViewDescriptor } from './studio/features/featureViews.js';
 
 // One customization pane and one copy of every form. Switching galleries or
 // docking reparents live DOM nodes, preserving inputs, listeners and selection.
@@ -110,7 +110,6 @@ const DockSelector = Object.freeze(
         CardsGridTiles: '#cards-grid .studio-card-tile',
         ItemsGridTiles: '#items-grid .item-grid-tile',
         Resizer: '.inspector-resizer',
-        WeightsToolbar: '.weights-toolbar',
     },
 );
 // Data attributes the pane writes.
@@ -146,45 +145,8 @@ const MIN_FIT_HEIGHT = 120;
 function defaultViews()
 {
     const resolved = ResolveFeatures({ features: featureTable.features });
-    return AvailableViews(resolved).map(entry => (
-        {
-            id: ViewId(entry),
-            label: StudioText(entry.viewTitleKey),
-            selector: entry.content?.view ?? null,
-        }
-    ));
+    return AvailableViews(resolved).map(entry => ViewDescriptor(entry, StudioText));
 }
-// What the column beside the card holds outside Properties.
-const CONTEXT_LABELS = Object.freeze(
-    {
-        design: StudioText('editorDock.contextFields.design'),
-        weights: StudioText('editorDock.contextFields.weights'),
-        decks: StudioText('editorDock.contextFields.decks'),
-        play: StudioText('editorDock.contextFields.play'),
-    },
-);
-const VIEW_SCOPES = {
-    properties: 'card',
-    design: 'shared',
-    weights: 'global',
-    decks: 'deck',
-    icons: 'global',
-    rules: 'game',
-    play: 'play',
-};
-// What an edit in each view reaches: the selected card only, shared art rules,
-// global scoring or one deck's membership.
-const SCOPE_TEXT = Object.freeze(
-    {
-        properties: tokens => StudioText('editorDock.scope.properties', tokens),
-        design: () => StudioText('editorDock.scope.design'),
-        weights: () => StudioText('editorDock.scope.weights'),
-        decks: () => StudioText('editorDock.scope.decks'),
-        icons: () => StudioText('editorDock.scope.icons'),
-        rules: () => StudioText('editorDock.scope.rules'),
-        play: () => StudioText('editorDock.scope.play'),
-    },
-);
 // The filter notice and its Clear button use the same name for id and class.
 export const FilterNoteId = Object.freeze({
     Note: 'customization-filter-note',
@@ -336,6 +298,7 @@ export function initCardEditorDock(ctx)
     };
     let viewList = readViews();
     const viewIds = () => viewList.map(entry => entry.id);
+    const viewEntry = id => viewList.find(entry => entry.id === id);
     let docked = true, view = DEFAULT_VIEW, context = 'cards', returnTarget = null;
     // A node in the Decks view that hosts the active card's main component instead of the header.
     let entityHost = null;
@@ -679,7 +642,7 @@ export function initCardEditorDock(ctx)
         contextFields.dataset.contextView = view;
         contextFields.setAttribute(
             'aria-label',
-            CONTEXT_LABELS[view] || StudioText('editorDock.contextFields.fallback'),
+            viewEntry(view)?.contextLabel || StudioText('editorDock.contextFields.fallback'),
         );
         contextFields
             .hidden = !(eligible
@@ -734,11 +697,10 @@ export function initCardEditorDock(ctx)
         }
     }
     const attached = new Set();
-    // A view's element: the Studio's own (ctx.views, a node or a function), else its selector.
+    // A view's element: the one a registered factory builds, else the one its selector finds.
     function viewNode(entry)
     {
-        const given = ctx.views?.[entry.id];
-        const own = typeof given === 'function' ? given() : given;
+        const own = entry.factory ? ctx.viewFactories?.[entry.factory]?.() : null;
         return own || (entry.selector ? doc.querySelector(entry.selector) : null);
     }
     function attachViews()
@@ -836,14 +798,16 @@ export function initCardEditorDock(ctx)
     );
     function placeViewToolbar()
     {
-        const node = slots.weights?.querySelector(DockSelector.WeightsToolbar)
-            || viewToolbar.querySelector(DockSelector.WeightsToolbar);
+        const owner = viewList.find(entry => entry.toolbar);
+        const node = owner
+            && (slots[owner.id]?.querySelector(owner.toolbar)
+                || viewToolbar.querySelector(owner.toolbar));
         if (!node)
         {
             return;
         }
         rememberHome(node);
-        const inPane = view === 'weights';
+        const inPane = view === owner.id;
         viewToolbar.hidden = !inPane;
         if (inPane)
         {
@@ -1301,7 +1265,7 @@ export function initCardEditorDock(ctx)
         {
             /* Optional persistence. */
         }
-        if (view !== 'decks' && entityHost)
+        if (!viewEntry(view)?.hostsEntity && entityHost)
         {
             setEntityHost(null);
         }
@@ -1418,12 +1382,15 @@ export function initCardEditorDock(ctx)
         {
             scoreSummary.hidden = context !== 'cards' || !valid;
         }
-        scope.textContent = SCOPE_TEXT[view]({ noun, name });
+        const scopeKey = viewEntry(view)?.scopeTextKey;
+        scope.textContent = scopeKey
+            ? StudioText(scopeKey, { noun, name })
+            : '';
         if (!valid && view === 'properties')
         {
             scope.textContent = StudioText('editorDock.scope.choose', { noun });
         }
-        pane.setAttribute(DockData.Scope, VIEW_SCOPES[view]);
+        pane.setAttribute(DockData.Scope, viewEntry(view)?.scope ?? '');
         pane.setAttribute(DockData.Empty, String(!valid));
         // The empty state replaces stale content rather than leaving the last card on show.
         empty.textContent = StudioText('editorDock.entity.empty', { noun });

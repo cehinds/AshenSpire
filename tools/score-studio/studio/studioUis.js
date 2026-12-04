@@ -488,13 +488,9 @@ function initEditorDock()
         getSelectedItemName: key => state.items.find(item => item.key === key)?.name,
         renameItem: () => focusAndSelect(document.getElementById(FieldId.itemName)),
         balanceItem: key => StudioUi.studioToolsUi.openBalanceItems([key]),
-        views: {
-            design: document.getElementById(FieldId.artTab),
-            weights: document.getElementById(FieldId.weightsTab),
-            decks: () => StudioUi.deckListPanelUi?.element,
-            icons: () => StudioUi.cardIconsUi?.element,
-            rules: document.getElementById(FieldId.contentTab),
-            play: document.getElementById(PLAY_HOST_ID),
+        viewFactories: {
+            deckList: () => StudioUi.deckListPanelUi?.element,
+            cardIcons: () => StudioUi.cardIconsUi?.element,
         },
         renderContextFields: RenderContextFields,
         isHiddenByFilters: IsHiddenByFilters,

@@ -7,16 +7,28 @@ import {
     ViewId,
 } from './features.js';
 
-/** [{ id, label, selector }] for the resolved features; `isPaneShown(id)` hides a view. */
+/** What the Properties pane needs of a view feature: its id, label and how it behaves. */
+export function ViewDescriptor(entry, text)
+{
+    return {
+        id: ViewId(entry),
+        label: text(entry.viewTitleKey),
+        selector: entry.content?.view ?? null,
+        factory: entry.content?.factory ?? null,
+        toolbar: entry.toolbar ?? null,
+        hostsEntity: Boolean(entry.hostsEntity),
+        contextLabel: entry.contextLabelKey
+            ? text(entry.contextLabelKey)
+            : null,
+        scope: entry.scope ?? null,
+        scopeTextKey: entry.scopeTextKey ?? null,
+    };
+}
+
+/** The views for the resolved features; `isPaneShown(id)` hides a view. */
 export function CurrentViews(resolved, isPaneShown, text)
 {
-    return AvailableViews(resolved, isPaneShown).map(entry => (
-        {
-            id: ViewId(entry),
-            label: text(entry.viewTitleKey),
-            selector: entry.content?.view ?? null,
-        }
-    ));
+    return AvailableViews(resolved, isPaneShown).map(entry => ViewDescriptor(entry, text));
 }
 
 const PANE_HOST = featureTable.hostNames.pane;

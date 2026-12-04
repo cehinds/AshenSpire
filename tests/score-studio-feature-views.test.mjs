@@ -22,18 +22,24 @@ const resolved = ResolveFeatures({ features: FEATURE_ENTRIES });
 const ids = (views) => views.map((view) => view.id);
 const label = (key) => `text:${key}`;
 
-test('the views list gives id, label and element selector, in the old order', () =>
+test('the views list gives each view its id, label, element and behaviour, in the old order', () =>
 {
   const views = CurrentViews(resolved, () => false, label);
+  const byId = (id) => views.find((view) => view.id === id);
   assert.deepEqual(ids(views), OLD_VIEW_IDS);
-  assert.deepEqual(views[0], {
-    id: 'properties',
-    label: 'text:editorDock.views.properties',
-    selector: null,
-  });
-  assert.equal(views.find((view) => view.id === 'design').selector, '#tab-art');
-  assert.equal(views.find((view) => view.id === 'play').selector, '#play-game-host');
-  assert.equal(views.find((view) => view.id === 'decks').selector, null);
+  assert.equal(byId('properties').label, 'text:editorDock.views.properties');
+  assert.equal(byId('properties').selector, null);
+  assert.equal(byId('properties').scope, 'card');
+  assert.equal(byId('design').selector, '#tab-art');
+  assert.equal(byId('play').selector, '#play-game-host');
+  assert.equal(byId('decks').factory, 'deckList');
+  assert.equal(byId('decks').hostsEntity, true);
+  assert.equal(byId('icons').factory, 'cardIcons');
+  assert.equal(byId('weights').toolbar, '.weights-toolbar');
+  assert.equal(byId('weights').contextLabel, 'text:editorDock.contextFields.weights');
+  assert.equal(byId('rules').scopeTextKey, 'editorDock.scope.rules');
+  assert.equal(byId('rules').selector, '#tab-content');
+  assert.equal(views.filter((view) => view.hostsEntity).length, 1, 'only Decks hosts the entity');
 });
 
 test('a feature shown as a pane is not a view', () =>
