@@ -176,6 +176,30 @@ test('a fold label hides its targets on click and Enter, and a heading folds up 
     }
 });
 
+test('a key pressed on a button inside a fold label does not fold it', () =>
+{
+    const { dom, restore } = installKitDom();
+    try
+    {
+        const label = document.createElement('div');
+        const button = document.createElement('button');
+        label.append(button);
+        const target = document.createElement('div');
+        BindFold(label, [target], 'test:fold-button');
+        ['Enter', ' '].forEach(key =>
+        {
+            button.dispatchEvent(new dom.Event('keydown', { key, bubbles: true }));
+        });
+        assert.equal(target.hidden, false);
+        label.dispatchEvent(new dom.Event('keydown', { key: ' ' }));
+        assert.equal(target.hidden, true);
+    }
+    finally
+    {
+        restore();
+    }
+});
+
 const HOST_BOX = {
     left: 0,
     top: 0,

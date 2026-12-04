@@ -68,7 +68,8 @@
     "expandedAttribute": "aria-expanded",
     "menuKeyPrefix": "menu:",
     "keySeparator": ":",
-    "separatorTag": "HR"
+    "separatorTag": "HR",
+    "refocusMs": 400
   },
   "menu": {
     "$note": "Menus: edge and gap sizes in px, classes, the separator entry and how a disabled item looks.",
