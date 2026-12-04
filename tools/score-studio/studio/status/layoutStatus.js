@@ -1,7 +1,19 @@
-// The name of the dock layout in use; empty when the dock is off.
-import { DockLayoutName } from '../dock/dockWorkspace.js';
+// The name of the dock layout in use, with the star the Layouts menu shows once it was changed;
+// empty when the dock is off.
+import {
+    DockLayoutModified,
+    DockLayoutName,
+} from '../dock/dockWorkspace.js';
 
-export function Create()
+const MODIFIED_NAME_KEY = 'dock.layouts.modifiedName';
+
+export function Create({ text })
 {
-    return DockLayoutName;
+    return () =>
+    {
+        const name = DockLayoutName();
+        return name && DockLayoutModified()
+            ? text(MODIFIED_NAME_KEY, { name })
+            : name;
+    };
 }

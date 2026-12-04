@@ -389,6 +389,12 @@ export function RevealPane(paneId)
     return true;
 }
 
+/** Whether the current dock layout was changed since it was applied or saved. */
+export function DockLayoutModified()
+{
+    return Boolean(current?.isBuilt && current.layoutManager.IsModified());
+}
+
 /** The current dock layout's name, or an empty string when the dock is off. */
 export function DockLayoutName()
 {
