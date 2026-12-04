@@ -4,6 +4,7 @@ import workspace from './config/workspace.json' with { type: 'json' };
 import { LinkGalleryFilter } from './gallery/galleryFilterLink.js';
 import { InstallRowB } from './gallery/rowB.js';
 import { InstallHosted } from './hosted/hostedInstall.js';
+import { InstallWorkspaceKeys } from './keys/keysInstall.js';
 import { ApplyComponents } from './kit/components.js';
 import { InstallPanelsInteraction } from './panels/panelsInteraction.js';
 import { InitPanels, RedrawPanels } from './panels/panelsRender.js';
@@ -45,6 +46,7 @@ export function InitWorkspace()
     InstallStatusBar();
     InstallViewScale();
     InstallTopbar();
+    InstallWorkspaceKeys();
     return true;
 }
 

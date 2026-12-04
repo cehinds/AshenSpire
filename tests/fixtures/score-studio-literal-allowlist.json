@@ -1062,6 +1062,15 @@
     "tools/score-studio/studio/workspace/inspector/textSection.js": {
       "max": 18
     },
+    "tools/score-studio/studio/workspace/keys/keysActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/keys/keysInstall.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/keys/workspaceKeys.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/kit/components.js": {
       "max": 4
     },
