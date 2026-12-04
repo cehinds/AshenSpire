@@ -3,7 +3,7 @@
 // and ⋮ with the section's actions and the dock options.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { UndoLast } from '../../history.js';
+import { ItemUndoEntry } from './itemUndo.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { BindMenu } from '../kit/menu.js';
@@ -93,17 +93,7 @@ function moreItems(sectionId, card)
 {
     const actions = card
         ? cardActions(sectionId, card)
-        : [
-            {
-                icon: glyphs.undo,
-                label: sectionText('undo'),
-                tip: sectionText('undoTip', {
-                    name: titleOf(sectionId),
-                    count: '',
-                }),
-                run: UndoLast,
-            },
-        ];
+        : [ItemUndoEntry(sectionId)];
     return [
         { head: titleOf(sectionId) },
         ...actions,

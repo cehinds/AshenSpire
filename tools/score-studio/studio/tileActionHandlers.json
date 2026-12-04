@@ -56,6 +56,15 @@
     "confirmOpenText",
     "cancelText"
   ],
+  "pickerKeyOverrides": {
+    "$note": "Picker words (studioText keys) a list kind says its own way; a deck keeps the default words.",
+    "loadout": {
+      "selectAll": "gallery.tileActions.loadoutPicker.selectAll",
+      "confirmMany": "gallery.tileActions.loadoutPicker.confirmMany",
+      "cardOne": "gallery.tileActions.loadoutPicker.itemOne",
+      "cardMany": "gallery.tileActions.loadoutPicker.itemMany"
+    }
+  },
   "confirmParts": [
     "heading",
     "note",

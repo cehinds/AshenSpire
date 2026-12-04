@@ -1,0 +1,5 @@
+{
+  "$note": "What the workspace keeps across a reload besides the layout: the gallery's ticked types and the kind (card or equipment) the Inspector shows. Each is stored under the workspace storage key plus its suffix.",
+  "shownTypesSuffix": ".shownTypes",
+  "inspectedKindSuffix": ".inspectedKind"
+}

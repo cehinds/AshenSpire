@@ -6,6 +6,7 @@ import { InstallDebug } from './debug/debugInstall.js';
 import { InstallExplorer } from './explorer/explorerInstall.js';
 import { LinkGalleryFilter } from './gallery/galleryFilterLink.js';
 import { InstallRowB, RestoreRowBSearch } from './gallery/rowB.js';
+import { RestoreInspectedKind } from './inspector/inspectorInstall.js';
 import { InstallHosted } from './hosted/hostedInstall.js';
 import { InstallOutputCollector } from './hosted/outputCollector.js';
 import { InstallWorkspaceKeys } from './keys/keysInstall.js';
@@ -71,12 +72,13 @@ export function InitWorkspace()
     return true;
 }
 
-/** Puts what Studio restored on load (the card search) into the workspace's own controls. */
+/** Puts what Studio restored on load (the card search, the open item) into the workspace. */
 export function RestoreWorkspaceView()
 {
     if (IsWorkspaceOn())
     {
         RestoreRowBSearch();
+        RestoreInspectedKind();
     }
 }
 

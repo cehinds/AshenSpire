@@ -23,6 +23,7 @@ globalThis.location ??= { pathname: '/', search: '', href: 'http://localhost/' }
 // cardEdit.js first: the Studio modules import each other in a ring that starts there.
 await import('../tools/score-studio/studio/cardEdit.js');
 const model = await import('../tools/score-studio/studio/workspace/inspector/itemViewModel.js');
+const titles = await import('../tools/score-studio/studio/workspace/inspector/itemTitles.js');
 
 const sword = {
   key: 'weapon:sword',
@@ -109,7 +110,7 @@ test('traits: the type gives base chips, the item its own editable rows', () =>
   assert.equal(model.ItemBaseTraits(sword, deps()).length, 1);
   assert.deepEqual(
     model.ItemBaseTraits(charm, deps()).map(chip => chip.text),
-    ['Property: lucky'],
+    ['Property: Lucky'],
   );
   const rows = model.ItemTraitRows(sword, deps());
   assert.deepEqual(rows.map(row => [row.index, row.name, row.value]), [
@@ -119,6 +120,38 @@ test('traits: the type gives base chips, the item its own editable rows', () =>
   assert.equal(rows[0].action, 'traitAmount');
   assert.deepEqual(rows[1].args, [1]);
   assert.deepEqual(model.ItemTraitRows(charm, deps()), []);
+});
+
+test('the four item sections take the item names; other panes keep theirs', () =>
+{
+  assert.equal(titles.ItemSectionTitle('E2'), words.item.sections.basics);
+  assert.equal(titles.ItemSectionTitle('E3'), words.item.sections.traits);
+  assert.equal(titles.ItemSectionTitle('E4'), words.item.sections.override);
+  assert.equal(titles.ItemSectionTitle('E5'), words.item.sections.parts);
+  assert.equal(titles.ItemSectionTitle('E6'), null);
+  assert.equal(titles.InspectedItemSectionTitle('E3'), null);
+});
+
+test('a base chip shows the label and amount, never the raw code', () =>
+{
+  const [chip] = model.ItemBaseTraits(sword, deps());
+  assert.equal(chip.text, 'Base: WEAPON.POISE +1');
+  assert.ok(!chip.text.includes('='));
+});
+
+test('a relic property id reads as words', () =>
+{
+  const relic = { ...charm, props: ['ashenGrip'] };
+  assert.deepEqual(
+    model.ItemBaseTraits(relic, deps()).map(chip => chip.text),
+    ['Property: Ashen grip'],
+  );
+});
+
+test('the row an added mod landed on is found by its trait, not its amount', () =>
+{
+  assert.equal(model.ItemTraitRowFor(sword, 'self.thorns=+3', deps()).index, 0);
+  assert.equal(model.ItemTraitRowFor(sword, 'self.guard=+1', deps()), undefined);
 });
 
 test('+ Add lists the quick traits, then each scored field at the default amount', () =>

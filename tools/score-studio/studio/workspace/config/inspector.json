@@ -509,6 +509,7 @@
     "$note": "The equipment inspector: a gear tile selected in the gallery shows its item in the same header and sections. Rows per kind, the number picks and the section ids it fills (the card's panes show the item while one is inspected).",
     "labelWidth": 110,
     "columns": 1,
+    "kindLabelClasses": "ctl val ghost",
     "kinds": {
       "weapon": "weapon",
       "armour": "armour",
@@ -544,13 +545,7 @@
       "cp": "cp"
     },
     "pointsRounding": 10,
-    "hiddenMenuActions": ["edit"],
-    "confirmDelete": {
-      "$note": "The words of the modal the item menu's Delete asks with; {name} is the item.",
-      "title": "workspaceInspector.item.confirmDelete.heading",
-      "text": "workspaceInspector.item.confirmDelete.note",
-      "confirm": "workspaceInspector.item.confirmDelete.confirm"
-    }
+    "hiddenMenuActions": ["edit"]
   },
   "text": {
     "$note": "Card text: the id of Studio's own Auto text switch, which Studio's edit functions read.",
