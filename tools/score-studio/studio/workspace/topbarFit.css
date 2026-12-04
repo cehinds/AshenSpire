@@ -11,6 +11,13 @@
     flex: none;
 }
 
+.topbar .menus,
+.topbar .topbar-center,
+.topbar .topbar-right
+{
+    grid-row: 1;
+}
+
 .topbar > .studio-project-name
 {
     grid-column: 1;
