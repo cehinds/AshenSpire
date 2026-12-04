@@ -109,6 +109,8 @@ export class DockActions
         }
         this.#layout.Activate(paneId);
         this.host.Refresh();
+        // The Studio tab handler starts a document's content (Effects src, Play, Sandbox).
+        this.host.ClickTab(paneId);
     }
 
     // A dragged pane, or every pane of a dragged window, lands on the target as one group.

@@ -209,3 +209,15 @@ test('the Window menu Panes list shows every pane, ticks the shown ones and togg
     assert.equal(items().length, started.panes.size);
   });
 });
+
+test('showing a closed document pane presses its Studio tab so its content starts', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { started, tabClicks } = startWith(dom);
+    started.actions.Close('effects');
+    started.actions.Reveal('effects');
+    assert.equal(started.layout.IsHidden('effects'), false);
+    assert.equal(tabClicks.at(-1), 'effects');
+  });
+});
