@@ -13,7 +13,7 @@ import { FormatScore } from '../../inspectorScore.js';
 import { PartsWithAreaSplit } from '../../scorePartsSplit.js';
 import { UpgradeCostOf, UpgradeCostPools } from '../../upgradeEdit.js';
 import { AppearancesOf } from '../../cardAppearances.js';
-import { ArtLayerList } from '../../cardArtRows.js';
+import { ArtLayerList, ArtLayersCustomised } from '../../cardArtRows.js';
 import { EffectName, StatusName } from './effectsViewModel.js';
 
 const { studioSections, effects } = inspector;
@@ -29,6 +29,7 @@ export const DefaultStudioDeps = Object.freeze({
         : def.manaCost ?? FIRST_NUMBER),
     appearancesOf: AppearancesOf,
     layersOf: ArtLayerList,
+    layersCustomised: ArtLayersCustomised,
     overrideOf: (def) => def.scoringOverride || state.scoring.overrides?.[def.id] || null,
     maxRank: () => state.scoring.rank?.maxRank ?? FIRST_NUMBER,
     scoreOf: (def) => ScoreCardEntry(def),
@@ -204,31 +205,65 @@ export function AppearanceRows(def, deps = DefaultStudioDeps)
     ];
 }
 
-/** One row per art layer, top first, each Shown or Hidden. */
+function artLayerRow(layer, shownChoices)
+{
+    return {
+        id: `layer:${layer.id}`,
+        layerId: layer.id,
+        label: layer.label,
+        tip: layer.canHide
+            ? studioWords('art.tip', { name: layer.label })
+            : studioWords('art.lockedTip', { name: layer.label }),
+        text: layer.shown
+            ? studioWords('art.shown')
+            : studioWords('art.hidden'),
+        value: layer.shown,
+        choices: shownChoices,
+        locked: !layer.canHide,
+        action: 'artShown',
+        args: [layer.id],
+        changed: 'art.changed',
+        fixed: Boolean(layer.fixed),
+        gripTip: layer.fixed
+            ? studioWords('art.gripFixedTip')
+            : studioWords('art.gripTip'),
+        asset: {
+            value: layer.ownAsset ?? null,
+            name: layer.assetName ?? '',
+            thumbUrl: layer.thumbUrl ?? null,
+            choices: layer.assetChoices ?? [],
+            tip: studioWords('art.assetTip', { name: layer.label, asset: layer.assetName }),
+            changed: 'art.assetChanged',
+        },
+    };
+}
+
+/** One row per art layer, top first, each Shown or Hidden, with its asset and thumbnail. */
 export function ArtRows(def, deps = DefaultStudioDeps)
 {
     const shownChoices = [
         { value: true, label: studioWords('art.shown') },
         { value: false, label: studioWords('art.hidden') },
     ];
-    return deps.layersOf(def).map((layer) => (
-        {
-            id: `layer:${layer.id}`,
-            label: layer.label,
-            tip: layer.canHide
-                ? studioWords('art.tip', { name: layer.label })
-                : studioWords('art.lockedTip', { name: layer.label }),
-            text: layer.shown
-                ? studioWords('art.shown')
-                : studioWords('art.hidden'),
-            value: layer.shown,
-            choices: shownChoices,
-            locked: !layer.canHide,
-            action: 'artShown',
-            args: [layer.id],
-            changed: 'art.changed',
-        }
-    ));
+    return deps.layersOf(def).map((layer) => artLayerRow(layer, shownChoices));
+}
+
+/** The Reset to default layers row; it has something to drop only once the card holds choices. */
+export function ArtResetRow(def, deps = DefaultStudioDeps)
+{
+    const customised = Boolean(deps.layersCustomised?.(def));
+    return {
+        id: 'art:reset',
+        label: studioWords('art.resetLabel'),
+        text: studioWords('art.reset'),
+        tip: customised
+            ? studioWords('art.resetTip')
+            : studioWords('art.resetOffTip'),
+        disabled: !customised,
+        action: 'artReset',
+        args: [],
+        changed: 'art.resetDone',
+    };
 }
 
 function rankChoices(deps)

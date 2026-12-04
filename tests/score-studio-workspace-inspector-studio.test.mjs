@@ -90,6 +90,30 @@ test('art layers read Shown or Hidden, and a locked layer says so', () =>
   assert.deepEqual(glow.args, ['a']);
 });
 
+test('an art layer row carries its asset, choices and grip, and Reset follows the card', () =>
+{
+  const layer = {
+    id: 'object',
+    label: 'Object',
+    shown: true,
+    canHide: true,
+    fixed: false,
+    assetId: 'L.object.1',
+    assetName: 'L.object.1 Scythe',
+    ownAsset: null,
+    assetChoices: [{ value: null, label: 'Default' }, { value: 'L.object.4', label: 'L.object.4' }],
+    thumbUrl: '/art/object.png',
+  };
+  const [row] = model.ArtRows(card, deps({ layersOf: () => [layer] }));
+  assert.equal(row.layerId, 'object');
+  assert.equal(row.asset.value, null);
+  assert.equal(row.asset.choices.length, 2);
+  assert.equal(row.asset.thumbUrl, '/art/object.png');
+  assert.equal(row.fixed, false);
+  assert.equal(model.ArtResetRow(card, deps({ layersCustomised: () => false })).disabled, true);
+  assert.equal(model.ArtResetRow(card, deps({ layersCustomised: () => true })).disabled, false);
+});
+
 test('the override shows rank and CP only while it is on', () =>
 {
   assert.deepEqual(model.OverrideRows(card, deps()).map(row => row.id), ['enabled']);

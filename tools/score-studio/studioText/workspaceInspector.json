@@ -22,6 +22,15 @@
     "openedIn": "{view} is open in {pane}.",
     "openIn": "Show {pane}"
   },
+  "menu": {
+    "$note": "The card menu's confirm modals; {name} is the card.",
+    "confirmReset": {
+      "$note": "Asked before Reset to default drops the card's edits.",
+      "heading": "Reset {name} to default?",
+      "note": "Your edits to this card are dropped and the game's version comes back. Undo brings them back.",
+      "confirm": "Reset"
+    }
+  },
   "header": {
     "$note": "The D header's tips; {name} is the card's name, {field} a field's label.",
     "nameTip": "Card name. Type to rename; Enter saves, Esc cancels.",
@@ -262,6 +271,17 @@
       "hidden": "Hidden",
       "tip": "{name}: click to show or hide it.",
       "lockedTip": "{name} cannot be hidden.",
+      "assetTip": "{name} shows {asset}. Click to pick its art on this card.",
+      "assetChanged": "{name} art: {value}.",
+      "assetSearch": "Search art…",
+      "orderChanged": "Art layers reordered.",
+      "gripTip": "Drag to reorder this card's layers, or press Alt+Up or Alt+Down.",
+      "gripFixedTip": "The background stays at the bottom.",
+      "resetLabel": "Layers",
+      "reset": "Reset to default layers",
+      "resetTip": "Drop this card's own layer art, order and hidden layers.",
+      "resetOffTip": "This card already uses the default layers.",
+      "resetDone": "Art layers reset to default.",
       "changed": "{name} is now {value}."
     },
     "override": {
@@ -291,6 +311,12 @@
   "item": {
     "$note": "The equipment inspector: the header, the sections' names, the rows and the toasts when a gear tile is the one inspected.",
     "noItem": "Pick equipment in the gallery to see it here.",
+  "confirmDelete": {
+    "$note": "Asked before the item menu's Delete runs; {name} is the item.",
+    "heading": "Delete {name}?",
+    "note": "The item is removed from the gallery and every loadout. Undo brings it back.",
+    "confirm": "Delete"
+  },
     "kinds": {
       "$note": "What each kind of equipment is called.",
       "weapon": "Weapon",

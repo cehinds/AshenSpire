@@ -4,7 +4,7 @@ import workspace from './config/workspace.json' with { type: 'json' };
 import { InstallCode } from './code/codeInstall.js';
 import { InstallExplorer } from './explorer/explorerInstall.js';
 import { LinkGalleryFilter } from './gallery/galleryFilterLink.js';
-import { InstallRowB } from './gallery/rowB.js';
+import { InstallRowB, RestoreRowBSearch } from './gallery/rowB.js';
 import { InstallHosted } from './hosted/hostedInstall.js';
 import { InstallOutputCollector } from './hosted/outputCollector.js';
 import { InstallWorkspaceKeys } from './keys/keysInstall.js';
@@ -63,6 +63,15 @@ export function InitWorkspace()
     InstallTopbar();
     InstallWorkspaceKeys();
     return true;
+}
+
+/** Puts what Studio restored on load (the card search) into the workspace's own controls. */
+export function RestoreWorkspaceView()
+{
+    if (IsWorkspaceOn())
+    {
+        RestoreRowBSearch();
+    }
 }
 
 /** Marks the frame ready once Studio's boot has loaded the content. */

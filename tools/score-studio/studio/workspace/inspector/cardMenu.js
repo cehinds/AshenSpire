@@ -6,6 +6,7 @@ import { CardMenuActions } from '../../cardJsonDialog.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { BasicsRows } from './cardViewModel.js';
 import { WithCardSelected } from './cardFieldEdits.js';
+import { RunAfterConfirm } from './confirmAction.js';
 import { PickAndApply } from './inspectorUi.js';
 import { DeckMenuRunner } from './cardDeckMenu.js';
 
@@ -31,14 +32,27 @@ function isDanger(action)
     return menu.dangerKeys.some((key) => StudioText(key) === action.label);
 }
 
+function confirmKeyOf(action)
+{
+    return Object.keys(menu.confirms).find((key) => StudioText(key) === action.label);
+}
+
 function runnerOf(card, action, anchor)
 {
     if (action.enabled === false)
     {
         return () => WorkspaceToast(action.hint || action.label, null);
     }
-    return DeckMenuRunner(card, action, anchor)
-        ?? (() => WithCardSelected(card.id, () => action.run()));
+    const deckMenu = DeckMenuRunner(card, action, anchor);
+    if (deckMenu)
+    {
+        return deckMenu;
+    }
+    const run = () => WithCardSelected(card.id, () => action.run());
+    const key = confirmKeyOf(action);
+    return key
+        ? RunAfterConfirm(menu.confirms[key], card.name, run)
+        : run;
 }
 
 function itemOf(card, action, anchor)

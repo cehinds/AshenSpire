@@ -55,10 +55,10 @@
     }
 }
 
-/* The revert drops the browser rule that lets a draggable element start a drag, so tiles and deck
-   rows could not be dragged. */
+
+/* The guard's all: revert also drops the browser's draggable default, so no tile or row could be
+   dragged; this unlayered rule puts it back. */
 #frame [draggable="true"]
 {
     -webkit-user-drag: element;
 }
-

@@ -11,6 +11,7 @@ import { FeatureEdits } from './featureEdits.js';
 import { AddLink, EmptyLine, MutedLine, ToastWithUndo } from './inspectorUi.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
+import { WarningChip } from './warningChip.js';
 import { OpenTagPicker } from './tagPicker.js';
 import { SignedWeight, TagCandidates, TagChips } from './tagsViewModel.js';
 
@@ -98,6 +99,10 @@ function chipNode(card, chip)
     node.dataset[attributes.tag] = chip.id;
     node.title = chip.tip;
     node.append(chip.id, weightSpan(chip), removeButton(card, chip));
+    if (chip.warning)
+    {
+        node.append(WarningChip(chip.warning));
+    }
     return node;
 }
 

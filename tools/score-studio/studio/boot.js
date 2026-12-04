@@ -52,6 +52,7 @@ import { isLocalServer } from './studioEnv.js';
 import {
     InitWorkspace,
     MarkWorkspaceReady,
+    RestoreWorkspaceView,
 } from './workspace/workspaceBoot.js';
 import {
     ReadWorkingContext,
@@ -192,6 +193,7 @@ function restoreWorkingContext()
         cardFilters,
     });
     RestoreSharedAllState(cardSearch);
+    RestoreWorkspaceView();
     StudioUi.deckListPanelUi?.restore({
         deckId,
         search: deckSearch,

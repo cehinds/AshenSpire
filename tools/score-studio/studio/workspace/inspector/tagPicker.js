@@ -22,7 +22,7 @@ function tagsWords(key)
 function matches(candidate, query)
 {
     return !query
-        || [candidate.id, candidate.label, candidate.tip]
+        || [candidate.id, candidate.label]
             .some((text) => text.toLowerCase().includes(query));
 }
 

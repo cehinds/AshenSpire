@@ -8,6 +8,7 @@ import { state } from '../../studioState.js';
 import { ScoreCardEntry } from '../../cardModel.js';
 import { FaceAmountFor } from '../../cardText.js';
 import { TARGET_OPTIONS } from '../../featureDefaults.js';
+import { EngineBlocks } from '../../featureBlocks.js';
 import { DescribeFeature, FeatureTitleText } from '../../featureText.js';
 import { FeatureScoreChips, FeatureScoreRows, FormatScore } from '../../inspectorScore.js';
 
@@ -26,6 +27,7 @@ export const DefaultEffectDeps = Object.freeze({
     statusWeightOf: (status) => state.scoring.statuses?.[status]?.weight,
     statusIds: () => Object.keys(state.scoring.statuses || {}).sort(),
     tipOf: (kind, id) => FeatureTitleText(DescribeFeature(kind, id)),
+    warningOf: (def, feature) => EngineBlocks(def, feature),
 });
 
 function effectsWords(key, tokens)
@@ -131,6 +133,7 @@ function rowOf(def, listed, scores, deps)
         kind,
         id,
         tip: deps.tipOf(kind, id),
+        warning: deps.warningOf?.(def, { kind, key: id, effect }) ?? null,
         name: isStatus
             ? StatusName(id)
             : EffectName(id),

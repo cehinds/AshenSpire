@@ -9,6 +9,7 @@ import { RenameSelectedItem } from '../../itemEdits.js';
 import { TileMenuEntries } from '../gallery/galleryTileMenu.js';
 import { El } from '../kit/el.js';
 import { BindMenu } from '../kit/menu.js';
+import { RunAfterConfirm } from './confirmAction.js';
 import { MenuButton } from '../kit/components.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { ItemEdits } from './itemFieldEdits.js';
@@ -113,13 +114,26 @@ function identityOf(entry)
     return identity;
 }
 
+function confirmedEntry(entry, menuEntry)
+{
+    if (!menuEntry.danger || !menuEntry.run)
+    {
+        return menuEntry;
+    }
+    return {
+        ...menuEntry,
+        run: RunAfterConfirm(item.confirmDelete, entry.name, menuEntry.run),
+    };
+}
+
 function menuEntries(entry)
 {
     const row = {
         kind: gallery.kinds.item,
         id: entry.key,
     };
-    return TileMenuEntries(row, null, item.hiddenMenuActions);
+    return TileMenuEntries(row, null, item.hiddenMenuActions)
+        .map((menuEntry) => confirmedEntry(entry, menuEntry));
 }
 
 // A narrow header hides the type button, so the menu offers the type first.

@@ -4,6 +4,7 @@ import searchRules from './addFeatureSearch.json' with { type: 'json' };
 
 const TOKEN_BREAK = new RegExp(searchRules.tokenBreak);
 const WORD_FLAG_NONE = -1;
+const QUERY_WORD_BREAK = /\s+/;
 
 function idWithoutPrefix(value)
 {
@@ -78,4 +79,13 @@ export function RankAddFeatureOptions(options, words)
         .filter(entry => entry.rank !== null)
         .sort((first, second) => first.rank - second.rank)
         .map(entry => entry.option);
+}
+
+/** The choices ({ value, label }) a typed query matches, best rank first; all when it is empty. */
+export function RankFeatureChoices(choices, query)
+{
+    const words = query.toLowerCase().split(QUERY_WORD_BREAK).filter(Boolean);
+    const pairs = choices.map(choice => [choice.value, String(choice.label)]);
+    const ranked = RankAddFeatureOptions(pairs, words);
+    return ranked.map(([value]) => choices.find(choice => choice.value === value));
 }

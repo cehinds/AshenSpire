@@ -7,6 +7,7 @@ import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
+import { WarningChip } from './warningChip.js';
 import { LockedButton as lockedButton, ToastWithUndo, ValueButton } from './inspectorUi.js';
 import { MultiplierText, StatusChoices, TargetChoices } from './effectsViewModel.js';
 import { FeatureEdits } from './featureEdits.js';
@@ -171,6 +172,10 @@ function summaryLine(card, row, picker)
             El(tags.span, classes.caret, effects.separator),
             ValueButton(row.targetText, effectsWords('targetTip'), picker.target),
         );
+    }
+    if (row.warning)
+    {
+        line.append(WarningChip(row.warning));
     }
     line.append(
         El(tags.span, classes.grow),
