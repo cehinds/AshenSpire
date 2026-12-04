@@ -20,7 +20,9 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {
+          "$include": "shared/studio-open-menu-window.json"
+        },
         {
           "wait": {
             "ms": 300
@@ -104,7 +106,9 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {
+          "$include": "shared/studio-open-menu-window.json"
+        },
         {
           "wait": {
             "ms": 300
@@ -174,7 +178,9 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {
+          "$include": "shared/studio-open-menu-window.json"
+        },
         {
           "wait": {
             "ms": 300
@@ -223,31 +229,30 @@
           }
         },
         {
-          "click": ".ce-new"
+          "click": ".ce-toolbar .s-btn-primary:text-is(\"Save\")"
         },
         {
-          "select": {
-            "selector": ".ce-template-select",
-            "value": "attack"
+          "wait": {
+            "ms": 12000
           }
         },
         {
           "fill": {
-            "selector": ".ce-new-id",
-            "text": "qa.keptAttack"
-          }
-        },
-        {
-          "click": ".ce-new-row .s-btn-primary"
-        },
-        {
-          "wait": {
-            "ms": 1000
+            "selector": ".ce-search",
+            "text": "qa.unusedAttack"
           }
         },
         {
           "wait": {
-            "ms": 1000
+            "ms": 500
+          }
+        },
+        {
+          "click": ".ce-list .ce-entry"
+        },
+        {
+          "wait": {
+            "ms": 500
           }
         },
         {
@@ -293,7 +298,8 @@
           "selector": ".ce-status",
           "includes": "still used by"
         }
-      ]
+      ],
+      "$note": "The new card is saved first, so the file matches disk; only the delete can then mark it Not saved."
     },
     {
       "name": "open-a-use",
@@ -301,7 +307,9 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {
+          "$include": "shared/studio-open-menu-window.json"
+        },
         {
           "wait": {
             "ms": 300
@@ -370,7 +378,9 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {
+          "$include": "shared/studio-open-menu-window.json"
+        },
         {
           "wait": {
             "ms": 300
