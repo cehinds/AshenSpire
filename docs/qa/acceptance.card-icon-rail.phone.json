@@ -12,23 +12,20 @@
   "scenes": [
     {
       "name": "hammer-blow-shows-each-icon-once",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
         {
           "wait": {
             "ms": 500
           }
         },
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "icons"
-          }
+          "click": ".d-head button:has-text(\"Properties\")"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Card icons\")"
         },
         {
           "wait": {
@@ -90,23 +87,20 @@
     },
     {
       "name": "max-one-shows-one-icon",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
         {
           "wait": {
             "ms": 500
           }
         },
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "icons"
-          }
+          "click": ".d-head button:has-text(\"Properties\")"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Card icons\")"
         },
         {
           "wait": {
@@ -158,23 +152,20 @@
     },
     {
       "name": "base-color-updates-preview",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
         {
           "wait": {
             "ms": 500
           }
         },
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "icons"
-          }
+          "click": ".d-head button:has-text(\"Properties\")"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Card icons\")"
         },
         {
           "wait": {
@@ -222,23 +213,20 @@
     },
     {
       "name": "template-round-trip",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
         {
           "wait": {
             "ms": 500
           }
         },
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "icons"
-          }
+          "click": ".d-head button:has-text(\"Properties\")"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Card icons\")"
         },
         {
           "wait": {
@@ -271,7 +259,10 @@
           }
         },
         {
-          "click": "dialog[open] button[value=\"create\"]"
+          "hold": {
+            "selector": "dialog[open] button[value=\"create\"]",
+            "ms": 50
+          }
         },
         {
           "wait": {
@@ -323,23 +314,20 @@
     },
     {
       "name": "template-load-then-delete-asks-first",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
         {
           "wait": {
             "ms": 500
           }
         },
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "icons"
-          }
+          "click": ".d-head button:has-text(\"Properties\")"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Card icons\")"
         },
         {
           "wait": {
@@ -408,23 +396,20 @@
     },
     {
       "name": "template-delete-confirmed",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
         {
           "wait": {
             "ms": 500
           }
         },
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "icons"
-          }
+          "click": ".d-head button:has-text(\"Properties\")"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Card icons\")"
         },
         {
           "wait": {

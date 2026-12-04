@@ -11,13 +11,13 @@
   "editorWrite": false,
   "scenes": [
     {
-      "name": "File menu shows Open recent, project actions, and Changes vs game modal",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1200,
+      "name": "File menu shows Open project, project actions, and Changes vs game",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "click": "#menu-file"
+          "click": ".topbar [data-menu]:text-is(\"File\")"
         },
         {
           "wait": {
@@ -27,29 +27,34 @@
       ],
       "success": [
         {
-          "kind": "visible",
-          "label": "Open recent submenu trigger is visible",
-          "selector": "#menu-project-recent"
+          "kind": "text",
+          "label": "Open project item is listed",
+          "selector": ".menu",
+          "includes": "Open project"
         },
         {
-          "kind": "visible",
-          "label": "Rename project item is visible",
-          "selector": "#menu-project-rename"
+          "kind": "text",
+          "label": "Rename project item is listed",
+          "selector": ".menu",
+          "includes": "Rename project"
         },
         {
-          "kind": "visible",
-          "label": "Delete project item is visible",
-          "selector": "#menu-project-delete"
+          "kind": "text",
+          "label": "Delete project item is listed",
+          "selector": ".menu",
+          "includes": "Delete project"
         },
         {
-          "kind": "visible",
-          "label": "Revert project item is visible",
-          "selector": "#menu-project-revert"
+          "kind": "text",
+          "label": "Revert project item is listed",
+          "selector": ".menu",
+          "includes": "Revert project"
         },
         {
-          "kind": "visible",
-          "label": "Changes vs game item is visible",
-          "selector": "#menu-project-changes"
+          "kind": "text",
+          "label": "Changes vs game item is listed",
+          "selector": ".menu",
+          "includes": "Changes vs game"
         },
         {
           "kind": "consoleErrors",
@@ -64,12 +69,12 @@
     },
     {
       "name": "File > Changes vs game opens the ChangeList modal",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1200,
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "click": "#menu-file"
+          "click": ".topbar [data-menu]:text-is(\"File\")"
         },
         {
           "wait": {
@@ -77,7 +82,7 @@
           }
         },
         {
-          "click": "#menu-project-changes"
+          "click": ".menu .mi:has-text(\"Changes vs game\")"
         },
         {
           "wait": {
@@ -89,7 +94,7 @@
         {
           "kind": "visible",
           "label": "Changes vs game dialog opens",
-          "selector": "dialog[open].project-changes-dialog"
+          "selector": "dialog.project-changes-dialog"
         },
         {
           "kind": "consoleErrors",
@@ -103,13 +108,13 @@
       "failure": []
     },
     {
-      "name": "Deck menu lists Rename, Delete, Import, Export, Deck stats, and Test deck",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1200,
+      "name": "File menu lists Rename, Delete, Import, Export, Deck stats, and Test deck",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "click": "#menu-deck"
+          "click": ".topbar [data-menu]:text-is(\"File\")"
         },
         {
           "wait": {
@@ -119,34 +124,40 @@
       ],
       "success": [
         {
-          "kind": "visible",
-          "label": "Rename deck item is visible",
-          "selector": "#menu-deck-rename"
+          "kind": "text",
+          "label": "Rename deck item is listed",
+          "selector": ".menu",
+          "includes": "Rename deck"
         },
         {
-          "kind": "visible",
-          "label": "Delete deck item is visible",
-          "selector": "#menu-deck-delete"
+          "kind": "text",
+          "label": "Delete deck item is listed",
+          "selector": ".menu",
+          "includes": "Delete deck"
         },
         {
-          "kind": "visible",
-          "label": "Import deck item is visible",
-          "selector": "#menu-deck-import"
+          "kind": "text",
+          "label": "Import deck item is listed",
+          "selector": ".menu",
+          "includes": "Import deck"
         },
         {
-          "kind": "visible",
-          "label": "Export deck item is visible",
-          "selector": "#menu-deck-export"
+          "kind": "text",
+          "label": "Export deck item is listed",
+          "selector": ".menu",
+          "includes": "Export deck"
         },
         {
-          "kind": "visible",
-          "label": "Deck stats item is visible",
-          "selector": "#menu-deck-stats"
+          "kind": "text",
+          "label": "Deck stats item is listed",
+          "selector": ".menu",
+          "includes": "Deck stats"
         },
         {
-          "kind": "visible",
-          "label": "Test deck item is visible",
-          "selector": "#menu-deck-test"
+          "kind": "text",
+          "label": "Test deck item is listed",
+          "selector": ".menu",
+          "includes": "Test deck"
         },
         {
           "kind": "consoleErrors",
@@ -161,12 +172,12 @@
     },
     {
       "name": "Opening a deck enables Deck stats and opens the stats modal",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1200,
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "click": "#menu-deck"
+          "click": ".topbar [data-menu]:text-is(\"File\")"
         },
         {
           "wait": {
@@ -174,7 +185,7 @@
           }
         },
         {
-          "click": "#menu-deck-open"
+          "click": ".menu .mi:has-text(\"Open deck\")"
         },
         {
           "wait": {
@@ -182,7 +193,7 @@
           }
         },
         {
-          "click": "dialog[open] .project-row[data-deck-id]:not([data-deck-id=\"all\"])"
+          "click": "dialog .project-row[data-deck-id]:not([data-deck-id=\"all\"])"
         },
         {
           "wait": {
@@ -190,7 +201,7 @@
           }
         },
         {
-          "click": "#menu-deck"
+          "click": ".topbar [data-menu]:text-is(\"File\")"
         },
         {
           "wait": {
@@ -198,7 +209,7 @@
           }
         },
         {
-          "click": "#menu-deck-stats"
+          "click": ".menu .mi:has-text(\"Deck stats\")"
         },
         {
           "wait": {
@@ -210,7 +221,7 @@
         {
           "kind": "visible",
           "label": "Deck stats dialog opens with chips",
-          "selector": "dialog[open] .deck-stats-chips"
+          "selector": "dialog .deck-stats-chips"
         },
         {
           "kind": "consoleErrors",

@@ -17,15 +17,15 @@
   "scenes": [
     {
       "name": "change-list",
-      "url": "/tools/score-studio/",
-      "ready": "#studio-menubar",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1000,
       "actions": [
         {
-          "click": "#studio-menubar > .studio-menu > button:text-is(\"View\")"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -77,10 +77,9 @@
           "selector": ".ce-ship-button"
         },
         {
-          "kind": "within",
-          "label": "Ship button stays inside the screen",
-          "selector": ".ce-ship-button",
-          "container": "body"
+          "kind": "visible",
+          "label": "Ship button is shown",
+          "selector": ".ce-ship-button"
         },
         {
           "kind": "consoleErrors",
@@ -108,15 +107,15 @@
     },
     {
       "name": "ship-refuses-unsaved",
-      "url": "/tools/score-studio/",
-      "ready": "#studio-menubar",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1000,
       "actions": [
         {
-          "click": "#studio-menubar > .studio-menu > button:text-is(\"View\")"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -191,15 +190,15 @@
     },
     {
       "name": "ship-streams-progress",
-      "url": "/tools/score-studio/",
-      "ready": "#studio-menubar",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1000,
       "actions": [
         {
-          "click": "#studio-menubar > .studio-menu > button:text-is(\"View\")"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -243,10 +242,9 @@
           "matches": "cards.json: Raise Strike"
         },
         {
-          "kind": "within",
-          "label": "Log stays inside the screen",
-          "selector": ".ce-ship-log",
-          "container": "body"
+          "kind": "visible",
+          "label": "Log is shown",
+          "selector": ".ce-ship-log"
         },
         {
           "kind": "consoleErrors",

@@ -12,15 +12,15 @@
   "scenes": [
     {
       "name": "action-hidden-in-weights-and-turned-off-notice-opens-costs",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "weights"
-          }
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
+        },
+        {
+          "click": ".menu .mi:has-text(\"☐Weights\")"
         },
         {
           "wait": {
@@ -65,15 +65,15 @@
     },
     {
       "name": "open-costs-link-shows-cost-rules-section",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "weights"
-          }
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
+        },
+        {
+          "click": ".menu .mi:has-text(\"☐Weights\")"
         },
         {
           "wait": {

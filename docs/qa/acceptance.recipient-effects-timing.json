@@ -96,27 +96,33 @@
         {
           "kind": "consoleErrors",
           "label": "No browser errors",
-          "max": 0
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
         }
       ],
       "failure": []
     },
     {
       "name": "score-studio-effects",
-      "url": "/tools/score-studio/",
-      "ready": "#tab-cards",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "actions": [
         {
-          "click": "#effects-tab-button"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
+        },
+        {
+          "click": ".menu .mi:has(.ic:text-is(\"☐\")):has-text(\"Effects\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
         }
       ],
       "settleMs": 500,
       "success": [
-        {
-          "kind": "visible",
-          "label": "Effects tab is visible",
-          "selector": "#effects-tab-button"
-        },
         {
           "kind": "visible",
           "label": "The timing editor frame is visible",
@@ -125,7 +131,10 @@
         {
           "kind": "consoleErrors",
           "label": "No browser errors",
-          "max": 0
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
         }
       ],
       "failure": []

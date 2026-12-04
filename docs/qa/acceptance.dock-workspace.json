@@ -1,5 +1,5 @@
 {
-  "request": "The dock workspace is the default Score Studio layout, as in the workspace mockup: the Gallery in the centre, the Inspector (Properties) over Deploy and Lists in the right dock, Effects, Sandbox and Play as auto-hidden edge tabs along the bottom, Items reopenable from Window, a status bar at the bottom. Window, Layouts applies Playtesting. ?workspace=classic shows the old layout.",
+  "request": "The Score Studio workspace is the default layout, as in the workspace mockup: the Gallery in the centre as card-shaped tiles, the Inspector (Properties) showing the selected card over Deploy and Lists in the right dock, a Terminal edge tab along the bottom, a menu bar on top and a status bar at the bottom. Window, Layouts applies Playtesting (the Playtest pane joins).",
   "viewports": [
     {
       "name": "desktop",
@@ -9,65 +9,64 @@
   ],
   "scenes": [
     {
-      "name": "default load shows the dock",
+      "name": "default load shows the workspace",
       "url": "/tools/score-studio/index.html",
-      "ready": ".dockws-root",
+      "ready": "[data-workspace-ready]",
       "actions": [
         {
           "wait": {
-            "ms": 5000
+            "ms": 3000
           }
         }
       ],
       "success": [
         {
           "kind": "visible",
+          "label": "The workspace frame is present",
+          "selector": "#frame[data-workspace-ready]"
+        },
+        {
+          "kind": "visible",
           "label": "The Gallery is the centre document tab",
-          "selector": ".dockws-zone-center .doc-tab[data-pane=\"cards\"]"
+          "selector": "#gallery"
         },
         {
           "kind": "count",
-          "label": "The centre holds the Gallery alone",
-          "selector": ".dockws-zone-center .doc-tab",
-          "eq": 1
+          "label": "The gallery has card-shaped tiles",
+          "selector": "#grid .tile.card-shape",
+          "min": 20
         },
         {
           "kind": "visible",
-          "label": "Effects is an edge tab along the bottom",
-          "selector": ".dockws-edge-bottom .edge-tab[data-pane=\"effects\"]"
-        },
-        {
-          "kind": "visible",
-          "label": "Sandbox is an edge tab along the bottom",
-          "selector": ".dockws-edge-bottom .edge-tab[data-pane=\"sandbox\"]"
-        },
-        {
-          "kind": "visible",
-          "label": "Play is an edge tab along the bottom",
-          "selector": ".dockws-edge-bottom .edge-tab[data-pane=\"play\"]"
+          "label": "The Inspector header shows the selected card",
+          "selector": "#zone-right .d-head"
         },
         {
           "kind": "count",
-          "label": "The Inspector is in the right dock",
-          "selector": ".dockws-zone-right .dockws-pane[data-pane=\"properties\"]",
+          "label": "The Inspector pane is in the right dock",
+          "selector": "#zone-right .node[data-node=\"P\"]",
           "min": 1
         },
         {
           "kind": "count",
-          "label": "Deploy and Lists is in the right dock",
-          "selector": ".dockws-zone-right .dockws-pane[data-pane=\"deploy\"]",
+          "label": "Deploy rows are listed",
+          "selector": "#pane-list .list-row",
           "min": 1
+        },
+        {
+          "kind": "visible",
+          "label": "Terminal is an edge tab along the bottom",
+          "selector": ".edge-tab"
+        },
+        {
+          "kind": "visible",
+          "label": "The menu bar is on top",
+          "selector": ".topbar [data-menu]"
         },
         {
           "kind": "visible",
           "label": "Status bar at the bottom",
-          "selector": "[data-feature=\"statusBar\"]"
-        },
-        {
-          "kind": "count",
-          "label": "The card grid has tiles",
-          "selector": ".studio-card-tile",
-          "min": 20
+          "selector": ".status-bar"
         },
         {
           "kind": "consoleErrors",
@@ -94,31 +93,31 @@
     {
       "name": "Window, Layouts applies Playtesting",
       "url": "/tools/score-studio/index.html",
-      "ready": ".dockws-root",
+      "ready": "[data-workspace-ready]",
       "actions": [
         {
           "wait": {
-            "ms": 5000
+            "ms": 3000
           }
         },
         {
-          "click": "#menu-window"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
-          "click": "[data-dock-layout=\"Playtesting\"]"
+          "click": ".menu .mi:has-text(\"Playtesting\")"
         },
         {
           "wait": {
-            "ms": 5000
+            "ms": 2000
           }
         }
       ],
       "success": [
         {
-          "kind": "text",
-          "label": "The status bar names the Playtesting layout",
-          "selector": "[data-feature=\"statusBar\"]",
-          "includes": "Playtesting"
+          "kind": "count",
+          "label": "The Playtest pane joins the workspace",
+          "selector": ".node[data-node=\"J\"]",
+          "min": 1
         },
         {
           "kind": "consoleErrors",
@@ -130,58 +129,6 @@
         }
       ],
       "failure": [
-        {
-          "kind": "visible",
-          "label": "A Failed to load banner shows",
-          "selector": "#cards-loading.is-error"
-        }
-      ]
-    },
-    {
-      "name": "?workspace=classic shows the old layout",
-      "url": "/tools/score-studio/index.html?workspace=classic",
-      "ready": "#menu-view",
-      "actions": [
-        {
-          "wait": {
-            "ms": 5000
-          }
-        }
-      ],
-      "success": [
-        {
-          "kind": "count",
-          "label": "No dock panes",
-          "selector": ".dockws-root",
-          "eq": 0
-        },
-        {
-          "kind": "count",
-          "label": "No status bar",
-          "selector": "[data-feature=\"statusBar\"]",
-          "eq": 0
-        },
-        {
-          "kind": "count",
-          "label": "The card grid has tiles",
-          "selector": ".studio-card-tile",
-          "min": 20
-        },
-        {
-          "kind": "consoleErrors",
-          "label": "No console or page errors besides missing art files",
-          "max": 0,
-          "ignore": [
-            "Failed to load resource"
-          ]
-        }
-      ],
-      "failure": [
-        {
-          "kind": "visible",
-          "label": "The dock shows in classic",
-          "selector": ".dockws-root"
-        },
         {
           "kind": "visible",
           "label": "A Failed to load banner shows",
