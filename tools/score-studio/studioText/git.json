@@ -3,5 +3,17 @@
   "branch": "⎇ {branch}",
   "fetch": "Fetch",
   "unavailable": "Git needs the local editor server (--editor-write).",
-  "empty": "No branches"
+  "empty": "No branches",
+  "confirm": {
+    "$note": "The switch confirmation modal. {branch} is the branch to switch to.",
+    "heading": "Switch to {branch}?",
+    "note": "Studio reloads its content from {branch}.",
+    "dirtyNote": "You have unsaved edits. Studio reloads from {branch}, so Switch anyway drops them.",
+    "saveFirst": "Save first",
+    "switch": "Switch",
+    "switchAnyway": "Switch anyway",
+    "cancel": "Cancel",
+    "saveFailed": "Not switched: the save failed.",
+    "failed": "Could not switch: {error}"
+  }
 }

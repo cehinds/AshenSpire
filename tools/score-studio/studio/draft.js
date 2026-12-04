@@ -123,6 +123,21 @@ export function FlushDraft()
     }
 }
 
+/** Drops the local draft and any save waiting to write it, as Switch anyway does. */
+export function DiscardDraft()
+{
+    clearTimeout(StudioUi.draftTimer);
+    StudioUi.draftPending = false;
+    try
+    {
+        localStorage.removeItem(DRAFT_STORAGE_KEY);
+    }
+    catch
+    {
+        state.draftStorageFailed = true;
+    }
+}
+
 /** Stores a draft object as it is, such as one settled by the draft-or-saved choice. */
 export function StoreDraft(draft)
 {

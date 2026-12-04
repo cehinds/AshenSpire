@@ -1,0 +1,41 @@
+{
+  "$note": "Switching branches: the answers of the confirm modal, the statuses SwitchBranch returns, and the text keys of the modal's words. A switch is always confirmed in a modal.",
+  "choices": {
+    "save": "save",
+    "switch": "switch",
+    "cancel": "cancel"
+  },
+  "statuses": {
+    "same": "same",
+    "cancelled": "cancelled",
+    "saveFailed": "saveFailed",
+    "failed": "failed",
+    "switched": "switched"
+  },
+  "text": {
+    "heading": "git.confirm.heading",
+    "note": "git.confirm.note",
+    "dirtyNote": "git.confirm.dirtyNote",
+    "saveFirst": "git.confirm.saveFirst",
+    "switchOnly": "git.confirm.switch",
+    "switchAnyway": "git.confirm.switchAnyway",
+    "cancel": "git.confirm.cancel",
+    "saveFailed": "git.confirm.saveFailed",
+    "failed": "git.confirm.failed"
+  },
+  "modal": {
+    "dialogClass": "studio-modal",
+    "noteClass": "studio-muted",
+    "actionsClass": "modal-actions",
+    "buttonClass": "s-btn",
+    "primaryClass": "s-btn s-btn-primary",
+    "dialogTag": "dialog",
+    "formTag": "form",
+    "headingTag": "h3",
+    "noteTag": "p",
+    "blockTag": "div",
+    "buttonTag": "button",
+    "formMethod": "dialog",
+    "closeEvent": "close"
+  }
+}

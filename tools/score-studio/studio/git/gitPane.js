@@ -3,9 +3,10 @@
 import table from './gitPane.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { RegisterPaneFactory } from '../dock/paneFactories.js';
-import { GetBranches, PostFetch, PostSwitchBranch } from '../deployClient.js';
+import { GetBranches, PostFetch } from '../deployClient.js';
 import { DeployText, Words } from '../deployText.js';
 import { NotifyError, NotifySuccess } from '../deployNotify.js';
+import { ConfirmedBranchSwitch } from './branchSwitchStudio.js';
 import { BuildGitList } from './gitList.js';
 
 async function readState()
@@ -47,12 +48,7 @@ function buildPane()
             document,
             text: StudioText,
             state,
-            onSwitch: (branch) => runGit(
-                () => PostSwitchBranch(branch),
-                Words.topbar.toasts.switched,
-                { branch },
-                refresh,
-            ),
+            onSwitch: (branch) => ConfirmedBranchSwitch(branch, state.current),
             onFetch: () => runGit(() => PostFetch(), Words.topbar.toasts.fetched, {}, refresh),
         }));
     };

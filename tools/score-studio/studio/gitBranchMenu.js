@@ -7,7 +7,6 @@ import {
     GetBranches,
     PostCreateBranch,
     PostFetch,
-    PostSwitchBranch,
 } from './deployClient.js';
 import {
     DeployText,
@@ -21,6 +20,7 @@ import {
     AskNewBranchName,
     ShowManageBranches,
 } from './gitBranchDialogs.js';
+import { ConfirmedBranchSwitch } from './git/branchSwitchStudio.js';
 import { VsMenu } from './kit/vsMenu.js';
 import {
     RenderMenuHead,
@@ -158,10 +158,7 @@ export class GitBranchMenu
     #pick(branch)
     {
         this.controller.Close();
-        if (branch !== this.current)
-        {
-            this.#git(() => PostSwitchBranch(branch), Words.topbar.toasts.switched, { branch });
-        }
+        ConfirmedBranchSwitch(branch, this.current);
     }
 
     async #createBranch()
@@ -179,11 +176,7 @@ export class GitBranchMenu
         const chosen = await ShowManageBranches(this.branches, this.current);
         if (chosen)
         {
-            this.#git(
-                () => PostSwitchBranch(chosen),
-                Words.topbar.toasts.switched,
-                { branch: chosen },
-            );
+            ConfirmedBranchSwitch(chosen, this.current);
         }
     }
 
