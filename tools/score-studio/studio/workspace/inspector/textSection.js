@@ -15,13 +15,17 @@ import { ShownParts } from './inspectorState.js';
 import { MutedLine, ToastWithUndo } from './inspectorUi.js';
 
 const { classes, tags } = inspector;
-const { activateKeys, buttonRole, focusTabIndex } = inspector.text;
+const {
+    activateKeys,
+    buttonRole,
+    focusTabIndex,
+    pointerCursor,
+    roleAttribute,
+    undoKey,
+} = inspector.text;
 const TEXT_KEY = 'workspaceInspector.text';
 const BASICS_NO_CARD = 'workspaceInspector.basics.noCard';
-const UNDO_TEXT = 'workspaceInspector.section.undo';
 const TEXTAREA_ROW = 'textarea';
-const POINTER_CURSOR = 'pointer';
-const ROLE_ATTRIBUTE = 'role';
 const TEXT_ROW_KEY = 'text';
 const PART = Object.freeze({
     mode: 'mode',
@@ -37,9 +41,9 @@ function textWords(key, tokens)
 function pressable(node, title, onPress)
 {
     node.title = title;
-    node.style.cursor = POINTER_CURSOR;
+    node.style.cursor = pointerCursor;
     node.tabIndex = focusTabIndex;
-    node.setAttribute(ROLE_ATTRIBUTE, buttonRole);
+    node.setAttribute(roleAttribute, buttonRole);
     node.addEventListener(DomEvent.Click, onPress);
     node.addEventListener(DomEvent.KeyDown, (event) =>
     {
@@ -56,7 +60,7 @@ function pressable(node, title, onPress)
 function toastWithAction(message, run)
 {
     WorkspaceToast(message, {
-        label: StudioText(UNDO_TEXT),
+        label: StudioText(undoKey),
         run,
     });
 }

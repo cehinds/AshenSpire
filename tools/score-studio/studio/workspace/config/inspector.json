@@ -494,6 +494,9 @@
     "warningClasses": "mt text-warning",
     "warningColor": "var(--amber)",
     "buttonRole": "button",
+    "roleAttribute": "role",
+    "pointerCursor": "pointer",
+    "undoKey": "workspaceInspector.section.undo",
     "focusTabIndex": 0,
     "activateKeys": [
       "Enter",
