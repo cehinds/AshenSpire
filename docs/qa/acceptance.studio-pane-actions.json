@@ -137,12 +137,12 @@
         {
           "kind": "visible",
           "label": "A confirm modal opens",
-          "selector": "dialog.studio-modal[open] button[value=\"confirm\"]"
+          "selector": ".modal-backdrop .modal button.primary"
         },
         {
           "kind": "visible",
           "label": "The modal can be cancelled",
-          "selector": "dialog.studio-modal[open] button[value=\"cancel\"]"
+          "selector": ".modal-backdrop .modal button:not(.primary)"
         },
         {
           "kind": "consoleErrors",
@@ -313,7 +313,7 @@
         {
           "kind": "visible",
           "label": "A confirm modal opens",
-          "selector": "dialog.studio-modal[open] button[value=\"confirm\"]"
+          "selector": ".modal-backdrop .modal button.primary"
         },
         {
           "kind": "consoleErrors",
