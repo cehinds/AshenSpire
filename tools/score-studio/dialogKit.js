@@ -1,6 +1,7 @@
 // Small modal dialogs for the Studio: render helpers and one promise-returning show.
 // Confirmations are modals; each dialog's words live in its own studioText area.
 import kitTable from './dialogKit.json' with { type: 'json' };
+import { InstallDialogFrame } from './studio/workspace/dialogs/dialogFrame.js';
 
 const {
     classes,
@@ -17,6 +18,9 @@ export const DialogTags = Object.freeze({ ...tags });
 export const DialogInputTypes = Object.freeze({ ...inputTypes });
 export const DialogSelectors = Object.freeze({ ...selectors });
 export const DialogNameMaxLength = kitTable.nameMaxLength;
+
+// On the workspace page every modal dialog takes the mockup's frame; elsewhere this does nothing.
+InstallDialogFrame();
 
 /** spec is { tag, ...properties }; the properties are set on the new element. */
 export function Render(spec, children = [])
@@ -187,6 +191,7 @@ export function RenderRadioChoice({
 /** Resolves with { value, formData } when the dialog closes; Escape gives an empty value. */
 export function ShowDialog(dialog)
 {
+    InstallDialogFrame();
     document.body.append(dialog);
     return new Promise((resolveDialog) =>
     {
