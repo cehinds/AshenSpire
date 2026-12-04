@@ -84,7 +84,7 @@ function tileClassName(spec)
 
 /**
  * One tile. spec: kind, id, name, metaText, plus artNode or itemArt (cards, equipment) or
- * previewNames (decks, loadouts), and optional className, captionClass and onOpen.
+ * previewNames (decks, loadouts), and optional className, captionClass, captionNodes and onOpen.
  */
 export function BuildGalleryTile(spec)
 {
@@ -103,7 +103,7 @@ export function BuildGalleryTile(spec)
         spec.captionClass,
     ].filter(Boolean).join(dom.classSeparator);
     const caption = withClasses(tags.block, captionClassNames);
-    caption.append(BuildGalleryCaption(spec.name, spec.metaText));
+    caption.append(spec.captionNodes || BuildGalleryCaption(spec.name, spec.metaText));
     tile.append(
         kindBadge(spec.kind),
         caption,
