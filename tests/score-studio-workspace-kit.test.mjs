@@ -7,6 +7,7 @@ import { installDom, rewardDom } from './helpers/dom.mjs';
 import { ComponentsCss, ApplyLayers, ResolveComponent } from '../tools/score-studio/studio/workspace/kit/components.js';
 import { BindFold, FoldMenuHeads } from '../tools/score-studio/studio/workspace/kit/fold.js';
 import { ConfigureKit, FoldedKeys } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
+import { ClearToasts, Toast as StudioToast } from '../tools/score-studio/studio/toast.js';
 import { WorkspaceToast } from '../tools/score-studio/studio/workspace/kit/toast.js';
 import { MenuPosition, ShowMenu } from '../tools/score-studio/studio/workspace/kit/menu.js';
 import {
@@ -328,6 +329,32 @@ test('toasts stack newest first under the topbar, keep four, and hide on a timer
     finally
     {
         ConfigureKit({ toastsEnabled: true });
+        restore();
+    }
+});
+
+test('the Studio toast draws in the workspace stack while the workspace frame is on the page', t =>
+{
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const { dom, restore } = installKitDom();
+    try
+    {
+        const frame = document.createElement('div');
+        frame.id = 'frame';
+        document.body.append(frame);
+        const ran = [];
+        StudioToast('saved', { actionLabel: 'Undo', onAction: () => ran.push('undo') });
+        const item = frame.querySelector('.toast-stack').children[0];
+        assert.equal(item.children[0].textContent, 'saved');
+        assert.equal(document.getElementById('studio-toast'), null);
+        click(item.querySelector('.primary'), dom);
+        assert.deepEqual(ran, ['undo']);
+        StudioToast('again');
+        ClearToasts();
+        assert.equal(frame.querySelector('.toast-stack').children.length, 0);
+    }
+    finally
+    {
         restore();
     }
 });
