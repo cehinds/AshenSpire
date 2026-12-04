@@ -53,6 +53,12 @@
       "titleKey": "gallery.sections.equipment"
     }
   ],
+  "preview": {
+    "$note": "The equipment tiles draw their item card when they near the viewport.",
+    "level": "glance",
+    "rootMargin": "200px",
+    "artClass": "item-tile-art"
+  },
   "newLoadoutNameKey": "gallery.sections.newLoadoutName",
   "deckFileUi": "deckFileUi",
   "deckFileMethod": "OpenNew",

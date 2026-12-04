@@ -20,6 +20,12 @@
       "$note": "BindControls(bindings, actions, options): the one loop that wires a module's JSON bindings table to its actions, in table order, and returns unbind. No listeners of its own."
     },
     {
+      "id": "kitLazyRender",
+      "path": "./kit/lazyRender.js",
+      "enabled": true,
+      "$note": "CreateLazyRenderer(observerFactory): draws a node's content once when it scrolls into view, through one shared observer. No listeners of its own."
+    },
+    {
       "id": "kitContextMenu",
       "path": "./kit/contextMenu.js",
       "enabled": true,
@@ -569,6 +575,12 @@
       "enabled": true,
       "wiredByBoot": true,
       "$note": "The single-row toolbar of the Cards and Items galleries: All, count, undo and redo, search, type, class and Filter, with the batch bar. Wired at boot after the gallery controls exist."
+    },
+    {
+      "id": "galleryRowFront",
+      "path": "./galleryRowFront.js",
+      "enabled": true,
+      "$note": "Picks which gallery row B follows: the active Studio tab, the last one touched, then the first shown. Pure; no Wire()."
     },
     {
       "id": "galleryRowB",

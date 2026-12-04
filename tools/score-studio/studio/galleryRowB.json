@@ -15,6 +15,12 @@
   },
   "idleMode": "disable",
   "hideMode": "hide",
+  "activeTabSelector": ".studio-tab.is-active",
+  "tabDatasetName": "tab",
+  "focusEvents": [
+    "pointerdown",
+    "focusin"
+  ],
   "frontPanels": {
     "cards": "#tab-cards",
     "items": "#tab-items"

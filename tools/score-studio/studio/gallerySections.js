@@ -15,7 +15,11 @@ import {
     GalleryMetaText,
 } from './galleryTile.js';
 import { GetFilteredCards } from './cardGallery.js';
-import { SortedFilteredItems } from './itemsGallery.js';
+import {
+    RenderItemCardPreview,
+    SortedFilteredItems,
+} from './itemsGallery.js';
+import { CreateLazyRenderer } from './kit/lazyRender.js';
 import {
     ListTile,
     VisibleListRows,
@@ -29,6 +33,12 @@ const {
 } = sectionConfig;
 const SELECTED_CLASS = 'is-selected';
 let gridPlaceholder = null;
+const observerOptions = { rootMargin: sectionConfig.preview.rootMargin };
+const lazyPreviews = CreateLazyRenderer(
+    typeof IntersectionObserver === 'function'
+        ? callback => new IntersectionObserver(callback, observerOptions)
+        : null,
+);
 
 const newActions = {
     newLoadout: () => CreateLoadout({ name: StudioText(sectionConfig.newLoadoutNameKey) }),
@@ -91,6 +101,21 @@ function classText(classId)
         : StudioText(sectionConfig.classlessKey);
 }
 
+// The item's card preview is drawn when its tile nears the viewport, one shared observer for all.
+function itemArt(entry)
+{
+    const art = node(tags.tiles, sectionConfig.preview.artClass);
+    lazyPreviews.Watch(
+        art,
+        () => RenderItemCardPreview(
+            entry,
+            art,
+            sectionConfig.preview.level,
+        ),
+    );
+    return art;
+}
+
 function itemTile(entry, kind)
 {
     const metaText = GalleryMetaText([
@@ -103,7 +128,7 @@ function itemTile(entry, kind)
         id: entry.key,
         name: entry.name,
         metaText,
-        itemArt: true,
+        artNode: itemArt(entry),
         className: entry.key === state.selectedItemKey
             ? SELECTED_CLASS
             : '',
@@ -184,6 +209,7 @@ export function RenderSections(galleryKey)
         return;
     }
     const host = hostOf(galleryKey);
+    lazyPreviews.Reset();
     host.hidden = false;
     host.replaceChildren(...sections.map(section => buildSection(galleryKey, section)));
     NotifyGalleryRendered();
