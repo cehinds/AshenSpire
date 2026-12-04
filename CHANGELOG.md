@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-04
 
-- **Deploy & Lists keeps deck copy counts right** ([#3243](https://github.com/cehinds/AshenSpire/pull/3243), `0.7.5.452`). Removing a card from a deck drops its copy count, so adding it back deploys one copy, not the old number.
+- **Deploy & Lists keeps deck copy counts right** ([#3243](https://github.com/cehinds/AshenSpire/pull/3243), `0.7.5.454`). Removing a card from a deck drops its copy count, so adding it back deploys one copy, not the old number.
 
 ## 2026-12-02
 
