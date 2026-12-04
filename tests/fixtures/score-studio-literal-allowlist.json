@@ -1116,6 +1116,9 @@
     "tools/score-studio/studio/workspace/keys/keysActions.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/keys/keysInspected.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/keys/keysInstall.js": {
       "max": 0
     },

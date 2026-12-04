@@ -28,6 +28,11 @@ import {
     SetFlyout,
 } from '../panels/panelsStore.js';
 import { RunChosenTarget } from '../topbar/runMenu.js';
+import {
+    CopyInspectedJson,
+    DeleteInspected,
+    DuplicateInspected,
+} from './keysInspected.js';
 
 const FIRST_NUMBER = 1;
 const NOT_DONE = false;
@@ -110,4 +115,7 @@ export const KeyActions = Object.freeze({
     closeWellTab,
     reopenWellTab: ReopenWellTab,
     closeOverlays,
+    duplicateInspected: DuplicateInspected,
+    deleteInspected: DeleteInspected,
+    copyJsonInspected: CopyInspectedJson,
 });
