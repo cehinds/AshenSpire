@@ -1,6 +1,10 @@
 // The workspace page's boot: knows whether the page is the workspace and marks its frame ready.
 // Panels, the top bar and the other areas start here as the build waves land.
 import workspace from './config/workspace.json' with { type: 'json' };
+import { ApplyComponents } from './kit/components.js';
+import { InstallPanelsInteraction } from './panels/panelsInteraction.js';
+import { InitPanels, RedrawPanels } from './panels/panelsRender.js';
+import { InstallPanelsSections } from './panels/panelsSections.js';
 
 function frameElement()
 {
@@ -17,10 +21,19 @@ export function IsWorkspaceOn()
     return frameElement() !== null;
 }
 
-/** Sets the workspace up; the mockup's empty regions stay as the page markup has them. */
+/** Sets the workspace up: the kit's CSS, then the dock; other regions keep the page markup. */
 export function InitWorkspace()
 {
-    return IsWorkspaceOn();
+    if (!IsWorkspaceOn())
+    {
+        return false;
+    }
+    ApplyComponents();
+    InitPanels();
+    InstallPanelsSections();
+    InstallPanelsInteraction();
+    RedrawPanels();
+    return true;
 }
 
 /** Marks the frame ready once Studio's boot has loaded the content. */
