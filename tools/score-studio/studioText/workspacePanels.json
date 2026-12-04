@@ -1,0 +1,86 @@
+{
+  "$note": "Words of the workspace panels: pane titles, dock names, built-in layouts and the messages the layout actions show.",
+  "panes": {
+    "$note": "Pane titles, by pane id.",
+    "P": "Inspector",
+    "D": "Properties",
+    "E2": "Card basics",
+    "E3": "Effects",
+    "E4": "Tags",
+    "E5": "Card text",
+    "E6": "Triggers",
+    "F": "Deploy & Lists",
+    "J": "Playtest",
+    "K": "Code",
+    "L": "Terminal",
+    "M": "Hierarchy",
+    "N": "Git",
+    "O": "Extensions",
+    "R": "Structure",
+    "S": "Assets",
+    "U": "Solution Explorer",
+    "Y": "History",
+    "NC": "Git Changes",
+    "NB": "Git Branches",
+    "NH": "Git History",
+    "NP": "Pull Requests",
+    "C:loadout": "Loadouts",
+    "C:deck": "Decks",
+    "C:card": "Cards",
+    "C:item": "Equipment"
+  },
+  "gallery": {
+    "title": "Gallery",
+    "tip": "The gallery: loadouts, decks, cards and equipment"
+  },
+  "docks": {
+    "$note": "A whole dock's name.",
+    "left": "Left dock",
+    "right": "Right dock",
+    "bottom": "Bottom dock"
+  },
+  "layouts": {
+    "$note": "Built-in layouts: the name in Window > Layouts, and its tip.",
+    "default": {
+      "name": "Default",
+      "note": "Inspector on the right, gallery in C, Terminal folded to the bottom edge."
+    },
+    "cardEditing": {
+      "name": "Card editing",
+      "note": "Inspector and gallery only; nothing at the bottom."
+    },
+    "coding": {
+      "name": "Coding",
+      "note": "Code in C, Solution Explorer and Git on the left, Terminal open."
+    },
+    "playtesting": {
+      "name": "Playtesting",
+      "note": "The game in C, Hierarchy on the left, Terminal open for the console."
+    },
+    "assetEditing": {
+      "name": "Asset editing",
+      "note": "Assets and Structure at the bottom, gallery above."
+    },
+    "wideGallery": {
+      "name": "Wide gallery",
+      "note": "Every dock folded to its edge; the gallery fills the frame."
+    },
+    "savedNote": "Your saved layout."
+  },
+  "layoutJson": {
+    "$note": "Notes written into the saved layout file.",
+    "panelsNote": "Every panel and C section: tree (children; T ids are tab groups), zones (center is the gallery), floats, sizes, autoHide, tabs (each group's shown member)."
+  },
+  "messages": {
+    "$note": "Toasts for the layout actions; {title} is a pane or layout name.",
+    "hidden": "{title} hidden to the edge. Its pin docks it again.",
+    "hiddenFromWindow": "Hid {title}. The Window menu brings it back.",
+    "autoHideOn": "Auto hide on: the panel folds to a tab on the edge.",
+    "autoHideOff": "Panel pinned open.",
+    "joinedTab": "{title} joined a tab group. Switch with the tabs at the bottom.",
+    "layoutApplied": "Layout: {title}.",
+    "layoutSaved": "Saved layout {title}.",
+    "layoutDeleted": "Deleted layout {title}.",
+    "undo": "Undo"
+  }
+}
