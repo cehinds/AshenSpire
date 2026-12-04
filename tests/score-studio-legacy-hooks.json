@@ -1,7 +1,14 @@
 {
   "$note": "Ids parked in index.html's #studio-legacy that no literal in the code names (menus and dialogs are wired by class and attribute), and ids code builds or asks for dynamically.",
-  "dynamicPrefixes": ["field-score-", "tab-"],
-  "dynamicSuffixes": ["-loading", "-loading-title", "-loading-detail"],
+  "dynamicPrefixes": [
+    "field-score-",
+    "tab-"
+  ],
+  "dynamicSuffixes": [
+    "-loading",
+    "-loading-title",
+    "-loading-detail"
+  ],
   "structural": [
     "menu-edit",
     "menu-help",
@@ -20,7 +27,8 @@
     "rebal-focused",
     "rebal-after-label",
     "generate-form",
-    "decks-form"
+    "decks-form",
+    "studio-quickbar"
   ],
   "builtByCode": []
 }

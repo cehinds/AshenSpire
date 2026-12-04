@@ -1,0 +1,21 @@
+{
+  "$note": "The pointer events and keys one drag listens to (kit/pointerDrag.js).",
+  "events": {
+    "pointerDown": "pointerdown",
+    "pointerMove": "pointermove",
+    "pointerUp": "pointerup",
+    "pointerCancel": "pointercancel",
+    "keyDown": "keydown",
+    "click": "click",
+    "resize": "resize",
+    "dblClick": "dblclick"
+  },
+  "keys": {
+    "escape": "Escape",
+    "arrowUp": "ArrowUp",
+    "arrowDown": "ArrowDown",
+    "arrowLeft": "ArrowLeft",
+    "arrowRight": "ArrowRight",
+    "home": "Home"
+  }
+}

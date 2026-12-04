@@ -21,9 +21,6 @@ import {
 } from './desktopDialogs.js';
 import { StudioText } from './studioText.js';
 import featureTable from './studio/features/features.json' with { type: 'json' };
-import { DefaultStorage, ReadDockPreference, WriteDockPreference } from './studio/dock/dockWorkspaceFlag.js';
-import dockConfig from './studio/dock/dockWorkspace.json' with { type: 'json' };
-import { IsDockOn } from './studio/dock/dockWorkspace.js';
 import {
     DescribeFeature,
 } from './studio/features/features.js';
@@ -47,7 +44,6 @@ const CssClass = Object.freeze(
     },
 );
 const FEATURE_SETTINGS = featureTable.settings;
-const HOSTS = featureTable.hostNames;
 const FOCUS_ATTRIBUTE = 'autofocus';
 const DIALOG_FORM_METHOD = 'dialog';
 const FIELD_ID_PREFIX = 'advanced-';
@@ -124,9 +120,8 @@ function heading(textKey)
     return CreateElement(FEATURE_SETTINGS.blockTag, CssClass.heading, StudioText(textKey));
 }
 
-// What fixes a box, if anything: Studio needs it, a feature it requires is off, or it is a pane
-// and the dock is not on.
-function fixedReason(feature, described, state)
+// What fixes a box, if anything: Studio needs it, or a feature it requires is off.
+function fixedReason(described, state)
 {
     if (described.isCore)
     {
@@ -142,16 +137,13 @@ function fixedReason(feature, described, state)
         const list = names.join(FEATURE_SETTINGS.nameSeparator);
         return StudioText(FEATURE_SETTINGS.needsKey, { names: list });
     }
-    const isPaneOnly = feature.hosts?.includes(HOSTS.pane) && !feature.hosts.includes(HOSTS.view);
-    return (isPaneOnly || feature.requiresDock) && !state.dockOn
-        ? StudioText(FEATURE_SETTINGS.needsDockKey)
-        : '';
+    return '';
 }
 
 function featureRow(row, feature, state)
 {
     const described = DescribeFeature(feature, state);
-    const reason = fixedReason(feature, described, state);
+    const reason = fixedReason(described, state);
     const box = document.createElement(FEATURE_SETTINGS.controlTag);
     box.type = FEATURE_SETTINGS.checkboxType;
     box.id = `${FIELD_ID_PREFIX}${FEATURE_SETTINGS.idInfix}${feature.id}`;
@@ -166,36 +158,15 @@ function featureRow(row, feature, state)
     return line;
 }
 
-// The Dock workspace box: saves the choice and reloads, since the layout is built at boot.
-function dockWorkspaceRow({ storage, reload })
-{
-    const spec = FEATURE_SETTINGS.dockRow;
-    const box = document.createElement(FEATURE_SETTINGS.controlTag);
-    box.type = FEATURE_SETTINGS.checkboxType;
-    box.id = `${FIELD_ID_PREFIX}${spec.id}`;
-    box.checked = ReadDockPreference(storage) ?? dockConfig.enabled;
-    box.addEventListener(EVENT_CHANGE, () =>
-    {
-        if (WriteDockPreference(storage, box.checked))
-        {
-            reload();
-        }
-    });
-    const line = createRow({ labelKey: spec.labelKey, hintKey: spec.hintKey }, [box]);
-    line.title = StudioText(spec.hintKey);
-    return line;
-}
-
 // One box for each feature, in a group of panes and a group of Properties views. Switching one
 // takes effect at once.
-function featureRows(row, dockDeps)
+function featureRows(row)
 {
     const state = {
         known: KnownFeatures(),
         resolved: ResolvedFeatures(),
         disabled: DisabledFeatureIds(),
         enabled: EnabledFeatureIds(),
-        dockOn: IsDockOn(),
     };
     const listed = state.known.filter(feature => !feature.hideInSettings);
     const claimed = new Set();
@@ -213,7 +184,6 @@ function featureRows(row, dockDeps)
     });
     return [
         heading(FEATURE_SETTINGS.headingKey),
-        dockWorkspaceRow(dockDeps),
         ...groupRows,
     ];
 }
@@ -225,8 +195,6 @@ function featureRows(row, dockDeps)
 export function CreateAdvancedSettings({
     adapter,
     toast,
-    storage = DefaultStorage(),
-    reload = () => location.reload(),
 })
 {
     let info = null;
@@ -348,7 +316,7 @@ export function CreateAdvancedSettings({
         [RowType.action]: actionRow,
     };
     const ROW_LIST_BUILDERS = {
-        [RowType.features]: row => featureRows(row, { storage, reload }),
+        [RowType.features]: featureRows,
     };
 
     function render()

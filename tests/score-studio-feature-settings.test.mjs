@@ -267,19 +267,17 @@ test('a feature held back by one it requires is fixed, unticked and says what it
   });
 });
 
-test('with the dock off a pane-only feature is fixed with a reason, a view one is not', () =>
+test('a pane-only feature and a view feature are both free to switch', () =>
 {
   withKitDom((dom) =>
   {
     InitFeatures({});
     const body = openSettings(dom);
-    assert.equal(boxFor(body, 'sandbox').disabled, true);
-    assert.match(rowOf(body, 'sandbox').title, /dock workspace/);
-    assert.equal(boxFor(body, 'deploy').disabled, true);
+    assert.equal(boxFor(body, 'sandbox').disabled, false);
+    assert.equal(boxFor(body, 'deploy').disabled, false);
     assert.equal(boxFor(body, 'play').disabled, false, 'Play is also a view');
     assert.equal(boxFor(body, 'weights').disabled, false);
-    assert.equal(boxFor(body, 'statusBar').disabled, true, 'the status bar needs the dock');
-    assert.match(rowOf(body, 'statusBar').title, /dock workspace/);
+    assert.equal(boxFor(body, 'statusBar').disabled, false);
   });
 });
 
@@ -300,45 +298,6 @@ test('a feature that is off in its entry shows unticked and can be ticked', () =
     boxFor(body, 'quiet').dispatchEvent(new dom.Event('change', { bubbles: true }));
     assert.equal(ids(ResolvedFeatures()).includes('quiet'), true);
     InitFeatures({});
-  });
-});
-
-test('Settings has a Dock workspace box that saves the choice and reloads', () =>
-{
-  withKitDom((dom) =>
-  {
-    InitFeatures({});
-    const saved = new Map();
-    let reloads = 0;
-    const create = dom.document.createElement;
-    dom.document.createElement = (tag) =>
-    {
-      const node = create(tag);
-      if (tag === 'dialog')
-      {
-        node.showModal = () => { node.open = true; };
-      }
-      return node;
-    };
-    const settings = CreateAdvancedSettings({
-      adapter: null,
-      toast() {},
-      storage: { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) },
-      reload: () => { reloads += 1; },
-    });
-    settings.open();
-    const body = dom.document.getElementById('advanced-settings-body');
-    const box = body.querySelector('#advanced-dock-workspace');
-    assert.ok(box, 'the box exists');
-    assert.equal(box.checked, true, 'on by default');
-    box.checked = false;
-    box.dispatchEvent(new dom.Event('change'));
-    assert.deepEqual([...saved.values()], ['off']);
-    assert.equal(reloads, 1);
-    box.checked = true;
-    box.dispatchEvent(new dom.Event('change'));
-    assert.deepEqual([...saved.values()], ['on']);
-    assert.equal(reloads, 2);
   });
 });
 
