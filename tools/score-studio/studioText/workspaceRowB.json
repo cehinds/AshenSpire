@@ -1,0 +1,124 @@
+{
+  "$note": "Words of row B, the gallery toolbar: the filter's types, tips and sorts, the display and group choices, the count and the pin.",
+  "kinds": {
+    "$note": "A type's name, as the filter and the count show it.",
+    "loadout": "Loadouts",
+    "deck": "Decks",
+    "card": "Cards",
+    "item": "Equipment"
+  },
+  "kindTips": {
+    "$note": "What a type holds.",
+    "loadout": "Gear lists for a class.",
+    "deck": "Card lists for a class.",
+    "card": "Single cards.",
+    "item": "Weapons, armour, relics, consumables."
+  },
+  "sorts": {
+    "$note": "The sort choices and what each does.",
+    "custom": "Custom (drag to reorder)",
+    "name": "Name",
+    "class": "Class",
+    "cp": "Combat power",
+    "kind": "Type"
+  },
+  "sortTips": {
+    "custom": "Your own order; drag tiles to change it.",
+    "name": "A to Z by name.",
+    "class": "Grouped by class.",
+    "cp": "By combat power.",
+    "kind": "By type, in the Filter's order."
+  },
+  "classTips": {
+    "$note": "{class} is a class name.",
+    "classless": "Cards any class can use.",
+    "class": "Show {class} cards and lists."
+  },
+  "display": {
+    "$note": "How the tiles are drawn; the label and tip of each choice.",
+    "head": "Display",
+    "large": {
+      "label": "Large grid",
+      "tip": "Big tiles with more art."
+    },
+    "grid": {
+      "label": "Grid",
+      "tip": "Standard tiles."
+    },
+    "small": {
+      "label": "Small grid",
+      "tip": "Small tiles; name only."
+    },
+    "table": {
+      "label": "Table",
+      "tip": "Columns: type, name, class, detail, CP."
+    },
+    "list": {
+      "label": "List",
+      "tip": "One line each with details."
+    },
+    "compact": {
+      "label": "Compact list",
+      "tip": "One short line each; name only."
+    }
+  },
+  "grouping": {
+    "$note": "Separate sections per type, or one combined set.",
+    "head": "Group",
+    "group:sections": {
+      "label": "Separate sections",
+      "tip": "One section per type."
+    },
+    "group:combined": {
+      "label": "One combined set",
+      "tip": "Every type in one set, ordered by type."
+    },
+    "toastSections": "Separate sections per type.",
+    "toastCombined": "One combined set, ordered by type."
+  },
+  "view": {
+    "$note": "The view button's tip; {group} and {display} are the current choices.",
+    "tip": "View: {group} · {display}",
+    "pickerTip": "{label}: {tip}",
+    "displayTip": "Display: {label}"
+  },
+  "count": {
+    "$note": "The item count; {count} is how many tiles show.",
+    "one": "{count} item",
+    "many": "{count} items",
+    "orderedByType": " · ordered by type"
+  },
+  "selectAll": {
+    "$note": "The select-all box's word.",
+    "all": "All"
+  },
+  "pin": {
+    "$note": "The pin at the right end of row B.",
+    "unpinTip": "Unpin: fold row B away until you point at it (Ctrl+F1)",
+    "pinTip": "Pin row B open (Ctrl+F1)",
+    "pinnedToast": "Row B pinned open.",
+    "foldedToast": "Row B folds away; point at the thin bar to show it."
+  },
+  "history": {
+    "$note": "Undo and redo tips.",
+    "undoTip": "Undo (Ctrl+Z)",
+    "redoTip": "Redo (Ctrl+Y)"
+  },
+  "search": {
+    "$note": "The search box.",
+    "placeholder": "Search gallery…",
+    "label": "Search gallery"
+  },
+  "filter": {
+    "$note": "The filter button and the More group of its popover.",
+    "word": "Filter",
+    "moreHead": "More",
+    "rank": "Rank",
+    "rankTip": "Show cards of one rank.",
+    "shifted": "Changed rank only",
+    "shiftedTip": "Show cards whose rank moved from the baseline.",
+    "deck": "In deck",
+    "deckTip": "Show the cards of one deck.",
+    "allOption": "All"
+  }
+}
