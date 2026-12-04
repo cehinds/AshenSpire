@@ -17,6 +17,7 @@ import { IsPropertiesView, ReleaseUndrawnView, RenderDView } from './dViews.js';
 import { InspectedCard, OnInspectorChange } from './inspectorState.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 import { FillTagsSection } from './tagsSection.js';
+import { DrawStudioSections } from './studioSections.js';
 import { FillTextSection } from './textSection.js';
 
 const { selectors, ids } = inspector;
@@ -91,6 +92,7 @@ function drawProperties(node, head)
     }
     if (IsPropertiesView())
     {
+        DrawStudioSections(body, InspectedCard());
         addSplitters(body);
         return;
     }
