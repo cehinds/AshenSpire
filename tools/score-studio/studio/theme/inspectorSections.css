@@ -1,0 +1,169 @@
+/* Inspector sections: flat, an uppercase head with a fold caret and a drag grip. */
+
+body.studio-body .card-inspector
+{
+    gap: 10px;
+    padding: 8px 10px;
+}
+body.studio-body .inspector-section
+{
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+}
+body.studio-body .inspector-section + .inspector-section
+{
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+}
+body.studio-body .inspector-section .section-head
+{
+    gap: 6px;
+    min-height: 22px;
+    margin-bottom: 6px;
+}
+body.studio-body .inspector-section .section-head h3
+{
+    flex: 1 1 auto;
+    margin: 0;
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 600;
+    text-align: left;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+}
+body.studio-body details[data-section] > summary.section-head
+{
+    padding-right: 0;
+    padding-left: 14px;
+}
+body.studio-body details[data-section] > summary.section-head::after
+{
+    content: none;
+}
+body.studio-body details[data-section] > summary.section-head::before
+{
+    content: "\25BE";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    font-size: 10px;
+    color: var(--muted);
+    transform: translateY(-50%);
+    transition: transform 0.12s ease;
+}
+body.studio-body details[data-section]:not([open]) > summary.section-head::before
+{
+    transform: translateY(-50%) rotate(-90deg);
+}
+body.studio-body .section-grip
+{
+    padding: 0 4px 0 0;
+    font-size: 11px;
+    letter-spacing: -2px;
+    color: var(--muted);
+}
+body.studio-body .inspector-section .section-head :is(.s-btn, .studio-toggle)
+{
+    height: 22px;
+    font-size: 11px;
+}
+body.studio-body .inspector-section .section-head .s-btn
+{
+    padding: 0 8px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+}
+body.studio-body .inspector-section .section-head .s-btn:hover
+{
+    color: var(--fg);
+    background: var(--raised);
+    border-color: var(--line);
+}
+body.studio-body .inspector-section.is-dragging-section
+{
+    opacity: 0.5;
+}
+body.studio-body .inspector-section.drop-before
+{
+    box-shadow: 0 -2px 0 0 var(--accent);
+}
+body.studio-body .inspector-section.drop-after
+{
+    box-shadow: 0 2px 0 0 var(--accent);
+}
+
+/* Feature rows: one line, a raised strip, controls that read as text until hovered. */
+body.studio-body .inspector-section .active-features-list
+{
+    gap: 4px;
+}
+body.studio-body .inspector-section .feature-row
+{
+    min-height: 28px;
+    padding: 0 8px;
+    background: var(--raised);
+    border: 0;
+    border-radius: var(--radius);
+}
+body.studio-body .inspector-section .feature-row :is(input, select)
+{
+    height: 22px;
+    padding: 0 5px;
+    font-size: 12px;
+    color: var(--fg);
+    text-align: right;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+}
+body.studio-body .inspector-section .feature-row :is(input, select):hover
+{
+    background: var(--panel);
+    border-color: var(--line);
+}
+body.studio-body .inspector-section .feature-row :is(input, select):focus-visible
+{
+    border-color: var(--accent);
+    outline: none;
+}
+
+body.studio-body .inspector-section .feature-row .s-btn
+{
+    height: 22px;
+    min-width: 22px;
+    padding: 0 6px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+}
+body.studio-body .inspector-section .feature-row .s-btn:hover
+{
+    color: var(--red);
+    background: var(--panel);
+    border-color: var(--line);
+}
+
+/* The add bar and its chips stay small and quiet. */
+body.studio-body .inspector-section .add-feature-bar :is(input, select, .s-btn)
+{
+    height: 26px;
+    font-size: 12px;
+}
+body.studio-body .inspector-section .q-chip
+{
+    padding: 1px 8px;
+    color: var(--muted);
+    background: transparent;
+    border-color: var(--line);
+}
+body.studio-body .inspector-section .q-chip:hover
+{
+    color: #9db9ff;
+    border-color: var(--accent);
+}
