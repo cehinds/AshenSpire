@@ -27,10 +27,12 @@ body.studio-body .inspector-section .section-head h3
 {
     flex: 1 1 auto;
     margin: 0;
+    white-space: nowrap;
     font-family: var(--font);
     font-size: 11px;
     font-weight: 600;
     text-align: left;
+    text-transform: uppercase;
     letter-spacing: 0.07em;
     color: var(--muted);
 }
