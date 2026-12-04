@@ -1,0 +1,113 @@
+{
+  "$note": "The workspace top bar (studio/workspace/topbar/*.js): the ids it finds in the frame, how its right side shrinks, its glyphs and where Run in puts the game. Words are in studioText/workspaceTopbar.json.",
+  "ids": {
+    "$note": "Ids and selectors of the top bar's own elements in workspace.html.",
+    "bar": ".topbar",
+    "menus": ".menus",
+    "menuButtons": ".menus .ctl:not(.menu-burger)",
+    "burger": "btn-burger",
+    "run": "btn-run",
+    "runText": "run-text",
+    "runCaret": "btn-run-caret",
+    "pause": "btn-pause",
+    "step": "btn-step",
+    "publish": "btn-publish",
+    "publishText": "publish-text",
+    "branch": "btn-branch",
+    "branchName": ".branch-name",
+    "pill": "status-pill",
+    "pillText": "pill-text",
+    "fold": "btn-topbar-fold"
+  },
+  "classes": {
+    "$note": "State classes the top bar sets.",
+    "on": "on"
+  },
+  "fit": {
+    "$note": "Row A right side. Each width is [smallest, fixed] in px; icons is the icon-only width; scaleSteps is how many steps lie between the two.",
+    "widths": {
+      "run": [
+        176,
+        246
+      ],
+      "publish": [
+        64,
+        82
+      ],
+      "branch": [
+        104,
+        200
+      ],
+      "pill": [
+        96,
+        150
+      ]
+    },
+    "icons": {
+      "run": 108,
+      "publish": 30,
+      "branch": 46,
+      "pill": 26
+    },
+    "gap": 6,
+    "scaleSteps": 20,
+    "stages": {
+      "full": "is-full",
+      "scaled": "is-scaled",
+      "icons": "is-icons",
+      "menu": "is-menu"
+    },
+    "stageAttribute": "fit",
+    "variables": {
+      "run": "--run-w",
+      "branch": "--branch-w",
+      "pill": "--pill-w",
+      "publish": "--publish-w"
+    }
+  },
+  "glyphs": {
+    "$note": "The marks in menu rows.",
+    "selected": "●",
+    "current": "✓",
+    "run": "▶",
+    "publish": "⇪",
+    "branch": "⎇",
+    "configure": "⚙",
+    "manage": "☰",
+    "pulls": "↗",
+    "checked": "☑",
+    "unchecked": "☐",
+    "reset": "↺",
+    "save": "💾"
+  },
+  "branchPathSeparator": "/",
+  "runPlaces": {
+    "$note": "Run in: where the Playtest pane sits. well puts it beside the gallery, zone docks it, float opens a window.",
+    "list": [
+      {
+        "id": "center",
+        "kind": "well"
+      },
+      {
+        "id": "side",
+        "kind": "zone",
+        "zone": "left"
+      },
+      {
+        "id": "float",
+        "kind": "float",
+        "rect": {
+          "x": 220,
+          "y": 60,
+          "w": 560,
+          "h": 400
+        }
+      }
+    ],
+    "pane": "J"
+  },
+  "storage": {
+    "$note": "Menu bar preferences kept in this browser: which menus are hidden and whether toasts show.",
+    "suffix": ".menus"
+  }
+}

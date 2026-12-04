@@ -9,6 +9,7 @@ import { InitPanels, RedrawPanels } from './panels/panelsRender.js';
 import { InstallPanelsSections } from './panels/panelsSections.js';
 import { InstallStatusBar } from './status/statusBar.js';
 import { InstallViewScale } from './status/viewScale.js';
+import { InstallTopbar } from './topbar/topbar.js';
 
 function frameElement()
 {
@@ -41,6 +42,7 @@ export function InitWorkspace()
     InstallRowB();
     InstallStatusBar();
     InstallViewScale();
+    InstallTopbar();
     return true;
 }
 
