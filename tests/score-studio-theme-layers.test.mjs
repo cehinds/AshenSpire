@@ -31,9 +31,9 @@ test('the layers rise in the order row, floats, flyout, overlay, popovers, menus
 test('the dock stacks its floats, flyout and overlay on the scale, not on typed numbers', () =>
 {
   const css = read('dock.css');
-  assert.match(css, /dockws-floats \{[^}]*z-index:\s*var\(--z-dock-float\)/);
-  assert.match(css, /is-flyout \{[^}]*z-index:\s*var\(--z-flyout\)/);
-  assert.match(css, /dockws-overlay \{[^}]*z-index:\s*var\(--z-dock-overlay\)/);
+  assert.match(css, /dockws-floats\s*\{[^}]*z-index:\s*var\(--z-dock-float\)/);
+  assert.match(css, /is-flyout\s*\{[^}]*z-index:\s*var\(--z-flyout\)/);
+  assert.match(css, /dockws-overlay\s*\{[^}]*z-index:\s*var\(--z-dock-overlay\)/);
 });
 
 test("row B sits above the dock's layers, so its popovers paint over floats and flyouts", () =>
@@ -58,5 +58,17 @@ test('the link blue and the select caret live in tokens.css, not typed into rule
     const css = read(name);
     assert.equal(/#9db9ff/i.test(css), false, `${name} uses var(--link)`);
     assert.equal(/%238a92a6/i.test(css), false, `${name} uses var(--select-caret)`);
+  }
+});
+
+test('the theme files put every opening brace on its own line (Allman)', () =>
+{
+  for (const name of ['tools.css', 'dock.css', 'deploy.css'])
+  {
+    const lines = read(name).split(/\r?\n/);
+    const offenders = lines
+      .map((line, index) => ({ line, number: index + 1 }))
+      .filter(({ line }) => !/^\s*\/\*/.test(line) && line.includes('{') && line.trim() !== '{');
+    assert.deepEqual(offenders.slice(0, 3), [], `${name}: a brace shares its line`);
   }
 });
