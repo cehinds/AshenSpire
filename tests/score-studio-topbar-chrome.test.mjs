@@ -1,6 +1,5 @@
 // The topbar markup: the parked dock header keeps its menu ids and Run mounts, the workspace
-// topbar shows the project name, and the draft pill keeps its id; the deploy controls mount into those two places, and the theme styles
-// that draw them are linked after the tokens and apply only in the dock.
+// topbar shows the project name, and the draft pill keeps its id.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,7 +7,9 @@ import topbarConfig from '../tools/score-studio/studio/deployTopbar.json' with {
 
 const ROOT = 'tools/score-studio/';
 const html = readFileSync(`${ROOT}index.html`, 'utf8');
-const topbar = html.slice(html.indexOf('<header class="studio-topbar">'), html.indexOf('</header>'));
+const DOCK_HEADER_START = '<header class="studio-topbar">';
+const DOCK_HEADER_END = '</header>';
+const topbar = html.slice(html.indexOf(DOCK_HEADER_START), html.indexOf(DOCK_HEADER_END));
 const WORKSPACE_TOPBAR_START = '<div class="topbar"';
 const WORKSPACE_TOPBAR_END = '<div class="b-row"';
 const workspaceTopbar = html.slice(
