@@ -1,0 +1,71 @@
+// The dock draws the mockup's markup (zone, tab-group-node, doc-tab, node-head, edge-tab,
+// float-win) beside its own hook classes, so studio/theme/dock.css, the mockup's rules, applies.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { withKitDom } from './helpers/dom.mjs';
+import { fakeStudioPage, memoryStorage, startWorkspace } from './helpers/dock-workspace-fixture.mjs';
+
+const THEME = new URL('../tools/score-studio/studio/theme/dock.css', import.meta.url);
+
+function build(dom)
+{
+  fakeStudioPage(dom);
+  return startWorkspace(memoryStorage());
+}
+
+test('zones, tab groups, tabs and panes carry the mockup classes', () =>
+{
+  withKitDom((dom) =>
+  {
+    const started = build(dom);
+    const root = started.renderer.Root;
+    assert.ok(root.querySelector('.dockws-zone.zone'), 'zone');
+    assert.ok(root.querySelector('.dockws-group.tab-group-node.node'), 'tab group');
+    assert.ok(root.querySelector('.dockws-tabs.doc-tabs'), 'tab strip');
+    assert.ok(root.querySelector('.dockws-tab.doc-tab'), 'tab');
+    assert.ok(root.querySelector('.dockws-pane.node'), 'pane');
+    assert.ok(root.querySelector('.dockws-pane-head.node-head'), 'pane head');
+    assert.ok(root.querySelector('.dockws-pane-title.node-title'), 'pane title');
+    assert.ok(root.querySelector('.dockws-pane-body.node-body'), 'pane body');
+    started.Teardown();
+  });
+});
+
+test('an auto-hidden zone draws its edge strip as tab-strip and edge-tab', () =>
+{
+  withKitDom((dom) =>
+  {
+    const started = build(dom);
+    started.layout.SetAutoHide('right', true);
+    started.renderer.Render();
+    const root = started.renderer.Root;
+    assert.ok(root.querySelector('.dockws-edge.tab-strip'), 'edge strip');
+    assert.ok(root.querySelector('.dockws-edge-tab.edge-tab'), 'edge tab');
+    started.Teardown();
+  });
+});
+
+test('a floating window is a float-win', () =>
+{
+  withKitDom((dom) =>
+  {
+    const started = build(dom);
+    started.actions.MovePane('items', { kind: 'float', rect: { left: 30, top: 30 } });
+    assert.ok(started.renderer.Root.querySelector('.dockws-float.float-win'));
+    started.Teardown();
+  });
+});
+
+test('the dock look is the theme file, in the mockup variables only; the old file is gone', () =>
+{
+  assert.equal(existsSync(new URL('../tools/score-studio/studio/dock/dockWorkspace.css', import.meta.url)), false);
+  const css = readFileSync(THEME, 'utf8');
+  assert.equal(/--st-/.test(css), false, 'no Studio-only variables');
+  assert.match(css, /\.doc-tab\.is-active/);
+  assert.match(css, /\.edge-tab/);
+  assert.match(css, /\.float-win/);
+  const html = readFileSync(new URL('../tools/score-studio/index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('studio/theme/dock.css'));
+  assert.equal(html.includes('dock/dockWorkspace.css'), false);
+});

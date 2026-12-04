@@ -1,11 +1,19 @@
+import workspace from './dockWorkspace.json' with { type: 'json' };
+
 // Two DOM helpers the dock workspace shares: making an element with classes, and putting a list
 // of elements under a parent in order while moving only the ones that are out of place.
 
-/** An element of `tag` with the given class names. */
+const MOCKUP_CLASSES = workspace.dom.mockupClasses;
+
+/** An element of `tag` with the given class names, plus the mockup classes they stand for. */
 export function CreateElement(tag, ...classNames)
 {
     const element = document.createElement(tag);
-    element.className = classNames.filter(Boolean).join(' ');
+    const named = classNames.filter(Boolean);
+    element.className = named
+        .flatMap((name) => [name, MOCKUP_CLASSES[name]])
+        .filter(Boolean)
+        .join(' ');
     return element;
 }
 
