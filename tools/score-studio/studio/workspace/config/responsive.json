@@ -1,0 +1,24 @@
+{
+  "$note": "The workspace page on a phone. The mockup's 600px rules stack the docks under the gallery; these rules make that work on the Studio page, whose body is a flex column and whose empty docks would take the first row.",
+  "phoneMaxWidthPx": 600,
+  "$note_phoneMaxWidthPx": "At or below this width the docks stack under the gallery. Keep in step with the media rule in css/95-responsive.css.",
+  "styleId": "workspace-phone-layout",
+  "$note_styleId": "The id of the style element the rules below are written into.",
+  "rules": [
+    {
+      "$note": "The page body is a flex column that would shrink the frame to the window; on a phone the frame grows and the page scrolls.",
+      "selector": "#frame",
+      "declarations": ["flex: none"]
+    },
+    {
+      "$note": "The gallery comes first, so an empty dock never takes its row.",
+      "selector": "#frame .body > .gallery",
+      "declarations": ["order: -1"]
+    },
+    {
+      "$note": "An empty dock takes no row at all.",
+      "selector": "#frame .body > .zone:empty",
+      "declarations": ["display: none"]
+    }
+  ]
+}

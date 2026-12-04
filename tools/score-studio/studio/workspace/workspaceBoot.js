@@ -8,6 +8,7 @@ import { ApplyComponents } from './kit/components.js';
 import { InstallPanelsInteraction } from './panels/panelsInteraction.js';
 import { InitPanels, RedrawPanels } from './panels/panelsRender.js';
 import { InstallPanelsSections } from './panels/panelsSections.js';
+import { InstallPhoneLayout } from './responsive/phoneLayout.js';
 import { InstallStatusBar } from './status/statusBar.js';
 import { InstallViewScale } from './status/viewScale.js';
 import { InstallTopbar } from './topbar/topbar.js';
@@ -44,6 +45,7 @@ export function InitWorkspace()
     InstallRowB();
     InstallStatusBar();
     InstallViewScale();
+    InstallPhoneLayout();
     InstallTopbar();
     return true;
 }
