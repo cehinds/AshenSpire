@@ -30,7 +30,7 @@ test('the layers rise in the order row, floats, flyout, overlay, popovers, menus
 
 test('the dock stacks its floats, flyout and overlay on the scale, not on typed numbers', () =>
 {
-  const css = read('dock.css');
+  const css = ['dockFloats.css', 'dockEdges.css'].map(read).join(String.fromCharCode(10));
   assert.match(css, /dockws-floats\s*\{[^}]*z-index:\s*var\(--z-dock-float\)/);
   assert.match(css, /is-flyout\s*\{[^}]*z-index:\s*var\(--z-flyout\)/);
   assert.match(css, /dockws-overlay\s*\{[^}]*z-index:\s*var\(--z-dock-overlay\)/);
@@ -63,7 +63,7 @@ test('the link blue and the select caret live in tokens.css, not typed into rule
 
 test('the theme files put every opening brace on its own line (Allman)', () =>
 {
-  for (const name of ['tools.css', 'dock.css', 'deploy.css'])
+  for (const name of ['tools.css', 'dockFrame.css', 'dockTabs.css', 'dockEdges.css', 'dockFloats.css', 'deploy.css'])
   {
     const lines = read(name).split(/\r?\n/);
     const offenders = lines

@@ -1,5 +1,5 @@
 // The dock draws the mockup's markup (zone, tab-group-node, doc-tab, node-head, edge-tab,
-// float-win) beside its own hook classes, so studio/theme/dock.css, the mockup's rules, applies.
+// float-win) beside its own hook classes, so the studio/theme/dock*.css files, the mockup's rules, apply.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -8,7 +8,11 @@ import { withKitDom } from './helpers/dom.mjs';
 import { fakeStudioPage, emptyStorage, startWorkspace } from './helpers/dock-workspace-fixture.mjs';
 
 const filePath = (relative) => fileURLToPath(new URL(relative, import.meta.url));
-const THEME = filePath('../tools/score-studio/studio/theme/dock.css');
+const DOCK_CSS_PARTS = ['dockFrame', 'dockTabs', 'dockEdges', 'dockFloats'];
+// The dock's look is four theme files; the rules are read as one.
+const THEME = DOCK_CSS_PARTS
+  .map((name) => readFileSync(filePath(`../tools/score-studio/studio/theme/${name}.css`), 'utf8'))
+  .join(String.fromCharCode(10));
 
 function build(dom)
 {
@@ -75,19 +79,23 @@ test('a floating window is a float-win', () =>
 test('the dock look is the theme file, in the mockup variables only; the old file is gone', () =>
 {
   assert.equal(existsSync(filePath('../tools/score-studio/studio/dock/dockWorkspace.css')), false);
-  const css = readFileSync(THEME, 'utf8');
+  const css = THEME;
   assert.equal(/--st-/.test(css), false, 'no Studio-only variables');
   assert.match(css, /\.doc-tab\.is-active/);
   assert.match(css, /\.edge-tab/);
   assert.match(css, /\.float-win/);
   const html = readFileSync(filePath('../tools/score-studio/index.html'), 'utf8');
-  assert.ok(html.includes('studio/theme/dock.css'));
+  for (const name of DOCK_CSS_PARTS)
+  {
+    assert.ok(html.includes(`studio/theme/${name}.css`), name);
+  }
+  assert.equal(html.includes('theme/dock.css'), false);
   assert.equal(html.includes('dock/dockWorkspace.css'), false);
 });
 
 test('centre document tabs are flat underline tabs: panel colour and an accent underline when active', () =>
 {
-  const css = readFileSync(THEME, 'utf8');
+  const css = THEME;
   const rule = css.match(/\.dockws-zone-center \.doc-tab\.is-active\s*\{([^}]*)\}/)?.[1] ?? '';
   assert.match(rule, /background:\s*var\(--panel\)/);
   assert.match(rule, /border-bottom-color:\s*var\(--accent\)/);
@@ -112,7 +120,7 @@ test('the right zone starts at the mockup width, responsive; a dragged size is k
 
 test('drop guides are the mockup dock-guide: dark chip, accent border, accent fill when hovered', () =>
 {
-  const css = readFileSync(THEME, 'utf8');
+  const css = THEME;
   const guide = css.match(/\.dockws-guide\s*\{([^}]*)\}/)?.[1] ?? '';
   assert.match(guide, /background:\s*#20242f/);
   assert.match(guide, /border:\s*1px solid var\(--accent\)/);
@@ -135,13 +143,13 @@ test('context menus in the dock are the mockup menu: 28px rows, raised hover, sm
 
 test('a floating window with one pane shows no doc tab under its title', () =>
 {
-  const css = readFileSync(THEME, 'utf8');
+  const css = THEME;
   assert.match(css, /\.float-win \.doc-tabs:has\(> \.doc-tab:only-child\)\s*\{\s*display:\s*none/);
 });
 
 test('an open flyout shows no doc-tab strip of its own: the edge tabs already switch panes', () =>
 {
-  const css = readFileSync(THEME, 'utf8');
+  const css = THEME;
   assert.match(css, /\.zone\.is-autohide\.is-flyout \.doc-tabs\s*\{\s*display:\s*none/);
 });
 

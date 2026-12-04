@@ -450,7 +450,7 @@ test('opening an auto-hidden document from its edge tab starts its Studio tab', 
 
 test('the Window menu tick is drawn from data-check, not a character typed in the CSS', () =>
 {
-  const css = readFileSync(new URL('../tools/score-studio/studio/theme/dock.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../tools/score-studio/studio/theme/dockFloats.css', import.meta.url), 'utf8');
   assert.match(css, /\.dockws-window-item\.is-checked::before\s*\{\s*content:\s*attr\(data-check\)/);
   assert.equal(/[^\x00-\x7F]/.test(css.split('.dockws-window-item.is-checked')[1].split('}')[0]), false);
 });

@@ -87,7 +87,7 @@
     "height": 320
   },
   "dom": {
-    "$note": "Page names the dock workspace builds or reads: the host, tab buttons, tags, classes and attributes (theme/dock.css styles the classes). cssVariables are set on the workspace root: tab and title bar heights, icon button, splitter, edge strip, accent line and drop guide.",
+    "$note": "Page names the dock workspace builds or reads: the host, tab buttons, tags, classes and attributes (theme/dock*.css styles the classes). cssVariables are set on the workspace root: tab and title bar heights, icon button, splitter, edge strip, accent line and drop guide.",
     "bodyClass": "dock-workspace-on",
     "hostSelector": ".studio-main",
     "tabButtonSelector": ".studio-tab[data-tab=\"{tab}\"]",
@@ -221,7 +221,7 @@
       "tip": "dock.tips.close"
     },
     "mockupClasses": {
-      "$note": "Each dock class and the mockup class names the same element also carries, so studio/theme/dock.css (the mockup's rules) styles it. The dockws classes stay as the code's hooks.",
+      "$note": "Each dock class and the mockup class names the same element also carries, so studio/theme/dock*.css (the mockup's rules) styles it. The dockws classes stay as the code's hooks.",
       "dockws-zone": "zone",
       "dockws-group": "tab-group-node node",
       "dockws-tabs": "doc-tabs",
