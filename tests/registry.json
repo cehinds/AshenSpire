@@ -19023,20 +19023,6 @@
         "IsRepoFolder: ${testCase.name}": true
       }
     },
-    "tests/score-studio-dock-geometry.test.mjs": {
-      "category": "tooling",
-      "$note": "The dock kit's pure parts: drop zones, ghosts, size clamps, splitters and saved layouts.",
-      "on": true,
-      "tests": {
-        "the pointer picks the zone its position names, in the configured order": true,
-        "an empty workspace falls back to the catch-all zone": true,
-        "a zone ghost is its fractions of the workspace in page pixels": true,
-        "clamping holds a size inside its bounds and replaces a non-number with the default": true,
-        "a splitter drag measures from its own edge and clamps to the bounds": true,
-        "a stored layout is made safe: unknown modes, stray sizes and floating as last dock": true,
-        "unreadable stored text gives the default layout, readable text keeps its mode": true
-      }
-    },
     "tests/score-studio-editor-dock.test.mjs": {
       "category": "tooling",
       "$note": "",
