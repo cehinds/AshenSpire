@@ -46,16 +46,10 @@
     }
   },
   "toolStyle": {
-    "$note": "A section label's buttons in the pin's blue: the same accent, icon size and light weight in a tight column. flashing adds the soft blue ground of a button that is saying Applied or Undone.",
+    "$note": "A section label's buttons in the pin's blue: the pin's accent and light weight, on the mockup's own box so the label keeps its positions. flashing adds the soft blue ground of a button that is saying Applied or Undone.",
     "rest": {
       "color": "var(--accent)",
-      "fontSize": "11px",
-      "fontWeight": "400",
-      "height": "16px",
-      "minWidth": "16px",
-      "padding": "0 3px",
-      "margin": "0 0 0 2px",
-      "lineHeight": "1"
+      "fontWeight": "400"
     },
     "flashing": {
       "background": "var(--accent-soft)",

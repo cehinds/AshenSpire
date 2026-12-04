@@ -319,7 +319,7 @@
     },
     "weightColumn": {
       "$note": "Every row reserves the weight chip's column so the dropdown carets and the chips line up; a row with no chip holds an empty one.",
-      "style": { "minWidth": "34px", "textAlign": "right", "flex": "none" }
+      "style": { "minWidth": "24px", "textAlign": "right", "flex": "none" }
     },
     "weightChip": {
       "$note": "The chip's words: the sign shown for a zero weight, the plus sign and the multiplier glyph.",
@@ -436,7 +436,7 @@
     }
   },
   "sectionMenu": {
-    "$note": "The sections that show Undo and Apply when the card has unsaved edits, the ones with the pencil (disabled where the section has no settings yet), and the ones with the code button (disabled: Studio has no code editor).",
+    "$note": "The sections that show Undo and Apply when the card has unsaved edits, the ones with the pencil (it picks the parts the section shows), and the ones with the </> button (it opens the card's JSON in Code at the section's keys).",
     "withTools": ["E2", "E3", "E4", "E5"],
     "withPencil": ["E2", "E3", "E4", "E5"],
     "withCode": ["E2", "E3", "E4", "E5"]
