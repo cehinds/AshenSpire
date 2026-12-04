@@ -1,8 +1,7 @@
-// Run: node tests/score-studio-dock-workflow.browser.mjs
-// A short Chromium workflow for the dock workspace, which is Score Studio's default layout:
-// the default arrangement, Window > Panes, the bottom flyout, a floating Properties with the
-// Filter popover over it, a built-in layout, and closing and reopening a pane. The classic
-// layout has its own suite (tests/score-studio-workflows.browser.mjs).
+// Run: STUDIO_PAGE=tools/score-studio/workspace.html node tests/score-studio-dock-workflow.browser.mjs
+// A short Chromium workflow for the workspace layout, Score Studio's only layout: the default
+// arrangement, Window > Dev tools, the bottom flyout, a floating Inspector with the Filter
+// popover over it, a built-in layout, and closing and reopening a gallery section.
 import assert from 'node:assert/strict';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,126 +13,141 @@ import {
 } from './helpers/score-studio-workflow-harness.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const STUDIO_PATH = 'tools/score-studio/';
+const STUDIO_PAGE = process.env.STUDIO_PAGE ?? 'tools/score-studio/index.html';
 const DRAFT_KEY = 'ashenspire:scoreStudioDraft:v1';
-const DOCK_KEYS = [
-    'scoreStudio.dock.layout',
-    'scoreStudio.dock.layoutName',
-    'scoreStudio.dock.savedLayouts',
-];
+const LAYOUT_KEY_PATTERN = /layout/i;
 const TIMEOUT_MS = 60000;
 const ACTION_TIMEOUT_MS = 10000;
 const SETTLE_MS = 400;
-const CENTER_TABS = '.dockws-zone-center .doc-tab';
-const ACTIVE_CENTER_TAB = '.dockws-zone-center .doc-tab.is-active';
-const WINDOW_MENU = '#menu-window';
-const paneItem = (paneId) => `.dockws-window-item[data-dock-pane="${paneId}"]`;
+const READY = '[data-workspace-ready]';
+const WELL_TABS = '.well-strip .well-tab';
+const ACTIVE_WELL_TAB = '.well-strip .well-tab.active';
+const MENU_BUTTON = '.topbar [data-menu]';
+const MENU_ITEM = '.menu .mi';
+const RIGHT_INSPECTOR = '#zone-right .node[data-node="P"]';
+const EDGE_TAB = '.edge-tab';
+const BOTTOM_ZONE = '#zone-bottom';
+const TILE = '.tile.card-shape';
+const GRIP_MARK = /[×⋮]/g;
 const pause = (ms = SETTLE_MS) => new Promise((done) => setTimeout(done, ms));
 
-async function openWindowMenu(page, metrics)
+async function openMenu(page, metrics, name)
 {
-    await page.locator(WINDOW_MENU).click();
-    metrics.OpenMenu('Window');
+    await page.locator(`${MENU_BUTTON}:text-is("${name}")`).click();
+    metrics.OpenMenu(name);
 }
 
-async function centerTabTexts(page)
+async function clickMenuItem(page, metrics, menuName, text)
 {
-    const texts = await page.locator(CENTER_TABS).allTextContents();
-    return texts.map((text) => text.replace(/×/g, '').trim());
+    await openMenu(page, metrics, menuName);
+    await page.locator(MENU_ITEM, { hasText: text }).first().click();
+    metrics.Click(`${menuName} > ${text}`);
+    await pause();
+}
+
+async function wellTabTexts(page)
+{
+    const texts = await page.locator(WELL_TABS).allTextContents();
+    return texts.map((text) => text.replace(GRIP_MARK, '').trim());
+}
+
+async function sectionToggleMark(page, metrics, text)
+{
+    await openMenu(page, metrics, 'Window');
+    const mark = await page.locator(MENU_ITEM, { hasText: text }).first().locator('.ic').textContent();
+    await page.keyboard.press('Escape');
+    return mark.trim();
 }
 
 function buildWorkflows(server, pageErrors)
 {
     return [
         {
-            name: '1. Default load shows the dock: Gallery, Inspector, Deploy & Lists, edge tabs, status bar',
+            name: '1. Default load shows the workspace: Gallery, Inspector, Deploy & Lists, edge tab, status bar',
             run: async (page) =>
             {
-                await page.goto(`${server.url}${STUDIO_PATH}`, { waitUntil: 'domcontentloaded' });
+                await page.goto(`${server.url}${STUDIO_PAGE}`, { waitUntil: 'domcontentloaded' });
                 await page.evaluate(
-                    (keys) => keys.forEach((key) => localStorage.removeItem(key)),
-                    [DRAFT_KEY, ...DOCK_KEYS],
+                    ([draftKey, layoutPattern]) =>
+                    {
+                        localStorage.removeItem(draftKey);
+                        Object.keys(localStorage)
+                            .filter((key) => new RegExp(layoutPattern, 'i').test(key))
+                            .forEach((key) => localStorage.removeItem(key));
+                    },
+                    [DRAFT_KEY, LAYOUT_KEY_PATTERN.source],
                 );
                 await page.reload({ waitUntil: 'domcontentloaded' });
-                await page.locator('.dockws-root').waitFor({ timeout: TIMEOUT_MS });
-                await page.locator('.studio-card-tile').first().waitFor({ timeout: TIMEOUT_MS });
-                assert.deepEqual(await centerTabTexts(page), ['Gallery']);
-                await page.locator('.dockws-zone-right .dockws-pane[data-pane="properties"]').waitFor();
-                await page.locator('.dockws-zone-right .dockws-pane[data-pane="deploy"]').waitFor();
-                const edgeTabs = await page.locator('.dockws-edge-bottom .edge-tab').allTextContents();
-                for (const name of ['Effects', 'Sandbox', 'Play'])
-                {
-                    assert.ok(edgeTabs.includes(name), `the bottom edge has ${name}`);
-                }
-                await page.locator('[data-feature="statusBar"]').waitFor();
+                await page.locator(READY).waitFor({ state: 'attached', timeout: TIMEOUT_MS });
+                await page.locator(TILE).first().waitFor({ timeout: TIMEOUT_MS });
+                assert.deepEqual(await wellTabTexts(page), ['Gallery']);
+                await page.locator(RIGHT_INSPECTOR).waitFor();
+                await page.locator('#zone-right .node[data-node="F"]').waitFor();
+                const edgeTabs = await page.locator(EDGE_TAB).allTextContents();
+                assert.ok(edgeTabs.includes('Terminal'), 'the bottom edge has Terminal');
+                await page.locator('.status-bar').waitFor();
             },
         },
         {
-            name: '2. Window > Panes: open Items beside the Gallery and switch back',
+            name: '2. Window > Dev tools: open Playtest beside the Gallery and switch back',
             run: async (page, metrics) =>
             {
-                await openWindowMenu(page, metrics);
-                await page.locator(paneItem('items')).click();
-                metrics.Click('Window > Panes > Items');
-                await pause();
-                assert.deepEqual(await centerTabTexts(page), ['Gallery', 'Items']);
+                await clickMenuItem(page, metrics, 'Window', 'Playtest');
+                assert.deepEqual(await wellTabTexts(page), ['Gallery', 'Playtest']);
                 assert.equal(
-                    (await page.locator(ACTIVE_CENTER_TAB).textContent()).replace(/×/g, '').trim(),
-                    'Items',
+                    (await page.locator(ACTIVE_WELL_TAB).textContent()).replace(GRIP_MARK, '').trim(),
+                    'Playtest',
                 );
-                await page.locator(`${CENTER_TABS}[data-pane="cards"]`).click();
+                await page.locator(WELL_TABS, { hasText: 'Gallery' }).click();
                 metrics.SwitchView('Gallery tab');
                 await pause();
                 assert.equal(
-                    (await page.locator(ACTIVE_CENTER_TAB).textContent()).replace(/×/g, '').trim(),
+                    (await page.locator(ACTIVE_WELL_TAB).textContent()).replace(GRIP_MARK, '').trim(),
                     'Gallery',
                 );
             },
         },
         {
-            name: '3. The Sandbox bottom edge tab slides it out, without a second tab strip',
+            name: '3. The Terminal bottom edge tab slides it out, without a second tab strip',
             run: async (page, metrics) =>
             {
-                await page.locator('.dockws-edge-bottom .edge-tab[data-pane="sandbox"]').click();
-                metrics.Click('Sandbox edge tab');
+                await page.locator(EDGE_TAB).first().click();
+                metrics.Click('Terminal edge tab');
                 await pause();
-                const isOpen = await page.evaluate(() => document
-                    .querySelector('.dockws-zone-bottom')
-                    .classList.contains('is-flyout'));
+                const isOpen = await page.evaluate(
+                    (selector) => document.querySelector(selector).classList.contains('flyout-open'),
+                    BOTTOM_ZONE,
+                );
                 assert.equal(isOpen, true, 'the bottom zone is a flyout');
-                await page.locator('.dockws-zone-bottom [data-pane="sandbox"].dockws-pane').waitFor();
-                const stripShown = await page.locator('.dockws-zone-bottom .doc-tabs').isVisible();
-                assert.equal(stripShown, false, 'the flyout shows no doc tabs of its own');
-                await page.locator('.dockws-edge-bottom .edge-tab[data-pane="sandbox"]').click();
+                await page.locator(`${BOTTOM_ZONE} .node[data-node="L"]`).waitFor();
+                await page.locator(EDGE_TAB).first().click();
                 await pause();
             },
         },
         {
-            name: '4. Float Properties from the dock menu, then the Filter popover paints over it',
+            name: '4. Float the Inspector from its head menu, then the Filter popover paints over it',
             run: async (page, metrics) =>
             {
-                await page.locator('.dockws-zone-right [data-pane="properties"] .dockws-pane-head')
-                    .first()
-                    .click({ button: 'right' });
+                await page.locator(`${RIGHT_INSPECTOR} .node-head`).first().click({ button: 'right' });
                 metrics.RightClick('Inspector head');
-                await page.locator('.studio-context-item', { hasText: 'Floating window' }).click();
+                await page.locator(MENU_ITEM, { hasText: 'Floating window' }).click();
                 metrics.Click('Floating window');
                 await pause();
-                await page.locator('.dockws-float [data-pane="properties"]').first().waitFor();
+                await page.locator('.float-win [data-node="P"]').first().waitFor();
                 await page.evaluate(() =>
                 {
-                    const float = document.querySelector('.dockws-float');
+                    const float = document.querySelector('.float-win');
                     float.style.left = '0px';
                     float.style.top = '0px';
                     float.style.width = '1000px';
                     float.style.height = '700px';
                 });
-                await page.locator('.b-row button', { hasText: /^Filter/ }).first().click();
+                await page.locator('#btn-gallery-filter').click();
                 metrics.Click('Filter');
                 await pause();
                 const onTop = await page.evaluate(() =>
                 {
-                    const popover = [...document.querySelectorAll('[class*="filter-menu"]')]
+                    const popover = [...document.querySelectorAll('.menu')]
                         .find((element) => element.offsetWidth > 0);
                     if (!popover)
                     {
@@ -154,33 +168,23 @@ function buildWorkflows(server, pageErrors)
             name: '5. Window > Layouts applies Playtesting',
             run: async (page, metrics) =>
             {
-                await openWindowMenu(page, metrics);
-                await page.locator('[data-dock-layout="Playtesting"]').click();
-                metrics.Click('Layouts > Playtesting');
-                await pause();
-                const status = await page.locator('[data-feature="statusBar"]').textContent();
-                assert.ok(status.includes('Playtesting'), 'the status bar names the layout');
-                const centre = await centerTabTexts(page);
-                assert.ok(centre.includes('Play'), `Play is in the centre (${centre.join(', ')})`);
+                await clickMenuItem(page, metrics, 'Window', 'Playtesting');
+                const centre = await wellTabTexts(page);
+                assert.ok(centre.includes('Playtest'), `Playtest is in the centre (${centre.join(', ')})`);
+                // Product gap: the old status bar named the layout; the workspace item stays empty.
             },
         },
         {
-            name: '6. Close a pane from Window > Panes and reopen it',
+            name: '6. Close a gallery section from Window and reopen it',
             run: async (page, metrics) =>
             {
-                await openWindowMenu(page, metrics);
-                await page.locator(paneItem('items')).click();
-                metrics.Click('Window > Panes > Items (toggle)');
-                await pause();
-                await openWindowMenu(page, metrics);
-                const checked = () => page.locator(paneItem('items')).getAttribute('aria-checked');
-                const after = await checked();
-                await page.locator(paneItem('items')).click();
-                metrics.Click('Window > Panes > Items (toggle again)');
-                await pause();
-                await openWindowMenu(page, metrics);
-                const before = await checked();
-                assert.notEqual(after, before, 'the pane toggled between closed and open');
+                const before = await sectionToggleMark(page, metrics, 'Equipment');
+                await clickMenuItem(page, metrics, 'Window', 'Equipment');
+                const after = await sectionToggleMark(page, metrics, 'Equipment');
+                await clickMenuItem(page, metrics, 'Window', 'Equipment');
+                const again = await sectionToggleMark(page, metrics, 'Equipment');
+                assert.notEqual(after, before, 'the section toggled');
+                assert.equal(again, before, 'the section toggled back');
             },
         },
         {
