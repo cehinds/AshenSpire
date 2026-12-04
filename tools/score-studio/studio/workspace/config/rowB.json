@@ -1,0 +1,194 @@
+{
+  "$note": "Row B, the gallery toolbar: element ids, control order, the kinds and sorts the filter knows, display choices and the peek timing. Words are in studioText/workspaceRowB.json.",
+  "ids": {
+    "row": "b-row",
+    "handle": "b-handle",
+    "toolbar": "toolbar",
+    "selectAllWrap": "select-all-wrap",
+    "selectAll": "select-all",
+    "selectAllText": "select-all-text",
+    "history": "tb-history",
+    "search": "gallery-search",
+    "kindDropdown": "btn-kind-old",
+    "classDropdown": "btn-class-old",
+    "codeTools": "tb-code",
+    "count": "tb-count",
+    "group": "tb-group",
+    "display": "tb-display",
+    "viewButton": "btn-view",
+    "filter": "btn-gallery-filter",
+    "filterCount": "gallery-filter-count",
+    "pin": "tb-pin"
+  },
+  "classes": {
+    "collapsed": "b-collapsed",
+    "peek": "b-peek",
+    "pinned": "on",
+    "ariaPressed": "aria-pressed",
+    "viewButton": "ctl ghost no-fold view-btn",
+    "iconButton": "ctl icon ghost no-fold",
+    "icon": "ic",
+    "caret": "caret",
+    "hint": "hint",
+    "active": "active",
+    "iconPicker": "menu icon-picker",
+    "menuItem": "mi"
+  },
+  "glyphs": {
+    "check": "✓",
+    "caret": "▾"
+  },
+  "textKeys": {
+    "$note": "Where row B's words are: a section and a part of studioText/workspaceRowB.json.",
+    "display": "workspaceRowB.display",
+    "grouping": "workspaceRowB.grouping",
+    "displayHead": "workspaceRowB.display.head",
+    "groupHead": "workspaceRowB.grouping.head",
+    "toastSections": "workspaceRowB.grouping.toastSections",
+    "toastCombined": "workspaceRowB.grouping.toastCombined",
+    "viewTip": "workspaceRowB.view.tip",
+    "pickerTip": "workspaceRowB.view.pickerTip",
+    "countOne": "workspaceRowB.count.one",
+    "countMany": "workspaceRowB.count.many",
+    "orderedByType": "workspaceRowB.count.orderedByType",
+    "selectAll": "workspaceRowB.selectAll.all",
+    "pinTip": "workspaceRowB.pin.pinTip",
+    "unpinTip": "workspaceRowB.pin.unpinTip",
+    "pinnedToast": "workspaceRowB.pin.pinnedToast",
+    "foldedToast": "workspaceRowB.pin.foldedToast",
+    "undoTip": "workspaceRowB.history.undoTip",
+    "redoTip": "workspaceRowB.history.redoTip",
+    "searchPlaceholder": "workspaceRowB.search.placeholder",
+    "searchLabel": "workspaceRowB.search.label",
+    "filterWord": "workspaceRowB.filter.word",
+    "moreHead": "workspaceRowB.filter.moreHead",
+    "rank": "workspaceRowB.filter.rank",
+    "rankTip": "workspaceRowB.filter.rankTip",
+    "shifted": "workspaceRowB.filter.shifted",
+    "shiftedTip": "workspaceRowB.filter.shiftedTip",
+    "deck": "workspaceRowB.filter.deck",
+    "deckTip": "workspaceRowB.filter.deckTip",
+    "allOption": "workspaceRowB.filter.allOption",
+    "kinds": "workspaceRowB.kinds",
+    "kindTips": "workspaceRowB.kindTips",
+    "sorts": "workspaceRowB.sorts",
+    "sortTips": "workspaceRowB.sortTips",
+    "classless": "workspaceRowB.classTips.classless",
+    "classTip": "workspaceRowB.classTips.class"
+  },
+  "events": {
+    "mouseDown": "mousedown"
+  },
+  "roles": {
+    "menuItemRadio": "menuitemradio",
+    "ariaChecked": "aria-checked"
+  },
+  "toolbarOrder": {
+    "$note": "The mockup's arrangement a: the order of the row's controls by their data-key.",
+    "keys": [
+      "selectAll",
+      "count",
+      "spacer",
+      "history",
+      "codeTools",
+      "search",
+      "typeDropdown",
+      "classDropdown",
+      "display",
+      "group",
+      "filter"
+    ],
+    "keyAttribute": "key",
+    "itemSelector": "#toolbar > [data-key]"
+  },
+  "peek": {
+    "$note": "Unpinned, row B drops down after the pointer rests on its handle, and folds away this long after it leaves.",
+    "openMs": 250,
+    "closeMs": 500,
+    "insideSelector": "#toolbar, #b-handle, .menu",
+    "pinKey": "F1"
+  },
+  "filter": {
+    "$note": "What the gallery filter starts with: every type in this order, these shown, sorted this way.",
+    "kinds": [
+      "loadout",
+      "deck",
+      "card",
+      "item"
+    ],
+    "shown": [
+      "loadout",
+      "deck",
+      "card"
+    ],
+    "classlessName": "Classless",
+    "defaultSort": "custom",
+    "sorts": [
+      "custom",
+      "name",
+      "class",
+      "cp",
+      "kind"
+    ]
+  },
+  "views": {
+    "$note": "Display modes are remembered per view: sections or the one combined set.",
+    "sections": "sections",
+    "combined": "all",
+    "defaultDisplay": "grid",
+    "grouping": [
+      {
+        "id": "group:sections",
+        "icon": "☷"
+      },
+      {
+        "id": "group:combined",
+        "icon": "▤"
+      }
+    ],
+    "groupPrefix": "group:",
+    "display": [
+      {
+        "id": "large",
+        "icon": "◼"
+      },
+      {
+        "id": "grid",
+        "icon": "▦"
+      },
+      {
+        "id": "small",
+        "icon": "⊞"
+      },
+      {
+        "id": "table",
+        "icon": "⊟"
+      },
+      {
+        "id": "list",
+        "icon": "☰"
+      },
+      {
+        "id": "compact",
+        "icon": "≡"
+      }
+    ]
+  },
+  "studioFilters": {
+    "$note": "The More group of the filter popover: Studio's own card filters, kept in the legacy controls the card gallery reads.",
+    "allValue": "all",
+    "shiftedValue": "shifted",
+    "actionValuePrefix": "__",
+    "controls": {
+      "rank": "filter-rank",
+      "shift": "filter-shift",
+      "deck": "filter-deck"
+    },
+    "searchIds": [
+      "card-search",
+      "item-filter-search"
+    ],
+    "changeEvent": "change",
+    "inputEvent": "input"
+  }
+}
