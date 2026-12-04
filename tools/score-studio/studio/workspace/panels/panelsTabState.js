@@ -6,6 +6,25 @@ import { RequestPanelsRender } from './panelsSchedule.js';
 const NO_COLOR_ID = render.tabColors[0].id;
 const colors = {};
 let closedWellTabs = [];
+let tabDragging = false;
+let revision = 0;
+
+/** Changes whenever a tab color does, so the renderer knows to paint again. */
+export function TabRevision()
+{
+    return revision;
+}
+
+/** True while an edge tab is being dragged: hover and flyout timers stand still. */
+export function IsTabDragging()
+{
+    return tabDragging;
+}
+
+export function SetTabDragging(dragging)
+{
+    tabDragging = dragging;
+}
 
 /** The color definition of a tab key, or undefined when it has none. */
 export function TabColorOf(key)
@@ -23,6 +42,7 @@ export function TabColorId(key)
 /** Sets the color of a tab key and asks for a paint. */
 export function SetTabColor(key, id)
 {
+    revision += 1;
     if (id === NO_COLOR_ID)
     {
         delete colors[key];

@@ -152,6 +152,7 @@
     "NH": "git-body",
     "NP": "git-body"
   },
+  "wellGroupType": "group",
   "stackSlotLast": 99,
   "inspectorId": "P",
   "propsId": "D",
