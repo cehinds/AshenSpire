@@ -148,3 +148,87 @@ test('views are sorted by viewOrder, whatever order the entries come in', () =>
   ];
   assert.deepEqual(ids(ViewFeatures(entries)), ['early', 'late']);
 });
+
+const {
+  InitFeatures,
+  OnFeaturesChanged,
+  RegisterFeature,
+  ResolvedFeatures,
+  SetFeatureEnabled,
+  UnregisterFeature,
+} = await import('../tools/score-studio/studio/features/featureRegistry.js');
+
+const NOTES = {
+  id: 'notes',
+  titleKey: 'dock.panes.notes',
+  hosts: ['pane'],
+  defaultHost: 'pane',
+  family: 'document',
+  content: { pane: '#tab-notes' },
+};
+const resolvedIds = () => ids(ResolvedFeatures());
+
+function freshRegistry()
+{
+  InitFeatures({});
+}
+
+test('a feature registered at runtime joins the list, in place when it replaces one', () =>
+{
+  freshRegistry();
+  const before = resolvedIds();
+  RegisterFeature(NOTES);
+  assert.deepEqual(resolvedIds(), [...before, 'notes']);
+  RegisterFeature({ ...NOTES, titleKey: 'dock.panes.other' });
+  assert.deepEqual(resolvedIds(), [...before, 'notes'], 'the same id replaces the entry');
+  assert.equal(ResolvedFeatures().at(-1).titleKey, 'dock.panes.other');
+  RegisterFeature({ ...ResolvedFeatures().find((entry) => entry.id === 'cards'), titleKey: 'x' });
+  assert.deepEqual(resolvedIds(), [...before, 'notes'], 'replacing a built-in keeps its place');
+  assert.equal(ResolvedFeatures().find((entry) => entry.id === 'cards').titleKey, 'x');
+  UnregisterFeature('notes');
+  InitFeatures({});
+});
+
+test('a feature unregistered at runtime leaves the list, built-in or not, until registered again', () =>
+{
+  freshRegistry();
+  const before = resolvedIds();
+  UnregisterFeature('effects');
+  assert.deepEqual(resolvedIds(), before.filter((id) => id !== 'effects'));
+  assert.equal(UnregisterFeature('nothing'), false);
+  const effects = FEATURES.find((entry) => entry.id === 'effects');
+  RegisterFeature(effects);
+  assert.deepEqual(resolvedIds().sort(), before.sort());
+  InitFeatures({});
+});
+
+test('listeners hear every change, and stop when they unsubscribe', () =>
+{
+  freshRegistry();
+  const heard = [];
+  const stop = OnFeaturesChanged(() => heard.push(resolvedIds().length));
+  const count = resolvedIds().length;
+  RegisterFeature(NOTES);
+  UnregisterFeature('notes');
+  SetFeatureEnabled('cards', false);
+  SetFeatureEnabled('cards', true);
+  assert.deepEqual(heard, [count + 1, count, count - 1, count]);
+  stop();
+  RegisterFeature(NOTES);
+  assert.equal(heard.length, 4);
+  UnregisterFeature('notes');
+  InitFeatures({});
+});
+
+test('switching a feature off keeps it known, and a feature that requires it goes too', () =>
+{
+  freshRegistry();
+  RegisterFeature({ ...NOTES, requires: ['cards'] });
+  SetFeatureEnabled('cards', false);
+  assert.equal(resolvedIds().includes('cards'), false);
+  assert.equal(resolvedIds().includes('notes'), false);
+  SetFeatureEnabled('cards', true);
+  assert.equal(resolvedIds().includes('notes'), true);
+  UnregisterFeature('notes');
+  InitFeatures({});
+});
