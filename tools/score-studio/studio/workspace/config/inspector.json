@@ -115,6 +115,7 @@
     "code": "</>",
     "undo": "↶",
     "apply": "✓",
+    "backToApplied": "↺",
     "fieldIcon": "◆",
     "autoName": "✦"
   },
@@ -255,8 +256,7 @@
     }
   },
   "basics": {
-    "$note": "The Card basics fields. kind list picks from choices; number picks 0 to max or a typed number. keys are the card's own properties: a field the card holds none of reads as the game's default. shown lists the ones a card starts with; + Add offers the rest.",
-    "shown": ["class", "school", "type", "rarity", "target", "spCost", "mpCost"],
+    "$note": "The Card basics fields. kind list picks from choices; number picks 0 to max or a typed number. keys are the card's own properties: a field the card holds none of reads as the game's default. The ones a card starts with are in sectionTools.json parts.E2; + Add offers the rest.",
     "defaultColumns": 2,
     "defaultLabelWidth": 56,
     "minLabelWidth": 24,
@@ -301,6 +301,25 @@
       "type": "cardKind",
       "rarity": "rarity",
       "school": "school"
+    },
+    "dot": {
+      "$note": "The source dot shows only on a field changed since the last Apply or Save (the blue slug); every other row keeps its place but hides the dot.",
+      "changedSlug": "card-s-own-values",
+      "hiddenStyle": { "visibility": "hidden" }
+    },
+    "valueText": {
+      "$note": "The value inside a field's dropdown shrinks and ends in an ellipsis, so the caret stays flush right on every row.",
+      "style": {
+        "flex": "1 1 auto",
+        "minWidth": "0",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis",
+        "textAlign": "left"
+      }
+    },
+    "weightColumn": {
+      "$note": "Every row reserves the weight chip's column so the dropdown carets and the chips line up; a row with no chip holds an empty one.",
+      "style": { "minWidth": "24px", "textAlign": "right", "flex": "none" }
     },
     "weightChip": {
       "$note": "The chip's words: the sign shown for a zero weight, the plus sign and the multiplier glyph.",
@@ -417,7 +436,7 @@
     }
   },
   "sectionMenu": {
-    "$note": "The sections that show Undo and Apply when the card has unsaved edits, the ones with the pencil (disabled where the section has no settings yet), and the ones with the code button (disabled: Studio has no code editor).",
+    "$note": "The sections that show Undo and Apply when the card has unsaved edits, the ones with the pencil (it picks the parts the section shows), and the ones with the </> button (it opens the card's JSON in Code at the section's keys).",
     "withTools": ["E2", "E3", "E4", "E5"],
     "withPencil": ["E2", "E3", "E4", "E5"],
     "withCode": ["E2", "E3", "E4", "E5"]

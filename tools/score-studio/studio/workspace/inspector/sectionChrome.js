@@ -1,12 +1,9 @@
-// The chrome of a card section's label: its name, the free space, Undo and Apply while the card
-// has unsaved edits, the pencil that edits how the section works, and ⋮ with the dock options.
-// Undo steps Studio's history back; Apply saves the card to its JSON file.
+// The chrome of a card section's label: its name, the free space, Undo and Apply while the
+// section has changes, </> that opens its JSON in Code, the pencil that chooses what it shows,
+// and ⋮ with the section's actions and the dock options.
 import inspector from '../config/inspector.json' with { type: 'json' };
-import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { StudioUi } from '../../studioState.js';
 import { UndoLast } from '../../history.js';
-import { CardCanSave } from '../../cardSaveButton.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { BindMenu } from '../kit/menu.js';
@@ -17,8 +14,24 @@ import { DockMenuItems } from '../panels/panelsDockMenu.js';
 import { TitleOf } from '../panels/panelsContext.js';
 import { GetPanels } from '../panels/panelsStore.js';
 import { SectionSettings, SetSectionSettings } from './inspectorState.js';
+import { OpenSectionInCode } from './sectionCode.js';
+import { PressFor } from './sectionFlash.js';
+import { TogglePartsMenu } from './sectionPartsMenu.js';
+import {
+    ApplyBlocker,
+    ApplySection,
+    BackBlocker,
+    BackToApplied,
+    CardHasUnsavedFile,
+    MemoryFor,
+    SaveCardToFile,
+    SectionTools,
+    UndoBlocker,
+    UndoSection,
+} from './sectionTools.js';
+import { AccentStyle, AppendToLabel } from './toolButton.js';
 
-const { classes, tags, attributes, glyphs, sectionMenu, sections } = inspector;
+const { classes, tags, glyphs, sectionMenu, sections } = inspector;
 const SECTION_TEXT = 'workspaceInspector.section';
 const SEPARATOR_ENTRY = '-';
 const SELECT_ROW = 'select';
@@ -34,101 +47,66 @@ function titleOf(sectionId)
     return TitleOf(GetPanels(), sectionId);
 }
 
-/** Puts nodes in the label, before the pin the dock menu's drag adds last. */
-export function AppendToLabel(label, ...nodes)
+function cardActions(sectionId, card)
 {
-    const pin = label.querySelector(inspector.selectors.pin);
-    if (pin)
-    {
-        pin.before(...nodes);
-        return;
-    }
-    label.append(...nodes);
-}
-
-/** A ghost button with an icon and a word; narrow panes keep only the icon. */
-export function ToolButton(icon, word, extraClass)
-{
-    const button = El(tags.button, `${classes.toolButton} ${extraClass}`.trim());
-    button.append(
-        El(tags.span, classes.toolIcon, icon),
-        El(tags.span, classes.toolWord, ` ${word}`),
-    );
-    button.setAttribute(attributes.ariaLabel, word);
-    return button;
-}
-
-function applyCard()
-{
-    StudioUi.cardSaveButtonUi?.run();
-}
-
-function toolButton(options)
-{
-    const button = ToolButton(options.icon, options.word, options.extraClass);
-    button.title = options.tip;
-    button.addEventListener(DomEvent.Click, (event) =>
-    {
-        event.stopPropagation();
-        options.run();
-    });
-    return button;
-}
-
-/** Undo and Apply, shown while the card differs from its saved JSON. */
-export function SectionTools(card)
-{
-    const tools = El(tags.span, classes.sectionTools);
-    if (!CardCanSave(card.id))
-    {
-        return tools;
-    }
-    tools.append(
-        toolButton({
-            icon: glyphs.undo,
-            word: sectionText('undo'),
-            tip: sectionText('undoTip'),
-            extraClass: '',
-            run: UndoLast,
-        }),
-        toolButton({
-            icon: glyphs.apply,
-            word: sectionText('apply'),
-            tip: sectionText('applyTip'),
-            extraClass: classes.toolSave,
-            run: applyCard,
-        }),
-    );
-    return tools;
-}
-
-function applyMenuItem(card)
-{
-    const saveable = CardCanSave(card.id);
-    return {
-        icon: glyphs.apply,
-        label: sectionText('apply'),
-        tip: sectionText('applyTip'),
-        run: saveable
-            ? applyCard
-            : () => WorkspaceToast(sectionText('applyTip'), null),
-    };
-}
-
-// Only a card has a JSON file to apply to; an item's menu has no Apply.
-function moreItems(sectionId, card)
-{
+    const memory = MemoryFor(sectionId, card);
     return [
-        { head: titleOf(sectionId) },
         {
             icon: glyphs.undo,
             label: sectionText('undo'),
-            tip: sectionText('undoTip'),
-            run: UndoLast,
+            tip: sectionText('undoTip', {
+                name: titleOf(sectionId),
+                count: memory.history.length,
+            }),
+            unavailable: UndoBlocker(sectionId, card),
+            run: () => UndoSection(sectionId, card),
         },
-        ...(card
-            ? [applyMenuItem(card)]
+        {
+            icon: glyphs.apply,
+            label: sectionText('apply'),
+            tip: sectionText('applyTip', { name: titleOf(sectionId) }),
+            unavailable: ApplyBlocker(sectionId, card),
+            run: () => ApplySection(sectionId, card),
+        },
+        {
+            icon: glyphs.backToApplied,
+            label: sectionText('backToApplied'),
+            tip: sectionText('backTip'),
+            unavailable: BackBlocker(sectionId, card),
+            run: () => BackToApplied(sectionId, card),
+        },
+        ...(CardHasUnsavedFile(card)
+            ? [
+                {
+                    icon: glyphs.apply,
+                    label: sectionText('saveCard'),
+                    tip: sectionText('saveCardTip'),
+                    run: SaveCardToFile,
+                },
+            ]
             : []),
+    ];
+}
+
+// Only a card has sections with their own history; an item's menu steps Studio's history back.
+function moreItems(sectionId, card)
+{
+    const actions = card
+        ? cardActions(sectionId, card)
+        : [
+            {
+                icon: glyphs.undo,
+                label: sectionText('undo'),
+                tip: sectionText('undoTip', {
+                    name: titleOf(sectionId),
+                    count: '',
+                }),
+                run: UndoLast,
+            },
+        ];
+    return [
+        { head: titleOf(sectionId) },
+        ...actions,
         SEPARATOR_ENTRY,
         ...DockMenuItems(sectionId),
     ];
@@ -139,7 +117,7 @@ function moreButton(sectionId, card)
     const more = MenuButton(classes.sectionMore);
     more.title = sectionText('moreTip', { name: titleOf(sectionId) });
     BindMenu(more, () => moreItems(sectionId, card), true);
-    return more;
+    return AccentStyle(more);
 }
 
 async function editSettings(sectionId)
@@ -174,32 +152,32 @@ async function editSettings(sectionId)
     WorkspaceToast(sectionText('settingsSaved', { name: titleOf(sectionId) }), null);
 }
 
-function pencilButton(sectionId)
+function pencilButton(sectionId, card)
 {
     const pencil = El(tags.button, classes.sectionPencil, glyphs.pencil);
     pencil.title = sectionText('pencilTip', { name: titleOf(sectionId) });
-    if (!sections[sectionId])
-    {
-        pencil.disabled = true;
-        pencil.title = `${pencil.title} · ${StudioText(kit.textKeys.notWired)}`;
-        return pencil;
-    }
+    const onLayout = sections[sectionId]
+        ? () => editSettings(sectionId)
+        : null;
     pencil.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
-        editSettings(sectionId);
+        TogglePartsMenu(pencil, sectionId, card, onLayout);
     });
-    return pencil;
+    return AccentStyle(pencil);
 }
 
-// Drawn where the mockup draws it; Studio has no code editor, so it is disabled.
-function codeButton(sectionId)
+function codeButton(sectionId, card)
 {
     const button = El(tags.button, classes.sectionCode, glyphs.code);
-    const name = sectionText('codeTip', { name: titleOf(sectionId) });
-    button.disabled = true;
-    button.title = `${name} · ${StudioText(kit.textKeys.notWired)}`;
-    return button;
+    button.title = sectionText('codeTip', { name: titleOf(sectionId) });
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        PressFor(button);
+        OpenSectionInCode(sectionId, card);
+    });
+    return AccentStyle(button);
 }
 
 /** An item section's label chrome: the free space, the leading nodes, then ⋮ (Undo and dock). */
@@ -222,15 +200,15 @@ export function DecorateSectionLabel(label, sectionId, card, leading = [])
     const chrome = [El(tags.span, classes.grow), ...leading];
     if (card && sectionMenu.withTools.includes(sectionId))
     {
-        chrome.push(SectionTools(card));
+        chrome.push(SectionTools(sectionId, card));
     }
     if (card && sectionMenu.withCode.includes(sectionId))
     {
-        chrome.push(codeButton(sectionId));
+        chrome.push(codeButton(sectionId, card));
     }
     if (sectionMenu.withPencil.includes(sectionId))
     {
-        chrome.push(pencilButton(sectionId));
+        chrome.push(pencilButton(sectionId, card));
     }
     if (card && sectionMenu.withTools.includes(sectionId))
     {

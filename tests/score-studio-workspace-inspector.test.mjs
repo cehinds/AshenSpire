@@ -12,6 +12,7 @@ const readJson = (path) => JSON.parse(readFileSync(
 const commandTable = readJson('studio/cardCommands.json');
 const featureTable = readJson('studio/features/features.json');
 const inspector = readJson('studio/workspace/config/inspector.json');
+const sectionTools = readJson('studio/workspace/config/sectionTools.json');
 
 const store = new Map();
 globalThis.localStorage ??= {
@@ -76,8 +77,8 @@ test('no card gives no view model', () =>
 
 test('the basics rows follow the shown list, with Studio values and words', () =>
 {
-  const rows = model.BasicsRows(fixtureCard(), inspector.basics.shown, deps);
-  assert.deepEqual(rows.map(row => row.id), inspector.basics.shown);
+  const rows = model.BasicsRows(fixtureCard(), sectionTools.parts.E2.shown, deps);
+  assert.deepEqual(rows.map(row => row.id), sectionTools.parts.E2.shown);
   const byId = Object.fromEntries(rows.map(row => [row.id, row]));
   assert.equal(byId.rarity.text, 'Rare');
   assert.equal(byId.class.value, 'reaver');
@@ -108,7 +109,7 @@ test('the Type choices are the configured Card Types', () =>
 
 test('the fields not shown yet are what + Add offers', () =>
 {
-  const free = model.FreeFieldIds(inspector.basics.shown);
+  const free = model.FreeFieldIds(sectionTools.parts.E2.shown);
   assert.deepEqual(free, ['hpCost', 'costRule']);
   assert.deepEqual(model.FreeFieldIds(inspector.basics.fields.map(field => field.id)), []);
 });

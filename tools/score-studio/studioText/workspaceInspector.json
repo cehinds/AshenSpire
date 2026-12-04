@@ -23,12 +23,21 @@
     "openIn": "Show {pane}"
   },
   "menu": {
-    "$note": "The card menu's confirm modals; {name} is the card.",
-    "confirmReset": {
-      "$note": "Asked before Reset to default drops the card's edits.",
-      "heading": "Reset {name} to default?",
-      "note": "Your edits to this card are dropped and the game's version comes back. Undo brings them back.",
-      "confirm": "Reset"
+    "$note": "Words of the card menu's own entries and sub-menus.",
+    "autoName": {
+      "$note": "The Auto-name switch: its row and what each state says.",
+      "label": "Auto-name",
+      "on": "on",
+      "off": "off",
+      "tip": "Name the card from its main effect and keep the name up to date as you edit.",
+      "toastOn": "Auto-name on. The card follows its naming convention.",
+      "toastOff": "Auto-name off. The card keeps its name."
+    },
+    "deck": {
+      "$note": "The menus Add to deck and Remove from deck open: a heading, and a line when no deck fits.",
+      "addHead": "Add to deck",
+      "removeHead": "Remove from deck",
+      "none": "No deck holds this card."
     }
   },
   "header": {
@@ -48,24 +57,6 @@
     "searchField": "Search {field}…",
     "viewMissing": "This view is not available yet.",
     "recentHint": "recent"
-  },
-  "menu": {
-    "$note": "Words of the card menu's own entries and sub-menus.",
-    "autoName": {
-      "$note": "The Auto-name switch: its row and what each state says.",
-      "label": "Auto-name",
-      "on": "on",
-      "off": "off",
-      "tip": "Name the card from its main effect and keep the name up to date as you edit.",
-      "toastOn": "Auto-name on. The card follows its naming convention.",
-      "toastOff": "Auto-name off. The card keeps its name."
-    },
-    "deck": {
-      "$note": "The menus Add to deck and Remove from deck open: a heading, and a line when no deck fits.",
-      "addHead": "Add to deck",
-      "removeHead": "Remove from deck",
-      "none": "No deck holds this card."
-    }
   },
   "fields": {
     "$note": "Card basics fields: the label on the left and the tip on hover.",
@@ -159,20 +150,62 @@
     "autoOff": "Card text is as typed."
   },
   "section": {
-    "$note": "A section's chrome: undo and apply, the pencil and the more menu; {name} is the section.",
+    "$note": "A section's chrome: undo and apply, the code button, the pencil and the more menu; {name} is the section, {card} the card.",
     "undo": "Undo",
-    "undoTip": "Step back one change",
+    "undone": "Undone",
+    "undoTip": "Step {name} back one change ({count} kept)",
+    "undoNothing": "nothing to undo, {name} has no changes since it was applied.",
+    "undoneToast": "Stepped {name} back one change.",
     "apply": "Apply",
-    "applyTip": "Save this card to its JSON file",
-    "pencilTip": "Edit how {name} works",
-    "codeTip": "Edit the code behind {name}",
+    "applied": "Applied",
+    "applyTip": "Keep {name} as it is now",
+    "applyNothing": "nothing to apply, {name} has no changes.",
+    "appliedToast": "Applied {name} for {card}: {count} changed.",
+    "backToApplied": "Back to applied",
+    "backTip": "Drop every change since the last Apply.",
+    "backNothing": "nothing to drop, {name} has no changes since it was applied.",
+    "backedToast": "{name} is back to what you applied.",
+    "saveCard": "Save card to its file",
+    "saveCardTip": "Write this card to its JSON file in the game",
+    "pencilTip": "Choose what {name} shows",
+    "codeTip": "Open {name} in the Code view",
+    "codeOpened": "Opened {card} in Code at {name}.",
+    "codeNoFile": "this card has no JSON file to open.",
     "moreTip": "{name}: undo, apply and more",
+    "partsHead": "Show in {name}",
+    "partsReset": "Reset to default",
+    "partsResetTip": "Show the parts {name} starts with, in their order.",
+    "partsResetDone": "{name} shows its default parts again.",
+    "partsHidden": "{part} hidden in {name}.",
+    "partsShown": "{part} shown in {name}.",
+    "partsMoveUp": "Move up",
+    "partsMoveDown": "Move down",
+    "layout": "Layout…",
+    "layoutTip": "Columns and label width",
     "settingsTitle": "Edit {name}",
     "settingsSaved": "Updated {name} settings.",
     "settingsNote": "How Card basics lays out its fields.",
     "columns": "Columns",
     "labelWidth": "Label width (px)",
-    "save": "Save"
+    "save": "Save",
+    "parts": {
+      "$note": "The label of each part a section can show (Card basics' fields use their own labels).",
+      "E3": {
+        "$note": "The parts the E3 section can show.",
+        "target": "Target",
+        "multiplier": "Multiplier",
+        "points": "Points"
+      },
+      "E4": {
+        "$note": "The parts the E4 section can show.",
+        "weights": "Weights"
+      },
+      "E5": {
+        "$note": "The parts the E5 section can show.",
+        "mode": "Auto or Custom mark",
+        "warnings": "Warnings"
+      }
+    }
   },
   "effects": {
     "$note": "The Effects section: the row words, the tips and the toasts. {name} is the effect, {value} what it became.",
@@ -324,12 +357,12 @@
   "item": {
     "$note": "The equipment inspector: the header, the sections' names, the rows and the toasts when a gear tile is the one inspected.",
     "noItem": "Pick equipment in the gallery to see it here.",
-  "confirmDelete": {
-    "$note": "Asked before the item menu's Delete runs; {name} is the item.",
-    "heading": "Delete {name}?",
-    "note": "The item is removed from the gallery and every loadout. Undo brings it back.",
-    "confirm": "Delete"
-  },
+    "confirmDelete": {
+      "$note": "Asked before the item menu's Delete runs; {name} is the item.",
+      "heading": "Delete {name}?",
+      "note": "The item is removed from the gallery and every loadout. Undo brings it back.",
+      "confirm": "Delete"
+    },
     "kinds": {
       "$note": "What each kind of equipment is called.",
       "weapon": "Weapon",

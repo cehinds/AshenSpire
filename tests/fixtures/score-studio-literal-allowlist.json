@@ -772,7 +772,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/code/codeModel.js": {
-      "max": 0
+      "max": 3
     },
     "tools/score-studio/studio/workspace/code/codeState.js": {
       "max": 0
@@ -781,7 +781,7 @@
       "max": 12
     },
     "tools/score-studio/studio/workspace/code/codeView.js": {
-      "max": 13
+      "max": 17
     },
     "tools/score-studio/studio/workspace/debug/debugInstall.js": {
       "max": 2
@@ -972,6 +972,9 @@
     "tools/score-studio/studio/workspace/inspector/artSection.js": {
       "max": 7
     },
+    "tools/score-studio/studio/workspace/inspector/basicsChanges.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/basicsSection.js": {
       "max": 14
     },
@@ -1000,7 +1003,7 @@
       "max": 9
     },
     "tools/score-studio/studio/workspace/inspector/effectRow.js": {
-      "max": 26
+      "max": 29
     },
     "tools/score-studio/studio/workspace/inspector/effectsSection.js": {
       "max": 8
@@ -1042,7 +1045,28 @@
       "max": 54
     },
     "tools/score-studio/studio/workspace/inspector/sectionChrome.js": {
-      "max": 29
+      "max": 26
+    },
+    "tools/score-studio/studio/workspace/inspector/sectionCode.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/workspace/inspector/sectionFlash.js": {
+      "max": 8
+    },
+    "tools/score-studio/studio/workspace/inspector/sectionMemory.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/inspector/sectionParts.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/inspector/sectionPartsMenu.js": {
+      "max": 14
+    },
+    "tools/score-studio/studio/workspace/inspector/sectionSliceEdit.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/sectionTools.js": {
+      "max": 18
     },
     "tools/score-studio/studio/workspace/inspector/studioEdits.js": {
       "max": 2
@@ -1057,13 +1081,16 @@
       "max": 7
     },
     "tools/score-studio/studio/workspace/inspector/tagsSection.js": {
-      "max": 13
+      "max": 14
     },
     "tools/score-studio/studio/workspace/inspector/tagsViewModel.js": {
       "max": 5
     },
     "tools/score-studio/studio/workspace/inspector/textSection.js": {
-      "max": 18
+      "max": 20
+    },
+    "tools/score-studio/studio/workspace/inspector/toolButton.js": {
+      "max": 2
     },
     "tools/score-studio/studio/workspace/inspector/warningChip.js": {
       "max": 0
@@ -1093,10 +1120,13 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/kit/menu.js": {
-      "max": 2
+      "max": 3
     },
     "tools/score-studio/studio/workspace/kit/modal.js": {
       "max": 2
+    },
+    "tools/score-studio/studio/workspace/kit/notWired.js": {
+      "max": 1
     },
     "tools/score-studio/studio/workspace/kit/reorder.js": {
       "max": 2

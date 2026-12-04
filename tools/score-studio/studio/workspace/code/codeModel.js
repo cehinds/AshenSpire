@@ -59,6 +59,81 @@ export function CaretPosition(text, caret)
     };
 }
 
+function topLevelKeyOf(line)
+{
+    const prefix = ' '.repeat(json.indent);
+    const match = new RegExp(`^${prefix}"([^"]+)":`).exec(line);
+    return match
+        ? match[MATCH_GROUP]
+        : null;
+}
+
+function offsetOfLine(lines, lineIndex)
+{
+    return lines
+        .slice(START, lineIndex)
+        .reduce((sum, line) => sum + line.length + json.lineBreak.length, START);
+}
+
+function keySpans(lines)
+{
+    const starts = [];
+    lines.forEach((line, at) =>
+    {
+        if (topLevelKeyOf(line) !== null)
+        {
+            starts.push(at);
+        }
+    });
+    return starts.map((at, order) => (
+        {
+            key: topLevelKeyOf(lines[at]),
+            first: at,
+            last: (starts[order + 1] ?? lines.length - FIRST_LINE) - FIRST_LINE,
+        }
+    ));
+}
+
+// The keys that sit one after another from the first one found; later ones are left out so the
+// selection does not swallow the keys between.
+function firstRun(spans)
+{
+    const run = [spans[START]];
+    for (const span of spans.slice(FIRST_LINE))
+    {
+        if (span.first !== run.at(LAST).last + FIRST_LINE)
+        {
+            break;
+        }
+        run.push(span);
+    }
+    return run;
+}
+
+/**
+ * Where the top-level keys sit in a pretty-printed JSON text: from the first line of the first
+ * key found to the last line of the run of keys that follow it.
+ * Returns { startLine, endLine (from 1), start, end (text offsets) }, or null when none is there.
+ */
+export function KeyLineRange(text, keys)
+{
+    const lines = text.split(json.lineBreak);
+    const spans = keySpans(lines).filter((span) => keys.includes(span.key));
+    if (!spans.length)
+    {
+        return null;
+    }
+    const run = firstRun(spans);
+    const first = run[START].first;
+    const last = run.at(LAST).last;
+    return {
+        startLine: first + FIRST_LINE,
+        endLine: last + FIRST_LINE,
+        start: offsetOfLine(lines, first),
+        end: offsetOfLine(lines, last) + lines[last].length,
+    };
+}
+
 /** How many lines the text has. */
 export function LineCount(text)
 {

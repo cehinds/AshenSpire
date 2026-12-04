@@ -10,6 +10,7 @@ import { InstallHosted } from './hosted/hostedInstall.js';
 import { InstallOutputCollector } from './hosted/outputCollector.js';
 import { InstallWorkspaceKeys } from './keys/keysInstall.js';
 import { ApplyComponents } from './kit/components.js';
+import { InstallNotWiredFeedback } from './kit/notWired.js';
 import { InstallTooltip } from './kit/tooltip.js';
 import { InstallPanelsInteraction } from './panels/panelsInteraction.js';
 import { InitPanels, RedrawPanels } from './panels/panelsRender.js';
@@ -51,6 +52,7 @@ export function InitWorkspace()
     InstallEnvBanner();
     ApplyComponents();
     InstallTooltip();
+    InstallNotWiredFeedback();
     InitPanels();
     InstallPanelsSections();
     InstallPanelsInteraction();

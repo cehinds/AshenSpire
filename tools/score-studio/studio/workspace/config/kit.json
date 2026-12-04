@@ -10,7 +10,8 @@
     "pickerEmpty": "workspaceKit.picker.empty",
     "toastDismiss": "workspaceKit.toast.dismiss",
     "modalOk": "workspaceKit.modal.ok",
-    "modalCancel": "workspaceKit.modal.cancel"
+    "modalCancel": "workspaceKit.modal.cancel",
+    "notWiredToast": "workspaceKit.notWiredToast"
   },
   "tags": {
     "div": "div",
@@ -96,6 +97,15 @@
       "remove": "ctl icon ghost mi-remove",
       "open": "is-open"
     }
+  },
+  "notWired": {
+    "$note": "A control with no Studio behaviour yet stays focusable (aria-disabled, never disabled) and its click says so in a toast. selector finds the disabled buttons whose title carries the not-wired words; flag marks the ones already converted.",
+    "selector": "button[disabled]",
+    "flag": "notWired",
+    "class": "not-wired",
+    "titleSeparator": " · ",
+    "ariaLabelAttribute": "aria-label",
+    "observed": ["disabled", "title"]
   },
   "modal": {
     "$note": "Dialogs: the role, input types, form row types and every class a dialog uses.",
