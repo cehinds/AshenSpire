@@ -82,3 +82,14 @@ test('the dock look is the theme file, in the mockup variables only; the old fil
   assert.ok(html.includes('studio/theme/dock.css'));
   assert.equal(html.includes('dock/dockWorkspace.css'), false);
 });
+
+test('centre document tabs are flat underline tabs: panel colour and an accent underline when active', () =>
+{
+  const css = readFileSync(THEME, 'utf8');
+  const rule = css.match(/\.dockws-zone-center \.doc-tab\.is-active\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(rule, /background:\s*var\(--panel\)/);
+  assert.match(rule, /border-bottom-color:\s*var\(--accent\)/);
+  const base = css.match(/\.dockws-zone-center \.doc-tab\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(base, /border:\s*0/);
+  assert.match(base, /border-radius:\s*0/);
+});

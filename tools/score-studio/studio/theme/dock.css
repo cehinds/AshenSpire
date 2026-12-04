@@ -83,7 +83,24 @@
   user-select: none;
   touch-action: none;
 }
-.dockws-root .dockws-zone-center .doc-tab { border-radius: 4px 4px 0 0; }
+/* Centre document tabs: flat, the active one in the panel colour over an accent underline. */
+.dockws-root .dockws-zone-center .doc-tabs {
+  gap: 0;
+  padding: 0;
+  background: var(--bg);
+}
+.dockws-root .dockws-zone-center .doc-tab {
+  padding: 6px 12px 4px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+.dockws-root .dockws-zone-center .doc-tab:hover { border-bottom-color: var(--line); }
+.dockws-root .dockws-zone-center .doc-tab.is-active {
+  background: var(--panel);
+  border-bottom-color: var(--accent);
+  color: var(--fg);
+}
 .dockws-root .doc-tab:hover { color: var(--fg); border-color: var(--accent); }
 .dockws-root .doc-tab.is-active {
   background: var(--accent);
