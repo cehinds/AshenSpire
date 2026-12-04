@@ -1,0 +1,40 @@
+{
+  "$note": "The status bar at the bottom of the window. Each item names a provider (studio/status/<provider>Status.js) that returns the text for {value} in the item's label; an item with no value is hidden. refreshMs is how often the bar reads its providers while it is in the page. options go to the provider.",
+  "factory": "statusBar",
+  "tag": "footer",
+  "itemTag": "span",
+  "className": "studio-status-bar",
+  "itemClassName": "studio-status-item",
+  "itemAttribute": "data-status",
+  "ariaLabelKey": "statusBar.label",
+  "refreshMs": 500,
+  "items": [
+    {
+      "id": "zoom",
+      "provider": "zoom",
+      "labelKey": "statusBar.zoom",
+      "options": {
+        "outputId": "card-zoom-value"
+      }
+    },
+    {
+      "id": "problems",
+      "provider": "problems",
+      "labelKey": "statusBar.problems"
+    },
+    {
+      "id": "layout",
+      "provider": "layout",
+      "labelKey": "statusBar.layout"
+    },
+    {
+      "id": "draft",
+      "provider": "draft",
+      "labelKey": "statusBar.draft",
+      "options": {
+        "pillId": "draft-status"
+      }
+    }
+  ],
+  "ariaAttribute": "aria-label"
+}

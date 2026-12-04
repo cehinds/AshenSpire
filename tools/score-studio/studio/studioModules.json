@@ -230,6 +230,13 @@
       "$note": "Puts the chrome features (a status bar) in the page while they are on. Follows the registry."
     },
     {
+      "id": "statusWiring",
+      "path": "./status/statusWiring.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "Starts the status bar: registers its providers and factory and keeps it in the page while its feature is on."
+    },
+    {
       "id": "featureStorage",
       "path": "./features/featureStorage.js",
       "enabled": true,

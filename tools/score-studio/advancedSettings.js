@@ -20,6 +20,7 @@ import {
     FailureMessage,
 } from './desktopDialogs.js';
 import { StudioText } from './studioText.js';
+import featureTable from './studio/features/features.json' with { type: 'json' };
 import { IsDockOn } from './studio/dock/dockWorkspace.js';
 import {
     DescribeFeature,
@@ -135,7 +136,7 @@ function fixedReason(feature, described, state)
         });
         return StudioText('advancedSettings.features.needs', { names: names.join(', ') });
     }
-    const isPaneOnly = !feature.hosts?.includes('view');
+    const isPaneOnly = feature.hosts?.includes('pane') && !feature.hosts.includes('view');
     return isPaneOnly && !state.dockOn
         ? StudioText('advancedSettings.features.needsDock')
         : '';
@@ -171,14 +172,19 @@ function featureRows(row)
         dockOn: IsDockOn(),
     };
     const listed = state.known.filter(feature => !feature.hideInSettings);
-    const panes = listed.filter(feature => feature.hosts?.includes('pane'));
-    const views = listed.filter(feature => !feature.hosts?.includes('pane'));
+    const claimed = new Set();
+    const groupRows = featureTable.settingsGroups.flatMap(group =>
+    {
+        const members = listed.filter(feature =>
+            !claimed.has(feature.id) && feature.hosts?.includes(group.host));
+        members.forEach(feature => claimed.add(feature.id));
+        return members.length
+            ? [heading(group.headingKey), ...members.map(feature => featureRow(row, feature, state))]
+            : [];
+    });
     return [
         heading('advancedSettings.features.heading'),
-        heading('advancedSettings.features.panes'),
-        ...panes.map(feature => featureRow(row, feature, state)),
-        heading('advancedSettings.features.views'),
-        ...views.map(feature => featureRow(row, feature, state)),
+        ...groupRows,
     ];
 }
 

@@ -80,6 +80,7 @@
     "heading": "Features",
     "panes": "Panes",
     "views": "Properties views",
+    "window": "Window",
     "propertiesPane": "Properties pane",
     "core": "Studio needs this feature, so it cannot be switched off.",
     "needs": "Needs {names}, which is off.",

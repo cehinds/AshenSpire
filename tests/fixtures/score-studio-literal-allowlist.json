@@ -618,6 +618,24 @@
     "tools/score-studio/studio/stanceTags.js": {
       "max": 4
     },
+    "tools/score-studio/studio/status/draftStatus.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/status/layoutStatus.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/status/problemsStatus.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/status/statusBar.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/status/statusWiring.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/status/zoomStatus.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/statusPill.js": {
       "max": 0
     },

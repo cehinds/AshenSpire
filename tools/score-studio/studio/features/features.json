@@ -1,5 +1,5 @@
 {
-  "$note": "Every Studio feature, one entry each. hosts says where it may appear: pane (a dock pane) and/or view (a Properties view). content names its existing element for each host by selector. viewOrder sorts the Properties views. A feature is off when enabled is false, when the person switched it off in Settings, when its module is disabled in studioModules.json, or when a feature it requires is off. A view may also name a toolbar selector, hostsEntity (it holds the card header), a contextLabelKey, a scope and a content factory (a function Studio registers by name for an element it builds itself).",
+  "$note": "Every Studio feature, one entry each. hosts says where it may appear: pane (a dock pane) and/or view (a Properties view). content names its existing element for each host by selector. viewOrder sorts the Properties views. A feature is off when enabled is false, when the person switched it off in Settings, when its module is disabled in studioModules.json, or when a feature it requires is off. A view may also name a toolbar selector, hostsEntity (it holds the card header), a contextLabelKey, a scope and a content factory (a function Studio registers by name for an element it builds itself). settingsGroups orders the groups of the Features list in Settings; a feature joins the first group whose host it has.",
   "storage": "ashenspire:scoreStudioFeatures:v1",
   "chromeAttribute": "data-feature",
   "hostNames": {
@@ -7,6 +7,20 @@
     "view": "view",
     "chrome": "chrome"
   },
+  "settingsGroups": [
+    {
+      "host": "pane",
+      "headingKey": "advancedSettings.features.panes"
+    },
+    {
+      "host": "view",
+      "headingKey": "advancedSettings.features.views"
+    },
+    {
+      "host": "chrome",
+      "headingKey": "advancedSettings.features.window"
+    }
+  ],
   "viewOutcomes": {
     "revealed": "revealed",
     "off": "off",
@@ -224,6 +238,18 @@
       "viewOrder": 6,
       "scope": "game",
       "scopeTextKey": "editorDock.scope.rules"
+    },
+    {
+      "id": "statusBar",
+      "titleKey": "statusBar.title",
+      "enabled": true,
+      "hosts": [
+        "chrome"
+      ],
+      "defaultHost": "chrome",
+      "content": {
+        "chromeFactory": "statusBar"
+      }
     }
   ]
 }

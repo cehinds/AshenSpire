@@ -182,7 +182,7 @@ const labelOf = (body, id) => rowOf(body, id)?.querySelector('.desktop-row-label
 const headings = (body) => body.querySelectorAll('.desktop-row-heading')
   .map((node) => node.textContent);
 
-test('the Features list has a heading and two groups, panes then views', () =>
+test('the Features list has a heading and three groups: panes, views, then the window', () =>
 {
   withKitDom((dom) =>
   {
@@ -194,7 +194,8 @@ test('the Features list has a heading and two groups, panes then views', () =>
       : node.querySelector('input')?.id.replace('advanced-feature-', ''));
     const panesAt = order.indexOf('# Panes');
     const viewsAt = order.indexOf('# Properties views');
-    assert.deepEqual(headings(body), ['Features', 'Panes', 'Properties views']);
+    const windowAt = order.indexOf('# Window');
+    assert.deepEqual(headings(body), ['Features', 'Panes', 'Properties views', 'Window']);
     assert.ok(order.indexOf('# Features') < panesAt && panesAt < viewsAt);
     assert.deepEqual(order.slice(panesAt + 1, viewsAt), [
       'cards',
@@ -205,8 +206,9 @@ test('the Features list has a heading and two groups, panes then views', () =>
       'properties',
       'deploy',
     ]);
-    const viewRows = order.slice(viewsAt + 1).filter(Boolean);
+    const viewRows = order.slice(viewsAt + 1, windowAt).filter(Boolean);
     assert.deepEqual(viewRows, ['design', 'weights', 'decks', 'icons', 'rules']);
+    assert.deepEqual(order.slice(windowAt + 1), ['statusBar']);
   });
 });
 

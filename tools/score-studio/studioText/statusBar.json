@@ -1,0 +1,9 @@
+{
+  "$note": "The status bar's words. {value} is what the item's provider returns.",
+  "title": "Status bar",
+  "label": "Status",
+  "zoom": "Zoom {value}",
+  "problems": "Problems {value}",
+  "layout": "Layout {value}",
+  "draft": "{value}"
+}
