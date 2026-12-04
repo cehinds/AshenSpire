@@ -1,0 +1,219 @@
+// What the dock workspace does when you act on it: activate, close, pin, slide out an auto hide
+// pane, drop a dragged pane, float or dock one, and run a dock menu choice. Every change goes
+// through the layout, then `host.Refresh()` redraws, saves and updates the Window menu list.
+import workspace from './dockWorkspace.json' with { type: 'json' };
+import { ResolvePane } from './dockConfig.js';
+import { FloatRectAt } from './dockFloatRect.js';
+import { DockActionTarget } from './dockMenu.js';
+import { FirstGroupUnder } from './dockTree.js';
+
+const ZONES = workspace.zones;
+const SIDE_ZONES = workspace.sideZones;
+const TARGET_KINDS = workspace.targetKinds;
+const MENU_ACTIONS = Object.freeze(
+    {
+        autoHide: 'autoHide',
+        close: 'close',
+    },
+);
+
+export class DockActions
+{
+    /**
+     * host: { layout, registry, panes, flyout, Renderer(), Refresh(), ClickTab(paneId) }.
+     * `origins` remembers where a pane sat before it floated, so a double click can dock it back.
+     */
+    constructor(host)
+    {
+        this.host = host;
+        this.origins = new Map();
+    }
+
+    get #layout()
+    {
+        return this.host.layout;
+    }
+
+    ZoneOfPane(paneId)
+    {
+        const group = this.#layout.FindGroup(paneId);
+        return group
+            ? this.#layout.ZoneOf(group.id)
+            : null;
+    }
+
+    Activate(paneId)
+    {
+        this.#layout.Activate(paneId);
+        this.host.Refresh();
+        this.host.ClickTab(paneId);
+    }
+
+    Close(paneId)
+    {
+        this.#layout.Hide(paneId);
+        this.host.Refresh();
+    }
+
+    // Closing a window hides the panes it holds; Show brings each back.
+    CloseFloat(floatId)
+    {
+        const paneIds = [...FirstGroupUnder(this.#layout, floatId)?.children ?? []];
+        paneIds.forEach((paneId) => this.#layout.Hide(paneId));
+        this.host.Refresh();
+    }
+
+    TogglePin(paneId)
+    {
+        const zone = this.ZoneOfPane(paneId);
+        if (!SIDE_ZONES.includes(zone))
+        {
+            return;
+        }
+        this.host.flyout.Close();
+        this.#layout.SetAutoHide(zone, !this.#layout.autoHide[zone]);
+        this.host.Refresh();
+    }
+
+    // An edge tab slides its pane out over the workspace; the same tab again slides it back.
+    EdgeClick(zone, paneId)
+    {
+        this.host.flyout.Toggle(zone, paneId);
+        if (this.host.flyout.IsOpen)
+        {
+            this.#layout.Activate(paneId);
+        }
+        this.host.Refresh();
+    }
+
+    CloseFlyout()
+    {
+        if (this.host.flyout.IsOpen)
+        {
+            this.host.flyout.Close();
+            this.host.Refresh();
+        }
+    }
+
+    // Shows a closed pane; a pane in an auto hide zone slides out instead of being pinned.
+    Reveal(paneId)
+    {
+        if (this.#layout.IsHidden(paneId))
+        {
+            this.#layout.Show(paneId);
+        }
+        const zone = this.ZoneOfPane(paneId);
+        if (SIDE_ZONES.includes(zone) && this.#layout.autoHide[zone])
+        {
+            this.host.flyout.Open(zone, paneId);
+        }
+        this.#layout.Activate(paneId);
+        this.host.Refresh();
+    }
+
+    // A dragged pane, or every pane of a dragged window, lands on the target as one group.
+    Drop(source, target)
+    {
+        const [first, ...rest] = source.paneIds;
+        this.#rememberOrigins(source.paneIds);
+        this.#layout.Move(first, target);
+        const group = this.#layout.FindGroup(first);
+        for (const paneId of rest)
+        {
+            this.#layout.Move(paneId, {
+                kind: TARGET_KINDS.tab,
+                node: group.id,
+            });
+        }
+        this.#layout.Activate(first);
+        this.host.Refresh();
+        this.host.ClickTab(first);
+    }
+
+    MovePane(paneId, target)
+    {
+        this.Drop({ paneIds: [paneId] }, target);
+    }
+
+    // A floating pane docks back where it came from; a docked one floats.
+    ToggleFloat(paneId)
+    {
+        if (this.ZoneOfPane(paneId) === ZONES.float)
+        {
+            this.MovePane(paneId, this.#returnTarget(paneId));
+            return;
+        }
+        this.MovePane(paneId, this.#floatTarget());
+    }
+
+    RunMenuAction(actionName, { paneId })
+    {
+        if (actionName === MENU_ACTIONS.autoHide)
+        {
+            this.TogglePin(paneId);
+            return;
+        }
+        if (actionName === MENU_ACTIONS.close)
+        {
+            this.Close(paneId);
+            return;
+        }
+        const target = DockActionTarget(actionName, this.#floatRect());
+        if (target)
+        {
+            this.MovePane(paneId, target);
+        }
+    }
+
+    #floatRect()
+    {
+        const area = this.host.Renderer().Geometry().workspace;
+        const centre = {
+            x: area.left + area.width / 2,
+            y: area.top + area.height / 2,
+        };
+        return FloatRectAt(centre, area);
+    }
+
+    #floatTarget()
+    {
+        return {
+            kind: TARGET_KINDS.float,
+            rect: this.#floatRect(),
+        };
+    }
+
+    #rememberOrigins(paneIds)
+    {
+        for (const paneId of paneIds)
+        {
+            const group = this.#layout.FindGroup(paneId);
+            const zone = this.ZoneOfPane(paneId);
+            if (group && zone !== ZONES.float)
+            {
+                this.origins.set(paneId, {
+                    zone,
+                    node: group.id,
+                });
+            }
+        }
+    }
+
+    // Its old group if that is still there, else its old zone, else its home zone.
+    #returnTarget(paneId)
+    {
+        const origin = this.origins.get(paneId);
+        if (origin && this.#layout.nodes[origin.node])
+        {
+            return {
+                kind: TARGET_KINDS.tab,
+                node: origin.node,
+            };
+        }
+        const home = ResolvePane(this.host.registry, paneId).home;
+        return {
+            kind: TARGET_KINDS.zone,
+            zone: origin?.zone ?? home ?? workspace.fallbackHomeZone,
+        };
+    }
+}

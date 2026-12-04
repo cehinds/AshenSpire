@@ -75,7 +75,8 @@ export function RootIds(layout, zone)
     return root ?? [];
 }
 
-function firstGroupUnder(layout, nodeId)
+/** The first tab group at or under a node, or null. */
+export function FirstGroupUnder(layout, nodeId)
 {
     const node = layout.nodes[nodeId];
     if (node instanceof TabGroup)
@@ -84,7 +85,7 @@ function firstGroupUnder(layout, nodeId)
     }
     for (const childId of node?.children ?? [])
     {
-        const group = firstGroupUnder(layout, childId);
+        const group = FirstGroupUnder(layout, childId);
         if (group)
         {
             return group;
@@ -97,7 +98,7 @@ export function FirstGroupInZone(layout, zone)
 {
     for (const rootId of RootIds(layout, zone))
     {
-        const group = firstGroupUnder(layout, rootId);
+        const group = FirstGroupUnder(layout, rootId);
         if (group)
         {
             return group;

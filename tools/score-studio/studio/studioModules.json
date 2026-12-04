@@ -128,6 +128,36 @@
       "$note": "The dock menu's items per pane family and the move each action makes. No DOM, no listeners."
     },
     {
+      "id": "dockDom",
+      "path": "./dock/dockDom.js",
+      "enabled": true,
+      "$note": "Two DOM helpers the dock workspace shares: CreateElement and ReconcileChildren."
+    },
+    {
+      "id": "dockFloatWindows",
+      "path": "./dock/dockFloatWindows.js",
+      "enabled": true,
+      "$note": "The floating windows of a dock layout: title bar, close button and resize handles. Listeners on its own buttons and handles."
+    },
+    {
+      "id": "dockDrag",
+      "path": "./dock/dockDrag.js",
+      "enabled": true,
+      "$note": "Drag a pane or a floating window: the drop guides, the preview and the hand-off of the drop. Listens on the workspace for a press."
+    },
+    {
+      "id": "dockActions",
+      "path": "./dock/dockActions.js",
+      "enabled": true,
+      "$note": "What the dock workspace does on activate, close, pin, flyout, drop, float and the dock menu choices. No listeners."
+    },
+    {
+      "id": "dockMenus",
+      "path": "./dock/dockMenus.js",
+      "enabled": true,
+      "$note": "The dock menu on pane titles, double click to float, and the Window menu's Panes list. Listeners on the workspace and its own items."
+    },
+    {
       "id": "dockLayout",
       "path": "./dock/dockLayout.js",
       "enabled": true,

@@ -1,19 +1,12 @@
 // The dock workspace's panes: one parent with a title bar, and a class per family that JSON
 // picks. A pane holds one existing Studio element and only ever moves it.
 import workspace from './dockWorkspace.json' with { type: 'json' };
+import { CreateElement } from './dockDom.js';
 
 const DOM = workspace.dom;
 const { classes: CLASSES, attributes: ATTRIBUTES, tags: TAGS } = DOM;
 const ACTIONS = DOM.paneActions;
 const CLICK = DOM.events.click;
-
-/** An element of `tag` with the given class names. */
-export function CreateElement(tag, ...classNames)
-{
-    const element = document.createElement(tag);
-    element.className = classNames.filter(Boolean).join(' ');
-    return element;
-}
 
 // The parent of every pane. Behaviour that differs between panes comes from the resolved family
 // flags (foldable, closable, autoHide), never from a pane id.

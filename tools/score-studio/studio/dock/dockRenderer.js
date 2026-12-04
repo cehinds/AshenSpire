@@ -6,7 +6,11 @@ import {
     Split,
     TabGroup,
 } from './dockNodes.js';
-import { CreateElement } from './studioPane.js';
+import {
+    CreateElement,
+    ReconcileChildren,
+} from './dockDom.js';
+import { FloatLayer } from './dockFloatWindows.js';
 import { BeginPointerDrag } from '../kit/pointerDrag.js';
 
 const DOM = workspace.dom;
@@ -21,27 +25,6 @@ const AXIS_X = 'x';
 const FIRST = 0;
 const NEXT = 1;
 const PERCENT_UNIT = '%';
-
-// Puts `desired` under `parent` in order, moving a node only when it is out of place.
-function reconcileChildren(parent, desired)
-{
-    let cursor = parent.firstChild;
-    for (const element of desired)
-    {
-        if (element === cursor)
-        {
-            cursor = cursor.nextSibling;
-            continue;
-        }
-        parent.insertBefore(element, cursor);
-    }
-    while (cursor)
-    {
-        const following = cursor.nextSibling;
-        cursor.remove();
-        cursor = following;
-    }
-}
 
 function setHidden(element, hidden)
 {
@@ -63,22 +46,59 @@ function panesUnder(layout, id)
     return node.children.flatMap((childId) => panesUnder(layout, childId));
 }
 
-function panesInZone(layout, zone)
+function groupIdsUnder(layout, id)
 {
-    const roots = zone === ZONES.center
+    const node = layout.nodes[id];
+    if (!node)
+    {
+        return [];
+    }
+    if (node instanceof TabGroup)
+    {
+        return [id];
+    }
+    return node.children.flatMap((childId) => groupIdsUnder(layout, childId));
+}
+
+function plainRect(element)
+{
+    const box = element.getBoundingClientRect();
+    return {
+        left: box.left ?? box.x,
+        top: box.top ?? box.y,
+        width: box.width,
+        height: box.height,
+    };
+}
+
+function zoneRoots(layout, zone)
+{
+    return zone === ZONES.center
         ? [layout.zones[zone]].filter(Boolean)
         : layout.zones[zone];
-    return roots.flatMap((id) => panesUnder(layout, id));
+}
+
+function panesInZone(layout, zone)
+{
+    return zoneRoots(layout, zone).flatMap((id) => panesUnder(layout, id));
 }
 
 export class DockRenderer
 {
-    constructor({ layout, panes, text, handlers })
+    constructor({ layout, panes, text, handlers, flyout = null })
     {
         this.layout = layout;
         this.panes = panes;
         this.text = text;
         this.handlers = handlers;
+        this.flyout = flyout;
+        this.floatLayer = new FloatLayer({
+            layout,
+            panes,
+            text,
+            handlers,
+            nodeElement: (id, placed) => this.#nodeElement(id, placed),
+        });
         this.records = new Map();
         this.zoneElements = {};
         this.splitterElements = {};
@@ -94,9 +114,43 @@ export class DockRenderer
         {
             this.#renderZone(zone, placed);
         }
+        this.floatLayer.Render(placed);
         this.#renderEdges();
         this.#parkUnplaced(placed);
         this.#pruneRecords();
+    }
+
+    /** The pixel rects the drag needs: the workspace, each zone, its saved sizes and each group. */
+    Geometry()
+    {
+        const zones = {};
+        for (const [zone, element] of Object.entries(this.zoneElements))
+        {
+            zones[zone] = plainRect(element);
+        }
+        const groupIds = Object.keys(this.zoneElements)
+            .flatMap((zone) => zoneRoots(this.layout, zone))
+            .flatMap((id) => groupIdsUnder(this.layout, id));
+        return {
+            workspace: plainRect(this.Root),
+            zones,
+            zoneSizes: { ...this.layout.zoneSizes },
+            groups: groupIds.map((id) => ({
+                id,
+                rect: plainRect(this.records.get(id).element),
+            })),
+        };
+    }
+
+    /** The element of a zone, or of its edge strip, for outside-click tests. */
+    ZoneElement(zone)
+    {
+        return this.zoneElements[zone];
+    }
+
+    EdgeElement(zone)
+    {
+        return this.edgeElements[zone];
     }
 
     #buildRoot()
@@ -121,6 +175,7 @@ export class DockRenderer
             this.#zone(ZONES.bottom),
             this.#edge(ZONES.bottom),
             parking,
+            this.floatLayer.Element,
         );
         return root;
     }
@@ -165,10 +220,8 @@ export class DockRenderer
     #renderZone(zone, placed)
     {
         const element = this.zoneElements[zone];
-        const roots = zone === ZONES.center
-            ? [this.layout.zones[zone]].filter(Boolean)
-            : this.layout.zones[zone];
-        reconcileChildren(element, roots.map((id) => this.#nodeElement(id, placed)));
+        const roots = zoneRoots(this.layout, zone);
+        ReconcileChildren(element, roots.map((id) => this.#nodeElement(id, placed)));
         if (zone === ZONES.center)
         {
             return;
@@ -176,6 +229,7 @@ export class DockRenderer
         const isAutoHide = Boolean(this.layout.autoHide[zone]);
         const isEmpty = roots.length === FIRST;
         element.classList.toggle(CLASSES.autoHide, isAutoHide);
+        element.classList.toggle(CLASSES.flyout, isAutoHide && this.flyout?.Zone === zone);
         setHidden(element, isEmpty);
         setHidden(this.splitterElements[zone], isEmpty || isAutoHide);
         this.#applyZoneSize(zone);
@@ -212,7 +266,7 @@ export class DockRenderer
         record.element.classList.toggle(CLASSES.groupWithStrip, hasStrip);
         setHidden(record.strip, !hasStrip);
         record.strip.replaceChildren(...panes.map((pane) => this.#tab(pane, group.active)));
-        reconcileChildren(record.body, panes.map((pane) => pane.Element));
+        ReconcileChildren(record.body, panes.map((pane) => pane.Element));
         for (const pane of panes)
         {
             placed.add(pane.Id);
@@ -260,7 +314,7 @@ export class DockRenderer
             }
             parts.push(child);
         });
-        reconcileChildren(record.element, parts);
+        ReconcileChildren(record.element, parts);
         this.#applySplitSizes(record, split);
         return record.element;
     }
@@ -391,6 +445,7 @@ export class DockRenderer
         tab.textContent = pane.Title;
         tab.title = this.text(DOM.edgeTip, { title: pane.Title });
         tab.setAttribute(ATTRIBUTES.pane, paneId);
+        tab.classList.toggle(CLASSES.active, this.flyout?.PaneId === paneId);
         tab.addEventListener(EVENTS.click, () => this.handlers.onEdgeClick?.(zone, paneId));
         return tab;
     }
@@ -399,7 +454,7 @@ export class DockRenderer
     #parkUnplaced(placed)
     {
         const parked = [...this.panes.values()].filter((pane) => !placed.has(pane.Id));
-        reconcileChildren(this.parking, parked.map((pane) => pane.Element));
+        ReconcileChildren(this.parking, parked.map((pane) => pane.Element));
         parked.forEach((pane) =>
         {
             pane.SetShown(false);

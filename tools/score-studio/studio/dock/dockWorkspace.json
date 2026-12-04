@@ -152,7 +152,8 @@
       "floatHandle": "dockws-float-handle",
       "floatHandlePrefix": "dockws-float-handle-",
       "flyout": "is-flyout",
-      "checked": "is-checked"
+      "checked": "is-checked",
+      "windowItem": "dockws-window-item"
     },
     "paneActions": {
       "pin": "pin",
@@ -185,7 +186,8 @@
       "floatWindow": ".dockws-float",
       "paneOwner": "[data-pane]",
       "nodeOwner": "[data-node]"
-    }
+    },
+    "floatCloseTip": "dock.floatClose"
   },
   "splitters": {
     "$note": "A split's drag: the smallest share a child may keep, and the pointer threshold.",
@@ -410,6 +412,12 @@
     "itemClass": "menu-item",
     "role": "menuitem",
     "checkedAttribute": "aria-checked",
-    "checkedRole": "menuitemcheckbox"
+    "checkedRole": "menuitemcheckbox",
+    "separatorTag": "hr",
+    "itemTag": "button",
+    "headingTag": "div",
+    "itemType": "button",
+    "headingText": "dock.windowPanes",
+    "paneIdAttribute": "data-dock-pane"
   }
 }

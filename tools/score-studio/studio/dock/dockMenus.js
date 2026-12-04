@@ -1,0 +1,144 @@
+// The dock workspace's menus: the right-click dock menu on a pane title, tab or window title
+// (through the kit's context menu), double click to float or dock, and the Window menu's Panes
+// list that shows and hides every registry pane.
+import workspace from './dockWorkspace.json' with { type: 'json' };
+import { DockMenuItems } from './dockMenu.js';
+import { ContextMenu } from '../kit/contextMenu.js';
+
+const DOM = workspace.dom;
+const { attributes: ATTRIBUTES, events: EVENTS, classes: CLASSES } = DOM;
+const SELECTORS = DOM.selectors;
+const SIDE_ZONES = workspace.sideZones;
+const WINDOW_MENU = workspace.windowMenu;
+const AUTO_HIDE_ACTION = 'autoHide';
+
+// The title bar or tab under a press; a button on a title bar is not one.
+function gripAt(target)
+{
+    const tab = target.closest(SELECTORS.tab);
+    if (tab)
+    {
+        return tab;
+    }
+    const bar = target.closest(SELECTORS.floatTitle) ?? target.closest(SELECTORS.head);
+    return bar && !target.closest(SELECTORS.headButton)
+        ? bar
+        : null;
+}
+
+function paneIdAt(target)
+{
+    const grip = gripAt(target);
+    return grip?.closest(SELECTORS.paneOwner)?.getAttribute(ATTRIBUTES.pane) || null;
+}
+
+function menuItemsFor(paneId, host, text)
+{
+    const entry = host.panes.get(paneId)?.entry;
+    if (!entry)
+    {
+        return [];
+    }
+    const isSideZone = SIDE_ZONES.includes(host.actions.ZoneOfPane(paneId));
+    return DockMenuItems(entry, text).map((item) => item.action === AUTO_HIDE_ACTION
+        ? { ...item, enabled: isSideZone }
+        : item);
+}
+
+/** Wires the dock menu and double click on `root`; returns the function that stops them. */
+export function AttachDockMenus({ root, host, text })
+{
+    const menu = new ContextMenu({
+        doc: document,
+        resolve: ({ target }) =>
+        {
+            const paneId = paneIdAt(target);
+            const items = paneId
+                ? menuItemsFor(paneId, host, text)
+                : [];
+            return items.length
+                ? { items, context: { paneId } }
+                : null;
+        },
+        run: (action, args) => host.actions.RunMenuAction(action, args),
+    });
+    const stopMenu = menu.Attach(root);
+    const onDoubleClick = (event) =>
+    {
+        const paneId = paneIdAt(event.target);
+        if (paneId && host.panes.get(paneId)?.entry.draggable)
+        {
+            host.actions.ToggleFloat(paneId);
+        }
+    };
+    root.addEventListener(EVENTS.dblclick, onDoubleClick);
+    return () =>
+    {
+        stopMenu();
+        root.removeEventListener(EVENTS.dblclick, onDoubleClick);
+    };
+}
+
+function windowItem(paneId, host)
+{
+    const item = document.createElement(WINDOW_MENU.itemTag);
+    item.type = WINDOW_MENU.itemType;
+    item.className = [WINDOW_MENU.itemClass, CLASSES.windowItem].join(' ');
+    item.setAttribute('role', WINDOW_MENU.checkedRole);
+    item.setAttribute(WINDOW_MENU.paneIdAttribute, paneId);
+    item.textContent = host.panes.get(paneId).Title;
+    item.addEventListener(EVENTS.click, () =>
+    {
+        if (host.layout.IsHidden(paneId))
+        {
+            host.actions.Reveal(paneId);
+            return;
+        }
+        host.actions.Close(paneId);
+    });
+    return item;
+}
+
+/**
+ * Fills the Window menu's Panes list while the dock is on. Returns { Refresh, Clear }: Refresh
+ * ticks the panes that are shown, Clear empties and hides the list again.
+ */
+export function CreateWindowPanesList({ host, text })
+{
+    const mount = document.querySelector(WINDOW_MENU.hostSelector);
+    if (!mount)
+    {
+        return {
+            Refresh()
+            {
+            },
+            Clear()
+            {
+            },
+        };
+    }
+    const heading = document.createElement(WINDOW_MENU.headingTag);
+    heading.className = WINDOW_MENU.headingClass;
+    heading.textContent = text(WINDOW_MENU.headingText);
+    const items = [...host.panes.keys()].map((paneId) => windowItem(paneId, host));
+    mount.replaceChildren(document.createElement(WINDOW_MENU.separatorTag), heading, ...items);
+    mount.hidden = false;
+    const refresh = () =>
+    {
+        for (const item of items)
+        {
+            const isShown = !host.layout.IsHidden(item.getAttribute(WINDOW_MENU.paneIdAttribute));
+            item.classList.toggle(CLASSES.checked, isShown);
+            item.setAttribute(WINDOW_MENU.checkedAttribute, String(isShown));
+        }
+    };
+    refresh();
+    return {
+        Refresh: refresh,
+        Clear()
+        {
+            mount.replaceChildren();
+            mount.hidden = true;
+        },
+    };
+}

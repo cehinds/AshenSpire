@@ -1,6 +1,7 @@
 /* The dock workspace: Visual Studio style zones, tab strips, splitters and edge strips.
    Everything is scoped to body.dock-workspace-on, so the old layout never sees these rules. */
 body.dock-workspace-on .dockws-root {
+  position: relative;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -202,3 +203,137 @@ body.dock-workspace-on .dockws-edge-tab:hover {
 body.dock-workspace-on .dockws-edge-left .dockws-edge-tab,
 body.dock-workspace-on .dockws-edge-right .dockws-edge-tab { writing-mode: vertical-rl; }
 body.dock-workspace-on .dockws-edge-bottom .dockws-edge-tab { padding: 2px 8px; }
+
+/* Dragging: tabs and title bars are grips, not text. */
+body.dock-workspace-on .dockws-tab,
+body.dock-workspace-on .dockws-pane-head,
+body.dock-workspace-on .dockws-float-title { user-select: none; touch-action: none; }
+body.dock-workspace-on .dockws-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+body.dock-workspace-on .dockws-preview {
+  position: absolute;
+  background: color-mix(in srgb, var(--st-accent) 28%, transparent);
+  border: 2px solid var(--st-accent);
+  transition: all .08s ease;
+}
+body.dock-workspace-on .dockws-guide {
+  position: absolute;
+  box-sizing: border-box;
+  background: var(--st-surface-2);
+  border: 1px solid var(--st-border);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .5);
+}
+body.dock-workspace-on .dockws-guide.is-hover {
+  background: var(--st-accent);
+  border-color: var(--st-accent);
+}
+
+/* Floating windows sit above the workspace; only the windows take the pointer. */
+body.dock-workspace-on .dockws-floats {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+body.dock-workspace-on .dockws-float {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  pointer-events: auto;
+  background: var(--st-surface);
+  border: 1px solid var(--st-accent);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .55);
+}
+body.dock-workspace-on .dockws-float-title {
+  flex: 0 0 24px;
+  display: flex;
+  align-items: center;
+  padding: 0 4px 0 8px;
+  background: var(--st-surface-2);
+  border-bottom: 1px solid var(--st-border);
+  cursor: move;
+}
+body.dock-workspace-on .dockws-float-title-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+body.dock-workspace-on .dockws-float-body {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+body.dock-workspace-on .dockws-float-body > * { flex: 1 1 0; min-height: 0; }
+body.dock-workspace-on .dockws-float .dockws-pane-head { display: none; }
+body.dock-workspace-on .dockws-float-handle { position: absolute; z-index: 2; }
+body.dock-workspace-on .dockws-float-handle-n,
+body.dock-workspace-on .dockws-float-handle-s {
+  left: 6px;
+  right: 6px;
+  height: 6px;
+  cursor: ns-resize;
+}
+body.dock-workspace-on .dockws-float-handle-n { top: -3px; }
+body.dock-workspace-on .dockws-float-handle-s { bottom: -3px; }
+body.dock-workspace-on .dockws-float-handle-e,
+body.dock-workspace-on .dockws-float-handle-w {
+  top: 6px;
+  bottom: 6px;
+  width: 6px;
+  cursor: ew-resize;
+}
+body.dock-workspace-on .dockws-float-handle-e { right: -3px; }
+body.dock-workspace-on .dockws-float-handle-w { left: -3px; }
+body.dock-workspace-on .dockws-float-handle-ne,
+body.dock-workspace-on .dockws-float-handle-nw,
+body.dock-workspace-on .dockws-float-handle-se,
+body.dock-workspace-on .dockws-float-handle-sw { width: 10px; height: 10px; }
+body.dock-workspace-on .dockws-float-handle-ne { top: -4px; right: -4px; cursor: nesw-resize; }
+body.dock-workspace-on .dockws-float-handle-sw { bottom: -4px; left: -4px; cursor: nesw-resize; }
+body.dock-workspace-on .dockws-float-handle-nw { top: -4px; left: -4px; cursor: nwse-resize; }
+body.dock-workspace-on .dockws-float-handle-se { bottom: -4px; right: -4px; cursor: nwse-resize; }
+
+/* An auto hide flyout slides out over the workspace beside its edge strip. */
+body.dock-workspace-on .dockws-upper { position: relative; }
+body.dock-workspace-on .dockws-zone.is-autohide.is-flyout {
+  display: flex;
+  position: absolute;
+  z-index: 50;
+  background: var(--st-surface);
+  border: 1px solid var(--st-accent);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .55);
+}
+body.dock-workspace-on .dockws-zone-left.is-autohide.is-flyout { left: 22px; top: 0; bottom: 0; }
+body.dock-workspace-on .dockws-zone-right.is-autohide.is-flyout {
+  right: 22px;
+  top: 0;
+  bottom: 0;
+}
+body.dock-workspace-on .dockws-zone-bottom.is-autohide.is-flyout {
+  left: 0;
+  right: 0;
+  bottom: 22px;
+}
+body.dock-workspace-on .dockws-edge-tab.is-active {
+  color: var(--st-text);
+  background: var(--st-border);
+}
+
+/* The Window menu's Panes list: a tick in front of the panes that are shown. */
+.dockws-window-item::before {
+  content: '';
+  display: inline-block;
+  width: 1.2em;
+}
+.dockws-window-item.is-checked::before { content: '¹3'; }

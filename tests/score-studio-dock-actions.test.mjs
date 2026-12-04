@@ -1,0 +1,211 @@
+// The dock workspace's actions on a small fake Studio page: the auto hide flyout, floating
+// windows, drops, the dock menu's actions and the Window menu's Panes list.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { withKitDom } from './helpers/dom.mjs';
+import {
+  fakeMedia,
+  fakeStudioPage,
+  memoryStorage,
+  startWorkspace,
+} from './helpers/dock-workspace-fixture.mjs';
+
+const zoneElement = (started, zone) => started.renderer.ZoneElement(zone);
+function startWith(dom)
+{
+  const page = fakeStudioPage(dom);
+  return {
+    ...page,
+    started: startWorkspace(memoryStorage()),
+  };
+}
+
+test('an edge tab slides its pane out and the same tab slides it back', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { started } = startWith(dom);
+    started.layout.SetAutoHide('left', true);
+    started.actions.Activate('deploy');
+    assert.equal(started.flyout.IsOpen, false);
+    const edgeTab = () => started.renderer.EdgeElement('left').querySelector('.dockws-edge-tab');
+    edgeTab().click();
+    assert.deepEqual([started.flyout.Zone, started.flyout.PaneId], ['left', 'deploy']);
+    assert.equal(zoneElement(started, 'left').classList.contains('is-flyout'), true);
+    assert.equal(edgeTab().classList.contains('is-active'), true);
+    assert.equal(started.layout.autoHide.left, true, 'the zone stays auto hidden');
+    edgeTab().click();
+    assert.equal(started.flyout.IsOpen, false);
+    assert.equal(zoneElement(started, 'left').classList.contains('is-flyout'), false);
+  });
+});
+
+test('Escape closes the flyout, and pinning closes it and re-pins the zone', () =>
+{
+  withKitDom((dom, win) =>
+  {
+    const { started } = startWith(dom);
+    started.layout.SetAutoHide('left', true);
+    started.actions.EdgeClick('left', 'deploy');
+    assert.equal(started.flyout.IsOpen, true);
+    win.press('Enter');
+    assert.equal(started.flyout.IsOpen, true, 'other keys leave it open');
+    win.press('Escape');
+    assert.equal(started.flyout.IsOpen, false);
+    assert.equal(zoneElement(started, 'left').classList.contains('is-flyout'), false);
+    started.actions.EdgeClick('left', 'deploy');
+    started.actions.TogglePin('deploy');
+    assert.equal(started.flyout.IsOpen, false, 'pinning closes the flyout');
+    assert.equal(started.layout.autoHide.left, false, 'and re-pins the zone');
+  });
+});
+
+test('Studio code that moves the layout closes a flyout that no longer fits', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { started } = startWith(dom);
+    started.layout.SetAutoHide('left', true);
+    started.actions.EdgeClick('left', 'deploy');
+    started.actions.MovePane('deploy', { kind: 'zone', zone: 'right' });
+    assert.equal(started.flyout.IsOpen, false);
+  });
+});
+
+test('floating a pane draws a window with its title, eight handles and a close button', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { started } = startWith(dom);
+    started.actions.RunMenuAction('float', { paneId: 'deploy' });
+    const floatId = started.layout.FindGroup('deploy').id;
+    assert.equal(started.layout.ZoneOf(floatId), 'float');
+    const windowElement = started.renderer.Root.querySelector('.dockws-float');
+    assert.equal(windowElement.getAttribute('data-node'), floatId);
+    const titleText = windowElement.querySelector('.dockws-float-title-text');
+    assert.equal(titleText.textContent, 'dock.panes.deploy');
+    const title = windowElement.querySelector('.dockws-float-title');
+    assert.equal(title.getAttribute('data-pane'), 'deploy');
+    assert.equal(windowElement.querySelectorAll('.dockws-float-handle').length, 8);
+    const floatBody = windowElement.querySelector('.dockws-float-body');
+    assert.equal(started.panes.get('deploy').Element.parentNode.parentNode, floatBody.children[0]);
+    started.renderer.Render();
+    assert.equal(started.renderer.Root.querySelector('.dockws-float'), windowElement, 'drawn once');
+    assert.ok(started.layout.floats[floatId].width > 0);
+  });
+});
+
+test('the float close button hides its panes and Show brings them back to a float', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { started } = startWith(dom);
+    started.actions.RunMenuAction('float', { paneId: 'deploy' });
+    started.renderer.Root.querySelector('.dockws-float-close').click();
+    assert.equal(started.layout.IsHidden('deploy'), true);
+    assert.equal(started.renderer.Root.querySelector('.dockws-float'), null);
+    started.actions.Reveal('deploy');
+    assert.equal(started.layout.IsHidden('deploy'), false);
+  });
+});
+
+test('double click floats a docked pane and docks it back where it was', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { started } = startWith(dom);
+    const groupBefore = started.layout.FindGroup('items').id;
+    started.actions.ToggleFloat('items');
+    assert.equal(started.layout.ZoneOf(started.layout.FindGroup('items').id), 'float');
+    started.actions.ToggleFloat('items');
+    assert.equal(started.layout.FindGroup('items').id, groupBefore);
+    started.actions.RunMenuAction('dockRight', { paneId: 'items' });
+    assert.equal(started.layout.ZoneOf(started.layout.FindGroup('items').id), 'right');
+    started.actions.ToggleFloat('items');
+    started.actions.ToggleFloat('items');
+    assert.equal(started.layout.ZoneOf(started.layout.FindGroup('items').id), 'right');
+  });
+});
+
+test('a pane that floated from a vanished group docks back to its zone or its home', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { started } = startWith(dom);
+    started.actions.ToggleFloat('deploy');
+    started.layout.Hide('items');
+    started.actions.ToggleFloat('deploy');
+    assert.equal(started.layout.ZoneOf(started.layout.FindGroup('deploy').id), 'left');
+  });
+});
+
+test('every menu action runs: moves, auto hide and close', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { started } = startWith(dom);
+    const zoneOf = (paneId) => started.layout.ZoneOf(started.layout.FindGroup(paneId).id);
+    started.actions.RunMenuAction('dockBottom', { paneId: 'items' });
+    assert.equal(zoneOf('items'), 'bottom');
+    started.actions.RunMenuAction('dockLeft', { paneId: 'items' });
+    assert.equal(zoneOf('items'), 'left');
+    started.actions.RunMenuAction('documentTab', { paneId: 'items' });
+    assert.equal(started.layout.FindGroup('items').id, 'T1');
+    started.actions.RunMenuAction('autoHide', { paneId: 'deploy' });
+    assert.equal(started.layout.autoHide.left, true);
+    started.actions.RunMenuAction('autoHide', { paneId: 'cards' });
+    assert.equal(started.layout.autoHide.left, true, 'a pane in the centre has no zone to hide');
+    started.actions.RunMenuAction('close', { paneId: 'deploy' });
+    assert.equal(started.layout.IsHidden('deploy'), true);
+  });
+});
+
+test('a drop puts a dragged window\'s panes together and presses the Studio tab', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { started, tabClicks } = startWith(dom);
+    started.actions.MovePane('items', { kind: 'float', rect: { left: 10, top: 10 } });
+    const floatId = started.layout.FindGroup('items').id;
+    started.actions.MovePane('play', { kind: 'tab', node: floatId });
+    started.actions.Drop(
+      { paneIds: ['items', 'play'], floatId },
+      { kind: 'zone', zone: 'right' },
+    );
+    assert.equal(started.layout.FindGroup('items'), started.layout.FindGroup('play'));
+    assert.equal(started.layout.ZoneOf(started.layout.FindGroup('items').id), 'right');
+    assert.equal(started.layout.FindGroup('items').active, 'items');
+    assert.equal(tabClicks.at(-1), 'items');
+    assert.deepEqual(Object.keys(started.layout.floats), []);
+  });
+});
+
+test('the Window menu Panes list shows every pane, ticks the shown ones and toggles them', () =>
+{
+  withKitDom((dom) =>
+  {
+    const media = fakeMedia();
+    const page = fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage(), media);
+    const items = () => page.windowHost.querySelectorAll('.dockws-window-item');
+    assert.equal(page.windowHost.hidden, false);
+    assert.equal(items().length, started.panes.size);
+    assert.ok(items().every((item) => item.getAttribute('aria-checked') === 'true'));
+    const deployItem = items().find((item) => item.getAttribute('data-dock-pane') === 'deploy');
+    deployItem.click();
+    assert.equal(started.layout.IsHidden('deploy'), true);
+    assert.equal(deployItem.getAttribute('aria-checked'), 'false');
+    assert.equal(deployItem.classList.contains('is-checked'), false);
+    deployItem.click();
+    assert.equal(started.layout.IsHidden('deploy'), false);
+    assert.equal(deployItem.getAttribute('aria-checked'), 'true');
+    started.actions.Close('items');
+    const itemsItem = items().find((item) => item.getAttribute('data-dock-pane') === 'items');
+    assert.equal(itemsItem.getAttribute('aria-checked'), 'false');
+    media.setNarrow(true);
+    assert.equal(page.windowHost.hidden, true);
+    assert.equal(items().length, 0);
+    media.setNarrow(false);
+    assert.equal(items().length, started.panes.size);
+  });
+});

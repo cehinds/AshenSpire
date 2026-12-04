@@ -1,0 +1,79 @@
+// A small fake Studio page and the helpers that start the dock workspace on it.
+import { InitDockWorkspace } from '../../tools/score-studio/studio/dock/dockWorkspace.js';
+import { readFileSync } from 'node:fs';
+
+const DOCK_DIR = '../../tools/score-studio/studio/dock/';
+export const REGISTRY = JSON.parse(
+  readFileSync(new URL(`${DOCK_DIR}dockPanes.json`, import.meta.url), 'utf8'),
+);
+export const echo = (key) => key;
+
+export const NARROW_QUERY = '(max-width: 900px)';
+
+// A media query that tests flip: setNarrow(true) fires the change listeners.
+export function fakeMedia(isNarrow = false)
+{
+  const listeners = [];
+  const media = {
+    matches: isNarrow,
+    addEventListener: (type, listener) => listeners.push(listener),
+  };
+  return {
+    matchMedia: () => media,
+    setNarrow(value)
+    {
+      media.matches = value;
+      listeners.forEach((listener) => listener({ matches: value }));
+    },
+  };
+}
+
+export const startWorkspace = (storage, media = fakeMedia()) => InitDockWorkspace({
+  search: '?workspace=dock',
+  narrowQuery: NARROW_QUERY,
+  matchMedia: media.matchMedia,
+  storage,
+  text: echo,
+});
+
+
+export function fakeStudioPage(dom)
+{
+  const body = dom.document.body;
+  const main = dom.document.createElement('main');
+  main.className = 'studio-main';
+  body.append(main);
+  const tabClicks = [];
+  for (const [paneId, entry] of Object.entries(REGISTRY.panes))
+  {
+    if (entry.tab)
+    {
+      const panel = dom.document.createElement('section');
+      panel.id = entry.mount.slice(1);
+      main.append(panel);
+      const button = dom.document.createElement('button');
+      button.className = 'studio-tab';
+      button.setAttribute('data-tab', entry.tab);
+      button.classList.toggle('is-active', entry.tab === 'cards');
+      button.addEventListener('click', () => tabClicks.push(entry.tab));
+      body.append(button);
+    }
+  }
+  const windowHost = dom.document.createElement('div');
+  windowHost.setAttribute('data-dock-panes', '');
+  windowHost.hidden = true;
+  body.append(windowHost);
+  return { main, tabClicks, windowHost };
+}
+
+
+export function memoryStorage()
+{
+  const values = new Map();
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    values,
+  };
+}
+

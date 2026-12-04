@@ -7,13 +7,19 @@ import registry from './dockPanes.json' with { type: 'json' };
 import layoutsConfig from './dockLayouts.json' with { type: 'json' };
 import { ResolvePane } from './dockConfig.js';
 import { DockLayout } from './dockLayout.js';
+import { DockActions } from './dockActions.js';
+import { DockDragController } from './dockDrag.js';
+import { FlyoutState } from './dockFlyout.js';
+import {
+    AttachDockMenus,
+    CreateWindowPanesList,
+} from './dockMenus.js';
 import { DockRenderer } from './dockRenderer.js';
 import { FirstGroupInZone } from './dockTree.js';
 import { CreatePane } from './studioPane.js';
 import { StudioText } from '../../studioText.js';
 
 const DOM = workspace.dom;
-const SIDE_ZONES = workspace.sideZones;
 const ZONES = workspace.zones;
 const CLASS_ATTRIBUTE = 'class';
 const CHANGE_EVENT = 'change';
@@ -72,7 +78,11 @@ class DockWorkspace
         this.mounts = [];
         this.layout = null;
         this.renderer = null;
+        this.actions = null;
+        this.flyout = new FlyoutState();
         this.observer = null;
+        this.windowList = null;
+        this.unbinders = [];
     }
 
     Build()
@@ -84,22 +94,12 @@ class DockWorkspace
         document.body.classList.add(DOM.bodyClass);
         this.#createPanes();
         this.layout = this.#loadLayout();
-        this.renderer = new DockRenderer({
-            layout: this.layout,
-            panes: this.panes,
-            text: this.text,
-            handlers: {
-                onActivatePane: (paneId) => this.#activatePane(paneId),
-                onEdgeClick: (zone) => this.#unpinZone(zone),
-                onChange: () => this.#save(),
-            },
-        });
+        this.#createParts();
         document.querySelector(DOM.hostSelector).append(this.renderer.Root);
-        this.renderer.Render();
         this.isBuilt = true;
+        this.#refresh();
         this.#observeTabs();
         this.#syncStudioToCentre();
-        this.#save();
         notifyMode(true);
     }
 
@@ -112,6 +112,9 @@ class DockWorkspace
         }
         this.#save();
         this.observer?.disconnect();
+        this.unbinders.forEach((unbind) => unbind());
+        this.unbinders = [];
+        this.windowList.Clear();
         this.isBuilt = false;
         for (const { node, placeholder } of this.mounts)
         {
@@ -124,6 +127,7 @@ class DockWorkspace
         this.#clickActiveStudioTab();
         this.panes = new Map();
         this.renderer = null;
+        this.flyout.Close();
     }
 
     /** The body element of a pane, where a Studio part is mounted; null when not built. */
@@ -141,31 +145,20 @@ class DockWorkspace
         return found?.[0] ?? null;
     }
 
-    /** Brings a pane into view: shown if it was closed, out of auto hide, and the active tab. */
+    /** Brings a pane into view: shown if it was closed, slid out if auto hidden, and active. */
     Reveal(paneId)
     {
-        if (!this.isBuilt)
+        if (this.isBuilt)
         {
-            return;
+            this.actions.Reveal(paneId);
         }
-        if (this.layout.IsHidden(paneId))
-        {
-            this.layout.Show(paneId);
-        }
-        const zone = this.#zoneOfPane(paneId);
-        if (SIDE_ZONES.includes(zone))
-        {
-            this.layout.SetAutoHide(zone, false);
-        }
-        this.layout.Activate(paneId);
-        this.#change();
     }
 
     #createPanes()
     {
         const actions = {
-            onPin: (paneId) => this.#togglePin(paneId),
-            onClose: (paneId) => this.#close(paneId),
+            onPin: (paneId) => this.actions.TogglePin(paneId),
+            onClose: (paneId) => this.actions.Close(paneId),
         };
         for (const paneId of Object.keys(registry.panes))
         {
@@ -177,6 +170,86 @@ class DockWorkspace
             this.#mountExisting(pane, entry.mount);
             this.panes.set(paneId, pane);
         }
+    }
+
+    // The renderer, the actions on it, drag, menus and the Window menu list.
+    #createParts()
+    {
+        const host = {
+            layout: this.layout,
+            registry,
+            panes: this.panes,
+            flyout: this.flyout,
+            Renderer: () => this.renderer,
+            Refresh: () => this.#refresh(),
+            ClickTab: (paneId) => this.#clickTab(paneId),
+        };
+        this.actions = new DockActions(host);
+        this.renderer = new DockRenderer({
+            layout: this.layout,
+            panes: this.panes,
+            text: this.text,
+            flyout: this.flyout,
+            handlers: {
+                onActivatePane: (paneId) => this.actions.Activate(paneId),
+                onEdgeClick: (zone, paneId) => this.actions.EdgeClick(zone, paneId),
+                onCloseFloat: (floatId) => this.actions.CloseFloat(floatId),
+                onChange: () => this.#save(),
+            },
+        });
+        new DockDragController({
+            renderer: this.renderer,
+            layout: this.layout,
+            panes: this.panes,
+            handlers: {
+                onDrop: (source, target) => this.actions.Drop(source, target),
+                onFloatMoved: () => this.#save(),
+            },
+        }).Attach();
+        const menuHost = {
+            panes: this.panes,
+            layout: this.layout,
+            actions: this.actions,
+        };
+        this.unbinders.push(AttachDockMenus({
+            root: this.renderer.Root,
+            host: menuHost,
+            text: this.text,
+        }));
+        this.windowList = CreateWindowPanesList({
+            host: menuHost,
+            text: this.text,
+        });
+        this.unbinders.push(this.#dismissFlyoutOutside());
+    }
+
+    // A press outside the flyout, or Escape, slides it back.
+    #dismissFlyoutOutside()
+    {
+        const onPress = (event) =>
+        {
+            const zone = this.flyout.Zone;
+            const isInside = zone && (this.renderer.ZoneElement(zone).contains(event.target)
+                || this.renderer.EdgeElement(zone).contains(event.target));
+            if (this.flyout.IsOpen && !isInside)
+            {
+                this.actions.CloseFlyout();
+            }
+        };
+        const onKey = (event) =>
+        {
+            if (workspace.flyout.closeKeys.includes(event.key))
+            {
+                this.actions.CloseFlyout();
+            }
+        };
+        document.addEventListener(DOM.events.pointerDown, onPress, true);
+        document.addEventListener(DOM.events.keyDown, onKey, true);
+        return () =>
+        {
+            document.removeEventListener(DOM.events.pointerDown, onPress, true);
+            document.removeEventListener(DOM.events.keyDown, onKey, true);
+        };
     }
 
     // A placeholder keeps the panel's old place so a teardown can put it back.
@@ -217,48 +290,16 @@ class DockWorkspace
         }
     }
 
-    #change()
+    // Closes a flyout that no longer fits, redraws, saves and updates the Window menu list.
+    #refresh()
     {
+        this.flyout.Validate((zone, paneId) =>
+        {
+            return this.layout.autoHide[zone] && this.actions.ZoneOfPane(paneId) === zone;
+        });
         this.renderer.Render();
         this.#save();
-    }
-
-    #zoneOfPane(paneId)
-    {
-        const group = this.layout.FindGroup(paneId);
-        return group
-            ? this.layout.ZoneOf(group.id)
-            : null;
-    }
-
-    #togglePin(paneId)
-    {
-        const zone = this.#zoneOfPane(paneId);
-        if (SIDE_ZONES.includes(zone))
-        {
-            this.layout.SetAutoHide(zone, !this.layout.autoHide[zone]);
-            this.#change();
-        }
-    }
-
-    // Step 3 opens an edge strip's pane as an overlay; until then a click pins the zone back.
-    #unpinZone(zone)
-    {
-        this.layout.SetAutoHide(zone, false);
-        this.#change();
-    }
-
-    #close(paneId)
-    {
-        this.layout.Hide(paneId);
-        this.#change();
-    }
-
-    #activatePane(paneId)
-    {
-        this.layout.Activate(paneId);
-        this.#change();
-        this.#clickTab(paneId);
+        this.windowList.Refresh();
     }
 
     #tabButton(tab)
@@ -337,7 +378,7 @@ class DockWorkspace
             return;
         }
         this.layout.Activate(paneId);
-        this.#change();
+        this.#refresh();
     }
 }
 

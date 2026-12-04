@@ -3,6 +3,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { withKitDom } from './helpers/dom.mjs';
+import {
+  echo,
+  fakeMedia,
+  fakeStudioPage,
+  memoryStorage,
+  NARROW_QUERY,
+  REGISTRY,
+  startWorkspace,
+} from './helpers/dock-workspace-fixture.mjs';
 import { ResolvePane } from '../tools/score-studio/studio/dock/dockConfig.js';
 import { DeployPlacement } from '../tools/score-studio/studio/deployPlacement.js';
 import { DockLayout } from '../tools/score-studio/studio/dock/dockLayout.js';
@@ -27,10 +36,6 @@ import {
 } from '../tools/score-studio/studio/dock/studioPane.js';
 
 const DOCK_DIR = '../tools/score-studio/studio/dock/';
-const REGISTRY = JSON.parse(
-  readFileSync(new URL(`${DOCK_DIR}dockPanes.json`, import.meta.url), 'utf8'),
-);
-const echo = (key) => key;
 const resolve = (paneId) => ResolvePane(REGISTRY, paneId);
 
 test('the family class string picks the pane class, and a family with none is a StudioPane', () =>
@@ -246,34 +251,6 @@ test('clicking a tab reports the pane to activate', () =>
 const WORKSPACE_CONFIG = JSON.parse(
   readFileSync(new URL(`${DOCK_DIR}dockWorkspace.json`, import.meta.url), 'utf8'),
 );
-const NARROW_QUERY = '(max-width: 900px)';
-
-// A media query that tests flip: setNarrow(true) fires the change listeners.
-function fakeMedia(isNarrow = false)
-{
-  const listeners = [];
-  const media = {
-    matches: isNarrow,
-    addEventListener: (type, listener) => listeners.push(listener),
-  };
-  return {
-    matchMedia: () => media,
-    setNarrow(value)
-    {
-      media.matches = value;
-      listeners.forEach((listener) => listener({ matches: value }));
-    },
-  };
-}
-
-const startWorkspace = (storage, media = fakeMedia()) => InitDockWorkspace({
-  search: '?workspace=dock',
-  narrowQuery: NARROW_QUERY,
-  matchMedia: media.matchMedia,
-  storage,
-  text: echo,
-});
-
 test('the flag decision: query flag or JSON, and only outside the narrow layout', () =>
 {
   const off = { ...WORKSPACE_CONFIG, enabled: false };
@@ -290,42 +267,7 @@ test('the flag decision: query flag or JSON, and only outside the narrow layout'
   assert.equal(WORKSPACE_CONFIG.minWidthPx, undefined, 'the breakpoint has one source');
 });
 
-function fakeStudioPage(dom)
-{
-  const body = dom.document.body;
-  const main = dom.document.createElement('main');
-  main.className = 'studio-main';
-  body.append(main);
-  const tabClicks = [];
-  for (const [paneId, entry] of Object.entries(REGISTRY.panes))
-  {
-    if (entry.tab)
-    {
-      const panel = dom.document.createElement('section');
-      panel.id = entry.mount.slice(1);
-      main.append(panel);
-      const button = dom.document.createElement('button');
-      button.className = 'studio-tab';
-      button.setAttribute('data-tab', entry.tab);
-      button.classList.toggle('is-active', entry.tab === 'cards');
-      button.addEventListener('click', () => tabClicks.push(entry.tab));
-      body.append(button);
-    }
-  }
-  return { main, tabClicks };
-}
-
 const studioTab = (dom, tab) => dom.document.querySelector(`.studio-tab[data-tab="${tab}"]`);
-
-function memoryStorage()
-{
-  const values = new Map();
-  return {
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, value) => values.set(key, value),
-    values,
-  };
-}
 
 test('InitDockWorkspace returns null when the flag is off and leaves the page alone', () =>
 {
@@ -398,7 +340,7 @@ test('a saved layout is reloaded, and a stale or broken one falls back to Defaul
   });
 });
 
-test('RevealPane shows a closed pane, leaves auto hide and activates it', () =>
+test('RevealPane shows a closed pane and slides an auto hidden one out, still pinned off', () =>
 {
   withKitDom((dom) =>
   {
@@ -409,7 +351,9 @@ test('RevealPane shows a closed pane, leaves auto hide and activates it', () =>
     started.renderer.Render();
     assert.equal(RevealPane('deploy'), true);
     assert.equal(started.layout.IsHidden('deploy'), false);
-    assert.equal(started.layout.autoHide.left, false);
+    assert.equal(started.layout.autoHide.left, true, 'it is not re-pinned');
+    assert.equal(started.flyout.Zone, 'left');
+    assert.equal(started.flyout.PaneId, 'deploy');
     assert.equal(started.panes.get('deploy').isShown, true);
   });
 });

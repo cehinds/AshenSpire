@@ -180,7 +180,7 @@ test('every handle names the move it makes and a preview where it lands', () =>
   );
 });
 
-test('HitDropHandle finds the button under the pointer and a compass button wins over a guide', () =>
+test('HitDropHandle finds the button under the pointer; a compass button wins', () =>
 {
   const handles = BuildDropHandles(GEOMETRY, { x: 400, y: 300 });
   const left = handleById(handles, 'compass-left');

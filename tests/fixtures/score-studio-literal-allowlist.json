@@ -246,13 +246,25 @@
     "tools/score-studio/studio/deployTopbar.js": {
       "max": 0
     },
+    "tools/score-studio/studio/dock/dockActions.js": {
+      "max": 4
+    },
     "tools/score-studio/studio/dock/dockConfig.js": {
       "max": 15
+    },
+    "tools/score-studio/studio/dock/dockDom.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/dock/dockDrag.js": {
+      "max": 0
     },
     "tools/score-studio/studio/dock/dockDropTargets.js": {
       "max": 2
     },
     "tools/score-studio/studio/dock/dockFloatRect.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/dock/dockFloatWindows.js": {
       "max": 0
     },
     "tools/score-studio/studio/dock/dockFlyout.js": {
@@ -263,6 +275,9 @@
     },
     "tools/score-studio/studio/dock/dockMenu.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/dock/dockMenus.js": {
+      "max": 3
     },
     "tools/score-studio/studio/dock/dockMoves.js": {
       "max": 9
@@ -286,7 +301,7 @@
       "max": 4
     },
     "tools/score-studio/studio/dock/studioPane.js": {
-      "max": 1
+      "max": 0
     },
     "tools/score-studio/studio/draft.js": {
       "max": 2
