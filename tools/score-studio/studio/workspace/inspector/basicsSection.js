@@ -43,9 +43,7 @@ function fieldDropdown(card, row)
 
 function sourceTip(row)
 {
-    const key = row.source === basics.ownSource
-        ? 'sourceOwn'
-        : 'sourceDefault';
+    const key = basics.sourceTipKeys[row.source];
     return StudioText(`${FIELD_TEXT}.${key}`, { field: row.label });
 }
 
@@ -53,8 +51,8 @@ function fieldCell(card, row)
 {
     const cell = El(tags.span, classes.fieldCell);
     cell.dataset[attributes.field] = row.id;
-    cell.dataset[attributes.source] = row.source;
-    if (row.source !== basics.ownSource)
+    cell.dataset[attributes.source] = basics.sourceSlugs[row.source];
+    if (row.source === basics.defaultSource)
     {
         cell.classList.add(classes.inherited);
     }

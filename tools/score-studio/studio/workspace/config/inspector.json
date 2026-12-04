@@ -201,7 +201,29 @@
       "rarity": "common"
     },
     "ownSource": "own",
-    "defaultSource": "default"
+    "editedSource": "edited",
+    "defaultSource": "default",
+    "sourceSlugs": {
+      "$note": "The mockup's data-source slug per source: its CSS colours the dot (blue own, green local edit, grey default).",
+      "own": "card-s-own-values",
+      "edited": "deploy-overlay-local-lists",
+      "default": "defaults"
+    },
+    "sourceTipKeys": {
+      "own": "sourceOwn",
+      "edited": "sourceEdited",
+      "default": "sourceDefault"
+    },
+    "resetIds": {
+      "$note": "The field-reset spec (fieldMenuData.json resets) that tells whether a field differs from the game card.",
+      "class": "class",
+      "school": "school",
+      "type": "type",
+      "rarity": "rarity",
+      "target": "target",
+      "spCost": "sp",
+      "mpCost": "mp"
+    }
   },
   "sections": {
     "$note": "Each card section's settings (the pencil): the keys and their starting values.",

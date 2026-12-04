@@ -97,6 +97,7 @@
     },
     "typeNumber": "Type a number…",
     "sourceOwn": "{field} is set on this card.",
+    "sourceEdited": "{field} was changed here; it differs from the game card.",
     "sourceDefault": "{field} is as the game has it."
   },
   "basics": {

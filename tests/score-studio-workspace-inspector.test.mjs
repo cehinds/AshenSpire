@@ -123,6 +123,22 @@ test('a field the card holds is its own; one it lacks reads as the default', () 
   assert.equal(inherited[0].source, inspector.basics.defaultSource);
 });
 
+test('an own field that differs from the game card is a local edit; each source has a slug', () =>
+{
+  const edited = model.BasicsRows(
+    fixtureCard(),
+    ['class', 'rarity'],
+    { ...deps, differsOf: (card, fieldId) => fieldId === 'rarity' },
+  );
+  assert.equal(edited[0].source, inspector.basics.ownSource);
+  assert.equal(edited[1].source, inspector.basics.editedSource);
+  const { sourceSlugs } = inspector.basics;
+  const slugs = [inspector.basics.ownSource, inspector.basics.editedSource, inspector.basics.defaultSource]
+    .map(source => sourceSlugs[source]);
+  assert.equal(new Set(slugs).size, slugs.length);
+  assert.ok(slugs.every(Boolean));
+});
+
 test('an HP cost effect shows as the HP cost', () =>
 {
   const card = fixtureCard({ effects: [{ op: 'loseHp', target: 'self', amount: 3 }] });
