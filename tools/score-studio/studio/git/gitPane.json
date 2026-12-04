@@ -1,6 +1,5 @@
 {
-  "$note": "The Git pane: the branches the local server reports, switch and fetch. It shows a note when the server cannot run git. factory names the pane factory the feature uses; refreshMs is how often the branch list is read while the pane is in the page.",
-  "refreshMs": 5000,
+  "$note": "The Git pane: the branches the local server reports, switch, fetch and refresh. It reads the server when it is shown or Refresh is pressed, never on a timer. It shows a note when the server cannot run git.",
   "view": {
     "blockTag": "div",
     "buttonTag": "button",
@@ -19,7 +18,18 @@
       "branch": "git.branch",
       "fetch": "git.fetch",
       "unavailable": "git.unavailable",
-      "empty": "git.empty"
-    }
+      "empty": "git.empty",
+      "refresh": "git.refresh"
+    },
+    "refreshClass": "git-refresh",
+    "keyAttribute": "data-key",
+    "keys": {
+      "fetch": "fetch",
+      "refresh": "refresh",
+      "branchPrefix": "branch:"
+    },
+    "focusSelector": "[data-key=\"{key}\"]",
+    "keyToken": "{key}",
+    "disabledAttribute": "disabled"
   }
 }

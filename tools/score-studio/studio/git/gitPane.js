@@ -1,14 +1,16 @@
-// The Git pane: the branches the local server reports, with switch and Fetch. The server runs git
-// (deployClient.js); without --editor-write the pane says so and offers nothing.
+// The Git pane: the branches the local server reports, with switch, Fetch and Refresh. The server
+// runs git (deployClient.js); without --editor-write the pane says so and offers nothing. The
+// pane reads the server when it is shown or Refresh is pressed, never on a timer.
 import table from './gitPane.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { GetBranches, PostFetch } from '../deployClient.js';
 import { DeployText, Words } from '../deployText.js';
 import { NotifyError, NotifySuccess } from '../deployNotify.js';
 import { ConfirmedBranchSwitch } from './branchSwitchStudio.js';
-import { BuildGitList } from './gitList.js';
+import { BuildGitList, FocusGitKey, GitFocusKey } from './gitList.js';
+import { CreateGitRefresher } from './gitRefresher.js';
 
-async function readState()
+async function loadState()
 {
     const answer = await GetBranches();
     return answer.ok
@@ -24,50 +26,47 @@ async function readState()
         };
 }
 
-async function runGit(request, successWords, tokens, refresh)
+async function fetchRemote()
 {
-    const answer = await request();
+    const answer = await PostFetch();
     if (!answer.ok)
     {
         NotifyError(DeployText(Words.topbar.toasts.failed, { error: answer.error }));
         return;
     }
-    NotifySuccess(DeployText(successWords, tokens));
-    refresh();
+    NotifySuccess(DeployText(Words.topbar.toasts.fetched, {}));
 }
 
-function buildPane()
+function drawInto(root, refresher, state)
 {
-    const root = document.createElement(table.view.blockTag);
-    root.className = table.view.paneClass;
-    const refresh = async () =>
-    {
-        const state = await readState();
-        root.replaceChildren(BuildGitList({
-            document,
-            text: StudioText,
-            state,
-            onSwitch: (branch) => ConfirmedBranchSwitch(branch, state.current),
-            onFetch: () => runGit(() => PostFetch(), Words.topbar.toasts.fetched, {}, refresh),
-        }));
-    };
-    const timer = setInterval(
-        () =>
-        {
-            if (root.isConnected)
-            {
-                refresh();
-            }
-        },
-        table.refreshMs,
-    );
-    root.Dispose = () => clearInterval(timer);
-    refresh();
-    return root;
+    const focusedKey = root.contains(document.activeElement)
+        ? GitFocusKey(document.activeElement)
+        : null;
+    const list = BuildGitList({
+        document,
+        text: StudioText,
+        state,
+        onSwitch: (branch) => refresher.Run(() => ConfirmedBranchSwitch(branch, state.current)),
+        onFetch: () => refresher.Run(fetchRemote),
+        onRefresh: () => refresher.Request(),
+    });
+    root.replaceChildren(list);
+    FocusGitKey(list, focusedKey);
 }
 
 /** The pane's content: standard Create(context) for a feature's module. */
 export function Create()
 {
-    return buildPane();
+    const root = document.createElement(table.view.blockTag);
+    root.className = table.view.paneClass;
+    const refresher = CreateGitRefresher({
+        load: loadState,
+        render: (state) => drawInto(root, refresher, state),
+    });
+    const observer = new IntersectionObserver(
+        (observed) => refresher.SetVisible(observed.some((entry) => entry.isIntersecting)),
+    );
+    observer.observe(root);
+    root.Dispose = () => observer.disconnect();
+    return root;
 }

@@ -453,6 +453,9 @@
     "tools/score-studio/studio/git/gitPane.js": {
       "max": 0
     },
+    "tools/score-studio/studio/git/gitRefresher.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/gitBranchDialogs.js": {
       "max": 0
     },

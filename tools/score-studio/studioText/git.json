@@ -15,5 +15,6 @@
     "cancel": "Cancel",
     "saveFailed": "Not switched: the save failed.",
     "failed": "Could not switch: {error}"
-  }
+  },
+  "refresh": "Refresh"
 }

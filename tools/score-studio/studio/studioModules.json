@@ -291,6 +291,36 @@
       "$note": "The History pane: the undo and redo stacks as a timeline. Registers the factory the history feature names."
     },
     {
+      "id": "branchSwitchStudio",
+      "path": "./git/branchSwitchStudio.js",
+      "enabled": true,
+      "$note": "The branch switch with Studio's modal, Save, git route and draft."
+    },
+    {
+      "id": "choiceModal",
+      "path": "./git/choiceModal.js",
+      "enabled": true,
+      "$note": "A modal that asks one question and resolves the button pressed."
+    },
+    {
+      "id": "branchSwitch",
+      "path": "./git/branchSwitch.js",
+      "enabled": true,
+      "$note": "A branch switch, asked and checked first."
+    },
+    {
+      "id": "gitList",
+      "path": "./git/gitList.js",
+      "enabled": true,
+      "$note": "The Git pane's list of branches and buttons."
+    },
+    {
+      "id": "gitRefresher",
+      "path": "./git/gitRefresher.js",
+      "enabled": true,
+      "$note": "When the Git pane reads the server: only while shown or asked, one request at a time."
+    },
+    {
       "id": "gitPane",
       "path": "./git/gitPane.js",
       "enabled": true,
