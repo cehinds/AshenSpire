@@ -8,15 +8,18 @@ import { El } from '../kit/el.js';
 import { MakeTab } from '../panels/panelsTabs.js';
 import { ApplyEdit, RevertEdit } from './codeApply.js';
 import { RequestCloseTab } from './codeClose.js';
+import { MayApplyEdits } from './codeConflict.js';
 import { DocumentOf } from './codeDocuments.js';
 import { JsonProblem, KeyLineRange, LineNumbers } from './codeModel.js';
 import { StatusText } from './codeStatus.js';
 import {
     ActivateTab,
     ActiveTab,
+    BaseOf,
     DraftOf,
     EmitCodeChange,
     IsDirty,
+    KeepBase,
     OpenTabs,
     ProblemOf,
     SetDraft,
@@ -85,14 +88,19 @@ function buildTabs()
     return bar;
 }
 
-function applyActive()
+async function applyActive()
 {
     const { file, document } = view;
     if (!file)
     {
         return;
     }
-    const result = ApplyEdit(file, document, currentText());
+    const text = currentText();
+    if (!(await MayApplyEdits(file)))
+    {
+        return;
+    }
+    const result = ApplyEdit(file, document, text);
     if (result.ok)
     {
         Toast(StudioText(APPLIED_KEY, { name: result.name }));
@@ -201,6 +209,10 @@ function onInput()
 {
     const { file, document } = view;
     const text = currentText();
+    if (BaseOf(file.path) === undefined)
+    {
+        KeepBase(file.path, document.text);
+    }
     SetDraft(file.path, text === document.text
         ? NO_DRAFT
         : text);

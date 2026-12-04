@@ -46,6 +46,13 @@
     },
     "tabTip": "{path}",
     "editorLabel": "Code editor",
+    "staleAsk": {
+      "$note": "Applying edits to a record that changed since the edits began: Overwrite, Reload or Cancel.",
+      "title": "{name} changed meanwhile",
+      "text": "Studio changed this record after you began editing. Applying now overwrites that change.",
+      "overwrite": "Overwrite",
+      "reload": "Reload from card"
+    },
     "closeAsk": {
       "$note": "Closing a tab that has edits not applied yet: Apply, Discard or Cancel.",
       "title": "Close {name}?",

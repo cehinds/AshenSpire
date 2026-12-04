@@ -17,6 +17,7 @@ import {
 
 import {
     ApplyEdit,
+    IsStale,
     RevertEdit,
 } from '../tools/score-studio/studio/workspace/code/codeApply.js';
 import {
@@ -30,6 +31,7 @@ import {
     CloseTab,
     DraftOf,
     IsDirty,
+    KeepBase,
     OnCodeChange,
     OpenTab,
     OpenTabs,
@@ -364,3 +366,17 @@ test('leaving the page is blocked only while a Code file has edits not applied',
     assert.equal(event.returnValue, '');
     ResetCodeState();
 });
+
+test('edits know the record text they began from, and a changed record is stale', () =>
+{
+    ResetCodeState();
+    assert.equal(IsStale(CARD_FILE, 'any'), false);
+    KeepBase(CARD_FILE.path, 'first');
+    KeepBase(CARD_FILE.path, 'second');
+    assert.equal(IsStale(CARD_FILE, 'first'), false);
+    assert.equal(IsStale(CARD_FILE, 'newer'), true);
+    SetDraft(CARD_FILE.path, null);
+    assert.equal(IsStale(CARD_FILE, 'newer'), false);
+    ResetCodeState();
+});
+

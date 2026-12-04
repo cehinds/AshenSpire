@@ -4,6 +4,7 @@ import { StudioText } from '../../../studioText.js';
 import { Toast } from '../../toast.js';
 import { Modal } from '../kit/modal.js';
 import { ApplyEdit } from './codeApply.js';
+import { MayApplyEdits } from './codeConflict.js';
 import { DocumentOf } from './codeDocuments.js';
 import {
     CloseTab,
@@ -38,8 +39,12 @@ export async function AskCloseDirty(file)
         : APPLY;
 }
 
-function applyThenClose(file)
+async function applyThenClose(file)
 {
+    if (!(await MayApplyEdits(file)))
+    {
+        return;
+    }
     const result = ApplyEdit(file, DocumentOf(file), DraftOf(file.path));
     if (!result.ok)
     {
@@ -66,6 +71,6 @@ export async function RequestCloseTab(file)
     }
     if (choice === APPLY)
     {
-        applyThenClose(file);
+        await applyThenClose(file);
     }
 }
