@@ -212,6 +212,19 @@
       }
     },
     "confirmNameToken": "name",
+    "autoName": {
+      "$note": "The Auto-name row of the card menu: studioText keys for its words. on is the state the card is in now: hint shows it, toast says what the click did.",
+      "label": "workspaceInspector.menu.autoName.label",
+      "tip": "workspaceInspector.menu.autoName.tip",
+      "on": {
+        "hint": "workspaceInspector.menu.autoName.on",
+        "toast": "workspaceInspector.menu.autoName.toastOff"
+      },
+      "off": {
+        "hint": "workspaceInspector.menu.autoName.off",
+        "toast": "workspaceInspector.menu.autoName.toastOn"
+      }
+    },
     "skipKeys": [
       "editorDock.cardMenu.resetSectionOrder",
       "editorDock.pane.undock"
@@ -278,6 +291,23 @@
       "edited": "sourceEdited",
       "default": "sourceDefault"
     },
+    "weightKeys": {
+      "$note": "The Weights row a field's chip shows, by its fixed key. Type, rarity and school pick theirs from the card: weightKinds names how (the group is in fieldMenuData.json weightKinds).",
+      "spCost": "costs:sp",
+      "mpCost": "costs:mp",
+      "hpCost": "effects:loseHp"
+    },
+    "weightKinds": {
+      "type": "cardKind",
+      "rarity": "rarity",
+      "school": "school"
+    },
+    "weightChip": {
+      "$note": "The chip's words: the sign shown for a zero weight, the plus sign and the multiplier glyph.",
+      "zeroSign": "±",
+      "plusSign": "+",
+      "multiplierGlyph": "×"
+    },
     "resetIds": {
       "$note": "The field-reset spec (fieldMenuData.json resets) that tells whether a field differs from the game card.",
       "class": "class",
@@ -335,6 +365,14 @@
     "copiesMax": 10,
     "valueFields": ["amount", "stacks"],
     "costPools": ["sp", "mp"],
+    "targetRow": {
+      "$note": "An upgraded effect's target row: its id prefix, the edit action it runs and the studio words (under workspaceInspector.studio) for its label, tip and toast.",
+      "idPrefix": "target:",
+      "action": "upgradeTarget",
+      "labelKey": "upgrade.targetLabel",
+      "tipKey": "upgrade.targetTip",
+      "changedKey": "upgrade.targetChanged"
+    },
     "poolSeparator": ", ",
     "none": "-",
     "scoreRowIds": { "cp": "cp", "rank": "rank" },
@@ -433,6 +471,8 @@
   },
   "text": {
     "$note": "Card text: the id of Studio's own Auto text switch, which Studio's edit functions read.",
-    "autoToggleId": "toggle-auto-text"
+    "autoToggleId": "toggle-auto-text",
+    "warningClasses": "mt text-warning",
+    "warningColor": "var(--amber)"
   }
 }

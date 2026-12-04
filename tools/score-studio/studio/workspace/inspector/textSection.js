@@ -3,6 +3,7 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { FaceTextFor } from '../../cardFaceBuild.js';
+import { TextWarningLines } from '../../cardText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { FormModal } from '../kit/modal.js';
@@ -84,6 +85,13 @@ function autoMark(card)
     return mark;
 }
 
+function warningLine(sentence)
+{
+    const line = El(tags.div, inspector.text.warningClasses, sentence);
+    line.style.color = inspector.text.warningColor;
+    return line;
+}
+
 /** Fills the Card text section: the chrome on the label, the printed words under it. */
 export function FillTextSection(rows, label, card)
 {
@@ -95,5 +103,5 @@ export function FillTextSection(rows, label, card)
     DecorateSectionLabel(label, inspector.ids.text, card);
     const line = El(tags.div, classes.lineRow);
     line.append(wordsSpan(card), autoMark(card));
-    rows.append(line);
+    rows.append(line, ...TextWarningLines(card).map(warningLine));
 }

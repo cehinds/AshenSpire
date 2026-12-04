@@ -5,9 +5,9 @@ import { StudioText } from '../../../studioText.js';
 import { CardMenuActions } from '../../cardJsonDialog.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { BasicsRows } from './cardViewModel.js';
-import { WithCardSelected } from './cardFieldEdits.js';
+import { IsAutoName, SetAutoName, WithCardSelected } from './cardFieldEdits.js';
 import { RunAfterConfirm } from './confirmAction.js';
-import { PickAndApply } from './inspectorUi.js';
+import { PickAndApply, ToastWithUndo } from './inspectorUi.js';
 import { DeckMenuRunner } from './cardDeckMenu.js';
 
 const { menu, glyphs } = inspector;
@@ -88,11 +88,30 @@ function tightItem(card, fieldId, anchor)
     };
 }
 
+function autoNameItem(card)
+{
+    const auto = IsAutoName(card);
+    const state = auto
+        ? menu.autoName.on
+        : menu.autoName.off;
+    return {
+        icon: glyphs.autoName,
+        label: StudioText(menu.autoName.label),
+        hint: StudioText(state.hint),
+        tip: StudioText(menu.autoName.tip),
+        run: () =>
+        {
+            SetAutoName(card.id, !auto);
+            ToastWithUndo(StudioText(state.toast));
+        },
+    };
+}
+
 /** The menu's entries for the card; tight puts Class and Type first. */
 export function CardMenuItems(card, anchor, tight)
 {
     const fields = tight
         ? [...menu.tightFields.map((fieldId) => tightItem(card, fieldId, anchor)), SEPARATOR_ENTRY]
         : [];
-    return [...fields, ...studioItems(card, anchor)];
+    return [...fields, autoNameItem(card), SEPARATOR_ENTRY, ...studioItems(card, anchor)];
 }
