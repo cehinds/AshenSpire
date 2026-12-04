@@ -16,15 +16,15 @@
   "scenes": [
     {
       "name": "saves-section",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#menu-window"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -61,7 +61,7 @@
         {
           "kind": "visible",
           "label": "The master switch is on the form",
-          "selector": "input[aria-label=\"Update old runs\"]"
+          "selector": ".ce-bool-toggle[aria-label=\"Update old runs\"]"
         },
         {
           "kind": "count",
@@ -104,15 +104,15 @@
     },
     {
       "name": "saves-change-keep",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#menu-window"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {

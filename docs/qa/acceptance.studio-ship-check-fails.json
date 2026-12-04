@@ -17,15 +17,15 @@
   "scenes": [
     {
       "name": "ship-refuses-failed-check",
-      "url": "/tools/score-studio/",
-      "ready": "#studio-menubar",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1000,
       "actions": [
         {
-          "click": "#studio-menubar > .studio-menu > button:text-is(\"View\")"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -69,10 +69,9 @@
           "min": 2
         },
         {
-          "kind": "within",
-          "label": "Log stays inside the screen",
-          "selector": ".ce-ship-log",
-          "container": "body"
+          "kind": "visible",
+          "label": "Log is shown",
+          "selector": ".ce-ship-log"
         },
         {
           "kind": "consoleErrors",

@@ -1,5 +1,5 @@
 {
-  "request": "On a phone-width window Score Studio keeps the old layout: the dock workspace is for wide windows only.",
+  "request": "On a phone-width window the Score Studio workspace shows the Gallery first with the docks stacked below it.",
   "viewports": [
     {
       "name": "phone",
@@ -9,28 +9,32 @@
   ],
   "scenes": [
     {
-      "name": "phone keeps the old layout",
+      "name": "phone workspace",
       "url": "/tools/score-studio/index.html",
-      "ready": "#menu-view",
+      "ready": "[data-workspace-ready]",
       "actions": [
         {
           "wait": {
-            "ms": 5000
+            "ms": 3000
           }
         }
       ],
       "success": [
         {
-          "kind": "count",
-          "label": "No dock panes",
-          "selector": ".dockws-root",
-          "eq": 0
+          "kind": "visible",
+          "label": "The workspace frame is present",
+          "selector": "#frame[data-workspace-ready]"
         },
         {
           "kind": "count",
-          "label": "The card grid has tiles",
-          "selector": ".studio-card-tile",
-          "min": 20
+          "label": "The gallery has card-shaped tiles",
+          "selector": "#grid .tile.card-shape",
+          "min": 2
+        },
+        {
+          "kind": "visible",
+          "label": "The Inspector is stacked below the gallery",
+          "selector": "#zone-right"
         },
         {
           "kind": "consoleErrors",
@@ -42,11 +46,6 @@
         }
       ],
       "failure": [
-        {
-          "kind": "visible",
-          "label": "The dock shows on a phone",
-          "selector": ".dockws-root"
-        },
         {
           "kind": "visible",
           "label": "A Failed to load banner shows",
