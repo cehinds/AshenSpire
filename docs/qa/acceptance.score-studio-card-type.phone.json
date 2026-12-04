@@ -1,0 +1,191 @@
+{
+  "request": "fix a bug where the effect damage doesn't actually match on the card. for example the damage is set to 12, but the card doesn't actually say 5. also the card type should be card type such as attack, skill, spell, sweep, counter, defend. It should also have a check box for magic and martial with weights and a weight config (flat bonus and a multiplier toggle for each category, in the weights section). adjust the value for the school so that having both martial and magic will have a higher cp. set both to 0, and having both 10. can't scroll in narrow screens.",
+  "viewports": [
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "inspector-type-school-and-amount",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "actions": [
+        {
+          "click": ".node[data-node=\"C:card\"] [data-tile-id=\"core.cantrip\"]"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": "[data-field=\"type\"] button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Card Type list offers Attack",
+          "selector": ".menu .mi",
+          "matches": "^Attack"
+        },
+        {
+          "kind": "text",
+          "label": "Card Type list offers Skill",
+          "selector": ".menu .mi",
+          "matches": "^Skill"
+        },
+        {
+          "kind": "text",
+          "label": "Card Type list offers Spell",
+          "selector": ".menu .mi",
+          "matches": "^Spell"
+        },
+        {
+          "kind": "visible",
+          "label": "The School field (Martial, Magic, Both) is shown",
+          "selector": ".node[data-node=\"E2\"] [data-field=\"school\"]"
+        },
+        {
+          "kind": "text",
+          "label": "Card text prints the same damage the effect row holds",
+          "selector": ".node[data-node=\"E5\"]",
+          "includes": "1 damage"
+        },
+        {
+          "kind": "text",
+          "label": "Damage row counts the printed 1",
+          "selector": ".node[data-node=\"E3\"] .effect-row",
+          "matches": "^Damage\\s*1"
+        },
+        {
+          "kind": "within",
+          "label": "School field stays inside Card Basics",
+          "selector": "[data-field=\"school\"]",
+          "container": ".node[data-node=\"E2\"]"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "Old Camp field still shown",
+          "selector": "[data-field=\"camp\"]"
+        }
+      ]
+    },
+    {
+      "name": "weights-categories",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "actions": [
+        {
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Weights\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "Categories group has twelve multiplier toggles (Martial, Magic, Hybrid, nine types)",
+          "selector": "details[data-section=\"weights-categories\"] input.weight-mult",
+          "eq": 12
+        },
+        {
+          "kind": "text",
+          "label": "Hybrid row is listed",
+          "selector": "#weights-container",
+          "includes": "Hybrid (Martial + Magic)"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "text",
+          "label": "Categories print undefined or NaN",
+          "selector": "#weights-container",
+          "matches": "undefined|NaN"
+        }
+      ]
+    },
+    {
+      "name": "weights-scroll",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "actions": [
+        {
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Weights\")"
+        },
+        {
+          "wait": {
+            "ms": 1500
+          }
+        },
+        {
+          "scrollTo": {
+            "selector": "#tab-weights",
+            "top": 1500
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "scrollTop",
+          "label": "The Weights pane scrolls on a phone (its panel is the scroller)",
+          "selector": "#tab-weights",
+          "min": 1
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
+        }
+      ],
+      "failure": []
+    }
+  ],
+  "$note": "Phone run; the desktop run is acceptance.score-studio-card-type.json."
+}

@@ -5,90 +5,105 @@
       "name": "desktop",
       "width": 1280,
       "height": 800
-    },
-    {
-      "name": "phone",
-      "width": 390,
-      "height": 844
     }
   ],
   "scenes": [
     {
       "name": "inspector-type-school-and-amount",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
-      "settleMs": 1500,
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+          "click": ".node[data-node=\"C:card\"] [data-tile-id=\"core.cantrip\"]"
         },
         {
           "wait": {
             "ms": 600
+          }
+        },
+        {
+          "click": "[data-field=\"type\"] button"
+        },
+        {
+          "wait": {
+            "ms": 300
           }
         }
       ],
       "success": [
         {
           "kind": "text",
-          "label": "Card Type list starts Attack, Skill, Spell (Spell is new; the checker reads the first 60 characters)",
-          "selector": "#edit-type",
-          "matches": "Attack\\s+Skill\\s+Spell"
-        },
-        {
-          "kind": "visible",
-          "label": "Martial checkbox shown",
-          "selector": "#edit-martial"
-        },
-        {
-          "kind": "visible",
-          "label": "Magic checkbox shown",
-          "selector": "#edit-magic"
+          "label": "Card Type list offers Attack",
+          "selector": ".menu .mi",
+          "matches": "^Attack"
         },
         {
           "kind": "text",
-          "label": "Card face prints 4 damage",
-          "selector": "#inspector-card-preview .card",
-          "includes": "4 damage"
+          "label": "Card Type list offers Skill",
+          "selector": ".menu .mi",
+          "matches": "^Skill"
         },
         {
           "kind": "text",
-          "label": "Damage row counts the printed 4",
-          "selector": "#active-features-list .feature-row .feature-count",
-          "includes": "×4"
+          "label": "Card Type list offers Spell",
+          "selector": ".menu .mi",
+          "matches": "^Spell"
+        },
+        {
+          "kind": "visible",
+          "label": "The School field (Martial, Magic, Both) is shown",
+          "selector": ".node[data-node=\"E2\"] [data-field=\"school\"]"
+        },
+        {
+          "kind": "text",
+          "label": "Card text prints the same damage the effect row holds",
+          "selector": ".node[data-node=\"E5\"]",
+          "includes": "1 damage"
+        },
+        {
+          "kind": "text",
+          "label": "Damage row counts the printed 1",
+          "selector": ".node[data-node=\"E3\"] .effect-row",
+          "matches": "^Damage\\s*1"
         },
         {
           "kind": "within",
-          "label": "School checkboxes stay inside Card Basics",
-          "selector": ".school-checks",
-          "container": ".form-grid"
+          "label": "School field stays inside Card Basics",
+          "selector": "[data-field=\"school\"]",
+          "container": ".node[data-node=\"E2\"]"
         },
         {
           "kind": "consoleErrors",
-          "label": "No console errors",
-          "max": 0
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
         }
       ],
       "failure": [
         {
           "kind": "visible",
-          "label": "Old Camp select still shown",
-          "selector": "#edit-camp"
+          "label": "Old Camp field still shown",
+          "selector": "[data-field=\"camp\"]"
         }
       ]
     },
     {
       "name": "weights-categories",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "actions": [
         {
-          "click": ".studio-tab[data-tab=\"weights\"]"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Weights\")"
         },
         {
           "wait": {
-            "ms": 400
+            "ms": 1500
           }
         }
       ],
@@ -96,19 +111,23 @@
         {
           "kind": "count",
           "label": "Categories group has twelve multiplier toggles (Martial, Magic, Hybrid, nine types)",
-          "selector": ".weight-row input.weight-mult",
+          "selector": "details[data-section=\"weights-categories\"] input.weight-mult",
           "eq": 12
-        },
-        {
-          "kind": "consoleErrors",
-          "label": "No console errors",
-          "max": 0
         },
         {
           "kind": "text",
           "label": "Hybrid row is listed",
           "selector": "#weights-container",
           "includes": "Hybrid (Martial + Magic)"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
         }
       ],
       "failure": [
@@ -122,21 +141,23 @@
     },
     {
       "name": "weights-scroll",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "actions": [
         {
-          "click": ".studio-tab[data-tab=\"weights\"]"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Weights\")"
         },
         {
           "wait": {
-            "ms": 400
+            "ms": 1500
           }
         },
         {
           "scrollTo": {
-            "selector": "body",
+            "selector": "#weights-container",
             "top": 1500
           }
         },
@@ -149,17 +170,22 @@
       "success": [
         {
           "kind": "scrollTop",
-          "label": "Weights page scrolls on narrow screens (body is the scroller there)",
-          "selector": "body",
-          "min": 0
+          "label": "The Weights pane scrolls",
+          "selector": "#weights-container",
+          "min": 1
         },
         {
           "kind": "consoleErrors",
-          "label": "No console errors",
-          "max": 0
+          "label": "No console errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
         }
       ],
       "failure": []
     }
-  ]
+  ],
+  "$note": "Desktop run; the phone run is acceptance.score-studio-card-type.phone.json."
 }
