@@ -577,6 +577,24 @@
       "$note": "The single-row toolbar of the Cards and Items galleries: All, count, undo and redo, search, type, class and Filter, with the batch bar. Wired at boot after the gallery controls exist."
     },
     {
+      "id": "galleryToolbarPickers",
+      "path": "./galleryToolbarPickers.js",
+      "enabled": true,
+      "$note": "The gallery toolbar's pickers, layout variables and kind options."
+    },
+    {
+      "id": "galleryToolbarFilter",
+      "path": "./galleryToolbarFilter.js",
+      "enabled": true,
+      "$note": "The gallery toolbar's filter model and content re-render."
+    },
+    {
+      "id": "galleryToolbarSelection",
+      "path": "./galleryToolbarSelection.js",
+      "enabled": true,
+      "$note": "The gallery toolbar's Select all box and batch bar."
+    },
+    {
       "id": "galleryRowFront",
       "path": "./galleryRowFront.js",
       "enabled": true,

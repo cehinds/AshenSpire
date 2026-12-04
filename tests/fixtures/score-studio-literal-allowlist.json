@@ -459,10 +459,19 @@
     "tools/score-studio/studio/galleryToolbar.js": {
       "max": 0
     },
+    "tools/score-studio/studio/galleryToolbarFilter.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/galleryToolbarModel.js": {
       "max": 0
     },
     "tools/score-studio/studio/galleryToolbarParts.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/galleryToolbarPickers.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/galleryToolbarSelection.js": {
       "max": 0
     },
     "tools/score-studio/studio/galleryView.js": {

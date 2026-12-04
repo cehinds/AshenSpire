@@ -2,31 +2,16 @@
 // [All + count] ...spacer... [undo redo] [search] [type] [class] [Filter], plus the batch bar.
 // It is built once at boot; later renders only update counts, the badge and the selection.
 import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
-import { state, StudioUi } from './studioState.js';
+import { StudioUi } from './studioState.js';
 import { StudioText } from '../studioText.js';
-import {
-    ListLoadouts,
-    OnLoadoutsChanged,
-} from '../loadoutStore.js';
-import { CreateSearchableDropdown } from './kit/searchableDropdown.js';
+import { OnLoadoutsChanged } from '../loadoutStore.js';
 import { DomEvent } from './kit/dom.js';
 import { FillConfigTemplate } from './kit/studioConfig.js';
 import { SyncTileChecks } from './kit/tileActions.js';
-import { GalleryClasses } from './galleryClasses.js';
-import {
-    ClassPickerRows,
-    ToolbarFilterCount,
-    ToolbarViewFor,
-    ViewsFor,
-} from './galleryToolbarModel.js';
+import { ToolbarViewFor, ViewsFor } from './galleryToolbarModel.js';
 import { CreateFilterMenu } from './galleryFilterMenu.js';
 import { BuildViewToggle } from './galleryViewMode.js';
-import {
-    ContentCount,
-    ShowsAll,
-    ShownKinds,
-    VisibleEntries,
-} from './galleryContentKinds.js';
+import { ShowsAll } from './galleryContentKinds.js';
 import {
     RenderSections,
     SyncSections,
@@ -39,11 +24,9 @@ import {
     SetCountText,
 } from './galleryToolbarParts.js';
 import {
-    ClearSelectionOfKind,
     InstallSelectionProviders,
     OnGallerySelectionChanged,
     OnGalleryRendered,
-    SelectAllOfKind,
     SelectionOf,
 } from './gallerySelection.js';
 import {
@@ -51,287 +34,38 @@ import {
     RefreshAllLists,
     RenderLists,
     SetListsContent,
-    ShowsLists,
     VisibleListIds,
 } from './listsGallery.js';
-import {
-    displayedIds,
-    GetFilteredCards,
-    RenderCardsGrid,
-} from './cardGallery.js';
 import {
     ItemsFilteredByLoadout,
     RenderItemsGrid,
 } from './itemsGallery.js';
-import { ResetGalleryFilters } from './filterPanel.js';
-import { GalleryKind } from '../workingContext.js';
+import {
+    applyLayout,
+    classRows,
+    mountPicker,
+    node,
+    typeOf,
+    typeRows,
+} from './galleryToolbarPickers.js';
+import { filterModel, rerenderContent } from './galleryToolbarFilter.js';
+import {
+    buildBatchBar,
+    buildSelectAll,
+    pickedCount,
+    visibleEntries,
+} from './galleryToolbarSelection.js';
 
 const {
-    layout,
     galleries,
     contentTypes,
     css,
-    ids,
     dom,
-    dropdown,
     textKeys,
     selectors,
-    idTemplates,
-    classes: classConfig,
     rowOrder,
 } = toolbarConfig;
 const toolbars = new Map();
-
-function typeOf(contentId)
-{
-    return contentTypes.find(type => type.id === contentId);
-}
-
-function typeRows()
-{
-    return contentTypes.map(type => ({
-        id: type.id,
-        label: StudioText(type.labelKey),
-        meta: String(ContentCount(type.id)),
-    }));
-}
-
-function classRows()
-{
-    return ClassPickerRows(
-        GalleryClasses(),
-        {
-            all: StudioText(textKeys.classAll),
-            classless: StudioText(textKeys.classClassless),
-        },
-    );
-}
-
-function node(tag, className = '')
-{
-    const created = document.createElement(tag);
-    created.className = className;
-    return created;
-}
-
-function pickerTexts(label)
-{
-    return {
-        searchPlaceholder: label,
-        emptyText: StudioText(textKeys.typePlaceholder),
-    };
-}
-
-function mountPicker(host, rows, selectedId, label, onPick)
-{
-    const picker = CreateSearchableDropdown({
-        doc: document,
-        items: rows,
-        texts: pickerTexts(label),
-        config: dropdown,
-        initialIds: [selectedId],
-        onSelectionChange: ids_ => ids_[0] && onPick(ids_[0]),
-    });
-    host.replaceChildren(picker.node);
-}
-
-function applyLayout()
-{
-    const root = document.documentElement;
-    for (const [name, variable] of Object.entries(layout.variables))
-    {
-        root.style.setProperty(variable, `${layout[name]}${layout.unit}`);
-    }
-}
-
-function kindOptions(galleryKey)
-{
-    const contentId = ListsContentOf(galleryKey);
-    if (contentId === GalleryKind.Cards)
-    {
-        const types = [...new Set(state.cards.map(card => card.type).filter(Boolean))].sort();
-        return types.map(type => ({
-            id: type,
-            label: type,
-        }));
-    }
-    return contentId === GalleryKind.Items
-        ? toolbarConfig.itemKinds.map(kind => ({
-            id: kind,
-            label: kind,
-        }))
-        : [];
-}
-
-function legacyCount(galleryKey)
-{
-    const badge = document.getElementById(galleries[galleryKey].filterCountId);
-    return Number(badge?.textContent) || 0;
-}
-
-function rerenderContent(galleryKey)
-{
-    if (ShowsAll(galleryKey))
-    {
-        RenderCardsGrid();
-        RenderSections(galleryKey);
-        return;
-    }
-    if (ShowsLists(galleryKey))
-    {
-        RenderLists(galleryKey);
-        return;
-    }
-    if (ListsContentOf(galleryKey) === GalleryKind.Cards)
-    {
-        RenderCardsGrid();
-        return;
-    }
-    RenderItemsGrid();
-}
-
-function clickLegacy(galleryKey)
-{
-    document.getElementById(galleries[galleryKey].filtersButtonId)?.click();
-}
-
-function filterResetKind(galleryKey)
-{
-    return ShowsAll(galleryKey)
-        ? GalleryKind.Cards
-        : ListsContentOf(galleryKey);
-}
-
-function filterModel(galleryKey, toolbar)
-{
-    const view = () => ToolbarViewFor(ListsContentOf(galleryKey));
-    return {
-        get view()
-        {
-            return view();
-        },
-        kindOptions: () => kindOptions(galleryKey),
-        setSort: (sortId) =>
-        {
-            ViewsFor(ListsContentOf(galleryKey)).forEach((each) =>
-            {
-                each.sort = sortId;
-            });
-            toolbar.afterChange();
-        },
-        toggleKind: (kindId, on) =>
-        {
-            const kinds = view().kinds;
-            if (on)
-            {
-                kinds.add(kindId);
-            }
-            else
-            {
-                kinds.delete(kindId);
-            }
-            toolbar.afterChange();
-        },
-        openMoreFilters: () => clickLegacy(galleryKey),
-        clearAll: () =>
-        {
-            ViewsFor(ListsContentOf(galleryKey)).forEach((fresh) =>
-            {
-                fresh.classId = classConfig.allId;
-                fresh.sort = toolbarConfig.defaultSort;
-                fresh.kinds.clear();
-            });
-            ResetGalleryFilters(filterResetKind(galleryKey));
-            toolbar.afterChange();
-        },
-        badgeCount: () => ToolbarFilterCount(view()) + legacyCount(galleryKey),
-    };
-}
-
-function visibleEntries(galleryKey)
-{
-    return VisibleEntries(galleryKey);
-}
-
-function idsByKind(entries)
-{
-    const byKind = new Map();
-    for (const entry of entries)
-    {
-        byKind.set(entry.kind, [...(byKind.get(entry.kind) || []), entry.id]);
-    }
-    return byKind;
-}
-
-function clearShownSelection(galleryKey)
-{
-    for (const kind of ShownKinds(galleryKey))
-    {
-        ClearSelectionOfKind(kind);
-    }
-}
-
-function pickedCount(galleryKey)
-{
-    return ShownKinds(galleryKey)
-        .reduce((sum, kind) => sum + SelectionOf(kind).count(), 0);
-}
-
-function buildSelectAll(galleryKey)
-{
-    const label = node(dom.label, css.selectAllWrap);
-    const box = document.createElement(dom.input);
-    box.type = dom.checkbox;
-    box.id = FillConfigTemplate(idTemplates.selectAll, { gallery: galleryKey });
-    box.addEventListener(DomEvent.Change, () =>
-    {
-        if (!box.checked)
-        {
-            clearShownSelection(galleryKey);
-            return;
-        }
-        for (const [kind, ids] of idsByKind(visibleEntries(galleryKey)))
-        {
-            SelectAllOfKind(kind, ids);
-        }
-    });
-    const text = node(dom.span);
-    text.textContent = StudioText(textKeys.selectAll);
-    label.append(
-        box,
-        text,
-    );
-    return {
-        label,
-        box,
-    };
-}
-
-function buildBatchBar(galleryKey)
-{
-    const bar = node(dom.div, css.batchBar);
-    bar.id = FillConfigTemplate(idTemplates.batchBar, { gallery: galleryKey });
-    bar.hidden = true;
-    const count = node(dom.span);
-    const hint = node(dom.span, css.muted);
-    hint.textContent = StudioText(textKeys.batchHint);
-    const clear = node(dom.button, css.batchButton);
-    clear.type = dom.buttonType;
-    clear.textContent = StudioText(textKeys.batchClear);
-    clear.addEventListener(
-        DomEvent.Click,
-        () => clearShownSelection(galleryKey),
-    );
-    bar.append(
-        count,
-        hint,
-        clear,
-    );
-    return {
-        bar,
-        count,
-    };
-}
 
 function rowParts(galleryKey)
 {
