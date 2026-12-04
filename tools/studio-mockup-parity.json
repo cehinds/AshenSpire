@@ -24,7 +24,7 @@
     "defaultPath": "tools/score-studio/workspace.html?layout=Default",
     "readySelector": "[data-workspace-ready]"
   },
-  "maskCss": "*{color:transparent!important;text-shadow:none!important;caret-color:transparent!important;animation:none!important;transition:none!important}::placeholder{color:transparent!important}.art.face,img{visibility:hidden!important}",
+  "maskCss": "#status-pill,#btn-branch .branch-name,#select-all,.toast-stack{visibility:hidden!important}*{color:transparent!important;text-shadow:none!important;caret-color:transparent!important;animation:none!important;transition:none!important}::placeholder{color:transparent!important}.art.face,img{visibility:hidden!important}",
   "diffColours": { "differing": [255, 0, 0, 255], "matching": [255, 255, 255, 255], "matchingScale": 0.25 },
   "areas": {
     "topbar": { "selector": ".topbar" },
@@ -78,9 +78,9 @@
     { "area": "topbar", "selector": "#btn-run-caret", "preset": "control" },
     { "area": "topbar", "selector": "#btn-publish", "preset": "control" },
     { "area": "topbar", "selector": "#btn-branch", "preset": "control" },
-    { "area": "topbar", "selector": "#btn-branch .branch-name", "preset": "text" },
-    { "area": "topbar", "selector": "#status-pill", "preset": "control" },
-    { "area": "topbar", "selector": "#status-pill .dot", "preset": "container", "styles": ["background-color", "border-radius"] },
+    { "area": "topbar", "selector": "#btn-branch .branch-name", "preset": "text", "dataDriven": "the branch name is the checkout's, not the mockup's sample" },
+    { "area": "topbar", "selector": "#status-pill", "preset": "control", "dataDriven": "the pill shows the real deploy state, not the mockup's sample" },
+    { "area": "topbar", "selector": "#status-pill .dot", "preset": "container", "styles": ["background-color", "border-radius"], "dataDriven": "the dot colour follows the real deploy state" },
     { "area": "b-row", "selector": "#b-row", "preset": "container" },
     { "area": "b-row", "selector": "#toolbar", "preset": "container" },
     { "area": "b-row", "selector": "#select-all-wrap", "preset": "control" },
