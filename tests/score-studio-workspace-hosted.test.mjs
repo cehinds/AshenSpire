@@ -16,7 +16,7 @@ const panes = readJson('studio/workspace/config/panes.json');
 const menuMap = readJson('studio/workspace/menus/menuMap.json');
 const words = readJson('studioText/workspaceHosted.json');
 const paneTitles = readJson('studioText/workspacePanels.json').panes;
-const page = read('workspace.html');
+const page = read('index.html');
 const paneIds = new Set(panes.panes.map((pane) => pane.id));
 
 class FakeNode

@@ -1,5 +1,7 @@
 # Score Studio dock workspace
 
+> **Superseded** by [studio-mockup-port.md](studio-mockup-port.md): Score Studio becomes the workspace mockup.
+
 The real Studio gets the look and behaviour of the workspace mockup
 (https://claude.ai/artifact/6y5RTbzhjk1pWNtJSYmcv9): Visual-Studio-style docks, tab groups,
 splits, floating windows and auto hide, driven by JSON and built on a class hierarchy.

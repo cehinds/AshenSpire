@@ -1,5 +1,10 @@
 # Score Studio becomes the workspace mockup
 
+## Status
+
+Waves 0-4 are done. Wave 5 (switch-over) is in progress: `index.html` becomes the workspace page,
+and `studio/dock/*`, `studio/theme/*` and the old menus are removed.
+
 The mockup is the app. Its CSS, markup and layout code are ported **as they are**; Studio's data
 and working features are wired in through small adapters. The one intended visual change: card
 tiles in the gallery are card-shaped.

@@ -2,7 +2,6 @@
 // name, deleting a saved one and resetting. The pure layout model is panels/panelsLayoutsModel.js.
 import topbar from '../config/topbar.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { DomEvent } from '../../kit/dom.js';
 import { Modal } from '../kit/modal.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import {
@@ -39,8 +38,6 @@ import { PlaceGame } from '../topbar/runMenu.js';
 const { glyphs } = topbar;
 const TEXT_ROOT = 'workspaceTopbar.menus';
 const WINDOW_ROOT = `${TEXT_ROOT}.window`;
-const DIGIT_CODE = /^Digit([1-9])$/;
-const FIRST_DIGIT_INDEX = 1;
 
 function words(name, tokens)
 {
@@ -150,30 +147,4 @@ export function LayoutRows()
             run: ResetLayout,
         },
     ];
-}
-
-function savedLayoutForKey(event)
-{
-    const digit = DIGIT_CODE.exec(event.code ?? '')?.[1];
-    return digit
-        ? GetSavedLayouts()[Number(digit) - FIRST_DIGIT_INDEX]
-        : undefined;
-}
-
-/** Ctrl+Alt+1 to 9 apply the first nine saved layouts. */
-export function InstallLayoutKeys()
-{
-    document.addEventListener(DomEvent.KeyDown, (event) =>
-    {
-        if (!(event.ctrlKey && event.altKey))
-        {
-            return;
-        }
-        const layout = savedLayoutForKey(event);
-        if (layout)
-        {
-            event.preventDefault();
-            ApplyWindowLayout(layout);
-        }
-    });
 }
