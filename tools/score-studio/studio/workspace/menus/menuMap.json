@@ -126,6 +126,8 @@
       { "action": "pane", "arg": "E5" },
       { "head": "workspaceTopbar.menus.heads.devTools" },
       { "action": "pane", "arg": "J" },
+      { "action": "pane", "arg": "K" },
+      { "action": "pane", "arg": "U" },
       { "action": "pane", "arg": "L" },
       { "action": "pane", "arg": "N" },
       { "action": "pane", "arg": "Y" },

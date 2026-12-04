@@ -1,6 +1,8 @@
 // The workspace page's boot: knows whether the page is the workspace and marks its frame ready.
 // Panels, the top bar and the other areas start here as the build waves land.
 import workspace from './config/workspace.json' with { type: 'json' };
+import { InstallCode } from './code/codeInstall.js';
+import { InstallExplorer } from './explorer/explorerInstall.js';
 import { LinkGalleryFilter } from './gallery/galleryFilterLink.js';
 import { InstallRowB } from './gallery/rowB.js';
 import { InstallHosted } from './hosted/hostedInstall.js';
@@ -50,6 +52,8 @@ export function InitWorkspace()
     InstallPanelsSections();
     InstallPanelsInteraction();
     InstallHosted();
+    InstallExplorer();
+    InstallCode();
     RedrawPanels();
     LinkGalleryFilter();
     InstallRowB();

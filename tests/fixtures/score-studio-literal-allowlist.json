@@ -759,6 +759,30 @@
     "tools/score-studio/studio/weightsPanel.js": {
       "max": 10
     },
+    "tools/score-studio/studio/workspace/code/codeApply.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/code/codeDocuments.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/workspace/code/codeFollow.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/code/codeInstall.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/code/codeModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/code/codeState.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/code/codeStatus.js": {
+      "max": 12
+    },
+    "tools/score-studio/studio/workspace/code/codeView.js": {
+      "max": 13
+    },
     "tools/score-studio/studio/workspace/deploy/deployActions.js": {
       "max": 0
     },
@@ -788,6 +812,18 @@
     },
     "tools/score-studio/studio/workspace/dialogs/dialogMarkup.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/workspace/explorer/explorerInstall.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/explorer/explorerModel.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/workspace/explorer/explorerSource.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/explorer/explorerView.js": {
+      "max": 21
     },
     "tools/score-studio/studio/workspace/gallery/galleryActions.js": {
       "max": 4

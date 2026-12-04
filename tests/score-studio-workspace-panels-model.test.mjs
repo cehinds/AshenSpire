@@ -342,7 +342,7 @@ test('recipes hide panes, open them at home and fold docks', () =>
     const editing = ResolveWindowLayout(byName['Card editing'], []).panels;
     assert.equal(PlacedPanel(editing, 'L'), false);
     const coding = ResolveWindowLayout(byName.Coding, []).panels;
-    assert.deepEqual(coding.zones.left, ['N']);
+    assert.deepEqual(coding.zones.left, ['U', 'N']);
     assert.equal(wellTabs(coding).includes('K'), true);
     assert.equal(coding.autoHide.bottom, false);
     const playing = ResolveWindowLayout(byName.Playtesting, []);
@@ -450,7 +450,7 @@ test('every pane has a title, and its feature (when it names one) exists', () =>
 test('the panes Studio has no feature for are hidden', () =>
 {
     const hidden = panes.panes.filter((pane) => pane.hidden).map((pane) => pane.id).sort();
-    assert.deepEqual(hidden, ['E6', 'K', 'M', 'O', 'R', 'S', 'U']);
+    assert.deepEqual(hidden, ['E6', 'M', 'O', 'R', 'S']);
 });
 
 test('no panels module is longer than 400 lines', () =>

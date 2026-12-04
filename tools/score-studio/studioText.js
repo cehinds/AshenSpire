@@ -38,6 +38,7 @@ import workspaceGalleryText from './studioText/workspaceGallery.json' with { typ
 import workspaceInspectorText from './studioText/workspaceInspector.json' with { type: 'json' };
 import workspaceTopbarText from './studioText/workspaceTopbar.json' with { type: 'json' };
 import workspaceHostedText from './studioText/workspaceHosted.json' with { type: 'json' };
+import workspaceExplorerText from './studioText/workspaceExplorer.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
@@ -77,6 +78,7 @@ const STUDIO_TEXT = Object.freeze(
         workspaceInspector: workspaceInspectorText,
         workspaceTopbar: workspaceTopbarText,
         workspaceHosted: workspaceHostedText,
+        workspaceExplorer: workspaceExplorerText,
     },
 );
 
