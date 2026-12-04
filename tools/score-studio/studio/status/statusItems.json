@@ -1,0 +1,17 @@
+{
+  "$note": "The words, keys and class names the status items read (zoomStatus, layoutStatus, draftStatus).",
+  "zoom": {
+    "$note": "The gallery zoom: 100 percent is the default tile size; a step moves the slider and sends this event.",
+    "percentScale": 100,
+    "sliderEvent": "input"
+  },
+  "layout": {
+    "$note": "The Layouts menu's key for a layout name with the star that marks it changed.",
+    "modifiedNameKey": "dock.layouts.modifiedName"
+  },
+  "draft": {
+    "$note": "The draft pill's class when it shows unsaved edits, and the words for a project that differs from its saved copy.",
+    "dirtyClass": "is-dirty",
+    "unsavedKey": "menus.draftStatus.unsaved"
+  }
+}

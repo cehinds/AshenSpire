@@ -1,10 +1,10 @@
 // The draft status: the words the Studio's draft pill shows (saved, unsaved changes). It follows
 // the same dirty state as the title's star: a project that differs from its saved copy reads as
 // unsaved even when the pill, which compares with the repo, still says saved.
+import table from './statusItems.json' with { type: 'json' };
 import { StudioUi } from '../studioState.js';
 
-const UNSAVED_KEY = 'menus.draftStatus.unsaved';
-const DIRTY_CLASS = 'is-dirty';
+const settings = table.draft;
 
 /** options.pillId: the draft pill's element id. */
 export function Create({ document, options, text })
@@ -13,9 +13,9 @@ export function Create({ document, options, text })
     {
         const pill = document.getElementById(options.pillId);
         const hasUnsaved = Boolean(StudioUi.projectUi?.HasUnsaved());
-        const isPillDirty = Boolean(pill?.classList.contains(DIRTY_CLASS));
+        const isPillDirty = Boolean(pill?.classList.contains(settings.dirtyClass));
         return hasUnsaved && !isPillDirty
-            ? text(UNSAVED_KEY)
+            ? text(settings.unsavedKey)
             : pill?.textContent;
     };
 }
