@@ -359,10 +359,7 @@
             "labelKey": "statusBar.branch",
             "events": [
               "branch"
-            ],
-            "options": {
-              "buttonId": "vs-branch-btn"
-            }
+            ]
           }
         ]
       },

@@ -121,7 +121,14 @@ body.dock-workspace-on .studio-topbar .vs-split-caret:disabled {
 /* The branch: its name and caret read as one button. */
 body.dock-workspace-on .studio-topbar-right > .vs-split { gap: 0; }
 body.dock-workspace-on .studio-topbar-right .vs-split-main {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 96px;
   max-width: 200px;
+  line-height: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   padding-right: 4px;
   border-radius: var(--radius) 0 0 var(--radius);
 }

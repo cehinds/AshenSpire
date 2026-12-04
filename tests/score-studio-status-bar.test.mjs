@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+
 import { withKitDom } from './helpers/dom.mjs';
 import { Create } from '../tools/score-studio/studio/status/statusBar.js';
 import { RegisterStudioModule } from '../tools/score-studio/studio/studioModuleRegistry.js';
@@ -176,12 +177,28 @@ test('the status bar feature: chrome host, needs the dock, items are modules in 
   }
 });
 
-test('the status bar branch is the last path segment of the branch the topbar button shows', async () =>
+test('the status bar branch is the last path segment of the current branch, read from the shared state', async () =>
 {
-  const { BranchName } = await import('../tools/score-studio/studio/status/branchStatus.js');
-  assert.equal(BranchName('⎇ feature/deployable-lists-overlay-workspace-745e8d'), 'deployable-lists-overlay-workspace-745e8d');
-  assert.equal(BranchName('⎇ dev'), 'dev');
-  assert.equal(BranchName('⎇'), '', 'a glyph with no name is no branch');
+  const { BranchName, Create } = await import('../tools/score-studio/studio/status/branchStatus.js');
+  const { SetCurrentBranch } = await import('../tools/score-studio/studio/git/branchState.js');
+  assert.equal(BranchName('feature/deployable-lists-overlay-workspace-745e8d'), 'deployable-lists-overlay-workspace-745e8d');
+  assert.equal(BranchName('dev'), 'dev');
   assert.equal(BranchName(''), '');
   assert.equal(BranchName(undefined), '');
+  const read = Create({});
+  SetCurrentBranch('feature/x');
+  assert.equal(read(), 'x');
+  SetCurrentBranch('');
+  assert.equal(read(), '', 'no branch known: nothing shown');
+});
+
+test('the topbar branch button keeps room for its name beside the other controls', () =>
+{
+  const css = readFileSync(
+    new URL('../tools/score-studio/studio/theme/chrome.css', import.meta.url),
+    'utf8',
+  );
+  const rule = css.match(/\.studio-topbar-right \.vs-split-main\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(rule, /min-width:\s*\d+px/, 'it cannot shrink to its glyph');
+  assert.match(rule, /text-overflow:\s*ellipsis/);
 });

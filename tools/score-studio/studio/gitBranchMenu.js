@@ -28,6 +28,7 @@ import {
     RenderMenuSeparator,
 } from './kit/vsMenuParts.js';
 import { Render } from '../dialogKit.js';
+import { SetCurrentBranch } from './git/branchState.js';
 import {
     EmitStudioEvent,
     StudioEventNames,
@@ -119,6 +120,7 @@ export class GitBranchMenu
         this.caret.title = tip;
         this.main.disabled = this.unavailable;
         this.caret.disabled = this.unavailable;
+        SetCurrentBranch(this.current);
         EmitStudioEvent(StudioEventNames.branch);
     }
 

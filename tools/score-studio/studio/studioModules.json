@@ -315,6 +315,12 @@
       "$note": "Which Save results put the edits on disk, so a branch switch may go on. No DOM, no listeners."
     },
     {
+      "id": "branchState",
+      "path": "./git/branchState.js",
+      "enabled": true,
+      "$note": "The branch the topbar menu last read, for the status bar."
+    },
+    {
       "id": "branchSwitch",
       "path": "./git/branchSwitch.js",
       "enabled": true,
