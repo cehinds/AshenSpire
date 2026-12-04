@@ -909,6 +909,18 @@
     "tools/score-studio/studio/workspace/kit/valuePicker.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/panels/panelsActions.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/workspace/panels/panelsContent.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/panels/panelsContext.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/workspace/panels/panelsDockMenu.js": {
+      "max": 17
+    },
     "tools/score-studio/studio/workspace/panels/panelsDrag.js": {
       "max": 6
     },
@@ -924,11 +936,17 @@
     "tools/score-studio/studio/workspace/panels/panelsDragTargets.js": {
       "max": 6
     },
+    "tools/score-studio/studio/workspace/panels/panelsEdge.js": {
+      "max": 3
+    },
     "tools/score-studio/studio/workspace/panels/panelsEdgeDrag.js": {
       "max": 3
     },
     "tools/score-studio/studio/workspace/panels/panelsFloat.js": {
       "max": 8
+    },
+    "tools/score-studio/studio/workspace/panels/panelsFloatWindows.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/panels/panelsHooks.js": {
       "max": 1
@@ -954,6 +972,9 @@
     "tools/score-studio/studio/workspace/panels/panelsModelWell.js": {
       "max": 7
     },
+    "tools/score-studio/studio/workspace/panels/panelsNode.js": {
+      "max": 8
+    },
     "tools/score-studio/studio/workspace/panels/panelsNormalize.js": {
       "max": 0
     },
@@ -963,8 +984,17 @@
     "tools/score-studio/studio/workspace/panels/panelsPartitionsModel.js": {
       "max": 2
     },
+    "tools/score-studio/studio/workspace/panels/panelsPins.js": {
+      "max": 8
+    },
     "tools/score-studio/studio/workspace/panels/panelsQueries.js": {
       "max": 4
+    },
+    "tools/score-studio/studio/workspace/panels/panelsRender.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/panels/panelsSchedule.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/panels/panelsSections.js": {
       "max": 1
@@ -999,8 +1029,29 @@
     "tools/score-studio/studio/workspace/panels/panelsStore.js": {
       "max": 3
     },
+    "tools/score-studio/studio/workspace/panels/panelsTabMenus.js": {
+      "max": 34
+    },
+    "tools/score-studio/studio/workspace/panels/panelsTabState.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/panels/panelsTabs.js": {
+      "max": 6
+    },
     "tools/score-studio/studio/workspace/panels/panelsTitles.js": {
       "max": 2
+    },
+    "tools/score-studio/studio/workspace/panels/panelsWell.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/panels/panelsWellActions.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/panels/panelsWellGrid.js": {
+      "max": 6
+    },
+    "tools/score-studio/studio/workspace/panels/panelsZones.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/workspaceBoot.js": {
       "max": 1

@@ -18,7 +18,7 @@
   "mockup": {
     "defaultPath": "docs/design/mockup/studio-workspace-mockup.html",
     "clearStorageKeys": ["ashenspire.studioMockup.state.v1"],
-    "normaliseCss": ".controls,.notes,.lbl{display:none!important}.page,.frame-wrap{padding:0!important;gap:0!important}.frame{height:100vh!important;border:0!important;border-radius:0!important}"
+    "normaliseCss": ".controls,.notes,.lbl{display:none!important}body{margin:0!important}.page,.frame-wrap{padding:0!important;gap:0!important;margin:0!important}.frame{height:100vh!important}"
   },
   "studio": {
     "defaultPath": "tools/score-studio/workspace.html?layout=Default",

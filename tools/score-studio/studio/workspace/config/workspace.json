@@ -8,5 +8,7 @@
   "$note_readyAttribute": "Set on the frame once content is loaded, so tests and tools know the workspace is up.",
   "readyValue": "true",
   "storageKey": "scoreStudio.workspace.layout",
-  "$note_storageKey": "Where layout and UI preferences are kept; nothing else of the workspace is stored."
+  "$note_storageKey": "Where layout and UI preferences are kept; nothing else of the workspace is stored.",
+  "hostedAttribute": "data-studio-hosted",
+  "$note_hostedAttribute": "Marks Studio content mounted inside the frame (pane bodies, dialogs); game-layer.css keeps its old styles instead of resetting them."
 }

@@ -1876,6 +1876,108 @@
       "$note": "The handles that resize: between stacked panes, between the gallery well's groups, and on each"
     },
     {
+      "id": "workspacePanelsActions",
+      "path": "./workspace/panels/panelsActions.js",
+      "enabled": true,
+      "$note": "What a click in the dock does: each action changes the store through the pure model, then says"
+    },
+    {
+      "id": "workspacePanelsContent",
+      "path": "./workspace/panels/panelsContent.js",
+      "enabled": true,
+      "$note": "What a pane shows inside its body. Each pane gets an empty body with its own class and a"
+    },
+    {
+      "id": "workspacePanelsContext",
+      "path": "./workspace/panels/panelsContext.js",
+      "enabled": true,
+      "$note": "What every panels renderer module shares: the render config, the titles, the fold test and"
+    },
+    {
+      "id": "workspacePanelsDockMenu",
+      "path": "./workspace/panels/panelsDockMenu.js",
+      "enabled": true,
+      "$note": "The right-click menu of a pane title: dock it left, right or bottom, float it, make it a"
+    },
+    {
+      "id": "workspacePanelsEdge",
+      "path": "./workspace/panels/panelsEdge.js",
+      "enabled": true,
+      "$note": "A dock folded to its edge: the strip of edge tabs, the flyout that slides out when you point"
+    },
+    {
+      "id": "workspacePanelsFloatWindows",
+      "path": "./workspace/panels/panelsFloatWindows.js",
+      "enabled": true,
+      "$note": "The floating windows: one window per floating pane, at its rect. Their controls, dragging and"
+    },
+    {
+      "id": "workspacePanelsNode",
+      "path": "./workspace/panels/panelsNode.js",
+      "enabled": true,
+      "$note": "A pane's node: its head (grip, title, tools), its body, and the nodes that hold other panes:"
+    },
+    {
+      "id": "workspacePanelsPins",
+      "path": "./workspace/panels/panelsPins.js",
+      "enabled": true,
+      "$note": "The pins that auto hide: one on each pane and tab group (hides just that), one on a dock's bar"
+    },
+    {
+      "id": "workspacePanelsRender",
+      "path": "./workspace/panels/panelsRender.js",
+      "enabled": true,
+      "$note": "Draws the whole dock from the panels store: the three docks, the floating windows and the"
+    },
+    {
+      "id": "workspacePanelsSchedule",
+      "path": "./workspace/panels/panelsSchedule.js",
+      "enabled": true,
+      "$note": "Many store changes in a row draw the dock once: the renderer asks here for a paint and the"
+    },
+    {
+      "id": "workspacePanelsTabMenus",
+      "path": "./workspace/panels/panelsTabMenus.js",
+      "enabled": true,
+      "$note": "The right-click menu every tab kind shares (Visual Studio style): close, pin, color, copy,"
+    },
+    {
+      "id": "workspacePanelsTabs",
+      "path": "./workspace/panels/panelsTabs.js",
+      "enabled": true,
+      "$note": "Tabs: one builder for every tab kind (label, pin, close, color, right-click menu, middle-click"
+    },
+    {
+      "id": "workspacePanelsTabState",
+      "path": "./workspace/panels/panelsTabState.js",
+      "enabled": true,
+      "$note": "Small per-session tab memory the store does not hold: the color of a tab and the document tabs"
+    },
+    {
+      "id": "workspacePanelsWell",
+      "path": "./workspace/panels/panelsWell.js",
+      "enabled": true,
+      "$note": "The gallery well, like Visual Studio's document area: a tree of splits and groups, each group"
+    },
+    {
+      "id": "workspacePanelsWellActions",
+      "path": "./workspace/panels/panelsWellActions.js",
+      "enabled": true,
+      "$note": "What the gallery well's tabs and the tab groups' tabs do: pick, pin, close, reopen, move to"
+    },
+    {
+      "id": "workspacePanelsWellGrid",
+      "path": "./workspace/panels/panelsWellGrid.js",
+      "enabled": true,
+      "$note": "The gallery in the well: its sections (Loadouts, Decks, Cards, Equipment) as nodes with a head"
+    },
+    {
+      "id": "workspacePanelsZones",
+      "path": "./workspace/panels/panelsZones.js",
+      "enabled": true,
+      "$note": "The three docks (left, right, bottom): what each holds, whether it is open, folded to an edge"
+    },
+    {
       "id": "workspaceBoot",
       "path": "./workspace/workspaceBoot.js",
       "enabled": true,

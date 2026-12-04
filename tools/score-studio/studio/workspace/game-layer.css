@@ -1,5 +1,5 @@
 /* Game and old Studio sheets, in index.html order, in one low layer so the mockup rules win. */
-@layer game;
+@layer game, frameGuard;
 @import url("../../../../styles/base.css") layer(game);
 @import url("../../../../styles/tokens.generated.css") layer(game);
 @import url("../../../../styles/ui.css") layer(game);
@@ -53,3 +53,15 @@
 @import url("../../../../tools/score-studio/contentEditor/tagArt.css") layer(game);
 @import url("../../../../tools/score-studio/desktopDialogs.css") layer(game);
 @import url("../../../../tools/score-studio/projects/projects.css") layer(game);
+
+/* Inside the frame, roll every game and old Studio rule back to the browser's defaults, so the
+   mockup rules land on exactly what the mockup page has. Hosted Studio content and faces keep theirs. */
+@layer frameGuard
+{
+    #frame,
+    #frame :where(*):not(:where([data-studio-hosted], [data-studio-hosted] *, .face, .face *))
+    {
+        all: revert;
+    }
+}
+
