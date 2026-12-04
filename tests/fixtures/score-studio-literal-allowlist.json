@@ -663,6 +663,9 @@
     "tools/score-studio/studio/sectionOrderModel.js": {
       "max": 0
     },
+    "tools/score-studio/studio/sectionPins.js": {
+      "max": 9
+    },
     "tools/score-studio/studio/sectionResizer.js": {
       "max": 3
     },

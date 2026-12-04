@@ -631,6 +631,12 @@
       "$note": "Collapsible sections from sections.json: each remembers whether it is open (RememberSection), and Collapse or Expand sections folds or opens them all. Wire() remembers every section on the page and adds those two buttons."
     },
     {
+      "id": "sectionPins",
+      "path": "./sectionPins.js",
+      "enabled": true,
+      "$note": "The pin on each Properties section head, from sectionPins.json: a pinned section stays open when sections are collapsed. sections.js wires it."
+    },
+    {
       "id": "sectionOrderModel",
       "path": "./sectionOrderModel.js",
       "enabled": true,
