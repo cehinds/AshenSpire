@@ -1448,6 +1448,12 @@
       "$note": "What the Deploy & Lists pane's buttons do: Deploy & Play, Reset, Promote, Save, Save as, Export and the deploy toggle. No listeners of its own."
     },
     {
+      "id": "deployPopover",
+      "path": "./deployPopover.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists pane's floating menu, opened under a button so no row clips it. Listens on the document only while open."
+    },
+    {
       "id": "deployPaneRows",
       "path": "./deployPaneRows.js",
       "enabled": true,
