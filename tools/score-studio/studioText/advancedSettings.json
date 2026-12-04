@@ -78,6 +78,8 @@
   "features": {
     "$note": "The Features list in Advanced settings: its headings, the Properties pane's name, and the reasons shown when a box is fixed.",
     "heading": "Features",
+    "dockWorkspace": "Dock workspace",
+    "dockWorkspaceHint": "The dockable layout. Turn it off for the classic layout; the page reloads.",
     "panes": "Panes",
     "views": "Properties views",
     "window": "Window",

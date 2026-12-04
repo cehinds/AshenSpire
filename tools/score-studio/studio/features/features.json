@@ -30,7 +30,12 @@
     "blockTag": "div",
     "controlTag": "input",
     "checkboxType": "checkbox",
-    "idInfix": "feature-"
+    "idInfix": "feature-",
+    "dockRow": {
+      "id": "dock-workspace",
+      "labelKey": "advancedSettings.features.dockWorkspace",
+      "hintKey": "advancedSettings.features.dockWorkspaceHint"
+    }
   },
   "viewOutcomes": {
     "revealed": "revealed",

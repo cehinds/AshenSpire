@@ -21,6 +21,8 @@ import {
 } from './desktopDialogs.js';
 import { StudioText } from './studioText.js';
 import featureTable from './studio/features/features.json' with { type: 'json' };
+import { DefaultStorage, ReadDockPreference, WriteDockPreference } from './studio/dock/dockWorkspaceFlag.js';
+import dockConfig from './studio/dock/dockWorkspace.json' with { type: 'json' };
 import { IsDockOn } from './studio/dock/dockWorkspace.js';
 import {
     DescribeFeature,
@@ -163,9 +165,29 @@ function featureRow(row, feature, state)
     return line;
 }
 
+// The Dock workspace box: saves the choice and reloads, since the layout is built at boot.
+function dockWorkspaceRow({ storage, reload })
+{
+    const spec = FEATURE_SETTINGS.dockRow;
+    const box = document.createElement(FEATURE_SETTINGS.controlTag);
+    box.type = FEATURE_SETTINGS.checkboxType;
+    box.id = `${FIELD_ID_PREFIX}${spec.id}`;
+    box.checked = ReadDockPreference(storage) ?? dockConfig.enabled;
+    box.addEventListener(EVENT_CHANGE, () =>
+    {
+        if (WriteDockPreference(storage, box.checked))
+        {
+            reload();
+        }
+    });
+    const line = createRow({ labelKey: spec.labelKey, hintKey: spec.hintKey }, [box]);
+    line.title = StudioText(spec.hintKey);
+    return line;
+}
+
 // One box for each feature, in a group of panes and a group of Properties views. Switching one
 // takes effect at once.
-function featureRows(row)
+function featureRows(row, dockDeps)
 {
     const state = {
         known: KnownFeatures(),
@@ -190,6 +212,7 @@ function featureRows(row)
     });
     return [
         heading(FEATURE_SETTINGS.headingKey),
+        dockWorkspaceRow(dockDeps),
         ...groupRows,
     ];
 }
@@ -198,7 +221,12 @@ function featureRows(row)
  * Builds the modal over a bridge adapter (null in the browser); returns open().
  * `toast` shows one short line; tests pass a fake adapter and toast.
  */
-export function CreateAdvancedSettings({ adapter, toast })
+export function CreateAdvancedSettings({
+    adapter,
+    toast,
+    storage = DefaultStorage(),
+    reload = () => location.reload(),
+})
 {
     let info = null;
     const dialog = CreateElement('dialog', `${DialogClass.modal} ${CssClass.panel}`);
@@ -319,7 +347,7 @@ export function CreateAdvancedSettings({ adapter, toast })
         [RowType.action]: actionRow,
     };
     const ROW_LIST_BUILDERS = {
-        [RowType.features]: featureRows,
+        [RowType.features]: row => featureRows(row, { storage, reload }),
     };
 
     function render()
