@@ -1,10 +1,21 @@
 // The Score Studio dock workspace: config inheritance and the layout model.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   ResolveExtends,
   ResolvePane,
 } from '../tools/score-studio/studio/dock/dockConfig.js';
+import { DockLayout } from '../tools/score-studio/studio/dock/dockLayout.js';
+
+const DOCK_DIR = '../tools/score-studio/studio/dock/';
+const readDockJson = (name) => JSON.parse(
+  readFileSync(new URL(`${DOCK_DIR}${name}`, import.meta.url), 'utf8'),
+);
+const REGISTRY = readDockJson('dockPanes.json');
+const LAYOUTS = readDockJson('dockLayouts.json');
+const CENTER_PANES = ['cards', 'items', 'weights', 'art', 'sandbox', 'play', 'content'];
+const SUM_TOLERANCE = 1e-9;
 
 const BASE_ENTRIES = {
   base: {
@@ -45,7 +56,8 @@ test('ResolveExtends returns copies, never the config objects', () =>
 
 test('ResolveExtends throws on an unknown base and on a cycle', () =>
 {
-  assert.throws(() => ResolveExtends({ a: { extends: 'missing' } }, 'a'), /unknown entry "missing"/);
+  const dangling = { a: { extends: 'missing' } };
+  assert.throws(() => ResolveExtends(dangling, 'a'), /unknown entry "missing"/);
   assert.throws(() => ResolveExtends(BASE_ENTRIES, 'nope'), /unknown entry "nope"/);
   const cycle = {
     first: { extends: 'second' },
@@ -78,4 +90,301 @@ test('ResolvePane merges the family chain, then the pane, and adds the id', () =
   });
   assert.equal(ResolvePane(registry, 'plain').id, 'plain');
   assert.throws(() => ResolvePane(registry, 'ghost'), /unknown pane "ghost"/);
+});
+
+const defaultLayout = () => DockLayout.FromConfig(LAYOUTS, 'Default', REGISTRY);
+const groupIdOf = (layout, paneId) => layout.FindGroup(paneId)?.id;
+
+function allPanes(layout)
+{
+  return Object.values(layout.ToJSON().nodes)
+    .filter((node) => node.kind === 'tabs')
+    .flatMap((node) => node.children);
+}
+
+function assertSplitSizesSumToOne(layout)
+{
+  for (const node of Object.values(layout.ToJSON().nodes))
+  {
+    if (node.kind !== 'split')
+    {
+      continue;
+    }
+    const total = node.sizes.reduce((sum, size) => sum + size, 0);
+    assert.ok(Math.abs(total - 1) < SUM_TOLERANCE, `sizes ${node.sizes} sum to ${total}`);
+    assert.equal(node.sizes.length, node.children.length);
+  }
+}
+
+test('Default layout holds every registry pane once, in the zones the design gives', () =>
+{
+  const layout = defaultLayout();
+  const json = layout.ToJSON();
+  assert.deepEqual(allPanes(layout).sort(), Object.keys(REGISTRY.panes).sort());
+  assert.equal(json.zones.center, 'T1');
+  assert.deepEqual(json.nodes.T1.children, CENTER_PANES);
+  assert.deepEqual(json.nodes.T3.children, ['inspector', 'itemInspector']);
+  assert.deepEqual(json.zones.left, ['T2']);
+  assert.deepEqual(json.zones.bottom, []);
+  assert.deepEqual(json.autoHide, { left: false, right: false, bottom: true });
+});
+
+test('Wide gallery turns every auto hide on and Card editing hides Deploy', () =>
+{
+  const wide = DockLayout.FromConfig(LAYOUTS, 'Wide gallery', REGISTRY);
+  assert.deepEqual(wide.ToJSON().autoHide, { left: true, right: true, bottom: true });
+  const editing = DockLayout.FromConfig(LAYOUTS, 'Card editing', REGISTRY);
+  const json = editing.ToJSON();
+  assert.deepEqual(json.zones.left, []);
+  assert.equal(editing.IsHidden('deploy'), true);
+  assert.deepEqual(json.hidden.deploy, { zone: 'left', node: 'T2' });
+  assert.throws(() => DockLayout.FromConfig(LAYOUTS, 'Nope', REGISTRY), /unknown entry/);
+});
+
+test('FromConfig open shows and activates a pane', () =>
+{
+  const config = {
+    layouts: {
+      ...LAYOUTS.layouts,
+      Reopen: { extends: 'Card editing', open: ['deploy', 'art'] },
+    },
+  };
+  const layout = DockLayout.FromConfig(config, 'Reopen', REGISTRY);
+  assert.equal(layout.IsHidden('deploy'), false);
+  assert.equal(layout.FindGroup('deploy').active, 'deploy');
+  assert.equal(layout.FindGroup('art').active, 'art');
+});
+
+test('Move to a zone: a new group at the index, or the zone\'s group without one', () =>
+{
+  const layout = defaultLayout();
+  assert.equal(layout.Move('art', { kind: 'zone', zone: 'bottom', index: 0 }), true);
+  const json = layout.ToJSON();
+  assert.equal(json.zones.bottom.length, 1);
+  assert.deepEqual(json.nodes[json.zones.bottom[0]].children, ['art']);
+  assert.equal(json.nodes.T1.children.includes('art'), false);
+  layout.Move('play', { kind: 'zone', zone: 'right' });
+  assert.equal(groupIdOf(layout, 'play'), 'T3');
+  layout.Move('deploy', { kind: 'zone', zone: 'center' });
+  assert.equal(groupIdOf(layout, 'deploy'), 'T1');
+  assert.deepEqual(layout.ToJSON().zones.left, []);
+  assert.throws(() => layout.Move('art', { kind: 'zone', zone: 'nowhere' }), /side zone/);
+  assert.ok(layout.FindGroup('art'), 'a refused move keeps the pane');
+});
+
+test('Move to a tab group adds the pane as the active tab', () =>
+{
+  const layout = defaultLayout();
+  layout.Move('deploy', { kind: 'tab', node: 'T3' });
+  const group = layout.FindGroup('deploy');
+  assert.equal(group.id, 'T3');
+  assert.equal(group.active, 'deploy');
+  assert.equal(layout.ToJSON().zones.left.length, 0);
+  assert.throws(() => layout.Move('art', { kind: 'tab', node: 'S9' }), /not a tab group/);
+});
+
+test('Move to a split creates a split of the right direction and shares the slot', () =>
+{
+  const layout = defaultLayout();
+  layout.Move('weights', { kind: 'split', node: 'T1', side: 'right' });
+  let json = layout.ToJSON();
+  const rowId = json.zones.center;
+  assert.equal(json.nodes[rowId].kind, 'split');
+  assert.equal(json.nodes[rowId].direction, 'row');
+  assert.deepEqual(json.nodes[rowId].children[0], 'T1');
+  assert.deepEqual(json.nodes[rowId].sizes, [0.5, 0.5]);
+  layout.Move('art', { kind: 'split', node: 'T1', side: 'left' });
+  json = layout.ToJSON();
+  assert.equal(json.zones.center, rowId);
+  assert.equal(json.nodes[rowId].children.length, 3);
+  assert.equal(json.nodes[rowId].children[1], 'T1');
+  assert.deepEqual(json.nodes[rowId].sizes, [0.25, 0.25, 0.5]);
+  layout.Move('play', { kind: 'split', node: 'T1', side: 'bottom' });
+  json = layout.ToJSON();
+  const columnId = json.nodes[rowId].children[1];
+  assert.equal(json.nodes[columnId].direction, 'column');
+  assert.deepEqual(json.nodes[columnId].children[0], 'T1');
+  assertSplitSizesSumToOne(layout);
+  assert.throws(() => layout.Move('art', { kind: 'split', node: 'T1', side: 'up' }), /bad split/);
+});
+
+test('Move to a float keeps the pane in its own group, and moves a lone float', () =>
+{
+  const layout = defaultLayout();
+  layout.Move('art', { kind: 'float', rect: { left: 10, top: 20 } });
+  const json = layout.ToJSON();
+  const floatId = layout.FindGroup('art').id;
+  assert.deepEqual(json.floats[floatId], { left: 10, top: 20, width: 420, height: 320 });
+  assert.equal(layout.ZoneOf(floatId), 'float');
+  assert.equal(layout.Move('art', { kind: 'float', rect: { left: 99 } }), true);
+  assert.equal(layout.ToJSON().floats[floatId].left, 99);
+  assert.equal(layout.FindGroup('art').id, floatId);
+});
+
+test('Moving a pane into its own group, or a lone pane onto its own group, is a no-op', () =>
+{
+  const layout = defaultLayout();
+  const before = layout.ToJSON();
+  assert.equal(layout.Move('cards', { kind: 'tab', node: 'T1' }), false);
+  assert.equal(layout.Move('deploy', { kind: 'split', node: 'T2', side: 'left' }), false);
+  assert.equal(layout.Move('deploy', { kind: 'zone', zone: 'left', index: 0 }), false);
+  assert.equal(layout.Move('deploy', { kind: 'zone', zone: 'left', index: 1 }), false);
+  assert.equal(layout.Move('cards', { kind: 'zone', zone: 'center' }), false);
+  assert.deepEqual(layout.ToJSON(), before);
+});
+
+test('Hide then Show returns the pane to the same group', () =>
+{
+  const layout = defaultLayout();
+  assert.equal(layout.Hide('art'), true);
+  assert.equal(layout.FindGroup('art'), null);
+  assert.deepEqual(layout.ToJSON().hidden.art, { zone: 'center', node: 'T1' });
+  assert.equal(layout.Hide('art'), false);
+  assert.equal(layout.Show('art'), true);
+  assert.equal(groupIdOf(layout, 'art'), 'T1');
+  assert.equal(layout.FindGroup('art').active, 'art');
+  assert.equal(layout.Show('art'), false);
+  assert.deepEqual(layout.ToJSON().hidden, {});
+});
+
+test('Show goes to the pane\'s home zone when its group is gone', () =>
+{
+  const layout = defaultLayout();
+  layout.Hide('deploy');
+  assert.deepEqual(layout.ToJSON().zones.left, []);
+  layout.Show('deploy');
+  const json = layout.ToJSON();
+  assert.equal(json.zones.left.length, 1);
+  assert.notEqual(json.zones.left[0], 'T2');
+  assert.deepEqual(json.nodes[json.zones.left[0]].children, ['deploy']);
+  layout.Hide('inspector');
+  layout.Hide('itemInspector');
+  layout.Show('inspector');
+  assert.equal(layout.ZoneOf(groupIdOf(layout, 'inspector')), 'right');
+});
+
+test('Hide, Move and reload never reuse the id a hidden pane remembers', () =>
+{
+  const layout = defaultLayout();
+  layout.Hide('deploy');
+  const reloaded = DockLayout.FromJSON(layout.ToJSON(), REGISTRY);
+  reloaded.Move('art', { kind: 'zone', zone: 'bottom', index: 0 });
+  assert.notEqual(groupIdOf(reloaded, 'art'), 'T2');
+});
+
+test('Activate, SetAutoHide, Resize and SetZoneSize change their one setting', () =>
+{
+  const layout = defaultLayout();
+  assert.equal(layout.Activate('items'), true);
+  assert.equal(layout.FindGroup('items').active, 'items');
+  assert.equal(layout.Activate('ghost'), false);
+  layout.SetAutoHide('left', true);
+  assert.equal(layout.ToJSON().autoHide.left, true);
+  assert.throws(() => layout.SetAutoHide('center', true), /side zone/);
+  assert.equal(layout.SetZoneSize('left', 10), 160);
+  assert.equal(layout.SetZoneSize('left', 9999), 520);
+  assert.equal(layout.SetZoneSize('right', 500), 500);
+  layout.Move('weights', { kind: 'split', node: 'T1', side: 'right' });
+  const splitId = layout.ToJSON().zones.center;
+  layout.Resize(splitId, [3, 1]);
+  assert.deepEqual(layout.ToJSON().nodes[splitId].sizes, [0.75, 0.25]);
+  assert.throws(() => layout.Resize(splitId, [1]), /bad sizes/);
+  assert.throws(() => layout.Resize('T1', [1]), /not a split/);
+});
+
+test('Normalize collapses one-child splits and removes empty groups', () =>
+{
+  const layout = defaultLayout();
+  layout.Move('weights', { kind: 'split', node: 'T1', side: 'right' });
+  layout.Move('weights', { kind: 'tab', node: 'T1' });
+  let json = layout.ToJSON();
+  assert.equal(json.zones.center, 'T1');
+  assert.equal(Object.values(json.nodes).filter((node) => node.kind === 'split').length, 0);
+  layout.Move('cards', { kind: 'float', rect: {} });
+  layout.Hide('items');
+  const state = layout.ToJSON();
+  state.nodes.S9 = { kind: 'split', direction: 'row', children: ['T2'], sizes: [1] };
+  state.nodes.T9 = { kind: 'tabs', children: [], active: null };
+  state.zones.left = ['S9'];
+  state.zones.bottom = ['T9'];
+  json = DockLayout.FromJSON(state, REGISTRY).ToJSON();
+  assert.deepEqual(json.zones.left, ['T2']);
+  assert.deepEqual(json.zones.bottom, []);
+  assert.equal(json.nodes.S9, undefined);
+  assert.equal(json.nodes.T9, undefined);
+});
+
+test('A tab group keeps its single pane in a zone, and its active tab stays valid', () =>
+{
+  const layout = defaultLayout();
+  ['inspector', 'itemInspector'].forEach((paneId) => layout.Hide(paneId));
+  layout.Show('inspector');
+  assert.equal(layout.FindGroup('inspector').children.length, 1);
+  const state = layout.ToJSON();
+  state.nodes.T1.active = 'gone';
+  const json = DockLayout.FromJSON(state, REGISTRY).ToJSON();
+  assert.equal(json.nodes.T1.active, 'cards');
+});
+
+test('ToJSON and FromJSON round-trip every built-in layout and a busy one', () =>
+{
+  for (const name of Object.keys(LAYOUTS.layouts))
+  {
+    const json = DockLayout.FromConfig(LAYOUTS, name, REGISTRY).ToJSON();
+    assert.deepEqual(DockLayout.FromJSON(json, REGISTRY).ToJSON(), json, name);
+  }
+  const layout = defaultLayout();
+  layout.Move('weights', { kind: 'split', node: 'T1', side: 'right' });
+  layout.Move('art', { kind: 'split', node: 'T1', side: 'bottom' });
+  layout.Move('play', { kind: 'float', rect: { left: 5 } });
+  layout.Hide('sandbox');
+  const json = layout.ToJSON();
+  assert.deepEqual(DockLayout.FromJSON(json, REGISTRY).ToJSON(), json);
+  json.zones.bottom.push('nothing');
+  assert.notDeepEqual(layout.ToJSON(), json, 'ToJSON returns a copy');
+});
+
+test('FromJSON adds a newly registered pane to its home and drops an unknown one', () =>
+{
+  const json = defaultLayout().ToJSON();
+  json.nodes.T1.children.push('ghost');
+  json.nodes.T3.children = json.nodes.T3.children.filter((id) => id !== 'itemInspector');
+  json.hidden.ghost = { zone: 'center', node: 'T1' };
+  const grown = {
+    ...REGISTRY,
+    panes: {
+      ...REGISTRY.panes,
+      terminal: {
+        family: 'tool',
+        titleKey: 'dock.panes.terminal',
+        mount: '#terminal',
+        home: 'bottom',
+      },
+    },
+  };
+  const layout = DockLayout.FromJSON(json, grown);
+  assert.equal(layout.FindGroup('ghost'), null);
+  assert.equal(layout.IsHidden('ghost'), false);
+  assert.equal(layout.ZoneOf(groupIdOf(layout, 'terminal')), 'bottom');
+  assert.equal(groupIdOf(layout, 'itemInspector'), 'T3');
+  assert.deepEqual(allPanes(layout).sort(), Object.keys(grown.panes).sort());
+});
+
+test('Split sizes always sum to 1 across a run of moves', () =>
+{
+  const layout = defaultLayout();
+  const sides = ['left', 'right', 'top', 'bottom'];
+  const panes = ['weights', 'art', 'sandbox', 'play', 'content', 'items'];
+  panes.forEach((paneId, step) =>
+  {
+    const targetNode = layout.FindGroup('cards').id;
+    layout.Move(paneId, { kind: 'split', node: targetNode, side: sides[step % sides.length] });
+    assertSplitSizesSumToOne(layout);
+  });
+  layout.Move('weights', { kind: 'tab', node: layout.FindGroup('cards').id });
+  layout.Hide('art');
+  assertSplitSizesSumToOne(layout);
+  assert.deepEqual(allPanes(layout).sort(), Object.keys(REGISTRY.panes).filter(
+    (paneId) => paneId !== 'art',
+  ).sort());
 });

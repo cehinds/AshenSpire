@@ -62,6 +62,12 @@
       "$note": "Resolves extends chains for the dock's pane families and layouts: ResolveExtends and ResolvePane. No DOM, no listeners."
     },
     {
+      "id": "dockLayout",
+      "path": "./dock/dockLayout.js",
+      "enabled": true,
+      "$note": "The dock workspace's layout model: tab groups, splits, floats, hidden panes, Move, Hide, Show and Normalize, with FromJSON and FromConfig. No DOM, no listeners."
+    },
+    {
       "id": "kitVsMenu",
       "path": "./kit/vsMenu.js",
       "enabled": true,

@@ -246,6 +246,9 @@
     "tools/score-studio/studio/dock/dockConfig.js": {
       "max": 15
     },
+    "tools/score-studio/studio/dock/dockLayout.js": {
+      "max": 21
+    },
     "tools/score-studio/studio/draft.js": {
       "max": 2
     },
