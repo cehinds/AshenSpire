@@ -84,7 +84,7 @@ function windowItem(paneId, host)
     const item = document.createElement(WINDOW_MENU.itemTag);
     item.type = WINDOW_MENU.itemType;
     item.className = [WINDOW_MENU.itemClass, CLASSES.windowItem].join(' ');
-    item.setAttribute('role', WINDOW_MENU.checkedRole);
+    item.setAttribute(WINDOW_MENU.roleAttribute, WINDOW_MENU.checkedRole);
     item.setAttribute(WINDOW_MENU.paneIdAttribute, paneId);
     item.textContent = host.panes.get(paneId).Title;
     item.addEventListener(EVENTS.click, () =>

@@ -455,29 +455,78 @@
     "headingTag": "div",
     "itemType": "button",
     "headingText": "dock.windowPanes",
-    "paneIdAttribute": "data-dock-pane"
+    "paneIdAttribute": "data-dock-pane",
+    "roleAttribute": "role",
+    "textArea": "dock.layouts"
   },
   "layoutBook": {
-    "$note": "Saved layouts: the storage keys, their version stamp and how many a person may keep.",
+    "$note": "Saved layouts: the storage keys, their version stamp and how many a person may keep. statuses are what Save returns, dialogs and notices name the text each flow shows, and dialogParts are the pieces of a dialog's text.",
     "savedKey": "scoreStudio.dock.savedLayouts",
     "currentNameKey": "scoreStudio.dock.layoutName",
     "version": 1,
     "maxSavedLayouts": 12,
     "maxNameLength": 40,
-    "numberedShortcuts": 9
+    "numberedShortcuts": 9,
+    "statuses": {
+      "saved": "saved",
+      "builtin": "builtin",
+      "full": "full",
+      "failed": "failed"
+    },
+    "dialogs": {
+      "save": "save",
+      "rename": "rename",
+      "replace": "replace",
+      "delete": "delete",
+      "resetAll": "resetAll"
+    },
+    "dialogParts": [
+      "heading",
+      "note",
+      "label",
+      "confirmText",
+      "cancelText"
+    ],
+    "notices": {
+      "limit": "limit",
+      "builtinName": "builtinName",
+      "saveFailed": "saveFailed"
+    },
+    "textArea": "dock.layouts",
+    "firstNumber": 1
   },
   "layoutMenu": {
-    "$note": "The Window menu's Layouts list: the host the menu builder makes, the item roles and attributes, and the commands in order.",
+    "$note": "The Window menu's Layouts list: the host the menu builder makes, the item roles and attributes, and each command with the manager method it runs and the menu state flag that enables it.",
     "hostSelector": "[data-dock-layouts]",
     "radioRole": "menuitemradio",
     "layoutAttribute": "data-dock-layout",
     "commandAttribute": "data-dock-layout-command",
     "commands": [
-      "save",
-      "rename",
-      "delete",
-      "reset",
-      "resetAll"
+      {
+        "id": "save",
+        "method": "SaveCurrent",
+        "enabledWhen": null
+      },
+      {
+        "id": "rename",
+        "method": "Rename",
+        "enabledWhen": "canRename"
+      },
+      {
+        "id": "delete",
+        "method": "Delete",
+        "enabledWhen": "canDelete"
+      },
+      {
+        "id": "reset",
+        "method": "Reset",
+        "enabledWhen": "canReset"
+      },
+      {
+        "id": "resetAll",
+        "method": "ResetAll",
+        "enabledWhen": null
+      }
     ]
   },
   "openDialogSelector": "dialog[open], [aria-modal=\"true\"]"

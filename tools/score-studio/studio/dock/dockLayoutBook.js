@@ -6,6 +6,17 @@ import { DockLayout } from './dockLayout.js';
 const BOOK = workspace.layoutBook;
 const FIRST = 0;
 
+/** What Save returns: saved, builtin (a built-in's name), full (the limit), failed (storage). */
+export const SaveStatus = Object.freeze({ ...BOOK.statuses });
+
+function layoutEntry(name, isSaved)
+{
+    return {
+        name,
+        isSaved,
+    };
+}
+
 function isSavedEntry(entry)
 {
     return typeof entry?.name === 'string'
@@ -75,8 +86,8 @@ export class DockLayoutBook
     Names()
     {
         return [
-            ...this.BuiltInNames().map((name) => ({ name, isSaved: false })),
-            ...this.SavedNames().map((name) => ({ name, isSaved: true })),
+            ...this.BuiltInNames().map((name) => layoutEntry(name, false)),
+            ...this.SavedNames().map((name) => layoutEntry(name, true)),
         ];
     }
 
@@ -122,18 +133,18 @@ export class DockLayoutBook
             : null;
     }
 
-    /** Saves under `name`, in place when it exists: saved, builtin, full or failed. */
+    /** Saves under `name`, in place when it exists; returns a SaveStatus. */
     Save(name, layoutJson)
     {
         if (this.IsBuiltIn(name))
         {
-            return 'builtin';
+            return SaveStatus.builtin;
         }
         const saved = this.#readSaved();
         const index = saved.findIndex((entry) => entry.name === name);
         if (index < FIRST && this.IsFull)
         {
-            return 'full';
+            return SaveStatus.full;
         }
         const entry = {
             name,
@@ -148,8 +159,8 @@ export class DockLayoutBook
                     : existing;
             });
         return this.#writeSaved(entries)
-            ? 'saved'
-            : 'failed';
+            ? SaveStatus.saved
+            : SaveStatus.failed;
     }
 
     Delete(name)

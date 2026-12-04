@@ -2,10 +2,14 @@
 // name, rename, delete, reset. Names, storage and the limit live in the book; the dialogs, the
 // live layout and the hook for "applied" are injected, so this runs in plain node.
 import workspace from './dockWorkspace.json' with { type: 'json' };
-import { ArrangementKey } from './dockLayoutBook.js';
+import {
+    ArrangementKey,
+    SaveStatus,
+} from './dockLayoutBook.js';
 
-const TEXT = 'dock.layouts';
-const FIRST_NUMBER = 1;
+const BOOK = workspace.layoutBook;
+const DIALOGS = BOOK.dialogs;
+const NOTICES = BOOK.notices;
 
 export class DockLayoutManager
 {
@@ -48,8 +52,8 @@ export class DockLayoutManager
                 isSaved: entry.isSaved,
                 isCurrent: entry.name === current,
                 isModified: entry.name === current && isModified,
-                number: index < workspace.layoutBook.numberedShortcuts
-                    ? index + FIRST_NUMBER
+                number: index < BOOK.numberedShortcuts
+                    ? index + BOOK.firstNumber
                     : null,
             })),
             canRename: book.IsSaved(current),
@@ -75,7 +79,7 @@ export class DockLayoutManager
     /** Applies the Nth layout of the menu list (1 is the first). */
     ApplyNumber(number)
     {
-        const entry = this.deps.book.Names()[number - FIRST_NUMBER];
+        const entry = this.deps.book.Names()[number - BOOK.firstNumber];
         return entry
             ? this.Apply(entry.name)
             : false;
@@ -87,20 +91,20 @@ export class DockLayoutManager
         const initial = book.IsSaved(this.CurrentName)
             ? this.CurrentName
             : '';
-        const name = await this.#askName('save', initial);
+        const name = await this.#askName(DIALOGS.save, initial);
         if (!name || !(await this.#canTake(name)))
         {
             return false;
         }
         const result = book.Save(name, this.deps.getLayout().ToJSON());
-        if (result === 'full')
+        if (result === SaveStatus.full)
         {
-            this.deps.notify(this.#text('limit', { count: book.MaxSaved }));
+            this.deps.notify(this.#text(NOTICES.limit, { count: book.MaxSaved }));
             return false;
         }
-        if (result === 'failed')
+        if (result === SaveStatus.failed)
         {
-            this.deps.notify(this.#text('saveFailed'));
+            this.deps.notify(this.#text(NOTICES.saveFailed));
             return false;
         }
         this.#markSaved(name);
@@ -114,7 +118,7 @@ export class DockLayoutManager
         {
             return false;
         }
-        const name = await this.#askName('rename', this.CurrentName);
+        const name = await this.#askName(DIALOGS.rename, this.CurrentName);
         const isOther = name && name !== this.CurrentName;
         if (!isOther || !(await this.#canTake(name)))
         {
@@ -122,7 +126,7 @@ export class DockLayoutManager
         }
         if (!book.Rename(this.CurrentName, name))
         {
-            this.deps.notify(this.#text('saveFailed'));
+            this.deps.notify(this.#text(NOTICES.saveFailed));
             return false;
         }
         this.deps.book.SetCurrentName(name);
@@ -138,14 +142,15 @@ export class DockLayoutManager
         {
             return false;
         }
-        const isConfirmed = await this.deps.dialogs.confirm(this.#dialogTexts('delete', { name }));
+        const texts = this.#dialogTexts(DIALOGS.delete, { name });
+        const isConfirmed = await this.deps.dialogs.confirm(texts);
         if (!isConfirmed)
         {
             return false;
         }
         if (!book.Delete(name))
         {
-            this.deps.notify(this.#text('saveFailed'));
+            this.deps.notify(this.#text(NOTICES.saveFailed));
             return false;
         }
         this.baseline = book.BaselineKey(book.CurrentName);
@@ -160,7 +165,8 @@ export class DockLayoutManager
 
     async ResetAll()
     {
-        const isConfirmed = await this.deps.dialogs.confirm(this.#dialogTexts('resetAll', {}));
+        const texts = this.#dialogTexts(DIALOGS.resetAll, {});
+        const isConfirmed = await this.deps.dialogs.confirm(texts);
         return isConfirmed
             ? this.Apply(workspace.defaultLayout)
             : false;
@@ -168,13 +174,13 @@ export class DockLayoutManager
 
     #text(key, tokens = {})
     {
-        return this.deps.text(`${TEXT}.${key}`, tokens);
+        return this.deps.text(`${BOOK.textArea}.${key}`, tokens);
     }
 
     #dialogTexts(key, tokens)
     {
         const texts = {};
-        for (const part of ['heading', 'note', 'label', 'confirmText', 'cancelText'])
+        for (const part of BOOK.dialogParts)
         {
             texts[part] = this.#text(`${key}.${part}`, tokens);
         }
@@ -194,11 +200,11 @@ export class DockLayoutManager
         const book = this.deps.book;
         if (book.IsBuiltIn(name))
         {
-            this.deps.notify(this.#text('builtinName', { name }));
+            this.deps.notify(this.#text(NOTICES.builtinName, { name }));
             return false;
         }
         return book.IsSaved(name)
-            ? this.deps.dialogs.confirm(this.#dialogTexts('replace', { name }))
+            ? this.deps.dialogs.confirm(this.#dialogTexts(DIALOGS.replace, { name }))
             : true;
     }
 
