@@ -29,7 +29,7 @@
   },
   "topbar": {
     "$note": "The Git branch menu, the Run target menu and the status pill.",
-    "branchTip": "Current Git branch",
+    "branchTip": "Current Git branch: {branch}",
     "publishLabel": "⇪ Publish",
     "publishTip": "Publish this branch: open a pull request with your saved changes",
     "branchGlyph": "⎇",
