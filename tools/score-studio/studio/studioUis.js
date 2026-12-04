@@ -129,6 +129,9 @@ import { fitCardFace } from '../../../src/ui/components/card.js';
 import { DomEvent } from './kit/dom.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 import { NotifyGallerySelectionChanged } from './gallerySelection.js';
+import workspaceInspector from './workspace/config/inspector.json' with { type: 'json' };
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
+import { CurrentView, SetCurrentView } from './workspace/inspector/inspectorState.js';
 
 // Features are views of the customization pane here, never panes of their own.
 const NO_PANE_SHOWN = () => false;
@@ -156,6 +159,15 @@ const FieldId = Object.freeze({
     openDecks: 'btn-open-decks',
     itemDecks: 'btn-custom-decks-items',
 });
+
+// A view that is already shown is left alone, so a redraw does not move the focused row.
+function showWorkspaceView(viewId)
+{
+    if (CurrentView() !== viewId)
+    {
+        SetCurrentView(viewId);
+    }
+}
 
 function showTab(tab)
 {
@@ -400,10 +412,23 @@ function initDeckLists()
         onViewStateChange: refreshDeckViewState,
         onOpen: () =>
         {
+            if (IsWorkspaceOn())
+            {
+                showWorkspaceView(DECKS_VIEW);
+                return;
+            }
             StudioUi.cardEditorDockUi?.setView(DECKS_VIEW);
             StudioUi.cardEditorDockUi?.setPanel?.(EDITOR_PANEL);
         },
-        onRowSelect: () => StudioUi.cardEditorDockUi?.showProperties(),
+        onRowSelect: () =>
+        {
+            if (IsWorkspaceOn())
+            {
+                showWorkspaceView(workspaceInspector.views.default);
+                return;
+            }
+            StudioUi.cardEditorDockUi?.showProperties();
+        },
     });
 }
 
