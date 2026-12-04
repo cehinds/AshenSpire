@@ -16,7 +16,7 @@ export function rewardDom() {
   class Element {
     constructor(tag) {
       this.tagName = tag.toUpperCase(); this.children = []; this.attributes = new Map();
-      this.dataset = new Proxy({}, { set: (data, key, value) => { data[key] = String(value); this.attributes.set('data-' + key.replace(/[A-Z]/g, c => '-' + c.toLowerCase()), String(value)); return true; } }); this.style = { setProperty(name, value) { this[name] = value; }, getPropertyValue(name) { return this[name] ?? ''; }, removeProperty() {} }; this.listeners = new Map();
+      this.dataset = new Proxy({}, { set: (data, key, value) => { data[key] = String(value); this.attributes.set('data-' + key.replace(/[A-Z]/g, c => '-' + c.toLowerCase()), String(value)); return true; } }); this.style = { setProperty(name, value) { this[name] = value; }, getPropertyValue(name) { return this[name] ?? ''; }, removeProperty(name) { delete this[name]; } }; this.listeners = new Map();
       this.parentNode = null; this.disabled = false; this.hidden = false; this.textContent = '';
       this.classList = {
         contains: name => this.className.split(/\s+/).includes(name),

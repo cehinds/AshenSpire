@@ -562,3 +562,15 @@ test('the workspace root carries the sizes the stylesheet reads', () =>
     assert.equal(WORKSPACE_CONFIG.dom.cssVariables['--dockws-guide'], '28px');
   });
 });
+
+test('the fake style removes a property it stored', () =>
+{
+  withKitDom((dom) =>
+  {
+    const element = dom.document.createElement('div');
+    element.style.setProperty('--dockws-test', '5px');
+    assert.equal(element.style.getPropertyValue('--dockws-test'), '5px');
+    element.style.removeProperty('--dockws-test');
+    assert.equal(element.style.getPropertyValue('--dockws-test'), '');
+  });
+});
