@@ -176,6 +176,12 @@
       "$note": "Marks the menu element built for an entry the dock workspace replaces. No DOM listeners."
     },
     {
+      "id": "dockSectionPanes",
+      "path": "./dock/dockSectionPanes.js",
+      "enabled": true,
+      "$note": "Ids and registry entries for panes made from torn-off sections. No DOM, no listeners."
+    },
+    {
       "id": "dockLayout",
       "path": "./dock/dockLayout.js",
       "enabled": true,

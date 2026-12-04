@@ -5,6 +5,10 @@ import workspace from './dockWorkspace.json' with { type: 'json' };
 import { ResolveExtends } from './dockConfig.js';
 import { MovePane } from './dockMoves.js';
 import {
+    RegistryWithSections,
+    SectionPaneId,
+} from './dockSectionPanes.js';
+import {
     Clamp,
     IsUsableSizes,
     ONE,
@@ -46,6 +50,7 @@ export class DockLayout
         this.zoneSizes = {};
         this.autoHide = {};
         this.hidden = {};
+        this.sectionPanes = {};
     }
 
     // Adds missing registry panes to their home zone and drops unknown pane ids.
@@ -78,6 +83,36 @@ export class DockLayout
         return LayoutToJSON(this);
     }
 
+    /** Makes a pane for a section torn off `host`, placed at its home zone; returns its id. */
+    AddSectionPane(host, section)
+    {
+        const paneId = SectionPaneId(host, section);
+        this.sectionPanes[paneId] = {
+            host,
+            section,
+        };
+        this.registry = RegistryWithSections(this.registry, this.sectionPanes);
+        PlaceInZone(this, paneId, HomeZone(this, paneId));
+        this.Normalize();
+        return paneId;
+    }
+
+    /** Takes a section pane out of the layout, wherever it is; false when it is not one. */
+    RemoveSectionPane(paneId)
+    {
+        if (!Object.hasOwn(this.sectionPanes, paneId))
+        {
+            return false;
+        }
+        this.FindGroup(paneId)?.Remove(paneId);
+        delete this.hidden[paneId];
+        delete this.sectionPanes[paneId];
+        this.registry = RegistryWithSections(this.registry, this.sectionPanes);
+        delete this.registry.panes[paneId];
+        this.Normalize();
+        return true;
+    }
+
     /** Takes over another layout's state in place, so everything holding this layout follows. */
     Adopt(other)
     {
@@ -89,6 +124,8 @@ export class DockLayout
         this.autoHide = other.autoHide;
         this.hidden = other.hidden;
         this.nextNumber = other.nextNumber;
+        this.sectionPanes = other.sectionPanes;
+        this.registry = other.registry;
     }
 
     FindGroup(paneId)

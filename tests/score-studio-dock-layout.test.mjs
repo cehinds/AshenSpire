@@ -602,3 +602,79 @@ test('Adopt takes over another layout in place', () =>
   layout.Move('cards', { kind: 'float', rect: {} });
   assert.ok(!ids.includes(layout.FindGroup('cards').id), 'new ids never collide');
 });
+
+const SECTION_PANE = 'section:properties:basics';
+
+test('a torn-off section becomes a pane of the section family, placed at its home zone', () =>
+{
+  const layout = defaultLayout();
+  const paneId = layout.AddSectionPane('properties', 'basics');
+  assert.equal(paneId, SECTION_PANE);
+  assert.deepEqual(layout.sectionPanes[paneId], { host: 'properties', section: 'basics' });
+  assert.equal(layout.ZoneOf(groupIdOf(layout, paneId)), 'right', 'the family home is the right');
+  assert.equal(layout.registry.panes[paneId].family, 'section');
+  assert.equal(REGISTRY.panes[paneId], undefined, 'the shared registry is not changed');
+  assert.equal(ResolvePane(layout.registry, paneId).ownHeader, true);
+  assert.equal(ResolvePane(layout.registry, paneId).closable, true);
+});
+
+test('section panes are saved in the layout and come back with it', () =>
+{
+  const layout = defaultLayout();
+  layout.AddSectionPane('properties', 'basics');
+  layout.Move(SECTION_PANE, { kind: 'float', rect: { left: 10, top: 20 } });
+  const json = layout.ToJSON();
+  const saved = { host: 'properties', section: 'basics' };
+  assert.deepEqual(json.sectionPanes, { [SECTION_PANE]: saved });
+  const reloaded = DockLayout.FromJSON(json, REGISTRY);
+  assert.deepEqual(reloaded.ToJSON(), json);
+  assert.equal(reloaded.ZoneOf(groupIdOf(reloaded, SECTION_PANE)), 'float');
+  assert.equal(reloaded.registry.panes[SECTION_PANE].section, 'basics');
+});
+
+test('a saved section pane with a missing host or a bad shape is dropped', () =>
+{
+  const json = defaultLayout().ToJSON();
+  json.nodes.T3.children.push('section:ghost:one', 'section:properties:');
+  json.sectionPanes = {
+    'section:ghost:one': { host: 'ghost', section: 'one' },
+    'section:properties:': { host: 'properties', section: '' },
+    'section:junk': 'text',
+  };
+  const layout = DockLayout.FromJSON(json, REGISTRY);
+  assert.deepEqual(layout.sectionPanes, {});
+  assert.equal(layout.FindGroup('section:ghost:one'), null);
+  assert.deepEqual(allPanes(layout).sort(), Object.keys(REGISTRY.panes).sort());
+});
+
+test('putting a section back removes its pane everywhere', () =>
+{
+  const layout = defaultLayout();
+  layout.AddSectionPane('properties', 'basics');
+  layout.Hide(SECTION_PANE);
+  assert.equal(layout.IsHidden(SECTION_PANE), true);
+  assert.equal(layout.RemoveSectionPane(SECTION_PANE), true);
+  assert.equal(layout.IsHidden(SECTION_PANE), false);
+  assert.deepEqual(layout.sectionPanes, {});
+  assert.equal(layout.registry.panes[SECTION_PANE], undefined);
+  assert.equal(layout.RemoveSectionPane(SECTION_PANE), false);
+  layout.AddSectionPane('properties', 'basics');
+  layout.Move(SECTION_PANE, { kind: 'float', rect: {} });
+  layout.RemoveSectionPane(SECTION_PANE);
+  assert.deepEqual(Object.keys(layout.floats), [], 'its window goes with it');
+  assert.deepEqual(allPanes(layout).sort(), Object.keys(REGISTRY.panes).sort());
+});
+
+test('Adopt carries the section panes, and a built-in has none', () =>
+{
+  const layout = defaultLayout();
+  const other = defaultLayout();
+  other.AddSectionPane('properties', 'basics');
+  layout.Adopt(other);
+  assert.ok(layout.sectionPanes[SECTION_PANE]);
+  assert.ok(layout.registry.panes[SECTION_PANE]);
+  for (const name of Object.keys(LAYOUTS.layouts))
+  {
+    assert.deepEqual(DockLayout.FromConfig(LAYOUTS, name, REGISTRY).sectionPanes, {});
+  }
+});

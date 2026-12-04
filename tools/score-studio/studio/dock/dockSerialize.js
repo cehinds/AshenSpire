@@ -12,6 +12,10 @@ import {
 } from './dockNodes.js';
 import { NormalizeLayout } from './dockNormalize.js';
 import {
+    IsValidSectionPane,
+    RegistryWithSections,
+} from './dockSectionPanes.js';
+import {
     FindGroup,
     HomeZone,
     IsKnownPane,
@@ -28,6 +32,24 @@ function objectOrEmpty(value)
     return IsPlainObject(value)
         ? value
         : {};
+}
+
+// Section panes are saved with the layout; each one joins the registry for this layout only.
+function loadSectionPanes(layout, state)
+{
+    const saved = {};
+    for (const [paneId, entry] of Object.entries(objectOrEmpty(state.sectionPanes)))
+    {
+        if (IsValidSectionPane(layout.registry, entry))
+        {
+            saved[paneId] = {
+                host: entry.host,
+                section: entry.section,
+            };
+        }
+    }
+    layout.sectionPanes = saved;
+    layout.registry = RegistryWithSections(layout.registry, saved);
 }
 
 function loadNodes(layout, state)
@@ -157,6 +179,7 @@ function placeMissingPanes(layout)
 export function LoadLayout(layout, json)
 {
     const state = structuredClone(IsPlainObject(json) ? json : {});
+    loadSectionPanes(layout, state);
     loadNodes(layout, state);
     loadZones(layout, state);
     loadSettings(layout, state);
@@ -184,6 +207,7 @@ export function LayoutToJSON(layout)
             zoneSizes: layout.zoneSizes,
             autoHide: layout.autoHide,
             hidden: layout.hidden,
+            sectionPanes: layout.sectionPanes,
         },
     );
 }

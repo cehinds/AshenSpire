@@ -309,6 +309,9 @@
     "tools/score-studio/studio/dock/dockRenderer.js": {
       "max": 0
     },
+    "tools/score-studio/studio/dock/dockSectionPanes.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/dock/dockSerialize.js": {
       "max": 1
     },

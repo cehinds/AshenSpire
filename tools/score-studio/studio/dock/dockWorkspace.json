@@ -195,7 +195,8 @@
       "floatTitle": ".dockws-float-title",
       "floatWindow": ".dockws-float",
       "paneOwner": "[data-pane]",
-      "nodeOwner": "[data-node]"
+      "nodeOwner": "[data-node]",
+      "interactive": "button, input, select, textarea, a, [contenteditable]"
     },
     "floatCloseTip": "dock.floatClose",
     "cssVariables": {
@@ -529,5 +530,11 @@
       }
     ]
   },
-  "openDialogSelector": "dialog[open], [aria-modal=\"true\"]"
+  "openDialogSelector": "dialog[open], [aria-modal=\"true\"]",
+  "sectionPanes": {
+    "$note": "A section torn off into a pane of its own: the family it uses and how its pane id is made from its host pane and section key.",
+    "family": "section",
+    "idPrefix": "section:",
+    "idSeparator": ":"
+  }
 }
