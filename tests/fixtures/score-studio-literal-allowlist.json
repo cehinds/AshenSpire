@@ -483,6 +483,9 @@
     "tools/score-studio/studio/menuBuilder.js": {
       "max": 9
     },
+    "tools/score-studio/studio/menuHideWhenDock.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/menus.js": {
       "max": 19
     },

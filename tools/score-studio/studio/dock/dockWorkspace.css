@@ -388,3 +388,6 @@ body.dock-workspace-on .dockws-edge-tab.is-active {
   width: 1.2em;
 }
 .dockws-window-item.is-checked::before { content: '¹3'; }
+
+/* The Window menu's old Tabs group: Panes replaces it while the dock is on. */
+body.dock-workspace-on [data-hide-when-dock] { display: none !important; }

@@ -1,6 +1,7 @@
 // Fills the Studio menu bar from menuCommands.json: commands, moved page buttons, headings, links.
 // Each command names an action here; the action reads its ids from its own table entry.
 import menuTable from './menuCommands.json' with { type: 'json' };
+import { MarkHideWhenDock } from './menuHideWhenDock.js';
 import { ExportGameContent } from './gameContentExport.js';
 import { state, StudioUi } from './studioState.js';
 import { RefreshDirtyStatus } from './history.js';
@@ -380,6 +381,7 @@ function fillPanel(panel, entries)
     for (const entry of entries.filter(isInPageEntry))
     {
         EntryBuilders[entry.kind](panel, entry);
+        MarkHideWhenDock(panel, entry, menuTable.hideWhenDockAttribute);
     }
 }
 

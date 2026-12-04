@@ -170,6 +170,12 @@
       "$note": "The dock menu on pane titles, double click to float, and the Window menu's Panes list. Listeners on the workspace and its own items."
     },
     {
+      "id": "menuHideWhenDock",
+      "path": "./menuHideWhenDock.js",
+      "enabled": true,
+      "$note": "Marks the menu element built for an entry the dock workspace replaces. No DOM listeners."
+    },
+    {
       "id": "dockLayout",
       "path": "./dock/dockLayout.js",
       "enabled": true,
