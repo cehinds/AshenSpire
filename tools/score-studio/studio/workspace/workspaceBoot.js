@@ -1,10 +1,13 @@
 // The workspace page's boot: knows whether the page is the workspace and marks its frame ready.
 // Panels, the top bar and the other areas start here as the build waves land.
 import workspace from './config/workspace.json' with { type: 'json' };
+import { InstallRowB } from './gallery/rowB.js';
 import { ApplyComponents } from './kit/components.js';
 import { InstallPanelsInteraction } from './panels/panelsInteraction.js';
 import { InitPanels, RedrawPanels } from './panels/panelsRender.js';
 import { InstallPanelsSections } from './panels/panelsSections.js';
+import { InstallStatusBar } from './status/statusBar.js';
+import { InstallViewScale } from './status/viewScale.js';
 
 function frameElement()
 {
@@ -33,6 +36,9 @@ export function InitWorkspace()
     InstallPanelsSections();
     InstallPanelsInteraction();
     RedrawPanels();
+    InstallRowB();
+    InstallStatusBar();
+    InstallViewScale();
     return true;
 }
 
