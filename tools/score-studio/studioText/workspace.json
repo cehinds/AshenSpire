@@ -1,0 +1,6 @@
+{
+  "$note": "Words the workspace page shows. Area first, then the part; panels, menus and the status bar add theirs as they land.",
+  "frame": {
+    "label": "Score Studio workspace"
+  }
+}

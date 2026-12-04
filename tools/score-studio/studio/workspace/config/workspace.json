@@ -1,0 +1,12 @@
+{
+  "$note": "The workspace page's boot: which element makes a page the workspace, and what it is marked with once Studio has loaded.",
+  "frameId": "frame",
+  "$note_frameId": "The mockup frame's id. A page that has this element is the workspace page.",
+  "legacyId": "studio-legacy",
+  "$note_legacyId": "The hidden container that keeps the old tabs, sections and dialogs Studio modules find by id.",
+  "readyAttribute": "data-workspace-ready",
+  "$note_readyAttribute": "Set on the frame once content is loaded, so tests and tools know the workspace is up.",
+  "readyValue": "true",
+  "storageKey": "scoreStudio.workspace.layout",
+  "$note_storageKey": "Where layout and UI preferences are kept; nothing else of the workspace is stored."
+}
