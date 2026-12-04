@@ -14,6 +14,7 @@ const DOM = workspace.dom;
 const { classes: CLASSES, attributes: ATTRIBUTES, tags: TAGS, events: EVENTS } = DOM;
 const HANDLE_NAMES = Object.keys(workspace.float.handles);
 const PIXELS = workspace.sizeUnit;
+const NONE = 0;
 
 function setRect(element, rect)
 {
@@ -37,18 +38,23 @@ export class FloatLayer
         this.Element = CreateElement(TAGS.block, CLASSES.floatLayer);
     }
 
-    /** The saved rect of a float as it is drawn: clamped to the workspace. */
+    /** The saved rect as it is drawn: clamped to the workspace, or as saved when it has no size. */
     RectOf(id)
     {
-        return ClampFloatRect(this.layout.floats[id], this.#bounds());
+        const saved = this.layout.floats[id];
+        const bounds = this.#bounds();
+        const hasSize = bounds.width > NONE && bounds.height > NONE;
+        return hasSize
+            ? ClampFloatRect(saved, bounds)
+            : { ...saved };
     }
 
-    /** Writes every window's on-screen rect back into the layout. */
-    ClampAll()
+    /** Draws every window again at its clamped rect; nothing is written back to the layout. */
+    Redraw()
     {
-        for (const id of Object.keys(this.layout.floats))
+        for (const id of this.records.keys())
         {
-            this.layout.floats[id] = this.RectOf(id);
+            this.Apply(id);
         }
     }
 

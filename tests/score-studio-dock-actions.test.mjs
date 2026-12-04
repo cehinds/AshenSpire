@@ -235,7 +235,7 @@ const SMALL_BOX = {
   height: 400,
 };
 
-test('floats are clamped again when the window resizes, and the listener ends with the dock', () =>
+test('a smaller window draws floats on screen but keeps the saved wide positions', () =>
 {
   withKitDom((dom) =>
   {
@@ -253,15 +253,47 @@ test('floats are clamped again when the window resizes, and the listener ends wi
       },
     });
     const floatId = started.layout.FindGroup('items').id;
-    assert.equal(started.layout.floats[floatId].left, 900);
+    const drawnLeft = () => started.renderer.Root.querySelector('.dockws-float').style.left;
     started.renderer.Root.box = SMALL_BOX;
     dom.window.dispatchEvent(new dom.Event('resize'));
-    const rect = started.layout.floats[floatId];
-    assert.ok(rect.left <= SMALL_BOX.width - 80, `left ${rect.left} stays on screen`);
-    assert.ok(rect.top <= SMALL_BOX.height - 24, `top ${rect.top} stays on screen`);
-    assert.ok(rect.width <= SMALL_BOX.width);
+    const shown = started.renderer.FloatRect(floatId);
+    assert.ok(shown.left <= SMALL_BOX.width - 80, `drawn left ${shown.left} stays on screen`);
+    assert.equal(drawnLeft(), `${shown.left}px`, 'the window was redrawn');
+    assert.equal(started.layout.floats[floatId].left, 900, 'the saved rect is kept');
+    started.renderer.Root.box = ROOT_BOX;
+    dom.window.dispatchEvent(new dom.Event('resize'));
+    assert.equal(drawnLeft(), '900px', 'and comes back when the window grows');
     media.setNarrow(true);
     assert.equal((dom.window.listeners.get('resize') ?? []).length, 0);
+  });
+});
+
+test('a workspace with no size draws floats where they were saved', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage());
+    started.renderer.Root.box = ROOT_BOX;
+    started.actions.MovePane('items', {
+      kind: 'float',
+      rect: {
+        left: 700,
+        top: 500,
+        width: 400,
+        height: 300,
+      },
+    });
+    const floatId = started.layout.FindGroup('items').id;
+    started.renderer.Root.box = {
+      left: 0,
+      top: 0,
+      width: 0,
+      height: 0,
+    };
+    dom.window.dispatchEvent(new dom.Event('resize'));
+    assert.deepEqual(started.renderer.FloatRect(floatId), started.layout.floats[floatId]);
+    assert.equal(started.layout.floats[floatId].left, 700);
   });
 });
 

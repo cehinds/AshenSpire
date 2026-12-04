@@ -188,7 +188,7 @@ class DockWorkspace
         this.actions = parts.actions;
         this.renderer = parts.renderer;
         this.windowList = parts.windowList;
-        this.unbinders = [...parts.unbinders, this.#clampFloatsOnResize()];
+        this.unbinders = [...parts.unbinders, this.#redrawFloatsOnResize()];
         this.tabs = new StudioTabSync({
             layout: this.layout,
             actions: this.actions,
@@ -223,14 +223,10 @@ class DockWorkspace
         });
     }
 
-    // Floats saved on a bigger screen come back on screen when the window shrinks.
-    #clampFloatsOnResize()
+    // Floats are drawn on screen when the window shrinks; their saved rect is left alone.
+    #redrawFloatsOnResize()
     {
-        const onResize = () =>
-        {
-            this.renderer.floatLayer.ClampAll();
-            this.#refresh();
-        };
+        const onResize = () => this.renderer.floatLayer.Redraw();
         window.addEventListener(DOM.events.resize, onResize);
         return () => window.removeEventListener(DOM.events.resize, onResize);
     }
