@@ -296,6 +296,20 @@ export function DecorateTile(tile, {
     );
 }
 
+/** Syncs every grid under `root` that holds a tile of `kind`; the same kind may sit in several. */
+export function SyncAllTileChecks(root, kind)
+{
+    const grids = new Set();
+    for (const tile of root.querySelectorAll(attributes.kindSelector))
+    {
+        if (tile.dataset[attributes.kind] === kind && tile.parentElement)
+        {
+            grids.add(tile.parentElement);
+        }
+    }
+    grids.forEach(grid => SyncTileChecks(grid, kind));
+}
+
 /** Marks every decorated tile in `grid` checked or not, and the grid as selecting or not. */
 export function SyncTileChecks(grid, kind)
 {

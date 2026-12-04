@@ -9,6 +9,7 @@ import {
   RunTileAction,
   SetTileActionHandler,
   SetTileSelectionProvider,
+  SyncAllTileChecks,
   SyncTileChecks,
   TileMenuActionNames,
   TileMenuItems,
@@ -116,4 +117,32 @@ test('a marked pane row is a draggable drop target with no checkbox or menu butt
     assert.equal(row.draggable, true);
     assert.equal(row.querySelector(`.${config.classes.check}`), null);
     assert.equal(row.querySelector(`.${config.classes.more}`), null);
+  }));
+
+test('SyncAllTileChecks refreshes every grid that holds the kind, not just the first', () =>
+  withKitDom(() =>
+  {
+    const chosen = new Set([TILE_ID]);
+    SetTileSelectionProvider('item', {
+      isSelected: (id) => chosen.has(id),
+      setSelected: () => {},
+      count: () => chosen.size,
+      selectedIds: () => [...chosen],
+    });
+    const root = document.createElement('div');
+    const grids = [document.createElement('div'), document.createElement('div')];
+    const boxes = grids.map((grid) =>
+    {
+      const tile = document.createElement('div');
+      grid.append(tile);
+      root.append(grid);
+      DecorateTile(tile, { kind: 'item', id: TILE_ID, name: 'Sword' });
+      return tile.querySelector(`.${config.classes.check}`);
+    });
+    SyncAllTileChecks(root, 'item');
+    assert.deepEqual(boxes.map((box) => box.checked), [true, true]);
+    assert.deepEqual(
+      grids.map((grid) => grid.classList.contains(config.classes.selecting)),
+      [true, true],
+    );
   }));
