@@ -1,5 +1,5 @@
-// The Deploy & Lists pane's content: Local Deploy, Decks and Loadouts tabs with a filter, the
-// list rows, and the sticky footer (merge strategy, Reset, Promote…, Deploy & Play).
+// The Deploy & Lists pane's content, from the workspace mockup: the deploy split button, search
+// and Filter, one dense row per deck or loadout, and the summary under the list.
 import paneConfig from './deployPane.json' with { type: 'json' };
 import manifestConfig from './deployManifest.json' with { type: 'json' };
 import tileConfig from './kit/tileActions.json' with { type: 'json' };
@@ -21,6 +21,7 @@ import {
 } from './deployStatus.js';
 import {
     DeployText,
+    DeployPluralText,
     Words,
 } from './deployText.js';
 import {
@@ -32,7 +33,13 @@ import {
     SaveListAs,
     ToggleDeploy,
 } from './deployPaneActions.js';
-import { RenderListCard } from './deployPaneRows.js';
+import { RenderListRow } from './deployPaneRows.js';
+import { DeployHead } from './deployPaneHead.js';
+import { DeployFilter } from './deployPaneFilter.js';
+import {
+    OnRunTargetChanged,
+    RunTargetLabel,
+} from './deployRunTarget.js';
 import {
     FindDeployList,
     ListDeployLists,
@@ -41,28 +48,19 @@ import {
     RenameDeployList,
     TargetPath,
 } from './deployListsSource.js';
-import { ReadStoredJson, WriteStoredJson } from './studioEnv.js';
 import { Render } from '../dialogKit.js';
 
 const {
     attributes: Attribute,
     classes: Classes,
     events: Events,
-    roles: Roles,
-    storageKeys: StorageKey,
     tags: Tags,
     types: Types,
-    values: Values,
 } = paneConfig;
 const PaneWords = Words.pane;
 const FooterWords = PaneWords.footer;
 const StrategyKey = manifestConfig.stateKeys.mergeStrategy;
-
-function tabById(id)
-{
-    return paneConfig.tabs.find(tab => tab.id === id)
-        || paneConfig.tabs.find(tab => tab.id === paneConfig.defaultTab);
-}
+const NOT_FOUND = -1;
 
 function rowKey(list)
 {
@@ -74,27 +72,33 @@ function rowKey(list)
 
 function matchesSearch(list, search)
 {
-    return !search || list.name.toLowerCase().includes(search.toLowerCase());
+    return !search || list.name.toLowerCase().includes(search.trim().toLowerCase());
 }
 
 export class DeployPane
 {
     constructor()
     {
-        this.tabId = tabById(ReadStoredJson(StorageKey.tab, null)).id;
         this.search = '';
         this.openKeys = new Set();
         this.renamingKey = null;
         this.routeTable = null;
         this.handlers = this.#buildHandlers();
+        this.filter = new DeployFilter(() => this.Refresh());
+        this.head = new DeployHead({
+            onDeploy: DeployAndPlay,
+            onReset: ResetDeploy,
+            onPromote: () => PromoteDeployedLists(this.routeTable),
+            onStrategy: strategy => UpdateDeploy(deploy => SetMergeStrategy(deploy, strategy)),
+        });
         this.#build();
         OnDeployManifestChanged(() => this.Refresh());
-        OnDeployStatusChanged(() => this.#syncFooter());
+        OnDeployStatusChanged(() => this.#syncSummary());
         OnLoadoutListsChanged(() => this.Refresh());
+        OnRunTargetChanged(() => this.#syncSummary());
         LoadDeployConfig().then((table) =>
         {
             this.routeTable = table;
-            this.#syncFooter();
             this.Refresh();
         });
     }
@@ -111,33 +115,26 @@ export class DeployPane
         this.listElement.replaceChildren(...(rows.length
             ? rows
             : [this.#renderEmpty()]));
-        this.#syncFooter();
+        this.#syncSummary();
     }
 
-    /** Shows the list's tab, unfolds its row and scrolls it into view (a tile's Edit). */
+    /** Shows every list, unfolds the row and scrolls it into view (a tile's Edit). */
     RevealRow(kind, id)
     {
-        const tab = paneConfig.tabs.find(entry => entry.kind === kind);
-        if (!tab)
-        {
-            return;
-        }
-        this.tabId = tab.id;
-        WriteStoredJson(StorageKey.tab, tab.id);
         this.search = '';
         this.searchInput.value = '';
+        this.filter.ShowAll();
         this.openKeys.add(rowKey({
             kind,
             id,
         }));
-        this.#markActiveTab();
         this.Refresh();
         const rowOfList = [...this.listElement.children]
             .find(row => row.dataset[tileConfig.attributes.id] === id);
         rowOfList?.scrollIntoView({ block: paneConfig.scrollBlock });
     }
 
-    /** Focuses the filter, for Configure Deploy Lists…. */
+    /** Focuses the search, for Configure Deploy Lists…. */
     FocusFirstControl()
     {
         this.searchInput.focus();
@@ -145,11 +142,10 @@ export class DeployPane
 
     #build()
     {
-        this.tabButtons = paneConfig.tabs.map(tab => this.#renderTab(tab));
         this.searchInput = Render({
-            tag: Tags.search,
+            tag: Tags.input,
             type: Types.search,
-            className: Classes.search,
+            className: Classes.control,
             placeholder: DeployText(PaneWords.searchPlaceholder),
         });
         this.searchInput.setAttribute(Attribute.ariaLabel, DeployText(PaneWords.searchLabel));
@@ -159,85 +155,61 @@ export class DeployPane
             this.Refresh();
         });
         this.listElement = Render({
-            tag: Tags.list,
+            tag: Tags.block,
             className: Classes.list,
+        });
+        this.summaryElement = Render({
+            tag: Tags.block,
+            className: Classes.summary,
         });
         this.root = Render(
             {
-                tag: Tags.root,
+                tag: Tags.block,
                 className: Classes.root,
             },
             [
-                this.#renderTabsBar(),
+                this.head.Element,
+                Render(
+                    {
+                        tag: Tags.block,
+                        className: Classes.tools,
+                    },
+                    [
+                        this.searchInput,
+                        this.filter.Element,
+                    ],
+                ),
                 this.listElement,
-                this.#renderFooter(),
+                Render(
+                    {
+                        tag: Tags.block,
+                        className: Classes.footer,
+                    },
+                    [this.summaryElement],
+                ),
             ],
         );
-        this.#markActiveTab();
-    }
-
-    #renderTabsBar()
-    {
-        const tabs = Render(
-            {
-                tag: Tags.tabs,
-                className: Classes.tabs,
-            },
-            this.tabButtons,
-        );
-        tabs.setAttribute(Attribute.role, Roles.tablist);
-        tabs.setAttribute(Attribute.ariaLabel, DeployText(PaneWords.tabsLabel));
-        return Render(
-            {
-                tag: Tags.block,
-                className: Classes.tabsBar,
-            },
-            [
-                tabs,
-                this.searchInput,
-            ],
-        );
-    }
-
-    #renderTab(tab)
-    {
-        const button = Render({
-            tag: Tags.tab,
-            type: Types.button,
-            className: Classes.tab,
-            textContent: DeployText(PaneWords.tabs[tab.id]),
-        });
-        button.setAttribute(Attribute.role, Roles.tab);
-        button.addEventListener(Events.click, () =>
-        {
-            this.tabId = tab.id;
-            WriteStoredJson(StorageKey.tab, tab.id);
-            this.#markActiveTab();
-            this.Refresh();
-        });
-        return button;
-    }
-
-    #markActiveTab()
-    {
-        paneConfig.tabs.forEach((tab, index) =>
-        {
-            const isActive = tab.id === this.tabId;
-            this.tabButtons[index].classList.toggle(Classes.tabActive, isActive);
-            this.tabButtons[index].setAttribute(Attribute.ariaSelected, String(isActive));
-        });
     }
 
     #renderEmpty()
     {
-        const hasSearch = Boolean(this.search);
         return Render({
-            tag: Tags.empty,
+            tag: Tags.paragraph,
             className: Classes.empty,
-            textContent: DeployText(hasSearch
-                ? PaneWords.empty.filtered
-                : PaneWords.empty[this.tabId]),
+            textContent: DeployText(this.#emptyWords()),
         });
+    }
+
+    #emptyWords()
+    {
+        const emptyWords = PaneWords.empty;
+        if (this.filter.OnlyDeployed && !CurrentDeploy().lists.length)
+        {
+            return emptyWords.onlyDeployed;
+        }
+        return this.#allLists().length
+            ? emptyWords.filtered
+            : emptyWords.none;
     }
 
     #modeOptions()
@@ -248,50 +220,60 @@ export class DeployPane
             label: PaneWords.modes[mode]
                 ? DeployText(PaneWords.modes[mode])
                 : mode,
+            tip: PaneWords.modeTips[mode]
+                ? DeployText(PaneWords.modeTips[mode])
+                : '',
         }));
     }
 
-    #lists()
+    // Deployed lists first, in deploy order (last wins), then the rest by kind.
+    #allLists()
     {
-        const kind = tabById(this.tabId).kind;
-        const deploy = CurrentDeploy();
-        if (kind)
-        {
-            return ListDeployLists(kind).map(list => ({
-                list,
-                deployMode: list.deployMode,
-            }));
-        }
-        return deploy.lists
-            .map(entry => ({
-                list: FindDeployList(entry.kind, entry.id),
-                deployMode: entry.deployMode,
-            }))
-            .filter(row => row.list);
+        const deployed = CurrentDeploy().lists
+            .map(entry => FindDeployList(entry.kind, entry.id))
+            .filter(Boolean);
+        const deployedIds = new Set(deployed.map(list => list.id));
+        const others = paneConfig.kindOrder
+            .flatMap(kind => ListDeployLists(kind))
+            .filter(list => !deployedIds.has(list.id));
+        return [
+            ...deployed,
+            ...others,
+        ];
     }
 
     #rows()
     {
         const deploy = CurrentDeploy();
-        const isDeployTab = !tabById(this.tabId).kind;
         const modes = this.#modeOptions();
-        return this.#lists()
-            .filter(row => matchesSearch(row.list, this.search))
-            .map(row => RenderListCard(
-                row.list,
-                {
-                    isOpen: this.openKeys.has(rowKey(row.list)),
-                    isRenaming: this.renamingKey === rowKey(row.list),
-                    showMode: isDeployTab,
-                    reorderable: isDeployTab,
-                    acceptsDrops: !isDeployTab,
-                    isDeployed: IsDeployed(deploy, row.list.id),
-                    deployMode: row.deployMode,
-                    modes,
-                    targetPath: TargetPath(row.list.kind, this.routeTable),
-                },
-                this.handlers,
-            ));
+        const deployedIds = deploy.lists.map(entry => entry.id);
+        const modeById = new Map(deploy.lists.map(entry => [
+            entry.id,
+            entry.deployMode,
+        ]));
+        return this.#allLists()
+            .filter(list => matchesSearch(list, this.search))
+            .filter(list => this.filter.Allows(list, IsDeployed(deploy, list.id)))
+            .map((list) =>
+            {
+                const deployedIndex = deployedIds.indexOf(list.id);
+                return RenderListRow(
+                    list,
+                    {
+                        isOpen: this.openKeys.has(rowKey(list)),
+                        isRenaming: this.renamingKey === rowKey(list),
+                        isDeployed: deployedIndex !== NOT_FOUND,
+                        deployMode: modeById.get(list.id) ?? list.deployMode,
+                        canMoveUp: deployedIndex > 0,
+                        canMoveDown: deployedIndex !== NOT_FOUND
+                            && deployedIndex < deployedIds.length - 1,
+                        modes,
+                        search: this.search,
+                        targetPath: TargetPath(list.kind, this.routeTable),
+                    },
+                    this.handlers,
+                );
+            });
     }
 
     #buildHandlers()
@@ -307,7 +289,7 @@ export class DeployPane
             onExport: list => ExportList(list),
             onToggleDeploy: list => ToggleDeploy(list),
             onMode: (list, mode) => UpdateDeploy(deploy => SetDeployMode(deploy, list.id, mode)),
-            onReorder: (fromId, toId) => this.#reorder(fromId, toId),
+            onMove: (list, step) => this.#move(list, step),
         };
     }
 
@@ -361,108 +343,35 @@ export class DeployPane
         this.Refresh();
     }
 
-    #reorder(fromId, toId)
+    #move(list, step)
     {
         const ids = CurrentDeploy().lists.map(entry => entry.id);
-        UpdateDeploy(deploy => MoveDeployed(deploy, ids.indexOf(fromId), ids.indexOf(toId)));
+        const from = ids.indexOf(list.id);
+        UpdateDeploy(deploy => MoveDeployed(deploy, from, from + step));
     }
 
-    #renderFooter()
+    #syncSummary()
     {
-        this.mergeSelect = Render({
-            tag: Tags.select,
-            className: Classes.mode,
-            title: DeployText(FooterWords.mergeTip),
-        });
-        this.mergeSelect.addEventListener(
-            Events.change,
-            () => UpdateDeploy(deploy => SetMergeStrategy(deploy, this.mergeSelect.value)),
-        );
-        this.resetButton = this.#footerButton(FooterWords.reset, Classes.button, ResetDeploy);
-        this.promoteButton = this.#footerButton(
-            FooterWords.promote,
-            Classes.button,
-            () => PromoteDeployedLists(this.routeTable),
-        );
-        this.deployButton = this.#footerButton(
-            FooterWords.deployPlay,
-            Classes.primary,
-            DeployAndPlay,
-        );
-        const label = Render(
-            {
-                tag: Tags.label,
-                className: Classes.sub,
-            },
-            [
-                Render({
-                    tag: Tags.name,
-                    textContent: DeployText(FooterWords.mergeLabel),
-                }),
-                this.mergeSelect,
-            ],
-        );
-        return Render(
-            {
-                tag: Tags.footer,
-                className: Classes.footer,
-            },
-            [
-                label,
-                Render(
-                    {
-                        tag: Tags.block,
-                        className: Classes.footerRight,
-                    },
-                    [
-                        this.resetButton,
-                        this.promoteButton,
-                        this.deployButton,
-                    ],
-                ),
-            ],
-        );
-    }
-
-    #footerButton(words, className, run)
-    {
-        const button = Render({
-            tag: Tags.action,
-            type: Types.button,
-            className,
-            textContent: DeployText(words),
-        });
-        button.addEventListener(Events.click, run);
-        return button;
-    }
-
-    #syncFooter()
-    {
+        const deploy = CurrentDeploy();
         const strategies = this.routeTable?.mergeStrategies
             || Object.keys(FooterWords.strategies);
-        if (this.mergeSelect.options.length !== strategies.length)
-        {
-            this.mergeSelect.replaceChildren(...strategies.map(strategy => Render({
-                tag: Tags.option,
-                value: strategy,
-                textContent: FooterWords.strategies[strategy]
+        const strategy = deploy[StrategyKey];
+        const count = deploy.lists.length;
+        this.head.Sync({
+            count,
+            strategy,
+            strategies,
+            unavailable: DeployStatus().unavailable,
+        });
+        this.summaryElement.textContent = DeployPluralText(
+            FooterWords.summary,
+            count,
+            {
+                strategy: FooterWords.strategies[strategy]
                     ? DeployText(FooterWords.strategies[strategy])
                     : strategy,
-            })));
-        }
-        this.mergeSelect.value = CurrentDeploy()[StrategyKey];
-        const unavailable = DeployStatus().unavailable;
-        for (const button of [
-            this.resetButton,
-            this.promoteButton,
-            this.deployButton,
-        ])
-        {
-            button.disabled = unavailable;
-            button.title = unavailable
-                ? DeployText(PaneWords.unavailable)
-                : '';
-        }
-        this.mergeSelect.disabled = unavailable;
+                target: RunTargetLabel(),
+            },
+        );
     }
 }

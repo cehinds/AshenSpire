@@ -29,7 +29,10 @@ body.studio-body .deploy-pane .ctl {
   cursor: pointer;
 }
 body.studio-body .deploy-pane .ctl:hover { border-color: var(--deploy-line-strong); }
-body.studio-body .deploy-pane .ctl:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+body.studio-body .deploy-pane .ctl:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
 body.studio-body .deploy-pane .ctl:disabled { opacity: .5; cursor: not-allowed; }
 body.studio-body .deploy-pane button.ctl { border-color: transparent; background: transparent; }
 body.studio-body .deploy-pane button.ctl:hover,
@@ -37,9 +40,9 @@ body.studio-body .deploy-pane button.ctl.is-open {
   border-color: var(--deploy-line-strong);
   background: var(--raised);
 }
-body.studio-body .deploy-pane button.ctl.primary { color: #9db9ff; font-weight: 600; }
-body.studio-body .deploy-pane button.ctl.primary:hover,
-body.studio-body .deploy-pane button.ctl.primary.is-open {
+body.studio-body .deploy-pane button.ctl.accent { color: #9db9ff; font-weight: 600; }
+body.studio-body .deploy-pane button.ctl.accent:hover,
+body.studio-body .deploy-pane button.ctl.accent.is-open {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
@@ -110,7 +113,10 @@ body.studio-body .deploy-pane .list-row {
 }
 body.studio-body .deploy-pane .list-row.open { border-color: var(--line); }
 body.studio-body .deploy-pane .list-row[data-tile-kind] { position: relative; }
-body.studio-body .deploy-pane .list-row.is-drop-target { outline: 2px dashed var(--accent); outline-offset: -2px; }
+body.studio-body .deploy-pane .list-row.is-drop-target {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+}
 body.studio-body.is-tile-dragging .deploy-pane .list-row.is-drop-valid { outline-offset: -2px; }
 body.studio-body .deploy-pane .list-line {
   display: flex;
@@ -244,7 +250,11 @@ body.studio-body .vs-menu.is-popover {
 body.studio-body .vs-menu.is-popover .vs-menu-item { white-space: nowrap; }
 
 /* The Promote dialog's rows (studio/deployPromoteDialog.js). */
-body.studio-body .promote-row { margin: 4px 0; border: 1px solid var(--st-border); border-radius: 6px; }
+body.studio-body .promote-row {
+  margin: 4px 0;
+  border: 1px solid var(--st-border);
+  border-radius: 6px;
+}
 body.studio-body .promote-summary {
   display: flex;
   align-items: center;

@@ -116,20 +116,10 @@
   },
   "pane": {
     "$note": "The Deploy & Lists pane: tabs, search, rows, footer.",
-    "tabs": {
-      "$note": "Words for the pane tabs entries.",
-      "deploy": "Local Deploy",
-      "decks": "Decks",
-      "loadouts": "Loadouts"
-    },
-    "tabsLabel": "Lists",
     "searchPlaceholder": "Search lists…",
     "searchLabel": "Search lists",
     "empty": {
       "$note": "Words for the pane empty entries.",
-      "deploy": "Nothing deployed yet. Add a deck or loadout with its Deploy toggle.",
-      "decks": "No decks yet.",
-      "loadouts": "No loadouts yet.",
       "filtered": "No list matches the filter.",
       "none": "No decks or loadouts yet.",
       "onlyDeployed": "Nothing deployed. Untick Only deployed in Filter to pick lists."
@@ -137,7 +127,6 @@
     "row": {
       "$note": "Words for the pane row entries.",
       "classless": "Classless",
-      "classLabel": "Class: {name}",
       "cards": {
         "$note": "Singular and plural forms of a count label.",
         "one": "{count} card",
@@ -148,18 +137,10 @@
         "one": "{count} gear",
         "other": "{count} gear"
       },
-      "unfold": "▾",
-      "fold": "▴",
-      "unfoldTip": "Show the contents",
-      "foldTip": "Hide the contents",
       "removeChip": "Remove {name}",
       "chipRemove": "×",
-      "targetPath": "File: {path}",
       "renameTip": "Double-click to rename",
-      "remove": "Remove from deploy",
-      "removeGlyph": "×",
       "deployToggle": "Deploy",
-      "dragTip": "Drag to reorder",
       "kindDeck": "Deck",
       "kindLoadout": "Loadout",
       "metaSeparator": " · ",
@@ -195,14 +176,11 @@
       "addToPool": "Add",
       "overrideRewards": "Rewards"
     },
-    "modesTip": "How this list changes the game",
     "footer": {
       "$note": "Words for the deploy split menu and the summary line under the list.",
-      "mergeLabel": "Merge",
       "mergeTip": "How lists aimed at the same target combine",
       "reset": "Reset to stock",
       "promote": "Promote to repo…",
-      "deployPlay": "Deploy & Play",
       "strategies": {
         "$note": "Words for the pane footer strategies entries.",
         "lastWins": "Last wins",

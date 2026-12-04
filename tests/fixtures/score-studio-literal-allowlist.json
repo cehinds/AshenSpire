@@ -222,6 +222,12 @@
     "tools/score-studio/studio/deployPaneActions.js": {
       "max": 0
     },
+    "tools/score-studio/studio/deployPaneFilter.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployPaneHead.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/deployPaneMount.js": {
       "max": 0
     },
@@ -234,7 +240,16 @@
     "tools/score-studio/studio/deployPlacement.js": {
       "max": 0
     },
+    "tools/score-studio/studio/deployPopover.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/deployPromoteDialog.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployRowMenus.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/deployRunTarget.js": {
       "max": 0
     },
     "tools/score-studio/studio/deployStatus.js": {
