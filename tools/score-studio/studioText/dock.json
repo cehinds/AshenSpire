@@ -32,5 +32,17 @@
     "bottom": "Bottom",
     "center": "Center"
   },
-  "workspaceLabel": "Workspace"
+  "workspaceLabel": "Workspace",
+  "menu": {
+    "$note": "The dock menu on a pane title or tab.",
+    "dockLeft": "Dock left",
+    "dockRight": "Dock right",
+    "dockBottom": "Dock bottom",
+    "float": "Floating window",
+    "documentTab": "Document tab in centre",
+    "autoHide": "Auto hide",
+    "close": "Close"
+  },
+  "floatClose": "Close the window",
+  "windowPanes": "Panes"
 }

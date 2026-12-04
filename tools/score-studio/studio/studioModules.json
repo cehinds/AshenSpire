@@ -104,6 +104,30 @@
       "$note": "Draws a dock layout: zones, tab groups, splits, splitters and edge strips, reconciling elements so mounted nodes stay put. Listeners only on its own splitters, tabs and edge tabs."
     },
     {
+      "id": "dockFloatRect",
+      "path": "./dock/dockFloatRect.js",
+      "enabled": true,
+      "$note": "The maths of a floating window's rect: clamping on screen, moving, resizing from a handle and placing under the pointer. No DOM, no listeners."
+    },
+    {
+      "id": "dockDropTargets",
+      "path": "./dock/dockDropTargets.js",
+      "enabled": true,
+      "$note": "What a dragged pane can drop on: the compass, the outer guides, their previews and the move each makes. No DOM, no listeners."
+    },
+    {
+      "id": "dockFlyout",
+      "path": "./dock/dockFlyout.js",
+      "enabled": true,
+      "$note": "Which auto hide pane is slid out over the workspace. No DOM, no listeners."
+    },
+    {
+      "id": "dockMenu",
+      "path": "./dock/dockMenu.js",
+      "enabled": true,
+      "$note": "The dock menu's items per pane family and the move each action makes. No DOM, no listeners."
+    },
+    {
       "id": "dockLayout",
       "path": "./dock/dockLayout.js",
       "enabled": true,

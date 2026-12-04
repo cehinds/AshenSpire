@@ -249,8 +249,20 @@
     "tools/score-studio/studio/dock/dockConfig.js": {
       "max": 15
     },
+    "tools/score-studio/studio/dock/dockDropTargets.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/dock/dockFloatRect.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/dock/dockFlyout.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/dock/dockLayout.js": {
       "max": 6
+    },
+    "tools/score-studio/studio/dock/dockMenu.js": {
+      "max": 0
     },
     "tools/score-studio/studio/dock/dockMoves.js": {
       "max": 9

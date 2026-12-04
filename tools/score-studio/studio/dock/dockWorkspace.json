@@ -96,11 +96,16 @@
       "pane": "data-pane",
       "node": "data-node",
       "zone": "data-zone",
-      "action": "data-action"
+      "action": "data-action",
+      "handle": "data-handle",
+      "guide": "data-guide"
     },
     "events": {
       "click": "click",
-      "pointerDown": "pointerdown"
+      "pointerDown": "pointerdown",
+      "dblclick": "dblclick",
+      "contextMenu": "contextmenu",
+      "keyDown": "keydown"
     },
     "classes": {
       "root": "dockws-root",
@@ -133,7 +138,21 @@
       "folded": "is-folded",
       "hidden": "dockws-hidden",
       "autoHide": "is-autohide",
-      "dragging": "is-dragging"
+      "dragging": "is-dragging",
+      "overlay": "dockws-overlay",
+      "guide": "dockws-guide",
+      "guideHover": "is-hover",
+      "preview": "dockws-preview",
+      "floatLayer": "dockws-floats",
+      "float": "dockws-float",
+      "floatTitle": "dockws-float-title",
+      "floatTitleText": "dockws-float-title-text",
+      "floatBody": "dockws-float-body",
+      "floatClose": "dockws-float-close",
+      "floatHandle": "dockws-float-handle",
+      "floatHandlePrefix": "dockws-float-handle-",
+      "flyout": "is-flyout",
+      "checked": "is-checked"
     },
     "paneActions": {
       "pin": "pin",
@@ -157,7 +176,16 @@
     "foldedGlyph": "dock.glyphs.unfold",
     "foldedTip": "dock.tips.unfold",
     "edgeTip": "dock.tips.edge",
-    "tabToken": "{tab}"
+    "tabToken": "{tab}",
+    "selectors": {
+      "tab": ".dockws-tab",
+      "head": ".dockws-pane-head",
+      "headButton": "button",
+      "floatTitle": ".dockws-float-title",
+      "floatWindow": ".dockws-float",
+      "paneOwner": "[data-pane]",
+      "nodeOwner": "[data-node]"
+    }
   },
   "splitters": {
     "$note": "A split's drag: the smallest share a child may keep, and the pointer threshold.",
@@ -188,5 +216,200 @@
     "$note": "Roles an adapter asks for instead of a pane id; dockPanes.json gives each pane its role.",
     "customization": "customization",
     "deployLists": "deployLists"
+  },
+  "drop": {
+    "$note": "Drop targets while dragging a pane: the compass around the group under the pointer (steps are button plus gap), the outer guides at the workspace edges, and where each one lands.",
+    "buttonPx": 30,
+    "gapPx": 4,
+    "guideInsetPx": 8,
+    "compass": {
+      "center": {
+        "stepsX": 0,
+        "stepsY": 0
+      },
+      "left": {
+        "stepsX": -1,
+        "stepsY": 0
+      },
+      "right": {
+        "stepsX": 1,
+        "stepsY": 0
+      },
+      "top": {
+        "stepsX": 0,
+        "stepsY": -1
+      },
+      "bottom": {
+        "stepsX": 0,
+        "stepsY": 1
+      }
+    },
+    "compassCenterKey": "center",
+    "outerGuides": {
+      "left": {
+        "fractionX": 0,
+        "fractionY": 0.5,
+        "insetX": 1,
+        "insetY": 0
+      },
+      "right": {
+        "fractionX": 1,
+        "fractionY": 0.5,
+        "insetX": -1,
+        "insetY": 0
+      },
+      "bottom": {
+        "fractionX": 0.5,
+        "fractionY": 1,
+        "insetX": 0,
+        "insetY": -1
+      },
+      "center": {
+        "fractionX": 0.5,
+        "fractionY": 0,
+        "insetX": 0,
+        "insetY": 1
+      }
+    },
+    "halfShare": 0.5
+  },
+  "float": {
+    "$note": "Floating windows: the smallest size, how much must stay on screen, a new window's size and where it sits under the pointer, and which edges each resize handle moves.",
+    "minWidthPx": 240,
+    "minHeightPx": 160,
+    "minVisiblePx": 80,
+    "titleHeightPx": 24,
+    "defaultWidthPx": 420,
+    "defaultHeightPx": 320,
+    "pointerOffsetX": 0.5,
+    "pointerOffsetY": 12,
+    "handles": {
+      "n": {
+        "x": 0,
+        "y": 1,
+        "width": 0,
+        "height": -1
+      },
+      "s": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 1
+      },
+      "e": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 0
+      },
+      "w": {
+        "x": 1,
+        "y": 0,
+        "width": -1,
+        "height": 0
+      },
+      "ne": {
+        "x": 0,
+        "y": 1,
+        "width": 1,
+        "height": -1
+      },
+      "nw": {
+        "x": 1,
+        "y": 1,
+        "width": -1,
+        "height": -1
+      },
+      "se": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "sw": {
+        "x": 1,
+        "y": 0,
+        "width": -1,
+        "height": 1
+      }
+    }
+  },
+  "dockMenu": {
+    "$note": "The dock menu on a pane title or tab: each action's text and what it does, in order; `requires` names the family flag a pane must have, and `target` is the move it makes.",
+    "order": [
+      "dockLeft",
+      "dockRight",
+      "dockBottom",
+      "float",
+      "documentTab",
+      "separator",
+      "autoHide",
+      "close"
+    ],
+    "separator": "separator",
+    "actions": {
+      "dockLeft": {
+        "labelKey": "dock.menu.dockLeft",
+        "requires": "draggable",
+        "target": {
+          "kind": "zone",
+          "zone": "left"
+        }
+      },
+      "dockRight": {
+        "labelKey": "dock.menu.dockRight",
+        "requires": "draggable",
+        "target": {
+          "kind": "zone",
+          "zone": "right"
+        }
+      },
+      "dockBottom": {
+        "labelKey": "dock.menu.dockBottom",
+        "requires": "draggable",
+        "target": {
+          "kind": "zone",
+          "zone": "bottom"
+        }
+      },
+      "float": {
+        "labelKey": "dock.menu.float",
+        "requires": "draggable",
+        "target": {
+          "kind": "float"
+        }
+      },
+      "documentTab": {
+        "labelKey": "dock.menu.documentTab",
+        "requires": "draggable",
+        "target": {
+          "kind": "zone",
+          "zone": "center"
+        }
+      },
+      "autoHide": {
+        "labelKey": "dock.menu.autoHide",
+        "requires": "autoHide"
+      },
+      "close": {
+        "labelKey": "dock.menu.close",
+        "requires": "closable"
+      }
+    }
+  },
+  "flyout": {
+    "$note": "The auto hide flyout: the keys that close it and the class names it needs.",
+    "closeKeys": [
+      "Escape"
+    ]
+  },
+  "windowMenu": {
+    "$note": "The Window menu's Panes list, filled while the dock is on: the host the menu builder makes, and the item markup.",
+    "hostSelector": "[data-dock-panes]",
+    "headingClass": "menu-label",
+    "itemClass": "menu-item",
+    "role": "menuitem",
+    "checkedAttribute": "aria-checked",
+    "checkedRole": "menuitemcheckbox"
   }
 }
