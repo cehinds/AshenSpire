@@ -1459,6 +1459,7 @@ const SCORE_STUDIO_TREES = [
 const SCORE_STUDIO_TIMING_FILES = [
   'tools/recipient-effects-runtime-preview.html',
   'tools/recipient-effects-runtime-preview.css',
+  'tools/recipient-effects-runtime-preview-rows.css',
   'tools/score-studio/studio/theme/tokens.css',
   'tools/recipient-effects-runtime-preview.mjs',
 ];
