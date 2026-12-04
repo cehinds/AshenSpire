@@ -571,6 +571,13 @@
       "$note": "The single-row toolbar of the Cards and Items galleries: All, count, undo and redo, search, type, class and Filter, with the batch bar. Wired at boot after the gallery controls exist."
     },
     {
+      "id": "galleryRowB",
+      "path": "./galleryRowB.js",
+      "enabled": true,
+      "wiredByBoot": true,
+      "$note": "With the dock on, moves the quickbar's buttons and the front gallery's toolbar into one row under the topbar. Wired after the gallery toolbar."
+    },
+    {
       "id": "galleryToolbarParts",
       "path": "./galleryToolbarParts.js",
       "enabled": true,

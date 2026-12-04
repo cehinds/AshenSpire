@@ -246,3 +246,38 @@ body.studio-body.gal-view-faces .gal-sections #cards-grid
 {
     grid-template-columns: repeat(auto-fill, minmax(var(--gallery-tile-size, 185px), 1fr));
 }
+
+body.studio-body #items-grid
+{
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    padding: 10px;
+    background: var(--bg);
+}
+body.studio-body .gal-art .item-tile-art
+{
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    pointer-events: none;
+}
+body.studio-body .gal-art :is(.equipment-poker-card, .collectible-poker-card)
+{
+    flex: none;
+    width: 100%;
+    max-width: none;
+}
+body.studio-body.gal-view-faces .gal-tile.item-grid-tile
+{
+    height: auto;
+    padding: 8px 8px 10px;
+    align-content: start;
+}
+body.studio-body.gal-view-faces .gal-tile.item-grid-tile .gal-art
+{
+    position: relative;
+    inset: auto;
+}
+body.studio-body.gal-view-faces #items-grid
+{
+    grid-template-columns: repeat(auto-fill, minmax(var(--gallery-tile-size, 185px), 1fr));
+}

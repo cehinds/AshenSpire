@@ -55,9 +55,9 @@
     "type",
     "class",
     "tools",
-    "actions",
     "display",
     "filter",
+    "actions",
     "legacy"
   ],
   "history": {
@@ -213,6 +213,7 @@
     "checkbox": "checkbox",
     "buttonType": "button",
     "classSeparator": " ",
+    "partAttribute": "part",
     "disabledAttribute": "disabled",
     "titleAttribute": "title",
     "ariaExpanded": "aria-expanded",
