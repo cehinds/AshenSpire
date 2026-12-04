@@ -2,7 +2,9 @@
 // ported to modules (docs/design/studio-mockup-port.md, task 1.2).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { installDom, rewardDom } from './helpers/dom.mjs';
 import { ComponentsCss, ApplyLayers, ResolveComponent } from '../tools/score-studio/studio/workspace/kit/components.js';
 import { BindFold, FoldMenuHeads } from '../tools/score-studio/studio/workspace/kit/fold.js';
@@ -444,6 +446,27 @@ test('FormModal resolves each row by its key and skips section heads', async () 
     {
         restore();
     }
+});
+
+function filesUnder(directory)
+{
+    return readdirSync(directory, { withFileTypes: true }).flatMap(entry =>
+    {
+        const path = join(directory, entry.name);
+        return entry.isDirectory()
+            ? filesUnder(path)
+            : [path];
+    });
+}
+
+test('no workspace file carries the mockup "(mock)" fallback', () =>
+{
+    const root = fileURLToPath(new URL('../tools/score-studio/studio/workspace', import.meta.url));
+    const kitText = fileURLToPath(new URL('../tools/score-studio/studioText/workspaceKit.json', import.meta.url));
+    const files = [...filesUnder(root), kitText];
+    assert.ok(files.length > 10);
+    const offenders = files.filter(path => readFileSync(path, 'utf8').includes('(mock)'));
+    assert.deepEqual(offenders, []);
 });
 
 test('reorderSubset moves one key among the shown ones and leaves the hidden ones in place', () =>
