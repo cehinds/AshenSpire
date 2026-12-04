@@ -765,6 +765,9 @@
     "tools/score-studio/studio/workspace/code/codeClose.js": {
       "max": 9
     },
+    "tools/score-studio/studio/workspace/code/codeConflict.js": {
+      "max": 7
+    },
     "tools/score-studio/studio/workspace/code/codeDocuments.js": {
       "max": 3
     },
@@ -921,6 +924,9 @@
     "tools/score-studio/studio/workspace/gallery/rowBToolbarPrefs.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/hosted/describeValue.js": {
+      "max": 6
+    },
     "tools/score-studio/studio/workspace/hosted/gitPane.js": {
       "max": 3
     },
@@ -943,7 +949,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/hosted/outputCollector.js": {
-      "max": 14
+      "max": 12
     },
     "tools/score-studio/studio/workspace/hosted/outputLog.js": {
       "max": 5
