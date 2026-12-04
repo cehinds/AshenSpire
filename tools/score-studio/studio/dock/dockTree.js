@@ -235,3 +235,39 @@ export function ReplaceNode(layout, oldId, newId)
     }
     replaceRoot(layout, oldId, newId);
 }
+
+/** Every pane id under a node, in tab order. */
+export function PanesUnder(layout, id)
+{
+    const node = layout.nodes[id];
+    if (!node)
+    {
+        return [];
+    }
+    if (node instanceof TabGroup)
+    {
+        return [...node.children];
+    }
+    return node.children.flatMap((childId) => PanesUnder(layout, childId));
+}
+
+/** Every tab group id at or under a node. */
+export function GroupIdsUnder(layout, id)
+{
+    const node = layout.nodes[id];
+    if (!node)
+    {
+        return [];
+    }
+    if (node instanceof TabGroup)
+    {
+        return [id];
+    }
+    return node.children.flatMap((childId) => GroupIdsUnder(layout, childId));
+}
+
+/** Every pane id in a zone, in tab order. */
+export function PanesInZone(layout, zone)
+{
+    return RootIds(layout, zone).flatMap((id) => PanesUnder(layout, id));
+}

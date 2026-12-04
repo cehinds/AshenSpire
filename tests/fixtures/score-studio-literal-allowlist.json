@@ -273,6 +273,9 @@
     "tools/score-studio/studio/dock/dockFlyoutDismiss.js": {
       "max": 0
     },
+    "tools/score-studio/studio/dock/dockGroupView.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/dock/dockLayout.js": {
       "max": 6
     },
@@ -295,10 +298,13 @@
       "max": 0
     },
     "tools/score-studio/studio/dock/dockRenderer.js": {
-      "max": 5
+      "max": 0
     },
     "tools/score-studio/studio/dock/dockSerialize.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/dock/dockSplitView.js": {
+      "max": 5
     },
     "tools/score-studio/studio/dock/dockStudioTabs.js": {
       "max": 3

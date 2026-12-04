@@ -2,85 +2,34 @@
 // splitters, and edge strips for auto hide zones. Elements are made once and reconciled, so a
 // pane's live DOM is only moved when its place really changes.
 import workspace from './dockWorkspace.json' with { type: 'json' };
-import {
-    Split,
-    TabGroup,
-} from './dockNodes.js';
+import { Split } from './dockNodes.js';
 import {
     CreateElement,
+    PlainRect,
     ReconcileChildren,
 } from './dockDom.js';
 import { FloatLayer } from './dockFloatWindows.js';
-import { BeginPointerDrag } from '../kit/pointerDrag.js';
+import { RenderGroup } from './dockGroupView.js';
+import {
+    ApplyZoneSize,
+    DragZone,
+    RenderSplit,
+} from './dockSplitView.js';
+import {
+    GroupIdsUnder,
+    PanesInZone,
+    RootIds,
+} from './dockTree.js';
 
 const DOM = workspace.dom;
 const { classes: CLASSES, attributes: ATTRIBUTES, tags: TAGS, events: EVENTS } = DOM;
 const ZONES = workspace.zones;
 const SIDE_ZONES = workspace.sideZones;
-const DIRECTIONS = workspace.directions;
-const ZONE_DRAG = workspace.zoneDrag;
-const SPLITTERS = workspace.splitters;
-const PIXELS = workspace.sizeUnit;
-const AXIS_X = 'x';
 const FIRST = 0;
-const NEXT = 1;
-const PERCENT_UNIT = '%';
 
 function setHidden(element, hidden)
 {
     element.classList.toggle(CLASSES.hidden, hidden);
-}
-
-// Every pane id under a node, in tab order.
-function panesUnder(layout, id)
-{
-    const node = layout.nodes[id];
-    if (!node)
-    {
-        return [];
-    }
-    if (node instanceof TabGroup)
-    {
-        return [...node.children];
-    }
-    return node.children.flatMap((childId) => panesUnder(layout, childId));
-}
-
-function groupIdsUnder(layout, id)
-{
-    const node = layout.nodes[id];
-    if (!node)
-    {
-        return [];
-    }
-    if (node instanceof TabGroup)
-    {
-        return [id];
-    }
-    return node.children.flatMap((childId) => groupIdsUnder(layout, childId));
-}
-
-function plainRect(element)
-{
-    const box = element.getBoundingClientRect();
-    return {
-        left: box.left ?? box.x,
-        top: box.top ?? box.y,
-        width: box.width,
-        height: box.height,
-    };
-}
-
-function zoneRoots(layout, zone)
-{
-    return zone === ZONES.center
-        ? [layout.zones[zone]].filter(Boolean)
-        : layout.zones[zone];
-}
-
-function panesInZone(layout, zone)
-{
-    return zoneRoots(layout, zone).flatMap((id) => panesUnder(layout, id));
 }
 
 export class DockRenderer
@@ -97,7 +46,7 @@ export class DockRenderer
             panes,
             text,
             handlers,
-            nodeElement: (id, placed) => this.#nodeElement(id, placed),
+            nodeElement: (id, placed) => this.NodeElement(id, placed),
         });
         this.records = new Map();
         this.zoneElements = {};
@@ -126,18 +75,18 @@ export class DockRenderer
         const zones = {};
         for (const [zone, element] of Object.entries(this.zoneElements))
         {
-            zones[zone] = plainRect(element);
+            zones[zone] = PlainRect(element);
         }
         const groupIds = Object.keys(this.zoneElements)
-            .flatMap((zone) => zoneRoots(this.layout, zone))
-            .flatMap((id) => groupIdsUnder(this.layout, id));
+            .flatMap((zone) => RootIds(this.layout, zone))
+            .flatMap((id) => GroupIdsUnder(this.layout, id));
         return {
-            workspace: plainRect(this.Root),
+            workspace: PlainRect(this.Root),
             zones,
             zoneSizes: { ...this.layout.zoneSizes },
             groups: groupIds.map((id) => ({
                 id,
-                rect: plainRect(this.records.get(id).element),
+                rect: PlainRect(this.records.get(id).element),
             })),
         };
     }
@@ -218,7 +167,7 @@ export class DockRenderer
             CLASSES.zoneSplitter,
             `${CLASSES.splitterPrefix}${zone}`,
         );
-        element.addEventListener(EVENTS.pointerDown, (event) => this.#dragZone(event, zone));
+        element.addEventListener(EVENTS.pointerDown, (event) => DragZone(this, event, zone));
         this.splitterElements[zone] = element;
         return element;
     }
@@ -226,8 +175,8 @@ export class DockRenderer
     #renderZone(zone, placed)
     {
         const element = this.zoneElements[zone];
-        const roots = zoneRoots(this.layout, zone);
-        ReconcileChildren(element, roots.map((id) => this.#nodeElement(id, placed)));
+        const roots = RootIds(this.layout, zone);
+        ReconcileChildren(element, roots.map((id) => this.NodeElement(id, placed)));
         if (zone === ZONES.center)
         {
             return;
@@ -238,23 +187,18 @@ export class DockRenderer
         element.classList.toggle(CLASSES.flyout, isAutoHide && this.flyout?.Zone === zone);
         setHidden(element, isEmpty);
         setHidden(this.splitterElements[zone], isEmpty || isAutoHide);
-        this.#applyZoneSize(zone);
+        ApplyZoneSize(this, zone);
     }
 
-    #applyZoneSize(zone)
-    {
-        const property = ZONE_DRAG[zone].property;
-        this.zoneElements[zone].style[property] = `${this.layout.zoneSizes[zone]}${PIXELS}`;
-    }
-
-    #nodeElement(id, placed)
+    NodeElement(id, placed)
     {
         return this.layout.nodes[id] instanceof Split
-            ? this.#renderSplit(id, placed)
-            : this.#renderGroup(id, placed);
+            ? RenderSplit(this, id, placed)
+            : RenderGroup(this, id, placed);
     }
 
-    #record(id, build)
+    /** The cached view record of a node; `build()` makes it on first use. */
+    Record(id, build)
     {
         if (!this.records.has(id))
         {
@@ -263,181 +207,13 @@ export class DockRenderer
         return this.records.get(id);
     }
 
-    #renderGroup(id, placed)
-    {
-        const group = this.layout.nodes[id];
-        const record = this.#record(id, () => this.#buildGroup(id));
-        const panes = group.children.map((paneId) => this.panes.get(paneId)).filter(Boolean);
-        const hasStrip = panes.length > NEXT || panes.some((pane) => !pane.HasTitleBar);
-        record.element.classList.toggle(CLASSES.groupWithStrip, hasStrip);
-        setHidden(record.strip, !hasStrip);
-        record.strip.replaceChildren(...panes.map((pane) => this.#tab(pane, group.active)));
-        ReconcileChildren(record.body, panes.map((pane) => pane.Element));
-        for (const pane of panes)
-        {
-            placed.add(pane.Id);
-            pane.SetShown(true);
-            pane.SetActive(pane.Id === group.active);
-        }
-        return record.element;
-    }
-
-    #buildGroup(id)
-    {
-        const element = CreateElement(TAGS.block, CLASSES.group);
-        element.setAttribute(ATTRIBUTES.node, id);
-        const strip = CreateElement(TAGS.block, CLASSES.strip);
-        const body = CreateElement(TAGS.block, CLASSES.groupBody);
-        element.append(strip, body);
-        return { element, strip, body };
-    }
-
-    #tab(pane, activeId)
-    {
-        const tab = CreateElement(TAGS.button, CLASSES.tab);
-        tab.setAttribute(ATTRIBUTES.pane, pane.Id);
-        tab.textContent = pane.Title;
-        tab.classList.toggle(CLASSES.active, pane.Id === activeId);
-        tab.addEventListener(EVENTS.click, () => this.handlers.onActivatePane?.(pane.Id));
-        return tab;
-    }
-
-    #renderSplit(id, placed)
-    {
-        const split = this.layout.nodes[id];
-        const record = this.#record(id, () => this.#buildSplit(id));
-        record.element.className = [
-            CLASSES.split,
-            `${CLASSES.splitPrefix}${split.direction}`,
-        ].join(' ');
-        record.children = split.children.map((childId) => this.#nodeElement(childId, placed));
-        const parts = [];
-        record.children.forEach((child, index) =>
-        {
-            if (index > FIRST)
-            {
-                parts.push(this.#splitSplitter(record, id, index - NEXT));
-            }
-            parts.push(child);
-        });
-        ReconcileChildren(record.element, parts);
-        this.#applySplitSizes(record, split);
-        return record.element;
-    }
-
-    #buildSplit(id)
-    {
-        const element = CreateElement(TAGS.block, CLASSES.split);
-        element.setAttribute(ATTRIBUTES.node, id);
-        return { element, children: [] };
-    }
-
-    #applySplitSizes(record, split)
-    {
-        record.children.forEach((child, index) =>
-        {
-            child.style.flex = `${split.sizes[index]} ${NEXT} ${FIRST}${PERCENT_UNIT}`;
-        });
-    }
-
-    #splitSplitter(record, id, index)
-    {
-        const splitter = CreateElement(
-            TAGS.block,
-            CLASSES.splitter,
-            `${CLASSES.splitterPrefix}${this.layout.nodes[id].direction}`,
-        );
-        splitter.addEventListener(EVENTS.pointerDown, (event) =>
-        {
-            this.#dragSplit(event, record, id, index);
-        });
-        return splitter;
-    }
-
-    #dragSplit(event, record, id, index)
-    {
-        const split = this.layout.nodes[id];
-        const isRow = split.direction === DIRECTIONS.row;
-        const box = record.element.getBoundingClientRect();
-        const total = isRow
-            ? box.width
-            : box.height;
-        if (!total)
-        {
-            return;
-        }
-        event.preventDefault?.();
-        const startSizes = [...split.sizes];
-        const origin = isRow
-            ? event.clientX
-            : event.clientY;
-        const apply = (sizes) =>
-        {
-            this.layout.Resize(id, sizes);
-            this.#applySplitSizes(record, split);
-        };
-        BeginPointerDrag({
-            event,
-            thresholdPx: SPLITTERS.thresholdPx,
-            onMove: (point) =>
-            {
-                const position = isRow
-                    ? point.x
-                    : point.y;
-                apply(this.#movedSizes(startSizes, index, (position - origin) / total));
-            },
-            onCommit: () => this.handlers.onChange?.(),
-            onCancel: () => apply(startSizes),
-        });
-    }
-
-    // Moves the border between two neighbours by `fraction` of the split, keeping both a minimum.
-    #movedSizes(startSizes, index, fraction)
-    {
-        const combined = startSizes[index] + startSizes[index + NEXT];
-        const minimum = SPLITTERS.minFraction;
-        const first = Math.min(Math.max(startSizes[index] + fraction, minimum), combined - minimum);
-        const sizes = [...startSizes];
-        sizes[index] = first;
-        sizes[index + NEXT] = combined - first;
-        return sizes;
-    }
-
-    #dragZone(event, zone)
-    {
-        const drag = ZONE_DRAG[zone];
-        const startSize = this.layout.zoneSizes[zone];
-        const origin = drag.axis === AXIS_X
-            ? event.clientX
-            : event.clientY;
-        event.preventDefault?.();
-        BeginPointerDrag({
-            event,
-            thresholdPx: SPLITTERS.thresholdPx,
-            onMove: (point) =>
-            {
-                const position = drag.axis === AXIS_X
-                    ? point.x
-                    : point.y;
-                this.layout.SetZoneSize(zone, startSize + drag.sign * (position - origin));
-                this.#applyZoneSize(zone);
-            },
-            onCommit: () => this.handlers.onChange?.(),
-            onCancel: () =>
-            {
-                this.layout.SetZoneSize(zone, startSize);
-                this.#applyZoneSize(zone);
-            },
-        });
-    }
-
     #renderEdges()
     {
         for (const zone of SIDE_ZONES)
         {
             const element = this.edgeElements[zone];
             const paneIds = this.layout.autoHide[zone]
-                ? panesInZone(this.layout, zone)
+                ? PanesInZone(this.layout, zone)
                 : [];
             setHidden(element, paneIds.length === FIRST);
             element.replaceChildren(...paneIds.map((id) => this.#edgeTab(zone, id)));

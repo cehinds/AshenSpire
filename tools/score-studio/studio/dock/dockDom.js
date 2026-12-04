@@ -29,3 +29,15 @@ export function ReconcileChildren(parent, desired)
         cursor = following;
     }
 }
+
+/** An element's client rect as a plain { left, top, width, height } object. */
+export function PlainRect(element)
+{
+    const box = element.getBoundingClientRect();
+    return {
+        left: box.left ?? box.x,
+        top: box.top ?? box.y,
+        width: box.width,
+        height: box.height,
+    };
+}
