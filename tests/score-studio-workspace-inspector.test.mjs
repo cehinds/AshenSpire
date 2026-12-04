@@ -203,3 +203,30 @@ test('the code button sits on card sections only and has its words', () =>
   assert.ok(text.section.codeTip.includes('{name}'));
   assert.ok(inspector.glyphs.code && inspector.classes.sectionCode.includes('sec-code'));
 });
+
+const WEIGHTS = {
+  'categories:skill': { val: 2 },
+  'rarity:rare': { val: -3 },
+  'costs:sp': { val: 0 },
+  'effects:loseHp': { val: 1.5, mult: { value: true } },
+};
+const weightDeps = { ...deps, weightEntryOf: key => WEIGHTS[key] };
+
+test('Card basics rows carry the weight chip of the Weights row they edit', () =>
+{
+  const shown = ['type', 'rarity', 'spCost', 'hpCost', 'class'];
+  const rows = model.BasicsRows(fixtureCard(), shown, weightDeps);
+  const chips = Object.fromEntries(rows.map(row => [row.id, row.weight]));
+  assert.deepEqual(chips.type, { key: 'categories:skill', text: '+2' });
+  assert.deepEqual(chips.rarity, { key: 'rarity:rare', text: '-3' });
+  assert.deepEqual(chips.spCost, { key: 'costs:sp', text: '±0' });
+  assert.deepEqual(chips.hpCost, { key: 'effects:loseHp', text: '×1.5' });
+  assert.equal(chips.class, null, 'a field with no weight shows no chip');
+});
+
+test('a weight the scoring does not hold shows no chip', () =>
+{
+  const none = { ...deps, weightEntryOf: () => undefined };
+  const [row] = model.BasicsRows(fixtureCard(), ['rarity'], none);
+  assert.equal(row.weight, null);
+});

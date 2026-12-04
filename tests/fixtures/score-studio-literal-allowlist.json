@@ -990,6 +990,9 @@
     "tools/score-studio/studio/workspace/inspector/featureEdits.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/inspector/fieldWeightChip.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/inspector/inspectorInstall.js": {
       "max": 0
     },

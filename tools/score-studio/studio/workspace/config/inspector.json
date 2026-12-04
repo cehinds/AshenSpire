@@ -291,6 +291,23 @@
       "edited": "sourceEdited",
       "default": "sourceDefault"
     },
+    "weightKeys": {
+      "$note": "The Weights row a field's chip shows, by its fixed key. Type, rarity and school pick theirs from the card: weightKinds names how (the group is in fieldMenuData.json weightKinds).",
+      "spCost": "costs:sp",
+      "mpCost": "costs:mp",
+      "hpCost": "effects:loseHp"
+    },
+    "weightKinds": {
+      "type": "cardKind",
+      "rarity": "rarity",
+      "school": "school"
+    },
+    "weightChip": {
+      "$note": "The chip's words: the sign shown for a zero weight, the plus sign and the multiplier glyph.",
+      "zeroSign": "±",
+      "plusSign": "+",
+      "multiplierGlyph": "×"
+    },
     "resetIds": {
       "$note": "The field-reset spec (fieldMenuData.json resets) that tells whether a field differs from the game card.",
       "class": "class",

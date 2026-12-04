@@ -7,6 +7,7 @@ import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { BasicsRows, FreeFieldIds } from './cardViewModel.js';
+import { FieldWeightChip } from './fieldWeightChip.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
 import { AddLink, PickAndApply } from './inspectorUi.js';
 import { SectionSettings, SetShownFieldIds, ShownFieldIds } from './inspectorState.js';
@@ -66,7 +67,12 @@ function fieldCell(card, row)
         event.stopPropagation();
         removeField(row.id, row.label);
     });
-    cell.append(dot, fieldDropdown(card, row), remove);
+    cell.append(dot, fieldDropdown(card, row));
+    if (row.weight)
+    {
+        cell.append(FieldWeightChip(row));
+    }
+    cell.append(remove);
     return cell;
 }
 

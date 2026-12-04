@@ -135,6 +135,7 @@
     "add": "+ Add",
     "addTip": "Add a field to Card basics",
     "removeTip": "Remove {field} from card basics",
+    "weightTip": "{field} weight {weight}. Click to edit it.",
     "everyField": "Every field is already shown.",
     "none": "No fields. + Add picks one.",
     "searchFields": "Search fields…",
