@@ -2087,6 +2087,12 @@
       "$note": "View > Zoom scales the whole Studio frame; View > Text size scales only text. The steps, the"
     },
     {
+      "id": "workspaceRowBCodeTools",
+      "path": "./workspace/gallery/rowBCodeTools.js",
+      "enabled": true,
+      "$note": "Row B's code tools strip, drawn as the mockup draws it so the row keeps its positions. Studio"
+    },
+    {
       "id": "workspaceBoot",
       "path": "./workspace/workspaceBoot.js",
       "enabled": true,
