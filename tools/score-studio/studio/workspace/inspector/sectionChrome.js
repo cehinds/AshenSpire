@@ -2,11 +2,12 @@
 // section has changes, </> that opens its JSON in Code, the pencil that chooses what it shows,
 // and ⋮ with the section's actions and the dock options.
 import inspector from '../config/inspector.json' with { type: 'json' };
+import tools from '../config/sectionTools.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { UndoLast } from '../../history.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
-import { BindMenu } from '../kit/menu.js';
+import { BindMenu, MarkFocusKey } from '../kit/menu.js';
 import { MenuButton } from '../kit/components.js';
 import { FormModal } from '../kit/modal.js';
 import { WorkspaceToast } from '../kit/toast.js';
@@ -40,6 +41,11 @@ const TEXT_ROW = 'text';
 function sectionText(key, tokens)
 {
     return StudioText(`${SECTION_TEXT}.${key}`, tokens);
+}
+
+function focusKey(sectionId, name)
+{
+    return [sectionId, name].join(tools.focusKeys.separator);
 }
 
 function titleOf(sectionId)
@@ -117,6 +123,7 @@ function moreButton(sectionId, card)
     const more = MenuButton(classes.sectionMore);
     more.title = sectionText('moreTip', { name: titleOf(sectionId) });
     BindMenu(more, () => moreItems(sectionId, card), true);
+    MarkFocusKey(more, focusKey(sectionId, tools.focusKeys.more));
     return AccentStyle(more);
 }
 
@@ -164,6 +171,7 @@ function pencilButton(sectionId, card)
         event.stopPropagation();
         TogglePartsMenu(pencil, sectionId, card, onLayout);
     });
+    MarkFocusKey(pencil, focusKey(sectionId, tools.focusKeys.pencil));
     return AccentStyle(pencil);
 }
 

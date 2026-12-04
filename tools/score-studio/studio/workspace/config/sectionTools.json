@@ -56,6 +56,12 @@
       "shown": ["mode", "warnings"]
     }
   },
+  "focusKeys": {
+    "$note": "A label button that opens a menu carries a focus key (section id, separator, name), so closing the menu puts the focus back on the button even after a redraw replaced it.",
+    "separator": "-",
+    "pencil": "pencil",
+    "more": "more"
+  },
   "toolStyle": {
     "$note": "A section label's buttons in the pin's blue: the pin's accent and light weight, on the mockup's own box so the label keeps its positions. flashing adds the soft blue ground of a button that is saying Applied or Undone.",
     "rest": {

@@ -5,6 +5,7 @@ import { StudioText } from '../../../studioText.js';
 import { DomEvent, KeyName } from '../../kit/dom.js';
 import { El, Pixels } from './el.js';
 import { FoldMenuHeads } from './fold.js';
+import { EnableMenuKeys, HoldsFocus } from './menuKeys.js';
 import { EntryTip, KitFrame, KitZoom } from './kitHost.js';
 import { WorkspaceToast } from './toast.js';
 
@@ -22,6 +23,25 @@ export function OpenMenuAnchor()
     return state.openAnchor;
 }
 
+// An anchor the page redrew while its menu was open has a twin with the same focus key.
+function liveAnchor(anchor)
+{
+    if (!anchor || anchor.isConnected)
+    {
+        return anchor;
+    }
+    const key = anchor.dataset[menu.focusKeyDataKey];
+    return [...document.querySelectorAll(menu.focusKeySelector)]
+        .find((twin) => twin.dataset[menu.focusKeyDataKey] === key) ?? null;
+}
+
+/** Marks a menu button so the focus finds its way back to it when a redraw replaces it. */
+export function MarkFocusKey(button, key)
+{
+    button.dataset[menu.focusKeyDataKey] = key;
+    return button;
+}
+
 /** Closes the open menu and clears its anchor's open state. */
 export function CloseMenu()
 {
@@ -29,10 +49,16 @@ export function CloseMenu()
     {
         return;
     }
-    state.openAnchor?.classList.remove(classes.open);
+    const anchor = state.openAnchor;
+    const hadFocus = HoldsFocus(state.openMenu);
+    anchor?.classList.remove(classes.open);
     state.openMenu.remove();
     state.openMenu = null;
     state.openAnchor = null;
+    if (hadFocus)
+    {
+        liveAnchor(anchor)?.focus();
+    }
 }
 
 /** Marks the anchor as the open menu's owner, so a second click on it closes the menu. */
@@ -206,6 +232,7 @@ export function ShowMenu(anchor, items, alignRight)
     const label = anchor.getAttribute(menu.ariaLabelAttribute);
     FoldMenuHeads(menuNode, anchor.id || label || anchor.textContent);
     PlaceMenu(menuNode, anchor, alignRight);
+    EnableMenuKeys(menuNode, anchor, CloseMenu);
 }
 
 /** Makes a button open (and close) a menu; items may be a function that builds them. */

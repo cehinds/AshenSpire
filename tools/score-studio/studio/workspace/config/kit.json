@@ -80,6 +80,8 @@
     "anchorDataKey": "menu",
     "anchorDataValue": "1",
     "anchorSelector": "[data-menu]",
+    "focusKeyDataKey": "focusKey",
+    "focusKeySelector": "[data-focus-key]",
     "ariaLabelAttribute": "aria-label",
     "checkboxType": "checkbox",
     "disabledAttribute": "aria-disabled",
@@ -98,6 +100,18 @@
       "remove": "ctl icon ghost mi-remove",
       "open": "is-open"
     }
+  },
+  "menuKeys": {
+    "$note": "The keyboard of an open menu: which elements are its entries, the control inside an entry that takes the focus, the keys that move and the focus rule that says a menu was opened by key.",
+    "entrySelector": ".mi",
+    "hiddenSelector": "[hidden]",
+    "controlSelector": "input",
+    "focusOutEvent": "focusout",
+    "keyboardFocusSelector": ":focus-visible",
+    "moveKeys": ["ArrowDown", "ArrowUp", "Home", "End"],
+    "roleAttribute": "role",
+    "entryRole": "menuitem",
+    "tabIndex": -1
   },
   "notWired": {
     "$note": "A control with no Studio behaviour yet stays focusable (aria-disabled, never disabled) and its click says so in a toast. selector finds the disabled buttons whose title carries the not-wired words; flag marks the ones already converted.",

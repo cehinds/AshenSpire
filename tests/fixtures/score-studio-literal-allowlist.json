@@ -1134,6 +1134,9 @@
     "tools/score-studio/studio/workspace/kit/menu.js": {
       "max": 3
     },
+    "tools/score-studio/studio/workspace/kit/menuKeys.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/kit/modal.js": {
       "max": 2
     },

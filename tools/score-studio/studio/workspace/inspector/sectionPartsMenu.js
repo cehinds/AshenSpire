@@ -13,6 +13,12 @@ import {
     OpenMenuAnchor,
     PlaceMenu,
 } from '../kit/menu.js';
+import {
+    EnableMenuKeys,
+    FocusEntryAt,
+    FocusedEntryIndex,
+    MarkMenuEntries,
+} from '../kit/menuKeys.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { TitleOf } from '../panels/panelsContext.js';
 import { GetPanels } from '../panels/panelsStore.js';
@@ -134,6 +140,15 @@ function fillMenu(node, context)
     ));
 }
 
+// A tick redraws the rows; the focus stays on the row it was on.
+function refillMenu(node, context)
+{
+    const focused = FocusedEntryIndex(node);
+    fillMenu(node, context);
+    MarkMenuEntries(node);
+    FocusEntryAt(node, focused);
+}
+
 /** Opens (or closes, from a second click) the parts menu under the pencil. */
 export function TogglePartsMenu(anchor, sectionId, card, onLayout)
 {
@@ -148,9 +163,10 @@ export function TogglePartsMenu(anchor, sectionId, card, onLayout)
         sectionId,
         card,
         onLayout,
-        refill: () => fillMenu(node, context),
+        refill: () => refillMenu(node, context),
     };
     fillMenu(node, context);
     PlaceMenu(node, anchor, true);
     AnchorMenu(anchor);
+    EnableMenuKeys(node, anchor, CloseMenu);
 }
