@@ -14,7 +14,8 @@
     "search": "Search…",
     "searchLabel": "Search",
     "use": "Use {value}",
-    "empty": "Nothing matches."
+    "empty": "Nothing matches.",
+    "range": "Type a whole number from {min} to {max}."
   },
   "modal": {
     "$note": "The dialog buttons when the caller names none.",

@@ -8,6 +8,7 @@
     "pickerSearchLabel": "workspaceKit.picker.searchLabel",
     "pickerUse": "workspaceKit.picker.use",
     "pickerEmpty": "workspaceKit.picker.empty",
+    "pickerRange": "workspaceKit.picker.range",
     "toastDismiss": "workspaceKit.toast.dismiss",
     "modalOk": "workspaceKit.modal.ok",
     "modalCancel": "workspaceKit.modal.cancel",
