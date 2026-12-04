@@ -1,13 +1,42 @@
 // Asks for the inspector to be drawn again after the card or its state changed; many asks in a
-// row draw once. Only the inspector's own node is drawn, so docked panes such as Playtest keep
+// row draw once. Only the inspector's own nodes are drawn, so docked panes such as Playtest keep
 // their page (a detached game frame would reload).
+import inspector from '../config/inspector.json' with { type: 'json' };
 import render from '../config/panelsRender.json' with { type: 'json' };
 import { CreateCoalescedRender } from '../../kit/coalescedRender.js';
 import { RedrawNode, RedrawPanels } from '../panels/panelsRender.js';
 
+const NOTE_PREFIX = '$';
+const SectionIds = Object.entries(inspector.ids)
+    .filter(([key, id]) => !key.startsWith(NOTE_PREFIX) && id !== render.propsId)
+    .map(([, id]) => id);
+
+function drawnNode(id)
+{
+    return [...document.querySelectorAll(render.selectors.anyNode)]
+        .find((node) => node.dataset[render.dataKeys.node] === id) ?? null;
+}
+
+// A section floated or docked away from Properties is not inside its node, so it is drawn on
+// its own; otherwise it would keep showing (and editing) the card it was drawn with.
+function placedOutside(propsNode)
+{
+    return SectionIds.filter((id) =>
+    {
+        const node = drawnNode(id);
+        return node !== null && !propsNode?.contains(node);
+    });
+}
+
 function drawInspector()
 {
     if (!RedrawNode(render.propsId))
+    {
+        RedrawPanels();
+        return;
+    }
+    const outside = placedOutside(drawnNode(render.propsId));
+    if (!outside.every((id) => RedrawNode(id)))
     {
         RedrawPanels();
     }
