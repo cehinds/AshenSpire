@@ -5,6 +5,7 @@ import { ApplyComponents } from './kit/components.js';
 import { InstallPanelsInteraction } from './panels/panelsInteraction.js';
 import { InitPanels, RedrawPanels } from './panels/panelsRender.js';
 import { InstallPanelsSections } from './panels/panelsSections.js';
+import { InstallTopbar } from './topbar/topbar.js';
 
 function frameElement()
 {
@@ -33,6 +34,7 @@ export function InitWorkspace()
     InstallPanelsSections();
     InstallPanelsInteraction();
     RedrawPanels();
+    InstallTopbar();
     return true;
 }
 
