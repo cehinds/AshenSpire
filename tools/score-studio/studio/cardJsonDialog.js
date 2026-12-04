@@ -206,14 +206,20 @@ export function ExportCardJson(def)
     });
 }
 
-/** Copies one card's JSON text to the clipboard. */
-export function CopyCardJson(def)
+/** The JSON text of one card, as the JSON dialog shows it. */
+export function CardJsonText(def)
 {
-    const text = JSON.stringify(
+    return JSON.stringify(
         shownFields(def),
         null,
         JSON_INDENT,
     );
+}
+
+/** Copies one card's JSON text to the clipboard. */
+export function CopyCardJson(def)
+{
+    const text = CardJsonText(def);
     navigator.clipboard?.writeText(text).then(() => Toast(StudioText(JsonText.copied)));
 }
 
@@ -451,16 +457,15 @@ function rollBackCardJson({
     }
 }
 
-function readDialogCard(error)
+function parseCardJson(text)
 {
     try
     {
-        return { next: JSON.parse(dialogPart(DialogSelector.text).value) };
+        return { next: JSON.parse(text) };
     }
     catch (parseError)
     {
-        error.textContent = StudioText(JsonText.notJson, { message: parseError.message });
-        return null;
+        return { problem: StudioText(JsonText.notJson, { message: parseError.message }) };
     }
 }
 
@@ -477,10 +482,10 @@ function captureRollback()
     };
 }
 
+// Returns '' when the JSON applied, else why it did not (the edit is then rolled back).
 function applyValidCardJson(
     id,
     next,
-    error,
 )
 {
     if (state.selectedCardId !== id)
@@ -506,11 +511,9 @@ function applyValidCardJson(
     catch (applyError)
     {
         rollBackCardJson(rollback);
-        error.textContent = StudioText(JsonText.notApplied, { message: applyError.message });
-        return;
+        return StudioText(JsonText.notApplied, { message: applyError.message });
     }
-    StudioUi.cardJsonDialog.close();
-    Toast(StudioText(JsonText.applied, { name: next.name || id }));
+    return '';
 }
 
 // The card options menu beside the card. Each item runs the handler the rest of the Studio uses.
@@ -549,11 +552,7 @@ export function OpenCardJson(id)
             name: def.name || id,
         },
     );
-    dialogPart(DialogSelector.text).value = JSON.stringify(
-        shownFields(def),
-        null,
-        JSON_INDENT,
-    );
+    dialogPart(DialogSelector.text).value = CardJsonText(def);
     dialogPart(DialogSelector.error).textContent = '';
     StudioUi.cardJsonDialog.showModal();
 }
@@ -590,24 +589,35 @@ export function TemplateCardProblem(card)
     return CardJsonProblem(visible) || scoringProblem(visible);
 }
 
-export function ApplyCardJson()
+/** Applies JSON text to the card `id`; problem is '' when it applied, else the reason. */
+export function ApplyCardJsonText(id, text)
 {
-    const id = StudioUi.cardJsonDialog.dataset.cardId;
-    const error = dialogPart(DialogSelector.error);
-    const parsed = readDialogCard(error);
-    if (!parsed)
+    const parsed = parseCardJson(text);
+    if (parsed.problem)
     {
-        return;
+        return { problem: parsed.problem };
     }
     const problem = nextCardProblem(parsed.next, id);
     if (problem)
     {
-        error.textContent = problem;
+        return { problem };
+    }
+    return {
+        problem: applyValidCardJson(id, parsed.next),
+        name: parsed.next.name || id,
+    };
+}
+
+export function ApplyCardJson()
+{
+    const id = StudioUi.cardJsonDialog.dataset.cardId;
+    const error = dialogPart(DialogSelector.error);
+    const result = ApplyCardJsonText(id, dialogPart(DialogSelector.text).value);
+    error.textContent = result.problem;
+    if (result.problem)
+    {
         return;
     }
-    applyValidCardJson(
-        id,
-        parsed.next,
-        error,
-    );
+    StudioUi.cardJsonDialog.close();
+    Toast(StudioText(JsonText.applied, { name: result.name }));
 }

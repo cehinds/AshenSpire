@@ -15,6 +15,7 @@ import { state, StudioUi } from './studioState.js';
 import { EscapeHtml } from './studioCore.js';
 import { RenderItemCardPreview } from './itemsGallery.js';
 import { StudioText } from '../studioText.js';
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 
 const RELIC = 'relic';
 const WEAPON = 'weapon';
@@ -426,8 +427,15 @@ function renderItemScoreParts(score)
         : mutedHtml(ROW_TAG, ItemText.noParts);
 }
 
-export function RenderItemInspector()
+// options.sync marks a render of every view at once, which must not change what is inspected.
+export function RenderItemInspector(options)
 {
+    if (IsWorkspaceOn())
+    {
+        // The workspace draws the item from its own inspector; the hidden sheet is not kept.
+        StudioUi.workspaceInspectorUi?.refreshItem?.(options);
+        return;
+    }
     const entry = FindGalleryEntity(
         state,
         GalleryKind.Items,

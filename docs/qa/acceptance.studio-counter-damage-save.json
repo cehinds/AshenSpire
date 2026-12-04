@@ -12,12 +12,12 @@
   "scenes": [
     {
       "name": "damage box matches the card face",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"custom.copy_mwx6hh79\"]",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"custom.copy_mwx6hh79\"]"
+          "click": ".tile.card-shape[data-tile-id=\"custom.copy_mwx6hh79\"]"
         },
         {
           "wait": {
@@ -29,14 +29,14 @@
         {
           "kind": "text",
           "label": "Arcane Bolt's gallery face prints its authored 9 damage",
-          "selector": ".studio-card-tile[data-card-id=\"custom.copy_mwx6hh79\"] .card",
+          "selector": ".tile.card-shape[data-tile-id=\"custom.copy_mwx6hh79\"] .card",
           "includes": "9 damage"
         },
         {
           "kind": "text",
-          "label": "Arcane Bolt's editor preview prints 9 damage",
-          "selector": "#inspector-card-preview .card",
-          "includes": "9 damage"
+          "label": "Arcane Bolt's Inspector damage row reads 9",
+          "selector": ".effect-row[data-effect=\"0\"]",
+          "matches": "^Damage9\\D"
         },
         {
           "kind": "consoleErrors",
@@ -51,19 +51,19 @@
         {
           "kind": "text",
           "label": "The face still adds the reference hero's bonus (12 damage)",
-          "selector": ".studio-card-tile[data-card-id=\"custom.copy_mwx6hh79\"] .card",
+          "selector": ".tile.card-shape[data-tile-id=\"custom.copy_mwx6hh79\"] .card",
           "includes": "12 damage"
         }
       ]
     },
     {
       "name": "an unedited card reads Saved",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.acidSplash\"]",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.acidSplash\"]"
+          "click": ".tile.card-shape[data-tile-id=\"core.acidSplash\"]"
         },
         {
           "wait": {
@@ -74,33 +74,33 @@
       "success": [
         {
           "kind": "visible",
-          "label": "The card editor has a Save button",
-          "selector": "#customization-card-save"
+          "label": "The status bar shows the draft state",
+          "selector": ".status-bar .status-item[title^=\"The draft\"]"
         },
         {
           "kind": "text",
           "label": "It reads Saved while the card matches the game",
-          "selector": "#customization-card-save",
+          "selector": ".status-bar .status-item[title^=\"The draft\"]",
           "matches": "^Saved$"
         }
       ],
       "failure": [
         {
-          "kind": "count",
-          "label": "The clean card is marked dirty",
-          "selector": "#customization-card-save.is-dirty",
-          "min": 1
+          "kind": "text",
+          "label": "The clean card is marked as a draft",
+          "selector": ".status-bar .status-item[title^=\"The draft\"]",
+          "matches": "^Draft"
         }
       ]
     },
     {
-      "name": "an edited card shows Save",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.acidSplash\"]",
+      "name": "an edited card shows Draft",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.acidSplash\"]"
+          "click": ".tile.card-shape[data-tile-id=\"core.acidSplash\"]"
         },
         {
           "wait": {
@@ -108,13 +108,21 @@
           }
         },
         {
-          "fill": {
-            "selector": "#edit-sp",
-            "text": "2"
+          "click": "[data-field=\"spCost\"] button.ctl"
+        },
+        {
+          "wait": {
+            "ms": 300
           }
         },
         {
-          "key": "Tab"
+          "key": "Control+A"
+        },
+        {
+          "key": "2"
+        },
+        {
+          "key": "Enter"
         },
         {
           "wait": {
@@ -125,21 +133,15 @@
       "success": [
         {
           "kind": "text",
-          "label": "The edited card's button reads Save",
-          "selector": "#customization-card-save",
-          "matches": "^Save$"
-        },
-        {
-          "kind": "count",
-          "label": "The button is lit as unsaved",
-          "selector": "#customization-card-save.is-dirty:not([disabled])",
-          "eq": 1
+          "label": "The status bar reads Draft after the edit",
+          "selector": ".status-bar .status-item[title^=\"The draft\"]",
+          "matches": "^Draft"
         },
         {
           "kind": "within",
-          "label": "The Save button stays inside the card fields",
-          "selector": "#customization-card-save",
-          "container": "#customization-entity"
+          "label": "The draft state stays inside the status bar",
+          "selector": ".status-bar .status-item[title^=\"The draft\"]",
+          "container": ".status-bar"
         },
         {
           "kind": "consoleErrors",
@@ -154,7 +156,7 @@
         {
           "kind": "text",
           "label": "The edited card still reads Saved",
-          "selector": "#customization-card-save",
+          "selector": ".status-bar .status-item[title^=\"The draft\"]",
           "matches": "^Saved$"
         }
       ]
@@ -162,13 +164,12 @@
     {
       "name": "counter stacks per counter type",
       "url": "/tools/score-studio/index.html",
-      "ready": "#menu-view",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"☐Game rules\")"
         },
         {
           "wait": {

@@ -1,0 +1,85 @@
+{
+  "$note": "Settings for the workspace developer scripts (tools/workspace-dev/*.mjs): which tests run, where Chrome and Playwright are found, the dev server and the pages the checks open.",
+  "tests": {
+    "$note": "Test file patterns: 'focused' runs while working on the workspace, 'full' runs when merging. A '*' matches any run of characters in a file name.",
+    "focused": [
+      "tests/score-studio-workspace*.test.mjs",
+      "tests/studio-mockup-parity.test.mjs",
+      "tests/score-studio-no-literals.test.mjs",
+      "tests/score-studio-ui-text.test.mjs"
+    ],
+    "full": [
+      "tests/score-studio*.test.mjs",
+      "tests/studio-mockup-parity.test.mjs"
+    ],
+    "knownFailures": [
+      "all twelve subclass signatures keep conditions/charges and rebase authored upgrades"
+    ],
+    "failMarker": "✖ ",
+    "failListHeading": "failing tests:"
+  },
+  "browser": {
+    "$note": "The first Chrome and the first Playwright folder that exist are used.",
+    "chromeCandidates": [
+      "C:/Program Files/Google/Chrome/Application/chrome.exe",
+      "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+      "/usr/bin/google-chrome"
+    ],
+    "playwrightCandidates": [
+      "node_modules",
+      "C:/repos/AshenSpire-worktrees/elegant-jang-fbf823/node_modules",
+      "C:/repos/AshenSpire-worktrees/remaining-work-d4feb8/node_modules",
+      "/opt/node-tools/node_modules"
+    ],
+    "playwrightPackage": "playwright"
+  },
+  "server": {
+    "$note": "The Studio dev server the checks start when no --url is given.",
+    "script": "tools/score-studio/launch.mjs",
+    "args": [
+      "--no-open",
+      "--port"
+    ],
+    "host": "http://localhost",
+    "firstPort": 4300,
+    "lastPort": 4399,
+    "readyPath": "/tools/score-studio/index.html",
+    "startTimeoutMs": 30000,
+    "pollMs": 250
+  },
+  "pages": {
+    "$note": "Paths the parity tool and the screenshot open on the server.",
+    "$note_studio": "env=release: the checks compare the page with no Debug menu and no banner, as the mockup has.",
+    "studio": "/tools/score-studio/index.html?layout=Default&env=release",
+    "mockup": "/docs/design/mockup/studio-workspace-mockup.html",
+    "readySelector": "[data-workspace-ready]"
+  },
+  "screenshot": {
+    "$note": "The check's screenshot of the workspace page.",
+    "width": 1280,
+    "height": 800,
+    "settleMs": 8000,
+    "outDir": "qa-sandbox-out/ws-check",
+    "fileName": "studio-1280x800.png"
+  },
+  "register": {
+    "$note": "What ws:register refreshes: the literal ratchet's counts for new or changed files.",
+    "literalBaseline": "tools/score-studio-literal-baseline.mjs",
+    "literalArgs": [
+      "--write"
+    ]
+  },
+  "merge": {
+    "$note": "How ws:merge settles conflicts: unionFiles keep both sides' lines (JSON ones must still parse), regenerateFiles take our side and are rebuilt by ws:register; any other conflict stops the merge.",
+    "unionFiles": [
+      "tools/score-studio/studioText.js",
+      "tools/score-studio/studio/studioModules.json",
+      "tools/score-studio/studio/workspace/workspaceBoot.js"
+    ],
+    "regenerateFiles": [
+      "tests/fixtures/score-studio-literal-allowlist.json"
+    ],
+    "jsonExtension": ".json",
+    "remote": "origin"
+  }
+}

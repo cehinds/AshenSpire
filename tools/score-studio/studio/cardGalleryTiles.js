@@ -42,6 +42,8 @@ import { HasStaleText } from './cardText.js';
 import { RankName } from '../../../src/model/combatPower.js';
 import { RankShiftOf, RenderCardWithLayers } from './cardFace.js';
 import { StudioText } from '../studioText.js';
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
+import { RequestGalleryRedraw } from './workspace/gallery/galleryRedraw.js';
 import { StudioUi } from './studioState.js';
 import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
 
@@ -145,6 +147,11 @@ function decorateCardTile(tile, def)
 
 export function UpdateCardTileInPlace(cardId)
 {
+    if (IsWorkspaceOn())
+    {
+        RequestGalleryRedraw();
+        return;
+    }
     const tile = document.querySelector(GalleryTileSelector(GalleryKind.Cards, cardId));
     const def = state.cards.find(card => card.id === cardId);
     if (!tile || !def)
@@ -239,6 +246,12 @@ function cardStage(def, sc)
         sc,
     );
     return stage;
+}
+
+/** The card's face as the Cards gallery draws it, for the workspace gallery's card tiles. */
+export function CardFaceStage(def)
+{
+    return cardStage(def, ScoreCardEntry(def));
 }
 
 export function cardTile(def)

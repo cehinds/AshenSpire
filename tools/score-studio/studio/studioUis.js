@@ -95,15 +95,6 @@ import { ImportExportUi } from '../importExportUi.js';
 import { PublishUi } from './publishUi.js';
 import { InitDeployPane } from './deployPaneMount.js';
 import {
-    DockHostForRole,
-    DockRoles,
-    IsFeaturePaneShown,
-    OnDockModeChange,
-    OnDockPanesChanged,
-    RevealPane,
-    RevealRole,
-} from './dock/dockWorkspace.js';
-import {
     CurrentViews,
     ResolveMissingView,
 } from './features/featureViews.js';
@@ -120,7 +111,6 @@ import { initGalleryZoom } from '../galleryZoom.js';
 import { InitCardTemplatesUi } from '../cardTemplatesUi.js';
 import { RegisterStudioSaveFile } from '../studioSave.js';
 import { InitStudioSaveUi } from '../studioSaveUi.js';
-import { EmitStudioEvent, StudioEventNames } from './studioEvents.js';
 import { InitCardSaveButton } from './cardSaveButton.js';
 import {
     CreatePaneActions,
@@ -139,7 +129,12 @@ import { fitCardFace } from '../../../src/ui/components/card.js';
 import { DomEvent } from './kit/dom.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 import { NotifyGallerySelectionChanged } from './gallerySelection.js';
+import workspaceInspector from './workspace/config/inspector.json' with { type: 'json' };
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
+import { CurrentView, SetCurrentView } from './workspace/inspector/inspectorState.js';
 
+// Features are views of the customization pane here, never panes of their own.
+const NO_PANE_SHOWN = () => false;
 const ALL_DECKS_ID = 'all';
 const DECKS_VIEW = 'decks';
 const EDITOR_PANEL = 'editor';
@@ -164,6 +159,15 @@ const FieldId = Object.freeze({
     openDecks: 'btn-open-decks',
     itemDecks: 'btn-custom-decks-items',
 });
+
+// A view that is already shown is left alone, so a redraw does not move the focused row.
+function showWorkspaceView(viewId)
+{
+    if (CurrentView() !== viewId)
+    {
+        SetCurrentView(viewId);
+    }
+}
 
 function showTab(tab)
 {
@@ -408,10 +412,23 @@ function initDeckLists()
         onViewStateChange: refreshDeckViewState,
         onOpen: () =>
         {
+            if (IsWorkspaceOn())
+            {
+                showWorkspaceView(DECKS_VIEW);
+                return;
+            }
             StudioUi.cardEditorDockUi?.setView(DECKS_VIEW);
             StudioUi.cardEditorDockUi?.setPanel?.(EDITOR_PANEL);
         },
-        onRowSelect: () => StudioUi.cardEditorDockUi?.showProperties(),
+        onRowSelect: () =>
+        {
+            if (IsWorkspaceOn())
+            {
+                showWorkspaceView(workspaceInspector.views.default);
+                return;
+            }
+            StudioUi.cardEditorDockUi?.showProperties();
+        },
     });
 }
 
@@ -457,10 +474,6 @@ function renderPaneView(view)
 
 function initEditorDock()
 {
-    OnDockModeChange(() => StudioUi.cardEditorDockUi?.redock());
-    OnDockPanesChanged(() => StudioUi.cardEditorDockUi?.syncViews());
-    OnDockPanesChanged(() => EmitStudioEvent(StudioEventNames.layout));
-    OnDockModeChange(() => EmitStudioEvent(StudioEventNames.layout));
     OnFeaturesChanged(() => StudioUi.cardEditorDockUi?.syncViews());
     StudioUi.cardIconsUi = new CardIconsView();
     StudioUi.cardEditorDockUi = initCardEditorDock({
@@ -468,16 +481,14 @@ function initEditorDock()
         selectCard: SelectStudioCard,
         getCardActions: CardMenuActions,
         renderPaneActions: CreatePaneActions(),
-        dockHost: () => DockHostForRole(DockRoles.customization),
-        featureViews: () => CurrentViews(ResolvedFeatures(), IsFeaturePaneShown, StudioText),
+        featureViews: () => CurrentViews(ResolvedFeatures(), NO_PANE_SHOWN, StudioText),
         resolveView: viewId => ResolveMissingView(viewId, {
             known: KnownFeatures(),
             resolved: ResolvedFeatures(),
-            revealPane: RevealPane,
+            revealPane: NO_PANE_SHOWN,
             notify: Toast,
             text: StudioText,
         }),
-        revealInDock: () => RevealRole(DockRoles.customization),
         narrowQuery: NARROW_LAYOUT_QUERY,
         renameCard: () =>
         {

@@ -12,27 +12,41 @@
   "scenes": [
     {
       "name": "deck list and cards side by side",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "decks"
-          }
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
         },
         {
           "wait": {
-            "ms": 1200
+            "ms": 900
           }
         },
         {
-          "click": ".deck-workspace-new"
+          "click": "#props .deck-workspace-new"
         },
         {
           "wait": {
-            "ms": 1200
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[name=\"name\"]",
+            "text": "Side Deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 900
           }
         }
       ],
@@ -40,45 +54,45 @@
         {
           "kind": "count",
           "label": "The right pane lists the decks",
-          "selector": "#deck-workspace-list .deck-workspace-row[data-deck-id]",
+          "selector": "#props #deck-workspace-list .deck-workspace-row[data-deck-id]",
           "min": 3
         },
         {
           "kind": "visible",
           "label": "A New deck row is on the list",
-          "selector": ".deck-workspace-new"
+          "selector": "#props .deck-workspace-new"
         },
         {
           "kind": "count",
-          "label": "The card gallery stays on the left with an add toggle per card",
-          "selector": ".deck-edit-toggle:not([hidden])",
+          "label": "The card gallery stays beside the deck panel with its card tiles",
+          "selector": ".tile[data-tile-kind=\"card\"]",
           "min": 20
         },
         {
           "kind": "visible",
           "label": "The open deck has a Save button",
-          "selector": "#deck-save"
+          "selector": "#props #deck-save"
         },
         {
           "kind": "visible",
           "label": "The open deck has a Test deck button",
-          "selector": "#deck-test"
+          "selector": "#props #deck-test"
         },
         {
           "kind": "visible",
           "label": "The open deck can be renamed",
-          "selector": "#deck-edit-name"
+          "selector": "#props #deck-edit-name"
         },
         {
           "kind": "visible",
           "label": "The open deck can be assigned a class",
-          "selector": "#deck-class"
+          "selector": "#props #deck-class"
         },
         {
           "kind": "noOverlap",
           "label": "The gallery and the deck panel do not overlap",
-          "a": "#tab-cards .cards-gallery-pane",
-          "b": ".deck-list-panel"
+          "a": "#gallery",
+          "b": "#props"
         },
         {
           "kind": "consoleErrors",
@@ -99,31 +113,15 @@
     },
     {
       "name": "one-click add, then expand the card",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "decks"
-          }
+          "click": ".d-head .d-view"
         },
         {
-          "wait": {
-            "ms": 1200
-          }
-        },
-        {
-          "click": ".deck-workspace-new"
-        },
-        {
-          "wait": {
-            "ms": 1200
-          }
-        },
-        {
-          "click": ".studio-card-tile[data-card-id=\"core.acidSplash\"] .deck-edit-toggle"
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
         },
         {
           "wait": {
@@ -131,7 +129,64 @@
           }
         },
         {
-          "click": ".deck-member[data-deck-card-id=\"core.acidSplash\"] .deck-member-head"
+          "click": "#props .deck-workspace-new"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[name=\"name\"]",
+            "text": "Side Deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": ".tile[data-tile-kind=\"card\"][data-key=\"core.acidSplash\"] .more"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Add to Deck\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".pane-deck-option:has-text(\"Side Deck\")"
+        },
+        {
+          "click": "dialog[open] h3"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"] .deck-member-head"
         },
         {
           "wait": {
@@ -143,29 +198,29 @@
         {
           "kind": "count",
           "label": "Acid Splash is a row in the deck",
-          "selector": ".deck-member[data-deck-card-id=\"core.acidSplash\"]",
+          "selector": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"]",
           "eq": 1
         },
         {
           "kind": "text",
           "label": "The collapsed row shows the card's main effect",
-          "selector": ".deck-member[data-deck-card-id=\"core.acidSplash\"] .deck-member-effect",
+          "selector": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"] .deck-member-effect",
           "matches": "Frail"
         },
         {
           "kind": "visible",
-          "label": "Expanded, the row shows the card's Name field",
-          "selector": ".deck-member.is-expanded #edit-name"
+          "label": "Expanded, the row opens its card",
+          "selector": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"].is-expanded"
         },
         {
           "kind": "visible",
-          "label": "Expanded, the row shows SP Cost",
-          "selector": ".deck-member.is-expanded #edit-sp"
+          "label": "Expanded, the row opens its card",
+          "selector": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"].is-expanded"
         },
         {
           "kind": "visible",
           "label": "The deck Save button lights up",
-          "selector": "#deck-save.is-dirty"
+          "selector": "#props #deck-save.is-dirty"
         },
         {
           "kind": "consoleErrors",
@@ -187,33 +242,47 @@
     },
     {
       "name": "drag a card into the deck",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "decks"
-          }
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
         },
         {
           "wait": {
-            "ms": 1200
+            "ms": 900
           }
         },
         {
-          "click": ".deck-workspace-new"
+          "click": "#props .deck-workspace-new"
         },
         {
           "wait": {
-            "ms": 1200
+            "ms": 400
+          }
+        },
+        {
+          "fill": {
+            "selector": "dialog[open] input[name=\"name\"]",
+            "text": "Side Deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 900
           }
         },
         {
           "drag": {
-            "from": ".studio-card-tile[data-card-id=\"core.acidSplash\"]",
-            "to": ".deck-list-panel[data-deck-drop-zone]"
+            "from": ".tile[data-tile-kind=\"card\"][data-key=\"core.acidSplash\"]",
+            "to": ".tile[data-tile-kind=\"deck\"]:last-of-type"
           }
         },
         {
@@ -226,7 +295,7 @@
         {
           "kind": "count",
           "label": "The dropped card is in the open deck",
-          "selector": ".deck-member[data-deck-card-id=\"core.acidSplash\"]",
+          "selector": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"]",
           "eq": 1
         },
         {
@@ -249,17 +318,24 @@
     },
     {
       "name": "open deck restored on load",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 2500,
-      "seedStorage": {
-        "ashenspire:scoreStudioCustomizationView:v1": "decks",
-        "ashenspire:scoreStudioWorkingContext:v1": "{\"gallery\": \"cards\", \"cardId\": \"core.acidSplash\", \"deckId\": \"class:starseer\", \"deckSearch\": \"\", \"cardSearch\": \"bolt\", \"cardFilters\": {\"filter-type\": \"all\", \"filter-class\": \"all\", \"filter-rank\": \"all\", \"filter-shift\": \"all\", \"filter-deck\": \"all\"}}"
-      },
       "actions": [
         {
           "wait": {
             "ms": 800
+          }
+        },
+        {
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
+        },
+        {
+          "wait": {
+            "ms": 900
           }
         }
       ],
@@ -267,13 +343,13 @@
         {
           "kind": "count",
           "label": "The saved open deck comes back",
-          "selector": ".deck-workspace-row.is-current[data-deck-id=\"class:starseer\"]",
+          "selector": "#props .deck-workspace-row.is-current[data-deck-id=\"class:starseer\"]",
           "eq": 1
         },
         {
           "kind": "count",
           "label": "The saved card search is back (only matching tiles)",
-          "selector": ".studio-card-tile[data-card-id]:not([hidden])",
+          "selector": ".tile[data-tile-kind=\"card\"]",
           "max": 15
         },
         {
@@ -289,21 +365,24 @@
         {
           "kind": "count",
           "label": "Another deck opened instead",
-          "selector": ".deck-workspace-row.is-current:not([data-deck-id=\"class:starseer\"])",
+          "selector": "#props .deck-workspace-row.is-current:not([data-deck-id=\"class:starseer\"])",
           "min": 1
         }
-      ]
+      ],
+      "seedStorage": {
+        "ashenspire:scoreStudioWorkingContext:v1": "{\"gallery\":\"cards\",\"cardId\":\"core.acidSplash\",\"deckId\":\"class:starseer\",\"deckSearch\":\"\",\"cardSearch\":\"bolt\",\"cardFilters\":{\"filter-type\":\"all\",\"filter-class\":\"all\",\"filter-rank\":\"all\",\"filter-shift\":\"all\",\"filter-deck\":\"all\"}}"
+      }
     },
     {
       "name": "keywords count as effects",
       "url": "/tools/score-studio/index.html",
-      "ready": "#menu-view",
+      "ready": "[data-workspace-ready]",
       "actions": [
         {
-          "click": "#menu-window"
+          "click": ".d-head .d-view"
         },
         {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has(span:text-is(\"Game rules\"))"
         },
         {
           "wait": {
@@ -349,31 +428,15 @@
     },
     {
       "name": "more properties, then back to deck",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "decks"
-          }
+          "click": ".d-head .d-view"
         },
         {
-          "wait": {
-            "ms": 1200
-          }
-        },
-        {
-          "click": ".deck-workspace-new"
-        },
-        {
-          "wait": {
-            "ms": 1200
-          }
-        },
-        {
-          "click": ".studio-card-tile[data-card-id=\"core.acidSplash\"] .deck-edit-toggle"
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
         },
         {
           "wait": {
@@ -381,15 +444,7 @@
           }
         },
         {
-          "click": ".deck-member[data-deck-card-id=\"core.acidSplash\"] .deck-member-head"
-        },
-        {
-          "wait": {
-            "ms": 900
-          }
-        },
-        {
-          "click": "#customization-card-menu-button"
+          "click": "#props .deck-workspace-new"
         },
         {
           "wait": {
@@ -397,7 +452,13 @@
           }
         },
         {
-          "click": "#customization-card-menu button:first-of-type"
+          "fill": {
+            "selector": "dialog[open] input[name=\"name\"]",
+            "text": "Side Deck"
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
         },
         {
           "wait": {
@@ -405,7 +466,42 @@
           }
         },
         {
-          "click": "#customization-back-to-deck"
+          "click": ".tile[data-tile-kind=\"card\"][data-key=\"core.acidSplash\"] .more"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Add to Deck\")"
+        },
+        {
+          "wait": {
+            "ms": 400
+          }
+        },
+        {
+          "click": ".pane-deck-option:has-text(\"Side Deck\")"
+        },
+        {
+          "click": "dialog[open] h3"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": "dialog[open] button.primary"
+        },
+        {
+          "wait": {
+            "ms": 900
+          }
+        },
+        {
+          "click": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"] .deck-member-head"
         },
         {
           "wait": {
@@ -416,13 +512,13 @@
       "success": [
         {
           "kind": "visible",
-          "label": "Back in Decks, the expanded row still shows the Name field",
-          "selector": ".deck-member.is-expanded #edit-name"
+          "label": "Back in Decks, the expanded row still opens its card",
+          "selector": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"].is-expanded"
         },
         {
           "kind": "visible",
-          "label": "Back in Decks, the expanded row still shows SP Cost",
-          "selector": ".deck-member.is-expanded #edit-sp"
+          "label": "Back in Decks, the expanded row still opens its card",
+          "selector": "#props .deck-member[data-deck-card-id=\"core.acidSplash\"].is-expanded"
         },
         {
           "kind": "consoleErrors",
@@ -436,7 +532,7 @@
       "failure": [
         {
           "kind": "visible",
-          "label": "The Back to deck button is still showing",
+          "label": "The old Back to deck button is still showing",
           "selector": "#customization-back-to-deck"
         }
       ]

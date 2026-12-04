@@ -1,0 +1,177 @@
+{
+  "$note": "Words of row B, the gallery toolbar: the filter's types, tips and sorts, the display and group choices, the count and the pin.",
+  "kinds": {
+    "$note": "A type's name, as the filter and the count show it.",
+    "loadout": "Loadouts",
+    "deck": "Decks",
+    "card": "Cards",
+    "item": "Equipment"
+  },
+  "kindTips": {
+    "$note": "What a type holds.",
+    "loadout": "Gear lists for a class.",
+    "deck": "Card lists for a class.",
+    "card": "Single cards.",
+    "item": "Weapons, armour, relics, consumables."
+  },
+  "sorts": {
+    "$note": "The sort choices and what each does.",
+    "custom": "Custom (drag to reorder)",
+    "name": "Name",
+    "class": "Class",
+    "cp": "Combat power",
+    "kind": "Type"
+  },
+  "sortTips": {
+    "$note": "What each sort does.",
+    "custom": "Your own order; drag tiles to change it.",
+    "name": "A to Z by name.",
+    "class": "Grouped by class.",
+    "cp": "By combat power.",
+    "kind": "By type, in the Filter's order."
+  },
+  "classTips": {
+    "$note": "{class} is a class name.",
+    "classless": "Cards any class can use.",
+    "class": "Show {class} cards and lists."
+  },
+  "display": {
+    "$note": "How the tiles are drawn; the label and tip of each choice.",
+    "head": "Display",
+    "large": {
+      "$note": "The label and the tip of this choice.",
+      "label": "Large grid",
+      "tip": "Big tiles with more art."
+    },
+    "grid": {
+      "$note": "The label and the tip of this choice.",
+      "label": "Grid",
+      "tip": "Standard tiles."
+    },
+    "small": {
+      "$note": "The label and the tip of this choice.",
+      "label": "Small grid",
+      "tip": "Small tiles; name only."
+    },
+    "table": {
+      "$note": "The label and the tip of this choice.",
+      "label": "Table",
+      "tip": "Columns: type, name, class, detail, CP."
+    },
+    "list": {
+      "$note": "The label and the tip of this choice.",
+      "label": "List",
+      "tip": "One line each with details."
+    },
+    "compact": {
+      "$note": "The label and the tip of this choice.",
+      "label": "Compact list",
+      "tip": "One short line each; name only."
+    }
+  },
+  "grouping": {
+    "$note": "Separate sections per type, or one combined set.",
+    "head": "Group",
+    "group:sections": {
+      "$note": "The label and the tip of this choice.",
+      "label": "Separate sections",
+      "tip": "One section per type."
+    },
+    "group:combined": {
+      "$note": "The label and the tip of this choice.",
+      "label": "One combined set",
+      "tip": "Every type in one set, ordered by type."
+    },
+    "toastSections": "Separate sections per type.",
+    "toastCombined": "One combined set, ordered by type."
+  },
+  "view": {
+    "$note": "The view button's tip; {group} and {display} are the current choices.",
+    "tip": "View: {group} · {display}",
+    "pickerTip": "{label}: {tip}",
+    "displayTip": "Display: {label}"
+  },
+  "count": {
+    "$note": "The item count; {count} is how many tiles show.",
+    "one": "{count} item",
+    "many": "{count} items",
+    "orderedByType": " · ordered by type"
+  },
+  "selectAll": {
+    "$note": "The select-all box's word.",
+    "all": "All"
+  },
+  "pin": {
+    "$note": "The pin at the right end of row B.",
+    "unpinTip": "Unpin: fold row B away until you point at it (Ctrl+F1)",
+    "pinTip": "Pin row B open (Ctrl+F1)",
+    "pinnedToast": "Row B pinned open.",
+    "foldedToast": "Row B folds away; point at the thin bar to show it."
+  },
+  "customize": {
+    "$note": "Customize toolbar: the menu rows that open it, its heading, the Reset row and the name of each part.",
+    "head": "Show in the gallery toolbar",
+    "reset": "Reset to default",
+    "resetTip": "Show every part and put them back in their first order.",
+    "resetDone": "Gallery toolbar reset.",
+    "dragTip": "Drag to reorder",
+    "moveUp": "Move left",
+    "moveDown": "Move right",
+    "menuLabel": "Customize gallery toolbar…",
+    "menuTip": "Choose which parts of the gallery toolbar show, and their order. Right-click the toolbar for the same.",
+    "pinnedLabel": "Gallery toolbar pinned (B)",
+    "pinnedTip": "Off: row B folds to a thin bar and drops down when you point at it.",
+    "parts": {
+      "$note": "The name of each part in the Customize list.",
+      "selectAll": "Select all",
+      "count": "Count",
+      "history": "Undo and redo",
+      "codeTools": "Code tools",
+      "search": "Search",
+      "display": "Display and grouping",
+      "filter": "Filter"
+    }
+  },
+  "history": {
+    "$note": "Undo and redo tips.",
+    "undoTip": "Undo (Ctrl+Z)",
+    "redoTip": "Redo (Ctrl+Y)"
+  },
+  "search": {
+    "$note": "The search box.",
+    "placeholder": "Search gallery…",
+    "label": "Search gallery"
+  },
+  "filter": {
+    "$note": "The filter button and the More group of its popover.",
+    "word": "Filter",
+    "moreHead": "More",
+    "rank": "Rank",
+    "rankTip": "Show cards of one rank.",
+    "shifted": "Changed rank only",
+    "shiftedTip": "Show cards whose rank moved from the baseline.",
+    "deck": "In deck",
+    "deckTip": "Show the cards of one deck.",
+    "allOption": "All"
+  },
+  "codeTools": {
+    "$note": "The code tools' tips; each is disabled here.",
+    "back": "Navigate Backward (Ctrl+-); ▾ lists where you have been",
+    "forward": "Navigate Forward (Ctrl+Shift+-); ▾ lists where you came back from",
+    "build": "Build ▾ (Ctrl+Shift+B): configuration, build, rebuild, clean",
+    "findFiles": "Find in Files (Ctrl+Shift+F)",
+    "wrap": "Word wrap (Alt+Z)",
+    "find": "Find (Ctrl+F)",
+    "goToLine": "Go to line (Ctrl+G)",
+    "comment": "Comment or uncomment the selected lines (Ctrl+/)",
+    "format": "Format: trim trailing spaces",
+    "bookmark": "Toggle Bookmark (Ctrl+K)",
+    "prevBookmark": "Previous Bookmark",
+    "nextBookmark": "Next Bookmark",
+    "compare": "Compare with saved: side by side",
+    "debug": "Debug a part: click any part of the screen to open its code with a breakpoint (or Alt+click it any time)",
+    "structure": "Structure: overwrites, repeats and parents",
+    "breakpoint": "Toggle a breakpoint on this line (F9)",
+    "recentPlaces": "Recent places"
+  }
+}

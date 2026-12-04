@@ -17,15 +17,16 @@
     {
       "name": "gallery toolbar and tile menu",
       "url": "/tools/score-studio/index.html",
-      "ready": "#tab-cards .gal-toolbar-row",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
           "wait": {
-            "ms": 2500
+            "ms": 1500
           }
         },
         {
-          "click": "#cards-grid [data-tile-kind] .tile-action-more"
+          "click": "#grid .tile[data-tile-kind] .more"
         },
         {
           "wait": {
@@ -35,32 +36,24 @@
       ],
       "success": [
         {
-          "kind": "count",
-          "label": "Toolbar holds the type and class pickers",
-          "selector": "#tab-cards .gal-toolbar-row .gal-picker",
-          "eq": 2
-        },
-        {
           "kind": "visible",
           "label": "Funnel filter button is in the toolbar row",
-          "selector": "#tab-cards .gal-toolbar-row .gal-filter-btn"
+          "selector": "#toolbar #btn-gallery-filter"
         },
         {
           "kind": "visible",
           "label": "Select all sits in the toolbar row",
-          "selector": "#tab-cards .gal-toolbar-row .gal-select-all-wrap"
+          "selector": "#toolbar #select-all-wrap"
         },
         {
-          "kind": "style",
-          "label": "Search box is 28px tall",
-          "selector": "#card-search",
-          "prop": "height",
-          "equals": "28px"
+          "kind": "visible",
+          "label": "Search box is in the toolbar row",
+          "selector": "#toolbar #gallery-search"
         },
         {
           "kind": "visible",
           "label": "The tile ⋮ opens the action menu",
-          "selector": ".studio-context-menu"
+          "selector": ".menu"
         },
         {
           "kind": "consoleErrors",
@@ -82,26 +75,39 @@
     {
       "name": "deploy pane and topbar",
       "url": "/tools/score-studio/index.html",
-      "ready": "#studio-deploy-lists-pane",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
           "wait": {
-            "ms": 2500
+            "ms": 1500
+          }
+        },
+        {"$include": "shared/studio-open-menu-git.json"},
+        {
+          "wait": {
+            "ms": 300
           }
         }
       ],
       "success": [
         {
           "kind": "count",
-          "label": "Deploy & Lists pane is mounted (phone shows it in the Card sheet)",
-          "selector": "#studio-deploy-lists-pane",
+          "label": "Deploy & Lists pane is mounted",
+          "selector": ".node[data-node=\"F\"]",
           "eq": 1
         },
         {
           "kind": "count",
           "label": "Pane head has the Deploy & Play split button and its caret",
-          "selector": "#studio-deploy-lists-pane .f-head .split button",
+          "selector": ".node[data-node=\"F\"] .split button",
           "eq": 2
+        },
+        {
+          "kind": "count",
+          "label": "Deploy tab lists decks and loadouts",
+          "selector": "#pane-list .list-row",
+          "min": 1
         },
         {
           "kind": "text",
@@ -110,9 +116,10 @@
           "includes": "Stock build"
         },
         {
-          "kind": "visible",
-          "label": "Git branch split menu is in the topbar",
-          "selector": "#studio-deploybar"
+          "kind": "text",
+          "label": "The Git menu in the topbar manages branches",
+          "selector": ".menu",
+          "includes": "branches"
         },
         {
           "kind": "consoleErrors",

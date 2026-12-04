@@ -1,0 +1,84 @@
+{
+  "$note": "How a Studio <dialog> takes the mockup's modal frame on the workspace page (dialogs/*.js): the classes of the mockup's backdrop, panel and footer, the inline style that makes the <dialog> element itself the backdrop, and the dialogs that keep their own size.",
+  "closeOnBackdrop": false,
+  "skipSelector": ".card-editor-modal",
+  "backdropClasses": ["modal-backdrop"],
+  "boxClasses": ["modal", "form-modal"],
+  "backdropStyle": {
+    "$note": "Inline style that turns the <dialog> element into the full-screen backdrop; the mockup's .modal-backdrop class adds the dim colour and the centring.",
+    "position": "fixed",
+    "inset": "0",
+    "width": "100%",
+    "height": "100%",
+    "maxWidth": "none",
+    "maxHeight": "none",
+    "margin": "0",
+    "padding": "0",
+    "border": "0",
+    "borderRadius": "0",
+    "overflow": "hidden",
+    "color": "inherit"
+  },
+  "boxStyle": {
+    "$note": "Inline style on the panel, so the old Studio rules for the form do not stretch it.",
+    "boxSizing": "border-box"
+  },
+  "sizes": {
+    "$note": "Dialogs whose content needs more room than the mockup's 400px panel; the first selector that matches wins. Values are CSS lengths.",
+    "list": [
+      {
+        "selector": "#rebalance-modal",
+        "style": {
+          "width": "min(980px, 96%)",
+          "height": "min(640px, 94%)",
+          "maxHeight": "94%",
+          "overflow": "hidden",
+          "padding": "0"
+        }
+      },
+      {
+        "selector": ".studio-modal-wide, .subclass-catalog-modal, .card-filters-modal, .item-filters-modal, .generate-cards-modal, .content-modal, .desktop-panel",
+        "style": {
+          "width": "min(820px, 94%)"
+        }
+      }
+    ]
+  },
+  "mappedClasses": {
+    "$note": "Old Studio classes inside a dialog and the mockup classes that go with them: the footer row, the buttons and the form controls. The old button classes come off while the dialog shows.",
+    "list": [
+      {
+        "selector": ".modal-actions, .publish-dialog-actions",
+        "add": ["modal-buttons"],
+        "remove": []
+      },
+      {
+        "selector": ".s-btn",
+        "add": ["ctl"],
+        "remove": ["s-btn"]
+      },
+      {
+        "selector": ".s-btn-primary",
+        "add": ["primary"],
+        "remove": ["s-btn-primary"],
+        "style": {
+          "$note": "The game's own button.primary rule adds a shadow the mockup's buttons do not have.",
+          "boxShadow": "none"
+        }
+      },
+      {
+        "selector": "input[type=text], input[type=number], input[type=search], select, textarea",
+        "add": ["ctl"],
+        "remove": []
+      }
+    ]
+  },
+  "events": {
+    "$note": "DOM names the frame listens to.",
+    "openAttribute": "open",
+    "modalPseudo": ":modal",
+    "click": "click"
+  },
+  "tagName": "DIALOG",
+  "wrapperTag": "div"
+}

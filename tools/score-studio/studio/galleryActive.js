@@ -12,6 +12,7 @@ import { GalleryGrid } from './galleryView.js';
 import { IsNarrowLayout } from './studioEnv.js';
 import { OpenInspectorSheet } from './inspectorSheet.js';
 import { activeEntities, GalleryView } from './cardGallery.js';
+import { NotifyGallerySelected } from './workspace/gallery/galleryRedraw.js';
 
 export const GalleryTileClass = Object.freeze({
     [GalleryKind.Cards]: 'studio-card-tile',
@@ -76,6 +77,7 @@ function markActiveTile(kind, activeId)
     {
         tile.classList.toggle(SELECTED_TILE_CLASS, tile.dataset[datasetKey] === activeId);
     }
+    NotifyGallerySelected(kind);
 }
 
 function renderActiveEntityViews(kind)

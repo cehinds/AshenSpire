@@ -1,0 +1,14 @@
+  .status-bar { display: flex; align-items: center; gap: 12px; height: 24px; padding: 0 8px; border-top: 1px solid var(--line); background: var(--panel); font-size: 12px; z-index: var(--z-topbar, 22); }
+  .zoom-box { display: inline-flex; align-items: center; height: 20px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
+  .zoom-box:focus-within { border-color: var(--accent); }
+  .zoom-input { width: 50px; border: 0; background: none; color: var(--fg); font: inherit; padding: 0 2px 0 6px; outline: none; }
+  .zoom-caret { border: 0; border-left: 1px solid var(--line); background: none; color: var(--muted); height: 100%; padding: 0 5px; cursor: pointer; }
+  .zoom-caret:hover { color: var(--fg); }
+  .status-item { display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 6px; border: 0; border-radius: 4px; background: none; color: var(--fg); font: inherit; cursor: pointer; }
+  .status-item:hover { background: var(--raised); }
+  .status-issues .ok { color: #3fb27f; }
+  .status-issues .bad { color: #e05a5a; }
+  .status-issues .warn { color: #e0a84a; }
+
+  #select-all-wrap, #tb-count { flex: none; white-space: nowrap; }
+

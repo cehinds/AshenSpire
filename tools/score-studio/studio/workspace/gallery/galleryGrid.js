@@ -1,0 +1,217 @@
+// The gallery's sections, the mockup's sectionTiles and renderGrid: each section's tile holder is
+// filled with a New tile and the rows of its kind, in the display the section is set to. Row B
+// plugs its search, filter and display in through ConfigureGallery.
+import gallery from '../config/gallery.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { state } from '../../studioState.js';
+import { SelectionOf } from '../../gallerySelection.js';
+import { KindOfSection } from '../panels/panelsShared.js';
+import { El } from '../kit/el.js';
+import { BeginFaces, KeepFaces } from './galleryFaces.js';
+import { GalleryEntries } from './galleryStudioSource.js';
+import { NewTile } from './galleryNew.js';
+import { RenderTile } from './galleryTile.js';
+
+const { classes, tags, selectors, modes, kinds, limits, tableColumns, faceKinds } = gallery;
+const settings = {
+    queryOf: () => '',
+    filterRows: rows => rows,
+    displayOf: () => modes.default,
+};
+const previousIds = new Map();
+let pass = null;
+let flash = {
+    kind: null,
+    id: null,
+};
+
+/** Replaces any of the gallery's inputs: queryOf(), filterRows(rows, kind), displayOf(kind). */
+export function ConfigureGallery(changes)
+{
+    Object.assign(settings, changes);
+}
+
+// All sections of one paint share one read of Studio's data and one run of the face watcher.
+function sharedEntries()
+{
+    if (!pass)
+    {
+        BeginFaces();
+        pass = GalleryEntries();
+        KeepFaces(pass);
+        queueMicrotask(() =>
+        {
+            pass = null;
+        });
+    }
+    return pass;
+}
+
+function currentIdOf(kind)
+{
+    if (kind === kinds.card)
+    {
+        return state.selectedCardId;
+    }
+    return kind === kinds.item
+        ? state.selectedItemKey
+        : null;
+}
+
+function tileView()
+{
+    return {
+        query: settings.queryOf(),
+        flashId: flash.id,
+        isChecked: entry => SelectionOf(entry.kind).isSelected(entry.id),
+        isCurrent: entry => currentIdOf(entry.kind) === entry.id,
+    };
+}
+
+function tableHead()
+{
+    const head = El(tags.div, classes.tableHead);
+    tableColumns.forEach(column =>
+    {
+        head.append(El(tags.span, '', StudioText(`workspaceGallery.tableHead.${column}`)));
+    });
+    return head;
+}
+
+function setMode(tiles, mode, kindList)
+{
+    const stale = [...tiles.classList].filter(name => name.startsWith(classes.modePrefix));
+    tiles.classList.remove(...stale);
+    tiles.classList.add(`${classes.modePrefix}${mode}`);
+    tiles.classList.toggle(classes.cardTiles, kindList.some(kind => faceKinds.includes(kind)));
+}
+
+function rowsOf(kindList)
+{
+    const wanted = new Set(kindList);
+    const rows = sharedEntries().filter(row => wanted.has(row.kind));
+    const single = kindList.length === 1;
+    return settings.filterRows(rows, single ? kindList[0] : null);
+}
+
+/** Fills a tile holder with the New tile and the rows of the kinds, and sets its head count. */
+export function FillTiles(tiles, kindList, head)
+{
+    const rows = rowsOf(kindList);
+    const mode = settings.displayOf(kindList[0]);
+    const view = tileView();
+    setMode(tiles, mode, kindList);
+    tiles.replaceChildren();
+    if (mode === modes.table)
+    {
+        tiles.append(tableHead());
+    }
+    tiles.append(NewTile(kindList));
+    rows.forEach(row => tiles.append(RenderTile(row, view)));
+    const count = head?.querySelector(selectors.headCount);
+    if (count)
+    {
+        count.textContent = String(rows.length);
+    }
+}
+
+/** The pane id of a gallery section node or docked section pane, as its kind. */
+function kindOfHost(host)
+{
+    return KindOfSection(host.dataset.node || host.dataset.pane);
+}
+
+function sectionHosts()
+{
+    const nodes = [...document.querySelectorAll(selectors.sectionNode)];
+    const panes = [...document.querySelectorAll(selectors.sectionPane)];
+    return [...nodes, ...panes]
+        .map(host => ({
+            host,
+            kind: kindOfHost(host),
+        }))
+        .filter(section => section.kind in kinds);
+}
+
+/** Fills one section host (a well node or a docked pane body) from Studio's data. */
+export function FillSectionHost(host, kind)
+{
+    const tiles = host.querySelector(selectors.tiles);
+    if (!tiles || !(kind in kinds))
+    {
+        return;
+    }
+    FillTiles(tiles, [kind], host.querySelector(selectors.head));
+}
+
+function newIdOfKind(kind, entries)
+{
+    const ids = entries.filter(row => row.kind === kind).map(row => row.id);
+    const before = previousIds.get(kind);
+    previousIds.set(kind, new Set(ids));
+    if (!before?.size)
+    {
+        return null;
+    }
+    const added = ids.filter(id => !before.has(id));
+    return added.length === 1
+        ? added[0]
+        : null;
+}
+
+function revealNew(kind, id)
+{
+    const query = selectors.tileByKey.replace('{key}', CSS.escape(id));
+    const tile = [...document.querySelectorAll(query)]
+        .find(candidate => candidate.dataset.tileKind === kind);
+    tile?.scrollIntoView({ block: 'nearest' });
+}
+
+function flashNew(entries)
+{
+    const added = gallery.kindOrder
+        .map(kind => ({
+            kind,
+            id: newIdOfKind(kind, entries),
+        }))
+        .find(found => found.id);
+    if (!added)
+    {
+        return;
+    }
+    flash = added;
+    setTimeout(() =>
+    {
+        flash = { kind: null, id: null };
+        RedrawGallery();
+    }, limits.flashMs);
+}
+
+/** Draws every section of the gallery again from Studio's data. */
+export function RedrawGallery()
+{
+    const entries = sharedEntries();
+    const hosts = sectionHosts();
+    if (!hosts.length)
+    {
+        return;
+    }
+    flashNew(entries);
+    hosts.forEach(({ host, kind }) => FillSectionHost(host, kind));
+    if (flash.id)
+    {
+        revealNew(flash.kind, flash.id);
+    }
+}
+
+/** Marks the tiles that are the active card or equipment, without a redraw. */
+export function MarkCurrentTiles(galleryKind)
+{
+    const kind = gallery.galleryKinds[galleryKind] ?? galleryKind;
+    const activeId = currentIdOf(kind);
+    const query = selectors.currentTiles.replace('{kind}', kind);
+    document.querySelectorAll(query).forEach(tile =>
+    {
+        tile.classList.toggle(classes.current, tile.dataset[gallery.attributes.key] === activeId);
+    });
+}

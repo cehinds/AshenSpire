@@ -1,0 +1,461 @@
+{
+  "$note": "Words of the workspace inspector: the D header, the views, the card menu and the Card basics and Card text sections.",
+  "views": {
+    "$note": "The D header's view menu: the label of each view, and its tip.",
+    "properties": "Properties",
+    "design": "Design",
+    "weights": "Weights",
+    "icons": "Card icons",
+    "rules": "Game rules",
+    "play": "Play",
+    "decks": "Deck lists",
+    "tips": {
+      "$note": "One line per view, shown on hover.",
+      "properties": "Edit the card's sections.",
+      "design": "How the card looks: frame, art, rarity glow.",
+      "weights": "Where its combat power comes from.",
+      "icons": "Pick the icon shown on the card.",
+      "rules": "Rules that touch this card.",
+      "play": "Playtest this card.",
+      "decks": "The decks this card is in."
+    },
+    "openedIn": "{view} is open in {pane}.",
+    "openIn": "Show {pane}"
+  },
+  "menu": {
+    "$note": "Words of the card menu's own entries and sub-menus.",
+    "autoName": {
+      "$note": "The Auto-name switch: its row and what each state says.",
+      "label": "Auto-name",
+      "on": "on",
+      "off": "off",
+      "tip": "Name the card from its main effect and keep the name up to date as you edit.",
+      "toastOn": "Auto-name on. The card follows its naming convention.",
+      "toastOff": "Auto-name off. The card keeps its name."
+    },
+    "deck": {
+      "$note": "The menus Add to deck and Remove from deck open: a heading, and a line when no deck fits.",
+      "addHead": "Add to deck",
+      "removeHead": "Remove from deck",
+      "none": "No deck holds this card."
+    }
+  },
+  "header": {
+    "$note": "The D header's tips; {name} is the card's name, {field} a field's label.",
+    "nameTip": "Card name. Type to rename; Enter saves, Esc cancels.",
+    "nameLabel": "Card name",
+    "cp": "CP {cp}",
+    "fieldTip": "{field}: {value}. Click to change.",
+    "tightTip": "Shown here because the header is too narrow for it.",
+    "menuTip": "Card actions: Duplicate, Template, Delete and more",
+    "lockOnTip": "Unlock: Properties follows the card you click",
+    "lockOffTip": "Lock Properties on {name} while you click other cards",
+    "locked": "Properties locked on {name}.",
+    "unlocked": "Properties follows your selection again.",
+    "renamed": "Renamed to {name}.",
+    "noCard": "Pick a card in the gallery.",
+    "searchField": "Search {field}…",
+    "viewMissing": "This view is not available yet.",
+    "recentHint": "recent"
+  },
+  "fields": {
+    "$note": "Card basics fields: the label on the left and the tip on hover.",
+    "class": {
+      "$note": "The Class field.",
+      "label": "Class",
+      "tip": "Which class can use it."
+    },
+    "school": {
+      "$note": "The School field.",
+      "label": "School",
+      "tip": "Magic uses Mana; Martial uses Stamina."
+    },
+    "type": {
+      "$note": "The Type field.",
+      "label": "Type",
+      "tip": "How the card plays: its Card Type."
+    },
+    "rarity": {
+      "$note": "The Rarity field.",
+      "label": "Rarity",
+      "tip": "How often it shows up."
+    },
+    "target": {
+      "$note": "The Target field.",
+      "label": "Target",
+      "tip": "Who it hits."
+    },
+    "spCost": {
+      "$note": "The SP cost field.",
+      "label": "SP cost",
+      "tip": "Stamina a fight charges for it."
+    },
+    "mpCost": {
+      "$note": "The MP cost field.",
+      "label": "MP cost",
+      "tip": "Mana a fight charges for it."
+    },
+    "hpCost": {
+      "$note": "The HP cost field.",
+      "label": "HP cost",
+      "tip": "Health it costs to play."
+    },
+    "costRule": {
+      "$note": "The Price field.",
+      "label": "Price",
+      "tip": "Formula lets the cost formula price it; Set keeps the SP and MP shown."
+    },
+    "schools": {
+      "$note": "The School choices.",
+      "martial": "Martial",
+      "magic": "Magic",
+      "both": "Both"
+    },
+    "costRules": {
+      "$note": "The Price choices.",
+      "formula": "Formula",
+      "set": "Set"
+    },
+    "typeNumber": "Type a number…",
+    "sourceOwn": "{field} is set on this card.",
+    "sourceEdited": "{field} was changed here; it differs from the game card.",
+    "sourceDefault": "{field} is as the game has it."
+  },
+  "basics": {
+    "$note": "The Card basics section.",
+    "add": "+ Add",
+    "addTip": "Add a field to Card basics",
+    "removeTip": "Remove {field} from card basics",
+    "weightTip": "{field} weight {weight}. Click to edit it.",
+    "everyField": "Every field is already shown.",
+    "none": "No fields. + Add picks one.",
+    "searchFields": "Search fields…",
+    "added": "Added {field}.",
+    "removed": "Removed {field}.",
+    "changed": "{field}: {value}.",
+    "noCard": "Pick a card in the gallery to edit it."
+  },
+  "text": {
+    "$note": "The Card text section.",
+    "auto": "Auto",
+    "custom": "Custom",
+    "autoTip": "Auto writes the text from the effects. Click to type your own.",
+    "customTip": "The text is as typed. Click to write it from the effects.",
+    "editTip": "Click to edit the card text.",
+    "editTitle": "Card text",
+    "editLabel": "Text",
+    "apply": "Apply",
+    "empty": "No text.",
+    "autoOn": "Card text is written from the effects.",
+    "autoOff": "Card text is as typed."
+  },
+  "section": {
+    "$note": "A section's chrome: undo and apply, the code button, the pencil and the more menu; {name} is the section, {card} the card.",
+    "undo": "Undo",
+    "undone": "Undone",
+    "undoTip": "Step {name} back one change ({count} kept)",
+    "undoNothing": "nothing to undo, {name} has no changes since it was applied.",
+    "undoneToast": "Stepped {name} back one change.",
+    "apply": "Apply",
+    "applied": "Applied",
+    "applyTip": "Keep {name} as it is now",
+    "applyNothing": "nothing to apply, {name} has no changes.",
+    "appliedToast": "Applied {name} for {card}: {count} changed.",
+    "backToApplied": "Back to applied",
+    "backTip": "Drop every change since the last Apply.",
+    "backNothing": "nothing to drop, {name} has no changes since it was applied.",
+    "backedToast": "{name} is back to what you applied.",
+    "saveCard": "Save card to its file",
+    "saveCardTip": "Write this card to its JSON file in the game",
+    "pencilTip": "Choose what {name} shows",
+    "codeTip": "Open {name} in the Code view",
+    "codeOpened": "Opened {card} in Code at {name}.",
+    "codeNoFile": "this card has no JSON file to open.",
+    "moreTip": "{name}: undo, apply and more",
+    "partsHead": "Show in {name}",
+    "partsReset": "Reset to default",
+    "partsResetTip": "Show the parts {name} starts with, in their order.",
+    "partsResetDone": "{name} shows its default parts again.",
+    "partsHidden": "{part} hidden in {name}.",
+    "partsShown": "{part} shown in {name}.",
+    "partsMoveUp": "Move up",
+    "partsMoveDown": "Move down",
+    "layout": "Layout…",
+    "layoutTip": "Columns and label width",
+    "settingsTitle": "Edit {name}",
+    "settingsSaved": "Updated {name} settings.",
+    "settingsNote": "How Card basics lays out its fields.",
+    "columns": "Columns",
+    "labelWidth": "Label width (px)",
+    "save": "Save",
+    "parts": {
+      "$note": "The label of each part a section can show (Card basics' fields use their own labels).",
+      "E3": {
+        "$note": "The parts the E3 section can show.",
+        "target": "Target",
+        "multiplier": "Multiplier",
+        "points": "Points"
+      },
+      "E4": {
+        "$note": "The parts the E4 section can show.",
+        "weights": "Weights"
+      },
+      "E5": {
+        "$note": "The parts the E5 section can show.",
+        "mode": "Auto or Custom mark",
+        "warnings": "Warnings"
+      }
+    }
+  },
+  "effects": {
+    "$note": "The Effects section: the row words, the tips and the toasts. {name} is the effect, {value} what it became.",
+    "add": "+ Add",
+    "addTip": "Add an effect or a status",
+    "searchAdd": "Search effects and statuses…",
+    "searchStatus": "Search statuses…",
+    "searchTarget": "Search targets…",
+    "typeNumber": "Type a number…",
+    "none": "No effects. + Add picks one.",
+    "formula": "formula",
+    "formulaTip": "Worked out by a formula; it has no number to edit.",
+    "shared": "shared",
+    "sharedTip": "An earlier row of the same kind carries the score for both.",
+    "perStack": "+{weight}/stack",
+    "nameTip": "{name}: click to change.",
+    "nameLockedTip": "{name}. To use another effect, remove this one and add it.",
+    "stacksTip": "Stacks. Click to change; type any number.",
+    "amountTip": "Amount. Click to change; type any number.",
+    "targetTip": "Target. Click to change.",
+    "multiplierTip": "Whether it helps you (×1) or hurts you (×-1). Studio works it out from the effect and its target.",
+    "pointsTip": "Points it adds to the card: {why}",
+    "removeTip": "Remove this effect",
+    "added": "Added {name}.",
+    "removed": "Removed {name}.",
+    "status": "{name} is now {value}.",
+    "stacks": "{name} stacks: {value}.",
+    "amount": "{name} amount: {value}.",
+    "target": "{name} target: {value}.",
+    "details": {
+      "$note": "The labels of the unfolded row.",
+      "effect": "Effect",
+      "status": "Status",
+      "stacks": "Stacks",
+      "amount": "Amount",
+      "target": "Target",
+      "multiplier": "Multiplier",
+      "points": "Points"
+    },
+    "targets": {
+      "$note": "Short words for the targets, by Studio's target id.",
+      "enemy": "Enemy",
+      "allEnemies": "All enemies",
+      "randomEnemy": "Random enemy",
+      "self": "Self",
+      "ally": "Ally",
+      "allAllies": "All allies"
+    }
+  },
+  "tags": {
+    "$note": "The Tags section: the chip words, the picker and the toasts. {name} is the tag or keyword.",
+    "add": "+ Add",
+    "addTip": "Add a tag or a keyword",
+    "search": "Search tags…",
+    "searchWeight": "Type a weight…",
+    "none": "No tags. + Add picks one.",
+    "noMatch": "No tag matches. Every match is already on the card.",
+    "recent": "Recent",
+    "chipTip": "{about} Weight {weight}.",
+    "weightTip": "Weight {weight}. Click to change it for every card (shown in Weights until Apply).",
+    "removeLabel": "Remove {name}",
+    "added": "Added {name}.",
+    "removed": "Removed {name}.",
+    "weightStaged": "{name} weight is now {value} (Apply it in Weights)."
+  },
+  "studio": {
+    "$note": "The sections only Studio has (Upgrades, Appearances, Art layers, Override, Score parts): their names, row labels, tips and toasts.",
+    "sections": {
+      "$note": "The label of each section.",
+      "upgrades": "Upgrades",
+      "appearances": "Appearances",
+      "art": "Art layers",
+      "override": "Override",
+      "scoreParts": "Score parts"
+    },
+    "noCard": "Pick a card in the gallery to see this.",
+    "upgrade": {
+      "$note": "Upgrades: what the upgraded card changes.",
+      "none": "No upgrade changes.",
+      "sp": "SP cost",
+      "mp": "MP cost",
+      "same": "Same",
+      "costTip": "The {pool} once upgraded. Same keeps the base cost ({base}).",
+      "valueTip": "{name} once upgraded. Click to change.",
+      "targetLabel": "{name} target",
+      "targetTip": "Who {name} targets once upgraded. Click to change.",
+      "targetChanged": "Upgraded {name}: {value}.",
+      "typeNumber": "Type a number…",
+      "changed": "Upgraded {name}: {value}."
+    },
+    "appearances": {
+      "$note": "Appearances: where the card is used.",
+      "decks": "Custom decks",
+      "decksTip": "The custom decks that hold this card.",
+      "pools": "Card pools",
+      "poolsTip": "The pools that offer this card (read only).",
+      "starter": "Starter: {name}",
+      "starterTip": "Copies of the card in the {name} starter deck. Click to change; it saves the file.",
+      "none": "None",
+      "copies": "{count}",
+      "changed": "{name}: {value} copies.",
+      "poolEntry": "{pool} {key}",
+      "deckCopies": "{name} ×{count}"
+    },
+    "art": {
+      "$note": "Art layers: which layers of the card art show.",
+      "none": "No art layers.",
+      "shown": "Shown",
+      "hidden": "Hidden",
+      "tip": "{name}: click to show or hide it.",
+      "lockedTip": "{name} cannot be hidden.",
+      "assetTip": "{name} shows {asset}. Click to pick its art on this card.",
+      "assetChanged": "{name} art: {value}.",
+      "assetSearch": "Search art…",
+      "orderChanged": "Art layers reordered.",
+      "gripTip": "Drag to reorder this card's layers, or press Alt+Up or Alt+Down.",
+      "gripFixedTip": "The background stays at the bottom.",
+      "resetLabel": "Layers",
+      "reset": "Reset to default layers",
+      "resetTip": "Drop this card's own layer art, order and hidden layers.",
+      "resetOffTip": "This card already uses the default layers.",
+      "resetDone": "Art layers reset to default.",
+      "changed": "{name} is now {value}."
+    },
+    "override": {
+      "$note": "Override: fix the rank or CP instead of the score.",
+      "enabled": "Override",
+      "enabledTip": "Replace the scored rank and CP with the numbers below.",
+      "rank": "Rank",
+      "rankTip": "The rank the card gets while the override is on.",
+      "cp": "CP",
+      "cpTip": "The CP the card gets while the override is on.",
+      "on": "On",
+      "off": "Off",
+      "auto": "Scored",
+      "typeNumber": "Type a number…",
+      "changed": "Override {name}: {value}."
+    },
+    "scoreParts": {
+      "$note": "Score parts: where the CP comes from.",
+      "cp": "CP",
+      "cpTip": "The card's combat power now.",
+      "rank": "Rank",
+      "rankTip": "The rank this CP gives.",
+      "none": "No parts score.",
+      "partTip": "{about}"
+    }
+  },
+  "item": {
+    "$note": "The equipment inspector: the header, the sections' names, the rows and the toasts when a gear tile is the one inspected.",
+    "noItem": "Pick equipment in the gallery to see it here.",
+    "confirmDelete": {
+      "$note": "Asked before the item menu's Delete runs; {name} is the item.",
+      "heading": "Delete {name}?",
+      "note": "The item is removed from the gallery and every loadout. Undo brings it back.",
+      "confirm": "Delete"
+    },
+    "kinds": {
+      "$note": "What each kind of equipment is called.",
+      "weapon": "Weapon",
+      "armour": "Armour",
+      "relic": "Relic"
+    },
+    "header": {
+      "$note": "The equipment header's tips and toasts.",
+      "nameTip": "Item name. Type to rename; Enter saves, Esc cancels.",
+      "nameLabel": "Item name",
+      "kindTip": "{kind}: what kind of equipment this is. It cannot change.",
+      "typeTip": "{field}: {value}. Click to change.",
+      "cp": "CP {cp} · {rank}",
+      "cpTip": "The item's combat power and rank now.",
+      "menuTip": "Item actions: Duplicate, Add to loadout, Delete and more",
+      "renamed": "Renamed to {name}.",
+      "searchField": "Search {field}…"
+    },
+    "sections": {
+      "$note": "The names the card sections take while equipment is inspected.",
+      "basics": "Item basics",
+      "traits": "Traits",
+      "override": "Score override",
+      "parts": "Score breakdown"
+    },
+    "fields": {
+      "$note": "The item basics rows: label and tip of each.",
+      "rarity": "Rarity",
+      "rarityTip": "How rare the item is.",
+      "weaponType": "Weapon type",
+      "weaponTypeTip": "The weapon's type; it sets the base traits and the poise damage.",
+      "armourGroup": "Armour group",
+      "armourGroupTip": "The armour's weight group; it sets the base traits.",
+      "poiseDamage": "Poise damage",
+      "poiseDamageTip": "The poise the weapon takes off with each hit.",
+      "range": "Range",
+      "rangeTip": "How far the weapon reaches.",
+      "poise": "Armour poise",
+      "poiseTip": "The poise the armour adds.",
+      "typeNumber": "Type a number…",
+      "typeOption": "{label} (Poise {poise})",
+      "changed": "{field}: {value}."
+    },
+    "traits": {
+      "$note": "Traits: what the type gives the item and the traits added to it.",
+      "add": "+ Add",
+      "addTip": "Add a trait to this item.",
+      "searchAdd": "Search traits…",
+      "none": "No added traits.",
+      "relicNote": "A relic has no traits; its properties show below.",
+      "base": "Base: {label} ({raw})",
+      "baseTip": "Given by the item's type or group; it cannot be removed here.",
+      "property": "Property: {prop}",
+      "passiveRelic": "Passive or trigger relic",
+      "noBase": "No inherited type or group traits",
+      "amountTip": "{name}: click to change the amount.",
+      "pointsTip": "The score points this trait adds. It follows the scoring weights.",
+      "points": "{points} pts",
+      "removeTip": "Remove this trait",
+      "removed": "Removed {name}.",
+      "added": "Added {name}.",
+      "changed": "{name}: {value}.",
+      "typeNumber": "Type a number…"
+    },
+    "override": {
+      "$note": "Score override: fix the item's rank or CP instead of its score.",
+      "enabled": "Override",
+      "enabledTip": "Replace the scored rank and CP with the numbers below.",
+      "rank": "Rank",
+      "rankTip": "The rank the item gets while the override is on.",
+      "cp": "CP",
+      "cpTip": "The CP the item gets while the override is on.",
+      "on": "On",
+      "off": "Off",
+      "auto": "Scored",
+      "typeNumber": "Type a number…",
+      "changed": "Override {name}: {value}."
+    },
+    "parts": {
+      "$note": "Score breakdown: where the item's CP comes from.",
+      "cp": "CP",
+      "cpTip": "The item's combat power now.",
+      "rank": "Rank",
+      "rankTip": "The rank this CP gives.",
+      "convention": "Convention name",
+      "conventionTip": "The name the naming convention gives this item.",
+      "none": "No scored parts (raw 0)."
+    },
+    "autoName": {
+      "$note": "The Use convention name button.",
+      "label": "Use convention name",
+      "tip": "Set this item's name to its convention name.",
+      "done": "Named {name}."
+    }
+  }
+}

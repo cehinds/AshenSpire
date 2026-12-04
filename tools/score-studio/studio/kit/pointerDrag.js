@@ -1,9 +1,9 @@
 // One pointer drag for the dock kit's splitters and title drag: a start threshold, move, drop,
 // and Escape or a cancelled pointer to put everything back. The listeners last for one drag.
-import dockConfig from './dockablePane.json' with { type: 'json' };
+import dragConfig from './pointerDrag.json' with { type: 'json' };
 import { On } from './dom.js';
 
-const { events: PointerEvents, keys: Keys } = dockConfig;
+const { events: PointerEvents, keys: Keys } = dragConfig;
 
 function pointOf(event)
 {

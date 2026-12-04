@@ -1,0 +1,294 @@
+{
+  "$note": "Mockup CSS port, verbatim: copied rules keep the mockup formatting (single-line rules, K&R braces), so the CODE-STYLE brace rule does not apply to these files. Lines are 1-based numbers in docs/design/mockup/studio-workspace-mockup.html. The CSS body is lines 5-1158; lines 4 and 1159 are the style tags. Files are contiguous ranges in original order; never regroup, because the mockup overrides rules far apart. The rewrites listed here are the only edits.",
+  "source": "docs/design/mockup/studio-workspace-mockup.html",
+  "first": 5,
+  "last": 1158,
+  "excluded": [
+    {
+      "from": 50,
+      "to": 75,
+      "$note": ".page, .controls, .compare, .cmp*, .tiles-always (annotation intro bar and compare)"
+    },
+    {
+      "from": 76,
+      "to": 80,
+      "$note": ".json-input, .json-view, .json-pre, .frame-wrap, .labels-off .frame-wrap (JSON panel, frame wrapper)"
+    },
+    {
+      "from": 126,
+      "to": 129,
+      "$note": ".btn-raised variants (option switch)"
+    },
+    {
+      "from": 132,
+      "to": 132,
+      "$note": ".btn-raised .frame select.ctl"
+    },
+    {
+      "from": 448,
+      "to": 462,
+      "$note": "Feedback labels: .lbl, .lbl.main, .lbl.sub, .labels-off .lbl"
+    },
+    {
+      "from": 1131,
+      "to": 1139,
+      "$note": "Notes: .notes, .note*"
+    }
+  ],
+  "files": [
+    {
+      "file": "00-tokens.css",
+      "from": 5,
+      "to": 49,
+      "$note": "Design tokens (:root), base, body."
+    },
+    {
+      "file": "10-frame-controls.css",
+      "from": 50,
+      "to": 185,
+      "$note": "Frame, one control system, flat buttons, dock guide, split, pill, badge."
+    },
+    {
+      "file": "20-topbar.css",
+      "from": 186,
+      "to": 224,
+      "$note": "Topbar grid, brand, run/branch/pill widths, fold and icon stages."
+    },
+    {
+      "file": "30-gallery.css",
+      "from": 225,
+      "to": 327,
+      "$note": "Body grid, gallery, toolbar, B row, grid sections, tile base and size modes."
+    },
+    {
+      "file": "40-inspector.css",
+      "from": 328,
+      "to": 372,
+      "$note": "Right column, card head, field rows, section labels, chips, line rows."
+    },
+    {
+      "file": "50-deploy-pane.css",
+      "from": 373,
+      "to": 417,
+      "$note": "Splitter, pane chrome, list rows, floating/drawer/side panes."
+    },
+    {
+      "file": "60-menus.css",
+      "from": 418,
+      "to": 463,
+      "$note": "Menus and the filter popover."
+    },
+    {
+      "file": "70-dock-zones.css",
+      "from": 464,
+      "to": 551,
+      "$note": "Zones, zone splitters, tab strips, edge tabs, flyouts, nodes, float window, drag chips."
+    },
+    {
+      "file": "72-overlays-tiles.css",
+      "from": 552,
+      "to": 662,
+      "$note": "Toasts, modals, pickers, effect rows, new tile, tile modes, table, D head."
+    },
+    {
+      "file": "74-playtest-code.css",
+      "from": 663,
+      "to": 736,
+      "$note": "Publish width, playtest stage, code editor, terminal, D page, card preview, icon grid."
+    },
+    {
+      "file": "76-splitters-git.css",
+      "from": 737,
+      "to": 815,
+      "$note": "Stack splitters, lock, hierarchy, profiler, play mode, code toolbar, git and PR rows."
+    },
+    {
+      "file": "78-forms-well.css",
+      "from": 816,
+      "to": 885,
+      "$note": "Form modal, document well and tabs, JSON tabs, extensions, suggest, live links, code status."
+    },
+    {
+      "file": "80-tools-assets.css",
+      "from": 886,
+      "to": 1071,
+      "$note": "Structure, graph, triggers, explorer, results, assets, timeline, fx, diff, history, monaco."
+    },
+    {
+      "file": "82-dock-strips-partitions.css",
+      "from": 1072,
+      "to": 1116,
+      "$note": "Docked strips, dock bar, split nodes, section drop lines, partitions."
+    },
+    {
+      "file": "90-status-bar.css",
+      "from": 1117,
+      "to": 1130,
+      "$note": "Status bar, zoom box, issues, select-all."
+    },
+    {
+      "file": "95-responsive.css",
+      "from": 1131,
+      "to": 1158,
+      "$note": "Narrow-screen and phone rules, reduced motion."
+    }
+  ],
+  "rewrites": [
+    {
+      "file": "10-frame-controls.css",
+      "line": 84,
+      "before": "    height: max(620px, calc(100vh - 150px));",
+      "after": "    height: 100vh;"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 275,
+      "before": "  .as-small .tile .preview { display: none; }",
+      "after": "  .as-small .tile > .preview { display: none; }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 276,
+      "before": "  .as-small .tile .art { inset: 26px 10px 40px; }",
+      "after": "  .as-small .tile > .art { inset: 26px 10px 40px; }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 277,
+      "before": "  .as-small .tile .meta { display: none; }",
+      "after": "  .as-small .tile > .meta { display: none; }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 281,
+      "before": "  .as-compact .tile .meta { display: none; }",
+      "after": "  .as-compact .tile > .meta { display: none; }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 282,
+      "before": "  .as-list .tile .art, .as-list .tile .preview, .as-compact .tile .art, .as-compact .tile .preview { display: none; }",
+      "after": "  .as-list .tile > .art, .as-list .tile > .preview, .as-compact .tile > .art, .as-compact .tile > .preview { display: none; }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 283,
+      "before": "  .as-list .tile .kind, .as-compact .tile .kind { position: static; }",
+      "after": "  .as-list .tile > .kind, .as-compact .tile > .kind { position: static; }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 284,
+      "before": "  .as-list .tile .check, .as-list .tile .more, .as-compact .tile .check, .as-compact .tile .more { top: 50%; transform: translateY(-50%); }",
+      "after": "  .as-list .tile > .check, .as-list .tile > .more, .as-compact .tile > .check, .as-compact .tile > .more { top: 50%; transform: translateY(-50%); }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 285,
+      "before": "  .as-list .tile .name, .as-compact .tile .name { flex: 0 1 auto; }",
+      "after": "  .as-list .tile > .name, .as-compact .tile > .name { flex: 0 1 auto; }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 286,
+      "before": "  .as-list .tile .meta { flex: 1; }",
+      "after": "  .as-list .tile > .meta { flex: 1; }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 301,
+      "before": "  .tile .art {",
+      "after": "  .tile > .art {"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 307,
+      "before": "  .tile .art.item { inset: 30px 36px 50px; border-radius: 50%; background: radial-gradient(circle, #3a3350, #1d1a28); }",
+      "after": "  .tile > .art.item { inset: 30px 36px 50px; border-radius: 50%; background: radial-gradient(circle, #3a3350, #1d1a28); }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 308,
+      "before": "  .tile .preview {",
+      "after": "  .tile > .preview {"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 318,
+      "before": "  .tile .kind { position: absolute; top: 7px; left: 32px; }",
+      "after": "  .tile > .kind { position: absolute; top: 7px; left: 32px; }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 319,
+      "before": "  .tile .name { font-weight: 600; position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
+      "after": "  .tile > .name { font-weight: 600; position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 320,
+      "before": "  .tile .meta { color: var(--muted); font-size: 11.5px; position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
+      "after": "  .tile > .meta { color: var(--muted); font-size: 11.5px; position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 321,
+      "before": "  .tile .check, .tile .more { position: absolute; top: 6px; opacity: 0; transition: opacity .12s; }",
+      "after": "  .tile > .check, .tile > .more { position: absolute; top: 6px; opacity: 0; transition: opacity .12s; }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 322,
+      "before": "  .tile .check { left: 8px; width: 16px; height: 16px; margin: 0; }",
+      "after": "  .tile > .check { left: 8px; width: 16px; height: 16px; margin: 0; }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 323,
+      "before": "  .tile .more { right: 6px; height: 22px; width: 22px; }",
+      "after": "  .tile > .more { right: 6px; height: 22px; width: 22px; }"
+    },
+    {
+      "file": "30-gallery.css",
+      "line": 324,
+      "before": "  .tile:hover .check, .tile:hover .more, .tile.selected .check, .tile.demo .check, .tile.demo .more { opacity: 1; }",
+      "after": "  .tile:hover > .check, .tile:hover > .more, .tile.selected > .check, .tile.demo > .check, .tile.demo > .more { opacity: 1; }"
+    },
+    {
+      "file": "72-overlays-tiles.css",
+      "line": 626,
+      "before": "  .tile .cell { display: none; }",
+      "after": "  .tile > .cell { display: none; }"
+    },
+    {
+      "file": "72-overlays-tiles.css",
+      "line": 629,
+      "before": "  .as-large .tile .art { inset: 28px 12px 50px; }",
+      "after": "  .as-large .tile > .art { inset: 28px 12px 50px; }"
+    },
+    {
+      "file": "72-overlays-tiles.css",
+      "line": 636,
+      "before": "  .as-table .tile .art, .as-table .tile .preview, .as-table .tile .meta { display: none; }",
+      "after": "  .as-table .tile > .art, .as-table .tile > .preview, .as-table .tile > .meta { display: none; }"
+    },
+    {
+      "file": "72-overlays-tiles.css",
+      "line": 637,
+      "before": "  .as-table .tile .kind { position: static; justify-self: start; }",
+      "after": "  .as-table .tile > .kind { position: static; justify-self: start; }"
+    },
+    {
+      "file": "72-overlays-tiles.css",
+      "line": 638,
+      "before": "  .as-table .tile .cell { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
+      "after": "  .as-table .tile > .cell { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }"
+    },
+    {
+      "file": "72-overlays-tiles.css",
+      "line": 639,
+      "before": "  .as-table .tile .check, .as-table .tile .more { top: 50%; transform: translateY(-50%); }",
+      "after": "  .as-table .tile > .check, .as-table .tile > .more { top: 50%; transform: translateY(-50%); }"
+    }
+  ]
+}

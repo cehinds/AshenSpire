@@ -17,13 +17,11 @@
     {
       "name": "no edit yet",
       "url": "/tools/score-studio/index.html",
-      "ready": "#menu-view",
+      "ready": "[data-workspace-ready]",
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -58,13 +56,11 @@
     {
       "name": "enemy card damage raised",
       "url": "/tools/score-studio/index.html",
-      "ready": "#menu-view",
+      "ready": "[data-workspace-ready]",
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -91,6 +87,12 @@
         {
           "wait": {
             "ms": 6000
+          }
+        },
+        {
+          "scrollTo": {
+            "selector": ".ce-form-pane",
+            "top": 0
           }
         }
       ],

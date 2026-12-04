@@ -10,17 +10,17 @@
   "scenes": [
     {
       "name": "naming-word-pools-phone",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "tap": "[data-narrow-panel=\"editor\"]"
+          "click": ".menu .mi:has-text(\"Weights\"):has(.ic:text-is(\"☐\"))"
         },
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "weights"
+          "wait": {
+            "ms": 1000
           }
         },
         {

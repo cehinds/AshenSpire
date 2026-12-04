@@ -1,0 +1,53 @@
+{
+  "$note": "Words of the workspace kit: menus, pickers, the filter popover, toasts and dialogs.",
+  "fold": {
+    "$note": "The tip on a label that folds its section.",
+    "tip": "Click to fold or unfold"
+  },
+  "notWiredToast": "{name}: not available in Studio yet.",
+  "menu": {
+    "$note": "Menu words; {label} is the entry's name.",
+    "deleteTip": "Delete {label}"
+  },
+  "picker": {
+    "$note": "The value dropdown: search box, typed number row and empty list.",
+    "search": "Search…",
+    "searchLabel": "Search",
+    "use": "Use {value}",
+    "empty": "Nothing matches."
+  },
+  "modal": {
+    "$note": "The dialog buttons when the caller names none.",
+    "ok": "OK",
+    "cancel": "Cancel"
+  },
+  "toast": {
+    "$note": "The toast's close button.",
+    "dismiss": "Dismiss"
+  },
+  "filter": {
+    "$note": "The filter popover: headings, tips and sort words; {class} is a class name.",
+    "show": "Show",
+    "order": "order",
+    "all": "All",
+    "allTip": "Show or hide every type at once.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "dragToReorder": "Drag to reorder",
+    "dragTipSuffix": " Drag ⋮⋮ to reorder.",
+    "onlyDeployed": "Only deployed",
+    "onlyDeployedTip": "Show only lists in the local build.",
+    "class": "Class",
+    "allClasses": "All classes",
+    "allClassesTip": "Show or hide every class at once.",
+    "classTip": "Show {class} cards and lists.",
+    "sort": "Sort",
+    "sortBy": "Sort by",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "groupByType": "Group by type",
+    "groupByTypeTip": "Keep loadouts and decks together.",
+    "clear": "Clear all filters",
+    "clearTip": "Show every type and class, in Custom order."
+  }
+}

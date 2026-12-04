@@ -1,9 +1,7 @@
 [
+  {"$include": "studio-open-menu-window.json"},
   {
-    "click": "#menu-window"
-  },
-  {
-    "click": "#menu-window-content"
+    "click": ".menu .mi:has-text(\"Game rules\")"
   },
   {
     "wait": {

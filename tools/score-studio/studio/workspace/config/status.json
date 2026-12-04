@@ -1,0 +1,50 @@
+{
+  "$note": "The status bar along the bottom: its element ids and classes, the gallery zoom levels and which items show, in order. Words are in studioText/workspaceStatus.json.",
+  "ids": {
+    "bar": "status-bar",
+    "zoomInput": "zoom-input",
+    "slider": "card-scale-slider",
+    "output": "card-zoom-value",
+    "draftPill": "draft-status"
+  },
+  "classes": {
+    "item": "status-item",
+    "issues": "status-issues",
+    "ok": "ok",
+    "bad": "bad",
+    "warn": "warn",
+    "grow": "grow",
+    "zoomBox": "zoom-box",
+    "zoomInput": "zoom-input",
+    "zoomCaret": "zoom-caret"
+  },
+  "zoom": {
+    "$note": "Gallery zoom as percents of the default tile size; typed values and these steps stay inside the gallery's own limits. The tile width goes to this property on the frame.",
+    "steps": [60, 75, 100, 125, 150, 190],
+    "defaultPercent": 100,
+    "percentScale": 100,
+    "widthProperty": "--card-tile-width",
+    "activeGlyph": "●",
+    "caretGlyph": "▾",
+    "numberPattern": "\\d+",
+    "enterKey": "Enter",
+    "escapeKey": "Escape"
+  },
+  "items": {
+    "$note": "The bar's items left to right. grow pushes the rest to the right end.",
+    "order": ["zoom", "issues", "grow", "draft", "layout", "branch"],
+    "enabled": {
+      "draft": true,
+      "layout": true
+    }
+  },
+  "events": {
+    "$note": "Studio events that repaint the bar.",
+    "repaint": ["zoom", "content", "history", "draft", "layout", "branch"]
+  },
+  "tags": {
+    "button": "button",
+    "span": "span",
+    "input": "input"
+  }
+}

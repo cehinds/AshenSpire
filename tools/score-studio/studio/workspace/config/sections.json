@@ -1,0 +1,95 @@
+{
+  "$note": "Sections inside panes (panels/panelsSections*.js): which labels fold and drag, how a section tears off into its own pane, and how a section is sized. Words are in studioText workspacePanels.sections.",
+  "selectors": {
+    "$note": "A section is a label plus every sibling after it up to the next label.",
+    "label": ".section-label, .library-head",
+    "labelList": [".section-label", ".library-head"],
+    "skip": ".menu, .modal, .section-tools, .float-controls",
+    "dragIgnore": "button, input, select, a, .no-fold",
+    "paneBody": ".node-body",
+    "node": "[data-node]",
+    "bodyChild": ":scope > .node-body"
+  },
+  "countPattern": "\\s*\\(\\d+\\)\\s*$",
+  "$note_countPattern": "A trailing count such as (12) is not part of a section's name.",
+  "flag": "1",
+  "$note_flag": "The value a marker attribute holds while it is set.",
+  "attributes": {
+    "$note": "The data attributes sections read and set, as attribute names and as dataset keys.",
+    "unbound": ":not([data-section-bound])",
+    "bound": "sectionBound",
+    "dragged": "dragged",
+    "orderKey": "sectionKey",
+    "partHandle": "partHandle",
+    "node": "node",
+    "role": "role",
+    "roleButton": "button"
+  },
+  "classes": {
+    "subLabel": "sub-section-label",
+    "dropLine": "section-drop-line",
+    "dragging": "dragging",
+    "paneBody": "section-pane-body",
+    "empty": "empty",
+    "splitter": "section-splitter",
+    "snapped": "snapped",
+    "sized": "sized",
+    "nodeBody": "node-body",
+    "dragActive": "drag-active"
+  },
+  "tags": {
+    "div": "div"
+  },
+  "events": {
+    "pointerDown": "pointerdown",
+    "pointerMove": "pointermove",
+    "pointerUp": "pointerup",
+    "contextMenu": "contextmenu",
+    "click": "click",
+    "doubleClick": "dblclick"
+  },
+  "foldKeys": {
+    "$note": "Fold keys: a section inside a pane, and a whole card section pane.",
+    "sub": "sub:",
+    "props": "props:",
+    "separator": ":"
+  },
+  "orderKey": {
+    "$note": "A pane's section order is stored under the pane id and its sorted section names, so an order never leaks to a pane with other sections.",
+    "separator": ":",
+    "nameSeparator": "|",
+    "minSections": 2
+  },
+  "dropLine": {
+    "$note": "The glowing line shown while a section drags: how many px it sits above the line it marks.",
+    "overlapPx": 1
+  },
+  "tearOff": {
+    "$note": "A section drags out of its pane into a pane of its own. skipHosts are panes that never give one up (Playtest and Code).",
+    "skipHosts": ["J", "K"],
+    "floatOrigin": { "x": 260, "y": 120 },
+    "floatSize": { "w": 360, "h": 320 },
+    "besideSide": "right",
+    "floatBesideGapPx": 8,
+    "mouseButton": 0,
+    "choices": { "beside": "beside", "well": "well", "float": "float" },
+    "targets": [
+      { "id": "beside", "icon": "◫", "labelKey": "openBeside", "tipKey": "openBesideTip" },
+      { "id": "well", "icon": "▭", "labelKey": "openWell", "tipKey": "openWellTip" },
+      { "id": "float", "icon": "⧉", "labelKey": "openFloat", "tipKey": "openFloatTip" }
+    ]
+  },
+  "size": {
+    "$note": "Card sections size by dragging the line under them; within snapPx of their content they fit it again.",
+    "minPx": 48,
+    "snapPx": 14
+  },
+  "textPrefix": "workspacePanels.sections.",
+  "textKeys": {
+    "foldOnly": "foldOnly",
+    "tearable": "tearable",
+    "fallbackPane": "fallbackPane",
+    "notShowing": "notShowing",
+    "sizeTip": "sizeTip"
+  }
+}

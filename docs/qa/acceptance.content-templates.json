@@ -15,16 +15,14 @@
   ],
   "scenes": [
     {
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 2000,
       "name": "card-from-template",
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -115,16 +113,14 @@
       ]
     },
     {
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 2000,
       "name": "override-name",
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -217,16 +213,14 @@
       ]
     },
     {
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 2000,
       "name": "enemy-from-template",
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -300,16 +294,14 @@
       ]
     },
     {
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 2000,
       "name": "relic-id-clash",
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -377,16 +369,14 @@
       ]
     },
     {
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 2000,
       "name": "empty-id",
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {

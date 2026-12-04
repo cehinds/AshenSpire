@@ -1,0 +1,109 @@
+// Draws the whole dock from the panels store: the three docks, the floating windows and the
+// gallery well. Store changes ask for a paint; many in a row draw once. A change that only
+// opens or closes a flyout just toggles classes, so the slide keeps its transition.
+import render from '../config/panelsRender.json' with { type: 'json' };
+import workspace from '../config/workspace.json' with { type: 'json' };
+import { ConfigureKit } from '../kit/kitHost.js';
+import { ApplyFlyoutClasses } from './panelsEdge.js';
+import { RenderFloats } from './panelsFloatWindows.js';
+import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
+import { NormalizeLayout } from './panelsNormalize.js';
+import { RenderWell } from './panelsWell.js';
+import { RenderZones } from './panelsZones.js';
+import {
+    RenderPanelsNow,
+    RequestPanelsRender,
+    SetPanelsRenderer,
+} from './panelsSchedule.js';
+import {
+    GetFloatMax,
+    GetFlyout,
+    GetFoldedKeys,
+    GetGroupPinned,
+    GetPanels,
+    GetWellPinned,
+    GetZoneFit,
+    IsFolded,
+    MutatePanels,
+    SetFolded,
+    Subscribe,
+} from './panelsStore.js';
+import { TabRevision } from './panelsTabState.js';
+
+let lastDrawn = null;
+
+function frameElement()
+{
+    return document.getElementById(workspace.frameId);
+}
+
+// Everything a full paint reads, except which flyout is open (that has its own fast path).
+function drawnSignature()
+{
+    return JSON.stringify([
+        GetPanels(),
+        GetZoneFit(),
+        GetFoldedKeys(),
+        GetWellPinned(),
+        GetGroupPinned(),
+        GetFloatMax(),
+        GetFlyout().tab,
+        TabRevision(),
+    ]);
+}
+
+function paintFull(frame)
+{
+    RenderZones();
+    const body = document.getElementById(render.ids.body);
+    frame.style.setProperty(render.cssVars.bodyTop, `${body.offsetTop}${render.pixelUnit}`);
+    RenderFloats();
+    RenderWell();
+    RunPanelsHook(PanelsHooks.panelsDrawn, frame);
+}
+
+/** Draws the dock now (a flyout-only change just toggles classes). */
+export function RenderPanels()
+{
+    const frame = frameElement();
+    if (!frame)
+    {
+        return;
+    }
+    const signature = drawnSignature();
+    if (signature === lastDrawn)
+    {
+        ApplyFlyoutClasses(frame);
+        return;
+    }
+    lastDrawn = signature;
+    paintFull(frame);
+    ApplyFlyoutClasses(frame);
+}
+
+// The kit folds its section labels through this set; here it reads and writes the store.
+function storeFoldedKeys()
+{
+    return {
+        has: (key) => IsFolded(key),
+        add: (key) => SetFolded(key, true),
+        delete: (key) => SetFolded(key, false),
+    };
+}
+
+/** Draws everything again, even when nothing changed (after handlers were installed). */
+export function RedrawPanels()
+{
+    lastDrawn = null;
+    RenderPanelsNow();
+}
+
+/** Starts the dock: tidies the panels, draws them and redraws on every store change. */
+export function InitPanels()
+{
+    ConfigureKit({ foldedKeys: storeFoldedKeys() });
+    MutatePanels(NormalizeLayout);
+    SetPanelsRenderer(RenderPanels);
+    Subscribe(RequestPanelsRender);
+    RenderPanelsNow();
+}

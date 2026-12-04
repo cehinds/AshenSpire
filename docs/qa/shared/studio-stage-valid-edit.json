@@ -1,0 +1,54 @@
+[
+  {
+    "select": {
+      "selector": ".ce-section-select",
+      "value": "cards"
+    }
+  },
+  {
+    "wait": {
+      "ms": 1500
+    }
+  },
+  {
+    "fill": {
+      "selector": ".ce-search",
+      "text": "Strike"
+    }
+  },
+  {
+    "wait": {
+      "ms": 500
+    }
+  },
+  {
+    "click": ".ce-list .ce-entry"
+  },
+  {
+    "wait": {
+      "ms": 500
+    }
+  },
+  {
+    "fill": {
+      "selector": ".ce-form input[aria-label=\"Amount\"]",
+      "text": "7"
+    }
+  },
+  {
+    "key": "Tab"
+  },
+  {
+    "wait": {
+      "ms": 500
+    }
+  },
+  {
+    "click": ".ce-toolbar .s-btn-primary:text-is(\"Save\")"
+  },
+  {
+    "wait": {
+      "ms": 12000
+    }
+  }
+]

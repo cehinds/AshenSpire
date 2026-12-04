@@ -1,0 +1,223 @@
+{
+  "$note": "Words of the workspace panels: pane titles, dock names, built-in layouts and the messages the layout actions show.",
+  "panes": {
+    "$note": "Pane titles, by pane id.",
+    "P": "Inspector",
+    "D": "Properties",
+    "E2": "Card basics",
+    "E3": "Effects",
+    "E4": "Tags",
+    "E5": "Card text",
+    "E6": "Triggers",
+    "F": "Deploy & Lists",
+    "J": "Playtest",
+    "K": "Code",
+    "L": "Terminal",
+    "OUT": "Output",
+    "M": "Hierarchy",
+    "N": "Git",
+    "O": "Extensions",
+    "R": "Structure",
+    "S": "Assets",
+    "U": "Solution Explorer",
+    "Y": "History",
+    "NC": "Git Changes",
+    "NB": "Git Branches",
+    "NH": "Git History",
+    "NP": "Pull Requests",
+    "X:effects": "Effects",
+    "X:sandbox": "Sandbox",
+    "X:weights": "Weights",
+    "X:design": "Design",
+    "X:rules": "Game rules",
+    "C:loadout": "Loadouts",
+    "C:deck": "Decks",
+    "C:card": "Cards",
+    "C:item": "Equipment"
+  },
+  "gallery": {
+    "$note": "The gallery well tab: its title and tip.",
+    "title": "Gallery",
+    "tip": "The gallery: loadouts, decks, cards and equipment"
+  },
+  "docks": {
+    "$note": "A whole dock's name.",
+    "left": "Left dock",
+    "right": "Right dock",
+    "bottom": "Bottom dock"
+  },
+  "layouts": {
+    "$note": "Built-in layouts: the name in Window > Layouts, and its tip.",
+    "default": {
+      "$note": "The name and tip of this built-in layout.",
+      "name": "Default",
+      "note": "Inspector on the right, gallery in C, Terminal folded to the bottom edge."
+    },
+    "cardEditing": {
+      "$note": "The name and tip of this built-in layout.",
+      "name": "Card editing",
+      "note": "Inspector and gallery only; nothing at the bottom."
+    },
+    "coding": {
+      "$note": "The name and tip of this built-in layout.",
+      "name": "Coding",
+      "note": "Code in C, Solution Explorer and Git on the left, Terminal open."
+    },
+    "playtesting": {
+      "$note": "The name and tip of this built-in layout.",
+      "name": "Playtesting",
+      "note": "The game in C, Hierarchy on the left, Terminal open for the console."
+    },
+    "assetEditing": {
+      "$note": "The name and tip of this built-in layout.",
+      "name": "Asset editing",
+      "note": "Assets and Structure at the bottom, gallery above."
+    },
+    "wideGallery": {
+      "$note": "The name and tip of this built-in layout.",
+      "name": "Wide gallery",
+      "note": "Every dock folded to its edge; the gallery fills the frame."
+    },
+    "savedNote": "Your saved layout."
+  },
+  "layoutHint": {
+    "$note": "The key hint on a saved layout; {number} is its place from 1 to 9.",
+    "shortcut": "Ctrl+Alt+{number}"
+  },
+  "layoutJson": {
+    "$note": "Notes written into the saved layout file.",
+    "panelsNote": "Every panel and C section: tree (children; T ids are tab groups), zones (center is the gallery), floats, sizes, autoHide, tabs (each group's shown member)."
+  },
+  "interaction": {
+    "$note": "Tips and badges of dragging, floating windows and splitters; {size}, {share} and {dock} are filled in.",
+    "floatFullScreen": "Full screen",
+    "floatRestore": "Restore size",
+    "floatDock": "Dock it back in place",
+    "dockBarDrag": "Drag to float or move the whole {dock}",
+    "stackSplitter": "Drag to share space (snaps at quarters, thirds and half). Double-click to split evenly.",
+    "wellSplitter": "Drag to resize (snaps at quarters, thirds and half). Double-click to split evenly.",
+    "zoneSplitter": "Drag to resize (snaps to set sizes); drag small to auto-hide; double-click to auto-hide",
+    "sizeBadge": "{size}px",
+    "shareBadge": "{share}%",
+    "snapSuffix": " · snap",
+    "autoHideBadge": "Release to auto-hide",
+    "edgeReorderRefused": "Those two sit in different docks or lists; drag it off the strip to move it there."
+  },
+  "messages": {
+    "$note": "Toasts for the layout actions; {title} is a pane or layout name.",
+    "hidden": "{title} hidden to the edge. Its pin docks it again.",
+    "hiddenFromWindow": "Hid {title}. The Window menu brings it back.",
+    "autoHideOn": "Auto hide on: the panel folds to a tab on the edge.",
+    "autoHideOff": "Panel pinned open.",
+    "joinedTab": "{title} joined a tab group. Switch with the tabs at the bottom.",
+    "layoutApplied": "Layout: {title}.",
+    "layoutSaved": "Saved layout {title}.",
+    "layoutDeleted": "Deleted layout {title}.",
+    "undo": "Undo",
+    "closed": "Closed {title}. Window brings it back.",
+    "keepsGallery": "C always keeps one tab, so the Gallery stays.",
+    "edgeTabsDiffer": "Those two sit in different docks or lists; drag it off the strip to move it there.",
+    "copied": "Copied {what}."
+  },
+  "tips": {
+    "$note": "Tooltips of the dock's heads, tabs, pins, bars and splitters.",
+    "nodeHead": "Click to fold. Drag to move, dock or float. Right-click for dock options.",
+    "sectionHead": "Click to fold. Drag to move, dock, float or tab with another panel.",
+    "sectionLabel": "Click to fold. Drag to move, dock, float or tab it anywhere. Right-click for dock options; drag its lower edge to size it.",
+    "pinTab": "Pin tab (keeps it first)",
+    "unpinTab": "Unpin tab",
+    "closeTab": "Close (Ctrl+F4)",
+    "wellTab": "{title}: drag to move it; right-click for more",
+    "groupTab": "Show {title}. Drag it out to dock, float or give it its own tab.",
+    "edgeTab": "{title}: point to slide out, click to open; drag it anywhere; right-click for more",
+    "paneAutoHide": "Auto hide just this pane (the dock bar's pin hides the whole dock)",
+    "groupAutoHide": "Auto hide this tab group (the dock bar's pin hides the whole dock)",
+    "paneDock": "Dock it again",
+    "dockBarPin": "Auto hide every pane in the {dock}",
+    "zonePinOpen": "Pin open (dock)",
+    "zonePinFold": "Auto hide: fold to a tab on the edge",
+    "dockBarDrag": "Drag to float or move the whole {dock}"
+  },
+  "empty": {
+    "$note": "What a pane or section shows when it has nothing to draw.",
+    "dropPanels": "Drag panels here"
+  },
+  "dockMenu": {
+    "$note": "The right-click menu of a pane title: where it can dock, and its auto hide choices.",
+    "head": "Dock {title}",
+    "left": "Left",
+    "right": "Right",
+    "bottom": "Bottom drawer",
+    "floating": "Floating window",
+    "documentTab": "Document tab in C",
+    "hidePane": "Auto hide this pane",
+    "hidePaneTip": "Just this pane folds to a tab on the edge.",
+    "hideGroup": "Auto hide this tab group",
+    "hideGroupTip": "Every tab in this group folds to the edge together.",
+    "autoHide": "Auto hide",
+    "pinOpen": "Pin open",
+    "autoHideTip": "Fold the zone to a tab on the edge; it slides out when you point at it.",
+    "intoInspector": "Into Inspector",
+    "resetAll": "Reset all panels"
+  },
+  "tabMenu": {
+    "$note": "The right-click menu every tab kind shares; entries with no action are shown disabled.",
+    "close": "Close",
+    "closeShortcut": "Ctrl+F4",
+    "closeAll": "Close All Tabs",
+    "closeOthers": "Close All But This",
+    "closeUnpinned": "Close All But Pinned",
+    "closeLeft": "Close Tabs to the Left",
+    "closeRight": "Close Tabs to the Right",
+    "pin": "Pin Tab",
+    "unpin": "Unpin Tab",
+    "pinShortcut": "Ctrl+Alt+P",
+    "colorHead": "Set tab color",
+    "colorTip": "Color this tab {color}.",
+    "colorClearTip": "Remove the color.",
+    "copyFullPath": "Copy Full Path",
+    "copyName": "Copy Name",
+    "openFolder": "Open Containing Folder",
+    "copyNameWhat": "the name",
+    "float": "Float",
+    "floatAll": "Float All",
+    "dock": "Dock as Tabbed Document",
+    "newHorizontal": "New Horizontal Document Group",
+    "newVertical": "New Vertical Document Group",
+    "nextGroup": "Move to Next Tab Group",
+    "previousGroup": "Move to Previous Tab Group",
+    "reopen": "Reopen Closed Tab",
+    "reopenShortcut": "Ctrl+Shift+T"
+  },
+  "tabColors": {
+    "$note": "Names of the tab colors.",
+    "none": "No color",
+    "blue": "Blue",
+    "green": "Green",
+    "amber": "Amber",
+    "red": "Red",
+    "violet": "Violet"
+  },
+  "floatControls": {
+    "$note": "Tips of a floating window's controls.",
+    "fullScreen": "Full screen",
+    "restore": "Restore size",
+    "dock": "Dock it back in place"
+  },
+  "sections": {
+    "$note": "Sections inside panes: their tips, the tear-off menu and the parts of a split pane. {pane}, {name}, {part}, {left} and {right} are names.",
+    "fallbackPane": "this pane",
+    "foldOnly": "Click to fold. Drag to move it within this pane.",
+    "tearable": "Click to fold. Drag to move it; drag it out of {pane} to give it a pane of its own. Right-click for more.",
+    "openBeside": "Open beside {pane}",
+    "openBesideTip": "Its own pane, side by side.",
+    "openWell": "Open in C",
+    "openWellTip": "A tab in the document area.",
+    "openFloat": "Open floating",
+    "openFloatTip": "A window you can move, then dock anywhere.",
+    "notShowing": "{name} is not showing in {pane} right now.",
+    "sizeTip": "Drag to size {pane}. Double-click to fit its content.",
+    "partHandleTip": "{part}: drag it out of {pane} to give it a pane of its own; right-click for more.",
+    "partSplitterTip": "Drag to resize {left} and {right}"
+  }
+}

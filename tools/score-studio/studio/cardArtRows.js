@@ -242,14 +242,35 @@ function layerLabel(layerId, sprite = null)
         : sprite?.label || layerId;
 }
 
+function assetName(assetId)
+{
+    if (!assetId)
+    {
+        return rowConfig.noText;
+    }
+    const name = layeredCardArtCatalog.assets?.[assetId]?.name ?? assetId;
+    return [assetId, name].join(Text.optionJoin);
+}
+
 function assetOption(assetId, selected)
 {
     const option = document.createElement(Tag.option);
     option.value = assetId;
-    const assetName = layeredCardArtCatalog.assets?.[assetId]?.name ?? assetId;
-    option.textContent = [assetId, assetName].join(Text.optionJoin);
+    option.textContent = assetName(assetId);
     option.selected = assetId === selected;
     return option;
+}
+
+// The assets a layer may show: its kind's list, and the one it shows now.
+function assetIdsOf(layerId, effectiveAsset)
+{
+    const kind = balance.cardArt.layers[layerId]?.assetKind
+        ?? proceduralRule(layerId)?.assetKind
+        ?? CardArtAssetKind(effectiveAsset);
+    return new Set([
+        ...CardArtAssetsOfKind(kind),
+        effectiveAsset,
+    ]);
 }
 
 function assetSelect(layerId, sprite, effectiveAsset, ownAsset)
@@ -262,14 +283,7 @@ function assetSelect(layerId, sprite, effectiveAsset, ownAsset)
     defaultOption.textContent = StudioText(rowConfig.text.defaultOption);
     defaultOption.selected = !ownAsset;
     select.append(defaultOption);
-    const kind = balance.cardArt.layers[layerId]?.assetKind
-        ?? proceduralRule(layerId)?.assetKind
-        ?? CardArtAssetKind(effectiveAsset);
-    const choices = new Set([
-        ...CardArtAssetsOfKind(kind),
-        effectiveAsset,
-    ]);
-    for (const assetId of choices)
+    for (const assetId of assetIdsOf(layerId, effectiveAsset))
     {
         select.append(assetOption(assetId, ownAsset));
     }
@@ -290,15 +304,23 @@ function thumbnailPath(assetId, sprite)
         : null;
 }
 
+function thumbnailUrl(assetId, sprite)
+{
+    const path = thumbnailPath(assetId, sprite);
+    return path
+        ? cardCutoutUrl(path)
+        : null;
+}
+
 function thumbnail(assetId, sprite)
 {
     const image = document.createElement(Tag.image);
     image.className = Cls.thumb;
     image.alt = rowConfig.noText;
-    const path = thumbnailPath(assetId, sprite);
-    if (path)
+    const url = thumbnailUrl(assetId, sprite);
+    if (url)
     {
-        image.src = cardCutoutUrl(path);
+        image.src = url;
     }
     return image;
 }
@@ -393,6 +415,89 @@ function emptyNote()
     note.className = Cls.empty;
     note.textContent = StudioText(rowConfig.text.empty);
     return note;
+}
+
+function assetChoicesOf(layerId, effectiveAsset)
+{
+    const choices = [...assetIdsOf(layerId, effectiveAsset)].map((assetId) => (
+        {
+            value: assetId,
+            label: assetName(assetId),
+        }
+    ));
+    return [
+        {
+            value: null,
+            label: StudioText(rowConfig.text.defaultOption),
+        },
+        ...choices,
+    ];
+}
+
+function layerFacts(def, sprites, layerId)
+{
+    const sprite = sprites.find((candidate) => candidate.id === layerId);
+    const ownAsset = ownLayers(def).assets?.[layerId] || null;
+    const assetId = ownAsset || sprite?.assetId;
+    return {
+        id: layerId,
+        label: layerLabel(layerId, sprite),
+        shown: !(ownLayers(def).hidden || []).includes(layerId),
+        canHide: CanHideCardArtLayer(layerId, studioRegistries),
+        fixed: layerId === BACKGROUND_LAYER,
+        assetId,
+        assetName: assetName(assetId),
+        ownAsset,
+        assetChoices: assetChoicesOf(layerId, assetId),
+        thumbUrl: thumbnailUrl(assetId, sprite),
+    };
+}
+
+/** The card's art layers, top of the stack first, each with its asset, choices and thumbnail. */
+export function ArtLayerList(def)
+{
+    const sprites = defaultSprites(def);
+    if (!sprites)
+    {
+        return [];
+    }
+    return rowLayerIds(def, sprites).map((layerId) => layerFacts(def, sprites, layerId));
+}
+
+/** True when the card holds its own art layer choices (so Reset has something to drop). */
+export function ArtLayersCustomised(def)
+{
+    return Boolean(def.art?.layers);
+}
+
+/** Shows or hides one art layer of the selected card, as one undoable edit. */
+export function SetArtLayerShown(layerId, shown)
+{
+    setVisible(layerId, shown);
+}
+
+/** Picks the asset a layer shows on the selected card; null returns it to the default. */
+export function SetArtLayerAsset(layerId, assetId)
+{
+    setAsset(layerId, assetId);
+}
+
+/** Sets the stack order from the layer ids, top first; the fixed background stays out. */
+export function SetArtLayerOrder(topFirstIds)
+{
+    setOrder([...topFirstIds].reverse());
+}
+
+/** Raises (step -1) or lowers (step 1) one layer of the selected card by one place. */
+export function StepArtLayer(layerId, step)
+{
+    moveLayer(layerId, step);
+}
+
+/** Drops the selected card's own art layer choices. */
+export function ResetArtLayers()
+{
+    resetLayers();
 }
 
 /** Redraws the Art layers rows for the open card; called by the inspector. */

@@ -1,0 +1,9 @@
+/* The workspace's one tooltip: it replaces the browser's own, which sits under the pointer and
+   covers the options next to it. Loaded after the mockup sheets; kit/tooltip.js places it. */
+.ws-tip {
+  position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; opacity: 0;
+  padding: 4px 8px; border-radius: 6px; font-size: 11.5px; line-height: 1.35;
+  color: var(--fg); background: #20242f; border: 1px solid #353b4b;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45); white-space: normal; overflow-wrap: anywhere;
+}
+.ws-tip.show { opacity: 1; }

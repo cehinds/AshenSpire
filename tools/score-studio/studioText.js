@@ -28,6 +28,18 @@ import gitText from './studioText/git.json' with { type: 'json' };
 import historyText from './studioText/history.json' with { type: 'json' };
 import statusBarText from './studioText/statusBar.json' with { type: 'json' };
 import dockText from './studioText/dock.json' with { type: 'json' };
+import workspaceText from './studioText/workspace.json' with { type: 'json' };
+import workspaceKitText from './studioText/workspaceKit.json' with { type: 'json' };
+import workspacePanelsText from './studioText/workspacePanels.json' with { type: 'json' };
+import workspaceDeployText from './studioText/workspaceDeploy.json' with { type: 'json' };
+import workspaceRowBText from './studioText/workspaceRowB.json' with { type: 'json' };
+import workspaceStatusText from './studioText/workspaceStatus.json' with { type: 'json' };
+import workspaceGalleryText from './studioText/workspaceGallery.json' with { type: 'json' };
+import workspaceInspectorText from './studioText/workspaceInspector.json' with { type: 'json' };
+import workspaceTopbarText from './studioText/workspaceTopbar.json' with { type: 'json' };
+import workspaceHostedText from './studioText/workspaceHosted.json' with { type: 'json' };
+import workspaceDebugText from './studioText/workspaceDebug.json' with { type: 'json' };
+import workspaceExplorerText from './studioText/workspaceExplorer.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
@@ -57,6 +69,18 @@ const STUDIO_TEXT = Object.freeze(
         git: gitText,
         history: historyText,
         dock: dockText,
+        workspace: workspaceText,
+        workspaceKit: workspaceKitText,
+        workspacePanels: workspacePanelsText,
+        workspaceDeploy: workspaceDeployText,
+        workspaceRowB: workspaceRowBText,
+        workspaceStatus: workspaceStatusText,
+        workspaceGallery: workspaceGalleryText,
+        workspaceInspector: workspaceInspectorText,
+        workspaceTopbar: workspaceTopbarText,
+        workspaceHosted: workspaceHostedText,
+        workspaceDebug: workspaceDebugText,
+        workspaceExplorer: workspaceExplorerText,
     },
 );
 

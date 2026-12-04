@@ -1,0 +1,135 @@
+{
+  "$note": "The workspace page's one key table (studio/workspace/keys/*.js): Studio's shortcuts (studio/shortcuts.json) merged with the mockup's keys. Each entry has keys, an action id and a scope; the action ids are resolved in keys/keysActions.js. No key combination appears twice in a scope.",
+  "keySeparator": "+",
+  "$note_keySeparator": "Joins the modifiers and the key in an entry's keys, like Ctrl+Shift+Z.",
+  "modifierNames": {
+    "$note": "The words an entry's keys may start with. Ctrl also matches the Command key.",
+    "ctrl": "ctrl",
+    "shift": "shift",
+    "alt": "alt"
+  },
+  "digitKey": {
+    "$note": "A key named Digit stands for 1 to 9, matched by key code so a keyboard layout cannot change the digit; the action gets the number.",
+    "name": "digit",
+    "codePrefix": "Digit",
+    "first": 1,
+    "last": 9
+  },
+  "scopes": {
+    "$note": "anywhere: runs even while typing in a field. outsideText: leaves text fields to the browser. code: only while the focus is inside the Code view, and it wins over the other scopes.",
+    "anywhere": "anywhere",
+    "code": "code",
+    "outsideText": "outsideText"
+  },
+  "openDialogSelector": "dialog[open], .modal-backdrop",
+  "$note_openDialogSelector": "While one of these is on the page the key table stays quiet, so a dialog keeps its own keys.",
+  "$note_codeViewSelector": "Focus inside this element counts as being in the Code view, so the code scope applies.",
+  "codeViewSelector": "#code-view",
+  "contentPanelId": "tab-content",
+  "$note_contentPanelId": "The Content tab's panel; a shown content editor saves itself on Ctrl+S.",
+  "pinSelector": "#tb-pin",
+  "$note_pinSelector": "The toolbar's pin button; Ctrl+F1 clicks it.",
+  "openList": {
+    "$note": "Opening a deck or loadout from the gallery: the inspector's D view that shows lists.",
+    "viewId": "decks",
+    "rowSelector": ".list-row[data-key=\"{id}\"]",
+    "$note_rowSelector": "Finds the deck's row in the Deploy & Lists pane; {id} is the list id.",
+    "idToken": "{id}",
+    "scroll": {
+      "block": "nearest"
+    },
+    "$note_scroll": "How the revealed row scrolls into view."
+  },
+  "entries": [
+    {
+      "$note": "Code view: Ctrl+S applies the edited JSON; with nothing to apply it falls through to Save.",
+      "keys": "Ctrl+S",
+      "action": "applyCode",
+      "scope": "code"
+    },
+    {
+      "$note": "Studio: Ctrl+S saves from anywhere, a text field included.",
+      "keys": "Ctrl+S",
+      "action": "save",
+      "scope": "anywhere"
+    },
+    {
+      "$note": "Studio: Ctrl+Shift+S saves the selected card as a new card.",
+      "keys": "Ctrl+Shift+S",
+      "action": "saveAs",
+      "scope": "anywhere"
+    },
+    {
+      "$note": "Studio and mockup: undo.",
+      "keys": "Ctrl+Z",
+      "action": "undo",
+      "scope": "outsideText"
+    },
+    {
+      "$note": "Studio and mockup: redo.",
+      "keys": "Ctrl+Y",
+      "action": "redo",
+      "scope": "outsideText"
+    },
+    {
+      "$note": "Studio and mockup: redo.",
+      "keys": "Ctrl+Shift+Z",
+      "action": "redo",
+      "scope": "outsideText"
+    },
+    {
+      "$note": "Mockup: Ctrl+N makes a new card.",
+      "keys": "Ctrl+N",
+      "action": "newCard",
+      "scope": "outsideText"
+    },
+    {
+      "$note": "Mockup: F5 runs the chosen target.",
+      "keys": "F5",
+      "action": "run",
+      "scope": "anywhere"
+    },
+    {
+      "$note": "Mockup: Shift+F5 stops the game. Studio has no stop yet, so it does nothing.",
+      "keys": "Shift+F5",
+      "action": "stop",
+      "scope": "anywhere"
+    },
+    {
+      "$note": "Mockup: F10 steps one turn while paused. Studio has no pause, so it does nothing.",
+      "keys": "F10",
+      "action": "step",
+      "scope": "anywhere"
+    },
+    {
+      "$note": "Mockup: Ctrl+F1 pins the toolbar open or folds it.",
+      "keys": "Ctrl+F1",
+      "action": "pinToolbar",
+      "scope": "anywhere"
+    },
+    {
+      "$note": "Mockup: Ctrl+Alt+1 to 9 apply the saved layouts of Window > Layouts.",
+      "keys": "Ctrl+Alt+Digit",
+      "action": "applyLayout",
+      "scope": "outsideText"
+    },
+    {
+      "$note": "Mockup: Ctrl+F4 closes the active tab of the gallery group.",
+      "keys": "Ctrl+F4",
+      "action": "closeWellTab",
+      "scope": "anywhere"
+    },
+    {
+      "$note": "Mockup: Ctrl+Shift+T brings back the tab closed last.",
+      "keys": "Ctrl+Shift+T",
+      "action": "reopenWellTab",
+      "scope": "outsideText"
+    },
+    {
+      "$note": "Studio and mockup: Escape closes an open menu, else a flyout.",
+      "keys": "Escape",
+      "action": "closeOverlays",
+      "scope": "anywhere"
+    }
+  ]
+}

@@ -627,3 +627,7 @@ build/score-studio-desktop/
 
 # Score Studio local deploy overlay, never committed
 .studio-local/
+
+# Score Studio: the workspace Debug tools and the local environment settings are source.
+!tools/score-studio/studio/workspace/debug/
+!tools/score-studio/appsettings.local.json

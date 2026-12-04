@@ -1,0 +1,107 @@
+// The workspace toast stack: newest on top under the topbar, at most a few at once, each one
+// hides itself; resting the pointer on a toast holds it.
+import kit from '../config/kit.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { DomEvent } from '../../kit/dom.js';
+import { El, Pixels } from './el.js';
+import { KitFrame, ToastsEnabled } from './kitHost.js';
+
+const { toast, tags, events, textKeys } = kit;
+const { classes } = toast;
+const NO_DURATION = 0;
+const NO_HEIGHT = 0;
+
+function ensureStack(frame)
+{
+    const existing = frame.querySelector(toast.stackSelector);
+    if (existing)
+    {
+        return existing;
+    }
+    const stack = El(tags.div, classes.stack);
+    frame.append(stack);
+    return stack;
+}
+
+function placeStack(stack, frame)
+{
+    const topbar = frame.querySelector(toast.topbarSelector);
+    const topbarHeight = topbar
+        ? topbar.offsetHeight
+        : NO_HEIGHT;
+    stack.style.top = Pixels(topbarHeight + toast.topGapPx);
+}
+
+function buildActionButton(item, action)
+{
+    const button = El(tags.button, classes.action, action.label);
+    button.addEventListener(DomEvent.Click, () =>
+    {
+        item.remove();
+        action.run();
+    });
+    return button;
+}
+
+function buildCloseButton(item)
+{
+    const close = El(tags.button, classes.close, toast.closeGlyph);
+    close.setAttribute(toast.ariaLabelAttribute, StudioText(textKeys.toastDismiss));
+    close.addEventListener(DomEvent.Click, () => item.remove());
+    return close;
+}
+
+function trimStack(stack)
+{
+    while (stack.children.length > toast.maxVisible)
+    {
+        stack.children[stack.children.length - 1].remove();
+    }
+}
+
+// The toast hides after the time; the pointer on it holds it, and leaving gives it a short grace.
+function scheduleHide(item, durationMs)
+{
+    if (durationMs <= NO_DURATION)
+    {
+        return;
+    }
+    let timer = setTimeout(() => item.remove(), durationMs);
+    item.addEventListener(events.pointerEnter, () => clearTimeout(timer));
+    item.addEventListener(events.pointerLeave, () =>
+    {
+        timer = setTimeout(() => item.remove(), toast.leaveGraceMs);
+    });
+}
+
+/**
+ * Shows a message; action is { label, run } or null. settings.durationMs sets how long it stays
+ * (0 keeps it until it is closed). Nothing shows while toasts are turned off.
+ */
+export function WorkspaceToast(message, action, settings = {})
+{
+    if (!ToastsEnabled())
+    {
+        return;
+    }
+    const frame = KitFrame();
+    const stack = ensureStack(frame);
+    placeStack(stack, frame);
+    const item = El(tags.div, classes.item);
+    item.append(El(tags.span, '', message));
+    if (action)
+    {
+        item.append(buildActionButton(item, action));
+    }
+    item.append(buildCloseButton(item));
+    stack.prepend(item);
+    trimStack(stack);
+    scheduleHide(item, settings.durationMs ?? toast.durationMs);
+}
+
+/** Removes every toast in the stack. */
+export function ClearWorkspaceToasts()
+{
+    const stack = KitFrame()?.querySelector(toast.stackSelector);
+    stack?.replaceChildren();
+}

@@ -1,10 +1,6 @@
 {
-  "$note": "The Deploy & Lists pane (studio/deployPane.js and helpers): page ids, tags, classes, attributes and the list order. Words live in studioText/deployLists.json under pane and promote. The markup and class names follow the workspace mockup's area F; theme/deploy.css styles them.",
+  "$note": "The Deploy & Lists pane (studio/deployPane.js and helpers): page ids, tags, classes, attributes and the list order. Words live in studioText/deployLists.json under pane and promote. The markup and class names follow the workspace mockup's area F; workspace/css styles them.",
   "paneId": "studio-deploy-lists-pane",
-  "splitColumnSelectors": [
-    "#studio-customization-pane",
-    "#card-inspector"
-  ],
   "kindOrder": [
     "loadout",
     "deck"

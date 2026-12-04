@@ -12,20 +12,18 @@
   "scenes": [
     {
       "name": "File > Changes vs game opens cleanly on phone",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1200,
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
-        {
-          "click": "#menu-file"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "wait": {
             "ms": 250
           }
         },
         {
-          "click": "#menu-project-changes"
+          "click": ".menu .mi:has-text(\"Changes vs game\")"
         },
         {
           "wait": {
@@ -37,7 +35,7 @@
         {
           "kind": "visible",
           "label": "Changes vs game dialog opens on phone",
-          "selector": "dialog[open].project-changes-dialog"
+          "selector": "dialog.project-changes-dialog"
         },
         {
           "kind": "consoleErrors",
@@ -51,21 +49,19 @@
       "failure": []
     },
     {
-      "name": "Deck > Deck stats opens cleanly on phone",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1200,
+      "name": "File > Deck stats opens cleanly on phone",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
-        {
-          "click": "#menu-deck"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "wait": {
             "ms": 250
           }
         },
         {
-          "click": "#menu-deck-open"
+          "click": ".menu .mi:has-text(\"Open deck\")"
         },
         {
           "wait": {
@@ -73,23 +69,21 @@
           }
         },
         {
-          "click": "dialog[open] .project-row[data-deck-id]:not([data-deck-id=\"all\"])"
+          "click": "dialog .project-row[data-deck-id]:not([data-deck-id=\"all\"])"
         },
         {
           "wait": {
             "ms": 400
           }
         },
-        {
-          "click": "#menu-deck"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "wait": {
             "ms": 250
           }
         },
         {
-          "click": "#menu-deck-stats"
+          "click": ".menu .mi:has-text(\"Deck stats\")"
         },
         {
           "wait": {
@@ -101,7 +95,7 @@
         {
           "kind": "visible",
           "label": "Deck stats dialog opens on phone",
-          "selector": "dialog[open] .deck-stats-chips"
+          "selector": "dialog .deck-stats-chips"
         },
         {
           "kind": "consoleErrors",

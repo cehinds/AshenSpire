@@ -1,0 +1,561 @@
+// The workspace kit: the mockup's menus, pickers, toasts, dialogs, reorder and components,
+// ported to modules (docs/design/studio-mockup-port.md, task 1.2).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { installDom, rewardDom } from './helpers/dom.mjs';
+import { ComponentsCss, ApplyLayers, ResolveComponent } from '../tools/score-studio/studio/workspace/kit/components.js';
+import { BindFold, FoldMenuHeads } from '../tools/score-studio/studio/workspace/kit/fold.js';
+import { FormModal, Modal } from '../tools/score-studio/studio/workspace/kit/modal.js';
+import { ConfigureKit, FoldedKeys } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
+import { ClearToasts, Toast as StudioToast } from '../tools/score-studio/studio/toast.js';
+import { WorkspaceToast } from '../tools/score-studio/studio/workspace/kit/toast.js';
+import { MenuPosition, ShowMenu } from '../tools/score-studio/studio/workspace/kit/menu.js';
+import {
+    FilterChanges,
+    FilterPopover,
+} from '../tools/score-studio/studio/workspace/kit/filterPopover.js';
+import { ValuePicker } from '../tools/score-studio/studio/workspace/kit/valuePicker.js';
+import {
+    DropLineBox,
+    DropSlot,
+    ReorderSubset,
+} from '../tools/score-studio/studio/workspace/kit/reorder.js';
+import { StudioText } from '../tools/score-studio/studioText.js';
+import componentData from '../tools/score-studio/studio/workspace/config/components.json' with { type: 'json' };
+import layerData from '../tools/score-studio/studio/workspace/config/layers.json' with { type: 'json' };
+
+const FOLD_KEY = 'test:fold';
+
+// The shared fake DOM, plus the few members the kit uses that it lacks.
+function installKitDom()
+{
+    const dom = rewardDom();
+    const proto = Object.getPrototypeOf(dom.document.createElement('div'));
+    proto.prepend = function prepend(...nodes)
+    {
+        for (const node of nodes)
+        {
+            node.remove();
+            node.parentNode = this;
+            this.children.unshift(node);
+        }
+    };
+    proto.focus = () => undefined;
+    proto.contains = function contains(node)
+    {
+        return node === this || this.children.some(child => child.contains(node));
+    };
+    dom.document.getElementById = id => dom.document.body.querySelector(`#${id}`);
+    const documentListeners = new Set();
+    dom.document.addEventListener = (type, listener) => documentListeners.add({ type, listener });
+    dom.document.removeEventListener = (type, listener) =>
+    {
+        for (const entry of documentListeners)
+        {
+            if (entry.type === type && entry.listener === listener)
+            {
+                documentListeners.delete(entry);
+            }
+        }
+    };
+    dom.pressKey = key =>
+    {
+        for (const entry of [...documentListeners].filter(({ type }) => type === 'keydown'))
+        {
+            entry.listener({ key, preventDefault() {}, stopPropagation() {} });
+        }
+    };
+    dom.document.head = dom.document.body;
+    const restore = installDom(dom);
+    return { dom, restore };
+}
+
+function click(node, dom)
+{
+    node.dispatchEvent(new dom.Event('click', { bubbles: true }));
+}
+
+const MOCKUP_FILE = fileURLToPath(
+    new URL('../docs/design/mockup/studio-workspace-mockup.html', import.meta.url),
+);
+const NEWLINE = '\n';
+const COMPONENTS_FIRST_LINE = 'const PIN_ICON';
+const COMPONENTS_LAST_LINE = '  function makeComponent';
+const FOLD_TIP_KEY = 'workspaceKit.fold.tip';
+
+// Runs the mockup's own components source (ICONS to applyComponents) and records its output.
+function runMockupComponents()
+{
+    const lines = readFileSync(MOCKUP_FILE, 'utf8').split(NEWLINE);
+    const first = lines.findIndex(line => line.includes(COMPONENTS_FIRST_LINE));
+    const last = lines.findIndex(line => line.startsWith(COMPONENTS_LAST_LINE));
+    const written = {};
+    const layerVariables = {};
+    const fakeDocument = {
+        getElementById: () => null,
+        createElement: () => written,
+        head: { append() {} },
+    };
+    const fakeFrame = { style: { setProperty: (name, value) => { layerVariables[name] = value; } } };
+    const source = `${lines.slice(first, last).join(NEWLINE)}\napplyComponents();\n`
+        + 'return { COMPONENTS, LAYERS };';
+    const { COMPONENTS, LAYERS } = new Function('frame', 'document', source)(fakeFrame, fakeDocument);
+    return { COMPONENTS, LAYERS, css: written.textContent, layerVariables };
+}
+
+const mockup = runMockupComponents();
+
+test('the components CSS generator writes what the mockup applyComponents writes', () =>
+{
+    assert.ok(mockup.css.length > 0);
+    assert.equal(ComponentsCss(), mockup.css);
+});
+
+test('components.json holds the mockup COMPONENTS, with the fold tip moved to text', () =>
+{
+    const expected = structuredClone(mockup.COMPONENTS);
+    delete expected.collapsible.behaviour.tip;
+    expected.collapsible.behaviour.tipKey = FOLD_TIP_KEY;
+    assert.deepEqual(componentData.components, expected);
+});
+
+test('layers.json and ApplyLayers match the mockup LAYERS', () =>
+{
+    const variables = {};
+    ApplyLayers({ style: { setProperty: (name, value) => { variables[name] = value; } } });
+    assert.deepEqual(variables, mockup.layerVariables);
+    const { $note, ...mockupLayers } = mockup.LAYERS;
+    assert.deepEqual(layerData.layers, mockupLayers);
+});
+
+test('a child component merges its parent and joins the html classes once', () =>
+{
+    const filter = ResolveComponent('filter');
+    assert.deepEqual(filter.html.classes, ['ctl', 'val', 'filter-button']);
+    assert.equal(filter.html.tag, 'button');
+    assert.equal(filter.behaviour.searchable, true);
+    assert.equal(filter.behaviour.countBadge, true);
+    assert.equal(ResolveComponent('noSuchComponent'), null);
+});
+
+test('a fold label hides its targets on click and Enter, and a heading folds up to the divider', () =>
+{
+    const { dom, restore } = installKitDom();
+    try
+    {
+        const label = document.createElement('div');
+        const target = document.createElement('div');
+        const fold = BindFold(label, [target], FOLD_KEY);
+        assert.equal(target.hidden, false);
+        click(label, dom);
+        assert.equal(target.hidden, true);
+        assert.equal(label.getAttribute('aria-expanded'), 'false');
+        assert.ok(FoldedKeys().has(FOLD_KEY));
+        label.dispatchEvent(new dom.Event('keydown', { key: 'Enter' }));
+        assert.equal(target.hidden, false);
+        assert.equal(fold.key, FOLD_KEY);
+
+        const menu = document.createElement('div');
+        const nodes = ['head', 'mi', 'mi', 'hr', 'head', 'mi'].map(name =>
+        {
+            const node = document.createElement(name === 'hr' ? 'hr' : 'div');
+            node.className = name === 'hr' ? '' : name;
+            menu.append(node);
+            return node;
+        });
+        FoldMenuHeads(menu, 'scope');
+        click(nodes[0], dom);
+        assert.deepEqual(nodes.map(node => node.hidden), [false, true, true, false, false, false]);
+    }
+    finally
+    {
+        restore();
+    }
+});
+
+const HOST_BOX = {
+    left: 0,
+    top: 0,
+    width: 800,
+    height: 600,
+};
+const MENU_SIZE = {
+    width: 100,
+    height: 80,
+};
+
+function placement(anchorBox, extra = {})
+{
+    return MenuPosition({
+        anchorBox,
+        hostBox: HOST_BOX,
+        zoom: 1,
+        menuSize: MENU_SIZE,
+        alignRight: false,
+        ...extra,
+    });
+}
+
+test('a menu opens under its anchor, flips above when short of room, and clamps at the edges', () =>
+{
+    const anchor = { top: 100, bottom: 120, left: 50, right: 90 };
+    assert.deepEqual(placement(anchor), { top: 124, left: 50 });
+    const low = { ...anchor, top: 560, bottom: 580 };
+    assert.equal(placement(low).top, 476);
+    const cramped = { ...anchor, top: 10, bottom: 30 };
+    assert.equal(MenuPosition({
+        anchorBox: cramped,
+        hostBox: { ...HOST_BOX, height: 100 },
+        zoom: 1,
+        menuSize: MENU_SIZE,
+        alignRight: false,
+    }).top, 4);
+    assert.equal(placement({ ...anchor, left: 790, right: 800 }).left, 696);
+    assert.equal(placement({ ...anchor, left: -50, right: -10 }).left, 4);
+    assert.equal(placement({ ...anchor, right: 300 }, { alignRight: true }).left, 200);
+    const zoomed = placement({ ...anchor, top: 180, bottom: 200 }, { zoom: 2 });
+    assert.equal(zoomed.top, 104);
+});
+
+test('a value picker marks the current value, filters as you type and offers a typed number', () =>
+{
+    const { dom, restore } = installKitDom();
+    const proto = Object.getPrototypeOf(document.createElement('div'));
+    proto.value = '';
+    Object.defineProperty(proto, 'offsetWidth', { value: MENU_SIZE.width, configurable: true });
+    Object.defineProperty(proto, 'offsetHeight', { value: MENU_SIZE.height, configurable: true });
+    try
+    {
+        const frame = document.createElement('div');
+        frame.id = 'frame';
+        frame.box = HOST_BOX;
+        document.body.append(frame);
+        const anchor = document.createElement('button');
+        anchor.box = { top: 100, bottom: 120, left: 50, right: 90 };
+        frame.append(anchor);
+        const picked = [];
+        const choices = [
+            { value: 1, label: 'One' },
+            { value: 2, label: 'Two', hint: 'x' },
+        ];
+        ValuePicker(anchor, choices, 2, value => picked.push(value), { allowNumber: true });
+        const rows = () => frame.querySelectorAll('.tag-list .mi');
+        assert.deepEqual(rows().map(row => row.classList.contains('current')), [false, true]);
+        assert.equal(rows()[1].querySelector('.hint').textContent, '✓');
+        const search = frame.querySelector('input');
+        search.value = '7';
+        search.dispatchEvent(new dom.Event('input'));
+        assert.equal(rows().length, 1);
+        assert.equal(rows()[0].dataset.typed, '7');
+        search.value = 'zzz';
+        search.dispatchEvent(new dom.Event('input'));
+        assert.equal(frame.querySelector('.empty').textContent, StudioText('workspaceKit.picker.empty'));
+        search.value = 'one';
+        search.dispatchEvent(new dom.Event('input'));
+        click(rows()[0], dom);
+        assert.deepEqual(picked, [1]);
+        assert.equal(frame.querySelector('.value-picker'), null);
+    }
+    finally
+    {
+        delete proto.value;
+        delete proto.offsetWidth;
+        delete proto.offsetHeight;
+        restore();
+    }
+});
+
+const FILTER_VOCABULARY = {
+    kindLabels: { deck: 'Decks', card: 'Cards' },
+    kindTips: { deck: 'Deck tip.', card: 'Card tip.' },
+    classes: ['Mage', 'Classless'],
+    classTips: {},
+    sorts: [['custom', 'Custom'], ['name', 'Name']],
+    sortTips: { custom: 'Own order.', name: 'A to Z.' },
+};
+
+test('the filter popover narrows, counts its changes and clears back to the defaults', () =>
+{
+    const { dom, restore } = installKitDom();
+    try
+    {
+        const filter = {
+            shown: new Set(['deck', 'card']),
+            defaultShown: ['deck', 'card'],
+            order: ['deck', 'card'],
+            classes: new Set(FILTER_VOCABULARY.classes),
+            sort: 'custom',
+            descending: false,
+        };
+        let refreshes = 0;
+        const menu = FilterPopover(filter, { deck: 3, card: 5 }, () => { refreshes++; }, { vocabulary: FILTER_VOCABULARY });
+        const kindRows = () => menu.querySelectorAll('.mi[data-key]');
+        assert.equal(kindRows()[0].children[2].textContent, 'Decks  ·  3');
+        const box = kindRows()[1].querySelector('input');
+        box.checked = false;
+        box.dispatchEvent(new dom.Event('change'));
+        assert.deepEqual([...filter.shown], ['deck']);
+        assert.equal(FilterChanges(filter, FILTER_VOCABULARY), 1);
+        click(menu.querySelector('.ctl.icon'), dom);
+        assert.equal(filter.descending, true);
+        assert.equal(FilterChanges(filter, FILTER_VOCABULARY), 2);
+        click(menu.querySelector('.link'), dom);
+        assert.deepEqual([...filter.shown].sort(), ['card', 'deck']);
+        assert.equal(filter.descending, false);
+        assert.equal(FilterChanges(filter, FILTER_VOCABULARY), 0);
+        assert.equal(refreshes, 3);
+    }
+    finally
+    {
+        restore();
+    }
+});
+
+test('toasts stack newest first under the topbar, keep four, and hide on a timer', t =>
+{
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const { dom, restore } = installKitDom();
+    try
+    {
+        const frame = document.createElement('div');
+        frame.id = 'frame';
+        const topbar = document.createElement('div');
+        topbar.className = 'topbar';
+        topbar.offsetHeight = 40;
+        frame.append(topbar);
+        document.body.append(frame);
+        const ran = [];
+        for (const name of ['one', 'two', 'three', 'four', 'five'])
+        {
+            WorkspaceToast(name);
+        }
+        const stack = frame.querySelector('.toast-stack');
+        const texts = () => stack.children.map(item => item.children[0].textContent);
+        assert.deepEqual(texts(), ['five', 'four', 'three', 'two']);
+        assert.equal(stack.style.top, '48px');
+        WorkspaceToast('undo me', { label: 'Undo', run: () => ran.push('undo') });
+        assert.equal(texts()[0], 'undo me');
+        assert.equal(stack.children.length, 4);
+        click(stack.children[0].querySelector('.primary'), dom);
+        assert.deepEqual(ran, ['undo']);
+        assert.equal(texts()[0], 'five');
+        t.mock.timers.tick(4200);
+        assert.equal(stack.children.length, 0);
+        ConfigureKit({ toastsEnabled: false });
+        WorkspaceToast('muted');
+        assert.equal(stack.children.length, 0);
+    }
+    finally
+    {
+        ConfigureKit({ toastsEnabled: true });
+        restore();
+    }
+});
+
+test('the Studio toast draws in the workspace stack while the workspace frame is on the page', t =>
+{
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const { dom, restore } = installKitDom();
+    try
+    {
+        const frame = document.createElement('div');
+        frame.id = 'frame';
+        document.body.append(frame);
+        const ran = [];
+        StudioToast('saved', { actionLabel: 'Undo', onAction: () => ran.push('undo') });
+        const item = frame.querySelector('.toast-stack').children[0];
+        assert.equal(item.children[0].textContent, 'saved');
+        assert.equal(document.getElementById('studio-toast'), null);
+        click(item.querySelector('.primary'), dom);
+        assert.deepEqual(ran, ['undo']);
+        StudioToast('again');
+        ClearToasts();
+        assert.equal(frame.querySelector('.toast-stack').children.length, 0);
+    }
+    finally
+    {
+        restore();
+    }
+});
+
+function dialogFrame()
+{
+    const frame = document.createElement('div');
+    frame.id = 'frame';
+    document.body.append(frame);
+    return frame;
+}
+
+test('Modal resolves the typed text, the checked choices, or the cancel value', async () =>
+{
+    const { dom, restore } = installKitDom();
+    try
+    {
+        const frame = dialogFrame();
+        const named = Modal({ title: 'Name', input: 'abc', confirm: 'Go' });
+        const field = frame.querySelector('.modal input');
+        assert.equal(frame.querySelector('.modal h3').textContent, 'Name');
+        assert.equal(frame.querySelector('.primary').textContent, 'Go');
+        field.value = '  xyz ';
+        click(frame.querySelector('.primary'), dom);
+        assert.equal(await named, 'xyz');
+        assert.equal(frame.querySelector('.modal-backdrop'), null);
+
+        const picked = Modal({ title: 'Pick', choices: ['a', 'b'] });
+        frame.querySelectorAll('.modal .mi input')[1].checked = false;
+        click(frame.querySelector('.primary'), dom);
+        assert.deepEqual(await picked, ['a']);
+
+        const cancelled = Modal({ title: 'Sure?', danger: true });
+        assert.ok(frame.querySelector('.primary').classList.contains('danger'));
+        click(frame.querySelector('.modal-buttons button'), dom);
+        assert.equal(await cancelled, null);
+
+        const escaped = Modal({ title: 'Esc', cancelValue: 'never' });
+        dom.pressKey('Escape');
+        assert.equal(await escaped, null);
+        assert.equal(frame.querySelector('.modal-backdrop'), null);
+    }
+    finally
+    {
+        restore();
+    }
+});
+
+test('FormModal resolves each row by its key and skips section heads', async () =>
+{
+    const { dom, restore } = installKitDom();
+    try
+    {
+        const frame = dialogFrame();
+        const form = FormModal({
+            title: 'Form',
+            rows: [
+                { type: 'head', label: 'Section' },
+                { key: 'name', label: 'Name', type: 'text', value: 'x' },
+                { key: 'on', label: 'On', type: 'check', value: true },
+            ],
+        });
+        assert.equal(frame.querySelector('.section-label').textContent, 'Section');
+        assert.ok(frame.querySelector('.modal').classList.contains('form-modal'));
+        click(frame.querySelector('.primary'), dom);
+        assert.deepEqual(await form, { name: 'x', on: true });
+    }
+    finally
+    {
+        restore();
+    }
+});
+
+const WORKSPACE_DIRECTORY = fileURLToPath(
+    new URL('../tools/score-studio/studio/workspace', import.meta.url),
+);
+const KIT_TEXT_FILE = fileURLToPath(
+    new URL('../tools/score-studio/studioText/workspaceKit.json', import.meta.url),
+);
+
+function filesUnder(directory)
+{
+    return readdirSync(directory, { withFileTypes: true }).flatMap(entry =>
+    {
+        const path = join(directory, entry.name);
+        return entry.isDirectory()
+            ? filesUnder(path)
+            : [path];
+    });
+}
+
+test('no workspace file carries the mockup "(mock)" fallback', () =>
+{
+    const files = [...filesUnder(WORKSPACE_DIRECTORY), KIT_TEXT_FILE];
+    assert.ok(files.length > 10);
+    const offenders = files.filter(file => readFileSync(file, 'utf8').includes('(mock)'));
+    assert.deepEqual(offenders, []);
+});
+
+test('reorderSubset moves one key among the shown ones and leaves the hidden ones in place', () =>
+{
+    const rows = ['a', 'b', 'c', 'd', 'e'].map(name => ({ name }));
+    const keyOf = row => row.name;
+    ReorderSubset(rows, keyOf, ['a', 'c', 'e'], 0, 2);
+    assert.deepEqual(rows.map(keyOf), ['c', 'b', 'e', 'd', 'a']);
+    ReorderSubset(rows, keyOf, ['c', 'e', 'a'], 2, 0);
+    assert.deepEqual(rows.map(keyOf), ['a', 'b', 'c', 'd', 'e']);
+    ReorderSubset(rows, keyOf, ['b', 'd'], 1, 0);
+    assert.deepEqual(rows.map(keyOf), ['a', 'd', 'c', 'b', 'e']);
+});
+
+function boxNode(box)
+{
+    return { getBoundingClientRect: () => box };
+}
+
+test('the drop slot and landing line follow a column and wrapped rows', () =>
+{
+    const column = [0, 40, 80].map(top => boxNode({ top, bottom: top + 30, height: 30, left: 10, right: 110, width: 100 }));
+    assert.equal(DropSlot(column, 'y', 0, 10), 0);
+    assert.equal(DropSlot(column, 'y', 0, 60), 2);
+    assert.equal(DropSlot(column, 'y', 0, 500), 3);
+    const boxes = column.map(node => node.getBoundingClientRect());
+    assert.deepEqual(DropLineBox(boxes, 0, 'y'), { left: 10, width: 100, top: -3, height: 3 });
+    assert.deepEqual(DropLineBox(boxes, 3, 'y'), { left: 10, width: 100, top: 111, height: 3 });
+    const wrapped = [0, 60, 0, 60].map((left, index) => boxNode({
+        top: index < 2 ? 0 : 50,
+        bottom: index < 2 ? 40 : 90,
+        height: 40,
+        left,
+        right: left + 50,
+        width: 50,
+    }));
+    assert.equal(DropSlot(wrapped, 'x', 70, 20), 1);
+    assert.equal(DropSlot(wrapped, 'x', 5, 70), 2);
+    assert.equal(DropSlot(wrapped, 'x', 500, 20), 2);
+    assert.equal(DropSlot(wrapped, 'x', 5, 300), 4);
+    const wrappedBoxes = wrapped.map(node => node.getBoundingClientRect());
+    assert.deepEqual(DropLineBox(wrappedBoxes, 4, 'x'), { left: 114, width: 3, top: 50, height: 40 });
+});
+
+test('a menu entry with no action is a disabled item with the not-wired tip', () =>
+{
+    const { dom, restore } = installKitDom();
+    const proto = Object.getPrototypeOf(document.createElement('div'));
+    Object.defineProperty(proto, 'offsetWidth', { value: MENU_SIZE.width, configurable: true });
+    Object.defineProperty(proto, 'offsetHeight', { value: MENU_SIZE.height, configurable: true });
+    try
+    {
+        const frame = document.createElement('div');
+        frame.id = 'frame';
+        frame.box = HOST_BOX;
+        document.body.append(frame);
+        const anchor = document.createElement('button');
+        anchor.box = { top: 100, bottom: 120, left: 50, right: 90 };
+        frame.append(anchor);
+        const ran = [];
+        ShowMenu(anchor, [
+            { label: 'Open', run: () => ran.push('open') },
+            { label: 'Later' },
+            '-',
+            { head: 'Group' },
+        ]);
+        const menuNode = frame.querySelector('.menu');
+        const [open, later] = menuNode.querySelectorAll('.mi');
+        assert.equal(menuNode.children.length, 4);
+        assert.equal(later.getAttribute('aria-disabled'), 'true');
+        assert.equal(later.title, StudioText('workspace.notWired'));
+        assert.equal(open.hasAttribute('aria-disabled'), false);
+        click(later, dom);
+        assert.equal(frame.querySelector('.menu'), menuNode);
+        click(open, dom);
+        assert.deepEqual(ran, ['open']);
+        assert.equal(frame.querySelector('.menu'), null);
+    }
+    finally
+    {
+        delete proto.offsetWidth;
+        delete proto.offsetHeight;
+        restore();
+    }
+});

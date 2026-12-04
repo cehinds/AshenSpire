@@ -1,5 +1,7 @@
 // Where the studio runs and what the browser keeps: the local server or the web, the narrow
 // layout, and JSON values in localStorage.
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
+
 const LOCAL_HOST_PATTERN = /^(localhost|127\.0\.0\.1)$/;
 
 /** The media query under which the studio lays out for narrow screens. */
@@ -8,9 +10,13 @@ export const NARROW_LAYOUT_QUERY = '(max-width: 900px)';
 // GitHub Pages has no local server: the studio runs on shipped scoring, exported by Download JSON.
 export const isLocalServer = LOCAL_HOST_PATTERN.test(location.hostname);
 
-/** Whether the narrow-screen layout applies now. */
+/** Whether the old narrow-screen layout applies now; the workspace has its own phone layout. */
 export function IsNarrowLayout()
 {
+    if (IsWorkspaceOn())
+    {
+        return false;
+    }
     return window.matchMedia(NARROW_LAYOUT_QUERY).matches;
 }
 

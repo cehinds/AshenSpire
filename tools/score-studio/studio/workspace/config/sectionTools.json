@@ -1,0 +1,77 @@
+{
+  "$note": "The section label's tools (studio/workspace/inspector/section*.js): what each section's own history covers, how the Applied and Undone flashes look, and which parts a section can show.",
+  "memory": {
+    "$note": "Each card section keeps its own history of the card keys it edits; Undo steps it back, Apply keeps it as the section's saved state.",
+    "historyMax": 50,
+    "keys": {
+      "E2": ["class", "cardType", "type", "rarity", "staminaCost", "cost", "manaCost", "costRule", "tags", "damageSchool", "magicShare"],
+      "E3": ["effects"],
+      "E4": ["tags", "keywords"],
+      "E5": ["textTemplate"]
+    },
+    "derived": {
+      "$note": "Values a section's fields set inside the card's effects (Target rewrites every targeted effect, HP cost sets the loseHp effect). Each is kept as one value and put back through the field's own setter, so other effect edits stay.",
+      "E2": ["target", "hpCost"]
+    },
+    "derivedPrefix": "@",
+    "regeneratesText": {
+      "$note": "Sections whose Undo or Back to applied lets Auto text rewrite the card text from the restored mechanics (custom text is kept). Card text (E5) restores its own text instead.",
+      "E2": true,
+      "E3": true,
+      "E4": true
+    }
+  },
+  "flash": {
+    "$note": "After Apply or Undo the button says what it did for holdMs, fades for fadeMs, then the tools hide again when there is nothing left to apply or undo.",
+    "holdMs": 1500,
+    "fadeMs": 300,
+    "fadeOpacity": "0",
+    "shownOpacity": "1",
+    "transitionProperty": "opacity",
+    "pressedMs": 600,
+    "dataKey": "sectionFlash",
+    "dataAttribute": "data-section-flash",
+    "pressedClass": "on"
+  },
+  "parts": {
+    "$note": "What each section can show. ordered sections let the pencil move a part up or down; the others only show or hide it. all lists the parts in their default order; shown the ones on by default.",
+    "E2": {
+      "ordered": true,
+      "all": ["class", "school", "type", "rarity", "target", "spCost", "mpCost", "hpCost", "costRule"],
+      "shown": ["class", "school", "type", "rarity", "target", "spCost", "mpCost"]
+    },
+    "E3": {
+      "ordered": false,
+      "all": ["target", "multiplier", "points"],
+      "shown": ["target", "multiplier", "points"]
+    },
+    "E4": {
+      "ordered": false,
+      "all": ["weights"],
+      "shown": ["weights"]
+    },
+    "E5": {
+      "ordered": false,
+      "all": ["mode", "warnings"],
+      "shown": ["mode", "warnings"]
+    }
+  },
+  "toolStyle": {
+    "$note": "A section label's buttons in the pin's blue: the pin's accent and light weight, on the mockup's own box so the label keeps its positions. flashing adds the soft blue ground of a button that is saying Applied or Undone.",
+    "rest": {
+      "color": "var(--accent)",
+      "fontWeight": "400"
+    },
+    "flashing": {
+      "background": "var(--accent-soft)",
+      "borderColor": "var(--accent)"
+    }
+  },
+  "menu": {
+    "$note": "The fields menu's glyphs: the move buttons and the mark on a shown part.",
+    "up": "▲",
+    "down": "▼",
+    "moveClass": "ctl icon ghost",
+    "rowTag": "div"
+  }
+}

@@ -15,6 +15,7 @@ import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 import { RefreshGalleryToolbars } from './galleryToolbar.js';
 
 const EDITOR_PANEL = 'editor';
+const SYNC_RENDER = Object.freeze({ sync: true });
 
 /** Shows a customization pane view beside the active gallery, opening the pane when undocked. */
 export function SetCustomizationView(view)
@@ -42,9 +43,9 @@ export function SyncAllViews()
     PopulateCardOptions();
     PopulateAddFeatureDropdown();
     RenderCardsGrid();
-    RenderInspector();
+    RenderInspector(SYNC_RENDER);
     RenderItemsGrid();
-    RenderItemInspector();
+    RenderItemInspector(SYNC_RENDER);
     RenderWeights();
     RenderArtTab();
     StudioUi.subclassCatalogUi?.refresh();

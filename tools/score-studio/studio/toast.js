@@ -4,6 +4,8 @@
 import toastConfig from './toast.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
+import { ClearWorkspaceToasts, WorkspaceToast } from './workspace/kit/toast.js';
 
 const {
     tags,
@@ -202,9 +204,25 @@ function trimStack()
     }
 }
 
+// The workspace draws its own toast stack; its action takes the same label and callback.
+function workspaceAction(options)
+{
+    return options.actionLabel
+        ? {
+            label: options.actionLabel,
+            run: () => options.onAction?.(),
+        }
+        : null;
+}
+
 /** Shows a message in the toast stack; options set its tone, action button and time. */
 export function Toast(message, options = {})
 {
+    if (IsWorkspaceOn())
+    {
+        WorkspaceToast(message, workspaceAction(options), { durationMs: options.durationMs });
+        return;
+    }
     const container = ensureContainer();
     const record = {
         container,
@@ -227,6 +245,10 @@ export function Toast(message, options = {})
 /** Closes every toast at once. */
 export function ClearToasts()
 {
+    if (IsWorkspaceOn())
+    {
+        ClearWorkspaceToasts();
+    }
     for (const record of [...stack])
     {
         dismiss(record);

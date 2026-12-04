@@ -1,0 +1,181 @@
+// The inspector's edits, each through Studio's own edit functions so history, the draft, the
+// card's tile and its score stay in step. The inspected card may be a locked one, so each edit
+// names its card and the selection is lent to Studio for that one call.
+import inspector from '../config/inspector.json' with { type: 'json' };
+import { state } from '../../studioState.js';
+import { SelectStudioCard } from '../../cardGallery.js';
+import { SelectionOptions } from '../../../workingContext.js';
+import { registries } from '../../studioCore.js';
+import { WriteStoredJson } from '../../studioEnv.js';
+import { AUTO_TEXT_KEY, MutateSelectedCard } from '../../cardEdit.js';
+import { SetHpCost } from '../../cardInspectorEdits.js';
+import {
+    SetCardKind,
+    SetCardSchools,
+    SetCardTarget,
+} from '../../cardModel.js';
+import {
+    ApplyCostRule,
+    PinStudioMana,
+    PinStudioStamina,
+} from '../../chargedCosts.js';
+import { ShownCosts } from './cardViewModel.js';
+import { RedrawInspector } from './inspectorRedraw.js';
+
+const { basics } = inspector;
+const [MARTIAL_SCHOOL, MAGIC_SCHOOL] = basics.schools;
+const NO_AUTO_NAME = { autoName: false };
+const TEXT_EDIT = {
+    autoName: false,
+    autoText: false,
+};
+
+const FieldSetters = Object.freeze({
+    class: (def, value) =>
+    {
+        def.class = value;
+    },
+    rarity: (def, value) =>
+    {
+        def.rarity = value;
+    },
+    type: (def, value) => SetCardKind(def, value),
+    target: (def, value) => SetCardTarget(def, value),
+    school: (def, value) => SetCardSchools(def, {
+        martial: value !== MAGIC_SCHOOL,
+        magic: value !== MARTIAL_SCHOOL,
+    }),
+    spCost: (def, value) => PinStudioStamina(def, Number(value), ShownCosts(def)),
+    mpCost: (def, value) => PinStudioMana(def, Number(value), ShownCosts(def)),
+    hpCost: (def, value) => SetHpCost(def, Number(value)),
+    costRule: (def, value) => ApplyCostRule(
+        def,
+        value,
+        ShownCosts(def),
+        registries.cards.get(def.id) ?? null,
+    ),
+});
+
+/**
+ * Runs the edit with the card selected (through Studio's setter), then selects the previous card
+ * again unless the edit chose another card itself (Duplicate and Delete do).
+ */
+export function WithCardSelected(cardId, edit)
+{
+    const previous = state.selectedCardId;
+    if (previous === cardId)
+    {
+        edit();
+        return;
+    }
+    SelectStudioCard(cardId, SelectionOptions.Deferred);
+    try
+    {
+        edit();
+    }
+    finally
+    {
+        if (state.selectedCardId === cardId)
+        {
+            SelectStudioCard(previous, SelectionOptions.Deferred);
+        }
+    }
+}
+
+/** Sets one Card basics field on the card. */
+export function ApplyFieldValue(cardId, fieldId, value)
+{
+    WithCardSelected(
+        cardId,
+        () => MutateSelectedCard((def) => FieldSetters[fieldId](def, value)),
+    );
+}
+
+/** Renames the card; the name stays as typed, so Auto-name goes off. */
+export function RenameCard(cardId, name)
+{
+    WithCardSelected(
+        cardId,
+        () => MutateSelectedCard((def) =>
+        {
+            def._autoName = false;
+            def.name = name;
+        }, NO_AUTO_NAME),
+    );
+}
+
+/** True while the card's name follows its naming convention. */
+export function IsAutoName(def)
+{
+    return Boolean(def._autoName);
+}
+
+/** Turns Auto-name on (the card is renamed at once) or off (the name is kept as it is). */
+export function SetAutoName(cardId, on)
+{
+    const options = on
+        ? undefined
+        : NO_AUTO_NAME;
+    WithCardSelected(
+        cardId,
+        () => MutateSelectedCard(
+            (def) =>
+            {
+                def._autoName = on;
+            },
+            options,
+        ),
+    );
+}
+
+function autoToggle()
+{
+    return document.getElementById(inspector.text.autoToggleId);
+}
+
+/** True while Studio writes the card's text from its effects. */
+export function IsAutoText(def)
+{
+    return Boolean(autoToggle()?.checked) && def._autoText !== false;
+}
+
+/** Types the card's own text; Auto text goes off so the words are kept. */
+export function SetCardText(cardId, text)
+{
+    const toggle = autoToggle();
+    if (toggle)
+    {
+        toggle.checked = false;
+    }
+    WriteStoredJson(AUTO_TEXT_KEY, false);
+    WithCardSelected(
+        cardId,
+        () => MutateSelectedCard((def) =>
+        {
+            def.textTemplate = text;
+        }, TEXT_EDIT),
+    );
+}
+
+/** Turns Auto text on (the text is written from the effects at once) or off (kept as it is). */
+export function SetAutoText(cardId, on)
+{
+    const toggle = autoToggle();
+    if (toggle)
+    {
+        toggle.checked = on;
+    }
+    WriteStoredJson(AUTO_TEXT_KEY, on);
+    if (!on)
+    {
+        RedrawInspector();
+        return;
+    }
+    WithCardSelected(
+        cardId,
+        () => MutateSelectedCard((def) =>
+        {
+            def._autoText = true;
+        }, NO_AUTO_NAME),
+    );
+}
