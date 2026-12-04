@@ -469,7 +469,7 @@
       "max": 8
     },
     "tools/score-studio/studio/kit/dom.js": {
-      "max": 22
+      "max": 23
     },
     "tools/score-studio/studio/kit/hoverTooltip.js": {
       "max": 0
@@ -1132,7 +1132,10 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/kit/menu.js": {
-      "max": 3
+      "max": 4
+    },
+    "tools/score-studio/studio/workspace/kit/menuKeys.js": {
+      "max": 5
     },
     "tools/score-studio/studio/workspace/kit/modal.js": {
       "max": 2

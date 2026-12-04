@@ -227,6 +227,7 @@ function changeDeck(card, deckId, change, textKey)
     const target = StudioUi.deckWorkspaceUi.mutateDeck(
         deckId,
         (decks, targetId) => change(decks, targetId, [card.id]),
+        { open: false },
     );
     const shown = resolveStudioDeck(state, target) || deck;
     Toast(StudioText(textKey, {

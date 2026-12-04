@@ -83,6 +83,12 @@
     "checkboxType": "checkbox",
     "disabledAttribute": "aria-disabled",
     "disabledValue": "true",
+    "roleAttribute": "role",
+    "itemRole": "menuitem",
+    "itemTabIndex": "-1",
+    "scrollStyle": {
+      "overflow-y": "auto"
+    },
     "disabledStyle": {
       "opacity": "0.45",
       "cursor": "not-allowed"

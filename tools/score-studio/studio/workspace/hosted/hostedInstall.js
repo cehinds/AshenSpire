@@ -27,7 +27,7 @@ import {
     InstallTerminalListeners,
     ShowErrorsTab,
 } from './terminalPane.js';
-import { DrawToolPane, ToolPaneOfTabButton } from './toolPanes.js';
+import { DrawToolPane, IsToolShownElsewhere, ToolPaneOfTabButton } from './toolPanes.js';
 import { InstallToastLog } from './toastLog.js';
 
 const { selectors, events, play, terminal, git, history, output } = hosted;
@@ -91,7 +91,8 @@ function onTabButtonPress(event)
 {
     const button = event.target.closest?.(selectors.tabButton);
     const pane = ToolPaneOfTabButton(button);
-    if (pane)
+    // A tool an Inspector view already shows is not taken from it.
+    if (pane && !IsToolShownElsewhere(pane))
     {
         RevealPane(pane);
     }

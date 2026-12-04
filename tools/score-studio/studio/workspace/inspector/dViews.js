@@ -4,7 +4,7 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import workspace from '../config/workspace.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { StudioUi } from '../../studioState.js';
+import { state, StudioUi } from '../../studioState.js';
 import { RenderArtTab } from '../../artTab.js';
 import { OpenGameRules } from '../../gameRulesHost.js';
 import { EnsurePlayViewLoaded } from '../../playView.js';
@@ -16,7 +16,7 @@ import { TitleOf } from '../panels/panelsContext.js';
 import { PlacedPanel } from '../panels/panelsQueries.js';
 import { GetPanels } from '../panels/panelsStore.js';
 import { DomEvent } from '../../kit/dom.js';
-import { CurrentView, SetCurrentView } from './inspectorState.js';
+import { CurrentView, InspectedKind, SetCurrentView } from './inspectorState.js';
 
 const { classes, tags, views } = inspector;
 const VIEW_TEXT = 'workspaceInspector.views';
@@ -28,8 +28,15 @@ const HOST_KEY = inspector.ids.properties;
 const mounted = { element: null, page: null };
 const known = new Map();
 
+// Design edits the layers of what the Inspector shows: a card, or an item.
+function renderArtForInspected()
+{
+    state.artTarget = InspectedKind();
+    RenderArtTab();
+}
+
 const StartActions = Object.freeze({
-    renderArt: () => RenderArtTab(),
+    renderArt: renderArtForInspected,
     renderWeights: () => RenderWeights(),
     showIcons: () => StudioUi.cardIconsUi?.Show(),
     openRules: () => OpenGameRules(),

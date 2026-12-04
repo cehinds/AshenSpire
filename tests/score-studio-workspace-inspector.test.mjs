@@ -70,6 +70,14 @@ test('the view model reads the header: name, CP, class and type words', () =>
   assert.equal(view.typeName.value, 'skill');
 });
 
+test('a card at CP 0 keeps its zero and a card with no score has none', () =>
+{
+  const zero = model.CardViewModel(fixtureCard(), { ...deps, scoreOf: () => ({ cp: 0 }) });
+  assert.equal(zero.cp, 0);
+  const unscored = model.CardViewModel(fixtureCard(), { ...deps, scoreOf: () => null });
+  assert.equal(unscored.cp, null);
+});
+
 test('no card gives no view model', () =>
 {
   assert.equal(model.CardViewModel(undefined, deps), null);

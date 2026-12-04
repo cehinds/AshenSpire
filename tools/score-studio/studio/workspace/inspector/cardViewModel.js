@@ -321,7 +321,9 @@ export function CardViewModel(def, deps = DefaultDeps)
     return {
         id: def.id,
         name: def.name || '',
-        cp: Math.round(entry?.cp ?? FIRST_NUMBER),
+        cp: entry
+            ? Math.round(entry.cp)
+            : null,
         className: FieldValue('class', def, deps),
         typeName: FieldValue('type', def, deps),
     };

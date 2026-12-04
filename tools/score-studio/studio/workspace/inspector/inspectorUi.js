@@ -31,6 +31,14 @@ export function ValueButton(text, title, open)
     return button;
 }
 
+/** The header's CP chip; a click on it does not fold the Inspector. */
+export function CpChip(text)
+{
+    const chip = El(tags.span, classes.cp, text);
+    chip.addEventListener(DomEvent.Click, (event) => event.stopPropagation());
+    return chip;
+}
+
 /** A disabled dropdown button for a value Studio shows but does not edit; its tip says so. */
 export function LockedButton(text, tip)
 {

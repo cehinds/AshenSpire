@@ -41,3 +41,8 @@ body.studio-body .card-icons-icon-field[type="color"][data-overridden="false"] {
   body.studio-body .card-icons-icon { grid-template-columns: 22px minmax(0, 1fr) 1fr 1fr; }
   body.studio-body .card-icons-icon > .card-icons-chips { grid-column: 1 / -1; }
 }
+/* In a narrow Inspector view the icon rows wrap the way they do on a phone. */
+@container (max-width: 640px) {
+  body.studio-body .card-icons-icon { grid-template-columns: 22px minmax(0, 1fr) 1fr 1fr; }
+  body.studio-body .card-icons-icon > .card-icons-chips { grid-column: 1 / -1; }
+}
