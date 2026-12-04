@@ -203,6 +203,7 @@ body.dock-workspace-on .studio-brand .studio-pill.is-loading {
   color: var(--accent);
 }
 
-/* The Publish button is the dock topbar's; the classic layout has File > Publish only. */
+/* The classic layout flows the right group's parts as before and has File > Publish only. */
+.studio-topbar-right { display: contents; }
 .studio-publish-btn { display: none; }
 body.dock-workspace-on .studio-publish-btn { display: inline-flex; }

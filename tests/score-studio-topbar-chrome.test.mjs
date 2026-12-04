@@ -54,7 +54,9 @@ test('the topbar and menu styles apply only in the dock', () =>
     for (const rule of rules)
     {
       const selectors = rule.split('{')[0].trim();
-      if (!selectors || selectors.startsWith(':root') || selectors.startsWith('.studio-publish-btn'))
+      const isClassicRule = selectors.startsWith('.studio-publish-btn')
+        || selectors.startsWith('.studio-topbar-right');
+      if (!selectors || selectors.startsWith(':root') || isClassicRule)
       {
         continue;
       }
