@@ -135,7 +135,14 @@
     "kindHead": "Kind",
     "moreFilters": "More filters…",
     "clearFilters": "Clear all filters",
-    "selectAll": "Select all",
+    "selectAll": "All",
+    "countItems": {
+      "$note": "Singular and plural forms of the shown-tile count in the toolbar.",
+      "one": "{count} item",
+      "other": "{count} items"
+    },
+    "countSorted": "{count} · ordered by {sort}",
+    "filterWord": "Filter",
     "batchCount": "{count} selected",
     "batchHint": "Drag them onto a Deck or Loadout tile to add them.",
     "batchClear": "Clear selection",

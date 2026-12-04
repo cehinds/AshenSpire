@@ -1,5 +1,5 @@
 // The single-row gallery toolbar for the Cards and Items galleries:
-// [type picker] [search] [class picker] funnel ...spacer... [Select all], plus the batch bar.
+// [All + count] ...spacer... [undo redo] [search] [type] [class] [Filter], plus the batch bar.
 // It is built once at boot; later renders only update counts, the badge and the selection.
 import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
@@ -19,6 +19,13 @@ import {
     ToolbarViewFor,
 } from './galleryToolbarModel.js';
 import { CreateFilterMenu } from './galleryFilterMenu.js';
+import {
+    BuildCount,
+    BuildHistoryGroup,
+    BuildSpacer,
+    BuildToolsSlot,
+    SetCountText,
+} from './galleryToolbarParts.js';
 import {
     ClearSelectionOfKind,
     InstallSelectionProviders,
@@ -59,8 +66,8 @@ const {
     selectors,
     idTemplates,
     classes: classConfig,
+    rowOrder,
 } = toolbarConfig;
-const CLASS_SEPARATOR = ' ';
 const toolbars = new Map();
 
 function typeOf(contentId)
@@ -310,16 +317,10 @@ function rowParts(galleryKey)
     };
 }
 
-function assembleRow(parts, toolbar)
+function legacyHolder(parts, actionNodes)
 {
     const legacy = node(dom.div);
     legacy.hidden = true;
-    const actions = node(dom.div, css.actions);
-    const actionNodes = [
-        parts.newButton,
-        parts.split,
-        parts.pool,
-    ].filter(Boolean);
     const known = new Set([
         parts.search,
         parts.oldType,
@@ -332,18 +333,35 @@ function assembleRow(parts, toolbar)
         parts.filtersButton,
         ...others,
     );
+    return legacy;
+}
+
+function assembleRow(parts, toolbar)
+{
+    const actions = node(dom.div, css.actions);
+    const actionNodes = [
+        parts.newButton,
+        parts.split,
+        parts.pool,
+    ].filter(Boolean);
+    const legacy = legacyHolder(parts, actionNodes);
     actions.append(...actionNodes);
-    parts.row.classList.add(...css.row.split(CLASS_SEPARATOR));
-    parts.search.classList.add(...css.search.split(CLASS_SEPARATOR));
-    parts.row.replaceChildren(
-        toolbar.typeHost,
-        parts.search,
-        toolbar.classHost,
-        toolbar.filter.node,
+    parts.row.classList.add(...css.row.split(dom.classSeparator));
+    parts.search.classList.add(...css.search.split(dom.classSeparator));
+    const rowNodes = {
+        selectAll: toolbar.selectAll.label,
+        count: toolbar.count,
+        spacer: BuildSpacer(),
+        history: BuildHistoryGroup(),
+        search: parts.search,
+        type: toolbar.typeHost,
+        class: toolbar.classHost,
+        tools: BuildToolsSlot(),
         actions,
-        toolbar.selectAll.label,
+        filter: toolbar.filter.node,
         legacy,
-    );
+    };
+    parts.row.replaceChildren(...rowOrder.map(partId => rowNodes[partId]));
 }
 
 function buildToolbar(galleryKey)
@@ -354,6 +372,7 @@ function buildToolbar(galleryKey)
         typeHost: node(dom.div, css.typeHost),
         classHost: node(dom.div, css.classHost),
         selectAll: buildSelectAll(galleryKey),
+        count: BuildCount(),
         batch: buildBatchBar(galleryKey),
         signature: '',
         afterChange: () => refreshGallery(galleryKey),
@@ -405,6 +424,11 @@ function syncSelection(toolbar)
     const pickedShown = pickedVisibleCount(toolbar, selection);
     toolbar.selectAll.box.checked = total > 0 && pickedShown === total;
     toolbar.selectAll.box.indeterminate = pickedShown > 0 && pickedShown < total;
+    SetCountText(
+        toolbar.count,
+        total,
+        ToolbarViewFor(ListsContentOf(galleryKey)).sort,
+    );
     toolbar.batch.bar.hidden = picked === 0;
     toolbar.batch.count.textContent = StudioText(
         textKeys.batchCount,

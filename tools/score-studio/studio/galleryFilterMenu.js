@@ -7,8 +7,7 @@ import { DomEvent, KeyName } from './kit/dom.js';
 const {
     css,
     dom,
-    funnelPath,
-    svg,
+    filterCaret,
     textKeys,
 } = toolbarConfig;
 
@@ -18,16 +17,6 @@ function node(tag, className, text = '')
     created.className = className;
     created.textContent = text;
     return created;
-}
-
-function funnelIcon()
-{
-    const icon = document.createElementNS(svg.namespace, svg.svgTag);
-    icon.setAttribute(svg.viewBoxAttribute, svg.viewBox);
-    const path = document.createElementNS(svg.namespace, svg.pathTag);
-    path.setAttribute(svg.pathAttribute, funnelPath);
-    icon.append(path);
-    return icon;
 }
 
 function menuButton(label, selected, onPick)
@@ -109,8 +98,9 @@ export function CreateFilterMenu(model)
     const badge = node(dom.span, css.filterCount);
     badge.hidden = true;
     button.append(
-        funnelIcon(),
+        node(dom.span, '', StudioText(textKeys.filterWord)),
         badge,
+        node(dom.span, css.caret, filterCaret),
     );
     wrap.append(button);
     let menu = null;

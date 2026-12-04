@@ -270,18 +270,11 @@ body.studio-body .studio-toolbar-parking { display: none !important; }
 body.studio-body .studio-brand .studio-pill { min-width: 0; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
 body.studio-body #filter-deck,
 body.studio-body #filter-item-deck { max-width: 135px; }
-body.studio-body .compact-gallery-controls { flex-wrap: nowrap; gap: 6px; }
-body.studio-body .compact-gallery-controls input[type="search"] { flex: 1 1 200px; width: auto; max-width: 300px; min-width: 80px; }
-body.studio-body .compact-gallery-controls select { flex: 0 1 auto; max-width: 135px; }
-body.studio-body .compact-gallery-controls .gallery-content-type { flex: 0 0 82px; width: 82px; }
-body.studio-body .compact-gallery-controls .s-btn { padding-inline: 8px; }
 body.studio-body .gallery-balance-split { display: inline-flex; flex: 0 0 auto; align-items: stretch; }
 body.studio-body .gallery-balance-split > .gallery-quick-action { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 body.studio-body .gallery-balance-split > .studio-menu { display: flex; }
-body.studio-body .compact-gallery-controls .gallery-balance-caret { width: 22px; min-width: 22px; padding-inline: 0; border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
-body.studio-body .compact-gallery-controls .pool-label-row { display: none; }
-body.studio-body .compact-gallery-controls > #btn-filters,
-body.studio-body .compact-gallery-controls > #btn-item-filters { margin-left: auto; }
+body.studio-body .gallery-balance-split .gallery-balance-caret { width: 22px; min-width: 22px; padding-inline: 0; border-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+body.studio-body .gal-toolbar-row .pool-label-row { display: none; }
 body.studio-body .card-filters-modal .filter-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 body.studio-body .filter-list-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; grid-column: 1 / -1; }
 body.studio-body .card-filters-modal #filter-deck,
@@ -307,8 +300,6 @@ body.studio-body .item-filter-fields select { width: 100%; }
   body.studio-body .studio-menubar > .studio-menu > .studio-menu-panel { position: fixed; top: 44px; left: 8px; right: 8px; width: auto; max-width: none; max-height: calc(100dvh - 56px); }
   body.studio-body #tab-cards .filter-bar > .filter-row { flex-wrap: wrap; }
   body.studio-body #filter-deck { max-width: 100%; }
-  body.studio-body .compact-gallery-controls { flex-wrap: wrap; }
-  body.studio-body .compact-gallery-controls input[type="search"] { flex-basis: 120px; }
 }
 
 body.studio-body .studio-main { flex: 1; overflow: hidden; display: flex; min-height: 0; }

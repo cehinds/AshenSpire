@@ -46,6 +46,41 @@
       "classSelectId": null
     }
   },
+  "rowOrder": [
+    "selectAll",
+    "count",
+    "spacer",
+    "history",
+    "search",
+    "type",
+    "class",
+    "tools",
+    "actions",
+    "filter",
+    "legacy"
+  ],
+  "history": {
+    "$note": "The undo and redo buttons mirror the top bar's, which keep the real state.",
+    "group": "group gal-history",
+    "button": "ctl icon ghost",
+    "buttons": [
+      {
+        "sourceId": "btn-undo",
+        "glyphKey": "menus.actions.undoIcon",
+        "titleKey": "menus.actions.undo"
+      },
+      {
+        "sourceId": "btn-redo",
+        "glyphKey": "menus.actions.redoIcon",
+        "titleKey": "menus.actions.redo"
+      }
+    ]
+  },
+  "parts": {
+    "spacer": "grow",
+    "count": "tb-count",
+    "tools": "group tb-extra"
+  },
   "contentTypes": [
     {
       "id": "cards",
@@ -128,8 +163,9 @@
     "typeHost": "gal-picker gal-type-picker",
     "classHost": "gal-picker gal-class-picker",
     "filterWrap": "gal-filter-wrap",
-    "filterButton": "gal-filter-btn",
-    "filterCount": "gal-filter-count",
+    "filterButton": "ctl gal-filter-btn",
+    "filterCount": "count gal-filter-count",
+    "caret": "caret",
     "hasFilters": "has-filters",
     "menu": "gal-filter-menu",
     "menuHead": "gal-filter-head",
@@ -158,15 +194,7 @@
       "enabled": false
     }
   },
-  "funnelPath": "M22 3H2l8 9.46V19l4 2v-8.54z",
-  "svg": {
-    "namespace": "http://www.w3.org/2000/svg",
-    "viewBox": "0 0 24 24",
-    "svgTag": "svg",
-    "pathTag": "path",
-    "viewBoxAttribute": "viewBox",
-    "pathAttribute": "d"
-  },
+  "filterCaret": "▾",
   "dom": {
     "div": "div",
     "span": "span",
@@ -175,6 +203,9 @@
     "input": "input",
     "checkbox": "checkbox",
     "buttonType": "button",
+    "classSeparator": " ",
+    "disabledAttribute": "disabled",
+    "titleAttribute": "title",
     "ariaExpanded": "aria-expanded",
     "ariaHasPopup": "aria-haspopup",
     "ariaLabel": "aria-label",
@@ -186,6 +217,9 @@
     "classClassless": "gallery.toolbar.classClassless",
     "typePlaceholder": "gallery.toolbar.typePlaceholder",
     "selectAll": "gallery.toolbar.selectAll",
+    "countItems": "gallery.toolbar.countItems",
+    "countSorted": "gallery.toolbar.countSorted",
+    "filterWord": "gallery.toolbar.filterWord",
     "batchHint": "gallery.toolbar.batchHint",
     "batchClear": "gallery.toolbar.batchClear",
     "batchCount": "gallery.toolbar.batchCount",

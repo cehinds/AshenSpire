@@ -84,6 +84,7 @@ body.studio-body .toolbar
 {
     box-sizing: border-box;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
     min-width: 0;
@@ -126,4 +127,11 @@ body.studio-body .toolbar .tb-count
     color: var(--muted);
     font-size: 12px;
     white-space: nowrap;
+}
+body.studio-body .filter-bar:has(> .toolbar)
+{
+    gap: 0;
+    padding: 0;
+    border-bottom: 0;
+    background: var(--panel);
 }
