@@ -1263,6 +1263,9 @@
     "tools/score-studio/studio/workspace/panels/panelsPartitionsModel.js": {
       "max": 2
     },
+    "tools/score-studio/studio/workspace/panels/panelsPersist.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/panels/panelsPins.js": {
       "max": 8
     },
