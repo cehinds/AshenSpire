@@ -169,6 +169,7 @@ Rules that hold for every area:
 - Studio's ids and hooks stay (the dock drives Studio through them); only classes and markup the
   mockup also has are added or changed.
 - The dockws classes are code hooks and carry structure only; every look rule is a mockup selector
-  in the theme files, scoped under `.dockws-root` so the classic layout never sees it.
+  in the theme files. The mockup theme is Studio's look in both layouts; `?workspace=classic`
+  only restores the old arrangement (tab bar and inspector column), not the old look.
 - Every value (sizes, colours, glyphs, words) is config or a token; nothing new is typed in code.
 - Mockup-only annotations (letter badges, the intro bar, `data-lbl`) are not ported.
