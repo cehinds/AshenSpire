@@ -1,0 +1,9 @@
+/* The one visual change from the mockup: card and equipment tiles are card-shaped, holding a real
+   face at the game's 2:3 ratio. Loaded after the mockup sheets; table, list and compact keep theirs. */
+/* Real data fills more than the viewport; sections keep their own height and the well scrolls. */
+.grid { grid-auto-rows: max-content; }
+.tiles.card-tiles.as-grid { grid-template-columns: repeat(auto-fill, minmax(var(--card-tile-width, 185px), 1fr)); }
+.tiles.card-tiles.as-large { grid-template-columns: repeat(auto-fill, minmax(calc(var(--card-tile-width, 185px) * 1.35), 1fr)); }
+.tiles.card-tiles.as-small { grid-template-columns: repeat(auto-fill, minmax(calc(var(--card-tile-width, 185px) * .6), 1fr)); }
+.as-grid .tile.card-shape, .as-large .tile.card-shape, .as-small .tile.card-shape { height: auto; }
+.tile.card-shape > .art.face { position: relative; inset: auto; aspect-ratio: 2 / 3; background: none; overflow: hidden; }
