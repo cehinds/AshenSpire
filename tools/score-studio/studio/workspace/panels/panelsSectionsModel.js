@@ -7,7 +7,7 @@
 //   GetSectionHeight(id), SetSectionHeight(id, px), ClearSectionHeight(id)
 //   GetPartSize(key), SetPartSize(key, px)
 // Pure rules
-//   SectionName, OrderKey, RankNames, MoveName, SizeSection
+//   SectionName, OrderKey, SectionRank, RankNames, MoveEntry, SizeSection
 // Tear-off records (they live in panels.sectionPanes, so a layout saves them)
 //   SectionPaneFor, EnsureSectionPane, EnsurePartPane, PartPaneFor
 //   IsTornOff, IsPartTorn, CanTearOff, BesideTarget, TearOffTarget
@@ -102,32 +102,36 @@ export function OrderKey(paneId, names)
     return paneId + orderKey.separator + [...names].sort().join(orderKey.nameSeparator);
 }
 
-/** The names in the saved order; a name the order does not know follows the known ones. */
-export function RankNames(names, order)
+/** Where a name sorts: its place in the saved order; a name the order lacks follows them. */
+export function SectionRank(order, name)
 {
     if (!order)
     {
-        return [...names];
+        return ZERO;
     }
-    const rank = (name) =>
-    {
-        const position = order.indexOf(name);
-        return position < ZERO
-            ? order.length
-            : position;
-    };
-    return [...names].sort((first, second) => rank(first) - rank(second));
+    const position = order.indexOf(name);
+    return position < ZERO
+        ? order.length
+        : position;
 }
 
-/** The names after the one at `from` moves to the drop slot (0 to names.length). */
-export function MoveName(names, from, slot)
+/** The names in the saved order; a name the order does not know follows the known ones. */
+export function RankNames(names, order)
 {
-    const moved = [...names];
-    const [name] = moved.splice(from, ONE);
+    return [...names].sort(
+        (first, second) => SectionRank(order, first) - SectionRank(order, second),
+    );
+}
+
+/** The entries after the one at `from` moves to the drop slot (0 to entries.length). */
+export function MoveEntry(entries, from, slot)
+{
+    const moved = [...entries];
+    const [entry] = moved.splice(from, ONE);
     const target = slot > from
         ? slot - ONE
         : slot;
-    moved.splice(target, ZERO, name);
+    moved.splice(target, ZERO, entry);
     return moved;
 }
 

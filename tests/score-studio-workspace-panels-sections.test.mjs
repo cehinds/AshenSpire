@@ -19,7 +19,7 @@ import {
     GetSectionOrder,
     IsPartTorn,
     IsTornOff,
-    MoveName,
+    MoveEntry,
     OrderKey,
     RankNames,
     ResetSectionsUi,
@@ -80,16 +80,16 @@ test('ranking follows the saved order and puts unknown names last', () =>
 
 test('moving a name uses the drop slot, which counts the moved one', () =>
 {
-    assert.deepEqual(MoveName(NAMES, 0, 3), [SECTION_NAME, OTHER_NAME, 'Basics']);
-    assert.deepEqual(MoveName(NAMES, 2, 0), [OTHER_NAME, 'Basics', SECTION_NAME]);
-    assert.deepEqual(MoveName(NAMES, 1, 2), NAMES);
+    assert.deepEqual(MoveEntry(NAMES, 0, 3), [SECTION_NAME, OTHER_NAME, 'Basics']);
+    assert.deepEqual(MoveEntry(NAMES, 2, 0), [OTHER_NAME, 'Basics', SECTION_NAME]);
+    assert.deepEqual(MoveEntry(NAMES, 1, 2), NAMES);
 });
 
 test('section order persists through a snapshot and restores', () =>
 {
     ResetSectionsUi();
     const key = OrderKey(HOST, NAMES);
-    SetSectionOrder(key, MoveName(NAMES, 0, 3));
+    SetSectionOrder(key, MoveEntry(NAMES, 0, 3));
     SetSectionHeight(HOST, 200);
     SetPartSize(PartSizeKey(ASSET_HOST, partitions.hosts[ASSET_HOST].parts[0]), 250);
     const saved = JSON.parse(JSON.stringify(SnapshotSectionsUi()));
