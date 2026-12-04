@@ -7,7 +7,7 @@ import { SetStatusActions } from '../status/statusBar.js';
 import { DrawGitBody, DrawGitTools } from './gitPane.js';
 import { DrawHistoryBody } from './historyPane.js';
 import { MoveDialogsToBody } from './hostedDialogs.js';
-import { ReleaseDetached } from './hostElement.js';
+import { ReleaseDetached, RunPendingStarts } from './hostElement.js';
 import { DrawPlayBody, DrawPlayTools } from './playPane.js';
 import { RevealPane } from './revealPane.js';
 import {
@@ -55,6 +55,12 @@ function onNodeDrawn(node, id, head)
     }
 }
 
+function onPanelsDrawn()
+{
+    ReleaseDetached();
+    RunPendingStarts();
+}
+
 function openErrors()
 {
     ShowErrorsTab();
@@ -79,7 +85,7 @@ export function InstallHosted()
     InstallTerminalListeners();
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
     OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn);
-    OnPanelsHook(PanelsHooks.panelsDrawn, ReleaseDetached);
+    OnPanelsHook(PanelsHooks.panelsDrawn, onPanelsDrawn);
     SetStatusActions({
         openErrors,
         openGit,

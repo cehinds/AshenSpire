@@ -125,8 +125,7 @@ export function DrawPlayBody(body)
     const claim = () =>
     {
         body.replaceChildren();
-        HostElement(play.pane, element, body);
-        EnsurePlayViewLoaded();
+        HostElement(play.pane, element, body, { start: EnsurePlayViewLoaded });
         watchTaken(body, element, claim);
     };
     claim();

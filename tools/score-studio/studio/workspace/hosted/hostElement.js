@@ -81,6 +81,7 @@ export function IsHosting(key)
 /**
  * Puts the element into the body and marks it hosted. `styled` gives a tab panel the rules that
  * show it; `created` marks an element the pane built, which is disposed when the pane goes;
+ * `start` runs once the pane is on the page (the dock draws its bodies before it attaches them);
  * `onLost` runs when another pane takes the element from this one.
  */
 export function HostElement(key, element, body, options = {})
@@ -100,6 +101,7 @@ export function HostElement(key, element, body, options = {})
         home,
         styled: Boolean(options.styled),
         created: Boolean(options.created),
+        start: options.start,
         onLost: options.onLost,
     });
     element.setAttribute(workspace.hostedAttribute, '');
@@ -131,6 +133,19 @@ export function ReleaseHosted(key)
         unstyleHosted(element);
     }
     putHome(element, home);
+}
+
+/** Runs each host's start action once its body is on the page. */
+export function RunPendingStarts()
+{
+    [...records.values()]
+        .filter((record) => record.start && record.body.isConnected)
+        .forEach((record) =>
+        {
+            const { start } = record;
+            record.start = null;
+            start();
+        });
 }
 
 /** Releases every host whose body left the page: the pane was closed or drawn again. */

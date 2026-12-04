@@ -54,6 +54,8 @@ export function DrawToolPane(body, id)
         body.append(El(tags.div, classes.empty, StudioText(MISSING_TEXT)));
         return;
     }
-    HostElement(id, element, body, { styled: true });
-    startTool(tool);
+    HostElement(id, element, body, {
+        styled: true,
+        start: () => startTool(tool),
+    });
 }
