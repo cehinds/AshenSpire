@@ -12,7 +12,10 @@ import { DuplicateDeck } from '../deckActions.js';
 import {
     CreateLoadout,
     GetLoadout,
+    ListLoadouts,
+    RemoveItemsFromLoadout,
     RemoveLoadout,
+    RunWithoutUndoPoint,
 } from '../loadoutStore.js';
 import {
     afterStateChange,
@@ -159,7 +162,16 @@ function removeItemWithHistory(id)
     PushHistory();
     state.items = state.items.filter(item => item.key !== id);
     PruneSelection(kinds.item, state.items.map(item => item.key));
+    RunWithoutUndoPoint(() => dropFromLoadouts(id));
     return true;
+}
+
+// The same undo point covers the loadouts, so no loadout keeps a key with no definition.
+function dropFromLoadouts(itemKey)
+{
+    ListLoadouts()
+        .filter(loadout => loadout.itemKeys.includes(itemKey))
+        .forEach(loadout => RemoveItemsFromLoadout(loadout.id, [itemKey]));
 }
 
 function finishRemoval()
