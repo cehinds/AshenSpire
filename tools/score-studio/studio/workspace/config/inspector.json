@@ -367,10 +367,11 @@
       "amount": { "min": 0, "max": 99, "whole": true }
     },
     "keySeparator": "#",
-    "addPrefixes": ["effect:", "status:"]
+    "addPrefixes": ["effect:", "status:"],
+    "statusAddPrefix": "status:"
   },
   "tagsSection": {
-    "$note": "The Tags section. Chips show the card's tags and keywords; + Add offers the Add feature list's keywords and tags, grouped by family (the text before the first : or .).",
+    "$note": "The Tags section. Chips show the card's tags and keywords; + Add offers the Add feature list's keywords and tags, grouped by family (the text before the first : or .). The first time the picker opens, every family heading but openHeads (and Recent) starts folded; a typed search always shows its matches.",
     "addPrefixes": ["kw:", "tag:"],
     "kindPrefixes": { "keyword": "kw:", "tag": "tag:" },
     "keywordFamily": "keyword",
@@ -379,7 +380,8 @@
     "weightStyle": { "cursor": "pointer" },
     "weightDecimals": 2,
     "plusSign": "+",
-    "foldScope": "tags"
+    "foldScope": "tags",
+    "openHeads": ["keyword"]
   },
   "studioSections": {
     "$note": "The sections only Studio has, drawn after Card text in the mockup's section chrome: one node holding a label and its rows per section, in this order. Each folds and reorders through the panels' section binding under hostId.",
