@@ -4,6 +4,7 @@
   "$note_storageKey": "Where the inspector keeps its own preferences: the basics fields shown and each section's settings.",
   "tags": {
     "div": "div",
+    "section": "section",
     "span": "span",
     "button": "button",
     "input": "input"
@@ -76,6 +77,7 @@
     "field": "field",
     "source": "source",
     "dataLabel": "lbl",
+    "node": "node",
     "effect": "effect",
     "tag": "tag",
     "keyword": "keyword",
@@ -276,6 +278,27 @@
     "weightChoices": [-3, -2, -1, 0, 1, 2, 3],
     "plusSign": "+",
     "foldScope": "tags"
+  },
+  "studioSections": {
+    "$note": "The sections only Studio has, drawn after Card text in the mockup's section chrome: one node holding a label and its rows per section, in this order. Each folds and reorders through the panels' section binding under hostId.",
+    "hostId": "D",
+    "nodeId": "studio",
+    "order": ["upgrades", "appearances", "art", "override", "scoreParts"],
+    "labelWidth": 96,
+    "columns": 1,
+    "countMax": 20,
+    "costMax": 10,
+    "copiesMax": 10,
+    "valueFields": ["amount", "stacks"],
+    "costPools": ["sp", "mp"],
+    "poolSeparator": ", ",
+    "none": "-",
+    "scoreRowIds": { "cp": "cp", "rank": "rank" },
+    "classes": {
+      "$note": "The mockup row parts the sections use; the ported CSS styles them.",
+      "node": "node e-section studio-sections",
+      "rows": "rows"
+    }
   },
   "sections": {
     "$note": "Each card section's settings (the pencil): the keys and their starting values.",

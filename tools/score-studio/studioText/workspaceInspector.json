@@ -207,5 +207,74 @@
     "added": "Added {name}.",
     "removed": "Removed {name}.",
     "weightStaged": "{name} weight is now {value} (Apply it in Weights)."
+  },
+  "studio": {
+    "$note": "The sections only Studio has (Upgrades, Appearances, Art layers, Override, Score parts): their names, row labels, tips and toasts.",
+    "sections": {
+      "$note": "The label of each section.",
+      "upgrades": "Upgrades",
+      "appearances": "Appearances",
+      "art": "Art layers",
+      "override": "Override",
+      "scoreParts": "Score parts"
+    },
+    "noCard": "Pick a card in the gallery to see this.",
+    "upgrade": {
+      "$note": "Upgrades: what the upgraded card changes.",
+      "none": "No upgrade changes.",
+      "sp": "SP cost",
+      "mp": "MP cost",
+      "same": "Same",
+      "costTip": "The {pool} once upgraded. Same keeps the base cost ({base}).",
+      "valueTip": "{name} once upgraded. Click to change.",
+      "typeNumber": "Type a number…",
+      "changed": "Upgraded {name}: {value}."
+    },
+    "appearances": {
+      "$note": "Appearances: where the card is used.",
+      "decks": "Custom decks",
+      "decksTip": "The custom decks that hold this card.",
+      "pools": "Card pools",
+      "poolsTip": "The pools that offer this card (read only).",
+      "starter": "Starter: {name}",
+      "starterTip": "Copies of the card in the {name} starter deck. Click to change; it saves the file.",
+      "none": "None",
+      "copies": "{count}",
+      "changed": "{name}: {value} copies.",
+      "poolEntry": "{pool} {key}",
+      "deckCopies": "{name} ×{count}"
+    },
+    "art": {
+      "$note": "Art layers: which layers of the card art show.",
+      "none": "No art layers.",
+      "shown": "Shown",
+      "hidden": "Hidden",
+      "tip": "{name}: click to show or hide it.",
+      "lockedTip": "{name} cannot be hidden.",
+      "changed": "{name} is now {value}."
+    },
+    "override": {
+      "$note": "Override: fix the rank or CP instead of the score.",
+      "enabled": "Override",
+      "enabledTip": "Replace the scored rank and CP with the numbers below.",
+      "rank": "Rank",
+      "rankTip": "The rank the card gets while the override is on.",
+      "cp": "CP",
+      "cpTip": "The CP the card gets while the override is on.",
+      "on": "On",
+      "off": "Off",
+      "auto": "Scored",
+      "typeNumber": "Type a number…",
+      "changed": "Override {name}: {value}."
+    },
+    "scoreParts": {
+      "$note": "Score parts: where the CP comes from.",
+      "cp": "CP",
+      "cpTip": "The card's combat power now.",
+      "rank": "Rank",
+      "rankTip": "The rank this CP gives.",
+      "none": "No parts score.",
+      "partTip": "{about}"
+    }
   }
 }
