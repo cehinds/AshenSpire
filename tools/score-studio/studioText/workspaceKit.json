@@ -5,6 +5,7 @@
     "tip": "Click to fold or unfold"
   },
   "notWiredToast": "{name}: not available in Studio yet.",
+  "notWiredReasonToast": "{name}: {reason}",
   "menu": {
     "$note": "Menu words; {label} is the entry's name.",
     "deleteTip": "Delete {label}"

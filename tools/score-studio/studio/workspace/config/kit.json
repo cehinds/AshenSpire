@@ -12,7 +12,8 @@
     "toastDismiss": "workspaceKit.toast.dismiss",
     "modalOk": "workspaceKit.modal.ok",
     "modalCancel": "workspaceKit.modal.cancel",
-    "notWiredToast": "workspaceKit.notWiredToast"
+    "notWiredToast": "workspaceKit.notWiredToast",
+    "notWiredReasonToast": "workspaceKit.notWiredReasonToast"
   },
   "tags": {
     "div": "div",
@@ -105,6 +106,7 @@
     "flag": "notWired",
     "class": "not-wired",
     "titleSeparator": " · ",
+    "reasonDataKey": "notWiredReason",
     "ariaLabelAttribute": "aria-label",
     "observed": ["disabled", "title"]
   },

@@ -12,16 +12,20 @@ import { MakeComponent } from '../kit/components.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 
-const { classes, tags, attributes } = inspector;
+const { classes, tags, attributes, glyphs } = inspector;
 const UNDO_TEXT = 'workspaceInspector.section.undo';
 const SEARCH_TEXT = 'workspaceInspector.header.searchField';
 const CHANGED_TEXT = 'workspaceInspector.basics.changed';
 
-/** A dropdown button showing its value; the click calls open(button). */
-export function ValueButton(text, title, open)
+/** A dropdown button showing its value (with the caret when asked); the click calls open(button). */
+export function ValueButton(text, title, open, withCaret = false)
 {
     const button = MakeComponent(classes.dropdown);
     button.textContent = text;
+    if (withCaret)
+    {
+        button.append(El(tags.span, classes.caret, glyphs.view));
+    }
     button.title = title;
     button.dataset[attributes.menu] = attributes.menuValue;
     button.addEventListener(DomEvent.Click, (event) =>
@@ -32,8 +36,11 @@ export function ValueButton(text, title, open)
     return button;
 }
 
-/** A disabled dropdown button for a value Studio shows but does not edit; its tip says so. */
-export function LockedButton(text, tip)
+/**
+ * A disabled dropdown button for a value Studio shows but does not edit. Its tip says so; a click
+ * toasts "name: reason" when it has a short name and a reason, else the plain not-available line.
+ */
+export function LockedButton(text, tip, why = null)
 {
     const button = ValueButton(
         text,
@@ -41,6 +48,11 @@ export function LockedButton(text, tip)
         () => undefined,
     );
     button.disabled = true;
+    if (why)
+    {
+        button.setAttribute(attributes.ariaLabel, why.name);
+        button.dataset[kit.notWired.reasonDataKey] = why.reason;
+    }
     return button;
 }
 

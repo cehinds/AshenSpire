@@ -25,6 +25,15 @@ function nameOf(node)
         : tip;
 }
 
+// A control that carries its own reason says that; the others say they are not there yet.
+function toastWords(node, name)
+{
+    const reason = node.dataset[notWired.reasonDataKey];
+    return reason
+        ? StudioText(textKeys.notWiredReasonToast, { name, reason })
+        : StudioText(textKeys.notWiredToast, { name });
+}
+
 /** Makes the control look disabled yet stay clickable; the click shows the not-available toast. */
 export function MarkNotWired(node)
 {
@@ -42,7 +51,7 @@ export function MarkNotWired(node)
     {
         event.preventDefault();
         event.stopPropagation();
-        WorkspaceToast(StudioText(textKeys.notWiredToast, { name }), null);
+        WorkspaceToast(toastWords(node, name), null);
     });
 }
 
