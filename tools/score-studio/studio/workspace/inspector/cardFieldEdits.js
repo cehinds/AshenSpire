@@ -103,6 +103,30 @@ export function RenameCard(cardId, name)
     );
 }
 
+/** True while the card's name follows its naming convention. */
+export function IsAutoName(def)
+{
+    return Boolean(def._autoName);
+}
+
+/** Turns Auto-name on (the card is renamed at once) or off (the name is kept as it is). */
+export function SetAutoName(cardId, on)
+{
+    const options = on
+        ? undefined
+        : NO_AUTO_NAME;
+    WithCardSelected(
+        cardId,
+        () => MutateSelectedCard(
+            (def) =>
+            {
+                def._autoName = on;
+            },
+            options,
+        ),
+    );
+}
+
 function autoToggle()
 {
     return document.getElementById(inspector.text.autoToggleId);

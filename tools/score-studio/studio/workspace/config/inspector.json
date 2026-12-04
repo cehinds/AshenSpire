@@ -212,6 +212,19 @@
       }
     },
     "confirmNameToken": "name",
+    "autoName": {
+      "$note": "The Auto-name row of the card menu: studioText keys for its words. on is the state the card is in now: hint shows it, toast says what the click did.",
+      "label": "workspaceInspector.menu.autoName.label",
+      "tip": "workspaceInspector.menu.autoName.tip",
+      "on": {
+        "hint": "workspaceInspector.menu.autoName.on",
+        "toast": "workspaceInspector.menu.autoName.toastOff"
+      },
+      "off": {
+        "hint": "workspaceInspector.menu.autoName.off",
+        "toast": "workspaceInspector.menu.autoName.toastOn"
+      }
+    },
     "skipKeys": [
       "editorDock.cardMenu.resetSectionOrder",
       "editorDock.pane.undock"
