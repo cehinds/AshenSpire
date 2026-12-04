@@ -16,6 +16,7 @@ import { StudioText } from '../studioText.js';
 import historyTable from './history.json' with { type: 'json' };
 import { BindControls } from './kit/controlBinder.js';
 import { WeightSettingsChanged } from './weightSettingsState.js';
+import { EmitStudioEvent, StudioEventNames } from './studioEvents.js';
 
 export const DRAFT_STATUS_ID = 'draft-status';
 const UNDO_DEPTH = 40;
@@ -100,6 +101,7 @@ function stepHistory(sourceStackKey, targetStackKey)
     state[targetStackKey].push(SnapshotState());
     RestoreSnapshot(state[sourceStackKey].pop());
     revision += 1;
+    EmitStudioEvent(StudioEventNames.history);
     UpdateUndoButtons();
 }
 
@@ -144,6 +146,7 @@ export function PushHistory()
     }
     state.redoStack = [];
     revision += 1;
+    EmitStudioEvent(StudioEventNames.history);
     UpdateUndoButtons();
 }
 
@@ -242,6 +245,7 @@ export function RefreshDirtyStatus()
     pill.classList.remove(LOADING_CLASS);
     pill.classList.toggle(DIRTY_CLASS, dirty);
     pill.textContent = StudioText(dirtyStatusKey(dirty));
+    EmitStudioEvent(StudioEventNames.draft);
     StudioUi.studioSaveUi?.decoratePill(pill);
     StudioUi.cardSaveButtonUi?.refresh();
     StudioUi.deckWorkspaceUi?.refreshSave();

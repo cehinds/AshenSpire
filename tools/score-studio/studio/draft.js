@@ -1,4 +1,5 @@
 // The local draft: a debounced temp copy of the studio's edits in localStorage.
+import { EmitStudioEvent, StudioEventNames } from './studioEvents.js';
 import { state, StudioUi } from './studioState.js';
 import {
     EditedCards,
@@ -109,6 +110,7 @@ export function SaveDraft({ autoName = true } = {})
     {
         SyncAutoNames();
     }
+    EmitStudioEvent(StudioEventNames.content);
     clearTimeout(StudioUi.draftTimer);
     StudioUi.draftPending = true;
     StudioUi.draftTimer = setTimeout(WriteDraftNow, DRAFT_SAVE_DELAY_MS);

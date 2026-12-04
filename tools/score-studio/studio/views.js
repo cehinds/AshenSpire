@@ -1,4 +1,5 @@
 // Rebuilds every Score Studio view after the edited content changes as a whole.
+import { EmitStudioEvent, StudioEventNames } from './studioEvents.js';
 import { state, StudioUi } from './studioState.js';
 import { activeEntities, RenderCardsGrid } from './cardGallery.js';
 import { PopulateCardOptions, PopulateRankFilter } from './galleryView.js';
@@ -58,4 +59,5 @@ export function SyncAllViews()
     {
         RenderSandbox();
     }
+    EmitStudioEvent(StudioEventNames.content);
 }

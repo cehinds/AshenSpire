@@ -120,6 +120,7 @@ import { initGalleryZoom } from '../galleryZoom.js';
 import { InitCardTemplatesUi } from '../cardTemplatesUi.js';
 import { RegisterStudioSaveFile } from '../studioSave.js';
 import { InitStudioSaveUi } from '../studioSaveUi.js';
+import { EmitStudioEvent, StudioEventNames } from './studioEvents.js';
 import { InitCardSaveButton } from './cardSaveButton.js';
 import {
     CreatePaneActions,
@@ -458,6 +459,8 @@ function initEditorDock()
 {
     OnDockModeChange(() => StudioUi.cardEditorDockUi?.redock());
     OnDockPanesChanged(() => StudioUi.cardEditorDockUi?.syncViews());
+    OnDockPanesChanged(() => EmitStudioEvent(StudioEventNames.layout));
+    OnDockModeChange(() => EmitStudioEvent(StudioEventNames.layout));
     OnFeaturesChanged(() => StudioUi.cardEditorDockUi?.syncViews());
     StudioUi.cardIconsUi = new CardIconsView();
     StudioUi.cardEditorDockUi = initCardEditorDock({

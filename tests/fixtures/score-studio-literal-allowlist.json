@@ -672,6 +672,9 @@
     "tools/score-studio/studio/studioEnv.js": {
       "max": 1
     },
+    "tools/score-studio/studio/studioEvents.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/studioModuleLoader.js": {
       "max": 9
     },

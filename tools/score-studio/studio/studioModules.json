@@ -251,6 +251,12 @@
       "$note": "Starts the status bar: registers its providers and factory and keeps it in the page while its feature is on."
     },
     {
+      "id": "studioEvents",
+      "path": "./studioEvents.js",
+      "enabled": true,
+      "$note": "What Studio announces when something changes: history, content, draft, zoom, layout. Status items and the History pane listen instead of polling."
+    },
+    {
       "id": "featureStorage",
       "path": "./features/featureStorage.js",
       "enabled": true,
