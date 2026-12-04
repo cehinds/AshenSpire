@@ -8,7 +8,7 @@ import { El } from '../kit/el.js';
 import { MakeTab } from '../panels/panelsTabs.js';
 import { ApplyEdit, RevertEdit } from './codeApply.js';
 import { DocumentOf } from './codeDocuments.js';
-import { JsonProblem, LineNumbers } from './codeModel.js';
+import { JsonProblem, KeyLineRange, LineNumbers } from './codeModel.js';
 import { StatusText } from './codeStatus.js';
 import {
     ActivateTab,
@@ -41,7 +41,10 @@ const view = {
     banner: null,
     file: null,
     document: null,
+    pendingKeys: null,
 };
+const LINE_HEIGHT_PROPERTY = 'lineHeight';
+const TOP_LINES_SHOWN = 2;
 
 function words(name, tokens)
 {
@@ -277,6 +280,35 @@ function buildMain()
     return main;
 }
 
+// Selects the lines of the keys asked for and scrolls them near the top; used once, after the
+// area is in the page.
+function settlePendingKeys()
+{
+    const keys = view.pendingKeys;
+    if (!keys || !view.area?.isConnected)
+    {
+        return;
+    }
+    view.pendingKeys = null;
+    const range = KeyLineRange(view.area.value, keys);
+    if (!range)
+    {
+        return;
+    }
+    const lineHeight = parseFloat(getComputedStyle(view.area)[LINE_HEIGHT_PROPERTY]);
+    view.area.focus({ preventScroll: true });
+    view.area.setSelectionRange(range.start, range.end);
+    view.area.scrollTop = Math.max(0, (range.startLine - TOP_LINES_SHOWN) * lineHeight);
+    view.gutter.scrollTop = view.area.scrollTop;
+    paintStatus();
+}
+
+/** Asks the next draw of the Code view to select the lines of these top-level JSON keys. */
+export function RevealKeys(keys)
+{
+    view.pendingKeys = keys;
+}
+
 /** Draws the whole Code view: tabs, editor and status. */
 export function PaintCode()
 {
@@ -285,6 +317,7 @@ export function PaintCode()
         return;
     }
     view.body.replaceChildren(buildMain());
+    settlePendingKeys();
 }
 
 /** True while K is drawn on the page. */
@@ -306,4 +339,5 @@ export function DrawCodeBody(body)
     view.body = body;
     body.id = ids.codeView;
     view.body.replaceChildren(buildMain());
+    settlePendingKeys();
 }

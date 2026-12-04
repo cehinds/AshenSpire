@@ -59,6 +59,64 @@ export function CaretPosition(text, caret)
     };
 }
 
+function topLevelKeyOf(line)
+{
+    const prefix = ' '.repeat(json.indent);
+    const match = new RegExp(`^${prefix}"([^"]+)":`).exec(line);
+    return match
+        ? match[MATCH_GROUP]
+        : null;
+}
+
+function offsetOfLine(lines, lineIndex)
+{
+    return lines
+        .slice(START, lineIndex)
+        .reduce((sum, line) => sum + line.length + json.lineBreak.length, START);
+}
+
+function keySpans(lines)
+{
+    const starts = [];
+    lines.forEach((line, at) =>
+    {
+        if (topLevelKeyOf(line) !== null)
+        {
+            starts.push(at);
+        }
+    });
+    return starts.map((at, order) => (
+        {
+            key: topLevelKeyOf(lines[at]),
+            first: at,
+            last: (starts[order + 1] ?? lines.length - FIRST_LINE) - FIRST_LINE,
+        }
+    ));
+}
+
+/**
+ * Where the top-level keys sit in a pretty-printed JSON text: from the first line of the first
+ * key found to the last line of the last one. Returns { startLine, endLine (from 1), start, end
+ * (text offsets) }, or null when none of the keys is there.
+ */
+export function KeyLineRange(text, keys)
+{
+    const lines = text.split(json.lineBreak);
+    const spans = keySpans(lines).filter((span) => keys.includes(span.key));
+    if (!spans.length)
+    {
+        return null;
+    }
+    const first = Math.min(...spans.map((span) => span.first));
+    const last = Math.max(...spans.map((span) => span.last));
+    return {
+        startLine: first + FIRST_LINE,
+        endLine: last + FIRST_LINE,
+        start: offsetOfLine(lines, first),
+        end: offsetOfLine(lines, last) + lines[last].length,
+    };
+}
+
 /** How many lines the text has. */
 export function LineCount(text)
 {

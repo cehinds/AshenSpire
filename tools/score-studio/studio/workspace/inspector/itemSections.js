@@ -27,7 +27,8 @@ import {
     ToastWithUndo,
     ValueButton,
 } from './inspectorUi.js';
-import { DecorateItemLabel, ToolButton } from './sectionChrome.js';
+import { DecorateItemLabel } from './sectionChrome.js';
+import { ToolButton } from './toolButton.js';
 
 const { item, ids, classes, tags, glyphs, selectors } = inspector;
 const ITEM_TEXT = 'workspaceInspector.item';
