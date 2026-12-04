@@ -19,11 +19,11 @@ const FACTS_FILE = 'facts.json';
 const ID_TOKEN = '{id}';
 const MENU_TOKEN = '{menu}';
 const ITEM_TOKEN = '{item}';
-const STUDIO_PAGE = process.env.STUDIO_PAGE ?? fixture.pages.studio;
 const JSON_INDENT = 2;
 const PASS_MESSAGE = 'PASS compact comparison, actual mechanics, versions, items, '
     + 'staged Apply/Undo and generated deletion.';
 const fixture = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
+const STUDIO_PAGE = process.env.STUDIO_PAGE ?? fixture.pages.studio;
 const selectors = fixture.selectors;
 // Test-only access to module bindings, appended to the module that boots the page.
 const comparisonPatches = [
