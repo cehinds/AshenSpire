@@ -1,0 +1,111 @@
+// What each key action of config/keys.json does: action id to the Studio or workspace function.
+// An action returns false when it did nothing, so the key is left to the browser and the page.
+import keyTable from '../config/keys.json' with { type: 'json' };
+import { SaveShownContentEditor } from '../../../contentEditor/contentEditor.js';
+import { SaveStudioFiles } from '../../menuBuilder.js';
+import { SaveSelectedCardAs } from '../../paneActionHandlers.js';
+import { NewActions } from '../gallery/galleryActions.js';
+import {
+    RedoChange,
+    UndoChange,
+} from '../gallery/rowBStudio.js';
+import { CloseMenu, OpenMenuAnchor } from '../kit/menu.js';
+import { ApplyWindowLayout } from '../menus/windowLayouts.js';
+import {
+    CloseWellTabs,
+    ReopenWellTab,
+} from '../panels/panelsWellActions.js';
+import {
+    GalleryGroupId,
+    GroupById,
+} from '../panels/panelsModelWell.js';
+import { Ids } from '../panels/panelsShared.js';
+import {
+    GetFlyout,
+    GetPanels,
+    GetSavedLayouts,
+    SetFlyout,
+} from '../panels/panelsStore.js';
+import { RunChosenTarget } from '../topbar/runMenu.js';
+
+const FIRST_NUMBER = 1;
+const NOT_DONE = false;
+const DONE = true;
+
+function save()
+{
+    const panel = document.getElementById(keyTable.contentPanelId);
+    if (!SaveShownContentEditor(panel))
+    {
+        SaveStudioFiles();
+    }
+}
+
+function pinToolbar()
+{
+    const pin = document.querySelector(keyTable.pinSelector);
+    pin?.click();
+    return Boolean(pin);
+}
+
+function applyLayout(number)
+{
+    const layout = GetSavedLayouts()[number - FIRST_NUMBER];
+    if (!layout)
+    {
+        return NOT_DONE;
+    }
+    ApplyWindowLayout(layout);
+    return DONE;
+}
+
+function closeWellTab()
+{
+    const panels = GetPanels();
+    const active = GroupById(panels, GalleryGroupId(panels))?.active;
+    if (!active || active === Ids.galleryTab)
+    {
+        return NOT_DONE;
+    }
+    CloseWellTabs([active]);
+    return DONE;
+}
+
+function closeOverlays()
+{
+    if (OpenMenuAnchor())
+    {
+        CloseMenu();
+        return DONE;
+    }
+    if (!GetFlyout().zone)
+    {
+        return NOT_DONE;
+    }
+    SetFlyout(null);
+    return DONE;
+}
+
+// Keys whose Studio feature does not exist yet are taken and ignored, so the browser's own
+// meaning (a reload on Shift+F5) does not fire.
+function unwired()
+{
+    return DONE;
+}
+
+/** Action id to function(argument). The key table's every action id is a key here. */
+export const KeyActions = Object.freeze({
+    save,
+    saveAs: SaveSelectedCardAs,
+    undo: UndoChange,
+    redo: RedoChange,
+    newCard: NewActions.newCard,
+    run: RunChosenTarget,
+    stop: unwired,
+    step: unwired,
+    pinToolbar,
+    applyLayout,
+    closeWellTab,
+    reopenWellTab: ReopenWellTab,
+    closeOverlays,
+});

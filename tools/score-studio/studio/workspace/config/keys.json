@@ -20,6 +20,8 @@
     "anywhere": "anywhere",
     "outsideText": "outsideText"
   },
+  "openDialogSelector": "dialog[open], .modal-backdrop",
+  "$note_openDialogSelector": "While one of these is on the page the key table stays quiet, so a dialog keeps its own keys.",
   "contentPanelId": "tab-content",
   "$note_contentPanelId": "The Content tab's panel; a shown content editor saves itself on Ctrl+S.",
   "pinSelector": "#tb-pin",
