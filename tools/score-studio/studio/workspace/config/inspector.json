@@ -256,7 +256,7 @@
     }
   },
   "basics": {
-    "$note": "The Card basics fields. kind list picks from choices; number picks 0 to max or a typed number. keys are the card's own properties: a field the card holds none of reads as the game's default. The ones a card starts with are in sectionTools.json parts.E2; + Add offers the rest.",
+    "$note": "The Card basics fields. derived names the value sectionTools.json memory.derived keeps for a field whose value lives in the card's effects. kind list picks from choices; number picks 0 to max or a typed number. keys are the card's own properties: a field the card holds none of reads as the game's default. The ones a card starts with are in sectionTools.json parts.E2; + Add offers the rest.",
     "defaultColumns": 2,
     "defaultLabelWidth": 56,
     "minLabelWidth": 24,
@@ -266,10 +266,10 @@
       { "id": "school", "keys": ["tags"], "kind": "list" },
       { "id": "type", "keys": ["cardType","type"], "kind": "list" },
       { "id": "rarity", "keys": ["rarity"], "kind": "list", "select": "edit-rarity" },
-      { "id": "target", "keys": ["tags"], "kind": "list", "select": "edit-target" },
+      { "id": "target", "keys": ["tags"], "kind": "list", "select": "edit-target", "derived": "target" },
       { "id": "spCost", "keys": ["staminaCost","cost"], "kind": "number", "max": 10 },
       { "id": "mpCost", "keys": ["manaCost"], "kind": "number", "max": 10 },
-      { "id": "hpCost", "keys": ["effects"], "kind": "number", "max": 10 },
+      { "id": "hpCost", "keys": ["effects"], "kind": "number", "max": 10, "derived": "hpCost" },
       { "id": "costRule", "keys": ["costRule"], "kind": "list" }
     ],
     "schools": ["martial", "magic", "both"],

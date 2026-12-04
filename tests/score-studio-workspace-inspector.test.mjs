@@ -231,3 +231,34 @@ test('a weight the scoring does not hold shows no chip', () =>
   const [row] = model.BasicsRows(fixtureCard(), ['rarity'], none);
   assert.equal(row.weight, null);
 });
+
+test('Target and HP cost show a change dot when only their derived value changed', async () =>
+{
+  const changes = await import(
+    '../tools/score-studio/studio/workspace/inspector/basicsChanges.js'
+  );
+  const memory = await import('../tools/score-studio/studio/workspace/inspector/sectionMemory.js');
+  memory.SetSectionDerivedReader('target', def => def.effects[0].target);
+  memory.SetSectionDerivedReader('hpCost', def => def.effects[0].amount);
+  try
+  {
+    memory.ForgetSectionMemory();
+    const card = {
+      ...fixtureCard(),
+      id: 'dot-card',
+      effects: [{ op: 'damage', target: 'enemy', amount: 1 }],
+    };
+    const shown = ['target', 'hpCost', 'rarity'];
+    memory.TrackSection('E2', card);
+    assert.deepEqual([...changes.ChangedFieldIds(card, shown)], []);
+    card.effects[0].target = 'self';
+    card.effects[0].amount = 4;
+    memory.TrackSection('E2', card);
+    assert.deepEqual([...changes.ChangedFieldIds(card, shown)].sort(), ['hpCost', 'target']);
+  }
+  finally
+  {
+    memory.SetSectionDerivedReader('target', null);
+    memory.SetSectionDerivedReader('hpCost', null);
+  }
+});
