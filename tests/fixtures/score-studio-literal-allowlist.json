@@ -1056,11 +1056,14 @@
     "tools/score-studio/studio/workspace/inspector/itemTitles.js": {
       "max": 2
     },
+    "tools/score-studio/studio/workspace/inspector/itemUndo.js": {
+      "max": 4
+    },
     "tools/score-studio/studio/workspace/inspector/itemViewModel.js": {
       "max": 54
     },
     "tools/score-studio/studio/workspace/inspector/sectionChrome.js": {
-      "max": 26
+      "max": 24
     },
     "tools/score-studio/studio/workspace/inspector/sectionCode.js": {
       "max": 4

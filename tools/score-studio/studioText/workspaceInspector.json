@@ -450,6 +450,11 @@
       "label": "Use convention name",
       "tip": "Set this item's name to its convention name.",
       "done": "Named {name}."
+    },
+    "undo": {
+      "$note": "The item sections' Undo entry, which steps Studio's history back.",
+      "tip": "Step {name} back one change ({count} kept)",
+      "nothing": "nothing to undo yet."
     }
   }
 }

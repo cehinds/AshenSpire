@@ -26,6 +26,8 @@ import { FillTagsSection } from './tagsSection.js';
 import { DrawStudioSections } from './studioSections.js';
 import { FillTextSection } from './textSection.js';
 import { FillItemSection } from './itemSections.js';
+import { InspectedItemSectionTitle } from './itemTitles.js';
+import { SetTitleOverride } from '../panels/panelsContext.js';
 import { GalleryKind } from '../../../workingContext.js';
 
 const { selectors, ids } = inspector;
@@ -179,6 +181,7 @@ export function InstallInspector()
         OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn),
         OnPanelsHook(PanelsHooks.panelsDrawn, ReleaseUndrawnView),
         OnInspectorChange(RedrawInspector),
+        SetTitleOverride(InspectedItemSectionTitle),
     ];
     return () =>
     {
