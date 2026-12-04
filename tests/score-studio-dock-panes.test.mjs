@@ -7,6 +7,7 @@ import {
   echo,
   fakeMedia,
   fakeStudioPage,
+  emptyStorage,
   legacyStorage,
   memoryStorage,
   NARROW_QUERY,
@@ -177,7 +178,7 @@ test('the renderer draws the zones, a tab strip for the centre and the active bo
 {
   withKitDom((dom) =>
   {
-    const { renderer, panes } = buildWorkspace(dom);
+    const { renderer, panes } = buildWorkspace(dom, LEGACY);
     const center = zoneOf(renderer, 'center');
     const tabs = center.querySelectorAll('.dockws-tab').map((tab) => tab.getAttribute('data-pane'));
     assert.deepEqual(tabs, ['cards', 'items', 'effects', 'sandbox', 'play']);
@@ -265,7 +266,7 @@ test('clicking a tab reports the pane to activate', () =>
 {
   withKitDom((dom) =>
   {
-    const { renderer, activated } = buildWorkspace(dom);
+    const { renderer, activated } = buildWorkspace(dom, LEGACY);
     renderer.Root.querySelector('.dockws-tab[data-pane="items"]').click();
     assert.deepEqual(activated, ['items']);
   });
@@ -359,19 +360,19 @@ test('a saved layout is reloaded, and a stale or broken one falls back to Defaul
   withKitDom((dom) =>
   {
     fakeStudioPage(dom);
-    const storage = memoryStorage();
+    const storage = emptyStorage();
     const first = startWorkspace(storage);
-    first.layout.Move('play', { kind: 'zone', zone: 'bottom', index: 0 });
+    first.layout.Move('play', { kind: 'zone', zone: 'right', index: 0 });
     first.renderer.Render();
     storage.setItem(WORKSPACE_CONFIG.storageKey, JSON.stringify(first.layout.ToJSON()));
     const second = startWorkspace(storage);
-    assert.equal(second.layout.ZoneOf(second.layout.FindGroup('play').id), 'bottom');
+    assert.equal(second.layout.ZoneOf(second.layout.FindGroup('play').id), 'right');
     storage.setItem(WORKSPACE_CONFIG.storageKey, '{broken');
     const third = startWorkspace(storage);
-    assert.equal(third.layout.ZoneOf(third.layout.FindGroup('play').id), 'center');
+    assert.equal(third.layout.ZoneOf(third.layout.FindGroup('play').id), 'bottom');
     storage.setItem(WORKSPACE_CONFIG.storageKey, JSON.stringify({ version: 999 }));
     const fourth = startWorkspace(storage);
-    assert.equal(fourth.layout.ZoneOf(fourth.layout.FindGroup('play').id), 'center');
+    assert.equal(fourth.layout.ZoneOf(fourth.layout.FindGroup('play').id), 'bottom');
   });
 });
 
@@ -398,8 +399,8 @@ test('Start opens the saved active centre pane in Studio, and skips a tab alread
   withKitDom((dom) =>
   {
     const { tabClicks } = fakeStudioPage(dom);
-    const storage = memoryStorage();
-    const saved = DockLayout.FromConfig(LAYOUTS, 'Default', REGISTRY);
+    const storage = emptyStorage();
+    const saved = DockLayout.FromJSON(structuredClone(LEGACY_LAYOUT), REGISTRY);
     saved.Activate('play');
     storage.setItem(WORKSPACE_CONFIG.storageKey, JSON.stringify(saved.ToJSON()));
     startWorkspace(storage);
@@ -545,7 +546,7 @@ test('a closable pane shows a close mark on its tab that closes without activati
 {
   withKitDom((dom) =>
   {
-    const { renderer, handlerCalls } = buildWorkspace(dom);
+    const { renderer, handlerCalls } = buildWorkspace(dom, LEGACY);
     const tab = renderer.Root.querySelector('.dockws-tab[data-pane="items"]');
     const mark = tab.querySelector('.dockws-tab-close');
     assert.ok(mark);

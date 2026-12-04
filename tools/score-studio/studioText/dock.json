@@ -2,7 +2,7 @@
   "$note": "Words of the dock workspace: pane titles, title bar glyphs and tips, zone names.",
   "panes": {
     "$note": "The title of each dock pane, by pane id.",
-    "cards": "Cards",
+    "cards": "Gallery",
     "items": "Items",
     "effects": "Effects",
     "sandbox": "Sandbox",

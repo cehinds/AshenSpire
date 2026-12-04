@@ -5,7 +5,7 @@ import { withKitDom } from './helpers/dom.mjs';
 import {
   fakeMedia,
   fakeStudioPage,
-  memoryStorage,
+  emptyStorage,
   startWorkspace,
 } from './helpers/dock-workspace-fixture.mjs';
 import { ApplyDockLayoutNumber } from '../tools/score-studio/studio/dock/dockWorkspace.js';
@@ -21,7 +21,7 @@ test('the Layouts list shows each built-in as a radio with the current one check
   withKitDom((dom) =>
   {
     const { layoutsHost } = fakeStudioPage(dom);
-    startWorkspace(memoryStorage());
+    startWorkspace(emptyStorage());
     assert.equal(layoutsHost.hidden, false);
     assert.deepEqual(
       radios(layoutsHost).map((item) => item.getAttribute('data-dock-layout')),
@@ -38,7 +38,7 @@ test('the commands follow the state: only Save and Reset all are open on a plain
   withKitDom((dom) =>
   {
     const { layoutsHost } = fakeStudioPage(dom);
-    const started = startWorkspace(memoryStorage());
+    const started = startWorkspace(emptyStorage());
     const open = () => commands(layoutsHost)
       .filter((item) => !item.disabled)
       .map((item) => item.getAttribute('data-dock-layout-command'));
@@ -49,7 +49,7 @@ test('the commands follow the state: only Save and Reset all are open on a plain
       .find((item) => item.getAttribute('data-dock-layout-command') === 'reset');
     reset.click();
     assert.deepEqual(open(), ['save', 'resetAll']);
-    assert.equal(started.layout.ZoneOf(started.layout.FindGroup('items').id), 'center');
+    assert.equal(started.layout.ZoneOf(started.layout.FindGroup('cards').id), 'center');
   });
 });
 
@@ -58,7 +58,7 @@ test('a click applies the layout, redraws it and checks it', () =>
   withKitDom((dom) =>
   {
     const { layoutsHost } = fakeStudioPage(dom);
-    const storage = memoryStorage();
+    const storage = emptyStorage();
     const started = startWorkspace(storage);
     const playtesting = radios(layoutsHost)
       .find((item) => item.getAttribute('data-dock-layout') === 'Playtesting');
@@ -77,7 +77,7 @@ test('the current layout shows a star once the arrangement changes, until reset'
   withKitDom((dom) =>
   {
     const { layoutsHost } = fakeStudioPage(dom);
-    const started = startWorkspace(memoryStorage());
+    const started = startWorkspace(emptyStorage());
     const label = () => radios(layoutsHost)[0].textContent;
     assert.equal(label(), 'Default');
     started.actions.MovePane('items', { kind: 'zone', zone: 'right' });
@@ -94,7 +94,7 @@ test('Ctrl+Alt+N applies the Nth layout while the dock is on, and nothing when i
   {
     const media = fakeMedia();
     const { layoutsHost } = fakeStudioPage(dom);
-    const started = startWorkspace(memoryStorage(), media);
+    const started = startWorkspace(emptyStorage(), media);
     assert.equal(ApplyDockLayoutNumber(3), true);
     assert.equal(checkedName(layoutsHost), 'Wide gallery');
     assert.equal(started.layout.autoHide.left, true);
@@ -113,7 +113,7 @@ test('the remembered layout and its working copy come back after a restart', () 
   withKitDom((dom) =>
   {
     const { layoutsHost } = fakeStudioPage(dom);
-    const storage = memoryStorage();
+    const storage = emptyStorage();
     const first = startWorkspace(storage);
     first.layoutManager.Apply('Playtesting');
     first.actions.MovePane('items', { kind: 'zone', zone: 'right' });
@@ -129,7 +129,7 @@ test('applying a layout starts every shown document and keeps the centre tab in 
   withKitDom((dom) =>
   {
     const { tabClicks } = fakeStudioPage(dom);
-    const started = startWorkspace(memoryStorage());
+    const started = startWorkspace(emptyStorage());
     tabClicks.length = 0;
     started.layoutManager.Apply('Deploy & test');
     assert.ok(tabClicks.includes('play'));

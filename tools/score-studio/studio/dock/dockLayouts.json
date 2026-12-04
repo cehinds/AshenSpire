@@ -8,18 +8,16 @@
         "right": [
           "S2"
         ],
-        "bottom": [],
+        "bottom": [
+          "T4"
+        ],
         "center": "T1"
       },
       "nodes": {
         "T1": {
           "kind": "tabs",
           "children": [
-            "cards",
-            "items",
-            "effects",
-            "sandbox",
-            "play"
+            "cards"
           ],
           "active": "cards"
         },
@@ -48,6 +46,15 @@
             0.62,
             0.38
           ]
+        },
+        "T4": {
+          "kind": "tabs",
+          "children": [
+            "effects",
+            "sandbox",
+            "play"
+          ],
+          "active": "effects"
         }
       },
       "floats": {},
@@ -61,7 +68,13 @@
         "right": false,
         "bottom": true
       },
-      "hidden": {}
+      "hidden": {
+        "items": {
+          "zone": "center",
+          "node": "T1",
+          "index": 1
+        }
+      }
     },
     "Card editing": {
       "extends": "Default",
@@ -81,17 +94,10 @@
     },
     "Playtesting": {
       "extends": "Default",
-      "zones": {
-        "bottom": [
-          "T4"
-        ]
-      },
       "nodes": {
         "T1": {
           "children": [
             "cards",
-            "items",
-            "effects",
             "play"
           ],
           "active": "play"
@@ -99,6 +105,7 @@
         "T4": {
           "kind": "tabs",
           "children": [
+            "effects",
             "sandbox"
           ],
           "active": "sandbox"
@@ -123,10 +130,7 @@
       "nodes": {
         "T1": {
           "children": [
-            "cards",
-            "items",
-            "effects",
-            "sandbox"
+            "cards"
           ]
         },
         "T5": {
@@ -146,6 +150,12 @@
           "sizes": [
             0.6,
             0.4
+          ]
+        },
+        "T4": {
+          "children": [
+            "effects",
+            "sandbox"
           ]
         }
       },

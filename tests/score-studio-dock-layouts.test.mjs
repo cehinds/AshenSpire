@@ -123,7 +123,8 @@ test('a stale saved layout is repaired the way the current layout is', () =>
   const repaired = book.Load('Old');
   const placed = Object.values(repaired.ToJSON().nodes)
     .flatMap((node) => node.kind === 'tabs' ? node.children : []);
-  assert.deepEqual(placed.sort(), Object.keys(REGISTRY.panes).sort());
+  const shown = Object.keys(REGISTRY.panes).filter((id) => id !== 'items');
+  assert.deepEqual(placed.sort(), shown.sort(), 'Items is closed in the Default, so it is not placed');
   assert.equal(placed.includes('ghost'), false);
 });
 
@@ -276,15 +277,15 @@ test('Ctrl+Alt+N applies the Nth layout, and a number past the list does nothing
 test('editing the arrangement marks the layout modified, a tab change does not', () =>
 {
   const { manager, live } = newManager();
-  live.layout.Activate('items');
+  live.layout.Activate('cards');
   assert.equal(manager.IsModified(), false);
-  live.layout.Move('items', { kind: 'zone', zone: 'right' });
+  live.layout.Move('cards', { kind: 'zone', zone: 'right' });
   assert.equal(manager.IsModified(), true);
   assert.equal(currentOf(manager).isModified, true);
   assert.equal(stateOf(manager).canReset, true);
   manager.Reset();
   assert.equal(manager.IsModified(), false);
-  assert.equal(live.layout.ZoneOf(live.layout.FindGroup('items').id), 'center');
+  assert.equal(live.layout.ZoneOf(live.layout.FindGroup('cards').id), 'center');
 });
 
 test('saving asks for a name, takes it as the current layout and clears the star', async () =>

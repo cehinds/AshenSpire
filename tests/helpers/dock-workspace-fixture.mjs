@@ -71,19 +71,8 @@ export function fakeStudioPage(dom)
 }
 
 
-// Storage holding the layout the dock used to start with (Deploy left, Properties right), for
-// tests of the dock's behaviour that were written against that arrangement.
-export function legacyStorage()
-{
-  const storage = memoryStorage();
-  storage.setItem(
-    'scoreStudio.dock.layout',
-    readFileSync(new URL('../fixtures/dock-legacy-layout.json', import.meta.url), 'utf8'),
-  );
-  return storage;
-}
-
-export function memoryStorage()
+// Storage with nothing saved: the dock starts on the real Default layout.
+export function emptyStorage()
 {
   const values = new Map();
   return {
@@ -93,6 +82,20 @@ export function memoryStorage()
   };
 }
 
+// Storage holding the layout the dock used to start with (five centre tabs, Deploy left,
+// Properties right). Most tests of the dock's behaviour were written against that arrangement,
+// so memoryStorage() is this; a test of the real Default uses emptyStorage().
+export function memoryStorage()
+{
+  const storage = emptyStorage();
+  storage.setItem(
+    'scoreStudio.dock.layout',
+    readFileSync(new URL('../fixtures/dock-legacy-layout.json', import.meta.url), 'utf8'),
+  );
+  return storage;
+}
+
+export const legacyStorage = memoryStorage;
 
 // Two Properties sections in #card-inspector and two Sandbox sections in #tab-sandbox, as in Studio.
 function sectionElement(dom, key, title)

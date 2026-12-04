@@ -126,17 +126,19 @@ test('Default layout holds every registry pane once, in the mockup arrangement',
 {
   const layout = builtInDefault();
   const json = layout.ToJSON();
-  assert.deepEqual(allPanes(layout).sort(), Object.keys(REGISTRY.panes).sort());
+  assert.deepEqual(allPanes(layout).sort(), Object.keys(REGISTRY.panes).filter((id) => id !== 'items').sort());
   assert.equal(json.zones.center, 'T1');
-  assert.deepEqual(json.nodes.T1.children, CENTER_PANES);
+  assert.deepEqual(json.nodes.T1.children, ['cards'], 'the gallery alone in the centre');
   assert.deepEqual(json.zones.left, []);
   assert.equal(json.zones.right.length, 1);
   const stack = json.nodes[json.zones.right[0]];
   assert.equal(stack.kind, 'split');
   assert.equal(stack.direction, 'column', 'Properties over Deploy & Lists');
   assert.deepEqual(stack.children.map((id) => json.nodes[id].children), [['properties'], ['deploy']]);
-  assert.deepEqual(json.zones.bottom, []);
+  assert.deepEqual(json.zones.bottom, ['T4']);
+  assert.deepEqual(json.nodes.T4.children, ['effects', 'sandbox', 'play']);
   assert.deepEqual(json.autoHide, { left: false, right: false, bottom: true });
+  assert.deepEqual(Object.keys(json.hidden), ['items'], 'Items is closed, reopenable from Window');
   assert.equal(json.zoneSizes.right, 400);
 });
 

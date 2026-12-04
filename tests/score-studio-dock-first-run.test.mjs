@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { withKitDom } from './helpers/dom.mjs';
-import { fakeStudioPage, memoryStorage, startWorkspace } from './helpers/dock-workspace-fixture.mjs';
+import { fakeStudioPage, emptyStorage, startWorkspace } from './helpers/dock-workspace-fixture.mjs';
 
 const OLD_KEYS = {
   'ashenspire:scoreStudioDockLayout:v1': JSON.stringify({ mode: 'float', x: 40, y: 60 }),
@@ -13,7 +13,7 @@ const OLD_KEYS = {
 
 function storageWithOldKeys()
 {
-  const storage = memoryStorage();
+  const storage = emptyStorage();
   for (const [key, value] of Object.entries(OLD_KEYS))
   {
     storage.setItem(key, value);
@@ -27,19 +27,23 @@ test('a user with no saved dock layout and old kit settings gets the Default lay
   {
     fakeStudioPage(dom);
     const started = startWorkspace(storageWithOldKeys());
+    const zoneOf = (pane) => started.layout.ZoneOf(started.layout.FindGroup(pane).id);
+    assert.equal(zoneOf('cards'), 'center');
     for (const pane of ['properties', 'deploy'])
     {
-      assert.equal(started.layout.ZoneOf(started.layout.FindGroup(pane).id), 'right', pane);
+      assert.equal(zoneOf(pane), 'right', pane);
     }
-    const propertiesAt = started.layout.FindGroup('properties');
-    const deployAt = started.layout.FindGroup('deploy');
-    const stack = started.layout.ParentOf?.(propertiesAt.id) ?? null;
-    assert.notEqual(propertiesAt.id, deployAt.id, 'two groups in a stack, not one group');
-    assert.ok(stack === null || stack.children.includes(deployAt.id));
-    for (const pane of ['cards', 'items', 'effects', 'sandbox', 'play'])
+    for (const pane of ['effects', 'sandbox', 'play'])
     {
-      assert.equal(started.layout.ZoneOf(started.layout.FindGroup(pane).id), 'center', pane);
+      assert.equal(zoneOf(pane), 'bottom', pane);
     }
+    assert.equal(started.layout.autoHide.bottom, true, 'the bottom edge is auto-hidden');
+    assert.equal(started.layout.IsHidden('items'), true, 'Items is closed, reopenable from Window');
+    assert.notEqual(
+      started.layout.FindGroup('properties').id,
+      started.layout.FindGroup('deploy').id,
+      'two groups in a stack, not one group',
+    );
     started.Teardown();
   });
 });

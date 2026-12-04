@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { withKitDom } from './helpers/dom.mjs';
 import {
   fakeStudioPage,
+  emptyStorage,
   memoryStorage,
   startWorkspace,
 } from './helpers/dock-workspace-fixture.mjs';
@@ -194,12 +195,12 @@ test('the Layouts list and its star are not disturbed by a feature change', () =
   run((dom) =>
   {
     const page = fakeStudioPage(dom);
-    const started = start(memoryStorage());
+    const started = start(emptyStorage());
     assert.equal(started.layoutManager.IsModified(), false);
     UnregisterFeature('effects');
     assert.equal(started.layoutManager.IsModified(), false, 'unmodified stays unmodified');
     RegisterFeature(KnownFeatures().find(() => true));
-    started.actions.MovePane('items', { kind: 'zone', zone: 'right' });
+    started.actions.MovePane('cards', { kind: 'zone', zone: 'right' });
     assert.equal(started.layoutManager.IsModified(), true);
     UnregisterFeature('sandbox');
     assert.equal(started.layoutManager.IsModified(), true, 'a change of mine is not lost');
@@ -263,7 +264,7 @@ test('a modified layout is not marked by the remembered places', () =>
   run((dom) =>
   {
     fakeStudioPage(dom);
-    const started = start(memoryStorage());
+    const started = start(emptyStorage());
     SetFeatureEnabled('effects', false);
     assert.equal(started.layoutManager.IsModified(), false);
     SetFeatureEnabled('effects', true);

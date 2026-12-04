@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { withKitDom } from './helpers/dom.mjs';
-import { fakeStudioPage, memoryStorage, startWorkspace } from './helpers/dock-workspace-fixture.mjs';
+import { fakeStudioPage, emptyStorage, startWorkspace } from './helpers/dock-workspace-fixture.mjs';
 
 const filePath = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 const THEME = filePath('../tools/score-studio/studio/theme/dock.css');
@@ -13,7 +13,7 @@ const THEME = filePath('../tools/score-studio/studio/theme/dock.css');
 function build(dom)
 {
   fakeStudioPage(dom);
-  return startWorkspace(memoryStorage());
+  return startWorkspace(emptyStorage());
 }
 
 test('zones, tab groups, tabs and panes carry the mockup classes', () =>
