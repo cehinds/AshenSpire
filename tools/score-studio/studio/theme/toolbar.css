@@ -135,3 +135,88 @@ body.studio-body .filter-bar:has(> .toolbar)
     border-bottom: 0;
     background: var(--panel);
 }
+
+/* The type and class pickers look like the mockup's buttons: flat until hovered, a caret at the end. */
+body.studio-body .toolbar .gal-picker .pane-deck-combo
+{
+    box-sizing: border-box;
+    height: var(--control-h);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: transparent;
+}
+body.studio-body .toolbar .gal-picker .pane-deck-combo:hover,
+body.studio-body .toolbar .gal-picker .pane-deck-combo:focus-within
+{
+    border-color: #3a4152;
+    background: var(--raised);
+}
+body.studio-body .toolbar .gal-picker .pane-deck-search
+{
+    height: calc(var(--control-h) - 2px);
+    padding: 0 0 0 10px;
+    border: 0;
+    background: transparent;
+    color: var(--fg);
+    font-size: 12.5px;
+    cursor: pointer;
+}
+body.studio-body .toolbar .gal-picker .pane-deck-caret
+{
+    flex: 0 0 22px;
+    width: 22px;
+    height: calc(var(--control-h) - 2px);
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+/* Row B: the dock's one row under the topbar. Each gallery's row joins it as flex items. */
+body.studio-body .b-row
+{
+    position: relative;
+    z-index: var(--z-galleryToolbar, 20);
+    flex: none;
+}
+body.studio-body .b-row > .is-in-row-b
+{
+    display: contents;
+}
+body.studio-body .b-row > .is-in-row-b.is-row-inactive
+{
+    display: none;
+}
+body.studio-body .b-row.is-row-idle .is-in-row-b > [data-part]:not(.gal-history)
+{
+    opacity: .4;
+    pointer-events: none;
+}
+body.studio-body .b-row.is-row-idle-hide .is-in-row-b > [data-part]
+{
+    display: none;
+}
+body.studio-body .b-row .is-in-row-b > .gal-history
+{
+    display: none;
+}
+body.studio-body .b-row .gal-quick
+{
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+}
+body.studio-body.row-b-on .studio-quickbar
+{
+    display: none;
+}
+body.studio-body.row-b-on.dock-workspace-on .studio-topbar
+{
+    grid-template-areas: "menus run right";
+}
+body.studio-body .gal-quick .ctl.primary
+{
+    color: #9db9ff;
+    font-weight: 600;
+}

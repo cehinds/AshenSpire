@@ -13,22 +13,6 @@ body.studio-body .gal-type-picker
     flex-basis: var(--gal-type-width, 124px);
     width: var(--gal-type-width, 124px);
 }
-body.studio-body .gal-picker .pane-deck-combo
-{
-    border-radius: 5px;
-}
-body.studio-body .gal-picker .pane-deck-search
-{
-    height: calc(var(--gal-control-height, 28px) - 2px);
-    padding: 4px 8px;
-    font-size: 12px;
-}
-body.studio-body .gal-picker .pane-deck-caret
-{
-    flex: 0 0 24px;
-    width: 24px;
-    height: calc(var(--gal-control-height, 28px) - 2px);
-}
 body.studio-body .gal-picker .pane-deck-list
 {
     min-width: 160px;

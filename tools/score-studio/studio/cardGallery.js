@@ -69,6 +69,7 @@ const NEW_DRAFT_CLASS = 'is-new-draft';
 const SINGLE_VIEW_CLASS = 'is-single';
 const SINGLE_VIEW_MODE = 'single';
 const HIDDEN_CLASS = 'hidden';
+const SECTIONS_SELECTOR = '.gal-sections';
 const REVEAL_SCROLL_OPTIONS = Object.freeze({ block: 'nearest' });
 const CARDS_GRID_ID = DomIds.cardsGrid;
 const NEW_CARD_BUTTON_ID = 'btn-new-card';
@@ -617,10 +618,22 @@ function activeTile(kind)
     return grid?.querySelector(galleryTileSelector(kind, id)) || null;
 }
 
-export function RevealActiveTile(kind)
+function scrollToActiveTile(kind)
 {
     const tile = activeTile(kind);
     tile?.scrollIntoView?.(REVEAL_SCROLL_OPTIONS);
+}
+
+// Restoring a view (boot, a tab shown again) keeps a grouped gallery at its top, so its first
+// section heading stays in view; choosing a tile still scrolls to it.
+export function RevealActiveTile(kind)
+{
+    const tile = activeTile(kind);
+    if (tile?.closest(SECTIONS_SELECTOR))
+    {
+        return;
+    }
+    scrollToActiveTile(kind);
 }
 
 // A setter called before a render shows its tile once that render lands.
@@ -630,7 +643,7 @@ function consumeReveal(kind)
     {
         return;
     }
-    RevealActiveTile(kind);
+    scrollToActiveTile(kind);
 }
 
 function markActiveTile(kind, activeId)
@@ -670,7 +683,7 @@ function selectGalleryEntity(
     renderActiveEntityViews(kind);
     if (reveal)
     {
-        RevealActiveTile(kind);
+        scrollToActiveTile(kind);
     }
     return activeId;
 }

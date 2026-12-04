@@ -394,6 +394,10 @@ function assembleRow(parts, toolbar)
         filter: toolbar.filter.node,
         legacy,
     };
+    rowOrder.forEach((partId) =>
+    {
+        rowNodes[partId].dataset[dom.partAttribute] = partId;
+    });
     parts.row.replaceChildren(...rowOrder.map(partId => rowNodes[partId]));
 }
 
@@ -412,6 +416,7 @@ function buildToolbar(galleryKey)
     const parts = rowParts(galleryKey);
     const toolbar = {
         galleryKey,
+        row: parts.row,
         typeHost: node(dom.div, css.typeHost),
         classHost: node(dom.div, css.classHost),
         selectAll: buildSelectAll(galleryKey),
@@ -550,6 +555,15 @@ function refreshGallery(galleryKey)
     recountVisible(toolbar);
     syncSelection(toolbar);
     syncTileChecks();
+}
+
+/** Each gallery's toolbar row, for the dock's row B to hold. */
+export function GalleryToolbarRows()
+{
+    return [...toolbars.values()].map(toolbar => ({
+        galleryKey: toolbar.galleryKey,
+        row: toolbar.row,
+    }));
 }
 
 /** Brings every toolbar's counts, badge and selection up to date; cheap when nothing changed. */

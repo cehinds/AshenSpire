@@ -406,8 +406,7 @@
   },
   "itemTiles": {
     "$note": "Item tile captions and the Items gallery's shown count; {cp} arrives bold.",
-    "gearPoise": "{gear} · P{poise}",
-    "cpRank": "CP {cp} · {rank}",
+    "cp": "CP {cp}",
     "count": "{shown} / {total} items"
   },
   "shift": {
