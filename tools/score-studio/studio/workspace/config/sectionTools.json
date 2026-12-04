@@ -63,6 +63,27 @@
     "pencil": "pencil",
     "more": "more"
   },
+  "transfer": {
+    "$note": "A section menu's Export and Import entries: the action each runs, its glyph and the words (workspaceInspector.section.<key>) of its label and tip; moreTip is the tip of the ⋮ button for a card and for an item.",
+    "entries": [
+      {
+        "action": "export",
+        "glyph": "⤓",
+        "labelKey": "exportEntry",
+        "tipKey": "exportTip"
+      },
+      {
+        "action": "import",
+        "glyph": "⤒",
+        "labelKey": "importEntry",
+        "tipKey": "importTip"
+      }
+    ],
+    "moreTip": {
+      "card": "moreTip",
+      "item": "moreTipItem"
+    }
+  },
   "keyboard": {
     "$note": "A label control that is not a button (the + Add link) takes Tab and is pressed by these keys.",
     "tabIndex": 0,

@@ -12,13 +12,13 @@ import { MenuButton } from '../kit/components.js';
 import { FormModal } from '../kit/modal.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { DockMenuItems } from '../panels/panelsDockMenu.js';
-import { TitleOf } from '../panels/panelsContext.js';
-import { GetPanels } from '../panels/panelsStore.js';
 import { SectionSettings, SetSectionSettings } from './inspectorState.js';
 import { OpenSectionInCode } from './sectionCode.js';
 import { MakeKeyboardOperable } from './sectionKeyboard.js';
 import { PressFor } from './sectionFlash.js';
+import { SectionName } from './sectionName.js';
 import { TogglePartsMenu } from './sectionPartsMenu.js';
+import { ExportSection, ImportSection } from './sectionTransfer.js';
 import {
     ApplyBlocker,
     ApplySection,
@@ -38,6 +38,10 @@ const SECTION_TEXT = 'workspaceInspector.section';
 const SEPARATOR_ENTRY = '-';
 const SELECT_ROW = 'select';
 const TEXT_ROW = 'text';
+const Transfers = Object.freeze({
+    export: ExportSection,
+    import: ImportSection,
+});
 
 function sectionText(key, tokens)
 {
@@ -58,7 +62,19 @@ function operableLead(node, sectionId)
 
 function titleOf(sectionId)
 {
-    return TitleOf(GetPanels(), sectionId);
+    return SectionName(sectionId);
+}
+
+function transferActions(sectionId, card)
+{
+    return tools.transfer.entries.map((entry) => (
+        {
+            icon: entry.glyph,
+            label: sectionText(entry.labelKey),
+            tip: sectionText(entry.tipKey),
+            run: () => Transfers[entry.action](sectionId, card),
+        }
+    ));
 }
 
 function cardActions(sectionId, card)
@@ -118,8 +134,12 @@ function moreItems(sectionId, card)
                 run: UndoLast,
             },
         ];
+    const transfer = card
+        ? [...transferActions(sectionId, card), SEPARATOR_ENTRY]
+        : [];
     return [
         { head: titleOf(sectionId) },
+        ...transfer,
         ...actions,
         SEPARATOR_ENTRY,
         ...DockMenuItems(sectionId),
@@ -129,7 +149,12 @@ function moreItems(sectionId, card)
 function moreButton(sectionId, card)
 {
     const more = MenuButton(classes.sectionMore);
-    more.title = sectionText('moreTip', { name: titleOf(sectionId) });
+    more.title = sectionText(
+        card
+            ? tools.transfer.moreTip.card
+            : tools.transfer.moreTip.item,
+        { name: titleOf(sectionId) },
+    );
     BindMenu(more, () => moreItems(sectionId, card), true);
     MarkFocusKey(more, focusKey(sectionId, tools.focusKeys.more));
     return AccentStyle(more);

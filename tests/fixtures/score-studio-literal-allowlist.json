@@ -1057,7 +1057,7 @@
       "max": 54
     },
     "tools/score-studio/studio/workspace/inspector/sectionChrome.js": {
-      "max": 26
+      "max": 25
     },
     "tools/score-studio/studio/workspace/inspector/sectionCode.js": {
       "max": 4
@@ -1071,6 +1071,9 @@
     "tools/score-studio/studio/workspace/inspector/sectionMemory.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/inspector/sectionName.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/workspace/inspector/sectionParts.js": {
       "max": 1
     },
@@ -1082,6 +1085,9 @@
     },
     "tools/score-studio/studio/workspace/inspector/sectionTools.js": {
       "max": 18
+    },
+    "tools/score-studio/studio/workspace/inspector/sectionTransfer.js": {
+      "max": 19
     },
     "tools/score-studio/studio/workspace/inspector/studioEdits.js": {
       "max": 2

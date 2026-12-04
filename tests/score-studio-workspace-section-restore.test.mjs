@@ -60,3 +60,33 @@ test('Card text restores its own text and does not clear any', () =>
   assert.equal(card.textTemplate, 'Own words.');
   assert.equal(called, false);
 });
+
+const { SectionData, MergedImport } = await import(
+  '../tools/score-studio/studio/workspace/inspector/sectionTransfer.js'
+);
+
+test('an export holds the section keys only', () =>
+{
+  const card = {
+    id: 'export-card',
+    name: 'Export card',
+    effects: [DAMAGE],
+    textTemplate: 'Words.',
+  };
+  assert.deepEqual(SectionData(EFFECTS, card), { effects: [DAMAGE] });
+});
+
+test('an import lays the pasted section keys over the current ones', () =>
+{
+  const card = {
+    id: 'import-card',
+    effects: [DAMAGE],
+  };
+  const pasted = {
+    effects: [{ op: 'block' }],
+    name: 'Ignored',
+  };
+  const merged = MergedImport(EFFECTS, card, pasted);
+  assert.deepEqual(JSON.parse(merged.slice), { effects: [{ op: 'block' }] });
+  assert.equal(MergedImport(EFFECTS, card, { name: 'Only this' }).empty, true);
+});
