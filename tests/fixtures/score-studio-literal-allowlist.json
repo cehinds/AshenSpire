@@ -1263,6 +1263,9 @@
     "tools/score-studio/studio/workspace/panels/panelsZones.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/responsive/phoneLayout.js": {
+      "max": 10
+    },
     "tools/score-studio/studio/workspace/status/statusBar.js": {
       "max": 16
     },
