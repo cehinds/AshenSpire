@@ -1822,6 +1822,60 @@
       "$note": "A section or a part of a split pane tears off into a pane of its own: by the menu on its"
     },
     {
+      "id": "workspacePanelsDrag",
+      "path": "./workspace/panels/panelsDrag.js",
+      "enabled": true,
+      "$note": "Dragging a pane. Edge guides dock it to a zone, the compass over a pane puts it above, below,"
+    },
+    {
+      "id": "workspacePanelsDragGuides",
+      "path": "./workspace/panels/panelsDragGuides.js",
+      "enabled": true,
+      "$note": "The elements a panel drag puts on the page: guides, the compass, the ghost that previews a drop"
+    },
+    {
+      "id": "workspacePanelsDragResolve",
+      "path": "./workspace/panels/panelsDragResolve.js",
+      "enabled": true,
+      "$note": "What a pointer over the page would drop the dragged pane as: a tab or strip, a well strip, a"
+    },
+    {
+      "id": "workspacePanelsDragState",
+      "path": "./workspace/panels/panelsDragState.js",
+      "enabled": true,
+      "$note": "Whether a tab or pane is being dragged now: edge tabs read it so they do not slide out their"
+    },
+    {
+      "id": "workspacePanelsDragTargets",
+      "path": "./workspace/panels/panelsDragTargets.js",
+      "enabled": true,
+      "$note": "Where a dragged pane lands: the geometry of the guides, the compass, the drop previews and the"
+    },
+    {
+      "id": "workspacePanelsEdgeDrag",
+      "path": "./workspace/panels/panelsEdgeDrag.js",
+      "enabled": true,
+      "$note": "Dragging an edge tab: along its strip it reorders, and out of the strip it becomes a normal pane"
+    },
+    {
+      "id": "workspacePanelsFloat",
+      "path": "./workspace/panels/panelsFloat.js",
+      "enabled": true,
+      "$note": "Floating windows: the Full screen and Dock buttons in a window's head, raising a window when it"
+    },
+    {
+      "id": "workspacePanelsInteraction",
+      "path": "./workspace/panels/panelsInteraction.js",
+      "enabled": true,
+      "$note": "Everything the panels do under a pointer, installed in one call: dragging by heads, tabs, edge"
+    },
+    {
+      "id": "workspacePanelsSplitters",
+      "path": "./workspace/panels/panelsSplitters.js",
+      "enabled": true,
+      "$note": "The handles that resize: between stacked panes, between the gallery well's groups, and on each"
+    },
+    {
       "id": "workspaceBoot",
       "path": "./workspace/workspaceBoot.js",
       "enabled": true,
