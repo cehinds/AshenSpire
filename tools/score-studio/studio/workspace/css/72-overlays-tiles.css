@@ -72,20 +72,20 @@
   .tile.just-added { animation: just-added 1.2s ease-out 1; border-color: var(--accent); }
   @media (prefers-reduced-motion: reduce) { .tile.just-added { animation: none; } }
 
-  .tile .cell { display: none; }
+  .tile > .cell { display: none; }
   .tiles.as-large { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
   .as-large .tile { height: 220px; }
-  .as-large .tile .art { inset: 28px 12px 50px; }
+  .as-large .tile > .art { inset: 28px 12px 50px; }
   .tiles.as-table { grid-template-columns: 1fr; gap: 0; }
   .table-head, .as-table .tile { display: grid; grid-template-columns: 74px minmax(120px, 2fr) minmax(70px, 1fr) minmax(90px, 1.4fr) 44px; align-items: center; gap: 8px; }
   .table-head { padding: 0 34px 4px 32px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1px solid var(--line); }
   .table-head span:last-child, .as-table .c-cp { text-align: right; font-family: var(--mono); }
   .as-table .tile { height: 30px; padding: 0 34px 0 32px; border-radius: 0; border-width: 0 0 1px; background: transparent; }
   .as-table .tile:hover { background: var(--raised); }
-  .as-table .tile .art, .as-table .tile .preview, .as-table .tile .meta { display: none; }
-  .as-table .tile .kind { position: static; justify-self: start; }
-  .as-table .tile .cell { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .as-table .tile .check, .as-table .tile .more { top: 50%; transform: translateY(-50%); }
+  .as-table .tile > .art, .as-table .tile > .preview, .as-table .tile > .meta { display: none; }
+  .as-table .tile > .kind { position: static; justify-self: start; }
+  .as-table .tile > .cell { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .as-table .tile > .check, .as-table .tile > .more { top: 50%; transform: translateY(-50%); }
   .as-table .new-tile { display: flex; height: 32px; padding: 0 8px; justify-content: start; border-width: 0 0 1px; border-radius: 0; }
   .as-table .new-stack { display: flex; max-width: none; gap: 6px; }
   .as-table .new-tile .ctl.new-btn { height: 24px; }

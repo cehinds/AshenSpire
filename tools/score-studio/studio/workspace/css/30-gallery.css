@@ -48,18 +48,18 @@
   .menu.icon-picker .mi.active .ic { color: #9db9ff; }
   .tiles.as-small { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
   .as-small .tile { height: 108px; }
-  .as-small .tile .preview { display: none; }
-  .as-small .tile .art { inset: 26px 10px 40px; }
-  .as-small .tile .meta { display: none; }
+  .as-small .tile > .preview { display: none; }
+  .as-small .tile > .art { inset: 26px 10px 40px; }
+  .as-small .tile > .meta { display: none; }
   .tiles.as-list, .tiles.as-compact { grid-template-columns: 1fr; gap: 3px; }
   .as-list .tile, .as-compact .tile { height: 34px; padding: 0 36px 0 32px; display: flex; align-items: center; gap: 8px; }
   .as-compact .tile { height: 26px; }
-  .as-compact .tile .meta { display: none; }
-  .as-list .tile .art, .as-list .tile .preview, .as-compact .tile .art, .as-compact .tile .preview { display: none; }
-  .as-list .tile .kind, .as-compact .tile .kind { position: static; }
-  .as-list .tile .check, .as-list .tile .more, .as-compact .tile .check, .as-compact .tile .more { top: 50%; transform: translateY(-50%); }
-  .as-list .tile .name, .as-compact .tile .name { flex: 0 1 auto; }
-  .as-list .tile .meta { flex: 1; }
+  .as-compact .tile > .meta { display: none; }
+  .as-list .tile > .art, .as-list .tile > .preview, .as-compact .tile > .art, .as-compact .tile > .preview { display: none; }
+  .as-list .tile > .kind, .as-compact .tile > .kind { position: static; }
+  .as-list .tile > .check, .as-list .tile > .more, .as-compact .tile > .check, .as-compact .tile > .more { top: 50%; transform: translateY(-50%); }
+  .as-list .tile > .name, .as-compact .tile > .name { flex: 0 1 auto; }
+  .as-list .tile > .meta { flex: 1; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .tile {
     position: relative;
@@ -74,14 +74,14 @@
     min-width: 0;
   }
   .tile.selected { border-color: var(--accent); }
-  .tile .art {
+  .tile > .art {
     position: absolute;
     inset: 26px 10px 46px;
     border-radius: 5px;
     background: linear-gradient(160deg, #2a2f3f, #1b1f2a);
   }
-  .tile .art.item { inset: 30px 36px 50px; border-radius: 50%; background: radial-gradient(circle, #3a3350, #1d1a28); }
-  .tile .preview {
+  .tile > .art.item { inset: 30px 36px 50px; border-radius: 50%; background: radial-gradient(circle, #3a3350, #1d1a28); }
+  .tile > .preview {
     position: absolute;
     inset: 30px 10px 46px;
     display: grid;
@@ -91,13 +91,13 @@
     color: var(--muted);
     overflow: hidden;
   }
-  .tile .kind { position: absolute; top: 7px; left: 32px; }
-  .tile .name { font-weight: 600; position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile .meta { color: var(--muted); font-size: 11.5px; position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile .check, .tile .more { position: absolute; top: 6px; opacity: 0; transition: opacity .12s; }
-  .tile .check { left: 8px; width: 16px; height: 16px; margin: 0; }
-  .tile .more { right: 6px; height: 22px; width: 22px; }
-  .tile:hover .check, .tile:hover .more, .tile.selected .check, .tile.demo .check, .tile.demo .more { opacity: 1; }
+  .tile > .kind { position: absolute; top: 7px; left: 32px; }
+  .tile > .name { font-weight: 600; position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile > .meta { color: var(--muted); font-size: 11.5px; position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile > .check, .tile > .more { position: absolute; top: 6px; opacity: 0; transition: opacity .12s; }
+  .tile > .check { left: 8px; width: 16px; height: 16px; margin: 0; }
+  .tile > .more { right: 6px; height: 22px; width: 22px; }
+  .tile:hover > .check, .tile:hover > .more, .tile.selected > .check, .tile.demo > .check, .tile.demo > .more { opacity: 1; }
   .empty { color: var(--muted); padding: 20px 4px; }
   mark { background: rgba(242, 201, 76, .3); color: inherit; border-radius: 2px; }
 
