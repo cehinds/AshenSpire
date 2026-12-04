@@ -1,5 +1,5 @@
 {
-  "$note": "The dock workspace's switch, storage and the names and limits the layout model reads. Off by default; ?workspace=dock turns it on. zoneSizes are pixel limits and defaults per side zone; sides say the split direction a drop side makes and whether the new pane goes after; floatRect is a window's size when a move gives none. openDialogSelector finds an open dialog or modal, which owns Escape, presses and shortcuts.",
+  "$note": "The dock workspace's switch, storage and the names and limits the layout model reads. Off by default; ?workspace=dock turns it on. zoneSizes are pixel limits and defaults per side zone; sides say the split direction a drop side makes and whether the new pane goes after; floatRect is a window's size when a move gives none. openDialogSelector finds an open dialog or modal, which owns Escape, presses and shortcuts. structuralPaneFields are the pane entry fields whose change needs a new pane rather than an update.",
   "enabled": false,
   "queryFlag": {
     "name": "workspace",
@@ -562,5 +562,11 @@
     "homeTag": "span",
     "sectionKeySelector": "details[data-section=\"{key}\"]",
     "keyToken": "{key}"
-  }
+  },
+  "structuralPaneFields": [
+    "mount",
+    "family",
+    "ownHeader",
+    "role"
+  ]
 }

@@ -2,6 +2,7 @@
 // panel; one that goes loses its pane and its panel goes home. The layout is repaired the way a
 // saved one is, so the panes it names that are gone drop out and new ones are placed at home.
 import paneFamilies from './dockPanes.json' with { type: 'json' };
+import dockConfig from './dockWorkspace.json' with { type: 'json' };
 import { ResolvePane } from './dockConfig.js';
 import { DockLayout } from './dockLayout.js';
 import { BuildDockRegistry } from './dockRegistry.js';
@@ -12,19 +13,9 @@ import {
 import { ResolvedFeatures } from '../features/featureRegistry.js';
 
 const NO_PANE = null;
-// A changed entry that touches one of these needs a new pane; any other change is an update.
-const STRUCTURAL_FIELDS = Object.freeze(
-    [
-        'mount',
-        'family',
-        'ownHeader',
-        'role',
-    ],
-);
-
 function isStructural(previous, next)
 {
-    return STRUCTURAL_FIELDS.some((field) => previous[field] !== next[field]);
+    return dockConfig.structuralPaneFields.some((field) => previous[field] !== next[field]);
 }
 
 function entryJson(registry, paneId)
