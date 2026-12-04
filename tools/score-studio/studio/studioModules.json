@@ -2027,6 +2027,66 @@
       "$note": "The Deploy & Lists pane's tool rows: search and Filter (the mockup's renderGTools) and the deploy"
     },
     {
+      "id": "workspaceGalleryFilterState",
+      "path": "./workspace/gallery/galleryFilterState.js",
+      "enabled": true,
+      "$note": "The gallery's shared filter state: what row B's search, filter, sort and group set, and what"
+    },
+    {
+      "id": "workspaceRowB",
+      "path": "./workspace/gallery/rowB.js",
+      "enabled": true,
+      "$note": "Row B, the gallery toolbar, as the mockup builds it: the controls in their order, the pin that"
+    },
+    {
+      "id": "workspaceRowBDisplay",
+      "path": "./workspace/gallery/rowBDisplay.js",
+      "enabled": true,
+      "$note": "Row B's count, group and display controls (B9, B10a, B11): the item count text and one button"
+    },
+    {
+      "id": "workspaceRowBEntries",
+      "path": "./workspace/gallery/rowBEntries.js",
+      "enabled": true,
+      "$note": "Row B's own rows from Studio's data, used until the gallery's entries adapter names its own"
+    },
+    {
+      "id": "workspaceRowBFilter",
+      "path": "./workspace/gallery/rowBFilter.js",
+      "enabled": true,
+      "$note": "Row B's filter button (B3): the kit's filter popover listing Studio's types and classes, with"
+    },
+    {
+      "id": "workspaceRowBStudio",
+      "path": "./workspace/gallery/rowBStudio.js",
+      "enabled": true,
+      "$note": "What row B's controls do in Studio: search and class choices reach Studio's gallery state, the"
+    },
+    {
+      "id": "workspaceRowBStudioFilters",
+      "path": "./workspace/gallery/rowBStudioFilters.js",
+      "enabled": true,
+      "$note": "The More group of row B's filter popover: Studio's own card filters (rank, rank moved from"
+    },
+    {
+      "id": "workspaceStatusBar",
+      "path": "./workspace/status/statusBar.js",
+      "enabled": true,
+      "$note": "The status bar along the bottom, drawn in the mockup's markup: gallery zoom, problems, then the"
+    },
+    {
+      "id": "workspaceStatusModel",
+      "path": "./workspace/status/statusModel.js",
+      "enabled": true,
+      "$note": "The status bar's view-models: Studio's readings shaped for the markup. No page access, so they"
+    },
+    {
+      "id": "workspaceViewScale",
+      "path": "./workspace/status/viewScale.js",
+      "enabled": true,
+      "$note": "View > Zoom scales the whole Studio frame; View > Text size scales only text. The steps, the"
+    },
+    {
       "id": "workspaceBoot",
       "path": "./workspace/workspaceBoot.js",
       "enabled": true,

@@ -903,6 +903,27 @@
     "tools/score-studio/studio/workspace/deploy/deployTools.js": {
       "max": 14
     },
+    "tools/score-studio/studio/workspace/gallery/galleryFilterState.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/gallery/rowB.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/gallery/rowBDisplay.js": {
+      "max": 7
+    },
+    "tools/score-studio/studio/workspace/gallery/rowBEntries.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/workspace/gallery/rowBFilter.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/gallery/rowBStudio.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/gallery/rowBStudioFilters.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/kit/components.js": {
       "max": 4
     },
@@ -1076,6 +1097,15 @@
     },
     "tools/score-studio/studio/workspace/panels/panelsZones.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/workspace/status/statusBar.js": {
+      "max": 16
+    },
+    "tools/score-studio/studio/workspace/status/statusModel.js": {
+      "max": 5
+    },
+    "tools/score-studio/studio/workspace/status/viewScale.js": {
+      "max": 32
     },
     "tools/score-studio/studio/workspace/workspaceBoot.js": {
       "max": 1
