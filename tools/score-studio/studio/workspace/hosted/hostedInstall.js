@@ -1,0 +1,87 @@
+// Starts the hosted panes: Playtest, Terminal, Git, History and the Studio tool panes draw into
+// their bodies and head slots when the dock draws them, and give their elements back when the pane
+// closes. Studio's dialogs leave the hidden legacy container so they can show.
+import hosted from '../config/hosted.json' with { type: 'json' };
+import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
+import { SetStatusActions } from '../status/statusBar.js';
+import { DrawGitBody, DrawGitTools } from './gitPane.js';
+import { DrawHistoryBody } from './historyPane.js';
+import { MoveDialogsToBody } from './hostedDialogs.js';
+import { ReleaseDetached } from './hostElement.js';
+import { DrawPlayBody, DrawPlayTools } from './playPane.js';
+import { RevealPane } from './revealPane.js';
+import {
+    DrawTerminalBody,
+    DrawTerminalTools,
+    InstallTerminalListeners,
+    ShowErrorsTab,
+} from './terminalPane.js';
+import { DrawToolPane } from './toolPanes.js';
+import { InstallToastLog } from './toastLog.js';
+
+const { selectors, play, terminal, git, history } = hosted;
+let installed = false;
+
+const BodyDrawers = new Map([
+    [play.pane, DrawPlayBody],
+    [terminal.pane, DrawTerminalBody],
+    [git.pane, DrawGitBody],
+    [history.pane, DrawHistoryBody],
+]);
+const ToolDrawers = new Map([
+    [play.pane, DrawPlayTools],
+    [terminal.pane, DrawTerminalTools],
+    [git.pane, DrawGitTools],
+]);
+
+function onPaneBodyDrawn(body, id)
+{
+    const draw = BodyDrawers.get(id);
+    if (draw)
+    {
+        draw(body);
+        return;
+    }
+    DrawToolPane(body, id);
+}
+
+function onNodeDrawn(node, id, head)
+{
+    const custom = head?.querySelector(selectors.custom);
+    const draw = ToolDrawers.get(id);
+    if (custom && draw)
+    {
+        draw(custom);
+    }
+}
+
+function openErrors()
+{
+    ShowErrorsTab();
+    RevealPane(terminal.pane);
+}
+
+function openGit()
+{
+    RevealPane(git.pane);
+}
+
+/** Installs the hosted panes on the dock's hooks. Safe to call once; later calls do nothing. */
+export function InstallHosted()
+{
+    if (installed)
+    {
+        return;
+    }
+    installed = true;
+    MoveDialogsToBody();
+    InstallToastLog();
+    InstallTerminalListeners();
+    OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
+    OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn);
+    OnPanelsHook(PanelsHooks.panelsDrawn, ReleaseDetached);
+    SetStatusActions({
+        openErrors,
+        openGit,
+    });
+}
