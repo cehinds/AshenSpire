@@ -54,6 +54,11 @@ import {
 } from './studioEnv.js';
 import { InitDockWorkspace } from './dock/dockWorkspace.js';
 import {
+    InitWorkspace,
+    IsWorkspaceOn,
+    MarkWorkspaceReady,
+} from './workspace/workspaceBoot.js';
+import {
     ReadWorkingContext,
     ResolveWorkingContext,
     SelectionOptions,
@@ -230,6 +235,17 @@ async function loadSavedWork()
     await InitProjects();
 }
 
+// The workspace page, or the dock workspace when on, must exist before the tool UIs mount.
+function initPanes()
+{
+    if (IsWorkspaceOn())
+    {
+        InitWorkspace();
+        return;
+    }
+    InitDockWorkspace({ narrowQuery: NARROW_LAYOUT_QUERY });
+}
+
 async function boot()
 {
     if (showLoading())
@@ -244,12 +260,12 @@ async function boot()
     PopulateRebalanceStatusOptions();
     BuildStudioMenubar();
     WireBootModules();
-    // The dock workspace (when on) must exist before the tool UIs mount into its panes.
-    InitDockWorkspace({ narrowQuery: NARROW_LAYOUT_QUERY });
+    initPanes();
     InitToolUis();
     applyWebMode();
     InitTemplatesUi();
     await loadSavedWork();
+    MarkWorkspaceReady();
 }
 
 function showBootFailure(error)
