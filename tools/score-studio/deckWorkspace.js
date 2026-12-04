@@ -666,9 +666,10 @@ class DeckWorkspace
 
     /**
      * Edits one deck through change(decks, deckId). A built-in list is copied first, so the
-     * edit lands in an editable custom deck, which then opens. Returns the edited deck id.
+     * edit lands in an editable custom deck, which then opens unless open is false. Returns the
+     * edited deck id.
      */
-    mutateDeck(deckId, change)
+    mutateDeck(deckId, change, { open = true } = {})
     {
         const known = this.#copies.get(deckId);
         const redirected = Boolean(known) && Boolean(resolveStudioDeck(this.#state, known));
@@ -688,7 +689,7 @@ class DeckWorkspace
             this.#copies.set(deckId, target.deckId);
             this.#announceCopy(deckId, target.deckId);
         }
-        if (target.copied || redirected)
+        if ((target.copied || redirected) && open)
         {
             this.open(target.deckId);
         }

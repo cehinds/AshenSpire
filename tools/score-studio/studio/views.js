@@ -13,6 +13,8 @@ import { RenderWeights } from './weightsPanel.js';
 import { PopulateRebalanceStatusOptions } from './rebalancePreview.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 import { RefreshGalleryToolbars } from './galleryToolbar.js';
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
+import { SetCurrentView } from './workspace/inspector/inspectorState.js';
 
 const EDITOR_PANEL = 'editor';
 const SYNC_RENDER = Object.freeze({ sync: true });
@@ -20,6 +22,12 @@ const SYNC_RENDER = Object.freeze({ sync: true });
 /** Shows a customization pane view beside the active gallery, opening the pane when undocked. */
 export function SetCustomizationView(view)
 {
+    if (IsWorkspaceOn())
+    {
+        // The workspace shows the view in the Inspector; the old pane is hidden.
+        SetCurrentView(view);
+        return;
+    }
     const galleryTab = FillConfigTemplate(
         DomSelectors.workspaceTab,
         { tab: StudioUi.activeGallery },
