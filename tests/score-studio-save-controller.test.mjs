@@ -1040,3 +1040,66 @@ test('loadouts: while they are not loaded, decks stay unwritten too, so no items
     [decksName, loadoutsName].sort(),
   );
 });
+
+// A draft with no revision is compared only with the files the folder holds; a file
+// with no saved copy (here the decks) has nothing an outside change could have altered.
+test('studio save: the choice asks only when a saved file really changed',
+  async () =>
+  {
+    const savedTemplate = {
+      id: 'template.kit',
+      name: 'Kit',
+    };
+    const savedFiles = {
+      templates: savedDocument(templatesName, {
+        templates: [savedTemplate],
+      }),
+    };
+    const editedDeck = {
+      id: 'deck.qa',
+      name: 'QA',
+      cardIds: [],
+    };
+    const cases = [
+      {
+        label: 'own edits to a file that is not saved yet',
+        draft: {
+          templates: [savedTemplate],
+          customDecks: [editedDeck],
+        },
+        asks: 0,
+      },
+      {
+        label: 'a saved file changed outside this tab',
+        draft: {
+          templates: [],
+          customDecks: [editedDeck],
+        },
+        asks: 1,
+      },
+    ];
+    for (const { label, draft, asks } of cases)
+    {
+      const asked = {
+        count: 0,
+      };
+      const ui = setupSaveUi({
+        savedFiles,
+        choice: StudioSaveChoice.KeepDraft,
+        storage: {
+          draft: null,
+        },
+        asked,
+      });
+      RegisterStudioSaveFile({
+        name: templatesName,
+        path: templatesPath,
+        read: () => ({
+          templates: [savedTemplate],
+        }),
+      });
+      await ui.loadSavedFiles();
+      await ui.reconcileDraft(draft);
+      assert.equal(asked.count, asks, label);
+    }
+  });
