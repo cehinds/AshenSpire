@@ -388,3 +388,80 @@ test('Split sizes always sum to 1 across a run of moves', () =>
     (paneId) => paneId !== 'sandbox',
   ).sort());
 });
+
+const SIZE_PLACES = 3;
+
+function assertWholeLayout(layout)
+{
+  assert.deepEqual(allPanes(layout).sort(), Object.keys(REGISTRY.panes).sort());
+  assertSplitSizesSumToOne(layout);
+  layout.Hide('cards');
+  layout.Show('cards');
+  layout.Move('items', { kind: 'split', node: layout.FindGroup('cards').id, side: 'right' });
+  assert.deepEqual(DockLayout.FromJSON(layout.ToJSON(), REGISTRY).ToJSON(), layout.ToJSON());
+}
+
+test('FromJSON cuts cycles and self-references, then places the lost panes at home', () =>
+{
+  const state = defaultLayout().ToJSON();
+  state.nodes.S9 = { kind: 'split', direction: 'row', children: ['S9', 'T1'] };
+  state.zones.center = 'S9';
+  const layout = DockLayout.FromJSON(state, REGISTRY);
+  assert.equal(layout.ToJSON().zones.center, 'T1');
+  assertWholeLayout(layout);
+  const loop = defaultLayout().ToJSON();
+  loop.nodes.S1 = { kind: 'split', direction: 'row', children: ['S2', 'T1'] };
+  loop.nodes.S2 = { kind: 'split', direction: 'column', children: ['S1', 'T3'] };
+  loop.zones.center = 'S1';
+  loop.zones.right = [];
+  assertWholeLayout(DockLayout.FromJSON(loop, REGISTRY));
+});
+
+test('FromJSON keeps one place for a node listed twice', () =>
+{
+  const state = defaultLayout().ToJSON();
+  state.zones.left = ['T2', 'T3'];
+  state.floats = { T3: { left: 1 }, T2: { left: 2 } };
+  const layout = DockLayout.FromJSON(state, REGISTRY);
+  const json = layout.ToJSON();
+  assert.deepEqual(json.zones.left, ['T2', 'T3']);
+  assert.deepEqual(json.zones.right, []);
+  assert.deepEqual(json.floats, {});
+  assert.equal(layout.ZoneOf('T3'), 'left');
+  assertWholeLayout(layout);
+});
+
+test('FromJSON survives a corrupt save without throwing or hanging', () =>
+{
+  const corrupt = [
+    null,
+    'text',
+    [],
+    { nodes: 'x', zones: 5, floats: [], hidden: 'h', zoneSizes: 7 },
+    { nodes: { T1: { kind: 'tabs' }, T2: { kind: 'bogus' }, T3: 4 }, zones: { center: 'T1' } },
+    { nodes: { T1: { kind: 'tabs', children: 'cards' } }, zones: { center: ['T1'] } },
+    { nodes: { S1: { kind: 'split', children: ['S1'], direction: 'up' } }, zones: { left: 'S1' } },
+    { hidden: { cards: 'gone', ghost: {} } },
+  ];
+  for (const state of corrupt)
+  {
+    assertWholeLayout(DockLayout.FromJSON(state, REGISTRY));
+  }
+});
+
+test('FromJSON keeps the saved sizes of the children it keeps', () =>
+{
+  const state = defaultLayout().ToJSON();
+  state.nodes.S1 = {
+    kind: 'split',
+    direction: 'row',
+    children: ['T1', 'T9', 'T3'],
+    sizes: [0.7, 0.1, 0.2],
+  };
+  state.zones.center = 'S1';
+  state.zones.right = [];
+  const sizes = DockLayout.FromJSON(state, REGISTRY).ToJSON().nodes.S1.sizes;
+  assert.equal(sizes.length, 2);
+  assert.equal(sizes[0].toFixed(SIZE_PLACES), '0.778');
+  assert.equal(sizes[1].toFixed(SIZE_PLACES), '0.222');
+});

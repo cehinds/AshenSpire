@@ -17,6 +17,7 @@ const FLOAT_RECT = workspace.floatRect;
 const NONE = 0;
 const ONE = 1;
 const PAIR = 2;
+const DIRECTIONS = Object.values(workspace.directions);
 const NODE_NUMBER_PATTERN = /(\d+)$/;
 
 function clamp(value, minimum, maximum)
@@ -27,6 +28,18 @@ function clamp(value, minimum, maximum)
 function evenSizes(count)
 {
     return Array.from({ length: count }, () => ONE / count);
+}
+
+function isPlainObject(value)
+{
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function stringList(value)
+{
+    return Array.isArray(value)
+        ? value.filter((item) => typeof item === 'string')
+        : [];
 }
 
 function isUsableSizes(sizes, count)
@@ -94,7 +107,7 @@ class TabGroup extends ContainerNode
 
     static FromJSON(id, json)
     {
-        return new TabGroup(id, json.children, json.active);
+        return new TabGroup(id, stringList(json.children), json.active);
     }
 
     Insert(child, index)
@@ -145,7 +158,10 @@ class Split extends ContainerNode
 
     static FromJSON(id, json)
     {
-        return new Split(id, json.direction, json.children, json.sizes);
+        const direction = DIRECTIONS.includes(json.direction)
+            ? json.direction
+            : workspace.directions.row;
+        return new Split(id, direction, stringList(json.children), json.sizes);
     }
 
     Insert(child, index)
@@ -168,6 +184,19 @@ class Split extends ContainerNode
             this.NormalizeSizes();
         }
         return removed;
+    }
+
+    // Keeps the children the test accepts, with their sizes, and renormalises.
+    RetainChildren(accepts)
+    {
+        const hadSizes = isUsableSizes(this.sizes, this.children.length);
+        const kept = this.children.map((child) => accepts(child));
+        const sizes = hadSizes
+            ? this.sizes.filter((size, index) => kept[index])
+            : null;
+        this.children = this.children.filter((child, index) => kept[index]);
+        this.sizes = sizes ?? evenSizes(this.children.length);
+        this.NormalizeSizes();
     }
 
     NormalizeSizes()
@@ -200,14 +229,13 @@ const NODE_CLASSES = Object.freeze(
     },
 );
 
+// A node of an unknown kind comes back null so one bad node never spoils a saved layout.
 function deserializeNode(id, json)
 {
-    const NodeClass = NODE_CLASSES[json?.kind];
-    if (!NodeClass)
-    {
-        throw new Error(`Dock layout: node "${id}" has an unknown kind "${json?.kind}"`);
-    }
-    return NodeClass.FromJSON(id, json);
+    const NodeClass = isPlainObject(json)
+        ? NODE_CLASSES[json.kind]
+        : null;
+    return NodeClass?.FromJSON(id, json) ?? null;
 }
 
 function assertSideZone(zone)
@@ -251,10 +279,11 @@ export class DockLayout
     static FromJSON(json, registry)
     {
         const layout = new DockLayout(registry);
-        const state = structuredClone(json);
+        const state = structuredClone(isPlainObject(json) ? json : {});
         layout.#loadNodes(state);
         layout.#loadZones(state);
         layout.#loadSettings(state);
+        layout.#claimTree();
         layout.#pruneUnknownPanes();
         layout.Normalize();
         layout.#seedCounter();
@@ -892,20 +921,35 @@ export class DockLayout
 
     #loadNodes(state)
     {
-        for (const [id, nodeJson] of Object.entries(state.nodes ?? {}))
+        const nodesJson = isPlainObject(state.nodes)
+            ? state.nodes
+            : {};
+        for (const [id, nodeJson] of Object.entries(nodesJson))
         {
-            this.nodes[id] = deserializeNode(id, nodeJson);
+            const node = deserializeNode(id, nodeJson);
+            if (node)
+            {
+                this.nodes[id] = node;
+            }
         }
     }
 
     #loadZones(state)
     {
+        const zonesJson = isPlainObject(state.zones)
+            ? state.zones
+            : {};
         for (const zone of SIDE_ZONES)
         {
-            this.zones[zone] = [...(state.zones?.[zone] ?? [])];
+            this.zones[zone] = stringList(zonesJson[zone]);
         }
-        this.zones[ZONES.center] = state.zones?.[ZONES.center] ?? null;
-        this.floats = { ...state.floats };
+        const center = zonesJson[ZONES.center];
+        this.zones[ZONES.center] = typeof center === 'string'
+            ? center
+            : null;
+        this.floats = isPlainObject(state.floats)
+            ? { ...state.floats }
+            : {};
     }
 
     #loadSettings(state)
@@ -918,12 +962,47 @@ export class DockLayout
             this.zoneSizes[zone] = clamp(size, limits.min, limits.max);
             this.autoHide[zone] = Boolean(state.autoHide?.[zone]);
         }
-        for (const [paneId, remembered] of Object.entries(state.hidden ?? {}))
+        const hiddenJson = isPlainObject(state.hidden)
+            ? state.hidden
+            : {};
+        for (const [paneId, remembered] of Object.entries(hiddenJson))
         {
-            if (this.#isKnownPane(paneId))
+            if (this.#isKnownPane(paneId) && isPlainObject(remembered))
             {
                 this.hidden[paneId] = { ...remembered };
             }
+        }
+    }
+
+    // Gives every node exactly one place: later claims, cycles and self-references are cut.
+    #claimTree()
+    {
+        const claimed = new Set();
+        const claim = (id) =>
+        {
+            if (!this.nodes[id] || claimed.has(id))
+            {
+                return false;
+            }
+            claimed.add(id);
+            this.nodes[id].RetainChildren?.(claim);
+            return true;
+        };
+        for (const zone of SIDE_ZONES)
+        {
+            this.zones[zone] = this.zones[zone].filter(claim);
+        }
+        if (!claim(this.zones[ZONES.center]))
+        {
+            this.zones[ZONES.center] = null;
+        }
+        for (const id of Object.keys(this.floats).filter((key) => !claim(key)))
+        {
+            delete this.floats[id];
+        }
+        for (const id of Object.keys(this.nodes).filter((key) => !claimed.has(key)))
+        {
+            delete this.nodes[id];
         }
     }
 
@@ -933,9 +1012,10 @@ export class DockLayout
         const seen = new Set(Object.keys(this.hidden));
         for (const node of Object.values(this.nodes))
         {
-            node.children = node instanceof TabGroup
-                ? node.children.filter((id) => this.#claimPane(id, seen))
-                : node.children.filter((id) => Object.hasOwn(this.nodes, id));
+            if (node instanceof TabGroup)
+            {
+                node.children = node.children.filter((id) => this.#claimPane(id, seen));
+            }
         }
     }
 
