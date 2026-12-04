@@ -58,7 +58,7 @@
     {
       "id": "devBuild",
       "action": "openUrl",
-      "url": "https://cehinds.github.io/AshenSpire/branches/dev/latest/",
+      "url": "https://cehinds.github.io/AshenSpire/dev/latest/",
       "usesLocalServer": false
     },
     {
