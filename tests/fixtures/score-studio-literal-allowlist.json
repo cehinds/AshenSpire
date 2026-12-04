@@ -885,6 +885,9 @@
     "tools/score-studio/studio/workspace/gallery/galleryRedraw.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/gallery/galleryShownMemory.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/gallery/galleryStudioSource.js": {
       "max": 0
     },
@@ -1031,6 +1034,9 @@
     },
     "tools/score-studio/studio/workspace/inspector/fieldWeightChip.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/workspace/inspector/inspectedKindMemory.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/inspectorInstall.js": {
       "max": 0

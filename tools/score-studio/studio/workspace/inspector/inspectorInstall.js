@@ -25,6 +25,7 @@ import { RedrawInspector } from './inspectorRedraw.js';
 import { FillTagsSection } from './tagsSection.js';
 import { DrawStudioSections } from './studioSections.js';
 import { FillTextSection } from './textSection.js';
+import { InspectedKindOfLastVisit } from './inspectedKindMemory.js';
 import { FillItemSection } from './itemSections.js';
 import { InspectedItemSectionTitle } from './itemTitles.js';
 import { SetTitleOverride } from '../panels/panelsContext.js';
@@ -168,6 +169,15 @@ function onCardEdited(options)
 function onItemEdited(options)
 {
     follow(GalleryKind.Items, InspectedItem()?.key, options);
+}
+
+/** After boot selected a card, shows the equipment again when that is what was open. */
+export function RestoreInspectedKind()
+{
+    if (InspectedKindOfLastVisit() === GalleryKind.Items)
+    {
+        onItemEdited();
+    }
 }
 
 /** Installs the inspector on the panels' hooks; returns the function that removes it. */
