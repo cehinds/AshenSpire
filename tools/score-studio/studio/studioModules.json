@@ -224,6 +224,12 @@
       "$note": "Builds the dock's layout manager with Studio's dialogs and toast, and its Layouts list."
     },
     {
+      "id": "featureStorage",
+      "path": "./features/featureStorage.js",
+      "enabled": true,
+      "$note": "Keeps the features switched off in Settings between sessions and starts the registry at boot."
+    },
+    {
       "id": "dockLayout",
       "path": "./dock/dockLayout.js",
       "enabled": true,

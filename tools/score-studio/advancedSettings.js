@@ -20,6 +20,11 @@ import {
     FailureMessage,
 } from './desktopDialogs.js';
 import { StudioText } from './studioText.js';
+import {
+    DisabledFeatureIds,
+    KnownFeatures,
+    SetFeatureEnabled,
+} from './studio/features/featureRegistry.js';
 
 const CssClass = Object.freeze(
     {
@@ -93,6 +98,24 @@ function textRow(row)
         { disabled: !control },
     );
     return createRow(row, [input, button]);
+}
+
+// One box for each feature: ticked while it is on. Switching one takes effect at once.
+function featureRows(row)
+{
+    const off = DisabledFeatureIds();
+    return KnownFeatures().map((feature) =>
+    {
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.id = `${FIELD_ID_PREFIX}feature-${feature.id}`;
+        box.checked = feature.enabled !== false && !off.includes(feature.id);
+        box.addEventListener(EVENT_CHANGE, () => SetFeatureEnabled(feature.id, box.checked));
+        return createRow({
+            ...row,
+            labelKey: feature.titleKey ?? feature.viewTitleKey,
+        }, [box]);
+    });
 }
 
 /**
@@ -219,11 +242,16 @@ export function CreateAdvancedSettings({ adapter, toast })
         [RowType.readout]: readoutRow,
         [RowType.action]: actionRow,
     };
+    const ROW_LIST_BUILDERS = {
+        [RowType.features]: featureRows,
+    };
 
     function render()
     {
         const hasDesktopInfo = Boolean(adapter && info);
-        const rows = VisibleRows(hasDesktopInfo).map((row) => ROW_BUILDERS[row.type](row));
+        const rows = VisibleRows(hasDesktopInfo).flatMap((row) => ROW_LIST_BUILDERS[row.type]
+            ? ROW_LIST_BUILDERS[row.type](row)
+            : [ROW_BUILDERS[row.type](row)]);
         body.replaceChildren(...rows);
     }
 

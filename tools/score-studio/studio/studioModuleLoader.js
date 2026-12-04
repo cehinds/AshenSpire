@@ -6,6 +6,7 @@ const WIRE_EXPORT = 'Wire';
 const BOOT_WIRED_FIELD = 'wiredByBoot';
 
 const loadedModules = new Map();
+const moduleFlags = [];
 const manifestOrder = [];
 const bootWiredIds = [];
 let lastWiredIndex = -1;
@@ -26,12 +27,24 @@ async function loadEntry(entry)
     loadedModules.set(entry.id, studioModule);
 }
 
+/** { id, enabled } for each module in the manifest, for the feature registry. */
+export function StudioModuleFlags()
+{
+    return [...moduleFlags];
+}
+
 /** Imports every enabled module in the manifest; boot awaits it before wiring any listener. */
 export async function LoadStudioModules()
 {
     const manifest = await fetchManifest();
     const entries = manifest.modules || [];
     manifestOrder.push(...entries.map(entry => entry.id));
+    moduleFlags.push(...entries.map(entry => (
+        {
+            id: entry.id,
+            enabled: entry.enabled !== false,
+        }
+    )));
     bootWiredIds.push(...entries.filter(entry => entry[BOOT_WIRED_FIELD]).map(entry => entry.id));
     const enabledEntries = entries.filter(entry => entry.enabled !== false);
     await Promise.all(enabledEntries.map(loadEntry));

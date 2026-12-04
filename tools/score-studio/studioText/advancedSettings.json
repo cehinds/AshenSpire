@@ -68,6 +68,11 @@
       "label": "My edits",
       "button": "Copy to repo…",
       "hint": "Copy every changed workspace file into the linked checkout; files changed there since are skipped."
+    },
+    "features": {
+      "$note": "The row's label and hover hint.",
+      "label": "Features",
+      "hint": "Switch a Studio feature off to take it out of the dock, the Properties views and the menus."
     }
   }
 }

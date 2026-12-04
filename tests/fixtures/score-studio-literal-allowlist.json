@@ -375,6 +375,9 @@
     "tools/score-studio/studio/features/featureRegistry.js": {
       "max": 0
     },
+    "tools/score-studio/studio/features/featureStorage.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/features/featureViews.js": {
       "max": 0
     },

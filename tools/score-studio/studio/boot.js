@@ -13,8 +13,10 @@ import {
 } from './studioCore.js';
 import {
     LoadStudioModules,
+    StudioModuleFlags,
     WireBootModules,
 } from './studioModuleLoader.js';
+import { InitStoredFeatures } from './features/featureStorage.js';
 import {
     LOADING_SHOT_MODE,
     SetCardsLoading,
@@ -233,6 +235,7 @@ async function boot()
         return;
     }
     await LoadStudioModules();
+    InitStoredFeatures(StudioModuleFlags());
     loadContent();
     InitSaveUi();
     InitSandboxEnemies();

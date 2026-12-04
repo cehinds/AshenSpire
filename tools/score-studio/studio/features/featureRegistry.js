@@ -9,6 +9,7 @@ const state = {
     modules: [],
     disabled: [],
     listeners: [],
+    persist: null,
 };
 
 function reset(modules, disabled)
@@ -88,7 +89,14 @@ export function SetFeatureEnabled(id, isOn)
     state.disabled = isOn
         ? rest
         : [...rest, id];
+    state.persist?.([...state.disabled]);
     notify();
+}
+
+/** Gives the function that keeps the ids switched off; null stops keeping them. */
+export function SetFeaturePersistence(write)
+{
+    state.persist = write;
 }
 
 /** Calls the listener after every change; returns the function that stops it. */
