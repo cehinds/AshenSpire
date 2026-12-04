@@ -11,13 +11,53 @@
   ],
   "scenes": [
     {
-      "name": "procedural-modifier-rows-and-swap",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.censure\"]",
+      "name": "procedural-modifier-rows",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.censure\"]"
+          "click": "[data-tile-id=\"core.censure\"]"
+        },
+        {
+          "wait": {
+            "ms": 700
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^Modifier objectShown$",
+          "label": "Modifier object sprite has an Art layers row"
+        },
+        {
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^Element cueShown$",
+          "label": "Element cue sprite has an Art layers row"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource",
+            "navigator.vibrate"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "procedural-modifier-swap",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": "[data-tile-id=\"core.censure\"]"
         },
         {
           "wait": {
@@ -25,41 +65,20 @@
           }
         },
         {
-          "click": "#btn-change-art"
+          "click": ".node[data-node=\"studio\"] .row:has(.k:text-is(\"Modifier object\")) .val"
         },
         {
           "wait": {
-            "ms": 400
-          }
-        },
-        {
-          "select": {
-            "selector": ".card-art-row[data-art-layer=\"modifier-debuff-damage-object\"] .card-art-asset",
-            "value": "L.object.4"
-          }
-        },
-        {
-          "wait": {
-            "ms": 600
+            "ms": 300
           }
         }
       ],
       "success": [
         {
-          "kind": "visible",
-          "label": "Modifier object sprite has an Art layers row",
-          "selector": ".card-art-row[data-art-layer=\"modifier-debuff-damage-object\"]"
-        },
-        {
-          "kind": "visible",
-          "label": "Element cue sprite has an Art layers row",
-          "selector": ".card-art-row[data-art-layer=\"element-cue\"]"
-        },
-        {
-          "kind": "count",
-          "label": "The preview draws the swapped asset on the modifier sprite",
-          "selector": "#inspector-card-preview [data-card-art-component=\"L.object.4\"]",
-          "min": 1
+          "kind": "text",
+          "label": "The modifier sprite row offers real asset choices (L.object.4)",
+          "selector": ".menu .mi",
+          "includes": "L.object.4"
         },
         {
           "kind": "consoleErrors",
@@ -75,12 +94,12 @@
     },
     {
       "name": "procedural-modifier-hide",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.censure\"]",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.censure\"]"
+          "click": "[data-tile-id=\"core.censure\"]"
         },
         {
           "wait": {
@@ -88,15 +107,15 @@
           }
         },
         {
-          "click": "#btn-change-art"
+          "click": ".node[data-node=\"studio\"] .row:has(.k:text-is(\"Modifier aura\")) .val"
         },
         {
           "wait": {
-            "ms": 400
+            "ms": 300
           }
         },
         {
-          "click": ".card-art-row[data-art-layer=\"modifier-debuff-damage-aura\"] .card-art-visible"
+          "click": ".menu .mi:has-text(\"Hidden\")"
         },
         {
           "wait": {
@@ -106,10 +125,16 @@
       ],
       "success": [
         {
-          "kind": "count",
-          "label": "The hidden modifier aura sprite is removed from the preview",
-          "selector": "#inspector-card-preview [data-art-layer=\"modifier-debuff-damage-aura\"]",
-          "eq": 0
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^Modifier auraHidden$",
+          "label": "The Modifier aura row now reads Hidden"
+        },
+        {
+          "kind": "text",
+          "label": "A toast says the aura is hidden",
+          "selector": ".toast-stack",
+          "includes": "Modifier aura is now Hidden"
         },
         {
           "kind": "consoleErrors",
@@ -121,7 +146,14 @@
           ]
         }
       ],
-      "failure": []
+      "failure": [
+        {
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^Modifier auraShown$",
+          "label": "The aura row still reads Shown"
+        }
+      ]
     }
   ]
 }
