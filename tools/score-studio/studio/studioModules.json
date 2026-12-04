@@ -26,6 +26,12 @@
       "$note": "CreateLazyRenderer(observerFactory): draws a node's content once when it scrolls into view, through one shared observer. No listeners of its own."
     },
     {
+      "id": "kitCoalescedRender",
+      "path": "./kit/coalescedRender.js",
+      "enabled": true,
+      "$note": "CreateCoalescedRender(draw): many Request calls draw once, Run draws now, and a request during a draw is ignored. No listeners."
+    },
+    {
       "id": "kitContextMenu",
       "path": "./kit/contextMenu.js",
       "enabled": true,
@@ -635,7 +641,8 @@
       "id": "gallerySections",
       "path": "./gallerySections.js",
       "enabled": true,
-      "$note": "The grouped gallery: Loadouts, Decks, Cards and Equipment sections with New tiles. No Wire(); the toolbar draws it."
+      "wiredByBoot": true,
+      "$note": "The grouped gallery: Loadouts, Decks, Cards and Equipment sections with New tiles. Wire() makes it follow every gallery redraw."
     },
     {
       "id": "galleryTile",

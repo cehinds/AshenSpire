@@ -564,6 +564,9 @@
     "tools/score-studio/studio/itemsGallery.js": {
       "max": 45
     },
+    "tools/score-studio/studio/kit/coalescedRender.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/contextMenu.js": {
       "max": 8
     },
