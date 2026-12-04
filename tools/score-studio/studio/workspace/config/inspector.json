@@ -410,6 +410,11 @@
       "rarity": "rarity",
       "rounding": "rounding"
     },
+    "overrideChanged": {
+      "$note": "The studio words (under workspaceInspector.studio) of an Override row's toast: the switch has its own, every other row uses default.",
+      "enabled": "override.switchChanged",
+      "default": "override.changed"
+    },
     "scoreParts": {
       "$note": "How Score parts names a part key: a key that starts with a prefix reads as the prefix's words (studio words scoreParts.prefixes.<key> and scoreParts.prefixTips.<key>) with the rest of the key as {name}.",
       "prefixes": [

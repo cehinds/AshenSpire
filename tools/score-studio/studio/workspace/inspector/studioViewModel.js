@@ -335,7 +335,7 @@ function overrideRow(key, values)
         ...values,
         action: 'override',
         args: [key],
-        changed: 'override.changed',
+        changed: studioSections.overrideChanged[key] ?? studioSections.overrideChanged.default,
     };
 }
 

@@ -1093,7 +1093,7 @@
       "max": 6
     },
     "tools/score-studio/studio/workspace/inspector/studioViewModel.js": {
-      "max": 65
+      "max": 64
     },
     "tools/score-studio/studio/workspace/inspector/tagPicker.js": {
       "max": 7

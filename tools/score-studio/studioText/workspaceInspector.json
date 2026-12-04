@@ -350,7 +350,8 @@
       "off": "Off",
       "auto": "Scored",
       "typeNumber": "Type a number…",
-      "changed": "Override {name}: {value}."
+      "changed": "Override {name}: {value}.",
+      "switchChanged": "Override: {value}."
     },
     "scoreParts": {
       "$note": "Score parts: where the CP comes from.",

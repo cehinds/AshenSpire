@@ -156,6 +156,8 @@ test('the override shows rank and CP only while it is on', () =>
   assert.equal(rows[1].text, 'Rank 2');
   assert.equal(rows[2].text, words.studio.override.auto);
   assert.equal(rows[1].choices.length, 5);
+  assert.equal(rows[0].changed, 'override.switchChanged');
+  assert.equal(rows[1].changed, 'override.changed');
 });
 
 test('score parts: CP, rank, then each non-zero part, the biggest first', () =>
