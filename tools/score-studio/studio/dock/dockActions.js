@@ -89,6 +89,21 @@ export class DockActions
         return paneId;
     }
 
+    /** Tears off a section element dropped outside its pane, as a window under the pointer. */
+    TearOffSectionAt(sectionElement, point)
+    {
+        const info = this.host.Sections().HostOf(sectionElement);
+        if (!info)
+        {
+            return null;
+        }
+        const area = this.host.Renderer().Geometry().workspace;
+        return this.TearOffSection(info.host, info.section, {
+            kind: TARGET_KINDS.float,
+            rect: FloatRectAt(point, area),
+        });
+    }
+
     PutBackSection(paneId)
     {
         const isPutBack = this.host.Sections().PutBack(paneId);

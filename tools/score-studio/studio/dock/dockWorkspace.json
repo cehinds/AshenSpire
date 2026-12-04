@@ -560,7 +560,6 @@
     "titleSelector": "h3",
     "homeAttribute": "data-section-home",
     "homeTag": "span",
-    "tearOffEvent": "studio-section-tearoff",
     "sectionKeySelector": "details[data-section=\"{key}\"]",
     "keyToken": "{key}"
   }

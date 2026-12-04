@@ -193,3 +193,75 @@ test('Window panes list leaves torn-off sections out', () =>
     assert.ok(items.every((item) => !item.getAttribute('data-dock-pane').startsWith('section:')));
   });
 });
+
+test('a section dropped outside its pane becomes a window where it was dropped', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage());
+    started.renderer.Root.box = {
+      left: 100,
+      top: 50,
+      width: 1000,
+      height: 700,
+    };
+    const element = section(dom, 'features');
+    dom.document.dispatchEvent(new dom.Event('studio-section-tearoff', {
+      detail: {
+        section: element,
+        x: 600,
+        y: 300,
+      },
+    }));
+    const paneId = 'section:properties:features';
+    assert.equal(element.parentNode, started.panes.get(paneId).Body);
+    const rect = started.layout.floats[started.layout.FindGroup(paneId).id];
+    assert.ok(rect.left > 0 && rect.left < 600 - 100, `window left ${rect.left} is under the drop`);
+    assert.equal(rect.top, 300 - 50 - 12);
+  });
+});
+
+test('a section already torn off, or an unknown element, dropped outside does nothing', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage());
+    started.actions.TearOffSection('properties', 'features');
+    const element = section(dom, 'features');
+    const outside = (target) =>
+    {
+      dom.document.dispatchEvent(new dom.Event('studio-section-tearoff', {
+        detail: {
+          section: target,
+          x: 10,
+          y: 10,
+        },
+      }));
+    };
+    outside(element);
+    outside(dom.document.createElement('details'));
+    assert.deepEqual(Object.keys(started.layout.sectionPanes), ['section:properties:features']);
+  });
+});
+
+test('after a teardown the tear-off listener is gone', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const media = fakeMedia();
+    const started = startWorkspace(memoryStorage(), media);
+    media.setNarrow(true);
+    dom.document.dispatchEvent(new dom.Event('studio-section-tearoff', {
+      detail: {
+        section: section(dom, 'basics'),
+        x: 10,
+        y: 10,
+      },
+    }));
+    assert.deepEqual(started.layout.sectionPanes, {});
+    assert.deepEqual(inspectorKeys(dom), ['basics', 'features', 'upgrade']);
+  });
+});

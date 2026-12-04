@@ -2,6 +2,7 @@
 // element moves into the new pane and a placeholder keeps its old place in the host; the layout
 // remembers the pane (host and section key), so a reload tears it off again.
 import workspace from './dockWorkspace.json' with { type: 'json' };
+import orderConfig from '../sectionOrder.json' with { type: 'json' };
 import { ResolvePane } from './dockConfig.js';
 import { SectionPaneId } from './dockSectionPanes.js';
 import { CreatePane } from './studioPane.js';
@@ -142,4 +143,16 @@ export class SectionTearer
         });
         this.host.panes.set(paneId, pane);
     }
+}
+
+/** A section dropped outside its pane (sectionDrag.js) gets a window of its own there. */
+export function BindSectionTearOff(actions)
+{
+    const onTearOff = (event) =>
+    {
+        const { section, x, y } = event.detail;
+        actions.TearOffSectionAt(section, { x, y });
+    };
+    document.addEventListener(orderConfig.tearOffEvent, onTearOff);
+    return () => document.removeEventListener(orderConfig.tearOffEvent, onTearOff);
 }

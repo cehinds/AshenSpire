@@ -450,11 +450,23 @@
       "$note": "Collapsible sections from sections.json: each remembers whether it is open (RememberSection), and Collapse or Expand sections folds or opens them all. Wire() remembers every section on the page and adds those two buttons."
     },
     {
+      "id": "sectionOrderModel",
+      "path": "./sectionOrderModel.js",
+      "enabled": true,
+      "$note": "The order of a container's sections: which it holds, the saved and default order, and placing them. No listeners."
+    },
+    {
+      "id": "sectionDrag",
+      "path": "./sectionDrag.js",
+      "enabled": true,
+      "$note": "Section headers that drag to reorder, the Alt+arrow keys, and a drop outside the container that asks the dock for a pane. Listeners on the headers and containers."
+    },
+    {
       "id": "sectionOrder",
       "path": "./sectionOrder.js",
       "enabled": true,
       "wiredByBoot": true,
-      "$note": "Drag the inspector's Properties sections into any order, from sectionOrder.json. Wire() adds the grips, drop handling and the stored order."
+      "$note": "Keeps the order of the Properties, Art and Sandbox sections, from sectionOrder.json. Wire() adds the draggable headers and restores the stored order."
     },
     {
       "id": "inspectorSheet",

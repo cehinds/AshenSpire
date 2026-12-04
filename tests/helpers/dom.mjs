@@ -38,8 +38,8 @@ export function rewardDom() {
     appendChild(child) { child.remove(); child.parentNode = this; this.children.push(child); return child; }
     append(...children) { children.forEach(child => this.appendChild(child)); }
     replaceChildren(...children) { this.children.forEach(child => { child.parentNode = null; }); this.children = []; this.append(...children); }
-    replaceWith(child) { const parent = this.parentNode; child.parentNode = parent; parent.children.splice(parent.children.indexOf(this), 1, child); this.parentNode = null; }
-    after(child) { const parent = this.parentNode; child.parentNode = parent; parent.children.splice(parent.children.indexOf(this) + 1, 0, child); }
+    replaceWith(child) { if (child !== this) child.remove(); const parent = this.parentNode; child.parentNode = parent; parent.children.splice(parent.children.indexOf(this), 1, child); this.parentNode = null; }
+    after(child) { child.remove(); const parent = this.parentNode; child.parentNode = parent; parent.children.splice(parent.children.indexOf(this) + 1, 0, child); }
     remove() { if (this.parentNode) this.parentNode.children = this.parentNode.children.filter(x => x !== this); this.parentNode = null; }
     matches(selector) {
       if (selector.includes(',')) return selector.split(',').some(s => this.matches(s.trim()));
@@ -132,6 +132,7 @@ export function withKitDom(fn) {
     if (!ref) return this.appendChild(node);
     node.remove(); node.parentNode = this; this.children.splice(this.children.indexOf(ref), 0, node); return node;
   };
+  Object.defineProperty(proto, 'parentElement', { configurable: true, get() { return this.parentNode; } });
   Object.defineProperty(proto, 'childNodes', { configurable: true, get() { return this.children; } });
   Object.defineProperty(proto, 'firstChild', { configurable: true, get() { return this.children[0] || null; } });
   Object.defineProperty(proto, 'nextSibling', { configurable: true, get() { const s = this.parentNode?.children || []; return s[s.indexOf(this) + 1] || null; } });
@@ -187,6 +188,7 @@ export function withKitDom(fn) {
   const drop = (map) => (type, listener) => map.set(type, (map.get(type) || []).filter((l) => l !== listener));
   dom.document.addEventListener = add(docListeners);
   dom.document.removeEventListener = drop(docListeners);
+  dom.document.dispatchEvent = (event) => { for (const listener of docListeners.get(event.type) || []) listener(event); return true; };
   dom.document.getElementById = (id) => dom.document.body.querySelector(`#${id}`);
   // The fixture represents text as element content, without native Text nodes.
   dom.document.createTreeWalker = () => ({ nextNode: () => false, currentNode: null });

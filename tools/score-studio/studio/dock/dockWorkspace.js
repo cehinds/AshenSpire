@@ -9,7 +9,10 @@ import { DockLayout } from './dockLayout.js';
 import { DockLayoutBook } from './dockLayoutBook.js';
 import { DockLayoutManager } from './dockLayoutManager.js';
 import { CreateLayoutsList } from './dockLayoutMenu.js';
-import { SectionTearer } from './dockSections.js';
+import {
+    BindSectionTearOff,
+    SectionTearer,
+} from './dockSections.js';
 import { FlyoutState } from './dockFlyout.js';
 import {
     CreatePanes,
@@ -216,6 +219,7 @@ class DockWorkspace
             },
         });
         this.sections.Restore();
+        this.unbinders.push(BindSectionTearOff(this.actions));
     }
 
     // Named layouts: applying one adopts it in place, then redraws and opens the centre tab.
