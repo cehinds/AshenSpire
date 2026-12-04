@@ -5,7 +5,9 @@
   "ids": {
     "list": "pane-list",
     "filterButton": "btn-pane-filter",
-    "filterCount": "pane-filter-count"
+    "filterCount": "pane-filter-count",
+    "deployPlay": "btn-deploy-play",
+    "deployCaret": "btn-deploy-caret"
   },
   "tags": {
     "div": "div",
