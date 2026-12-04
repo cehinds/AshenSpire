@@ -51,13 +51,13 @@
     "count",
     "spacer",
     "history",
-    "search",
-    "type",
-    "class",
     "tools",
+    "search",
     "display",
     "filter",
     "actions",
+    "type",
+    "class",
     "legacy"
   ],
   "history": {
