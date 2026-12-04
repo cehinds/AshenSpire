@@ -388,11 +388,21 @@
     "hostId": "D",
     "nodeId": "studio",
     "order": ["upgrades", "appearances", "art", "override", "scoreParts"],
+    "upgradesId": "upgrades",
     "labelWidth": 96,
     "columns": 1,
     "countMax": 20,
     "costMax": 10,
     "copiesMax": 10,
+    "starter": {
+      "$note": "A starter copies row's studio words (under workspaceInspector.studio): its toast for one copy, and the title, text and button of the modal asked before it writes the starter deck file.",
+      "changedOne": "appearances.changedOne",
+      "confirm": {
+        "title": "appearances.confirm.title",
+        "text": "appearances.confirm.text",
+        "confirm": "appearances.confirm.confirm"
+      }
+    },
     "valueFields": ["amount", "stacks"],
     "costPools": ["sp", "mp"],
     "targetRow": {
@@ -405,7 +415,50 @@
     },
     "poolSeparator": ", ",
     "none": "-",
-    "scoreRowIds": { "cp": "cp", "rank": "rank" },
+    "scoreRowIds": {
+      "cp": "cp",
+      "rank": "rank",
+      "scored": "scored",
+      "rarity": "rarity",
+      "rounding": "rounding"
+    },
+    "upgradeExtras": {
+      "$note": "What the Upgrades section adds to the numbers: the ids of its text, Auto and Preview rows, the prefixes of the + Add choices (effect or status) and the preview face's inline style (the ported CSS has no rule for it).",
+      "ids": {
+        "text": "upgrade:text",
+        "auto": "upgrade:auto",
+        "preview": "upgrade:preview"
+      },
+      "effectPrefix": "effect:",
+      "statusPrefix": "status:",
+      "faceStyle": {
+        "display": "flex",
+        "justifyContent": "center",
+        "padding": "8px 0"
+      }
+    },
+    "disabledPointerEvents": "none",
+    "keyStyle": {
+      "$note": "A section row's label stays on one line and ends in an ellipsis when it is too long; its tip carries the full words.",
+      "whiteSpace": "nowrap",
+      "overflow": "hidden",
+      "textOverflow": "ellipsis"
+    },
+    "overrideChanged": {
+      "$note": "The studio words (under workspaceInspector.studio) of an Override row's toast: the switch has its own, every other row uses default.",
+      "enabled": "override.switchChanged",
+      "default": "override.changed"
+    },
+    "scoreParts": {
+      "$note": "How Score parts names a part key: a key that starts with a prefix reads as the prefix's words (studio words scoreParts.prefixes.<key> and scoreParts.prefixTips.<key>) with the rest of the key as {name}.",
+      "prefixes": [
+        { "prefix": "category:", "key": "category" },
+        { "prefix": "maneuver:", "key": "maneuver" },
+        { "prefix": "range:", "key": "range" },
+        { "prefix": "damage:", "key": "damageType" },
+        { "prefix": "ramp.", "key": "ramp" }
+      ]
+    },
     "classes": {
       "$note": "The mockup row parts the sections use; the ported CSS styles them.",
       "node": "node e-section studio-sections",
@@ -503,6 +556,22 @@
     "$note": "Card text: the id of Studio's own Auto text switch, which Studio's edit functions read.",
     "autoToggleId": "toggle-auto-text",
     "warningClasses": "mt text-warning",
-    "warningColor": "var(--amber)"
+    "warningColor": "var(--amber)",
+    "buttonRole": "button",
+    "modalBox": {
+      "$note": "The words dialog's text box: its selector, row type and rows, and an inline style that wraps long text.",
+      "selector": ".form-modal textarea",
+      "rowType": "textarea",
+      "rows": 6,
+      "style": { "whiteSpace": "pre-wrap" }
+    },
+    "roleAttribute": "role",
+    "pointerCursor": "pointer",
+    "undoKey": "workspaceInspector.section.undo",
+    "focusTabIndex": 0,
+    "activateKeys": [
+      "Enter",
+      " "
+    ]
   }
 }

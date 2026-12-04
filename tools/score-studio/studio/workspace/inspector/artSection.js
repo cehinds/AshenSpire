@@ -9,6 +9,7 @@ import { ArtResetRow, ArtRows } from './studioViewModel.js';
 
 const { studioSections } = inspector;
 const ART_TEXT = 'workspaceInspector.studio.art';
+const ORDER_CHANGED = 'orderChanged';
 const LAYOUT = {
     columns: studioSections.columns,
     labelWidth: studioSections.labelWidth,
@@ -43,7 +44,13 @@ function handlersFor(card)
                 value: labelOfChoice(row.asset.choices, value),
             }));
         },
-        step: (row, step) => StudioEdits.artStep(card.id, row.layerId, step),
+        step: (row, step) =>
+        {
+            if (StudioEdits.artStep(card.id, row.layerId, step))
+            {
+                ToastWithUndo(artWords(ORDER_CHANGED));
+            }
+        },
         reset: () =>
         {
             StudioEdits.artReset(card.id);
@@ -69,6 +76,6 @@ export function BindArtReorder(container, card)
     MakeArtLayersReorderable(container, (topFirstIds) =>
     {
         StudioEdits.artOrder(card.id, topFirstIds);
-        ToastWithUndo(artWords('orderChanged'));
+        ToastWithUndo(artWords(ORDER_CHANGED));
     });
 }

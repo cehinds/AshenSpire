@@ -1014,6 +1014,9 @@
     "tools/score-studio/studio/workspace/inspector/dViews.js": {
       "max": 9
     },
+    "tools/score-studio/studio/workspace/inspector/disabledFeedback.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/effectRow.js": {
       "max": 36
     },
@@ -1056,6 +1059,12 @@
     "tools/score-studio/studio/workspace/inspector/itemViewModel.js": {
       "max": 54
     },
+    "tools/score-studio/studio/workspace/inspector/readableName.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/inspector/scorePartsRows.js": {
+      "max": 18
+    },
     "tools/score-studio/studio/workspace/inspector/sectionChrome.js": {
       "max": 26
     },
@@ -1080,6 +1089,9 @@
     "tools/score-studio/studio/workspace/inspector/sectionTools.js": {
       "max": 18
     },
+    "tools/score-studio/studio/workspace/inspector/studioApply.js": {
+      "max": 4
+    },
     "tools/score-studio/studio/workspace/inspector/studioEdits.js": {
       "max": 2
     },
@@ -1087,7 +1099,7 @@
       "max": 6
     },
     "tools/score-studio/studio/workspace/inspector/studioViewModel.js": {
-      "max": 70
+      "max": 64
     },
     "tools/score-studio/studio/workspace/inspector/tagPicker.js": {
       "max": 9
@@ -1098,11 +1110,23 @@
     "tools/score-studio/studio/workspace/inspector/tagsViewModel.js": {
       "max": 5
     },
+    "tools/score-studio/studio/workspace/inspector/textModal.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/inspector/textSection.js": {
-      "max": 20
+      "max": 18
     },
     "tools/score-studio/studio/workspace/inspector/toolButton.js": {
       "max": 2
+    },
+    "tools/score-studio/studio/workspace/inspector/upgradeExtraEdits.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/upgradeExtras.js": {
+      "max": 30
+    },
+    "tools/score-studio/studio/workspace/inspector/upgradeMutation.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/warningChip.js": {
       "max": 0

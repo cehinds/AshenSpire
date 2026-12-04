@@ -4,12 +4,18 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
-import { WorkspaceToast } from '../kit/toast.js';
 import { BindSections } from '../panels/panelsSections.js';
 import { ArtContent, BindArtReorder } from './artSection.js';
 import { ChoiceRowNode } from './choiceRows.js';
-import { MutedLine, ToastWithUndo } from './inspectorUi.js';
-import { StudioEdits } from './studioEdits.js';
+import { MutedLine } from './inspectorUi.js';
+import { ApplyStudioChoice } from './studioApply.js';
+import {
+    EditUpgradeText,
+    UpgradeAddLink,
+    UpgradeExtraRows,
+    UpgradeFaceNode,
+    UpgradeRemoveButton,
+} from './upgradeExtras.js';
 import {
     AppearanceRows,
     OverrideRows,
@@ -20,8 +26,9 @@ import {
 const { classes, tags, attributes, studioSections } = inspector;
 const STUDIO_TEXT = 'workspaceInspector.studio';
 const ART_SECTION = 'art';
+const UPGRADES_SECTION = studioSections.upgradesId;
 const RowBuilders = Object.freeze({
-    upgrades: UpgradeRows,
+    upgrades: (card) => [...UpgradeRows(card), ...UpgradeExtraRows(card)],
     appearances: AppearanceRows,
     override: OverrideRows,
     scoreParts: PartRows,
@@ -30,23 +37,6 @@ const RowBuilders = Object.freeze({
 function studioWords(path, tokens)
 {
     return StudioText(`${STUDIO_TEXT}.${path}`, tokens);
-}
-
-function labelOfChoice(row, value)
-{
-    return row.choices.find((choice) => choice.value === value)?.label ?? String(value);
-}
-
-function applyChoice(card, row, value)
-{
-    StudioEdits[row.action](card.id, ...row.args, value);
-    const words = studioWords(row.changed, { name: row.label, value: labelOfChoice(row, value) });
-    if (row.undoable === false)
-    {
-        WorkspaceToast(words, null);
-        return;
-    }
-    ToastWithUndo(words);
 }
 
 function rowNode(card, row)
@@ -58,16 +48,22 @@ function rowNode(card, row)
             labelWidth: studioSections.labelWidth,
         },
         {
-            apply: (picked, value) => applyChoice(card, picked, value),
+            apply: (picked, value) => ApplyStudioChoice(card, picked, value),
             placeholder: studioWords('upgrade.typeNumber'),
+            activate: () => EditUpgradeText(card),
+            remove: (row) => UpgradeRemoveButton(card, row),
         },
     );
 }
 
-function labelNode(sectionId)
+function labelNode(card, sectionId)
 {
     const label = El(tags.div, classes.sectionLabel);
     label.append(El(tags.span, '', studioWords(`sections.${sectionId}`)));
+    if (sectionId === UPGRADES_SECTION)
+    {
+        label.append(UpgradeAddLink(card));
+    }
     return label;
 }
 
@@ -84,7 +80,16 @@ function sectionNodes(card, sectionId)
     const content = sectionId === ART_SECTION
         ? ArtContent(card)
         : rowContent(card, sectionId);
-    return [labelNode(sectionId), ...content];
+    const face = sectionId === UPGRADES_SECTION
+        ? UpgradeFaceNode(card)
+        : null;
+    return [
+        labelNode(card, sectionId),
+        ...content,
+        ...(face
+            ? [face]
+            : []),
+    ];
 }
 
 /** Adds the Studio-only sections to Properties' body for the card; nothing without a card. */

@@ -153,7 +153,8 @@
     "apply": "Apply",
     "empty": "No text.",
     "autoOn": "Card text is written from the effects.",
-    "autoOff": "Card text is as typed."
+    "autoOff": "Card text is as typed.",
+    "facePrint": "Face prints: {text}"
   },
   "section": {
     "$note": "A section's chrome: undo and apply, the code button, the pencil and the more menu; {name} is the section, {card} the card.",
@@ -316,7 +317,27 @@
       "targetTip": "Who {name} targets once upgraded. Click to change.",
       "targetChanged": "Upgraded {name}: {value}.",
       "typeNumber": "Type a number…",
-      "changed": "Upgraded {name}: {value}."
+      "changed": "Upgraded {name}: {value}.",
+      "add": "+ Add",
+      "addTip": "Add an effect or status to the upgraded card.",
+      "searchAdd": "Search effects…",
+      "added": "Upgraded card now has {name}.",
+      "removeTip": "Remove {name} from the upgraded card",
+      "removed": "Upgraded card no longer has {name}.",
+      "textLabel": "Text",
+      "textTip": "The words the upgraded card prints. Click to edit.",
+      "textEmpty": "No text.",
+      "textEditTitle": "Upgraded card text",
+      "textApply": "Apply",
+      "textChanged": "Upgraded text is as typed.",
+      "autoLabel": "Text mode",
+      "autoTip": "Auto writes the upgraded text from the upgraded effects; Custom keeps it as typed.",
+      "auto": "Auto",
+      "custom": "Custom",
+      "previewLabel": "Preview",
+      "previewTip": "Show the card face as it is once upgraded.",
+      "on": "On",
+      "off": "Off"
     },
     "appearances": {
       "$note": "Appearances: where the card is used.",
@@ -329,7 +350,14 @@
       "none": "None",
       "copies": "{count}",
       "changed": "{name}: {value} copies.",
-      "poolEntry": "{pool} {key}",
+      "changedOne": "{name}: 1 copy.",
+      "confirm": {
+        "$note": "Asked before a starter copies change writes the starter deck file; {deck} is the starter deck, {file} the file.",
+        "title": "Change the {deck} starter deck?",
+        "text": "This writes {file} in the repo at once. The toast's Undo writes the old number back.",
+        "confirm": "Save to file"
+      },
+      "poolEntry": "{pool} pool ({key})",
       "deckCopies": "{name} ×{count}"
     },
     "art": {
@@ -364,7 +392,8 @@
       "off": "Off",
       "auto": "Scored",
       "typeNumber": "Type a number…",
-      "changed": "Override {name}: {value}."
+      "changed": "Override {name}: {value}.",
+      "switchChanged": "Override: {value}."
     },
     "scoreParts": {
       "$note": "Score parts: where the CP comes from.",
@@ -373,7 +402,36 @@
       "rank": "Rank",
       "rankTip": "The rank this CP gives.",
       "none": "No parts score.",
-      "partTip": "{about}"
+      "partTip": "{about}",
+      "cpOverridden": "{cp} (override)",
+      "scored": "Scored CP",
+      "scoredTip": "The CP the parts below add up to, before the override replaces it.",
+      "rarity": "{rarity} rarity",
+      "rarityTip": "Rarity discount: CP = raw − {discount}.",
+      "rounding": "Rounding",
+      "roundingTip": "The raw score is rounded to a whole number; this is what the rounding moved.",
+      "prefixes": {
+        "$note": "How a part key with a prefix reads; {name} is the rest of the key.",
+        "category": "Category: {name}",
+        "maneuver": "Maneuver: {name}",
+        "range": "Range: {name}",
+        "damageType": "Damage type: {name}",
+        "ramp": "Ramp: {name}"
+      },
+      "prefixTips": {
+        "$note": "The tip of a part key with a prefix, when the feature text has none.",
+        "category": "Points for the {name} category the card belongs to.",
+        "maneuver": "Points for the {name} maneuver the card uses.",
+        "range": "Points for the card's {name} range.",
+        "damageType": "Points for dealing {name} damage.",
+        "ramp": "Points for the {name} ramp the card grows with."
+      },
+      "tips": {
+        "$note": "The tip of a part key the feature text does not describe, by key.",
+        "effect count": "Points for how many effects the card has.",
+        "area": "Points for hitting more than one enemy.",
+        "HP cost": "Points taken off for the HP the card costs."
+      }
     }
   },
   "item": {
