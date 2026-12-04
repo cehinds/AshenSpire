@@ -12,7 +12,13 @@ import { FormModal, Modal } from '../tools/score-studio/studio/workspace/kit/mod
 import { ConfigureKit, FoldedKeys } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
 import { ClearToasts, Toast as StudioToast } from '../tools/score-studio/studio/toast.js';
 import { WorkspaceToast } from '../tools/score-studio/studio/workspace/kit/toast.js';
-import { MenuPosition, ShowMenu } from '../tools/score-studio/studio/workspace/kit/menu.js';
+import {
+    AnchorMenu,
+    CloseMenu,
+    MarkFocusKey,
+    MenuPosition,
+    ShowMenu,
+} from '../tools/score-studio/studio/workspace/kit/menu.js';
 import {
     FilterChanges,
     FilterPopover,
@@ -526,6 +532,38 @@ test('FormModal resolves each row by its key and skips section heads', async () 
     }
     finally
     {
+        restore();
+    }
+});
+
+test('closing a menu with the focus inside returns it to the control that opened it', () =>
+{
+    const { restore } = installKitDom();
+    const proto = Object.getPrototypeOf(document.createElement('div'));
+    proto.focus = function focus()
+    {
+        document.activeElement = this;
+    };
+    try
+    {
+        const frame = document.createElement('div');
+        frame.id = 'frame';
+        frame.box = HOST_BOX;
+        document.body.append(frame);
+        const anchor = MarkFocusKey(document.createElement('button'), 'key-1');
+        Object.defineProperty(anchor, 'isConnected', { value: true });
+        anchor.box = { top: 100, bottom: 120, left: 50, right: 90 };
+        frame.append(anchor);
+        ShowMenu(anchor, [{ label: 'One', run: () => undefined }]);
+        AnchorMenu(anchor);
+        const [entry] = frame.querySelectorAll('.menu .mi');
+        entry.focus();
+        CloseMenu();
+        assert.equal(document.activeElement, anchor);
+    }
+    finally
+    {
+        delete proto.focus;
         restore();
     }
 });
