@@ -9,13 +9,13 @@
   ],
   "scenes": [
     {
-      "name": "counter-search-and-stacks",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "name": "counter-stacks-in-effects-search",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+          "click": ".tile[data-tile-kind=\"card\"][data-key=\"core.cantrip\"]"
         },
         {
           "wait": {
@@ -23,8 +23,16 @@
           }
         },
         {
+          "click": ".node[data-node=\"E3\"] .add-link"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
           "fill": {
-            "selector": "#add-feature-search",
+            "selector": ".menu input",
             "text": "counter"
           }
         },
@@ -38,14 +46,8 @@
         {
           "kind": "text",
           "label": "Search offers the Counter stacks feature",
-          "selector": "#add-feature-select",
+          "selector": ".menu.value-picker",
           "includes": "Counter stacks"
-        },
-        {
-          "kind": "text",
-          "label": "Search offers the counter stance tag",
-          "selector": "#add-feature-select",
-          "includes": "Counter stance (maneuver:counter)"
         },
         {
           "kind": "consoleErrors",
@@ -62,28 +64,83 @@
         {
           "kind": "text",
           "label": "No unrelated Dazed status",
-          "selector": "#add-feature-select",
-          "includes": "dazed"
+          "selector": ".menu.value-picker",
+          "includes": "Dazed"
+        }
+      ]
+    },
+    {
+      "name": "counter-stance-tag-in-tag-search",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".tile[data-tile-kind=\"card\"][data-key=\"core.cantrip\"]"
         },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": ".node[data-node=\"E4\"] .add-link"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "fill": {
+            "selector": ".menu input",
+            "text": "counter"
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "Search offers the counter stance tag",
+          "selector": ".menu.tag-picker",
+          "includes": "maneuver:counter"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
         {
           "kind": "text",
           "label": "No unrelated force school tag",
-          "selector": "#add-feature-select",
+          "selector": ".menu.tag-picker",
           "includes": "school:force"
         }
       ]
     },
     {
       "name": "game-rules-stance-rules",
-      "url": "/tools/score-studio/",
-      "ready": "#customization-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "rules"
-          }
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Game rules\"))"
         },
         {
           "wait": {
@@ -138,22 +195,22 @@
         {
           "kind": "text",
           "label": "No server dead end",
-          "selector": "#tab-content",
+          "selector": "#props",
           "includes": "npm run play"
         }
       ]
     },
     {
       "name": "game-rules-stance-modal",
-      "url": "/tools/score-studio/",
-      "ready": "#customization-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "rules"
-          }
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Game rules\"))"
         },
         {
           "wait": {
@@ -195,36 +252,28 @@
       "failure": []
     },
     {
-      "name": "game-rules-undocked-wide",
-      "url": "/tools/score-studio/",
-      "ready": "#customization-view",
+      "name": "game-rules-pane-wide",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "rules"
-          }
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Game rules\"):has(.ic:text-is(\"☐\"))"
         },
         {
           "wait": {
             "ms": 3000
-          }
-        },
-        {
-          "click": "#customization-dock-toggle"
-        },
-        {
-          "wait": {
-            "ms": 1200
           }
         }
       ],
       "success": [
         {
           "kind": "visible",
-          "label": "Game rules opens as a window",
-          "selector": "dialog[open] .content-editor"
+          "label": "Game rules opens as a pane",
+          "selector": ".content-editor"
         },
         {
           "kind": "visible",
@@ -256,17 +305,25 @@
       "failure": []
     },
     {
-      "name": "card-type-and-rarity-lists",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "name": "card-type-list",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+          "click": ".tile[data-tile-kind=\"card\"][data-key=\"core.cantrip\"]"
         },
         {
           "wait": {
             "ms": 600
+          }
+        },
+        {
+          "click": ".field-cell[data-field=\"type\"] button[data-menu]"
+        },
+        {
+          "wait": {
+            "ms": 300
           }
         }
       ],
@@ -274,13 +331,50 @@
         {
           "kind": "text",
           "label": "Card Type lists Smash",
-          "selector": "#edit-type",
+          "selector": ".menu.value-picker",
           "includes": "Smash"
         },
         {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "navigator.vibrate",
+            "status of 404",
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "rarity-list",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 1500,
+      "actions": [
+        {
+          "click": ".tile[data-tile-kind=\"card\"][data-key=\"core.cantrip\"]"
+        },
+        {
+          "wait": {
+            "ms": 600
+          }
+        },
+        {
+          "click": ".field-cell[data-field=\"rarity\"] button[data-menu]"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
           "kind": "text",
           "label": "Rarity lists Starter and Special",
-          "selector": "#edit-rarity",
+          "selector": ".menu.value-picker",
           "matches": "Starter[\\s\\S]*Special"
         },
         {
@@ -298,12 +392,12 @@
     },
     {
       "name": "active-features-chips-and-tags",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+          "click": ".tile[data-tile-kind=\"card\"][data-key=\"core.cantrip\"]"
         },
         {
           "wait": {
@@ -311,14 +405,12 @@
           }
         },
         {
-          "fill": {
-            "selector": "#add-feature-search",
-            "text": "venom"
-          }
+          "click": ".node[data-node=\"E3\"] .add-link"
         },
         {
-          "wait": {
-            "ms": 300
+          "fill": {
+            "selector": ".menu input",
+            "text": "venom"
           }
         },
         {
@@ -328,20 +420,34 @@
           "wait": {
             "ms": 600
           }
+        },
+        {
+          "click": ".node[data-node=\"E3\"] .add-link"
+        },
+        {
+          "fill": {
+            "selector": ".menu input",
+            "text": "venom"
+          }
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
         }
       ],
       "success": [
         {
           "kind": "text",
-          "label": "The Venom chip moves to the front",
-          "selector": "#quick-add-chips .q-chip:first-child",
+          "label": "The Venom effect is added to the card",
+          "selector": ".node[data-node=\"E3\"]",
           "includes": "Venom"
         },
         {
           "kind": "text",
-          "label": "The picker marks a status already on the card",
-          "selector": "#add-feature-select",
-          "includes": "✓"
+          "label": "The picker marks a status already used as recent",
+          "selector": ".menu.value-picker",
+          "includes": "recent"
         },
         {
           "kind": "consoleErrors",
@@ -358,12 +464,12 @@
     },
     {
       "name": "tag-weight-in-place",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+          "click": ".tile[data-tile-kind=\"card\"][data-key=\"core.cantrip\"]"
         },
         {
           "wait": {
@@ -371,14 +477,12 @@
           }
         },
         {
-          "fill": {
-            "selector": "#add-feature-search",
-            "text": "maneuver:smash"
-          }
+          "click": ".node[data-node=\"E4\"] .add-link"
         },
         {
-          "wait": {
-            "ms": 300
+          "fill": {
+            "selector": ".menu input",
+            "text": "maneuver:smash"
           }
         },
         {
@@ -390,7 +494,7 @@
           }
         },
         {
-          "click": "[data-tag-weight=\"maneuver:smash\"]"
+          "click": ".node[data-node=\"E4\"] .chip[data-tag=\"maneuver:smash\"] .w"
         },
         {
           "wait": {
@@ -402,7 +506,7 @@
         {
           "kind": "visible",
           "label": "Clicking a tag chip opens a weight box",
-          "selector": ".tag-weight-input"
+          "selector": ".menu.value-picker input"
         },
         {
           "kind": "consoleErrors",
@@ -419,12 +523,12 @@
     },
     {
       "name": "picker-lists-every-tag",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+          "click": ".tile[data-tile-kind=\"card\"][data-key=\"core.cantrip\"]"
         },
         {
           "wait": {
@@ -432,8 +536,11 @@
           }
         },
         {
+          "click": ".node[data-node=\"E4\"] .add-link"
+        },
+        {
           "fill": {
-            "selector": "#add-feature-search",
+            "selector": ".menu input",
             "text": "trait:"
           }
         },
@@ -447,14 +554,14 @@
         {
           "kind": "text",
           "label": "Trait tags beyond the weighted ones are offered",
-          "selector": "#add-feature-select",
+          "selector": ".menu.tag-picker",
           "includes": "trait:projectile"
         },
         {
-          "kind": "text",
+          "kind": "count",
           "label": "At least ten trait tags match",
-          "selector": "#add-feature-select",
-          "matches": "^[1-9][0-9] matches"
+          "selector": ".menu.tag-picker .mi[data-tag*=\"trait:\"]",
+          "min": 10
         },
         {
           "kind": "consoleErrors",
@@ -471,12 +578,12 @@
     },
     {
       "name": "feature-warning-chip",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+          "click": ".tile[data-tile-kind=\"card\"][data-key=\"core.cantrip\"]"
         },
         {
           "wait": {
@@ -484,8 +591,11 @@
           }
         },
         {
+          "click": ".node[data-node=\"E3\"] .add-link"
+        },
+        {
           "fill": {
-            "selector": "#add-feature-search",
+            "selector": ".menu input",
             "text": "enterStance"
           }
         },
@@ -524,19 +634,19 @@
     },
     {
       "name": "custom-composite-tag-fight",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.cantrip\"]",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "rules"
-          }
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Game rules\"))"
         },
         {
           "wait": {
-            "ms": 3000
+            "ms": 3500
           }
         },
         {
@@ -555,7 +665,7 @@
         },
         {
           "wait": {
-            "ms": 300
+            "ms": 250
           }
         },
         {
@@ -565,13 +675,28 @@
           }
         },
         {
+          "wait": {
+            "ms": 250
+          }
+        },
+        {
           "select": {
             "selector": ".ct-dialog [data-ct-member-select]",
             "value": "maneuver:sweep"
           }
         },
         {
+          "wait": {
+            "ms": 250
+          }
+        },
+        {
           "click": ".ct-dialog [data-ct-add-member]"
+        },
+        {
+          "wait": {
+            "ms": 250
+          }
         },
         {
           "select": {
@@ -580,7 +705,17 @@
           }
         },
         {
+          "wait": {
+            "ms": 250
+          }
+        },
+        {
           "click": ".ct-dialog [data-ct-add-member]"
+        },
+        {
+          "wait": {
+            "ms": 250
+          }
         },
         {
           "select": {
@@ -589,7 +724,17 @@
           }
         },
         {
+          "wait": {
+            "ms": 250
+          }
+        },
+        {
           "click": ".ct-dialog [data-ct-add-effect]"
+        },
+        {
+          "wait": {
+            "ms": 250
+          }
         },
         {
           "fill": {
@@ -598,7 +743,17 @@
           }
         },
         {
+          "wait": {
+            "ms": 250
+          }
+        },
+        {
           "click": ".ct-dialog .s-btn-primary"
+        },
+        {
+          "wait": {
+            "ms": 250
+          }
         },
         {
           "wait": {
@@ -606,10 +761,10 @@
           }
         },
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "properties"
-          }
+          "click": ".d-head .d-view"
+        },
+        {
+          "click": ".menu .mi:has(span:text-is(\"Properties\"))"
         },
         {
           "wait": {
@@ -617,22 +772,20 @@
           }
         },
         {
-          "click": ".studio-card-tile[data-card-id=\"core.cantrip\"]"
+          "click": ".tile[data-tile-kind=\"card\"][data-key=\"core.cantrip\"]"
         },
         {
           "wait": {
             "ms": 500
           }
+        },
+        {
+          "click": ".node[data-node=\"E4\"] .add-link"
         },
         {
           "fill": {
-            "selector": "#add-feature-search",
+            "selector": ".menu input",
             "text": "Sweep Smash"
-          }
-        },
-        {
-          "wait": {
-            "ms": 300
           }
         },
         {
@@ -644,19 +797,14 @@
           }
         },
         {
-          "click": "[aria-controls=\"studio-test-menu\"]"
+          "click": ".topbar [data-menu]:text-is(\"Tools\")"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Test selected card in simulator\")"
         },
         {
           "wait": {
-            "ms": 200
-          }
-        },
-        {
-          "click": "#btn-send-sandbox"
-        },
-        {
-          "wait": {
-            "ms": 1200
+            "ms": 2500
           }
         },
         {
@@ -670,10 +818,9 @@
       ],
       "success": [
         {
-          "kind": "text",
-          "label": "Custom tag is listed in Active features",
-          "selector": "#active-features-list",
-          "includes": "custom:sweepSmash"
+          "kind": "visible",
+          "label": "Custom tag is on the card",
+          "selector": ".node[data-node=\"E4\"] .chip[data-tag=\"custom:sweepSmash\"]"
         },
         {
           "kind": "text",
@@ -696,12 +843,12 @@
     },
     {
       "name": "card-type-migration-modal-and-migrated-smash-footer",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.smash\"]",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.smash\"]"
+          "click": ".tile[data-tile-kind=\"card\"][data-key=\"core.smash\"]"
         },
         {
           "wait": {
@@ -709,7 +856,7 @@
           }
         },
         {
-          "click": "#menu-tools"
+          "click": ".topbar [data-menu]:text-is(\"Tools\")"
         },
         {
           "wait": {
@@ -717,7 +864,7 @@
           }
         },
         {
-          "click": "#menu-set-card-type-by-tag"
+          "click": ".menu .mi:has-text(\"Set Card Type by tag\")"
         },
         {
           "wait": {
@@ -728,8 +875,8 @@
       "success": [
         {
           "kind": "text",
-          "label": "Migrated Smash card keeps maneuver:smash in Active features",
-          "selector": "#active-features-list",
+          "label": "Migrated Smash card keeps maneuver:smash in its tags",
+          "selector": ".node[data-node=\"E4\"]",
           "includes": "maneuver:smash"
         },
         {
