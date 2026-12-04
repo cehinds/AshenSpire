@@ -8,10 +8,12 @@
     "pickerSearchLabel": "workspaceKit.picker.searchLabel",
     "pickerUse": "workspaceKit.picker.use",
     "pickerEmpty": "workspaceKit.picker.empty",
+    "pickerRange": "workspaceKit.picker.range",
     "toastDismiss": "workspaceKit.toast.dismiss",
     "modalOk": "workspaceKit.modal.ok",
     "modalCancel": "workspaceKit.modal.cancel",
-    "notWiredToast": "workspaceKit.notWiredToast"
+    "notWiredToast": "workspaceKit.notWiredToast",
+    "notWiredReasonToast": "workspaceKit.notWiredReasonToast"
   },
   "tags": {
     "div": "div",
@@ -86,6 +88,12 @@
     "checkboxType": "checkbox",
     "disabledAttribute": "aria-disabled",
     "disabledValue": "true",
+    "roleAttribute": "role",
+    "itemRole": "menuitem",
+    "itemTabIndex": "-1",
+    "scrollStyle": {
+      "overflow-y": "auto"
+    },
     "disabledStyle": {
       "opacity": "0.45",
       "cursor": "not-allowed"
@@ -99,19 +107,10 @@
       "danger": "danger",
       "remove": "ctl icon ghost mi-remove",
       "open": "is-open"
-    }
-  },
-  "menuKeys": {
-    "$note": "The keyboard of an open menu: which elements are its entries, the control inside an entry that takes the focus, the keys that move and the focus rule that says a menu was opened by key.",
-    "entrySelector": ".mi",
+    },
     "hiddenSelector": "[hidden]",
-    "controlSelector": "input",
-    "focusOutEvent": "focusout",
-    "keyboardFocusSelector": ":focus-visible",
-    "moveKeys": ["ArrowDown", "ArrowUp", "Home", "End"],
-    "roleAttribute": "role",
-    "entryRole": "menuitem",
-    "tabIndex": -1
+    "formControlSelector": "input, select, textarea",
+    "$note_keyboard": "hiddenSelector: entries inside it (a folded group) are skipped by the arrow keys. formControlSelector: a popover holding these keeps Tab for moving between its controls and closes only when focus leaves it."
   },
   "notWired": {
     "$note": "A control with no Studio behaviour yet stays focusable (aria-disabled, never disabled) and its click says so in a toast. selector finds the disabled buttons whose title carries the not-wired words; flag marks the ones already converted.",
@@ -119,8 +118,12 @@
     "flag": "notWired",
     "class": "not-wired",
     "titleSeparator": " · ",
+    "reasonDataKey": "notWiredReason",
     "ariaLabelAttribute": "aria-label",
-    "observed": ["disabled", "title"]
+    "observed": [
+      "disabled",
+      "title"
+    ]
   },
   "modal": {
     "$note": "Dialogs: the role, input types, form row types and every class a dialog uses.",
@@ -227,6 +230,13 @@
       "clear": "workspaceKit.filter.clear",
       "clearTip": "workspaceKit.filter.clearTip"
     }
+  },
+  "activatable": {
+    "$note": "A plain element made to act like a button (kit/activatable.js): Tab reaches it and Enter or Space clicks it.",
+    "tabIndex": 0,
+    "role": "button",
+    "roleAttribute": "role",
+    "labelAttribute": "aria-label"
   },
   "picker": {
     "$note": "The value dropdown: its classes, the current-value mark, and the data keys on its rows.",

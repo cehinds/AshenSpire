@@ -21,6 +21,7 @@ import {
     MoveInOrder,
     ToolbarViewFor,
 } from './galleryToolbarModel.js';
+import { editTile } from './tileRecordActions.js';
 import {
     afterStateChange,
     nameOf,
@@ -69,8 +70,21 @@ async function chooseLists(targetKind)
         document,
         words,
         rows,
+        handlerConfig.pickerKeyOverrides[targetKind],
     );
-    return chosen?.deckIds || [];
+    return {
+        ids: chosen?.deckIds || [],
+        open: Boolean(chosen?.openDeck),
+    };
+}
+
+// Add and open: the first list that got the items opens, as its own tile's Edit does.
+function openFirst(targetKind, choice)
+{
+    if (choice.open)
+    {
+        editTile({ kind: targetKind, id: choice.ids[0] });
+    }
 }
 
 function addCardsToDecks(deckIds, cardIds)
@@ -113,19 +127,21 @@ function addItemsToLoadouts(loadoutIds, itemKeys)
 
 export async function addToDeckAction({ ids })
 {
-    const deckIds = await chooseLists(kinds.deck);
-    if (deckIds.length)
+    const choice = await chooseLists(kinds.deck);
+    if (choice.ids.length)
     {
-        addCardsToDecks(deckIds, ids);
+        addCardsToDecks(choice.ids, ids);
+        openFirst(kinds.deck, choice);
     }
 }
 
 export async function addToLoadoutAction({ ids })
 {
-    const loadoutIds = await chooseLists(kinds.loadout);
-    if (loadoutIds.length)
+    const choice = await chooseLists(kinds.loadout);
+    if (choice.ids.length)
     {
-        addItemsToLoadouts(loadoutIds, ids);
+        addItemsToLoadouts(choice.ids, ids);
+        openFirst(kinds.loadout, choice);
     }
 }
 

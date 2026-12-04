@@ -4,8 +4,8 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
+import { MakeActivatable } from '../kit/activatable.js';
 import { El } from '../kit/el.js';
-import { WorkspaceToast } from '../kit/toast.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { FeatureEdits } from './featureEdits.js';
 import { AddLink, EmptyLine, MutedLine, ToastWithUndo } from './inspectorUi.js';
@@ -58,10 +58,21 @@ function weightChoices()
     ));
 }
 
+// A tag's weight is staged like a Weights edit, outside the card's history, so its toast
+// carries its own Undo that stages the earlier weight again.
 function setWeight(chip, value)
 {
+    if (value === chip.weight)
+    {
+        return;
+    }
+    const restore = () =>
+    {
+        FeatureEdits.setTagWeight(chip.id, chip.weight);
+        RedrawInspector();
+    };
     FeatureEdits.setTagWeight(chip.id, value);
-    WorkspaceToast(tagsWords('weightStaged', { name: chip.id, value }), null);
+    ToastWithUndo(tagsWords('weightStaged', { name: chip.id, value }), restore);
     RedrawInspector();
 }
 
@@ -73,6 +84,9 @@ function weightSpan(chip)
         return weight;
     }
     weight.title = tagsWords('weightTip', { weight: chip.weightText });
+    Object.assign(weight.style, tagsSection.weightStyle);
+    weight.append(El(tags.span, classes.caret, glyphs.view));
+    MakeActivatable(weight, weight.title);
     weight.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();

@@ -30,7 +30,10 @@ import { FillTagsSection } from './tagsSection.js';
 import { InstallSectionReach } from './sectionReach.js';
 import { DrawStudioSections, RenderStudioHost } from './studioSections.js';
 import { FillTextSection } from './textSection.js';
+import { InspectedKindOfLastVisit } from './inspectedKindMemory.js';
 import { FillItemSection } from './itemSections.js';
+import { InspectedItemSectionTitle } from './itemTitles.js';
+import { SetTitleOverride } from '../panels/panelsContext.js';
 import { GalleryKind } from '../../../workingContext.js';
 
 const { selectors, ids } = inspector;
@@ -181,6 +184,15 @@ function onItemEdited(options)
     follow(GalleryKind.Items, InspectedItem()?.key, options);
 }
 
+/** After boot selected a card, shows the equipment again when that is what was open. */
+export function RestoreInspectedKind()
+{
+    if (InspectedKindOfLastVisit() === GalleryKind.Items)
+    {
+        onItemEdited();
+    }
+}
+
 /** Installs the inspector on the panels' hooks; returns the function that removes it. */
 export function InstallInspector()
 {
@@ -194,6 +206,7 @@ export function InstallInspector()
         OnPanelsHook(PanelsHooks.panelsDrawn, ReleaseUndrawnView),
         OnInspectorChange(RedrawInspector),
         RegisterHostRenderer(inspector.studioSections.hostId, drawStudioHost),
+        SetTitleOverride(InspectedItemSectionTitle),
     ];
     return () =>
     {

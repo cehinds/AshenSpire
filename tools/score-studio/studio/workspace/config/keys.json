@@ -126,6 +126,24 @@
       "scope": "outsideText"
     },
     {
+      "$note": "Studio: Duplicates the card or equipment the Inspector shows, as its menu entry does.",
+      "keys": "Ctrl+D",
+      "action": "duplicateInspected",
+      "scope": "outsideText"
+    },
+    {
+      "$note": "Studio: Deletes what the Inspector shows, after the same confirm as its menu entry.",
+      "keys": "Delete",
+      "action": "deleteInspected",
+      "scope": "outsideText"
+    },
+    {
+      "$note": "Studio: Copies the JSON of what the Inspector shows, as its menu entry does.",
+      "keys": "Ctrl+Shift+C",
+      "action": "copyJsonInspected",
+      "scope": "outsideText"
+    },
+    {
       "$note": "Studio and mockup: Escape closes an open menu, else a flyout.",
       "keys": "Escape",
       "action": "closeOverlays",

@@ -16,6 +16,7 @@ import {
     ItemOverrideRows,
     ItemPartRows,
     ItemTraitChoices,
+    ItemTraitRowFor,
     ItemTraitRows,
     PART_ID_PREFIX,
 } from './itemViewModel.js';
@@ -27,10 +28,12 @@ import {
     ToastWithUndo,
     ValueButton,
 } from './inspectorUi.js';
+import { InspectedItem } from './inspectorState.js';
 import { DecorateItemLabel } from './sectionChrome.js';
+import { ItemSectionTitle } from './itemTitles.js';
 import { ToolButton } from './toolButton.js';
 
-const { item, ids, classes, tags, glyphs, selectors } = inspector;
+const { item, ids, classes, tags, glyphs, selectors, attributes } = inspector;
 const ITEM_TEXT = 'workspaceInspector.item';
 const LAYOUT = {
     columns: item.columns,
@@ -47,9 +50,14 @@ function labelOfPick(row, value)
     return row.choices.find((choice) => choice.value === value)?.label ?? String(value);
 }
 
-// Runs the row's edit, then says what changed with an Undo.
+// Runs the row's edit, then says what changed with an Undo; picking what it already is does
+// nothing, so it leaves no empty undo step or false toast.
 function applyRow(row, value)
 {
+    if (String(value) === String(row.value))
+    {
+        return;
+    }
     ItemEdits[row.action](...row.args, value);
     const name = row.label ?? row.name;
     ToastWithUndo(itemWords(row.changed, {
@@ -76,7 +84,7 @@ function retitle(label, sectionId)
     const title = label.querySelector(selectors.labelTitle);
     if (title)
     {
-        title.textContent = itemWords(`sections.${item.sectionTitles[sectionId]}`);
+        title.textContent = ItemSectionTitle(sectionId);
     }
 }
 
@@ -100,7 +108,6 @@ function autoNameButton(entry)
 
 function fillBasics(rows, label, entry)
 {
-    retitle(label, ids.basics);
     DecorateItemLabel(label, ids.basics, [autoNameButton(entry)]);
     ItemBasicsRows(entry).forEach((row) => rows.append(rowNode(row)));
 }
@@ -135,6 +142,14 @@ function removeButton(row)
     return remove;
 }
 
+// The name cannot change here; its tip says how, and the not-available toast names the trait.
+function traitName(row)
+{
+    const name = LockedButton(row.name, row.nameTip);
+    name.setAttribute(attributes.ariaLabel, row.name);
+    return name;
+}
+
 function traitLine(row)
 {
     const line = El(tags.div, classes.effectRow);
@@ -150,7 +165,7 @@ function traitLine(row)
     points.classList.add(classes.pts);
     line.title = row.tip;
     line.append(
-        LockedButton(row.name, row.tip),
+        traitName(row),
         amount,
         El(tags.span, classes.grow),
         points,
@@ -159,11 +174,16 @@ function traitLine(row)
     return line;
 }
 
-function addTrait(choices, value)
+// A trait the item already has is raised, not added a second time; the toast says which.
+function addTrait(value)
 {
+    const entry = InspectedItem();
+    const existed = Boolean(ItemTraitRowFor(entry, value));
     AddItemTrait(value);
-    const picked = choices.find((choice) => choice.value === value);
-    ToastWithUndo(itemWords('traits.added', { name: picked?.label ?? value }));
+    const row = ItemTraitRowFor(InspectedItem(), value);
+    ToastWithUndo(existed
+        ? itemWords('traits.raised', { name: row.name, value: row.text })
+        : itemWords('traits.added', { name: row.name }));
 }
 
 function addTraitLink()
@@ -173,12 +193,11 @@ function addTraitLink()
         itemWords('traits.addTip'),
         (anchor) =>
         {
-            const choices = ItemTraitChoices();
             ValuePicker(
                 anchor,
-                choices,
+                ItemTraitChoices(),
                 null,
-                (value) => addTrait(choices, value),
+                addTrait,
                 { placeholder: itemWords('traits.searchAdd') },
             );
         },
@@ -203,7 +222,6 @@ function baseLine(entry, rows)
 
 function fillTraits(rows, label, entry)
 {
-    retitle(label, ids.effects);
     const isRelic = entry.kind === item.kinds.relic;
     DecorateItemLabel(
         label,
@@ -227,14 +245,12 @@ function fillTraits(rows, label, entry)
 
 function fillOverride(rows, label, entry)
 {
-    retitle(label, ids.tags);
     DecorateItemLabel(label, ids.tags);
     ItemOverrideRows(entry).forEach((row) => rows.append(rowNode(row)));
 }
 
 function fillParts(rows, label, entry)
 {
-    retitle(label, ids.text);
     DecorateItemLabel(label, ids.text);
     const parts = ItemPartRows(entry);
     parts.forEach((row) => rows.append(rowNode(row)));
@@ -262,6 +278,7 @@ export function FillItemSection(sectionId, rows, label, entry)
     {
         return;
     }
+    retitle(label, sectionId);
     if (!entry)
     {
         rows.append(EmptyLine(itemWords('noItem')));

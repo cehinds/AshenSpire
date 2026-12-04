@@ -13,12 +13,6 @@ import {
     OpenMenuAnchor,
     PlaceMenu,
 } from '../kit/menu.js';
-import {
-    EnableMenuKeys,
-    FocusEntryAt,
-    FocusedEntryIndex,
-    MarkMenuEntries,
-} from '../kit/menuKeys.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { BasicsRows } from './cardViewModel.js';
 import { ResetShownParts, SetShownParts, ShownParts } from './inspectorState.js';
@@ -27,6 +21,7 @@ import { MovePart, PartRows, PartsAreOrdered, TogglePart } from './sectionParts.
 
 const { tags } = kit;
 const { classes: menuClasses } = kit.menu;
+const MENU_ROW_SELECTOR = `.${menuClasses.item}`;
 const SECTION_TEXT = 'workspaceInspector.section';
 
 function words(key, tokens)
@@ -142,10 +137,10 @@ function fillMenu(node, context)
 // A tick redraws the rows; the focus stays on the row it was on.
 function refillMenu(node, context)
 {
-    const focused = FocusedEntryIndex(node);
+    const rows = () => [...node.querySelectorAll(MENU_ROW_SELECTOR)];
+    const focused = rows().findIndex((row) => row.contains(document.activeElement));
     fillMenu(node, context);
-    MarkMenuEntries(node);
-    FocusEntryAt(node, focused);
+    rows()[focused]?.focus();
 }
 
 /** Opens (or closes, from a second click) the parts menu under the pencil. */
@@ -167,5 +162,4 @@ export function TogglePartsMenu(anchor, sectionId, card, onLayout)
     fillMenu(node, context);
     PlaceMenu(node, anchor, true);
     AnchorMenu(anchor);
-    EnableMenuKeys(node, anchor, CloseMenu);
 }

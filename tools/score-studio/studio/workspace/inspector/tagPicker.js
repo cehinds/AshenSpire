@@ -11,6 +11,7 @@ const { classes, tags, attributes, selectors, tagsSection } = inspector;
 const TAGS_TEXT = 'workspaceInspector.tags';
 const SCROLL_OPTIONS = { block: 'nearest' };
 const FIRST_ROW = 0;
+const picker = { startedFolded: false };
 const STEP_DOWN = 1;
 const STEP_UP = -1;
 
@@ -71,8 +72,35 @@ function drawList(view)
         view.list.append(El(tags.div, classes.empty, tagsWords('noMatch')));
     }
     FoldMenuHeads(view.list, tagsSection.foldScope);
+    if (query)
+    {
+        showAllRows(view);
+    }
     view.active = FIRST_ROW;
     highlight(view);
+}
+
+// A search shows what it found, whichever family the match sits under.
+function showAllRows(view)
+{
+    view.list.querySelectorAll(selectors.menuItems).forEach((node) =>
+    {
+        node.hidden = false;
+    });
+}
+
+// The first time the picker opens, the long list of families starts folded.
+function foldFamiliesOnce(view)
+{
+    if (picker.startedFolded)
+    {
+        return;
+    }
+    picker.startedFolded = true;
+    const keep = [...tagsSection.openHeads, tagsWords('recent')];
+    [...view.list.querySelectorAll(`.${classes.head}`)]
+        .filter((head) => !keep.includes(head.textContent))
+        .forEach((head) => head.click());
 }
 
 function visibleRows(view)
@@ -142,6 +170,7 @@ export function OpenTagPicker(anchor, candidates, onPick)
     menuNode.addEventListener(DomEvent.Click, (event) => event.stopPropagation());
     drawList(view);
     PlaceMenu(menuNode, anchor, true);
+    foldFamiliesOnce(view);
     AnchorMenu(anchor);
     search.focus();
 }

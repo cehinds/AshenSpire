@@ -35,6 +35,9 @@ const POISE_DAMAGE_FIELD = 'poiseDamage';
 const RANGE_FIELD = 'range';
 const POISE_FIELD = 'poise';
 const TRAIT_ID_PREFIX = 'trait:';
+const MOD_SEPARATOR = '=';
+const CAMEL_BOUNDARY = /([a-z0-9])([A-Z])/g;
+const SPLIT_WORDS = '$1 $2';
 export const PART_ID_PREFIX = 'part:';
 const PartId = Object.freeze({
     cp: 'cp',
@@ -210,11 +213,21 @@ export function ItemHeader(entry, deps = DefaultItemDeps)
     };
 }
 
+// A property id such as ashenGrip reads as words: Ashen grip.
+function propertyLabel(prop)
+{
+    const words = String(prop).replace(CAMEL_BOUNDARY, SPLIT_WORDS).toLowerCase();
+    return words.charAt(FIRST_NUMBER).toUpperCase() + words.slice(FIRST_NUMBER + 1);
+}
+
 function baseTraitOf(raw, deps)
 {
     const info = deps.describeMod(raw);
     return {
-        text: itemWords('traits.base', { label: info.label, raw }),
+        text: itemWords('traits.base', {
+            label: info.label,
+            amount: deps.formatScore(info.value),
+        }),
         tip: itemWords('traits.baseTip'),
         pointsText: deps.formatScore(info.pts),
     };
@@ -227,7 +240,7 @@ export function ItemBaseTraits(entry, deps = DefaultItemDeps)
     {
         return (entry.props || []).map((prop) => (
             {
-                text: itemWords('traits.property', { prop }),
+                text: itemWords('traits.property', { prop: propertyLabel(prop) }),
                 tip: '',
                 pointsText: '',
             }
@@ -249,7 +262,9 @@ export function ItemTraitRows(entry, deps = DefaultItemDeps)
         return {
             id: `${TRAIT_ID_PREFIX}${index}`,
             index,
+            key: info.key,
             name: info.label,
+            nameTip: itemWords('traits.nameTip', { name: info.label }),
             tip: itemWords('traits.amountTip', { name: info.label }),
             value: info.value,
             text: deps.formatScore(info.value),
@@ -263,6 +278,13 @@ export function ItemTraitRows(entry, deps = DefaultItemDeps)
             pointsTip: itemWords('traits.pointsTip'),
         };
     });
+}
+
+/** The editable trait row an added mod landed on (the same trait is one row), or undefined. */
+export function ItemTraitRowFor(entry, mod, deps = DefaultItemDeps)
+{
+    const key = String(mod).split(MOD_SEPARATOR)[FIRST_NUMBER];
+    return ItemTraitRows(entry, deps).find((row) => row.key === key);
 }
 
 /** What + Add offers: the quick traits, then each field the scoring weighs, at the default. */

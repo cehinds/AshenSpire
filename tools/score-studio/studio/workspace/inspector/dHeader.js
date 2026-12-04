@@ -17,7 +17,7 @@ import {
     LockedCardId,
     SetLockedCardId,
 } from './inspectorState.js';
-import { PickAndApply, ValueButton } from './inspectorUi.js';
+import { CpChip, PickAndApply, ValueButton } from './inspectorUi.js';
 import { ViewLabel, ViewMenuItems } from './dViews.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 import { ItemHeaderParts } from './itemHeader.js';
@@ -88,9 +88,9 @@ function identityOf(card)
         El(tags.span, classes.dSep, glyphs.separator),
         fieldButton(card, TYPE_FIELD),
     );
-    if (view.cp)
+    if (view.cp !== null)
     {
-        identity.append(El(tags.span, classes.cp, headerText('cp', { cp: view.cp })));
+        identity.append(CpChip(headerText('cp', { cp: view.cp })));
     }
     return identity;
 }
@@ -153,8 +153,10 @@ export function FitDHead(head)
         return;
     }
     head.classList.remove(classes.tight);
+    const name = identity.firstElementChild;
+    const cutName = Boolean(name) && name.scrollWidth > name.clientWidth + fit.overlapSlackPx;
     const overlaps = identity.scrollWidth > identity.clientWidth + fit.overlapSlackPx;
-    head.classList.toggle(classes.tight, overlaps);
+    head.classList.toggle(classes.tight, overlaps || cutName);
 }
 
 const headObserver = typeof ResizeObserver === 'undefined'

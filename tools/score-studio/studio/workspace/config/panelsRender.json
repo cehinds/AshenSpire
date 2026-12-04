@@ -18,7 +18,11 @@
   },
   "cssVars": {
     "$note": "Custom properties the renderer sets: a dock's size, the edge strip's width, the flyout's size and where the body starts.",
-    "zones": { "left": "--zl", "right": "--zr", "bottom": "--zb" },
+    "zones": {
+      "left": "--zl",
+      "right": "--zr",
+      "bottom": "--zb"
+    },
     "strip": "--strip-px",
     "flyout": "--fly",
     "bodyTop": "--body-top",
@@ -102,7 +106,8 @@
     "backdrop": ".modal-backdrop",
     "titleControls": "button, input, select, textarea, a",
     "headControls": "button, input, select, label, a",
-    "editable": "input, textarea"
+    "editable": "input, textarea",
+    "flyoutRoot": ".flyout"
   },
   "glyphs": {
     "grip": "⋮⋮",
@@ -161,15 +166,41 @@
   "flexFill": "1 1 0",
   "flexShareSuffix": " 1 0",
   "pixelUnit": "px",
-  "headless": ["E"],
+  "headless": [
+    "E"
+  ],
   "ctxAnchorPrefix": "ctx-",
   "tabColors": [
-    { "id": "none", "textKey": "workspacePanels.tabColors.none", "hex": "" },
-    { "id": "blue", "textKey": "workspacePanels.tabColors.blue", "hex": "#5b8cff" },
-    { "id": "green", "textKey": "workspacePanels.tabColors.green", "hex": "#3fb27f" },
-    { "id": "amber", "textKey": "workspacePanels.tabColors.amber", "hex": "#e0a84a" },
-    { "id": "red", "textKey": "workspacePanels.tabColors.red", "hex": "#e05a5a" },
-    { "id": "violet", "textKey": "workspacePanels.tabColors.violet", "hex": "#b48cff" }
+    {
+      "id": "none",
+      "textKey": "workspacePanels.tabColors.none",
+      "hex": ""
+    },
+    {
+      "id": "blue",
+      "textKey": "workspacePanels.tabColors.blue",
+      "hex": "#5b8cff"
+    },
+    {
+      "id": "green",
+      "textKey": "workspacePanels.tabColors.green",
+      "hex": "#3fb27f"
+    },
+    {
+      "id": "amber",
+      "textKey": "workspacePanels.tabColors.amber",
+      "hex": "#e0a84a"
+    },
+    {
+      "id": "red",
+      "textKey": "workspacePanels.tabColors.red",
+      "hex": "#e05a5a"
+    },
+    {
+      "id": "violet",
+      "textKey": "workspacePanels.tabColors.violet",
+      "hex": "#b48cff"
+    }
   ],
   "tabColorKeys": {
     "$note": "Prefixes of the keys a tab's color is remembered under.",

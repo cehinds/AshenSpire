@@ -22,8 +22,22 @@ const overrides = {
     unfolded: new Set(),
     tabs: {},
 };
+let titleOverride = null;
 
 export const RenderConfig = render;
+
+/**
+ * Lets another module rename a pane while it shows something else (the card sections while
+ * equipment is inspected): resolve(id) gives the name or a falsy value; returns the remover.
+ */
+export function SetTitleOverride(resolve)
+{
+    titleOverride = resolve;
+    return () =>
+    {
+        titleOverride = null;
+    };
+}
 
 /** True for a pane Studio has no feature for yet: it is never drawn. */
 export function IsNeverRendered(id)
@@ -42,7 +56,7 @@ export function TitleOf(panels, id)
     {
         return StudioText(`${DOCK_TITLE_KEY_PREFIX}${id.slice(Ids.wholeDockPrefix.length)}`);
     }
-    return PaneTitle(panels, id) ?? EntryTitle(panels, id);
+    return titleOverride?.(id) || (PaneTitle(panels, id) ?? EntryTitle(panels, id));
 }
 
 /** The name of a whole dock, for example 'Left dock'. */

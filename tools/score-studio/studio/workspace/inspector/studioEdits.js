@@ -11,34 +11,15 @@ import {
     SetArtLayerShown,
     StepArtLayer,
 } from '../../cardArtRows.js';
-import {
-    PruneEmptyUpgrade,
-    SetUpgradeCost,
-    SetUpgradeEffectTarget,
-} from '../../upgradeEdit.js';
-import {
-    IsUpgradeAutoText,
-    SetUpgradeNumber,
-    SyncUpgradeText,
-} from '../../upgradeAutoText.js';
+import { SetUpgradeCost, SetUpgradeEffectTarget } from '../../upgradeEdit.js';
+import { SetUpgradeNumber } from '../../upgradeAutoText.js';
 import { WithCardSelected } from './cardFieldEdits.js';
 import { RedrawInspector } from './inspectorRedraw.js';
+import { UpgradeExtraEdits } from './upgradeExtraEdits.js';
+import { MutateUpgrade } from './upgradeMutation.js';
 
-const KEPT_AS_TYPED = { autoName: false, autoText: false };
 const RANK_KEY = 'rank';
 const ENABLED_KEY = 'enabled';
-
-// Auto keeps the upgraded text written from the upgraded effects, in the same step as the edit.
-function mutateUpgrade(cardId, change)
-{
-    WithCardSelected(cardId, () => MutateSelectedCard((def) =>
-    {
-        const autoBefore = IsUpgradeAutoText(def);
-        change(def);
-        SyncUpgradeText(def, autoBefore);
-        PruneEmptyUpgrade(def);
-    }, KEPT_AS_TYPED));
-}
 
 function overrideAfter(def, key, value)
 {
@@ -80,22 +61,25 @@ function setOverride(cardId, key, value)
 
 /** Every edit the Studio-only sections make, by action id; each names its card. */
 export const StudioEdits = Object.freeze({
-    upgradeValue: (cardId, index, field, value) => mutateUpgrade(
+    ...UpgradeExtraEdits,
+    upgradeValue: (cardId, index, field, value) => MutateUpgrade(
         cardId,
         (def) => SetUpgradeNumber(def, index, field, Number(value)),
     ),
-    upgradeTarget: (cardId, index, value) => mutateUpgrade(
+    upgradeTarget: (cardId, index, value) => MutateUpgrade(
         cardId,
         (def) => SetUpgradeEffectTarget(def, index, value),
     ),
-    upgradeCost: (cardId, pool, value) => mutateUpgrade(
+    upgradeCost: (cardId, pool, value) => MutateUpgrade(
         cardId,
         (def) => SetUpgradeCost(def, pool, value),
     ),
-    starterCopies: (cardId, deckKey, value) =>
+    // Writes a repo file, so it resolves false when the save failed and the row went back.
+    starterCopies: async (cardId, deckKey, value) =>
     {
-        SetStarterCopies({ id: cardId }, deckKey, Number(value));
+        const saved = await SetStarterCopies({ id: cardId }, deckKey, Number(value));
         RedrawInspector();
+        return saved;
     },
     artShown: (cardId, layerId, shown) => WithCardSelected(
         cardId,
@@ -109,10 +93,16 @@ export const StudioEdits = Object.freeze({
         cardId,
         () => SetArtLayerOrder(topFirstIds),
     ),
-    artStep: (cardId, layerId, step) => WithCardSelected(
-        cardId,
-        () => StepArtLayer(layerId, step),
-    ),
+    // Resolves true when the layer moved, false at the top or bottom of the stack.
+    artStep: (cardId, layerId, step) =>
+    {
+        let moved = false;
+        WithCardSelected(cardId, () =>
+        {
+            moved = StepArtLayer(layerId, step);
+        });
+        return moved;
+    },
     artReset: (cardId) => WithCardSelected(cardId, ResetArtLayers),
     override: setOverride,
 });

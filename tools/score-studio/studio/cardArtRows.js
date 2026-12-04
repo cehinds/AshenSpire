@@ -10,7 +10,7 @@ import {
     LayerStackOrder,
 } from '../../../src/ui/cardArtOverrides.js';
 import { cardCutoutUrl } from '../../../src/ui/layeredCardArt.js';
-import { studioRegistries } from './studioCore.js';
+import { Capitalise, studioRegistries } from './studioCore.js';
 import {
     MutateSelectedCard,
     SelectedCardDef,
@@ -199,12 +199,13 @@ function moveLayer(layerId, step)
     const to = from - step;
     if (!order || from < 0 || to < 0 || to >= order.length)
     {
-        return;
+        return false;
     }
     order.splice(from, 1);
     order.splice(to, 0, layerId);
     setOrder(order);
     focusGrip(layerId);
+    return true;
 }
 
 function dropLayer(draggedId, targetId)
@@ -239,7 +240,7 @@ function layerLabel(layerId, sprite = null)
     const key = proceduralRule(layerId)?.textKey;
     return key
         ? StudioText(key)
-        : sprite?.label || layerId;
+        : Capitalise(sprite?.label || layerId);
 }
 
 function assetName(assetId)
@@ -488,10 +489,10 @@ export function SetArtLayerOrder(topFirstIds)
     setOrder([...topFirstIds].reverse());
 }
 
-/** Raises (step -1) or lowers (step 1) one layer of the selected card by one place. */
+/** Raises (step -1) or lowers (step 1) one layer by one place; false when it cannot move. */
 export function StepArtLayer(layerId, step)
 {
-    moveLayer(layerId, step);
+    return moveLayer(layerId, step);
 }
 
 /** Drops the selected card's own art layer choices. */

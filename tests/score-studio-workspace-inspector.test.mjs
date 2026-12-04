@@ -70,6 +70,14 @@ test('the view model reads the header: name, CP, class and type words', () =>
   assert.equal(view.typeName.value, 'skill');
 });
 
+test('a card at CP 0 keeps its zero and a card with no score has none', () =>
+{
+  const zero = model.CardViewModel(fixtureCard(), { ...deps, scoreOf: () => ({ cp: 0 }) });
+  assert.equal(zero.cp, 0);
+  const unscored = model.CardViewModel(fixtureCard(), { ...deps, scoreOf: () => null });
+  assert.equal(unscored.cp, null);
+});
+
 test('no card gives no view model', () =>
 {
   assert.equal(model.CardViewModel(undefined, deps), null);
@@ -233,4 +241,35 @@ test('a weight the scoring does not hold shows no chip', () =>
   const none = { ...deps, weightEntryOf: () => undefined };
   const [row] = model.BasicsRows(fixtureCard(), ['rarity'], none);
   assert.equal(row.weight, null);
+});
+
+test('Target and HP cost show a change dot when only their derived value changed', async () =>
+{
+  const changes = await import(
+    '../tools/score-studio/studio/workspace/inspector/basicsChanges.js'
+  );
+  const memory = await import('../tools/score-studio/studio/workspace/inspector/sectionMemory.js');
+  memory.SetSectionDerivedReader('target', def => def.effects[0].target);
+  memory.SetSectionDerivedReader('hpCost', def => def.effects[0].amount);
+  try
+  {
+    memory.ForgetSectionMemory();
+    const card = {
+      ...fixtureCard(),
+      id: 'dot-card',
+      effects: [{ op: 'damage', target: 'enemy', amount: 1 }],
+    };
+    const shown = ['target', 'hpCost', 'rarity'];
+    memory.TrackSection('E2', card);
+    assert.deepEqual([...changes.ChangedFieldIds(card, shown)], []);
+    card.effects[0].target = 'self';
+    card.effects[0].amount = 4;
+    memory.TrackSection('E2', card);
+    assert.deepEqual([...changes.ChangedFieldIds(card, shown)].sort(), ['hpCost', 'target']);
+  }
+  finally
+  {
+    memory.SetSectionDerivedReader('target', null);
+    memory.SetSectionDerivedReader('hpCost', null);
+  }
 });

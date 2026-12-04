@@ -4,7 +4,7 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import tools from '../config/sectionTools.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { UndoLast } from '../../history.js';
+import { ItemUndoEntry } from './itemUndo.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { BindMenu, MarkFocusKey } from '../kit/menu.js';
@@ -122,18 +122,7 @@ function cardActions(sectionId, card)
 // An item's menu steps Studio's history back; a card section keeps its own history.
 function itemActions(sectionId)
 {
-    return [
-        {
-            icon: glyphs.undo,
-            label: sectionText('undo'),
-            tip: sectionText('undoTip', {
-                name: titleOf(sectionId),
-                count: '',
-            }),
-            run: UndoLast,
-        },
-        SEPARATOR_ENTRY,
-    ];
+    return [ItemUndoEntry(sectionId), SEPARATOR_ENTRY];
 }
 
 function historyItems(sectionId, card)

@@ -5,7 +5,7 @@ import { StudioText } from '../../../studioText.js';
 import { DomEvent, KeyName } from '../../kit/dom.js';
 import { El, Pixels } from './el.js';
 import { FoldMenuHeads } from './fold.js';
-import { EnableMenuKeys, HoldsFocus } from './menuKeys.js';
+import { MenuKey } from './menuKeys.js';
 import { EntryTip, KitFrame, KitZoom } from './kitHost.js';
 import { WorkspaceToast } from './toast.js';
 
@@ -35,16 +35,15 @@ function liveAnchor(anchor)
         .find((twin) => twin.dataset[menu.focusKeyDataKey] === key) ?? null;
 }
 
-// The page may redraw its controls right after a pick, so the focus is also checked next frame.
 /** Puts the focus on the control (or on its twin, when the page redrew it) once things settle. */
 export function ReturnFocusTo(anchor)
 {
-    liveAnchor(anchor)?.focus();
+    liveAnchor(anchor)?.focus?.();
     requestAnimationFrame(() =>
     {
         if (document.activeElement === document.body)
         {
-            liveAnchor(anchor)?.focus();
+            liveAnchor(anchor)?.focus?.();
         }
     });
 }
@@ -56,7 +55,7 @@ export function MarkFocusKey(button, key)
     return button;
 }
 
-/** Closes the open menu and clears its anchor's open state. */
+/** Closes the open menu and clears its anchor's open state; focus in the menu goes back to it. */
 export function CloseMenu()
 {
     if (!state.openMenu)
@@ -64,7 +63,7 @@ export function CloseMenu()
         return;
     }
     const anchor = state.openAnchor;
-    const hadFocus = HoldsFocus(state.openMenu);
+    const hadFocus = state.openMenu.contains(document.activeElement);
     anchor?.classList.remove(classes.open);
     state.openMenu.remove();
     state.openMenu = null;
@@ -88,9 +87,11 @@ export function MenuPosition({ anchorBox, hostBox, zoom, menuSize, alignRight })
     const below = (anchorBox.bottom - hostBox.top) / zoom + menu.gapPx;
     const roomBelow = hostBox.height / zoom - below;
     const above = (anchorBox.top - hostBox.top) / zoom - menuSize.height - menu.gapPx;
-    const top = roomBelow < menuSize.height
-        ? Math.max(menu.edgePx, above)
+    const preferred = roomBelow < menuSize.height
+        ? above
         : below;
+    const bottomLimit = hostBox.height / zoom - menuSize.height - menu.edgePx;
+    const top = Math.max(menu.edgePx, Math.min(preferred, bottomLimit));
     const left = alignRight
         ? (anchorBox.right - hostBox.left) / zoom - menuSize.width
         : (anchorBox.left - hostBox.left) / zoom;
@@ -118,10 +119,38 @@ function installDismiss()
     });
     document.addEventListener(DomEvent.KeyDown, event =>
     {
+        if (state.openMenu && MenuKey(event, state.openMenu, CloseMenu))
+        {
+            return;
+        }
         if (event.key === KeyName.Escape)
         {
             CloseMenu();
         }
+    });
+}
+
+// The part of the frame on screen: a frame taller than the window is cut at the window's edge.
+function visibleBox(frame)
+{
+    const box = frame.getBoundingClientRect();
+    const onScreen = (globalThis.innerHeight ?? Number.POSITIVE_INFINITY) - box.top;
+    return {
+        top: box.top,
+        left: box.left,
+        width: box.width,
+        height: Math.min(box.height, onScreen),
+    };
+}
+
+// A menu taller than the frame scrolls inside it instead of running off the screen.
+function limitHeight(menuNode, host)
+{
+    const room = host.height / KitZoom() - 2 * menu.edgePx;
+    menuNode.style.maxHeight = Pixels(room);
+    Object.entries(menu.scrollStyle).forEach(([property, value]) =>
+    {
+        menuNode.style.setProperty(property, value);
     });
 }
 
@@ -131,9 +160,11 @@ export function PlaceMenu(menuNode, anchor, alignRight)
     const frame = KitFrame();
     installDismiss();
     frame.append(menuNode);
+    const host = visibleBox(frame);
+    limitHeight(menuNode, host);
     const position = MenuPosition({
         anchorBox: anchor.getBoundingClientRect(),
-        hostBox: frame.getBoundingClientRect(),
+        hostBox: host,
         zoom: KitZoom(),
         menuSize: {
             width: menuNode.offsetWidth,
@@ -172,6 +203,8 @@ function buildItem(entry)
         ? ` ${classes.danger}`
         : '';
     const item = El(tags.div, classes.item + dangerClass);
+    item.setAttribute(menu.roleAttribute, menu.itemRole);
+    item.tabIndex = Number(menu.itemTabIndex);
     const tip = EntryTip(entry);
     if (tip)
     {
@@ -246,7 +279,6 @@ export function ShowMenu(anchor, items, alignRight)
     const label = anchor.getAttribute(menu.ariaLabelAttribute);
     FoldMenuHeads(menuNode, anchor.id || label || anchor.textContent);
     PlaceMenu(menuNode, anchor, alignRight);
-    EnableMenuKeys(menuNode, anchor, CloseMenu);
 }
 
 /** Makes a button open (and close) a menu; items may be a function that builds them. */
@@ -273,6 +305,7 @@ export function BindMenu(button, items, alignRight)
 export function CheckRow(label, checked, onChange, extra, tip)
 {
     const row = El(tags.label, classes.item);
+    row.tabIndex = Number(menu.itemTabIndex);
     if (tip)
     {
         row.title = tip;

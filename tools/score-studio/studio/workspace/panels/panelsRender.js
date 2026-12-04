@@ -124,6 +124,11 @@ export function RedrawNode(id)
 {
     const frame = frameElement();
     const drawn = frame && drawnNodeOf(frame, id);
+    // A flyout draws its node with its own overrides (unfolded, flyout class); redraw it whole.
+    if (drawn?.closest(render.selectors.flyoutRoot))
+    {
+        return false;
+    }
     if (drawn)
     {
         RunPanelsHook(PanelsHooks.beforeDraw, drawn);

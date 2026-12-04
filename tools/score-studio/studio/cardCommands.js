@@ -124,7 +124,12 @@ export function DuplicateSelectedCard(name = '')
     RenderCardsGrid();
     SelectStudioCard(copy.id, SelectionOptions.Reveal);
     SaveDraft();
-    Toast(StudioText(CommandText.duplicated, { name: source.name }));
+    // Saving can rename an auto-named copy, so the toast reads the name the card has now.
+    const shownName = state.cards.find((card) => card.id === copy.id)?.name ?? copy.name;
+    Toast(StudioText(CommandText.duplicated, {
+        source: source.name,
+        name: shownName,
+    }));
     return copy;
 }
 

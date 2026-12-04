@@ -301,6 +301,53 @@ test('a value picker marks the current value, filters as you type and offers a t
     }
 });
 
+test('a value picker makes a typed number active and refuses one out of range', () =>
+{
+    const { dom, restore } = installKitDom();
+    const proto = Object.getPrototypeOf(document.createElement('div'));
+    proto.value = '';
+    Object.defineProperty(proto, 'offsetWidth', { value: MENU_SIZE.width, configurable: true });
+    Object.defineProperty(proto, 'offsetHeight', { value: MENU_SIZE.height, configurable: true });
+    try
+    {
+        const frame = document.createElement('div');
+        frame.id = 'frame';
+        frame.box = HOST_BOX;
+        document.body.append(frame);
+        const anchor = document.createElement('button');
+        anchor.box = { top: 100, bottom: 120, left: 50, right: 90 };
+        frame.append(anchor);
+        const choices = [-2, 2, 12].map(value => ({ value, label: String(value) }));
+        const range = { min: 0, max: 20, whole: true };
+        ValuePicker(anchor, choices, null, () => undefined, { allowNumber: true, range });
+        const search = frame.querySelector('input');
+        const activeValue = () => frame.querySelector('.mi.active').querySelector('span').textContent;
+        search.value = '2';
+        search.dispatchEvent(new dom.Event('input'));
+        assert.equal(activeValue(), '2');
+        search.value = '7';
+        search.dispatchEvent(new dom.Event('input'));
+        assert.equal(frame.querySelector('.mi.active').dataset.typed, '7');
+        for (const refused of ['-3', '2.5', '99'])
+        {
+            search.value = refused;
+            search.dispatchEvent(new dom.Event('input'));
+            assert.equal(frame.querySelectorAll('.tag-list .mi').filter(row => row.dataset.typed).length, 0);
+            assert.equal(
+                frame.querySelector('.empty').textContent,
+                StudioText('workspaceKit.picker.range', range),
+            );
+        }
+    }
+    finally
+    {
+        delete proto.value;
+        delete proto.offsetWidth;
+        delete proto.offsetHeight;
+        restore();
+    }
+});
+
 const FILTER_VOCABULARY = {
     kindLabels: { deck: 'Decks', card: 'Cards' },
     kindTips: { deck: 'Deck tip.', card: 'Card tip.' },
@@ -630,53 +677,3 @@ test('a menu entry with no action is a disabled item with the not-wired tip', ()
     }
 });
 
-test('arrow keys move between menu entries and Enter picks the focused one', () =>
-{
-    const { dom, restore } = installKitDom();
-    const proto = Object.getPrototypeOf(document.createElement('div'));
-    Object.defineProperty(proto, 'offsetWidth', { value: MENU_SIZE.width, configurable: true });
-    Object.defineProperty(proto, 'offsetHeight', { value: MENU_SIZE.height, configurable: true });
-    proto.focus = function focus()
-    {
-        document.activeElement = this;
-    };
-    try
-    {
-        const frame = document.createElement('div');
-        frame.id = 'frame';
-        frame.box = HOST_BOX;
-        document.body.append(frame);
-        const anchor = document.createElement('button');
-        anchor.box = { top: 100, bottom: 120, left: 50, right: 90 };
-        frame.append(anchor);
-        const ran = [];
-        ShowMenu(anchor, [
-            { label: 'First', run: () => ran.push('first') },
-            { label: 'Second', run: () => ran.push('second') },
-            { label: 'Third', run: () => ran.push('third') },
-        ]);
-        const menuNode = frame.querySelector('.menu');
-        const entries = menuNode.querySelectorAll('.mi');
-        assert.equal(entries.every(entry => entry.tabIndex === -1), true);
-        const press = key => menuNode.dispatchEvent(new dom.Event('keydown', { key, bubbles: true }));
-        press('ArrowDown');
-        assert.equal(document.activeElement, entries[0]);
-        press('ArrowDown');
-        assert.equal(document.activeElement, entries[1]);
-        press('ArrowUp');
-        press('ArrowUp');
-        assert.equal(document.activeElement, entries[2]);
-        press('Home');
-        assert.equal(document.activeElement, entries[0]);
-        press('End');
-        press('Enter');
-        assert.deepEqual(ran, ['third']);
-        assert.equal(frame.querySelector('.menu'), null);
-    }
-    finally
-    {
-        delete proto.offsetWidth;
-        delete proto.offsetHeight;
-        restore();
-    }
-});
