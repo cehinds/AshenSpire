@@ -8,6 +8,7 @@ const {
     attributes: Aria,
     keys: Keys,
     touch: Touch,
+    scroll: Scroll,
     placement: Placement,
     keepNativeModifier: KEEP_NATIVE_MODIFIER,
     icon: Icon,
@@ -68,6 +69,7 @@ export class ContextMenu
     #pressStart = null;
     #layer = null;
     #rightEdge = null;
+    #openedAt = 0;
 
     /** resolve({ target, x, y }) returns { items, context } or null; run(action, args, context). */
     constructor({
@@ -129,6 +131,7 @@ export class ContextMenu
     })
     {
         this.Close();
+        this.#openedAt = Date.now();
         this.#rightEdge = rightEdge;
         this.#context = context;
         this.#returnFocus = this.#doc.activeElement;
@@ -304,7 +307,7 @@ export class ContextMenu
             {
                 target: this.#doc,
                 name: Events.scroll,
-                listener: () => this.Close(),
+                listener: () => this.#onScroll(),
                 capture: CAPTURE,
             },
             {
@@ -332,6 +335,16 @@ export class ContextMenu
                 entry.listener,
                 entry.capture,
             ));
+        }
+    }
+
+    // A scroll caused by the press itself (the gallery settling on the pressed tile) must not
+    // close the menu that press opened.
+    #onScroll()
+    {
+        if (Date.now() - this.#openedAt >= Scroll.graceMs)
+        {
+            this.Close();
         }
     }
 

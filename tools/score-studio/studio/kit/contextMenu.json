@@ -74,6 +74,10 @@
     "longPressMs": 500,
     "moveTolerancePx": 10
   },
+  "scroll": {
+    "$note": "A scroll closes an open menu, except one in the first graceMs after it opened: the page settling after the press (a gallery scrolling to the pressed tile) is not the person scrolling.",
+    "graceMs": 250
+  },
   "placement": {
     "$note": "edgeMarginPx keeps a menu off the window edge; submenuGapPx is the overlap between a submenu and its parent.",
     "edgeMarginPx": 6,
