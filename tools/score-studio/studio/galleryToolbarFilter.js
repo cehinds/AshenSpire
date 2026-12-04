@@ -18,7 +18,11 @@ import { RenderCardsGrid } from './cardGallery.js';
 import { RenderItemsGrid } from './itemsGallery.js';
 import { ResetGalleryFilters } from './filterPanel.js';
 import { GalleryKind } from '../workingContext.js';
-import { kindOptions } from './galleryToolbarPickers.js';
+import {
+    classRows,
+    kindOptions,
+    typeRows,
+} from './galleryToolbarPickers.js';
 
 const {
     galleries,
@@ -84,6 +88,12 @@ export function filterModel(galleryKey, toolbar)
             return view();
         },
         kindOptions: () => kindOptions(galleryKey),
+        typeOptions: () => typeRows(),
+        currentType: () => ListsContentOf(galleryKey),
+        pickType: toolbar.chooseType,
+        classOptions: () => classRows(),
+        currentClass: () => view().classId,
+        pickClass: toolbar.chooseClass,
         setSort: (sortId) =>
         {
             ViewsFor(ListsContentOf(galleryKey)).forEach((each) =>

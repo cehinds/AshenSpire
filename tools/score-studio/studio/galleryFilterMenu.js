@@ -19,12 +19,16 @@ function node(tag, className, text = '')
     return created;
 }
 
-function menuButton(label, selected, onPick)
+function menuButton(label, selected, onPick, meta = '')
 {
     const button = node(dom.button, css.menuItem);
     button.type = dom.buttonType;
     button.classList.toggle(css.selected, selected);
     button.append(node(dom.span, '', label));
+    if (meta)
+    {
+        button.append(node(dom.span, css.menuMeta, meta));
+    }
     button.addEventListener(DomEvent.Click, onPick);
     return button;
 }
@@ -41,6 +45,20 @@ function kindCheckbox(option, checked, onToggle)
         node(dom.span, '', option.label),
     );
     return label;
+}
+
+function choiceSection(headKey, rows, selectedId, onPick)
+{
+    return [
+        node(dom.div, css.menuHead, StudioText(headKey)),
+        ...rows.map(row => menuButton(
+            row.label,
+            row.id === selectedId,
+            () => onPick(row.id),
+            row.meta,
+        )),
+        node(dom.div, css.menuSep, ''),
+    ];
 }
 
 function sortSection(model)
@@ -114,6 +132,18 @@ export function CreateFilterMenu(model)
     {
         menu = node(dom.div, css.menu);
         menu.append(
+            ...choiceSection(
+                textKeys.typeLabel,
+                model.typeOptions(),
+                model.currentType(),
+                model.pickType,
+            ),
+            ...choiceSection(
+                textKeys.classLabel,
+                model.classOptions(),
+                model.currentClass(),
+                model.pickClass,
+            ),
             ...sortSection(model),
             ...kindSection(model),
             ...footerSection({

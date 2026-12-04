@@ -179,6 +179,7 @@
     "menu": "gal-filter-menu",
     "menuHead": "gal-filter-head",
     "menuItem": "gal-filter-item",
+    "menuMeta": "gal-filter-meta",
     "menuCheck": "gal-filter-check",
     "menuSep": "gal-filter-sep",
     "selected": "is-selected",

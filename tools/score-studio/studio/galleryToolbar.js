@@ -149,6 +149,8 @@ function buildToolbar(galleryKey)
         batch: buildBatchBar(galleryKey),
         signature: '',
         afterChange: () => refreshGallery(galleryKey),
+        chooseType: contentId => chooseContent(galleryKey, contentId),
+        chooseClass: classId => chooseClass(galleryKey, classId),
     };
     toolbar.filter = CreateFilterMenu(filterModel(galleryKey, toolbar));
     assembleRow(parts, toolbar);
@@ -165,6 +167,15 @@ function buildToolbar(galleryKey)
         RenderSections(galleryKey);
     });
     toolbars.set(galleryKey, toolbar);
+}
+
+function chooseClass(galleryKey, classId)
+{
+    ViewsFor(ListsContentOf(galleryKey)).forEach((each) =>
+    {
+        each.classId = classId;
+    });
+    toolbars.get(galleryKey).afterChange();
 }
 
 function chooseContent(galleryKey, contentId)
@@ -256,14 +267,7 @@ function refreshPickers(toolbar)
         classes,
         view.classId,
         StudioText(textKeys.classLabel),
-        (id) =>
-        {
-            ViewsFor(contentId).forEach((each) =>
-            {
-                each.classId = id;
-            });
-            toolbar.afterChange();
-        },
+        classId => chooseClass(galleryKey, classId),
     );
 }
 

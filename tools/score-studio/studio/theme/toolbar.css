@@ -220,3 +220,21 @@ body.studio-body .gal-quick .ctl.primary
     color: var(--link);
     font-weight: 600;
 }
+
+/* The type and class choices live in the Filter menu, as in the mockup; the pickers stay mounted. */
+body.studio-body .b-row .is-in-row-b > .gal-picker
+{
+    display: none;
+}
+body.studio-body .b-row .gal-filter-menu
+{
+    right: 0;
+    left: auto;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+}
+body.studio-body .gal-filter-meta
+{
+    margin-left: auto;
+    color: var(--muted);
+}
