@@ -21,6 +21,7 @@ import {
     SetFilterQuery,
     SubscribeGalleryFilter,
 } from './galleryFilterState.js';
+import { BuildCodeTools } from './rowBCodeTools.js';
 import { RenderToolbarExtras } from './rowBDisplay.js';
 import { StudioClassNames, StudioFallbackEntries } from './rowBEntries.js';
 import { BindGalleryFilter } from './rowBFilter.js';
@@ -101,7 +102,7 @@ function renderToolbar()
     const toolbar = toolbarNode();
     byId(ids.kindDropdown).hidden = true;
     byId(ids.classDropdown).hidden = true;
-    byId(ids.codeTools).hidden = true;
+    byId(ids.codeTools).replaceChildren(BuildCodeTools());
     const byKey = new Map(keyedControls().map(node => [
         node.dataset[toolbarOrder.keyAttribute],
         node,

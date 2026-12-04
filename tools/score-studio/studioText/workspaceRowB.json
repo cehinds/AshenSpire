@@ -129,5 +129,25 @@
     "deck": "In deck",
     "deckTip": "Show the cards of one deck.",
     "allOption": "All"
+  },
+  "codeTools": {
+    "$note": "The code tools' tips; each is disabled here.",
+    "back": "Navigate Backward (Ctrl+-); ▾ lists where you have been",
+    "forward": "Navigate Forward (Ctrl+Shift+-); ▾ lists where you came back from",
+    "build": "Build ▾ (Ctrl+Shift+B): configuration, build, rebuild, clean",
+    "findFiles": "Find in Files (Ctrl+Shift+F)",
+    "wrap": "Word wrap (Alt+Z)",
+    "find": "Find (Ctrl+F)",
+    "goToLine": "Go to line (Ctrl+G)",
+    "comment": "Comment or uncomment the selected lines (Ctrl+/)",
+    "format": "Format: trim trailing spaces",
+    "bookmark": "Toggle Bookmark (Ctrl+K)",
+    "prevBookmark": "Previous Bookmark",
+    "nextBookmark": "Next Bookmark",
+    "compare": "Compare with saved: side by side",
+    "debug": "Debug a part: click any part of the screen to open its code with a breakpoint (or Alt+click it any time)",
+    "structure": "Structure: overwrites, repeats and parents",
+    "breakpoint": "Toggle a breakpoint on this line (F9)",
+    "recentPlaces": "Recent places"
   }
 }

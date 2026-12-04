@@ -190,5 +190,98 @@
     ],
     "changeEvent": "change",
     "inputEvent": "input"
+  },
+  "codeTools": {
+    "$note": "The mockup's code tools strip, drawn disabled: Studio has no code editor.",
+    "classes": {
+      "bar": "code-toolbar group",
+      "separator": "sep",
+      "tool": "code-tool",
+      "button": "ctl icon ghost",
+      "danger": "bp-tool",
+      "caret": "ctl ghost nav-caret"
+    },
+    "caretGlyph": "▾",
+    "tools": [
+      {
+        "id": "back",
+        "icon": "⟵",
+        "split": true
+      },
+      {
+        "id": "forward",
+        "icon": "⟶",
+        "split": true
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "build",
+        "icon": "⚙"
+      },
+      {
+        "id": "findFiles",
+        "icon": "⌕*"
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "wrap",
+        "icon": "⏎"
+      },
+      {
+        "id": "find",
+        "icon": "⌕"
+      },
+      {
+        "id": "goToLine",
+        "icon": "#"
+      },
+      {
+        "id": "comment",
+        "icon": "//"
+      },
+      {
+        "id": "format",
+        "icon": "⇥"
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "bookmark",
+        "component": "bookmark"
+      },
+      {
+        "id": "prevBookmark",
+        "icon": "⤒"
+      },
+      {
+        "id": "nextBookmark",
+        "icon": "⤓"
+      },
+      {
+        "separator": true
+      },
+      {
+        "id": "compare",
+        "icon": "⇆"
+      },
+      {
+        "id": "debug",
+        "icon": "⌖"
+      },
+      {
+        "id": "structure",
+        "icon": "⧉"
+      },
+      {
+        "id": "breakpoint",
+        "icon": "●",
+        "danger": true
+      }
+    ]
   }
 }
