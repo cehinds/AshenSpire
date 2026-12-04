@@ -57,10 +57,10 @@
       "icons": "is-icons",
       "menu": "is-menu"
     },
-    "wrap": {
-      "$note": "When the bar has folded Run into one button and the menus still do not fit beside it, the bar takes a second row: the project name and the fold button on the first, the menus on the second. nameMinPx is the room the project name keeps beside the menus before they wrap.",
-      "stage": "is-wrap",
-      "nameMinPx": 90,
+    "burger": {
+      "$note": "The mockup's own burger is never shown, so its menus run under the fold button when the bar is narrow. When the menus would meet the fold button, they fold into the burger instead. nameMinPx is the room the project name keeps beside the menus before they fold; menusWidthVariable carries the width the name sits after.",
+      "stage": "is-burger",
+      "nameMinPx": 0,
       "menusWidthVariable": "--menus-w"
     },
     "stageAttribute": "fit",

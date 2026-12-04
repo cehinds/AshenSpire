@@ -880,7 +880,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/galleryTile.js": {
-      "max": 13
+      "max": 15
     },
     "tools/score-studio/studio/workspace/gallery/galleryTileMenu.js": {
       "max": 1
@@ -1345,7 +1345,7 @@
       "max": 8
     },
     "tools/score-studio/studio/workspace/topbar/topbarFit.js": {
-      "max": 3
+      "max": 4
     },
     "tools/score-studio/studio/workspace/workspaceBoot.js": {
       "max": 2

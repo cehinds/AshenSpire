@@ -14,9 +14,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "wait": {
             "ms": 200

@@ -20,9 +20,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"Window\")"
-        },
+        {"$include": "shared/studio-open-menu-window.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },
@@ -108,9 +106,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"Window\")"
-        },
+        {"$include": "shared/studio-open-menu-window.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },

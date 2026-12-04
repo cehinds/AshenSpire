@@ -20,9 +20,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"Window\")"
-        },
+        {"$include": "shared/studio-open-menu-window.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },
@@ -133,9 +131,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"Window\")"
-        },
+        {"$include": "shared/studio-open-menu-window.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },
@@ -211,19 +207,19 @@
           "kind": "text",
           "label": "The new step line shows",
           "selector": ".ce-feature-panels",
-          "matches": "Step \\d+ to \\d+"
+          "matches": "Step (1 to 2|2 to 3|3 to 4|4 to 5|5 to 6|6 to 7|7 to 8|8 to 9)(?!\\d)"
         },
         {
           "kind": "text",
-          "label": "The Saves panel still shows the model version",
+          "label": "The model version rose to the step's new number",
           "selector": ".ce-feature-panels",
-          "matches": "Model version\\s*\\d+"
+          "matches": "Model version\\s*(\\d+)(?!\\d)[\\s\\S]*Step \\d+ to \\1(?!\\d)|Step \\d+ to (\\d+)(?!\\d)[\\s\\S]*Model version\\s*\\2(?!\\d)"
         },
         {
           "kind": "text",
           "label": "The message says to Save to keep it",
           "selector": ".ce-feature-message",
-          "matches": "^Wrote step \\d+ to \\d+\\. Save to keep it\\.$"
+          "matches": "^Wrote step (1 to 2|2 to 3|3 to 4|4 to 5|5 to 6|6 to 7|7 to 8|8 to 9)\\. Save to keep it\\.$"
         },
         {
           "kind": "visible",

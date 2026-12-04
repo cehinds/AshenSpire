@@ -21,9 +21,7 @@
             "ms": 600
           }
         },
-        {
-          "click": ".topbar [data-menu]:text-is(\"Window\")"
-        },
+        {"$include": "shared/studio-open-menu-window.json"},
         {
           "click": ".menu .mi:has-text(\"☐Weights\")"
         },

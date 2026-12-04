@@ -83,9 +83,7 @@
             "ms": 1500
           }
         },
-        {
-          "click": ".topbar [data-menu]:text-is(\"Git\")"
-        },
+        {"$include": "shared/studio-open-menu-git.json"},
         {
           "wait": {
             "ms": 300

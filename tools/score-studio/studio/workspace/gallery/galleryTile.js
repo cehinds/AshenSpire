@@ -5,6 +5,7 @@ import gallery from '../config/gallery.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent, KeyName } from '../../kit/dom.js';
 import { MarkTile } from '../../kit/tileActions.js';
+import { HasStaleText } from '../../cardText.js';
 import { SelectionOf } from '../../gallerySelection.js';
 import { MenuButton } from '../kit/components.js';
 import { El, Highlight } from '../kit/el.js';
@@ -92,9 +93,22 @@ function detailOf(entry)
     return entry.meta.split(gallery.cpSeparator)[0];
 }
 
-function captionNodes(entry, view)
+// A card whose text names a token no effect fills carries the old tile's chip at the meta's end.
+function metaNode(entry)
 {
     const separator = StudioText('workspaceGallery.meta.classSeparator');
+    const meta = El(tags.div, classes.meta, `${entry.cls}${separator}${entry.meta}`);
+    if (entry.kind === kinds.card && HasStaleText(entry.def))
+    {
+        const chip = El(tags.span, classes.staleChip, StudioText('cardsTab.textWarnings.chip'));
+        chip.title = StudioText('cardsTab.textWarnings.chipTip');
+        meta.append(chip);
+    }
+    return meta;
+}
+
+function captionNodes(entry, view)
+{
     const name = El(tags.div, classes.name);
     name.append(Highlight(entry.name, view.query));
     const cp = entry.cp
@@ -102,7 +116,7 @@ function captionNodes(entry, view)
         : StudioText('workspaceGallery.tile.cpNone');
     return [
         name,
-        El(tags.div, classes.meta, `${entry.cls}${separator}${entry.meta}`),
+        metaNode(entry),
         El(tags.span, `${classes.cell} ${classes.cellClass}`, entry.cls),
         El(tags.span, `${classes.cell} ${classes.cellDetail}`, detailOf(entry)),
         El(tags.span, `${classes.cell} ${classes.cellCp}`, cp),

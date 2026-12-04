@@ -16,9 +16,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 2500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "wait": {
             "ms": 300
@@ -73,9 +71,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 2500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "wait": {
             "ms": 250
@@ -113,9 +109,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 2500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "wait": {
             "ms": 300
@@ -176,9 +170,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 2500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "wait": {
             "ms": 250
@@ -200,9 +192,7 @@
             "ms": 400
           }
         },
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "wait": {
             "ms": 250
