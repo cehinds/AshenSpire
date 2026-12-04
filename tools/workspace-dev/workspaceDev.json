@@ -43,13 +43,13 @@
     "host": "http://localhost",
     "firstPort": 4300,
     "lastPort": 4399,
-    "readyPath": "/tools/score-studio/workspace.html",
+    "readyPath": "/tools/score-studio/index.html",
     "startTimeoutMs": 30000,
     "pollMs": 250
   },
   "pages": {
     "$note": "Paths the parity tool and the screenshot open on the server.",
-    "studio": "/tools/score-studio/workspace.html?layout=Default",
+    "studio": "/tools/score-studio/index.html?layout=Default",
     "mockup": "/docs/design/mockup/studio-workspace-mockup.html",
     "readySelector": "[data-workspace-ready]"
   },

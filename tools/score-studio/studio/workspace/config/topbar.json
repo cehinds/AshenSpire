@@ -1,7 +1,7 @@
 {
   "$note": "The workspace top bar (studio/workspace/topbar/*.js): the ids it finds in the frame, how its right side shrinks, its glyphs and where Run in puts the game. Words are in studioText/workspaceTopbar.json.",
   "ids": {
-    "$note": "Ids and selectors of the top bar's own elements in workspace.html.",
+    "$note": "Ids and selectors of the top bar's own elements in index.html.",
     "bar": ".topbar",
     "menus": ".menus",
     "menuButtons": ".menus .ctl:not(.menu-burger)",

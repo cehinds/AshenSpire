@@ -3,66 +3,87 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AshenSpire — Score Studio</title>
+  <title>AshenSpire — Score Studio Workspace</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230d0b08'/%3E%3Cpath d='M32 6 L40 58 H24 Z' fill='%23c9a227'/%3E%3C/svg%3E" />
   <base href="../../" />
-  <!-- Game sheets the card renderer needs, in the game's own order (see index.html). -->
-  <link rel="stylesheet" href="styles/base.css" />
-  <link rel="stylesheet" href="styles/tokens.generated.css" />
-  <link rel="stylesheet" href="styles/ui.css" />
-  <link rel="stylesheet" href="styles/combat.css" />
-  <link rel="stylesheet" href="styles/kit.css" />
-  <link rel="stylesheet" href="styles/responsive-type.css" />
-  <link rel="stylesheet" href="styles/player-polish-icons.css" />
-  <link rel="stylesheet" href="styles/player-polish.css" />
-  <link rel="stylesheet" href="styles/illustrated-cards.css" />
-  <link rel="stylesheet" href="styles/corrupted-cards.css" />
-  <link rel="stylesheet" href="styles/combat-expansion.css" />
-  <link rel="stylesheet" href="styles/combat-layers.css" />
-  <link rel="stylesheet" href="styles/combat-symbol-colors.css" />
-  <!-- Studio rules are scoped under body.studio-body so the game sheets above cannot restyle the studio chrome. -->
-  <link rel="stylesheet" href="tools/score-studio/studio.css" />
-  <link rel="stylesheet" href="tools/score-studio/cardEditorDock.css" />
-  <link rel="stylesheet" href="tools/score-studio/cardSelection.css" />
-  <link rel="stylesheet" href="tools/score-studio/deckListPanel.css" />
-  <link rel="stylesheet" href="tools/score-studio/deckWorkspace.css" />
-  <link rel="stylesheet" href="tools/score-studio/addCardTile.css" />
-  <link rel="stylesheet" href="tools/score-studio/cardTemplates.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/kit/contextMenu.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/kit/vsMenu.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/kit/dockablePane.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/tokens.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/toolbar.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/gallery.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/tools.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/inspector.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/inspectorHead.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/inspectorRows.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/inspectorSections.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/inspectorItem.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/chrome.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/menus.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/dockFrame.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/dockTabs.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/dockEdges.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/dockFloats.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/status.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/history/historyPane.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/git/gitPane.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/theme/deploy.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/kit/tileActions.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/galleryToolbar.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/sectionResizer.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/cardTileHover.css" />
-  <link rel="stylesheet" href="tools/score-studio/studio/fieldMenus.css" />
-  <link rel="stylesheet" href="tools/score-studio/cardIconsView.css" />
-  <link rel="stylesheet" href="tools/score-studio/galleryZoom.css" />
-  <link rel="stylesheet" href="tools/score-studio/cardArtRows.css" />
-  <link rel="stylesheet" href="tools/score-studio/contentEditor/tagArt.css" />
-  <link rel="stylesheet" href="tools/score-studio/desktopDialogs.css" />
-  <link rel="stylesheet" href="tools/score-studio/projects/projects.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" />
+  <!-- The mockup sheets are unlayered, so they beat the layered game and old Studio sheets. -->
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/00-tokens.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/10-frame-controls.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/20-topbar.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/30-gallery.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/40-inspector.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/50-deploy-pane.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/60-menus.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/70-dock-zones.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/72-overlays-tiles.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/74-playtest-code.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/76-splitters-git.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/78-forms-well.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/80-tools-assets.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/82-dock-strips-partitions.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/90-status-bar.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/css/95-responsive.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/cardShape.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/game-layer.css" />
 </head>
 <body class="studio-body">
+    <div class="frame" id="frame">
+      <div class="topbar">
+        <div class="group menus">
+          <button class="ctl ghost menu-burger" id="btn-burger" title="Menus">☰</button>
+          <button class="ctl ghost">File</button><button class="ctl ghost">Edit</button><button class="ctl ghost">View</button><button class="ctl ghost">Git</button><button class="ctl ghost">Tools</button><button class="ctl ghost">Window</button><button class="ctl ghost">Help</button>
+        </div>
+        <span class="split topbar-center">
+          <button class="ctl run" id="btn-run" title="Run the chosen build target (F5)">▶ <span id="run-text">Local Overlay</span></button>
+          <button class="ctl run icon" id="btn-pause" title="Pause or resume" disabled>❚❚</button>
+          <button class="ctl run icon" id="btn-step" title="Step one turn while paused (F10)" disabled>⏭</button>
+          <button class="ctl run" id="btn-run-caret" aria-label="Build target and flags">▾</button>
+        </span>
+        <div class="group topbar-right">
+          <button class="ctl" id="btn-publish" title="Publish this branch to dev, test, release or main">⇪ <span id="publish-text">Publish</span> <span class="caret">▾</span></button>
+          <button class="ctl" id="btn-branch" title="feature/deployable-lists-overlay-workspace">⎇ <span class="branch-name">deployable-lists-overlay-workspace</span> <span class="caret">▾</span></button>
+          <span class="pill" id="status-pill" title="Merge: last wins"><span class="dot"></span><span id="pill-text">Stock build</span></span>
+          <button class="ctl ghost" id="btn-topbar-fold" title="Run, branch and status">▶ ⎇ <span class="dot"></span> <span class="caret">▾</span></button>
+        </div>
+      </div>
+
+      <div class="b-row" id="b-row">
+        <div class="b-handle" id="b-handle" title="Show the gallery toolbar (B). Ctrl+F1 pins it."><span>▾</span></div>
+        <div class="toolbar" id="toolbar">
+          <label class="ctl ghost" id="select-all-wrap" data-key="selectAll"><input type="checkbox" id="select-all"> <span id="select-all-text">All</span></label>
+          <span class="grow" id="toolbar-grow" data-key="spacer"></span>
+          <span class="group" id="tb-history" data-key="history">
+            <button class="ctl icon ghost" title="Undo (Ctrl+Z)">↶</button>
+            <button class="ctl icon ghost" title="Redo (Ctrl+Y)">↷</button>
+          </span>
+          <input class="ctl search" id="gallery-search" placeholder="Search gallery…" aria-label="Search gallery" data-key="search">
+          <button class="ctl" id="btn-kind-old" data-key="typeDropdown">Cards <span class="caret">119 ▾</span></button>
+          <button class="ctl" id="btn-class-old" data-key="classDropdown">All classes <span class="caret">▾</span></button>
+          <span class="tb-extra" id="tb-code" data-key="codeTools"></span>
+          <span class="tb-extra mt" id="tb-count" data-key="count"></span>
+          <span class="tb-extra" id="tb-group" data-key="group"></span>
+          <span class="tb-extra" id="tb-display" data-key="display"></span>
+          <button class="ctl" id="btn-gallery-filter" data-key="filter"><span id="filter-word">Filter</span> <span class="count" id="gallery-filter-count" hidden></span> <span class="caret">▾</span></button>
+        </div>
+      </div>
+      <div class="body" id="body">
+        <div class="zone" id="zone-left" data-stack="zone:left"></div>
+        <section class="gallery" id="gallery">
+          <div class="well" id="well"></div>
+          <div id="grid-holder" hidden><div class="grid" id="grid"></div></div>
+        </section>
+        <div class="zone" id="zone-right" data-stack="zone:right"></div>
+        <div class="zone zone-bottom" id="zone-bottom" data-stack="zone:bottom"></div>
+      </div>
+      <div class="status-bar" id="status-bar"></div>
+      <div id="floats"></div>
+    </div>
+
+  <div id="studio-toast" class="studio-toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- What Studio's modules still find by id: the old tabs, sections and dialogs, kept out of sight. -->
+  <div id="studio-legacy" hidden>
   <header class="studio-topbar">
     <nav id="studio-menubar" class="studio-menubar" role="menubar" data-text-aria-label="menus.menubar.label">
       <div class="studio-menu"><button id="menu-file" class="studio-menu-heading" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false" aria-controls="studio-file-menu" data-text="menus.menubar.file"></button><div id="studio-file-menu" class="studio-menu-panel" role="menu" data-text-aria-label="menus.menubar.file" hidden></div></div>
@@ -1173,8 +1194,7 @@
       </div>
     </form>
   </dialog>
-
-  <div id="studio-toast" class="studio-toast hidden" role="status" aria-live="polite"></div>
+  </div>
 
   <script type="module" src="tools/score-studio/bootReload.js"></script>
   <script type="module" src="tools/score-studio/studioTextApply.js"></script>
