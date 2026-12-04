@@ -35,7 +35,8 @@
     "renamed": "Renamed to {name}.",
     "noCard": "Pick a card in the gallery.",
     "searchField": "Search {field}…",
-    "viewMissing": "This view is not available yet."
+    "viewMissing": "This view is not available yet.",
+    "recentHint": "recent"
   },
   "fields": {
     "$note": "Card basics fields: the label on the left and the tip on hover.",
@@ -142,5 +143,69 @@
     "columns": "Columns",
     "labelWidth": "Label width (px)",
     "save": "Save"
+  },
+  "effects": {
+    "$note": "The Effects section: the row words, the tips and the toasts. {name} is the effect, {value} what it became.",
+    "add": "+ Add",
+    "addTip": "Add an effect or a status",
+    "searchAdd": "Search effects and statuses…",
+    "searchStatus": "Search statuses…",
+    "searchTarget": "Search targets…",
+    "typeNumber": "Type a number…",
+    "none": "No effects. + Add picks one.",
+    "formula": "formula",
+    "formulaTip": "Worked out by a formula; it has no number to edit.",
+    "shared": "shared",
+    "sharedTip": "An earlier row of the same kind carries the score for both.",
+    "perStack": "+{weight}/stack",
+    "nameTip": "{name}: click to change.",
+    "nameLockedTip": "{name}. To use another effect, remove this one and add it.",
+    "stacksTip": "Stacks. Click to change; type any number.",
+    "amountTip": "Amount. Click to change; type any number.",
+    "targetTip": "Target. Click to change.",
+    "multiplierTip": "Whether it helps you (×1) or hurts you (×-1). Studio works it out from the effect and its target.",
+    "pointsTip": "Points it adds to the card: {why}",
+    "removeTip": "Remove this effect",
+    "added": "Added {name}.",
+    "removed": "Removed {name}.",
+    "status": "{name} is now {value}.",
+    "stacks": "{name} stacks: {value}.",
+    "amount": "{name} amount: {value}.",
+    "target": "{name} target: {value}.",
+    "details": {
+      "$note": "The labels of the unfolded row.",
+      "effect": "Effect",
+      "status": "Status",
+      "stacks": "Stacks",
+      "amount": "Amount",
+      "target": "Target",
+      "multiplier": "Multiplier",
+      "points": "Points"
+    },
+    "targets": {
+      "$note": "Short words for the targets, by Studio's target id.",
+      "enemy": "Enemy",
+      "allEnemies": "All enemies",
+      "randomEnemy": "Random enemy",
+      "self": "Self",
+      "ally": "Ally",
+      "allAllies": "All allies"
+    }
+  },
+  "tags": {
+    "$note": "The Tags section: the chip words, the picker and the toasts. {name} is the tag or keyword.",
+    "add": "+ Add",
+    "addTip": "Add a tag or a keyword",
+    "search": "Search tags…",
+    "searchWeight": "Type a weight…",
+    "none": "No tags. + Add picks one.",
+    "noMatch": "No tag matches. Every match is already on the card.",
+    "recent": "Recent",
+    "chipTip": "{about} Weight {weight}.",
+    "weightTip": "Weight {weight}. Click to change it for every card (shown in Weights until Apply).",
+    "removeLabel": "Remove {name}",
+    "added": "Added {name}.",
+    "removed": "Removed {name}.",
+    "weightStaged": "{name} weight is now {value} (Apply it in Weights)."
   }
 }

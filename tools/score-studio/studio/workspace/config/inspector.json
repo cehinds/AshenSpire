@@ -48,7 +48,24 @@
     "sectionMore": "no-fold sec-more sec-edit",
     "ctl": "ctl",
     "group": "group",
-    "dropdown": "dropdown"
+    "dropdown": "dropdown",
+    "effectRow": "line-row effect-row",
+    "effectWrap": "effect-wrap",
+    "effectDetails": "effect-details",
+    "effectField": "effect-field",
+    "effectMath": "effect-math mt",
+    "open": "open",
+    "pts": "pts",
+    "chips": "chips",
+    "chip": "chip",
+    "weight": "w",
+    "tagPicker": "menu tag-picker",
+    "tagList": "tag-list",
+    "head": "head",
+    "menuItem": "mi",
+    "hint": "hint",
+    "active": "active",
+    "searchInput": "ctl"
   },
   "attributes": {
     "$note": "Data and aria attributes the inspector sets.",
@@ -59,6 +76,9 @@
     "field": "field",
     "source": "source",
     "dataLabel": "lbl",
+    "effect": "effect",
+    "tag": "tag",
+    "keyword": "keyword",
     "fieldCols": "--field-cols",
     "fieldLabel": "--field-label"
   },
@@ -71,7 +91,8 @@
     "labelName": ":scope > .section-label > span",
     "eSection": ":scope > .e-section",
     "dCard": ".d-card",
-    "pin": ":scope > .pin"
+    "pin": ":scope > .pin",
+    "menuItems": ".mi"
   },
   "ids": {
     "$note": "Pane ids the inspector fills.",
@@ -226,6 +247,35 @@
       "spCost": "sp",
       "mpCost": "mp"
     }
+  },
+  "addList": {
+    "$note": "Where the value and the label sit in each entry of Studio's Add feature list ([value, label]).",
+    "entry": { "value": 0, "label": 1 }
+  },
+  "effects": {
+    "$note": "The Effects section. statusOp rows count stacks, every other op counts its amount; loseHp is Card basics' HP cost. The words for names come from the Studio keys named here.",
+    "hiddenOp": "loseHp",
+    "statusOp": "applyStatus",
+    "stacksField": "stacks",
+    "amountField": "amount",
+    "kinds": { "status": "status", "effect": "effect" },
+    "statusNamePrefix": "editorDock.featureRows.statusNames.",
+    "opNamePrefix": "editorDock.addFeature.effects.",
+    "multiplierGlyph": "×",
+    "separator": "·",
+    "countMax": 20,
+    "keySeparator": "#",
+    "addPrefixes": ["effect:", "status:"]
+  },
+  "tagsSection": {
+    "$note": "The Tags section. Chips show the card's tags and keywords; + Add offers the Add feature list's keywords and tags, grouped by family (the text before the first : or .).",
+    "addPrefixes": ["kw:", "tag:"],
+    "kindPrefixes": { "keyword": "kw:", "tag": "tag:" },
+    "keywordFamily": "keyword",
+    "familySplit": "[:.]",
+    "weightChoices": [-3, -2, -1, 0, 1, 2, 3],
+    "plusSign": "+",
+    "foldScope": "tags"
   },
   "sections": {
     "$note": "Each card section's settings (the pencil): the keys and their starting values.",
