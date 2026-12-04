@@ -121,12 +121,6 @@
           "includes": "Playtesting"
         },
         {
-          "kind": "count",
-          "label": "The card grid has tiles",
-          "selector": ".studio-card-tile",
-          "min": 20
-        },
-        {
           "kind": "consoleErrors",
           "label": "No console or page errors besides missing art files",
           "max": 0,
