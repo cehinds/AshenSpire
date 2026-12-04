@@ -164,6 +164,15 @@
     "searchDecks": "Search decks…",
     "searchLoadouts": "Search loadouts…"
   },
+  "galleryTile": {
+    "$note": "studio/galleryTile.js: the kind chip on a gallery tile and the preview of an empty list.",
+    "kindCard": "Card",
+    "kindItem": "Gear",
+    "kindDeck": "Deck",
+    "kindLoadout": "Loadout",
+    "emptyDeck": "Empty. Drag cards here.",
+    "emptyLoadout": "Empty. Drag gear here."
+  },
   "tileActions": {
     "$note": "studio/kit/tileActions.js and tileActionHandlers.js: the tile menu entries, the tile buttons' labels and the toasts after an action.",
     "edit": "Edit",

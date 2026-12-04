@@ -177,7 +177,7 @@
     "actions": "gal-actions",
     "batchBar": "gal-batch-bar",
     "batchButton": "s-btn s-btn-sm",
-    "listsGrid": "cards-grid lists-grid",
+    "listsGrid": "gal-tiles lists-grid",
     "listsView": "is-lists-view",
     "hidden": "hidden",
     "muted": "studio-muted"

@@ -1,0 +1,142 @@
+// The mockup's gallery tile: a kind chip, a name, a one-line subtitle and an art or preview area.
+// The checkbox and the three-dot menu come from the shared tile kit; every gallery kind uses this.
+import tileConfig from './galleryTile.json' with { type: 'json' };
+import { StudioText } from '../studioText.js';
+import { DecorateTile } from './kit/tileActions.js';
+import { DomEvent } from './kit/dom.js';
+
+const {
+    tags,
+    classes,
+    kindClasses,
+    kindTextKeys,
+    emptyTextKeys,
+    dom,
+} = tileConfig;
+
+function withClasses(tag, classNames, text = '')
+{
+    const created = document.createElement(tag);
+    created.classList.add(...classNames.split(dom.classSeparator));
+    created.textContent = text;
+    return created;
+}
+
+function kindBadge(kind)
+{
+    return withClasses(
+        tags.part,
+        `${classes.badge} ${kindClasses[kind]}`,
+        StudioText(kindTextKeys[kind]),
+    );
+}
+
+function previewLines(kind, names)
+{
+    const preview = withClasses(tags.block, classes.preview);
+    const shown = names.length
+        ? names.slice(0, tileConfig.previewLimit)
+        : [StudioText(emptyTextKeys[kind])];
+    for (const name of shown)
+    {
+        preview.append(withClasses(tags.part, classes.previewLine, name));
+    }
+    return preview;
+}
+
+function artArea(spec)
+{
+    const art = withClasses(tags.block, classes.art);
+    art.classList.toggle(classes.artItem, Boolean(spec.itemArt));
+    if (spec.artNode)
+    {
+        art.append(spec.artNode);
+    }
+    return art;
+}
+
+/** The subtitle parts joined the mockup's way: "Classless · Skill · CP 15". */
+export function GalleryMetaText(parts)
+{
+    return parts.filter(Boolean).join(tileConfig.metaSeparator);
+}
+
+/** The name and subtitle nodes of a tile, as a fragment a card tile can redraw in place. */
+export function BuildGalleryCaption(name, metaText)
+{
+    const caption = document.createDocumentFragment();
+    const nameNode = withClasses(tags.block, classes.name, name);
+    nameNode.setAttribute(dom.titleAttribute, name);
+    caption.append(
+        nameNode,
+        withClasses(tags.block, classes.meta, metaText),
+    );
+    return caption;
+}
+
+function tileClassName(spec)
+{
+    return [
+        classes.tile,
+        spec.className,
+    ].filter(Boolean).join(dom.classSeparator);
+}
+
+/**
+ * One tile. spec: kind, id, name, metaText, plus artNode or itemArt (cards, equipment) or
+ * previewNames (decks, loadouts), and optional className, captionClass and onOpen.
+ */
+export function BuildGalleryTile(spec)
+{
+    const tile = withClasses(tags.tile, tileClassName(spec));
+    tile.tabIndex = tileConfig.tabIndex;
+    if (spec.artNode || spec.itemArt)
+    {
+        tile.append(artArea(spec));
+    }
+    if (spec.previewNames)
+    {
+        tile.append(previewLines(spec.kind, spec.previewNames));
+    }
+    const captionClassNames = [
+        classes.caption,
+        spec.captionClass,
+    ].filter(Boolean).join(dom.classSeparator);
+    const caption = withClasses(tags.block, captionClassNames);
+    caption.append(BuildGalleryCaption(spec.name, spec.metaText));
+    tile.append(
+        kindBadge(spec.kind),
+        caption,
+    );
+    DecorateTile(
+        tile,
+        {
+            kind: spec.kind,
+            id: spec.id,
+            name: spec.name,
+        },
+    );
+    if (spec.onOpen)
+    {
+        tile.addEventListener(DomEvent.Click, spec.onOpen);
+    }
+    return tile;
+}
+
+/** The dashed "+ New" tile that opens a section: one button, one action. */
+export function BuildNewTile(label, title, onNew)
+{
+    const tile = withClasses(tags.tile, classes.newTile);
+    const stack = withClasses(tags.block, classes.newStack);
+    const button = withClasses(tags.button, classes.newButton, label);
+    button.type = dom.buttonType;
+    button.setAttribute(dom.titleAttribute, title);
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        onNew();
+    });
+    stack.append(button);
+    tile.append(stack);
+    return tile;
+}

@@ -1,0 +1,215 @@
+/* The gallery (mockup area C): grouped sections, each a row of tiles with "+ New" first.
+   Values come from tokens.css; the rules are the mockup's, scoped to the Studio body. */
+body.studio-body .gal-sections
+{
+    box-sizing: border-box;
+    display: grid;
+    flex: 1;
+    gap: 14px;
+    align-content: start;
+    min-height: 0;
+    padding: 10px;
+    overflow: auto;
+    background: var(--bg);
+}
+body.studio-body .gal-sections[hidden]
+{
+    display: none;
+}
+body.studio-body .gal-section
+{
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+body.studio-body .gal-section-head
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+body.studio-body .gal-section-head .n
+{
+    font-family: var(--mono);
+}
+body.studio-body .gal-tiles,
+body.studio-body .gal-sections .cards-grid
+{
+    box-sizing: border-box;
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-auto-rows: auto;
+    gap: 10px;
+    padding: 0;
+    overflow: visible;
+}
+
+body.studio-body .gal-tile
+{
+    position: relative;
+    box-sizing: border-box;
+    display: grid;
+    gap: 2px;
+    align-content: end;
+    min-width: 0;
+    height: 150px;
+    padding: 30px 10px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--fg);
+    cursor: pointer;
+    overflow: hidden;
+    transform: none;
+}
+body.studio-body .gal-tile:hover
+{
+    border-color: #3a4152;
+    transform: none;
+}
+body.studio-body .gal-tile.is-selected,
+body.studio-body .gal-tile.has-tile-actions.is-tile-checked
+{
+    border-color: var(--accent);
+    box-shadow: none;
+}
+body.studio-body .gal-tile:focus-visible
+{
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+body.studio-body .gal-caption
+{
+    display: contents;
+}
+body.studio-body .gal-name
+{
+    position: relative;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body.studio-body .gal-meta
+{
+    position: relative;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body.studio-body .gal-art
+{
+    position: absolute;
+    inset: 26px 10px 46px;
+    border-radius: 5px;
+    background: linear-gradient(160deg, #2a2f3f, #1b1f2a);
+    overflow: hidden;
+}
+body.studio-body .gal-art.is-item
+{
+    inset: 30px 36px 50px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #3a3350, #1d1a28);
+}
+body.studio-body .gal-art .studio-card-stage
+{
+    width: 100%;
+}
+body.studio-body .gal-preview
+{
+    position: absolute;
+    inset: 30px 10px 46px;
+    display: grid;
+    gap: 3px;
+    align-content: start;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 11.5px;
+}
+body.studio-body .gal-preview-line
+{
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body.studio-body .gal-tile .gal-badge
+{
+    position: absolute;
+    top: 7px;
+    left: 32px;
+}
+body.studio-body .gal-badge
+{
+    flex: none;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: #9db9ff;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+body.studio-body .gal-badge.gal-kind-loadout
+{
+    background: var(--amber-soft);
+    color: #f0c77e;
+}
+body.studio-body .gal-badge.gal-kind-item
+{
+    background: var(--violet-soft);
+    color: #c9b2ff;
+}
+body.studio-body .gal-badge.gal-kind-card
+{
+    background: var(--green-soft);
+    color: #8be0b6;
+}
+
+body.studio-body .gal-new
+{
+    place-items: center;
+    align-content: center;
+    justify-content: center;
+    padding: 8px;
+    border: 1px dashed #3a4152;
+    background: transparent;
+    cursor: default;
+}
+body.studio-body .gal-new:hover
+{
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+body.studio-body .gal-new-stack
+{
+    display: grid;
+    gap: 4px;
+    justify-items: stretch;
+    width: 100%;
+    max-width: 140px;
+}
+body.studio-body .gal-new-button
+{
+    justify-content: center;
+    color: #9db9ff;
+    font-weight: 600;
+}
+body.studio-body .gal-new-button:hover
+{
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+body.studio-body .gal-empty
+{
+    margin: 0;
+    padding: 20px 4px;
+    color: var(--muted);
+}

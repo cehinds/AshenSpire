@@ -13,7 +13,6 @@ import {
     ToolbarViewFor,
 } from './galleryToolbarModel.js';
 import {
-    DecorateTile,
     RunTileAction,
     SyncTileChecks,
 } from './kit/tileActions.js';
@@ -22,12 +21,14 @@ import {
     SelectionOf,
 } from './gallerySelection.js';
 import { DomEvent } from './kit/dom.js';
+import {
+    BuildGalleryTile,
+    GalleryMetaText,
+} from './galleryTile.js';
 
 const {
     classes,
     tags,
-    attributes,
-    kindTextKeys,
     emptyTextKeys,
     textKeys,
 } = listsConfig;
@@ -48,6 +49,19 @@ function tileKindOf(contentId)
     return toolbarConfig.contentTypes.find(type => type.id === contentId)?.tileKind;
 }
 
+function classText(classId)
+{
+    return classId
+        ? GalleryClassName(classId)
+        : StudioText(textKeys.classless);
+}
+
+function namesOf(ids, records, idKey)
+{
+    const byId = new Map(records.map(record => [record[idKey], record.name]));
+    return ids.map(id => byId.get(id) || id);
+}
+
 function deckRows()
 {
     return (state.customDecks || [])
@@ -57,6 +71,7 @@ function deckRows()
             name: deck.name,
             classId: deck.assignedClassId,
             kind: listsConfig.deckKind,
+            previewNames: namesOf(deck.cardIds || [], state.cards, 'id'),
             meta: PluralStudioText(
                 textKeys.metaCards,
                 (deck.cardIds || []).length,
@@ -71,6 +86,7 @@ function loadoutRows()
         name: loadout.name,
         classId: loadout.assignedClassId,
         kind: listsConfig.loadoutKind,
+        previewNames: namesOf(loadout.itemKeys, state.items, 'key'),
         meta: PluralStudioText(
             textKeys.metaItems,
             loadout.itemKeys.length,
@@ -107,50 +123,27 @@ export function VisibleListRows(galleryKey, contentId)
     );
 }
 
-function part(className, text)
+/** One deck or loadout tile; a click opens it. */
+export function ListTile(row)
 {
-    const node = document.createElement(tags.part);
-    node.className = className;
-    node.textContent = text;
-    return node;
-}
-
-function renderTile(row)
-{
-    const tile = document.createElement(tags.tile);
-    tile.className = classes.tile;
-    tile.tabIndex = 0;
-    const top = document.createElement(tags.tile);
-    top.className = classes.top;
-    top.append(
-        part('', StudioText(kindTextKeys[row.kind])),
-        part('', row.classId
-            ? GalleryClassName(row.classId)
-            : StudioText(textKeys.classless)),
-    );
-    tile.append(
-        top,
-        part(classes.name, row.name),
-        part(classes.meta, row.meta),
-    );
-    DecorateTile(
-        tile,
-        {
-            kind: row.kind,
-            id: row.id,
-            name: row.name,
-        },
-    );
-    tile.addEventListener(DomEvent.Click, () => RunTileAction(
-        listsConfig.editAction,
-        {
-            kind: row.kind,
-            id: row.id,
-            ids: [row.id],
-            tile,
-        },
-    ));
-    return tile;
+    return BuildGalleryTile({
+        kind: row.kind,
+        id: row.id,
+        name: row.name,
+        metaText: GalleryMetaText([
+            classText(row.classId),
+            row.meta,
+        ]),
+        previewNames: row.previewNames,
+        onOpen: () => RunTileAction(
+            listsConfig.editAction,
+            {
+                kind: row.kind,
+                id: row.id,
+                ids: [row.id],
+            },
+        ),
+    });
 }
 
 function listsGrid(galleryKey)
@@ -191,7 +184,7 @@ export function RenderLists(galleryKey)
     const grid = listsGrid(galleryKey) || buildGrid(galleryKey);
     const rows = VisibleListRows(galleryKey, contentId);
     const tileKind = tileKindOf(contentId);
-    grid.replaceChildren(...rows.map(renderTile));
+    grid.replaceChildren(...rows.map(ListTile));
     if (!rows.length)
     {
         const empty = document.createElement(tags.empty);

@@ -153,11 +153,11 @@ body.studio-body .cards-gallery-pane.is-lists-view > .cards-grid:not(.lists-grid
 }
 body.studio-body .lists-grid
 {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    flex: 1;
     align-content: start;
-    gap: 10px;
-    padding: 14px;
+    padding: 10px;
+    overflow: auto;
+    background: var(--bg);
 }
 body.studio-body .lists-grid[hidden]
 {
@@ -167,44 +167,6 @@ body.studio-body .lists-empty
 {
     grid-column: 1 / -1;
     margin: 0;
-}
-body.studio-body .ws-tile
-{
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-height: 118px;
-    padding: 12px;
-    border: 1px solid var(--st-border);
-    border-radius: 8px;
-    background: var(--st-surface);
-    cursor: grab;
-    user-select: none;
-}
-body.studio-body .ws-tile:hover
-{
-    border-color: var(--st-muted);
-}
-body.studio-body .ws-tile-top
-{
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0 24px 0 22px;
-    color: var(--st-muted);
-    font-size: 10px;
-    text-transform: uppercase;
-}
-body.studio-body .ws-tile-name
-{
-    font-size: 13px;
-    font-weight: 700;
-}
-body.studio-body .ws-tile-meta
-{
-    color: var(--st-muted);
-    font-size: 11px;
 }
 
 /* Drag marks: the insertion bar, valid and dimmed targets, the hovered target */
