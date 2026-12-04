@@ -44,6 +44,11 @@ const DockId = Object.freeze(
         ItemsGrid: 'items-grid',
     },
 );
+// Custom properties the card options menu reads for its place (theme/inspectorHead.css).
+const MenuVar = Object.freeze({
+    Top: '--card-menu-top',
+    Right: '--card-menu-right',
+});
 // Class names the pane and its tiles carry.
 const DockClass = Object.freeze(
     {
@@ -63,6 +68,7 @@ const DockClass = Object.freeze(
         CardMenuButton: 's-btn s-btn-icon customization-card-menu-button',
         CardMenu: 'studio-menu-panel is-right customization-card-menu',
         MenuSeparator: 'menu-sep',
+        MenuHeading: 'pane-action-heading',
         MenuItem: 'menu-item',
         EntityHead: 'customization-entity-head',
         View: 'customization-view',
@@ -516,6 +522,14 @@ export function initCardEditorDock(ctx)
     cardMenu.hidden = true;
     cardMenuWrap.append(cardMenuButton, cardMenu);
     const menuItems = () => [...cardMenu.querySelectorAll(DockSelector.EnabledMenuItem)];
+    // The pane clips its children, so the menu is fixed to the viewport under its button.
+    function placeCardMenu()
+    {
+        const rect = cardMenuButton.getBoundingClientRect();
+        const viewWidth = doc.defaultView.innerWidth;
+        cardMenu.style.setProperty(MenuVar.Top, `${rect.bottom}px`);
+        cardMenu.style.setProperty(MenuVar.Right, `${viewWidth - rect.right}px`);
+    }
     function openCardMenu()
     {
         cardMenu.replaceChildren();
@@ -539,6 +553,14 @@ export function initCardEditorDock(ctx)
                 cardMenu.append(line);
                 continue;
             }
+            if (action.heading)
+            {
+                const heading = doc.createElement('div');
+                heading.className = DockClass.MenuHeading;
+                heading.textContent = action.heading;
+                cardMenu.append(heading);
+                continue;
+            }
             const item = button(action.label, () =>
             {
                 closeCardMenu(false);
@@ -553,6 +575,7 @@ export function initCardEditorDock(ctx)
             cardMenu.append(item);
         }
         cardMenu.hidden = false;
+        placeCardMenu();
         cardMenuButton.setAttribute('aria-expanded', 'true');
         menuItems()[0]?.focus?.();
     }

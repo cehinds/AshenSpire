@@ -660,6 +660,9 @@
     "tools/score-studio/studio/paneActionStrip.js": {
       "max": 21
     },
+    "tools/score-studio/studio/paneMenuActions.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/paneNameDialog.js": {
       "max": 0
     },

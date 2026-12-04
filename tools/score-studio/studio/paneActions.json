@@ -104,6 +104,15 @@
       "titleKey": "editorDock.paneActions.more"
     }
   ],
+  "cardMenuMirror": {
+    "$note": "Strip action ids the card options menu repeats, because the strip row is hidden in the workspace look. A button becomes one item; a menu becomes a heading and its items.",
+    "ids": [
+      "save",
+      "addToDeck",
+      "removeFromDeck",
+      "loadTemplate"
+    ]
+  },
   "menus": {
     "addToDeck": [
       {

@@ -126,6 +126,7 @@ import {
     CreatePaneActions,
     MountSaveMenu,
 } from './paneActionHandlers.js';
+import { PaneMenuActions } from './paneMenuActions.js';
 import { ApplyWeightsFile, ReadWeightsFile } from './weightSettingsState.js';
 import { SaveStudioFiles } from './menuBuilder.js';
 import {
@@ -455,6 +456,21 @@ function renderPaneView(view)
     }
 }
 
+// The card options menu: its own items, then the strip's actions the hidden icon row held.
+function CardOptionsMenu()
+{
+    const own = CardMenuActions();
+    if (!own.length)
+    {
+        return own;
+    }
+    return [
+        ...own,
+        { separator: true },
+        ...PaneMenuActions(),
+    ];
+}
+
 function initEditorDock()
 {
     OnDockModeChange(() => StudioUi.cardEditorDockUi?.redock());
@@ -466,7 +482,7 @@ function initEditorDock()
     StudioUi.cardEditorDockUi = initCardEditorDock({
         state,
         selectCard: SelectStudioCard,
-        getCardActions: CardMenuActions,
+        getCardActions: CardOptionsMenu,
         renderPaneActions: CreatePaneActions(),
         dockHost: () => DockHostForRole(DockRoles.customization),
         featureViews: () => CurrentViews(ResolvedFeatures(), IsFeaturePaneShown, StudioText),
