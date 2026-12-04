@@ -1,5 +1,5 @@
-/* Dense one-line rows: label on the left, value on the right.
-   A value reads as plain text until it is hovered or focused, then it shows its control. */
+/* Dense one-line rows as in the mockup: a 56px label, then the value read in full, left aligned
+   after its source dot. A value reads as plain text until it is hovered or focused. */
 
 body.studio-body .inspector-section
 {
@@ -7,9 +7,11 @@ body.studio-body .inspector-section
 }
 body.studio-body .inspector-rows
 {
+    --field-cols: 2;
+    --field-label: 56px;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: 4px 12px;
+    grid-template-columns: repeat(var(--field-cols), var(--field-label) minmax(0, 1fr));
+    gap: 4px 6px;
     align-items: center;
     --source-dot: radial-gradient(circle, var(--accent) 0 3px, transparent 3.5px);
 }
@@ -17,7 +19,7 @@ body.studio-body .inspector-rows
 {
     body.studio-body .inspector-rows
     {
-        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-columns: var(--field-label) minmax(0, 1fr);
     }
 }
 body.studio-body .inspector-rows > label
@@ -37,12 +39,6 @@ body.studio-body .inspector-rows > label.form-wide > :is(input, select)
 {
     grid-column: 2 / -1;
 }
-body.studio-body .inspector-rows > label.form-wide > .name-hint
-{
-    grid-column: 1 / -1;
-    justify-self: end;
-    font-size: 11px;
-}
 body.studio-body .inspector-rows > .studio-field
 {
     display: contents;
@@ -52,23 +48,33 @@ body.studio-body .inspector-rows > .studio-field
 body.studio-body .inspector-rows .cost-label,
 body.studio-body .inspector-rows > label > span:first-child
 {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
     gap: 4px;
     font-size: 12px;
     color: var(--muted);
     white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
-/* Values: text until hovered. */
+/* Values: text until hovered; the caret says it is a menu. */
 body.studio-body .inspector-rows :is(input:not([type="checkbox"]), select)
 {
     width: 100%;
-    height: 26px;
+    min-width: 0;
+    height: var(--control-h);
     padding: 0 6px 0 16px;
     font-size: 12.5px;
     color: var(--fg);
-    background: var(--source-dot) no-repeat left 6px center / 8px 8px;
-    text-align: right;
-    text-align-last: right;
+    background-color: transparent;
+    background-image: var(--value-image, var(--source-dot));
+    background-repeat: no-repeat;
+    background-position: var(--value-position, left 6px center);
+    background-size: var(--value-size, 8px 8px);
+    text-align: left;
+    text-align-last: left;
+    text-overflow: ellipsis;
     border: 1px solid transparent;
     border-radius: var(--radius);
     appearance: none;
@@ -84,6 +90,9 @@ body.studio-body .inspector-rows input[type="number"]
 }
 body.studio-body .inspector-rows select
 {
+    --value-image: var(--source-dot), var(--select-caret);
+    --value-position: left 6px center, right 6px center;
+    --value-size: 8px 8px, 8px 5px;
     padding-right: 18px;
 }
 body.studio-body .inspector-rows :is(input:not([type="checkbox"]), select):hover
@@ -97,34 +106,41 @@ body.studio-body .inspector-rows :is(input:not([type="checkbox"]), select):focus
     border-color: var(--accent);
     outline: none;
 }
-body.studio-body .inspector-rows select:is(:hover, :focus-visible)
-{
-    background-image: var(--source-dot), var(--select-caret);
-    background-position: left 6px center, right 6px center;
-    background-size: 8px 8px, 8px 5px;
-}
 body.studio-body .inspector-rows select option
 {
     color: var(--fg);
     background: var(--panel);
 }
-body.studio-body .inspector-rows .feature-score
+
+/* The score delta is not drawn: the label's tooltip carries it. The chip is stretched,
+   invisible, over its label so hovering the label shows the chip's own title. */
+body.studio-body .inspector-rows .cost-label .feature-score
 {
-    padding: 0 5px;
-    font-size: 10px;
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    overflow: hidden;
+    font-size: 0;
+    opacity: 0;
+    background: transparent;
     border: 0;
-    background: color-mix(in srgb, currentColor 14%, transparent);
 }
 body.studio-body .inspector-rows .school-checks
 {
-    justify-content: flex-end;
-    gap: 8px;
-    min-height: 26px;
+    justify-content: flex-start;
+    gap: 6px;
+    min-height: var(--control-h);
+    padding-left: 14px;
+    background: var(--source-dot) no-repeat left 6px center / 8px 8px;
 }
 body.studio-body .inspector-rows .studio-check
 {
-    gap: 4px;
-    font-size: 12.5px;
+    gap: 3px;
+    font-size: 12px;
+}
+body.studio-body .inspector-rows .studio-check input
+{
+    margin: 0;
 }
 
 /* Wide rows keep their stacked label for text areas. */
@@ -179,9 +195,16 @@ body.studio-body .inspector-rows .name-input-row .studio-switch
     font-size: 11px;
     color: var(--muted);
 }
+/* The convention line shows only while the name is being edited. */
 body.studio-body .inspector-rows .name-hint
 {
-    grid-column: 1 / -1;
-    justify-self: end;
+    display: none;
+    grid-column: 2 / -1;
+    justify-self: start;
+    padding-left: 16px;
     font-size: 11px;
+}
+body.studio-body .inspector-rows .form-wide:focus-within .name-hint
+{
+    display: block;
 }
