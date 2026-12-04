@@ -1,8 +1,13 @@
 // tests/studio-mockup-parity.test.mjs: tools/studio-mockup-parity.mjs and its helpers.
 // Run: node --test tests/studio-mockup-parity.test.mjs
 
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { Main } from '../tools/studio-mockup-parity.mjs';
+import { LaunchBrowser, LoadPlaywright } from '../tools/studio-mockup-parity/browser.mjs';
 import {
   AreaNames,
   ExpandStyles,
@@ -260,6 +265,67 @@ test('the summary line counts breaches per layer', () =>
   const config = LoadConfig();
   const result = resultWith([], [{ ...CLEAN_AREA, breach: true }]);
   assert.match(BuildSummary(result, 'r.md', config.text), /layer 1 0 breaches, layer 2 1/);
+});
+
+test('the CLI exits 2 on a bad option and 0 on help', async () =>
+{
+  const config = LoadConfig();
+  const quiet = mock.method(console, 'error', () => {});
+  const printed = mock.method(console, 'log', () => {});
+  try
+  {
+    assert.equal(await Main(['--nope']), config.exitCodes.unusable);
+    assert.equal(await Main(['--areas', 'nope']), config.exitCodes.unusable);
+    assert.equal(await Main(['--help']), config.exitCodes.ok);
+  }
+  finally
+  {
+    quiet.mock.restore();
+    printed.mock.restore();
+  }
+});
+
+async function browserSkipReason()
+{
+  try
+  {
+    const config = LoadConfig();
+    const browser = await LaunchBrowser(LoadPlaywright(config), config);
+    await browser.close();
+    return false;
+  }
+  catch (error)
+  {
+    return `no usable browser: ${error.message}`;
+  }
+}
+
+test('--self reports zero breaches and a missing Studio page exits 2', async (context) =>
+{
+  const skipReason = await browserSkipReason();
+  if (skipReason)
+  {
+    context.skip(skipReason);
+    return;
+  }
+  const config = LoadConfig();
+  const outDir = mkdtempSync(join(tmpdir(), 'mockup-parity-'));
+  const printed = mock.method(console, 'log', () => {});
+  const quiet = mock.method(console, 'error', () => {});
+  try
+  {
+    assert.equal(await Main(['--self', '--out', outDir]), config.exitCodes.ok);
+    const report = JSON.parse(readFileSync(join(outDir, config.reportFiles.json), 'utf8'));
+    assert.equal(report.layer1.breaches.length, 0);
+    assert.ok(report.layer2.every((area) => area.differing === 0));
+    assert.equal(await Main(['--studio', 'nope/missing.html']), config.exitCodes.unusable);
+  }
+  finally
+  {
+    printed.mock.restore();
+    quiet.mock.restore();
+    rmSync(outDir, { recursive: true, force: true });
+  }
 });
 
 test('an unknown area is rejected and known areas pass', () =>
