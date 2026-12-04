@@ -748,7 +748,7 @@
           }
         },
         {
-          "click": ".ct-dialog .s-btn-primary"
+          "click": ".ct-dialog button.primary"
         },
         {
           "wait": {
