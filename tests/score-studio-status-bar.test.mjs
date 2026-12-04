@@ -162,7 +162,7 @@ test('the status bar feature: chrome host, needs the dock, items are modules in 
   assert.deepEqual(entry.hosts, ['chrome']);
   assert.equal(entry.requiresDock, true);
   assert.equal(entry.module, 'statusBar');
-  assert.deepEqual(entry.content.items.map((item) => item.id), ['zoom', 'problems', 'layout', 'draft', 'spacer', 'branch']);
+  assert.deepEqual(entry.content.items.map((item) => item.id), ['zoom', 'problems', 'layout', 'draft', 'project', 'spacer', 'branch']);
   for (const item of entry.content.items)
   {
     const module = manifest.modules.find((candidate) => candidate.id === item.module);

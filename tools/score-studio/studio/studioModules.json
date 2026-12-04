@@ -538,6 +538,12 @@
       "$note": "The Filter button and its sort, kind and Clear all popover, built when it opens. Listens on the button and closes on an outside press."
     },
     {
+      "id": "galleryActionsMenu",
+      "path": "./galleryActionsMenu.js",
+      "enabled": true,
+      "$note": "The gallery row's more button and the popover that holds the gallery's own actions. Listens on the button and closes on an outside press or Escape."
+    },
+    {
       "id": "listsGallery",
       "path": "./listsGallery.js",
       "enabled": true,
