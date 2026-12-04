@@ -11,6 +11,11 @@ import {
 } from '../features/featureRegistry.js';
 import layoutsConfig from './dockLayouts.json' with { type: 'json' };
 import { DockLayout } from './dockLayout.js';
+import {
+    DefaultStorage,
+    IsDockRequested,
+    ReadStoredLayout,
+} from './dockWorkspaceFlag.js';
 import { DockLayoutBook } from './dockLayoutBook.js';
 import { CreateLayoutManager } from './dockLayoutWiring.js';
 import {
@@ -23,11 +28,17 @@ import {
     CreateParts,
 } from './dockParts.js';
 import { ApplyFeatures } from './dockFeatureSync.js';
+import { BindFloatRedraw } from './dockFloatWindows.js';
 import { StudioTabSync } from './dockStudioTabs.js';
 import { StudioText } from '../../studioText.js';
 
 const DOM = workspace.dom;
 const CHANGE_EVENT = 'change';
+
+export {
+    IsDockRequested,
+    ShouldUseDockWorkspace,
+} from './dockWorkspaceFlag.js';
 
 /** The roles adapters ask for: `DockHostForRole(DockRoles.deployLists)`. */
 export const DockRoles = workspace.roles;
@@ -35,38 +46,6 @@ export const DockRoles = workspace.roles;
 let current = null;
 const modeListeners = [];
 const paneListeners = [];
-
-/** True when the query string or dockWorkspace.json asks for the dock workspace. */
-export function IsDockRequested(search = '', config = workspace)
-{
-    const flag = config.queryFlag;
-    return config.enabled || new URLSearchParams(search).get(flag.name) === flag.value;
-}
-
-/** True when the dock is asked for and the window is not in the narrow layout. */
-export function ShouldUseDockWorkspace({
-    search = '',
-    isNarrow = false,
-    config = workspace,
-})
-{
-    return IsDockRequested(search, config) && !isNarrow;
-}
-
-function readStoredLayout(storage)
-{
-    try
-    {
-        const stored = JSON.parse(storage?.getItem(workspace.storageKey));
-        return stored?.version === workspace.version
-            ? stored
-            : null;
-    }
-    catch
-    {
-        return null;
-    }
-}
 
 function notifyMode(isOn)
 {
@@ -209,7 +188,7 @@ class DockWorkspace
         this.windowList = parts.windowList;
         this.unbinders = [
             ...parts.unbinders,
-            this.#redrawFloatsOnResize(),
+            BindFloatRedraw(this.renderer.floatLayer),
             OnFeaturesChanged(() => ApplyFeatures(this)),
         ];
         this.tabs = new StudioTabSync({
@@ -269,17 +248,9 @@ class DockWorkspace
         notifyMode(true);
     }
 
-    // Floats are drawn on screen when the window shrinks; their saved rect is left alone.
-    #redrawFloatsOnResize()
-    {
-        const onResize = () => this.renderer.floatLayer.Redraw();
-        window.addEventListener(DOM.events.resize, onResize);
-        return () => window.removeEventListener(DOM.events.resize, onResize);
-    }
-
     #loadLayout()
     {
-        const stored = readStoredLayout(this.storage);
+        const stored = ReadStoredLayout(this.storage);
         if (stored)
         {
             return DockLayout.FromJSON(stored, this.registry);
@@ -315,18 +286,6 @@ class DockWorkspace
     }
 }
 
-function defaultStorage()
-{
-    try
-    {
-        return globalThis.localStorage;
-    }
-    catch
-    {
-        return null;
-    }
-}
-
 function watchNarrow(media)
 {
     media?.addEventListener?.(CHANGE_EVENT, (event) =>
@@ -356,7 +315,7 @@ export function InitDockWorkspace(options = {})
         ? matchMedia?.(options.narrowQuery)
         : null;
     current = new DockWorkspace({
-        storage: options.storage ?? defaultStorage(),
+        storage: options.storage ?? DefaultStorage(),
         text: options.text,
     });
     if (!media?.matches)

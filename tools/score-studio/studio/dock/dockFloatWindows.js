@@ -172,3 +172,11 @@ export class FloatLayer
         });
     }
 }
+
+/** Floats are drawn on screen when the window shrinks; their saved rect is left alone. */
+export function BindFloatRedraw(floatLayer)
+{
+    const onResize = () => floatLayer.Redraw();
+    window.addEventListener(DOM.events.resize, onResize);
+    return () => window.removeEventListener(DOM.events.resize, onResize);
+}

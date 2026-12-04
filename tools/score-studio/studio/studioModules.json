@@ -230,6 +230,12 @@
       "$note": "Keeps the features switched off in Settings between sessions and starts the registry at boot."
     },
     {
+      "id": "dockWorkspaceFlag",
+      "path": "./dock/dockWorkspaceFlag.js",
+      "enabled": true,
+      "$note": "The dock workspace's switch and its saved layout in storage. No DOM, no listeners."
+    },
+    {
       "id": "dockLayout",
       "path": "./dock/dockLayout.js",
       "enabled": true,
