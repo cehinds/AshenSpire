@@ -17,6 +17,7 @@ const GIT = 'git';
 const PUSH_FLAG = '--push';
 const FAIL_EXIT = 1;
 const CONFLICT_BLOCK = /<<<<<<< [^\n]*\n([\s\S]*?)=======\n([\s\S]*?)>>>>>>> [^\n]*\n/g;
+const CHECK_TOOL = 'tools/workspace-dev/ws-check.mjs';
 const REGISTER_MESSAGE = 'Refresh the literal counts after merging worker branches';
 const { unionFiles, regenerateFiles, jsonExtension, remote } = Settings.merge;
 
@@ -132,12 +133,20 @@ async function main()
         process.exitCode = FAIL_EXIT;
         return;
     }
+    const check = await Run(process.execPath, [CHECK_TOOL]);
+    if (!Succeeded(check))
+    {
+        console.log(check.output);
+        process.exitCode = FAIL_EXIT;
+        return;
+    }
+    console.log('ws:check OK');
     if (target)
     {
         const push = await Run(GIT, ['push', '--quiet', remote, `HEAD:${target}`]);
         console.log(Succeeded(push) ? `pushed to ${target}` : `push FAILED: ${push.output}`);
     }
-    console.log('ws:merge OK — run ws:check for the mockup comparison');
+    console.log('ws:merge OK');
 }
 
 await main();
