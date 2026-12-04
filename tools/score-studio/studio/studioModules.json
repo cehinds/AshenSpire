@@ -2232,6 +2232,84 @@
       "$note": "Card text (E5): the words the card face prints. Auto writes them from the effects; Custom keeps"
     },
     {
+      "id": "workspaceMenubar",
+      "path": "./workspace/menus/menubar.js",
+      "enabled": true,
+      "$note": "The workspace menu bar (A2): File Edit View Git Tools Window Help on the mockup's buttons. Each"
+    },
+    {
+      "id": "workspaceMenuChrome",
+      "path": "./workspace/menus/menuChrome.js",
+      "enabled": true,
+      "$note": "What the Window menu lets you show or hide of the window itself: toasts and each menu of the"
+    },
+    {
+      "id": "workspaceMenuCommandIndex",
+      "path": "./workspace/menus/menuCommandIndex.js",
+      "enabled": true,
+      "$note": "Studio's menu commands as a flat list, read from menuCommands.json. Pure: the menu map and its"
+    },
+    {
+      "id": "workspaceMenuModel",
+      "path": "./workspace/menus/menuModel.js",
+      "enabled": true,
+      "$note": "Turns a menu of menuMap.json into the rows the kit's menu shows. Pure: what Studio can do"
+    },
+    {
+      "id": "workspaceWindowLayouts",
+      "path": "./workspace/menus/windowLayouts.js",
+      "enabled": true,
+      "$note": "Window > Layouts: the built-in and saved layouts, applying one, saving the arrangement under a"
+    },
+    {
+      "id": "workspaceWindowPanes",
+      "path": "./workspace/menus/windowPanes.js",
+      "enabled": true,
+      "$note": "The Window menu's panel rows: each pane with a check that shows when it is placed. Choosing"
+    },
+    {
+      "id": "workspaceBranchMenu",
+      "path": "./workspace/topbar/branchMenu.js",
+      "enabled": true,
+      "$note": "The branch control (A5): the current Git branch on the button and a menu to switch, manage and"
+    },
+    {
+      "id": "workspaceDeployPill",
+      "path": "./workspace/topbar/deployPill.js",
+      "enabled": true,
+      "$note": "The deploy status pill (A4) and the fold button's dot (A7): what Studio's local server says"
+    },
+    {
+      "id": "workspacePublishMenu",
+      "path": "./workspace/topbar/publishMenu.js",
+      "enabled": true,
+      "$note": "The Publish control (A8): a menu of the branches Studio's Publish dialog can send a pull"
+    },
+    {
+      "id": "workspaceRunMenu",
+      "path": "./workspace/topbar/runMenu.js",
+      "enabled": true,
+      "$note": "The Run control (A6, A9, A10): Studio's chosen build target on the Run button, its caret menu"
+    },
+    {
+      "id": "workspaceStateMenu",
+      "path": "./workspace/topbar/stateMenu.js",
+      "enabled": true,
+      "$note": "Binds a button to a menu whose rows can be off for a reason (no server, no selection): such a"
+    },
+    {
+      "id": "workspaceTopbar",
+      "path": "./workspace/topbar/topbar.js",
+      "enabled": true,
+      "$note": "The workspace top bar, row A: Run, Publish, the branch, the deploy pill and the button that"
+    },
+    {
+      "id": "workspaceTopbarFit",
+      "path": "./workspace/topbar/topbarFit.js",
+      "enabled": true,
+      "$note": "How row A's right side shrinks: fixed widths first, then smaller ones, then icons, then it"
+    },
+    {
       "id": "workspaceBoot",
       "path": "./workspace/workspaceBoot.js",
       "enabled": true,

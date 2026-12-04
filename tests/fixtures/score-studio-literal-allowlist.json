@@ -1026,6 +1026,24 @@
     "tools/score-studio/studio/workspace/kit/valuePicker.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/menus/menuChrome.js": {
+      "max": 14
+    },
+    "tools/score-studio/studio/workspace/menus/menuCommandIndex.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/menus/menuModel.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/menus/menubar.js": {
+      "max": 5
+    },
+    "tools/score-studio/studio/workspace/menus/windowLayouts.js": {
+      "max": 16
+    },
+    "tools/score-studio/studio/workspace/menus/windowPanes.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/workspace/panels/panelsActions.js": {
       "max": 4
     },
@@ -1178,6 +1196,27 @@
     },
     "tools/score-studio/studio/workspace/status/viewScale.js": {
       "max": 32
+    },
+    "tools/score-studio/studio/workspace/topbar/branchMenu.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/workspace/topbar/deployPill.js": {
+      "max": 5
+    },
+    "tools/score-studio/studio/workspace/topbar/publishMenu.js": {
+      "max": 10
+    },
+    "tools/score-studio/studio/workspace/topbar/runMenu.js": {
+      "max": 17
+    },
+    "tools/score-studio/studio/workspace/topbar/stateMenu.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/topbar/topbar.js": {
+      "max": 8
+    },
+    "tools/score-studio/studio/workspace/topbar/topbarFit.js": {
+      "max": 2
     },
     "tools/score-studio/studio/workspace/workspaceBoot.js": {
       "max": 1
