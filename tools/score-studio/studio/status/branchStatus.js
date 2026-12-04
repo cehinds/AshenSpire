@@ -3,13 +3,13 @@
 const GLYPH_SEPARATOR = ' ';
 const PATH_SEPARATOR = '/';
 
-/** The branch name from the button's text (a glyph, a space, then the name), last segment only. */
+/** The branch name from the button's text (a glyph, a space, then the name; a glyph alone is no branch), last segment only. */
 export function BranchName(buttonText)
 {
     const text = String(buttonText ?? '').trim();
     const name = text.includes(GLYPH_SEPARATOR)
         ? text.slice(text.indexOf(GLYPH_SEPARATOR) + GLYPH_SEPARATOR.length)
-        : text;
+        : '';
     return name.split(PATH_SEPARATOR).pop();
 }
 

@@ -181,6 +181,7 @@ test('the status bar branch is the last path segment of the branch the topbar bu
   const { BranchName } = await import('../tools/score-studio/studio/status/branchStatus.js');
   assert.equal(BranchName('⎇ feature/deployable-lists-overlay-workspace-745e8d'), 'deployable-lists-overlay-workspace-745e8d');
   assert.equal(BranchName('⎇ dev'), 'dev');
+  assert.equal(BranchName('⎇'), '', 'a glyph with no name is no branch');
   assert.equal(BranchName(''), '');
   assert.equal(BranchName(undefined), '');
 });
