@@ -82,6 +82,21 @@
     "$note": "Notes written into the saved layout file.",
     "panelsNote": "Every panel and C section: tree (children; T ids are tab groups), zones (center is the gallery), floats, sizes, autoHide, tabs (each group's shown member)."
   },
+  "interaction": {
+    "$note": "Tips and badges of dragging, floating windows and splitters; {size}, {share} and {dock} are filled in.",
+    "floatFullScreen": "Full screen",
+    "floatRestore": "Restore size",
+    "floatDock": "Dock it back in place",
+    "dockBarDrag": "Drag to float or move the whole {dock}",
+    "stackSplitter": "Drag to share space (snaps at quarters, thirds and half). Double-click to split evenly.",
+    "wellSplitter": "Drag to resize (snaps at quarters, thirds and half). Double-click to split evenly.",
+    "zoneSplitter": "Drag to resize (snaps to set sizes); drag small to auto-hide; double-click to auto-hide",
+    "sizeBadge": "{size}px",
+    "shareBadge": "{share}%",
+    "snapSuffix": " · snap",
+    "autoHideBadge": "Release to auto-hide",
+    "edgeReorderRefused": "Those two sit in different docks or lists; drag it off the strip to move it there."
+  },
   "messages": {
     "$note": "Toasts for the layout actions; {title} is a pane or layout name.",
     "hidden": "{title} hidden to the edge. Its pin docks it again.",
