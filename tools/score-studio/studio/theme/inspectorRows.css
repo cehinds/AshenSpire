@@ -25,6 +25,23 @@ body.studio-body .inspector-rows > label
     font-size: 12px;
     color: var(--muted);
 }
+body.studio-body .inspector-rows > label.form-wide
+{
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+}
+body.studio-body .inspector-rows > label.form-wide > :is(input, select)
+{
+    grid-column: 2 / -1;
+}
+body.studio-body .inspector-rows > label.form-wide > .name-hint
+{
+    grid-column: 1 / -1;
+    justify-self: end;
+    font-size: 11px;
+}
 body.studio-body .inspector-rows > .studio-field
 {
     display: grid;
