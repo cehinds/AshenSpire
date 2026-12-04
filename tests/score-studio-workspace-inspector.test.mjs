@@ -89,7 +89,7 @@ test('a list field offers the Studio options; a number field offers 0 to max', (
   assert.deepEqual(rarityChoices.map(choice => choice.value), ['common', 'rare']);
   const costChoices = model.FieldChoices('spCost', fixtureCard(), deps);
   assert.equal(costChoices.length, 11);
-  assert.equal(costChoices[0].value, '0');
+  assert.equal(costChoices[0].value, 0);
   const schools = model.FieldChoices('school', fixtureCard(), deps);
   assert.deepEqual(schools.map(choice => choice.value), inspector.basics.schools);
 });
@@ -120,7 +120,7 @@ test('an HP cost effect shows as the HP cost', () =>
 {
   const card = fixtureCard({ effects: [{ op: 'loseHp', target: 'self', amount: 3 }] });
   const [row] = model.BasicsRows(card, ['hpCost'], deps);
-  assert.equal(row.value, '3');
+  assert.equal(row.value, 3);
 });
 
 test('every view the header offers names a Studio feature or is Properties', () =>

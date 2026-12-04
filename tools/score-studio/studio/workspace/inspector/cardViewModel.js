@@ -133,7 +133,7 @@ function numberChoices(spec)
         { length: spec.max - FIRST_NUMBER + 1 },
         (unused, index) => (
             {
-                value: String(FIRST_NUMBER + index),
+                value: FIRST_NUMBER + index,
                 label: String(FIRST_NUMBER + index),
             }
         ),
@@ -176,14 +176,18 @@ function labelOfValue(choices, value)
 /** One card's value of a field: the value Studio holds and the words shown for it. */
 export function FieldValue(fieldId, def, deps = DefaultDeps)
 {
-    const value = String(FieldReaders[fieldId](def, deps));
+    const raw = FieldReaders[fieldId](def, deps);
     const spec = basics.fields.find((field) => field.id === fieldId);
-    const text = spec.kind === NUMBER_FIELD
-        ? value
-        : labelOfValue(FieldChoices(fieldId, def, deps), value);
+    if (spec.kind === NUMBER_FIELD)
+    {
+        return {
+            value: Number(raw),
+            text: String(raw),
+        };
+    }
     return {
-        value,
-        text,
+        value: String(raw),
+        text: labelOfValue(FieldChoices(fieldId, def, deps), raw),
     };
 }
 
