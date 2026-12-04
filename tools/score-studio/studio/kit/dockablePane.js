@@ -69,7 +69,8 @@ export class DockablePane
         this.splitter = new DockSplitter(this.#splitterHost(), this.text.splitterTip);
         this.#buildPane();
         this.#buildGhost();
-        document.addEventListener(Events.keyDown, event => this.#closeFloatingOnEscape(event));
+        this.escapeListener = event => this.#closeFloatingOnEscape(event);
+        document.addEventListener(Events.keyDown, this.escapeListener);
     }
 
     get Element()
@@ -85,6 +86,11 @@ export class DockablePane
     /** Puts the pane where the stored layout says; call once the page is built. */
     Mount()
     {
+        document.addEventListener(Events.keyDown, this.escapeListener);
+        if (this.options.content.parentNode !== this.body)
+        {
+            this.body.append(this.options.content);
+        }
         this.#mount();
     }
 
@@ -201,6 +207,13 @@ export class DockablePane
                 this.closeButton,
             ],
         );
+        this.body = Render(
+            {
+                tag: Tags.block,
+                className: Classes.body,
+            },
+            [this.options.content],
+        );
         this.pane = Render(
             {
                 tag: Tags.pane,
@@ -209,13 +222,7 @@ export class DockablePane
             },
             [
                 this.head,
-                Render(
-                    {
-                        tag: Tags.block,
-                        className: Classes.body,
-                    },
-                    [this.options.content],
-                ),
+                this.body,
             ],
         );
         this.pane.setAttribute(Attribute.ariaLabel, this.text.title);
@@ -449,6 +456,7 @@ export class DockablePane
     /** Takes the pane out of the page, for a host that shows it somewhere else. */
     Detach()
     {
+        document.removeEventListener(Events.keyDown, this.escapeListener);
         this.#unmount();
         this.pane.remove();
     }
