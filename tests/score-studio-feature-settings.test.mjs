@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { withKitDom } from './helpers/dom.mjs';
+import { readFileSync } from 'node:fs';
 
 globalThis.location ??= { hostname: 'localhost', search: '' };
 globalThis.localStorage ??= {
@@ -339,4 +340,20 @@ test('Settings has a Dock workspace box that saves the choice and reloads', () =
     assert.deepEqual([...saved.values()], ['on']);
     assert.equal(reloads, 2);
   });
+});
+
+test('the settings dialog scrolls its body, keeps Close in the box, and focuses Close on open', () =>
+{
+  withKitDom((dom) =>
+  {
+    InitFeatures({});
+    const body = openSettings(dom);
+    const dialog = body.parentNode.parentNode;
+    const close = dialog.querySelectorAll('button').find((button) => button.textContent === 'Close');
+    assert.ok(close, 'a Close button');
+    assert.equal(close.hasAttribute('autofocus'), true, 'Close takes the first focus, so no field tooltip pops');
+  });
+  const css = readFileSync(new URL('../tools/score-studio/desktopDialogs.css', import.meta.url), 'utf8');
+  assert.match(css, /#advanced-settings-body\s*\{[^}]*overflow-y:\s*auto/);
+  assert.match(css, /desktop-panel[^{]*\{[^}]*max-height/);
 });

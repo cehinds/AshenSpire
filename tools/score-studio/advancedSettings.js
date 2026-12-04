@@ -48,6 +48,7 @@ const CssClass = Object.freeze(
 );
 const FEATURE_SETTINGS = featureTable.settings;
 const HOSTS = featureTable.hostNames;
+const FOCUS_ATTRIBUTE = 'autofocus';
 const DIALOG_FORM_METHOD = 'dialog';
 const FIELD_ID_PREFIX = 'advanced-';
 const EVENT_INPUT = 'input';
@@ -367,7 +368,10 @@ export function CreateAdvancedSettings({
         heading.textContent = StudioText('advancedSettings.heading');
         const actions = CreateElement('div', DialogClass.actions);
         const closeLabel = StudioText('advancedSettings.close');
-        actions.append(CreateElement('button', DialogClass.button, closeLabel));
+        const closeButton = CreateElement('button', DialogClass.button, closeLabel);
+        // Close takes the first focus, so no field's hover tip opens with the dialog.
+        closeButton.setAttribute(FOCUS_ATTRIBUTE, '');
+        actions.append(closeButton);
         form.append(heading, body, actions);
         dialog.append(form);
         dialog.addEventListener('close', () => body.replaceChildren());
