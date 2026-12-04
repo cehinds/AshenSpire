@@ -92,6 +92,32 @@
       "open": "is-open"
     }
   },
+  "reorder": {
+    "$note": "Drag to reorder: the landing line's size and gaps in px, how close a pointer must be to a row, and the names the drag uses.",
+    "primaryButton": 0,
+    "verticalAxis": "y",
+    "rowTolerancePx": 6,
+    "lineThicknessPx": 3,
+    "lineCentrePx": 1,
+    "clickGuardMs": 0,
+    "lineGap": {
+      "afterY": 2,
+      "beforeY": 2,
+      "afterX": 4,
+      "beforeX": 6
+    },
+    "controlsSelector": "input, button, select, .no-drag",
+    "dropTargetSelector": "[data-drop].drop",
+    "dropDataKey": "drop",
+    "dropXKey": "dropX",
+    "itemKeyDataKey": "key",
+    "classes": {
+      "line": "drop-line",
+      "dragActive": "drag-active",
+      "dragging": "dragging",
+      "drop": "drop"
+    }
+  },
   "activeClass": "on",
   "classSeparator": " "
 }

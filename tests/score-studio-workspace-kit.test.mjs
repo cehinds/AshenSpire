@@ -8,6 +8,11 @@ import { ComponentsCss, ApplyLayers, ResolveComponent } from '../tools/score-stu
 import { BindFold, FoldMenuHeads } from '../tools/score-studio/studio/workspace/kit/fold.js';
 import { FoldedKeys } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
 import { MenuPosition, ShowMenu } from '../tools/score-studio/studio/workspace/kit/menu.js';
+import {
+    DropLineBox,
+    DropSlot,
+    ReorderSubset,
+} from '../tools/score-studio/studio/workspace/kit/reorder.js';
 import { StudioText } from '../tools/score-studio/studioText.js';
 import componentData from '../tools/score-studio/studio/workspace/config/components.json' with { type: 'json' };
 import layerData from '../tools/score-studio/studio/workspace/config/layers.json' with { type: 'json' };
@@ -184,6 +189,48 @@ test('a menu opens under its anchor, flips above when short of room, and clamps 
     assert.equal(placement({ ...anchor, right: 300 }, { alignRight: true }).left, 200);
     const zoomed = placement({ ...anchor, top: 180, bottom: 200 }, { zoom: 2 });
     assert.equal(zoomed.top, 104);
+});
+
+test('reorderSubset moves one key among the shown ones and leaves the hidden ones in place', () =>
+{
+    const rows = ['a', 'b', 'c', 'd', 'e'].map(name => ({ name }));
+    const keyOf = row => row.name;
+    ReorderSubset(rows, keyOf, ['a', 'c', 'e'], 0, 2);
+    assert.deepEqual(rows.map(keyOf), ['c', 'b', 'e', 'd', 'a']);
+    ReorderSubset(rows, keyOf, ['c', 'e', 'a'], 2, 0);
+    assert.deepEqual(rows.map(keyOf), ['a', 'b', 'c', 'd', 'e']);
+    ReorderSubset(rows, keyOf, ['b', 'd'], 1, 0);
+    assert.deepEqual(rows.map(keyOf), ['a', 'd', 'c', 'b', 'e']);
+});
+
+function boxNode(box)
+{
+    return { getBoundingClientRect: () => box };
+}
+
+test('the drop slot and landing line follow a column and wrapped rows', () =>
+{
+    const column = [0, 40, 80].map(top => boxNode({ top, bottom: top + 30, height: 30, left: 10, right: 110, width: 100 }));
+    assert.equal(DropSlot(column, 'y', 0, 10), 0);
+    assert.equal(DropSlot(column, 'y', 0, 60), 2);
+    assert.equal(DropSlot(column, 'y', 0, 500), 3);
+    const boxes = column.map(node => node.getBoundingClientRect());
+    assert.deepEqual(DropLineBox(boxes, 0, 'y'), { left: 10, width: 100, top: -3, height: 3 });
+    assert.deepEqual(DropLineBox(boxes, 3, 'y'), { left: 10, width: 100, top: 111, height: 3 });
+    const wrapped = [0, 60, 0, 60].map((left, index) => boxNode({
+        top: index < 2 ? 0 : 50,
+        bottom: index < 2 ? 40 : 90,
+        height: 40,
+        left,
+        right: left + 50,
+        width: 50,
+    }));
+    assert.equal(DropSlot(wrapped, 'x', 70, 20), 1);
+    assert.equal(DropSlot(wrapped, 'x', 5, 70), 2);
+    assert.equal(DropSlot(wrapped, 'x', 500, 20), 2);
+    assert.equal(DropSlot(wrapped, 'x', 5, 300), 4);
+    const wrappedBoxes = wrapped.map(node => node.getBoundingClientRect());
+    assert.deepEqual(DropLineBox(wrappedBoxes, 4, 'x'), { left: 114, width: 3, top: 50, height: 40 });
 });
 
 test('a menu entry with no action is a disabled item with the not-wired tip', () =>
