@@ -57,7 +57,7 @@ const DockClass = Object.freeze(
         EntityPreview: 'customization-entity-preview',
         PreviewBody: 'customization-preview-body',
         EntityDetails: 'customization-entity-details',
-        QuickFields: 'form-grid customization-quick-fields',
+        QuickFields: 'form-grid inspector-rows customization-quick-fields',
         ContextFields: 'customization-context-fields',
         CardMenuWrap: 'studio-menu customization-card-menu-wrap',
         CardMenuButton: 's-btn s-btn-icon customization-card-menu-button',

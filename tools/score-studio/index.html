@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="tools/score-studio/studio/kit/dockablePane.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/theme/tokens.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/theme/inspector.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/theme/inspectorRows.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/dock/dockWorkspace.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/status/statusBar.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/history/historyPane.css" />
@@ -220,7 +221,7 @@
                 </div>
               </div>
             </summary>
-            <div class="form-grid">
+            <div class="form-grid inspector-rows">
               <div class="form-wide">
                 <label for="edit-name" data-text="cardsTab.basics.name"></label>
                 <div class="name-input-row">
@@ -306,7 +307,7 @@
               <label class="studio-toggle" data-text-title="cardsTab.upgradeSection.previewTip" data-text-end="cardsTab.upgradeSection.preview"><input id="toggle-upgraded-preview" type="checkbox" /></label>
             </summary>
             <div id="upgrade-features-list" class="active-features-list" data-text-aria-label="cardsTab.upgradeRows.listLabel"></div>
-            <div class="form-grid upgrade-costs">
+            <div class="form-grid inspector-rows upgrade-costs">
               <label><span class="cost-label" data-text="cardsTab.upgradeSection.spCost"></span><input id="upgrade-sp" type="number" min="0" max="10" /></label>
               <label><span class="cost-label" data-text="cardsTab.upgradeSection.mpCost"></span><input id="upgrade-mp" type="number" min="0" max="10" /></label>
             </div>
@@ -348,7 +349,7 @@
               <h3 data-text="cardsTab.override.heading"></h3>
               <label class="studio-toggle" data-text-end="cardsTab.override.enable"><input id="edit-override-enabled" type="checkbox" /></label>
             </summary>
-            <div id="override-fields" class="form-grid hidden">
+            <div id="override-fields" class="form-grid inspector-rows hidden">
               <label data-text="cardsTab.override.rank"><input id="edit-override-rank" type="number" min="0" max="10" data-text-placeholder="cardsTab.override.auto" /></label>
               <label data-text="cardsTab.override.cp"><input id="edit-override-cp" type="number" data-text-placeholder="cardsTab.override.auto" /></label>
             </div>
@@ -419,7 +420,7 @@
               <h3 data-text="itemsTab.basics.heading"></h3>
               <button id="btn-item-autoname" class="s-btn s-btn-sm" type="button" data-text-title="itemsTab.basics.autoNameTip" data-text="itemsTab.basics.autoName"></button>
             </summary>
-            <div class="form-grid">
+            <div class="form-grid inspector-rows">
               <label class="form-wide" data-text="itemsTab.basics.name"><input id="item-edit-name" type="text" />
                 <span id="item-convention-hint" class="studio-muted name-hint"></span>
               </label>
@@ -469,7 +470,7 @@
               <h3 data-text="cardsTab.override.heading"></h3>
               <label class="studio-toggle" data-text-end="cardsTab.override.enable"><input id="item-override-enabled" type="checkbox" /></label>
             </summary>
-            <div id="item-override-fields" class="form-grid hidden">
+            <div id="item-override-fields" class="form-grid inspector-rows hidden">
               <label data-text="cardsTab.override.rank"><input id="item-override-rank" type="number" min="0" max="10" data-text-placeholder="cardsTab.override.auto" /></label>
               <label data-text="cardsTab.override.cp"><input id="item-override-cp" type="number" data-text-placeholder="cardsTab.override.auto" /></label>
             </div>
