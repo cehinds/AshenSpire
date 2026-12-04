@@ -1,0 +1,82 @@
+// The card's ⋮ menu: Studio's own card actions (CardMenuActions) in the mockup's menu shape,
+// and the Class and Type fields when the header is too narrow to show them.
+import inspector from '../config/inspector.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { CardMenuActions } from '../../cardJsonDialog.js';
+import { WorkspaceToast } from '../kit/toast.js';
+import { BasicsRows } from './cardViewModel.js';
+import { WithCardSelected } from './cardFieldEdits.js';
+import { PickAndApply } from './inspectorUi.js';
+
+const { menu, glyphs } = inspector;
+const SEPARATOR_ENTRY = '-';
+const TIGHT_TIP_TEXT = 'workspaceInspector.header.tightTip';
+
+function isSkipped(action)
+{
+    return menu.skipKeys.some((key) => StudioText(key) === action.label);
+}
+
+function iconOf(action)
+{
+    const key = Object.keys(menu.icons).find((textKey) => StudioText(textKey) === action.label);
+    return key
+        ? menu.icons[key]
+        : menu.defaultIcon;
+}
+
+function isDanger(action)
+{
+    return menu.dangerKeys.some((key) => StudioText(key) === action.label);
+}
+
+function runnerOf(card, action)
+{
+    if (action.enabled === false)
+    {
+        return () => WorkspaceToast(action.hint || action.label, null);
+    }
+    return () => WithCardSelected(card.id, () => action.run());
+}
+
+function itemOf(card, action)
+{
+    return {
+        icon: iconOf(action),
+        label: action.label,
+        tip: action.hint,
+        danger: isDanger(action),
+        run: runnerOf(card, action),
+    };
+}
+
+function studioItems(card)
+{
+    const actions = [];
+    WithCardSelected(card.id, () => actions.push(...CardMenuActions()));
+    return actions
+        .filter((action) => !isSkipped(action))
+        .map((action) => action.separator
+            ? SEPARATOR_ENTRY
+            : itemOf(card, action));
+}
+
+function tightItem(card, fieldId, anchor)
+{
+    const [row] = BasicsRows(card, [fieldId]);
+    return {
+        icon: glyphs.fieldIcon,
+        label: `${row.label}: ${row.text}`,
+        tip: StudioText(TIGHT_TIP_TEXT),
+        run: () => PickAndApply(anchor, card, row),
+    };
+}
+
+/** The menu's entries for the card; tight puts Class and Type first. */
+export function CardMenuItems(card, anchor, tight)
+{
+    const fields = tight
+        ? [...menu.tightFields.map((fieldId) => tightItem(card, fieldId, anchor)), SEPARATOR_ENTRY]
+        : [];
+    return [...fields, ...studioItems(card)];
+}

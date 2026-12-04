@@ -57,6 +57,7 @@
     "menuValue": "1",
     "field": "field",
     "source": "source",
+    "dataLabel": "lbl",
     "fieldCols": "--field-cols",
     "fieldLabel": "--field-label"
   },
@@ -68,7 +69,8 @@
     "label": ":scope > .section-label",
     "labelName": ":scope > .section-label > span",
     "eSection": ":scope > .e-section",
-    "dCard": ".d-card"
+    "dCard": ".d-card",
+    "pin": ":scope > .pin"
   },
   "ids": {
     "$note": "Pane ids the inspector fills.",
@@ -92,6 +94,13 @@
   "views": {
     "$note": "The D header's view menu, in order. mount is where the view's Studio element lives (a selector, or a StudioUi handle whose element it is); start is the Studio function that fills it.",
     "default": "properties",
+    "mountedStyle": {
+      "$note": "What a mounted Studio element is given so it shows in the page: the old pane's own rule for its views (a tab panel is hidden until it is the active tab).",
+      "display": "flex",
+      "flex-direction": "column",
+      "height": "auto",
+      "overflow": "visible"
+    },
     "list": [
       {
         "id": "properties",
@@ -151,7 +160,7 @@
       "editorDock.cardMenu.removeFromDeck": "−",
       "editorDock.cardMenu.rebalance": "⚖",
       "editorDock.cardMenu.editArt": "◐",
-      "editorDock.cardMenu.viewJson": "{ }",
+      "editorDock.cardMenu.viewJson": "{}",
       "editorDock.cardMenu.exportJson": "⤓"
     },
     "dangerKeys": [
@@ -161,24 +170,29 @@
       "editorDock.cardMenu.resetSectionOrder",
       "editorDock.pane.undock"
     ],
-    "tightFields": ["class", "type"]
+    "tightFields": ["class", "type"],
+    "tightLabels": {
+      "$note": "The header buttons the narrow state hides: the mockup's CSS finds them by this data label.",
+      "class": "D6",
+      "type": "D7"
+    }
   },
   "basics": {
-    "$note": "The Card basics fields. kind list picks from choices; number picks 0 to max or a typed number. shown lists the ones a card starts with; + Add offers the rest.",
+    "$note": "The Card basics fields. kind list picks from choices; number picks 0 to max or a typed number. keys are the card's own properties: a field the card holds none of reads as the game's default. shown lists the ones a card starts with; + Add offers the rest.",
     "shown": ["class", "school", "type", "rarity", "target", "spCost", "mpCost"],
     "defaultColumns": 2,
     "defaultLabelWidth": 56,
     "minLabelWidth": 24,
     "fields": [
-      { "id": "class", "kind": "list", "select": "edit-class" },
-      { "id": "school", "kind": "list" },
-      { "id": "type", "kind": "list" },
-      { "id": "rarity", "kind": "list", "select": "edit-rarity" },
-      { "id": "target", "kind": "list", "select": "edit-target" },
-      { "id": "spCost", "kind": "number", "max": 10 },
-      { "id": "mpCost", "kind": "number", "max": 10 },
-      { "id": "hpCost", "kind": "number", "max": 10 },
-      { "id": "costRule", "kind": "list" }
+      { "id": "class", "keys": ["class"], "kind": "list", "select": "edit-class" },
+      { "id": "school", "keys": ["tags"], "kind": "list" },
+      { "id": "type", "keys": ["cardType","type"], "kind": "list" },
+      { "id": "rarity", "keys": ["rarity"], "kind": "list", "select": "edit-rarity" },
+      { "id": "target", "keys": ["tags"], "kind": "list", "select": "edit-target" },
+      { "id": "spCost", "keys": ["staminaCost","cost"], "kind": "number", "max": 10 },
+      { "id": "mpCost", "keys": ["manaCost"], "kind": "number", "max": 10 },
+      { "id": "hpCost", "keys": ["effects"], "kind": "number", "max": 10 },
+      { "id": "costRule", "keys": ["costRule"], "kind": "list" }
     ],
     "schools": ["martial", "magic", "both"],
     "costRules": ["formula", "set"],

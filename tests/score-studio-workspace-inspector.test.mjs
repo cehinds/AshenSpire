@@ -4,9 +4,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import commandTable from '../tools/score-studio/studio/cardCommands.json' with { type: 'json' };
-import inspector from '../tools/score-studio/studio/workspace/config/inspector.json' with { type: 'json' };
-import featureTable from '../tools/score-studio/studio/features/features.json' with { type: 'json' };
+const STUDIO_URL = '../tools/score-studio/';
+const readJson = (path) => JSON.parse(readFileSync(
+  fileURLToPath(new URL(STUDIO_URL + path, import.meta.url)),
+  'utf8',
+));
+const commandTable = readJson('studio/cardCommands.json');
+const featureTable = readJson('studio/features/features.json');
+const inspector = readJson('studio/workspace/config/inspector.json');
 
 const store = new Map();
 globalThis.localStorage ??= {
@@ -108,12 +113,14 @@ test('the fields not shown yet are what + Add offers', () =>
   assert.deepEqual(model.FreeFieldIds(inspector.basics.fields.map(field => field.id)), []);
 });
 
-test('an edited card marks its fields as its own', () =>
+test('a field the card holds is its own; one it lacks reads as the default', () =>
 {
-  const edited = model.BasicsRows(fixtureCard({ _edited: true }), ['class'], deps);
-  const untouched = model.BasicsRows(fixtureCard(), ['class'], deps);
-  assert.equal(edited[0].source, inspector.basics.ownSource);
-  assert.equal(untouched[0].source, inspector.basics.defaultSource);
+  const own = model.BasicsRows(fixtureCard(), ['class'], deps);
+  const lacking = fixtureCard();
+  delete lacking.class;
+  const inherited = model.BasicsRows(lacking, ['class'], deps);
+  assert.equal(own[0].source, inspector.basics.ownSource);
+  assert.equal(inherited[0].source, inspector.basics.defaultSource);
 });
 
 test('an HP cost effect shows as the HP cost', () =>
@@ -138,10 +145,7 @@ test('every view the header offers names a Studio feature or is Properties', () 
 
 test('the inspector words exist for every view and field', () =>
 {
-  const text = JSON.parse(readFileSync(
-    fileURLToPath(new URL('../tools/score-studio/studioText/workspaceInspector.json', import.meta.url)),
-    'utf8',
-  ));
+  const text = readJson('studioText/workspaceInspector.json');
   for (const view of inspector.views.list)
   {
     assert.ok(text.views[view.id], view.id);

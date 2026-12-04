@@ -4,6 +4,7 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { UndoLast } from '../../history.js';
+import { ApplyFieldValue } from './cardFieldEdits.js';
 import { El } from '../kit/el.js';
 import { MakeComponent } from '../kit/components.js';
 import { WorkspaceToast } from '../kit/toast.js';
@@ -12,6 +13,7 @@ import { ValuePicker } from '../kit/valuePicker.js';
 const { classes, tags, attributes } = inspector;
 const UNDO_TEXT = 'workspaceInspector.section.undo';
 const SEARCH_TEXT = 'workspaceInspector.header.searchField';
+const CHANGED_TEXT = 'workspaceInspector.basics.changed';
 
 /** A dropdown button showing its value; the click calls open(button). */
 export function ValueButton(text, title, open)
@@ -62,4 +64,23 @@ export function EmptyLine(text)
 export function MutedLine(text)
 {
     return El(tags.div, classes.muted, text);
+}
+
+function wordsOfValue(row, value)
+{
+    const picked = row.choices.find((choice) => choice.value === value);
+    return picked?.label ?? String(value);
+}
+
+/** Opens the field's picker; the pick goes to Studio as one undoable edit, and a toast says so. */
+export function PickAndApply(anchor, card, row)
+{
+    PickField(anchor, row, (value) =>
+    {
+        ApplyFieldValue(card.id, row.id, value);
+        ToastWithUndo(StudioText(CHANGED_TEXT, {
+            field: row.label,
+            value: wordsOfValue(row, value),
+        }));
+    });
 }

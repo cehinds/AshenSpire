@@ -203,7 +203,7 @@ function rowOf(spec, def, deps)
         text: own.text,
         choices: FieldChoices(spec.id, def, deps),
         allowNumber: spec.kind === NUMBER_FIELD,
-        source: def._edited
+        source: spec.keys.some((key) => def[key] !== undefined)
             ? basics.ownSource
             : basics.defaultSource,
         locked: spec.id === COST_RULE_FIELD && IsPriceFixed(def),
