@@ -195,7 +195,10 @@ body.dock-workspace-on .dockws-edge-tab {
   font-size: 12px;
   cursor: pointer;
 }
-body.dock-workspace-on .dockws-edge-tab:hover { color: var(--st-text); background: var(--st-border); }
+body.dock-workspace-on .dockws-edge-tab:hover {
+  color: var(--st-text);
+  background: var(--st-border);
+}
 body.dock-workspace-on .dockws-edge-left .dockws-edge-tab,
 body.dock-workspace-on .dockws-edge-right .dockws-edge-tab { writing-mode: vertical-rl; }
 body.dock-workspace-on .dockws-edge-bottom .dockws-edge-tab { padding: 2px 8px; }
