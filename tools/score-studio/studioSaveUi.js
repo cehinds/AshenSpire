@@ -18,6 +18,13 @@ import {
     StudioPackCardsPath,
     StableJson,
 } from './studioSaveFiles.js';
+import {
+    ListLoadouts,
+    LoadoutsLoaded,
+    MarkLoadoutsSaved,
+    ReplaceLoadouts,
+} from './loadoutStore.js';
+import { MigrateDecksIntoStore } from './studio/deckItemMigrationApply.js';
 import { StudioText } from './studioText.js';
 import { ApplyScoringChanges, ScoringChanges } from './weightsStaging.js';
 
@@ -186,9 +193,27 @@ function registerDecksFile(deps)
         name: decksName,
         path: StudioSaveFiles[decksName].path,
         read: () => ({ decks: state.customDecks }),
+        // Decks lose their itemKeys into loadouts, so neither file is written without the other.
+        canSave: LoadoutsLoaded,
         apply: (data) =>
         {
-            state.customDecks = clone(data.decks);
+            state.customDecks = MigrateDecksIntoStore(clone(data.decks));
+        },
+    });
+}
+
+function registerLoadoutsFile()
+{
+    const loadoutsName = StudioSaveFileNames.Loadouts;
+    RegisterStudioSaveFile({
+        name: loadoutsName,
+        path: StudioSaveFiles[loadoutsName].path,
+        read: () => ({ loadouts: ListLoadouts() }),
+        canSave: LoadoutsLoaded,
+        apply: (data) =>
+        {
+            ReplaceLoadouts(data.loadouts, { silent: true });
+            MarkLoadoutsSaved();
         },
     });
 }
@@ -281,12 +306,23 @@ class StudioSaveUi
     }
 
     // With a draft, the files it carries (cards, art layers) come from the draft.
-    applySavedFiles({ draftApplies })
+    applySavedFiles({ draftApplies, draft })
     {
         const skipNames = draftApplies
-            ? draftCarriedFiles
+            ? this.#carriedFileNames(draft)
             : [];
         this.#controller.applyLoaded(skipNames);
+    }
+
+    // The loadouts file is carried by the draft only when the draft holds a loadouts list.
+    #carriedFileNames(draft)
+    {
+        return Array.isArray(draft?.loadouts)
+            ? [
+                ...draftCarriedFiles,
+                StudioSaveFileNames.Loadouts,
+            ]
+            : draftCarriedFiles;
     }
 
     async save()
@@ -299,12 +335,18 @@ class StudioSaveUi
             pill.textContent = StudioSavePillText.Saving;
         }
         const sentCards = this.#deps.snapshotPackCards();
+        const sentLoadouts = StableJson(ListLoadouts());
         const outcome = await this.#controller.save();
         if (savedResults.includes(outcome.result))
         {
             this.#markCardsSaved(sentCards);
+            this.#markLoadoutsSaved(sentLoadouts);
         }
         this.#deps.toast(this.#outcomeText(outcome));
+        if (!LoadoutsLoaded())
+        {
+            this.#deps.toast(StudioText('toolsDialogs.studioSaveUi.loadoutsNotLoaded'));
+        }
         if (outcome.result === StudioSaveResult.Failed)
         {
             this.#showFailed(pill, outcome.detail);
@@ -371,17 +413,21 @@ class StudioSaveUi
             [StudioSaveFileNames.Decks]: {
                 decks: arrayOr(draft.customDecks, state.customDecks),
             },
+            [StudioSaveFileNames.Loadouts]: {
+                loadouts: arrayOr(draft.loadouts, ListLoadouts()),
+            },
             [StudioSaveFileNames.Weights]: draftWeightsData(draft, state.repoScoring),
         };
     }
 
-    // Templates, decks and weight settings count only when the draft carries them.
-    // An older draft keeps the saved ones.
+    // Templates, decks, loadouts and weight settings count only when the draft carries them.
+    // A file with no saved copy has nothing to differ from, so it never raises the choice.
     #draftComparedNames(draft)
     {
         const optionalKeys = {
             [StudioSaveFileNames.Templates]: draft.templates,
             [StudioSaveFileNames.Decks]: draft.customDecks,
+            [StudioSaveFileNames.Loadouts]: draft.loadouts,
             [StudioSaveFileNames.Weights]: draft.weightSettings?.categories,
         };
         const carried = draftCarriedFiles.filter((name) => !(name in optionalKeys));
@@ -390,7 +436,7 @@ class StudioSaveUi
         return [
             ...carried,
             ...optional,
-        ];
+        ].filter((name) => this.#controller.isOnDisk(name));
     }
 
     #draftMatchesSavedFiles(draft)
@@ -426,6 +472,7 @@ class StudioSaveUi
         };
         const savedTemplates = this.#controller.loadedFile(StudioSaveFileNames.Templates);
         const savedDecks = this.#controller.loadedFile(StudioSaveFileNames.Decks);
+        const savedLoadouts = this.#controller.loadedFile(StudioSaveFileNames.Loadouts);
         // Saved cards already live in the game's card file, so the draft drops its card edits.
         Object.assign(
             draft,
@@ -436,6 +483,7 @@ class StudioSaveUi
                 itemArtLayers: savedArt.itemArtLayers,
                 templates: savedTemplates?.templates ?? [],
                 customDecks: savedDecks?.decks ?? state.customDecks,
+                loadouts: savedLoadouts?.loadouts ?? ListLoadouts(),
             }),
         );
         this.#putSavedWeightsIntoDraft(draft);
@@ -471,6 +519,15 @@ class StudioSaveUi
         if (unchangedSinceSend)
         {
             this.#controller.acceptCurrent(StudioSaveFileNames.Cards);
+        }
+    }
+
+    // An edit made while the Save was in flight keeps the loadouts Draft.
+    #markLoadoutsSaved(sentLoadouts)
+    {
+        if (StableJson(ListLoadouts()) === sentLoadouts)
+        {
+            MarkLoadoutsSaved();
         }
     }
 
@@ -510,6 +567,7 @@ export function InitStudioSaveUi(deps)
     });
     registerCardsFile(deps);
     registerArtLayersFile(deps);
+    registerLoadoutsFile();
     registerDecksFile(deps);
     registerWeightsFile(deps);
     return new StudioSaveUi(deps, controller);

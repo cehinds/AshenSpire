@@ -36,6 +36,7 @@ import { CreateDeckReorder } from './deckTileReorder.js';
 import { OpenDeckTileMenu } from './deckTileMenu.js';
 import { DeckMenuEntries } from './deckTileMenuEntries.js';
 import { StudioText } from './studioText.js';
+import { MigrateDecksIntoStore } from './studio/deckItemMigrationApply.js';
 
 const {
     classes,
@@ -736,6 +737,12 @@ class DeckWorkspace
                 ...imported.importedCards,
             ];
         }
+        MigrateDecksIntoStore([
+            {
+                ...imported.deck,
+                itemKeys: imported.deckItemKeys,
+            },
+        ]);
         this.#state.customDecks = imported.customDecks;
         this.#ctx.saveDraft({ autoName: false });
         this.#ctx.syncAllViews();

@@ -1,0 +1,187 @@
+/* Dense one-line rows: label on the left, value on the right.
+   A value reads as plain text until it is hovered or focused, then it shows its control. */
+
+body.studio-body .inspector-section
+{
+    container-type: inline-size;
+}
+body.studio-body .inspector-rows
+{
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 4px 12px;
+    align-items: center;
+    --source-dot: radial-gradient(circle, var(--accent) 0 3px, transparent 3.5px);
+}
+@container (max-width: 300px)
+{
+    body.studio-body .inspector-rows
+    {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+}
+body.studio-body .inspector-rows > label
+{
+    display: contents;
+    font-size: 12px;
+    color: var(--muted);
+}
+body.studio-body .inspector-rows > label.form-wide
+{
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+}
+body.studio-body .inspector-rows > label.form-wide > :is(input, select)
+{
+    grid-column: 2 / -1;
+}
+body.studio-body .inspector-rows > label.form-wide > .name-hint
+{
+    grid-column: 1 / -1;
+    justify-self: end;
+    font-size: 11px;
+}
+body.studio-body .inspector-rows > .studio-field
+{
+    display: contents;
+    font-size: 12px;
+    color: var(--muted);
+}
+body.studio-body .inspector-rows .cost-label,
+body.studio-body .inspector-rows > label > span:first-child
+{
+    gap: 4px;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+/* Values: text until hovered. */
+body.studio-body .inspector-rows :is(input:not([type="checkbox"]), select)
+{
+    width: 100%;
+    height: 26px;
+    padding: 0 6px 0 16px;
+    font-size: 12.5px;
+    color: var(--fg);
+    background: var(--source-dot) no-repeat left 6px center / 8px 8px;
+    text-align: right;
+    text-align-last: right;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    appearance: none;
+    cursor: pointer;
+}
+body.studio-body .inspector-rows input:not([type="checkbox"])
+{
+    cursor: text;
+}
+body.studio-body .inspector-rows input[type="number"]
+{
+    appearance: textfield;
+}
+body.studio-body .inspector-rows select
+{
+    padding-right: 18px;
+}
+body.studio-body .inspector-rows :is(input:not([type="checkbox"]), select):hover
+{
+    background-color: var(--raised);
+    border-color: var(--line);
+}
+body.studio-body .inspector-rows :is(input:not([type="checkbox"]), select):focus-visible
+{
+    background-color: var(--raised);
+    border-color: var(--accent);
+    outline: none;
+}
+body.studio-body .inspector-rows select:is(:hover, :focus-visible)
+{
+    background-image: var(--source-dot), var(--select-caret);
+    background-position: left 6px center, right 6px center;
+    background-size: 8px 8px, 8px 5px;
+}
+body.studio-body .inspector-rows select option
+{
+    color: var(--fg);
+    background: var(--panel);
+}
+body.studio-body .inspector-rows .feature-score
+{
+    padding: 0 5px;
+    font-size: 10px;
+    border: 0;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+}
+body.studio-body .inspector-rows .school-checks
+{
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 26px;
+}
+body.studio-body .inspector-rows .studio-check
+{
+    gap: 4px;
+    font-size: 12.5px;
+}
+
+/* Wide rows keep their stacked label for text areas. */
+body.studio-body .inspector-rows .form-wide
+{
+    gap: 4px;
+    font-size: 12px;
+}
+body.studio-body .inspector-rows .form-wide textarea
+{
+    background: transparent;
+    border-color: var(--line);
+}
+body.studio-body .inspector-rows .form-wide textarea:hover
+{
+    background: var(--raised);
+}
+body.studio-body .inspector-rows .form-wide textarea:focus-visible
+{
+    border-color: var(--accent);
+    outline: none;
+}
+
+/* The name row: label, then the name with its auto switch on the same line. */
+body.studio-body .inspector-rows > .form-wide:has(.name-input-row)
+{
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+}
+body.studio-body .inspector-rows > .form-wide > label[for="edit-name"]
+{
+    grid-column: 1;
+    font-size: 12px;
+    color: var(--muted);
+}
+body.studio-body .inspector-rows .name-input-row
+{
+    display: flex;
+    grid-column: 2 / -1;
+    gap: 6px;
+}
+body.studio-body .inspector-rows .name-input-row > input
+{
+    flex: 1 1 auto;
+}
+body.studio-body .inspector-rows .name-input-row .studio-switch
+{
+    flex-direction: row;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--muted);
+}
+body.studio-body .inspector-rows .name-hint
+{
+    grid-column: 1 / -1;
+    justify-self: end;
+    font-size: 11px;
+}

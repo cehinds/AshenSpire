@@ -1,0 +1,44 @@
+{
+  "$note": "The History pane's timeline. areas names each undoable part of a snapshot (its top-level key) by a text key; kinds say where an entry stands against the current state; memoLimit is how many snapshot pairs keep their worked-out labels.",
+  "kinds": {
+    "past": "past",
+    "current": "current",
+    "future": "future"
+  },
+  "areas": {
+    "scoring": "history.areas.scoring",
+    "baselineRanks": "history.areas.scoring",
+    "cards": "history.areas.cards",
+    "items": "history.areas.items",
+    "artLayers": "history.areas.art",
+    "itemArtLayers": "history.areas.art",
+    "customClasses": "history.areas.classes",
+    "customDecks": "history.areas.decks",
+    "loadouts": "history.areas.loadouts",
+    "galleryOrder": "history.areas.order",
+    "subclassCatalog": "history.areas.subclasses",
+    "templates": "history.areas.templates"
+  },
+  "view": {
+    "listTag": "div",
+    "rowTag": "button",
+    "buttonType": "button",
+    "listClass": "history-list",
+    "rowClass": "history-row",
+    "currentClass": "is-current",
+    "futureClass": "is-future",
+    "currentAttribute": "aria-current",
+    "currentValue": "true",
+    "typeAttribute": "type",
+    "separator": ", ",
+    "text": {
+      "opened": "history.opened",
+      "edited": "history.edited",
+      "other": "history.other",
+      "empty": "history.empty"
+    },
+    "clickEvent": "click",
+    "paneClass": "history-pane"
+  },
+  "memoLimit": 200
+}

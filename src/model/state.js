@@ -43,6 +43,7 @@ import { bindTurnStamina } from './turnStamina.js';
 // The classic loader can reach state while the loadout facade is initializing.
 // Read its exports when a run is created/restored, after that cycle settles.
 import * as Loadout from './loadout.js';
+import { ResolveDeployedStartingCardIds } from './loadout/deployedStartingDeck.js';
 import { chargeKindForFlask, createFlaskCharges, flaskCapacity } from './gracerefill.js';
 import { syncFlaskGrowth } from './flaskgrowth.js';
 import { classAttributePreset, creationModeSnapshot, defaultCreationModeId, normalizeRunAttributes } from './attributes.js';
@@ -233,12 +234,16 @@ export function createRunState({
   profileMeta = {},
   // Read-only reference runs may keep a deep-frozen canonical profile uncopied.
   shareFrozenProfile = false,
+  // The Studio deployment to honour; unset reads the one this build shipped with.
+  studioDeployment = undefined,
 }) {
   if (![1, 2].includes(combatExpansionVersion)) throw new Error('combatExpansionVersion must be 1 or 2');
   if (![null, 1].includes(enemyKnowledgeVersion)) throw new Error('enemyKnowledgeVersion must be 1 or null');
   if (![null, 1, 2].includes(reactionRulesVersion) || (reactionRulesVersion >= 1 && combatExpansionVersion !== 2)) throw new Error('Reaction rules require an expanded run');
   const profileSubject = { gameProfile };
   const configured = isConfiguredRun(profileSubject);
+  const deployedCardIds = ResolveDeployedStartingCardIds(registries, classId, studioDeployment);
+  const deployed = deployedCardIds.length > 0;
   const levelRewardRules = RunLevelRewardRules(registries, gameProfile);
   // A configured profile (Core 2) fights expanded combat with the profile's own
   // reaction rules whatever the caller asked — engine/combat.js createCombat
@@ -390,7 +395,7 @@ export function createRunState({
     smithingStonesRefined: 0, // refined Smithing Stones (SPEC §15.3)
     itemUpgradeLevels: {},
     smithingRewardClaims: [],
-    deck: configured ? [] : Loadout.startingDeckRefs(registries, loadout, classId).map((ref) => ({ ...createCardInstance(ref.cardId, false, idGen), ...ref })),
+    deck: configured ? [] : Loadout.startingDeckRefs(registries, loadout, classId, studioDeployment).map((ref) => ({ ...createCardInstance(ref.cardId, false, idGen), ...ref })),
     sideboard: [], // owned cards the deck editor took out of the deck (SPEC §14.1)
     // SPEC §14.3: owned sigils not installed anywhere, and the sigil slots cut
     // into items ({ [itemRef]: (sigilId|null)[] }, keyed like itemMounts).
@@ -464,13 +469,19 @@ export function createRunState({
     derivedStatOptions,
     preserveDeficits: false,
   });
+  // A deployed list replaces the opening deck outright, before the setup below
+  // stamps it: no gear grants and no minted starters.
+  if (deployed)
+  {
+    deployDeck(run, deployedCardIds, idGen);
+  }
   // Starting choices must see package and weapon grants, because those cards
   // count toward copy limits and distinct-family eligibility.
   Loadout.reconcileGrantedCards(registries, run);
   // Starter families keep their weak action-only face even when their reward
   // catalogue defaults to an advanced Mana-costing profile.
   if (run.progressionRulesVersion === 1) for (const inst of run.deck) if (registries.cards.get(inst.cardId).gradeProfiles) inst.abilityRank = 0;
-  for (const ref of configured ? [] : startingAbilityRefs(registries, run, startingAbilityIds, profileMeta.settings || {})) {
+  for (const ref of configured || deployed ? [] : startingAbilityRefs(registries, run, startingAbilityIds, profileMeta.settings || {})) {
     run.deck.push({ ...createCardInstance(ref.cardId, false, idGen), ...ref });
   }
   // Stamp only after every opening card exists. Starting ability grades own
@@ -482,8 +493,13 @@ export function createRunState({
   // deck exists — and "bound cards are dealt first, in sourceOrder" is a
   // statement about the deck a run BEGINS with, not about later arrivals.
   Loadout.orderStartingDeck(registries, run);
-  if (!configured) ensureExpandedStarterCoverage(registries, run);
+  if (!configured && !deployed) ensureExpandedStarterCoverage(registries, run);
+  const stampedDeployedDeck = run.deck;
   initializeGameProfileRun(registries, run, { profileMeta });
+  if (deployed)
+  {
+    run.deck = stampedDeployedDeck;
+  }
   // Core: the authored deck exists now; add what the worn gear's grantedCards lend (owner 2026-10-19).
   if (configured) {
     Loadout.reconcileGrantedCards(registries, run);
@@ -506,6 +522,14 @@ export function createRunState({
   StampFeatureModelVersions(run, featureCatalog);
   closeLedger(run);
   return run;
+}
+
+function deployDeck(run, cardIds, idGen)
+{
+  run.deck = createDeck(cardIds, idGen);
+  run.startingDeckDeployed = true;
+  run.sideboard = [];
+  run.equipmentAttackSlotCount = 0;
 }
 
 function derivedOptions(registries, extra = {}) {
@@ -860,6 +884,7 @@ export const RUN_SHAPE = [
   { key: 'featureModelVersions', type: 'object', optional: true },
   { key: 'collectedCardIds', type: 'array', optional: true },
   { key: 'starterCardIds', type: 'array', optional: true },
+  { key: 'startingDeckDeployed', type: 'boolean', optional: true },
   { key: 'deckEditorOrder', type: 'object', optional: true },
   { key: 'gameProfile', type: 'object', optional: true },
   { key: 'rangePolicy', type: 'object', optional: true },

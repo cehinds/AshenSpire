@@ -1,6 +1,6 @@
-// tools/score-studio-save.mjs — local repo read/write helpers for Score Studio (scoring.json + cardArtLayers.json).
+// tools/score-studio-save.mjs — local repo read/write helpers for Score Studio's files.
 //
-// Used by tools/serve.mjs on localhost only. All paths are validated to stay inside the repository root.
+// Used by tools/serve.mjs on localhost only. Every path is checked to stay inside the repo root.
 
 import {
     readFileSync,
@@ -28,7 +28,8 @@ import {
     StudioSaveFileNames,
     StudioSaveFormatVersion,
     StudioSaveData,
-    StudioSaveDocument,
+    StudioSaveDiskDocument,
+    StudioSaveWireDocument,
     StudioSaveHeaderKeys,
     StableJson,
 } from './score-studio/studioSaveFiles.js';
@@ -76,6 +77,7 @@ const studioSaveDataChecks = Object.freeze({
     [StudioSaveFileNames.Templates]: checkTemplatesData,
     [StudioSaveFileNames.Decks]: checkDecksData,
     [StudioSaveFileNames.Weights]: checkWeightsData,
+    [StudioSaveFileNames.Loadouts]: checkLoadoutsData,
 });
 
 export const StudioSaveStaleMessage = 'The Studio save files changed since this Studio loaded them'
@@ -285,7 +287,7 @@ function csvRows(text)
     return lines.map(line => Object.fromEntries(cells(line).map((value, i) => [header[i], value])));
 }
 
-/** Add a validated catalog to both content pipelines. Every write is rolled back if any builder fails. */
+/** Add a validated catalog to both content pipelines; a failed builder rolls every write back. */
 export function saveStudioSubclassCatalog(rootDir, { catalog, rebuild = true } = {})
 {
     const release = tryAcquire(rootDir, 'Subclass catalog export');
@@ -509,7 +511,7 @@ function saveSubclassCatalogLocked(rootDir, { catalog, rebuild, env })
     }
     const writes = new Map();
     const putJson = (path, value) => writes.set(path, JSON.stringify(value, null, 2) + '\n');
-    // Canonical base content stores card tags in tagging.csv and damage carriers in cardExposure.csv.
+    // Base content keeps card tags in tagging.csv and damage carriers in cardExposure.csv.
     for (const classId of SUBCLASS_CLASSES)
     {
         const path = `content/source/cards/${classId}Cards.json`, old = sourceCards.get(path);
@@ -584,7 +586,7 @@ function saveSubclassCatalogLocked(rootDir, { catalog, rebuild, env })
     }
     putJson(variantsPath, variants);
     writes.set(SUBCLASS_CATALOG_PATH, SerializeSubclassCatalog(merged));
-    // Builders only write these generated trees and the profile lock. Preserve exact preexisting bytes.
+    // Builders only write these generated trees and the profile lock; keep prior bytes exactly.
     const snapshots = new Map();
     const snapshotFile = rel =>
         snapshots.set(rel, existsSync(pathOf(rel)) ? readFileSync(pathOf(rel)) : null);
@@ -774,6 +776,31 @@ function checkDecksData(data)
     );
 }
 
+function isLoadout(loadout)
+{
+    const hasText = isPlainObject(loadout)
+        && typeof loadout.id === 'string'
+        && typeof loadout.name === 'string';
+    return hasText
+        && Boolean(loadout.id)
+        && Array.isArray(loadout.itemKeys)
+        && loadout.itemKeys.every((key) => typeof key === 'string');
+}
+
+function checkLoadoutsData(data)
+{
+    requireArrayOf(
+        data.loadouts,
+        isLoadout,
+        'loadouts must be an array of { id, name, itemKeys } with text item keys.',
+    );
+    const ids = data.loadouts.map((loadout) => loadout.id);
+    if (new Set(ids).size !== ids.length)
+    {
+        refuse('loadouts must have unique ids.');
+    }
+}
+
 function requireObjects(data, keys)
 {
     for (const key of keys)
@@ -843,7 +870,7 @@ function studioSaveSerialize(
     savedAt,
 )
 {
-    const document = StudioSaveDocument(
+    const document = StudioSaveDiskDocument(
         name,
         data,
         savedAt,
@@ -885,6 +912,14 @@ function parseOrNull(bytes)
     return bytes === null
         ? null
         : JSON.parse(bytes);
+}
+
+function wireDocumentOrNull(name, bytes)
+{
+    const document = parseOrNull(bytes);
+    return document === null
+        ? null
+        : StudioSaveWireDocument(name, document);
 }
 
 function restorePriorBytes(written, priorBytes)
@@ -1176,7 +1211,7 @@ export function ReadStudioSave(rootDir)
         paths[name] = spec.path;
         files[name] = spec.savesToGame
             ? null
-            : parseOrNull(bytesByName[name]);
+            : wireDocumentOrNull(name, bytesByName[name]);
     }
     return {
         revision: studioSaveRevisionOf(bytesByName),

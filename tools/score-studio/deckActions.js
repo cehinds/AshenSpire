@@ -73,7 +73,6 @@ export function DuplicateDeck(state, deckId, name)
         assignedClassId: source.assignedClassId || null,
         isActiveDeckList: false,
         cardIds: [...source.cardIds],
-        itemKeys: [...source.itemKeys],
         notes: source.notes || '',
     };
     return {
@@ -273,6 +272,9 @@ export function ImportDeckBundle(state, rawTextOrObject)
         }));
     return {
         deck,
+        deckItemKeys: Array.isArray(rawDeck.itemKeys)
+            ? rawDeck.itemKeys.map(String)
+            : [],
         customDecks: [
             ...decks,
             deck,

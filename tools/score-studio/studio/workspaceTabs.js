@@ -112,6 +112,7 @@ function showGalleryTab(tab, previousTab)
     RenderArtTab();
     StudioUi.deckListPanelUi?.refresh();
     StudioUi.deckWorkspaceUi?.refresh();
+    StudioUi.galleryToolbarUi?.refresh();
     StudioUi.cardSaveButtonUi?.refresh();
     if (previousTab !== tab)
     {

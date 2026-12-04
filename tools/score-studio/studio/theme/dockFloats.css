@@ -1,0 +1,193 @@
+/* The dock workspace, part 4: dragging, drop guides, floating windows and the Window menu's
+   Panes list. */
+/* Dragging: tabs and heads are grips, not text. Drop guides and the preview. */
+.dockws-root .dockws-float-title
+{
+    user-select: none;
+    touch-action: none;
+}
+.dockws-root .dockws-overlay
+{
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-dock-overlay);
+    pointer-events: none;
+}
+.dockws-root .dock-ghost
+{
+    position: absolute;
+    background: rgba(91, 140, 255, .12);
+    border: 2px solid var(--accent);
+    border-radius: 6px;
+    transition: all .08s ease;
+}
+.dockws-root .dockws-guide
+{
+    position: absolute;
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    background: #20242f;
+    border: 1px solid var(--accent);
+    color: var(--link);
+    font-size: 15px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .5);
+}
+.dockws-root .dockws-guide.is-hover
+{
+    background: var(--accent);
+    color: #fff;
+}
+/* Floating windows sit above the workspace; only the windows take the pointer. */
+.dockws-root .dockws-floats
+{
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-dock-float);
+    pointer-events: none;
+}
+.dockws-root .float-win
+{
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    pointer-events: auto;
+    min-width: 240px;
+    min-height: 80px;
+    overflow: hidden;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
+}
+.dockws-root .dockws-float-title
+{
+    flex: 0 0 var(--dockws-title-height);
+    display: flex;
+    align-items: center;
+    padding: 0 4px 0 10px;
+    border-bottom: 1px solid var(--line);
+    cursor: move;
+}
+.dockws-root .dockws-float-title-text
+{
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.dockws-root .dockws-float-body
+{
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+.dockws-root .dockws-float-body > *
+{
+    flex: 1 1 0;
+    min-height: 0;
+}
+.dockws-root .float-win .node-head
+{
+    display: none;
+}
+/* The window's title names a lone pane, so its own doc tab would only repeat it. */
+.dockws-root .float-win .doc-tabs:has(> .doc-tab:only-child)
+{
+    display: none;
+}
+.dockws-root .dockws-float-handle
+{
+    position: absolute;
+    z-index: 2;
+}
+.dockws-root .dockws-float-handle-n,
+.dockws-root .dockws-float-handle-s
+{
+    left: 6px;
+    right: 6px;
+    height: 6px;
+    cursor: ns-resize;
+}
+.dockws-root .dockws-float-handle-n
+{
+    top: -3px;
+}
+.dockws-root .dockws-float-handle-s
+{
+    bottom: -3px;
+}
+.dockws-root .dockws-float-handle-e,
+.dockws-root .dockws-float-handle-w
+{
+    top: 6px;
+    bottom: 6px;
+    width: 6px;
+    cursor: ew-resize;
+}
+.dockws-root .dockws-float-handle-e
+{
+    right: -3px;
+}
+.dockws-root .dockws-float-handle-w
+{
+    left: -3px;
+}
+.dockws-root .dockws-float-handle-ne,
+.dockws-root .dockws-float-handle-nw,
+.dockws-root .dockws-float-handle-se,
+.dockws-root .dockws-float-handle-sw
+{
+    width: 10px;
+    height: 10px;
+}
+.dockws-root .dockws-float-handle-ne
+{
+    top: -4px;
+    right: -4px;
+    cursor: nesw-resize;
+}
+.dockws-root .dockws-float-handle-sw
+{
+    bottom: -4px;
+    left: -4px;
+    cursor: nesw-resize;
+}
+.dockws-root .dockws-float-handle-nw
+{
+    top: -4px;
+    left: -4px;
+    cursor: nwse-resize;
+}
+.dockws-root .dockws-float-handle-se
+{
+    bottom: -4px;
+    right: -4px;
+    cursor: nwse-resize;
+}
+
+/* The Window menu's Panes list: a tick in front of the panes that are shown. */
+.dockws-window-item::before
+{
+    content: '';
+    display: inline-block;
+    width: 1.2em;
+}
+.dockws-window-item.is-checked::before
+{
+    content: attr(data-check);
+}
+/* The Window menu's old Tabs group: Panes replaces it while the dock is on. */
+body.dock-workspace-on [data-hide-when-dock]
+{
+    display: none !important;
+}

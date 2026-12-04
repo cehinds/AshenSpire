@@ -183,7 +183,8 @@
   "sections": {
     "$note": "The toast after View > Expand sections or Collapse sections.",
     "expanded": "Expanded all sections",
-    "collapsed": "Collapsed all sections"
+    "collapsed": "Collapsed all sections",
+    "pinTip": "Pin: keep this section open when sections are collapsed"
   },
   "boot": {
     "$note": "The galleries and draft pill while the studio boots, in web mode, and when boot fails; and the pill after a draft is restored.",

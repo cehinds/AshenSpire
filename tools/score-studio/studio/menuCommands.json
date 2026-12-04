@@ -646,56 +646,64 @@
       "entries": [
         {
           "kind": "group",
-          "labelKey": "menus.windowMenu.tabs"
+          "labelKey": "menus.windowMenu.tabs",
+          "hideWhenDock": true
         },
         {
           "kind": "command",
           "id": "menu-window-cards",
           "labelKey": "menus.tabs.cardsLong",
           "action": "showTab",
-          "tab": "cards"
+          "tab": "cards",
+          "hideWhenDock": true
         },
         {
           "kind": "command",
           "id": "menu-window-items",
           "labelKey": "menus.tabs.itemsLong",
           "action": "showTab",
-          "tab": "items"
+          "tab": "items",
+          "hideWhenDock": true
         },
         {
           "kind": "command",
           "id": "menu-window-weights",
           "labelKey": "menus.tabs.weights",
           "action": "showTab",
-          "tab": "weights"
+          "tab": "weights",
+          "hideWhenDock": true
         },
         {
           "kind": "command",
           "id": "menu-window-art",
           "labelKey": "menus.tabs.artLong",
           "action": "showTab",
-          "tab": "art"
+          "tab": "art",
+          "hideWhenDock": true
         },
         {
           "kind": "command",
           "id": "menu-window-effects",
           "labelKey": "menus.tabs.effectsLong",
           "action": "showTab",
-          "tab": "effects"
+          "tab": "effects",
+          "hideWhenDock": true
         },
         {
           "kind": "command",
           "id": "menu-window-sandbox",
           "labelKey": "menus.tabs.sandboxLong",
           "action": "showTab",
-          "tab": "sandbox"
+          "tab": "sandbox",
+          "hideWhenDock": true
         },
         {
           "kind": "command",
           "id": "menu-window-play",
           "labelKey": "menus.tabs.playLong",
           "action": "showTab",
-          "tab": "play"
+          "tab": "play",
+          "hideWhenDock": true
         },
         {
           "kind": "command",
@@ -703,7 +711,8 @@
           "labelKey": "menus.windowMenu.gameRules",
           "action": "viewOrTab",
           "view": "gameRules",
-          "tab": "content"
+          "tab": "content",
+          "hideWhenDock": true
         },
         {
           "kind": "group",
@@ -750,6 +759,18 @@
           "labelKey": "editorDock.views.play",
           "action": "customizationView",
           "view": "play"
+        },
+        {
+          "kind": "host",
+          "native": false,
+          "$note": "An empty container other modules fill; the dock workspace puts its Panes list here while it is on.",
+          "hostAttribute": "data-dock-panes"
+        },
+        {
+          "kind": "host",
+          "$note": "Another empty container: the dock workspace's Layouts list.",
+          "native": false,
+          "hostAttribute": "data-dock-layouts"
         },
         {
           "kind": "group",
@@ -912,5 +933,6 @@
     "controlsAttribute": "aria-controls",
     "panelClass": "studio-menu-panel",
     "panelRole": "menu"
-  }
+  },
+  "hideWhenDockAttribute": "data-hide-when-dock"
 }

@@ -1,0 +1,193 @@
+{
+  "request": "The dock workspace is the default Score Studio layout, as in the workspace mockup: the Gallery in the centre, the Inspector (Properties) over Deploy and Lists in the right dock, Effects, Sandbox and Play as auto-hidden edge tabs along the bottom, Items reopenable from Window, a status bar at the bottom. Window, Layouts applies Playtesting. ?workspace=classic shows the old layout.",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800
+    }
+  ],
+  "scenes": [
+    {
+      "name": "default load shows the dock",
+      "url": "/tools/score-studio/index.html",
+      "ready": ".dockws-root",
+      "actions": [
+        {
+          "wait": {
+            "ms": 5000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "The Gallery is the centre document tab",
+          "selector": ".dockws-zone-center .doc-tab[data-pane=\"cards\"]"
+        },
+        {
+          "kind": "count",
+          "label": "The centre holds the Gallery alone",
+          "selector": ".dockws-zone-center .doc-tab",
+          "eq": 1
+        },
+        {
+          "kind": "visible",
+          "label": "Effects is an edge tab along the bottom",
+          "selector": ".dockws-edge-bottom .edge-tab[data-pane=\"effects\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "Sandbox is an edge tab along the bottom",
+          "selector": ".dockws-edge-bottom .edge-tab[data-pane=\"sandbox\"]"
+        },
+        {
+          "kind": "visible",
+          "label": "Play is an edge tab along the bottom",
+          "selector": ".dockws-edge-bottom .edge-tab[data-pane=\"play\"]"
+        },
+        {
+          "kind": "count",
+          "label": "The Inspector is in the right dock",
+          "selector": ".dockws-zone-right .dockws-pane[data-pane=\"properties\"]",
+          "min": 1
+        },
+        {
+          "kind": "count",
+          "label": "Deploy and Lists is in the right dock",
+          "selector": ".dockws-zone-right .dockws-pane[data-pane=\"deploy\"]",
+          "min": 1
+        },
+        {
+          "kind": "visible",
+          "label": "Status bar at the bottom",
+          "selector": "[data-feature=\"statusBar\"]"
+        },
+        {
+          "kind": "count",
+          "label": "The card grid has tiles",
+          "selector": ".studio-card-tile",
+          "min": 20
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console or page errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The old tab bar is still showing",
+          "selector": ".studio-tabs"
+        },
+        {
+          "kind": "visible",
+          "label": "A Failed to load banner shows",
+          "selector": "#cards-loading.is-error"
+        }
+      ]
+    },
+    {
+      "name": "Window, Layouts applies Playtesting",
+      "url": "/tools/score-studio/index.html",
+      "ready": ".dockws-root",
+      "actions": [
+        {
+          "wait": {
+            "ms": 5000
+          }
+        },
+        {
+          "click": "#menu-window"
+        },
+        {
+          "click": "[data-dock-layout=\"Playtesting\"]"
+        },
+        {
+          "wait": {
+            "ms": 5000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "The status bar names the Playtesting layout",
+          "selector": "[data-feature=\"statusBar\"]",
+          "includes": "Playtesting"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console or page errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "A Failed to load banner shows",
+          "selector": "#cards-loading.is-error"
+        }
+      ]
+    },
+    {
+      "name": "?workspace=classic shows the old layout",
+      "url": "/tools/score-studio/index.html?workspace=classic",
+      "ready": "#menu-view",
+      "actions": [
+        {
+          "wait": {
+            "ms": 5000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "count",
+          "label": "No dock panes",
+          "selector": ".dockws-root",
+          "eq": 0
+        },
+        {
+          "kind": "count",
+          "label": "No status bar",
+          "selector": "[data-feature=\"statusBar\"]",
+          "eq": 0
+        },
+        {
+          "kind": "count",
+          "label": "The card grid has tiles",
+          "selector": ".studio-card-tile",
+          "min": 20
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console or page errors besides missing art files",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The dock shows in classic",
+          "selector": ".dockws-root"
+        },
+        {
+          "kind": "visible",
+          "label": "A Failed to load banner shows",
+          "selector": "#cards-loading.is-error"
+        }
+      ]
+    }
+  ]
+}

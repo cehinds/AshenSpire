@@ -1,0 +1,29 @@
+{
+  "$note": "The Deploy & Lists pane's floating menu (studio/deployPopover.js): its tag, classes, attributes, events and keys, and the gaps in pixels to its button and to the window edge.",
+  "tag": "div",
+  "classes": {
+    "popover": "is-popover",
+    "open": "is-open"
+  },
+  "attributes": {
+    "role": "role",
+    "ariaExpanded": "aria-expanded"
+  },
+  "values": {
+    "true": "true",
+    "false": "false",
+    "classSeparator": " "
+  },
+  "events": {
+    "pointerDown": "pointerdown",
+    "keyDown": "keydown",
+    "resize": "resize"
+  },
+  "keys": {
+    "escape": "Escape",
+    "arrowDown": "ArrowDown",
+    "arrowUp": "ArrowUp"
+  },
+  "anchorGap": 4,
+  "edgeGap": 8
+}

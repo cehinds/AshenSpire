@@ -75,6 +75,8 @@ import { configSourceErrors } from './config-build.mjs';
 import { FORM_FACTORS as HUD_FORM_FACTORS } from './hud-layout-tokens.mjs';
 import { manifestIds } from './art-source.mjs';
 import { holdForCli } from './lib/build-lock.mjs';
+import { LoadDeployConfig } from './deploy-lists-io.mjs';
+import { WriteLocalGenerated } from './deploy-overlay.mjs';
 import { ResolveContentEntries } from './lib/content-templates.mjs';
 import { RANGES as WEAPON_RANGES } from '../src/model/combatRanges.js';
 import {
@@ -107,6 +109,8 @@ function balanceAt(path)
 const CHECK = process.argv.includes('--check');
 const SELFTEST = process.argv.includes('--selftest');
 const MUTATE = process.argv.includes('--mutate');
+const DEPLOY_CONFIG = LoadDeployConfig();
+const LOCAL_DEPLOY = process.argv.includes(DEPLOY_CONFIG.localDeployFlag);
 
 // The Studio's own Save files live in content/source/studio/ but are not game content.
 // Only these exact names pass the sweep; anything else there is stray.
@@ -2711,7 +2715,20 @@ async function mutate()
 // CLI
 // ---------------------------------------------------------------------------
 
-if (SELFTEST)
+if (LOCAL_DEPLOY && (CHECK || SELFTEST || MUTATE))
+{
+    fail(`${DEPLOY_CONFIG.localDeployFlag} cannot run with --check, --selftest or --mutate`);
+}
+else if (LOCAL_DEPLOY)
+{
+    const wrote = WriteLocalGenerated(ROOT, DEPLOY_CONFIG);
+    console.log(
+        wrote
+            ? `content-build: local deploy modules written to ${DEPLOY_CONFIG.localGeneratedDir}`
+            : 'content-build: no local deploy manifest, nothing written',
+    );
+}
+else if (SELFTEST)
 {
     await selftest();
 }

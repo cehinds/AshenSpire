@@ -44,7 +44,7 @@ function fixture(dom, stored = new Map(), extra = {}, { scoreSummary = false } =
   </main>`;
   const state = { selectedCardId: 'a', selectedItemKey: 'weapon:one', cards: [{ id: 'a', name: 'Alpha' }, { id: 'b', name: 'Beta' }] };
   const calls = [];
-  const ctx = { document: doc, state, views: { decks: doc.getElementById('deck-panel') },
+  const ctx = { document: doc, state, viewFactories: { deckList: () => doc.getElementById('deck-panel') },
     storage: { getItem: key => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) },
     selectCard: id => { state.selectedCardId = id; calls.push(['selectCard', id]); },
     selectItem: id => { state.selectedItemKey = id; calls.push(['selectItem', id]); },
@@ -176,7 +176,8 @@ test('saved undocking and views restore without opening a dialog; keyboard resiz
   assert.equal(stored.get('ashenspire:studioInspectorW'), '440');
   assert.ok(doc.getElementById('tab-items').querySelector('#studio-customization-pane'));
   assert.equal(api.getView(), 'design');
-  assert.throws(() => api.setView('invented'), /Unknown customization view/);
+  assert.doesNotThrow(() => api.setView('invented'));
+  assert.equal(api.getView(), 'design', 'an unknown view changes nothing');
   api.setView('weights'); api.open();
   assert.equal(api.getView(), 'weights', 'opening an undocked view keeps its active content');
   assert.equal(doc.getElementById('card-editor-modal').open, true);
@@ -580,4 +581,265 @@ test('the undocked header is one line: name with a pencil, then Dock and Close i
   assert.equal(close.getAttribute('aria-label'), StudioText('editorDock.modal.close'));
   assert.notEqual(dock.textContent, StudioText('editorDock.modal.dock'));
   assert.equal(titleBar.querySelector('#card-editor-rename').title, StudioText('editorDock.modal.rename'));
+}));
+
+test('a dockHost puts the customization pane in the host and keeps it there across contexts', () => withKitDom(dom => {
+  const host = dom.document.createElement('div');
+  host.id = 'dock-host';
+  const { api, doc } = fixture(dom, new Map(), { dockHost: () => host });
+  const pane = host.children[0];
+  assert.equal(pane.id, 'studio-customization-pane');
+  assert.equal(pane.parentNode, host);
+  api.setContext('items');
+  assert.equal(pane.parentNode, host);
+  api.setContext('cards');
+  assert.equal(pane.parentNode, host);
+  assert.equal(doc.getElementById('tab-cards').querySelector('#studio-customization-pane'), null);
+  assert.equal(host.children.length, 1);
+}));
+
+test('without a dockHost the pane still sits beside the active gallery', () => withKitDom(dom => {
+  const { doc } = fixture(dom, new Map(), { dockHost: () => null });
+  assert.ok(doc.getElementById('tab-cards').querySelector('#studio-customization-pane'));
+}));
+
+test('with a dockHost the pane is docked whatever was saved, and the saved choice is kept', () => withKitDom(dom => {
+  const host = dom.document.createElement('div');
+  const stored = new Map([[CARD_EDITOR_DOCK_KEY, 'false']]);
+  const { api } = fixture(dom, stored, { dockHost: () => host });
+  assert.equal(api.isDocked(), true);
+  assert.equal(host.children.length, 1);
+  assert.equal(stored.get(CARD_EDITOR_DOCK_KEY), 'false');
+}));
+
+test('closing the modal puts the pane back in the dockHost and docks it again', () => withKitDom(dom => {
+  const host = dom.document.createElement('div');
+  const { api, doc } = fixture(dom, new Map(), { dockHost: () => host });
+  const pane = host.children[0];
+  api.setDocked(false);
+  assert.notEqual(pane.parentNode, host);
+  doc.querySelector('dialog').dispatchEvent(new dom.Event('close'));
+  assert.equal(pane.parentNode, host);
+  assert.equal(api.isDocked(), true);
+}));
+
+test('Edit and showProperties reveal the pane in the dock', () => withKitDom(dom => {
+  const host = dom.document.createElement('div');
+  const reveals = [];
+  const { api } = fixture(dom, new Map(), {
+    dockHost: () => host,
+    revealInDock: () => reveals.push('reveal'),
+  });
+  api.showProperties();
+  api.edit('b');
+  assert.equal(reveals.length >= 2, true);
+}));
+
+test('redock re-places the pane after the dock host appears or goes away', () => withKitDom(dom => {
+  const host = dom.document.createElement('div');
+  let current = null;
+  const { api, doc } = fixture(dom, new Map(), { dockHost: () => current });
+  const pane = doc.getElementById('studio-customization-pane');
+  assert.ok(doc.getElementById('tab-cards').querySelector('#studio-customization-pane'));
+  current = host;
+  api.redock();
+  assert.equal(pane.parentNode, host);
+  current = null;
+  api.redock();
+  assert.ok(doc.getElementById('tab-cards').querySelector('#studio-customization-pane'));
+}));
+
+const OLD_VIEW_IDS = ['properties', 'design', 'weights', 'decks', 'icons', 'rules', 'play'];
+const viewTabIds = (doc) => doc.getElementById('studio-customization-pane')
+  .querySelectorAll('.customization-view-tab')
+  .map((tab) => tab.dataset.viewTab);
+const viewOptionIds = (doc) => doc.getElementById('customization-view')
+  .querySelectorAll('option')
+  .map((option) => option.getAttribute('value'));
+const withPlayHost = (dom, extra = {}) => fixture(dom, new Map(), extra);
+
+function addPlayHost(dom)
+{
+  const section = dom.document.createElement('section');
+  section.id = 'tab-play';
+  const host = dom.document.createElement('div');
+  host.id = 'play-game-host';
+  section.append(host);
+  dom.document.body.append(section);
+  return host;
+}
+
+test('the Properties views are the same views in the same order as before the registry', () => withKitDom(dom => {
+  const { api, doc } = fixture(dom);
+  assert.deepEqual(viewTabIds(doc), OLD_VIEW_IDS);
+  const playTab = doc.getElementById('studio-customization-pane').querySelector('[data-view-tab="play"]');
+  assert.equal(playTab.hidden, true, 'Play has no host on this page');
+  OLD_VIEW_IDS.forEach((id) => assert.equal(api.hasView(id), true, id));
+  assert.equal(api.hasView('nothing'), false);
+  assert.deepEqual(viewOptionIds(doc), OLD_VIEW_IDS);
+  const labels = doc.getElementById('customization-view').querySelectorAll('option')
+    .map((option) => option.textContent);
+  assert.deepEqual(labels, OLD_VIEW_IDS.map((id) => StudioText(`editorDock.views.${id}`)));
+}));
+
+test('with a Play host the Play view is there, last, and holds the host', () => withKitDom(dom => {
+  const { api, doc } = withPlayHost(dom, { document: dom.document });
+  const host = addPlayHost(dom);
+  api.refresh();
+  assert.deepEqual(viewTabIds(doc), OLD_VIEW_IDS);
+  api.setView('play');
+  assert.equal(host.parentNode.dataset.customizationView, 'play');
+}));
+
+test('a view list from the registry decides which views exist', () => withKitDom(dom => {
+  const views = [
+    { id: 'properties', label: 'Properties' },
+    { id: 'rules', label: 'Rules' },
+  ];
+  const { api, doc } = fixture(dom, new Map(), { featureViews: () => views });
+  assert.deepEqual(viewTabIds(doc), ['properties', 'rules']);
+  assert.deepEqual(viewOptionIds(doc), ['properties', 'rules']);
+  assert.equal(api.hasView('play'), false);
+  assert.equal(api.hasView('rules'), true);
+  assert.doesNotThrow(() => api.setView('play'));
+  assert.equal(api.getView(), 'properties', 'the view stays');
+  assert.equal(doc.getElementById('customization-view').querySelectorAll('option')[1].textContent, 'Rules');
+}));
+
+test('a saved view that the registry no longer has opens Properties', () => withKitDom(dom => {
+  const stored = new Map([['ashenspire:scoreStudioCustomizationView:v1', 'play']]);
+  const { api } = fixture(dom, stored, { featureViews: () => [{ id: 'properties', label: 'Properties' }] });
+  assert.equal(api.getView(), 'properties');
+}));
+
+test('syncViews drops a view that left the list and gives its element back to its place', () => withKitDom(dom => {
+  const withSelector = (id) => ({ id, label: id, selector: id === 'play' ? '#play-game-host' : null });
+  const state = { list: OLD_VIEW_IDS.map(withSelector) };
+  const { api } = fixture(dom, new Map(), { featureViews: () => state.list });
+  const host = addPlayHost(dom);
+  api.refresh();
+  api.setView('play');
+  assert.equal(host.parentNode.dataset.customizationView, 'play');
+  state.list = state.list.filter((entry) => entry.id !== 'play');
+  api.syncViews();
+  assert.deepEqual(viewTabIds(dom.document), OLD_VIEW_IDS.filter((id) => id !== 'play'));
+  assert.equal(api.getView(), 'properties', 'the open view that left gives way to Properties');
+  assert.equal(host.parentNode.id, 'tab-play', 'the host is back where it came from');
+  state.list = OLD_VIEW_IDS.map(withSelector);
+  api.syncViews();
+  assert.deepEqual(viewTabIds(dom.document), OLD_VIEW_IDS);
+  api.setView('play');
+  assert.equal(host.parentNode.dataset.customizationView, 'play');
+}));
+
+test('syncViews with the same list changes nothing', () => withKitDom(dom => {
+  const list = OLD_VIEW_IDS.map((id) => ({ id, label: id }));
+  const { api, doc } = fixture(dom, new Map(), { featureViews: () => list });
+  const before = doc.getElementById('studio-customization-pane').querySelectorAll('.customization-view-tab');
+  api.syncViews();
+  const after = doc.getElementById('studio-customization-pane').querySelectorAll('.customization-view-tab');
+  assert.deepEqual(after, before);
+}));
+
+test('a view whose element the page lacks has its tab hidden, one the Studio hands over has not', () => withKitDom(dom => {
+  const { doc } = fixture(dom);
+  const tab = (id) => doc.getElementById('studio-customization-pane').querySelector(`[data-view-tab="${id}"]`);
+  assert.equal(tab('design').hidden, false, 'its element is on the page');
+  assert.equal(tab('decks').hidden, false, 'the Studio hands its element over');
+  assert.equal(tab('play').hidden, true, 'its element is not on the page');
+}));
+
+test('asking for a view the pane does not have goes to the resolver, never throws, keeps the view', () => withKitDom(dom => {
+  const asked = [];
+  const stored = new Map();
+  const { api } = fixture(dom, stored, {
+    featureViews: () => [{ id: 'properties', label: 'Properties' }, { id: 'rules', label: 'Rules' }],
+    resolveView: id => asked.push(id),
+  });
+  api.setView('rules');
+  stored.delete('ashenspire:scoreStudioCustomizationView:v1');
+  api.setView('play');
+  api.setView('weights');
+  assert.deepEqual(asked, ['play', 'weights']);
+  assert.equal(api.getView(), 'rules');
+  assert.equal(stored.has('ashenspire:scoreStudioCustomizationView:v1'), false, 'nothing was saved');
+}));
+
+test('a view that leaves the list is left for Properties without overwriting the saved view', () => withKitDom(dom => {
+  const key = 'ashenspire:scoreStudioCustomizationView:v1';
+  const stored = new Map([[key, 'play']]);
+  const state = { list: OLD_VIEW_IDS.map((id) => ({ id, label: id })) };
+  const { api } = fixture(dom, stored, { featureViews: () => state.list });
+  assert.equal(api.getView(), 'play');
+  state.list = state.list.filter((entry) => entry.id !== 'play');
+  api.syncViews();
+  assert.equal(api.getView(), 'properties');
+  assert.equal(stored.get(key), 'play', 'the choice made by hand is kept for the next start');
+}));
+
+function roomsView(dom)
+{
+  const node = dom.document.createElement('div');
+  node.id = 'rooms-host';
+  const toolbar = dom.document.createElement('div');
+  toolbar.className = 'rooms-toolbar';
+  node.append(toolbar);
+  const entityHost = dom.document.createElement('div');
+  // Studio's element sits in the page; the factory puts the test's one there the first time.
+  const attached = () =>
+  {
+    if (!node.parentNode)
+    {
+      dom.document.body.append(node);
+    }
+    return node;
+  };
+  return {
+    node,
+    toolbar,
+    entityHost,
+    attached,
+    entry: {
+      id: 'rooms',
+      label: 'Rooms',
+      factory: 'roomsFactory',
+      toolbar: '.rooms-toolbar',
+      hostsEntity: true,
+      contextLabel: 'Rooms fields',
+      scope: 'room',
+    },
+  };
+}
+
+test('a view only the registry describes gets its element, toolbar, scope and label from data', () => withKitDom(dom => {
+  const rooms = roomsView(dom);
+  const { api, doc } = fixture(dom, new Map(), {
+    featureViews: () => [{ id: 'properties', label: 'Properties' }, rooms.entry],
+    viewFactories: { roomsFactory: () => rooms.attached() },
+    renderContextFields: () => false,
+  }, { scoreSummary: true });
+  api.setView('rooms');
+  assert.equal(rooms.node.parentNode.dataset.customizationView, 'rooms');
+  assert.equal(doc.getElementById('studio-customization-pane').getAttribute('data-scope'), 'room');
+  const slot = doc.getElementById('customization-view-toolbar');
+  assert.equal(rooms.toolbar.parentNode, slot, 'its toolbar sits under the header row');
+  assert.equal(slot.hidden, false);
+  assert.equal(doc.querySelector('.customization-context-fields').getAttribute('aria-label'), 'Rooms fields');
+  api.setView('properties');
+  assert.equal(slot.hidden, true);
+  assert.equal(rooms.toolbar.closest('#rooms-host'), rooms.node, 'the toolbar went home');
+}));
+
+test('a view the registry says hosts the entity keeps it, and gives it back on leaving', () => withKitDom(dom => {
+  const rooms = roomsView(dom);
+  const { api, doc } = fixture(dom, new Map(), {
+    featureViews: () => [{ id: 'properties', label: 'Properties' }, rooms.entry],
+    viewFactories: { roomsFactory: () => rooms.attached() },
+  });
+  api.setView('rooms');
+  api.setEntityHost(rooms.entityHost);
+  assert.ok(rooms.entityHost.children.length > 0, 'the card header moved into the host');
+  api.setView('properties');
+  assert.equal(rooms.entityHost.children.length, 0, 'leaving the view releases it');
+  assert.ok(doc.getElementById('customization-entity'));
 }));

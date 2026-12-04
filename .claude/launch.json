@@ -24,6 +24,17 @@
         "8090"
       ],
       "port": 8090
+    },
+    {
+      "name": "score-studio",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/score-studio/launch.mjs",
+        "--no-open",
+        "--port",
+        "4174"
+      ],
+      "port": 4174
     }
   ]
 }

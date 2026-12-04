@@ -37,6 +37,7 @@
     "test:fixcore": "node --test tests/fixcore-*.test.mjs",
     "test:fixcore:ui": "node tests/fixcore-combat-ui.browser.mjs",
     "test:studio:workflows": "node tests/score-studio-workflows.browser.mjs",
+    "test:studio:dock-workflow": "node tests/score-studio-dock-workflow.browser.mjs",
     "validate:ui": "node tools/ui-validate.mjs --check",
     "validate:maps": "node tools/maps-validate.mjs --check",
     "validate:config": "node tools/config-build.mjs --check",

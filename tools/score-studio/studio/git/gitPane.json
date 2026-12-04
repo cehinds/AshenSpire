@@ -1,0 +1,42 @@
+{
+  "$note": "The Git pane: the branches the local server reports, switch, fetch and refresh. It reads the server when it is shown or Refresh is pressed, never on a timer. It shows a note while loading, and when the server cannot run git.",
+  "view": {
+    "blockTag": "div",
+    "buttonTag": "button",
+    "buttonType": "button",
+    "typeAttribute": "type",
+    "clickEvent": "click",
+    "paneClass": "git-pane",
+    "listClass": "git-list",
+    "rowClass": "git-row",
+    "fetchClass": "git-fetch",
+    "noteClass": "git-note",
+    "currentClass": "is-current",
+    "currentAttribute": "aria-current",
+    "currentValue": "true",
+    "text": {
+      "branch": "git.branch",
+      "fetch": "git.fetch",
+      "unavailable": "git.unavailable",
+      "empty": "git.empty",
+      "refresh": "git.refresh",
+      "loading": "git.loading",
+      "count": "git.count"
+    },
+    "refreshClass": "git-refresh",
+    "keyAttribute": "data-key",
+    "keys": {
+      "fetch": "fetch",
+      "refresh": "refresh",
+      "branchPrefix": "branch:"
+    },
+    "focusSelector": "[data-key=\"{key}\"]",
+    "keyToken": "{key}",
+    "disabledAttribute": "disabled",
+    "toolbarClass": "git-toolbar",
+    "countClass": "git-count",
+    "smallButtonClass": "s-btn s-btn-sm",
+    "rowButtonClass": "git-row",
+    "countKey": "count"
+  }
+}

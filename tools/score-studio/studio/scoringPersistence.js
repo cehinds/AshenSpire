@@ -42,6 +42,7 @@ import { BuildCardList } from './studioCore.js';
 import { isLocalServer } from './studioEnv.js';
 import { CloseMenus } from './menus.js';
 import { StudioText } from '../studioText.js';
+import { LoadShippedLoadouts } from '../loadoutStore.js';
 
 export const GAME_SCORING_PATH = 'content/source/scoring.json';
 const SCORING_ENDPOINT = '/__studio/scoring';
@@ -289,6 +290,7 @@ export async function LoadFromRepo(customPath = state.repoPath)
         StudioText(PersistText.loadingCards),
         loadingDetail,
     );
+    await LoadShippedLoadouts(fetch, { fromSource: isLocalServer });
     if (!isLocalServer)
     {
         await NextPaint();

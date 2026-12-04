@@ -18,6 +18,7 @@ export const RowType = Object.freeze(
         text: 'text',
         readout: 'readout',
         action: 'action',
+        features: 'features',
     },
 );
 const OPTION_SOURCES = Object.freeze(

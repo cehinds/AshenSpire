@@ -1,0 +1,69 @@
+{
+  "$note": "The grouped gallery (the toolbar's All choice) read by gallerySections.js: the sections in order, each with its tile kind, its heading and its New tile. Words are in studioText/gallery.json under sections.",
+  "gallery": "cards",
+  "hostIdPrefix": "gal-sections-",
+  "cardsGridId": "cards-grid",
+  "classes": {
+    "host": "gal-sections",
+    "section": "gal-section",
+    "head": "gal-section-head",
+    "count": "n",
+    "tiles": "gal-tiles",
+    "cardsMounted": "is-in-sections",
+    "empty": "gal-empty"
+  },
+  "tags": {
+    "host": "div",
+    "section": "section",
+    "head": "div",
+    "label": "span",
+    "tiles": "div",
+    "placeholder": "span"
+  },
+  "sections": [
+    {
+      "id": "loadouts",
+      "tileKind": "loadout",
+      "content": "loadouts",
+      "titleKey": "gallery.sections.loadouts",
+      "newLabelKey": "gallery.sections.newLoadout",
+      "newTipKey": "gallery.sections.newLoadoutTip",
+      "newAction": "newLoadout"
+    },
+    {
+      "id": "decks",
+      "tileKind": "deck",
+      "content": "decks",
+      "titleKey": "gallery.sections.decks",
+      "newLabelKey": "gallery.sections.newDeck",
+      "newTipKey": "gallery.sections.newDeckTip",
+      "newAction": "newDeck"
+    },
+    {
+      "id": "cards",
+      "tileKind": "card",
+      "content": "cards",
+      "titleKey": "gallery.sections.cards",
+      "mountsGrid": true
+    },
+    {
+      "id": "equipment",
+      "tileKind": "item",
+      "content": "items",
+      "titleKey": "gallery.sections.equipment"
+    }
+  ],
+  "preview": {
+    "$note": "The equipment tiles draw their item card when they near the viewport.",
+    "level": "glance",
+    "rootMargin": "200px",
+    "artClass": "item-tile-art"
+  },
+  "itemSearchId": "item-filter-search",
+  "newLoadoutNameKey": "gallery.sections.newLoadoutName",
+  "deckFileUi": "deckFileUi",
+  "deckFileMethod": "OpenNew",
+  "editAction": "edit",
+  "classlessKey": "gallery.toolbar.classless",
+  "classlessId": "colorless"
+}

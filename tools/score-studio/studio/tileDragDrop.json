@@ -1,0 +1,92 @@
+{
+  "$note": "Gallery tile drag and drop read by tileDragDrop.js: what each dragged kind may drop on, the marks while dragging, the Add or Replace popover and its words (studioText/gallery.json under tileActions).",
+  "dragType": "application/x-ashenspire-tiles",
+  "rules": {
+    "$note": "For each dragged tile kind: the kind of tile it can be dropped on to add it, and the action that does it. A list kind also reorders among its own tiles at the left and right edges.",
+    "card": {
+      "target": "deck",
+      "action": "addToList"
+    },
+    "item": {
+      "target": "loadout",
+      "action": "addToList"
+    },
+    "deck": {
+      "target": "deck",
+      "action": "mergeLists"
+    },
+    "loadout": {
+      "target": "loadout",
+      "action": "mergeLists"
+    }
+  },
+  "edgeShare": 0.25,
+  "maxEdgeShare": 0.5,
+  "selectors": {
+    "hover": ".is-drop-hover",
+    "marked": ".is-drop-dimmed, .is-drop-valid"
+  },
+  "marks": {
+    "body": "is-tile-dragging",
+    "valid": "is-drop-valid",
+    "dimmed": "is-drop-dimmed",
+    "hover": "is-drop-hover",
+    "dragging": "is-tile-dragged"
+  },
+  "dropLabelAttribute": "dropLabel",
+  "dropLabelKey": "gallery.tileActions.dropHere",
+  "popover": {
+    "id": "drop-choice-pop",
+    "className": "drop-choice-pop",
+    "buttonsClass": "drop-choice-btns",
+    "titleClass": "drop-choice-title",
+    "buttonClass": "s-btn s-btn-sm",
+    "primaryClass": "s-btn s-btn-sm s-btn-primary",
+    "offsetPx": 8,
+    "unit": "px",
+    "titleKey": "gallery.tileActions.listDropTitle",
+    "addKey": "gallery.tileActions.addComponents",
+    "replaceKey": "gallery.tileActions.replaceComponents",
+    "confirm": {
+      "$note": "The modal that asks before Replace overwrites a list.",
+      "headingKey": "gallery.tileActions.replaceConfirmHeading",
+      "noteKey": "gallery.tileActions.replaceConfirmNote",
+      "confirmKey": "gallery.tileActions.replaceConfirmButton",
+      "cancelKey": "gallery.tileActions.replaceConfirmCancel"
+    }
+  },
+  "modes": {
+    "add": "add",
+    "replace": "replace"
+  },
+  "intents": {
+    "reorder": "reorder",
+    "add": "add",
+    "merge": "merge"
+  },
+  "events": {
+    "dragStart": "dragstart",
+    "dragOver": "dragover",
+    "dragLeave": "dragleave",
+    "dragEnd": "dragend",
+    "drop": "drop",
+    "pointerDown": "pointerdown",
+    "keyDown": "keydown"
+  },
+  "dropEffects": {
+    "move": "move",
+    "copy": "copy"
+  },
+  "effectAllowed": "copyMove",
+  "tag": {
+    "div": "div",
+    "button": "button",
+    "span": "span",
+    "buttonType": "button"
+  },
+  "actions": {
+    "reorder": "reorder",
+    "addToList": "addToList",
+    "mergeLists": "mergeLists"
+  }
+}

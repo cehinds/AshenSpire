@@ -14,11 +14,33 @@ const DomEvent = Object.freeze({
 const HALF = 2;
 const DropEffect = Object.freeze({ move: 'move' });
 
-function lower(event, row)
+/** Which side of a tile the pointer is on: after = lower half (down) or right half (across). */
+export function DropsAfter(event, row, axis = reorderTable.axes.vertical)
 {
     const box = row.getBoundingClientRect();
-    return event.clientY > box.top + box.height / HALF;
+    return axis === reorderTable.axes.horizontal
+        ? event.clientX > box.left + box.width / HALF
+        : event.clientY > box.top + box.height / HALF;
 }
+
+/** Marks the tile the dragged one would land before or after. */
+export function MarkDropPlacement(documentRef, row, after)
+{
+    clearMarks(documentRef);
+    row.classList.add(
+        after
+            ? classes.after
+            : classes.before,
+    );
+}
+
+/** Clears every before and after mark. */
+export function ClearDropMarks(documentRef)
+{
+    clearMarks(documentRef);
+}
+
+const lower = (event, row) => DropsAfter(event, row);
 
 function clearMarks(documentRef)
 {

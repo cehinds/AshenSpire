@@ -1,0 +1,12 @@
+{
+  "$note": "How the Deploy & Lists pane reads and edits the Studio's lists (studio/deployListsSource.js): the file suffix of an exported list, the clone name rule and where each kind's target path sits in the deploy route table.",
+  "exportSuffix": ".json",
+  "pathKeys": {
+    "deck": "promotedDecksPath",
+    "loadout": "promotedLoadoutsPath"
+  },
+  "cloneIdSeparator": "_",
+  "cloneIdSuffix": "copy",
+  "nameSeparator": " ",
+  "idFallback": "list"
+}

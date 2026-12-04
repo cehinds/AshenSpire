@@ -1,6 +1,7 @@
 // The fixed files the Studio's own Save writes. The browser Studio and
 // tools/score-studio-save.mjs share them, so both name the same paths, kinds and keys.
 import saveFilesTable from './studioSaveFiles.json' with { type: 'json' };
+import deployConfig from '../deploy-lists.json' with { type: 'json' };
 
 const bytesPerMebibyte = 1024 * 1024;
 const jsonExtension = '.json';
@@ -19,6 +20,7 @@ export const StudioArtLayersKind = 'ashenspire.studioArtLayers';
 export const StudioCardTemplatesKind = 'ashenspire.studioCardTemplates';
 export const StudioDecksKind = 'ashenspire.studioDecks';
 export const StudioWeightsKind = 'ashenspire.studioWeights';
+export const StudioLoadoutsKind = 'ashenspire.studioLoadouts';
 
 // Card edits go straight into the game's card file; only its id namespaces live there.
 export const StudioPackCardsPath = saveFilesTable.packCards.path;
@@ -48,6 +50,7 @@ export const StudioSaveFileNames = Object.freeze({
     Templates: 'templates',
     Decks: 'decks',
     Weights: 'weights',
+    Loadouts: 'loadouts',
 });
 
 export const StudioSaveFiles = Object.freeze({
@@ -97,11 +100,25 @@ export const StudioSaveFiles = Object.freeze({
         ]),
         stampsSavedAt: true,
     }),
+    // Loadouts live in the deploy file the game and the deploy overlay read, with its own header
+    // on disk (diskHeader) instead of the Save's kind and formatVersion.
+    [StudioSaveFileNames.Loadouts]: Object.freeze({
+        path: deployConfig.promotedLoadoutsPath,
+        kind: StudioLoadoutsKind,
+        dataKeys: Object.freeze(['loadouts']),
+        stampsSavedAt: false,
+        diskHeader: Object.freeze({
+            schema: deployConfig.loadoutsSchema,
+            name: deployConfig.loadoutsName,
+        }),
+    }),
 });
 
 /** The names of the files the Save keeps in StudioSaveDir, not in the game. */
 export const StudioSaveDirFileNames = Object.freeze(
-    Object.keys(StudioSaveFiles).filter((name) => !StudioSaveFiles[name].savesToGame),
+    Object.keys(StudioSaveFiles).filter((name) => StudioSaveFiles[name].path.startsWith(
+        `${StudioSaveDir}/`,
+    )),
 );
 
 function studioSavePath(fileName)
@@ -145,6 +162,44 @@ export function StudioSaveDocument(
         document[key] = data[key];
     }
     return document;
+}
+
+/** The document a file holds on disk: its own header when it has one, else the Save's. */
+export function StudioSaveDiskDocument(
+    name,
+    data,
+    savedAt,
+)
+{
+    const spec = StudioSaveFiles[name];
+    if (!spec.diskHeader)
+    {
+        return StudioSaveDocument(
+            name,
+            data,
+            savedAt,
+        );
+    }
+    const document = { ...spec.diskHeader };
+    for (const key of spec.dataKeys)
+    {
+        document[key] = data[key];
+    }
+    return document;
+}
+
+/** A disk document in the Save's own shape (kind, formatVersion, data keys). */
+export function StudioSaveWireDocument(name, diskDocument)
+{
+    if (!StudioSaveFiles[name].diskHeader)
+    {
+        return diskDocument;
+    }
+    return StudioSaveDocument(
+        name,
+        StudioSaveData(name, diskDocument),
+        null,
+    );
 }
 
 /** The data keys of a saved document, without its header: what a Save compares and applies. */

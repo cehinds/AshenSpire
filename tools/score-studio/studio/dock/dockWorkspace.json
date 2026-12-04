@@ -1,0 +1,599 @@
+{
+  "$note": "The dock workspace's switch, storage and the names and limits the layout model reads. On by default; ?workspace=classic or the Settings choice (preference) gives the old layout, ?workspace=dock forces it on. zoneSizes are pixel limits and defaults per side zone; sides say the split direction a drop side makes and whether the new pane goes after; floatRect is a window's size when a move gives none. openDialogSelector finds an open dialog or modal, which owns Escape, presses and shortcuts. structuralPaneFields are the pane entry fields whose change needs a new pane rather than an update.",
+  "enabled": true,
+  "queryFlag": {
+    "name": "workspace",
+    "value": "dock",
+    "optOutValue": "classic"
+  },
+  "preference": {
+    "storageKey": "scoreStudio.dock.preference",
+    "on": "on",
+    "off": "off"
+  },
+  "storageKey": "scoreStudio.dock.layout",
+  "version": 1,
+  "zoneSizes": {
+    "left": {
+      "min": 160,
+      "max": 520,
+      "default": 260
+    },
+    "right": {
+      "min": 240,
+      "max": 720,
+      "default": 400,
+      "defaultCss": "clamp(300px, 31vw, 420px)"
+    },
+    "bottom": {
+      "min": 120,
+      "max": 480,
+      "default": 220
+    }
+  },
+  "zones": {
+    "left": "left",
+    "right": "right",
+    "bottom": "bottom",
+    "center": "center",
+    "float": "float"
+  },
+  "sideZones": [
+    "left",
+    "right",
+    "bottom"
+  ],
+  "fallbackHomeZone": "center",
+  "nodeKinds": {
+    "tabs": "tabs",
+    "split": "split"
+  },
+  "nodeIdPrefixes": {
+    "tabs": "T",
+    "split": "S"
+  },
+  "directions": {
+    "row": "row",
+    "column": "column"
+  },
+  "sides": {
+    "left": {
+      "direction": "row",
+      "after": false
+    },
+    "right": {
+      "direction": "row",
+      "after": true
+    },
+    "top": {
+      "direction": "column",
+      "after": false
+    },
+    "bottom": {
+      "direction": "column",
+      "after": true
+    }
+  },
+  "targetKinds": {
+    "zone": "zone",
+    "tab": "tab",
+    "split": "split",
+    "float": "float"
+  },
+  "floatRect": {
+    "left": 320,
+    "top": 80,
+    "width": 420,
+    "height": 320
+  },
+  "dom": {
+    "$note": "Page names the dock workspace builds or reads: the host, tab buttons, tags, classes and attributes (theme/dock*.css styles the classes). cssVariables are set on the workspace root: tab and title bar heights, icon button, splitter, edge strip, accent line and drop guide.",
+    "bodyClass": "dock-workspace-on",
+    "hostSelector": ".studio-main",
+    "tabButtonSelector": ".studio-tab[data-tab=\"{tab}\"]",
+    "tabButtonsSelector": ".studio-tab",
+    "activeTabClass": "is-active",
+    "tabAttributeName": "data-tab",
+    "tabDatasetName": "tab",
+    "tags": {
+      "block": "div",
+      "button": "button"
+    },
+    "attributes": {
+      "pane": "data-pane",
+      "node": "data-node",
+      "zone": "data-zone",
+      "action": "data-action",
+      "handle": "data-handle",
+      "guide": "data-guide"
+    },
+    "events": {
+      "click": "click",
+      "pointerDown": "pointerdown",
+      "dblclick": "dblclick",
+      "contextMenu": "contextmenu",
+      "keyDown": "keydown",
+      "resize": "resize"
+    },
+    "classes": {
+      "root": "dockws-root",
+      "upper": "dockws-upper",
+      "zone": "dockws-zone",
+      "zonePrefix": "dockws-zone-",
+      "center": "dockws-center",
+      "group": "dockws-group",
+      "groupWithStrip": "has-strip",
+      "strip": "dockws-tabs",
+      "tab": "dockws-tab",
+      "groupBody": "dockws-group-body",
+      "split": "dockws-split",
+      "splitPrefix": "dockws-split-",
+      "splitter": "dockws-splitter",
+      "splitterPrefix": "dockws-splitter-",
+      "zoneSplitter": "dockws-zone-splitter",
+      "edge": "dockws-edge",
+      "edgePrefix": "dockws-edge-",
+      "edgeTab": "dockws-edge-tab",
+      "parking": "dockws-parking",
+      "pane": "dockws-pane",
+      "panePrefix": "dockws-pane-",
+      "paneHead": "dockws-pane-head",
+      "paneTitle": "dockws-pane-title",
+      "paneButtons": "dockws-pane-buttons",
+      "paneButton": "dockws-pane-button",
+      "paneBody": "dockws-pane-body",
+      "active": "is-active",
+      "folded": "is-folded",
+      "hidden": "dockws-hidden",
+      "autoHide": "is-autohide",
+      "dragging": "is-dragging",
+      "overlay": "dockws-overlay",
+      "guide": "dockws-guide",
+      "guideHover": "is-hover",
+      "preview": "dockws-preview",
+      "floatLayer": "dockws-floats",
+      "float": "dockws-float",
+      "floatTitle": "dockws-float-title",
+      "floatTitleText": "dockws-float-title-text",
+      "floatBody": "dockws-float-body",
+      "floatClose": "dockws-float-close",
+      "floatHandle": "dockws-float-handle",
+      "floatHandlePrefix": "dockws-float-handle-",
+      "flyout": "is-flyout",
+      "checked": "is-checked",
+      "windowItem": "dockws-window-item",
+      "tabClose": "dockws-tab-close",
+      "tabLabel": "dockws-tab-label",
+      "pinned": "is-pinned",
+      "layoutItem": "dockws-layout-item",
+      "layoutCommand": "dockws-layout-command"
+    },
+    "paneActions": {
+      "pin": "pin",
+      "close": "close",
+      "fold": "fold"
+    },
+    "paneActionText": {
+      "pin": {
+        "glyph": "dock.glyphs.pin",
+        "tip": "dock.tips.pin"
+      },
+      "close": {
+        "glyph": "dock.glyphs.close",
+        "tip": "dock.tips.close"
+      },
+      "fold": {
+        "glyph": "dock.glyphs.fold",
+        "tip": "dock.tips.fold"
+      },
+      "unpin": {
+        "glyph": "dock.glyphs.unpin",
+        "tip": "dock.tips.unpin"
+      }
+    },
+    "foldedGlyph": "dock.glyphs.unfold",
+    "foldedTip": "dock.tips.unfold",
+    "edgeTip": "dock.tips.edge",
+    "tabToken": "{tab}",
+    "selectors": {
+      "tab": ".dockws-tab",
+      "head": ".dockws-pane-head",
+      "headButton": "button",
+      "floatTitle": ".dockws-float-title",
+      "floatWindow": ".dockws-float",
+      "paneOwner": "[data-pane]",
+      "nodeOwner": "[data-node]",
+      "interactive": "button, input, select, textarea, a, [contenteditable]",
+      "sectionHead": "summary.section-head"
+    },
+    "floatCloseTip": "dock.floatClose",
+    "cssVariables": {
+      "--dockws-tab-height": "24px",
+      "--dockws-title-height": "30px",
+      "--dockws-icon": "16px",
+      "--dockws-splitter": "4px",
+      "--dockws-edge": "22px",
+      "--dockws-accent-line": "2px",
+      "--dockws-guide": "32px"
+    },
+    "tabCloseText": {
+      "glyph": "dock.glyphs.close",
+      "tip": "dock.tips.close"
+    },
+    "mockupClasses": {
+      "$note": "Each dock class and the mockup class names the same element also carries, so studio/theme/dock*.css (the mockup's rules) styles it. The dockws classes stay as the code's hooks.",
+      "dockws-zone": "zone",
+      "dockws-group": "tab-group-node node",
+      "dockws-tabs": "doc-tabs",
+      "dockws-tab": "doc-tab",
+      "dockws-edge": "tab-strip",
+      "dockws-edge-tab": "edge-tab",
+      "dockws-pane": "node",
+      "dockws-pane-head": "node-head",
+      "dockws-pane-title": "node-title",
+      "dockws-pane-buttons": "dock-btns",
+      "dockws-pane-body": "node-body",
+      "dockws-split": "split-node",
+      "dockws-float": "float-win",
+      "dockws-preview": "dock-ghost"
+    }
+  },
+  "splitters": {
+    "$note": "A split's drag: the smallest share a child may keep, and the pointer threshold.",
+    "minFraction": 0.1,
+    "thresholdPx": 0
+  },
+  "zoneDrag": {
+    "$note": "How dragging a zone's splitter sizes the zone: the pointer axis, +1 when moving right or down grows it, and the style property it sets.",
+    "left": {
+      "axis": "x",
+      "sign": 1,
+      "property": "width"
+    },
+    "right": {
+      "axis": "x",
+      "sign": -1,
+      "property": "width"
+    },
+    "bottom": {
+      "axis": "y",
+      "sign": -1,
+      "property": "height"
+    }
+  },
+  "sizeUnit": "px",
+  "defaultLayout": "Default",
+  "roles": {
+    "$note": "Roles an adapter asks for instead of a pane id; dockPanes.json gives each pane its role.",
+    "customization": "customization",
+    "deployLists": "deployLists"
+  },
+  "drop": {
+    "$note": "Drop targets while dragging a pane: the compass around the group under the pointer (steps are button plus gap), the outer guides at the workspace edges, and where each one lands.",
+    "buttonPx": 32,
+    "gapPx": 4,
+    "guideInsetPx": 8,
+    "compass": {
+      "center": {
+        "stepsX": 0,
+        "stepsY": 0
+      },
+      "left": {
+        "stepsX": -1,
+        "stepsY": 0
+      },
+      "right": {
+        "stepsX": 1,
+        "stepsY": 0
+      },
+      "top": {
+        "stepsX": 0,
+        "stepsY": -1
+      },
+      "bottom": {
+        "stepsX": 0,
+        "stepsY": 1
+      }
+    },
+    "compassCenterKey": "center",
+    "outerGuides": {
+      "left": {
+        "fractionX": 0,
+        "fractionY": 0.5,
+        "insetX": 1,
+        "insetY": 0
+      },
+      "right": {
+        "fractionX": 1,
+        "fractionY": 0.5,
+        "insetX": -1,
+        "insetY": 0
+      },
+      "bottom": {
+        "fractionX": 0.5,
+        "fractionY": 1,
+        "insetX": 0,
+        "insetY": -1
+      },
+      "center": {
+        "fractionX": 0.5,
+        "fractionY": 0,
+        "insetX": 0,
+        "insetY": 1
+      }
+    },
+    "halfShare": 0.5,
+    "glyphs": {
+      "$note": "The glyph on each drop guide: arrows for the sides, a square for joining as a tab.",
+      "compass-center": "▣",
+      "compass-left": "◀",
+      "compass-right": "▶",
+      "compass-top": "▲",
+      "compass-bottom": "▼",
+      "guide-left": "◀",
+      "guide-right": "▶",
+      "guide-bottom": "▼",
+      "guide-center": "▣"
+    }
+  },
+  "float": {
+    "$note": "Floating windows: the smallest size, how much must stay on screen, a new window's size and where it sits under the pointer, and which edges each resize handle moves.",
+    "minWidthPx": 240,
+    "minHeightPx": 160,
+    "minVisiblePx": 80,
+    "titleHeightPx": 24,
+    "defaultWidthPx": 420,
+    "defaultHeightPx": 320,
+    "pointerOffsetX": 0.5,
+    "pointerOffsetY": 12,
+    "handles": {
+      "n": {
+        "x": 0,
+        "y": 1,
+        "width": 0,
+        "height": -1
+      },
+      "s": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 1
+      },
+      "e": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 0
+      },
+      "w": {
+        "x": 1,
+        "y": 0,
+        "width": -1,
+        "height": 0
+      },
+      "ne": {
+        "x": 0,
+        "y": 1,
+        "width": 1,
+        "height": -1
+      },
+      "nw": {
+        "x": 1,
+        "y": 1,
+        "width": -1,
+        "height": -1
+      },
+      "se": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "sw": {
+        "x": 1,
+        "y": 0,
+        "width": -1,
+        "height": 1
+      }
+    }
+  },
+  "dockMenu": {
+    "$note": "The dock menu on a pane title or tab: each action's text and what it does, in order; `requires` names the family flag a pane must have, and `target` is the move it makes.",
+    "order": [
+      "dockLeft",
+      "dockRight",
+      "dockBottom",
+      "float",
+      "documentTab",
+      "separator",
+      "autoHide",
+      "close"
+    ],
+    "separator": "separator",
+    "actions": {
+      "dockLeft": {
+        "labelKey": "dock.menu.dockLeft",
+        "requires": "draggable",
+        "target": {
+          "kind": "zone",
+          "zone": "left"
+        }
+      },
+      "dockRight": {
+        "labelKey": "dock.menu.dockRight",
+        "requires": "draggable",
+        "target": {
+          "kind": "zone",
+          "zone": "right"
+        }
+      },
+      "dockBottom": {
+        "labelKey": "dock.menu.dockBottom",
+        "requires": "draggable",
+        "target": {
+          "kind": "zone",
+          "zone": "bottom"
+        }
+      },
+      "float": {
+        "labelKey": "dock.menu.float",
+        "requires": "draggable",
+        "target": {
+          "kind": "float"
+        }
+      },
+      "documentTab": {
+        "labelKey": "dock.menu.documentTab",
+        "requires": "draggable",
+        "target": {
+          "kind": "zone",
+          "zone": "center"
+        }
+      },
+      "autoHide": {
+        "labelKey": "dock.menu.autoHide",
+        "requires": "autoHide"
+      },
+      "close": {
+        "labelKey": "dock.menu.close",
+        "requires": "closable"
+      }
+    },
+    "autoHideAction": "autoHide",
+    "closeAction": "close",
+    "sectionActions": {
+      "tearOff": "tearOff",
+      "putBack": "putBack"
+    },
+    "sectionLabels": {
+      "tearOff": "dock.menu.tearOff",
+      "putBack": "dock.menu.putBack"
+    }
+  },
+  "flyout": {
+    "$note": "The auto hide flyout: the keys that close it.",
+    "closeKeys": [
+      "Escape"
+    ]
+  },
+  "windowMenu": {
+    "$note": "The Window menu's Panes list, filled while the dock is on: the host the menu builder makes, and the item markup.",
+    "hostSelector": "[data-dock-panes]",
+    "headingClass": "menu-label",
+    "itemClass": "menu-item",
+    "role": "menuitem",
+    "checkedAttribute": "aria-checked",
+    "checkedRole": "menuitemcheckbox",
+    "separatorTag": "hr",
+    "itemTag": "button",
+    "headingTag": "div",
+    "itemType": "button",
+    "headingText": "dock.windowPanes",
+    "paneIdAttribute": "data-dock-pane",
+    "roleAttribute": "role",
+    "textArea": "dock.layouts",
+    "checkAttribute": "data-check",
+    "checkText": "dock.glyphs.check"
+  },
+  "layoutBook": {
+    "$note": "Saved layouts: the storage keys, their version stamp and how many a person may keep. statuses are what Save returns, dialogs and notices name the text each flow shows, and dialogParts are the pieces of a dialog's text.",
+    "savedKey": "scoreStudio.dock.savedLayouts",
+    "currentNameKey": "scoreStudio.dock.layoutName",
+    "version": 1,
+    "maxSavedLayouts": 12,
+    "maxNameLength": 40,
+    "numberedShortcuts": 9,
+    "statuses": {
+      "saved": "saved",
+      "builtin": "builtin",
+      "full": "full",
+      "failed": "failed"
+    },
+    "dialogs": {
+      "save": "save",
+      "rename": "rename",
+      "replace": "replace",
+      "delete": "delete",
+      "resetAll": "resetAll"
+    },
+    "dialogParts": [
+      "heading",
+      "note",
+      "label",
+      "confirmText",
+      "cancelText"
+    ],
+    "notices": {
+      "limit": "limit",
+      "builtinName": "builtinName",
+      "saveFailed": "saveFailed"
+    },
+    "textArea": "dock.layouts",
+    "firstNumber": 1
+  },
+  "layoutMenu": {
+    "$note": "The Window menu's Layouts list: the host the menu builder makes, the item roles and attributes, and each command with the manager method it runs and the menu state flag that enables it.",
+    "hostSelector": "[data-dock-layouts]",
+    "radioRole": "menuitemradio",
+    "layoutAttribute": "data-dock-layout",
+    "commandAttribute": "data-dock-layout-command",
+    "commands": [
+      {
+        "id": "save",
+        "method": "SaveCurrent",
+        "enabledWhen": null
+      },
+      {
+        "id": "rename",
+        "method": "Rename",
+        "enabledWhen": "canRename"
+      },
+      {
+        "id": "delete",
+        "method": "Delete",
+        "enabledWhen": "canDelete"
+      },
+      {
+        "id": "reset",
+        "method": "Reset",
+        "enabledWhen": "canReset"
+      },
+      {
+        "id": "resetAll",
+        "method": "ResetAll",
+        "enabledWhen": null
+      }
+    ]
+  },
+  "openDialogSelector": "dialog[open], [aria-modal=\"true\"]",
+  "sectionPanes": {
+    "$note": "A section torn off into a pane of its own: the family it uses and how its pane id is made from its host pane and section key.",
+    "family": "section",
+    "idPrefix": "section:",
+    "idSeparator": ":",
+    "hosts": {
+      "$note": "Where each host pane's sections live: CSS selectors of the Studio containers that hold its details[data-section] blocks.",
+      "properties": [
+        "#card-inspector",
+        "#item-inspector-pane",
+        "#tab-art"
+      ],
+      "sandbox": [
+        "#tab-sandbox"
+      ]
+    },
+    "sectionSelector": "details[data-section]",
+    "titleSelector": "h3",
+    "homeAttribute": "data-section-home",
+    "homeTag": "span",
+    "sectionKeySelector": "details[data-section=\"{key}\"]",
+    "keyToken": "{key}"
+  },
+  "structuralPaneFields": [
+    "mount",
+    "module",
+    "family",
+    "ownHeader",
+    "role"
+  ]
+}

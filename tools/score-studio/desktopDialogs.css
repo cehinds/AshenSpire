@@ -1,7 +1,20 @@
 /* The desktop app's dialogs: Advanced settings rows, the update modal and its progress bar. */
 body.studio-body .studio-modal.desktop-panel {
     width: min(520px, calc(100vw - 24px));
-    overflow: visible;
+    max-height: calc(100dvh - 32px);
+    overflow: hidden;
+}
+/* The rows scroll; the heading and the Close button stay inside the box. */
+body.studio-body .studio-modal.desktop-panel > form {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 32px - 2 * var(--studio-gap-3, 12px));
+    min-height: 0;
+}
+#advanced-settings-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
 }
 .desktop-row {
     display: grid;
@@ -13,6 +26,14 @@ body.studio-body .studio-modal.desktop-panel {
     font-size: 13px;
 }
 .desktop-row-label { color: var(--st-muted); }
+.desktop-row-heading {
+  margin-top: 8px;
+  color: var(--st-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
 .desktop-row-value {
     display: flex;
     align-items: center;

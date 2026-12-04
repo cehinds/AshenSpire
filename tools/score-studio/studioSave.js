@@ -105,11 +105,17 @@ function currentJson(file)
 
 function currentJsonByName()
 {
-    const entries = RegisteredStudioSaveFiles().map((file) => [
+    const entries = SavableStudioFiles().map((file) => [
         file.name,
         currentJson(file),
     ]);
     return new Map(entries);
+}
+
+// A file may hold back its own Save (canSave) until what it would write is trustworthy.
+function SavableStudioFiles()
+{
+    return RegisteredStudioSaveFiles().filter((file) => file.canSave());
 }
 
 function pathList()
@@ -135,7 +141,7 @@ function isOkReply(reply)
 
 function documentsToSave(savedAt)
 {
-    const entries = RegisteredStudioSaveFiles().map((file) =>
+    const entries = SavableStudioFiles().map((file) =>
     {
         const document = StudioSaveDocument(
             file.name,
@@ -282,6 +288,12 @@ class StudioSaveController
     loadedFile(name)
     {
         return this.#loadedData.get(name) ?? null;
+    }
+
+    /** True when the save folder holds this file, so there is a saved copy to compare. */
+    isOnDisk(name)
+    {
+        return Boolean(this.#onDisk.get(name));
     }
 
     anyOnDisk()
@@ -530,6 +542,7 @@ export function RegisterStudioSaveFile(file)
         kind,
         read,
         apply,
+        canSave,
     } = file;
     const spec = StudioSaveFiles[name];
     const fileKind = kind ?? spec?.kind;
@@ -551,6 +564,9 @@ export function RegisterStudioSaveFile(file)
         apply: typeof apply === 'function'
             ? apply
             : null,
+        canSave: typeof canSave === 'function'
+            ? canSave
+            : () => true,
     });
 }
 

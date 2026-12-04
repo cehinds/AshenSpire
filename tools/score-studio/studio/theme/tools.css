@@ -1,0 +1,359 @@
+/* The embedded tools (Effects, Play, Sandbox) in the workspace mockup's look.
+ Every value is a token from tokens.css: one control height, radius, line and hover colour. */
+body.studio-body
+{
+    --tools-control-hover: #3a4152;
+    --tools-row-h: 24px;
+    --tools-pad: 8px;
+    --tools-viewport-mobile-w: 390px;
+    --tools-viewport-mobile-h: 844px;
+}
+/* One control system for the three tools: buttons, links, selects. */
+body.studio-body #tab-sandbox .s-btn,
+body.studio-body #play-game-toolbar .s-btn,
+body.studio-body .effects-frame-toolbar a,
+body.studio-body #tab-sandbox select
+{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--control-h);
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--raised);
+    color: var(--fg);
+    font: inherit;
+    font-size: 12.5px;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+body.studio-body #tab-sandbox .s-btn:hover:not(:disabled),
+body.studio-body #play-game-toolbar .s-btn:hover:not(:disabled),
+body.studio-body .effects-frame-toolbar a:hover,
+body.studio-body #tab-sandbox select:hover
+{
+    border-color: var(--tools-control-hover);
+}
+body.studio-body #tab-sandbox .s-btn:focus-visible,
+body.studio-body #play-game-toolbar .s-btn:focus-visible,
+body.studio-body .effects-frame-toolbar a:focus-visible,
+body.studio-body #tab-sandbox select:focus-visible
+{
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+body.studio-body #tab-sandbox .s-btn:disabled
+{
+    opacity: .45;
+    cursor: default;
+}
+body.studio-body #play-game-toolbar .s-btn-primary
+{
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+}
+/* Toolbars: one dense row on the panel colour. */
+body.studio-body .sandbox-toolbar,
+body.studio-body .play-frame-toolbar,
+body.studio-body .effects-frame-toolbar
+{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px var(--tools-pad);
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+}
+body.studio-body .sandbox-toolbar
+{
+    justify-content: space-between;
+}
+body.studio-body .effects-frame-toolbar
+{
+    justify-content: flex-end;
+}
+body.studio-body .ab-controls,
+body.studio-body .scenario-controls
+{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+body.studio-body .scenario-controls label
+{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+body.studio-body #tab-sandbox select
+{
+    min-width: 0;
+    max-width: 100%;
+}
+body.studio-body #tab-sandbox .studio-pill
+{
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--raised);
+    color: var(--muted);
+    font-size: 11px;
+}
+/* Desktop and Mobile: one segmented toggle. */
+body.studio-body .play-viewport-switch
+{
+    display: inline-flex;
+    gap: 0;
+}
+body.studio-body #play-game-toolbar .play-viewport-switch .s-btn:first-child
+{
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+body.studio-body #play-game-toolbar .play-viewport-switch .s-btn:last-child
+{
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    border-left: 0;
+}
+body.studio-body #play-game-toolbar .play-viewport-switch .s-btn.is-active
+{
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0b1020;
+}
+/* Play stage and the mobile frame. */
+body.studio-body .play-game-host
+{
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+}
+body.studio-body .play-frame-stage
+{
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    flex: 1 1 auto;
+    min-height: 520px;
+    background: var(--bg);
+    overflow: auto;
+}
+body.studio-body .play-game-frame
+{
+    width: 100%;
+    height: 100%;
+    min-height: 520px;
+    border: 0;
+    background: var(--bg);
+}
+body.studio-body .play-game-frame.is-mobile
+{
+    width: var(--tools-viewport-mobile-w);
+    max-width: 100%;
+    height: var(--tools-viewport-mobile-h);
+    margin: 12px auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+/* The Effects tab: its iframe carries the preview's own page. */
+body.studio-body #effects-timing-frame
+{
+    flex: 1;
+    display: block;
+    width: 100%;
+    min-height: 0;
+    border: 0;
+    background: var(--bg);
+}
+/* Sandbox arena: raised panels, dense rows. */
+body.studio-body .sandbox-arena
+{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--tools-pad);
+    padding: var(--tools-pad);
+    overflow-y: auto;
+    background: var(--bg);
+}
+body.studio-body .sandbox-combatants
+{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--tools-pad);
+}
+body.studio-body .combatant-box
+{
+    padding: 8px 10px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+body.studio-body .combatant-box h4
+{
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+body.studio-body .combatant-box .stat-line
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 4px;
+    font-size: 12px;
+}
+body.studio-body .combatant-box .stat-line > *
+{
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tools-row-h);
+    padding: 0 8px;
+    border-radius: var(--radius);
+    background: var(--raised);
+    font-family: var(--mono);
+    font-size: 11.5px;
+}
+body.studio-body .combatant-box .studio-muted
+{
+    color: var(--muted);
+    font-size: 12px;
+}
+/* Section heads: small uppercase caps with a fold caret. */
+body.studio-body #tab-sandbox .studio-section
+{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+body.studio-body #tab-sandbox .studio-section + .studio-section
+{
+    margin-top: 0;
+}
+body.studio-body #tab-sandbox .section-head
+{
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    min-height: var(--control-h);
+    margin-bottom: 0;
+    padding: 0 10px;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+}
+body.studio-body #tab-sandbox .section-head::-webkit-details-marker
+{
+    display: none;
+}
+body.studio-body #tab-sandbox .section-head::after
+{
+    content: none;
+}
+body.studio-body #tab-sandbox .section-head::before
+{
+    content: "\25BE";
+    font-size: 10px;
+}
+body.studio-body #tab-sandbox .studio-section:not([open]) > .section-head::before
+{
+    content: "\25B8";
+}
+body.studio-body #tab-sandbox .section-head h3
+{
+    margin: 0;
+    font-size: 11px;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+}
+body.studio-body #tab-sandbox .section-head .studio-muted
+{
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 11px;
+}
+body.studio-body .sandbox-hand
+{
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tools-pad);
+    padding: 0 10px 10px;
+}
+body.studio-body .sandbox-hand-card
+{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 175px;
+    padding: 6px;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    cursor: pointer;
+}
+body.studio-body .sandbox-hand-card.is-custom
+{
+    border-color: var(--green);
+}
+body.studio-body .sandbox-hand-card:hover
+{
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+body.studio-body .sandbox-log
+{
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 180px;
+    margin: 0 10px 10px;
+    padding: 6px 8px;
+    overflow-y: auto;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-family: var(--mono);
+    font-size: 11.5px;
+}
+/* Narrow screens: one column, toolbars wrap, the hand scrolls sideways. */
+@media (max-width: 900px)
+{
+    body.studio-body .sandbox-combatants
+    {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    body.studio-body .sandbox-hand
+    {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+    body.studio-body .sandbox-hand-card
+    {
+        flex: 0 0 150px;
+        width: 150px;
+    }
+    body.studio-body #effects-timing-frame
+    {
+        flex: none;
+        height: max(600px, calc(100dvh - 100px));
+    }
+}

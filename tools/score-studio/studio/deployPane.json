@@ -1,0 +1,85 @@
+{
+  "$note": "The Deploy & Lists pane (studio/deployPane.js and helpers): page ids, tags, classes, attributes and the list order. Words live in studioText/deployLists.json under pane and promote. The markup and class names follow the workspace mockup's area F; theme/deploy.css styles them.",
+  "paneId": "studio-deploy-lists-pane",
+  "splitColumnSelectors": [
+    "#studio-customization-pane",
+    "#card-inspector"
+  ],
+  "kindOrder": [
+    "loadout",
+    "deck"
+  ],
+  "interactiveSelector": "button, input, select, label, a",
+  "tags": {
+    "block": "div",
+    "button": "button",
+    "input": "input",
+    "span": "span",
+    "mark": "mark",
+    "paragraph": "p"
+  },
+  "classes": {
+    "root": "deploy-pane",
+    "head": "f-head",
+    "split": "split",
+    "tools": "f-tools",
+    "control": "ctl",
+    "primary": "ctl accent",
+    "icon": "ctl icon",
+    "mode": "ctl mode",
+    "count": "count",
+    "list": "list dock-reflow",
+    "row": "list-row",
+    "rowOpen": "open",
+    "line": "list-line",
+    "badge": "badge",
+    "name": "nm",
+    "meta": "mt",
+    "push": "push",
+    "renameInput": "rename-input",
+    "body": "list-body",
+    "chips": "chips",
+    "chip": "chip",
+    "chipRemove": "x",
+    "file": "file",
+    "empty": "empty",
+    "footer": "f-footer",
+    "summary": "h-summary"
+  },
+  "types": {
+    "search": "search",
+    "text": "text",
+    "button": "button",
+    "checkbox": "checkbox"
+  },
+  "attributes": {
+    "ariaLabel": "aria-label",
+    "ariaExpanded": "aria-expanded",
+    "ariaHasPopup": "aria-haspopup"
+  },
+  "events": {
+    "click": "click",
+    "input": "input",
+    "change": "change",
+    "dblClick": "dblclick",
+    "keyDown": "keydown",
+    "blur": "blur"
+  },
+  "keys": {
+    "enter": "Enter",
+    "escape": "Escape"
+  },
+  "values": {
+    "true": "true",
+    "false": "false",
+    "popupMenu": "menu",
+    "classSeparator": " "
+  },
+  "idSeparator": ":",
+  "inputDelayMs": 0,
+  "moveUp": -1,
+  "moveDown": 1,
+  "tileActionName": "toggleLocalDeploy",
+  "editLoadoutActionName": "editLoadout",
+  "scrollBlock": "nearest"
+}

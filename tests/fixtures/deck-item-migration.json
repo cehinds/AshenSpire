@@ -1,0 +1,50 @@
+{
+  "$note": "An old-shape deck (it still holds item keys) and what the one migration makes of it, for every Studio entry point.",
+  "oldDecks": [
+    {
+      "id": "deck_old_kit",
+      "name": "Old kit",
+      "assignedClassId": "fixtureClass",
+      "isActiveDeckList": false,
+      "cardIds": [
+        "fixture.cardA"
+      ],
+      "itemKeys": [
+        "armour:reaver.vigil",
+        "weapon:core.blade"
+      ],
+      "notes": "kept"
+    },
+    {
+      "id": "deck_cards_only",
+      "name": "Cards only",
+      "assignedClassId": null,
+      "isActiveDeckList": false,
+      "cardIds": [],
+      "itemKeys": [],
+      "notes": ""
+    }
+  ],
+  "expectedLoadoutId": "loadout_old_kit",
+  "expectedItemKeys": [
+    "armour:reaver.vigil",
+    "weapon:core.blade"
+  ],
+  "importedDeckFile": {
+    "id": "deck_from_file",
+    "name": "From file",
+    "cardIds": [
+      "fixture.cardA"
+    ],
+    "itemKeys": [
+      "relic:core.charm"
+    ]
+  },
+  "entryPointSources": [
+    "tools/score-studio/studio/draftRestore.js",
+    "tools/score-studio/studioToolsModal.js",
+    "tools/score-studio/deckWorkspace.js",
+    "tools/score-studio/studioSaveUi.js"
+  ],
+  "migrationCall": "MigrateDecksIntoStore"
+}

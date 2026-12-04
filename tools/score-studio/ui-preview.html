@@ -1,0 +1,2551 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Score Studio — Dockable Deploy, Decks &amp; Loadouts Prototype</title>
+  <link rel="stylesheet" href="./studio.css" />
+  <link rel="stylesheet" href="./cardEditorDock.css" />
+  <style>
+    body.studio-body.dock-preview
+    {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        margin: 0;
+        overflow: hidden;
+        background: var(--st-bg, #0d0f14);
+        color: var(--st-text, #e8ecf4);
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    /* Top studio bar */
+    .ws-topbar
+    {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        height: 44px;
+        padding: 0 14px;
+        border-bottom: 1px solid var(--st-border);
+        background: var(--st-surface);
+        flex: 0 0 auto;
+    }
+    .ws-brand
+    {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .ws-status-pill
+    {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border: 1px solid var(--st-border);
+        border-radius: 999px;
+        background: var(--st-surface-2);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--st-muted);
+        cursor: pointer;
+    }
+    .ws-status-pill.is-live
+    {
+        border-color: rgb(76 175 80 / .5);
+        background: rgb(76 175 80 / .12);
+        color: var(--st-text);
+    }
+    .ws-status-dot
+    {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--st-muted);
+    }
+    .ws-status-pill.is-live .ws-status-dot { background: var(--st-good, #4caf50); }
+    .ws-topbar-actions
+    {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .vs-split
+    {
+        position: relative;
+        display: inline-flex;
+        align-items: stretch;
+    }
+    .vs-split-main
+    {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding: 0 10px;
+        border: 1px solid var(--st-border);
+        border-radius: 6px 0 0 6px;
+        background: var(--st-surface-2);
+        color: var(--st-text);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .vs-split-main:hover { background: var(--st-surface); }
+    .vs-split-main.is-run
+    {
+        border-color: rgb(76 175 80 / .55);
+        background: rgb(76 175 80 / .16);
+        color: #8ee592;
+    }
+    .vs-split-main.is-run:hover { background: rgb(76 175 80 / .24); }
+    .vs-split-caret
+    {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 28px;
+        padding: 0;
+        border: 1px solid var(--st-border);
+        border-left: 0;
+        border-radius: 0 6px 6px 0;
+        background: var(--st-surface-2);
+        color: var(--st-muted);
+        font-size: 11px;
+        cursor: pointer;
+    }
+    .vs-split-caret:hover { color: var(--st-text); background: var(--st-surface); }
+    .vs-split-caret.is-run
+    {
+        border-color: rgb(76 175 80 / .55);
+        background: rgb(76 175 80 / .16);
+        color: #8ee592;
+    }
+    .vs-menu
+    {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 0;
+        z-index: 75;
+        min-width: 230px;
+        padding: 4px;
+        border: 1px solid var(--st-border);
+        border-radius: 6px;
+        background: var(--st-panel, #1c1c22);
+        box-shadow: 0 10px 28px rgb(0 0 0 / .5);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .vs-menu[hidden] { display: none; }
+    .vs-menu-head
+    {
+        padding: 4px 8px;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--st-muted);
+    }
+    .vs-menu-item
+    {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--st-text);
+        font-size: 12px;
+        text-align: left;
+        cursor: pointer;
+    }
+    .vs-menu-item:hover { background: var(--st-surface-2); }
+    .vs-menu-item.is-selected { color: var(--st-accent); font-weight: 600; }
+    .vs-menu-sep
+    {
+        height: 1px;
+        margin: 4px 0;
+        background: var(--st-border);
+    }
+    .vs-menu-check
+    {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        cursor: pointer;
+    }
+    .vs-menu-check:hover { background: var(--st-surface-2); }
+    .vs-menu-check input { margin: 0; accent-color: var(--st-accent); }
+
+    /* Main workspace split container */
+    .ws-shell
+    {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: grid;
+        position: relative;
+        overflow: hidden;
+        --side-width: 430px;
+        --bottom-height: 290px;
+        --split-ratio: 50%;
+    }
+    .ws-shell[data-dock="split-properties"]
+    {
+        grid-template-columns: minmax(0, 1fr) 5px var(--side-width);
+        grid-template-rows: minmax(0, 1fr);
+    }
+    .ws-shell[data-dock="right"]
+    {
+        grid-template-columns: minmax(0, 1fr) 5px var(--side-width);
+        grid-template-rows: minmax(0, 1fr);
+    }
+    .ws-shell[data-dock="left"]
+    {
+        grid-template-columns: var(--side-width) 5px minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+    }
+    .ws-shell[data-dock="bottom"]
+    {
+        grid-template-columns: minmax(0, 1fr) 5px 340px;
+        grid-template-rows: minmax(0, 1fr) 5px var(--bottom-height);
+    }
+    .ws-shell[data-dock="modal"],
+    .ws-shell[data-dock="closed"]
+    {
+        grid-template-columns: minmax(0, 1fr) 5px 360px;
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    /* Resizers (VS-style scalable splitters) */
+    .ws-resizer-v
+    {
+        background: var(--st-border);
+        cursor: col-resize;
+        transition: background .12s ease;
+    }
+    .ws-resizer-v:hover,
+    .ws-resizer-v.is-active { background: var(--st-accent); }
+    .ws-resizer-h
+    {
+        height: 5px;
+        flex: 0 0 5px;
+        background: var(--st-border);
+        cursor: row-resize;
+        transition: background .12s ease;
+    }
+    .ws-resizer-h:hover,
+    .ws-resizer-h.is-active { background: var(--st-accent); }
+
+    /* Gallery Canvas (Left / Center) */
+    .ws-canvas
+    {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+    .ws-shell[data-dock="left"] .ws-canvas { grid-column: 3; grid-row: 1; }
+    .ws-shell[data-dock="left"] .ws-resizer-v { grid-column: 2; grid-row: 1; }
+    .ws-shell[data-dock="left"] .ws-right-column { display: none; }
+
+    .ws-canvas-bar
+    {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 14px;
+        border-bottom: 1px solid var(--st-border);
+        background: var(--st-surface);
+        font-size: 12px;
+    }
+    .ws-canvas-seg
+    {
+        display: inline-flex;
+        padding: 2px;
+        border: 1px solid var(--st-border);
+        border-radius: 6px;
+        background: var(--st-surface-2);
+    }
+    .ws-canvas-seg button
+    {
+        height: 24px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--st-muted);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .ws-canvas-seg button.is-active
+    {
+        background: var(--st-surface);
+        color: var(--st-text);
+    }
+    .ws-filter-input
+    {
+        flex: 1 1 160px;
+        min-width: 110px;
+        max-width: 240px;
+        height: 28px;
+        padding: 0 8px;
+        border: 1px solid var(--st-border);
+        border-radius: 5px;
+        background: var(--st-surface-2);
+        color: var(--st-text);
+        font-size: 12px;
+    }
+    body.studio-body .ws-class-picker
+    {
+        flex: 0 0 132px;
+        width: 132px;
+    }
+    body.studio-body .ws-class-picker .pane-deck-combo { border-radius: 5px; }
+    body.studio-body .ws-class-picker .pane-deck-search
+    {
+        height: 26px;
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+    body.studio-body .ws-class-picker .pane-deck-caret
+    {
+        flex: 0 0 24px;
+        width: 24px;
+        height: 26px;
+    }
+    body.studio-body .ws-class-picker .pane-deck-list
+    {
+        min-width: 160px;
+        padding: 6px;
+    }
+    body.studio-body .ws-class-picker .pane-deck-option
+    {
+        padding: 6px;
+        font-size: 12px;
+    }
+    .ws-select-all-wrap
+    {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--st-muted);
+        cursor: pointer;
+        user-select: none;
+    }
+    .ws-select-all-wrap input { margin: 0; accent-color: var(--st-accent); cursor: pointer; }
+    .gal-filter-wrap { position: relative; display: inline-flex; }
+    .gal-filter-btn
+    {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--st-muted);
+        cursor: pointer;
+        transition: background .1s ease, border-color .1s ease, color .1s ease;
+    }
+    .gal-filter-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .gal-filter-btn:hover,
+    .gal-filter-btn[aria-expanded="true"]
+    {
+        border-color: var(--st-border);
+        background: var(--st-surface-2);
+        color: var(--st-text);
+    }
+    .gal-filter-btn.has-filters
+    {
+        color: var(--st-accent);
+    }
+    .gal-filter-count
+    {
+        position: absolute;
+        top: 1px;
+        right: 1px;
+        min-width: 13px;
+        height: 13px;
+        padding: 0 3px;
+        border-radius: 999px;
+        background: var(--st-accent);
+        color: #fff;
+        font-size: 9px;
+        font-weight: 700;
+        line-height: 13px;
+        text-align: center;
+    }
+    .gal-filter-count[hidden] { display: none; }
+    /* Gallery tile drag-reorder insertion indicators */
+    .ws-tile.is-reorder-before::before,
+    .ws-tile.is-reorder-after::after
+    {
+        content: '';
+        position: absolute;
+        top: 2px;
+        bottom: 2px;
+        width: 3px;
+        border-radius: 3px;
+        background: var(--st-accent, #5b8def);
+        box-shadow: 0 0 8px var(--st-accent, #5b8def);
+        pointer-events: none;
+    }
+    .ws-tile.is-reorder-before::before { left: -7px; }
+    .ws-tile.is-reorder-after::after { right: -7px; }
+    .ws-tile.is-dragging { opacity: .45; }
+
+    /* Moxfield-style Faceted Filter + Active Pill Bar */
+    .ws-facet-bar
+    {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 6px 14px;
+        border-bottom: 1px solid var(--st-border);
+        background: var(--st-bg, #0d0f14);
+        font-size: 11px;
+    }
+    .facet-chip
+    {
+        padding: 2px 9px;
+        border: 1px solid var(--st-border);
+        border-radius: 999px;
+        background: var(--st-surface);
+        color: var(--st-muted);
+        font-size: 11px;
+        cursor: pointer;
+    }
+    .facet-chip:hover { color: var(--st-text); border-color: rgb(255 255 255 / .22); }
+    .facet-chip.is-active
+    {
+        border-color: var(--st-accent);
+        background: rgb(91 141 239 / .16);
+        color: var(--st-text);
+        font-weight: 600;
+    }
+    .batch-bar
+    {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-bottom: 1px solid var(--st-accent);
+        background: rgb(91 141 239 / .12);
+        font-size: 12px;
+    }
+    .batch-bar[hidden] { display: none; }
+
+    /* Gallery Grid with Outlook/Lightroom hover-to-select & draggable tiles */
+    .ws-grid
+    {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+        align-content: start;
+        gap: 10px;
+        padding: 14px;
+    }
+    .ws-tile
+    {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-height: 118px;
+        padding: 12px;
+        border: 1px solid var(--st-border);
+        border-radius: 8px;
+        background: var(--st-surface);
+        cursor: grab;
+        user-select: none;
+        transition: border-color .12s ease, background .12s ease, transform .1s ease;
+    }
+    .ws-tile:hover { border-color: rgb(255 255 255 / .24); }
+    .ws-tile:active { cursor: grabbing; }
+    .ws-tile.is-active-entity
+    {
+        border-color: var(--st-accent);
+        background: rgb(91 141 239 / .08);
+    }
+    .ws-tile.is-checked
+    {
+        border-color: var(--st-good, #4caf50);
+        box-shadow: 0 0 0 1px var(--st-good, #4caf50);
+    }
+    .ws-tile-check
+    {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        margin: 0;
+        width: 16px;
+        height: 16px;
+        accent-color: var(--st-good, #4caf50);
+        opacity: 0;
+        transition: opacity .12s ease;
+        cursor: pointer;
+    }
+    .ws-tile:hover .ws-tile-check,
+    .ws-grid.has-selection .ws-tile-check,
+    .ws-tile.is-checked .ws-tile-check
+    {
+        opacity: 1;
+    }
+    .ws-tile-top
+    {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10px;
+        text-transform: uppercase;
+        color: var(--st-muted);
+        padding: 0 24px 0 22px;
+    }
+    .ws-tile-name { font-size: 13px; font-weight: 700; }
+    .ws-tile-meta { font-size: 11px; color: var(--st-muted); }
+    /* Top-right ellipsis trigger (uniform 22x22, opens dropdown flush to tile right edge) */
+    .ws-tile-more
+    {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--st-muted);
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity .12s ease, background .1s ease, color .1s ease, border-color .1s ease;
+    }
+    .ws-tile-more svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+    .ws-tile:is(:hover, :focus-within) .ws-tile-more,
+    .ws-tile-more[aria-expanded="true"]
+    {
+        opacity: 1;
+    }
+    .ws-tile-more:hover,
+    .ws-tile-more[aria-expanded="true"]
+    {
+        background: var(--st-surface-2);
+        border-color: var(--st-border);
+        color: var(--st-text);
+    }
+    /* Right-click context menu (VS Code / Unreal / Figma style) */
+    .ctx-menu
+    {
+        position: fixed;
+        z-index: 100;
+        min-width: 210px;
+        padding: 4px;
+        border: 1px solid var(--st-border);
+        border-radius: 7px;
+        background: var(--st-panel, #1c1c22);
+        box-shadow: 0 12px 32px rgb(0 0 0 / .55);
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+    .ctx-menu[hidden] { display: none; }
+    .ctx-item
+    {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 6px 9px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--st-text);
+        font-size: 12px;
+        text-align: left;
+        cursor: pointer;
+    }
+    .ctx-item svg { width: 14px; height: 14px; flex: 0 0 14px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--st-muted); }
+    .ctx-item:hover { background: var(--st-surface-2); }
+    .ctx-item:hover svg { color: var(--st-text); }
+    .ctx-item.is-danger { color: #f07b7b; }
+    .ctx-item.is-danger svg { color: #f07b7b; }
+    .ctx-item.is-danger:hover { background: rgb(224 82 82 / .15); }
+    .ctx-shortcut
+    {
+        margin-left: auto;
+        color: var(--st-muted);
+        font-size: 11px;
+        font-family: ui-monospace, Consolas, monospace;
+    }
+    .ctx-sep
+    {
+        height: 1px;
+        margin: 4px 0;
+        background: var(--st-border);
+    }
+
+    /* Right Column: Properties Pane + Optional 50% Split Dock */
+    .ws-right-column
+    {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        background: var(--st-surface);
+    }
+    .ws-shell[data-dock="bottom"] .ws-right-column { grid-column: 3; grid-row: 1; }
+    .ws-props-pane
+    {
+        flex: 1 1 var(--split-ratio);
+        min-height: 140px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .ws-shell[data-dock="right"] .ws-props-pane,
+    .ws-shell[data-dock="right"] #split-resizer-h { display: none; }
+    .ws-shell:not([data-dock="split-properties"]) #split-resizer-h { display: none; }
+
+    .ws-props-head
+    {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--st-border);
+        background: var(--st-surface-2);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .ws-props-body
+    {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 12px;
+    }
+    .props-kv
+    {
+        display: grid;
+        grid-template-columns: 90px minmax(0, 1fr);
+        gap: 6px 10px;
+        align-items: center;
+    }
+    .props-k { color: var(--st-muted); }
+    .props-v { font-weight: 600; }
+
+    /* Dockable Deploy & Lists Panel */
+    .dock-backdrop
+    {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: rgb(0 0 0 / .55);
+        backdrop-filter: blur(2px);
+    }
+    .dock-backdrop[hidden] { display: none; }
+
+    .dock-pane
+    {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        background: var(--st-surface);
+        overflow: hidden;
+    }
+    .ws-shell[data-dock="split-properties"] .dock-pane
+    {
+        flex: 1 1 calc(100% - var(--split-ratio));
+        min-height: 180px;
+    }
+    .ws-shell[data-dock="right"] .dock-pane { flex: 1 1 auto; }
+    .ws-shell[data-dock="left"] .dock-pane
+    {
+        grid-column: 1;
+        grid-row: 1;
+        border-right: 1px solid var(--st-border);
+    }
+    .ws-shell[data-dock="bottom"] #bottom-resizer-h
+    {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+    .ws-shell:not([data-dock="bottom"]) #bottom-resizer-h { display: none; }
+    .ws-shell[data-dock="bottom"] .dock-pane
+    {
+        grid-column: 1 / -1;
+        grid-row: 3;
+    }
+    .ws-shell[data-dock="modal"] .dock-pane
+    {
+        position: fixed;
+        z-index: 50;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: min(700px, calc(100vw - 32px));
+        height: min(560px, calc(100dvh - 48px));
+        min-width: 360px;
+        min-height: 300px;
+        resize: both;
+        border: 1px solid var(--st-border);
+        border-radius: 10px;
+        box-shadow: 0 20px 56px rgb(0 0 0 / .65);
+    }
+    .ws-shell[data-dock="closed"] .dock-pane { display: none; }
+
+    /* Draggable panel titlebar */
+    .dock-head
+    {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--st-border);
+        background: var(--st-surface-2);
+        flex: 0 0 auto;
+        cursor: grab;
+        user-select: none;
+        touch-action: none;
+    }
+    .dock-head:active { cursor: grabbing; }
+    .dock-title-wrap
+    {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+    .dock-grip { color: var(--st-muted); font-size: 13px; letter-spacing: -1px; }
+    .dock-title
+    {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .dock-controls
+    {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        flex: 0 0 auto;
+    }
+    .dock-icon-btn
+    {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--st-muted);
+        font-size: 12px;
+        cursor: pointer;
+    }
+    .dock-icon-btn:hover { background: var(--st-surface); color: var(--st-text); }
+    .dock-icon-btn.is-active
+    {
+        border-color: var(--st-accent);
+        background: rgb(91 141 239 / .14);
+        color: var(--st-accent);
+    }
+
+    /* Ghost drop-zone overlay */
+    .dock-ghost
+    {
+        position: fixed;
+        z-index: 80;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px dashed var(--st-accent, #5b8def);
+        border-radius: 10px;
+        background: rgb(91 141 239 / .16);
+        color: var(--st-text);
+        font-size: 13px;
+        font-weight: 700;
+        transition: all .1s ease;
+    }
+    .dock-ghost[hidden] { display: none; }
+
+    /* Tabs + search inside panel */
+    .dock-tabs-bar
+    {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px;
+        border-bottom: 1px solid var(--st-border);
+        flex: 0 0 auto;
+        flex-wrap: wrap;
+    }
+    .dock-tabs
+    {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--st-border);
+        border-radius: 6px;
+        background: var(--st-surface-2);
+    }
+    .dock-tab
+    {
+        height: 24px;
+        padding: 0 9px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--st-muted);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .dock-tab.is-active { background: var(--st-surface); color: var(--st-text); }
+    .dock-search
+    {
+        flex: 1 1 100px;
+        min-width: 90px;
+        height: 26px;
+        padding: 0 8px;
+        border: 1px solid var(--st-border);
+        border-radius: 5px;
+        background: var(--st-surface-2);
+        color: var(--st-text);
+        font-size: 12px;
+    }
+
+    /* Foldable, Droppable, Draggable List Cards */
+    .dock-body
+    {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 8px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .ws-shell[data-dock="bottom"] .dock-body
+    {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        align-content: start;
+        gap: 8px;
+    }
+    .list-card
+    {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--st-border);
+        border-radius: 6px;
+        background: var(--st-surface-2);
+        transition: border-color .12s ease, background .12s ease, opacity .12s ease;
+    }
+    .list-card.is-deployed
+    {
+        border-color: rgb(91 141 239 / .55);
+        background: rgb(91 141 239 / .08);
+    }
+    .list-card.is-drop-valid
+    {
+        border: 1px dashed rgb(91 141 239 / .55);
+        background: rgb(91 141 239 / .08);
+    }
+    .list-card.is-drop-hover
+    {
+        border: 2px solid var(--st-good, #4caf50);
+        background: rgb(76 175 80 / .22);
+        box-shadow: 0 0 0 2px rgb(76 175 80 / .32);
+        transform: scale(1.01);
+    }
+    .list-card.is-drop-hover::after
+    {
+        content: '+ Drop here';
+        position: absolute;
+        top: 6px;
+        right: 34px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--st-good, #4caf50);
+        color: #0b140d;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        pointer-events: none;
+    }
+    .list-card { position: relative; }
+    .list-card.is-drop-invalid { opacity: .35; }
+    .list-row
+    {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 9px;
+        font-size: 12px;
+        cursor: grab;
+    }
+    .list-row:active { cursor: grabbing; }
+    .list-row-check { margin: 0; accent-color: var(--st-accent); cursor: pointer; }
+    .list-row-main
+    {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .list-row-title
+    {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+        min-width: 0;
+    }
+    .list-name-text
+    {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .list-rename-input
+    {
+        height: 22px;
+        padding: 0 6px;
+        border: 1px solid var(--st-accent);
+        border-radius: 4px;
+        background: var(--st-surface);
+        color: var(--st-text);
+        font: inherit;
+        width: 150px;
+    }
+    .list-row-sub
+    {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        color: var(--st-muted);
+    }
+    .tag-pill
+    {
+        flex: 0 0 auto;
+        padding: 1px 6px;
+        border-radius: 4px;
+        border: 1px solid var(--st-border);
+        font-size: 10px;
+        text-transform: uppercase;
+        color: var(--st-muted);
+    }
+    .tag-pill.is-deck { border-color: rgb(91 141 239 / .45); color: var(--st-accent); }
+    .tag-pill.is-loadout { border-color: rgb(224 168 60 / .45); color: var(--st-warn, #e0a83c); }
+    .tag-pill.is-classless { border-color: rgb(76 175 80 / .45); color: var(--st-good, #4caf50); }
+    .list-row-mode
+    {
+        height: 24px;
+        padding: 0 6px;
+        border: 1px solid var(--st-border);
+        border-radius: 4px;
+        background: var(--st-surface);
+        color: var(--st-text);
+        font-size: 11px;
+    }
+    .list-unfold-btn
+    {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 22px;
+        width: 22px;
+        height: 22px;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--st-muted);
+        font-size: 12px;
+        cursor: pointer;
+        transition: transform .14s ease, color .12s ease;
+    }
+    .list-unfold-btn:hover { background: rgb(255 255 255 / .08); color: var(--st-text); }
+    .list-card.is-open .list-unfold-btn { transform: rotate(180deg); color: var(--st-text); }
+    .list-drawer
+    {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px 10px 10px 30px;
+        border-top: 1px solid var(--st-border);
+        background: rgb(0 0 0 / .16);
+        font-size: 11px;
+    }
+    .list-drawer[hidden] { display: none; }
+    .drawer-chips
+    {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+    .drawer-chip
+    {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 7px;
+        border: 1px solid var(--st-border);
+        border-radius: 999px;
+        background: var(--st-surface);
+        color: var(--st-text);
+    }
+    .drawer-chip button
+    {
+        border: 0;
+        background: transparent;
+        color: var(--st-muted);
+        padding: 0;
+        cursor: pointer;
+        font-size: 12px;
+        line-height: 1;
+        opacity: 0;
+    }
+    .drawer-chip:hover button { opacity: 1; color: var(--st-text); }
+    .drawer-actions
+    {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-top: 4px;
+        border-top: 1px solid rgb(255 255 255 / .06);
+    }
+    .drawer-actions .s-btn { height: 24px; padding: 0 8px; font-size: 11px; }
+    .drawer-path
+    {
+        margin-left: auto;
+        color: var(--st-muted);
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 10px;
+    }
+
+    /* Sticky panel footer */
+    .dock-footer
+    {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 10px;
+        border-top: 1px solid var(--st-border);
+        background: var(--st-surface-2);
+        flex: 0 0 auto;
+    }
+    .dock-footer-right
+    {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+    }
+
+    /* Contextual Merge/Replace Drop Popover (when dropping Loadout onto Loadout) */
+    .drop-choice-pop
+    {
+        position: fixed;
+        z-index: 95;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 12px;
+        border: 1px solid var(--st-accent);
+        border-radius: 8px;
+        background: var(--st-panel, #1c1c22);
+        box-shadow: 0 12px 32px rgb(0 0 0 / .55);
+        font-size: 12px;
+    }
+    .drop-choice-pop[hidden] { display: none; }
+    .drop-choice-btns { display: flex; gap: 6px; }
+
+    /* Top-right Actionable Toast */
+    .toast-stack
+    {
+        position: fixed;
+        top: 56px;
+        right: 16px;
+        z-index: 90;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+    }
+    .toast-item
+    {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border: 1px solid var(--st-border);
+        border-radius: 8px;
+        background: var(--st-panel, #1c1c22);
+        color: var(--st-text);
+        box-shadow: 0 10px 28px rgb(0 0 0 / .45);
+        font-size: 12px;
+    }
+    .toast-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--st-good, #4caf50); }
+    .toast-dot.is-warn { background: var(--st-warn, #e0a83c); }
+    .toast-action
+    {
+        height: 24px;
+        padding: 0 8px;
+        border: 1px solid var(--st-border);
+        border-radius: 4px;
+        background: var(--st-surface-2);
+        color: var(--st-accent);
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+  </style>
+</head>
+<body class="studio-body dock-preview">
+  <header class="ws-topbar">
+    <div class="ws-brand">
+      <span>Score Studio</span>
+      <button id="status-pill" class="ws-status-pill is-live" type="button">
+        <span class="ws-status-dot"></span>
+        <span id="status-pill-text">Local deploy: 2 lists (lastWins)</span>
+      </button>
+    </div>
+    <div class="ws-topbar-actions">
+      <!-- Visual Studio-style Git Branch Selector -->
+      <div class="vs-split" id="vs-branch-wrap">
+        <button id="vs-branch-btn" class="vs-split-main" type="button" title="Current Git branch">
+          <span>⎇</span><span id="vs-branch-label">dev</span>
+        </button>
+        <button id="vs-branch-caret" class="vs-split-caret" type="button" aria-haspopup="menu" aria-expanded="false">▾</button>
+        <div id="vs-branch-menu" class="vs-menu" hidden>
+          <div class="vs-menu-head">Branches</div>
+          <button class="vs-menu-item is-selected" data-branch="dev" type="button"><span>⎇ dev</span><span class="studio-muted">current</span></button>
+          <button class="vs-menu-item" data-branch="main" type="button"><span>⎇ main</span><span class="studio-muted">prod</span></button>
+          <button class="vs-menu-item" data-branch="feat/deploy-loadouts" type="button"><span>⎇ feat/deploy-loadouts</span></button>
+          <button class="vs-menu-item" data-branch="test/starseer-balance" type="button"><span>⎇ test/starseer-balance</span></button>
+          <div class="vs-menu-sep"></div>
+          <button class="vs-menu-item" data-branch-action="new" type="button"><span>+ New branch…</span></button>
+          <button class="vs-menu-item" data-branch-action="manage" type="button"><span>Manage branches…</span></button>
+          <button class="vs-menu-item" data-branch-action="sync" type="button"><span>↻ Fetch / Sync</span></button>
+        </div>
+      </div>
+
+      <!-- Visual Studio-style Build Target & Play Split Button -->
+      <div class="vs-split" id="vs-run-wrap">
+        <button id="top-play" class="vs-split-main is-run" type="button" title="Run selected build target">
+          <span>▶</span><span id="vs-run-label">Local Overlay (2 lists)</span>
+        </button>
+        <button id="vs-run-caret" class="vs-split-caret is-run" type="button" aria-haspopup="menu" aria-expanded="false">▾</button>
+        <div id="vs-run-menu" class="vs-menu" hidden>
+          <div class="vs-menu-head">Build Target</div>
+          <button class="vs-menu-item is-selected" data-target="Local Overlay" type="button"><span>Local Overlay</span><span class="studio-muted">local</span></button>
+          <button class="vs-menu-item" data-target="Dev Build" type="button"><span>Dev Build</span><span class="studio-muted">dev</span></button>
+          <button class="vs-menu-item" data-target="Test Build" type="button"><span>Test Build</span><span class="studio-muted">qa</span></button>
+          <button class="vs-menu-item" data-target="Stock (Clean)" type="button"><span>Stock (Clean)</span><span class="studio-muted">base</span></button>
+          <div class="vs-menu-sep"></div>
+          <div class="vs-menu-head">Feature Flags</div>
+          <label class="vs-menu-check"><input type="checkbox" checked data-flag="expandedCombat" /> Expanded Combat v2</label>
+          <label class="vs-menu-check"><input type="checkbox" checked data-flag="classlessLoadouts" /> Classless Loadouts</label>
+          <label class="vs-menu-check"><input type="checkbox" data-flag="debugHud" /> Debug Combat HUD</label>
+          <div class="vs-menu-sep"></div>
+          <button class="vs-menu-item" data-run-action="configure" type="button"><span>Configure Deploy Lists…</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div id="ws-shell" class="ws-shell" data-dock="split-properties">
+    <!-- Left / Main Gallery Canvas -->
+    <section class="ws-canvas">
+      <div class="ws-canvas-bar">
+        <div id="gal-type-host" class="ws-class-picker" style="flex: 0 0 124px; width: 124px;"></div>
+        <input id="gal-search" class="ws-filter-input" type="search" placeholder="Search gallery…" />
+        <div id="gal-class-host" class="ws-class-picker"></div>
+        <div class="gal-filter-wrap" id="gal-filter-wrap">
+          <button id="gal-filter-btn" class="gal-filter-btn" type="button" title="Filter and sort gallery" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <span id="gal-filter-count" class="gal-filter-count" hidden>0</span>
+          </button>
+          <div id="gal-filter-menu" class="vs-menu" hidden>
+            <div class="vs-menu-head">Sort Order</div>
+            <button class="vs-menu-item is-selected" data-sort="custom" type="button"><span>Custom (Drag to reorder)</span></button>
+            <button class="vs-menu-item" data-sort="name" type="button"><span>Name (A–Z)</span></button>
+            <button class="vs-menu-item" data-sort="class" type="button"><span>Class</span></button>
+            <div class="vs-menu-sep"></div>
+            <div class="vs-menu-head">Card / Gear Kind</div>
+            <label class="vs-menu-check"><input type="checkbox" value="Attack" data-kind-filter /> Attack</label>
+            <label class="vs-menu-check"><input type="checkbox" value="Skill" data-kind-filter /> Skill</label>
+            <label class="vs-menu-check"><input type="checkbox" value="Weapon" data-kind-filter /> Weapon</label>
+            <label class="vs-menu-check"><input type="checkbox" value="Armour" data-kind-filter /> Armour</label>
+            <label class="vs-menu-check"><input type="checkbox" value="Trinket" data-kind-filter /> Trinket</label>
+            <div class="vs-menu-sep"></div>
+            <button id="gal-filter-clear" class="vs-menu-item" type="button"><span>Clear all filters</span></button>
+          </div>
+        </div>
+        <label class="ws-select-all-wrap">
+          <input id="gal-select-all" type="checkbox" />
+          <span>Select all</span>
+        </label>
+      </div>
+
+      <!-- Contextual Batch Bar (Lightroom / Unreal style) -->
+      <div id="batch-bar" class="batch-bar" hidden>
+        <strong id="batch-count">0 selected</strong>
+        <span class="studio-muted">Drag onto any Deck or Loadout row to add →</span>
+        <button id="batch-clear" class="s-btn s-btn-sm" type="button" style="margin-left: auto;">Clear selection</button>
+      </div>
+
+      <div id="ws-grid" class="ws-grid"></div>
+    </section>
+
+    <!-- Vertical Resizer -->
+    <div id="resizer-v" class="ws-resizer-v" title="Drag to resize pane width"></div>
+
+    <!-- Right Column: Properties Pane (Top 50%) + Split Resizer + Deploy & Lists (Bottom 50%) -->
+    <div id="ws-right-column" class="ws-right-column">
+      <section id="ws-props-pane" class="ws-props-pane">
+        <div class="ws-props-head">
+          <span>Properties</span>
+          <span id="props-entity-badge" class="tag-pill is-deck">Card</span>
+        </div>
+        <div id="ws-props-body" class="ws-props-body"></div>
+      </section>
+
+      <!-- Horizontal 50% Split Resizer -->
+      <div id="split-resizer-h" class="ws-resizer-h" title="Drag to scale split height"></div>
+
+      <!-- Dockable Deploy & Lists Panel (lives here in split-properties / right mode, or moves to bottom / left / modal) -->
+      <aside id="dock-pane" class="dock-pane" aria-label="Deploy and Lists">
+        <div id="dock-head" class="dock-head" title="Drag to dock into Properties (50% split), Left, Right, Bottom, or Float Modal">
+          <div class="dock-title-wrap">
+            <span class="dock-grip" aria-hidden="true">⋮⋮</span>
+            <h2 class="dock-title">Deploy &amp; Lists</h2>
+          </div>
+          <div class="dock-controls">
+            <button id="btn-mode-split" class="dock-icon-btn is-active" type="button" title="50% split inside Properties">◫</button>
+            <button id="btn-mode-left" class="dock-icon-btn" type="button" title="Dock Left">◧</button>
+            <button id="btn-mode-right" class="dock-icon-btn" type="button" title="Full Right Pane">◨</button>
+            <button id="btn-mode-bottom" class="dock-icon-btn" type="button" title="Bottom Drawer">⬓</button>
+            <button id="btn-mode-modal" class="dock-icon-btn" type="button" title="Float Resizable Modal">⇱</button>
+          </div>
+        </div>
+
+        <div class="dock-tabs-bar">
+          <div class="dock-tabs" role="tablist">
+            <button class="dock-tab is-active" data-pane-tab="deploy" type="button">Local Deploy</button>
+            <button class="dock-tab" data-pane-tab="decks" type="button">Decks</button>
+            <button class="dock-tab" data-pane-tab="loadouts" type="button">Loadouts</button>
+          </div>
+          <input id="dock-search" class="dock-search" type="search" placeholder="Filter lists…" />
+        </div>
+
+        <div id="dock-body" class="dock-body"></div>
+
+        <div class="dock-footer">
+          <label style="font-size: 11px; color: var(--st-muted);">
+            Merge:
+            <select id="merge-strategy" class="list-row-mode">
+              <option value="lastWins" selected>Last wins</option>
+              <option value="orderedStack">Ordered stack</option>
+              <option value="singleReplace">Single replace</option>
+            </select>
+          </label>
+          <div class="dock-footer-right">
+            <button id="btn-reset" class="s-btn s-btn-sm" type="button">Reset</button>
+            <button id="btn-deploy-play" class="s-btn s-btn-sm s-btn-primary" type="button">Deploy &amp; Play</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Drawer Resizer -->
+    <div id="bottom-resizer-h" class="ws-resizer-h" title="Drag to resize bottom drawer"></div>
+  </div>
+
+  <div id="dock-backdrop" class="dock-backdrop" hidden></div>
+  <div id="dock-ghost" class="dock-ghost" hidden></div>
+  <div id="drop-choice-pop" class="drop-choice-pop" hidden></div>
+  <div id="ctx-menu" class="ctx-menu" role="menu" hidden></div>
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module">
+    import { CreateHoverTooltip } from './studio/kit/hoverTooltip.js';
+    import { CreateSearchableDropdown } from './studio/kit/searchableDropdown.js';
+
+    const CARDS = [
+      { id: 'core.acidSplash', kind: 'card', name: 'Acid Splash', cls: 'Classless', meta: 'Skill · CP 15' },
+      { id: 'core.astralBolt', kind: 'card', name: 'Astral Bolt', cls: 'Starseer', meta: 'Attack · CP 18' },
+      { id: 'core.cometLance', kind: 'card', name: 'Comet Lance', cls: 'Starseer', meta: 'Attack · CP 24' },
+      { id: 'core.bleedEdge', kind: 'card', name: 'Rending Cut', cls: 'Reaver', meta: 'Attack · CP 19' },
+      { id: 'core.shadowStep', kind: 'card', name: 'Shadow Step', cls: 'Rogue', meta: 'Skill · CP 16' },
+      { id: 'core.dawnBulwark', kind: 'card', name: 'Dawn Bulwark', cls: 'Herald', meta: 'Skill · CP 20' },
+    ];
+
+    const ITEMS = [
+      { id: 'armour:reaver.vigil', kind: 'item', name: 'Vigil Plate', cls: 'Reaver', meta: 'Armour · Heavy' },
+      { id: 'weapon:straightSword', kind: 'item', name: 'Straight Sword', cls: 'Classless', meta: 'Weapon · Melee' },
+      { id: 'trinket:venomVial', kind: 'item', name: 'Venom Vial', cls: 'Classless', meta: 'Trinket · Poison' },
+      { id: 'weapon:starStaff', kind: 'item', name: 'Astral Staff', cls: 'Starseer', meta: 'Weapon · Arcane' },
+    ];
+
+    let lists = [
+      {
+        id: 'deck_starseeruncommonlist',
+        kind: 'deck',
+        name: 'StarSeerUncommonList',
+        cls: 'Starseer',
+        targetPath: 'content/source/studioDecks.json',
+        entries: ['Ward', 'Arcane Bolt', 'Mana Rite', 'Astral Bolt', 'Comet Lance'],
+        deployed: true,
+        mode: 'replaceStarting',
+        open: false,
+      },
+      {
+        id: 'loadout_classless_poison',
+        kind: 'loadout',
+        name: 'Poison Test Kit',
+        cls: null,
+        targetPath: 'content/source/studioLoadouts.json',
+        entries: ['Venom Vial', 'Wither Charm', 'Alchemist Cloak'],
+        deployed: true,
+        mode: 'addToPool',
+        open: true,
+      },
+      {
+        id: 'loadout_reaver_vigil',
+        kind: 'loadout',
+        name: 'Reaver Vigil Gear',
+        cls: 'Reaver',
+        targetPath: 'content/source/studioLoadouts.json',
+        entries: ['Vigil Plate', 'Zweihander', 'Iron Buckler'],
+        deployed: false,
+        mode: 'replaceStarting',
+        open: false,
+      },
+      {
+        id: 'deck_reaver_bleed',
+        kind: 'deck',
+        name: 'Reaver Bleed Test',
+        cls: 'Reaver',
+        targetPath: 'content/source/studioDecks.json',
+        entries: ['Rending Cut', 'Gash', 'Skullsplitter'],
+        deployed: false,
+        mode: 'replaceStarting',
+        open: false,
+      },
+      {
+        id: 'loadout_act1_boss',
+        kind: 'loadout',
+        name: 'Act 1 Boss Relics',
+        cls: null,
+        targetPath: 'content/source/studioLoadouts.json',
+        entries: ['Ashen Sigil', 'Ember Core'],
+        deployed: false,
+        mode: 'overrideRewards',
+        open: false,
+      },
+    ];
+
+    let dockMode = 'split-properties';
+    let paneTab = 'deploy';
+    let galleryMode = 'cards';
+    let activeClassFacet = 'All';
+    let activeSort = 'custom';
+    const activeKindFilters = new Set();
+    let galSearch = '';
+    let dockSearch = '';
+    let selectedEntity = CARDS[0];
+    const checkedIds = new Set();
+    let dragPayload = null;
+    let renamingId = null;
+
+    const FACETS = ['All', 'Starseer', 'Reaver', 'Rogue', 'Herald', 'Classless'];
+
+    const tooltip = CreateHoverTooltip({
+      doc: document,
+      config: { delayMs: 280, preferredSide: 'left' },
+      boundaryElement: document.getElementById('dock-pane'),
+    });
+    document.body.append(tooltip.node);
+
+    function toast(message, { warn = false, action = '', onAction = null } = {})
+    {
+      const stack = document.getElementById('toast-stack');
+      const node = document.createElement('div');
+      node.className = 'toast-item';
+      const dot = document.createElement('span');
+      dot.className = warn ? 'toast-dot is-warn' : 'toast-dot';
+      const text = document.createElement('span');
+      text.textContent = message;
+      node.append(dot, text);
+      if (action && onAction)
+      {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'toast-action';
+        btn.textContent = action;
+        btn.addEventListener('click', () => { onAction(); node.remove(); });
+        node.append(btn);
+      }
+      stack.append(node);
+      let timer = setTimeout(() => node.remove(), 3800);
+      node.addEventListener('pointerenter', () => clearTimeout(timer));
+      node.addEventListener('pointerleave', () => { timer = setTimeout(() => node.remove(), 1500); });
+    }
+
+    function setDockMode(mode)
+    {
+      dockMode = mode;
+      const shell = document.getElementById('ws-shell');
+      const pane = document.getElementById('dock-pane');
+      const rightCol = document.getElementById('ws-right-column');
+      shell.dataset.dock = mode;
+      if (mode === 'split-properties' || mode === 'right')
+      {
+        rightCol.append(pane);
+        pane.style.width = '';
+        pane.style.height = '';
+      }
+      else
+      {
+        shell.append(pane);
+        if (mode !== 'modal')
+        {
+          pane.style.width = '';
+          pane.style.height = '';
+        }
+      }
+      document.getElementById('dock-backdrop').hidden = mode !== 'modal';
+      document.getElementById('btn-mode-split').classList.toggle('is-active', mode === 'split-properties');
+      document.getElementById('btn-mode-left').classList.toggle('is-active', mode === 'left');
+      document.getElementById('btn-mode-right').classList.toggle('is-active', mode === 'right');
+      document.getElementById('btn-mode-bottom').classList.toggle('is-active', mode === 'bottom');
+      document.getElementById('btn-mode-modal').classList.toggle('is-active', mode === 'modal');
+      tooltip.hide();
+    }
+
+    let activeRunTarget = 'Local Overlay';
+    let activeBranch = 'dev';
+
+    function updateStatusPill()
+    {
+      const deployedCount = lists.filter(l => l.deployed).length;
+      const merge = document.getElementById('merge-strategy').value;
+      const pill = document.getElementById('status-pill');
+      const text = document.getElementById('status-pill-text');
+      pill.classList.toggle('is-live', deployedCount > 0);
+      text.textContent = deployedCount > 0
+        ? `Local deploy: ${deployedCount} ${deployedCount === 1 ? 'list' : 'lists'} (${merge})`
+        : 'Stock build';
+      document.getElementById('btn-deploy-play').textContent = deployedCount > 0
+        ? `Deploy ${deployedCount} & Play`
+        : 'Deploy & Play';
+      document.getElementById('vs-run-label').textContent = activeRunTarget === 'Local Overlay'
+        ? `Local Overlay (${deployedCount} ${deployedCount === 1 ? 'list' : 'lists'})`
+        : activeRunTarget;
+    }
+
+    function renderProperties()
+    {
+      const body = document.getElementById('ws-props-body');
+      const badge = document.getElementById('props-entity-badge');
+      badge.textContent = selectedEntity.kind;
+      badge.className = `tag-pill is-${selectedEntity.kind === 'item' ? 'loadout' : 'deck'}`;
+      body.innerHTML = `
+        <div style="font-size: 15px; font-weight: 700;">${selectedEntity.name}</div>
+        <div class="props-kv">
+          <span class="props-k">Class</span><span class="props-v">${selectedEntity.cls}</span>
+          <span class="props-k">Summary</span><span class="props-v">${selectedEntity.meta}</span>
+          <span class="props-k">Drag tip</span><span class="studio-muted">Drag this tile onto any ${selectedEntity.kind === 'item' ? 'Loadout' : 'Deck'} below (or drag one Loadout onto another to Add/Replace).</span>
+        </div>
+      `;
+    }
+
+    function currentGalleryEntries()
+    {
+      let entries;
+      if (galleryMode === 'decks')
+      {
+        entries = lists.filter(l => l.kind === 'deck').map(l => ({
+          id: l.id,
+          kind: 'deck',
+          name: l.name,
+          cls: l.cls || 'Classless',
+          meta: `${l.entries.length} cards`,
+        }));
+      }
+      else if (galleryMode === 'loadouts')
+      {
+        entries = lists.filter(l => l.kind === 'loadout').map(l => ({
+          id: l.id,
+          kind: 'loadout',
+          name: l.name,
+          cls: l.cls || 'Classless',
+          meta: `${l.entries.length} gear`,
+        }));
+      }
+      else
+      {
+        entries = galleryMode === 'cards' ? CARDS : ITEMS;
+      }
+      if (activeClassFacet !== 'All')
+      {
+        entries = entries.filter(e => e.cls === activeClassFacet);
+      }
+      if (activeKindFilters.size > 0)
+      {
+        entries = entries.filter(e => [...activeKindFilters].some(k => e.meta.includes(k)));
+      }
+      const q = galSearch.trim().toLowerCase();
+      if (q)
+      {
+        entries = entries.filter(e => e.name.toLowerCase().includes(q) || e.cls.toLowerCase().includes(q));
+      }
+      if (activeSort === 'name')
+      {
+        entries = [...entries].sort((a, b) => a.name.localeCompare(b.name));
+      }
+      else if (activeSort === 'class')
+      {
+        entries = [...entries].sort((a, b) => a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name));
+      }
+      return entries;
+    }
+
+    const GALLERY_TYPE_OPTIONS = [
+      { id: 'cards', label: 'Cards', meta: `${CARDS.length}` },
+      { id: 'items', label: 'Equipment', meta: `${ITEMS.length}` },
+      { id: 'decks', label: 'Decks', meta: `${lists.filter(l => l.kind === 'deck').length}` },
+      { id: 'loadouts', label: 'Loadouts', meta: `${lists.filter(l => l.kind === 'loadout').length}` },
+    ];
+    const typePicker = CreateSearchableDropdown({
+      doc: document,
+      items: GALLERY_TYPE_OPTIONS,
+      initialIds: ['cards'],
+      texts: { searchPlaceholder: 'Browse…', emptyText: 'No matching view' },
+      config: {
+        behavior: {
+          multiSelect: false,
+          showSelectAll: false,
+          showChips: false,
+          closeOnSelect: true,
+        },
+        tooltip: { enabled: false },
+      },
+      onSelectionChange: ids =>
+      {
+        galleryMode = ids[0] || 'cards';
+        checkedIds.clear();
+        renderGallery();
+      },
+    });
+    typePicker.input.value = 'Cards';
+    document.getElementById('gal-type-host').append(typePicker.node);
+    document.addEventListener('pointerdown', e => typePicker.closeIfOutside(e.target));
+
+    const CLASS_OPTIONS = [
+      { id: 'All', label: 'All classes' },
+      { id: 'Starseer', label: 'Starseer' },
+      { id: 'Reaver', label: 'Reaver' },
+      { id: 'Rogue', label: 'Rogue' },
+      { id: 'Herald', label: 'Herald' },
+      { id: 'Classless', label: 'Classless' },
+    ];
+    const classPicker = CreateSearchableDropdown({
+      doc: document,
+      items: CLASS_OPTIONS,
+      initialIds: ['All'],
+      texts: { searchPlaceholder: 'Class…', emptyText: 'No matching class' },
+      config: {
+        behavior: {
+          multiSelect: false,
+          showSelectAll: false,
+          showChips: false,
+          closeOnSelect: true,
+        },
+        tooltip: { enabled: false },
+      },
+      onSelectionChange: ids =>
+      {
+        activeClassFacet = ids[0] || 'All';
+        updateFilterBadge();
+        renderGallery();
+      },
+    });
+    classPicker.input.value = 'All classes';
+    document.getElementById('gal-class-host').append(classPicker.node);
+    document.addEventListener('pointerdown', e => classPicker.closeIfOutside(e.target));
+
+    function renderFacets()
+    {
+      const found = CLASS_OPTIONS.find(o => o.id === activeClassFacet);
+      classPicker.input.value = found ? found.label : 'All classes';
+    }
+
+    const ICONS = {
+      edit: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+      duplicate: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+      trash: '<svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
+      more: '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/></svg>',
+      addList: '<svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
+      exportJson: '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+      copy: '<svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>',
+    };
+
+    function duplicateEntity(entry)
+    {
+      const copyId = `${entry.id}_copy_${Date.now().toString(36)}`;
+      const copyName = `${entry.name} (Copy)`;
+      if (entry.kind === 'card')
+      {
+        const copy = { ...entry, id: copyId, name: copyName };
+        CARDS.push(copy);
+        selectedEntity = copy;
+        renderProperties();
+        renderGallery();
+        toast(`Duplicated card → ${copyName}`, {
+          action: 'Undo',
+          onAction: () => { const i = CARDS.indexOf(copy); if (i >= 0) CARDS.splice(i, 1); renderGallery(); },
+        });
+      }
+      else if (entry.kind === 'item')
+      {
+        const copy = { ...entry, id: copyId, name: copyName };
+        ITEMS.push(copy);
+        selectedEntity = copy;
+        renderProperties();
+        renderGallery();
+        toast(`Duplicated equipment → ${copyName}`, {
+          action: 'Undo',
+          onAction: () => { const i = ITEMS.indexOf(copy); if (i >= 0) ITEMS.splice(i, 1); renderGallery(); },
+        });
+      }
+      else
+      {
+        const src = lists.find(l => l.id === entry.id);
+        if (!src) return;
+        const copy = { ...src, id: copyId, name: copyName, entries: [...src.entries], deployed: false };
+        lists.push(copy);
+        renderGallery();
+        renderDockBody();
+        toast(`Duplicated deck → ${copyName}`, {
+          action: 'Undo',
+          onAction: () => { lists = lists.filter(l => l.id !== copyId); renderGallery(); renderDockBody(); },
+        });
+      }
+    }
+
+    function deleteEntity(entry)
+    {
+      if (entry.kind === 'card')
+      {
+        const idx = CARDS.findIndex(c => c.id === entry.id);
+        if (idx < 0) return;
+        const [removed] = CARDS.splice(idx, 1);
+        checkedIds.delete(entry.id);
+        renderGallery();
+        toast(`Deleted ${removed.name}.`, {
+          warn: true,
+          action: 'Undo',
+          onAction: () => { CARDS.splice(idx, 0, removed); renderGallery(); },
+        });
+      }
+      else if (entry.kind === 'item')
+      {
+        const idx = ITEMS.findIndex(c => c.id === entry.id);
+        if (idx < 0) return;
+        const [removed] = ITEMS.splice(idx, 1);
+        checkedIds.delete(entry.id);
+        renderGallery();
+        toast(`Deleted ${removed.name}.`, {
+          warn: true,
+          action: 'Undo',
+          onAction: () => { ITEMS.splice(idx, 0, removed); renderGallery(); },
+        });
+      }
+      else
+      {
+        const idx = lists.findIndex(l => l.id === entry.id);
+        if (idx < 0) return;
+        const [removed] = lists.splice(idx, 1);
+        checkedIds.delete(entry.id);
+        renderGallery();
+        renderDockBody();
+        updateStatusPill();
+        toast(`Deleted ${removed.name}.`, {
+          warn: true,
+          action: 'Undo',
+          onAction: () => { lists.splice(idx, 0, removed); renderGallery(); renderDockBody(); updateStatusPill(); },
+        });
+      }
+    }
+
+    const ctxMenu = document.getElementById('ctx-menu');
+    function closeCtxMenu()
+    {
+      ctxMenu.hidden = true;
+      document.querySelectorAll('.ws-tile-more[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    }
+    document.addEventListener('pointerdown', e => { if (!ctxMenu.contains(e.target)) closeCtxMenu(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCtxMenu(); });
+
+    function openCtxMenu(x, y, entry, { alignRight = false, anchorTrigger = null } = {})
+    {
+      document.querySelectorAll('.ws-tile-more[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      if (anchorTrigger) anchorTrigger.setAttribute('aria-expanded', 'true');
+      const addLabel = entry.kind === 'item'
+        ? 'Add to Loadout…'
+        : (entry.kind === 'deck' ? 'Toggle Local Deploy' : 'Add to Deck…');
+      ctxMenu.replaceChildren();
+      const addItem = ({ icon, label, shortcut = '', danger = false, onClick }) =>
+      {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = danger ? 'ctx-item is-danger' : 'ctx-item';
+        btn.innerHTML = `${icon}<span>${label}</span>${shortcut ? `<span class="ctx-shortcut">${shortcut}</span>` : ''}`;
+        btn.addEventListener('click', () => { closeCtxMenu(); onClick(); });
+        ctxMenu.append(btn);
+      };
+      const addSep = () =>
+      {
+        const sep = document.createElement('div');
+        sep.className = 'ctx-sep';
+        ctxMenu.append(sep);
+      };
+
+      addItem({
+        icon: ICONS.edit,
+        label: `Edit ${entry.name}`,
+        shortcut: 'Enter',
+        onClick: () => { selectedEntity = entry; renderProperties(); renderGallery(); toast(`Editing ${entry.name}`); },
+      });
+      addItem({
+        icon: ICONS.duplicate,
+        label: 'Duplicate',
+        shortcut: 'Ctrl+D',
+        onClick: () => duplicateEntity(entry),
+      });
+      addItem({
+        icon: ICONS.addList,
+        label: addLabel,
+        onClick: () =>
+        {
+          if (entry.kind === 'deck')
+          {
+            const target = lists.find(l => l.id === entry.id);
+            if (target) { target.deployed = !target.deployed; updateStatusPill(); renderDockBody(); renderGallery(); }
+          }
+          else
+          {
+            const targetKind = entry.kind === 'item' ? 'loadout' : 'deck';
+            const first = lists.find(l => l.kind === targetKind);
+            if (first)
+            {
+              first.entries = [...new Set([...first.entries, entry.name])];
+              first.open = true;
+              renderDockBody();
+              toast(`Added ${entry.name} to ${first.name}.`);
+            }
+          }
+        },
+      });
+      addSep();
+      addItem({
+        icon: ICONS.copy,
+        label: 'Copy JSON',
+        onClick: () => { navigator.clipboard?.writeText(JSON.stringify(entry, null, 2)); toast(`Copied ${entry.name} JSON.`); },
+      });
+      addItem({
+        icon: ICONS.exportJson,
+        label: 'Export JSON…',
+        onClick: () => toast(`Exported ${entry.id}.json`),
+      });
+      addSep();
+      addItem({
+        icon: ICONS.trash,
+        label: 'Delete',
+        shortcut: 'Del',
+        danger: true,
+        onClick: () => deleteEntity(entry),
+      });
+
+      ctxMenu.hidden = false;
+      const rect = ctxMenu.getBoundingClientRect();
+      const left = alignRight
+        ? Math.max(8, x - rect.width)
+        : Math.min(x, window.innerWidth - rect.width - 8);
+      ctxMenu.style.left = `${left}px`;
+      ctxMenu.style.top = `${Math.min(y, window.innerHeight - rect.height - 8)}px`;
+    }
+
+    function renderGallery()
+    {
+      const grid = document.getElementById('ws-grid');
+      const entries = currentGalleryEntries();
+
+      const checkedInView = entries.filter(e => checkedIds.has(e.id)).length;
+      const selectAll = document.getElementById('gal-select-all');
+      selectAll.checked = entries.length > 0 && checkedInView === entries.length;
+      selectAll.indeterminate = checkedInView > 0 && checkedInView < entries.length;
+
+      const batchBar = document.getElementById('batch-bar');
+      batchBar.hidden = checkedIds.size === 0;
+      document.getElementById('batch-count').textContent = `${checkedIds.size} selected`;
+      grid.classList.toggle('has-selection', checkedIds.size > 0);
+
+      grid.replaceChildren();
+      for (const entry of entries)
+      {
+        const tile = document.createElement('div');
+        tile.className = 'ws-tile';
+        tile.draggable = true;
+        tile.classList.toggle('is-active-entity', selectedEntity?.id === entry.id);
+        tile.classList.toggle('is-checked', checkedIds.has(entry.id));
+
+        const check = document.createElement('input');
+        check.type = 'checkbox';
+        check.className = 'ws-tile-check';
+        check.checked = checkedIds.has(entry.id);
+        check.addEventListener('click', e => e.stopPropagation());
+        check.addEventListener('change', () =>
+        {
+          if (check.checked) checkedIds.add(entry.id);
+          else checkedIds.delete(entry.id);
+          renderGallery();
+        });
+
+        tile.innerHTML = `
+          <div class="ws-tile-top"><span>${entry.kind}</span><span>${entry.cls}</span></div>
+          <div class="ws-tile-name">${entry.name}</div>
+          <div class="ws-tile-meta">${entry.meta}</div>
+        `;
+        tile.append(check);
+
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'ws-tile-more';
+        moreBtn.title = 'Actions';
+        moreBtn.setAttribute('aria-label', 'Actions');
+        moreBtn.setAttribute('aria-haspopup', 'menu');
+        moreBtn.setAttribute('aria-expanded', 'false');
+        moreBtn.innerHTML = ICONS.more;
+        moreBtn.addEventListener('click', e =>
+        {
+          e.stopPropagation();
+          const tileRect = tile.getBoundingClientRect();
+          const btnRect = moreBtn.getBoundingClientRect();
+          openCtxMenu(tileRect.right, btnRect.bottom + 4, entry, {
+            alignRight: true,
+            anchorTrigger: moreBtn,
+          });
+        });
+        tile.append(moreBtn);
+
+        tile.addEventListener('contextmenu', e =>
+        {
+          e.preventDefault();
+          selectedEntity = entry;
+          renderProperties();
+          renderGallery();
+          openCtxMenu(e.clientX, e.clientY, entry);
+        });
+
+        tile.addEventListener('click', () =>
+        {
+          selectedEntity = entry;
+          renderProperties();
+          renderGallery();
+        });
+
+        tile.addEventListener('dragstart', e =>
+        {
+          const batch = checkedIds.has(entry.id)
+            ? entries.filter(item => checkedIds.has(item.id))
+            : [entry];
+          dragPayload = {
+            sourceType: entry.kind,
+            names: batch.map(b => b.name),
+            sourceId: entry.id,
+          };
+          tile.classList.add('is-dragging');
+          e.dataTransfer.setData('text/plain', JSON.stringify(dragPayload));
+          highlightDropTargets(dragPayload);
+        });
+        tile.addEventListener('dragover', e =>
+        {
+          if (!dragPayload || dragPayload.sourceType !== entry.kind || dragPayload.sourceId === entry.id) return;
+          e.preventDefault();
+          const rect = tile.getBoundingClientRect();
+          const before = e.clientX < rect.left + rect.width / 2;
+          tile.classList.toggle('is-reorder-before', before);
+          tile.classList.toggle('is-reorder-after', !before);
+        });
+        tile.addEventListener('dragleave', () =>
+        {
+          tile.classList.remove('is-reorder-before', 'is-reorder-after');
+        });
+        tile.addEventListener('drop', e =>
+        {
+          if (!dragPayload || dragPayload.sourceType !== entry.kind || dragPayload.sourceId === entry.id) return;
+          e.preventDefault();
+          const rect = tile.getBoundingClientRect();
+          const before = e.clientX < rect.left + rect.width / 2;
+          const srcId = dragPayload.sourceId;
+          clearDropHighlights();
+          const store = entry.kind === 'card' ? CARDS : (entry.kind === 'item' ? ITEMS : lists);
+          const fromIdx = store.findIndex(item => item.id === srcId);
+          const toIdx = store.findIndex(item => item.id === entry.id);
+          if (fromIdx < 0 || toIdx < 0) return;
+          const [moved] = store.splice(fromIdx, 1);
+          const insertAt = store.findIndex(item => item.id === entry.id) + (before ? 0 : 1);
+          store.splice(insertAt, 0, moved);
+          activeSort = 'custom';
+          renderGallery();
+          if (entry.kind === 'deck') renderDockBody();
+          toast(`Moved ${moved.name} ${before ? 'before' : 'after'} ${entry.name}`);
+        });
+        tile.addEventListener('dragend', () =>
+        {
+          tile.classList.remove('is-dragging');
+          clearDropHighlights();
+        });
+        grid.append(tile);
+      }
+    }
+
+    function canDropOnList(payload, targetList)
+    {
+      if (!payload) return false;
+      if (payload.sourceType === 'card' && targetList.kind === 'deck') return true;
+      if (payload.sourceType === 'item' && targetList.kind === 'loadout') return true;
+      if (payload.sourceType === 'list' && payload.sourceKind === targetList.kind && payload.sourceId !== targetList.id) return true;
+      return false;
+    }
+
+    function highlightDropTargets(payload)
+    {
+      document.querySelectorAll('.list-card').forEach(card =>
+      {
+        const target = lists.find(l => l.id === card.dataset.listId);
+        const ok = canDropOnList(payload, target);
+        card.classList.toggle('is-drop-valid', ok);
+        card.classList.toggle('is-drop-invalid', !ok);
+      });
+    }
+
+    function clearDropHighlights()
+    {
+      dragPayload = null;
+      document.querySelectorAll('.list-card').forEach(card =>
+      {
+        card.classList.remove('is-drop-valid', 'is-drop-invalid', 'is-drop-hover');
+      });
+      document.querySelectorAll('.ws-tile').forEach(tile =>
+      {
+        tile.classList.remove('is-reorder-before', 'is-reorder-after', 'is-dragging');
+      });
+    }
+
+    function showListMergePopover(x, y, sourceList, targetList)
+    {
+      const pop = document.getElementById('drop-choice-pop');
+      pop.innerHTML = `
+        <div><strong>${sourceList.name}</strong> → <strong>${targetList.name}</strong></div>
+        <div class="drop-choice-btns">
+          <button id="pop-add" class="s-btn s-btn-sm s-btn-primary" type="button">Add components</button>
+          <button id="pop-replace" class="s-btn s-btn-sm" type="button">Replace components</button>
+          <button id="pop-cancel" class="s-btn s-btn-sm" type="button">Cancel</button>
+        </div>
+      `;
+      pop.style.left = `${Math.min(x, window.innerWidth - 320)}px`;
+      pop.style.top = `${Math.min(y, window.innerHeight - 100)}px`;
+      pop.hidden = false;
+
+      const prev = [...targetList.entries];
+      pop.querySelector('#pop-add').addEventListener('click', () =>
+      {
+        targetList.entries = [...new Set([...targetList.entries, ...sourceList.entries])];
+        targetList.open = true;
+        pop.hidden = true;
+        renderDockBody();
+        toast(`Added ${sourceList.entries.length} components into ${targetList.name}.`, {
+          action: 'Undo',
+          onAction: () => { targetList.entries = prev; renderDockBody(); },
+        });
+      });
+      pop.querySelector('#pop-replace').addEventListener('click', () =>
+      {
+        targetList.entries = [...sourceList.entries];
+        targetList.open = true;
+        pop.hidden = true;
+        renderDockBody();
+        toast(`Replaced ${targetList.name} with ${sourceList.name}.`, {
+          warn: true,
+          action: 'Undo',
+          onAction: () => { targetList.entries = prev; renderDockBody(); },
+        });
+      });
+      pop.querySelector('#pop-cancel').addEventListener('click', () => { pop.hidden = true; });
+    }
+
+    function exportListJson(item)
+    {
+      const json = JSON.stringify({
+        id: item.id,
+        kind: item.kind,
+        name: item.name,
+        assignedClassId: item.cls ? item.cls.toLowerCase() : null,
+        entries: item.entries,
+        deployMode: item.mode,
+      }, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${item.id}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast(`Exported ${item.id}.json`);
+    }
+
+    function renderDockBody()
+    {
+      const body = document.getElementById('dock-body');
+      const q = dockSearch.trim().toLowerCase();
+      let rows = lists;
+      if (paneTab === 'decks') rows = lists.filter(l => l.kind === 'deck');
+      else if (paneTab === 'loadouts') rows = lists.filter(l => l.kind === 'loadout');
+      else rows = [...lists].sort((a, b) => Number(b.deployed) - Number(a.deployed));
+      if (q)
+      {
+        rows = rows.filter(l => l.name.toLowerCase().includes(q) || (l.cls || 'classless').toLowerCase().includes(q));
+      }
+      body.replaceChildren();
+      for (const item of rows)
+      {
+        const card = document.createElement('div');
+        card.className = 'list-card';
+        card.dataset.listId = item.id;
+        card.classList.toggle('is-deployed', item.deployed);
+        card.classList.toggle('is-open', Boolean(item.open));
+
+        card.addEventListener('dragover', e =>
+        {
+          if (canDropOnList(dragPayload, item))
+          {
+            e.preventDefault();
+            card.classList.add('is-drop-hover');
+          }
+        });
+        card.addEventListener('dragleave', e =>
+        {
+          if (!card.contains(e.relatedTarget))
+          {
+            card.classList.remove('is-drop-hover');
+          }
+        });
+        card.addEventListener('drop', e =>
+        {
+          e.preventDefault();
+          const payload = dragPayload;
+          clearDropHighlights();
+          if (!canDropOnList(payload, item)) return;
+          if (payload.sourceType === 'list')
+          {
+            const src = lists.find(l => l.id === payload.sourceId);
+            if (src) showListMergePopover(e.clientX, e.clientY, src, item);
+            return;
+          }
+          const prev = [...item.entries];
+          item.entries = [...new Set([...item.entries, ...payload.names])];
+          item.open = true;
+          renderDockBody();
+          toast(`Added ${payload.names.length} ${payload.sourceType}(s) to ${item.name}.`, {
+            action: 'Undo',
+            onAction: () => { item.entries = prev; renderDockBody(); },
+          });
+        });
+
+        const row = document.createElement('div');
+        row.className = 'list-row';
+        row.draggable = renamingId !== item.id;
+        row.addEventListener('dragstart', e =>
+        {
+          dragPayload = { sourceType: 'list', sourceKind: item.kind, sourceId: item.id };
+          e.dataTransfer.setData('text/plain', JSON.stringify(dragPayload));
+          highlightDropTargets(dragPayload);
+        });
+        row.addEventListener('dragend', clearDropHighlights);
+
+        const check = document.createElement('input');
+        check.type = 'checkbox';
+        check.className = 'list-row-check';
+        check.checked = item.deployed;
+        check.addEventListener('change', () => { item.deployed = check.checked; updateStatusPill(); renderDockBody(); });
+
+        const main = document.createElement('div');
+        main.className = 'list-row-main';
+        const title = document.createElement('div');
+        title.className = 'list-row-title';
+        const kindTag = document.createElement('span');
+        kindTag.className = `tag-pill is-${item.kind}`;
+        kindTag.textContent = item.kind;
+        title.append(kindTag);
+
+        if (renamingId === item.id)
+        {
+          const input = document.createElement('input');
+          input.className = 'list-rename-input';
+          input.value = item.name;
+          const commit = () =>
+          {
+            const next = input.value.trim();
+            if (next) item.name = next;
+            renamingId = null;
+            renderDockBody();
+            toast(`Renamed to ${item.name}`);
+          };
+          input.addEventListener('keydown', e =>
+          {
+            if (e.key === 'Enter') commit();
+            if (e.key === 'Escape') { renamingId = null; renderDockBody(); }
+          });
+          input.addEventListener('blur', commit);
+          title.append(input);
+          setTimeout(() => { input.focus(); input.select(); }, 0);
+        }
+        else
+        {
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'list-name-text';
+          nameSpan.textContent = item.name;
+          nameSpan.title = 'Double-click to rename';
+          nameSpan.addEventListener('dblclick', () => { renamingId = item.id; renderDockBody(); });
+          title.append(nameSpan);
+        }
+
+        const sub = document.createElement('div');
+        sub.className = 'list-row-sub';
+        const clsTag = document.createElement('span');
+        if (!item.cls) { clsTag.className = 'tag-pill is-classless'; clsTag.textContent = 'Classless'; }
+        else clsTag.textContent = `Class: ${item.cls}`;
+        const countSpan = document.createElement('span');
+        countSpan.textContent = item.kind === 'deck' ? `${item.entries.length} cards` : `${item.entries.length} gear`;
+        sub.append(clsTag, countSpan);
+        main.append(title, sub);
+        row.append(check, main);
+
+        if (item.deployed)
+        {
+          const modeSelect = document.createElement('select');
+          modeSelect.className = 'list-row-mode';
+          for (const [val, lbl] of [['replaceStarting', 'Replace'], ['addToPool', 'Add'], ['overrideRewards', 'Rewards']])
+          {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = lbl;
+            modeSelect.append(opt);
+          }
+          modeSelect.value = item.mode;
+          modeSelect.addEventListener('change', () => { item.mode = modeSelect.value; });
+          row.append(modeSelect);
+        }
+
+        const unfold = document.createElement('button');
+        unfold.type = 'button';
+        unfold.className = 'list-unfold-btn';
+        unfold.textContent = '▾';
+        unfold.addEventListener('click', () => { item.open = !item.open; renderDockBody(); });
+        row.append(unfold);
+
+        const drawer = document.createElement('div');
+        drawer.className = 'list-drawer';
+        drawer.hidden = !item.open;
+        const chipsWrap = document.createElement('div');
+        chipsWrap.className = 'drawer-chips';
+        for (const entryName of item.entries)
+        {
+          const chip = document.createElement('span');
+          chip.className = 'drawer-chip';
+          const lbl = document.createElement('span');
+          lbl.textContent = entryName;
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.textContent = '×';
+          rm.title = `Remove ${entryName}`;
+          rm.addEventListener('click', () =>
+          {
+            item.entries = item.entries.filter(n => n !== entryName);
+            renderDockBody();
+          });
+          chip.append(lbl, rm);
+          chipsWrap.append(chip);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'drawer-actions';
+        const renameBtn = document.createElement('button');
+        renameBtn.type = 'button';
+        renameBtn.className = 's-btn';
+        renameBtn.textContent = '✎ Rename';
+        renameBtn.addEventListener('click', () => { renamingId = item.id; renderDockBody(); });
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 's-btn';
+        saveBtn.textContent = 'Save';
+        saveBtn.addEventListener('click', () => toast(`Saved ${item.name} to ${item.targetPath}.`));
+
+        const saveAsBtn = document.createElement('button');
+        saveAsBtn.type = 'button';
+        saveAsBtn.className = 's-btn';
+        saveAsBtn.textContent = 'Save as…';
+        saveAsBtn.addEventListener('click', () =>
+        {
+          const copy = {
+            ...item,
+            id: `${item.id}_copy_${Date.now().toString(36)}`,
+            name: `${item.name} (Copy)`,
+            entries: [...item.entries],
+            deployed: false,
+            open: true,
+          };
+          lists.push(copy);
+          renderDockBody();
+          toast(`Cloned ${item.name} → ${copy.name}`);
+        });
+
+        const exportBtn = document.createElement('button');
+        exportBtn.type = 'button';
+        exportBtn.className = 's-btn';
+        exportBtn.textContent = 'Export JSON';
+        exportBtn.addEventListener('click', () => exportListJson(item));
+
+        actions.append(renameBtn, saveBtn, saveAsBtn, exportBtn);
+        drawer.append(chipsWrap, actions);
+        card.append(row, drawer);
+
+        tooltip.bind(row, () => ({
+          title: item.name,
+          parts: [
+            item.cls ? `Class: ${item.cls}` : 'Classless (All)',
+            item.kind === 'deck' ? `${item.entries.length} cards` : `${item.entries.length} gear`,
+            'Drag onto another list to Add/Replace',
+          ],
+        }));
+        body.append(card);
+      }
+    }
+
+    // Resizers (VS-style scalable panes)
+    (function wireResizers()
+    {
+      const shell = document.getElementById('ws-shell');
+      const vBar = document.getElementById('resizer-v');
+      const splitH = document.getElementById('split-resizer-h');
+      const bottomH = document.getElementById('bottom-resizer-h');
+
+      vBar.addEventListener('pointerdown', e =>
+      {
+        vBar.classList.add('is-active');
+        vBar.setPointerCapture(e.pointerId);
+        const onMove = ev =>
+        {
+          const w = dockMode === 'left'
+            ? ev.clientX
+            : window.innerWidth - ev.clientX;
+          shell.style.setProperty('--side-width', `${Math.max(280, Math.min(720, w))}px`);
+        };
+        const onUp = () => { vBar.classList.remove('is-active'); vBar.removeEventListener('pointermove', onMove); };
+        vBar.addEventListener('pointermove', onMove);
+        vBar.addEventListener('pointerup', onUp, { once: true });
+      });
+
+      splitH.addEventListener('pointerdown', e =>
+      {
+        splitH.classList.add('is-active');
+        splitH.setPointerCapture(e.pointerId);
+        const colRect = document.getElementById('ws-right-column').getBoundingClientRect();
+        const onMove = ev =>
+        {
+          const pct = ((ev.clientY - colRect.top) / colRect.height) * 100;
+          shell.style.setProperty('--split-ratio', `${Math.max(20, Math.min(80, pct))}%`);
+        };
+        const onUp = () => { splitH.classList.remove('is-active'); splitH.removeEventListener('pointermove', onMove); };
+        splitH.addEventListener('pointermove', onMove);
+        splitH.addEventListener('pointerup', onUp, { once: true });
+      });
+
+      bottomH.addEventListener('pointerdown', e =>
+      {
+        bottomH.classList.add('is-active');
+        bottomH.setPointerCapture(e.pointerId);
+        const onMove = ev =>
+        {
+          const h = window.innerHeight - ev.clientY;
+          shell.style.setProperty('--bottom-height', `${Math.max(160, Math.min(560, h))}px`);
+        };
+        const onUp = () => { bottomH.classList.remove('is-active'); bottomH.removeEventListener('pointermove', onMove); };
+        bottomH.addEventListener('pointermove', onMove);
+        bottomH.addEventListener('pointerup', onUp, { once: true });
+      });
+    })();
+
+    // Drag-and-drop docking (Split in Properties / Left / Right / Bottom / Modal)
+    (function wireDragDock()
+    {
+      const head = document.getElementById('dock-head');
+      const ghost = document.getElementById('dock-ghost');
+      let dragging = false, startX = 0, startY = 0, pending = null;
+
+      function detect(x, y)
+      {
+        const w = window.innerWidth, h = window.innerHeight;
+        if (y >= h - 160 && x < w - 360)
+          return { mode: 'bottom', label: 'Drop → Bottom Drawer', rect: { left: 10, top: h - 290, width: w - 20, height: 280 } };
+        if (x <= 220)
+          return { mode: 'left', label: 'Drop → Dock Left', rect: { left: 10, top: 54, width: 410, height: h - 64 } };
+        if (x >= w - 380 && y >= h * 0.45)
+          return { mode: 'split-properties', label: 'Drop → 50% Split in Properties', rect: { left: w - 430, top: h * 0.5, width: 420, height: h * 0.5 - 10 } };
+        if (x >= w - 380)
+          return { mode: 'right', label: 'Drop → Full Right Pane', rect: { left: w - 430, top: 54, width: 420, height: h - 64 } };
+        const mw = Math.min(680, w - 32), mh = Math.min(540, h - 64);
+        return { mode: 'modal', label: 'Drop → Floating Resizable Modal', rect: { left: (w - mw) / 2, top: (h - mh) / 2, width: mw, height: mh } };
+      }
+
+      head.addEventListener('pointerdown', e =>
+      {
+        if (e.target.closest('button')) return;
+        dragging = true; startX = e.clientX; startY = e.clientY; pending = null;
+        head.setPointerCapture(e.pointerId);
+      });
+      head.addEventListener('pointermove', e =>
+      {
+        if (!dragging || Math.hypot(e.clientX - startX, e.clientY - startY) < 10) return;
+        pending = detect(e.clientX, e.clientY);
+        ghost.hidden = false;
+        ghost.textContent = pending.label;
+        Object.assign(ghost.style, {
+          left: `${pending.rect.left}px`,
+          top: `${pending.rect.top}px`,
+          width: `${pending.rect.width}px`,
+          height: `${pending.rect.height}px`,
+        });
+      });
+      const finish = () =>
+      {
+        if (!dragging) return;
+        dragging = false;
+        ghost.hidden = true;
+        if (pending) setDockMode(pending.mode);
+        pending = null;
+      };
+      head.addEventListener('pointerup', finish);
+      head.addEventListener('pointercancel', finish);
+    })();
+
+    // Wire controls
+    document.getElementById('gal-search').addEventListener('input', e => { galSearch = e.target.value; renderGallery(); });
+    document.getElementById('gal-select-all').addEventListener('change', e =>
+    {
+      const entries = currentGalleryEntries();
+      if (e.target.checked) entries.forEach(en => checkedIds.add(en.id));
+      else entries.forEach(en => checkedIds.delete(en.id));
+      renderGallery();
+    });
+    document.getElementById('batch-clear').addEventListener('click', () => { checkedIds.clear(); renderGallery(); });
+
+    document.getElementById('btn-mode-split').addEventListener('click', () => setDockMode('split-properties'));
+    document.getElementById('btn-mode-left').addEventListener('click', () => setDockMode('left'));
+    document.getElementById('btn-mode-right').addEventListener('click', () => setDockMode('right'));
+    document.getElementById('btn-mode-bottom').addEventListener('click', () => setDockMode('bottom'));
+    document.getElementById('btn-mode-modal').addEventListener('click', () => setDockMode('modal'));
+    document.getElementById('dock-backdrop').addEventListener('click', () => setDockMode('split-properties'));
+    document.getElementById('merge-strategy').addEventListener('change', updateStatusPill);
+    document.getElementById('dock-search').addEventListener('input', e => { dockSearch = e.target.value; renderDockBody(); });
+
+    // Wire funnel filter dropdown
+    const galFilterBtn = document.getElementById('gal-filter-btn');
+    const galFilterMenu = document.getElementById('gal-filter-menu');
+    const galFilterCount = document.getElementById('gal-filter-count');
+    function updateFilterBadge()
+    {
+      const count = activeKindFilters.size + (activeClassFacet !== 'All' ? 1 : 0) + (activeSort !== 'custom' ? 1 : 0);
+      galFilterCount.hidden = count === 0;
+      galFilterCount.textContent = String(count);
+      galFilterBtn.classList.toggle('has-filters', count > 0);
+    }
+    galFilterBtn.addEventListener('click', e =>
+    {
+      e.stopPropagation();
+      const next = galFilterMenu.hidden;
+      galFilterMenu.hidden = !next;
+      galFilterBtn.setAttribute('aria-expanded', String(next));
+    });
+    document.addEventListener('pointerdown', e =>
+    {
+      if (!e.target.closest('#gal-filter-wrap'))
+      {
+        galFilterMenu.hidden = true;
+        galFilterBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    galFilterMenu.querySelectorAll('[data-sort]').forEach(btn =>
+    {
+      btn.addEventListener('click', () =>
+      {
+        activeSort = btn.dataset.sort;
+        galFilterMenu.querySelectorAll('[data-sort]').forEach(b => b.classList.toggle('is-selected', b === btn));
+        updateFilterBadge();
+        renderGallery();
+      });
+    });
+    galFilterMenu.querySelectorAll('[data-kind-filter]').forEach(box =>
+    {
+      box.addEventListener('change', () =>
+      {
+        if (box.checked) activeKindFilters.add(box.value);
+        else activeKindFilters.delete(box.value);
+        updateFilterBadge();
+        renderGallery();
+      });
+    });
+    document.getElementById('gal-filter-clear').addEventListener('click', () =>
+    {
+      activeClassFacet = 'All';
+      activeSort = 'custom';
+      activeKindFilters.clear();
+      galFilterMenu.querySelectorAll('[data-kind-filter]').forEach(b => { b.checked = false; });
+      galFilterMenu.querySelectorAll('[data-sort]').forEach(b => b.classList.toggle('is-selected', b.dataset.sort === 'custom'));
+      updateFilterBadge();
+      renderFacets();
+      renderGallery();
+      galFilterMenu.hidden = true;
+    });
+
+    // Wire VS-style Git Branch & Run Target menus
+    const branchMenu = document.getElementById('vs-branch-menu');
+    const runMenu = document.getElementById('vs-run-menu');
+    const closeVsMenus = () => { branchMenu.hidden = true; runMenu.hidden = true; };
+    document.getElementById('vs-branch-caret').addEventListener('click', e => { e.stopPropagation(); runMenu.hidden = true; branchMenu.hidden = !branchMenu.hidden; });
+    document.getElementById('vs-branch-btn').addEventListener('click', e => { e.stopPropagation(); runMenu.hidden = true; branchMenu.hidden = !branchMenu.hidden; });
+    document.getElementById('vs-run-caret').addEventListener('click', e => { e.stopPropagation(); branchMenu.hidden = true; runMenu.hidden = !runMenu.hidden; });
+    document.addEventListener('pointerdown', e =>
+    {
+      if (!e.target.closest('.vs-split')) closeVsMenus();
+    });
+    branchMenu.querySelectorAll('[data-branch]').forEach(btn =>
+    {
+      btn.addEventListener('click', () =>
+      {
+        activeBranch = btn.dataset.branch;
+        document.getElementById('vs-branch-label').textContent = activeBranch;
+        branchMenu.querySelectorAll('[data-branch]').forEach(b => b.classList.toggle('is-selected', b === btn));
+        closeVsMenus();
+        toast(`Switched branch to ${activeBranch}`);
+      });
+    });
+    branchMenu.querySelectorAll('[data-branch-action]').forEach(btn =>
+    {
+      btn.addEventListener('click', () =>
+      {
+        closeVsMenus();
+        toast(`Git: ${btn.textContent.trim()}`);
+      });
+    });
+    runMenu.querySelectorAll('[data-target]').forEach(btn =>
+    {
+      btn.addEventListener('click', () =>
+      {
+        activeRunTarget = btn.dataset.target;
+        runMenu.querySelectorAll('[data-target]').forEach(b => b.classList.toggle('is-selected', b === btn));
+        updateStatusPill();
+        closeVsMenus();
+        toast(`Selected run target: ${activeRunTarget}`);
+      });
+    });
+    runMenu.querySelector('[data-run-action="configure"]').addEventListener('click', () =>
+    {
+      closeVsMenus();
+      setDockMode('modal');
+    });
+
+    document.querySelectorAll('.dock-tab').forEach(tab =>
+    {
+      tab.addEventListener('click', () =>
+      {
+        paneTab = tab.dataset.paneTab;
+        document.querySelectorAll('.dock-tab').forEach(t => t.classList.toggle('is-active', t === tab));
+        renderDockBody();
+      });
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () =>
+    {
+      lists.forEach(l => { l.deployed = false; });
+      updateStatusPill();
+      renderDockBody();
+      toast('Local deploy cleared — back to stock.', { warn: true });
+    });
+    document.getElementById('btn-deploy-play').addEventListener('click', () =>
+    {
+      const count = lists.filter(l => l.deployed).length;
+      toast(`Deployed ${count} lists to .studio-local/deploy.json & reloaded Play.`, {
+        action: 'Switch to Play',
+        onAction: () => toast('Play tab focused.'),
+      });
+    });
+    document.getElementById('top-play').addEventListener('click', () =>
+      toast('Launching local build with active deploy manifest.'));
+
+    renderFacets();
+    renderProperties();
+    renderGallery();
+    updateStatusPill();
+    renderDockBody();
+  </script>
+</body>
+</html>

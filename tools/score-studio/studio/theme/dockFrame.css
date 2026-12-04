@@ -1,0 +1,164 @@
+/* The dock workspace in the mockup's look, part 1: the root, zones, panels in panes and splits.
+   The rules and values are the mockup's; the dockws classes are code hooks and carry structure
+   only. Colours and sizes come from theme/tokens.css. */
+.dockws-root
+{
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+}
+.dockws-root .dockws-hidden
+{
+    display: none !important;
+}
+.dockws-root .dockws-parking
+{
+    display: none;
+}
+.dockws-root .dockws-upper
+{
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+}
+/* Zones: stacks of nodes, vertical at the sides and horizontal at the bottom. */
+.dockws-root .zone
+{
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--panel);
+}
+.dockws-root .dockws-zone-center
+{
+    flex: 1 1 0;
+}
+.dockws-root .dockws-zone-left
+{
+    flex: 0 0 auto;
+    border-right: 1px solid var(--line);
+}
+.dockws-root .dockws-zone-right
+{
+    flex: 0 0 auto;
+    border-left: 1px solid var(--line);
+}
+.dockws-root .dockws-zone-bottom
+{
+    flex: 0 0 auto;
+    flex-direction: row;
+    border-top: 1px solid var(--line);
+}
+.dockws-root .zone.is-autohide
+{
+    display: none;
+}
+.dockws-root .zone:empty
+{
+    border: 0;
+}
+.dockws-root .zone > *
+{
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+}
+.dockws-root .node
+{
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+}
+.dockws-root .node + .node
+{
+    border-top: 1px solid var(--line);
+}
+
+/* A Studio panel in a pane is always shown, filling the pane. */
+.dockws-root .node-body > .studio-panel
+{
+    display: flex;
+    flex-direction: column;
+    width: auto;
+    height: auto;
+    overflow: hidden;
+}
+body.studio-body.dock-workspace-on .dockws-root .node-body .cards-layout
+{
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+body.studio-body.dock-workspace-on .dockws-root .node-body .cards-gallery-pane
+{
+    flex: 1 1 0;
+    min-height: 0;
+    border-right: 0;
+}
+body.studio-body.dock-workspace-on .inspector-resizer
+{
+    display: none;
+}
+/* Splits: the mockup draws a 1px line between neighbours; the splitter is its drag handle. */
+.dockws-root .split-node
+{
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    border: 0;
+    background: none;
+}
+.dockws-root .dockws-split-row
+{
+    flex-direction: row;
+}
+.dockws-root .dockws-split-column
+{
+    flex-direction: column;
+}
+.dockws-root .split-node > *
+{
+    min-width: 0;
+    min-height: 0;
+}
+.dockws-root .dockws-splitter
+{
+    position: relative;
+    flex: 0 0 1px;
+    background: var(--line);
+}
+.dockws-root .dockws-splitter::after
+{
+    content: '';
+    position: absolute;
+    inset: -3px;
+}
+.dockws-root .dockws-splitter:hover,
+.dockws-root .dockws-splitter.is-dragging
+{
+    background: var(--accent);
+}
+.dockws-root .dockws-splitter-row,
+.dockws-root .dockws-splitter-left,
+.dockws-root .dockws-splitter-right
+{
+    cursor: col-resize;
+}
+.dockws-root .dockws-splitter-column,
+.dockws-root .dockws-splitter-bottom
+{
+    cursor: row-resize;
+}

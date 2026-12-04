@@ -3445,6 +3445,16 @@
         "visual data cannot inject executable markup or escape the asset directory": true
       }
     },
+    "tests/card-appearances.test.mjs": {
+      "category": "cards",
+      "$note": "Verifies per-card appearances collection and immutable starterDeck/cardPools updates.",
+      "on": true,
+      "tests": {
+        "CollectCardAppearances gathers custom decks, starter decks, and card pools": true,
+        "SetStarterDeckCopies updates, appends, and removes entries without mutating input": true,
+        "SetCardPoolCard and RemoveCardPoolCard update pool mappings immutably": true
+      }
+    },
     "tests/card-art-builder.test.mjs": {
       "category": "cards",
       "$note": "",
@@ -3481,6 +3491,29 @@
         "rebalanced decay spells keep their distinct Blight identities with wisp art": true
       }
     },
+    "tests/card-art-overrides.test.mjs": {
+      "category": "cards",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "the default art is the maneuver default": true,
+        "tag art replaces the layer asset": true,
+        "the card override beats tag art": true,
+        "hidden layers go and the background cannot be hidden": true,
+        "an order restacks the layers over the same z-index slots": true,
+        "no tag art and no card art leaves the default untouched": true,
+        "the procedural face the game draws takes tag art and the card choice": true,
+        "ineffective tag, object, hide and order selections preserve the cached composition": true,
+        "tag art never changes the card text or its tags": true,
+        "a card art choice saves to the card file and the schema accepts it": true,
+        "tag art also matches a keyword or an applied status by its prefixed id": true,
+        "a repeated layer id in the order never leaves a layer without a z-index": true,
+        "a modifier card lists its own sprites as stackable layers": true,
+        "swapping and hiding a modifier sprite changes the rendered sprites": true,
+        "restacking moves a modifier sprite above the object": true,
+        "unknown layer ids are not hideable; configured procedural sprites are": true
+      }
+    },
     "tests/card-art-rendering.test.mjs": {
       "category": "cards",
       "$note": "",
@@ -3501,6 +3534,16 @@
       "tests": {
         "the review tool resolves assets at the game root, keeping a deployment prefix": true,
         "PNG export draws a sprite contained in its edited box, not stretched": true
+      }
+    },
+    "tests/card-art-shipped-unchanged.test.mjs": {
+      "category": "cards",
+      "$note": "Shipped card art does not change: no core card carries the plain art tags yet.",
+      "on": true,
+      "tests": {
+        "no shipped card carries a plain art tag": true,
+        "every shipped card draws the same art with the shipped tag art as without it": true,
+        "the game reads the same tag art the Studio JSON holds": true
       }
     },
     "tests/card-art-style.test.mjs": {
@@ -3931,7 +3974,7 @@
     },
     "tests/card-icon-rail.test.mjs": {
       "category": "cards",
-      "$note": "The card icon rail: each icon once, in the config's group order, under the config's rules.",
+      "$note": "",
       "on": true,
       "tests": {
         "the default template only merges and orders: no cap, hide or assignment trims it": true,
@@ -3942,8 +3985,8 @@
       }
     },
     "tests/card-icons-studio-model.test.mjs": {
-      "category": "tooling",
-      "$note": "The Card icons view's edit rules: one edit changes one line of the config file, and templates hold only differences.",
+      "category": "cards",
+      "$note": "",
       "on": true,
       "tests": {
         "the file reads and writes back byte for byte": true,
@@ -4350,6 +4393,20 @@
         "the complete authored effect remains beside the visible status explanations": true
       }
     },
+    "tests/card-status-symbols.test.mjs": {
+      "category": "cards",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "configured status objects obey Skill effect priority and draw once": true,
+        "three layers form one status identity on both the Skill object and the stance mark": true,
+        "treatments stay independent across statuses and refresh after Studio edits": true,
+        "invalid art and CSS fall back and older single-asset assignments still draw": true,
+        "status marks use distinct layout slots and preserve the Counter and its background": true,
+        "status symbols follow edits, asset validity and the active status registry": true,
+        "projected native cards draw assigned icons for applied statuses and effective buildup": true
+      }
+    },
     "tests/card-studio-parity.test.mjs": {
       "category": "cards",
       "$note": "Owner ruling 2026-11-28: the number Score Studio saves for a Core card is the number the game",
@@ -4432,6 +4489,24 @@
       "$note": "Most card actions owe two beats: the first tap SELECTS it and reveals its `i`",
       "on": true,
       "tests": {}
+    },
+    "tests/card-type-footer.test.mjs": {
+      "category": "cards",
+      "$note": "The card footer word comes from the Card Type stored on the card, and no shipped core card's",
+      "on": true,
+      "tests": {
+        "every shipped core card prints the footer word it printed before": true
+      }
+    },
+    "tests/card-type-migration.test.mjs": {
+      "category": "cards",
+      "$note": "Verifies tag-filtered Card Type preview and bulk migration with tag preservation.",
+      "on": true,
+      "tests": {
+        "CollectCardTags returns sorted unique tags across cards": true,
+        "PreviewCardTypeMigration skips spells when requested and predicts new footer": true,
+        "ApplyCardTypeMigration sets cardType while preserving existing tags": true
+      }
     },
     "tests/card-upgrade-batch-operation.test.mjs": {
       "category": "cards",
@@ -7865,6 +7940,15 @@
         "every API route sits under the API prefix": true
       }
     },
+    "tests/content-editor-cost-rules.test.mjs": {
+      "category": "content",
+      "$note": "The Game rules Costs section lists each cost and edits its enabled switch and per.",
+      "on": true,
+      "tests": {
+        "the Costs section lists every cost in scoring.json": true,
+        "each Costs edit saves only its own value": true
+      }
+    },
     "tests/content-editor-counter-answers.test.mjs": {
       "category": "content",
       "$note": "The Counter stacks section: attack tags read from the CSV tag tree, and the Counters answer",
@@ -8050,6 +8134,29 @@
       "tests": {
         "a second task on the same path waits until the first has finished": true,
         "a failed task passes its error on and still lets the next task run": true
+      }
+    },
+    "tests/content-editor-rebuild-report.test.mjs": {
+      "category": "content",
+      "$note": "A saved balance file whose generated copy could not be rebuilt reports that, and stays saved.",
+      "on": true,
+      "tests": {
+        "a save whose rebuild failed is saved and carries the rebuild error": true,
+        "a save with a clean rebuild carries no rebuild error": true
+      }
+    },
+    "tests/content-editor-rebuild.test.mjs": {
+      "category": "content",
+      "$note": "A saved balance file rebuilds the generated modules and the save lists what changed.",
+      "on": true,
+      "tests": {
+        "balance files rebuild and other files do not": true,
+        "the save lists only the generated files the build changed": true,
+        "a failed build is reported and the save is not lost": true,
+        "a path that needs no rebuild runs nothing": true,
+        "a missing build step is reported, not thrown": true,
+        "a missing generated folder or a throwing build is reported, not thrown": true,
+        "pack deck and reward saves trigger game-pack rebuild steps": true
       }
     },
     "tests/content-editor-save-policy.test.mjs": {
@@ -9780,6 +9887,16 @@
         "character creation wires the guard: Next and Back mark arrival, Begin checks it first": true
       }
     },
+    "tests/custom-tags.test.mjs": {
+      "category": "general",
+      "$note": "Custom composite tags: ExpandCustomTags parity across resolveCard, combat play,",
+      "on": true,
+      "tests": {
+        "ExpandCustomTags expands members and effects idempotently and guards cycles": true,
+        "custom tag matches direct members + effects in resolveCard, combat, CP, and face": true,
+        "Add feature picker offers active custom tags like any tag": true
+      }
+    },
     "tests/d20-chance.test.mjs": {
       "category": "combat",
       "$note": "",
@@ -10167,6 +10284,49 @@
         "without the Adept entitlement there is no cut": true,
         "physical Defend stance discounts a Ward cantrip by 1 MP for a Magic Adept; spell Defend discounts a physical card": true,
         "a defensive reaction floors at 0 only when used as a reaction on the enemy turn; on its own turn it floors at 1 (owner 2026-11-23)": true
+      }
+    },
+    "tests/deploy-overlay.test.mjs": {
+      "category": "general",
+      "$note": "The local deploy overlay, the deck-items migration and promotion of deployed lists.",
+      "on": true,
+      "tests": {
+        "${strategy} resolves every class, classless and mode target": true,
+        "every strategy has a case": true,
+        "the overlay never changes its inputs": true,
+        "a list replaces the deck with its id and is appended otherwise": true,
+        "${invalid.label} throws and names the value": true,
+        "migration moves item keys into loadouts and leaves decks cards-only": true,
+        "migration run twice gives identical output": true,
+        "the committed Studio decks hold cards only and every loadout is well formed": true,
+        "the stock deployment is empty and carries the configured target key": true,
+        "promoting lists writes only the two promoted files as 2-space JSON": true,
+        "promoting only a deck leaves the loadouts file alone": true,
+        "promoting an unknown list id throws": true,
+        "the local manifest is written, read and cleared": true,
+        "git helpers refuse branch names outside the configured pattern": true,
+        "a deck with repeated cards stores each id once with its copies": true
+      }
+    },
+    "tests/deployed-run-state.test.mjs": {
+      "category": "general",
+      "$note": "createRunState honours a deployed starting deck in legacy and Core mode.",
+      "on": true,
+      "tests": {
+        "${mode}: valid Studio ids make exactly that deck": true,
+        "${mode}: a restamp lends the deployed deck no gear cards": true,
+        "${mode}: deployed cards get the opening rank and the same stamps": true,
+        "${mode}: unknown ids are dropped, not thrown": true,
+        "${mode}: an all-invalid list falls back to the stock deck": true,
+        "${mode}: an empty stock deployment leaves the deck unchanged": true
+      }
+    },
+    "tests/deployed-starting-deck.test.mjs": {
+      "category": "general",
+      "$note": "The starting-deck hook reads the deployed lists and leaves a stock build alone.",
+      "on": true,
+      "tests": {
+        "a stock build deploys no starting deck for any class": true
       }
     },
     "tests/derived-tables.test.mjs": {
@@ -18493,6 +18653,20 @@
         "only the price keys move: the pinned chances and uses stay as saved": true
       }
     },
+    "tests/score-studio-approved-extras.test.mjs": {
+      "category": "tooling",
+      "$note": "Unit tests for §12 extras: project recent/rename/delete/revert/changes and deck import/stats.",
+      "on": true,
+      "tests": {
+        "ProjectStore renames, removes, and refuses default project rename or delete": true,
+        "DeleteStudioProject removes stored file on disk and refuses default project": true,
+        "ProjectSession lists recent, renames, reverts, and deletes active project": true,
+        "ProjectSession RevertProject restores default project without recovery": true,
+        "BuildProjectGameChanges reports card, deck, scoring, and Game rules diffs": true,
+        "ImportDeckBundle imports exported bundles, standalone decks, and bundled cards": true,
+        "ComputeDeckStats counts copies, unique cards, avg CP, cost curve, types, and rarities": true
+      }
+    },
     "tests/score-studio-card-templates.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -18515,6 +18689,25 @@
         "import keeps only template card fields": true,
         "a stored file that fails the checks is held whole: none load, Save writes it back": true,
         "a numbered import name stays within the name limit": true
+      }
+    },
+    "tests/score-studio-context-menu.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "registry menu rules: ${entry.name}": true,
+        "a menu row reads its words from studioText and its args from the registry": true,
+        "a target is found by its selector, nearest registry order first": true,
+        "right-click opens menu, choice runs once and closes, Shift keeps native menu": true,
+        "Escape closes the menu and is consumed; an outside press closes it and is not": true,
+        "a press that resolves to nothing leaves the browser menu alone": true,
+        "every action the real registry names has a handler and every menu a target": true,
+        "the tile menu lists the owner's rows in order": true,
+        "the tile hover column holds equal-purpose buttons that reuse the strip actions": true,
+        "a touch long-press opens the menu; a mouse press, move or early lift does not": true,
+        "long-press dedupes native contextmenu after pointercancel or pointerup and swallows one click": true,
+        "text inputs and textareas keep the native browser context menu": true
       }
     },
     "tests/score-studio-control-binder.test.mjs": {
@@ -18557,6 +18750,45 @@
         "the New deck dialog path makes a copy, and a missing source shows a notice": true
       }
     },
+    "tests/score-studio-deck-item-migration.test.mjs": {
+      "category": "tooling",
+      "$note": "Old decks (with item keys) become loadouts at every Studio entry point, through one migration.",
+      "on": true,
+      "tests": {
+        "the migration makes one loadout per deck with items and strips itemKeys": true,
+        "the migration is idempotent: a loadout with the id already is kept": true,
+        "draft restore, saved decks file and bundle import share the store migration": true,
+        "a deck file import keeps its item keys for the migration": true,
+        "every entry point runs the shared migration": true,
+        "a deck without an id is skipped, not thrown on": true,
+        "every grid render tells the toolbar to recount, and the toolbar listens": true
+      }
+    },
+    "tests/score-studio-deck-pane.test.mjs": {
+      "category": "tooling",
+      "$note": "The Decks pane tiles, menu actions, ordering, selection edits and rules.",
+      "on": true,
+      "tests": {
+        "the cost curve counts the deck cards by SP and folds the high costs into the last bar": true,
+        "duplicating a custom deck puts the copy right after it, unactive, with a free id": true,
+        "duplicating a built-in list makes an editable custom deck holding its cards": true,
+        "assigning a class and toggling the active list change only the named deck": true,
+        "merging adds the source cards to the target once and keeps the source": true,
+        "decks reorder before another deck, to the end and one step at a time": true,
+        "a deck exports as a bundle with its cards and a file name from its name": true,
+        "a built-in list gets only the menu items that do not edit it": true,
+        "dropping a dragged tile on the upper half goes before it and on the lower half after it": true,
+        "Alt with an arrow key shifts a tile and any other key does nothing": true,
+        "duplicating checked cards adds a copy each and the deck size counts them": true,
+        "removing checked cards takes their copies with them": true,
+        "moving takes the cards from one deck, copying only adds them to the other": true,
+        "a deck breaking copies, rarity and class rules gets one break per card involved": true,
+        "the size rules warn below the smallest deck and above the largest": true,
+        "a deck without rules uses the defaults and own fields replace them one by one": true,
+        "rows group by cost, type, rarity or name, and the default mode keeps class and type groups": true,
+        "the stats strip counts types, rarities and costs with copies": true
+      }
+    },
     "tests/score-studio-deck-workspace.test.mjs": {
       "category": "tooling",
       "$note": "The Decks view helpers: a new deck's unique name, the one-card toggle and the rename.",
@@ -18570,7 +18802,8 @@
         "a custom deck is edited in place": true,
         "a built-in list is edited through a new editable copy": true,
         "the All list cannot be edited": true,
-        "a second edit of a built-in list lands in the copy already made": true
+        "a second edit of a built-in list lands in the copy already made": true,
+        "dragging one of three selected cards adds all three in one history step": true
       }
     },
     "tests/score-studio-decks-save.test.mjs": {
@@ -18582,6 +18815,43 @@
         "decks save refuses ${refused.label}": true
       }
     },
+    "tests/score-studio-deploy-client.test.mjs": {
+      "category": "tooling",
+      "$note": "The Studio's deploy and git route client: config routes, JSON bodies, no throws when offline.",
+      "on": true,
+      "tests": {
+        "GET local-deploy reads the route from the config and answers its data": true,
+        "POST sends a JSON body and DELETE sends none": true,
+        "a 403 or 404 marks the server unavailable instead of throwing": true,
+        "a server error keeps its message and is not marked unavailable": true,
+        "a missing config or a dead network is unavailable, never a throw": true
+      }
+    },
+    "tests/score-studio-deploy-manifest.test.mjs": {
+      "category": "tooling",
+      "$note": "The local deploy manifest's pure updates and the server manifest built from it.",
+      "on": true,
+      "tests": {
+        "toggling adds a list at the end and removes it the second time": true,
+        "moving a list reorders the deploy and ignores a bad index": true,
+        "mode and merge strategy change without touching the other lists": true,
+        "a stored deploy is made safe: unknown kinds, repeats and a missing strategy": true,
+        "the server manifest carries each kind in its own field and skips lists that are gone": true,
+        "pruning drops the lists that no longer exist": true
+      }
+    },
+    "tests/score-studio-desktop-adapter.test.mjs": {
+      "category": "tooling",
+      "$note": "The desktop bridge adapter (tools/score-studio/desktopBridge.js): absent in the browser,",
+      "on": true,
+      "tests": {
+        "the bridge is absent in the browser and found when the app exposes it": true,
+        "adapter calls return promises, and a throw becomes a rejection": true,
+        "subscriptions pass events through and return the unsubscribe function": true,
+        "every update and installer call the page makes exists on the adapter": true,
+        "an app shell without menu events is not treated as having a native menu": true
+      }
+    },
     "tests/score-studio-desktop-bridge.test.mjs": {
       "category": "tooling",
       "$note": "the desktop IPC handlers (desktop/studio/lib/bridge.js)",
@@ -18590,20 +18860,55 @@
         "chooseRepoFolder: ${testCase.name}": true,
         "applyUpdate returns a failed result when the manifest fetch throws": true,
         "getInfo hands over lastUpdate once, then clears it": true,
-        "a second workspace change while one runs is refused": true
+        "a second workspace change while one runs is refused": true,
+        "installUpdate reports downloading, verifying and never restarts on a bad archive": true,
+        "installUpdate says shellRequired for a newer shell, opening no browser": true,
+        "downloadInstaller verifies the installer, then runInstaller opens and quits": true,
+        "downloadInstaller refuses ${refused.name}; nothing runs": true,
+        "a failed second download clears the first installer so it cannot be run": true,
+        "runInstaller waits its turn behind a running workspace change": true,
+        "restartStudio restarts the Studio on request": true,
+        "reportMenuState keeps the page hidden and disabled flags for the next menu build": true
       }
     },
-    "tests/score-studio-desktop-panel.test.mjs": {
+    "tests/score-studio-desktop-latest.test.mjs": {
       "category": "tooling",
-      "$note": "The Score Studio Desktop panel's logic: what each bridge answer shows, and the bridge adapter.",
+      "$note": "the update modal reads the version that the",
       "on": true,
       "tests": {
-        "update row: status text, button and next step for each check result": true,
-        "copy summary: counts on the line, conflicted paths on hover": true,
-        "kept summary: nothing kept shows nothing, else count and paths on hover": true,
-        "version, channel, repo folder and copy button come from getInfo": true,
-        "update confirm names the channel and the new version": true,
-        "bridge adapter: absent in the browser, promise-returning over a fake bridge": true
+        "the real checkForUpdate result names the available version in the offer": true,
+        "a bare version field or string is read as the available version too": true
+      }
+    },
+    "tests/score-studio-desktop-menu.test.mjs": {
+      "category": "tooling",
+      "$note": "the menu table becomes the native template",
+      "on": true,
+      "tests": {
+        "each table menu is one heading, in table order": true,
+        "commands, moved buttons, links, groups and allowed roles become items": true,
+        "a role the config does not allow is left out": true,
+        "channel and mode become radio submenus checking the current value": true,
+        "the version line is disabled text, or the unknown text without a version": true,
+        "the page may be sent only the template command ids": true,
+        "the real table builds with every label resolved and unique command ids": true,
+        "every in-page menu in the table keeps its panel id and heading key": true,
+        "AttachClicks wires command ids to the page and links to the app": true,
+        "hidden and disabled entries the page reports carry to the native items": true,
+        "CleanItemStates keeps only boolean flags and survives junk": true,
+        "the menus are in the owner order and Window is a table of openers": true,
+        "File holds Advanced settings then Check for updates, under the projects entries": true,
+        "every in-page submenu kept out of the native menu has a native command": true
+      }
+    },
+    "tests/score-studio-desktop-settings.test.mjs": {
+      "category": "tooling",
+      "$note": "the desktop settings store (lib/settings.js):",
+      "on": true,
+      "tests": {
+        "the default channel is one the release pipeline publishes": true,
+        "settings written then read come back, and unknown stored keys are kept": true,
+        "a missing settings file gives the defaults": true
       }
     },
     "tests/score-studio-desktop-snapshot.test.mjs": {
@@ -18615,6 +18920,35 @@
         "BuildManifest has the README schema": true,
         "HashFiles maps sorted paths to sha256 of the bytes": true,
         "the snapshot holds every module its own files import": true
+      }
+    },
+    "tests/score-studio-desktop-title.test.mjs": {
+      "category": "tooling",
+      "$note": "the window title format and where its version",
+      "on": true,
+      "tests": {
+        "title: ${entry.name}": true,
+        "the title shows the game version a snapshot manifest carries": true,
+        "Fill keeps a token it has no value for": true,
+        "the real config carries both title formats": true
+      }
+    },
+    "tests/score-studio-desktop-update-modal.test.mjs": {
+      "category": "tooling",
+      "$note": "The update modal drops a check that resolves after its dialog was closed or reopened.",
+      "on": true,
+      "tests": {
+        "a check that resolves after the dialog closed and reopened is dropped": true
+      }
+    },
+    "tests/score-studio-desktop-update.test.mjs": {
+      "category": "tooling",
+      "$note": "the update modal's state machine: phases,",
+      "on": true,
+      "tests": {
+        "update flow: ${flow.name}": true,
+        "the stage weights of each flow add up to the full bar": true,
+        "stage labels come from the Studio text": true
       }
     },
     "tests/score-studio-desktop-updater.test.mjs": {
@@ -18630,7 +18964,37 @@
         "PrepareSnapshot reuses the installed snapshot instead of deleting it": true,
         "PrepareSnapshot leaves an incomplete installed snapshot in place": true,
         "DownloadAsset times out when the body stalls after the headers": true,
-        "PrepareSnapshot returns an error result when the download body stalls": true
+        "PrepareSnapshot returns an error result when the download body stalls": true,
+        "DownloadAsset reports the running byte count and the announced total": true,
+        "DownloadAsset reports a total of 0 when the server announces none": true,
+        "PrepareSnapshot reports downloading then verifying, and stops at a bad archive": true
+      }
+    },
+    "tests/score-studio-desktop-version.test.mjs": {
+      "category": "tooling",
+      "$note": "version ordering for updates (no downgrade",
+      "on": true,
+      "tests": {
+        "CompareVersions ${ordering.left} vs ${ordering.right}": true,
+        "CompareManifest: ${status.name}": true,
+        "the real config does not allow downgrades by default": true,
+        "TarCommandFor: ${tar.name}": true,
+        "TarArguments gives tar a relative forward-slash archive and no drive letter": true,
+        "ExtractArchive unpacks a real archive with the chosen tar, and names tar errors": true
+      }
+    },
+    "tests/score-studio-desktop-web.test.mjs": {
+      "category": "tooling",
+      "$note": "the browser build's version and update check",
+      "on": true,
+      "tests": {
+        "the page and the desktop shell order versions the same way": true,
+        "the published version is release.ordinal from buildordinal.json": true,
+        "web check: ${webCase.name}": true,
+        "a newer web build offers Reload and no install": true,
+        "an unreadable published file is an error, not an update": true,
+        "the web channel pattern covers every channel the Pages site publishes": true,
+        "the window title carries the project name and unsaved mark when a project is open": true
       }
     },
     "tests/score-studio-desktop-workspace.test.mjs": {
@@ -18659,6 +19023,20 @@
         "IsRepoFolder: ${testCase.name}": true
       }
     },
+    "tests/score-studio-dock-geometry.test.mjs": {
+      "category": "tooling",
+      "$note": "The dock kit's pure parts: drop zones, ghosts, size clamps, splitters and saved layouts.",
+      "on": true,
+      "tests": {
+        "the pointer picks the zone its position names, in the configured order": true,
+        "an empty workspace falls back to the catch-all zone": true,
+        "a zone ghost is its fractions of the workspace in page pixels": true,
+        "clamping holds a size inside its bounds and replaces a non-number with the default": true,
+        "a splitter drag measures from its own edge and clamps to the bounds": true,
+        "a stored layout is made safe: unknown modes, stray sizes and floating as last dock": true,
+        "unreadable stored text gives the default layout, readable text keeps its mode": true
+      }
+    },
     "tests/score-studio-editor-dock.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -18683,7 +19061,10 @@
         "card name collapses the preview; there is no resize bar and only collapsed state persists": true,
         "outside Properties the column beside the card holds the view fields only when the composition root draws some": true,
         "the dock requires a selectCard callback instead of writing the active card itself": true,
-        "filters that hide the active card keep it active; one notice with Clear brings its tile back": true
+        "filters that hide the active card keep it active; one notice with Clear brings its tile back": true,
+        "the pane toggle is an icon whose title and label say Undock or Dock and still toggles": true,
+        "the Weights toolbar sits under the header row in Weights and returns home elsewhere": true,
+        "the undocked header is one line: name with a pencil, then Dock and Close icons with titles": true
       }
     },
     "tests/score-studio-face-amount.test.mjs": {
@@ -18701,6 +19082,16 @@
       "on": true,
       "tests": {
         "every core card prints its authored number in the Studio box and face": true
+      }
+    },
+    "tests/score-studio-field-menus.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "reset ${name} copies only that field back from the game card": true,
+        "a reset leaves the other fields of the card alone": true,
+        "every field target names a list, reset and weight kind that exist": true
       }
     },
     "tests/score-studio-focused-controller.test.mjs": {
@@ -18750,6 +19141,21 @@
         "all twelve subclass signatures keep conditions/charges and rebase authored upgrades": "Known engine bug (tests/disabled/known-engine-bugs.json). Off until the named fix lands."
       }
     },
+    "tests/score-studio-gallery-toolbar-model.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a fresh view filters nothing and counts zero": true,
+        "class and kind narrow the rows and each counts once": true,
+        "a row without a class counts as classless": true,
+        "the class picker lists All classes, each class and Classless": true,
+        "the class picker follows the configured order, custom classes after in registry order": true,
+        "name and class sort a copy; custom keeps the saved order and appends the rest": true,
+        "a reorder while filtered keeps the hidden ids where they were": true,
+        "moving puts the ids before the target, or last, and keeps their displayed order": true
+      }
+    },
     "tests/score-studio-gallery-zoom.test.mjs": {
       "category": "tooling",
       "$note": "",
@@ -18770,6 +19176,34 @@
       "tests": {
         "the game-write button list is one list holding every writing button": true,
         "no second list of game-write buttons is kept in code or in the project config": true
+      }
+    },
+    "tests/score-studio-loadout-store.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "create adds a normalized loadout with a unique id": true,
+        "upsert replaces by id, keeps createdAt and appends a new id": true,
+        "adding items twice is idempotent and announces once": true,
+        "removing items drops only those keys and an unknown id returns null": true,
+        "remove deletes a loadout once": true,
+        "the before-change hook runs before each mutation, not on replace": true,
+        "the unsubscribe function stops the callback": true,
+        "the shipped document round-trips and a missing file leaves an empty list": true,
+        "changed compares against the loaded shipped list, not timestamps": true,
+        "merge replaces loadouts by id, appends new ones and skips the undo hook": true,
+        "a full bundle carries loadouts out and back in": true
+      }
+    },
+    "tests/score-studio-loadouts-save.test.mjs": {
+      "category": "tooling",
+      "$note": "The Studio loadouts file: a Save writes the deploy loadouts file in its own shape, and an edit",
+      "on": true,
+      "tests": {
+        "loadouts save: the file lives at the deploy config path in its own shape": true,
+        "loadouts save: an edit round-trips through the save path": true,
+        "loadouts save refuses ${refused.label}": true
       }
     },
     "tests/score-studio-naming-pools.test.mjs": {
@@ -18823,7 +19257,28 @@
         "pack cards: ids outside core. and custom., private keys and bad shapes are refused": true,
         "pack cards: a new card without a name is refused": true,
         "pack cards: the build runs every step in order and a failed step restores the outputs": true,
-        "pack cards: set values are type-checked against the card schema": true
+        "pack cards: set values are type-checked against the card schema": true,
+        "pack cards: resourceVariants syncs added, re-priced, and removed cards only": true
+      }
+    },
+    "tests/score-studio-pane-actions.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "pane strip rules: ${entry.name}": true,
+        "the strip table names only actions, facts and menus that exist": true,
+        "the template menu offers New card from template then one Apply item per template": true,
+        "Reset lives in the more menu and follows the canReset fact": true,
+        "applying a template replaces the kept fields and leaves id, name and flags": true,
+        "the strip draws one control per row, opens a menu and runs the chosen item": true,
+        "Save is off while a save runs": true,
+        "Escape closes an open menu and is consumed; a render keeps the menu open": true,
+        "Apply template keeps the card name by skipping the auto-name step": true,
+        "Save refuses a second run and the strip is told while one is under way": true,
+        "Rebalance power is in the more menu beside Reset": true,
+        "the Save menu lists its groups in order and disables items with a reason": true,
+        "Revert turns on once the card is unsaved and has a saved version": true
       }
     },
     "tests/score-studio-project-indexeddb.test.mjs": {
@@ -18932,7 +19387,11 @@
         "studio save: the weights file applies on load, but not under a draft": true,
         "studio save: Use the saved file puts the saved weights and settings into the draft": true,
         "studio save: the saved weights file gives its settings to a draft made before them": true,
-        "studio save: after a Save the loaded weights file is the one just written": true
+        "studio save: after a Save the loaded weights file is the one just written": true,
+        "loadouts: a failed shipped fetch leaves the store not loaded; a 404 is an empty file": true,
+        "loadouts: a Save leaves the loadouts file out until the shipped file was read": true,
+        "loadouts: the saved file applies unless the draft carries a loadouts list": true,
+        "loadouts: while they are not loaded, decks stay unwritten too, so no items are lost": true
       }
     },
     "tests/score-studio-selection.test.mjs": {
@@ -18954,8 +19413,6 @@
         "creating a custom deck from selected/template cards deduplicates, ignores missing IDs and preserves template membership": true,
         "deck panel reports missing references without confusing them with another deck or deleting them": true,
         "item deck rows group by kind and search item fields without leaking retained card membership": true,
-        "item add/remove changes only target deck item keys, retaining its cards and other decks": true,
-        "creating an item deck uses only existing selected items and copies no retained card selection": true,
         "copying a read-only subclass template preserves both its card and item memberships in a regular deck": true
       }
     },
@@ -19005,7 +19462,7 @@
       "$note": "The Studio's own Save: fixed files, schema, revision and all-or-nothing writes.",
       "on": true,
       "tests": {
-        "studio save: cards go to the game card file; the rest sit in content/source/studio/": true,
+        "studio save: cards go to the game card file; the rest sit in content/source/studio/ or the loadouts deploy file": true,
         "studio save: a first save merges the card into the game card file, rebuilds,  + …": true,
         "studio save: a save with no data change keeps every byte, savedAt included": true,
         "studio save: a stale revision is refused with 409 and the files keep their bytes": true,
@@ -19029,6 +19486,36 @@
         "the shipped setting reads studioText, and the words match the studioText files": true,
         "the uiStrings source reads the prefixed row, fills tokens and falls back to the key": true,
         "a key with no uiStrings row keeps its studioText word, and so does an unknown source": true
+      }
+    },
+    "tests/score-studio-tile-actions.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "every kind offers the entries its JSON lists, in order": true,
+        "cards add to a deck, items to a loadout, lists toggle local deploy": true,
+        "Delete is the last entry, marked dangerous, and separators keep the JSON places": true,
+        "an unknown kind falls back to the default kind": true,
+        "handlers run by name, an action without one does nothing and a hook can be set": true,
+        "a decorated tile gets one checkbox and one button and follows the selection": true,
+        "a marked pane row is a draggable drop target with no checkbox or menu button": true
+      }
+    },
+    "tests/score-studio-toast.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a plain toast shows its text, then hides itself": true,
+        "the stack is a polite status region and an error toast is an alert": true,
+        "an action toast calls onAction and then closes": true,
+        "the close button dismisses a toast": true,
+        "hovering a toast pauses its timer and leaving resumes it": true,
+        "focus inside a toast also pauses its timer": true,
+        "a custom duration sets the time and zero keeps the toast until closed": true,
+        "maxVisible caps the stack and the newest toast is on top": true,
+        "the stack sits at its configured corner and spacing": true
       }
     },
     "tests/score-studio-ui-text.test.mjs": {
@@ -19070,6 +19557,19 @@
         "weights bulk: import counts unknown keys and refuses other files": true
       }
     },
+    "tests/score-studio-weight-usage.test.mjs": {
+      "category": "tooling",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a weight is used when a card or item holds its key, and says by whom": true,
+        "candidates are what the game names that the scoring has no weight for": true,
+        "adding a candidate removes it from the candidates; removing a weight makes it unused": true,
+        "only effects, statuses, keywords and tags can be removed or added": true,
+        "every key the scorer or generator quotes is on the engine list and is never removable": true,
+        "ScoreCard still scores every core card after every removable weight is removed": true
+      }
+    },
     "tests/score-studio-weights-save.test.mjs": {
       "category": "tooling",
       "$note": "The Studio weights file: a Save writes only weights.json and a reload reads the same data back.",
@@ -19103,6 +19603,19 @@
         "Ward and Bonus Poise (barrier / gainBarrier / bonusPoise tag) are separated in scoring, combatPower, and weight examples": true,
         "score-studio loading state: initial HTML shows card loading UI and loadingState helpers summarize art progress": true,
         "score-studio app menubar preserves approved commands, context selectors and export actions": true
+      }
+    },
+    "tests/scoring-cost-per.test.mjs": {
+      "category": "general",
+      "$note": "A cost weighs `weight` points per `per` units; any weight row may carry `enabled: false`.",
+      "on": true,
+      "tests": {
+        "a cost scores weight x units / per": true,
+        "a missing or non-positive per falls back to per 1": true,
+        "a fractional ratio keeps its fraction in the part and rounds once in the total": true,
+        "enabled false drops that row and nothing else, including formula statuses": true,
+        "shipped defaults: every core card scores the same with per and enabled left out": true,
+        "ACTION on or off changes no core card (no card carries an action cost)": true
       }
     },
     "tests/scoring-layers.test.mjs": {
@@ -20623,6 +21136,22 @@
       "on": true,
       "tests": {}
     },
+    "tests/stance-list.test.mjs": {
+      "category": "combat",
+      "$note": "The approved stance list: its operations, and that the shipped list derives the shipped",
+      "on": true,
+      "tests": {
+        "the shipped stance list derives the engine keys the game plays": true,
+        "turning entries off removes them from the derived keys": true,
+        "removing entries keeps the others in order": true,
+        "a duplicate sits after its source with a fresh id and name": true,
+        "a new id skips the ones taken": true,
+        "copying a bonus row replaces the target numbers and keeps other keys": true,
+        "the list problems name what stops a save": true,
+        "reads and predictions must name listed stances and tags": true,
+        "a duplicated tag stays off until it has a maneuver, and writes no undefined key": true
+      }
+    },
     "tests/stance-paced-hud.test.mjs": {
       "category": "combat",
       "$note": "",
@@ -21035,6 +21564,14 @@
         "a gear status needs an actual piece carrying its grant before it is reachable": true
       }
     },
+    "tests/studio-add-feature-search.test.mjs": {
+      "category": "general",
+      "$note": "The Add feature search ranks name and id matches and never matches a description.",
+      "on": true,
+      "tests": {
+        "search \"${searchCase.search}\" lists ${searchCase.expected.length} options": true
+      }
+    },
     "tests/studio-add-feature-tags.test.mjs": {
       "category": "general",
       "$note": "Studio's Add feature list offers every counter and stance tag, whatever the card's type.",
@@ -21042,6 +21579,16 @@
       "tests": {
         "the Add feature list offers every counter and stance tag, weighted or not": true,
         "the always-listed tags and prefixes come from the inspector JSON": true
+      }
+    },
+    "tests/studio-card-options.test.mjs": {
+      "category": "general",
+      "$note": "The card editor lists the game's own choices, not only the values loaded cards hold.",
+      "on": true,
+      "tests": {
+        "the game lists every rarity the fixture names": true,
+        "the picker reads a smash card as Smash and an attack card as Attack": true,
+        "a stored Card Type wins over the maneuver tag": true
       }
     },
     "tests/studio-checker-panel.test.mjs": {
@@ -21080,6 +21627,157 @@
         "an SP edit on a graded card keeps the MP it showed, not its grade row MP": "Temporarily off (owner, 2026-11-29)",
         "a saved SP edit on a formula-priced card validates and is charged as typed": "Temporarily off (owner, 2026-11-29)",
         "the live copy of a formula-priced card drops the projection's stamped costs": "Temporarily off (owner, 2026-11-29)"
+      }
+    },
+    "tests/studio-counter-stacks-feature.test.mjs": {
+      "category": "general",
+      "$note": "Counter stacks are an Add feature effect and a quick chip, and the score counts the stacks.",
+      "on": true,
+      "tests": {
+        "a quick chip adds Counter stacks, and a new one starts on self": true,
+        "the score face counts the authored Counter stacks": true
+      }
+    },
+    "tests/studio-draft-conflicts.test.mjs": {
+      "category": "general",
+      "$note": "With the editor server running, a drafted file is checked against the disk text the draft was",
+      "on": true,
+      "tests": {
+        "a drafted file is checked against the text the draft was taken from": true,
+        "a file that is not drafted keeps the base the store sends": true,
+        "Keep mine overwrites the changed file on purpose and drops the draft": true,
+        "Use the game's drops the draft and reports the file changed so it is reread": true,
+        "Cancel leaves the draft and the file marked changed": true,
+        "a cancelled conflict keeps the open file changed instead of rereading it clean": true,
+        "Keep mine asks again when the file changes once more, and Cancel then keeps the draft": true
+      }
+    },
+    "tests/studio-face-text.test.mjs": {
+      "category": "general",
+      "$note": "Owner rule: the Card text Studio shows is what the card face prints, filled numbers and all.",
+      "on": true,
+      "tests": {
+        "Studio shows the sweep face text with its numbers filled": true,
+        "every core card: Studio card text equals the words its face prints": true
+      }
+    },
+    "tests/studio-feature-blocks.test.mjs": {
+      "category": "general",
+      "$note": "The Add feature picker lists every combat opcode from COMBAT_OPCODES,",
+      "on": true,
+      "tests": {
+        "EffectOptions lists every combat opcode except applyStatus": true,
+        "EngineBlocks flags unconfigured audited ops and clears once required fields exist": true,
+        "EngineBlocks flags unsupported and unplayable keywords and renders a warning chip": true
+      }
+    },
+    "tests/studio-game-content-drafts.test.mjs": {
+      "category": "general",
+      "$note": "Game rules files drafted without the editor server count as unsaved edits, show in the discard",
+      "on": true,
+      "tests": {
+        "a drafted Game rules file is an unshipped edit": true,
+        "with the server running a save writes the drafted file then drops the draft": true,
+        "a drafted file the game no longer has is skipped and the rest are adopted": true
+      }
+    },
+    "tests/studio-game-content-export.test.mjs": {
+      "category": "general",
+      "$note": "Save and Export write drafted Game rules files to the server or a download.",
+      "on": true,
+      "tests": {
+        "with the server answering, the file is written and the draft dropped": true,
+        "without the server, one file is downloaded and the draft stays": true
+      }
+    },
+    "tests/studio-price-rule.test.mjs": {
+      "category": "general",
+      "$note": "The card editor's Price: Set pins the card at the price it shows, Formula hands it back to the",
+      "on": true,
+      "tests": {
+        "Formula hands the card to the cost formula, Set pins the price it shows": true,
+        "Set then Formula on a shipped formula-priced card gives the shipped card back": true,
+        "a curse or status card has its price fixed by its kind": true,
+        "every core card: the price Studio shows is the price the game charges": true
+      }
+    },
+    "tests/studio-publish.test.mjs": {
+      "category": "general",
+      "$note": "Unit tests for tools/studio-publish.mjs: path filter, refusal on unrelated dirty files,",
+      "on": true,
+      "tests": {
+        "ParsePorcelain handles modified, untracked, renamed, and quoted paths": true,
+        "ClassifyPublishFiles allows only Studio save prefixes and rejects traversal or unrelated paths": true,
+        "BuildPublishCommands uses spawn argument arrays with no shell and targets dev via chore branch": true,
+        "RunStudioPublish refuses unrelated dirty files without running any write commands": true,
+        "RunStudioPublish refuses invalid target, empty title, or empty Studio diff": true,
+        "RunStudioPublish executes branch, add, commit, push, and gh pr create for allowed files": true
+      }
+    },
+    "tests/studio-quick-chips.test.mjs": {
+      "category": "general",
+      "$note": "The quick-add chips show the most recent features first and fill from the defaults.",
+      "on": true,
+      "tests": {
+        "recent features lead and defaults fill the gap, once each": true,
+        "an add moves its feature to the front": true,
+        "the recent list keeps only its limit": true
+      }
+    },
+    "tests/studio-score-parts-split.test.mjs": {
+      "category": "general",
+      "$note": "The Score Breakdown lists every contribution once: an all-enemies card's multiplier is its own",
+      "on": true,
+      "tests": {
+        "every core card: the shown parts add up to the scorer raw, and CP is the scorer CP": true,
+        "an all-enemies card keeps no enemy count inside its damage part": true
+      }
+    },
+    "tests/studio-stance-tags.test.mjs": {
+      "category": "general",
+      "$note": "Stances are tags in the card editor, read from the approved stance list the game plays.",
+      "on": true,
+      "tests": {
+        "the game plays an approved stance list the card editor reads": true,
+        "every stance tag is offered with the stance list words": true,
+        "with every stance on, every Card Type stays": true,
+        "turning a stance off hides its Card Type and its tag": true
+      }
+    },
+    "tests/studio-status-symbols.test.mjs": {
+      "category": "general",
+      "$note": "Score Studio lists the game's statuses and objects and saves a tag without touching other art.",
+      "on": true,
+      "tests": {
+        "Studio offers registered status objects and saves only the edited symbol": true,
+        "Studio saves a layered recipe and edits an individual cutout without changing its peers": true
+      }
+    },
+    "tests/studio-tag-weight-edit.test.mjs": {
+      "category": "general",
+      "$note": "Clicking an Active features tag chip stages its weight like a Weights edit until Apply,",
+      "on": true,
+      "tests": {
+        "clicking a tag chip stages the weight until Apply recomputes CP": true,
+        "in-place tag weight edit preserves other staged weights and Escape cancels cleanly": true
+      }
+    },
+    "tests/studio-upgrade-edit.test.mjs": {
+      "category": "general",
+      "$note": "A card's upgrade block edits round-trip, and the upgraded card Studio shows is the one the game",
+      "on": true,
+      "tests": {
+        "upgrade edits write the block the game reads, and survive a save": true,
+        "clearing every change leaves no upgrade block": true,
+        "every core card: the upgraded view is the card the game resolves upgraded": true,
+        "a generated subclass card keeps the upgrade the designer wrote through a refresh": true,
+        "a number edit rewrites the Auto upgrade text, and a typed text is left alone": true,
+        "an upgrade SP on a formula-priced card is what the game charges for the upgraded card": true,
+        "the Upgraded preview prices the face at the upgraded SP, not the base stamped price": true,
+        "clearing a cost or the text on a card with no upgrade leaves it unmarked": true,
+        "clearing a cost on a card with an upgrade marks it designer-edited": true,
+        "upgrade editor can add statuses, change targets, and number repeated tokens": true,
+        "projectGameCard zeroes disabled resource costs on Studio-upgraded cards": true
       }
     },
     "tests/studio-x-cost-save.test.mjs": {
