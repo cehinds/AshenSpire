@@ -78,7 +78,8 @@ function bindFoldEvents(label, key, onToggle)
     });
     label.addEventListener(DomEvent.KeyDown, event =>
     {
-        if (event.target !== label || !behaviour.keys.includes(event.key))
+        const isOwnKey = event.target === label && behaviour.keys.includes(event.key);
+        if (event.defaultPrevented || !isOwnKey)
         {
             return;
         }

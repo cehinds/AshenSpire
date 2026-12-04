@@ -22,6 +22,7 @@ export function MakeActivatable(node, label)
             return;
         }
         event.preventDefault();
+        event.stopPropagation();
         node.click();
     });
     return node;

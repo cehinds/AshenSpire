@@ -206,6 +206,9 @@ test('a key pressed on a button inside a fold label does not fold it', () =>
             button.dispatchEvent(new dom.Event('keydown', { key, bubbles: true }));
         });
         assert.equal(target.hidden, false);
+        const handled = new dom.Event('keydown', { key: ' ', defaultPrevented: true });
+        label.dispatchEvent(handled);
+        assert.equal(target.hidden, false);
         label.dispatchEvent(new dom.Event('keydown', { key: ' ' }));
         assert.equal(target.hidden, true);
     }
