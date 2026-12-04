@@ -5,6 +5,7 @@ import kit from '../config/kit.json' with { type: 'json' };
 import { RunTileAction, TileMenuItems } from '../../kit/tileActions.js';
 import { SelectionOf } from '../../gallerySelection.js';
 import { ShowMenu } from '../kit/menu.js';
+import { RunAfterConfirm } from '../inspector/confirmAction.js';
 import { SelectEntry } from './galleryActions.js';
 
 const { tileMenu, selectors, events } = gallery;
@@ -29,7 +30,11 @@ function menuRun(item, entry, tile)
     {
         return () => SelectEntry(entry);
     }
-    return () => RunTileAction(item.id, tilePayload(entry, tile));
+    const run = () => RunTileAction(item.id, tilePayload(entry, tile));
+    const confirm = tileMenu.confirms[item.id];
+    return confirm
+        ? RunAfterConfirm(confirm, entry.name, run)
+        : run;
 }
 
 function tilePayload(entry, tile)
