@@ -3,10 +3,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { withKitDom } from './helpers/dom.mjs';
 import { fakeStudioPage, memoryStorage, startWorkspace } from './helpers/dock-workspace-fixture.mjs';
 
-const THEME = new URL('../tools/score-studio/studio/theme/dock.css', import.meta.url);
+const filePath = (relative) => fileURLToPath(new URL(relative, import.meta.url));
+const THEME = filePath('../tools/score-studio/studio/theme/dock.css');
 
 function build(dom)
 {
@@ -72,13 +74,13 @@ test('a floating window is a float-win', () =>
 
 test('the dock look is the theme file, in the mockup variables only; the old file is gone', () =>
 {
-  assert.equal(existsSync(new URL('../tools/score-studio/studio/dock/dockWorkspace.css', import.meta.url)), false);
+  assert.equal(existsSync(filePath('../tools/score-studio/studio/dock/dockWorkspace.css')), false);
   const css = readFileSync(THEME, 'utf8');
   assert.equal(/--st-/.test(css), false, 'no Studio-only variables');
   assert.match(css, /\.doc-tab\.is-active/);
   assert.match(css, /\.edge-tab/);
   assert.match(css, /\.float-win/);
-  const html = readFileSync(new URL('../tools/score-studio/index.html', import.meta.url), 'utf8');
+  const html = readFileSync(filePath('../tools/score-studio/index.html'), 'utf8');
   assert.ok(html.includes('studio/theme/dock.css'));
   assert.equal(html.includes('dock/dockWorkspace.css'), false);
 });
