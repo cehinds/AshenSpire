@@ -21,6 +21,8 @@
   "zoom": {
     "$note": "Gallery zoom as percents of the default tile size; typed values and these steps stay inside the gallery's own limits. The tile width goes to this property on the frame.",
     "steps": [60, 75, 100, 125, 150, 190],
+    "defaultPercent": 100,
+    "percentScale": 100,
     "widthProperty": "--card-tile-width",
     "activeGlyph": "●",
     "caretGlyph": "▾",
