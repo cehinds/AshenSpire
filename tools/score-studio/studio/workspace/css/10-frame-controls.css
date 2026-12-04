@@ -1,7 +1,7 @@
   .frame {
     position: relative;
     width: 100%;
-    height: max(620px, calc(100vh - 150px));
+    height: 100vh;
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     background: var(--bg);
