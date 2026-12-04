@@ -24,6 +24,14 @@ export function IsPlainObject(value)
     return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+const STRING_TYPE = 'string';
+
+/** True for a string. */
+export function IsText(value)
+{
+    return typeof value === STRING_TYPE;
+}
+
 export function StringList(value)
 {
     return Array.isArray(value)

@@ -5,6 +5,7 @@ import {
     Clamp,
     DeserializeNode,
     IsPlainObject,
+    IsText,
     NONE,
     ONE,
     StringList,
@@ -40,8 +41,8 @@ function objectOrEmpty(value)
 function isMemory(entry)
 {
     return IsPlainObject(entry)
-        && typeof entry.zone === 'string'
-        && typeof entry.node === 'string';
+        && IsText(entry.zone)
+        && IsText(entry.node);
 }
 
 function loadRemembered(layout, state)
@@ -101,7 +102,7 @@ function loadZones(layout, state)
         layout.zones[zone] = StringList(zonesJson[zone]);
     }
     const center = zonesJson[ZONES.center];
-    layout.zones[ZONES.center] = typeof center === 'string'
+    layout.zones[ZONES.center] = IsText(center)
         ? center
         : null;
     layout.floats = { ...objectOrEmpty(state.floats) };
