@@ -25,6 +25,7 @@ import { BuildCodeTools } from './rowBCodeTools.js';
 import { RenderToolbarExtras } from './rowBDisplay.js';
 import { StudioClassNames, StudioFallbackEntries } from './rowBEntries.js';
 import { BindGalleryFilter } from './rowBFilter.js';
+import { InstallToolbarMenus } from './rowBToolbarMenus.js';
 import {
     IsPartShown,
     LoadToolbarPrefs,
@@ -124,8 +125,22 @@ export function ApplyToolbarVisibility()
     keyedControls().forEach(node =>
     {
         const key = node.dataset[toolbarOrder.keyAttribute];
-        node.hidden = !IsPartShown(ui.prefs, key);
+        if (rowB.customize.parts.includes(key))
+        {
+            node.hidden = !IsPartShown(ui.prefs, key);
+        }
     });
+}
+
+/** Where the row stands for the menus that change it. */
+function toolbarHost()
+{
+    return {
+        getPrefs: ToolbarPrefs,
+        setPrefs: SetToolbarPrefs,
+        isPinned: () => ui.pinned,
+        setPinned: SetToolbarPinned,
+    };
 }
 
 /** The parts' order and which are hidden, as a copy. */
@@ -310,6 +325,7 @@ export function InstallRowB()
     bindSelectAll();
     bindHistory();
     bindReorder();
+    InstallToolbarMenus(toolbarHost());
     bindToolbarPeek();
     followStudio();
     SubscribeGalleryFilter(() =>

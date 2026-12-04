@@ -114,8 +114,10 @@
     ],
     "storageSuffix": ".rowB",
     "rowSelector": ".mi[data-key]",
+    "handleSelector": ".drag-grip",
     "axis": "y",
     "step": 1,
+    "contextEvent": "contextmenu",
     "classes": {
       "menu": "menu toolbar-customize",
       "grip": "drag-grip",

@@ -831,6 +831,9 @@
     "tools/score-studio/studio/workspace/gallery/rowBCodeTools.js": {
       "max": 5
     },
+    "tools/score-studio/studio/workspace/gallery/rowBCustomize.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/workspace/gallery/rowBDisplay.js": {
       "max": 7
     },
@@ -845,6 +848,9 @@
     },
     "tools/score-studio/studio/workspace/gallery/rowBStudioFilters.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/workspace/gallery/rowBToolbarMenus.js": {
+      "max": 1
     },
     "tools/score-studio/studio/workspace/gallery/rowBToolbarPrefs.js": {
       "max": 1
