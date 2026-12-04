@@ -1,5 +1,5 @@
 {
-  "$note": "The dock workspace's pane registry. A pane is its family chain merged base first, then its own entry; mount is the CSS selector of the existing Studio element the pane holds.",
+  "$note": "The dock workspace's pane registry. A pane is its family chain merged base first, then its own entry; mount is the CSS selector of the existing Studio element the pane holds. A document pane's tab names the hidden .studio-tab button that opens it.",
   "families": {
     "pane": {
       "foldable": true,
@@ -27,27 +27,32 @@
     "cards": {
       "family": "document",
       "titleKey": "dock.panes.cards",
-      "mount": "#tab-cards"
+      "mount": "#tab-cards",
+      "tab": "cards"
     },
     "items": {
       "family": "document",
       "titleKey": "dock.panes.items",
-      "mount": "#tab-items"
+      "mount": "#tab-items",
+      "tab": "items"
     },
     "effects": {
       "family": "document",
       "titleKey": "dock.panes.effects",
-      "mount": "#tab-effects"
+      "mount": "#tab-effects",
+      "tab": "effects"
     },
     "sandbox": {
       "family": "document",
       "titleKey": "dock.panes.sandbox",
-      "mount": "#tab-sandbox"
+      "mount": "#tab-sandbox",
+      "tab": "sandbox"
     },
     "play": {
       "family": "document",
       "titleKey": "dock.panes.play",
-      "mount": "#tab-play"
+      "mount": "#tab-play",
+      "tab": "play"
     },
     "properties": {
       "family": "inspector",

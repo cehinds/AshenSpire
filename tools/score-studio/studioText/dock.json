@@ -1,5 +1,5 @@
 {
-  "$note": "Words of the dock workspace: pane titles.",
+  "$note": "Words of the dock workspace: pane titles, title bar glyphs and tips, zone names.",
   "panes": {
     "$note": "The title of each dock pane, by pane id.",
     "cards": "Cards",
@@ -9,5 +9,28 @@
     "play": "Play",
     "properties": "Properties",
     "deploy": "Deploy & Lists"
-  }
+  },
+  "glyphs": {
+    "$note": "Characters on a pane's title bar buttons.",
+    "pin": "◧",
+    "close": "×",
+    "fold": "▾",
+    "unfold": "▸"
+  },
+  "tips": {
+    "$note": "Hover text of the title bar buttons and the edge strip.",
+    "pin": "Auto hide this side to an edge strip",
+    "close": "Close",
+    "fold": "Fold",
+    "unfold": "Unfold",
+    "edge": "Pin {title} back into the workspace"
+  },
+  "zones": {
+    "$note": "Names of the dock zones.",
+    "left": "Left",
+    "right": "Right",
+    "bottom": "Bottom",
+    "center": "Center"
+  },
+  "workspaceLabel": "Workspace"
 }

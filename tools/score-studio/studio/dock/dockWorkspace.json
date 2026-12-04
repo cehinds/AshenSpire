@@ -8,9 +8,21 @@
   "storageKey": "scoreStudio.dock.layout",
   "version": 1,
   "zoneSizes": {
-    "left": { "min": 160, "max": 520, "default": 260 },
-    "right": { "min": 240, "max": 720, "default": 420 },
-    "bottom": { "min": 120, "max": 480, "default": 220 }
+    "left": {
+      "min": 160,
+      "max": 520,
+      "default": 260
+    },
+    "right": {
+      "min": 240,
+      "max": 720,
+      "default": 420
+    },
+    "bottom": {
+      "min": 120,
+      "max": 480,
+      "default": 220
+    }
   },
   "zones": {
     "left": "left",
@@ -19,7 +31,11 @@
     "center": "center",
     "float": "float"
   },
-  "sideZones": ["left", "right", "bottom"],
+  "sideZones": [
+    "left",
+    "right",
+    "bottom"
+  ],
   "fallbackHomeZone": "center",
   "nodeKinds": {
     "tabs": "tabs",
@@ -34,10 +50,22 @@
     "column": "column"
   },
   "sides": {
-    "left": { "direction": "row", "after": false },
-    "right": { "direction": "row", "after": true },
-    "top": { "direction": "column", "after": false },
-    "bottom": { "direction": "column", "after": true }
+    "left": {
+      "direction": "row",
+      "after": false
+    },
+    "right": {
+      "direction": "row",
+      "after": true
+    },
+    "top": {
+      "direction": "column",
+      "after": false
+    },
+    "bottom": {
+      "direction": "column",
+      "after": true
+    }
   },
   "targetKinds": {
     "zone": "zone",
@@ -50,5 +78,109 @@
     "top": 80,
     "width": 420,
     "height": 320
-  }
+  },
+  "minWidthPx": 901,
+  "dom": {
+    "$note": "Page names the dock workspace builds or reads: the host, tab buttons, tags, classes and attributes (dockWorkspace.css styles the classes).",
+    "bodyClass": "dock-workspace-on",
+    "hostSelector": ".studio-main",
+    "tabButtonSelector": ".studio-tab[data-tab=\"{tab}\"]",
+    "tabButtonsSelector": ".studio-tab",
+    "activeTabClass": "is-active",
+    "tabAttributeName": "data-tab",
+    "tabDatasetName": "tab",
+    "tags": {
+      "block": "div",
+      "button": "button"
+    },
+    "attributes": {
+      "pane": "data-pane",
+      "node": "data-node",
+      "zone": "data-zone",
+      "action": "data-action"
+    },
+    "events": {
+      "click": "click",
+      "pointerDown": "pointerdown"
+    },
+    "classes": {
+      "root": "dock-workspace",
+      "upper": "dock-upper",
+      "zone": "dock-zone",
+      "zonePrefix": "dock-zone-",
+      "center": "dock-center",
+      "group": "dock-group",
+      "groupWithStrip": "has-strip",
+      "strip": "dock-tabs",
+      "tab": "dock-tab",
+      "groupBody": "dock-group-body",
+      "split": "dock-split",
+      "splitPrefix": "dock-split-",
+      "splitter": "dock-splitter",
+      "splitterPrefix": "dock-splitter-",
+      "zoneSplitter": "dock-zone-splitter",
+      "edge": "dock-edge",
+      "edgePrefix": "dock-edge-",
+      "edgeTab": "dock-edge-tab",
+      "parking": "dock-parking",
+      "pane": "dock-pane",
+      "panePrefix": "dock-pane-",
+      "paneHead": "dock-pane-head",
+      "paneTitle": "dock-pane-title",
+      "paneButtons": "dock-pane-buttons",
+      "paneButton": "dock-pane-button",
+      "paneBody": "dock-pane-body",
+      "active": "is-active",
+      "folded": "is-folded",
+      "hidden": "dock-hidden",
+      "autoHide": "is-autohide",
+      "dragging": "is-dragging"
+    },
+    "paneActions": {
+      "pin": "pin",
+      "close": "close",
+      "fold": "fold"
+    },
+    "paneActionText": {
+      "pin": {
+        "glyph": "dock.glyphs.pin",
+        "tip": "dock.tips.pin"
+      },
+      "close": {
+        "glyph": "dock.glyphs.close",
+        "tip": "dock.tips.close"
+      },
+      "fold": {
+        "glyph": "dock.glyphs.fold",
+        "tip": "dock.tips.fold"
+      }
+    },
+    "foldedGlyph": "dock.glyphs.unfold",
+    "foldedTip": "dock.tips.unfold",
+    "edgeTip": "dock.tips.edge"
+  },
+  "splitters": {
+    "$note": "A split's drag: the smallest share a child may keep, and the pointer threshold.",
+    "minFraction": 0.1,
+    "thresholdPx": 0
+  },
+  "zoneDrag": {
+    "$note": "How dragging a zone's splitter sizes the zone: the pointer axis, +1 when moving right or down grows it, and the style property it sets.",
+    "left": {
+      "axis": "x",
+      "sign": 1,
+      "property": "width"
+    },
+    "right": {
+      "axis": "x",
+      "sign": -1,
+      "property": "width"
+    },
+    "bottom": {
+      "axis": "y",
+      "sign": -1,
+      "property": "height"
+    }
+  },
+  "sizeUnit": "px"
 }
