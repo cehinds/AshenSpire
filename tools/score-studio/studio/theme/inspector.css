@@ -1,0 +1,47 @@
+/* The Properties pane in the workspace mockup's Inspector look.
+   Values come from tokens.css; the markup and ids are Studio's own. */
+
+/* View picker: the Customize views as quiet text tabs, the open one lit. */
+body.studio-body .customization-toolbar
+{
+    gap: 4px;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--line);
+}
+body.studio-body .customization-toolbar > label[for="customization-view"]
+{
+    display: none;
+}
+body.studio-body .customization-view-tabs
+{
+    gap: 2px;
+}
+body.studio-body .customization-view-tab.s-btn
+{
+    height: 24px;
+    padding: 0 8px;
+    font-size: 12px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    box-shadow: none;
+}
+body.studio-body .customization-view-tab.s-btn:hover
+{
+    color: var(--fg);
+    background: var(--raised);
+    border-color: var(--line);
+}
+body.studio-body .customization-view-tab.s-btn.is-active
+{
+    color: #9db9ff;
+    font-weight: 600;
+    background: var(--accent-soft);
+    border-color: transparent;
+}
+body.studio-body .customization-view-tab.s-btn:focus-visible
+{
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
