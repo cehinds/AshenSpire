@@ -138,3 +138,23 @@ test('a floating window with one pane shows no doc tab under its title', () =>
   const css = readFileSync(THEME, 'utf8');
   assert.match(css, /\.float-win \.doc-tabs:has\(> \.doc-tab:only-child\)\s*\{\s*display:\s*none/);
 });
+
+test('an open flyout shows no doc-tab strip of its own: the edge tabs already switch panes', () =>
+{
+  const css = readFileSync(THEME, 'utf8');
+  assert.match(css, /\.zone\.is-autohide\.is-flyout \.doc-tabs\s*\{\s*display:\s*none/);
+});
+
+test('pressing another edge tab while the flyout is open switches the flyout to that pane', () =>
+{
+  withKitDom((dom) =>
+  {
+    const started = build(dom);
+    started.actions.EdgeClick('bottom', 'effects');
+    assert.deepEqual([started.flyout.Zone, started.flyout.PaneId], ['bottom', 'effects']);
+    started.actions.EdgeClick('bottom', 'sandbox');
+    assert.deepEqual([started.flyout.Zone, started.flyout.PaneId], ['bottom', 'sandbox']);
+    assert.equal(started.layout.FindGroup('sandbox').active, 'sandbox');
+    started.Teardown();
+  });
+});

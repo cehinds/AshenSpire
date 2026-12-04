@@ -351,7 +351,9 @@ body.studio-body.dock-workspace-on .inspector-resizer { display: none; }
 .dockws-root .dockws-float-handle-nw { top: -4px; left: -4px; cursor: nwse-resize; }
 .dockws-root .dockws-float-handle-se { bottom: -4px; right: -4px; cursor: nwse-resize; }
 
-/* An auto-hide flyout slides out over the workspace beside its edge strip. */
+/* An auto-hide flyout slides out over the workspace beside its edge strip. The edge tabs already
+   switch its pane, so the group's own doc tabs would only repeat them. */
+.dockws-root .zone.is-autohide.is-flyout .doc-tabs { display: none; }
 .dockws-root .zone.is-autohide.is-flyout {
   display: flex;
   position: absolute;
