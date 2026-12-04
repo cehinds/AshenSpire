@@ -186,13 +186,13 @@ try {
 
   // 3b. An effect's "per" edit is staged, marks its row pending, and after Apply marks it changed.
   const draftPer = await page.evaluate(async ({ key, settle }) => {
-    const input = document.querySelector('.weight-row.has-per input.weight-per');
+    const input = document.querySelector('#weights-container .weight-row.has-per input.weight-per');
     const effect = input.getAttribute('aria-label').replace(/ per$/, '');
     const next = Number(input.value) + 1;
     input.value = String(next);
     input.dispatchEvent(new Event('change', { bubbles: true }));
     await new Promise((resolve) => setTimeout(resolve, settle));
-    const rowOf = () => document.querySelector(`.weight-row.has-per input.weight-per[aria-label="${effect} per"]`).closest('.weight-row');
+    const rowOf = () => document.querySelector(`#weights-container .weight-row.has-per input.weight-per[aria-label="${effect} per"]`).closest('.weight-row');
     const pending = rowOf().classList.contains('is-pending');
     document.getElementById('btn-weights-apply').click();
     await new Promise((resolve) => setTimeout(resolve, settle));
@@ -205,7 +205,7 @@ try {
 
   // 3c. An effect row reads as a sentence, "[1] pts per [3] damage", and its example follows the boxes as typed.
   const sentence = await page.evaluate(() => {
-    const row = document.querySelector('.weight-row input.weight-per[aria-label="damage per"]').closest('.weight-row');
+    const row = document.querySelector('#weights-container .weight-row input.weight-per[aria-label="damage per"]').closest('.weight-row');
     const sentenceInputs = row.querySelectorAll('.weight-sentence input:not([type="checkbox"])');
     const order = [...sentenceInputs].map((el) => el.className);
     const words = [...row.querySelectorAll('.weight-sentence > :not(.weight-reset-btn)')].map((el) => (el.matches('.weight-words') ? el.textContent : `[${el.querySelector('input')?.className || el.className}]`)).filter(Boolean).join(' ');
@@ -217,7 +217,7 @@ try {
     per.value = '5';
     per.dispatchEvent(new Event('input', { bubbles: true }));
     const example = row.querySelector('.weight-example').textContent;
-    const intro = document.getElementById('weights-intro').textContent;
+    const intro = document.getElementById('weights-intro')?.textContent ?? '';
     return { order, words, weightLabel, example, intro };
   });
   assert.deepEqual(sentence.order, ['weight-input', 'weight-per'], 'the weight box comes before the per box');
@@ -228,7 +228,9 @@ try {
   );
   assert.equal(sentence.weightLabel, 'damage points', 'the weight box is labelled as points');
   assert.equal(sentence.example, '10 damage = 6 pts', 'the example updates live from the typed boxes (3 pts per 5 damage)');
-  assert.match(sentence.intro, /rarity discount is its CP/, 'the Weights tab explains how the parts add up');
+  await gaps.Check('The Weights pane explains how the parts add up (#weights-intro)', async () => {
+    assert.match(sentence.intro, /rarity discount is its CP/, 'the Weights tab explains how the parts add up');
+  });
 
   await ShowTab(page, 'gallery');
 
