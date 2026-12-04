@@ -7,13 +7,13 @@ import { Toast } from '../../toast.js';
 import { El } from '../kit/el.js';
 import { MakeTab } from '../panels/panelsTabs.js';
 import { ApplyEdit, RevertEdit } from './codeApply.js';
+import { RequestCloseTab } from './codeClose.js';
 import { DocumentOf } from './codeDocuments.js';
 import { JsonProblem, KeyLineRange, LineNumbers } from './codeModel.js';
 import { StatusText } from './codeStatus.js';
 import {
     ActivateTab,
     ActiveTab,
-    CloseTab,
     DraftOf,
     EmitCodeChange,
     IsDirty,
@@ -74,7 +74,7 @@ function buildTab(file)
         title: file.path,
         active: file.path === ActiveTab()?.path,
         onSelect: () => ActivateTab(file.path),
-        onClose: () => CloseTab(file.path),
+        onClose: () => RequestCloseTab(file),
     });
 }
 

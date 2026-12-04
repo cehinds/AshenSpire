@@ -34,7 +34,14 @@ function buildButtons(spec, finish, content)
     confirm.addEventListener(DomEvent.Click, () => finish(content.read()));
     cancel.addEventListener(DomEvent.Click, () => finish(spec.cancelValue));
     const buttons = El(tags.div, classes.buttons);
-    buttons.append(cancel, confirm);
+    buttons.append(cancel);
+    if (spec.alternateLabel)
+    {
+        const alternate = El(tags.button, classes.button, spec.alternateLabel);
+        alternate.addEventListener(DomEvent.Click, () => finish(spec.alternateValue));
+        buttons.append(alternate);
+    }
+    buttons.append(confirm);
     return { buttons, confirm };
 }
 
@@ -188,7 +195,8 @@ function fillModal(options)
 
 /**
  * One dialog for confirm, rename and pick-many. options: title, text, pre, input, choices, fields,
- * confirm, danger, cancelLabel, cancelValue. Resolves with the answer, or the cancel value.
+ * confirm, danger, cancelLabel, cancelValue, and an optional third button alternateLabel that
+ * resolves alternateValue. Resolves with the answer, or the cancel value.
  */
 export function Modal(options)
 {

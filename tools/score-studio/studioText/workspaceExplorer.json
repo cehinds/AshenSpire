@@ -45,6 +45,13 @@
       "unknownLine": "?"
     },
     "tabTip": "{path}",
-    "editorLabel": "Code editor"
+    "editorLabel": "Code editor",
+    "closeAsk": {
+      "$note": "Closing a tab that has edits not applied yet: Apply, Discard or Cancel.",
+      "title": "Close {name}?",
+      "text": "Its edits are not applied yet.",
+      "apply": "Apply",
+      "discard": "Discard"
+    }
   }
 }

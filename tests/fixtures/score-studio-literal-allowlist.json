@@ -762,6 +762,9 @@
     "tools/score-studio/studio/workspace/code/codeApply.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/code/codeClose.js": {
+      "max": 9
+    },
     "tools/score-studio/studio/workspace/code/codeDocuments.js": {
       "max": 3
     },
