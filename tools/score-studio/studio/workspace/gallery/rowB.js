@@ -26,6 +26,11 @@ import { RenderToolbarExtras } from './rowBDisplay.js';
 import { StudioClassNames, StudioFallbackEntries } from './rowBEntries.js';
 import { BindGalleryFilter } from './rowBFilter.js';
 import {
+    IsPartShown,
+    LoadToolbarPrefs,
+    SaveToolbarPrefs,
+} from './rowBToolbarPrefs.js';
+import {
     HistoryAvailable,
     RedoChange,
     SelectShown,
@@ -38,7 +43,7 @@ import {
 const { ids, classes, peek, toolbarOrder, textKeys } = rowB;
 const REORDER_AXIS = 'x';
 const ui = {
-    order: [...toolbarOrder.keys],
+    prefs: LoadToolbarPrefs(),
     pinned: true,
     peekTimer: null,
 };
@@ -107,9 +112,37 @@ function renderToolbar()
         node.dataset[toolbarOrder.keyAttribute],
         node,
     ]));
-    ui.order = ArrangedKeys(ui.order, [...byKey.keys()]);
-    ui.order.forEach(key => toolbar.append(byKey.get(key)));
+    ui.prefs.order = ArrangedKeys(ui.prefs.order, [...byKey.keys()]);
+    ui.prefs.order.forEach(key => toolbar.append(byKey.get(key)));
     toolbar.append(ToolbarPin());
+    ApplyToolbarVisibility();
+}
+
+/** Hides the parts the user turned off; the row's other code never shows them again. */
+export function ApplyToolbarVisibility()
+{
+    keyedControls().forEach(node =>
+    {
+        const key = node.dataset[toolbarOrder.keyAttribute];
+        node.hidden = !IsPartShown(ui.prefs, key);
+    });
+}
+
+/** The parts' order and which are hidden, as a copy. */
+export function ToolbarPrefs()
+{
+    return {
+        order: [...ui.prefs.order],
+        hidden: [...ui.prefs.hidden],
+    };
+}
+
+/** Takes new prefs: keeps them in this browser and redraws the row in that order. */
+export function SetToolbarPrefs(prefs)
+{
+    ui.prefs = prefs;
+    SaveToolbarPrefs(ui.prefs);
+    renderToolbar();
 }
 
 function applyChrome()
@@ -201,6 +234,7 @@ function paintRow()
 {
     const rows = FilteredEntries();
     RenderToolbarExtras(rows.length);
+    ApplyToolbarVisibility();
     paintSelectAll(rows);
     paintHistory();
 }
@@ -241,8 +275,8 @@ function bindReorder()
         allowControls: true,
         onMove: (from, to, keys) =>
         {
-            ReorderSubset(ui.order, key => key, keys, from, to);
-            renderToolbar();
+            ReorderSubset(ui.prefs.order, key => key, keys, from, to);
+            SetToolbarPrefs(ui.prefs);
         },
     });
 }

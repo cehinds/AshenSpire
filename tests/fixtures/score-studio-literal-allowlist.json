@@ -846,6 +846,9 @@
     "tools/score-studio/studio/workspace/gallery/rowBStudioFilters.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/gallery/rowBToolbarPrefs.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/hosted/gitPane.js": {
       "max": 3
     },

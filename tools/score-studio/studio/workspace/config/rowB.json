@@ -101,6 +101,47 @@
     "keyAttribute": "key",
     "itemSelector": "#toolbar > [data-key]"
   },
+  "customize": {
+    "$note": "Customize toolbar: which controls can be hidden and reordered (the spacer and the type and class buttons stay as the row sets them), where the choice is kept, and the popover's markup.",
+    "parts": [
+      "selectAll",
+      "count",
+      "history",
+      "codeTools",
+      "search",
+      "display",
+      "filter"
+    ],
+    "storageSuffix": ".rowB",
+    "rowSelector": ".mi[data-key]",
+    "axis": "y",
+    "step": 1,
+    "classes": {
+      "menu": "menu toolbar-customize",
+      "grip": "drag-grip",
+      "order": "order",
+      "reset": "mi link"
+    },
+    "glyphs": {
+      "grip": "⋮⋮",
+      "up": "▲",
+      "down": "▼"
+    },
+    "textKeys": {
+      "head": "workspaceRowB.customize.head",
+      "reset": "workspaceRowB.customize.reset",
+      "resetTip": "workspaceRowB.customize.resetTip",
+      "resetDone": "workspaceRowB.customize.resetDone",
+      "dragTip": "workspaceRowB.customize.dragTip",
+      "moveUp": "workspaceRowB.customize.moveUp",
+      "moveDown": "workspaceRowB.customize.moveDown",
+      "menuLabel": "workspaceRowB.customize.menuLabel",
+      "menuTip": "workspaceRowB.customize.menuTip",
+      "pinnedLabel": "workspaceRowB.customize.pinnedLabel",
+      "pinnedTip": "workspaceRowB.customize.pinnedTip",
+      "parts": "workspaceRowB.customize.parts"
+    }
+  },
   "peek": {
     "$note": "Unpinned, row B drops down after the pointer rests on its handle, and folds away this long after it leaves.",
     "openMs": 250,
