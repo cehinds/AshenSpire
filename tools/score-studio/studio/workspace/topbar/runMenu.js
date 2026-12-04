@@ -18,7 +18,6 @@ import {
     NotifyError,
     NotifyInfo,
 } from '../../deployNotify.js';
-import { SwitchToPlay } from '../../deployNavigation.js';
 import {
     NotifyRunTargetChanged,
     OnRunTargetChanged,
@@ -36,6 +35,7 @@ import { DockZoneOf } from '../panels/panelsQueries.js';
 import { MovePane } from '../panels/panelsActions.js';
 import { DropTypes } from '../panels/panelsShared.js';
 import { GetPanels } from '../panels/panelsStore.js';
+import { ShowGame } from './showGame.js';
 import { BindStateMenu } from './stateMenu.js';
 
 const { glyphs, ids, runPlaces } = topbar;
@@ -108,7 +108,7 @@ export async function RunChosenTarget()
     {
         return;
     }
-    SwitchToPlay();
+    ShowGame();
     NotifyInfo(DeployText(target.action === Actions.stock
         ? Words.topbar.toasts.runStock
         : Words.topbar.toasts.runLocal));
