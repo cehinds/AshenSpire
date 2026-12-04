@@ -44,10 +44,10 @@ function drawInspector()
         RedrawPanels();
         return;
     }
-    const outside = [
+    const outside = [...new Set([
         ...placedOutside(drawnNode(render.propsId)),
         ...tornOffPanes(),
-    ];
+    ])];
     if (!outside.every((id) => RedrawNode(id)))
     {
         RedrawPanels();
