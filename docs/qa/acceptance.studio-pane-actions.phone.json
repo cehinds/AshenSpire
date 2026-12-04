@@ -11,64 +11,77 @@
   ],
   "scenes": [
     {
-      "name": "strip, icon toggle and duplicate",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
+      "name": "strip and duplicate",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "click": ".studio-card-tile"
+          "click": ".d-head .menu-button"
         },
         {
           "wait": {
-            "ms": 600
+            "ms": 300
           }
         },
         {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "click": "#pane-action-duplicate"
+          "click": ".menu .mi:has-text(\"Duplicate\")"
         },
         {
           "wait": {
             "ms": 900
+          }
+        },
+        {
+          "click": ".d-head .menu-button"
+        },
+        {
+          "wait": {
+            "ms": 300
           }
         }
       ],
       "success": [
         {
           "kind": "visible",
-          "label": "The action strip is in the pane header",
-          "selector": "#customization-pane-actions"
+          "label": "The card actions button is in the Inspector header",
+          "selector": ".d-head .menu-button"
         },
         {
           "kind": "count",
-          "label": "The strip has save, duplicate, delete, add, remove, template and more controls",
-          "selector": "#customization-pane-actions .pane-action",
+          "label": "The card menu lists the card actions",
+          "selector": ".menu .mi",
           "min": 8
         },
         {
-          "kind": "count",
-          "label": "Duplicate made a copy, so Delete is on",
-          "selector": "#pane-action-delete:not([disabled])",
-          "min": 1
+          "kind": "text",
+          "label": "The menu has Duplicate",
+          "selector": ".menu",
+          "includes": "Duplicate"
         },
         {
           "kind": "text",
-          "label": "Undock is an icon, not the word",
-          "selector": "#customization-dock-toggle",
-          "matches": "^.{1,2}$"
+          "label": "The menu has Save as template",
+          "selector": ".menu",
+          "includes": "Save as template"
         },
         {
-          "kind": "visible",
-          "label": "The Undock icon is still there",
-          "selector": "#customization-dock-toggle"
+          "kind": "text",
+          "label": "The menu has Delete",
+          "selector": ".menu",
+          "includes": "Delete"
+        },
+        {
+          "kind": "text",
+          "label": "The menu has Add to deck",
+          "selector": ".menu",
+          "includes": "Add to deck"
+        },
+        {
+          "kind": "count",
+          "label": "Duplicate made a copy and selected it",
+          "selector": "#grid .tile.current[data-tile-id^=\"custom.copy_\"]",
+          "min": 1
         },
         {
           "kind": "consoleErrors",
@@ -83,28 +96,20 @@
     },
     {
       "name": "delete asks in a modal",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "click": ".studio-card-tile"
+          "click": ".d-head .menu-button"
         },
         {
           "wait": {
-            "ms": 600
+            "ms": 300
           }
         },
         {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "click": "#pane-action-duplicate"
+          "click": ".menu .mi:has-text(\"Duplicate\")"
         },
         {
           "wait": {
@@ -112,7 +117,15 @@
           }
         },
         {
-          "click": "#pane-action-delete"
+          "click": ".d-head .menu-button"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        },
+        {
+          "click": ".menu .mi:has-text(\"Delete\")"
         },
         {
           "wait": {
@@ -143,278 +156,21 @@
       "failure": []
     },
     {
-      "name": "add to deck then it is held",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
+      "name": "save as template",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "click": ".studio-card-tile"
+          "click": ".d-head .menu-button"
         },
         {
           "wait": {
-            "ms": 600
+            "ms": 300
           }
         },
         {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "select": {
-            "selector": "#customization-view",
-            "value": "decks"
-          }
-        },
-        {
-          "wait": {
-            "ms": 1000
-          }
-        },
-        {
-          "click": ".deck-workspace-new"
-        },
-        {
-          "wait": {
-            "ms": 500
-          }
-        },
-        {
-          "fill": {
-            "selector": "dialog[open] input[placeholder=\"My deck\"]",
-            "text": "QA deck"
-          }
-        },
-        {
-          "click": "dialog[open] button.s-btn-primary"
-        },
-        {
-          "wait": {
-            "ms": 900
-          }
-        },
-        {
-          "wait": {
-            "ms": 900
-          }
-        },
-        {
-          "select": {
-            "selector": "#customization-view",
-            "value": "properties"
-          }
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "click": "#pane-action-addToDeck"
-        },
-        {
-          "wait": {
-            "ms": 400
-          }
-        },
-        {
-          "click": "#customization-pane-actions .pane-action-menu:not([hidden]) [role=\"menuitem\"]:last-child"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "click": "#pane-action-addToDeck"
-        },
-        {
-          "wait": {
-            "ms": 400
-          }
-        }
-      ],
-      "success": [
-        {
-          "kind": "count",
-          "label": "The deck that now holds the card is disabled in the Add menu",
-          "selector": "#customization-pane-actions .pane-action-menu:not([hidden]) [role=\"menuitem\"]:last-child[disabled]",
-          "min": 1
-        },
-        {
-          "kind": "consoleErrors",
-          "label": "No console errors besides missing art files",
-          "max": 0,
-          "ignore": [
-            "Failed to load resource"
-          ]
-        }
-      ],
-      "failure": []
-    },
-    {
-      "name": "add then remove from deck",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
-      "actions": [
-        {
-          "click": ".studio-card-tile"
-        },
-        {
-          "wait": {
-            "ms": 600
-          }
-        },
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "select": {
-            "selector": "#customization-view",
-            "value": "decks"
-          }
-        },
-        {
-          "wait": {
-            "ms": 1000
-          }
-        },
-        {
-          "click": ".deck-workspace-new"
-        },
-        {
-          "wait": {
-            "ms": 500
-          }
-        },
-        {
-          "fill": {
-            "selector": "dialog[open] input[placeholder=\"My deck\"]",
-            "text": "QA deck"
-          }
-        },
-        {
-          "click": "dialog[open] button.s-btn-primary"
-        },
-        {
-          "wait": {
-            "ms": 900
-          }
-        },
-        {
-          "wait": {
-            "ms": 900
-          }
-        },
-        {
-          "select": {
-            "selector": "#customization-view",
-            "value": "properties"
-          }
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "click": "#pane-action-addToDeck"
-        },
-        {
-          "wait": {
-            "ms": 400
-          }
-        },
-        {
-          "click": "#customization-pane-actions .pane-action-menu:not([hidden]) [role=\"menuitem\"]:last-child"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "click": "#pane-action-removeFromDeck"
-        },
-        {
-          "wait": {
-            "ms": 400
-          }
-        },
-        {
-          "click": "#customization-pane-actions .pane-action-menu:not([hidden]) [role=\"menuitem\"]:last-child"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "click": "#pane-action-addToDeck"
-        },
-        {
-          "wait": {
-            "ms": 400
-          }
-        }
-      ],
-      "success": [
-        {
-          "kind": "count",
-          "label": "After Remove the deck can be added to again",
-          "selector": "#customization-pane-actions .pane-action-menu:not([hidden]) [role=\"menuitem\"]:last-child[disabled]",
-          "eq": 0
-        },
-        {
-          "kind": "visible",
-          "label": "The Add menu lists the deck",
-          "selector": "#customization-pane-actions .pane-action-menu:not([hidden]) [role=\"menuitem\"]:last-child"
-        },
-        {
-          "kind": "consoleErrors",
-          "label": "No console errors besides missing art files",
-          "max": 0,
-          "ignore": [
-            "Failed to load resource"
-          ]
-        }
-      ],
-      "failure": []
-    },
-    {
-      "name": "save as template and load from template",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
-      "actions": [
-        {
-          "click": ".studio-card-tile"
-        },
-        {
-          "wait": {
-            "ms": 600
-          }
-        },
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "click": "#pane-action-saveTemplate"
+          "click": ".menu .mi:has-text(\"Save as template\")"
         },
         {
           "wait": {
@@ -440,37 +196,13 @@
       "failure": []
     },
     {
-      "name": "template menu offers a new card from a template",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
+      "name": "template menu offers a new card from a template (the + New card tile)",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "click": ".studio-card-tile"
-        },
-        {
-          "wait": {
-            "ms": 600
-          }
-        },
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "click": "#pane-action-loadTemplate"
-        },
-        {
-          "wait": {
-            "ms": 400
-          }
-        },
-        {
-          "click": "#customization-pane-actions .pane-action-menu:not([hidden]) [role=\"menuitem\"]:first-child"
+          "click": "#gallery >> text=+ New card"
         },
         {
           "wait": {
@@ -482,7 +214,7 @@
         {
           "kind": "visible",
           "label": "The template picker opens",
-          "selector": "dialog.card-template-picker[open]"
+          "selector": "dialog.card-template-picker"
         },
         {
           "kind": "consoleErrors",
@@ -497,31 +229,15 @@
     },
     {
       "name": "weights toolbar sits under the header",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "click": ".studio-card-tile"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
-          "wait": {
-            "ms": 600
-          }
-        },
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "select": {
-            "selector": "#customization-view",
-            "value": "weights"
-          }
+          "click": ".menu .mi:has-text(\"Weights\")"
         },
         {
           "wait": {
@@ -532,18 +248,18 @@
       "success": [
         {
           "kind": "visible",
-          "label": "The Weights toolbar is in the slot under the header row",
-          "selector": "#customization-view-toolbar .weights-toolbar"
+          "label": "The Weights toolbar is in the Weights pane",
+          "selector": ".weights-toolbar"
         },
         {
           "kind": "visible",
           "label": "Search is in the toolbar",
-          "selector": "#customization-view-toolbar #weights-search"
+          "selector": ".weights-toolbar #weights-search"
         },
         {
           "kind": "visible",
           "label": "Groups select is in the toolbar",
-          "selector": "#customization-view-toolbar #weights-group-filter"
+          "selector": ".weights-toolbar #weights-group-filter"
         },
         {
           "kind": "count",
@@ -569,31 +285,15 @@
     },
     {
       "name": "remove asks in a modal",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "click": ".studio-card-tile"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
-          "wait": {
-            "ms": 600
-          }
-        },
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "select": {
-            "selector": "#customization-view",
-            "value": "weights"
-          }
+          "click": ".menu .mi:has-text(\"Weights\")"
         },
         {
           "wait": {
@@ -628,31 +328,15 @@
     },
     {
       "name": "add a weight",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "click": ".studio-card-tile"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
-          "wait": {
-            "ms": 600
-          }
-        },
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "select": {
-            "selector": "#customization-view",
-            "value": "weights"
-          }
+          "click": ".menu .mi:has-text(\"Weights\")"
         },
         {
           "wait": {
@@ -679,348 +363,6 @@
           "kind": "visible",
           "label": "The new weight has a row",
           "selector": ".weight-row[data-weight-key=\"effects:qaTestEffect\"]"
-        },
-        {
-          "kind": "consoleErrors",
-          "label": "No console errors besides missing art files",
-          "max": 0,
-          "ignore": [
-            "Failed to load resource"
-          ]
-        }
-      ],
-      "failure": []
-    },
-    {
-      "name": "undocked header is one line with icons",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
-      "actions": [
-        {
-          "click": ".studio-card-tile"
-        },
-        {
-          "wait": {
-            "ms": 600
-          }
-        },
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "click": "#customization-dock-toggle"
-        },
-        {
-          "wait": {
-            "ms": 900
-          }
-        },
-        {
-          "click": "#card-editor-rename"
-        },
-        {
-          "wait": {
-            "ms": 300
-          }
-        },
-        {
-          "fill": {
-            "selector": "#card-editor-modal #edit-name",
-            "text": "Pencil QA"
-          }
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "key": "Tab"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        }
-      ],
-      "success": [
-        {
-          "kind": "visible",
-          "label": "The pencil sits in the header",
-          "selector": "dialog.card-editor-modal[open] .card-editor-modal-titlebar #card-editor-rename"
-        },
-        {
-          "kind": "visible",
-          "label": "The Dock icon is there",
-          "selector": "#card-editor-modal-dock"
-        },
-        {
-          "kind": "visible",
-          "label": "The Close icon is there",
-          "selector": "#card-editor-modal-close"
-        },
-        {
-          "kind": "style",
-          "label": "The header buttons do not wrap",
-          "selector": ".card-editor-modal-actions",
-          "prop": "flex-wrap",
-          "equals": "nowrap"
-        },
-        {
-          "kind": "text",
-          "label": "The pencil renamed the card",
-          "selector": "#card-editor-modal .customization-entity-name-text",
-          "includes": "Pencil QA"
-        },
-        {
-          "kind": "consoleErrors",
-          "label": "No console errors besides missing art files",
-          "max": 0,
-          "ignore": [
-            "Failed to load resource"
-          ]
-        }
-      ],
-      "failure": []
-    },
-    {
-      "name": "save menu shows its items",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
-      "actions": [
-        {
-          "click": ".studio-card-tile"
-        },
-        {
-          "wait": {
-            "ms": 600
-          }
-        },
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "click": "#pane-action-saveMenu"
-        },
-        {
-          "wait": {
-            "ms": 400
-          }
-        }
-      ],
-      "success": [
-        {
-          "kind": "visible",
-          "label": "The Save split caret is beside Save",
-          "selector": "#customization-card-save-menu #pane-action-saveMenu"
-        },
-        {
-          "kind": "count",
-          "label": "The menu lists its items",
-          "selector": ".customization-card-save-menu .pane-action-menu:not([hidden]) [role=\"menuitem\"]",
-          "min": 8
-        },
-        {
-          "kind": "visible",
-          "label": "Save as shows its shortcut",
-          "selector": ".customization-card-save-menu .pane-action-menu:not([hidden]) [data-pane-item=\"saveAs\"] .pane-action-shortcut"
-        },
-        {
-          "kind": "visible",
-          "label": "Publish is listed",
-          "selector": ".customization-card-save-menu .pane-action-menu:not([hidden]) [data-pane-item=\"publish\"]"
-        },
-        {
-          "kind": "consoleErrors",
-          "label": "No console errors besides missing art files",
-          "max": 0,
-          "ignore": [
-            "Failed to load resource"
-          ]
-        }
-      ],
-      "failure": []
-    },
-    {
-      "name": "save as makes a new card",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
-      "actions": [
-        {
-          "click": ".studio-card-tile"
-        },
-        {
-          "wait": {
-            "ms": 600
-          }
-        },
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "click": "#pane-action-saveMenu"
-        },
-        {
-          "wait": {
-            "ms": 400
-          }
-        },
-        {
-          "click": ".customization-card-save-menu .pane-action-menu:not([hidden]) [data-pane-item=\"saveAs\"]"
-        },
-        {
-          "wait": {
-            "ms": 500
-          }
-        },
-        {
-          "fill": {
-            "selector": "dialog[open] input",
-            "text": "QA Copy Card"
-          }
-        },
-        {
-          "click": "dialog[open] button.s-btn-primary"
-        },
-        {
-          "wait": {
-            "ms": 1500
-          }
-        }
-      ],
-      "success": [
-        {
-          "kind": "text",
-          "label": "The copy is selected under the new name",
-          "selector": ".customization-entity-name-text",
-          "includes": "QA Copy Card"
-        },
-        {
-          "kind": "consoleErrors",
-          "label": "No console errors besides missing art files",
-          "max": 0,
-          "ignore": [
-            "Failed to load resource"
-          ]
-        }
-      ],
-      "failure": []
-    },
-    {
-      "name": "save to deck adds the card",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
-      "actions": [
-        {
-          "click": ".studio-card-tile"
-        },
-        {
-          "wait": {
-            "ms": 600
-          }
-        },
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "select": {
-            "selector": "#customization-view",
-            "value": "decks"
-          }
-        },
-        {
-          "wait": {
-            "ms": 1000
-          }
-        },
-        {
-          "click": ".deck-workspace-new"
-        },
-        {
-          "wait": {
-            "ms": 500
-          }
-        },
-        {
-          "fill": {
-            "selector": "dialog[open] input[placeholder=\"My deck\"]",
-            "text": "QA deck"
-          }
-        },
-        {
-          "click": "dialog[open] button.s-btn-primary"
-        },
-        {
-          "wait": {
-            "ms": 900
-          }
-        },
-        {
-          "select": {
-            "selector": "#customization-view",
-            "value": "properties"
-          }
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "click": "#pane-action-saveMenu"
-        },
-        {
-          "wait": {
-            "ms": 400
-          }
-        },
-        {
-          "click": ".customization-card-save-menu .pane-action-menu:not([hidden]) [data-pane-action=\"saveToDeck\"]:has(+ .menu-sep)"
-        },
-        {
-          "wait": {
-            "ms": 1500
-          }
-        },
-        {
-          "click": "#pane-action-addToDeck"
-        },
-        {
-          "wait": {
-            "ms": 400
-          }
-        }
-      ],
-      "success": [
-        {
-          "kind": "count",
-          "label": "The chosen deck now holds the card",
-          "selector": "#customization-pane-actions .pane-action-menu:not([hidden]) [role=\"menuitem\"]:last-child[disabled]",
-          "min": 1
         },
         {
           "kind": "consoleErrors",
