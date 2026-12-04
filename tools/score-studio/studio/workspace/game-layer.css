@@ -55,11 +55,18 @@
 @import url("../../../../tools/score-studio/projects/projects.css") layer(game);
 
 /* Inside the frame, roll every game and old Studio rule back to the browser's defaults, so the
-   mockup rules land on exactly what the mockup page has. Hosted Studio content and faces keep theirs. */
+   mockup rules land on exactly what the mockup page has. Hosted Studio content and faces keep theirs.
+   SVG shapes are skipped: reverting them resets their d attribute, so icons drew nothing. */
 @layer frameGuard
 {
     #frame,
-    #frame :where(*):not(:where([data-studio-hosted], [data-studio-hosted] *, .face, .face *))
+    #frame :where(*):not(:where(
+        [data-studio-hosted],
+        [data-studio-hosted] *,
+        .face,
+        .face *,
+        svg path
+    ))
     {
         all: revert;
     }
