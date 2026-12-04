@@ -5,6 +5,7 @@ import { StudioText } from '../../../studioText.js';
 import { RevealDeployPane } from '../../deployPaneRegistry.js';
 import { KitFrame } from '../kit/kitHost.js';
 import { CloseMenu } from '../kit/menu.js';
+import { InstallMenubar } from '../menus/menubar.js';
 import {
     BranchMenuItems,
     InstallBranchControl,
@@ -56,13 +57,14 @@ export function FoldMenuItems()
     ];
 }
 
-/** Wires every control of row A and starts its fit. Returns once the branch list is read. */
+/** Wires the menu bar and every control of row A and starts its fit; resolves when read. */
 export function InstallTopbar()
 {
     InstallRunControl();
     InstallPublishControl();
     InstallDeployPill();
     BindStateMenu(KitFrame().querySelector(`#${ids.fold}`), FoldMenuItems, true);
+    InstallMenubar();
     InstallTopbarFit(CloseMenu);
     return InstallBranchControl();
 }
