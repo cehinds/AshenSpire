@@ -19,6 +19,7 @@ const DRAFT_KEY = 'ashenspire:scoreStudioDraft:v1';
 const TIMEOUT_MS = 60000;
 const ACTION_TIMEOUT_MS = 10000;
 const SETTLE_MS = 250;
+const VIEW_PICKER_SELECTOR = '#customization-view';
 
 function pause(ms = SETTLE_MS)
 {
@@ -61,6 +62,18 @@ async function createBlankCard(page, metrics)
         .click();
     metrics.Click('Blank template');
     await pause();
+}
+
+// The Inspector's view picker (a select on the selection line) replaced the view tabs.
+async function selectView(
+    page,
+    metrics,
+    viewId,
+    label,
+)
+{
+    await page.locator(VIEW_PICKER_SELECTOR).selectOption(viewId);
+    metrics.Click(label);
 }
 
 function buildWorkflows(
@@ -267,10 +280,10 @@ function buildWorkflows(
                     tileSelector,
                     'Select card with upgrade targets',
                 );
-                await clickTracked(
+                await selectView(
                     page,
                     metrics,
-                    '.customization-view-tab[data-view-tab="properties"]',
+                    'properties',
                     'Dock Properties tab',
                 );
                 await clickTracked(
@@ -305,10 +318,10 @@ function buildWorkflows(
                     server.recordedWrites.some((write) => write.endpoint === '/__studio/scoring'),
                     'weights saved to /__studio/scoring',
                 );
-                await clickTracked(
+                await selectView(
                     page,
                     metrics,
-                    '.customization-view-tab[data-view-tab="properties"]',
+                    'properties',
                     'Dock Properties tab',
                 );
                 metrics.SwitchView('Dock: Properties');
@@ -510,10 +523,10 @@ function buildWorkflows(
                     '#menu-window-cards',
                     'Window > Cards',
                 );
-                await clickTracked(
+                await selectView(
                     page,
                     metrics,
-                    '.customization-view-tab[data-view-tab="properties"]',
+                    'properties',
                     'Dock Properties tab',
                 );
                 metrics.Note('Live local game verified in both Play pane and full Play tab');
@@ -535,10 +548,10 @@ function buildWorkflows(
                     'core card Delete action is disabled in context menu',
                 );
                 await page.keyboard.press('Escape');
-                await clickTracked(
+                await selectView(
                     page,
                     metrics,
-                    '.customization-view-tab[data-view-tab="weights"]',
+                    'weights',
                     'Switch dock to Weights view',
                 );
                 assert.equal(
@@ -546,10 +559,10 @@ function buildWorkflows(
                     'global',
                     'Weights tab switched dock to Weights view',
                 );
-                await clickTracked(
+                await selectView(
                     page,
                     metrics,
-                    '.customization-view-tab[data-view-tab="properties"]',
+                    'properties',
                     'Back to Properties',
                 );
                 metrics.Note('Core delete protected; right-click Tune weights works in 2 clicks');
