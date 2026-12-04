@@ -132,3 +132,9 @@ test('context menus in the dock are the mockup menu: 28px rows, raised hover, sm
   assert.match(row, /font-size:\s*12\.5px/);
   assert.match(css, /\.studio-context-heading \{[^}]*font-size:\s*10\.5px/);
 });
+
+test('a floating window with one pane shows no doc tab under its title', () =>
+{
+  const css = readFileSync(THEME, 'utf8');
+  assert.match(css, /\.float-win \.doc-tabs:has\(> \.doc-tab:only-child\)\s*\{\s*display:\s*none/);
+});
