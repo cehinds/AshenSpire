@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { installDom, rewardDom } from './helpers/dom.mjs';
 import { ComponentsCss, ApplyLayers, ResolveComponent } from '../tools/score-studio/studio/workspace/kit/components.js';
 import { BindFold, FoldMenuHeads } from '../tools/score-studio/studio/workspace/kit/fold.js';
+import { FormModal, Modal } from '../tools/score-studio/studio/workspace/kit/modal.js';
 import { ConfigureKit, FoldedKeys } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
 import { ClearToasts, Toast as StudioToast } from '../tools/score-studio/studio/toast.js';
 import { WorkspaceToast } from '../tools/score-studio/studio/workspace/kit/toast.js';
@@ -46,8 +47,25 @@ function installKitDom()
         return node === this || this.children.some(child => child.contains(node));
     };
     dom.document.getElementById = id => dom.document.body.querySelector(`#${id}`);
-    dom.document.addEventListener = () => undefined;
-    dom.document.removeEventListener = () => undefined;
+    const documentListeners = new Set();
+    dom.document.addEventListener = (type, listener) => documentListeners.add({ type, listener });
+    dom.document.removeEventListener = (type, listener) =>
+    {
+        for (const entry of documentListeners)
+        {
+            if (entry.type === type && entry.listener === listener)
+            {
+                documentListeners.delete(entry);
+            }
+        }
+    };
+    dom.pressKey = key =>
+    {
+        for (const entry of [...documentListeners].filter(({ type }) => type === 'keydown'))
+        {
+            entry.listener({ key, preventDefault() {}, stopPropagation() {} });
+        }
+    };
     dom.document.head = dom.document.body;
     const restore = installDom(dom);
     return { dom, restore };
@@ -352,6 +370,75 @@ test('the Studio toast draws in the workspace stack while the workspace frame is
         StudioToast('again');
         ClearToasts();
         assert.equal(frame.querySelector('.toast-stack').children.length, 0);
+    }
+    finally
+    {
+        restore();
+    }
+});
+
+function dialogFrame()
+{
+    const frame = document.createElement('div');
+    frame.id = 'frame';
+    document.body.append(frame);
+    return frame;
+}
+
+test('Modal resolves the typed text, the checked choices, or the cancel value', async () =>
+{
+    const { dom, restore } = installKitDom();
+    try
+    {
+        const frame = dialogFrame();
+        const named = Modal({ title: 'Name', input: 'abc', confirm: 'Go' });
+        const field = frame.querySelector('.modal input');
+        assert.equal(frame.querySelector('.modal h3').textContent, 'Name');
+        assert.equal(frame.querySelector('.primary').textContent, 'Go');
+        field.value = '  xyz ';
+        click(frame.querySelector('.primary'), dom);
+        assert.equal(await named, 'xyz');
+        assert.equal(frame.querySelector('.modal-backdrop'), null);
+
+        const picked = Modal({ title: 'Pick', choices: ['a', 'b'] });
+        frame.querySelectorAll('.modal .mi input')[1].checked = false;
+        click(frame.querySelector('.primary'), dom);
+        assert.deepEqual(await picked, ['a']);
+
+        const cancelled = Modal({ title: 'Sure?', danger: true });
+        assert.ok(frame.querySelector('.primary').classList.contains('danger'));
+        click(frame.querySelector('.modal-buttons button'), dom);
+        assert.equal(await cancelled, null);
+
+        const escaped = Modal({ title: 'Esc', cancelValue: 'never' });
+        dom.pressKey('Escape');
+        assert.equal(await escaped, null);
+        assert.equal(frame.querySelector('.modal-backdrop'), null);
+    }
+    finally
+    {
+        restore();
+    }
+});
+
+test('FormModal resolves each row by its key and skips section heads', async () =>
+{
+    const { dom, restore } = installKitDom();
+    try
+    {
+        const frame = dialogFrame();
+        const form = FormModal({
+            title: 'Form',
+            rows: [
+                { type: 'head', label: 'Section' },
+                { key: 'name', label: 'Name', type: 'text', value: 'x' },
+                { key: 'on', label: 'On', type: 'check', value: true },
+            ],
+        });
+        assert.equal(frame.querySelector('.section-label').textContent, 'Section');
+        assert.ok(frame.querySelector('.modal').classList.contains('form-modal'));
+        click(frame.querySelector('.primary'), dom);
+        assert.deepEqual(await form, { name: 'x', on: true });
     }
     finally
     {

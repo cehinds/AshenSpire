@@ -11,6 +11,10 @@
     "use": "Use {value}",
     "empty": "Nothing matches."
   },
+  "modal": {
+    "ok": "OK",
+    "cancel": "Cancel"
+  },
   "toast": {
     "dismiss": "Dismiss"
   },
