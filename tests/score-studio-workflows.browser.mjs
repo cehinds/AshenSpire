@@ -19,6 +19,8 @@ const DRAFT_KEY = 'ashenspire:scoreStudioDraft:v1';
 const TIMEOUT_MS = 60000;
 const ACTION_TIMEOUT_MS = 10000;
 const SETTLE_MS = 250;
+const RIGHT_CLICK_HOLD_MS = 80;
+const CORE_TILE_SELECTOR = '.studio-card-tile[data-card-id^="core."]';
 const VIEW_PICKER_SELECTOR = '#customization-view';
 
 function pause(ms = SETTLE_MS)
@@ -536,16 +538,30 @@ function buildWorkflows(
             name: '12. Heuristic: Right-click menu Core card protection & Tune weights',
             run: async (page, metrics) =>
             {
-                const coreTile = page.locator('.studio-card-tile[data-card-id^="core."]').first();
-                await coreTile.click({ button: 'right' });
+                // Earlier steps leave the Deck lists view open, which adds deck-membership chips.
+                await selectView(
+                    page,
+                    metrics,
+                    'properties',
+                    'Back to Properties',
+                );
+                const coreTile = page.locator(CORE_TILE_SELECTOR).first();
+                // A held press, as a person's right-click is, so the tile menu sees its press.
+                await coreTile.click({
+                    button: 'right',
+                    delay: RIGHT_CLICK_HOLD_MS,
+                });
                 metrics.RightClick('Core card tile');
                 const menu = page.locator('.studio-context-menu');
                 await menu.waitFor({ state: 'visible' });
                 const deleteItem = menu.locator('[data-item-id="delete"]');
+                const coreCardCount = await page.locator(CORE_TILE_SELECTOR).count();
+                await deleteItem.click();
+                await pause();
                 assert.equal(
-                    await deleteItem.isDisabled(),
-                    true,
-                    'core card Delete action is disabled in context menu',
+                    await page.locator(CORE_TILE_SELECTOR).count(),
+                    coreCardCount,
+                    'core card Delete from the tile menu leaves the core card in place',
                 );
                 await page.keyboard.press('Escape');
                 await selectView(
