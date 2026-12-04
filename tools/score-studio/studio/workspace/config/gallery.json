@@ -1,0 +1,134 @@
+{
+  "$note": "The workspace gallery's tiles (studio/workspace/gallery/*.js): the mockup's tile markup, which Studio data feeds each section, what its New tile and tile menu do. Words are in studioText/workspaceGallery.json.",
+  "kinds": {
+    "$note": "Kind id of each gallery section; a section's pane id is the section prefix plus the id.",
+    "loadout": "loadout",
+    "deck": "deck",
+    "card": "card",
+    "item": "item"
+  },
+  "classlessId": "colorless",
+  "$note_classlessId": "The class id of a record with no class.",
+  "kindOrder": [
+    "loadout",
+    "deck",
+    "card",
+    "item"
+  ],
+  "$note_kindOrder": "The order of the sections and of the New menu when none is saved.",
+  "orderKeys": {
+    "$note": "The key each kind's custom order is kept under in Studio's gallery order.",
+    "card": "cards",
+    "item": "items"
+  },
+  "tags": {
+    "div": "div",
+    "span": "span",
+    "input": "input",
+    "button": "button"
+  },
+  "classes": {
+    "$note": "The mockup's tile classes. cardShape and faceArt are the one visual change: card tiles hold a real card face (css/cardShape.css).",
+    "tile": "tile",
+    "selected": "selected",
+    "current": "current",
+    "justAdded": "just-added",
+    "faceArt": "art face",
+    "cardShape": "card-shape",
+    "cardTiles": "card-tiles",
+    "preview": "preview",
+    "badge": "badge kind",
+    "check": "check",
+    "more": "more",
+    "name": "name",
+    "meta": "meta",
+    "cell": "cell",
+    "cellClass": "c-class",
+    "cellDetail": "c-detail",
+    "cellCp": "c-cp",
+    "newTile": "tile new-tile",
+    "newStack": "new-stack",
+    "newButton": "ctl new-btn",
+    "tableHead": "table-head",
+    "modePrefix": "as-"
+  },
+  "attributes": {
+    "key": "key",
+    "$note_key": "The data attribute that holds an entry's id on its tile.",
+    "ariaLabel": "aria-label",
+    "checkboxType": "checkbox",
+    "buttonType": "button"
+  },
+  "selectors": {
+    "sectionNode": ".c-section[data-node]",
+    "sectionPane": ".c-panel[data-pane]",
+    "tiles": ":scope > .tiles",
+    "head": ":scope > .c-head",
+    "headCount": ".n",
+    "tileControls": "button, input, select, label",
+    "tileByKey": ".tile[data-key=\"{key}\"]",
+    "newCardButton": "#btn-new-card",
+    "workspaceTile": "#frame .tile[data-tile-kind]",
+    "currentTiles": "#frame .tile[data-tile-kind=\"{kind}\"]"
+  },
+  "modes": {
+    "$note": "How a section shows its tiles; Row B chooses one per section. The table adds a header row.",
+    "default": "grid",
+    "table": "table"
+  },
+  "tableColumns": [
+    "type",
+    "name",
+    "class",
+    "detail",
+    "cp"
+  ],
+  "$note_tableColumns": "The table header's cells, as keys of workspaceGallery.tableHead.",
+  "limits": {
+    "previewLines": 4,
+    "flashMs": 1600,
+    "faceMargin": "300px"
+  },
+  "cpSeparator": " · CP",
+  "$note_cpSeparator": "A meta text splits here to give the table's Detail cell.",
+  "newTiles": {
+    "$note": "What the + New tile of each kind does: an action id from the new action table, or null when Studio cannot make one yet (the button is shown disabled).",
+    "loadout": "newLoadout",
+    "deck": "newDeck",
+    "card": "newCard",
+    "item": null
+  },
+  "tileMenu": {
+    "$note": "The icon glyph of each Studio tile action in the menu; an action with none shows a plus.",
+    "icons": {
+      "edit": "✎",
+      "duplicate": "⧉",
+      "addToDeck": "+",
+      "addToLoadout": "+",
+      "toggleLocalDeploy": "⇪",
+      "copyJson": "{}",
+      "exportJson": "⤓",
+      "delete": "🗑"
+    },
+    "defaultIcon": "+",
+    "unwired": [
+      "toggleLocalDeploy"
+    ],
+    "$note_unwired": "Studio tile actions the workspace shows disabled: Studio has no handler for them yet.",
+    "anchorId": "tile-menu"
+  },
+  "events": {
+    "contextMenu": "contextmenu"
+  },
+  "revisionSeparator": "|",
+  "faceKinds": [
+    "card",
+    "item"
+  ],
+  "$note_faceKinds": "The kinds whose tiles hold a real face and take the card shape.",
+  "galleryKinds": {
+    "$note": "Studio names its two card and equipment galleries cards and items; a tile kind is the singular.",
+    "cards": "card",
+    "items": "item"
+  }
+}

@@ -11,6 +11,8 @@ import { Capitalise, Clone, studioRegistries } from './studioCore.js';
 import { SetItemsLoading } from './loadingUi.js';
 import { BeginGalleryRender, FinishGalleryRender, SelectStudioItem } from './cardGallery.js';
 import { StudioText } from '../studioText.js';
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
+import { RequestGalleryRedraw } from './workspace/gallery/galleryRedraw.js';
 import { SyncTileChecks } from './kit/tileActions.js';
 import { GalleryClassName } from './galleryClasses.js';
 import {
@@ -390,6 +392,11 @@ function showItemsCount(shown)
 
 export function RenderItemsGrid()
 {
+    if (IsWorkspaceOn())
+    {
+        RequestGalleryRedraw();
+        return;
+    }
     const grid = document.getElementById(ITEMS_GRID_ID);
     if (!grid)
     {

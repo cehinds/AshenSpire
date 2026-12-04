@@ -45,6 +45,8 @@ import {
     UpdateItemFilterCount,
 } from './filterPanel.js';
 import { StudioText } from '../studioText.js';
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
+import { RequestGalleryRedraw } from './workspace/gallery/galleryRedraw.js';
 import { DomEvent, KeyName } from './kit/dom.js';
 import { DomIds } from './kit/studioConfig.js';
 import { DecorateTile, SyncTileChecks } from './kit/tileActions.js';
@@ -121,6 +123,11 @@ function finishCardsGridLoading(grid)
 
 export function RenderCardsGrid()
 {
+    if (IsWorkspaceOn())
+    {
+        RequestGalleryRedraw();
+        return;
+    }
     const grid = document.getElementById(CARDS_GRID_ID);
     grid.classList.toggle(SINGLE_VIEW_CLASS, state.viewMode === SINGLE_VIEW_MODE);
     const filtered = SortRows(

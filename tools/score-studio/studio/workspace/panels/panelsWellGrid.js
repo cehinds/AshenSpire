@@ -3,6 +3,8 @@
 import render from '../config/panelsRender.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { BindFold } from '../kit/fold.js';
+import { FillSectionHost } from '../gallery/galleryGrid.js';
+import { InstallGallery } from '../gallery/galleryInstall.js';
 import { El } from '../kit/el.js';
 import { ActiveTabOf, TitleOf } from './panelsContext.js';
 import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
@@ -32,6 +34,7 @@ function sectionNode(panels, id)
     const tiles = El(tags.div, `${classes.tiles} ${classes.tilesMode}`);
     node.append(head, tiles);
     BindFold(head, [tiles], `${foldKeys.gridPrefix}${title}`);
+    FillSectionHost(node, KindOfSection(id));
     RunPanelsHook(PanelsHooks.nodeDrawn, node, id, head);
     return node;
 }
@@ -64,6 +67,7 @@ function centerItem(panels, id)
 /** Fills the gallery grid with one node per item of the center dock. */
 export function FillGalleryGrid(grid)
 {
+    InstallGallery();
     const panels = GetPanels();
     grid.replaceChildren();
     panels.zones.center.forEach((id) =>

@@ -34,6 +34,7 @@ import workspacePanelsText from './studioText/workspacePanels.json' with { type:
 import workspaceDeployText from './studioText/workspaceDeploy.json' with { type: 'json' };
 import workspaceRowBText from './studioText/workspaceRowB.json' with { type: 'json' };
 import workspaceStatusText from './studioText/workspaceStatus.json' with { type: 'json' };
+import workspaceGalleryText from './studioText/workspaceGallery.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
@@ -69,6 +70,7 @@ const STUDIO_TEXT = Object.freeze(
         workspaceDeploy: workspaceDeployText,
         workspaceRowB: workspaceRowBText,
         workspaceStatus: workspaceStatusText,
+        workspaceGallery: workspaceGalleryText,
     },
 );
 
