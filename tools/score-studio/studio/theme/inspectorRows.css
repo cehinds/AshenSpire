@@ -1,0 +1,201 @@
+/* Dense one-line rows: label on the left, value on the right.
+   A value reads as plain text until it is hovered or focused, then it shows its control. */
+
+body.studio-body .inspector-section
+{
+    container-type: inline-size;
+}
+body.studio-body .inspector-rows
+{
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 4px 12px;
+    align-items: center;
+}
+@container (max-width: 300px)
+{
+    body.studio-body .inspector-rows
+    {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+}
+body.studio-body .inspector-rows > label
+{
+    display: contents;
+    font-size: 12px;
+    color: var(--muted);
+}
+body.studio-body .inspector-rows > label.form-wide
+{
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+}
+body.studio-body .inspector-rows > label.form-wide > :is(input, select)
+{
+    grid-column: 2 / -1;
+}
+body.studio-body .inspector-rows > label.form-wide > .name-hint
+{
+    grid-column: 1 / -1;
+    justify-self: end;
+    font-size: 11px;
+}
+body.studio-body .inspector-rows > .studio-field
+{
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+}
+body.studio-body .inspector-rows .cost-label,
+body.studio-body .inspector-rows > label > span:first-child
+{
+    gap: 4px;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+/* Values: text until hovered. */
+body.studio-body .inspector-rows :is(input:not([type="checkbox"]), select)
+{
+    width: 100%;
+    height: 26px;
+    padding: 0 6px;
+    font-size: 12.5px;
+    color: var(--fg);
+    text-align: right;
+    text-align-last: right;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    appearance: none;
+    cursor: pointer;
+}
+body.studio-body .inspector-rows input:not([type="checkbox"])
+{
+    cursor: text;
+}
+body.studio-body .inspector-rows input[type="number"]
+{
+    appearance: textfield;
+}
+body.studio-body .inspector-rows select
+{
+    padding-right: 18px;
+}
+body.studio-body .inspector-rows :is(input:not([type="checkbox"]), select):hover
+{
+    background-color: var(--raised);
+    border-color: var(--line);
+}
+body.studio-body .inspector-rows :is(input:not([type="checkbox"]), select):focus-visible
+{
+    background-color: var(--raised);
+    border-color: var(--accent);
+    outline: none;
+}
+body.studio-body .inspector-rows select:is(:hover, :focus-visible)
+{
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%238a92a6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 6px center;
+}
+body.studio-body .inspector-rows select option
+{
+    color: var(--fg);
+    background: var(--panel);
+}
+body.studio-body .inspector-rows .feature-score
+{
+    padding: 0 5px;
+    font-size: 10px;
+    border: 0;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+}
+body.studio-body .inspector-rows .school-checks
+{
+    grid-column: 2 / -1;
+    justify-content: flex-end;
+    gap: 10px;
+    min-height: 26px;
+}
+body.studio-body .inspector-rows .studio-check
+{
+    gap: 4px;
+    font-size: 12.5px;
+}
+
+/* Wide rows keep their stacked label for text areas. */
+body.studio-body .inspector-rows .form-wide
+{
+    gap: 4px;
+    font-size: 12px;
+}
+body.studio-body .inspector-rows .form-wide textarea
+{
+    background: transparent;
+    border-color: var(--line);
+}
+body.studio-body .inspector-rows .form-wide textarea:hover
+{
+    background: var(--raised);
+}
+body.studio-body .inspector-rows .form-wide textarea:focus-visible
+{
+    border-color: var(--accent);
+    outline: none;
+}
+
+/* The name beside the card: label, then the name with its auto switch on the same line. */
+body.studio-body .customization-quick-fields.inspector-rows
+{
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+}
+body.studio-body .customization-quick-fields.inspector-rows > .form-wide
+{
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+    padding-right: 24px;
+}
+body.studio-body .customization-quick-fields.inspector-rows > .form-wide > label[for="edit-name"]
+{
+    grid-row: auto;
+    grid-column: 1;
+    font-size: 12px;
+    color: var(--muted);
+}
+body.studio-body .customization-quick-fields.inspector-rows .name-input-row
+{
+    display: flex;
+    grid-column: 2;
+    grid-row: auto;
+    gap: 6px;
+}
+body.studio-body .customization-quick-fields.inspector-rows .name-input-row > input
+{
+    grid-column: auto;
+    grid-row: auto;
+    flex: 1 1 auto;
+}
+body.studio-body .customization-quick-fields.inspector-rows .name-input-row .studio-switch
+{
+    grid-column: auto;
+    grid-row: auto;
+    flex-direction: row;
+    gap: 4px;
+    align-self: center;
+    font-size: 11px;
+    color: var(--muted);
+}
+body.studio-body .customization-quick-fields.inspector-rows .name-input-row .studio-switch input
+{
+    margin: 0;
+}

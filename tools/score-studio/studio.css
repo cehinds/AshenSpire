@@ -472,13 +472,6 @@ body.studio-body .inspector-card-preview {
 body.studio-body .inspector-score-summary { display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
 body.studio-body .inspector-score-big { font-size: 22px; font-weight: 800; color: var(--st-accent); }
 
-body.studio-body .inspector-section {
-  background: #141822;
-  border: 1px solid var(--st-border);
-  border-radius: 8px;
-  padding: 10px;
-}
-body.studio-body .inspector-section h3 { margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--st-muted); }
 /* Collapsible sections: the summary is the header row; a chevron on the right shows open or closed. */
 body.studio-body details[data-section] > summary {
   list-style: none;
@@ -515,13 +508,6 @@ body.studio-body .section-head {
 body.studio-body .section-head h3 { margin: 0; }
 body.studio-body .section-grip { cursor: grab; color: var(--st-muted); padding: 0 6px 0 0; user-select: none; flex: none; }
 body.studio-body .section-grip:hover, body.studio-body .section-grip:focus-visible { color: var(--st-text, inherit); }
-body.studio-body .inspector-section.is-dragging-section { opacity: 0.5; }
-body.studio-body .inspector-section.drop-before { box-shadow: 0 -2px 0 0 var(--st-accent, #5b9dff); }
-body.studio-body .inspector-section.drop-after { box-shadow: 0 2px 0 0 var(--st-accent, #5b9dff); }
-body.studio-body .inspector-section .section-head h3 {
-  white-space: nowrap;
-  flex-shrink: 0;
-}
 body.studio-body .section-head > div,
 body.studio-body .section-head > .studio-toggle {
   display: flex;
