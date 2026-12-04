@@ -37,9 +37,9 @@ const SectionFillers = Object.freeze({
     [ids.tags]: FillTagsSection,
     [ids.text]: FillTextSection,
 });
-const state = {
-    shownCardId: undefined,
-    shownItemKey: undefined,
+const shownKeys = {
+    [GalleryKind.Cards]: undefined,
+    [GalleryKind.Items]: undefined,
 };
 
 function showsItem()
@@ -138,28 +138,34 @@ function onNodeDrawn(node, id, head)
     }
 }
 
-// Another view redraws only when the card shown changes, so editing inside it is not interrupted.
-function onCardEdited()
+// A sync renders the card and the item inspector one after the other: it only redraws the kind
+// already shown, so the last renderer cannot take the selection from the other kind.
+function follow(kind, shownKey, options)
 {
-    const kindChanged = ShowInspectedKind(GalleryKind.Cards);
-    const shownId = InspectedCard()?.id;
-    if (kindChanged || IsPropertiesView() || shownId !== state.shownCardId)
+    if (options?.sync && InspectedKind() !== kind)
+    {
+        return;
+    }
+    const kindChanged = ShowInspectedKind(kind);
+    const keyChanged = shownKey !== shownKeys[kind];
+    shownKeys[kind] = shownKey;
+    // Another view redraws only when what it shows changes, so editing inside it is not
+    // interrupted.
+    if (kindChanged || IsPropertiesView() || keyChanged)
     {
         RedrawInspector();
     }
-    state.shownCardId = shownId;
+}
+
+function onCardEdited(options)
+{
+    follow(GalleryKind.Cards, InspectedCard()?.id, options);
 }
 
 // The item counterpart: selecting equipment (or editing it) makes it the one inspected.
-function onItemEdited()
+function onItemEdited(options)
 {
-    const kindChanged = ShowInspectedKind(GalleryKind.Items);
-    const shownKey = InspectedItem()?.key;
-    if (kindChanged || IsPropertiesView() || shownKey !== state.shownItemKey)
-    {
-        RedrawInspector();
-    }
-    state.shownItemKey = shownKey;
+    follow(GalleryKind.Items, InspectedItem()?.key, options);
 }
 
 /** Installs the inspector on the panels' hooks; returns the function that removes it. */
