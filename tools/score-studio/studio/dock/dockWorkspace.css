@@ -1,0 +1,201 @@
+/* The dock workspace: Visual Studio style zones, tab strips, splitters and edge strips.
+   Everything is scoped to body.dock-workspace-on, so the old layout never sees these rules. */
+body.dock-workspace-on .dock-workspace {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  background: var(--st-bg);
+}
+body.dock-workspace-on .dock-hidden { display: none !important; }
+body.dock-workspace-on .dock-parking { display: none; }
+body.dock-workspace-on .dock-upper {
+  flex: 1 1 0;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Zones: a stack of nodes, vertical at the sides and horizontal at the bottom. */
+body.dock-workspace-on .dock-zone {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--st-surface);
+}
+body.dock-workspace-on .dock-zone-center { flex: 1 1 0; }
+body.dock-workspace-on .dock-zone-left,
+body.dock-workspace-on .dock-zone-right { flex: 0 0 auto; }
+body.dock-workspace-on .dock-zone-bottom { flex: 0 0 auto; flex-direction: row; }
+body.dock-workspace-on .dock-zone.is-autohide { display: none; }
+body.dock-workspace-on .dock-zone > * { flex: 1 1 0; min-width: 0; min-height: 0; }
+
+/* Tab groups: a dense strip over the active pane. */
+body.dock-workspace-on .dock-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--st-surface);
+}
+body.dock-workspace-on .dock-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  height: 24px;
+  overflow-x: auto;
+  background: var(--st-surface-2);
+  border-bottom: 1px solid var(--st-border);
+  scrollbar-width: none;
+}
+body.dock-workspace-on .dock-tab {
+  flex: 0 0 auto;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 22px;
+  cursor: pointer;
+}
+body.dock-workspace-on .dock-tab:hover { color: var(--st-text); }
+body.dock-workspace-on .dock-tab.is-active {
+  color: var(--st-text);
+  background: var(--st-surface);
+  border-bottom-color: var(--st-accent);
+}
+body.dock-workspace-on .dock-group-body {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Panes: only the active one of a group shows. */
+body.dock-workspace-on .dock-pane {
+  display: none;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+body.dock-workspace-on .dock-pane.is-active { display: flex; }
+body.dock-workspace-on .dock-pane-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 4px 0 8px;
+  background: var(--st-surface-2);
+  border-bottom: 1px solid var(--st-border);
+}
+body.dock-workspace-on .dock-pane-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+body.dock-workspace-on .has-strip .dock-pane-title { visibility: hidden; }
+body.dock-workspace-on .dock-pane-buttons { display: flex; gap: 2px; }
+body.dock-workspace-on .dock-pane-button {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 20px;
+  cursor: pointer;
+}
+body.dock-workspace-on .dock-pane-button:hover {
+  background: var(--st-border);
+  color: var(--st-text);
+}
+body.dock-workspace-on .dock-pane.is-folded .dock-pane-body { display: none; }
+body.dock-workspace-on .dock-pane-body {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+body.dock-workspace-on .dock-pane-body > * { flex: 1 1 0; min-height: 0; }
+
+/* A Studio panel in a pane is always shown, filling the pane. */
+body.dock-workspace-on .dock-pane-body > .studio-panel {
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  height: auto;
+  overflow: hidden;
+}
+body.studio-body.dock-workspace-on .dock-pane-body .cards-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+body.studio-body.dock-workspace-on .dock-pane-body .cards-gallery-pane {
+  flex: 1 1 0;
+  min-height: 0;
+  border-right: 0;
+}
+body.studio-body.dock-workspace-on .inspector-resizer { display: none; }
+
+/* Splits and splitters. */
+body.dock-workspace-on .dock-split {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+body.dock-workspace-on .dock-split-row { flex-direction: row; }
+body.dock-workspace-on .dock-split-column { flex-direction: column; }
+body.dock-workspace-on .dock-split > * { min-width: 0; min-height: 0; }
+body.dock-workspace-on .dock-splitter {
+  flex: 0 0 5px;
+  background: var(--st-border);
+  transition: background .12s ease;
+}
+body.dock-workspace-on .dock-splitter:hover,
+body.dock-workspace-on .dock-splitter.is-dragging { background: var(--st-accent); }
+body.dock-workspace-on .dock-splitter-row,
+body.dock-workspace-on .dock-splitter-left,
+body.dock-workspace-on .dock-splitter-right { cursor: col-resize; }
+body.dock-workspace-on .dock-splitter-column,
+body.dock-workspace-on .dock-splitter-bottom { cursor: row-resize; }
+
+/* Edge strips of auto hide zones: titles in a thin bar, vertical at the sides. */
+body.dock-workspace-on .dock-edge {
+  flex: 0 0 22px;
+  display: flex;
+  gap: 2px;
+  padding: 4px 0;
+  background: var(--st-surface-2);
+}
+body.dock-workspace-on .dock-edge-left,
+body.dock-workspace-on .dock-edge-right { flex-direction: column; }
+body.dock-workspace-on .dock-edge-bottom { flex-direction: row; padding: 0 4px; }
+body.dock-workspace-on .dock-edge-tab {
+  padding: 6px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--st-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+body.dock-workspace-on .dock-edge-tab:hover { color: var(--st-text); background: var(--st-border); }
+body.dock-workspace-on .dock-edge-left .dock-edge-tab,
+body.dock-workspace-on .dock-edge-right .dock-edge-tab { writing-mode: vertical-rl; }
+body.dock-workspace-on .dock-edge-bottom .dock-edge-tab { padding: 2px 8px; }
