@@ -12,6 +12,7 @@ import {
   ValidateConfig,
 } from '../tools/studio-mockup-parity/config.mjs';
 import { CheckAreas, ParseArgs } from '../tools/studio-mockup-parity/args.mjs';
+import { CompareFacts } from '../tools/studio-mockup-parity/compare.mjs';
 import {
   DiffOptions,
   DiffRgba,
@@ -154,6 +155,51 @@ test('percent and breach use a strict budget', () =>
   assert.equal(PercentDiffering(0, 0), 0);
   assert.equal(IsBreach(0.5, 0.5), false);
   assert.equal(IsBreach(0.51, 0.5), true);
+});
+
+function factOf(box, styles = {})
+{
+  return { box, styles };
+}
+
+const ENTRY = {
+  area: 'topbar',
+  selector: '.a',
+  compare: ['x', 'w'],
+  styles: ['color'],
+};
+const BASE_BOX = { x: 10, y: 20, w: 100, h: 30 };
+
+test('boxes within tolerance and equal styles pass; y is not compared when unlisted', () =>
+{
+  const config = LoadConfig();
+  const mockup = [factOf(BASE_BOX, { color: 'red' })];
+  const studio = [factOf({ ...BASE_BOX, x: 11, y: 99 }, { color: 'red' })];
+  const result = CompareFacts([ENTRY], mockup, studio, config);
+  assert.deepEqual(result.breaches, []);
+  assert.equal(result.checked, 1);
+});
+
+test('a box beyond tolerance and a style difference are both reported', () =>
+{
+  const config = LoadConfig();
+  const mockup = [factOf(BASE_BOX, { color: 'red' })];
+  const studio = [factOf({ ...BASE_BOX, w: 103 }, { color: 'blue' })];
+  const [breach] = CompareFacts([ENTRY], mockup, studio, config).breaches;
+  assert.equal(breach.area, 'topbar');
+  assert.match(breach.problem, /w 100 vs 103/);
+  assert.match(breach.problem, /color: "red" vs "blue"/);
+});
+
+test('a selector absent in Studio is a breach and absent in the mockup is unusable', () =>
+{
+  const config = LoadConfig();
+  const present = [factOf(BASE_BOX, { color: 'red' })];
+  const missingStudio = CompareFacts([ENTRY], present, [null], config);
+  assert.match(missingStudio.breaches[0].problem, /absent in Studio/);
+  const missingMockup = CompareFacts([ENTRY], [null], present, config);
+  assert.deepEqual(missingMockup.absentInMockup, ['.a']);
+  assert.equal(missingMockup.checked, 0);
 });
 
 test('an unknown area is rejected and known areas pass', () =>
