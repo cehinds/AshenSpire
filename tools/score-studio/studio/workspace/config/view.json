@@ -1,0 +1,38 @@
+{
+  "$note": "View zoom and text size: the steps, limits and key map. Ctrl+= / Ctrl+- / Ctrl+0 and Ctrl+wheel zoom the whole Studio; add Shift for text size. Words are in studioText/workspaceStatus.json.",
+  "zoomSteps": [0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2],
+  "minZoom": 0.5,
+  "maxZoom": 2,
+  "textSteps": [0.85, 0.9, 1, 1.1, 1.2, 1.35, 1.5],
+  "defaultScale": 1,
+  "badgeMs": 900,
+  "percentScale": 100,
+  "keys": {
+    "$note": "A key code and its direction: 1 steps in, -1 steps out, 0 resets.",
+    "Equal": 1,
+    "NumpadAdd": 1,
+    "Minus": -1,
+    "NumpadSubtract": -1,
+    "Digit0": 0,
+    "Numpad0": 0
+  },
+  "ids": {
+    "badge": "view-badge",
+    "textScaleCss": "text-scale-css"
+  },
+  "classes": {
+    "badge": "view-badge"
+  },
+  "css": {
+    "$note": "How the text size sheet is built: the frame's own size, the variable, and which sheets it reads (the workspace's own CSS and the kit's component sheet).",
+    "frameSelector": ".frame",
+    "frameFontPx": 13,
+    "variable": "--text-scale",
+    "sheetMarker": "studio/workspace/css/",
+    "extraSheetIds": ["component-css"],
+    "pixelFontPattern": "^([\\d.]+)px$"
+  },
+  "events": {
+    "wheel": "wheel"
+  }
+}
