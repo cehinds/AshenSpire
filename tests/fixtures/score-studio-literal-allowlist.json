@@ -375,6 +375,9 @@
     "tools/score-studio/studio/featureWeightKeys.js": {
       "max": 0
     },
+    "tools/score-studio/studio/features/chromeHost.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/features/featureRegistry.js": {
       "max": 0
     },

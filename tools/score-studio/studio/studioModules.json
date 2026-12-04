@@ -224,6 +224,12 @@
       "$note": "Builds the dock's layout manager with Studio's dialogs and toast, and its Layouts list."
     },
     {
+      "id": "chromeHost",
+      "path": "./features/chromeHost.js",
+      "enabled": true,
+      "$note": "Puts the chrome features (a status bar) in the page while they are on. Follows the registry."
+    },
+    {
       "id": "featureStorage",
       "path": "./features/featureStorage.js",
       "enabled": true,
