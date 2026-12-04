@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import { installDom, rewardDom } from './helpers/dom.mjs';
 import { ComponentsCss, ApplyLayers, ResolveComponent } from '../tools/score-studio/studio/workspace/kit/components.js';
 import { BindFold, FoldMenuHeads } from '../tools/score-studio/studio/workspace/kit/fold.js';
-import { FoldedKeys } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
+import { ConfigureKit, FoldedKeys } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
+import { WorkspaceToast } from '../tools/score-studio/studio/workspace/kit/toast.js';
 import { MenuPosition, ShowMenu } from '../tools/score-studio/studio/workspace/kit/menu.js';
 import {
     FilterChanges,
@@ -286,6 +287,47 @@ test('the filter popover narrows, counts its changes and clears back to the defa
     }
     finally
     {
+        restore();
+    }
+});
+
+test('toasts stack newest first under the topbar, keep four, and hide on a timer', t =>
+{
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const { dom, restore } = installKitDom();
+    try
+    {
+        const frame = document.createElement('div');
+        frame.id = 'frame';
+        const topbar = document.createElement('div');
+        topbar.className = 'topbar';
+        topbar.offsetHeight = 40;
+        frame.append(topbar);
+        document.body.append(frame);
+        const ran = [];
+        for (const name of ['one', 'two', 'three', 'four', 'five'])
+        {
+            WorkspaceToast(name);
+        }
+        const stack = frame.querySelector('.toast-stack');
+        const texts = () => stack.children.map(item => item.children[0].textContent);
+        assert.deepEqual(texts(), ['five', 'four', 'three', 'two']);
+        assert.equal(stack.style.top, '48px');
+        WorkspaceToast('undo me', { label: 'Undo', run: () => ran.push('undo') });
+        assert.equal(texts()[0], 'undo me');
+        assert.equal(stack.children.length, 4);
+        click(stack.children[0].querySelector('.primary'), dom);
+        assert.deepEqual(ran, ['undo']);
+        assert.equal(texts()[0], 'five');
+        t.mock.timers.tick(4200);
+        assert.equal(stack.children.length, 0);
+        ConfigureKit({ toastsEnabled: false });
+        WorkspaceToast('muted');
+        assert.equal(stack.children.length, 0);
+    }
+    finally
+    {
+        ConfigureKit({ toastsEnabled: true });
         restore();
     }
 });

@@ -11,6 +11,9 @@
     "use": "Use {value}",
     "empty": "Nothing matches."
   },
+  "toast": {
+    "dismiss": "Dismiss"
+  },
   "filter": {
     "show": "Show",
     "order": "order",

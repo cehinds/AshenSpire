@@ -9,7 +9,8 @@
     "pickerSearch": "workspaceKit.picker.search",
     "pickerSearchLabel": "workspaceKit.picker.searchLabel",
     "pickerUse": "workspaceKit.picker.use",
-    "pickerEmpty": "workspaceKit.picker.empty"
+    "pickerEmpty": "workspaceKit.picker.empty",
+    "toastDismiss": "workspaceKit.toast.dismiss"
   },
   "tags": {
     "div": "div",
@@ -94,6 +95,23 @@
       "danger": "danger",
       "remove": "ctl icon ghost mi-remove",
       "open": "is-open"
+    }
+  },
+  "toast": {
+    "$note": "Toasts: how long one stays (durationMs), the grace after the pointer leaves, how many show, and the gap under the topbar in px.",
+    "durationMs": 4200,
+    "leaveGraceMs": 2000,
+    "maxVisible": 4,
+    "topGapPx": 8,
+    "closeGlyph": "×",
+    "stackSelector": ".toast-stack",
+    "topbarSelector": ".topbar",
+    "ariaLabelAttribute": "aria-label",
+    "classes": {
+      "stack": "toast-stack",
+      "item": "toast",
+      "action": "ctl primary",
+      "close": "ctl icon ghost"
     }
   },
   "filter": {
