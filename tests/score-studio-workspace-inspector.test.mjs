@@ -192,10 +192,13 @@ test('a view that shares its element with a pane names a pane the workspace has'
   assert.ok(text.views.openedIn.includes('{pane}') && text.views.openIn.includes('{pane}'));
 });
 
-test('the code button sits on card sections only and has its words', () =>
+test('the code button sits on card and Studio sections only and has its words', () =>
 {
   const text = readJson('studioText/workspaceInspector.json');
-  const cardSections = Object.values(inspector.ids);
+  const cardSections = [
+    ...Object.values(inspector.ids),
+    ...inspector.studioSections.order,
+  ];
   assert.ok(inspector.sectionMenu.withCode.length > 0);
   for (const id of inspector.sectionMenu.withCode)
   {

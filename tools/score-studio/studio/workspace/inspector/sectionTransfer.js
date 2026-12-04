@@ -18,18 +18,28 @@ function words(key, tokens)
     return StudioText(`${SECTION_TEXT}.${key}`, tokens);
 }
 
-function keysOf(sectionId)
+// Each name the section's JSON may hold, and where its value sits in the section's slice: a
+// card key sits under its own name, a derived value under its prefixed name.
+function entriesOf(sectionId)
 {
-    return tools.memory.keys[sectionId] ?? [];
+    const keys = (tools.memory.keys[sectionId] ?? []).map((name) => [name, name]);
+    const derived = (tools.memory.derived[sectionId] ?? [])
+        .map((name) => [name, `${tools.memory.derivedPrefix}${name}`]);
+    return [...keys, ...derived];
 }
 
-/** The section's own keys of the card (derived values left out), as the object to export. */
+function namesOf(sectionId)
+{
+    return entriesOf(sectionId).map(([name]) => name);
+}
+
+/** What the section holds of the card (its keys and derived values), as the object to export. */
 export function SectionData(sectionId, card)
 {
     const slice = JSON.parse(SliceOf(sectionId, card));
-    return Object.fromEntries(keysOf(sectionId)
-        .filter((key) => key in slice)
-        .map((key) => [key, slice[key]]));
+    return Object.fromEntries(entriesOf(sectionId)
+        .filter(([, sliceKey]) => sliceKey in slice)
+        .map(([name, sliceKey]) => [name, slice[sliceKey]]));
 }
 
 /**
@@ -38,15 +48,15 @@ export function SectionData(sectionId, card)
  */
 export function MergedImport(sectionId, card, pasted)
 {
-    const known = keysOf(sectionId).filter((key) => key in pasted);
+    const known = entriesOf(sectionId).filter(([name]) => name in pasted);
     if (known.length === 0)
     {
         return { empty: true };
     }
     const merged = JSON.parse(SliceOf(sectionId, card));
-    known.forEach((key) =>
+    known.forEach(([name, sliceKey]) =>
     {
-        merged[key] = pasted[key];
+        merged[sliceKey] = pasted[name];
     });
     return { slice: JSON.stringify(merged) };
 }
@@ -144,7 +154,7 @@ export async function ImportSection(sectionId, card)
     const result = MergedImport(sectionId, card, data);
     if (result.empty)
     {
-        WorkspaceToast(words('importEmpty', { name, keys: keysOf(sectionId).join(', ') }), null);
+        WorkspaceToast(words('importEmpty', { name, keys: namesOf(sectionId).join(', ') }), null);
         return;
     }
     WriteSlice(sectionId, card.id, result.slice);

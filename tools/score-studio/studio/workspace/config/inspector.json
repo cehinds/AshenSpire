@@ -437,9 +437,10 @@
   },
   "sectionMenu": {
     "$note": "The sections that show Undo and Apply when the card has unsaved edits, the ones with the pencil (it picks the parts the section shows), and the ones with the </> button (it opens the card's JSON in Code at the section's keys).",
-    "withTools": ["E2", "E3", "E4", "E5"],
+    "withTools": ["E2", "E3", "E4", "E5", "upgrades", "art", "override"],
+    "withMore": ["E2", "E3", "E4", "E5", "upgrades", "appearances", "art", "override", "scoreParts"],
     "withPencil": ["E2", "E3", "E4", "E5"],
-    "withCode": ["E2", "E3", "E4", "E5"]
+    "withCode": ["E2", "E3", "E4", "E5", "upgrades", "art", "override"]
   },
   "item": {
     "$note": "The equipment inspector: a gear tile selected in the gallery shows its item in the same header and sections. Rows per kind, the number picks and the section ids it fills (the card's panes show the item while one is inspected).",

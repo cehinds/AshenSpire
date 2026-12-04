@@ -12,11 +12,12 @@ import { MenuButton } from '../kit/components.js';
 import { FormModal } from '../kit/modal.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { DockMenuItems } from '../panels/panelsDockMenu.js';
+import { TearOffItems } from '../panels/panelsSectionsTearOff.js';
 import { SectionSettings, SetSectionSettings } from './inspectorState.js';
 import { OpenSectionInCode } from './sectionCode.js';
 import { MakeKeyboardOperable } from './sectionKeyboard.js';
 import { PressFor } from './sectionFlash.js';
-import { SectionName } from './sectionName.js';
+import { IsStudioSection, SectionName } from './sectionName.js';
 import { TogglePartsMenu } from './sectionPartsMenu.js';
 import { ExportSection, ImportSection } from './sectionTransfer.js';
 import {
@@ -118,31 +119,58 @@ function cardActions(sectionId, card)
     ];
 }
 
-// Only a card has sections with their own history; an item's menu steps Studio's history back.
+// An item's menu steps Studio's history back; a card section keeps its own history.
+function itemActions(sectionId)
+{
+    return [
+        {
+            icon: glyphs.undo,
+            label: sectionText('undo'),
+            tip: sectionText('undoTip', {
+                name: titleOf(sectionId),
+                count: '',
+            }),
+            run: UndoLast,
+        },
+        SEPARATOR_ENTRY,
+    ];
+}
+
+function historyItems(sectionId, card)
+{
+    if (!card)
+    {
+        return itemActions(sectionId);
+    }
+    if (!sectionMenu.withTools.includes(sectionId))
+    {
+        return [];
+    }
+    return [
+        ...transferActions(sectionId, card),
+        SEPARATOR_ENTRY,
+        ...cardActions(sectionId, card),
+        SEPARATOR_ENTRY,
+    ];
+}
+
+// A Studio section lives inside Properties, so it tears off; a card section is a pane to dock.
+function dockItems(sectionId)
+{
+    return IsStudioSection(sectionId)
+        ? TearOffItems({
+            host: inspector.studioSections.hostId,
+            name: SectionName(sectionId),
+        })
+        : DockMenuItems(sectionId);
+}
+
 function moreItems(sectionId, card)
 {
-    const actions = card
-        ? cardActions(sectionId, card)
-        : [
-            {
-                icon: glyphs.undo,
-                label: sectionText('undo'),
-                tip: sectionText('undoTip', {
-                    name: titleOf(sectionId),
-                    count: '',
-                }),
-                run: UndoLast,
-            },
-        ];
-    const transfer = card
-        ? [...transferActions(sectionId, card), SEPARATOR_ENTRY]
-        : [];
     return [
         { head: titleOf(sectionId) },
-        ...transfer,
-        ...actions,
-        SEPARATOR_ENTRY,
-        ...DockMenuItems(sectionId),
+        ...historyItems(sectionId, card),
+        ...dockItems(sectionId),
     ];
 }
 
@@ -254,7 +282,7 @@ export function DecorateSectionLabel(label, sectionId, card, leading = [])
     {
         chrome.push(pencilButton(sectionId, card));
     }
-    if (card && sectionMenu.withTools.includes(sectionId))
+    if (card && sectionMenu.withMore.includes(sectionId))
     {
         chrome.push(moreButton(sectionId, card));
     }

@@ -7,11 +7,19 @@
       "E2": ["class", "cardType", "type", "rarity", "staminaCost", "cost", "manaCost", "costRule", "tags", "damageSchool", "magicShare"],
       "E3": ["effects"],
       "E4": ["tags", "keywords"],
-      "E5": ["textTemplate"]
+      "E5": ["textTemplate"],
+      "upgrades": ["upgrade"],
+      "art": ["art"],
+      "override": []
+    },
+    "codeKeys": {
+      "$note": "Where a section shows in the card's JSON when that differs from the keys its memory holds.",
+      "override": ["scoringOverride"]
     },
     "derived": {
       "$note": "Values a section's fields set inside the card's effects (Target rewrites every targeted effect, HP cost sets the loseHp effect). Each is kept as one value and put back through the field's own setter, so other effect edits stay.",
-      "E2": ["target", "hpCost"]
+      "E2": ["target", "hpCost"],
+      "override": ["override"]
     },
     "derivedPrefix": "@",
     "regeneratesText": {

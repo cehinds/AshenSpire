@@ -20,10 +20,9 @@ import {
     MarkMenuEntries,
 } from '../kit/menuKeys.js';
 import { WorkspaceToast } from '../kit/toast.js';
-import { TitleOf } from '../panels/panelsContext.js';
-import { GetPanels } from '../panels/panelsStore.js';
 import { BasicsRows } from './cardViewModel.js';
 import { ResetShownParts, SetShownParts, ShownParts } from './inspectorState.js';
+import { SectionName } from './sectionName.js';
 import { MovePart, PartRows, PartsAreOrdered, TogglePart } from './sectionParts.js';
 
 const { tags } = kit;
@@ -93,7 +92,7 @@ function partRow(context, row, shown)
                         : 'partsShown',
                     {
                         part: label,
-                        name: TitleOf(GetPanels(), sectionId),
+                        name: SectionName(sectionId),
                     },
                 ),
                 null,
@@ -120,7 +119,7 @@ function footerItem(label, tip, run)
 function fillMenu(node, context)
 {
     const { sectionId, onLayout } = context;
-    const name = TitleOf(GetPanels(), sectionId);
+    const name = SectionName(sectionId);
     const shown = ShownParts(sectionId);
     node.replaceChildren(El(tags.div, menuClasses.head, words('partsHead', { name })));
     PartRows(sectionId, shown).forEach((row) => node.append(partRow(context, row, shown)));

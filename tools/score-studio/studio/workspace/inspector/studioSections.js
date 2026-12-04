@@ -10,6 +10,7 @@ import sections from '../config/sections.json' with { type: 'json' };
 import { ArtContent, BindArtReorder } from './artSection.js';
 import { ChoiceRowNode } from './choiceRows.js';
 import { MutedLine, ToastWithUndo } from './inspectorUi.js';
+import { DecorateSectionLabel } from './sectionChrome.js';
 import { StudioEdits } from './studioEdits.js';
 import {
     AppearanceRows,
@@ -65,12 +66,13 @@ function rowNode(card, row)
     );
 }
 
-function labelNode(sectionId)
+function labelNode(card, sectionId)
 {
     const label = El(tags.div, classes.sectionLabel);
     const name = studioWords(`sections.${sectionId}`);
     label.dataset[sections.attributes.nameData] = name;
     label.append(El(tags.span, '', name));
+    DecorateSectionLabel(label, sectionId, card);
     return label;
 }
 
@@ -87,7 +89,7 @@ function sectionNodes(card, sectionId)
     const content = sectionId === ART_SECTION
         ? ArtContent(card)
         : rowContent(card, sectionId);
-    return [labelNode(sectionId), ...content];
+    return [labelNode(card, sectionId), ...content];
 }
 
 function studioNode(card)

@@ -3,6 +3,7 @@
 import tools from '../config/sectionTools.json' with { type: 'json' };
 import { MutateSelectedCard } from '../../cardEdit.js';
 import { GetCardTarget, SetCardTarget } from '../../cardModel.js';
+import { state } from '../../studioState.js';
 import { DropStaleTextClauses } from '../../cardText.js';
 import { HpCostOp, SetHpCost } from '../../cardInspectorEdits.js';
 import { SetSectionDerivedReader } from './sectionMemory.js';
@@ -30,6 +31,25 @@ function hpCostOf(def)
     return hpEffect?.amount ?? NO_HP_COST;
 }
 
+// The scoring override lives on the card and in the scoring tables; a restore sets both.
+function overrideOf(def)
+{
+    return def.scoringOverride || state.scoring.overrides?.[def.id] || null;
+}
+
+function restoreOverride(def, override)
+{
+    state.scoring.overrides ||= {};
+    if (!override)
+    {
+        delete def.scoringOverride;
+        delete state.scoring.overrides[def.id];
+        return;
+    }
+    def.scoringOverride = structuredClone(override);
+    state.scoring.overrides[def.id] = def.scoringOverride;
+}
+
 // Each derived value's reader (for the memory) and writer (for Undo), by its config name.
 const DERIVED = Object.freeze({
     target: {
@@ -39,6 +59,10 @@ const DERIVED = Object.freeze({
     hpCost: {
         read: hpCostOf,
         write: SetHpCost,
+    },
+    override: {
+        read: overrideOf,
+        write: restoreOverride,
     },
 });
 
