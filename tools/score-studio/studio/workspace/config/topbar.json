@@ -26,10 +26,22 @@
   "fit": {
     "$note": "Row A right side. Each width is [smallest, fixed] in px; icons is the icon-only width; scaleSteps is how many steps lie between the two.",
     "widths": {
-      "run": [176, 246],
-      "publish": [64, 82],
-      "branch": [104, 200],
-      "pill": [96, 150]
+      "run": [
+        176,
+        246
+      ],
+      "publish": [
+        64,
+        82
+      ],
+      "branch": [
+        104,
+        200
+      ],
+      "pill": [
+        96,
+        150
+      ]
     },
     "icons": {
       "run": 108,
@@ -61,7 +73,6 @@
     "publish": "⇪",
     "branch": "⎇",
     "configure": "⚙",
-    "fetch": "↻",
     "manage": "☰",
     "pulls": "↗"
   },
