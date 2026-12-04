@@ -4,12 +4,19 @@ import tools from '../config/sectionTools.json' with { type: 'json' };
 
 const { memory: memoryConfig } = tools;
 const memories = new Map();
+let readTarget = null;
 const NO_ENTRIES = 0;
 const LAST_ENTRY = -1;
 
 function memoryKey(sectionId, cardId)
 {
     return `${sectionId}|${cardId}`;
+}
+
+/** How a card's one target is read (Studio's GetCardTarget); the page sets it, tests may not. */
+export function SetSectionTargetReader(reader)
+{
+    readTarget = reader;
 }
 
 /** The card keys the section edits, as JSON text (a key the card lacks is left out). */
@@ -22,6 +29,10 @@ export function SliceOf(sectionId, def)
         {
             slice[key] = def[key];
         }
+    }
+    if (memoryConfig.targetSections[sectionId] && def && readTarget)
+    {
+        slice[memoryConfig.targetSliceKey] = readTarget(def);
     }
     return JSON.stringify(slice);
 }

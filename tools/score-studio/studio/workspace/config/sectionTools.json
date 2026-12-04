@@ -4,11 +4,16 @@
     "$note": "Each card section keeps its own history of the card keys it edits; Undo steps it back, Apply keeps it as the section's saved state.",
     "historyMax": 50,
     "keys": {
-      "E2": ["class", "cardType", "type", "rarity", "staminaCost", "cost", "manaCost", "costRule", "tags"],
+      "E2": ["class", "cardType", "type", "rarity", "staminaCost", "cost", "manaCost", "costRule", "tags", "damageSchool", "magicShare"],
       "E3": ["effects"],
       "E4": ["tags", "keywords"],
       "E5": ["textTemplate"]
-    }
+    },
+    "targetSections": {
+      "$note": "Sections whose Target field rewrites every targeted effect's target. They keep the card's one target and put it back on those effects, so other effect edits stay.",
+      "E2": true
+    },
+    "targetSliceKey": "@target"
   },
   "flash": {
     "$note": "After Apply or Undo the button says what it did for holdMs, fades for fadeMs, then the tools hide again when there is nothing left to apply or undo.",

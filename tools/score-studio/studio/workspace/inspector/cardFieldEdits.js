@@ -20,6 +20,7 @@ import {
     PinStudioStamina,
 } from '../../chargedCosts.js';
 import { ShownCosts } from './cardViewModel.js';
+import { RedrawInspector } from './inspectorRedraw.js';
 
 const { basics } = inspector;
 const [MARTIAL_SCHOOL, MAGIC_SCHOOL] = basics.schools;
@@ -167,6 +168,7 @@ export function SetAutoText(cardId, on)
     WriteStoredJson(AUTO_TEXT_KEY, on);
     if (!on)
     {
+        RedrawInspector();
         return;
     }
     WithCardSelected(
