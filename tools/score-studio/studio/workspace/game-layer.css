@@ -56,7 +56,7 @@
 
 /* Inside the frame, roll every game and old Studio rule back to the browser's defaults, so the
    mockup rules land on exactly what the mockup page has. Hosted Studio content and faces keep theirs.
-   SVG shapes are skipped: reverting them resets their d attribute, so icons drew nothing. */
+   SVG shapes are skipped: reverting them resets d, x, y, r and width, so icons drew nothing. */
 @layer frameGuard
 {
     #frame,
@@ -65,7 +65,7 @@
         [data-studio-hosted] *,
         .face,
         .face *,
-        svg path
+        svg *
     ))
     {
         all: revert;
