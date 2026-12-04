@@ -69,6 +69,7 @@ function createRenderer(context, actions)
             onActivatePane: (paneId) => actions.Activate(paneId),
             onEdgeClick: (zone, paneId) => actions.EdgeClick(zone, paneId),
             onCloseFloat: (floatId) => actions.CloseFloat(floatId),
+            onClosePane: (paneId) => actions.Close(paneId),
             onChange: () => context.Save(),
         },
     });

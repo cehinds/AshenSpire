@@ -337,3 +337,16 @@ test('the flyout state opens one pane, toggles it, and closes when it is no long
   assert.equal(flyout.PaneId, null);
   assert.equal(flyout.Validate(() => true), false);
 });
+
+test('every drop guide has a glyph, and the guides are 28px squares', () =>
+{
+  assert.equal(WORKSPACE.drop.buttonPx, 28);
+  const handles = BuildDropHandles(GEOMETRY, { x: 400, y: 300 });
+  for (const handle of handles)
+  {
+    assert.ok(WORKSPACE.drop.glyphs[handle.id], `${handle.id} has a glyph`);
+    assert.equal(handle.rect.width, 28);
+    assert.equal(handle.rect.height, 28);
+  }
+  assert.equal(WORKSPACE.drop.glyphs['compass-center'], '▣');
+});

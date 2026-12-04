@@ -18,6 +18,7 @@ import { BeginPointerDrag } from '../kit/pointerDrag.js';
 const DOM = workspace.dom;
 const { classes: CLASSES, attributes: ATTRIBUTES, tags: TAGS, events: EVENTS } = DOM;
 const SELECTORS = DOM.selectors;
+const DROP = workspace.drop;
 const PIXELS = workspace.sizeUnit;
 const PRIMARY_BUTTON = 0;
 const NEXT_TICK_MS = 0;
@@ -63,6 +64,7 @@ class DropOverlay
             this.guides.set(handle.id, guide);
         }
         const guide = this.guides.get(handle.id);
+        guide.textContent = DROP.glyphs[handle.id] ?? '';
         place(guide, handle.rect, area);
         guide.classList.toggle(CLASSES.guideHover, hit?.id === handle.id);
         return guide;

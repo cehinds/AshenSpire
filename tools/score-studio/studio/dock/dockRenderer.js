@@ -53,6 +53,10 @@ export class DockRenderer
         this.splitterElements = {};
         this.edgeElements = {};
         this.Root = this.#buildRoot();
+        for (const [name, value] of Object.entries(DOM.cssVariables))
+        {
+            this.Root.style.setProperty(name, value);
+        }
     }
 
     // Draws the layout; the same layout drawn twice leaves every mounted node where it is.

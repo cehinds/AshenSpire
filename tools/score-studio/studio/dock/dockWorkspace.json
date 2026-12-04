@@ -80,7 +80,7 @@
     "height": 320
   },
   "dom": {
-    "$note": "Page names the dock workspace builds or reads: the host, tab buttons, tags, classes and attributes (dockWorkspace.css styles the classes).",
+    "$note": "Page names the dock workspace builds or reads: the host, tab buttons, tags, classes and attributes (dockWorkspace.css styles the classes). cssVariables are set on the workspace root: tab and title bar heights, icon button, splitter, edge strip, accent line and drop guide.",
     "bodyClass": "dock-workspace-on",
     "hostSelector": ".studio-main",
     "tabButtonSelector": ".studio-tab[data-tab=\"{tab}\"]",
@@ -154,7 +154,10 @@
       "floatHandlePrefix": "dockws-float-handle-",
       "flyout": "is-flyout",
       "checked": "is-checked",
-      "windowItem": "dockws-window-item"
+      "windowItem": "dockws-window-item",
+      "tabClose": "dockws-tab-close",
+      "tabLabel": "dockws-tab-label",
+      "pinned": "is-pinned"
     },
     "paneActions": {
       "pin": "pin",
@@ -173,6 +176,10 @@
       "fold": {
         "glyph": "dock.glyphs.fold",
         "tip": "dock.tips.fold"
+      },
+      "unpin": {
+        "glyph": "dock.glyphs.unpin",
+        "tip": "dock.tips.unpin"
       }
     },
     "foldedGlyph": "dock.glyphs.unfold",
@@ -188,7 +195,20 @@
       "paneOwner": "[data-pane]",
       "nodeOwner": "[data-node]"
     },
-    "floatCloseTip": "dock.floatClose"
+    "floatCloseTip": "dock.floatClose",
+    "cssVariables": {
+      "--dockws-tab-height": "24px",
+      "--dockws-title-height": "22px",
+      "--dockws-icon": "16px",
+      "--dockws-splitter": "4px",
+      "--dockws-edge": "22px",
+      "--dockws-accent-line": "2px",
+      "--dockws-guide": "28px"
+    },
+    "tabCloseText": {
+      "glyph": "dock.glyphs.close",
+      "tip": "dock.tips.close"
+    }
   },
   "splitters": {
     "$note": "A split's drag: the smallest share a child may keep, and the pointer threshold.",
@@ -222,7 +242,7 @@
   },
   "drop": {
     "$note": "Drop targets while dragging a pane: the compass around the group under the pointer (steps are button plus gap), the outer guides at the workspace edges, and where each one lands.",
-    "buttonPx": 30,
+    "buttonPx": 28,
     "gapPx": 4,
     "guideInsetPx": 8,
     "compass": {
@@ -274,7 +294,19 @@
         "insetY": 1
       }
     },
-    "halfShare": 0.5
+    "halfShare": 0.5,
+    "glyphs": {
+      "$note": "The glyph on each drop guide: arrows for the sides, a square for joining as a tab.",
+      "compass-center": "▣",
+      "compass-left": "◀",
+      "compass-right": "▶",
+      "compass-top": "▲",
+      "compass-bottom": "▼",
+      "guide-left": "◀",
+      "guide-right": "▶",
+      "guide-bottom": "▼",
+      "guide-center": "▣"
+    }
   },
   "float": {
     "$note": "Floating windows: the smallest size, how much must stay on screen, a new window's size and where it sits under the pointer, and which edges each resize handle moves.",

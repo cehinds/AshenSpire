@@ -12,18 +12,20 @@
   },
   "glyphs": {
     "$note": "Characters on a pane's title bar buttons.",
-    "pin": "◧",
+    "pin": "⊥",
     "close": "×",
     "fold": "▾",
-    "unfold": "▸"
+    "unfold": "▸",
+    "unpin": "📌"
   },
   "tips": {
     "$note": "Hover text of the title bar buttons and the edge strip.",
-    "pin": "Auto hide this side to an edge strip",
+    "pin": "Auto hide",
     "close": "Close",
     "fold": "Fold",
     "unfold": "Unfold",
-    "edge": "Pin {title} back into the workspace"
+    "edge": "Pin {title} back into the workspace",
+    "unpin": "Keep open"
   },
   "zones": {
     "$note": "Names of the dock zones.",

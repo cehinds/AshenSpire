@@ -35,7 +35,7 @@ body.dock-workspace-on .dockws-zone-bottom { flex: 0 0 auto; flex-direction: row
 body.dock-workspace-on .dockws-zone.is-autohide { display: none; }
 body.dock-workspace-on .dockws-zone > * { flex: 1 1 0; min-width: 0; min-height: 0; }
 
-/* Tab groups: a dense strip over the active pane. */
+/* Tab groups: a dense strip over the active pane; the active tab is raised in the panel colour. */
 body.dock-workspace-on .dockws-group {
   display: flex;
   flex-direction: column;
@@ -47,28 +47,51 @@ body.dock-workspace-on .dockws-tabs {
   flex: 0 0 auto;
   display: flex;
   align-items: stretch;
-  height: 24px;
+  height: var(--dockws-tab-height);
   overflow-x: auto;
-  background: var(--st-surface-2);
+  background: var(--st-bg);
   border-bottom: 1px solid var(--st-border);
   scrollbar-width: none;
 }
 body.dock-workspace-on .dockws-tab {
   flex: 0 0 auto;
-  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-top: var(--dockws-accent-line) solid transparent;
+  border-right: 1px solid var(--st-border);
   background: transparent;
   color: var(--st-muted);
   font-size: 12px;
-  line-height: 22px;
   cursor: pointer;
 }
 body.dock-workspace-on .dockws-tab:hover { color: var(--st-text); }
 body.dock-workspace-on .dockws-tab.is-active {
   color: var(--st-text);
   background: var(--st-surface);
-  border-bottom-color: var(--st-accent);
+  border-top-color: var(--st-accent);
+  margin-bottom: -1px;
+}
+body.dock-workspace-on .dockws-tab-close {
+  visibility: hidden;
+  width: var(--dockws-icon);
+  height: var(--dockws-icon);
+  border-radius: 3px;
+  line-height: var(--dockws-icon);
+  text-align: center;
+  font-size: 13px;
+}
+body.dock-workspace-on .dockws-tab:hover .dockws-tab-close { visibility: visible; }
+body.dock-workspace-on .dockws-tab-close:hover {
+  background: var(--st-border);
+  color: var(--st-text);
+}
+body.dock-workspace-on .dockws-tabs > .dockws-pane-buttons {
+  margin-left: auto;
+  align-self: center;
+  padding-right: 4px;
 }
 body.dock-workspace-on .dockws-group-body {
   flex: 1 1 0;
@@ -92,7 +115,7 @@ body.dock-workspace-on .dockws-pane-head {
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 24px;
+  height: var(--dockws-title-height);
   padding: 0 4px 0 8px;
   background: var(--st-surface-2);
   border-bottom: 1px solid var(--st-border);
@@ -103,23 +126,30 @@ body.dock-workspace-on .dockws-pane-title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
 }
 body.dock-workspace-on .has-strip .dockws-pane-title { visibility: hidden; }
 body.dock-workspace-on .dockws-pane-buttons { display: flex; gap: 2px; }
 body.dock-workspace-on .dockws-pane-button {
-  width: 20px;
-  height: 20px;
+  width: var(--dockws-icon);
+  height: var(--dockws-icon);
   padding: 0;
   border: 0;
   border-radius: 3px;
   background: transparent;
   color: var(--st-muted);
-  font-size: 12px;
-  line-height: 20px;
+  font-size: 11px;
+  line-height: var(--dockws-icon);
+  opacity: 0;
   cursor: pointer;
 }
+body.dock-workspace-on .dockws-pane-head:hover .dockws-pane-button,
+body.dock-workspace-on .dockws-tabs:hover .dockws-pane-button,
+body.dock-workspace-on .dockws-float-title .dockws-pane-button,
+body.dock-workspace-on .dockws-pane-button:focus-visible { opacity: 1; }
 body.dock-workspace-on .dockws-pane-button:hover {
   background: var(--st-border);
   color: var(--st-text);
@@ -165,7 +195,7 @@ body.dock-workspace-on .dockws-split-row { flex-direction: row; }
 body.dock-workspace-on .dockws-split-column { flex-direction: column; }
 body.dock-workspace-on .dockws-split > * { min-width: 0; min-height: 0; }
 body.dock-workspace-on .dockws-splitter {
-  flex: 0 0 5px;
+  flex: 0 0 var(--dockws-splitter);
   background: var(--st-border);
   transition: background .12s ease;
 }
@@ -177,17 +207,28 @@ body.dock-workspace-on .dockws-splitter-right { cursor: col-resize; }
 body.dock-workspace-on .dockws-splitter-column,
 body.dock-workspace-on .dockws-splitter-bottom { cursor: row-resize; }
 
-/* Edge strips of auto hide zones: titles in a thin bar, vertical at the sides. */
+/* Edge strips of auto hide zones: titles in a thin bar, vertical at the sides; a 2px accent
+   on the side that faces the workspace. */
 body.dock-workspace-on .dockws-edge {
-  flex: 0 0 22px;
+  flex: 0 0 var(--dockws-edge);
   display: flex;
   gap: 2px;
   padding: 4px 0;
   background: var(--st-surface-2);
 }
-body.dock-workspace-on .dockws-edge-left,
-body.dock-workspace-on .dockws-edge-right { flex-direction: column; }
-body.dock-workspace-on .dockws-edge-bottom { flex-direction: row; padding: 0 4px; }
+body.dock-workspace-on .dockws-edge-left {
+  flex-direction: column;
+  border-right: var(--dockws-accent-line) solid var(--st-accent);
+}
+body.dock-workspace-on .dockws-edge-right {
+  flex-direction: column;
+  border-left: var(--dockws-accent-line) solid var(--st-accent);
+}
+body.dock-workspace-on .dockws-edge-bottom {
+  flex-direction: row;
+  padding: 0 4px;
+  border-top: var(--dockws-accent-line) solid var(--st-accent);
+}
 body.dock-workspace-on .dockws-edge-tab {
   padding: 6px 2px;
   border: 0;
@@ -223,14 +264,20 @@ body.dock-workspace-on .dockws-preview {
 body.dock-workspace-on .dockws-guide {
   position: absolute;
   box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--st-surface-2);
   border: 1px solid var(--st-border);
-  border-radius: 4px;
+  border-radius: 3px;
+  color: var(--st-muted);
+  font-size: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .5);
 }
 body.dock-workspace-on .dockws-guide.is-hover {
   background: var(--st-accent);
   border-color: var(--st-accent);
+  color: var(--st-bg);
 }
 
 /* Floating windows sit above the workspace; only the windows take the pointer. */
@@ -251,7 +298,7 @@ body.dock-workspace-on .dockws-float {
   box-shadow: 0 6px 24px rgba(0, 0, 0, .55);
 }
 body.dock-workspace-on .dockws-float-title {
-  flex: 0 0 24px;
+  flex: 0 0 var(--dockws-tab-height);
   display: flex;
   align-items: center;
   padding: 0 4px 0 8px;
@@ -314,16 +361,20 @@ body.dock-workspace-on .dockws-zone.is-autohide.is-flyout {
   border: 1px solid var(--st-accent);
   box-shadow: 0 6px 24px rgba(0, 0, 0, .55);
 }
-body.dock-workspace-on .dockws-zone-left.is-autohide.is-flyout { left: 22px; top: 0; bottom: 0; }
+body.dock-workspace-on .dockws-zone-left.is-autohide.is-flyout {
+  left: var(--dockws-edge);
+  top: 0;
+  bottom: 0;
+}
 body.dock-workspace-on .dockws-zone-right.is-autohide.is-flyout {
-  right: 22px;
+  right: var(--dockws-edge);
   top: 0;
   bottom: 0;
 }
 body.dock-workspace-on .dockws-zone-bottom.is-autohide.is-flyout {
   left: 0;
   right: 0;
-  bottom: 22px;
+  bottom: var(--dockws-edge);
 }
 body.dock-workspace-on .dockws-edge-tab.is-active {
   color: var(--st-text);

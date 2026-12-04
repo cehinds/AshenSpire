@@ -63,7 +63,8 @@ test('title bar buttons follow the family flags; documents have no title bar', (
       .map((b) => b.getAttribute('data-action'));
     assert.deepEqual(toolActions, ['pin', 'fold', 'close']);
     const inspector = CreatePane(resolve('properties'), { text: echo });
-    const inspectorActions = inspector.Head.querySelectorAll('button')
+    assert.equal(inspector.Head, null, 'the content has its own header');
+    const inspectorActions = inspector.Buttons.querySelectorAll('button')
       .map((b) => b.getAttribute('data-action'));
     assert.deepEqual(inspectorActions, ['pin', 'fold']);
     assert.equal(inspector.Title, 'dock.panes.properties');
@@ -137,15 +138,26 @@ function buildWorkspace(dom, layoutName = 'Default')
     mounted[paneId] = node;
   }
   const activated = [];
+  const closed = [];
   const renderer = new DockRenderer({
     layout,
     panes,
     text: echo,
-    handlers: { onActivatePane: (id) => activated.push(id) },
+    handlers: {
+      onActivatePane: (id) => activated.push(id),
+      onClosePane: (id) => closed.push(id),
+    },
   });
   dom.document.body.append(renderer.Root);
   renderer.Render();
-  return { layout, panes, mounted, renderer, activated };
+  return {
+    layout,
+    panes,
+    mounted,
+    renderer,
+    activated,
+    handlerCalls: { activated, closed },
+  };
 }
 
 const zoneOf = (renderer, zone) => renderer.Root.querySelector(`[data-zone="${zone}"]`);
@@ -488,5 +500,65 @@ test('the Deploy pane mounts in its dock pane, goes to the kit on a teardown and
     assert.equal(pane.Element.parentNode, started.panes.get('deploy').Body);
     placement.Reveal();
     assert.equal(calls.length, 3, 'the kit is not revealed while the workspace is on');
+  });
+});
+
+test('a pane with its own header gets a slim strip with its buttons, and no title bar', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { renderer, panes } = buildWorkspace(dom);
+    const right = zoneOf(renderer, 'right');
+    const strip = right.querySelector('.dockws-tabs');
+    assert.equal(strip.classList.contains('dockws-hidden'), false);
+    const tabs = strip.querySelectorAll('.dockws-tab').map((tab) => tab.getAttribute('data-pane'));
+    assert.deepEqual(tabs, ['properties']);
+    assert.equal(right.querySelector('.dockws-pane-head'), null);
+    assert.equal(panes.get('properties').Buttons.parentNode, strip);
+    const leftHead = zoneOf(renderer, 'left').querySelector('.dockws-pane-head');
+    assert.ok(leftHead, 'other tools keep theirs');
+  });
+});
+
+test('a closable pane shows a close mark on its tab that closes without activating', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { renderer, handlerCalls } = buildWorkspace(dom);
+    const tab = renderer.Root.querySelector('.dockws-tab[data-pane="items"]');
+    const mark = tab.querySelector('.dockws-tab-close');
+    assert.ok(mark);
+    mark.click();
+    assert.deepEqual(handlerCalls.closed, ['items']);
+    assert.deepEqual(handlerCalls.activated, []);
+  });
+});
+
+test('the pin button offers auto hide while pinned and keep open after', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { layout, renderer, panes } = buildWorkspace(dom);
+    const pin = () => panes.get('deploy').Buttons.querySelector('[data-action="pin"]');
+    assert.equal(pin().textContent, 'dock.glyphs.pin');
+    layout.SetAutoHide('left', true);
+    renderer.Render();
+    assert.equal(pin().textContent, 'dock.glyphs.unpin');
+    assert.equal(pin().title, 'dock.tips.unpin');
+  });
+});
+
+test('the workspace root carries the sizes the stylesheet reads', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { renderer } = buildWorkspace(dom);
+    for (const [name, value] of Object.entries(WORKSPACE_CONFIG.dom.cssVariables))
+    {
+      assert.equal(renderer.Root.style.getPropertyValue(name), value);
+    }
+    assert.equal(WORKSPACE_CONFIG.dom.cssVariables['--dockws-tab-height'], '24px');
+    assert.equal(WORKSPACE_CONFIG.dom.cssVariables['--dockws-title-height'], '22px');
+    assert.equal(WORKSPACE_CONFIG.dom.cssVariables['--dockws-guide'], '28px');
   });
 });

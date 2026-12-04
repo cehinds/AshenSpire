@@ -13,6 +13,7 @@ const CLICK = DOM.events.click;
 export class StudioPane
 {
     #foldButton = null;
+    #pinButton = null;
 
     constructor(entry, options = {})
     {
@@ -29,6 +30,9 @@ export class StudioPane
             `${CLASSES.panePrefix}${entry.family}`,
         );
         this.Element.setAttribute(ATTRIBUTES.pane, entry.id);
+        this.Buttons = this.HasTitleBar || entry.ownHeader
+            ? this.#buildButtons()
+            : null;
         this.Head = this.HasTitleBar
             ? this.#buildHead()
             : null;
@@ -49,9 +53,10 @@ export class StudioPane
         return this.text(this.entry.titleKey);
     }
 
+    // A pane whose Studio content has its own header shows only a slim strip in the dock.
     get HasTitleBar()
     {
-        return true;
+        return !this.entry.ownHeader;
     }
 
     // Moves a Studio element into the pane body; one that is already there stays put.
@@ -97,6 +102,12 @@ export class StudioPane
         this.#foldButton?.setGlyph(on);
     }
 
+    // The pin button offers auto hide while the pane is pinned, and to keep it open after.
+    SetPinned(isPinned)
+    {
+        this.#pinButton?.setPinned(isPinned);
+    }
+
     // Hooks for a family to react when it becomes the active tab or is shown again.
     OnActivate()
     {
@@ -111,6 +122,12 @@ export class StudioPane
         const head = CreateElement(TAGS.block, CLASSES.paneHead);
         const title = CreateElement(TAGS.block, CLASSES.paneTitle);
         title.textContent = this.Title;
+        head.append(title, this.Buttons);
+        return head;
+    }
+
+    #buildButtons()
+    {
         const buttons = CreateElement(TAGS.block, CLASSES.paneButtons);
         const wanted = [
             [this.entry.autoHide, ACTIONS.pin, () => this.actions.onPin?.(this.Id)],
@@ -124,8 +141,7 @@ export class StudioPane
                 buttons.append(this.#actionButton(action, handler));
             }
         }
-        head.append(title, buttons);
-        return head;
+        return buttons;
     }
 
     #actionButton(action, handler)
@@ -140,7 +156,25 @@ export class StudioPane
         {
             this.#foldButton = this.#foldToggle(button, words);
         }
+        if (action === ACTIONS.pin)
+        {
+            this.#pinButton = this.#pinToggle(button);
+        }
         return button;
+    }
+
+    #pinToggle(button)
+    {
+        return {
+            setPinned: (isPinned) =>
+            {
+                const words = isPinned
+                    ? DOM.paneActionText.pin
+                    : DOM.paneActionText.unpin;
+                button.textContent = this.text(words.glyph);
+                button.title = this.text(words.tip);
+            },
+        };
     }
 
     #foldToggle(button, words)

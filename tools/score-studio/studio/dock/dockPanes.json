@@ -1,5 +1,5 @@
 {
-  "$note": "The dock workspace's pane registry. A pane is its family chain merged base first, then its own entry; mount is the CSS selector of the existing Studio element the pane holds. A document pane's tab names the hidden .studio-tab button that opens it. A pane's role is the name Studio parts use to find it.",
+  "$note": "The dock workspace's pane registry. A pane is its family chain merged base first, then its own entry; mount is the CSS selector of the existing Studio element the pane holds. A document pane's tab names the hidden .studio-tab button that opens it. A pane's role is the name Studio parts use to find it. ownHeader means the Studio content has its own header, so the dock shows only a slim strip.",
   "families": {
     "pane": {
       "foldable": true,
@@ -60,7 +60,8 @@
       "titleKey": "dock.panes.properties",
       "mount": "#studio-customization-pane",
       "home": "right",
-      "role": "customization"
+      "role": "customization",
+      "ownHeader": true
     },
     "deploy": {
       "family": "tool",
