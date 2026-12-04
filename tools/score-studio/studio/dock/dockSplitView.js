@@ -9,6 +9,7 @@ import { BeginPointerDrag } from '../kit/pointerDrag.js';
 
 const DOM = workspace.dom;
 const { classes: CLASSES, attributes: ATTRIBUTES, tags: TAGS, events: EVENTS } = DOM;
+const MOCKUP_CLASSES = DOM.mockupClasses;
 const DIRECTIONS = workspace.directions;
 const ZONE_DRAG = workspace.zoneDrag;
 const SPLITTERS = workspace.splitters;
@@ -106,6 +107,7 @@ export function RenderSplit(view, id, placed)
     const record = view.Record(id, () => buildSplit(id));
     record.element.className = [
         CLASSES.split,
+        MOCKUP_CLASSES[CLASSES.split],
         `${CLASSES.splitPrefix}${split.direction}`,
     ].join(' ');
     record.children = split.children.map((childId) => view.NodeElement(childId, placed));

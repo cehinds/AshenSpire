@@ -32,6 +32,19 @@ test('zones, tab groups, tabs and panes carry the mockup classes', () =>
   });
 });
 
+test('the Properties over Deploy stack is a split-node, on every redraw', () =>
+{
+  withKitDom((dom) =>
+  {
+    const started = build(dom);
+    const stack = () => started.renderer.Root.querySelector('.dockws-zone-right .dockws-split-column');
+    assert.ok(stack().classList.contains('split-node'));
+    started.renderer.Render();
+    assert.ok(stack().classList.contains('split-node'));
+    started.Teardown();
+  });
+});
+
 test('an auto-hidden zone draws its edge strip as tab-strip and edge-tab', () =>
 {
   withKitDom((dom) =>
