@@ -214,7 +214,7 @@
       "--dockws-splitter": "4px",
       "--dockws-edge": "22px",
       "--dockws-accent-line": "2px",
-      "--dockws-guide": "28px"
+      "--dockws-guide": "32px"
     },
     "tabCloseText": {
       "glyph": "dock.glyphs.close",
@@ -270,7 +270,7 @@
   },
   "drop": {
     "$note": "Drop targets while dragging a pane: the compass around the group under the pointer (steps are button plus gap), the outer guides at the workspace edges, and where each one lands.",
-    "buttonPx": 28,
+    "buttonPx": 32,
     "gapPx": 4,
     "guideInsetPx": 8,
     "compass": {

@@ -107,3 +107,14 @@ test('the right zone starts at the mockup width, responsive; a dragged size is k
     started.Teardown();
   });
 });
+
+test('drop guides are the mockup dock-guide: dark chip, accent border, accent fill when hovered', () =>
+{
+  const css = readFileSync(THEME, 'utf8');
+  const guide = css.match(/\.dockws-guide\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(guide, /background:\s*#20242f/);
+  assert.match(guide, /border:\s*1px solid var\(--accent\)/);
+  assert.match(guide, /border-radius:\s*6px/);
+  const hover = css.match(/\.dockws-guide\.is-hover\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(hover, /background:\s*var\(--accent\)/);
+});

@@ -281,17 +281,16 @@ body.studio-body.dock-workspace-on .inspector-resizer { display: none; }
 .dockws-root .dockws-guide {
   position: absolute;
   box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--raised);
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  color: var(--muted);
-  font-size: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .5);
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: #20242f;
+  border: 1px solid var(--accent);
+  color: #9db9ff;
+  font-size: 15px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .5);
 }
-.dockws-root .dockws-guide.is-hover { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.dockws-root .dockws-guide.is-hover { background: var(--accent); color: #fff; }
 
 /* Floating windows sit above the workspace; only the windows take the pointer. */
 .dockws-root .dockws-floats { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
