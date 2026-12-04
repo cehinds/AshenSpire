@@ -1267,7 +1267,7 @@
       "max": 8
     },
     "tools/score-studio/studio/workspace/topbar/topbarFit.js": {
-      "max": 2
+      "max": 3
     },
     "tools/score-studio/studio/workspace/workspaceBoot.js": {
       "max": 2

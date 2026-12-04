@@ -57,6 +57,11 @@
       "icons": "is-icons",
       "menu": "is-menu"
     },
+    "burger": {
+      "$note": "When the bar has folded Run into one button and the menus still do not fit beside it, the menus fold into the burger. nameMinPx is the room the project name keeps beside the menus before they fold.",
+      "stage": "is-burger",
+      "nameMinPx": 90
+    },
     "stageAttribute": "fit",
     "variables": {
       "run": "--run-w",

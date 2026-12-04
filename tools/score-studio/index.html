@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/game-layer.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/dockPins.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/workspaceTip.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/topbarFit.css" />
 </head>
 <body class="studio-body">
     <div class="frame" id="frame">
@@ -35,6 +36,7 @@
         <div class="group menus">
           <button class="ctl ghost menu-burger" id="btn-burger" title="Menus">☰</button>
           <button class="ctl ghost">File</button><button class="ctl ghost">Edit</button><button class="ctl ghost">View</button><button class="ctl ghost">Git</button><button class="ctl ghost">Tools</button><button class="ctl ghost">Window</button><button class="ctl ghost">Help</button>
+          <span id="studio-project-name" class="studio-project-name"></span>
         </div>
         <span class="split topbar-center">
           <button class="ctl run" id="btn-run" title="Run the chosen build target (F5)">▶ <span id="run-text">Local Overlay</span></button>
@@ -107,7 +109,6 @@
     </div>
     <div id="studio-deploybar" class="studio-deploybar"></div>
     <div id="studio-topbar-right" class="studio-topbar-right">
-      <span id="studio-project-name" class="studio-project-name"></span>
       <div class="studio-brand">
         <span id="draft-status" class="studio-pill is-loading" data-text="menus.topbar.draftLoading"></span>
         <span class="studio-title" data-text="menus.topbar.title"></span>

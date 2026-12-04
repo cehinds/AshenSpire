@@ -1,0 +1,38 @@
+/* The top bar's own additions to the mockup: the project name beside the menus, and the burger
+   that holds the menus when they would run into the fold button. */
+.topbar .menus
+{
+    max-width: 100%;
+}
+
+.topbar .menus .ctl
+{
+    flex: none;
+}
+
+.topbar .menus .studio-project-name
+{
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-left: 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.topbar .menus .studio-project-name.is-dirty
+{
+    color: var(--amber);
+}
+
+.topbar.is-burger .menus .ctl:not(.menu-burger)
+{
+    display: none;
+}
+
+.topbar.is-burger .menu-burger
+{
+    display: inline-flex;
+}

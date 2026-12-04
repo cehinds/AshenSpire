@@ -5,7 +5,7 @@ import { KitFrame } from '../kit/kitHost.js';
 import { Pixels } from '../kit/el.js';
 
 const { fit, ids } = topbar;
-const STAGE_CLASSES = Object.values(fit.stages);
+const STAGE_CLASSES = [...Object.values(fit.stages), fit.burger.stage];
 const PARTS = Object.keys(fit.widths);
 const LAST_STEP = 0;
 const SIDES = 2;
@@ -51,10 +51,35 @@ export function PickTopbarStage(width, menusWidth)
     };
 }
 
+/** True when the menus and the fold button leave the project name too little room. */
+export function MenusNeedBurger(width, menusWidth, foldWidth)
+{
+    return menusWidth + fit.gap + foldWidth + fit.burger.nameMinPx > width;
+}
+
+function menusRowWidth(bar)
+{
+    const buttons = [...bar.querySelectorAll(ids.menuButtons)].filter((button) => !button.hidden);
+    const widths = buttons.reduce((sum, button) => sum + button.offsetWidth, 0);
+    return widths + Math.max(buttons.length - 1, 0) * menuGap(bar);
+}
+
+function menuGap(bar)
+{
+    return parseFloat(getComputedStyle(bar.querySelector(ids.menus)).columnGap) || 0;
+}
+
 function innerWidth(bar)
 {
     const style = getComputedStyle(bar);
     return bar.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+}
+
+function foldMenus(bar, stage, width, menusWidth)
+{
+    const foldWidth = bar.querySelector(`#${ids.fold}`).offsetWidth;
+    const folds = stage === fit.stages.menu && MenusNeedBurger(width, menusWidth, foldWidth);
+    bar.classList.toggle(fit.burger.stage, folds);
 }
 
 /** Picks the stage for the bar's width now and writes its class and size variables. */
@@ -65,11 +90,13 @@ export function FitTopbar()
     {
         return null;
     }
-    const menusWidth = bar.querySelector(ids.menus).scrollWidth;
-    const picked = PickTopbarStage(innerWidth(bar), menusWidth);
     bar.classList.remove(...STAGE_CLASSES);
+    const menusWidth = menusRowWidth(bar);
+    const width = innerWidth(bar);
+    const picked = PickTopbarStage(width, menusWidth);
     bar.classList.add(picked.stage);
     bar.dataset[fit.stageAttribute] = picked.stage;
+    foldMenus(bar, picked.stage, width, menusWidth);
     PARTS.forEach((part) =>
     {
         bar.style.setProperty(fit.variables[part], Pixels(picked.sizes[part]));

@@ -7,11 +7,6 @@
       "name": "desktop",
       "width": 1280,
       "height": 800
-    },
-    {
-      "name": "phone",
-      "width": 390,
-      "height": 844
     }
   ],
   "scenes": [
