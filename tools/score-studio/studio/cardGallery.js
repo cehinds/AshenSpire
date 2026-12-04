@@ -48,6 +48,15 @@ import { StudioText } from '../studioText.js';
 import { DomEvent, KeyName } from './kit/dom.js';
 import { DomIds } from './kit/studioConfig.js';
 import { DecorateTile, SyncTileChecks } from './kit/tileActions.js';
+import {
+    consumeReveal,
+    GalleryTileClass,
+    SELECTED_TILE_CLASS,
+    SelectStudioCard,
+    SelectStudioItem,
+    RevealActiveTile,
+} from './galleryActive.js';
+export { SelectStudioCard, SelectStudioItem, RevealActiveTile };
 import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
 import {
     MatchesToolbar,
@@ -59,18 +68,11 @@ export const GallerySearchId = Object.freeze({
     [GalleryKind.Cards]: 'card-search',
     [GalleryKind.Items]: 'item-filter-search',
 });
-const GalleryTileClass = Object.freeze({
-    [GalleryKind.Cards]: 'studio-card-tile',
-    [GalleryKind.Items]: 'item-grid-tile',
-});
 const ITEM_INSPECT_LEVEL = 'inspect';
-const SELECTED_TILE_CLASS = 'is-selected';
 const NEW_DRAFT_CLASS = 'is-new-draft';
 const SINGLE_VIEW_CLASS = 'is-single';
 const SINGLE_VIEW_MODE = 'single';
 const HIDDEN_CLASS = 'hidden';
-const SECTIONS_SELECTOR = '.gal-sections';
-const REVEAL_SCROLL_OPTIONS = Object.freeze({ block: 'nearest' });
 const CARDS_GRID_ID = DomIds.cardsGrid;
 const NEW_CARD_BUTTON_ID = 'btn-new-card';
 const SHIFT_COUNT_BADGE_ID = 'shift-count-badge';
@@ -124,7 +126,6 @@ const SELECT_KEYS = new Set([
 
 // Each gallery's ids in displayed order, as of its last render.
 export const displayedIds = PerGallery(null);
-const pendingReveal = new Set();
 
 function shiftedRankCount()
 {
@@ -598,119 +599,6 @@ export function FinishGalleryRender(
     );
     consumeReveal(kind);
     NotifyGalleryRendered();
-}
-
-function galleryTileSelector(kind, id)
-{
-    const tileClass = GalleryTileClass[kind];
-    const idAttribute = `${DataAttributePrefix}${TileIdAttribute[kind]}`;
-    return `.${tileClass}[${idAttribute}="${CSS.escape(id)}"]`;
-}
-
-function activeTile(kind)
-{
-    const id = activeEntities.get(kind);
-    if (!id)
-    {
-        return null;
-    }
-    const grid = GalleryGrid(kind);
-    return grid?.querySelector(galleryTileSelector(kind, id)) || null;
-}
-
-function scrollToActiveTile(kind)
-{
-    const tile = activeTile(kind);
-    tile?.scrollIntoView?.(REVEAL_SCROLL_OPTIONS);
-}
-
-// Restoring a view (boot, a tab shown again) keeps a grouped gallery at its top, so its first
-// section heading stays in view; choosing a tile still scrolls to it.
-export function RevealActiveTile(kind)
-{
-    const tile = activeTile(kind);
-    if (tile?.closest(SECTIONS_SELECTOR))
-    {
-        return;
-    }
-    scrollToActiveTile(kind);
-}
-
-// A setter called before a render shows its tile once that render lands.
-function consumeReveal(kind)
-{
-    if (!pendingReveal.delete(kind))
-    {
-        return;
-    }
-    scrollToActiveTile(kind);
-}
-
-function markActiveTile(kind, activeId)
-{
-    const datasetKey = TileIdDatasetKey[kind];
-    for (const tile of document.querySelectorAll(`.${GalleryTileClass[kind]}`))
-    {
-        tile.classList.toggle(SELECTED_TILE_CLASS, tile.dataset[datasetKey] === activeId);
-    }
-}
-
-function renderActiveEntityViews(kind)
-{
-    GalleryView[kind].renderInspector();
-    RenderArtTab();
-    StudioUi.deckListPanelUi?.refresh();
-    StudioUi.cardEditorDockUi?.refresh();
-}
-
-// Without render, a reveal waits for the next gallery render.
-function selectGalleryEntity(
-    kind,
-    id,
-    { render = true, reveal = false } = {},
-)
-{
-    const { id: activeId } = activeEntities.set(kind, id);
-    if (!render)
-    {
-        if (reveal)
-        {
-            pendingReveal.add(kind);
-        }
-        return activeId;
-    }
-    markActiveTile(kind, activeId);
-    renderActiveEntityViews(kind);
-    if (reveal)
-    {
-        scrollToActiveTile(kind);
-    }
-    return activeId;
-}
-
-export function SelectStudioCard(id, options = {})
-{
-    const activeId = selectGalleryEntity(
-        GalleryKind.Cards,
-        id,
-        options,
-    );
-    const rendered = options.render !== false;
-    if (rendered && activeId && IsNarrowLayout() && !StudioUi.cardEditorDockUi)
-    {
-        OpenInspectorSheet();
-    }
-    StudioUi.cardSaveButtonUi?.refresh();
-    return activeId;
-}
-
-export function SelectStudioItem(key, options = {})
-{
-    return selectGalleryEntity(
-        GalleryKind.Items,
-        key,
-        options,
-    );
 }
 
 function showViewMode(mode)
