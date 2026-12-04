@@ -1,0 +1,105 @@
+// The sections only Studio has (Upgrades, Appearances, Art layers, Override, Score parts), drawn
+// after Card text in the mockup's section chrome: one node under Properties that holds a label
+// and rows per section. The panels' section binding makes each label fold and reorder.
+import inspector from '../config/inspector.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { El } from '../kit/el.js';
+import { WorkspaceToast } from '../kit/toast.js';
+import { BindSections } from '../panels/panelsSections.js';
+import { ArtContent, BindArtReorder } from './artSection.js';
+import { ChoiceRowNode } from './choiceRows.js';
+import { MutedLine, ToastWithUndo } from './inspectorUi.js';
+import { StudioEdits } from './studioEdits.js';
+import {
+    AppearanceRows,
+    OverrideRows,
+    PartRows,
+    UpgradeRows,
+} from './studioViewModel.js';
+
+const { classes, tags, attributes, studioSections } = inspector;
+const STUDIO_TEXT = 'workspaceInspector.studio';
+const ART_SECTION = 'art';
+const RowBuilders = Object.freeze({
+    upgrades: UpgradeRows,
+    appearances: AppearanceRows,
+    override: OverrideRows,
+    scoreParts: PartRows,
+});
+
+function studioWords(path, tokens)
+{
+    return StudioText(`${STUDIO_TEXT}.${path}`, tokens);
+}
+
+function labelOfChoice(row, value)
+{
+    return row.choices.find((choice) => choice.value === value)?.label ?? String(value);
+}
+
+function applyChoice(card, row, value)
+{
+    StudioEdits[row.action](card.id, ...row.args, value);
+    const words = studioWords(row.changed, { name: row.label, value: labelOfChoice(row, value) });
+    if (row.undoable === false)
+    {
+        WorkspaceToast(words, null);
+        return;
+    }
+    ToastWithUndo(words);
+}
+
+function rowNode(card, row)
+{
+    return ChoiceRowNode(
+        row,
+        {
+            columns: studioSections.columns,
+            labelWidth: studioSections.labelWidth,
+        },
+        {
+            apply: (picked, value) => applyChoice(card, picked, value),
+            placeholder: studioWords('upgrade.typeNumber'),
+        },
+    );
+}
+
+function labelNode(sectionId)
+{
+    const label = El(tags.div, classes.sectionLabel);
+    label.append(El(tags.span, '', studioWords(`sections.${sectionId}`)));
+    return label;
+}
+
+function rowContent(card, sectionId)
+{
+    const rows = RowBuilders[sectionId](card);
+    return rows.length
+        ? rows.map((row) => rowNode(card, row))
+        : [MutedLine(studioWords(`${sectionId}.none`))];
+}
+
+function sectionNodes(card, sectionId)
+{
+    const content = sectionId === ART_SECTION
+        ? ArtContent(card)
+        : rowContent(card, sectionId);
+    return [labelNode(sectionId), ...content];
+}
+
+/** Adds the Studio-only sections to Properties' body for the card; nothing without a card. */
+export function DrawStudioSections(body, card)
+{
+    if (!card)
+    {
+        return;
+    }
+    const node = El(tags.section, studioSections.classes.node);
+    node.dataset[attributes.node] = studioSections.nodeId;
+    const rows = El(tags.div, studioSections.classes.rows);
+    studioSections.order.forEach((sectionId) => rows.append(...sectionNodes(card, sectionId)));
+    node.append(rows);
+    BindArtReorder(rows, card);
+    body.append(node);
+    BindSections(rows, studioSections.hostId);
+}

@@ -1,0 +1,197 @@
+// Puts the inspector in the dock: when the panels draw the D pane and the card sections, this
+// fills their header, rows and views from the selected Studio card. Wire() installs it; the old
+// inspector tells it (through StudioUi) when the card or its edits changed.
+import inspector from '../config/inspector.json' with { type: 'json' };
+import sections from '../config/sections.json' with { type: 'json' };
+import { StudioUi } from '../../studioState.js';
+import { IsWorkspaceOn } from '../kit/kitHost.js';
+import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
+import { FoldPropsSection, SectionSplitter } from '../panels/panelsSections.js';
+import { GetSectionHeight } from '../panels/panelsSectionsModel.js';
+import { IsFolded } from '../panels/panelsStore.js';
+import { Pixels } from '../kit/el.js';
+import { FillBasicsSection } from './basicsSection.js';
+import { FillEffectsSection } from './effectsSection.js';
+import { RenderDHeader } from './dHeader.js';
+import { IsPropertiesView, ReleaseUndrawnView, RenderDView } from './dViews.js';
+import {
+    InspectedCard,
+    InspectedItem,
+    InspectedKind,
+    OnInspectorChange,
+    ShowInspectedKind,
+} from './inspectorState.js';
+import { RedrawInspector } from './inspectorRedraw.js';
+import { FillTagsSection } from './tagsSection.js';
+import { DrawStudioSections } from './studioSections.js';
+import { FillTextSection } from './textSection.js';
+import { FillItemSection } from './itemSections.js';
+import { GalleryKind } from '../../../workingContext.js';
+
+const { selectors, ids } = inspector;
+const SizedClass = sections.classes.sized;
+const CardSectionIds = Object.values(ids).filter((id) => id !== ids.properties);
+const SectionFillers = Object.freeze({
+    [ids.basics]: FillBasicsSection,
+    [ids.effects]: FillEffectsSection,
+    [ids.tags]: FillTagsSection,
+    [ids.text]: FillTextSection,
+});
+const shownKeys = {
+    [GalleryKind.Cards]: undefined,
+    [GalleryKind.Items]: undefined,
+};
+
+function showsItem()
+{
+    return InspectedKind() === GalleryKind.Items;
+}
+
+function foldKeyOf(sectionId)
+{
+    return `${sections.foldKeys.props}${sectionId}`;
+}
+
+function drawSection(node, sectionId)
+{
+    if (!IsPropertiesView())
+    {
+        return;
+    }
+    const rows = node.querySelector(selectors.rows);
+    const label = rows?.querySelector(selectors.label);
+    if (!label)
+    {
+        return;
+    }
+    if (showsItem())
+    {
+        FillItemSection(sectionId, rows, label, InspectedItem());
+    }
+    else
+    {
+        SectionFillers[sectionId]?.(rows, label, InspectedCard());
+    }
+    const targets = [...rows.children].filter((child) => child !== label);
+    FoldPropsSection(label, targets, sectionId);
+}
+
+function sizeSection(sectionNode, sectionId)
+{
+    const height = GetSectionHeight(sectionId);
+    if (height && !IsFolded(foldKeyOf(sectionId)))
+    {
+        sectionNode.style.height = Pixels(height);
+        sectionNode.classList.add(SizedClass);
+    }
+}
+
+function addSplitters(body)
+{
+    const sectionNodes = [...body.querySelectorAll(selectors.eSection)];
+    sectionNodes.forEach((sectionNode, index) =>
+    {
+        const sectionId = sectionNode.dataset.node;
+        sizeSection(sectionNode, sectionId);
+        const isLast = index === sectionNodes.length - 1;
+        if (!isLast && !IsFolded(foldKeyOf(sectionId)))
+        {
+            sectionNode.after(SectionSplitter(sectionId, sectionNode));
+        }
+    });
+}
+
+function drawProperties(node, head)
+{
+    const custom = head?.querySelector(selectors.custom);
+    if (custom)
+    {
+        RenderDHeader(custom);
+    }
+    const body = node.querySelector(selectors.nodeBody);
+    if (!body)
+    {
+        return;
+    }
+    if (IsPropertiesView())
+    {
+        if (!showsItem())
+        {
+            DrawStudioSections(body, InspectedCard());
+        }
+        addSplitters(body);
+        return;
+    }
+    body.replaceChildren(RenderDView());
+}
+
+function onNodeDrawn(node, id, head)
+{
+    if (id === ids.properties)
+    {
+        drawProperties(node, head);
+        return;
+    }
+    if (CardSectionIds.includes(id))
+    {
+        drawSection(node, id);
+    }
+}
+
+// A sync renders the card and the item inspector one after the other: it only redraws the kind
+// already shown, so the last renderer cannot take the selection from the other kind.
+function follow(kind, shownKey, options)
+{
+    if (options?.sync && InspectedKind() !== kind)
+    {
+        return;
+    }
+    const kindChanged = ShowInspectedKind(kind);
+    const keyChanged = shownKey !== shownKeys[kind];
+    shownKeys[kind] = shownKey;
+    // Another view redraws only when what it shows changes, so editing inside it is not
+    // interrupted.
+    if (kindChanged || IsPropertiesView() || keyChanged)
+    {
+        RedrawInspector();
+    }
+}
+
+function onCardEdited(options)
+{
+    follow(GalleryKind.Cards, InspectedCard()?.id, options);
+}
+
+// The item counterpart: selecting equipment (or editing it) makes it the one inspected.
+function onItemEdited(options)
+{
+    follow(GalleryKind.Items, InspectedItem()?.key, options);
+}
+
+/** Installs the inspector on the panels' hooks; returns the function that removes it. */
+export function InstallInspector()
+{
+    StudioUi.workspaceInspectorUi = {
+        refresh: onCardEdited,
+        refreshItem: onItemEdited,
+    };
+    const removers = [
+        OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn),
+        OnPanelsHook(PanelsHooks.panelsDrawn, ReleaseUndrawnView),
+        OnInspectorChange(RedrawInspector),
+    ];
+    return () =>
+    {
+        StudioUi.workspaceInspectorUi = null;
+        removers.forEach((remove) => remove());
+    };
+}
+
+/** Studio's boot wiring: the inspector joins the dock when the page is the workspace. */
+export function Wire()
+{
+    if (IsWorkspaceOn())
+    {
+        InstallInspector();
+    }
+}

@@ -1,0 +1,271 @@
+// The equipment inspector's sections, drawn in the card sections' panes while an item is the one
+// inspected: Item basics (E2), Traits (E3), Score override (E4) and Score breakdown (E5), in the
+// mockup's section chrome. Every change goes to Studio's item edits as one undoable step.
+import inspector from '../config/inspector.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { DomEvent } from '../../kit/dom.js';
+import { AddItemTrait, AutoNameSelectedItem, RemoveItemTrait } from '../../itemEdits.js';
+import { El } from '../kit/el.js';
+import { WorkspaceToast } from '../kit/toast.js';
+import { ValuePicker } from '../kit/valuePicker.js';
+import { ChoiceRowNode, PickRowValue } from './choiceRows.js';
+import { ItemEdits } from './itemFieldEdits.js';
+import {
+    ItemBaseTraits,
+    ItemBasicsRows,
+    ItemOverrideRows,
+    ItemPartRows,
+    ItemTraitChoices,
+    ItemTraitRows,
+    PART_ID_PREFIX,
+} from './itemViewModel.js';
+import {
+    AddLink,
+    EmptyLine,
+    LockedButton,
+    MutedLine,
+    ToastWithUndo,
+    ValueButton,
+} from './inspectorUi.js';
+import { DecorateItemLabel } from './sectionChrome.js';
+import { ToolButton } from './toolButton.js';
+
+const { item, ids, classes, tags, glyphs, selectors } = inspector;
+const ITEM_TEXT = 'workspaceInspector.item';
+const LAYOUT = {
+    columns: item.columns,
+    labelWidth: item.labelWidth,
+};
+
+function itemWords(path, tokens)
+{
+    return StudioText(`${ITEM_TEXT}.${path}`, tokens);
+}
+
+function labelOfPick(row, value)
+{
+    return row.choices.find((choice) => choice.value === value)?.label ?? String(value);
+}
+
+// Runs the row's edit, then says what changed with an Undo.
+function applyRow(row, value)
+{
+    ItemEdits[row.action](...row.args, value);
+    const name = row.label ?? row.name;
+    ToastWithUndo(itemWords(row.changed, {
+        field: name,
+        name,
+        value: labelOfPick(row, value),
+    }));
+}
+
+function rowNode(row)
+{
+    return ChoiceRowNode(
+        row,
+        LAYOUT,
+        {
+            apply: applyRow,
+            placeholder: row.typeNumber,
+        },
+    );
+}
+
+function retitle(label, sectionId)
+{
+    const title = label.querySelector(selectors.labelTitle);
+    if (title)
+    {
+        title.textContent = itemWords(`sections.${item.sectionTitles[sectionId]}`);
+    }
+}
+
+function nameAutomatically(entry)
+{
+    AutoNameSelectedItem();
+    WorkspaceToast(itemWords('autoName.done', { name: entry.name }), null);
+}
+
+function autoNameButton(entry)
+{
+    const button = ToolButton(glyphs.autoName, itemWords('autoName.label'), '');
+    button.title = itemWords('autoName.tip');
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        nameAutomatically(entry);
+    });
+    return button;
+}
+
+function fillBasics(rows, label, entry)
+{
+    retitle(label, ids.basics);
+    DecorateItemLabel(label, ids.basics, [autoNameButton(entry)]);
+    ItemBasicsRows(entry).forEach((row) => rows.append(rowNode(row)));
+}
+
+function baseChip(trait)
+{
+    const chip = El(tags.span, classes.chip);
+    chip.title = trait.tip;
+    chip.append(trait.text);
+    if (trait.pointsText)
+    {
+        chip.append(El(tags.span, classes.weight, trait.pointsText));
+    }
+    return chip;
+}
+
+function removeTrait(row)
+{
+    RemoveItemTrait(row.index);
+    ToastWithUndo(itemWords('traits.removed', { name: row.name }));
+}
+
+function removeButton(row)
+{
+    const remove = El(tags.button, classes.remove, glyphs.remove);
+    remove.title = itemWords('traits.removeTip');
+    remove.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        removeTrait(row);
+    });
+    return remove;
+}
+
+function traitLine(row)
+{
+    const line = El(tags.div, classes.effectRow);
+    const amount = ValueButton(
+        row.text,
+        row.tip,
+        (anchor) => PickRowValue(anchor, row, {
+            apply: applyRow,
+            placeholder: row.typeNumber,
+        }),
+    );
+    const points = LockedButton(row.pointsText, row.pointsTip);
+    points.classList.add(classes.pts);
+    line.title = row.tip;
+    line.append(
+        LockedButton(row.name, row.tip),
+        amount,
+        El(tags.span, classes.grow),
+        points,
+        removeButton(row),
+    );
+    return line;
+}
+
+function addTrait(choices, value)
+{
+    AddItemTrait(value);
+    const picked = choices.find((choice) => choice.value === value);
+    ToastWithUndo(itemWords('traits.added', { name: picked?.label ?? value }));
+}
+
+function addTraitLink()
+{
+    return AddLink(
+        itemWords('traits.add'),
+        itemWords('traits.addTip'),
+        (anchor) =>
+        {
+            const choices = ItemTraitChoices();
+            ValuePicker(
+                anchor,
+                choices,
+                null,
+                (value) => addTrait(choices, value),
+                { placeholder: itemWords('traits.searchAdd') },
+            );
+        },
+    );
+}
+
+function baseLine(entry, rows)
+{
+    const base = ItemBaseTraits(entry);
+    if (!base.length)
+    {
+        const noneKey = entry.kind === item.kinds.relic
+            ? 'traits.passiveRelic'
+            : 'traits.noBase';
+        rows.append(MutedLine(itemWords(noneKey)));
+        return;
+    }
+    const holder = El(tags.div, classes.chips);
+    base.forEach((trait) => holder.append(baseChip(trait)));
+    rows.append(holder);
+}
+
+function fillTraits(rows, label, entry)
+{
+    retitle(label, ids.effects);
+    const isRelic = entry.kind === item.kinds.relic;
+    DecorateItemLabel(
+        label,
+        ids.effects,
+        isRelic
+            ? []
+            : [addTraitLink()],
+    );
+    baseLine(entry, rows);
+    if (isRelic)
+    {
+        return;
+    }
+    const traits = ItemTraitRows(entry);
+    traits.forEach((row) => rows.append(traitLine(row)));
+    if (!traits.length)
+    {
+        rows.append(MutedLine(itemWords('traits.none')));
+    }
+}
+
+function fillOverride(rows, label, entry)
+{
+    retitle(label, ids.tags);
+    DecorateItemLabel(label, ids.tags);
+    ItemOverrideRows(entry).forEach((row) => rows.append(rowNode(row)));
+}
+
+function fillParts(rows, label, entry)
+{
+    retitle(label, ids.text);
+    DecorateItemLabel(label, ids.text);
+    const parts = ItemPartRows(entry);
+    parts.forEach((row) => rows.append(rowNode(row)));
+    if (!parts.some((row) => row.id.startsWith(PART_ID_PREFIX)))
+    {
+        rows.append(MutedLine(itemWords('parts.none')));
+    }
+}
+
+const Fillers = Object.freeze({
+    [ids.basics]: fillBasics,
+    [ids.effects]: fillTraits,
+    [ids.tags]: fillOverride,
+    [ids.text]: fillParts,
+});
+
+/**
+ * Fills the card section pane with the item's section: the label is renamed and given the item's
+ * chrome, the rows go under it. Without an item the pane says to pick one.
+ */
+export function FillItemSection(sectionId, rows, label, entry)
+{
+    const filler = Fillers[sectionId];
+    if (!filler)
+    {
+        return;
+    }
+    if (!entry)
+    {
+        rows.append(EmptyLine(itemWords('noItem')));
+        return;
+    }
+    filler(rows, label, entry);
+}

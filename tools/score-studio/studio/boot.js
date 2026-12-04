@@ -48,11 +48,13 @@ import {
     InitTemplatesUi,
     InitToolUis,
 } from './studioUis.js';
+import { isLocalServer } from './studioEnv.js';
 import {
-    isLocalServer,
-    NARROW_LAYOUT_QUERY,
-} from './studioEnv.js';
-import { InitDockWorkspace } from './dock/dockWorkspace.js';
+    InitWorkspace,
+    MarkWorkspaceReady,
+    RestoreWorkspaceView,
+} from './workspace/workspaceBoot.js';
+import { LoadAppSettings } from './workspace/settings/appSettings.js';
 import {
     ReadWorkingContext,
     ResolveWorkingContext,
@@ -192,6 +194,7 @@ function restoreWorkingContext()
         cardFilters,
     });
     RestoreSharedAllState(cardSearch);
+    RestoreWorkspaceView();
     StudioUi.deckListPanelUi?.restore({
         deckId,
         search: deckSearch,
@@ -244,12 +247,14 @@ async function boot()
     PopulateRebalanceStatusOptions();
     BuildStudioMenubar();
     WireBootModules();
-    // The dock workspace (when on) must exist before the tool UIs mount into its panes.
-    InitDockWorkspace({ narrowQuery: NARROW_LAYOUT_QUERY });
+    // The workspace must exist before the tool UIs mount.
+    await LoadAppSettings();
+    InitWorkspace();
     InitToolUis();
     applyWebMode();
     InitTemplatesUi();
     await loadSavedWork();
+    MarkWorkspaceReady();
 }
 
 function showBootFailure(error)

@@ -16,15 +16,13 @@
   "scenes": [
     {
       "name": "wording-section-opens-grouped",
-      "url": "/tools/score-studio/?contentSection=wording",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html?contentSection=wording",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -95,15 +93,13 @@
     },
     {
       "name": "edit-shows-preview-lint-and-token-flag",
-      "url": "/tools/score-studio/?contentSection=wording",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html?contentSection=wording",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -225,15 +221,13 @@
     },
     {
       "name": "search-by-text",
-      "url": "/tools/score-studio/?contentSection=wording",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html?contentSection=wording",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -308,15 +302,13 @@
     },
     {
       "name": "switch-sections-and-back",
-      "url": "/tools/score-studio/?contentSection=wording",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html?contentSection=wording",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -378,15 +370,13 @@
     },
     {
       "name": "token-picker-inserts",
-      "url": "/tools/score-studio/?contentSection=wording",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html?contentSection=wording",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {

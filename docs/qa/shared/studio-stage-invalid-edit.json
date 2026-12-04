@@ -1,0 +1,43 @@
+[
+  {
+    "select": {
+      "selector": ".ce-section-select",
+      "value": "mapRules"
+    }
+  },
+  {
+    "wait": {
+      "ms": 1500
+    }
+  },
+  {
+    "click": ".ce-list .ce-entry"
+  },
+  {
+    "wait": {
+      "ms": 500
+    }
+  },
+  {
+    "fill": {
+      "selector": ".ce-form input[aria-label=\"Rests per act\"]",
+      "text": "4"
+    }
+  },
+  {
+    "key": "Tab"
+  },
+  {
+    "wait": {
+      "ms": 500
+    }
+  },
+  {
+    "click": ".ce-toolbar .s-btn-primary:text-is(\"Save\")"
+  },
+  {
+    "wait": {
+      "ms": 2500
+    }
+  }
+]

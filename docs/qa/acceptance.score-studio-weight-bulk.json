@@ -17,18 +17,16 @@
     {
       "name": "Weights menu open",
       "url": "/tools/score-studio/index.html",
-      "ready": "#menu-view",
+      "ready": "[data-workspace-ready]",
       "actions": [
         {
           "wait": {
             "ms": 4000
           }
         },
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-weights-view"
+          "click": ".menu .mi:has-text(\"☐Weights\")"
         },
         {
           "wait": {
@@ -113,18 +111,16 @@
     {
       "name": "Set to 0 asks first",
       "url": "/tools/score-studio/index.html",
-      "ready": "#menu-view",
+      "ready": "[data-workspace-ready]",
       "actions": [
         {
           "wait": {
             "ms": 4000
           }
         },
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-weights-view"
+          "click": ".menu .mi:has-text(\"☐Weights\")"
         },
         {
           "wait": {
@@ -187,18 +183,16 @@
     {
       "name": "Category filter",
       "url": "/tools/score-studio/index.html",
-      "ready": "#menu-view",
+      "ready": "[data-workspace-ready]",
       "actions": [
         {
           "wait": {
             "ms": 4000
           }
         },
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-window"
-        },
-        {
-          "click": "#menu-window-weights-view"
+          "click": ".menu .mi:has-text(\"☐Weights\")"
         },
         {
           "wait": {

@@ -12,23 +12,15 @@
   "scenes": [
     {
       "name": "tile-menu-duplicate-and-rules",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+          "click": ".d-head .d-view"
         },
         {
-          "wait": {
-            "ms": 600
-          }
-        },
-        {
-          "select": {
-            "selector": "#customization-view",
-            "value": "decks"
-          }
+          "click": ".menu .mi:has(span:text-is(\"Deck lists\"))"
         },
         {
           "wait": {
@@ -36,7 +28,7 @@
           }
         },
         {
-          "click": ".deck-workspace-new"
+          "click": "#props .deck-workspace-new"
         },
         {
           "wait": {
@@ -45,12 +37,12 @@
         },
         {
           "fill": {
-            "selector": "dialog[open] input[placeholder=\"My deck\"]",
+            "selector": "dialog[open] input[name=\"name\"]",
             "text": "Phone Deck"
           }
         },
         {
-          "click": "dialog[open] button.s-btn-primary"
+          "click": "dialog[open] button.primary"
         },
         {
           "wait": {
@@ -58,7 +50,7 @@
           }
         },
         {
-          "click": "#deck-workspace-list .deck-workspace-row[data-deck-id]:last-child .deck-tile-menu"
+          "click": "#props #deck-workspace-list .deck-workspace-row[data-deck-id]:last-child .deck-tile-menu"
         },
         {
           "wait": {
@@ -78,17 +70,17 @@
         {
           "kind": "visible",
           "label": "Deck tiles show cost curves",
-          "selector": ".deck-tile-curve"
+          "selector": "#props .deck-tile-curve"
         },
         {
           "kind": "visible",
           "label": "Deck rules warning chip shows",
-          "selector": ".deck-rule-chip"
+          "selector": "#props .deck-rule-chip"
         },
         {
           "kind": "text",
           "label": "Duplicated deck is created",
-          "selector": "#deck-workspace-list .deck-workspace-row[data-deck-id]:last-child .deck-workspace-name",
+          "selector": "#props #deck-workspace-list .deck-workspace-row[data-deck-id]:last-child .deck-workspace-name",
           "includes": "Phone Deck"
         },
         {

@@ -1,0 +1,261 @@
+{
+  "$note": "The workspace kit's sizes, timings, classes and glyphs (studio/workspace/kit/*.js). Words are in studioText/workspaceKit.json.",
+  "pixelUnit": "px",
+  "textKeys": {
+    "notWired": "workspace.notWired",
+    "deleteTip": "workspaceKit.menu.deleteTip",
+    "pickerSearch": "workspaceKit.picker.search",
+    "pickerSearchLabel": "workspaceKit.picker.searchLabel",
+    "pickerUse": "workspaceKit.picker.use",
+    "pickerEmpty": "workspaceKit.picker.empty",
+    "toastDismiss": "workspaceKit.toast.dismiss",
+    "modalOk": "workspaceKit.modal.ok",
+    "modalCancel": "workspaceKit.modal.cancel",
+    "notWiredToast": "workspaceKit.notWiredToast"
+  },
+  "tags": {
+    "div": "div",
+    "hr": "hr",
+    "span": "span",
+    "mark": "mark",
+    "button": "button",
+    "label": "label",
+    "input": "input",
+    "select": "select",
+    "option": "option",
+    "textarea": "textarea",
+    "pre": "pre",
+    "heading": "h3",
+    "paragraph": "p",
+    "style": "style"
+  },
+  "events": {
+    "pointerDown": "pointerdown",
+    "pointerMove": "pointermove",
+    "pointerUp": "pointerup",
+    "pointerEnter": "pointerenter",
+    "pointerLeave": "pointerleave"
+  },
+  "css": {
+    "$note": "The pieces the components CSS generator joins. noteMark starts the keys that are notes, not components.",
+    "noteMark": "$",
+    "stateToken": "&",
+    "open": " { ",
+    "close": " }",
+    "declarationEnd": ";",
+    "declarationGap": " ",
+    "valueSeparator": ": ",
+    "wordPrefix": "-",
+    "listSeparator": ",",
+    "selectorSeparator": ", ",
+    "partSeparator": " ",
+    "blockSeparator": "\n",
+    "layerVariablePrefix": "--z-",
+    "styleId": "component-css"
+  },
+  "componentNames": {
+    "collapsible": "collapsible",
+    "draggable": "draggable",
+    "modal": "modal",
+    "menuButton": "menuButton",
+    "filter": "filter"
+  },
+  "fold": {
+    "$note": "How a label folds: its look, its aria attributes and how a menu heading's fold key is built.",
+    "cursor": "pointer",
+    "role": "button",
+    "roleAttribute": "role",
+    "expandedAttribute": "aria-expanded",
+    "menuKeyPrefix": "menu:",
+    "keySeparator": ":",
+    "separatorTag": "HR"
+  },
+  "menu": {
+    "$note": "Menus: edge and gap sizes in px, classes, the separator entry and how a disabled item looks.",
+    "edgePx": 4,
+    "gapPx": 4,
+    "separatorEntry": "-",
+    "removeGlyph": "✕",
+    "anchorDataKey": "menu",
+    "anchorDataValue": "1",
+    "anchorSelector": "[data-menu]",
+    "ariaLabelAttribute": "aria-label",
+    "checkboxType": "checkbox",
+    "disabledAttribute": "aria-disabled",
+    "disabledValue": "true",
+    "disabledStyle": {
+      "opacity": "0.45",
+      "cursor": "not-allowed"
+    },
+    "classes": {
+      "menu": "menu",
+      "item": "mi",
+      "head": "head",
+      "icon": "ic",
+      "hint": "hint",
+      "danger": "danger",
+      "remove": "ctl icon ghost mi-remove",
+      "open": "is-open"
+    }
+  },
+  "notWired": {
+    "$note": "A control with no Studio behaviour yet stays focusable (aria-disabled, never disabled) and its click says so in a toast. selector finds the disabled buttons whose title carries the not-wired words; flag marks the ones already converted.",
+    "selector": "button[disabled]",
+    "flag": "notWired",
+    "class": "not-wired",
+    "titleSeparator": " · ",
+    "ariaLabelAttribute": "aria-label",
+    "observed": ["disabled", "title"]
+  },
+  "modal": {
+    "$note": "Dialogs: the role, input types, form row types and every class a dialog uses.",
+    "role": "dialog",
+    "roleAttribute": "role",
+    "checkboxType": "checkbox",
+    "textType": "text",
+    "rowTypes": {
+      "select": "select",
+      "textarea": "textarea",
+      "check": "check",
+      "head": "head"
+    },
+    "classes": {
+      "backdrop": "modal-backdrop",
+      "wide": "wide",
+      "formModal": "form-modal",
+      "paragraph": "mt",
+      "pre": "json-pre modal-pre",
+      "row": "cfg-row",
+      "checkRow": "check-row",
+      "key": "k",
+      "control": "ctl",
+      "button": "ctl",
+      "primary": "ctl primary",
+      "danger": "danger",
+      "buttons": "modal-buttons",
+      "item": "mi",
+      "sectionLabel": "section-label"
+    }
+  },
+  "toast": {
+    "$note": "Toasts: how long one stays (durationMs), the grace after the pointer leaves, how many show, and the gap under the topbar in px.",
+    "durationMs": 4200,
+    "leaveGraceMs": 2000,
+    "maxVisible": 4,
+    "topGapPx": 8,
+    "closeGlyph": "×",
+    "stackSelector": ".toast-stack",
+    "topbarSelector": ".topbar",
+    "ariaLabelAttribute": "aria-label",
+    "classes": {
+      "stack": "toast-stack",
+      "item": "toast",
+      "action": "ctl primary",
+      "close": "ctl icon ghost"
+    }
+  },
+  "filter": {
+    "$note": "The filter popover: its classes and glyphs, the default sort, the fold scopes and the text keys.",
+    "defaultSort": "custom",
+    "step": 1,
+    "countSeparator": "  ·  ",
+    "ariaLabelAttribute": "aria-label",
+    "keyDataKey": "key",
+    "rowSelector": ".mi[data-key]",
+    "handleSelector": ".drag-grip",
+    "axis": "y",
+    "scopes": {
+      "pane": "pane-filter",
+      "gallery": "gallery-filter"
+    },
+    "glyphs": {
+      "up": "▲",
+      "down": "▼",
+      "grip": "⋮⋮",
+      "ascending": "↑",
+      "descending": "↓"
+    },
+    "classes": {
+      "order": "order",
+      "grip": "drag-grip",
+      "control": "ctl",
+      "directionButton": "ctl icon",
+      "sortLine": "sortline",
+      "clear": "mi link"
+    },
+    "textKeys": {
+      "show": "workspaceKit.filter.show",
+      "order": "workspaceKit.filter.order",
+      "all": "workspaceKit.filter.all",
+      "allTip": "workspaceKit.filter.allTip",
+      "moveUp": "workspaceKit.filter.moveUp",
+      "moveDown": "workspaceKit.filter.moveDown",
+      "dragToReorder": "workspaceKit.filter.dragToReorder",
+      "dragTipSuffix": "workspaceKit.filter.dragTipSuffix",
+      "onlyDeployed": "workspaceKit.filter.onlyDeployed",
+      "onlyDeployedTip": "workspaceKit.filter.onlyDeployedTip",
+      "class": "workspaceKit.filter.class",
+      "allClasses": "workspaceKit.filter.allClasses",
+      "allClassesTip": "workspaceKit.filter.allClassesTip",
+      "classTip": "workspaceKit.filter.classTip",
+      "sort": "workspaceKit.filter.sort",
+      "sortBy": "workspaceKit.filter.sortBy",
+      "ascending": "workspaceKit.filter.ascending",
+      "descending": "workspaceKit.filter.descending",
+      "groupByType": "workspaceKit.filter.groupByType",
+      "groupByTypeTip": "workspaceKit.filter.groupByTypeTip",
+      "clear": "workspaceKit.filter.clear",
+      "clearTip": "workspaceKit.filter.clearTip"
+    }
+  },
+  "picker": {
+    "$note": "The value dropdown: its classes, the current-value mark, and the data keys on its rows.",
+    "checkGlyph": "✓",
+    "menuTabIndex": -1,
+    "rowSelector": ".mi",
+    "ariaLabelAttribute": "aria-label",
+    "indexDataKey": "index",
+    "typedDataKey": "typed",
+    "scrollOptions": {
+      "block": "nearest"
+    },
+    "classes": {
+      "menu": "menu value-picker",
+      "list": "tag-list",
+      "input": "ctl",
+      "item": "mi",
+      "current": "current",
+      "hint": "hint",
+      "active": "active",
+      "empty": "empty"
+    }
+  },
+  "reorder": {
+    "$note": "Drag to reorder: the landing line's size and gaps in px, how close a pointer must be to a row, and the names the drag uses.",
+    "primaryButton": 0,
+    "verticalAxis": "y",
+    "rowTolerancePx": 6,
+    "lineThicknessPx": 3,
+    "lineCentrePx": 1,
+    "clickGuardMs": 0,
+    "lineGap": {
+      "afterY": 2,
+      "beforeY": 2,
+      "afterX": 4,
+      "beforeX": 6
+    },
+    "controlsSelector": "input, button, select, .no-drag",
+    "dropTargetSelector": "[data-drop].drop",
+    "dropDataKey": "drop",
+    "dropXKey": "dropX",
+    "itemKeyDataKey": "key",
+    "classes": {
+      "line": "drop-line",
+      "dragActive": "drag-active",
+      "dragging": "dragging",
+      "drop": "drop"
+    }
+  },
+  "activeClass": "on",
+  "classSeparator": " "
+}

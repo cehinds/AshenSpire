@@ -1,0 +1,50 @@
+{
+  "$note": "Words of the workspace status bar and the View menu's zoom and text size.",
+  "zoom": {
+    "$note": "The gallery zoom box: its tip, label and the level list's tip; {percent} is a number.",
+    "label": "Zoom",
+    "tip": "Gallery zoom: type a percent, or pick a level",
+    "caretTip": "Zoom levels",
+    "percent": "{percent} %"
+  },
+  "issues": {
+    "$note": "The problems count: the tip, and the words when nothing is wrong.",
+    "tip": "Open the Error List",
+    "none": "No issues found",
+    "okGlyph": "✓",
+    "errorGlyph": "✖",
+    "warningGlyph": "⚠"
+  },
+  "branch": {
+    "$note": "The Git branch at the right end; {branch} is the full branch name.",
+    "glyph": "⎇",
+    "tip": "{branch}: open Git"
+  },
+  "draft": {
+    "$note": "The draft state, shown before the branch.",
+    "tip": "The draft's saved state"
+  },
+  "layout": {
+    "$note": "The dock layout's name, shown before the branch.",
+    "tip": "The dock layout in use"
+  },
+  "view": {
+    "$note": "The View menu's zoom and text size entries and the badge after a text size change.",
+    "zoomHead": "Zoom (whole Studio)",
+    "zoomIn": "Zoom In",
+    "zoomInHint": "Ctrl+= · Ctrl+wheel",
+    "zoomOut": "Zoom Out",
+    "zoomOutHint": "Ctrl+-",
+    "zoomReset": "Reset Zoom",
+    "zoomResetHint": "Ctrl+0",
+    "textHead": "Text size",
+    "textIn": "Larger Text",
+    "textInHint": "Ctrl+Shift+= · Ctrl+Shift+wheel",
+    "textOut": "Smaller Text",
+    "textOutHint": "Ctrl+Shift+-",
+    "textReset": "Reset Text Size",
+    "textResetHint": "Ctrl+Shift+0",
+    "percent": "{percent}%",
+    "textBadge": "Text {percent}%"
+  }
+}

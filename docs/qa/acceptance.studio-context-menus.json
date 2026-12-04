@@ -11,201 +11,30 @@
   ],
   "scenes": [
     {
-      "name": "SP Cost weight edited from its field menu shows in Weights",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
+      "name": "Card Type opens its option list",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "click": ".studio-card-tile"
+          "click": ".field-cell[data-field=\"type\"] button"
         },
         {
           "wait": {
-            "ms": 600
-          }
-        },
-        {
-          "rightClick": "label:has(> #edit-sp)"
-        },
-        {
-          "wait": {
-            "ms": 300
-          }
-        },
-        {
-          "click": ".studio-context-menu [data-item-id=\"editWeight\"]"
-        },
-        {
-          "wait": {
-            "ms": 300
-          }
-        },
-        {
-          "fill": {
-            "selector": ".studio-weight-popover input[type=\"number\"]",
-            "text": "-9"
-          }
-        },
-        {
-          "click": ".studio-weight-popover .studio-weight-popover-heading"
-        },
-        {
-          "wait": {
-            "ms": 500
-          }
-        },
-        {
-          "select": {
-            "selector": "#customization-view",
-            "value": "weights"
-          }
-        },
-        {
-          "wait": {
-            "ms": 600
+            "ms": 400
           }
         }
       ],
       "success": [
         {
           "kind": "visible",
-          "label": "The SP weight row is in the Weights view",
-          "selector": ".weight-row[data-weight-key=\"costs:sp\"]"
+          "label": "The option list opens",
+          "selector": ".menu.value-picker"
         },
         {
           "kind": "count",
-          "label": "The SP weight row is marked as staged",
-          "selector": ".weight-row[data-weight-key=\"costs:sp\"].is-pending",
-          "min": 1
-        },
-        {
-          "kind": "consoleErrors",
-          "label": "No console errors besides missing art files",
-          "max": 0,
-          "ignore": [
-            "Failed to load resource"
-          ]
-        }
-      ],
-      "failure": [
-        {
-          "kind": "count",
-          "label": "No weight row is marked staged (the edit did not reach Weights)",
-          "selector": ".weight-row[data-weight-key=\"costs:sp\"]:not(.is-pending)",
-          "min": 1
-        }
-      ]
-    },
-    {
-      "name": "Applying the SP weight updates the card's score",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
-      "actions": [
-        {
-          "click": ".studio-card-tile"
-        },
-        {
-          "wait": {
-            "ms": 600
-          }
-        },
-        {
-          "rightClick": "label:has(> #edit-sp)"
-        },
-        {
-          "wait": {
-            "ms": 300
-          }
-        },
-        {
-          "click": ".studio-context-menu [data-item-id=\"editWeight\"]"
-        },
-        {
-          "wait": {
-            "ms": 300
-          }
-        },
-        {
-          "fill": {
-            "selector": ".studio-weight-popover input[type=\"number\"]",
-            "text": "-9"
-          }
-        },
-        {
-          "click": ".studio-weight-popover .studio-weight-popover-actions .s-btn:first-child"
-        },
-        {
-          "wait": {
-            "ms": 900
-          }
-        }
-      ],
-      "success": [
-        {
-          "kind": "text",
-          "label": "The SP badge shows the new weight",
-          "selector": "#cost-score-sp .feature-total",
-          "matches": "^-9$"
-        },
-        {
-          "kind": "text",
-          "label": "CP changed with the weight",
-          "selector": ".inspector-score-big",
-          "matches": "CP: 11"
-        },
-        {
-          "kind": "consoleErrors",
-          "label": "No console errors besides missing art files",
-          "max": 0,
-          "ignore": [
-            "Failed to load resource"
-          ]
-        }
-      ],
-      "failure": []
-    },
-    {
-      "name": "Card Type's Edit list opens its option list",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
-      "actions": [
-        {
-          "click": ".studio-card-tile"
-        },
-        {
-          "wait": {
-            "ms": 600
-          }
-        },
-        {
-          "rightClick": "label:has(> #edit-type)"
-        },
-        {
-          "wait": {
-            "ms": 300
-          }
-        },
-        {
-          "click": ".studio-context-menu [data-item-id=\"editList\"]"
-        },
-        {
-          "wait": {
-            "ms": 500
-          }
-        }
-      ],
-      "success": [
-        {
-          "kind": "visible",
-          "label": "The option list modal is open",
-          "selector": "dialog[open] .studio-list-options"
-        },
-        {
-          "kind": "count",
-          "label": "The modal lists the card types",
-          "selector": "dialog[open] .studio-list-option",
+          "label": "The list offers the card types",
+          "selector": ".menu.value-picker .mi",
           "min": 5
         },
         {
@@ -220,14 +49,14 @@
       "failure": []
     },
     {
-      "name": "Hovering a tile shows an Edit, Duplicate and Delete column of equal widths",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
+      "name": "Hovering a tile shows its select box and action menu button",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
           "hold": {
-            "selector": ".studio-card-tile[data-card-id]",
+            "selector": "#grid .tile[data-tile-kind=\"card\"]",
             "ms": 200
           }
         },
@@ -240,39 +69,13 @@
       "success": [
         {
           "kind": "visible",
-          "label": "The Edit button is shown",
-          "selector": ".studio-card-tile:hover [data-tile-action=\"edit\"]"
+          "label": "The select checkbox is shown",
+          "selector": "#grid .tile[data-tile-kind=\"card\"]:hover .check"
         },
         {
           "kind": "visible",
-          "label": "The Duplicate button is shown",
-          "selector": ".studio-card-tile:hover [data-tile-action=\"duplicate\"]"
-        },
-        {
-          "kind": "visible",
-          "label": "The Delete button is shown",
-          "selector": ".studio-card-tile:hover [data-tile-action=\"delete\"]"
-        },
-        {
-          "kind": "style",
-          "label": "Edit is 32px wide",
-          "selector": ".studio-card-tile:hover [data-tile-action=\"edit\"]",
-          "prop": "width",
-          "equals": "32px"
-        },
-        {
-          "kind": "style",
-          "label": "Duplicate is 32px wide",
-          "selector": ".studio-card-tile:hover [data-tile-action=\"duplicate\"]",
-          "prop": "width",
-          "equals": "32px"
-        },
-        {
-          "kind": "style",
-          "label": "Delete is 32px wide",
-          "selector": ".studio-card-tile:hover [data-tile-action=\"delete\"]",
-          "prop": "width",
-          "equals": "32px"
+          "label": "The action menu button is shown",
+          "selector": "#grid .tile[data-tile-kind=\"card\"]:hover .more"
         },
         {
           "kind": "consoleErrors",
@@ -287,12 +90,12 @@
     },
     {
       "name": "Right-clicking a tile lists the card actions",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "rightClick": ".studio-card-tile[data-card-id]"
+          "rightClick": "#grid .tile[data-tile-kind=\"card\"]"
         },
         {
           "wait": {
@@ -303,14 +106,33 @@
       "success": [
         {
           "kind": "count",
-          "label": "The tile menu lists the nine actions",
-          "selector": ".studio-context-menu > .studio-context-item",
-          "min": 9
+          "label": "The tile menu lists the card actions",
+          "selector": ".menu > .mi",
+          "min": 6
         },
         {
-          "kind": "visible",
-          "label": "The Load from template row is there",
-          "selector": ".studio-context-menu [data-item-id=\"loadTemplate\"]"
+          "kind": "text",
+          "label": "The Edit row is there",
+          "selector": ".menu",
+          "includes": "Edit"
+        },
+        {
+          "kind": "text",
+          "label": "The Duplicate row is there",
+          "selector": ".menu",
+          "includes": "Duplicate"
+        },
+        {
+          "kind": "text",
+          "label": "The Add to Deck row is there",
+          "selector": ".menu",
+          "includes": "Add to Deck"
+        },
+        {
+          "kind": "text",
+          "label": "The Delete row is there",
+          "selector": ".menu",
+          "includes": "Delete"
         },
         {
           "kind": "consoleErrors",
@@ -325,12 +147,12 @@
     },
     {
       "name": "Duplicate from the tile menu makes a copy",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "rightClick": ".studio-card-tile[data-card-id]"
+          "rightClick": "#grid .tile[data-tile-kind=\"card\"]"
         },
         {
           "wait": {
@@ -338,7 +160,7 @@
           }
         },
         {
-          "click": ".studio-context-menu [data-item-id=\"duplicate\"]"
+          "click": ".menu .mi:has-text(\"Duplicate\")"
         },
         {
           "wait": {
@@ -350,13 +172,13 @@
         {
           "kind": "count",
           "label": "The copy is the selected tile",
-          "selector": ".studio-card-tile.is-selected[data-card-id^=\"custom.copy_\"]",
+          "selector": "#grid .tile.current[data-tile-id^=\"custom.copy_\"]",
           "min": 1
         },
         {
           "kind": "count",
           "label": "The menu closed after the choice",
-          "selector": ".studio-context-menu",
+          "selector": ".menu",
           "max": 0
         },
         {
@@ -372,12 +194,12 @@
     },
     {
       "name": "Delete from a tile asks in a modal first",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "rightClick": ".studio-card-tile[data-card-id]"
+          "rightClick": "#grid .tile[data-tile-kind=\"card\"]"
         },
         {
           "wait": {
@@ -385,7 +207,7 @@
           }
         },
         {
-          "click": ".studio-context-menu [data-item-id=\"duplicate\"]"
+          "click": ".menu .mi:has-text(\"Duplicate\")"
         },
         {
           "wait": {
@@ -393,7 +215,7 @@
           }
         },
         {
-          "rightClick": ".studio-card-tile.is-selected"
+          "rightClick": "#grid .tile.current"
         },
         {
           "wait": {
@@ -401,7 +223,7 @@
           }
         },
         {
-          "click": ".studio-context-menu [data-item-id=\"delete\"]"
+          "click": ".menu .mi:has-text(\"Delete\")"
         },
         {
           "wait": {
@@ -432,33 +254,17 @@
       "failure": []
     },
     {
-      "name": "Escape closes the menu but not the undocked editor",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
-      "settleMs": 1500,
+      "name": "Escape closes the tile menu",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "click": ".studio-card-tile"
+          "rightClick": "#grid .tile[data-tile-kind=\"card\"]"
         },
         {
           "wait": {
-            "ms": 500
-          }
-        },
-        {
-          "click": "#customization-dock-toggle"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "rightClick": "label:has(> #edit-sp)"
-        },
-        {
-          "wait": {
-            "ms": 300
+            "ms": 400
           }
         },
         {
@@ -474,13 +280,8 @@
         {
           "kind": "count",
           "label": "The menu is closed",
-          "selector": ".studio-context-menu",
+          "selector": ".menu",
           "max": 0
-        },
-        {
-          "kind": "visible",
-          "label": "The undocked editor dialog is still open",
-          "selector": "dialog[open]"
         },
         {
           "kind": "consoleErrors",

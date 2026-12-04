@@ -55,6 +55,7 @@ import {
 import { RenderUpgradeSection } from './upgradeSection.js';
 import { RenderCardTextView } from './cardTextView.js';
 import { UpgradePreview } from './upgradePreview.js';
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 
 // Tags kept off the Active Features list: bookkeeping the inspector edits elsewhere.
 const HIDDEN_TAG_PREFIXES = Object.freeze([
@@ -678,8 +679,15 @@ export function ShownTagsOf(def)
     );
 }
 
-export function RenderInspector()
+// options.sync marks a render of every view at once, which must not change what is inspected.
+export function RenderInspector(options)
 {
+    if (IsWorkspaceOn())
+    {
+        // The workspace draws the card from its own inspector; the hidden sheet is not kept.
+        StudioUi.workspaceInspectorUi?.refresh(options);
+        return;
+    }
     const def = SelectedCardDef();
     if (!def)
     {

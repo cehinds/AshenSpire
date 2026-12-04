@@ -1,0 +1,489 @@
+{
+  "$note": "Mockup components and icons, as the mockup holds them. extends names a parent and lists only overrides; the CSS generator turns css, parts and states into rules and html into the element. Words sit in studioText/workspaceKit.json.",
+  "icons": {
+    "pin": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M5.5 1.5h5l-.8 4.2 2.3 2.6v1.2H8.6v4.6L8 15.5l-.6-1.4V9.5H4V8.3l2.3-2.6z\"/></svg>",
+    "bookmark": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M4.5 2h7v12l-3.5-2.6L4.5 14z\"/></svg>"
+  },
+  "components": {
+    "$note": "Every UI part as JSON. extends names a parent; only overrides are listed. Studio turns css, parts and states into CSS and html into the element.",
+    "$parents": {
+      "$note": "Every component belongs to one family. The parent holds the core behaviour; children inherit it and list only overrides. Studio builds each child's CSS, HTML and events from its family.",
+      "pane": {
+        "behaviour": [
+          "fold by title click",
+          "drag by title to dock, float, tab, split side by side or tear off into C",
+          "right-click title: dock menu (left, right, bottom, floating, C, auto hide this pane)",
+          "its own pin hides just it",
+          "resize by its splitters or lower edge",
+          "double-click title: float / full screen",
+          "pin: auto-hide to an edge tab",
+          "resize with snapping",
+          "right-click: VS dock menu",
+          "Window and Tools list it"
+        ],
+        "children": [
+          "Inspector",
+          "Properties",
+          "Properties sections (E2 to E6)",
+          "Deploy & Lists",
+          "Gallery sections",
+          "Playtest",
+          "Code",
+          "Terminal",
+          "Hierarchy",
+          "Git and its views",
+          "Extensions",
+          "Structure",
+          "Assets",
+          "Solution Explorer",
+          "History",
+          "torn-off sections",
+          "split-pane parts (S2 to S4)",
+          "a whole dock"
+        ]
+      },
+      "floatingWindow": {
+        "extends": "pane",
+        "behaviour": [
+          "full screen and restore",
+          "dock back with the pin",
+          "remembers its last size",
+          "snaps to a grid and the edges"
+        ],
+        "children": [
+          "any pane floated"
+        ]
+      },
+      "tab": {
+        "behaviour": [
+          "[name pin ×]",
+          "click to show",
+          "middle-click closes",
+          "drag to reorder or move",
+          "pin keeps it first",
+          "right-click: every VS tab option",
+          "set tab color",
+          "reopen closed (Ctrl+Shift+T)"
+        ],
+        "children": [
+          "C document tabs",
+          "Code tabs",
+          "tab-group tabs",
+          "edge tabs",
+          "JSON tabs",
+          "Terminal tabs",
+          "Git and Structure view tabs"
+        ]
+      },
+      "modal": {
+        "behaviour": [
+          "opens centred over the frame",
+          "Esc or a click outside cancels",
+          "first field focused",
+          "Enter confirms",
+          "danger style for destructive actions",
+          "named cancel with its own result"
+        ],
+        "children": [
+          "confirm",
+          "rename and input",
+          "section settings (✎)",
+          "export",
+          "import",
+          "Publish",
+          "Create pull request",
+          "Git settings",
+          "Make a parent"
+        ]
+      },
+      "menuButton": {
+        "behaviour": [
+          "⋮ opens a menu",
+          "foldable heads",
+          "a tip on every item",
+          "keyboard: arrows, Enter, Esc",
+          "closes on outside click",
+          "submenus replace in place"
+        ],
+        "children": [
+          "tile ⋮",
+          "D3",
+          "section ⋮",
+          "Deploy & Lists row ⋮",
+          "panel header ⋮",
+          "Git branch ⋮",
+          "Extensions ⋮",
+          "A2 menus",
+          "right-click menus"
+        ]
+      },
+      "dropdown": {
+        "behaviour": [
+          "shows the current value",
+          "searchable list",
+          "tips on options",
+          "recent choices first",
+          "typed numbers allowed where numeric",
+          "keyboard"
+        ],
+        "children": [
+          "Card basics values",
+          "effect values",
+          "trigger words",
+          "Class and Type in D",
+          "D1 view",
+          "B11 view",
+          "branch pickers",
+          "Run target",
+          "Publish"
+        ]
+      },
+      "filter": {
+        "extends": "dropdown",
+        "behaviour": [
+          "types with All and order",
+          "classes with All",
+          "sort and direction",
+          "count badge when narrowed"
+        ],
+        "children": [
+          "B3 gallery filter",
+          "G2 lists filter"
+        ]
+      },
+      "collapsible": {
+        "behaviour": [
+          "click the whole label row to fold",
+          "buttons in the row do not fold",
+          "+ Add and ✎ show on hover",
+          "Undo and Apply show after a change",
+          "⋮ exports and imports just this part",
+          "fold state saved"
+        ],
+        "children": [
+          "section labels",
+          "panel titles",
+          "menu heads",
+          "Files (K1)",
+          "notes"
+        ]
+      },
+      "draggable": {
+        "behaviour": [
+          "drag past a few pixels to start",
+          "a landing line or preview shows where it goes",
+          "Esc cancels",
+          "snaps where snapping applies",
+          "click after drag is ignored"
+        ],
+        "children": [
+          "tiles",
+          "list rows",
+          "row B controls",
+          "panes",
+          "tabs",
+          "splitters",
+          "graph nodes and wires"
+        ]
+      }
+    },
+    "iconButton": {
+      "html": {
+        "tag": "button",
+        "classes": [
+          "ctl",
+          "icon",
+          "ghost"
+        ]
+      },
+      "css": {
+        "width": "24px",
+        "height": "24px",
+        "minWidth": "24px",
+        "padding": "0",
+        "flex": "none",
+        "justifyContent": "center"
+      }
+    },
+    "pin": {
+      "extends": "iconButton",
+      "select": ".ctl.icon.pin",
+      "html": {
+        "classes": [
+          "pin"
+        ],
+        "icon": "pin"
+      },
+      "css": {
+        "width": "16px",
+        "height": "16px",
+        "minWidth": "16px",
+        "margin": "-4px -5px 0 -3px",
+        "alignSelf": "flex-start",
+        "color": "var(--muted)"
+      },
+      "parts": {
+        "svg": {
+          "width": "10px",
+          "height": "10px",
+          "fill": "none",
+          "stroke": "currentColor",
+          "strokeWidth": "1.3",
+          "strokeLinejoin": "round"
+        }
+      },
+      "states": {
+        "&:hover": {
+          "color": "var(--fg)"
+        },
+        "&.on, &.on:hover": {
+          "color": "var(--accent)"
+        },
+        "&.on svg": {
+          "fill": "currentColor"
+        },
+        "&:not(.on) svg": {
+          "transform": "rotate(90deg)"
+        }
+      }
+    },
+    "tab": {
+      "select": ".vs-tab",
+      "html": {
+        "tag": "div",
+        "classes": [
+          "vs-tab"
+        ],
+        "pin": true,
+        "close": true
+      },
+      "css": {
+        "display": "inline-flex",
+        "alignItems": "center",
+        "gap": "4px",
+        "cursor": "pointer",
+        "whiteSpace": "nowrap",
+        "userSelect": "none"
+      },
+      "states": {
+        "&.colored": {
+          "boxShadow": "inset 0 -2px 0 var(--tab-color)"
+        },
+        "& > .x": {
+          "border": "0",
+          "background": "none",
+          "color": "var(--muted)",
+          "cursor": "pointer",
+          "padding": "0 3px",
+          "opacity": "0"
+        },
+        "&:hover > .x, &.active > .x": {
+          "opacity": "1"
+        },
+        "& > .pin": {
+          "opacity": "0"
+        },
+        "&:hover > .pin, &.active > .pin, & > .pin.on": {
+          "opacity": "1"
+        }
+      }
+    },
+    "tab.well": {
+      "extends": "tab",
+      "html": {
+        "classes": [
+          "well-tab"
+        ]
+      }
+    },
+    "tab.code": {
+      "extends": "tab",
+      "html": {
+        "classes": [
+          "code-tab"
+        ]
+      }
+    },
+    "tab.group": {
+      "extends": "tab",
+      "html": {
+        "classes": [
+          "doc-tab"
+        ]
+      }
+    },
+    "tab.json": {
+      "extends": "tab",
+      "html": {
+        "classes": [
+          "well-tab",
+          "json-tab"
+        ]
+      }
+    },
+    "tab.terminal": {
+      "extends": "tab",
+      "html": {
+        "classes": [
+          "term-tab"
+        ],
+        "pin": false
+      }
+    },
+    "tab.edge": {
+      "extends": "tab",
+      "html": {
+        "tag": "button",
+        "classes": [
+          "edge-tab"
+        ],
+        "pin": false,
+        "close": false
+      }
+    },
+    "tab.view": {
+      "extends": "tab",
+      "html": {
+        "classes": [
+          "term-tab"
+        ],
+        "pin": false,
+        "close": false
+      }
+    },
+    "bookmark": {
+      "extends": "pin",
+      "select": ".ctl.icon.pin.bookmark",
+      "html": {
+        "classes": [
+          "bookmark"
+        ],
+        "icon": "bookmark"
+      },
+      "css": {
+        "width": "24px",
+        "height": "24px",
+        "minWidth": "24px",
+        "margin": "0",
+        "alignSelf": "center"
+      },
+      "parts": {
+        "svg": {
+          "width": "12px",
+          "height": "12px"
+        }
+      },
+      "states": {
+        "&:not(.on) svg": {
+          "transform": "none"
+        }
+      }
+    },
+    "menuButton": {
+      "extends": "iconButton",
+      "html": {
+        "classes": [
+          "menu-button"
+        ],
+        "text": "⋮"
+      },
+      "behaviour": {
+        "opensOn": "click",
+        "closeOnOutside": true
+      }
+    },
+    "dropdown": {
+      "html": {
+        "tag": "button",
+        "classes": [
+          "ctl",
+          "val"
+        ]
+      },
+      "behaviour": {
+        "searchable": true,
+        "recentFirst": true
+      }
+    },
+    "filter": {
+      "extends": "dropdown",
+      "html": {
+        "classes": [
+          "filter-button"
+        ]
+      },
+      "behaviour": {
+        "countBadge": true
+      }
+    },
+    "modal": {
+      "html": {
+        "tag": "div",
+        "classes": [
+          "modal"
+        ]
+      },
+      "behaviour": {
+        "closeOnEsc": true,
+        "closeOnBackdrop": true,
+        "focusFirst": true
+      }
+    },
+    "collapsible": {
+      "behaviour": {
+        "ignore": ".no-fold",
+        "keys": [
+          "Enter",
+          " "
+        ],
+        "tipKey": "workspaceKit.fold.tip"
+      }
+    },
+    "draggable": {
+      "behaviour": {
+        "startPx": 5,
+        "cancelKey": "Escape"
+      }
+    },
+    "pane": {
+      "behaviour": {
+        "titleDoubleClick": "float",
+        "foldOnTitleClick": true
+      }
+    },
+    "floatingWindow": {
+      "extends": "pane",
+      "behaviour": {
+        "titleDoubleClick": "fullScreen"
+      }
+    },
+    "pin.toolbar": {
+      "extends": "pin",
+      "select": "#tb-pin",
+      "css": {
+        "margin": "-7px -9px 0 -5px"
+      }
+    },
+    "pin.tab": {
+      "extends": "pin",
+      "select": ".vs-tab .ctl.icon.pin",
+      "css": {
+        "margin": "0 -2px 0 0",
+        "alignSelf": "center",
+        "opacity": "0"
+      },
+      "states": {
+        ".vs-tab:hover &, .vs-tab.active &, &.on": {
+          "opacity": "1"
+        }
+      }
+    },
+    "pin.float": {
+      "extends": "pin",
+      "select": ".float-controls .ctl.icon.pin",
+      "css": {
+        "margin": "-4px -4px 0 -3px"
+      }
+    }
+  }
+}

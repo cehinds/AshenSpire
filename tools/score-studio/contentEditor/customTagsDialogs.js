@@ -2,18 +2,17 @@
 // and confirm deletion. Every word and class comes from customTags.json.
 import { FillTemplate } from '../../../src/model/textTemplate.js';
 import { COMBAT_OPCODES } from '../../../src/model/schemas.js';
-import editTable from '../studio/cardInspectorEdits.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
 import { Capitalise, studioRegistries } from '../studio/studioCore.js';
+import { NewEffect } from '../studio/featureDefaults.js';
 import { Button, El } from './dom.js';
 
 const REMOVE_MARK = '×';
 const APPLY_STATUS_OP = 'applyStatus';
 const EFFECT_TEXT_PREFIX = 'editorDock.addFeature.effects.';
-const SELF_TARGET = 'self';
 const ENEMY_TARGET = 'enemy';
 const NON_ALNUM = /[^a-zA-Z0-9]+/g;
-const newFeature = editTable.newFeature;
+const NO_CARD = Object.freeze({});
 
 function slugOf(name)
 {
@@ -38,17 +37,10 @@ function effectLabel(op)
         : Capitalise(op);
 }
 
+// A composite tag's effect starts like a card's new effect, aimed at the default target.
 function defaultEffectFor(op)
 {
-    const target = newFeature.selfTargetOps.includes(op)
-        ? SELF_TARGET
-        : ENEMY_TARGET;
-    return {
-        op,
-        target,
-        amount: newFeature.effectAmounts[op] ?? newFeature.defaultEffectAmount,
-        ...(newFeature.effectExtras[op] || {}),
-    };
+    return NewEffect(NO_CARD, op);
 }
 
 function registeredTagOptions()

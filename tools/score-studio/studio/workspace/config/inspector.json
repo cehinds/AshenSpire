@@ -1,0 +1,497 @@
+{
+  "$note": "The inspector's classes, ids, glyphs, views and card basics fields (studio/workspace/inspector/*.js). Words are in studioText/workspaceInspector.json.",
+  "storageKey": "scoreStudio.workspace.inspector",
+  "$note_storageKey": "Where the inspector keeps its own preferences: the basics fields shown and each section's settings.",
+  "tags": {
+    "div": "div",
+    "section": "section",
+    "span": "span",
+    "button": "button",
+    "input": "input",
+    "image": "img"
+  },
+  "classes": {
+    "$note": "The mockup's class names for the inspector's markup; the ported CSS styles them.",
+    "dHead": "d-head",
+    "tight": "tight",
+    "dCard": "d-card",
+    "dSep": "caret d-sep",
+    "dView": "ctl d-view",
+    "dRight": "group d-right",
+    "dPage": "d-page",
+    "dPageRows": "d-page rows",
+    "nameEdit": "ctl name-edit",
+    "cp": "cp",
+    "caret": "caret",
+    "lock": "ctl icon ghost lock",
+    "lockOn": "on",
+    "rows": "rows",
+    "row": "row",
+    "key": "k",
+    "muted": "mt",
+    "grow": "grow",
+    "empty": "empty",
+    "lineRow": "line-row",
+    "lineValue": "v",
+    "sectionLabel": "section-label",
+    "fieldCell": "field-cell",
+    "inherited": "inherited",
+    "sourceDot": "source-dot",
+    "remove": "x",
+    "noFold": "no-fold",
+    "addLink": "no-fold add-link",
+    "sectionTools": "no-fold section-tools",
+    "toolButton": "ctl ghost mini",
+    "toolSave": "save",
+    "toolIcon": "tool-icon",
+    "toolWord": "tool-word",
+    "sectionPencil": "ctl icon ghost no-fold sec-edit",
+    "sectionCode": "ctl icon ghost no-fold sec-edit sec-code",
+    "sectionMore": "no-fold sec-more sec-edit",
+    "ctl": "ctl",
+    "group": "group",
+    "dropdown": "dropdown",
+    "effectRow": "line-row effect-row",
+    "effectWrap": "effect-wrap",
+    "effectDetails": "effect-details",
+    "effectField": "effect-field",
+    "effectMath": "effect-math mt",
+    "open": "open",
+    "pts": "pts",
+    "chips": "chips",
+    "chip": "chip",
+    "weight": "w",
+    "tagPicker": "menu tag-picker",
+    "tagList": "tag-list",
+    "head": "head",
+    "menuItem": "mi",
+    "hint": "hint",
+    "active": "active",
+    "searchInput": "ctl"
+  },
+  "attributes": {
+    "$note": "Data and aria attributes the inspector sets.",
+    "ariaLabel": "aria-label",
+    "ariaPressed": "aria-pressed",
+    "menu": "menu",
+    "menuValue": "1",
+    "field": "field",
+    "source": "source",
+    "dataLabel": "lbl",
+    "node": "node",
+    "effect": "effect",
+    "tag": "tag",
+    "keyword": "keyword",
+    "fieldCols": "--field-cols",
+    "fieldLabel": "--field-label"
+  },
+  "selectors": {
+    "$note": "Where the header and the sections live inside a drawn node.",
+    "custom": ".custom",
+    "nodeBody": ":scope > .node-body",
+    "rows": ":scope > .rows",
+    "label": ":scope > .section-label",
+    "labelName": ":scope > .section-label > span",
+    "eSection": ":scope > .e-section",
+    "dCard": ".d-card",
+    "pin": ":scope > .pin",
+    "menuItems": ".mi",
+    "labelTitle": "span"
+  },
+  "ids": {
+    "$note": "Pane ids the inspector fills.",
+    "properties": "D",
+    "basics": "E2",
+    "effects": "E3",
+    "tags": "E4",
+    "text": "E5",
+    "triggers": "E6"
+  },
+  "glyphs": {
+    "view": "▾",
+    "separator": "·",
+    "remove": "×",
+    "pencil": "✎",
+    "code": "</>",
+    "undo": "↶",
+    "apply": "✓",
+    "backToApplied": "↺",
+    "fieldIcon": "◆",
+    "autoName": "✦"
+  },
+  "lockIcon": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"7\" width=\"9\" height=\"7\" rx=\"1.5\"/><path d=\"M5.5 7V5a2.5 2.5 0 0 1 5 0v2\"/></svg>",
+  "views": {
+    "$note": "The D header's view menu, in order. mount is where the view's Studio element lives (a selector, or a StudioUi handle whose element it is); start is the Studio function that fills it. pane is the workspace pane that can show the same element: while it is open the view says so and offers to show it.",
+    "default": "properties",
+    "mountedStyle": {
+      "$note": "What a mounted Studio element is given so it shows in the page: the old pane's own rule for its views (a tab panel is hidden until it is the active tab).",
+      "display": "flex",
+      "flex-direction": "column",
+      "height": "auto",
+      "overflow": "visible"
+    },
+    "list": [
+      {
+        "id": "properties",
+        "icon": "☰"
+      },
+      {
+        "id": "design",
+        "icon": "◐",
+        "mount": { "selector": "#tab-art" },
+        "start": "renderArt",
+        "pane": "X:design"
+      },
+      {
+        "id": "weights",
+        "icon": "⚖",
+        "mount": { "selector": "#tab-weights" },
+        "start": "renderWeights",
+        "pane": "X:weights"
+      },
+      {
+        "id": "icons",
+        "icon": "◇",
+        "mount": { "handle": "cardIconsUi" },
+        "start": "showIcons"
+      },
+      {
+        "id": "rules",
+        "icon": "§",
+        "mount": { "selector": "#tab-content" },
+        "start": "openRules",
+        "pane": "X:rules"
+      },
+      {
+        "id": "play",
+        "icon": "▶",
+        "mount": { "selector": "#play-game-host" },
+        "start": "loadPlay",
+        "pane": "J"
+      },
+      {
+        "id": "decks",
+        "icon": "▤",
+        "mount": { "handle": "deckListPanelUi" },
+        "start": "refreshDecks"
+      }
+    ]
+  },
+  "fit": {
+    "$note": "The header's narrow state: the class and type buttons move into the card menu when the name has no room.",
+    "overlapSlackPx": 1
+  },
+  "menu": {
+    "$note": "How the card menu shows Studio's own actions: an icon per action (by its studioText key), the danger ones, and the ones the workspace has no use for.",
+    "defaultIcon": "◆",
+    "icons": {
+      "editorDock.cardMenu.duplicate": "⧉",
+      "editorDock.cardMenu.saveTemplate": "⤓",
+      "editorDock.cardMenu.delete": "🗑",
+      "editorDock.cardMenu.reset": "↺",
+      "editorDock.deckFields.addPrompt": "+",
+      "editorDock.cardMenu.removeFromDeck": "−",
+      "editorDock.cardMenu.rebalance": "⚖",
+      "editorDock.cardMenu.editArt": "◐",
+      "editorDock.cardMenu.viewJson": "{}",
+      "editorDock.cardMenu.exportJson": "⤓"
+    },
+    "dangerKeys": [
+      "editorDock.cardMenu.delete"
+    ],
+    "confirms": {
+      "$note": "The actions that ask in a modal before they run, by their studioText label key; each names the keys of the title, the text and the confirm button. {name} is the card.",
+      "editorDock.cardMenu.delete": {
+        "title": "editorDock.paneActions.confirmDelete.heading",
+        "text": "editorDock.paneActions.confirmDelete.note",
+        "confirm": "editorDock.paneActions.confirmDelete.confirm"
+      },
+      "editorDock.cardMenu.reset": {
+        "title": "workspaceInspector.menu.confirmReset.heading",
+        "text": "workspaceInspector.menu.confirmReset.note",
+        "confirm": "workspaceInspector.menu.confirmReset.confirm"
+      }
+    },
+    "confirmNameToken": "name",
+    "autoName": {
+      "$note": "The Auto-name row of the card menu: studioText keys for its words. on is the state the card is in now: hint shows it, toast says what the click did.",
+      "label": "workspaceInspector.menu.autoName.label",
+      "tip": "workspaceInspector.menu.autoName.tip",
+      "on": {
+        "hint": "workspaceInspector.menu.autoName.on",
+        "toast": "workspaceInspector.menu.autoName.toastOff"
+      },
+      "off": {
+        "hint": "workspaceInspector.menu.autoName.off",
+        "toast": "workspaceInspector.menu.autoName.toastOn"
+      }
+    },
+    "skipKeys": [
+      "editorDock.cardMenu.resetSectionOrder",
+      "editorDock.pane.undock"
+    ],
+    "deckMenu": {
+      "$note": "Add to deck and Remove from deck open a menu of decks instead of a dialog. labelKey names the Studio card action, action is the pane action it runs, headKey the heading; heldMark shows beside a deck that already holds the card.",
+      "heldMark": "✓",
+      "directions": {
+        "add": {
+          "labelKey": "editorDock.deckFields.addPrompt",
+          "action": "addToDeck",
+          "icon": "+",
+          "headKey": "workspaceInspector.menu.deck.addHead"
+        },
+        "remove": {
+          "labelKey": "editorDock.cardMenu.removeFromDeck",
+          "action": "removeFromDeck",
+          "icon": "−",
+          "headKey": "workspaceInspector.menu.deck.removeHead"
+        }
+      }
+    },
+    "tightFields": ["class", "type"],
+    "tightLabels": {
+      "$note": "The header buttons the narrow state hides: the mockup's CSS finds them by this data label.",
+      "class": "D6",
+      "type": "D7"
+    }
+  },
+  "basics": {
+    "$note": "The Card basics fields. kind list picks from choices; number picks 0 to max or a typed number. keys are the card's own properties: a field the card holds none of reads as the game's default. The ones a card starts with are in sectionTools.json parts.E2; + Add offers the rest.",
+    "defaultColumns": 2,
+    "defaultLabelWidth": 56,
+    "minLabelWidth": 24,
+    "fields": [
+      { "id": "class", "keys": ["class"], "kind": "list", "select": "edit-class" },
+      { "id": "school", "keys": ["tags"], "kind": "list" },
+      { "id": "type", "keys": ["cardType","type"], "kind": "list" },
+      { "id": "rarity", "keys": ["rarity"], "kind": "list", "select": "edit-rarity" },
+      { "id": "target", "keys": ["tags"], "kind": "list", "select": "edit-target" },
+      { "id": "spCost", "keys": ["staminaCost","cost"], "kind": "number", "max": 10 },
+      { "id": "mpCost", "keys": ["manaCost"], "kind": "number", "max": 10 },
+      { "id": "hpCost", "keys": ["effects"], "kind": "number", "max": 10 },
+      { "id": "costRule", "keys": ["costRule"], "kind": "list" }
+    ],
+    "schools": ["martial", "magic", "both"],
+    "costRules": ["formula", "set"],
+    "defaults": {
+      "class": "colorless",
+      "rarity": "common"
+    },
+    "ownSource": "own",
+    "editedSource": "edited",
+    "defaultSource": "default",
+    "sourceSlugs": {
+      "$note": "The mockup's data-source slug per source: its CSS colours the dot (blue own, green local edit, grey default).",
+      "own": "card-s-own-values",
+      "edited": "deploy-overlay-local-lists",
+      "default": "defaults"
+    },
+    "sourceTipKeys": {
+      "own": "sourceOwn",
+      "edited": "sourceEdited",
+      "default": "sourceDefault"
+    },
+    "weightKeys": {
+      "$note": "The Weights row a field's chip shows, by its fixed key. Type, rarity and school pick theirs from the card: weightKinds names how (the group is in fieldMenuData.json weightKinds).",
+      "spCost": "costs:sp",
+      "mpCost": "costs:mp",
+      "hpCost": "effects:loseHp"
+    },
+    "weightKinds": {
+      "type": "cardKind",
+      "rarity": "rarity",
+      "school": "school"
+    },
+    "dot": {
+      "$note": "The source dot shows only on a field changed since the last Apply or Save (the blue slug); every other row keeps its place but hides the dot.",
+      "changedSlug": "card-s-own-values",
+      "hiddenStyle": { "visibility": "hidden" }
+    },
+    "valueText": {
+      "$note": "The value inside a field's dropdown shrinks and ends in an ellipsis, so the caret stays flush right on every row.",
+      "style": {
+        "flex": "1 1 auto",
+        "minWidth": "0",
+        "overflow": "hidden",
+        "textOverflow": "ellipsis",
+        "textAlign": "left"
+      }
+    },
+    "weightColumn": {
+      "$note": "Every row reserves the weight chip's column so the dropdown carets and the chips line up; a row with no chip holds an empty one.",
+      "style": { "minWidth": "24px", "textAlign": "right", "flex": "none" }
+    },
+    "weightChip": {
+      "$note": "The chip's words: the sign shown for a zero weight, the plus sign and the multiplier glyph.",
+      "zeroSign": "±",
+      "plusSign": "+",
+      "multiplierGlyph": "×"
+    },
+    "resetIds": {
+      "$note": "The field-reset spec (fieldMenuData.json resets) that tells whether a field differs from the game card.",
+      "class": "class",
+      "school": "school",
+      "type": "type",
+      "rarity": "rarity",
+      "target": "target",
+      "spCost": "sp",
+      "mpCost": "mp"
+    }
+  },
+  "addList": {
+    "$note": "Where the value and the label sit in each entry of Studio's Add feature list ([value, label]).",
+    "entry": { "value": 0, "label": 1 }
+  },
+  "warningChip": {
+    "$note": "The chip beside a feature the engine cannot play (Studio's audit in featureBlocks.json): its classes and colour. The words are the audit's.",
+    "classes": "chip feature-warn-chip",
+    "color": "var(--amber)"
+  },
+  "effects": {
+    "$note": "The Effects section. statusOp rows count stacks, every other op counts its amount; loseHp is Card basics' HP cost. The words for names come from the Studio keys named here.",
+    "hiddenOp": "loseHp",
+    "statusOp": "applyStatus",
+    "stacksField": "stacks",
+    "amountField": "amount",
+    "kinds": { "status": "status", "effect": "effect" },
+    "statusNamePrefix": "editorDock.featureRows.statusNames.",
+    "opNamePrefix": "editorDock.addFeature.effects.",
+    "multiplierGlyph": "×",
+    "separator": "·",
+    "countMax": 20,
+    "keySeparator": "#",
+    "addPrefixes": ["effect:", "status:"]
+  },
+  "tagsSection": {
+    "$note": "The Tags section. Chips show the card's tags and keywords; + Add offers the Add feature list's keywords and tags, grouped by family (the text before the first : or .).",
+    "addPrefixes": ["kw:", "tag:"],
+    "kindPrefixes": { "keyword": "kw:", "tag": "tag:" },
+    "keywordFamily": "keyword",
+    "familySplit": "[:.]",
+    "weightChoices": [-3, -2, -1, 0, 1, 2, 3],
+    "plusSign": "+",
+    "foldScope": "tags"
+  },
+  "studioSections": {
+    "$note": "The sections only Studio has, drawn after Card text in the mockup's section chrome: one node holding a label and its rows per section, in this order. Each folds and reorders through the panels' section binding under hostId.",
+    "hostId": "D",
+    "nodeId": "studio",
+    "order": ["upgrades", "appearances", "art", "override", "scoreParts"],
+    "labelWidth": 96,
+    "columns": 1,
+    "countMax": 20,
+    "costMax": 10,
+    "copiesMax": 10,
+    "valueFields": ["amount", "stacks"],
+    "costPools": ["sp", "mp"],
+    "targetRow": {
+      "$note": "An upgraded effect's target row: its id prefix, the edit action it runs and the studio words (under workspaceInspector.studio) for its label, tip and toast.",
+      "idPrefix": "target:",
+      "action": "upgradeTarget",
+      "labelKey": "upgrade.targetLabel",
+      "tipKey": "upgrade.targetTip",
+      "changedKey": "upgrade.targetChanged"
+    },
+    "poolSeparator": ", ",
+    "none": "-",
+    "scoreRowIds": { "cp": "cp", "rank": "rank" },
+    "classes": {
+      "$note": "The mockup row parts the sections use; the ported CSS styles them.",
+      "node": "node e-section studio-sections",
+      "rows": "rows"
+    },
+    "art": {
+      "$note": "The Art layers rows: a grip to reorder this card's layers, a thumbnail that opens the asset list, the Shown or Hidden toggle and Reset. Sizes are px; the grip is an icon so the row text stays the layer and its state.",
+      "rowClass": "card-art-row",
+      "rowSelector": ".card-art-row",
+      "gripSelector": ".card-art-grip",
+      "gripClass": "grip card-art-grip",
+      "gripFixedClass": "grip card-art-grip is-fixed",
+      "thumbClass": "card-art-thumb",
+      "assetClass": "card-art-asset",
+      "resetClass": "card-art-reset",
+      "gripSvg": "<svg viewBox=\"0 0 8 14\" width=\"8\" height=\"14\" aria-hidden=\"true\"><g fill=\"currentColor\"><circle cx=\"2\" cy=\"2\" r=\"1.1\"/><circle cx=\"6\" cy=\"2\" r=\"1.1\"/><circle cx=\"2\" cy=\"7\" r=\"1.1\"/><circle cx=\"6\" cy=\"7\" r=\"1.1\"/><circle cx=\"2\" cy=\"12\" r=\"1.1\"/><circle cx=\"6\" cy=\"12\" r=\"1.1\"/></g></svg>",
+      "gripTabIndex": 0,
+      "thumbWidthPx": 26,
+      "thumbHeightPx": 18,
+      "thumbAlt": "",
+      "thumbFit": "contain",
+      "assetButtonFlex": "0 0 auto",
+      "assetButtonWidth": "auto",
+      "axis": "y",
+      "stepKeys": {
+        "ArrowUp": -1,
+        "ArrowDown": 1
+      }
+    }
+  },
+  "sections": {
+    "$note": "Each card section's settings (the pencil): the keys and their starting values.",
+    "E2": {
+      "columnChoices": ["1", "2", "3"],
+      "defaults": {
+        "columns": "2",
+        "labelWidth": "56"
+      }
+    }
+  },
+  "sectionMenu": {
+    "$note": "The sections that show Undo and Apply when the card has unsaved edits, the ones with the pencil (it picks the parts the section shows), and the ones with the </> button (it opens the card's JSON in Code at the section's keys).",
+    "withTools": ["E2", "E3", "E4", "E5"],
+    "withPencil": ["E2", "E3", "E4", "E5"],
+    "withCode": ["E2", "E3", "E4", "E5"]
+  },
+  "item": {
+    "$note": "The equipment inspector: a gear tile selected in the gallery shows its item in the same header and sections. Rows per kind, the number picks and the section ids it fills (the card's panes show the item while one is inspected).",
+    "labelWidth": 110,
+    "columns": 1,
+    "kinds": {
+      "weapon": "weapon",
+      "armour": "armour",
+      "relic": "relic"
+    },
+    "rarities": ["starter", "common", "uncommon", "rare", "boss"],
+    "ranges": ["melee", "reach", "ranged"],
+    "rarityTextPrefix": "cardsTab.rarities",
+    "rangeTextPrefix": "itemsTab.ranges",
+    "numberMax": {
+      "poiseDamage": 10,
+      "poise": 20,
+      "traitAmount": 5
+    },
+    "basicsByKind": {
+      "weapon": ["rarity", "type", "poiseDamage", "range"],
+      "armour": ["rarity", "type", "poise"],
+      "relic": ["rarity"]
+    },
+    "typeFieldByKind": {
+      "weapon": "weaponType",
+      "armour": "armourGroup"
+    },
+    "sectionTitles": {
+      "E2": "basics",
+      "E3": "traits",
+      "E4": "override",
+      "E5": "parts"
+    },
+    "overrideKeys": {
+      "enabled": "enabled",
+      "rank": "rank",
+      "cp": "cp"
+    },
+    "pointsRounding": 10,
+    "hiddenMenuActions": ["edit"],
+    "confirmDelete": {
+      "$note": "The words of the modal the item menu's Delete asks with; {name} is the item.",
+      "title": "workspaceInspector.item.confirmDelete.heading",
+      "text": "workspaceInspector.item.confirmDelete.note",
+      "confirm": "workspaceInspector.item.confirmDelete.confirm"
+    }
+  },
+  "text": {
+    "$note": "Card text: the id of Studio's own Auto text switch, which Studio's edit functions read.",
+    "autoToggleId": "toggle-auto-text",
+    "warningClasses": "mt text-warning",
+    "warningColor": "var(--amber)"
+  }
+}

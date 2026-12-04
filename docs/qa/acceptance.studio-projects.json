@@ -12,13 +12,11 @@
   "scenes": [
     {
       "name": "file menu has project commands",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": "#menu-file"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "wait": {
             "ms": 400
@@ -27,29 +25,34 @@
       ],
       "success": [
         {
-          "kind": "visible",
+          "kind": "text",
           "label": "File > New project",
-          "selector": "#menu-project-new"
+          "selector": ".menu",
+          "includes": "New project"
         },
         {
-          "kind": "visible",
+          "kind": "text",
           "label": "File > Load project",
-          "selector": "#menu-project-load"
+          "selector": ".menu",
+          "includes": "Open project"
         },
         {
-          "kind": "visible",
+          "kind": "text",
           "label": "File > Save project",
-          "selector": "#menu-studio-save"
+          "selector": ".menu",
+          "includes": "Save project (Ctrl+S)"
         },
         {
-          "kind": "visible",
+          "kind": "text",
           "label": "File > Save project as",
-          "selector": "#menu-project-save-as"
+          "selector": ".menu",
+          "includes": "Save project as"
         },
         {
-          "kind": "visible",
+          "kind": "text",
           "label": "File > Import / export",
-          "selector": "#menu-import-export"
+          "selector": ".menu",
+          "includes": "Import / export"
         },
         {
           "kind": "consoleErrors",
@@ -62,23 +65,22 @@
       ],
       "failure": [
         {
-          "kind": "visible",
+          "kind": "text",
           "label": "Export to the game shows for the game's own project",
-          "selector": "#menu-project-export-game"
+          "selector": ".menu",
+          "includes": "Export to game"
         }
       ]
     },
     {
       "name": "new empty project starts fresh",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
+        {"$include": "shared/studio-open-menu-file.json"},
         {
-          "click": "#menu-file"
-        },
-        {
-          "click": "#menu-project-new"
+          "click": ".menu .mi:has-text(\"New project\")"
         },
         {
           "wait": {
@@ -107,7 +109,7 @@
         {
           "kind": "count",
           "label": "The fresh project has no game cards in the gallery",
-          "selector": ".studio-card-tile[data-card-id^=\"core.\"]",
+          "selector": "#grid .tile[data-tile-kind=\"card\"][data-tile-id^=\"core.\"]",
           "eq": 0
         },
         {
@@ -129,22 +131,20 @@
         {
           "kind": "count",
           "label": "The old cards are still there",
-          "selector": ".studio-card-tile[data-card-id=\"core.acidSplash\"]",
+          "selector": "#grid .tile[data-tile-kind=\"card\"][data-tile-id=\"core.acidSplash\"]",
           "min": 1
         }
       ]
     },
     {
       "name": "load project lists projects",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
+        {"$include": "shared/studio-open-menu-file.json"},
         {
-          "click": "#menu-file"
-        },
-        {
-          "click": "#menu-project-new"
+          "click": ".menu .mi:has-text(\"New project\")"
         },
         {
           "wait": {
@@ -168,11 +168,9 @@
             "ms": 6000
           }
         },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
-          "click": "#menu-file"
-        },
-        {
-          "click": "#menu-project-load"
+          "click": ".menu .mi:has-text(\"Open project\")"
         },
         {
           "wait": {
@@ -184,7 +182,7 @@
         {
           "kind": "count",
           "label": "The Load dialog lists the game project and the new one",
-          "selector": "dialog.project-dialog[open] .project-row[data-project-id]",
+          "selector": "dialog.project-dialog .project-row[data-project-id]",
           "min": 2
         },
         {
@@ -196,7 +194,7 @@
         {
           "kind": "within",
           "label": "The Load dialog fits the screen",
-          "selector": "dialog.project-dialog[open]",
+          "selector": "dialog.project-dialog",
           "container": "body"
         },
         {
@@ -212,22 +210,20 @@
         {
           "kind": "count",
           "label": "The dialog is empty",
-          "selector": "dialog.project-dialog[open] .project-row",
+          "selector": "dialog.project-dialog .project-row",
           "max": 0
         }
       ]
     },
     {
       "name": "switching back to the game project",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
+        {"$include": "shared/studio-open-menu-file.json"},
         {
-          "click": "#menu-file"
-        },
-        {
-          "click": "#menu-project-new"
+          "click": ".menu .mi:has-text(\"New project\")"
         },
         {
           "wait": {
@@ -251,11 +247,9 @@
             "ms": 6000
           }
         },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
-          "click": "#menu-file"
-        },
-        {
-          "click": "#menu-project-load"
+          "click": ".menu .mi:has-text(\"Open project\")"
         },
         {
           "wait": {
@@ -275,7 +269,7 @@
         {
           "kind": "count",
           "label": "The game cards are back after switching to the game project",
-          "selector": ".studio-card-tile[data-card-id=\"core.acidSplash\"]",
+          "selector": "#grid .tile[data-tile-kind=\"card\"][data-tile-id=\"core.acidSplash\"]",
           "eq": 1
         },
         {
@@ -291,22 +285,20 @@
         {
           "kind": "count",
           "label": "Still in the empty project",
-          "selector": ".studio-card-tile[data-card-id^=\"core.\"]",
+          "selector": "#grid .tile[data-tile-kind=\"card\"][data-tile-id^=\"core.\"]",
           "max": 0
         }
       ]
     },
     {
       "name": "save project as makes a new project",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
+        {"$include": "shared/studio-open-menu-file.json"},
         {
-          "click": "#menu-file"
-        },
-        {
-          "click": "#menu-project-save-as"
+          "click": ".menu .mi:has-text(\"Save project as\")"
         },
         {
           "wait": {
@@ -338,7 +330,7 @@
         {
           "kind": "count",
           "label": "The game cards came along into the copy",
-          "selector": ".studio-card-tile[data-card-id=\"core.acidSplash\"]",
+          "selector": "#grid .tile[data-tile-kind=\"card\"][data-tile-id=\"core.acidSplash\"]",
           "eq": 1
         },
         {
@@ -354,20 +346,18 @@
         {
           "kind": "count",
           "label": "The copy is empty",
-          "selector": ".studio-card-tile[data-card-id^=\"core.\"]",
+          "selector": "#grid .tile[data-tile-kind=\"card\"][data-tile-id^=\"core.\"]",
           "max": 0
         }
       ]
     },
     {
       "name": "deck menu has the deck commands",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": "#menu-deck"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "wait": {
             "ms": 400
@@ -376,24 +366,28 @@
       ],
       "success": [
         {
-          "kind": "visible",
+          "kind": "text",
           "label": "Deck > New deck",
-          "selector": "#menu-deck-new"
+          "selector": ".menu",
+          "includes": "New deck"
         },
         {
-          "kind": "visible",
+          "kind": "text",
           "label": "Deck > Open deck",
-          "selector": "#menu-deck-open"
+          "selector": ".menu",
+          "includes": "Open deck"
         },
         {
-          "kind": "visible",
+          "kind": "text",
           "label": "Deck > Save deck",
-          "selector": "#menu-deck-save"
+          "selector": ".menu",
+          "includes": "Save deck"
         },
         {
-          "kind": "visible",
+          "kind": "text",
           "label": "Deck > Save deck as",
-          "selector": "#menu-deck-save-as"
+          "selector": ".menu",
+          "includes": "Save deck as"
         },
         {
           "kind": "consoleErrors",
@@ -415,15 +409,13 @@
     },
     {
       "name": "new deck modal offers three sources",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
+        {"$include": "shared/studio-open-menu-file.json"},
         {
-          "click": "#menu-deck"
-        },
-        {
-          "click": "#menu-deck-new"
+          "click": ".menu .mi:has-text(\"New deck\")"
         },
         {
           "wait": {
@@ -435,19 +427,19 @@
         {
           "kind": "count",
           "label": "Blank, from selected cards and copy are offered",
-          "selector": "dialog.project-dialog[open] input[name=source]",
+          "selector": "dialog.project-dialog input[name=source]",
           "eq": 3
         },
         {
           "kind": "count",
           "label": "From selected cards is disabled with nothing selected",
-          "selector": "dialog.project-dialog[open] input[name=source][value=selection]:disabled",
+          "selector": "dialog.project-dialog input[name=source][value=selection]:disabled",
           "eq": 1
         },
         {
           "kind": "within",
           "label": "The Load dialog fits the screen",
-          "selector": "dialog.project-dialog[open]",
+          "selector": "dialog.project-dialog",
           "container": "body"
         },
         {
@@ -463,22 +455,20 @@
         {
           "kind": "count",
           "label": "The modal is missing its Create button",
-          "selector": "dialog.project-dialog[open] button[value=create]",
+          "selector": "dialog.project-dialog button[value=create]",
           "max": 0
         }
       ]
     },
     {
       "name": "import export modal lists the configs",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
+        {"$include": "shared/studio-open-menu-file.json"},
         {
-          "click": "#menu-file"
-        },
-        {
-          "click": "#menu-import-export"
+          "click": ".menu .mi:has-text(\"Import / export\")"
         },
         {
           "wait": {
@@ -490,13 +480,13 @@
         {
           "kind": "count",
           "label": "One row per config",
-          "selector": "dialog.project-dialog[open] .import-export-row",
+          "selector": "dialog.project-dialog .import-export-row",
           "eq": 5
         },
         {
           "kind": "within",
           "label": "The Load dialog fits the screen",
-          "selector": "dialog.project-dialog[open]",
+          "selector": "dialog.project-dialog",
           "container": "body"
         },
         {
@@ -512,7 +502,7 @@
         {
           "kind": "count",
           "label": "The dialog is empty",
-          "selector": "dialog.project-dialog[open] .import-export-row",
+          "selector": "dialog.project-dialog .import-export-row",
           "max": 0
         }
       ]

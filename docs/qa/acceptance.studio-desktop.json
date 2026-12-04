@@ -7,22 +7,17 @@
       "name": "desktop",
       "width": 1280,
       "height": 800
-    },
-    {
-      "name": "phone",
-      "width": 390,
-      "height": 844
     }
   ],
   "scenes": [
     {
       "name": "browser-tools-menu",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-tools",
-      "settleMs": 1500,
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "click": "#menu-tools"
+          "click": ".topbar [data-menu]:text-is(\"Tools\")"
         },
         {
           "wait": {
@@ -34,7 +29,13 @@
         {
           "kind": "visible",
           "label": "Tools menu opens",
-          "selector": "#studio-tools-menu"
+          "selector": ".menu"
+        },
+        {
+          "kind": "text",
+          "label": "It lists Game rules",
+          "selector": ".menu",
+          "includes": "Game rules"
         },
         {
           "kind": "consoleErrors",
@@ -55,15 +56,15 @@
     },
     {
       "name": "browser-advanced-settings",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-file",
-      "settleMs": 1500,
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
       "actions": [
         {
-          "click": "#menu-file"
+          "click": ".topbar [data-menu]:text-is(\"File\")"
         },
         {
-          "click": "#menu-advanced-settings"
+          "click": ".menu .mi:has-text(\"Advanced settings\")"
         },
         {
           "wait": {
@@ -75,13 +76,25 @@
         {
           "kind": "visible",
           "label": "Advanced settings modal opens",
-          "selector": "#advanced-settings-modal"
+          "selector": ".modal.form-modal"
         },
         {
-          "kind": "count",
-          "label": "The three Studio rows show",
-          "selector": "#advanced-settings-body .desktop-row",
-          "eq": 3
+          "kind": "text",
+          "label": "It lists the scoring file",
+          "selector": ".modal.form-modal",
+          "includes": "Scoring file"
+        },
+        {
+          "kind": "text",
+          "label": "It lists auto-save",
+          "selector": ".modal.form-modal",
+          "includes": "Auto-save draft"
+        },
+        {
+          "kind": "text",
+          "label": "It lists draft status",
+          "selector": ".modal.form-modal",
+          "includes": "Draft status"
         },
         {
           "kind": "consoleErrors",
@@ -102,20 +115,26 @@
     },
     {
       "name": "browser-header",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-file",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 2500,
-      "actions": [],
+      "actions": [
+        {
+          "wait": {
+            "ms": 1000
+          }
+        }
+      ],
       "success": [
         {
           "kind": "visible",
           "label": "Menus are in the header",
-          "selector": ".studio-topbar > #studio-menubar"
+          "selector": ".topbar .menus"
         },
         {
           "kind": "visible",
-          "label": "Project name is in the same header and visible",
-          "selector": ".studio-topbar > #studio-project-name"
+          "label": "Project name is in the header and visible",
+          "selector": ".topbar #studio-project-name"
         },
         {
           "kind": "text",
@@ -127,7 +146,7 @@
           "kind": "within",
           "label": "Project name stays inside the header",
           "selector": "#studio-project-name",
-          "container": ".studio-topbar"
+          "container": ".topbar"
         },
         {
           "kind": "consoleErrors",
@@ -139,83 +158,77 @@
         },
         {
           "kind": "count",
-          "label": "Eight menus in the header",
-          "selector": "#studio-menubar > .studio-menu",
-          "eq": 8
+          "label": "Seven menus in the header",
+          "selector": ".topbar .menus > [data-menu]:not(#btn-burger)",
+          "eq": 7
         },
         {
           "kind": "text",
           "label": "Menu 1 is File",
-          "selector": "#studio-menubar > .studio-menu:nth-child(1) > button",
+          "selector": ".topbar .menus > [data-menu]:nth-child(2)",
           "includes": "File"
         },
         {
           "kind": "text",
           "label": "Menu 2 is Edit",
-          "selector": "#studio-menubar > .studio-menu:nth-child(2) > button",
+          "selector": ".topbar .menus > [data-menu]:nth-child(3)",
           "includes": "Edit"
         },
         {
           "kind": "text",
           "label": "Menu 3 is View",
-          "selector": "#studio-menubar > .studio-menu:nth-child(3) > button",
+          "selector": ".topbar .menus > [data-menu]:nth-child(4)",
           "includes": "View"
         },
         {
           "kind": "text",
-          "label": "Menu 4 is Deck",
-          "selector": "#studio-menubar > .studio-menu:nth-child(4) > button",
-          "includes": "Deck"
+          "label": "Menu 4 is Git",
+          "selector": ".topbar .menus > [data-menu]:nth-child(5)",
+          "includes": "Git"
         },
         {
           "kind": "text",
-          "label": "Menu 5 is Cards",
-          "selector": "#studio-menubar > .studio-menu:nth-child(5) > button",
-          "includes": "Cards"
-        },
-        {
-          "kind": "text",
-          "label": "Menu 6 is Tools",
-          "selector": "#studio-menubar > .studio-menu:nth-child(6) > button",
+          "label": "Menu 5 is Tools",
+          "selector": ".topbar .menus > [data-menu]:nth-child(6)",
           "includes": "Tools"
         },
         {
           "kind": "text",
-          "label": "Menu 7 is Window",
-          "selector": "#studio-menubar > .studio-menu:nth-child(7) > button",
+          "label": "Menu 6 is Window",
+          "selector": ".topbar .menus > [data-menu]:nth-child(7)",
           "includes": "Window"
         },
         {
           "kind": "text",
-          "label": "Menu 8 is Help",
-          "selector": "#studio-menubar > .studio-menu:nth-child(8) > button",
+          "label": "Menu 7 is Help",
+          "selector": ".topbar .menus > [data-menu]:nth-child(8)",
           "includes": "Help"
         }
       ],
       "failure": [
         {
           "kind": "visible",
-          "label": "Project name still in the right-hand brand block",
-          "selector": ".studio-brand #studio-project-name"
+          "label": "The old studio header still shows",
+          "selector": ".studio-topbar"
         },
         {
           "kind": "visible",
-          "label": "Git is still a top-level menu",
-          "selector": "#menu-git"
+          "label": "The old brand block still shows",
+          "selector": ".studio-brand"
         }
       ]
     },
     {
       "name": "browser-file-check-updates",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-file",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 2500,
       "actions": [
         {
-          "click": "#menu-file"
+          "click": ".topbar [data-menu]:text-is(\"File\")"
         },
         {
-          "click": "#desktop-check-update"
+          "click": ".menu .mi:has-text(\"Check for updates\")"
         },
         {
           "wait": {
@@ -227,12 +240,12 @@
         {
           "kind": "visible",
           "label": "Update modal opens",
-          "selector": "#desktop-update-modal"
+          "selector": ".modal.form-modal"
         },
         {
           "kind": "text",
           "label": "It shows the loaded version",
-          "selector": "#desktop-update-modal",
+          "selector": ".modal.form-modal",
           "includes": "Loaded: v"
         },
         {
@@ -254,12 +267,12 @@
     },
     {
       "name": "browser-window-menu",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-window",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 2500,
       "actions": [
         {
-          "click": "#menu-window"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
           "wait": {
@@ -271,22 +284,19 @@
         {
           "kind": "visible",
           "label": "Window menu opens",
-          "selector": "#studio-window-menu"
+          "selector": ".menu"
         },
         {
-          "kind": "visible",
-          "label": "It lists the Sandbox tab",
-          "selector": "#menu-window-sandbox"
+          "kind": "text",
+          "label": "It lists the Sandbox pane",
+          "selector": ".menu",
+          "includes": "Sandbox"
         },
         {
-          "kind": "visible",
-          "label": "It lists Import / export",
-          "selector": "#menu-window-import-export"
-        },
-        {
-          "kind": "visible",
-          "label": "It lists Advanced settings",
-          "selector": "#menu-window-advanced"
+          "kind": "text",
+          "label": "It lists the Layouts",
+          "selector": ".menu",
+          "includes": "Playtesting"
         },
         {
           "kind": "consoleErrors",
@@ -306,16 +316,44 @@
       ]
     },
     {
-      "name": "browser-tools-submenus",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-tools",
+      "name": "browser-file-menu-tools",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 2500,
       "actions": [
         {
-          "click": "#menu-tools"
+          "click": ".topbar [data-menu]:text-is(\"File\")"
         },
         {
-          "click": "#menu-tools-git"
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "File lists Import / export",
+          "selector": ".menu",
+          "includes": "Import / export"
+        },
+        {
+          "kind": "text",
+          "label": "File lists Advanced settings",
+          "selector": ".menu",
+          "includes": "Advanced settings"
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "browser-git-menu-links",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": ".topbar [data-menu]:text-is(\"Git\")"
         },
         {
           "wait": {
@@ -326,13 +364,14 @@
       "success": [
         {
           "kind": "visible",
-          "label": "Git submenu opens under Tools",
-          "selector": "#studio-git-menu"
+          "label": "Git menu opens",
+          "selector": ".menu"
         },
         {
-          "kind": "visible",
+          "kind": "text",
           "label": "It holds the repository link",
-          "selector": "#menu-git-repository"
+          "selector": ".menu",
+          "includes": "Open GitHub repository"
         }
       ],
       "failure": []

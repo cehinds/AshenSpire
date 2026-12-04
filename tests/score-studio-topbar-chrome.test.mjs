@@ -1,6 +1,5 @@
-// The dock topbar's markup: menus, then the Run mount, then one right group that holds the project
-// name and the draft pill; the deploy controls mount into those two places, and the theme styles
-// that draw them are linked after the tokens and apply only in the dock.
+// The topbar markup: the parked dock header keeps its menu ids and Run mounts, the workspace
+// topbar shows the project name, and the draft pill keeps its id.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,8 +7,15 @@ import topbarConfig from '../tools/score-studio/studio/deployTopbar.json' with {
 
 const ROOT = 'tools/score-studio/';
 const html = readFileSync(`${ROOT}index.html`, 'utf8');
-const topbar = html.slice(html.indexOf('<header class="studio-topbar">'), html.indexOf('</header>'));
-const rightGroup = topbar.slice(topbar.indexOf(`id="${topbarConfig.rightMountId}"`));
+const DOCK_HEADER_START = '<header class="studio-topbar">';
+const DOCK_HEADER_END = '</header>';
+const topbar = html.slice(html.indexOf(DOCK_HEADER_START), html.indexOf(DOCK_HEADER_END));
+const WORKSPACE_TOPBAR_START = '<div class="topbar"';
+const WORKSPACE_TOPBAR_END = '<div class="b-row"';
+const workspaceTopbar = html.slice(
+  html.indexOf(WORKSPACE_TOPBAR_START),
+  html.indexOf(WORKSPACE_TOPBAR_END),
+);
 
 test('the topbar has the Run mount and the right group the deploy controls fill', () =>
 {
@@ -21,10 +27,10 @@ test('the topbar has the Run mount and the right group the deploy controls fill'
   );
 });
 
-test('the right group holds the project name and the draft pill, ids unchanged', () =>
+test('the workspace topbar shows the project name and the page keeps the draft pill id', () =>
 {
-  assert.ok(rightGroup.includes('id="studio-project-name"'));
-  assert.ok(rightGroup.includes('id="draft-status"'));
+  assert.ok(workspaceTopbar.includes('id="studio-project-name"'));
+  assert.ok(html.includes('id="draft-status"'));
 });
 
 test('the menu names keep their ids', () =>
@@ -32,38 +38,5 @@ test('the menu names keep their ids', () =>
   for (const id of ['file', 'edit', 'view', 'deck', 'cards', 'tools', 'window', 'help'])
   {
     assert.ok(topbar.includes(`id="menu-${id}"`), id);
-  }
-});
-
-test('the theme styles are linked after the tokens', () =>
-{
-  const at = (name) => html.indexOf(`studio/theme/${name}.css`);
-  assert.ok(at('tokens') > 0);
-  for (const name of ['chrome', 'menus', 'status'])
-  {
-    assert.ok(at(name) > at('tokens'), name);
-  }
-});
-
-test('the topbar and menu styles apply only in the dock', () =>
-{
-  for (const name of ['chrome', 'menus'])
-  {
-    const css = readFileSync(`${ROOT}studio/theme/${name}.css`, 'utf8');
-    const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}');
-    for (const rule of rules)
-    {
-      const selectors = rule.split('{')[0].trim();
-      const isClassicRule = selectors.startsWith('.studio-publish-btn')
-        || selectors.startsWith('.studio-topbar-right');
-      if (!selectors || selectors.startsWith(':root') || isClassicRule)
-      {
-        continue;
-      }
-      for (const selector of selectors.split(','))
-      {
-        assert.ok(selector.trim().startsWith('body.dock-workspace-on'), `${name}: ${selector}`);
-      }
-    }
   }
 });

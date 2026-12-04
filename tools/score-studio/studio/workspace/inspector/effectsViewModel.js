@@ -1,0 +1,198 @@
+// The adapter for the Effects section: the card's effects as the rows the mockup's effectRow
+// draws (name, count, target, multiplier, points). It reads the card and its score; it changes
+// nothing. The points are what Studio's score gives the row, so they match the card's CP.
+import inspector from '../config/inspector.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { Capitalise } from '../../studioCore.js';
+import { state } from '../../studioState.js';
+import { ScoreCardEntry } from '../../cardModel.js';
+import { FaceAmountFor } from '../../cardText.js';
+import { TARGET_OPTIONS } from '../../featureDefaults.js';
+import { EngineBlocks } from '../../featureBlocks.js';
+import { DescribeFeature, FeatureTitleText } from '../../featureText.js';
+import { FeatureScoreChips, FeatureScoreRows, FormatScore } from '../../inspectorScore.js';
+
+const { effects } = inspector;
+const EFFECTS_TEXT = 'workspaceInspector.effects';
+const NO_PARTS = {};
+const UNIT_MULTIPLIER = 1;
+
+/** What the rows read from outside the card: the score, its rows and chips, the face amount. */
+export const DefaultEffectDeps = Object.freeze({
+    scoreOf: (def) => ScoreCardEntry(def),
+    rowsOf: (def, scored) => FeatureScoreRows(def, scored.face),
+    chipsOf: (rows, scored) => FeatureScoreChips(rows, scored.parts || NO_PARTS),
+    faceAmountOf: (def, index) => FaceAmountFor(def, index),
+    formatScore: FormatScore,
+    statusWeightOf: (status) => state.scoring.statuses?.[status]?.weight,
+    statusIds: () => Object.keys(state.scoring.statuses || {}).sort(),
+    tipOf: (kind, id) => FeatureTitleText(DescribeFeature(kind, id)),
+    warningOf: (def, feature) => EngineBlocks(def, feature),
+});
+
+function effectsWords(key, tokens)
+{
+    return StudioText(`${EFFECTS_TEXT}.${key}`, tokens);
+}
+
+function ownWords(textKey, fallback)
+{
+    const words = StudioText(textKey);
+    return words === textKey
+        ? fallback
+        : words;
+}
+
+/** A status's words: its own name when the rows have one, else its id in capitals. */
+export function StatusName(status)
+{
+    return ownWords(`${effects.statusNamePrefix}${status}`, Capitalise(status));
+}
+
+/** An effect's words: the Add list's label for the op, else the op in capitals. */
+export function EffectName(op)
+{
+    return ownWords(`${effects.opNamePrefix}${op}`, Capitalise(op));
+}
+
+/** A target's short words (Enemy, Self...); an unknown target shows as it is. */
+export function TargetName(target)
+{
+    return ownWords(`${EFFECTS_TEXT}.targets.${target}`, target);
+}
+
+/** The targets an effect can take, as { value, label } in Studio's order. */
+export function TargetChoices()
+{
+    return TARGET_OPTIONS.map((target) => (
+        {
+            value: target,
+            label: TargetName(target),
+        }
+    ));
+}
+
+function countOf(def, effect, index, deps)
+{
+    const isStatus = effect.op === effects.statusOp;
+    const field = isStatus
+        ? effects.stacksField
+        : effects.amountField;
+    const raw = isStatus
+        ? effect.stacks
+        : (deps.faceAmountOf(def, index) ?? effect.amount);
+    if (raw === undefined)
+    {
+        return null;
+    }
+    const isNumber = typeof raw === 'number' && Number.isFinite(raw);
+    return {
+        field,
+        value: isNumber
+            ? raw
+            : null,
+        text: isNumber
+            ? String(raw)
+            : effectsWords('formula'),
+        editable: isNumber,
+    };
+}
+
+function pointsOf(chip, deps)
+{
+    if (!chip)
+    {
+        return {
+            text: deps.formatScore(0),
+            tip: '',
+            shared: false,
+        };
+    }
+    return {
+        text: chip.shared
+            ? effectsWords('shared')
+            : deps.formatScore(chip.total),
+        tip: chip.title || effectsWords('sharedTip'),
+        shared: Boolean(chip.shared),
+    };
+}
+
+function rowOf(def, listed, scores, deps)
+{
+    const { effect, index, position } = listed;
+    const isStatus = effect.op === effects.statusOp;
+    const id = isStatus
+        ? effect.status
+        : effect.op;
+    const hasTarget = effect.target !== undefined;
+    const kind = isStatus
+        ? effects.kinds.status
+        : effects.kinds.effect;
+    return {
+        index,
+        kind,
+        id,
+        tip: deps.tipOf(kind, id),
+        warning: deps.warningOf?.(def, { kind, key: id, effect }) ?? null,
+        name: isStatus
+            ? StatusName(id)
+            : EffectName(id),
+        count: countOf(def, effect, index, deps),
+        target: hasTarget
+            ? effect.target
+            : null,
+        targetText: hasTarget
+            ? TargetName(effect.target)
+            : '',
+        multiplier: scores.rows[position]?.sign ?? UNIT_MULTIPLIER,
+        points: pointsOf(scores.chips[position], deps),
+    };
+}
+
+/** The effect rows of a card: the loseHp cost is Card basics', so it is not listed. */
+export function EffectRows(def, deps = DefaultEffectDeps)
+{
+    if (!def)
+    {
+        return [];
+    }
+    const scored = deps.scoreOf(def);
+    const rows = deps.rowsOf(def, scored);
+    const scores = {
+        rows,
+        chips: deps.chipsOf(rows, scored),
+    };
+    const listed = (def.effects || [])
+        .map((effect, index) => (
+            {
+                effect,
+                index,
+            }
+        ))
+        .filter((entry) => entry.effect.op !== effects.hiddenOp)
+        .map((entry, position) => (
+            {
+                ...entry,
+                position,
+            }
+        ));
+    return listed.map((entry) => rowOf(def, entry, scores, deps));
+}
+
+/** The statuses a status effect can switch to: { value, label, hint } by id. */
+export function StatusChoices(deps = DefaultEffectDeps)
+{
+    return deps.statusIds().map((status) => (
+        {
+            value: status,
+            label: StatusName(status),
+            hint: effectsWords('perStack', { weight: deps.statusWeightOf(status) ?? 0 }),
+        }
+    ));
+}
+
+/** The multiplier the row shows: ×1 for an effect that helps you, ×-1 for one that hurts. */
+export function MultiplierText(multiplier)
+{
+    return `${effects.multiplierGlyph}${multiplier}`;
+}

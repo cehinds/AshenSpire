@@ -1,0 +1,40 @@
+{
+  "$note": "Sizes of the dock zones and the splitters between panes: where they snap, when a dock folds to its edge, and the floating window size.",
+  "zoneFit": {
+    "$note": "Side and bottom zones. Splitters snap within snapPx; below collapseBelowPx the zone auto-hides to a tab strip; a bottom dock with every pane folded is foldedHeadPx tall.",
+    "snapPx": 14,
+    "sideSnaps": [280, 360, 440, 520],
+    "bottomSnaps": [0.25, 0.36, 0.5],
+    "minSidePx": 220,
+    "maxShare": 0.6,
+    "collapseBelowPx": 150,
+    "tabStripPx": 26,
+    "sideMaxShare": 0.34,
+    "foldedHeadPx": 62,
+    "hoverOpenMs": 350,
+    "leaveCloseMs": 500
+  },
+  "defaultSizes": {
+    "$note": "A new layout's dock sizes: side docks in pixels, the bottom dock as a share of the body.",
+    "left": 440,
+    "right": 440,
+    "bottom": 0.36
+  },
+  "float": {
+    "$note": "A floating window: its first size, and how near (px) it snaps to a pane or to an edge.",
+    "width": 380,
+    "height": 320,
+    "snapPx": 16,
+    "edgeSnapPx": 20,
+    "lastFallback": { "x": 200, "y": 70 }
+  },
+  "stackFit": {
+    "$note": "Splitters between stacked panes and well groups: snap shares, snap distance as a share, and the smallest pane in px.",
+    "snaps": [0.25, 0.3333333333333333, 0.5, 0.6666666666666666, 0.75],
+    "snapShare": 0.03,
+    "evenShare": 0.5,
+    "minPx": 60
+  },
+  "percentScale": 100,
+  "flexRounding": 1000
+}

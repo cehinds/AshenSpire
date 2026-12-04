@@ -10,60 +10,11 @@ import {
   ViewFeatures,
   ViewId,
 } from '../tools/score-studio/studio/features/features.js';
-import { BuildDockRegistry } from '../tools/score-studio/studio/dock/dockRegistry.js';
 
 const read = (path) => JSON.parse(
   readFileSync(new URL(`../tools/score-studio/studio/${path}`, import.meta.url), 'utf8'),
 );
 const FEATURES = read('features/features.json').features;
-const DOCK_FAMILIES = read('dock/dockPanes.json').families;
-// The pane entries the dock read from dockPanes.json before panes came from features.
-const OLD_PANE_ENTRIES = {
-  "cards": {
-    "family": "document",
-    "titleKey": "dock.panes.cards",
-    "mount": "#tab-cards",
-    "tab": "cards"
-  },
-  "items": {
-    "family": "document",
-    "titleKey": "dock.panes.items",
-    "mount": "#tab-items",
-    "tab": "items"
-  },
-  "effects": {
-    "family": "document",
-    "titleKey": "dock.panes.effects",
-    "mount": "#tab-effects",
-    "tab": "effects"
-  },
-  "sandbox": {
-    "family": "document",
-    "titleKey": "dock.panes.sandbox",
-    "mount": "#tab-sandbox",
-    "tab": "sandbox"
-  },
-  "play": {
-    "family": "document",
-    "titleKey": "dock.panes.play",
-    "mount": "#tab-play",
-    "tab": "play"
-  },
-  "properties": {
-    "family": "inspector",
-    "titleKey": "dock.panes.properties",
-    "mount": "#studio-customization-pane",
-    "home": "right",
-    "role": "customization"
-  },
-  "deploy": {
-    "family": "tool",
-    "titleKey": "dock.panes.deploy",
-    "mount": "#studio-deploy-lists-pane",
-    "home": "left",
-    "role": "deployLists"
-  }
-};
 const OLD_VIEWS = ['properties', 'design', 'weights', 'decks', 'icons', 'rules', 'play'];
 const OLD_PANES = ['cards', 'items', 'effects', 'sandbox', 'play', 'properties', 'deploy'];
 const on = (overrides = {}) => ResolveFeatures({ features: FEATURES, ...overrides });
@@ -89,13 +40,6 @@ test('the panes are the dock panes of today, in the same order', () =>
 test('the views are the Properties views of today, in the same order', () =>
 {
   assert.deepEqual(ViewFeatures(on()).map(ViewId), OLD_VIEWS);
-});
-
-test('the registry reproduces the pane entries the dock used to read from dockPanes.json', () =>
-{
-  const built = BuildDockRegistry(DOCK_FAMILIES, on());
-  assert.deepEqual(built.panes, OLD_PANE_ENTRIES);
-  assert.deepEqual(Object.keys(built.panes), Object.keys(OLD_PANE_ENTRIES));
 });
 
 test('a feature switched off in its entry, in Settings or by its module is gone', () =>

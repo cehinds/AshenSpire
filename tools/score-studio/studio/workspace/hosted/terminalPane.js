@@ -1,0 +1,181 @@
+// L, Terminal: the Console (every toast Studio shows) and the Errors list (what the status bar
+// counts), in the mockup's tab strip and body. The shell tabs, New terminal, Find and Tests need a
+// shell or a code editor Studio does not have, so they are left out.
+import hosted from '../config/hosted.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { DomEvent } from '../../kit/dom.js';
+import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
+import { El } from '../kit/el.js';
+import { MakeTab } from '../panels/panelsTabs.js';
+import { ClearConsole, ConsoleLines, OnConsoleLine } from './toastLog.js';
+import { ProblemItems } from './problemItems.js';
+
+const { tags, classes, ids, terminal } = hosted;
+const TEXT_ROOT = 'workspaceHosted.terminal';
+const TAB_COMPONENT = 'tab.terminal';
+const ERRORS_TAB = 'errors';
+const CONSOLE_TAB = 'console';
+const NO_ITEMS = 0;
+const view = {
+    active: terminal.defaultTab,
+    custom: null,
+    body: null,
+    stopConsole: null,
+};
+
+function words(name, tokens)
+{
+    return StudioText(`${TEXT_ROOT}.${name}`, tokens);
+}
+
+function tabLabel(tabId)
+{
+    const count = ProblemItems().length;
+    return tabId === ERRORS_TAB && count > NO_ITEMS
+        ? words('tabs.errorsCount', { count })
+        : words(`tabs.${tabId}`);
+}
+
+function buildTab(tabId)
+{
+    return MakeTab(TAB_COMPONENT, {
+        label: tabLabel(tabId),
+        title: words(`tabTips.${tabId}`),
+        active: view.active === tabId,
+        onSelect: () => selectTab(tabId),
+        extra: (tab) => tab.addEventListener(DomEvent.Click, (event) => event.stopPropagation()),
+    });
+}
+
+function buildClear()
+{
+    const clear = El(tags.button, classes.ctlGhost, words('clear'));
+    clear.title = words('clearTip');
+    clear.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        ClearConsole();
+    });
+    return clear;
+}
+
+/** Fills L's head: the Console and Errors tabs, and Clear while the console shows. */
+export function DrawTerminalTools(custom)
+{
+    view.custom = custom;
+    const tabs = El(tags.div, classes.termTabs);
+    terminal.tabs.forEach((tabId) => tabs.append(buildTab(tabId)));
+    custom.append(tabs, El(tags.span, classes.grow));
+    if (view.active === CONSOLE_TAB)
+    {
+        custom.append(buildClear());
+    }
+}
+
+function consoleView()
+{
+    const out = El(tags.pre, classes.termOut);
+    out.id = ids.termOut;
+    const paint = () =>
+    {
+        out.textContent = ConsoleLines().join(terminal.lineBreak);
+        out.scrollTop = out.scrollHeight;
+    };
+    view.stopConsole?.();
+    view.stopConsole = OnConsoleLine(() =>
+    {
+        if (!out.isConnected)
+        {
+            view.stopConsole?.();
+            return;
+        }
+        paint();
+    });
+    paint();
+    return out;
+}
+
+function problemRow(item)
+{
+    const glyph = terminal.glyphs[item.level];
+    const row = El(tags.div, `${classes.resultRow} ${classes.levelPrefix}${item.level}`);
+    row.title = item.path;
+    row.append(
+        El(tags.span, classes.resultFile, item.path),
+        El(tags.span, classes.resultText, `${glyph} ${item.text}`),
+    );
+    return row;
+}
+
+function errorsView()
+{
+    const list = El(tags.div, classes.resultView);
+    const items = ProblemItems();
+    if (!items.length)
+    {
+        list.append(El(tags.div, classes.muted, words('noErrors')));
+    }
+    items.forEach((item) => list.append(problemRow(item)));
+    return list;
+}
+
+function drawBody()
+{
+    view.body.replaceChildren(view.active === ERRORS_TAB
+        ? errorsView()
+        : consoleView());
+}
+
+function drawTools()
+{
+    view.custom.replaceChildren();
+    DrawTerminalTools(view.custom);
+}
+
+function selectTab(tabId)
+{
+    view.active = tabId;
+    drawTools();
+    drawBody();
+}
+
+/** Fills L's body with the tab that shows. */
+export function DrawTerminalBody(body)
+{
+    view.body = body;
+    drawBody();
+}
+
+/** Opens the Errors tab (the status bar's problems button); the pane itself is shown elsewhere. */
+export function ShowErrorsTab()
+{
+    view.active = ERRORS_TAB;
+    if (view.custom?.isConnected)
+    {
+        drawTools();
+    }
+    if (view.body?.isConnected)
+    {
+        drawBody();
+    }
+}
+
+function refreshErrors()
+{
+    if (!view.custom?.isConnected)
+    {
+        return;
+    }
+    drawTools();
+    if (view.active === ERRORS_TAB && view.body?.isConnected)
+    {
+        drawBody();
+    }
+}
+
+/** Keeps the Errors tab's count and list in step with Studio's content. */
+export function InstallTerminalListeners()
+{
+    OnStudioEvent(StudioEventNames.content, refreshErrors);
+    OnStudioEvent(StudioEventNames.history, refreshErrors);
+}

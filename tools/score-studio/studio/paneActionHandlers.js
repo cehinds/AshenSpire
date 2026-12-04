@@ -36,8 +36,8 @@ import { StudioText } from '../studioText.js';
 
 const ButtonId = commandTable.buttonIds;
 const Text = Object.freeze({
-    added: 'editorDock.contextFields.added',
-    removed: 'editorDock.contextFields.removed',
+    added: 'editorDock.deckFields.added',
+    removed: 'editorDock.deckFields.removed',
     deleteConfirm: 'editorDock.paneActions.confirmDelete',
     applyConfirm: 'editorDock.paneActions.confirmApply',
     applied: 'editorDock.paneActions.applied',

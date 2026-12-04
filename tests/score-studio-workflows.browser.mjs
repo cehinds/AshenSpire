@@ -1,6 +1,7 @@
 // Run: npm run test:studio:workflows (or node tests/score-studio-workflows.browser.mjs)
-// Extensible Chromium workflow & heuristic suite for Score Studio and local game build.
+// Extensible Chromium workflow & heuristic suite for Score Studio (the workspace page) and local game build.
 // Add new workflow objects to buildWorkflows() to extend coverage; all writes stay in temp dir.
+// STUDIO_PAGE=tools/score-studio/workspace.html points it at another page of the same markup.
 import assert from 'node:assert/strict';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,31 +12,78 @@ import {
     RunWorkflowSuite,
     StartIsolatedStudioServer,
 } from './helpers/score-studio-workflow-harness.mjs';
+import {
+    CARD_TILE,
+    CURRENT_TILE,
+    DRAFT_KEY,
+    EFFECT_ROW,
+    GALLERY_SEARCH,
+    GapTracker,
+    MENU_ROW,
+    NAME_INPUT,
+    OpenStudio,
+    Pause,
+    PickField,
+    PickFromButton,
+    RenameCard,
+    ShowTab,
+    TileSelector,
+} from './helpers/score-studio-workspace-driver.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-// The workflows drive the classic tab bar and inspector column, so they pin the classic layout.
-const STUDIO_PATH = 'tools/score-studio/?workspace=classic';
-const DRAFT_KEY = 'ashenspire:scoreStudioDraft:v1';
 const TIMEOUT_MS = 60000;
 const ACTION_TIMEOUT_MS = 10000;
 const SETTLE_MS = 250;
-const CORE_TILE_SELECTOR = '.studio-card-tile[data-card-id^="core."]';
-const VIEW_PICKER_SELECTOR = '#customization-view';
-
-function pause(ms = SETTLE_MS)
-{
-    return new Promise((done) => setTimeout(done, ms));
-}
+const CORE_TILE_SELECTOR = `${CARD_TILE}[data-tile-id^="core."]`;
+const MODAL = '.form-modal';
+const MODAL_CONFIRM = `${MODAL} button[value="create"], ${MODAL} .primary, ${MODAL} button.s-btn-primary`;
+const UNIVERSAL_TARGET_MIN = 6;
+const gaps = GapTracker();
 
 async function openMenu(
     page,
     metrics,
-    headingSelector,
+    heading,
     label,
 )
 {
-    await page.locator(headingSelector).click();
+    await page.locator(`.topbar [data-menu]:text-is("${heading}")`).click();
     metrics.OpenMenu(label);
+    await Pause(150);
+}
+
+async function clickMenuRow(
+    page,
+    metrics,
+    text,
+    label,
+)
+{
+    await page.locator(MENU_ROW).filter({ hasText: text }).first().click();
+    metrics.Click(label);
+    await Pause(SETTLE_MS);
+}
+
+async function runMenu(
+    page,
+    metrics,
+    heading,
+    text,
+    label,
+)
+{
+    await openMenu(
+        page,
+        metrics,
+        heading,
+        `${heading} menu`,
+    );
+    await clickMenuRow(
+        page,
+        metrics,
+        text,
+        label,
+    );
 }
 
 async function clickTracked(
@@ -49,32 +97,79 @@ async function clickTracked(
     metrics.Click(label);
 }
 
-async function createBlankCard(page, metrics)
-{
-    await clickTracked(
-        page,
-        metrics,
-        '#quick-new-card',
-        'Quickbar + New',
-    );
-    await page.locator('.card-template-picker button, dialog[open] button')
-        .filter({ hasText: /^Blank/i })
-        .first()
-        .click();
-    metrics.Click('Blank template');
-    await pause();
-}
-
-// The Inspector's view picker (a select on the selection line) replaced the view tabs.
-async function selectView(
+// A Window row that shows a panel: panels listed with a empty box are closed.
+async function showPanel(
     page,
     metrics,
-    viewId,
-    label,
+    panelLabel,
 )
 {
-    await page.locator(VIEW_PICKER_SELECTOR).selectOption(viewId);
-    metrics.Click(label);
+    await openMenu(
+        page,
+        metrics,
+        'Window',
+        'Window menu',
+    );
+    const row = page.locator(MENU_ROW)
+        .filter({ hasText: new RegExp(`^[☐☑]\\s*${panelLabel}$`) })
+        .first();
+    if ((await row.textContent()).startsWith('☐'))
+    {
+        await row.click();
+        metrics.Click(`Window > ${panelLabel}`);
+    }
+    else
+    {
+        await page.keyboard.press('Escape');
+    }
+    await Pause(600);
+}
+
+async function createBlankCard(page, metrics)
+{
+    await page.locator('.tile.new-tile').filter({ hasText: 'New card' }).click();
+    metrics.Click('Gallery + New card');
+    await page.locator('[data-template-choice="blank"]').click();
+    metrics.Click('Blank template');
+    await Pause();
+}
+
+async function confirmModal(page, metrics, label)
+{
+    const confirm = page.locator(MODAL_CONFIRM).first();
+    if (await confirm.isVisible({ timeout: 800 }).catch(() => false))
+    {
+        await confirm.click();
+        metrics.Click(label);
+    }
+    await Pause();
+}
+
+// The toolbar's Undo or Redo; when the toolbar has dropped it, the Edit menu does it and the gap is reported.
+async function historyStep(
+    page,
+    metrics,
+    kind,
+)
+{
+    const button = page.locator(`button[title^="${kind}"]:visible`).first();
+    if (await button.count())
+    {
+        await button.click();
+        metrics.Click(`Toolbar ${kind}`);
+        return;
+    }
+    await gaps.Check(`The toolbar keeps its ${kind} button after a bulk delete`, async () =>
+    {
+        throw new Error(`no visible ${kind} button`);
+    });
+    await runMenu(
+        page,
+        metrics,
+        'Edit',
+        kind,
+        `Edit > ${kind}`,
+    );
 }
 
 function buildWorkflows(
@@ -88,25 +183,25 @@ function buildWorkflows(
         card.id.startsWith('custom.') && card.upgrade?.effects?.[0]?.target === 'enemy'
         && cards.filter((other) => other.name.toLowerCase().includes(card.name.toLowerCase())).length === 1);
     assert.ok(editable, 'Expected a uniquely searchable custom card with an enemy-targeted upgrade');
-    const tileSelector = `.studio-card-tile[data-card-id=${JSON.stringify(editable.id)}]`;
+    const tileSelector = TileSelector(editable.id);
     const editedName = `${editable.name} QA`;
     return [
         {
             name: '1. Boot & card face heuristics',
             run: async (page, metrics) =>
             {
-                await page.goto(`${server.url}${STUDIO_PATH}`, { waitUntil: 'domcontentloaded' });
+                await OpenStudio(page, server.url);
                 await page.evaluate((key) => localStorage.removeItem(key), DRAFT_KEY);
-                await page.reload({ waitUntil: 'domcontentloaded' });
-                await page.locator('.studio-card-tile').first().waitFor({ timeout: TIMEOUT_MS });
-                const tileCount = await page.locator('.studio-card-tile').count();
+                await OpenStudio(page, server.url);
+                await page.locator(CARD_TILE).first().waitFor({ timeout: TIMEOUT_MS });
+                const tileCount = await page.locator(CARD_TILE).count();
                 assert.ok(tileCount > 50, `expected >50 cards, got ${tileCount}`);
                 const overflow = await page.evaluate(() =>
                     document.documentElement.scrollWidth > window.innerWidth + 2);
                 assert.equal(overflow, false, 'no horizontal overflow at 1280x800');
                 const faceBox = await page.evaluate(() =>
                 {
-                    const el = document.querySelector('.studio-card-stage .illustrated-card-face');
+                    const el = document.querySelector('.tile.card-shape .studio-card-stage .illustrated-card-face');
                     const rect = el?.getBoundingClientRect();
                     return rect
                         ? { width: rect.width, height: rect.height }
@@ -126,153 +221,150 @@ function buildWorkflows(
                     tileSelector,
                     'Select card with upgrade targets',
                 );
-                await page.locator('#edit-name').fill(editedName);
+                await RenameCard(page, editedName);
                 metrics.Click('Edit card name');
-                const spInput = page.locator('#edit-sp');
-                await spInput.fill('2');
-                await spInput.dispatchEvent('change');
-                metrics.Click('Edit SP input');
-                const targetSelect = page.locator('#upgrade-features-list select').first();
-                const targetCount = await targetSelect.locator('option').count();
-                assert.ok(targetCount >= 6, `expected >=6 universal targets, got ${targetCount}`);
-                await targetSelect.selectOption('allEnemies');
-                metrics.Click('Change upgrade target');
+                await PickField(page, 'spCost', '2');
+                metrics.Click('Edit SP cost');
                 const tileText = await page
                     .locator(tileSelector)
                     .innerText();
                 assert.ok(tileText.includes(editedName));
-                metrics.Note(`${targetCount} universal targets on upgrade row`);
+                const targetButton = page.locator(`${EFFECT_ROW} .ctl[title^="Target"]`).first();
+                await targetButton.click();
+                await Pause(150);
+                const targetCount = await page.locator('.menu.value-picker .mi').count();
+                assert.ok(targetCount >= UNIVERSAL_TARGET_MIN, `expected >=${UNIVERSAL_TARGET_MIN} universal targets, got ${targetCount}`);
+                await page.keyboard.press('Escape');
+                await gaps.Check('The Upgrades section has a target row for an enemy-targeted upgrade', async () =>
+                {
+                    const upgradeTargets = await page
+                        .locator('[data-node="studio"] .row')
+                        .filter({ hasText: /target/i })
+                        .count();
+                    assert.ok(upgradeTargets > 0, 'no target row in Upgrades');
+                });
+                metrics.Note(`${targetCount} universal targets on the effect row`);
             },
         },
         {
-            name: '3. Undo & Redo via 1-click quickbar & Ctrl+Z',
+            name: '3. Undo & Redo via 1-click toolbar & Ctrl+Z',
             run: async (page, metrics) =>
             {
-                await clickTracked(
+                await historyStep(
                     page,
                     metrics,
-                    '#quick-undo',
-                    'Quickbar Undo',
+                    'Undo',
                 );
                 await page.keyboard.press('Control+z');
                 metrics.Shortcut('Ctrl+Z');
-                await page.keyboard.press('Control+z');
-                metrics.Shortcut('Ctrl+Z');
-                await pause();
-                const restoredName = await page.locator('#edit-name').inputValue();
+                await Pause();
+                await gaps.Check('Undo keeps the edited card selected in the Inspector', async () =>
+                {
+                    assert.equal(await page.locator(CURRENT_TILE).getAttribute('data-tile-id'), editable.id);
+                });
+                await clickTracked(
+                    page,
+                    metrics,
+                    tileSelector,
+                    'Reselect the card',
+                );
+                const restoredName = await page.locator(NAME_INPUT).inputValue();
                 assert.equal(restoredName, editable.name, 'Undo restored original card name');
-                metrics.Note('1-click quickbar Undo + Ctrl+Z (0 menus)');
+                metrics.Note('1-click toolbar Undo + Ctrl+Z (0 menus)');
             },
         },
         {
             name: '4. Create & single-card delete via right-click context menu',
             run: async (page, metrics) =>
             {
-                const beforeCount = await page.locator('.studio-card-tile').count();
+                const beforeCount = await page.locator(CARD_TILE).count();
                 await createBlankCard(page, metrics);
-                assert.equal(await page.locator('.studio-card-tile').count(), beforeCount + 1);
-                await page.locator('.studio-card-tile.is-selected').first().click({
+                assert.equal(await page.locator(CARD_TILE).count(), beforeCount + 1);
+                await page.locator(CURRENT_TILE).first().click({
                     button: 'right',
                 });
                 metrics.RightClick('Selected blank card tile');
-                const contextMenu = page.locator('.studio-context-menu');
-                await contextMenu.waitFor({ state: 'visible' });
-                await contextMenu.locator('[data-item-id="delete"]').click();
-                metrics.Click('Context menu > Delete');
-                const confirmDelete = page.locator('dialog[open] button.s-btn-primary');
-                if (await confirmDelete.isVisible({ timeout: 500 }).catch(() => false))
-                {
-                    await confirmDelete.click();
-                }
-                await pause();
-                assert.equal(await page.locator('.studio-card-tile').count(), beforeCount);
-                metrics.Note('Quickbar + New & right-click Delete (0 top menus)');
+                await clickMenuRow(
+                    page,
+                    metrics,
+                    'Delete',
+                    'Context menu > Delete',
+                );
+                await confirmModal(page, metrics, 'Confirm delete');
+                assert.equal(await page.locator(CARD_TILE).count(), beforeCount);
+                metrics.Note('Gallery + New & right-click Delete (0 top menus)');
             },
         },
         {
-            name: '5. Create & bulk-delete multiple cards via inline bar + Undo',
+            name: '5. Create & bulk-delete multiple cards via the selection + Undo',
             run: async (page, metrics) =>
             {
-                const beforeCount = await page.locator('.studio-card-tile').count();
+                const beforeCount = await page.locator(CARD_TILE).count();
                 await createBlankCard(page, metrics);
+                const firstId = await page.locator(CURRENT_TILE).getAttribute('data-tile-id');
                 await createBlankCard(page, metrics);
-                assert.equal(await page.locator('.studio-card-tile').count(), beforeCount + 2);
-                const checkboxes = page.locator('#cards-grid .tile-action-check');
-                await checkboxes.nth(0).check();
+                const secondId = await page.locator(CURRENT_TILE).getAttribute('data-tile-id');
+                assert.equal(await page.locator(CARD_TILE).count(), beforeCount + 2);
+                await page.locator(`${TileSelector(firstId)} input.check`).check();
                 metrics.Click('Check card 1');
-                await checkboxes.nth(1).check();
+                await page.locator(`${TileSelector(secondId)} input.check`).check();
                 metrics.Click('Check card 2');
-                await clickTracked(
+                await runMenu(
                     page,
                     metrics,
-                    '#card-selection-toolbar [data-selection-action="delete"]',
-                    'Inline bar Remove added cards',
+                    'Edit',
+                    'Remove selected added cards',
+                    'Edit > Remove selected added cards',
                 );
-                const confirmBtn = page.locator('dialog[open] [data-dialog-apply]');
-                await confirmBtn.waitFor({ state: 'visible' });
-                await confirmBtn.click();
-                metrics.Click('Confirm bulk delete');
-                await pause();
-                assert.equal(await page.locator('.studio-card-tile').count(), beforeCount);
-                await clickTracked(
+                await confirmModal(page, metrics, 'Confirm bulk delete');
+                assert.equal(await page.locator(CARD_TILE).count(), beforeCount);
+                await historyStep(
                     page,
                     metrics,
-                    '#quick-undo',
-                    'Quickbar Undo bulk delete',
+                    'Undo',
                 );
-                await pause();
-                assert.equal(await page.locator('.studio-card-tile').count(), beforeCount + 2);
-                await clickTracked(
+                await Pause();
+                assert.equal(await page.locator(CARD_TILE).count(), beforeCount + 2);
+                await historyStep(
                     page,
                     metrics,
-                    '#quick-redo',
-                    'Quickbar Redo bulk delete',
+                    'Redo',
                 );
-                await pause();
-                assert.equal(await page.locator('.studio-card-tile').count(), beforeCount);
-                metrics.Note('Inline selection bar visible (0 top menus); Undo/Redo verified');
+                await Pause();
+                assert.equal(await page.locator(CARD_TILE).count(), beforeCount);
+                metrics.Note('Tile checkboxes + Edit menu bulk delete; Undo/Redo verified');
             },
         },
         {
             name: '6. Create new deck, edit deck & save deck config',
             run: async (page, metrics) =>
             {
-                await openMenu(
+                await runMenu(
                     page,
                     metrics,
-                    '#menu-deck',
-                    'Deck menu',
+                    'File',
+                    'New deck',
+                    'File > New deck',
                 );
-                await clickTracked(
-                    page,
-                    metrics,
-                    '#menu-deck-new',
-                    'Deck > New deck',
-                );
-                const deckDialog = page.locator('dialog[open]').last();
+                const deckDialog = page.locator(MODAL).last();
                 await deckDialog.locator('input[name="name"]').fill('QA Test Deck');
                 metrics.Click('Fill deck name');
                 await deckDialog.locator('button[value="create"]').click();
                 metrics.Click('Confirm create deck');
-                await pause();
-                await openMenu(
+                await Pause();
+                await runMenu(
                     page,
                     metrics,
-                    '#menu-deck',
-                    'Deck menu',
+                    'File',
+                    'Save deck',
+                    'File > Save deck',
                 );
-                await clickTracked(
-                    page,
-                    metrics,
-                    '#menu-deck-save',
-                    'Deck > Save deck',
-                );
-                await pause();
+                await Pause();
                 metrics.Note('Created and saved QA Test Deck');
             },
         },
         {
-            name: '7. Update weights with limited window changing (score chip + 1-click dock tab)',
+            name: '7. Update weights in the Weights panel (Window > Weights)',
             run: async (page, metrics) =>
             {
                 await clickTracked(
@@ -281,20 +373,13 @@ function buildWorkflows(
                     tileSelector,
                     'Select card with upgrade targets',
                 );
-                await selectView(
+                await showPanel(
                     page,
                     metrics,
-                    'properties',
-                    'Dock Properties tab',
+                    'Weights',
                 );
-                await clickTracked(
-                    page,
-                    metrics,
-                    '#cost-score-sp',
-                    'Click SP score chip to jump to Weights',
-                );
-                metrics.SwitchView('Dock: Weights (via chip)');
-                await pause();
+                metrics.SwitchView('Panel: Weights');
+                await Pause();
                 const weightInput = page
                     .locator('#weights-container input.weight-input')
                     .first();
@@ -314,38 +399,28 @@ function buildWorkflows(
                     '#btn-weights-save',
                     'Save weights',
                 );
-                await pause();
+                await Pause();
                 assert.ok(
                     server.recordedWrites.some((write) => write.endpoint === '/__studio/scoring'),
                     'weights saved to /__studio/scoring',
                 );
-                await selectView(
-                    page,
-                    metrics,
-                    'properties',
-                    'Dock Properties tab',
-                );
-                metrics.SwitchView('Dock: Properties');
-                metrics.Note('1-click score chip & dock tabs (0 menus, 0 tab switches)');
+                await ShowTab(page, 'gallery');
+                metrics.SwitchView('Gallery tab');
+                metrics.Note('Weights panel reached from the Window menu; saved to scoring');
             },
         },
         {
             name: '8. Save project & inspect project config',
             run: async (page, metrics) =>
             {
-                await openMenu(
+                await runMenu(
                     page,
                     metrics,
-                    '#menu-file',
-                    'File menu',
-                );
-                await clickTracked(
-                    page,
-                    metrics,
-                    '#menu-project-save-as',
+                    'File',
+                    'Save project as',
                     'File > Save project as',
                 );
-                const saveAsDialog = page.locator('dialog[open]').last();
+                const saveAsDialog = page.locator(MODAL).last();
                 await saveAsDialog.locator('input[name="name"]').fill('QA Workflow Project');
                 metrics.Click('Fill project name');
                 await Promise.all([
@@ -356,24 +431,19 @@ function buildWorkflows(
                     saveAsDialog.locator('button[value="create"]').click(),
                 ]);
                 metrics.Click('Confirm Save project as');
-                await page.locator('.studio-card-tile').first().waitFor({ timeout: TIMEOUT_MS });
+                await page.locator(CARD_TILE).first().waitFor({ timeout: TIMEOUT_MS });
                 assert.ok(
                     server.recordedWrites.some((write) => write.endpoint === '/__studio/projects'),
                     'project saved to /__studio/projects',
                 );
-                await openMenu(
+                await runMenu(
                     page,
                     metrics,
-                    '#menu-file',
-                    'File menu',
-                );
-                await clickTracked(
-                    page,
-                    metrics,
-                    '#menu-advanced-settings',
+                    'File',
+                    'Advanced settings',
                     'File > Advanced settings',
                 );
-                await page.locator('dialog[open]').last().waitFor({ state: 'visible' });
+                await page.locator(MODAL).last().waitFor({ state: 'visible' });
                 await page.keyboard.press('Escape');
                 metrics.Shortcut('Escape close settings');
                 metrics.Note('Saved project to /__studio/projects & opened config');
@@ -383,31 +453,15 @@ function buildWorkflows(
             name: '9. Upload changes to game (Export to game)',
             run: async (page, metrics) =>
             {
-                await openMenu(
+                await runMenu(
                     page,
                     metrics,
-                    '#menu-file',
-                    'File menu',
-                );
-                await clickTracked(
-                    page,
-                    metrics,
-                    '#menu-project-export-game',
+                    'File',
+                    'Export to game',
                     'File > Export to game',
                 );
-                await pause(400);
-                const exportDialog = page.locator('dialog[open]').last();
-                if (await exportDialog.isVisible().catch(() => false))
-                {
-                    const confirm = exportDialog.locator('button[value="confirm"], .s-btn-primary')
-                        .first();
-                    if (await confirm.isVisible().catch(() => false))
-                    {
-                        await confirm.click();
-                        metrics.Click('Confirm Export to game');
-                        await pause(400);
-                    }
-                }
+                await Pause(400);
+                await confirmModal(page, metrics, 'Confirm Export to game');
                 const wroteGame = server.recordedWrites.some((write) =>
                     write.endpoint === '/__studio/studio-save'
                     || write.endpoint === '/__studio/scoring');
@@ -419,20 +473,13 @@ function buildWorkflows(
             name: '10. Test in Sandbox simulator',
             run: async (page, metrics) =>
             {
-                await openMenu(
+                await showPanel(
                     page,
                     metrics,
-                    '#menu-window',
-                    'Window menu',
+                    'Sandbox',
                 );
-                await clickTracked(
-                    page,
-                    metrics,
-                    '#menu-window-sandbox',
-                    'Window > Combat Sandbox',
-                );
-                metrics.SwitchView('Tab: Sandbox');
-                await pause(400);
+                metrics.SwitchView('Panel: Sandbox');
+                await Pause(400);
                 const handCount = await page.locator('#sandbox-hand .sandbox-hand-card').count();
                 assert.ok(handCount > 0, 'sandbox dealt opening hand');
                 await clickTracked(
@@ -441,23 +488,22 @@ function buildWorkflows(
                     '#sandbox-hand .sandbox-hand-card',
                     'Play card in sandbox',
                 );
-                await pause();
+                await Pause();
                 const logText = await page.locator('#sandbox-log').innerText();
                 assert.ok(logText.trim().length > 0, 'sandbox combat log updated');
                 metrics.Note(`Played card in sandbox (${handCount} cards in hand)`);
             },
         },
         {
-            name: '11. Test local game build in Play pane & full-width Play tab',
+            name: '11. Test local game build in the Playtest panel',
             run: async (page, metrics) =>
             {
-                await clickTracked(
+                await showPanel(
                     page,
                     metrics,
-                    '#quick-play',
-                    'Quickbar ▶ Play (opens Play pane)',
+                    'Playtest',
                 );
-                metrics.SwitchView('Dock: Play pane');
+                metrics.SwitchView('Panel: Playtest');
                 const frame = page.locator('#play-game-frame');
                 await frame.waitFor({ state: 'visible' });
                 await page.waitForFunction(() =>
@@ -466,8 +512,7 @@ function buildWorkflows(
                     return Boolean(el?.getAttribute('src'));
                 });
                 const childFrame = page.frameLocator('#play-game-frame');
-                await childFrame.locator('body').waitFor({ timeout: TIMEOUT_MS });
-                await pause(600);
+                await childFrame.locator('body').filter({ hasText: /\S/ }).waitFor({ timeout: TIMEOUT_MS });
                 const frameText = await childFrame.locator('body').innerText();
                 assert.ok(frameText.trim().length > 0, 'local game rendered inside Play pane');
                 await clickTracked(
@@ -493,125 +538,91 @@ function buildWorkflows(
                     '#btn-play-reload',
                     'Reload local build',
                 );
-                await pause(400);
-                await openMenu(
-                    page,
-                    metrics,
-                    '#menu-window',
-                    'Window menu',
-                );
-                await clickTracked(
-                    page,
-                    metrics,
-                    '#menu-window-play',
-                    'Window > Play Local Build (full tab)',
-                );
-                metrics.SwitchView('Tab: Play');
-                assert.equal(
-                    await page.locator('#tab-play #play-game-frame').count(),
-                    1,
-                    'Play host reparented into full-width Play tab',
-                );
-                await openMenu(
-                    page,
-                    metrics,
-                    '#menu-window',
-                    'Window menu',
-                );
-                await clickTracked(
-                    page,
-                    metrics,
-                    '#menu-window-cards',
-                    'Window > Cards',
-                );
-                await selectView(
-                    page,
-                    metrics,
-                    'properties',
-                    'Dock Properties tab',
-                );
-                metrics.Note('Live local game verified in both Play pane and full Play tab');
+                await Pause(400);
+                await ShowTab(page, 'gallery');
+                metrics.Note('Live local game verified in the Playtest panel');
             },
         },
         {
             name: '12. Heuristic: Right-click menu Core card protection & Tune weights',
             run: async (page, metrics) =>
             {
-                // Earlier steps leave the Deck lists view open, which adds deck-membership chips.
-                await selectView(
-                    page,
-                    metrics,
-                    'properties',
-                    'Back to Properties',
-                );
+                await ShowTab(page, 'gallery');
                 const coreTile = page.locator(CORE_TILE_SELECTOR).first();
                 await coreTile.click({ button: 'right' });
                 metrics.RightClick('Core card tile');
-                const menu = page.locator('.studio-context-menu');
-                await menu.waitFor({ state: 'visible' });
-                const deleteItem = menu.locator('[data-item-id="delete"]');
                 const coreCardCount = await page.locator(CORE_TILE_SELECTOR).count();
-                await deleteItem.click();
-                await pause();
+                await clickMenuRow(
+                    page,
+                    metrics,
+                    'Delete',
+                    'Context menu > Delete',
+                );
+                await confirmModal(page, metrics, 'Confirm delete');
                 assert.equal(
                     await page.locator(CORE_TILE_SELECTOR).count(),
                     coreCardCount,
                     'core card Delete from the tile menu leaves the core card in place',
                 );
                 await page.keyboard.press('Escape');
-                await selectView(
+                await page.locator('.d-head .d-view').click();
+                metrics.SwitchView('Inspector view picker');
+                await Pause(150);
+                await clickMenuRow(
                     page,
                     metrics,
-                    'weights',
-                    'Switch dock to Weights view',
+                    'Weights',
+                    'Inspector view: Weights',
                 );
-                assert.equal(
-                    await page.locator('#studio-customization-pane').getAttribute('data-scope'),
-                    'global',
-                    'Weights tab switched dock to Weights view',
+                assert.ok(
+                    await page.locator('#weights-container').isVisible(),
+                    'the Weights view shows the weights',
                 );
-                await selectView(
+                await page.locator('.d-head .d-view').click();
+                await Pause(150);
+                await clickMenuRow(
                     page,
                     metrics,
-                    'properties',
+                    'Properties',
                     'Back to Properties',
                 );
-                metrics.Note('Core delete protected; right-click Tune weights works in 2 clicks');
+                metrics.Note('Core delete protected; Inspector view picker reaches Weights');
             },
         },
         {
             name: '13. Heuristic: Delete keyboard shortcut + Ctrl+Z recovery',
             run: async (page, metrics) =>
             {
-                const beforeCount = await page.locator('.studio-card-tile').count();
+                await ShowTab(page, 'gallery');
+                const beforeCount = await page.locator(CARD_TILE).count();
                 await createBlankCard(page, metrics);
                 assert.equal(
-                    await page.locator('.studio-card-tile').count(),
+                    await page.locator(CARD_TILE).count(),
                     beforeCount + 1,
                     'blank card added before Delete shortcut',
                 );
-                await page.locator('.studio-card-tile.is-selected').first().focus();
+                await page.locator(CURRENT_TILE).first().focus();
                 await page.keyboard.press('Delete');
                 metrics.Shortcut('Delete key');
-                await pause();
+                await confirmModal(page, metrics, 'Confirm delete');
                 assert.equal(
-                    await page.locator('.studio-card-tile').count(),
+                    await page.locator(CARD_TILE).count(),
                     beforeCount,
                     'Delete key removed blank card',
                 );
                 await page.keyboard.press('Control+z');
                 metrics.Shortcut('Ctrl+Z restore');
-                await pause();
+                await Pause();
                 assert.equal(
-                    await page.locator('.studio-card-tile').count(),
+                    await page.locator(CARD_TILE).count(),
                     beforeCount + 1,
                     'Ctrl+Z restored deleted card',
                 );
                 await page.keyboard.press('Control+y');
                 metrics.Shortcut('Ctrl+Y redo delete');
-                await pause();
+                await Pause();
                 assert.equal(
-                    await page.locator('.studio-card-tile').count(),
+                    await page.locator(CARD_TILE).count(),
                     beforeCount,
                     'Ctrl+Y redid Delete cleanly',
                 );
@@ -622,13 +633,13 @@ function buildWorkflows(
             name: '14. Heuristic: Search filter & 0 uncaught JS errors',
             run: async (page, metrics) =>
             {
-                await page.locator('#card-search').fill(editable.name);
+                await page.locator(GALLERY_SEARCH).fill(editable.name);
                 metrics.Click('Search selected card name');
-                await pause();
-                assert.equal(await page.locator('.studio-card-tile').count(), 1);
-                await page.locator('#card-search').fill('');
+                await Pause();
+                assert.equal(await page.locator(CARD_TILE).count(), 1);
+                await page.locator(GALLERY_SEARCH).fill('');
                 metrics.Click('Clear search');
-                await pause();
+                await Pause();
                 assert.deepEqual(pageErrors, [], `0 page errors (got: ${pageErrors.join('; ')})`);
                 assert.deepEqual(
                     consoleErrors,
@@ -677,7 +688,7 @@ try
     const results = await RunWorkflowSuite(page, workflows);
     console.log('\n' + FormatWorkflowReport(results) + '\n');
     const failures = results.filter((result) => !result.passed);
-    if (failures.length > 0)
+    if (failures.length > 0 || gaps.Report().length > 0)
     {
         process.exitCode = 1;
     }

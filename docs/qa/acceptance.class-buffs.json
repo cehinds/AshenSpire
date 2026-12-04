@@ -16,8 +16,8 @@
   "scenes": [
     {
       "name": "iron-vow-try-it",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
@@ -108,8 +108,8 @@
     },
     {
       "name": "modifiers-still-clean",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {

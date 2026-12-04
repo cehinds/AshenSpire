@@ -249,16 +249,23 @@ export function HasStaleText(def)
     return Boolean(def._edited || def._custom) && StaleTextTokens(def).length > 0;
 }
 
-// Lists each stale token under the text box.
-export function RenderTextWarnings(def)
+// One plain sentence per stale token, as the text box lists them.
+export function TextWarningLines(def)
 {
-    const warnings = StaleTextTokens(def).map(token =>
+    return StaleTextTokens(def).map(token =>
         StudioText(TextWarningKey.missingEffect, {
             token,
             label: TokenLabel(token),
         })
     );
-    document.getElementById(TEXT_WARNINGS_ID).innerHTML = warnings.map(warningLineHtml).join('');
+}
+
+// Lists each stale token under the text box.
+export function RenderTextWarnings(def)
+{
+    document.getElementById(TEXT_WARNINGS_ID).innerHTML = TextWarningLines(def)
+        .map(warningLineHtml)
+        .join('');
 }
 
 // Appends the plain clause for a new feature when the card text does not mention its token yet.

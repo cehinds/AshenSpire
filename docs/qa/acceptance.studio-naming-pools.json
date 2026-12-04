@@ -10,14 +10,17 @@
   "scenes": [
     {
       "name": "naming-word-pools",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "weights"
+          "click": ".menu .mi:has-text(\"Weights\"):has(.ic:text-is(\"☐\"))"
+        },
+        {
+          "wait": {
+            "ms": 1000
           }
         },
         {

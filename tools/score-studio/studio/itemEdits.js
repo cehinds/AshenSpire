@@ -48,7 +48,7 @@ const ItemActions = Object.freeze({
     refreshFilters: refreshItemFilters,
     renameAll: renameAllItems,
     restoreNames: restoreItemNames,
-    autoName: autoNameItem,
+    autoName: AutoNameSelectedItem,
     typeName: typeItemName,
     editField,
     addTrait,
@@ -84,10 +84,16 @@ function editSelectedItem(canEdit, mutate)
     finishItemEdit(item);
 }
 
-function editField(event, fieldName)
+/** Sets one item field (rarity, type, poiseDamage, range or poise) on the selected item. */
+export function SetItemField(fieldName, value)
 {
     const { canEdit, apply } = ItemFieldEdits[fieldName];
-    editSelectedItem(canEdit, item => apply(item, event.target.value));
+    editSelectedItem(canEdit, item => apply(item, value));
+}
+
+function editField(event, fieldName)
+{
+    SetItemField(fieldName, event.target.value);
 }
 
 function isKind(kind)
@@ -179,11 +185,21 @@ function restoreItemNames()
     renameEveryItem(restoreShippedName, () => StudioText(ItemText.namesRestored));
 }
 
-function autoNameItem()
+/** Names the selected item by the naming convention, as one Undo step. */
+export function AutoNameSelectedItem()
 {
     editSelectedItem(anyItem, item =>
     {
         item.name = conventionName(item);
+    });
+}
+
+/** Renames the selected item to the typed name, as one Undo step. */
+export function RenameSelectedItem(name)
+{
+    editSelectedItem(anyItem, item =>
+    {
+        item.name = name;
     });
 }
 
@@ -282,41 +298,55 @@ function addTrait()
     finishItemEdit(item);
 }
 
-function changeTraitAmount(event)
+/** Sets the amount of the selected item's trait at the index, as one Undo step. */
+export function SetItemTraitAmount(index, amount)
 {
-    const modIndex = event.target.dataset.itemModIdx;
     const item = selectedItem();
-    if (modIndex === undefined || !item)
-    {
-        return;
-    }
-    const index = Number(modIndex);
-    const [key] = String(item.mods[index] || '').split(MOD_SEPARATOR);
+    const [key] = String(item?.mods?.[index] || '').split(MOD_SEPARATOR);
     if (!key)
     {
         return;
     }
     PushHistory();
-    item.mods[index] = formatModString(key, SafeNum(event.target.value, fallbacks.traitAmount));
+    item.mods[index] = formatModString(key, SafeNum(amount, fallbacks.traitAmount));
     finishItemEdit(item);
 }
 
-function addQuickTrait(event)
+function changeTraitAmount(event)
 {
-    const mod = event.target.closest(QUICK_TRAIT_SELECTOR)?.dataset.itemQuickTrait;
+    const modIndex = event.target.dataset.itemModIdx;
+    if (modIndex !== undefined)
+    {
+        SetItemTraitAmount(Number(modIndex), event.target.value);
+    }
+}
+
+/** Adds a trait (a mod string such as "weapon.damage=2") to the selected item, never a relic. */
+export function AddItemTrait(mod)
+{
     editSelectedItem(item => mod && item.kind !== ItemKind.relic, item =>
     {
         (item.mods ||= []).push(mod);
     });
 }
 
+function addQuickTrait(event)
+{
+    AddItemTrait(event.target.closest(QUICK_TRAIT_SELECTOR)?.dataset.itemQuickTrait);
+}
+
+/** Removes the selected item's trait at the index, as one Undo step. */
+export function RemoveItemTrait(index)
+{
+    editSelectedItem(() => index !== undefined, item =>
+    {
+        item.mods.splice(Number(index), 1);
+    });
+}
+
 function removeTrait(event)
 {
-    const removeIndex = event.target.dataset.itemModDel;
-    editSelectedItem(() => removeIndex !== undefined, item =>
-    {
-        item.mods.splice(Number(removeIndex), 1);
-    });
+    RemoveItemTrait(event.target.dataset.itemModDel);
 }
 
 function readItemOverride()
@@ -335,7 +365,8 @@ function readItemOverride()
     return override;
 }
 
-function updateItemOverride()
+/** Fixes the selected item's rank or CP with the override, or clears it with null. */
+export function SetItemOverride(override)
 {
     const item = selectedItem();
     if (!item)
@@ -343,20 +374,26 @@ function updateItemOverride()
         return;
     }
     PushHistory();
-    const enabled = ById(FieldId.overrideEnabled).checked;
     state.scoring.overrides ||= {};
-    if (!enabled)
+    if (!override)
     {
         delete state.scoring.overrides[item.key];
     }
     else
     {
-        state.scoring.overrides[item.key] = readItemOverride();
+        state.scoring.overrides[item.key] = override;
     }
     RenderItemsGrid();
     RenderItemInspector();
     RenderWeights();
     SaveDraft({ autoName: false });
+}
+
+function updateItemOverride()
+{
+    SetItemOverride(ById(FieldId.overrideEnabled).checked
+        ? readItemOverride()
+        : null);
 }
 
 /** The Items filters dialog and search, then every item inspector edit, in the page's order. */

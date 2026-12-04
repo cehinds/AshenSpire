@@ -1,0 +1,192 @@
+// Card basics (E2): the card's fields as label and dropdown rows, in the columns the section's
+// settings give. A change goes to Studio as one undoable edit; the fields shown are a preference.
+import inspector from '../config/inspector.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { DomEvent } from '../../kit/dom.js';
+import { El } from '../kit/el.js';
+import { WorkspaceToast } from '../kit/toast.js';
+import { ValuePicker } from '../kit/valuePicker.js';
+import { ChangedFieldIds } from './basicsChanges.js';
+import { BasicsRows, FreeFieldIds } from './cardViewModel.js';
+import { FieldWeightChip } from './fieldWeightChip.js';
+import { DecorateSectionLabel } from './sectionChrome.js';
+import { AddLink, PickAndApply } from './inspectorUi.js';
+import { SectionSettings, SetShownFieldIds, ShownFieldIds } from './inspectorState.js';
+
+const { classes, tags, attributes, glyphs, basics } = inspector;
+const BASICS_TEXT = 'workspaceInspector.basics';
+const FIELD_TEXT = 'workspaceInspector.fields';
+const FIRST_COLUMN = 1;
+const PIXELS = 'px';
+
+function basicsText(key, tokens)
+{
+    return StudioText(`${BASICS_TEXT}.${key}`, tokens);
+}
+
+function removeField(fieldId, label)
+{
+    SetShownFieldIds(ShownFieldIds().filter((shown) => shown !== fieldId));
+    WorkspaceToast(basicsText('removed', { field: label }), null);
+}
+
+function fieldDropdown(card, row)
+{
+    const button = El(tags.button, classes.ctl);
+    const value = El(tags.span, '', row.text);
+    Object.assign(value.style, basics.valueText.style);
+    button.append(value, El(tags.span, classes.caret, glyphs.view));
+    button.dataset[attributes.menu] = attributes.menuValue;
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        PickAndApply(button, card, row);
+    });
+    return button;
+}
+
+function sourceTip(row)
+{
+    const key = basics.sourceTipKeys[row.source];
+    return StudioText(`${FIELD_TEXT}.${key}`, { field: row.label });
+}
+
+function sourceDot(cell, changed)
+{
+    const dot = El(tags.span, classes.sourceDot);
+    dot.title = cell.title;
+    if (changed)
+    {
+        cell.dataset[attributes.source] = basics.dot.changedSlug;
+        return dot;
+    }
+    Object.assign(dot.style, basics.dot.hiddenStyle);
+    return dot;
+}
+
+function weightColumn(row)
+{
+    const chip = row.weight
+        ? FieldWeightChip(row)
+        : El(tags.span, classes.weight);
+    Object.assign(chip.style, basics.weightColumn.style);
+    return chip;
+}
+
+function fieldCell(card, row, changed)
+{
+    const cell = El(tags.span, classes.fieldCell);
+    cell.dataset[attributes.field] = row.id;
+    cell.dataset[attributes.source] = basics.sourceSlugs[row.source];
+    if (row.source === basics.defaultSource)
+    {
+        cell.classList.add(classes.inherited);
+    }
+    cell.title = sourceTip(row);
+    const remove = El(tags.button, classes.remove, glyphs.remove);
+    remove.title = basicsText('removeTip', { field: row.label });
+    remove.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        removeField(row.id, row.label);
+    });
+    cell.append(sourceDot(cell, changed), fieldDropdown(card, row), weightColumn(row), remove);
+    return cell;
+}
+
+function layoutOf()
+{
+    const settings = SectionSettings(inspector.ids.basics);
+    return {
+        columns: Math.max(FIRST_COLUMN, Number(settings.columns) || basics.defaultColumns),
+        labelWidth: Math.max(
+            basics.minLabelWidth,
+            Number(settings.labelWidth) || basics.defaultLabelWidth,
+        ),
+    };
+}
+
+function rowOf(chunk, card, layout, changed)
+{
+    const line = El(tags.div, classes.row);
+    line.style.setProperty(attributes.fieldCols, String(layout.columns));
+    line.style.setProperty(attributes.fieldLabel, `${layout.labelWidth}${PIXELS}`);
+    chunk.forEach((row) =>
+    {
+        const key = El(tags.span, classes.key, row.label);
+        key.title = row.tip;
+        line.append(key, fieldCell(card, row, changed.has(row.id)));
+    });
+    return line;
+}
+
+function chunksOf(list, size)
+{
+    const chunks = [];
+    for (let start = 0; start < list.length; start += size)
+    {
+        chunks.push(list.slice(start, start + size));
+    }
+    return chunks;
+}
+
+function addField(card, fieldId)
+{
+    SetShownFieldIds([...ShownFieldIds(), fieldId]);
+    const [row] = BasicsRows(card, [fieldId]);
+    WorkspaceToast(basicsText('added', { field: row.label }), null);
+}
+
+function addFieldPicker(anchor, card)
+{
+    const free = FreeFieldIds(ShownFieldIds());
+    if (!free.length)
+    {
+        WorkspaceToast(basicsText('everyField'), null);
+        return;
+    }
+    const rows = BasicsRows(card, free);
+    ValuePicker(
+        anchor,
+        rows.map((row) => (
+            {
+                value: row.id,
+                label: row.label,
+                tip: row.tip,
+            }
+        )),
+        null,
+        (fieldId) => addField(card, fieldId),
+        { placeholder: basicsText('searchFields') },
+    );
+}
+
+function addLink(card)
+{
+    return AddLink(
+        basicsText('add'),
+        basicsText('addTip'),
+        (anchor) => addFieldPicker(anchor, card),
+    );
+}
+
+/** Fills the Card basics section: the + Add link and chrome on the label, the rows under it. */
+export function FillBasicsSection(rows, label, card)
+{
+    if (!card)
+    {
+        rows.append(El(tags.div, classes.empty, basicsText('noCard')));
+        return;
+    }
+    DecorateSectionLabel(label, inspector.ids.basics, card, [addLink(card)]);
+    const shown = BasicsRows(card, ShownFieldIds());
+    const layout = layoutOf();
+    const changed = ChangedFieldIds(card, shown.map((row) => row.id));
+    chunksOf(shown, layout.columns).forEach(
+        (chunk) => rows.append(rowOf(chunk, card, layout, changed)),
+    );
+    if (!shown.length)
+    {
+        rows.append(El(tags.div, classes.muted, basicsText('none')));
+    }
+}

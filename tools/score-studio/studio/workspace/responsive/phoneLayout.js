@@ -1,0 +1,40 @@
+// The workspace page's phone layout: the mockup's stacked docks, made to work inside the Studio
+// page. The rules are data in config/responsive.json; this only writes them as a media block.
+import responsive from '../config/responsive.json' with { type: 'json' };
+
+const RULE_SEPARATOR = '\n';
+const DECLARATION_END = ';';
+const BLOCK_END = '}';
+
+function declarationBlock(declarations)
+{
+    return declarations
+        .map((declaration) => `${declaration}${DECLARATION_END}`)
+        .join(' ');
+}
+
+function ruleText(rule)
+{
+    return `  ${rule.selector} { ${declarationBlock(rule.declarations)} }`;
+}
+
+/** The CSS the phone layout adds: one media block holding every rule of the config. */
+export function PhoneLayoutCss()
+{
+    const rules = responsive.rules.map(ruleText);
+    const query = `@media (max-width: ${responsive.phoneMaxWidthPx}px) {`;
+    return [query, ...rules, BLOCK_END].join(RULE_SEPARATOR);
+}
+
+/** Adds the phone layout's style element to the page head, once. */
+export function InstallPhoneLayout()
+{
+    if (document.getElementById(responsive.styleId))
+    {
+        return;
+    }
+    const style = document.createElement('style');
+    style.id = responsive.styleId;
+    style.textContent = PhoneLayoutCss();
+    document.head.append(style);
+}

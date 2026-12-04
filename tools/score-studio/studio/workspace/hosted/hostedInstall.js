@@ -1,0 +1,115 @@
+// Starts the hosted panes: Playtest, Terminal, Git, History and the Studio tool panes draw into
+// their bodies and head slots when the dock draws them, and give their elements back when the pane
+// closes. Studio's dialogs leave the hidden legacy container so they can show.
+import hosted from '../config/hosted.json' with { type: 'json' };
+import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
+import { SetStatusActions } from '../status/statusBar.js';
+import { DrawGitBody, DrawGitTools } from './gitPane.js';
+import { DrawHistoryBody } from './historyPane.js';
+import { MoveDialogsToBody } from './hostedDialogs.js';
+import { ReleaseDetached, RunPendingStarts } from './hostElement.js';
+import { DrawPlayBody, DrawPlayTools } from './playPane.js';
+import { InstallOutputBadge } from './outputBadge.js';
+import {
+    DrawOutputBody,
+    DrawOutputTools,
+    InstallOutputPane,
+} from './outputPane.js';
+import { RevealPane } from './revealPane.js';
+import {
+    DrawTerminalBody,
+    DrawTerminalTools,
+    InstallTerminalListeners,
+    ShowErrorsTab,
+} from './terminalPane.js';
+import { DrawToolPane, ToolPaneOfTabButton } from './toolPanes.js';
+import { InstallToastLog } from './toastLog.js';
+
+const { selectors, events, play, terminal, git, history, output } = hosted;
+let installed = false;
+
+const BodyDrawers = new Map([
+    [play.pane, DrawPlayBody],
+    [terminal.pane, DrawTerminalBody],
+    [output.pane, DrawOutputBody],
+    [git.pane, DrawGitBody],
+    [history.pane, DrawHistoryBody],
+]);
+const ToolDrawers = new Map([
+    [play.pane, DrawPlayTools],
+    [terminal.pane, DrawTerminalTools],
+    [output.pane, DrawOutputTools],
+    [git.pane, DrawGitTools],
+]);
+
+function onPaneBodyDrawn(body, id)
+{
+    const draw = BodyDrawers.get(id);
+    if (draw)
+    {
+        draw(body);
+        return;
+    }
+    DrawToolPane(body, id);
+}
+
+function onNodeDrawn(node, id, head)
+{
+    const custom = head?.querySelector(selectors.custom);
+    const draw = ToolDrawers.get(id);
+    if (custom && draw)
+    {
+        draw(custom);
+    }
+}
+
+function onPanelsDrawn()
+{
+    ReleaseDetached();
+    RunPendingStarts();
+}
+
+function openErrors()
+{
+    ShowErrorsTab();
+    RevealPane(terminal.pane);
+}
+
+function openGit()
+{
+    RevealPane(git.pane);
+}
+
+// Studio code opens a tool by pressing its hidden tab button; the workspace shows its pane.
+function onTabButtonPress(event)
+{
+    const button = event.target.closest?.(selectors.tabButton);
+    const pane = ToolPaneOfTabButton(button);
+    if (pane)
+    {
+        RevealPane(pane);
+    }
+}
+
+/** Installs the hosted panes on the dock's hooks. Safe to call once; later calls do nothing. */
+export function InstallHosted()
+{
+    if (installed)
+    {
+        return;
+    }
+    installed = true;
+    MoveDialogsToBody();
+    InstallToastLog();
+    InstallTerminalListeners();
+    InstallOutputPane();
+    InstallOutputBadge();
+    document.addEventListener(events.click, onTabButtonPress, true);
+    OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
+    OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn);
+    OnPanelsHook(PanelsHooks.panelsDrawn, onPanelsDrawn);
+    SetStatusActions({
+        openErrors,
+        openGit,
+    });
+}

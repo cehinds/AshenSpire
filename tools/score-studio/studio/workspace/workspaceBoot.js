@@ -1,0 +1,93 @@
+// The workspace page's boot: knows whether the page is the workspace and marks its frame ready.
+// Panels, the top bar and the other areas start here as the build waves land.
+import workspace from './config/workspace.json' with { type: 'json' };
+import { InstallCode } from './code/codeInstall.js';
+import { InstallDebug } from './debug/debugInstall.js';
+import { InstallExplorer } from './explorer/explorerInstall.js';
+import { LinkGalleryFilter } from './gallery/galleryFilterLink.js';
+import { InstallRowB, RestoreRowBSearch } from './gallery/rowB.js';
+import { InstallHosted } from './hosted/hostedInstall.js';
+import { InstallOutputCollector } from './hosted/outputCollector.js';
+import { InstallWorkspaceKeys } from './keys/keysInstall.js';
+import { ApplyComponents } from './kit/components.js';
+import { InstallNotWiredFeedback } from './kit/notWired.js';
+import { InstallTooltip } from './kit/tooltip.js';
+import { InstallPanelsInteraction } from './panels/panelsInteraction.js';
+import { InitPanels, RedrawPanels } from './panels/panelsRender.js';
+import { InstallPanelsSections } from './panels/panelsSections.js';
+import { InstallPhoneLayout } from './responsive/phoneLayout.js';
+import { InstallStatusBar } from './status/statusBar.js';
+import { InstallViewScale } from './status/viewScale.js';
+import { InstallEnvBanner } from './settings/envBanner.js';
+import { InstallTopbar } from './topbar/topbar.js';
+
+// Output collects from the first moment this module loads, before the frame is built.
+if (typeof document !== 'undefined')
+{
+    InstallOutputCollector();
+}
+
+function frameElement()
+{
+    if (typeof document === 'undefined')
+    {
+        return null;
+    }
+    return document.getElementById(workspace.frameId);
+}
+
+/** True when the page has the workspace frame; the old dock and grids stay off then. */
+export function IsWorkspaceOn()
+{
+    return frameElement() !== null;
+}
+
+/** Sets the workspace up: the kit's CSS, then the dock; other regions keep the page markup. */
+export function InitWorkspace()
+{
+    if (!IsWorkspaceOn())
+    {
+        return false;
+    }
+    InstallEnvBanner();
+    ApplyComponents();
+    InstallTooltip();
+    InstallNotWiredFeedback();
+    InitPanels();
+    InstallPanelsSections();
+    InstallPanelsInteraction();
+    InstallHosted();
+    InstallExplorer();
+    InstallCode();
+    RedrawPanels();
+    LinkGalleryFilter();
+    InstallRowB();
+    InstallStatusBar();
+    InstallViewScale();
+    InstallPhoneLayout();
+    InstallTopbar();
+    InstallWorkspaceKeys();
+    InstallDebug();
+    return true;
+}
+
+/** Puts what Studio restored on load (the card search) into the workspace's own controls. */
+export function RestoreWorkspaceView()
+{
+    if (IsWorkspaceOn())
+    {
+        RestoreRowBSearch();
+    }
+}
+
+/** Marks the frame ready once Studio's boot has loaded the content. */
+export function MarkWorkspaceReady()
+{
+    const frame = frameElement();
+    if (!frame)
+    {
+        return false;
+    }
+    frame.setAttribute(workspace.readyAttribute, workspace.readyValue);
+    return true;
+}

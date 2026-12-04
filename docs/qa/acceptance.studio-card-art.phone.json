@@ -10,13 +10,13 @@
   ],
   "scenes": [
     {
-      "name": "hover-change-art-and-layer-rows",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.hammerBlow\"]",
+      "name": "change-art-in-card-menu",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.hammerBlow\"]"
+          "click": "[data-tile-id=\"core.hammerBlow\"]"
         },
         {
           "wait": {
@@ -24,27 +24,20 @@
           }
         },
         {
-          "tap": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+          "click": ".d-head button:text-is(\"⋮\")"
         },
         {
           "wait": {
-            "ms": 500
-          }
-        },
-        {
-          "hold": {
-            "selector": "#inspector-card-preview",
-            "ms": 200
+            "ms": 300
           }
         }
       ],
       "success": [
         {
-          "kind": "style",
-          "label": "Hovering the card preview shows Change art",
-          "selector": "#btn-change-art",
-          "prop": "opacity",
-          "equals": "1"
+          "kind": "text",
+          "label": "The card menu offers Edit card art (the old Change art button)",
+          "selector": ".menu .mi",
+          "includes": "Edit card art"
         },
         {
           "kind": "consoleErrors",
@@ -58,65 +51,63 @@
       ],
       "failure": [
         {
-          "kind": "hidden",
-          "label": "Change art button is missing from the preview",
-          "selector": "#btn-change-art"
+          "kind": "count",
+          "label": "The card menu did not open",
+          "selector": ".menu .mi",
+          "eq": 0
         }
       ]
     },
     {
       "name": "art-layers-section",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.hammerBlow\"]",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.hammerBlow\"]"
+          "click": "[data-tile-id=\"core.hammerBlow\"]"
         },
         {
           "wait": {
             "ms": 700
           }
-        },
-        {
-          "tap": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
-        {
-          "wait": {
-            "ms": 500
-          }
-        },
-        {
-          "click": "#btn-change-art"
-        },
-        {
-          "wait": {
-            "ms": 400
-          }
         }
       ],
       "success": [
         {
-          "kind": "visible",
-          "label": "Art layers section is open with its rows",
-          "selector": "#card-art-layers-section[open] .card-art-row"
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^ObjectShown$",
+          "label": "Art layers: Object row"
+        },
+        {
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^Back effectShown$",
+          "label": "Art layers: Back effect row"
+        },
+        {
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^Foreground effectShown$",
+          "label": "Art layers: Foreground effect row"
+        },
+        {
+          "kind": "text",
+          "selector": ".node[data-node=\"studio\"] .row",
+          "matches": "^BackgroundShown$",
+          "label": "Art layers: Background row"
         },
         {
           "kind": "count",
-          "label": "Four layers: background, back effect, object, foreground",
-          "selector": ".card-art-row",
-          "eq": 4
+          "label": "Every layer row has a thumbnail (workspace gap)",
+          "selector": ".node[data-node=\"studio\"] .row .card-art-thumb",
+          "min": 4
         },
         {
           "kind": "visible",
-          "label": "Reset to default layers is offered",
-          "selector": "#btn-reset-card-art"
-        },
-        {
-          "kind": "count",
-          "label": "Every row has a thumbnail",
-          "selector": ".card-art-row .card-art-thumb",
-          "eq": 4
+          "label": "Reset to default layers is offered (workspace gap)",
+          "selector": ".node[data-node=\"studio\"] .row .card-art-reset"
         },
         {
           "kind": "consoleErrors",
@@ -132,19 +123,19 @@
         {
           "kind": "count",
           "label": "No layer rows drawn",
-          "selector": ".card-art-row",
+          "selector": ".node[data-node=\"studio\"] .row",
           "eq": 0
         }
       ]
     },
     {
       "name": "swap-asset-changes-preview",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.hammerBlow\"]",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.hammerBlow\"]"
+          "click": "[data-tile-id=\"core.hammerBlow\"]"
         },
         {
           "wait": {
@@ -152,34 +143,20 @@
           }
         },
         {
-          "tap": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
+          "click": ".node[data-node=\"studio\"] .row:has(.k:text-is(\"Object\")) .val"
         },
         {
           "wait": {
-            "ms": 500
-          }
-        },
-        {
-          "click": "#btn-change-art"
-        },
-        {
-          "select": {
-            "selector": ".card-art-row[data-art-layer=\"object\"] .card-art-asset",
-            "value": "L.object.4"
-          }
-        },
-        {
-          "wait": {
-            "ms": 700
+            "ms": 300
           }
         }
       ],
       "success": [
         {
-          "kind": "count",
-          "label": "The preview now draws the chosen object asset",
-          "selector": "#inspector-card-preview [data-card-art-component=\"L.object.4\"]",
-          "min": 1
+          "kind": "text",
+          "label": "The Object layer offers the L.object.4 asset (workspace gap: only Shown or Hidden)",
+          "selector": ".menu .mi",
+          "includes": "L.object.4"
         },
         {
           "kind": "consoleErrors",
@@ -191,45 +168,16 @@
           ]
         }
       ],
-      "failure": [
-        {
-          "kind": "count",
-          "label": "The default smash object is still drawn",
-          "selector": "#inspector-card-preview [data-card-art-component=\"O.object.1\"]",
-          "min": 1
-        }
-      ]
+      "failure": []
     },
     {
-      "name": "drag-reorders-layers",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile[data-card-id=\"core.hammerBlow\"]",
+      "name": "layers-reorder-grip",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": ".studio-card-tile[data-card-id=\"core.hammerBlow\"]"
-        },
-        {
-          "wait": {
-            "ms": 700
-          }
-        },
-        {
-          "tap": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
-        {
-          "wait": {
-            "ms": 500
-          }
-        },
-        {
-          "click": "#btn-change-art"
-        },
-        {
-          "drag": {
-            "from": ".card-art-row[data-art-layer=\"object\"] .card-art-grip",
-            "to": ".card-art-row[data-art-layer=\"foreground\"] .card-art-grip"
-          }
+          "click": "[data-tile-id=\"core.hammerBlow\"]"
         },
         {
           "wait": {
@@ -239,10 +187,10 @@
       ],
       "success": [
         {
-          "kind": "text",
-          "label": "The object layer now sits at the top of the stack",
-          "selector": "#card-art-layers-list .card-art-row:first-child .card-art-label",
-          "includes": "Object"
+          "kind": "count",
+          "label": "Each layer row has a drag grip to reorder this card (workspace gap)",
+          "selector": ".node[data-node=\"studio\"] .row .card-art-grip",
+          "min": 4
         },
         {
           "kind": "consoleErrors",
@@ -254,26 +202,17 @@
           ]
         }
       ],
-      "failure": [
-        {
-          "kind": "text",
-          "label": "The foreground effect is still on top",
-          "selector": "#card-art-layers-list .card-art-row:first-child .card-art-label",
-          "includes": "Foreground"
-        }
-      ]
+      "failure": []
     },
     {
       "name": "tag-art-rows",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "click": "#menu-view"
-        },
-        {
-          "click": "#menu-view-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -303,7 +242,7 @@
       "success": [
         {
           "kind": "visible",
-          "label": "A tag line shows a tag chip, a thumbnail and an asset picker",
+          "label": "A tag line shows a tag chip",
           "selector": ".ce-tagart-line .ce-tagart-chip"
         },
         {

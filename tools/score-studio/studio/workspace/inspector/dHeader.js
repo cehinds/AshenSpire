@@ -1,0 +1,193 @@
+// The D header: the card's name, class and type on the left, the view menu, the lock and ⋮ on
+// the right. The name renames the card; class and type are dropdowns; CP follows the score.
+import inspector from '../config/inspector.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { DomEvent, KeyName } from '../../kit/dom.js';
+import { El } from '../kit/el.js';
+import { BindMenu } from '../kit/menu.js';
+import { MenuButton } from '../kit/components.js';
+import { WorkspaceToast } from '../kit/toast.js';
+import { CardMenuItems } from './cardMenu.js';
+import { CardViewModel, BasicsRows } from './cardViewModel.js';
+import { RenameCard } from './cardFieldEdits.js';
+import {
+    CurrentView,
+    InspectedCard,
+    InspectedKind,
+    LockedCardId,
+    SetLockedCardId,
+} from './inspectorState.js';
+import { PickAndApply, ValueButton } from './inspectorUi.js';
+import { ViewLabel, ViewMenuItems } from './dViews.js';
+import { RedrawInspector } from './inspectorRedraw.js';
+import { ItemHeaderParts } from './itemHeader.js';
+import { GalleryKind } from '../../../workingContext.js';
+
+const { classes, tags, attributes, glyphs, menu, fit } = inspector;
+const HEADER = 'workspaceInspector.header';
+const [CLASS_FIELD, TYPE_FIELD] = menu.tightFields;
+
+function headerText(key, tokens)
+{
+    return StudioText(`${HEADER}.${key}`, tokens);
+}
+
+function fieldButton(card, fieldId)
+{
+    const [row] = BasicsRows(card, [fieldId]);
+    const tip = headerText('fieldTip', {
+        field: row.label,
+        value: row.text,
+    });
+    const button = ValueButton(row.text, tip, (anchor) => PickAndApply(anchor, card, row));
+    button.dataset[attributes.dataLabel] = menu.tightLabels[fieldId];
+    return button;
+}
+
+function nameInput(card)
+{
+    const input = El(tags.input, classes.nameEdit);
+    input.value = card.name;
+    input.title = headerText('nameTip');
+    input.setAttribute(attributes.ariaLabel, headerText('nameLabel'));
+    input.addEventListener(DomEvent.KeyDown, (event) =>
+    {
+        if (event.key === KeyName.Enter)
+        {
+            event.preventDefault();
+            input.blur();
+        }
+        if (event.key === KeyName.Escape)
+        {
+            input.value = card.name;
+            input.blur();
+        }
+    });
+    input.addEventListener(DomEvent.Change, () => renameTo(card, input.value.trim()));
+    return input;
+}
+
+function renameTo(card, name)
+{
+    if (!name || name === card.name)
+    {
+        RedrawInspector();
+        return;
+    }
+    RenameCard(card.id, name);
+    WorkspaceToast(headerText('renamed', { name }), null);
+}
+
+function identityOf(card)
+{
+    const view = CardViewModel(card);
+    const identity = El(tags.div, classes.dCard);
+    identity.append(
+        nameInput(card),
+        fieldButton(card, CLASS_FIELD),
+        El(tags.span, classes.dSep, glyphs.separator),
+        fieldButton(card, TYPE_FIELD),
+    );
+    if (view.cp)
+    {
+        identity.append(El(tags.span, classes.cp, headerText('cp', { cp: view.cp })));
+    }
+    return identity;
+}
+
+function viewButton()
+{
+    const button = El(tags.button, classes.dView);
+    button.append(`${ViewLabel(CurrentView())} `, El(tags.span, classes.caret, glyphs.view));
+    BindMenu(button, ViewMenuItems);
+    return button;
+}
+
+function lockButton(card)
+{
+    const locked = LockedCardId() === card.id;
+    const button = El(tags.button, classes.lock + (locked ? ` ${classes.lockOn}` : ''));
+    button.innerHTML = inspector.lockIcon;
+    button.setAttribute(attributes.ariaPressed, String(locked));
+    button.title = locked
+        ? headerText('lockOnTip')
+        : headerText('lockOffTip', { name: card.name });
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        SetLockedCardId(locked ? null : card.id);
+        WorkspaceToast(
+            locked
+                ? headerText('unlocked')
+                : headerText('locked', { name: card.name }),
+            null,
+        );
+    });
+    return button;
+}
+
+function moreButton(card, head)
+{
+    const more = MenuButton();
+    more.title = headerText('menuTip');
+    BindMenu(more, () => CardMenuItems(card, more, head.classList.contains(classes.tight)), true);
+    return more;
+}
+
+function rightOf(card, head)
+{
+    const right = El(tags.div, classes.dRight);
+    if (card)
+    {
+        right.append(lockButton(card), moreButton(card, head));
+    }
+    return right;
+}
+
+/** Marks the header tight when the name has no room, which moves Class and Type to the menu. */
+export function FitDHead(head)
+{
+    const identity = head.querySelector(inspector.selectors.dCard);
+    if (!identity)
+    {
+        return;
+    }
+    head.classList.remove(classes.tight);
+    const overlaps = identity.scrollWidth > identity.clientWidth + fit.overlapSlackPx;
+    head.classList.toggle(classes.tight, overlaps);
+}
+
+const headObserver = typeof ResizeObserver === 'undefined'
+    ? null
+    : new ResizeObserver((entries) => entries.forEach((entry) =>
+    {
+        if (!entry.target.isConnected)
+        {
+            headObserver.unobserve(entry.target);
+            return;
+        }
+        FitDHead(entry.target);
+    }));
+
+function cardParts(head)
+{
+    const card = InspectedCard();
+    return {
+        identity: card
+            ? identityOf(card)
+            : El(tags.div, classes.dCard),
+        right: rightOf(card, head),
+    };
+}
+
+/** Fills the header element (the node head's .custom div) for the inspected card or item. */
+export function RenderDHeader(head)
+{
+    head.classList.add(classes.dHead);
+    const parts = InspectedKind() === GalleryKind.Items
+        ? ItemHeaderParts(head)
+        : cardParts(head);
+    head.append(parts.identity, viewButton(), parts.right);
+    headObserver?.observe(head);
+    queueMicrotask(() => FitDHead(head));
+}

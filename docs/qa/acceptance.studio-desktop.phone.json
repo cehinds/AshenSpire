@@ -1,0 +1,355 @@
+{
+  "request": "the tool bar at the top should be context dependent. if it is the desktop tool then it shows up in the window header part, if it's the web app, it shows up in the same <span> as the project name; the fixes should apply to both the web and desktop version",
+  "success": "In the browser Studio, one header holds the menus, the project name and the status, the project name stays visible at 1280 and 390, Help > Check for updates opens the update modal, and Advanced settings lists the scoring file, auto-save and draft status.",
+  "failure": "The project name sits in the old right-hand brand block or is hidden, the Help menu is missing, a Desktop entry shows in the browser, or Advanced settings opens empty.",
+  "viewports": [
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "scenes": [
+    {
+      "name": "browser-tools-menu",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#btn-burger"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Tools menu opens",
+          "selector": ".menu"
+        },
+        {
+          "kind": "text",
+          "label": "It lists Game rules",
+          "selector": ".menu",
+          "includes": "Game rules"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "Desktop entry shows in the browser Studio",
+          "selector": "#menu-desktop"
+        }
+      ]
+    },
+    {
+      "name": "browser-advanced-settings",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#btn-burger"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Advanced settings\")"
+        },
+        {
+          "wait": {
+            "ms": 500
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Advanced settings modal opens",
+          "selector": ".modal.form-modal"
+        },
+        {
+          "kind": "text",
+          "label": "It lists the scoring file",
+          "selector": ".modal.form-modal",
+          "includes": "Scoring file"
+        },
+        {
+          "kind": "text",
+          "label": "It lists auto-save",
+          "selector": ".modal.form-modal",
+          "includes": "Auto-save draft"
+        },
+        {
+          "kind": "text",
+          "label": "It lists draft status",
+          "selector": ".modal.form-modal",
+          "includes": "Draft status"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "A desktop-only row shows in the browser",
+          "selector": "#advanced-channel"
+        }
+      ]
+    },
+    {
+      "name": "browser-header",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "wait": {
+            "ms": 1000
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Menus are in the header",
+          "selector": ".topbar .menus"
+        },
+        {
+          "kind": "visible",
+          "label": "Project name is in the header and visible",
+          "selector": ".topbar #studio-project-name"
+        },
+        {
+          "kind": "text",
+          "label": "Project name reads",
+          "selector": "#studio-project-name",
+          "includes": "Project:"
+        },
+        {
+          "kind": "within",
+          "label": "Project name stays inside the header",
+          "selector": "#studio-project-name",
+          "container": ".topbar"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        },
+        {
+          "kind": "visible",
+          "label": "The menus fold into the burger",
+          "selector": ".topbar #btn-burger"
+        },
+        {
+          "kind": "visible",
+          "label": "The fold button is shown",
+          "selector": ".topbar #btn-topbar-fold"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "The burger and the project name do not overlap",
+          "a": "#btn-burger",
+          "b": "#studio-project-name"
+        },
+        {
+          "kind": "noOverlap",
+          "label": "The project name and the fold button do not overlap",
+          "a": "#studio-project-name",
+          "b": "#btn-topbar-fold"
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The old studio header still shows",
+          "selector": ".studio-topbar"
+        },
+        {
+          "kind": "visible",
+          "label": "The old brand block still shows",
+          "selector": ".studio-brand"
+        }
+      ]
+    },
+    {
+      "name": "browser-file-check-updates",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#btn-burger"
+        },
+        {
+          "click": ".menu .mi:has-text(\"Check for updates\")"
+        },
+        {
+          "wait": {
+            "ms": 800
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Update modal opens",
+          "selector": ".modal.form-modal"
+        },
+        {
+          "kind": "text",
+          "label": "It shows the loaded version",
+          "selector": ".modal.form-modal",
+          "includes": "Loaded: v"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "A download or install button shows on the web",
+          "selector": "#desktop-update-update"
+        }
+      ]
+    },
+    {
+      "name": "browser-window-menu",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#btn-burger"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Window menu opens",
+          "selector": ".menu"
+        },
+        {
+          "kind": "text",
+          "label": "It lists the Sandbox pane",
+          "selector": ".menu",
+          "includes": "Sandbox"
+        },
+        {
+          "kind": "text",
+          "label": "It lists the Layouts",
+          "selector": ".menu",
+          "includes": "Playtesting"
+        },
+        {
+          "kind": "consoleErrors",
+          "label": "No console errors",
+          "max": 0,
+          "ignore": [
+            "Failed to load resource"
+          ]
+        }
+      ],
+      "failure": [
+        {
+          "kind": "visible",
+          "label": "The app-only window controls show in the browser",
+          "selector": "#studio-window-menu [role=minimize]"
+        }
+      ]
+    },
+    {
+      "name": "browser-file-menu-tools",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#btn-burger"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "text",
+          "label": "File lists Import / export",
+          "selector": ".menu",
+          "includes": "Import / export"
+        },
+        {
+          "kind": "text",
+          "label": "File lists Advanced settings",
+          "selector": ".menu",
+          "includes": "Advanced settings"
+        }
+      ],
+      "failure": []
+    },
+    {
+      "name": "browser-git-menu-links",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
+      "settleMs": 2500,
+      "actions": [
+        {
+          "click": "#btn-burger"
+        },
+        {
+          "wait": {
+            "ms": 300
+          }
+        }
+      ],
+      "success": [
+        {
+          "kind": "visible",
+          "label": "Git menu opens",
+          "selector": ".menu"
+        },
+        {
+          "kind": "text",
+          "label": "It holds the repository link",
+          "selector": ".menu",
+          "includes": "Open GitHub repository"
+        }
+      ],
+      "failure": []
+    }
+  ],
+  "$note": "The same scenes as acceptance.studio-desktop.json at 390px, where the top bar folds its menus into the burger: each menu opens through the burger, which lists every menu."
+}

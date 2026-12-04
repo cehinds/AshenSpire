@@ -1,0 +1,64 @@
+/* Game and old Studio sheets, in index.html order, in one low layer so the mockup rules win. */
+@layer game, frameGuard;
+@import url("../../../../styles/base.css") layer(game);
+@import url("../../../../styles/tokens.generated.css") layer(game);
+@import url("../../../../styles/ui.css") layer(game);
+@import url("../../../../styles/combat.css") layer(game);
+@import url("../../../../styles/kit.css") layer(game);
+@import url("../../../../styles/responsive-type.css") layer(game);
+@import url("../../../../styles/player-polish-icons.css") layer(game);
+@import url("../../../../styles/player-polish.css") layer(game);
+@import url("../../../../styles/illustrated-cards.css") layer(game);
+@import url("../../../../styles/corrupted-cards.css") layer(game);
+@import url("../../../../styles/combat-expansion.css") layer(game);
+@import url("../../../../styles/combat-layers.css") layer(game);
+@import url("../../../../styles/combat-symbol-colors.css") layer(game);
+@import url("../../../../tools/score-studio/studio.css") layer(game);
+@import url("../../../../tools/score-studio/cardEditorDock.css") layer(game);
+@import url("../../../../tools/score-studio/cardSelection.css") layer(game);
+@import url("../../../../tools/score-studio/deckListPanel.css") layer(game);
+@import url("../../../../tools/score-studio/deckWorkspace.css") layer(game);
+@import url("../../../../tools/score-studio/addCardTile.css") layer(game);
+@import url("../../../../tools/score-studio/cardTemplates.css") layer(game);
+@import url("../../../../tools/score-studio/studio/kit/contextMenu.css") layer(game);
+@import url("../../../../tools/score-studio/studio/kit/vsMenu.css") layer(game);
+@import url("../../../../tools/score-studio/studio/theme/tokens.css") layer(game);
+@import url("../../../../tools/score-studio/studio/history/historyPane.css") layer(game);
+@import url("../../../../tools/score-studio/studio/git/gitPane.css") layer(game);
+@import url("../../../../tools/score-studio/studio/kit/tileActions.css") layer(game);
+@import url("../../../../tools/score-studio/studio/galleryToolbar.css") layer(game);
+@import url("../../../../tools/score-studio/studio/sectionResizer.css") layer(game);
+@import url("../../../../tools/score-studio/studio/cardTileHover.css") layer(game);
+@import url("../../../../tools/score-studio/studio/fieldMenus.css") layer(game);
+@import url("../../../../tools/score-studio/cardIconsView.css") layer(game);
+@import url("../../../../tools/score-studio/galleryZoom.css") layer(game);
+@import url("../../../../tools/score-studio/cardArtRows.css") layer(game);
+@import url("../../../../tools/score-studio/contentEditor/tagArt.css") layer(game);
+@import url("../../../../tools/score-studio/desktopDialogs.css") layer(game);
+@import url("../../../../tools/score-studio/projects/projects.css") layer(game);
+
+/* Inside the frame, roll every game and old Studio rule back to the browser's defaults, so the
+   mockup rules land on exactly what the mockup page has. Hosted Studio content and faces keep theirs.
+   SVG shapes are skipped: reverting them resets d, x, y, r and width, so icons drew nothing. */
+@layer frameGuard
+{
+    #frame,
+    #frame :where(*):not(:where(
+        [data-studio-hosted],
+        [data-studio-hosted] *,
+        .face,
+        .face *,
+        svg *
+    ))
+    {
+        all: revert;
+    }
+}
+
+
+/* The guard's all: revert also drops the browser's draggable default, so no tile or row could be
+   dragged; this unlayered rule puts it back. */
+#frame [draggable="true"]
+{
+    -webkit-user-drag: element;
+}

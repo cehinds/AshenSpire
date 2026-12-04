@@ -1,0 +1,26 @@
+{
+  "$note": "The panels renderer's hooks (panelsHooks.js). The renderer runs each after it draws the named part; other panels modules register handlers.",
+  "names": {
+    "$note": "Hook id to the name handlers register under.",
+    "zoneDrawn": "zoneDrawn",
+    "nodeDrawn": "nodeDrawn",
+    "tabDrawn": "tabDrawn",
+    "edgeTabDrawn": "edgeTabDrawn",
+    "wellDrawn": "wellDrawn",
+    "floatDrawn": "floatDrawn",
+    "paneBodyDrawn": "paneBodyDrawn",
+    "panelsDrawn": "panelsDrawn"
+  },
+  "hookArguments": {
+    "$note": "What each hook passes, for the modules that register.",
+    "zoneDrawn": "(zoneElement, zoneName)",
+    "nodeDrawn": "(nodeElement, nodeId, headElement)",
+    "tabDrawn": "(tabElement, paneId, nodeId)",
+    "edgeTabDrawn": "(edgeTabElement, paneId, zoneName)",
+    "wellDrawn": "(wellElement)",
+    "floatDrawn": "(floatElement, nodeId)",
+    "paneBodyDrawn": "(bodyElement, paneId)",
+    "panelsDrawn": "(frameElement)"
+  },
+  "unknownHookError": "Unknown panels hook"
+}

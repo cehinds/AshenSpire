@@ -12,23 +12,18 @@
   "scenes": [
     {
       "name": "action-hidden-in-weights-phone",
-      "url": "/tools/score-studio/",
-      "ready": ".studio-card-tile",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": "#customization-narrow-nav [data-narrow-panel=\"editor\"]"
-        },
         {
           "wait": {
             "ms": 600
           }
         },
+        {"$include": "shared/studio-open-menu-window.json"},
         {
-          "select": {
-            "selector": "#customization-view",
-            "value": "weights"
-          }
+          "click": ".menu .mi:has-text(\"☐Weights\")"
         },
         {
           "wait": {
