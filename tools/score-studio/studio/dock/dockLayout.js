@@ -867,8 +867,30 @@ export class DockLayout
             {
                 return this.#removeNode(id, node.children[NONE]);
             }
+            if (node instanceof Split && this.#flattenIntoParent(node))
+            {
+                return true;
+            }
         }
         return false;
+    }
+
+    // A split inside a split of the same direction gives its children to the parent.
+    #flattenIntoParent(split)
+    {
+        const parent = this.#parentSplit(split.id);
+        if (parent?.direction !== split.direction)
+        {
+            return false;
+        }
+        parent.NormalizeSizes();
+        split.NormalizeSizes();
+        const index = parent.children.indexOf(split.id);
+        const slot = parent.sizes[index];
+        parent.children.splice(index, ONE, ...split.children);
+        parent.sizes.splice(index, ONE, ...split.sizes.map((size) => size * slot));
+        delete this.nodes[split.id];
+        return true;
     }
 
     #removeNode(id, replacementId)

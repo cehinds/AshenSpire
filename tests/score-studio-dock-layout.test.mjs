@@ -494,3 +494,47 @@ test('Move to a tab with an index reorders inside the same group', () =>
   assert.deepEqual(layout.nodes.T1.children, ['cards', 'items', 'effects', 'sandbox', 'play']);
   assert.equal(layout.Move('play', { kind: 'tab', node: 'T1', index: 99 }), false);
 });
+
+test('Normalize flattens a split nested in a split of the same direction', () =>
+{
+  const state = defaultLayout().ToJSON();
+  state.nodes.S1 = {
+    kind: 'split',
+    direction: 'row',
+    children: ['T1', 'S2'],
+    sizes: [0.6, 0.4],
+  };
+  state.nodes.S2 = {
+    kind: 'split',
+    direction: 'row',
+    children: ['T3', 'T2'],
+    sizes: [0.25, 0.75],
+  };
+  state.zones.center = 'S1';
+  state.zones.right = [];
+  state.zones.left = [];
+  const json = DockLayout.FromJSON(state, REGISTRY).ToJSON();
+  assert.deepEqual(json.nodes.S1.children, ['T1', 'T3', 'T2']);
+  assert.equal(json.nodes.S2, undefined);
+  assert.deepEqual(json.nodes.S1.sizes.map((size) => size.toFixed(SIZE_PLACES)), [
+    '0.600',
+    '0.100',
+    '0.300',
+  ]);
+});
+
+test('Moves that nest same-direction splits end up flat', () =>
+{
+  const layout = defaultLayout();
+  layout.Move('items', { kind: 'split', node: 'T1', side: 'right' });
+  layout.Move('sandbox', { kind: 'split', node: 'T1', side: 'bottom' });
+  layout.Move('sandbox', { kind: 'split', node: 'T1', side: 'right' });
+  const splits = Object.values(layout.ToJSON().nodes).filter((node) => node.kind === 'split');
+  for (const split of splits)
+  {
+    const nested = split.children.map((id) => layout.nodes[id]).filter((child) => child.children);
+    const sameDirection = nested.filter((child) => child.direction === split.direction);
+    assert.equal(sameDirection.length, 0);
+  }
+  assertSplitSizesSumToOne(layout);
+});
