@@ -125,11 +125,15 @@ export function RenderSplit(view, id, placed)
     return record.element;
 }
 
-/** Sets a side zone's element to its saved size. */
+/** Sets a side zone's element to its saved size; a zone left at its default follows the window. */
 export function ApplyZoneSize(view, zone)
 {
     const property = ZONE_DRAG[zone].property;
-    view.zoneElements[zone].style[property] = `${view.layout.zoneSizes[zone]}${PIXELS}`;
+    const limits = workspace.zoneSizes[zone];
+    const size = view.layout.zoneSizes[zone];
+    view.zoneElements[zone].style[property] = limits.defaultCss && size === limits.default
+        ? limits.defaultCss
+        : `${size}${PIXELS}`;
 }
 
 /** Drags a zone's edge: the pointer sizes the zone, clamped by the layout. */

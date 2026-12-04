@@ -93,3 +93,17 @@ test('centre document tabs are flat underline tabs: panel colour and an accent u
   assert.match(base, /border:\s*0/);
   assert.match(base, /border-radius:\s*0/);
 });
+
+test('the right zone starts at the mockup width, responsive; a dragged size is kept in pixels', () =>
+{
+  withKitDom((dom) =>
+  {
+    const started = build(dom);
+    const right = () => started.renderer.Root.querySelector('.dockws-zone-right');
+    assert.equal(right().style.width, 'clamp(300px, 31vw, 420px)');
+    started.layout.SetZoneSize('right', 520);
+    started.renderer.Render();
+    assert.equal(right().style.width, '520px');
+    started.Teardown();
+  });
+});

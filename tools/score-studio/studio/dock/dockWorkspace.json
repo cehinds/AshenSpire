@@ -22,7 +22,8 @@
     "right": {
       "min": 240,
       "max": 720,
-      "default": 420
+      "default": 400,
+      "defaultCss": "clamp(300px, 31vw, 420px)"
     },
     "bottom": {
       "min": 120,
