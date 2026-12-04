@@ -18,9 +18,16 @@ export function IsUpgradeAutoText(definition)
     return !written || written === TextFromEffects(UpgradedView(definition));
 }
 
+// Auto on is not stored: it is read from the text (Auto writes the effects' text in the same
+// step), so an Undo that restores custom text also restores the custom mode.
 export function SetUpgradeAutoText(definition, on)
 {
-    autoByCard.set(definition.id, on);
+    if (on)
+    {
+        autoByCard.delete(definition.id);
+        return;
+    }
+    autoByCard.set(definition.id, false);
 }
 
 export function SyncUpgradeText(definition, autoBefore)

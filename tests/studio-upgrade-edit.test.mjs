@@ -243,3 +243,17 @@ test('projectGameCard zeroes disabled resource costs on Studio-upgraded cards', 
         }
     }
 });
+
+test('turning Auto on then restoring the custom text (Undo) leaves the upgrade custom', () =>
+{
+  const card = sweepCard();
+  Edit.AddUpgradeEffect(card, Case.addedOp);
+  AutoText.SetUpgradeAutoText(card, false);
+  Edit.SetUpgradeText(card, Case.typedText);
+  const custom = structuredClone(card.upgrade);
+  AutoText.SetUpgradeAutoText(card, true);
+  AutoText.SyncUpgradeText(card, true);
+  assert.equal(AutoText.IsUpgradeAutoText(card), true);
+  card.upgrade = custom;
+  assert.equal(AutoText.IsUpgradeAutoText(card), false, 'the restored text reads as custom');
+});
