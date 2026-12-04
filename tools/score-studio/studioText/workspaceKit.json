@@ -4,5 +4,11 @@
   },
   "menu": {
     "deleteTip": "Delete {label}"
+  },
+  "picker": {
+    "search": "Search…",
+    "searchLabel": "Search",
+    "use": "Use {value}",
+    "empty": "Nothing matches."
   }
 }

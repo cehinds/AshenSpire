@@ -8,6 +8,7 @@ import { ComponentsCss, ApplyLayers, ResolveComponent } from '../tools/score-stu
 import { BindFold, FoldMenuHeads } from '../tools/score-studio/studio/workspace/kit/fold.js';
 import { FoldedKeys } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
 import { MenuPosition, ShowMenu } from '../tools/score-studio/studio/workspace/kit/menu.js';
+import { ValuePicker } from '../tools/score-studio/studio/workspace/kit/valuePicker.js';
 import {
     DropLineBox,
     DropSlot,
@@ -189,6 +190,54 @@ test('a menu opens under its anchor, flips above when short of room, and clamps 
     assert.equal(placement({ ...anchor, right: 300 }, { alignRight: true }).left, 200);
     const zoomed = placement({ ...anchor, top: 180, bottom: 200 }, { zoom: 2 });
     assert.equal(zoomed.top, 104);
+});
+
+test('a value picker marks the current value, filters as you type and offers a typed number', () =>
+{
+    const { dom, restore } = installKitDom();
+    const proto = Object.getPrototypeOf(document.createElement('div'));
+    proto.value = '';
+    Object.defineProperty(proto, 'offsetWidth', { value: MENU_SIZE.width, configurable: true });
+    Object.defineProperty(proto, 'offsetHeight', { value: MENU_SIZE.height, configurable: true });
+    try
+    {
+        const frame = document.createElement('div');
+        frame.id = 'frame';
+        frame.box = HOST_BOX;
+        document.body.append(frame);
+        const anchor = document.createElement('button');
+        anchor.box = { top: 100, bottom: 120, left: 50, right: 90 };
+        frame.append(anchor);
+        const picked = [];
+        const choices = [
+            { value: 1, label: 'One' },
+            { value: 2, label: 'Two', hint: 'x' },
+        ];
+        ValuePicker(anchor, choices, 2, value => picked.push(value), { allowNumber: true });
+        const rows = () => frame.querySelectorAll('.tag-list .mi');
+        assert.deepEqual(rows().map(row => row.classList.contains('current')), [false, true]);
+        assert.equal(rows()[1].querySelector('.hint').textContent, '✓');
+        const search = frame.querySelector('input');
+        search.value = '7';
+        search.dispatchEvent(new dom.Event('input'));
+        assert.equal(rows().length, 1);
+        assert.equal(rows()[0].dataset.typed, '7');
+        search.value = 'zzz';
+        search.dispatchEvent(new dom.Event('input'));
+        assert.equal(frame.querySelector('.empty').textContent, StudioText('workspaceKit.picker.empty'));
+        search.value = 'one';
+        search.dispatchEvent(new dom.Event('input'));
+        click(rows()[0], dom);
+        assert.deepEqual(picked, [1]);
+        assert.equal(frame.querySelector('.value-picker'), null);
+    }
+    finally
+    {
+        delete proto.value;
+        delete proto.offsetWidth;
+        delete proto.offsetHeight;
+        restore();
+    }
 });
 
 test('reorderSubset moves one key among the shown ones and leaves the hidden ones in place', () =>

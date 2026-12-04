@@ -5,7 +5,11 @@
   "pixelUnit": "px",
   "textKeys": {
     "notWired": "workspace.notWired",
-    "deleteTip": "workspaceKit.menu.deleteTip"
+    "deleteTip": "workspaceKit.menu.deleteTip",
+    "pickerSearch": "workspaceKit.picker.search",
+    "pickerSearchLabel": "workspaceKit.picker.searchLabel",
+    "pickerUse": "workspaceKit.picker.use",
+    "pickerEmpty": "workspaceKit.picker.empty"
   },
   "tags": {
     "div": "div",
@@ -90,6 +94,28 @@
       "danger": "danger",
       "remove": "ctl icon ghost mi-remove",
       "open": "is-open"
+    }
+  },
+  "picker": {
+    "$note": "The value dropdown: its classes, the current-value mark, and the data keys on its rows.",
+    "checkGlyph": "✓",
+    "menuTabIndex": -1,
+    "rowSelector": ".mi",
+    "ariaLabelAttribute": "aria-label",
+    "indexDataKey": "index",
+    "typedDataKey": "typed",
+    "scrollOptions": {
+      "block": "nearest"
+    },
+    "classes": {
+      "menu": "menu value-picker",
+      "list": "tag-list",
+      "input": "ctl",
+      "item": "mi",
+      "current": "current",
+      "hint": "hint",
+      "active": "active",
+      "empty": "empty"
     }
   },
   "reorder": {
