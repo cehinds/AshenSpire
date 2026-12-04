@@ -1,5 +1,6 @@
-// The open menu's keyboard: Arrow keys, Home and End move between its entries, Enter or Space
-// runs the focused one, and Tab closes the menu (focus moves on as usual).
+// The open menu's keyboard: Arrow keys, Home and End move between its visible entries, Enter or
+// Space runs the focused one. Tab closes an action menu; a popover with form controls keeps Tab
+// for its controls and closes once focus leaves it.
 import kit from '../config/kit.json' with { type: 'json' };
 import { KeyName } from '../../kit/dom.js';
 
@@ -12,7 +13,19 @@ const AvailableSelector = `${ItemSelector}:not([${menu.disabledAttribute}])`;
 
 function availableItems(menuNode)
 {
-    return [...menuNode.querySelectorAll(AvailableSelector)];
+    return [...menuNode.querySelectorAll(AvailableSelector)]
+        .filter((item) => !item.closest(menu.hiddenSelector));
+}
+
+function closeWhenFocusLeaves(menuNode, close)
+{
+    setTimeout(() =>
+    {
+        if (!menuNode.contains(document.activeElement))
+        {
+            close();
+        }
+    });
 }
 
 function targetIndex(key, items, current)
@@ -61,6 +74,11 @@ export function MenuKey(event, menuNode, close)
     }
     if (event.key === KeyName.Tab)
     {
+        if (menuNode.querySelector(menu.formControlSelector))
+        {
+            closeWhenFocusLeaves(menuNode, close);
+            return false;
+        }
         close();
         return true;
     }

@@ -104,7 +104,10 @@
       "danger": "danger",
       "remove": "ctl icon ghost mi-remove",
       "open": "is-open"
-    }
+    },
+    "hiddenSelector": "[hidden]",
+    "formControlSelector": "input, select, textarea",
+    "$note_keyboard": "hiddenSelector: entries inside it (a folded group) are skipped by the arrow keys. formControlSelector: a popover holding these keeps Tab for moving between its controls and closes only when focus leaves it."
   },
   "notWired": {
     "$note": "A control with no Studio behaviour yet stays focusable (aria-disabled, never disabled) and its click says so in a toast. selector finds the disabled buttons whose title carries the not-wired words; flag marks the ones already converted.",
@@ -114,7 +117,10 @@
     "titleSeparator": " · ",
     "reasonDataKey": "notWiredReason",
     "ariaLabelAttribute": "aria-label",
-    "observed": ["disabled", "title"]
+    "observed": [
+      "disabled",
+      "title"
+    ]
   },
   "modal": {
     "$note": "Dialogs: the role, input types, form row types and every class a dialog uses.",
