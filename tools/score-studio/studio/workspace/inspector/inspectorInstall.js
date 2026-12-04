@@ -16,6 +16,7 @@ import { RenderDHeader } from './dHeader.js';
 import { IsPropertiesView, ReleaseUndrawnView, RenderDView } from './dViews.js';
 import { InspectedCard, OnInspectorChange } from './inspectorState.js';
 import { RedrawInspector } from './inspectorRedraw.js';
+import { FillTagsSection } from './tagsSection.js';
 import { FillTextSection } from './textSection.js';
 
 const { selectors, ids } = inspector;
@@ -24,6 +25,7 @@ const CardSectionIds = Object.values(ids).filter((id) => id !== ids.properties);
 const SectionFillers = Object.freeze({
     [ids.basics]: FillBasicsSection,
     [ids.effects]: FillEffectsSection,
+    [ids.tags]: FillTagsSection,
     [ids.text]: FillTextSection,
 });
 const state = { shownCardId: undefined };
