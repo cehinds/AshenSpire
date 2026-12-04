@@ -1,0 +1,165 @@
+{
+  "$note": "The panes that host a Studio element or tool (studio/workspace/hosted/*.js): which element each shows, how it is started, and the classes, ids and numbers of the mockup's markup around it. Words are in studioText/workspaceHosted.json.",
+  "tags": {
+    "$note": "Element tags the hosted panes draw.",
+    "div": "div",
+    "span": "span",
+    "button": "button",
+    "pre": "pre",
+    "input": "input",
+    "dialog": "dialog"
+  },
+  "events": {
+    "$note": "DOM events the hosted panes listen to.",
+    "click": "click",
+    "input": "input",
+    "keydown": "keydown"
+  },
+  "selectors": {
+    "$note": "Where the hosted panes look: a node's custom head slot, the hidden Studio tab button of a tab (the token is replaced), a dialog, and the frame's toast stack.",
+    "custom": ".custom",
+    "studioTab": ".studio-tab[data-tab=\"{tab}\"]",
+    "tabToken": "{tab}",
+    "dialog": "dialog",
+    "toastStack": ".toast-stack",
+    "toastText": ":scope > span:first-child"
+  },
+  "hostedStyle": {
+    "$note": "What a hosted Studio tab panel is given so it shows in a pane body: the old dock's own rule for a shown tab panel.",
+    "display": "flex",
+    "flex-direction": "column",
+    "flex": "1 1 auto",
+    "min-height": "0",
+    "width": "100%",
+    "height": "100%",
+    "overflow": "auto"
+  },
+  "important": "important",
+  "tabClickedAttribute": "data-hosted-started",
+  "classes": {
+    "$note": "The mockup's class names for the hosted panes' own markup; the ported CSS styles them.",
+    "ctl": "ctl",
+    "ctlGhost": "ctl ghost",
+    "ctlIconGhost": "ctl icon ghost",
+    "grow": "grow",
+    "termTabs": "term-tabs",
+    "termBody": "term-body",
+    "termOut": "term-out",
+    "resultView": "result-view",
+    "resultRow": "line-row result-row",
+    "resultFile": "result-file",
+    "resultText": "result-text",
+    "levelPrefix": "level-",
+    "muted": "mt",
+    "empty": "empty",
+    "gameBody": "game-body",
+    "historyBody": "history-body",
+    "gitBody": "git-body",
+    "gamePlaceholder": "game-idle",
+    "dropdown": "ctl dropdown"
+  },
+  "ids": {
+    "$note": "Element ids the hosted panes set, as the mockup has them.",
+    "termOut": "term-out",
+    "gameView": "game-view"
+  },
+  "attributes": {
+    "$note": "Attributes the hosted panes set.",
+    "menu": "menu",
+    "menuValue": "1",
+    "disabled": "disabled",
+    "ariaLabel": "aria-label"
+  },
+  "toolPanes": {
+    "$note": "Studio tools that open as panes, closed by default. selector finds the element, tab is the hidden Studio tab button that starts it (null: the start action alone), start names the call that draws it.",
+    "list": [
+      {
+        "id": "X:effects",
+        "feature": "effects",
+        "selector": "#tab-effects",
+        "tab": "effects",
+        "start": null
+      },
+      {
+        "id": "X:sandbox",
+        "feature": "sandbox",
+        "selector": "#tab-sandbox",
+        "tab": "sandbox",
+        "start": "renderSandbox"
+      },
+      {
+        "id": "X:weights",
+        "feature": "weights",
+        "selector": "#tab-weights",
+        "tab": null,
+        "start": "renderWeights"
+      },
+      {
+        "id": "X:design",
+        "feature": "design",
+        "selector": "#tab-art",
+        "tab": null,
+        "start": "renderArt"
+      },
+      {
+        "id": "X:rules",
+        "feature": "rules",
+        "selector": "#tab-content",
+        "tab": null,
+        "start": "openRules"
+      }
+    ]
+  },
+  "play": {
+    "$note": "The Playtest pane (J): the Studio element it hosts, the picker for where it sits, and the glyphs on its tool row.",
+    "pane": "J",
+    "feature": "play",
+    "selector": "#play-game-host",
+    "places": ["center", "side", "float"],
+    "glyphs": {
+      "run": "▶",
+      "reload": "⟳",
+      "pause": "⏸",
+      "step": "⤼"
+    }
+  },
+  "terminal": {
+    "$note": "The Terminal pane (L): its tabs, how many console lines it keeps, the stamp on a line and the glyphs in the Errors list.",
+    "pane": "L",
+    "tabs": ["console", "errors"],
+    "defaultTab": "console",
+    "maxConsoleLines": 200,
+    "stampLength": 8,
+    "stampStart": 0,
+    "lineBreak": "\n",
+    "glyphs": {
+      "error": "✖",
+      "warning": "⚠"
+    },
+    "levels": {
+      "error": "error",
+      "warning": "warning"
+    }
+  },
+  "git": {
+    "$note": "The Git pane (N) shows only the Branches view.",
+    "pane": "N",
+    "feature": "git"
+  },
+  "history": {
+    "$note": "The History pane (Y).",
+    "pane": "Y",
+    "feature": "history"
+  },
+  "start": {
+    "$note": "Names of the calls a pane's start action can be.",
+    "renderSandbox": "renderSandbox",
+    "renderWeights": "renderWeights",
+    "renderArt": "renderArt",
+    "openRules": "openRules"
+  },
+  "dialogs": {
+    "$note": "Studio's dialogs are moved out of the hidden legacy container to the body, still closed, so they can show.",
+    "hostAttribute": "data-studio-hosted"
+  }
+}
