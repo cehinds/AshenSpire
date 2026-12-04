@@ -1,0 +1,104 @@
+{
+  "$note": "Words of the workspace top bar and menu bar. The Run targets, branch menu and status words are Studio's own, in deployLists.json; menu command names come from the commands' own text.",
+  "run": {
+    "$note": "The Run control. {target} is the build target's name, {count} the deployed lists.",
+    "label": "{target}",
+    "labelWithLists": {
+      "$note": "Singular and plural forms of the Run label.",
+      "one": "{target} ({count} list)",
+      "other": "{target} ({count} lists)"
+    },
+    "foldRun": "Run {target}",
+    "foldRunTip": "Run the chosen build target.",
+    "inHead": "Run in",
+    "places": {
+      "$note": "Where the Playtest pane opens.",
+      "center": {
+        "label": "Tab in C",
+        "tip": "Run as a tab beside the Gallery, like a VS document."
+      },
+      "side": {
+        "label": "Side pane",
+        "tip": "Run in its own pane on the left."
+      },
+      "float": {
+        "label": "Floating window",
+        "tip": "Run in a window you can drag anywhere."
+      }
+    }
+  },
+  "publish": {
+    "$note": "The Publish control. {branch} is the current branch, {target} the branch a pull request goes to.",
+    "label": "Publish",
+    "toHead": "Publish {branch} to",
+    "targetTip": "Opens the Publish dialog: your saved changes go to {target} as a pull request.",
+    "pulls": "View pull requests",
+    "branches": "Manage branches"
+  },
+  "fold": {
+    "$note": "The button that holds Run, branch and status when the bar is narrow. {status} is the deploy status.",
+    "tip": "Run, branch and status · {status}",
+    "statusHead": "Status: {status}",
+    "openDeploy": "Open Deploy & Lists"
+  },
+  "menus": {
+    "$note": "The menu bar: its section heads, and the words Studio's own menu commands do not have.",
+    "burgerHead": "{menu}",
+    "unavailable": "Not available right now.",
+    "heads": {
+      "$note": "Section heads inside the menus.",
+      "new": "New",
+      "project": "Project",
+      "deck": "Deck",
+      "cards": "Cards",
+      "items": "Equipment",
+      "lists": "Lists",
+      "selection": "Selection",
+      "gallery": "Gallery",
+      "inspectorViews": "Inspector views",
+      "panels": "Panels",
+      "gallerySections": "Gallery sections",
+      "cardSections": "Card sections",
+      "devTools": "Dev tools",
+      "layouts": "Layouts",
+      "show": "Show",
+      "menuBar": "Menu bar"
+    },
+    "items": {
+      "$note": "Entries with no Studio command behind them yet; they show disabled.",
+      "newLoadout": "New loadout",
+      "newItem": "New equipment",
+      "history": "History…",
+      "pullRequests": "Pull requests",
+      "shortcuts": "Keyboard shortcuts",
+      "gallerySeparate": "Separate sections",
+      "galleryCombined": "One combined set"
+    },
+    "window": {
+      "$note": "The Window menu's own rows.",
+      "gallery": "Gallery (C)",
+      "galleryTip": "The gallery tab in C.",
+      "paneTip": "Show or hide this panel; it comes back where it sat.",
+      "resetLayout": "Reset layout",
+      "saveLayout": "Save layout as…",
+      "saveLayoutTip": "Keep this arrangement under a name.",
+      "saveLayoutTitle": "Save layout",
+      "saveLayoutText": "Saves where every pane is, its size, tabs and folds. Ctrl+Alt+1 to 9 apply your first nine.",
+      "saveLayoutConfirm": "Save",
+      "suggestedName": "My layout",
+      "layoutReset": "Layout reset."
+    },
+    "chrome": {
+      "$note": "Rows that turn parts of the window on and off. {menu} is a menu's name.",
+      "toasts": "Toasts",
+      "toastsTip": "Short messages after an action. Off, nothing pops up.",
+      "toastsOn": "Toasts on.",
+      "menuSuffix": " menu",
+      "menuTip": "Show the {menu} menu in the menu bar.",
+      "lockedTip": "Always shown, so you can turn the others back on.",
+      "lockedToast": "The Window menu stays so you can turn menus back on.",
+      "menuShown": "{menu} menu shown.",
+      "menuHidden": "{menu} menu hidden. Turn it back on in Window › Menu bar."
+    }
+  }
+}
