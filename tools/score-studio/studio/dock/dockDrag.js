@@ -12,7 +12,7 @@ import {
     ReconcileChildren,
 } from './dockDom.js';
 import { MoveFloatRect } from './dockFloatRect.js';
-import { FirstGroupUnder } from './dockTree.js';
+import { PanesUnder } from './dockTree.js';
 import { BeginPointerDrag } from '../kit/pointerDrag.js';
 
 const DOM = workspace.dom;
@@ -139,7 +139,7 @@ export class DockDragController
     #floatSource(title)
     {
         const floatId = title.closest(SELECTORS.floatWindow)?.getAttribute(ATTRIBUTES.node);
-        const paneIds = FirstGroupUnder(this.layout, floatId)?.children ?? [];
+        const paneIds = PanesUnder(this.layout, floatId);
         return this.#isDraggable(paneIds)
             ? { paneIds: [...paneIds], floatId }
             : null;
