@@ -278,5 +278,100 @@
       "none": "No parts score.",
       "partTip": "{about}"
     }
+  },
+  "item": {
+    "$note": "The equipment inspector: the header, the sections' names, the rows and the toasts when a gear tile is the one inspected.",
+    "noItem": "Pick equipment in the gallery to see it here.",
+    "kinds": {
+      "weapon": "Weapon",
+      "armour": "Armour",
+      "relic": "Relic"
+    },
+    "header": {
+      "nameTip": "Item name. Type to rename; Enter saves, Esc cancels.",
+      "nameLabel": "Item name",
+      "kindTip": "{kind}: what kind of equipment this is. It cannot change.",
+      "typeTip": "{field}: {value}. Click to change.",
+      "cp": "CP {cp} · {rank}",
+      "cpTip": "The item's combat power and rank now.",
+      "menuTip": "Item actions: Duplicate, Add to loadout, Delete and more",
+      "renamed": "Renamed to {name}.",
+      "searchField": "Search {field}…"
+    },
+    "sections": {
+      "$note": "The names the card sections take while equipment is inspected.",
+      "basics": "Item basics",
+      "traits": "Traits",
+      "override": "Score override",
+      "parts": "Score breakdown"
+    },
+    "fields": {
+      "$note": "The item basics rows: label and tip of each.",
+      "rarity": "Rarity",
+      "rarityTip": "How rare the item is.",
+      "weaponType": "Weapon type",
+      "weaponTypeTip": "The weapon's type; it sets the base traits and the poise damage.",
+      "armourGroup": "Armour group",
+      "armourGroupTip": "The armour's weight group; it sets the base traits.",
+      "poiseDamage": "Poise damage",
+      "poiseDamageTip": "The poise the weapon takes off with each hit.",
+      "range": "Range",
+      "rangeTip": "How far the weapon reaches.",
+      "poise": "Armour poise",
+      "poiseTip": "The poise the armour adds.",
+      "typeNumber": "Type a number…",
+      "typeOption": "{label} (Poise {poise})",
+      "changed": "{field}: {value}."
+    },
+    "traits": {
+      "$note": "Traits: what the type gives the item and the traits added to it.",
+      "add": "+ Add",
+      "addTip": "Add a trait to this item.",
+      "searchAdd": "Search traits…",
+      "none": "No added traits.",
+      "relicNote": "A relic has no traits; its properties show below.",
+      "base": "Base: {label} ({raw})",
+      "baseTip": "Given by the item's type or group; it cannot be removed here.",
+      "property": "Property: {prop}",
+      "passiveRelic": "Passive or trigger relic",
+      "noBase": "No inherited type or group traits",
+      "amountTip": "{name}: click to change the amount.",
+      "pointsTip": "The score points this trait adds. It follows the scoring weights.",
+      "points": "{points} pts",
+      "removeTip": "Remove this trait",
+      "removed": "Removed {name}.",
+      "added": "Added {name}.",
+      "changed": "{name}: {value}.",
+      "typeNumber": "Type a number…"
+    },
+    "override": {
+      "$note": "Score override: fix the item's rank or CP instead of its score.",
+      "enabled": "Override",
+      "enabledTip": "Replace the scored rank and CP with the numbers below.",
+      "rank": "Rank",
+      "rankTip": "The rank the item gets while the override is on.",
+      "cp": "CP",
+      "cpTip": "The CP the item gets while the override is on.",
+      "on": "On",
+      "off": "Off",
+      "auto": "Scored",
+      "typeNumber": "Type a number…",
+      "changed": "Override {name}: {value}."
+    },
+    "parts": {
+      "$note": "Score breakdown: where the item's CP comes from.",
+      "cp": "CP",
+      "cpTip": "The item's combat power now.",
+      "rank": "Rank",
+      "rankTip": "The rank this CP gives.",
+      "convention": "Convention name",
+      "conventionTip": "The name the naming convention gives this item.",
+      "none": "No scored parts (raw 0)."
+    },
+    "autoName": {
+      "label": "Use convention name",
+      "tip": "Set this item's name to its convention name.",
+      "done": "Named {name}."
+    }
   }
 }

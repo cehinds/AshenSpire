@@ -320,6 +320,42 @@
     "withPencil": ["E2", "E3", "E4", "E5"],
     "withCode": ["E2", "E3", "E4", "E5"]
   },
+  "item": {
+    "$note": "The equipment inspector: a gear tile selected in the gallery shows its item in the same header and sections. Rows per kind, the number picks and the section ids it fills (the card's panes show the item while one is inspected).",
+    "labelWidth": 110,
+    "columns": 1,
+    "kinds": {
+      "weapon": "weapon",
+      "armour": "armour",
+      "relic": "relic"
+    },
+    "rarities": ["starter", "common", "uncommon", "rare", "boss"],
+    "ranges": ["melee", "reach", "ranged"],
+    "rarityTextPrefix": "cardsTab.rarities",
+    "rangeTextPrefix": "itemsTab.ranges",
+    "numberMax": {
+      "poiseDamage": 10,
+      "poise": 20,
+      "traitAmount": 5
+    },
+    "basicsByKind": {
+      "weapon": ["rarity", "type", "poiseDamage", "range"],
+      "armour": ["rarity", "type", "poise"],
+      "relic": ["rarity"]
+    },
+    "typeFieldByKind": {
+      "weapon": "weaponType",
+      "armour": "armourGroup"
+    },
+    "sectionTitles": {
+      "E2": "basics",
+      "E3": "traits",
+      "E4": "override",
+      "E5": "parts"
+    },
+    "pointsRounding": 10,
+    "hiddenMenuActions": ["edit"]
+  },
   "text": {
     "$note": "Card text: the id of Studio's own Auto text switch, which Studio's edit functions read.",
     "autoToggleId": "toggle-auto-text"
