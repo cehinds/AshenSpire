@@ -1,0 +1,73 @@
+{
+  "$note": "Words of the workspace gallery (studio/workspace/gallery/*.js): tiles, meta lines, the New tiles and the empty states. {name}, {count}, {type}, {cp}, {kind}, {rarity} and {label} are filled in.",
+  "tile": {
+    "$note": "The tip of every tile and the labels of its check box and menu button.",
+    "tip": "Click to edit. Right-click for actions. Drag to reorder.",
+    "selectLabel": "Select {name}",
+    "actionsLabel": "Actions for {name}",
+    "cpNone": "–"
+  },
+  "badge": {
+    "$note": "The kind chip on a tile; equipment reads as gear.",
+    "loadout": "loadout",
+    "deck": "deck",
+    "card": "card",
+    "item": "gear"
+  },
+  "meta": {
+    "$note": "The second line of a tile, after the class: a card's type and combat power, equipment's kind and rarity.",
+    "card": "{type} · CP {cp}",
+    "item": "{kind} · {rarity}",
+    "itemKindOnly": "{kind}",
+    "deck": {
+      "one": "{count} card",
+      "other": "{count} cards"
+    },
+    "loadout": {
+      "one": "{count} gear",
+      "other": "{count} gear"
+    },
+    "classless": "Classless",
+    "classSeparator": " · "
+  },
+  "preview": {
+    "$note": "What a deck or loadout tile shows while it is empty.",
+    "emptyDeck": "Empty. Drag cards here.",
+    "emptyLoadout": "Empty. Drag gear here."
+  },
+  "new": {
+    "$note": "The + New tile and menu: one word per kind, its tip, and the name of what it makes.",
+    "loadout": {
+      "label": "Loadout",
+      "tip": "A gear list for a class.",
+      "name": "New loadout"
+    },
+    "deck": {
+      "label": "Deck",
+      "tip": "A card list for a class."
+    },
+    "card": {
+      "label": "Card",
+      "tip": "A single card; opens in Properties."
+    },
+    "item": {
+      "label": "Gear",
+      "tip": "A weapon, armour, relic or consumable."
+    },
+    "single": "+ New {label}",
+    "several": "+ {label}",
+    "singleTip": "New {label}: {tip}"
+  },
+  "tableHead": {
+    "$note": "The table display's column heads.",
+    "type": "Type",
+    "name": "Name",
+    "class": "Class",
+    "detail": "Detail",
+    "cp": "CP"
+  },
+  "empty": {
+    "$note": "Shown in a section that has no tiles.",
+    "none": "Nothing here yet."
+  }
+}
