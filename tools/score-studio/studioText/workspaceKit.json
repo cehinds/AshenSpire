@@ -1,24 +1,31 @@
 {
+  "$note": "Words of the workspace kit: menus, pickers, the filter popover, toasts and dialogs.",
   "fold": {
+    "$note": "The tip on a label that folds its section.",
     "tip": "Click to fold or unfold"
   },
   "menu": {
+    "$note": "Menu words; {label} is the entry's name.",
     "deleteTip": "Delete {label}"
   },
   "picker": {
+    "$note": "The value dropdown: search box, typed number row and empty list.",
     "search": "Search…",
     "searchLabel": "Search",
     "use": "Use {value}",
     "empty": "Nothing matches."
   },
   "modal": {
+    "$note": "The dialog buttons when the caller names none.",
     "ok": "OK",
     "cancel": "Cancel"
   },
   "toast": {
+    "$note": "The toast's close button.",
     "dismiss": "Dismiss"
   },
   "filter": {
+    "$note": "The filter popover: headings, tips and sort words; {class} is a class name.",
     "show": "Show",
     "order": "order",
     "all": "All",
