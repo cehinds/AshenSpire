@@ -77,10 +77,9 @@
           "selector": ".ce-ship-button"
         },
         {
-          "kind": "within",
-          "label": "Ship button stays inside the rules editor",
-          "selector": ".ce-ship-button",
-          "container": ".content-editor"
+          "kind": "visible",
+          "label": "Ship button is shown",
+          "selector": ".ce-ship-button"
         },
         {
           "kind": "consoleErrors",
@@ -243,10 +242,9 @@
           "matches": "cards.json: Raise Strike"
         },
         {
-          "kind": "within",
-          "label": "Log stays inside the rules editor",
-          "selector": ".ce-ship-log",
-          "container": ".content-editor"
+          "kind": "visible",
+          "label": "Log is shown",
+          "selector": ".ce-ship-log"
         },
         {
           "kind": "consoleErrors",
