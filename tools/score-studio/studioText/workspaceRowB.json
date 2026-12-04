@@ -23,6 +23,7 @@
     "kind": "Type"
   },
   "sortTips": {
+    "$note": "What each sort does.",
     "custom": "Your own order; drag tiles to change it.",
     "name": "A to Z by name.",
     "class": "Grouped by class.",
@@ -38,26 +39,32 @@
     "$note": "How the tiles are drawn; the label and tip of each choice.",
     "head": "Display",
     "large": {
+      "$note": "The label and the tip of this choice.",
       "label": "Large grid",
       "tip": "Big tiles with more art."
     },
     "grid": {
+      "$note": "The label and the tip of this choice.",
       "label": "Grid",
       "tip": "Standard tiles."
     },
     "small": {
+      "$note": "The label and the tip of this choice.",
       "label": "Small grid",
       "tip": "Small tiles; name only."
     },
     "table": {
+      "$note": "The label and the tip of this choice.",
       "label": "Table",
       "tip": "Columns: type, name, class, detail, CP."
     },
     "list": {
+      "$note": "The label and the tip of this choice.",
       "label": "List",
       "tip": "One line each with details."
     },
     "compact": {
+      "$note": "The label and the tip of this choice.",
       "label": "Compact list",
       "tip": "One short line each; name only."
     }
@@ -66,10 +73,12 @@
     "$note": "Separate sections per type, or one combined set.",
     "head": "Group",
     "group:sections": {
+      "$note": "The label and the tip of this choice.",
       "label": "Separate sections",
       "tip": "One section per type."
     },
     "group:combined": {
+      "$note": "The label and the tip of this choice.",
       "label": "One combined set",
       "tip": "Every type in one set, ordered by type."
     },

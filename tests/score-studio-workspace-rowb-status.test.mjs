@@ -151,3 +151,56 @@ test('display is remembered per grouping', () =>
     assert.equal(DisplayOf(ViewKey()), rowB.views.defaultDisplay);
     ResetGalleryFilterState();
 });
+
+// The status bar's view-models and the view scale.
+const statusModule = await import('../tools/score-studio/studio/workspace/status/statusModel.js');
+const viewModule = await import('../tools/score-studio/studio/workspace/status/viewScale.js');
+
+test('the problems count becomes the issues view', () =>
+{
+    const { IssueView } = statusModule;
+    assert.deepEqual(IssueView('0'), { errors: 0, warnings: 0, hasIssues: false });
+    assert.deepEqual(IssueView('3'), { errors: 3, warnings: 0, hasIssues: true });
+    assert.equal(IssueView('').hasIssues, false);
+});
+
+test('the branch view shows the last name and keeps the whole one in the tip', () =>
+{
+    const view = statusModule.BranchView('feature/rowb', 'rowb');
+    assert.ok(view.label.endsWith('rowb'));
+    assert.ok(view.tip.includes('feature/rowb'));
+    assert.equal(statusModule.BranchView('', '').visible, false);
+});
+
+test('a typed zoom percent stays inside the gallery bounds', () =>
+{
+    const bounds = statusModule.PercentBounds();
+    assert.ok(bounds.min < 100 && bounds.max > 100);
+    assert.equal(statusModule.ClampPercent(5), bounds.min);
+    assert.equal(statusModule.ClampPercent(5000), bounds.max);
+    assert.equal(statusModule.ClampPercent(125), 125);
+    assert.equal(statusModule.ParsePercent('150 %'), 150);
+    assert.equal(statusModule.ParsePercent(''), null);
+});
+
+test('zoom and text steps move to the nearest step and stop at the ends', () =>
+{
+    const steps = [0.5, 1, 2];
+    assert.equal(viewModule.StepIn(steps, 1, 1), 2);
+    assert.equal(viewModule.StepIn(steps, 2, 1), 2);
+    assert.equal(viewModule.StepIn(steps, 0.5, -1), 0.5);
+    assert.equal(viewModule.StepIn(steps, 0.9, -1), 0.5);
+    assert.equal(viewModule.ClampZoom(9), 2);
+});
+
+test('the text size sheet reads only the workspace sheets', () =>
+{
+    const rule = size => ({ selectorText: '.x', style: { fontSize: size } });
+    const workspaceSheet = { href: 'http://h/tools/score-studio/studio/workspace/css/a.css', cssRules: [rule('12px'), rule('1em')] };
+    const gameSheet = { href: 'http://h/game.css', cssRules: [rule('20px')] };
+    const kitSheet = { href: null, ownerNode: { id: 'component-css' }, cssRules: [rule('9px')] };
+    const rules = viewModule.TextScaleRules([workspaceSheet, gameSheet, kitSheet]);
+    assert.equal(rules.length, 2);
+    assert.ok(rules[0].includes('12px'));
+    assert.ok(rules[1].includes('9px'));
+});
