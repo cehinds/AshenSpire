@@ -12,11 +12,12 @@ const SIDE_ZONES = workspace.sideZones;
 const TARGET_KINDS = workspace.targetKinds;
 const AUTO_HIDE_ACTION = workspace.dockMenu.autoHideAction;
 const CLOSE_ACTION = workspace.dockMenu.closeAction;
+const SECTION_ACTIONS = workspace.dockMenu.sectionActions;
 
 export class DockActions
 {
     /**
-     * host: { layout, registry, panes, flyout, Renderer(), Refresh(), ClickTab(paneId) }.
+     * host: { layout, registry, panes, flyout, Renderer(), Sections(), Refresh(), ClickTab() }.
      * `origins` remembers where a pane sat before it floated, so a double click can dock it back.
      */
     constructor(host)
@@ -48,6 +49,11 @@ export class DockActions
     // Closing the shown tab shows its neighbour, so Studio opens that tab too.
     Close(paneId)
     {
+        if (this.#putBackIfSection(paneId))
+        {
+            this.host.Refresh();
+            return;
+        }
         const group = this.#layout.FindGroup(paneId);
         const wasActive = group?.active === paneId;
         this.#layout.Hide(paneId);
@@ -58,12 +64,36 @@ export class DockActions
         }
     }
 
-    // Closing a window hides the panes it holds; Show brings each back.
+    // Closing a window closes the panes it holds: sections go home, the others are hidden.
     CloseFloat(floatId)
     {
         const paneIds = [...FirstGroupUnder(this.#layout, floatId)?.children ?? []];
-        paneIds.forEach((paneId) => this.#layout.Hide(paneId));
+        for (const paneId of paneIds)
+        {
+            if (!this.#putBackIfSection(paneId))
+            {
+                this.#layout.Hide(paneId);
+            }
+        }
         this.host.Refresh();
+    }
+
+    /** Tears a section out of its host into a pane, floated unless a target says where. */
+    TearOffSection(hostName, key, target = null)
+    {
+        const paneId = this.host.Sections().TearOff(hostName, key);
+        if (paneId)
+        {
+            this.MovePane(paneId, target ?? this.#floatTarget());
+        }
+        return paneId;
+    }
+
+    PutBackSection(paneId)
+    {
+        const isPutBack = this.host.Sections().PutBack(paneId);
+        this.host.Refresh();
+        return isPutBack;
     }
 
     TogglePin(paneId)
@@ -151,8 +181,19 @@ export class DockActions
         this.MovePane(paneId, this.#floatTarget());
     }
 
-    RunMenuAction(actionName, { paneId })
+    RunMenuAction(actionName, args)
     {
+        const { paneId } = args;
+        if (actionName === SECTION_ACTIONS.tearOff)
+        {
+            this.TearOffSection(args.host, args.section);
+            return;
+        }
+        if (actionName === SECTION_ACTIONS.putBack)
+        {
+            this.PutBackSection(paneId);
+            return;
+        }
         if (actionName === AUTO_HIDE_ACTION)
         {
             this.TogglePin(paneId);
@@ -168,6 +209,12 @@ export class DockActions
         {
             this.MovePane(paneId, target);
         }
+    }
+
+    #putBackIfSection(paneId)
+    {
+        return Object.hasOwn(this.#layout.sectionPanes, paneId)
+            && this.host.Sections().PutBack(paneId);
     }
 
     #floatRect()
@@ -215,7 +262,7 @@ export class DockActions
                 node: origin.node,
             };
         }
-        const home = ResolvePane(this.host.registry, paneId).home;
+        const home = ResolvePane(this.#layout.registry, paneId).home;
         return {
             kind: TARGET_KINDS.zone,
             zone: origin?.zone ?? home ?? workspace.fallbackHomeZone,

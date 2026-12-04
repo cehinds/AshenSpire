@@ -182,6 +182,12 @@
       "$note": "Ids and registry entries for panes made from torn-off sections. No DOM, no listeners."
     },
     {
+      "id": "dockSections",
+      "path": "./dock/dockSections.js",
+      "enabled": true,
+      "$note": "Tears a section off a pane into a pane of its own and puts it back where it was. No listeners."
+    },
+    {
       "id": "dockLayout",
       "path": "./dock/dockLayout.js",
       "enabled": true,

@@ -59,6 +59,7 @@ export function fakeStudioPage(dom)
       body.append(button);
     }
   }
+  addFakeSections(dom, main);
   const windowHost = dom.document.createElement('div');
   windowHost.setAttribute('data-dock-panes', '');
   windowHost.hidden = true;
@@ -81,3 +82,34 @@ export function memoryStorage()
   };
 }
 
+
+// Two Properties sections in #card-inspector and two Sandbox sections in #tab-sandbox, as in Studio.
+function sectionElement(dom, key, title)
+{
+  const section = dom.document.createElement('details');
+  section.setAttribute('data-section', key);
+  const head = dom.document.createElement('summary');
+  head.className = 'section-head';
+  const heading = dom.document.createElement('h3');
+  heading.textContent = title;
+  head.append(heading);
+  section.append(head);
+  return section;
+}
+
+function addFakeSections(dom, main)
+{
+  const inspector = dom.document.createElement('div');
+  inspector.id = 'card-inspector';
+  inspector.append(
+    sectionElement(dom, 'basics', 'Basics'),
+    sectionElement(dom, 'features', 'Features'),
+    sectionElement(dom, 'upgrade', 'Upgrade'),
+  );
+  main.append(inspector);
+  const sandbox = dom.document.getElementById('tab-sandbox');
+  sandbox.append(
+    sectionElement(dom, 'sandbox-hand', 'Hand'),
+    sectionElement(dom, 'sandbox-log', 'Log'),
+  );
+}

@@ -9,6 +9,7 @@ import { DockLayout } from './dockLayout.js';
 import { DockLayoutBook } from './dockLayoutBook.js';
 import { DockLayoutManager } from './dockLayoutManager.js';
 import { CreateLayoutsList } from './dockLayoutMenu.js';
+import { SectionTearer } from './dockSections.js';
 import { FlyoutState } from './dockFlyout.js';
 import {
     CreatePanes,
@@ -83,6 +84,7 @@ class DockWorkspace
         this.book = null;
         this.layoutManager = null;
         this.layoutsList = null;
+        this.sections = null;
         this.flyout = new FlyoutState();
         this.unbinders = [];
     }
@@ -184,6 +186,7 @@ class DockWorkspace
             Save: () => this.#save(),
             Refresh: () => this.#refresh(),
             ClickTab: (paneId) => this.tabs.ClickTab(paneId),
+            Sections: () => this.sections,
         });
         this.actions = parts.actions;
         this.renderer = parts.renderer;
@@ -196,6 +199,23 @@ class DockWorkspace
             Refresh: () => this.#refresh(),
         });
         this.#createLayoutManager();
+        this.#createSections();
+    }
+
+    // Sections torn off a pane get panes of their own; the layout remembers which.
+    #createSections()
+    {
+        this.sections = new SectionTearer({
+            layout: this.layout,
+            panes: this.panes,
+            mounts: this.mounts,
+            text: this.text,
+            paneActions: {
+                onPin: (paneId) => this.actions.TogglePin(paneId),
+                onClose: (paneId) => this.actions.Close(paneId),
+            },
+        });
+        this.sections.Restore();
     }
 
     // Named layouts: applying one adopts it in place, then redraws and opens the centre tab.

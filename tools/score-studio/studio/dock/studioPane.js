@@ -48,9 +48,10 @@ export class StudioPane
         return this.entry.id;
     }
 
+    // A pane made at runtime brings its own title; the others name a text key.
     get Title()
     {
-        return this.text(this.entry.titleKey);
+        return this.entry.title ?? this.text(this.entry.titleKey);
     }
 
     // A pane whose Studio content has its own header shows only a slim strip in the dock.
@@ -214,12 +215,18 @@ export class InspectorPane extends ToolPane
 {
 }
 
+// A section torn off another pane: the Studio section keeps its own header, the dock a slim strip.
+export class SectionPane extends ToolPane
+{
+}
+
 /** The pane classes a family's `class` field can name. */
 export const PANE_CLASSES = Object.freeze(
     {
         DocumentPane,
         ToolPane,
         InspectorPane,
+        SectionPane,
     },
 );
 

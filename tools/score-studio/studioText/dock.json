@@ -43,7 +43,9 @@
     "float": "Floating window",
     "documentTab": "Document tab in centre",
     "autoHide": "Auto hide",
-    "close": "Close"
+    "close": "Close",
+    "tearOff": "Open as pane",
+    "putBack": "Put back"
   },
   "floatClose": "Close the window",
   "windowPanes": "Panes",

@@ -44,6 +44,21 @@ function tidied(items)
         : kept;
 }
 
+/** The menu of a section header: put back when it is torn off, else open as a pane. */
+export function SectionMenuItems(isTorn, text)
+{
+    const name = isTorn
+        ? MENU.sectionActions.putBack
+        : MENU.sectionActions.tearOff;
+    return [
+        {
+            id: name,
+            label: text(MENU.sectionLabels[name]),
+            action: name,
+        },
+    ];
+}
+
 /** The layout move an action makes, or null for an action that is not a plain move. */
 export function DockActionTarget(actionName, floatRect = NO_ARGUMENTS)
 {

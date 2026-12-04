@@ -2,7 +2,10 @@
 // (through the kit's context menu), double click to float or dock, and the Window menu's Panes
 // list that shows and hides every registry pane.
 import workspace from './dockWorkspace.json' with { type: 'json' };
-import { DockMenuItems } from './dockMenu.js';
+import {
+    DockMenuItems,
+    SectionMenuItems,
+} from './dockMenu.js';
 import { ContextMenu } from '../kit/contextMenu.js';
 
 const DOM = workspace.dom;
@@ -11,6 +14,7 @@ const SELECTORS = DOM.selectors;
 const SIDE_ZONES = workspace.sideZones;
 const WINDOW_MENU = workspace.windowMenu;
 const AUTO_HIDE_ACTION = workspace.dockMenu.autoHideAction;
+const SECTION_PANES = workspace.sectionPanes;
 
 // The title bar or tab under a press; a button on a title bar is not one.
 function gripAt(target)
@@ -45,6 +49,31 @@ function menuItemsFor(paneId, host, text)
         : item);
 }
 
+/** The menu of a section header: open it as a pane, or put it back when it is one already. */
+export function SectionMenuAt(target, host, text)
+{
+    const head = target.closest(SELECTORS.sectionHead);
+    const section = head?.closest(SECTION_PANES.sectionSelector);
+    if (!section)
+    {
+        return null;
+    }
+    const sections = host.Sections();
+    const paneId = sections.PaneIdOfElement(section);
+    const hostInfo = paneId
+        ? { paneId }
+        : sections.HostOf(section);
+    if (!hostInfo)
+    {
+        return null;
+    }
+    const [item] = SectionMenuItems(Boolean(paneId), text);
+    return {
+        items: [{ ...item, args: hostInfo }],
+        context: {},
+    };
+}
+
 /** Wires the dock menu and double click on `root`; returns the function that stops them. */
 export function AttachDockMenus({ root, host, text })
 {
@@ -52,6 +81,11 @@ export function AttachDockMenus({ root, host, text })
         doc: document,
         resolve: ({ target }) =>
         {
+            const sectionMenu = SectionMenuAt(target, host, text);
+            if (sectionMenu)
+            {
+                return sectionMenu;
+            }
             const paneId = paneIdAt(target);
             const items = paneId
                 ? menuItemsFor(paneId, host, text)
@@ -120,7 +154,8 @@ export function CreateWindowPanesList({ host, text })
     const heading = document.createElement(WINDOW_MENU.headingTag);
     heading.className = WINDOW_MENU.headingClass;
     heading.textContent = text(WINDOW_MENU.headingText);
-    const items = [...host.panes.keys()].map((paneId) => windowItem(paneId, host));
+    const paneIds = [...host.panes.keys()].filter((paneId) => !host.layout.sectionPanes[paneId]);
+    const items = paneIds.map((paneId) => windowItem(paneId, host));
     mount.replaceChildren(document.createElement(WINDOW_MENU.separatorTag), heading, ...items);
     mount.hidden = false;
     const refresh = () =>

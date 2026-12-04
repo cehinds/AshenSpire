@@ -94,6 +94,7 @@ function attachMenus(context, renderer, actions)
         panes: context.panes,
         layout: context.layout,
         actions,
+        Sections: context.Sections,
     };
     const stopMenus = AttachDockMenus({
         root: renderer.Root,
@@ -112,7 +113,7 @@ function attachMenus(context, renderer, actions)
 
 /**
  * The renderer and everything that acts on it. context: { layout, panes, text, flyout, Save(),
- * Refresh(), ClickTab(paneId) }. Returns { actions, renderer, windowList, unbinders }.
+ * Sections(), Refresh(), ClickTab(paneId) }. Returns { actions, renderer, windowList, unbinders }.
  */
 export function CreateParts(context)
 {
@@ -123,6 +124,7 @@ export function CreateParts(context)
         panes: context.panes,
         flyout: context.flyout,
         Renderer: () => renderer,
+        Sections: context.Sections,
         Refresh: context.Refresh,
         ClickTab: context.ClickTab,
     });

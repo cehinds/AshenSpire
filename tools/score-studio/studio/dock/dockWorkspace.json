@@ -196,7 +196,8 @@
       "floatWindow": ".dockws-float",
       "paneOwner": "[data-pane]",
       "nodeOwner": "[data-node]",
-      "interactive": "button, input, select, textarea, a, [contenteditable]"
+      "interactive": "button, input, select, textarea, a, [contenteditable]",
+      "sectionHead": "summary.section-head"
     },
     "floatCloseTip": "dock.floatClose",
     "cssVariables": {
@@ -435,7 +436,15 @@
       }
     },
     "autoHideAction": "autoHide",
-    "closeAction": "close"
+    "closeAction": "close",
+    "sectionActions": {
+      "tearOff": "tearOff",
+      "putBack": "putBack"
+    },
+    "sectionLabels": {
+      "tearOff": "dock.menu.tearOff",
+      "putBack": "dock.menu.putBack"
+    }
   },
   "flyout": {
     "$note": "The auto hide flyout: the keys that close it.",
@@ -535,6 +544,24 @@
     "$note": "A section torn off into a pane of its own: the family it uses and how its pane id is made from its host pane and section key.",
     "family": "section",
     "idPrefix": "section:",
-    "idSeparator": ":"
+    "idSeparator": ":",
+    "hosts": {
+      "$note": "Where each host pane's sections live: CSS selectors of the Studio containers that hold its details[data-section] blocks.",
+      "properties": [
+        "#card-inspector",
+        "#item-inspector-pane",
+        "#tab-art"
+      ],
+      "sandbox": [
+        "#tab-sandbox"
+      ]
+    },
+    "sectionSelector": "details[data-section]",
+    "titleSelector": "h3",
+    "homeAttribute": "data-section-home",
+    "homeTag": "span",
+    "tearOffEvent": "studio-section-tearoff",
+    "sectionKeySelector": "details[data-section=\"{key}\"]",
+    "keyToken": "{key}"
   }
 }

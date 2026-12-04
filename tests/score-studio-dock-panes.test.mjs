@@ -31,6 +31,7 @@ import {
   DocumentPane,
   InspectorPane,
   PANE_CLASSES,
+  SectionPane,
   StudioPane,
   ToolPane,
 } from '../tools/score-studio/studio/dock/studioPane.js';
@@ -43,7 +44,7 @@ test('the family class string picks the pane class, and a family with none is a 
   withKitDom(() =>
   {
     const names = Object.keys(PANE_CLASSES).sort();
-    assert.deepEqual(names, ['DocumentPane', 'InspectorPane', 'ToolPane']);
+    assert.deepEqual(names, ['DocumentPane', 'InspectorPane', 'SectionPane', 'ToolPane']);
     assert.ok(CreatePane(resolve('cards'), { text: echo }) instanceof DocumentPane);
     assert.ok(CreatePane(resolve('deploy'), { text: echo }) instanceof ToolPane);
     assert.ok(CreatePane(resolve('properties'), { text: echo }) instanceof InspectorPane);
@@ -572,5 +573,35 @@ test('the fake style removes a property it stored', () =>
     assert.equal(element.style.getPropertyValue('--dockws-test'), '5px');
     element.style.removeProperty('--dockws-test');
     assert.equal(element.style.getPropertyValue('--dockws-test'), '');
+  });
+});
+
+test('a section pane takes its title from its entry and has a strip, not a title bar', () =>
+{
+  withKitDom(() =>
+  {
+    const registry = {
+      ...REGISTRY,
+      panes: {
+        ...REGISTRY.panes,
+        'section:properties:basics': {
+          family: 'section',
+          host: 'properties',
+          section: 'basics',
+        },
+      },
+    };
+    const entry = {
+      ...ResolvePane(registry, 'section:properties:basics'),
+      title: 'Basics',
+    };
+    const pane = CreatePane(entry, { text: echo });
+    assert.ok(pane instanceof SectionPane);
+    assert.equal(pane.Title, 'Basics');
+    assert.equal(pane.Head, null);
+    const buttons = pane.Buttons.querySelectorAll('button');
+    const actions = buttons.map((b) => b.getAttribute('data-action'));
+    assert.deepEqual(actions, ['pin', 'fold', 'close']);
+    assert.equal(entry.home, 'right');
   });
 });
