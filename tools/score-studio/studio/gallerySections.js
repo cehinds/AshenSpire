@@ -7,7 +7,10 @@ import { StudioText } from '../studioText.js';
 import { CreateLoadout } from '../loadoutStore.js';
 import { Capitalise } from './studioCore.js';
 import { GalleryClassName } from './galleryClasses.js';
-import { NotifyGalleryRendered } from './gallerySelection.js';
+import {
+    NotifyGalleryRendered,
+    OnGalleryRendered,
+} from './gallerySelection.js';
 import { RunTileAction } from './kit/tileActions.js';
 import {
     BuildGalleryTile,
@@ -20,6 +23,7 @@ import {
     SortedFilteredItems,
 } from './itemsGallery.js';
 import { CreateLazyRenderer } from './kit/lazyRender.js';
+import { CreateCoalescedRender } from './kit/coalescedRender.js';
 import {
     ListTile,
     VisibleListRows,
@@ -201,8 +205,19 @@ function buildSection(galleryKey, section)
     return element;
 }
 
+// Any grid that redraws (an item edited, a card renamed) asks for the sections to follow once.
+const followRender = CreateCoalescedRender(() => drawSections(sectionConfig.gallery));
+
 /** Draws the sections of a gallery that shows All; does nothing for any other choice. */
 export function RenderSections(galleryKey)
+{
+    if (galleryKey === sectionConfig.gallery)
+    {
+        followRender.Run();
+    }
+}
+
+function drawSections(galleryKey)
 {
     if (galleryKey !== sectionConfig.gallery || !ShowsAll(galleryKey))
     {
@@ -234,4 +249,16 @@ export function SyncSections(galleryKey)
         host.hidden = true;
         host.replaceChildren();
     }
+}
+
+/** Makes the sections follow every gallery redraw while the gallery shows All. */
+export function Wire()
+{
+    OnGalleryRendered(() =>
+    {
+        if (ShowsAll(sectionConfig.gallery))
+        {
+            followRender.Request();
+        }
+    });
 }
