@@ -1,6 +1,6 @@
 // The branch switch with Studio's own parts: its modal, Save, the server's git route, its draft.
 import { StudioText } from '../../studioText.js';
-import { StudioSaveResult } from '../../studioSave.js';
+import { SaveKeptEdits } from './saveKeptEdits.js';
 import { StudioUi } from '../studioState.js';
 import { DiscardDraft } from '../draft.js';
 import { IsDirty } from '../history.js';
@@ -12,7 +12,7 @@ import { AskChoice } from './choiceModal.js';
 async function saveFirst()
 {
     const outcome = await StudioUi.studioSaveUi.save();
-    return outcome.result !== StudioSaveResult.Failed;
+    return SaveKeptEdits(outcome.result);
 }
 
 /** Confirms in a modal, switches the branch, then reloads Studio from it. */

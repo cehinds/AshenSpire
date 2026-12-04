@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { withKitDom } from './helpers/dom.mjs';
 import { SwitchBranch } from '../tools/score-studio/studio/git/branchSwitch.js';
 import { AskChoice } from '../tools/score-studio/studio/git/choiceModal.js';
+import { SaveKeptEdits } from '../tools/score-studio/studio/git/saveKeptEdits.js';
+import { StudioSaveResult } from '../tools/score-studio/studioSave.js';
 
 function deps(overrides = {})
 {
@@ -135,4 +137,13 @@ test('the choice modal resolves the pressed button, and Escape means cancel', as
     shown[1].dispatchEvent({ type: 'close' });
     assert.equal(await second, 'cancel');
   });
+});
+
+test('Save first lets the switch go on only when the edits reached disk', () =>
+{
+  assert.equal(SaveKeptEdits(StudioSaveResult.Saved), true);
+  assert.equal(SaveKeptEdits(StudioSaveResult.Unchanged), true);
+  assert.equal(SaveKeptEdits(StudioSaveResult.Stale), false);
+  assert.equal(SaveKeptEdits(StudioSaveResult.Failed), false);
+  assert.equal(SaveKeptEdits(StudioSaveResult.Downloaded), false);
 });

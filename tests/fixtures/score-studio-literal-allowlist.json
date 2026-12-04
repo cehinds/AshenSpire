@@ -441,6 +441,9 @@
     "tools/score-studio/studio/git/branchSwitch.js": {
       "max": 0
     },
+    "tools/score-studio/studio/git/saveKeptEdits.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/git/branchSwitchStudio.js": {
       "max": 0
     },

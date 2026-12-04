@@ -303,6 +303,12 @@
       "$note": "A modal that asks one question and resolves the button pressed."
     },
     {
+      "id": "saveKeptEdits",
+      "path": "./git/saveKeptEdits.js",
+      "enabled": true,
+      "$note": "Which Save results put the edits on disk, so a branch switch may go on. No DOM, no listeners."
+    },
+    {
       "id": "branchSwitch",
       "path": "./git/branchSwitch.js",
       "enabled": true,
