@@ -111,7 +111,7 @@ class DockWorkspace
         this.isBuilt = true;
         this.#refresh();
         this.tabs.Observe();
-        this.tabs.SyncToCentre();
+        this.tabs.SyncShown();
         notifyMode(true);
     }
 
@@ -213,7 +213,7 @@ class DockWorkspace
             onApplied: () =>
             {
                 this.#refresh();
-                this.tabs.SyncToCentre();
+                this.tabs.SyncShown();
             },
         });
         this.layoutManager.Start();

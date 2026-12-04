@@ -2,11 +2,19 @@
 // so openTab runs, and a tab Studio opens itself (a menu, a shortcut) moves the dock to it.
 import workspace from './dockWorkspace.json' with { type: 'json' };
 import registry from './dockPanes.json' with { type: 'json' };
-import { FirstGroupInZone } from './dockTree.js';
+import {
+    FirstGroupInZone,
+    GroupIdsUnder,
+    RootIds,
+} from './dockTree.js';
 
 const DOM = workspace.dom;
 const ZONES = workspace.zones;
 const CLASS_ATTRIBUTE = 'class';
+const SHOWN_ZONES = [
+    ZONES.center,
+    ...workspace.sideZones,
+];
 
 function paneForTab(tab)
 {
@@ -18,6 +26,18 @@ function tabButton(tab)
 {
     const selector = DOM.tabButtonSelector.replace(DOM.tabToken, tab);
     return document.querySelector(selector);
+}
+
+// The groups on screen: every pinned zone and every floating window.
+function shownGroupIds(layout)
+{
+    const zoneRoots = SHOWN_ZONES
+        .filter((zone) => !layout.autoHide[zone])
+        .flatMap((zone) => RootIds(layout, zone));
+    return [
+        ...zoneRoots,
+        ...Object.keys(layout.floats),
+    ].flatMap((id) => GroupIdsUnder(layout, id));
 }
 
 function activeStudioTab()
@@ -44,13 +64,19 @@ export class StudioTabSync
         }
     }
 
-    // Studio starts on one tab; the saved layout may have another centre pane active.
-    SyncToCentre()
+    // Every document on screen starts its content (Play, Sandbox, Effects); the centre's front
+    // tab is pressed last so Studio keeps it as the active one.
+    SyncShown()
     {
-        const group = FirstGroupInZone(this.host.layout, ZONES.center);
-        const tab = registry.panes[group?.active]?.tab;
+        const layout = this.host.layout;
+        const focused = FirstGroupInZone(layout, ZONES.center)?.active;
+        const others = shownGroupIds(layout)
+            .map((groupId) => layout.nodes[groupId].active)
+            .filter((paneId) => registry.panes[paneId]?.tab && paneId !== focused);
+        others.forEach((paneId) => this.ClickTab(paneId));
+        const tab = registry.panes[focused]?.tab;
         const studioTab = activeStudioTab()?.dataset[DOM.tabDatasetName];
-        if (tab && tab !== studioTab)
+        if (tab && (others.length || tab !== studioTab))
         {
             tabButton(tab)?.click();
         }

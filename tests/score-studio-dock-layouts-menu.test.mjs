@@ -123,3 +123,20 @@ test('the remembered layout and its working copy come back after a restart', () 
     assert.equal(again.layout.ZoneOf(again.layout.FindGroup('items').id), 'right');
   });
 });
+
+test('applying a layout starts every shown document and keeps the centre tab in front', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { tabClicks } = fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage());
+    tabClicks.length = 0;
+    started.layoutManager.Apply('Deploy & test');
+    assert.ok(tabClicks.includes('play'));
+    assert.equal(tabClicks.at(-1), 'cards');
+    tabClicks.length = 0;
+    started.layoutManager.Apply('Playtesting');
+    assert.ok(tabClicks.includes('sandbox'));
+    assert.equal(tabClicks.at(-1), 'play');
+  });
+});
