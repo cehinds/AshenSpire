@@ -175,3 +175,12 @@ test('the status bar feature: chrome host, needs the dock, items are modules in 
     assert.ok(item.events.length > 0, 'an item says which events refresh it');
   }
 });
+
+test('the status bar branch is the last path segment of the branch the topbar button shows', async () =>
+{
+  const { BranchName } = await import('../tools/score-studio/studio/status/branchStatus.js');
+  assert.equal(BranchName('⎇ feature/deployable-lists-overlay-workspace-745e8d'), 'deployable-lists-overlay-workspace-745e8d');
+  assert.equal(BranchName('⎇ dev'), 'dev');
+  assert.equal(BranchName(''), '');
+  assert.equal(BranchName(undefined), '');
+});
