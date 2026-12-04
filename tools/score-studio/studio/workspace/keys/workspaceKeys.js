@@ -64,24 +64,46 @@ export function EventMatches(binding, event)
         && keyMatches(binding, event);
 }
 
-/**
- * The first binding the event runs, as { binding, argument } or null. A scope that leaves text
- * fields alone is skipped while typing; a Digit key gives its number as the argument.
- */
-export function FindBinding(bindings, event, isTyping)
+function argumentOf(binding, event)
 {
-    const binding = bindings.find((item) => EventMatches(item, event)
-        && !(isTyping && item.scope === scopes.outsideText));
-    if (!binding)
+    return binding.key === digitKey.name
+        ? digitOf(event)
+        : NO_ARGUMENT;
+}
+
+function isAvailable(binding, isTyping, inCode)
+{
+    if (binding.scope === scopes.outsideText)
     {
-        return null;
+        return !isTyping;
     }
-    return {
-        binding,
-        argument: binding.key === digitKey.name
-            ? digitOf(event)
-            : NO_ARGUMENT,
-    };
+    if (binding.scope === scopes.code)
+    {
+        return inCode;
+    }
+    return true;
+}
+
+/**
+ * Every binding the event may run, as { binding, argument }, a code-scope one first while the
+ * focus is in the Code view. A scope that leaves text fields alone is skipped while typing.
+ */
+export function FindBindings(bindings, event, isTyping, inCode = false)
+{
+    return bindings
+        .filter((item) => EventMatches(item, event) && isAvailable(item, isTyping, inCode))
+        .sort((first, second) => Number(second.scope === scopes.code)
+            - Number(first.scope === scopes.code))
+        .map((binding) => ({
+            binding,
+            argument: argumentOf(binding, event),
+        }));
+}
+
+/** The first binding the event runs (see FindBindings), or null. */
+export function FindBinding(bindings, event, isTyping, inCode = false)
+{
+    return FindBindings(bindings, event, isTyping, inCode)[0] ?? null;
 }
 
 function normalizedKeys(binding)

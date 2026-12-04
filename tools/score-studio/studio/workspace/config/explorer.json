@@ -118,9 +118,5 @@
     "wrapOff": "off",
     "ariaLabel": "aria-label",
     "readOnly": "readOnly"
-  },
-  "applyKeys": {
-    "$note": "Ctrl+S in the editor applies the file.",
-    "apply": "s"
   }
 }

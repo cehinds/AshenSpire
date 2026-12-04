@@ -5,7 +5,7 @@ import { DomEvent } from '../../kit/dom.js';
 import { IsTextEntry } from '../../shortcuts.js';
 import { KeyActions } from './keysActions.js';
 import {
-    FindBinding,
+    FindBindings,
     KeyBindings,
 } from './workspaceKeys.js';
 
@@ -13,19 +13,26 @@ const CAPTURE = true;
 const NOT_DONE = false;
 let installed = false;
 
+function isInCode(target)
+{
+    return Boolean(target?.closest?.(keyTable.codeViewSelector));
+}
+
 function onKeyDown(bindings, event)
 {
     if (document.querySelector(keyTable.openDialogSelector))
     {
         return;
     }
-    const found = FindBinding(bindings, event, IsTextEntry(event.target));
-    if (!found)
-    {
-        return;
-    }
-    const done = KeyActions[found.binding.action](found.argument);
-    if (done === NOT_DONE)
+    const matches = FindBindings(
+        bindings,
+        event,
+        IsTextEntry(event.target),
+        isInCode(event.target),
+    );
+    const handled = matches.find(({ binding, argument }) => KeyActions[binding.action](argument)
+        !== NOT_DONE);
+    if (!handled)
     {
         return;
     }

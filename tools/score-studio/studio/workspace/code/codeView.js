@@ -7,23 +7,26 @@ import { Toast } from '../../toast.js';
 import { El } from '../kit/el.js';
 import { MakeTab } from '../panels/panelsTabs.js';
 import { ApplyEdit, RevertEdit } from './codeApply.js';
+import { RequestCloseTab } from './codeClose.js';
+import { MayApplyEdits } from './codeConflict.js';
 import { DocumentOf } from './codeDocuments.js';
 import { JsonProblem, KeyLineRange, LineNumbers } from './codeModel.js';
 import { StatusText } from './codeStatus.js';
 import {
     ActivateTab,
     ActiveTab,
-    CloseTab,
+    BaseOf,
     DraftOf,
     EmitCodeChange,
     IsDirty,
+    KeepBase,
     OpenTabs,
     ProblemOf,
     SetDraft,
     SetProblem,
 } from './codeState.js';
 
-const { tags, classes, ids, glyphs, attributes, applyKeys } = explorer;
+const { tags, classes, ids, glyphs, attributes } = explorer;
 const TEXT_ROOT = 'workspaceExplorer.code';
 const APPLIED_KEY = 'editorDock.cardJson.applied';
 const TAB_COMPONENT = 'tab.code';
@@ -74,7 +77,7 @@ function buildTab(file)
         title: file.path,
         active: file.path === ActiveTab()?.path,
         onSelect: () => ActivateTab(file.path),
-        onClose: () => CloseTab(file.path),
+        onClose: () => RequestCloseTab(file),
     });
 }
 
@@ -85,14 +88,19 @@ function buildTabs()
     return bar;
 }
 
-function applyActive()
+async function applyActive()
 {
     const { file, document } = view;
     if (!file)
     {
         return;
     }
-    const result = ApplyEdit(file, document, currentText());
+    const text = currentText();
+    if (!(await MayApplyEdits(file)))
+    {
+        return;
+    }
+    const result = ApplyEdit(file, document, text);
     if (result.ok)
     {
         Toast(StudioText(APPLIED_KEY, { name: result.name }));
@@ -201,6 +209,10 @@ function onInput()
 {
     const { file, document } = view;
     const text = currentText();
+    if (BaseOf(file.path) === undefined)
+    {
+        KeepBase(file.path, document.text);
+    }
     SetDraft(file.path, text === document.text
         ? NO_DRAFT
         : text);
@@ -212,19 +224,6 @@ function onInput()
     refreshChrome();
 }
 
-function onKeyDown(event)
-{
-    if (!event.ctrlKey || event.key !== applyKeys.apply)
-    {
-        return;
-    }
-    event.preventDefault();
-    if (view.document.writable && IsDirty(view.file.path))
-    {
-        applyActive();
-    }
-}
-
 function buildArea()
 {
     const area = El(tags.textarea, classes.codeArea);
@@ -234,7 +233,6 @@ function buildArea()
     area.readOnly = !view.document.writable;
     area.setAttribute(attributes.ariaLabel, words('editorLabel'));
     area.addEventListener(DomEvent.Input, onInput);
-    area.addEventListener(DomEvent.KeyDown, onKeyDown);
     [EVENT_MOUSE_DOWN, DomEvent.KeyDown].forEach((type) => area.addEventListener(type, releaseKeys));
     area.addEventListener(EVENT_SCROLL, () =>
     {
@@ -330,6 +328,18 @@ export function RevealKeys(path, keys)
 function releaseKeys()
 {
     view.pendingKeys = null;
+}
+
+/** Applies the shown file's edits (Ctrl+S); false when there is nothing to apply. */
+export function ApplyShownCodeEdits()
+{
+    const { file, document } = view;
+    if (!file || !document?.writable || !IsDirty(file.path))
+    {
+        return false;
+    }
+    applyActive();
+    return true;
 }
 
 /** Draws the whole Code view: tabs, editor and status. */

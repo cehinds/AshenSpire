@@ -8,6 +8,7 @@ import keyTable from '../tools/score-studio/studio/workspace/config/keys.json' w
 import {
     DuplicateKeys,
     FindBinding,
+    FindBindings,
     KeyBindings,
     ParseKeys,
 } from '../tools/score-studio/studio/workspace/keys/workspaceKeys.js';
@@ -145,4 +146,20 @@ test('a key with extra modifiers is not the plain key', () =>
 {
     assert.equal(actionOf(pressed({ key: 'z', ctrlKey: true, altKey: true })), undefined);
     assert.equal(actionOf(pressed({ key: 'Escape' })), 'closeOverlays');
+});
+
+test('in the Code view Ctrl+S runs the apply entry first, then Save', () =>
+{
+    const press = pressed({ key: 's', ctrlKey: true });
+    const inCode = FindBindings(KeyBindings(), press, TYPING, true)
+        .map((found) => found.binding.action);
+    assert.deepEqual(inCode, ['applyCode', 'save']);
+});
+
+test('outside the Code view Ctrl+S is only Save', () =>
+{
+    const press = pressed({ key: 's', ctrlKey: true });
+    const elsewhere = FindBindings(KeyBindings(), press, TYPING, false)
+        .map((found) => found.binding.action);
+    assert.deepEqual(elsewhere, ['save']);
 });

@@ -11,6 +11,9 @@ import {
   RecordConsoleLine,
 } from '../tools/score-studio/studio/workspace/hosted/toastLog.js';
 import {
+  DescribeValue,
+} from '../tools/score-studio/studio/workspace/hosted/describeValue.js';
+import {
   CreateOutputLog,
   LineText,
   LinesText,
@@ -231,3 +234,22 @@ test('the collector copies Studio toasts as toast lines', () =>
     [['toast', 'Saved the deck']],
   );
 });
+
+test('a console argument is described within the configured size', () =>
+{
+  const limits = hosted.output.describe;
+  assert.equal(DescribeValue('plain'), 'plain');
+  assert.equal(DescribeValue({ a: 1, b: [true, null] }), '{"a":1,"b":[true,null]}');
+  assert.equal(DescribeValue(new Error('boom')), 'Error: boom');
+  const loop = { name: 'loop' };
+  loop.self = loop;
+  assert.ok(DescribeValue(loop).includes(limits.circularMark));
+  const deep = { l1: { l2: { l3: { l4: 1 } } } };
+  assert.ok(DescribeValue(deep).includes(limits.depthMark));
+  const huge = Array.from({ length: 1000000 }, (_, index) => ({ index }));
+  const started = Date.now();
+  const text = DescribeValue(huge);
+  assert.ok(Date.now() - started < 200, 'a huge list is cheap');
+  assert.ok(text.length <= limits.maxChars + limits.ellipsis.length);
+});
+

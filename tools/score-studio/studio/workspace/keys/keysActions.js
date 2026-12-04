@@ -2,6 +2,7 @@
 // An action returns false when it did nothing, so the key is left to the browser and the page.
 import keyTable from '../config/keys.json' with { type: 'json' };
 import { SaveShownContentEditor } from '../../../contentEditor/contentEditor.js';
+import { ApplyShownCodeEdits } from '../code/codeView.js';
 import { SaveStudioFiles } from '../../menuBuilder.js';
 import { SaveSelectedCardAs } from '../../paneActionHandlers.js';
 import { NewActions } from '../gallery/galleryActions.js';
@@ -95,6 +96,7 @@ function unwired()
 
 /** Action id to function(argument). The key table's every action id is a key here. */
 export const KeyActions = Object.freeze({
+    applyCode: ApplyShownCodeEdits,
     save,
     saveAs: SaveSelectedCardAs,
     undo: UndoChange,

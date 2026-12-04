@@ -3,6 +3,7 @@
 // into the Output log, and still calls everything it wraps.
 import hosted from '../config/hosted.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
+import { DescribeValue } from './describeValue.js';
 import { OnConsoleLine } from './toastLog.js';
 import { OutputLog } from './outputLog.js';
 
@@ -31,26 +32,6 @@ function record(log, entry)
     }
 }
 
-function describe(value)
-{
-    if (value instanceof Error)
-    {
-        return `${value.name}: ${value.message}`;
-    }
-    if (typeof value === 'string')
-    {
-        return value;
-    }
-    try
-    {
-        return JSON.stringify(value) ?? String(value);
-    }
-    catch
-    {
-        return String(value);
-    }
-}
-
 function callerStack()
 {
     return (new Error().stack ?? '')
@@ -67,7 +48,7 @@ function consoleEntry(method, args)
     return {
         level,
         source: sources.console,
-        message: args.map(describe).join(output.messageJoin),
+        message: args.map(DescribeValue).join(output.messageJoin),
         stack: withStack
             ? (error?.stack ?? callerStack())
             : '',
@@ -201,10 +182,11 @@ function onRejection(log)
     return (event) =>
     {
         const reason = event.reason;
+        const reasonText = DescribeValue(reason?.message ?? reason);
         record(log, {
             level: levels.error,
             source: sources.promise,
-            message: words('unhandledRejection', { reason: describe(reason?.message ?? reason) }),
+            message: words('unhandledRejection', { reason: reasonText }),
             stack: reason?.stack,
         });
     };

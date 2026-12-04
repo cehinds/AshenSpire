@@ -9,6 +9,7 @@ const code = {
     tabs: [],
     active: null,
     drafts: new Map(),
+    bases: new Map(),
     problems: new Map(),
 };
 
@@ -78,6 +79,7 @@ export function CloseTab(path)
     }
     code.tabs.splice(at, ONE);
     code.drafts.delete(path);
+    code.bases.delete(path);
     code.problems.delete(path);
     if (code.active === path)
     {
@@ -105,9 +107,25 @@ export function SetDraft(path, text)
     if (text === null)
     {
         code.drafts.delete(path);
+        code.bases.delete(path);
         return;
     }
     code.drafts.set(path, text);
+}
+
+/** Keeps the record's text the first edit started from (once per draft). */
+export function KeepBase(path, text)
+{
+    if (!code.bases.has(path))
+    {
+        code.bases.set(path, text);
+    }
+}
+
+/** The record's text the edits started from, or undefined when the file has no edits. */
+export function BaseOf(path)
+{
+    return code.bases.get(path);
 }
 
 /** The file's last problem { line, message }, or undefined. */
@@ -139,5 +157,6 @@ export function ResetCodeState()
     code.tabs.length = FIRST;
     code.active = null;
     code.drafts.clear();
+    code.bases.clear();
     code.problems.clear();
 }

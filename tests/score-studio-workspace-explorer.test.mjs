@@ -17,6 +17,7 @@ import {
 
 import {
     ApplyEdit,
+    IsStale,
     RevertEdit,
 } from '../tools/score-studio/studio/workspace/code/codeApply.js';
 import {
@@ -30,6 +31,7 @@ import {
     CloseTab,
     DraftOf,
     IsDirty,
+    KeepBase,
     OnCodeChange,
     OpenTab,
     OpenTabs,
@@ -41,6 +43,8 @@ import {
     ProblemText,
     StatusText,
 } from '../tools/score-studio/studio/workspace/code/codeStatus.js';
+
+import { GuardUnappliedCode } from '../tools/score-studio/studio/workspace/code/codeUnload.js';
 
 const STUDIO_URL = '../tools/score-studio/';
 const readJson = (path) => JSON.parse(readFileSync(
@@ -345,3 +349,34 @@ test('the status line puts the problem first and says nothing was saved', () =>
     assert.ok(loud.includes('Read-only'));
     assert.ok(ProblemText({ line: null, message: 'x' }).includes('Line ?'));
 });
+
+test('leaving the page is blocked only while a Code file has edits not applied', () =>
+{
+    ResetCodeState();
+    const blocked = [];
+    const event = {
+        preventDefault: () => blocked.push(true),
+        returnValue: undefined,
+    };
+    assert.equal(GuardUnappliedCode(event), false);
+    assert.deepEqual(blocked, []);
+    SetDraft(CARD_FILE.path, '{}');
+    assert.equal(GuardUnappliedCode(event), true);
+    assert.deepEqual(blocked, [true]);
+    assert.equal(event.returnValue, '');
+    ResetCodeState();
+});
+
+test('edits know the record text they began from, and a changed record is stale', () =>
+{
+    ResetCodeState();
+    assert.equal(IsStale(CARD_FILE, 'any'), false);
+    KeepBase(CARD_FILE.path, 'first');
+    KeepBase(CARD_FILE.path, 'second');
+    assert.equal(IsStale(CARD_FILE, 'first'), false);
+    assert.equal(IsStale(CARD_FILE, 'newer'), true);
+    SetDraft(CARD_FILE.path, null);
+    assert.equal(IsStale(CARD_FILE, 'newer'), false);
+    ResetCodeState();
+});
+

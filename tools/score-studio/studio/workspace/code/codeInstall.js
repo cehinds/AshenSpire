@@ -5,6 +5,7 @@ import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
 import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
 import { FollowSelection } from './codeFollow.js';
 import { OnCodeChange, OpenTabs } from './codeState.js';
+import { InstallCodeUnloadGuard } from './codeUnload.js';
 import {
     CodeHasEdits,
     DrawCodeBody,
@@ -52,5 +53,6 @@ export function InstallCode()
     installed = true;
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
     OnCodeChange(PaintCode);
+    InstallCodeUnloadGuard();
     REDRAWING_EVENTS.forEach((name) => OnStudioEvent(name, onStudioChanged));
 }
