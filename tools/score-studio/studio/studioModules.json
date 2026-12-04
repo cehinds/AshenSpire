@@ -2093,6 +2093,72 @@
       "$note": "Row B's code tools strip, drawn as the mockup draws it so the row keeps its positions. Studio"
     },
     {
+      "id": "workspaceGalleryActions",
+      "path": "./workspace/gallery/galleryActions.js",
+      "enabled": true,
+      "$note": "What the gallery's controls do in Studio, one table per kind of control: action id to the"
+    },
+    {
+      "id": "workspaceGalleryEntries",
+      "path": "./workspace/gallery/galleryEntries.js",
+      "enabled": true,
+      "$note": "The adapter from Studio's data to the mockup's gallery rows: { kind, id, name, cls, meta, cp,"
+    },
+    {
+      "id": "workspaceGalleryFaces",
+      "path": "./workspace/gallery/galleryFaces.js",
+      "enabled": true,
+      "$note": "The card and equipment faces of the gallery tiles. A face is drawn once, when its tile nears the"
+    },
+    {
+      "id": "workspaceGalleryGrid",
+      "path": "./workspace/gallery/galleryGrid.js",
+      "enabled": true,
+      "$note": "The gallery's sections, the mockup's sectionTiles and renderGrid: each section's tile holder is"
+    },
+    {
+      "id": "workspaceGalleryInstall",
+      "path": "./workspace/gallery/galleryInstall.js",
+      "enabled": true,
+      "$note": "Starts the workspace gallery: what makes it draw again (Studio's events, the old renderers'"
+    },
+    {
+      "id": "workspaceGalleryNew",
+      "path": "./workspace/gallery/galleryNew.js",
+      "enabled": true,
+      "$note": "The + New tile: one button per kind, stacked and centred, and the menu of the kinds a section"
+    },
+    {
+      "id": "workspaceGalleryRedraw",
+      "path": "./workspace/gallery/galleryRedraw.js",
+      "enabled": true,
+      "$note": "The two calls the old Studio renderers make into the workspace gallery. It has no imports,"
+    },
+    {
+      "id": "workspaceGalleryStudioSource",
+      "path": "./workspace/gallery/galleryStudioSource.js",
+      "enabled": true,
+      "$note": "What the gallery adapter reads from Studio: its cards, equipment, decks, loadouts and scoring."
+    },
+    {
+      "id": "workspaceGalleryTile",
+      "path": "./workspace/gallery/galleryTile.js",
+      "enabled": true,
+      "$note": "One gallery tile, the mockup's renderTile: art or preview, kind chip, check box, three-dot"
+    },
+    {
+      "id": "workspaceGalleryTileMenu",
+      "path": "./workspace/gallery/galleryTileMenu.js",
+      "enabled": true,
+      "$note": "The tile menu: Studio's own tile actions (kit/tileActions.js) in the workspace's menu. The tile's"
+    },
+    {
+      "id": "workspaceGalleryFilterLink",
+      "path": "./workspace/gallery/galleryFilterLink.js",
+      "enabled": true,
+      "$note": "Joins row B's filter state to the gallery grid: the grid's rows are what the filter counts,"
+    },
+    {
       "id": "workspaceBoot",
       "path": "./workspace/workspaceBoot.js",
       "enabled": true,
