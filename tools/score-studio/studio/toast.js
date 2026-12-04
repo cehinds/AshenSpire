@@ -1,19 +1,234 @@
-// The Score Studio toast: one short status line that hides itself.
-const TOAST_ELEMENT_ID = 'studio-toast';
-const HIDDEN_CLASS = 'hidden';
-const TOAST_VISIBLE_MS = 2800;
+// The Score Studio toast stack: short status lines, newest on top, each one hides itself.
+// Toast(message) is the plain form; Toast(message, { tone, actionLabel, onAction, durationMs })
+// adds a tone, an inline action and a custom time (0 keeps it until it is closed).
+import toastConfig from './toast.json' with { type: 'json' };
+import { StudioText } from '../studioText.js';
+import { DomEvent } from './kit/dom.js';
 
-let toastTimer = null;
+const {
+    tags,
+    classes,
+    events: ToastEvent,
+    attributes: Attribute,
+} = toastConfig;
+const NO_TIMER = 0;
+const NO_DURATION = 0;
+const NO_INSET = 0;
+const HoverHold = Symbol();
+const FocusHold = Symbol();
 
-/** Shows a message in the toast, restarting its hide timer. */
-export function Toast(message)
+const stack = [];
+const placedContainers = new WeakSet();
+
+function pixels(value)
 {
-    const toastElement = document.getElementById(TOAST_ELEMENT_ID);
-    toastElement.textContent = message;
-    toastElement.classList.remove(HIDDEN_CLASS);
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() =>
+    return `${value}${toastConfig.pixelUnit}`;
+}
+
+// The top edge of the window for a top anchor is the bottom of the topbar, so no toast covers it.
+function topInset()
+{
+    const topbar = document.querySelector(toastConfig.topbarSelector);
+    return topbar
+        ? Math.max(topbar.getBoundingClientRect().bottom, NO_INSET)
+        : NO_INSET;
+}
+
+function placeSides(container)
+{
+    const sides = toastConfig.anchors[toastConfig.anchor];
+    for (const [side, offsetSetting] of Object.entries(sides))
     {
-        toastElement.classList.add(HIDDEN_CLASS);
-    }, TOAST_VISIBLE_MS);
+        const inset = side === toastConfig.insetSide
+            ? topInset()
+            : NO_INSET;
+        container.style[side] = pixels(toastConfig[offsetSetting] + inset);
+    }
+}
+
+function placeContainer(container)
+{
+    placeSides(container);
+    container.style.gap = pixels(toastConfig.gapPx);
+    container.className = toastConfig.containerClass;
+    container.setAttribute(Attribute.role, toastConfig.containerRole);
+    container.setAttribute(Attribute.ariaLive, toastConfig.liveRegion);
+}
+
+// Reuses the page's #studio-toast, or builds one when the page has none.
+function ensureContainer()
+{
+    let container = document.getElementById(toastConfig.elementId);
+    if (!container)
+    {
+        container = document.createElement(tags.container);
+        container.id = toastConfig.elementId;
+        document.body.append(container);
+    }
+    if (!placedContainers.has(container))
+    {
+        placeContainer(container);
+        placedContainers.add(container);
+        window.addEventListener(ToastEvent.resize, () => placeSides(container));
+    }
+    placeSides(container);
+    return container;
+}
+
+function toneOf(toneName)
+{
+    return toastConfig.tones[toneName] || toastConfig.tones[toastConfig.defaultTone];
+}
+
+function buildButton(className, text)
+{
+    const button = document.createElement(tags.button);
+    button.type = toastConfig.buttonType;
+    button.className = className;
+    button.textContent = text;
+    return button;
+}
+
+function dismiss(record)
+{
+    if (record.closed)
+    {
+        return;
+    }
+    record.closed = true;
+    clearTimeout(record.timerId);
+    record.timerId = NO_TIMER;
+    record.node.remove();
+    const index = stack.indexOf(record);
+    if (index >= 0)
+    {
+        stack.splice(index, 1);
+    }
+    if (stack.length === 0)
+    {
+        record.container.classList.add(toastConfig.hiddenClass);
+    }
+}
+
+function startTimer(record)
+{
+    if (record.closed || record.remainingMs <= NO_DURATION)
+    {
+        return;
+    }
+    record.startedAt = Date.now();
+    record.timerId = setTimeout(() => dismiss(record), record.remainingMs);
+}
+
+function pauseTimer(record)
+{
+    if (record.timerId === NO_TIMER)
+    {
+        return;
+    }
+    clearTimeout(record.timerId);
+    record.timerId = NO_TIMER;
+    record.remainingMs -= Date.now() - record.startedAt;
+}
+
+function resumeTimer(record)
+{
+    if (record.holds.size > 0 || record.timerId !== NO_TIMER)
+    {
+        return;
+    }
+    startTimer(record);
+}
+
+function hold(record, source)
+{
+    record.holds.add(source);
+    pauseTimer(record);
+}
+
+function release(record, source)
+{
+    record.holds.delete(source);
+    resumeTimer(record);
+}
+
+// The timer waits while the pointer rests on a toast or focus is inside it.
+function bindPause(record)
+{
+    const { node } = record;
+    node.addEventListener(ToastEvent.pointerEnter, () => hold(record, HoverHold));
+    node.addEventListener(ToastEvent.pointerLeave, () => release(record, HoverHold));
+    node.addEventListener(ToastEvent.focusIn, () => hold(record, FocusHold));
+    node.addEventListener(ToastEvent.focusOut, () => release(record, FocusHold));
+}
+
+function buildItem(message, options, record)
+{
+    const tone = toneOf(options.tone);
+    const item = document.createElement(tags.item);
+    item.className = classes.item;
+    item.classList.add(tone.class);
+    if (tone.role)
+    {
+        item.setAttribute(Attribute.role, tone.role);
+    }
+    const text = document.createElement(tags.message);
+    text.className = classes.message;
+    text.textContent = message;
+    item.append(text);
+    if (options.actionLabel)
+    {
+        const action = buildButton(classes.action, options.actionLabel);
+        action.addEventListener(DomEvent.Click, () =>
+        {
+            options.onAction?.();
+            dismiss(record);
+        });
+        item.append(action);
+    }
+    const closeLabel = StudioText(toastConfig.closeLabelKey);
+    const close = buildButton(classes.close, toastConfig.closeGlyph);
+    close.setAttribute(Attribute.ariaLabel, closeLabel);
+    close.addEventListener(DomEvent.Click, () => dismiss(record));
+    item.append(close);
+    return item;
+}
+
+function trimStack()
+{
+    while (stack.length > toastConfig.maxVisible)
+    {
+        dismiss(stack[0]);
+    }
+}
+
+/** Shows a message in the toast stack; options set its tone, action button and time. */
+export function Toast(message, options = {})
+{
+    const container = ensureContainer();
+    const record = {
+        container,
+        node: null,
+        timerId: NO_TIMER,
+        startedAt: 0,
+        remainingMs: options.durationMs ?? toastConfig.defaultDurationMs,
+        holds: new Set(),
+        closed: false,
+    };
+    record.node = buildItem(message, options, record);
+    bindPause(record);
+    container.prepend(record.node);
+    container.classList.remove(toastConfig.hiddenClass);
+    stack.push(record);
+    startTimer(record);
+    trimStack();
+}
+
+/** Closes every toast at once. */
+export function ClearToasts()
+{
+    for (const record of [...stack])
+    {
+        dismiss(record);
+    }
 }

@@ -11,7 +11,21 @@
     "openClass": "is-open",
     "caretClass": "studio-context-caret",
     "caret": "▸",
-    "layerSelector": "dialog[open]"
+    "layerSelector": "dialog[open]",
+    "labelClass": "studio-context-label",
+    "shortcutClass": "studio-context-shortcut",
+    "iconClass": "studio-context-icon",
+    "dangerClass": "is-danger"
+  },
+  "icon": {
+    "$note": "The SVG an item with an iconPath gets: a 24-unit box drawn small by the icon class.",
+    "namespace": "http://www.w3.org/2000/svg",
+    "svgTag": "svg",
+    "pathTag": "path",
+    "viewBox": "0 0 24 24",
+    "viewBoxAttribute": "viewBox",
+    "classAttribute": "class",
+    "pathAttribute": "d"
   },
   "events": {
     "$note": "Pointer and key names the menu listens for.",
@@ -59,6 +73,10 @@
     ],
     "longPressMs": 500,
     "moveTolerancePx": 10
+  },
+  "scroll": {
+    "$note": "A scroll closes an open menu, except one in the first graceMs after it opened: the page settling after the press (a gallery scrolling to the pressed tile) is not the person scrolling.",
+    "graceMs": 250
   },
   "placement": {
     "$note": "edgeMarginPx keeps a menu off the window edge; submenuGapPx is the overlap between a submenu and its parent.",

@@ -1454,10 +1454,13 @@ const SCORE_STUDIO_TREES = [
   'tests/checkers/templates/templates.json',
   'games/ashenspire/packs/core/cardPools.json',
   'games/ashenspire/packs/core/starterDeck.json',
+  'tools/deploy-lists.json',
 ];
 const SCORE_STUDIO_TIMING_FILES = [
   'tools/recipient-effects-runtime-preview.html',
   'tools/recipient-effects-runtime-preview.css',
+  'tools/recipient-effects-runtime-preview-rows.css',
+  'tools/score-studio/studio/theme/tokens.css',
   'tools/recipient-effects-runtime-preview.mjs',
 ];
 const SCORE_STUDIO_TIMING_ASSETS = new Set([

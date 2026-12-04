@@ -52,5 +52,10 @@
     "url",
     "tel",
     "password"
-  ]
+  ],
+  "dockLayouts": {
+    "$note": "Ctrl+Alt+1 to Ctrl+Alt+9 apply the Nth dock layout of Window > Layouts while the dock workspace is on. How many digits there are is layoutBook.numberedShortcuts in dock/dockWorkspace.json. Matched by key code so a keyboard layout cannot change the digit.",
+    "alt": true,
+    "codePrefix": "Digit"
+  }
 }

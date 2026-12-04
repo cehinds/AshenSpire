@@ -153,7 +153,7 @@
   },
   "features": {
     "$note": "The Active Features section's search, add list and Add button.",
-    "heading": "Active Features",
+    "heading": "Effects",
     "searchPlaceholder": "Search features",
     "searchLabel": "Search features to add",
     "addLabel": "Add feature to card",
@@ -393,5 +393,9 @@
     "deleteSelected": "Delete {count} selected…",
     "protectedHint": "Core cards are protected from deletion",
     "chipTuneTip": "Click to tune this weight in the Weights pane"
+  },
+  "sectionResize": {
+    "$note": "The line under a Properties section.",
+    "tip": "Drag to resize this section. Double-click to fit its content."
   }
 }

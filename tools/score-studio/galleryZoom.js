@@ -1,4 +1,5 @@
 import { StudioText } from './studioText.js';
+import { EmitStudioEvent, StudioEventNames } from './studio/studioEvents.js';
 
 // Gallery density changes tile widths, never the page or inspector transform.
 export const DEFAULT_GALLERY_SIZE = 185;
@@ -149,6 +150,7 @@ export function initGalleryZoom(
         {
             control.output.textContent = percent;
         }
+        EmitStudioEvent(StudioEventNames.zoom);
         if (control.slider)
         {
             control.slider.setAttribute('aria-valuetext', percent);

@@ -13,8 +13,10 @@ import {
 } from './studioCore.js';
 import {
     LoadStudioModules,
+    StudioModuleFlags,
     WireBootModules,
 } from './studioModuleLoader.js';
+import { InitStoredFeatures } from './features/featureStorage.js';
 import {
     LOADING_SHOT_MODE,
     SetCardsLoading,
@@ -30,6 +32,7 @@ import {
     SelectStudioItem,
 } from './cardGallery.js';
 import { ShowGallery } from './galleryView.js';
+import { RestoreSharedAllState } from './gallerySections.js';
 import { SyncAllViews } from './views.js';
 import { PopulateRebalanceStatusOptions } from './rebalancePreview.js';
 import { InitSandboxEnemies } from './sandbox.js';
@@ -45,7 +48,11 @@ import {
     InitTemplatesUi,
     InitToolUis,
 } from './studioUis.js';
-import { isLocalServer } from './studioEnv.js';
+import {
+    isLocalServer,
+    NARROW_LAYOUT_QUERY,
+} from './studioEnv.js';
+import { InitDockWorkspace } from './dock/dockWorkspace.js';
 import {
     ReadWorkingContext,
     ResolveWorkingContext,
@@ -184,6 +191,7 @@ function restoreWorkingContext()
         cardSearch,
         cardFilters,
     });
+    RestoreSharedAllState(cardSearch);
     StudioUi.deckListPanelUi?.restore({
         deckId,
         search: deckSearch,
@@ -229,12 +237,15 @@ async function boot()
         return;
     }
     await LoadStudioModules();
+    InitStoredFeatures(StudioModuleFlags());
     loadContent();
     InitSaveUi();
     InitSandboxEnemies();
     PopulateRebalanceStatusOptions();
     BuildStudioMenubar();
     WireBootModules();
+    // The dock workspace (when on) must exist before the tool UIs mount into its panes.
+    InitDockWorkspace({ narrowQuery: NARROW_LAYOUT_QUERY });
     InitToolUis();
     applyWebMode();
     InitTemplatesUi();

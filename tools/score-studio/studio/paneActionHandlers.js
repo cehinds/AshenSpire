@@ -16,7 +16,7 @@ import {
     RevertSelectedCard,
 } from './cardCommands.js';
 import cardSaveTable from './cardSaveButton.json' with { type: 'json' };
-import { AskName } from './paneNameDialog.js';
+import { AskDeck, AskName } from './paneNameDialog.js';
 import { PackBaselineCardOf } from './packCardSave.js';
 import { Toast } from './toast.js';
 import { BuildPaneFacts } from './paneActionFacts.js';
@@ -51,6 +51,7 @@ const SaveAsText = Object.freeze({
     confirmText: 'editorDock.cardSave.menu.saveAsConfirm',
     cancelText: 'editorDock.cardSave.menu.saveAsCancel',
 });
+const SaveToDeckText = paneTable.deckDialogText.modal;
 const ConfirmPart = Object.freeze({
     heading: 'heading',
     note: 'note',
@@ -146,16 +147,21 @@ async function applyTemplate(card, templateId)
     Toast(StudioText(Text.applied, tokens));
 }
 
-async function saveAs(card)
+function dialogTexts(textKeys, card)
 {
     const asked = {};
-    for (const [part, key] of Object.entries(SaveAsText))
+    for (const [part, key] of Object.entries(textKeys))
     {
         asked[part] = StudioText(key, { name: card.name });
     }
+    return asked;
+}
+
+async function saveAs(card)
+{
     const name = await AskName(
         document,
-        asked,
+        dialogTexts(SaveAsText, card),
         card.name,
     );
     if (name && DuplicateSelectedCard(name))
@@ -173,15 +179,46 @@ async function revert(card)
     }
 }
 
+async function chooseDecks(card)
+{
+    const chosen = await AskDeck(
+        document,
+        dialogTexts(SaveToDeckText, card),
+        LivePaneFacts().decksToAdd,
+    );
+    return {
+        targetIds: chosen?.deckIds || [],
+        openDeck: Boolean(chosen?.openDeck),
+    };
+}
+
 async function saveToDeck(card, deckId)
 {
-    changeDeck(
-        card,
-        deckId,
-        addSelectedCardsToDeck,
-        Text.added,
-    );
+    const { targetIds, openDeck } = deckId
+        ? {
+            targetIds: [deckId],
+            openDeck: false,
+        }
+        : await chooseDecks(card);
+    if (!targetIds.length)
+    {
+        return;
+    }
+    let lastSavedDeckId = '';
+    for (const id of targetIds)
+    {
+        lastSavedDeckId = changeDeck(
+            card,
+            id,
+            addSelectedCardsToDeck,
+            Text.added,
+        ) || id;
+    }
     await StudioUi.cardSaveButtonUi?.run();
+    if (openDeck && lastSavedDeckId)
+    {
+        StudioUi.deckListPanelUi?.open(lastSavedDeckId);
+    }
 }
 
 function changeDeck(card, deckId, change, textKey)
@@ -196,6 +233,7 @@ function changeDeck(card, deckId, change, textKey)
         card: card.name,
         deck: shown.name,
     }));
+    return target;
 }
 
 const Actions = Object.freeze({

@@ -2,15 +2,27 @@
 // The item inspector beside it is itemInspector.js.
 import { renderEquipmentCard } from '../../../src/ui/components/equipmentCard.js';
 import { renderCollectibleCard } from '../../../src/ui/components/collectibleCard.js';
-import { RankName } from '../../../src/model/combatPower.js';
 import { livePieceFromEntry, scoreItemEntry } from '../itemStudio.js';
 import { filterMembership } from '../deckCatalog.js';
+import { GetLoadout } from '../loadoutStore.js';
 import { GalleryKind } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
-import { Clone, EscapeHtml, studioRegistries } from './studioCore.js';
+import { Capitalise, Clone, studioRegistries } from './studioCore.js';
 import { SetItemsLoading } from './loadingUi.js';
 import { BeginGalleryRender, FinishGalleryRender, SelectStudioItem } from './cardGallery.js';
 import { StudioText } from '../studioText.js';
+import { SyncTileChecks } from './kit/tileActions.js';
+import { GalleryClassName } from './galleryClasses.js';
+import {
+    BuildGalleryTile,
+    GalleryMetaText,
+} from './galleryTile.js';
+import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import {
+    MatchesToolbar,
+    SortRows,
+    ToolbarViewFor,
+} from './galleryToolbarModel.js';
 
 const FILTER_ALL = 'all';
 const ITEMS_DECK_KIND = 'items';
@@ -29,25 +41,26 @@ const ItemSort = Object.freeze({
 });
 const DEFAULT_SORT = ItemSort.rankDesc;
 const ItemText = Object.freeze({
-    gearPoise: 'gallery.itemTiles.gearPoise',
-    cpRank: 'gallery.itemTiles.cpRank',
+    cp: 'gallery.itemTiles.cp',
+    classless: 'gallery.toolbar.classless',
     count: 'gallery.itemTiles.count',
 });
 const ItemClass = Object.freeze({
-    meta: 'item-tile-meta',
-    kindPill: 'item-kind-pill',
+    art: 'item-tile-art',
     tile: 'item-grid-tile',
     selected: 'is-selected',
 });
+const COLORLESS_CLASS = 'colorless';
 const ITEMS_GRID_ID = 'items-grid';
 const ITEMS_COUNT_ID = 'items-count';
 const ELEMENT_TAG = 'div';
-const CLICK_EVENT = 'click';
-const CARD_HOST_STYLE = Object.freeze({
-    width: '100%',
-    display: 'flex',
-    justifyContent: 'center',
+const ITEM_TILE_KIND = toolbarConfig.tileKinds.item;
+const ITEM_SORT_ACCESSORS = Object.freeze({
+    idOf: row => row.entry.key,
+    nameOf: row => row.entry.name,
+    classOf: row => row.entry.class || row.entry.classId || row.entry.assignedClassId,
 });
+const CLICK_EVENT = 'click';
 // Rank filter values from this one up match every rank at least as high.
 const TOP_RANK_FILTER = 5;
 const ENTRY_COPY_KEYS = Object.freeze([
@@ -227,6 +240,14 @@ function passesItemFilters(entry, filters)
         state.scoring,
         state.itemRules,
     );
+    const toolbarRow = {
+        classId: entry.class || entry.classId || entry.assignedClassId,
+        kind: entry.kind,
+    };
+    if (!MatchesToolbar(ToolbarViewFor(GalleryKind.Items), toolbarRow))
+    {
+        return false;
+    }
     if (filters.kind !== FILTER_ALL && entry.kind !== filters.kind)
     {
         return false;
@@ -240,6 +261,12 @@ function passesItemFilters(entry, filters)
         return false;
     }
     return !filters.query || itemSearchText(entry, score).includes(filters.query);
+}
+
+/** True when the Items deck filter shows a loadout, so a loadout edit changes the grid. */
+export function ItemsFilteredByLoadout()
+{
+    return GetLoadout(filterValue(ITEM_FILTER_IDS.deck)) !== null;
 }
 
 export function GetFilteredItems()
@@ -270,63 +297,59 @@ function compareItems(
     return second.score.rank - first.score.rank || second.score.cp - first.score.cp || byName();
 }
 
-function gearPoiseText(gear, poise)
+function itemClassText(entry)
 {
-    return StudioText(ItemText.gearPoise, {
-        gear,
-        poise,
-    });
+    const classId = entry.class || entry.classId || entry.assignedClassId;
+    return classId && classId !== COLORLESS_CLASS
+        ? GalleryClassName(classId)
+        : StudioText(ItemText.classless);
 }
 
-function itemSubtitle(entry)
+function itemMetaText(entry, score)
 {
-    if (entry.kind === WEAPON)
-    {
-        return gearPoiseText(entry.gearType || WEAPON, entry.poiseDamage);
-    }
-    return entry.kind === ARMOUR
-        ? gearPoiseText(entry.gearGroup || ARMOUR, entry.poise)
-        : RELIC;
+    return GalleryMetaText([
+        itemClassText(entry),
+        Capitalise(entry.kind || ''),
+        StudioText(
+            ItemText.cp,
+            { cp: score.cp },
+        ),
+    ]);
 }
 
-function itemTileMeta(entry, score)
+function itemArt(entry)
 {
-    const meta = document.createElement(ELEMENT_TAG);
-    meta.className = ItemClass.meta;
-    const subtitle = EscapeHtml(itemSubtitle(entry));
-    const pill = `<span class="${ItemClass.kindPill}">${subtitle}</span>`;
-    const cpRank = StudioText(ItemText.cpRank, {
-        cp: `<strong>${EscapeHtml(score.cp)}</strong>`,
-        rank: EscapeHtml(RankName(score.rank)),
-    });
-    meta.innerHTML = `${pill}<span>${cpRank}</span>`;
-    return meta;
+    const art = document.createElement(ELEMENT_TAG);
+    art.className = ItemClass.art;
+    RenderItemCardPreview(
+        entry,
+        art,
+        GLANCE_LEVEL,
+    );
+    return art;
 }
 
 function itemTile(entry, score)
 {
-    const tile = document.createElement(ELEMENT_TAG);
-    const selected = entry.key === state.selectedItemKey
-        ? ` ${ItemClass.selected}`
-        : '';
-    tile.className = ItemClass.tile + selected;
+    const tile = BuildGalleryTile({
+        kind: ITEM_TILE_KIND,
+        id: entry.key,
+        name: entry.name,
+        metaText: itemMetaText(entry, score),
+        artNode: itemArt(entry),
+        className: entry.key === state.selectedItemKey
+            ? `${ItemClass.tile} ${ItemClass.selected}`
+            : ItemClass.tile,
+    });
     tile.dataset.itemKey = entry.key;
-    const cardHost = document.createElement(ELEMENT_TAG);
-    Object.assign(cardHost.style, CARD_HOST_STYLE);
-    RenderItemCardPreview(
-        entry,
-        cardHost,
-        GLANCE_LEVEL,
-    );
-    tile.appendChild(cardHost);
-    tile.appendChild(itemTileMeta(entry, score));
     tile.addEventListener(CLICK_EVENT, () => SelectStudioItem(entry.key));
     StudioUi.cardEditorDockUi?.decorateItemTile?.(tile, entry);
     return tile;
 }
 
 // The filtered items with their scores, in the chosen sort order.
-function sortedFilteredItems()
+/** The filtered items with their scores, in the order the gallery shows them. */
+export function SortedFilteredItems()
 {
     const sort = document.getElementById(ITEM_FILTER_IDS.sort)?.value || DEFAULT_SORT;
     const filtered = GetFilteredItems().map((entry) => ({
@@ -344,7 +367,12 @@ function sortedFilteredItems()
             second,
         )
     );
-    return filtered;
+    return SortRows(
+        ToolbarViewFor(GalleryKind.Items),
+        filtered,
+        ITEM_SORT_ACCESSORS,
+        state.galleryOrder?.items,
+    );
 }
 
 function showItemsCount(shown)
@@ -367,7 +395,7 @@ export function RenderItemsGrid()
     {
         return;
     }
-    const filtered = sortedFilteredItems();
+    const filtered = SortedFilteredItems();
     showItemsCount(filtered.length);
     const galleryView = BeginGalleryRender(
         GalleryKind.Items,
@@ -380,6 +408,7 @@ export function RenderItemsGrid()
         grid.appendChild(itemTile(entry, score));
     }
     StudioUi.cardEditorDockUi?.refresh();
+    SyncTileChecks(grid, ITEM_TILE_KIND);
     SetItemsLoading(false);
     FinishGalleryRender(
         GalleryKind.Items,

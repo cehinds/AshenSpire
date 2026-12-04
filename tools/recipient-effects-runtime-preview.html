@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Recipient effects timing</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./score-studio/studio/theme/tokens.css">
   <link rel="stylesheet" href="./recipient-effects-runtime-preview.css">
+  <link rel="stylesheet" href="./recipient-effects-runtime-preview-rows.css">
   <script type="module" src="./recipient-effects-runtime-preview.mjs"></script>
 </head>
 <body>
@@ -61,8 +63,8 @@
     </section>
 
     <div class="editor-column">
-      <section id="timing-editor" class="panel" aria-labelledby="timing-title">
-        <h2 id="timing-title">Effects Timing</h2>
+      <details id="timing-editor" class="panel" open>
+        <summary id="timing-title">Effects Timing</summary>
         <label class="check"><input id="category-enabled" type="checkbox"> Use category queues</label>
         <div id="category-fields">
           <fieldset>
@@ -120,11 +122,11 @@
           <button id="download-timing" type="button">Download JSON</button>
         </div>
         <p id="timing-status" role="status" aria-live="polite">Loading timing…</p>
-      </section>
-      <section class="panel" aria-labelledby="timeline-title">
-        <h2 id="timeline-title">Production timeline</h2>
+      </details>
+      <details class="panel" open>
+        <summary id="timeline-title">Production timeline</summary>
         <ol id="result-timeline" aria-label="Scheduled animation clips"></ol>
-      </section>
+      </details>
     </div>
   </main>
 </body>

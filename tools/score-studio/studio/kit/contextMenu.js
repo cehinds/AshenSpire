@@ -8,8 +8,10 @@ const {
     attributes: Aria,
     keys: Keys,
     touch: Touch,
+    scroll: Scroll,
     placement: Placement,
     keepNativeModifier: KEEP_NATIVE_MODIFIER,
+    icon: Icon,
 } = config;
 const ENTRY_TAG = 'button';
 const BLOCK_TAG = 'div';
@@ -66,6 +68,8 @@ export class ContextMenu
     #openedByPress = false;
     #pressStart = null;
     #layer = null;
+    #rightEdge = null;
+    #openedAt = 0;
 
     /** resolve({ target, x, y }) returns { items, context } or null; run(action, args, context). */
     constructor({
@@ -123,9 +127,12 @@ export class ContextMenu
         items,
         context,
         layer,
+        rightEdge = null,
     })
     {
         this.Close();
+        this.#openedAt = Date.now();
+        this.#rightEdge = rightEdge;
         this.#context = context;
         this.#returnFocus = this.#doc.activeElement;
         this.#layer = layer || this.#doc.body;
@@ -300,7 +307,7 @@ export class ContextMenu
             {
                 target: this.#doc,
                 name: Events.scroll,
-                listener: () => this.Close(),
+                listener: () => this.#onScroll(),
                 capture: CAPTURE,
             },
             {
@@ -328,6 +335,16 @@ export class ContextMenu
                 entry.listener,
                 entry.capture,
             ));
+        }
+    }
+
+    // A scroll caused by the press itself (the gallery settling on the pressed tile) must not
+    // close the menu that press opened.
+    #onScroll()
+    {
+        if (Date.now() - this.#openedAt >= Scroll.graceMs)
+        {
+            this.Close();
         }
     }
 
@@ -459,10 +476,17 @@ export class ContextMenu
         const view = this.#doc.defaultView;
         const margin = Placement.edgeMarginPx;
         const { width, height } = popup.getBoundingClientRect();
+        const room = view.innerWidth - width - margin;
+        const clamp = value => Math.max(margin, Math.min(value, room));
         const fitsRight = anchorLeft + width + margin <= view.innerWidth;
-        const left = fitsRight
+        const isFlush = this.#rightEdge !== null && popup === this.#popups[FIRST_LEVEL];
+        let left = fitsRight
             ? anchorLeft
-            : Math.max(margin, Math.min(altLeft - width, view.innerWidth - width - margin));
+            : clamp(altLeft - width);
+        if (isFlush)
+        {
+            left = clamp(this.#rightEdge - width);
+        }
         const top = Math.max(margin, Math.min(anchorTop, view.innerHeight - height - margin));
         popup.style.left = `${left}px`;
         popup.style.top = `${top}px`;
@@ -502,7 +526,7 @@ export class ContextMenu
         );
         entry.type = BUTTON_TYPE;
         entry.setAttribute(Aria.role, Aria.menuItem);
-        entry.textContent = item.label;
+        this.#fillChoice(entry, item);
         entry.dataset.itemId = item.id ?? '';
         entry.disabled = item.enabled === false;
         if (item.hint)
@@ -521,6 +545,41 @@ export class ContextMenu
         entry.addEventListener(Events.click, () => this.#choose(item));
         entry.addEventListener(Events.pointerEnter, () => this.#closeDeeperThan(level));
         return entry;
+    }
+
+    // Plain items stay one text node; an icon or shortcut hint adds its own parts.
+    #fillChoice(entry, item)
+    {
+        entry.classList.toggle(MenuConfig.dangerClass, Boolean(item.danger));
+        if (!item.iconPath && !item.shortcut)
+        {
+            entry.textContent = item.label;
+            return;
+        }
+        if (item.iconPath)
+        {
+            entry.append(this.#icon(item.iconPath));
+        }
+        const label = element(this.#doc, SPAN_TAG, MenuConfig.labelClass);
+        label.textContent = item.label;
+        entry.append(label);
+        if (item.shortcut)
+        {
+            const hint = element(this.#doc, SPAN_TAG, MenuConfig.shortcutClass);
+            hint.textContent = item.shortcut;
+            entry.append(hint);
+        }
+    }
+
+    #icon(pathData)
+    {
+        const svg = this.#doc.createElementNS(Icon.namespace, Icon.svgTag);
+        svg.setAttribute(Icon.viewBoxAttribute, Icon.viewBox);
+        svg.setAttribute(Icon.classAttribute, MenuConfig.iconClass);
+        const path = this.#doc.createElementNS(Icon.namespace, Icon.pathTag);
+        path.setAttribute(Icon.pathAttribute, pathData);
+        svg.append(path);
+        return svg;
     }
 
     #markSubmenu(

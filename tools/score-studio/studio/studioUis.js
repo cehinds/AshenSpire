@@ -93,6 +93,26 @@ import { initDeckWorkspace } from '../deckWorkspace.js';
 import { DeckFileUi } from '../deckFileUi.js';
 import { ImportExportUi } from '../importExportUi.js';
 import { PublishUi } from './publishUi.js';
+import { InitDeployPane } from './deployPaneMount.js';
+import {
+    DockHostForRole,
+    DockRoles,
+    IsFeaturePaneShown,
+    OnDockModeChange,
+    OnDockPanesChanged,
+    RevealPane,
+    RevealRole,
+} from './dock/dockWorkspace.js';
+import {
+    CurrentViews,
+    ResolveMissingView,
+} from './features/featureViews.js';
+import { StudioText } from '../studioText.js';
+import {
+    KnownFeatures,
+    OnFeaturesChanged,
+    ResolvedFeatures,
+} from './features/featureRegistry.js';
 import { StudioSaveFileNames } from '../studioSaveFiles.js';
 import { TestDeckInSandbox } from './cardFeatureEdits.js';
 import { RenderCardWithLayers } from './cardFace.js';
@@ -100,6 +120,7 @@ import { initGalleryZoom } from '../galleryZoom.js';
 import { InitCardTemplatesUi } from '../cardTemplatesUi.js';
 import { RegisterStudioSaveFile } from '../studioSave.js';
 import { InitStudioSaveUi } from '../studioSaveUi.js';
+import { EmitStudioEvent, StudioEventNames } from './studioEvents.js';
 import { InitCardSaveButton } from './cardSaveButton.js';
 import {
     CreatePaneActions,
@@ -117,6 +138,7 @@ import {
 import { fitCardFace } from '../../../src/ui/components/card.js';
 import { DomEvent } from './kit/dom.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
+import { NotifyGallerySelectionChanged } from './gallerySelection.js';
 
 const ALL_DECKS_ID = 'all';
 const DECKS_VIEW = 'decks';
@@ -250,6 +272,7 @@ function initCardSelection()
         onSelectionChange: () =>
         {
             StudioUi.deckListPanelUi?.refresh();
+            NotifyGallerySelectionChanged();
             RefreshCommandStates();
         },
     });
@@ -434,12 +457,27 @@ function renderPaneView(view)
 
 function initEditorDock()
 {
+    OnDockModeChange(() => StudioUi.cardEditorDockUi?.redock());
+    OnDockPanesChanged(() => StudioUi.cardEditorDockUi?.syncViews());
+    OnDockPanesChanged(() => EmitStudioEvent(StudioEventNames.layout));
+    OnDockModeChange(() => EmitStudioEvent(StudioEventNames.layout));
+    OnFeaturesChanged(() => StudioUi.cardEditorDockUi?.syncViews());
     StudioUi.cardIconsUi = new CardIconsView();
     StudioUi.cardEditorDockUi = initCardEditorDock({
         state,
         selectCard: SelectStudioCard,
         getCardActions: CardMenuActions,
         renderPaneActions: CreatePaneActions(),
+        dockHost: () => DockHostForRole(DockRoles.customization),
+        featureViews: () => CurrentViews(ResolvedFeatures(), IsFeaturePaneShown, StudioText),
+        resolveView: viewId => ResolveMissingView(viewId, {
+            known: KnownFeatures(),
+            resolved: ResolvedFeatures(),
+            revealPane: RevealPane,
+            notify: Toast,
+            text: StudioText,
+        }),
+        revealInDock: () => RevealRole(DockRoles.customization),
         narrowQuery: NARROW_LAYOUT_QUERY,
         renameCard: () =>
         {
@@ -453,13 +491,9 @@ function initEditorDock()
         getSelectedItemName: key => state.items.find(item => item.key === key)?.name,
         renameItem: () => focusAndSelect(document.getElementById(FieldId.itemName)),
         balanceItem: key => StudioUi.studioToolsUi.openBalanceItems([key]),
-        views: {
-            design: document.getElementById(FieldId.artTab),
-            weights: document.getElementById(FieldId.weightsTab),
-            decks: () => StudioUi.deckListPanelUi?.element,
-            icons: () => StudioUi.cardIconsUi?.element,
-            rules: document.getElementById(FieldId.contentTab),
-            play: document.getElementById(PLAY_HOST_ID),
+        viewFactories: {
+            deckList: () => StudioUi.deckListPanelUi?.element,
+            cardIcons: () => StudioUi.cardIconsUi?.element,
         },
         renderContextFields: RenderContextFields,
         isHiddenByFilters: IsHiddenByFilters,
@@ -533,6 +567,7 @@ export function InitToolUis()
     StudioUi.importExportUi = new ImportExportUi({ projectUi: () => StudioUi.projectUi });
     StudioUi.publishUi = new PublishUi({ toast: Toast });
     initEditorDock();
+    StudioUi.deployPaneUi = InitDeployPane();
     StudioUi.cardSaveButtonUi = InitCardSaveButton({ save: SaveStudioFiles });
     MountSaveMenu(StudioUi.cardSaveButtonUi?.menuHost);
     wireDeckButtons();

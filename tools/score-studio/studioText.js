@@ -23,6 +23,11 @@ import desktopUpdateText from './studioText/desktopUpdate.json' with { type: 'js
 import advancedSettingsText from './studioText/advancedSettings.json' with { type: 'json' };
 import fileMenuText from './studioText/fileMenu.json' with { type: 'json' };
 import projectsText from './studioText/projects.json' with { type: 'json' };
+import deployListsText from './studioText/deployLists.json' with { type: 'json' };
+import gitText from './studioText/git.json' with { type: 'json' };
+import historyText from './studioText/history.json' with { type: 'json' };
+import statusBarText from './studioText/statusBar.json' with { type: 'json' };
+import dockText from './studioText/dock.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
@@ -47,6 +52,11 @@ const STUDIO_TEXT = Object.freeze(
         advancedSettings: advancedSettingsText,
         projects: projectsText,
         fileMenu: fileMenuText,
+        deployLists: deployListsText,
+        statusBar: statusBarText,
+        git: gitText,
+        history: historyText,
+        dock: dockText,
     },
 );
 

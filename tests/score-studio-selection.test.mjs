@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { selectedCards, addSelectedCardsToDeck, removeSelectedCardsFromDeck, renameSelectedCards, removeAddedCardsFromState, removeCardsAndReferences, createCardSelectionMode } from '../tools/score-studio/cardSelection.js';
 import { StudioText } from '../tools/score-studio/studioText.js';
-import { groupedDeckCards, createDeckFromSelection, groupedDeckItems, addSelectedItemsToDeck, removeSelectedItemsFromDeck, createDeckFromItems, copyDeckList } from '../tools/score-studio/deckListPanel.js';
+import { groupedDeckCards, createDeckFromSelection, groupedDeckItems, copyDeckList } from '../tools/score-studio/deckListPanel.js';
+import { ReplaceLoadouts } from '../tools/score-studio/loadoutStore.js';
 
 const cards = () => [
   { id: 'core.original', name: 'Original', class: 'reaver' },
@@ -170,7 +171,8 @@ const items = () => [
 ];
 
 test('item deck rows group by kind and search item fields without leaking retained card membership', () => {
-  const state = { cards: cards(), items: items(), customDecks: [{ id: 'mixed', cardIds: ['custom.first'], itemKeys: ['relic.b', 'weapon.a', 'armour.c', 'weapon.a', 'missing.item'] }] };
+  const state = { cards: cards(), items: items(), customDecks: [] };
+  ReplaceLoadouts([{ id: 'mixed', itemKeys: ['relic.b', 'weapon.a', 'armour.c', 'weapon.a', 'missing.item'] }]);
   const before = structuredClone(state), view = groupedDeckItems(state, 'mixed');
   assert.equal(view.total, 4); assert.equal(view.shown, 3); assert.deepEqual(view.missingKeys, ['missing.item']);
   assert.deepEqual(view.groups.map(group => [group.kind, group.items.map(item => item.key)]), [['armour', ['armour.c']], ['relic', ['relic.b']], ['weapon', ['weapon.a']]]);
@@ -180,28 +182,10 @@ test('item deck rows group by kind and search item fields without leaking retain
   assert.equal(groupedDeckItems(state, 'missing').deck, null); assert.deepEqual(state, before);
 });
 
-test('item add/remove changes only target deck item keys, retaining its cards and other decks', () => {
-  const before = [{ id: 'mixed', cardIds: ['custom.first'], itemKeys: ['weapon.a'] }, { id: 'other', cardIds: ['core.original'], itemKeys: ['weapon.a'] }], snapshot = structuredClone(before);
-  const added = addSelectedItemsToDeck(before, 'mixed', ['weapon.a', 'relic.b', 'relic.b']);
-  assert.deepEqual(added[0].itemKeys, ['weapon.a', 'relic.b']); assert.equal(added[0].cardIds, before[0].cardIds); assert.equal(added[1], before[1]);
-  const removed = removeSelectedItemsFromDeck(added, 'mixed', ['weapon.a']);
-  assert.deepEqual(removed[0].itemKeys, ['relic.b']); assert.deepEqual(removed[0].cardIds, ['custom.first']); assert.equal(removed[1], before[1]);
-  assert.deepEqual(before, snapshot);
-  assert.throws(() => addSelectedItemsToDeck(decks(), 'subclass-list.bloodletter', ['weapon.a']), /template/);
-  assert.throws(() => removeSelectedItemsFromDeck(decks(), 'subclass-list.bloodletter', ['weapon.a']), /template/);
-});
-
-test('creating an item deck uses only existing selected items and copies no retained card selection', () => {
-  const state = { cards: cards(), items: items(), customDecks: decks(), selectedCardId: 'custom.first', selectedItemKey: 'relic.b' }, snapshot = structuredClone(state);
-  const created = createDeckFromItems(state, 'My items', ['relic.b', 'missing', 'relic.b']);
-  assert.deepEqual(created.deck.itemKeys, ['relic.b']); assert.deepEqual(created.deck.cardIds, []);
-  assert.equal(created.customDecks.length, 4); assert.deepEqual(state, snapshot);
-});
-
 test('copying a read-only subclass template preserves both its card and item memberships in a regular deck', () => {
   const state = { cards: cards(), items: items(), customDecks: [{ id: 'subclass-list.bloodletter', name: 'Bloodletter', assignedClassId: 'reaver', cardIds: ['subclass.bloodletter.second'], itemKeys: ['weapon.a', 'relic.b'] }] }, snapshot = structuredClone(state);
   const result = copyDeckList(state, 'subclass-list.bloodletter');
   assert.equal(result.deck.id.startsWith('subclass-list.'), false);
-  assert.deepEqual(result.deck.cardIds, ['subclass.bloodletter.second']); assert.deepEqual(result.deck.itemKeys, ['weapon.a', 'relic.b']);
+  assert.deepEqual(result.deck.cardIds, ['subclass.bloodletter.second']); assert.equal('itemKeys' in result.deck, false);
   assert.equal(result.deck.assignedClassId, 'reaver'); assert.deepEqual(result.customDecks[0], snapshot.customDecks[0]); assert.deepEqual(state, snapshot);
 });

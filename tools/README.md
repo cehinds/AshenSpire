@@ -130,6 +130,9 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `css-strip.mjs` | tools/css-strip.mjs — drop /* … */ comments from CSS the bundle inlines. | tests boot-splash, historical-ui-icons; tools buildversion, bundle |
 | `generate-cards.mjs` | Card generator CLI (2026-11-21): prints generated card definitions of a target combat power as JSON; writes nothing. | npm cards:generate; tests card-generator |
 | `js-preamble.mjs` | Omit ordinary leading module comments from emitted JavaScript, stopping at the first code token and preserving licenses and directives. | tests js-preamble; tools buildversion, bundle |
+| `deploy-lists-io.mjs` | Shared config, JSON read and write helpers for the deployable-lists tools. | tools deploy-overlay, deploy-lists-migrate; tests deploy-overlay |
+| `deploy-lists-migrate.mjs` | Moves each Studio deck's item keys into a loadout; `--write` saves both files. | tests deploy-overlay |
+| `deploy-overlay.mjs` | Applies a local deploy manifest over the Studio lists without touching them, and promotes chosen lists. | tools content-build, build-game, studio-deploy-routes; tests deploy-overlay |
 | `derived-tables.mjs` | Derived, read-only tables of the resolved Core profile (owner 2026-10-17): every character's attributes | tests derived-tables |
 | `desktop_scene_export.py` | Re-encode only reviewed desktop scene layers; phone exports stay byte-identical. | tools alternative-art-build.py (Python import) |
 | `dirorder.mjs` | dirorder — the one home for "what order do we read a directory in?" | wf ci; tools art-manifest, asset-pack, buildversion +7; docs SPEC.md, docs/EXTERNAL-ASSETS-PLAN.md |
@@ -284,6 +287,8 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `sprites-blender.py` | tools/sprites-blender.py — procedural class sprites, rendered in Blender. | tools attic/class-material-leaks, concept-cutout, equipment-blender.py +1; docs CREDITS.md, asset-data/classes/LOOK-REFERENCE-ROGUE.md, asset-data/classes/SUCCESSOR-CONTRACT.md +1; other asset-data/classes/build_rogue.proposal.py, asset-data/classes/check-look-conformance.mjs, asset-data/sprites/class-sprites.manifest.json +1 |
 | `startup-gate.mjs` | Issue #229 — the cold boot belongs to the startup gate until one complete | wf ci, dev-preview; tests doorplant-shard; tools plantsites-baseline.json, settingsreach; docs DEVELOPER.md, docs/EXTERNAL-ASSETS-PLAN.md, docs/preview/issue-229-startup-gate-build-1305/README.md |
 | `statusreach.mjs` | statusreach — CAN A PLAYER EVER MEET THIS STATUS? | tests run-node, statusreach-expansion, statusreach-stance; tools contentreach |
+| `studio-deploy-routes.mjs` | HTTP routes for Score Studio's local deploy, promote and git helpers, plus the local overlay module. | tools serve; tests deploy-overlay |
+| `studio-git.mjs` | Lists, switches and creates git branches and fetches, through execFile argument arrays. | tools studio-deploy-routes; tests deploy-overlay |
 | `studio-publish.mjs` | Publishes saved Score Studio changes as a chore/StudioPublish-* pull request into dev. | tools serve; tests studio-publish |
 | `style-lint.mjs` | tools/style-lint.mjs — a ratchet on raw sizes, layers and colours in styles/*.css. | tests run-node, style-lint; docs DEVELOPER.md |
 | `surfaces.mjs` | surfaces — is every navigable surface DECLARED IN DATA also HANDLED? | tests config-migration, run-node; tools gatelist, screen-census; other src/config/authored.js, src/main.js +1 |

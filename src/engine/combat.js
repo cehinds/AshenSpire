@@ -471,6 +471,7 @@ export function createCombat({
         sideboardedEquipmentCardIds: structuredClone(player.sideboardedEquipmentCardIds || []),
         // A Sealed/Draft deck's fight: its swap door deals no lent cards (cardRemoval.js).
         ...(player.poolDeck === true ? { poolDeck: true } : {}),
+        ...(player.startingDeckDeployed === true ? { startingDeckDeployed: true } : {}),
         equipmentAttackSlotCount: Number.isFinite(player.equipmentAttackSlotCount)
             ? player.equipmentAttackSlotCount
             : undefined,
@@ -2753,6 +2754,7 @@ function doSwapArmament(combat, { slotId, setIndex })
         removedAttackSlotIds: combat.removedAttackSlotIds,
         sideboardedEquipmentCardIds: combat.sideboardedEquipmentCardIds,
         ...(combat.poolDeck ? { poolDeck: true } : {}),
+        ...(combat.startingDeckDeployed === true ? { startingDeckDeployed: true } : {}),
         itemMounts: combat.itemMounts,
         // The rows a restamped card's rating reads are the run's own (ruleset 7,
         // model/statRows.js), at the level the fight opened at.
@@ -2984,6 +2986,7 @@ function doChangeEquipment(combat, { slotId, setIndex, pieceId = null })
         removedAttackSlotIds: combat.removedAttackSlotIds,
         sideboardedEquipmentCardIds: combat.sideboardedEquipmentCardIds,
         ...(combat.poolDeck ? { poolDeck: true } : {}),
+        ...(combat.startingDeckDeployed === true ? { startingDeckDeployed: true } : {}),
         itemMounts: combat.itemMounts,
         // The rows a restamped card's rating reads are the run's own (ruleset 7,
         // model/statRows.js), at the level the fight opened at.

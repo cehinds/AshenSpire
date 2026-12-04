@@ -1,0 +1,47 @@
+{
+  "$note": "The mockup's gallery tile read by galleryTile.js: its tags, classes, kind chip words and the preview lines of a deck or loadout. Words are in studioText/gallery.json under galleryTile.",
+  "tags": {
+    "tile": "div",
+    "part": "span",
+    "block": "div",
+    "button": "button"
+  },
+  "classes": {
+    "tile": "gal-tile",
+    "art": "gal-art",
+    "artItem": "is-item",
+    "preview": "gal-preview",
+    "previewLine": "gal-preview-line",
+    "badge": "gal-badge",
+    "caption": "gal-caption",
+    "name": "gal-name",
+    "meta": "gal-meta",
+    "newTile": "gal-tile gal-new",
+    "newStack": "gal-new-stack",
+    "newButton": "ctl gal-new-button"
+  },
+  "kindClasses": {
+    "card": "gal-kind-card",
+    "item": "gal-kind-item",
+    "deck": "gal-kind-deck",
+    "loadout": "gal-kind-loadout"
+  },
+  "kindTextKeys": {
+    "card": "gallery.galleryTile.kindCard",
+    "item": "gallery.galleryTile.kindItem",
+    "deck": "gallery.galleryTile.kindDeck",
+    "loadout": "gallery.galleryTile.kindLoadout"
+  },
+  "emptyTextKeys": {
+    "deck": "gallery.galleryTile.emptyDeck",
+    "loadout": "gallery.galleryTile.emptyLoadout"
+  },
+  "metaSeparator": " · ",
+  "previewLimit": 4,
+  "tabIndex": 0,
+  "dom": {
+    "buttonType": "button",
+    "classSeparator": " ",
+    "titleAttribute": "title"
+  }
+}

@@ -75,7 +75,7 @@ export function createCustomClass(
     };
 }
 
-// Create a normalized custom deck definition (can hold card IDs, item keys, or both).
+// Create a normalized custom deck definition; decks hold card ids, loadouts hold item keys.
 export function createCustomDeck(
     {
         id,
@@ -83,7 +83,6 @@ export function createCustomDeck(
         assignedClassId = null,
         isActiveDeckList = false,
         cardIds = [],
-        itemKeys = [],
         notes = '',
     } = {},
     existingIds = new Set(),
@@ -104,7 +103,6 @@ export function createCustomDeck(
         assignedClassId: assignedClassId || null,
         isActiveDeckList: !!isActiveDeckList,
         cardIds: [...new Set((cardIds || []).map(String).filter(Boolean))],
-        itemKeys: [...new Set((itemKeys || []).map(String).filter(Boolean))],
         notes: String(notes || ''),
     };
 }
@@ -117,6 +115,7 @@ export function buildStudioBundle(
         items = null,
         customClasses = [],
         customDecks = [],
+        loadouts = null,
     } = {},
 )
 {
@@ -128,6 +127,7 @@ export function buildStudioBundle(
         ...(Array.isArray(items) ? { items } : {}),
         customClasses: Array.isArray(customClasses) ? customClasses : [],
         customDecks: Array.isArray(customDecks) ? customDecks : [],
+        ...(Array.isArray(loadouts) ? { loadouts } : {}),
     };
 }
 
@@ -150,13 +150,16 @@ export function parseStudioBundle(rawTextOrObj)
             items: looksLikeItems ? data : null,
             customClasses: [],
             customDecks: [],
+            loadouts: [],
         };
     }
     const cards = Array.isArray(data.cards) ? data.cards : null;
     const items = Array.isArray(data.items) ? data.items : null;
     const customClasses = Array.isArray(data.customClasses) ? data.customClasses : [];
     const customDecks = Array.isArray(data.customDecks) ? data.customDecks : [];
-    if (!cards && !items && !customClasses.length && !customDecks.length)
+    const loadouts = Array.isArray(data.loadouts) ? data.loadouts : [];
+    const hasLists = customDecks.length > 0 || loadouts.length > 0;
+    if (!cards && !items && !customClasses.length && !hasLists)
     {
         throw new Error(StudioText('toolsDialogs.customDecks.nothingToImport'));
     }
@@ -167,6 +170,7 @@ export function parseStudioBundle(rawTextOrObj)
         items,
         customClasses,
         customDecks,
+        loadouts,
     };
 }
 

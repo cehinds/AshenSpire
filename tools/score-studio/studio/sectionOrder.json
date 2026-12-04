@@ -1,5 +1,5 @@
 {
-  "$note": "Inspector section drag order and defaults for studio/sectionOrder.js.",
+  "$note": "Section drag order and defaults for studio/sectionOrder.js: each container is found by id, or by selector when it has none, and its sections drag by their headers. A section dropped outside its container raises tearOffEvent for the dock workspace.",
   "storage": "ashenspire:scoreStudioSectionOrder:v1",
   "containers": [
     {
@@ -20,6 +20,22 @@
         "item-traits",
         "item-override",
         "item-breakdown"
+      ]
+    },
+    {
+      "id": "sandbox-arena",
+      "selector": "#tab-sandbox .sandbox-arena",
+      "defaultOrder": [
+        "sandbox-hand",
+        "sandbox-log"
+      ]
+    },
+    {
+      "id": "art-preview-pane",
+      "selector": "#tab-art .art-preview-pane",
+      "defaultOrder": [
+        "art-preview",
+        "art-assets"
       ]
     }
   ],
@@ -48,5 +64,44 @@
     "moved": "cardsTab.sectionOrder.moved",
     "reset": "cardsTab.sectionOrder.reset"
   },
-  "titleSelector": "h3"
+  "titleSelector": "h3",
+  "interactiveSelector": "button, input, select, textarea, a, [contenteditable]",
+  "tearOffEvent": "studio-section-tearoff",
+  "dragEvents": {
+    "start": "dragstart",
+    "end": "dragend",
+    "over": "dragover",
+    "drop": "drop",
+    "pointerDown": "pointerdown",
+    "click": "click",
+    "keyDown": "keydown"
+  },
+  "noDropEffect": "none",
+  "directions": {
+    "up": -1,
+    "down": 1
+  },
+  "sectionSize": {
+    "$note": "SECTION_SIZE: how Properties sections resize by the line under them. A height below minPx is not allowed; a height within snapPx of what the content needs snaps back to fitting it. Heights are kept in storage by section name.",
+    "minPx": 48,
+    "snapPx": 12,
+    "unit": "px",
+    "storage": "ashenspire:scoreStudioSectionHeights:v1",
+    "containerIds": [
+      "card-inspector",
+      "item-inspector-pane"
+    ],
+    "fixedClass": "has-fixed-height",
+    "resizer": {
+      "tag": "div",
+      "className": "section-resizer",
+      "role": "separator",
+      "orientation": "horizontal",
+      "tipKey": "cardsTab.sectionResize.tip"
+    },
+    "events": {
+      "pointerDown": "pointerdown",
+      "doubleClick": "dblclick"
+    }
+  }
 }

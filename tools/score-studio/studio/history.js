@@ -5,10 +5,19 @@ import { PendingWeightCount } from './weightStaging.js';
 import { SyncAllViews } from './views.js';
 import { studioCardOverrides } from './studioCore.js';
 import { SaveDraft } from './draft.js';
+import {
+    ListLoadouts,
+    LoadoutsChanged,
+    OnLoadoutsChanged,
+    ReplaceLoadouts,
+    SetLoadoutBeforeChange,
+} from '../loadoutStore.js';
 import { StudioText } from '../studioText.js';
 import historyTable from './history.json' with { type: 'json' };
 import { BindControls } from './kit/controlBinder.js';
 import { WeightSettingsChanged } from './weightSettingsState.js';
+import { JumpStacks } from './history/historyStacks.js';
+import { EmitStudioEvent, StudioEventNames } from './studioEvents.js';
 
 export const DRAFT_STATUS_ID = 'draft-status';
 const UNDO_DEPTH = 40;
@@ -23,14 +32,16 @@ const DirtyStatusKey = Object.freeze({
 });
 const UNDO_STACK = 'undoStack';
 const REDO_STACK = 'redoStack';
+const ONE_STEP = 1;
+let revision = 0;
 const HistoryActions = Object.freeze({
     undo: () =>
     {
-        stepHistory(UNDO_STACK, REDO_STACK);
+        jumpHistory(UNDO_STACK, REDO_STACK, ONE_STEP);
     },
     redo: () =>
     {
-        stepHistory(REDO_STACK, UNDO_STACK);
+        jumpHistory(REDO_STACK, UNDO_STACK, ONE_STEP);
     },
 });
 
@@ -72,17 +83,37 @@ function restoreOptionalFields(snapshot)
     {
         state.customDecks = snapshot.customDecks;
     }
+    if (snapshot.galleryOrder)
+    {
+        state.galleryOrder = snapshot.galleryOrder;
+    }
+    if (Array.isArray(snapshot.loadouts))
+    {
+        ReplaceLoadouts(snapshot.loadouts);
+    }
 }
 
-// Moves one snapshot from one stack to the other, keeping the current state on the other side.
-function stepHistory(sourceStackKey, targetStackKey)
+// Moves count states from one stack to the other and restores the target once: one view sync
+// and one draft save, however far the jump goes.
+function jumpHistory(sourceStackKey, targetStackKey, count)
 {
-    if (!state[sourceStackKey].length)
+    if (!count || !state[sourceStackKey].length)
     {
         return;
     }
-    state[targetStackKey].push(SnapshotState());
-    RestoreSnapshot(state[sourceStackKey].pop());
+    const target = JumpStacks({
+        source: state[sourceStackKey],
+        destination: state[targetStackKey],
+        count,
+        current: SnapshotState(),
+    });
+    if (target === null)
+    {
+        return;
+    }
+    RestoreSnapshot(target);
+    revision += 1;
+    EmitStudioEvent(StudioEventNames.history);
     UpdateUndoButtons();
 }
 
@@ -98,9 +129,17 @@ export function SnapshotState()
         itemArtLayers: state.itemArtLayers,
         customClasses: state.customClasses,
         customDecks: state.customDecks,
+        loadouts: ListLoadouts(),
+        galleryOrder: state.galleryOrder,
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
     });
+}
+
+/** Undoes the last recorded change, as the Undo button does. */
+export function UndoLast()
+{
+    HistoryActions.undo();
 }
 
 export function UpdateUndoButtons()
@@ -118,7 +157,32 @@ export function PushHistory()
         state.undoStack.shift();
     }
     state.redoStack = [];
+    revision += 1;
+    EmitStudioEvent(StudioEventNames.history);
     UpdateUndoButtons();
+}
+
+/** Changes whenever an undo point is recorded or a step is taken; cheap to poll. */
+export function HistoryRevision()
+{
+    return revision;
+}
+
+/** The stacks and the state as it is now, for the History pane's timeline. */
+export function HistorySnapshots()
+{
+    return {
+        undoStack: state.undoStack,
+        redoStack: state.redoStack,
+        current: SnapshotState(),
+    };
+}
+
+/** Jumps back and forward by these counts, restoring the target state once. */
+export function StepHistory({ undo, redo })
+{
+    jumpHistory(UNDO_STACK, REDO_STACK, undo);
+    jumpHistory(REDO_STACK, UNDO_STACK, redo);
 }
 
 export function EditedCards()
@@ -175,7 +239,9 @@ export function HasUnshippedEdits()
 
 export function IsDirty()
 {
-    return HasUnshippedEdits() || hasCustomEntries(state.customDecks);
+    return HasUnshippedEdits()
+        || hasCustomEntries(state.customDecks)
+        || LoadoutsChanged();
 }
 
 export function RefreshDirtyStatus()
@@ -185,6 +251,7 @@ export function RefreshDirtyStatus()
     pill.classList.remove(LOADING_CLASS);
     pill.classList.toggle(DIRTY_CLASS, dirty);
     pill.textContent = StudioText(dirtyStatusKey(dirty));
+    EmitStudioEvent(StudioEventNames.draft);
     StudioUi.studioSaveUi?.decoratePill(pill);
     StudioUi.cardSaveButtonUi?.refresh();
     StudioUi.deckWorkspaceUi?.refreshSave();
@@ -211,9 +278,21 @@ export function RestoreSnapshot(snapshotText)
     SaveDraft();
 }
 
+// A loadout edit records its undo point first and keeps the draft after, as every edit does.
+function wireLoadouts()
+{
+    SetLoadoutBeforeChange(PushHistory);
+    OnLoadoutsChanged(() =>
+    {
+        RefreshDirtyStatus();
+        SaveDraft();
+    });
+}
+
 // The Undo and Redo buttons, from history.json's bindings.
 export function Wire()
 {
+    wireLoadouts();
     BindControls(
         historyTable.bindings,
         HistoryActions,

@@ -1,4 +1,5 @@
 // The local draft: a debounced temp copy of the studio's edits in localStorage.
+import { EmitStudioEvent, StudioEventNames } from './studioEvents.js';
 import { state, StudioUi } from './studioState.js';
 import {
     EditedCards,
@@ -10,6 +11,7 @@ import {
 import { SyncAutoNames } from './naming.js';
 import draftConfig from './draft.json' with { type: 'json' };
 import { DomEvent } from './kit/dom.js';
+import { ListLoadouts } from '../loadoutStore.js';
 import { DraftScope } from './draftScope.js';
 import { ClearDraftAsClean, ClearHandoffMarker } from '../projects/projectHandoff.js';
 
@@ -35,6 +37,8 @@ function draftRecord()
         generatorSettings: state.generatorSettings,
         customClasses: state.customClasses,
         customDecks: state.customDecks,
+        loadouts: ListLoadouts(),
+        galleryOrder: state.galleryOrder,
         subclassCatalog: state.subclassCatalog,
         templates: state.templates,
         weightSettings: state.weightSettings,
@@ -106,6 +110,7 @@ export function SaveDraft({ autoName = true } = {})
     {
         SyncAutoNames();
     }
+    EmitStudioEvent(StudioEventNames.content);
     clearTimeout(StudioUi.draftTimer);
     StudioUi.draftPending = true;
     StudioUi.draftTimer = setTimeout(WriteDraftNow, DRAFT_SAVE_DELAY_MS);
@@ -117,6 +122,21 @@ export function FlushDraft()
     if (StudioUi.draftPending)
     {
         WriteDraftNow();
+    }
+}
+
+/** Drops the local draft and any save waiting to write it, as Switch anyway does. */
+export function DiscardDraft()
+{
+    clearTimeout(StudioUi.draftTimer);
+    StudioUi.draftPending = false;
+    try
+    {
+        localStorage.removeItem(DRAFT_STORAGE_KEY);
+    }
+    catch
+    {
+        state.draftStorageFailed = true;
     }
 }
 

@@ -1,4 +1,5 @@
 // Rebuilds every Score Studio view after the edited content changes as a whole.
+import { EmitStudioEvent, StudioEventNames } from './studioEvents.js';
 import { state, StudioUi } from './studioState.js';
 import { activeEntities, RenderCardsGrid } from './cardGallery.js';
 import { PopulateCardOptions, PopulateRankFilter } from './galleryView.js';
@@ -11,6 +12,7 @@ import { RenderItemInspector } from './itemInspector.js';
 import { RenderWeights } from './weightsPanel.js';
 import { PopulateRebalanceStatusOptions } from './rebalancePreview.js';
 import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
+import { RefreshGalleryToolbars } from './galleryToolbar.js';
 
 const EDITOR_PANEL = 'editor';
 
@@ -49,10 +51,13 @@ export function SyncAllViews()
     StudioUi.deckListPanelUi?.refresh();
     StudioUi.deckWorkspaceUi?.refresh();
     StudioUi.deckFileUi?.refresh();
+    RefreshGalleryToolbars();
+    StudioUi.deployPaneUi?.refresh();
     StudioUi.cardTemplatesUi?.refresh();
     // The sandbox hand's rank badges follow undo, redo, slot loads, imports and Revert too.
     if (state.sandbox.combat)
     {
         RenderSandbox();
     }
+    EmitStudioEvent(StudioEventNames.content);
 }

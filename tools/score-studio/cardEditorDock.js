@@ -1,20 +1,18 @@
 import { StudioText } from './studioText.js';
 import paneTable from './studio/paneActions.json' with { type: 'json' };
+import featureTable from './studio/features/features.json' with { type: 'json' };
+import {
+    AvailableViews,
+    ResolveFeatures,
+} from './studio/features/features.js';
+import { ViewDescriptor } from './studio/features/featureViews.js';
 
 // One customization pane and one copy of every form. Switching galleries or
 // docking reparents live DOM nodes, preserving inputs, listeners and selection.
 export const CARD_EDITOR_DOCK_KEY = 'ashenspire:scoreStudioEditorDocked:v1';
 const VIEW_KEY = 'ashenspire:scoreStudioCustomizationView:v1';
 const PREVIEW_KEY = 'ashenspire:scoreStudioEntityPreview:v1';
-const VIEWS = [
-    'properties',
-    'design',
-    'weights',
-    'decks',
-    'icons',
-    'rules',
-    'play',
-];
+const DEFAULT_VIEW = 'properties';
 // Page ids the pane creates or finds.
 const DockId = Object.freeze(
     {
@@ -31,9 +29,6 @@ const DockId = Object.freeze(
         BackToDeck: 'customization-back-to-deck',
         Content: 'customization-content',
         Empty: 'customization-empty',
-        ArtTab: 'tab-art',
-        WeightsTab: 'tab-weights',
-        PlayHost: 'play-game-host',
         DockToggle: 'customization-dock-toggle',
         CardGalleryToggle: 'card-editor-gallery-toggle',
         ItemGalleryToggle: 'item-editor-gallery-toggle',
@@ -62,7 +57,7 @@ const DockClass = Object.freeze(
         EntityPreview: 'customization-entity-preview',
         PreviewBody: 'customization-preview-body',
         EntityDetails: 'customization-entity-details',
-        QuickFields: 'form-grid customization-quick-fields',
+        QuickFields: 'form-grid inspector-rows customization-quick-fields',
         ContextFields: 'customization-context-fields',
         CardMenuWrap: 'studio-menu customization-card-menu-wrap',
         CardMenuButton: 's-btn s-btn-icon customization-card-menu-button',
@@ -115,7 +110,6 @@ const DockSelector = Object.freeze(
         CardsGridTiles: '#cards-grid .studio-card-tile',
         ItemsGridTiles: '#items-grid .item-grid-tile',
         Resizer: '.inspector-resizer',
-        WeightsToolbar: '.weights-toolbar',
     },
 );
 // Data attributes the pane writes.
@@ -146,48 +140,13 @@ const QUICK_FIELD_IDS = Object.freeze(
 );
 // Below this the fields are too short to size the card by.
 const MIN_FIT_HEIGHT = 120;
-const VIEW_NAMES = Object.freeze(
-    {
-        properties: StudioText('editorDock.views.properties'),
-        design: StudioText('editorDock.views.design'),
-        weights: StudioText('editorDock.views.weights'),
-        decks: StudioText('editorDock.views.decks'),
-        icons: StudioText('editorDock.views.icons'),
-        rules: StudioText('editorDock.views.rules'),
-        play: StudioText('editorDock.views.play'),
-    },
-);
-// What the column beside the card holds outside Properties.
-const CONTEXT_LABELS = Object.freeze(
-    {
-        design: StudioText('editorDock.contextFields.design'),
-        weights: StudioText('editorDock.contextFields.weights'),
-        decks: StudioText('editorDock.contextFields.decks'),
-        play: StudioText('editorDock.contextFields.play'),
-    },
-);
-const VIEW_SCOPES = {
-    properties: 'card',
-    design: 'shared',
-    weights: 'global',
-    decks: 'deck',
-    icons: 'global',
-    rules: 'game',
-    play: 'play',
-};
-// What an edit in each view reaches: the selected card only, shared art rules,
-// global scoring or one deck's membership.
-const SCOPE_TEXT = Object.freeze(
-    {
-        properties: tokens => StudioText('editorDock.scope.properties', tokens),
-        design: () => StudioText('editorDock.scope.design'),
-        weights: () => StudioText('editorDock.scope.weights'),
-        decks: () => StudioText('editorDock.scope.decks'),
-        icons: () => StudioText('editorDock.scope.icons'),
-        rules: () => StudioText('editorDock.scope.rules'),
-        play: () => StudioText('editorDock.scope.play'),
-    },
-);
+// The views the registry gives when nothing says otherwise: id, label and the selector of the
+// element a view holds (null when the Studio hands the element over).
+function defaultViews()
+{
+    const resolved = ResolveFeatures({ features: featureTable.features });
+    return AvailableViews(resolved).map(entry => ViewDescriptor(entry, StudioText));
+}
 // The filter notice and its Clear button use the same name for id and class.
 export const FilterNoteId = Object.freeze({
     Note: 'customization-filter-note',
@@ -326,21 +285,35 @@ export function initCardEditorDock(ctx)
             storage = null;
         }
     }
-    let docked = true, view = 'properties', context = 'cards', returnTarget = null;
+    // While the dock workspace hosts the pane it is always docked; the saved choice is kept.
+    const usesDockHost = () => Boolean(ctx.dockHost?.());
+    // The Properties views: from the registry through ctx.featureViews, else all of them. The
+    // Properties view itself is always there.
+    const readViews = () =>
+    {
+        const list = ctx.featureViews?.() ?? defaultViews();
+        return list.some(entry => entry.id === DEFAULT_VIEW)
+            ? list
+            : [{ id: DEFAULT_VIEW, label: StudioText('editorDock.views.properties') }, ...list];
+    };
+    let viewList = readViews();
+    const viewIds = () => viewList.map(entry => entry.id);
+    const viewEntry = id => viewList.find(entry => entry.id === id);
+    let docked = true, view = DEFAULT_VIEW, context = 'cards', returnTarget = null;
     // A node in the Decks view that hosts the active card's main component instead of the header.
     let entityHost = null;
     try
     {
-        docked = storage?.getItem(CARD_EDITOR_DOCK_KEY) !== 'false';
+        docked = usesDockHost() || storage?.getItem(CARD_EDITOR_DOCK_KEY) !== 'false';
         view = storage?.getItem(VIEW_KEY) || view;
     }
     catch
     {
         /* Optional persistence. */
     }
-    if (!VIEWS.includes(view))
+    if (!viewIds().includes(view))
     {
-        view = 'properties';
+        view = DEFAULT_VIEW;
     }
     const button = (label, action, className = DockClass.Button) =>
     {
@@ -387,14 +360,15 @@ export function initCardEditorDock(ctx)
     const select = doc.createElement('select');
     select.id = DockId.View;
     select.setAttribute('aria-label', StudioText('editorDock.pane.viewLabel'));
-    for (const [value, text] of Object.entries(VIEW_NAMES))
+    const viewOption = entry =>
     {
         const option = doc.createElement('option');
-        option.value = value;
-        option.setAttribute('value', value);
-        option.textContent = text;
-        select.append(option);
-    }
+        option.value = entry.id;
+        option.setAttribute('value', entry.id);
+        option.textContent = entry.label;
+        return option;
+    };
+    select.append(...viewList.map(viewOption));
     // One active entity for every view: its name, an honest scope line and the
     // one native preview, moved here from the inspector rather than cloned.
     const entity = doc.createElement('section');
@@ -541,7 +515,6 @@ export function initCardEditorDock(ctx)
     cardMenu.setAttribute('aria-label', StudioText('editorDock.entity.menuLabel'));
     cardMenu.hidden = true;
     cardMenuWrap.append(cardMenuButton, cardMenu);
-    quick.append(cardMenuWrap);
     const menuItems = () => [...cardMenu.querySelectorAll(DockSelector.EnabledMenuItem)];
     function openCardMenu()
     {
@@ -626,30 +599,18 @@ export function initCardEditorDock(ctx)
             closeCardMenu(false);
         }
     });
+    // The basics stay in Card Basics rows; the header holds only the selection line.
     function placeQuickFields()
     {
-        const showsBasics = view === 'properties' || entityHost !== null;
-        const inHeader = !!scoreSummary && showsBasics && context === 'cards'
-            && isValid('cards') && !previewPrefs.collapsed;
         for (const node of quickFields)
         {
-            if (inHeader)
+            const home = homes.get(node);
+            if (home && home.nextSibling !== node)
             {
-                if (node.parentNode !== quick)
-                {
-                    quick.append(node);
-                }
-            }
-            else
-            {
-                const home = homes.get(node);
-                if (home && home.nextSibling !== node)
-                {
-                    home.after(node);
-                }
+                home.after(node);
             }
         }
-        quick.hidden = !inHeader;
+        quick.hidden = true;
         placeContextFields();
         fitCardToFields();
     }
@@ -668,7 +629,7 @@ export function initCardEditorDock(ctx)
         contextFields.dataset.contextView = view;
         contextFields.setAttribute(
             'aria-label',
-            CONTEXT_LABELS[view] || StudioText('editorDock.contextFields.fallback'),
+            viewEntry(view)?.contextLabel || StudioText('editorDock.contextFields.fallback'),
         );
         contextFields
             .hidden = !(eligible
@@ -680,7 +641,7 @@ export function initCardEditorDock(ctx)
     }
     const entityHead = doc.createElement('div');
     entityHead.className = DockClass.EntityHead;
-    entityHead.append(entityHeading);
+    entityHead.append(entityHeading, select, cardMenuWrap);
     // When filters hide the active entity, one line says so and offers to clear them.
     function clearFiltersAndShowLibrary()
     {
@@ -701,14 +662,15 @@ export function initCardEditorDock(ctx)
     );
     const content = doc.createElement('div');
     content.id = DockId.Content;
-    const slots = Object.fromEntries(VIEWS.map(id =>
+    const createSlot = id =>
     {
         const slot = doc.createElement('div');
         slot.className = DockClass.View;
         slot.dataset.customizationView = id;
         content.append(slot);
-        return [id, slot];
-    }));
+        return slot;
+    };
+    const slots = Object.fromEntries(viewIds().map(id => [id, createSlot(id)]));
     const empty = doc.createElement('p');
     empty.id = DockId.Empty;
     empty.className = DockClass.Empty;
@@ -722,19 +684,18 @@ export function initCardEditorDock(ctx)
         }
     }
     const attached = new Set();
+    // A view's element: the one a registered factory builds, else the one its selector finds.
+    function viewNode(entry)
+    {
+        const own = entry.factory ? ctx.viewFactories?.[entry.factory]?.() : null;
+        return own || (entry.selector ? doc.querySelector(entry.selector) : null);
+    }
     function attachViews()
     {
-        const nodes = {
-            design: ctx.views?.design || doc.getElementById(DockId.ArtTab),
-            weights: ctx.views?.weights || doc.getElementById(DockId.WeightsTab),
-            decks: ctx.views?.decks,
-            icons: ctx.views?.icons,
-            rules: ctx.views?.rules,
-            play: ctx.views?.play || doc.getElementById(DockId.PlayHost),
-        };
-        for (const [id, candidate] of Object.entries(nodes))
+        for (const entry of viewList.filter(candidate => candidate.id !== DEFAULT_VIEW))
         {
-            const node = typeof candidate === 'function' ? candidate() : candidate;
+            const id = entry.id;
+            const node = viewNode(entry);
             if (!node)
             {
                 continue;
@@ -754,18 +715,19 @@ export function initCardEditorDock(ctx)
     viewTabs.setAttribute('role', 'tablist');
     viewTabs.setAttribute('aria-label', StudioText('editorDock.pane.viewLabel'));
     const viewTabButtons = new Map();
-    for (const [value, text] of Object.entries(VIEW_NAMES))
+    const viewTab = entry =>
     {
         const tabButton = button(
-            text,
-            () => setView(value),
+            entry.label,
+            () => setView(entry.id),
             's-btn s-btn-sm customization-view-tab',
         );
-        tabButton.dataset.viewTab = value;
+        tabButton.dataset.viewTab = entry.id;
         tabButton.setAttribute('role', 'tab');
-        viewTabs.append(tabButton);
-        viewTabButtons.set(value, tabButton);
-    }
+        viewTabButtons.set(entry.id, tabButton);
+        return tabButton;
+    };
+    viewTabs.append(...viewList.map(viewTab));
     const toggles = [];
     const toggle = () =>
     {
@@ -794,7 +756,6 @@ export function initCardEditorDock(ctx)
     actionStrip.className = paneTable.strip.class;
     toolbar.append(
         label,
-        select,
         viewTabs,
         actionStrip,
         backToDeck,
@@ -823,14 +784,16 @@ export function initCardEditorDock(ctx)
     );
     function placeViewToolbar()
     {
-        const node = slots.weights?.querySelector(DockSelector.WeightsToolbar)
-            || viewToolbar.querySelector(DockSelector.WeightsToolbar);
+        const owner = viewList.find(entry => entry.toolbar);
+        const node = owner
+            && (slots[owner.id]?.querySelector(owner.toolbar)
+                || viewToolbar.querySelector(owner.toolbar));
         if (!node)
         {
             return;
         }
         rememberHome(node);
-        const inPane = view === 'weights';
+        const inPane = view === owner.id;
         viewToolbar.hidden = !inPane;
         if (inPane)
         {
@@ -1094,6 +1057,7 @@ export function initCardEditorDock(ctx)
             openModal();
             return;
         }
+        ctx.revealInDock?.();
         setPanel('editor');
         pane.scrollIntoView?.({ block: 'start' });
         entityName.focus?.({ preventScroll: true });
@@ -1108,6 +1072,16 @@ export function initCardEditorDock(ctx)
     }
     function dockPane()
     {
+        // The dock workspace gives the pane its own body instead of a spot beside the gallery.
+        const dockHost = ctx.dockHost?.();
+        if (dockHost)
+        {
+            if (pane.parentNode !== dockHost)
+            {
+                dockHost.append(pane);
+            }
+            return;
+        }
         const home = homes.get(properties[context]);
         if (home)
         {
@@ -1121,12 +1095,21 @@ export function initCardEditorDock(ctx)
         {
             dialog.close();
         }
-        if (docked)
+        redockAfterModal();
+        doc.body.classList.remove(DockClass.ModalOpen);
+        focusReturn();
+    }
+    // With a dock host the pane always returns there and is docked again; else it follows `docked`.
+    function redockAfterModal()
+    {
+        if (usesDockHost())
+        {
+            setDocked(true);
+        }
+        else if (docked)
         {
             dockPane();
         }
-        doc.body.classList.remove(DockClass.ModalOpen);
-        focusReturn();
     }
     function openModal()
     {
@@ -1150,7 +1133,10 @@ export function initCardEditorDock(ctx)
         docked = !!value;
         try
         {
-            storage?.setItem(CARD_EDITOR_DOCK_KEY, String(docked));
+            if (!usesDockHost())
+            {
+                storage?.setItem(CARD_EDITOR_DOCK_KEY, String(docked));
+            }
         }
         catch
         {
@@ -1197,22 +1183,75 @@ export function initCardEditorDock(ctx)
         refresh();
         ctx.onContextChange?.(context);
     }
-    function setView(value)
+    // Puts a view's element back where it came from and drops its slot.
+    function releaseView(entry)
     {
-        if (!VIEWS.includes(value))
+        const slot = slots[entry.id];
+        for (const node of [...slot.children])
         {
-            throw new Error(`Unknown customization view '${value}'`);
+            homes.get(node)?.after(node);
+            node.classList.remove(DockClass.MountedView);
+            attached.delete(node);
+        }
+        slot.remove();
+        delete slots[entry.id];
+    }
+    function renderViewChoices()
+    {
+        select.replaceChildren(...viewList.map(viewOption));
+        viewTabButtons.clear();
+        viewTabs.replaceChildren(...viewList.map(viewTab));
+        for (const entry of viewList.filter(candidate => !slots[candidate.id]))
+        {
+            slots[entry.id] = createSlot(entry.id);
+        }
+    }
+    // The registry's views changed (a feature moved to or from a dock pane, or was switched):
+    // follow it, and leave a view that is gone for Properties.
+    function syncViews()
+    {
+        const next = readViews();
+        const isSame = next.length === viewList.length
+            && next.every((entry, index) => entry.id === viewList[index].id
+                && entry.label === viewList[index].label);
+        if (isSame)
+        {
+            return;
+        }
+        const removed = viewList.filter(entry => !next.some(other => other.id === entry.id));
+        viewList = next;
+        removed.forEach(releaseView);
+        renderViewChoices();
+        if (!viewIds().includes(view))
+        {
+            setView(DEFAULT_VIEW, { persist: false });
+            return;
+        }
+        refresh();
+    }
+    // A view this pane does not have (its feature is a dock pane, or switched off) goes to the
+    // resolver, which shows it where it lives or says so; nothing here throws.
+    // `persist: false` is for changes the pane makes itself, which must not replace the saved view.
+    function setView(value, { persist = true } = {})
+    {
+        if (!viewIds().includes(value))
+        {
+            ctx.resolveView?.(value);
+            return;
         }
         view = value;
         try
         {
-            storage?.setItem(VIEW_KEY, value);
+            if (persist)
+            {
+                storage?.setItem(VIEW_KEY, value);
+            }
         }
         catch
         {
             /* Optional persistence. */
         }
-        if (view !== 'decks' && entityHost)
+        if (!viewEntry(view)?.hostsEntity && entityHost)
         {
             setEntityHost(null);
         }
@@ -1243,10 +1282,17 @@ export function initCardEditorDock(ctx)
     // focus to the entity heading, never into a form field.
     function showProperties()
     {
+        ctx.revealInDock?.();
         setView('properties');
         setPanel('editor');
         pane.scrollIntoView?.({ block: 'start' });
         entityName.focus?.({ preventScroll: true });
+    }
+    // The dock workspace was built or torn down: take the saved dock choice again and re-place.
+    function redock()
+    {
+        const stored = storage?.getItem(CARD_EDITOR_DOCK_KEY) !== 'false';
+        setDocked(usesDockHost() || stored);
     }
     function decorate(tile, def, kind)
     {
@@ -1322,12 +1368,15 @@ export function initCardEditorDock(ctx)
         {
             scoreSummary.hidden = context !== 'cards' || !valid;
         }
-        scope.textContent = SCOPE_TEXT[view]({ noun, name });
+        const scopeKey = viewEntry(view)?.scopeTextKey;
+        scope.textContent = scopeKey
+            ? StudioText(scopeKey, { noun, name })
+            : '';
         if (!valid && view === 'properties')
         {
             scope.textContent = StudioText('editorDock.scope.choose', { noun });
         }
-        pane.setAttribute(DockData.Scope, VIEW_SCOPES[view]);
+        pane.setAttribute(DockData.Scope, viewEntry(view)?.scope ?? '');
         pane.setAttribute(DockData.Empty, String(!valid));
         // The empty state replaces stale content rather than leaving the last card on show.
         empty.textContent = StudioText('editorDock.entity.empty', { noun });
@@ -1395,10 +1444,10 @@ export function initCardEditorDock(ctx)
     {
         attachViews();
         select.value = view;
-        const hasPlayHost = Boolean(ctx.views?.play || doc.getElementById(DockId.PlayHost));
         for (const [key, tabButton] of viewTabButtons.entries())
         {
-            tabButton.hidden = key === 'play' && !hasPlayHost;
+            const entry = viewList.find(candidate => candidate.id === key);
+            tabButton.hidden = Boolean(entry?.selector) && !viewNode(entry);
             tabButton.classList.toggle('is-active', key === view);
             tabButton.setAttribute('aria-selected', String(key === view));
         }
@@ -1435,10 +1484,7 @@ export function initCardEditorDock(ctx)
         dialog.style.removeProperty('margin');
         dialog.style.removeProperty('left');
         dialog.style.removeProperty('top');
-        if (docked)
-        {
-            dockPane();
-        }
+        redockAfterModal();
         doc.body.classList.remove(DockClass.ModalOpen);
         focusReturn();
     });
@@ -1581,6 +1627,7 @@ export function initCardEditorDock(ctx)
             fitCardToFields();
         },
         showProperties,
+        redock,
         setEntityHost,
         refreshBack: showsBack,
         setPanel,
@@ -1590,7 +1637,8 @@ export function initCardEditorDock(ctx)
         setView,
         isDocked: () => docked,
         getView: () => view,
-        hasView: id => VIEWS.includes(id),
+        hasView: id => viewIds().includes(id),
+        syncViews,
         element: pane,
     };
 }

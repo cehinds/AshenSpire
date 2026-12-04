@@ -1,0 +1,12 @@
+{
+  "$note": "The status bar's words. {value} is what the item's provider returns.",
+  "title": "Status bar",
+  "label": "Status",
+  "zoom": "{value} %",
+  "problems": "⚠ {value} problems",
+  "layout": "Layout {value}",
+  "draft": "{value}",
+  "zoomTitle": "Zoom the card gallery",
+  "noProblems": "✓ No issues found",
+  "branch": "⎇ {value}"
+}

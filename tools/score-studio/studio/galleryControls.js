@@ -23,7 +23,6 @@ const ElementTag = Object.freeze({
     label: 'label',
 });
 const GalleryClass = Object.freeze({
-    compactRow: 'compact-gallery-controls',
     deckField: 'filter-list-field',
     quickAction: 's-btn gallery-quick-action',
     split: 'gallery-balance-split',
@@ -162,7 +161,6 @@ function galleryActions(controls, caret)
 function buildGallery(controls)
 {
     const row = document.querySelector(controls.rowSelector);
-    row.classList.add(GalleryClass.compactRow);
     addDeckField(controls);
     const targets = addBalanceSplit(row, controls);
     BindControls(

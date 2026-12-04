@@ -1,0 +1,113 @@
+/* The menus of the dock topbar, ported from the workspace mockup's menu look: a raised panel with
+   28px rows, small uppercase group heads and thin separators. Covers the menu bar's panels and
+   the Run and branch dropdowns; scoped to the dock. */
+body.dock-workspace-on .studio-menubar .studio-menu-panel,
+body.dock-workspace-on .studio-topbar .vs-menu {
+  gap: 0;
+  min-width: 210px;
+  padding: 4px;
+  border: 1px solid var(--chrome-menu-line);
+  border-radius: 8px;
+  background: var(--chrome-menu-bg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  font-family: var(--font);
+}
+body.dock-workspace-on .studio-menubar > .studio-menu > .studio-menu-panel {
+  top: calc(100% + 4px);
+  min-width: 240px;
+}
+body.dock-workspace-on .studio-topbar .vs-menu { top: calc(100% + 4px); }
+
+/* Rows. */
+body.dock-workspace-on .studio-menubar .studio-menu-panel .menu-item,
+body.dock-workspace-on .studio-topbar .vs-menu-item,
+body.dock-workspace-on .studio-topbar .vs-menu-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  height: var(--control-h);
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--fg);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+body.dock-workspace-on .studio-menubar .studio-menu-panel .menu-item:hover,
+body.dock-workspace-on .studio-menubar .studio-menu-panel .menu-item:focus-visible,
+body.dock-workspace-on .studio-topbar .vs-menu-item:hover,
+body.dock-workspace-on .studio-topbar .vs-menu-item:focus-visible,
+body.dock-workspace-on .studio-topbar .vs-menu-check:hover {
+  background: var(--raised);
+  outline: none;
+}
+body.dock-workspace-on .studio-menubar .studio-menu-panel .menu-item:disabled,
+body.dock-workspace-on .studio-topbar .vs-menu-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+body.dock-workspace-on .studio-topbar .vs-menu-item.is-selected {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Group heads and separators. */
+body.dock-workspace-on .studio-menubar .studio-menu-group-label,
+body.dock-workspace-on .studio-topbar .vs-menu-head {
+  padding: 8px 8px 2px;
+  border-top: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+body.dock-workspace-on .studio-menubar .studio-menu-panel hr,
+body.dock-workspace-on .studio-menubar .studio-menu-panel .menu-divider,
+body.dock-workspace-on .studio-topbar .vs-menu-sep {
+  height: 0;
+  margin: 4px 2px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+}
+body.dock-workspace-on .studio-topbar .vs-menu-check input { accent-color: var(--accent); }
+
+/* Context menus in the dock (the dock menu on a tab or head, the card menus): the mockup's menu. */
+body.dock-workspace-on .studio-context-menu {
+  min-width: 210px;
+  max-width: 320px;
+  max-height: 70%;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--chrome-menu-line);
+  border-radius: 8px;
+  background: var(--chrome-menu-bg);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  font-family: var(--font);
+}
+body.dock-workspace-on .studio-context-menu .studio-context-item {
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--fg);
+  font-size: 12.5px;
+}
+body.dock-workspace-on .studio-context-menu .studio-context-item:hover:not([disabled]),
+body.dock-workspace-on .studio-context-menu .studio-context-item.is-open { background: var(--raised); }
+body.dock-workspace-on .studio-context-menu .studio-context-item.is-danger { color: var(--red); }
+body.dock-workspace-on .studio-context-sep { margin: 4px 2px; background: var(--line); }
+body.dock-workspace-on .studio-context-heading {
+  padding: 8px 8px 2px;
+  font-size: 10.5px;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+body.dock-workspace-on .studio-context-shortcut {
+  color: var(--muted);
+  font-family: var(--mono);
+}

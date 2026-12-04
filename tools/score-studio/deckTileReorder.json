@@ -5,6 +5,10 @@
     "before": "is-drop-before",
     "after": "is-drop-after"
   },
+  "axes": {
+    "vertical": "vertical",
+    "horizontal": "horizontal"
+  },
   "keySteps": {
     "ArrowUp": -1,
     "ArrowDown": 1

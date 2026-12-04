@@ -85,6 +85,11 @@ import {
 import { artPath, packTreeOf, HIGH_TREE } from './art-source.mjs';
 import { authoringRoot, compositeSourcePath, isAuthoringFile } from './art-authoring.mjs';
 import { existsSync, readdirSync, statSync, watch as fsWatch } from 'node:fs';
+import {
+  DeployEndpointPaths,
+  HandleDeployRequest,
+  ServeLocalGenerated,
+} from './studio-deploy-routes.mjs';
 
 const ROOT_DIR = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 
@@ -560,6 +565,15 @@ export function serve({
           const changes = JSON.parse(Buffer.concat(chunks).toString('utf8')).changes;
           reply(200, { ok: true, ...await saveFirstStepDefaults(rootResolved, changes) });
         } catch (error) { reply(400, { ok: false, error: error.message }); }
+        return;
+      }
+      if (DeployEndpointPaths.includes(urlPath))
+      {
+        await HandleDeployRequest(req, res, urlPath, { root: rootResolved, editorWrite, runBuild });
+        return;
+      }
+      if (ServeLocalGenerated(req, res, urlPath, { root: rootResolved, editorWrite }))
+      {
         return;
       }
       if (studioApiPaths.includes(urlPath))

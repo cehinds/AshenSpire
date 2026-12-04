@@ -12,6 +12,8 @@
     "customGroup": "Custom decks",
     "classKind": "Class",
     "customKind": "Custom",
+    "loadoutKind": "Loadout",
+    "loadoutGroup": "Loadouts",
     "activeTag": " ★ Active",
     "option": "{name} · {kind}{active}"
   },
@@ -24,6 +26,10 @@
     "importedBundle": "Imported Bundle",
     "notObject": "Imported JSON must be an object or array.",
     "nothingToImport": "JSON contains no cards, items, customClasses, or customDecks."
+  },
+  "loadouts": {
+    "$note": "loadoutStore.js: the name a loadout gets when none is given.",
+    "defaultName": "New loadout"
   },
   "studioSave": {
     "$note": "studioSave.js: the File > Save pill words and titles, the draft-or-saved choice and Save failures.",
@@ -53,6 +59,7 @@
     "unchanged": "No Studio changes since the last Save",
     "downloaded": "Downloaded {name}",
     "loadFailed": "Could not read the Studio save files: {message}",
+    "loadoutsNotLoaded": "Loadouts and decks were not saved: the loadouts file could not be read. Reload, then save again.",
     "heldBack": "{count} card change(s) outside core. and custom. stay in the draft.",
     "withHeldBack": "{text} {heldBack}"
   },

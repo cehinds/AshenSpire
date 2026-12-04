@@ -1,0 +1,14 @@
+{
+  "mergeStrategy": "lastWins",
+  "targetKey": {
+    "separator": ":",
+    "classlessToken": "*"
+  },
+  "startingTarget": {
+    "kind": "deck",
+    "deployMode": "replaceStarting"
+  },
+  "coreCardPrefix": "core.",
+  "byTarget": {},
+  "ignored": []
+}

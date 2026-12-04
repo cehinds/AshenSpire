@@ -1,0 +1,260 @@
+{
+  "$note": "The single-row gallery toolbar read by galleryToolbar.js, galleryToolbarModel.js, gallerySelection.js and listsGallery.js: what each gallery's row holds, the content types, the sorts and the sizes. Words are in studioText/gallery.json under toolbar.",
+  "layout": {
+    "$note": "Written to CSS variables by galleryToolbar.js; galleryToolbar.css reads them.",
+    "controlHeightPx": 28,
+    "dropdownPaddingPx": 6,
+    "typeWidthPx": 124,
+    "classWidthPx": 132,
+    "variables": {
+      "controlHeightPx": "--gal-control-height",
+      "dropdownPaddingPx": "--gal-dropdown-padding",
+      "typeWidthPx": "--gal-type-width",
+      "classWidthPx": "--gal-class-width"
+    },
+    "unit": "px"
+  },
+  "galleries": {
+    "cards": {
+      "$note": "The Cards gallery row. content is what its picker shows first; searchPlaceholderKey is its search words when the content has none of its own.",
+      "rowSelector": "#tab-cards .filter-bar > .filter-row",
+      "paneSelector": "#tab-cards .cards-gallery-pane",
+      "oldTypeSelectId": "gallery-type-cards",
+      "searchId": "card-search",
+      "searchPlaceholderKey": "cardsTab.gallery.searchPlaceholder",
+      "filtersButtonId": "btn-filters",
+      "filterCountId": "filter-count",
+      "newButtonId": "btn-new-card",
+      "gridId": "cards-grid",
+      "content": "all",
+      "kindSelectId": "filter-type",
+      "classSelectId": "filter-class"
+    },
+    "items": {
+      "$note": "The Items gallery row; it has no class select, so the class choice is filtered by the toolbar itself.",
+      "rowSelector": "#tab-items .filter-bar > .filter-row",
+      "paneSelector": "#tab-items .cards-gallery-pane",
+      "oldTypeSelectId": "gallery-type-items",
+      "searchId": "item-filter-search",
+      "searchPlaceholderKey": "itemsTab.gallery.searchPlaceholder",
+      "filtersButtonId": "btn-item-filters",
+      "filterCountId": "item-filter-count",
+      "newButtonId": null,
+      "gridId": "items-grid",
+      "content": "items",
+      "kindSelectId": "item-filter-kind",
+      "classSelectId": null
+    }
+  },
+  "rowOrder": [
+    "selectAll",
+    "count",
+    "spacer",
+    "history",
+    "search",
+    "type",
+    "class",
+    "tools",
+    "display",
+    "filter",
+    "actions",
+    "legacy"
+  ],
+  "history": {
+    "$note": "The undo and redo buttons mirror the top bar's, which keep the real state.",
+    "group": "group gal-history",
+    "button": "ctl icon ghost",
+    "buttons": [
+      {
+        "sourceId": "btn-undo",
+        "glyphKey": "menus.actions.undoIcon",
+        "titleKey": "menus.actions.undo"
+      },
+      {
+        "sourceId": "btn-redo",
+        "glyphKey": "menus.actions.redoIcon",
+        "titleKey": "menus.actions.redo"
+      }
+    ]
+  },
+  "parts": {
+    "spacer": "grow",
+    "count": "tb-count",
+    "tools": "group tb-extra"
+  },
+  "allContentId": "all",
+  "contentTypes": [
+    {
+      "id": "all",
+      "labelKey": "gallery.toolbar.typeAll",
+      "gallery": "cards",
+      "searchPlaceholderKey": "gallery.toolbar.searchAll",
+      "tileKind": null
+    },
+    {
+      "id": "cards",
+      "labelKey": "gallery.toolbar.typeCards",
+      "gallery": "cards",
+      "tileKind": "card"
+    },
+    {
+      "id": "items",
+      "labelKey": "gallery.toolbar.typeItems",
+      "gallery": "items",
+      "tileKind": "item"
+    },
+    {
+      "id": "decks",
+      "labelKey": "gallery.toolbar.typeDecks",
+      "gallery": null,
+      "searchPlaceholderKey": "gallery.toolbar.searchDecks",
+      "tileKind": "deck"
+    },
+    {
+      "id": "loadouts",
+      "labelKey": "gallery.toolbar.typeLoadouts",
+      "gallery": null,
+      "searchPlaceholderKey": "gallery.toolbar.searchLoadouts",
+      "tileKind": "loadout"
+    }
+  ],
+  "sorts": [
+    {
+      "id": "custom",
+      "labelKey": "gallery.toolbar.sortCustom"
+    },
+    {
+      "id": "name",
+      "labelKey": "gallery.toolbar.sortName"
+    },
+    {
+      "id": "class",
+      "labelKey": "gallery.toolbar.sortClass"
+    }
+  ],
+  "defaultSort": "custom",
+  "sortIds": {
+    "name": "name",
+    "class": "class"
+  },
+  "classes": {
+    "$note": "allId is the unfiltered choice; classlessId is the class a card or item without one counts as; order lists the class ids the picker shows first, in that order (others follow in registry order).",
+    "allId": "all",
+    "classlessId": "colorless",
+    "order": [
+      "starseer",
+      "reaver",
+      "rogue",
+      "herald"
+    ]
+  },
+  "itemKinds": [
+    "weapon",
+    "armour",
+    "relic"
+  ],
+  "ids": {
+    "type": "gal-type-host",
+    "class": "gal-class-host",
+    "filterWrap": "gal-filter-wrap",
+    "filterButton": "gal-filter-btn",
+    "filterCount": "gal-filter-count",
+    "filterMenu": "gal-filter-menu",
+    "selectAll": "gal-select-all",
+    "batchBar": "gal-batch-bar",
+    "batchCount": "gal-batch-count",
+    "batchClear": "gal-batch-clear",
+    "listsGrid": "lists-grid"
+  },
+  "css": {
+    "row": "toolbar gal-toolbar-row",
+    "search": "ctl search",
+    "typeHost": "gal-picker gal-type-picker",
+    "classHost": "gal-picker gal-class-picker",
+    "filterWrap": "gal-filter-wrap",
+    "filterButton": "ctl gal-filter-btn",
+    "filterCount": "count gal-filter-count",
+    "caret": "caret",
+    "hasFilters": "has-filters",
+    "menu": "gal-filter-menu",
+    "menuHead": "gal-filter-head",
+    "menuItem": "gal-filter-item",
+    "menuCheck": "gal-filter-check",
+    "menuSep": "gal-filter-sep",
+    "selected": "is-selected",
+    "selectAllWrap": "ctl ghost gal-select-all-wrap",
+    "actions": "gal-actions",
+    "batchBar": "gal-batch-bar",
+    "batchButton": "s-btn s-btn-sm",
+    "listsGrid": "gal-tiles lists-grid",
+    "listsView": "is-lists-view",
+    "hidden": "hidden",
+    "muted": "studio-muted"
+  },
+  "dropdown": {
+    "$note": "Overrides for the searchable dropdown kit: single choice, closes on pick.",
+    "behavior": {
+      "multiSelect": false,
+      "showSelectAll": false,
+      "showChips": false,
+      "closeOnSelect": true
+    },
+    "tooltip": {
+      "enabled": false
+    }
+  },
+  "filterCaret": "▾",
+  "dom": {
+    "div": "div",
+    "span": "span",
+    "label": "label",
+    "button": "button",
+    "input": "input",
+    "checkbox": "checkbox",
+    "buttonType": "button",
+    "classSeparator": " ",
+    "partAttribute": "part",
+    "disabledAttribute": "disabled",
+    "titleAttribute": "title",
+    "ariaExpanded": "aria-expanded",
+    "ariaHasPopup": "aria-haspopup",
+    "ariaLabel": "aria-label",
+    "menuPopup": "menu",
+    "pointerDown": "pointerdown"
+  },
+  "textKeys": {
+    "classAll": "gallery.toolbar.classAll",
+    "classClassless": "gallery.toolbar.classClassless",
+    "typePlaceholder": "gallery.toolbar.typePlaceholder",
+    "selectAll": "gallery.toolbar.selectAll",
+    "countItems": "gallery.toolbar.countItems",
+    "countSorted": "gallery.toolbar.countSorted",
+    "filterWord": "gallery.toolbar.filterWord",
+    "batchHint": "gallery.toolbar.batchHint",
+    "batchClear": "gallery.toolbar.batchClear",
+    "batchCount": "gallery.toolbar.batchCount",
+    "typeLabel": "gallery.toolbar.typeLabel",
+    "classLabel": "gallery.toolbar.classLabel",
+    "filterTitle": "gallery.toolbar.filterTitle",
+    "sortHead": "gallery.toolbar.sortHead",
+    "kindHead": "gallery.toolbar.kindHead",
+    "moreFilters": "gallery.toolbar.moreFilters",
+    "clearFilters": "gallery.toolbar.clearFilters"
+  },
+  "selectors": {
+    "balanceSplit": ".gallery-balance-split",
+    "pool": ".pool-label",
+    "tab": "[data-tab=\"{tab}\"]",
+    "tile": "[data-tile-kind=\"{kind}\"]"
+  },
+  "idTemplates": {
+    "selectAll": "gal-select-all-{gallery}",
+    "batchBar": "gal-batch-bar-{gallery}"
+  },
+  "tileKinds": {
+    "card": "card",
+    "item": "item",
+    "deck": "deck",
+    "loadout": "loadout"
+  }
+}

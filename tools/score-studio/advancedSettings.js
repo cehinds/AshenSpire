@@ -20,6 +20,20 @@ import {
     FailureMessage,
 } from './desktopDialogs.js';
 import { StudioText } from './studioText.js';
+import featureTable from './studio/features/features.json' with { type: 'json' };
+import { DefaultStorage, ReadDockPreference, WriteDockPreference } from './studio/dock/dockWorkspaceFlag.js';
+import dockConfig from './studio/dock/dockWorkspace.json' with { type: 'json' };
+import { IsDockOn } from './studio/dock/dockWorkspace.js';
+import {
+    DescribeFeature,
+} from './studio/features/features.js';
+import {
+    DisabledFeatureIds,
+    EnabledFeatureIds,
+    KnownFeatures,
+    ResolvedFeatures,
+    SetFeatureEnabled,
+} from './studio/features/featureRegistry.js';
 
 const CssClass = Object.freeze(
     {
@@ -29,8 +43,12 @@ const CssClass = Object.freeze(
         value: 'desktop-row-value',
         path: 'desktop-path',
         input: 'desktop-input',
+        heading: 'desktop-row-heading',
     },
 );
+const FEATURE_SETTINGS = featureTable.settings;
+const HOSTS = featureTable.hostNames;
+const FOCUS_ATTRIBUTE = 'autofocus';
 const DIALOG_FORM_METHOD = 'dialog';
 const FIELD_ID_PREFIX = 'advanced-';
 const EVENT_INPUT = 'input';
@@ -95,11 +113,121 @@ function textRow(row)
     return createRow(row, [input, button]);
 }
 
+// A feature's name in the list: its own settings title, else its pane or view title.
+function featureTitle(feature)
+{
+    return StudioText(feature.settingsTitleKey ?? feature.titleKey ?? feature.viewTitleKey);
+}
+
+function heading(textKey)
+{
+    return CreateElement(FEATURE_SETTINGS.blockTag, CssClass.heading, StudioText(textKey));
+}
+
+// What fixes a box, if anything: Studio needs it, a feature it requires is off, or it is a pane
+// and the dock is not on.
+function fixedReason(feature, described, state)
+{
+    if (described.isCore)
+    {
+        return StudioText(FEATURE_SETTINGS.coreKey);
+    }
+    if (described.blockedBy.length)
+    {
+        const names = described.blockedBy.map(id =>
+        {
+            const needed = state.known.find(known => known.id === id);
+            return featureTitle(needed ?? { titleKey: id });
+        });
+        const list = names.join(FEATURE_SETTINGS.nameSeparator);
+        return StudioText(FEATURE_SETTINGS.needsKey, { names: list });
+    }
+    const isPaneOnly = feature.hosts?.includes(HOSTS.pane) && !feature.hosts.includes(HOSTS.view);
+    return (isPaneOnly || feature.requiresDock) && !state.dockOn
+        ? StudioText(FEATURE_SETTINGS.needsDockKey)
+        : '';
+}
+
+function featureRow(row, feature, state)
+{
+    const described = DescribeFeature(feature, state);
+    const reason = fixedReason(feature, described, state);
+    const box = document.createElement(FEATURE_SETTINGS.controlTag);
+    box.type = FEATURE_SETTINGS.checkboxType;
+    box.id = `${FIELD_ID_PREFIX}${FEATURE_SETTINGS.idInfix}${feature.id}`;
+    box.checked = described.isOn;
+    box.disabled = reason !== '';
+    box.addEventListener(EVENT_CHANGE, () => SetFeatureEnabled(feature.id, box.checked));
+    const line = createRow({
+        ...row,
+        labelKey: feature.settingsTitleKey ?? feature.titleKey ?? feature.viewTitleKey,
+    }, [box]);
+    line.title = reason || line.title;
+    return line;
+}
+
+// The Dock workspace box: saves the choice and reloads, since the layout is built at boot.
+function dockWorkspaceRow({ storage, reload })
+{
+    const spec = FEATURE_SETTINGS.dockRow;
+    const box = document.createElement(FEATURE_SETTINGS.controlTag);
+    box.type = FEATURE_SETTINGS.checkboxType;
+    box.id = `${FIELD_ID_PREFIX}${spec.id}`;
+    box.checked = ReadDockPreference(storage) ?? dockConfig.enabled;
+    box.addEventListener(EVENT_CHANGE, () =>
+    {
+        if (WriteDockPreference(storage, box.checked))
+        {
+            reload();
+        }
+    });
+    const line = createRow({ labelKey: spec.labelKey, hintKey: spec.hintKey }, [box]);
+    line.title = StudioText(spec.hintKey);
+    return line;
+}
+
+// One box for each feature, in a group of panes and a group of Properties views. Switching one
+// takes effect at once.
+function featureRows(row, dockDeps)
+{
+    const state = {
+        known: KnownFeatures(),
+        resolved: ResolvedFeatures(),
+        disabled: DisabledFeatureIds(),
+        enabled: EnabledFeatureIds(),
+        dockOn: IsDockOn(),
+    };
+    const listed = state.known.filter(feature => !feature.hideInSettings);
+    const claimed = new Set();
+    const groupRows = featureTable.settingsGroups.flatMap(group =>
+    {
+        const members = listed.filter(feature =>
+            !claimed.has(feature.id) && feature.hosts?.includes(group.host));
+        members.forEach(feature => claimed.add(feature.id));
+        return members.length
+            ? [
+                heading(group.headingKey),
+                ...members.map(feature => featureRow(row, feature, state)),
+            ]
+            : [];
+    });
+    return [
+        heading(FEATURE_SETTINGS.headingKey),
+        dockWorkspaceRow(dockDeps),
+        ...groupRows,
+    ];
+}
+
 /**
  * Builds the modal over a bridge adapter (null in the browser); returns open().
  * `toast` shows one short line; tests pass a fake adapter and toast.
  */
-export function CreateAdvancedSettings({ adapter, toast })
+export function CreateAdvancedSettings({
+    adapter,
+    toast,
+    storage = DefaultStorage(),
+    reload = () => location.reload(),
+})
 {
     let info = null;
     const dialog = CreateElement('dialog', `${DialogClass.modal} ${CssClass.panel}`);
@@ -219,11 +347,16 @@ export function CreateAdvancedSettings({ adapter, toast })
         [RowType.readout]: readoutRow,
         [RowType.action]: actionRow,
     };
+    const ROW_LIST_BUILDERS = {
+        [RowType.features]: row => featureRows(row, { storage, reload }),
+    };
 
     function render()
     {
         const hasDesktopInfo = Boolean(adapter && info);
-        const rows = VisibleRows(hasDesktopInfo).map((row) => ROW_BUILDERS[row.type](row));
+        const rows = VisibleRows(hasDesktopInfo).flatMap((row) => ROW_LIST_BUILDERS[row.type]
+            ? ROW_LIST_BUILDERS[row.type](row)
+            : [ROW_BUILDERS[row.type](row)]);
         body.replaceChildren(...rows);
     }
 
@@ -235,7 +368,10 @@ export function CreateAdvancedSettings({ adapter, toast })
         heading.textContent = StudioText('advancedSettings.heading');
         const actions = CreateElement('div', DialogClass.actions);
         const closeLabel = StudioText('advancedSettings.close');
-        actions.append(CreateElement('button', DialogClass.button, closeLabel));
+        const closeButton = CreateElement('button', DialogClass.button, closeLabel);
+        // Close takes the first focus, so no field's hover tip opens with the dialog.
+        closeButton.setAttribute(FOCUS_ATTRIBUTE, '');
+        actions.append(closeButton);
         form.append(heading, body, actions);
         dialog.append(form);
         dialog.addEventListener('close', () => body.replaceChildren());

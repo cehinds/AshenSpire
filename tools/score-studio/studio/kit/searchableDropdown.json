@@ -1,0 +1,76 @@
+{
+  "$note": "Default configuration for the reusable searchable dropdown (studio/kit/searchableDropdown.js). Callers override behavior or tooltip values from their own JSON.",
+  "behavior": {
+    "multiSelect": false,
+    "showSelectAll": false,
+    "showChips": false,
+    "maxVisibleChips": 5,
+    "allowDisabledHover": true,
+    "closeOnSelect": true
+  },
+  "tooltip": {
+    "$note": "Overrides passed to studio/kit/hoverTooltip.js (see hoverTooltip.json for all defaults).",
+    "enabled": true,
+    "delayMs": 300
+  },
+  "tags": {
+    "block": "div",
+    "span": "span",
+    "label": "label",
+    "input": "input",
+    "button": "button"
+  },
+  "input": {
+    "searchType": "search",
+    "checkboxType": "checkbox",
+    "buttonType": "button",
+    "autocompleteOff": "off"
+  },
+  "aria": {
+    "role": "role",
+    "expanded": "aria-expanded",
+    "disabled": "aria-disabled",
+    "label": "aria-label",
+    "listboxRole": "listbox",
+    "optionRole": "option",
+    "flagOn": "true",
+    "flagOff": "false",
+    "scrollNearest": "nearest"
+  },
+  "dom": {
+    "$note": "Pointer event names and the chip-overflow tooltip separator the code uses; not meant to be overridden.",
+    "events": {
+      "enter": "pointerenter",
+      "leave": "pointerleave"
+    },
+    "chipOverflowSeparator": "\n"
+  },
+  "glyphs": {
+    "caret": "▾",
+    "remove": "×"
+  },
+  "classes": {
+    "picker": "pane-deck-picker",
+    "combo": "pane-deck-combo",
+    "search": "pane-deck-search",
+    "caret": "pane-deck-caret",
+    "list": "pane-deck-list",
+    "selectAll": "pane-deck-select-all",
+    "option": "pane-deck-option",
+    "optionName": "pane-deck-option-name",
+    "optionMeta": "pane-deck-option-meta",
+    "badge": "pane-deck-badge",
+    "check": "pane-deck-check",
+    "chips": "pane-deck-chips",
+    "chip": "pane-deck-chip",
+    "chipRemove": "pane-deck-chip-remove",
+    "overflow": "pane-deck-overflow studio-muted",
+    "detail": "pane-deck-detail",
+    "detailTitle": "pane-deck-detail-title",
+    "detailMeta": "pane-deck-detail-meta",
+    "empty": "pane-deck-empty studio-muted",
+    "selected": "is-selected",
+    "active": "is-active",
+    "hasSelection": "has-selection"
+  }
+}

@@ -230,5 +230,5 @@ test('Revert turns on once the card is unsaved and has a saved version', () =>
   const revert = PaneMenuItems(saveMenu, 'save', facts).find(item => item.id === 'revert');
   assert.equal(revert.enabled, true);
   const toDeck = PaneMenuItems(saveMenu, 'save', facts).filter(item => item.action === 'saveToDeck');
-  assert.deepEqual(toDeck.map(item => item.enabled), [false, false, true]);
+  assert.deepEqual(toDeck.map(item => item.enabled), [true]);
 });

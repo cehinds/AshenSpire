@@ -471,3 +471,23 @@ test('text inputs and textareas keep the native browser context menu', () => wit
   label.setAttribute('for', 'edit-name');
   assert.equal(MatchTarget(realRegistry, label).target.id, 'name');
 }));
+
+test('a scroll right after the menu opens (the gallery settling) leaves it open; a later one closes it', (context) =>
+  withKitDom(dom =>
+  {
+    context.mock.timers.enable({ apis: ['Date'] });
+    const harness = menuHarness(dom, () => ({
+      items: [{ label: 'One', action: 'one' }],
+      context: {},
+    }));
+    const press = new dom.Event('contextmenu', { cancelable: true });
+    press.clientX = 10;
+    press.clientY = 10;
+    harness.root.dispatchEvent(press);
+    assert.equal(harness.menu.IsOpen, true);
+    harness.docListeners.get('scroll')();
+    assert.equal(harness.menu.IsOpen, true, 'a scroll in the same instant does not close it');
+    context.mock.timers.tick(1000);
+    harness.docListeners.get('scroll')();
+    assert.equal(harness.menu.IsOpen, false, 'a later scroll does');
+  }));

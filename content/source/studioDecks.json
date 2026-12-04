@@ -17645,9 +17645,6 @@
         "core.wideSweep",
         "core.witherDraught"
       ],
-      "itemKeys": [
-        "armour:reaver.vigil"
-      ],
       "notes": ""
     },
     {
@@ -17667,9 +17664,6 @@
         "core.pyreLash",
         "core.searingRay"
       ],
-      "itemKeys": [
-        "armour:reaver.vigil"
-      ],
       "notes": ""
     },
     {
@@ -17678,7 +17672,6 @@
       "assignedClassId": null,
       "isActiveDeckList": false,
       "cardIds": [],
-      "itemKeys": [],
       "notes": ""
     },
     {
@@ -17699,7 +17692,6 @@
         "core.pyreLash",
         "core.searingRay"
       ],
-      "itemKeys": [],
       "notes": ""
     }
   ]

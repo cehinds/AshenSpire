@@ -13,6 +13,8 @@ import {
     IsInspectorSheetOpen,
 } from './inspectorSheet.js';
 import { DomEvent } from './kit/dom.js';
+import { HandleDockLayoutShortcut } from './dock/dockShortcuts.js';
+import { ApplyDockLayoutNumber } from './dock/dockWorkspace.js';
 
 const escapeShortcut = shortcutTable.escape;
 const textEntryInputTypes = new Set(shortcutTable.textEntryInputTypes);
@@ -65,6 +67,14 @@ function onKeydown(event)
         return;
     }
     if (!event.ctrlKey && !event.metaKey)
+    {
+        return;
+    }
+    const layoutShortcut = {
+        isTextEntry: IsTextEntry,
+        apply: ApplyDockLayoutNumber,
+    };
+    if (HandleDockLayoutShortcut(event, layoutShortcut))
     {
         return;
     }

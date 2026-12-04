@@ -1,0 +1,216 @@
+/* The top chrome of the dock workspace, ported from the workspace mockup's topbar: menus at the
+   left, Run in the middle, Publish, the branch and the status pills at the right. Scoped to the
+   dock so the classic layout keeps its own topbar. */
+:root {
+  --chrome-line-hover: #3a4152;
+  --chrome-run-text: #8be0b6;
+  --chrome-run-line: rgba(63, 178, 127, 0.55);
+  --chrome-pill-line: rgba(63, 178, 127, 0.4);
+  --chrome-menu-bg: #20242f;
+  --chrome-menu-line: #353b4b;
+  --chrome-menu-height: 26px;
+}
+
+body.dock-workspace-on .studio-topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas:
+    "menus run right"
+    "quick quick quick";
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 6px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font);
+}
+body.dock-workspace-on .studio-quickbar {
+  grid-area: quick;
+  margin-left: 0;
+}
+body.dock-workspace-on .studio-deploybar {
+  grid-area: run;
+  grid-column: auto;
+  flex-wrap: nowrap;
+  justify-self: center;
+}
+body.dock-workspace-on .studio-topbar-right {
+  grid-area: right;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+body.dock-workspace-on .studio-topbar-right > * { flex: 0 0 auto; }
+body.dock-workspace-on .studio-project-name {
+  order: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 160px;
+  overflow: hidden;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.dock-workspace-on .studio-publish-btn { order: 1; }
+body.dock-workspace-on .studio-topbar-right > .vs-split { order: 2; }
+body.dock-workspace-on .studio-topbar-right > .ws-status-pill { order: 3; }
+body.dock-workspace-on .studio-topbar-right > .studio-brand { order: 4; }
+body.dock-workspace-on .studio-title { display: none; }
+body.dock-workspace-on .studio-brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* The menu names, and every flat control in the row: no box until hover or while open. */
+body.dock-workspace-on .studio-menubar {
+  gap: 2px;
+  justify-self: start;
+  min-width: 0;
+  overflow: visible;
+}
+body.dock-workspace-on .studio-menubar .studio-menu-heading,
+body.dock-workspace-on .studio-publish-btn,
+body.dock-workspace-on .studio-topbar .vs-split-main,
+body.dock-workspace-on .studio-topbar .vs-split-caret {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-h);
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+body.dock-workspace-on .studio-menubar .studio-menu-heading {
+  min-height: 0;
+  height: var(--chrome-menu-height);
+}
+body.dock-workspace-on .studio-menubar .studio-menu-heading:hover,
+body.dock-workspace-on .studio-menubar .studio-menu-heading[aria-expanded="true"],
+body.dock-workspace-on .studio-publish-btn:hover,
+body.dock-workspace-on .studio-topbar .vs-split-main:hover,
+body.dock-workspace-on .studio-topbar .vs-split-caret:hover {
+  background: var(--raised);
+  border-color: var(--chrome-line-hover);
+  color: var(--fg);
+}
+body.dock-workspace-on .studio-menubar .studio-menu-heading:focus-visible,
+body.dock-workspace-on .studio-publish-btn:focus-visible,
+body.dock-workspace-on .studio-topbar .vs-split-main:focus-visible,
+body.dock-workspace-on .studio-topbar .vs-split-caret:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+body.dock-workspace-on .studio-topbar .vs-split-main:disabled,
+body.dock-workspace-on .studio-topbar .vs-split-caret:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The branch: its name and caret read as one button. */
+body.dock-workspace-on .studio-topbar-right > .vs-split { gap: 0; }
+body.dock-workspace-on .studio-topbar-right .vs-split-main {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 96px;
+  max-width: 200px;
+  line-height: 24px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 4px;
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+body.dock-workspace-on .studio-topbar-right .vs-split-caret {
+  width: 20px;
+  padding: 0;
+  justify-content: center;
+  border-left: 1px solid transparent;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* Run: the green split in the middle. */
+body.dock-workspace-on .studio-deploybar .vs-split-main.is-run,
+body.dock-workspace-on .studio-deploybar .vs-split-caret.is-run {
+  border-color: transparent;
+  background: transparent;
+  color: var(--chrome-run-text);
+  font-weight: 600;
+}
+body.dock-workspace-on .studio-deploybar .vs-split-main.is-run:hover,
+body.dock-workspace-on .studio-deploybar .vs-split-caret.is-run:hover {
+  border-color: var(--chrome-run-line);
+  background: var(--green-soft);
+}
+body.dock-workspace-on .studio-deploybar .vs-split-main.is-run {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+body.dock-workspace-on .studio-deploybar .vs-split-caret.is-run {
+  width: 24px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+/* The pills: the live deploy status and the draft state. */
+body.dock-workspace-on .ws-status-pill,
+body.dock-workspace-on .studio-brand .studio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+body.dock-workspace-on .ws-status-pill.is-live {
+  border-color: var(--chrome-pill-line);
+  background: var(--green-soft);
+  color: var(--chrome-run-text);
+}
+body.dock-workspace-on .ws-status-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--muted);
+}
+body.dock-workspace-on .ws-status-pill.is-live .ws-status-dot { background: var(--green); }
+body.dock-workspace-on .studio-brand .studio-pill.is-dirty {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+body.dock-workspace-on .studio-brand .studio-pill.is-loading {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* The classic layout flows the right group's parts as before and has File > Publish only. */
+.studio-topbar-right { display: contents; }
+.studio-publish-btn { display: none; }
+body.dock-workspace-on .studio-publish-btn { display: inline-flex; }

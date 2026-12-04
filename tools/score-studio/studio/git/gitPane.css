@@ -1,0 +1,26 @@
+/* The Git pane: a one-line toolbar of small buttons and the count, dense branch rows below. */
+.git-pane { height: 100%; overflow: auto; background: var(--st-surface); }
+.git-list { display: flex; flex-direction: column; }
+.git-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--studio-gap-2);
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--st-border);
+}
+.git-count { margin-left: auto; font-size: 11px; color: var(--st-text); opacity: 0.7; }
+.git-row {
+  text-align: left;
+  padding: 2px 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--st-text);
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.git-row:hover { background: var(--st-bg); }
+.git-row.is-current { border-left-color: var(--st-accent, #5b9cf5); background: var(--st-bg); }
+.git-row:disabled { cursor: default; opacity: 0.6; }
+.git-note { padding: 6px 10px; font-size: 12px; color: var(--st-text); opacity: 0.7; }

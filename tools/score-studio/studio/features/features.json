@@ -1,0 +1,370 @@
+{
+  "$note": "Every Studio feature, one entry each. hosts says where it may appear: pane (a dock pane) and/or view (a Properties view). content names its existing element for each host by selector. viewOrder sorts the Properties views. A feature is off when enabled is false, when the person switched it off in Settings, when its module is disabled in studioModules.json, or when a feature it requires is off. A view may also name a toolbar selector, hostsEntity (it holds the card header), a contextLabelKey, a scope and a content factory (a function Studio registers by name for an element it builds itself). settingsGroups orders the groups of the Features list in Settings; a feature joins the first group whose host it has.",
+  "storage": "ashenspire:scoreStudioFeatures:v1",
+  "chromeAttribute": "data-feature",
+  "hostNames": {
+    "pane": "pane",
+    "view": "view",
+    "chrome": "chrome"
+  },
+  "settingsGroups": [
+    {
+      "host": "pane",
+      "headingKey": "advancedSettings.features.panes"
+    },
+    {
+      "host": "view",
+      "headingKey": "advancedSettings.features.views"
+    },
+    {
+      "host": "chrome",
+      "headingKey": "advancedSettings.features.window"
+    }
+  ],
+  "settings": {
+    "headingKey": "advancedSettings.features.heading",
+    "coreKey": "advancedSettings.features.core",
+    "needsKey": "advancedSettings.features.needs",
+    "needsDockKey": "advancedSettings.features.needsDock",
+    "nameSeparator": ", ",
+    "blockTag": "div",
+    "controlTag": "input",
+    "checkboxType": "checkbox",
+    "idInfix": "feature-",
+    "dockRow": {
+      "id": "dock-workspace",
+      "labelKey": "advancedSettings.features.dockWorkspace",
+      "hintKey": "advancedSettings.features.dockWorkspaceHint"
+    }
+  },
+  "viewOutcomes": {
+    "revealed": "revealed",
+    "off": "off",
+    "unknown": "unknown"
+  },
+  "viewMessages": {
+    "off": "editorDock.viewOff",
+    "unknown": "editorDock.viewUnknown"
+  },
+  "features": [
+    {
+      "id": "cards",
+      "titleKey": "dock.panes.cards",
+      "enabled": true,
+      "content": {
+        "pane": "#tab-cards"
+      },
+      "hosts": [
+        "pane"
+      ],
+      "defaultHost": "pane",
+      "family": "document",
+      "tab": "cards",
+      "core": true
+    },
+    {
+      "id": "items",
+      "titleKey": "dock.panes.items",
+      "enabled": true,
+      "content": {
+        "pane": "#tab-items"
+      },
+      "hosts": [
+        "pane"
+      ],
+      "defaultHost": "pane",
+      "family": "document",
+      "tab": "items",
+      "core": true
+    },
+    {
+      "id": "effects",
+      "titleKey": "dock.panes.effects",
+      "enabled": true,
+      "content": {
+        "pane": "#tab-effects"
+      },
+      "hosts": [
+        "pane"
+      ],
+      "defaultHost": "pane",
+      "family": "document",
+      "tab": "effects"
+    },
+    {
+      "id": "sandbox",
+      "titleKey": "dock.panes.sandbox",
+      "enabled": true,
+      "content": {
+        "pane": "#tab-sandbox"
+      },
+      "hosts": [
+        "pane"
+      ],
+      "defaultHost": "pane",
+      "family": "document",
+      "tab": "sandbox"
+    },
+    {
+      "id": "play",
+      "titleKey": "dock.panes.play",
+      "viewTitleKey": "editorDock.views.play",
+      "enabled": true,
+      "content": {
+        "pane": "#tab-play",
+        "view": "#play-game-host"
+      },
+      "hosts": [
+        "pane",
+        "view"
+      ],
+      "defaultHost": "pane",
+      "family": "document",
+      "tab": "play",
+      "viewOrder": 7,
+      "scope": "play",
+      "contextLabelKey": "editorDock.contextFields.play",
+      "scopeTextKey": "editorDock.scope.play"
+    },
+    {
+      "id": "properties",
+      "titleKey": "dock.panes.properties",
+      "enabled": true,
+      "content": {
+        "pane": "#studio-customization-pane"
+      },
+      "hosts": [
+        "pane"
+      ],
+      "defaultHost": "pane",
+      "family": "inspector",
+      "role": "customization",
+      "home": "right",
+      "core": true,
+      "settingsTitleKey": "advancedSettings.features.propertiesPane"
+    },
+    {
+      "id": "deploy",
+      "titleKey": "dock.panes.deploy",
+      "enabled": true,
+      "content": {
+        "pane": "#studio-deploy-lists-pane"
+      },
+      "hosts": [
+        "pane"
+      ],
+      "defaultHost": "pane",
+      "family": "tool",
+      "role": "deployLists",
+      "home": "left"
+    },
+    {
+      "id": "history",
+      "titleKey": "dock.panes.history",
+      "enabled": false,
+      "content": {},
+      "hosts": [
+        "pane"
+      ],
+      "defaultHost": "pane",
+      "family": "tool",
+      "home": "bottom",
+      "module": "historyPane"
+    },
+    {
+      "id": "git",
+      "titleKey": "dock.panes.git",
+      "enabled": false,
+      "content": {},
+      "hosts": [
+        "pane"
+      ],
+      "defaultHost": "pane",
+      "family": "tool",
+      "home": "bottom",
+      "module": "gitPane"
+    },
+    {
+      "id": "propertiesView",
+      "viewId": "properties",
+      "viewTitleKey": "editorDock.views.properties",
+      "enabled": true,
+      "builtin": true,
+      "hosts": [
+        "view"
+      ],
+      "defaultHost": "view",
+      "viewOrder": 1,
+      "core": true,
+      "hideInSettings": true,
+      "scope": "card",
+      "scopeTextKey": "editorDock.scope.properties"
+    },
+    {
+      "id": "design",
+      "viewTitleKey": "editorDock.views.design",
+      "enabled": true,
+      "content": {
+        "view": "#tab-art"
+      },
+      "hosts": [
+        "view"
+      ],
+      "defaultHost": "view",
+      "viewOrder": 2,
+      "scope": "shared",
+      "contextLabelKey": "editorDock.contextFields.design",
+      "scopeTextKey": "editorDock.scope.design"
+    },
+    {
+      "id": "weights",
+      "viewTitleKey": "editorDock.views.weights",
+      "enabled": true,
+      "content": {
+        "view": "#tab-weights"
+      },
+      "hosts": [
+        "view"
+      ],
+      "defaultHost": "view",
+      "viewOrder": 3,
+      "scope": "global",
+      "toolbar": ".weights-toolbar",
+      "contextLabelKey": "editorDock.contextFields.weights",
+      "scopeTextKey": "editorDock.scope.weights"
+    },
+    {
+      "id": "decks",
+      "viewTitleKey": "editorDock.views.decks",
+      "enabled": true,
+      "hosts": [
+        "view"
+      ],
+      "defaultHost": "view",
+      "viewOrder": 4,
+      "scope": "deck",
+      "hostsEntity": true,
+      "contextLabelKey": "editorDock.contextFields.decks",
+      "content": {
+        "factory": "deckList"
+      },
+      "scopeTextKey": "editorDock.scope.decks"
+    },
+    {
+      "id": "icons",
+      "viewTitleKey": "editorDock.views.icons",
+      "enabled": true,
+      "hosts": [
+        "view"
+      ],
+      "defaultHost": "view",
+      "viewOrder": 5,
+      "scope": "global",
+      "content": {
+        "factory": "cardIcons"
+      },
+      "scopeTextKey": "editorDock.scope.icons"
+    },
+    {
+      "id": "rules",
+      "viewTitleKey": "editorDock.views.rules",
+      "enabled": true,
+      "content": {
+        "view": "#tab-content"
+      },
+      "hosts": [
+        "view"
+      ],
+      "defaultHost": "view",
+      "viewOrder": 6,
+      "scope": "game",
+      "scopeTextKey": "editorDock.scope.rules"
+    },
+    {
+      "id": "statusBar",
+      "titleKey": "statusBar.title",
+      "enabled": true,
+      "hosts": [
+        "chrome"
+      ],
+      "defaultHost": "chrome",
+      "content": {
+        "items": [
+          {
+            "id": "zoom",
+            "kind": "select",
+            "className": "status-zoom",
+            "module": "zoomStatus",
+            "labelKey": "statusBar.zoom",
+            "titleKey": "statusBar.zoomTitle",
+            "events": [
+              "zoom"
+            ],
+            "options": {
+              "outputId": "card-zoom-value",
+              "sliderId": "card-scale-slider",
+              "steps": [
+                50,
+                75,
+                100,
+                125,
+                150,
+                200
+              ]
+            }
+          },
+          {
+            "id": "problems",
+            "module": "problemsStatus",
+            "labelKey": "statusBar.problems",
+            "labelKeysByValue": {
+              "0": "statusBar.noProblems"
+            },
+            "tone": "warn",
+            "toneByValue": {
+              "0": "ok"
+            },
+            "events": [
+              "content",
+              "history"
+            ]
+          },
+          {
+            "id": "layout",
+            "module": "layoutStatus",
+            "labelKey": "statusBar.layout",
+            "events": [
+              "layout"
+            ]
+          },
+          {
+            "id": "draft",
+            "module": "draftStatus",
+            "labelKey": "statusBar.draft",
+            "events": [
+              "draft",
+              "history"
+            ],
+            "options": {
+              "pillId": "draft-status"
+            }
+          },
+          {
+            "id": "spacer",
+            "kind": "spacer"
+          },
+          {
+            "id": "branch",
+            "module": "branchStatus",
+            "labelKey": "statusBar.branch",
+            "events": [
+              "branch"
+            ]
+          }
+        ]
+      },
+      "requiresDock": true,
+      "module": "statusBar"
+    }
+  ]
+}

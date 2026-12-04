@@ -488,6 +488,12 @@ export class ProjectUi
         return this.#session.ExportToGame();
     }
 
+    /** True when the title-bar label shows the unsaved mark. */
+    HasUnsaved()
+    {
+        return this.#session.HasUnsaved();
+    }
+
     /** Repaints the title-bar label soon; a burst of edits repaints once. */
     refresh()
     {

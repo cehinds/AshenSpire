@@ -204,7 +204,18 @@ function repairPoiseBonus(entity) {
   if (bonus > poise.max && Number.isSafeInteger(poise.max)) poise.max += bonus;
 }
 
-export function restoreCombatSnapshot({ registries, rng, snapshot, fallbackAttackSlotCount, fallbackRemovedAttackSlotIds, fallbackDerivedStatRuleSnapshot, fallbackAttributeMode, fallbackPoolDeck, expectedGameProfile = null }) {
+export function restoreCombatSnapshot({
+  registries,
+  rng,
+  snapshot,
+  fallbackAttackSlotCount,
+  fallbackRemovedAttackSlotIds,
+  fallbackDerivedStatRuleSnapshot,
+  fallbackAttributeMode,
+  fallbackPoolDeck,
+  fallbackStartingDeckDeployed,
+  expectedGameProfile = null,
+}) {
   // A fight saved before the range rename reads melee/reach/ranged (combatRanges.js);
   // the caller's object is left as saved.
   const saved = structuredClone(snapshot);
@@ -248,6 +259,8 @@ export function restoreCombatSnapshot({ registries, rng, snapshot, fallbackAttac
     // The run's own rule backs the snapshot's flag (model/cardRemoval.js), and
     // when the caller knows the run the two must agree, never be OR-ed.
     ...(restoredPoolDeck(saved.poolDeck, fallbackPoolDeck) ? { poolDeck: true } : {}),
+    // The run owns this flag; a snapshot never stores it, so an older save reads as stock.
+    ...(fallbackStartingDeckDeployed === true ? { startingDeckDeployed: true } : {}),
     equipmentAttackSlotCount: Number.isFinite(saved.equipmentAttackSlotCount)
       ? saved.equipmentAttackSlotCount
       : (Number.isFinite(fallbackAttackSlotCount) ? fallbackAttackSlotCount : undefined),

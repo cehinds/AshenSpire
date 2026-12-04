@@ -1,0 +1,21 @@
+/* The line under a Properties section, and a section with a fixed height that scrolls inside. */
+body.studio-body .section-resizer {
+  flex: none;
+  height: 6px;
+  margin-top: 4px;
+  border-radius: 3px;
+  background: transparent;
+  cursor: row-resize;
+  transition: background .12s ease;
+}
+body.studio-body .section-resizer:hover { background: var(--st-accent); }
+body.studio-body details[data-section].has-fixed-height {
+  box-sizing: border-box;
+  overflow: auto;
+}
+body.studio-body details[data-section].has-fixed-height > summary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: inherit;
+}
