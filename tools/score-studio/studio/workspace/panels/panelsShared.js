@@ -15,6 +15,8 @@ export const PaneConfig = paneConfig;
 export const ZoneFitConfig = zoneFitConfig;
 export const LayoutConfig = layoutConfig;
 
+export const ZERO = 0;
+export const ONE = 1;
 export const DOCK_ZONES = Zones.docks;
 export const CENTER_ZONE = Zones.center;
 export const SECTION_PREFIX = Ids.sectionPrefix;
