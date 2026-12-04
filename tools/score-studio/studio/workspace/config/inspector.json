@@ -275,6 +275,11 @@
     "$note": "Where the value and the label sit in each entry of Studio's Add feature list ([value, label]).",
     "entry": { "value": 0, "label": 1 }
   },
+  "warningChip": {
+    "$note": "The chip beside a feature the engine cannot play (Studio's audit in featureBlocks.json): its classes and colour. The words are the audit's.",
+    "classes": "chip feature-warn-chip",
+    "color": "var(--amber)"
+  },
   "effects": {
     "$note": "The Effects section. statusOp rows count stacks, every other op counts its amount; loseHp is Card basics' HP cost. The words for names come from the Studio keys named here.",
     "hiddenOp": "loseHp",

@@ -3,6 +3,7 @@
 // to Studio as one undoable edit, so the card face and its score follow.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
+import { RankFeatureChoices } from '../../addFeatureSearch.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { EffectRowNode } from './effectRow.js';
 import { EffectRows } from './effectsViewModel.js';
@@ -35,7 +36,10 @@ function addEffectPicker(anchor, card)
         choices,
         null,
         (value) => addFeature(card, choices, value),
-        { placeholder: effectsWords('searchAdd') },
+        {
+            placeholder: effectsWords('searchAdd'),
+            rank: RankFeatureChoices,
+        },
     );
 }
 

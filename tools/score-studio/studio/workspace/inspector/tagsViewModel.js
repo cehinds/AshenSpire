@@ -2,6 +2,7 @@
 // and the tags + Add can still offer. A tag's weight is the one the Weights view edits.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
+import { EngineBlocks } from '../../featureBlocks.js';
 import { DescribeFeature, FeatureTitleText } from '../../featureText.js';
 import { ShownTagsOf } from '../../inspector.js';
 import { TagValueOf } from '../../tagWeightRows.js';
@@ -25,6 +26,7 @@ export const DefaultTagDeps = Object.freeze({
     tagEntryOf: (tag) => ShownScoring().tags?.[tag] ?? NO_ENTRY,
     keywordEntryOf: (keyword) => ShownScoring().keywords?.[keyword] ?? NO_ENTRY,
     tipOf: (kind, id) => FeatureTitleText(DescribeFeature(kind, id)),
+    warningOf: (def, feature) => EngineBlocks(def, feature),
     choiceDeps: DefaultChoiceDeps,
 });
 
@@ -66,7 +68,7 @@ function keywordWeightText(entry)
         : `${MULTIPLIER_GLYPH}${entry.multiplier}`;
 }
 
-function chipOf(id, kind, entry, deps)
+function chipOf(def, id, kind, entry, deps)
 {
     const isTag = kind === DescribeKind.tag;
     const weightText = isTag
@@ -80,6 +82,7 @@ function chipOf(id, kind, entry, deps)
             ? TagValueOf(entry)
             : null,
         editable: isTag,
+        warning: deps.warningOf?.(def, { kind, key: id }) ?? null,
         tip: tagsWords('chipTip', { about: deps.tipOf(kind, id), weight: weightText }).trim(),
     };
 }
@@ -92,9 +95,9 @@ export function TagChips(def, deps = DefaultTagDeps)
         return [];
     }
     const keywords = (def.keywords || [])
-        .map((id) => chipOf(id, DescribeKind.keyword, deps.keywordEntryOf(id), deps));
+        .map((id) => chipOf(def, id, DescribeKind.keyword, deps.keywordEntryOf(id), deps));
     const shown = deps.shownTagsOf(def)
-        .map((id) => chipOf(id, DescribeKind.tag, deps.tagEntryOf(id), deps));
+        .map((id) => chipOf(def, id, DescribeKind.tag, deps.tagEntryOf(id), deps));
     return [...keywords, ...shown];
 }
 

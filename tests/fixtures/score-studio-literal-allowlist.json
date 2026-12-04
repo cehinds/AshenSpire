@@ -1035,6 +1035,9 @@
     "tools/score-studio/studio/workspace/inspector/textSection.js": {
       "max": 18
     },
+    "tools/score-studio/studio/workspace/inspector/warningChip.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/keys/keysActions.js": {
       "max": 0
     },

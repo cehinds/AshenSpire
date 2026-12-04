@@ -90,7 +90,9 @@ function drawList(view)
         ? search.value.trim().toLowerCase()
         : '';
     list.replaceChildren();
-    const shown = choices.filter(choice => choiceMatches(choice, query));
+    const shown = options.rank
+        ? options.rank(choices, query)
+        : choices.filter(choice => choiceMatches(choice, query));
     for (const choice of shown)
     {
         list.append(buildChoiceRow(choice, choices.indexOf(choice), current, view.pick));
