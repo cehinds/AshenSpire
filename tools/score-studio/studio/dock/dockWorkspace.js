@@ -134,6 +134,7 @@ class DockWorkspace
         this.renderer.Root.remove();
         document.body.classList.remove(DOM.bodyClass);
         this.tabs.ClickActive();
+        this.panes.forEach((pane) => pane.Content?.Dispose?.());
         this.panes = new Map();
         this.renderer = null;
         this.flyout.Close();

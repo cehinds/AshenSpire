@@ -148,3 +148,30 @@ test('an element with a Dispose function is told when its pane goes', () =>
     assert.equal(disposed, 1);
   });
 });
+
+test('dock off and on three times disposes every factory element it built', () =>
+{
+  run((dom, start) =>
+  {
+    fakeStudioPage(dom);
+    const counts = { built: 0, disposed: 0 };
+    RegisterPaneFactory('timelineTest', () =>
+    {
+      counts.built += 1;
+      const element = dom.document.createElement('div');
+      element.Dispose = () =>
+      {
+        counts.disposed += 1;
+      };
+      return element;
+    });
+    RegisterFeature(TIMELINE);
+    for (let cycle = 0; cycle < 3; cycle += 1)
+    {
+      const workspace = start(memoryStorage());
+      assert.equal(counts.built, cycle + 1);
+      workspace.Teardown();
+      assert.equal(counts.disposed, cycle + 1, 'every element built is disposed at teardown');
+    }
+  });
+});
