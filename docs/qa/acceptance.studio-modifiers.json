@@ -16,8 +16,8 @@
   "scenes": [
     {
       "name": "vulnerable-try-it",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
@@ -113,8 +113,8 @@
     },
     {
       "name": "defense-still-clean",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {

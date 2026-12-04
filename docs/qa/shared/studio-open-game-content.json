@@ -1,9 +1,9 @@
 [
   {
-    "click": "#menu-window"
+    "click": ".topbar [data-menu]:text-is(\"Window\")"
   },
   {
-    "click": "#menu-window-content"
+    "click": ".menu .mi:has-text(\"Game rules\")"
   },
   {
     "wait": {
