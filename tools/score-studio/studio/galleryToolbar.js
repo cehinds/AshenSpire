@@ -41,6 +41,7 @@ import {
     RenderCardsGrid,
 } from './cardGallery.js';
 import { RenderItemsGrid } from './itemsGallery.js';
+import { ResetGalleryFilters } from './filterPanel.js';
 import { GalleryKind } from '../workingContext.js';
 
 const {
@@ -210,6 +211,7 @@ function filterModel(galleryKey, toolbar)
             fresh.classId = classConfig.allId;
             fresh.sort = toolbarConfig.defaultSort;
             fresh.kinds.clear();
+            ResetGalleryFilters(ListsContentOf(galleryKey));
             toolbar.afterChange();
         },
         badgeCount: () => ToolbarFilterCount(view()) + legacyCount(galleryKey),

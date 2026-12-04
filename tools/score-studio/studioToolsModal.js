@@ -30,6 +30,7 @@ import {
     GetLoadout,
     ListLoadouts,
     MergeLoadouts,
+    OnLoadoutsChanged,
     RemoveItemsFromLoadout,
     RunWithoutUndoPoint,
 } from './loadoutStore.js';
@@ -489,7 +490,8 @@ function appendDeckCatalog(
 )
 {
     const groups = new Map();
-    for (const row of deckCatalogOptions(state))
+    const withLoadouts = id === ElementId.filterItemDeck;
+    for (const row of deckCatalogOptions(state, { withLoadouts }))
     {
         const label = row.value === ALL_VALUE
             ? allDecksLabel(id)
@@ -2330,6 +2332,8 @@ export function initStudioToolsModals(ctx)
             ctx.onDeckFilterChange?.({ context, id: select.value });
         });
     }
+
+    OnLoadoutsChanged(populateDeckAndClassDropdowns);
 
     return {
         populateDeckAndClassDropdowns,

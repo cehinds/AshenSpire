@@ -105,3 +105,14 @@ test('a deck row selects its card and expands in place', () => withKitDom(dom =>
   row.querySelector('.deck-member-head').click();
   assert.ok(!panel.element.querySelector('[data-deck-card-id="b"]').classList.contains('is-expanded'));
 }));
+
+test('the Items filter lists loadouts so migrated equipment lists stay selectable', () => {
+  ReplaceLoadouts([{ id: 'kit', name: 'Kit', itemKeys: ['a'] }]);
+  const state = { cards: [], items: [{ key: 'a' }], customClasses: [], customDecks: [] };
+  assert.equal(deckCatalogOptions(state).some(row => row.id === 'kit'), false);
+  const loadout = deckCatalogOptions(state, { withLoadouts: true }).find(row => row.id === 'kit');
+  assert.equal(loadout.kind, 'loadout');
+  assert.equal(loadout.itemCount, 1);
+  assert.equal(loadout.label, StudioText('toolsDialogs.deckCatalog.option', { name: 'Kit', kind: StudioText('toolsDialogs.deckCatalog.loadoutKind'), active: '' }));
+  ReplaceLoadouts([]);
+});

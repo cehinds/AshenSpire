@@ -1,6 +1,9 @@
 // Read-only class views and persisted custom decks share one selector vocabulary.
 import { StudioText } from './studioText.js';
-import { GetLoadout } from './loadoutStore.js';
+import {
+    GetLoadout,
+    ListLoadouts,
+} from './loadoutStore.js';
 
 const ALL_DECK_ID = 'all';
 const CLASS_DECK_PREFIX = 'class:';
@@ -14,6 +17,13 @@ const DeckKind = Object.freeze(
         class: 'class',
         custom: 'custom',
         loadout: 'loadout',
+    },
+);
+const KIND_TEXT_KEYS = Object.freeze(
+    {
+        [DeckKind.class]: 'toolsDialogs.deckCatalog.classKind',
+        [DeckKind.custom]: 'toolsDialogs.deckCatalog.customKind',
+        [DeckKind.loadout]: 'toolsDialogs.deckCatalog.loadoutKind',
     },
 );
 const BUILTIN_CLASSES = [
@@ -67,9 +77,7 @@ function deckOptionLabel(deck)
     {
         return StudioText('toolsDialogs.deckCatalog.all');
     }
-    const kindName = deck.kind === DeckKind.class
-        ? StudioText('toolsDialogs.deckCatalog.classKind')
-        : StudioText('toolsDialogs.deckCatalog.customKind');
+    const kindName = StudioText(KIND_TEXT_KEYS[deck.kind]);
     const activeTag = deck.isActiveDeckList
         ? StudioText('toolsDialogs.deckCatalog.activeTag')
         : '';
@@ -174,12 +182,17 @@ export function resolveStudioDeck(state, id)
     };
 }
 
-export function deckCatalogOptions(state)
+// The Items filter also lists loadouts, where equipment lists now live.
+export function deckCatalogOptions(state, { withLoadouts = false } = {})
 {
+    const loadoutIds = withLoadouts
+        ? ListLoadouts().map(row => row.id)
+        : [];
     const ids = [
         ALL_DECK_ID,
         ...classesFor(state).map(row => `${CLASS_DECK_PREFIX}${row.id}`),
         ...(state.customDecks || []).map(row => row.id),
+        ...loadoutIds,
     ];
     return unique(ids).map(id => resolveStudioDeck(state, id)).filter(Boolean).map(deck => ({
         id: deck.id,
