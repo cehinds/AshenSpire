@@ -121,6 +121,7 @@ export function runCombatPlayer(run) {
     sideboardedEquipmentCardIds: (run.sideboard || []).map((card) => card.instanceId),
     // A dealt deck's fight keeps the dealt deck's rule at its swap door.
     ...(isPoolDeckMode(run) ? { poolDeck: true } : {}),
+    ...(run.startingDeckDeployed === true ? { startingDeckDeployed: true } : {}),
     equipmentPoolDeficits,
     itemUpgradeLevels: run.itemUpgradeLevels,
     itemMounts: run.itemMounts,

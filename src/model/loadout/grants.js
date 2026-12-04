@@ -501,6 +501,11 @@ export function itemMountInstances(registries, run, piece, { authored = false } 
  * Deterministic instance ids keep the sweep idempotent and combat-save-stable.
  */
 export function reconcileGrantedCardsInCombat(registries, run, piles) {
+  // A deployed starting deck is exactly the deployed list; a fight lends it nothing either.
+  if (run.startingDeckDeployed === true)
+  {
+    return;
+  }
   const configured = !!configuredGearGrantSubject(registries, run);
   // A dealt deck's fight is held to the same rule (model/cardRemoval.js,
   // playerInstalledGrants): only cards the player installed in the worn
