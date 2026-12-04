@@ -205,7 +205,8 @@ test('Move to a split creates a split of the right direction and shares the slot
   assert.equal(json.nodes[columnId].direction, 'column');
   assert.deepEqual(json.nodes[columnId].children[0], 'T1');
   assertSplitSizesSumToOne(layout);
-  assert.throws(() => layout.Move('sandbox', { kind: 'split', node: 'T1', side: 'up' }), /bad split/);
+  const badSide = { kind: 'split', node: 'T1', side: 'up' };
+  assert.throws(() => layout.Move('sandbox', badSide), /bad split/);
 });
 
 test('Move to a float keeps the pane in its own group, and moves a lone float', () =>
@@ -464,4 +465,32 @@ test('FromJSON keeps the saved sizes of the children it keeps', () =>
   assert.equal(sizes.length, 2);
   assert.equal(sizes[0].toFixed(SIZE_PLACES), '0.778');
   assert.equal(sizes[1].toFixed(SIZE_PLACES), '0.222');
+});
+
+test('Show goes back to the zone the pane was hidden from when its group is gone', () =>
+{
+  const layout = defaultLayout();
+  layout.Move('deploy', { kind: 'zone', zone: 'bottom', index: 0 });
+  layout.Hide('deploy');
+  assert.equal(layout.ToJSON().hidden.deploy.zone, 'bottom');
+  layout.Show('deploy');
+  assert.equal(layout.ZoneOf(groupIdOf(layout, 'deploy')), 'bottom');
+  layout.Hide('deploy');
+  const state = layout.ToJSON();
+  state.hidden.deploy = { zone: 'float', node: 'T99' };
+  const reloaded = DockLayout.FromJSON(state, REGISTRY);
+  reloaded.Show('deploy');
+  assert.equal(reloaded.ZoneOf(groupIdOf(reloaded, 'deploy')), 'left');
+});
+
+test('Move to a tab with an index reorders inside the same group', () =>
+{
+  const layout = defaultLayout();
+  assert.equal(layout.Move('play', { kind: 'tab', node: 'T1', index: 0 }), true);
+  assert.deepEqual(layout.nodes.T1.children, ['play', 'cards', 'items', 'effects', 'sandbox']);
+  assert.equal(layout.Move('play', { kind: 'tab', node: 'T1', index: 0 }), false);
+  assert.equal(layout.Move('play', { kind: 'tab', node: 'T1' }), false);
+  assert.equal(layout.Move('play', { kind: 'tab', node: 'T1', index: 99 }), true);
+  assert.deepEqual(layout.nodes.T1.children, ['cards', 'items', 'effects', 'sandbox', 'play']);
+  assert.equal(layout.Move('play', { kind: 'tab', node: 'T1', index: 99 }), false);
 });

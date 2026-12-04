@@ -375,7 +375,7 @@ export class DockLayout
             throw new Error(`Dock layout: unknown pane "${paneId}"`);
         }
         handler.validate?.(target);
-        if (handler.isNoOp(group, target))
+        if (handler.isNoOp(group, target, paneId))
         {
             return false;
         }
@@ -405,7 +405,7 @@ export class DockLayout
         return true;
     }
 
-    // Back to the group it was hidden from if that still exists, else to its home zone.
+    // Back to its old group if that exists, else a group in its old zone, else its home zone.
     Show(paneId)
     {
         const remembered = this.hidden[paneId];
@@ -421,7 +421,7 @@ export class DockLayout
         }
         else
         {
-            this.#placeInZone(paneId, this.#homeZone(paneId));
+            this.#placeInZone(paneId, this.#rememberedZone(remembered) ?? this.#homeZone(paneId));
         }
         this.Normalize();
         return true;
@@ -498,7 +498,7 @@ export class DockLayout
             },
             [TARGET_KINDS.tab]: {
                 validate: (target) => this.#validateTabTarget(target),
-                isNoOp: (group, target) => group?.id === target.node,
+                isNoOp: (group, target, paneId) => this.#isTabNoOp(group, target, paneId),
                 move: (paneId, target) => this.#moveToTab(paneId, target),
             },
             [TARGET_KINDS.split]: {
@@ -536,6 +536,21 @@ export class DockLayout
         {
             throw new Error(`Dock layout: bad split target "${target.node}" "${target.side}"`);
         }
+    }
+
+    // In its own group a pane only moves when an index would put it somewhere else.
+    #isTabNoOp(group, target, paneId)
+    {
+        if (group?.id !== target.node)
+        {
+            return false;
+        }
+        if (!isNumberedIndex(target.index))
+        {
+            return true;
+        }
+        const last = group.children.length - ONE;
+        return clamp(target.index, NONE, last) === group.children.indexOf(paneId);
     }
 
     #isSplitNoOp(group, target)
@@ -682,6 +697,15 @@ export class DockLayout
         ];
         const numbers = ids.map((id) => Number(NODE_NUMBER_PATTERN.exec(id)?.[ONE] ?? NONE));
         this.#nextNumber = Math.max(NONE, ...numbers) + ONE;
+    }
+
+    #rememberedZone(remembered)
+    {
+        const isZone = remembered.zone !== ZONES.float
+            && Object.values(ZONES).includes(remembered.zone);
+        return isZone
+            ? remembered.zone
+            : null;
     }
 
     #homeZone(paneId)
