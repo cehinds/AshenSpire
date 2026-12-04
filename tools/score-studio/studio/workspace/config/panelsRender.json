@@ -64,6 +64,8 @@
     "cPanel": "c-panel",
     "sectionHead": "section-head",
     "count": "n",
+    "countMuted": "n mt",
+    "sectionPaneBody": "section-pane-body",
     "tiles": "tiles",
     "tilesMode": "as-grid",
     "floatWindow": "float-win",
