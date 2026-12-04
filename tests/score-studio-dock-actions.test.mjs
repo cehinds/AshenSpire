@@ -414,3 +414,19 @@ test('moving the shown tab out of a group starts the neighbour that takes its pl
     assert.equal(tabClicks.at(-1), 'sandbox');
   });
 });
+
+test('closing a window with a split of groups closes every pane in it', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { started } = startWith(dom);
+    started.actions.MovePane('effects', { kind: 'float', rect: { left: 10, top: 10 } });
+    const group = started.layout.FindGroup('effects');
+    started.actions.MovePane('sandbox', { kind: 'split', node: group.id, side: 'right' });
+    const floatId = Object.keys(started.layout.floats)[0];
+    started.actions.CloseFloat(floatId);
+    assert.equal(started.layout.IsHidden('effects'), true);
+    assert.equal(started.layout.IsHidden('sandbox'), true);
+    assert.deepEqual(Object.keys(started.layout.floats), []);
+  });
+});

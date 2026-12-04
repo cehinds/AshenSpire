@@ -5,7 +5,7 @@ import workspace from './dockWorkspace.json' with { type: 'json' };
 import { ResolvePane } from './dockConfig.js';
 import { FloatRectAt } from './dockFloatRect.js';
 import { DockActionTarget } from './dockMenu.js';
-import { FirstGroupUnder } from './dockTree.js';
+import { PanesUnder } from './dockTree.js';
 
 const ZONES = workspace.zones;
 const SIDE_ZONES = workspace.sideZones;
@@ -67,7 +67,8 @@ export class DockActions
     // Closing a window closes the panes it holds: sections go home, the others are hidden.
     CloseFloat(floatId)
     {
-        const paneIds = [...FirstGroupUnder(this.#layout, floatId)?.children ?? []];
+        // A window may hold a split of groups; every pane in it closes.
+        const paneIds = PanesUnder(this.#layout, floatId);
         for (const paneId of paneIds)
         {
             if (!this.#putBackIfSection(paneId))
