@@ -8,6 +8,7 @@ import {
   LoadShippedLoadouts,
   LoadoutsChanged,
   LoadoutsDocument,
+  LoadoutsLoaded,
   MergeLoadouts,
   OnLoadoutsChanged,
   RemoveItemsFromLoadout,
@@ -126,6 +127,40 @@ test('the shipped document round-trips and a missing file leaves an empty list',
   assert.deepEqual(ListLoadouts().map((row) => row.itemKeys), [[FIRST_KEY]]);
   await LoadShippedLoadouts(async () => ({ ok: false }));
   assert.equal(ListLoadouts().length, 1);
+});
+
+test('a channel Studio loads its own bundled loadouts and never fetches the site root', async () =>
+{
+  fresh();
+  const bundled = {
+    loadouts: [{ id: 'loadout_channel', name: 'Channel', itemKeys: [FIRST_KEY] }],
+  };
+  const failingFetch = async () =>
+  {
+    throw new Error('a channel Studio must not fetch the shipped source file');
+  };
+  await LoadShippedLoadouts(failingFetch, { fromSource: false, bundled });
+  assert.deepEqual(ListLoadouts().map((row) => row.id), ['loadout_channel']);
+  assert.equal(LoadoutsLoaded(), true);
+  assert.equal(LoadoutsChanged(), false);
+});
+
+test('the local editing server still reads the shipped source file', async () =>
+{
+  fresh();
+  const bundled = { loadouts: [{ id: 'loadout_bundled', name: 'Bundled', itemKeys: [] }] };
+  const requested = [];
+  const sourceFetch = async (path) =>
+  {
+    requested.push(path);
+    return {
+      ok: true,
+      json: async () => ({ loadouts: [{ id: 'loadout_source', name: 'Source' }] }),
+    };
+  };
+  await LoadShippedLoadouts(sourceFetch, { fromSource: true, bundled });
+  assert.deepEqual(requested, ['/content/source/studioLoadouts.json']);
+  assert.deepEqual(ListLoadouts().map((row) => row.id), ['loadout_source']);
 });
 
 test('changed compares against the loaded shipped list, not timestamps', async () =>

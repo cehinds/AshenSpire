@@ -290,7 +290,7 @@ export async function LoadFromRepo(customPath = state.repoPath)
         StudioText(PersistText.loadingCards),
         loadingDetail,
     );
-    await LoadShippedLoadouts();
+    await LoadShippedLoadouts(fetch, { fromSource: isLocalServer });
     if (!isLocalServer)
     {
         await NextPaint();

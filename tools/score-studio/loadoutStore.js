@@ -3,6 +3,7 @@
 // Loadouts hold item keys (decks hold only cards). The store owns the list, announces every change
 // and asks the page to record an undo point first; nothing here touches the page itself.
 import loadoutConfig from './loadoutStore.json' with { type: 'json' };
+import { studioLoadouts as bundledLoadouts } from '../../src/content/generated/studioLoadouts.js';
 import { StudioText } from './studioText.js';
 
 const SLUG_PATTERN = /[^a-z0-9]+/g;
@@ -307,12 +308,28 @@ export function LoadoutsLoaded()
     return hasLoaded;
 }
 
+function markLoaded()
+{
+    hasLoaded = true;
+    loadedSignature = signatureOf(loadouts);
+}
+
 /**
  * Loads the shipped file. A missing file (404) is an empty list; any other failure leaves the
- * store not loaded, so nothing writes an empty list over the file.
+ * store not loaded, so nothing writes an empty list over the file. Without `fromSource` (a
+ * published channel Studio) the channel's own generated module is the shipped list.
  */
-export async function LoadShippedLoadouts(fetchImpl = fetch)
+export async function LoadShippedLoadouts(
+    fetchImpl = fetch,
+    { fromSource = true, bundled = bundledLoadouts } = {},
+)
 {
+    if (!fromSource)
+    {
+        ReplaceLoadouts(LoadoutsFromDocument(bundled), { silent: true });
+        markLoaded();
+        return;
+    }
     try
     {
         const response = await fetchImpl(loadoutConfig.shippedPath);
@@ -333,6 +350,5 @@ export async function LoadShippedLoadouts(fetchImpl = fetch)
     {
         return;
     }
-    hasLoaded = true;
-    loadedSignature = signatureOf(loadouts);
+    markLoaded();
 }
