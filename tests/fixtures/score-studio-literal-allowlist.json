@@ -306,6 +306,9 @@
     "tools/score-studio/studio/dock/dockParts.js": {
       "max": 0
     },
+    "tools/score-studio/studio/dock/dockRegistry.js": {
+      "max": 6
+    },
     "tools/score-studio/studio/dock/dockRenderer.js": {
       "max": 0
     },
@@ -362,6 +365,9 @@
     },
     "tools/score-studio/studio/featureWeightKeys.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/features/features.js": {
+      "max": 2
     },
     "tools/score-studio/studio/fieldListDialog.js": {
       "max": 13

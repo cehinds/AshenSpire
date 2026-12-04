@@ -188,6 +188,18 @@
       "$note": "Tears a section off a pane into a pane of its own and puts it back where it was. No listeners."
     },
     {
+      "id": "features",
+      "path": "./features/features.js",
+      "enabled": true,
+      "$note": "The Studio's features as data: which are on, and which are dock panes and Properties views. No DOM, no listeners."
+    },
+    {
+      "id": "dockRegistry",
+      "path": "./dock/dockRegistry.js",
+      "enabled": true,
+      "$note": "Builds the dock's pane registry from the features that can be panes. No DOM, no listeners."
+    },
+    {
       "id": "dockLayout",
       "path": "./dock/dockLayout.js",
       "enabled": true,
