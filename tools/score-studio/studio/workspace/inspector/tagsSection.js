@@ -10,6 +10,7 @@ import { ValuePicker } from '../kit/valuePicker.js';
 import { FeatureEdits } from './featureEdits.js';
 import { AddLink, EmptyLine, MutedLine, ToastWithUndo } from './inspectorUi.js';
 import { RedrawInspector } from './inspectorRedraw.js';
+import { ShownParts } from './inspectorState.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
 import { WarningChip } from './warningChip.js';
 import { OpenTagPicker } from './tagPicker.js';
@@ -19,6 +20,7 @@ const { classes, tags, attributes, glyphs, tagsSection } = inspector;
 const TAGS_TEXT = 'workspaceInspector.tags';
 const NO_CARD_TEXT = 'workspaceInspector.basics.noCard';
 const KEYWORD_KIND = 'keyword';
+const WEIGHTS_PART = 'weights';
 
 function tagsWords(key, tokens)
 {
@@ -98,7 +100,12 @@ function chipNode(card, chip)
     const node = El(tags.span, classes.chip);
     node.dataset[attributes.tag] = chip.id;
     node.title = chip.tip;
-    node.append(chip.id, weightSpan(chip), removeButton(card, chip));
+    node.append(chip.id);
+    if (ShownParts(inspector.ids.tags).includes(WEIGHTS_PART))
+    {
+        node.append(weightSpan(chip));
+    }
+    node.append(removeButton(card, chip));
     if (chip.warning)
     {
         node.append(WarningChip(chip.warning));

@@ -11,7 +11,11 @@ import {
     SetArtLayerShown,
     StepArtLayer,
 } from '../../cardArtRows.js';
-import { PruneEmptyUpgrade, SetUpgradeCost } from '../../upgradeEdit.js';
+import {
+    PruneEmptyUpgrade,
+    SetUpgradeCost,
+    SetUpgradeEffectTarget,
+} from '../../upgradeEdit.js';
 import {
     IsUpgradeAutoText,
     SetUpgradeNumber,
@@ -79,6 +83,10 @@ export const StudioEdits = Object.freeze({
     upgradeValue: (cardId, index, field, value) => mutateUpgrade(
         cardId,
         (def) => SetUpgradeNumber(def, index, field, Number(value)),
+    ),
+    upgradeTarget: (cardId, index, value) => mutateUpgrade(
+        cardId,
+        (def) => SetUpgradeEffectTarget(def, index, value),
     ),
     upgradeCost: (cardId, pool, value) => mutateUpgrade(
         cardId,

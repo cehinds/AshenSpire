@@ -11,12 +11,14 @@ import { ScoreCardEntry } from '../../cardModel.js';
 import { DescribePartKey, FeatureTitleText } from '../../featureText.js';
 import { FormatScore } from '../../inspectorScore.js';
 import { PartsWithAreaSplit } from '../../scorePartsSplit.js';
+import { IsTargetlessOp, TARGET_OPTIONS, TargetLabel } from '../../featureDefaults.js';
 import { UpgradeCostOf, UpgradeCostPools } from '../../upgradeEdit.js';
 import { AppearancesOf } from '../../cardAppearances.js';
 import { ArtLayerList, ArtLayersCustomised } from '../../cardArtRows.js';
 import { EffectName, StatusName } from './effectsViewModel.js';
 
 const { studioSections, effects } = inspector;
+const { targetRow } = studioSections;
 const STUDIO_TEXT = 'workspaceInspector.studio';
 const FIRST_NUMBER = 0;
 const NO_PARTS = {};
@@ -69,6 +71,47 @@ function valueFieldOf(effect)
         .find((field) => typeof effect[field] === 'number' && Number.isFinite(effect[field]));
 }
 
+function upgradeEffectName(effect)
+{
+    return effect.op === effects.statusOp
+        ? StatusName(effect.status)
+        : EffectName(effect.op);
+}
+
+function targetChoices(current)
+{
+    const targets = TARGET_OPTIONS.includes(current)
+        ? TARGET_OPTIONS
+        : [...TARGET_OPTIONS, current];
+    return targets.map((target) => (
+        {
+            value: target,
+            label: TargetLabel(target),
+        }
+    ));
+}
+
+function upgradeTargetRow(effect, index)
+{
+    if (IsTargetlessOp(effect.op))
+    {
+        return null;
+    }
+    const name = upgradeEffectName(effect);
+    const current = effect.target || TARGET_OPTIONS[FIRST_NUMBER];
+    return {
+        id: `${targetRow.idPrefix}${index}`,
+        label: studioWords(targetRow.labelKey, { name }),
+        tip: studioWords(targetRow.tipKey, { name }),
+        text: TargetLabel(current),
+        value: current,
+        choices: targetChoices(current),
+        action: targetRow.action,
+        args: [index],
+        changed: targetRow.changedKey,
+    };
+}
+
 function upgradeEffectRow(effect, index)
 {
     const field = valueFieldOf(effect);
@@ -76,9 +119,7 @@ function upgradeEffectRow(effect, index)
     {
         return null;
     }
-    const name = effect.op === effects.statusOp
-        ? StatusName(effect.status)
-        : EffectName(effect.op);
+    const name = upgradeEffectName(effect);
     return {
         id: `effect:${index}`,
         label: name,
@@ -116,11 +157,14 @@ function upgradeCostRow(def, pool, deps)
     };
 }
 
-/** The upgrade's rows: each changed effect's number, then the SP and MP cost once upgraded. */
+/** The upgrade's rows: each changed effect's number and target, then the SP and MP cost. */
 export function UpgradeRows(def, deps = DefaultStudioDeps)
 {
     const changed = (def.upgrade?.effects || [])
-        .map((effect, index) => upgradeEffectRow(effect, index))
+        .flatMap((effect, index) => [
+            upgradeEffectRow(effect, index),
+            upgradeTargetRow(effect, index),
+        ])
         .filter(Boolean);
     const costs = studioSections.costPools.map((pool) => upgradeCostRow(def, pool, deps));
     return [...changed, ...costs];

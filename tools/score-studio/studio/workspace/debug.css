@@ -1,0 +1,59 @@
+/* The Debug tools' own look: feedback labels, outlines and the environment banner. The labels
+   keep the mockup's look (.lbl, its --label colour); only clicks are new. */
+.dbg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+}
+.lbl {
+  position: absolute;
+  z-index: 30;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font);
+  font-weight: 700;
+  color: #1a1a1a;
+  background: var(--label);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.lbl.main { width: 22px; height: 22px; border-radius: 50%; font-size: 12px; }
+.lbl.sub { height: 16px; padding: 0 6px; border-radius: 8px; font-size: 10px; white-space: pre; }
+.lbl.is-open { outline: 2px solid var(--accent); }
+.dbg-box {
+  position: absolute;
+  pointer-events: none;
+  border: 1px dashed var(--accent);
+}
+.dbg-box.dbg-unwired { border: 2px solid var(--red); background: rgba(229, 103, 95, 0.12); }
+.dbg-tag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 4px;
+  font-size: 9px;
+  font-family: var(--mono);
+  color: var(--fg);
+  background: var(--accent-soft);
+}
+
+.env-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 22px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #1a1a1a;
+  background: var(--banner-tone, var(--amber));
+}
+.env-banner .env-banner-dismiss { width: 18px; height: 18px; color: #1a1a1a; }
+.frame.has-banner-top { grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
+.frame.has-banner-bottom { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }

@@ -427,12 +427,13 @@ function renderItemScoreParts(score)
         : mutedHtml(ROW_TAG, ItemText.noParts);
 }
 
-export function RenderItemInspector()
+// options.sync marks a render of every view at once, which must not change what is inspected.
+export function RenderItemInspector(options)
 {
     if (IsWorkspaceOn())
     {
         // The workspace draws the item from its own inspector; the hidden sheet is not kept.
-        StudioUi.workspaceInspectorUi?.refreshItem?.();
+        StudioUi.workspaceInspectorUi?.refreshItem?.(options);
         return;
     }
     const entry = FindGalleryEntity(

@@ -6,6 +6,7 @@ import { DomEvent, KeyName } from '../../kit/dom.js';
 import { El, Pixels } from './el.js';
 import { FoldMenuHeads } from './fold.js';
 import { EntryTip, KitFrame, KitZoom } from './kitHost.js';
+import { WorkspaceToast } from './toast.js';
 
 const { menu, tags, textKeys } = kit;
 const { classes } = menu;
@@ -105,9 +106,9 @@ export function PlaceMenu(menuNode, anchor, alignRight)
     state.openMenu = menuNode;
 }
 
-function markNotWired(item)
+function markUnavailable(item, reason)
 {
-    item.title = StudioText(textKeys.notWired);
+    item.title = reason;
     item.setAttribute(menu.disabledAttribute, menu.disabledValue);
     Object.assign(item.style, menu.disabledStyle);
 }
@@ -148,17 +149,32 @@ function buildItem(entry)
     return item;
 }
 
+// An entry with no action, or one that says why it cannot run now, is greyed and its click
+// shows that reason in a toast instead of doing nothing.
+function unavailableReason(entry)
+{
+    if (entry.unavailable)
+    {
+        return entry.unavailable;
+    }
+    return entry.run
+        ? null
+        : StudioText(textKeys.notWired);
+}
+
 function bindItem(item, entry)
 {
-    if (!entry.run)
+    const reason = unavailableReason(entry);
+    if (reason)
     {
-        markNotWired(item);
+        markUnavailable(item, reason);
     }
     item.addEventListener(DomEvent.Click, event =>
     {
         event.stopPropagation();
-        if (!entry.run)
+        if (reason)
         {
+            WorkspaceToast(`${entry.label}: ${reason}`, null);
             return;
         }
         CloseMenu();

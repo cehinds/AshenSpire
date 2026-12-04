@@ -4,6 +4,7 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import {
     CARD_TYPE_ROWS,
+    CardKindOf,
     CardSchoolsOf,
     GetCardTarget,
     LiveCardIdFor,
@@ -20,6 +21,8 @@ import {
 import { AvailableCardKinds } from '../../stanceTags.js';
 import { registries } from '../../studioCore.js';
 import { FieldDiffers } from '../../fieldReset.js';
+import { ShownWeightEntry } from '../../fieldWeightEdit.js';
+import { WeightKey } from '../../weightRows.js';
 import fieldMenuData from '../../fieldMenuData.json' with { type: 'json' };
 
 const { basics } = inspector;
@@ -29,6 +32,7 @@ const NUMBER_FIELD = 'number';
 const [MARTIAL_SCHOOL, MAGIC_SCHOOL, BOTH_SCHOOLS] = basics.schools;
 const FIRST_NUMBER = 0;
 const COST_RULE_FIELD = 'costRule';
+const { weightKinds } = fieldMenuData;
 
 const FieldReaders = Object.freeze({
     class: (def) => def.class || basics.defaults.class,
@@ -40,6 +44,15 @@ const FieldReaders = Object.freeze({
     mpCost: (def, deps) => deps.costsOf(def).mana,
     hpCost: (def) => hpCostOf(def),
     costRule: (def) => CostRuleOf(def),
+});
+
+const WeightKeyReaders = Object.freeze({
+    cardKind: (def) => WeightKey(weightKinds.cardKind.group, CardKindOf(def)),
+    rarity: (def) => WeightKey(
+        weightKinds.rarity.group,
+        def.rarity || basics.defaults.rarity,
+    ),
+    school: (def) => WeightKey(weightKinds.school.group, schoolWeightId(def)),
 });
 
 function schoolOf(def)
@@ -112,6 +125,7 @@ export const DefaultDeps = Object.freeze({
     scoreOf: (def) => ScoreCardEntry(def),
     costsOf: ShownCosts,
     differsOf: differsFromGame,
+    weightEntryOf: ShownWeightEntry,
 });
 
 function textOf(path)
@@ -206,6 +220,52 @@ export function FieldValue(fieldId, def, deps = DefaultDeps)
     };
 }
 
+function schoolWeightId(def)
+{
+    const school = schoolOf(def);
+    return school === BOTH_SCHOOLS
+        ? weightKinds.school.both
+        : school;
+}
+
+/** The Weights row key a field's chip edits, or undefined when the field carries no weight. */
+export function FieldWeightKey(fieldId, def)
+{
+    const kind = basics.weightKinds[fieldId];
+    return kind
+        ? WeightKeyReaders[kind](def)
+        : basics.weightKeys[fieldId];
+}
+
+/** A weight as the chip prints it: +3, -2, ±0, or ×1.5 for a multiplier. */
+export function WeightChipText(entry)
+{
+    const { zeroSign, plusSign, multiplierGlyph } = basics.weightChip;
+    if (entry.mult?.value)
+    {
+        return `${multiplierGlyph}${entry.val}`;
+    }
+    if (entry.val === FIRST_NUMBER)
+    {
+        return `${zeroSign}${entry.val}`;
+    }
+    return entry.val > FIRST_NUMBER
+        ? `${plusSign}${entry.val}`
+        : String(entry.val);
+}
+
+function weightOf(spec, def, deps)
+{
+    const key = FieldWeightKey(spec.id, def);
+    const entry = key && deps.weightEntryOf?.(key);
+    return entry
+        ? {
+            key,
+            text: WeightChipText(entry),
+        }
+        : null;
+}
+
 function sourceOf(spec, def, deps)
 {
     if (!spec.keys.some((key) => def[key] !== undefined))
@@ -230,6 +290,7 @@ function rowOf(spec, def, deps)
         choices: FieldChoices(spec.id, def, deps),
         allowNumber: spec.kind === NUMBER_FIELD,
         source: sourceOf(spec, def, deps),
+        weight: weightOf(spec, def, deps),
         locked: spec.id === COST_RULE_FIELD && IsPriceFixed(def),
     };
 }

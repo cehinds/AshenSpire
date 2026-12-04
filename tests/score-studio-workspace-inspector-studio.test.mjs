@@ -54,15 +54,25 @@ const card = {
   upgrade: { effects: [{ op: 'applyStatus', status: 'frail', stacks: 3, target: 'enemy' }] },
 };
 
-test('the upgrade lists each changed number, then the two costs', () =>
+test('the upgrade lists each changed number and target, then the two costs', () =>
 {
   const rows = model.UpgradeRows(card, deps());
-  assert.deepEqual(rows.map(row => row.id), ['effect:0', 'cost:sp', 'cost:mp']);
+  assert.deepEqual(rows.map(row => row.id), ['effect:0', 'target:0', 'cost:sp', 'cost:mp']);
   assert.equal(rows[0].value, 3);
   assert.deepEqual(rows[0].args, [0, 'stacks']);
-  assert.equal(rows[1].text, '2');
-  assert.equal(rows[2].text, words.studio.upgrade.same);
-  assert.equal(rows[2].value, null);
+  assert.equal(rows[2].text, '2');
+  assert.equal(rows[3].text, words.studio.upgrade.same);
+  assert.equal(rows[3].value, null);
+});
+
+test('an enemy-targeted upgrade effect gets a target row that edits that effect', () =>
+{
+  const target = model.UpgradeRows(card, deps()).find(row => row.id === 'target:0');
+  assert.equal(target.value, 'enemy');
+  assert.equal(target.action, 'upgradeTarget');
+  assert.deepEqual(target.args, [0]);
+  assert.ok(target.choices.some(choice => choice.value === 'self'));
+  assert.ok(/target/i.test(target.label));
 });
 
 test('a card with no upgrade still offers the costs', () =>

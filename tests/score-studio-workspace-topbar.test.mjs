@@ -160,9 +160,9 @@ test('every head and word key in the menu map resolves to text', () =>
     [...labelKeys, ...heads].forEach((key) => assert.notEqual(StudioText(key), key, key));
 });
 
-test('the menu bar names the seven mockup menus and keeps the Window menu shown', () =>
+test('the menu bar names the mockup menus plus Debug before Git and keeps the Window menu shown', () =>
 {
-    assert.deepEqual(menuMap.heads, ['File', 'Edit', 'View', 'Git', 'Tools', 'Window', 'Help']);
+    assert.deepEqual(menuMap.heads, ['File', 'Edit', 'View', 'Debug', 'Git', 'Tools', 'Window', 'Help']);
     assert.equal(menuMap.lockedMenu, 'Window');
     assert.deepEqual(Object.keys(menuMap.menus), menuMap.heads);
 });
