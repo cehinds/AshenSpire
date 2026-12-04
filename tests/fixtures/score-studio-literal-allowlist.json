@@ -1020,6 +1020,9 @@
     "tools/score-studio/studio/workspace/inspector/sectionChrome.js": {
       "max": 29
     },
+    "tools/score-studio/studio/workspace/inspector/sectionMemory.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/inspector/studioEdits.js": {
       "max": 2
     },
