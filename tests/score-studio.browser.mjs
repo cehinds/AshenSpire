@@ -442,7 +442,7 @@ try {
     const before = tiles();
     document.getElementById('btn-generate-cards').click();
     const open = modal.open;
-    const untitled = [...modal.querySelectorAll('input, select, button')].filter((el) => !el.closest('[title], [data-tip]')).map((el) => el.id || el.outerHTML.slice(0, 60));
+    const untitled = [...modal.querySelectorAll('input, select, button')].filter((el) => !el.closest('[title], [data-tip], [data-ws-tip], [data-ws-tip-title]')).map((el) => el.id || el.outerHTML.slice(0, 60));
     const sums = [...modal.querySelectorAll('[data-group] .gen-sum')].map((el) => el.textContent);
     modal.querySelector('input[name="gen-mode"][value="replaceGenerated"]').checked = true;
     document.getElementById('btn-gen-preview').click();
