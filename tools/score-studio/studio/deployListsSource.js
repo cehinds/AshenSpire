@@ -8,7 +8,10 @@ import { SaveDraft } from './draft.js';
 import { SyncAllViews } from './views.js';
 import { SaveStudioFiles } from './menuBuilder.js';
 import { DuplicateDeck } from '../deckActions.js';
-import { CopiesOf } from '../deckCopies.js';
+import {
+    CopiesOf,
+    PruneAllCopies,
+} from '../deckCopies.js';
 import { downloadJsonFile } from '../studioToolsModal.js';
 import { ListBundle } from './tileJsonActions.js';
 import {
@@ -95,13 +98,28 @@ function commitDecks(next)
     SyncAllViews();
 }
 
-function editDeck(id, edit)
+// Copy counts follow cardIds, so a card removed and added back deploys once, not its old count.
+function editedDecks(decks, id, edit)
 {
-    commitDecks((state.customDecks || []).map(deck => (
+    return PruneAllCopies(decks.map(deck => (
         deck.id === id
             ? edit(deck)
             : deck
     )));
+}
+
+function editDeck(id, edit)
+{
+    commitDecks(editedDecks(state.customDecks || [], id, edit));
+}
+
+/** The deck list with one card taken out of a deck, its copy count with it. */
+export function DecksWithoutCard(decks, id, cardId)
+{
+    return editedDecks(decks, id, deck => ({
+        ...deck,
+        cardIds: deck.cardIds.filter(entry => entry !== cardId),
+    }));
 }
 
 export function RenameDeployList(kind, id, name)
@@ -128,10 +146,7 @@ export function RemoveDeployEntry(kind, id, entry)
 {
     if (kind === DeckKind)
     {
-        editDeck(id, deck => ({
-            ...deck,
-            cardIds: deck.cardIds.filter(cardId => cardId !== entry),
-        }));
+        commitDecks(DecksWithoutCard(state.customDecks || [], id, entry));
         return;
     }
     RemoveItemsFromLoadout(id, [entry]);

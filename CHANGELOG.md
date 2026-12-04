@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-04
+
+- **Deploy & Lists keeps deck copy counts right** ([#3243](https://github.com/cehinds/AshenSpire/pull/3243), `0.7.5.452`). Removing a card from a deck drops its copy count, so adding it back deploys one copy, not the old number.
+
 ## 2026-12-02
 
 - **Score Studio adds deployable decks and loadouts with a local test build** ([#3242](https://github.com/cehinds/AshenSpire/pull/3242), `0.7.5.452`). Decks hold cards and loadouts hold gear; Deploy & Play tries them in a local build and Reset restores stock. A one-row gallery toolbar, tile menus, drag and drop and a dockable Deploy & Lists pane come with it.
