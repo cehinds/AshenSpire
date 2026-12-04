@@ -176,7 +176,8 @@ test('saved undocking and views restore without opening a dialog; keyboard resiz
   assert.equal(stored.get('ashenspire:studioInspectorW'), '440');
   assert.ok(doc.getElementById('tab-items').querySelector('#studio-customization-pane'));
   assert.equal(api.getView(), 'design');
-  assert.throws(() => api.setView('invented'), /Unknown customization view/);
+  assert.doesNotThrow(() => api.setView('invented'));
+  assert.equal(api.getView(), 'design', 'an unknown view changes nothing');
   api.setView('weights'); api.open();
   assert.equal(api.getView(), 'weights', 'opening an undocked view keeps its active content');
   assert.equal(doc.getElementById('card-editor-modal').open, true);
@@ -706,7 +707,8 @@ test('a view list from the registry decides which views exist', () => withKitDom
   assert.deepEqual(viewOptionIds(doc), ['properties', 'rules']);
   assert.equal(api.hasView('play'), false);
   assert.equal(api.hasView('rules'), true);
-  assert.throws(() => api.setView('play'), /Unknown customization view/);
+  assert.doesNotThrow(() => api.setView('play'));
+  assert.equal(api.getView(), 'properties', 'the view stays');
   assert.equal(doc.getElementById('customization-view').querySelectorAll('option')[1].textContent, 'Rules');
 }));
 
@@ -753,4 +755,32 @@ test('a view whose element the page lacks has its tab hidden, one the Studio han
   assert.equal(tab('design').hidden, false, 'its element is on the page');
   assert.equal(tab('decks').hidden, false, 'the Studio hands its element over');
   assert.equal(tab('play').hidden, true, 'its element is not on the page');
+}));
+
+test('asking for a view the pane does not have goes to the resolver, never throws, keeps the view', () => withKitDom(dom => {
+  const asked = [];
+  const stored = new Map();
+  const { api } = fixture(dom, stored, {
+    featureViews: () => [{ id: 'properties', label: 'Properties' }, { id: 'rules', label: 'Rules' }],
+    resolveView: id => asked.push(id),
+  });
+  api.setView('rules');
+  stored.delete('ashenspire:scoreStudioCustomizationView:v1');
+  api.setView('play');
+  api.setView('weights');
+  assert.deepEqual(asked, ['play', 'weights']);
+  assert.equal(api.getView(), 'rules');
+  assert.equal(stored.has('ashenspire:scoreStudioCustomizationView:v1'), false, 'nothing was saved');
+}));
+
+test('a view that leaves the list is left for Properties without overwriting the saved view', () => withKitDom(dom => {
+  const key = 'ashenspire:scoreStudioCustomizationView:v1';
+  const stored = new Map([[key, 'play']]);
+  const state = { list: OLD_VIEW_IDS.map((id) => ({ id, label: id })) };
+  const { api } = fixture(dom, stored, { featureViews: () => state.list });
+  assert.equal(api.getView(), 'play');
+  state.list = state.list.filter((entry) => entry.id !== 'play');
+  api.syncViews();
+  assert.equal(api.getView(), 'properties');
+  assert.equal(stored.get(key), 'play', 'the choice made by hand is kept for the next start');
 }));

@@ -1274,21 +1274,28 @@ export function initCardEditorDock(ctx)
         renderViewChoices();
         if (!viewIds().includes(view))
         {
-            setView(DEFAULT_VIEW);
+            setView(DEFAULT_VIEW, { persist: false });
             return;
         }
         refresh();
     }
-    function setView(value)
+    // A view this pane does not have (its feature is a dock pane, or switched off) goes to the
+    // resolver, which shows it where it lives or says so; nothing here throws.
+    // `persist: false` is for changes the pane makes itself, which must not replace the saved view.
+    function setView(value, { persist = true } = {})
     {
         if (!viewIds().includes(value))
         {
-            throw new Error(`Unknown customization view '${value}'`);
+            ctx.resolveView?.(value);
+            return;
         }
         view = value;
         try
         {
-            storage?.setItem(VIEW_KEY, value);
+            if (persist)
+            {
+                storage?.setItem(VIEW_KEY, value);
+            }
         }
         catch
         {

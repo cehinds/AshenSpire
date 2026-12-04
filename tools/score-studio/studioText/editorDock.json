@@ -376,5 +376,7 @@
     },
     "applied": "Applied {template} to {name}.",
     "rebalance": "Rebalance power"
-  }
+  },
+  "viewOff": "{view} is switched off in Settings.",
+  "viewUnknown": "There is no view called {view}."
 }

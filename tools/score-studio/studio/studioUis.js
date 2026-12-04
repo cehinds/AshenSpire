@@ -100,11 +100,16 @@ import {
     IsFeaturePaneShown,
     OnDockModeChange,
     OnDockPanesChanged,
+    RevealPane,
     RevealRole,
 } from './dock/dockWorkspace.js';
-import { CurrentViews } from './features/featureViews.js';
+import {
+    CurrentViews,
+    ResolveMissingView,
+} from './features/featureViews.js';
 import { StudioText } from '../studioText.js';
 import {
+    KnownFeatures,
     OnFeaturesChanged,
     ResolvedFeatures,
 } from './features/featureRegistry.js';
@@ -462,6 +467,13 @@ function initEditorDock()
         renderPaneActions: CreatePaneActions(),
         dockHost: () => DockHostForRole(DockRoles.customization),
         featureViews: () => CurrentViews(ResolvedFeatures(), IsFeaturePaneShown, StudioText),
+        resolveView: viewId => ResolveMissingView(viewId, {
+            known: KnownFeatures(),
+            resolved: ResolvedFeatures(),
+            revealPane: RevealPane,
+            notify: Toast,
+            text: StudioText,
+        }),
         revealInDock: () => RevealRole(DockRoles.customization),
         narrowQuery: NARROW_LAYOUT_QUERY,
         renameCard: () =>
