@@ -430,3 +430,16 @@ test('closing a window with a split of groups closes every pane in it', () =>
     assert.deepEqual(Object.keys(started.layout.floats), []);
   });
 });
+
+test('opening an auto-hidden document from its edge tab starts its Studio tab', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { started, tabClicks } = startWith(dom);
+    started.actions.MovePane('effects', { kind: 'zone', zone: 'left' });
+    started.layout.SetAutoHide('left', true);
+    tabClicks.length = 0;
+    started.actions.EdgeClick('left', 'effects');
+    assert.equal(tabClicks.at(-1), 'effects');
+  });
+});
