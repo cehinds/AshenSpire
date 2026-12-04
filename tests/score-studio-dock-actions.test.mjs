@@ -488,3 +488,21 @@ test('the old index survives a save and a reload of the layout', () =>
     again.Teardown();
   });
 });
+
+test('floating a pane out of a split lets the pane left behind take the whole space again', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage());
+    const groupId = started.layout.FindGroup('properties').id;
+    started.actions.MovePane('sandbox', { kind: 'split', node: groupId, side: 'bottom' });
+    const groupElement = () => started.renderer.Root.querySelector(`[data-node="${groupId}"]`);
+    assert.ok(groupElement(), 'the Properties group is drawn');
+    assert.notEqual(groupElement().style.flex, '', 'in a split it has a share of the space');
+    started.actions.MovePane('sandbox', { kind: 'float', rect: { left: 40, top: 40 } });
+    assert.equal(started.layout.FindGroup('properties').id, groupId);
+    assert.equal(groupElement().style.flex, '', 'alone again it carries no leftover share');
+    started.Teardown();
+  });
+});

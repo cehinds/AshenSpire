@@ -25,6 +25,7 @@ const DOM = workspace.dom;
 const { classes: CLASSES, attributes: ATTRIBUTES, tags: TAGS, events: EVENTS } = DOM;
 const ZONES = workspace.zones;
 const SIDE_ZONES = workspace.sideZones;
+const NO_SHARE = '';
 const FIRST = 0;
 
 function setHidden(element, hidden)
@@ -194,11 +195,15 @@ export class DockRenderer
         ApplyZoneSize(this, zone);
     }
 
+    // A node's share of a split is set by its parent split after this; a node that left its
+    // split must not keep the old share.
     NodeElement(id, placed)
     {
-        return this.layout.nodes[id] instanceof Split
+        const element = this.layout.nodes[id] instanceof Split
             ? RenderSplit(this, id, placed)
             : RenderGroup(this, id, placed);
+        element.style.flex = NO_SHARE;
+        return element;
     }
 
     /** The cached view record of a node; `build()` makes it on first use. */
