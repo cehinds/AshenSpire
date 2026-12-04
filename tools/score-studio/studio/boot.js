@@ -32,6 +32,7 @@ import {
     SelectStudioItem,
 } from './cardGallery.js';
 import { ShowGallery } from './galleryView.js';
+import { RestoreSharedAllState } from './gallerySections.js';
 import { SyncAllViews } from './views.js';
 import { PopulateRebalanceStatusOptions } from './rebalancePreview.js';
 import { InitSandboxEnemies } from './sandbox.js';
@@ -190,6 +191,7 @@ function restoreWorkingContext()
         cardSearch,
         cardFilters,
     });
+    RestoreSharedAllState(cardSearch);
     StudioUi.deckListPanelUi?.restore({
         deckId,
         search: deckSearch,

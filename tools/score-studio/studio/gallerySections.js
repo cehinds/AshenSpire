@@ -20,8 +20,10 @@ import {
 import { GetFilteredCards } from './cardGallery.js';
 import {
     RenderItemCardPreview,
+    RenderItemsGrid,
     SortedFilteredItems,
 } from './itemsGallery.js';
+import { RestoredItemSearch } from './galleryAllSync.js';
 import { CreateLazyRenderer } from './kit/lazyRender.js';
 import { CreateCoalescedRender } from './kit/coalescedRender.js';
 import {
@@ -261,4 +263,22 @@ export function Wire()
             followRender.Request();
         }
     });
+}
+
+/** After a reload restores the Cards search, gives the All view's Items search the same query. */
+export function RestoreSharedAllState(cardSearch)
+{
+    const itemSearch = document.getElementById(sectionConfig.itemSearchId);
+    const restored = RestoredItemSearch({
+        showsAll: ShowsAll(sectionConfig.gallery),
+        cardSearch,
+        itemSearch: itemSearch?.value,
+    });
+    if (restored === null || !itemSearch)
+    {
+        return;
+    }
+    itemSearch.value = restored;
+    RenderItemsGrid();
+    followRender.Request();
 }

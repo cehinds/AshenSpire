@@ -59,6 +59,7 @@
     "rootMargin": "200px",
     "artClass": "item-tile-art"
   },
+  "itemSearchId": "item-filter-search",
   "newLoadoutNameKey": "gallery.sections.newLoadoutName",
   "deckFileUi": "deckFileUi",
   "deckFileMethod": "OpenNew",
