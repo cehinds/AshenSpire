@@ -19,9 +19,7 @@
       "url": "/tools/score-studio/index.html",
       "ready": "[data-workspace-ready]",
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"Window\")"
-        },
+        {"$include": "shared/studio-open-menu-window.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },
@@ -60,9 +58,7 @@
       "url": "/tools/score-studio/index.html",
       "ready": "[data-workspace-ready]",
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"Window\")"
-        },
+        {"$include": "shared/studio-open-menu-window.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },

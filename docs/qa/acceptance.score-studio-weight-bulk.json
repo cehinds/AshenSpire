@@ -24,9 +24,7 @@
             "ms": 4000
           }
         },
-        {
-          "click": ".topbar [data-menu]:text-is(\"Window\")"
-        },
+        {"$include": "shared/studio-open-menu-window.json"},
         {
           "click": ".menu .mi:has-text(\"☐Weights\")"
         },
@@ -120,9 +118,7 @@
             "ms": 4000
           }
         },
-        {
-          "click": ".topbar [data-menu]:text-is(\"Window\")"
-        },
+        {"$include": "shared/studio-open-menu-window.json"},
         {
           "click": ".menu .mi:has-text(\"☐Weights\")"
         },
@@ -194,9 +190,7 @@
             "ms": 4000
           }
         },
-        {
-          "click": ".topbar [data-menu]:text-is(\"Window\")"
-        },
+        {"$include": "shared/studio-open-menu-window.json"},
         {
           "click": ".menu .mi:has-text(\"☐Weights\")"
         },

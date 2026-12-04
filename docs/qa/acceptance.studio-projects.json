@@ -16,9 +16,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "wait": {
             "ms": 400
@@ -80,9 +78,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "click": ".menu .mi:has-text(\"New project\")"
         },
@@ -146,9 +142,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "click": ".menu .mi:has-text(\"New project\")"
         },
@@ -174,9 +168,7 @@
             "ms": 6000
           }
         },
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "click": ".menu .mi:has-text(\"Open project\")"
         },
@@ -229,9 +221,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "click": ".menu .mi:has-text(\"New project\")"
         },
@@ -257,9 +247,7 @@
             "ms": 6000
           }
         },
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "click": ".menu .mi:has-text(\"Open project\")"
         },
@@ -308,9 +296,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "click": ".menu .mi:has-text(\"Save project as\")"
         },
@@ -371,9 +357,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "wait": {
             "ms": 400
@@ -429,9 +413,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "click": ".menu .mi:has-text(\"New deck\")"
         },
@@ -484,9 +466,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"File\")"
-        },
+        {"$include": "shared/studio-open-menu-file.json"},
         {
           "click": ".menu .mi:has-text(\"Import / export\")"
         },

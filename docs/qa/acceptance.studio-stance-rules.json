@@ -257,9 +257,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {
-          "click": ".topbar [data-menu]:text-is(\"Window\")"
-        },
+        {"$include": "shared/studio-open-menu-window.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\"):has(.ic:text-is(\"☐\"))"
         },
@@ -796,9 +794,7 @@
             "ms": 500
           }
         },
-        {
-          "click": ".topbar [data-menu]:text-is(\"Tools\")"
-        },
+        {"$include": "shared/studio-open-menu-tools.json"},
         {
           "click": ".menu .mi:has-text(\"Test selected card in simulator\")"
         },
@@ -855,9 +851,7 @@
             "ms": 500
           }
         },
-        {
-          "click": ".topbar [data-menu]:text-is(\"Tools\")"
-        },
+        {"$include": "shared/studio-open-menu-tools.json"},
         {
           "wait": {
             "ms": 300
