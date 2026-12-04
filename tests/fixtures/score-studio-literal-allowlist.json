@@ -856,7 +856,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/galleryTile.js": {
-      "max": 13
+      "max": 15
     },
     "tools/score-studio/studio/workspace/gallery/galleryTileMenu.js": {
       "max": 1

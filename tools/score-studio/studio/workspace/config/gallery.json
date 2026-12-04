@@ -42,6 +42,7 @@
     "more": "more",
     "name": "name",
     "meta": "meta",
+    "staleChip": "text-warn-chip",
     "cell": "cell",
     "cellClass": "c-class",
     "cellDetail": "c-detail",
