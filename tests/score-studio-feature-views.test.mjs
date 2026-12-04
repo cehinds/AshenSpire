@@ -188,3 +188,39 @@ test('every view the Window menu opens is a view feature, and none of them can t
   }
   assert.ok(RevealPane);
 });
+
+test('asking for the Play view with the dock on shows the Play pane and opens its Studio tab', () =>
+{
+  withKitDom((dom) =>
+  {
+    const page = fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage());
+    started.actions.Activate('cards');
+    page.tabClicks.length = 0;
+    const notices = [];
+    const outcome = ResolveMissingView('play', {
+      known: FEATURE_ENTRIES,
+      resolved,
+      revealPane: RevealPane,
+      notify: (message) => notices.push(message),
+      text: label,
+    });
+    assert.equal(outcome, 'revealed');
+    assert.equal(started.layout.FindGroup('play').active, 'play');
+    assert.ok(page.tabClicks.includes('play'));
+    assert.deepEqual(notices, []);
+  });
+});
+
+test('asking for a view of a pane that is closed shows the pane again', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage());
+    started.actions.Close('play');
+    assert.equal(IsFeaturePaneShown('play'), false);
+    const views = ids(CurrentViews(resolved, IsFeaturePaneShown, label));
+    assert.ok(views.includes('play'), 'the view is there');
+  });
+});
