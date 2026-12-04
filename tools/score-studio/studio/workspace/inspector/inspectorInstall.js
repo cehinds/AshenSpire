@@ -14,11 +14,19 @@ import { FillBasicsSection } from './basicsSection.js';
 import { FillEffectsSection } from './effectsSection.js';
 import { RenderDHeader } from './dHeader.js';
 import { IsPropertiesView, ReleaseUndrawnView, RenderDView } from './dViews.js';
-import { InspectedCard, OnInspectorChange } from './inspectorState.js';
+import {
+    InspectedCard,
+    InspectedItem,
+    InspectedKind,
+    OnInspectorChange,
+    ShowInspectedKind,
+} from './inspectorState.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 import { FillTagsSection } from './tagsSection.js';
 import { DrawStudioSections } from './studioSections.js';
 import { FillTextSection } from './textSection.js';
+import { FillItemSection } from './itemSections.js';
+import { GalleryKind } from '../../../workingContext.js';
 
 const { selectors, ids } = inspector;
 const SizedClass = sections.classes.sized;
@@ -29,7 +37,15 @@ const SectionFillers = Object.freeze({
     [ids.tags]: FillTagsSection,
     [ids.text]: FillTextSection,
 });
-const state = { shownCardId: undefined };
+const state = {
+    shownCardId: undefined,
+    shownItemKey: undefined,
+};
+
+function showsItem()
+{
+    return InspectedKind() === GalleryKind.Items;
+}
 
 function foldKeyOf(sectionId)
 {
@@ -48,7 +64,14 @@ function drawSection(node, sectionId)
     {
         return;
     }
-    SectionFillers[sectionId]?.(rows, label, InspectedCard());
+    if (showsItem())
+    {
+        FillItemSection(sectionId, rows, label, InspectedItem());
+    }
+    else
+    {
+        SectionFillers[sectionId]?.(rows, label, InspectedCard());
+    }
     const targets = [...rows.children].filter((child) => child !== label);
     FoldPropsSection(label, targets, sectionId);
 }
@@ -92,7 +115,10 @@ function drawProperties(node, head)
     }
     if (IsPropertiesView())
     {
-        DrawStudioSections(body, InspectedCard());
+        if (!showsItem())
+        {
+            DrawStudioSections(body, InspectedCard());
+        }
         addSplitters(body);
         return;
     }
@@ -115,18 +141,34 @@ function onNodeDrawn(node, id, head)
 // Another view redraws only when the card shown changes, so editing inside it is not interrupted.
 function onCardEdited()
 {
+    const kindChanged = ShowInspectedKind(GalleryKind.Cards);
     const shownId = InspectedCard()?.id;
-    if (IsPropertiesView() || shownId !== state.shownCardId)
+    if (kindChanged || IsPropertiesView() || shownId !== state.shownCardId)
     {
         RedrawInspector();
     }
     state.shownCardId = shownId;
 }
 
+// The item counterpart: selecting equipment (or editing it) makes it the one inspected.
+function onItemEdited()
+{
+    const kindChanged = ShowInspectedKind(GalleryKind.Items);
+    const shownKey = InspectedItem()?.key;
+    if (kindChanged || IsPropertiesView() || shownKey !== state.shownItemKey)
+    {
+        RedrawInspector();
+    }
+    state.shownItemKey = shownKey;
+}
+
 /** Installs the inspector on the panels' hooks; returns the function that removes it. */
 export function InstallInspector()
 {
-    StudioUi.workspaceInspectorUi = { refresh: onCardEdited };
+    StudioUi.workspaceInspectorUi = {
+        refresh: onCardEdited,
+        refreshItem: onItemEdited,
+    };
     const removers = [
         OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn),
         OnPanelsHook(PanelsHooks.panelsDrawn, ReleaseUndrawnView),

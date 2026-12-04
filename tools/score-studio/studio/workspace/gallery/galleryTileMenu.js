@@ -57,10 +57,15 @@ function menuEntry(item, entry, tile)
     };
 }
 
-/** The workspace menu entries for a row: Studio's tile actions for its kind, in their order. */
-export function TileMenuEntries(entry, tile)
+/**
+ * The workspace menu entries for a row: Studio's tile actions for its kind, in their order,
+ * without the actions whose ids are in hiddenIds.
+ */
+export function TileMenuEntries(entry, tile, hiddenIds = [])
 {
-    return TileMenuItems(entry.kind).map(item => item.separator
+    return TileMenuItems(entry.kind)
+        .filter(item => !hiddenIds.includes(item.id))
+        .map(item => item.separator
         ? kit.menu.separatorEntry
         : menuEntry(item, entry, tile)
     );

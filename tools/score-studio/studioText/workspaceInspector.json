@@ -283,11 +283,13 @@
     "$note": "The equipment inspector: the header, the sections' names, the rows and the toasts when a gear tile is the one inspected.",
     "noItem": "Pick equipment in the gallery to see it here.",
     "kinds": {
+      "$note": "What each kind of equipment is called.",
       "weapon": "Weapon",
       "armour": "Armour",
       "relic": "Relic"
     },
     "header": {
+      "$note": "The equipment header's tips and toasts.",
       "nameTip": "Item name. Type to rename; Enter saves, Esc cancels.",
       "nameLabel": "Item name",
       "kindTip": "{kind}: what kind of equipment this is. It cannot change.",
@@ -369,6 +371,7 @@
       "none": "No scored parts (raw 0)."
     },
     "autoName": {
+      "$note": "The Use convention name button.",
       "label": "Use convention name",
       "tip": "Set this item's name to its convention name.",
       "done": "Named {name}."

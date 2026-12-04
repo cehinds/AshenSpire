@@ -13,12 +13,15 @@ import { RenameCard } from './cardFieldEdits.js';
 import {
     CurrentView,
     InspectedCard,
+    InspectedKind,
     LockedCardId,
     SetLockedCardId,
 } from './inspectorState.js';
 import { PickAndApply, ValueButton } from './inspectorUi.js';
 import { ViewLabel, ViewMenuItems } from './dViews.js';
 import { RedrawInspector } from './inspectorRedraw.js';
+import { ItemHeaderParts } from './itemHeader.js';
+import { GalleryKind } from '../../../workingContext.js';
 
 const { classes, tags, attributes, glyphs, menu, fit } = inspector;
 const HEADER = 'workspaceInspector.header';
@@ -166,15 +169,25 @@ const headObserver = typeof ResizeObserver === 'undefined'
         FitDHead(entry.target);
     }));
 
-/** Fills the header element (the node head's .custom div) for the inspected card. */
+function cardParts(head)
+{
+    const card = InspectedCard();
+    return {
+        identity: card
+            ? identityOf(card)
+            : El(tags.div, classes.dCard),
+        right: rightOf(card, head),
+    };
+}
+
+/** Fills the header element (the node head's .custom div) for the inspected card or item. */
 export function RenderDHeader(head)
 {
     head.classList.add(classes.dHead);
-    const card = InspectedCard();
-    const identity = card
-        ? identityOf(card)
-        : El(tags.div, classes.dCard);
-    head.append(identity, viewButton(), rightOf(card, head));
+    const parts = InspectedKind() === GalleryKind.Items
+        ? ItemHeaderParts(head)
+        : cardParts(head);
+    head.append(parts.identity, viewButton(), parts.right);
     headObserver?.observe(head);
     queueMicrotask(() => FitDHead(head));
 }
