@@ -9,6 +9,7 @@ const listeners = new Set();
 const ui = {
     view: views.default,
     lockedCardId: null,
+    openEffectKey: null,
     prefs: null,
 };
 
@@ -92,6 +93,21 @@ export function InspectedCard()
 {
     const locked = state.cards.find((card) => card.id === ui.lockedCardId);
     return locked ?? state.cards.find((card) => card.id === state.selectedCardId);
+}
+
+/** The key of the effect row unfolded, or null; it is not kept past the page. */
+export function OpenEffectKey()
+{
+    return ui.openEffectKey;
+}
+
+/** Unfolds the effect row with this key, or folds it when it is the open one. */
+export function ToggleOpenEffect(key)
+{
+    ui.openEffectKey = ui.openEffectKey === key
+        ? null
+        : key;
+    NotifyInspectorChange();
 }
 
 /** The Card basics field ids shown, in order. */

@@ -11,6 +11,7 @@ import { GetSectionHeight } from '../panels/panelsSectionsModel.js';
 import { IsFolded } from '../panels/panelsStore.js';
 import { Pixels } from '../kit/el.js';
 import { FillBasicsSection } from './basicsSection.js';
+import { FillEffectsSection } from './effectsSection.js';
 import { RenderDHeader } from './dHeader.js';
 import { IsPropertiesView, ReleaseUndrawnView, RenderDView } from './dViews.js';
 import { InspectedCard, OnInspectorChange } from './inspectorState.js';
@@ -22,6 +23,7 @@ const SizedClass = sections.classes.sized;
 const CardSectionIds = Object.values(ids).filter((id) => id !== ids.properties);
 const SectionFillers = Object.freeze({
     [ids.basics]: FillBasicsSection,
+    [ids.effects]: FillEffectsSection,
     [ids.text]: FillTextSection,
 });
 const state = { shownCardId: undefined };

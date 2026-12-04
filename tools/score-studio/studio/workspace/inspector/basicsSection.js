@@ -8,7 +8,7 @@ import { WorkspaceToast } from '../kit/toast.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { BasicsRows, FreeFieldIds } from './cardViewModel.js';
 import { DecorateSectionLabel } from './sectionChrome.js';
-import { PickAndApply } from './inspectorUi.js';
+import { AddLink, PickAndApply } from './inspectorUi.js';
 import { SectionSettings, SetShownFieldIds, ShownFieldIds } from './inspectorState.js';
 
 const { classes, tags, attributes, glyphs, basics } = inspector;
@@ -139,15 +139,11 @@ function addFieldPicker(anchor, card)
 
 function addLink(card)
 {
-    const add = El(tags.span, classes.addLink, basicsText('add'));
-    add.dataset[attributes.menu] = attributes.menuValue;
-    add.title = basicsText('addTip');
-    add.addEventListener(DomEvent.Click, (event) =>
-    {
-        event.stopPropagation();
-        addFieldPicker(add, card);
-    });
-    return add;
+    return AddLink(
+        basicsText('add'),
+        basicsText('addTip'),
+        (anchor) => addFieldPicker(anchor, card),
+    );
 }
 
 /** Fills the Card basics section: the + Add link and chrome on the label, the rows under it. */
