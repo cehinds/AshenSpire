@@ -5,6 +5,7 @@ import { renderCollectibleCard } from '../../../src/ui/components/collectibleCar
 import { RankName } from '../../../src/model/combatPower.js';
 import { livePieceFromEntry, scoreItemEntry } from '../itemStudio.js';
 import { filterMembership } from '../deckCatalog.js';
+import { GetLoadout } from '../loadoutStore.js';
 import { GalleryKind } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
 import { Clone, EscapeHtml, studioRegistries } from './studioCore.js';
@@ -261,6 +262,12 @@ function passesItemFilters(entry, filters)
         return false;
     }
     return !filters.query || itemSearchText(entry, score).includes(filters.query);
+}
+
+/** True when the Items deck filter shows a loadout, so a loadout edit changes the grid. */
+export function ItemsFilteredByLoadout()
+{
+    return GetLoadout(filterValue(ITEM_FILTER_IDS.deck)) !== null;
 }
 
 export function GetFilteredItems()

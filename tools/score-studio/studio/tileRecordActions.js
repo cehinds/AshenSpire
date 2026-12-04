@@ -2,6 +2,7 @@
 import handlerConfig from './tileActionHandlers.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
 import { RunTileAction } from './kit/tileActions.js';
+import { PruneSelection } from './gallerySelection.js';
 import { PushHistory } from './history.js';
 import { Toast } from './toast.js';
 import { SelectStudioCard, SelectStudioItem } from './cardGallery.js';
@@ -157,6 +158,7 @@ function removeItemWithHistory(id)
     }
     PushHistory();
     state.items = state.items.filter(item => item.key !== id);
+    PruneSelection(kinds.item, state.items.map(item => item.key));
     return true;
 }
 

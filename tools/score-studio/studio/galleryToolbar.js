@@ -40,7 +40,10 @@ import {
     GetFilteredCards,
     RenderCardsGrid,
 } from './cardGallery.js';
-import { RenderItemsGrid } from './itemsGallery.js';
+import {
+    ItemsFilteredByLoadout,
+    RenderItemsGrid,
+} from './itemsGallery.js';
 import { ResetGalleryFilters } from './filterPanel.js';
 import { GalleryKind } from '../workingContext.js';
 
@@ -487,6 +490,15 @@ export function RefreshGalleryToolbars()
     RefreshAllLists();
 }
 
+function refreshAfterLoadoutChange()
+{
+    if (ItemsFilteredByLoadout())
+    {
+        RenderItemsGrid();
+    }
+    RefreshGalleryToolbars();
+}
+
 // A grid drew again (search, filter reset): the shown count moved, so count it and re-sync.
 function RefreshAfterRender()
 {
@@ -519,6 +531,6 @@ export function Wire()
     OnGallerySelectionChanged(RefreshSelectionState);
     OnGalleryRendered(RefreshAfterRender);
     // Loadout edits skip SyncAllViews, so the tiles and type counts follow the store directly.
-    OnLoadoutsChanged(RefreshGalleryToolbars);
+    OnLoadoutsChanged(refreshAfterLoadoutChange);
     StudioUi.galleryToolbarUi = { refresh: RefreshGalleryToolbars };
 }
