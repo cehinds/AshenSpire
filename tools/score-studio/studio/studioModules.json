@@ -92,6 +92,12 @@
       "$note": "Reads a saved or configured dock layout into a valid tree, places missing panes at home, and writes it back to JSON. No DOM, no listeners."
     },
     {
+      "id": "dockStudioPane",
+      "path": "./dock/studioPane.js",
+      "enabled": true,
+      "$note": "The dock workspace's panes: StudioPane with its title bar, DocumentPane, ToolPane and InspectorPane, and CreatePane. Builds elements, no listeners beyond its own buttons."
+    },
+    {
       "id": "dockLayout",
       "path": "./dock/dockLayout.js",
       "enabled": true,
