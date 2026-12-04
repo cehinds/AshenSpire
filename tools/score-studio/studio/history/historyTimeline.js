@@ -19,8 +19,38 @@ function parseSnapshot(text)
     }
 }
 
-/** The top-level keys of two snapshots (JSON text) whose content differs. */
+const memo = new Map();
+let memoSize = NONE;
+
+function remember(beforeText, afterText, areas)
+{
+    if (memoSize >= table.memoLimit)
+    {
+        memo.clear();
+        memoSize = NONE;
+    }
+    if (!memo.has(beforeText))
+    {
+        memo.set(beforeText, new Map());
+    }
+    memo.get(beforeText).set(afterText, areas);
+    memoSize += NEXT;
+}
+
+/** The top-level keys of two snapshots (JSON text) whose content differs; each pair is worked out once. */
 export function ChangedAreas(beforeText, afterText)
+{
+    const known = memo.get(beforeText)?.get(afterText);
+    if (known)
+    {
+        return known;
+    }
+    const areas = changedAreas(beforeText, afterText);
+    remember(beforeText, afterText, areas);
+    return areas;
+}
+
+function changedAreas(beforeText, afterText)
 {
     const before = parseSnapshot(beforeText);
     const after = parseSnapshot(afterText);

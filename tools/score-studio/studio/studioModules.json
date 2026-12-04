@@ -279,6 +279,12 @@
       "$note": "The undo and redo stacks for a jump through history: restore the target once, keep the skipped states."
     },
     {
+      "id": "historyView",
+      "path": "./history/historyView.js",
+      "enabled": true,
+      "$note": "The History pane's content: draws the timeline on history events, guards a press on a stale list."
+    },
+    {
       "id": "historyPane",
       "path": "./history/historyPane.js",
       "enabled": true,
