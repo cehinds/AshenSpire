@@ -58,6 +58,7 @@ import {
     consumeReveal,
 } from './galleryActive.js';
 export { SelectStudioCard, SelectStudioItem, RevealActiveTile };
+export { ComputeShiftCount, UpdateCardTileInPlace, GetFilteredCards };
 import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
 import {
     MatchesToolbar,
@@ -65,347 +66,47 @@ import {
     ToolbarViewFor,
 } from './galleryToolbarModel.js';
 
+import {
+    CARD_TILE_KIND,
+    ComputeShiftCount,
+    TileText,
+    UpdateCardTileInPlace,
+    cardTile,
+} from './cardGalleryTiles.js';
+import {
+    GetFilteredCards,
+} from './cardGalleryFilters.js';
+
 export const GallerySearchId = Object.freeze({
     [GalleryKind.Cards]: 'card-search',
     [GalleryKind.Items]: 'item-filter-search',
 });
 const ITEM_INSPECT_LEVEL = 'inspect';
-const NEW_DRAFT_CLASS = 'is-new-draft';
+export const NEW_DRAFT_CLASS = 'is-new-draft';
 const SINGLE_VIEW_CLASS = 'is-single';
 const SINGLE_VIEW_MODE = 'single';
-const HIDDEN_CLASS = 'hidden';
+export const HIDDEN_CLASS = 'hidden';
 const CARDS_GRID_ID = DomIds.cardsGrid;
 const NEW_CARD_BUTTON_ID = 'btn-new-card';
-const SHIFT_COUNT_BADGE_ID = 'shift-count-badge';
-const WEIGHTS_IMPACT_SUMMARY_ID = 'weights-impact-summary';
-const CardFilterId = Object.freeze({
-    type: 'filter-type',
-    class: 'filter-class',
-    rank: 'filter-rank',
-    shift: 'filter-shift',
-    deck: 'filter-deck',
-});
-const SHIFTED_FILTER = 'shifted';
-const DECK_MEMBERSHIP_CARDS = 'cards';
-const COLORLESS_CLASS = 'colorless';
+export const SHIFT_COUNT_BADGE_ID = 'shift-count-badge';
+export const WEIGHTS_IMPACT_SUMMARY_ID = 'weights-impact-summary';
+export const COLORLESS_CLASS = 'colorless';
 const LOADING_SHOT_LOADING = 'loading';
 const ACTIVE_CLASS = 'is-active';
 const VIEW_MODE_BUTTON_IDS = Object.freeze({
     grid: 'view-grid',
     single: 'view-single',
 });
-const TileText = Object.freeze({
-    shiftUp: 'gallery.tiles.shiftUp',
-    shiftDown: 'gallery.tiles.shiftDown',
-    cp: 'gallery.tiles.cp',
-    overriddenMark: 'gallery.tiles.overriddenMark',
-    rankAct: 'gallery.tiles.rankAct',
-    itemOption: 'gallery.tiles.itemOption',
-    classless: 'gallery.toolbar.classless',
-    shiftedSome: 'gallery.shift.some',
-    shiftedNone: 'gallery.shift.none',
-});
-const TileClass = Object.freeze({
-    shiftUp: 'shift-up',
-    shiftDown: 'shift-down',
-    metaSelector: '.gal-meta',
-    insertAtEnd: 'beforeend',
-    stage: 'studio-card-stage',
-    meta: 'studio-card-meta',
-});
-const TILE_TAG = 'div';
-const CARD_TILE_KIND = toolbarConfig.tileKinds.card;
 const CARD_SORT_ACCESSORS = Object.freeze({
     idOf: card => card.id,
     nameOf: card => card.name,
     classOf: card => card.class,
 });
-const SELECT_KEYS = new Set([
-    KeyName.Enter,
-    KeyName.Space,
-]);
 
 // Each gallery's ids in displayed order, as of its last render.
 export const displayedIds = PerGallery(null);
 
-function shiftedRankCount()
-{
-    let shifted = 0;
-    for (const card of state.cards)
-    {
-        const now = ScoreCardEntry(card).rank;
-        const base = state.baselineRanks[card.id];
-        if (base !== undefined && now !== base)
-        {
-            shifted++;
-        }
-    }
-    return shifted;
-}
-
-export function ComputeShiftCount()
-{
-    const shifted = shiftedRankCount();
-    const badge = document.getElementById(SHIFT_COUNT_BADGE_ID);
-    badge.textContent = String(shifted);
-    badge.classList.toggle(HIDDEN_CLASS, shifted === 0);
-    const summary = document.getElementById(WEIGHTS_IMPACT_SUMMARY_ID);
-    if (summary)
-    {
-        summary.textContent = shifted
-            ? StudioText(TileText.shiftedSome, { count: shifted })
-            : StudioText(TileText.shiftedNone);
-    }
-    return shifted;
-}
-
-function shiftHtmlFor(def, sc)
-{
-    const baseRank = state.baselineRanks[def.id];
-    const shift = RankShiftOf(sc.rank, baseRank);
-    if (shift === RankShift.same)
-    {
-        return '';
-    }
-    const rose = shift === RankShift.up;
-    const shiftClass = rose
-        ? TileClass.shiftUp
-        : TileClass.shiftDown;
-    const textKey = rose
-        ? TileText.shiftUp
-        : TileText.shiftDown;
-    const text = StudioText(textKey, {
-        from: baseRank,
-        to: sc.rank,
-    });
-    return `<span class="${shiftClass}">${EscapeHtml(text)}</span>`;
-}
-
-function decorateCardTile(tile, def)
-{
-    DecorateTile(
-        tile,
-        {
-            kind: CARD_TILE_KIND,
-            id: def.id,
-            name: def.name,
-        },
-    );
-    StudioUi.cardSelectionUi?.decorateTile(tile, def);
-    StudioUi.cardEditorDockUi?.decorateTile(tile, def);
-    StudioUi.deckWorkspaceUi?.decorateTile(tile, def);
-}
-
-export function UpdateCardTileInPlace(cardId)
-{
-    const tile = document.querySelector(GalleryTileSelector(GalleryKind.Cards, cardId));
-    const def = state.cards.find(card => card.id === cardId);
-    if (!tile || !def)
-    {
-        return;
-    }
-    const sc = ScoreCardEntry(def);
-    RenderCardWithLayers(
-        def,
-        tile.querySelector(`.${TileClass.stage}`),
-        sc,
-    );
-    tile.querySelector(`.${TileClass.meta}`).replaceChildren(cardCaption(def, sc));
-    tile.title = cardTileTitle(sc);
-    tile.classList.toggle(NEW_DRAFT_CLASS, Boolean(def._newDraft));
-    decorateCardTile(tile, def);
-    StudioUi.deckListPanelUi?.refresh();
-}
-
-function cardClassText(def)
-{
-    const classId = def.class;
-    return classId && classId !== COLORLESS_CLASS
-        ? GalleryClassName(classId)
-        : StudioText(TileText.classless);
-}
-
-function cardMetaText(def, sc)
-{
-    const mark = sc.overridden
-        ? StudioText(TileText.overriddenMark)
-        : '';
-    return GalleryMetaText([
-        cardClassText(def),
-        Capitalise(def.type || ''),
-        StudioText(
-            TileText.cp,
-            {
-                cp: sc.cp,
-                mark,
-            },
-        ),
-    ]);
-}
-
 // The tile caption: name, then "Class · Type · CP n", then the rank shift and stale-text marks.
-function cardCaption(def, sc)
-{
-    const caption = BuildGalleryCaption(def.name, cardMetaText(def, sc));
-    const meta = caption.querySelector(TileClass.metaSelector);
-    const staleChip = HasStaleText(def)
-        ? STALE_TEXT_CHIP
-        : '';
-    meta.insertAdjacentHTML(
-        TileClass.insertAtEnd,
-        shiftHtmlFor(def, sc) + staleChip,
-    );
-    return caption;
-}
-
-function cardTileTitle(sc)
-{
-    return StudioText(
-        TileText.rankAct,
-        {
-            rank: RankName(sc.rank),
-            act: ActForRank(sc.rank),
-        },
-    );
-}
-
-function filterValue(id)
-{
-    return document.getElementById(id).value;
-}
-
-function readCardFilters()
-{
-    return {
-        query: document.getElementById(GallerySearchId[GalleryKind.Cards]).value.trim()
-            .toLowerCase(),
-        type: filterValue(CardFilterId.type),
-        cardClass: filterValue(CardFilterId.class),
-        rank: filterValue(CardFilterId.rank),
-        shift: filterValue(CardFilterId.shift),
-        deck: document.getElementById(CardFilterId.deck)?.value || FILTER_ALL,
-    };
-}
-
-function cardSearchText(card)
-{
-    const tags = (card.tags || []).join(' ');
-    const keywords = (card.keywords || []).join(' ');
-    return `${card.name} ${card.id} ${card.type} ${tags} ${keywords}`.toLowerCase();
-}
-
-function cardPassesFilters(
-    card,
-    filters,
-    deckSet,
-)
-{
-    const sc = ScoreCardEntry(card);
-    if (deckSet && !deckSet.has(card.id))
-    {
-        return false;
-    }
-    const toolbarRow = {
-        classId: card.class,
-        kind: card.type,
-    };
-    if (!MatchesToolbar(ToolbarViewFor(GalleryKind.Cards), toolbarRow))
-    {
-        return false;
-    }
-    if (filters.type !== FILTER_ALL && card.type !== filters.type)
-    {
-        return false;
-    }
-    if (filters.cardClass !== FILTER_ALL && (card.class || COLORLESS_CLASS) !== filters.cardClass)
-    {
-        return false;
-    }
-    if (filters.rank !== FILTER_ALL && String(sc.rank) !== filters.rank)
-    {
-        return false;
-    }
-    if (filters.shift === SHIFTED_FILTER && sc.rank === state.baselineRanks[card.id])
-    {
-        return false;
-    }
-    return !filters.query || cardSearchText(card).includes(filters.query);
-}
-
-export function GetFilteredCards()
-{
-    const filters = readCardFilters();
-    const deckSet = filterMembership(
-        state,
-        filters.deck,
-        DECK_MEMBERSHIP_CARDS,
-    );
-    return state.cards.filter(card =>
-        cardPassesFilters(
-            card,
-            filters,
-            deckSet,
-        )
-    );
-}
-
-function cardTileClassName(def)
-{
-    const classes = [GalleryTileClass[GalleryKind.Cards]];
-    if (def.id === state.selectedCardId)
-    {
-        classes.push(SELECTED_TILE_CLASS);
-    }
-    if (def._newDraft)
-    {
-        classes.push(NEW_DRAFT_CLASS);
-    }
-    return classes.join(' ');
-}
-
-function cardStage(def, sc)
-{
-    const stage = document.createElement(TILE_TAG);
-    stage.className = TileClass.stage;
-    RenderCardWithLayers(
-        def,
-        stage,
-        sc,
-    );
-    return stage;
-}
-
-function cardTile(def)
-{
-    const sc = ScoreCardEntry(def);
-    const tile = BuildGalleryTile({
-        kind: CARD_TILE_KIND,
-        id: def.id,
-        name: def.name,
-        artNode: cardStage(def, sc),
-        captionNodes: cardCaption(def, sc),
-        captionClass: TileClass.meta,
-        className: cardTileClassName(def),
-    });
-    tile.title = cardTileTitle(sc);
-    tile.dataset.cardId = def.id;
-    const selectTile = () =>
-    {
-        SelectStudioCard(def.id);
-    };
-    tile.addEventListener(DomEvent.Click, selectTile);
-    tile.addEventListener(DomEvent.KeyDown, event =>
-    {
-        if (event.target === tile && SELECT_KEYS.has(event.key))
-        {
-            event.preventDefault();
-            selectTile();
-        }
-    });
-    decorateCardTile(tile, def);
-    return tile;
-}
-
 function finishCardsGridLoading(grid)
 {
     StudioUi.cardSelectionUi?.refresh();

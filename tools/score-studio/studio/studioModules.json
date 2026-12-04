@@ -823,6 +823,18 @@
       "$note": "The card gallery: card faces with art layers and rank badge, tiles, card filters, and the setters that make a card or item active. Wire() adds the search box, the filter selects and the grid or single view toggle."
     },
     {
+      "id": "cardGalleryTiles",
+      "path": "./cardGalleryTiles.js",
+      "enabled": true,
+      "$note": "The Cards gallery's tiles: caption, rank shift marks, in-place update."
+    },
+    {
+      "id": "cardGalleryFilters",
+      "path": "./cardGalleryFilters.js",
+      "enabled": true,
+      "$note": "The Cards gallery's filters: reading the controls and which cards pass."
+    },
+    {
       "id": "galleryActive",
       "path": "./galleryActive.js",
       "enabled": true,

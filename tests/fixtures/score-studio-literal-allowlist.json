@@ -124,7 +124,13 @@
       "max": 5
     },
     "tools/score-studio/studio/cardGallery.js": {
-      "max": 50
+      "max": 15
+    },
+    "tools/score-studio/studio/cardGalleryFilters.js": {
+      "max": 13
+    },
+    "tools/score-studio/studio/cardGalleryTiles.js": {
+      "max": 22
     },
     "tools/score-studio/studio/cardIconsCatalog.js": {
       "max": 0

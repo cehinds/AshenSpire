@@ -1,7 +1,12 @@
 // The toolbar's filter model and the re-render of a gallery's current content.
 // Split from galleryToolbar.js with no change in behaviour.
 import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
-import { ToolbarFilterCount, ToolbarViewFor, ViewsFor } from './galleryToolbarModel.js';
+import {
+    ResetGalleryOf,
+    ToolbarFilterCount,
+    ToolbarViewFor,
+    ViewsFor,
+} from './galleryToolbarModel.js';
 import { ShowsAll } from './galleryContentKinds.js';
 import { RenderSections } from './gallerySections.js';
 import { ListsContentOf, RenderLists, ShowsLists } from './listsGallery.js';
@@ -50,9 +55,7 @@ function clickLegacy(galleryKey)
 
 function filterResetKind(galleryKey)
 {
-    return ShowsAll(galleryKey)
-        ? GalleryKind.Cards
-        : ListsContentOf(galleryKey);
+    return ResetGalleryOf(ListsContentOf(galleryKey), galleryKey);
 }
 
 export function filterModel(galleryKey, toolbar)

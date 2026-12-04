@@ -8,6 +8,7 @@ const {
     sortIds,
 } = toolbarConfig;
 const NOT_FOUND = -1;
+const { contentTypes } = toolbarConfig;
 
 const views = new Map();
 
@@ -158,4 +159,11 @@ export function MoveInOrder(displayedIds, movingIds, beforeId)
         ...moved,
         ...rest.slice(slot),
     ];
+}
+
+/** The gallery whose filter controls a content picks: its own, else the toolbar's gallery. */
+export function ResetGalleryOf(contentId, galleryKey)
+{
+    const type = contentTypes.find(candidate => candidate.id === contentId);
+    return type?.gallery ?? galleryKey;
 }

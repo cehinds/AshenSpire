@@ -9,6 +9,7 @@ import {
   MoveInOrder,
   SortRows,
   ToolbarFilterCount,
+  ResetGalleryOf,
 } from '../tools/score-studio/studio/galleryToolbarModel.js';
 
 const ACCESSORS = {
@@ -102,4 +103,13 @@ test('moving puts the ids before the target, or last, and keeps their displayed 
   assert.deepEqual(MoveInOrder(shown, ['d'], 'b'), ['a', 'd', 'b', 'c']);
   assert.deepEqual(MoveInOrder(shown, ['a', 'b'], null), ['c', 'd', 'a', 'b']);
   assert.deepEqual(MoveInOrder(shown, ['c', 'a'], 'd'), ['b', 'a', 'c', 'd']);
+});
+
+test('Clear all filters resets the gallery that owns the content, never a list content', () =>
+{
+  assert.equal(ResetGalleryOf('all', 'cards'), 'cards');
+  assert.equal(ResetGalleryOf('cards', 'cards'), 'cards');
+  assert.equal(ResetGalleryOf('items', 'cards'), 'items');
+  assert.equal(ResetGalleryOf('decks', 'cards'), 'cards', 'Decks have no controls of their own');
+  assert.equal(ResetGalleryOf('loadouts', 'items'), 'items', 'nor do Loadouts');
 });
