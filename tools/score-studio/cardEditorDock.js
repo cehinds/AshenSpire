@@ -515,7 +515,6 @@ export function initCardEditorDock(ctx)
     cardMenu.setAttribute('aria-label', StudioText('editorDock.entity.menuLabel'));
     cardMenu.hidden = true;
     cardMenuWrap.append(cardMenuButton, cardMenu);
-    quick.append(cardMenuWrap);
     const menuItems = () => [...cardMenu.querySelectorAll(DockSelector.EnabledMenuItem)];
     function openCardMenu()
     {
@@ -600,30 +599,18 @@ export function initCardEditorDock(ctx)
             closeCardMenu(false);
         }
     });
+    // The basics stay in Card Basics rows; the header holds only the selection line.
     function placeQuickFields()
     {
-        const showsBasics = view === 'properties' || entityHost !== null;
-        const inHeader = !!scoreSummary && showsBasics && context === 'cards'
-            && isValid('cards') && !previewPrefs.collapsed;
         for (const node of quickFields)
         {
-            if (inHeader)
+            const home = homes.get(node);
+            if (home && home.nextSibling !== node)
             {
-                if (node.parentNode !== quick)
-                {
-                    quick.append(node);
-                }
-            }
-            else
-            {
-                const home = homes.get(node);
-                if (home && home.nextSibling !== node)
-                {
-                    home.after(node);
-                }
+                home.after(node);
             }
         }
-        quick.hidden = !inHeader;
+        quick.hidden = true;
         placeContextFields();
         fitCardToFields();
     }
@@ -654,7 +641,7 @@ export function initCardEditorDock(ctx)
     }
     const entityHead = doc.createElement('div');
     entityHead.className = DockClass.EntityHead;
-    entityHead.append(entityHeading);
+    entityHead.append(entityHeading, select, cardMenuWrap);
     // When filters hide the active entity, one line says so and offers to clear them.
     function clearFiltersAndShowLibrary()
     {
@@ -769,7 +756,6 @@ export function initCardEditorDock(ctx)
     actionStrip.className = paneTable.strip.class;
     toolbar.append(
         label,
-        select,
         viewTabs,
         actionStrip,
         backToDeck,
