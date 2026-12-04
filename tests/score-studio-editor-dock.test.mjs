@@ -601,3 +601,49 @@ test('without a dockHost the pane still sits beside the active gallery', () => w
   const { doc } = fixture(dom, new Map(), { dockHost: () => null });
   assert.ok(doc.getElementById('tab-cards').querySelector('#studio-customization-pane'));
 }));
+
+test('with a dockHost the pane is docked whatever was saved, and the saved choice is kept', () => withKitDom(dom => {
+  const host = dom.document.createElement('div');
+  const stored = new Map([[CARD_EDITOR_DOCK_KEY, 'false']]);
+  const { api } = fixture(dom, stored, { dockHost: () => host });
+  assert.equal(api.isDocked(), true);
+  assert.equal(host.children.length, 1);
+  assert.equal(stored.get(CARD_EDITOR_DOCK_KEY), 'false');
+}));
+
+test('closing the modal puts the pane back in the dockHost and docks it again', () => withKitDom(dom => {
+  const host = dom.document.createElement('div');
+  const { api, doc } = fixture(dom, new Map(), { dockHost: () => host });
+  const pane = host.children[0];
+  api.setDocked(false);
+  assert.notEqual(pane.parentNode, host);
+  doc.querySelector('dialog').dispatchEvent(new dom.Event('close'));
+  assert.equal(pane.parentNode, host);
+  assert.equal(api.isDocked(), true);
+}));
+
+test('Edit and showProperties reveal the pane in the dock', () => withKitDom(dom => {
+  const host = dom.document.createElement('div');
+  const reveals = [];
+  const { api } = fixture(dom, new Map(), {
+    dockHost: () => host,
+    revealInDock: () => reveals.push('reveal'),
+  });
+  api.showProperties();
+  api.edit('b');
+  assert.equal(reveals.length >= 2, true);
+}));
+
+test('redock re-places the pane after the dock host appears or goes away', () => withKitDom(dom => {
+  const host = dom.document.createElement('div');
+  let current = null;
+  const { api, doc } = fixture(dom, new Map(), { dockHost: () => current });
+  const pane = doc.getElementById('studio-customization-pane');
+  assert.ok(doc.getElementById('tab-cards').querySelector('#studio-customization-pane'));
+  current = host;
+  api.redock();
+  assert.equal(pane.parentNode, host);
+  current = null;
+  api.redock();
+  assert.ok(doc.getElementById('tab-cards').querySelector('#studio-customization-pane'));
+}));

@@ -326,12 +326,14 @@ export function initCardEditorDock(ctx)
             storage = null;
         }
     }
+    // While the dock workspace hosts the pane it is always docked; the saved choice is kept.
+    const usesDockHost = () => Boolean(ctx.dockHost?.());
     let docked = true, view = 'properties', context = 'cards', returnTarget = null;
     // A node in the Decks view that hosts the active card's main component instead of the header.
     let entityHost = null;
     try
     {
-        docked = storage?.getItem(CARD_EDITOR_DOCK_KEY) !== 'false';
+        docked = usesDockHost() || storage?.getItem(CARD_EDITOR_DOCK_KEY) !== 'false';
         view = storage?.getItem(VIEW_KEY) || view;
     }
     catch
@@ -1094,6 +1096,7 @@ export function initCardEditorDock(ctx)
             openModal();
             return;
         }
+        ctx.revealInDock?.();
         setPanel('editor');
         pane.scrollIntoView?.({ block: 'start' });
         entityName.focus?.({ preventScroll: true });
@@ -1131,12 +1134,21 @@ export function initCardEditorDock(ctx)
         {
             dialog.close();
         }
-        if (docked)
+        redockAfterModal();
+        doc.body.classList.remove(DockClass.ModalOpen);
+        focusReturn();
+    }
+    // With a dock host the pane always returns there and is docked again; else it follows `docked`.
+    function redockAfterModal()
+    {
+        if (usesDockHost())
+        {
+            setDocked(true);
+        }
+        else if (docked)
         {
             dockPane();
         }
-        doc.body.classList.remove(DockClass.ModalOpen);
-        focusReturn();
     }
     function openModal()
     {
@@ -1160,7 +1172,10 @@ export function initCardEditorDock(ctx)
         docked = !!value;
         try
         {
-            storage?.setItem(CARD_EDITOR_DOCK_KEY, String(docked));
+            if (!usesDockHost())
+            {
+                storage?.setItem(CARD_EDITOR_DOCK_KEY, String(docked));
+            }
         }
         catch
         {
@@ -1253,10 +1268,17 @@ export function initCardEditorDock(ctx)
     // focus to the entity heading, never into a form field.
     function showProperties()
     {
+        ctx.revealInDock?.();
         setView('properties');
         setPanel('editor');
         pane.scrollIntoView?.({ block: 'start' });
         entityName.focus?.({ preventScroll: true });
+    }
+    // The dock workspace was built or torn down: take the saved dock choice again and re-place.
+    function redock()
+    {
+        const stored = storage?.getItem(CARD_EDITOR_DOCK_KEY) !== 'false';
+        setDocked(usesDockHost() || stored);
     }
     function decorate(tile, def, kind)
     {
@@ -1445,10 +1467,7 @@ export function initCardEditorDock(ctx)
         dialog.style.removeProperty('margin');
         dialog.style.removeProperty('left');
         dialog.style.removeProperty('top');
-        if (docked)
-        {
-            dockPane();
-        }
+        redockAfterModal();
         doc.body.classList.remove(DockClass.ModalOpen);
         focusReturn();
     });
@@ -1591,6 +1610,7 @@ export function initCardEditorDock(ctx)
             fitCardToFields();
         },
         showProperties,
+        redock,
         setEntityHost,
         refreshBack: showsBack,
         setPanel,
