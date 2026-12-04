@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { withKitDom } from './helpers/dom.mjs';
 import {
   fakeStudioPage,
@@ -11,7 +12,9 @@ import {
 } from './helpers/dock-workspace-fixture.mjs';
 import { InitFeatures } from '../tools/score-studio/studio/features/featureRegistry.js';
 
-const FAMILIES_FILE = new URL('../tools/score-studio/studio/dock/dockPanes.json', import.meta.url);
+const FAMILIES_FILE = fileURLToPath(
+  new URL('../tools/score-studio/studio/dock/dockPanes.json', import.meta.url),
+);
 const families = JSON.parse(readFileSync(FAMILIES_FILE, 'utf8'));
 
 test('dockPanes.json holds the pane families only; the panes come from the features', () =>
