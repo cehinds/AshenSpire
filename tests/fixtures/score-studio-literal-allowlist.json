@@ -903,6 +903,12 @@
     "tools/score-studio/studio/workspace/deploy/deployTools.js": {
       "max": 14
     },
+    "tools/score-studio/studio/workspace/dialogs/dialogFrame.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/dialogs/dialogMarkup.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/gallery/galleryActions.js": {
       "max": 4
     },
