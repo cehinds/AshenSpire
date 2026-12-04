@@ -62,10 +62,40 @@
       "$note": "Resolves extends chains for the dock's pane families and layouts: ResolveExtends and ResolvePane. No DOM, no listeners."
     },
     {
+      "id": "dockNodes",
+      "path": "./dock/dockNodes.js",
+      "enabled": true,
+      "$note": "The dock layout's node classes: TabGroup and Split with their sizes, plus the JSON reader for one node. No DOM, no listeners."
+    },
+    {
+      "id": "dockTree",
+      "path": "./dock/dockTree.js",
+      "enabled": true,
+      "$note": "Questions and small edits on a dock layout's tree: parents, zones, groups, new ids and where a pane belongs. No DOM, no listeners."
+    },
+    {
+      "id": "dockNormalize",
+      "path": "./dock/dockNormalize.js",
+      "enabled": true,
+      "$note": "Tidies a dock layout after every change: empty containers, one-child and nested same-direction splits, orphans, active tabs and sizes. No DOM, no listeners."
+    },
+    {
+      "id": "dockMoves",
+      "path": "./dock/dockMoves.js",
+      "enabled": true,
+      "$note": "The dock layout's moves: one entry per target kind (zone, tab, split, float) with its check, no-op test and edit. No DOM, no listeners."
+    },
+    {
+      "id": "dockSerialize",
+      "path": "./dock/dockSerialize.js",
+      "enabled": true,
+      "$note": "Reads a saved or configured dock layout into a valid tree, places missing panes at home, and writes it back to JSON. No DOM, no listeners."
+    },
+    {
       "id": "dockLayout",
       "path": "./dock/dockLayout.js",
       "enabled": true,
-      "$note": "The dock workspace's layout model: tab groups, splits, floats, hidden panes, Move, Hide, Show and Normalize, with FromJSON and FromConfig. No DOM, no listeners."
+      "$note": "The dock workspace's layout model: tab groups, splits, floats, hidden panes, Move, Hide, Show and Normalize, with FromJSON and FromConfig, delegating to the dock modules above. No DOM, no listeners."
     },
     {
       "id": "kitVsMenu",
