@@ -3,11 +3,48 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { installDom, rewardDom } from './helpers/dom.mjs';
 import { ComponentsCss, ApplyLayers, ResolveComponent } from '../tools/score-studio/studio/workspace/kit/components.js';
+import { BindFold, FoldMenuHeads } from '../tools/score-studio/studio/workspace/kit/fold.js';
+import { FoldedKeys } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
 import componentData from '../tools/score-studio/studio/workspace/config/components.json' with { type: 'json' };
 import layerData from '../tools/score-studio/studio/workspace/config/layers.json' with { type: 'json' };
 
-const MOCKUP_FILE = new URL('../docs/design/mockup/studio-workspace-mockup.html', import.meta.url);
+const FOLD_KEY = 'test:fold';
+
+// The shared fake DOM, plus the few members the kit uses that it lacks.
+function installKitDom()
+{
+    const dom = rewardDom();
+    const proto = Object.getPrototypeOf(dom.document.createElement('div'));
+    proto.prepend = function prepend(...nodes)
+    {
+        for (const node of nodes)
+        {
+            node.remove();
+            node.parentNode = this;
+            this.children.unshift(node);
+        }
+    };
+    proto.focus = () => undefined;
+    proto.contains = function contains(node)
+    {
+        return node === this || this.children.some(child => child.contains(node));
+    };
+    dom.document.getElementById = id => dom.document.body.querySelector(`#${id}`);
+    dom.document.addEventListener = () => undefined;
+    dom.document.removeEventListener = () => undefined;
+    dom.document.head = dom.document.body;
+    const restore = installDom(dom);
+    return { dom, restore };
+}
+
+function click(node, dom)
+{
+    node.dispatchEvent(new dom.Event('click', { bubbles: true }));
+}
+
+const MOCKUP_FILE =new URL('../docs/design/mockup/studio-workspace-mockup.html', import.meta.url);
 const NEWLINE = '\n';
 const COMPONENTS_FIRST_LINE = 'const PIN_ICON';
 const COMPONENTS_LAST_LINE = '  function makeComponent';
@@ -66,4 +103,39 @@ test('a child component merges its parent and joins the html classes once', () =
     assert.equal(filter.behaviour.searchable, true);
     assert.equal(filter.behaviour.countBadge, true);
     assert.equal(ResolveComponent('noSuchComponent'), null);
+});
+
+test('a fold label hides its targets on click and Enter, and a heading folds up to the divider', () =>
+{
+    const { dom, restore } = installKitDom();
+    try
+    {
+        const label = document.createElement('div');
+        const target = document.createElement('div');
+        const fold = BindFold(label, [target], FOLD_KEY);
+        assert.equal(target.hidden, false);
+        click(label, dom);
+        assert.equal(target.hidden, true);
+        assert.equal(label.getAttribute('aria-expanded'), 'false');
+        assert.ok(FoldedKeys().has(FOLD_KEY));
+        label.dispatchEvent(new dom.Event('keydown', { key: 'Enter' }));
+        assert.equal(target.hidden, false);
+        assert.equal(fold.key, FOLD_KEY);
+
+        const menu = document.createElement('div');
+        const nodes = ['head', 'mi', 'mi', 'hr', 'head', 'mi'].map(name =>
+        {
+            const node = document.createElement(name === 'hr' ? 'hr' : 'div');
+            node.className = name === 'hr' ? '' : name;
+            menu.append(node);
+            return node;
+        });
+        FoldMenuHeads(menu, 'scope');
+        click(nodes[0], dom);
+        assert.deepEqual(nodes.map(node => node.hidden), [false, true, true, false, false, false]);
+    }
+    finally
+    {
+        restore();
+    }
 });
