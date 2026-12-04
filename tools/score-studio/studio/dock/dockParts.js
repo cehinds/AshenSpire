@@ -49,6 +49,7 @@ export function MakePane({ registry, paneId, text, actions, mounts })
     if (built)
     {
         pane.Mount(built);
+        pane.Content = built;
     }
     const mount = mountExisting(pane, entry.mount, mounts);
     if (mount)

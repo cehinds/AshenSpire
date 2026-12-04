@@ -125,3 +125,26 @@ test('a factory that is not registered gives an empty pane, not a throw', () =>
     assert.equal(started.panes.get('ghost').Body.children.length, 0);
   });
 });
+
+test('an element with a Dispose function is told when its pane goes', () =>
+{
+  run((dom, start) =>
+  {
+    fakeStudioPage(dom);
+    let disposed = 0;
+    RegisterPaneFactory('timelineTest', () =>
+    {
+      const element = dom.document.createElement('div');
+      element.Dispose = () =>
+      {
+        disposed += 1;
+      };
+      return element;
+    });
+    start(memoryStorage());
+    RegisterFeature(TIMELINE);
+    assert.equal(disposed, 0);
+    SetFeatureEnabled('timeline', false);
+    assert.equal(disposed, 1);
+  });
+});

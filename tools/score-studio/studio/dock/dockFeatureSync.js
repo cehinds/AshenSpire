@@ -49,6 +49,7 @@ function releasePane(workspace, paneId)
         mount.placeholder.replaceWith(mount.node);
         workspace.mounts.splice(workspace.mounts.indexOf(mount), 1);
     }
+    workspace.panes.get(paneId)?.Content?.Dispose?.();
     workspace.panes.get(paneId)?.Element.remove();
     workspace.panes.delete(paneId);
 }
