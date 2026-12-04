@@ -435,6 +435,9 @@
     "tools/score-studio/studio/galleryActive.js": {
       "max": 10
     },
+    "tools/score-studio/studio/galleryAllSync.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/galleryClasses.js": {
       "max": 0
     },

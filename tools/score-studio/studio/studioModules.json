@@ -607,6 +607,12 @@
       "$note": "Picks which gallery row B follows: the active Studio tab, the last one touched, then the first shown. Pure; no Wire()."
     },
     {
+      "id": "galleryAllSync",
+      "path": "./galleryAllSync.js",
+      "enabled": true,
+      "$note": "Which galleries a shared toolbar change on the All view redraws or resets: Cards and Items. Pure; no Wire()."
+    },
+    {
       "id": "galleryRowB",
       "path": "./galleryRowB.js",
       "enabled": true,
