@@ -7,6 +7,8 @@ import { installDom, rewardDom } from './helpers/dom.mjs';
 import { ComponentsCss, ApplyLayers, ResolveComponent } from '../tools/score-studio/studio/workspace/kit/components.js';
 import { BindFold, FoldMenuHeads } from '../tools/score-studio/studio/workspace/kit/fold.js';
 import { FoldedKeys } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
+import { MenuPosition, ShowMenu } from '../tools/score-studio/studio/workspace/kit/menu.js';
+import { StudioText } from '../tools/score-studio/studioText.js';
 import componentData from '../tools/score-studio/studio/workspace/config/components.json' with { type: 'json' };
 import layerData from '../tools/score-studio/studio/workspace/config/layers.json' with { type: 'json' };
 
@@ -136,6 +138,92 @@ test('a fold label hides its targets on click and Enter, and a heading folds up 
     }
     finally
     {
+        restore();
+    }
+});
+
+const HOST_BOX = {
+    left: 0,
+    top: 0,
+    width: 800,
+    height: 600,
+};
+const MENU_SIZE = {
+    width: 100,
+    height: 80,
+};
+
+function placement(anchorBox, extra = {})
+{
+    return MenuPosition({
+        anchorBox,
+        hostBox: HOST_BOX,
+        zoom: 1,
+        menuSize: MENU_SIZE,
+        alignRight: false,
+        ...extra,
+    });
+}
+
+test('a menu opens under its anchor, flips above when short of room, and clamps at the edges', () =>
+{
+    const anchor = { top: 100, bottom: 120, left: 50, right: 90 };
+    assert.deepEqual(placement(anchor), { top: 124, left: 50 });
+    const low = { ...anchor, top: 560, bottom: 580 };
+    assert.equal(placement(low).top, 476);
+    const cramped = { ...anchor, top: 10, bottom: 30 };
+    assert.equal(MenuPosition({
+        anchorBox: cramped,
+        hostBox: { ...HOST_BOX, height: 100 },
+        zoom: 1,
+        menuSize: MENU_SIZE,
+        alignRight: false,
+    }).top, 4);
+    assert.equal(placement({ ...anchor, left: 790, right: 800 }).left, 696);
+    assert.equal(placement({ ...anchor, left: -50, right: -10 }).left, 4);
+    assert.equal(placement({ ...anchor, right: 300 }, { alignRight: true }).left, 200);
+    const zoomed = placement({ ...anchor, top: 180, bottom: 200 }, { zoom: 2 });
+    assert.equal(zoomed.top, 104);
+});
+
+test('a menu entry with no action is a disabled item with the not-wired tip', () =>
+{
+    const { dom, restore } = installKitDom();
+    const proto = Object.getPrototypeOf(document.createElement('div'));
+    Object.defineProperty(proto, 'offsetWidth', { value: MENU_SIZE.width, configurable: true });
+    Object.defineProperty(proto, 'offsetHeight', { value: MENU_SIZE.height, configurable: true });
+    try
+    {
+        const frame = document.createElement('div');
+        frame.id = 'frame';
+        frame.box = HOST_BOX;
+        document.body.append(frame);
+        const anchor = document.createElement('button');
+        anchor.box = { top: 100, bottom: 120, left: 50, right: 90 };
+        frame.append(anchor);
+        const ran = [];
+        ShowMenu(anchor, [
+            { label: 'Open', run: () => ran.push('open') },
+            { label: 'Later' },
+            '-',
+            { head: 'Group' },
+        ]);
+        const menuNode = frame.querySelector('.menu');
+        const [open, later] = menuNode.querySelectorAll('.mi');
+        assert.equal(menuNode.children.length, 4);
+        assert.equal(later.getAttribute('aria-disabled'), 'true');
+        assert.equal(later.title, StudioText('workspace.notWired'));
+        assert.equal(open.hasAttribute('aria-disabled'), false);
+        click(later, dom);
+        assert.equal(frame.querySelector('.menu'), menuNode);
+        click(open, dom);
+        assert.deepEqual(ran, ['open']);
+        assert.equal(frame.querySelector('.menu'), null);
+    }
+    finally
+    {
+        delete proto.offsetWidth;
+        delete proto.offsetHeight;
         restore();
     }
 });

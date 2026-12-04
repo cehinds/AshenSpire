@@ -1,5 +1,8 @@
 {
   "fold": {
     "tip": "Click to fold or unfold"
+  },
+  "menu": {
+    "deleteTip": "Delete {label}"
   }
 }

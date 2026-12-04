@@ -4,6 +4,12 @@ import kit from '../config/kit.json' with { type: 'json' };
 const { tags } = kit;
 const NO_MATCH = -1;
 
+/** A CSS length in pixels, from a number. */
+export function Pixels(value)
+{
+    return `${value}${kit.pixelUnit}`;
+}
+
 /** A new element with an optional class name and text. */
 export function El(tag, className, text)
 {
