@@ -59,6 +59,10 @@
   "rowSelector": ".list-row",
   "reorderAxis": "y",
   "pointerCursor": "pointer",
+  "searchFlex": "1",
+  "searchDataKey": "search",
+  "frameMountSelector": "[data-node=\"F\"]",
+  "headCustomSelector": ".custom",
   "sortFields": {
     "$note": "The sorts the Filter offers for lists, in order; the words are in workspaceDeploy.filter.sorts.",
     "ids": ["custom", "name", "class", "kind"],
