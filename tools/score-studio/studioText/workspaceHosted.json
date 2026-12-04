@@ -1,0 +1,43 @@
+{
+  "$note": "Words of the hosted panes (studio/workspace/hosted/*.js): Playtest, Terminal, Git, History and the Studio tools that open as panes.",
+  "tools": {
+    "$note": "The tool panes: Effects, Sandbox, Weights, Design and Game rules.",
+    "missing": "This tool is not on the page."
+  },
+  "play": {
+    "$note": "The Playtest pane's tool row and the notes in its body.",
+    "pause": "Pause",
+    "step": "Step",
+    "run": "Run",
+    "runTip": "Start the game in this pane.",
+    "reload": "Reload",
+    "reloadTip": "Load the game again, so it reads the current local build.",
+    "placeTip": "Where the game runs. Drag the panel to put it anywhere else.",
+    "placeOther": "Elsewhere",
+    "missing": "The game is not on this page.",
+    "takenText": "The game is open in the Inspector's Play view.",
+    "takeBack": "Show it here"
+  },
+  "terminal": {
+    "$note": "The Terminal pane: its tabs, their tips, Clear and the empty Errors list.",
+    "tabs": {
+      "$note": "The tab names; {count} is how many problems the Errors tab holds.",
+      "console": "Console",
+      "errors": "Errors",
+      "errorsCount": "Errors {count}"
+    },
+    "tabTips": {
+      "$note": "The tip on each tab.",
+      "console": "Every message Studio showed, newest last.",
+      "errors": "Cards and decks with problems, the same ones the status bar counts."
+    },
+    "clear": "Clear",
+    "clearTip": "Clear the console.",
+    "noErrors": "No errors or warnings."
+  },
+  "git": {
+    "$note": "The Git pane keeps one tab.",
+    "branches": "Branches",
+    "branchesTip": "The branches of this checkout. Press one to switch to it."
+  }
+}
