@@ -30,6 +30,7 @@
     "C:item": "Equipment"
   },
   "gallery": {
+    "$note": "The gallery well tab: its title and tip.",
     "title": "Gallery",
     "tip": "The gallery: loadouts, decks, cards and equipment"
   },
@@ -42,26 +43,32 @@
   "layouts": {
     "$note": "Built-in layouts: the name in Window > Layouts, and its tip.",
     "default": {
+      "$note": "The name and tip of this built-in layout.",
       "name": "Default",
       "note": "Inspector on the right, gallery in C, Terminal folded to the bottom edge."
     },
     "cardEditing": {
+      "$note": "The name and tip of this built-in layout.",
       "name": "Card editing",
       "note": "Inspector and gallery only; nothing at the bottom."
     },
     "coding": {
+      "$note": "The name and tip of this built-in layout.",
       "name": "Coding",
       "note": "Code in C, Solution Explorer and Git on the left, Terminal open."
     },
     "playtesting": {
+      "$note": "The name and tip of this built-in layout.",
       "name": "Playtesting",
       "note": "The game in C, Hierarchy on the left, Terminal open for the console."
     },
     "assetEditing": {
+      "$note": "The name and tip of this built-in layout.",
       "name": "Asset editing",
       "note": "Assets and Structure at the bottom, gallery above."
     },
     "wideGallery": {
+      "$note": "The name and tip of this built-in layout.",
       "name": "Wide gallery",
       "note": "Every dock folded to its edge; the gallery fills the frame."
     },
