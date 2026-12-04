@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { serve } from '../tools/serve.mjs';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const STUDIO_PAGE = process.env.STUDIO_PAGE ?? 'tools/score-studio/index.html';
+const TOAST_STACK = '.toast-stack';
 const REBALANCE_UI_ROUTE = '**/focusedRebalanceUi.js';
 const REBALANCE_UI_ENTRY = /export function InitFocusedRebalanceUi\(context\)\s*\{/;
 const EXPOSE_CONTEXT = 'globalThis.__boundaryContext = context;';
@@ -24,7 +26,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route(REBALANCE_UI_ROUTE, exposeRebalanceContext);
-  await page.goto(`${server.url}tools/score-studio/`); await page.waitForSelector('.studio-card-tile');
+  await page.goto(`${server.url}${STUDIO_PAGE}`); await page.waitForSelector('.tile.card-shape');
   await page.evaluate(() => {
     document.getElementById('btn-subclass-lists').click();
     const classes = document.getElementById('subclass-class'); classes.value = 'reaver'; classes.dispatchEvent(new Event('change'));
@@ -63,7 +65,7 @@ try {
   for (const id of ['subclass-list.bloodletter', 'deleted.custom.deck']) {
     await page.evaluate(id => { const select = document.getElementById('gen-deck'); select.append(new Option('Stale destination', id)); select.value = id; document.getElementById('btn-gen-run').click(); }, id);
     assert.deepEqual(await snapshot(), beforeBlocked);
-    assert.match(await page.locator('#studio-toast').textContent(), id.startsWith('subclass') ? /copy.*custom deck/i : /no longer exists/i);
+    assert.match(await page.locator(TOAST_STACK).textContent(), id.startsWith('subclass') ? /copy.*custom deck/i : /no longer exists/i);
   }
   await page.evaluate(() => document.getElementById('generate-modal').close());
   await page.locator('#btn-auto-balance-cards').evaluate(button => button.click()); await page.waitForSelector('#rebalance-modal[open]');
@@ -73,7 +75,7 @@ try {
     const mode = document.getElementById('rebal-pool-mode'); mode.checked = true; mode.dispatchEvent(new Event('change'));
   });
   const beforePool = await snapshot(); await page.locator('#btn-rebal-apply').evaluate(button => button.click());
-  assert.deepEqual(await snapshot(), beforePool); assert.match(await page.locator('#studio-toast').textContent(), /copy.*custom deck/i);
+  assert.deepEqual(await snapshot(), beforePool); assert.match(await page.locator(TOAST_STACK).textContent(), /copy.*custom deck/i);
   await page.evaluate(() => document.getElementById('rebalance-modal').close());
 
   // A real custom deck remains a writable generation target.

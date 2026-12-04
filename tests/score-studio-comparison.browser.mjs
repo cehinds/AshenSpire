@@ -1,4 +1,4 @@
-// Usage: PLAYWRIGHT_MODULE=/path/to/playwright CHROME=/path/to/chrome
+// Usage: STUDIO_PAGE=tools/score-studio/workspace.html PLAYWRIGHT_MODULE=/path/to/playwright CHROME=/path/to/chrome
 //   node tests/score-studio-comparison.browser.mjs
 // Real browser regression for staged comparisons, compact navigation and exact delete/Undo
 // references.
@@ -17,6 +17,9 @@ import draftConfig from '../tools/score-studio/studio/draft.json' with { type: '
 const FIXTURE_PATH = 'tests/fixtures/score-studio-comparison.json';
 const FACTS_FILE = 'facts.json';
 const ID_TOKEN = '{id}';
+const MENU_TOKEN = '{menu}';
+const ITEM_TOKEN = '{item}';
+const STUDIO_PAGE = process.env.STUDIO_PAGE ?? fixture.pages.studio;
 const JSON_INDENT = 2;
 const PASS_MESSAGE = 'PASS compact comparison, actual mechanics, versions, items, '
     + 'staged Apply/Undo and generated deletion.';
@@ -37,6 +40,12 @@ function cardSelector(name, id)
     return selectors[name].replace(ID_TOKEN, id);
 }
 
+async function runMenuRow(page, row)
+{
+    await page.locator(selectors.menuButton.replace(MENU_TOKEN, row.menu)).click();
+    await page.locator(selectors.menuItem.replace(ITEM_TOKEN, row.item)).first().click();
+}
+
 function seededCards()
 {
     const { base, ids, secondName } = fixture.cards;
@@ -51,9 +60,10 @@ function seededCards()
     ));
 }
 
-function damageChangePattern(damage)
+// The dialog states its own before value (11 on the workspace card, 8 on the bare face).
+function damageChangePattern()
 {
-    return new RegExp(`Damage: ${damage} → (?!${damage}(?:\\s|$))\\d+`);
+    return /Damage: (\d+) → (?!\1(?:\s|$))\d+/;
 }
 
 function cpPattern(cp)
@@ -114,7 +124,7 @@ async function openSeededStudio(viewport, errors)
     // Test instrumentation is served only to this private context; production source stays private.
     await RouteStudioPatches(page, comparisonPatches);
     await seedDraft(page);
-    await page.goto(`${server.url}${fixture.pages.studio}`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${server.url}${STUDIO_PAGE}`, { waitUntil: 'domcontentloaded' });
     await page.locator(cardSelector('cardTile', cards[0].id))
         .waitFor({ timeout: fixture.run.studioReadyTimeoutMs });
     return page;
@@ -133,11 +143,11 @@ async function waitForVariation(page, label)
 
 async function openRebalanceForFirstCard(page)
 {
-    await page.locator(selectors.selectionMode).check();
+    await page.locator(cardSelector('cardTile', cards[0].id)).hover();
     await page.locator(cardSelector('cardSelection', cards[0].id)).check();
     const before = await page.evaluate(() => __comparisonQa.capture());
     const original = await page.evaluate(id => __comparisonQa.measure(id), cards[0].id);
-    await page.locator(selectors.quickBalanceCards).click();
+    await runMenuRow(page, fixture.menus.quickBalanceCards);
     await page.locator(selectors.rebalanceModal).waitFor();
     assert.equal(
         await page.locator(selectors.navigation).isVisible(),
@@ -168,7 +178,7 @@ async function checkPreview(page, original, before)
 {
     assert.match(
         await page.locator(selectors.diff).innerText(),
-        damageChangePattern(original.damage),
+        damageChangePattern(),
         'preview shows a real damage change under shipped weights',
     );
     assert.match(await page.locator(selectors.beforeMetrics).innerText(), cpPattern(original.cp));
@@ -198,7 +208,7 @@ async function walkVariations(page, original)
     await page.locator(selectors.nextVariation).click();
     assert.match(
         await page.locator(selectors.diff).innerText(),
-        damageChangePattern(original.damage),
+        damageChangePattern(),
         'preview shows a real damage change under shipped weights',
     );
     await page.locator(selectors.reroll).click();
@@ -227,7 +237,7 @@ function measureDialog(names)
         };
     };
     return {
-        dialog: box(names.rebalanceModal),
+        dialog: box(names.rebalancePanel),
         header: box(names.rebalanceHeader),
         footer: box(names.rebalanceFooter),
         summary: box(names.rebalanceSummary),
@@ -312,9 +322,10 @@ async function checkTwoCardNavigation(page)
 {
     for (const card of cards)
     {
+        await page.locator(cardSelector('cardTile', card.id)).hover();
         await page.locator(cardSelector('cardSelection', card.id)).check();
     }
-    await page.locator(selectors.quickBalanceCards).click();
+    await runMenuRow(page, fixture.menus.quickBalanceCards);
     await page.locator(selectors.rebalanceModal).waitFor();
     assert.equal(await page.locator(selectors.cardNavigation).isVisible(), true);
     await page.locator(selectors.nextCard).click();
@@ -324,8 +335,7 @@ async function checkTwoCardNavigation(page)
 
 async function checkItemRebalance(page)
 {
-    await page.locator(selectors.galleryContentType).selectOption(fixture.run.itemsContentType);
-    await page.locator(selectors.quickBalanceItems).click();
+    await runMenuRow(page, fixture.menus.quickBalanceItems);
     await page.locator(selectors.rebalanceModal).waitFor();
     await page.locator(selectors.scope).selectOption(fixture.run.currentScope);
     const nextCard = page.locator(selectors.nextCard);
@@ -362,7 +372,7 @@ async function loadGeneratedCatalog(page, catalog)
     {
         globalThis.__comparisonSeed = seed;
     }, fixture.seed);
-    await page.goto(`${server.url}${fixture.pages.studio}`);
+    await page.goto(`${server.url}${STUDIO_PAGE}`);
     await page.locator(selectors.anyCardTile)
         .first()
         .waitFor({ timeout: fixture.run.studioReadyTimeoutMs });
