@@ -2,8 +2,8 @@ import { StudioText } from './studioText.js';
 
 const AddCardClass = Object.freeze(
     {
-        Tile: 'studio-add-card-tile',
-        Button: 'studio-add-card-button',
+        Tile: 'studio-add-card-tile gal-tile gal-new',
+        Button: 'studio-add-card-button ctl gal-new-button',
         Plus: 'studio-add-card-plus',
     },
 );

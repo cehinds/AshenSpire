@@ -183,13 +183,7 @@ function buildWorkflows(
                 await createBlankCard(page, metrics);
                 await createBlankCard(page, metrics);
                 assert.equal(await page.locator('.studio-card-tile').count(), beforeCount + 2);
-                await clickTracked(
-                    page,
-                    metrics,
-                    '#card-selection-mode',
-                    'Enable Select mode',
-                );
-                const checkboxes = page.locator('#cards-grid input[data-card-selection]');
+                const checkboxes = page.locator('#cards-grid .tile-action-check');
                 await checkboxes.nth(0).check();
                 metrics.Click('Check card 1');
                 await checkboxes.nth(1).check();
@@ -222,12 +216,6 @@ function buildWorkflows(
                 );
                 await pause();
                 assert.equal(await page.locator('.studio-card-tile').count(), beforeCount);
-                await clickTracked(
-                    page,
-                    metrics,
-                    '#card-selection-mode',
-                    'Exit Select mode',
-                );
                 metrics.Note('Inline selection bar visible (0 top menus); Undo/Redo verified');
             },
         },

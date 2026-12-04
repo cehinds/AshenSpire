@@ -1,24 +1,4 @@
 /* The single-row gallery toolbar, the Decks and Loadouts tiles, and tile drag and drop marks. */
-body.studio-body .gal-toolbar-row
-{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-}
-body.studio-body .gal-toolbar-row > input[type="search"]
-{
-    flex: 1 1 160px;
-    min-width: 110px;
-    max-width: 240px;
-    height: var(--gal-control-height, 28px);
-    padding: 0 8px;
-    border: 1px solid var(--st-border);
-    border-radius: 5px;
-    background: var(--st-surface-2);
-    color: var(--st-text);
-    font-size: 12px;
-}
 body.studio-body .gal-toolbar-row .card-selection-mode-control
 {
     display: none;
@@ -73,89 +53,24 @@ body.studio-body .gal-actions
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    margin-left: auto;
 }
 body.studio-body .gal-actions > .s-btn,
 body.studio-body .gal-actions .gallery-balance-split .s-btn
 {
     height: var(--gal-control-height, 28px);
 }
-body.studio-body .gal-select-all-wrap
-{
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: var(--st-muted);
-    cursor: pointer;
-    user-select: none;
-}
-body.studio-body .gal-select-all-wrap input
-{
-    margin: 0;
-    accent-color: var(--st-accent);
-    cursor: pointer;
-}
 body.studio-body .gal-filter-wrap
 {
     position: relative;
     display: inline-flex;
 }
-body.studio-body .gal-filter-btn
-{
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--gal-control-height, 28px);
-    height: var(--gal-control-height, 28px);
-    padding: 0;
-    border: 1px solid transparent;
-    border-radius: 5px;
-    background: transparent;
-    color: var(--st-muted);
-    cursor: pointer;
-}
-body.studio-body .gal-filter-btn svg
-{
-    width: 14px;
-    height: 14px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 1.9;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-body.studio-body .gal-filter-btn:hover,
-body.studio-body .gal-filter-btn[aria-expanded="true"]
-{
-    border-color: var(--st-border);
-    background: var(--st-surface-2);
-    color: var(--st-text);
-}
 body.studio-body .gal-filter-btn.has-filters
 {
-    color: var(--st-accent);
+    color: var(--accent);
 }
 body.studio-body .gal-filter-count
 {
-    position: absolute;
-    top: 1px;
-    right: 1px;
-    min-width: 13px;
-    height: 13px;
-    padding: 0 3px;
-    border-radius: 999px;
-    background: var(--st-accent);
-    color: var(--st-bg);
-    font-size: 10px;
-    font-weight: 700;
-    line-height: 13px;
-    text-align: center;
-}
-body.studio-body .gal-filter-count[hidden]
-{
-    display: none;
+    line-height: 15px;
 }
 body.studio-body .gal-filter-menu
 {
@@ -238,11 +153,11 @@ body.studio-body .cards-gallery-pane.is-lists-view > .cards-grid:not(.lists-grid
 }
 body.studio-body .lists-grid
 {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    flex: 1;
     align-content: start;
-    gap: 10px;
-    padding: 14px;
+    padding: 10px;
+    overflow: auto;
+    background: var(--bg);
 }
 body.studio-body .lists-grid[hidden]
 {
@@ -252,44 +167,6 @@ body.studio-body .lists-empty
 {
     grid-column: 1 / -1;
     margin: 0;
-}
-body.studio-body .ws-tile
-{
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-height: 118px;
-    padding: 12px;
-    border: 1px solid var(--st-border);
-    border-radius: 8px;
-    background: var(--st-surface);
-    cursor: grab;
-    user-select: none;
-}
-body.studio-body .ws-tile:hover
-{
-    border-color: var(--st-muted);
-}
-body.studio-body .ws-tile-top
-{
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0 24px 0 22px;
-    color: var(--st-muted);
-    font-size: 10px;
-    text-transform: uppercase;
-}
-body.studio-body .ws-tile-name
-{
-    font-size: 13px;
-    font-weight: 700;
-}
-body.studio-body .ws-tile-meta
-{
-    color: var(--st-muted);
-    font-size: 11px;
 }
 
 /* Drag marks: the insertion bar, valid and dimmed targets, the hovered target */

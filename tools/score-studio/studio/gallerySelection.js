@@ -4,7 +4,7 @@ import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
 import { StudioUi } from './studioState.js';
 import { SetTileSelectionProvider } from './kit/tileActions.js';
 
-const CARD_KIND = toolbarConfig.contentTypes[0].tileKind;
+const CARD_KIND = toolbarConfig.tileKinds.card;
 const sets = new Map();
 const listeners = new Set();
 const renderListeners = new Set();
@@ -119,7 +119,7 @@ export function SelectionOf(kind)
 /** Hands every tile kind's selection to the tile kit. */
 export function InstallSelectionProviders()
 {
-    for (const type of toolbarConfig.contentTypes)
+    for (const type of toolbarConfig.contentTypes.filter(candidate => candidate.tileKind))
     {
         SetTileSelectionProvider(type.tileKind, SelectionOf(type.tileKind));
     }

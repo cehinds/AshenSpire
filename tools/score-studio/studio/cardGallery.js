@@ -16,7 +16,16 @@ import {
     RestoreTileFocus,
 } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
-import { EscapeHtml } from './studioCore.js';
+import {
+    Capitalise,
+    EscapeHtml,
+} from './studioCore.js';
+import { GalleryClassName } from './galleryClasses.js';
+import {
+    BuildGalleryCaption,
+    BuildGalleryTile,
+    GalleryMetaText,
+} from './galleryTile.js';
 import { LOADING_SHOT_MODE, SetCardsLoading, TrackCardsArtLoading } from './loadingUi.js';
 import { HasStaleText, STALE_TEXT_CHIP } from './cardText.js';
 import { ScoreCardEntry, ActForRank } from './cardModel.js';
@@ -88,16 +97,15 @@ const TileText = Object.freeze({
     overriddenMark: 'gallery.tiles.overriddenMark',
     rankAct: 'gallery.tiles.rankAct',
     itemOption: 'gallery.tiles.itemOption',
+    classless: 'gallery.toolbar.classless',
     shiftedSome: 'gallery.shift.some',
     shiftedNone: 'gallery.shift.none',
 });
 const TileClass = Object.freeze({
     shiftUp: 'shift-up',
     shiftDown: 'shift-down',
-    cpChip: 'cp-chip',
-    rankChip: 'rank-chip',
-    metaTitle: 'studio-card-meta-title',
-    metaRow: 'studio-card-meta-row',
+    metaSelector: '.gal-meta',
+    insertAtEnd: 'beforeend',
     stage: 'studio-card-stage',
     meta: 'studio-card-meta',
 });
@@ -199,57 +207,63 @@ export function UpdateCardTileInPlace(cardId)
         tile.querySelector(`.${TileClass.stage}`),
         sc,
     );
-    tile.querySelector(`.${TileClass.meta}`).innerHTML = tileMetaHtml(
-        def,
-        sc,
-        shiftHtmlFor(def, sc),
-    );
+    tile.querySelector(`.${TileClass.meta}`).replaceChildren(cardCaption(def, sc));
+    tile.title = cardTileTitle(sc);
     tile.classList.toggle(NEW_DRAFT_CLASS, Boolean(def._newDraft));
     decorateCardTile(tile, def);
     StudioUi.deckListPanelUi?.refresh();
 }
 
-function cpChipHtml(sc)
+function cardClassText(def)
+{
+    const classId = def.class;
+    return classId && classId !== COLORLESS_CLASS
+        ? GalleryClassName(classId)
+        : StudioText(TileText.classless);
+}
+
+function cardMetaText(def, sc)
 {
     const mark = sc.overridden
         ? StudioText(TileText.overriddenMark)
         : '';
-    const text = StudioText(TileText.cp, {
-        cp: EscapeHtml(sc.cp),
-        mark,
-    });
-    return `<span class="${TileClass.cpChip}">${text}</span>`;
+    return GalleryMetaText([
+        cardClassText(def),
+        Capitalise(def.type || ''),
+        StudioText(
+            TileText.cp,
+            {
+                cp: sc.cp,
+                mark,
+            },
+        ),
+    ]);
 }
 
-function rankChipHtml(sc)
+// The tile caption: name, then "Class · Type · CP n", then the rank shift and stale-text marks.
+function cardCaption(def, sc)
 {
-    const rank = EscapeHtml(RankName(sc.rank));
-    const act = EscapeHtml(ActForRank(sc.rank));
-    const text = StudioText(TileText.rankAct, {
-        rank,
-        act,
-    });
-    return `<span class="${TileClass.rankChip}">${text}</span>`;
-}
-
-// Tile caption: the name on its own line, then CP, rank and act, rank shift and stale-text marker.
-function tileMetaHtml(
-    def,
-    sc,
-    shiftHtml,
-)
-{
-    const name = EscapeHtml(def.name);
+    const caption = BuildGalleryCaption(def.name, cardMetaText(def, sc));
+    const meta = caption.querySelector(TileClass.metaSelector);
     const staleChip = HasStaleText(def)
         ? STALE_TEXT_CHIP
         : '';
-    return `<div class="${TileClass.metaTitle}" title="${name}">${name}</div>
-    <div class="${TileClass.metaRow}">
-      ${cpChipHtml(sc)}
-      ${rankChipHtml(sc)}
-      ${shiftHtml}
-      ${staleChip}
-    </div>`;
+    meta.insertAdjacentHTML(
+        TileClass.insertAtEnd,
+        shiftHtmlFor(def, sc) + staleChip,
+    );
+    return caption;
+}
+
+function cardTileTitle(sc)
+{
+    return StudioText(
+        TileText.rankAct,
+        {
+            rank: RankName(sc.rank),
+            act: ActForRank(sc.rank),
+        },
+    );
 }
 
 function filterValue(id)
@@ -346,25 +360,32 @@ function cardTileClassName(def)
     return classes.join(' ');
 }
 
+function cardStage(def, sc)
+{
+    const stage = document.createElement(TILE_TAG);
+    stage.className = TileClass.stage;
+    RenderCardWithLayers(
+        def,
+        stage,
+        sc,
+    );
+    return stage;
+}
+
 function cardTile(def)
 {
     const sc = ScoreCardEntry(def);
-    const tile = document.createElement(TILE_TAG);
-    tile.className = cardTileClassName(def);
+    const tile = BuildGalleryTile({
+        kind: CARD_TILE_KIND,
+        id: def.id,
+        name: def.name,
+        artNode: cardStage(def, sc),
+        captionNodes: cardCaption(def, sc),
+        captionClass: TileClass.meta,
+        className: cardTileClassName(def),
+    });
+    tile.title = cardTileTitle(sc);
     tile.dataset.cardId = def.id;
-    const metaHtml = tileMetaHtml(
-        def,
-        sc,
-        shiftHtmlFor(def, sc),
-    );
-    tile.innerHTML = `<div class="${TileClass.stage}"></div>`
-        + `<div class="${TileClass.meta}">${metaHtml}</div>`;
-    RenderCardWithLayers(
-        def,
-        tile.querySelector(`.${TileClass.stage}`),
-        sc,
-    );
-    tile.tabIndex = 0;
     const selectTile = () =>
     {
         SelectStudioCard(def.id);

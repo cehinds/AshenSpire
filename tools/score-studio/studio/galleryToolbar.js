@@ -1,5 +1,5 @@
 // The single-row gallery toolbar for the Cards and Items galleries:
-// [type picker] [search] [class picker] funnel ...spacer... [Select all], plus the batch bar.
+// [All + count] ...spacer... [undo redo] [search] [type] [class] [Filter], plus the batch bar.
 // It is built once at boot; later renders only update counts, the badge and the selection.
 import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
@@ -17,8 +17,27 @@ import {
     ClassPickerRows,
     ToolbarFilterCount,
     ToolbarViewFor,
+    ViewsFor,
 } from './galleryToolbarModel.js';
 import { CreateFilterMenu } from './galleryFilterMenu.js';
+import { BuildViewToggle } from './galleryViewMode.js';
+import {
+    ContentCount,
+    ShowsAll,
+    ShownKinds,
+    VisibleEntries,
+} from './galleryContentKinds.js';
+import {
+    RenderSections,
+    SyncSections,
+} from './gallerySections.js';
+import {
+    BuildCount,
+    BuildHistoryGroup,
+    BuildSpacer,
+    BuildToolsSlot,
+    SetCountText,
+} from './galleryToolbarParts.js';
 import {
     ClearSelectionOfKind,
     InstallSelectionProviders,
@@ -59,6 +78,7 @@ const {
     selectors,
     idTemplates,
     classes: classConfig,
+    rowOrder,
 } = toolbarConfig;
 const toolbars = new Map();
 
@@ -67,23 +87,12 @@ function typeOf(contentId)
     return contentTypes.find(type => type.id === contentId);
 }
 
-function contentCount(contentId)
-{
-    const counts = {
-        cards: state.cards.length,
-        items: state.items.length,
-        decks: (state.customDecks || []).length,
-        loadouts: ListLoadouts().length,
-    };
-    return counts[contentId];
-}
-
 function typeRows()
 {
     return contentTypes.map(type => ({
         id: type.id,
         label: StudioText(type.labelKey),
-        meta: String(contentCount(type.id)),
+        meta: String(ContentCount(type.id)),
     }));
 }
 
@@ -162,6 +171,12 @@ function legacyCount(galleryKey)
 
 function rerenderContent(galleryKey)
 {
+    if (ShowsAll(galleryKey))
+    {
+        RenderCardsGrid();
+        RenderSections(galleryKey);
+        return;
+    }
     if (ShowsLists(galleryKey))
     {
         RenderLists(galleryKey);
@@ -180,6 +195,13 @@ function clickLegacy(galleryKey)
     document.getElementById(galleries[galleryKey].filtersButtonId)?.click();
 }
 
+function filterResetKind(galleryKey)
+{
+    return ShowsAll(galleryKey)
+        ? GalleryKind.Cards
+        : ListsContentOf(galleryKey);
+}
+
 function filterModel(galleryKey, toolbar)
 {
     const view = () => ToolbarViewFor(ListsContentOf(galleryKey));
@@ -191,7 +213,10 @@ function filterModel(galleryKey, toolbar)
         kindOptions: () => kindOptions(galleryKey),
         setSort: (sortId) =>
         {
-            view().sort = sortId;
+            ViewsFor(ListsContentOf(galleryKey)).forEach((each) =>
+            {
+                each.sort = sortId;
+            });
             toolbar.afterChange();
         },
         toggleKind: (kindId, on) =>
@@ -210,31 +235,46 @@ function filterModel(galleryKey, toolbar)
         openMoreFilters: () => clickLegacy(galleryKey),
         clearAll: () =>
         {
-            const fresh = ToolbarViewFor(ListsContentOf(galleryKey));
-            fresh.classId = classConfig.allId;
-            fresh.sort = toolbarConfig.defaultSort;
-            fresh.kinds.clear();
-            ResetGalleryFilters(ListsContentOf(galleryKey));
+            ViewsFor(ListsContentOf(galleryKey)).forEach((fresh) =>
+            {
+                fresh.classId = classConfig.allId;
+                fresh.sort = toolbarConfig.defaultSort;
+                fresh.kinds.clear();
+            });
+            ResetGalleryFilters(filterResetKind(galleryKey));
             toolbar.afterChange();
         },
         badgeCount: () => ToolbarFilterCount(view()) + legacyCount(galleryKey),
     };
 }
 
-function selectionKind(galleryKey)
+function visibleEntries(galleryKey)
 {
-    return typeOf(ListsContentOf(galleryKey)).tileKind;
+    return VisibleEntries(galleryKey);
 }
 
-function visibleIds(galleryKey)
+function idsByKind(entries)
 {
-    if (ShowsLists(galleryKey))
+    const byKind = new Map();
+    for (const entry of entries)
     {
-        return VisibleListIds(galleryKey);
+        byKind.set(entry.kind, [...(byKind.get(entry.kind) || []), entry.id]);
     }
-    return ListsContentOf(galleryKey) === GalleryKind.Cards
-        ? GetFilteredCards().map(card => card.id)
-        : displayedIds[GalleryKind.Items] || [];
+    return byKind;
+}
+
+function clearShownSelection(galleryKey)
+{
+    for (const kind of ShownKinds(galleryKey))
+    {
+        ClearSelectionOfKind(kind);
+    }
+}
+
+function pickedCount(galleryKey)
+{
+    return ShownKinds(galleryKey)
+        .reduce((sum, kind) => sum + SelectionOf(kind).count(), 0);
 }
 
 function buildSelectAll(galleryKey)
@@ -245,14 +285,14 @@ function buildSelectAll(galleryKey)
     box.id = FillConfigTemplate(idTemplates.selectAll, { gallery: galleryKey });
     box.addEventListener(DomEvent.Change, () =>
     {
-        const kind = selectionKind(galleryKey);
-        if (box.checked)
+        if (!box.checked)
         {
-            SelectAllOfKind(kind, visibleIds(galleryKey));
+            clearShownSelection(galleryKey);
+            return;
         }
-        else
+        for (const [kind, ids] of idsByKind(visibleEntries(galleryKey)))
         {
-            ClearSelectionOfKind(kind);
+            SelectAllOfKind(kind, ids);
         }
     });
     const text = node(dom.span);
@@ -280,7 +320,7 @@ function buildBatchBar(galleryKey)
     clear.textContent = StudioText(textKeys.batchClear);
     clear.addEventListener(
         DomEvent.Click,
-        () => ClearSelectionOfKind(selectionKind(galleryKey)),
+        () => clearShownSelection(galleryKey),
     );
     bar.append(
         count,
@@ -309,16 +349,10 @@ function rowParts(galleryKey)
     };
 }
 
-function assembleRow(parts, toolbar)
+function legacyHolder(parts, actionNodes)
 {
     const legacy = node(dom.div);
     legacy.hidden = true;
-    const actions = node(dom.div, css.actions);
-    const actionNodes = [
-        parts.newButton,
-        parts.split,
-        parts.pool,
-    ].filter(Boolean);
     const known = new Set([
         parts.search,
         parts.oldType,
@@ -331,17 +365,46 @@ function assembleRow(parts, toolbar)
         parts.filtersButton,
         ...others,
     );
+    return legacy;
+}
+
+function assembleRow(parts, toolbar)
+{
+    const actions = node(dom.div, css.actions);
+    const actionNodes = [
+        parts.newButton,
+        parts.split,
+        parts.pool,
+    ].filter(Boolean);
+    const legacy = legacyHolder(parts, actionNodes);
     actions.append(...actionNodes);
-    parts.row.classList.add(css.row);
-    parts.row.replaceChildren(
-        toolbar.typeHost,
-        parts.search,
-        toolbar.classHost,
-        toolbar.filter.node,
+    parts.row.classList.add(...css.row.split(dom.classSeparator));
+    parts.search.classList.add(...css.search.split(dom.classSeparator));
+    const rowNodes = {
+        selectAll: toolbar.selectAll.label,
+        count: toolbar.count,
+        spacer: BuildSpacer(),
+        history: BuildHistoryGroup(),
+        search: parts.search,
+        type: toolbar.typeHost,
+        class: toolbar.classHost,
+        tools: BuildToolsSlot(),
         actions,
-        toolbar.selectAll.label,
+        display: BuildViewToggle(),
+        filter: toolbar.filter.node,
         legacy,
-    );
+    };
+    parts.row.replaceChildren(...rowOrder.map(partId => rowNodes[partId]));
+}
+
+// The All view has one search box; the equipment section reads the items search, so it follows.
+function shareSearchWithItems(galleryKey, query)
+{
+    const itemSearch = document.getElementById(galleries.items.searchId);
+    if (ShowsAll(galleryKey) && itemSearch)
+    {
+        itemSearch.value = query;
+    }
 }
 
 function buildToolbar(galleryKey)
@@ -352,6 +415,7 @@ function buildToolbar(galleryKey)
         typeHost: node(dom.div, css.typeHost),
         classHost: node(dom.div, css.classHost),
         selectAll: buildSelectAll(galleryKey),
+        count: BuildCount(),
         batch: buildBatchBar(galleryKey),
         signature: '',
         afterChange: () => refreshGallery(galleryKey),
@@ -359,7 +423,12 @@ function buildToolbar(galleryKey)
     toolbar.filter = CreateFilterMenu(filterModel(galleryKey, toolbar));
     assembleRow(parts, toolbar);
     parts.row.parentElement.append(toolbar.batch.bar);
-    parts.search.addEventListener(DomEvent.Input, () => RenderLists(galleryKey));
+    parts.search.addEventListener(DomEvent.Input, () =>
+    {
+        shareSearchWithItems(galleryKey, parts.search.value);
+        RenderLists(galleryKey);
+        RenderSections(galleryKey);
+    });
     toolbars.set(galleryKey, toolbar);
 }
 
@@ -374,35 +443,40 @@ function chooseContent(galleryKey, contentId)
         return;
     }
     SetListsContent(galleryKey, contentId);
+    SyncSections(galleryKey);
     refreshGallery(galleryKey);
 }
 
 // The shown count is measured on a full refresh; a checkbox click only reads it.
 function recountVisible(toolbar)
 {
-    toolbar.visibleIds = visibleIds(toolbar.galleryKey);
+    toolbar.visibleEntries = visibleEntries(toolbar.galleryKey);
 }
 
 // Select all follows the shown tiles only; hidden picks still count for the batch bar.
-function pickedVisibleCount(toolbar, selection)
+function pickedVisibleCount(toolbar)
 {
-    return toolbar.visibleIds.filter(id => selection.isSelected(id)).length;
+    return toolbar.visibleEntries
+        .filter(entry => SelectionOf(entry.kind).isSelected(entry.id)).length;
 }
 
 function syncSelection(toolbar)
 {
     const galleryKey = toolbar.galleryKey;
-    const kind = selectionKind(galleryKey);
-    const selection = SelectionOf(kind);
-    const picked = selection.count();
-    if (toolbar.visibleIds === undefined)
+    const picked = pickedCount(galleryKey);
+    if (toolbar.visibleEntries === undefined)
     {
         recountVisible(toolbar);
     }
-    const total = toolbar.visibleIds.length;
-    const pickedShown = pickedVisibleCount(toolbar, selection);
+    const total = toolbar.visibleEntries.length;
+    const pickedShown = pickedVisibleCount(toolbar);
     toolbar.selectAll.box.checked = total > 0 && pickedShown === total;
     toolbar.selectAll.box.indeterminate = pickedShown > 0 && pickedShown < total;
+    SetCountText(
+        toolbar.count,
+        total,
+        ToolbarViewFor(ListsContentOf(galleryKey)).sort,
+    );
     toolbar.batch.bar.hidden = picked === 0;
     toolbar.batch.count.textContent = StudioText(
         textKeys.batchCount,
@@ -412,7 +486,7 @@ function syncSelection(toolbar)
 
 function syncTileChecks()
 {
-    for (const type of contentTypes)
+    for (const type of contentTypes.filter(candidate => candidate.tileKind))
     {
         const tileSelector = FillConfigTemplate(selectors.tile, { kind: type.tileKind });
         const grid = document.querySelector(tileSelector)?.parentElement;
@@ -454,7 +528,10 @@ function refreshPickers(toolbar)
         StudioText(textKeys.classLabel),
         (id) =>
         {
-            view.classId = id;
+            ViewsFor(contentId).forEach((each) =>
+            {
+                each.classId = id;
+            });
             toolbar.afterChange();
         },
     );
@@ -488,6 +565,10 @@ export function RefreshGalleryToolbars()
     }
     syncTileChecks();
     RefreshAllLists();
+    for (const galleryKey of toolbars.keys())
+    {
+        SyncSections(galleryKey);
+    }
 }
 
 function refreshAfterLoadoutChange()

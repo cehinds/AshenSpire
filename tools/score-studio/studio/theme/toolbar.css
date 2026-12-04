@@ -1,0 +1,137 @@
+/* The gallery toolbar row (mockup area B): one control system, one height, radius and hover.
+   Values come from tokens.css; the rules are the mockup's, scoped to the Studio body. */
+body.studio-body .ctl
+{
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    height: var(--control-h);
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--raised);
+    color: var(--fg);
+    font: inherit;
+    font-size: 12.5px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+body.studio-body .ctl:hover
+{
+    border-color: #3a4152;
+}
+body.studio-body .ctl:focus-visible
+{
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+body.studio-body .ctl:disabled
+{
+    opacity: .4;
+    cursor: default;
+}
+body.studio-body button.ctl,
+body.studio-body label.ctl
+{
+    background: transparent;
+    border-color: transparent;
+}
+body.studio-body button.ctl:not(:disabled):hover,
+body.studio-body label.ctl:hover,
+body.studio-body button.ctl.is-open
+{
+    background: var(--raised);
+    border-color: #3a4152;
+}
+body.studio-body .ctl.icon
+{
+    flex: none;
+    justify-content: center;
+    width: var(--control-h);
+    padding: 0;
+}
+body.studio-body .ctl .count
+{
+    padding: 0 5px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    line-height: 15px;
+}
+body.studio-body .ctl .count[hidden]
+{
+    display: none;
+}
+body.studio-body .ctl .caret
+{
+    color: var(--muted);
+}
+body.studio-body input.ctl
+{
+    background: var(--raised);
+    border-color: var(--line);
+    cursor: text;
+}
+body.studio-body input.ctl::placeholder
+{
+    color: var(--muted);
+}
+
+body.studio-body .toolbar
+{
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+}
+body.studio-body .toolbar .search
+{
+    flex: 0 1 260px;
+    min-width: 110px;
+    width: min(260px, 40%);
+}
+body.studio-body .toolbar .grow
+{
+    flex: 1;
+    min-width: 8px;
+}
+body.studio-body .toolbar .group
+{
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+}
+body.studio-body .toolbar .sep
+{
+    flex: none;
+    width: 1px;
+    height: 18px;
+    margin: 0 4px;
+    background: var(--line);
+}
+body.studio-body .toolbar .tb-extra:empty
+{
+    display: none;
+}
+body.studio-body .toolbar .tb-count
+{
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+body.studio-body .filter-bar:has(> .toolbar)
+{
+    gap: 0;
+    padding: 0;
+    border-bottom: 0;
+    background: var(--panel);
+}

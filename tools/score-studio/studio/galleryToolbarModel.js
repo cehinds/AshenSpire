@@ -21,6 +21,15 @@ export function ToolbarViewFor(galleryKey)
     return views.get(galleryKey);
 }
 
+/** Every view one content choice drives: All drives them all, so a filter holds across kinds. */
+export function ViewsFor(contentId)
+{
+    const contentIds = contentId === toolbarConfig.allContentId
+        ? toolbarConfig.contentTypes.map(type => type.id)
+        : [contentId];
+    return contentIds.map(ToolbarViewFor);
+}
+
 /** A fresh view: every class, no kind filter, the default sort. */
 export function CreateToolbarView()
 {

@@ -517,7 +517,7 @@
       "id": "galleryFilterMenu",
       "path": "./galleryFilterMenu.js",
       "enabled": true,
-      "$note": "The funnel button and its sort, kind and Clear all popover, built when it opens. Listens on the funnel and closes on an outside press."
+      "$note": "The Filter button and its sort, kind and Clear all popover, built when it opens. Listens on the button and closes on an outside press."
     },
     {
       "id": "listsGallery",
@@ -568,7 +568,37 @@
       "path": "./galleryToolbar.js",
       "enabled": true,
       "wiredByBoot": true,
-      "$note": "The single-row toolbar of the Cards and Items galleries: type, search, class, funnel and Select all, with the batch bar. Wired at boot after the gallery controls exist."
+      "$note": "The single-row toolbar of the Cards and Items galleries: All, count, undo and redo, search, type, class and Filter, with the batch bar. Wired at boot after the gallery controls exist."
+    },
+    {
+      "id": "galleryToolbarParts",
+      "path": "./galleryToolbarParts.js",
+      "enabled": true,
+      "$note": "The toolbar's spacer, undo and redo group, shown-count text and tools slot. No Wire(); the toolbar builds them."
+    },
+    {
+      "id": "galleryContentKinds",
+      "path": "./galleryContentKinds.js",
+      "enabled": true,
+      "$note": "Which tile kinds and tiles a gallery shows for its content choice, All included. No Wire()."
+    },
+    {
+      "id": "gallerySections",
+      "path": "./gallerySections.js",
+      "enabled": true,
+      "$note": "The grouped gallery: Loadouts, Decks, Cards and Equipment sections with New tiles. No Wire(); the toolbar draws it."
+    },
+    {
+      "id": "galleryTile",
+      "path": "./galleryTile.js",
+      "enabled": true,
+      "$note": "The mockup gallery tile: kind chip, name, subtitle and art or preview. No Wire()."
+    },
+    {
+      "id": "galleryViewMode",
+      "path": "./galleryViewMode.js",
+      "enabled": true,
+      "$note": "The toggle between compact tiles and full card faces, kept as a body class. No Wire()."
     },
     {
       "id": "menuBuilder",

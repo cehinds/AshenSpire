@@ -1,10 +1,6 @@
 {
   "$note": "The Decks and Loadouts tiles in the gallery grid, read by listsGallery.js and tileDragDrop.js. Words are in studioText/gallery.json under toolbar.",
   "classes": {
-    "tile": "ws-tile lists-tile",
-    "top": "ws-tile-top",
-    "name": "ws-tile-name",
-    "meta": "ws-tile-meta",
     "active": "is-active-entity",
     "empty": "studio-muted lists-empty",
     "tileMain": "lists-tile-main"
