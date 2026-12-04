@@ -8,6 +8,10 @@ import { ComponentsCss, ApplyLayers, ResolveComponent } from '../tools/score-stu
 import { BindFold, FoldMenuHeads } from '../tools/score-studio/studio/workspace/kit/fold.js';
 import { FoldedKeys } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
 import { MenuPosition, ShowMenu } from '../tools/score-studio/studio/workspace/kit/menu.js';
+import {
+    FilterChanges,
+    FilterPopover,
+} from '../tools/score-studio/studio/workspace/kit/filterPopover.js';
 import { ValuePicker } from '../tools/score-studio/studio/workspace/kit/valuePicker.js';
 import {
     DropLineBox,
@@ -236,6 +240,52 @@ test('a value picker marks the current value, filters as you type and offers a t
         delete proto.value;
         delete proto.offsetWidth;
         delete proto.offsetHeight;
+        restore();
+    }
+});
+
+const FILTER_VOCABULARY = {
+    kindLabels: { deck: 'Decks', card: 'Cards' },
+    kindTips: { deck: 'Deck tip.', card: 'Card tip.' },
+    classes: ['Mage', 'Classless'],
+    classTips: {},
+    sorts: [['custom', 'Custom'], ['name', 'Name']],
+    sortTips: { custom: 'Own order.', name: 'A to Z.' },
+};
+
+test('the filter popover narrows, counts its changes and clears back to the defaults', () =>
+{
+    const { dom, restore } = installKitDom();
+    try
+    {
+        const filter = {
+            shown: new Set(['deck', 'card']),
+            defaultShown: ['deck', 'card'],
+            order: ['deck', 'card'],
+            classes: new Set(FILTER_VOCABULARY.classes),
+            sort: 'custom',
+            descending: false,
+        };
+        let refreshes = 0;
+        const menu = FilterPopover(filter, { deck: 3, card: 5 }, () => { refreshes++; }, { vocabulary: FILTER_VOCABULARY });
+        const kindRows = () => menu.querySelectorAll('.mi[data-key]');
+        assert.equal(kindRows()[0].children[2].textContent, 'Decks  ·  3');
+        const box = kindRows()[1].querySelector('input');
+        box.checked = false;
+        box.dispatchEvent(new dom.Event('change'));
+        assert.deepEqual([...filter.shown], ['deck']);
+        assert.equal(FilterChanges(filter, FILTER_VOCABULARY), 1);
+        click(menu.querySelector('.ctl.icon'), dom);
+        assert.equal(filter.descending, true);
+        assert.equal(FilterChanges(filter, FILTER_VOCABULARY), 2);
+        click(menu.querySelector('.link'), dom);
+        assert.deepEqual([...filter.shown].sort(), ['card', 'deck']);
+        assert.equal(filter.descending, false);
+        assert.equal(FilterChanges(filter, FILTER_VOCABULARY), 0);
+        assert.equal(refreshes, 3);
+    }
+    finally
+    {
         restore();
     }
 });

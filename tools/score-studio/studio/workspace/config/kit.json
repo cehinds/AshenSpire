@@ -96,6 +96,60 @@
       "open": "is-open"
     }
   },
+  "filter": {
+    "$note": "The filter popover: its classes and glyphs, the default sort, the fold scopes and the text keys.",
+    "defaultSort": "custom",
+    "step": 1,
+    "countSeparator": "  ·  ",
+    "ariaLabelAttribute": "aria-label",
+    "keyDataKey": "key",
+    "rowSelector": ".mi[data-key]",
+    "handleSelector": ".drag-grip",
+    "axis": "y",
+    "scopes": {
+      "pane": "pane-filter",
+      "gallery": "gallery-filter"
+    },
+    "glyphs": {
+      "up": "▲",
+      "down": "▼",
+      "grip": "⋮⋮",
+      "ascending": "↑",
+      "descending": "↓"
+    },
+    "classes": {
+      "order": "order",
+      "grip": "drag-grip",
+      "control": "ctl",
+      "directionButton": "ctl icon",
+      "sortLine": "sortline",
+      "clear": "mi link"
+    },
+    "textKeys": {
+      "show": "workspaceKit.filter.show",
+      "order": "workspaceKit.filter.order",
+      "all": "workspaceKit.filter.all",
+      "allTip": "workspaceKit.filter.allTip",
+      "moveUp": "workspaceKit.filter.moveUp",
+      "moveDown": "workspaceKit.filter.moveDown",
+      "dragToReorder": "workspaceKit.filter.dragToReorder",
+      "dragTipSuffix": "workspaceKit.filter.dragTipSuffix",
+      "onlyDeployed": "workspaceKit.filter.onlyDeployed",
+      "onlyDeployedTip": "workspaceKit.filter.onlyDeployedTip",
+      "class": "workspaceKit.filter.class",
+      "allClasses": "workspaceKit.filter.allClasses",
+      "allClassesTip": "workspaceKit.filter.allClassesTip",
+      "classTip": "workspaceKit.filter.classTip",
+      "sort": "workspaceKit.filter.sort",
+      "sortBy": "workspaceKit.filter.sortBy",
+      "ascending": "workspaceKit.filter.ascending",
+      "descending": "workspaceKit.filter.descending",
+      "groupByType": "workspaceKit.filter.groupByType",
+      "groupByTypeTip": "workspaceKit.filter.groupByTypeTip",
+      "clear": "workspaceKit.filter.clear",
+      "clearTip": "workspaceKit.filter.clearTip"
+    }
+  },
   "picker": {
     "$note": "The value dropdown: its classes, the current-value mark, and the data keys on its rows.",
     "checkGlyph": "✓",

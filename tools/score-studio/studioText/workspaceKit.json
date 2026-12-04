@@ -10,5 +10,29 @@
     "searchLabel": "Search",
     "use": "Use {value}",
     "empty": "Nothing matches."
+  },
+  "filter": {
+    "show": "Show",
+    "order": "order",
+    "all": "All",
+    "allTip": "Show or hide every type at once.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "dragToReorder": "Drag to reorder",
+    "dragTipSuffix": " Drag ⋮⋮ to reorder.",
+    "onlyDeployed": "Only deployed",
+    "onlyDeployedTip": "Show only lists in the local build.",
+    "class": "Class",
+    "allClasses": "All classes",
+    "allClassesTip": "Show or hide every class at once.",
+    "classTip": "Show {class} cards and lists.",
+    "sort": "Sort",
+    "sortBy": "Sort by",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "groupByType": "Group by type",
+    "groupByTypeTip": "Keep loadouts and decks together.",
+    "clear": "Clear all filters",
+    "clearTip": "Show every type and class, in Custom order."
   }
 }
