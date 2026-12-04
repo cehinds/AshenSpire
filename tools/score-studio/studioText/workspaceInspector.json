@@ -335,7 +335,7 @@
         "text": "This writes {file} in the repo at once. The toast's Undo writes the old number back.",
         "confirm": "Save to file"
       },
-      "poolEntry": "{pool} {key}",
+      "poolEntry": "{pool} pool ({key})",
       "deckCopies": "{name} ×{count}"
     },
     "art": {

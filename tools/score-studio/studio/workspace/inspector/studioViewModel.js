@@ -12,6 +12,7 @@ import { UpgradeCostOf, UpgradeCostPools } from '../../upgradeEdit.js';
 import { AppearancesOf } from '../../cardAppearances.js';
 import { ArtLayerList, ArtLayersCustomised } from '../../cardArtRows.js';
 import { EffectName, StatusName } from './effectsViewModel.js';
+import { ReadableName } from './readableName.js';
 
 const { studioSections, effects } = inspector;
 const { targetRow } = studioSections;
@@ -200,7 +201,7 @@ function poolText(pools)
     }
     return pools
         .map((pool) => studioWords('appearances.poolEntry', {
-            pool: pool.poolId,
+            pool: ReadableName(pool.poolId),
             key: pool.tagKey || pool.scopeKey,
         }))
         .join(studioSections.poolSeparator);

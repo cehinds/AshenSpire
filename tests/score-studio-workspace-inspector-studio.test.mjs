@@ -90,7 +90,7 @@ test('appearances: custom decks, a copies row per starter deck, pools', () =>
   assert.equal(rows[1].action, 'starterCopies');
   assert.equal(rows[1].undoable, false);
   assert.equal(rows[1].value, 1);
-  assert.equal(rows.at(-1).text, 'loot default');
+  assert.equal(rows.at(-1).text, 'Loot pool (default)');
   assert.equal(rows.at(-1).choices, undefined);
 });
 

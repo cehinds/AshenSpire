@@ -11,13 +11,12 @@ import { FormatScore } from '../../inspectorScore.js';
 import { PartLabelAndTitle, RarityDiscountOf } from '../../scoreBreakdown.js';
 import { PartsWithAreaSplit } from '../../scorePartsSplit.js';
 import { Capitalise } from '../../studioCore.js';
+import { ReadableName } from './readableName.js';
 
 const { scoreRowIds, scoreParts } = inspector.studioSections;
 const SCORE_TEXT = 'workspaceInspector.studio.scoreParts';
 const NO_PARTS = {};
 const NO_NUMBER = 0;
-const CAMEL_BOUNDARY = /([a-z])([A-Z])/g;
-const SPACED = '$1 $2';
 
 /** What the rows read from outside the card: its score, parts, rarity discount and words. */
 export const ScorePartsDeps = Object.freeze({
@@ -42,18 +41,14 @@ function words(path, tokens)
     return StudioText(`${SCORE_TEXT}.${path}`, tokens);
 }
 
-// pullRetreat reads "Pull retreat"; a key that is already words keeps its capitals.
-function readable(name)
-{
-    const spaced = name.replace(CAMEL_BOUNDARY, SPACED);
-    return spaced === name
-        ? Capitalise(name)
-        : Capitalise(spaced.toLowerCase());
-}
-
 function prefixOf(key)
 {
     return scoreParts.prefixes.find((entry) => key.startsWith(entry.prefix));
+}
+
+function nameAfter(key, entry)
+{
+    return ReadableName(key.slice(entry.prefix.length));
 }
 
 function labelOf(key)
@@ -61,9 +56,9 @@ function labelOf(key)
     const entry = prefixOf(key);
     if (!entry)
     {
-        return readable(key);
+        return ReadableName(key);
     }
-    return words(`prefixes.${entry.key}`, { name: readable(key.slice(entry.prefix.length)) });
+    return words(`prefixes.${entry.key}`, { name: nameAfter(key, entry) });
 }
 
 function tipOf(key, deps)
@@ -76,7 +71,7 @@ function tipOf(key, deps)
     const entry = prefixOf(key);
     if (entry)
     {
-        return words(`prefixTips.${entry.key}`, { name: readable(key.slice(entry.prefix.length)) });
+        return words(`prefixTips.${entry.key}`, { name: nameAfter(key, entry) });
     }
     const path = `tips.${key}`;
     const text = words(path);
