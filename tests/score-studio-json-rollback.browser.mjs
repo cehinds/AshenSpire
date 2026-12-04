@@ -96,7 +96,7 @@ try {
   const pushHistoryStart = 'export function PushHistory()\n{\n';
   await RouteStudioPatches(page, [
     { find: '\nBootStudio();\n', append: hook },
-    { find: 'export function RenderInspector()', append: inspectorSetter },
+    { find: 'export function RenderInspector(', append: inspectorSetter },
     { find: 'export function SyncAllViews()', append: syncSetter },
     { find: 'export function InGameScore(def)', append: inGameScore },
     { find: 'export function ApplyCardJson()', append: cardJson },
