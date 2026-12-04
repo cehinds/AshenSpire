@@ -2310,6 +2310,72 @@
       "$note": "How row A's right side shrinks: fixed widths first, then smaller ones, then icons, then it"
     },
     {
+      "id": "workspaceGitPane",
+      "path": "./workspace/hosted/gitPane.js",
+      "enabled": true,
+      "$note": "N, Git: the Branches view only, Studio's own branch list (switch asks in Studio's dialog, Fetch,"
+    },
+    {
+      "id": "workspaceHistoryPane",
+      "path": "./workspace/hosted/historyPane.js",
+      "enabled": true,
+      "$note": "Y, History: Studio's timeline of changes (press an entry to step to that state) in the pane body."
+    },
+    {
+      "id": "workspaceHostedDialogs",
+      "path": "./workspace/hosted/hostedDialogs.js",
+      "enabled": true,
+      "$note": "Studio's <dialog> elements wait inside the hidden legacy container, where they cannot show."
+    },
+    {
+      "id": "workspaceHostedInstall",
+      "path": "./workspace/hosted/hostedInstall.js",
+      "enabled": true,
+      "$note": "Starts the hosted panes: Playtest, Terminal, Git, History and the Studio tool panes draw into"
+    },
+    {
+      "id": "workspaceHostElement",
+      "path": "./workspace/hosted/hostElement.js",
+      "enabled": true,
+      "$note": "Moves a parked Studio element into a pane body and gives it back when the pane closes. One host"
+    },
+    {
+      "id": "workspacePlayPane",
+      "path": "./workspace/hosted/playPane.js",
+      "enabled": true,
+      "$note": "J, Playtest: the real game (Studio's Play host and its frame) inside the mockup's pane chrome."
+    },
+    {
+      "id": "workspaceProblemItems",
+      "path": "./workspace/hosted/problemItems.js",
+      "enabled": true,
+      "$note": "What the Terminal's Errors tab lists: the same problems the status bar counts (cards whose JSON"
+    },
+    {
+      "id": "workspaceRevealPane",
+      "path": "./workspace/hosted/revealPane.js",
+      "enabled": true,
+      "$note": "Shows a pane the person asked for: places it where it lives when it is closed, or opens its edge"
+    },
+    {
+      "id": "workspaceTerminalPane",
+      "path": "./workspace/hosted/terminalPane.js",
+      "enabled": true,
+      "$note": "L, Terminal: the Console (every toast Studio shows) and the Errors list (what the status bar"
+    },
+    {
+      "id": "workspaceToastLog",
+      "path": "./workspace/hosted/toastLog.js",
+      "enabled": true,
+      "$note": "The Terminal's Console: every toast Studio shows (saves, deploys, git, errors) is written here"
+    },
+    {
+      "id": "workspaceToolPanes",
+      "path": "./workspace/hosted/toolPanes.js",
+      "enabled": true,
+      "$note": "The Studio tools that open as panes (Effects, Sandbox, Weights, Design, Game rules): each moves"
+    },
+    {
       "id": "workspaceBoot",
       "path": "./workspace/workspaceBoot.js",
       "enabled": true,
