@@ -77,6 +77,10 @@ function pickType(anchor, row)
 {
     PickField(anchor, row, (value) =>
     {
+        if (value === row.value)
+        {
+            return;
+        }
         ItemEdits[row.action](...row.args, value);
         ToastWithUndo(StudioText(`${ITEM_TEXT}.fields.changed`, {
             field: row.label,

@@ -50,9 +50,14 @@ function labelOfPick(row, value)
     return row.choices.find((choice) => choice.value === value)?.label ?? String(value);
 }
 
-// Runs the row's edit, then says what changed with an Undo.
+// Runs the row's edit, then says what changed with an Undo; picking what it already is does
+// nothing, so it leaves no empty undo step or false toast.
 function applyRow(row, value)
 {
+    if (String(value) === String(row.value))
+    {
+        return;
+    }
     ItemEdits[row.action](...row.args, value);
     const name = row.label ?? row.name;
     ToastWithUndo(itemWords(row.changed, {

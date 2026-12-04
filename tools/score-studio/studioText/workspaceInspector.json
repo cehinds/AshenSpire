@@ -435,7 +435,7 @@
       "off": "Off",
       "auto": "Scored",
       "typeNumber": "Type a number…",
-      "changed": "Override {name}: {value}."
+      "changed": "{name}: {value}."
     },
     "parts": {
       "$note": "Score breakdown: where the item's CP comes from.",
