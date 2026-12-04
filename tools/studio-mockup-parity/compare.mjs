@@ -2,6 +2,8 @@
 
 import { Fill } from './config.mjs';
 
+const BOX_DIGITS = 2;
+
 function boxProblems(entry, mockupBox, studioBox, config)
 {
   return entry.compare
@@ -10,8 +12,8 @@ function boxProblems(entry, mockupBox, studioBox, config)
     {
       return Fill(config.text.boxDiff, {
         key,
-        mockup: mockupBox[key],
-        studio: studioBox[key],
+        mockup: Number(mockupBox[key].toFixed(BOX_DIGITS)),
+        studio: Number(studioBox[key].toFixed(BOX_DIGITS)),
       });
     });
 }
@@ -61,25 +63,4 @@ export function CompareFacts(entries, mockupFacts, studioFacts, config)
     }
   });
   return { checked: entries.length - absentInMockup.length, breaches, absentInMockup };
-}
-
-// Runs inside the page: one fact per entry, or null when the selector matches nothing.
-export function ReadFacts(entries)
-{
-  return entries.map((entry) =>
-  {
-    const element = document.querySelector(entry.selector);
-    if (element === null)
-    {
-      return null;
-    }
-    const rect = element.getBoundingClientRect();
-    const computed = getComputedStyle(element);
-    const styles = {};
-    entry.styles.forEach((property) =>
-    {
-      styles[property] = computed.getPropertyValue(property);
-    });
-    return { box: { x: rect.x, y: rect.y, w: rect.width, h: rect.height }, styles };
-  });
 }
