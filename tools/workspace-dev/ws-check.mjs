@@ -70,13 +70,26 @@ async function browserSteps(origin, areas)
     return Succeeded(parity) && Succeeded(shot);
 }
 
+async function startServerWithRetry()
+{
+    try
+    {
+        return await StartServer();
+    }
+    catch (error)
+    {
+        console.log(`server: ${error.message}; trying another port`);
+        return StartServer();
+    }
+}
+
 async function withServer(url, steps)
 {
     if (url)
     {
         return steps(url);
     }
-    const server = await StartServer();
+    const server = await startServerWithRetry();
     try
     {
         return await steps(server.origin);
@@ -84,6 +97,19 @@ async function withServer(url, steps)
     finally
     {
         server.stop();
+    }
+}
+
+async function safely(steps)
+{
+    try
+    {
+        return await steps();
+    }
+    catch (error)
+    {
+        console.log(`browser steps failed: ${error.stack || error}`);
+        return false;
     }
 }
 
@@ -97,7 +123,8 @@ async function main()
     tests.unexpected.forEach((name) => console.log(`tests: FAIL ${name}`));
     const areas = flagValue(args, AREAS_FLAG);
     const givenUrl = flagValue(args, URL_FLAG);
-    const browserOk = await withServer(givenUrl, (origin) => browserSteps(origin, areas));
+    const checkPages = (origin) => browserSteps(origin, areas);
+    const browserOk = await safely(() => withServer(givenUrl, checkPages));
     const ok = registered && tests.ok && browserOk;
     console.log(ok ? 'ws:check OK' : 'ws:check FAILED');
     if (!ok)
