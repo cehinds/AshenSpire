@@ -468,6 +468,9 @@
     "tools/score-studio/studio/history/historyPane.js": {
       "max": 0
     },
+    "tools/score-studio/studio/history/historyStacks.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/history/historyTimeline.js": {
       "max": 0
     },

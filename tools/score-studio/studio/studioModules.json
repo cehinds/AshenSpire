@@ -261,6 +261,24 @@
       "$note": "Status item: the draft status words."
     },
     {
+      "id": "historyList",
+      "path": "./history/historyList.js",
+      "enabled": true,
+      "$note": "The History pane's list of entries."
+    },
+    {
+      "id": "historyTimeline",
+      "path": "./history/historyTimeline.js",
+      "enabled": true,
+      "$note": "The History pane's timeline model: the stacks as one list of states named by what changed."
+    },
+    {
+      "id": "historyStacks",
+      "path": "./history/historyStacks.js",
+      "enabled": true,
+      "$note": "The undo and redo stacks for a jump through history: restore the target once, keep the skipped states."
+    },
+    {
       "id": "historyPane",
       "path": "./history/historyPane.js",
       "enabled": true,

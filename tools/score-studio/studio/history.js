@@ -16,6 +16,7 @@ import { StudioText } from '../studioText.js';
 import historyTable from './history.json' with { type: 'json' };
 import { BindControls } from './kit/controlBinder.js';
 import { WeightSettingsChanged } from './weightSettingsState.js';
+import { JumpStacks } from './history/historyStacks.js';
 import { EmitStudioEvent, StudioEventNames } from './studioEvents.js';
 
 export const DRAFT_STATUS_ID = 'draft-status';
@@ -31,15 +32,16 @@ const DirtyStatusKey = Object.freeze({
 });
 const UNDO_STACK = 'undoStack';
 const REDO_STACK = 'redoStack';
+const ONE_STEP = 1;
 let revision = 0;
 const HistoryActions = Object.freeze({
     undo: () =>
     {
-        stepHistory(UNDO_STACK, REDO_STACK);
+        jumpHistory(UNDO_STACK, REDO_STACK, ONE_STEP);
     },
     redo: () =>
     {
-        stepHistory(REDO_STACK, UNDO_STACK);
+        jumpHistory(REDO_STACK, UNDO_STACK, ONE_STEP);
     },
 });
 
@@ -91,15 +93,25 @@ function restoreOptionalFields(snapshot)
     }
 }
 
-// Moves one snapshot from one stack to the other, keeping the current state on the other side.
-function stepHistory(sourceStackKey, targetStackKey)
+// Moves count states from one stack to the other and restores the target once: one view sync
+// and one draft save, however far the jump goes.
+function jumpHistory(sourceStackKey, targetStackKey, count)
 {
-    if (!state[sourceStackKey].length)
+    if (!count || !state[sourceStackKey].length)
     {
         return;
     }
-    state[targetStackKey].push(SnapshotState());
-    RestoreSnapshot(state[sourceStackKey].pop());
+    const target = JumpStacks({
+        source: state[sourceStackKey],
+        destination: state[targetStackKey],
+        count,
+        current: SnapshotState(),
+    });
+    if (target === null)
+    {
+        return;
+    }
+    RestoreSnapshot(target);
     revision += 1;
     EmitStudioEvent(StudioEventNames.history);
     UpdateUndoButtons();
@@ -166,17 +178,11 @@ export function HistorySnapshots()
     };
 }
 
-/** Steps back and forward by these counts, as that many presses of Undo and Redo. */
+/** Jumps back and forward by these counts, restoring the target state once. */
 export function StepHistory({ undo, redo })
 {
-    for (let step = 0; step < undo; step += 1)
-    {
-        HistoryActions.undo();
-    }
-    for (let step = 0; step < redo; step += 1)
-    {
-        HistoryActions.redo();
-    }
+    jumpHistory(UNDO_STACK, REDO_STACK, undo);
+    jumpHistory(REDO_STACK, UNDO_STACK, redo);
 }
 
 export function EditedCards()
