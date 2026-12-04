@@ -354,3 +354,16 @@ test('the flyout ignores Escape that was handled, or that belongs to an open dia
     assert.equal(started.flyout.IsOpen, false);
   });
 });
+
+test('closing the shown document tab presses the Studio tab of the one shown next', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { started, tabClicks } = startWith(dom);
+    started.actions.Activate('sandbox');
+    started.actions.Close('sandbox');
+    const shown = started.layout.FindGroup('effects').active;
+    assert.equal(shown, 'effects');
+    assert.equal(tabClicks.at(-1), shown);
+  });
+});

@@ -45,10 +45,17 @@ export class DockActions
         this.host.ClickTab(paneId);
     }
 
+    // Closing the shown tab shows its neighbour, so Studio opens that tab too.
     Close(paneId)
     {
+        const group = this.#layout.FindGroup(paneId);
+        const wasActive = group?.active === paneId;
         this.#layout.Hide(paneId);
         this.host.Refresh();
+        if (wasActive && group.active)
+        {
+            this.host.ClickTab(group.active);
+        }
     }
 
     // Closing a window hides the panes it holds; Show brings each back.
