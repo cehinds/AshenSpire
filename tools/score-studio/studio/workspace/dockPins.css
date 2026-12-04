@@ -1,19 +1,25 @@
 /* The mockup pins nodes and sections to a corner (flex-start, negative margins) but centres the
-   dock bar's pin and sizes its grip differently. One column for all of them: the same 16px box,
-   centred, the same inset from the dock edge and the same grip. Loaded after the mockup sheets. */
+   dock bar's pin, so the pins sat at three different distances from the dock edge. One column:
+   the same 16px box, centred, the same inset from the dock edge. Each head keeps the room it
+   gave the pin, so its other controls stay where the mockup has them. Loaded after the mockup. */
 :root {
   --dock-pin-size: 16px;
-  --dock-pin-inset: 8px;
-  --dock-grip-size: 10px;
-  --dock-grip-pad: 4px;
-  --dock-head-lead: 6px;
-  --dock-body-pad: 10px;
+  --dock-pin-inset: 6px;
+  --dock-pin-room: 8px;
+  --dock-bar-edge: 4px;
+  --node-head-edge: 6px;
+  --section-label-edge: 10px;
 }
 .dock-bar > .ctl.icon.pin, .node-head > .ctl.icon.pin, .section-label > .ctl.icon.pin {
   width: var(--dock-pin-size); height: var(--dock-pin-size); min-width: var(--dock-pin-size);
-  margin: 0; align-self: center; flex: none;
+  align-self: center; flex: none;
 }
-.dock-bar { padding-right: var(--dock-pin-inset); padding-left: var(--dock-head-lead); }
-.node-head { padding-right: var(--dock-pin-inset); }
-.section-label > .ctl.icon.pin { margin-right: calc(var(--dock-body-pad) * -1 + var(--dock-pin-inset)); }
-.dock-bar .grip, .node-head .grip { font-size: var(--dock-grip-size); letter-spacing: -2px; padding: 0 var(--dock-grip-pad); line-height: 1; display: flex; align-items: center; box-sizing: content-box; width: calc(var(--dock-grip-size) * 1.2); height: var(--dock-grip-size); }
+.dock-bar > .ctl.icon.pin { margin: 0 calc(var(--dock-pin-inset) - var(--dock-bar-edge)) 0 0; }
+.node-head > .ctl.icon.pin {
+  margin: 0 calc(var(--dock-pin-inset) - var(--node-head-edge)) 0
+    calc(var(--dock-pin-room) - var(--dock-pin-size) - var(--dock-pin-inset) + var(--node-head-edge));
+}
+.section-label > .ctl.icon.pin {
+  margin: 0 calc(var(--dock-pin-inset) - var(--section-label-edge)) 0
+    calc(var(--dock-pin-room) - var(--dock-pin-size) - var(--dock-pin-inset) + var(--section-label-edge));
+}
