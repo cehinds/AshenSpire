@@ -399,3 +399,18 @@ test('closing the shown document tab presses the Studio tab of the one shown nex
     assert.equal(tabClicks.at(-1), shown);
   });
 });
+
+test('moving the shown tab out of a group starts the neighbour that takes its place', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { started, tabClicks } = startWith(dom);
+    started.actions.Activate('sandbox');
+    tabClicks.length = 0;
+    started.actions.MovePane('sandbox', { kind: 'float', rect: { left: 10, top: 10 } });
+    const shown = started.layout.FindGroup('effects').active;
+    assert.equal(shown, 'effects');
+    assert.ok(tabClicks.includes('effects'));
+    assert.equal(tabClicks.at(-1), 'sandbox');
+  });
+});

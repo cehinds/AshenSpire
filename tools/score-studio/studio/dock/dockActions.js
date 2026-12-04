@@ -165,6 +165,7 @@ export class DockActions
     Drop(source, target)
     {
         const [first, ...rest] = source.paneIds;
+        const exposedBefore = this.#frontTabsOf(source.paneIds);
         this.#rememberOrigins(source.paneIds);
         this.#layout.Move(first, target);
         const group = this.#layout.FindGroup(first);
@@ -177,7 +178,36 @@ export class DockActions
         }
         this.#layout.Activate(first);
         this.host.Refresh();
+        this.#startNewlyShown(exposedBefore, source.paneIds);
         this.host.ClickTab(first);
+    }
+
+    // The front tab of each group the moving panes leave, keyed by group id.
+    #frontTabsOf(paneIds)
+    {
+        const fronts = new Map();
+        for (const paneId of paneIds)
+        {
+            const group = this.#layout.FindGroup(paneId);
+            if (group)
+            {
+                fronts.set(group.id, group.active);
+            }
+        }
+        return fronts;
+    }
+
+    // A group that lost its front tab shows a neighbour, so Studio starts that one's content too.
+    #startNewlyShown(frontsBefore, movedIds)
+    {
+        for (const [groupId, before] of frontsBefore)
+        {
+            const now = this.#layout.nodes[groupId]?.active;
+            if (now && now !== before && !movedIds.includes(now))
+            {
+                this.host.ClickTab(now);
+            }
+        }
     }
 
     MovePane(paneId, target)
