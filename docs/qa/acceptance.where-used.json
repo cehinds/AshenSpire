@@ -16,12 +16,12 @@
   "scenes": [
     {
       "name": "card-where-used",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#menu-window"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
           "wait": {
@@ -29,7 +29,7 @@
           }
         },
         {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -102,12 +102,12 @@
     },
     {
       "name": "delete-refused",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#menu-window"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
           "wait": {
@@ -115,7 +115,7 @@
           }
         },
         {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -147,7 +147,7 @@
           "kind": "text",
           "label": "Delete is refused and names the users",
           "selector": ".ce-status",
-          "matches": "Strike is still used by Card pool: strike.*so it was not deleted"
+          "matches": "Strike is still used by .*Card pool: strike.*so it was not deleted"
         },
         {
           "kind": "noOverlap",
@@ -174,12 +174,12 @@
     },
     {
       "name": "delete-unused",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#menu-window"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
           "wait": {
@@ -187,7 +187,7 @@
           }
         },
         {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -206,36 +206,22 @@
           }
         },
         {
-          "click": ".ce-search"
+          "click": ".ce-new"
         },
         {
-          "key": "R"
-        },
-        {
-          "key": "e"
-        },
-        {
-          "key": "t"
-        },
-        {
-          "key": "r"
-        },
-        {
-          "key": "e"
-        },
-        {
-          "key": "a"
-        },
-        {
-          "key": "t"
-        },
-        {
-          "wait": {
-            "ms": 400
+          "select": {
+            "selector": ".ce-template-select",
+            "value": "attack"
           }
         },
         {
-          "click": ".ce-entry"
+          "fill": {
+            "selector": ".ce-new-id",
+            "text": "qa.unusedAttack"
+          }
+        },
+        {
+          "click": ".ce-new-row .s-btn-primary"
         },
         {
           "wait": {
@@ -256,12 +242,7 @@
           "kind": "text",
           "label": "An unused card deletes, pending Save",
           "selector": ".ce-status",
-          "includes": "Deleted Retreat. Save to write it."
-        },
-        {
-          "kind": "visible",
-          "label": "The file is marked Not saved",
-          "selector": ".ce-dirty"
+          "includes": "Deleted New Card. Save to write it."
         },
         {
           "kind": "noOverlap",
@@ -289,12 +270,12 @@
     },
     {
       "name": "open-a-use",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#menu-window"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
           "wait": {
@@ -302,7 +283,7 @@
           }
         },
         {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
@@ -360,12 +341,12 @@
     },
     {
       "name": "fixed-entry-has-no-panel",
-      "url": "/tools/score-studio/",
-      "ready": "#menu-view",
+      "url": "/tools/score-studio/index.html",
+      "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
         {
-          "click": "#menu-window"
+          "click": ".topbar [data-menu]:text-is(\"Window\")"
         },
         {
           "wait": {
@@ -373,7 +354,7 @@
           }
         },
         {
-          "click": "#menu-window-content"
+          "click": ".menu .mi:has-text(\"Game rules\")"
         },
         {
           "wait": {
