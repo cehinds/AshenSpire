@@ -1,5 +1,5 @@
 {
-  "$note": "Phone run of acceptance.studio-counter-damage-save.json: the card editor opens through the narrow nav.",
+  "$note": "Phone run of acceptance.studio-counter-damage-save.json: the gallery comes first and the docks stack below.",
   "request": "I can't choose counter stacks for different card types and damage in tool doesn't match damage on card in tool, and no save button on a card I just edited. it jus auto saves",
   "editorWrite": true,
   "viewports": [
