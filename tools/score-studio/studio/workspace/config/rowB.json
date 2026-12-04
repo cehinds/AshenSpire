@@ -105,8 +105,7 @@
     "$note": "Unpinned, row B drops down after the pointer rests on its handle, and folds away this long after it leaves.",
     "openMs": 250,
     "closeMs": 500,
-    "insideSelector": "#toolbar, #b-handle, .menu",
-    "pinKey": "F1"
+    "insideSelector": "#toolbar, #b-handle, .menu"
   },
   "filter": {
     "$note": "What the gallery filter starts with: every type in this order, these shown, sorted this way.",

@@ -36,7 +36,6 @@ import {
 } from './menuModel.js';
 import { PaneRow } from './windowPanes.js';
 import {
-    InstallLayoutKeys,
     LayoutRows,
 } from './windowLayouts.js';
 
@@ -145,6 +144,5 @@ export function InstallMenubar()
         BindStateMenu(button, () => MenuRowsFor(name), false);
     });
     BindStateMenu(frame.querySelector(`#${ids.burger}`), mergedRows, true);
-    InstallLayoutKeys();
     ApplyMenuVisibility();
 }
