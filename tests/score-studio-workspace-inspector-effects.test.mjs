@@ -201,3 +201,9 @@ test('an added effect that helps you starts on self, one that hurts starts on th
   }
   assert.equal(NewEffect(enemyCard, 'damage').target, 'enemy');
 });
+
+test('Gain Ward is scored as block, so its row shows the points the card gets for it', async () =>
+{
+  const { EFFECT_SCORE_KEYS } = await import('../tools/score-studio/studio/featureText.js');
+  assert.equal(EFFECT_SCORE_KEYS.gainWard.part, 'block');
+});
