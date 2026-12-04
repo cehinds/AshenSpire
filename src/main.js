@@ -2079,7 +2079,7 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
     if (!Number.isInteger(count) || count < 1 || count > MAX_ENEMIES_PER_COMBAT) throw new Error(`?shotEnemyCount: expected a whole number from 1 to ${MAX_ENEMIES_PER_COMBAT}`);
     enemyIds = Array.from({ length: count }, (_, index) => enemyIds[index % enemyIds.length]);
   }
-  const combat = savedSnapshot ? restoreCombatSnapshot({ registries, rng, expectedGameProfile: run.gameProfile, snapshot: savedSnapshot, fallbackAttackSlotCount: run.equipmentAttackSlotCount, fallbackRemovedAttackSlotIds: run.removedAttackSlotIds, fallbackDerivedStatRuleSnapshot: run.derivedStatRuleSnapshot, fallbackAttributeMode: run.attributeMode, fallbackPoolDeck: isPoolDeckMode(run) }) : createRunCombat({
+  const combat = savedSnapshot ? restoreCombatSnapshot({ registries, rng, expectedGameProfile: run.gameProfile, snapshot: savedSnapshot, fallbackAttackSlotCount: run.equipmentAttackSlotCount, fallbackRemovedAttackSlotIds: run.removedAttackSlotIds, fallbackDerivedStatRuleSnapshot: run.derivedStatRuleSnapshot, fallbackAttributeMode: run.attributeMode, fallbackPoolDeck: isPoolDeckMode(run), fallbackStartingDeckDeployed: run.startingDeckDeployed === true }) : createRunCombat({
     registries,
     rng: entryRng,
     run,
