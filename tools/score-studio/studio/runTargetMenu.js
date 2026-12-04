@@ -18,6 +18,7 @@ import {
     NotifyInfo,
 } from './deployNotify.js';
 import { SwitchToPlay } from './deployNavigation.js';
+import { NotifyRunTargetChanged } from './deployRunTarget.js';
 import {
     ReadStoredJson,
     WriteStoredJson,
@@ -184,6 +185,7 @@ export class RunTargetMenu
     {
         this.targetId = target.id;
         WriteStoredJson(StorageKey.target, target.id);
+        NotifyRunTargetChanged();
         this.controller.Close();
         this.#paint();
         NotifyInfo(this.#toast(

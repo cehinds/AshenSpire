@@ -118,26 +118,17 @@
   },
   "pane": {
     "$note": "The Deploy & Lists pane: tabs, search, rows, footer.",
-    "tabs": {
-      "$note": "Words for the pane tabs entries.",
-      "deploy": "Local Deploy",
-      "decks": "Decks",
-      "loadouts": "Loadouts"
-    },
-    "tabsLabel": "Lists",
-    "searchPlaceholder": "Filter lists…",
-    "searchLabel": "Filter lists",
+    "searchPlaceholder": "Search lists…",
+    "searchLabel": "Search lists",
     "empty": {
       "$note": "Words for the pane empty entries.",
-      "deploy": "Nothing deployed yet. Add a deck or loadout with its Deploy toggle.",
-      "decks": "No decks yet.",
-      "loadouts": "No loadouts yet.",
-      "filtered": "No list matches the filter."
+      "filtered": "No list matches the filter.",
+      "none": "No decks or loadouts yet.",
+      "onlyDeployed": "Nothing deployed. Untick Only deployed in Filter to pick lists."
     },
     "row": {
       "$note": "Words for the pane row entries.",
       "classless": "Classless",
-      "classLabel": "Class: {name}",
       "cards": {
         "$note": "Singular and plural forms of a count label.",
         "one": "{count} card",
@@ -148,24 +139,29 @@
         "one": "{count} gear",
         "other": "{count} gear"
       },
-      "unfold": "▾",
-      "fold": "▴",
-      "unfoldTip": "Show the contents",
-      "foldTip": "Hide the contents",
       "removeChip": "Remove {name}",
       "chipRemove": "×",
-      "targetPath": "File: {path}",
       "renameTip": "Double-click to rename",
-      "remove": "Remove from deploy",
-      "removeGlyph": "×",
       "deployToggle": "Deploy",
-      "dragTip": "Drag to reorder",
       "kindDeck": "Deck",
-      "kindLoadout": "Loadout"
+      "kindLoadout": "Loadout",
+      "metaSeparator": " · ",
+      "deployTip": "Deploy this list",
+      "rowTip": "Click to show or hide its items",
+      "moreGlyph": "⋮",
+      "moreLabel": "Actions for {name}",
+      "modeCaret": " ▾",
+      "modeTip": "Deploy mode: {tip}",
+      "showItems": "Show items",
+      "hideItems": "Hide items",
+      "moveUp": "Move up in the deploy order",
+      "moveDown": "Move down in the deploy order",
+      "emptyDeck": "Empty. Drag cards here.",
+      "emptyLoadout": "Empty. Drag gear here."
     },
     "actions": {
       "$note": "Words for the pane actions entries.",
-      "rename": "✎ Rename",
+      "rename": "Rename",
       "save": "Save",
       "saveAs": "Save as…",
       "exportJson": "Export JSON",
@@ -182,19 +178,22 @@
       "addToPool": "Add",
       "overrideRewards": "Rewards"
     },
-    "modesTip": "How this list changes the game",
     "footer": {
-      "$note": "Words for the pane footer entries.",
-      "mergeLabel": "Merge",
+      "$note": "Words for the deploy split menu and the summary line under the list.",
       "mergeTip": "How lists aimed at the same target combine",
-      "reset": "Reset",
-      "promote": "Promote…",
-      "deployPlay": "Deploy & Play",
+      "reset": "Reset to stock",
+      "promote": "Promote to repo…",
       "strategies": {
         "$note": "Words for the pane footer strategies entries.",
         "lastWins": "Last wins",
         "orderedStack": "Ordered stack",
         "singleReplace": "Single replace"
+      },
+      "mergeHead": "Merge strategy",
+      "summary": {
+        "$note": "Singular and plural forms of a count label.",
+        "one": "{count} list · {strategy} · {target}",
+        "other": "{count} lists · {strategy} · {target}"
       }
     },
     "unavailable": "Deploying needs a local Studio started with --editor-write.",
@@ -229,6 +228,28 @@
       "label": "Name",
       "confirm": "Save",
       "cancel": "Cancel"
+    },
+    "head": {
+      "$note": "Words for the deploy split button in the pane head.",
+      "deployPlay": "▶ Deploy {count} & Play",
+      "deployTip": "Write the deployed lists to the local build and reload Play",
+      "caret": "▾",
+      "caretLabel": "More deploy actions"
+    },
+    "filter": {
+      "$note": "Words for the Filter button and its menu.",
+      "label": "Filter",
+      "caret": "▾",
+      "head": "Show",
+      "deck": "Decks",
+      "loadout": "Loadouts",
+      "onlyDeployed": "Only deployed"
+    },
+    "modeTips": {
+      "$note": "What each deploy mode does to the game.",
+      "replaceStarting": "Replaces the starting deck or gear.",
+      "addToPool": "Adds to the card or gear pool.",
+      "overrideRewards": "Replaces the reward choices."
     }
   },
   "promote": {

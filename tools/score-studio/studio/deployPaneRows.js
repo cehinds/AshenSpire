@@ -1,6 +1,6 @@
-// One list row of the Deploy & Lists pane: name, class and count, the optional mode selector and
-// deploy toggle, a right-side unfold button, and the drawer with removable chips, the target
-// JSON path and the inline actions. Pure rendering; every action goes to `handlers`.
+// One list row of the Deploy & Lists pane, from the workspace mockup: deploy checkbox, kind
+// badge, name, class and count, the mode picker (only while deployed) and a ⋮ menu, with the
+// open row's chips and file below. Pure rendering; every action goes to `handlers`.
 import paneConfig from './deployPane.json' with { type: 'json' };
 import manifestConfig from './deployManifest.json' with { type: 'json' };
 import {
@@ -14,6 +14,11 @@ import {
 } from './deployListsSource.js';
 import { Render } from '../dialogKit.js';
 import { MarkTile } from './kit/tileActions.js';
+import { OpenDeployPopover } from './deployPopover.js';
+import {
+    BuildModeMenu,
+    BuildRowMenu,
+} from './deployRowMenus.js';
 
 const {
     attributes: Attribute,
@@ -25,15 +30,43 @@ const {
     values: Values,
 } = paneConfig;
 const RowWords = Words.pane.row;
-const ActionWords = Words.pane.actions;
 const DeckKind = manifestConfig.kinds.deck.id;
-const FOCUS_DELAY_MS = paneConfig.inputDelayMs;
+const LoadoutKind = manifestConfig.kinds.loadout.id;
+const KindWords = {
+    [DeckKind]: RowWords.kindDeck,
+    [LoadoutKind]: RowWords.kindLoadout,
+};
+const NO_MATCH = -1;
+
+/** The text with the first match of `query` marked, as a span. */
+function renderHighlighted(text, query)
+{
+    const span = Render({ tag: Tags.span });
+    const needle = query.trim().toLowerCase();
+    const at = needle
+        ? text.toLowerCase().indexOf(needle)
+        : NO_MATCH;
+    if (at === NO_MATCH)
+    {
+        span.textContent = text;
+        return span;
+    }
+    span.append(
+        text.slice(0, at),
+        Render({
+            tag: Tags.mark,
+            textContent: text.slice(at, at + needle.length),
+        }),
+        text.slice(at + needle.length),
+    );
+    return span;
+}
 
 function renderChip(list, entry, handlers)
 {
     const name = EntryName(list.kind, entry);
     const remove = Render({
-        tag: Tags.chipRemove,
+        tag: Tags.button,
         type: Types.button,
         className: Classes.chipRemove,
         textContent: DeployText(RowWords.chipRemove),
@@ -42,82 +75,58 @@ function renderChip(list, entry, handlers)
     remove.addEventListener(Events.click, () => handlers.onRemoveEntry(list, entry));
     return Render(
         {
-            tag: Tags.chip,
+            tag: Tags.span,
             className: Classes.chip,
         },
         [
-            Render({
-                tag: Tags.chipLabel,
-                textContent: name,
-            }),
+            name,
             remove,
         ],
     );
 }
 
-function renderActionButton(label, onPick)
+function renderBody(list, context, handlers)
 {
-    const button = Render({
-        tag: Tags.action,
-        type: Types.button,
-        className: Classes.action,
-        textContent: label,
-    });
-    button.addEventListener(Events.click, onPick);
-    return button;
-}
-
-function renderDrawerActions(list, handlers)
-{
-    return Render(
-        {
-            tag: Tags.actions,
-            className: Classes.actions,
-        },
-        [
-            renderActionButton(DeployText(ActionWords.rename), () => handlers.onRename(list)),
-            renderActionButton(DeployText(ActionWords.save), () => handlers.onSave(list)),
-            renderActionButton(DeployText(ActionWords.saveAs), () => handlers.onSaveAs(list)),
-            renderActionButton(DeployText(ActionWords.exportJson), () => handlers.onExport(list)),
-        ],
-    );
-}
-
-function renderDrawer(list, context, handlers)
-{
+    const emptyWords = list.kind === DeckKind
+        ? RowWords.emptyDeck
+        : RowWords.emptyLoadout;
     const chips = Render(
         {
-            tag: Tags.chips,
+            tag: Tags.block,
             className: Classes.chips,
         },
-        list.entries.map(entry => renderChip(list, entry, handlers)),
+        list.entries.length
+            ? list.entries.map(entry => renderChip(list, entry, handlers))
+            : [
+                Render({
+                    tag: Tags.span,
+                    className: Classes.meta,
+                    textContent: DeployText(emptyWords),
+                }),
+            ],
     );
-    const path = Render({
-        tag: Tags.path,
-        className: Classes.path,
-        textContent: DeployText(RowWords.targetPath, { path: context.targetPath }),
-    });
-    const drawer = Render(
+    return Render(
         {
-            tag: Tags.drawer,
-            className: Classes.drawer,
+            tag: Tags.block,
+            className: Classes.body,
         },
         [
             chips,
-            path,
-            renderDrawerActions(list, handlers),
+            Render({
+                tag: Tags.span,
+                className: Classes.file,
+                textContent: context.targetPath,
+            }),
         ],
     );
-    drawer.hidden = !context.isOpen;
-    return drawer;
 }
 
 function renderRenameInput(list, handlers)
 {
     const input = Render({
-        tag: Tags.nameInput,
+        tag: Tags.input,
         type: Types.text,
-        className: Classes.nameInput,
+        className: Classes.renameInput,
         value: list.name,
     });
     const commit = () => handlers.onCommitRename(list, input.value.trim());
@@ -139,7 +148,7 @@ function renderRenameInput(list, handlers)
             input.focus();
             input.select();
         },
-        FOCUS_DELAY_MS,
+        paneConfig.inputDelayMs,
     );
     return input;
 }
@@ -150,214 +159,163 @@ function renderName(list, context, handlers)
     {
         return renderRenameInput(list, handlers);
     }
-    const name = Render({
-        tag: Tags.name,
-        className: Classes.name,
-        textContent: list.name,
-        title: DeployText(RowWords.renameTip),
-    });
+    const name = Render(
+        {
+            tag: Tags.span,
+            className: Classes.name,
+            title: DeployText(RowWords.renameTip),
+        },
+        [renderHighlighted(list.name, context.search)],
+    );
     name.addEventListener(Events.dblClick, () => handlers.onRename(list));
     return name;
 }
 
-function renderSub(list)
+function renderMeta(list)
 {
-    const classPill = Render({
-        tag: Tags.pill,
-        className: list.assignedClassId
-            ? Classes.pill
-            : [Classes.pill, Classes.pillClassless].join(Values.classSeparator),
-        textContent: list.assignedClassId
-            ? DeployText(RowWords.classLabel, { name: ClassName(list.assignedClassId) })
-            : DeployText(RowWords.classless),
-    });
     const countWords = list.kind === DeckKind
         ? RowWords.cards
         : RowWords.gear;
-    return Render(
-        {
-            tag: Tags.sub,
-            className: Classes.sub,
-        },
-        [
-            classPill,
-            Render({
-                tag: Tags.name,
-                textContent: DeployPluralText(countWords, list.entries.length),
-            }),
-        ],
-    );
+    const className = list.assignedClassId
+        ? ClassName(list.assignedClassId)
+        : DeployText(RowWords.classless);
+    return Render({
+        tag: Tags.span,
+        className: Classes.meta,
+        textContent: [
+            className,
+            DeployPluralText(countWords, list.entries.length),
+        ].join(DeployText(RowWords.metaSeparator)),
+    });
 }
 
-function renderModeSelect(list, context, handlers)
-{
-    const select = Render(
-        {
-            tag: Tags.select,
-            className: Classes.mode,
-            title: DeployText(Words.pane.modesTip),
-        },
-        context.modes.map(mode => Render({
-            tag: Tags.option,
-            value: mode.value,
-            textContent: mode.label,
-        })),
-    );
-    select.value = context.deployMode;
-    select.addEventListener(Events.change, () => handlers.onMode(list, select.value));
-    return select;
-}
-
-function renderDeployToggle(list, context, handlers)
+function renderCheckbox(list, context, handlers)
 {
     const input = Render({
-        tag: Tags.check,
+        tag: Tags.input,
         type: Types.checkbox,
         checked: context.isDeployed,
+        title: DeployText(RowWords.deployTip),
     });
+    input.setAttribute(Attribute.ariaLabel, DeployText(RowWords.deployTip));
     input.addEventListener(Events.change, () => handlers.onToggleDeploy(list));
-    return Render(
+    return input;
+}
+
+function renderMenuButton(className, text, label)
+{
+    const button = Render({
+        tag: Tags.button,
+        type: Types.button,
+        className,
+        textContent: text,
+    });
+    button.setAttribute(Attribute.ariaLabel, label);
+    button.setAttribute(Attribute.ariaHasPopup, Values.popupMenu);
+    return button;
+}
+
+function renderModeButton(list, context, handlers)
+{
+    const current = context.modes.find(mode => mode.value === context.deployMode)
+        || context.modes[0];
+    const button = renderMenuButton(
+        Classes.mode,
+        `${current.label}${DeployText(RowWords.modeCaret)}`,
+        DeployText(RowWords.modeTip, { tip: current.tip }),
+    );
+    button.title = DeployText(RowWords.modeTip, { tip: current.tip });
+    button.addEventListener(Events.click, () => OpenDeployPopover(
+        button,
+        () => BuildModeMenu(context, mode => handlers.onMode(list, mode)),
+        { alignRight: true },
+    ));
+    return button;
+}
+
+function renderMoreButton(list, context, handlers)
+{
+    const button = renderMenuButton(
+        Classes.icon,
+        DeployText(RowWords.moreGlyph),
+        DeployText(RowWords.moreLabel, { name: list.name }),
+    );
+    button.addEventListener(Events.click, () => OpenDeployPopover(
+        button,
+        () => BuildRowMenu(list, context, handlers),
+        { alignRight: true },
+    ));
+    return button;
+}
+
+function renderLine(list, context, handlers)
+{
+    const line = Render(
         {
-            tag: Tags.label,
-            className: Classes.toggle,
-            title: DeployText(RowWords.deployToggle),
+            tag: Tags.block,
+            className: Classes.line,
+            title: DeployText(RowWords.rowTip),
         },
         [
-            input,
+            renderCheckbox(list, context, handlers),
             Render({
-                tag: Tags.name,
-                textContent: DeployText(RowWords.deployToggle),
+                tag: Tags.span,
+                className: [
+                    Classes.badge,
+                    list.kind,
+                ].join(Values.classSeparator),
+                textContent: DeployText(KindWords[list.kind]),
             }),
-        ],
-    );
-}
-
-function renderUnfold(list, context, handlers)
-{
-    const button = Render({
-        tag: Tags.unfold,
-        type: Types.button,
-        className: Classes.unfold,
-        textContent: context.isOpen
-            ? DeployText(RowWords.fold)
-            : DeployText(RowWords.unfold),
-        title: context.isOpen
-            ? DeployText(RowWords.foldTip)
-            : DeployText(RowWords.unfoldTip),
-    });
-    button.setAttribute(Attribute.ariaExpanded, String(context.isOpen));
-    button.addEventListener(Events.click, () => handlers.onToggleOpen(list));
-    return button;
-}
-
-function renderRemoveFromDeploy(list, handlers)
-{
-    const button = Render({
-        tag: Tags.remove,
-        type: Types.button,
-        className: Classes.remove,
-        textContent: DeployText(RowWords.removeGlyph),
-        title: DeployText(RowWords.remove),
-    });
-    button.setAttribute(Attribute.ariaLabel, DeployText(RowWords.remove));
-    button.addEventListener(Events.click, () => handlers.onToggleDeploy(list));
-    return button;
-}
-
-function renderRowControls(list, context, handlers)
-{
-    const controls = [];
-    if (context.showMode)
-    {
-        controls.push(
-            renderModeSelect(list, context, handlers),
-            renderRemoveFromDeploy(list, handlers),
-        );
-    }
-    else
-    {
-        controls.push(renderDeployToggle(list, context, handlers));
-    }
-    controls.push(renderUnfold(list, context, handlers));
-    return controls;
-}
-
-function renderRow(list, context, handlers)
-{
-    const main = Render(
-        {
-            tag: Tags.main,
-            className: Classes.main,
-        },
-        [
             renderName(list, context, handlers),
-            renderSub(list),
+            renderMeta(list),
+            Render({
+                tag: Tags.span,
+                className: Classes.push,
+            }),
+            ...(context.isDeployed
+                ? [renderModeButton(list, context, handlers)]
+                : []),
+            renderMoreButton(list, context, handlers),
         ],
     );
-    return Render(
+    line.addEventListener(Events.click, (event) =>
+    {
+        if (!event.target.closest(paneConfig.interactiveSelector))
         {
-            tag: Tags.row,
-            className: Classes.row,
-        },
-        [
-            main,
-            ...renderRowControls(list, context, handlers),
-        ],
-    );
+            handlers.onToggleOpen(list);
+        }
+    });
+    return line;
 }
 
-function wireReorder(card, list, handlers)
+/** The row for one list. `context` says how it is shown; `handlers` receives every action. */
+export function RenderListRow(list, context, handlers)
 {
-    card.draggable = true;
-    card.addEventListener(Events.dragStart, (event) =>
-    {
-        event.dataTransfer.setData(Values.dragData, list.id);
-        event.dataTransfer.effectAllowed = Values.moveEffect;
-    });
-    card.addEventListener(Events.dragOver, (event) =>
-    {
-        event.preventDefault();
-        card.classList.add(Classes.cardDropTarget);
-    });
-    card.addEventListener(Events.dragEnd, () => card.classList.remove(Classes.cardDropTarget));
-    card.addEventListener(Events.drop, (event) =>
-    {
-        event.preventDefault();
-        card.classList.remove(Classes.cardDropTarget);
-        handlers.onReorder(event.dataTransfer.getData(Values.dragData), list.id);
-    });
-}
-
-/** The card for one list. `context` says how it is shown; `handlers` receives every action. */
-export function RenderListCard(list, context, handlers)
-{
-    const card = Render(
+    const row = Render(
         {
             tag: Tags.block,
             className: context.isOpen
-                ? [Classes.card, Classes.cardOpen].join(Values.classSeparator)
-                : Classes.card,
+                ? [
+                    Classes.row,
+                    Classes.rowOpen,
+                ].join(Values.classSeparator)
+                : Classes.row,
         },
         [
-            renderRow(list, context, handlers),
-            renderDrawer(list, context, handlers),
+            renderLine(list, context, handlers),
+            ...(context.isOpen
+                ? [renderBody(list, context, handlers)]
+                : []),
         ],
     );
-    if (context.reorderable)
-    {
-        wireReorder(card, list, handlers);
-    }
-    if (context.acceptsDrops)
-    {
-        MarkTile(
-            card,
-            {
-                kind: list.kind,
-                id: list.id,
-                name: list.name,
-                mergeOnly: true,
-            },
-        );
-    }
-    return card;
+    MarkTile(
+        row,
+        {
+            kind: list.kind,
+            id: list.id,
+            name: list.name,
+            mergeOnly: true,
+        },
+    );
+    return row;
 }
