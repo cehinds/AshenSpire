@@ -112,7 +112,6 @@ export function CreateOutputLog(maxLines = output.maxLines)
             if (repeat)
             {
                 repeat.count += FIRST_COUNT;
-                repeat.time = time;
                 tell(repeat);
                 return repeat;
             }

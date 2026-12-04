@@ -64,6 +64,20 @@ function moreStackCount(line)
         : FIRST_LINE;
 }
 
+function foldButton(line, unfolded, toggle)
+{
+    const button = El(
+        tags.button,
+        classes.ctlGhost,
+        unfolded
+            ? output.glyphs.unfolded
+            : output.glyphs.folded,
+    );
+    button.title = words('stackFoldTip');
+    button.addEventListener(DomEvent.Click, () => toggle(line.id));
+    return button;
+}
+
 function rowFor(line, unfolded, toggle)
 {
     const levelClass = output.levelClass[line.level] ?? line.level;
@@ -82,9 +96,9 @@ function rowFor(line, unfolded, toggle)
         row.append(El(tags.span, classes.resultFile, words('copyFormat.repeat', line)));
     }
     row.append(copyButton(line));
-    if (line.stack)
+    if (moreStackCount(line) > FIRST_LINE)
     {
-        row.addEventListener(DomEvent.Click, () => toggle(line.id));
+        row.prepend(foldButton(line, unfolded, toggle));
     }
     return row;
 }
@@ -101,7 +115,6 @@ export function LineNodes(line, unfolded, toggle)
         {
             stack.append(`${output.stack.lineBreak}${words('stackToggle', { count: more })}`);
         }
-        stack.addEventListener(DomEvent.Click, () => toggle(line.id));
         nodes.push(stack);
     }
     return nodes;

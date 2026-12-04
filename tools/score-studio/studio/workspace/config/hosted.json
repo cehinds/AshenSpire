@@ -217,6 +217,8 @@
     "toggleOnClass": "primary",
     "copyFlashMs": 1200,
     "glyphs": {
+      "folded": "▸",
+      "unfolded": "▾",
       "autoScroll": "⇣"
     },
     "clipboard": {

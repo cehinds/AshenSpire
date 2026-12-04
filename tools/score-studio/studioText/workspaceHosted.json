@@ -63,7 +63,8 @@
     "copyFailed": "Could not copy to the clipboard.",
     "copiedShort": "Copied",
     "badgeOverflow": "{max}+",
-    "stackToggle": "... {count} more stack lines (press to open)",
+    "stackToggle": "... {count} more stack lines",
+    "stackFoldTip": "Show or fold the whole stack.",
     "badgeTip": "{count} errors in Output.",
     "copyFormat": {
       "$note": "One copied line. {repeat} is empty for a single line.",

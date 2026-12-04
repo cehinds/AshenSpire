@@ -22,6 +22,7 @@ const view = {
     unfolded: new Set(),
     custom: null,
     body: null,
+    list: null,
     chips: new Map(),
     autoButton: null,
     pending: false,
@@ -195,13 +196,8 @@ function emptyNote()
     return El(tags.div, classes.muted, words('empty'));
 }
 
-function paintBody()
+function fillList(list)
 {
-    if (!view.body?.isConnected)
-    {
-        return;
-    }
-    const list = view.body.querySelector(`#${output.ids.list}`);
     const lines = OutputLog.Lines(currentFilter());
     const keepTop = list.scrollTop;
     list.replaceChildren(...lines.flatMap(
@@ -214,6 +210,14 @@ function paintBody()
     list.scrollTop = view.autoScroll
         ? list.scrollHeight
         : keepTop;
+}
+
+function paintBody()
+{
+    if (view.list?.isConnected)
+    {
+        fillList(view.list);
+    }
 }
 
 function schedulePaint()
@@ -237,10 +241,11 @@ export function DrawOutputBody(body)
     view.body = body;
     const list = El(tags.div, classes.resultView);
     list.id = output.ids.list;
+    view.list = list;
     body.replaceChildren(list);
     body.addEventListener(output.events.copy, onCopyEvent);
-    paintBody();
-    paintChips();
+    fillList(list);
+    schedulePaint();
 }
 
 /** Keeps the pane current as lines arrive and adds it to the Window menu; called once. */
