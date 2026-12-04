@@ -92,9 +92,15 @@ export class DockLayoutManager
         {
             return false;
         }
-        if (book.Save(name, this.deps.getLayout().ToJSON()) === 'full')
+        const result = book.Save(name, this.deps.getLayout().ToJSON());
+        if (result === 'full')
         {
             this.deps.notify(this.#text('limit', { count: book.MaxSaved }));
+            return false;
+        }
+        if (result === 'failed')
+        {
+            this.deps.notify(this.#text('saveFailed'));
             return false;
         }
         this.#markSaved(name);
@@ -114,7 +120,11 @@ export class DockLayoutManager
         {
             return false;
         }
-        book.Rename(this.CurrentName, name);
+        if (!book.Rename(this.CurrentName, name))
+        {
+            this.deps.notify(this.#text('saveFailed'));
+            return false;
+        }
         this.deps.book.SetCurrentName(name);
         this.deps.onApplied();
         return true;
@@ -133,7 +143,11 @@ export class DockLayoutManager
         {
             return false;
         }
-        book.Delete(name);
+        if (!book.Delete(name))
+        {
+            this.deps.notify(this.#text('saveFailed'));
+            return false;
+        }
         this.baseline = book.BaselineKey(book.CurrentName);
         this.deps.onApplied();
         return true;

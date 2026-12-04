@@ -388,3 +388,48 @@ test('a stale saved layout is repaired when it is applied', () =>
   assert.ok(live.layout.FindGroup('play'), 'a pane the save lacked is placed at home');
   assert.equal(live.layout.FindGroup('ghost'), null);
 });
+
+function failingStorage()
+{
+  const storage = memoryStorage();
+  let isFailing = false;
+  return {
+    getItem: storage.getItem,
+    setItem: (key, value) =>
+    {
+      if (isFailing)
+      {
+        throw new Error('quota');
+      }
+      storage.setItem(key, value);
+    },
+    fail: () => { isFailing = true; },
+    values: storage.values,
+  };
+}
+
+test('a storage failure is reported by Save, Rename and Delete and changes nothing', async () =>
+{
+  const storage = failingStorage();
+  const { manager, answers, notices, book } = newManager(storage);
+  answers.names.push('Mine');
+  await manager.SaveCurrent();
+  storage.fail();
+  assert.equal(book.Save('Other', defaultJson()), 'failed');
+  assert.deepEqual(book.SavedNames(), ['Mine']);
+  assert.equal(book.Rename('Mine', 'Renamed'), false);
+  assert.equal(book.Delete('Mine'), false);
+  assert.deepEqual(book.SavedNames(), ['Mine']);
+  answers.names.push('Other');
+  assert.equal(await manager.SaveCurrent(), false);
+  assert.match(notices.at(-1), /saveFailed/);
+  assert.equal(manager.CurrentName, 'Mine', 'the name is unchanged');
+  answers.names.push('Renamed');
+  assert.equal(await manager.Rename(), false);
+  assert.match(notices.at(-1), /saveFailed/);
+  assert.equal(manager.CurrentName, 'Mine');
+  answers.confirms.push(true);
+  assert.equal(await manager.Delete(), false);
+  assert.match(notices.at(-1), /saveFailed/);
+  assert.deepEqual(book.SavedNames(), ['Mine']);
+});

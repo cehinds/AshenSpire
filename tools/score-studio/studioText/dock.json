@@ -98,6 +98,7 @@
       "cancelText": "Cancel"
     },
     "limit": "You can keep up to {count} saved layouts. Delete one first.",
-    "builtinName": "{name} is a built-in layout. Choose another name."
+    "builtinName": "{name} is a built-in layout. Choose another name.",
+    "saveFailed": "The browser could not store the layouts. Nothing was changed."
   }
 }

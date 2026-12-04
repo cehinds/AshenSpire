@@ -122,7 +122,7 @@ export class DockLayoutBook
             : null;
     }
 
-    /** Saves under `name`, replacing a saved layout of that name: saved, builtin or full. */
+    /** Saves under `name`, replacing a saved layout of that name; saved, builtin, full or failed. */
     Save(name, layoutJson)
     {
         if (this.IsBuiltIn(name))
@@ -135,8 +135,14 @@ export class DockLayoutBook
         {
             return 'full';
         }
-        this.#writeSaved([...others, { name, layout: structuredClone(layoutJson) }]);
-        return 'saved';
+        const entry = {
+            name,
+            layout: structuredClone(layoutJson),
+        };
+        const isStored = this.#writeSaved([...others, entry]);
+        return isStored
+            ? 'saved'
+            : 'failed';
     }
 
     Delete(name)
@@ -146,8 +152,7 @@ export class DockLayoutBook
         {
             return false;
         }
-        this.#writeSaved(kept);
-        return true;
+        return this.#writeSaved(kept);
     }
 
     /** Renames a saved layout in place; a saved layout already named `to` is replaced. */
@@ -164,8 +169,7 @@ export class DockLayoutBook
             .map((entry) => entry.name === from
                 ? { ...entry, name: to }
                 : entry);
-        this.#writeSaved(renamed);
-        return true;
+        return this.#writeSaved(renamed);
     }
 
     #readSaved()
@@ -188,7 +192,7 @@ export class DockLayoutBook
 
     #writeSaved(entries)
     {
-        this.#write(BOOK.savedKey, {
+        return this.#write(BOOK.savedKey, {
             version: BOOK.version,
             layouts: entries,
         });
@@ -211,10 +215,11 @@ export class DockLayoutBook
         try
         {
             this.storage?.setItem(key, JSON.stringify(value));
+            return true;
         }
         catch
         {
-            // Storage is optional; layouts then last for this session only.
+            return false;
         }
     }
 }
