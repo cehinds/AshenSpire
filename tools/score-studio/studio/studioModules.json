@@ -273,6 +273,12 @@
       "$note": "Status item: the draft status words."
     },
     {
+      "id": "projectStatus",
+      "path": "./status/projectStatus.js",
+      "enabled": true,
+      "$note": "Status item: the project name, as the title bar's label shows it."
+    },
+    {
       "id": "branchStatus",
       "path": "./status/branchStatus.js",
       "enabled": true,
@@ -530,6 +536,12 @@
       "path": "./galleryFilterMenu.js",
       "enabled": true,
       "$note": "The Filter button and its sort, kind and Clear all popover, built when it opens. Listens on the button and closes on an outside press."
+    },
+    {
+      "id": "galleryActionsMenu",
+      "path": "./galleryActionsMenu.js",
+      "enabled": true,
+      "$note": "The gallery row's more button and the popover that holds the gallery's own actions. Listens on the button and closes on an outside press or Escape."
     },
     {
       "id": "listsGallery",

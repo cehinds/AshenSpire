@@ -29,6 +29,7 @@ import {
 } from './kit/vsMenuParts.js';
 import { Render } from '../dialogKit.js';
 import { SetCurrentBranch } from './git/branchState.js';
+import { BranchName } from './status/branchStatus.js';
 import {
     EmitStudioEvent,
     StudioEventNames,
@@ -110,12 +111,15 @@ export class GitBranchMenu
             Words.topbar.branchLabel,
             {
                 glyph: DeployText(Words.topbar.branchGlyph),
-                branch: this.current,
+                branch: BranchName(this.current),
             },
         );
         const tip = this.unavailable
             ? DeployText(Words.topbar.unavailableTip)
-            : DeployText(Words.topbar.branchTip);
+            : DeployText(
+                Words.topbar.branchTip,
+                { branch: this.current },
+            );
         this.main.title = tip;
         this.caret.title = tip;
         this.main.disabled = this.unavailable;

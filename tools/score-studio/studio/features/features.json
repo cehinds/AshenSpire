@@ -350,6 +350,18 @@
             }
           },
           {
+            "id": "project",
+            "module": "projectStatus",
+            "labelKey": "statusBar.project",
+            "events": [
+              "draft",
+              "history"
+            ],
+            "options": {
+              "labelId": "studio-project-name"
+            }
+          },
+          {
             "id": "spacer",
             "kind": "spacer"
           },

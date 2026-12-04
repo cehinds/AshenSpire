@@ -26,7 +26,7 @@
     "items": "#tab-items"
   },
   "quick": {
-    "after": "count",
+    "after": "history",
     "groupClass": "group gal-quick",
     "buttons": [
       {
@@ -39,19 +39,23 @@
       },
       {
         "id": "quick-new-card",
-        "className": "ctl primary"
+        "className": "ctl icon ghost primary",
+        "textKey": "menus.quickBar.newCardIcon"
       },
       {
         "id": "quick-save",
-        "className": "ctl"
+        "className": "ctl icon ghost",
+        "textKey": "menus.quickBar.saveIcon"
       },
       {
         "id": "quick-play",
-        "className": "ctl"
+        "className": "ctl icon ghost",
+        "textKey": "menus.quickBar.playIcon"
       },
       {
         "id": "quick-content",
-        "className": "ctl"
+        "className": "ctl icon ghost",
+        "textKey": "menus.quickBar.contentIcon"
       }
     ]
   },
@@ -66,6 +70,8 @@
     "div": "div",
     "span": "span",
     "classSeparator": " ",
-    "partAttribute": "part"
+    "partAttribute": "part",
+    "textAttribute": "text",
+    "ariaLabel": "aria-label"
   }
 }

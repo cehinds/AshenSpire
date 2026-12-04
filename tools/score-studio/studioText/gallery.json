@@ -124,6 +124,8 @@
     "typeItems": "Equipment",
     "typeDecks": "Decks",
     "typeLoadouts": "Loadouts",
+    "moreIcon": "⋯",
+    "moreTitle": "More gallery actions",
     "typeLabel": "Show in the gallery",
     "typePlaceholder": "Show",
     "classLabel": "Class",

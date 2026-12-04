@@ -3,6 +3,7 @@
 // The dock off puts everything back where it was.
 import rowConfig from './galleryRowB.json' with { type: 'json' };
 import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import { StudioText } from '../studioText.js';
 import { GalleryToolbarRows } from './galleryToolbar.js';
 import { ChooseFrontGallery } from './galleryRowFront.js';
 import {
@@ -48,6 +49,28 @@ function buildHost()
     return host;
 }
 
+function showAsIcon(button, spec)
+{
+    if (!spec.textKey)
+    {
+        return;
+    }
+    button.dataset[dom.textAttribute] = spec.textKey;
+    button.textContent = StudioText(spec.textKey);
+    button.setAttribute(dom.ariaLabel, button.title);
+}
+
+function restoreText(button, textKey)
+{
+    if (!textKey)
+    {
+        return;
+    }
+    button.dataset[dom.textAttribute] = textKey;
+    button.textContent = StudioText(textKey);
+    button.removeAttribute(dom.ariaLabel);
+}
+
 function moveQuickbar(host)
 {
     const group = document.createElement(dom.span);
@@ -63,8 +86,10 @@ function moveQuickbar(host)
         moved.quickButtons.push({
             button,
             className: button.className,
+            textKey: button.dataset[dom.textAttribute],
         });
         button.className = spec.className;
+        showAsIcon(button, spec);
         group.append(button);
     }
     host.append(group);
@@ -194,9 +219,10 @@ function detach()
     moved.observer.disconnect();
     rowConfig.focusEvents.forEach(name => document.removeEventListener(name, rememberFocus, true));
     const quickbar = document.getElementById(rowConfig.quickbarId);
-    for (const { button, className } of moved.quickButtons)
+    for (const { button, className, textKey } of moved.quickButtons)
     {
         button.className = className;
+        restoreText(button, textKey);
         quickbar.append(button);
     }
     for (const spec of moved.rows)

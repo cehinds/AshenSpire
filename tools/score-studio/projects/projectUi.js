@@ -14,6 +14,10 @@ import {
 } from './projectFormat.js';
 import { SwitchChoice } from './projectSession.js';
 import {
+    EmitStudioEvent,
+    StudioEventNames,
+} from '../studio/studioEvents.js';
+import {
     CloseDialogOf,
     DialogClasses,
     DialogEvents,
@@ -521,6 +525,7 @@ export class ProjectUi
             : '');
         label.title = `${state} ${note}`;
         label.classList.toggle(DialogClasses.labelDirty, unsaved);
+        EmitStudioEvent(StudioEventNames.draft);
         this.#paintGameWriteButtons();
         const exportItem = document.getElementById(ids.exportToGameItem);
         if (exportItem)

@@ -435,6 +435,9 @@
     "tools/score-studio/studio/filterPanel.js": {
       "max": 2
     },
+    "tools/score-studio/studio/galleryActionsMenu.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/galleryActive.js": {
       "max": 10
     },
@@ -745,6 +748,9 @@
       "max": 0
     },
     "tools/score-studio/studio/status/problemsStatus.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/status/projectStatus.js": {
       "max": 0
     },
     "tools/score-studio/studio/status/statusBar.js": {
