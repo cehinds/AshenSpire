@@ -106,6 +106,15 @@ function drawnNodeOf(frame, id)
         .find((node) => node.dataset[render.dataKeys.node] === id);
 }
 
+// The floating window a node is the root of, so its window chrome (in the node's head) can be
+// put back after the node is replaced; null when the node is not a floating window's root.
+function floatWindowOf(node, id)
+{
+    return GetPanels().floats?.[id]
+        ? node.parentElement
+        : null;
+}
+
 /**
  * Draws one pane's node again in place, leaving every other pane alone (so a hosted body such as
  * the game frame is never detached). Returns false when the node is not on the page.
@@ -124,7 +133,12 @@ export function RedrawNode(id)
         return false;
     }
     fresh.style.flex = drawn.style.flex;
+    const floatWindow = floatWindowOf(drawn, id);
     drawn.replaceWith(fresh);
+    if (floatWindow)
+    {
+        RunPanelsHook(PanelsHooks.floatDrawn, floatWindow, id);
+    }
     RunPanelsHook(PanelsHooks.panelsDrawn, frame);
     return true;
 }

@@ -65,7 +65,9 @@
     "escape": "Escape"
   },
   "primaryButton": 0,
-  "headlessPanes": ["E"],
+  "headlessPanes": [
+    "E"
+  ],
   "guides": {
     "$note": "Guide sizes in px: a guide is size wide; the edge guides sit edgeInset from the body's edges; the compass buttons sit compassStep from its centre, the well's wellStep; floatGrabY is how far below the pointer a floating window's top sits.",
     "size": 32,
@@ -124,11 +126,36 @@
   },
   "halves": {
     "$note": "A drop preview as fractions of the target box: left, top, width, height.",
-    "center": { "left": 0, "top": 0, "width": 1, "height": 1 },
-    "left": { "left": 0, "top": 0, "width": 0.5, "height": 1 },
-    "right": { "left": 0.5, "top": 0, "width": 0.5, "height": 1 },
-    "top": { "left": 0, "top": 0, "width": 1, "height": 0.5 },
-    "bottom": { "left": 0, "top": 0.5, "width": 1, "height": 0.5 }
+    "center": {
+      "left": 0,
+      "top": 0,
+      "width": 1,
+      "height": 1
+    },
+    "left": {
+      "left": 0,
+      "top": 0,
+      "width": 0.5,
+      "height": 1
+    },
+    "right": {
+      "left": 0.5,
+      "top": 0,
+      "width": 0.5,
+      "height": 1
+    },
+    "top": {
+      "left": 0,
+      "top": 0,
+      "width": 1,
+      "height": 0.5
+    },
+    "bottom": {
+      "left": 0,
+      "top": 0.5,
+      "width": 1,
+      "height": 0.5
+    }
   },
   "edgeDrag": {
     "$note": "Reordering edge tabs: how far (px) the pointer may leave the strip before the tab drags out, and the drop line's thickness.",
@@ -141,5 +168,10 @@
     "left": "--zl",
     "right": "--zr",
     "bottom": "--zb"
+  },
+  "floatChrome": {
+    "$note": "Marks a floating window whose press and size listeners are already added, so a node redraw that re-runs the float hook adds them once.",
+    "dataKey": "floatChrome",
+    "onValue": "on"
   }
 }
