@@ -480,13 +480,7 @@
       "cp": "cp"
     },
     "pointsRounding": 10,
-    "hiddenMenuActions": ["edit"],
-    "confirmDelete": {
-      "$note": "The words of the modal the item menu's Delete asks with; {name} is the item.",
-      "title": "workspaceInspector.item.confirmDelete.heading",
-      "text": "workspaceInspector.item.confirmDelete.note",
-      "confirm": "workspaceInspector.item.confirmDelete.confirm"
-    }
+    "hiddenMenuActions": ["edit"]
   },
   "text": {
     "$note": "Card text: the id of Studio's own Auto text switch, which Studio's edit functions read.",

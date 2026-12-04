@@ -151,14 +151,24 @@ async function confirmDelete(name)
     return ConfirmDeckChange(document, asked);
 }
 
-function removeItemWithHistory(id)
+// A built-in item is refused before any question is asked.
+function refusesBuiltInItem(kind, id)
 {
-    const entry = state.items.find(item => item.key === id);
-    if (!entry?._custom)
+    if (kind !== kinds.item)
     {
-        Toast(say(text.cannotDelete, { name: nameOf(kinds.item, id) }));
         return false;
     }
+    const entry = state.items.find(item => item.key === id);
+    if (entry?._custom)
+    {
+        return false;
+    }
+    Toast(say(text.cannotDelete, { name: nameOf(kinds.item, id) }));
+    return true;
+}
+
+function removeItemWithHistory(id)
+{
     PushHistory();
     state.items = state.items.filter(item => item.key !== id);
     PruneSelection(kinds.item, state.items.map(item => item.key));
@@ -205,6 +215,10 @@ export async function deleteTile({ kind, id })
     {
         SelectStudioCard(id);
         RunPaneAction(paneActions.delete, {});
+        return;
+    }
+    if (refusesBuiltInItem(kind, id))
+    {
         return;
     }
     const name = nameOf(kind, id);
