@@ -1,3 +1,4 @@
+// STUDIO_PAGE=tools/score-studio/workspace.html until index.html is the workspace page.
 // Run with PLAYWRIGHT_MODULE/CHROME when Playwright and Chrome are already installed.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -6,6 +7,11 @@ import { join, resolve } from 'node:path';
 import { serve } from '../tools/serve.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const STUDIO_PAGE = process.env.STUDIO_PAGE ?? 'tools/score-studio/index.html';
+const DEV_TOOLS_EFFECTS_ROW = 1; // the second Effects row (the first is the card section)
+const READY = '[data-workspace-ready]';
+const WELL_TABS = '.well-strip .well-tab';
+const ACTIVE_WELL_TAB = '.well-strip .well-tab.active';
 const root = resolve(import.meta.dirname, '..');
 const { server, port } = await serve({ root, host: '127.0.0.1', port: 0, open: false, quiet: true });
 let browser;
@@ -25,6 +31,10 @@ try {
       })),
     };
   });
+  const openMenuRow = async (menu, row, index = 0) => {
+    await page.locator('.topbar [data-menu]:text-is("' + menu + '")').click();
+    await page.locator('.menu .mi', { hasText: row }).nth(index).click();
+  };
   await page.goto('http://127.0.0.1:' + port + '/tools/recipient-effects-runtime-preview.html');
   await page.waitForFunction(() => window.recipientRuntimePreview);
   assert.equal(await page.title(), 'Recipient effects timing');
@@ -179,20 +189,22 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   if (output) await page.screenshot({ path: join(output, 'effects-timing-mobile.png'), fullPage: true });
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('http://127.0.0.1:' + port + '/tools/score-studio/');
+  await page.goto('http://127.0.0.1:' + port + '/' + STUDIO_PAGE);
+  await page.locator(READY).waitFor({ state: 'attached' });
   const iframe = page.locator('#effects-timing-frame');
-  const effectsTab = page.locator('#effects-tab-button');
+  const effectsTab = page.locator(WELL_TABS, { hasText: 'Effects' });
   assert.equal(await iframe.getAttribute('src'), null, 'Effects is mounted on first activation');
-  await effectsTab.click();
-  assert.equal(await effectsTab.getAttribute('aria-selected'), 'true');
+  await openMenuRow('Window', 'Effects', DEV_TOOLS_EFFECTS_ROW);
+  await effectsTab.waitFor();
+  await page.locator(ACTIVE_WELL_TAB, { hasText: 'Effects' }).waitFor();
   const frame = iframe.contentFrame();
   await frame.locator('#result-timeline li').first().waitFor();
   await frame.locator('#category-stagger').fill('64');
   await frame.locator('#timing-status').getByText('Unsaved changes.', { exact: false }).waitFor();
   await frame.locator('#play').click();
   assert.ok(await frame.locator('#pause').isEnabled());
-  await page.locator('.studio-tab[data-tab="weights"]').click();
-  assert.equal(await effectsTab.getAttribute('aria-selected'), 'false');
+  await page.locator(WELL_TABS, { hasText: 'Gallery' }).click();
+  assert.equal(await page.locator(ACTIVE_WELL_TAB, { hasText: 'Effects' }).count(), 0);
   assert.ok(await frame.locator('#pause').isDisabled(), 'switching Studio workspaces pauses the preview');
   await effectsTab.click();
   assert.equal(await frame.locator('#category-stagger').inputValue(), '64');
@@ -200,7 +212,7 @@ try {
   assert.match(await frame.locator('#timing-status').innerText(), /Unsaved changes/);
   if (output) await page.screenshot({ path: join(output, 'score-studio-effects-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
-  assert.equal(await effectsTab.getByText('Effects', { exact: true }).isVisible(), true);
+  assert.equal(await effectsTab.isVisible(), true);
   assert.ok((await iframe.boundingBox()).width <= 390);
   if (output) await page.screenshot({ path: join(output, 'score-studio-effects-mobile.png'), fullPage: true });
   assert.deepEqual(errors, []);
