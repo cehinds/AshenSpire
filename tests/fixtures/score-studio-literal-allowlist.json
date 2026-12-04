@@ -909,8 +909,32 @@
     "tools/score-studio/studio/workspace/kit/valuePicker.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/panels/panelsDrag.js": {
+      "max": 6
+    },
+    "tools/score-studio/studio/workspace/panels/panelsDragGuides.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/panels/panelsDragResolve.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/panels/panelsDragState.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/panels/panelsDragTargets.js": {
+      "max": 6
+    },
+    "tools/score-studio/studio/workspace/panels/panelsEdgeDrag.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/workspace/panels/panelsFloat.js": {
+      "max": 8
+    },
     "tools/score-studio/studio/workspace/panels/panelsHooks.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/workspace/panels/panelsInteraction.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js": {
       "max": 10
@@ -968,6 +992,9 @@
     },
     "tools/score-studio/studio/workspace/panels/panelsSizing.js": {
       "max": 8
+    },
+    "tools/score-studio/studio/workspace/panels/panelsSplitters.js": {
+      "max": 15
     },
     "tools/score-studio/studio/workspace/panels/panelsStore.js": {
       "max": 3

@@ -1,0 +1,145 @@
+{
+  "$note": "Dragging a pane (guides, compass, snap), floating windows and splitters (panelsDrag*.js, panelsFloat.js, panelsSplitters.js). Words are in studioText/workspacePanels.json interaction.",
+  "ids": {
+    "$note": "Elements of the mockup frame the drag reads, and the prefix of a zone element's id.",
+    "body": "body",
+    "grid": "grid",
+    "well": "well",
+    "zonePrefix": "zone-"
+  },
+  "classes": {
+    "$note": "The classes the mockup CSS styles: guides, the ghost, the chip and the drag states.",
+    "guide": "dock-guide",
+    "guideOn": "on",
+    "chip": "drag-chip",
+    "ghost": "dock-ghost",
+    "dragActive": "drag-active",
+    "dragging": "dragging",
+    "dropTarget": "drop-target",
+    "dropSplit": "drop-split",
+    "floatWin": "float-win",
+    "maximized": "maximized",
+    "autoHidden": "auto-hidden",
+    "floatControls": "group float-controls",
+    "floatButton": "ctl icon ghost",
+    "dockBar": "dock-bar",
+    "edgeTab": "edge-tab",
+    "stackSplitter": "stack-splitter",
+    "zoneSplitter": "zone-splitter",
+    "axisPrefix": "axis-",
+    "snapBadge": "snap-badge",
+    "snapped": "snapped",
+    "willCollapse": "will-collapse",
+    "edgeDropLine": "edge-drop-line"
+  },
+  "selectors": {
+    "$note": "What the drag looks for under the pointer and around the dragged pane.",
+    "control": "button, input, select, label, a",
+    "button": "button",
+    "edgeTab": ".edge-tab",
+    "nodeOrEdgeTab": ".node, .edge-tab",
+    "tabStrip": ".tab-strip",
+    "edgeTabOrStrip": ".edge-tab, .tab-strip",
+    "dropMarks": ".drop-target, .drop-split",
+    "edgeMarks": ".edge-tab.drop-target, .tab-strip.drop-split",
+    "node": ".node",
+    "tabGroupNode": ".tab-group-node",
+    "wellStrip": ".well-strip",
+    "wellGroup": ".well-group",
+    "zone": ".zone",
+    "nodeBody": ".node-body",
+    "stackBody": ".node-body.stack",
+    "floatHead": ".node-head, .section-label, .c-head",
+    "flexibleSibling": "[data-node]",
+    "stripOrFlyout": ".tab-strip, .flyout",
+    "wellSplit": ".well-split"
+  },
+  "events": {
+    "$note": "DOM event names the drag listens for.",
+    "pointerDown": "pointerdown",
+    "pointerMove": "pointermove",
+    "pointerUp": "pointerup",
+    "keyDown": "keydown",
+    "doubleClick": "dblclick",
+    "click": "click",
+    "escape": "Escape"
+  },
+  "primaryButton": 0,
+  "headlessPanes": ["E"],
+  "guides": {
+    "$note": "Guide sizes in px: a guide is size wide; the edge guides sit edgeInset from the body's edges; the compass buttons sit compassStep from its centre, the well's wellStep; floatGrabY is how far below the pointer a floating window's top sits.",
+    "size": 32,
+    "edgeInset": 8,
+    "compassStep": 36,
+    "wellStep": 40,
+    "compassHeightCap": 200,
+    "wellCompassShare": 0.22,
+    "wellCompassMax": 160,
+    "chipOffsetX": 14,
+    "chipOffsetY": 10,
+    "floatGrabY": 14,
+    "insertLineOffset": -1,
+    "insertLineWidth": 3
+  },
+  "glyphs": {
+    "$note": "What each guide and float button shows.",
+    "edge": {
+      "left": "◧",
+      "right": "◨",
+      "bottom": "⬓"
+    },
+    "before": {
+      "x": "◀",
+      "y": "▲"
+    },
+    "after": {
+      "x": "▶",
+      "y": "▼"
+    },
+    "split": {
+      "top": "▲",
+      "bottom": "▼",
+      "left": "◀",
+      "right": "▶"
+    },
+    "inside": "▣",
+    "tab": "⧉",
+    "well": {
+      "center": "▣",
+      "left": "◧",
+      "right": "◨",
+      "top": "⬒",
+      "bottom": "⬓"
+    },
+    "fullScreen": "⛶",
+    "restore": "❐"
+  },
+  "wheres": {
+    "$note": "The compass positions a guide stands for; split: is followed by the side.",
+    "before": "before",
+    "after": "after",
+    "tab": "tab",
+    "inside": "inside",
+    "splitPrefix": "split:"
+  },
+  "halves": {
+    "$note": "A drop preview as fractions of the target box: left, top, width, height.",
+    "center": { "left": 0, "top": 0, "width": 1, "height": 1 },
+    "left": { "left": 0, "top": 0, "width": 0.5, "height": 1 },
+    "right": { "left": 0.5, "top": 0, "width": 0.5, "height": 1 },
+    "top": { "left": 0, "top": 0, "width": 1, "height": 0.5 },
+    "bottom": { "left": 0, "top": 0.5, "width": 1, "height": 0.5 }
+  },
+  "edgeDrag": {
+    "$note": "Reordering edge tabs: how far (px) the pointer may leave the strip before the tab drags out, and the drop line's thickness.",
+    "leavePx": 10,
+    "lineWidthPx": 2,
+    "lineOffsetPx": -1
+  },
+  "zoneVars": {
+    "$note": "The body's CSS variable that holds each dock's size.",
+    "left": "--zl",
+    "right": "--zr",
+    "bottom": "--zb"
+  }
+}
