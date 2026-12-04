@@ -74,6 +74,7 @@ export function ApplyFeatures(workspace)
     const removed = changed.filter((id) => workspace.registry.panes[id]);
     const added = changed.filter((id) => next.panes[id]);
     const wasModified = workspace.layoutManager.IsModified();
+    removed.forEach((paneId) => workspace.layout.RememberPlace(paneId));
     focusNeighbours(workspace, removed);
     removed.forEach((paneId) => releasePane(workspace, paneId));
     workspace.registry = next;

@@ -25,7 +25,7 @@ function isSavedEntry(entry)
         && typeof entry.layout === 'object';
 }
 
-/** The arrangement of a layout JSON: everything but which tab of a group is in front. */
+/** The arrangement of a layout JSON: not which tab is in front, nor places kept for returns. */
 export function ArrangementKey(layoutJson)
 {
     const nodes = {};
@@ -34,8 +34,9 @@ export function ArrangementKey(layoutJson)
         const { active, ...arrangement } = node;
         nodes[id] = arrangement;
     }
+    const { remembered, ...arrangement } = layoutJson;
     return JSON.stringify({
-        ...layoutJson,
+        ...arrangement,
         nodes,
     });
 }

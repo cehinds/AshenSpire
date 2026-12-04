@@ -678,3 +678,110 @@ test('Adopt carries the section panes, and a built-in has none', () =>
     assert.deepEqual(DockLayout.FromConfig(LAYOUTS, name, REGISTRY).sectionPanes, {});
   }
 });
+
+function withoutPane(paneId)
+{
+  const registry = {
+    ...REGISTRY,
+    panes: Object.fromEntries(Object.entries(REGISTRY.panes).filter(([id]) => id !== paneId)),
+  };
+  return registry;
+}
+
+test('a pane that is remembered and then left out of the registry comes back to its place', () =>
+{
+  const layout = defaultLayout();
+  layout.Move('sandbox', { kind: 'zone', zone: 'bottom', index: 0 });
+  layout.Activate('items');
+  assert.equal(layout.RememberPlace('sandbox'), true);
+  const repaired = DockLayout.FromJSON(layout.ToJSON(), withoutPane('sandbox'));
+  assert.equal(repaired.FindGroup('sandbox'), null);
+  assert.deepEqual(Object.keys(repaired.remembered), ['sandbox'], 'the place is kept meanwhile');
+  const back = DockLayout.FromJSON(repaired.ToJSON(), REGISTRY);
+  assert.equal(back.ZoneOf(groupIdOf(back, 'sandbox')), 'bottom', 'not at its home, the centre');
+  assert.deepEqual(back.remembered, {}, 'the memory is used up');
+});
+
+test('a returning pane joins its old group without taking the front, unless it was the front', () =>
+{
+  const layout = defaultLayout();
+  layout.Activate('items');
+  layout.RememberPlace('sandbox');
+  const gone = DockLayout.FromJSON(layout.ToJSON(), withoutPane('sandbox'));
+  const back = DockLayout.FromJSON(gone.ToJSON(), REGISTRY);
+  assert.equal(groupIdOf(back, 'sandbox'), 'T1');
+  assert.equal(back.FindGroup('sandbox').active, 'items', 'focus stays where it was');
+  const front = defaultLayout();
+  front.Activate('sandbox');
+  front.RememberPlace('sandbox');
+  const frontGone = DockLayout.FromJSON(front.ToJSON(), withoutPane('sandbox'));
+  const frontBack = DockLayout.FromJSON(frontGone.ToJSON(), REGISTRY);
+  assert.equal(frontBack.FindGroup('sandbox').active, 'sandbox', 'it was the front tab');
+});
+
+test('a remembered place whose group is gone falls back to its zone, then to home', () =>
+{
+  const layout = defaultLayout();
+  layout.Move('sandbox', { kind: 'zone', zone: 'bottom', index: 0 });
+  layout.RememberPlace('sandbox');
+  const gone = DockLayout.FromJSON(layout.ToJSON(), withoutPane('sandbox'));
+  assert.deepEqual(gone.zones.bottom, [], 'its group went with it');
+  const back = DockLayout.FromJSON(gone.ToJSON(), REGISTRY);
+  assert.equal(back.ZoneOf(groupIdOf(back, 'sandbox')), 'bottom');
+  const floaty = defaultLayout();
+  floaty.Move('sandbox', { kind: 'float', rect: {} });
+  floaty.RememberPlace('sandbox');
+  const floatGone = DockLayout.FromJSON(floaty.ToJSON(), withoutPane('sandbox'));
+  const floatBack = DockLayout.FromJSON(floatGone.ToJSON(), REGISTRY);
+  assert.equal(floatBack.ZoneOf(groupIdOf(floatBack, 'sandbox')), 'center', 'a float returns home');
+});
+
+test('remembering a pane that is not there does nothing, and junk memories are dropped', () =>
+{
+  const layout = defaultLayout();
+  assert.equal(layout.RememberPlace('ghost'), false);
+  const json = defaultLayout().ToJSON();
+  json.remembered = {
+    good: { zone: 'left', node: 'T2', wasFront: true },
+    bad: 'text',
+    worse: { zone: 4 },
+  };
+  assert.deepEqual(Object.keys(DockLayout.FromJSON(json, REGISTRY).remembered), ['good']);
+});
+
+test('remembered places are saved, kept by Adopt and never reuse their node ids', () =>
+{
+  const layout = defaultLayout();
+  layout.Move('sandbox', { kind: 'zone', zone: 'bottom', index: 0 });
+  layout.RememberPlace('sandbox');
+  const reloaded = DockLayout.FromJSON(layout.ToJSON(), withoutPane('sandbox'));
+  const other = defaultLayout();
+  other.Adopt(reloaded);
+  assert.ok(other.remembered.sandbox);
+  const rememberedNode = other.remembered.sandbox.node;
+  other.Move('cards', { kind: 'float', rect: {} });
+  assert.notEqual(other.FindGroup('cards').id, rememberedNode);
+});
+
+test('a pane that was closed when it left comes back closed, with its old place kept', () =>
+{
+  const layout = defaultLayout();
+  layout.Hide('sandbox');
+  assert.equal(layout.RememberPlace('sandbox'), true);
+  const gone = DockLayout.FromJSON(layout.ToJSON(), withoutPane('sandbox'));
+  assert.equal(gone.IsHidden('sandbox'), false, 'unknown panes are not kept as hidden');
+  const back = DockLayout.FromJSON(gone.ToJSON(), REGISTRY);
+  assert.equal(back.IsHidden('sandbox'), true);
+  assert.equal(back.FindGroup('sandbox'), null);
+  back.Show('sandbox');
+  assert.equal(groupIdOf(back, 'sandbox'), 'T1');
+});
+
+test('a returning pane takes its old position among its tabs', () =>
+{
+  const layout = defaultLayout();
+  layout.RememberPlace('effects');
+  const gone = DockLayout.FromJSON(layout.ToJSON(), withoutPane('effects'));
+  const back = DockLayout.FromJSON(gone.ToJSON(), REGISTRY);
+  assert.deepEqual(back.nodes.T1.children, layout.nodes.T1.children);
+});

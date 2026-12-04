@@ -148,7 +148,8 @@ test('the saved layout drops a removed feature and places it again when it comes
     const sandbox = KnownFeatures().find((entry) => entry.id === 'sandbox');
     UnregisterFeature('sandbox');
     const saved = JSON.parse(storage.values.get('scoreStudio.dock.layout'));
-    assert.equal(JSON.stringify(saved).includes('sandbox'), false);
+    assert.equal(JSON.stringify(saved.nodes).includes('sandbox'), false);
+    assert.ok(saved.remembered.sandbox, 'its place is kept for the way back');
     RegisterFeature(sandbox);
     assert.ok(started.layout.FindGroup('sandbox'), 'placed at its home zone');
     assert.ok(started.panes.get('sandbox'));
@@ -219,5 +220,53 @@ test('a section pane whose host feature goes away puts the section back', () =>
     assert.equal(started.panes.has('section:sandbox:sandbox-log'), false);
     assert.notEqual(element.parentNode.dataset?.pane, 'section:sandbox:sandbox-log');
     assert.equal(element.parentNode.id, 'tab-sandbox');
+  });
+});
+
+test('switching a feature off and on puts it back where it was, without taking focus', () =>
+{
+  run((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = start(memoryStorage());
+    started.actions.MovePane('sandbox', { kind: 'zone', zone: 'bottom', index: 0 });
+    started.actions.Activate('items');
+    SetFeatureEnabled('sandbox', false);
+    assert.equal(started.layout.FindGroup('sandbox'), null);
+    SetFeatureEnabled('sandbox', true);
+    const group = started.layout.FindGroup('sandbox');
+    assert.equal(started.layout.ZoneOf(group.id), 'bottom', 'not the centre, its home');
+    assert.equal(started.layout.FindGroup('items').active, 'items', 'focus did not move');
+    assert.deepEqual(started.layout.remembered, {});
+  });
+});
+
+test('a pane that was the front tab is the front tab again, and a closed one stays closed', () =>
+{
+  run((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = start(memoryStorage());
+    started.actions.Activate('sandbox');
+    SetFeatureEnabled('sandbox', false);
+    SetFeatureEnabled('sandbox', true);
+    assert.equal(started.layout.FindGroup('sandbox').active, 'sandbox');
+    started.actions.Close('effects');
+    SetFeatureEnabled('effects', false);
+    SetFeatureEnabled('effects', true);
+    assert.equal(started.layout.IsHidden('effects'), true, 'still closed');
+  });
+});
+
+test('a modified layout is not marked by the remembered places', () =>
+{
+  run((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = start(memoryStorage());
+    SetFeatureEnabled('effects', false);
+    assert.equal(started.layoutManager.IsModified(), false);
+    SetFeatureEnabled('effects', true);
+    assert.equal(started.layoutManager.IsModified(), false);
   });
 });

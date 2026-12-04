@@ -51,6 +51,7 @@ export class DockLayout
         this.autoHide = {};
         this.hidden = {};
         this.sectionPanes = {};
+        this.remembered = {};
     }
 
     // Adds missing registry panes to their home zone and drops unknown pane ids.
@@ -81,6 +82,34 @@ export class DockLayout
     ToJSON()
     {
         return LayoutToJSON(this);
+    }
+
+    /**
+     * Keeps where a pane sits, for a pane that is about to leave (its feature goes off) and
+     * should return there. False when the pane is not in a group.
+     */
+    RememberPlace(paneId)
+    {
+        if (this.IsHidden(paneId))
+        {
+            this.remembered[paneId] = {
+                ...this.hidden[paneId],
+                wasHidden: true,
+            };
+            return true;
+        }
+        const group = this.FindGroup(paneId);
+        if (!group)
+        {
+            return false;
+        }
+        this.remembered[paneId] = {
+            zone: this.ZoneOf(group.id),
+            node: group.id,
+            index: group.children.indexOf(paneId),
+            wasFront: group.active === paneId,
+        };
+        return true;
     }
 
     /** Makes a pane for a section torn off `host`, placed at its home zone; returns its id. */
@@ -125,6 +154,7 @@ export class DockLayout
         this.hidden = other.hidden;
         this.nextNumber = other.nextNumber;
         this.sectionPanes = other.sectionPanes;
+        this.remembered = other.remembered;
         this.registry = other.registry;
     }
 

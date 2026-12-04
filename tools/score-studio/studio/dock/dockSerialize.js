@@ -17,9 +17,11 @@ import {
 } from './dockSectionPanes.js';
 import {
     FindGroup,
+    FirstGroupInZone,
     HomeZone,
     IsKnownPane,
     PlaceInZone,
+    RememberedZone,
 } from './dockTree.js';
 
 const ZONES = workspace.zones;
@@ -35,6 +37,33 @@ function objectOrEmpty(value)
 }
 
 // Section panes are saved with the layout; each one joins the registry for this layout only.
+function isMemory(entry)
+{
+    return IsPlainObject(entry)
+        && typeof entry.zone === 'string'
+        && typeof entry.node === 'string';
+}
+
+function loadRemembered(layout, state)
+{
+    layout.remembered = {};
+    for (const [paneId, entry] of Object.entries(objectOrEmpty(state.remembered)))
+    {
+        if (isMemory(entry))
+        {
+            layout.remembered[paneId] = {
+                zone: entry.zone,
+                node: entry.node,
+                index: Number.isInteger(entry.index)
+                    ? entry.index
+                    : undefined,
+                wasFront: Boolean(entry.wasFront),
+                wasHidden: Boolean(entry.wasHidden),
+            };
+        }
+    }
+}
+
 function loadSectionPanes(layout, state)
 {
     const saved = {};
@@ -158,9 +187,34 @@ function seedCounter(layout)
     const ids = [
         ...Object.keys(layout.nodes),
         ...Object.values(layout.hidden).map((entry) => entry.node),
+        ...Object.values(layout.remembered).map((entry) => entry.node),
     ];
     const numbers = ids.map((id) => Number(NODE_NUMBER_PATTERN.exec(id)?.[ONE] ?? NONE));
     layout.nextNumber = Math.max(NONE, ...numbers) + ONE;
+}
+
+// A pane that left and returns goes back to its group, else its zone, else home. It only takes
+// the front of its group when it was the front when it left.
+function placeReturning(layout, paneId, memory)
+{
+    const group = layout.nodes[memory.node] instanceof TabGroup
+        ? layout.nodes[memory.node]
+        : null;
+    const zone = RememberedZone(memory);
+    const target = group ?? FirstGroupInZone(layout, zone);
+    const front = target?.active ?? null;
+    if (group)
+    {
+        group.Insert(paneId, memory.index);
+    }
+    else
+    {
+        PlaceInZone(layout, paneId, zone ?? HomeZone(layout, paneId));
+    }
+    if (target && !memory.wasFront && target.Contains(front))
+    {
+        target.active = front;
+    }
 }
 
 function placeMissingPanes(layout)
@@ -168,10 +222,26 @@ function placeMissingPanes(layout)
     for (const paneId of Object.keys(layout.registry.panes))
     {
         const isPlaced = FindGroup(layout, paneId) || Object.hasOwn(layout.hidden, paneId);
-        if (!isPlaced)
+        if (isPlaced)
         {
-            PlaceInZone(layout, paneId, HomeZone(layout, paneId));
+            continue;
         }
+        const memory = layout.remembered[paneId];
+        delete layout.remembered[paneId];
+        if (memory?.wasHidden)
+        {
+            layout.hidden[paneId] = {
+                zone: memory.zone,
+                node: memory.node,
+            };
+            continue;
+        }
+        if (memory)
+        {
+            placeReturning(layout, paneId, memory);
+            continue;
+        }
+        PlaceInZone(layout, paneId, HomeZone(layout, paneId));
     }
 }
 
@@ -180,6 +250,7 @@ export function LoadLayout(layout, json)
 {
     const state = structuredClone(IsPlainObject(json) ? json : {});
     loadSectionPanes(layout, state);
+    loadRemembered(layout, state);
     loadNodes(layout, state);
     loadZones(layout, state);
     loadSettings(layout, state);
@@ -208,6 +279,7 @@ export function LayoutToJSON(layout)
             autoHide: layout.autoHide,
             hidden: layout.hidden,
             sectionPanes: layout.sectionPanes,
+            remembered: layout.remembered,
         },
     );
 }
