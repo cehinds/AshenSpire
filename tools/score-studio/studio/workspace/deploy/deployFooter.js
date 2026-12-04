@@ -8,6 +8,7 @@ import { OnRunTargetChanged } from '../../deployRunTarget.js';
 import { OnDeployStatusChanged } from '../../deployStatus.js';
 import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
 import { El } from '../kit/el.js';
+import { IsWorkspaceOn } from '../kit/kitHost.js';
 import { PanelsHooks, OnPanelsHook } from '../panels/panelsHooks.js';
 import { RevealDeployPaneWindow } from './deployReveal.js';
 import {
@@ -139,4 +140,13 @@ export function InstallDeployWorkspace()
     installListeners();
     SetPaneRevealer(RevealDeployPaneWindow);
     LoadDeployRoutes().then(RequestDeployRedraw);
+}
+
+/** Boot wiring (studioModules.json wiredByBoot): starts the pane on the workspace page only. */
+export function Wire()
+{
+    if (IsWorkspaceOn())
+    {
+        InstallDeployWorkspace();
+    }
 }
