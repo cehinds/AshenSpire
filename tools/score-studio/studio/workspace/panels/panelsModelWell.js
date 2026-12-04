@@ -42,6 +42,12 @@ export function GroupById(panels, groupId)
     return AllGroups(panels).find((group) => group.id === groupId) || AllGroups(panels)[0];
 }
 
+/** The group object that holds the tab, or undefined. */
+export function GroupHolding(panels, id)
+{
+    return AllGroups(panels).find((item) => item.tabs.includes(id));
+}
+
 export function WellGroupOf(panels, id)
 {
     const group = AllGroups(panels).find((item) => item.tabs.includes(id));
