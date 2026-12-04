@@ -128,9 +128,14 @@ function fillSection(body, record, hostNode)
 export function FillSectionPane(body, paneId)
 {
     const record = GetPanels().sectionPanes[paneId];
-    const hostNode = record && RenderHost(record.host, record.view || {});
+    if (!record)
+    {
+        return;
+    }
+    const hostNode = RenderHost(record.host, record.view || {});
     if (!hostNode)
     {
+        emptyNote(body, record, record.name);
         return;
     }
     if (record.part)

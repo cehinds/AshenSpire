@@ -6,6 +6,7 @@ import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { BindSections } from '../panels/panelsSections.js';
+import sections from '../config/sections.json' with { type: 'json' };
 import { ArtContent, BindArtReorder } from './artSection.js';
 import { ChoiceRowNode } from './choiceRows.js';
 import { MutedLine, ToastWithUndo } from './inspectorUi.js';
@@ -67,7 +68,9 @@ function rowNode(card, row)
 function labelNode(sectionId)
 {
     const label = El(tags.div, classes.sectionLabel);
-    label.append(El(tags.span, '', studioWords(`sections.${sectionId}`)));
+    const name = studioWords(`sections.${sectionId}`);
+    label.dataset[sections.attributes.nameData] = name;
+    label.append(El(tags.span, '', name));
     return label;
 }
 
@@ -87,6 +90,20 @@ function sectionNodes(card, sectionId)
     return [labelNode(sectionId), ...content];
 }
 
+function studioNode(card)
+{
+    const node = El(tags.section, studioSections.classes.node);
+    node.dataset[attributes.node] = studioSections.nodeId;
+    const rows = El(tags.div, studioSections.classes.rows);
+    studioSections.order.forEach((sectionId) => rows.append(...sectionNodes(card, sectionId)));
+    node.append(rows);
+    BindArtReorder(rows, card);
+    return {
+        node,
+        rows,
+    };
+}
+
 /** Adds the Studio-only sections to Properties' body for the card; nothing without a card. */
 export function DrawStudioSections(body, card)
 {
@@ -94,12 +111,18 @@ export function DrawStudioSections(body, card)
     {
         return;
     }
-    const node = El(tags.section, studioSections.classes.node);
-    node.dataset[attributes.node] = studioSections.nodeId;
-    const rows = El(tags.div, studioSections.classes.rows);
-    studioSections.order.forEach((sectionId) => rows.append(...sectionNodes(card, sectionId)));
-    node.append(rows);
-    BindArtReorder(rows, card);
+    const { node, rows } = studioNode(card);
     body.append(node);
     BindSections(rows, studioSections.hostId);
+}
+
+/**
+ * The Studio-only sections drawn off screen with every section in place and nothing bound, for
+ * a section that tears off to take its label and rows from; null without a card.
+ */
+export function RenderStudioHost(card)
+{
+    return card
+        ? studioNode(card).node
+        : null;
 }
