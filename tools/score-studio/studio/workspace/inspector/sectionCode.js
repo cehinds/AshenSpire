@@ -8,8 +8,7 @@ import { OpenTab } from '../code/codeState.js';
 import { CurrentExplorerFiles } from '../explorer/explorerSource.js';
 import { RevealPane } from '../hosted/revealPane.js';
 import { WorkspaceToast } from '../kit/toast.js';
-import { TitleOf } from '../panels/panelsContext.js';
-import { GetPanels } from '../panels/panelsStore.js';
+import { SectionName } from './sectionName.js';
 
 const { kinds, panes } = explorer;
 const SECTION_TEXT = 'workspaceInspector.section';
@@ -23,7 +22,7 @@ function cardFile(card)
 /** Opens the card's JSON in Code with the section's keys selected; false when it has no file. */
 export function OpenSectionInCode(sectionId, card)
 {
-    const name = TitleOf(GetPanels(), sectionId);
+    const name = SectionName(sectionId);
     const file = cardFile(card);
     if (!file)
     {
@@ -33,7 +32,7 @@ export function OpenSectionInCode(sectionId, card)
         );
         return false;
     }
-    RevealKeys(file.path, tools.memory.keys[sectionId]);
+    RevealKeys(file.path, tools.memory.codeKeys[sectionId] ?? tools.memory.keys[sectionId]);
     OpenTab(file);
     RevealPane(panes.code);
     WorkspaceToast(

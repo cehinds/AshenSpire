@@ -21,7 +21,9 @@ import {
     NameOf,
     RemoveSectionGroup,
 } from './panelsSectionsDom.js';
-import { ViewOf } from './panelsSectionsHost.js';
+import { StartPanelDrag } from './panelsDrag.js';
+import { SectionsUiChanged } from './panelsPersist.js';
+import { ConfigureSections, ViewOf } from './panelsSectionsHost.js';
 import { CanTearOff, IsTornOff } from './panelsSectionsModel.js';
 import { FillSectionPane, HostTitle, ShowTearOffMenu } from './panelsSectionsTearOff.js';
 import { EnhancePartitions } from './panelsPartitions.js';
@@ -155,6 +157,10 @@ function onPanelsDrawn(frame)
 export function InstallPanelsSections()
 {
     ConfigureKit({ foldedKeys: StoreFoldedKeys() });
+    ConfigureSections({
+        startPaneDrag: StartPanelDrag,
+        onChange: SectionsUiChanged,
+    });
     const removers = [
         OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn),
         OnPanelsHook(PanelsHooks.panelsDrawn, onPanelsDrawn),
@@ -162,5 +168,8 @@ export function InstallPanelsSections()
     return () => removers.forEach((remove) => remove());
 }
 
-export { ConfigureSections } from './panelsSectionsHost.js';
+export {
+    ConfigureSections,
+    RegisterHostRenderer,
+} from './panelsSectionsHost.js';
 export { SectionSplitter } from './panelsSectionsSize.js';

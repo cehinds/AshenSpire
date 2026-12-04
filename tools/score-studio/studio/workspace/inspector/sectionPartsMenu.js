@@ -14,14 +14,14 @@ import {
     PlaceMenu,
 } from '../kit/menu.js';
 import { WorkspaceToast } from '../kit/toast.js';
-import { TitleOf } from '../panels/panelsContext.js';
-import { GetPanels } from '../panels/panelsStore.js';
 import { BasicsRows } from './cardViewModel.js';
 import { ResetShownParts, SetShownParts, ShownParts } from './inspectorState.js';
+import { SectionName } from './sectionName.js';
 import { MovePart, PartRows, PartsAreOrdered, TogglePart } from './sectionParts.js';
 
 const { tags } = kit;
 const { classes: menuClasses } = kit.menu;
+const MENU_ROW_SELECTOR = `.${menuClasses.item}`;
 const SECTION_TEXT = 'workspaceInspector.section';
 
 function words(key, tokens)
@@ -87,7 +87,7 @@ function partRow(context, row, shown)
                         : 'partsShown',
                     {
                         part: label,
-                        name: TitleOf(GetPanels(), sectionId),
+                        name: SectionName(sectionId),
                     },
                 ),
                 null,
@@ -114,7 +114,7 @@ function footerItem(label, tip, run)
 function fillMenu(node, context)
 {
     const { sectionId, onLayout } = context;
-    const name = TitleOf(GetPanels(), sectionId);
+    const name = SectionName(sectionId);
     const shown = ShownParts(sectionId);
     node.replaceChildren(El(tags.div, menuClasses.head, words('partsHead', { name })));
     PartRows(sectionId, shown).forEach((row) => node.append(partRow(context, row, shown)));
@@ -134,6 +134,15 @@ function fillMenu(node, context)
     ));
 }
 
+// A tick redraws the rows; the focus stays on the row it was on.
+function refillMenu(node, context)
+{
+    const rows = () => [...node.querySelectorAll(MENU_ROW_SELECTOR)];
+    const focused = rows().findIndex((row) => row.contains(document.activeElement));
+    fillMenu(node, context);
+    rows()[focused]?.focus();
+}
+
 /** Opens (or closes, from a second click) the parts menu under the pencil. */
 export function TogglePartsMenu(anchor, sectionId, card, onLayout)
 {
@@ -148,7 +157,7 @@ export function TogglePartsMenu(anchor, sectionId, card, onLayout)
         sectionId,
         card,
         onLayout,
-        refill: () => fillMenu(node, context),
+        refill: () => refillMenu(node, context),
     };
     fillMenu(node, context);
     PlaceMenu(node, anchor, true);

@@ -23,6 +23,38 @@ export function OpenMenuAnchor()
     return state.openAnchor;
 }
 
+// An anchor the page redrew while its menu was open has a twin with the same focus key.
+function liveAnchor(anchor)
+{
+    if (!anchor || anchor.isConnected)
+    {
+        return anchor;
+    }
+    const key = anchor.dataset[menu.focusKeyDataKey];
+    return [...document.querySelectorAll(menu.focusKeySelector)]
+        .find((twin) => twin.dataset[menu.focusKeyDataKey] === key) ?? null;
+}
+
+/** Puts the focus on the control (or on its twin, when the page redrew it) once things settle. */
+export function ReturnFocusTo(anchor)
+{
+    liveAnchor(anchor)?.focus?.();
+    requestAnimationFrame(() =>
+    {
+        if (document.activeElement === document.body)
+        {
+            liveAnchor(anchor)?.focus?.();
+        }
+    });
+}
+
+/** Marks a menu button so the focus finds its way back to it when a redraw replaces it. */
+export function MarkFocusKey(button, key)
+{
+    button.dataset[menu.focusKeyDataKey] = key;
+    return button;
+}
+
 /** Closes the open menu and clears its anchor's open state; focus in the menu goes back to it. */
 export function CloseMenu()
 {
@@ -38,7 +70,7 @@ export function CloseMenu()
     state.openAnchor = null;
     if (hadFocus)
     {
-        anchor?.focus?.();
+        ReturnFocusTo(anchor);
     }
 }
 
@@ -273,6 +305,7 @@ export function BindMenu(button, items, alignRight)
 export function CheckRow(label, checked, onChange, extra, tip)
 {
     const row = El(tags.label, classes.item);
+    row.tabIndex = Number(menu.itemTabIndex);
     if (tip)
     {
         row.title = tip;

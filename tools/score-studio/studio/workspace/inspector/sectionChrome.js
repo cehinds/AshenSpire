@@ -2,21 +2,24 @@
 // section has changes, </> that opens its JSON in Code, the pencil that chooses what it shows,
 // and ⋮ with the section's actions and the dock options.
 import inspector from '../config/inspector.json' with { type: 'json' };
+import tools from '../config/sectionTools.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { ItemUndoEntry } from './itemUndo.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
-import { BindMenu } from '../kit/menu.js';
+import { BindMenu, MarkFocusKey } from '../kit/menu.js';
 import { MenuButton } from '../kit/components.js';
 import { FormModal } from '../kit/modal.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { DockMenuItems } from '../panels/panelsDockMenu.js';
-import { TitleOf } from '../panels/panelsContext.js';
-import { GetPanels } from '../panels/panelsStore.js';
+import { TearOffItems } from '../panels/panelsSectionsTearOff.js';
 import { SectionSettings, SetSectionSettings } from './inspectorState.js';
 import { OpenSectionInCode } from './sectionCode.js';
+import { MakeKeyboardOperable } from './sectionKeyboard.js';
 import { PressFor } from './sectionFlash.js';
+import { IsStudioSection, SectionName } from './sectionName.js';
 import { TogglePartsMenu } from './sectionPartsMenu.js';
+import { ExportSection, ImportSection } from './sectionTransfer.js';
 import {
     ApplyBlocker,
     ApplySection,
@@ -36,15 +39,43 @@ const SECTION_TEXT = 'workspaceInspector.section';
 const SEPARATOR_ENTRY = '-';
 const SELECT_ROW = 'select';
 const TEXT_ROW = 'text';
+const Transfers = Object.freeze({
+    export: ExportSection,
+    import: ImportSection,
+});
 
 function sectionText(key, tokens)
 {
     return StudioText(`${SECTION_TEXT}.${key}`, tokens);
 }
 
+function focusKey(sectionId, name)
+{
+    return [sectionId, name].join(tools.focusKeys.separator);
+}
+
+// A leading control (+ Add) takes Tab and Enter, and keeps its place for the focus across redraws.
+function operableLead(node, sectionId)
+{
+    MarkFocusKey(node, focusKey(sectionId, tools.focusKeys.add));
+    return MakeKeyboardOperable(node);
+}
+
 function titleOf(sectionId)
 {
-    return TitleOf(GetPanels(), sectionId);
+    return SectionName(sectionId);
+}
+
+function transferActions(sectionId, card)
+{
+    return tools.transfer.entries.map((entry) => (
+        {
+            icon: entry.glyph,
+            label: sectionText(entry.labelKey),
+            tip: sectionText(entry.tipKey),
+            run: () => Transfers[entry.action](sectionId, card),
+        }
+    ));
 }
 
 function cardActions(sectionId, card)
@@ -88,25 +119,61 @@ function cardActions(sectionId, card)
     ];
 }
 
-// Only a card has sections with their own history; an item's menu steps Studio's history back.
+// An item's menu steps Studio's history back; a card section keeps its own history.
+function itemActions(sectionId)
+{
+    return [ItemUndoEntry(sectionId), SEPARATOR_ENTRY];
+}
+
+function historyItems(sectionId, card)
+{
+    if (!card)
+    {
+        return itemActions(sectionId);
+    }
+    if (!sectionMenu.withTools.includes(sectionId))
+    {
+        return [];
+    }
+    return [
+        ...transferActions(sectionId, card),
+        SEPARATOR_ENTRY,
+        ...cardActions(sectionId, card),
+        SEPARATOR_ENTRY,
+    ];
+}
+
+// A Studio section lives inside Properties, so it tears off; a card section is a pane to dock.
+function dockItems(sectionId)
+{
+    return IsStudioSection(sectionId)
+        ? TearOffItems({
+            host: inspector.studioSections.hostId,
+            name: SectionName(sectionId),
+        })
+        : DockMenuItems(sectionId);
+}
+
 function moreItems(sectionId, card)
 {
-    const actions = card
-        ? cardActions(sectionId, card)
-        : [ItemUndoEntry(sectionId)];
     return [
         { head: titleOf(sectionId) },
-        ...actions,
-        SEPARATOR_ENTRY,
-        ...DockMenuItems(sectionId),
+        ...historyItems(sectionId, card),
+        ...dockItems(sectionId),
     ];
 }
 
 function moreButton(sectionId, card)
 {
     const more = MenuButton(classes.sectionMore);
-    more.title = sectionText('moreTip', { name: titleOf(sectionId) });
+    more.title = sectionText(
+        card
+            ? tools.transfer.moreTip.card
+            : tools.transfer.moreTip.item,
+        { name: titleOf(sectionId) },
+    );
     BindMenu(more, () => moreItems(sectionId, card), true);
+    MarkFocusKey(more, focusKey(sectionId, tools.focusKeys.more));
     return AccentStyle(more);
 }
 
@@ -154,6 +221,7 @@ function pencilButton(sectionId, card)
         event.stopPropagation();
         TogglePartsMenu(pencil, sectionId, card, onLayout);
     });
+    MarkFocusKey(pencil, focusKey(sectionId, tools.focusKeys.pencil));
     return AccentStyle(pencil);
 }
 
@@ -176,7 +244,7 @@ export function DecorateItemLabel(label, sectionId, leading = [])
     AppendToLabel(
         label,
         El(tags.span, classes.grow),
-        ...leading,
+        ...leading.map((node) => operableLead(node, sectionId)),
         moreButton(sectionId, null),
     );
 }
@@ -187,7 +255,10 @@ export function DecorateItemLabel(label, sectionId, leading = [])
  */
 export function DecorateSectionLabel(label, sectionId, card, leading = [])
 {
-    const chrome = [El(tags.span, classes.grow), ...leading];
+    const chrome = [
+        El(tags.span, classes.grow),
+        ...leading.map((node) => operableLead(node, sectionId)),
+    ];
     if (card && sectionMenu.withTools.includes(sectionId))
     {
         chrome.push(SectionTools(sectionId, card));
@@ -200,7 +271,7 @@ export function DecorateSectionLabel(label, sectionId, card, leading = [])
     {
         chrome.push(pencilButton(sectionId, card));
     }
-    if (card && sectionMenu.withTools.includes(sectionId))
+    if (card && sectionMenu.withMore.includes(sectionId))
     {
         chrome.push(moreButton(sectionId, card));
     }

@@ -70,7 +70,8 @@
     "expandedAttribute": "aria-expanded",
     "menuKeyPrefix": "menu:",
     "keySeparator": ":",
-    "separatorTag": "HR"
+    "separatorTag": "HR",
+    "refocusMs": 400
   },
   "menu": {
     "$note": "Menus: edge and gap sizes in px, classes, the separator entry and how a disabled item looks.",
@@ -81,6 +82,8 @@
     "anchorDataKey": "menu",
     "anchorDataValue": "1",
     "anchorSelector": "[data-menu]",
+    "focusKeyDataKey": "focusKey",
+    "focusKeySelector": "[data-focus-key]",
     "ariaLabelAttribute": "aria-label",
     "checkboxType": "checkbox",
     "disabledAttribute": "aria-disabled",
@@ -127,6 +130,11 @@
     "role": "dialog",
     "roleAttribute": "role",
     "checkboxType": "checkbox",
+    "tabKey": "Tab",
+    "focusableSelector": "button, input, select, textarea, [tabindex]",
+    "tabIndexAttribute": "tabindex",
+    "skippedTabIndex": "-1",
+    "enterSubmitTags": ["INPUT"],
     "textType": "text",
     "rowTypes": {
       "select": "select",

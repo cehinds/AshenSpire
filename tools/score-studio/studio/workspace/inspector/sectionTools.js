@@ -10,8 +10,6 @@ import { HistoryRevision } from '../../history.js';
 import { StudioUi } from '../../studioState.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
-import { TitleOf } from '../panels/panelsContext.js';
-import { GetPanels } from '../panels/panelsStore.js';
 import { FlashAction, FlashMark, FlashOf, StartFlash } from './sectionFlash.js';
 import {
     BackToSaved,
@@ -21,6 +19,7 @@ import {
     StepBack,
     TrackSection,
 } from './sectionMemory.js';
+import { SectionName } from './sectionName.js';
 import { WriteSlice } from './sectionSliceEdit.js';
 import { AccentStyle, ToolButton } from './toolButton.js';
 
@@ -40,7 +39,7 @@ export function MemoryFor(sectionId, card)
 
 function nameOf(sectionId)
 {
-    return TitleOf(GetPanels(), sectionId);
+    return SectionName(sectionId);
 }
 
 /** What stops Undo for the section, as a sentence; null when it can step back. */

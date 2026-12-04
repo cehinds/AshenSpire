@@ -5,6 +5,7 @@ import inspector from '../config/inspector.json' with { type: 'json' };
 import render from '../config/panelsRender.json' with { type: 'json' };
 import { CreateCoalescedRender } from '../../kit/coalescedRender.js';
 import { RedrawNode, RedrawPanels } from '../panels/panelsRender.js';
+import { GetPanels } from '../panels/panelsStore.js';
 
 const NOTE_PREFIX = '$';
 const SectionIds = Object.entries(inspector.ids)
@@ -28,6 +29,14 @@ function placedOutside(propsNode)
     });
 }
 
+// A section torn out of Properties has a pane of its own that shows the card it was drawn with.
+function tornOffPanes()
+{
+    const { sectionPanes } = GetPanels();
+    return Object.keys(sectionPanes)
+        .filter((id) => sectionPanes[id].host === render.propsId && drawnNode(id) !== null);
+}
+
 function drawInspector()
 {
     if (!RedrawNode(render.propsId))
@@ -35,7 +44,10 @@ function drawInspector()
         RedrawPanels();
         return;
     }
-    const outside = placedOutside(drawnNode(render.propsId));
+    const outside = [
+        ...placedOutside(drawnNode(render.propsId)),
+        ...tornOffPanes(),
+    ];
     if (!outside.every((id) => RedrawNode(id)))
     {
         RedrawPanels();
