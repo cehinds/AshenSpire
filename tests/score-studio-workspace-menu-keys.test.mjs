@@ -89,3 +89,20 @@ test('a popover with form controls keeps Tab and closes only when focus leaves',
   assert.deepEqual(log, ['close']);
   delete globalThis.document;
 });
+
+test('Home and End inside a search box move the caret, not the menu', () =>
+{
+  const log = [];
+  const menu = fakeMenu([fakeItem('a', log), fakeItem('b', log)]);
+  globalThis.document = { activeElement: null };
+  const searchBox = { matches: () => true };
+  const event = {
+    key: 'Home',
+    target: searchBox,
+    defaultPrevented: false,
+    preventDefault() { this.defaultPrevented = true; },
+  };
+  assert.equal(MenuKey(event, menu, () => log.push('close')), false);
+  assert.equal(event.defaultPrevented, false);
+  delete globalThis.document;
+});

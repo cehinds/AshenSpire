@@ -65,6 +65,15 @@ function focusedItem(menuNode, items)
     return items.find((item) => item === document.activeElement && menuNode.contains(item));
 }
 
+// Home and End move the caret in a picker's search box; they are not menu navigation there.
+function isTextEditingKey(event)
+{
+    const caretKey = event.key === KeyName.Home || event.key === KeyName.End;
+    const target = event.target;
+    const inField = target?.matches?.(menu.formControlSelector);
+    return caretKey && Boolean(target?.isContentEditable || inField);
+}
+
 /** Handles one key for the open menu; returns true when the menu used it or closed on it. */
 export function MenuKey(event, menuNode, close)
 {
@@ -81,6 +90,10 @@ export function MenuKey(event, menuNode, close)
         }
         close();
         return true;
+    }
+    if (isTextEditingKey(event))
+    {
+        return false;
     }
     const items = availableItems(menuNode);
     const focused = focusedItem(menuNode, items);
