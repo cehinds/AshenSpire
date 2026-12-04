@@ -462,6 +462,12 @@
       "$note": "Section headers that drag to reorder, the Alt+arrow keys, and a drop outside the container that asks the dock for a pane. Listeners on the headers and containers."
     },
     {
+      "id": "sectionResizer",
+      "path": "./sectionResizer.js",
+      "enabled": true,
+      "$note": "The line under a Properties section: drag to resize with a snap back to fitting, double-click to fit. Listeners on its own lines."
+    },
+    {
       "id": "sectionOrder",
       "path": "./sectionOrder.js",
       "enabled": true,

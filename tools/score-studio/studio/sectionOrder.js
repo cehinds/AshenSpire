@@ -10,6 +10,10 @@ import { ReadStoredJson, WriteStoredJson } from './studioEnv.js';
 import { StudioText } from '../studioText.js';
 import { WireSectionDrag } from './sectionDrag.js';
 import {
+    SECTION_SIZE,
+    WireSectionResizers,
+} from './sectionResizer.js';
+import {
     ContainerElement,
     MoveSection,
     OrderedNames,
@@ -108,4 +112,8 @@ export function Wire()
     };
     orderConfig.containers.forEach(container => WireSectionDrag(container, hooks));
     RestoreSectionOrder(null);
+    WireSectionResizers({
+        read: () => ReadStoredJson(SECTION_SIZE.storage, {}),
+        write: heights => WriteStoredJson(SECTION_SIZE.storage, heights),
+    });
 }

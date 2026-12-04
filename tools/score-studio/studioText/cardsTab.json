@@ -393,5 +393,9 @@
     "deleteSelected": "Delete {count} selected…",
     "protectedHint": "Core cards are protected from deletion",
     "chipTuneTip": "Click to tune this weight in the Weights pane"
+  },
+  "sectionResize": {
+    "$note": "The line under a Properties section.",
+    "tip": "Drag to resize this section. Double-click to fit its content."
   }
 }

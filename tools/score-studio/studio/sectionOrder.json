@@ -80,5 +80,28 @@
   "directions": {
     "up": -1,
     "down": 1
+  },
+  "sectionSize": {
+    "$note": "SECTION_SIZE: how Properties sections resize by the line under them. A height below minPx is not allowed; a height within snapPx of what the content needs snaps back to fitting it. Heights are kept in storage by section name.",
+    "minPx": 48,
+    "snapPx": 12,
+    "unit": "px",
+    "storage": "ashenspire:scoreStudioSectionHeights:v1",
+    "containerIds": [
+      "card-inspector",
+      "item-inspector-pane"
+    ],
+    "fixedClass": "has-fixed-height",
+    "resizer": {
+      "tag": "div",
+      "className": "section-resizer",
+      "role": "separator",
+      "orientation": "horizontal",
+      "tipKey": "cardsTab.sectionResize.tip"
+    },
+    "events": {
+      "pointerDown": "pointerdown",
+      "doubleClick": "dblclick"
+    }
   }
 }
