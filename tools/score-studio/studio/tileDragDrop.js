@@ -309,7 +309,7 @@ function runDrop(event, tile, intent)
         ids: source.ids,
         targetKind: tileKind(tile),
         targetId: tileId(tile),
-        displayedIds: [...drag.tile.parentElement.querySelectorAll(attributes.kindSelector)]
+        displayedIds: [...tile.parentElement.querySelectorAll(attributes.kindSelector)]
             .map(tileId),
     };
     if (intent === intents.reorder)
