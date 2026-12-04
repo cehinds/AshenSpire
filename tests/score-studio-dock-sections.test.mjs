@@ -265,3 +265,40 @@ test('after a teardown the tear-off listener is gone', () =>
     assert.deepEqual(inspectorKeys(dom), ['basics', 'features', 'upgrade']);
   });
 });
+
+test('applying a layout that drops a torn-off section puts the section back in its host', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage());
+    started.actions.TearOffSection('properties', 'basics');
+    assert.equal(started.layoutManager.Apply('Playtesting'), true);
+    assert.deepEqual(started.layout.sectionPanes, {});
+    assert.equal(started.panes.has(BASICS), false);
+    assert.deepEqual(inspectorKeys(dom), ['basics', 'features', 'upgrade']);
+    assert.equal(started.renderer.Root.querySelector(`[data-pane="${BASICS}"]`), null);
+    started.Teardown();
+  });
+});
+
+test('applying a layout that holds a torn-off section creates and mounts its pane', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = startWorkspace(memoryStorage());
+    started.actions.TearOffSection('properties', 'basics');
+    const name = 'With Basics';
+    started.book.Save(name, started.layout.ToJSON());
+    started.actions.Close(BASICS);
+    assert.equal(started.panes.has(BASICS), false);
+    assert.equal(started.layoutManager.Apply(name), true);
+    const pane = started.panes.get(BASICS);
+    assert.ok(pane);
+    assert.equal(section(dom, 'basics').parentNode, pane.Body);
+    assert.ok(started.renderer.Root.querySelector(`[data-pane="${BASICS}"]`));
+    assert.deepEqual(inspectorKeys(dom), ['home', 'features', 'upgrade']);
+    started.Teardown();
+  });
+});

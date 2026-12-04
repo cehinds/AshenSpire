@@ -228,6 +228,7 @@ class DockWorkspace
             text: this.text,
             onApplied: () =>
             {
+                this.sections.Sync();
                 this.#refresh();
                 this.tabs.SyncShown();
             },

@@ -60,11 +60,15 @@ export class SectionTearer
         return paneId;
     }
 
-    /** Creates the panes for the sections the layout says are torn off; drops stale ones. */
+    /** Creates the panes for the sections the layout says are torn off, if not made; drops stale. */
     Restore()
     {
         for (const [paneId, saved] of Object.entries(this.host.layout.sectionPanes))
         {
+            if (this.host.panes.has(paneId))
+            {
+                continue;
+            }
             const element = this.#findSection(saved.host, saved.section);
             if (element)
             {
@@ -91,6 +95,13 @@ export class SectionTearer
         this.host.panes.delete(paneId);
         pane.Element.remove();
         return true;
+    }
+
+    /** Brings the section panes in line with the layout: puts back dropped ones, makes new ones. */
+    Sync()
+    {
+        this.Reconcile();
+        this.Restore();
     }
 
     /** Puts back every torn-off section whose pane the layout no longer has. */
