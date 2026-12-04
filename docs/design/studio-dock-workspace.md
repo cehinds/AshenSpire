@@ -106,6 +106,28 @@ same way: `Default` is complete; `Coding` is `{ "extends": "Default", "open": [.
 - A pane mounts an existing Studio element by selector. Studio's own code keeps rendering into
   that element; the pane only moves it. No Studio feature is rewritten to fit a pane.
 
+## Feature registry
+
+Studio must take features in and out without code changes. Today the Properties pane hard-codes
+its views (`VIEWS` and the node map in `cardEditorDock.js`), so a feature can live in two places
+at once: the Play view and the Play pane fight over one game frame.
+
+- **One registry, `studio/features/features.json`.** Each feature is one entry:
+  - `id`, `titleKey`, `icon`, `enabled`
+  - `content`: the selector of its existing element, or a module that builds it
+  - `hosts`: where it may appear, `pane` (a dock pane) and/or `view` (a Properties view)
+  - `defaultHost`, `family`, `role`, `tab` (the Studio tab whose handler starts it)
+  - `requires`: features it needs; `module`: the `studioModules.json` id it belongs to
+- **Everything reads it.** Dock panes, the Properties view tabs, Window ▸ Panes, layouts and
+  the Ctrl+Alt layout keys all come from the registry. `dockPanes.json` keeps only families.
+- **One owner per feature.** A feature's element lives in exactly one host. With the dock on,
+  a feature shown as a pane leaves the Properties views; with it off, it goes back.
+- **On and off at runtime.** `RegisterFeature(entry)` and `UnregisterFeature(id)` add or remove
+  a feature live: its pane, view, menu items and layout slots appear or go, and saved layouts
+  drop or re-place it as they already do for unknown panes. A disabled module disables its
+  features. A Settings list switches features on and off.
+- **Adding a feature** is a registry entry plus, at most, the module that builds its content.
+
 ## Build order
 
 Each step is one or more small commits, pushed as made, reviewed before the next.
