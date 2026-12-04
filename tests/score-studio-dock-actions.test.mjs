@@ -7,6 +7,7 @@ import { withKitDom } from './helpers/dom.mjs';
 import {
   fakeMedia,
   fakeStudioPage,
+  legacyStorage,
   memoryStorage,
   startWorkspace,
 } from './helpers/dock-workspace-fixture.mjs';
@@ -17,7 +18,7 @@ function startWith(dom)
   const page = fakeStudioPage(dom);
   return {
     ...page,
-    started: startWorkspace(memoryStorage()),
+    started: startWorkspace(legacyStorage()),
   };
 }
 
@@ -187,7 +188,7 @@ test('the Window menu Panes list shows every pane, ticks the shown ones and togg
   {
     const media = fakeMedia();
     const page = fakeStudioPage(dom);
-    const started = startWorkspace(memoryStorage(), media);
+    const started = startWorkspace(legacyStorage(), media);
     const items = () => page.windowHost.querySelectorAll('.dockws-window-item');
     assert.equal(page.windowHost.hidden, false);
     assert.equal(items().length, started.panes.size);
@@ -244,7 +245,7 @@ test('a smaller window draws floats on screen but keeps the saved wide positions
   {
     const media = fakeMedia();
     fakeStudioPage(dom);
-    const started = startWorkspace(memoryStorage(), media);
+    const started = startWorkspace(legacyStorage(), media);
     started.renderer.Root.box = ROOT_BOX;
     started.actions.MovePane('items', {
       kind: 'float',
@@ -276,7 +277,7 @@ test('a workspace with no size draws floats where they were saved', () =>
   withKitDom((dom) =>
   {
     fakeStudioPage(dom);
-    const started = startWorkspace(memoryStorage());
+    const started = startWorkspace(legacyStorage());
     started.renderer.Root.box = ROOT_BOX;
     started.actions.MovePane('items', {
       kind: 'float',
@@ -305,7 +306,7 @@ test('a float window drag starts from the clamped rect, not the saved one', () =
   withKitDom((dom) =>
   {
     fakeStudioPage(dom);
-    const started = startWorkspace(memoryStorage());
+    const started = startWorkspace(legacyStorage());
     started.renderer.Root.box = ROOT_BOX;
     started.actions.MovePane('items', {
       kind: 'float',
@@ -360,7 +361,7 @@ test('Studio opening the tab of a closed pane shows the pane again', () =>
 function openFlyout(dom)
 {
   fakeStudioPage(dom);
-  const started = startWorkspace(memoryStorage());
+  const started = startWorkspace(legacyStorage());
   started.layout.SetAutoHide('left', true);
   started.actions.EdgeClick('left', 'deploy');
   return started;
@@ -459,7 +460,7 @@ test('a pane hidden and shown again returns to its old place in the group, not t
   withKitDom((dom) =>
   {
     fakeStudioPage(dom);
-    const started = startWorkspace(memoryStorage());
+    const started = startWorkspace(legacyStorage());
     const group = () => started.layout.FindGroup('effects');
     const before = [...group().children];
     const index = before.indexOf('effects');
@@ -494,7 +495,7 @@ test('floating a pane out of a split lets the pane left behind take the whole sp
   withKitDom((dom) =>
   {
     fakeStudioPage(dom);
-    const started = startWorkspace(memoryStorage());
+    const started = startWorkspace(legacyStorage());
     const groupId = started.layout.FindGroup('properties').id;
     started.actions.MovePane('sandbox', { kind: 'split', node: groupId, side: 'bottom' });
     const groupElement = () => started.renderer.Root.querySelector(`[data-node="${groupId}"]`);

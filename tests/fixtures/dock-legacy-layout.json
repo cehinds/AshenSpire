@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "zones": { "left": ["T2"], "right": ["T3"], "bottom": [], "center": "T1" },
+  "nodes": {
+    "T1": { "kind": "tabs", "children": ["cards", "items", "effects", "sandbox", "play"], "active": "cards" },
+    "T2": { "kind": "tabs", "children": ["deploy"], "active": "deploy" },
+    "T3": { "kind": "tabs", "children": ["properties"], "active": "properties" }
+  },
+  "floats": {},
+  "zoneSizes": { "left": 260, "right": 420, "bottom": 220 },
+  "autoHide": { "left": false, "right": false, "bottom": true },
+  "hidden": {}
+}

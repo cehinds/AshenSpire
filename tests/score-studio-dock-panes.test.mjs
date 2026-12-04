@@ -7,6 +7,7 @@ import {
   echo,
   fakeMedia,
   fakeStudioPage,
+  legacyStorage,
   memoryStorage,
   NARROW_QUERY,
   REGISTRY,
@@ -124,9 +125,18 @@ const LAYOUTS = JSON.parse(
   readFileSync(new URL(`${DOCK_DIR}dockLayouts.json`, import.meta.url), 'utf8'),
 );
 
+const LEGACY = 'legacy';
+const LEGACY_LAYOUT = JSON.parse(
+  readFileSync(new URL('./fixtures/dock-legacy-layout.json', import.meta.url), 'utf8'),
+);
+
+// layoutName 'legacy' is the arrangement the dock used to start with (Deploy left, Properties
+// right), which the tests of a lone tool pane in a side zone were written against.
 function buildWorkspace(dom, layoutName = 'Default')
 {
-  const layout = DockLayout.FromConfig(LAYOUTS, layoutName, REGISTRY);
+  const layout = layoutName === LEGACY
+    ? DockLayout.FromJSON(LEGACY_LAYOUT, REGISTRY)
+    : DockLayout.FromConfig(LAYOUTS, layoutName, REGISTRY);
   const panes = new Map();
   const mounted = {};
   for (const paneId of Object.keys(REGISTRY.panes))
@@ -185,7 +195,7 @@ test('a single tool pane shows its title bar and no tab strip', () =>
 {
   withKitDom((dom) =>
   {
-    const { renderer } = buildWorkspace(dom);
+    const { renderer } = buildWorkspace(dom, LEGACY);
     const left = zoneOf(renderer, 'left');
     assert.equal(left.querySelector('.dockws-tabs').classList.contains('dockws-hidden'), true);
     assert.ok(left.querySelector('.dockws-pane-head'));
@@ -233,7 +243,7 @@ test('a hidden pane is parked in the page, and an auto hide zone gets an edge st
 {
   withKitDom((dom) =>
   {
-    const { layout, renderer, panes } = buildWorkspace(dom);
+    const { layout, renderer, panes } = buildWorkspace(dom, LEGACY);
     layout.Hide('deploy');
     renderer.Render();
     assert.equal(panes.get('deploy').Element.parentNode, renderer.parking);
@@ -370,7 +380,7 @@ test('RevealPane shows a closed pane and slides an auto hidden one out, still pi
   withKitDom((dom) =>
   {
     fakeStudioPage(dom);
-    const started = startWorkspace(memoryStorage());
+    const started = startWorkspace(legacyStorage());
     started.layout.Hide('deploy');
     started.layout.SetAutoHide('left', true);
     started.renderer.Render();
@@ -520,7 +530,7 @@ test('a pane with its own header gets a slim strip with its buttons, and no titl
 {
   withKitDom((dom) =>
   {
-    const { renderer, panes } = buildWorkspace(dom);
+    const { renderer, panes } = buildWorkspace(dom, LEGACY);
     const right = zoneOf(renderer, 'right');
     const strip = right.querySelector('.dockws-tabs');
     assert.equal(strip.classList.contains('dockws-hidden'), false);
@@ -551,7 +561,7 @@ test('the pin button offers auto hide while pinned and keep open after', () =>
 {
   withKitDom((dom) =>
   {
-    const { layout, renderer, panes } = buildWorkspace(dom);
+    const { layout, renderer, panes } = buildWorkspace(dom, LEGACY);
     const pin = () => panes.get('deploy').Buttons.querySelector('[data-action="pin"]');
     assert.equal(pin().textContent, 'dock.glyphs.pin');
     layout.SetAutoHide('left', true);
