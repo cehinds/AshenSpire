@@ -20,6 +20,10 @@ import {
 } from '../tools/score-studio/studio/workspace/panels/panelsDragTargets.js';
 import { withKitDom } from './helpers/dom.mjs';
 import {
+    InstallFloats,
+    StoreFloatSize,
+} from '../tools/score-studio/studio/workspace/panels/panelsFloat.js';
+import {
     InstallSplitters,
     IsFlexiblePane,
     PairGeometry,
@@ -632,5 +636,143 @@ test('a split well gets a splitter between its groups that stores their shares',
         handle.dispatchEvent(pointerEvent(dom, 'dblclick', {}));
         assert.equal(store.GetPanels().well.root.sizes[0], before / 2);
         remove();
+    });
+});
+
+function floatedWindow(dom)
+{
+    store.ResetPanelsStore();
+    store.MutatePanels((panels) =>
+    {
+        MoveTo(panels, 'L', {
+            type: 'float',
+            rect: { x: 10, y: 20, w: 380, h: 320 },
+        });
+    });
+    const layer = drawnElement(dom, 'floats');
+    const other = drawnElement(dom, 'float-win');
+    const win = drawnElement(dom, 'float-win');
+    const head = drawnElement(dom, 'node-head');
+    win.append(head);
+    layer.append(win, other);
+    return { layer, win, head };
+}
+
+function clickEvent(dom)
+{
+    return new dom.Event('click', { stopPropagation() {} });
+}
+
+test('a measured float size is stored quietly, never for a maximized or unknown window', () =>
+{
+    store.ResetPanelsStore();
+    store.MutatePanels((panels) =>
+    {
+        MoveTo(panels, 'L', { type: 'float', rect: { x: 0, y: 0, w: 380, h: 320 } });
+    });
+    let told = 0;
+    const stop = store.Subscribe(() =>
+    {
+        told += 1;
+    });
+    const box = { width: 500.4, height: 410.6 };
+    assert.equal(StoreFloatSize(store.GetPanels(), 'L', box, false), true);
+    assert.deepEqual(
+        [store.GetPanels().floats.L.w, store.GetPanels().floats.L.h],
+        [500, 411],
+    );
+    assert.equal(StoreFloatSize(store.GetPanels(), 'L', box, true), false);
+    assert.equal(StoreFloatSize(store.GetPanels(), 'L', { width: 0, height: 0 }, false), false);
+    assert.equal(StoreFloatSize(store.GetPanels(), 'X', box, false), false);
+    assert.equal(told, 0);
+    stop();
+});
+
+test('a drawn float gets Full screen and Dock buttons, and rises when pressed', () =>
+{
+    withKitDom((dom) =>
+    {
+        const { layer, win, head } = floatedWindow(dom);
+        const remove = InstallFloats();
+        RunPanelsHook(PanelsHooks.floatDrawn, win, 'L');
+        const [full, dock] = head.querySelector('.float-controls').children;
+        assert.equal(full.textContent, '⛶');
+        assert.equal(full.title, 'Full screen');
+        assert.equal(dock.title, 'Dock it back in place');
+        win.dispatchEvent(pointerEvent(dom, 'pointerdown', {}));
+        assert.equal(layer.children[layer.children.length - 1], win);
+        remove();
+    });
+});
+
+test('Full screen toggles the stored maximized window and marks the window', () =>
+{
+    withKitDom((dom) =>
+    {
+        const { win, head } = floatedWindow(dom);
+        const remove = InstallFloats();
+        RunPanelsHook(PanelsHooks.floatDrawn, win, 'L');
+        head.querySelector('.float-controls').children[0].dispatchEvent(clickEvent(dom));
+        assert.equal(store.GetFloatMax(), 'L');
+        const again = drawnElement(dom, 'float-win');
+        const againHead = drawnElement(dom, 'node-head');
+        again.append(againHead);
+        RunPanelsHook(PanelsHooks.floatDrawn, again, 'L');
+        const restore = againHead.querySelector('.float-controls').children[0];
+        assert.equal(restore.textContent, '❐');
+        assert.equal(again.classList.contains('maximized'), true);
+        restore.dispatchEvent(clickEvent(dom));
+        assert.equal(store.GetFloatMax(), null);
+        remove();
+    });
+});
+
+test('Dock sends a floating pane back to its home and clears its full screen', () =>
+{
+    withKitDom((dom) =>
+    {
+        const { win, head } = floatedWindow(dom);
+        const remove = InstallFloats();
+        store.SetFloatMax('L');
+        RunPanelsHook(PanelsHooks.floatDrawn, win, 'L');
+        head.querySelector('.float-controls').children[1].dispatchEvent(clickEvent(dom));
+        assert.equal(store.GetFloatMax(), null);
+        assert.ok(!('L' in store.GetPanels().floats));
+        assert.ok(store.GetPanels().zones.bottom.includes('L'));
+        remove();
+    });
+});
+
+test('a float window resize writes the new size into the stored float', () =>
+{
+    withKitDom((dom) =>
+    {
+        const observers = [];
+        globalThis.ResizeObserver = class
+        {
+            constructor(callback)
+            {
+                observers.push(callback);
+            }
+
+            observe() {}
+        };
+        try
+        {
+            const { win } = floatedWindow(dom);
+            const remove = InstallFloats();
+            RunPanelsHook(PanelsHooks.floatDrawn, win, 'L');
+            win.box = { left: 0, top: 0, width: 600, height: 450 };
+            observers[0]();
+            assert.deepEqual(
+                [store.GetPanels().floats.L.w, store.GetPanels().floats.L.h],
+                [600, 450],
+            );
+            remove();
+        }
+        finally
+        {
+            delete globalThis.ResizeObserver;
+        }
     });
 });
