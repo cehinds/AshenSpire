@@ -1978,6 +1978,55 @@
       "$note": "The three docks (left, right, bottom): what each holds, whether it is open, folded to an edge"
     },
     {
+      "id": "workspaceDeployActions",
+      "path": "./workspace/deploy/deployActions.js",
+      "enabled": true,
+      "$note": "What the Deploy & Lists pane's controls do: one table, action id to the Studio function."
+    },
+    {
+      "id": "workspaceDeployFooter",
+      "path": "./workspace/deploy/deployFooter.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists pane as a whole: the body (tools, rows, summary footer; the mockup's",
+      "wiredByBoot": true
+    },
+    {
+      "id": "workspaceDeployReveal",
+      "path": "./workspace/deploy/deployReveal.js",
+      "enabled": true,
+      "$note": "Brings the Deploy & Lists pane into view for the topbar's Configure item and status pill:"
+    },
+    {
+      "id": "workspaceDeployRows",
+      "path": "./workspace/deploy/deployRows.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists rows, from the mockup's renderRow and renderList: deploy checkbox, kind badge,"
+    },
+    {
+      "id": "workspaceDeployRowsModel",
+      "path": "./workspace/deploy/deployRowsModel.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists pane's data, as plain functions: Studio's lists and local deploy become the"
+    },
+    {
+      "id": "workspaceDeployState",
+      "path": "./workspace/deploy/deployState.js",
+      "enabled": true,
+      "$note": "What the Deploy & Lists pane remembers while it is open: the search, the Filter, which rows are"
+    },
+    {
+      "id": "workspaceDeployStudioSource",
+      "path": "./workspace/deploy/deployStudioSource.js",
+      "enabled": true,
+      "$note": "Where the Deploy & Lists pane reads Studio: the decks and loadouts, the local deploy, class and"
+    },
+    {
+      "id": "workspaceDeployTools",
+      "path": "./workspace/deploy/deployTools.js",
+      "enabled": true,
+      "$note": "The Deploy & Lists pane's tool rows: search and Filter (the mockup's renderGTools) and the deploy"
+    },
+    {
       "id": "workspaceBoot",
       "path": "./workspace/workspaceBoot.js",
       "enabled": true,
