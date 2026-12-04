@@ -1,0 +1,40 @@
+{
+  "$note": "Words of the workspace Deploy & Lists pane that studioText/deployLists.json does not already hold: the Filter's kind and sort words, the mode search and the rename dialog.",
+  "filter": {
+    "$note": "The Filter popover's vocabulary for lists: kind names and tips, sorts and their tips.",
+    "kindLabels": {
+      "$note": "The list kinds as the Filter names them.",
+      "loadout": "Loadouts",
+      "deck": "Decks"
+    },
+    "kindTips": {
+      "$note": "What each list kind is, shown on hover in the Filter.",
+      "loadout": "Gear lists for a class.",
+      "deck": "Card lists for a class."
+    },
+    "sorts": {
+      "$note": "The Filter sorts for lists.",
+      "custom": "Custom (deploy order)",
+      "name": "Name",
+      "class": "Class",
+      "kind": "Type"
+    },
+    "sortTips": {
+      "$note": "What each sort does, shown on hover.",
+      "custom": "Deployed lists first, in deploy order; drag a deployed row to change it.",
+      "name": "A to Z by name.",
+      "class": "Grouped by class.",
+      "kind": "By type, in the Filter's order."
+    },
+    "classlessTip": "Lists any class can use."
+  },
+  "mode": {
+    "$note": "The deploy mode dropdown.",
+    "search": "Search modes…"
+  },
+  "rename": {
+    "$note": "The rename dialog; {kind} is Deck or Loadout.",
+    "title": "Rename {kind}",
+    "confirm": "Rename"
+  }
+}

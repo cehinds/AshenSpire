@@ -13,6 +13,7 @@ import { ToggleDeploy } from './deployPaneActions.js';
 import { DockablePane } from './kit/dockablePane.js';
 import { SetTileActionHandler } from './kit/tileActions.js';
 import { DeployPlacement } from './deployPlacement.js';
+import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 
 function splitColumn()
 {
@@ -52,11 +53,14 @@ export function InitDeployPane()
             onModeChange: () => pane.Refresh(),
         }),
     );
-    SetPaneRevealer(() =>
+    if (!IsWorkspaceOn())
     {
-        dock.Reveal();
-        pane.FocusFirstControl();
-    });
+        SetPaneRevealer(() =>
+        {
+            dock.Reveal();
+            pane.FocusFirstControl();
+        });
+    }
     SetTileActionHandler(paneConfig.tileActionName, toggleFromTiles);
     SetTileActionHandler(paneConfig.editLoadoutActionName, ({ id }) =>
     {
