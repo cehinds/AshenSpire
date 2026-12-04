@@ -1,5 +1,5 @@
 {
-  "$note": "The dock workspace's switch, storage and the names and limits the layout model reads. Off by default; ?workspace=dock turns it on. zoneSizes are pixel limits and defaults per side zone; sides say the split direction a drop side makes and whether the new pane goes after; floatRect is a window's size when a move gives none.",
+  "$note": "The dock workspace's switch, storage and the names and limits the layout model reads. Off by default; ?workspace=dock turns it on. zoneSizes are pixel limits and defaults per side zone; sides say the split direction a drop side makes and whether the new pane goes after; floatRect is a window's size when a move gives none. openDialogSelector finds an open dialog or modal, which owns Escape, presses and shortcuts.",
   "enabled": false,
   "queryFlag": {
     "name": "workspace",
@@ -437,11 +437,10 @@
     "closeAction": "close"
   },
   "flyout": {
-    "$note": "The auto hide flyout: the keys that close it, and what counts as a dialog that owns Escape and presses.",
+    "$note": "The auto hide flyout: the keys that close it.",
     "closeKeys": [
       "Escape"
-    ],
-    "modalSelector": "dialog[open], [aria-modal=\"true\"]"
+    ]
   },
   "windowMenu": {
     "$note": "The Window menu's Panes list, filled while the dock is on: the host the menu builder makes, and the item markup.",
@@ -480,5 +479,6 @@
       "reset",
       "resetAll"
     ]
-  }
+  },
+  "openDialogSelector": "dialog[open], [aria-modal=\"true\"]"
 }

@@ -8,7 +8,7 @@ const CAPTURE = true;
 
 function isOwnedByAnother(event)
 {
-    return event.defaultPrevented || document.querySelector(FLYOUT.modalSelector) !== null;
+    return event.defaultPrevented || document.querySelector(workspace.openDialogSelector) !== null;
 }
 
 function isInsideFlyout(renderer, flyout, target)

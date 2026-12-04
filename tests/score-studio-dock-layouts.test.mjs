@@ -9,7 +9,11 @@ import {
   DockLayoutBook,
 } from '../tools/score-studio/studio/dock/dockLayoutBook.js';
 import { DockLayoutManager } from '../tools/score-studio/studio/dock/dockLayoutManager.js';
-import { DockLayoutShortcutNumber } from '../tools/score-studio/studio/dock/dockShortcuts.js';
+import {
+  DockLayoutShortcutNumber,
+  HandleDockLayoutShortcut,
+} from '../tools/score-studio/studio/dock/dockShortcuts.js';
+import { withKitDom } from './helpers/dom.mjs';
 
 const DOCK_DIR = '../tools/score-studio/studio/dock/';
 const readDockJson = (name) => JSON.parse(
@@ -446,4 +450,94 @@ test('saving over a saved layout keeps its place in the list, so its number is s
   assert.deepEqual(book.Load('Two').ToJSON().autoHide, changed.autoHide);
   const numbers = book.Names().map((entry) => entry.name);
   assert.equal(numbers.indexOf('One'), Object.keys(LAYOUTS.layouts).length);
+});
+
+const SHORTCUTS = readDockJson('../shortcuts.json');
+
+test('the shortcut count has one source: the number of layouts that get a number', () =>
+{
+  assert.equal(SHORTCUTS.dockLayouts.codes, undefined, 'no second list of key codes');
+  const asked = (code) => DockLayoutShortcutNumber({ ctrlKey: true, altKey: true, code });
+  for (let number = 1; number <= BOOK.numberedShortcuts; number += 1)
+  {
+    assert.equal(asked(`Digit${number}`), number);
+  }
+  assert.equal(asked(`Digit${BOOK.numberedShortcuts + 1}`), null);
+  assert.equal(asked('Digit0'), null);
+  assert.equal(asked('Digit1x'), null);
+  assert.equal(asked('Numpad1'), null);
+});
+
+function keyEvent(overrides = {})
+{
+  const event = {
+    ctrlKey: true,
+    altKey: true,
+    code: 'Digit2',
+    target: {},
+    prevented: 0,
+    preventDefault() { this.prevented += 1; },
+    ...overrides,
+  };
+  return event;
+}
+
+function runShortcut(event, { applies = true, isText = false } = {})
+{
+  const applied = [];
+  const handled = HandleDockLayoutShortcut(event, {
+    isTextEntry: () => isText,
+    apply: (number) =>
+    {
+      applied.push(number);
+      return applies;
+    },
+  });
+  return { handled, applied };
+}
+
+test('the layout shortcut applies a layout and stops the browser, and only then', () =>
+{
+  withKitDom(() =>
+  {
+    const event = keyEvent();
+    assert.deepEqual(runShortcut(event), { handled: true, applied: [2] });
+    assert.equal(event.prevented, 1);
+    const unchanged = keyEvent();
+    assert.deepEqual(runShortcut(unchanged, { applies: false }), { handled: false, applied: [2] });
+    assert.equal(unchanged.prevented, 0, 'nothing applied, so the browser keeps the key');
+    const other = keyEvent({ code: 'KeyS' });
+    assert.deepEqual(runShortcut(other), { handled: false, applied: [] });
+    assert.equal(other.prevented, 0);
+  });
+});
+
+test('the layout shortcut leaves text fields alone', () =>
+{
+  withKitDom(() =>
+  {
+    const event = keyEvent();
+    assert.deepEqual(runShortcut(event, { isText: true }), { handled: false, applied: [] });
+    assert.equal(event.prevented, 0);
+  });
+});
+
+test('the layout shortcut waits while a dialog or a modal is open', () =>
+{
+  withKitDom((dom) =>
+  {
+    const dialog = dom.document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    dom.document.body.append(dialog);
+    const event = keyEvent();
+    assert.deepEqual(runShortcut(event), { handled: false, applied: [] });
+    assert.equal(event.prevented, 0);
+    dialog.remove();
+    const modal = dom.document.createElement('div');
+    modal.setAttribute('aria-modal', 'true');
+    dom.document.body.append(modal);
+    assert.deepEqual(runShortcut(keyEvent()), { handled: false, applied: [] });
+    modal.remove();
+    assert.equal(runShortcut(keyEvent()).handled, true);
+  });
 });
