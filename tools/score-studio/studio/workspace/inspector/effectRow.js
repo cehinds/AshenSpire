@@ -10,7 +10,7 @@ import { ValuePicker } from '../kit/valuePicker.js';
 import { WarningChip } from './warningChip.js';
 import { LockedButton as lockedButton, ToastWithUndo, ValueButton } from './inspectorUi.js';
 import { MultiplierText, StatusChoices, TargetChoices } from './effectsViewModel.js';
-import { FeatureEdits } from './featureEdits.js';
+import { ClampCount, FeatureEdits } from './featureEdits.js';
 import { OpenEffectKey, ShownParts, ToggleOpenEffect } from './inspectorState.js';
 
 const { classes, tags, glyphs, attributes, effects } = inspector;
@@ -29,12 +29,13 @@ function effectsWords(key, tokens)
 
 function countChoices(row)
 {
+    const { min } = effects.ranges[row.count.field];
     const choices = Array.from(
-        { length: effects.countMax + 1 },
-        (unused, value) => (
+        { length: effects.countMax - min + 1 },
+        (unused, step) => (
             {
-                value,
-                label: String(value),
+                value: min + step,
+                label: String(min + step),
             }
         ),
     );
@@ -48,11 +49,15 @@ function labelOf(choices, value)
     return choices.find((choice) => choice.value === value)?.label ?? value;
 }
 
-// Runs the edit, then says what changed with an Undo.
-function edit(row, words, value, run)
+// Runs the edit, then says what changed with an Undo. Picking the value already set does nothing.
+function edit(row, words, change)
 {
-    run();
-    ToastWithUndo(effectsWords(words, { name: row.name, value }));
+    if (change.value === change.current)
+    {
+        return;
+    }
+    change.run();
+    ToastWithUndo(effectsWords(words, { name: row.name, value: change.shown }));
 }
 
 function statusPicker(card, row)
@@ -62,12 +67,12 @@ function statusPicker(card, row)
         anchor,
         choices,
         row.id,
-        (status) => edit(
-            row,
-            'status',
-            labelOf(choices, status),
-            () => FeatureEdits.setStatus(card.id, row.index, status),
-        ),
+        (status) => edit(row, 'status', {
+            current: row.id,
+            value: status,
+            shown: labelOf(choices, status),
+            run: () => FeatureEdits.setStatus(card.id, row.index, status),
+        }),
         { placeholder: effectsWords('searchStatus') },
     );
 }
@@ -79,13 +84,21 @@ function countPicker(card, row)
         anchor,
         countChoices(row),
         row.count.value,
-        (value) => edit(
-            row,
-            field,
-            value,
-            () => FeatureEdits.setCount(card.id, row.index, field, value),
-        ),
-        { allowNumber: true, placeholder: effectsWords('typeNumber') },
+        (typed) =>
+        {
+            const value = ClampCount(field, typed);
+            edit(row, field, {
+                current: row.count.value,
+                value,
+                shown: value,
+                run: () => FeatureEdits.setCount(card.id, row.index, field, value),
+            });
+        },
+        {
+            allowNumber: true,
+            range: effects.ranges[field],
+            placeholder: effectsWords('typeNumber'),
+        },
     );
 }
 
@@ -96,12 +109,12 @@ function targetPicker(card, row)
         anchor,
         choices,
         row.target,
-        (target) => edit(
-            row,
-            'target',
-            labelOf(choices, target),
-            () => FeatureEdits.setTarget(card.id, row.index, target),
-        ),
+        (target) => edit(row, 'target', {
+            current: row.target,
+            value: target,
+            shown: labelOf(choices, target),
+            run: () => FeatureEdits.setTarget(card.id, row.index, target),
+        }),
         { placeholder: effectsWords('searchTarget') },
     );
 }

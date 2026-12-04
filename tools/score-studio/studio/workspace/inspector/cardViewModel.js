@@ -289,6 +289,9 @@ function rowOf(spec, def, deps)
         text: own.text,
         choices: FieldChoices(spec.id, def, deps),
         allowNumber: spec.kind === NUMBER_FIELD,
+        range: spec.kind === NUMBER_FIELD
+            ? basics.numberRange
+            : null,
         source: sourceOf(spec, def, deps),
         weight: weightOf(spec, def, deps),
         locked: spec.id === COST_RULE_FIELD && IsPriceFixed(def),

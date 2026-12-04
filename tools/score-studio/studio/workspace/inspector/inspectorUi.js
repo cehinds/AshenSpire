@@ -77,6 +77,7 @@ export function PickField(anchor, row, onPick)
         {
             placeholder: StudioText(SEARCH_TEXT, { field: row.label.toLowerCase() }),
             allowNumber: row.allowNumber,
+            range: row.range,
         },
     );
 }
@@ -104,6 +105,10 @@ export function PickAndApply(anchor, card, row)
 {
     PickField(anchor, row, (value) =>
     {
+        if (String(value) === String(row.value))
+        {
+            return;
+        }
         ApplyFieldValue(card.id, row.id, value);
         ToastWithUndo(StudioText(CHANGED_TEXT, {
             field: row.label,

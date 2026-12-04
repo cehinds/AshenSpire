@@ -260,6 +260,7 @@
     "defaultColumns": 2,
     "defaultLabelWidth": 56,
     "minLabelWidth": 24,
+    "numberRange": { "$note": "What a typed number field takes: whole numbers from min to max. The pick list shows 0 to the field's max.", "min": 0, "max": 99, "whole": true },
     "fields": [
       { "id": "class", "keys": ["class"], "kind": "list", "select": "edit-class" },
       { "id": "school", "keys": ["tags"], "kind": "list" },
@@ -359,6 +360,11 @@
     "multiplierGlyph": "×",
     "separator": "·",
     "countMax": 20,
+    "ranges": {
+      "$note": "What a typed effect count takes, by the count's field: stacks are at least 1, an amount may be 0.",
+      "stacks": { "min": 1, "max": 99, "whole": true },
+      "amount": { "min": 0, "max": 99, "whole": true }
+    },
     "keySeparator": "#",
     "addPrefixes": ["effect:", "status:"]
   },
