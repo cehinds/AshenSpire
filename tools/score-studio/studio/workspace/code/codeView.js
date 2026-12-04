@@ -23,7 +23,7 @@ import {
     SetProblem,
 } from './codeState.js';
 
-const { tags, classes, ids, glyphs, attributes, applyKeys } = explorer;
+const { tags, classes, ids, glyphs, attributes } = explorer;
 const TEXT_ROOT = 'workspaceExplorer.code';
 const APPLIED_KEY = 'editorDock.cardJson.applied';
 const TAB_COMPONENT = 'tab.code';
@@ -212,19 +212,6 @@ function onInput()
     refreshChrome();
 }
 
-function onKeyDown(event)
-{
-    if (!event.ctrlKey || event.key !== applyKeys.apply)
-    {
-        return;
-    }
-    event.preventDefault();
-    if (view.document.writable && IsDirty(view.file.path))
-    {
-        applyActive();
-    }
-}
-
 function buildArea()
 {
     const area = El(tags.textarea, classes.codeArea);
@@ -234,7 +221,6 @@ function buildArea()
     area.readOnly = !view.document.writable;
     area.setAttribute(attributes.ariaLabel, words('editorLabel'));
     area.addEventListener(DomEvent.Input, onInput);
-    area.addEventListener(DomEvent.KeyDown, onKeyDown);
     [EVENT_MOUSE_DOWN, DomEvent.KeyDown].forEach((type) => area.addEventListener(type, releaseKeys));
     area.addEventListener(EVENT_SCROLL, () =>
     {
@@ -330,6 +316,18 @@ export function RevealKeys(path, keys)
 function releaseKeys()
 {
     view.pendingKeys = null;
+}
+
+/** Applies the shown file's edits (Ctrl+S); false when there is nothing to apply. */
+export function ApplyShownCodeEdits()
+{
+    const { file, document } = view;
+    if (!file || !document?.writable || !IsDirty(file.path))
+    {
+        return false;
+    }
+    applyActive();
+    return true;
 }
 
 /** Draws the whole Code view: tabs, editor and status. */
