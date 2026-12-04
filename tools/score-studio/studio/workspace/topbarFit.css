@@ -1,5 +1,6 @@
-/* The top bar's own additions to the mockup: the project name beside the menus, and the burger
-   that holds the menus when they would run into the fold button. */
+/* The top bar's own additions to the mockup: the project name beside the menus, and the second
+   row the bar takes when the menus would run into the fold button. --menus-w is the width the
+   menu buttons take, set by the fit. */
 .topbar .menus
 {
     max-width: 100%;
@@ -10,11 +11,16 @@
     flex: none;
 }
 
-.topbar .menus .studio-project-name
+.topbar > .studio-project-name
 {
-    flex: 0 1 auto;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    justify-self: start;
+    box-sizing: border-box;
     min-width: 0;
-    margin-left: 8px;
+    margin-left: calc(var(--menus-w, 0px) + 8px);
+    max-width: calc(100% - var(--menus-w, 0px) - 8px);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -22,17 +28,31 @@
     font-size: 12px;
 }
 
-.topbar .menus .studio-project-name.is-dirty
+.topbar > .studio-project-name.is-dirty
 {
     color: var(--amber);
 }
 
-.topbar.is-burger .menus .ctl:not(.menu-burger)
+.topbar.is-wrap
 {
-    display: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
 }
 
-.topbar.is-burger .menu-burger
+.topbar.is-wrap > .studio-project-name
 {
-    display: inline-flex;
+    margin-left: 0;
+    max-width: 100%;
+}
+
+.topbar.is-wrap .topbar-right
+{
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.topbar.is-wrap .menus
+{
+    grid-column: 1 / -1;
+    grid-row: 2;
 }

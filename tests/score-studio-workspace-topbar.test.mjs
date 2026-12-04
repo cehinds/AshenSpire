@@ -13,7 +13,7 @@ import {
     BuildMergedRows,
 } from '../tools/score-studio/studio/workspace/menus/menuModel.js';
 import {
-    MenusNeedBurger,
+    MenusNeedWrap,
     PickTopbarStage,
 } from '../tools/score-studio/studio/workspace/topbar/topbarFit.js';
 
@@ -71,13 +71,13 @@ test('the icon and folded stages use the icon widths', () =>
     assert.deepEqual(PickTopbarStage(500 - PADDING, MENUS_WIDTH).sizes, topbar.fit.icons);
 });
 
-test('the menus fold into the burger once they leave the name no room beside the fold button', () =>
+test('the menus wrap onto their own row once they leave the name no room beside the fold button', () =>
 {
     const foldWidth = 72;
     const menusWidth = 361;
-    const room = menusWidth + topbar.fit.gap + foldWidth + topbar.fit.burger.nameMinPx;
-    assert.equal(MenusNeedBurger(room, menusWidth, foldWidth), false);
-    assert.equal(MenusNeedBurger(room - 1, menusWidth, foldWidth), true);
+    const room = menusWidth + topbar.fit.gap + foldWidth + topbar.fit.wrap.nameMinPx;
+    assert.equal(MenusNeedWrap(room, menusWidth, foldWidth), false);
+    assert.equal(MenusNeedWrap(room - 1, menusWidth, foldWidth), true);
 });
 
 test('the fit table matches the mockup TOPBAR_FIT', () =>

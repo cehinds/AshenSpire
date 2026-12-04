@@ -57,10 +57,11 @@
       "icons": "is-icons",
       "menu": "is-menu"
     },
-    "burger": {
-      "$note": "When the bar has folded Run into one button and the menus still do not fit beside it, the menus fold into the burger. nameMinPx is the room the project name keeps beside the menus before they fold.",
-      "stage": "is-burger",
-      "nameMinPx": 90
+    "wrap": {
+      "$note": "When the bar has folded Run into one button and the menus still do not fit beside it, the bar takes a second row: the project name and the fold button on the first, the menus on the second. nameMinPx is the room the project name keeps beside the menus before they wrap.",
+      "stage": "is-wrap",
+      "nameMinPx": 90,
+      "menusWidthVariable": "--menus-w"
     },
     "stageAttribute": "fit",
     "variables": {
