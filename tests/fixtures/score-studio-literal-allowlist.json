@@ -957,6 +957,9 @@
     "tools/score-studio/studio/workspace/inspector/choiceRows.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/inspector/confirmAction.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/dHeader.js": {
       "max": 15
     },

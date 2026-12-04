@@ -197,6 +197,20 @@
     "dangerKeys": [
       "editorDock.cardMenu.delete"
     ],
+    "confirms": {
+      "$note": "The actions that ask in a modal before they run, by their studioText label key; each names the keys of the title, the text and the confirm button. {name} is the card.",
+      "editorDock.cardMenu.delete": {
+        "title": "editorDock.paneActions.confirmDelete.heading",
+        "text": "editorDock.paneActions.confirmDelete.note",
+        "confirm": "editorDock.paneActions.confirmDelete.confirm"
+      },
+      "editorDock.cardMenu.reset": {
+        "title": "workspaceInspector.menu.confirmReset.heading",
+        "text": "workspaceInspector.menu.confirmReset.note",
+        "confirm": "workspaceInspector.menu.confirmReset.confirm"
+      }
+    },
+    "confirmNameToken": "name",
     "skipKeys": [
       "editorDock.cardMenu.resetSectionOrder",
       "editorDock.pane.undock"
@@ -361,7 +375,13 @@
       "cp": "cp"
     },
     "pointsRounding": 10,
-    "hiddenMenuActions": ["edit"]
+    "hiddenMenuActions": ["edit"],
+    "confirmDelete": {
+      "$note": "The words of the modal the item menu's Delete asks with; {name} is the item.",
+      "title": "workspaceInspector.item.confirmDelete.heading",
+      "text": "workspaceInspector.item.confirmDelete.note",
+      "confirm": "workspaceInspector.item.confirmDelete.confirm"
+    }
   },
   "text": {
     "$note": "Card text: the id of Studio's own Auto text switch, which Studio's edit functions read.",
