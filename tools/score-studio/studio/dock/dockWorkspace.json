@@ -157,7 +157,8 @@
     },
     "foldedGlyph": "dock.glyphs.unfold",
     "foldedTip": "dock.tips.unfold",
-    "edgeTip": "dock.tips.edge"
+    "edgeTip": "dock.tips.edge",
+    "tabToken": "{tab}"
   },
   "splitters": {
     "$note": "A split's drag: the smallest share a child may keep, and the pointer threshold.",
@@ -182,5 +183,6 @@
       "property": "height"
     }
   },
-  "sizeUnit": "px"
+  "sizeUnit": "px",
+  "defaultLayout": "Default"
 }

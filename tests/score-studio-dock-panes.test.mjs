@@ -5,6 +5,12 @@ import { readFileSync } from 'node:fs';
 import { withKitDom } from './helpers/dom.mjs';
 import { ResolvePane } from '../tools/score-studio/studio/dock/dockConfig.js';
 import { DockLayout } from '../tools/score-studio/studio/dock/dockLayout.js';
+import {
+  DockHostFor,
+  InitDockWorkspace,
+  RevealPane,
+  ShouldUseDockWorkspace,
+} from '../tools/score-studio/studio/dock/dockWorkspace.js';
 import { DockRenderer } from '../tools/score-studio/studio/dock/dockRenderer.js';
 import {
   CreatePane,
@@ -229,5 +235,169 @@ test('clicking a tab reports the pane to activate', () =>
     const { renderer, activated } = buildWorkspace(dom);
     renderer.Root.querySelector('.dock-tab[data-pane="items"]').click();
     assert.deepEqual(activated, ['items']);
+  });
+});
+
+const WORKSPACE_CONFIG = JSON.parse(
+  readFileSync(new URL(`${DOCK_DIR}dockWorkspace.json`, import.meta.url), 'utf8'),
+);
+const WIDE = 1280;
+const startWorkspace = (storage) => InitDockWorkspace({
+  search: '?workspace=dock',
+  width: WIDE,
+  storage,
+  text: echo,
+});
+const NARROW = 600;
+
+test('the flag decision: query flag or JSON, and only on a wide window', () =>
+{
+  const off = { ...WORKSPACE_CONFIG, enabled: false };
+  const on = { ...WORKSPACE_CONFIG, enabled: true };
+  const decide = (search, width, config) => ShouldUseDockWorkspace({ search, width, config });
+  assert.equal(decide('', WIDE, off), false);
+  assert.equal(decide('?workspace=dock', WIDE, off), true);
+  assert.equal(decide('?x=1&workspace=dock', WIDE, off), true);
+  assert.equal(decide('?workspace=other', WIDE, off), false);
+  assert.equal(decide('', WIDE, on), true);
+  assert.equal(decide('?workspace=dock', NARROW, off), false);
+  assert.equal(decide('', NARROW, on), false);
+  assert.equal(decide('?workspace=dock', WORKSPACE_CONFIG.minWidthPx, off), true);
+  assert.equal(WORKSPACE_CONFIG.enabled, false, 'the flag ships off');
+});
+
+function fakeStudioPage(dom)
+{
+  const body = dom.document.body;
+  const main = dom.document.createElement('main');
+  main.className = 'studio-main';
+  body.append(main);
+  const tabClicks = [];
+  for (const [paneId, entry] of Object.entries(REGISTRY.panes))
+  {
+    if (entry.tab)
+    {
+      const panel = dom.document.createElement('section');
+      panel.id = entry.mount.slice(1);
+      main.append(panel);
+      const button = dom.document.createElement('button');
+      button.className = 'studio-tab';
+      button.setAttribute('data-tab', entry.tab);
+      button.addEventListener('click', () => tabClicks.push(entry.tab));
+      body.append(button);
+    }
+  }
+  return { main, tabClicks };
+}
+
+function memoryStorage()
+{
+  const values = new Map();
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    values,
+  };
+}
+
+test('InitDockWorkspace returns null when the flag is off and leaves the page alone', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { main } = fakeStudioPage(dom);
+    const before = main.children.length;
+    assert.equal(InitDockWorkspace({ search: '', width: WIDE, text: echo }), null);
+    assert.equal(main.children.length, before);
+    assert.equal(dom.document.body.classList.contains('dock-workspace-on'), false);
+    assert.equal(DockHostFor('properties'), null);
+    assert.equal(RevealPane('properties'), false);
+  });
+});
+
+test('InitDockWorkspace mounts the panels in panes, saves the layout and hosts later parts', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { main } = fakeStudioPage(dom);
+    const storage = memoryStorage();
+    const panel = dom.document.getElementById('tab-sandbox');
+    const started = InitDockWorkspace({
+      search: '?workspace=dock',
+      width: WIDE,
+      storage,
+      text: echo,
+    });
+    assert.ok(started);
+    assert.equal(dom.document.body.classList.contains('dock-workspace-on'), true);
+    assert.equal(panel.parentNode, started.panes.get('sandbox').Body);
+    assert.ok(main.querySelector('.dock-workspace'));
+    assert.equal(DockHostFor('properties'), started.panes.get('properties').Body);
+    assert.equal(DockHostFor('nothing'), null);
+    const saved = JSON.parse(storage.values.get(WORKSPACE_CONFIG.storageKey));
+    assert.equal(saved.version, WORKSPACE_CONFIG.version);
+    assert.deepEqual(saved.nodes.T1.children, ['cards', 'items', 'effects', 'sandbox', 'play']);
+  });
+});
+
+test('a tab click activates the pane and presses the Studio tab button', () =>
+{
+  withKitDom((dom) =>
+  {
+    const { tabClicks } = fakeStudioPage(dom);
+    const storage = memoryStorage();
+    const started = InitDockWorkspace({
+      search: '?workspace=dock',
+      width: WIDE,
+      storage,
+      text: echo,
+    });
+    started.renderer.Root.querySelector('.dock-tab[data-pane="effects"]').click();
+    assert.deepEqual(tabClicks, ['effects']);
+    assert.equal(started.layout.FindGroup('effects').active, 'effects');
+    assert.equal(started.panes.get('effects').Element.classList.contains('is-active'), true);
+    const saved = JSON.parse(storage.values.get(WORKSPACE_CONFIG.storageKey));
+    assert.equal(saved.nodes.T1.active, 'effects');
+  });
+});
+
+test('a saved layout is reloaded, and a stale or broken one falls back to Default', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const storage = memoryStorage();
+    const first = startWorkspace(storage);
+    first.layout.Move('play', { kind: 'zone', zone: 'bottom', index: 0 });
+    first.renderer.Render();
+    storage.setItem(WORKSPACE_CONFIG.storageKey, JSON.stringify(first.layout.ToJSON()));
+    const second = startWorkspace(storage);
+    assert.equal(second.layout.ZoneOf(second.layout.FindGroup('play').id), 'bottom');
+    storage.setItem(WORKSPACE_CONFIG.storageKey, '{broken');
+    const third = startWorkspace(storage);
+    assert.equal(third.layout.ZoneOf(third.layout.FindGroup('play').id), 'center');
+    storage.setItem(WORKSPACE_CONFIG.storageKey, JSON.stringify({ version: 999 }));
+    const fourth = startWorkspace(storage);
+    assert.equal(fourth.layout.ZoneOf(fourth.layout.FindGroup('play').id), 'center');
+  });
+});
+
+test('RevealPane shows a closed pane, leaves auto hide and activates it', () =>
+{
+  withKitDom((dom) =>
+  {
+    fakeStudioPage(dom);
+    const started = InitDockWorkspace({
+      search: '?workspace=dock',
+      width: WIDE,
+      storage: memoryStorage(),
+      text: echo,
+    });
+    started.layout.Hide('deploy');
+    started.layout.SetAutoHide('left', true);
+    started.renderer.Render();
+    assert.equal(RevealPane('deploy'), true);
+    assert.equal(started.layout.IsHidden('deploy'), false);
+    assert.equal(started.layout.autoHide.left, false);
+    assert.equal(started.panes.get('deploy').isShown, true);
   });
 });

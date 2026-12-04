@@ -110,6 +110,12 @@
       "$note": "The dock workspace's layout model: tab groups, splits, floats, hidden panes, Move, Hide, Show and Normalize, with FromJSON and FromConfig, delegating to the dock modules above. No DOM, no listeners."
     },
     {
+      "id": "dockWorkspace",
+      "path": "./dock/dockWorkspace.js",
+      "enabled": true,
+      "$note": "Boots the dock workspace behind ?workspace=dock: panes, the saved layout, tab button sync and DockHostFor and RevealPane. Off, it does nothing."
+    },
+    {
       "id": "kitVsMenu",
       "path": "./kit/vsMenu.js",
       "enabled": true,

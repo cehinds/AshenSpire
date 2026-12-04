@@ -267,6 +267,9 @@
     "tools/score-studio/studio/dock/dockTree.js": {
       "max": 2
     },
+    "tools/score-studio/studio/dock/dockWorkspace.js": {
+      "max": 3
+    },
     "tools/score-studio/studio/dock/studioPane.js": {
       "max": 1
     },
