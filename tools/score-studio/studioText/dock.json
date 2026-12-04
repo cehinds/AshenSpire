@@ -4,13 +4,10 @@
     "$note": "The title of each dock pane, by pane id.",
     "cards": "Cards",
     "items": "Items",
-    "weights": "Weights",
-    "art": "Art",
+    "effects": "Effects",
     "sandbox": "Sandbox",
     "play": "Play",
-    "content": "Game content",
-    "inspector": "Inspector",
-    "itemInspector": "Item inspector",
+    "properties": "Properties",
     "deploy": "Deploy & Lists"
   }
 }

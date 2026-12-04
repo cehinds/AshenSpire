@@ -34,51 +34,31 @@
       "titleKey": "dock.panes.items",
       "mount": "#tab-items"
     },
-    "weights": {
-      "family": "pane",
-      "titleKey": "dock.panes.weights",
-      "mount": "#tab-weights",
-      "home": "center"
-    },
-    "art": {
-      "family": "pane",
-      "titleKey": "dock.panes.art",
-      "mount": "#tab-art",
-      "home": "center"
+    "effects": {
+      "family": "document",
+      "titleKey": "dock.panes.effects",
+      "mount": "#tab-effects"
     },
     "sandbox": {
-      "family": "pane",
+      "family": "document",
       "titleKey": "dock.panes.sandbox",
-      "mount": "#tab-sandbox",
-      "home": "center"
+      "mount": "#tab-sandbox"
     },
     "play": {
-      "family": "pane",
-      "titleKey": "dock.panes.play",
-      "mount": "#tab-play",
-      "home": "center"
-    },
-    "content": {
       "family": "document",
-      "titleKey": "dock.panes.content",
-      "mount": "#tab-content"
+      "titleKey": "dock.panes.play",
+      "mount": "#tab-play"
     },
-    "inspector": {
+    "properties": {
       "family": "inspector",
-      "titleKey": "dock.panes.inspector",
-      "mount": "#card-inspector",
-      "home": "right"
-    },
-    "itemInspector": {
-      "family": "inspector",
-      "titleKey": "dock.panes.itemInspector",
-      "mount": "#item-inspector-pane",
+      "titleKey": "dock.panes.properties",
+      "mount": "#studio-customization-pane",
       "home": "right"
     },
     "deploy": {
       "family": "tool",
       "titleKey": "dock.panes.deploy",
-      "mount": "#deploy-pane",
+      "mount": "#studio-deploy-lists-pane",
       "home": "left"
     }
   }
