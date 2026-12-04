@@ -1083,6 +1083,15 @@
     "tools/score-studio/studio/workspace/inspector/disabledFeedback.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/inspector/upgradeExtraEdits.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/upgradeExtras.js": {
+      "max": 30
+    },
+    "tools/score-studio/studio/workspace/inspector/upgradeMutation.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/sectionTools.js": {
       "max": 18
     },

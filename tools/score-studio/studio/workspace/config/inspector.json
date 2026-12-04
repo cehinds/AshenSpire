@@ -377,6 +377,7 @@
     "hostId": "D",
     "nodeId": "studio",
     "order": ["upgrades", "appearances", "art", "override", "scoreParts"],
+    "upgradesId": "upgrades",
     "labelWidth": 96,
     "columns": 1,
     "countMax": 20,
@@ -409,6 +410,22 @@
       "scored": "scored",
       "rarity": "rarity",
       "rounding": "rounding"
+    },
+    "upgradeExtras": {
+      "$note": "What the Upgrades section adds to the numbers: the ids of its text, Auto and Preview rows, the prefixes of the + Add choices (effect or status), the text box row type and the preview face's inline style (the ported CSS has no rule for it).",
+      "ids": {
+        "text": "upgrade:text",
+        "auto": "upgrade:auto",
+        "preview": "upgrade:preview"
+      },
+      "effectPrefix": "effect:",
+      "statusPrefix": "status:",
+      "textareaRow": "textarea",
+      "faceStyle": {
+        "display": "flex",
+        "justifyContent": "center",
+        "padding": "8px 0"
+      }
     },
     "disabledPointerEvents": "none",
     "keyStyle": {

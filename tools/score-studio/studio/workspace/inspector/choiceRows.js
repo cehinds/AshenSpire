@@ -6,7 +6,7 @@ import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { ValueButton } from './inspectorUi.js';
 
-const { classes, tags, attributes, studioSections } = inspector;
+const { classes, tags, attributes, glyphs, basics, studioSections } = inspector;
 const PIXELS = 'px';
 
 /** Opens the row's picker under the anchor; a pick calls options.apply(row, value). */
@@ -24,17 +24,43 @@ export function PickRowValue(anchor, row, options)
     );
 }
 
+// The value ends in an ellipsis and a caret, as the Card basics dropdowns look.
+function dropdownLook(button, text)
+{
+    const value = El(tags.span, '', text);
+    Object.assign(value.style, basics.valueText.style);
+    button.className = classes.ctl;
+    button.replaceChildren(value, El(tags.span, classes.caret, glyphs.view));
+}
+
+function valueButton(row, options)
+{
+    const open = (anchor) => PickRowValue(anchor, row, options);
+    const activate = () => options.activate(row);
+    const button = ValueButton(
+        row.text,
+        row.tip,
+        row.activate
+            ? activate
+            : open,
+    );
+    button.disabled = Boolean(row.locked);
+    dropdownLook(button, row.text);
+    return button;
+}
+
 function fillValueCell(cell, row, options)
 {
-    if (!row.choices)
+    if (!row.choices && !row.activate)
     {
         cell.append(El(tags.span, classes.lineValue, row.text));
         return;
     }
-    const open = (anchor) => PickRowValue(anchor, row, options);
-    const button = ValueButton(row.text, row.tip, open);
-    button.disabled = Boolean(row.locked);
-    cell.append(button);
+    cell.append(valueButton(row, options));
+    if (row.removeIndex !== undefined && options.remove)
+    {
+        cell.append(options.remove(row));
+    }
 }
 
 /**
@@ -56,7 +82,8 @@ export function RowFrame(layout, label, tip)
 
 /**
  * The row's node: label, then its value. layout is { columns, labelWidth }; options is
- * { apply(row, value), placeholder } and says what a pick does.
+ * { apply(row, value), placeholder, activate(row), remove(row) }: what a pick does, what a click
+ * on an activate row does, and the × node of a row that can be removed.
  */
 export function ChoiceRowNode(row, layout, options)
 {

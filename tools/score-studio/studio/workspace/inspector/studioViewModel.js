@@ -122,6 +122,7 @@ function upgradeEffectRow(effect, index)
         choices: numberChoices(studioSections.countMax),
         allowNumber: true,
         range: rangeTo(studioSections.countMax),
+        removeIndex: index,
         action: 'upgradeValue',
         args: [index, field],
         changed: 'upgrade.changed',

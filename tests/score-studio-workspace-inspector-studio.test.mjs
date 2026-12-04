@@ -94,6 +94,58 @@ test('appearances: custom decks, a copies row per starter deck, pools', () =>
   assert.equal(rows.at(-1).choices, undefined);
 });
 
+const extras = await import('../tools/score-studio/studio/workspace/inspector/upgradeExtras.js');
+
+function extraDeps(changes = {})
+{
+  return {
+    upgradedTextOf: () => 'Printed upgraded.',
+    isAutoText: () => true,
+    previewOn: () => false,
+    ...changes,
+  };
+}
+
+test('the upgrade text row shows the printed words in Auto and the template in Custom', () =>
+{
+  const withUpgrade = { id: 'x', textTemplate: 'Base.', upgrade: { textTemplate: 'Own {damage}.' } };
+  const auto = extras.UpgradeExtraRows(withUpgrade, extraDeps());
+  assert.deepEqual(auto.map(row => row.id), ['upgrade:text', 'upgrade:auto', 'upgrade:preview']);
+  assert.equal(auto[0].text, 'Printed upgraded.');
+  assert.equal(auto[0].activate, true);
+  assert.equal(auto[1].text, words.studio.upgrade.auto);
+  const custom = extras.UpgradeExtraRows(withUpgrade, extraDeps({ isAutoText: () => false }));
+  assert.equal(custom[0].text, 'Own {damage}.');
+  assert.equal(custom[1].text, words.studio.upgrade.custom);
+  assert.equal(custom[1].action, 'upgradeAuto');
+});
+
+test('the upgrade preview row is a view switch with no toast', () =>
+{
+  const off = extras.UpgradeExtraRows(card, extraDeps())[2];
+  assert.equal(off.text, words.studio.upgrade.off);
+  assert.equal(off.quiet, true);
+  assert.equal(off.action, 'upgradePreview');
+  assert.equal(extras.UpgradeExtraRows(card, extraDeps({ previewOn: () => true }))[2].value, true);
+});
+
+test('+ Add offers the addable effects then every status, by prefix', () =>
+{
+  const choices = extras.UpgradeAddChoices(['weak', 'frail']);
+  const prefixes = inspector.studioSections.upgradeExtras;
+  assert.ok(choices.some(choice => choice.value === `${prefixes.effectPrefix}damage`));
+  assert.deepEqual(
+    choices.filter(choice => choice.value.startsWith(prefixes.statusPrefix)).map(choice => choice.value),
+    ['status:frail', 'status:weak'],
+  );
+});
+
+test('an upgraded effect row can be removed by its index', () =>
+{
+  const [value] = model.UpgradeRows(card, deps());
+  assert.equal(value.removeIndex, 0);
+});
+
 test('a starter copies row asks before it writes the starter deck file', () =>
 {
   const row = model.AppearanceRows(card, deps())[1];

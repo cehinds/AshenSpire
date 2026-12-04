@@ -68,6 +68,10 @@ async function runEdit(card, row, value)
 
 function toastChange(card, row, value)
 {
+    if (row.quiet)
+    {
+        return;
+    }
     const words = studioWords(
         changedKey(row, value),
         {
