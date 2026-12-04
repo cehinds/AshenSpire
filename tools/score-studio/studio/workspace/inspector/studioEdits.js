@@ -4,7 +4,13 @@
 import { state } from '../../studioState.js';
 import { MutateSelectedCard } from '../../cardEdit.js';
 import { SetStarterCopies } from '../../cardAppearances.js';
-import { SetArtLayerShown } from '../../cardArtRows.js';
+import {
+    ResetArtLayers,
+    SetArtLayerAsset,
+    SetArtLayerOrder,
+    SetArtLayerShown,
+    StepArtLayer,
+} from '../../cardArtRows.js';
 import { PruneEmptyUpgrade, SetUpgradeCost } from '../../upgradeEdit.js';
 import {
     IsUpgradeAutoText,
@@ -87,5 +93,18 @@ export const StudioEdits = Object.freeze({
         cardId,
         () => SetArtLayerShown(layerId, shown),
     ),
+    artAsset: (cardId, layerId, assetId) => WithCardSelected(
+        cardId,
+        () => SetArtLayerAsset(layerId, assetId),
+    ),
+    artOrder: (cardId, topFirstIds) => WithCardSelected(
+        cardId,
+        () => SetArtLayerOrder(topFirstIds),
+    ),
+    artStep: (cardId, layerId, step) => WithCardSelected(
+        cardId,
+        () => StepArtLayer(layerId, step),
+    ),
+    artReset: (cardId) => WithCardSelected(cardId, ResetArtLayers),
     override: setOverride,
 });

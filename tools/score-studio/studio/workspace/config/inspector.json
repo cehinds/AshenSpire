@@ -7,7 +7,8 @@
     "section": "section",
     "span": "span",
     "button": "button",
-    "input": "input"
+    "input": "input",
+    "image": "img"
   },
   "classes": {
     "$note": "The mockup's class names for the inspector's markup; the ported CSS styles them.",
@@ -318,6 +319,30 @@
       "$note": "The mockup row parts the sections use; the ported CSS styles them.",
       "node": "node e-section studio-sections",
       "rows": "rows"
+    },
+    "art": {
+      "$note": "The Art layers rows: a grip to reorder this card's layers, a thumbnail that opens the asset list, the Shown or Hidden toggle and Reset. Sizes are px; the grip is an icon so the row text stays the layer and its state.",
+      "rowClass": "card-art-row",
+      "rowSelector": ".card-art-row",
+      "gripSelector": ".card-art-grip",
+      "gripClass": "grip card-art-grip",
+      "gripFixedClass": "grip card-art-grip is-fixed",
+      "thumbClass": "card-art-thumb",
+      "assetClass": "card-art-asset",
+      "resetClass": "card-art-reset",
+      "gripSvg": "<svg viewBox=\"0 0 8 14\" width=\"8\" height=\"14\" aria-hidden=\"true\"><g fill=\"currentColor\"><circle cx=\"2\" cy=\"2\" r=\"1.1\"/><circle cx=\"6\" cy=\"2\" r=\"1.1\"/><circle cx=\"2\" cy=\"7\" r=\"1.1\"/><circle cx=\"6\" cy=\"7\" r=\"1.1\"/><circle cx=\"2\" cy=\"12\" r=\"1.1\"/><circle cx=\"6\" cy=\"12\" r=\"1.1\"/></g></svg>",
+      "gripTabIndex": 0,
+      "thumbWidthPx": 26,
+      "thumbHeightPx": 18,
+      "thumbAlt": "",
+      "thumbFit": "contain",
+      "assetButtonFlex": "0 0 auto",
+      "assetButtonWidth": "auto",
+      "axis": "y",
+      "stepKeys": {
+        "ArrowUp": -1,
+        "ArrowDown": 1
+      }
     }
   },
   "sections": {

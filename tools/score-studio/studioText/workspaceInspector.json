@@ -262,6 +262,17 @@
       "hidden": "Hidden",
       "tip": "{name}: click to show or hide it.",
       "lockedTip": "{name} cannot be hidden.",
+      "assetTip": "{name} shows {asset}. Click to pick its art on this card.",
+      "assetChanged": "{name} art: {value}.",
+      "assetSearch": "Search art…",
+      "orderChanged": "Art layers reordered.",
+      "gripTip": "Drag to reorder this card's layers, or press Alt+Up or Alt+Down.",
+      "gripFixedTip": "The background stays at the bottom.",
+      "resetLabel": "Layers",
+      "reset": "Reset to default layers",
+      "resetTip": "Drop this card's own layer art, order and hidden layers.",
+      "resetOffTip": "This card already uses the default layers.",
+      "resetDone": "Art layers reset to default.",
       "changed": "{name} is now {value}."
     },
     "override": {

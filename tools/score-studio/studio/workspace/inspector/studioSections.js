@@ -6,12 +6,12 @@ import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { BindSections } from '../panels/panelsSections.js';
+import { ArtContent, BindArtReorder } from './artSection.js';
 import { ChoiceRowNode } from './choiceRows.js';
 import { MutedLine, ToastWithUndo } from './inspectorUi.js';
 import { StudioEdits } from './studioEdits.js';
 import {
     AppearanceRows,
-    ArtRows,
     OverrideRows,
     PartRows,
     UpgradeRows,
@@ -19,10 +19,10 @@ import {
 
 const { classes, tags, attributes, studioSections } = inspector;
 const STUDIO_TEXT = 'workspaceInspector.studio';
+const ART_SECTION = 'art';
 const RowBuilders = Object.freeze({
     upgrades: UpgradeRows,
     appearances: AppearanceRows,
-    art: ArtRows,
     override: OverrideRows,
     scoreParts: PartRows,
 });
@@ -71,12 +71,19 @@ function labelNode(sectionId)
     return label;
 }
 
-function sectionNodes(card, sectionId)
+function rowContent(card, sectionId)
 {
     const rows = RowBuilders[sectionId](card);
-    const content = rows.length
+    return rows.length
         ? rows.map((row) => rowNode(card, row))
         : [MutedLine(studioWords(`${sectionId}.none`))];
+}
+
+function sectionNodes(card, sectionId)
+{
+    const content = sectionId === ART_SECTION
+        ? ArtContent(card)
+        : rowContent(card, sectionId);
     return [labelNode(sectionId), ...content];
 }
 
@@ -92,6 +99,7 @@ export function DrawStudioSections(body, card)
     const rows = El(tags.div, studioSections.classes.rows);
     studioSections.order.forEach((sectionId) => rows.append(...sectionNodes(card, sectionId)));
     node.append(rows);
+    BindArtReorder(rows, card);
     body.append(node);
     BindSections(rows, studioSections.hostId);
 }
