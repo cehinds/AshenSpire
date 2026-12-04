@@ -1417,11 +1417,17 @@
       "$note": "The topbar live status pill (Stock build or Local deploy: N lists). Listens on its own button."
     },
     {
+      "id": "publishButton",
+      "path": "./publishButton.js",
+      "enabled": true,
+      "$note": "The topbar Publish button; it opens the File > Publish dialog."
+    },
+    {
       "id": "deployTopbar",
       "path": "./deployTopbar.js",
       "enabled": true,
       "wiredByBoot": true,
-      "$note": "Builds the branch menu, Run menu and status pill into #studio-deploybar and refreshes them from the server."
+      "$note": "Builds the branch menu, Run menu and status pill into the topbar (Run in the centre; Publish, branch and status at the right) and refreshes them from the server."
     },
     {
       "id": "deployManifest",
