@@ -18,6 +18,19 @@ import {
     WellStripDrop,
     ZoneBox,
 } from '../tools/score-studio/studio/workspace/panels/panelsDragTargets.js';
+import { withKitDom } from './helpers/dom.mjs';
+import {
+    InstallSplitters,
+    IsFlexiblePane,
+    PairGeometry,
+    ShareBadgeText,
+    SizeBadgeText,
+    SplitterPairs,
+    ZoneSizeFromPointer,
+} from '../tools/score-studio/studio/workspace/panels/panelsSplitters.js';
+import { PanelsHooks, RunPanelsHook } from '../tools/score-studio/studio/workspace/panels/panelsHooks.js';
+import { SnapShare, SnapZoneSize, StoredZoneSize } from '../tools/score-studio/studio/workspace/panels/panelsSizing.js';
+import * as store from '../tools/score-studio/studio/workspace/panels/panelsStore.js';
 import { MoveTo } from '../tools/score-studio/studio/workspace/panels/panelsModelMove.js';
 import { DefaultPanels } from '../tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js';
 import { ZoneFitConfig } from '../tools/score-studio/studio/workspace/panels/panelsShared.js';
@@ -374,4 +387,250 @@ test('a float drop moves the pane out of its dock through the model', () =>
     MoveTo(panels, 'L', { type: 'float', rect });
     assert.deepEqual(panels.floats.L, rect);
     assert.ok(!panels.zones.bottom.includes('L'));
+});
+
+const NOT_FOLDED = () => false;
+
+test('only panes that share space get a splitter between them', () =>
+{
+    const folded = (key) => key === 'node:B';
+    assert.equal(IsFlexiblePane('A', NOT_FOLDED), true);
+    assert.equal(IsFlexiblePane('B', folded), false);
+    assert.equal(IsFlexiblePane('H', NOT_FOLDED), false);
+    assert.equal(IsFlexiblePane('E3', NOT_FOLDED), false);
+    assert.deepEqual(SplitterPairs(['A', 'C', 'D'], NOT_FOLDED), [
+        { index: 1, before: 'A', after: 'C' },
+        { index: 2, before: 'C', after: 'D' },
+    ]);
+    assert.deepEqual(SplitterPairs(['A', 'B', 'C', 'H', 'D'], folded), []);
+    assert.deepEqual(SplitterPairs(['A'], NOT_FOLDED), []);
+});
+
+test('a pair of neighbours measures along its axis', () =>
+{
+    const first = { left: 10, top: 20, width: 100, height: 200 };
+    const second = { left: 110, top: 220, width: 150, height: 300 };
+    assert.deepEqual(PairGeometry('y', first, second), { start: 20, total: 500 });
+    assert.deepEqual(PairGeometry('x', first, second), { start: 10, total: 250 });
+});
+
+test('a splitter share snaps to quarters, thirds and half and keeps the minimum pane', () =>
+{
+    const fit = ZoneFitConfig.stackFit;
+    assert.deepEqual(SnapShare(300, 100, 400), { share: 0.5, snapped: true });
+    assert.deepEqual(SnapShare(100 + 400 / 3 + 4, 100, 400).snapped, true);
+    const loose = SnapShare(250, 100, 400);
+    assert.deepEqual(loose, { share: 0.375, snapped: false });
+    const floor = SnapShare(0, 100, 400);
+    assert.equal(floor.share, fit.minPx / 400);
+    const ceiling = SnapShare(9000, 100, 400);
+    assert.equal(ceiling.share, 1 - fit.minPx / 400);
+    assert.equal(ShareBadgeText({ share: 0.25, snapped: true }), '25% · snap');
+    assert.equal(ShareBadgeText(loose), '38%');
+});
+
+test('a dock edge measures from its own edge and snaps to the set sizes', () =>
+{
+    const fit = ZoneFitConfig.zoneFit;
+    const box = { left: 0, top: 40, width: 1200, height: 700 };
+    assert.equal(ZoneSizeFromPointer('left', { x: 450, y: 0 }, box, 1), 450);
+    assert.equal(ZoneSizeFromPointer('right', { x: 700, y: 0 }, box, 1), 500);
+    assert.equal(ZoneSizeFromPointer('bottom', { x: 0, y: 500 }, box, 2), 120);
+    const snapped = SnapZoneSize('left', 450, box, fit);
+    assert.equal(snapped.size, 440);
+    assert.equal(snapped.snapped, true);
+    assert.equal(snapped.collapse, false);
+    assert.equal(StoredZoneSize('left', snapped), 440);
+    const loose = SnapZoneSize('left', 400, box, fit);
+    assert.equal(loose.size, 400);
+    assert.equal(loose.snapped, false);
+    const small = SnapZoneSize('right', 100, box, fit);
+    assert.equal(small.collapse, true);
+    const bottom = SnapZoneSize('bottom', 0.36 * box.height, box, fit);
+    assert.equal(StoredZoneSize('bottom', bottom), 0.36);
+    assert.equal(SizeBadgeText(snapped), '440px · snap');
+    assert.equal(SizeBadgeText(small), 'Release to auto-hide');
+});
+
+function drawnElement(dom, className, node)
+{
+    const element = dom.document.createElement('div');
+    element.className = className;
+    if (node)
+    {
+        element.dataset.node = node;
+    }
+    return element;
+}
+
+function pointerEvent(dom, type, extra)
+{
+    return new dom.Event(type, {
+        button: 0,
+        preventDefault() {},
+        stopPropagation() {},
+        ...extra,
+    });
+}
+
+function linkSiblings(first, handle, second)
+{
+    Object.defineProperty(handle, 'previousElementSibling', { value: first });
+    Object.defineProperty(handle, 'nextElementSibling', { value: second });
+}
+
+test('a drawn zone gets a splitter between flexible panes and one on its inner edge', () =>
+{
+    withKitDom((dom) =>
+    {
+        store.ResetPanelsStore();
+        const remove = InstallSplitters();
+        const zone = drawnElement(dom, 'zone');
+        const strip = drawnElement(dom, 'tab-strip');
+        zone.append(drawnElement(dom, 'node', 'P'), drawnElement(dom, 'node', 'M'), strip);
+        RunPanelsHook(PanelsHooks.zoneDrawn, zone, 'right');
+        const classes = zone.children.map((child) => child.className);
+        assert.deepEqual(classes, [
+            'node',
+            'stack-splitter axis-y',
+            'node',
+            'zone-splitter right',
+            'tab-strip',
+        ]);
+        remove();
+        const again = drawnElement(dom, 'zone');
+        RunPanelsHook(PanelsHooks.zoneDrawn, again, 'right');
+        assert.equal(again.children.length, 0);
+    });
+});
+
+test('an auto-hidden or empty zone gets no handles', () =>
+{
+    withKitDom((dom) =>
+    {
+        store.ResetPanelsStore();
+        const remove = InstallSplitters();
+        const hidden = drawnElement(dom, 'zone auto-hidden');
+        RunPanelsHook(PanelsHooks.zoneDrawn, hidden, 'right');
+        const empty = drawnElement(dom, 'zone');
+        RunPanelsHook(PanelsHooks.zoneDrawn, empty, 'left');
+        assert.equal(hidden.children.length + empty.children.length, 0);
+        remove();
+    });
+});
+
+test('the bottom dock lays its splitters across', () =>
+{
+    withKitDom((dom) =>
+    {
+        store.ResetPanelsStore();
+        const remove = InstallSplitters();
+        const zone = drawnElement(dom, 'zone');
+        zone.append(drawnElement(dom, 'node', 'L'), drawnElement(dom, 'node', 'Y'));
+        RunPanelsHook(PanelsHooks.zoneDrawn, zone, 'bottom');
+        assert.equal(zone.children[1].className, 'stack-splitter axis-x');
+        remove();
+    });
+});
+
+test('dragging a stack splitter stores the snapped share and double-click evens it', () =>
+{
+    withKitDom((dom) =>
+    {
+        store.ResetPanelsStore();
+        const remove = InstallSplitters();
+        const zone = drawnElement(dom, 'zone');
+        const first = drawnElement(dom, 'node', 'P');
+        const second = drawnElement(dom, 'node', 'M');
+        first.box = { left: 0, top: 0, width: 400, height: 300 };
+        second.box = { left: 0, top: 300, width: 400, height: 300 };
+        zone.append(first, second);
+        RunPanelsHook(PanelsHooks.zoneDrawn, zone, 'right');
+        const handle = zone.children[1];
+        linkSiblings(first, handle, second);
+        handle.dispatchEvent(pointerEvent(dom, 'pointerdown', { clientY: 300 }));
+        dom.document.dispatchEvent(pointerEvent(dom, 'pointermove', { clientY: 150 }));
+        assert.equal(first.style.flexGrow, '0.5');
+        assert.equal(handle.querySelector('.snap-badge').textContent, '25% · snap');
+        assert.equal(handle.classList.contains('snapped'), true);
+        dom.document.dispatchEvent(pointerEvent(dom, 'pointerup', {}));
+        assert.deepEqual(
+            [store.GetPanels().flex.P, store.GetPanels().flex.M],
+            [0.5, 1.5],
+        );
+        assert.equal(handle.classList.contains('dragging'), false);
+        handle.dispatchEvent(pointerEvent(dom, 'dblclick', {}));
+        assert.deepEqual([store.GetPanels().flex.P, store.GetPanels().flex.M], [1, 1]);
+        remove();
+    });
+});
+
+test('dragging a dock edge snaps its size, and dragging it small auto-hides the dock', () =>
+{
+    withKitDom((dom) =>
+    {
+        store.ResetPanelsStore();
+        const remove = InstallSplitters();
+        const body = drawnElement(dom, 'body');
+        body.id = 'body';
+        body.box = { left: 0, top: 40, width: 1200, height: 700 };
+        dom.document.body.append(body);
+        const zone = drawnElement(dom, 'zone');
+        RunPanelsHook(PanelsHooks.zoneDrawn, zone, 'right');
+        const handle = zone.children[0];
+        handle.dispatchEvent(pointerEvent(dom, 'pointerdown', { clientX: 760 }));
+        dom.document.dispatchEvent(pointerEvent(dom, 'pointermove', { clientX: 760 }));
+        assert.equal(body.style['--zr'], '440px');
+        dom.document.dispatchEvent(pointerEvent(dom, 'pointerup', {}));
+        assert.equal(store.GetPanels().sizes.right, 440);
+        handle.dispatchEvent(pointerEvent(dom, 'pointerdown', { clientX: 1100 }));
+        dom.document.dispatchEvent(pointerEvent(dom, 'pointermove', { clientX: 1100 }));
+        assert.equal(handle.classList.contains('will-collapse'), true);
+        assert.equal(body.style['--zr'], `${ZoneFitConfig.zoneFit.tabStripPx}px`);
+        dom.document.dispatchEvent(pointerEvent(dom, 'pointerup', {}));
+        assert.equal(store.GetPanels().autoHide.right, true);
+        assert.equal(store.GetPanels().sizes.right, 440);
+        remove();
+    });
+});
+
+test('a split well gets a splitter between its groups that stores their shares', () =>
+{
+    withKitDom((dom) =>
+    {
+        store.ResetPanelsStore();
+        const remove = InstallSplitters();
+        store.MutatePanels((panels) =>
+        {
+            MoveTo(panels, 'J', { type: 'wellSplit', side: 'right', group: 'g1' });
+        });
+        const split = store.GetPanels().well.root;
+        assert.equal(split.type, 'split');
+        const well = drawnElement(dom, 'well');
+        const box = drawnElement(dom, 'well-split dir-row');
+        const left = drawnElement(dom, 'well-group');
+        const right = drawnElement(dom, 'well-group');
+        left.box = { left: 0, top: 0, width: 300, height: 400 };
+        right.box = { left: 300, top: 0, width: 300, height: 400 };
+        box.append(left, right);
+        well.append(box);
+        RunPanelsHook(PanelsHooks.wellDrawn, well);
+        assert.deepEqual(box.children.map((child) => child.className), [
+            'well-group',
+            'stack-splitter axis-x',
+            'well-group',
+        ]);
+        const handle = box.children[1];
+        linkSiblings(left, handle, right);
+        const before = split.sizes[0] + split.sizes[1];
+        handle.dispatchEvent(pointerEvent(dom, 'pointerdown', { clientX: 300 }));
+        dom.document.dispatchEvent(pointerEvent(dom, 'pointermove', { clientX: 180 }));
+        dom.document.dispatchEvent(pointerEvent(dom, 'pointerup', {}));
+        const sizes = store.GetPanels().well.root.sizes;
+        assert.equal(sizes[0], 0.3 * before);
+        assert.equal(sizes[0] + sizes[1], before);
+        handle.dispatchEvent(pointerEvent(dom, 'dblclick', {}));
+        assert.equal(store.GetPanels().well.root.sizes[0], before / 2);
+        remove();
+    });
 });

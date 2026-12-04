@@ -49,6 +49,7 @@
     "stackBody": ".node-body.stack",
     "floatHead": ".node-head, .section-label, .c-head",
     "flexibleSibling": "[data-node]",
+    "stripOrFlyout": ".tab-strip, .flyout",
     "wellSplit": ".well-split"
   },
   "events": {
