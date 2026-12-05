@@ -7,6 +7,7 @@ import { StudioText } from '../../../studioText.js';
 import { HasStaleText } from '../../cardText.js';
 import { El, Highlight } from '../kit/el.js';
 import { RenderBoxTile } from './galleryBoxTile.js';
+import { RenderListRow } from './galleryListRow.js';
 import {
     ArtNode,
     CheckBox,
@@ -62,6 +63,7 @@ function renderCardTile(entry, view)
 const RENDERERS = {
     [views.cards]: renderCardTile,
     [views.boxes]: RenderBoxTile,
+    [views.list]: RenderListRow,
 };
 
 /**

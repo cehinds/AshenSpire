@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import gallery from '../tools/score-studio/studio/workspace/config/gallery.json' with { type: 'json' };
+import galleryViews from '../tools/score-studio/studio/workspace/config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../tools/score-studio/studioText.js';
 import {
     BuildGalleryEntries,
@@ -137,7 +138,7 @@ test('every text key the gallery builds at run time resolves to a word', () =>
             `workspaceGallery.new.${kind}Label`,
             `workspaceGallery.new.${kind}Tip`,
         ]),
-        ...gallery.tableColumns.map(column => `workspaceGallery.tableHead.${column}`),
+        ...galleryViews.list.order.map(column => `workspaceGallery.listHead.${column}`),
     ];
     for (const key of keys)
     {

@@ -68,14 +68,6 @@
     "rarity": "Rarity",
     "effect": "Effect"
   },
-  "tableHead": {
-    "$note": "The table display's column heads.",
-    "type": "Type",
-    "name": "Name",
-    "class": "Class",
-    "detail": "Detail",
-    "cp": "CP"
-  },
   "empty": {
     "$note": "Shown in a section that has no tiles.",
     "none": "Nothing here yet.",

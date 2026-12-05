@@ -880,7 +880,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/galleryGrid.js": {
-      "max": 5
+      "max": 4
     },
     "tools/score-studio/studio/workspace/gallery/galleryInfo.js": {
       "max": 7
@@ -890,6 +890,9 @@
     },
     "tools/score-studio/studio/workspace/gallery/galleryLayout.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/workspace/gallery/galleryListRow.js": {
+      "max": 5
     },
     "tools/score-studio/studio/workspace/gallery/galleryNew.js": {
       "max": 7

@@ -26,7 +26,7 @@
     },
     "list": {
       "view": "list",
-      "modeClass": "table"
+      "modeClass": "details"
     }
   },
   "cardSizes": {
@@ -132,7 +132,7 @@
       ]
     },
     "widths": {
-      "cost": "76px",
+      "cost": "96px",
       "name": "minmax(120px, 2fr)",
       "type": "minmax(64px, 0.8fr)",
       "class": "minmax(72px, 1fr)",
@@ -143,10 +143,10 @@
       "cost"
     ],
     "classes": {
-      "head": "table-head list-head",
-      "cell": "cell list-cell",
-      "numeric": "num",
-      "empty": "list-cell-empty"
+      "head": "list-head",
+      "cell": "list-cell",
+      "name": "list-name",
+      "numeric": "num"
     },
     "widthsProperty": "--list-columns"
   }
