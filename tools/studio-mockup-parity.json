@@ -26,7 +26,7 @@
     "readySelector": "[data-workspace-ready]"
   },
   "$note_maskCss": "Hidden in both pages before the pixel diff: data-driven parts (pill, branch, select-all, toasts) and owner-requested additions the mockup lacks (the Output edge tab).",
-  "$note_toolbarMovable": "Owner, 2026-12-04: movable toolbars. Row B controls sit in grip bars packed to the left (no spacer), so their x positions differ and the row content is masked in the pixel diff; y, h and the row box are still compared.",
+  "$note_toolbarMovable": "Owner, 2026-12-04: movable toolbars. Row B controls sit in grip bars packed to the left (no spacer), so their x positions differ and the row content is masked in the pixel diff; Undo and Redo are split buttons with drop-downs (owner, 2026-12-04), so #tb-history is wider. y, h and the row box are still compared.",
   "maskCss": "#status-pill,#btn-branch .branch-name,#select-all,#toolbar > *,.toast-stack,.tab-group:has(> .edge-tab[data-tab=OUT]){visibility:hidden!important}*{color:transparent!important;text-shadow:none!important;caret-color:transparent!important;animation:none!important;transition:none!important}::placeholder{color:transparent!important}.art.face,img{visibility:hidden!important}",
   "diffColours": { "differing": [255, 0, 0, 255], "matching": [255, 255, 255, 255], "matchingScale": 0.25 },
   "areas": {
@@ -89,7 +89,7 @@
     { "area": "b-row", "selector": "#toolbar", "preset": "container" },
     { "area": "b-row", "selector": "#select-all-wrap", "preset": "control", "compare": ["y", "h"] },
     { "area": "b-row", "selector": "#tb-count", "preset": "text", "compare": ["y", "h"] },
-    { "area": "b-row", "selector": "#tb-history", "preset": "container", "compare": ["y", "w", "h"] },
+    { "area": "b-row", "selector": "#tb-history", "preset": "container", "compare": ["y", "h"] },
     { "area": "b-row", "selector": "#tb-history .ctl", "preset": "control", "compare": ["y", "h"] },
     { "area": "b-row", "selector": "#tb-code .code-tool", "preset": "control", "compare": ["y", "h"] },
     { "area": "b-row", "selector": "#gallery-search", "preset": "control", "compare": ["y", "h"] },
