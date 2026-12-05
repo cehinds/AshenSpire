@@ -80,28 +80,14 @@
 }
 .dbg-pick-tip > div:first-child { font-weight: 700; }
 
-/* The Labels window sits beside the page and lets clicks through to it. */
-.modal-backdrop:has(.lbl-dialog) {
-  background: transparent;
-  pointer-events: none;
-  place-items: start end;
-}
-.lbl-dialog {
-  pointer-events: auto;
-  display: flex;
-  flex-direction: column;
-  width: 440px;
-  max-width: 94%;
-  max-height: calc(100% - 48px);
-  margin: 40px 8px 0 0;
-}
+/* The Labels pane body. */
+.lbl-dialog { display: flex; flex-direction: column; height: 100%; padding: 6px; overflow: hidden; }
 .lbl-bar { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 4px; }
 .lbl-search { flex: 1 1 100%; }
 .lbl-counts { font-size: 11px; color: var(--muted, var(--fg)); margin: 2px 0 6px; }
 .lbl-tree {
   flex: 1 1 auto;
-  min-height: 120px;
-  max-height: calc(100vh - 310px);
+  min-height: 0;
   overflow: auto;
   border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
   border-radius: 4px;
@@ -127,3 +113,4 @@
 .lbl-count { color: var(--muted, var(--fg)); font-size: 10px; }
 .lbl-only { height: 18px; padding: 0 6px; font-size: 10px; }
 .lbl-empty { padding: 12px; text-align: center; }
+.lbl-intro { font-size: 11px; color: var(--muted, var(--fg)); margin: 0 0 4px; }

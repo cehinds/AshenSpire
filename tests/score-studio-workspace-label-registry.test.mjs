@@ -3,20 +3,7 @@
 // in the browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-    mkdirSync,
-    mkdtempSync,
-    readFileSync,
-    rmSync,
-    writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
-import {
-    dirname,
-    join,
-} from 'node:path';
 import labelSeed from '../tools/score-studio/studio/workspace/config/labels.json' with { type: 'json' };
-import { SaveLabelParents } from '../tools/label-parents-save.mjs';
 import rules from '../tools/score-studio/studio/workspace/config/labelRules.json' with { type: 'json' };
 import { AliasList } from '../tools/score-studio/studio/workspace/debug/labels/labelAliases.js';
 import { AssignCodes } from '../tools/score-studio/studio/workspace/debug/labels/labelCodes.js';
@@ -387,65 +374,42 @@ test('an alias keeps its code and sits where the mockup put it', () =>
     assert.equal(PathOf(tree, 'id/card-name'), 'D REGION/PROPERTIES › D5 ID/CARD-NAME');
 });
 
-function saveRoot()
+test('with a writable server the shared file wins and this browser keeps no copy', () =>
 {
-    const root = mkdtempSync(join(tmpdir(), 'label-parents-'));
-    const file = join(root, rules.storage.parentsFile);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, '{"$note":"kept","parents":{},"groups":[]}');
-    return {
-        root,
-        file,
-    };
-}
-
-test('the server saves the parent mapping into its config file and keeps the note', () =>
-{
-    const { root, file } = saveRoot();
-    try
-    {
-        const kept = SaveLabelParents(root, {
-            parents: {
-                'id/b': 'group:1',
-                'id/a': '',
-            },
-            groups: [{
-                key: 'group:1',
-                name: 'Mine',
-            }],
-        });
-        assert.deepEqual(kept, {
-            parents: 2,
-            groups: 1,
-        });
-        const saved = JSON.parse(readFileSync(file, 'utf8'));
-        assert.equal(saved.$note, 'kept');
-        assert.deepEqual(Object.keys(saved.parents), ['id/a', 'id/b']);
-        assert.equal(saved.groups[0].name, 'Mine');
-    }
-    finally
-    {
-        rmSync(root, { recursive: true });
-    }
+    const storage = memoryStorage();
+    const state = CreateLabelState({
+        fileMapping: NO_MAPPING,
+        storage,
+    });
+    state.SetParent('id/one', 'region/b');
+    assert.equal(storage.box.value.mapping.parents['id/one'], 'region/b');
+    state.AdoptMapping({
+        parents: { 'id/one': 'region/a' },
+        groups: [],
+    });
+    assert.equal(state.Mapping().parents['id/one'], 'region/a');
+    assert.equal(storage.box.value.mapping, null);
+    assert.equal(state.CanUndo(), false);
+    state.SetOne('region/a', false);
+    assert.equal(storage.box.value.mapping, null);
 });
 
-test('the server refuses a mapping that is not keys and short text', () =>
+test('a saved change clears this browser copy, an unsaved one stays as the fallback', () =>
 {
-    const { root } = saveRoot();
-    try
-    {
-        assert.throws(() => SaveLabelParents(root, {
-            parents: { a: 1 },
-            groups: [],
-        }));
-        assert.throws(() => SaveLabelParents(root, {
-            parents: {},
-            groups: [{ key: 'g' }],
-        }));
-        assert.throws(() => SaveLabelParents(root, { groups: [] }));
-    }
-    finally
-    {
-        rmSync(root, { recursive: true });
-    }
+    const storage = memoryStorage();
+    const state = CreateLabelState({
+        fileMapping: NO_MAPPING,
+        storage,
+    });
+    state.SetParent('id/one', 'region/b');
+    state.SetOne('region/a', false);
+    assert.equal(storage.box.value.mapping.parents['id/one'], 'region/b');
+    state.ClearStoredMapping();
+    assert.equal(storage.box.value.mapping, null);
+    assert.equal(storage.box.value.choice['region/a'], false);
+    const again = CreateLabelState({
+        fileMapping: { parents: { 'id/one': 'region/a' }, groups: [] },
+        storage,
+    });
+    assert.equal(again.Mapping().parents['id/one'], 'region/a');
 });

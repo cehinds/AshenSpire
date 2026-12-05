@@ -874,7 +874,7 @@
       "max": 2
     },
     "tools/score-studio/studio/workspace/debug/labels/labelParentsSave.js": {
-      "max": 8
+      "max": 5
     },
     "tools/score-studio/studio/workspace/debug/labels/labelPicker.js": {
       "max": 5
@@ -903,8 +903,8 @@
     "tools/score-studio/studio/workspace/debug/labels/labelsMenu.js": {
       "max": 26
     },
-    "tools/score-studio/studio/workspace/debug/labels/labelsModal.js": {
-      "max": 13
+    "tools/score-studio/studio/workspace/debug/labels/labelsPane.js": {
+      "max": 11
     },
     "tools/score-studio/studio/workspace/debug/labels/labelsTreeView.js": {
       "max": 12

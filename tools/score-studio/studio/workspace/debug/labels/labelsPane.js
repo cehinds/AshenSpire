@@ -1,10 +1,16 @@
-// Debug > Labels…: a window with a searchable tree of every registered label, a checkbox per
-// layer, All, None and Only, counts that follow the registry as objects come and go, and drag or
-// right-click to move a label under another parent. It stays open beside the page.
+// Debug > Labels…: a pane (floating, docked or tabbed like any other) with a searchable tree of
+// every registered label, a checkbox per layer, All, None and Only, counts that follow the
+// registry as objects come and go, and drag or right-click to move a label under another parent.
 import debug from '../../config/debug.json' with { type: 'json' };
 import { StudioText } from '../../../../studioText.js';
 import { El } from '../../kit/el.js';
-import { CustomModal } from '../../kit/modal.js';
+import {
+    FloatPane,
+} from '../../panels/panelsActions.js';
+import { PlacedPanel } from '../../panels/panelsQueries.js';
+import { GetPanels } from '../../panels/panelsStore.js';
+import hosted from '../../config/hosted.json' with { type: 'json' };
+import { RevealPane } from '../../hosted/revealPane.js';
 import {
     CurrentTree,
     DrawnKeys,
@@ -24,7 +30,6 @@ const { labelsModal } = debug;
 const { classes, tags } = labelsModal;
 const TEXT_ROOT = 'workspaceDebug.labels.modal';
 const NO_PARENT = null;
-const NO_CANCEL = '';
 const BUTTON_TYPE = 'button';
 
 function words(key, tokens)
@@ -88,37 +93,55 @@ function refreshView(view)
     view.redo.disabled = !LabelStore.CanRedo();
 }
 
-function fillWindow(box, view, stops)
+function stopWhenGone(view, stops)
 {
-    box.classList.add(classes.box);
-    view.counts = El(tags.counts, classes.counts);
-    view.list = El(tags.tree, classes.tree);
-    view.refresh = () => refreshView(view);
-    box.append(buildBar(view), view.counts, TopLevelDrop(view), view.list);
-    refreshView(view);
-    stops.push(LabelRegistry.OnChange(view.refresh), LabelStore.Subscribe(view.refresh));
-    return {
-        read: () => true,
-        enterConfirms: false,
-        focus: () => view.search?.focus(),
+    const stop = () =>
+    {
+        if (view.root.isConnected)
+        {
+            return;
+        }
+        stops.forEach((end) => end());
     };
+    stops.push(LabelRegistry.OnChange(stop), LabelStore.Subscribe(stop));
 }
 
-/** Opens the Labels window; resolves when it is closed. */
-export async function OpenLabelsModal()
+/** Fills the Labels pane's body; its views stop listening once the body is gone. */
+export function DrawLabelsBody(body)
 {
     const view = {
         query: '',
         expanded: new Set(),
         dragKey: null,
+        root: body,
     };
     const stops = [];
-    await CustomModal({
-        title: words('title'),
-        text: words('intro'),
-        confirm: words('close'),
-        cancelLabel: NO_CANCEL,
-        fill: (box) => fillWindow(box, view, stops),
-    });
-    stops.forEach((stop) => stop());
+    body.labelsStop?.();
+    body.labelsStop = () => stops.forEach((end) => end());
+    body.replaceChildren();
+    body.classList.add(classes.box);
+    view.counts = El(tags.counts, classes.counts);
+    view.list = El(tags.tree, classes.tree);
+    view.refresh = () => refreshView(view);
+    body.append(
+        El(tags.counts, classes.intro, words('intro')),
+        buildBar(view),
+        view.counts,
+        TopLevelDrop(view),
+        view.list,
+    );
+    refreshView(view);
+    stops.push(LabelRegistry.OnChange(view.refresh), LabelStore.Subscribe(view.refresh));
+    stopWhenGone(view, stops);
+}
+
+/** Opens the Labels pane: floating at first, or shown where it sits. */
+export function ShowLabelsPane()
+{
+    if (PlacedPanel(GetPanels(), hosted.labels.pane))
+    {
+        RevealPane(hosted.labels.pane);
+        return;
+    }
+    FloatPane(hosted.labels.pane);
 }

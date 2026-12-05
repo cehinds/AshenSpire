@@ -9,7 +9,7 @@ import {
     FlipToggle,
     IsToggleOn,
 } from './debugState.js';
-import { OpenLabelsModal } from './labels/labelsModal.js';
+import { ShowLabelsPane } from './labels/labelsPane.js';
 
 const { menu } = debug;
 const { glyphs } = topbar;
@@ -17,7 +17,7 @@ const TEXT_ROOT = 'workspaceDebug.toggles';
 const ACTION_ROOT = 'workspaceDebug.actions';
 const SEPARATOR = '-';
 const ACTION_RUNS = {
-    labelsModal: OpenLabelsModal,
+    labelsModal: ShowLabelsPane,
 };
 
 /** True when this environment shows the Debug menu. */

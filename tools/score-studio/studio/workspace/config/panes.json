@@ -74,6 +74,7 @@
     { "id": "S", "feature": null, "hidden": true, "home": { "zone": "bottom" } },
     { "id": "U", "feature": null, "home": { "zone": "left" } },
     { "id": "Y", "feature": "history" },
+    { "id": "LB", "feature": null, "home": { "zone": "right" } },
     { "id": "NC", "feature": "git", "home": { "zone": "left" } },
     { "id": "NB", "feature": "git", "home": { "zone": "left" } },
     { "id": "NH", "feature": "git", "home": { "zone": "left" } },

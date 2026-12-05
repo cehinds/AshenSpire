@@ -29,13 +29,11 @@
     "aliasKind": "mockup"
   },
   "storage": {
-    "$note": "What this browser keeps (suffix of workspace.storageKey) and the route that saves the shared parent mapping.",
+    "$note": "What this browser keeps (suffix of workspace.storageKey) and the shared file the content API saves the parent mapping in. This browser's copy of the mapping is used only with no writable server.",
     "suffix": ".labels",
-    "parentsEndpoint": "/__studio/label-parents",
     "saveDebounceMs": 400,
     "parentsFile": "tools/score-studio/studio/workspace/config/labelParents.json",
-    "maxKeys": 5000,
-    "maxTextChars": 300
+    "jsonIndent": 2
   },
   "scan": {
     "$note": "Nodes inside ignore are never labelled (the label tools' own windows). nameMaxChars shortens a name taken from text.",

@@ -166,7 +166,8 @@
       "count": "lbl-count",
       "badge": "lbl-badge",
       "only": "ctl ghost lbl-only",
-      "empty": "lbl-empty"
+      "empty": "lbl-empty",
+      "intro": "lbl-intro"
     },
     "tags": {
       "bar": "div",

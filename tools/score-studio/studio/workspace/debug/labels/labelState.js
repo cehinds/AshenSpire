@@ -49,11 +49,14 @@ export function CreateLabelState({ fileMapping, storage })
     let mapping = startMapping(fileMapping, stored);
     let choice = { ...(stored?.choice ?? {}) };
     let version = 0;
+    let keepMapping = Boolean(stored?.mapping);
 
     function save()
     {
         storage.write({
-            mapping,
+            mapping: keepMapping
+                ? mapping
+                : null,
             choice,
         });
     }
@@ -67,6 +70,7 @@ export function CreateLabelState({ fileMapping, storage })
 
     function change(edit)
     {
+        keepMapping = true;
         undoStack.push(copyMapping(mapping));
         redoStack.length = 0;
         edit(mapping);
@@ -79,6 +83,7 @@ export function CreateLabelState({ fileMapping, storage })
         {
             return;
         }
+        keepMapping = true;
         to.push(copyMapping(mapping));
         mapping = from.pop();
         tell(keys.mappingChange);
@@ -139,6 +144,21 @@ export function CreateLabelState({ fileMapping, storage })
                     .filter((child) => draft.parents[child] === key)
                     .forEach((child) => delete draft.parents[child]);
             });
+        },
+        /** Takes the shared file's mapping as the only one: this browser's copy is dropped. */
+        AdoptMapping(shared)
+        {
+            mapping = startMapping(shared, null);
+            keepMapping = false;
+            undoStack.length = 0;
+            redoStack.length = 0;
+            tell(keys.mappingChange);
+        },
+        /** After the shared file took the changes: drops this browser's copy of the mapping. */
+        ClearStoredMapping()
+        {
+            keepMapping = false;
+            save();
         },
         Undo: () => swap(undoStack, redoStack),
         Redo: () => swap(redoStack, undoStack),

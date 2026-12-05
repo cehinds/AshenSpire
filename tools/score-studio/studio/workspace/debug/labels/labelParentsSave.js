@@ -1,7 +1,9 @@
-// Sends the parent mapping to the Studio server (a short moment after the last change) so it is
-// saved in the config file everyone shares. Without a writable local server nothing is sent; the
-// mapping still stays in this browser.
+// The shared parent mapping lives in config/labelParents.json. With a writable local server that
+// file is the only source (read on start, saved through the content API a moment after each
+// change, this browser's copy dropped once it is saved). Without one, this browser's copy is used.
 import rules from '../../config/labelRules.json' with { type: 'json' };
+import contentApiConfig from '../../../../contentEditor/contentApi.json' with { type: 'json' };
+import { ContentApi } from '../../../../contentEditor/contentApi.js';
 import { StudioText } from '../../../../studioText.js';
 import { isLocalServer } from '../../../studioEnv.js';
 import { WorkspaceToast } from '../../kit/toast.js';
@@ -9,28 +11,34 @@ import { LabelStore } from './labelRuntime.js';
 
 const { keys, storage } = rules;
 const TEXT_ROOT = 'workspaceDebug.labels.save';
-const JSON_TYPE = 'application/json';
-const POST = 'POST';
+const api = new ContentApi(contentApiConfig);
 let timer = null;
+let baseText = '';
 
 function toast(key, tokens)
 {
     WorkspaceToast(StudioText(`${TEXT_ROOT}.${key}`, tokens), null);
 }
 
-async function sendMapping()
+function fileText(mapping)
+{
+    const shared = JSON.parse(baseText);
+    return `${JSON.stringify({
+        $note: shared.$note,
+        parents: mapping.parents,
+        groups: mapping.groups,
+    }, null, storage.jsonIndent)}\n`;
+}
+
+async function saveMapping()
 {
     try
     {
-        const response = await fetch(storage.parentsEndpoint, {
-            method: POST,
-            headers: { 'Content-Type': JSON_TYPE },
-            body: JSON.stringify(LabelStore.Mapping()),
-        });
-        const answer = await response.json();
-        toast(answer.ok
-            ? 'saved'
-            : 'failed', { error: answer.error ?? '' });
+        const text = fileText(LabelStore.Mapping());
+        await api.SaveFile(storage.parentsFile, text, baseText);
+        baseText = text;
+        LabelStore.ClearStoredMapping();
+        toast('saved');
     }
     catch (error)
     {
@@ -38,20 +46,31 @@ async function sendMapping()
     }
 }
 
-/** Saves the mapping to the server after each change to it (local servers only). */
-export function InstallLabelParentsSave()
+function onChange(what)
+{
+    if (what !== keys.mappingChange)
+    {
+        return;
+    }
+    clearTimeout(timer);
+    timer = setTimeout(saveMapping, storage.saveDebounceMs);
+}
+
+/** Reads the shared file when the server can write it, then keeps it saved. */
+export async function InstallLabelParentsSave()
 {
     if (!isLocalServer)
     {
         return;
     }
-    LabelStore.Subscribe((what) =>
+    try
     {
-        if (what !== keys.mappingChange)
-        {
-            return;
-        }
-        clearTimeout(timer);
-        timer = setTimeout(sendMapping, storage.saveDebounceMs);
-    });
+        baseText = await api.ReadFile(storage.parentsFile);
+    }
+    catch
+    {
+        return;
+    }
+    LabelStore.AdoptMapping(JSON.parse(baseText));
+    LabelStore.Subscribe(onChange);
 }

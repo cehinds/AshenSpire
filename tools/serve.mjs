@@ -61,7 +61,6 @@ import {
   saveStudioScoring,
   saveStudioSubclassCatalog,
 } from './score-studio-save.mjs';
-import { LabelParentsEndpoint, SaveLabelParents } from './label-parents-save.mjs';
 import {
   DeleteStudioProject,
   ListStudioProjects,
@@ -164,7 +163,6 @@ const studioApiPaths = Object.freeze([
   '/__studio/subclass-catalog',
   StudioSaveEndpoint,
   ProjectEndpoint,
-  LabelParentsEndpoint,
   ...StudioPublishEndpoints,
 ]);
 
@@ -701,10 +699,6 @@ export function serve({
           else if (urlPath === ProjectEndpoint)
           {
             reply(httpOk, { ok: true, ...SaveStudioProject(rootResolved, body) });
-          }
-          else if (urlPath === LabelParentsEndpoint)
-          {
-            reply(httpOk, { ok: true, ...SaveLabelParents(rootResolved, body) });
           }
           else if (urlPath === '/__studio/subclass-catalog') {
             reply(200, { ok: true, ...saveStudioSubclassCatalog(rootResolved, body) });

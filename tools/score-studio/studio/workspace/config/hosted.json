@@ -286,6 +286,10 @@
     "pane": "Y",
     "feature": "history"
   },
+  "labels": {
+    "$note": "The Labels pane (LB): a normal floating or docked pane opened from Debug.",
+    "pane": "LB"
+  },
   "start": {
     "$note": "Names of the calls a pane's start action can be.",
     "renderSandbox": "renderSandbox",
