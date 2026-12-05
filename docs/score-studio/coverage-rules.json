@@ -1103,7 +1103,7 @@
       "gap": "Attributes, SP and MP floors, equipment, relics, reserve deck, per-card AI hints and behaviour (first card, phases, weaknesses, range moves, art, size, tint) only in entry JSON.",
       "surface": "Enemy sheet form: fieldSets for stats, equipment and relics pickers, reserve deck list, AI hints per deck card, behaviour block, art preview.",
       "size": "M",
-      "task": "E1"
+      "task": "CM5"
     },
     {
       "id": "enemyMoves",
@@ -1114,7 +1114,7 @@
       "gap": "The moves the AI actually plays (intent, damage, block, weight, maxConsecutive, SP, delay) and HP ranges have no form.",
       "surface": "Section Enemy moves over the three act files (file pattern, X1): one entry per enemy, one line per move.",
       "size": "M",
-      "task": "E2"
+      "task": "CM6"
     },
     {
       "id": "enemyCards",
@@ -1149,7 +1149,7 @@
       "gap": "Move choice rules (retreat offer, weight override, maxConsecutive fallback), MOVE_SP and queue limits are JS.",
       "surface": "Move them to engine/modules/enemies settings (ai block); wire or drop the unread lowHp settings; Enemy AI entry in the Modules pane.",
       "size": "M",
-      "task": "E4"
+      "task": "CM10"
     },
     {
       "id": "enemyIntent",
@@ -1398,7 +1398,7 @@
       "gap": "Class fields other than subclass lists have no form.",
       "surface": "Section Classes.",
       "size": "S",
-      "task": "K1"
+      "task": "CM3"
     },
     {
       "id": "classLevelBonus",
@@ -1430,7 +1430,7 @@
       "gap": "Player class rows, base stats and level growth, character creation, attributes, derived stats, companions and skill feats have no form (enemy rows of characters.json come from the sheets).",
       "surface": "Sections Player characters, Player stats, Character creation, Attributes, Companions, Skill feats.",
       "size": "M",
-      "task": "K1"
+      "task": "CM3"
     },
     {
       "id": "outfits",
@@ -1601,7 +1601,7 @@
       "gap": "They describe components and screens but drive nothing; title.json has drifted from the real menu.",
       "surface": "Owner decision: make the runtime read them (then a Views pane) or retire them.",
       "size": "L",
-      "task": "U7"
+      "task": "UI1"
     },
     {
       "id": "descriptiveMaps",
