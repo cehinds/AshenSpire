@@ -37,6 +37,7 @@ const {
     ids,
 } = render;
 const FIXED_HEIGHT = new Set(PaneConfig.fixedHeight);
+const SCROLL_AS_ONE = new Set(PaneConfig.scrollAsOneStacks);
 const HEADLESS = new Set(render.headless);
 const EMPTY_COUNT = '0';
 const EMPTY_DROP_KEY = 'workspacePanels.empty.dropPanels';
@@ -149,6 +150,10 @@ function stackBody(panels, body, id)
     {
         body.classList.add(classes.props);
         body.id = ids.props;
+    }
+    if (SCROLL_AS_ONE.has(id))
+    {
+        body.classList.add(classes.scrollsAsOne);
     }
     AppendNodes(body, children);
     if (!children.length)
