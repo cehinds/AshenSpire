@@ -37,6 +37,7 @@ Nothing should need a hand edit of JSON or code.
 | `feature/StudioWalkthroughBlockers` | Studio walkthrough fixes: New branch, Manage branches search, Feature branch deploy, card triggers, Playtest fit and Start in a fight, Playtesting layout, Terminal/Output splitter, deck rules UI | All five fixes merged on the branch; core suite and ws:test green; one fix left (new cards start in Auto text so triggers write card text), then sandbox QA, PR into dev |
 | `worker/StudioWalkthroughBlockers/*` | The workers' own branches for the above | Merged into the feature branch; delete after the PR merges |
 | `chore/StudioCharacterModel` | Character model design and updated coverage plan | Being written (docs only) |
+| `feature/StudioDebugLabels` (worker `worker/StudioDebugLabels/registry`) | Debug labels for owner feedback: live registry of UI objects, deterministic codes from config keys (old mockup codes kept as aliases), parents as an editable mapping, Debug > Labels… modal with checkable layers that update live, drag to reparent, a label picker | In progress |
 | `feature/EmberDuelistsDemo` | Throwaway branch the walkthrough deployed to from Studio | Demo only; never merge |
 
 Merged: #3275 (coverage map), #3271-#3274 (earlier Studio fixes and promotions).
