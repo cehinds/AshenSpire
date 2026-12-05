@@ -70,6 +70,19 @@
       "textKey": "gallery.tileActions.addToLoadout",
       "iconPath": "M12 5v14M5 12h14"
     },
+    "useArtFor": {
+      "textKey": "gallery.boxArt.menu.useArtFor",
+      "shortcut": "▸",
+      "iconPath": "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"
+    },
+    "adjustArt": {
+      "textKey": "gallery.boxArt.menu.adjustArt",
+      "iconPath": "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"
+    },
+    "clearArt": {
+      "textKey": "gallery.boxArt.menu.clearArt",
+      "iconPath": "M18 6L6 18M6 6l12 12"
+    },
     "toggleLocalDeploy": {
       "textKey": "gallery.tileActions.toggleLocalDeploy",
       "iconPath": "M12 15V3M7 8l5-5 5 5M5 21h14"
@@ -93,19 +106,19 @@
   "kinds": {
     "card": {
       "$note": "A card tile: add it to a deck.",
-      "entries": ["edit", "duplicate", "addToDeck", "separator", "copyJson", "exportJson", "separator", "delete"]
+      "entries": ["edit", "duplicate", "addToDeck", "useArtFor", "separator", "copyJson", "exportJson", "separator", "delete"]
     },
     "item": {
       "$note": "An equipment tile: add it to a loadout.",
       "entries": ["edit", "duplicate", "addToLoadout", "separator", "copyJson", "exportJson", "separator", "delete"]
     },
     "deck": {
-      "$note": "A deck tile: it can deploy locally.",
-      "entries": ["edit", "duplicate", "toggleLocalDeploy", "separator", "copyJson", "exportJson", "separator", "delete"]
+      "$note": "A deck tile: it can deploy locally and carry box art.",
+      "entries": ["edit", "duplicate", "toggleLocalDeploy", "adjustArt", "clearArt", "separator", "copyJson", "exportJson", "separator", "delete"]
     },
     "loadout": {
-      "$note": "A loadout tile: it can deploy locally.",
-      "entries": ["edit", "duplicate", "toggleLocalDeploy", "separator", "copyJson", "exportJson", "separator", "delete"]
+      "$note": "A loadout tile: it can deploy locally and carry box art.",
+      "entries": ["edit", "duplicate", "toggleLocalDeploy", "adjustArt", "clearArt", "separator", "copyJson", "exportJson", "separator", "delete"]
     }
   }
 }

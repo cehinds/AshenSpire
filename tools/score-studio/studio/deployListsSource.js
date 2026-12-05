@@ -181,6 +181,7 @@ export function CloneDeployList(kind, id, name)
             name,
             assignedClassId: source.assignedClassId,
             itemKeys: source.itemKeys,
+            boxArt: source.boxArt ?? null,
         });
         return loadoutList(created);
     }

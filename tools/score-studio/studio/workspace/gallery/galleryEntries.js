@@ -5,6 +5,7 @@
 import gallery from '../config/gallery.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { PluralStudioText } from '../../kit/plural.js';
+import { ResolveBoxArt } from '../../boxArt/boxArtModel.js';
 
 const { kinds, classlessId, orderKeys } = gallery;
 const NO_ITEMS = [];
@@ -130,6 +131,7 @@ function deckEntry(source, deck)
         meta,
         cp: 0,
         items: namesOf(cardIds, source.cards, card => card.id),
+        boxArt: ResolveBoxArt(deck.boxArt, source.cards),
         def: deck,
     };
 }
@@ -148,6 +150,7 @@ function loadoutEntry(source, loadout)
         meta,
         cp: 0,
         items: namesOf(itemKeys, source.items, item => item.key),
+        boxArt: ResolveBoxArt(loadout.boxArt, source.cards),
         def: loadout,
     };
 }

@@ -3,6 +3,7 @@
 // Keeps custom decks, custom classes, and rebalanced/generated card & item lists cleanly structured,
 // serializable to/from JSON, and safe to persist in Score Studio's draft or save to the repo.
 import { StudioText } from './studioText.js';
+import { WithBoxArt } from './studio/boxArt/boxArtModel.js';
 
 export const STUDIO_BUNDLE_SCHEMA = 'ashenspire.studio.bundle.v1';
 export const DEFAULT_CUSTOM_DECKS_PATH = 'content/source/studioDecks.json';
@@ -84,6 +85,7 @@ export function createCustomDeck(
         isActiveDeckList = false,
         cardIds = [],
         notes = '',
+        boxArt = null,
     } = {},
     existingIds = new Set(),
 )
@@ -97,14 +99,17 @@ export function createCustomDeck(
     {
         did = `${slugify(id || `${CUSTOM_DECK_ID_PREFIX}${label}`, DECK_SLUG_FALLBACK)}_${n++}`;
     }
-    return {
-        id: did,
-        name: label,
-        assignedClassId: assignedClassId || null,
-        isActiveDeckList: !!isActiveDeckList,
-        cardIds: [...new Set((cardIds || []).map(String).filter(Boolean))],
-        notes: String(notes || ''),
-    };
+    return WithBoxArt(
+        {
+            id: did,
+            name: label,
+            assignedClassId: assignedClassId || null,
+            isActiveDeckList: !!isActiveDeckList,
+            cardIds: [...new Set((cardIds || []).map(String).filter(Boolean))],
+            notes: String(notes || ''),
+        },
+        boxArt,
+    );
 }
 
 // Serialize cards, items, custom classes, and/or custom decks into a versioned JSON-ready bundle.
