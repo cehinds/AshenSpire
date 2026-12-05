@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-05
 
-- **Score Studio's gallery switches between Cards, Boxes and List** ([#3263](https://github.com/cehinds/AshenSpire/pull/3263), `0.7.5.480`). Boxes show the art with cost, name and details below; List shows one row of details per entry.
+- **Score Studio's gallery switches between Cards, Boxes and List** ([#3263](https://github.com/cehinds/AshenSpire/pull/3263), `0.7.5.482`). Boxes show the art with cost, name and details below; List shows one row of details per entry.
 - **Score Studio's Inspector scrolls as one pane** ([#3259](https://github.com/cehinds/AshenSpire/pull/3259), `0.7.5.480`). One scroll bar with its heads pinned; docked panes have no pin, and a floating pane's pin docks it back where it last was.
 - **Score Studio's Output rows no longer overlap** ([#3261](https://github.com/cehinds/AshenSpire/pull/3261), `0.7.5.478`). Long messages stay on one line with the full text on hover, and a new Wrap button wraps them instead.
 - **Score Studio's tests pass again on dev** ([#3266](https://github.com/cehinds/AshenSpire/pull/3266), `0.7.5.476`). An explorer test no longer names a real card, which the test rules forbid.
