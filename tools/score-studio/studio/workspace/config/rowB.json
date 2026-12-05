@@ -175,7 +175,7 @@
     ]
   },
   "views": {
-    "$note": "Display modes are remembered per view: sections or the one combined set.",
+    "$note": "The display (Cards, Boxes or List) is remembered per view: sections or the one combined set. defaultDisplay may be an old id; galleryViews.json maps it.",
     "sections": "sections",
     "combined": "all",
     "defaultDisplay": "grid",
@@ -192,28 +192,16 @@
     "groupPrefix": "group:",
     "display": [
       {
-        "id": "large",
-        "icon": "◼"
-      },
-      {
-        "id": "grid",
+        "id": "cards",
         "icon": "▦"
       },
       {
-        "id": "small",
-        "icon": "⊞"
-      },
-      {
-        "id": "table",
-        "icon": "⊟"
+        "id": "boxes",
+        "icon": "▣"
       },
       {
         "id": "list",
         "icon": "☰"
-      },
-      {
-        "id": "compact",
-        "icon": "≡"
       }
     ]
   },

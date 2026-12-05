@@ -2,6 +2,7 @@
 // filled with a New tile and the rows of its kind, in the display the section is set to. Row B
 // plugs its search, filter and display in through ConfigureGallery.
 import gallery from '../config/gallery.json' with { type: 'json' };
+import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { state } from '../../studioState.js';
 import { SelectionOf } from '../../gallerySelection.js';
@@ -11,9 +12,11 @@ import { BeginFaces, KeepFaces } from './galleryFaces.js';
 import { GalleryEntries } from './galleryStudioSource.js';
 import { NewTile } from './galleryNew.js';
 import { RenderTile } from './galleryTile.js';
+import { ModeClassOf, ViewOf } from './galleryViews.js';
 
 const { classes, tags, selectors, modes, kinds, limits, tableColumns, layout } = gallery;
 const CARD_SIZED_KINDS = gallery.cardSizedKinds.kinds;
+const { cards: CARDS_VIEW, list: LIST_VIEW } = galleryViews.views;
 const settings = {
     queryOf: () => '',
     filterRows: rows => rows,
@@ -86,9 +89,9 @@ function setMode(tiles, mode, kindList)
 {
     const stale = [...tiles.classList].filter(name => name.startsWith(classes.modePrefix));
     tiles.classList.remove(...stale);
-    tiles.classList.add(`${classes.modePrefix}${mode}`);
+    tiles.classList.add(`${classes.modePrefix}${ModeClassOf(mode)}`);
     const isCardSized = kindList.some(kind => CARD_SIZED_KINDS.includes(kind));
-    tiles.classList.toggle(classes.cardTiles, isCardSized);
+    tiles.classList.toggle(classes.cardTiles, isCardSized && ViewOf(mode) === CARDS_VIEW);
 }
 
 function rowsOf(kindList)
@@ -107,7 +110,7 @@ export function FillTiles(tiles, kindList, head)
     const view = tileView();
     setMode(tiles, mode, kindList);
     tiles.replaceChildren();
-    if (mode === modes.table)
+    if (ViewOf(mode) === LIST_VIEW)
     {
         tiles.append(tableHead());
     }

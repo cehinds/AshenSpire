@@ -900,6 +900,9 @@
     "tools/score-studio/studio/workspace/gallery/galleryTileMenu.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/gallery/galleryViews.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/gallery/rowB.js": {
       "max": 2
     },

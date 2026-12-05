@@ -1,0 +1,61 @@
+{
+  "$note": "The gallery's three views (Cards, Boxes, List) and how each draws: the mode ids Row B stores, the css class each adds to a tile holder, and the old ids a stored choice may still hold. Words are in studioText/workspaceGallery.json.",
+  "views": {
+    "$note": "The view each mode belongs to, as the ids the view menu lists.",
+    "cards": "cards",
+    "boxes": "boxes",
+    "list": "list"
+  },
+  "modes": {
+    "$note": "Each mode id Row B stores: its view and the class (after the as- prefix) that styles it.",
+    "cards:large": {
+      "view": "cards",
+      "modeClass": "large"
+    },
+    "cards:medium": {
+      "view": "cards",
+      "modeClass": "grid"
+    },
+    "cards:small": {
+      "view": "cards",
+      "modeClass": "small"
+    },
+    "boxes": {
+      "view": "boxes",
+      "modeClass": "boxes"
+    },
+    "list": {
+      "view": "list",
+      "modeClass": "table"
+    }
+  },
+  "cardSizes": {
+    "$note": "The card sizes the Cards view offers, the one it starts at, and the prefix that turns a size into a mode id. choices are the size rows of the view menu; headKey is where their heading's words are.",
+    "default": "medium",
+    "modePrefix": "cards:",
+    "headKey": "workspaceRowB.display.sizeHead",
+    "choices": [
+      {
+        "id": "cards:large",
+        "icon": "◼"
+      },
+      {
+        "id": "cards:medium",
+        "icon": "▦"
+      },
+      {
+        "id": "cards:small",
+        "icon": "⊞"
+      }
+    ]
+  },
+  "legacyModes": {
+    "$note": "A display id stored before the three views maps to the mode that replaces it: large, grid and small are the card sizes; table, list and compact are the List.",
+    "large": "cards:large",
+    "grid": "cards:medium",
+    "small": "cards:small",
+    "table": "list",
+    "list": "list",
+    "compact": "list"
+  }
+}
