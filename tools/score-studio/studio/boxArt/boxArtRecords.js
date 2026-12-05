@@ -3,6 +3,7 @@
 import boxArtConfig from './boxArt.json' with { type: 'json' };
 import {
     BoxArtFromCard,
+    BoxArtOf,
     WithBoxArt,
 } from './boxArtModel.js';
 
@@ -65,4 +66,19 @@ export function UseArtForEntries(cardId, targets, apply, heads)
         }
     }
     return entries;
+}
+
+/**
+ * The cards an exported deck or loadout bundles: the member cards, then the card its art comes
+ * from when that card is not already one. The art card is a dependency, never a member.
+ */
+export function BundleCards(record, cards, memberIds = [])
+{
+    const wanted = new Set(memberIds);
+    const art = BoxArtOf(record);
+    if (art?.source === boxArtConfig.sources.card)
+    {
+        wanted.add(art.cardId);
+    }
+    return (cards || []).filter((card) => wanted.has(card.id));
 }

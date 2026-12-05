@@ -219,6 +219,7 @@ export function copyDeckList(state, deckId, name)
             || StudioText('gallery.deckList.copyName', { name: source.name }),
         cardIds: source.cardIds || [],
         assignedClassId: source.assignedClassId || null,
+        boxArt: source.boxArt,
     }, new Set((state.customDecks || []).map(row => row.id)));
     return { deck, customDecks: [...(state.customDecks || []), deck] };
 }

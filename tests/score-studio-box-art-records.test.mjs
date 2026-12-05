@@ -10,6 +10,12 @@ import {
     UpsertLoadout,
 } from '../tools/score-studio/loadoutStore.js';
 import { createCustomDeck } from '../tools/score-studio/customDecks.js';
+import { copyDeckList } from '../tools/score-studio/deckListPanel.js';
+import {
+    DeckExportBundle,
+    DuplicateDeck,
+    ImportDeckBundle,
+} from '../tools/score-studio/deckActions.js';
 import {
     BoxArtFromCard,
     BoxArtOf,
@@ -17,6 +23,7 @@ import {
 } from '../tools/score-studio/studio/boxArt/boxArtModel.js';
 import {
     ArtTargets,
+    BundleCards,
     DecksWithBoxArt,
     LoadoutWithBoxArt,
     UseArtForEntries,
@@ -179,4 +186,88 @@ test('Use art for sets the card art on the record that was picked', () =>
 test('with no decks or loadouts the Use art for list is empty', () =>
 {
     assert.deepEqual(UseArtForEntries(cases.cards[0].id, [], () => {}, HEADS), []);
+});
+
+function copyState()
+{
+    const art = BoxArtFromCard(cases.cards[1].id);
+    return {
+        art,
+        state: {
+            cards: cases.cards,
+            items: [],
+            customDecks: [
+                {
+                    id: 'fixture.sourceDeck',
+                    name: 'Source deck',
+                    cardIds: [cases.cards[0].id],
+                    boxArt: art,
+                },
+            ],
+        },
+    };
+}
+
+test('Save deck as and New deck copy keep the box art', () =>
+{
+    const { art, state } = copyState();
+    const copy = copyDeckList(state, 'fixture.sourceDeck', 'Copy of source');
+    assert.deepEqual(copy.deck.boxArt, art);
+    assert.deepEqual(copy.deck.cardIds, [cases.cards[0].id]);
+});
+
+test('Duplicate on the tile menu keeps the box art of a deck and a loadout', () =>
+{
+    const { art, state } = copyState();
+    const duplicate = DuplicateDeck(state, 'fixture.sourceDeck', 'Duplicate');
+    assert.deepEqual(duplicate.deck.boxArt, art);
+    ReplaceLoadouts([], { silent: true });
+    const loadout = CreateLoadout({
+        name: LOADOUT_NAME,
+        boxArt: art,
+    });
+    const copy = CreateLoadout({
+        name: 'Loadout copy',
+        boxArt: GetLoadout(loadout.id).boxArt,
+    });
+    assert.deepEqual(copy.boxArt, art);
+});
+
+test('an export bundles the art card without making it a member', () =>
+{
+    const { art, state } = copyState();
+    const deck = state.customDecks[0];
+    const bundle = DeckExportBundle(state, deck);
+    assert.deepEqual(
+        bundle.cards.map((card) => card.id).sort(),
+        [cases.cards[0].id, cases.cards[1].id].sort(),
+    );
+    assert.deepEqual(bundle.customDecks[0].cardIds, [cases.cards[0].id]);
+    assert.deepEqual(bundle.customDecks[0].boxArt, art);
+});
+
+test('an art card the deck already holds is bundled once', () =>
+{
+    const record = {
+        boxArt: BoxArtFromCard(cases.cards[0].id),
+    };
+    const bundled = BundleCards(record, cases.cards, [cases.cards[0].id]);
+    assert.deepEqual(bundled.map((card) => card.id), [cases.cards[0].id]);
+    assert.deepEqual(BundleCards({}, cases.cards, []), []);
+});
+
+test('importing the bundle brings the art card in and keeps the art', () =>
+{
+    const { art, state } = copyState();
+    const bundle = DeckExportBundle(state, state.customDecks[0]);
+    const target = {
+        cards: [],
+        items: [],
+        customDecks: [],
+    };
+    const imported = ImportDeckBundle(target, bundle);
+    assert.deepEqual(imported.deck.boxArt, art);
+    assert.deepEqual(imported.deck.cardIds, [cases.cards[0].id]);
+    const importedIds = imported.importedCards.map((card) => card.id);
+    assert.ok(importedIds.includes(cases.cards[1].id));
 });

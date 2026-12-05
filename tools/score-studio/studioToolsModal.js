@@ -25,6 +25,7 @@ import { InitFocusedRebalanceUi } from './focusedRebalanceUi.js';
 import { removeCardsAndReferences } from './cardSelection.js';
 import { SelectionOptions } from './workingContext.js';
 import { StudioText } from './studioText.js';
+import { BundleCards } from './studio/boxArt/boxArtRecords.js';
 import {
     AddItemsToLoadout,
     GetLoadout,
@@ -2245,10 +2246,9 @@ export function initStudioToolsModals(ctx)
             {
                 return;
             }
-            const cardSet = new Set(deck.cardIds);
             const bundle = buildStudioBundle({
                 name: deck.name,
-                cards: state.cards.filter((c) => cardSet.has(c.id)),
+                cards: BundleCards(deck, state.cards, deck.cardIds),
                 items: [],
                 customClasses: deck.assignedClassId
                     ? state.customClasses.filter((c) => c.id === deck.assignedClassId)

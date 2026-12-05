@@ -5,6 +5,7 @@ import { Toast } from './toast.js';
 import { SelectStudioCard } from './cardGallery.js';
 import { RunPaneAction } from './paneActionHandlers.js';
 import { buildStudioBundle } from '../customDecks.js';
+import { BundleCards } from './boxArt/boxArtRecords.js';
 import { downloadJsonFile } from '../studioToolsModal.js';
 import {
     jsonFileName,
@@ -26,19 +27,28 @@ export function ListBundle(kind, id)
     const record = recordOf(kind, id);
     if (kind === kinds.deck)
     {
-        const members = new Set(record.cardIds);
         return buildStudioBundle({
             name: record.name,
-            cards: state.cards.filter(card => members.has(card.id)),
+            cards: BundleCards(record, state.cards, record.cardIds),
             customDecks: [record],
         });
     }
     const itemKeys = new Set(record.itemKeys);
     return buildStudioBundle({
         name: record.name,
+        cards: ArtCardsOrNone(record),
         items: state.items.filter(item => itemKeys.has(item.key)),
         loadouts: [record],
     });
+}
+
+/** A loadout bundles no cards unless its art comes from one. */
+function ArtCardsOrNone(record)
+{
+    const cards = BundleCards(record, state.cards);
+    return cards.length
+        ? cards
+        : null;
 }
 
 export function copyJsonAction({ kind, id })
