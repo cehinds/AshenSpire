@@ -6,6 +6,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import actions from '../tools/score-studio/studio/workspace/config/explorerActions.json' with { type: 'json' };
 import {
+    FindBinding,
+    KeyBindings,
+} from '../tools/score-studio/studio/workspace/keys/workspaceKeys.js';
+import {
     ExplorerFiles,
     ExplorerRows,
 } from '../tools/score-studio/studio/workspace/explorer/explorerModel.js';
@@ -156,18 +160,13 @@ test('delete is the one dangerous entry, with its key', () =>
     assert.equal(menu.filter((entry) => entry.danger).length, 1);
 });
 
-test('every menu entry has words, and every key action is a menu entry or the menu key', () =>
+test('every menu entry has words', () =>
 {
     const ids = Object.keys(actions.entries).filter((id) => !id.startsWith('$'));
     for (const id of ids)
     {
         const key = actions.entries[id].textKey.split('.');
         assert.ok(words[key[0]]?.[key[1]], `no words for ${id}`);
-    }
-    const menuIds = new Set(Object.values(actions.menus).flat());
-    for (const [key, action] of Object.entries(actions.keys).filter(([key]) => key[0] !== '$'))
-    {
-        assert.ok(menuIds.has(action) || action === actions.keys.ContextMenu, key);
     }
 });
 
@@ -314,4 +313,33 @@ test('the add payload names the kind, the ids and the target the tile handler ta
         targetKind: 'deck',
         targetId: 'starter',
     });
+});
+
+const keyEvent = (key) => ({
+    key,
+    ctrlKey: false,
+    shiftKey: false,
+    altKey: false,
+});
+const actionAt = (key, isTyping, inExplorer) => FindBinding(
+    KeyBindings(),
+    keyEvent(key),
+    isTyping,
+    false,
+    inExplorer,
+)?.binding.action;
+
+test('Delete, F2 and Enter act on an explorer row, and Delete keeps its other meaning', () =>
+{
+    assert.equal(actionAt('Delete', false, true), 'explorerDelete');
+    assert.equal(actionAt('F2', false, true), 'explorerRename');
+    assert.equal(actionAt('Enter', false, true), 'explorerOpen');
+    assert.equal(actionAt('Delete', false, false), 'deleteInspected');
+    assert.equal(actionAt('F2', false, false), undefined);
+});
+
+test('the explorer keys stay quiet while typing in the search box', () =>
+{
+    assert.equal(actionAt('Delete', true, true), undefined);
+    assert.equal(actionAt('F2', true, true), undefined);
 });

@@ -18,6 +18,11 @@ function isInCode(target)
     return Boolean(target?.closest?.(keyTable.codeViewSelector));
 }
 
+function isInExplorer(target)
+{
+    return Boolean(target?.closest?.(keyTable.explorerViewSelector));
+}
+
 function onKeyDown(bindings, event)
 {
     if (document.querySelector(keyTable.openDialogSelector))
@@ -29,6 +34,7 @@ function onKeyDown(bindings, event)
         event,
         IsTextEntry(event.target),
         isInCode(event.target),
+        isInExplorer(event.target),
     );
     const handled = matches.find(({ binding, argument }) => KeyActions[binding.action](argument)
         !== NOT_DONE);

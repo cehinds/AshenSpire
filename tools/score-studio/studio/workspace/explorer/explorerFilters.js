@@ -5,7 +5,7 @@ import actions from '../config/explorerActions.json' with { type: 'json' };
 import { FileMatches } from './explorerModel.js';
 
 const { filters } = actions;
-const { paths } = explorer;
+const { paths, kinds } = explorer;
 const FIRST = 0;
 const NO_PATHS = new Set();
 
@@ -96,4 +96,14 @@ export function FilterFiles(files, state, activePaths = NO_PATHS)
 export function IsFiltering(state)
 {
     return Boolean(state.query?.trim() || state.active || state.changed || state.contentOnly);
+}
+
+/** The path of the selected record's file: the card first, then the equipment, else null. */
+export function SelectedPath(files, selected)
+{
+    const order = [kinds.card, kinds.item];
+    const chosen = order
+        .map((kind) => files.find((file) => file.kind === kind && file.ref === selected?.[kind]))
+        .find(Boolean);
+    return chosen?.path ?? null;
 }

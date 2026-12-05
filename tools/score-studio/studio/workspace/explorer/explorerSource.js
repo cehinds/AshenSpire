@@ -2,6 +2,9 @@
 // cards, equipment, decks and loadouts it holds, in the shape the explorer model takes.
 import { RegisteredStudioSaveFiles } from '../../../studioSave.js';
 import { isAddedCard } from '../../../cardSelection.js';
+import { state } from '../../studioState.js';
+import { OpenTabs } from '../code/codeState.js';
+import { DeployPaneState } from '../deploy/deployState.js';
 import { StudioEntrySource } from '../gallery/galleryStudioSource.js';
 import { ExplorerFiles } from './explorerModel.js';
 
@@ -16,6 +19,15 @@ function cardRow(card)
         id: card.id,
         name: card.name,
         changed: isChanged(card),
+    };
+}
+
+function itemRow(item)
+{
+    return {
+        key: item.key,
+        name: item.name,
+        changed: Boolean(item._edited),
     };
 }
 
@@ -34,7 +46,7 @@ export function ExplorerSource()
     return {
         saveFiles: RegisteredStudioSaveFiles().map(saveFileRow),
         cards: entries.cards.map(cardRow),
-        items: entries.items,
+        items: entries.items.map(itemRow),
         decks: entries.decks,
         loadouts: entries.loadouts,
     };
@@ -44,4 +56,21 @@ export function ExplorerSource()
 export function CurrentExplorerFiles()
 {
     return ExplorerFiles(ExplorerSource());
+}
+
+/** What the work is on now, for the Active filter and Sync: tabs, selection and open lists. */
+export function ExplorerActiveContext()
+{
+    const openIds = [...DeployPaneState().openIds];
+    return {
+        tabPaths: OpenTabs().map((tab) => tab.path),
+        selected: {
+            card: state.selectedCardId,
+            item: state.selectedItemKey,
+        },
+        openLists: {
+            deck: openIds,
+            loadout: openIds,
+        },
+    };
 }

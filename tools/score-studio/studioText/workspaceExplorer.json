@@ -92,8 +92,6 @@
     "renameTitle": "Rename {name}",
     "renameConfirm": "Rename",
     "renameText": "Studio renames the record as one Undo step.",
-    "copied": "Copied {text}",
-    "dropAdded": "Added {source} to {target}.",
-    "dropRefused": "{source} cannot be added to {target}."
+    "copied": "Copied {text}"
   }
 }

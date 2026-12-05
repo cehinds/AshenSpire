@@ -113,11 +113,15 @@ export function ExplorerRunners(node, hooks)
     {
         runners[id] = NEW_RUNNERS[actions.entries[id].creates];
     }
-    if (file)
+    if (!file)
     {
-        Object.assign(runners, fileRunners(file, hooks));
+        runners.openInCode = runners.toggleFold;
+        return runners;
     }
-    return runners;
+    return {
+        ...runners,
+        ...fileRunners(file, hooks),
+    };
 }
 
 function fileRunners(file, hooks)
