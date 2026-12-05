@@ -83,3 +83,11 @@ export function NewKindsFor(node)
         .map((id) => entries[id].creates)
         .filter(Boolean);
 }
+
+/** The menu of the New button: every New entry, whatever folder it would sit in. */
+export function NewMenu(reasons = {})
+{
+    return Object.keys(entries)
+        .filter((id) => entries[id].creates)
+        .map((id) => entryModel(id, reasons));
+}

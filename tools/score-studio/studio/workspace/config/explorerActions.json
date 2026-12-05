@@ -142,9 +142,10 @@
     "payloadType": "application/x-ashenspire-tiles",
     "addAction": "addToList",
     "effect": "copy",
-    "dropClass": "drop-ok",
+    "dropClass": "drop",
     "draggingClass": "dragging"
   },
+  "menuAnchorId": "explorer-menu",
   "keys": {
     "$note": "The keys the explorer answers while a row has the focus: key name to the action id it runs.",
     "F2": "rename",

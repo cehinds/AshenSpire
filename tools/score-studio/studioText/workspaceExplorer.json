@@ -77,8 +77,7 @@
     "copyPath": "Copy path",
     "copyName": "Copy name",
     "showInGit": "Show in Git changes",
-    "showInGitWhy": "The Git pane shows branches only.",
-    "noRecord": "This record is not in Studio any more."
+    "showInGitWhy": "The Git pane shows branches only."
   },
   "filters": {
     "$note": "The tips of the explorer's filter buttons.",
