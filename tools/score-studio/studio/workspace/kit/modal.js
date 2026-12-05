@@ -15,6 +15,9 @@ const FIRST = 0;
 const NEXT = 1;
 const PREVIOUS = -1;
 const NOT_FOUND = -1;
+const LAST = -1;
+const REMOVE_ONE = 1;
+const openBoxes = [];
 
 function createShell(title, text)
 {
@@ -35,11 +38,14 @@ function buildButtons(spec, finish, content)
         ? ` ${classes.danger}`
         : '';
     const confirm = El(tags.button, classes.primary + dangerClass, spec.confirm);
-    const cancel = El(tags.button, classes.button, spec.cancelLabel);
     confirm.addEventListener(DomEvent.Click, () => finish(content.read()));
-    cancel.addEventListener(DomEvent.Click, () => finish(spec.cancelValue));
     const buttons = El(tags.div, classes.buttons);
-    buttons.append(cancel);
+    if (spec.cancelLabel)
+    {
+        const cancel = El(tags.button, classes.button, spec.cancelLabel);
+        cancel.addEventListener(DomEvent.Click, () => finish(spec.cancelValue));
+        buttons.append(cancel);
+    }
     if (spec.alternateLabel)
     {
         const alternate = El(tags.button, classes.button, spec.alternateLabel);
@@ -85,6 +91,10 @@ function keyHandler(content, finish, confirm, box)
     const behaviour = BehaviourOf(kit.componentNames.modal);
     return event =>
     {
+        if (openBoxes.at(LAST) !== box)
+        {
+            return;
+        }
         if (event.key === KeyName.Escape && behaviour.closeOnEsc)
         {
             finish(null);
@@ -121,8 +131,10 @@ function runDialog(spec)
         const opener = document.activeElement;
         const shell = createShell(spec.title, spec.text);
         const content = spec.fill(shell.box);
+        openBoxes.push(shell.box);
         const finish = value =>
         {
+            openBoxes.splice(openBoxes.indexOf(shell.box), REMOVE_ONE);
             shell.backdrop.remove();
             document.removeEventListener(DomEvent.KeyDown, onKey);
             ReturnFocusTo(opener);
@@ -325,4 +337,13 @@ export function FormModal(options)
 {
     const spec = dialogDefaults(options);
     return runDialog({ ...spec, fill: fillForm(spec.rows) });
+}
+
+/**
+ * A dialog whose content is yours: options title, text, confirm, danger and fill(box), which adds
+ * the content and returns { read, focus, enterConfirms }. An empty cancelLabel hides Cancel.
+ */
+export function CustomModal(options)
+{
+    return runDialog(dialogDefaults(options));
 }
