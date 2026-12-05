@@ -17,7 +17,8 @@ const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const shorten = html => html.replace(/At the end of your turn, if this is in your hand, lose (\d+ HP)/g, 'In hand: lose $1')
   // Triggers read as "On <event>: <effect>" so a whole trigger fits five words.
   .replace(/^(?:When|Whenever) you lose HP, (?:gain (\d+ )|(?=\w))/, (match, gain) => `On HP loss: ${gain ? '+' + gain : ''}`)
-  .replace(/^(?:When|Whenever) you play an? (\w+), (?:gain (\d+ )|(?=\w))/, (match, type, gain) => `On ${type}: ${gain ? '+' + gain : ''}`)
+  .replace(/^(?:When|Whenever) you play an? (\w+)(?:,|:) (?:gain (\d+ )|(?=\w))/, (match, type, gain) => `On ${type}: ${gain ? '+' + gain : ''}`)
+  .replace(/^(?:When|Whenever) you take damage(?:,|:) (?:gain (\d+ )|(?=\w))/, (match, gain) => `On damage: ${gain ? '+' + gain : ''}`)
   .replace(/^(?:When|Whenever) you gain Starstone Charge, (?:gain (\d+ )|(?=\w))/, (match, gain) => `On Charge: ${gain ? '+' + gain : ''}`)
   .replace(/^(?:When|Whenever) you heal, (?:gain (\d+ )|(?=\w))/, (match, gain) => `On heal: ${gain ? '+' + gain : ''}`)
   .replace(/^(?:When|Whenever) an enemy dies, /, 'On kill: ')
