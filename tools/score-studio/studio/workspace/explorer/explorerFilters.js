@@ -98,10 +98,14 @@ export function IsFiltering(state)
     return Boolean(state.query?.trim() || state.active || state.changed || state.contentOnly);
 }
 
-/** The path of the selected record's file: the card first, then the equipment, else null. */
-export function SelectedPath(files, selected)
+/**
+ * The path of the selected record's file, else null. The kind selected last comes first, so
+ * choosing equipment after a card follows the equipment.
+ */
+export function SelectedPath(files, selected, latestKind = null)
 {
-    const order = [kinds.card, kinds.item];
+    const order = [kinds.card, kinds.item]
+        .sort((first, second) => Number(second === latestKind) - Number(first === latestKind));
     const chosen = order
         .map((kind) => files.find((file) => file.kind === kind && file.ref === selected?.[kind]))
         .find(Boolean);

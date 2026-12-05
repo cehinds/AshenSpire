@@ -42,7 +42,8 @@ export function RunExplorerKey(actionId)
     }
     if (actionId === MENU_ACTION)
     {
-        OpenExplorerMenu(node, rowPoint(FocusedExplorerRow()), ExplorerHooks);
+        const row = FocusedExplorerRow();
+        OpenExplorerMenu(node, rowPoint(row), ExplorerHooks, row);
         return DONE;
     }
     const run = ExplorerRunners(node, ExplorerHooks)[actionId];

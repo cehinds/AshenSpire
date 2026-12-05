@@ -181,5 +181,11 @@
   "scroll": {
     "$note": "How Follow the selection scrolls the selected row into view.",
     "block": "nearest"
-  }
+  },
+  "galleryKinds": {
+    "$note": "The gallery's kind names and the record kind each selects, for Follow the selection.",
+    "cards": "card",
+    "items": "item"
+  },
+  "focusKeyPrefix": "explorer:"
 }

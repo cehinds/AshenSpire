@@ -7,6 +7,7 @@ import { DomEvent } from '../../kit/dom.js';
 import { OpenTab, ActivePath } from '../code/codeState.js';
 import { SelectEntry } from '../gallery/galleryActions.js';
 import { El, Pixels } from '../kit/el.js';
+import { MarkFocusKey } from '../kit/menu.js';
 import { RevealPane } from '../hosted/revealPane.js';
 import { CurrentExplorerFiles, ExplorerActiveContext } from './explorerSource.js';
 import { WireRowDrag } from './explorerDnd.js';
@@ -50,6 +51,7 @@ const ui = {
     filters: LoadFilters(),
     folded: new Set(explorer.paths.foldedByDefault),
     syncedPath: null,
+    scrollPending: false,
     focusKey: null,
 };
 const rowNodes = new WeakMap();
@@ -123,6 +125,7 @@ function fileTip(file)
 function wireRow(row, node, focusKey)
 {
     rowNodes.set(row, node);
+    MarkFocusKey(row, `${actions.focusKeyPrefix}${focusKey}`);
     row.tabIndex = TAB_INDEX;
     row.addEventListener(DomEvent.Focus, () =>
     {
@@ -133,7 +136,7 @@ function wireRow(row, node, focusKey)
         event.preventDefault();
         event.stopPropagation();
         row.focus();
-        OpenExplorerMenu(node, event, hooks);
+        OpenExplorerMenu(node, event, hooks, row);
     });
 }
 
@@ -191,12 +194,14 @@ function revealSelected(files)
         ui.syncedPath = null;
         return;
     }
-    const path = SelectedPath(files, ExplorerActiveContext().selected) ?? ActivePath();
+    const context = ExplorerActiveContext();
+    const path = SelectedPath(files, context.selected, context.latestKind) ?? ActivePath();
     if (!path || path === ui.syncedPath)
     {
         return;
     }
     ui.syncedPath = path;
+    ui.scrollPending = true;
     FolderKeysOf(path).forEach((key) => ui.folded.delete(key));
 }
 
@@ -249,10 +254,14 @@ function refocus(list, key)
 
 function scrollToSync(list)
 {
-    if (ui.filters.sync)
+    if (!ui.filters.sync || !ui.scrollPending)
     {
-        list.querySelector(`.${classes.active}`)?.scrollIntoView(actions.scroll);
+        return;
     }
+    ui.scrollPending = false;
+    const rows = [...list.querySelectorAll(ROW_SELECTOR)];
+    rows.find((row) => row.dataset[attributes.path] === ui.syncedPath)
+        ?.scrollIntoView(actions.scroll);
 }
 
 /** Draws the file list again, in place; the search box and the focused row keep their focus. */

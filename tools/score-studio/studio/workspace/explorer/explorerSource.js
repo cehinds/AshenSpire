@@ -8,7 +8,16 @@ import { state, StudioUi } from '../../studioState.js';
 import { OpenTabs } from '../code/codeState.js';
 import { DeployPaneState } from '../deploy/deployState.js';
 import { StudioEntrySource } from '../gallery/galleryStudioSource.js';
+import actions from '../config/explorerActions.json' with { type: 'json' };
 import { ExplorerFiles } from './explorerModel.js';
+
+let latestKind = null;
+
+/** Remembers which kind of record the gallery selected last, by the gallery's kind name. */
+export function NoteSelectedKind(galleryKind)
+{
+    latestKind = actions.galleryKinds[galleryKind] ?? latestKind;
+}
 
 function isChanged(card)
 {
@@ -76,6 +85,7 @@ export function ExplorerActiveContext()
 {
     const openIds = [...DeployPaneState().openIds];
     return {
+        latestKind,
         tabPaths: OpenTabs().map((tab) => tab.path),
         selected: {
             card: state.selectedCardId,

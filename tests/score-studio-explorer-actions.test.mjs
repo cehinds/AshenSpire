@@ -35,6 +35,7 @@ import {
     FilterFiles,
     IsEnginePath,
     IsFiltering,
+    SelectedPath,
     ReadFilters,
     WriteFilters,
 } from '../tools/score-studio/studio/workspace/explorer/explorerFilters.js';
@@ -424,6 +425,25 @@ test('a gallery selection and a Deploy row change reach the explorer', () =>
     stopDeploy();
     NotifyGallerySelected('card');
     assert.equal(heard.length, 3);
+});
+
+test('Follow the selection follows the kind selected last, the card first by default', () =>
+{
+    const selected = {
+        card: 'core.strike',
+        item: 'weapon.sword',
+    };
+    assert.equal(SelectedPath(files, selected), strike.path);
+    assert.equal(SelectedPath(files, selected, 'card'), strike.path);
+    assert.equal(SelectedPath(files, selected, 'item'), sword.path);
+    assert.equal(SelectedPath(files, { card: 'core.strike' }, 'item'), strike.path);
+    assert.equal(SelectedPath(files, {}, 'item'), null);
+});
+
+test('every gallery kind that selects maps to a record kind', () =>
+{
+    assert.equal(actions.galleryKinds.cards, 'card');
+    assert.equal(actions.galleryKinds.items, 'item');
 });
 
 test('the explorer keys stay quiet while typing in the search box', () =>

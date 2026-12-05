@@ -3,7 +3,7 @@
 import kit from '../config/kit.json' with { type: 'json' };
 import actions from '../config/explorerActions.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { ShowMenu } from '../kit/menu.js';
+import { AnchorMenu, ShowMenu } from '../kit/menu.js';
 import { ExplorerRunners, UnavailableReason } from './explorerCommands.js';
 import { ExplorerMenu, NewMenu } from './explorerMenuModel.js';
 
@@ -50,8 +50,11 @@ function menuEntry(model, runners)
     };
 }
 
-/** Opens the menu of a row at the pointer: node is { key } for a folder or { file } for a file. */
-export function OpenExplorerMenu(node, point, hooks)
+/**
+ * Opens the menu of a row at the point: node is { key } for a folder or { file } for a file.
+ * The row owns the menu, so Escape or a pick gives the focus back to it.
+ */
+export function OpenExplorerMenu(node, point, hooks, row)
 {
     const runners = ExplorerRunners(node, hooks);
     ShowMenu(
@@ -59,6 +62,10 @@ export function OpenExplorerMenu(node, point, hooks)
         ExplorerMenu(node).map((model) => menuEntry(model, runners)),
         false,
     );
+    if (row)
+    {
+        AnchorMenu(row);
+    }
 }
 
 /** Opens the New menu under a button: every kind Studio can make a record of. */

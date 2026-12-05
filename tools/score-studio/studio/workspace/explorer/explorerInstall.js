@@ -8,6 +8,7 @@ import { OnDeployChange } from '../deploy/deployState.js';
 import { OnGallerySelected } from '../gallery/galleryRedraw.js';
 import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
 import { InstallExplorerTileDrops } from './explorerDnd.js';
+import { NoteSelectedKind } from './explorerSource.js';
 import { DrawExplorerBody, PaintExplorerList } from './explorerView.js';
 
 const { panes } = explorer;
@@ -34,7 +35,11 @@ export function InstallExplorer()
     InstallExplorerTileDrops();
     const repaint = CreateCoalescedRender(PaintExplorerList).Request;
     OnCodeChange(repaint);
-    OnGallerySelected(repaint);
+    OnGallerySelected((kind) =>
+    {
+        NoteSelectedKind(kind);
+        repaint();
+    });
     OnDeployChange(repaint);
     REDRAWING_EVENTS.forEach((name) => OnStudioEvent(name, repaint));
 }
