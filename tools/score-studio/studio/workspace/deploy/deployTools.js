@@ -134,7 +134,7 @@ function buildSplitButton()
     const caret = El(tags.button, classes.primary, text('caret'));
     caret.id = ids.deployCaret;
     caret.setAttribute(attributes.ariaLabel, text('caretLabel'));
-    BindMenu(caret, deployMenuEntries, true);
+    BindMenu(caret, deployMenuEntries);
     split.append(play, caret);
     syncHeadButtons(play, caret);
     return split;

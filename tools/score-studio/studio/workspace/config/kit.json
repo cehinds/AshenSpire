@@ -74,9 +74,11 @@
     "refocusMs": 400
   },
   "menu": {
-    "$note": "Menus: edge and gap sizes in px, classes, the separator entry and how a disabled item looks.",
+    "$note": "Menus: edge and gap sizes in px, classes, the separator entry and how a disabled item looks. A menu opens under its anchor and scrolls when short of room; it sits above only when the room below is under minRoomBelowPx. naturalHeight lifts the height cap while the menu is measured.",
     "edgePx": 4,
     "gapPx": 4,
+    "minRoomBelowPx": 120,
+    "naturalHeight": "none",
     "separatorEntry": "-",
     "removeGlyph": "✕",
     "anchorDataKey": "menu",
