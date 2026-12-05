@@ -69,7 +69,6 @@ function openPickMenu(card, direction, anchor)
     ShowMenu(
         anchor,
         pickEntries(card, direction),
-        true,
     );
 }
 

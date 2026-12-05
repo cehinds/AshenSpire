@@ -130,6 +130,6 @@ export function OpenCustomize(anchor, host)
     }
     CloseMenu();
     anchor.dataset[kit.menu.anchorDataKey] = kit.menu.anchorDataValue;
-    PlaceMenu(CustomizePopover(host), anchor, true);
+    PlaceMenu(CustomizePopover(host), anchor);
     AnchorMenu(anchor);
 }

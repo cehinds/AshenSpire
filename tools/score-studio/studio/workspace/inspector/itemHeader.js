@@ -171,7 +171,6 @@ function moreButton(entry, head)
                 : []),
             ...menuEntries(entry),
         ],
-        true,
     );
     return more;
 }
