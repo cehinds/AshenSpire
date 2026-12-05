@@ -873,6 +873,9 @@
     "tools/score-studio/studio/workspace/debug/labels/labelCopy.js": {
       "max": 2
     },
+    "tools/score-studio/studio/workspace/debug/labels/labelParentsSave.js": {
+      "max": 8
+    },
     "tools/score-studio/studio/workspace/debug/labels/labelPicker.js": {
       "max": 5
     },

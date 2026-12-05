@@ -3,7 +3,22 @@
 // in the browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    rmSync,
+    writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import {
+    dirname,
+    join,
+} from 'node:path';
+import labelSeed from '../tools/score-studio/studio/workspace/config/labels.json' with { type: 'json' };
+import { SaveLabelParents } from '../tools/label-parents-save.mjs';
 import rules from '../tools/score-studio/studio/workspace/config/labelRules.json' with { type: 'json' };
+import { AliasList } from '../tools/score-studio/studio/workspace/debug/labels/labelAliases.js';
 import { AssignCodes } from '../tools/score-studio/studio/workspace/debug/labels/labelCodes.js';
 import {
     CreateRegistry,
@@ -345,4 +360,92 @@ test('only this keeps one layer, its parents and its children on', () =>
     assert.deepEqual([...only].sort(), ['id/one', 'region/a']);
     const onlyRegion = VisibleKeys(tree, OnlyChoice(tree, 'region/a'));
     assert.deepEqual([...onlyRegion].sort(), ['id/one', 'region/a']);
+});
+
+test('every mockup code with a selector is an alias, so old references still resolve', () =>
+{
+    const seeded = labelSeed.regions
+        .flatMap((region) => [region, ...region.parts])
+        .filter((entry) => entry.selector)
+        .map((entry) => entry.code);
+    const aliases = AliasList().map((alias) => alias.code);
+    assert.deepEqual(aliases.sort(), seeded.sort());
+    assert.equal(new Set(aliases).size, aliases.length);
+});
+
+test('an alias keeps its code and sits where the mockup put it', () =>
+{
+    const tree = ResolveLabels(registered([
+        spec('region/properties', TOP, { alias: 'D' }),
+        spec('id/card-name', 'region/elsewhere', {
+            alias: 'D5',
+            aliasParent: 'D',
+        }),
+        spec('region/elsewhere', TOP),
+    ]), NO_MAPPING);
+    assert.equal(tree.byCode.get('D5').parentKey, 'region/properties');
+    assert.equal(PathOf(tree, 'id/card-name'), 'D REGION/PROPERTIES › D5 ID/CARD-NAME');
+});
+
+function saveRoot()
+{
+    const root = mkdtempSync(join(tmpdir(), 'label-parents-'));
+    const file = join(root, rules.storage.parentsFile);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, '{"$note":"kept","parents":{},"groups":[]}');
+    return {
+        root,
+        file,
+    };
+}
+
+test('the server saves the parent mapping into its config file and keeps the note', () =>
+{
+    const { root, file } = saveRoot();
+    try
+    {
+        const kept = SaveLabelParents(root, {
+            parents: {
+                'id/b': 'group:1',
+                'id/a': '',
+            },
+            groups: [{
+                key: 'group:1',
+                name: 'Mine',
+            }],
+        });
+        assert.deepEqual(kept, {
+            parents: 2,
+            groups: 1,
+        });
+        const saved = JSON.parse(readFileSync(file, 'utf8'));
+        assert.equal(saved.$note, 'kept');
+        assert.deepEqual(Object.keys(saved.parents), ['id/a', 'id/b']);
+        assert.equal(saved.groups[0].name, 'Mine');
+    }
+    finally
+    {
+        rmSync(root, { recursive: true });
+    }
+});
+
+test('the server refuses a mapping that is not keys and short text', () =>
+{
+    const { root } = saveRoot();
+    try
+    {
+        assert.throws(() => SaveLabelParents(root, {
+            parents: { a: 1 },
+            groups: [],
+        }));
+        assert.throws(() => SaveLabelParents(root, {
+            parents: {},
+            groups: [{ key: 'g' }],
+        }));
+        assert.throws(() => SaveLabelParents(root, { groups: [] }));
+    }
+    finally
+    {
+        rmSync(root, { recursive: true });
+    }
 });

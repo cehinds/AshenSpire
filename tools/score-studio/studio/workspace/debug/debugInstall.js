@@ -8,6 +8,7 @@ import {
     IsToggleOn,
     OnToggleChange,
 } from './debugState.js';
+import { InstallLabelParentsSave } from './labels/labelParentsSave.js';
 import { SetPicker } from './labels/labelPicker.js';
 import {
     LabelRegistry,
@@ -74,6 +75,7 @@ export function InstallDebug()
         return;
     }
     StartLabelScanner(KitFrame());
+    InstallLabelParentsSave();
     watchLayout(KitFrame());
     OnToggleChange(queueRefresh);
     OnToggleChange(syncPicker);

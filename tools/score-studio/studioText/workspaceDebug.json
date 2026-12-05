@@ -121,6 +121,11 @@
       "copied": "Copied {reference}",
       "copyFailed": "Could not copy. Select it: {reference}",
       "none": "Nothing here has a label."
+    },
+    "save": {
+      "$note": "The toast after the label parents are sent to the Studio server.",
+      "saved": "Saved where the labels sit.",
+      "failed": "Kept in this browser only: {error}"
     }
   }
 }

@@ -32,7 +32,10 @@
     "$note": "What this browser keeps (suffix of workspace.storageKey) and the route that saves the shared parent mapping.",
     "suffix": ".labels",
     "parentsEndpoint": "/__studio/label-parents",
-    "saveDebounceMs": 400
+    "saveDebounceMs": 400,
+    "parentsFile": "tools/score-studio/studio/workspace/config/labelParents.json",
+    "maxKeys": 5000,
+    "maxTextChars": 300
   },
   "scan": {
     "$note": "Nodes inside ignore are never labelled (the label tools' own windows). nameMaxChars shortens a name taken from text.",
