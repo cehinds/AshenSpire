@@ -1,0 +1,158 @@
+// What the Solution Explorer's menu entries do. Every one goes through Studio's own command for
+// the record, so the draft, the Undo history and the Save pipeline see the change as usual.
+import explorer from '../config/explorer.json' with { type: 'json' };
+import actions from '../config/explorerActions.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { RenameDeployList } from '../../deployListsSource.js';
+import { RenameSelectedItem } from '../../itemEdits.js';
+import { SelectStudioItem } from '../../cardGallery.js';
+import { state } from '../../studioState.js';
+import { SelectionOptions } from '../../../workingContext.js';
+import { RunTileAction } from '../../kit/tileActions.js';
+import tileHandlers from '../../tileActionHandlers.json' with { type: 'json' };
+import { RenameCard } from '../inspector/cardFieldEdits.js';
+import { NewActions, SelectEntry } from '../gallery/galleryActions.js';
+import { CopyToClipboard } from '../hosted/outputClipboard.js';
+import { Modal } from '../kit/modal.js';
+import { WorkspaceToast } from '../kit/toast.js';
+
+const { kinds } = explorer;
+const TEXT_ROOT = 'workspaceExplorer';
+const NO_ACTION = null;
+
+const NEW_RUNNERS = {
+    [kinds.card]: NewActions.newCard,
+    [kinds.deck]: NewActions.newDeck,
+    [kinds.loadout]: NewActions.newLoadout,
+};
+
+const RENAMERS = {
+    [kinds.card]: RenameCard,
+    [kinds.item]: renameItem,
+    [kinds.deck]: (id, name) => RenameDeployList(kinds.deck, id, name),
+    [kinds.loadout]: (id, name) => RenameDeployList(kinds.loadout, id, name),
+};
+
+function words(name, tokens)
+{
+    return StudioText(`${TEXT_ROOT}.${name}`, tokens);
+}
+
+function renameItem(key, name)
+{
+    const previous = state.selectedItemKey;
+    SelectStudioItem(key, SelectionOptions.Deferred);
+    try
+    {
+        RenameSelectedItem(name);
+    }
+    finally
+    {
+        if (state.selectedItemKey === key)
+        {
+            SelectStudioItem(previous, SelectionOptions.Deferred);
+        }
+    }
+}
+
+function tilePayload(file)
+{
+    return {
+        kind: file.kind,
+        id: file.ref,
+        ids: [file.ref],
+    };
+}
+
+async function renameFile(file)
+{
+    const typed = await Modal({
+        title: words('ask.renameTitle', { name: file.label || file.name }),
+        text: words('ask.renameText'),
+        input: file.label,
+        confirm: words('ask.renameConfirm'),
+        cancelValue: NO_ACTION,
+    });
+    const name = typeof typed === 'string'
+        ? typed.trim()
+        : '';
+    if (name && name !== file.label)
+    {
+        RENAMERS[file.kind](file.ref, name);
+    }
+}
+
+async function copyText(text)
+{
+    if (await CopyToClipboard(text))
+    {
+        WorkspaceToast(words('ask.copied', { text }), NO_ACTION);
+    }
+}
+
+/** The kinds a folder's New entry can make now. */
+export function CanCreate(kind)
+{
+    return Boolean(NEW_RUNNERS[kind]);
+}
+
+/** Why an entry cannot run now, as words, or '' when it can. */
+export function UnavailableReason(id)
+{
+    const entry = actions.entries[id];
+    if (entry.unavailableKey)
+    {
+        return words(entry.unavailableKey);
+    }
+    const creates = entry.creates;
+    return creates && !CanCreate(creates)
+        ? words('menu.newItemWhy')
+        : '';
+}
+
+/**
+ * The function each menu entry id runs for a row. hooks: { openFile(file), toggleFolder(key) }.
+ * An id with no function is not wired and the menu shows it disabled.
+ */
+export function ExplorerRunners(node, hooks)
+{
+    const { file } = node;
+    const runners = {
+        toggleFold: () => hooks.toggleFolder(node.key),
+        copyPath: () => copyText(file?.path ?? node.key),
+        copyName: () => copyText(file?.label || file?.name),
+    };
+    for (const id of Object.keys(actions.entries).filter((name) => actions.entries[name].creates))
+    {
+        runners[id] = NEW_RUNNERS[actions.entries[id].creates];
+    }
+    if (!file)
+    {
+        runners.openInCode = runners.toggleFold;
+        return runners;
+    }
+    return {
+        ...runners,
+        ...fileRunners(file, hooks),
+    };
+}
+
+function fileRunners(file, hooks)
+{
+    const isRecord = file.kind !== kinds.save;
+    const runners = { openInCode: () => hooks.openFile(file) };
+    if (!isRecord)
+    {
+        return runners;
+    }
+    return {
+        ...runners,
+        showInGallery: () => SelectEntry({
+            kind: file.kind,
+            id: file.ref,
+        }),
+        rename: () => renameFile(file),
+        duplicate: () => RunTileAction(tileHandlers.actions.duplicate, tilePayload(file)),
+        delete: () => RunTileAction(tileHandlers.actions.delete, tilePayload(file)),
+    };
+}

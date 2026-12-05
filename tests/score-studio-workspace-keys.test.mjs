@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import explorerActions from '../tools/score-studio/studio/workspace/config/explorerActions.json' with { type: 'json' };
 import keyTable from '../tools/score-studio/studio/workspace/config/keys.json' with { type: 'json' };
 import {
     DuplicateKeys,
@@ -57,11 +58,17 @@ test('the duplicate check finds a repeated key', () =>
     assert.deepEqual(DuplicateKeys(repeated), ['anywhere: ctrl+z']);
 });
 
+const SPREAD_EXPLORER_ACTIONS = '...ExplorerKeyActions';
+
 // keysActions.js pulls in the whole Studio, which needs a browser, so its table is read as text.
 function declaredActionIds()
 {
     const table = ACTION_TABLE.exec(readFileSync(ACTIONS_FILE, 'utf8'))[1];
-    return [...table.matchAll(ACTION_NAME)].map((match) => match[1]);
+    const named = [...table.matchAll(ACTION_NAME)].map((match) => match[1]);
+    const spreadsExplorer = table.includes(SPREAD_EXPLORER_ACTIONS);
+    return spreadsExplorer
+        ? [...named, ...Object.keys(explorerActions.keyActions).filter((id) => id[0] !== '$')]
+        : named;
 }
 
 test('every entry names a scope the table defines', () =>

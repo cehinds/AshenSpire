@@ -16,10 +16,11 @@
     "last": 9
   },
   "scopes": {
-    "$note": "anywhere: runs even while typing in a field. outsideText: leaves text fields to the browser. code: only while the focus is inside the Code view, and it wins over the other scopes.",
+    "$note": "anywhere: runs even while typing in a field. outsideText: leaves text fields to the browser. code: only while the focus is inside the Code view, and it wins over the other scopes. explorer: only while the focus is on a Solution Explorer row, outside text fields, and it also wins.",
     "anywhere": "anywhere",
     "code": "code",
-    "outsideText": "outsideText"
+    "outsideText": "outsideText",
+    "explorer": "explorer"
   },
   "openDialogSelector": "dialog[open], .modal-backdrop",
   "$note_openDialogSelector": "While one of these is on the page the key table stays quiet, so a dialog keeps its own keys.",
@@ -148,6 +149,32 @@
       "keys": "Escape",
       "action": "closeOverlays",
       "scope": "anywhere"
+    },
+    {
+      "$note": "Solution Explorer: F2 renames the row that has the focus.",
+      "keys": "F2",
+      "action": "explorerRename",
+      "scope": "explorer"
+    },
+    {
+      "$note": "Solution Explorer: Delete deletes the focused record, after the same confirm as its menu entry.",
+      "keys": "Delete",
+      "action": "explorerDelete",
+      "scope": "explorer"
+    },
+    {
+      "$note": "Solution Explorer: Enter opens the focused file in Code, or folds a folder.",
+      "keys": "Enter",
+      "action": "explorerOpen",
+      "scope": "explorer"
+    },
+    {
+      "$note": "Solution Explorer: the menu key opens the focused row's menu.",
+      "keys": "ContextMenu",
+      "action": "explorerMenu",
+      "scope": "explorer"
     }
-  ]
+  ],
+  "explorerViewSelector": "#explorer-view",
+  "$note_explorerViewSelector": "Focus inside this element counts as being in the Solution Explorer, so the explorer scope applies."
 }
