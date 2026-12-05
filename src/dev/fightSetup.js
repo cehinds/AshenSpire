@@ -1,5 +1,6 @@
 // A Fight setup: one record that says who fights whom, where, with which seed.
-// Pure and game-agnostic: it names no content id, and the game's own ?shot=combat poses do the work.
+// Pure and game-agnostic: it names no content id.
+// The game's own ?shot=combat poses do the work.
 import setupConfig from './fightSetup.json' with { type: 'json' };
 import { MAX_ENEMIES_PER_COMBAT } from '../model/combatLimits.js';
 
@@ -208,7 +209,8 @@ export function ValidateFightSetup(setup, known = {})
     const mode = setup.seed?.mode;
     if (mode !== NOT_PRESENT && !seedModes.includes(mode))
     {
-        problems.push(fill(messages.badSeedMode, { modes: seedModes.join(setupConfig.listSeparator) }));
+        const modes = seedModes.join(setupConfig.listSeparator);
+        problems.push(fill(messages.badSeedMode, { modes }));
     }
     return problems;
 }
