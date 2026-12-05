@@ -108,6 +108,29 @@
           "projectUi": "ExportProject"
         }
       ]
+    },
+    {
+      "id": "fightSetups",
+      "actions": [
+        {
+          "textKey": "import",
+          "click": [
+            "input-fightsetups-load-json"
+          ]
+        },
+        {
+          "textKey": "download",
+          "click": [
+            "btn-fightsetups-export-json"
+          ]
+        },
+        {
+          "textKey": "saveToGame",
+          "click": [
+            "btn-fightsetups-save-game"
+          ]
+        }
+      ]
     }
   ]
 }

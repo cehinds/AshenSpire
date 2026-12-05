@@ -7,6 +7,7 @@ import { RegisteredStudioSaveFiles } from '../../../studioSave.js';
 import { StudioSaveDocument } from '../../../studioSaveFiles.js';
 import { ApplyCardJsonText, CardJsonText } from '../../cardJsonDialog.js';
 import { state } from '../../studioState.js';
+import { FightSetupCodeSource } from '../../fightSetupCode.js';
 
 const { kinds, json } = explorer;
 const READ_ONLY_KEY = 'workspaceExplorer.code.readOnly';
@@ -59,6 +60,10 @@ const Sources = Object.freeze({
     },
     [kinds.loadout]: {
         find: (ref) => ListLoadouts().find((loadout) => loadout.id === ref),
+        text: recordText,
+    },
+    [kinds.fight]: {
+        ...FightSetupCodeSource,
         text: recordText,
     },
     [kinds.save]: {

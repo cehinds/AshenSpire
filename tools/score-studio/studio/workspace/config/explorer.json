@@ -11,6 +11,7 @@
     "item": "item",
     "deck": "deck",
     "loadout": "loadout",
+    "fight": "fight",
     "save": "save"
   },
   "paths": {
@@ -19,7 +20,8 @@
       "card": "cards",
       "item": "equipment",
       "deck": "decks",
-      "loadout": "loadouts"
+      "loadout": "loadouts",
+      "fight": "fights"
     },
     "separator": "/",
     "separatorReplacement": "_",

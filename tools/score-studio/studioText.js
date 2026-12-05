@@ -41,6 +41,7 @@ import workspaceHostedText from './studioText/workspaceHosted.json' with { type:
 import workspaceDebugText from './studioText/workspaceDebug.json' with { type: 'json' };
 import workspaceExplorerText from './studioText/workspaceExplorer.json' with { type: 'json' };
 import cardTriggersText from './studioText/cardTriggers.json' with { type: 'json' };
+import fightSetupsText from './studioText/fightSetups.json' with { type: 'json' };
 import studioSettings from './studio/config/studioSettings.json' with { type: 'json' };
 
 const STUDIO_TEXT = Object.freeze(
@@ -83,6 +84,7 @@ const STUDIO_TEXT = Object.freeze(
         workspaceDebug: workspaceDebugText,
         workspaceExplorer: workspaceExplorerText,
         cardTriggers: cardTriggersText,
+        fightSetups: fightSetupsText,
     },
 );
 

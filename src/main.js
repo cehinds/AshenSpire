@@ -98,6 +98,7 @@ import { blacksmithVisitStock } from './engine/shopKinds.js';
 import { mountBlacksmith } from './ui/screens/blacksmith.js';
 import { shopStockKind } from './model/shopKinds.js';
 import { MAX_ENEMIES_PER_COMBAT } from './model/combatLimits.js';
+import { ApplyEnemyHp, FightSetupParamName } from './dev/fightSetup.js';
 import { createLocationVisit, arriveAt, leaveLocation } from './engine/locations.js';
 import { CAMP_LOCATION } from './model/locations.js';
 import { mountTitle, focusTitleDefault } from './ui/screens/title.js';
@@ -329,14 +330,22 @@ function rebuildRegistries(configuration = {}, gameProfile = registryGameProfile
 // derives from it (`shot`, `shotSettings`). That collapse is Rune's and it is the
 // thing that makes the gate below reach every state; keep the count at one.
 const shotParams = new URLSearchParams(location.search);
+// A fightSetup address is a ?shot=combat boot: src/dev/fightSetupEntry.js sets its poses below.
+if (shotParams.has(FightSetupParamName()) && !shotParams.has('shot')) shotParams.set('shot', 'combat');
 const shotState = shotParams.get('shot');
+// What a fightSetup asked beyond the ?shot= poses (rows, starting statuses, enemy hp); null without one.
+let fightSetupPlan = null;
 // The dev-only photograph modules load lazily, and only for a ?shot= boot: a
 // normal boot never fetches or evaluates them. Each path is a literal so the
 // bundler can see it. Both are awaited before the first posed screen.
 const devModules = shotState ? Promise.all([
   import('./dev/shotStates.js'),
   import('./dev/armamentKitPreview.js'),
-]) : null;
+  import('./dev/fightSetupEntry.js'),
+]).then(([shotStates, armamentKit, fightSetupEntry]) => {
+  fightSetupPlan = fightSetupEntry.ApplyFightSetupEntry(shotParams, randomSeedString);
+  return [shotStates, armamentKit];
+}) : null;
 let devKit = null;
 // ?shotMaxPoise's parked value (see the shot=combat block): module-scoped so it
 // reaches enterCombat without touching the run — a shot lever must not leak
@@ -2103,12 +2112,13 @@ function enterCombat(nodeId, encounterId, { resuming = false } = {}) {
     // then derives the threshold from the loadout receipt, the real path).
     player: shotPoiseMaxOverride != null ? { poiseMax: shotPoiseMaxOverride } : {},
     enemyIds,
-    encounter: enc,
+    encounter: fightSetupPlan?.rows.some(Boolean) ? { ...enc, rows: fightSetupPlan.rows } : enc,
     hpMult: cm.hpMult,
     enemyDamageMult: cm.damageMult,
-    enemyStatuses: cm.enemyStatuses,
-    playerStatuses: cm.playerStatuses,
+    enemyStatuses: [...cm.enemyStatuses, ...(fightSetupPlan?.enemyStatuses || [])],
+    playerStatuses: [...cm.playerStatuses, ...(fightSetupPlan?.playerStatuses || [])],
   });
+  if (fightSetupPlan && !savedSnapshot) ApplyEnemyHp(combat.enemies, fightSetupPlan.enemyHp);
   // A resumed fight under a profile that hides the Reaction switch drops a stored "off".
   if (savedSnapshot) ForgetHiddenReactionSwitch(combat);
   stampCombatPlaysEver(run, combat); // pile copies carry the deck copy's lifetime plays (Honed cards)

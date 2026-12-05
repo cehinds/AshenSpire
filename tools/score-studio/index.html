@@ -669,11 +669,22 @@
       </div>
       <iframe id="effects-timing-frame" data-text-title="sandboxTab.effects.frame" data-src="tools/recipient-effects-runtime-preview.html"></iframe>
     </section>
+    <div id="fightsetups-transfer" hidden>
+      <input id="input-fightsetups-load-json" type="file" accept=".json,application/json" />
+      <button id="btn-fightsetups-export-json" type="button"></button>
+      <button id="btn-fightsetups-save-game" type="button"></button>
+    </div>
     <section id="tab-play" class="studio-panel" role="tabpanel" aria-labelledby="play-tab-button">
       <div id="play-game-host" class="play-game-host">
         <div id="play-game-toolbar" class="play-frame-toolbar">
+<<<<<<< HEAD
           <button id="btn-play-reload" class="s-btn s-btn-sm" type="button" data-text-title="sandboxTab.play.reloadTip" data-text="sandboxTab.play.reload"></button>
           <button id="btn-play-fight" class="s-btn s-btn-sm s-btn-primary" type="button" data-text-title="sandboxTab.play.fightTip" data-text="sandboxTab.play.fight"></button>
+=======
+          <button id="btn-play-reload" class="s-btn s-btn-sm s-btn-primary" type="button" data-text-title="sandboxTab.play.reloadTip" data-text="sandboxTab.play.reload"></button>
+          <button id="btn-play-fight" class="s-btn s-btn-sm" type="button" data-text-title="sandboxTab.play.fightTip" data-text="sandboxTab.play.fight"></button>
+          <select id="sel-play-setup" class="s-btn s-btn-sm" data-text-title="fightSetups.chooser.tip"></select>
+>>>>>>> origin/feature/StudioPlaytestDebugger
           <label class="studio-toggle" data-text-title="sandboxTab.play.fightOnReloadTip" data-text-end="sandboxTab.play.fightOnReload"><input id="chk-play-fight" type="checkbox" /></label>
           <div class="play-viewport-switch" role="group">
             <button id="btn-play-desktop" class="s-btn s-btn-sm is-active" type="button" data-text="sandboxTab.play.desktop"></button>

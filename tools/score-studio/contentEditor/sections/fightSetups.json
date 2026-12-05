@@ -1,0 +1,328 @@
+{
+  "id": "fightSetups",
+  "label": "Fight setups",
+  "templates": "fightSetups",
+  "actions": [
+    {
+      "handler": "playFightSetup",
+      "label": "Play this fight",
+      "title": "Opens this fight in the Playtest pane."
+    },
+    {
+      "handler": "saveFightSetupAsEncounter",
+      "label": "Save as encounter",
+      "title": "Adds this fight to the encounter file named below, as a real game encounter."
+    },
+    {
+      "handler": "openFightSetupInCode",
+      "label": "</>",
+      "title": "Opens this setup as JSON in the Code view."
+    }
+  ],
+  "fieldChecks": [
+    "fightSetup"
+  ],
+  "knownIds": {
+    "classes": {
+      "file": "games/ashenspire/packs/core/starterDeck.json",
+      "path": "classDecks"
+    },
+    "cards": {
+      "file": "games/ashenspire/packs/core/cards.json"
+    },
+    "enemies": {
+      "section": "enemies"
+    }
+  },
+  "file": "games/ashenspire/studio/fightSetups.json",
+  "entries": [
+    {
+      "each": "setups"
+    }
+  ],
+  "keyField": "id",
+  "labelField": "name",
+  "listValue": "{player.class}",
+  "listDetail": "{seed.mode} seed {seed.value}",
+  "fields": [
+    {
+      "path": "name",
+      "label": "Name",
+      "type": "text"
+    },
+    {
+      "path": "player.class",
+      "label": "Class",
+      "type": "select",
+      "from": {
+        "file": "games/ashenspire/packs/core/starterDeck.json",
+        "path": "classDecks"
+      },
+      "hint": "The character who fights."
+    },
+    {
+      "path": "player.deckId",
+      "label": "Studio deck",
+      "type": "select",
+      "from": {
+        "records": "decks"
+      },
+      "allowEmpty": true,
+      "omitEmpty": true,
+      "hint": "A Studio deck. Its cards are dealt when you play. Empty: the class's own deck."
+    },
+    {
+      "path": "player.deck",
+      "label": "Deck lines",
+      "type": "objects",
+      "omitEmpty": true,
+      "hint": "Cards dealt instead of the class deck. These win over the Studio deck.",
+      "fields": [
+        {
+          "path": "card",
+          "label": "Card",
+          "type": "text",
+          "suggest": {
+            "file": "games/ashenspire/packs/core/cards.json"
+          }
+        },
+        {
+          "path": "count",
+          "label": "Count",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "path": "player.maxHp",
+      "label": "Max HP",
+      "type": "number",
+      "omitEmpty": true,
+      "hint": "Empty uses the class's own."
+    },
+    {
+      "path": "player.maxMana",
+      "label": "Max Mana",
+      "type": "number",
+      "omitEmpty": true
+    },
+    {
+      "path": "player.maxStamina",
+      "label": "Max Stamina",
+      "type": "number",
+      "omitEmpty": true
+    },
+    {
+      "path": "player.startingHand",
+      "label": "Starting hand",
+      "type": "list",
+      "itemType": "text",
+      "omitEmpty": true,
+      "suggest": {
+        "file": "games/ashenspire/packs/core/cards.json"
+      },
+      "hint": "Cards held at the start. Empty: the usual opening draw."
+    },
+    {
+      "path": "player.handSize",
+      "label": "Hand size",
+      "type": "number",
+      "omitEmpty": true,
+      "min": 1
+    },
+    {
+      "path": "player.statuses",
+      "label": "Player statuses",
+      "type": "objects",
+      "omitEmpty": true,
+      "fields": [
+        {
+          "path": "status",
+          "label": "Status",
+          "type": "text",
+          "suggest": {
+            "file": "content/source/statuses.json"
+          }
+        },
+        {
+          "path": "stacks",
+          "label": "Stacks",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "path": "enemies",
+      "label": "Enemies",
+      "type": "objects",
+      "hint": "One line per kind of enemy. A fight holds at most three enemies in all.",
+      "fields": [
+        {
+          "path": "enemy",
+          "label": "Enemy",
+          "type": "select",
+          "from": {
+            "section": "enemies"
+          }
+        },
+        {
+          "path": "count",
+          "label": "Count",
+          "type": "number",
+          "min": 1
+        },
+        {
+          "path": "row",
+          "label": "Row",
+          "type": "select",
+          "options": [
+            "front",
+            "back"
+          ],
+          "allowEmpty": true,
+          "omitEmpty": true
+        },
+        {
+          "path": "hp",
+          "label": "HP",
+          "type": "number",
+          "omitEmpty": true,
+          "min": 1
+        }
+      ]
+    },
+    {
+      "path": "enemyStatuses",
+      "label": "Enemy statuses",
+      "type": "objects",
+      "omitEmpty": true,
+      "hint": "Applied to every enemy at the start.",
+      "fields": [
+        {
+          "path": "status",
+          "label": "Status",
+          "type": "text",
+          "suggest": {
+            "file": "content/source/statuses.json"
+          }
+        },
+        {
+          "path": "stacks",
+          "label": "Stacks",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "path": "battlefield.scene",
+      "label": "Scene",
+      "type": "select",
+      "from": {
+        "module": "src/content/layeredEnvironments.js",
+        "export": "LAYERED_SCENES"
+      },
+      "allowEmpty": true,
+      "omitEmpty": true,
+      "hint": "Empty: the scene the map node gives."
+    },
+    {
+      "path": "battlefield.time",
+      "label": "Time",
+      "type": "select",
+      "options": [
+        "day",
+        "dusk",
+        "night"
+      ],
+      "allowEmpty": true,
+      "omitEmpty": true
+    },
+    {
+      "path": "battlefield.weather",
+      "label": "Weather",
+      "type": "select",
+      "options": [
+        "rain",
+        "snow",
+        "ash"
+      ],
+      "allowEmpty": true,
+      "omitEmpty": true
+    },
+    {
+      "path": "seed.mode",
+      "label": "Seed",
+      "type": "select",
+      "options": [
+        "fixed",
+        "random"
+      ],
+      "hint": "Fixed: the same fight every time. Random: a new seed on each play."
+    },
+    {
+      "path": "seed.value",
+      "label": "Seed value",
+      "type": "text",
+      "omitEmpty": true
+    },
+    {
+      "path": "rules.combatVersion",
+      "label": "Combat version",
+      "type": "number",
+      "omitEmpty": true,
+      "hint": "1 or 2. Empty: the game's current."
+    },
+    {
+      "path": "encounter.file",
+      "label": "Save as encounter in",
+      "type": "select",
+      "options": [
+        "content/source/marchesEncounters.json",
+        "content/source/wealdEncounters.json",
+        "content/source/reachEncounters.json"
+      ],
+      "hint": "The act's encounter file that Save as encounter adds to."
+    },
+    {
+      "path": "encounter.pool",
+      "label": "Encounter pool",
+      "type": "select",
+      "options": [
+        "normal",
+        "elite",
+        "boss"
+      ]
+    },
+    {
+      "path": "encounter.seat",
+      "label": "Encounter seat",
+      "type": "text",
+      "omitEmpty": true
+    },
+    {
+      "path": "encounter.weight",
+      "label": "Encounter weight",
+      "type": "number"
+    },
+    {
+      "path": "encounter.floorBand.min",
+      "label": "Floor from",
+      "type": "number"
+    },
+    {
+      "path": "encounter.floorBand.max",
+      "label": "Floor to",
+      "type": "number"
+    },
+    {
+      "path": "encounter.targetBand.min",
+      "label": "Target level from",
+      "type": "number"
+    },
+    {
+      "path": "encounter.targetBand.max",
+      "label": "Target level to",
+      "type": "number"
+    }
+  ]
+}
