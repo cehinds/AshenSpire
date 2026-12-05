@@ -16,14 +16,18 @@ import {
     GroupFor,
     StatsText,
 } from './deckSort.js';
-import { DeckRuleBreaks } from './deckRules.js';
 import {
-    CreateDeckRulesSection,
-    RenderRuleChips,
-} from './deckRulesUi.js';
+    DeckRuleBreaks,
+    DefaultRules,
+} from './deckRules.js';
+import { DeckWithRules } from './deckRulesModel.js';
+import { CreateDeckRulesSection } from './deckRulesSection.js';
+import { RenderRuleChips } from './deckRulesUi.js';
 import { DeckSelectionHandlers } from './deckSelectionHandlers.js';
 import { StudioText } from './studioText.js';
 import { RemoveItemsFromLoadout } from './loadoutStore.js';
+
+const RESET_TIP_KEY = 'gallery.deckRules.resetTip';
 
 // Class names the panel, its groups and rows carry.
 const DeckListClass = Object.freeze(
@@ -62,6 +66,7 @@ const DeckListSelector = Object.freeze(
         Manage: '[data-deck-manage]',
         Sort: '[data-deck-sort]',
         Stats: '[data-deck-stats]',
+        Actions: '.deck-list-actions',
     },
 );
 // Data ids used when a card, item or catalog row leaves one out.
@@ -343,19 +348,20 @@ export function initDeckListPanel(ctx)
         rarities: barTable.rarities,
         classOptions,
         classLabel,
+        baseline: DefaultRules,
+        resetTipKey: RESET_TIP_KEY,
         change: rules => ctx.mutateDeck(
             activeDeckId,
             (decks, id) => decks.map(deck => deck.id === id
-                ? {
-                    ...deck,
-                    rules,
-                }
+                ? DeckWithRules(deck, rules)
                 : deck
             ),
         ),
     });
     let currentBreaks = [];
-    groups.before(bar.element, rulesSection.element);
+    groups.before(bar.element);
+    // Right under the deck list, so the open deck's rules sit beside the deck they belong to.
+    el(DeckListSelector.Actions).before(rulesSection.element);
     const selectionHandlers = new DeckSelectionHandlers({
         ctx,
         state,

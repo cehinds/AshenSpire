@@ -233,5 +233,87 @@
       },
       "id": "deck-rule-class-reaver"
     }
-  ]
+  ],
+  "section": {
+    "rarities": [
+      "common",
+      "rare"
+    ],
+    "classOptions": [
+      {
+        "id": "reaver",
+        "name": "Reaver"
+      }
+    ],
+    "deck": {
+      "id": "deck_one",
+      "name": "Ember",
+      "cardIds": [],
+      "rules": {
+        "maxSize": 30
+      }
+    },
+    "placeholders": {
+      "deck-rule-max-copies": "3",
+      "deck-rule-min-size": "10",
+      "deck-rule-max-size": "40",
+      "deck-rule-rarity-rare": "4"
+    },
+    "values": {
+      "deck-rule-max-copies": "",
+      "deck-rule-min-size": "",
+      "deck-rule-max-size": "30"
+    },
+    "edits": [
+      {
+        "name": "a smaller smallest deck is passed on",
+        "id": "deck-rule-min-size",
+        "value": "2",
+        "expectedChange": {
+          "maxSize": 30,
+          "minSize": 2
+        }
+      },
+      {
+        "name": "a blank largest deck goes back to the default",
+        "id": "deck-rule-max-size",
+        "value": "",
+        "expectedChange": {}
+      },
+      {
+        "name": "a rarity limit is passed on with the default one kept",
+        "id": "deck-rule-rarity-common",
+        "value": "5",
+        "expectedChange": {
+          "maxSize": 30,
+          "rarityLimits": {
+            "rare": 4,
+            "common": 5
+          }
+        }
+      },
+      {
+        "name": "a smallest deck above the largest is refused",
+        "id": "deck-rule-min-size",
+        "value": "31",
+        "expectedProblem": "Smallest deck must not be above the largest deck (30)."
+      },
+      {
+        "name": "a size below the least is refused",
+        "id": "deck-rule-max-size",
+        "value": "-1",
+        "expectedProblem": "Largest deck must be at least 0."
+      },
+      {
+        "name": "a part of a card is refused",
+        "id": "deck-rule-max-copies",
+        "value": "2.5",
+        "expectedProblem": "Max copies of a card must be a whole number."
+      }
+    ],
+    "reset": {
+      "id": "deck-rule-max-size",
+      "expectedChange": {}
+    }
+  }
 }

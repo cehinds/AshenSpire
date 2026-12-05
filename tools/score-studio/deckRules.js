@@ -5,6 +5,12 @@ import { RulesOver } from './deckRulesModel.js';
 
 const { codes } = rulesTable;
 
+/** The default deck rules, live: a saved change to them shows at once. */
+export function DefaultRules()
+{
+    return rulesTable.defaults;
+}
+
 /** The deck's rules: its own fields over the defaults. */
 export function EffectiveRules(deck)
 {

@@ -329,7 +329,15 @@
     "chipTooSmall": "Deck has {have}, needs {limit}",
     "chipTooBig": "Deck has {have}, max {limit}",
     "testWarn": "Testing {deck} with {count} rule warning(s): {first}",
-    "readOnly": "Copy this list to a custom deck to set rules."
+    "readOnly": "Copy this list to a custom deck to set rules.",
+    "resetTip": "Use the default",
+    "resetSavedTip": "Back to the saved default",
+    "problems": {
+      "$note": "What the Deck rules block says when a typed number cannot be used.",
+      "notWhole": "{field} must be a whole number.",
+      "belowLimit": "{field} must be at least {limit}.",
+      "minOverMax": "{field} must not be above the largest deck ({limit})."
+    }
   },
   "deckSort": {
     "$note": "Sorting and grouping the open deck's rows, and its stats strip.",

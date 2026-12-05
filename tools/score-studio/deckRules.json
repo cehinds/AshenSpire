@@ -55,5 +55,13 @@
     "tooSmall": "minSize",
     "tooBig": "maxSize"
   },
-  "resetMark": "↺"
+  "resetMark": "↺",
+  "fieldWords": {
+    "$note": "The words that name each field in a problem message.",
+    "maxCopies": "gallery.deckRules.maxCopies",
+    "minSize": "gallery.deckRules.minSize",
+    "maxSize": "gallery.deckRules.maxSize",
+    "rarityLimits": "gallery.deckRules.rarityLimit"
+  },
+  "problemKey": "gallery.deckRules.problems."
 }
