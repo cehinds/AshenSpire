@@ -46,7 +46,7 @@ const NATIVE_CARDS = [
 ];
 const evidence = await mkdtemp(join(tmpdir(), 'score-studio-native-'));
 const DRAFT_SETTLE_MS = 400;
-const WINDOW_MENU = 'Window';
+const PANEL_MENU = 'View';
 const gaps = GapTracker();
 
 const server = await serve({ root: process.cwd(), port: 0, open: false, quiet: true });
@@ -55,9 +55,9 @@ const tileCount = (page) => page.locator(CARD_TILE).count();
 const currentName = (page) => page.locator(NAME_INPUT).inputValue();
 const currentCp = async (page) => Number((await page.locator(HEADER_CP).textContent()).replace(/[^\d.-]/g, ''));
 
-// The Window menu row that shows or hides a panel, e.g. Weights; panels listed "☐" are closed.
+// The View menu row that shows or hides a panel, e.g. Weights; panels listed "☐" are closed.
 async function openPanel(page, label) {
-  await page.locator(`.topbar [data-menu]:text-is("${WINDOW_MENU}")`).click();
+  await page.locator(`.topbar [data-menu]:text-is("${PANEL_MENU}")`).click();
   await Pause(150);
   const row = page.locator(MENU_ROW).filter({ hasText: new RegExp(`^[☐☑]\\s*${label}$`) }).first();
   if ((await row.textContent()).startsWith('☐')) await row.click();

@@ -181,9 +181,9 @@ test('only changed shows the files with pending changes', () =>
     assert.deepEqual(pathsOf(rows), ['cards/custom.slash.json']);
 });
 
-test('the Window menu offers the explorer and the code view, and both panes are shown', () =>
+test('the View menu offers the explorer and the code view, and both panes are shown', () =>
 {
-    const windowEntries = menuMap.menus.Window;
+    const windowEntries = menuMap.menus.View;
     const offered = windowEntries
         .filter((entry) => entry.action === 'pane')
         .map((entry) => entry.arg);

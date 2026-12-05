@@ -20,7 +20,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {"$include": "shared/studio-open-menu-view.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },
@@ -97,7 +97,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {"$include": "shared/studio-open-menu-view.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },
@@ -225,7 +225,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {"$include": "shared/studio-open-menu-view.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },
@@ -306,7 +306,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {"$include": "shared/studio-open-menu-view.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },
@@ -374,7 +374,7 @@
       "ready": "[data-workspace-ready]",
       "settleMs": 1500,
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {"$include": "shared/studio-open-menu-view.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },
