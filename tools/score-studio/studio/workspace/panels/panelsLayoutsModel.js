@@ -118,6 +118,28 @@ export function ApplyRecipe(panels, recipe)
     return recipe.gameWhere || null;
 }
 
+function layoutNamed(wanted)
+{
+    const lowered = wanted.toLowerCase();
+    return BuiltInLayouts().find((layout) => layout.id.toLowerCase() === lowered
+        || layout.name.toLowerCase() === lowered);
+}
+
+/**
+ * The panels a fresh start begins with: the built-in layout the page names (by id or shown
+ * name), or the default layout with none named. An unknown name keeps the raw default panels.
+ */
+export function FreshPanels(layoutName)
+{
+    const panels = DefaultPanels();
+    const layout = layoutNamed(layoutName ?? LayoutConfig.defaultLayoutId);
+    if (layout)
+    {
+        ApplyRecipe(panels, layout);
+    }
+    return panels;
+}
+
 /** The folded keys that belong to panes (a layout keeps those, not section folds). */
 export function FoldedNodeKeys(foldedKeys)
 {

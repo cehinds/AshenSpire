@@ -9,7 +9,7 @@ import { RenderFloats } from './panelsFloatWindows.js';
 import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
 import { RenderNode } from './panelsNode.js';
 import { NormalizeLayout } from './panelsNormalize.js';
-import { InstallPanelsPersist, RestoreSavedPanels } from './panelsPersist.js';
+import { InstallPanelsPersist, StartPanels } from './panelsPersist.js';
 import { RenderWell } from './panelsWell.js';
 import { RenderZones } from './panelsZones.js';
 import {
@@ -153,7 +153,7 @@ export function RedrawNode(id)
 export function InitPanels()
 {
     ConfigureKit({ foldedKeys: storeFoldedKeys() });
-    RestoreSavedPanels();
+    StartPanels();
     MutatePanels(NormalizeLayout);
     SetPanelsRenderer(RenderPanels);
     Subscribe(RequestPanelsRender);

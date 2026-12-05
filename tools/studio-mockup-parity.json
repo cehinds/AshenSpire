@@ -21,8 +21,9 @@
     "$note_normaliseCss": "Lays out the mockup for the compare; the view button keeps one icon (owner, 2026-12-04: it shows the last picked choice).",
     "normaliseCss": ".controls,.notes,.lbl{display:none!important}body{margin:0!important}.page,.frame-wrap{padding:0!important;gap:0!important;margin:0!important}.frame{height:100vh!important}.view-btn .ic:first-child{display:none!important}"
   },
+  "$note_studio": "layout=mockup is no built-in layout, so the page starts from the raw mockup arrangement.",
   "studio": {
-    "defaultPath": "tools/score-studio/index.html?layout=Default",
+    "defaultPath": "tools/score-studio/index.html?layout=mockup",
     "readySelector": "[data-workspace-ready]"
   },
   "$note_maskCss": "Hidden in both pages before the pixel diff: data-driven parts (pill, branch, select-all, toasts) and owner-requested additions the mockup lacks (the Output edge tab).",
