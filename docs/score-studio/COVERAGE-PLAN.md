@@ -1,151 +1,265 @@
 # Score Studio coverage plan: build the whole game in Studio
 
-The owner's goal: every setting, option, menu, colour, component, view, battlefield, enemy behaviour,
-enemy stat, starting card and mechanic is set in Score Studio.
-Today about a quarter is (27% by source, 26% by kind); the map is [COVERAGE.md](COVERAGE.md).
+The owner's goal: "I want full control over the game via the tool". Every setting, option, menu,
+colour, component, view, battlefield, character, enemy behaviour, stat, starting card, mechanic and
+engine knob is set in Score Studio. Today about a quarter is (27% by source, 26% by kind); the map
+is [COVERAGE.md](COVERAGE.md). The character and enemy design is
+[CHARACTER-MODEL.md](CHARACTER-MODEL.md).
 
-Phases are ordered by owner value: enemies and the battlefield first, then settings, menus and
-modules, then the look, then the rest. Each task is one pull request into `dev`, sized for a coder
-agent. Task ids match the `task` column of [coverage-rules.json](coverage-rules.json).
+Owner direction (2026-12-05): build new features in the tool; where the tool lacks the
+infrastructure, fix the infrastructure first, so each later feature is a Studio edit. Keep the game
+data apart from the engine and Studio, so another game can use both.
+
+Phase 0 is that infrastructure. After it, most tasks are Studio edits. Each task is one pull request
+into `dev`, sized for a coder agent. Task ids match the `task` column of
+[coverage-rules.json](coverage-rules.json).
+
+## End state and the ratchet
+
+- Done means 100% of game config sources have a Studio surface, counted by
+  `node tools/studio-coverage.mjs`.
+- Engine knobs count: AI profiles and policies, rule toggles, module switches and settings, hook and
+  trigger vocabularies. Each is read and edited through the schema-drawn surfaces (X3, G2).
+- The ratchet (Q1) fails CI when coverage drops, when a config file lands with no rule, or when a JS
+  file gains a tunable literal. The floor rises at the end of each phase:
+
+| After phase | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Floor, % of sources | 30 | 45 | 60 | 70 | 80 | 92 | 100 |
+
+The floors are estimates; the ratchet always holds the best value reached.
+
+## How to read the tables
+
+- **How**: "Studio edit" means the change is made in Studio (studio-edit skill) once the named
+  infrastructure exists. "Code" means a coder writes it; its knobs must still land in Studio.
+- **ER**: needs an engine reviewer (`ashen-reviewer`): engine, saves, combat output.
+- **Needs**: tasks that must merge first.
 
 ## Every task, done means
 
-- The values reach Studio through the content editor pattern first: a section file in
-  `tools/score-studio/contentEditor/sections/<id>.json`, one `$include` line in `contentEditor.json`,
-  field sets in `fieldSets/`, words in `contentEditorUi.json` (studio-extend skill, step 1).
+- Values reach Studio through data: a kind file, a section, a field set, or a module schema
+  (studio-extend skill, step 1). No bespoke editor per kind.
 - A JS-to-JSON move proves the game output is unchanged before and after (CODE-STYLE.md).
 - A node test edits one value on a temp copy and saves only that value (studio-extend, step 3).
 - The task's rule in `coverage-rules.json` moves to its new status; `node tools/studio-coverage.mjs`
-  regenerates `coverage.json` and the COVERAGE.md tables; `--check` passes.
+  regenerates `coverage.json` and the COVERAGE.md tables; `--check` and the ratchet pass.
 - Visible changes go through sandbox QA with 1280x800 and 390x844 screenshots (CLAUDE.md).
 - Code follows CODE-STYLE.md; pass it and the studio-edit and studio-extend skills into the brief.
 
 ## Shared files and merge order
 
-- `contentEditor.json`: each new section adds one `$include` line. Two tasks conflict only on that
-  line; keep both.
+- `contentEditor.json` (in the game package after PK2): each new section adds one `$include` line.
+  Two tasks conflict only on that line; keep both.
 - `tests/registry.json`: rerun `npm run tests:registry` after a merge instead of hand-merging.
 - `content/source/uiStrings.csv`: new label rows append; keep both sides.
-- `tools/style-lint-baseline.json` and `tools/uistrings-baseline.json`: rewrite with the tool's
-  `--write-baseline` after a merge.
+- `tools/style-lint-baseline.json`, `tools/uistrings-baseline.json` and the Q1, Q2 baselines:
+  rewrite with the tool's `--write-baseline` after a merge.
 - Tasks that share a code file are marked "after" below and run one after the other.
 
-## Phase 0: enablers (all parallel, start now)
+## Phase 0: infrastructure, so every later feature is a Studio edit
 
-| Task | What | Files | Size |
-| --- | --- | --- | --- |
-| X1 | File-pattern sections: `filesIn` plus `fileMatch` (a glob), so one section spans `balance*.json` or `act*Enemies.json` | `contentEditor/fileSections.js`, `contentEditor/README.md`, new `tests/content-editor-file-match.test.mjs` | S |
-| X2 | Colour field type (picker plus hex text, token names allowed) | new `contentEditor/formKit/colourField.js`, `contentEditor/fieldRenderers.js`, `contentEditorUi.json`, README | S |
-| X3 | Schema field type: draw fields from a `settings.schema.json` (type, enum, min, max, description as hover) | new `contentEditor/formKit/schemaFields.js`, `fieldRenderers.js`, `contentEditorUi.json`, README | M |
-| X4 | CSV table section kind for any CSV (rows by id, one line per column), reusing the Wording codec | `contentEditor/contentSection.js`, `csvText.js`, `fileCodecs.js`, README, new test | M |
-| X5 | Open write roots and rebuilds: `content/hud-layout/`, `engine/modules/` and authored `engine/mechanics/` become editable; saves run config-build, tokens-css, hud-layout-css, game-config and enemy-sheets | `tools/owner/ownerTools.json`, `contentEditor/contentApi.json` (`rebuild.rules`), `tests/owner-tools.test.mjs` | S |
-| X6 | Coverage gate: a test runs `node tools/studio-coverage.mjs --check`, so a new config file fails CI until it has a rule | new `tests/studio-coverage.test.mjs`, `tests/registry.json` | S |
+Ordered by how much each blocks. Lanes run in parallel; a lane is in order.
 
-## Phase 1: enemies, encounters and the battlefield
+### 0a. Guards first
 
-| Task | What | Files | Size | Needs |
+| Task | What | Files | How | Size |
 | --- | --- | --- | --- | --- |
-| E1 | Enemy sheet form: attributes, SP and MP floors, equipment and relic pickers, reserve deck, AI hints per deck card, behaviour (first card, phases, weaknesses, range moves), art, size, tint | move the inline `enemies` section to `sections/enemies.json`; new `fieldSets/enemyStats.json`, `enemyBehaviour.json`, `enemyAiHints.json` | M | X5 |
-| E2 | Enemy moves section: one entry per enemy, one line per move (intent, damage, block, weight, max in a row, SP, delay), HP range | new `sections/enemyMoves.json`, `fieldSets/enemyMove.json` over `content/source/act*Enemies.json` | M | X1 |
-| E3 | Enemy relics section | new `sections/enemyRelics.json` over `packs/core/enemyRelics.json` | S | |
-| E4 | Enemy AI rules to config: retreat offer, weight override, repeat-cap fallback, move cost, queue sizes; wire or drop the unread `lowHp*` settings | `src/engine/combat.js`, `src/engine/combatRoundsAdapter.js`, `engine/modules/enemies/defaults.json`, `settings.schema.json`, `bundles/core/bundle.json`; new `sections/enemyAi.json` | M | X5 |
-| E5 | Enemy intent: move the intent-read and perception numbers out of JS; one section over both files | `src/content/enemyKnowledge.js`, new `content/source/balanceEnemyKnowledge.json`, `src/content/balance.js`; new `sections/enemyIntent.json` (also `combatIntent.json`) | M | |
-| E6 | Enemy art: move sizes, pose clips and stance sprites to JSON; section with a sprite preview | `src/content/enemyExpansion.js`, `enemyArt.js`, `enemyStanceSprites.js`, new `content/source/enemyPresentation.json`; new `sections/enemyArt.json` | M | |
-| E7 | Templates section for new cards, enemies, relics and gear | new `sections/templates.json` over `games/ashenspire/templates.json` and `engine/modules/{enemies,gear}/templates/` | S | X5 |
-| B1 | Encounters section: enemies picked from the Enemies section, weight, pool, seat, floor band, target band | new `sections/encounters.json` over `content/source/*Encounters.json` | S | X1 |
-| B2 | Seats and tiers section | new `sections/seats.json` over `seats.json`, `balanceSeatTiers.json`, `balanceBossTiers.json`, `legacyActBosses.json` | S | |
-| B3 | Battlefield constants to config: sprite scales, spawn rows and columns, row scales, offsets, layers, grid shape and colours, positioning presets, scene themes, stage timings | `src/model/advancedConfig.js`, `src/model/formationLayout.js`, `src/content/formationPositioningPresets.js`, `src/content/sceneThemes.js`, `src/ui/components/battlefieldStage.js`, new `content/config/ui/presentation/battlefield.json` | M | |
-| B4 | Battlefield pane: sections over the combat scene, formation model, environments, pose states, node scenes and `battlefield.json`; the Play pane opens a chosen fight as a live preview | new `sections/battlefield*.json`; `studio/workspace/hosted/playPane.js` | L | B3, X2, X5 |
-| B5 | Encounter rules to config: the no-repeat window and the boss pick by seat | `src/engine/encounters.js`, `src/engine/actmap.js`, `src/main.js`, new `content/source/balanceEncounters.json` | S | |
+| Q1 | Coverage ratchet: a test runs `studio-coverage.mjs --check` and fails when the percent drops below the stored floor or a config file has no rule; the floor is a JSON value | new `tests/studio-coverage.test.mjs`, new `docs/score-studio/coverage-floor.json`, `tests/registry.json` | Code | S |
+| Q2 | Literal ratchet over `src/` and `engine/`: extend the Studio literal counter so a file may not gain tunable literals | `tools/score-studio-literal-baseline.mjs`, new `tests/fixtures/game-literal-allowlist.json`, new test | Code | S |
+| Q3 | Separation guard: fails when Studio or engine core code names a game kind, class, character or card id, the word `ashenspire`, or imports `src/` or `games/` outside the adapter; today's hits are a shrink-only baseline | new `tools/separation-guard.mjs`, new `tests/separation-guard.test.mjs`, new baseline JSON | Code | M |
 
-Parallel lanes: {E1, E3, E7}, {E2, B1} after X1, {E4}, {E5}, {E6}, {B2}, {B3 then B4}, {B5}.
-E4 and B5 touch different engine files; B5 is the only one touching `src/main.js` in this phase.
+### 0b. Kinds as data (the core of the owner's direction)
 
-## Phase 2: settings, menus and game modules
+| Task | What | Files | How | Size | Needs |
+| --- | --- | --- | --- | --- | --- |
+| KR1 | Kind registry: load `games/<game>/studio/kinds/*.json` (source, fields, sections, tile, explorer, template, actions); express today's four kinds (card, item, deck, loadout) as kind files; output unchanged | new `studio/workspace/kinds/kindRegistry.js`, new `games/ashenspire/studio/kinds/{card,item,deck,loadout}.json`, `galleryToolbar.json`, `workspace/config/gallery.json`, `workspace/config/explorer.json` | Code | M | PK1 |
+| KR2 | Generic store and save: a kind's `source` and `codec` pick the reader and writer (json list, folder of sheets, csv); a kind's `build` runs after save; replaces per-kind stores | `loadoutStore.js`, `customDecks.js`, `studio/packCardSave.js`, `studio/itemEdits.js`, `studioSaveFiles.json`, `contentEditor/fileCodecs.js` | Code | L | KR1, X5 |
+| KR3 | Gallery from the registry: tiles, box art, counts and type picker read the kind file | `studio/galleryContentKinds.js`, `workspace/gallery/galleryEntries.js`, `galleryBoxTile.js`, `galleryTileParts.js`, `boxArt/boxArtRecords.js` | Code | M | KR1 |
+| KR4 | Explorer and Code view from the registry | `workspace/explorer/explorerModel.js`, `explorerCommands.js`, `workspace/code/codeDocuments.js` | Code | S | KR1 |
+| KR5 | Schema-driven Inspector: a kind's sections drawn by the content editor form kit; `shownWhen` on a section; card and item keep their sections as named renderers | `workspace/inspector/inspectorRedraw.js`, `studioSections.js`, `contentEditor/formKit/*`, `workspace/config/inspector.json` | Code | M | KR1 |
+| KR6 | Containment rules: `games/<game>/studio/hierarchy.json`; Explorer tree view; Inspector "contains" lists with pickers; validator checks min, max and kinds | new `studio/workspace/kinds/hierarchy.js`, `explorerModel.js`, new `games/ashenspire/studio/hierarchy.json` | Code | M | KR1, KR5 |
+| KR7 | Drag and drop over the rules: drop child on parent, drag out to unlink, forbidden drops explain why | `tileDragDrop.js`, `workspace/explorer/explorerDnd.js`, `explorerDrop.js` | Code | M | KR6 |
+| KR8 | Action registry and right-click menu: create child, duplicate as variant (`extends`), convert (mapping-defined), find references, open in Code view; menu entries are data | `contextMenuHandlers.js`, `tileActionHandlers.js`, `tileRecordActions.js`, `workspace/gallery/galleryTileMenu.js`, new `studio/workspace/kinds/kindActions.js` | Code | M | KR6 |
+| KR9 | Kind editor: kinds, fields, sections and containment rules are records of a built-in `kind` kind, so adding a kind or re-parenting is a Studio edit | new `games/ashenspire/studio/kinds/kind.json`, `KindEditor` sections | Studio edit once KR1 to KR8; small code for the meta-kind | M | KR8 |
+| KR10 | Move to config: from a coverage `#anchor` source, write the JSON entry with a `$note`, run a codemod for safe shapes (numbers, string lists, constant tables), run the output proof, open a review branch; "Make built-in" where a module marks a value internal | new `tools/move-to-config.mjs`, new `studio/workspace/kinds/moveToConfig.js`, `tools/studio-coverage.mjs` | Code | L | KR8 |
 
-| Task | What | Files | Size | Needs |
+### 0c. Game package boundary
+
+| Task | What | Files | How | Size | Needs |
+| --- | --- | --- | --- | --- | --- |
+| PK1 | Manifest `studio` block (kinds, hierarchy, sections, field sets, text, adapter); Studio opens a game from it (`--game`); storage keys and schema names from the manifest id | `games/ashenspire/game.json`, `tools/score-studio/launch.mjs`, `studio/boot.js`, `cardEditorDock.js`, `customDecks.js`, `galleryZoom.js` and the other key holders | Code | M | |
+| PK2 | Move the game's sections and field sets into the game package; Studio reads them by manifest path | `tools/score-studio/contentEditor/{contentEditor.json,sections,fieldSets}` to `games/ashenspire/studio/`, `contentEditor/contentConfig.js`, `coverage-rules.json` (`settings.contentEditor`) | Code (mechanical) | S | PK1 |
+| PK3 | Class lists in Studio code read from data | `deckCatalog.js`, `studio/cardModel.js`, `studio/studioState.js`, `studioToolsModal.js` | Code | S | |
+| PK4 | Subclass table to JSON (`classes.json` entries with `parent`) | `src/model/subclassCardGenerator.js`, `src/model/subclassCatalogExport.js`, `content/source/classes.json`, `tools/score-studio/subclassCatalog.js` | Code | S | |
+| PK5 | Game adapter: Studio's imports of `src/` go through `games/ashenspire/studio/adapter.js`; one PR per import family (text templates, combat power and scoring, charged cost, the rest) | `tools/score-studio/**`, new adapter | Code | L total, S each | PK1 |
+
+### 0d. Engine split and the Modules pane
+
+| Task | What | Files | How | Size | Needs | ER |
+| --- | --- | --- | --- | --- | --- | --- |
+| EN1 | Kernel reads content kinds and their validators from module manifests, not by name (`enemyCards`, `enemyRelics`, `character.enemy`) | `engine/kernel/gameConfig.js`, `engine/modules/*/module.json` | Code | M | | Yes |
+| EN2 | Module instances (tiers) move from `module.json` to game data | `engine/modules/enemies/module.json`, `games/ashenspire/bundles/core/bundle.json` | Code | S | EN1 | Yes |
+| G1 | Modules pane, composition: one line per module, on or off, mode, replace with another module of the same contract | new section over `games/ashenspire/game.json` and `presets/core.json` | Studio edit once X5 | M | X5 | |
+| G2 | Modules pane, settings: every module's settings drawn from its schema, the module default beside the game value; hook and trigger vocabularies listed | new section over `bundles/core/bundle.json` | Studio edit once X3 | L | X3, X5 | |
+
+### 0e. Earlier enablers (unchanged)
+
+| Task | What | Files | How | Size |
 | --- | --- | --- | --- | --- |
-| S1a | Settings rows to JSON: every option's id, tab, topic, default, choices, order, device-only flag; prove the drawn rows are identical | `src/ui/models/SettingsRowsModel.js`, `src/model/settingsSync.js`, new `content/config/ui/settings/settingsRows.json` | L | |
-| S1b | Settings options section: reorder, default, choices, shown on or off | new `sections/settingsOptions.json` | M | S1a, X5 |
-| S2 | Settings layout to JSON and a section: tab order, groups, Advanced sections, release-visible sections, visibility rules | `src/ui/screens/settings.js`, `src/ui/models/AdvancedSettingsGroups.js`, `src/ui/models/SettingsCapabilitiesModel.js`, new `content/config/ui/settings/settingsLayout.json`, `sections/settingsLayout.json` | M | after S1a |
-| S3 | Title menu from JSON: entries, order, shown, label key; align or retire the unread `games/ashenspire/ui/screens/title.json` | `src/ui/screens/title.js`, new `content/config/ui/screens/title.json`, `sections/titleMenu.json` | M | U7 decision |
-| S4 | In-run menu section, with the tab panels and the save footer moved into `uiContent.json` | `src/ui/components/overlay.js`, `src/ui/models/MenuModels.js`, `content/config/ui/presentation/uiContent.json`, new `sections/inRunMenu.json` | S | |
-| S6 | UI defaults section over `balanceUi.json` (audio, accents, UI scale, text size, touch, HUD quick settings) | new `sections/uiDefaults.json` | S | |
-| S7 | One section each for pacing presets, startup gate, settings undo, save slots, tooltip help and confirmation policies | new `sections/presentationSettings.json`; `confirmationPolicies.json` also needs `content/framework/` in X5 | S | X5 |
-| G1 | Modules pane, composition: one line per module with on or off and mode | new `sections/modules.json` over `games/ashenspire/game.json` and `presets/core.json` | M | |
-| G2 | Modules pane, settings: every module's bundle settings drawn from its schema, the module default shown beside it | new `sections/moduleSettings.json` over `bundles/core/bundle.json` | L | X3, X5 |
+| X1 | File-pattern sections (`fileMatch` glob) | `contentEditor/fileSections.js`, README, new test | Code | S |
+| X2 | Colour field type | new `formKit/colourField.js`, `fieldRenderers.js`, `contentEditorUi.json` | Code | S |
+| X3 | Schema field type from `settings.schema.json` | new `formKit/schemaFields.js`, `fieldRenderers.js` | Code | M |
+| X4 | CSV table section kind | `contentSection.js`, `csvText.js`, `fileCodecs.js` | Code | M |
+| X5 | Open write roots and rebuilds (`content/hud-layout/`, `engine/modules/`, `engine/mechanics/`, `games/ashenspire/studio/`) | `tools/owner/ownerTools.json`, `contentEditor/contentApi.json` | Code | S |
 
-Parallel lanes: {S1a then S1b then S2}, {S3}, {S4}, {S6, S7}, {G1 then G2}.
+X6 (the old coverage gate) is folded into Q1.
+
+Lanes: {Q1}, {Q2}, {Q3}; {PK1 then PK2, PK5}; {PK3}; {PK4}; {KR1 then KR3, KR4, KR5 then KR6 then
+KR7, KR8 then KR9, KR10}; {KR2 after KR1 and X5}; {EN1 then EN2}; {X1}, {X2}, {X3 then G2},
+{X4}, {X5 then G1}. KR3 to KR5 touch different folders and run together.
+
+## Phase 1: characters, enemies, encounters and the battlefield
+
+Replaces the old E1, E2, E4 and K1. The proof rule: every enemy's seeded fights stay byte-identical
+until CM11 switches a character to built (CHARACTER-MODEL.md, section 8).
+
+| Task | What | Files | How | Size | Needs | ER |
+| --- | --- | --- | --- | --- | --- | --- |
+| CM0 | Seeded replay snapshots: all 65 enemies, 5 seeds each, action log, intents, rng draws per stream, end state | new `tests/character-replay.test.mjs`, new `tools/character-replay.mjs` (coresim path), snapshot fixtures | Code | M | | Yes |
+| CM1 | Character, Class, Loadout and Deck kinds with tiles, box art, sections and containment rules | `games/ashenspire/studio/kinds/*.json`, `hierarchy.json` | Studio edit once KR1 to KR9 | M | KR9 | |
+| CM2 | Player character sheets: `enemy-sheets.mjs` becomes `character-sheets.mjs` for every character; `characters.json` fully generated and byte-equal | `tools/enemy-sheets.mjs`, `games/ashenspire/packs/core/characters/`, `characters.json` | Code (tool) | M | | |
+| CM3 | Class records: subclasses, card pool, specials, relics and offered kits on the Class; `cardPools.json` `byClass` and `starterDeck.json` `classSpecials` become generated views | `content/source/classes.json`, build step, `games/ashenspire/packs/core/{cardPools,starterDeck}.json` | Code (build), then Studio edit | M | PK4, CM1 | |
+| CM4 | Loadout records: relics, equipment by slot, decks; kits (`startingKits.csv`) and `defaultGear`/`defaultRelics` compile from them; output unchanged | `content/source/studioLoadouts.json`, `loadoutStore.json`, build step | Code (build), then Studio edit | M | CM1, CM2 | |
+| CM5 | Deck records for every character; sheet `deck`, `reserve` and `ai` hints become Deck entries (weight, repeat cap, lock) | `content/source/studioDecks.json`, `tools/character-sheets.mjs` | Code (tool), then Studio edit | M | CM2 | |
+| CM6 | Moves to cards: a card twin for each of the 237 moves; `def.moves` projected from cards and entries; golden test equals today's moves; CM0 snapshots unchanged | `src/model/enemyProjection.js`, `src/model/enemyMoveSources.js`, `games/ashenspire/packs/core/enemyCards.json` | Code | L | CM0, CM5 | Yes |
+| CM7 | Delete `moves` from `act*Enemies.json`; the remaining fields (HP range, art faces, exposure) move to the sheets | `content/source/act*Enemies.json`, sheets | Studio edit once CM6 | M | CM6 | |
+| CM8 | One combatant factory for player and enemies | `src/model/state.js`, `src/engine/runCombat.js`, `src/engine/combat.js` | Code | M | CM6 | Yes |
+| CM9 | Intents from cards; plans store `cardId`; save reader accepts `moveId` | `src/engine/combat.js`, `combatRoundsAdapter.js`, `enemyIntentProjection.js`, `src/model/enemyMoveCards.js`, `src/engine/save.js` | Code | M | CM8 | Yes |
+| CM10 | AI policies (`weighted`, `sequence`, `scored`) and profiles; `lowHp*` and `smashIntoBlockBias` wired, neutral in Core; retreat offer, weight override, repeat-cap fallback, move cost and queue sizes become profile settings | new `src/engine/aiPolicies.js`, `src/engine/combat.js`, `combatRoundsAdapter.js`, `engine/modules/enemies/{defaults.json,settings.schema.json}`, `bundles/core/bundle.json` | Code; knobs are a Studio edit via G2 | M | CM9, G2 | Yes |
+| CM11 | Piles on any combatant and built mode (opt-in per character, `enemyDeck` rng stream) | `src/engine/cardZones.js`, `combat.js`, `combatSnapshot.js` | Code | L | CM10 | Yes |
+| CM12 | Convert scripted to built and back: a mapping-defined action; round-trip test over every character | `games/ashenspire/studio/kinds/character.json` (`actions`), mapping JSON | Studio edit once KR8 | S | KR8, CM5 | |
+| CM13 | The player's run builds from Character, Class and Loadout records through the factory; run stamps `characterId`, `loadoutId`, `characterModelVersion` | `src/model/state.js` `createRunState`, `src/model/loadout/*` | Code | M | CM4, CM8 | Yes |
+| CM14 | Retire `legacyMove`, `tools/enemy-decks-convert.mjs` and the legacy reader | `src/model/enemyProjection.js`, tools | Code | S | CM13 | Yes |
+| E3 | Enemy relics: the Relic kind covers `enemyRelics.json` | kind file | Studio edit once KR1 | S | KR1 | |
+| E5 | Enemy intent numbers out of `src/content/enemyKnowledge.js`; section over both files | `content/source/balanceEnemyKnowledge.json`, `combatIntent.json` | Studio edit once KR10 (Move to config) | M | KR10 | |
+| E6 | Enemy art sizes, pose clips and stance sprites to JSON; sprite preview | `src/content/enemyExpansion.js`, `enemyArt.js`, `enemyStanceSprites.js` | Studio edit once KR10; preview is code | M | KR10 | |
+| E7 | Templates: each kind's `template` field, plus `games/ashenspire/templates.json` and `engine/modules/*/templates/` | kind files | Studio edit once KR1 | S | KR1, X5 | |
+| B1 | Encounters section: characters with the enemy flag, weight, pool, seat, floor and target bands | new section over `content/source/*Encounters.json` | Studio edit once X1 | S | X1, CM1 | |
+| B2 | Seats and tiers section | new section over `seats.json`, `balanceSeatTiers.json`, `balanceBossTiers.json`, `legacyActBosses.json` | Studio edit | S | | |
+| B3 | Battlefield constants to config (sprite scales, spawn rows, grid, presets, themes, timings) | `src/model/advancedConfig.js`, `formationLayout.js`, `src/content/formationPositioningPresets.js`, `sceneThemes.js`, `src/ui/components/battlefieldStage.js` | Studio edit once KR10; leftovers code | M | KR10 | |
+| B4 | Battlefield pane; the Play pane fights a chosen character or encounter | new sections; `studio/workspace/hosted/playPane.js` | Code (pane), sections Studio edit | L | B3, X2, X5 | |
+| B5 | Encounter rules to config (no-repeat window, boss pick by seat) | `src/engine/encounters.js`, `src/engine/actmap.js`, `src/main.js` | Studio edit once KR10 | S | KR10 | Yes |
+
+Lanes: {CM0}, {CM1 after KR9}, {CM2 then CM5 then CM6 then CM7}, {CM3}, {CM4}, then
+{CM8 then CM9 then CM10 then CM11}, {CM12}, {CM13 then CM14}; {E3, E7}, {E5}, {E6}, {B1}, {B2},
+{B3 then B4}, {B5}. CM6 to CM11 share `combat.js` and `combatRoundsAdapter.js`: one at a time.
+
+## Phase 2: settings, menus and the descriptive UI layer
+
+The owner decided the game reads its descriptive UI files (`engine/ui/**`,
+`games/ashenspire/ui/screens/*.json`); they are not retired.
+
+| Task | What | Files | How | Size | Needs | ER |
+| --- | --- | --- | --- | --- | --- | --- |
+| UI1 | Runtime reads the descriptive UI layer: a screen loader over `games/<game>/ui/screens/*.json` and `engine/ui/components/*.json`; one screen per PR after the loader; screenshots unchanged | new `src/ui/screenLoader.js`, `src/ui/screens/<screen>.js`, the screen JSON | Code (loader once), then Studio edit per screen | L total, M each | | |
+| S1a | Settings rows to JSON; drawn rows identical | `src/ui/models/SettingsRowsModel.js`, `src/model/settingsSync.js`, new `settingsRows.json` | Studio edit once KR10; leftovers code | L | KR10 | |
+| S1b | Settings options section | new section | Studio edit | M | S1a, X5 | |
+| S2 | Settings layout to JSON and a section | `src/ui/screens/settings.js`, `AdvancedSettingsGroups.js`, `SettingsCapabilitiesModel.js` | Studio edit once KR10 | M | after S1a | |
+| S3 | Title menu read from `games/ashenspire/ui/screens/title.json` | `src/ui/screens/title.js`, the screen JSON | Studio edit once UI1 loader | M | UI1 | |
+| S4 | In-run menu section; tab panels and save footer to `uiContent.json` | `src/ui/components/overlay.js`, `MenuModels.js` | Studio edit once KR10 | S | KR10 | |
+| S6 | UI defaults section over `balanceUi.json` | new section | Studio edit | S | | |
+| S7 | Pacing presets, startup gate, undo, save slots, tooltip help, confirmation policies | new section | Studio edit | S | X5 | |
+
+Lanes: {UI1 loader, then one lane per screen}, {S1a then S1b then S2}, {S3 after UI1}, {S4},
+{S6, S7}.
 
 ## Phase 3: UI look
 
-| Task | What | Files | Size | Needs |
+| Task | What | How | Size | Needs |
 | --- | --- | --- | --- | --- |
-| U1 | Theme pane: palette, high-contrast and colour-blind themes, type scale, motion; build `content/framework/theme.json` from `tokens.json` so they never drift | new `sections/theme.json`; `tools/framework-data-build.mjs`, `content/framework/theme.json` | M | X2, X5 |
-| U2 | UI components folder section (sizes, layers, parts; token picker for `$var`); card face layout as a hosted pane | new `sections/uiComponents.json`; `studio/workspace/hosted/toolPanes.js` for `tools/card-layers` | M | X5 |
-| U3 | Screens and HUD layout sections | new `sections/screens.json`, `sections/hudLayout.json` | S | X5 |
-| U4 | Presentation folder section (animations, effect anchors and playback, floaters, screen shake), reusing the Effects tab preview for timing files | new `sections/presentation.json` | M | X5 |
-| U5 | Raw colours to tokens, one PR per file: `kit.css`, `combat.css`, `ui.css`, `player-polish.css`, `prologue.css`, `illustrated-cards.css`, `corrupted-cards.css`, `map.css`, then `src/ui/assets.js`, `cardArtComposition.js`, `proceduralCardArt.js`, `fx.js` | that file, `content/config/ui/tokens.json`, `tools/style-lint-baseline.json` | L total, S each | U1 |
-| U6 | JS-only screen layouts to JSON, one PR per screen (reward, rest, gameover, about, bestiary, history, settings, title...) and the inspector section order | `src/ui/screens/<screen>.js`, new `content/config/ui/screens/<screen>.json`; `src/ui/models/CombatantInspectorSections.js` | L total, M each | U3 |
-| U7 | Owner decision on the descriptive UI layer (`engine/ui/**`, `games/ashenspire/ui/screens/*.json`): drive the runtime from it, or retire it | decision first; then a plan of its own | L | |
-
-Parallel lanes: every U5 file is its own lane; every U6 screen is its own lane.
+| U1 | Theme pane; `content/framework/theme.json` built from `tokens.json` | Studio edit once X2; build script is code | M | X2, X5 |
+| U2 | UI components folder section; card face layout as a hosted pane | Studio edit; hosted pane is code | M | X5 |
+| U3 | Screens and HUD layout sections | Studio edit | S | X5, UI1 |
+| U4 | Presentation folder section (animations, anchors, floaters, shake) | Studio edit | M | X5 |
+| U5 | Raw colours to tokens, one PR per file (`kit.css`, `combat.css`, `ui.css`, ...) | Studio edit once KR10 handles CSS colours; else code | L total, S each | U1 |
+| U6 | JS-only screen layouts to screen JSON, one PR per screen, and the inspector section order | Studio edit once UI1 | L total, M each | U3, UI1 |
 
 ## Phase 4: cards, combat rules and decks
 
-| Task | What | Files | Size | Needs |
+| Task | What | How | Size | Needs |
 | --- | --- | --- | --- | --- |
-| C1 | Balance files section: one entry per `content/source/balance*.json`, number rows with the `$note` as hover; plus the rest of `actionCosts.json` and the oath block | new `sections/balanceFiles.json`; `sections/cardLimits.json`, `contentEditor.json` (identityConflicts) | M | X1 |
-| C3 | Cards: route class card edits to their source file on File > Save; a Variants block; base-cards pack sections | `tools/score-studio-save.mjs`, `tools/score-studio/studioSaveFiles.json`, `studio/packCardSave.js`, `studio/workspace/inspector/` (new variants section), new `sections/baseCards.json` | M | |
-| C4 | Card overlays and expansion tables sections | new `sections/cardOverlays.json` | M | |
-| C5 | Tag tree CSV sections (nodes, terms, variables, relations, bindings, families, profiles) | new `sections/tagTree.json` | M | X4 |
-| R1 | Statuses and matchup sections completed (icon, stack mode, decay, tint, modifiers; status caps, ward, ratings) | `contentEditor.json` (statuses), `sections/preventionRules.json`, `sections/counterStacks.json` | S | |
-| R2 | Combat rules sections: matchups, stance defense and reading, stance definitions, spell traditions, cost growth, protection, use limits, node effects, feature catalogue | new `sections/combatRules*.json` | M | |
-| R3 | Expansion status rows to `statuses.json` | `src/content/combatStatusRules.js`, `content/source/statuses.json`, `tools/mechanics-generate.mjs` | M | after R1 |
-| R4 | Portable mechanics: model defaults as number rows | new `sections/portableMechanics.json` over authored `engine/mechanics/*/model.schema.json` | M | X5 |
-| D1 | Decks: starting kits CSV, weapon card packages, deploy targets | new `sections/deckSources.json`; `studio/deployPane.js` | S | X4 |
+| C1 | Balance files section (every `balance*.json`, `$note` as hover), `actionCosts.json`, the oath block | Studio edit | M | X1 |
+| C3 | Cards: class card edits saved to their source file; Variants block; base-cards pack sections | Studio edit once KR2 and KR8 (variants are `extends`) | M | KR2, KR8 |
+| C4 | Card overlays and expansion tables sections | Studio edit | M | |
+| C5 | Tag tree CSV sections | Studio edit | M | X4 |
+| R1 | Statuses and matchup sections completed | Studio edit | S | |
+| R2 | Combat rules sections (matchups, stance rules, traditions, cost growth, protection, use limits, node effects, features) | Studio edit | M | |
+| R3 | Expansion status rows to `statuses.json` | Code (ER) | M | after R1 |
+| R4 | Portable mechanics model defaults as rows | Studio edit once X3 | M | X3, X5 |
+| D1 | Starting kits, weapon card packages, deploy targets: Deck and Loadout kinds cover them | Studio edit once CM4, CM5 | S | CM4, CM5 |
 
-Parallel lanes: {C1}, {C3}, {C4}, {C5}, {R1 then R3}, {R2}, {R4}, {D1}.
+## Phase 5: map, progression and items
 
-## Phase 5: map, progression, classes and items
-
-| Task | What | Files | Size | Needs |
+| Task | What | How | Size | Needs |
 | --- | --- | --- | --- | --- |
-| M1 | Map rules completed (bosses, hidden and visible types, floor types, map mode, fog rules) | `contentEditor.json` (mapRules) | S | |
-| M2 | Act shape from JSON: `games/ashenspire/maps/act*.json` becomes the authority; boss place names to Wording | `src/content/mapconfig.js`, `games/ashenspire/maps/act*.json`, `content/source/mapActShape.json`, `src/content/bossDestinations.js`, `uiStrings.csv`; new `sections/acts.json` | M | |
-| M3 | Rewards, shops and rests sections completed | `contentEditor.json` (rewardRules, shopRules), new `sections/rests.json`, `sections/shopKinds.json` | S | |
-| M4 | Progression sections: feats, relics, lessons, unlock rows, class tree and mastery | new `sections/progression*.json` | M | C1, X4 |
-| M5 | Events and quest chains sections | new `sections/events.json`, `sections/questChains.json` | M | |
-| K1 | Classes and characters: player characters, player stats and growth, creation, attributes, derived stats, companions, skill feats | new `sections/classes*.json` | M | |
-| K2 | Outfits section with art preview | new `sections/outfits.json` | S | X4 |
-| I1 | Items tab Save: write item edits back to `gear.json` and the equipment CSVs, like the card Save | `studio/itemEdits.js`, `itemInspector.js`, `tools/score-studio-save.mjs`, new `tools/score-studio-pack-items.mjs`, `studioSaveFiles.json` | L | |
-| I2 | Item sections: flasks, books, tokens, sigils, properties, equipment types; relic fields completed | new `sections/items*.json`; `contentEditor.json` (relics) | M | C1 |
-
-Parallel lanes: every task here is its own lane, except M1, M3 and I2 share `contentEditor.json` lines.
+| M1 | Map rules completed | Studio edit | S | |
+| M2 | Act shape from `games/ashenspire/maps/act*.json`; boss place names to Wording | Code (ER), then Studio edit | M | |
+| M3 | Rewards, shops and rests sections completed | Studio edit | S | |
+| M4 | Progression sections (feats, relics, lessons, unlocks, class tree, mastery) | Studio edit | M | C1, X4, CM3 |
+| M5 | Events and quest chains sections | Studio edit | M | |
+| K2 | Outfits section with art preview | Studio edit; preview reuses KR3 box art | S | X4 |
+| I1 | Items Save to `gear.json` and the equipment CSVs | Studio edit once KR2 | S | KR2 |
+| I2 | Item sections (flasks, books, tokens, sigils, properties, equipment types; relic fields) | Studio edit | M | C1 |
 
 ## Phase 6: audio and text
 
-| Task | What | Files | Size | Needs |
+| Task | What | How | Size | Needs |
 | --- | --- | --- | --- | --- |
-| A1 | Audio pane: music beds, gains, scales, region music, sound recipes, families and hit tiers, with a Play button | new `sections/audio.json`; new `studio/workspace/hosted/audioPreview.js` | M | |
-| A2 | Audio routing to JSON: screen to bed, event to recipe, mixer numbers | `src/ui/audio.js`, `src/main.js`, `src/ui/fx.js`, new `content/source/audioRouting.json` | M | after B5 (`src/main.js`) |
-| A3 | Score parameters to JSON (tempo, key, instruments, motif per score); the scores stay code | `music/score/*.mjs`, new `content/source/musicScores.json` | L | |
-| T1 | Text sections with the wording field: speakers, event speakers, lore, prevention tooltips, terms | new `sections/text*.json` | S | X4 |
-| T2 | Strings in JS to `uiStrings.csv`, one PR per file (customize.js, offlinePlay.js, profileNotice.js, settings.js, input.js, prologue.js, advancedConfig.js...) | that file, `uiStrings.csv`, `tools/uistrings-baseline.json` | L total, S each | |
+| A1 | Audio pane with a Play button | Studio edit; the preview is code | M | |
+| A2 | Audio routing to JSON | Studio edit once KR10 | M | after B5 |
+| A3 | Score parameters to JSON; scores stay code | Code | L | |
+| T1 | Text sections (speakers, lore, prevention tooltips, terms) | Studio edit | S | X4 |
+| T2 | Strings in JS to `uiStrings.csv`, one PR per file | Studio edit once KR10 handles strings | L total, S each | KR10 |
+
+## What still needs code after Phase 0
+
+Kept small on purpose. Every item's knobs are Studio-editable when it lands.
+
+- Guards and infrastructure: Q1 to Q3, KR1 to KR10, PK1 to PK5, EN1, EN2, X1 to X5.
+- Engine behaviour (ER): CM0, CM6, CM8 to CM11, CM13, CM14, R3, M2.
+- Build tools: CM2 to CM5 (one-time compile steps, then Studio edits).
+- Previews and panes: B4, E6 preview, A1 preview, U1 build script, U2 hosted pane, UI1 loader.
+- A3 score parameters.
 
 ## Decisions needed from the owner
 
-- Make the game read `engine/ui/**` and `games/ashenspire/ui/screens/*.json`, or retire them? A or B.
-  - Blocks U7 and the shape of S3 (title menu).
-- Enemy AI settings `lowHp*` and `smashIntoBlockBias` are declared but unread: wire them or drop them?
-  - Decides part of E4.
-- Should enemy moves stay in `act*Enemies.json`, or move into the enemy sheets? Stay or move.
-  - E2 edits them where they are; moving them is a separate code task.
+Settled 2026-12-05: the game reads the descriptive UI layer (UI1, S3); `lowHp*` and
+`smashIntoBlockBias` are wired, neutral in Core (CM10); enemy moves become cards (CM5 to CM7).
+
+Open (defaults in CHARACTER-MODEL.md, section 14; the plan follows the default until answered):
+
+- AI weights on the deck entry or on the character? A or B.
+  - Decides the Deck kind fields (CM5).
+- Every character needs a Class, or Class optional for scripted ones? A or B.
+  - A adds class records for 65 enemies before CM1 lands.
+- A Loadout with several decks: merged or one active? A or B.
+  - Decides the pile code (CM11).
+- One player Character per class, or one Character with class picked at creation? A or B.
+  - B changes creation and saves (CM13).
+- Subclass as a Class with `parent`, or its own kind? A or B.
+  - Decides PK4 and CM3.
+- Built characters use the bias defaults 1.5, 2, 1.3, or 1 until tuned? A or B.
+  - Changes how built enemies play from day one (CM11).
+- Old mid-fight saves: map `moveId` to `cardId`, or let the build wipe drop them? A or B.
+  - A keeps a legacy index until CM14.
+- Class, Loadout and Deck files stay in `content/source/`, or move to `games/ashenspire/packs/core/`? A or B.
+  - B fits the package rule but is a large move.
 
 ## Order at a glance
 
-1. Phase 0 enablers, all at once.
-2. Phase 1 (enemies, encounters, battlefield) and Phase 2 (settings, menus, modules) in parallel lanes.
-3. C1 early in Phase 4: one section lifts 35 balance files across five areas.
-4. Phase 3 colour and screen migrations run as many small PRs in the background.
-5. Phases 5 and 6 fill the rest; X6 keeps new config from slipping past Studio.
+1. Phase 0: guards (Q1 to Q3) first, then the kind registry lanes and the package boundary.
+2. Phase 1 starts with CM0 (snapshots) and the data tasks in parallel with late Phase 0; engine steps
+   CM8 to CM11 run one at a time with an engine reviewer.
+3. Phases 2 to 6 are mostly Studio edits and Move to config runs, many small PRs in parallel.
+4. The ratchet floor rises at each phase end until 100%.
