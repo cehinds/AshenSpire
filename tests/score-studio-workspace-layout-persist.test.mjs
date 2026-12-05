@@ -244,6 +244,32 @@ test('a corrupt stored layout is dropped, even as the default, and start-up fall
   assert.equal(GetLayoutName(), builtIn.name);
 });
 
+test('stored layouts with a cycle or a shared child are dropped, even as the default', () =>
+{
+  const loops = [
+    { P: ['P'] },
+    { A: ['B'], B: ['A'] },
+    { A: ['X'], B: ['X'] },
+  ];
+  keepTwoLayouts();
+  const record = JSON.parse(store.get(LIBRARY_STORAGE_KEY));
+  loops.forEach((tree, index) =>
+  {
+    record.savedLayouts.push({
+      name: `Loop ${index}`,
+      panels: { tree, zones: { right: Object.keys(tree) } },
+      folded: [],
+    });
+  });
+  record.defaultLayout = 'Loop 0';
+  store.set(LIBRARY_STORAGE_KEY, JSON.stringify(record));
+  dropDockStorage();
+  startOver();
+  StartPanels();
+  assert.deepEqual(GetSavedLayouts().map((layout) => layout.name), [MINE, OTHER]);
+  assert.deepEqual(GetPanels(), FreshStart(null, [], null).panels);
+});
+
 test('Reset layout with no chosen default is the built-in default', () =>
 {
   useStorage('');

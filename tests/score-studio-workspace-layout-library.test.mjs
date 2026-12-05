@@ -29,6 +29,7 @@ import {
     UniqueLayoutName,
 } from '../tools/score-studio/studio/workspace/panels/panelsLayoutLibrary.js';
 import { ConfigureKit } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
+import { IsSafePanels } from '../tools/score-studio/studio/workspace/panels/panelsLayoutCheck.js';
 import * as store from '../tools/score-studio/studio/workspace/panels/panelsStore.js';
 import {
     AddLayoutsFromFile,
@@ -267,6 +268,33 @@ test('a file with the wrong shape inside is refused with a message, never a thro
         assert.deepEqual(result.entries, [], text);
         assert.ok(result.problem, text);
     });
+});
+
+const LOOPING_TREES = {
+    selfCycle: { P: ['P'] },
+    indirectCycle: { A: ['B'], B: ['A'] },
+    longCycle: { A: ['B'], B: ['C'], C: ['A'] },
+    sharedChild: { A: ['X'], B: ['X'] },
+};
+
+test('a tree with a cycle or a shared child is refused on import', () =>
+{
+    Object.entries(LOOPING_TREES).forEach(([label, tree]) =>
+    {
+        const result = ReadLayoutImport(fileWith({
+            panels: { tree, zones: { right: Object.keys(tree) } },
+        }));
+        assert.deepEqual(result.entries, [], label);
+        assert.ok(result.problem, label);
+    });
+});
+
+test('a long straight tree is accepted and does not overflow the stack', () =>
+{
+    const tree = Object.fromEntries(
+        Array.from({ length: 5000 }, (_, index) => [`N${index}`, [`N${index + 1}`]]),
+    );
+    assert.equal(IsSafePanels({ tree, zones: {} }), true);
 });
 
 test('a file over the size or layout count is refused and says why', () =>

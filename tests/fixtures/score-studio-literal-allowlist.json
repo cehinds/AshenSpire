@@ -1306,7 +1306,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/panels/panelsLayoutCheck.js": {
-      "max": 2
+      "max": 4
     },
     "tools/score-studio/studio/workspace/panels/panelsLayoutLibrary.js": {
       "max": 3
