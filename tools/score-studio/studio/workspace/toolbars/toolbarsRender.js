@@ -1,0 +1,238 @@
+// Draws the movable toolbars: one bar per group (built once, its controls are Row B's own
+// elements), tray rows on the four edges, rows at a pane's head and floating windows. Bars are
+// moved between places, never rebuilt, so the search box, filter anchor and history buttons keep
+// their bindings (docs/design/studio-movable-toolbars.md).
+import kit from '../config/kit.json' with { type: 'json' };
+import render from '../config/panelsRender.json' with { type: 'json' };
+import rowB from '../config/rowB.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { El, Pixels } from '../kit/el.js';
+import { DrawnPlacement } from './toolbarsModel.js';
+
+const { toolbars, toolbarOrder } = rowB;
+const { classes, attributes, textKeys, selectors, groups, edges, topEdge } = toolbars;
+const { tags } = kit;
+const bars = new Map();
+let parking = null;
+let lastSignature = null;
+
+function byId(id)
+{
+    return document.getElementById(id);
+}
+
+function hostOf(edge)
+{
+    const id = edge === topEdge
+        ? rowB.ids.toolbar
+        : toolbars.trayIds[edge];
+    return byId(id);
+}
+
+function buildGrip()
+{
+    const grip = El(tags.span, classes.grip, toolbars.gripGlyph);
+    grip.title = StudioText(textKeys.gripTip);
+    return grip;
+}
+
+function buildBar(group)
+{
+    const name = StudioText(textKeys.namePrefix + group.id);
+    const bar = El(tags.div, classes.bar);
+    bar.setAttribute(attributes.toolbar, group.id);
+    bar.setAttribute(attributes.role, attributes.roleValue);
+    bar.setAttribute(attributes.label, name);
+    bar.append(buildGrip());
+    return bar;
+}
+
+/** Every bar, by toolbar id (empty until the bars are built). */
+export function ToolbarBars()
+{
+    return bars;
+}
+
+/** The Row B controls by data-key, wherever they sit now (in a bar or still in the row). */
+export function ToolbarControls()
+{
+    const host = hostOf(topEdge);
+    const loose = [...host.querySelectorAll(selectors.barControl)];
+    const barred = [...bars.values()]
+        .flatMap(bar => [...bar.querySelectorAll(selectors.barControl)]);
+    return new Map([...loose, ...barred]
+        .map(node => [node.dataset[toolbarOrder.keyAttribute], node]));
+}
+
+function ensureBars()
+{
+    if (bars.size > 0)
+    {
+        return;
+    }
+    const row = El(tags.div, classes.row);
+    groups.forEach(group =>
+    {
+        const bar = buildBar(group);
+        bars.set(group.id, bar);
+        row.append(bar);
+    });
+    hostOf(topEdge).prepend(row);
+}
+
+function keysInOrder(group, order)
+{
+    return [...group.keys].sort((first, second) => order.indexOf(first) - order.indexOf(second));
+}
+
+/** Builds the bars once and puts each group's controls into its bar, in the Customize order. */
+export function ArrangeBars(order)
+{
+    const controls = ToolbarControls();
+    ensureBars();
+    groups.forEach(group =>
+    {
+        const bar = bars.get(group.id);
+        keysInOrder(group, order)
+            .filter(key => controls.has(key))
+            .forEach(key => bar.append(controls.get(key)));
+    });
+}
+
+function allHidden(nodes)
+{
+    return nodes.length > 0 && nodes.every(node => node.hidden);
+}
+
+/** Hides a bar whose controls are all hidden, and a row whose bars are all hidden. */
+export function SyncBarVisibility()
+{
+    bars.forEach(bar =>
+    {
+        const controls = [...bar.querySelectorAll(selectors.barControl)];
+        bar.hidden = allHidden(controls);
+    });
+    document.querySelectorAll(selectors.rows).forEach(row =>
+    {
+        row.hidden = allHidden([...row.querySelectorAll(selectors.rowBars)]);
+    });
+}
+
+function parkingLot()
+{
+    parking = parking || document.createDocumentFragment();
+    return parking;
+}
+
+/** Sets the bars inside a part of the page aside before the dock redraws it. */
+export function ParkBarsIn(root)
+{
+    bars.forEach(bar =>
+    {
+        const row = bar.closest(selectors.paneRow);
+        if (row && root.contains(row))
+        {
+            parkingLot().append(bar);
+        }
+    });
+}
+
+function clearDrawn()
+{
+    bars.forEach(bar => parkingLot().append(bar));
+    document.querySelectorAll(selectors.drawn).forEach(node => node.remove());
+}
+
+function buildRow(ids, extraClass)
+{
+    const row = El(tags.div, classes.row);
+    if (extraClass)
+    {
+        row.classList.add(extraClass);
+    }
+    ids.forEach(id => row.append(bars.get(id)));
+    return row;
+}
+
+function drawEdges(placement)
+{
+    edges.forEach(edge =>
+    {
+        const host = hostOf(edge);
+        if (host)
+        {
+            host.prepend(...placement[edge].map(ids => buildRow(ids)));
+        }
+    });
+}
+
+function paneNodes(frame)
+{
+    const nodes = new Map();
+    frame.querySelectorAll(render.selectors.anyNode).forEach(node =>
+    {
+        const id = node.dataset[render.dataKeys.node];
+        if (!nodes.has(id))
+        {
+            nodes.set(id, node);
+        }
+    });
+    return nodes;
+}
+
+function drawPanes(placement, nodes)
+{
+    Object.entries(placement[toolbars.placementKeys.panes]).forEach(([paneId, ids]) =>
+    {
+        const node = nodes.get(paneId);
+        const row = buildRow(ids, classes.paneRow);
+        const head = node.querySelector(selectors.paneHead);
+        if (head)
+        {
+            head.after(row);
+            return;
+        }
+        node.prepend(row);
+    });
+}
+
+function buildFloat(id, position)
+{
+    const win = El(tags.div, classes.floatWin);
+    win.style.left = Pixels(position.x);
+    win.style.top = Pixels(position.y);
+    const title = StudioText(textKeys.namePrefix + id);
+    win.append(El(tags.div, classes.floatTitle, title), bars.get(id));
+    return win;
+}
+
+function drawFloats(placement)
+{
+    const layer = byId(toolbars.floatsLayerId);
+    const windows = Object.entries(placement[toolbars.placementKeys.floats])
+        .map(([id, position]) => buildFloat(id, position));
+    layer?.replaceChildren(...windows);
+}
+
+/**
+ * Puts every bar where the placement says. Does nothing when nothing changed since the last
+ * draw, so a dock repaint leaves the search box and its focus alone.
+ */
+export function DrawToolbars(frame, placement, isPhone, force)
+{
+    ensureBars();
+    const nodes = paneNodes(frame);
+    const drawn = DrawnPlacement(placement, id => nodes.has(id), isPhone);
+    const signature = JSON.stringify(drawn);
+    const parked = parking?.hasChildNodes();
+    if (!force && !parked && signature === lastSignature)
+    {
+        return;
+    }
+    lastSignature = signature;
+    clearDrawn();
+    drawEdges(drawn);
+    drawPanes(drawn, nodes);
+    drawFloats(drawn);
+    SyncBarVisibility();
+}

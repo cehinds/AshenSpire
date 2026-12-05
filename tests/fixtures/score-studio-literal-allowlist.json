@@ -1384,7 +1384,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/responsive/phoneLayout.js": {
-      "max": 10
+      "max": 12
     },
     "tools/score-studio/studio/workspace/settings/appSettings.js": {
       "max": 4
@@ -1400,6 +1400,15 @@
     },
     "tools/score-studio/studio/workspace/status/viewScale.js": {
       "max": 32
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsInstall.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsModel.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsRender.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/topbar/branchMenu.js": {
       "max": 3

@@ -177,6 +177,7 @@
   "toolbars": {
     "$note": "The movable toolbars: each one's name, and the tip of the grip you drag it by.",
     "names": {
+      "$note": "The six toolbars' names, by id.",
       "selection": "Selection",
       "history": "History",
       "codeTools": "Code tools",

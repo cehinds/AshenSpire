@@ -6,14 +6,7 @@ import { ClonePlain, ONE, ZERO } from '../panels/panelsShared.js';
 
 const { groups, edges, topEdge, placementKeys } = rowB.toolbars;
 const { panes: PANES_KEY, floats: FLOATS_KEY } = placementKeys;
-const ToolbarKinds = Object.freeze(
-    {
-        Edge: 'edge',
-        NewRow: 'newRow',
-        Pane: 'pane',
-        Float: 'float',
-    },
-);
+const ToolbarKinds = Object.freeze({ ...rowB.toolbars.targetKinds });
 
 function isPlainObject(value)
 {

@@ -27,6 +27,12 @@ import { StudioClassNames, StudioFallbackEntries } from './rowBEntries.js';
 import { BindGalleryFilter } from './rowBFilter.js';
 import { InstallToolbarMenus } from './rowBToolbarMenus.js';
 import {
+    ArrangeBars,
+    SyncBarVisibility,
+    ToolbarBars,
+    ToolbarControls,
+} from '../toolbars/toolbarsRender.js';
+import {
     IsPartShown,
     LoadToolbarPrefs,
     SaveToolbarPrefs,
@@ -67,7 +73,7 @@ function toolbarNode()
 
 function keyedControls()
 {
-    return [...toolbarNode().children].filter(node => node.dataset[toolbarOrder.keyAttribute]);
+    return [...ToolbarControls().values()];
 }
 
 /** The row's control keys in the order shown, with any control the order lacks last. */
@@ -109,12 +115,8 @@ function renderToolbar()
     byId(ids.kindDropdown).hidden = true;
     byId(ids.classDropdown).hidden = true;
     byId(ids.codeTools).replaceChildren(BuildCodeTools());
-    const byKey = new Map(keyedControls().map(node => [
-        node.dataset[toolbarOrder.keyAttribute],
-        node,
-    ]));
-    ui.prefs.order = ArrangedKeys(ui.prefs.order, [...byKey.keys()]);
-    ui.prefs.order.forEach(key => toolbar.append(byKey.get(key)));
+    ui.prefs.order = ArrangedKeys(ui.prefs.order, [...ToolbarControls().keys()]);
+    ArrangeBars(ui.prefs.order);
     toolbar.append(ToolbarPin());
     ApplyToolbarVisibility();
 }
@@ -130,6 +132,7 @@ export function ApplyToolbarVisibility()
             node.hidden = !IsPartShown(ui.prefs, key);
         }
     });
+    SyncBarVisibility();
 }
 
 /** Where the row stands for the menus that change it. */
@@ -284,7 +287,7 @@ function bindHistory()
 
 function bindReorder()
 {
-    MakeReorderable(toolbarNode(), {
+    ToolbarBars().forEach(bar => MakeReorderable(bar, {
         itemSelector: toolbarOrder.itemSelector,
         axis: REORDER_AXIS,
         allowControls: true,
@@ -293,7 +296,7 @@ function bindReorder()
             ReorderSubset(ui.prefs.order, key => key, keys, from, to);
             SetToolbarPrefs(ui.prefs);
         },
-    });
+    }));
 }
 
 function followStudio()

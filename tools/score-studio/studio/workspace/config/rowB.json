@@ -98,7 +98,7 @@
       "filter"
     ],
     "keyAttribute": "key",
-    "itemSelector": "#toolbar > [data-key]"
+    "itemSelector": "[data-key]"
   },
   "toolbars": {
     "$note": "Movable toolbars: Row B's controls grouped into named bars (words in studioText/workspaceRowB.json toolbars). The placement lives in the panels (layouts.json defaultPanels.toolbars).",
@@ -121,15 +121,38 @@
       "floatTitle": "tb-float-title",
       "vertical": "tb-vertical"
     },
-    "ids": {
-      "bottomTray": "tray-bottom",
-      "leftTray": "tray-left",
-      "rightTray": "tray-right",
-      "floatsLayer": "toolbar-floats"
+    "trayIds": {
+      "$note": "The tray element of each edge except the top, whose tray is Row B's own #toolbar (ids.toolbar).",
+      "bottom": "tray-bottom",
+      "left": "tray-left",
+      "right": "tray-right"
     },
+    "floatsLayerId": "toolbar-floats",
     "attributes": {
       "toolbar": "data-toolbar",
-      "role": "toolbar"
+      "role": "role",
+      "roleValue": "toolbar",
+      "label": "aria-label"
+    },
+    "textKeys": {
+      "namePrefix": "workspaceRowB.toolbars.names.",
+      "gripTip": "workspaceRowB.toolbars.gripTip"
+    },
+    "selectors": {
+      "$note": "What the render looks up: a bar's controls, every drawn row and float, a row's bars, a pane's head and the rows set at a pane.",
+      "barControl": ":scope > [data-key]",
+      "drawn": ".tb-tray-row, .tb-float",
+      "rowBars": ":scope > .tb-bar",
+      "rows": ".tb-tray-row",
+      "paneRow": ".tb-pane-row",
+      "paneHead": ":scope > .node-head"
+    },
+    "targetKinds": {
+      "$note": "The kinds of place a toolbar can be dropped (toolbarsModel.js).",
+      "Edge": "edge",
+      "NewRow": "newRow",
+      "Pane": "pane",
+      "Float": "float"
     },
     "gripGlyph": "⋮",
     "edges": ["top", "bottom", "left", "right"],
