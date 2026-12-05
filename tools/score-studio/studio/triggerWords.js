@@ -2,6 +2,7 @@
 // studioText/cardTriggers.json. Shared by the card text and the Triggers section.
 import triggerConfig from './config/cardTriggers.json' with { type: 'json' };
 import inspector from './workspace/config/inspector.json' with { type: 'json' };
+import { ExpandCustomTags } from '../../../src/model/customTags.js';
 import { tokenRe } from '../../../src/model/tokens.js';
 import { StudioText } from '../studioText.js';
 
@@ -79,11 +80,11 @@ function literalClause(effect, clauseOf)
     return clauseOf(effect, text.noArea).replace(tokenRe(), shown);
 }
 
-/** One sentence per card trigger; clauseOf(effect, area) is the effect text builder's clause. */
+/** One sentence per trigger a card carries, its own and its custom tags'; clauseOf(effect, area) is the effect text builder's clause. */
 export function TriggerSentences(def, clauseOf)
 {
     const joiner = sentenceWord(words.joiner);
-    return (def.triggers || []).map((trigger) =>
+    return (ExpandCustomTags(def).triggers || []).map((trigger) =>
     {
         const effectsText = (trigger.do || [])
             .map((effect) => literalClause(effect, clauseOf))

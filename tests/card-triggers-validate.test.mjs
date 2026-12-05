@@ -115,3 +115,44 @@ test('entityTagIs is a known predicate that checks its tag against the tag tree'
     const bad = triggerErrors(withIf({ p: 'entityTagIs', tag: 'notATag' }));
     assert.ok(bad.some(error => error.path.endsWith('triggers[0].if.tag')));
 });
+
+function bundleWithTagTriggers(triggers)
+{
+    return {
+        ...contentBundle,
+        balance: {
+            ...contentBundle.balance,
+            customTags: {
+                tags: [
+                    {
+                        id: 'custom:fixtureTag',
+                        members: [],
+                        triggers,
+                    },
+                ],
+            },
+        },
+    };
+}
+
+test('a custom tag trigger is checked like a card trigger', () =>
+{
+    const watch = fixture.cards.find(card => card.id === fixture.watchId);
+    const [good] = watch.triggers;
+    const clean = validateContent(bundleWithTagTriggers([good]));
+    assert.deepEqual(clean.errors.filter(error => error.path.includes('customTags')), []);
+    const broken = validateContent(bundleWithTagTriggers([
+        {
+            ...good,
+            on: BAD_EVENT,
+        },
+    ]));
+    assert.ok(broken.errors.some(error => error.path.endsWith('custom:fixtureTag.triggers[0].on')));
+    const phase = validateContent(bundleWithTagTriggers([
+        {
+            ...good,
+            on: CARD_TRIGGER_EXCLUDED_EVENTS[0],
+        },
+    ]));
+    assert.ok(phase.errors.some(error => error.msg.includes('never fires')));
+});
