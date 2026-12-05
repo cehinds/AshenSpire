@@ -4,6 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { FailureGroup } from '../tools/score-studio/studio/workspace/hosted/outputCollector.js';
+import hostedConfig from '../tools/score-studio/studio/workspace/config/hosted.json' with { type: 'json' };
 import {
   InstallOutputCollector,
 } from '../tools/score-studio/studio/workspace/hosted/outputCollector.js';
@@ -278,4 +280,15 @@ test('failures of one folder group into one line that lists its files', () =>
   assert.deepEqual(line.members.map((member) => member.count), [2, 1]);
   assert.ok(LineText(line).includes('http://x/art/a.png (x2)'));
   assert.equal(log.Counts().network, 3);
+});
+
+
+const FAILED_REQUEST_WORD = hostedConfig.output.group.words.failedRequest;
+
+test('two failed requests that differ only in their query stay two files', () =>
+{
+  const first = FailureGroup(FAILED_REQUEST_WORD, '/__content/file?path=a.json', {});
+  const second = FailureGroup(FAILED_REQUEST_WORD, '/__content/file?path=b.json', {});
+  assert.equal(first.key, second.key);
+  assert.notEqual(first.member, second.member);
 });
