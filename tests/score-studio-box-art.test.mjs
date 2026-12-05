@@ -23,6 +23,7 @@ import {
     ClampFocus,
     ClampZoom,
     ArtAspect,
+    BoxArtWithSize,
     FitPlacement,
     ImagePlacement,
     FacePlacement,
@@ -407,4 +408,27 @@ test('encoding tries smaller and blurrier attempts in order', () =>
     assert.equal(last.edge, Math.min(...LIMIT.image.encodeEdgesPx));
     assert.equal(last.quality, Math.min(...LIMIT.image.encodeQualities));
     assert.ok(LIMIT.image.maxStoredChars <= 65536);
+});
+
+test('an image with no stored size has no placement, so it draws cover-fitted', () =>
+{
+    const unsized = BoxArtFromImage(cases.imageAsset);
+    assert.equal(ImagePlacement(unsized, 0.875), null);
+    const sized = BoxArtWithSize(unsized, { naturalWidth: 1600, naturalHeight: 900 });
+    assert.equal(sized.width, 1600);
+    assert.notEqual(ImagePlacement(sized, 0.875), null);
+    assert.equal(BoxArtWithSize(unsized, { naturalWidth: 0, naturalHeight: 0 }).width, undefined);
+});
+
+test('a stored size and the aspect and percent drawn from it are capped', () =>
+{
+    const { maxNaturalSidePx, maxAspect, maxSizePercent } = LIMIT.image;
+    const absurd = BoxArtFromImage(cases.imageAsset, { width: 1e9, height: 1 });
+    assert.equal(absurd.width, maxNaturalSidePx);
+    assert.equal(ArtAspect(absurd), maxAspect);
+    const tall = BoxArtFromImage(cases.imageAsset, { width: 1, height: 1e9 });
+    assert.equal(ArtAspect(tall), 1 / maxAspect);
+    const placed = ImagePlacement(WithView(absurd, { zoom: 4 }), 0.875);
+    assert.ok(placed.sizeX <= maxSizePercent);
+    assert.ok(placed.sizeY <= maxSizePercent);
 });

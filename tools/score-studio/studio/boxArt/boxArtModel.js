@@ -88,13 +88,14 @@ function imagePart(raw)
     }
     const hasSize = [raw[keys.width], raw[keys.height]]
         .every((side) => Number.isFinite(side) && side > 0);
+    const side = (value) => Math.min(imageLimits.maxNaturalSidePx, value);
     return {
         [keys.source]: sources.image,
         [keys.asset]: asset,
         ...(hasSize
             ? {
-                [keys.width]: raw[keys.width],
-                [keys.height]: raw[keys.height],
+                [keys.width]: side(raw[keys.width]),
+                [keys.height]: side(raw[keys.height]),
             }
             : {}),
     };
@@ -158,6 +159,16 @@ export function BoxArtFromCard(cardId)
     });
 }
 
+/** The art with the natural size of a loaded image (width and height) written in. */
+export function BoxArtWithSize(boxArt, size)
+{
+    return NormalizeBoxArt({
+        ...boxArt,
+        [keys.width]: size.naturalWidth ?? size.width,
+        [keys.height]: size.naturalHeight ?? size.height,
+    });
+}
+
 /** A clean box art made from a stored image and its natural size, or null when not an image. */
 export function BoxArtFromImage(asset, size = {})
 {
@@ -211,22 +222,35 @@ export function ArtAspect(boxArt, cropAspect)
     }
     const width = boxArt?.[keys.width];
     const height = boxArt?.[keys.height];
-    return width > 0 && height > 0
-        ? width / height
-        : null;
+    if (!(width > 0 && height > 0))
+    {
+        return null;
+    }
+    return clamp(
+        width / height,
+        1 / imageLimits.maxAspect,
+        imageLimits.maxAspect,
+    );
 }
 
 /**
  * The css of an image art: its background size as percent of the box and its position as the
- * focus in percent (background-position's own meaning: 0 at one edge, 100 at the other).
+ * focus in percent (background-position's own meaning: 0 at one edge, 100 at the other). Null when
+ * the image's size is not known, so the caller draws it cover-fitted and centred.
  */
 export function ImagePlacement(boxArt, boxAspect)
 {
-    const fit = FitPlacement(ArtAspect(boxArt), boxAspect, boxArt[keys.zoom]);
+    const aspect = ArtAspect(boxArt);
+    if (!aspect)
+    {
+        return null;
+    }
+    const fit = FitPlacement(aspect, boxAspect, boxArt[keys.zoom]);
     const focus = ClampFocus(boxArt[keys.focus]);
+    const cap = (percent) => Math.min(imageLimits.maxSizePercent, percent);
     return {
-        sizeX: fit.width * FULL,
-        sizeY: fit.height / boxAspect * FULL,
+        sizeX: cap(fit.width * FULL),
+        sizeY: cap(fit.height / boxAspect * FULL),
         positionX: focus.x * FULL,
         positionY: focus.y * FULL,
     };

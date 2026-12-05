@@ -7,6 +7,8 @@ import { CardFaceStage } from '../cardGalleryTiles.js';
 import { El } from '../workspace/kit/el.js';
 import { FillWhenNear } from '../workspace/gallery/galleryLazy.js';
 import {
+    ArtAspect,
+    BoxArtWithSize,
     FacePlacement,
     ImagePlacement,
 } from './boxArtModel.js';
@@ -19,6 +21,7 @@ const {
 } = viewConfig;
 const { sources, keys } = boxArtConfig;
 const SPACE = ' ';
+const imageFallback = viewConfig.imageFallback;
 const cardCrop = galleryViews.box.artCrop.card;
 
 function percent(value)
@@ -34,6 +37,12 @@ function setProperty(node, name, value)
 function setImagePlacement(node, boxArt, aspect)
 {
     const placement = ImagePlacement(boxArt, aspect);
+    if (!placement)
+    {
+        node.style.backgroundSize = imageFallback.size;
+        node.style.backgroundPosition = imageFallback.position;
+        return;
+    }
     const size = [placement.sizeX, placement.sizeY].map(percent).join(SPACE);
     const position = [placement.positionX, placement.positionY].map(percent).join(SPACE);
     node.style.backgroundSize = size;
@@ -67,6 +76,18 @@ function imageContent(boxArt)
     return image;
 }
 
+// An art stored without its size is drawn cover-fitted until the image says how big it is.
+export function LoadNaturalSize(boxArt)
+{
+    return new Promise((resolve) =>
+    {
+        const image = new Image();
+        image.onload = () => resolve(BoxArtWithSize(boxArt, image));
+        image.onerror = () => resolve(boxArt);
+        image.src = boxArt[keys.asset];
+    });
+}
+
 function cardContent(boxArt)
 {
     const face = El(tags.block, classes.face);
@@ -90,6 +111,10 @@ export function BoxArtZoom(boxArt, aspect)
             : imageContent(boxArt),
     );
     PlaceBoxArt(zoomNode, boxArt, aspect);
+    if (boxArt[keys.source] === sources.image && !ArtAspect(boxArt))
+    {
+        LoadNaturalSize(boxArt).then((sized) => PlaceBoxArt(zoomNode, sized, aspect));
+    }
     return zoomNode;
 }
 

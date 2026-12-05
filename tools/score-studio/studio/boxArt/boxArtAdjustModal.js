@@ -8,6 +8,7 @@ import { StudioText } from '../../studioText.js';
 import { Toast } from '../toast.js';
 import { recordOf } from '../tileActionShared.js';
 import {
+    ArtAspect,
     BoxArtOf,
     MoveFocus,
     ResolveBoxArt,
@@ -15,6 +16,7 @@ import {
 } from './boxArtModel.js';
 import {
     BoxArtFrame,
+    LoadNaturalSize,
     PlaceBoxArt,
 } from './boxArtView.js';
 import { SetBoxArt } from './boxArtActions.js';
@@ -177,7 +179,7 @@ function buildForm(name, parts)
 }
 
 /** Opens the modal for a deck or loadout tile; Save sets the adjusted art. */
-export function OpenAdjustArtModal({ kind, id })
+export async function OpenAdjustArtModal({ kind, id })
 {
     const record = recordOf(kind, id);
     const art = ResolveBoxArt(BoxArtOf(record), state.cards);
@@ -186,7 +188,13 @@ export function OpenAdjustArtModal({ kind, id })
         Toast(say('toast.noArt', { name: record?.name ?? id }));
         return;
     }
-    const working = { art };
+    const isUnsized = art[boxArtConfig.keys.source] === boxArtConfig.sources.image
+        && !ArtAspect(art);
+    const working = {
+        art: isUnsized
+            ? await LoadNaturalSize(art)
+            : art,
+    };
     const dialog = document.createElement(tags.dialog);
     dialog.className = classes.dialog;
     dialog.append(buildForm(record.name, buildBody(working)));

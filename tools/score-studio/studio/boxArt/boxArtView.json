@@ -21,6 +21,11 @@
     "faceTop": "--face-top"
   },
   "unit": "%",
+  "imageFallback": {
+    "$note": "An image art with no stored size is drawn like this until its size is read.",
+    "size": "cover",
+    "position": "center"
+  },
   "modal": {
     "$note": "The Adjust art modal: tags, classes, the events its preview and slider listen to, and how far one wheel notch zooms (in zoom steps).",
     "tags": {
