@@ -21,7 +21,7 @@
             "ms": 600
           }
         },
-        {"$include": "shared/studio-open-menu-window.json"},
+        {"$include": "shared/studio-open-menu-view.json"},
         {
           "click": ".menu .mi:has-text(\"☐Weights\")"
         },
