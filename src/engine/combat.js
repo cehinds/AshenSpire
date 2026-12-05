@@ -1013,9 +1013,18 @@ function drainQueue(combat)
         {
             return;
         }
+        Causes.TagQueuedActions(combat);
         const action = combat.queue.shift();
         Reactions.startQueuedEnemy(combat, action);
-        A.executeAction(combat, action);
+        const actionCause = Causes.BeginActionCause(combat, action);
+        try
+        {
+            A.executeAction(combat, action);
+        }
+        finally
+        {
+            Causes.EndActionCause(actionCause);
+        }
         settleBrokenEnemyStances(combat);
         const group = action.meta?.expansionGroup;
         if (
