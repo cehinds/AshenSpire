@@ -130,7 +130,7 @@ export function IconPicker(anchor, choices, current, onPick)
     const menu = El(tags.div, classes.iconPicker);
     menu.append(...choices.map(choice => buildPickerEntry(choice, current, onPick)));
     FoldMenuHeads(menu, `picker:${anchor.id}`);
-    PlaceMenu(menu, anchor, true);
+    PlaceMenu(menu, anchor);
     AnchorMenu(anchor);
 }
 

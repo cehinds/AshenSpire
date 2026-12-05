@@ -133,7 +133,7 @@ export function BranchMenuItems()
 export function InstallBranchControl()
 {
     const button = KitFrame().querySelector(`#${ids.branch}`);
-    BindStateMenu(button, BranchMenuItems, true);
+    BindStateMenu(button, BranchMenuItems);
     OnStudioEvent(StudioEventNames.branch, SyncBranchControl);
     SyncBranchControl();
     return RefreshBranches();

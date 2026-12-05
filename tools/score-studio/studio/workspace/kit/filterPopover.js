@@ -313,7 +313,7 @@ export function BindFilter(button, filter, counts, refresh, options)
         }
         CloseMenu();
         const menuNode = FilterPopover(filter, counts(), refresh, options);
-        PlaceMenu(menuNode, button, true);
+        PlaceMenu(menuNode, button);
         AnchorMenu(button);
     });
 }
