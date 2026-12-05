@@ -20,6 +20,11 @@ const {
     limits,
 } = protocol;
 const MESSAGE_EVENT = 'message';
+const KEY_EVENT = 'keydown';
+const CAPTURE = true;
+const ID_PREFIX = '#';
+const CLASS_PREFIX = '.';
+const NO_TEXT = '';
 const FIRST_COMMAND = 0;
 const NO_EVENTS = 0;
 const ungated = new Set(protocol.gate.ungatedIntents);
@@ -50,6 +55,18 @@ function hasSameOriginParent(win)
     }
 }
 
+function keyPayload(event)
+{
+    return {
+        key: event.key,
+        code: event.code,
+        ctrlKey: event.ctrlKey,
+        shiftKey: event.shiftKey,
+        altKey: event.altKey,
+        metaKey: event.metaKey,
+    };
+}
+
 function isForUs(win, event)
 {
     const data = event.data;
@@ -68,6 +85,17 @@ function buildBadge(win, text)
     return element;
 }
 
+// A selector for an element the game may draw again: its id, else its tag and classes.
+function selectorOf(element)
+{
+    if (element.id)
+    {
+        return `${ID_PREFIX}${element.id}`;
+    }
+    const classes = [...element.classList].map((name) => `${CLASS_PREFIX}${name}`);
+    return `${element.tagName.toLowerCase()}${classes.join(NO_TEXT)}`;
+}
+
 // What it takes to start a held command again: the DOM event that began it, when there was one.
 function replayOf(win)
 {
@@ -78,15 +106,19 @@ function replayOf(win)
     return replayable
         ? {
             target: current.target,
+            selector: selectorOf(current.target),
             event: current,
         }
         : null;
 }
 
-function startAgain(replay)
+function startAgain(win, replay)
 {
-    const { target, event } = replay;
-    target.dispatchEvent(new event.constructor(event.type, event));
+    const { event, selector } = replay;
+    const target = replay.target.isConnected
+        ? replay.target
+        : win.document.querySelector(selector);
+    target?.dispatchEvent(new event.constructor(event.type, event));
 }
 
 function createBridge(win)
@@ -194,7 +226,7 @@ function createBridge(win)
             postState();
             if (released?.replay)
             {
-                startAgain(released.replay);
+                startAgain(win, released.replay);
             }
         },
     };
@@ -206,6 +238,14 @@ function createBridge(win)
             handlers[event.data.kind]?.(event.data.payload);
         }
     });
+    win.addEventListener(KEY_EVENT, (event) =>
+    {
+        if (protocol.keys.forward.includes(event.key))
+        {
+            event.preventDefault();
+            post(toStudio.key, keyPayload(event));
+        }
+    }, CAPTURE);
     SetDispatchObserver(observer);
     post(toStudio.ready, { mode: modes.running });
     return gate;

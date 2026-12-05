@@ -30,6 +30,23 @@ body.studio-body [data-studio-hosted] .content-editor
     }
 }
 
+/* The Output pane's chips share one row that scrolls sideways, so twelve of them never push
+   the filter and buttons out of a narrow pane. */
+.output-chips
+{
+    display: flex;
+    gap: 4px;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.output-chips > *
+{
+    flex: none;
+}
+
 /* The Output pane's rows: one line each (the end cut with an ellipsis, the full text in the tip)
    until Word wrap is on, then a row grows to its text. Rows never overlap in either mode. */
 #output-list

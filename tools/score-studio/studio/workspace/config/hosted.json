@@ -209,6 +209,7 @@
     },
     "classes": {
       "chip": "chip",
+      "chips": "output-chips",
       "chipOff": "inherited",
       "line": "line-row result-row",
       "stack": "term-out",

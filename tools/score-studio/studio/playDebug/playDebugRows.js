@@ -20,9 +20,22 @@ function fieldText(key, value)
     });
 }
 
+function rankOf(key)
+{
+    const place = summary.firstKeys.indexOf(key);
+    return place < NO_ITEMS
+        ? summary.firstKeys.length
+        : place;
+}
+
+function firstKeysFirst(entries)
+{
+    return [...entries].sort(([left], [right]) => rankOf(left) - rankOf(right));
+}
+
 function fieldsOf(record)
 {
-    return Object.entries(record ?? {})
+    return firstKeysFirst(Object.entries(record ?? {}))
         .filter(([key, value]) => !skipKeys.has(key) && valueTypes.has(typeof value))
         .slice(FIRST_FIELD, summary.maxFields)
         .map(([key, value]) => fieldText(key, value))

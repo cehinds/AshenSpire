@@ -14,6 +14,7 @@ import {
 
 const { toGame, toStudio, modes } = protocol;
 const MESSAGE_EVENT = 'message';
+const KEY_DOWN_EVENT = 'keydown';
 const NO_COUNT = 0;
 const state = {
     ready: false,
@@ -96,7 +97,18 @@ function onState(payload)
     notify();
 }
 
+// A key pressed inside the game runs through Studio's own key table, as if pressed here.
+function onKey(payload)
+{
+    document.body.dispatchEvent(new KeyboardEvent(KEY_DOWN_EVENT, {
+        ...payload,
+        bubbles: true,
+        cancelable: true,
+    }));
+}
+
 const handlers = {
+    [toStudio.key]: onKey,
     [toStudio.ready]: onReady,
     [toStudio.state]: onState,
     [toStudio.command]: (payload) => write(CommandEntries(payload, Date.now())),

@@ -20,7 +20,8 @@
     "command": "command",
     "events": "events",
     "held": "held",
-    "state": "state"
+    "state": "state",
+    "key": "key"
   },
   "modes": {
     "running": "running",
@@ -37,6 +38,13 @@
       "click"
     ],
     "$note_replayEventTypes": "A held command started by one of these DOM events is started again, the same way, when Step releases it."
+  },
+  "keys": {
+    "$note": "The game sends these keys to Studio when pressed inside the game, so Studio's own key table (F8 pause, F10 step) works while the game has focus. Studio runs them as if pressed on its own page.",
+    "forward": [
+      "F8",
+      "F10"
+    ]
   },
   "badge": {
     "$note": "The small Paused badge the game shows in its own window while paused. The words come from Studio in the hello message.",

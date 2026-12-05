@@ -171,8 +171,10 @@ export function DrawOutputTools(custom)
 {
     view.custom = custom;
     view.chips = new Map();
-    output.levels.forEach((level) => custom.append(buildChip(level)));
+    const chips = El(tags.span, output.classes.chips);
+    output.levels.forEach((level) => chips.append(buildChip(level)));
     custom.append(
+        chips,
         buildFilter(),
         El(tags.span, classes.grow),
         toolButton(words('copyAll'), words('copyAllTip'), copyAll),

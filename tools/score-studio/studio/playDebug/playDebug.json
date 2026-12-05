@@ -46,6 +46,15 @@
   "$note_categories": "The first rule whose words appear in an event's type (any letter case) sets its chip; an event no rule matches is a plain Event.",
   "summary": {
     "maxFields": 4,
+    "firstKeys": [
+      "amount",
+      "stacks",
+      "status",
+      "relicId",
+      "sourceId",
+      "targetId",
+      "cardId"
+    ],
     "skipKeys": [
       "type"
     ],
@@ -55,7 +64,7 @@
       "boolean"
     ]
   },
-  "$note_summary": "A row's one line is the type and up to maxFields of its plain values.",
+  "$note_summary": "A row's one line is the type and up to maxFields of its plain values, the firstKeys ones first.",
   "detailIndent": 2,
   "hello": {
     "badgeKey": "workspaceHosted.debug.badge"
