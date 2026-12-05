@@ -17,7 +17,8 @@ Standing rules still hold: every tunable is JSON edited in Score Studio, SPEC.md
 and the 2026-11-27 simple-combat direction stands (poise off, one enemy action a turn, four stances,
 one-effect cards, old mechanics behind flags).
 
-The task list is in [COVERAGE-PLAN.md](COVERAGE-PLAN.md) (Phase 0 and Phase 1).
+The task list is in [COVERAGE-PLAN.md](COVERAGE-PLAN.md) (Phase 0 and Phase 1). Behaviour any record
+carries (triggers, conditions, expressions) is [RULE-BUILDER.md](RULE-BUILDER.md).
 
 ## 1. The rule: engine is generic, the game is data
 

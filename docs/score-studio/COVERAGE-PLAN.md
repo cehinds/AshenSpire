@@ -4,7 +4,7 @@ The owner's goal: "I want full control over the game via the tool". Every settin
 colour, component, view, battlefield, character, enemy behaviour, stat, starting card, mechanic and
 engine knob is set in Score Studio. Today about a quarter is (27% by source, 26% by kind); the map
 is [COVERAGE.md](COVERAGE.md). The character and enemy design is
-[CHARACTER-MODEL.md](CHARACTER-MODEL.md).
+[CHARACTER-MODEL.md](CHARACTER-MODEL.md); the rule builder is [RULE-BUILDER.md](RULE-BUILDER.md).
 
 Owner direction (2026-12-05): build new features in the tool; where the tool lacks the
 infrastructure, fix the infrastructure first, so each later feature is a Studio edit. Keep the game
@@ -155,6 +155,27 @@ Lanes: {CM0}, {CM1 after KR9}, {CM2 then CM5 then CM6 then CM7}, {CM3}, {CM4}, t
 {CM8 then CM9 then CM10 then CM11}, {CM12}, {CM13 then CM14}; {E3, E7}, {E5}, {E6}, {B1}, {B2},
 {B3 then B4}, {B5}. CM6 to CM11 share `combat.js` and `combatRoundsAdapter.js`: one at a time.
 
+## Phase 1R: rule builder (runs beside Phase 1)
+
+Design: [RULE-BUILDER.md](RULE-BUILDER.md). Extends `src/engine/triggers.js`; every rule and
+vocabulary is game-package data. RB2 to RB5 share `triggers.js`, `actions.js` and `formulas.js`:
+one at a time.
+
+| Task | What | Files | How | Size | Needs | ER |
+| --- | --- | --- | --- | --- | --- | --- |
+| RB0 | Card triggers and the card Triggers section (in flight on `feature/StudioWalkthroughBlockers`); tag rules with tag filters (in `dev`) | `src/engine/cardTriggers.js`, `triggersSection.js` | Code | M | | Yes |
+| RB1 | Vocabularies to registries (events, conditions, values, operators, actions) with words, score weights and handler ids; load-time validation | new `games/ashenspire/rules/vocab/*.json`, `src/model/schemas.js`, `src/engine/triggers.js`, `tools/score-studio/studio/triggerWords.js` | Code | M | RB0, PK1 | Yes |
+| RB2 | Rules on every kind (character, class, loadout carriers; module rules); `on` lists; rule ids in gate keys; `priority`, `cooldown`, `limitPerCombat`, `enabled` | `src/engine/triggers.js`, `src/engine/properties.js`, `src/engine/combatSnapshot.js` | Code | M | RB1, CM8 | Yes |
+| RB3 | Condition trees: `compare`, value sources, `tagOn`, `inZone`, condition macros | `src/engine/triggers.js`, vocab files | Code once; new conditions are Studio edits | M | RB1 | Yes |
+| RB4 | Expressions: `sub`, `div`, `min`, `max`, `clamp` and value sources in every amount | `src/model/formulas.js`, vocab files | Code once; new amounts are Studio edits | M | RB3 | Yes |
+| RB5 | `branch`, `loop`, `emit` with custom events, action macros; caps to config | `src/engine/actions.js`, `src/engine/triggers.js`, `content/source/balanceCombatRules.json` | Code once; new events and macros are Studio edits | M | RB4 | Yes |
+| RB6 | Scoring and card text for every block | `src/model/combatPower.js`, `triggerWords.js`, new `games/ashenspire/rules/ruleScoring.json` | Code | M | RB5 | |
+| RB7 | Visual builder: the `rules` section renderer for every kind (palette, nest, wrap in AND/OR/NOT, disable, macros, live text, CP, validation) | new `studio/workspace/inspector/rules/*` | Code | L | RB1, KR5, KR7, KR8 | |
+| RB8 | Test this rule in the Playtest sandbox with a seeded scenario and a fire log | `studio/sandbox.js`, `studio/workspace/hosted/playPane.js` | Code | M | RB7 | |
+
+Lanes: {RB0 then RB1 then RB2 then RB3 then RB4 then RB5}, {RB6 after RB5}, {RB7 after KR8 and
+RB1, grows with each RB step}, {RB8 after RB7}. RB2 waits for CM8 (both touch combat start).
+
 ## Phase 2: settings, menus and the descriptive UI layer
 
 The owner decided the game reads its descriptive UI files (`engine/ui/**`,
@@ -227,7 +248,8 @@ Lanes: {UI1 loader, then one lane per screen}, {S1a then S1b then S2}, {S3 after
 Kept small on purpose. Every item's knobs are Studio-editable when it lands.
 
 - Guards and infrastructure: Q1 to Q3, KR1 to KR10, PK1 to PK5, EN1, EN2, X1 to X5.
-- Engine behaviour (ER): CM0, CM6, CM8 to CM11, CM13, CM14, R3, M2.
+- Engine behaviour (ER): CM0, CM6, CM8 to CM11, CM13, CM14, RB1 to RB5, R3, M2.
+- Rule builder Studio parts: RB6 to RB8.
 - Build tools: CM2 to CM5 (one-time compile steps, then Studio edits).
 - Previews and panes: B4, E6 preview, A1 preview, U1 build script, U2 hosted pane, UI1 loader.
 - A3 score parameters.
@@ -259,7 +281,8 @@ Open (defaults in CHARACTER-MODEL.md, section 14; the plan follows the default u
 ## Order at a glance
 
 1. Phase 0: guards (Q1 to Q3) first, then the kind registry lanes and the package boundary.
-2. Phase 1 starts with CM0 (snapshots) and the data tasks in parallel with late Phase 0; engine steps
+2. Phase 1R (rule builder) runs beside Phase 1 from RB1.
+3. Phase 1 starts with CM0 (snapshots) and the data tasks in parallel with late Phase 0; engine steps
    CM8 to CM11 run one at a time with an engine reviewer.
-3. Phases 2 to 6 are mostly Studio edits and Move to config runs, many small PRs in parallel.
-4. The ratchet floor rises at each phase end until 100%.
+4. Phases 2 to 6 are mostly Studio edits and Move to config runs, many small PRs in parallel.
+5. The ratchet floor rises at each phase end until 100%.
