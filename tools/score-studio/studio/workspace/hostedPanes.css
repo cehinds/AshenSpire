@@ -75,3 +75,56 @@ body.studio-body [data-studio-hosted] .play-game-frame.is-mobile
     border: 1px solid var(--line);
     border-radius: 14px;
 }
+
+/* The Output pane's rows: one line each (the end cut with an ellipsis, the full text in the tip)
+   until Word wrap is on, then a row grows to its text. Rows never overlap in either mode. */
+#output-list
+{
+    display: flex;
+    flex-direction: column;
+}
+
+#output-list > *
+{
+    flex: none;
+}
+
+#output-list .result-row
+{
+    align-items: flex-start;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+#output-list .result-row .ctl
+{
+    height: 18px;
+    min-height: 0;
+    padding: 0 6px;
+    flex: none;
+}
+
+#output-list .result-file,
+#output-list .result-text
+{
+    line-height: 18px;
+}
+
+#output-list .result-text
+{
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+#output-list.wrap-on .result-row
+{
+    height: auto;
+    min-height: 22px;
+}
+
+#output-list.wrap-on .result-text
+{
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+}

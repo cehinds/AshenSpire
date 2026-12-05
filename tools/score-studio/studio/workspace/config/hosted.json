@@ -243,7 +243,17 @@
     "glyphs": {
       "folded": "▸",
       "unfolded": "▾",
-      "autoScroll": "⇣"
+      "autoScroll": "⇣",
+      "wrap": "⏎"
+    },
+    "wrap": {
+      "$note": "Word wrap in the Output pane: off keeps a row to one line, on lets it grow. The choice is kept in this browser under storageKey.",
+      "default": false,
+      "storageKey": "scoreStudio.workspace.outputWrap",
+      "storedOn": "on",
+      "storedOff": "off",
+      "onClass": "wrap-on",
+      "pressedAttribute": "aria-pressed"
     },
     "clipboard": {
       "fieldTag": "textarea",
@@ -255,20 +265,6 @@
         "left": "0",
         "opacity": "0"
       }
-    },
-    "rowStyle": {
-      "height": "auto",
-      "min-height": "22px",
-      "align-items": "flex-start",
-      "padding-top": "2px",
-      "padding-bottom": "2px"
-    },
-    "textStyle": {
-      "white-space": "pre-wrap",
-      "overflow-wrap": "anywhere",
-      "text-overflow": "clip",
-      "flex": "1 1 auto",
-      "min-width": "0"
     },
     "stackStyle": {
       "margin": "0 0 0 24px",

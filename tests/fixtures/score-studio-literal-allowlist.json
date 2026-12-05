@@ -961,10 +961,13 @@
       "max": 5
     },
     "tools/score-studio/studio/workspace/hosted/outputPane.js": {
-      "max": 21
+      "max": 24
     },
     "tools/score-studio/studio/workspace/hosted/outputRows.js": {
       "max": 12
+    },
+    "tools/score-studio/studio/workspace/hosted/outputWrap.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/hosted/playPane.js": {
       "max": 22

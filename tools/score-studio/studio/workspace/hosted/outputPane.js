@@ -10,6 +10,7 @@ import { PaneRow } from '../menus/windowPanes.js';
 import { CopyToClipboard } from './outputClipboard.js';
 import { LinesText, OutputLog } from './outputLog.js';
 import { LineNodes } from './outputRows.js';
+import { PaintWrap, ReadWrap, ToggleWrap } from './outputWrap.js';
 
 const { output, classes } = hosted;
 const { tags } = output;
@@ -25,6 +26,8 @@ const view = {
     list: null,
     chips: new Map(),
     autoButton: null,
+    wrapButton: null,
+    wrap: ReadWrap(globalThis.localStorage),
     pending: false,
 };
 
@@ -140,6 +143,28 @@ function paintAutoScroll()
     view.autoButton?.classList.toggle(output.toggleOnClass, view.autoScroll);
 }
 
+function wrapTargets()
+{
+    return {
+        list: view.list,
+        button: view.wrapButton,
+    };
+}
+
+function buildWrap()
+{
+    const button = toolButton(
+        `${output.glyphs.wrap} ${words('wrap')}`,
+        words('wrapTip'),
+        () =>
+        {
+            view.wrap = ToggleWrap(view.wrap, wrapTargets(), globalThis.localStorage);
+        },
+    );
+    view.wrapButton = button;
+    return button;
+}
+
 /** Fills OUT's head: level chips with counts, the text filter, Copy all, Clear, Auto-scroll. */
 export function DrawOutputTools(custom)
 {
@@ -151,10 +176,12 @@ export function DrawOutputTools(custom)
         El(tags.span, classes.grow),
         toolButton(words('copyAll'), words('copyAllTip'), copyAll),
         toolButton(words('clear'), words('clearTip'), () => OutputLog.Clear()),
+        buildWrap(),
         buildAutoScroll(),
     );
     paintChips();
     paintAutoScroll();
+    PaintWrap(view.wrap, wrapTargets());
 }
 
 function toggleStack(id)
@@ -242,6 +269,7 @@ export function DrawOutputBody(body)
     const list = El(tags.div, classes.resultView);
     list.id = output.ids.list;
     view.list = list;
+    PaintWrap(view.wrap, wrapTargets());
     body.replaceChildren(list);
     body.addEventListener(output.events.copy, onCopyEvent);
     fillList(list);
