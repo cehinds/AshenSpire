@@ -1,6 +1,6 @@
 // Run: STUDIO_PAGE=tools/score-studio/workspace.html node tests/score-studio-dock-workflow.browser.mjs
 // A short Chromium workflow for the workspace layout, Score Studio's only layout: the default
-// arrangement, Window > Dev tools, the bottom flyout, a floating Inspector with the Filter
+// arrangement, View > Playtest, the bottom flyout, a floating Inspector with the Filter
 // popover over it, a built-in layout, and closing and reopening a gallery section.
 import assert from 'node:assert/strict';
 import { dirname, resolve } from 'node:path';
@@ -54,7 +54,7 @@ async function wellTabTexts(page)
 
 async function sectionToggleMark(page, metrics, text)
 {
-    await openMenu(page, metrics, 'Window');
+    await openMenu(page, metrics, 'View');
     const mark = await page.locator(MENU_ITEM, { hasText: text }).first().locator('.ic').textContent();
     await page.keyboard.press('Escape');
     return mark.trim();
@@ -90,10 +90,10 @@ function buildWorkflows(server, pageErrors)
             },
         },
         {
-            name: '2. Window > Dev tools: open Playtest beside the Gallery and switch back',
+            name: '2. View: open Playtest beside the Gallery and switch back',
             run: async (page, metrics) =>
             {
-                await clickMenuItem(page, metrics, 'Window', 'Playtest');
+                await clickMenuItem(page, metrics, 'View', 'Playtest');
                 assert.deepEqual(await wellTabTexts(page), ['Gallery', 'Playtest']);
                 assert.equal(
                     (await page.locator(ACTIVE_WELL_TAB).textContent()).replace(GRIP_MARK, '').trim(),
@@ -176,13 +176,13 @@ function buildWorkflows(server, pageErrors)
             },
         },
         {
-            name: '6. Close a gallery section from Window and reopen it',
+            name: '6. Close a gallery section from View and reopen it',
             run: async (page, metrics) =>
             {
                 const before = await sectionToggleMark(page, metrics, 'Equipment');
-                await clickMenuItem(page, metrics, 'Window', 'Equipment');
+                await clickMenuItem(page, metrics, 'View', 'Equipment');
                 const after = await sectionToggleMark(page, metrics, 'Equipment');
-                await clickMenuItem(page, metrics, 'Window', 'Equipment');
+                await clickMenuItem(page, metrics, 'View', 'Equipment');
                 const again = await sectionToggleMark(page, metrics, 'Equipment');
                 assert.notEqual(after, before, 'the section toggled');
                 assert.equal(again, before, 'the section toggled back');
