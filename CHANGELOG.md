@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-05
+
+- **Score Studio's gallery switches between Cards, Boxes and List** ([#3263](https://github.com/cehinds/AshenSpire/pull/3263), `0.7.5.466`). Boxes show the art with cost, name and details below; List shows one row of details per entry.
+
 ## 2026-12-04
 
 - **Score Studio's docks are tidier** ([#3253](https://github.com/cehinds/AshenSpire/pull/3253), `0.7.5.466`). The "Right dock" bar is gone, pane grips line up in one column, and only the Inspector head keeps its pin.
