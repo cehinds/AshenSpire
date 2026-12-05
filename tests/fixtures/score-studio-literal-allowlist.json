@@ -862,7 +862,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/explorer/explorerKeys.js": {
-      "max": 2
+      "max": 3
     },
     "tools/score-studio/studio/workspace/explorer/explorerMenu.js": {
       "max": 2
@@ -883,7 +883,7 @@
       "max": 11
     },
     "tools/score-studio/studio/workspace/explorer/explorerView.js": {
-      "max": 18
+      "max": 17
     },
     "tools/score-studio/studio/workspace/gallery/galleryActions.js": {
       "max": 4
@@ -1186,7 +1186,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/keys/keysActions.js": {
-      "max": 4
+      "max": 0
     },
     "tools/score-studio/studio/workspace/keys/keysInspected.js": {
       "max": 0

@@ -28,7 +28,7 @@ import {
     SetFlyout,
 } from '../panels/panelsStore.js';
 import { RunChosenTarget } from '../topbar/runMenu.js';
-import { RunExplorerKey } from '../explorer/explorerKeys.js';
+import { ExplorerKeyActions } from '../explorer/explorerKeys.js';
 import {
     CopyInspectedJson,
     DeleteInspected,
@@ -119,8 +119,5 @@ export const KeyActions = Object.freeze({
     duplicateInspected: DuplicateInspected,
     deleteInspected: DeleteInspected,
     copyJsonInspected: CopyInspectedJson,
-    explorerRename: () => RunExplorerKey('rename'),
-    explorerDelete: () => RunExplorerKey('delete'),
-    explorerOpen: () => RunExplorerKey('openInCode'),
-    explorerMenu: () => RunExplorerKey('menu'),
+    ...ExplorerKeyActions,
 });

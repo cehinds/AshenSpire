@@ -1,8 +1,10 @@
 // What the Solution Explorer reads from Studio: the files its Save writes (as registered) and the
 // cards, equipment, decks and loadouts it holds, in the shape the explorer model takes.
 import { RegisteredStudioSaveFiles } from '../../../studioSave.js';
+import { LoadoutsChanged } from '../../../loadoutStore.js';
+import { StudioSaveFileNames } from '../../../studioSaveFiles.js';
 import { isAddedCard } from '../../../cardSelection.js';
-import { state } from '../../studioState.js';
+import { state, StudioUi } from '../../studioState.js';
 import { OpenTabs } from '../code/codeState.js';
 import { DeployPaneState } from '../deploy/deployState.js';
 import { StudioEntrySource } from '../gallery/galleryStudioSource.js';
@@ -31,6 +33,15 @@ function itemRow(item)
     };
 }
 
+// Studio tracks unsaved decks and loadouts as a whole, so every list shows as changed together.
+function decksChanged()
+{
+    const session = StudioUi.projectSession;
+    return session
+        ? session.HasUnsavedDecks()
+        : Boolean(StudioUi.studioSaveUi?.hasUnsavedFile(StudioSaveFileNames.Decks));
+}
+
 function saveFileRow(saveFile)
 {
     return {
@@ -48,6 +59,8 @@ export function ExplorerSource()
         cards: entries.cards.map(cardRow),
         items: entries.items.map(itemRow),
         decks: entries.decks,
+        decksChanged: decksChanged(),
+        loadoutsChanged: LoadoutsChanged(),
         loadouts: entries.loadouts,
     };
 }

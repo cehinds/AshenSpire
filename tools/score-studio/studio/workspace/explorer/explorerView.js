@@ -251,7 +251,7 @@ function scrollToSync(list)
 {
     if (ui.filters.sync)
     {
-        list.querySelector(`.${classes.active}`)?.scrollIntoView({ block: 'nearest' });
+        list.querySelector(`.${classes.active}`)?.scrollIntoView(actions.scroll);
     }
 }
 

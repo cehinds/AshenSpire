@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import actions from '../tools/score-studio/studio/workspace/config/explorerActions.json' with { type: 'json' };
 import {
     FindBinding,
+    FindBindings,
     KeyBindings,
 } from '../tools/score-studio/studio/workspace/keys/workspaceKeys.js';
 import {
@@ -15,6 +16,7 @@ import {
 } from '../tools/score-studio/studio/workspace/explorer/explorerModel.js';
 import {
     ExplorerMenu,
+    IsKeyTaken,
     MenuIds,
     NewKindsFor,
     NodeClass,
@@ -336,6 +338,69 @@ test('Delete, F2 and Enter act on an explorer row, and Delete keeps its other me
     assert.equal(actionAt('Enter', false, true), 'explorerOpen');
     assert.equal(actionAt('Delete', false, false), 'deleteInspected');
     assert.equal(actionAt('F2', false, false), undefined);
+});
+
+// The same loop keysInstall.js runs: each matching binding in turn until one is not NOT_DONE.
+function pressDelete(inExplorer, hasRunner)
+{
+    const reached = [];
+    const table = {
+        explorerDelete: () =>
+        {
+            reached.push('explorerDelete');
+            return IsKeyTaken('delete', hasRunner, inExplorer);
+        },
+        deleteInspected: () =>
+        {
+            reached.push('deleteInspected');
+            return true;
+        },
+    };
+    const matches = FindBindings(
+        KeyBindings(),
+        keyEvent('Delete'),
+        false,
+        false,
+        inExplorer,
+    );
+    matches.find(({ binding }) => table[binding.action]() !== false);
+    return reached;
+}
+
+test('Delete on a folder, a Save file or the toolbar never reaches the Inspector', () =>
+{
+    assert.deepEqual(pressDelete(true, false), ['explorerDelete']);
+    assert.deepEqual(pressDelete(true, true), ['explorerDelete']);
+    assert.deepEqual(pressDelete(false, false), ['deleteInspected']);
+});
+
+test('Enter stays free for a toolbar button, and every key action maps to an entry', () =>
+{
+    assert.equal(IsKeyTaken('openInCode', false, true), false);
+    assert.equal(IsKeyTaken('rename', false, true), true);
+    const keyTable = textOf('../studio/workspace/config/keys.json');
+    const explorerActions = keyTable.entries
+        .filter((entry) => entry.scope === 'explorer')
+        .map((entry) => entry.action);
+    assert.deepEqual(
+        explorerActions.sort(),
+        Object.keys(actions.keyActions).filter((id) => !id.startsWith('$')).sort(),
+    );
+});
+
+test('Changed shows decks and loadouts when Studio holds unsaved ones', () =>
+{
+    const changed = ExplorerFiles({
+        ...source,
+        decksChanged: true,
+        loadoutsChanged: true,
+    });
+    const kept = FilterFiles(changed, { ...DefaultFilters(), changed: true });
+    assert.deepEqual(kept.map((file) => file.path).sort(), [
+        deck.path,
+        loadout.path,
+        strike.path,
+    ].sort());
 });
 
 test('the explorer keys stay quiet while typing in the search box', () =>

@@ -55,9 +55,15 @@ export function ExplorerFiles(source)
             .map((card) => recordFile(kinds.card, card.id, card.name, card.changed)),
         ...(source.items || NO_ITEMS)
             .map((item) => recordFile(kinds.item, item.key, item.name, item.changed)),
-        ...(source.decks || NO_ITEMS).map((deck) => recordFile(kinds.deck, deck.id, deck.name)),
+        ...(source.decks || NO_ITEMS)
+            .map((deck) => recordFile(kinds.deck, deck.id, deck.name, source.decksChanged)),
         ...(source.loadouts || NO_ITEMS)
-            .map((loadout) => recordFile(kinds.loadout, loadout.id, loadout.name)),
+            .map((loadout) => recordFile(
+                kinds.loadout,
+                loadout.id,
+                loadout.name,
+                source.loadoutsChanged,
+            )),
     ];
 }
 

@@ -163,5 +163,23 @@
   "classes": {
     "$note": "Class names the explorer adds to rows.",
     "selected": "selected"
+  },
+  "keyActions": {
+    "$note": "The key table's explorer action ids (config/keys.json) and the entry each runs on the focused row; menu opens the row's menu.",
+    "explorerRename": "rename",
+    "explorerDelete": "delete",
+    "explorerOpen": "openInCode",
+    "explorerMenu": "menu"
+  },
+  "swallowWithoutRow": {
+    "$note": "Entries whose key is taken while the focus is in the explorer but on no row, so it never falls through to the Inspector. Enter stays free for the toolbar buttons.",
+    "entries": [
+      "delete",
+      "rename"
+    ]
+  },
+  "scroll": {
+    "$note": "How Follow the selection scrolls the selected row into view.",
+    "block": "nearest"
   }
 }

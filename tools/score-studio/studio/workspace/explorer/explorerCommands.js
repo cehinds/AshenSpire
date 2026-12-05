@@ -6,6 +6,8 @@ import { StudioText } from '../../../studioText.js';
 import { RenameDeployList } from '../../deployListsSource.js';
 import { RenameSelectedItem } from '../../itemEdits.js';
 import { SelectStudioItem } from '../../cardGallery.js';
+import { state } from '../../studioState.js';
+import { SelectionOptions } from '../../../workingContext.js';
 import { RunTileAction } from '../../kit/tileActions.js';
 import tileHandlers from '../../tileActionHandlers.json' with { type: 'json' };
 import { RenameCard } from '../inspector/cardFieldEdits.js';
@@ -38,8 +40,19 @@ function words(name, tokens)
 
 function renameItem(key, name)
 {
-    SelectStudioItem(key);
-    RenameSelectedItem(name);
+    const previous = state.selectedItemKey;
+    SelectStudioItem(key, SelectionOptions.Deferred);
+    try
+    {
+        RenameSelectedItem(name);
+    }
+    finally
+    {
+        if (state.selectedItemKey === key)
+        {
+            SelectStudioItem(previous, SelectionOptions.Deferred);
+        }
+    }
 }
 
 function tilePayload(file)

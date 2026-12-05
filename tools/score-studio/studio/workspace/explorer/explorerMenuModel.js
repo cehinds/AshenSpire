@@ -3,7 +3,7 @@
 import explorer from '../config/explorer.json' with { type: 'json' };
 import actions from '../config/explorerActions.json' with { type: 'json' };
 
-const { nodeClasses, folderKinds, menus, entries } = actions;
+const { nodeClasses, folderKinds, menus, entries, swallowWithoutRow } = actions;
 const SEPARATOR = '-';
 
 /** What a row is, as one of the node classes: a folder node has a key, a file node a file. */
@@ -90,4 +90,13 @@ export function NewMenu(reasons = {})
     return Object.keys(entries)
         .filter((id) => entries[id].creates)
         .map((id) => entryModel(id, reasons));
+}
+
+/**
+ * True when an explorer key is taken: an entry ran, or the focus is in the explorer on no row
+ * and the entry is one that must not fall through to the Inspector's key of the same name.
+ */
+export function IsKeyTaken(entryId, ran, inExplorer)
+{
+    return ran || (inExplorer && swallowWithoutRow.entries.includes(entryId));
 }
