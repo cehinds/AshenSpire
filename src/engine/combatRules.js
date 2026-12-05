@@ -5,6 +5,7 @@ import { attachSkillXp } from './skillXp.js';
 import * as Control from './combatStatusControl.js';
 import { ashenBlightRestorationPercent } from './ashenBlight.js';
 import * as Actions from './actions.js';
+import * as Causes from './causeTracking.js';
 import { effectiveAshenBlightAttributes } from '../model/ashenBlight.js';
 
 // The action pipeline's shared helpers: the card-action list, play refusals,
@@ -67,6 +68,7 @@ export function candidateState(ctx, { detached = false } = {}) {
   // Catalogue accessors are immutable context, never serializable combat data.
   if (ctx.registriesForPlayer) candidate.registriesForPlayer = ctx.registriesForPlayer;
   if (ctx.registerPlayerRegistries) candidate.registerPlayerRegistries = ctx.registerPlayerRegistries;
+  if (!detached) Causes.CarryQueueCauses(ctx, candidate);
   if (candidate.player) bindTurnStamina(candidate.player);
   if (candidate.players) for (const seat of candidate.players.values()) bindTurnStamina(seat.entity);
   candidate.emit = (type, payload) => candidate._emitEvent(candidate, type, payload);
