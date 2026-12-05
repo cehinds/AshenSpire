@@ -45,11 +45,19 @@ function applyDrop(id, target)
     });
 }
 
+const CANCEL_EVENTS = [
+    drag.events.pointerCancel,
+    drag.events.lostCapture,
+];
+
+// Ends the session whichever way it ended, so a new drag can start.
 function stop()
 {
+    session.handle.releasePointerCapture?.(session.pointerId);
     document.removeEventListener(events.pointerMove, onMove);
     document.removeEventListener(events.pointerUp, onUp);
     document.removeEventListener(DomEvent.KeyDown, onKey);
+    CANCEL_EVENTS.forEach(name => document.removeEventListener(name, cancel, true));
     window.removeEventListener(drag.events.scroll, measure, true);
     window.removeEventListener(drag.events.resize, measure);
     if (session.view)
@@ -99,8 +107,7 @@ function onMove(event)
 
 function onUp()
 {
-    const { view, target, id, handle, pointerId } = session;
-    handle.releasePointerCapture?.(pointerId);
+    const { view, target, id } = session;
     stop();
     if (!view)
     {
@@ -114,11 +121,19 @@ function onUp()
     }
 }
 
+function cancel()
+{
+    if (session)
+    {
+        stop();
+    }
+}
+
 function onKey(event)
 {
     if (event.key === KeyName.Escape)
     {
-        stop();
+        cancel();
     }
 }
 
@@ -154,6 +169,7 @@ function onPointerDown(event)
     document.addEventListener(events.pointerMove, onMove);
     document.addEventListener(events.pointerUp, onUp);
     document.addEventListener(DomEvent.KeyDown, onKey);
+    CANCEL_EVENTS.forEach(name => document.addEventListener(name, cancel, true));
 }
 
 function onDoubleClick(event)

@@ -185,7 +185,8 @@
       "events": {
         "scroll": "scroll",
         "resize": "resize",
-        "pointerCancel": "pointercancel"
+        "pointerCancel": "pointercancel",
+        "lostCapture": "lostpointercapture"
       },
       "markKinds": {
         "insert": "insert",
