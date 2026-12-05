@@ -209,6 +209,7 @@ import {
 import { persistentWardMaximum, persistentPoiseMaximum } from '../model/combatRatings.js';
 import { EffectFaceScale } from '../model/features/statusFace.js';
 import * as F from './combatRules.js';
+import * as Causes from './causeTracking.js';
 import * as Reactions from './combatReactions.js';
 import * as Rounds from './combatRoundsAdapter.js';
 import { ApplyPendingLoss, EndBrokenWhenDue } from './brokenRule.js';
@@ -2387,6 +2388,11 @@ function buildIntent(move, moveId, enemy = null, combat = null)
  * The action queue drains fully before this returns (SPEC §3.9).
  */
 export function dispatch(combat, intent)
+{
+    return Causes.RunCommandCause(combat, intent, () => dispatchIntent(combat, intent));
+}
+
+function dispatchIntent(combat, intent)
 {
     if (combat.gameProfile)
     {
