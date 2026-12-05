@@ -148,8 +148,8 @@ export function InstallMenubar()
     frame.querySelectorAll(ids.menuButtons).forEach((button) =>
     {
         const name = button.textContent.trim();
-        BindStateMenu(button, () => MenuRowsFor(name), false);
+        BindStateMenu(button, () => MenuRowsFor(name));
     });
-    BindStateMenu(frame.querySelector(`#${ids.burger}`), mergedRows, true);
+    BindStateMenu(frame.querySelector(`#${ids.burger}`), mergedRows);
     ApplyMenuVisibility();
 }

@@ -88,7 +88,7 @@ function labelButton(entry)
             ? classes.region
             : classes.part;
         button = El(tags.label, className, entry.code);
-        BindStateMenu(button, () => PopoverRows(entry, button.labelNode), false);
+        BindStateMenu(button, () => PopoverRows(entry, button.labelNode));
         labelButtons.set(entry.code, button);
     }
     button.title = `${entry.code} ${entry.name}`;

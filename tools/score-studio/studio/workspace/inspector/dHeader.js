@@ -130,7 +130,7 @@ function moreButton(card, head)
 {
     const more = MenuButton();
     more.title = headerText('menuTip');
-    BindMenu(more, () => CardMenuItems(card, more, head.classList.contains(classes.tight)), true);
+    BindMenu(more, () => CardMenuItems(card, more, head.classList.contains(classes.tight)));
     return more;
 }
 
