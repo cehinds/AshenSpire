@@ -177,7 +177,7 @@
     "recentPlaces": "Recent places"
   },
   "toolbars": {
-    "$note": "The movable toolbars: each one's name, and the tip of the grip you drag it by.",
+    "$note": "The movable toolbars: each one's name, the tip of the grip you drag it by, and the Reset toolbars menu row.",
     "names": {
       "$note": "The six toolbars' names, by id.",
       "selection": "Selection",
@@ -187,6 +187,9 @@
       "view": "View",
       "filter": "Filter"
     },
-    "gripTip": "Drag to move this toolbar"
+    "gripTip": "Drag to move this toolbar",
+    "resetLabel": "Reset toolbars",
+    "resetTip": "Put every toolbar back in its default place.",
+    "resetDone": "Toolbars reset."
   }
 }

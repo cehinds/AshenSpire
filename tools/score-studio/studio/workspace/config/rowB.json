@@ -136,7 +136,10 @@
     },
     "textKeys": {
       "namePrefix": "workspaceRowB.toolbars.names.",
-      "gripTip": "workspaceRowB.toolbars.gripTip"
+      "gripTip": "workspaceRowB.toolbars.gripTip",
+      "resetLabel": "workspaceRowB.toolbars.resetLabel",
+      "resetTip": "workspaceRowB.toolbars.resetTip",
+      "resetDone": "workspaceRowB.toolbars.resetDone"
     },
     "selectors": {
       "$note": "What the render looks up: a bar's controls, every drawn row and float, a row's bars, a pane's head and the rows set at a pane.",

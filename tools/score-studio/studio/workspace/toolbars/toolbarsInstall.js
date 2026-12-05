@@ -7,6 +7,7 @@ import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
 import { GetPanels } from '../panels/panelsStore.js';
 import { PhoneMediaQuery } from '../responsive/phoneLayout.js';
 import { InstallToolbarDrag } from './toolbarsDrag.js';
+import { InstallToolbarsMenu } from './toolbarsMenu.js';
 import { DrawToolbars, ParkBarsIn } from './toolbarsRender.js';
 
 const { toolbars } = rowB;
@@ -57,6 +58,7 @@ export function InstallToolbars()
     phoneQuery = window.matchMedia(PhoneMediaQuery());
     markTrays();
     InstallToolbarDrag();
+    InstallToolbarsMenu();
     OnPanelsHook(PanelsHooks.beforeDraw, ParkBarsIn);
     OnPanelsHook(PanelsHooks.panelsDrawn, () => draw(false));
     phoneQuery.addEventListener(DomEvent.Change, () => draw(true));
