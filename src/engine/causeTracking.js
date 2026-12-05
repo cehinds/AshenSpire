@@ -373,6 +373,37 @@ export function EndTriggerCause(token)
     closeScopeTaggingQueue(token);
 }
 
+/**
+ * Carry the causes of a queue through a copy of the combat, so an action left waiting by a
+ * reaction or a choice keeps its cause when the next command resumes it.
+ */
+export function CarryQueueCauses(source, copy)
+{
+    const tracker = trackersByCombat.get(source) ?? liveTracker(source);
+    if (!tracker)
+    {
+        return;
+    }
+    carryActionCauses(tracker, source.queue, copy.queue);
+    carryActionCauses(tracker, source.reactionResume?.queue, copy.reactionResume?.queue);
+}
+
+function carryActionCauses(tracker, sourceActions, copiedActions)
+{
+    if (!Array.isArray(sourceActions) || sourceActions.length !== copiedActions?.length)
+    {
+        return;
+    }
+    sourceActions.forEach((action, index) =>
+    {
+        const causeId = tracker.subjectIds.get(action);
+        if (causeId !== undefined)
+        {
+            tracker.subjectIds.set(copiedActions[index], causeId);
+        }
+    });
+}
+
 // ---------------------------------------------------------------------------------------------
 // Read API
 // ---------------------------------------------------------------------------------------------
