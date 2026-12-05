@@ -1,5 +1,10 @@
 import playConfig from './playView.json' with { type: 'json' };
 import { DomEvent } from './kit/dom.js';
+import fitConfig from './playFit.json' with { type: 'json' };
+import {
+    SetPlayPreset,
+    WirePlayFit,
+} from './playFitView.js';
 
 export const PLAY_VIEW_ID = playConfig.viewId;
 export const PLAY_HOST_ID = playConfig.hostId;
@@ -22,6 +27,9 @@ function setViewportMode(isMobile)
     frame?.classList.toggle(playConfig.mobileClass, isMobile);
     desktop?.classList.toggle(playConfig.activeClass, !isMobile);
     mobile?.classList.toggle(playConfig.activeClass, isMobile);
+    SetPlayPreset(isMobile
+        ? fitConfig.mobilePreset
+        : fitConfig.defaultPreset);
 }
 
 function cacheBustedUrl(baseUrl)
@@ -79,6 +87,7 @@ export function ReloadPlayView()
 
 export function Wire()
 {
+    WirePlayFit();
     document.getElementById(playConfig.reloadId)?.addEventListener(
         DomEvent.Click,
         ReloadPlayView,

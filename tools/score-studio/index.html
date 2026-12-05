@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/debug.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/topbarFit.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/hostedPanes.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/playFit.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/toolbarTray.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/explorer/explorerActions.css" />
 </head>
@@ -678,7 +679,9 @@
           <a id="link-play-standalone" class="s-btn s-btn-sm" href="index.html" target="_blank" rel="noopener" data-text="sandboxTab.play.openTab"></a>
         </div>
         <div class="play-frame-stage">
-          <iframe id="play-game-frame" class="play-game-frame" data-text-title="sandboxTab.play.frame" data-src="index.html"></iframe>
+          <div class="play-frame-scaler">
+            <iframe id="play-game-frame" class="play-game-frame" data-text-title="sandboxTab.play.frame" data-src="index.html"></iframe>
+          </div>
         </div>
       </div>
     </section>
