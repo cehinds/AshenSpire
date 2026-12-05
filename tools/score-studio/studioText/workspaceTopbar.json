@@ -90,6 +90,9 @@
       "saveLayoutText": "Saves where every pane is, its size, tabs and folds. Ctrl+Alt+1 to 9 apply your first nine.",
       "saveLayoutConfirm": "Save",
       "suggestedName": "My layout",
+      "overwriteTitle": "Replace layout",
+      "overwriteText": "{name} already exists. Replace it with this arrangement?",
+      "overwriteConfirm": "Replace",
       "layoutReset": "Layout reset."
     },
     "chrome": {

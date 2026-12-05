@@ -11,7 +11,7 @@ import {
     UndoChange,
 } from '../gallery/rowBStudio.js';
 import { CloseMenu, OpenMenuAnchor } from '../kit/menu.js';
-import { ApplyWindowLayout } from '../menus/windowLayouts.js';
+import { ApplyWindowLayout } from '../menus/layoutActions.js';
 import {
     CloseWellTabs,
     ReopenWellTab,

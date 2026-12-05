@@ -84,6 +84,17 @@
     "$note": "The key hint on a saved layout; {number} is its place from 1 to 9.",
     "shortcut": "Ctrl+Alt+{number}"
   },
+  "library": {
+    "$note": "Why a layout name or an imported layout file is refused. {name} and {max} are filled in.",
+    "nameEmpty": "A layout needs a name.",
+    "nameTooLong": "Use {max} characters or fewer.",
+    "nameTaken": "{name} is already a layout name.",
+    "importNotJson": "That file is not JSON.",
+    "importUnknownSchema": "That file is not a Studio layout.",
+    "importNoPanels": "That layout file holds no panels.",
+    "importEmpty": "That file holds no layouts.",
+    "importedName": "Imported layout"
+  },
   "layoutJson": {
     "$note": "Notes written into the saved layout file.",
     "panelsNote": "Every panel and C section: tree (children; T ids are tab groups), zones (center is the gallery), floats, sizes, autoHide, tabs (each group's shown member)."

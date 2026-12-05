@@ -1215,6 +1215,9 @@
     "tools/score-studio/studio/workspace/kit/valuePicker.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/menus/layoutActions.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/menus/menuChrome.js": {
       "max": 14
     },
@@ -1228,7 +1231,7 @@
       "max": 5
     },
     "tools/score-studio/studio/workspace/menus/windowLayouts.js": {
-      "max": 16
+      "max": 1
     },
     "tools/score-studio/studio/workspace/menus/windowPanes.js": {
       "max": 2
@@ -1277,6 +1280,9 @@
     },
     "tools/score-studio/studio/workspace/panels/panelsInteraction.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/workspace/panels/panelsLayoutLibrary.js": {
+      "max": 1
     },
     "tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js": {
       "max": 10

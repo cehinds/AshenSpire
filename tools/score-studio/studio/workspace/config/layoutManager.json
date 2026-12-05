@@ -1,0 +1,25 @@
+{
+  "$note": "Window > Layouts and the layout manager (menus/windowLayouts.js, layoutActions.js, layoutManager*.js): which studioText words they read. Words are in studioText/workspaceTopbar.json.",
+  "windowTextRoot": "workspaceTopbar.menus.window",
+  "$note_windowTextRoot": "Where the Window menu's own words start; the names in text are relative to it.",
+  "layoutsHeadKey": "workspaceTopbar.menus.heads.layouts",
+  "messages": {
+    "$note": "Names of the toasts in studioText workspacePanels.messages that the layout actions show.",
+    "applied": "layoutApplied",
+    "saved": "layoutSaved",
+    "deleted": "layoutDeleted"
+  },
+  "text": {
+    "saveLayout": "saveLayout",
+    "saveLayoutTip": "saveLayoutTip",
+    "saveTitle": "saveLayoutTitle",
+    "saveText": "saveLayoutText",
+    "saveConfirm": "saveLayoutConfirm",
+    "suggestedName": "suggestedName",
+    "overwriteTitle": "overwriteTitle",
+    "overwriteText": "overwriteText",
+    "overwriteConfirm": "overwriteConfirm",
+    "resetLayout": "resetLayout",
+    "layoutReset": "layoutReset"
+  }
+}
