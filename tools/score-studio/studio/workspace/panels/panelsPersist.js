@@ -5,9 +5,9 @@ import workspaceConfig from '../config/workspace.json' with { type: 'json' };
 import { DomEvent } from '../../kit/dom.js';
 import {
     ApplyPanelsLayout,
-    FreshStart,
     PanelsLayoutJson,
 } from './panelsLayoutsModel.js';
+import { FreshStartSafely } from './panelsLayoutStart.js';
 import {
     RestoreLayoutLibrary,
     SaveLayoutLibrary,
@@ -101,7 +101,7 @@ export function StartPanels()
     {
         return;
     }
-    const fresh = FreshStart(
+    const fresh = FreshStartSafely(
         layoutParam(),
         GetSavedLayouts(),
         GetDefaultLayoutKey(),

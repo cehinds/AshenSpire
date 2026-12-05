@@ -1,6 +1,7 @@
 // Checks that panels read from a file or from storage are safe to normalise and draw: the right
 // shape, no cycles, every container present. Pure; one validator for both.
 import { ConformPanels } from './panelsLayoutShape.js';
+import { LayoutSurvivesTrial } from './panelsLayoutTrial.js';
 import { NormalizeLayout } from './panelsNormalize.js';
 import {
     IsDockStack,
@@ -52,7 +53,8 @@ function hasSharedChild(tree)
     }));
 }
 
-// Walks with a stack, so a deep tree cannot overflow it; a node met again while open is a cycle.
+// Walks with a stack, so a deep tree cannot overflow it; a node met again while open is a cycle,
+// and a tree nested deeper than the config allows counts the same.
 function hasCycle(tree)
 {
     const state = new Map();
@@ -68,6 +70,10 @@ function walkFrom(root, tree, state)
         const children = Object.hasOwn(tree, top.node)
             ? tree[top.node]
             : [];
+        if (stack.length > library.panelsShape.maxDepth.tree)
+        {
+            return true;
+        }
         if (top.next === ZERO)
         {
             if (state.get(top.node) === DONE)
@@ -138,25 +144,73 @@ export function IsFoldList(value)
     return isStringList(value);
 }
 
+// The well's nesting depth, counted with a stack on the raw value before anything recurses.
+function wellWithinDepth(well)
+{
+    const pending = [{ node: well?.root, depth: ONE }];
+    while (pending.length > ZERO)
+    {
+        const { node, depth } = pending.pop();
+        if (depth > library.panelsShape.maxDepth.well)
+        {
+            return false;
+        }
+        if (isPlainObject(node) && Array.isArray(node.children))
+        {
+            node.children.forEach((child) => pending.push({ node: child, depth: depth + ONE }));
+        }
+    }
+    return true;
+}
+
+// Every split in the well must give one size to each child.
+function wellSizesMatch(well)
+{
+    const pending = [well.root];
+    while (pending.length > ZERO)
+    {
+        const node = pending.pop();
+        if (node.children)
+        {
+            if (node.sizes.length !== node.children.length)
+            {
+                return false;
+            }
+            pending.push(...node.children);
+        }
+    }
+    return true;
+}
+
+function hasSafeStructure(conformed)
+{
+    return isSafeMap(conformed.tree)
+        && isSafeMap(conformed.zones)
+        && !hasSharedChild(conformed.tree)
+        && !hasCycle(conformed.tree)
+        && wellSizesMatch(conformed.well);
+}
+
 /**
- * The panels cleaned to the default's shape, or null when a field has the wrong kind, the tree
- * has a cycle or a shared child, a container has no tree entry, or normalising fails.
+ * The panels cleaned to the default's shape, or null when a field has the wrong kind, the nesting
+ * is too deep, the tree has a cycle or a shared child, a container has no tree entry, or the
+ * trial run through the dock's own read and edit paths throws.
  */
 export function SafePanels(panels)
 {
-    const conformed = ConformPanels(panels);
-    if (!conformed || !isSafeMap(conformed.tree) || !isSafeMap(conformed.zones))
+    if (!wellWithinDepth(panels?.well))
     {
         return null;
     }
-    if (hasSharedChild(conformed.tree) || hasCycle(conformed.tree))
+    const conformed = ConformPanels(panels);
+    if (!conformed || !hasSafeStructure(conformed))
     {
         return null;
     }
     try
     {
         const normalised = NormalizeLayout(ClonePlain(conformed));
-        return hasMissingContainer(normalised)
+        return hasMissingContainer(normalised) || !LayoutSurvivesTrial(conformed)
             ? null
             : conformed;
     }

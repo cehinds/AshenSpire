@@ -1371,6 +1371,12 @@
     "tools/score-studio/studio/workspace/panels/panelsLayoutShape.js": {
       "max": 5
     },
+    "tools/score-studio/studio/workspace/panels/panelsLayoutStart.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/panels/panelsLayoutTrial.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js": {
       "max": 10
     },

@@ -27,7 +27,7 @@
       "importLayoutTooBig": "workspacePanels.library.importLayoutTooBig"
     },
     "panelsShape": {
-      "$note": "What a layout's panels must look like (panels/panelsLayoutCheck.js). Each top-level field is checked against the shape of defaultPanels; the fields the default leaves open, or holds only one example of, have their own rule in open. A rule is a kind name, or an object with one of mapOf, listOf, fields, oneOf, ref, equals (one exact value), enumOf (a named list of the values the model uses: homeKinds, splitAxes, axes, dockZones) or optional. Unknown fields are dropped and missing ones take the default.",
+      "$note": "What a layout's panels must look like (panels/panelsLayoutCheck.js). Each top-level field is checked against the shape of defaultPanels; the fields the default leaves open, or holds only one example of, have their own rule in open. A rule is a kind name, or an object with one of mapOf, listOf, fields, oneOf, ref, nonEmptyListOf (a list with at least one item), equals (one exact value), enumOf (a named list of the values the model uses: homeKinds, splitAxes, axes, dockZones) or optional. Unknown fields are dropped and missing ones take the default.",
       "kinds": {
         "stringList": "stringList",
         "string": "string",
@@ -41,8 +41,14 @@
         "oneOf": "oneOf",
         "ref": "ref",
         "enumOf": "enumOf",
+        "nonEmptyListOf": "nonEmptyListOf",
         "equals": "equals",
         "optional": "optional"
+      },
+      "maxDepth": {
+        "$note": "How deep a layout file may nest its tree and its well, so a hostile or broken file cannot overflow a recursive walk.",
+        "tree": 32,
+        "well": 32
       },
       "definitions": {
         "wellNode": {
@@ -59,7 +65,7 @@
               "fields": {
                 "type": { "equals": "split" },
                 "dir": "string",
-                "children": { "listOf": { "ref": "wellNode" } },
+                "children": { "nonEmptyListOf": { "ref": "wellNode" } },
                 "sizes": { "listOf": "number" }
               }
             }

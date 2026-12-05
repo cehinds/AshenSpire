@@ -20,6 +20,11 @@ import {
     SavePanelsNow,
     StartPanels,
 } from '../tools/score-studio/studio/workspace/panels/panelsPersist.js';
+import { FreshStartSafely } from '../tools/score-studio/studio/workspace/panels/panelsLayoutStart.js';
+import {
+  ForgetSkippedLayouts,
+  RestoreLayoutLibrary,
+} from '../tools/score-studio/studio/workspace/panels/panelsLayoutPersist.js';
 import { ResetAllPanels } from '../tools/score-studio/studio/workspace/panels/panelsActions.js';
 import {
     BuiltInLayouts,
@@ -47,6 +52,7 @@ const store = new Map();
 
 function useStorage(search)
 {
+  ForgetSkippedLayouts();
   store.clear();
   globalThis.localStorage = {
     getItem: (key) => store.get(key) ?? null,
@@ -329,6 +335,66 @@ test('a stored layout keeps the dock a floating pane came from', () =>
   startOver();
   StartPanels();
   assert.equal(GetSavedLayouts()[0].panels.paneHome.F.zone, 'left');
+});
+
+const DEEP_LEVELS = 3000;
+
+function storedRecordWithDeepWell()
+{
+  const open = '{"type":"split","dir":"row","sizes":[1],"children":[';
+  const leaf = '{"type":"group","id":"g1","tabs":["gallery"],"active":"gallery"}';
+  const well = open.repeat(DEEP_LEVELS) + leaf + ']}'.repeat(DEEP_LEVELS);
+  const panels = JSON.stringify({ ...savedEntry('Deep').panels, well: undefined });
+  const deepPanels = `${panels.slice(0, -1)},"well":{"root":${well}}}`;
+  const good = JSON.stringify(savedEntry(MINE));
+  return `{"savedLayouts":[${good},{"name":"Deep","panels":${deepPanels},"folded":[]}],`
+    + '"defaultLayout":"Deep"}';
+}
+
+test('a stored layout nested too deep is skipped, kept in storage and never crashes start-up', () =>
+{
+  useStorage('');
+  startOver();
+  store.set(LIBRARY_STORAGE_KEY, storedRecordWithDeepWell());
+  assert.doesNotThrow(() => StartPanels());
+  assert.deepEqual(GetSavedLayouts().map((layout) => layout.name), [MINE]);
+  assert.deepEqual(GetPanels(), FreshStart(null, [], null).panels);
+  SavePanelsNow();
+  assert.ok(store.get(LIBRARY_STORAGE_KEY).includes('"Deep"'));
+});
+
+test('one entry that throws while it is read is skipped and kept, and the rest load', () =>
+{
+  keepTwoLayouts();
+  startOver();
+  const reader = (entry) =>
+  {
+    if (entry.name === MINE)
+    {
+      throw new Error('hostile entry');
+    }
+    return entry;
+  };
+  assert.doesNotThrow(() => RestoreLayoutLibrary(reader));
+  assert.deepEqual(GetSavedLayouts().map((layout) => layout.name), [OTHER]);
+  SavePanelsNow();
+  const record = JSON.parse(store.get(LIBRARY_STORAGE_KEY));
+  assert.deepEqual(record.savedLayouts.map((layout) => layout.name), [OTHER, MINE]);
+});
+
+test('a chosen default that throws when applied gives way to the built-in default', () =>
+{
+  useStorage('');
+  startOver();
+  const broken = { name: 'Broken', panels: { tree: 'abc', zones: 5 }, folded: [] };
+  const fresh = FreshStartSafely(null, [broken], 'Broken');
+  const builtIn = FreshStart(null, [], null);
+  assert.deepEqual(fresh.panels, builtIn.panels);
+  assert.equal(fresh.name, builtIn.name);
+  SetSavedLayouts([broken]);
+  SetDefaultLayoutKey('Broken');
+  assert.doesNotThrow(() => ResetAllPanels());
+  assert.equal(GetLayoutName(), builtIn.name);
 });
 
 test('Reset layout with no chosen default is the built-in default', () =>

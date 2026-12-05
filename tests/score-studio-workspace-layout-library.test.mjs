@@ -53,6 +53,7 @@ import {
     ZoneEntryTabs,
 } from '../tools/score-studio/studio/workspace/panels/panelsQueries.js';
 import { ConformPanels } from '../tools/score-studio/studio/workspace/panels/panelsLayoutShape.js';
+import { LayoutSurvivesTrial } from '../tools/score-studio/studio/workspace/panels/panelsLayoutTrial.js';
 import { IsSafePanels } from '../tools/score-studio/studio/workspace/panels/panelsLayoutCheck.js';
 import * as store from '../tools/score-studio/studio/workspace/panels/panelsStore.js';
 import {
@@ -313,12 +314,85 @@ test('a tree with a cycle or a shared child is refused on import', () =>
     });
 });
 
-test('a long straight tree is accepted and does not overflow the stack', () =>
+function straightTree(length)
 {
-    const tree = Object.fromEntries(
-        Array.from({ length: 5000 }, (_, index) => [`N${index}`, [`N${index + 1}`]]),
+    return Object.fromEntries(
+        Array.from({ length }, (_, index) => [`N${index}`, [`N${index + 1}`]]),
     );
-    assert.equal(IsSafePanels({ tree, zones: {} }), true);
+}
+
+function deepWell(depth)
+{
+    let node = { type: 'group', id: 'g1', tabs: ['gallery'], active: 'gallery' };
+    for (let level = 0; level < depth; level += 1)
+    {
+        node = { type: 'split', dir: 'row', sizes: [1], children: [node] };
+    }
+    return { root: node };
+}
+
+// Built as text, since JSON.stringify itself overflows on a well this deep.
+function deepWellFileText(depth)
+{
+    const open = '{"type":"split","dir":"row","sizes":[1],"children":[';
+    const leaf = '{"type":"group","id":"g1","tabs":["gallery"],"active":"gallery"}';
+    const well = open.repeat(depth) + leaf + ']}'.repeat(depth);
+    const rest = JSON.stringify({ ...DefaultPanels(), well: undefined });
+    const panels = rest.slice(0, -1) + ',"well":{"root":' + well + '}}';
+    return '{"$schema":"' + LayoutConfig.schema + '","name":"n","panels":' + panels + '}';
+}
+
+const MAX_DEPTH = LayoutConfig.library.panelsShape.maxDepth;
+
+test('a straight tree is accepted to the depth limit and refused beyond it, without a throw', () =>
+{
+    const within = { ...DefaultPanels(), tree: straightTree(MAX_DEPTH.tree - 1) };
+    assert.equal(IsSafePanels(within), true);
+    const beyond = { ...DefaultPanels(), tree: straightTree(MAX_DEPTH.tree + 1) };
+    assert.equal(IsSafePanels(beyond), false);
+    assert.equal(IsSafePanels({ ...DefaultPanels(), tree: straightTree(5000) }), false);
+});
+
+test('a well nested past the depth limit is refused, even 3000 deep, on import', () =>
+{
+    assert.equal(IsSafePanels({ ...DefaultPanels(), well: deepWell(MAX_DEPTH.well - 2) }), true);
+    [MAX_DEPTH.well + 1, 3000].forEach((depth) =>
+    {
+        const panels = { ...DefaultPanels(), well: deepWell(depth) };
+        assert.doesNotThrow(() => IsSafePanels(panels));
+        assert.equal(IsSafePanels(panels), false);
+        const text = deepWellFileText(depth);
+        assert.doesNotThrow(() => ReadLayoutImport(text));
+        assert.equal(ReadLayoutImport(text).entries.length, 0);
+    });
+});
+
+test('a well split needs at least one child and one size per child', () =>
+{
+    const group = { type: 'group', id: 'g1', tabs: ['gallery'], active: 'gallery' };
+    const bad = [
+        { type: 'split', dir: 'row', sizes: [], children: [] },
+        { type: 'split', dir: 'row', sizes: [1, 1], children: [group] },
+        { type: 'split', dir: 'row', sizes: [], children: [group] },
+    ];
+    bad.forEach((root) =>
+    {
+        assert.equal(IsSafePanels({ ...DefaultPanels(), well: { root } }), false);
+    });
+    const good = { type: 'split', dir: 'row', sizes: [1], children: [group] };
+    assert.equal(IsSafePanels({ ...DefaultPanels(), well: { root: good } }), true);
+});
+
+test('the trial run passes every real layout and refuses panels that throw in the dock', () =>
+{
+    const real = [
+        DefaultPanels(),
+        ...PresetLetters().map((letter) => PresetPanels(letter)),
+        ...BuiltInLayouts().map((layout) => ResolveWindowLayout(layout, []).panels),
+    ];
+    real.forEach((panels) => assert.equal(LayoutSurvivesTrial(panels), true));
+    assert.equal(LayoutSurvivesTrial({ ...DefaultPanels(), zones: 5 }), false);
+    assert.equal(LayoutSurvivesTrial({ ...DefaultPanels(), paneHidden: { right: 7 } }), false);
 });
 
 const MISSING_CONTAINERS = {

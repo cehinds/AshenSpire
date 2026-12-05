@@ -8,7 +8,9 @@ import {
     ClonePlain,
     DOCK_ZONES,
     LayoutConfig,
+    ONE,
     SplitSides,
+    ZERO,
 } from './panelsShared.js';
 
 const { library } = LayoutConfig;
@@ -68,9 +70,9 @@ function conformMap(value, itemRule)
     return accepted(Object.fromEntries(entries));
 }
 
-function conformList(value, itemRule)
+function conformList(value, itemRule, minItems = ZERO)
 {
-    if (!Array.isArray(value))
+    if (!Array.isArray(value) || value.length < minItems)
     {
         return REJECTED;
     }
@@ -141,6 +143,7 @@ const COMPOUND_RULES = {
     [Kind.enumOf]: conformEnum,
     [Kind.mapOf]: conformMap,
     [Kind.listOf]: conformList,
+    [Kind.nonEmptyListOf]: (value, itemRule) => conformList(value, itemRule, ONE),
     [Kind.fields]: conformFields,
     [Kind.oneOf]: conformOneOf,
     [Kind.ref]: (value, name) => conform(value, panelsShape.definitions[name]),
