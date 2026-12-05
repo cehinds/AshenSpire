@@ -7,6 +7,7 @@ import {
     HiddenZoneOf,
     IsTabGroup,
     IsWithin,
+    MembersOf,
     PlacedPanel,
 } from './panelsQueries.js';
 import {
@@ -215,7 +216,7 @@ export function JoinTabs(panels, id, targetId)
     }
     if (IsTabGroup(panels, id))
     {
-        return [...panels.tree[id]]
+        return [...MembersOf(panels, id)]
             .map((member) => JoinTabs(panels, member, targetId))
             .some(Boolean);
     }

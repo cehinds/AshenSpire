@@ -1,0 +1,155 @@
+{
+  "$note": "Window > Layouts and the layout manager (menus/windowLayouts.js, layoutActions.js, layoutManager*.js): which studioText words they read, and how the manager dialog is built. Words are in studioText/workspaceTopbar.json and workspacePanels.json.",
+  "windowTextRoot": "workspaceTopbar.menus.window",
+  "$note_windowTextRoot": "Where the Window menu's own words start; the names in text are relative to it.",
+  "nameJoiner": ", ",
+  "$note_nameJoiner": "Between the names in the toast that says which layouts an import added.",
+  "layoutsHeadKey": "workspaceTopbar.menus.heads.layouts",
+  "messages": {
+    "$note": "Names of the toasts in studioText workspacePanels.messages that the layout actions show.",
+    "applied": "layoutApplied",
+    "saved": "layoutSaved",
+    "deleted": "layoutDeleted",
+    "renamed": "layoutRenamed",
+    "copied": "layoutCopied",
+    "madeDefault": "layoutDefault",
+    "exported": "layoutExported",
+    "exportedAll": "layoutsExported",
+    "exportedSkipped": "layoutsExportedSkipped",
+    "exportedFirst": "layoutsExportedFirst",
+    "libraryFull": "layoutLibraryFull",
+    "tooBig": "layoutTooBig",
+    "importedSkipped": "layoutsImportedSkipped",
+    "imported": "layoutsImported",
+    "importFailed": "layoutImportFailed"
+  },
+  "text": {
+    "saveLayout": "saveLayout",
+    "saveLayoutTip": "saveLayoutTip",
+    "saveTitle": "saveLayoutTitle",
+    "saveText": "saveLayoutText",
+    "saveConfirm": "saveLayoutConfirm",
+    "suggestedName": "suggestedName",
+    "overwriteTitle": "overwriteTitle",
+    "overwriteText": "overwriteText",
+    "overwriteConfirm": "overwriteConfirm",
+    "resetLayout": "resetLayout",
+    "resetLayoutTip": "resetLayoutTip",
+    "layoutReset": "layoutReset",
+    "manageLayouts": "manageLayouts",
+    "manageLayoutsTip": "manageLayoutsTip",
+    "defaultMark": "defaultMark",
+    "hintSeparator": "hintSeparator"
+  },
+  "manager": {
+    "$note": "The layout manager dialog: its words, the ids of its buttons, and its classes and attributes.",
+    "textRoot": "workspaceTopbar.menus.layoutManager",
+    "text": {
+      "title": "title",
+      "intro": "intro",
+      "close": "close",
+      "builtIn": "builtIn",
+      "saved": "saved",
+      "defaultMark": "defaultMark",
+      "currentMark": "currentMark",
+      "savedTip": "savedTip",
+      "renameTitle": "renameTitle",
+      "renameText": "renameText",
+      "renameConfirm": "renameConfirm",
+      "copyTitle": "copyTitle",
+      "copyText": "copyText",
+      "copyConfirm": "copyConfirm",
+      "deleteTitle": "deleteTitle",
+      "deleteText": "deleteText",
+      "deleteConfirm": "deleteConfirm"
+    },
+    "actionIds": {
+      "apply": "apply",
+      "rename": "rename",
+      "duplicate": "duplicate",
+      "delete": "delete",
+      "moveUp": "moveUp",
+      "moveDown": "moveDown",
+      "setDefault": "setDefault",
+      "export": "export",
+      "exportAll": "exportAll",
+      "import": "import"
+    },
+    "actions": {
+      "$note": "The buttons in order: its id, and its label and tip (studioText names under textRoot).",
+      "list": [
+        {
+          "id": "apply",
+          "label": "actions.apply.label",
+          "tip": "actions.apply.tip"
+        },
+        {
+          "id": "rename",
+          "label": "actions.rename.label",
+          "tip": "actions.rename.tip"
+        },
+        {
+          "id": "duplicate",
+          "label": "actions.duplicate.label",
+          "tip": "actions.duplicate.tip"
+        },
+        {
+          "id": "delete",
+          "label": "actions.delete.label",
+          "tip": "actions.delete.tip"
+        },
+        {
+          "id": "moveUp",
+          "label": "actions.moveUp.label",
+          "tip": "actions.moveUp.tip"
+        },
+        {
+          "id": "moveDown",
+          "label": "actions.moveDown.label",
+          "tip": "actions.moveDown.tip"
+        },
+        {
+          "id": "setDefault",
+          "label": "actions.setDefault.label",
+          "tip": "actions.setDefault.tip"
+        },
+        {
+          "id": "export",
+          "label": "actions.export.label",
+          "tip": "actions.export.tip"
+        },
+        {
+          "id": "exportAll",
+          "label": "actions.exportAll.label",
+          "tip": "actions.exportAll.tip"
+        },
+        {
+          "id": "import",
+          "label": "actions.import.label",
+          "tip": "actions.import.tip"
+        }
+      ]
+    },
+    "classes": {
+      "box": "layout-manager",
+      "list": "layout-list",
+      "row": "layout-row",
+      "selected": "selected",
+      "current": "layout-current",
+      "name": "layout-name",
+      "kind": "layout-kind",
+      "mark": "layout-mark",
+      "actions": "layout-actions",
+      "action": "ctl"
+    },
+    "attributes": {
+      "role": "role",
+      "listRole": "listbox",
+      "rowRole": "option",
+      "selected": "aria-selected",
+      "buttonType": "type",
+      "button": "button",
+      "dataKey": "key"
+    }
+  }
+}

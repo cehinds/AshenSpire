@@ -78,6 +78,11 @@ function placeInTarget(panels, id, target)
     if (target.type === DropTypes.stack)
     {
         const list = stackList(panels, target.stack);
+        if (!list)
+        {
+            panels.zones[PaneConfig.defaultHomeZone].push(id);
+            return;
+        }
         list.splice(Math.min(target.slot, list.length), ZERO, id);
     }
     if (target.type === DropTypes.float)
@@ -138,10 +143,11 @@ export function MoveTo(panels, id, target)
 
 function homeOfStack(panels, home)
 {
-    const placed = !home.fallbackZone || PlacedPanel(panels, home.stack);
+    const hasStack = Object.hasOwn(panels.tree, home.stack);
+    const placed = hasStack && (!home.fallbackZone || PlacedPanel(panels, home.stack));
     return placed
         ? { type: DropTypes.stack, stack: home.stack, slot: PaneConfig.defaultStackSlot }
-        : { type: DropTypes.zone, zone: home.fallbackZone };
+        : { type: DropTypes.zone, zone: home.fallbackZone ?? PaneConfig.defaultHomeZone };
 }
 
 function homeOfConfig(panels, id)
