@@ -86,7 +86,9 @@ function setupSlot(manager, slot, profile, { opening, encounterId, legacyOverrid
   if (slot === 1) {
     combat.rangeState.engagements[Object.keys(combat.rangeState.engagements)[0]] = 1;
     // The Reaver's authored starter hand carries no Core Strike, so the test lends one.
-    const strike = api.createCardInstance(LENT_STRIKE_ID, false, api.createIdGen(LENT_STRIKE_PREFIX));
+    const strike = api.createCardInstance(
+      LENT_STRIKE_ID, false, api.createIdGen(LENT_STRIKE_PREFIX),
+    );
     combat.piles.hand.push(strike);
     // The paid reaction needs a Reaction card to answer with, so the test lends that too.
     const reactionGuard = api.createCardInstance(
