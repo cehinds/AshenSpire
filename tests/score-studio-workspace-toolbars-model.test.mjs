@@ -39,6 +39,11 @@ const NORMALIZE_CASES = [
         expect: placement({ top: [[first, second, ...ids.slice(2)]] }),
     },
     {
+        name: 'a repeat inside one row keeps only the first',
+        input: placement({ top: [[first, second, second]], panes: { P: [third, third] } }),
+        expect: placement({ top: [[first, second, ...ids.slice(3)]], panes: { P: [third] } }),
+    },
+    {
         name: 'empty rows and pane lists drop',
         input: placement({ top: [[], ids], panes: { P: [] } }),
         expect: placement({ top: [ids] }),
@@ -297,4 +302,13 @@ test('a saved layout keeps its toolbar placement through the layout shape check'
     const conformed = shape.ConformPanels(panels);
     assert.ok(conformed);
     assert.deepEqual(conformed.toolbars, panels.toolbars);
+});
+
+test('a float move wins over a repeated edge entry from an imported layout', () =>
+{
+    const imported = placement({ top: [[first, first, ...ids.slice(1)]] });
+    const moved = model.MoveToolbar(imported, first, { kind: 'float', x: 10, y: 20 });
+    assert.deepEqual(moved.floats, { [first]: { x: 10, y: 20 } });
+    assert.ok(!moved.top.flat().includes(first));
+    everyIdOnce(moved);
 });

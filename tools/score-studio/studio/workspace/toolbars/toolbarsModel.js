@@ -47,10 +47,16 @@ function claimKnown(ids, seen)
     const listed = Array.isArray(ids)
         ? ids
         : [];
-    const claimed = listed
-        .filter(id => known.has(id) && !seen.has(id));
-    claimed.forEach(id => seen.add(id));
-    return claimed;
+    // seen grows as each id is taken, so a repeat inside the same list is dropped too.
+    return listed.filter(id =>
+    {
+        if (!known.has(id) || seen.has(id))
+        {
+            return false;
+        }
+        seen.add(id);
+        return true;
+    });
 }
 
 function normalizeEdges(placement, seen)
