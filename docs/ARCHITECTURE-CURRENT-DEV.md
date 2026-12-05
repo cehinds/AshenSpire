@@ -5,7 +5,7 @@
 > and [`COMPONENT-MODEL-ARCHITECTURE.md`](./COMPONENT-MODEL-ARCHITECTURE.md).
 
 - Source branch: `dev`
-- Source commit: `cc7f3c54f395d2f07bed139366425ccfe126be4d`
+- Source commit: `d0de14c1aa70d3e5705f3ebc77f8b1741c4d150b`
 - Boundary status: **PASS**
 
 ## Core architecture that this refresh must preserve
@@ -31,8 +31,8 @@
 | Code-side content adapters | `src/content/` | 309 |
 | Authoritative JSON/CSV content | `content/source/` | 230 |
 | Transport | `src/net/` | 0 |
-| Tests | `tests/` | 2132 |
-| Architecture/tooling | `tools/` | 1905 |
+| Tests | `tests/` | 2135 |
+| Architecture/tooling | `tools/` | 1916 |
 
 ## Current implementation signals
 
@@ -52,8 +52,8 @@
 
 ## File-shape summary
 
-Tracked files: **8587**.
-Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 99, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 26, `.js` 2032, `.json` 3060, `.md` 640, `.mjs` 2395, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 156, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 1.
+Tracked files: **8601**.
+Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 100, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 26, `.js` 2040, `.json` 3063, `.md` 640, `.mjs` 2397, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 156, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 1.
 
 This file is an inventory, not architecture authority. A refresh may update
 the counts, source commit, and observed signals, but it must not rewrite the
