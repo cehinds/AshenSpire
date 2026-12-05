@@ -229,37 +229,87 @@ const MENU_SIZE = {
     height: 80,
 };
 
-function placement(anchorBox, extra = {})
+const ANCHOR = {
+    top: 100,
+    bottom: 120,
+    left: 50,
+    right: 90,
+};
+const TALL_MENU = {
+    width: 100,
+    height: 700,
+};
+const PLACEMENT_CASES = [
+    {
+        name: 'under the anchor, left-aligned to it',
+        input: {},
+        expected: { top: 124, left: 50, maxHeight: 80 },
+    },
+    {
+        name: 'right overflow slides left but stays under the anchor',
+        input: { anchorBox: { ...ANCHOR, left: 790, right: 800 } },
+        expected: { top: 124, left: 696, maxHeight: 80 },
+    },
+    {
+        name: 'left overflow clamps to the edge',
+        input: { anchorBox: { ...ANCHOR, left: -50, right: -10 } },
+        expected: { top: 124, left: 4, maxHeight: 80 },
+    },
+    {
+        name: 'too tall: stays under the anchor and scrolls inside the room left',
+        input: { menuSize: TALL_MENU },
+        expected: { top: 124, left: 50, maxHeight: 472 },
+    },
+    {
+        name: 'too little room below: sits wholly above the anchor',
+        input: { anchorBox: { ...ANCHOR, top: 560, bottom: 580 } },
+        expected: { top: 476, left: 50, maxHeight: 80 },
+    },
+    {
+        name: 'flipped and taller than the room above: scrolls from the top edge',
+        input: { anchorBox: { ...ANCHOR, top: 560, bottom: 580 }, menuSize: TALL_MENU },
+        expected: { top: 4, left: 50, maxHeight: 552 },
+    },
+    {
+        name: 'little room either side: stays under the anchor and scrolls',
+        input: {
+            anchorBox: { ...ANCHOR, top: 10, bottom: 30 },
+            hostBox: { ...HOST_BOX, height: 100 },
+        },
+        expected: { top: 34, left: 50, maxHeight: 62 },
+    },
+    {
+        name: 'a zoomed frame measures in frame pixels',
+        input: { anchorBox: { ...ANCHOR, top: 180, bottom: 200 }, zoom: 2 },
+        expected: { top: 104, left: 25, maxHeight: 80 },
+    },
+];
+
+function placement(extra)
 {
     return MenuPosition({
-        anchorBox,
+        anchorBox: ANCHOR,
         hostBox: HOST_BOX,
         zoom: 1,
         menuSize: MENU_SIZE,
-        alignRight: false,
         ...extra,
     });
 }
 
-test('a menu opens under its anchor, flips above when short of room, and clamps at the edges', () =>
+test('a menu opens under its anchor, left-aligned, and never covers it', () =>
 {
-    const anchor = { top: 100, bottom: 120, left: 50, right: 90 };
-    assert.deepEqual(placement(anchor), { top: 124, left: 50 });
-    const low = { ...anchor, top: 560, bottom: 580 };
-    assert.equal(placement(low).top, 476);
-    const cramped = { ...anchor, top: 10, bottom: 30 };
-    assert.equal(MenuPosition({
-        anchorBox: cramped,
-        hostBox: { ...HOST_BOX, height: 100 },
-        zoom: 1,
-        menuSize: MENU_SIZE,
-        alignRight: false,
-    }).top, 4);
-    assert.equal(placement({ ...anchor, left: 790, right: 800 }).left, 696);
-    assert.equal(placement({ ...anchor, left: -50, right: -10 }).left, 4);
-    assert.equal(placement({ ...anchor, right: 300 }, { alignRight: true }).left, 200);
-    const zoomed = placement({ ...anchor, top: 180, bottom: 200 }, { zoom: 2 });
-    assert.equal(zoomed.top, 104);
+    PLACEMENT_CASES.forEach(({ name, input, expected }) =>
+    {
+        const zoom = input.zoom ?? 1;
+        const anchorBox = input.anchorBox ?? ANCHOR;
+        const place = placement(input);
+        assert.deepEqual(place, expected, name);
+        const frameTop = anchorBox.top / zoom;
+        const frameBottom = anchorBox.bottom / zoom;
+        const underneath = place.top >= frameBottom;
+        const above = place.top + place.maxHeight <= frameTop;
+        assert.ok(underneath || above, `${name}: clear of the anchor`);
+    });
 });
 
 test('a value picker marks the current value, filters as you type and offers a typed number', () =>

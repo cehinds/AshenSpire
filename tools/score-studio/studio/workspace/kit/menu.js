@@ -1,4 +1,4 @@
-// The workspace's one menu: placed inside the frame, flipped and clamped at its edges, closed
+// The workspace's one menu: placed under its anchor inside the frame, never over it, closed
 // by an outside click or Escape. An entry with no action is shown disabled, never faked.
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
@@ -81,24 +81,60 @@ export function AnchorMenu(anchor)
     anchor.classList.add(classes.open);
 }
 
-/** Where a menu goes, in frame pixels: under the anchor, or above it when there is no room. */
-export function MenuPosition({ anchorBox, hostBox, zoom, menuSize, alignRight })
+// The room under the anchor, in frame pixels, down to the frame's bottom edge.
+function roomBelowAnchor({ anchorBox, hostBox, zoom })
 {
+    const anchorBottom = (anchorBox.bottom - hostBox.top) / zoom;
+    return hostBox.height / zoom - anchorBottom - menu.gapPx - menu.edgePx;
+}
+
+// The room above the anchor, in frame pixels, up to the frame's top edge.
+function roomAboveAnchor({ anchorBox, hostBox, zoom })
+{
+    const anchorTop = (anchorBox.top - hostBox.top) / zoom;
+    return anchorTop - menu.gapPx - menu.edgePx;
+}
+
+// Under the anchor and scrolling when short of room; wholly above it only when below is cramped.
+function verticalPlace(input)
+{
+    const { anchorBox, hostBox, zoom, menuSize } = input;
+    const roomBelow = roomBelowAnchor(input);
+    const roomAbove = roomAboveAnchor(input);
     const below = (anchorBox.bottom - hostBox.top) / zoom + menu.gapPx;
-    const roomBelow = hostBox.height / zoom - below;
-    const above = (anchorBox.top - hostBox.top) / zoom - menuSize.height - menu.gapPx;
-    const preferred = roomBelow < menuSize.height
-        ? above
-        : below;
-    const bottomLimit = hostBox.height / zoom - menuSize.height - menu.edgePx;
-    const top = Math.max(menu.edgePx, Math.min(preferred, bottomLimit));
-    const left = alignRight
-        ? (anchorBox.right - hostBox.left) / zoom - menuSize.width
-        : (anchorBox.left - hostBox.left) / zoom;
-    const rightLimit = hostBox.width / zoom - menuSize.width - menu.edgePx;
+    const flips = roomBelow < menu.minRoomBelowPx && roomAbove > roomBelow;
+    if (!flips)
+    {
+        return {
+            top: below,
+            maxHeight: Math.min(menuSize.height, Math.max(roomBelow, 0)),
+        };
+    }
+    const height = Math.min(menuSize.height, roomAbove);
     return {
-        top,
-        left: Math.max(menu.edgePx, Math.min(left, rightLimit)),
+        top: (anchorBox.top - hostBox.top) / zoom - menu.gapPx - height,
+        maxHeight: height,
+    };
+}
+
+// Left edge on the anchor's; right-aligned to it when that would run off the frame.
+function horizontalPlace({ anchorBox, hostBox, zoom, menuSize })
+{
+    const rightLimit = hostBox.width / zoom - menuSize.width - menu.edgePx;
+    const anchorLeft = (anchorBox.left - hostBox.left) / zoom;
+    const anchorRight = (anchorBox.right - hostBox.left) / zoom;
+    const left = anchorLeft > rightLimit
+        ? anchorRight - menuSize.width
+        : anchorLeft;
+    return Math.max(menu.edgePx, Math.min(left, rightLimit));
+}
+
+/** Where a menu goes, in frame pixels: under its anchor, never over it; { top, left, maxHeight }. */
+export function MenuPosition(input)
+{
+    return {
+        ...verticalPlace(input),
+        left: horizontalPlace(input),
     };
 }
 
@@ -143,35 +179,32 @@ function visibleBox(frame)
     };
 }
 
-// A menu taller than the frame scrolls inside it instead of running off the screen.
-function limitHeight(menuNode, host)
+function applyScroll(menuNode)
 {
-    const room = host.height / KitZoom() - 2 * menu.edgePx;
-    menuNode.style.maxHeight = Pixels(room);
     Object.entries(menu.scrollStyle).forEach(([property, value]) =>
     {
         menuNode.style.setProperty(property, value);
     });
 }
 
-/** Puts the menu in the frame next to the anchor and makes it the open menu. */
-export function PlaceMenu(menuNode, anchor, alignRight)
+/** Puts the menu in the frame under the anchor and makes it the open menu. */
+export function PlaceMenu(menuNode, anchor)
 {
     const frame = KitFrame();
     installDismiss();
+    menuNode.style.maxHeight = menu.naturalHeight;
     frame.append(menuNode);
-    const host = visibleBox(frame);
-    limitHeight(menuNode, host);
     const position = MenuPosition({
         anchorBox: anchor.getBoundingClientRect(),
-        hostBox: host,
+        hostBox: visibleBox(frame),
         zoom: KitZoom(),
         menuSize: {
             width: menuNode.offsetWidth,
             height: menuNode.offsetHeight,
         },
-        alignRight,
     });
+    applyScroll(menuNode);
+    menuNode.style.maxHeight = Pixels(position.maxHeight);
     menuNode.style.top = Pixels(position.top);
     menuNode.style.left = Pixels(position.left);
     state.openMenu = menuNode;
@@ -271,18 +304,18 @@ function buildEntry(entry)
 }
 
 /** Opens a menu of entries ({ label, icon, hint, tip, danger, run, remove }, "-" or { head }). */
-export function ShowMenu(anchor, items, alignRight)
+export function ShowMenu(anchor, items)
 {
     CloseMenu();
     const menuNode = El(tags.div, classes.menu);
     menuNode.append(...items.map(buildEntry));
     const label = anchor.getAttribute(menu.ariaLabelAttribute);
     FoldMenuHeads(menuNode, anchor.id || label || anchor.textContent);
-    PlaceMenu(menuNode, anchor, alignRight);
+    PlaceMenu(menuNode, anchor);
 }
 
 /** Makes a button open (and close) a menu; items may be a function that builds them. */
-export function BindMenu(button, items, alignRight)
+export function BindMenu(button, items)
 {
     button.dataset[menu.anchorDataKey] = menu.anchorDataValue;
     button.addEventListener(DomEvent.Click, event =>
@@ -296,7 +329,7 @@ export function BindMenu(button, items, alignRight)
         const entries = typeof items === 'function'
             ? items()
             : items;
-        ShowMenu(button, entries, alignRight);
+        ShowMenu(button, entries);
         AnchorMenu(button);
     });
 }
