@@ -6,6 +6,8 @@ import { LayoutConfig } from '../panels/panelsShared.js';
 import {
     AddImportedLayouts,
     CopiedLayoutEntry,
+    IsLayoutSmallEnough,
+    MaxLayoutBytes,
     MoveSavedLayout,
     RenameSavedLayout,
     RoomForLayouts,
@@ -85,6 +87,17 @@ export function LibraryHasRoom()
         return true;
     }
     Say(messages.libraryFull, { max: LayoutConfig.library.maxSavedLayouts });
+    return false;
+}
+
+/** True when the layout is small enough to keep; when not, it says so and returns false. */
+export function LayoutFitsLibrary(entry)
+{
+    if (IsLayoutSmallEnough(entry))
+    {
+        return true;
+    }
+    Say(messages.tooBig, { max: MaxLayoutBytes() });
     return false;
 }
 

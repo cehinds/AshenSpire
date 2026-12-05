@@ -3,6 +3,7 @@
 import persist from '../config/panelsPersist.json' with { type: 'json' };
 import workspaceConfig from '../config/workspace.json' with { type: 'json' };
 import { IsSafePanels } from './panelsLayoutCheck.js';
+import { IsLayoutSmallEnough } from './panelsLayoutLibrary.js';
 import {
     ReadStored,
     WriteStored,
@@ -21,7 +22,8 @@ function isSavedLayout(entry)
 {
     return typeof entry?.name === 'string'
         && Boolean(entry.name.trim())
-        && IsSafePanels(entry.panels);
+        && IsSafePanels(entry.panels)
+        && IsLayoutSmallEnough(keptLayout(entry));
 }
 
 function keptLayout(entry)

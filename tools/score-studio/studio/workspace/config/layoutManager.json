@@ -17,6 +17,7 @@
     "exportedAll": "layoutsExported",
     "exportedFirst": "layoutsExportedFirst",
     "libraryFull": "layoutLibraryFull",
+    "tooBig": "layoutTooBig",
     "importedSkipped": "layoutsImportedSkipped",
     "imported": "layoutsImported",
     "importFailed": "layoutImportFailed"

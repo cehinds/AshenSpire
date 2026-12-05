@@ -21,6 +21,7 @@ import {
     ClonePlain,
     LayoutConfig,
     ONE,
+    ZoneFitConfig,
     ZERO,
 } from './panelsShared.js';
 
@@ -201,7 +202,12 @@ function entryFromFile(file)
     {
         return { problem: StudioText(textKeys.importBadName, { max: library.maxNameLength }) };
     }
-    return { entry: SavedLayoutEntry(name, read.panels, FoldedNodeKeys(read.foldedKeys)) };
+    const entry = SavedLayoutEntry(name, read.panels, FoldedNodeKeys(read.foldedKeys));
+    if (!IsLayoutSmallEnough(entry))
+    {
+        return { problem: StudioText(textKeys.importLayoutTooBig, { max: MaxLayoutBytes() }) };
+    }
+    return { entry };
 }
 
 function filesOf(parsed)
@@ -249,6 +255,26 @@ export function ReadLayoutImport(fileText)
         return { entries: [], problem: bad?.problem ?? StudioText(textKeys.importEmpty) };
     }
     return { entries: reads.map((read) => read.entry), problem: null };
+}
+
+/** The most characters one saved layout may take in a layout file. */
+export function MaxLayoutBytes()
+{
+    return Math.floor((library.maxImportBytes - library.bundleOverheadBytes)
+        / library.maxSavedLayouts);
+}
+
+/** How many characters this layout takes in a layout file, as the export writes it. */
+export function LayoutBytes(entry)
+{
+    const file = LayoutFileJson(entry, ZoneFitConfig.zoneFit);
+    return JSON.stringify(file, null, library.jsonIndent).length;
+}
+
+/** True when the layout is small enough that a full library still exports as one file. */
+export function IsLayoutSmallEnough(entry)
+{
+    return LayoutBytes(entry) <= MaxLayoutBytes();
 }
 
 /** How many more saved layouts the library takes before it is full. */

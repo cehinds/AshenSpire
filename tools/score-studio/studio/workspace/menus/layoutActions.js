@@ -29,7 +29,10 @@ import {
     SetSavedLayouts,
 } from '../panels/panelsStore.js';
 import { PlaceGame } from '../topbar/runMenu.js';
-import { LibraryHasRoom } from './layoutLibraryActions.js';
+import {
+    LayoutFitsLibrary,
+    LibraryHasRoom,
+} from './layoutLibraryActions.js';
 
 export const LayoutWords = layoutManager.text;
 const MESSAGE_APPLIED = layoutManager.messages.applied;
@@ -103,6 +106,10 @@ export async function SaveLayoutAs()
         return;
     }
     const entry = SavedLayoutEntry(name, GetPanels(), [...GetFoldedKeys()]);
+    if (!LayoutFitsLibrary(entry))
+    {
+        return;
+    }
     SetSavedLayouts(UpsertSavedLayout(GetSavedLayouts(), entry));
     SetLayoutName(name);
     Say(MESSAGE_SAVED, { title: name });

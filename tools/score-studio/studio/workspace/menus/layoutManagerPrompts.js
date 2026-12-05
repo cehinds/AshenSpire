@@ -2,6 +2,7 @@
 // to delete. Each resolves with the answer, or null when the person cancels.
 import { Modal } from '../kit/modal.js';
 import {
+    CopiedLayoutEntry,
     LayoutNameProblem,
     UniqueLayoutName,
 } from '../panels/panelsLayoutLibrary.js';
@@ -9,6 +10,7 @@ import { GetSavedLayouts } from '../panels/panelsStore.js';
 import {
     DeleteLayoutNamed,
     DuplicateLayoutAs,
+    LayoutFitsLibrary,
     LibraryHasRoom,
     RenameLayoutNamed,
 } from './layoutLibraryActions.js';
@@ -57,7 +59,7 @@ export async function PromptRename(layout)
 /** Asks for a name for a copy of any layout and adds it; resolves the new name or null. */
 export async function PromptDuplicate(layout)
 {
-    if (!LibraryHasRoom())
+    if (!LibraryHasRoom() || !LayoutFitsLibrary(CopiedLayoutEntry(layout, layout.name)))
     {
         return null;
     }

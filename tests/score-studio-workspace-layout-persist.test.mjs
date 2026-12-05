@@ -27,6 +27,7 @@ import {
     PresetPanels,
     SavedLayoutEntry,
 } from '../tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js';
+import { MaxLayoutBytes } from '../tools/score-studio/studio/workspace/panels/panelsLayoutLibrary.js';
 import { NormalizeLayout } from '../tools/score-studio/studio/workspace/panels/panelsNormalize.js';
 
 const LIBRARY_STORAGE_KEY = 'scoreStudio.workspace.layout.layouts';
@@ -262,6 +263,23 @@ test('stored layouts with a cycle or a shared child are dropped, even as the def
     });
   });
   record.defaultLayout = 'Loop 0';
+  store.set(LIBRARY_STORAGE_KEY, JSON.stringify(record));
+  dropDockStorage();
+  startOver();
+  StartPanels();
+  assert.deepEqual(GetSavedLayouts().map((layout) => layout.name), [MINE, OTHER]);
+  assert.deepEqual(GetPanels(), FreshStart(null, [], null).panels);
+});
+
+test('stored layouts with a missing container or too big a size are dropped', () =>
+{
+  keepTwoLayouts();
+  const record = JSON.parse(store.get(LIBRARY_STORAGE_KEY));
+  const big = savedEntry('Big');
+  big.panels.dockTitles = { left: 'y'.repeat(MaxLayoutBytes()) };
+  const missing = { name: 'Split', panels: { tree: {}, zones: { right: ['SPLIT1'] } }, folded: [] };
+  record.savedLayouts.push(big, missing);
+  record.defaultLayout = 'Split';
   store.set(LIBRARY_STORAGE_KEY, JSON.stringify(record));
   dropDockStorage();
   startOver();

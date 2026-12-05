@@ -20,7 +20,10 @@ import {
     IsDefaultLayout,
     LayoutBundleJson,
     LayoutFileJson,
+    IsLayoutSmallEnough,
+    LayoutBytes,
     LayoutNameProblem,
+    MaxLayoutBytes,
     ExportableLayouts,
     MoveSavedLayout,
     ReadLayoutImport,
@@ -295,6 +298,67 @@ test('a long straight tree is accepted and does not overflow the stack', () =>
         Array.from({ length: 5000 }, (_, index) => [`N${index}`, [`N${index + 1}`]]),
     );
     assert.equal(IsSafePanels({ tree, zones: {} }), true);
+});
+
+const MISSING_CONTAINERS = {
+    split: { tree: {}, zones: { right: ['SPLIT1'] } },
+    dockStack: { tree: {}, zones: { right: ['DOCK1'] } },
+    splitUnderParent: { tree: { P: ['SPLIT9'] }, zones: { right: ['P'] } },
+};
+
+test('a split or dock stack with no tree entry is refused on import', () =>
+{
+    Object.entries(MISSING_CONTAINERS).forEach(([label, panels]) =>
+    {
+        const result = ReadLayoutImport(fileWith({ panels }));
+        assert.deepEqual(result.entries, [], label);
+        assert.ok(result.problem, label);
+        assert.equal(IsSafePanels(panels), false, label);
+    });
+});
+
+test('a tab group with no tree entry is refused or repaired away, never drawn', () =>
+{
+    const panels = { tree: {}, zones: { right: ['T1'] }, tabs: { T1: 'E2' } };
+    if (IsSafePanels(panels))
+    {
+        const normalised = NormalizeLayout(structuredClone(panels));
+        assert.equal(JSON.stringify(normalised.zones).includes('T1'), false);
+    }
+    const asTree = { tree: { T1: ['E2'] }, zones: { right: ['T1'] }, tabs: { T1: 'E2' } };
+    assert.equal(IsSafePanels(asTree), true);
+});
+
+function paddedEntry(name, size)
+{
+    const panels = NormalizeLayout(PresetPanels(PRESET_LETTER));
+    panels.dockTitles = { left: '' };
+    const bare = SavedLayoutEntry(name, NormalizeLayout(structuredClone(panels)), []);
+    panels.dockTitles.left = 'y'.repeat(Math.max(0, size - LayoutBytes(bare)));
+    return SavedLayoutEntry(name, NormalizeLayout(panels), []);
+}
+
+test('a layout over the per-layout size is refused on import and dropped from storage', () =>
+{
+    const big = paddedEntry('Big', MaxLayoutBytes() + OVER_LIMIT);
+    assert.equal(IsLayoutSmallEnough(big), false);
+    const result = ReadLayoutImport(throughFile(LayoutFileJson(big, ZONE_FIT)));
+    assert.deepEqual(result.entries, []);
+    assert.ok(result.problem.includes(String(MaxLayoutBytes())));
+    assert.equal(IsLayoutSmallEnough(paddedEntry('Fits', MaxLayoutBytes())), true);
+});
+
+test('a full library of layouts at the largest size exports as one file that imports back', () =>
+{
+    const cap = LayoutConfig.library.maxSavedLayouts;
+    const full = Array.from({ length: cap }, (_, index) => (
+        paddedEntry(`Layout ${index}`, MaxLayoutBytes())
+    ));
+    const text = throughFile(LayoutBundleJson(ExportableLayouts(full), ZONE_FIT));
+    assert.ok(text.length <= LayoutConfig.library.maxImportBytes);
+    const result = ReadLayoutImport(text);
+    assert.equal(result.problem, null);
+    assert.equal(result.entries.length, cap);
 });
 
 test('a file over the size or layout count is refused and says why', () =>

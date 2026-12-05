@@ -23,12 +23,15 @@
       "importedName": "workspacePanels.library.importedName",
       "importBadName": "workspacePanels.library.importBadName",
       "importTooBig": "workspacePanels.library.importTooBig",
-      "importTooMany": "workspacePanels.library.importTooMany"
+      "importTooMany": "workspacePanels.library.importTooMany",
+      "importLayoutTooBig": "workspacePanels.library.importLayoutTooBig"
     },
     "unsafeKeys": ["__proto__", "constructor", "prototype"],
     "$note_unsafeKeys": "Keys a layout file or stored layout may not use in its tree or zones.",
     "maxImportBytes": 1048576,
     "$note_maxImportBytes": "The largest layout file an import reads, in characters.",
+    "bundleOverheadBytes": 4096,
+    "$note_bundleOverheadBytes": "Room kept in an export file for its wrapper; one layout may use (maxImportBytes minus this) divided by maxSavedLayouts, so a full library always imports back.",
     "maxSavedLayouts": 50,
     "$note_maxSavedLayouts": "The most saved layouts the library holds, and the most one layout file may hold, so Export all always imports back.",
     "nameKey": "name",

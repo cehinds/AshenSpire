@@ -2,6 +2,11 @@
 // zone values are arrays of strings under own, ordinary keys. Pure; one validator for both.
 import { NormalizeLayout } from './panelsNormalize.js';
 import {
+    IsDockStack,
+    IsSplit,
+    IsTabGroup,
+} from './panelsQueries.js';
+import {
     ClonePlain,
     LayoutConfig,
     ONE,
@@ -59,7 +64,9 @@ function walkFrom(root, tree, state)
     while (stack.length > ZERO)
     {
         const top = stack.at(LAST);
-        const children = tree[top.node] ?? [];
+        const children = Object.hasOwn(tree, top.node)
+            ? tree[top.node]
+            : [];
         if (top.next === ZERO)
         {
             if (state.get(top.node) === DONE)
@@ -86,6 +93,24 @@ function walkFrom(root, tree, state)
     return false;
 }
 
+function referencedIds(panels)
+{
+    const listed = [...Object.values(panels.zones), ...Object.values(panels.tree)];
+    return new Set(listed.flat());
+}
+
+// A split, tab group or dock stack is drawn from its tree entry, by the renderer's own tests.
+function isContainerId(panels, id)
+{
+    return IsSplit(id) || IsDockStack(id) || IsTabGroup(panels, id);
+}
+
+function hasMissingContainer(panels)
+{
+    return [...referencedIds(panels)]
+        .some((id) => isContainerId(panels, id) && !Object.hasOwn(panels.tree, id));
+}
+
 /** True when the value is a list of strings, such as a layout's folded keys. */
 export function IsFoldList(value)
 {
@@ -105,8 +130,8 @@ export function IsSafePanels(panels)
     }
     try
     {
-        NormalizeLayout(ClonePlain(panels));
-        return true;
+        const normalised = NormalizeLayout(ClonePlain(panels));
+        return !hasMissingContainer(normalised);
     }
     catch
     {
