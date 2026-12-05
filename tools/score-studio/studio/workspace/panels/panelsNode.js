@@ -46,10 +46,11 @@ function tip(key)
     return StudioText(`workspacePanels.tips.${key}`);
 }
 
-// A pane inside a stack or tab group hides with its holder, so only the outermost head pins.
-function ownsPin(panels, id)
+/** True when the pane head shows the auto-hide pin. A pane in a stack or tab group has none:
+    it hides with its holder. */
+export function PaneOwnsPin(panels, id, topPanesOnly = PaneConfig.pinTopPanesOnly)
 {
-    if (!PaneConfig.pinTopPanesOnly || HiddenZoneOf(panels, id))
+    if (!topPanesOnly || HiddenZoneOf(panels, id))
     {
         return true;
     }
@@ -61,7 +62,7 @@ function ownsPin(panels, id)
 export function BindPaneTitle(title, id)
 {
     const panels = GetPanels();
-    const pinned = DockZoneOf(panels, id) && ownsPin(panels, id);
+    const pinned = DockZoneOf(panels, id) && PaneOwnsPin(panels, id);
     if (pinned && !title.querySelector(selectors.ownPin))
     {
         title.append(PanePin(id));
