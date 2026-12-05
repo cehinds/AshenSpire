@@ -18,7 +18,8 @@
 //     GetFloatMax(), SetFloatMax(id), GetLastFloat(id)
 //     GetWellPinned(), SetWellPinned(ids), GetGroupPinned(), SetGroupPinned(ids)
 //     GetLayoutName() (null is the default layout), SetLayoutName(name),
-//     GetSavedLayouts(), SetSavedLayouts(layouts)
+//     GetSavedLayouts(), SetSavedLayouts(layouts),
+//     GetDefaultLayoutKey() (null is the built-in default), SetDefaultLayoutKey(key)
 //   Changes
 //     Subscribe(listener)      listener(topic) after every change; returns the unsubscribe
 //     PanelsTopics             Panels, ZoneFit and Ui, the topic a listener is told
@@ -55,6 +56,7 @@ function newUi()
         groupPinned: [],
         layoutName: null,
         savedLayouts: [],
+        defaultLayoutKey: null,
     };
 }
 
@@ -279,6 +281,19 @@ export function SetSavedLayouts(layouts)
     updateUi(() =>
     {
         ui.savedLayouts = [...layouts];
+    });
+}
+
+export function GetDefaultLayoutKey()
+{
+    return ui.defaultLayoutKey;
+}
+
+export function SetDefaultLayoutKey(key)
+{
+    updateUi(() =>
+    {
+        ui.defaultLayoutKey = key ?? null;
     });
 }
 

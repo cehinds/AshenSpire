@@ -1284,6 +1284,9 @@
     "tools/score-studio/studio/workspace/panels/panelsLayoutLibrary.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/panels/panelsLayoutPersist.js": {
+      "max": 3
+    },
     "tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js": {
       "max": 10
     },
@@ -1361,6 +1364,9 @@
     },
     "tools/score-studio/studio/workspace/panels/panelsSplitters.js": {
       "max": 15
+    },
+    "tools/score-studio/studio/workspace/panels/panelsStorage.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/panels/panelsStore.js": {
       "max": 3

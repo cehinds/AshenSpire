@@ -9,9 +9,18 @@ import {
     FreshPanels,
     PanelsLayoutJson,
 } from './panelsLayoutsModel.js';
+import {
+    RestoreLayoutLibrary,
+    SaveLayoutLibrary,
+} from './panelsLayoutPersist.js';
 import { RestoreSectionsUi, SnapshotSectionsUi } from './panelsSectionsModel.js';
 import {
+    ReadStored,
+    WriteStored,
+} from './panelsStorage.js';
+import {
     GetFoldedKeys,
+    GetLayoutName,
     GetPanels,
     GetZoneFit,
     SetFoldedKeys,
@@ -23,30 +32,6 @@ import {
 
 const STORAGE_KEY = `${workspaceConfig.storageKey}${persist.storageSuffix}`;
 const timer = { id: null };
-
-function readStored()
-{
-    try
-    {
-        return JSON.parse(globalThis.localStorage?.getItem(STORAGE_KEY));
-    }
-    catch
-    {
-        return null;
-    }
-}
-
-function writeStored(value)
-{
-    try
-    {
-        globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(value));
-    }
-    catch
-    {
-        // Storage is unavailable or full: the layout then lives for this page only.
-    }
-}
 
 function layoutParam()
 {
@@ -63,6 +48,7 @@ function snapshot()
 {
     return {
         ...PanelsLayoutJson(GetPanels(), GetZoneFit(), GetFoldedKeys()),
+        [persist.layoutNameKey]: GetLayoutName(),
         [persist.sectionsKey]: SnapshotSectionsUi(),
     };
 }
@@ -72,7 +58,8 @@ export function SavePanelsNow()
 {
     clearTimeout(timer.id);
     timer.id = null;
-    writeStored(snapshot());
+    WriteStored(STORAGE_KEY, snapshot());
+    SaveLayoutLibrary();
 }
 
 function scheduleSave()
@@ -87,7 +74,7 @@ function scheduleSave()
 /** Puts the stored layout back, unless the page asks to start fresh; true when it did. */
 export function RestoreSavedPanels()
 {
-    const saved = readStored();
+    const saved = ReadStored(STORAGE_KEY);
     if (!saved || asksForFreshLayout())
     {
         return false;
@@ -100,6 +87,7 @@ export function RestoreSavedPanels()
     SetPanels(layout.panels);
     SetZoneFit(layout.zoneFit);
     SetFoldedKeys(layout.foldedKeys);
+    SetLayoutName(saved[persist.layoutNameKey] ?? null);
     RestoreSectionsUi(saved[persist.sectionsKey]);
     return true;
 }
@@ -107,6 +95,7 @@ export function RestoreSavedPanels()
 /** Starts the dock from the stored layout, else from the layout the page names (or Default). */
 export function StartPanels()
 {
+    RestoreLayoutLibrary();
     if (RestoreSavedPanels())
     {
         return;
