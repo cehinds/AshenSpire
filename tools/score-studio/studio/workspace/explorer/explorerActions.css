@@ -1,0 +1,14 @@
+/* The Solution Explorer's drag and keyboard marks, on top of the mockup's row styles. */
+.x-row:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.x-row.dragging {
+  opacity: 0.5;
+}
+.x-row[draggable="true"] {
+  user-select: none;
+}
+.x-tools .ctl.icon:disabled {
+  opacity: 0.45;
+}
