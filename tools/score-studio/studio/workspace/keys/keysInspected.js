@@ -1,6 +1,6 @@
 // The tile shortcuts the item and card menus list (Ctrl+D, Del, Ctrl+Shift+C) run on whatever the
 // Inspector shows, through the same tile actions as the menu entries.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import handlerConfig from '../../tileActionHandlers.json' with { type: 'json' };
 import { RunTileAction } from '../../kit/tileActions.js';
 import { GalleryKind } from '../../../workingContext.js';

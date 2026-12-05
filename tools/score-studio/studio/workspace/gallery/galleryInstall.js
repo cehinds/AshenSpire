@@ -1,6 +1,6 @@
 // Starts the workspace gallery: what makes it draw again (Studio's events, the old renderers'
 // requests, a docked section pane's body) and what its right-click opens. Safe to call twice.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import { OnLoadoutsChanged } from '../../../loadoutStore.js';
 import { OnGallerySelectionChanged } from '../../gallerySelection.js';
 import { CreateCoalescedRender } from '../../kit/coalescedRender.js';

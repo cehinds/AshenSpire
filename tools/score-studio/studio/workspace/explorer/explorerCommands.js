@@ -1,6 +1,6 @@
 // What the Solution Explorer's menu entries do. Every one goes through Studio's own command for
 // the record, so the draft, the Undo history and the Save pipeline see the change as usual.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
 import actions from '../config/explorerActions.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { RenameDeployList } from '../../deployListsSource.js';

@@ -1,6 +1,6 @@
 // The Solution Explorer's filters as pure predicates: search, Active, Changed and Content only,
 // and how the remembered state is read back. The caller passes the context, so a test can feed it.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
 import actions from '../config/explorerActions.json' with { type: 'json' };
 import { FileMatches } from './explorerModel.js';
 

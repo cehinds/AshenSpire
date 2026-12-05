@@ -2,7 +2,7 @@
 // items, def, typeText, rarity, costOf(), effectOf() }. Pure: the caller passes the records and
 // the scoring, so a test can feed fixtures. costOf and effectOf read the box and list views'
 // facts when asked, so a redraw in the card view does not price every card.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { PluralStudioText } from '../../kit/plural.js';
 import { ResolveBoxArt } from '../../boxArt/boxArtModel.js';

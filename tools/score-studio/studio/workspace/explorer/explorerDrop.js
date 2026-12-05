@@ -1,6 +1,6 @@
 // What a dragged explorer row may be dropped on. Pure: it reads the same rule table the gallery
 // tiles use (studio/tileDragDrop.json), so a card goes onto a deck and equipment onto a loadout.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
 import dragConfig from '../../tileDragDrop.json' with { type: 'json' };
 
 const { kinds } = explorer;

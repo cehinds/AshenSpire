@@ -83,41 +83,14 @@
     "tools": "group tb-extra"
   },
   "allContentId": "all",
-  "contentTypes": [
-    {
-      "id": "all",
-      "labelKey": "gallery.toolbar.typeAll",
-      "gallery": "cards",
-      "searchPlaceholderKey": "gallery.toolbar.searchAll",
-      "tileKind": null
-    },
-    {
-      "id": "cards",
-      "labelKey": "gallery.toolbar.typeCards",
-      "gallery": "cards",
-      "tileKind": "card"
-    },
-    {
-      "id": "items",
-      "labelKey": "gallery.toolbar.typeItems",
-      "gallery": "items",
-      "tileKind": "item"
-    },
-    {
-      "id": "decks",
-      "labelKey": "gallery.toolbar.typeDecks",
-      "gallery": null,
-      "searchPlaceholderKey": "gallery.toolbar.searchDecks",
-      "tileKind": "deck"
-    },
-    {
-      "id": "loadouts",
-      "labelKey": "gallery.toolbar.typeLoadouts",
-      "gallery": null,
-      "searchPlaceholderKey": "gallery.toolbar.searchLoadouts",
-      "tileKind": "loadout"
-    }
-  ],
+  "allType": {
+    "$note": "The All choice of the type picker; the other choices are the kinds, read from the kind registry in picker order.",
+    "id": "all",
+    "labelKey": "gallery.toolbar.typeAll",
+    "gallery": "cards",
+    "searchPlaceholderKey": "gallery.toolbar.searchAll",
+    "tileKind": null
+  },
   "sorts": [
     {
       "id": "custom",

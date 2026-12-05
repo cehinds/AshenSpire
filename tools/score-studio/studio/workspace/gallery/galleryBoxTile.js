@@ -1,7 +1,7 @@
 // A tile of the Boxes view: the art on top, then an info strip with the cost and name, a muted
 // line of type, class and rarity, and the effect text. Every box is one size. A card's or gear's
 // art is its face, cropped to the art; the other kinds show their icon.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { El, Highlight } from '../kit/el.js';
 import { BoxInfo, DetailsOf } from './galleryInfo.js';

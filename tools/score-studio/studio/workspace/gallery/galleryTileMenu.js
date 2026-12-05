@@ -1,6 +1,6 @@
 // The tile menu: Studio's own tile actions (kit/tileActions.js) in the workspace's menu. The tile's
 // three-dot button and a right-click open it; Edit selects the row, like a click on the tile.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import kit from '../config/kit.json' with { type: 'json' };
 import { RunTileAction, TileMenuItems } from '../../kit/tileActions.js';
 import { SelectionOf } from '../../gallerySelection.js';

@@ -1,6 +1,6 @@
 // The Solution Explorer's model: the files Studio lists as a tree, and the rows a search and the
 // fold state leave. Pure: the caller passes the records, so a test can feed fixtures.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
 
 const { paths, kinds } = explorer;
 const NO_ITEMS = [];

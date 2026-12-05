@@ -387,6 +387,9 @@
     "tools/score-studio/studio/galleryToolbar.js": {
       "max": 0
     },
+    "tools/score-studio/studio/galleryToolbarConfig.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/galleryToolbarFilter.js": {
       "max": 0
     },
@@ -815,6 +818,12 @@
     },
     "tools/score-studio/studio/workspace/code/codeView.js": {
       "max": 17
+    },
+    "tools/score-studio/studio/workspace/config/explorerConfig.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/config/galleryConfig.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/debug/debugInstall.js": {
       "max": 0

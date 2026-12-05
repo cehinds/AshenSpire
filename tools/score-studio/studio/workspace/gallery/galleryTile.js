@@ -1,7 +1,7 @@
 // One gallery tile, the mockup's renderTile: art or preview, kind chip, check box, three-dot
 // menu button, name and subtitle. Cards and equipment hold a real face and take the card shape.
 // The Boxes and List views build their own tiles.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { HasStaleText } from '../../cardText.js';

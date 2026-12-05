@@ -1,6 +1,6 @@
 // What the gallery's controls do in Studio, one table per kind of control: action id to the
 // Studio function. A control whose action is missing here is shown disabled, never faked.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import keys from '../config/keys.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { CreateLoadout } from '../../../loadoutStore.js';

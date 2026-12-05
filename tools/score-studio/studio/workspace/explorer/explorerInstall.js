@@ -1,6 +1,6 @@
 // Starts the Solution Explorer: it fills U's body when the dock draws it and keeps the file list
 // current as Studio's records change and files open in the Code view.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
 import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
 import { CreateCoalescedRender } from '../../kit/coalescedRender.js';
 import { OnCodeChange } from '../code/codeState.js';

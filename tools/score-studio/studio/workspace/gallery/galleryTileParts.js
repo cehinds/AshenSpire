@@ -1,6 +1,6 @@
 // The parts every gallery view builds a tile from: the tile itself with its selection, drag and
 // menu hooks, the check box, the three-dot button, the kind chip and a face or preview.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { DomEvent, KeyName } from '../../kit/dom.js';
 import { MarkTile } from '../../kit/tileActions.js';
