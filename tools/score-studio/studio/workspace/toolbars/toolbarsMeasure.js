@@ -3,6 +3,7 @@
 import render from '../config/panelsRender.json' with { type: 'json' };
 import rowB from '../config/rowB.json' with { type: 'json' };
 import { KitZoom } from '../kit/kitHost.js';
+import { IsReachable } from './toolbarsDropTarget.js';
 import { ToolbarHost } from './toolbarsRender.js';
 
 const { toolbars } = rowB;
@@ -93,9 +94,22 @@ function unionOf(first, second)
     };
 }
 
+// The computed styles of the head and every box above it, up to and with the frame.
+function stylesUpTo(element, frame)
+{
+    const styles = [];
+    for (let node = element; node && frame.contains(node); node = node.parentElement)
+    {
+        styles.push(getComputedStyle(node));
+    }
+    return styles;
+}
+
 function paneHeadsOf(frame)
 {
-    return [...frame.querySelectorAll(drag.paneHeadSelector)].map(head =>
+    const heads = [...frame.querySelectorAll(drag.paneHeadSelector)]
+        .filter(head => IsReachable(stylesUpTo(head, frame)));
+    return heads.map(head =>
     {
         const node = head.parentElement;
         const row = node.querySelector(drag.paneRowSelector);

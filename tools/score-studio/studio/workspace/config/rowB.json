@@ -162,6 +162,12 @@
     },
     "drag": {
       "$note": "Dragging a toolbar by its grip: how near an edge or a row a drop counts, the marks and the ghost. All distances are pixels.",
+      "unreachable": {
+        "$note": "A pane head is no drop target when it or any box up to the frame shows none of these: a closed auto-hide flyout is drawn but see-through and takes no pointer.",
+        "pointerEvents": "none",
+        "visibility": "hidden",
+        "opacity": 0
+      },
       "newRowBandPx": 10,
       "$note_newRowBandPx": "A drop this near a tray's first or last row, or between rows, starts a new row.",
       "edgeBandPx": 44,

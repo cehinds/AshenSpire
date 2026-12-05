@@ -260,3 +260,37 @@ MARK_CASES.forEach(({ name, target, kind, inside }) =>
         assert.ok(centre.y >= inside.top && centre.y <= inside.bottom, name);
     });
 });
+
+const SHOWN = { pointerEvents: 'auto', visibility: 'visible', opacity: '1' };
+const REACH_CASES = [
+    { name: 'a shown head in a shown dock', styles: [SHOWN, SHOWN, SHOWN], expect: true },
+    {
+        name: 'a head inside a closed auto-hide flyout (see-through, no pointer)',
+        styles: [
+            { ...SHOWN, pointerEvents: 'none' },
+            SHOWN,
+            { ...SHOWN, pointerEvents: 'none', opacity: '0' },
+            SHOWN,
+        ],
+        expect: false,
+    },
+    {
+        name: 'a see-through box above the head',
+        styles: [SHOWN, { ...SHOWN, opacity: '0' }, SHOWN],
+        expect: false,
+    },
+    { name: 'a hidden head', styles: [{ ...SHOWN, visibility: 'hidden' }, SHOWN], expect: false },
+    {
+        name: 'a head that takes the pointer again under a box that does not',
+        styles: [SHOWN, SHOWN, { ...SHOWN, pointerEvents: 'none' }, SHOWN],
+        expect: true,
+    },
+];
+
+REACH_CASES.forEach(({ name, styles, expect }) =>
+{
+    test(`reachable pane head: ${name}`, () =>
+    {
+        assert.equal(drop.IsReachable(styles), expect);
+    });
+});
