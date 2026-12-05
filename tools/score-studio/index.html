@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/debug.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/topbarFit.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/hostedPanes.css" />
+  <link rel="stylesheet" href="tools/score-studio/studio/workspace/toolbarTray.css" />
   <link rel="stylesheet" href="tools/score-studio/studio/workspace/explorer/explorerActions.css" />
 </head>
 <body class="studio-body">
@@ -65,7 +66,6 @@
         <div class="b-handle" id="b-handle" title="Show the gallery toolbar (B). Ctrl+F1 pins it."><span>▾</span></div>
         <div class="toolbar" id="toolbar">
           <label class="ctl ghost" id="select-all-wrap" data-key="selectAll"><input type="checkbox" id="select-all"> <span id="select-all-text">All</span></label>
-          <span class="grow" id="toolbar-grow" data-key="spacer"></span>
           <span class="group" id="tb-history" data-key="history">
             <button class="ctl icon ghost" title="Undo (Ctrl+Z)">↶</button>
             <button class="ctl icon ghost" title="Redo (Ctrl+Y)">↷</button>
@@ -80,6 +80,7 @@
           <button class="ctl" id="btn-gallery-filter" data-key="filter"><span id="filter-word">Filter</span> <span class="count" id="gallery-filter-count" hidden></span> <span class="caret">▾</span></button>
         </div>
       </div>
+      <div id="tray-left"></div>
       <div class="body" id="body">
         <div class="zone" id="zone-left" data-stack="zone:left"></div>
         <section class="gallery" id="gallery">
@@ -89,8 +90,11 @@
         <div class="zone" id="zone-right" data-stack="zone:right"></div>
         <div class="zone zone-bottom" id="zone-bottom" data-stack="zone:bottom"></div>
       </div>
+      <div id="tray-right"></div>
+      <div id="tray-bottom"></div>
       <div class="status-bar" id="status-bar"></div>
       <div id="floats"></div>
+      <div id="toolbar-floats"></div>
     </div>
 
   <div id="studio-toast" class="studio-toast hidden" role="status" aria-live="polite"></div>

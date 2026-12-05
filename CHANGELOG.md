@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-05
 
-- **Score Studio decks and loadouts get box art** ([#3268](https://github.com/cehinds/AshenSpire/pull/3268), `0.7.5.486`). Drag a card or an image onto a deck or loadout, or use Use art for, then fine-tune the crop in Adjust art.
+- **Score Studio decks and loadouts get box art** ([#3268](https://github.com/cehinds/AshenSpire/pull/3268), `0.7.5.488`). Drag a card or an image onto a deck or loadout, or use Use art for, then fine-tune the crop in Adjust art.
+- **Score Studio's toolbars move like Visual Studio's** ([#3265](https://github.com/cehinds/AshenSpire/pull/3265), `0.7.5.488`). The gallery toolbar is six toolbars you drag by their grips into tray rows on any window edge, onto a pane's head or out as a float. Placement saves with the layout, and View > Toolbars > Reset toolbars puts it back. Undo and Redo list recent steps, and the dead Back and Forward buttons are gone.
 - **Score Studio has a layout manager** ([#3264](https://github.com/cehinds/AshenSpire/pull/3264), `0.7.5.486`). Save, rename, duplicate, delete, reorder, export and import layouts, and pick which one Studio opens with.
 - **Score Studio keeps a dock as wide as you drag it** ([#3256](https://github.com/cehinds/AshenSpire/pull/3256), `0.7.5.484`). Dragging the Properties dock wider now works past a third of the window and stays after reload.
 - **Score Studio's gallery switches between Cards, Boxes and List** ([#3263](https://github.com/cehinds/AshenSpire/pull/3263), `0.7.5.482`). Boxes show the art with cost, name and details below; List shows one row of details per entry.

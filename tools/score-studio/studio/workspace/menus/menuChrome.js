@@ -107,7 +107,7 @@ function menuRow(name)
     };
 }
 
-/** Adds rows to the Window menu's Show section (the gallery toolbar pin, for one). */
+/** Adds rows to the Window menu's Show section (the Output pane row, for one). */
 export function RegisterShowRows(provider)
 {
     providers.push(provider);
