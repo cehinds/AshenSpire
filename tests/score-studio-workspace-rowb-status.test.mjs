@@ -40,13 +40,17 @@ function namesOf(rows)
     return rows.map(row => row.name);
 }
 
-test('the starting filter hides equipment and keeps the mockup type order', () =>
+function startingRows()
+{
+    return ROWS.filter(row => rowB.filter.shown.includes(row.kind));
+}
+
+test('the starting filter shows the configured types in the mockup type order', () =>
 {
     const filter = freshFilter();
     assert.deepEqual(filter.order, ['loadout', 'deck', 'card', 'item']);
     const names = namesOf(ApplyFilter(filter, ROWS, ''));
-    assert.ok(!names.includes('Vigil Plate'));
-    assert.equal(names.length, 5);
+    assert.deepEqual(names, namesOf(startingRows()));
 });
 
 test('search narrows by name, ignoring case and spaces around it', () =>
@@ -118,7 +122,7 @@ test('the shared state filters its entries source and tells its listeners', () =
     {
         heard++;
     });
-    assert.equal(FilteredEntries().length, 5);
+    assert.equal(FilteredEntries().length, startingRows().length);
     SetFilterQuery('bolt');
     assert.deepEqual(namesOf(FilteredEntries()), ['Astral Bolt']);
     assert.equal(heard, 1);

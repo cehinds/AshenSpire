@@ -18,7 +18,8 @@
   "mockup": {
     "defaultPath": "docs/design/mockup/studio-workspace-mockup.html",
     "clearStorageKeys": ["ashenspire.studioMockup.state.v1"],
-    "normaliseCss": ".controls,.notes,.lbl{display:none!important}body{margin:0!important}.page,.frame-wrap{padding:0!important;gap:0!important;margin:0!important}.frame{height:100vh!important}"
+    "$note_normaliseCss": "Lays out the mockup for the compare; the view button keeps one icon (owner, 2026-12-04: it shows the last picked choice).",
+    "normaliseCss": ".controls,.notes,.lbl{display:none!important}body{margin:0!important}.page,.frame-wrap{padding:0!important;gap:0!important;margin:0!important}.frame{height:100vh!important}.view-btn .ic:first-child{display:none!important}"
   },
   "studio": {
     "defaultPath": "tools/score-studio/index.html?layout=Default",
@@ -68,6 +69,7 @@
       ]
     }
   },
+  "$note_selectors": "Every gallery tile takes the card tile's size (owner, 2026-12-04), so tile, New tile and section sizes, and the x of what sits in a tile, are not compared.",
   "selectors": [
     { "area": "topbar", "selector": ".topbar", "preset": "container" },
     { "area": "topbar", "selector": ".topbar .menus", "preset": "container" },
@@ -100,16 +102,16 @@
     { "area": "gallery", "selector": ".well-tab.active", "preset": "control" },
     { "area": "gallery", "selector": ".well-tab.active .well-title", "preset": "text" },
     { "area": "gallery", "selector": ".well-pane", "preset": "container" },
-    { "area": "c-head", "selector": ".c-section", "preset": "container" },
+    { "area": "c-head", "selector": ".c-section", "preset": "container", "compare": ["x", "y", "w"] },
     { "area": "c-head", "selector": ".c-head", "preset": "text", "styles": ["border", "padding"] },
     { "area": "c-head", "selector": ".c-head .n", "preset": "text" },
-    { "area": "gallery", "selector": ".tiles.as-grid", "preset": "container" },
-    { "area": "gallery", "selector": ".new-tile", "preset": "container" },
-    { "area": "gallery", "selector": ".new-btn", "preset": "control" },
-    { "area": "gallery", "selector": ".tile:not(.new-tile)", "preset": "container" },
-    { "area": "gallery", "selector": ".tile:not(.new-tile) .name", "preset": "text" },
-    { "area": "gallery", "selector": ".tile:not(.new-tile) .meta", "preset": "text" },
-    { "area": "gallery", "selector": ".tile:not(.new-tile) .badge.kind", "preset": "control" },
+    { "area": "gallery", "selector": ".tiles.as-grid", "preset": "container", "compare": ["x", "y", "w"] },
+    { "area": "gallery", "selector": ".new-tile", "preset": "container", "compare": ["x", "y"] },
+    { "area": "gallery", "selector": ".new-btn", "preset": "control", "compare": ["h"] },
+    { "area": "gallery", "selector": ".tile:not(.new-tile)", "preset": "container", "compare": ["y"] },
+    { "area": "gallery", "selector": ".tile:not(.new-tile) .name", "preset": "text", "compare": ["h"] },
+    { "area": "gallery", "selector": ".tile:not(.new-tile) .meta", "preset": "text", "compare": ["h"] },
+    { "area": "gallery", "selector": ".tile:not(.new-tile) .badge.kind", "preset": "control", "compare": ["y", "h"] },
     { "area": "zone-head", "selector": "#zone-left", "preset": "container", "compare": ["x", "y", "h"] },
     { "area": "zone-head", "selector": "#zone-right", "preset": "container" },
     { "area": "zone-head", "selector": "#zone-right .dock-bar", "preset": "container" },

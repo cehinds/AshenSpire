@@ -63,6 +63,7 @@
   "selectors": {
     "sectionNode": ".c-section[data-node]",
     "sectionPane": ".c-panel[data-pane]",
+    "hiddenFrame": "[hidden]",
     "tiles": ":scope > .tiles",
     "head": ":scope > .c-head",
     "headCount": ".n",
@@ -122,6 +123,22 @@
     "contextMenu": "contextmenu"
   },
   "revisionSeparator": "|",
+  "cardSizedKinds": {
+    "$note": "Kinds whose tiles take the card tile's size (a 2:3 box under the chip), so every section's tiles match.",
+    "kinds": [
+      "loadout",
+      "deck",
+      "card",
+      "item"
+    ]
+  },
+  "layout": {
+    "$note": "One combined set (row B's Group): one holder before the sections, which hide while it shows; a type the Filter hides hides its section.",
+    "combinedClass": "gallery-combined",
+    "combinedSelector": ":scope > .gallery-combined",
+    "tilesClass": "tiles",
+    "emptyClass": "empty"
+  },
   "faceKinds": [
     "card",
     "item"

@@ -5,6 +5,7 @@ import { StudioText } from '../../../studioText.js';
 import { BindFold } from '../kit/fold.js';
 import { FillSectionHost } from '../gallery/galleryGrid.js';
 import { InstallGallery } from '../gallery/galleryInstall.js';
+import { ApplyGalleryLayout } from '../gallery/galleryLayout.js';
 import { El } from '../kit/el.js';
 import { ActiveTabOf, TitleOf } from './panelsContext.js';
 import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
@@ -78,4 +79,5 @@ export function FillGalleryGrid(grid)
             grid.append(item);
         }
     });
+    ApplyGalleryLayout(grid);
 }

@@ -161,7 +161,8 @@
     "shown": [
       "loadout",
       "deck",
-      "card"
+      "card",
+      "item"
     ],
     "classlessName": "Classless",
     "defaultSort": "custom",

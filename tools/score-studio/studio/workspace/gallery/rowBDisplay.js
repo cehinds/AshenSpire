@@ -21,6 +21,10 @@ const { classes, glyphs, ids, roles, textKeys, views } = rowB;
 const SINGLE_ITEM = 1;
 const NO_LABEL = '';
 const SEPARATOR_ENTRY = '-';
+const PICKED_GROUP = 'group';
+const PICKED_DISPLAY = 'display';
+// Which part of the picker was used last; the button shows that choice's icon.
+let lastPicked = PICKED_DISPLAY;
 
 function describe(choice, section)
 {
@@ -145,13 +149,16 @@ function pickChoice(pickedId)
 {
     if (pickedId.startsWith(views.groupPrefix))
     {
+        lastPicked = PICKED_GROUP;
         changeGrouping(pickedId);
         return;
     }
+    lastPicked = PICKED_DISPLAY;
     SetDisplay(ViewKey(), pickedId);
 }
 
-/** B11 with B10a inside: grouping, a separator, then the display; the button shows both. */
+/** B11 with B10a inside: grouping, a separator, then the display; the button shows the icon of
+ * the choice picked last. */
 export function GroupAndDisplayButton()
 {
     const { grouped } = GalleryFilterState();
@@ -160,9 +167,11 @@ export function GroupAndDisplayButton()
     const displays = DisplayChoices();
     const display = displays.find(choice => choice.id === DisplayOf(ViewKey())) || displays[0];
     const button = El(tags.button, classes.viewButton);
+    const shownChoice = lastPicked === PICKED_GROUP
+        ? grouping
+        : display;
     button.append(
-        El(tags.span, classes.icon, grouping.icon),
-        El(tags.span, classes.icon, display.icon),
+        El(tags.span, classes.icon, shownChoice.icon),
         El(tags.span, classes.caret, glyphs.caret),
     );
     button.title = StudioText(textKeys.viewTip, {

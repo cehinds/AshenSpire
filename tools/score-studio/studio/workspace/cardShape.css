@@ -7,3 +7,10 @@
 .tiles.card-tiles.as-small { grid-template-columns: repeat(auto-fill, minmax(calc(var(--card-tile-width, 185px) * .6), 1fr)); }
 .as-grid .tile.card-shape, .as-large .tile.card-shape, .as-small .tile.card-shape { height: auto; }
 .tile.card-shape > .art.face { position: relative; inset: auto; aspect-ratio: 2 / 3; background: none; overflow: hidden; }
+/* Loadout, deck and New tiles take the card tile's size: a 2:3 box where a card's face sits. */
+.tile.card-shape > .preview { position: relative; inset: auto; aspect-ratio: 2 / 3; }
+.as-small .tile.card-shape > .preview { display: grid; }
+.card-tiles.as-grid .tile.new-tile, .card-tiles.as-large .tile.new-tile, .card-tiles.as-small .tile.new-tile { height: auto; }
+.card-tiles.as-grid .tile.new-tile::before, .card-tiles.as-large .tile.new-tile::before, .card-tiles.as-small .tile.new-tile::before { content: ""; grid-area: 1 / 1; width: 100%; aspect-ratio: 2 / 3; }
+.card-tiles .tile.new-tile > .new-stack { grid-area: 1 / 1; }
+.gallery-combined > .tiles { margin-top: 6px; }
