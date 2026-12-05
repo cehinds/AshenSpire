@@ -167,7 +167,7 @@ export class GitBranchMenu
 
     #createBranch()
     {
-        return CreateBranchFromStudio(() => this.Refresh());
+        return CreateBranchFromStudio({ onCreated: () => this.Refresh() });
     }
 
     async #manage()

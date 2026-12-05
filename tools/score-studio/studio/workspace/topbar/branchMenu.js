@@ -114,7 +114,7 @@ function branchRows()
 /** Asks for a name, creates the branch from the current one and rereads the branches. */
 export function NewBranch()
 {
-    return CreateBranchFromStudio(RefreshBranches);
+    return CreateBranchFromStudio({ onCreated: RefreshBranches });
 }
 
 /** The branch menu rows: local branches, New branch, Manage and Fetch. */

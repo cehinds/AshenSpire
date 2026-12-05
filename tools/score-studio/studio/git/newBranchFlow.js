@@ -1,5 +1,6 @@
-// The one New branch flow both menus use: ask the name in Studio's own modal, create the branch
-// from the current one and switch to it on the server, then toast. The server checks the name.
+// The one New branch flow both menus and the Feature branch deploy use: ask the name in Studio's
+// own modal, create the branch from the current one and switch to it on the server, then toast.
+// The server checks the name.
 import { PostCreateBranch } from '../deployClient.js';
 import {
     DeployText,
@@ -37,10 +38,13 @@ async function createNamed(name, onCreated, deps)
     return name;
 }
 
-/** Asks for a name, creates and switches to the branch; resolves its name, or null. */
-export async function CreateBranchFromStudio(onCreated, deps = PageDeps)
+/**
+ * Asks for a name (with an optional note above it), creates and switches to the branch, then
+ * calls onCreated(name); resolves the name, or null when cancelled or refused.
+ */
+export async function CreateBranchFromStudio({ onCreated, note = '' } = {}, deps = PageDeps)
 {
-    const name = await deps.ask();
+    const name = await deps.ask(note);
     if (!name)
     {
         return null;

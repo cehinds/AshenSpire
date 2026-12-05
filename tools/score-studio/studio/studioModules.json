@@ -164,6 +164,12 @@
       "$note": "Which branch names the Manage branches search keeps: every typed word in the name, any case."
     },
     {
+      "id": "featureDeploy",
+      "path": "./git/featureDeploy.js",
+      "enabled": true,
+      "$note": "Run for the Feature branch target: offers New branch off a feature branch, then asks the server to commit Studio's saved files and push."
+    },
+    {
       "id": "branchSwitchStudio",
       "path": "./git/branchSwitchStudio.js",
       "enabled": true,

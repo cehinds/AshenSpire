@@ -155,4 +155,6 @@ export const PostCreateBranch = name => send(
     { [BodyKey.name]: name },
 );
 
+export const PostFeatureDeploy = () => send(Endpoint.gitFeatureDeploy, Method.post, {});
+
 export const PostFetch = () => send(Endpoint.gitFetch, Method.post, {});

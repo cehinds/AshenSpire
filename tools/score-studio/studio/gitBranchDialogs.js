@@ -28,18 +28,18 @@ const BranchListUi = topbarConfig.branchList;
 const DialogWords = Words.topbar.dialogs;
 
 /** Asks for a new branch's name; resolves the trimmed name, or null when cancelled. */
-export function AskNewBranchName()
+export function AskNewBranchName(note = '')
 {
     return AskName(
         document,
         {
             heading: DeployText(DialogWords.newBranchTitle),
-            note: '',
+            note,
             label: DeployText(DialogWords.newBranchLabel),
             confirmText: DeployText(DialogWords.create),
             cancelText: DeployText(DialogWords.cancel),
         },
-        topbarConfig.newBranchPrefill,
+        topbarConfig.featureBranchPrefix,
     );
 }
 
