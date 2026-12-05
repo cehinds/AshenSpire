@@ -46,15 +46,21 @@ function tip(key)
     return StudioText(`workspacePanels.tips.${key}`);
 }
 
-/** True when the pane head shows the auto-hide pin. A docked pane in a stack or tab group has
-    none: it hides with its holder. In a flyout every pane pins, to dock its hidden entry back. */
+// Splits and tab groups draw no head of their own, so their panes keep the pin.
+function holdsHead(panels, key)
+{
+    return !IsSplit(key) && !IsTabGroup(panels, key);
+}
+
+/** True when the pane head shows the auto-hide pin. A docked pane in a stack has none: it
+    hides with the stack. In a flyout every pane pins, to dock its hidden entry back. */
 export function PaneOwnsPin(panels, id, topPanesOnly = PaneConfig.pinTopPanesOnly)
 {
     if (!topPanesOnly || HiddenEntryOf(panels, id))
     {
         return true;
     }
-    const holders = AncestorsOf(panels, id).filter((key) => !IsSplit(key));
+    const holders = AncestorsOf(panels, id).filter((key) => holdsHead(panels, key));
     return holders.length === 0;
 }
 
