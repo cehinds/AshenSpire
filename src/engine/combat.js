@@ -210,6 +210,7 @@ import {
 import { persistentWardMaximum, persistentPoiseMaximum } from '../model/combatRatings.js';
 import { EffectFaceScale } from '../model/features/statusFace.js';
 import * as F from './combatRules.js';
+import * as Causes from './causeTracking.js';
 import * as Reactions from './combatReactions.js';
 import * as Rounds from './combatRoundsAdapter.js';
 import { ApplyPendingLoss, EndBrokenWhenDue } from './brokenRule.js';
@@ -1009,13 +1010,22 @@ function drainQueue(combat)
         {
             throw new Error('Action queue did not drain (possible infinite trigger loop)');
         }
+        Causes.TagQueuedActions(combat);
         if (Reactions.beforeReactionAction(combat, combat.queue[0], reactionHooks))
         {
             return;
         }
         const action = combat.queue.shift();
         Reactions.startQueuedEnemy(combat, action);
-        A.executeAction(combat, action);
+        const actionCause = Causes.BeginActionCause(combat, action);
+        try
+        {
+            A.executeAction(combat, action);
+        }
+        finally
+        {
+            Causes.EndActionCause(actionCause);
+        }
         settleBrokenEnemyStances(combat);
         const group = action.meta?.expansionGroup;
         if (
@@ -2389,7 +2399,15 @@ function buildIntent(move, moveId, enemy = null, combat = null)
  */
 export function dispatch(combat, intent)
 {
-    return ObserveDispatch(combat, intent, dispatchIntent);
+    return ObserveDispatch(
+        combat,
+        intent,
+        (observed, observedIntent) => Causes.RunCommandCause(
+            observed,
+            observedIntent,
+            () => dispatchIntent(observed, observedIntent),
+        ),
+    );
 }
 
 function dispatchIntent(combat, intent)
