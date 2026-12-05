@@ -56,9 +56,11 @@ function kindOf(value)
         : typeof value;
 }
 
+// A null on either side is an absent value (no Scoring override), which any kind may fill or clear.
 function sameKind(current, pasted)
 {
-    return kindOf(current) === kindOf(pasted);
+    const either = [kindOf(current), kindOf(pasted)];
+    return either.includes(NULL_KIND) || either[0] === either[1];
 }
 
 /**

@@ -121,3 +121,17 @@ test('restoring Upgrades drops the stored Auto choice so the custom text stays c
   RestoreKeysEdit(UPGRADES, { upgrade: custom }, () => undefined)(card);
   assert.equal(AutoText.IsUpgradeAutoText(card), false);
 });
+
+test('an override import may fill a card with none, and a null import may clear one', () =>
+{
+  const OVERRIDE = 'override';
+  const bare = {
+    id: 'override-import-card',
+    effects: [DAMAGE],
+  };
+  const filled = MergedImport(OVERRIDE, bare, { override: { cp: 10 } });
+  assert.equal(filled.mismatched, undefined);
+  assert.equal(typeof filled.slice, 'string');
+  const cleared = MergedImport(OVERRIDE, bare, { override: null });
+  assert.equal(cleared.mismatched, undefined);
+});
