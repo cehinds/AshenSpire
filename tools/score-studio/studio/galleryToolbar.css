@@ -209,6 +209,10 @@ body.studio-body.is-tile-dragging .is-drop-valid.is-drop-hover::after
     pointer-events: none;
 }
 /* A tile that can take box art splits into an art zone on top and an add zone below. */
+body.studio-body.is-tile-dragging .is-drop-valid.is-drop-hover[data-drop-zone] > *
+{
+    visibility: hidden;
+}
 body.studio-body.is-tile-dragging .is-drop-valid.is-drop-hover[data-drop-zone]::before
 {
     content: attr(data-drop-art-label);
@@ -218,10 +222,12 @@ body.studio-body.is-tile-dragging .is-drop-valid.is-drop-hover[data-drop-zone]::
     display: grid;
     place-items: center;
     z-index: 2;
-    background: rgb(76 195 138 / .18);
-    border-bottom: 1px dashed var(--st-good);
+    background: color-mix(in srgb, var(--st-accent) 30%, var(--st-surface));
+    color: var(--st-text);
+    border-bottom: 1px dashed var(--st-accent);
     font-size: 12px;
     font-weight: 700;
+    text-align: center;
     pointer-events: none;
 }
 body.studio-body.is-tile-dragging .is-drop-valid.is-drop-hover[data-drop-add-label]::after
@@ -231,12 +237,13 @@ body.studio-body.is-tile-dragging .is-drop-valid.is-drop-hover[data-drop-add-lab
     display: grid;
     place-items: center;
     border-radius: 0;
-    background: rgb(76 195 138 / .08);
-    color: var(--st-good);
+    background: color-mix(in srgb, var(--st-good) 22%, var(--st-surface));
+    color: var(--st-text);
+    text-align: center;
 }
 body.studio-body.is-tile-dragging .is-drop-valid.is-drop-hover[data-drop-zone="art"]::before
 {
-    background: var(--st-good);
+    background: var(--st-accent);
     color: var(--st-bg);
 }
 body.studio-body.is-tile-dragging .is-drop-valid.is-drop-hover[data-drop-zone="add"]::after
