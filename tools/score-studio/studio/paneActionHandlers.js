@@ -33,6 +33,7 @@ import {
 } from '../cardSelection.js';
 import { ApplyTemplateFields } from '../cardTemplates.js';
 import { StudioText } from '../studioText.js';
+import { WithCardSelected } from './workspace/inspector/cardFieldEdits.js';
 
 const ButtonId = commandTable.buttonIds;
 const Text = Object.freeze({
@@ -140,11 +141,17 @@ async function applyTemplate(card, templateId)
     {
         return;
     }
-    MutateSelectedCard(
+    ApplyTemplateTo(card, template);
+    Toast(StudioText(Text.applied, tokens));
+}
+
+/** Applies the template to the card named, even when another card was selected meanwhile. */
+export function ApplyTemplateTo(card, template)
+{
+    WithCardSelected(card.id, () => MutateSelectedCard(
         def => ApplyTemplateFields(def, template),
         { autoName: false },
-    );
-    Toast(StudioText(Text.applied, tokens));
+    ));
 }
 
 function dialogTexts(textKeys, card)
