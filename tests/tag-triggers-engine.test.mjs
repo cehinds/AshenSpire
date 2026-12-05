@@ -5,6 +5,7 @@ import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import { createCombat, dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
+import { evalPredicate } from '../src/engine/triggers.js';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/card-triggers.json', import.meta.url)));
 const MOVER = fixture.cards.find(card => card.id === fixture.playerId);
@@ -191,4 +192,18 @@ test('a tag trigger stops when the carrier leaves the hand', () =>
     combat.piles.discard.push(...combat.piles.hand.splice(0));
     play(combat, MOVER.id);
     assert.equal(combat.player.block, MOVER_BLOCK);
+});
+
+test('entityTagIs reads an enemy definition tags, and the target by default', () =>
+{
+    const combat = startFight(registriesWith([]), []);
+    const [enemy] = combat.enemies;
+    const [enemyTag] = combat.registries.enemies.get(enemy.enemyId).tags;
+    const pctx = { target: enemy };
+    assert.equal(evalPredicate(combat, { p: 'entityTagIs', tag: enemyTag }, pctx), true);
+    assert.equal(evalPredicate(combat, { p: 'entityTagIs', tag: FILTER_TAG }, pctx), false);
+    assert.equal(
+        evalPredicate(combat, { p: 'entityTagIs', tag: enemyTag, of: 'player' }, pctx),
+        false,
+    );
 });

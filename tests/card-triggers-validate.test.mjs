@@ -96,3 +96,22 @@ test('a relic may still use every engine event the card list leaves out', () =>
 {
     assert.ok(TRIGGER_EVENTS.includes(CARD_TRIGGER_EXCLUDED_EVENTS[0]));
 });
+
+test('entityTagIs is a known predicate that checks its tag against the tag tree', () =>
+{
+    const watch = fixture.cards.find(card => card.id === fixture.watchId);
+    const withIf = predicate => (
+        {
+            ...watch,
+            triggers: [
+                {
+                    ...watch.triggers[0],
+                    if: predicate,
+                },
+            ],
+        }
+    );
+    assert.deepEqual(triggerErrors(withIf({ p: 'entityTagIs', tag: 'humanoid' })), []);
+    const bad = triggerErrors(withIf({ p: 'entityTagIs', tag: 'notATag' }));
+    assert.ok(bad.some(error => error.path.endsWith('triggers[0].if.tag')));
+});
