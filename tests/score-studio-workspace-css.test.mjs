@@ -104,3 +104,12 @@ test('excluded ranges sit inside the stylesheet and do not overlap', () =>
         previousEnd = range.to;
     }
 });
+
+const DOCK_ZONES_FILE = '70-dock-zones.css';
+const IMPORTANT_FLEX = /#zone-[a-z]+\s*>\s*\.node\s*\{[^}]*\bflex\s*:[^;}]*!important/;
+
+test('a dock zone never forces its panes\' flex, so the splitters can resize them', () =>
+{
+    const zoneCss = readFileSync(CSS_DIR + DOCK_ZONES_FILE, 'utf8');
+    assert.equal(IMPORTANT_FLEX.test(zoneCss), false);
+});
