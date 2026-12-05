@@ -432,3 +432,22 @@ test('a stored size and the aspect and percent drawn from it are capped', () =>
     assert.ok(placed.sizeX <= maxSizePercent);
     assert.ok(placed.sizeY <= maxSizePercent);
 });
+
+test('the size caps shrink both sides together, so the aspect holds', () =>
+{
+    const { maxNaturalSidePx, maxAspect, maxSizePercent } = LIMIT.image;
+    const huge = BoxArtFromImage(cases.imageAsset, {
+        width: maxNaturalSidePx * 3,
+        height: maxNaturalSidePx * 2,
+    });
+    assert.equal(huge.width, maxNaturalSidePx);
+    assert.equal(huge.width / huge.height, ArtAspect(huge));
+    assert.ok(Math.abs(ArtAspect(huge) - 3 / 2) < 1e-3);
+    const wide = BoxArtFromImage(cases.imageAsset, { width: maxAspect, height: 1 });
+    const cardsAspect = LIMIT.aspects.cards;
+    const placed = ImagePlacement(WithView(wide, { zoom: LIMIT.zoom.max }), cardsAspect);
+    const uncapped = FitPlacement(maxAspect, cardsAspect, LIMIT.zoom.max);
+    assert.equal(Math.max(placed.sizeX, placed.sizeY), maxSizePercent);
+    const drawnAspect = placed.sizeX / (placed.sizeY * cardsAspect);
+    assert.ok(Math.abs(drawnAspect - uncapped.width / uncapped.height) < 1e-9);
+});

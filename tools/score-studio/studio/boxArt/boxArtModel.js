@@ -12,6 +12,8 @@ const {
     faceFraction,
 } = boxArtConfig;
 const FULL = 100;
+const NO_SHRINK = 1;
+const MIN_SIDE_PX = 1;
 
 function isPlainObject(value)
 {
@@ -88,17 +90,29 @@ function imagePart(raw)
     }
     const hasSize = [raw[keys.width], raw[keys.height]]
         .every((side) => Number.isFinite(side) && side > 0);
-    const side = (value) => Math.min(imageLimits.maxNaturalSidePx, value);
     return {
         [keys.source]: sources.image,
         [keys.asset]: asset,
         ...(hasSize
-            ? {
-                [keys.width]: side(raw[keys.width]),
-                [keys.height]: side(raw[keys.height]),
-            }
+            ? cappedSize(raw[keys.width], raw[keys.height])
             : {}),
     };
+}
+
+// Both sides shrink by one factor, so a very large image keeps its aspect.
+function cappedSize(width, height)
+{
+    const scale = shrinkToFit(Math.max(width, height), imageLimits.maxNaturalSidePx);
+    const side = (value) => Math.max(MIN_SIDE_PX, Math.round(value * scale));
+    return {
+        [keys.width]: side(width),
+        [keys.height]: side(height),
+    };
+}
+
+function shrinkToFit(largest, limit)
+{
+    return Math.min(NO_SHRINK, limit / largest);
 }
 
 function sourcePart(raw)
@@ -247,10 +261,13 @@ export function ImagePlacement(boxArt, boxAspect)
     }
     const fit = FitPlacement(aspect, boxAspect, boxArt[keys.zoom]);
     const focus = ClampFocus(boxArt[keys.focus]);
-    const cap = (percent) => Math.min(imageLimits.maxSizePercent, percent);
+    const sizeX = fit.width * FULL;
+    const sizeY = fit.height / boxAspect * FULL;
+    // One factor for both axes, so the cap never squashes the art.
+    const scale = shrinkToFit(Math.max(sizeX, sizeY), imageLimits.maxSizePercent);
     return {
-        sizeX: cap(fit.width * FULL),
-        sizeY: cap(fit.height / boxAspect * FULL),
+        sizeX: sizeX * scale,
+        sizeY: sizeY * scale,
         positionX: focus.x * FULL,
         positionY: focus.y * FULL,
     };
