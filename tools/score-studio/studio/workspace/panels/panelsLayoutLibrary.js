@@ -264,11 +264,16 @@ export function MaxLayoutBytes()
         / library.maxSavedLayouts);
 }
 
-/** How many characters this layout takes in a layout file, as the export writes it. */
+function bundleLength(layouts)
+{
+    const bundle = LayoutBundleJson(layouts, ZoneFitConfig.zoneFit);
+    return JSON.stringify(bundle, null, library.jsonIndent).length;
+}
+
+/** How many characters this layout adds to an Export all file, as it is indented there. */
 export function LayoutBytes(entry)
 {
-    const file = LayoutFileJson(entry, ZoneFitConfig.zoneFit);
-    return JSON.stringify(file, null, library.jsonIndent).length;
+    return bundleLength([entry]) - bundleLength([]);
 }
 
 /** True when the layout is small enough that a full library still exports as one file. */
