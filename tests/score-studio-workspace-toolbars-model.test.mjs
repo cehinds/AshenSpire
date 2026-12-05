@@ -248,3 +248,42 @@ test('toolbar moves do not change the preset letter', () =>
     panels.toolbars = model.MoveToolbar(panels.toolbars, first, { kind: 'float', x: 1, y: 2 });
     assert.equal(layouts.PresetLetterOf(panels), letter);
 });
+
+const FIT_CASES = [
+    {
+        name: 'a float that fits stays at its stored spot',
+        stored: { x: 100, y: 80 },
+        size: { width: 200, height: 60 },
+        bounds: { width: 1000, height: 700 },
+        expect: { x: 100, y: 80 },
+    },
+    {
+        name: 'a shrunk frame moves the float in by its real size',
+        stored: { x: 900, y: 650 },
+        size: { width: 200, height: 60 },
+        bounds: { width: 800, height: 500 },
+        expect: { x: 600, y: 440 },
+    },
+    {
+        name: 'a frame that grows again lets the float go back to its stored spot',
+        stored: { x: 900, y: 650 },
+        size: { width: 200, height: 60 },
+        bounds: { width: 1280, height: 800 },
+        expect: { x: 900, y: 650 },
+    },
+    {
+        name: 'a float wider than the frame pins to the start',
+        stored: { x: 50, y: 20 },
+        size: { width: 900, height: 600 },
+        bounds: { width: 390, height: 400 },
+        expect: { x: 0, y: 0 },
+    },
+];
+
+FIT_CASES.forEach(({ name, stored, size, bounds, expect }) =>
+{
+    test(`fitted float: ${name}`, () =>
+    {
+        assert.deepEqual(model.FittedFloatPosition(stored, size, bounds), expect);
+    });
+});

@@ -8,12 +8,17 @@ import { GetPanels } from '../panels/panelsStore.js';
 import { PhoneMediaQuery } from '../responsive/phoneLayout.js';
 import { InstallToolbarDrag } from './toolbarsDrag.js';
 import { InstallToolbarsMenu } from './toolbarsMenu.js';
-import { DrawToolbars, ParkBarsIn } from './toolbarsRender.js';
+import {
+    DrawToolbars,
+    ParkBarsIn,
+    RefitFloats,
+} from './toolbarsRender.js';
 
 const { toolbars } = rowB;
 const { classes, edges, topEdge, verticalEdges, trayIds } = toolbars;
 let installed = false;
 let phoneQuery = null;
+let refitQueued = false;
 
 function frameElement()
 {
@@ -47,6 +52,31 @@ function draw(force)
     }
 }
 
+// Many resize callbacks in one frame (a window drag) refit the floats once.
+function queueRefit()
+{
+    if (refitQueued)
+    {
+        return;
+    }
+    refitQueued = true;
+    requestAnimationFrame(() =>
+    {
+        refitQueued = false;
+        RefitFloats();
+    });
+}
+
+function observeFrameSize()
+{
+    const frame = frameElement();
+    if (!frame || !globalThis.ResizeObserver)
+    {
+        return;
+    }
+    new ResizeObserver(queueRefit).observe(frame);
+}
+
 /** Keeps the bars Row B built where the panels' placement says. */
 export function InstallToolbars()
 {
@@ -62,5 +92,6 @@ export function InstallToolbars()
     OnPanelsHook(PanelsHooks.beforeDraw, ParkBarsIn);
     OnPanelsHook(PanelsHooks.panelsDrawn, () => draw(false));
     phoneQuery.addEventListener(DomEvent.Change, () => draw(true));
+    observeFrameSize();
     draw(true);
 }

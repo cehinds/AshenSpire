@@ -7,13 +7,13 @@ import render from '../config/panelsRender.json' with { type: 'json' };
 import rowB from '../config/rowB.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { El, Pixels } from '../kit/el.js';
-import { DrawnPlacement } from './toolbarsModel.js';
+import { DrawnPlacement, FittedFloatPosition } from './toolbarsModel.js';
 
 const { toolbars, toolbarOrder } = rowB;
 const { classes, attributes, textKeys, selectors, groups, edges, topEdge } = toolbars;
 const { tags } = kit;
 const bars = new Map();
-const MIN_POSITION = 0;
+const storedSpots = new WeakMap();
 let parking = null;
 let lastSignature = null;
 
@@ -201,21 +201,40 @@ function drawPanes(paneIds, nodes)
 function buildFloat(id, position)
 {
     const win = El(tags.div, classes.floatWin);
-    win.style.left = Pixels(position.x);
-    win.style.top = Pixels(position.y);
+    storedSpots.set(win, position);
     const title = StudioText(textKeys.namePrefix + id);
     win.append(El(tags.div, classes.floatTitle, title), bars.get(id));
     return win;
 }
 
-// Keeps a drawn float inside the layer by its real size (title strip and padding included);
-// the stored position stays as it was dropped.
+// Draws a float at its stored spot, moved in by its real size (title strip and padding
+// included) so it fits the layer; the stored spot stays as it was dropped.
 function keepInside(win, layer)
 {
-    const left = Math.min(win.offsetLeft, layer.clientWidth - win.offsetWidth);
-    const top = Math.min(win.offsetTop, layer.clientHeight - win.offsetHeight);
-    win.style.left = Pixels(Math.max(MIN_POSITION, left));
-    win.style.top = Pixels(Math.max(MIN_POSITION, top));
+    const size = {
+        width: win.offsetWidth,
+        height: win.offsetHeight,
+    };
+    const bounds = {
+        width: layer.clientWidth,
+        height: layer.clientHeight,
+    };
+    const spot = FittedFloatPosition(storedSpots.get(win), size, bounds);
+    win.style.left = Pixels(spot.x);
+    win.style.top = Pixels(spot.y);
+}
+
+/** Fits every drawn float into the layer again, after the window or frame changed size. */
+export function RefitFloats()
+{
+    const layer = byId(toolbars.floatsLayerId);
+    if (!layer)
+    {
+        return;
+    }
+    [...layer.children]
+        .filter(win => storedSpots.has(win))
+        .forEach(win => keepInside(win, layer));
 }
 
 function drawFloats(placement)

@@ -328,3 +328,20 @@ export function TopEndTarget(placement)
         index: rows[last].length,
     };
 }
+
+function fitAxis(start, length, room)
+{
+    return Math.max(ZERO, Math.min(start, room - length));
+}
+
+/**
+ * Where a float draws: its stored spot, moved in only as far as it must to fit the layer, so
+ * a window that grows again lets it go back to where it was dropped.
+ */
+export function FittedFloatPosition(stored, size, bounds)
+{
+    return {
+        x: fitAxis(stored.x, size.width, bounds.width),
+        y: fitAxis(stored.y, size.height, bounds.height),
+    };
+}
