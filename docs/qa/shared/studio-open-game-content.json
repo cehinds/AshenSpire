@@ -1,5 +1,5 @@
 [
-  {"$include": "studio-open-menu-window.json"},
+  {"$include": "studio-open-menu-view.json"},
   {
     "click": ".menu .mi:has-text(\"Game rules\")"
   },

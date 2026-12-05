@@ -97,7 +97,7 @@ async function clickTracked(
     metrics.Click(label);
 }
 
-// A Window row that shows a panel: panels listed with a empty box are closed.
+// A View row that shows a panel: panels listed with a empty box are closed.
 async function showPanel(
     page,
     metrics,
@@ -107,8 +107,8 @@ async function showPanel(
     await openMenu(
         page,
         metrics,
-        'Window',
-        'Window menu',
+        'View',
+        'View menu',
     );
     const row = page.locator(MENU_ROW)
         .filter({ hasText: new RegExp(`^[☐☑]\\s*${panelLabel}$`) })
@@ -116,7 +116,7 @@ async function showPanel(
     if ((await row.textContent()).startsWith('☐'))
     {
         await row.click();
-        metrics.Click(`Window > ${panelLabel}`);
+        metrics.Click(`View > ${panelLabel}`);
     }
     else
     {
@@ -364,7 +364,7 @@ function buildWorkflows(
             },
         },
         {
-            name: '7. Update weights in the Weights panel (Window > Weights)',
+            name: '7. Update weights in the Weights panel (View > Weights)',
             run: async (page, metrics) =>
             {
                 await clickTracked(
@@ -406,7 +406,7 @@ function buildWorkflows(
                 );
                 await ShowTab(page, 'gallery');
                 metrics.SwitchView('Gallery tab');
-                metrics.Note('Weights panel reached from the Window menu; saved to scoring');
+                metrics.Note('Weights panel reached from the View menu; saved to scoring');
             },
         },
         {

@@ -21,7 +21,7 @@
       "settleMs": 1500,
       "actions": [
         {
-          "$include": "shared/studio-open-menu-window.json"
+          "$include": "shared/studio-open-menu-view.json"
         },
         {
           "wait": {
@@ -107,7 +107,7 @@
       "settleMs": 1500,
       "actions": [
         {
-          "$include": "shared/studio-open-menu-window.json"
+          "$include": "shared/studio-open-menu-view.json"
         },
         {
           "wait": {
@@ -179,7 +179,7 @@
       "settleMs": 1500,
       "actions": [
         {
-          "$include": "shared/studio-open-menu-window.json"
+          "$include": "shared/studio-open-menu-view.json"
         },
         {
           "wait": {
@@ -308,7 +308,7 @@
       "settleMs": 1500,
       "actions": [
         {
-          "$include": "shared/studio-open-menu-window.json"
+          "$include": "shared/studio-open-menu-view.json"
         },
         {
           "wait": {
@@ -379,7 +379,7 @@
       "settleMs": 1500,
       "actions": [
         {
-          "$include": "shared/studio-open-menu-window.json"
+          "$include": "shared/studio-open-menu-view.json"
         },
         {
           "wait": {

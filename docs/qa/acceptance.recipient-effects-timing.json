@@ -109,7 +109,7 @@
       "url": "/tools/score-studio/index.html",
       "ready": "[data-workspace-ready]",
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {"$include": "shared/studio-open-menu-view.json"},
         {
           "click": ".menu .mi:has(.ic:text-is(\"☐\")):has-text(\"Effects\")"
         },
