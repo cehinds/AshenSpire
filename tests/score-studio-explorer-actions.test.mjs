@@ -274,7 +274,7 @@ test('the filter state round-trips and bad text gives the defaults', () =>
 {
     const state = {
         ...DefaultFilters(),
-        query: 'strike',
+        query: 'search text',
         changed: true,
         sync: true,
     };
