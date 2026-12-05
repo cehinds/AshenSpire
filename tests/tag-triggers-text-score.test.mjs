@@ -75,3 +75,14 @@ test('a tag trigger counts toward each carrier through triggerScale', () =>
     assert.equal(scoreOf(plain), without, 'a card without the tag is unchanged');
     SetActiveCustomTags(null);
 });
+
+test('the tag tooltip says what the tag triggers do', async () =>
+{
+    const { DescribeFeature } = await import('../tools/score-studio/studio/featureText.js');
+    const { state } = await import('../tools/score-studio/studio/studioState.js');
+    state.scoring ??= GetActiveScoring();
+    useTag([tagTrigger]);
+    const described = DescribeFeature('tag', TAG_ID);
+    assert.match(described.does, /When you play a card: Gain 3 Block\./);
+    SetActiveCustomTags(null);
+});

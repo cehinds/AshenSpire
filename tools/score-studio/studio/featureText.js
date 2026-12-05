@@ -7,6 +7,7 @@ import {
     EscapeHtml,
     registries,
 } from './studioCore.js';
+import { TagTriggerSentences } from './effectText.js';
 import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
 import { DomIds } from './kit/studioConfig.js';
@@ -274,10 +275,13 @@ function describeTag(id, scoring)
     const custom = (ActiveCustomTags().tags || []).find(entry => entry.id === id);
     return {
         title: scoring.tags?.[id]?.label || custom?.name || tag?.label || id,
-        does: tag?.blurb
-            || (custom?.members?.length
-                ? custom.members.join(StudioText(FeatureInfoText.bitSeparator))
-                : null),
+        does: [
+            tag?.blurb
+                || (custom?.members?.length
+                    ? custom.members.join(StudioText(FeatureInfoText.bitSeparator))
+                    : null),
+            ...TagTriggerSentences(id),
+        ].filter(Boolean).join(StudioText(FeatureInfoText.bitSeparator)) || null,
         entry: scoring.tags?.[id],
     };
 }
