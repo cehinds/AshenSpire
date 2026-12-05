@@ -48,7 +48,32 @@ function sideEmpty(panels, zone)
     return !panels.zones[zone].length && !panels.paneHidden[zone].length;
 }
 
-/** A side dock's width in px before the centre minimum trims it: what the CSS min() draws. */
+function cssMin(...parts)
+{
+    return `min(${parts.join(', ')})`;
+}
+
+function cssMax(...parts)
+{
+    return `max(${parts.join(', ')})`;
+}
+
+function cssCalc(first, operator, second)
+{
+    return `calc(${first} ${operator} ${second})`;
+}
+
+function exactPercent(share)
+{
+    return `${Math.round(share * percentScale * flexRounding) / flexRounding}%`;
+}
+
+function sideOpen(panels, zone)
+{
+    return !sideEmpty(panels, zone) && !WholeDockHidden(panels, zone);
+}
+
+/** A side dock's width in px before the centre minimum trims it: what sideBaseCss draws. */
 function sideDockPx(panels, zone, total, zoneFit)
 {
     if (sideEmpty(panels, zone))
@@ -63,21 +88,43 @@ function sideDockPx(panels, zone, total, zoneFit)
     return Math.min(wanted, sideShareCap(panels, zone, zoneFit) * total);
 }
 
-/** The CSS width a side dock is drawn at: its size, its cap, and room left for the centre. */
+/** The same untrimmed width as CSS: 0 when empty, a strip when hidden, else size under cap. */
+function sideBaseCss(panels, zone, zoneFit)
+{
+    if (sideEmpty(panels, zone))
+    {
+        return EMPTY_SIZE;
+    }
+    if (WholeDockHidden(panels, zone))
+    {
+        return px(zoneFit.tabStripPx);
+    }
+    const wanted = px(panels.sizes[zone] + sideStrip(panels, zone, zoneFit));
+    return cssMin(wanted, percent(sideShareCap(panels, zone, zoneFit)));
+}
+
+/**
+ * The CSS width a side dock is drawn at: its untrimmed width, cut so the centre keeps its
+ * minimum. Two open docks that overflow share the room by their saved sizes.
+ */
 function sideSizeCss(panels, zone, zoneFit)
 {
-    const strip = sideStrip(panels, zone, zoneFit);
     const other = otherSide(zone);
-    const cap = percent(sideShareCap(panels, zone, zoneFit));
-    const own = `${px(panels.sizes[zone] + strip)}, ${cap}`;
+    const base = sideBaseCss(panels, zone, zoneFit);
     if (sideEmpty(panels, other))
     {
-        return `min(${own})`;
+        return base;
     }
-    const otherSize = px(panels.sizes[other] + sideStrip(panels, other, zoneFit));
-    const otherCss = `min(${otherSize}, ${percent(sideShareCap(panels, other, zoneFit))})`;
-    const room = `calc(${percent(ONE - zoneFit.minCenterShare)} - ${otherCss})`;
-    return `min(${own}, ${room})`;
+    const room = percent(ONE - zoneFit.minCenterShare);
+    const left = cssCalc(room, '-', sideBaseCss(panels, other, zoneFit));
+    if (!sideOpen(panels, other))
+    {
+        return cssMin(base, left);
+    }
+    const own = panels.sizes[zone];
+    const share = own / (own + panels.sizes[other]);
+    const fair = exactPercent(share * (ONE - zoneFit.minCenterShare));
+    return cssMin(base, cssMax(fair, left));
 }
 
 /** The CSS size of a dock: 0 when empty, a strip when folded, else its size plus any strip. */
@@ -158,12 +205,12 @@ export function StoredZoneSize(zone, snap)
 }
 
 /** Settles a drag: a side dock dragged past the fitted size stays as dragged, else refits. */
-export function StoreZoneSize(panels, zone, snap)
+export function StoreZoneSize(panels, zone, snap, zoneFit)
 {
     panels.sizes[zone] = StoredZoneSize(zone, snap);
     if (zone !== Zones.bottom)
     {
-        const fittedPx = snap.total * ZoneFitConfig.zoneFit.sideMaxShare;
+        const fittedPx = snap.total * zoneFit.sideMaxShare;
         panels.userSized = { ...panels.userSized, [zone]: snap.size > fittedPx };
     }
 }

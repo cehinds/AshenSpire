@@ -259,7 +259,7 @@ function commitZoneSize(zone, snap)
             SetAutoHide(panels, zone, true);
             return;
         }
-        StoreZoneSize(panels, zone, snap);
+        StoreZoneSize(panels, zone, snap, GetZoneFit());
     });
 }
 
