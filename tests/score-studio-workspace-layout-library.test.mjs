@@ -8,6 +8,7 @@ import {
     DefaultLayoutOf,
     DeleteSavedLayout,
     LayoutKey,
+    PresetLetters,
     PresetPanels,
     ResolveWindowLayout,
     SavedLayoutEntry,
@@ -32,6 +33,7 @@ import {
     UniqueLayoutName,
 } from '../tools/score-studio/studio/workspace/panels/panelsLayoutLibrary.js';
 import { ConfigureKit } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
+import { ConformPanels } from '../tools/score-studio/studio/workspace/panels/panelsLayoutShape.js';
 import { IsSafePanels } from '../tools/score-studio/studio/workspace/panels/panelsLayoutCheck.js';
 import * as store from '../tools/score-studio/studio/workspace/panels/panelsStore.js';
 import {
@@ -220,7 +222,7 @@ test('a bad file is rejected with a message and adds nothing', () =>
         '{not json',
         throughFile({ ...good, $schema: 'something.else' }),
         throughFile({ $schema: LayoutConfig.schema, name: FIRST }),
-        throughFile({ $schema: LayoutConfig.schema, name: FIRST, panels: { tree: {} } }),
+        throughFile({ $schema: LayoutConfig.schema, name: FIRST, panels: 'abc' }),
         throughFile({ $schema: LayoutConfig.library.bundleSchema, layouts: [] }),
         throughFile({ $schema: LayoutConfig.library.bundleSchema, layouts: [good, {}] }),
         throughFile(null),
@@ -359,6 +361,76 @@ test('a full library of layouts at the largest size exports as one file that imp
     const result = ReadLayoutImport(text);
     assert.equal(result.problem, null);
     assert.equal(result.entries.length, cap);
+});
+
+const WRONG_KINDS = [7, 'abc', [1], null, true, { a: 1 }];
+
+function kindOf(value)
+{
+    if (Array.isArray(value))
+    {
+        return 'array';
+    }
+    return value === null
+        ? 'null'
+        : typeof value;
+}
+
+test('every top-level panels field must be the default kind, and a missing one is filled', () =>
+{
+    const defaults = DefaultPanels();
+    Object.entries(defaults).forEach(([name, template]) =>
+    {
+        const wrong = WRONG_KINDS.filter((candidate) => kindOf(candidate) !== kindOf(template));
+        wrong.forEach((candidate) =>
+        {
+            const panels = { ...defaults, [name]: candidate };
+            assert.equal(ConformPanels(panels), null, name + JSON.stringify(candidate));
+        });
+        const missing = { ...defaults };
+        delete missing[name];
+        assert.deepEqual(ConformPanels(missing)[name], template, name);
+    });
+});
+
+test('values inside a field must match the default value kind too', () =>
+{
+    const defaults = DefaultPanels();
+    const inner = [
+        { ...defaults, zones: { ...defaults.zones, right: 7 } },
+        { ...defaults, paneHidden: { ...defaults.paneHidden, right: 7 } },
+        { ...defaults, autoHide: { ...defaults.autoHide, left: 'yes' } },
+        { ...defaults, sizes: { ...defaults.sizes, left: 'wide' } },
+        { ...defaults, floats: { F: { x: 1 } } },
+        { ...defaults, flex: { P: 'big' } },
+        { ...defaults, splitDir: { SPLIT1: 3 } },
+        { ...defaults, paneHome: { F: { key: 'P' } } },
+        { ...defaults, sectionPanes: { S: { host: 'C', name: 4, view: {} } } },
+        { ...defaults, well: { root: { type: 'group', id: 'g1', tabs: 'gallery', active: 'a' } } },
+        { ...defaults, well: { root: { type: 'split', dir: 'row', children: [1], sizes: [] } } },
+    ];
+    inner.forEach((panels) =>
+    {
+        assert.equal(ConformPanels(panels), null, JSON.stringify(panels).slice(0, 120));
+        assert.equal(IsSafePanels(panels), false);
+    });
+});
+
+test('unknown panels fields are dropped and the real layouts all conform unchanged', () =>
+{
+    const extra = { ...DefaultPanels(), notAField: 1 };
+    assert.equal(Object.hasOwn(ConformPanels(extra), 'notAField'), false);
+    const real = [
+        DefaultPanels(),
+        ...PresetLetters().map((letter) => PresetPanels(letter)),
+        ...BuiltInLayouts().map((layout) => ResolveWindowLayout(layout, []).panels),
+    ];
+    real.forEach((panels) =>
+    {
+        const normalised = NormalizeLayout(structuredClone(panels));
+        assert.equal(IsSafePanels(normalised), true);
+        assert.deepEqual(ConformPanels(normalised), normalised);
+    });
 });
 
 test('a file over the size or layout count is refused and says why', () =>

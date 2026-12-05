@@ -15,7 +15,7 @@ import {
 } from './panelsLayoutsModel.js';
 import {
     IsFoldList,
-    IsSafePanels,
+    SafePanels,
 } from './panelsLayoutCheck.js';
 import {
     ClonePlain,
@@ -172,13 +172,14 @@ function readPanels(file)
 {
     const folds = file.foldedSections;
     const foldsOk = folds === undefined || IsFoldList(folds);
-    if (!foldsOk || !IsSafePanels(file.panels))
+    const panels = SafePanels(file.panels);
+    if (!foldsOk || !panels)
     {
         return null;
     }
     try
     {
-        return ApplyPanelsLayout(file, {});
+        return ApplyPanelsLayout({ ...file, panels }, {});
     }
     catch
     {

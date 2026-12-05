@@ -1,5 +1,6 @@
-// Checks that panels read from a file or from storage are safe to normalise and draw: tree and
-// zone values are arrays of strings under own, ordinary keys. Pure; one validator for both.
+// Checks that panels read from a file or from storage are safe to normalise and draw: the right
+// shape, no cycles, every container present. Pure; one validator for both.
+import { ConformPanels } from './panelsLayoutShape.js';
 import { NormalizeLayout } from './panelsNormalize.js';
 import {
     IsDockStack,
@@ -117,24 +118,36 @@ export function IsFoldList(value)
     return isStringList(value);
 }
 
-/** True when these panels have a safe tree and zones and normalise without an error. */
-export function IsSafePanels(panels)
+/**
+ * The panels cleaned to the default's shape, or null when a field has the wrong kind, the tree
+ * has a cycle or a shared child, a container has no tree entry, or normalising fails.
+ */
+export function SafePanels(panels)
 {
-    if (!isPlainObject(panels) || !isSafeMap(panels.tree) || !isSafeMap(panels.zones))
+    const conformed = ConformPanels(panels);
+    if (!conformed || !isSafeMap(conformed.tree) || !isSafeMap(conformed.zones))
     {
-        return false;
+        return null;
     }
-    if (hasSharedChild(panels.tree) || hasCycle(panels.tree))
+    if (hasSharedChild(conformed.tree) || hasCycle(conformed.tree))
     {
-        return false;
+        return null;
     }
     try
     {
-        const normalised = NormalizeLayout(ClonePlain(panels));
-        return !hasMissingContainer(normalised);
+        const normalised = NormalizeLayout(ClonePlain(conformed));
+        return hasMissingContainer(normalised)
+            ? null
+            : conformed;
     }
     catch
     {
-        return false;
+        return null;
     }
+}
+
+/** True when these panels conform to the default's shape and are safe to normalise and draw. */
+export function IsSafePanels(panels)
+{
+    return SafePanels(panels) !== null;
 }

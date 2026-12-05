@@ -26,7 +26,77 @@
       "importTooMany": "workspacePanels.library.importTooMany",
       "importLayoutTooBig": "workspacePanels.library.importLayoutTooBig"
     },
-    "unsafeKeys": ["__proto__", "constructor", "prototype"],
+    "panelsShape": {
+      "$note": "What a layout's panels must look like (panels/panelsLayoutCheck.js). Each top-level field is checked against the shape of defaultPanels; the fields the default leaves open, or holds only one example of, have their own rule in open. A rule is a kind name, or an object with one of mapOf, listOf, fields, oneOf, ref or optional. Unknown fields are dropped and missing ones take the default.",
+      "kinds": {
+        "stringList": "stringList",
+        "string": "string",
+        "number": "number",
+        "boolean": "boolean",
+        "null": "null",
+        "jsonObject": "jsonObject",
+        "mapOf": "mapOf",
+        "listOf": "listOf",
+        "fields": "fields",
+        "oneOf": "oneOf",
+        "ref": "ref",
+        "optional": "optional"
+      },
+      "definitions": {
+        "wellNode": {
+          "oneOf": [
+            {
+              "fields": {
+                "type": "string",
+                "id": "string",
+                "tabs": "stringList",
+                "active": "string"
+              }
+            },
+            {
+              "fields": {
+                "type": "string",
+                "dir": "string",
+                "children": { "listOf": { "ref": "wellNode" } },
+                "sizes": { "listOf": "number" }
+              }
+            }
+          ]
+        }
+      },
+      "open": {
+        "tree": { "mapOf": "stringList" },
+        "floats": { "mapOf": { "fields": { "x": "number", "y": "number", "w": "number", "h": "number" } } },
+        "paneHome": {
+          "mapOf": {
+            "fields": {
+              "key": "string",
+              "index": "number",
+              "partner": { "oneOf": ["string", "null"] },
+              "kind": "string",
+              "axis": { "oneOf": ["string", "null"] }
+            }
+          }
+        },
+        "splitDir": { "mapOf": "string" },
+        "dockTitles": { "mapOf": "string" },
+        "dockHome": { "mapOf": "string" },
+        "sectionPanes": {
+          "mapOf": {
+            "fields": {
+              "host": "string",
+              "name": "string",
+              "part": { "optional": "string" },
+              "view": "jsonObject"
+            }
+          }
+        },
+        "tabs": { "mapOf": "string" },
+        "flex": { "mapOf": "number" },
+        "well": { "fields": { "root": { "ref": "wellNode" } } }
+      }
+    },
+    "unsafeKeys":["__proto__", "constructor", "prototype"],
     "$note_unsafeKeys": "Keys a layout file or stored layout may not use in its tree or zones.",
     "maxImportBytes": 1048576,
     "$note_maxImportBytes": "The largest layout file an import reads, in characters.",

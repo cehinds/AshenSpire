@@ -2,7 +2,7 @@
 // page opened with ?layout=... still has them. A reload brings them back.
 import persist from '../config/panelsPersist.json' with { type: 'json' };
 import workspaceConfig from '../config/workspace.json' with { type: 'json' };
-import { IsSafePanels } from './panelsLayoutCheck.js';
+import { SafePanels } from './panelsLayoutCheck.js';
 import {
     ReadStored,
     WriteStored,
@@ -17,18 +17,17 @@ import {
 const { library } = persist;
 const STORAGE_KEY = `${workspaceConfig.storageKey}${library.storageSuffix}`;
 
-function isSavedLayout(entry)
-{
-    return typeof entry?.name === 'string'
-        && Boolean(entry.name.trim())
-        && IsSafePanels(entry.panels);
-}
-
 function keptLayout(entry)
 {
+    const hasName = typeof entry?.name === 'string' && Boolean(entry.name.trim());
+    const panels = SafePanels(entry?.panels);
+    if (!hasName || !panels)
+    {
+        return null;
+    }
     return {
         name: entry.name,
-        panels: entry.panels,
+        panels,
         folded: Array.isArray(entry.folded)
             ? entry.folded.filter((key) => typeof key === 'string')
             : [],
@@ -54,7 +53,7 @@ export function RestoreLayoutLibrary()
     }
     const stored = record[library.layoutsKey];
     const layouts = Array.isArray(stored)
-        ? stored.filter(isSavedLayout).map(keptLayout)
+        ? stored.map(keptLayout).filter(Boolean)
         : [];
     const defaultKey = record[library.defaultKey];
     SetSavedLayouts(layouts);
