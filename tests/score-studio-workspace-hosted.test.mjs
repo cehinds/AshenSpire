@@ -104,13 +104,13 @@ test('no menu row opens a git view pane other than Git itself', () =>
   assert.deepEqual(rows.filter((id) => panes.gitViewPanes.includes(id)), []);
 });
 
-test('each tool pane has a title, a Window row, its element and its start', () =>
+test('each tool pane has a title, a View row, its element and its start', () =>
 {
-  const windowRows = menuMap.menus.Window.filter((row) => row.action === 'pane').map((row) => row.arg);
+  const windowRows = menuMap.menus.View.filter((row) => row.action === 'pane').map((row) => row.arg);
   hosted.toolPanes.list.forEach((tool) =>
   {
     assert.ok(paneTitles[tool.id], `${tool.id} needs a title`);
-    assert.ok(windowRows.includes(tool.id), `${tool.id} needs a Window row`);
+    assert.ok(windowRows.includes(tool.id), `${tool.id} needs a View row`);
     assert.ok(page.includes(`id="${tool.selector.slice(1)}"`), `${tool.selector} is on the page`);
     assert.ok(tool.start === null || hosted.start[tool.start], `${tool.id} start is known`);
     if (tool.tab)
