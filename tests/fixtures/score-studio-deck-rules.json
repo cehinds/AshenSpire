@@ -1,0 +1,237 @@
+{
+  "$note": "Cases for the deck rules edit model and the Deck rules block (tests/score-studio-deck-rules*.test.mjs).",
+  "baseline": {
+    "maxCopies": 3,
+    "rarityLimits": {
+      "rare": 4
+    },
+    "minSize": 10,
+    "maxSize": 40,
+    "allowedClasses": []
+  },
+  "overrides": [
+    {
+      "name": "a number field set by the deck replaces only that field",
+      "own": {},
+      "set": [
+        "minSize",
+        2
+      ],
+      "expectedOwn": {
+        "minSize": 2
+      },
+      "expectedEffective": {
+        "maxCopies": 3,
+        "rarityLimits": {
+          "rare": 4
+        },
+        "minSize": 2,
+        "maxSize": 40,
+        "allowedClasses": []
+      }
+    },
+    {
+      "name": "a blank value puts the field back on its default",
+      "own": {
+        "minSize": 2,
+        "maxSize": 30
+      },
+      "set": [
+        "minSize",
+        null
+      ],
+      "expectedOwn": {
+        "maxSize": 30
+      },
+      "expectedEffective": {
+        "maxCopies": 3,
+        "rarityLimits": {
+          "rare": 4
+        },
+        "minSize": 10,
+        "maxSize": 30,
+        "allowedClasses": []
+      }
+    }
+  ],
+  "resets": [
+    {
+      "own": {
+        "minSize": 2,
+        "maxSize": 30
+      },
+      "field": "maxSize",
+      "expectedOwn": {
+        "minSize": 2
+      }
+    },
+    {
+      "own": {
+        "minSize": 2
+      },
+      "field": "minSize",
+      "expectedOwn": {}
+    }
+  ],
+  "rarity": [
+    {
+      "name": "a new limit for another rarity keeps the default's and adds its own",
+      "own": {},
+      "rarity": "epic",
+      "value": 1,
+      "expectedOwn": {
+        "rarityLimits": {
+          "rare": 4,
+          "epic": 1
+        }
+      }
+    },
+    {
+      "name": "putting the map back to the default's drops the override",
+      "own": {
+        "rarityLimits": {
+          "rare": 4,
+          "epic": 1
+        }
+      },
+      "rarity": "epic",
+      "value": null,
+      "expectedOwn": {}
+    },
+    {
+      "name": "a blank limit where the default has one means no limit for that rarity",
+      "own": {},
+      "rarity": "rare",
+      "value": null,
+      "expectedOwn": {
+        "rarityLimits": {}
+      }
+    }
+  ],
+  "classes": [
+    {
+      "own": {},
+      "ids": [
+        "reaver"
+      ],
+      "expectedOwn": {
+        "allowedClasses": [
+          "reaver"
+        ]
+      }
+    },
+    {
+      "own": {
+        "allowedClasses": [
+          "reaver"
+        ]
+      },
+      "ids": [],
+      "expectedOwn": {}
+    }
+  ],
+  "problems": [
+    {
+      "name": "valid rules have none",
+      "rules": {
+        "maxCopies": 3,
+        "rarityLimits": {},
+        "minSize": 10,
+        "maxSize": 40,
+        "allowedClasses": []
+      },
+      "expected": []
+    },
+    {
+      "name": "the smallest deck may equal the largest",
+      "rules": {
+        "maxCopies": 3,
+        "rarityLimits": {},
+        "minSize": 12,
+        "maxSize": 12,
+        "allowedClasses": []
+      },
+      "expected": []
+    },
+    {
+      "name": "the smallest deck may not pass the largest",
+      "rules": {
+        "maxCopies": 3,
+        "rarityLimits": {},
+        "minSize": 12,
+        "maxSize": 8,
+        "allowedClasses": []
+      },
+      "expected": [
+        {
+          "field": "minSize",
+          "code": "minOverMax",
+          "limit": 8
+        }
+      ]
+    },
+    {
+      "name": "a size below the least, and a part of a card, are refused",
+      "rules": {
+        "maxCopies": 2.5,
+        "rarityLimits": {
+          "rare": -1
+        },
+        "minSize": -2,
+        "maxSize": 40,
+        "allowedClasses": []
+      },
+      "expected": [
+        {
+          "field": "maxCopies",
+          "code": "notWhole"
+        },
+        {
+          "field": "minSize",
+          "code": "belowLimit",
+          "limit": 0
+        },
+        {
+          "field": "rarityLimits",
+          "code": "belowLimit",
+          "limit": 0,
+          "rarity": "rare"
+        }
+      ]
+    }
+  ],
+  "focus": [
+    {
+      "break": {
+        "code": "tooSmall"
+      },
+      "id": "deck-rule-min-size"
+    },
+    {
+      "break": {
+        "code": "tooBig"
+      },
+      "id": "deck-rule-max-size"
+    },
+    {
+      "break": {
+        "code": "copies"
+      },
+      "id": "deck-rule-max-copies"
+    },
+    {
+      "break": {
+        "code": "rarity",
+        "rarity": "rare"
+      },
+      "id": "deck-rule-rarity-rare"
+    },
+    {
+      "break": {
+        "code": "class",
+        "classId": "reaver"
+      },
+      "id": "deck-rule-class-reaver"
+    }
+  ]
+}

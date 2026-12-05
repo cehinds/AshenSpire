@@ -1,21 +1,14 @@
 // Deck rules: the effective rules of a deck and the rule breaks it has. Pure; warnings only.
 import rulesTable from './deckRules.json' with { type: 'json' };
 import { CopiesOf, DeckSize } from './deckCopies.js';
+import { RulesOver } from './deckRulesModel.js';
 
 const { codes } = rulesTable;
 
 /** The deck's rules: its own fields over the defaults. */
 export function EffectiveRules(deck)
 {
-    const own = deck?.rules || {};
-    const defaults = rulesTable.defaults;
-    return {
-        maxCopies: own.maxCopies ?? defaults.maxCopies,
-        rarityLimits: own.rarityLimits ?? defaults.rarityLimits,
-        minSize: own.minSize ?? defaults.minSize,
-        maxSize: own.maxSize ?? defaults.maxSize,
-        allowedClasses: own.allowedClasses ?? defaults.allowedClasses,
-    };
+    return RulesOver(rulesTable.defaults, deck?.rules);
 }
 
 function cardBreaks(deck, card, rules, rarityTotals)
