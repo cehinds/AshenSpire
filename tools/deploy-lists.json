@@ -115,9 +115,14 @@
       "test",
       "release"
     ],
+    "allowedPrefixes": [
+      "feature/"
+    ],
+    "$noteAllowedPrefixes": "Only a branch starting with one of these may be deployed; the protected list is checked too.",
     "commitMessage": "Studio: save content from Score Studio",
     "messages": {
       "protectedBranch": "{branch} is a protected branch. Make a feature branch first.",
+      "branchNotAllowed": "{branch} is not a feature branch. Deploy only pushes {prefixes} branches.",
       "noBranch": "No branch is checked out. Switch to a feature branch first."
     }
   },

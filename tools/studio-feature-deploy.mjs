@@ -9,6 +9,7 @@ import {
 import { ClassifyPublishFiles } from './studio-publish.mjs';
 
 const NUL = '\0';
+const PREFIX_JOIN = ', ';
 const TOKEN_PATTERN = /\{(\w+)\}/g;
 const CHANGED_FILES_ARGS = [
     'diff',
@@ -96,6 +97,17 @@ async function checkedOutBranch(root, settings)
     if (settings.protectedBranches.includes(current.output))
     {
         return failure(fill(settings.messages.protectedBranch, { branch: current.output }));
+    }
+    const allowed = settings.allowedPrefixes.some((prefix) => current.output.startsWith(prefix));
+    if (!allowed)
+    {
+        return failure(fill(
+            settings.messages.branchNotAllowed,
+            {
+                branch: current.output,
+                prefixes: settings.allowedPrefixes.join(PREFIX_JOIN),
+            },
+        ));
     }
     return current;
 }

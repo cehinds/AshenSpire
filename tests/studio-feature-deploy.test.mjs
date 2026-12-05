@@ -136,6 +136,20 @@ test('each protected branch is refused before anything is committed or pushed',
         }
     }));
 
+test('a branch outside the allowed prefixes is refused and nothing is committed',
+    withRepository(async ({ remote, work }) =>
+    {
+        git(work, 'switch', '-c', 'chore/Other');
+        dirtyTheTree(work);
+        const before = git(work, 'rev-parse', 'HEAD');
+        const result = await DeployToFeatureBranch(work, config);
+        assert.equal(result.ok, false);
+        assert.match(result.error, /chore\/Other/);
+        assert.equal(git(work, 'rev-parse', 'HEAD'), before);
+        assert.equal(git(work, 'diff', '--cached', '--name-only'), '');
+        assert.equal(git(remote, 'branch', '--list', 'chore/Other'), '');
+    }));
+
 function postRequest(path, body)
 {
     const request = Readable.from([Buffer.from(JSON.stringify(body))]);
