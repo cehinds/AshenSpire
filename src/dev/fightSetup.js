@@ -10,6 +10,8 @@ const FIRST_LINE = 1;
 const MIN_COUNT = 1;
 const NO_LINES = [];
 const NOT_PRESENT = undefined;
+const NOT_FOUND = -1;
+const PROBLEM_JOIN = ' ';
 
 function fill(template, values)
 {
@@ -401,4 +403,49 @@ export function ApplyEnemyHp(enemies, enemyHp)
             enemy.maxHp = hp;
         }
     });
+}
+
+/** The setups a parsed file holds: a document with a list under `listKey`, a list, or one setup. */
+export function SetupsInFile(parsed, listKey)
+{
+    if (Array.isArray(parsed))
+    {
+        return parsed;
+    }
+    if (Array.isArray(parsed?.[listKey]))
+    {
+        return parsed[listKey];
+    }
+    return parsed?.id
+        ? [parsed]
+        : null;
+}
+
+/** Adds or replaces setups by id in `existing`: { added, replaced, problems }. */
+export function MergeSetups(existing, incoming)
+{
+    const result = {
+        added: 0,
+        replaced: 0,
+        problems: [],
+    };
+    for (const setup of incoming)
+    {
+        const problems = ValidateStoredSetup(setup);
+        if (problems.length)
+        {
+            result.problems.push(`${setup?.id ?? setupConfig.unknownId}: ${problems.join(PROBLEM_JOIN)}`);
+            continue;
+        }
+        const at = existing.findIndex((candidate) => candidate.id === setup.id);
+        if (at === NOT_FOUND)
+        {
+            existing.push(setup);
+            result.added += 1;
+            continue;
+        }
+        existing[at] = setup;
+        result.replaced += 1;
+    }
+    return result;
 }

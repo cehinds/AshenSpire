@@ -2,6 +2,7 @@
 // real game encounter. Registered once with the Game rules editor's section actions.
 import hosted from './workspace/config/hosted.json' with { type: 'json' };
 import setupConfig from './playSetup.json' with { type: 'json' };
+import studioConfig from './fightSetupStudio.json' with { type: 'json' };
 import { EncounterOfSetup } from '../../../src/dev/fightSetup.js';
 import { RegisterSectionAction } from '../contentEditor/sectionActions.js';
 import { StudioText } from '../studioText.js';
@@ -17,13 +18,18 @@ import { state } from './studioState.js';
 import { RevealPane } from './workspace/hosted/revealPane.js';
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 
-const PROBLEM_JOIN = ' ';
-const TEXT_ROOT = 'fightSetups';
+const { words: wordKeys, handlers, problemJoin, textRoot } = studioConfig;
 const NO_ENTRIES = [];
+const NOT_FOUND = -1;
 
 function words(key, tokens)
 {
-    return StudioText(`${TEXT_ROOT}.${key}`, tokens);
+    return StudioText(`${textRoot}.${key}`, tokens);
+}
+
+function problemWords(key, problems)
+{
+    return words(key, { problems: problems.join(problemJoin) });
 }
 
 function setupOf(context)
@@ -46,60 +52,66 @@ function playFightSetup(context)
 {
     const setup = setupOf(context);
     const problems = SetupProblems(setup);
-    if (problems.length > 0)
+    if (problems.length)
     {
-        const text = words('play.refused', { problems: problems.join(PROBLEM_JOIN) });
-        context.setStatus(text, true);
+        context.setStatus(problemWords(wordKeys.playRefused, problems), true);
         return;
     }
     PlayFightSetup(setup);
-    context.setStatus(words('play.playing', { name: setup[setupConfig.nameKey] }));
+    context.setStatus(words(wordKeys.playing, { name: setup[setupConfig.nameKey] }));
+}
+
+function problemOf(setup, file)
+{
+    const problems = SetupProblems(setup);
+    if (problems.length)
+    {
+        return problemWords(wordKeys.encounterRefused, problems);
+    }
+    return file
+        ? null
+        : words(wordKeys.noFile);
+}
+
+function putEncounter(encounters, encounter)
+{
+    const at = encounters.findIndex((candidate) => candidate.id === encounter.id);
+    if (at === NOT_FOUND)
+    {
+        encounters.push(encounter);
+        return wordKeys.added;
+    }
+    encounters[at] = encounter;
+    return wordKeys.replaced;
 }
 
 async function saveAsEncounter(context)
 {
     const setup = setupOf(context);
     const file = setup[setupConfig.encounterSection]?.file;
-    const problems = SetupProblems(setup);
-    if (problems.length > 0)
+    const problem = problemOf(setup, file);
+    if (problem)
     {
-        const text = words('encounter.refused', { problems: problems.join(PROBLEM_JOIN) });
-        context.setStatus(text, true);
-        return;
-    }
-    if (!file)
-    {
-        context.setStatus(words('encounter.noFile'), true);
+        context.setStatus(problem, true);
         return;
     }
     await context.store.Load(file);
     const encounters = context.store.Root(file);
     if (!Array.isArray(encounters))
     {
-        context.setStatus(words('encounter.notList', { file }), true);
+        context.setStatus(words(wordKeys.notList, { file }), true);
         return;
     }
     const id = setup[setupConfig.idKey];
-    const encounter = EncounterOfSetup(setup, id);
-    const at = encounters.findIndex((candidate) => candidate.id === id);
-    if (at >= 0)
-    {
-        encounters[at] = encounter;
-    }
-    else
-    {
-        encounters.push(encounter);
-    }
+    const wordKey = putEncounter(encounters, EncounterOfSetup(setup, id));
     context.store.MarkChanged(file);
-    context.setStatus(words(at >= 0
-        ? 'encounter.replaced'
-        : 'encounter.added', { id, file }));
+    context.setStatus(words(wordKey, { id, file }));
 }
 
 /** Registers the section buttons' handlers. */
 export function RegisterFightSetupActions()
 {
-    RegisterSectionAction('playFightSetup', playFightSetup);
-    RegisterSectionAction('saveFightSetupAsEncounter', saveAsEncounter);
-    RegisterSectionAction('openFightSetupInCode', (context) => OpenFightSetupInCode(context));
+    RegisterSectionAction(handlers.play, playFightSetup);
+    RegisterSectionAction(handlers.encounter, saveAsEncounter);
+    RegisterSectionAction(handlers.code, (context) => OpenFightSetupInCode(context));
 }

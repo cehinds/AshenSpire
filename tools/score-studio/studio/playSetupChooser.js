@@ -1,5 +1,6 @@
 // The Playtest toolbar's fight chooser: the default fight, or one of the saved Fight setups.
 import setupConfig from './playSetup.json' with { type: 'json' };
+import studioConfig from './fightSetupStudio.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
 import { RefreshKnownSetups } from './fightSetupStore.js';
@@ -11,12 +12,12 @@ import {
     KnownSetups,
 } from './playSetup.js';
 
-const CHOOSER_TEXT = 'fightSetups.chooser';
+const { words: wordKeys, tags, textRoot } = studioConfig;
 const NO_SETUPS = [];
 
 function option(value, label)
 {
-    const element = document.createElement('option');
+    const element = document.createElement(tags.option);
     element.value = value;
     element.textContent = label;
     return element;
@@ -27,7 +28,7 @@ function drawOptions(select)
     const chosen = ChosenSetupId();
     const setups = KnownSetups() || NO_SETUPS;
     const rows = [
-        option(setupConfig.defaultValue, StudioText(`${CHOOSER_TEXT}.default`)),
+        option(setupConfig.defaultValue, StudioText(`${textRoot}.${wordKeys.chooserDefault}`)),
         ...setups.map((setup) => option(
             setup[setupConfig.idKey],
             setup[setupConfig.nameKey] || setup[setupConfig.idKey],

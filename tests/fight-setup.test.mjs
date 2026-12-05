@@ -2,8 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { bandsFight } from './helpers/bands-fight.mjs';
+import { ApplyFightSetupEntry } from '../src/dev/fightSetupEntry.js';
 import {
+    ApplyEnemyHp,
     ApplyPlanToParams,
+    FightSetupParamName,
     EncounterOfSetup,
     FightSetupPlan,
     ParseFightSetupParam,
@@ -101,4 +105,59 @@ test('a setup saved as an encounter keeps its enemies, rows and own encounter bl
         pool: 'normal',
         weight: 20,
     });
+});
+
+test('an address with no fightSetup is left exactly as it is, so old shot params work', () =>
+{
+    const address = 'shot=combat&shotEnemies=wanderingSoldier,graveWisp&shotSeed=OLD';
+    const params = new URLSearchParams(address);
+    assert.equal(ApplyFightSetupEntry(params, () => 'unused'), null);
+    assert.equal(params.toString(), new URLSearchParams(address).toString());
+});
+
+test('the fightSetup parameter finds a saved setup by id and refuses an unknown one', () =>
+{
+    const params = new URLSearchParams(`${FightSetupParamName()}=${fixture.savedId}`);
+    const plan = ApplyFightSetupEntry(params, () => 'unused');
+    assert.equal(params.get('shot'), 'combat');
+    assert.ok(params.get('shotEnemies'));
+    assert.deepEqual(plan.playerStatuses, []);
+    assert.throws(
+        () => ApplyFightSetupEntry(
+            new URLSearchParams(`${FightSetupParamName()}=no_such_setup`),
+            () => 'unused',
+        ),
+        /not a saved fight setup/,
+    );
+});
+
+test('the same seeded fight comes from a setup and from hand-written shot values', () =>
+{
+    const setup = fixture.equivalence.setup;
+    const plan = FightSetupPlan(setup);
+    const params = ApplyPlanToParams(new URLSearchParams(), plan);
+    const shotEnemyIds = params.get('shotEnemies').split(',');
+    const fromSetup = bandsFight({
+        enemyIds: shotEnemyIds,
+        encounter: { rows: plan.rows },
+        seed: fixture.equivalence.seed,
+        classId: params.get('shotClass'),
+    });
+    ApplyEnemyHp(fromSetup.enemies, plan.enemyHp);
+    const handWritten = bandsFight({
+        enemyIds: fixture.equivalence.shotEnemies,
+        encounter: { rows: fixture.equivalence.rows },
+        seed: fixture.equivalence.seed,
+        classId: fixture.equivalence.classId,
+    });
+    ApplyEnemyHp(handWritten.enemies, fixture.equivalence.enemyHp);
+    const shape = (combat) => combat.enemies.map((enemy) => (
+        { id: enemy.enemyId, hp: enemy.hp, maxHp: enemy.maxHp, row: enemy.row }
+    ));
+    assert.deepEqual(shape(fromSetup), shape(handWritten));
+    assert.deepEqual(
+        fromSetup.piles.draw.map((card) => card.cardId),
+        handWritten.piles.draw.map((card) => card.cardId),
+    );
+    assert.equal(shape(fromSetup)[0].hp, fixture.equivalence.enemyHp[0]);
 });

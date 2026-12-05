@@ -1,0 +1,38 @@
+{
+  "$note": "Fight setups in Studio: the deck a Play resolves, the address it makes, a file import and the section's wiring.",
+  "baseUrl": "index.html?studioReload=1",
+  "decks": [
+    { "id": "deck_a", "name": "Deck A", "cardIds": ["strike", "defend"] }
+  ],
+  "setup": {
+    "id": "one",
+    "name": "One",
+    "player": { "class": "reaver", "deckId": "deck_a" },
+    "enemies": [{ "enemy": "stitchedHound", "count": 2 }],
+    "seed": { "mode": "fixed", "value": "ABC" },
+    "encounter": { "file": "content/source/marchesEncounters.json", "pool": "normal" }
+  },
+  "ownDeckSetup": {
+    "id": "two",
+    "name": "Two",
+    "player": { "deckId": "deck_a", "deck": [{ "card": "smash", "count": 3 }] },
+    "enemies": [{ "enemy": "stitchedHound" }]
+  },
+  "existing": [
+    { "id": "keep", "name": "Keep", "enemies": [{ "enemy": "stitchedHound" }] },
+    { "id": "swap", "name": "Old", "enemies": [{ "enemy": "stitchedHound" }] }
+  ],
+  "incoming": [
+    { "id": "swap", "name": "New", "enemies": [{ "enemy": "gildedKnight" }] },
+    { "id": "fresh", "name": "Fresh", "enemies": [{ "enemy": "gildedKnight" }] },
+    { "id": "broken", "name": "Broken", "enemies": [] }
+  ],
+  "templateKind": {
+    "keyField": "id",
+    "copyOnCreate": true,
+    "templates": {
+      "base": { "$note": "x", "name": "N", "enemies": [{ "enemy": "e" }] }
+    }
+  },
+  "records": [{ "id": "deck_a" }, { "id": "deck_b" }]
+}

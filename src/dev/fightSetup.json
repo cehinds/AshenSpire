@@ -73,5 +73,6 @@
     "unknownSetup": "{id} is not a saved fight setup.",
     "noId": "A saved setup needs an id.",
     "noName": "A saved setup needs a name."
-  }
+  },
+  "unknownId": "?"
 }

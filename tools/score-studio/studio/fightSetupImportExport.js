@@ -2,7 +2,11 @@
 // write them into the game. Hidden controls carry each action, as the dialog's rows expect.
 import setupConfig from './playSetup.json' with { type: 'json' };
 import transferConfig from './fightSetupImportExport.json' with { type: 'json' };
-import { ValidateStoredSetup } from '../../../src/dev/fightSetup.js';
+import studioConfig from './fightSetupStudio.json' with { type: 'json' };
+import {
+    MergeSetups,
+    SetupsInFile,
+} from '../../../src/dev/fightSetup.js';
 import { ContentEditorStore } from '../contentEditor/contentEditor.js';
 import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
@@ -10,34 +14,17 @@ import { RefreshKnownSetups } from './fightSetupStore.js';
 import { OpenGameRules } from './gameRulesHost.js';
 import { WorkspaceToast } from './workspace/kit/toast.js';
 
-const TEXT_ROOT = 'fightSetups.transfer';
+const { words: wordKeys, problemJoin, textRoot, tags } = studioConfig;
 const NO_ACTION = null;
-const PROBLEM_JOIN = ' ';
 
 function words(key, tokens)
 {
-    return StudioText(`${TEXT_ROOT}.${key}`, tokens);
+    return StudioText(`${textRoot}.${key}`, tokens);
 }
 
 function toast(key, tokens)
 {
     WorkspaceToast(words(key, tokens), NO_ACTION);
-}
-
-// The setups a file holds: this export's document, the game's file, a list, or one setup.
-function setupsIn(parsed)
-{
-    if (Array.isArray(parsed))
-    {
-        return parsed;
-    }
-    if (Array.isArray(parsed?.[setupConfig.setupsPath]))
-    {
-        return parsed[setupConfig.setupsPath];
-    }
-    return parsed?.[setupConfig.idKey]
-        ? [parsed]
-        : null;
 }
 
 /** The export document for `setups`. */
@@ -48,36 +35,6 @@ export function FightSetupsDocument(setups)
         name: transferConfig.documentName,
         [setupConfig.setupsPath]: setups,
     };
-}
-
-/** Adds or replaces the setups in the open file; { added, replaced, problems }. */
-export function MergeSetups(existing, incoming)
-{
-    const result = {
-        added: 0,
-        replaced: 0,
-        problems: [],
-    };
-    for (const setup of incoming)
-    {
-        const problems = ValidateStoredSetup(setup);
-        if (problems.length > 0)
-        {
-            const label = setup?.[setupConfig.idKey] ?? transferConfig.unknownId;
-            result.problems.push(`${label}: ${problems.join(PROBLEM_JOIN)}`);
-            continue;
-        }
-        const at = existing.findIndex((candidate) => candidate.id === setup.id);
-        if (at >= 0)
-        {
-            existing[at] = setup;
-            result.replaced += 1;
-            continue;
-        }
-        existing.push(setup);
-        result.added += 1;
-    }
-    return result;
 }
 
 async function openSetups()
@@ -95,27 +52,27 @@ async function importFile(file)
     }
     catch (error)
     {
-        toast('badJson', { error: error.message });
+        toast(wordKeys.badJson, { error: error.message });
         return;
     }
-    const incoming = setupsIn(parsed);
+    const incoming = SetupsInFile(parsed, setupConfig.setupsPath);
     if (!incoming)
     {
-        toast('notSetups');
+        toast(wordKeys.notSetups);
         return;
     }
     const existing = await openSetups();
     const result = MergeSetups(existing, incoming);
     const store = await ContentEditorStore();
     store?.MarkChanged(setupConfig.setupsFile);
-    toast('imported', {
+    toast(wordKeys.imported, {
         added: result.added,
         replaced: result.replaced,
         skipped: result.problems.length,
     });
-    if (result.problems.length > 0)
+    if (result.problems.length)
     {
-        toast('skipped', { problems: result.problems.join(PROBLEM_JOIN) });
+        toast(wordKeys.skipped, { problems: result.problems.join(problemJoin) });
     }
 }
 
@@ -123,7 +80,7 @@ async function downloadSetups()
 {
     const setups = await openSetups();
     const text = JSON.stringify(FightSetupsDocument(setups), null, transferConfig.indent);
-    const link = document.createElement('a');
+    const link = document.createElement(tags.link);
     link.href = URL.createObjectURL(new Blob([text], { type: transferConfig.mime }));
     link.download = transferConfig.fileName;
     link.click();
@@ -135,9 +92,10 @@ async function saveToGame()
     await openSetups();
     const store = await ContentEditorStore();
     const result = await store?.File(setupConfig.setupsFile).Save();
-    toast(result?.saved
-        ? 'saved'
-        : 'saveFailed', { reason: result?.refused ?? '' });
+    const wordKey = result?.saved
+        ? wordKeys.saved
+        : wordKeys.saveFailed;
+    toast(wordKey, { reason: result?.refused ?? studioConfig.empty });
 }
 
 /** Wires the hidden controls the Import / export dialog's Fight setups row clicks. */
@@ -147,7 +105,7 @@ export function WireFightSetupImportExport()
     input?.addEventListener(DomEvent.Change, async () =>
     {
         const file = input.files?.[0];
-        input.value = '';
+        input.value = studioConfig.empty;
         if (file)
         {
             await importFile(file);

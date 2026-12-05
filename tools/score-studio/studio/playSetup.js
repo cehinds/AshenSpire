@@ -2,6 +2,7 @@
 // chooser lists and the one it has chosen. Game-agnostic: the record's own parts stay opaque here.
 import setupConfig from './playSetup.json' with { type: 'json' };
 import fightConfig from './playFight.json' with { type: 'json' };
+import studioConfig from './fightSetupStudio.json' with { type: 'json' };
 import {
     FightSetupParamName,
     ValidateFightSetup,
@@ -49,7 +50,7 @@ export function SetupForGame(setup, decks)
 export function SetupAddress(baseUrl, setup, decks)
 {
     const params = { [FightSetupParamName()]: JSON.stringify(SetupForGame(setup, decks)) };
-    return FightUrl(baseUrl, '', {
+    return FightUrl(baseUrl, studioConfig.empty, {
         ...fightConfig,
         params,
     });
@@ -115,5 +116,5 @@ export function LoadPlayFrame(address)
 export function PlayFrameBase()
 {
     const frame = document.getElementById(setupConfig.frameId);
-    return frame?.dataset[setupConfig.frameSrcField] || frame?.getAttribute('src') || '';
+    return frame?.dataset[setupConfig.frameSrcField] || frame?.getAttribute(studioConfig.srcAttribute) || '';
 }

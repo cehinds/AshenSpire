@@ -2,6 +2,7 @@
 // Its edits apply back to the form.
 import explorer from './workspace/config/explorer.json' with { type: 'json' };
 import setupConfig from './playSetup.json' with { type: 'json' };
+import studioConfig from './fightSetupStudio.json' with { type: 'json' };
 import { ValidateStoredSetup } from '../../../src/dev/fightSetup.js';
 import { StudioText } from '../studioText.js';
 import { OpenTab } from './workspace/code/codeState.js';
@@ -14,13 +15,12 @@ import {
 } from './fightSetupStore.js';
 
 const { kinds, paths, panes } = explorer;
-const TEXT_ROOT = 'fightSetups.code';
+const { words: wordKeys, problemJoin, textRoot } = studioConfig;
 const NO_TOAST_ACTION = null;
-const PROBLEM_JOIN = ' ';
 
 function words(key, tokens)
 {
-    return StudioText(`${TEXT_ROOT}.${key}`, tokens);
+    return StudioText(`${textRoot}.${key}`, tokens);
 }
 
 function codeFile(setup)
@@ -50,16 +50,16 @@ export function ApplyFightSetupJsonText(id, text)
     const next = JSON.parse(text);
     if (next?.[setupConfig.idKey] !== id)
     {
-        return { problem: words('idChanged', { id }) };
+        return { problem: words(wordKeys.idChanged, { id }) };
     }
     const problems = ValidateStoredSetup(next);
-    if (problems.length > 0)
+    if (problems.length)
     {
-        return { problem: problems.join(PROBLEM_JOIN) };
+        return { problem: problems.join(problemJoin) };
     }
     ReplaceSetup(id, next);
     return {
-        problem: '',
+        problem: studioConfig.empty,
         name: next[setupConfig.nameKey],
     };
 }
@@ -72,6 +72,6 @@ export async function OpenFightSetupInCode(context)
     OpenTab(codeFile(setup));
     RevealPane(panes.code);
     const name = setup[setupConfig.nameKey];
-    WorkspaceToast(words('opened', { name }), NO_TOAST_ACTION);
-    context.setStatus(words('opened', { name }));
+    WorkspaceToast(words(wordKeys.opened, { name }), NO_TOAST_ACTION);
+    context.setStatus(words(wordKeys.opened, { name }));
 }
