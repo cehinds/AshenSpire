@@ -89,6 +89,7 @@ export const StudioSaveFiles = Object.freeze({
             'decks',
             'classes',
         ]),
+        optionalDataKeys: Object.freeze(['classes']),
         stampsSavedAt: true,
     }),
     // The applied weights' changes against the game's, with the Weights tab's own categories,

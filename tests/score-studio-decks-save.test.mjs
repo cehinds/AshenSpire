@@ -87,6 +87,18 @@ test('decks save: the custom classes ride in decks.json and read back', () =>
   });
 });
 
+test('decks save: a file sent as JSON without classes is accepted', () =>
+{
+  withTempRepo((root) =>
+  {
+    const { revision } = ReadStudioSave(root);
+    const body = JSON.parse(JSON.stringify(decksBody(revision, fixture.decks)));
+    assert.equal('classes' in body.files[decksName], false);
+    SaveStudioSave(root, body, clock);
+    assert.deepEqual(StudioSaveData(decksName, ReadStudioSave(root).files[decksName]).decks, fixture.decks);
+  });
+});
+
 test('decks save: a file with no classes holds no classes key', () =>
 {
   withTempRepo((root) =>
