@@ -1,8 +1,24 @@
 {
   "id": "fightSetups",
-  "kind": "fightSetups",
   "label": "Fight setups",
   "templates": "fightSetups",
+  "actions": [
+    {
+      "handler": "playFightSetup",
+      "label": "Play this fight",
+      "title": "Opens this fight in the Playtest pane."
+    },
+    {
+      "handler": "saveFightSetupAsEncounter",
+      "label": "Save as encounter",
+      "title": "Adds this fight to the encounter file named below, as a real game encounter."
+    },
+    {
+      "handler": "openFightSetupInCode",
+      "label": "</>",
+      "title": "Opens this setup as JSON in the Code view."
+    }
+  ],
   "file": "games/ashenspire/studio/fightSetups.json",
   "entries": [
     {

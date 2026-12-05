@@ -1,0 +1,22 @@
+{
+  "$note": "The Playtest toolbar's fight chooser and the Play this fight button: which setup the frame opens.",
+  "storageName": "ashenspire:scoreStudioPlaySetup:v1",
+  "$note_storageName": "Where this browser remembers the chosen fight setup.",
+  "selectId": "sel-play-setup",
+  "defaultValue": "",
+  "$note_defaultValue": "The chooser value for the default fight: the deployed deck against the reference encounter.",
+  "setupsFile": "games/ashenspire/studio/fightSetups.json",
+  "setupsPath": "setups",
+  "idKey": "id",
+  "nameKey": "name",
+  "deckKey": "deckId",
+  "deckLinesKey": "deck",
+  "deckCardsKey": "cardIds",
+  "deckSection": "player",
+  "encounterSection": "encounter",
+  "frameId": "play-game-frame",
+  "frameSrcField": "src",
+  "reloadParam": "studioReload",
+  "ampersand": "&",
+  "queryJoin": "?"
+}

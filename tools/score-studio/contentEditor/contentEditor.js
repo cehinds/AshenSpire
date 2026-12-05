@@ -556,6 +556,19 @@ export async function ShowContentSection(panel, sectionId)
     return true;
 }
 
+/** Redraws the shown section from its files, as after an edit made outside its form. */
+export function ReloadShownSection()
+{
+    return openEditor?.current?.Open();
+}
+
+/** The open editor's file store once the editor has opened, or null before. */
+export async function ContentEditorStore()
+{
+    await openingEditor;
+    return openEditor?.store ?? null;
+}
+
 /** Saves the Game rules editor when its panel is showing; false leaves the key to the caller. */
 export function SaveShownContentEditor(panel)
 {

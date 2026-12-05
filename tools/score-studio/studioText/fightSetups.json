@@ -1,0 +1,27 @@
+{
+  "$note": "Words of the Fight setups: the Playtest chooser and the actions on a setup's form.",
+  "chooser": {
+    "$note": "The Playtest toolbar's fight chooser.",
+    "tip": "Which fight Start in a fight opens.",
+    "default": "Deployed deck vs reference fight"
+  },
+  "play": {
+    "$note": "Play this fight.",
+    "playing": "Playing {name} in the Playtest pane.",
+    "refused": "This fight cannot run yet: {problems}"
+  },
+  "encounter": {
+    "$note": "Save as encounter.",
+    "noFile": "Pick the encounter file to save into first.",
+    "notList": "{file} is not a list of encounters.",
+    "added": "Added the encounter {id} to {file}. Save writes it.",
+    "replaced": "Updated the encounter {id} in {file}. Save writes it.",
+    "refused": "This fight cannot be saved as an encounter yet: {problems}"
+  },
+  "code": {
+    "$note": "Open in Code.",
+    "opened": "Opened {name} in the Code view.",
+    "unavailable": "The Code view is not available here.",
+    "idChanged": "The id stays {id}. Change the name instead, or add a new setup."
+  }
+}
