@@ -4,7 +4,6 @@
 {
     --tb-gap: 6px;
     --tb-pad: 8px 10px;
-    --tb-pin-reserve: 40px;
     --tb-search-w: 240px;
     --tb-search-w-side: 150px;
     --tb-grip-w: 8px;
@@ -49,26 +48,19 @@
 .tb-tray-row[hidden],
 .tb-bar[hidden] { display: none; }
 
-/* The top tray is Row B's own #toolbar: a column of rows, the pin at its far right. */
+/* The top tray is Row B's own #toolbar: the rows stack in one column, the pin sits at its right. */
 #toolbar.tb-tray
 {
-    position: relative;
-    flex-direction: column;
-    align-items: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: var(--tb-gap);
+    row-gap: var(--tb-gap);
     padding: var(--tb-pad);
 }
 
-#toolbar.tb-tray > .tb-tray-row:first-child { padding-right: var(--tb-pin-reserve); }
-
-#toolbar.tb-tray > #tb-pin
-{
-    position: absolute;
-    top: 8px;
-    right: 10px;
-    height: var(--control-h);
-    display: flex;
-    align-items: center;
-}
+#toolbar.tb-tray > .tb-tray-row { grid-column: 1; }
+#toolbar.tb-tray > #tb-pin { grid-column: 2; grid-row: 1; }
 
 .tb-edge-bottom
 {
