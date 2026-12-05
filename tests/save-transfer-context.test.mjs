@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { gameDigest } from '../engine/kernel/gameConfig.js';
 import { productionBundle } from './helpers/production-bundle.mjs';
-import { ReactionCarrierProfile } from './helpers/reaction-carriers.mjs';
+import { REACTION_CARRIER_IDS, ReactionCarrierProfile } from './helpers/reaction-carriers.mjs';
 
 const moduleIds = [
   'src/content/index.js', 'src/model/registries.js', 'src/model/gameProfile.js',
@@ -21,7 +21,7 @@ const openingKey = 'gameConfig.prologue.scenes.warmth.text';
 const legacyKey = 'gameConfig.balance.xp.kill.normal';
 const LENT_STRIKE_ID = 'core.strike';
 const LENT_STRIKE_PREFIX = 'lentStrike';
-const LENT_REACTION_ID = 'core.defend';
+const [LENT_REACTION_ID] = REACTION_CARRIER_IDS;
 const LENT_REACTION_PREFIX = 'lentReaction';
 const backupKey = 'sote_transfer_backup_v1';
 const plain = value => JSON.parse(JSON.stringify(value));
