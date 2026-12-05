@@ -607,6 +607,75 @@ test('dragging a dock edge snaps its size, and dragging it small auto-hides the 
     });
 });
 
+const CANCEL_EVENTS = [
+    ['pointercancel', {}],
+    ['keydown', { key: 'Escape' }],
+];
+
+function dragThenCancel(dom, handle, type, extra)
+{
+    handle.dispatchEvent(pointerEvent(dom, 'pointerdown', { clientX: 760 }));
+    dom.document.dispatchEvent(pointerEvent(dom, 'pointermove', { clientX: 700 }));
+    dom.document.dispatchEvent(pointerEvent(dom, type, extra));
+    dom.document.dispatchEvent(pointerEvent(dom, 'pointerup', {}));
+}
+
+test('a cancelled dock drag redraws the saved panels and commits nothing', () =>
+{
+    CANCEL_EVENTS.forEach(([type, extra]) =>
+    {
+        withKitDom((dom) =>
+        {
+            store.ResetPanelsStore();
+            const remove = InstallSplitters();
+            const body = drawnElement(dom, 'body');
+            body.id = 'body';
+            body.box = { left: 0, top: 40, width: 1200, height: 700 };
+            dom.document.body.append(body);
+            const zone = drawnElement(dom, 'zone');
+            RunPanelsHook(PanelsHooks.zoneDrawn, zone, 'right');
+            const handle = zone.children[0];
+            const redraws = [];
+            const stop = store.Subscribe((topic) => redraws.push(topic));
+            const before = JSON.stringify(store.GetPanels());
+            dragThenCancel(dom, handle, type, extra);
+            assert.equal(JSON.stringify(store.GetPanels()), before, type);
+            assert.equal(redraws.length, 1, type);
+            assert.equal(handle.classList.contains('dragging'), false, type);
+            stop();
+            remove();
+        });
+    });
+});
+
+test('a cancelled stack splitter drag redraws and commits nothing', () =>
+{
+    withKitDom((dom) =>
+    {
+        store.ResetPanelsStore();
+        const remove = InstallSplitters();
+        const zone = drawnElement(dom, 'zone');
+        const first = drawnElement(dom, 'node', 'P');
+        const second = drawnElement(dom, 'node', 'M');
+        first.box = { left: 0, top: 0, width: 400, height: 300 };
+        second.box = { left: 0, top: 300, width: 400, height: 300 };
+        zone.append(first, second);
+        RunPanelsHook(PanelsHooks.zoneDrawn, zone, 'right');
+        const handle = zone.children[1];
+        linkSiblings(first, handle, second);
+        const redraws = [];
+        const stop = store.Subscribe((topic) => redraws.push(topic));
+        handle.dispatchEvent(pointerEvent(dom, 'pointerdown', { clientY: 300 }));
+        dom.document.dispatchEvent(pointerEvent(dom, 'pointermove', { clientY: 150 }));
+        dom.document.dispatchEvent(pointerEvent(dom, 'pointercancel', {}));
+        dom.document.dispatchEvent(pointerEvent(dom, 'pointerup', {}));
+        assert.equal(store.GetPanels().flex.P, undefined);
+        assert.equal(redraws.length, 1);
+        stop();
+        remove();
+    });
+});
+
 test('a split well gets a splitter between its groups that stores their shares', () =>
 {
     withKitDom((dom) =>

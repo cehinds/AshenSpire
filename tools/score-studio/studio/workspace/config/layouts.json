@@ -5,10 +5,145 @@
   "savedLayoutKeys": 9,
   "$note_savedLayoutKeys": "How many saved layouts get a Ctrl+Alt+number shortcut.",
   "defaultLayoutId": "default",
+  "library": {
+    "$note": "The layout manager (Window > Manage layouts): the files it exports and imports, and how it names copies.",
+    "bundleSchema": "ashenspire.studio.workspaceLayouts.v1",
+    "$note_bundleSchema": "The schema of a file that holds several saved layouts; one layout is a plain workspaceLayout file with a name.",
+    "schemaKey": "$schema",
+    "$note_schemaKey": "The field of a layout file that names its schema.",
+    "textKeys": {
+      "$note": "The studioText words that say why a name or a layout file is refused.",
+      "nameEmpty": "workspacePanels.library.nameEmpty",
+      "nameTooLong": "workspacePanels.library.nameTooLong",
+      "nameTaken": "workspacePanels.library.nameTaken",
+      "importNotJson": "workspacePanels.library.importNotJson",
+      "importUnknownSchema": "workspacePanels.library.importUnknownSchema",
+      "importNoPanels": "workspacePanels.library.importNoPanels",
+      "importEmpty": "workspacePanels.library.importEmpty",
+      "importedName": "workspacePanels.library.importedName",
+      "importBadName": "workspacePanels.library.importBadName",
+      "importTooBig": "workspacePanels.library.importTooBig",
+      "importTooMany": "workspacePanels.library.importTooMany",
+      "importLayoutTooBig": "workspacePanels.library.importLayoutTooBig"
+    },
+    "panelsShape": {
+      "$note": "What a layout's panels must look like (panels/panelsLayoutCheck.js). Each top-level field is checked against the shape of defaultPanels; the fields the default leaves open, or holds only one example of, have their own rule in open. A rule is a kind name, or an object with one of mapOf, listOf, fields, oneOf, ref, nonEmptyListOf (a list with at least one item), equals (one exact value), enumOf (a named list of the values the model uses: homeKinds, splitAxes, axes, dockZones) or optional. Unknown fields are dropped and missing ones take the default.",
+      "kinds": {
+        "stringList": "stringList",
+        "string": "string",
+        "number": "number",
+        "boolean": "boolean",
+        "null": "null",
+        "jsonObject": "jsonObject",
+        "mapOf": "mapOf",
+        "listOf": "listOf",
+        "fields": "fields",
+        "oneOf": "oneOf",
+        "ref": "ref",
+        "enumOf": "enumOf",
+        "nonEmptyListOf": "nonEmptyListOf",
+        "equals": "equals",
+        "optional": "optional"
+      },
+      "maxDepth": {
+        "$note": "How deep a layout file may nest its tree and its well, so a hostile or broken file cannot overflow a recursive walk.",
+        "tree": 32,
+        "well": 32
+      },
+      "definitions": {
+        "wellNode": {
+          "oneOf": [
+            {
+              "fields": {
+                "type": { "equals": "group" },
+                "id": "string",
+                "tabs": "stringList",
+                "active": "string"
+              }
+            },
+            {
+              "fields": {
+                "type": { "equals": "split" },
+                "dir": "string",
+                "children": { "nonEmptyListOf": { "ref": "wellNode" } },
+                "sizes": { "listOf": "number" }
+              }
+            }
+          ]
+        }
+      },
+      "open": {
+        "tree": { "mapOf": "stringList" },
+        "floats": { "mapOf": { "fields": { "x": "number", "y": "number", "w": "number", "h": "number" } } },
+        "paneHome": {
+          "mapOf": {
+            "fields": {
+              "key": "string",
+              "index": "number",
+              "partner": { "oneOf": ["string", "null"] },
+              "kind": { "enumOf": "homeKinds" },
+              "axis": { "enumOf": "splitAxes" },
+              "zone": { "optional": { "enumOf": "dockZones" } }
+            }
+          }
+        },
+        "splitDir": { "mapOf": { "enumOf": "axes" } },
+        "dockTitles": { "mapOf": "string" },
+        "dockHome": { "mapOf": "string" },
+        "sectionPanes": {
+          "mapOf": {
+            "fields": {
+              "host": "string",
+              "name": "string",
+              "part": { "optional": "string" },
+              "view": "jsonObject"
+            }
+          }
+        },
+        "tabs": { "mapOf": "string" },
+        "flex": { "mapOf": "number" },
+        "well": { "fields": { "root": { "ref": "wellNode" } } }
+      }
+    },
+    "unsafeKeys":["__proto__", "constructor", "prototype"],
+    "$note_unsafeKeys": "Keys a layout file or stored layout may not use in its tree or zones.",
+    "maxImportBytes": 1048576,
+    "$note_maxImportBytes": "The largest layout file an import reads, in characters.",
+    "sizeNameFiller": "x",
+    "$note_sizeNameFiller": "A layout is measured with its name this character repeated to maxNameLength.",
+    "bundleOverheadBytes": 4096,
+    "$note_bundleOverheadBytes": "Room kept in an export file for its wrapper; one layout may use (maxImportBytes minus this) divided by maxSavedLayouts, so a full library always imports back.",
+    "maxSavedLayouts": 50,
+    "$note_maxSavedLayouts": "The most saved layouts the library holds, and the most one layout file may hold, so Export all always imports back.",
+    "nameKey": "name",
+    "$note_nameKey": "The field of a layout file that names it.",
+    "layoutsKey": "layouts",
+    "copySeparator": " ",
+    "$note_copySeparator": "Between a layout's name and its copy number (My edit 2).",
+    "firstCopyNumber": 2,
+    "maxNameLength": 40,
+    "$note_maxNameLength": "The longest name a saved layout may have.",
+    "exportFileSuffix": ".layout.json",
+    "$note_exportFileSuffix": "Ends the file a single layout exports to; the name comes before it.",
+    "fileNameUnsafe": "[^\\w -]+",
+    "$note_fileNameUnsafe": "A run of these characters in a layout name becomes fileNameFiller in the file name.",
+    "fileNameFlags": "g",
+    "fileNameFiller": "-",
+    "fileNameFallback": "layout",
+    "exportAllFileName": "studio-layouts.json",
+    "$note_exportAllFileName": "The file all saved layouts export to.",
+    "fileType": "application/json",
+    "jsonIndent": 2,
+    "downloadTag": "a",
+    "inputTag": "input",
+    "inputType": "file",
+    "inputAccept": ".json,application/json"
+  },
   "unmatchedPresetLetter": "f",
   "$note_unmatchedPresetLetter": "The preset letter shown when the arrangement matches none of the presets.",
   "shapeKeys": ["tree", "zones", "floats", "autoHide"],
   "$note_shapeKeys": "Presets compare by where panes sit, not by sizes, tabs or bookkeeping added later.",
+  "$note_userSized": "defaultPanels.userSized marks a side dock the user dragged: it may grow to zoneFit.maxShare, else it stays fitted to sideMaxShare.",
   "defaultPanels": {
     "tree": {
       "P": ["D", "F"],
@@ -29,6 +164,7 @@
     "dockHome": {},
     "sectionPanes": {},
     "sizes": { "left": 440, "right": 440, "bottom": 0.36 },
+    "userSized": { "left": false, "right": false },
     "tabs": {},
     "flex": {},
     "well": {

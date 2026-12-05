@@ -8,7 +8,7 @@ import { GalleryTip, TitleOf } from './panelsContext.js';
 import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
 import { GroupById } from './panelsModelWell.js';
 import { RenderNode } from './panelsNode.js';
-import { Ids } from './panelsShared.js';
+import { Ids, ONE } from './panelsShared.js';
 import { GetPanels, GetWellPinned } from './panelsStore.js';
 import { FillGalleryGrid } from './panelsWellGrid.js';
 import { WellTabMenu } from './panelsTabMenus.js';
@@ -19,6 +19,7 @@ import {
 } from './panelsWellActions.js';
 
 const { classes, tags, dataKeys, ids, components } = render;
+const DEFAULT_SHARE = ONE;
 
 function pinnedFirst(tabs)
 {
@@ -95,10 +96,11 @@ function renderWellNode(panels, node, grid)
         return renderWellGroup(panels, node, grid);
     }
     const box = El(tags.div, `${classes.wellSplit} ${classes.wellDirPrefix}${node.dir}`);
-    node.children.forEach((child, index) =>
+    const sizes = node.sizes ?? [];
+    (node.children ?? []).forEach((child, index) =>
     {
         const part = renderWellNode(panels, child, grid);
-        part.style.flex = `${node.sizes[index]}${render.flexShareSuffix}`;
+        part.style.flex = `${sizes[index] ?? DEFAULT_SHARE}${render.flexShareSuffix}`;
         box.append(part);
     });
     return box;

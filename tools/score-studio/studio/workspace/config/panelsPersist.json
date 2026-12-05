@@ -6,6 +6,16 @@
   "$note_saveDelayMs": "Many changes in a row (a drag) are written once, this long after the last.",
   "ignoreParam": "layout",
   "$note_ignoreParam": "A page opened with this query parameter (?layout=Coding) starts from that built-in layout (id or name) and does not read what was stored. An unknown value (?layout=mockup) starts from the raw mockup arrangement in layouts.json defaultPanels.",
+  "layoutNameKey": "layoutName",
+  "$note_layoutNameKey": "Where the stored layout keeps the name of the layout that was applied last, so the menu still ticks it after a reload.",
+  "library": {
+    "$note": "The saved layouts and the default choice, kept apart from the dock so a ?layout page still has them (panels/panelsLayoutPersist.js).",
+    "storageSuffix": ".layouts",
+    "$note_storageSuffix": "Added to workspace.json storageKey to name the stored saved layouts.",
+    "layoutsKey": "savedLayouts",
+    "defaultKey": "defaultLayout",
+    "$note_defaultKey": "The field that holds the layout a fresh start and Reset layout use: a built-in's id or a saved layout's name."
+  },
   "sectionsKey": "sections",
   "$note_sectionsKey": "Where the stored layout keeps the section orders and sizes."
 }

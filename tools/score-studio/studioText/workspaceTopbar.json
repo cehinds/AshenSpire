@@ -83,13 +83,94 @@
       "galleryTip": "The gallery tab in C.",
       "paneTip": "Show or hide this panel; it comes back where it sat.",
       "resetLayout": "Reset layout",
+      "resetLayoutTip": "Go back to the default layout. Manage layouts picks which one that is.",
+      "manageLayouts": "Manage layouts…",
+      "manageLayoutsTip": "Rename, copy, reorder, delete, export or import layouts, and pick the default.",
+      "defaultMark": "default",
+      "hintSeparator": " · ",
       "saveLayout": "Save layout as…",
       "saveLayoutTip": "Keep this arrangement under a name.",
       "saveLayoutTitle": "Save layout",
       "saveLayoutText": "Saves where every pane is, its size, tabs and folds. Ctrl+Alt+1 to 9 apply your first nine.",
       "saveLayoutConfirm": "Save",
       "suggestedName": "My layout",
+      "overwriteTitle": "Replace layout",
+      "overwriteText": "{name} already exists. Replace it with this arrangement?",
+      "overwriteConfirm": "Replace",
       "layoutReset": "Layout reset."
+    },
+    "layoutManager": {
+      "$note": "Window > Manage layouts. {name} is a layout's name.",
+      "title": "Manage layouts",
+      "intro": "Pick a layout, then use the buttons. Built-in layouts can be copied or made the default, not renamed or deleted.",
+      "close": "Close",
+      "builtIn": "built-in",
+      "saved": "saved",
+      "defaultMark": "default",
+      "currentMark": "In use now.",
+      "savedTip": "Your saved layout.",
+      "renameTitle": "Rename layout",
+      "renameText": "A new name for {name}.",
+      "renameConfirm": "Rename",
+      "copyTitle": "Duplicate layout",
+      "copyText": "A name for the copy of {name}.",
+      "copyConfirm": "Duplicate",
+      "deleteTitle": "Delete layout",
+      "deleteText": "Delete {name}? This cannot be undone.",
+      "deleteConfirm": "Delete",
+      "actions": {
+        "$note": "The buttons: their label and what each does.",
+        "apply": {
+          "$note": "The label and tip of this button.",
+          "label": "Apply",
+          "tip": "Use this layout now."
+        },
+        "rename": {
+          "$note": "The label and tip of this button.",
+          "label": "Rename",
+          "tip": "Give a saved layout a new name."
+        },
+        "duplicate": {
+          "$note": "The label and tip of this button.",
+          "label": "Duplicate",
+          "tip": "Make a new saved layout from this one."
+        },
+        "delete": {
+          "$note": "The label and tip of this button.",
+          "label": "Delete",
+          "tip": "Remove a saved layout."
+        },
+        "moveUp": {
+          "$note": "The label and tip of this button.",
+          "label": "Up",
+          "tip": "Move a saved layout up. The first nine take Ctrl+Alt+1 to 9."
+        },
+        "moveDown": {
+          "$note": "The label and tip of this button.",
+          "label": "Down",
+          "tip": "Move a saved layout down."
+        },
+        "setDefault": {
+          "$note": "The label and tip of this button.",
+          "label": "Set as default",
+          "tip": "A fresh start and Reset layout use this layout."
+        },
+        "export": {
+          "$note": "The label and tip of this button.",
+          "label": "Export…",
+          "tip": "Save this layout to a file."
+        },
+        "exportAll": {
+          "$note": "The label and tip of this button.",
+          "label": "Export all…",
+          "tip": "Save every saved layout to one file."
+        },
+        "import": {
+          "$note": "The label and tip of this button.",
+          "label": "Import…",
+          "tip": "Add the layouts in a layout file."
+        }
+      }
     },
     "chrome": {
       "$note": "Rows that turn parts of the window on and off. {menu} is a menu's name.",
