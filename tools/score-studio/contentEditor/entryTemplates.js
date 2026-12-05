@@ -103,12 +103,16 @@ export class EntryTemplates
     }
 
     // The authored shape of a new entry: its id and the template it extends, nothing else.
+    // A kind with copyOnCreate starts from a full copy of the template instead.
     NewEntry(id, templateId)
     {
-        return {
+        const entry = {
             [this.keyField]: id,
             [EXTENDS_KEY]: templateId,
         };
+        return this.kind.copyOnCreate
+            ? this.resolver.Resolve(entry, id).value
+            : entry;
     }
 }
 

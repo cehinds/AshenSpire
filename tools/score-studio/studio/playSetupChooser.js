@@ -66,4 +66,5 @@ export function WirePlaySetup()
         RefreshPlaySetups();
     });
     select.addEventListener(DomEvent.Change, () => ChooseSetup(select.value));
+    document.addEventListener(setupConfig.chosenEvent, () => drawOptions(select));
 }

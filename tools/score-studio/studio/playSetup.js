@@ -87,6 +87,7 @@ export function ChosenSetupId()
 export function ChooseSetup(id)
 {
     WriteStoredJson(setupConfig.storageName, id);
+    globalThis.document?.dispatchEvent(new CustomEvent(setupConfig.chosenEvent));
 }
 
 /** The chosen setup, or null when the default fight is chosen or the setup is gone. */

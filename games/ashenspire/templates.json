@@ -245,6 +245,7 @@
         "games/ashenspire/studio/fightSetups.json"
       ],
       "keyField": "id",
+      "copyOnCreate": true,
       "templates": {
         "fightBase": {
           "$note": "Every setup starts here: the starting class against one enemy on a fixed seed.",

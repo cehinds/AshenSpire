@@ -3,6 +3,8 @@
   "storageName": "ashenspire:scoreStudioPlaySetup:v1",
   "$note_storageName": "Where this browser remembers the chosen fight setup.",
   "selectId": "sel-play-setup",
+  "chosenEvent": "fightsetup:chosen",
+  "$note_chosenEvent": "Sent on the document when the chosen setup changes, so the chooser redraws.",
   "defaultValue": "",
   "$note_defaultValue": "The chooser value for the default fight: the deployed deck against the reference encounter.",
   "setupsFile": "games/ashenspire/studio/fightSetups.json",
