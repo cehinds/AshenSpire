@@ -168,6 +168,19 @@
       "objectBrackets": ["{", "}"]
     },
     "defaultMethod": "GET",
+    "group": {
+      "$note": "Failed loads of one kind in one folder fold into one row that lists the files when opened; the url is cut at the query mark and its last path part names the file.",
+      "queryMark": "?",
+      "pathPart": 0,
+      "pathSeparator": "/",
+      "wildcard": "*",
+      "words": {
+        "failedRequest": "failedRequestGroup",
+        "resource": "resourceFailedGroup"
+      },
+      "messageKey": "workspaceHosted.output.group.message",
+      "memberRepeatKey": "workspaceHosted.output.copyFormat.memberRepeat"
+    },
     "badgeLevels": ["error"],
     "badgeMax": 99,
     "collapseLevels": ["network"],
@@ -246,7 +259,30 @@
     "toggleOnClass": "primary",
     "fold": {
       "$note": "Below this width in pixels, Output's Copy all, Clear, Wrap and Auto-scroll fold into one ⋮ menu.",
-      "belowPx": 760
+      "belowPx": 760,
+      "moreTip": "workspaceHosted.output.moreTip",
+      "actions": [
+        {
+          "id": "copyAll",
+          "label": "workspaceHosted.output.copyAll",
+          "tip": "workspaceHosted.output.copyAllTip"
+        },
+        {
+          "id": "clear",
+          "label": "workspaceHosted.output.clear",
+          "tip": "workspaceHosted.output.clearTip"
+        },
+        {
+          "id": "wrap",
+          "label": "workspaceHosted.output.wrap",
+          "tip": "workspaceHosted.output.wrapTip"
+        },
+        {
+          "id": "autoScroll",
+          "label": "workspaceHosted.output.autoScroll",
+          "tip": "workspaceHosted.output.autoScrollTip"
+        }
+      ]
     },
     "copyFlashMs": 1200,
     "glyphs": {

@@ -118,19 +118,15 @@ async function copyAll(button)
 {
     const lines = OutputLog.Lines(currentFilter());
     const copied = await CopyToClipboard(LinesText(lines));
-    if (button.hidden)
-    {
-        WorkspaceToast(
-            copied
-                ? words('copied', { count: lines.length })
-                : words('copyFailed'),
-            null,
-        );
-        return;
-    }
-    button.textContent = copied
+    const result = copied
         ? words('copied', { count: lines.length })
         : words('copyFailed');
+    if (button.hidden)
+    {
+        WorkspaceToast(result, null);
+        return;
+    }
+    button.textContent = result;
     setTimeout(() => button.replaceChildren(words('copyAll')), output.copyFlashMs);
 }
 
@@ -178,26 +174,29 @@ function buildWrap()
     return button;
 }
 
-function actionOf(button, name, run, on)
+// What the folded menu runs for each action; a button that is hidden still takes the click.
+function foldHandles(buttons)
 {
     return {
-        button,
-        label: words(name),
-        tip: words(`${name}Tip`),
-        run,
-        on,
+        copyAll: {
+            button: buttons.copyButton,
+            run: copyAll,
+        },
+        clear: {
+            button: buttons.clearButton,
+            run: () => OutputLog.Clear(),
+        },
+        wrap: {
+            button: view.wrapButton,
+            run: () => view.wrapButton.click(),
+            on: view.wrap,
+        },
+        autoScroll: {
+            button: view.autoButton,
+            run: () => view.autoButton.click(),
+            on: view.autoScroll,
+        },
     };
-}
-
-function foldedActions(buttons)
-{
-    const { copyButton, clearButton } = buttons;
-    return [
-        actionOf(copyButton, 'copyAll', copyAll),
-        actionOf(clearButton, 'clear', () => OutputLog.Clear()),
-        actionOf(view.wrapButton, 'wrap', () => view.wrapButton.click(), view.wrap),
-        actionOf(view.autoButton, 'autoScroll', () => view.autoButton.click(), view.autoScroll),
-    ];
 }
 
 /** Fills OUT's head: level chips with counts, the text filter, Copy all, Clear, Auto-scroll. */
@@ -221,7 +220,7 @@ export function DrawOutputTools(custom)
     FoldToolActions(
         custom,
         [buttons.copyButton, buttons.clearButton, view.wrapButton, view.autoButton],
-        () => foldedActions(buttons),
+        () => foldHandles(buttons),
     );
     paintChips();
     paintAutoScroll();

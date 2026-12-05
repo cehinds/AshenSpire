@@ -67,12 +67,17 @@
     "copiedShort": "Copied",
     "badgeOverflow": "{max}+",
     "stackToggle": "... {count} more stack lines",
-    "stackFoldTip": "Show or fold the whole stack.",
+    "stackFoldTip": "Show or fold the rest of this line (stack or files).",
     "badgeTip": "{count} errors in Output.",
+    "group": {
+      "$note": "The row that holds many failures of one folder; {label} names the folder.",
+      "message": "{label} ({files} files)"
+    },
     "copyFormat": {
       "$note": "One copied line. {repeat} is empty for a single line.",
       "line": "[{time}] {level} {source}: {message}{repeat}",
       "repeat": " (x{count})",
+      "memberRepeat": "{name} (x{count})",
       "levelNames": {
         "$note": "The level as written in copied text.",
         "error": "ERROR",
@@ -95,6 +100,8 @@
     "messages": {
       "$note": "Lines the collector writes itself.",
       "failedRequest": "{status} {method} {url}",
+      "failedRequestGroup": "{status} {method} {pattern}",
+      "resourceFailedGroup": "Failed to load {pattern}",
       "requestRejected": "Request failed: {method} {url}: {reason}",
       "resourceFailed": "Failed to load {url}",
       "uncaught": "{message} ({file}:{line}:{column})",

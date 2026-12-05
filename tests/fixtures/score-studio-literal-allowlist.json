@@ -1071,6 +1071,9 @@
     "tools/score-studio/studio/workspace/hosted/outputRows.js": {
       "max": 12
     },
+    "tools/score-studio/studio/workspace/hosted/outputToolsFold.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/hosted/outputWrap.js": {
       "max": 0
     },

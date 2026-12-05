@@ -6,41 +6,45 @@ import { BindMenu } from '../kit/menu.js';
 import { MenuButton } from '../kit/components.js';
 
 const { output } = hosted;
-const TEXT_ROOT = 'workspaceHosted.output';
+const { fold } = output;
 const NO_ICON = '';
 
-function menuEntry(action)
+function menuEntries(handles)
 {
-    return {
-        icon: action.on
-            ? output.glyphs.checked
-            : NO_ICON,
-        label: action.label,
-        tip: action.tip,
-        run: () => action.run(action.button),
-    };
+    return fold.actions.map((action) =>
+    {
+        const handle = handles()[action.id];
+        return {
+            icon: handle.on
+                ? output.glyphs.checked
+                : NO_ICON,
+            label: StudioText(action.label),
+            tip: StudioText(action.tip),
+            run: () => handle.run(handle.button),
+        };
+    });
 }
 
-function foldButton(actions)
+function foldButton(handles)
 {
     const button = MenuButton();
-    button.title = StudioText(`${TEXT_ROOT}.moreTip`);
+    button.title = StudioText(fold.moreTip);
     button.hidden = true;
-    BindMenu(button, () => actions().map(menuEntry));
+    BindMenu(button, () => menuEntries(handles));
     return button;
 }
 
 /**
  * Adds the ⋮ button to the tool row and folds the action buttons into it below the width.
- * `actions()` gives { button, label, tip, run, on? } for each action, in menu order.
+ * `handles()` gives { button, run, on? } for each action id of output.fold.actions.
  */
-export function FoldToolActions(custom, buttons, actions)
+export function FoldToolActions(custom, buttons, handles)
 {
-    const more = foldButton(actions);
+    const more = foldButton(handles);
     custom.append(more);
     const fit = () =>
     {
-        const folded = custom.clientWidth < output.fold.belowPx;
+        const folded = custom.clientWidth < fold.belowPx;
         more.hidden = !folded;
         buttons.forEach((button) =>
         {
