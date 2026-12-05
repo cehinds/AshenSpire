@@ -5,7 +5,7 @@
   "saveDelayMs": 250,
   "$note_saveDelayMs": "Many changes in a row (a drag) are written once, this long after the last.",
   "ignoreParam": "layout",
-  "$note_ignoreParam": "A page opened with this query parameter (?layout=Default) starts from the default layout and does not read what was stored.",
+  "$note_ignoreParam": "A page opened with this query parameter (?layout=Coding) starts from that built-in layout (id or name) and does not read what was stored. An unknown value (?layout=mockup) starts from the raw mockup arrangement in layouts.json defaultPanels.",
   "sectionsKey": "sections",
   "$note_sectionsKey": "Where the stored layout keeps the section orders and sizes."
 }

@@ -5,6 +5,7 @@ import { StudioText } from '../../../studioText.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { Detach, NormalizeTabGroups } from './panelsModel.js';
 import { HidePane, Redock, SetAutoHide, ShowPane } from './panelsModelDocks.js';
+import { FreshPanels } from './panelsLayoutsModel.js';
 import { MoveTo } from './panelsModelMove.js';
 import { AncestorsOf, DockZoneOf, GroupOf, ShownPaneOf, ZoneAllFolded } from './panelsQueries.js';
 import { NodeFoldKey, TitleOf } from './panelsContext.js';
@@ -13,10 +14,10 @@ import {
     GetPanels,
     IsFolded,
     MutatePanels,
-    ResetPanels,
     SetFlyout,
     SetFolded,
     SetLayoutName,
+    SetPanels,
 } from './panelsStore.js';
 import { DropTypes, Zones } from './panelsShared.js';
 
@@ -144,6 +145,6 @@ export function OpenEdgeTab(zone, id)
 /** Resets every panel to the default layout. */
 export function ResetAllPanels()
 {
-    ResetPanels();
+    SetPanels(FreshPanels(null));
     SetLayoutName(null);
 }

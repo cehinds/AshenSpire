@@ -21,8 +21,9 @@
     "$note_normaliseCss": "Lays out the mockup for the compare; the view button keeps one icon (owner, 2026-12-04: it shows the last picked choice); docks have no dock bar and every pane head starts at 10px, one grip column; only a dock's outermost head keeps its pin (owner, 2026-12-04); the Inspector scrolls as one, its panes grown to their content and no splitter between them (owner, 2026-12-05).",
     "normaliseCss": ".controls,.notes,.lbl{display:none!important}body{margin:0!important}.page,.frame-wrap{padding:0!important;gap:0!important;margin:0!important}.frame{height:100vh!important}.view-btn .ic:first-child{display:none!important}.dock-bar{display:none!important}.node-head{padding-left:10px!important}.node .node>.node-head>.ctl.icon.pin,.section-label>.ctl.icon.pin{display:none!important}.node-body.stack[data-stack=P]{overflow-y:auto!important}.node-body.stack[data-stack=P]>.node{flex:0 0 auto!important}.node-body.stack[data-stack=P] .props{overflow:visible!important;flex:0 0 auto!important}.node-body.stack[data-stack=P]>.stack-splitter{display:none!important}"
   },
+  "$note_studio": "layout=mockup is no built-in layout, so the page starts from the raw mockup arrangement.",
   "studio": {
-    "defaultPath": "tools/score-studio/index.html?layout=Default",
+    "defaultPath": "tools/score-studio/index.html?layout=mockup",
     "readySelector": "[data-workspace-ready]"
   },
   "$note_maskCss": "Hidden in both pages before the pixel diff: data-driven parts (pill, branch, select-all, toasts) and owner-requested additions the mockup lacks (the Output edge tab).",
