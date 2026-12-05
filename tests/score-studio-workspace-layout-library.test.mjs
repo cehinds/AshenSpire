@@ -21,11 +21,19 @@ import {
     LayoutBundleJson,
     LayoutFileJson,
     LayoutNameProblem,
+    ExportableLayouts,
     MoveSavedLayout,
     ReadLayoutImport,
     RenameSavedLayout,
+    RoomForLayouts,
     UniqueLayoutName,
 } from '../tools/score-studio/studio/workspace/panels/panelsLayoutLibrary.js';
+import { ConfigureKit } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
+import * as store from '../tools/score-studio/studio/workspace/panels/panelsStore.js';
+import {
+    AddLayoutsFromFile,
+    LibraryHasRoom,
+} from '../tools/score-studio/studio/workspace/menus/layoutLibraryActions.js';
 import { NormalizeLayout } from '../tools/score-studio/studio/workspace/panels/panelsNormalize.js';
 import { LayoutConfig } from '../tools/score-studio/studio/workspace/panels/panelsShared.js';
 
@@ -224,6 +232,9 @@ test('a bad file is rejected with a message and adds nothing', () =>
 const EMPTY_PANELS = { tree: {}, zones: {} };
 const ONE_LAYOUT_NAME = 'n';
 const OVER_LIMIT = 2;
+const ONE_LAYOUT = 1;
+
+ConfigureKit({ toastsEnabled: false });
 
 function fileWith(changes)
 {
@@ -261,11 +272,11 @@ test('a file with the wrong shape inside is refused with a message, never a thro
 test('a file over the size or layout count is refused and says why', () =>
 {
     const one = JSON.parse(fileWith({}));
-    const many = Array(LayoutConfig.library.maxImportLayouts + 1).fill(one);
+    const many = Array(LayoutConfig.library.maxSavedLayouts + 1).fill(one);
     const bundle = { $schema: LayoutConfig.library.bundleSchema, layouts: many };
     const tooMany = ReadLayoutImport(throughFile(bundle));
     assert.deepEqual(tooMany.entries, []);
-    assert.ok(tooMany.problem.includes(String(LayoutConfig.library.maxImportLayouts)));
+    assert.ok(tooMany.problem.includes(String(LayoutConfig.library.maxSavedLayouts)));
     const huge = fileWith({ name: 'x'.repeat(LayoutConfig.library.maxImportBytes * OVER_LIMIT) });
     const tooBig = ReadLayoutImport(huge);
     assert.deepEqual(tooBig.entries, []);
@@ -290,10 +301,44 @@ test('a taken name at the limit gets a copy suffix that still fits, and survives
     assert.equal(LayoutNameProblem(copy, added), null);
 });
 
+function fullLibrary(count)
+{
+    return Array.from({ length: count }, (_, index) => entry(`Layout ${index}`));
+}
+
+test('a library at the cap has no room, and a 51st save, copy or import is refused', () =>
+{
+    const cap = LayoutConfig.library.maxSavedLayouts;
+    store.SetSavedLayouts(fullLibrary(cap - ONE_LAYOUT));
+    assert.equal(RoomForLayouts(store.GetSavedLayouts()), ONE_LAYOUT);
+    assert.equal(LibraryHasRoom(), true);
+    const added = AddLayoutsFromFile([entry('Last'), entry('Spare')]);
+    assert.deepEqual(added, ['Last']);
+    assert.equal(store.GetSavedLayouts().length, cap);
+    assert.equal(RoomForLayouts(store.GetSavedLayouts()), 0);
+    assert.equal(LibraryHasRoom(), false);
+    assert.deepEqual(AddLayoutsFromFile([entry('More')]), []);
+    assert.equal(store.GetSavedLayouts().length, cap);
+    store.ResetPanelsStore();
+});
+
+test('Export all of a full or over-full library writes a bundle that imports back', () =>
+{
+    const cap = LayoutConfig.library.maxSavedLayouts;
+    [cap, cap + OVER_LIMIT].forEach((count) =>
+    {
+        const exported = ExportableLayouts(fullLibrary(count));
+        assert.equal(exported.length, cap);
+        const result = ReadLayoutImport(throughFile(LayoutBundleJson(exported, ZONE_FIT)));
+        assert.equal(result.problem, null);
+        assert.deepEqual(names(result.entries), names(exported));
+    });
+});
+
 test('a bundle at the layout cap imports in good time', () =>
 {
     const one = JSON.parse(fileWith({}));
-    const many = Array(LayoutConfig.library.maxImportLayouts).fill(one);
+    const many = Array(LayoutConfig.library.maxSavedLayouts).fill(one);
     const bundle = { $schema: LayoutConfig.library.bundleSchema, layouts: many };
     const result = ReadLayoutImport(throughFile(bundle));
     assert.equal(result.problem, null);

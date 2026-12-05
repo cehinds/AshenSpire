@@ -3,6 +3,7 @@ import layoutManager from '../config/layoutManager.json' with { type: 'json' };
 import { Say } from '../panels/panelsActions.js';
 import {
     CopiedLayoutEntry,
+    ExportableLayouts,
     LayoutBundleJson,
     LayoutFileJson,
     LayoutFileName,
@@ -32,12 +33,18 @@ export function ExportLayout(layout)
 /** Exports every saved layout into one file. */
 export function ExportAllLayouts()
 {
-    const saved = GetSavedLayouts();
+    const exported = ExportableLayouts(GetSavedLayouts());
     DownloadLayoutJson(
         LayoutConfig.library.exportAllFileName,
-        LayoutBundleJson(saved, GetZoneFit()),
+        LayoutBundleJson(exported, GetZoneFit()),
     );
-    Say(messages.exportedAll, { count: saved.length });
+    const isPartial = exported.length < GetSavedLayouts().length;
+    Say(isPartial
+        ? messages.exportedFirst
+        : messages.exportedAll, {
+        count: exported.length,
+        max: LayoutConfig.library.maxSavedLayouts,
+    });
 }
 
 /** Asks for a layout file and adds what it holds; resolves the names added, none when refused. */

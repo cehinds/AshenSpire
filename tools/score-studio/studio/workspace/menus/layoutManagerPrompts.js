@@ -9,6 +9,7 @@ import { GetSavedLayouts } from '../panels/panelsStore.js';
 import {
     DeleteLayoutNamed,
     DuplicateLayoutAs,
+    LibraryHasRoom,
     RenameLayoutNamed,
 } from './layoutLibraryActions.js';
 import {
@@ -56,6 +57,10 @@ export async function PromptRename(layout)
 /** Asks for a name for a copy of any layout and adds it; resolves the new name or null. */
 export async function PromptDuplicate(layout)
 {
+    if (!LibraryHasRoom())
+    {
+        return null;
+    }
     const name = await askName({
         title: ManagerText(ManagerWords.copyTitle),
         text: ManagerText(ManagerWords.copyText, { name: layout.name }),

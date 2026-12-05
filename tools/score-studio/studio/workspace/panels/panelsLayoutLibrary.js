@@ -235,11 +235,11 @@ export function ReadLayoutImport(fileText)
         return { entries: [], problem: StudioText(textKeys.importNotJson) };
     }
     const files = filesOf(parsed);
-    if (files.length > library.maxImportLayouts)
+    if (files.length > library.maxSavedLayouts)
     {
         return {
             entries: [],
-            problem: StudioText(textKeys.importTooMany, { max: library.maxImportLayouts }),
+            problem: StudioText(textKeys.importTooMany, { max: library.maxSavedLayouts }),
         };
     }
     const reads = files.map(entryFromFile);
@@ -249,6 +249,18 @@ export function ReadLayoutImport(fileText)
         return { entries: [], problem: bad?.problem ?? StudioText(textKeys.importEmpty) };
     }
     return { entries: reads.map((read) => read.entry), problem: null };
+}
+
+/** How many more saved layouts the library takes before it is full. */
+export function RoomForLayouts(savedLayouts)
+{
+    return Math.max(ZERO, library.maxSavedLayouts - savedLayouts.length);
+}
+
+/** The saved layouts one Export all writes: the first ones that a bundle may hold. */
+export function ExportableLayouts(savedLayouts)
+{
+    return savedLayouts.slice(ZERO, library.maxSavedLayouts);
 }
 
 /** The saved layouts with imported entries added last, each renamed when its name is taken. */

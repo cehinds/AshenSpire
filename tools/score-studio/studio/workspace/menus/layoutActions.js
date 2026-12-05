@@ -29,6 +29,7 @@ import {
     SetSavedLayouts,
 } from '../panels/panelsStore.js';
 import { PlaceGame } from '../topbar/runMenu.js';
+import { LibraryHasRoom } from './layoutLibraryActions.js';
 
 export const LayoutWords = layoutManager.text;
 const MESSAGE_APPLIED = layoutManager.messages.applied;
@@ -70,6 +71,10 @@ async function confirmedSaveName(typed, saved)
             : null;
     }
     const problem = LayoutNameProblem(typed, saved);
+    if (!problem && !LibraryHasRoom())
+    {
+        return null;
+    }
     if (problem)
     {
         WorkspaceToast(problem, null);

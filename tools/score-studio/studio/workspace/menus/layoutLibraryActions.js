@@ -2,11 +2,13 @@
 // layouts a file brings in. Each action changes the store and says so in a toast.
 import layoutManager from '../config/layoutManager.json' with { type: 'json' };
 import { Say } from '../panels/panelsActions.js';
+import { LayoutConfig } from '../panels/panelsShared.js';
 import {
     AddImportedLayouts,
     CopiedLayoutEntry,
     MoveSavedLayout,
     RenameSavedLayout,
+    RoomForLayouts,
 } from '../panels/panelsLayoutLibrary.js';
 import {
     DeleteSavedLayout,
@@ -22,6 +24,7 @@ import {
 } from '../panels/panelsStore.js';
 
 const { messages } = layoutManager;
+const NONE = 0;
 
 function followRename(name, newName)
 {
@@ -74,13 +77,36 @@ export function SetDefaultLayout(layout)
     Say(messages.madeDefault, { title: layout.name });
 }
 
-/** Adds the imported layouts last, renamed where a name is taken; returns their final names. */
+/** True when another saved layout fits; when the library is full it says so and returns false. */
+export function LibraryHasRoom()
+{
+    if (RoomForLayouts(GetSavedLayouts()) > NONE)
+    {
+        return true;
+    }
+    Say(messages.libraryFull, { max: LayoutConfig.library.maxSavedLayouts });
+    return false;
+}
+
+/** Adds the imported layouts that fit, last, renamed where a name is taken; returns their names. */
 export function AddLayoutsFromFile(entries)
 {
+    if (!LibraryHasRoom())
+    {
+        return [];
+    }
     const before = GetSavedLayouts();
-    const after = AddImportedLayouts(before, entries);
+    const fitting = entries.slice(NONE, RoomForLayouts(before));
+    const after = AddImportedLayouts(before, fitting);
     SetSavedLayouts(after);
     const names = after.slice(before.length).map((layout) => layout.name);
-    Say(messages.imported, { names: names.join(layoutManager.nameJoiner) });
+    const skipped = entries.length - fitting.length;
+    Say(skipped > NONE
+        ? messages.importedSkipped
+        : messages.imported, {
+        names: names.join(layoutManager.nameJoiner),
+        skipped,
+        max: LayoutConfig.library.maxSavedLayouts,
+    });
     return names;
 }
