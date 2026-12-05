@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-05
+
+- **Score Studio has a VS-style View menu** ([#3258](https://github.com/cehinds/AshenSpire/pull/3258), `0.7.5.466`). View lists the tool windows, gallery panes, other windows and zoom; Window keeps layouts and window management.
+
 ## 2026-12-04
 
 - **Score Studio's docks are tidier** ([#3253](https://github.com/cehinds/AshenSpire/pull/3253), `0.7.5.466`). The "Right dock" bar is gone, pane grips line up in one column, and only the Inspector head keeps its pin.
