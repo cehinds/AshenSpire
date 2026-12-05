@@ -272,6 +272,8 @@ export const PREDICATES = Object.freeze([
   // Plan phase 3c: the card's tags UNION the action snapshot's derived tags
   // (the grip's) — never the card row alone, never a tag written to a card.
   'cardTagIs',
+  // The named entity's own tags (an enemy's creature tags); `of` defaults to the event's target.
+  'entityTagIs',
   'everyNthCardThisCombat',
   'random',
   'eventIsAttack',

@@ -7,7 +7,12 @@ import { SelectStudioCard } from '../../cardGallery.js';
 import { SelectionOptions } from '../../../workingContext.js';
 import { registries } from '../../studioCore.js';
 import { WriteStoredJson } from '../../studioEnv.js';
-import { AUTO_TEXT_KEY, MutateSelectedCard } from '../../cardEdit.js';
+import {
+    AUTO_TEXT_KEY,
+    AutoTextApplies,
+    KeepOwnText,
+    MutateSelectedCard,
+} from '../../cardEdit.js';
 import { SetHpCost } from '../../cardInspectorEdits.js';
 import {
     SetCardKind,
@@ -136,7 +141,7 @@ function autoToggle()
 /** True while Studio writes the card's text from its effects. */
 export function IsAutoText(def)
 {
-    return Boolean(autoToggle()?.checked) && def._autoText !== false;
+    return AutoTextApplies(def, Boolean(autoToggle()?.checked));
 }
 
 /** Types the card's own text; Auto text goes off so the words are kept. */
@@ -153,6 +158,7 @@ export function SetCardText(cardId, text)
         () => MutateSelectedCard((def) =>
         {
             def.textTemplate = text;
+            KeepOwnText(def);
         }, TEXT_EDIT),
     );
 }
@@ -168,6 +174,7 @@ export function SetAutoText(cardId, on)
     WriteStoredJson(AUTO_TEXT_KEY, on);
     if (!on)
     {
+        WithCardSelected(cardId, () => MutateSelectedCard(KeepOwnText, NO_AUTO_NAME));
         RedrawInspector();
         return;
     }

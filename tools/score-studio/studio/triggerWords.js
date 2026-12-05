@@ -2,10 +2,11 @@
 // studioText/cardTriggers.json. Shared by the card text and the Triggers section.
 import triggerConfig from './config/cardTriggers.json' with { type: 'json' };
 import inspector from './workspace/config/inspector.json' with { type: 'json' };
+import { ExpandCustomTags } from '../../../src/model/customTags.js';
 import { tokenRe } from '../../../src/model/tokens.js';
 import { StudioText } from '../studioText.js';
 
-const { text, flags } = triggerConfig;
+const { text, flags, tagFilters, filterPredicates } = triggerConfig;
 const { words, tokens } = text;
 const camelBoundary = new RegExp(text.camel.pattern, text.camel.flags);
 
@@ -51,6 +52,41 @@ export function TriggerLimitWords(trigger)
     return closing.join(sentenceWord(words.joiner));
 }
 
+/** The predicates a trigger's `if` holds: one predicate, or the parts of an all. */
+export function IfPredicates(trigger)
+{
+    const condition = trigger.if;
+    if (!condition)
+    {
+        return [];
+    }
+    return condition.p === filterPredicates.join
+        ? condition[filterPredicates.list]
+        : [condition];
+}
+
+/** The filter kind (card, target) a predicate is, or undefined when it is no tag filter. */
+export function TagFilterKind(predicate)
+{
+    return Object.keys(tagFilters).find((kind) => (
+        tagFilters[kind].p === predicate.p
+        && (tagFilters[kind].of ?? predicate.of) === predicate.of
+    ));
+}
+
+/** The words for a trigger's tag filters, each led by the joiner; empty for none. */
+export function TriggerFilterWords(trigger)
+{
+    return IfPredicates(trigger)
+        .map((predicate) => [TagFilterKind(predicate), predicate])
+        .filter(([kind]) => kind !== undefined)
+        .map(([kind, predicate]) => sentenceWord(
+            text.filterWords[kind],
+            { [tokens.tag]: predicate.tag },
+        ))
+        .join(text.noArea);
+}
+
 /** A trigger's sentence from its event words and its already-written effect clauses. */
 export function TriggerSentence(trigger, effectsText)
 {
@@ -58,6 +94,7 @@ export function TriggerSentence(trigger, effectsText)
         words.when,
         {
             [tokens.event]: TriggerEventPhrase(trigger.on),
+            [tokens.filters]: TriggerFilterWords(trigger),
             [tokens.effects]: effectsText,
         },
     );
@@ -79,11 +116,11 @@ function literalClause(effect, clauseOf)
     return clauseOf(effect, text.noArea).replace(tokenRe(), shown);
 }
 
-/** One sentence per card trigger; clauseOf(effect, area) is the effect text builder's clause. */
+/** One sentence per trigger a card carries, its own and its custom tags'; clauseOf(effect, area) is the effect text builder's clause. */
 export function TriggerSentences(def, clauseOf)
 {
     const joiner = sentenceWord(words.joiner);
-    return (def.triggers || []).map((trigger) =>
+    return (ExpandCustomTags(def).triggers || []).map((trigger) =>
     {
         const effectsText = (trigger.do || [])
             .map((effect) => literalClause(effect, clauseOf))

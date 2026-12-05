@@ -491,6 +491,7 @@ const PREDICATE_FIELDS = {
     firstAttackThisCombat: [],
     cardTypeIs: ['type'],
     cardTagIs: ['tag'],
+    entityTagIs: ['tag', 'of'],
     everyNthCardThisCombat: ['n'],
     random: ['pct'],
     eventIsAttack: [],
@@ -654,6 +655,7 @@ export function validatePredicate(pred, path, vctx)
                 err(`${path}.type`, `Unknown card type '${pred.type}'`);
             }
             break;
+        case 'entityTagIs':
         case 'cardTagIs':
             // Any node of the tree may be asked about: a card's authored tags and
             // the grip's derived framework tags (equipment.dualWield) alike.

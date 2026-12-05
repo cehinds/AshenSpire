@@ -4,7 +4,7 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import triggerConfig from '../../config/cardTriggers.json' with { type: 'json' };
 import { Capitalise } from '../../studioCore.js';
-import { TriggerEventPhrase } from '../../triggerWords.js';
+import { IfPredicates, TagFilterKind, TriggerEventPhrase } from '../../triggerWords.js';
 import { EffectName, StatusName, TargetName } from './effectsViewModel.js';
 
 const { effects } = inspector;
@@ -66,6 +66,20 @@ function effectPart(effect, doIndex)
     };
 }
 
+// The tag filters among a trigger's conditions, with where each sits in the condition list.
+function filtersOf(trigger)
+{
+    return IfPredicates(trigger)
+        .map((predicate, position) => (
+            {
+                position,
+                kind: TagFilterKind(predicate),
+                tag: predicate.tag,
+            }
+        ))
+        .filter((filter) => filter.kind !== undefined);
+}
+
 function rowOf(trigger, index)
 {
     return {
@@ -73,6 +87,7 @@ function rowOf(trigger, index)
         eventId: trigger.on,
         eventText: Capitalise(TriggerEventPhrase(trigger.on)),
         effects: (trigger.do || []).map(effectPart),
+        filters: filtersOf(trigger),
         once: Boolean(trigger[flags.once]),
         perTurn: trigger[flags.perTurn] != null,
     };

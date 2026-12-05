@@ -161,3 +161,22 @@ test('the Triggers words exist', () =>
         assert.ok(words.triggers[key], key);
     }
 });
+
+test('tag filters join the trigger condition and can be removed one by one', () =>
+{
+    const card = cardWithTrigger();
+    edits.AddTagFilter(card, 0, 'card', 'school:fire');
+    assert.equal(card.triggers[0].if.p, 'all', 'the event preset and the filter are one all');
+    edits.AddTagFilter(card, 0, 'target', 'undead');
+    const [row] = model.TriggerRows(card);
+    assert.deepEqual(
+        row.filters.map(filter => [filter.kind, filter.tag]),
+        [['card', 'school:fire'], ['target', 'undead']],
+    );
+    assert.deepEqual(card.triggers[0].if.preds[2], { p: 'entityTagIs', of: 'target', tag: 'undead' });
+    edits.RemoveIfPredicate(card, 0, 1);
+    edits.RemoveIfPredicate(card, 0, 1);
+    assert.deepEqual(card.triggers[0].if, triggerConfig.eventIf[DAMAGE_EVENT], 'one part is no all');
+    edits.RemoveIfPredicate(card, 0, 0);
+    assert.equal(card.triggers[0].if, undefined);
+});
