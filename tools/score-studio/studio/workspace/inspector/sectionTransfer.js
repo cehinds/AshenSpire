@@ -56,11 +56,12 @@ function kindOf(value)
         : typeof value;
 }
 
-// A null on either side is an absent value (no Scoring override), which any kind may fill or clear.
-function sameKind(current, pasted)
+// A nullable key's null is an absent value (no Scoring override), which any kind may fill or clear.
+function sameKind(name, current, pasted)
 {
     const either = [kindOf(current), kindOf(pasted)];
-    return either.includes(NULL_KIND) || either[0] === either[1];
+    const isNullable = tools.memory.nullableKeys.keys.includes(name);
+    return (isNullable && either.includes(NULL_KIND)) || either[0] === either[1];
 }
 
 /**
@@ -77,7 +78,7 @@ export function MergedImport(sectionId, card, pasted)
     }
     const merged = JSON.parse(SliceOf(sectionId, card));
     const isWrongKind = ([name, sliceKey]) =>
-        sliceKey in merged && !sameKind(merged[sliceKey], pasted[name]);
+        sliceKey in merged && !sameKind(name, merged[sliceKey], pasted[name]);
     const mismatched = known.filter(isWrongKind).map(([name]) => name);
     if (mismatched.length)
     {

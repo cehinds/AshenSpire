@@ -22,6 +22,10 @@
       "override": ["override"]
     },
     "derivedPrefix": "@",
+    "nullableKeys": {
+      "$note": "Keys an Import may fill from null or clear to null (a card with no Scoring override holds null); every other key must keep the kind the card holds.",
+      "keys": ["override"]
+    },
     "forgetsUpgradeAuto": {
       "$note": "A section that restores these keys also drops the card's stored upgrade Auto choice, so the mode is read from the restored text (a section Undo is a new edit, not a history step).",
       "keys": ["upgrade"]

@@ -102,6 +102,7 @@ test('an import whose value is the wrong kind changes nothing and names the key'
   const result = MergedImport(EFFECTS, card, { effects: 'not a list' });
   assert.deepEqual(result.mismatched, ['effects']);
   assert.equal(result.slice, undefined);
+  assert.deepEqual(MergedImport(EFFECTS, card, { effects: null }).mismatched, ['effects']);
 });
 
 test('restoring Upgrades drops the stored Auto choice so the custom text stays custom', () =>
