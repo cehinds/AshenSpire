@@ -2,6 +2,8 @@
 // A card instance in a configured zone hooks the bus with the same
 // { on, if?, do, once?, limitPerTurn? } form relics use.
 
+import { ExpandCustomTags } from '../model/customTags.js';
+
 const SOURCE_KIND = 'card';
 const KEY_PREFIX = 'card';
 
@@ -11,10 +13,28 @@ function ruleConfig(ctx)
     return combatRules?.cardTriggers;
 }
 
+// A card's own triggers plus those of the custom tags it carries, kept per definition.
+const expandedByDefinition = new WeakMap();
+
 function cardTriggerList(ctx, card)
 {
     const definition = ctx.registries.cards.get(card.cardId);
-    return definition?.triggers;
+    if (!definition)
+    {
+        return undefined;
+    }
+    const config = ctx.registries.balance?.customTags;
+    const known = expandedByDefinition.get(definition);
+    if (known?.config === config)
+    {
+        return known.expanded.triggers;
+    }
+    const expanded = ExpandCustomTags(definition, config);
+    expandedByDefinition.set(definition, {
+        config,
+        expanded,
+    });
+    return expanded.triggers;
 }
 
 /** The pile names whose cards' triggers are live, [] when the rule is off. */
