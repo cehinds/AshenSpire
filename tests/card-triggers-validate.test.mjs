@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { contentBundle } from '../src/content/index.js';
 import { validateContent } from '../src/model/validate.js';
+import { CARD_TRIGGER_EXCLUDED_EVENTS, TRIGGER_EVENTS } from '../src/model/schemas.js';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/card-triggers.json', import.meta.url)));
 const CARD_TAG_FAMILY = 'card';
@@ -72,4 +73,26 @@ test('a card trigger with an unknown field is refused', () =>
         ],
     };
     assert.ok(triggerErrors(broken).some(error => error.path.endsWith('triggers[0].bogus')));
+});
+
+test('a card trigger on an enemy-phase event is refused with a clear error', () =>
+{
+    const watch = fixture.cards.find(card => card.id === fixture.watchId);
+    const broken = {
+        ...watch,
+        triggers: [
+            {
+                ...watch.triggers[0],
+                on: CARD_TRIGGER_EXCLUDED_EVENTS[0],
+            },
+        ],
+    };
+    const errors = triggerErrors(broken).filter(error => error.path.endsWith('triggers[0].on'));
+    assert.equal(errors.length, 1);
+    assert.match(errors[0].msg, /never fires/);
+});
+
+test('a relic may still use every engine event the card list leaves out', () =>
+{
+    assert.ok(TRIGGER_EVENTS.includes(CARD_TRIGGER_EXCLUDED_EVENTS[0]));
 });

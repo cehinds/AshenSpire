@@ -399,7 +399,7 @@ const TRIGGER_FIELDS = new Set([
     'allowSecondary',
 ]);
 
-export function validateTriggers(triggers, path, vctx)
+export function validateTriggers(triggers, path, vctx, excludeEvents = [])
 {
     const { err } = vctx;
     if (!Array.isArray(triggers))
@@ -425,6 +425,10 @@ export function validateTriggers(triggers, path, vctx)
         if (!TRIGGER_EVENTS.includes(trig.on))
         {
             err(`${p}.on`, `Unknown trigger event '${trig.on}' (closed set, SPEC §3.10)`);
+        }
+        if (excludeEvents.includes(trig.on))
+        {
+            err(`${p}.on`, `Trigger event '${trig.on}' is not available here (it never fires)`);
         }
         if (trig.if !== undefined)
         {

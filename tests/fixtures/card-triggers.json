@@ -145,6 +145,39 @@
         }
       ],
       "textTemplate": "Gain {block} Block."
+    },
+    {
+      "id": "fixture.trigger.turnStart",
+      "name": "Fixture Turn Start",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "triggers": [
+        {
+          "on": "ownerTurnStart",
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 3
+            }
+          ]
+        }
+      ]
     }
   ],
   "tags": [

@@ -5,6 +5,7 @@ import { contentBundle } from '../src/content/index.js';
 import { createRegistries } from '../src/model/registries.js';
 import { createCombat, dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
+import { fireOwnerHooks } from '../src/engine/triggers.js';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/card-triggers.json', import.meta.url)));
 const CARD_TAG_FAMILY = 'card';
@@ -153,4 +154,70 @@ test('cardTriggers.enabled false silences card triggers', () =>
     };
     playMover(combat);
     assert.equal(combat.player.block, MOVER_BLOCK);
+});
+
+const SEAT_A = 'seatA';
+const SEAT_B = 'seatB';
+const OWNER_TURN_START = 'ownerTurnStart';
+
+function emptyPiles(hand)
+{
+    return {
+        draw: [],
+        hand,
+        discard: [],
+        exhaust: [],
+    };
+}
+
+// Two seats in one combat: the solo combat's player is seat A, a copy of it seat B.
+function startCoop(handA, handB)
+{
+    const combat = startFight(withFixture(), handA);
+    const seatB = structuredClone(combat.player);
+    const seats = [
+        [SEAT_A, combat.player, combat.piles],
+        [SEAT_B, seatB, emptyPiles(handB.map((cardId, index) => ref(cardId, `b${index}`)))],
+    ];
+    combat.players = new Map(seats.map(([id, entity, piles]) => [id, { id, entity, piles }]));
+    combat.playerIdForEntity = entity => seats.find(seat => seat[1] === entity)?.[0] ?? null;
+    combat.playerKey = SEAT_A;
+    return {
+        combat,
+        seatB,
+    };
+}
+
+function queuedFor(combat, entity)
+{
+    return combat.queue.filter(action => action.owner === entity);
+}
+
+test('co-op: a card in another seat hand fires for that seat', () =>
+{
+    const { combat, seatB } = startCoop([], [fixture.watchId]);
+    combat.queue.length = 0;
+    combat.emit('cardPlayed', {});
+    assert.equal(queuedFor(combat, seatB).length, 1);
+    assert.ok(combat.triggerState.has(`card:${SEAT_B}:${fixture.watchId}#b0:0`));
+});
+
+test('co-op: each seat fires its own cards and a gate is per seat', () =>
+{
+    const { combat, seatB } = startCoop(['fixture.trigger.once'], ['fixture.trigger.once']);
+    combat.queue.length = 0;
+    combat.emit('cardPlayed', {});
+    combat.emit('cardPlayed', {});
+    assert.equal(queuedFor(combat, seatB).length, 1);
+    assert.equal(queuedFor(combat, combat.player).length, 1);
+});
+
+test('ownerTurnStart fires a card trigger for its own seat only', () =>
+{
+    const combat = startFight(withFixture(), ['fixture.trigger.turnStart']);
+    combat.queue.length = 0;
+    fireOwnerHooks(combat, combat.enemies[0], OWNER_TURN_START);
+    assert.equal(combat.queue.length, 0);
+    fireOwnerHooks(combat, combat.player, OWNER_TURN_START);
+    assert.equal(queuedFor(combat, combat.player).length, 1);
 });
