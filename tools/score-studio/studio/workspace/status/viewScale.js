@@ -9,11 +9,9 @@ import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ConfigureKit } from '../kit/kitHost.js';
 import { CloseMenu } from '../kit/menu.js';
-import { RegisterMenuSection } from '../menus/menubar.js';
 
 const { css, ids } = view;
 const TEXT = 'workspaceStatus.view';
-const VIEW_SECTION = 'view';
 const FIRST = 0;
 const NEXT = 1;
 const RESET_DIRECTION = 0;
@@ -266,7 +264,6 @@ export function InstallViewScale()
         return false;
     }
     ConfigureKit({ zoomFactor: () => scale.zoom });
-    RegisterMenuSection(VIEW_SECTION, ViewMenuItems);
     document.addEventListener(DomEvent.KeyDown, onViewKey);
     frame.addEventListener(view.events.wheel, onViewWheel, { passive: false });
     BuildTextScaleCss();
