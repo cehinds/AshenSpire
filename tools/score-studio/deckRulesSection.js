@@ -238,7 +238,7 @@ class DeckRulesSection
         const input = this.element.querySelector(`[id="${fieldId}"]`);
         input?.scrollIntoView?.({ block: 'nearest' });
         input?.focus();
-        return Boolean(input);
+        return Boolean(input) && this.#documentRef.activeElement === input;
     }
 }
 

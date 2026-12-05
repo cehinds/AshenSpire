@@ -200,3 +200,17 @@ export function FirstProblem(problems)
 {
     return problems[FIRST_PROBLEM] ?? null;
 }
+
+/** The rules file's text with its defaults replaced; everything else in it stays as it was. */
+export function DefaultsFileText(fileText, rules, indent)
+{
+    const file = JSON.parse(fileText);
+    const saved = {
+        ...file,
+        defaults: {
+            ...file.defaults,
+            ...Object.fromEntries(Object.values(RuleField).map(field => [field, rules[field]])),
+        },
+    };
+    return `${JSON.stringify(saved, null, indent)}\n`;
+}

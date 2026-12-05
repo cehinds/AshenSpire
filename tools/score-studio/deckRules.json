@@ -63,5 +63,10 @@
     "maxSize": "gallery.deckRules.maxSize",
     "rarityLimits": "gallery.deckRules.rarityLimit"
   },
-  "problemKey": "gallery.deckRules.problems."
+  "problemKey": "gallery.deckRules.problems.",
+  "save": {
+    "$note": "Where the Default deck rules dialog saves the defaults, and the JSON indent it keeps.",
+    "path": "tools/score-studio/deckRules.json",
+    "indent": 2
+  }
 }

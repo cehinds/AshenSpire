@@ -91,6 +91,7 @@ import { initCardEditorDock } from '../cardEditorDock.js';
 import { initDeckListPanel } from '../deckListPanel.js';
 import { initDeckWorkspace } from '../deckWorkspace.js';
 import { DeckFileUi } from '../deckFileUi.js';
+import { OpenDefaultDeckRules } from '../deckRulesDefaults.js';
 import { ImportExportUi } from '../importExportUi.js';
 import { PublishUi } from './publishUi.js';
 import { InitDeployPane } from './deployPaneMount.js';
@@ -354,6 +355,7 @@ function initDeckWorkspaceUi()
         openDeck: deckId => StudioUi.deckListPanelUi?.open(deckId),
         onViewStateChange: SaveWorkingContext,
         newDeck: () => StudioUi.deckFileUi?.OpenNew(),
+        openDefaultRules: () => StudioUi.deckListPanelUi?.openDefaultRules(),
     });
 }
 
@@ -409,6 +411,11 @@ function initDeckLists()
             SelectStudioItem(key);
         },
         openDeckManager: () => StudioUi.studioToolsUi.openDecksModal(),
+        openDefaultRules: options => OpenDefaultDeckRules({
+            ...options,
+            toast: Toast,
+            changed: SyncAllViews,
+        }),
         onViewStateChange: refreshDeckViewState,
         onOpen: () =>
         {

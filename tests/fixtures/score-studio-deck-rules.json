@@ -315,5 +315,8 @@
       "id": "deck-rule-max-size",
       "expectedChange": {}
     }
+  },
+  "save": {
+    "path": "tools/score-studio/deckRules.json"
   }
 }

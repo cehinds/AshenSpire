@@ -277,6 +277,7 @@
     "setActive": "Set active",
     "test": "Test deck",
     "export": "Export deck",
+    "defaultRules": "Default deck rules…",
     "delete": "Delete deck…",
     "noClass": "No class",
     "noDecks": "No other deck",
@@ -337,7 +338,15 @@
       "notWhole": "{field} must be a whole number.",
       "belowLimit": "{field} must be at least {limit}.",
       "minOverMax": "{field} must not be above the largest deck ({limit})."
-    }
+    },
+    "defaultsHeading": "Default deck rules",
+    "defaultsNote": "A deck that sets no rules of its own follows these.",
+    "defaultsSave": "Save",
+    "defaultsCancel": "Cancel",
+    "defaultsSaved": "Saved the default deck rules.",
+    "defaultsFailed": "Could not save the default deck rules: {error}",
+    "defaultsOffline": "The default deck rules can only be saved from the local Studio.",
+    "defaultsMenu": "Default deck rules…"
   },
   "deckSort": {
     "$note": "Sorting and grouping the open deck's rows, and its stats strip.",

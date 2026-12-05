@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { withKitDom } from './helpers/dom.mjs';
 import { CreateDeckRulesSection } from '../tools/score-studio/deckRulesSection.js';
+import { IsEditableContentPath } from '../tools/owner/ownerPaths.mjs';
 import {
+  DefaultsFileText,
   DeckWithRules,
   ResetRuleField,
   RuleFieldId,
@@ -165,3 +167,29 @@ test('focusing a field opens the block and moves the focus to it', () => withKit
   assert.equal(dom.document.activeElement, byId('deck-rule-min-size'));
   assert.equal(section.focusField('no-such-field'), false);
 }));
+
+const rulesPath = new URL('../tools/score-studio/deckRules.json', import.meta.url);
+const SAVE_INDENT = 2;
+
+test('saving the defaults rewrites only the defaults and leaves the rest of the file as it was', () =>
+{
+  const fileText = readFileSync(rulesPath, 'utf8');
+  const file = JSON.parse(fileText);
+  assert.equal(DefaultsFileText(fileText, file.defaults, SAVE_INDENT), fileText);
+  const changed = DefaultsFileText(fileText, { ...file.defaults, maxSize: 50 }, SAVE_INDENT);
+  const expected = {
+    ...file,
+    defaults: {
+      ...file.defaults,
+      maxSize: 50,
+    },
+  };
+  assert.deepEqual(JSON.parse(changed), expected);
+  assert.equal(changed.split('\n').length, fileText.split('\n').length);
+});
+
+test('the content API may read and save the rules file', () =>
+{
+  assert.equal(IsEditableContentPath(fixture.save.path), true);
+  assert.equal(fixture.save.path, JSON.parse(readFileSync(rulesPath, 'utf8')).save.path);
+});

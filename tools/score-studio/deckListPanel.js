@@ -807,6 +807,15 @@ export function initDeckListPanel(ctx)
         rehost: () => ctx.hostEntity?.(expandedBody?.isConnected
             ? expandedBody
             : null),
+        // Opens the Default deck rules modal; the page supplies the dialog and its save.
+        openDefaultRules: () => ctx.openDefaultRules?.({
+            document,
+            rarities: barTable.rarities,
+            classOptions,
+            classLabel,
+        }),
+        // Focuses the Deck rules input with this id; true when the focus landed there.
+        focusRule: fieldId => rulesSection.focusField(fieldId),
         viewState: () => ({
             deckId: activeDeckId,
             search: search.value,
