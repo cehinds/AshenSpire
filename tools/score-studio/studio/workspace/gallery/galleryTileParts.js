@@ -103,7 +103,7 @@ export function MoreButton(entry, tile)
         attributes.ariaLabel,
         StudioText('workspaceGallery.tile.actionsLabel', { name: entry.name }),
     );
-    BindMenu(more, () => TileMenuEntries(entry, tile), true);
+    BindMenu(more, () => TileMenuEntries(entry, tile));
     return more;
 }
 

@@ -1,4 +1,4 @@
-// The workspace's one menu: placed inside the frame, flipped and clamped at its edges, closed
+// The workspace's one menu: placed under its anchor inside the frame, never over it, closed
 // by an outside click or Escape. An entry with no action is shown disabled, never faked.
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
@@ -6,6 +6,7 @@ import { DomEvent, KeyName } from '../../kit/dom.js';
 import { El, Pixels } from './el.js';
 import { FoldMenuHeads } from './fold.js';
 import { MenuKey } from './menuKeys.js';
+import { MenuPosition } from './menuPlace.js';
 import { EntryTip, KitFrame, KitZoom } from './kitHost.js';
 import { WorkspaceToast } from './toast.js';
 
@@ -81,27 +82,6 @@ export function AnchorMenu(anchor)
     anchor.classList.add(classes.open);
 }
 
-/** Where a menu goes, in frame pixels: under the anchor, or above it when there is no room. */
-export function MenuPosition({ anchorBox, hostBox, zoom, menuSize, alignRight })
-{
-    const below = (anchorBox.bottom - hostBox.top) / zoom + menu.gapPx;
-    const roomBelow = hostBox.height / zoom - below;
-    const above = (anchorBox.top - hostBox.top) / zoom - menuSize.height - menu.gapPx;
-    const preferred = roomBelow < menuSize.height
-        ? above
-        : below;
-    const bottomLimit = hostBox.height / zoom - menuSize.height - menu.edgePx;
-    const top = Math.max(menu.edgePx, Math.min(preferred, bottomLimit));
-    const left = alignRight
-        ? (anchorBox.right - hostBox.left) / zoom - menuSize.width
-        : (anchorBox.left - hostBox.left) / zoom;
-    const rightLimit = hostBox.width / zoom - menuSize.width - menu.edgePx;
-    return {
-        top,
-        left: Math.max(menu.edgePx, Math.min(left, rightLimit)),
-    };
-}
-
 function installDismiss()
 {
     if (state.dismissInstalled)
@@ -143,35 +123,32 @@ function visibleBox(frame)
     };
 }
 
-// A menu taller than the frame scrolls inside it instead of running off the screen.
-function limitHeight(menuNode, host)
+function applyScroll(menuNode)
 {
-    const room = host.height / KitZoom() - 2 * menu.edgePx;
-    menuNode.style.maxHeight = Pixels(room);
     Object.entries(menu.scrollStyle).forEach(([property, value]) =>
     {
         menuNode.style.setProperty(property, value);
     });
 }
 
-/** Puts the menu in the frame next to the anchor and makes it the open menu. */
-export function PlaceMenu(menuNode, anchor, alignRight)
+/** Puts the menu in the frame under the anchor and makes it the open menu. */
+export function PlaceMenu(menuNode, anchor)
 {
     const frame = KitFrame();
     installDismiss();
+    menuNode.style.maxHeight = menu.naturalHeight;
     frame.append(menuNode);
-    const host = visibleBox(frame);
-    limitHeight(menuNode, host);
     const position = MenuPosition({
         anchorBox: anchor.getBoundingClientRect(),
-        hostBox: host,
+        hostBox: visibleBox(frame),
         zoom: KitZoom(),
         menuSize: {
             width: menuNode.offsetWidth,
             height: menuNode.offsetHeight,
         },
-        alignRight,
     });
+    applyScroll(menuNode);
+    menuNode.style.maxHeight = Pixels(position.maxHeight);
     menuNode.style.top = Pixels(position.top);
     menuNode.style.left = Pixels(position.left);
     state.openMenu = menuNode;
@@ -271,18 +248,18 @@ function buildEntry(entry)
 }
 
 /** Opens a menu of entries ({ label, icon, hint, tip, danger, run, remove }, "-" or { head }). */
-export function ShowMenu(anchor, items, alignRight)
+export function ShowMenu(anchor, items)
 {
     CloseMenu();
     const menuNode = El(tags.div, classes.menu);
     menuNode.append(...items.map(buildEntry));
     const label = anchor.getAttribute(menu.ariaLabelAttribute);
     FoldMenuHeads(menuNode, anchor.id || label || anchor.textContent);
-    PlaceMenu(menuNode, anchor, alignRight);
+    PlaceMenu(menuNode, anchor);
 }
 
 /** Makes a button open (and close) a menu; items may be a function that builds them. */
-export function BindMenu(button, items, alignRight)
+export function BindMenu(button, items)
 {
     button.dataset[menu.anchorDataKey] = menu.anchorDataValue;
     button.addEventListener(DomEvent.Click, event =>
@@ -296,7 +273,7 @@ export function BindMenu(button, items, alignRight)
         const entries = typeof items === 'function'
             ? items()
             : items;
-        ShowMenu(button, entries, alignRight);
+        ShowMenu(button, entries);
         AnchorMenu(button);
     });
 }

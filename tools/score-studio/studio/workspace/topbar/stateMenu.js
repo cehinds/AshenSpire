@@ -35,14 +35,14 @@ function showStateTips(entries)
 }
 
 /** Opens a menu and gives its state-off rows their own tips. */
-export function ShowStateMenu(anchor, entries, alignRight)
+export function ShowStateMenu(anchor, entries)
 {
-    ShowMenu(anchor, entries, alignRight);
+    ShowMenu(anchor, entries);
     showStateTips(entries);
 }
 
 /** Makes a button open (and close) a menu that is built each time it opens. */
-export function BindStateMenu(button, buildEntries, alignRight)
+export function BindStateMenu(button, buildEntries)
 {
     button.dataset[menu.anchorDataKey] = menu.anchorDataValue;
     button.addEventListener(DomEvent.Click, (event) =>
@@ -53,7 +53,7 @@ export function BindStateMenu(button, buildEntries, alignRight)
             CloseMenu();
             return;
         }
-        ShowStateMenu(button, buildEntries(), alignRight);
+        ShowStateMenu(button, buildEntries());
         AnchorMenu(button);
     });
 }

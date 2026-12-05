@@ -102,7 +102,7 @@ function buildMoreButton(row)
 {
     const button = MenuButton();
     button.setAttribute(attributes.ariaLabel, text('moreLabel', { name: row.name }));
-    BindMenu(button, () => rowMenuEntries(row), true);
+    BindMenu(button, () => rowMenuEntries(row));
     return button;
 }
 

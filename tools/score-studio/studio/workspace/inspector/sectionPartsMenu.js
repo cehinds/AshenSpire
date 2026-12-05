@@ -160,6 +160,6 @@ export function TogglePartsMenu(anchor, sectionId, card, onLayout)
         refill: () => refillMenu(node, context),
     };
     fillMenu(node, context);
-    PlaceMenu(node, anchor, true);
+    PlaceMenu(node, anchor);
     AnchorMenu(anchor);
 }
