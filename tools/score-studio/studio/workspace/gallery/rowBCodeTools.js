@@ -37,11 +37,23 @@ function buildCaret()
     return caret;
 }
 
+/** The tools to draw: hidden ones skipped, and no separator first, last or doubled. */
+export function VisibleCodeTools(tools)
+{
+    const shown = tools.filter(tool => !tool.hidden);
+    return shown.filter((tool, index) =>
+    {
+        const previous = shown[index - 1];
+        const lonely = !previous || previous.separator || index === shown.length - 1;
+        return !(tool.separator && lonely);
+    });
+}
+
 /** The strip: the mockup's buttons, separators and carets, all disabled. */
 export function BuildCodeTools()
 {
     const bar = El(tags.span, classes.bar);
-    for (const tool of codeTools.tools)
+    for (const tool of VisibleCodeTools(codeTools.tools))
     {
         if (tool.separator)
         {
