@@ -74,12 +74,12 @@ function entryOf(card, action, anchor)
 }
 
 // Puts each pick menu that is not a Studio action right after the action it names.
-function withPickMenus(card, actions, entries, anchor)
+function withPickMenus(card, entries, anchor)
 {
     const result = [...entries];
     for (const pick of ExtraPickMenus())
     {
-        const index = actions.findIndex((action) => action.label === pick.after);
+        const index = result.findIndex((entry) => entry.label === pick.after);
         const position = index < 0
             ? result.length
             : index + 1;
@@ -94,7 +94,7 @@ function studioItems(card, anchor)
     WithCardSelected(card.id, () => actions.push(...CardMenuActions()));
     const shown = actions.filter((action) => !isSkipped(action));
     const entries = shown.map((action) => entryOf(card, action, anchor));
-    return withPickMenus(card, shown, entries, anchor);
+    return withPickMenus(card, entries, anchor);
 }
 
 function tightItem(card, fieldId, anchor)
