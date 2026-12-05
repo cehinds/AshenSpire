@@ -96,9 +96,7 @@ test('a trigger scope parents the actions it queued, and children list them', ()
     RunCommandCause(combat, INTENT, () =>
     {
         const eventToken = BeginEventCause(combat, event);
-        const triggerToken = BeginTriggerCause(combat, {
-            key: 'fixture:key',
-        });
+        const triggerToken = BeginTriggerCause(combat, 'fixture:key');
         combat.queue.push(reaction);
         EndTriggerCause(triggerToken);
         EndEventCause(eventToken);

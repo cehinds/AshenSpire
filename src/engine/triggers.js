@@ -318,13 +318,22 @@ function maybeFire(ctx, key, trigger, owner, event, origin = null, rangeCarrier 
 
   st.fires += 1;
   st.turnFires += 1;
+  const triggerCause = Causes.BeginTriggerCause(ctx, key, origin);
+  try {
+    enqueueTriggerActions(ctx, key, trigger, owner, event, target, origin, rangeCarrier);
+  } finally {
+    Causes.EndTriggerCause(triggerCause);
+  }
+  return true;
+}
+
+function enqueueTriggerActions(ctx, key, trigger, owner, event, target, origin, rangeCarrier) {
   const actions=[];
   for (const [effectIndex,eff] of (trigger.do || []).entries()) {
     const inherited=RangeLineage.inheritedRangeAction(ctx,key,owner,event,eff,effectIndex,null,rangeCarrier);
     actions.push({ effect: eff, source: owner, owner, target, ...(inherited ? {card:inherited.carrier} : {}), meta: { event, ...(inherited ? {rangeSiteBatches:inherited.batches} : {}), ...(origin ? { triggeredBy: { ...origin, ownerId: owner?.id ?? null } } : {}) } });
   }
   for(const action of RangeLineage.acceptIndependentTrigger(ctx,owner,actions,key))ctx.enqueue(action);
-  return true;
 }
 
 // Best-effort contextual entity for a trigger's effects: the event's target
@@ -372,8 +381,13 @@ function firePhase(ctx, enemy, phase, index, event) {
   if (once && st.fires > 0) return;
   if (phase.if && !evalPredicate(ctx, phase.if, { owner: enemy, target: ctx.player, event })) return;
   st.fires += 1;
-  for (const eff of phase.do || []) {
-    ctx.enqueue({ effect: eff, source: enemy, owner: enemy, target: ctx.player, meta: { event } });
+  const phaseCause = Causes.BeginTriggerCause(ctx, key, { kind: 'phase', id: enemy.enemyId });
+  try {
+    for (const eff of phase.do || []) {
+      ctx.enqueue({ effect: eff, source: enemy, owner: enemy, target: ctx.player, meta: { event } });
+    }
+  } finally {
+    Causes.EndTriggerCause(phaseCause);
   }
   for (const moveId of phase.unlockMoves || []) {
     if (!enemy.unlockedMoves.includes(moveId)) enemy.unlockedMoves.push(moveId);

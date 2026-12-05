@@ -176,6 +176,15 @@ function commandLabel(intent)
     };
 }
 
+function triggerLabel(key, origin)
+{
+    return {
+        key,
+        originKind: origin?.kind ?? null,
+        originId: origin?.id ?? null,
+    };
+}
+
 function eventLabel(event)
 {
     return {
@@ -353,7 +362,7 @@ export function BeginTriggerCause(context, source)
     {
         return null;
     }
-    return beginScope(tracker, CAUSE_KINDS.trigger, source, null, context);
+    return beginScope(tracker, CAUSE_KINDS.trigger, triggerLabel(key, origin), null, context);
 }
 
 /** Close a trigger scope; the actions it enqueued are caused by it. */
