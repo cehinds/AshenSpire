@@ -138,6 +138,7 @@
     "layoutsExportedSkipped": "Exported {count} saved layouts. Left out as too big: {names}.",
     "layoutsExportedFirst": "Exported the first {count} saved layouts. A file holds {max} at most.",
     "layoutTooBig": "That layout is too big to keep: {max} characters at most.",
+    "layoutUnsafe": "This layout can't be saved: it would not load again. Reset the layout, then save.",
     "layoutLibraryFull": "The library is full: {max} saved layouts at most. Delete one first.",
     "layoutImportFailed": "Import failed. {problem}",
     "undo": "Undo",

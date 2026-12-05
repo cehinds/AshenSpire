@@ -2,6 +2,7 @@
 // layouts a file brings in. Each action changes the store and says so in a toast.
 import layoutManager from '../config/layoutManager.json' with { type: 'json' };
 import { Say } from '../panels/panelsActions.js';
+import { IsSafePanels } from '../panels/panelsLayoutCheck.js';
 import { LayoutConfig } from '../panels/panelsShared.js';
 import {
     AddImportedLayouts,
@@ -98,6 +99,20 @@ export function LayoutFitsLibrary(entry)
         return true;
     }
     Say(messages.tooBig, { max: MaxLayoutBytes() });
+    return false;
+}
+
+/**
+ * True when these panels pass the check a reload runs on saved layouts, so a saved copy is not
+ * skipped on the next start; when not, it says so and returns false.
+ */
+export function PanelsReloadSafely(panels)
+{
+    if (IsSafePanels(panels))
+    {
+        return true;
+    }
+    Say(messages.unsafe);
     return false;
 }
 
