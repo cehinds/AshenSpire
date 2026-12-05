@@ -128,3 +128,9 @@ export function NoteEntry(noteId, time)
         unique: true,
     };
 }
+
+/** The words of a cause: "← caused by event damageDealt". */
+export function CauseText(parent)
+{
+    return StudioText(`${ROWS_ROOT}.causedBy`, parent);
+}

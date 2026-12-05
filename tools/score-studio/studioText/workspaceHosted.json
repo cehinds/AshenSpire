@@ -74,6 +74,7 @@
     "stackToggle": "... {count} more stack lines",
     "stackFoldTip": "Show or fold the whole stack.",
     "detailFoldTip": "Show or fold the raw payload.",
+    "causeTip": "Scroll to the row that caused this one.",
     "badgeTip": "{count} errors in Output.",
     "copyFormat": {
       "$note": "One copied line. {repeat} is empty for a single line.",
@@ -123,6 +124,7 @@
       "failed": "✖ {type}{fields}: {error}",
       "held": "⏸ held {type}{fields}",
       "event": "{type}{fields}",
+      "causedBy": "← caused by {kind} {name}",
       "field": " {key}={value}"
     },
     "notes": {
@@ -130,8 +132,8 @@
       "connected": "Game connected to the debugger.",
       "paused": "Game paused: commands are held until Step or Run.",
       "running": "Game running.",
-      "stepArmed": "Step: the next command runs, then the game pauses again.",
-      "stepReplayed": "Step: released the held command."
+      "stepArmed": "Step: one command runs, then the game pauses again.",
+      "stepReplayed": "Step: played the held command."
     },
     "tips": {
       "$note": "The tips on the Pause and Step buttons.",

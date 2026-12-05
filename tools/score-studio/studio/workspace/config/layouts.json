@@ -241,7 +241,7 @@
         "open": ["J", "U", "F", "L"],
         "place": { "F": "left" },
         "autoHide": { "left": false, "right": true, "bottom": false },
-        "sizes": { "left": 280, "bottom": 0.15 }
+        "sizes": { "left": 280, "bottom": 0.4 }
       },
       {
         "id": "assetEditing",

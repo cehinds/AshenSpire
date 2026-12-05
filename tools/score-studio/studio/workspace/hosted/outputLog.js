@@ -105,7 +105,7 @@ export function CreateOutputLog(maxLines = output.maxLines)
     }
 
     return {
-        /** Adds { level, source, message, stack?, detail?, unique?, time? }; returns its line. */
+        /** Adds { level, source, message, stack?, detail?, cause?, unique?, time? }; returns its line. */
         Add(entry)
         {
             const time = entry.time ?? Date.now();
@@ -126,6 +126,7 @@ export function CreateOutputLog(maxLines = output.maxLines)
                 message: entry.message,
                 stack: entry.stack ?? NO_TEXT,
                 detail: entry.detail ?? NO_TEXT,
+                cause: entry.cause ?? null,
                 count: FIRST_COUNT,
             };
             lines.push(line);
@@ -151,6 +152,13 @@ export function CreateOutputLog(maxLines = output.maxLines)
                 counts[line.level] += line.count;
             });
             return counts;
+        },
+
+        /** Drops one line by id (a held command's row, once it has played). */
+        Remove(id)
+        {
+            lines = lines.filter((line) => line.id !== id);
+            tell(null);
         },
 
         Clear()

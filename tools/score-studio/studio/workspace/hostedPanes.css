@@ -99,3 +99,9 @@ body.studio-body [data-studio-hosted] .content-editor
     overflow-wrap: anywhere;
     text-overflow: clip;
 }
+
+.output-flash
+{
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}

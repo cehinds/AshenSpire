@@ -80,6 +80,30 @@ function foldButton(line, unfolded, toggle)
     return button;
 }
 
+function showParent(parentLine)
+{
+    const parent = document.querySelector(`[data-${output.dataLineAttribute}="${parentLine}"]`);
+    if (!parent)
+    {
+        return;
+    }
+    parent.scrollIntoView({ block: output.flash.block });
+    parent.classList.add(output.flash.className);
+    setTimeout(() => parent.classList.remove(output.flash.className), output.flash.ms);
+}
+
+function causeButton(cause)
+{
+    const button = El(tags.button, classes.ctlGhost, cause.text);
+    button.title = words('causeTip');
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        showParent(cause.parentLine);
+    });
+    return button;
+}
+
 function rowFor(line, unfolded, toggle)
 {
     const levelClass = output.levelClass[line.level] ?? line.level;
@@ -95,6 +119,10 @@ function rowFor(line, unfolded, toggle)
     if (line.count > FIRST_COUNT)
     {
         row.append(El(tags.span, classes.resultFile, words('copyFormat.repeat', line)));
+    }
+    if (line.cause?.parentLine)
+    {
+        row.append(causeButton(line.cause));
     }
     row.append(copyButton(line));
     if (moreStackCount(line) > FIRST_LINE || line.detail)

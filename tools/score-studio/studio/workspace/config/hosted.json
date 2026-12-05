@@ -232,6 +232,12 @@
       "background": "var(--red)",
       "color": "#fff"
     },
+    "flash": {
+      "$note": "Pressing a row's cause scrolls to the row that caused it and lights it for ms.",
+      "block": "center",
+      "className": "output-flash",
+      "ms": 1500
+    },
     "dataLineId": "outputLine",
     "dataLineAttribute": "output-line",
     "clipboardType": "text/plain",

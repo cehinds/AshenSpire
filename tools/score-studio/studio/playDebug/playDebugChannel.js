@@ -6,6 +6,7 @@ import config from './playDebug.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { OutputLog } from '../workspace/hosted/outputLog.js';
 import {
+    CauseText,
     CommandEntries,
     EventEntries,
     HeldEntry,
@@ -23,6 +24,9 @@ const state = {
     held: NO_COUNT,
 };
 const listeners = new Set();
+// Output line ids by held command id and by cause id, so rows can be dropped and linked.
+const heldLines = new Map();
+const causeLines = new Map();
 let installed = false;
 
 function frameWindow()
@@ -61,7 +65,55 @@ function send(kind, payload)
 
 function write(entries)
 {
-    entries.forEach((entry) => OutputLog.Add(entry));
+    return entries.map((entry) => OutputLog.Add(entry));
+}
+
+function withCause(entry, info)
+{
+    if (!info)
+    {
+        return entry;
+    }
+    return {
+        ...entry,
+        cause: {
+            text: CauseText(info.parent),
+            parentLine: causeLines.get(info.rowId) ?? null,
+        },
+    };
+}
+
+function onCommand(payload)
+{
+    if (payload.heldId !== null && payload.heldId !== undefined)
+    {
+        OutputLog.Remove(heldLines.get(payload.heldId));
+        heldLines.delete(payload.heldId);
+    }
+    const [line] = write(CommandEntries(payload, Date.now()));
+    if (line && payload.causeId)
+    {
+        causeLines.set(payload.causeId, line.id);
+    }
+}
+
+function onEvents(payload)
+{
+    EventEntries(payload, Date.now()).forEach((entry, index) =>
+    {
+        const info = payload.causes?.[index];
+        const [line] = write([withCause(entry, info)]);
+        if (info)
+        {
+            causeLines.set(info.id, line.id);
+        }
+    });
+}
+
+function onHeld(payload)
+{
+    const [line] = write([HeldEntry(payload, Date.now())]);
+    heldLines.set(payload.id, line.id);
 }
 
 function noteChange(before, after)
@@ -84,6 +136,8 @@ function onReady()
     state.mode = modes.running;
     state.permits = NO_COUNT;
     state.held = NO_COUNT;
+    heldLines.clear();
+    causeLines.clear();
     send(toGame.hello, { badgeText: StudioText(config.hello.badgeKey) });
     write([NoteEntry('connected', Date.now())]);
     notify();
@@ -111,9 +165,9 @@ const handlers = {
     [toStudio.key]: onKey,
     [toStudio.ready]: onReady,
     [toStudio.state]: onState,
-    [toStudio.command]: (payload) => write(CommandEntries(payload, Date.now())),
-    [toStudio.events]: (payload) => write(EventEntries(payload, Date.now())),
-    [toStudio.held]: (payload) => write([HeldEntry(payload, Date.now())]),
+    [toStudio.command]: onCommand,
+    [toStudio.events]: onEvents,
+    [toStudio.held]: onHeld,
 };
 
 /** Starts listening to the game in the Playtest frame; safe to call twice. */
