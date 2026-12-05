@@ -28,6 +28,12 @@
     },
     "classlessTip": "Lists any class can use."
   },
+  "button": {
+    "$note": "The Deploy button in the pane head: the short label with the count, and the full words as its tip.",
+    "label": "▶ Deploy ({count})",
+    "full": "Deploy {count} & Play",
+    "fullTip": "{full}: {tip}"
+  },
   "mode": {
     "$note": "The deploy mode dropdown.",
     "search": "Search modes…"

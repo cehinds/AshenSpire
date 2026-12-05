@@ -886,7 +886,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/deploy/deployTools.js": {
-      "max": 14
+      "max": 13
     },
     "tools/score-studio/studio/workspace/dialogs/dialogFrame.js": {
       "max": 1
