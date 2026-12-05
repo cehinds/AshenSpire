@@ -220,3 +220,64 @@ test('a bad file is rejected with a message and adds nothing', () =>
         assert.ok(result.problem, text);
     });
 });
+
+const EMPTY_PANELS = { tree: {}, zones: {} };
+const ONE_LAYOUT_NAME = 'n';
+const OVER_LIMIT = 2;
+
+function fileWith(changes)
+{
+    return throughFile({
+        $schema: LayoutConfig.schema,
+        name: ONE_LAYOUT_NAME,
+        panels: EMPTY_PANELS,
+        ...changes,
+    });
+}
+
+test('a file with the wrong shape inside is refused with a message, never a throw', () =>
+{
+    const protoTree = '{"$schema":"' + LayoutConfig.schema
+        + '","panels":{"tree":{"__proto__":{"x":1}},"zones":{}}}';
+    const badFiles = [
+        fileWith({ foldedSections: [1] }),
+        fileWith({ panels: { tree: 'abc', zones: {} } }),
+        fileWith({ panels: { tree: {}, zones: { center: 'abc' } } }),
+        fileWith({ panels: { tree: { a: null }, zones: {} } }),
+        fileWith({ panels: { tree: { a: [1] }, zones: {} } }),
+        fileWith({ name: {} }),
+        fileWith({ name: '   ' }),
+        fileWith({ name: 'x'.repeat(LayoutConfig.library.maxNameLength + 1) }),
+        protoTree,
+    ];
+    badFiles.forEach((text) =>
+    {
+        const result = ReadLayoutImport(text);
+        assert.deepEqual(result.entries, [], text);
+        assert.ok(result.problem, text);
+    });
+});
+
+test('a file over the size or layout count is refused and says why', () =>
+{
+    const one = JSON.parse(fileWith({}));
+    const many = Array(LayoutConfig.library.maxImportLayouts + 1).fill(one);
+    const bundle = { $schema: LayoutConfig.library.bundleSchema, layouts: many };
+    const tooMany = ReadLayoutImport(throughFile(bundle));
+    assert.deepEqual(tooMany.entries, []);
+    assert.ok(tooMany.problem.includes(String(LayoutConfig.library.maxImportLayouts)));
+    const huge = fileWith({ name: 'x'.repeat(LayoutConfig.library.maxImportBytes * OVER_LIMIT) });
+    const tooBig = ReadLayoutImport(huge);
+    assert.deepEqual(tooBig.entries, []);
+    assert.ok(tooBig.problem.includes(String(LayoutConfig.library.maxImportBytes)));
+});
+
+test('a bundle at the layout cap imports in good time', () =>
+{
+    const one = JSON.parse(fileWith({}));
+    const many = Array(LayoutConfig.library.maxImportLayouts).fill(one);
+    const bundle = { $schema: LayoutConfig.library.bundleSchema, layouts: many };
+    const result = ReadLayoutImport(throughFile(bundle));
+    assert.equal(result.problem, null);
+    assert.equal(AddImportedLayouts([], result.entries).length, many.length);
+});

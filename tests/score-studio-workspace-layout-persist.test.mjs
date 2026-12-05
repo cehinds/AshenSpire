@@ -222,6 +222,28 @@ test('Reset layout goes back to the saved default, folds included', () =>
   assert.equal(GetLayoutName(), MINE);
 });
 
+test('a corrupt stored layout is dropped, even as the default, and start-up falls back', () =>
+{
+  keepTwoLayouts();
+  const record = JSON.parse(store.get(LIBRARY_STORAGE_KEY));
+  record.savedLayouts.push({ name: 'Bad', panels: { tree: 'abc', zones: 5 }, folded: [] });
+  record.savedLayouts.push({ name: 'Worse', panels: { tree: { a: null }, zones: {} } });
+  record.defaultLayout = 'Bad';
+  store.set(LIBRARY_STORAGE_KEY, JSON.stringify(record));
+  dropDockStorage();
+  startOver();
+  globalThis.location = { search: '?layout=Bad' };
+  StartPanels();
+  assert.deepEqual(GetSavedLayouts().map((layout) => layout.name), [MINE, OTHER]);
+  startOver();
+  globalThis.location = { search: '' };
+  StartPanels();
+  const builtIn = FreshStart(null, [], null);
+  assert.deepEqual(GetPanels(), builtIn.panels);
+  ResetAllPanels();
+  assert.equal(GetLayoutName(), builtIn.name);
+});
+
 test('Reset layout with no chosen default is the built-in default', () =>
 {
   useStorage('');

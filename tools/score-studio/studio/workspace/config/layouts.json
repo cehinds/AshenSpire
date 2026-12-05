@@ -20,8 +20,17 @@
       "importUnknownSchema": "workspacePanels.library.importUnknownSchema",
       "importNoPanels": "workspacePanels.library.importNoPanels",
       "importEmpty": "workspacePanels.library.importEmpty",
-      "importedName": "workspacePanels.library.importedName"
+      "importedName": "workspacePanels.library.importedName",
+      "importBadName": "workspacePanels.library.importBadName",
+      "importTooBig": "workspacePanels.library.importTooBig",
+      "importTooMany": "workspacePanels.library.importTooMany"
     },
+    "unsafeKeys": ["__proto__", "constructor", "prototype"],
+    "$note_unsafeKeys": "Keys a layout file or stored layout may not use in its tree or zones.",
+    "maxImportBytes": 1048576,
+    "$note_maxImportBytes": "The largest layout file an import reads, in characters.",
+    "maxImportLayouts": 50,
+    "$note_maxImportLayouts": "The most layouts one import file may hold.",
     "nameKey": "name",
     "$note_nameKey": "The field of a layout file that names it.",
     "layoutsKey": "layouts",

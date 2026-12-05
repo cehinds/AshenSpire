@@ -2,6 +2,7 @@
 // page opened with ?layout=... still has them. A reload brings them back.
 import persist from '../config/panelsPersist.json' with { type: 'json' };
 import workspaceConfig from '../config/workspace.json' with { type: 'json' };
+import { IsSafePanels } from './panelsLayoutCheck.js';
 import {
     ReadStored,
     WriteStored,
@@ -19,8 +20,8 @@ const STORAGE_KEY = `${workspaceConfig.storageKey}${library.storageSuffix}`;
 function isSavedLayout(entry)
 {
     return typeof entry?.name === 'string'
-        && Boolean(entry.panels?.tree)
-        && Boolean(entry.panels?.zones);
+        && Boolean(entry.name.trim())
+        && IsSafePanels(entry.panels);
 }
 
 function keptLayout(entry)

@@ -1302,8 +1302,11 @@
     "tools/score-studio/studio/workspace/panels/panelsInteraction.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/panels/panelsLayoutCheck.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/workspace/panels/panelsLayoutLibrary.js": {
-      "max": 1
+      "max": 3
     },
     "tools/score-studio/studio/workspace/panels/panelsLayoutPersist.js": {
       "max": 3

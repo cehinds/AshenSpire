@@ -14,6 +14,10 @@ import {
     SavedLayoutEntry,
 } from './panelsLayoutsModel.js';
 import {
+    IsFoldList,
+    IsSafePanels,
+} from './panelsLayoutCheck.js';
+import {
     ClonePlain,
     LayoutConfig,
     ONE,
@@ -23,6 +27,11 @@ import {
 const NOT_FOUND = -1;
 const { library } = LayoutConfig;
 const { textKeys } = library;
+
+function isPlainObject(value)
+{
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
 
 function builtInWords()
 {
@@ -36,9 +45,9 @@ export function IsDefaultLayout(savedLayouts, defaultKey, layout)
 }
 
 /** The name with the first free copy number added: "My edit", then "My edit 2", "My edit 3". */
-export function UniqueLayoutName(name, savedLayouts, ignoreName)
+export function UniqueLayoutName(name, savedLayouts, ignoreName, builtInNames = builtInWords())
 {
-    const taken = [...builtInWords(), ...savedLayouts.map((layout) => layout.name)]
+    const taken = [...builtInNames, ...savedLayouts.map((layout) => layout.name)]
         .filter((word) => !ignoreName || !SameLayoutName(word, ignoreName));
     const isFree = (candidate) => !taken.some((word) => SameLayoutName(word, candidate));
     let number = library.firstCopyNumber;
@@ -134,19 +143,56 @@ export function LayoutBundleJson(savedLayouts, zoneFit)
     };
 }
 
+function importName(file)
+{
+    const raw = file[library.nameKey];
+    if (raw === undefined)
+    {
+        return StudioText(textKeys.importedName);
+    }
+    if (typeof raw !== 'string' || !raw.trim())
+    {
+        return null;
+    }
+    return raw.trim().length > library.maxNameLength
+        ? null
+        : raw.trim();
+}
+
+function readPanels(file)
+{
+    const folds = file.foldedSections;
+    const foldsOk = folds === undefined || IsFoldList(folds);
+    if (!foldsOk || !IsSafePanels(file.panels))
+    {
+        return null;
+    }
+    try
+    {
+        return ApplyPanelsLayout(file, {});
+    }
+    catch
+    {
+        return null;
+    }
+}
+
 function entryFromFile(file)
 {
-    if (!file || typeof file !== 'object' || !IsKnownSchema(file[library.schemaKey]))
+    if (!isPlainObject(file) || !IsKnownSchema(file[library.schemaKey]))
     {
         return { problem: StudioText(textKeys.importUnknownSchema) };
     }
-    const read = ApplyPanelsLayout(file, {});
-    if (!read.panels)
+    const read = readPanels(file);
+    if (!read?.panels)
     {
         return { problem: StudioText(textKeys.importNoPanels) };
     }
-    const named = String(file[library.nameKey] ?? '').trim();
-    const name = (named || StudioText(textKeys.importedName)).slice(ZERO, library.maxNameLength);
+    const name = importName(file);
+    if (!name)
+    {
+        return { problem: StudioText(textKeys.importBadName, { max: library.maxNameLength }) };
+    }
     return { entry: SavedLayoutEntry(name, read.panels, FoldedNodeKeys(read.foldedKeys)) };
 }
 
@@ -164,6 +210,13 @@ function filesOf(parsed)
  */
 export function ReadLayoutImport(fileText)
 {
+    if (typeof fileText !== 'string' || fileText.length > library.maxImportBytes)
+    {
+        return {
+            entries: [],
+            problem: StudioText(textKeys.importTooBig, { max: library.maxImportBytes }),
+        };
+    }
     let parsed;
     try
     {
@@ -174,6 +227,13 @@ export function ReadLayoutImport(fileText)
         return { entries: [], problem: StudioText(textKeys.importNotJson) };
     }
     const files = filesOf(parsed);
+    if (files.length > library.maxImportLayouts)
+    {
+        return {
+            entries: [],
+            problem: StudioText(textKeys.importTooMany, { max: library.maxImportLayouts }),
+        };
+    }
     const reads = files.map(entryFromFile);
     const bad = reads.find((read) => read.problem);
     if (bad || reads.length === ZERO)
@@ -186,11 +246,12 @@ export function ReadLayoutImport(fileText)
 /** The saved layouts with imported entries added last, each renamed when its name is taken. */
 export function AddImportedLayouts(savedLayouts, entries)
 {
+    const builtInNames = builtInWords();
     return entries.reduce((layouts, entry) => [
         ...layouts,
         {
             ...ClonePlain(entry),
-            name: UniqueLayoutName(entry.name, layouts),
+            name: UniqueLayoutName(entry.name, layouts, undefined, builtInNames),
         },
     ], savedLayouts);
 }

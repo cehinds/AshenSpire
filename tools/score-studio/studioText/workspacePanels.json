@@ -93,7 +93,10 @@
     "importUnknownSchema": "That file is not a Studio layout.",
     "importNoPanels": "That layout file holds no panels.",
     "importEmpty": "That file holds no layouts.",
-    "importedName": "Imported layout"
+    "importedName": "Imported layout",
+    "importBadName": "A layout name must be text of {max} characters or fewer.",
+    "importTooBig": "That file is too big. Layout files may hold up to {max} characters.",
+    "importTooMany": "That file holds too many layouts. Import up to {max} at a time."
   },
   "layoutJson": {
     "$note": "Notes written into the saved layout file.",
