@@ -1,7 +1,7 @@
 // Row B's code tools strip, drawn as the mockup draws it so the row keeps its positions. Studio
 // has no code editor, so every button is disabled with the not-wired tip and runs nothing.
 import kit from '../config/kit.json' with { type: 'json' };
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { MakeComponent } from '../kit/components.js';
 import { El } from '../kit/el.js';

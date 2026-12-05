@@ -145,7 +145,6 @@
     "balanceItems": "Rebalance power for items…",
     "lists": "Lists",
     "deckLists": "Deck lists…",
-    "manageDecks": "Manage decks and classes…",
     "addSelectedToDeck": "Add selected cards to a deck…",
     "removeSelectedFromDeck": "Remove selected cards from a deck…"
   },

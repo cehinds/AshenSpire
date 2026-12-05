@@ -2,7 +2,7 @@
 // and ⋮ with the item's tile actions on the right. The name renames the item; the type is a
 // dropdown; the kind is shown but cannot change.
 import inspector from '../config/inspector.json' with { type: 'json' };
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { DomEvent, KeyName } from '../../kit/dom.js';
 import { RenameSelectedItem } from '../../itemEdits.js';

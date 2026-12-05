@@ -27,8 +27,6 @@
     "decks": "Decks…",
     "decksTip": "Open your decks and subclass lists",
     "batchGenerateTip": "Batch procedurally generate cards with optional criteria",
-    "customDecks": "Decks & Classes…",
-    "customDecksTip": "Create and manage custom decks, custom classes, and JSON exports",
     "namesMenu": "Names ▾",
     "renameAllTip": "Turn Auto-name on for every card, so each shows its convention name. Nothing reaches the game until Export.",
     "saveNames": "Save names",

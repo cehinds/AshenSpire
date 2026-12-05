@@ -2,7 +2,7 @@
 // drop mark shows where it would land, Escape cancels and releasing moves it through the panels
 // store. Off on a phone, where every toolbar stays in the top tray.
 import kit from '../config/kit.json' with { type: 'json' };
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { DomEvent, KeyName } from '../../kit/dom.js';
 import { DragStartPx } from '../kit/components.js';
 import { ReleaseClickGuard, SuppressNextClick } from '../kit/kitHost.js';

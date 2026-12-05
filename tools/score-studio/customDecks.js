@@ -4,6 +4,7 @@
 // serializable to/from JSON, and safe to persist in Score Studio's draft or save to the repo.
 import { StudioText } from './studioText.js';
 import { WithBoxArt } from './studio/boxArt/boxArtModel.js';
+import { KindOf } from './studio/workspace/kinds/kindRegistry.js';
 
 export const STUDIO_BUNDLE_SCHEMA = 'ashenspire.studio.bundle.v1';
 export const DEFAULT_CUSTOM_DECKS_PATH = 'content/source/studioDecks.json';
@@ -22,12 +23,14 @@ const ITEM_KINDS = Object.freeze(
         'relic',
     ],
 );
+const CLASS_KIND = 'class';
+const classField = id => KindOf(CLASS_KIND).fields.find(field => field.id === id);
 const ClassDefaults = Object.freeze(
     {
-        tint: '#7aa2f7',
-        maxHp: 76,
-        minHp: 20,
-        maxHpCap: 300,
+        tint: classField('tint').default,
+        maxHp: classField('maxHp').default,
+        minHp: classField('maxHp').min,
+        maxHpCap: classField('maxHp').max,
     },
 );
 
@@ -134,6 +137,20 @@ export function buildStudioBundle(
         customDecks: Array.isArray(customDecks) ? customDecks : [],
         ...(Array.isArray(loadouts) ? { loadouts } : {}),
     };
+}
+
+// Everything the Studio holds as one bundle; loadouts come from their own store, so the caller
+// passes them.
+export function currentStudioBundle(state, loadouts, name)
+{
+    return buildStudioBundle({
+        name,
+        cards: state.cards,
+        items: state.items,
+        customClasses: state.customClasses || [],
+        customDecks: state.customDecks || [],
+        loadouts,
+    });
 }
 
 // Parse and validate an imported JSON bundle (a full studio bundle, raw card array or raw item

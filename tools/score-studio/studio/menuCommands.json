@@ -363,6 +363,14 @@
         },
         {
           "kind": "command",
+          "id": "menu-class-new",
+          "labelKey": "fileMenu.menu.newClass",
+          "action": "studioUi",
+          "ui": "recordUi",
+          "method": "NewClass"
+        },
+        {
+          "kind": "command",
           "id": "menu-deck-open",
           "labelKey": "fileMenu.menu.openDeck",
           "action": "studioUi",
@@ -526,11 +534,6 @@
           "kind": "move",
           "id": "btn-open-decks",
           "labelKey": "menus.toolsMenu.deckLists"
-        },
-        {
-          "kind": "move",
-          "id": "btn-custom-decks",
-          "labelKey": "menus.toolsMenu.manageDecks"
         },
         {
           "kind": "command",
@@ -802,13 +805,6 @@
           "labelKey": "menus.toolsMenu.deckLists",
           "action": "click",
           "clickId": "btn-open-decks"
-        },
-        {
-          "kind": "command",
-          "id": "menu-window-manage-decks",
-          "labelKey": "menus.toolsMenu.manageDecks",
-          "action": "click",
-          "clickId": "btn-custom-decks"
         },
         {
           "kind": "command",

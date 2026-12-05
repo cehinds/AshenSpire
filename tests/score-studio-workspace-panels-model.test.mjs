@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { StudioText } from '../tools/score-studio/studioText.js';
-import panes from '../tools/score-studio/studio/workspace/config/panes.json' with { type: 'json' };
 import features from '../tools/score-studio/studio/features/features.json' with { type: 'json' };
 import { JoinTabs, Detach } from '../tools/score-studio/studio/workspace/panels/panelsModel.js';
 import {
@@ -50,7 +49,10 @@ import {
 } from '../tools/score-studio/studio/workspace/panels/panelsSizing.js';
 import { PreviewDockSizes } from '../tools/score-studio/studio/workspace/panels/panelsDockPreview.js';
 import { EntryTitle } from '../tools/score-studio/studio/workspace/panels/panelsTitles.js';
-import { ZoneFitConfig } from '../tools/score-studio/studio/workspace/panels/panelsShared.js';
+import {
+  PaneConfig as panes,
+  ZoneFitConfig,
+} from '../tools/score-studio/studio/workspace/panels/panelsShared.js';
 import * as store from '../tools/score-studio/studio/workspace/panels/panelsStore.js';
 
 const PANELS_DIR = fileURLToPath(
@@ -93,7 +95,7 @@ test('the default panels hold the mockup\'s arrangement and only known panes', (
     assert.deepEqual(panels.zones.bottom, ['L', 'OUT']);
     assert.deepEqual(panels.tree.P, ['D', 'F']);
     assert.deepEqual(panels.tree.D, ['E2', 'E3', 'E4', 'E6', 'E5']);
-    assert.deepEqual(panels.zones.center, ['C:loadout', 'C:deck', 'C:card', 'C:item']);
+    assert.deepEqual(panels.zones.center, ['C:class', 'C:loadout', 'C:deck', 'C:card', 'C:item']);
     assert.equal(panels.autoHide.bottom, true);
     assertOnlyKnownPanes(panels);
 });
@@ -215,7 +217,7 @@ test('the layout puts card sections back in their stack and fills a missing cent
     delete panels.zones.center;
     NormalizeLayout(panels);
     assert.ok(panels.tree.D.includes('E3'));
-    assert.deepEqual(panels.zones.center, ['C:loadout', 'C:deck', 'C:card', 'C:item']);
+    assert.deepEqual(panels.zones.center, ['C:class', 'C:loadout', 'C:deck', 'C:card', 'C:item']);
 });
 
 test('well sizes are scaled to add up to one', () =>

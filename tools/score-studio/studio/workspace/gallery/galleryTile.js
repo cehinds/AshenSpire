@@ -1,7 +1,7 @@
 // One gallery tile, the mockup's renderTile: art or preview, kind chip, check box, three-dot
 // menu button, name and subtitle. Cards and equipment hold a real face and take the card shape.
 // The Boxes and List views build their own tiles.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { HasStaleText } from '../../cardText.js';
@@ -14,6 +14,7 @@ import {
     KindBadge,
     MoreButton,
     TileShell,
+    ActiveBadge,
 } from './galleryTileParts.js';
 
 const { classes, tags, kinds } = gallery;
@@ -24,7 +25,10 @@ const CARD_SIZED_KINDS = new Set(gallery.cardSizedKinds.kinds);
 function metaNode(entry)
 {
     const separator = StudioText('workspaceGallery.meta.classSeparator');
-    const meta = El(tags.div, classes.meta, `${entry.cls}${separator}${entry.meta}`);
+    const text = entry.metaOnly
+        ? entry.meta
+        : `${entry.cls}${separator}${entry.meta}`;
+    const meta = El(tags.div, classes.meta, text);
     if (entry.kind === kinds.card && HasStaleText(entry.def))
     {
         const chip = El(tags.span, classes.staleChip, StudioText('cardsTab.textWarnings.chip'));
@@ -44,6 +48,14 @@ function captionNodes(entry, view)
     ];
 }
 
+function activeNodes(entry)
+{
+    const chip = ActiveBadge(entry);
+    return chip
+        ? [chip]
+        : [];
+}
+
 function renderCardTile(entry, view)
 {
     const shapeClasses = CARD_SIZED_KINDS.has(entry.kind)
@@ -53,6 +65,7 @@ function renderCardTile(entry, view)
     tile.append(
         ArtNode(entry),
         KindBadge(entry),
+        ...activeNodes(entry),
         CheckBox(entry, view),
         MoreButton(entry, tile),
         ...captionNodes(entry, view),

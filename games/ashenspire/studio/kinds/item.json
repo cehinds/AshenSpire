@@ -1,0 +1,44 @@
+{
+  "$note": "The Item kind (gear): what the gallery, explorer and tile menu need to list items.",
+  "id": "item",
+  "order": {
+    "sections": 4,
+    "picker": 2
+  },
+  "source": {
+    "list": "items",
+    "idField": "key",
+    "nameField": "name"
+  },
+  "tile": {
+    "contentId": "items",
+    "typeKey": "gallery.toolbar.typeItems",
+    "gallery": "items",
+    "orderKey": "items",
+    "face": true,
+    "sized": true
+  },
+  "explorer": {
+    "folder": "equipment",
+    "folded": true
+  },
+  "pane": {
+    "feature": "items",
+    "home": {
+      "zone": "center"
+    }
+  },
+  "actions": {
+    "new": null,
+    "menu": [
+      "edit",
+      "duplicate",
+      "addToLoadout",
+      "separator",
+      "copyJson",
+      "exportJson",
+      "separator",
+      "delete"
+    ]
+  }
+}

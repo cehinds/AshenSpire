@@ -1,6 +1,6 @@
 // U, Solution Explorer: the mockup's tool row and file tree in the pane body. Choosing a record
 // selects it in Studio and opens its JSON in the Code view; a right-click opens the row's menu.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
 import actions from '../config/explorerActions.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';

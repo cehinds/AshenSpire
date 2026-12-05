@@ -1,6 +1,6 @@
 // Reset toolbars: a row in View > Toolbars, beside Customize gallery toolbar. It puts
 // every toolbar back where the default layout has it; the dock keeps the rest of the layout.
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { RegisterMenuSection } from '../menus/menubar.js';

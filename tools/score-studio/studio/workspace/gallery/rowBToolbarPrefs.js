@@ -1,6 +1,6 @@
 // Which parts of row B show and in what order: the model behind Customize toolbar, and the
 // choice kept in this browser. Pure apart from the storage calls.
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import workspaceConfig from '../config/workspace.json' with { type: 'json' };
 import { ReadStoredJson, WriteStoredJson } from '../../studioEnv.js';
 import { ReorderSubset } from '../kit/reorder.js';

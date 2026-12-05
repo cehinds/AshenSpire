@@ -2,7 +2,7 @@
 // a pane's head, and floating ones. Pure: no page, no store.
 // See docs/design/studio-movable-toolbars.md.
 import layoutConfig from '../config/layouts.json' with { type: 'json' };
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { ClonePlain, ONE, ZERO } from '../panels/panelsShared.js';
 
 const { groups, edges, topEdge, placementKeys } = rowB.toolbars;

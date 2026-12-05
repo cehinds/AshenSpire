@@ -2,14 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import menuMap from '../tools/score-studio/studio/workspace/menus/menuMap.json' with { type: 'json' };
-import panes from '../tools/score-studio/studio/workspace/config/panes.json' with { type: 'json' };
+import { PaneConfig as panes } from '../tools/score-studio/studio/workspace/panels/panelsShared.js';
 
 const PANE_ACTION = 'pane';
 const VIEW_SECTION = 'view';
 const LAYOUTS_SECTION = 'layouts';
 const TOOL_WINDOWS = ['U', 'P', 'D', 'K', 'N', 'Y', 'L', 'OUT', 'F'];
 const OTHER_WINDOWS = ['J', 'X:rules', 'X:effects', 'X:sandbox', 'X:weights', 'X:design'];
-const GALLERY_PANES = ['gallery', 'C:loadout', 'C:deck', 'C:card', 'C:item'];
+const GALLERY_PANES = ['gallery', 'C:class', 'C:loadout', 'C:deck', 'C:card', 'C:item'];
 const CARD_SECTIONS = ['E2', 'E3', 'E4', 'E5'];
 const INSPECTOR_VIEW_PREFIX = 'menu-window-';
 
