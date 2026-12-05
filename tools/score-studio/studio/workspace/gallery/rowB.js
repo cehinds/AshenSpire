@@ -21,6 +21,10 @@ import {
     SetFilterQuery,
     SubscribeGalleryFilter,
 } from './galleryFilterState.js';
+import {
+    InstallHistoryButtons,
+    PaintHistoryButtons,
+} from './rowBHistory.js';
 import { BuildCodeTools } from './rowBCodeTools.js';
 import { RenderToolbarExtras } from './rowBDisplay.js';
 import { StudioClassNames, StudioFallbackEntries } from './rowBEntries.js';
@@ -38,13 +42,10 @@ import {
     SaveToolbarPrefs,
 } from './rowBToolbarPrefs.js';
 import {
-    HistoryAvailable,
-    RedoChange,
     SelectShown,
     ShownSelectionState,
     SyncStudioSearch,
     SyncStudioToolbar,
-    UndoChange,
 } from './rowBStudio.js';
 
 const { ids, classes, peek, toolbarOrder, textKeys } = rowB;
@@ -54,8 +55,6 @@ const ui = {
     pinned: true,
     peekTimer: null,
 };
-const HISTORY_UNDO_INDEX = 0;
-const HISTORY_REDO_INDEX = 1;
 const ROW_STUDIO_EVENTS = [
     StudioEventNames.content,
     StudioEventNames.history,
@@ -240,21 +239,13 @@ function paintSelectAll(rows)
     box.indeterminate = selected === null;
 }
 
-function paintHistory()
-{
-    const buttons = byId(ids.history).children;
-    const available = HistoryAvailable();
-    buttons[HISTORY_UNDO_INDEX].disabled = !available.undo;
-    buttons[HISTORY_REDO_INDEX].disabled = !available.redo;
-}
-
 function paintRow()
 {
     const rows = FilteredEntries();
     RenderToolbarExtras(rows.length);
     ApplyToolbarVisibility();
     paintSelectAll(rows);
-    paintHistory();
+    PaintHistoryButtons();
 }
 
 function bindSearch()
@@ -272,17 +263,6 @@ function bindSelectAll()
     {
         SelectShown(FilteredEntries(), event.target.checked);
     });
-}
-
-function bindHistory()
-{
-    const buttons = [...byId(ids.history).children];
-    buttons.forEach(button => button.addEventListener(rowB.events.mouseDown, event =>
-    {
-        event.preventDefault();
-    }));
-    buttons[HISTORY_UNDO_INDEX].addEventListener(DomEvent.Click, UndoChange);
-    buttons[HISTORY_REDO_INDEX].addEventListener(DomEvent.Click, RedoChange);
 }
 
 function bindReorder()
@@ -341,12 +321,12 @@ export function InstallRowB()
         SetEntriesSource(StudioFallbackEntries);
     }
     SetClassVocabulary(StudioClassNames());
+    InstallHistoryButtons();
     renderToolbar();
     applyChrome();
     BindGalleryFilter(byId(ids.filter), EntriesSourceRows);
     bindSearch();
     bindSelectAll();
-    bindHistory();
     bindReorder();
     InstallToolbarMenus(toolbarHost());
     bindToolbarPeek();

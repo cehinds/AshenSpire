@@ -135,7 +135,9 @@
   "history": {
     "$note": "Undo and redo tips.",
     "undoTip": "Undo (Ctrl+Z)",
-    "redoTip": "Redo (Ctrl+Y)"
+    "redoTip": "Redo (Ctrl+Y)",
+    "undoMenuTip": "Pick an earlier change to undo back to",
+    "redoMenuTip": "Pick a later change to redo up to"
   },
   "search": {
     "$note": "The search box.",
