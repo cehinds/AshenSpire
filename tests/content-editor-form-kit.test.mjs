@@ -355,7 +355,7 @@ test('a checkbox writes true or false', () =>
             type: 'boolean',
         };
         const { changes, context } = kitContext(STATUS_FIELD_PATH);
-        const checkbox = renderers.boolean.Control(field, true, context);
+        const [checkbox] = renderers.boolean.Control(field, true, context).children;
         checkbox.checked = false;
         fire(checkbox, CHANGE_EVENT);
         checkbox.checked = true;

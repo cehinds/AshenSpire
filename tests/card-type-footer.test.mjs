@@ -5,12 +5,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { combatCardType } from '../src/model/playingCard.js';
+import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const HERE = import.meta.url;
 const readJson = path => JSON.parse(readFileSync(fileURLToPath(new URL(path, HERE)), 'utf8'));
 const fixture = readJson('./fixtures/card-type-footer.json');
 const before = readJson('./fixtures/card-footer-labels.json');
-const packRows = readJson('../games/ashenspire/packs/core/cards.json');
+const CORE_CARDS_PATH = 'games/ashenspire/packs/core/cards.json';
+const packRows = ReadResolvedContent(CORE_CARDS_PATH);
 
 for (const testCase of fixture.cases)
 {
