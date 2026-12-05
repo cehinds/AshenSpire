@@ -144,6 +144,7 @@
       { "action": "pane", "arg": "E2" },
       { "action": "pane", "arg": "E3" },
       { "action": "pane", "arg": "E4" },
+      { "action": "pane", "arg": "E6" },
       { "action": "pane", "arg": "E5" },
       { "head": "workspaceTopbar.menus.heads.inspectorViews" },
       { "command": "menu-window-properties" },

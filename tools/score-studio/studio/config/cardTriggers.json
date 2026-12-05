@@ -46,7 +46,8 @@
   },
   "$note_eventIf": "A predicate a new trigger on this event starts with, so it reacts to the card holder's own event.",
   "newTrigger": {
-    "once": false
+    "once": false,
+    "limitPerTurn": 1
   },
-  "$note_newTrigger": "The flags a new trigger starts with."
+  "$note_newTrigger": "The values a trigger takes when its once or per-turn toggle is switched on."
 }
