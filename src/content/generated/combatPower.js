@@ -121,6 +121,7 @@ export const cardCombatPower = {
  "custom.card_mx3wku1i": {"raw":33,"cp":33,"rank":2,"rarity":"common"},
  "custom.card_mx3wv6zf": {"raw":53,"cp":53,"rank":3,"rarity":"common"},
  "custom.card_mx3xutx6": {"raw":7,"cp":7,"rank":1,"rarity":"common"},
+ "custom.card_mxayye2w": {"raw":0,"cp":0,"rank":0,"rarity":"common"},
  "custom.copy_mwx6hh79": {"raw":-1,"cp":-1,"rank":0,"rarity":"common"},
  "custom.copy_mwx6xoww": {"raw":-1,"cp":-1,"rank":0,"rarity":"common"},
  "greatswordSunderingHew": {"raw":-5,"cp":1,"rank":1,"rarity":"rare","overridden":true},

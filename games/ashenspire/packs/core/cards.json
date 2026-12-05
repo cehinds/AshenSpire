@@ -6017,5 +6017,41 @@
       ],
       "textTemplate": "Deal {damage} damage."
     }
+  },
+  {
+    "id": "custom.card_mxayye2w",
+    "name": "Cinder Ward",
+    "class": "colorless",
+    "rarity": "common",
+    "type": "skill",
+    "icon": "skill",
+    "cost": 1,
+    "staminaCost": 1,
+    "manaCost": 0,
+    "costRule": "fixed",
+    "damageSchool": "physical",
+    "effects": [],
+    "keywords": [],
+    "tags": [
+      "camp:physical",
+      "targeting.self",
+      "classification.skill"
+    ],
+    "textTemplate": "New card",
+    "triggers": [
+      {
+        "on": "hpLost",
+        "if": {
+          "p": "eventTargetIsOwner"
+        },
+        "do": [
+          {
+            "op": "block",
+            "target": "self",
+            "amount": 5
+          }
+        ]
+      }
+    ]
   }
 ]

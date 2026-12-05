@@ -1,0 +1,58 @@
+{
+  "kind": "ashenspire.studioWeights",
+  "formatVersion": 1,
+  "savedAt": "2026-12-05T22:14:06.207Z",
+  "scoringChanges": [],
+  "categories": [
+    {
+      "id": "costs",
+      "label": "Costs (SP / MP)"
+    },
+    {
+      "id": "effects",
+      "label": "Effects"
+    },
+    {
+      "id": "statuses",
+      "label": "Statuses"
+    },
+    {
+      "id": "keywords",
+      "label": "Keywords"
+    },
+    {
+      "id": "rarity",
+      "label": "Rarity Discounts"
+    },
+    {
+      "id": "rank",
+      "label": "Rank Bands"
+    },
+    {
+      "id": "categories",
+      "label": "Categories"
+    },
+    {
+      "id": "tags",
+      "label": "Weighted Tags"
+    },
+    {
+      "id": "upgradeTags",
+      "label": "Upgrade Tags & Surcharges"
+    },
+    {
+      "id": "items",
+      "label": "Equipment & Items"
+    },
+    {
+      "id": "gearFields",
+      "label": "Gear Traits"
+    },
+    {
+      "id": "unsorted",
+      "label": "Unsorted"
+    }
+  ],
+  "assignments": {},
+  "defaults": {}
+}
