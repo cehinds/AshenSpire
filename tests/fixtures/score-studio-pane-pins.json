@@ -1,5 +1,5 @@
 {
-  "$note": "A layout for the pane-pin tests: a right dock stack (Inspector) holding nested panes, a left split holding a tab group, a tab group nested in the right stack, a lone bottom pane and one auto-hidden pane. HIDDENSTACK is auto-hidden with panes inside it.",
+  "$note": "A layout for the pane-pin tests (FL floats): a right dock stack (Inspector) holding nested panes, a left split holding a tab group, a tab group nested in the right stack, a lone bottom pane and one auto-hidden pane. HIDDENSTACK is auto-hidden with panes inside it.",
   "panels": {
     "tree": {
       "DOCKright": [
@@ -52,7 +52,9 @@
         "HIDDENSTACK"
       ]
     },
-    "floats": {},
+    "floats": {
+      "FL": { "x": 10, "y": 10, "w": 300, "h": 200 }
+    },
     "tabs": {
       "T1": "NB",
       "T2": "NP"
@@ -71,6 +73,7 @@
     "T1"
   ],
   "hidden": "X",
+  "floating": "FL",
   "everyPane": [
     "DOCKright",
     "P",

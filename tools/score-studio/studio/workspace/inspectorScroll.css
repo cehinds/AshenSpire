@@ -1,0 +1,27 @@
+/* A stack listed in panes.json scrollAsOneStacks (the Inspector) scrolls as one: its body carries
+   the single scroll bar, and its panes grow to their content instead of scrolling on their own.
+   The inline flex shares are overridden because they only apply to a fixed height. Loaded after
+   dockPins.css. */
+.node-body.stack.scrolls-as-one {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.scrolls-as-one > .node {
+  flex: 0 0 auto !important;
+  overflow: visible;
+}
+.scrolls-as-one .props {
+  overflow: visible;
+  flex: 0 0 auto;
+}
+.scrolls-as-one > .stack-splitter {
+  display: none;
+}
+/* stickyHeads: the head of the pane that holds the card sections stays at the top, opaque. */
+.scrolls-as-one.sticky-heads > .node:has(> .props) > .node-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
