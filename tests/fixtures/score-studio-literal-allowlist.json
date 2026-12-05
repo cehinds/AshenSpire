@@ -1401,6 +1401,9 @@
     "tools/score-studio/studio/workspace/status/viewScale.js": {
       "max": 32
     },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsDropTarget.js": {
+      "max": 3
+    },
     "tools/score-studio/studio/workspace/toolbars/toolbarsInstall.js": {
       "max": 0
     },

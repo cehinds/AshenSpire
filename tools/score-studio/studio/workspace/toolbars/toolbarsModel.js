@@ -306,3 +306,24 @@ export function DrawnPlacement(placement, isPanePlaced, isPhone)
     });
     return drawn;
 }
+
+/** The target that puts a toolbar at the end of the last top row (a new row when there is none). */
+export function TopEndTarget(placement)
+{
+    const rows = placement[topEdge];
+    if (rows.length === ZERO)
+    {
+        return {
+            kind: ToolbarKinds.NewRow,
+            edge: topEdge,
+            row: ZERO,
+        };
+    }
+    const last = rows.length - ONE;
+    return {
+        kind: ToolbarKinds.Edge,
+        edge: topEdge,
+        row: last,
+        index: rows[last].length,
+    };
+}

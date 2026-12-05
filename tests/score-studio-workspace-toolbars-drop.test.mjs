@@ -1,0 +1,157 @@
+// Where a dragged toolbar lands: the pointer over measured boxes gives a MoveToolbar target.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+const drop = await import('../tools/score-studio/studio/workspace/toolbars/toolbarsDropTarget.js');
+const model = await import('../tools/score-studio/studio/workspace/toolbars/toolbarsModel.js');
+const rowB = (await import('../tools/score-studio/studio/workspace/config/rowB.json', { with: { type: 'json' } })).default;
+
+const { newRowBandPx, edgeBandPx } = rowB.toolbars.drag;
+const box = (left, top, right, bottom) => ({ left, top, right, bottom });
+const bar = (id, left, top, right, bottom) => ({ id, rect: box(left, top, right, bottom) });
+const FRAME = box(0, 0, 1000, 700);
+const NO_TRAY = { rect: box(0, 0, 0, 0), vertical: false, rows: [] };
+const TOP_ROWS = [
+    { rect: box(10, 50, 900, 78), bars: [bar('a', 10, 50, 100, 78), bar('b', 110, 50, 200, 78)] },
+    { rect: box(10, 84, 900, 112), bars: [bar('c', 10, 84, 100, 112)] },
+];
+const LEFT_ROWS = [
+    { rect: box(6, 130, 80, 400), bars: [bar('d', 6, 130, 80, 200), bar('e', 6, 210, 80, 300)] },
+];
+
+function geometry(overrides = {})
+{
+    return {
+        frame: FRAME,
+        grab: { x: 5, y: 7 },
+        size: { width: 100, height: 30 },
+        edges: {
+            top: { rect: box(0, 42, 1000, 120), vertical: false, rows: TOP_ROWS },
+            bottom: { ...NO_TRAY },
+            left: { rect: box(0, 120, 86, 500), vertical: true, rows: LEFT_ROWS },
+            right: { ...NO_TRAY, vertical: true },
+        },
+        paneHeads: [
+            { paneId: 'P', rect: box(700, 200, 990, 260), bars: [bar('f', 705, 230, 800, 258)] },
+        ],
+        ...overrides,
+    };
+}
+
+const CASES = [
+    {
+        name: 'a pane head takes the toolbar, indexed by bar midpoints',
+        point: { x: 702, y: 205 },
+        expect: { kind: 'pane', paneId: 'P', index: 0 },
+    },
+    {
+        name: 'right of a pane head bar',
+        point: { x: 900, y: 235 },
+        expect: { kind: 'pane', paneId: 'P', index: 1 },
+    },
+    {
+        name: 'inside a top row, before the first bar',
+        point: { x: 20, y: 60 },
+        expect: { kind: 'edge', edge: 'top', row: 0, index: 0 },
+    },
+    {
+        name: 'inside a top row, between bars',
+        point: { x: 105, y: 60 },
+        expect: { kind: 'edge', edge: 'top', row: 0, index: 1 },
+    },
+    {
+        name: 'inside a top row, past the last bar',
+        point: { x: 500, y: 60 },
+        expect: { kind: 'edge', edge: 'top', row: 0, index: 2 },
+    },
+    {
+        name: 'second top row',
+        point: { x: 500, y: 100 },
+        expect: { kind: 'edge', edge: 'top', row: 1, index: 1 },
+    },
+    {
+        name: 'a left row indexes by y',
+        point: { x: 40, y: 250 },
+        expect: { kind: 'edge', edge: 'left', row: 0, index: 1 },
+    },
+    {
+        name: 'just above the first top row is a new row 0',
+        point: { x: 500, y: 50 - newRowBandPx + 1 },
+        expect: { kind: 'newRow', edge: 'top', row: 0 },
+    },
+    {
+        name: 'in the gap between top rows is a new row 1',
+        point: { x: 950, y: 81 },
+        expect: { kind: 'newRow', edge: 'top', row: 1 },
+    },
+    {
+        name: 'just below the last top row is a new row 2',
+        point: { x: 500, y: 112 + newRowBandPx - 1 },
+        expect: { kind: 'newRow', edge: 'top', row: 2 },
+    },
+    {
+        name: 'the frame bottom band covers the status bar',
+        point: { x: 500, y: FRAME.bottom - 2 },
+        expect: { kind: 'newRow', edge: 'bottom', row: 0 },
+    },
+    {
+        name: 'the frame left band opens the left tray after its rows',
+        point: { x: 4, y: 600 },
+        expect: { kind: 'newRow', edge: 'left', row: 1 },
+    },
+    {
+        name: 'the frame right band on an empty right edge',
+        point: { x: FRAME.right - edgeBandPx + 1, y: 400 },
+        expect: { kind: 'newRow', edge: 'right', row: 0 },
+    },
+    {
+        name: 'anywhere else floats, minus the grab offset',
+        point: { x: 400, y: 400 },
+        expect: { kind: 'float', x: 395, y: 393 },
+    },
+];
+
+CASES.forEach(({ name, point, expect }) =>
+{
+    test(`drop: ${name}`, () =>
+    {
+        assert.deepEqual(drop.ResolveToolbarDrop(point, geometry()), expect);
+    });
+});
+
+test('drop: an empty top tray takes the toolbar as its first row', () =>
+{
+    const empty = geometry();
+    empty.edges.top = { rect: box(0, 42, 1000, 90), vertical: false, rows: [] };
+    const target = drop.ResolveToolbarDrop({ x: 500, y: 60 }, empty);
+    assert.deepEqual(target, { kind: 'newRow', edge: 'top', row: 0 });
+});
+
+test('drop: a float never leaves the frame', () =>
+{
+    const target = drop.ResolveToolbarDrop({ x: 300, y: 300 }, geometry({ grab: { x: 400, y: 400 } }));
+    assert.deepEqual(target, { kind: 'float', x: 0, y: 0 });
+    const far = drop.ResolveToolbarDrop({ x: 300, y: 300 }, geometry({ grab: { x: -2000, y: -2000 } }));
+    assert.equal(far.x, FRAME.right - 100);
+    assert.equal(far.y, FRAME.bottom - 30);
+});
+
+test('every resolved target is accepted by MoveToolbar', () =>
+{
+    const placement = model.DefaultToolbarPlacement();
+    CASES.forEach(({ point }) =>
+    {
+        const target = drop.ResolveToolbarDrop(point, geometry());
+        const moved = model.MoveToolbar(placement, 'filter', target);
+        assert.equal(model.ToolbarLocation(moved, 'filter') !== null, true);
+    });
+});
+
+test('the end-of-top-row target', () =>
+{
+    const placement = model.DefaultToolbarPlacement();
+    const target = model.TopEndTarget(placement);
+    const moved = model.MoveToolbar(placement, model.ToolbarIds()[0], target);
+    assert.equal(moved.top[0].at(-1), model.ToolbarIds()[0]);
+    assert.equal(model.TopEndTarget({ ...placement, top: [] }).kind, 'newRow');
+});

@@ -154,6 +154,45 @@
       "Pane": "pane",
       "Float": "float"
     },
+    "drag": {
+      "$note": "Dragging a toolbar by its grip: how near an edge or a row a drop counts, the marks and the ghost. All distances are pixels.",
+      "newRowBandPx": 10,
+      "$note_newRowBandPx": "A drop this near a tray's first or last row, or between rows, starts a new row.",
+      "edgeBandPx": 44,
+      "$note_edgeBandPx": "A drop this near the frame's bottom, left or right edge opens a tray there. The bottom band covers the status bar.",
+      "markThicknessPx": 3,
+      "markGapPx": 3,
+      "ghostOffsetPx": 12,
+      "handleSelector": ".tb-grip, .tb-float-title",
+      "floatTitleSelector": ".tb-float-title",
+      "floatSelector": ".tb-float",
+      "barSelector": ".tb-bar",
+      "paneHeadSelector": "[data-node] > .node-head",
+      "paneRowSelector": ":scope > .tb-pane-row",
+      "trayRowSelector": ":scope > .tb-tray-row",
+      "frameSelector": "#frame",
+      "statusBarId": "status-bar",
+      "bodyId": "body",
+      "keys": {
+        "cancel": "Escape"
+      },
+      "markKinds": {
+        "insert": "insert",
+        "line": "line",
+        "pane": "pane",
+        "float": "float"
+      },
+      "classes": {
+        "ghost": "tb-ghost",
+        "mark": "tb-drop-mark",
+        "markInsert": "tb-mark-insert",
+        "markLine": "tb-mark-line",
+        "markPane": "tb-mark-pane",
+        "markFloat": "tb-mark-float",
+        "dragging": "tb-dragging",
+        "active": "tb-drag-active"
+      }
+    },
     "gripGlyph": "⋮",
     "edges": ["top", "bottom", "left", "right"],
     "topEdge": "top",
@@ -204,6 +243,24 @@
       "pinnedLabel": "workspaceRowB.customize.pinnedLabel",
       "pinnedTip": "workspaceRowB.customize.pinnedTip",
       "parts": "workspaceRowB.customize.parts"
+    }
+  },
+  "history": {
+    "$note": "Undo and Redo as split buttons: the arrow glyphs, and how many recent steps each drop-down lists.",
+    "menuStepCap": 12,
+    "glyphs": {
+      "undo": "↶",
+      "redo": "↷"
+    },
+    "classes": {
+      "button": "ctl icon ghost",
+      "caret": "ctl ghost nav-caret hist-caret"
+    },
+    "keys": {
+      "undoTip": "workspaceRowB.history.undoTip",
+      "redoTip": "workspaceRowB.history.redoTip",
+      "undoMenuTip": "workspaceRowB.history.undoMenuTip",
+      "redoMenuTip": "workspaceRowB.history.redoMenuTip"
     }
   },
   "peek": {
@@ -309,14 +366,18 @@
     "caretGlyph": "▾",
     "tools": [
       {
+        "$note": "Hidden: Navigate Backward does not work in Studio yet.",
         "id": "back",
         "icon": "⟵",
-        "split": true
+        "split": true,
+        "hidden": true
       },
       {
+        "$note": "Hidden: Navigate Forward does not work in Studio yet.",
         "id": "forward",
         "icon": "⟶",
-        "split": true
+        "split": true,
+        "hidden": true
       },
       {
         "separator": true
