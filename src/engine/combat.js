@@ -108,6 +108,7 @@ import { resolveCombatCard } from './combatExpansion.js';
 import * as Control from './combatStatusControl.js';
 import * as Blight from './ashenBlight.js';
 import { enqueueExpandedAction, previewExpandedActions } from './combatExpansionActions.js';
+import { ObserveDispatch } from './dispatchObserver.js';
 import { combatExpansionEquipment } from '../content/combatExpansionEquipment.js';
 import {
     expandedEquipmentProjection,
@@ -2387,6 +2388,11 @@ function buildIntent(move, moveId, enemy = null, combat = null)
  * The action queue drains fully before this returns (SPEC §3.9).
  */
 export function dispatch(combat, intent)
+{
+    return ObserveDispatch(combat, intent, dispatchIntent);
+}
+
+function dispatchIntent(combat, intent)
 {
     if (combat.gameProfile)
     {
