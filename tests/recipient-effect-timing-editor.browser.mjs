@@ -8,7 +8,7 @@ import { serve } from '../tools/serve.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const STUDIO_PAGE = process.env.STUDIO_PAGE ?? 'tools/score-studio/index.html';
-const DEV_TOOLS_EFFECTS_ROW = 1; // the second Effects row (the first is the card section)
+const EFFECTS_PANE_ROW = 0; // the only Effects row in View
 const READY = '[data-workspace-ready]';
 const WELL_TABS = '.well-strip .well-tab';
 const ACTIVE_WELL_TAB = '.well-strip .well-tab.active';
@@ -194,7 +194,7 @@ try {
   const iframe = page.locator('#effects-timing-frame');
   const effectsTab = page.locator(WELL_TABS, { hasText: 'Effects' });
   assert.equal(await iframe.getAttribute('src'), null, 'Effects is mounted on first activation');
-  await openMenuRow('Window', 'Effects', DEV_TOOLS_EFFECTS_ROW);
+  await openMenuRow('View', 'Effects', EFFECTS_PANE_ROW);
   await effectsTab.waitFor();
   await page.locator(ACTIVE_WELL_TAB, { hasText: 'Effects' }).waitFor();
   const frame = iframe.contentFrame();
