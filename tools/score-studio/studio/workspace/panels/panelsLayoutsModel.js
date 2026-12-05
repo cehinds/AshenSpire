@@ -125,14 +125,20 @@ function layoutNamed(wanted)
         || layout.name.toLowerCase() === lowered);
 }
 
+/** The built-in layout a page names (id or shown name), the default one when none is named. */
+export function BuiltInLayoutNamed(layoutName)
+{
+    return layoutNamed(layoutName || LayoutConfig.defaultLayoutId) ?? null;
+}
+
 /**
- * The panels a fresh start begins with: the built-in layout the page names (by id or shown
- * name), or the default layout with none named. An unknown name keeps the raw default panels.
+ * The panels a fresh start begins with: the built-in layout the page names, or the default
+ * layout with none named. An unknown name keeps the raw default panels.
  */
 export function FreshPanels(layoutName)
 {
     const panels = DefaultPanels();
-    const layout = layoutNamed(layoutName ?? LayoutConfig.defaultLayoutId);
+    const layout = BuiltInLayoutNamed(layoutName);
     if (layout)
     {
         ApplyRecipe(panels, layout);

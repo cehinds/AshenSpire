@@ -105,6 +105,11 @@ test('a fresh start with no layout named is the Default layout', () =>
   BOTTOM_PANES.forEach((id) => assert.ok(panels.zones.bottom.includes(id)));
 });
 
+test('an empty ?layout is the Default layout too', () =>
+{
+  assert.deepEqual(freshPanels('?layout='), freshPanels(''));
+});
+
 test('?layout naming no built-in layout starts from the raw mockup arrangement', () =>
 {
   assert.deepEqual(freshPanels('?layout=mockup'), DefaultPanels());

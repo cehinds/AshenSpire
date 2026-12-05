@@ -3,13 +3,19 @@
 import persist from '../config/panelsPersist.json' with { type: 'json' };
 import workspaceConfig from '../config/workspace.json' with { type: 'json' };
 import { DomEvent } from '../../kit/dom.js';
-import { ApplyPanelsLayout, FreshPanels, PanelsLayoutJson } from './panelsLayoutsModel.js';
+import {
+    ApplyPanelsLayout,
+    BuiltInLayoutNamed,
+    FreshPanels,
+    PanelsLayoutJson,
+} from './panelsLayoutsModel.js';
 import { RestoreSectionsUi, SnapshotSectionsUi } from './panelsSectionsModel.js';
 import {
     GetFoldedKeys,
     GetPanels,
     GetZoneFit,
     SetFoldedKeys,
+    SetLayoutName,
     SetPanels,
     SetZoneFit,
     Subscribe,
@@ -105,7 +111,10 @@ export function StartPanels()
     {
         return;
     }
-    SetPanels(FreshPanels(layoutParam()));
+    const named = layoutParam();
+    const layout = BuiltInLayoutNamed(named);
+    SetPanels(FreshPanels(named));
+    SetLayoutName(layout?.name ?? null);
 }
 
 /** Saves after every change to the dock; returns the function that stops it. */
