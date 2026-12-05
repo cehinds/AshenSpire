@@ -16,6 +16,7 @@ import { ZonePin } from './panelsPins.js';
 import {
     EdgeTabGroups,
     IsTabGroup,
+    MembersOf,
     ShownEdgeTab,
     ZoneTabs,
 } from './panelsQueries.js';
@@ -124,7 +125,7 @@ export function TabStrip(zone)
 function flyoutEntry(panels, zone, active)
 {
     return ZoneTabs(panels, zone).find((item) => item === active
-        || (IsTabGroup(panels, item) && panels.tree[item].includes(active)));
+        || (IsTabGroup(panels, item) && MembersOf(panels, item).includes(active)));
 }
 
 function flyoutNode(panels, zone, active)

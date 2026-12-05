@@ -94,10 +94,30 @@ function walkFrom(root, tree, state)
     return false;
 }
 
+// The tabs of every well group, found with a stack so a deep well cannot overflow it.
+function wellTabs(panels)
+{
+    const found = [];
+    const pending = [panels.well.root];
+    while (pending.length > ZERO)
+    {
+        const node = pending.pop();
+        found.push(...(node.tabs ?? []));
+        pending.push(...(node.children ?? []));
+    }
+    return found;
+}
+
+// Every id the layout draws or reads, wherever it sits: lists, keyed records and the well.
 function referencedIds(panels)
 {
-    const listed = [...Object.values(panels.zones), ...Object.values(panels.tree)];
-    return new Set(listed.flat());
+    const listed = [
+        ...Object.values(panels.zones),
+        ...Object.values(panels.paneHidden),
+        ...Object.values(panels.tree),
+    ].flat();
+    const keyed = [...Object.keys(panels.floats), ...Object.keys(panels.tabs)];
+    return new Set([...listed, ...keyed, ...wellTabs(panels)]);
 }
 
 // A split, tab group or dock stack is drawn from its tree entry, by the renderer's own tests.

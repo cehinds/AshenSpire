@@ -14,6 +14,7 @@ import { PanelTabMenu } from './panelsTabMenus.js';
 import { TabColorOf } from './panelsTabState.js';
 import { SelectGroupTab, ToggleGroupPin } from './panelsWellActions.js';
 import { GetGroupPinned, GetPanels } from './panelsStore.js';
+import { MembersOf } from './panelsQueries.js';
 
 const TIP_PREFIX = 'workspacePanels.tips.';
 const {
@@ -180,7 +181,7 @@ export function DocTabs(group)
 {
     const bar = El(tags.div, classes.docTabs);
     const pinned = GetGroupPinned();
-    const members = pinnedFirst(GetPanels().tree[group], pinned)
+    const members = pinnedFirst(MembersOf(GetPanels(), group), pinned)
         .filter((id) => !IsNeverRendered(id));
     members.forEach((id) =>
     {

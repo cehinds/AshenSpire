@@ -41,7 +41,14 @@ import {
     HomeTarget,
     MoveTo,
 } from '../tools/score-studio/studio/workspace/panels/panelsModelMove.js';
-import { PlacedPanel } from '../tools/score-studio/studio/workspace/panels/panelsQueries.js';
+import {
+    DockPaneCount,
+    EdgeTabGroups,
+    LeavesOf,
+    MembersOf,
+    PlacedPanel,
+    ZoneEntryTabs,
+} from '../tools/score-studio/studio/workspace/panels/panelsQueries.js';
 import { ConformPanels } from '../tools/score-studio/studio/workspace/panels/panelsLayoutShape.js';
 import { IsSafePanels } from '../tools/score-studio/studio/workspace/panels/panelsLayoutCheck.js';
 import * as store from '../tools/score-studio/studio/workspace/panels/panelsStore.js';
@@ -453,6 +460,35 @@ test('a tree with no stack D still docks a pane home without a crash', () =>
     const again = ConformPanels({ ...DefaultPanels(), tree: {} });
     assert.doesNotThrow(() => MoveTo(again, 'E3', { type: 'stack', stack: 'D', slot: 0 }));
     assert.ok(PlacedPanel(again, 'E3'));
+});
+
+const HIDDEN_SPLIT = { ...DefaultPanels(), paneHidden: { left: [], right: ['SPLIT9'], bottom: [] } };
+const FLOATING_SPLIT = { ...DefaultPanels(), floats: { SPLIT9: { x: 1, y: 2, w: 3, h: 4 } } };
+
+test('a hidden or floating split with no tree entry is refused on import', () =>
+{
+    [HIDDEN_SPLIT, FLOATING_SPLIT].forEach((panels) =>
+    {
+        assert.equal(IsSafePanels(panels), false);
+        const result = ReadLayoutImport(fileWith({ panels }));
+        assert.deepEqual(result.entries, []);
+        assert.ok(result.problem);
+    });
+});
+
+test('the read paths treat a missing tree entry as empty and do not throw', () =>
+{
+    const panels = structuredClone(HIDDEN_SPLIT);
+    panels.floats.SPLIT9 = { x: 1, y: 2, w: 3, h: 4 };
+    assert.doesNotThrow(() =>
+    {
+        ZoneEntryTabs(panels, 'SPLIT9');
+        EdgeTabGroups(panels, 'right');
+        LeavesOf(panels, 'SPLIT9');
+        DockPaneCount(panels, 'right');
+        MembersOf(panels, 'SPLIT9');
+    });
+    assert.deepEqual(MembersOf(panels, 'SPLIT9'), []);
 });
 
 test('hiding and showing a pane with no remembered home or flex does not crash', () =>
