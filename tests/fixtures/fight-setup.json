@@ -6,9 +6,9 @@
       "starseer"
     ],
     "cards": [
-      "strike",
-      "defend",
-      "smash"
+      "cardOne",
+      "cardTwo",
+      "cardThree"
     ],
     "enemies": [
       "stitchedHound",
@@ -23,17 +23,17 @@
         "class": "reaver",
         "deck": [
           {
-            "card": "strike",
+            "card": "cardOne",
             "count": 2
           },
           {
-            "card": "defend"
+            "card": "cardTwo"
           }
         ],
         "maxHp": 80,
         "startingHand": [
-          "smash",
-          "strike"
+          "cardThree",
+          "cardOne"
         ],
         "handSize": 4
       },
@@ -58,7 +58,7 @@
         "combatVersion": 2
       }
     },
-    "shotAddress": "shot=combat&shotClass=reaver&shotDeck=strike%2Cstrike%2Cdefend&shotMaxHp=80&shotCards=smash%2Cstrike&shotHand=4&shotEnemies=stitchedHound%2CstitchedHound&shotLayeredScene=forest-path&shotTime=dusk&shotWeather=rain&shotSeed=HOUND1&shotCombatVersion=2",
+    "shotAddress": "shot=combat&shotClass=reaver&shotDeck=cardOne%2CcardOne%2CcardTwo&shotMaxHp=80&shotCards=cardThree%2CcardOne&shotHand=4&shotEnemies=stitchedHound%2CstitchedHound&shotLayeredScene=forest-path&shotTime=dusk&shotWeather=rain&shotSeed=HOUND1&shotCombatVersion=2",
     "rows": [
       "back",
       "back"

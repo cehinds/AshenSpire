@@ -2,7 +2,7 @@
   "$note": "Fight setups in Studio: the deck a Play resolves, the address it makes, a file import and the section's wiring.",
   "baseUrl": "index.html?studioReload=1",
   "decks": [
-    { "id": "deck_a", "name": "Deck A", "cardIds": ["strike", "defend"] }
+    { "id": "deck_a", "name": "Deck A", "cardIds": ["cardOne", "cardTwo"] }
   ],
   "setup": {
     "id": "one",
@@ -15,7 +15,7 @@
   "ownDeckSetup": {
     "id": "two",
     "name": "Two",
-    "player": { "deckId": "deck_a", "deck": [{ "card": "smash", "count": 3 }] },
+    "player": { "deckId": "deck_a", "deck": [{ "card": "cardThree", "count": 3 }] },
     "enemies": [{ "enemy": "stitchedHound" }]
   },
   "existing": [

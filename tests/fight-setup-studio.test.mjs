@@ -41,8 +41,8 @@ test('Play deals the cards of the chosen Studio deck and drops the save-only par
 {
     const game = SetupForGame(fixture.setup, fixture.decks);
     assert.deepEqual(game.player.deck, [
-        { card: 'strike', count: 1 },
-        { card: 'defend', count: 1 },
+        { card: 'cardOne', count: 1 },
+        { card: 'cardTwo', count: 1 },
     ]);
     assert.equal(game.player.deckId, undefined);
     assert.equal(game.encounter, undefined);
@@ -52,7 +52,7 @@ test('Play deals the cards of the chosen Studio deck and drops the save-only par
 test('deck lines written in the setup win over the Studio deck', () =>
 {
     const game = SetupForGame(fixture.ownDeckSetup, fixture.decks);
-    assert.deepEqual(game.player.deck, [{ card: 'smash', count: 3 }]);
+    assert.deepEqual(game.player.deck, [{ card: 'cardThree', count: 3 }]);
 });
 
 test('the address keeps the page and carries the setup as JSON', () =>
