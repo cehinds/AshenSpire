@@ -30,6 +30,8 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `{ "entry": "values" }`: keys or ids inside the entry being edited, read fresh each draw.
 - `prefix` and `suffix` wrap every option.
   - `{ "entry": "values", "prefix": "{values.", "suffix": "}" }` gives `{values.damage}`.
+- `{ "records": "decks" }`: the ids of records Studio holds in memory, from the reader the host registered.
+  - `RegisterRecordSource(name, read)` in `formKit/recordSources.js`; `key` picks the item key (default `id`).
 - `{ "any": [source, source] }`: every member's options in order, once each.
   - Rule numbers use one to list both `{values.x}` and `{derived.x}`.
 - Code: `SourceOptions(source, { store, sections, entryValue })` in `optionSource.js`.
@@ -87,6 +89,11 @@ A source names a list in config. Fields use one as `from` (dropdown options),
 - `each` may name a list or an object; an object's keys become the entries.
 - `listValues`: providers in `listValues.js` whose values `listValue` may name.
   - `testSwitches` gives `{testsOn}` and `{testsTotal}` for a `tests/registry.json` file.
+- `actions`: buttons in the form head, each `{ handler, label, title }`.
+  - The host registers the handler with `RegisterSectionAction(name, (context) => ...)` in `sectionActions.js`.
+  - `context` is `{ entry, section, store, setStatus, reload }`.
+- `knownIds`: `{ name: source }` lists of ids a check may compare against (the Fight setups section uses it).
+- A templates kind with `copyOnCreate: true` starts a New entry as a full copy of its template, not an `extends`.
 - `fixedEntries: true`: entries are not game ids, so no Where used and no Delete.
   - A folder section honours it too: each file is an entry with neither.
 - An `entries` group with `each` may also name:

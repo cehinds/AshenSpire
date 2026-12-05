@@ -1,0 +1,34 @@
+{
+  "$note": "How the Fight setups code names its words and parts: studioText keys, handler names and element tags.",
+  "problemJoin": " ",
+  "textRoot": "fightSetups",
+  "words": {
+    "playRefused": "play.refused",
+    "playing": "play.playing",
+    "encounterRefused": "encounter.refused",
+    "noFile": "encounter.noFile",
+    "notList": "encounter.notList",
+    "replaced": "encounter.replaced",
+    "added": "encounter.added",
+    "opened": "code.opened",
+    "idChanged": "code.idChanged",
+    "chooserDefault": "chooser.default",
+    "badJson": "transfer.badJson",
+    "notSetups": "transfer.notSetups",
+    "imported": "transfer.imported",
+    "skipped": "transfer.skipped",
+    "saved": "transfer.saved",
+    "saveFailed": "transfer.saveFailed"
+  },
+  "handlers": {
+    "play": "playFightSetup",
+    "encounter": "saveFightSetupAsEncounter",
+    "code": "openFightSetupInCode"
+  },
+  "tags": {
+    "link": "a",
+    "option": "option"
+  },
+  "srcAttribute": "src",
+  "empty": ""
+}

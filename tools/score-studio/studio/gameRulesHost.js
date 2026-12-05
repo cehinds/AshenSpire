@@ -7,6 +7,8 @@ import customTagsSectionConfig
 import { state } from './studioState.js';
 import { SaveDraft } from './draft.js';
 import { PopulateAddFeatureDropdown } from './addFeatureList.js';
+import { RegisterFightSetupActions } from './fightSetupActions.js';
+import { RegisterStudioRecordSources } from './studioRecordSources.js';
 import { SyncAllViews } from './views.js';
 import {
     OpenContentEditor,
@@ -97,6 +99,8 @@ export function SyncCustomTagsFromDraft()
 export function OpenGameRules()
 {
     wireCustomTagsRefresh();
+    RegisterStudioRecordSources();
+    RegisterFightSetupActions();
     return OpenContentEditor(
         document.getElementById(CONTENT_PANEL_ID),
         workspaceFiles,

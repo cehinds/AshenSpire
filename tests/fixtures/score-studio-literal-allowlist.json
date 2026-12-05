@@ -348,6 +348,18 @@
     "tools/score-studio/studio/fieldWeightPopover.js": {
       "max": 21
     },
+    "tools/score-studio/studio/fightSetupActions.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/fightSetupCode.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/fightSetupImportExport.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/fightSetupStore.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/filterPanel.js": {
       "max": 2
     },
@@ -588,6 +600,12 @@
     "tools/score-studio/studio/playFitView.js": {
       "max": 3
     },
+    "tools/score-studio/studio/playSetup.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/playSetupChooser.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/playView.js": {
       "max": 0
     },
@@ -700,6 +718,9 @@
       "max": 9
     },
     "tools/score-studio/studio/studioModuleRegistry.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/studioRecordSources.js": {
       "max": 1
     },
     "tools/score-studio/studio/studioState.js": {

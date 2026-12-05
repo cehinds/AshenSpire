@@ -3,6 +3,10 @@ import fightConfig from './playFight.json' with { type: 'json' };
 import pricingConfig from './chargedCosts.json' with { type: 'json' };
 import { CurrentDeploy } from './deployManifestStore.js';
 import { state } from './studioState.js';
+import {
+    ChosenSetup,
+    SetupAddress,
+} from './playSetup.js';
 import { DomEvent } from './kit/dom.js';
 import {
     DeployedFightClass,
@@ -46,9 +50,14 @@ export function StartsInFightOnReload()
     return readChoice();
 }
 
-/** The address that opens `baseUrl`'s game in a fight with the deployed deck. */
+/** The address that opens `baseUrl`'s game in the chosen fight setup, else the deployed deck. */
 export function FightAddress(baseUrl)
 {
+    const setup = ChosenSetup();
+    if (setup)
+    {
+        return SetupAddress(baseUrl, setup, state.customDecks || []);
+    }
     const classId = DeployedFightClass(
         CurrentDeploy().lists,
         state.customDecks || [],
