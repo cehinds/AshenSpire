@@ -714,6 +714,9 @@
     "tools/score-studio/studio/toast.js": {
       "max": 0
     },
+    "tools/score-studio/studio/triggerWords.js": {
+      "max": 13
+    },
     "tools/score-studio/studio/turnedOffWeights.js": {
       "max": 0
     },

@@ -1,9 +1,13 @@
 // The words a card trigger reads in: its event phrase and the once / per-turn tail, from
 // studioText/cardTriggers.json. Shared by the card text and the Triggers section.
+import { tokenRe } from '../../../src/model/tokens.js';
 import { StudioText } from '../studioText.js';
 
 const SENTENCE_TEXT = 'cardTriggers.sentence';
 const EVENT_TEXT = 'cardTriggers.events.labels';
+const APPLY_STATUS_OP = 'applyStatus';
+const DEFAULT_AMOUNT = 1;
+const NO_AREA = '';
 const CAMEL_BOUNDARY = /([a-z0-9])([A-Z])/g;
 const WORD_GAP = '$1 $2';
 
@@ -52,4 +56,29 @@ export function TriggerSentence(trigger, effectsText)
         sentence,
         TriggerLimitWords(trigger),
     ].filter(Boolean).join(StudioText(`${SENTENCE_TEXT}.joiner`));
+}
+
+// A trigger's effects read with their own numbers, since the card's tokens bind to its effects.
+function literalClause(effect, clauseOf)
+{
+    const value = effect.op === APPLY_STATUS_OP
+        ? effect.stacks
+        : effect.amount;
+    const shown = typeof value === 'number'
+        ? value
+        : DEFAULT_AMOUNT;
+    return clauseOf(effect, NO_AREA).replace(tokenRe(), shown);
+}
+
+/** One sentence per card trigger; clauseOf(effect, area) is the effect text builder's clause. */
+export function TriggerSentences(def, clauseOf)
+{
+    const joiner = StudioText(`${SENTENCE_TEXT}.joiner`);
+    return (def.triggers || []).map((trigger) =>
+    {
+        const effectsText = (trigger.do || [])
+            .map((effect) => literalClause(effect, clauseOf))
+            .join(joiner);
+        return TriggerSentence(trigger, effectsText);
+    });
 }

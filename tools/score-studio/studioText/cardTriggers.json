@@ -10,6 +10,7 @@
   "events": {
     "$note": "What each event is called after \"When\"; an event with no phrase here reads as its id split into words.",
     "labels": {
+      "$note": "Event id to its phrase after \"When\".",
       "combatStart": "combat starts",
       "combatEnd": "combat ends",
       "playerTurnStart": "your turn starts",

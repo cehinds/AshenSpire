@@ -717,6 +717,12 @@
       "$note": "Lifts an all-enemies card's multiplier out of its score parts into a part of its own, from scorePartsSplit.json. No listeners."
     },
     {
+      "id": "triggerWords",
+      "path": "./triggerWords.js",
+      "enabled": true,
+      "$note": "The words a card trigger reads in and the sentences its triggers add to the card text, from studioText/cardTriggers.json. No listeners."
+    },
+    {
       "id": "effectText",
       "path": "./effectText.js",
       "enabled": true,

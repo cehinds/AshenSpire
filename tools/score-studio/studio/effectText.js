@@ -4,7 +4,7 @@ import { SubclassCardText } from '../../../src/model/subclassCardGenerator.js';
 import { tokenRe } from '../../../src/model/tokens.js';
 import { Capitalise } from './studioCore.js';
 import { TokenLabel } from './cardText.js';
-import { TriggerSentence } from './triggerWords.js';
+import { TriggerSentences } from './triggerWords.js';
 
 const SUBCLASS_PREFIX = 'subclass.';
 const AREA_TAG = 'targeting:area';
@@ -12,7 +12,6 @@ const AREA_SUFFIX = ' to ALL enemies';
 const SELF_TARGET = 'self';
 const NO_EFFECT_TEXT = 'No effect.';
 const DEFAULT_AMOUNT = 1;
-const CLAUSE_SEPARATOR = ' ';
 const APPLY_STATUS_OP = 'applyStatus';
 // Statuses whose clause is fixed text rather than "Gain/Apply {status} Name".
 const StatusClause = Object.freeze({
@@ -116,31 +115,6 @@ function numberRepeatedTokens(clauses)
         }));
 }
 
-// A trigger's effects read with their own numbers, since the card's tokens bind to its effects.
-function literalClause(effect)
-{
-    const value = effect.op === APPLY_STATUS_OP
-        ? effect.stacks
-        : effect.amount;
-    const shown = typeof value === 'number'
-        ? value
-        : DEFAULT_AMOUNT;
-    return effectClause(effect, '').replace(tokenRe(), shown);
-}
-
-/** The text of a list of effects with their numbers written out ("Gain 3 Block."). */
-export function EffectsLiteralText(effects)
-{
-    return (effects || []).map(literalClause).join(CLAUSE_SEPARATOR) || NO_EFFECT_TEXT;
-}
-
-/** One sentence per card trigger, from the event words and the trigger's effects. */
-export function TriggerSentences(def)
-{
-    return (def.triggers || []).map((trigger) =>
-        TriggerSentence(trigger, EffectsLiteralText(trigger.do)));
-}
-
 export function TextFromEffects(def)
 {
     if (def.id?.startsWith(SUBCLASS_PREFIX))
@@ -157,6 +131,6 @@ export function TextFromEffects(def)
     {
         clauses.push(`${Capitalise(keyword)}.`);
     }
-    clauses.push(...TriggerSentences(def));
+    clauses.push(...TriggerSentences(def, effectClause));
     return clauses.join(' ') || NO_EFFECT_TEXT;
 }
