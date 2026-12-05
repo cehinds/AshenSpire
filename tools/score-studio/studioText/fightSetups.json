@@ -23,5 +23,14 @@
     "opened": "Opened {name} in the Code view.",
     "unavailable": "The Code view is not available here.",
     "idChanged": "The id stays {id}. Change the name instead, or add a new setup."
+  },
+  "transfer": {
+    "$note": "Import, download and save to game.",
+    "badJson": "The file is not valid JSON: {error}",
+    "notSetups": "That file holds no fight setups.",
+    "imported": "Fight setups imported: {added} added, {replaced} replaced, {skipped} skipped.",
+    "skipped": "Skipped: {problems}",
+    "saved": "Fight setups written to the game.",
+    "saveFailed": "The fight setups were not saved. {reason}"
   }
 }

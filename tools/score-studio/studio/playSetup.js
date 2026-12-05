@@ -26,7 +26,7 @@ function deckLinesOf(deck)
     ));
 }
 
-/** The setup as the game takes it: the chosen Studio deck's cards dealt, the save-only parts gone. */
+/** The setup as the game takes it: the Studio deck's cards dealt, the save-only parts gone. */
 export function SetupForGame(setup, decks)
 {
     const copy = structuredClone(setup);

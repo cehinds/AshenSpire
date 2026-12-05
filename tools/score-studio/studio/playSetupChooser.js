@@ -3,6 +3,7 @@ import setupConfig from './playSetup.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
 import { RefreshKnownSetups } from './fightSetupStore.js';
+import { WireFightSetupImportExport } from './fightSetupImportExport.js';
 import { OpenGameRules } from './gameRulesHost.js';
 import {
     ChooseSetup,
@@ -54,6 +55,7 @@ export async function RefreshPlaySetups()
 /** Wires the chooser: it refreshes when opened and remembers the pick. */
 export function WirePlaySetup()
 {
+    WireFightSetupImportExport();
     const select = document.getElementById(setupConfig.selectId);
     if (!select)
     {

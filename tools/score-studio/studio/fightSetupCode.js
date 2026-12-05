@@ -1,4 +1,5 @@
-// A Fight setup as JSON in the Code view: opening it there, and applying its edits back to the form.
+// A Fight setup as JSON in the Code view: opening it there.
+// Its edits apply back to the form.
 import explorer from './workspace/config/explorer.json' with { type: 'json' };
 import setupConfig from './playSetup.json' with { type: 'json' };
 import { ValidateStoredSetup } from '../../../src/dev/fightSetup.js';
