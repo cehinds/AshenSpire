@@ -18,6 +18,7 @@ import {
 
 const KINDS_OF_CHAINED_TRIGGERS = [
     'command',
+    'action',
     'event',
     'trigger',
     'action',
@@ -87,14 +88,15 @@ test('a card trigger firing chains event, trigger, then the action it queued', (
 
 test('chained triggers keep every link back to the command', () =>
 {
-    const registries = fixtureRegistries();
-    const combat = startFight(registries, [fixture.onPlayId, fixture.onBlockId], {track: true});
-    const {events} = playCard(combat, fixture.moverId);
-    const last = lastOfType(events, 'blockGained');
+    const registries = fixtureRegistries(ZONES_HOLDING_DISCARD);
+    const combat = startFight(registries, [fixture.onDamageId, fixture.onBlockId], {track: true});
+    const {events} = endTurn(combat);
+    const last = lastOfType(events, 'blockGained', PLAYER_ID);
     const chain = CauseChain(combat, last);
     assert.deepEqual(kinds(chain), KINDS_OF_CHAINED_TRIGGERS);
-    assert.equal(chain[2].label.originId, fixture.onPlayId);
-    assert.equal(chain[5].label.originId, fixture.onBlockId);
+    assert.equal(chain[0].label.type, 'endTurn');
+    assert.equal(chain[3].label.originId, fixture.onDamageId);
+    assert.equal(chain[6].label.originId, fixture.onBlockId);
 });
 
 test('children of a trigger name the actions it queued', () =>
@@ -172,4 +174,17 @@ test('a rejected command leaves the next command with the ids it would have had'
     }));
     const actual = CauseIdOf(rejected, playCard(rejected, fixture.moverId).events[0]);
     assert.equal(actual, expected);
+});
+
+test('a card own action is caused by the command, not by its cardPlayed trigger', () =>
+{
+    const combat = startFight(fixtureRegistries(), [fixture.onPlayId], {track: true});
+    const {events} = playCard(combat, fixture.moverId);
+    const gained = events.filter((event) => event.type === 'blockGained');
+    const ownChain = CauseChain(combat, gained[0]);
+    assert.deepEqual(kinds(ownChain), ['command', 'action', 'event']);
+    assert.equal(ownChain[1].label.cardId, fixture.moverId);
+    const triggered = CauseChain(combat, gained.at(-1));
+    assert.deepEqual(kinds(triggered), ['command', 'event', 'trigger', 'action', 'event']);
+    assert.equal(triggered[2].label.originId, fixture.onPlayId);
 });

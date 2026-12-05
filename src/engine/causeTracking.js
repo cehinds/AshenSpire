@@ -346,6 +346,7 @@ export function BeginEventCause(context, event)
     {
         return null;
     }
+    tagQueuedActions(tracker, context);
     return beginScope(tracker, CAUSE_KINDS.event, eventLabel(event), event, context);
 }
 
@@ -362,6 +363,7 @@ export function BeginTriggerCause(context, key, origin = null)
     {
         return null;
     }
+    tagQueuedActions(tracker, context);
     return beginScope(tracker, CAUSE_KINDS.trigger, triggerLabel(key, origin), null, context);
 }
 
