@@ -33,11 +33,14 @@ import {
     UniqueLayoutName,
 } from '../tools/score-studio/studio/workspace/panels/panelsLayoutLibrary.js';
 import { ConfigureKit } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
+import { readFileSync } from 'node:fs';
+import { Detach } from '../tools/score-studio/studio/workspace/panels/panelsModel.js';
 import {
     HidePane,
     ShowPane,
 } from '../tools/score-studio/studio/workspace/panels/panelsModelDocks.js';
 import {
+    DockBack,
     HomeTarget,
     MoveTo,
 } from '../tools/score-studio/studio/workspace/panels/panelsModelMove.js';
@@ -489,6 +492,66 @@ test('the read paths treat a missing tree entry as empty and do not throw', () =
         MembersOf(panels, 'SPLIT9');
     });
     assert.deepEqual(MembersOf(panels, 'SPLIT9'), []);
+});
+
+const FLOAT_RECT = { x: 10, y: 20, w: 300, h: 200 };
+
+function floatedFromLeftDock()
+{
+    const panels = NormalizeLayout(DefaultPanels());
+    MoveTo(panels, 'P', { type: 'zone', zone: 'left' });
+    MoveTo(panels, 'F', { type: 'float', rect: { ...FLOAT_RECT } });
+    Detach(panels, 'P');
+    return NormalizeLayout(panels);
+}
+
+test('a floating pane still docks back to its side after an export and import', () =>
+{
+    const panels = floatedFromLeftDock();
+    assert.equal(panels.paneHome.F.zone, 'left');
+    const entry = SavedLayoutEntry('Floaty', panels, []);
+    const result = ReadLayoutImport(throughFile(LayoutFileJson(entry, ZONE_FIT)));
+    assert.equal(result.problem, null);
+    const back = result.entries[0].panels;
+    assert.equal(back.paneHome.F.zone, 'left');
+    DockBack(back, 'F');
+    assert.ok(back.zones.left.includes('F'));
+    assert.equal(back.zones.right.includes('F'), false);
+});
+
+const WELL_ROOT_SHAPES = {
+    groupTypedSplit: { type: 'split', id: 'g1', tabs: ['gallery'], active: 'gallery' },
+    splitTypedGroup: { type: 'group', dir: 'row', children: [], sizes: [] },
+    splitWithoutChildren: { type: 'split', dir: 'row', sizes: [] },
+    nestedBad: {
+        type: 'split',
+        dir: 'row',
+        sizes: [1],
+        children: [{ type: 'split', id: 'g2', tabs: [], active: 'x' }],
+    },
+};
+
+test('a well node must match its own type: group fields for a group, children for a split', () =>
+{
+    Object.entries(WELL_ROOT_SHAPES).forEach(([label, root]) =>
+    {
+        const panels = { ...DefaultPanels(), well: { root } };
+        assert.equal(ConformPanels(panels), null, label);
+        assert.equal(ReadLayoutImport(fileWith({ panels })).entries.length, 0, label);
+    });
+    const group = { type: 'group', id: 'g1', tabs: ['gallery'], active: 'gallery' };
+    const split = { type: 'split', dir: 'row', sizes: [1], children: [group] };
+    assert.notEqual(ConformPanels({ ...DefaultPanels(), well: { root: split } }), null);
+});
+
+test('the well renderer reads a node with no children or sizes as empty', () =>
+{
+    const source = readFileSync(new URL(
+        '../tools/score-studio/studio/workspace/panels/panelsWell.js',
+        import.meta.url,
+    ), 'utf8');
+    assert.ok(source.includes('(node.children ?? [])'));
+    assert.ok(source.includes('node.sizes ?? []'));
 });
 
 test('hiding and showing a pane with no remembered home or flex does not crash', () =>

@@ -135,6 +135,9 @@ function conformEnum(value, sourceName)
 }
 
 const COMPOUND_RULES = {
+    [Kind.equals]: (value, expected) => (value === expected
+        ? accepted(value)
+        : REJECTED),
     [Kind.enumOf]: conformEnum,
     [Kind.mapOf]: conformMap,
     [Kind.listOf]: conformList,

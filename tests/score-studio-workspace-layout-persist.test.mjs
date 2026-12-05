@@ -317,6 +317,20 @@ test('a near-cap layout renamed to the longest name is still there after a reloa
   assert.equal(IsLayoutSmallEnough(GetSavedLayouts()[0]), true);
 });
 
+test('a stored layout keeps the dock a floating pane came from', () =>
+{
+  useStorage('');
+  startOver();
+  const panels = NormalizeLayout(PresetPanels(PRESET_LETTER));
+  const home = { key: 'P', index: 0, partner: null, kind: 'zone', axis: 'y', zone: 'left' };
+  panels.paneHome = { F: home };
+  SetSavedLayouts([SavedLayoutEntry(MINE, panels, [])]);
+  SavePanelsNow();
+  startOver();
+  StartPanels();
+  assert.equal(GetSavedLayouts()[0].panels.paneHome.F.zone, 'left');
+});
+
 test('Reset layout with no chosen default is the built-in default', () =>
 {
   useStorage('');
