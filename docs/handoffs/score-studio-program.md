@@ -18,6 +18,7 @@ Nothing should need a hand edit of JSON or code.
 - The unread enemy AI keys (lowHp*, smashIntoBlockBias) are wired in, with defaults that keep today's behaviour.
 - Deck rules (smallest, largest, copies) are set in Studio, per deck and as defaults.
 - New functionality is built in Studio wherever possible. When Studio lacks the infrastructure for it, fix the infrastructure first (generic record types, schema-driven sections and fields, gallery tile kinds, containment rules as data) so the feature itself is a Studio edit. Code is only for engine behaviour, and even then its knobs are Studio-editable.
+- Studio and the engine are a reusable framework for other games. Record kinds, components, the containment hierarchy, mechanics modules and their schemas are data in the game package (games/ashenspire/). Studio and engine core name no AshenSpire-specific kind or id. Adding a component, re-parenting the hierarchy or swapping a module is a Studio edit.
 
 ## Docs
 
