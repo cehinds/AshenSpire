@@ -386,3 +386,17 @@ export function EncounterOfSetup(setup, encounterId)
         ...encounterFields,
     };
 }
+
+/** Sets each enemy's hit points to the plan's hp for it; an enemy with no hp keeps its own. */
+export function ApplyEnemyHp(enemies, enemyHp)
+{
+    enemies.forEach((enemy, index) =>
+    {
+        const hp = enemyHp[index];
+        if (isWhole(hp, MIN_COUNT))
+        {
+            enemy.hp = hp;
+            enemy.maxHp = hp;
+        }
+    });
+}
