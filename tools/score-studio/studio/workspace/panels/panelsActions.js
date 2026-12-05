@@ -5,17 +5,21 @@ import { StudioText } from '../../../studioText.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { Detach, NormalizeTabGroups } from './panelsModel.js';
 import { HidePane, Redock, SetAutoHide, ShowPane } from './panelsModelDocks.js';
-import { FreshPanels } from './panelsLayoutsModel.js';
+import { FreshStartSafely } from './panelsLayoutStart.js';
 import { MoveTo } from './panelsModelMove.js';
 import { AncestorsOf, DockZoneOf, GroupOf, ShownPaneOf, ZoneAllFolded } from './panelsQueries.js';
 import { NodeFoldKey, TitleOf } from './panelsContext.js';
 import {
+    GetDefaultLayoutKey,
+    GetFoldedKeys,
     GetLastFloat,
     GetPanels,
+    GetSavedLayouts,
     IsFolded,
     MutatePanels,
     SetFlyout,
     SetFolded,
+    SetFoldedKeys,
     SetLayoutName,
     SetPanels,
 } from './panelsStore.js';
@@ -142,9 +146,16 @@ export function OpenEdgeTab(zone, id)
     SetFlyout(zone, id);
 }
 
-/** Resets every panel to the default layout. */
+/** Resets every panel to the default layout: the chosen one, else the built-in default. */
 export function ResetAllPanels()
 {
-    SetPanels(FreshPanels(null));
-    SetLayoutName(null);
+    const fresh = FreshStartSafely(
+        null,
+        GetSavedLayouts(),
+        GetDefaultLayoutKey(),
+        GetFoldedKeys(),
+    );
+    SetPanels(fresh.panels);
+    SetFoldedKeys(fresh.foldedKeys);
+    SetLayoutName(fresh.name);
 }

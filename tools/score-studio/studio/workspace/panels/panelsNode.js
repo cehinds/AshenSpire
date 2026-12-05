@@ -22,6 +22,7 @@ import {
     HiddenEntryOf,
     IsSplit,
     IsTabGroup,
+    MembersOf,
     SplitAxis,
 } from './panelsQueries.js';
 import { CardSections, KindOfSection, PaneConfig } from './panelsShared.js';
@@ -207,7 +208,7 @@ function renderSplit(panels, id)
     const splitClasses = [classes.node, classes.splitNode, `${classes.axisPrefix}${axis}`];
     const node = El(tags.section, splitClasses.join(' '));
     node.dataset[dataKeys.node] = id;
-    AppendNodes(node, panels.tree[id]);
+    AppendNodes(node, MembersOf(panels, id));
     node.style.flex = `${FlexOf(panels, id)}${render.flexShareSuffix}`;
     RunPanelsHook(PanelsHooks.nodeDrawn, node, id, null);
     return node;
