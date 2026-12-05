@@ -7,8 +7,8 @@ import { CardFaceStage } from '../cardGalleryTiles.js';
 import { El } from '../workspace/kit/el.js';
 import { FillWhenNear } from '../workspace/gallery/galleryLazy.js';
 import {
-    CropPlacement,
     FacePlacement,
+    ImagePlacement,
 } from './boxArtModel.js';
 
 const {
@@ -18,6 +18,7 @@ const {
     unit,
 } = viewConfig;
 const { sources, keys } = boxArtConfig;
+const SPACE = ' ';
 const cardCrop = galleryViews.box.artCrop.card;
 
 function percent(value)
@@ -30,13 +31,33 @@ function setProperty(node, name, value)
     node.style.setProperty(name, value);
 }
 
-/** Writes the art's zoom and focus to the zoom node, so the art moves without a redraw. */
-export function PlaceBoxArt(zoomNode, boxArt)
+function setImagePlacement(node, boxArt, aspect)
 {
-    const placement = CropPlacement(boxArt);
-    setProperty(zoomNode, properties.zoom, String(placement.scale));
-    setProperty(zoomNode, properties.shiftX, percent(placement.shiftX));
-    setProperty(zoomNode, properties.shiftY, percent(placement.shiftY));
+    const placement = ImagePlacement(boxArt, aspect);
+    const size = [placement.sizeX, placement.sizeY].map(percent).join(SPACE);
+    const position = [placement.positionX, placement.positionY].map(percent).join(SPACE);
+    node.style.backgroundSize = size;
+    node.style.backgroundPosition = position;
+}
+
+function setFacePlacement(face, boxArt, aspect)
+{
+    const placement = FacePlacement(cardCrop, aspect, boxArt);
+    setProperty(face, properties.faceWidth, percent(placement.width));
+    setProperty(face, properties.faceLeft, percent(placement.left));
+    setProperty(face, properties.faceTop, percent(placement.top));
+}
+
+/** Writes the art's placement to the node BoxArtZoom made, so it moves without a redraw. */
+export function PlaceBoxArt(zoomNode, boxArt, aspect)
+{
+    const content = zoomNode.firstElementChild;
+    if (boxArt[keys.source] === sources.card)
+    {
+        setFacePlacement(content, boxArt, aspect);
+        return;
+    }
+    setImagePlacement(content, boxArt, aspect);
 }
 
 function imageContent(boxArt)
@@ -46,13 +67,9 @@ function imageContent(boxArt)
     return image;
 }
 
-function cardContent(boxArt, aspect)
+function cardContent(boxArt)
 {
     const face = El(tags.block, classes.face);
-    const placement = FacePlacement(cardCrop, aspect);
-    setProperty(face, properties.faceWidth, percent(placement.width));
-    setProperty(face, properties.faceLeft, percent(placement.left));
-    setProperty(face, properties.faceTop, percent(placement.top));
     FillWhenNear(face, () =>
     {
         face.append(CardFaceStage(boxArt.card));
@@ -69,10 +86,10 @@ export function BoxArtZoom(boxArt, aspect)
     const zoomNode = El(tags.block, classes.zoom);
     zoomNode.append(
         boxArt[keys.source] === sources.card
-            ? cardContent(boxArt, aspect)
+            ? cardContent(boxArt)
             : imageContent(boxArt),
     );
-    PlaceBoxArt(zoomNode, boxArt);
+    PlaceBoxArt(zoomNode, boxArt, aspect);
     return zoomNode;
 }
 

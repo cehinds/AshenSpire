@@ -82,6 +82,10 @@ function encodeAt(bitmap, attempt)
 async function shrink(file)
 {
     const bitmap = await createImageBitmap(file);
+    const size = {
+        width: bitmap.width,
+        height: bitmap.height,
+    };
     let fitting = null;
     for (const attempt of EncodeAttempts())
     {
@@ -93,22 +97,25 @@ async function shrink(file)
         }
     }
     bitmap.close?.();
-    return fitting;
+    return {
+        dataUrl: fitting,
+        size,
+    };
 }
 
 async function applyFile(file, tile)
 {
-    let dataUrl = null;
+    let shrunk = null;
     try
     {
-        dataUrl = await shrink(file);
+        shrunk = await shrink(file);
     }
     catch
     {
         Toast(refusalText('unreadable', file));
         return;
     }
-    if (!FitsStore(dataUrl))
+    if (!FitsStore(shrunk.dataUrl))
     {
         Toast(refusalText('tooLarge', file));
         return;
@@ -118,7 +125,7 @@ async function applyFile(file, tile)
             kind: tile.dataset[attributes.kind],
             id: tile.dataset[attributes.id],
         },
-        BoxArtFromImage(dataUrl),
+        BoxArtFromImage(shrunk.dataUrl, shrunk.size),
     );
 }
 

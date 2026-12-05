@@ -12,7 +12,6 @@ const {
     faceFraction,
 } = boxArtConfig;
 const FULL = 100;
-const HALF = 0.5;
 
 function isPlainObject(value)
 {
@@ -21,7 +20,10 @@ function isPlainObject(value)
 
 function finiteOr(value, fallback)
 {
-    const number = Number(value);
+    const isBlank = value === null || value === undefined || value === '';
+    const number = isBlank
+        ? Number.NaN
+        : Number(value);
     return Number.isFinite(number)
         ? number
         : fallback;
@@ -42,19 +44,13 @@ export function ClampZoom(zoom)
     );
 }
 
-/**
- * The focus held where the box stays covered at this zoom: at zoom 2 only the art's middle
- * half can sit at the middle of the box.
- */
-export function ClampFocus(rawFocus, zoom)
+/** The focus held to 0 through 1: how far across the overflow the art is moved. */
+export function ClampFocus(rawFocus)
 {
-    const reach = HALF / ClampZoom(zoom);
-    const low = Math.max(focusLimits.min, reach);
-    const high = Math.min(focusLimits.max, focusLimits.max - reach);
     const pick = (value) => clamp(
         finiteOr(value, focusLimits.default),
-        low,
-        high,
+        focusLimits.min,
+        focusLimits.max,
     );
     return {
         x: pick(rawFocus?.x),
@@ -86,12 +82,22 @@ function imagePart(raw)
     const isStored = typeof asset === 'string'
         && IsAllowedDataUrl(asset)
         && asset.length <= imageLimits.maxStoredChars;
-    return isStored
-        ? {
-            [keys.source]: sources.image,
-            [keys.asset]: asset,
-        }
-        : null;
+    if (!isStored)
+    {
+        return null;
+    }
+    const hasSize = [raw[keys.width], raw[keys.height]]
+        .every((side) => Number.isFinite(side) && side > 0);
+    return {
+        [keys.source]: sources.image,
+        [keys.asset]: asset,
+        ...(hasSize
+            ? {
+                [keys.width]: raw[keys.width],
+                [keys.height]: raw[keys.height],
+            }
+            : {}),
+    };
 }
 
 function sourcePart(raw)
@@ -118,7 +124,7 @@ export function NormalizeBoxArt(raw)
     const zoom = ClampZoom(raw[keys.zoom]);
     return {
         ...part,
-        [keys.focus]: ClampFocus(raw[keys.focus], zoom),
+        [keys.focus]: ClampFocus(raw[keys.focus]),
         [keys.zoom]: zoom,
     };
 }
@@ -152,12 +158,14 @@ export function BoxArtFromCard(cardId)
     });
 }
 
-/** A clean box art made from a stored image, or null when it is not one. */
-export function BoxArtFromImage(asset)
+/** A clean box art made from a stored image and its natural size, or null when not an image. */
+export function BoxArtFromImage(asset, size = {})
 {
     return NormalizeBoxArt({
         [keys.source]: sources.image,
         [keys.asset]: asset,
+        [keys.width]: size.width,
+        [keys.height]: size.height,
     });
 }
 
@@ -167,64 +175,105 @@ export function WithView(boxArt, view = {})
     const zoom = ClampZoom(view.zoom ?? boxArt[keys.zoom]);
     return {
         ...boxArt,
-        [keys.focus]: ClampFocus(view.focus ?? boxArt[keys.focus], zoom),
+        [keys.focus]: ClampFocus(view.focus ?? boxArt[keys.focus]),
         [keys.zoom]: zoom,
     };
 }
 
 /**
- * The css placement of the art inside its box: scale about the top left, then a shift in
- * percent of the box, so the focus point is the middle of the box.
+ * How the art lies in its box, in box widths: the art is cover-fitted (its short side meets the
+ * box) and enlarged by the zoom. imageAspect: art width over height, null when unknown (then the
+ * art is taken to match the box). boxAspect: box height over width.
  */
-export function CropPlacement(boxArt)
+export function FitPlacement(imageAspect, boxAspect, zoom)
 {
-    const zoom = ClampZoom(boxArt?.[keys.zoom]);
-    const focus = ClampFocus(boxArt?.[keys.focus], zoom);
+    const aspect = imageAspect > 0
+        ? imageAspect
+        : 1 / boxAspect;
+    const cover = Math.max(1 / aspect, boxAspect);
+    const enlarge = ClampZoom(zoom);
+    const width = aspect * cover * enlarge;
+    const height = cover * enlarge;
     return {
-        scale: zoom,
-        shiftX: (HALF - focus.x * zoom) * FULL,
-        shiftY: (HALF - focus.y * zoom) * FULL,
+        width,
+        height,
+        overflowX: width - 1,
+        overflowY: height - boxAspect,
+    };
+}
+
+/** The art's width over height: a card's art part, or the stored size of an image (or null). */
+export function ArtAspect(boxArt, cropAspect)
+{
+    if (boxArt?.[keys.source] === sources.card)
+    {
+        return cropAspect;
+    }
+    const width = boxArt?.[keys.width];
+    const height = boxArt?.[keys.height];
+    return width > 0 && height > 0
+        ? width / height
+        : null;
+}
+
+/**
+ * The css of an image art: its background size as percent of the box and its position as the
+ * focus in percent (background-position's own meaning: 0 at one edge, 100 at the other).
+ */
+export function ImagePlacement(boxArt, boxAspect)
+{
+    const fit = FitPlacement(ArtAspect(boxArt), boxAspect, boxArt[keys.zoom]);
+    const focus = ClampFocus(boxArt[keys.focus]);
+    return {
+        sizeX: fit.width * FULL,
+        sizeY: fit.height / boxAspect * FULL,
+        positionX: focus.x * FULL,
+        positionY: focus.y * FULL,
     };
 }
 
 /**
  * The art after the pointer moved by delta pixels over a box of boxSize: the art follows the
- * pointer, so the focus moves the other way by the move over the enlarged box.
+ * pointer, so the focus moves the other way by the move over the overflow. Where the art does not
+ * overflow on an axis there is nothing to move.
  */
-export function MoveFocus(boxArt, delta, boxSize)
+export function MoveFocus(boxArt, delta, boxSize, cropAspect)
 {
-    const zoom = ClampZoom(boxArt[keys.zoom]);
-    const focus = ClampFocus(boxArt[keys.focus], zoom);
-    const shift = (move, size) => size
-        ? move / (size * zoom)
+    const boxAspect = boxSize.height / boxSize.width;
+    const fit = FitPlacement(ArtAspect(boxArt, cropAspect), boxAspect, boxArt[keys.zoom]);
+    const focus = ClampFocus(boxArt[keys.focus]);
+    const shift = (move, overflowInBoxWidths, size) => overflowInBoxWidths > 0
+        ? move / (overflowInBoxWidths * size)
         : 0;
     return WithView(
         boxArt,
         {
             focus: {
-                x: focus.x - shift(delta.x, boxSize.width),
-                y: focus.y - shift(delta.y, boxSize.height),
+                x: focus.x - shift(delta.x, fit.overflowX, boxSize.width),
+                y: focus.y - shift(delta.y, fit.overflowY, boxSize.width),
             },
         },
     );
 }
 
 /**
- * Where a card face goes in a box so its cropped art covers it. crop: the art part of the face
- * as fractions of the face (x, y, w, h). boxAspect: box height over box width. Returns percent of
- * the box: the face's width, and the left and top that put the crop's middle at the box's.
+ * Where a card face goes in a box so its art part lies as FitPlacement says. crop: the art part
+ * of the face as fractions of the face (x, y, w, h). Returns percent of the box: the face's
+ * width, and the left and top of the face.
  */
-export function FacePlacement(crop, boxAspect)
+export function FacePlacement(crop, boxAspect, boxArt)
 {
-    const cropHeightInWidths = crop.h * faceFraction.heightOverWidth;
-    const widthInBoxes = Math.max(1 / crop.w, boxAspect / cropHeightInWidths);
-    const middleX = crop.x + crop.w * HALF;
-    const middleY = crop.y + crop.h * HALF;
-    const faceHeightInBoxHeights = widthInBoxes * faceFraction.heightOverWidth / boxAspect;
+    const faceRatio = faceFraction.heightOverWidth;
+    const fit = FitPlacement(crop.w / (crop.h * faceRatio), boxAspect, boxArt[keys.zoom]);
+    const focus = ClampFocus(boxArt[keys.focus]);
+    const faceWidth = fit.width / crop.w;
+    const faceHeight = faceWidth * faceRatio;
+    const left = -fit.overflowX * focus.x - crop.x * faceWidth;
+    const top = -fit.overflowY * focus.y - crop.y * faceHeight;
     return {
-        width: widthInBoxes * FULL,
-        left: (HALF - middleX * widthInBoxes) * FULL,
-        top: (HALF - middleY * faceHeightInBoxHeights) * FULL,
+        width: faceWidth * FULL,
+        left: left * FULL,
+        top: top / boxAspect * FULL,
     };
 }
 

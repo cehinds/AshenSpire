@@ -2,6 +2,7 @@
 // slider to zoom; Save sets the art as one undo step, Cancel leaves it as it was.
 import boxArtConfig from './boxArt.json' with { type: 'json' };
 import viewConfig from './boxArtView.json' with { type: 'json' };
+import galleryViews from '../workspace/config/galleryViews.json' with { type: 'json' };
 import { state } from '../studioState.js';
 import { StudioText } from '../../studioText.js';
 import { Toast } from '../toast.js';
@@ -21,6 +22,8 @@ import { SetBoxArt } from './boxArtActions.js';
 const { modal } = viewConfig;
 const { tags, classes, events, values } = modal;
 const MODAL_PLACE = 'modal';
+const cardCrop = galleryViews.box.artCrop.card;
+const CARD_CROP_ASPECT = cardCrop.w / (cardCrop.h * boxArtConfig.faceFraction.heightOverWidth);
 const ZOOM_KEY = boxArtConfig.keys.zoom;
 const ARIA_LABEL = 'aria-label';
 
@@ -81,6 +84,7 @@ function bindDrag(preview, working, place)
             working.art,
             moved,
             preview.getBoundingClientRect(),
+            CARD_CROP_ASPECT,
         );
         last = {
             x: event.clientX,
@@ -116,7 +120,7 @@ function bindControls({ preview, zoomNode, slider, working })
 {
     const place = () =>
     {
-        PlaceBoxArt(zoomNode, working.art);
+        PlaceBoxArt(zoomNode, working.art, boxArtConfig.aspects[MODAL_PLACE]);
         slider.value = String(working.art[ZOOM_KEY]);
     };
     bindDrag(preview, working, place);

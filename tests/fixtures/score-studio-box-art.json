@@ -29,13 +29,13 @@
       }
     },
     {
-      "name": "a zoom past the limit is held to it and the focus to what still covers",
+      "name": "a zoom past the limit is held to it and the focus stays within 0 and 1",
       "raw": {
         "source": "card",
         "cardId": "fixture.boxA",
         "focus": {
-          "x": 0,
-          "y": 1
+          "x": -3,
+          "y": 7
         },
         "zoom": 9
       },
@@ -43,8 +43,8 @@
         "source": "card",
         "cardId": "fixture.boxA",
         "focus": {
-          "x": 0.125,
-          "y": 0.875
+          "x": 0,
+          "y": 1
         },
         "zoom": 4
       }
@@ -129,64 +129,6 @@
       }
     }
   ],
-  "placement": [
-    {
-      "name": "the plain fit puts the art unshifted",
-      "boxArt": {
-        "zoom": 1
-      },
-      "expect": {
-        "scale": 1,
-        "shiftX": 0,
-        "shiftY": 0
-      }
-    },
-    {
-      "name": "zoom 2 at the middle shifts back half a box",
-      "boxArt": {
-        "zoom": 2,
-        "focus": {
-          "x": 0.5,
-          "y": 0.5
-        }
-      },
-      "expect": {
-        "scale": 2,
-        "shiftX": -50,
-        "shiftY": -50
-      }
-    },
-    {
-      "name": "zoom 2 at the top left corner stays unshifted",
-      "boxArt": {
-        "zoom": 2,
-        "focus": {
-          "x": 0,
-          "y": 0
-        }
-      },
-      "expect": {
-        "scale": 2,
-        "shiftX": 0,
-        "shiftY": 0
-      }
-    },
-    {
-      "name": "zoom 2 at the bottom right corner shifts a full box",
-      "boxArt": {
-        "zoom": 2,
-        "focus": {
-          "x": 1,
-          "y": 1
-        }
-      },
-      "expect": {
-        "scale": 2,
-        "shiftX": -100,
-        "shiftY": -100
-      }
-    }
-  ],
   "facePlacement": {
     "crop": {
       "x": 0.1,
@@ -196,5 +138,88 @@
     },
     "tallBoxAspect": 1.5,
     "wideBoxAspect": 0.5
+  },
+  "fit": {
+    "$note": "Cover-fit cases in a square box: imageAspect is width over height; overflow is in box widths.",
+    "boxAspect": 1,
+    "cases": [
+      {
+        "name": "wide at zoom 1",
+        "imageAspect": 2,
+        "zoom": 1,
+        "expect": {
+          "width": 2,
+          "height": 1,
+          "overflowX": 1,
+          "overflowY": 0
+        }
+      },
+      {
+        "name": "wide at zoom 2",
+        "imageAspect": 2,
+        "zoom": 2,
+        "expect": {
+          "width": 4,
+          "height": 2,
+          "overflowX": 3,
+          "overflowY": 1
+        }
+      },
+      {
+        "name": "tall at zoom 1",
+        "imageAspect": 0.5,
+        "zoom": 1,
+        "expect": {
+          "width": 1,
+          "height": 2,
+          "overflowX": 0,
+          "overflowY": 1
+        }
+      },
+      {
+        "name": "tall at zoom 2",
+        "imageAspect": 0.5,
+        "zoom": 2,
+        "expect": {
+          "width": 2,
+          "height": 4,
+          "overflowX": 1,
+          "overflowY": 3
+        }
+      },
+      {
+        "name": "square at zoom 1",
+        "imageAspect": 1,
+        "zoom": 1,
+        "expect": {
+          "width": 1,
+          "height": 1,
+          "overflowX": 0,
+          "overflowY": 0
+        }
+      },
+      {
+        "name": "square at zoom 2",
+        "imageAspect": 1,
+        "zoom": 2,
+        "expect": {
+          "width": 2,
+          "height": 2,
+          "overflowX": 1,
+          "overflowY": 1
+        }
+      },
+      {
+        "name": "unknown size matches the box",
+        "imageAspect": null,
+        "zoom": 1,
+        "expect": {
+          "width": 1,
+          "height": 1,
+          "overflowX": 0,
+          "overflowY": 0
+        }
+      }
+    ]
   }
 }

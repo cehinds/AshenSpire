@@ -1,5 +1,5 @@
 {
-  "$note": "How box art is drawn (boxArtView.js): the tags, the css classes of each place it shows, and the css variables the placement is written to. boxArtView.css reads them. The art part of a card face is boxes.artCrop.card in workspace/config/galleryViews.json.",
+  "$note": "How box art is drawn (boxArtView.js): the tags, the css classes of each place it shows, and the css variables a card face's placement is written to. boxArtView.css reads them. The art part of a card face is boxes.artCrop.card in workspace/config/galleryViews.json.",
   "tags": {
     "block": "div"
   },
@@ -16,9 +16,6 @@
     }
   },
   "properties": {
-    "zoom": "--box-zoom",
-    "shiftX": "--box-x",
-    "shiftY": "--box-y",
     "faceWidth": "--face-w",
     "faceLeft": "--face-left",
     "faceTop": "--face-top"

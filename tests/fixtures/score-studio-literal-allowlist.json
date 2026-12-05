@@ -109,13 +109,13 @@
       "max": 5
     },
     "tools/score-studio/studio/boxArt/boxArtModel.js": {
-      "max": 6
+      "max": 5
     },
     "tools/score-studio/studio/boxArt/boxArtRecords.js": {
       "max": 0
     },
     "tools/score-studio/studio/boxArt/boxArtView.js": {
-      "max": 3
+      "max": 4
     },
     "tools/score-studio/studio/cardAppearances.js": {
       "max": 0
