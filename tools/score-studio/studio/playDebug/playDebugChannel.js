@@ -1,0 +1,173 @@
+// Studio's half of the debug bridge: it listens to the Playtest frame's game, turns the stream
+// into Output lines, keeps the debugger's state, and sends Pause, Step and Run. Messages are
+// src/dev/studioDebugProtocol.json; docs/score-studio/PLAYTEST-DEBUGGER.md lists them.
+import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
+import config from './playDebug.json' with { type: 'json' };
+import { StudioText } from '../../studioText.js';
+import { OutputLog } from '../workspace/hosted/outputLog.js';
+import {
+    CommandEntries,
+    EventEntries,
+    HeldEntry,
+    NoteEntry,
+} from './playDebugRows.js';
+
+const { toGame, toStudio, modes } = protocol;
+const MESSAGE_EVENT = 'message';
+const NO_COUNT = 0;
+const state = {
+    ready: false,
+    mode: modes.running,
+    permits: NO_COUNT,
+    held: NO_COUNT,
+};
+const listeners = new Set();
+let installed = false;
+
+function frameWindow()
+{
+    return document.getElementById(config.frameId)?.contentWindow ?? null;
+}
+
+function isFromGame(event)
+{
+    const data = event.data;
+    const gameWindow = frameWindow();
+    return Boolean(gameWindow)
+        && event.source === gameWindow
+        && event.origin === globalThis.location.origin
+        && data?.channel === protocol.channel
+        && data.version === protocol.version;
+}
+
+function notify()
+{
+    listeners.forEach((listener) => listener({ ...state }));
+}
+
+function send(kind, payload)
+{
+    frameWindow()?.postMessage(
+        {
+            channel: protocol.channel,
+            version: protocol.version,
+            kind,
+            payload,
+        },
+        globalThis.location.origin,
+    );
+}
+
+function write(entries)
+{
+    entries.forEach((entry) => OutputLog.Add(entry));
+}
+
+function noteChange(before, after)
+{
+    const time = Date.now();
+    if (after.mode !== before.mode)
+    {
+        write([NoteEntry(after.mode, time)]);
+        return;
+    }
+    if (after.permits > before.permits)
+    {
+        write([NoteEntry('stepArmed', time)]);
+    }
+}
+
+function onReady()
+{
+    state.ready = true;
+    state.mode = modes.running;
+    state.permits = NO_COUNT;
+    state.held = NO_COUNT;
+    send(toGame.hello, { badgeText: StudioText(config.hello.badgeKey) });
+    write([NoteEntry('connected', Date.now())]);
+    notify();
+}
+
+function onState(payload)
+{
+    const before = { ...state };
+    Object.assign(state, payload);
+    noteChange(before, state);
+    notify();
+}
+
+const handlers = {
+    [toStudio.ready]: onReady,
+    [toStudio.state]: onState,
+    [toStudio.command]: (payload) => write(CommandEntries(payload, Date.now())),
+    [toStudio.events]: (payload) => write(EventEntries(payload, Date.now())),
+    [toStudio.held]: (payload) => write([HeldEntry(payload, Date.now())]),
+};
+
+/** Starts listening to the game in the Playtest frame; safe to call twice. */
+export function InstallPlayDebug()
+{
+    if (installed)
+    {
+        return;
+    }
+    installed = true;
+    globalThis.addEventListener(MESSAGE_EVENT, (event) =>
+    {
+        if (isFromGame(event))
+        {
+            handlers[event.data.kind]?.(event.data.payload);
+        }
+    });
+}
+
+/** The debugger's state: { ready, mode, permits, held }. */
+export function PlayDebugState()
+{
+    return { ...state };
+}
+
+/** Calls the listener with the new state whenever it changes; returns the remover. */
+export function SubscribePlayDebug(listener)
+{
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
+
+/** Holds every command before it starts. Does nothing until the game has connected. */
+export function PausePlayDebug()
+{
+    if (state.ready && state.mode === modes.running)
+    {
+        send(toGame.pause);
+    }
+}
+
+/** Lets one command through, then pauses again. */
+export function StepPlayDebug()
+{
+    if (state.ready && state.mode === modes.paused)
+    {
+        send(toGame.step);
+    }
+}
+
+/** Resumes the game. Returns false when it was not paused, so the caller can start it instead. */
+export function RunPlayDebug()
+{
+    if (!state.ready || state.mode !== modes.paused)
+    {
+        return false;
+    }
+    send(toGame.run);
+    return true;
+}
+
+/** Pauses a running game, or resumes a paused one. */
+export function TogglePausePlayDebug()
+{
+    if (!RunPlayDebug())
+    {
+        PausePlayDebug();
+    }
+}

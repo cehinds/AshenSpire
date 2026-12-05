@@ -1,0 +1,71 @@
+{
+  "$note": "How Studio shows the game's debug stream in Output and drives Pause, Step and Run. Words are in studioText workspaceHosted.debug. The messages themselves are src/dev/studioDebugProtocol.json.",
+  "frameId": "play-game-frame",
+  "source": "game",
+  "levels": {
+    "command": "command",
+    "event": "event",
+    "info": "info"
+  },
+  "showHousekeeping": false,
+  "$note_showHousekeeping": "The engine's own housekeeping commands (set in the protocol's ungatedIntents) stay out of Output unless this is true.",
+  "categories": [
+    {
+      "level": "rng",
+      "contains": [
+        "roll",
+        "rng",
+        "shuffle",
+        "random"
+      ]
+    },
+    {
+      "level": "trigger",
+      "contains": [
+        "trigger"
+      ]
+    },
+    {
+      "level": "status",
+      "contains": [
+        "status"
+      ]
+    },
+    {
+      "level": "damage",
+      "contains": [
+        "damage",
+        "block",
+        "hplost",
+        "heal",
+        "ward",
+        "barrier"
+      ]
+    }
+  ],
+  "$note_categories": "The first rule whose words appear in an event's type (any letter case) sets its chip; an event no rule matches is a plain Event.",
+  "summary": {
+    "maxFields": 4,
+    "skipKeys": [
+      "type"
+    ],
+    "valueTypes": [
+      "string",
+      "number",
+      "boolean"
+    ]
+  },
+  "$note_summary": "A row's one line is the type and up to maxFields of its plain values.",
+  "detailIndent": 2,
+  "hello": {
+    "badgeKey": "workspaceHosted.debug.badge"
+  },
+  "keys": {
+    "$note": "The Playtest buttons, top bar buttons and keys that drive the debugger.",
+    "topbarPause": "btn-pause",
+    "topbarStep": "btn-step"
+  },
+  "classes": {
+    "pausedOn": "primary"
+  }
+}

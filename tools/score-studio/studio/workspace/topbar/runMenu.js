@@ -30,6 +30,10 @@ import {
 } from '../../studioEnv.js';
 import { DomEvent } from '../../kit/dom.js';
 import { PluralStudioText } from '../../kit/plural.js';
+import {
+    BindPauseButton,
+    BindStepButton,
+} from '../../playDebug/playDebugButtons.js';
 import { KitFrame } from '../kit/kitHost.js';
 import { GalleryGroupId, InWell } from '../panels/panelsModelWell.js';
 import { DockZoneOf } from '../panels/panelsQueries.js';
@@ -245,19 +249,14 @@ export function SyncRunControl()
         : DeployText(Words.topbar.runTip);
 }
 
-function markNotWired(button)
-{
-    button.title = StudioText('workspace.notWired');
-    button.disabled = true;
-}
-
 /** Binds Run, its caret, Pause and Step; keeps the label in step with Studio's deploy state. */
 export function InstallRunControl()
 {
     const frame = KitFrame();
     frame.querySelector(`#${ids.run}`).addEventListener(DomEvent.Click, RunChosenTarget);
     BindStateMenu(frame.querySelector(`#${ids.runCaret}`), RunMenuItems);
-    [ids.pause, ids.step].forEach((id) => markNotWired(frame.querySelector(`#${id}`)));
+    BindPauseButton(frame.querySelector(`#${ids.pause}`));
+    BindStepButton(frame.querySelector(`#${ids.step}`));
     OnDeployStatusChanged(SyncRunControl);
     OnRunTargetChanged(SyncRunControl);
     SyncRunControl();

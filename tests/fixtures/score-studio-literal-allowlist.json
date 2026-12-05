@@ -576,6 +576,18 @@
     "tools/score-studio/studio/paneNameDialog.js": {
       "max": 0
     },
+    "tools/score-studio/studio/playDebug/playDebugButtons.js": {
+      "max": 7
+    },
+    "tools/score-studio/studio/playDebug/playDebugChannel.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/playDebug/playDebugFlag.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/playDebug/playDebugRows.js": {
+      "max": 9
+    },
     "tools/score-studio/studio/playFight.js": {
       "max": 0
     },
@@ -1069,13 +1081,13 @@
       "max": 24
     },
     "tools/score-studio/studio/workspace/hosted/outputRows.js": {
-      "max": 12
+      "max": 13
     },
     "tools/score-studio/studio/workspace/hosted/outputWrap.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/hosted/playPane.js": {
-      "max": 22
+      "max": 21
     },
     "tools/score-studio/studio/workspace/hosted/problemItems.js": {
       "max": 0

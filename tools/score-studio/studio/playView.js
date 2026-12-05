@@ -6,6 +6,7 @@ import {
     StartsInFightOnReload,
     WirePlayFight,
 } from './playFightView.js';
+import { WithDebugFlag } from './playDebug/playDebugFlag.js';
 import {
     SetPlayPreset,
     WirePlayFit,
@@ -61,7 +62,7 @@ export function EnsurePlayViewLoaded()
     const targetSrc = frame.dataset[playConfig.dataSrcField];
     if (targetSrc)
     {
-        frame.src = targetSrc;
+        frame.src = WithDebugFlag(targetSrc);
     }
 }
 
@@ -88,9 +89,10 @@ function reloadFrame(opensInFight)
     {
         return;
     }
-    frame.src = opensInFight
-        ? cacheBustedUrl(FightAddress(baseSrc))
-        : cacheBustedUrl(baseSrc);
+    const address = opensInFight
+        ? FightAddress(baseSrc)
+        : baseSrc;
+    frame.src = cacheBustedUrl(WithDebugFlag(address));
 }
 
 /** Reloads the game, in a fight when the toolbar's Start in a fight on reload is on. */

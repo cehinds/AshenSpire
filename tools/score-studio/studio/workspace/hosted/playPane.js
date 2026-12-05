@@ -1,11 +1,16 @@
 // J, Playtest: the real game (Studio's Play host and its frame) inside the mockup's pane chrome.
-// Run and Reload are wired; Pause and Step have nothing behind them and show disabled. The Play
-// view of the inspector shares the same host element, so only one of them shows it at a time.
+// Run, Reload, Pause and Step are wired; Pause and Step drive the debug bridge once the game has
+// connected. The Play view of the inspector shares the same host element, so only one shows it.
 import hosted from '../config/hosted.json' with { type: 'json' };
 import topbar from '../config/topbar.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { EnsurePlayViewLoaded, ReloadPlayView } from '../../playView.js';
+import {
+    BindPauseButton,
+    BindStepButton,
+} from '../../playDebug/playDebugButtons.js';
+import { RunPlayDebug } from '../../playDebug/playDebugChannel.js';
 import { ValueButton } from '../inspector/inspectorUi.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
@@ -16,7 +21,6 @@ import { HostedElementOf, HostElement, HostKeyOf } from './hostElement.js';
 const { tags, classes, play } = hosted;
 const TEXT_ROOT = 'workspaceHosted.play';
 const PLACE_TEXT_ROOT = 'workspaceTopbar.run.places';
-const NOT_WIRED_TEXT = 'workspace.notWired';
 
 function words(name, tokens)
 {
@@ -66,22 +70,30 @@ function toolButton(glyph, label, tip, run)
     return button;
 }
 
-function notWiredButton(glyph, label)
+function debugButton(glyph, label, bind)
 {
     const button = El(tags.button, classes.ctlGhost, `${glyph} ${label}`);
-    button.title = StudioText(NOT_WIRED_TEXT);
-    button.disabled = true;
+    bind(button);
     return button;
 }
 
-/** Fills J's head: Pause and Step (not wired), Run, Reload and where the game runs. */
+// Run resumes a paused game; otherwise it starts the game in the pane.
+function runGame()
+{
+    if (!RunPlayDebug())
+    {
+        EnsurePlayViewLoaded();
+    }
+}
+
+/** Fills J's head: Pause and Step, Run, Reload and where the game runs. */
 export function DrawPlayTools(custom)
 {
     custom.append(
         El(tags.span, classes.grow),
-        notWiredButton(play.glyphs.pause, words('pause')),
-        notWiredButton(play.glyphs.step, words('step')),
-        toolButton(play.glyphs.run, words('run'), words('runTip'), EnsurePlayViewLoaded),
+        debugButton(play.glyphs.pause, words('pause'), BindPauseButton),
+        debugButton(play.glyphs.step, words('step'), BindStepButton),
+        toolButton(play.glyphs.run, words('run'), words('runTip'), runGame),
         toolButton(play.glyphs.reload, words('reload'), words('reloadTip'), ReloadPlayView),
         buildPlaceButton(),
     );
