@@ -1425,6 +1425,9 @@
     "tools/score-studio/studio/workspace/toolbars/toolbarsMeasure.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsMenu.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/toolbars/toolbarsModel.js": {
       "max": 1
     },
