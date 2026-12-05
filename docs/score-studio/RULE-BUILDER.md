@@ -120,6 +120,18 @@ One component, the `rules` section renderer, used by every kind (KR5 named rende
 - "Test this rule": runs a seeded scenario in the Playtest sandbox with only this record changed,
   and shows each fire, its conditions and the actions in the log.
 
+### 6.1 Reference tools: copy these patterns
+
+| Part | Reference | What we borrow |
+| --- | --- | --- |
+| Builder canvas | Unreal Blueprints | Blocks from a searchable palette, typed slots, wrong types refuse to connect |
+| Events and chains | Godot signals | A record emits a named event; any rule can connect to it; custom events are declared data |
+| Condition trees | Unreal Behavior Tree decorators; Unity Visual Scripting | Nested AND, OR and NOT blocks; wrap and unwrap from the right-click menu |
+| Expressions | Unreal Blueprint math nodes | A number slot accepts a literal or an expression block built from value sources |
+| Macros | Unreal Blueprint macros and functions | Select blocks, "collapse to macro", reuse with parameters |
+| Test run | Unreal Play In Editor with Blueprint debugging | Run in the sandbox, highlight each fire, show condition results in the log |
+| Rule text | Slay the Spire and Hearthstone card text | One plain sentence per rule, generated, never hand-written |
+
 ## 7. Phases
 
 | Phase | Task | Covers | ER |

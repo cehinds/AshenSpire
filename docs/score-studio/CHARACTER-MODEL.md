@@ -247,6 +247,22 @@ Building an enemy exactly like a player character:
 4. Drag relics, equipment and decks onto the Loadout; drag cards onto the decks.
 5. Pick an AI profile in the AI section. Press Play in the Play pane to fight it.
 
+### 9.1 Reference tools: copy these patterns
+
+| Surface | Reference | What we borrow |
+| --- | --- | --- |
+| Kind registry | Unity ScriptableObjects; Unreal Data Assets | A kind is a typed data asset; a record is an instance edited in the Inspector |
+| Table-shaped kinds (CSV, balance rows) | Unreal Data Tables | One row per record, columns from the row schema, edit in a grid |
+| Inspector | Unity Inspector; Unreal Details panel | Sections from the type, foldouts, per-field reset to default, multi-select edits shared fields |
+| Variants | Unity Prefab Variants; Unreal Blueprint child classes | Base plus overrides, overridden fields marked bold, "revert to base" per field |
+| Containment tree | Unity Hierarchy; Godot scene tree | Drag to re-parent, drop on a node to add a child, right-click to create a child |
+| Kind and component composition | Unity Add Component; Godot resources | "Add component" button lists allowed kinds; a component is a reusable data resource |
+| Gallery | Unity Project window; Unreal Content Browser | Thumbnails with box art, type filter, search, drag from browser onto a slot |
+| Tag pickers | Unity Layers and Tags dropdown | One shared list, picked from a dropdown, edited in one place |
+| Solution Explorer, docking, Code view | Visual Studio | Dockable panes, file tree, open the record's JSON as a document |
+| Find references | Unity "Find References In Scene"; Visual Studio Find All References | List every record that links this one, click to jump |
+| Modules pane | Unreal Plugins window | One line per module, on or off, restart note where needed |
+
 ## 10. Composition, like Unity or Unreal
 
 All of it is generic over the kind registry and `hierarchy.json`, so it works for any kind in any
