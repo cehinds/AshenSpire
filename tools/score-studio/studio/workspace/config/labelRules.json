@@ -23,10 +23,10 @@
     "groupPrefix": "group:",
     "explicitAttribute": "data-label-key",
     "explicitNameAttribute": "data-label-name",
-    "explicitKindAttribute": "data-label-kind",
     "groupKind": "group",
     "mappingChange": "mapping",
-    "choiceChange": "choice"
+    "choiceChange": "choice",
+    "aliasKind": "mockup"
   },
   "storage": {
     "$note": "What this browser keeps (suffix of workspace.storageKey) and the route that saves the shared parent mapping.",

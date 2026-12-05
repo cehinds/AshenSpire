@@ -7,7 +7,10 @@ import { El, Pixels } from '../kit/el.js';
 import { KitFrame, KitZoom } from '../kit/kitHost.js';
 import { BindStateMenu } from '../topbar/stateMenu.js';
 import { IsToggleOn } from './debugState.js';
-import { LabelEntries } from './labelModel.js';
+import {
+    DrawnKeys,
+    LabelEntries,
+} from './labelModel.js';
 import { PopoverRows } from './labelPopover.js';
 
 const { overlay } = debug;
@@ -31,11 +34,6 @@ function isShown(node, frameBox)
         ? document.elementFromPoint(centreX, centreY)
         : null;
     return Boolean(hit) && (node.contains(hit) || hit.contains(node));
-}
-
-function firstShown(frame, selector, frameBox)
-{
-    return [...frame.querySelectorAll(selector)].find((node) => isShown(node, frameBox));
 }
 
 function ensureLayer(frame)
@@ -79,45 +77,55 @@ function partSpot(box, frameBox, zoom)
     };
 }
 
+function isTopLevel(entry)
+{
+    return entry.parentKey === null;
+}
+
 function labelButton(entry)
 {
-    let button = labelButtons.get(entry.code);
+    let button = labelButtons.get(entry.key);
     if (!button)
     {
-        const className = entry.isRegion
+        const className = isTopLevel(entry)
             ? classes.region
             : classes.part;
         button = El(tags.label, className, entry.code);
-        BindStateMenu(button, () => PopoverRows(entry, button.labelNode));
-        labelButtons.set(entry.code, button);
+        BindStateMenu(button, () => PopoverRows(button.entry, button.labelNode));
+        labelButtons.set(entry.key, button);
     }
+    button.entry = entry;
+    button.textContent = entry.code;
     button.title = `${entry.code} ${entry.name}`;
     return button;
 }
 
-function drawLabels(frame, layer, frameBox, zoom)
+function drawableEntries(frameBox)
+{
+    const drawn = DrawnKeys();
+    return LabelEntries().filter((entry) => drawn.has(entry.key) && entry.node?.isConnected)
+        .filter((entry) => isShown(entry.node, frameBox));
+}
+
+function drawLabels(layer, frameBox, zoom)
 {
     const alive = new Set();
-    LabelEntries().filter((entry) => entry.selector).forEach((entry) =>
+    drawableEntries(frameBox).forEach((entry) =>
     {
-        const node = firstShown(frame, entry.selector, frameBox);
-        if (!node)
-        {
-            return;
-        }
         const button = labelButton(entry);
-        button.labelNode = node;
-        const box = node.getBoundingClientRect();
-        const spot = entry.isRegion
+        button.labelNode = entry.node;
+        const box = entry.node.getBoundingClientRect();
+        const spot = isTopLevel(entry)
             ? regionSpot(box, frameBox, zoom)
             : partSpot(box, frameBox, zoom);
         place(button, spot.left, spot.top);
         layer.append(button);
-        alive.add(entry.code);
+        alive.add(entry.key);
     });
-    [...labelButtons.keys()].filter((code) => !alive.has(code)).forEach((code) =>
+    [...labelButtons.keys()].filter((key) => !alive.has(key)).forEach((key) =>
     {
-        labelButtons.get(code).remove();
+        labelButtons.get(key).remove();
+        labelButtons.delete(key);
     });
 }
 
@@ -215,6 +223,6 @@ export function RefreshOverlay()
     }
     if (IsToggleOn('showLabels'))
     {
-        drawLabels(frame, layer, frameBox, zoom);
+        drawLabels(layer, frameBox, zoom);
     }
 }

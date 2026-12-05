@@ -48,6 +48,7 @@ export function CreateLabelState({ fileMapping, storage })
     const redoStack = [];
     let mapping = startMapping(fileMapping, stored);
     let choice = { ...(stored?.choice ?? {}) };
+    let version = 0;
 
     function save()
     {
@@ -59,6 +60,7 @@ export function CreateLabelState({ fileMapping, storage })
 
     function tell(what)
     {
+        version += 1;
         save();
         listeners.forEach((listener) => listener(what));
     }
@@ -85,6 +87,7 @@ export function CreateLabelState({ fileMapping, storage })
     return {
         Mapping: () => mapping,
         Choice: () => choice,
+        Version: () => version,
         CanUndo: () => undoStack.length > 0,
         CanRedo: () => redoStack.length > 0,
         /** Puts a label under a parent key, at the top level for '', back to default for null. */

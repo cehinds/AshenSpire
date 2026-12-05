@@ -66,6 +66,9 @@
     },
     {
       "id": "verboseOutput"
+    },
+    {
+      "id": "pickLabel"
     }
   ],
   "overlay": {
@@ -107,7 +110,8 @@
     ],
     "textMaxChars": 80,
     "stateMaxChars": 24,
-    "ellipsis": "…"
+    "ellipsis": "…",
+    "labelSelector": ".lbl"
   },
   "output": {
     "$note": "What Verbose Output and the log level do to the Output pane.",
@@ -134,5 +138,94 @@
       "top": "top",
       "bottom": "bottom"
     }
+  },
+  "actions": [
+    {
+      "id": "labelsModal"
+    }
+  ],
+  "labelsModal": {
+    "$note": "The Labels window: its classes, the tree's indent and how a drag is carried.",
+    "classes": {
+      "box": "lbl-dialog",
+      "bar": "lbl-bar",
+      "search": "ctl lbl-search",
+      "tool": "ctl",
+      "counts": "lbl-counts",
+      "tree": "lbl-tree",
+      "row": "lbl-row",
+      "dropRow": "lbl-row lbl-top",
+      "dropOn": "is-drop",
+      "moved": "is-moved",
+      "group": "is-group",
+      "dim": "is-dim",
+      "caret": "lbl-caret",
+      "check": "lbl-check",
+      "code": "lbl-code",
+      "name": "lbl-name",
+      "count": "lbl-count",
+      "badge": "lbl-badge",
+      "only": "ctl ghost lbl-only",
+      "empty": "lbl-empty"
+    },
+    "tags": {
+      "bar": "div",
+      "search": "input",
+      "tool": "button",
+      "counts": "div",
+      "tree": "div",
+      "row": "div",
+      "caret": "span",
+      "check": "input",
+      "code": "span",
+      "name": "span",
+      "count": "span",
+      "badge": "span",
+      "only": "button",
+      "empty": "div"
+    },
+    "indentPx": 14,
+    "caretOpen": "▾",
+    "caretShut": "▸",
+    "caretLeaf": "",
+    "movedBadge": "↳",
+    "groupBadge": "▣",
+    "dragType": "text/plain",
+    "dragEffect": "move",
+    "dragStart": "dragstart",
+    "dragOver": "dragover",
+    "dragLeave": "dragleave",
+    "dragEnd": "dragend",
+    "drop": "drop",
+    "context": "contextmenu",
+    "input": "input",
+    "change": "change",
+    "searchType": "search",
+    "checkType": "checkbox",
+    "draggable": "draggable",
+    "click": "click",
+    "autoScroll": {
+      "edgePx": 28,
+      "stepPx": 14
+    }
+  },
+  "picker": {
+    "$note": "Pick a label: the outline and tip that follow the pointer, and the keys that end it.",
+    "classes": {
+      "box": "dbg-pick",
+      "tip": "dbg-pick-tip"
+    },
+    "tags": {
+      "box": "div",
+      "tip": "div"
+    },
+    "events": {
+      "move": "mousemove",
+      "click": "click",
+      "key": "keydown",
+      "scroll": "scroll"
+    },
+    "endKey": "Escape",
+    "tipOffsetPx": 14
   }
 }

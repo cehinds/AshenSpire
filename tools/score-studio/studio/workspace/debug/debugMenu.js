@@ -9,10 +9,16 @@ import {
     FlipToggle,
     IsToggleOn,
 } from './debugState.js';
+import { OpenLabelsModal } from './labels/labelsModal.js';
 
 const { menu } = debug;
 const { glyphs } = topbar;
 const TEXT_ROOT = 'workspaceDebug.toggles';
+const ACTION_ROOT = 'workspaceDebug.actions';
+const SEPARATOR = '-';
+const ACTION_RUNS = {
+    labelsModal: OpenLabelsModal,
+};
 
 /** True when this environment shows the Debug menu. */
 export function DebugMenuVisible()
@@ -38,10 +44,23 @@ function toggleRow(toggle)
     };
 }
 
-/** The Debug menu's rows. */
+function actionRow(action)
+{
+    return {
+        label: StudioText(`${ACTION_ROOT}.${action.id}.label`),
+        tip: StudioText(`${ACTION_ROOT}.${action.id}.tip`),
+        run: ACTION_RUNS[action.id],
+    };
+}
+
+/** The Debug menu's rows: the toggles, then the actions. */
 export function DebugRows()
 {
-    return debug.toggles.map(toggleRow);
+    return [
+        ...debug.toggles.map(toggleRow),
+        SEPARATOR,
+        ...debug.actions.map(actionRow),
+    ];
 }
 
 /** Adds the Debug button before Git when the environment shows it. */
