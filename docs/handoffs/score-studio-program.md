@@ -22,6 +22,7 @@ Nothing should need a hand edit of JSON or code.
 - Full control: 100% of game config and engine knobs (AI, rule switches, modules, trigger vocabularies) editable in Studio, enforced by a CI coverage ratchet.
 - Unity/Unreal-style building: drag and drop to compose (card onto deck, deck onto loadout, loadout onto class, class onto character, field onto section), right-click menus on every object (create child, variant, convert, find references, open in Code), and "Move to config" to turn a hard-coded tunable into JSON with an output-unchanged proof (and the reverse where it makes sense, such as scripted vs built characters). All generic over the kind registry.
 - Triggers must work in a real fight (proved in the Playtest pane, not only headless), and tags/features can carry triggers too: every card carrying the tag inherits them, with tag filters on the event ("when you play a card tagged Fire"). One shared Triggers section component edits cards and tags. In progress on `worker/StudioWalkthroughBlockers/triggers`.
+- Rule builder: the owner can practically program the game from menus and drag and drop. Any record (card, tag, status, relic, equipment, character, class, module) can carry many triggers, each with nested all/any/not conditions over game state, expression amounts (e.g. 2 x Fire cards in hand), branches, chained triggers, limits and priority. Edited in a Blueprint-style visual builder with a plain-words preview and a "test this rule" button in the Playtest sandbox. Designed in docs/score-studio/RULE-BUILDER.md (on `chore/StudioCharacterModel`), built in phases after card and tag triggers.
 
 ## Docs
 
@@ -36,6 +37,7 @@ Nothing should need a hand edit of JSON or code.
 | `feature/StudioWalkthroughBlockers` | Studio walkthrough fixes: New branch, Manage branches search, Feature branch deploy, card triggers, Playtest fit and Start in a fight, Playtesting layout, Terminal/Output splitter, deck rules UI | All five fixes merged on the branch; core suite and ws:test green; one fix left (new cards start in Auto text so triggers write card text), then sandbox QA, PR into dev |
 | `worker/StudioWalkthroughBlockers/*` | The workers' own branches for the above | Merged into the feature branch; delete after the PR merges |
 | `chore/StudioCharacterModel` | Character model design and updated coverage plan | Being written (docs only) |
+| `feature/StudioDebugLabels` (worker `worker/StudioDebugLabels/registry`) | Debug labels for owner feedback: live registry of UI objects, deterministic codes from config keys (old mockup codes kept as aliases), parents as an editable mapping, Debug > Labels… modal with checkable layers that update live, drag to reparent, a label picker | In progress |
 | `feature/EmberDuelistsDemo` | Throwaway branch the walkthrough deployed to from Studio | Demo only; never merge |
 
 Merged: #3275 (coverage map), #3271-#3274 (earlier Studio fixes and promotions).
