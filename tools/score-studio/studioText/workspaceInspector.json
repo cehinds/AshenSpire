@@ -33,6 +33,7 @@
       "toastOn": "Auto-name on. The card follows its naming convention.",
       "toastOff": "Auto-name off. The card keeps its name."
     },
+    "applyTemplate": "Apply template…",
     "deck": {
       "$note": "The menus Add to deck and Remove from deck open: a heading, and a line when no deck fits.",
       "addHead": "Add to deck",

@@ -231,20 +231,33 @@
       "editorDock.pane.undock"
     ],
     "deckMenu": {
-      "$note": "Add to deck and Remove from deck open a menu of decks instead of a dialog. labelKey names the Studio card action, action is the pane action it runs, headKey the heading; heldMark shows beside a deck that already holds the card.",
+      "$note": "Add to deck, Remove from deck and Apply template open a pick menu instead of a dialog. labelKey names the menu entry, action the pane action run with the row's id, rowsFact the pane fact that lists the rows, headKey the heading and noneKey the line when no row fits; heldMark shows beside a deck that already holds the card; after names the Studio action an entry that is not one of its own goes under.",
       "heldMark": "✓",
       "directions": {
         "add": {
           "labelKey": "editorDock.deckFields.addPrompt",
           "action": "addToDeck",
+          "rowsFact": "decksToAdd",
           "icon": "+",
-          "headKey": "workspaceInspector.menu.deck.addHead"
+          "headKey": "workspaceInspector.menu.deck.addHead",
+          "noneKey": "workspaceInspector.menu.deck.none"
         },
         "remove": {
           "labelKey": "editorDock.cardMenu.removeFromDeck",
           "action": "removeFromDeck",
+          "rowsFact": "decksHolding",
           "icon": "−",
-          "headKey": "workspaceInspector.menu.deck.removeHead"
+          "headKey": "workspaceInspector.menu.deck.removeHead",
+          "noneKey": "workspaceInspector.menu.deck.none"
+        },
+        "apply": {
+          "labelKey": "workspaceInspector.menu.applyTemplate",
+          "action": "applyTemplate",
+          "rowsFact": "templates",
+          "icon": "▤",
+          "headKey": "editorDock.paneActions.applyHeading",
+          "noneKey": "editorDock.paneActions.noTemplates",
+          "after": "editorDock.cardMenu.saveTemplate"
         }
       }
     },
