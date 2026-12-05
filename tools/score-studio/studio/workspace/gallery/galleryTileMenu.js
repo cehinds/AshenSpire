@@ -50,7 +50,9 @@ function menuEntry(item, entry, tile)
 {
     return {
         icon: tileMenu.icons[item.id] || tileMenu.defaultIcon,
-        label: item.label,
+        label: item.activeLabel && entry.active
+            ? item.activeLabel
+            : item.label,
         hint: item.shortcut,
         danger: item.danger,
         run: menuRun(item, entry, tile),

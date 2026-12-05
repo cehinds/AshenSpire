@@ -45,7 +45,7 @@ function savedFile(saved)
 /**
  * Every file the explorer lists, from the records. source: { saveFiles: [{ name, path }],
  * cards: [{ id, name, changed }], items: [{ key, name }], decks: [{ id, name }],
- * loadouts: [{ id, name }] }.
+ * loadouts: [{ id, name }], classes: [{ id, name }] }. The classes share the decks' changed mark.
  */
 export function ExplorerFiles(source)
 {
@@ -63,6 +63,13 @@ export function ExplorerFiles(source)
                 loadout.id,
                 loadout.name,
                 source.loadoutsChanged,
+            )),
+        ...(source.classes || NO_ITEMS)
+            .map((record) => recordFile(
+                kinds.class,
+                record.id,
+                record.name,
+                source.decksChanged,
             )),
     ];
 }

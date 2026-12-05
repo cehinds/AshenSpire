@@ -22,6 +22,12 @@
     "folder": "equipment",
     "folded": true
   },
+  "pane": {
+    "feature": "items",
+    "home": {
+      "zone": "center"
+    }
+  },
   "actions": {
     "new": null,
     "menu": [

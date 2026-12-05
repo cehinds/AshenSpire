@@ -71,3 +71,21 @@ export function TileMenuKinds(kinds = Kinds())
 {
     return byKind(kinds, kind => ({ entries: [...kind.actions.menu] }));
 }
+
+/** The gallery section pane of each kind: { id, feature, home }, id being prefix plus the kind. */
+export function SectionPanes(sectionPrefix, kinds = Kinds())
+{
+    return kinds.map(kind => (
+        {
+            id: `${sectionPrefix}${kind.id}`,
+            feature: kind.pane.feature,
+            home: kind.pane.home,
+        }
+    ));
+}
+
+/** The ids of the kinds the gallery filter lists, in section order. */
+export function FilterKindIds(kinds = Kinds())
+{
+    return kinds.map(kind => kind.id);
+}

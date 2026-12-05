@@ -8,7 +8,8 @@
   "source": {
     "list": "customDecks",
     "idField": "id",
-    "nameField": "name"
+    "nameField": "name",
+    "hiddenIdPrefix": "subclass-list."
   },
   "tile": {
     "contentId": "decks",
@@ -24,11 +25,18 @@
     "folder": "decks",
     "folded": true
   },
+  "pane": {
+    "feature": "decks",
+    "home": {
+      "zone": "center"
+    }
+  },
   "actions": {
     "new": "newDeck",
     "menu": [
       "edit",
       "duplicate",
+      "setActive",
       "toggleLocalDeploy",
       "adjustArt",
       "clearArt",
@@ -38,5 +46,43 @@
       "separator",
       "delete"
     ]
+  },
+  "fields": [
+    {
+      "id": "name",
+      "type": "text",
+      "labelKey": "workspaceInspector.record.fields.name",
+      "tipKey": "workspaceInspector.record.fieldTips.name"
+    },
+    {
+      "id": "assignedClassId",
+      "type": "ref",
+      "labelKey": "workspaceInspector.record.fields.assignedClassId",
+      "tipKey": "workspaceInspector.record.fieldTips.assignedClassId",
+      "kind": "class",
+      "empty": true
+    },
+    {
+      "id": "notes",
+      "type": "longText",
+      "labelKey": "workspaceInspector.record.fields.notes",
+      "tipKey": "workspaceInspector.record.fieldTips.notes"
+    }
+  ],
+  "sections": [
+    {
+      "id": "basics",
+      "titleKey": "workspaceInspector.record.sections.basics",
+      "fields": [
+        "name",
+        "assignedClassId",
+        "notes"
+      ]
+    }
+  ],
+  "active": {
+    "field": "isActiveDeckList",
+    "exclusive": true,
+    "$note": "One deck at a time may be the active deck list: Playtest plays with it and the card pool counts it."
   }
 }

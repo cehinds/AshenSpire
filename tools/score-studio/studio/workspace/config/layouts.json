@@ -163,7 +163,7 @@
       "left": [],
       "right": ["P"],
       "bottom": ["L", "OUT"],
-      "center": ["C:loadout", "C:deck", "C:card", "C:item"]
+      "center": []
     },
     "floats": {},
     "toolbars": {

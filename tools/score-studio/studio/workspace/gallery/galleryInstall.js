@@ -2,6 +2,7 @@
 // requests, a docked section pane's body) and what its right-click opens. Safe to call twice.
 import gallery from '../config/galleryConfig.js';
 import { OnLoadoutsChanged } from '../../../loadoutStore.js';
+import { StudioUi } from '../../studioState.js';
 import { OnGallerySelectionChanged } from '../../gallerySelection.js';
 import { CreateCoalescedRender } from '../../kit/coalescedRender.js';
 import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
@@ -13,6 +14,7 @@ import {
     MarkCurrentTiles,
     RedrawGallery,
 } from './galleryGrid.js';
+import { NewActions } from './galleryActions.js';
 import { ApplyGalleryLayout } from './galleryLayout.js';
 import { SetGalleryRedrawer, SetGallerySelectedHandler } from './galleryRedraw.js';
 import { RestoreShownTypes } from './galleryShownMemory.js';
@@ -39,6 +41,7 @@ export function InstallGallery()
         return;
     }
     installed = true;
+    StudioUi.recordUi = { NewClass: NewActions.newClass };
     ConfigureGallery({ applyLayout: ApplyGalleryLayout });
     const redraw = CreateCoalescedRender(RedrawGallery);
     SetGalleryRedrawer(redraw.Request);

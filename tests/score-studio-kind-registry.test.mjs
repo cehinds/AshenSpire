@@ -8,12 +8,19 @@ import { BuildGalleryEntries } from '../tools/score-studio/studio/workspace/gall
 import { ExplorerFiles } from '../tools/score-studio/studio/workspace/explorer/explorerModel.js';
 import {
     ExplorerKindLists,
+    FilterKindIds,
     GalleryKindLists,
     PickerContentTypes,
+    SectionPanes,
     TileMenuKinds,
 } from '../tools/score-studio/studio/workspace/kinds/kindViews.js';
 
 const { kinds } = KindRegistry;
+const ADDED_KIND = 'class';
+const SECTION_PREFIX = 'C:';
+const MENU_ACTIVE = 'setActive';
+const MENU_AFTER = 'duplicate';
+const KINDS_BEFORE = kinds.filter(kind => kind.id !== ADDED_KIND);
 const NOTE_KEY = 'note';
 const CLASS_NAMES = {
     starseer: 'Starseer',
@@ -36,18 +43,18 @@ function kindFile(id, sections, picker, extra = {})
 
 test('the registry loads every kind file in section order', () =>
 {
-    assert.deepEqual(kinds.map(kind => kind.id), golden.gallery.kindOrder);
+    assert.deepEqual(kinds.map(kind => kind.id), [ADDED_KIND, ...golden.gallery.kindOrder]);
     assert.equal(KindRegistry.byId.get('deck').tile.contentId, 'decks');
 });
 
 test('the type picker reads the same choices as before', () =>
 {
-    assert.deepEqual([ALL_TYPE, ...PickerContentTypes()], golden.contentTypes);
+    assert.deepEqual([ALL_TYPE, ...PickerContentTypes(KINDS_BEFORE)], golden.contentTypes);
 });
 
 test('the gallery kind lists equal the hand-kept ones', () =>
 {
-    const lists = GalleryKindLists();
+    const lists = GalleryKindLists(KINDS_BEFORE);
     assert.deepEqual(lists.kinds, golden.gallery.kinds);
     assert.deepEqual(lists.kindOrder, golden.gallery.kindOrder);
     assert.deepEqual(lists.orderKeys, golden.gallery.orderKeys);
@@ -59,7 +66,7 @@ test('the gallery kind lists equal the hand-kept ones', () =>
 
 test('the explorer kinds, folders and folded folders equal the hand-kept ones', () =>
 {
-    const lists = ExplorerKindLists();
+    const lists = ExplorerKindLists(KINDS_BEFORE);
     const { save, ...recordKinds } = golden.explorer.kinds;
     assert.equal(save, 'save');
     assert.deepEqual(lists.kinds, recordKinds);
@@ -67,9 +74,40 @@ test('the explorer kinds, folders and folded folders equal the hand-kept ones', 
     assert.deepEqual([...lists.foldedByDefault].sort(), [...golden.explorer.foldedByDefault].sort());
 });
 
-test('each kind keeps its tile menu', () =>
+test('each kind keeps its tile menu, and a deck gains Set as active deck list', () =>
 {
-    assert.deepEqual(TileMenuKinds(), golden.tileMenus);
+    const menus = TileMenuKinds(KINDS_BEFORE);
+    const deckBefore = golden.tileMenus.deck.entries;
+    const at = deckBefore.indexOf(MENU_AFTER) + 1;
+    const deckNow = [...deckBefore.slice(0, at), MENU_ACTIVE, ...deckBefore.slice(at)];
+    assert.deepEqual(menus.deck.entries, deckNow);
+    assert.deepEqual({ ...menus, deck: golden.tileMenus.deck }, golden.tileMenus);
+});
+
+test('the section panes and the filter types equal the hand-kept ones', () =>
+{
+    assert.deepEqual(SectionPanes(SECTION_PREFIX, KINDS_BEFORE), golden.panes.sectionPanes);
+    assert.deepEqual(FilterKindIds(KINDS_BEFORE), golden.rowBFilter.kinds);
+    assert.deepEqual(FilterKindIds(KINDS_BEFORE), golden.rowBFilter.shown);
+    assert.deepEqual(FilterKindIds(KINDS_BEFORE), golden.panes.kinds);
+});
+
+test('a class is the first section and counts the decks and loadouts that name it', () =>
+{
+    const kind = KindRegistry.byId.get(ADDED_KIND);
+    assert.equal(kinds[0], kind);
+    assert.deepEqual(kind.tile.counts.map(count => count.kind), ['deck', 'loadout']);
+    assert.deepEqual(kind.sections.map(section => section.id), ['basics', 'holds']);
+});
+
+test('a deck and a loadout give themselves to a class through a Class field', () =>
+{
+    for (const id of ['deck', 'loadout'])
+    {
+        const field = KindRegistry.byId.get(id).fields.find(row => row.type === 'ref');
+        assert.equal(field.kind, ADDED_KIND);
+        assert.equal(field.id, 'assignedClassId');
+    }
 });
 
 test('a kind file with no source is refused', () =>
@@ -145,4 +183,38 @@ test('the explorer files of the four kinds equal the files listed before the kin
         loadoutsChanged: false,
     });
     assert.deepEqual(files, golden.explorerFiles);
+});
+
+test('a class row counts the decks and loadouts that name it and lists their names', () =>
+{
+    const decks = [
+        { id: 'deck-a', name: 'Starseer List', assignedClassId: 'custom_ash', cardIds: [] },
+        { id: 'deck-b', name: 'Other', cardIds: [] },
+    ];
+    const loadouts = [
+        { id: 'load-a', name: 'Ash Gear', assignedClassId: 'custom_ash', itemKeys: [] },
+    ];
+    const classes = [
+        { id: 'reaver', name: 'Reaver', builtin: true },
+        { id: 'custom_ash', name: 'Ashblade', tint: '#7aa2f7' },
+    ];
+    const source = {
+        ...golden.records,
+        decks,
+        loadouts,
+        classes,
+        recordsOf: kind => ({ deck: decks, loadout: loadouts })[kind],
+        galleryOrder: {},
+        classNameOf: classId => CLASS_NAMES[classId],
+        cardPower: card => card.name.length,
+        itemPower: item => item.name.length,
+    };
+    const rows = BuildGalleryEntries(source).filter(row => row.kind === ADDED_KIND);
+    assert.deepEqual(rows.map(row => row.id), ['reaver', 'custom_ash']);
+    assert.equal(rows[0].meta, 'Built in · 0 decks · 0 loadouts');
+    assert.equal(rows[1].meta, 'Custom · 1 deck · 1 loadout');
+    assert.deepEqual(rows[1].items, ['Starseer List', 'Ash Gear']);
+    assert.equal(rows[1].cls, 'Ashblade');
+    assert.equal(rows[1].metaOnly, true);
+    assert.equal(rows[0].builtin, true);
 });

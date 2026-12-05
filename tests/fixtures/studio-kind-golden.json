@@ -317,5 +317,63 @@
       "changed": false,
       "generated": false
     }
-  ]
+  ],
+  "panes": {
+    "kinds": [
+      "loadout",
+      "deck",
+      "card",
+      "item"
+    ],
+    "sectionPanes": [
+      {
+        "id": "C:loadout",
+        "feature": null,
+        "home": {
+          "zone": "center"
+        }
+      },
+      {
+        "id": "C:deck",
+        "feature": "decks",
+        "home": {
+          "zone": "center"
+        }
+      },
+      {
+        "id": "C:card",
+        "feature": "cards",
+        "home": {
+          "zone": "center"
+        }
+      },
+      {
+        "id": "C:item",
+        "feature": "items",
+        "home": {
+          "zone": "center"
+        }
+      }
+    ],
+    "center": [
+      "C:loadout",
+      "C:deck",
+      "C:card",
+      "C:item"
+    ]
+  },
+  "rowBFilter": {
+    "kinds": [
+      "loadout",
+      "deck",
+      "card",
+      "item"
+    ],
+    "shown": [
+      "loadout",
+      "deck",
+      "card",
+      "item"
+    ]
+  }
 }

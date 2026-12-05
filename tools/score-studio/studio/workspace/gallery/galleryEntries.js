@@ -6,8 +6,9 @@ import gallery from '../config/galleryConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { PluralStudioText } from '../../kit/plural.js';
 import { ResolveBoxArt } from '../../boxArt/boxArtModel.js';
+import { KindOf } from '../kinds/kindRegistry.js';
 
-const { kinds, classlessId, orderKeys } = gallery;
+const { kinds, classlessId, orderKeys, textKeys } = gallery;
 const NO_ITEMS = [];
 const NO_ORDER = [];
 const NO_COST = () => null;
@@ -56,6 +57,52 @@ function containerFacts(kind, meta)
         rarity: '',
         costOf: NO_COST,
         effectOf: () => meta,
+    };
+}
+
+function heldBy(source, rule, record)
+{
+    return source.recordsOf(rule.kind).filter(held => held[rule.field] === record.id);
+}
+
+// A class holds what points at it: its tile counts each held kind and previews their names.
+function holdings(source, record)
+{
+    return KindOf(kinds.class).tile.counts.map(rule => (
+        {
+            rule,
+            held: heldBy(source, rule, record),
+        }
+    ));
+}
+
+function classEntry(source, record)
+{
+    const held = holdings(source, record);
+    const separator = StudioText(textKeys.classSeparator);
+    const origin = StudioText(record.builtin
+        ? textKeys.classBuiltIn
+        : textKeys.classCustom);
+    const counts = held.map(({ rule, held: records }) => PluralStudioText(
+        rule.textKey,
+        records.length,
+    ));
+    const meta = [origin, ...counts].join(separator);
+    return {
+        ...containerFacts(kinds.class, meta),
+        kind: kinds.class,
+        id: record.id,
+        name: record.name,
+        classId: record.id,
+        cls: record.name,
+        meta,
+        metaOnly: true,
+        builtin: Boolean(record.builtin),
+        tint: record.tint,
+        cp: 0,
+        items: held.flatMap(({ held: records }) => records.map(row => row.name)),
+        boxArt: ResolveBoxArt(record.boxArt, source.cards),
+        def: record,
     };
 }
 
@@ -129,6 +176,7 @@ function deckEntry(source, deck)
         classId: deck.assignedClassId,
         cls: classLabel(source, deck.assignedClassId),
         meta,
+        active: Boolean(deck.isActiveDeckList),
         cp: 0,
         items: namesOf(cardIds, source.cards, card => card.id),
         boxArt: ResolveBoxArt(deck.boxArt, source.cards),
@@ -170,8 +218,9 @@ export function InCustomOrder(rows, order, idOf)
 }
 
 /**
- * Every gallery row from the records. source: { cards, items, decks, loadouts, galleryOrder,
- * classNameOf(classId), cardPower(card), itemPower(item) }. Rows come in kind order.
+ * Every gallery row from the records. source: { cards, items, decks, loadouts, classes (optional),
+ * recordsOf(kind) (needed with classes), galleryOrder, classNameOf(classId), cardPower(card),
+ * itemPower(item) }. Rows come in kind order.
  */
 export function BuildGalleryEntries(source)
 {
@@ -187,6 +236,7 @@ export function BuildGalleryEntries(source)
         item => item.key,
     );
     return [
+        ...(source.classes ?? NO_ITEMS).map(record => classEntry(source, record)),
         ...source.loadouts.map(loadout => loadoutEntry(source, loadout)),
         ...source.decks.map(deck => deckEntry(source, deck)),
         ...cards.map(card => cardEntry(source, card)),

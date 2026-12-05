@@ -62,6 +62,11 @@
       "shortcut": "Ctrl+D",
       "iconPath": "M9 9h11v11H9zM5 15V4h11"
     },
+    "setActive": {
+      "textKey": "gallery.tileActions.setActive",
+      "activeTextKey": "gallery.tileActions.clearActive",
+      "iconPath": "M5 13l4 4L19 7"
+    },
     "addToDeck": {
       "textKey": "gallery.tileActions.addToDeck",
       "iconPath": "M12 5v14M5 12h14"

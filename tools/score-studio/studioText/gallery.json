@@ -124,6 +124,7 @@
     "typeItems": "Equipment",
     "typeDecks": "Decks",
     "typeLoadouts": "Loadouts",
+    "typeClasses": "Classes",
     "typeLabel": "Show in the gallery",
     "typePlaceholder": "Show",
     "classLabel": "Class",
@@ -164,7 +165,8 @@
     },
     "classless": "Classless",
     "searchDecks": "Search decks…",
-    "searchLoadouts": "Search loadouts…"
+    "searchLoadouts": "Search loadouts…",
+    "searchClasses": "Search classes…"
   },
   "sections": {
     "$note": "studio/gallerySections.js: the section headings of the grouped gallery and their New tiles.",
@@ -196,6 +198,10 @@
     "$note": "studio/kit/tileActions.js and tileActionHandlers.js: the tile menu entries, the tile buttons' labels and the toasts after an action.",
     "edit": "Edit",
     "duplicate": "Duplicate",
+    "setActive": "Set as active deck list",
+    "clearActive": "Clear active deck list",
+    "activeSet": "{name} is now the active deck list.",
+    "activeCleared": "No deck is the active deck list now.",
     "addToDeck": "Add to Deck…",
     "addToLoadout": "Add to Loadout…",
     "toggleLocalDeploy": "Toggle Local Deploy",
@@ -430,7 +436,8 @@
       "clearArt": "Clear art",
       "decksHead": "Decks",
       "loadoutsHead": "Loadouts",
-      "noTargets": "Create a deck or loadout first."
+      "noTargets": "Create a deck or loadout first.",
+      "classesHead": "Classes"
     },
     "zones": {
       "$note": "The two parts a deck tile shows while a card is dragged over it; a loadout tile has only the art part.",

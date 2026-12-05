@@ -10,6 +10,7 @@ import { StudioUi } from '../../studioState.js';
 import { RevealDeployPaneWindow } from '../deploy/deployReveal.js';
 import { DeployPaneState, RedrawDeployNow } from '../deploy/deployState.js';
 import { SetCurrentView } from '../inspector/inspectorState.js';
+import { CreateRecord } from '../kinds/kindActions.js';
 
 const { kinds, selectors } = gallery;
 const EDIT_ACTION = 'edit';
@@ -49,12 +50,18 @@ function openListTile(entry)
     SetCurrentView(keys.openList.viewId);
 }
 
+function newRecordOf(kind)
+{
+    CreateRecord(kind);
+}
+
 /** Makes a row the one Studio edits: a card or equipment is selected, a list is opened. */
 export const SelectActions = Object.freeze({
     [kinds.card]: entry => SelectStudioCard(entry.id),
     [kinds.item]: entry => SelectStudioItem(entry.id),
     [kinds.deck]: openListTile,
     [kinds.loadout]: openListTile,
+    [kinds.class]: () => undefined,
 });
 
 /** The Studio functions the + New tiles and the New menu call. */
@@ -62,6 +69,7 @@ export const NewActions = Object.freeze({
     newCard: () => document.querySelector(selectors.newCardButton).click(),
     newDeck: () => StudioUi[NEW_DECK_UI]?.[NEW_DECK_METHOD]?.(),
     newLoadout: () => CreateLoadout({ name: StudioText('workspaceGallery.new.loadoutName') }),
+    newClass: () => newRecordOf(kinds.class),
 });
 
 /** Selects a row through its kind's action. */

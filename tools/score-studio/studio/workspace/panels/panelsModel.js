@@ -57,6 +57,23 @@ function restoreCardSections(panels)
         .forEach((id) => stack.push(id));
 }
 
+// A kind the game added after a layout was saved has no pane in it: its section joins the center.
+function restoreGallerySections(panels)
+{
+    const center = panels.zones[CENTER_ZONE];
+    if (!center)
+    {
+        return;
+    }
+    Kinds
+        .map(SectionId)
+        .filter((id) => !ContainerOf(panels, id))
+        .filter((id) => !panels.floats[id])
+        .filter((id) => !InWell(panels, id))
+        .filter((id) => !HiddenZoneOf(panels, id))
+        .forEach((id) => center.push(id));
+}
+
 /**
  * Makes the panels complete: every field, the well, the card sections back in their stack, and
  * the gallery sections no pane holds in the center. Safe to call again; call it after any move.
@@ -67,6 +84,7 @@ export function NormalizePanels(panels)
     completeFields(panels);
     WellState(panels);
     restoreCardSections(panels);
+    restoreGallerySections(panels);
     if (!panels.zones[CENTER_ZONE])
     {
         panels.zones[CENTER_ZONE] = Kinds

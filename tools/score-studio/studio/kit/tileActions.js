@@ -50,6 +50,9 @@ function entryItem(name)
         iconPath: entry.iconPath,
         shortcut: entry.shortcut,
         danger: Boolean(entry.danger),
+        activeLabel: entry.activeTextKey
+            ? StudioText(entry.activeTextKey)
+            : undefined,
     };
 }
 

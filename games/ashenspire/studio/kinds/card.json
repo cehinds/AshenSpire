@@ -22,6 +22,12 @@
     "folder": "cards",
     "folded": true
   },
+  "pane": {
+    "feature": "cards",
+    "home": {
+      "zone": "center"
+    }
+  },
   "actions": {
     "new": "newCard",
     "menu": [

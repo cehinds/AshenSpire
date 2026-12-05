@@ -1,6 +1,6 @@
 // Starts the movable toolbars: marks the trays, draws the bars after every dock paint and
 // again when the window crosses the phone width.
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import workspace from '../config/workspace.json' with { type: 'json' };
 import { DomEvent } from '../../kit/dom.js';
 import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';

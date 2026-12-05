@@ -12,6 +12,7 @@ import { RunTileAction } from '../../kit/tileActions.js';
 import tileHandlers from '../../tileActionHandlers.json' with { type: 'json' };
 import { RenameCard } from '../inspector/cardFieldEdits.js';
 import { NewActions, SelectEntry } from '../gallery/galleryActions.js';
+import { RenameRecord } from '../kinds/kindActions.js';
 import { CopyToClipboard } from '../hosted/outputClipboard.js';
 import { Modal } from '../kit/modal.js';
 import { WorkspaceToast } from '../kit/toast.js';
@@ -24,6 +25,7 @@ const NEW_RUNNERS = {
     [kinds.card]: NewActions.newCard,
     [kinds.deck]: NewActions.newDeck,
     [kinds.loadout]: NewActions.newLoadout,
+    [kinds.class]: NewActions.newClass,
 };
 
 const RENAMERS = {
@@ -31,6 +33,7 @@ const RENAMERS = {
     [kinds.item]: renameItem,
     [kinds.deck]: (id, name) => RenameDeployList(kinds.deck, id, name),
     [kinds.loadout]: (id, name) => RenameDeployList(kinds.loadout, id, name),
+    [kinds.class]: (id, name) => RenameRecord(kinds.class, id, name),
 };
 
 function words(name, tokens)

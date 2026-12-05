@@ -363,6 +363,14 @@
         },
         {
           "kind": "command",
+          "id": "menu-class-new",
+          "labelKey": "fileMenu.menu.newClass",
+          "action": "studioUi",
+          "ui": "recordUi",
+          "method": "NewClass"
+        },
+        {
+          "kind": "command",
           "id": "menu-deck-open",
           "labelKey": "fileMenu.menu.openDeck",
           "action": "studioUi",

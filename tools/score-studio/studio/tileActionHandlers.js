@@ -7,6 +7,7 @@ import {
     deleteTile,
     duplicateTile,
     editTile,
+    setActiveTile,
 } from './tileRecordActions.js';
 import {
     addToDeckAction,
@@ -33,6 +34,7 @@ export function Wire()
     const handlers = {
         [actions.edit]: editTile,
         [actions.duplicate]: duplicateTile,
+        [actions.setActive]: setActiveTile,
         [actions.addToDeck]: addToDeckAction,
         [actions.addToLoadout]: addToLoadoutAction,
         [actions.useArtFor]: OpenUseArtForMenu,

@@ -1,6 +1,6 @@
 // The one drop mark of a toolbar drag: the box (in page pixels) and the kind of mark that shows
 // where a target would land. Pure: it reads the same measured geometry the resolver reads.
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { VisibleSlot } from './toolbarsDropTarget.js';
 import { ToolbarTargetKinds } from './toolbarsModel.js';
 

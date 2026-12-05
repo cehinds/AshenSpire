@@ -9,6 +9,7 @@ import { FillWhenNear } from './galleryLazy.js';
 import {
     CheckBox,
     HasFace,
+    ActiveBadge,
     KindBadge,
     MoreButton,
     TileShell,
@@ -92,6 +93,14 @@ function fillInfo(tile, entry)
     tile.title = info.tip;
 }
 
+function activeNodes(entry)
+{
+    const chip = ActiveBadge(entry);
+    return chip
+        ? [chip]
+        : [];
+}
+
 /** The Boxes view's tile of one row; see RenderTile for the view's shape. */
 export function RenderBoxTile(entry, view)
 {
@@ -100,6 +109,7 @@ export function RenderBoxTile(entry, view)
     tile.append(
         artBoxOf(entry),
         KindBadge(entry),
+        ...activeNodes(entry),
         CheckBox(entry, view),
         MoreButton(entry, tile),
         infoNode(entry, view),

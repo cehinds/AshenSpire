@@ -19,7 +19,7 @@ import {
     ViewKey,
 } from '../tools/score-studio/studio/workspace/gallery/galleryFilterState.js';
 import { NormalizeDisplay } from '../tools/score-studio/studio/workspace/gallery/galleryViews.js';
-import rowB from '../tools/score-studio/studio/workspace/config/rowB.json' with { type: 'json' };
+import rowB from '../tools/score-studio/studio/workspace/config/rowBConfig.js';
 
 const CLASS_NAMES = ['Starseer', 'Reaver', 'Classless'];
 const ROWS = [
@@ -49,7 +49,7 @@ function startingRows()
 test('the starting filter shows the configured types in the mockup type order', () =>
 {
     const filter = freshFilter();
-    assert.deepEqual(filter.order, ['loadout', 'deck', 'card', 'item']);
+    assert.deepEqual(filter.order, ['class', 'loadout', 'deck', 'card', 'item']);
     const names = namesOf(ApplyFilter(filter, ROWS, ''));
     assert.deepEqual(names, namesOf(startingRows()));
 });

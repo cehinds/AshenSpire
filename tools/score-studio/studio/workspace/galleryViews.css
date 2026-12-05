@@ -36,3 +36,6 @@
 .box-name { min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .box-details, .box-effect { min-height: 1.3em; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .box-cost:empty { display: none; }
+/* The class chip has its own colour, and the active deck list's chip sits under the kind chip. */
+.badge.class { background: var(--violet-soft); color: #c9b2ff; }
+.tile > .badge.active { top: 30px; background: var(--green-soft); color: #8be0b6; cursor: help; }

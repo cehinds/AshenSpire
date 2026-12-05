@@ -4,6 +4,7 @@
     "card",
     "item",
     "deck",
-    "loadout"
+    "loadout",
+    "class"
   ]
 }
