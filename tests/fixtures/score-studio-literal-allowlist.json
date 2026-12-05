@@ -1399,7 +1399,7 @@
       "max": 5
     },
     "tools/score-studio/studio/workspace/status/viewScale.js": {
-      "max": 33
+      "max": 32
     },
     "tools/score-studio/studio/workspace/topbar/branchMenu.js": {
       "max": 3
