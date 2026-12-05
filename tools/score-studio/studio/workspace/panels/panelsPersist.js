@@ -3,13 +3,19 @@
 import persist from '../config/panelsPersist.json' with { type: 'json' };
 import workspaceConfig from '../config/workspace.json' with { type: 'json' };
 import { DomEvent } from '../../kit/dom.js';
-import { ApplyPanelsLayout, PanelsLayoutJson } from './panelsLayoutsModel.js';
+import {
+    ApplyPanelsLayout,
+    BuiltInLayoutNamed,
+    FreshPanels,
+    PanelsLayoutJson,
+} from './panelsLayoutsModel.js';
 import { RestoreSectionsUi, SnapshotSectionsUi } from './panelsSectionsModel.js';
 import {
     GetFoldedKeys,
     GetPanels,
     GetZoneFit,
     SetFoldedKeys,
+    SetLayoutName,
     SetPanels,
     SetZoneFit,
     Subscribe,
@@ -42,10 +48,15 @@ function writeStored(value)
     }
 }
 
-function asksForFreshLayout()
+function layoutParam()
 {
     const search = globalThis.location?.search ?? '';
-    return new URLSearchParams(search).has(persist.ignoreParam);
+    return new URLSearchParams(search).get(persist.ignoreParam);
+}
+
+function asksForFreshLayout()
+{
+    return layoutParam() !== null;
 }
 
 function snapshot()
@@ -91,6 +102,19 @@ export function RestoreSavedPanels()
     SetFoldedKeys(layout.foldedKeys);
     RestoreSectionsUi(saved[persist.sectionsKey]);
     return true;
+}
+
+/** Starts the dock from the stored layout, else from the layout the page names (or Default). */
+export function StartPanels()
+{
+    if (RestoreSavedPanels())
+    {
+        return;
+    }
+    const named = layoutParam();
+    const layout = BuiltInLayoutNamed(named);
+    SetPanels(FreshPanels(named));
+    SetLayoutName(layout?.name ?? null);
 }
 
 /** Saves after every change to the dock; returns the function that stops it. */
