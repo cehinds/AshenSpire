@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-04
 
+- **Score Studio's gallery shows Equipment from the start** ([#3249](https://github.com/cehinds/AshenSpire/pull/3249), `0.7.5.458`). Loadouts, Decks, Cards and Equipment are all ticked when Studio opens.
 - **Score Studio's Playtest keeps running while you edit** ([#3246](https://github.com/cehinds/AshenSpire/pull/3246), `0.7.5.458`). Selecting cards or editing fields no longer restarts the game in the Playtest pane.
 - **Score Studio becomes the workspace mockup** ([#3245](https://github.com/cehinds/AshenSpire/pull/3245), `0.7.5.456`). Studio now uses the mockup's layout with real data and working features, and cards keep their card shape. Dev and test builds add a banner and a Debug menu with feedback labels.
 - **Deploy & Lists keeps deck copy counts right** ([#3243](https://github.com/cehinds/AshenSpire/pull/3243), `0.7.5.454`). Removing a card from a deck drops its copy count, so adding it back deploys one copy, not the old number.
