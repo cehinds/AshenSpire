@@ -7,6 +7,10 @@ import {
     WirePlayFight,
 } from './playFightView.js';
 import {
+    RefreshPlaySetups,
+    WirePlaySetup,
+} from './playSetupChooser.js';
+import {
     SetPlayPreset,
     WirePlayFit,
 } from './playFitView.js';
@@ -94,20 +98,27 @@ function reloadFrame(opensInFight)
 }
 
 /** Reloads the game, in a fight when the toolbar's Start in a fight on reload is on. */
-export function ReloadPlayView()
+export async function ReloadPlayView()
 {
-    reloadFrame(StartsInFightOnReload());
+    const opensInFight = StartsInFightOnReload();
+    if (opensInFight)
+    {
+        await RefreshPlaySetups();
+    }
+    reloadFrame(opensInFight);
 }
 
-/** Reloads the game straight into a fight with the deployed deck. */
-export function StartPlayFight()
+/** Reloads the game straight into the chosen fight, else a fight with the deployed deck. */
+export async function StartPlayFight()
 {
+    await RefreshPlaySetups();
     reloadFrame(true);
 }
 
 export function Wire()
 {
     WirePlayFit();
+    WirePlaySetup();
     WirePlayFight(StartPlayFight);
     document.getElementById(playConfig.reloadId)?.addEventListener(
         DomEvent.Click,

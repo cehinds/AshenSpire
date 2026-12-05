@@ -1,0 +1,69 @@
+// The Playtest toolbar's fight chooser: the default fight, or one of the saved Fight setups.
+import setupConfig from './playSetup.json' with { type: 'json' };
+import { StudioText } from '../studioText.js';
+import { DomEvent } from './kit/dom.js';
+import { RefreshKnownSetups } from './fightSetupStore.js';
+import { OpenGameRules } from './gameRulesHost.js';
+import {
+    ChooseSetup,
+    ChosenSetupId,
+    KnownSetups,
+} from './playSetup.js';
+
+const CHOOSER_TEXT = 'fightSetups.chooser';
+const NO_SETUPS = [];
+
+function option(value, label)
+{
+    const element = document.createElement('option');
+    element.value = value;
+    element.textContent = label;
+    return element;
+}
+
+function drawOptions(select)
+{
+    const chosen = ChosenSetupId();
+    const setups = KnownSetups() || NO_SETUPS;
+    const rows = [
+        option(setupConfig.defaultValue, StudioText(`${CHOOSER_TEXT}.default`)),
+        ...setups.map((setup) => option(
+            setup[setupConfig.idKey],
+            setup[setupConfig.nameKey] || setup[setupConfig.idKey],
+        )),
+    ];
+    select.replaceChildren(...rows);
+    const isListed = setups.some((setup) => setup[setupConfig.idKey] === chosen);
+    select.value = isListed
+        ? chosen
+        : setupConfig.defaultValue;
+}
+
+/** Loads the saved setups, opening the Game rules editor that holds them, and redraws. */
+export async function RefreshPlaySetups()
+{
+    await OpenGameRules();
+    await RefreshKnownSetups();
+    const select = document.getElementById(setupConfig.selectId);
+    if (select)
+    {
+        drawOptions(select);
+    }
+}
+
+/** Wires the chooser: it refreshes when opened and remembers the pick. */
+export function WirePlaySetup()
+{
+    const select = document.getElementById(setupConfig.selectId);
+    if (!select)
+    {
+        return;
+    }
+    drawOptions(select);
+    select.addEventListener(DomEvent.Focus, () =>
+    {
+        drawOptions(select);
+        RefreshPlaySetups();
+    });
+    select.addEventListener(DomEvent.Change, () => ChooseSetup(select.value));
+}
