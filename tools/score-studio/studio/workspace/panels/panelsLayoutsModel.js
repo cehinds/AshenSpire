@@ -113,6 +113,10 @@ export function ApplyRecipe(panels, recipe)
         MoveTo(panels, id, HomeTarget(panels, id));
     });
     Object.assign(panels.autoHide, recipe.autoHide || {});
+    if (recipe.toolbars)
+    {
+        panels.toolbars = ClonePlain(recipe.toolbars);
+    }
     showWellTab(panels, recipe.activeTab);
     NormalizeLayout(panels);
     return recipe.gameWhere || null;

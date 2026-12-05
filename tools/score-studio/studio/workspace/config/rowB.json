@@ -88,7 +88,6 @@
     "keys": [
       "selectAll",
       "count",
-      "spacer",
       "history",
       "codeTools",
       "search",
@@ -99,10 +98,139 @@
       "filter"
     ],
     "keyAttribute": "key",
-    "itemSelector": "#toolbar > [data-key]"
+    "itemSelector": "[data-key]"
+  },
+  "toolbars": {
+    "$note": "Movable toolbars: Row B's controls grouped into named bars (words in studioText/workspaceRowB.json toolbars). The placement lives in the panels (layouts.json defaultPanels.toolbars).",
+    "groups": [
+      { "id": "selection", "keys": ["selectAll", "count"] },
+      { "id": "history", "keys": ["history"] },
+      { "id": "codeTools", "keys": ["codeTools"] },
+      { "id": "search", "keys": ["search", "typeDropdown", "classDropdown"] },
+      { "id": "view", "keys": ["display", "group"] },
+      { "id": "filter", "keys": ["filter"] }
+    ],
+    "classes": {
+      "bar": "tb-bar",
+      "grip": "tb-grip",
+      "row": "tb-tray-row",
+      "tray": "tb-tray",
+      "paneRow": "tb-pane-row",
+      "edgePrefix": "tb-edge-",
+      "floatWin": "tb-float",
+      "floatTitle": "tb-float-title",
+      "vertical": "tb-vertical"
+    },
+    "trayIds": {
+      "$note": "The tray element of each edge except the top, whose tray is Row B's own #toolbar (ids.toolbar).",
+      "bottom": "tray-bottom",
+      "left": "tray-left",
+      "right": "tray-right"
+    },
+    "floatsLayerId": "toolbar-floats",
+    "menuSection": "toolbars",
+    "$note_menuSection": "The View menu section (menus/menuMap.json) that holds Customize, the pin and Reset toolbars.",
+    "attributes": {
+      "toolbar": "data-toolbar",
+      "role": "role",
+      "roleValue": "toolbar",
+      "label": "aria-label"
+    },
+    "textKeys": {
+      "namePrefix": "workspaceRowB.toolbars.names.",
+      "gripTip": "workspaceRowB.toolbars.gripTip",
+      "resetLabel": "workspaceRowB.toolbars.resetLabel",
+      "resetTip": "workspaceRowB.toolbars.resetTip",
+      "resetDone": "workspaceRowB.toolbars.resetDone"
+    },
+    "selectors": {
+      "$note": "What the render looks up: a bar's controls, every drawn row and float, a row's bars, a pane's head and the rows set at a pane.",
+      "barControl": ":scope > [data-key]",
+      "drawn": ".tb-tray-row, .tb-float",
+      "rowBars": ":scope > .tb-bar",
+      "rows": ".tb-tray-row",
+      "paneRow": ".tb-pane-row",
+      "vertical": ".tb-vertical",
+      "paneHead": ":scope > .node-head"
+    },
+    "targetKinds": {
+      "$note": "The kinds of place a toolbar can be dropped (toolbarsModel.js).",
+      "Edge": "edge",
+      "NewRow": "newRow",
+      "Pane": "pane",
+      "Float": "float"
+    },
+    "drag": {
+      "$note": "Dragging a toolbar by its grip: how near an edge or a row a drop counts, the marks and the ghost. All distances are pixels.",
+      "unreachable": {
+        "$note": "A pane head is no drop target when it or any box up to the frame shows none of these: a closed auto-hide flyout is drawn but see-through and takes no pointer.",
+        "pointerEvents": "none",
+        "visibility": "hidden",
+        "opacity": 0
+      },
+      "newRowBandPx": 10,
+      "$note_newRowBandPx": "A drop this near a tray's first or last row, or between rows, starts a new row.",
+      "edgeBandPx": 44,
+      "$note_edgeBandPx": "A drop this near the frame's bottom, left or right edge opens a tray there. The bottom band covers the status bar.",
+      "placeKeys": {
+        "$note": "The keys a measured row and bar carry for their place in the stored placement (hidden ones count).",
+        "row": "row",
+        "index": "index"
+      },
+      "markThicknessPx": 3,
+      "markGapPx": 3,
+      "ghostOffsetPx": 12,
+      "handleSelector": ".tb-grip, .tb-float-title",
+      "floatTitleSelector": ".tb-float-title",
+      "floatSelector": ".tb-float",
+      "barSelector": ".tb-bar",
+      "paneHeadSelector": "[data-node] > .node-head",
+      "paneRowSelector": ":scope > .tb-pane-row",
+      "trayRowSelector": ":scope > .tb-tray-row",
+      "frameSelector": "#frame",
+      "statusBarId": "status-bar",
+      "bodyId": "body",
+      "events": {
+        "scroll": "scroll",
+        "resize": "resize",
+        "pointerCancel": "pointercancel",
+        "lostCapture": "lostpointercapture"
+      },
+      "markKinds": {
+        "insert": "insert",
+        "line": "line",
+        "pane": "pane",
+        "float": "float"
+      },
+      "classes": {
+        "ghost": "tb-ghost",
+        "mark": "tb-drop-mark",
+        "markInsert": "tb-mark-insert",
+        "markLine": "tb-mark-line",
+        "markPane": "tb-mark-pane",
+        "markFloat": "tb-mark-float",
+        "dragging": "tb-dragging",
+        "active": "tb-drag-active"
+      }
+    },
+    "gripGlyph": "⋮",
+    "edges": ["top", "bottom", "left", "right"],
+    "edgeNames": {
+      "$note": "The edges by name, for code that treats one edge differently.",
+      "top": "top",
+      "bottom": "bottom",
+      "left": "left",
+      "right": "right"
+    },
+    "topEdge": "top",
+    "verticalEdges": ["left", "right"],
+    "placementKeys": {
+      "panes": "panes",
+      "floats": "floats"
+    }
   },
   "customize": {
-    "$note": "Customize toolbar: which controls can be hidden and reordered (the spacer and the type and class buttons stay as the row sets them), where the choice is kept, and the popover's markup.",
+    "$note": "Customize toolbar: which controls can be hidden and reordered (the type and class buttons stay as the row sets them), where the choice is kept, and the popover's markup.",
     "parts": [
       "selectAll",
       "count",
@@ -142,6 +270,28 @@
       "pinnedLabel": "workspaceRowB.customize.pinnedLabel",
       "pinnedTip": "workspaceRowB.customize.pinnedTip",
       "parts": "workspaceRowB.customize.parts"
+    }
+  },
+  "history": {
+    "$note": "Undo and Redo as split buttons: the arrow glyphs, and how many recent steps each drop-down lists.",
+    "menuStepCap": 12,
+    "directions": {
+      "undo": "undo",
+      "redo": "redo"
+    },
+    "glyphs": {
+      "undo": "↶",
+      "redo": "↷"
+    },
+    "classes": {
+      "button": "ctl icon ghost",
+      "caret": "ctl ghost nav-caret hist-caret"
+    },
+    "keys": {
+      "undoTip": "workspaceRowB.history.undoTip",
+      "redoTip": "workspaceRowB.history.redoTip",
+      "undoMenuTip": "workspaceRowB.history.undoMenuTip",
+      "redoMenuTip": "workspaceRowB.history.redoMenuTip"
     }
   },
   "peek": {
@@ -235,14 +385,18 @@
     "caretGlyph": "▾",
     "tools": [
       {
+        "$note": "Hidden: Navigate Backward does not work in Studio yet.",
         "id": "back",
         "icon": "⟵",
-        "split": true
+        "split": true,
+        "hidden": true
       },
       {
+        "$note": "Hidden: Navigate Forward does not work in Studio yet.",
         "id": "forward",
         "icon": "⟶",
-        "split": true
+        "split": true,
+        "hidden": true
       },
       {
         "separator": true

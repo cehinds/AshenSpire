@@ -21,6 +21,7 @@ import { InstallStatusBar } from './status/statusBar.js';
 import { InstallViewScale } from './status/viewScale.js';
 import { InstallEnvBanner } from './settings/envBanner.js';
 import { InstallTopbar } from './topbar/topbar.js';
+import { InstallToolbars } from './toolbars/toolbarsInstall.js';
 
 // Output collects from the first moment this module loads, before the frame is built.
 if (typeof document !== 'undefined')
@@ -63,6 +64,7 @@ export function InitWorkspace()
     RedrawPanels();
     LinkGalleryFilter();
     InstallRowB();
+    InstallToolbars();
     InstallStatusBar();
     InstallViewScale();
     InstallPhoneLayout();

@@ -136,7 +136,9 @@
   "history": {
     "$note": "Undo and redo tips.",
     "undoTip": "Undo (Ctrl+Z)",
-    "redoTip": "Redo (Ctrl+Y)"
+    "redoTip": "Redo (Ctrl+Y)",
+    "undoMenuTip": "Pick an earlier change to undo back to",
+    "redoMenuTip": "Pick a later change to redo up to"
   },
   "search": {
     "$note": "The search box.",
@@ -174,5 +176,21 @@
     "structure": "Structure: overwrites, repeats and parents",
     "breakpoint": "Toggle a breakpoint on this line (F9)",
     "recentPlaces": "Recent places"
+  },
+  "toolbars": {
+    "$note": "The movable toolbars: each one's name, the tip of the grip you drag it by, and the Reset toolbars menu row.",
+    "names": {
+      "$note": "The six toolbars' names, by id.",
+      "selection": "Selection",
+      "history": "History",
+      "codeTools": "Code tools",
+      "search": "Search",
+      "view": "View",
+      "filter": "Filter"
+    },
+    "gripTip": "Drag to move this toolbar",
+    "resetLabel": "Reset toolbars",
+    "resetTip": "Put every toolbar back in its default place.",
+    "resetDone": "Toolbars reset."
   }
 }
