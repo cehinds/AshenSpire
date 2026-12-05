@@ -497,6 +497,10 @@ export function evalPredicate(ctx, pred, pctx = {}) {
         : pctx.event ? [pctx.event.cardTags, pctx.event.derivedTags] : [];
       return lists.some((list) => Array.isArray(list) && list.includes(pred.tag));
     }
+    case 'entityTagIs': {
+      const entity = resolveOf(ctx, pctx, pred.of || 'target');
+      return entityTagsOf(ctx, entity).includes(pred.tag);
+    }
     case 'cardTypeIs': {
       // `card.type` and `event.cardType` are the card's KIND (model/tree.js
       // cardKind), set where the card ref and the cardPlayed receipt are built
@@ -588,6 +592,12 @@ function engagedBand(ctx, from, to) {
   if (!ctx.rangeState?.policy?.enabled) return 0;
   const band = ctx.rangeState.engagements?.[rangePairKey(actorRangeKey(ctx, from), actorRangeKey(ctx, to))];
   return Number.isInteger(band) ? band : 0;
+}
+
+// An enemy's tags come from its definition; other entities carry none.
+function entityTagsOf(ctx, entity) {
+  const def = entity?.enemyId ? ctx.registries.enemies.get(entity.enemyId) : null;
+  return def?.tags || [];
 }
 
 function resolveOf(ctx, pctx, of) {

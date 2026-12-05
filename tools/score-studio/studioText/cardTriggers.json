@@ -2,10 +2,12 @@
   "$note": "Words of the card Triggers section and of the sentences its triggers add to the card text. {event} is an event phrase below, {effects} the effect clauses, {count} a number.",
   "sentence": {
     "$note": "One sentence per trigger: the when-clause, then the once and per-turn words.",
-    "when": "When {event}: {effects}",
+    "when": "When {event}{filters}: {effects}",
     "once": "Once per combat.",
     "limitPerTurn": "Up to {count} per turn.",
-    "joiner": " "
+    "joiner": " ",
+    "filterCard": ", if the card is tagged {tag}",
+    "filterTarget": ", if the target is tagged {tag}"
   },
   "events": {
     "$note": "What each event is called after \"When\"; an event with no phrase here reads as its id split into words.",

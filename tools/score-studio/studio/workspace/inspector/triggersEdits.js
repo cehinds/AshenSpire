@@ -1,14 +1,13 @@
-// The Triggers section's edits. Each change is a plain function of the card definition, so a
-// test can drive it; the wrappers run it through Studio's own edit path (history, draft, the
-// card's text and score) like the Effects section does.
+// The Triggers editor's edits. Each change is a plain function of the record's definition (a
+// card, a custom tag), so a test can drive it; the binding runs it through the record's own edit
+// path.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import triggerConfig from '../../config/cardTriggers.json' with { type: 'json' };
-import { MutateSelectedCard } from '../../cardEdit.js';
 import { AddFeatureTo } from '../../cardFeatureEdits.js';
-import { WithCardSelected } from './cardFieldEdits.js';
+import { IfPredicates } from '../../triggerWords.js';
 
 const { triggersSection } = inspector;
-const { flags, featureSeparator } = triggerConfig;
+const { flags, featureSeparator, tagFilters, filterPredicates } = triggerConfig;
 
 /** The count a typed one becomes: whole, and inside the field's range. */
 export function ClampTriggerCount(field, value)
@@ -127,26 +126,41 @@ export function ToggleTriggerPerTurn(def, index)
     toggleFlag(def.triggers[index], flags.perTurn, triggerConfig.newTrigger.limitPerTurn);
 }
 
-function onCard(cardId, change)
+// A trigger's condition from its list of predicates: none, the one, or an all of them.
+function setIfPredicates(trigger, predicates)
 {
-    WithCardSelected(cardId, () => MutateSelectedCard(change));
+    if (!predicates.length)
+    {
+        delete trigger.if;
+        return;
+    }
+    trigger.if = predicates.length === 1
+        ? predicates[0]
+        : {
+            p: filterPredicates.join,
+            [filterPredicates.list]: predicates,
+        };
 }
 
-/** Every edit the Triggers section makes, by action id; each names its card. */
-export const TriggerEdits = Object.freeze({
-    add: (cardId, eventId, featureValue) =>
-        onCard(cardId, (def) => AddTriggerTo(def, eventId, featureValue)),
-    remove: (cardId, index) => onCard(cardId, (def) => RemoveTriggerFrom(def, index)),
-    removeEffect: (cardId, index, doIndex) =>
-        onCard(cardId, (def) => RemoveTriggerEffect(def, index, doIndex)),
-    setEvent: (cardId, index, eventId) =>
-        onCard(cardId, (def) => SetTriggerEvent(def, index, eventId)),
-    setCount: (cardId, index, doIndex, field, value) =>
-        onCard(cardId, (def) => SetTriggerCount(def, index, doIndex, field, value)),
-    setTarget: (cardId, index, doIndex, target) =>
-        onCard(cardId, (def) => SetTriggerTarget(def, index, doIndex, target)),
-    setStatus: (cardId, index, doIndex, status) =>
-        onCard(cardId, (def) => SetTriggerStatus(def, index, doIndex, status)),
-    toggleOnce: (cardId, index) => onCard(cardId, (def) => ToggleTriggerOnce(def, index)),
-    togglePerTurn: (cardId, index) => onCard(cardId, (def) => ToggleTriggerPerTurn(def, index)),
-});
+/** Adds a tag filter (config tagFilters kind) to a trigger's condition. */
+export function AddTagFilter(def, index, kind, tag)
+{
+    const trigger = def.triggers[index];
+    setIfPredicates(trigger, [
+        ...IfPredicates(trigger),
+        {
+            ...tagFilters[kind],
+            tag,
+        },
+    ]);
+}
+
+/** Removes the predicate at the position of the trigger's condition list. */
+export function RemoveIfPredicate(def, index, position)
+{
+    const trigger = def.triggers[index];
+    setIfPredicates(
+        trigger,
+        IfPredicates(trigger).filter((own, at) => at !== position),
+    );
+}

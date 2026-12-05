@@ -4,7 +4,7 @@ import hosted from '../config/hosted.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
-import { LineText } from './outputLog.js';
+import { LineMemberText, LineText } from './outputLog.js';
 import { CopyToClipboard } from './outputClipboard.js';
 
 const { output, classes } = hosted;
@@ -62,6 +62,11 @@ function moreStackCount(line)
     return line.stack
         ? line.stack.split(output.stack.lineBreak).length - output.stack.foldLines
         : FIRST_LINE;
+}
+
+function isGroup(line)
+{
+    return (line.members?.length ?? FIRST_LINE) > FIRST_COUNT;
 }
 
 function foldButton(line, unfolded, toggle)
@@ -125,11 +130,19 @@ function rowFor(line, unfolded, toggle)
         row.append(causeButton(line.cause));
     }
     row.append(copyButton(line));
-    if (moreStackCount(line) > FIRST_LINE || line.detail)
+    if (isGroup(line) || line.detail || moreStackCount(line) > FIRST_LINE)
     {
         row.prepend(foldButton(line, unfolded, toggle));
     }
     return row;
+}
+
+function membersNode(line)
+{
+    const names = line.members.map((member) => LineMemberText(member));
+    const list = El(tags.pre, output.classes.stack, names.join(output.stack.lineBreak));
+    applyStyle(list, output.stackStyle);
+    return list;
 }
 
 /** The nodes of one line: its row, and its stack (folded to a few lines until pressed). */
@@ -141,6 +154,10 @@ export function LineNodes(line, unfolded, toggle)
         const detail = El(tags.pre, output.classes.stack, line.detail);
         applyStyle(detail, output.stackStyle);
         nodes.push(detail);
+    }
+    if (isGroup(line) && unfolded)
+    {
+        nodes.push(membersNode(line));
     }
     if (line.stack)
     {

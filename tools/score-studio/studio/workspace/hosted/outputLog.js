@@ -41,6 +41,19 @@ function repeatText(line)
         : NO_TEXT;
 }
 
+/** One failed file of a group: its name, with its count when it failed more than once. */
+export function LineMemberText(member)
+{
+    return member.count > FIRST_COUNT
+        ? StudioText(output.group.memberRepeatKey, member)
+        : member.name;
+}
+
+function indented(texts)
+{
+    return texts.map((text) => `${output.stack.indent}${text}`);
+}
+
 /** One line as plain text: time, level, source, message and count, then its stack indented. */
 export function LineText(line)
 {
@@ -51,15 +64,14 @@ export function LineText(line)
         message: line.message,
         repeat: repeatText(line),
     });
-    const extra = [line.stack, line.detail].filter(Boolean).join(output.stack.lineBreak);
-    if (!extra)
-    {
-        return head;
-    }
-    const stackLines = extra
-        .split(output.stack.lineBreak)
-        .map((text) => `${output.stack.indent}${text}`);
-    return [head, ...stackLines].join(output.stack.lineBreak);
+    const memberLines = indented((line.members ?? []).map(LineMemberText));
+    const stackLines = line.stack
+        ? indented(line.stack.split(output.stack.lineBreak))
+        : [];
+    const detailLines = line.detail
+        ? indented(line.detail.split(output.stack.lineBreak))
+        : [];
+    return [head, ...memberLines, ...stackLines, ...detailLines].join(output.stack.lineBreak);
 }
 
 /** The lines as plain text, one block per line, oldest first. */
@@ -96,6 +108,55 @@ export function CreateOutputLog(maxLines = output.maxLines)
             : null;
     }
 
+    // A line that groups failures of one kind and folder: its message names how many files.
+    function addToGroup(entry, time)
+    {
+        const key = JSON.stringify([entry.level, entry.source, entry.group.key]);
+        const found = lines.find((line) => line.groupKey === key);
+        if (!found)
+        {
+            const members = [{ name: entry.group.member, count: FIRST_COUNT }];
+            return push({ ...entry, time, groupKey: key, members });
+        }
+        found.count += FIRST_COUNT;
+        const member = found.members.find((known) => known.name === entry.group.member);
+        if (member)
+        {
+            member.count += FIRST_COUNT;
+        }
+        else
+        {
+            found.members.push({ name: entry.group.member, count: FIRST_COUNT });
+            found.message = StudioText(output.group.messageKey, {
+                label: entry.group.label,
+                files: found.members.length,
+            });
+        }
+        tell(found);
+        return found;
+    }
+
+    function push(entry)
+    {
+        const line = {
+            id: nextId++,
+            time: entry.time,
+            level: entry.level,
+            source: entry.source,
+            message: entry.message,
+            stack: entry.stack ?? NO_TEXT,
+            count: FIRST_COUNT,
+            detail: entry.detail ?? NO_TEXT,
+            cause: entry.cause ?? null,
+            groupKey: entry.groupKey,
+            members: entry.members,
+        };
+        lines.push(line);
+        trim();
+        tell(line);
+        return line;
+    }
+
     function trim()
     {
         if (lines.length > maxLines)
@@ -109,6 +170,10 @@ export function CreateOutputLog(maxLines = output.maxLines)
         Add(entry)
         {
             const time = entry.time ?? Date.now();
+            if (entry.group)
+            {
+                return addToGroup(entry, time);
+            }
             const repeat = entry.unique
                 ? null
                 : findRepeat(lineKey(entry), entry.level);
@@ -118,21 +183,7 @@ export function CreateOutputLog(maxLines = output.maxLines)
                 tell(repeat);
                 return repeat;
             }
-            const line = {
-                id: nextId++,
-                time,
-                level: entry.level,
-                source: entry.source,
-                message: entry.message,
-                stack: entry.stack ?? NO_TEXT,
-                detail: entry.detail ?? NO_TEXT,
-                cause: entry.cause ?? null,
-                count: FIRST_COUNT,
-            };
-            lines.push(line);
-            trim();
-            tell(line);
-            return line;
+            return push({ ...entry, time });
         },
 
         /** The lines that pass the filter, oldest first. */

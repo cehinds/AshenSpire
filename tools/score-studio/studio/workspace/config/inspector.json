@@ -418,10 +418,18 @@
       "perTurnTip": "perTurnTip",
       "add": "add",
       "addTip": "addTip",
-      "none": "none"
+      "none": "none",
+      "addFilter": "addFilter",
+      "addFilterTip": "addFilterTip",
+      "searchFilterKind": "searchFilterKind",
+      "searchTag": "searchTag",
+      "removeFilterTip": "removeFilterTip"
     },
     "$note_wordIds": "The ids of the Triggers words in studioText/workspaceInspector.json (triggers group).",
-    "tokens": { "name": "name", "value": "value", "count": "count" }
+    "filterKindWordIds": { "card": "filterKindCard", "target": "filterKindTarget" },
+    "$note_filterKindWordIds": "The Triggers word each tag filter kind (cardTagIs, entityTagIs) is listed by.",
+    "filterLabelJoin": ": ",
+    "tokens": { "name": "name", "value": "value", "count": "count", "tag": "tag" }
   },
   "tagsSection": {
     "$note": "The Tags section. Chips show the card's tags and keywords; + Add offers the Add feature list's keywords and tags, grouped by family (the text before the first : or .). The first time the picker opens, every family heading but openHeads (and Recent) starts folded; a typed search always shows its matches.",

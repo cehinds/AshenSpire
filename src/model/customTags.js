@@ -46,6 +46,7 @@ function collectExpansion(
     seen,
     extraTags,
     extraEffects,
+    extraTriggers,
 )
 {
     for (const tagId of tagIds)
@@ -63,6 +64,7 @@ function collectExpansion(
         {
             extraTags.push(member);
         }
+        extraTriggers.push(...structuredClone(entry.triggers || []));
         for (const effect of entry.effects || [])
         {
             if (effect && typeof effect === 'object')
@@ -78,6 +80,7 @@ function collectExpansion(
                 seen,
                 extraTags,
                 extraEffects,
+                extraTriggers,
             );
         }
     }
@@ -120,12 +123,14 @@ export function ExpandCustomTags(def, config = null)
     }
     const extraTags = [];
     const extraEffects = [];
+    const extraTriggers = [];
     collectExpansion(
         sourceTags,
         byId,
         new Set(),
         extraTags,
         extraEffects,
+        extraTriggers,
     );
     const expanded = {
         ...def,
@@ -137,6 +142,9 @@ export function ExpandCustomTags(def, config = null)
             ...(Array.isArray(def.effects) ? def.effects : []),
             ...extraEffects,
         ],
+        ...(extraTriggers.length
+            ? { triggers: [...(def.triggers || []), ...extraTriggers] }
+            : {}),
     };
     expandedDefs.add(expanded);
     return expanded;

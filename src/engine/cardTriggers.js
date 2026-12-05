@@ -2,6 +2,8 @@
 // A card instance in a configured zone hooks the bus with the same
 // { on, if?, do, once?, limitPerTurn? } form relics use.
 
+import { ExpandCustomTags } from '../model/customTags.js';
+
 const SOURCE_KIND = 'card';
 const KEY_PREFIX = 'card';
 
@@ -11,10 +13,28 @@ function ruleConfig(ctx)
     return combatRules?.cardTriggers;
 }
 
-function cardTriggerList(ctx, card)
+// A card's own triggers plus those of the custom tags it carries, kept per definition.
+const expandedByDefinition = new WeakMap();
+
+function cardTriggerList(registries, card)
 {
-    const definition = ctx.registries.cards.get(card.cardId);
-    return definition?.triggers;
+    const definition = registries.cards.get(card.cardId);
+    if (!definition)
+    {
+        return undefined;
+    }
+    const config = registries.balance?.customTags;
+    const known = expandedByDefinition.get(definition);
+    if (known?.config === config)
+    {
+        return known.expanded.triggers;
+    }
+    const expanded = ExpandCustomTags(definition, config);
+    expandedByDefinition.set(definition, {
+        config,
+        expanded,
+    });
+    return expanded.triggers;
 }
 
 /** The pile names whose cards' triggers are live, [] when the rule is off. */
@@ -28,15 +48,23 @@ export function cardTriggerZones(ctx)
     return rule.zones || [];
 }
 
+// A seat's own registries in co-op, so its cards resolve to its own definitions.
+function seatRegistries(ctx, seatId)
+{
+    const perSeat = ctx.registriesForPlayer?.(seatId);
+    return perSeat || ctx.registries;
+}
+
 // Every seat's hand in co-op (each under its own entity), the one player's otherwise.
 function cardOwners(ctx)
 {
     if (ctx.players instanceof Map)
     {
-        return [...ctx.players.values()].map((seat) => (
+        return [...ctx.players.entries()].map(([seatId, seat]) => (
             {
                 entity: seat.entity,
                 piles: seat.piles,
+                registries: seatRegistries(ctx, seatId),
             }
         ));
     }
@@ -44,6 +72,7 @@ function cardOwners(ctx)
         {
             entity: ctx.player,
             piles: ctx.piles,
+            registries: ctx.registries,
         },
     ];
 }
@@ -55,7 +84,7 @@ function rowsForOwner(ctx, owner, ownerKey, eventType)
     {
         for (const card of owner.piles?.[zone] || [])
         {
-            (cardTriggerList(ctx, card) || []).forEach((trigger, index) =>
+            (cardTriggerList(owner.registries, card) || []).forEach((trigger, index) =>
             {
                 if (trigger.on !== eventType)
                 {

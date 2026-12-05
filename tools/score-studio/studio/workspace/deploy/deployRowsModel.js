@@ -112,6 +112,15 @@ function rowMeta(className, list)
     ].join(StudioText(textKeys.metaSeparator));
 }
 
+// The name's tooltip: the name with the class and count the narrow pane hides.
+function nameTip(list, meta)
+{
+    return [
+        list.name,
+        meta,
+    ].join(StudioText(textKeys.metaSeparator));
+}
+
 function rowOf(list, context)
 {
     const className = list.assignedClassId
@@ -119,13 +128,15 @@ function rowOf(list, context)
         : classlessName();
     const deployIndex = context.deployIds.indexOf(list.id);
     const isDeployed = deployIndex !== NOT_FOUND;
+    const meta = rowMeta(className, list);
     return {
         key: list.id,
         id: list.id,
         kind: list.kind,
         name: list.name,
         className,
-        meta: rowMeta(className, list),
+        meta,
+        nameTip: nameTip(list, meta),
         entries: list.entries.map(entry => ({
             id: entry,
             name: context.entryNameOf(list.kind, entry),
@@ -249,6 +260,15 @@ export function DeploySummaryText({ count, strategy, targetLabel })
 export function DeployButtonText(count)
 {
     return StudioText(textKeys.deployPlay, { count });
+}
+
+/** The button's tip: the full words ("Deploy 3 & Play") and what the button does. */
+export function DeployButtonTip(count)
+{
+    return StudioText(textKeys.deployFullTip, {
+        full: StudioText(textKeys.deployPlayFull, { count }),
+        tip: StudioText(textKeys.deployTip),
+    });
 }
 
 /**

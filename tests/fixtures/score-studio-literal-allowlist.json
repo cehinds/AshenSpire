@@ -898,7 +898,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/deploy/deployTools.js": {
-      "max": 14
+      "max": 13
     },
     "tools/score-studio/studio/workspace/dialogs/dialogFrame.js": {
       "max": 1
@@ -1083,11 +1083,14 @@
     "tools/score-studio/studio/workspace/hosted/outputRows.js": {
       "max": 17
     },
+    "tools/score-studio/studio/workspace/hosted/outputToolsFold.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/hosted/outputWrap.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/hosted/playPane.js": {
-      "max": 21
+      "max": 9
     },
     "tools/score-studio/studio/workspace/hosted/problemItems.js": {
       "max": 0
@@ -1268,6 +1271,12 @@
     },
     "tools/score-studio/studio/workspace/inspector/toolButton.js": {
       "max": 2
+    },
+    "tools/score-studio/studio/workspace/inspector/triggerTagChoices.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/triggersEditor.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/triggersEdits.js": {
       "max": 0

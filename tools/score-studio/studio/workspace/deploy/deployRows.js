@@ -135,9 +135,16 @@ function buildRowBody(row, context)
 function buildLine(row, context)
 {
     const line = El(tags.div, classes.line);
-    const badge = El(tags.span, `${classes.badge} ${row.kind}`, kindWord(row.kind));
+    const badge = El(
+        tags.span,
+        `${classes.badge} ${row.kind}`,
+        deployConfig.kindGlyphs[row.kind],
+    );
+    badge.title = kindWord(row.kind);
+    badge.setAttribute(attributes.ariaLabel, kindWord(row.kind));
     const name = El(tags.span, classes.name);
     name.append(Highlight(row.name, context.query));
+    name.title = row.nameTip;
     line.append(
         buildCheckbox(row),
         badge,
