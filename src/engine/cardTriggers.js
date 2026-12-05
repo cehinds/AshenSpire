@@ -2,7 +2,7 @@
 // A card instance in a configured zone hooks the bus with the same
 // { on, if?, do, once?, limitPerTurn? } form relics use.
 
-import { ExpandCustomTags } from '../model/customTags.js';
+import { resolveCard as ResolveCard } from '../model/registries.js';
 
 const SOURCE_KIND = 'card';
 const KEY_PREFIX = 'card';
@@ -13,28 +13,15 @@ function ruleConfig(ctx)
     return combatRules?.cardTriggers;
 }
 
-// A card's own triggers plus those of the custom tags it carries, kept per definition.
-const expandedByDefinition = new WeakMap();
-
+// The instance's own triggers plus those of the custom tags it carries, from the card as this
+// instance resolves (an upgrade or an equipment profile can change its tags).
 function cardTriggerList(registries, card)
 {
-    const definition = registries.cards.get(card.cardId);
-    if (!definition)
+    if (!registries.cards.has(card.cardId))
     {
         return undefined;
     }
-    const config = registries.balance?.customTags;
-    const known = expandedByDefinition.get(definition);
-    if (known?.config === config)
-    {
-        return known.expanded.triggers;
-    }
-    const expanded = ExpandCustomTags(definition, config);
-    expandedByDefinition.set(definition, {
-        config,
-        expanded,
-    });
-    return expanded.triggers;
+    return ResolveCard(registries, card).triggers;
 }
 
 /** The pile names whose cards' triggers are live, [] when the rule is off. */

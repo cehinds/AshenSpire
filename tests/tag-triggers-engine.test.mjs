@@ -207,3 +207,116 @@ test('entityTagIs reads an enemy definition tags, and the target by default', ()
         false,
     );
 });
+
+const SCHOOL_CARD_ID = 'fixture.tag.schoolCard';
+const BASE_SCHOOL = 'school:frost';
+const UPGRADE_SCHOOL = 'school:fire';
+const BASE_SCHOOL_BLOCK = 4;
+const UPGRADE_SCHOOL_BLOCK = 2;
+
+function schoolTrigger(amount)
+{
+    return emberTrigger({
+        do: [
+            {
+                op: 'block',
+                target: 'self',
+                amount,
+            },
+        ],
+    });
+}
+
+// A card with a base school; the two schools are custom tags that only carry triggers.
+function schoolRegistries()
+{
+    const card = {
+        ...MOVER,
+        id: SCHOOL_CARD_ID,
+    };
+    const tagging = [card.id, MOVER.id].flatMap(objectId => fixture.tags.map(tagId => (
+        {
+            family: CARD_TAG_FAMILY,
+            scope: '',
+            objectId,
+            tagId,
+        }
+    )));
+    tagging.push({
+        family: CARD_TAG_FAMILY,
+        scope: '',
+        objectId: card.id,
+        tagId: BASE_SCHOOL,
+    });
+    const base = createRegistries({
+        ...contentBundle,
+        cards: [...contentBundle.cards, card, MOVER],
+        tagging: [...contentBundle.tagging, ...tagging],
+    });
+    return {
+        ...base,
+        balance: {
+            ...base.balance,
+            customTags: {
+                tags: [
+                    {
+                        id: BASE_SCHOOL,
+                        members: [],
+                        triggers: [schoolTrigger(BASE_SCHOOL_BLOCK)],
+                    },
+                    {
+                        id: UPGRADE_SCHOOL,
+                        members: [],
+                        triggers: [schoolTrigger(UPGRADE_SCHOOL_BLOCK)],
+                    },
+                ],
+            },
+        },
+    };
+}
+
+function schoolFight(overrides)
+{
+    const registries = schoolRegistries();
+    const combat = startFight(registries, []);
+    combat.piles.hand.push({
+        ...ref(SCHOOL_CARD_ID, 'school'),
+        ...overrides,
+    });
+    return combat;
+}
+
+const SCHOOL_UPGRADE = {
+    upgraded: true,
+    upgradeSteps: [
+        {
+            k: 'tag',
+            tag: UPGRADE_SCHOOL,
+        },
+    ],
+};
+
+test('an un-upgraded instance fires the trigger of its base tag only', () =>
+{
+    const combat = schoolFight({});
+    play(combat, MOVER.id);
+    assert.equal(combat.player.block, MOVER_BLOCK + BASE_SCHOOL_BLOCK);
+});
+
+test('an upgrade that swaps the school gains the new tag trigger and drops the old', () =>
+{
+    const combat = schoolFight(SCHOOL_UPGRADE);
+    play(combat, MOVER.id);
+    assert.equal(combat.player.block, MOVER_BLOCK + UPGRADE_SCHOOL_BLOCK);
+});
+
+test('the same instance fires the same way on every run', () =>
+{
+    const blocks = [0, 1].map(() =>
+    {
+        const combat = schoolFight(SCHOOL_UPGRADE);
+        play(combat, MOVER.id);
+        return combat.player.block;
+    });
+    assert.equal(blocks[0], blocks[1]);
+});
