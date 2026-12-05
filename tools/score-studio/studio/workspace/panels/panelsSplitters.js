@@ -3,8 +3,10 @@
 // through the pure sizing functions. Drag snaps are in config/zoneFit.json.
 import dragConfig from '../config/panelsDrag.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { El, Pixels } from '../kit/el.js';
+import { El } from '../kit/el.js';
 import { KitZoom } from '../kit/kitHost.js';
+import { PreviewDockSizes } from './panelsDockPreview.js';
+import { CancelDrag, TrackDrag } from './panelsDragTrack.js';
 import { OnPanelsHook, PanelsHooks } from './panelsHooks.js';
 import { SetAutoHide } from './panelsModelDocks.js';
 import { WellState } from './panelsModelWell.js';
@@ -21,7 +23,7 @@ import {
     SnapZoneSize,
     SplitStackEvenly,
     SplitWellEvenly,
-    StoredZoneSize,
+    StoreZoneSize,
 } from './panelsSizing.js';
 import {
     Axes,
@@ -44,7 +46,6 @@ const {
     selectors,
     events,
     ids,
-    zoneVars,
     primaryButton,
 } = dragConfig;
 const TEXT_PREFIX = 'workspacePanels.interaction.';
@@ -143,12 +144,6 @@ function badgeOf(handle)
     return handle.querySelector(`.${classes.snapBadge}`);
 }
 
-function stopDragListeners(onMove, onUp)
-{
-    document.removeEventListener(events.pointerMove, onMove);
-    document.removeEventListener(events.pointerUp, onUp);
-}
-
 function startPairResize(event, handle, axis, grow, onCommit)
 {
     if (event.button !== primaryButton)
@@ -179,7 +174,6 @@ function startPairResize(event, handle, axis, grow, onCommit)
     };
     const onUp = () =>
     {
-        stopDragListeners(onMove, onUp);
         handle.classList.remove(classes.dragging, classes.snapped);
         if (share !== null)
         {
@@ -187,8 +181,7 @@ function startPairResize(event, handle, axis, grow, onCommit)
         }
     };
     handle.classList.add(classes.dragging);
-    document.addEventListener(events.pointerMove, onMove);
-    document.addEventListener(events.pointerUp, onUp);
+    TrackDrag(onMove, onUp, () => CancelDrag(handle));
 }
 
 function pairHandle(axis, tipKey)
@@ -244,10 +237,7 @@ function showZoneSnap(handle, body, zone, snap)
     handle.classList.toggle(classes.snapped, snap.snapped);
     handle.classList.toggle(classes.willCollapse, snap.collapse);
     badgeOf(handle).textContent = SizeBadgeText(snap);
-    const shown = snap.collapse
-        ? GetZoneFit().tabStripPx
-        : snap.size;
-    body.style.setProperty(zoneVars[zone], Pixels(shown));
+    PreviewDockSizes(body, zone, snap, GetPanels(), GetZoneFit());
 }
 
 function commitZoneSize(zone, snap)
@@ -259,7 +249,7 @@ function commitZoneSize(zone, snap)
             SetAutoHide(panels, zone, true);
             return;
         }
-        panels.sizes[zone] = StoredZoneSize(zone, snap);
+        StoreZoneSize(panels, zone, snap, GetZoneFit());
     });
 }
 
@@ -286,12 +276,11 @@ function startZoneResize(zone, handle, event)
             y: moveEvent.clientY,
         };
         const raw = ZoneSizeFromPointer(zone, pointer, box, zoom);
-        last = SnapZoneSize(zone, raw, layoutBox, GetZoneFit());
+        last = SnapZoneSize(zone, raw, layoutBox, GetZoneFit(), GetPanels());
         showZoneSnap(handle, body, zone, last);
     };
     const onUp = () =>
     {
-        stopDragListeners(onMove, onUp);
         handle.classList.remove(classes.dragging, classes.snapped, classes.willCollapse);
         if (last)
         {
@@ -299,8 +288,7 @@ function startZoneResize(zone, handle, event)
         }
     };
     handle.classList.add(classes.dragging);
-    document.addEventListener(events.pointerMove, onMove);
-    document.addEventListener(events.pointerUp, onUp);
+    TrackDrag(onMove, onUp, () => CancelDrag(handle));
 }
 
 /** The handle on a dock's inner edge: drag resizes with snaps and auto-hides when small. */

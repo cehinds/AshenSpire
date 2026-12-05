@@ -143,6 +143,7 @@
   "$note_unmatchedPresetLetter": "The preset letter shown when the arrangement matches none of the presets.",
   "shapeKeys": ["tree", "zones", "floats", "autoHide"],
   "$note_shapeKeys": "Presets compare by where panes sit, not by sizes, tabs or bookkeeping added later.",
+  "$note_userSized": "defaultPanels.userSized marks a side dock the user dragged: it may grow to zoneFit.maxShare, else it stays fitted to sideMaxShare.",
   "defaultPanels": {
     "tree": {
       "P": ["D", "F"],
@@ -163,6 +164,7 @@
     "dockHome": {},
     "sectionPanes": {},
     "sizes": { "left": 440, "right": 440, "bottom": 0.36 },
+    "userSized": { "left": false, "right": false },
     "tabs": {},
     "flex": {},
     "well": {

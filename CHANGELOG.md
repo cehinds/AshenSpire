@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-05
 
-- **Score Studio has a layout manager** ([#3264](https://github.com/cehinds/AshenSpire/pull/3264), `0.7.5.482`). Save, rename, duplicate, delete, reorder, export and import layouts, and pick which one Studio opens with.
+- **Score Studio has a layout manager** ([#3264](https://github.com/cehinds/AshenSpire/pull/3264), `0.7.5.484`). Save, rename, duplicate, delete, reorder, export and import layouts, and pick which one Studio opens with.
+- **Score Studio keeps a dock as wide as you drag it** ([#3256](https://github.com/cehinds/AshenSpire/pull/3256), `0.7.5.484`). Dragging the Properties dock wider now works past a third of the window and stays after reload.
 - **Score Studio's gallery switches between Cards, Boxes and List** ([#3263](https://github.com/cehinds/AshenSpire/pull/3263), `0.7.5.482`). Boxes show the art with cost, name and details below; List shows one row of details per entry.
 - **Score Studio's Inspector scrolls as one pane** ([#3259](https://github.com/cehinds/AshenSpire/pull/3259), `0.7.5.480`). One scroll bar with its heads pinned; docked panes have no pin, and a floating pane's pin docks it back where it last was.
 - **Score Studio's Output rows no longer overlap** ([#3261](https://github.com/cehinds/AshenSpire/pull/3261), `0.7.5.478`). Long messages stay on one line with the full text on hover, and a new Wrap button wraps them instead.

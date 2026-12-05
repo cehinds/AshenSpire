@@ -10,6 +10,8 @@
     "collapseBelowPx": 150,
     "tabStripPx": 26,
     "sideMaxShare": 0.34,
+    "minCenterShare": 0.2,
+    "$note_minCenterShare": "The share of the body the centre keeps at least; the two side docks together never take more, when dragged, restored or after a resize.",
     "foldedHeadPx": 62,
     "hoverOpenMs": 350,
     "leaveCloseMs": 500
