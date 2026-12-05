@@ -10407,6 +10407,16 @@
         "a hidden button row takes its reason line with it (review of #1459: character creation)": true
       }
     },
+    "tests/dispatch-observer.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a watching observer leaves a seeded fight byte-identical": true,
+        "a refused command changes nothing and the next one still runs": true,
+        "a faulty observer never breaks the fight": true
+      }
+    },
     "tests/display-appearance.test.mjs": {
       "category": "ui",
       "$note": "",
@@ -21622,6 +21632,20 @@
       "tests": {
         "a quick chip adds Counter stacks, and a new one starts on self": true,
         "the score face counts the authored Counter stacks": true
+      }
+    },
+    "tests/studio-debug-bridge.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "the opt-in flag is the only way in": true,
+        "a game that is not inside a same-origin parent installs nothing": true,
+        "the gate runs, holds, steps one command and resumes": true,
+        "Step plays the oldest held command through dispatch and Run plays the rest": true,
+        "a stepped event row carries the cause that made it": true,
+        "messages from another window or origin are ignored": true,
+        "SafeData caps depth, marks cycles and drops functions": true
       }
     },
     "tests/studio-draft-conflicts.test.mjs": {
