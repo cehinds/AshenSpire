@@ -1,7 +1,12 @@
 // Moving a pane to a drop target, and where a pane goes back to. Pure: every function takes the
 // panels and changes only them.
 import { Detach, JoinTabs, NormalizeTabGroups } from './panelsModel.js';
-import { NormalizeDockStacks, PackDock } from './panelsModelDocks.js';
+import {
+    DockFloat,
+    NormalizeDockStacks,
+    PackDock,
+    RememberDockedPlace,
+} from './panelsModelDocks.js';
 import { AddToWell, GalleryGroupId, SplitWell } from './panelsModelWell.js';
 import { SplitBeside } from './panelsModelSplits.js';
 import { NormalizeLayout } from './panelsNormalize.js';
@@ -73,6 +78,11 @@ function placeInTarget(panels, id, target)
     if (target.type === DropTypes.stack)
     {
         const list = stackList(panels, target.stack);
+        if (!list)
+        {
+            panels.zones[PaneConfig.defaultHomeZone].push(id);
+            return;
+        }
         list.splice(Math.min(target.slot, list.length), ZERO, id);
     }
     if (target.type === DropTypes.float)
@@ -89,6 +99,10 @@ function moveToList(panels, id, target)
     if (droppedIntoItself)
     {
         return false;
+    }
+    if (target.type === DropTypes.float)
+    {
+        RememberDockedPlace(panels, id);
     }
     Detach(panels, id);
     placeInTarget(panels, id, target);
@@ -129,10 +143,11 @@ export function MoveTo(panels, id, target)
 
 function homeOfStack(panels, home)
 {
-    const placed = !home.fallbackZone || PlacedPanel(panels, home.stack);
+    const hasStack = Object.hasOwn(panels.tree, home.stack);
+    const placed = hasStack && (!home.fallbackZone || PlacedPanel(panels, home.stack));
     return placed
         ? { type: DropTypes.stack, stack: home.stack, slot: PaneConfig.defaultStackSlot }
-        : { type: DropTypes.zone, zone: home.fallbackZone };
+        : { type: DropTypes.zone, zone: home.fallbackZone ?? PaneConfig.defaultHomeZone };
 }
 
 function homeOfConfig(panels, id)
@@ -150,6 +165,16 @@ function homeOfConfig(panels, id)
         type: DropTypes.zone,
         zone: home.zone || PaneConfig.defaultHomeZone,
     };
+}
+
+/** Docks a floating pane where it last sat in the docks, else at its home. */
+export function DockBack(panels, id)
+{
+    if (DockFloat(panels, id))
+    {
+        return NormalizeLayout(panels);
+    }
+    return MoveTo(panels, id, HomeTarget(panels, id));
 }
 
 /** Where a floating pane docks back to. */

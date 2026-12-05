@@ -103,7 +103,7 @@ export function IsWithin(panels, id, ancestor)
 /** The tab group that holds the pane, if any. */
 export function GroupOf(panels, id)
 {
-    return Object.keys(panels.tabs).find((group) => panels.tree[group].includes(id));
+    return Object.keys(panels.tabs).find((group) => MembersOf(panels, group).includes(id));
 }
 
 export function HiddenZoneOf(panels, id)
@@ -141,11 +141,19 @@ export function FlexOf(panels, id)
     return panels.flex[id] || ONE;
 }
 
+/** The members listed under a stack, split or tab group; none when it has no tree entry. */
+export function MembersOf(panels, id)
+{
+    return Object.hasOwn(panels.tree, id)
+        ? panels.tree[id]
+        : [];
+}
+
 /** The panes under an entry, leaves only: a stack or split lists its members, a pane itself. */
 export function LeavesOf(panels, id)
 {
-    const children = panels.tree[id];
-    return children && children.length
+    const children = MembersOf(panels, id);
+    return children.length
         ? children.flatMap((child) => LeavesOf(panels, child))
         : [id];
 }
@@ -155,14 +163,15 @@ export function ZoneEntryTabs(panels, id)
 {
     if (IsSplit(id))
     {
-        return panels.tree[id].flatMap((member) => ZoneEntryTabs(panels, member));
+        return MembersOf(panels, id).flatMap((member) => ZoneEntryTabs(panels, member));
     }
     if (IsTabGroup(panels, id))
     {
         return [id];
     }
-    return panels.tree[id] && panels.tree[id].length
-        ? panels.tree[id]
+    const members = MembersOf(panels, id);
+    return members.length
+        ? members
         : [id];
 }
 
@@ -198,7 +207,7 @@ export function ZoneAllFolded(panels, zone, isFolded)
 export function DockPaneCount(panels, zone)
 {
     const expand = (id) => (IsTabGroup(panels, id)
-        ? panels.tree[id]
+        ? MembersOf(panels, id)
         : [id]);
     return panels.zones[zone].flatMap((id) => ZoneEntryTabs(panels, id)).flatMap(expand).length;
 }
@@ -210,7 +219,7 @@ export function EdgeTabGroups(panels, zone)
         ? ZoneTabs(panels, zone)
         : panels.paneHidden[zone].flatMap((id) => ZoneEntryTabs(panels, id));
     return ids.map((id) => (IsTabGroup(panels, id)
-        ? [...panels.tree[id]]
+        ? [...MembersOf(panels, id)]
         : [id]));
 }
 

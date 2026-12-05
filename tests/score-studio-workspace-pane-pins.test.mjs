@@ -1,12 +1,13 @@
-// Which pane heads show the auto-hide pin: only a dock's outermost panes, and any pane that is
-// auto-hidden itself, so it can be pinned open again.
+// Which pane heads show the pin: by default only undocked panes (floating, or auto-hidden in a
+// flyout), which it docks back; the older rules stay as config modes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fixture from './fixtures/score-studio-pane-pins.json' with { type: 'json' };
 import { PaneOwnsPin } from '../tools/score-studio/studio/workspace/panels/panelsNode.js';
 
-const TOP_PANES_ONLY = true;
-const EVERY_PANE = false;
+const UNDOCKED = 'undocked';
+const TOP_PANES_ONLY = 'top';
+const EVERY_PANE = 'all';
 const { panels } = fixture;
 
 test('only the outermost head of a dock stack shows the pin', () =>
@@ -42,5 +43,24 @@ test('with the rule off every pane shows its pin', () =>
   for (const id of fixture.everyPane)
   {
     assert.equal(PaneOwnsPin(panels, id, EVERY_PANE), true, id);
+  }
+});
+
+test('by default a docked pane, nested or top, has no pin', () =>
+{
+  const docked = [fixture.outermost, ...fixture.nested, ...fixture.alone, fixture.inTopGroup];
+  for (const id of docked)
+  {
+    assert.equal(PaneOwnsPin(panels, id, UNDOCKED), false, id);
+  }
+});
+
+test('by default a floating pane and an auto-hidden pane have the pin', () =>
+{
+  assert.equal(PaneOwnsPin(panels, fixture.floating, UNDOCKED), true);
+  assert.equal(PaneOwnsPin(panels, fixture.hidden, UNDOCKED), true);
+  for (const inside of fixture.inHiddenStack)
+  {
+    assert.equal(PaneOwnsPin(panels, inside, UNDOCKED), true, inside);
   }
 });

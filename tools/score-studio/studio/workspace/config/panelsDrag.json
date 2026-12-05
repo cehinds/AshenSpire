@@ -59,6 +59,7 @@
     "pointerDown": "pointerdown",
     "pointerMove": "pointermove",
     "pointerUp": "pointerup",
+    "pointerCancel": "pointercancel",
     "keyDown": "keydown",
     "doubleClick": "dblclick",
     "click": "click",

@@ -216,7 +216,7 @@ export function ValuePicker(anchor, choices, current, onPick, options = {})
     menuNode.tabIndex = picker.menuTabIndex;
     menuNode.addEventListener(DomEvent.Click, event => event.stopPropagation());
     drawList(view);
-    PlaceMenu(menuNode, anchor, false);
+    PlaceMenu(menuNode, anchor);
     AnchorMenu(anchor);
     keyTarget.focus();
 }

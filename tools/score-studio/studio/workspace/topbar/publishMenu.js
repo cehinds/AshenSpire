@@ -62,5 +62,5 @@ export function InstallPublishControl()
     const button = frame.querySelector(`#${ids.publish}`);
     frame.querySelector(`#${ids.publishText}`).textContent = publishWords('label');
     button.title = DeployText(Words.topbar.publishTip);
-    BindStateMenu(button, PublishMenuItems, true);
+    BindStateMenu(button, PublishMenuItems);
 }

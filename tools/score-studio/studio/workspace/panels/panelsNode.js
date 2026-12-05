@@ -22,6 +22,7 @@ import {
     HiddenEntryOf,
     IsSplit,
     IsTabGroup,
+    MembersOf,
     SplitAxis,
 } from './panelsQueries.js';
 import { CardSections, KindOfSection, PaneConfig } from './panelsShared.js';
@@ -37,6 +38,7 @@ const {
     ids,
 } = render;
 const FIXED_HEIGHT = new Set(PaneConfig.fixedHeight);
+const SCROLL_AS_ONE = new Set(PaneConfig.scrollAsOneStacks);
 const HEADLESS = new Set(render.headless);
 const EMPTY_COUNT = '0';
 const EMPTY_DROP_KEY = 'workspacePanels.empty.dropPanels';
@@ -52,13 +54,20 @@ function holdsHead(panels, key)
     return !IsSplit(key) && !IsTabGroup(panels, key);
 }
 
-/** True when the pane head shows the auto-hide pin. A docked pane in a stack has none: it
-    hides with the stack. In a flyout every pane pins, to dock its hidden entry back. */
-export function PaneOwnsPin(panels, id, topPanesOnly = PaneConfig.pinTopPanesOnly)
+/**
+ * True when the pane head shows the pin. Per panes.json pinShows: only undocked panes (a floating
+ * window, or a pane in a flyout), a dock's outermost heads too, or every pane.
+ */
+export function PaneOwnsPin(panels, id, mode = PaneConfig.pinShows)
 {
-    if (!topPanesOnly || HiddenEntryOf(panels, id))
+    const modes = PaneConfig.pinModes;
+    if (mode === modes.all || HiddenEntryOf(panels, id))
     {
         return true;
+    }
+    if (mode === modes.undocked)
+    {
+        return Boolean(panels.floats[id]);
     }
     const holders = AncestorsOf(panels, id).filter((key) => holdsHead(panels, key));
     return holders.length === 0;
@@ -143,6 +152,11 @@ function stackBody(panels, body, id)
         body.classList.add(classes.props);
         body.id = ids.props;
     }
+    if (SCROLL_AS_ONE.has(id))
+    {
+        body.classList.add(classes.scrollsAsOne);
+        body.classList.toggle(classes.stickyHeads, PaneConfig.stickyHeads);
+    }
     AppendNodes(body, children);
     if (!children.length)
     {
@@ -194,7 +208,7 @@ function renderSplit(panels, id)
     const splitClasses = [classes.node, classes.splitNode, `${classes.axisPrefix}${axis}`];
     const node = El(tags.section, splitClasses.join(' '));
     node.dataset[dataKeys.node] = id;
-    AppendNodes(node, panels.tree[id]);
+    AppendNodes(node, MembersOf(panels, id));
     node.style.flex = `${FlexOf(panels, id)}${render.flexShareSuffix}`;
     RunPanelsHook(PanelsHooks.nodeDrawn, node, id, null);
     return node;

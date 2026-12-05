@@ -172,7 +172,7 @@ function moreButton(sectionId, card)
             : tools.transfer.moreTip.item,
         { name: titleOf(sectionId) },
     );
-    BindMenu(more, () => moreItems(sectionId, card), true);
+    BindMenu(more, () => moreItems(sectionId, card));
     MarkFocusKey(more, focusKey(sectionId, tools.focusKeys.more));
     return AccentStyle(more);
 }

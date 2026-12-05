@@ -1,105 +1,53 @@
-// Window > Layouts: the built-in and saved layouts, applying one, saving the arrangement under a
-// name, deleting a saved one and resetting. The pure layout model is panels/panelsLayoutsModel.js.
+// Window > Layouts: every layout as one list of menu rows (built-in, then saved), then save,
+// manage and reset. What each row does is in layoutActions.js and layoutManager.js.
+import layoutManager from '../config/layoutManager.json' with { type: 'json' };
 import topbar from '../config/topbar.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { Modal } from '../kit/modal.js';
-import { WorkspaceToast } from '../kit/toast.js';
-import {
-    ResetAllPanels,
-    Say,
-} from '../panels/panelsActions.js';
+import { IsDefaultLayout } from '../panels/panelsLayoutLibrary.js';
 import {
     BuiltInLayouts,
-    DeleteSavedLayout,
     LayoutTip,
-    ResolveWindowLayout,
-    SavedLayoutEntry,
     SavedLayoutHint,
-    UpsertSavedLayout,
 } from '../panels/panelsLayoutsModel.js';
 import {
-    Ids,
-    LayoutConfig,
-} from '../panels/panelsShared.js';
-import {
-    ClearFoldedWithPrefix,
-    GetFoldedKeys,
+    GetDefaultLayoutKey,
     GetLayoutName,
-    GetPanels,
     GetSavedLayouts,
-    SetFlyout,
-    SetFoldedKeys,
-    SetLayoutName,
-    SetPanels,
-    SetSavedLayouts,
 } from '../panels/panelsStore.js';
-import { PlaceGame } from '../topbar/runMenu.js';
+import {
+    ApplyWindowLayout,
+    LayoutText,
+    LayoutWords,
+    ResetLayout,
+    SaveLayoutAs,
+} from './layoutActions.js';
+import { OpenLayoutManager } from './layoutManager.js';
 
 const { glyphs } = topbar;
-const TEXT_ROOT = 'workspaceTopbar.menus';
-const WINDOW_ROOT = `${TEXT_ROOT}.window`;
 
-function words(name, tokens)
+function isDefault(layout)
 {
-    return StudioText(`${WINDOW_ROOT}.${name}`, tokens);
+    return IsDefaultLayout(GetSavedLayouts(), GetDefaultLayoutKey(), layout);
 }
 
 function isCurrent(layout)
 {
     const name = GetLayoutName();
-    return name === layout.name || (name === null && layout.id === LayoutConfig.defaultLayoutId);
+    return name === layout.name || (name === null && isDefault(layout));
 }
 
-/** Applies a built-in or saved layout and says so. */
-export function ApplyWindowLayout(layout)
+function rowHint(layout, shortcut)
 {
-    const resolved = ResolveWindowLayout(layout, [...GetFoldedKeys()]);
-    SetFlyout(null);
-    SetFoldedKeys(resolved.foldedKeys);
-    SetPanels(resolved.panels);
-    SetLayoutName(layout.name);
-    if (resolved.gameWhere)
-    {
-        PlaceGame(resolved.gameWhere);
-    }
-    Say('layoutApplied', { title: layout.name });
+    const marks = [
+        isDefault(layout)
+            ? LayoutText(LayoutWords.defaultMark)
+            : '',
+        shortcut,
+    ];
+    return marks.filter(Boolean).join(LayoutText(LayoutWords.hintSeparator));
 }
 
-function deleteLayout(name)
-{
-    SetSavedLayouts(DeleteSavedLayout(GetSavedLayouts(), name));
-    Say('layoutDeleted', { title: name });
-}
-
-/** Asks for a name, then keeps the current arrangement under it. */
-export async function SaveLayoutAs()
-{
-    const current = GetLayoutName();
-    const name = await Modal({
-        title: words('saveLayoutTitle'),
-        text: words('saveLayoutText'),
-        input: current ?? words('suggestedName'),
-        confirm: words('saveLayoutConfirm'),
-    });
-    if (!name)
-    {
-        return;
-    }
-    const entry = SavedLayoutEntry(name, GetPanels(), [...GetFoldedKeys()]);
-    SetSavedLayouts(UpsertSavedLayout(GetSavedLayouts(), entry));
-    SetLayoutName(name);
-    Say('layoutSaved', { title: name });
-}
-
-/** Puts every panel back to the default layout. */
-export function ResetLayout()
-{
-    ResetAllPanels();
-    ClearFoldedWithPrefix(Ids.nodeFoldPrefix);
-    WorkspaceToast(words('layoutReset'), null);
-}
-
-function layoutRow(layout, extra)
+function layoutRow(layout, shortcut)
 {
     return {
         icon: isCurrent(layout)
@@ -107,43 +55,39 @@ function layoutRow(layout, extra)
             : '',
         label: layout.name,
         tip: LayoutTip(layout),
+        hint: rowHint(layout, shortcut),
         run: () => ApplyWindowLayout(layout),
-        ...extra,
     };
 }
 
 function savedRows()
 {
-    const saved = GetSavedLayouts();
-    if (saved.length === 0)
-    {
-        return [];
-    }
-    return [
-        '-',
-        ...saved.map((layout, index) => layoutRow(layout, {
-            hint: SavedLayoutHint(index),
-            remove: () => deleteLayout(layout.name),
-        })),
-    ];
+    return GetSavedLayouts().map((layout, index) => layoutRow(layout, SavedLayoutHint(index)));
 }
 
 /** The Layouts section of the Window menu. */
 export function LayoutRows()
 {
     return [
-        { head: StudioText(`${TEXT_ROOT}.heads.layouts`) },
-        ...BuiltInLayouts().map((layout) => layoutRow(layout)),
+        { head: StudioText(layoutManager.layoutsHeadKey) },
+        ...BuiltInLayouts().map((layout) => layoutRow(layout, '')),
         ...savedRows(),
         {
             icon: glyphs.save,
-            label: words('saveLayout'),
-            tip: words('saveLayoutTip'),
+            label: LayoutText(LayoutWords.saveLayout),
+            tip: LayoutText(LayoutWords.saveLayoutTip),
             run: SaveLayoutAs,
         },
         {
+            icon: glyphs.manage,
+            label: LayoutText(LayoutWords.manageLayouts),
+            tip: LayoutText(LayoutWords.manageLayoutsTip),
+            run: OpenLayoutManager,
+        },
+        {
             icon: glyphs.reset,
-            label: words('resetLayout'),
+            label: LayoutText(LayoutWords.resetLayout),
+            tip: LayoutText(LayoutWords.resetLayoutTip),
             run: ResetLayout,
         },
     ];

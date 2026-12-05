@@ -8,6 +8,7 @@ import {
 import { ApplyPendingWeights } from './weightStaging.js';
 import { StudioText } from '../studioText.js';
 import { Capitalise } from './studioCore.js';
+import { MenuPosition } from './workspace/kit/menuPlace.js';
 
 const Text = Object.freeze({
     heading: 'contextMenu.weightPopover.heading',
@@ -78,19 +79,30 @@ function makeButton(text)
     return button;
 }
 
+function pixels(value)
+{
+    return `${value}${config.pixelUnit}`;
+}
+
 function placeNear(popover, anchor)
 {
-    const box = anchor.getBoundingClientRect();
     const { width, height } = popover.getBoundingClientRect();
-    const margin = config.edgeMarginPx;
-    const left = Math.min(box.left, window.innerWidth - width - margin);
-    const below = box.bottom + config.gapPx;
-    const fitsBelow = below + height + margin <= window.innerHeight;
-    const top = fitsBelow
-        ? below
-        : Math.max(margin, box.top - height - config.gapPx);
-    popover.style.left = `${Math.max(margin, left)}px`;
-    popover.style.top = `${top}px`;
+    const place = MenuPosition({
+        anchorBox: anchor.getBoundingClientRect(),
+        hostBox: {
+            left: 0,
+            top: 0,
+            width: window.innerWidth,
+            height: window.innerHeight,
+        },
+        zoom: 1,
+        menuSize: { width, height },
+        edgePx: config.edgeMarginPx,
+    });
+    popover.style.overflowY = config.scrollOverflow;
+    popover.style.maxHeight = pixels(place.maxHeight);
+    popover.style.left = pixels(place.left);
+    popover.style.top = pixels(place.top);
 }
 
 export class FieldWeightPopover

@@ -14,7 +14,9 @@
 //   KindCounts(rows)              { kind: number } for the popover and the count
 //   SetClassVocabulary(names)     the class names the popover lists (keeps unticked ones)
 //   ClassVocabulary()             those names
-//   DisplayOf(key) / SetDisplay(key, mode)   how a view (ViewKey()) draws its tiles
+//   DisplayOf(key) / SetDisplay(key, mode)   how a view (ViewKey()) draws its tiles; an old id
+//                                 maps to the mode that replaces it
+//   ChooseDisplay(key, choiceId)  a menu choice: Cards comes back at the size it last had
 //   SetGrouped(grouped)           separate sections (true) or one combined set (false)
 //   ViewKey()                     the display key of the current grouping
 //   ResetGalleryFilterState()     back to the starting state (tests)
@@ -23,6 +25,7 @@
 // ClassVocabulary lists it, and cp a number. A row may add rank (a string), shifted (a boolean)
 // and deckIds (an array): the filter's More group narrows by them when it is set.
 import rowB from '../config/rowB.json' with { type: 'json' };
+import { CardSizeOf, ModeForChoice, NormalizeDisplay } from './galleryViews.js';
 
 const { filter: filterConfig, views, studioFilters } = rowB;
 const NO_SORT = 0;
@@ -64,6 +67,7 @@ function MakeState()
         grouped: true,
         combinedByType: true,
         sectionViews: {},
+        cardSizes: {},
     };
 }
 
@@ -235,17 +239,30 @@ export function ViewKey()
         : views.combined;
 }
 
-/** How a view draws its tiles: large, grid, small, table, list or compact. */
+/** How a view draws its tiles: a mode id from galleryViews.json, old ids mapped. */
 export function DisplayOf(key)
 {
-    return Current().sectionViews[key] || views.defaultDisplay;
+    return NormalizeDisplay(Current().sectionViews[key] || views.defaultDisplay);
 }
 
 /** Sets how a view draws its tiles and tells the listeners. */
 export function SetDisplay(key, mode)
 {
-    Current().sectionViews[key] = mode;
+    const current = Current();
+    const normal = NormalizeDisplay(mode);
+    const size = CardSizeOf(normal);
+    current.sectionViews[key] = normal;
+    if (size)
+    {
+        current.cardSizes[key] = size;
+    }
     NotifyGalleryFilter();
+}
+
+/** Sets the display a menu choice means; Cards takes the size the view last had. */
+export function ChooseDisplay(key, choiceId)
+{
+    SetDisplay(key, ModeForChoice(choiceId, Current().cardSizes[key]));
 }
 
 /** Separate sections per type (true) or one combined set ordered by type (false). */

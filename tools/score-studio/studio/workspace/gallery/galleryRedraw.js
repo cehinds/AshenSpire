@@ -2,6 +2,7 @@
 // so the old modules can use it without a cycle; the gallery sets what the calls run.
 let redrawer = () => undefined;
 let selectedHandler = () => undefined;
+const selectedListeners = new Set();
 
 /** Sets what a redraw request runs (the gallery's coalesced redraw). */
 export function SetGalleryRedrawer(draw)
@@ -25,4 +26,12 @@ export function SetGallerySelectedHandler(handler)
 export function NotifyGallerySelected(kind)
 {
     selectedHandler(kind);
+    selectedListeners.forEach((listener) => listener(kind));
+}
+
+/** Calls the listener after the active card or item changes; returns its stopper. */
+export function OnGallerySelected(listener)
+{
+    selectedListeners.add(listener);
+    return () => selectedListeners.delete(listener);
 }

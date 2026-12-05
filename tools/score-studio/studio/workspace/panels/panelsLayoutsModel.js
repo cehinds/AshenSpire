@@ -118,32 +118,58 @@ export function ApplyRecipe(panels, recipe)
     return recipe.gameWhere || null;
 }
 
-function layoutNamed(wanted)
+/** True when two layout names or ids are the same, in any letter case. */
+export function SameLayoutName(left, right)
 {
-    const lowered = wanted.toLowerCase();
-    return BuiltInLayouts().find((layout) => layout.id.toLowerCase() === lowered
-        || layout.name.toLowerCase() === lowered);
+    return String(left).toLowerCase() === String(right).toLowerCase();
 }
 
-/** The built-in layout a page names (id or shown name), the default one when none is named. */
-export function BuiltInLayoutNamed(layoutName)
+/** The key that stands for a layout in the default choice: a built-in's id, a saved one's name. */
+export function LayoutKey(layout)
 {
-    return layoutNamed(layoutName || LayoutConfig.defaultLayoutId) ?? null;
+    return layout.id ?? layout.name;
+}
+
+/** The built-in layouts then the saved ones, as one list. */
+export function AllLayouts(savedLayouts)
+{
+    return [...BuiltInLayouts(), ...savedLayouts];
+}
+
+/** The layout a key names (built-in id or name, then saved name), or null when none does. */
+export function LayoutForKey(savedLayouts, key)
+{
+    if (!key)
+    {
+        return null;
+    }
+    return AllLayouts(savedLayouts).find((layout) => SameLayoutName(LayoutKey(layout), key)
+        || SameLayoutName(layout.name, key)) ?? null;
+}
+
+/** The layout a fresh start and Reset use: the chosen default, else the built-in default. */
+export function DefaultLayoutOf(savedLayouts, defaultKey)
+{
+    const chosen = LayoutForKey(savedLayouts, defaultKey);
+    return chosen ?? LayoutForKey([], LayoutConfig.defaultLayoutId);
 }
 
 /**
- * The panels a fresh start begins with: the built-in layout the page names, or the default
- * layout with none named. An unknown name keeps the raw default panels.
+ * What a fresh start begins with: { panels, foldedKeys, name }. A page-named layout (built-in or
+ * saved) wins, an unknown name keeps the raw default panels, and no name is the default layout.
+ * A saved layout's panels are used as is.
  */
-export function FreshPanels(layoutName)
+export function FreshStart(layoutName, savedLayouts, defaultKey, currentFoldedKeys = [])
 {
-    const panels = DefaultPanels();
-    const layout = BuiltInLayoutNamed(layoutName);
-    if (layout)
+    const layout = layoutName
+        ? LayoutForKey(savedLayouts, layoutName)
+        : DefaultLayoutOf(savedLayouts, defaultKey);
+    if (!layout)
     {
-        ApplyRecipe(panels, layout);
+        return { panels: DefaultPanels(), foldedKeys: [...currentFoldedKeys], name: null };
     }
-    return panels;
+    const resolved = ResolveWindowLayout(layout, currentFoldedKeys);
+    return { panels: resolved.panels, foldedKeys: resolved.foldedKeys, name: layout.name };
 }
 
 /** The folded keys that belong to panes (a layout keeps those, not section folds). */

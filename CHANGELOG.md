@@ -34,6 +34,15 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-05
 
+- **Score Studio has a layout manager** ([#3264](https://github.com/cehinds/AshenSpire/pull/3264), `0.7.5.486`). Save, rename, duplicate, delete, reorder, export and import layouts, and pick which one Studio opens with.
+- **Score Studio keeps a dock as wide as you drag it** ([#3256](https://github.com/cehinds/AshenSpire/pull/3256), `0.7.5.484`). Dragging the Properties dock wider now works past a third of the window and stays after reload.
+- **Score Studio's gallery switches between Cards, Boxes and List** ([#3263](https://github.com/cehinds/AshenSpire/pull/3263), `0.7.5.482`). Boxes show the art with cost, name and details below; List shows one row of details per entry.
+- **Score Studio's Inspector scrolls as one pane** ([#3259](https://github.com/cehinds/AshenSpire/pull/3259), `0.7.5.480`). One scroll bar with its heads pinned; docked panes have no pin, and a floating pane's pin docks it back where it last was.
+- **Score Studio's Output rows no longer overlap** ([#3261](https://github.com/cehinds/AshenSpire/pull/3261), `0.7.5.478`). Long messages stay on one line with the full text on hover, and a new Wrap button wraps them instead.
+- **Score Studio's tests pass again on dev** ([#3266](https://github.com/cehinds/AshenSpire/pull/3266), `0.7.5.476`). An explorer test no longer names a real card, which the test rules forbid.
+- **Score Studio's Solution Explorer has right-click menus and filters** ([#3262](https://github.com/cehinds/AshenSpire/pull/3262), `0.7.5.474`). New card, deck and loadout from a folder, rename, duplicate and delete records, drag a card onto a deck, and filters for active, changed and content files.
+- **Score Studio's menus open under their button** ([#3260](https://github.com/cehinds/AshenSpire/pull/3260), `0.7.5.472`). File, Tools and Window no longer cover the menu bar; every dropdown opens right below the control that opened it.
+- **Score Studio has a VS-style View menu** ([#3258](https://github.com/cehinds/AshenSpire/pull/3258), `0.7.5.470`). View lists the tool windows, gallery panes, other windows and zoom; Window keeps layouts and window management.
 - **Score Studio opens with a working set of panes** ([#3255](https://github.com/cehinds/AshenSpire/pull/3255), `0.7.5.468`). The Default layout shows Gallery, Code, Solution Explorer, Properties, Terminal and Output; Deploy & Lists is off until you open it. Use Window > Reset layout to see it if Studio kept your old layout.
 
 ## 2026-12-04

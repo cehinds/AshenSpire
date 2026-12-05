@@ -39,6 +39,7 @@ import {
     BuildMenuRows,
     BuildMergedRows,
 } from './menuModel.js';
+import { ViewMenuItems } from '../status/viewScale.js';
 import { PaneRow } from './windowPanes.js';
 import {
     LayoutRows,
@@ -103,7 +104,7 @@ function provided(name)
 }
 
 const SECTIONS = {
-    view: () => provided('view'),
+    view: () => [...ViewMenuItems(), ...provided('view')],
     layouts: LayoutRows,
     show: ShowRows,
     debug: DebugRows,
@@ -148,8 +149,8 @@ export function InstallMenubar()
     frame.querySelectorAll(ids.menuButtons).forEach((button) =>
     {
         const name = button.textContent.trim();
-        BindStateMenu(button, () => MenuRowsFor(name), false);
+        BindStateMenu(button, () => MenuRowsFor(name));
     });
-    BindStateMenu(frame.querySelector(`#${ids.burger}`), mergedRows, true);
+    BindStateMenu(frame.querySelector(`#${ids.burger}`), mergedRows);
     ApplyMenuVisibility();
 }

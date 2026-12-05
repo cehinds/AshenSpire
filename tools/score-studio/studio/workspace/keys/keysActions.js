@@ -11,7 +11,7 @@ import {
     UndoChange,
 } from '../gallery/rowBStudio.js';
 import { CloseMenu, OpenMenuAnchor } from '../kit/menu.js';
-import { ApplyWindowLayout } from '../menus/windowLayouts.js';
+import { ApplyWindowLayout } from '../menus/layoutActions.js';
 import {
     CloseWellTabs,
     ReopenWellTab,
@@ -28,6 +28,7 @@ import {
     SetFlyout,
 } from '../panels/panelsStore.js';
 import { RunChosenTarget } from '../topbar/runMenu.js';
+import { ExplorerKeyActions } from '../explorer/explorerKeys.js';
 import {
     CopyInspectedJson,
     DeleteInspected,
@@ -118,4 +119,5 @@ export const KeyActions = Object.freeze({
     duplicateInspected: DuplicateInspected,
     deleteInspected: DeleteInspected,
     copyJsonInspected: CopyInspectedJson,
+    ...ExplorerKeyActions,
 });
