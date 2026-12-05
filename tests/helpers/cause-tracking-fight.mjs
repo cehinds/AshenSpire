@@ -72,10 +72,9 @@ export function cardRef(cardId, index)
 /** A seeded fight with the given cards in hand; tracking is on only when asked. */
 export function startFight(registries, handIds, options = {})
 {
-    const deck = Array.from(
-        {length: DECK_SIZE},
-        (_, index) => cardRef(fixture.moverId, `deck${index}`),
-    );
+    const deckIds = options.deckIds
+        ?? Array.from({length: DECK_SIZE}, () => fixture.moverId);
+    const deck = deckIds.map((cardId, index) => cardRef(cardId, `deck${index}`));
     const combat = createCombat({
         registries,
         gameProfile: registries.gameProfile,
@@ -86,7 +85,10 @@ export function startFight(registries, handIds, options = {})
             deck,
         },
     });
-    combat.piles.hand = handIds.map((cardId, index) => cardRef(cardId, index));
+    if (handIds)
+    {
+        combat.piles.hand = handIds.map((cardId, index) => cardRef(cardId, index));
+    }
     combat.player.block = 0;
     if (options.track)
     {
