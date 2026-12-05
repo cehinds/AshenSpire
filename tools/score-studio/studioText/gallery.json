@@ -277,6 +277,7 @@
     "setActive": "Set active",
     "test": "Test deck",
     "export": "Export deck",
+    "defaultRules": "Default deck rules…",
     "delete": "Delete deck…",
     "noClass": "No class",
     "noDecks": "No other deck",
@@ -329,7 +330,22 @@
     "chipTooSmall": "Deck has {have}, needs {limit}",
     "chipTooBig": "Deck has {have}, max {limit}",
     "testWarn": "Testing {deck} with {count} rule warning(s): {first}",
-    "readOnly": "Copy this list to a custom deck to set rules."
+    "readOnly": "Copy this list to a custom deck to set rules.",
+    "resetTip": "Use the default",
+    "resetSavedTip": "Back to the saved default",
+    "problems": {
+      "$note": "What the Deck rules block says when a typed number cannot be used.",
+      "notWhole": "{field} must be a whole number.",
+      "belowLimit": "{field} must be at least {limit}.",
+      "minOverMax": "{field} must not be above the largest deck ({limit})."
+    },
+    "defaultsHeading": "Default deck rules",
+    "defaultsNote": "A deck that sets no rules of its own follows these.",
+    "defaultsSave": "Save",
+    "defaultsCancel": "Cancel",
+    "defaultsSaved": "Saved the default deck rules.",
+    "defaultsFailed": "Could not save the default deck rules: {error}",
+    "defaultsOffline": "The default deck rules can only be saved from the local Studio."
   },
   "deckSort": {
     "$note": "Sorting and grouping the open deck's rows, and its stats strip.",

@@ -129,6 +129,7 @@
       { "command": "btn-custom-decks" },
       { "command": "menu-add-selected-deck" },
       { "command": "menu-remove-selected-deck" },
+      { "command": "menu-default-deck-rules" },
       { "head": "workspaceTopbar.menus.heads.test" },
       { "command": "sandbox-tab-button" },
       { "command": "menu-test-play-local" },

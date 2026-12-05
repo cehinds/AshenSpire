@@ -168,9 +168,9 @@
       "cardCount": 4
     },
     "entries": {
-      "$note": "Menu item counts: a custom deck gets all nine, a built-in list only the four that do not edit it.",
-      "custom": 9,
-      "builtIn": 4,
+      "$note": "Menu item counts: a custom deck gets all ten, a built-in list only the five that do not edit it.",
+      "custom": 10,
+      "builtIn": 5,
       "builtInId": "class:reaver",
       "customId": "deck_one"
     }

@@ -522,6 +522,7 @@ class DeckWorkspace
             setActive: () => this.#toggleActive(deck),
             test: () => this.#testDeck(deck.id),
             export: () => this.#exportDeck(deck),
+            defaultRules: () => this.#ctx.openDefaultRules?.(),
             delete: () => this.#confirmRemoveDeck(deck),
         };
     }

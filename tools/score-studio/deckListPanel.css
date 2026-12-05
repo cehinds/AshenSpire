@@ -44,6 +44,12 @@ body.studio-body .deck-rules-grid { display: grid; grid-template-columns: repeat
 body.studio-body .deck-rules-field { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; }
 body.studio-body .deck-rules-field input[type=number] { width: 56px; padding: 2px 4px; color: var(--st-text); background: var(--st-surface); border: 1px solid var(--st-border); border-radius: 4px; font: inherit; }
 body.studio-body .deck-rules-field:last-child { grid-column: 1 / -1; flex-wrap: wrap; justify-content: flex-start; }
+body.studio-body .deck-rules-reset { padding: 0 4px; color: var(--st-muted, inherit); background: none; border: 0; cursor: pointer; font: inherit; }
+body.studio-body .deck-rules-reset[hidden] { display: none; }
+body.studio-body .deck-rules-field.is-overridden { font-weight: 600; }
+body.studio-body .deck-rules-field input.is-invalid { border-color: var(--st-danger, #d05050); }
+body.studio-body .deck-rules-problem { margin: 0; padding: 0 8px 6px; color: var(--st-danger, #d05050); font-size: 12px; }
+body.studio-body .deck-rules-problem[hidden] { display: none; }
 body.studio-body .deck-rule-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 0 8px; }
 body.studio-body .deck-rule-chip { padding: 0 6px; color: #1f1a0b; background: var(--st-warn, #e0b03c); border-radius: 8px; font-size: 11px; white-space: nowrap; }
 body.studio-body .deck-stats { margin: 2px 0; font-size: 12px; }
