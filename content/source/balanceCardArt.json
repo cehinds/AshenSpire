@@ -1,9 +1,6 @@
 {
-  "$note": "Card art layers. layers names each layer a card face can show, the kind of art it takes and whether it can be hidden. tagArt gives a card tag its own art per layer, one asset id for each tag; a card that carries the tag uses it unless the card sets its own. The first matching tag wins: the card's tags in order, then its keywords and the statuses it applies.",
   "fixedLayer": "background",
-  "$note_fixedLayer": "The layer that always draws first and is never restacked or hidden.",
   "proceduralLayers": {
-    "$note": "Procedural sprite id prefixes whose rows appear in Art layers and can be hidden or swapped.",
     "hideablePrefixes": [
       "modifier-",
       "element-cue",
@@ -56,29 +53,20 @@
   },
   "statusSymbolLayout": {
     "width": 204,
-    "$note_width": "Width of the status symbol in the 512 by 640 card art space.",
     "height": 204,
-    "$note_height": "Height of the status symbol in the card art space.",
     "opacity": 1,
-    "$note_opacity": "Opacity of the status mark at every card rank, from zero to one.",
     "positions": [
       {
         "x": 343,
-        "$note_x": "Horizontal center from the left edge.",
-        "y": 254,
-        "$note_y": "Vertical center from the top edge."
+        "y": 254
       },
       {
         "x": 146,
-        "$note_x": "Horizontal center from the left edge.",
-        "y": 320,
-        "$note_y": "Vertical center from the top edge."
+        "y": 320
       },
       {
         "x": 340,
-        "$note_x": "Horizontal center from the left edge.",
-        "y": 425,
-        "$note_y": "Vertical center from the top edge."
+        "y": 425
       }
     ],
     "filter": "brightness(1.45) drop-shadow(0 0 1.1px #fff1ce)"
@@ -222,5 +210,28 @@
         "blendMode": "screen"
       }
     }
+  },
+  "$note": {
+    "fixedLayer": "The layer that always draws first and is never restacked or hidden.",
+    "proceduralLayers.hideablePrefixes.{index}": "A procedural sprite id prefix whose rows appear in Art layers and can be hidden or swapped.",
+    "matchPrefixes.{kind}": "The prefix that marks a {kind} entry in tagArt.",
+    "layers.{layer}.assetKind": "The kind of art the {layer} layer takes.",
+    "layers.{layer}.canHide": "Whether a card can hide the {layer} layer.",
+    "tagArt.{layer}.{artTag}": "The asset id the {layer} layer shows for a card that carries {artTag}.",
+    "statusSymbols.{status}": "The symbol art a card shows for {status}.",
+    "statusSymbolLayout.width": "Width of the status symbol in the 512 by 640 card art space.",
+    "statusSymbolLayout.height": "Height of the status symbol in the card art space.",
+    "statusSymbolLayout.opacity": "Opacity of the status mark at every card rank, from zero to one.",
+    "statusSymbolLayout.filter": "The CSS filter drawn over the status mark.",
+    "statusSymbolLayout.positions.{i}.x": "Horizontal center of status symbol place {ordinal}, from the left edge.",
+    "statusSymbolLayout.positions.{i}.y": "Vertical center of status symbol place {ordinal}, from the top edge.",
+    "statusTreatments.{status}.{part}.assetId": "The art the {part} layer of {status} draws.",
+    "statusTreatments.{status}.{part}.scale": "How large the {part} art of {status} draws, as a multiple of the status symbol size.",
+    "statusTreatments.{status}.{part}.x": "How far the {part} art of {status} shifts sideways, as a share of the symbol width.",
+    "statusTreatments.{status}.{part}.y": "How far the {part} art of {status} shifts down, as a share of the symbol height.",
+    "statusTreatments.{status}.{part}.rotation": "How far the {part} art of {status} turns, in degrees.",
+    "statusTreatments.{status}.{part}.opacity": "How solid the {part} art of {status} draws, from zero to one.",
+    "statusTreatments.{status}.{part}.filter": "The CSS filter on the {part} art of {status}.",
+    "statusTreatments.{status}.{part}.blendMode": "How the {part} art of {status} blends with the card."
   }
 }
