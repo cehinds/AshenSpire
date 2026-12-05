@@ -18,6 +18,7 @@ import {
     SubscribeGalleryFilter,
     ViewKey,
 } from '../tools/score-studio/studio/workspace/gallery/galleryFilterState.js';
+import { NormalizeDisplay } from '../tools/score-studio/studio/workspace/gallery/galleryViews.js';
 import rowB from '../tools/score-studio/studio/workspace/config/rowB.json' with { type: 'json' };
 
 const CLASS_NAMES = ['Starseer', 'Reaver', 'Classless'];
@@ -147,12 +148,13 @@ test('a class the vocabulary adds is ticked and an unticked one stays unticked',
 test('display is remembered per grouping', () =>
 {
     ResetGalleryFilterState();
-    assert.equal(DisplayOf(ViewKey()), rowB.views.defaultDisplay);
-    SetDisplay(ViewKey(), 'table');
-    assert.equal(DisplayOf(rowB.views.sections), 'table');
+    const startingDisplay = NormalizeDisplay(rowB.views.defaultDisplay);
+    assert.equal(DisplayOf(ViewKey()), startingDisplay);
+    SetDisplay(ViewKey(), 'boxes');
+    assert.equal(DisplayOf(rowB.views.sections), 'boxes');
     SetGrouped(false);
     assert.equal(ViewKey(), rowB.views.combined);
-    assert.equal(DisplayOf(ViewKey()), rowB.views.defaultDisplay);
+    assert.equal(DisplayOf(ViewKey()), startingDisplay);
     ResetGalleryFilterState();
 });
 
