@@ -34,7 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-05
 
-- **Score Studio keeps a dock as wide as you drag it** ([#3256](https://github.com/cehinds/AshenSpire/pull/3256), `0.7.5.478`). Dragging the Properties dock wider now works past a third of the window and stays after reload.
+- **Score Studio keeps a dock as wide as you drag it** ([#3256](https://github.com/cehinds/AshenSpire/pull/3256), `0.7.5.480`). Dragging the Properties dock wider now works past a third of the window and stays after reload.
+- **Score Studio's Inspector scrolls as one pane** ([#3259](https://github.com/cehinds/AshenSpire/pull/3259), `0.7.5.480`). One scroll bar with its heads pinned; docked panes have no pin, and a floating pane's pin docks it back where it last was.
 - **Score Studio's Output rows no longer overlap** ([#3261](https://github.com/cehinds/AshenSpire/pull/3261), `0.7.5.478`). Long messages stay on one line with the full text on hover, and a new Wrap button wraps them instead.
 - **Score Studio's tests pass again on dev** ([#3266](https://github.com/cehinds/AshenSpire/pull/3266), `0.7.5.476`). An explorer test no longer names a real card, which the test rules forbid.
 - **Score Studio's Solution Explorer has right-click menus and filters** ([#3262](https://github.com/cehinds/AshenSpire/pull/3262), `0.7.5.474`). New card, deck and loadout from a folder, rename, duplicate and delete records, drag a card onto a deck, and filters for active, changed and content files.
