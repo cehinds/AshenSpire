@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-05
+
+- **Score Studio keeps a dock as wide as you drag it** ([#3256](https://github.com/cehinds/AshenSpire/pull/3256), `0.7.5.466`). Dragging the Properties dock wider now works past a third of the window and stays after reload.
+
 ## 2026-12-04
 
 - **Score Studio's docks are tidier** ([#3253](https://github.com/cehinds/AshenSpire/pull/3253), `0.7.5.466`). The "Right dock" bar is gone, pane grips line up in one column, and only the Inspector head keeps its pin.
