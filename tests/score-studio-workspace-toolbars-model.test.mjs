@@ -287,3 +287,14 @@ FIT_CASES.forEach(({ name, stored, size, bounds, expect }) =>
         assert.deepEqual(model.FittedFloatPosition(stored, size, bounds), expect);
     });
 });
+
+test('a saved layout keeps its toolbar placement through the layout shape check', async () =>
+{
+    const shape = await import('../tools/score-studio/studio/workspace/panels/panelsLayoutShape.js');
+    const panels = layouts.DefaultPanels();
+    panels.toolbars = model.MoveToolbar(panels.toolbars, first, { kind: 'float', x: 40, y: 50 });
+    panels.toolbars = model.MoveToolbar(panels.toolbars, second, { kind: 'newRow', edge: 'left', row: 0 });
+    const conformed = shape.ConformPanels(panels);
+    assert.ok(conformed);
+    assert.deepEqual(conformed.toolbars, panels.toolbars);
+});
