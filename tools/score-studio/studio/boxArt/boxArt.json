@@ -71,7 +71,7 @@
   "image": {
     "$note": "A dropped image is shrunk so its longest side is at most the first of encodeEdgesPx that fits, tried at each of encodeQualities, and stored as a data url inside the record. A file over maxFileBytes, or a stored image over maxStoredChars, is refused.",
     "maxFileBytes": 12582912,
-        "maxStoredChars": 65536,
+    "maxStoredChars": 65536,
     "outputType": "image/webp",
     "dataUrlTypes": [
       "data:image/webp",
