@@ -159,6 +159,7 @@ function buildWrap()
         () =>
         {
             view.wrap = ToggleWrap(view.wrap, wrapTargets(), globalThis.localStorage);
+            paintBody();
         },
     );
     view.wrapButton = button;
@@ -239,6 +240,14 @@ function fillList(list)
         : keepTop;
 }
 
+function keepNewestInView()
+{
+    if (view.wrap && view.autoScroll && view.list)
+    {
+        view.list.scrollTop = view.list.scrollHeight;
+    }
+}
+
 function paintBody()
 {
     if (view.list?.isConnected)
@@ -271,6 +280,7 @@ export function DrawOutputBody(body)
     view.list = list;
     PaintWrap(view.wrap, wrapTargets());
     body.replaceChildren(list);
+    new ResizeObserver(keepNewestInView).observe(list);
     body.addEventListener(output.events.copy, onCopyEvent);
     fillList(list);
     schedulePaint();
