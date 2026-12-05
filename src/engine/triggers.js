@@ -21,6 +21,7 @@ import { abilityMetric, recordAbilityEvent, priorAbilityEntity } from './ability
 import { recordKnowledgeEvent } from './enemyKnowledge.js';
 import { spendPersistentWard } from './combatStatusControl.js';
 import { dispatchCombatCombos } from './combatExpansionCombos.js';
+import { cardTriggerSources, cardTriggersListen } from './cardTriggers.js';
 // A bare side-effect line (nothing here reads it): the production bundle's cyclic modules (the enemy move
 // adapter, tactics and reactions) captured their imports in the order this line produced. Keep it.
 import './normalPreview.js';
@@ -142,6 +143,7 @@ export function hasEventTriggers(ctx, type, { cardTags } = {}) {
       for (const id of Object.keys(entity.statuses)) if (listens(ctx.registries.statuses.get(id).hooks)) return true;
     }
     for (const enemy of ctx.enemies || []) if (listens(ctx.registries.enemies.get(enemy.enemyId).phases)) return true;
+    if (cardTriggersListen(ctx, type)) return true;
     return false;
   } catch {
     return true;
@@ -234,6 +236,12 @@ function scanTriggers(ctx, event, rangeCarrier = null) {
         schedule(`status:${ownerKeyFor(ctx, entity)}:${statusId}:${i}`, trig, entity, undefined, { kind: 'status', id: statusId });
       });
     }
+  }
+
+  // A card's own triggers, live while it sits in a configured zone (cardTriggers.js).
+  for (const row of cardTriggerSources(ctx, pKey, event.type))
+  {
+    schedule(row.key, row.trigger, player, undefined, row.origin);
   }
 
 
