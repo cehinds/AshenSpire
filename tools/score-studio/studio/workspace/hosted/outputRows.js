@@ -83,9 +83,8 @@ function rowFor(line, unfolded, toggle)
     const levelClass = output.levelClass[line.level] ?? line.level;
     const row = El(tags.div, `${output.classes.line} ${classes.levelPrefix}${levelClass}`);
     row.dataset[output.dataLineId] = line.id;
-    applyStyle(row, output.rowStyle);
     const message = El(tags.span, classes.resultText, line.message);
-    applyStyle(message, output.textStyle);
+    message.title = line.message;
     row.append(
         El(tags.span, classes.resultFile, stampOf(line)),
         El(tags.span, classes.resultFile, words(`sources.${line.source}`)),
