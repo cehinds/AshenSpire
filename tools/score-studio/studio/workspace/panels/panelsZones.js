@@ -45,7 +45,8 @@ function paintZoneClasses(host, zone, state)
 function drawOpenZone(host, panels, zone, state)
 {
     host.replaceChildren();
-    if (DockPaneCount(panels, zone) >= PaneConfig.dockBarMinPanes)
+    const wantsBar = DockPaneCount(panels, zone) >= PaneConfig.dockBarMinPanes;
+    if (PaneConfig.showDockBar && wantsBar)
     {
         host.append(DockBar(zone));
     }
