@@ -181,9 +181,9 @@ function paneNodes(frame)
     return nodes;
 }
 
-function drawPanes(placement, nodes)
+function drawPanes(paneIds, nodes)
 {
-    Object.entries(placement[toolbars.placementKeys.panes]).forEach(([paneId, ids]) =>
+    Object.entries(paneIds).forEach(([paneId, ids]) =>
     {
         const node = nodes.get(paneId);
         const row = buildRow(ids, classes.paneRow);
@@ -215,9 +215,16 @@ function drawFloats(placement)
     layer?.replaceChildren(...windows);
 }
 
+function parkedPanes(placement)
+{
+    const panes = Object.entries(placement[toolbars.placementKeys.panes]);
+    const isParked = id => parking.contains(bars.get(id));
+    return Object.fromEntries(panes.filter(([, ids]) => ids.some(isParked)));
+}
+
 /**
- * Puts every bar where the placement says. Does nothing when nothing changed since the last
- * draw, so a dock repaint leaves the search box and its focus alone.
+ * Puts every bar where the placement says. When the placement is unchanged it only puts back
+ * the bars of pane heads the dock redrew, so the search box and its focus stay where they are.
  */
 export function DrawToolbars(frame, placement, isPhone, force)
 {
@@ -225,15 +232,21 @@ export function DrawToolbars(frame, placement, isPhone, force)
     const nodes = paneNodes(frame);
     const drawn = DrawnPlacement(placement, id => nodes.has(id), isPhone);
     const signature = JSON.stringify(drawn);
-    const parked = parking?.hasChildNodes();
-    if (!force && !parked && signature === lastSignature)
+    const unchanged = !force && signature === lastSignature;
+    if (unchanged && !parking?.hasChildNodes())
     {
+        return;
+    }
+    if (unchanged)
+    {
+        drawPanes(parkedPanes(drawn), nodes);
+        SyncBarVisibility();
         return;
     }
     lastSignature = signature;
     clearDrawn();
     drawEdges(drawn);
-    drawPanes(drawn, nodes);
+    drawPanes(drawn[toolbars.placementKeys.panes], nodes);
     drawFloats(drawn);
     SyncBarVisibility();
 }
