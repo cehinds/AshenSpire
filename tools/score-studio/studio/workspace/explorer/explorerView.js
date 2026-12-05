@@ -1,20 +1,31 @@
-// U, Solution Explorer: the mockup's search box, tool buttons and file tree in the pane body.
-// Choosing a record selects it in Studio and opens its JSON in the Code view.
+// U, Solution Explorer: the mockup's tool row and file tree in the pane body. Choosing a record
+// selects it in Studio and opens its JSON in the Code view; a right-click opens the row's menu.
 import explorer from '../config/explorer.json' with { type: 'json' };
-import kit from '../config/kit.json' with { type: 'json' };
+import actions from '../config/explorerActions.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { OpenTab, ActivePath } from '../code/codeState.js';
 import { SelectEntry } from '../gallery/galleryActions.js';
 import { El, Pixels } from '../kit/el.js';
+import { MarkFocusKey } from '../kit/menu.js';
 import { RevealPane } from '../hosted/revealPane.js';
-import { CurrentExplorerFiles } from './explorerSource.js';
+import { CurrentExplorerFiles, ExplorerActiveContext } from './explorerSource.js';
+import { WireRowDrag } from './explorerDnd.js';
+import {
+    ActivePaths,
+    FilterFiles,
+    IsFiltering,
+    SelectedPath,
+} from './explorerFilters.js';
+import { OpenExplorerMenu } from './explorerMenu.js';
 import {
     ExplorerRows,
     FolderKeys,
     FolderKeysOf,
     RowTypes,
 } from './explorerModel.js';
+import { LoadFilters, SaveFilters } from './explorerStore.js';
+import { BuildExplorerTools } from './explorerToolbar.js';
 
 const {
     tags,
@@ -27,18 +38,23 @@ const {
     indent,
     attributes,
 } = explorer;
+const { events } = actions;
 const TEXT_ROOT = 'workspaceExplorer.explorer';
-const NOT_WIRED_KEY = kit.textKeys.notWired;
-const TIP_SEPARATOR = ' · ';
 const LAST = -1;
 const EXTENSION_SEPARATOR = '.';
+const QUERY = 'query';
+const ROW_SELECTOR = `.${classes.row.split(' ').at(0)}`;
+const TAB_INDEX = 0;
 const ui = {
     body: null,
     list: null,
-    query: '',
+    filters: LoadFilters(),
     folded: new Set(explorer.paths.foldedByDefault),
-    onlyChanged: false,
+    syncedPath: null,
+    scrollPending: false,
+    focusKey: null,
 };
+const rowNodes = new WeakMap();
 
 function words(name, tokens)
 {
@@ -62,6 +78,24 @@ function openFile(file)
     OpenTab(file);
     RevealPane(panes.code);
 }
+
+function toggleFolder(key)
+{
+    if (ui.folded.has(key))
+    {
+        ui.folded.delete(key);
+    }
+    else
+    {
+        ui.folded.add(key);
+    }
+    PaintExplorerList();
+}
+
+const hooks = {
+    openFile,
+    toggleFolder,
+};
 
 function fileRowClasses(file)
 {
@@ -87,6 +121,25 @@ function fileTip(file)
         : words('fileTip', { path: file.path });
 }
 
+// Every row takes the focus, so the keys and the menu key know which row they act on.
+function wireRow(row, node, focusKey)
+{
+    rowNodes.set(row, node);
+    MarkFocusKey(row, `${actions.focusKeyPrefix}${focusKey}`);
+    row.tabIndex = TAB_INDEX;
+    row.addEventListener(DomEvent.Focus, () =>
+    {
+        ui.focusKey = focusKey;
+    });
+    row.addEventListener(events.contextMenu, (event) =>
+    {
+        event.preventDefault();
+        event.stopPropagation();
+        row.focus();
+        OpenExplorerMenu(node, event, hooks, row);
+    });
+}
+
 function fileRow(file, depth)
 {
     const row = El(tags.div, fileRowClasses(file));
@@ -110,20 +163,9 @@ function fileRow(file, depth)
     }
     row.title = fileTip(file);
     row.addEventListener(DomEvent.Click, () => openFile(file));
+    wireRow(row, { file }, file.path);
+    WireRowDrag(row, file);
     return row;
-}
-
-function toggleFolder(key)
-{
-    if (ui.folded.has(key))
-    {
-        ui.folded.delete(key);
-    }
-    else
-    {
-        ui.folded.add(key);
-    }
-    PaintExplorerList();
 }
 
 function folderRow(entry)
@@ -140,13 +182,47 @@ function folderRow(entry)
     );
     row.title = words('folderTip', { path: entry.key });
     row.addEventListener(DomEvent.Click, () => toggleFolder(entry.key));
+    wireRow(row, { key: entry.key }, entry.key);
     return row;
+}
+
+// Follow the selection: open the folders that hold the selected record, once per new selection.
+function revealSelected(files)
+{
+    if (!ui.filters.sync)
+    {
+        ui.syncedPath = null;
+        return;
+    }
+    const context = ExplorerActiveContext();
+    const path = SelectedPath(files, context.selected, context.latestKind) ?? ActivePath();
+    if (!path || path === ui.syncedPath)
+    {
+        return;
+    }
+    ui.syncedPath = path;
+    ui.scrollPending = true;
+    FolderKeysOf(path).forEach((key) => ui.folded.delete(key));
+}
+
+function listRows(files)
+{
+    const active = ActivePaths(files, ExplorerActiveContext());
+    return ExplorerRows(files, {
+        query: '',
+        folded: ui.folded,
+        onlyChanged: false,
+        unfold: IsFiltering(ui.filters),
+        accepts: (file) => FilterFiles([file], ui.filters, active).length > 0,
+    });
 }
 
 function buildList()
 {
+    const files = CurrentExplorerFiles();
+    revealSelected(files);
     const list = El(tags.div, classes.list);
-    const { rows, count } = ExplorerRows(CurrentExplorerFiles(), ui);
+    const { rows, count } = listRows(files);
     list.append(El(tags.div, classes.sectionLabel, words('sectionLabel', { count })));
     if (!rows.length)
     {
@@ -158,31 +234,49 @@ function buildList()
     return list;
 }
 
-/** Draws the file list again, in place; the search box keeps its focus. */
+function focusedKey(list)
+{
+    return list.contains(document.activeElement)
+        ? ui.focusKey
+        : null;
+}
+
+function refocus(list, key)
+{
+    if (!key)
+    {
+        return;
+    }
+    [...list.querySelectorAll(ROW_SELECTOR)]
+        .find((row) => (row.dataset[attributes.path] ?? row.dataset[attributes.folder]) === key)
+        ?.focus();
+}
+
+function scrollToSync(list)
+{
+    if (!ui.filters.sync || !ui.scrollPending)
+    {
+        return;
+    }
+    ui.scrollPending = false;
+    const rows = [...list.querySelectorAll(ROW_SELECTOR)];
+    rows.find((row) => row.dataset[attributes.path] === ui.syncedPath)
+        ?.scrollIntoView(actions.scroll);
+}
+
+/** Draws the file list again, in place; the search box and the focused row keep their focus. */
 export function PaintExplorerList()
 {
     if (!ui.list?.isConnected)
     {
         return;
     }
+    const key = focusedKey(ui.list);
     const list = buildList();
     ui.list.replaceWith(list);
     ui.list = list;
-}
-
-function iconButton(glyph, tipName)
-{
-    const button = El(tags.button, classes.iconControl, glyph);
-    button.title = words(tipName);
-    return button;
-}
-
-function disabledButton(glyph, tipName)
-{
-    const button = iconButton(glyph, tipName);
-    button.disabled = true;
-    button.title = `${words(tipName)}${TIP_SEPARATOR}${StudioText(NOT_WIRED_KEY)}`;
-    return button;
+    refocus(list, key);
+    scrollToSync(list);
 }
 
 function collapseAll()
@@ -191,59 +285,16 @@ function collapseAll()
     paintExplorer();
 }
 
-function syncWithActive()
+function changeFilter(name, value)
 {
-    const active = ActivePath();
-    ui.query = '';
-    FolderKeysOf(active ?? '').forEach((key) => ui.folded.delete(key));
-    paintExplorer();
-}
-
-function changesButton()
-{
-    const button = iconButton(glyphs.changes, 'changesTip');
-    button.classList.toggle(classes.on, ui.onlyChanged);
-    button.addEventListener(DomEvent.Click, () =>
+    ui.filters[name] = value;
+    SaveFilters(ui.filters);
+    if (name === QUERY)
     {
-        ui.onlyChanged = !ui.onlyChanged;
-        paintExplorer();
-    });
-    return button;
-}
-
-function actionButton(glyph, tipName, run)
-{
-    const button = iconButton(glyph, tipName);
-    button.addEventListener(DomEvent.Click, run);
-    return button;
-}
-
-function searchBox()
-{
-    const search = El(tags.input, classes.control);
-    search.placeholder = words('search');
-    search.setAttribute(attributes.ariaLabel, words('searchLabel'));
-    search.value = ui.query;
-    search.addEventListener(DomEvent.Input, () =>
-    {
-        ui.query = search.value;
         PaintExplorerList();
-    });
-    return search;
-}
-
-function buildTools()
-{
-    const bar = El(tags.div, classes.tools);
-    bar.append(
-        searchBox(),
-        disabledButton(glyphs.favorites, 'favoritesTip'),
-        changesButton(),
-        actionButton(glyphs.collapse, 'collapseTip', collapseAll),
-        actionButton(glyphs.sync, 'syncTip', syncWithActive),
-        disabledButton(glyphs.newFile, 'newFileTip'),
-    );
-    return bar;
+        return;
+    }
+    paintExplorer();
 }
 
 function paintExplorer()
@@ -256,6 +307,16 @@ function paintExplorer()
     ui.body.replaceChildren(buildTools(), ui.list);
 }
 
+function buildTools()
+{
+    return BuildExplorerTools({
+        filters: ui.filters,
+        change: changeFilter,
+        collapseAll,
+        hooks,
+    });
+}
+
 /** Fills U's body. */
 export function DrawExplorerBody(body)
 {
@@ -264,3 +325,21 @@ export function DrawExplorerBody(body)
     ui.list = null;
     body.replaceChildren(buildTools(), ui.list = buildList());
 }
+
+/** The node of the row that has the focus, or null. */
+export function FocusedExplorerNode()
+{
+    const row = document.activeElement?.closest?.(ROW_SELECTOR);
+    return row
+        ? rowNodes.get(row) ?? null
+        : null;
+}
+
+/** The row that has the focus. */
+export function FocusedExplorerRow()
+{
+    return document.activeElement?.closest?.(ROW_SELECTOR) ?? null;
+}
+
+/** The hooks the menu and the keys run an entry with. */
+export const ExplorerHooks = hooks;

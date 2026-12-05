@@ -1,9 +1,23 @@
 // What the Solution Explorer reads from Studio: the files its Save writes (as registered) and the
 // cards, equipment, decks and loadouts it holds, in the shape the explorer model takes.
 import { RegisteredStudioSaveFiles } from '../../../studioSave.js';
+import { LoadoutsChanged } from '../../../loadoutStore.js';
+import { StudioSaveFileNames } from '../../../studioSaveFiles.js';
 import { isAddedCard } from '../../../cardSelection.js';
+import { state, StudioUi } from '../../studioState.js';
+import { OpenTabs } from '../code/codeState.js';
+import { DeployPaneState } from '../deploy/deployState.js';
 import { StudioEntrySource } from '../gallery/galleryStudioSource.js';
+import actions from '../config/explorerActions.json' with { type: 'json' };
 import { ExplorerFiles } from './explorerModel.js';
+
+let latestKind = null;
+
+/** Remembers which kind of record the gallery selected last, by the gallery's kind name. */
+export function NoteSelectedKind(galleryKind)
+{
+    latestKind = actions.galleryKinds[galleryKind] ?? latestKind;
+}
 
 function isChanged(card)
 {
@@ -17,6 +31,24 @@ function cardRow(card)
         name: card.name,
         changed: isChanged(card),
     };
+}
+
+function itemRow(item)
+{
+    return {
+        key: item.key,
+        name: item.name,
+        changed: Boolean(item._edited),
+    };
+}
+
+// Studio tracks unsaved decks and loadouts as a whole, so every list shows as changed together.
+function decksChanged()
+{
+    const session = StudioUi.projectSession;
+    return session
+        ? session.HasUnsavedDecks()
+        : Boolean(StudioUi.studioSaveUi?.hasUnsavedFile(StudioSaveFileNames.Decks));
 }
 
 function saveFileRow(saveFile)
@@ -34,8 +66,10 @@ export function ExplorerSource()
     return {
         saveFiles: RegisteredStudioSaveFiles().map(saveFileRow),
         cards: entries.cards.map(cardRow),
-        items: entries.items,
+        items: entries.items.map(itemRow),
         decks: entries.decks,
+        decksChanged: decksChanged(),
+        loadoutsChanged: LoadoutsChanged(),
         loadouts: entries.loadouts,
     };
 }
@@ -44,4 +78,22 @@ export function ExplorerSource()
 export function CurrentExplorerFiles()
 {
     return ExplorerFiles(ExplorerSource());
+}
+
+/** What the work is on now, for the Active filter and Sync: tabs, selection and open lists. */
+export function ExplorerActiveContext()
+{
+    const openIds = [...DeployPaneState().openIds];
+    return {
+        latestKind,
+        tabPaths: OpenTabs().map((tab) => tab.path),
+        selected: {
+            card: state.selectedCardId,
+            item: state.selectedItemKey,
+        },
+        openLists: {
+            deck: openIds,
+            loadout: openIds,
+        },
+    };
 }
