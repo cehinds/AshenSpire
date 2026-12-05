@@ -7,8 +7,8 @@ import { El } from '../kit/el.js';
 import { MakeComponent } from '../kit/components.js';
 import {
     HidePaneToEdge,
+    RedockFromEdge,
     SetZoneAutoHide,
-    ShowHiddenPane,
 } from './panelsActions.js';
 import { DockName } from './panelsContext.js';
 import { DockZoneOf, HiddenEntryOf, IsTabGroup } from './panelsQueries.js';
@@ -40,7 +40,7 @@ function paneActionFor(panels, id)
     {
         if (entry)
         {
-            ShowHiddenPane(entry);
+            RedockFromEdge(zone, id);
             return;
         }
         if (zoneHidden)

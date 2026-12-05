@@ -171,16 +171,21 @@ export function ShowPane(panels, id)
     return true;
 }
 
-/** Docks a pane's hidden entry again, or unfolds the dock when nothing in it is hidden alone. */
+/**
+ * Docks a pane's hidden entry again and pins its dock open, so the pane shows docked: a pane put
+ * back into a dock that is still auto-hidden would stay a tab on the edge.
+ */
 export function Redock(panels, zone, id)
 {
     const entry = HiddenEntryOf(panels, id);
     if (entry)
     {
         ShowPane(panels, entry);
-        return;
     }
-    SetAutoHide(panels, zone, false);
+    if (panels.autoHide[zone])
+    {
+        SetAutoHide(panels, zone, false);
+    }
 }
 
 /** Docks a floating pane back where it sat before it floated. False when nothing is remembered. */

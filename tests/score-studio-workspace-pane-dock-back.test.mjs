@@ -12,7 +12,11 @@ import {
 } from '../tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js';
 import { Detach } from '../tools/score-studio/studio/workspace/panels/panelsModel.js';
 import { RaisedOrder } from '../tools/score-studio/studio/workspace/panels/panelsFloat.js';
-import { HidePane } from '../tools/score-studio/studio/workspace/panels/panelsModelDocks.js';
+import {
+  HidePane,
+  Redock,
+  SetAutoHide,
+} from '../tools/score-studio/studio/workspace/panels/panelsModelDocks.js';
 import { NormalizeLayout } from '../tools/score-studio/studio/workspace/panels/panelsNormalize.js';
 import { DockZoneOf, HiddenZoneOf } from '../tools/score-studio/studio/workspace/panels/panelsQueries.js';
 
@@ -146,4 +150,27 @@ test('pinning a pane whose old stack is floating docks it in the saved dock', ()
   assert.ok(DockZoneOf(panels, 'F'));
   assert.equal(placesOf(panels, 'F'), 1);
   assert.equal(panels.tree.P.includes('F'), false);
+});
+
+test('the pin of a pane hidden alone in an auto-hidden dock docks it and pins the dock open', () =>
+{
+  const panels = fresh();
+  const zone = DockZoneOf(panels, PANE);
+  assert.ok(HidePane(panels, PANE));
+  SetAutoHide(panels, zone, true);
+  Redock(panels, zone, PANE);
+  assert.equal(HiddenZoneOf(panels, PANE), null);
+  assert.equal(DockZoneOf(panels, PANE), zone);
+  assert.equal(panels.autoHide[zone], false);
+});
+
+test('the pin of a pane hidden alone in an open dock leaves the dock as it was', () =>
+{
+  const panels = fresh();
+  const zone = DockZoneOf(panels, PANE);
+  const before = { ...panels.autoHide };
+  assert.ok(HidePane(panels, PANE));
+  Redock(panels, zone, PANE);
+  assert.equal(HiddenZoneOf(panels, PANE), null);
+  assert.deepEqual(panels.autoHide, before);
 });
