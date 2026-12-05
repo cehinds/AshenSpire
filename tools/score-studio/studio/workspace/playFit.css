@@ -51,6 +51,12 @@ body.studio-body #btn-play-reload
     transform-origin: top left;
 }
 
+/* Hidden until the first fit is placed (playFitView.js), so it never shows tiny then jumps. */
+.play-frame-scaler:not(.is-fitted)
+{
+    visibility: hidden;
+}
+
 .play-game-frame
 {
     display: block;
