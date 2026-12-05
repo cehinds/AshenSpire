@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-04
 
+- **Score Studio's docks drop the dock bar** ([#3253](https://github.com/cehinds/AshenSpire/pull/3253), `0.7.5.462`). The "Right dock" bar is gone, so the Inspector starts at the top. Each pane keeps its own pin.
 - **Score Studio can apply a template to a card again** ([#3252](https://github.com/cehinds/AshenSpire/pull/3252), `0.7.5.462`). The card menu has Apply template…, which lists saved templates and asks before it changes the card.
 - **Score Studio's gallery views work** ([#3250](https://github.com/cehinds/AshenSpire/pull/3250), `0.7.5.462`). One combined set shows every type in one grid, unticked types hide their sections, every tile is card-sized, and the view button shows one icon.
 - **Score Studio's gallery shows Equipment from the start** ([#3249](https://github.com/cehinds/AshenSpire/pull/3249), `0.7.5.460`). Loadouts, Decks, Cards and Equipment are all ticked when Studio opens.
