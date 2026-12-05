@@ -27,7 +27,7 @@
       "importLayoutTooBig": "workspacePanels.library.importLayoutTooBig"
     },
     "panelsShape": {
-      "$note": "What a layout's panels must look like (panels/panelsLayoutCheck.js). Each top-level field is checked against the shape of defaultPanels; the fields the default leaves open, or holds only one example of, have their own rule in open. A rule is a kind name, or an object with one of mapOf, listOf, fields, oneOf, ref or optional. Unknown fields are dropped and missing ones take the default.",
+      "$note": "What a layout's panels must look like (panels/panelsLayoutCheck.js). Each top-level field is checked against the shape of defaultPanels; the fields the default leaves open, or holds only one example of, have their own rule in open. A rule is a kind name, or an object with one of mapOf, listOf, fields, oneOf, ref, enumOf (a named list of the values the model uses: homeKinds, splitAxes, axes, dockZones) or optional. Unknown fields are dropped and missing ones take the default.",
       "kinds": {
         "stringList": "stringList",
         "string": "string",
@@ -40,6 +40,7 @@
         "fields": "fields",
         "oneOf": "oneOf",
         "ref": "ref",
+        "enumOf": "enumOf",
         "optional": "optional"
       },
       "definitions": {
@@ -73,12 +74,13 @@
               "key": "string",
               "index": "number",
               "partner": { "oneOf": ["string", "null"] },
-              "kind": "string",
-              "axis": { "oneOf": ["string", "null"] }
+              "kind": { "enumOf": "homeKinds" },
+              "axis": { "enumOf": "splitAxes" },
+              "zone": { "optional": { "enumOf": "dockZones" } }
             }
           }
         },
-        "splitDir": { "mapOf": "string" },
+        "splitDir": { "mapOf": { "enumOf": "axes" } },
         "dockTitles": { "mapOf": "string" },
         "dockHome": { "mapOf": "string" },
         "sectionPanes": {

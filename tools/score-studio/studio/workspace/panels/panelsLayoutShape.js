@@ -2,9 +2,13 @@
 // field must be the same kind as its default, unknown fields are dropped and missing ones take
 // the default. Fields the default leaves open have their rule in config/layouts.json. Pure.
 import { DefaultPanels } from './panelsLayoutsModel.js';
+import { HomeKinds } from './panelsQueries.js';
 import {
+    Axes,
     ClonePlain,
+    DOCK_ZONES,
     LayoutConfig,
+    SplitSides,
 } from './panelsShared.js';
 
 const { library } = LayoutConfig;
@@ -26,6 +30,14 @@ function hasSafeKeys(map)
 {
     return Object.keys(map).every((key) => !library.unsafeKeys.includes(key));
 }
+
+// The value lists the model reads, taken from its own constants and config, never copied.
+const ENUM_SOURCES = {
+    homeKinds: Object.values(HomeKinds),
+    splitAxes: [...new Set(Object.values(SplitSides).map((side) => side.axis))],
+    axes: Object.values(Axes),
+    dockZones: DOCK_ZONES,
+};
 
 const SCALAR_TESTS = {
     [Kind.stringList]: (value) => Array.isArray(value)
@@ -115,7 +127,15 @@ function conformOneOf(value, rules)
     return REJECTED;
 }
 
+function conformEnum(value, sourceName)
+{
+    return ENUM_SOURCES[sourceName].includes(value)
+        ? accepted(value)
+        : REJECTED;
+}
+
 const COMPOUND_RULES = {
+    [Kind.enumOf]: conformEnum,
     [Kind.mapOf]: conformMap,
     [Kind.listOf]: conformList,
     [Kind.fields]: conformFields,

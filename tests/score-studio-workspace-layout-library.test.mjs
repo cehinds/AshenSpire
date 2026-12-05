@@ -33,6 +33,15 @@ import {
     UniqueLayoutName,
 } from '../tools/score-studio/studio/workspace/panels/panelsLayoutLibrary.js';
 import { ConfigureKit } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
+import {
+    HidePane,
+    ShowPane,
+} from '../tools/score-studio/studio/workspace/panels/panelsModelDocks.js';
+import {
+    HomeTarget,
+    MoveTo,
+} from '../tools/score-studio/studio/workspace/panels/panelsModelMove.js';
+import { PlacedPanel } from '../tools/score-studio/studio/workspace/panels/panelsQueries.js';
 import { ConformPanels } from '../tools/score-studio/studio/workspace/panels/panelsLayoutShape.js';
 import { IsSafePanels } from '../tools/score-studio/studio/workspace/panels/panelsLayoutCheck.js';
 import * as store from '../tools/score-studio/studio/workspace/panels/panelsStore.js';
@@ -414,6 +423,47 @@ test('values inside a field must match the default value kind too', () =>
         assert.equal(ConformPanels(panels), null, JSON.stringify(panels).slice(0, 120));
         assert.equal(IsSafePanels(panels), false);
     });
+});
+
+const BAD_HOMES = [
+    { key: 'P', index: 0, partner: null, kind: 'zone', axis: 'row' },
+    { key: 'P', index: 0, partner: null, kind: 'zone', axis: null },
+    { key: 'P', index: 0, partner: null, kind: 'nowhere', axis: 'y' },
+    { key: 'P', index: 0, partner: null, kind: 'zone', axis: 'y', zone: 'middle' },
+    { key: 'P', index: 'first', partner: null, kind: 'zone', axis: 'y' },
+];
+
+test('a paneHome record with an axis, kind or zone the model never writes is refused', () =>
+{
+    const good = { key: 'P', index: 0, partner: null, kind: 'zone', axis: 'y', zone: 'right' };
+    const base = DefaultPanels();
+    assert.notEqual(ConformPanels({ ...base, paneHome: { F: good } }), null);
+    BAD_HOMES.forEach((home) =>
+    {
+        assert.equal(ConformPanels({ ...base, paneHome: { F: home } }), null, JSON.stringify(home));
+    });
+});
+
+test('a tree with no stack D still docks a pane home without a crash', () =>
+{
+    const panels = ConformPanels({ ...DefaultPanels(), tree: {} });
+    assert.notEqual(panels, null);
+    assert.doesNotThrow(() => MoveTo(panels, 'E3', HomeTarget(panels, 'E3')));
+    assert.ok(PlacedPanel(panels, 'E3'));
+    const again = ConformPanels({ ...DefaultPanels(), tree: {} });
+    assert.doesNotThrow(() => MoveTo(again, 'E3', { type: 'stack', stack: 'D', slot: 0 }));
+    assert.ok(PlacedPanel(again, 'E3'));
+});
+
+test('hiding and showing a pane with no remembered home or flex does not crash', () =>
+{
+    const bare = { ...DefaultPanels(), paneHome: {}, flex: {}, tabs: {} };
+    assert.doesNotThrow(() =>
+    {
+        HidePane(bare, 'E3');
+        ShowPane(bare, 'E3');
+    });
+    assert.ok(PlacedPanel(bare, 'E3'));
 });
 
 test('unknown panels fields are dropped and the real layouts all conform unchanged', () =>
