@@ -16,7 +16,7 @@
   "scenes": [
     {
       "name": "gallery toolbar and tile menu",
-      "url": "/tools/score-studio/index.html",
+      "url": "/tools/score-studio/index.html?layout=mockup",
       "ready": "[data-workspace-ready]",
       "settleMs": 2500,
       "actions": [
@@ -74,7 +74,7 @@
     },
     {
       "name": "deploy pane and topbar",
-      "url": "/tools/score-studio/index.html",
+      "url": "/tools/score-studio/index.html?layout=mockup",
       "ready": "[data-workspace-ready]",
       "settleMs": 2500,
       "actions": [

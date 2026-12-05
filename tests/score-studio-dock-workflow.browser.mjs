@@ -13,7 +13,8 @@ import {
 } from './helpers/score-studio-workflow-harness.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const STUDIO_PAGE = process.env.STUDIO_PAGE ?? 'tools/score-studio/index.html';
+// ?layout=mockup: the flow walks the mockup's arrangement, not the Default layout's recipe.
+const STUDIO_PAGE = process.env.STUDIO_PAGE ?? 'tools/score-studio/index.html?layout=mockup';
 const DRAFT_KEY = 'ashenspire:scoreStudioDraft:v1';
 const LAYOUT_KEY_PATTERN = /layout/i;
 const TIMEOUT_MS = 60000;

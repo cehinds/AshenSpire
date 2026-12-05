@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+    GetPanels,
     IsFolded,
     ResetPanelsStore,
     SetFolded,
@@ -15,7 +16,14 @@ import {
 import {
     RestoreSavedPanels,
     SavePanelsNow,
+    StartPanels,
 } from '../tools/score-studio/studio/workspace/panels/panelsPersist.js';
+import {
+    ApplyRecipe,
+    BuiltInLayouts,
+    DefaultPanels,
+} from '../tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js';
+import { PlacedPanel } from '../tools/score-studio/studio/workspace/panels/panelsQueries.js';
 
 const FOLD_KEY = 'props:E3';
 const ORDER_KEY = 'D:Override|Upgrades';
@@ -72,4 +80,46 @@ test('a missing or broken stored layout leaves the default in place', () =>
   assert.equal(RestoreSavedPanels(), false);
   store.set('scoreStudio.workspace.layout.dock', '{not json');
   assert.equal(RestoreSavedPanels(), false);
+});
+
+const GALLERY = 'gallery';
+const CODE = 'K';
+const BOTTOM_PANES = ['L', 'OUT'];
+
+function freshPanels(search)
+{
+  useStorage(search);
+  startFresh();
+  StartPanels();
+  return GetPanels();
+}
+
+test('a fresh start with no layout named is the Default layout', () =>
+{
+  const panels = freshPanels('');
+  assert.ok(PlacedPanel(panels, 'U'));
+  assert.ok(!PlacedPanel(panels, 'F'));
+  assert.deepEqual(panels.well.root.tabs, [GALLERY, CODE]);
+  assert.equal(panels.well.root.active, GALLERY);
+  assert.equal(panels.autoHide.bottom, false);
+  BOTTOM_PANES.forEach((id) => assert.ok(panels.zones.bottom.includes(id)));
+});
+
+test('an empty ?layout is the Default layout too', () =>
+{
+  assert.deepEqual(freshPanels('?layout='), freshPanels(''));
+});
+
+test('?layout naming no built-in layout starts from the raw mockup arrangement', () =>
+{
+  assert.deepEqual(freshPanels('?layout=mockup'), DefaultPanels());
+});
+
+test('?layout names a built-in layout by id or shown name, in any case', () =>
+{
+  const coding = BuiltInLayouts().find((layout) => layout.id === 'coding');
+  const expected = DefaultPanels();
+  ApplyRecipe(expected, coding);
+  assert.deepEqual(freshPanels('?layout=CODING'), expected);
+  assert.deepEqual(freshPanels(`?layout=${encodeURIComponent(coding.name)}`), expected);
 });
