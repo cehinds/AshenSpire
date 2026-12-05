@@ -5,7 +5,7 @@ import kit from '../config/kit.json' with { type: 'json' };
 import { RunTileAction, TileMenuItems } from '../../kit/tileActions.js';
 import { SelectionOf } from '../../gallerySelection.js';
 import { ShowMenu } from '../kit/menu.js';
-import { SelectEntry } from './galleryActions.js';
+import { OpenEntry } from './galleryActions.js';
 
 const { tileMenu, selectors, events } = gallery;
 const EDIT_ACTION = 'edit';
@@ -18,7 +18,7 @@ export function RememberTileEntry(tile, entry)
     entriesByTile.set(tile, entry);
 }
 
-// A list tile edits through Studio's own action; a card or gear tile selects.
+// A list tile opens what it holds through Studio's own action; a card or gear tile selects.
 function menuRun(item, entry, tile)
 {
     if (tileMenu.unwired.includes(item.id))
@@ -27,7 +27,7 @@ function menuRun(item, entry, tile)
     }
     if (item.id === EDIT_ACTION)
     {
-        return () => SelectEntry(entry);
+        return () => OpenEntry(entry);
     }
     return () => RunTileAction(item.id, tilePayload(entry, tile));
 }

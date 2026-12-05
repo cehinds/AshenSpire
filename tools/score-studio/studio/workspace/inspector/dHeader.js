@@ -16,11 +16,13 @@ import {
     InspectedKind,
     LockedCardId,
     SetLockedCardId,
+    ShowsRecord,
 } from './inspectorState.js';
 import { CpChip, PickAndApply, ValueButton } from './inspectorUi.js';
 import { ViewLabel, ViewMenuItems } from './dViews.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 import { ItemHeaderParts } from './itemHeader.js';
+import { RecordHeaderParts } from './recordHeader.js';
 import { GalleryKind } from '../../../workingContext.js';
 
 const { classes, tags, attributes, glyphs, menu, fit } = inspector;
@@ -182,13 +184,22 @@ function cardParts(head)
     };
 }
 
+function headerParts(head)
+{
+    if (ShowsRecord())
+    {
+        return RecordHeaderParts();
+    }
+    return InspectedKind() === GalleryKind.Items
+        ? ItemHeaderParts(head)
+        : cardParts(head);
+}
+
 /** Fills the header element (the node head's .custom div) for the inspected card or item. */
 export function RenderDHeader(head)
 {
     head.classList.add(classes.dHead);
-    const parts = InspectedKind() === GalleryKind.Items
-        ? ItemHeaderParts(head)
-        : cardParts(head);
+    const parts = headerParts(head);
     head.append(parts.identity, viewButton(), parts.right);
     headObserver?.observe(head);
     queueMicrotask(() => FitDHead(head));

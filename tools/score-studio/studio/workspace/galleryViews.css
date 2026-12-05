@@ -38,4 +38,4 @@
 .box-cost:empty { display: none; }
 /* The class chip has its own colour, and the active deck list's chip sits under the kind chip. */
 .badge.class { background: var(--violet-soft); color: #c9b2ff; }
-.tile > .badge.active { top: 30px; background: var(--green-soft); color: #8be0b6; cursor: help; }
+.tile > .badge.active { left: 84px; background: var(--green-soft); color: #8be0b6; cursor: help; }

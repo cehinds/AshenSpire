@@ -9,6 +9,7 @@ import { SelectStudioCard, SelectStudioItem } from './cardGallery.js';
 import { RunPaneAction } from './paneActionHandlers.js';
 import { ConfirmDeckChange } from '../deckConfirm.js';
 import { DuplicateDeck } from '../deckActions.js';
+import { ShowInspectedRecord } from './workspace/inspector/inspectorState.js';
 import {
     DeleteRecord,
     DuplicateRecord,
@@ -57,6 +58,10 @@ export function editTile({ kind, id })
     else if (kind === kinds.loadout)
     {
         RunTileAction(actions.editLoadout, { id });
+    }
+    else
+    {
+        ShowInspectedRecord(kind, id);
     }
 }
 

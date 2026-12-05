@@ -19,10 +19,22 @@ import {
     SetRecordField,
 } from './kindRecords.js';
 
+const effects = {
+    pushHistory: PushHistory,
+    saveDraft: SaveDraft,
+    syncAllViews: SyncAllViews,
+    toast: Toast,
+};
 const TOAST_TEXT = 'workspaceInspector.record.toasts';
 const NO_REFERENCE = null;
 const NONE_TEXT = 'workspaceInspector.record.fields.none';
 const COPY_NAME_TEXT = 'gallery.tileActions.copyName';
+
+/** Replaces what a change calls on the page (undo point, draft, redraw, toast); for a test. */
+export function SetKindActionEffects(replacements)
+{
+    Object.assign(effects, replacements);
+}
 
 function say(key, tokens)
 {
@@ -31,7 +43,7 @@ function say(key, tokens)
 
 function undoToast(message)
 {
-    Toast(
+    effects.toast(
         message,
         {
             actionLabel: say('undo'),
@@ -42,13 +54,25 @@ function undoToast(message)
 
 function finishChange()
 {
-    SaveDraft({ autoName: false });
-    SyncAllViews();
+    effects.saveDraft({ autoName: false });
+    effects.syncAllViews();
 }
 
 function idOf(kindId, record)
 {
     return record[KindOf(kindId).source.idField];
+}
+
+// A pointer shows the name of what it points at, and nothing shows as the none word.
+function shownValue(field, value)
+{
+    if (value === NO_REFERENCE)
+    {
+        return StudioText(NONE_TEXT);
+    }
+    return field.type === FieldTypes.ref
+        ? RecordName(field.kind, value)
+        : String(value);
 }
 
 function kindWord(kindId)
@@ -61,7 +85,7 @@ export function CreateRecord(kindId)
 {
     const name = StudioText(KindOf(kindId).template.nameKey);
     const record = NewRecord(kindId, name);
-    PushHistory();
+    effects.pushHistory();
     AddRecord(kindId, record);
     finishChange();
     undoToast(say('created', {
@@ -77,7 +101,7 @@ export function EditRecordField(kindId, id, field, raw)
     const record = FindRecord(kindId, id);
     if (record?.builtin)
     {
-        Toast(say('builtInRefused', { name: record.name }));
+        effects.toast(say('builtInRefused', { name: record.name }));
         return false;
     }
     const isRef = field.type === FieldTypes.ref;
@@ -89,13 +113,13 @@ export function EditRecordField(kindId, id, field, raw)
     {
         return false;
     }
-    PushHistory();
+    effects.pushHistory();
     SetRecordField(kindId, id, field.id, value);
     finishChange();
     undoToast(say('changed', {
         name: RecordName(kindId, id),
         field: StudioText(field.labelKey),
-        value: String(value ?? StudioText(NONE_TEXT)),
+        value: shownValue(field, value),
     }));
     return true;
 }
@@ -135,7 +159,7 @@ export function DuplicateRecord(kindId, id)
     const original = FindRecord(kindId, id);
     const name = StudioText(COPY_NAME_TEXT, { name: original.name });
     const copy = NewRecord(kindId, name, original);
-    PushHistory();
+    effects.pushHistory();
     AddRecord(kindId, copy);
     finishChange();
     undoToast(say('duplicated', { name }));
@@ -150,11 +174,11 @@ export function DeleteRecord(kindId, id, { announce = true } = {})
 {
     if (IsBuiltinRecord(kindId, id))
     {
-        Toast(say('builtInRefused', { name: RecordName(kindId, id) }));
+        effects.toast(say('builtInRefused', { name: RecordName(kindId, id) }));
         return false;
     }
     const name = RecordName(kindId, id);
-    PushHistory();
+    effects.pushHistory();
     RemoveRecord(kindId, id);
     clearPointersTo(kindId, id);
     finishChange();
@@ -175,7 +199,7 @@ export function ToggleActiveRecord(kindId, id)
     }
     const activeField = KindOf(kindId).active.field;
     const becomesActive = !record[activeField];
-    PushHistory();
+    effects.pushHistory();
     RecordsOf(kindId).forEach(other => SetRecordField(
         kindId,
         idOf(kindId, other),

@@ -9,7 +9,9 @@ import { RunTileAction } from '../../kit/tileActions.js';
 import { StudioUi } from '../../studioState.js';
 import { RevealDeployPaneWindow } from '../deploy/deployReveal.js';
 import { DeployPaneState, RedrawDeployNow } from '../deploy/deployState.js';
-import { SetCurrentView } from '../inspector/inspectorState.js';
+import inspector from '../config/inspector.json' with { type: 'json' };
+import { SetCurrentView, ShowInspectedRecord } from '../inspector/inspectorState.js';
+import { RevealPane } from '../hosted/revealPane.js';
 import { CreateRecord } from '../kinds/kindActions.js';
 
 const { kinds, selectors } = gallery;
@@ -50,18 +52,32 @@ function openListTile(entry)
     SetCurrentView(keys.openList.viewId);
 }
 
-function newRecordOf(kind)
+// A click shows the record's details in Properties, which come to the front of the Inspector.
+function inspectRecord(entry)
 {
-    CreateRecord(kind);
+    ShowInspectedRecord(entry.kind, entry.id);
+    RevealPane(inspector.ids.properties);
 }
 
-/** Makes a row the one Studio edits: a card or equipment is selected, a list is opened. */
+function newRecordOf(kind)
+{
+    const record = CreateRecord(kind);
+    ShowInspectedRecord(kind, record.id);
+}
+
+/** Makes a row the one Studio edits: a card or equipment is selected, a record is inspected. */
 export const SelectActions = Object.freeze({
     [kinds.card]: entry => SelectStudioCard(entry.id),
     [kinds.item]: entry => SelectStudioItem(entry.id),
+    [kinds.deck]: inspectRecord,
+    [kinds.loadout]: inspectRecord,
+    [kinds.class]: inspectRecord,
+});
+
+// Edit opens what a list holds (a deck's cards, a loadout's gear); the rest is selected.
+const OpenActions = Object.freeze({
     [kinds.deck]: openListTile,
     [kinds.loadout]: openListTile,
-    [kinds.class]: () => undefined,
 });
 
 /** The Studio functions the + New tiles and the New menu call. */
@@ -76,4 +92,10 @@ export const NewActions = Object.freeze({
 export function SelectEntry(entry)
 {
     SelectActions[entry.kind](entry);
+}
+
+/** Opens a row for editing: a list shows what it holds, any other row is selected. */
+export function OpenEntry(entry)
+{
+    (OpenActions[entry.kind] ?? SelectActions[entry.kind])(entry);
 }
