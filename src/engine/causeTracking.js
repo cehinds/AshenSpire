@@ -354,8 +354,8 @@ export function EndEventCause(token)
     endScope(token);
 }
 
-/** Open the scope of one trigger firing; `source` names the carrier key and its origin. */
-export function BeginTriggerCause(context, source)
+/** Open the scope of one trigger firing: its gate key and the carrier (origin) it came from. */
+export function BeginTriggerCause(context, key, origin = null)
 {
     const tracker = liveTracker(context);
     if (!tracker)
