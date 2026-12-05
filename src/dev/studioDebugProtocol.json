@@ -28,16 +28,24 @@
     "paused": "paused"
   },
   "gate": {
-    "$note": "Pause holds each command before it starts. ungatedIntents are the engine's own housekeeping commands, which never advance the fight, so they always run. heldMessage is the refusal the game's own error path shows.",
+    "$note": "Pause holds each command before it starts. ungatedIntents are the engine's own housekeeping commands, which never advance the fight, so they always run. heldMessage is the refusal the game's own error path shows. Step plays the oldest held command; Run plays them all, in order, then resumes.",
     "ungatedIntents": [
       "predictIntent",
       "setReactions"
     ],
-    "heldMessage": "Held by the Studio debugger",
-    "replayEventTypes": [
-      "click"
+    "heldMessage": "Held by the Studio debugger"
+  },
+  "causes": {
+    "$note": "Which cause records get a row of their own in Output, and which label keys name a record.",
+    "rowKinds": [
+      "command",
+      "event"
     ],
-    "$note_replayEventTypes": "A held command started by one of these DOM events is started again, the same way, when Step releases it."
+    "nameKeys": [
+      "type",
+      "op",
+      "key"
+    ]
   },
   "keys": {
     "$note": "The game sends these keys to Studio when pressed inside the game, so Studio's own key table (F8 pause, F10 step) works while the game has focus. Studio runs them as if pressed on its own page.",

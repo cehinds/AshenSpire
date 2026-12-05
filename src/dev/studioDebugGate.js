@@ -24,6 +24,7 @@ export function CreateGate()
         held: [],
     };
     const ungated = new Set(gate.ungatedIntents);
+    let nextId = ONE_PERMIT;
 
     return {
         /** What to do with a command: run it, run it as a step, or hold it. */
@@ -41,10 +42,16 @@ export function CreateGate()
             return Verdict.hold;
         },
 
-        /** Remembers a held command (with how to start it again). */
+        /** Remembers a held command in order; returns it with its id. */
         Hold(entry)
         {
-            state.held.push(entry);
+            const held = {
+                ...entry,
+                id: nextId,
+            };
+            nextId += ONE_PERMIT;
+            state.held.push(held);
+            return held;
         },
 
         Pause()
@@ -52,12 +59,14 @@ export function CreateGate()
             state.mode = modes.paused;
         },
 
-        /** Resumes: the held commands are dropped, not run. */
+        /** Resumes; returns the held commands, oldest first, for the caller to play. */
         Run()
         {
+            const released = state.held;
             state.mode = modes.running;
             state.permits = NO_PERMITS;
             state.held = [];
+            return released;
         },
 
         /** Allows one more command; returns the oldest held one, which is now released. */

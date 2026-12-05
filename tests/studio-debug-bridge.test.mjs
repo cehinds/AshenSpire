@@ -114,10 +114,11 @@ test('the gate runs, holds, steps one command and resumes', () =>
     assert.equal(gate.Decide(HOUSEKEEPING), Verdict.run);
     assert.equal(gate.Decide(PLAY), Verdict.hold);
     gate.Hold({ intent: PLAY });
-    assert.deepEqual(gate.Step(), { intent: PLAY });
+    gate.Hold({ intent: END_TURN });
+    assert.deepEqual(gate.Step(), { intent: PLAY, id: 1 });
     assert.equal(gate.Decide(PLAY), Verdict.stepped);
     assert.equal(gate.Decide(PLAY), Verdict.hold);
-    gate.Run();
+    assert.deepEqual(gate.Run(), [{ intent: END_TURN, id: 2 }]);
     assert.equal(gate.Decide(PLAY), Verdict.run);
     assert.deepEqual(gate.Snapshot(), {
         mode: protocol.modes.running,
@@ -126,7 +127,14 @@ test('the gate runs, holds, steps one command and resumes', () =>
     });
 });
 
-test('the bridge tells Studio, holds while paused and steps one command', () =>
+function postedOf(fake, kind)
+{
+    return fake.posted
+        .map((entry) => entry.message)
+        .filter((message) => message.kind === kind);
+}
+
+test('Step plays the oldest held command through dispatch and Run plays the rest', () =>
 {
     const fake = fakeWindow();
     assert.ok(InstallStudioDebugBridge(fake.win));
@@ -135,19 +143,32 @@ test('the bridge tells Studio, holds while paused and steps one command', () =>
     const combat = seededFight();
     send(fake, protocol.toGame.pause);
     assert.throws(() => dispatch(combat, END_TURN), { message: protocol.gate.heldMessage });
-    assert.equal(combat.turn, 1);
-    assert.ok(postedKinds(fake).includes(protocol.toStudio.held));
-    send(fake, protocol.toGame.step);
-    assert.ok(dispatch(combat, END_TURN).events.length > 0);
-    const kinds = postedKinds(fake);
-    assert.ok(kinds.includes(protocol.toStudio.command));
-    assert.ok(kinds.includes(protocol.toStudio.events));
     assert.throws(() => dispatch(combat, END_TURN), { message: protocol.gate.heldMessage });
+    assert.equal(combat.turn, 1);
+    assert.deepEqual(postedOf(fake, protocol.toStudio.held).map((held) => held.payload.id), [1, 2]);
+    send(fake, protocol.toGame.step);
+    const played = postedOf(fake, protocol.toStudio.command);
+    assert.equal(played.length, 1);
+    assert.equal(played[0].payload.heldId, 1);
+    assert.ok(postedOf(fake, protocol.toStudio.events).length > 0);
+    assert.equal(postedOf(fake, protocol.toStudio.state).at(-1).payload.held, 1);
     send(fake, protocol.toGame.run);
-    assert.throws(
-        () => dispatch(combat, END_TURN),
-        (error) => error.message !== protocol.gate.heldMessage,
-    );
+    const all = postedOf(fake, protocol.toStudio.command);
+    assert.equal(all.length, 2);
+    assert.equal(all[1].payload.heldId, 2);
+    assert.ok(all[1].payload.error, 'a held command that is no longer legal shows the refusal');
+});
+
+test('a stepped event row carries the cause that made it', () =>
+{
+    const fake = fakeWindow();
+    InstallStudioDebugBridge(fake.win);
+    const combat = seededFight();
+    dispatch(combat, END_TURN);
+    const events = postedOf(fake, protocol.toStudio.events)[0].payload;
+    assert.equal(events.causes.length, events.events.length);
+    assert.ok(events.causes.some((cause) => cause?.rowId !== undefined));
+    assert.ok(postedOf(fake, protocol.toStudio.command)[0].payload.causeId > 0);
 });
 
 test('messages from another window or origin are ignored', () =>

@@ -3,7 +3,16 @@
 // It watches combat commands through the engine's one dispatch observer and obeys Pause, Step
 // and Run. docs/score-studio/PLAYTEST-DEBUGGER.md describes every message.
 import protocol from './studioDebugProtocol.json' with { type: 'json' };
-import { SetDispatchObserver } from '../engine/dispatchObserver.js';
+import { dispatch } from '../engine/combat.js';
+import {
+    RedrawCombat,
+    SetDispatchObserver,
+} from '../engine/dispatchObserver.js';
+import {
+    CauseInfoOf,
+    CommandCauseId,
+    EnsureCauseTracking,
+} from './studioDebugCauses.js';
 import {
     CreateGate,
     Verdict,
@@ -22,9 +31,6 @@ const {
 const MESSAGE_EVENT = 'message';
 const KEY_EVENT = 'keydown';
 const CAPTURE = true;
-const ID_PREFIX = '#';
-const CLASS_PREFIX = '.';
-const NO_TEXT = '';
 const FIRST_COMMAND = 0;
 const NO_EVENTS = 0;
 const ungated = new Set(protocol.gate.ungatedIntents);
@@ -85,42 +91,6 @@ function buildBadge(win, text)
     return element;
 }
 
-// A selector for an element the game may draw again: its id, else its tag and classes.
-function selectorOf(element)
-{
-    if (element.id)
-    {
-        return `${ID_PREFIX}${element.id}`;
-    }
-    const classes = [...element.classList].map((name) => `${CLASS_PREFIX}${name}`);
-    return `${element.tagName.toLowerCase()}${classes.join(NO_TEXT)}`;
-}
-
-// What it takes to start a held command again: the DOM event that began it, when there was one.
-function replayOf(win)
-{
-    const current = win.event;
-    const replayable = current
-        && protocol.gate.replayEventTypes.includes(current.type)
-        && current.target?.isConnected;
-    return replayable
-        ? {
-            target: current.target,
-            selector: selectorOf(current.target),
-            event: current,
-        }
-        : null;
-}
-
-function startAgain(win, replay)
-{
-    const { event, selector } = replay;
-    const target = replay.target.isConnected
-        ? replay.target
-        : win.document.querySelector(selector);
-    target?.dispatchEvent(new event.constructor(event.type, event));
-}
-
 function createBridge(win)
 {
     const gate = CreateGate();
@@ -129,6 +99,7 @@ function createBridge(win)
         badge: null,
         commands: FIRST_COMMAND,
         stepped: false,
+        releasing: null,
     };
     const post = (kind, payload) => win.parent.postMessage(
         envelope(kind, payload),
@@ -153,12 +124,14 @@ function createBridge(win)
             seq: view.commands,
             intent: SafeData(intent),
             housekeeping: ungated.has(intent.type),
+            heldId: view.releasing,
         };
     }
 
     const observer = {
         Before(combat, intent)
         {
+            EnsureCauseTracking(combat);
             const verdict = gate.Decide(intent);
             view.stepped = verdict === Verdict.stepped;
             if (verdict !== Verdict.hold)
@@ -166,11 +139,14 @@ function createBridge(win)
                 view.commands += 1;
                 return undefined;
             }
-            gate.Hold({
+            const entry = gate.Hold({
+                combat,
                 intent,
-                replay: replayOf(win),
             });
-            post(toStudio.held, { intent: SafeData(intent) });
+            post(toStudio.held, {
+                id: entry.id,
+                intent: SafeData(intent),
+            });
             postState();
             return new Error(protocol.gate.heldMessage);
         },
@@ -182,12 +158,14 @@ function createBridge(win)
                 ...describe(intent),
                 stepped: view.stepped,
                 eventCount: events.length,
+                causeId: CommandCauseId(combat, events),
             });
             if (events.length > NO_EVENTS)
             {
                 post(toStudio.events, {
                     seq: view.commands,
                     events: SafeData(events),
+                    causes: events.map((event) => CauseInfoOf(combat, event)),
                 });
             }
         },
@@ -201,6 +179,25 @@ function createBridge(win)
             });
         },
     };
+
+    // A released command goes through the normal dispatch, then the screen redraws from the fight.
+    function release(entries)
+    {
+        entries.forEach((entry) =>
+        {
+            view.releasing = entry.id;
+            try
+            {
+                dispatch(entry.combat, entry.intent);
+            }
+            catch
+            {
+                // The refusal is already in Output, posted by the observer's Failed.
+            }
+            view.releasing = null;
+        });
+        new Set(entries.map((entry) => entry.combat)).forEach(RedrawCombat);
+    }
 
     const handlers = {
         [toGame.hello]: (payload) =>
@@ -216,18 +213,18 @@ function createBridge(win)
         },
         [toGame.run]: () =>
         {
-            gate.Run();
+            const released = gate.Run();
             showBadge(false);
             postState();
+            release(released);
         },
         [toGame.step]: () =>
         {
             const released = gate.Step();
             postState();
-            if (released?.replay)
-            {
-                startAgain(win, released.replay);
-            }
+            release(released
+                ? [released]
+                : []);
         },
     };
 
