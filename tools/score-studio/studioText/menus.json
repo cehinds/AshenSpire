@@ -146,6 +146,7 @@
     "lists": "Lists",
     "deckLists": "Deck lists…",
     "manageDecks": "Manage decks and classes…",
+    "defaultDeckRules": "Default deck rules…",
     "addSelectedToDeck": "Add selected cards to a deck…",
     "removeSelectedFromDeck": "Remove selected cards from a deck…"
   },

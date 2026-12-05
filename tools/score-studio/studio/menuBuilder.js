@@ -171,6 +171,7 @@ const MenuActions = Object.freeze({
         document.getElementById(entry.focusId).focus();
     },
     cardTemplates: () => StudioUi.cardTemplatesUi?.openManager(),
+    defaultDeckRules: () => StudioUi.deckListPanelUi?.openDefaultRules(),
     deckLists: entry =>
     {
         SetCustomizationView(entry.view);

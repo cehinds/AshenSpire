@@ -549,6 +549,12 @@
           "focusSelector": "[data-deck-select]"
         },
         {
+          "kind": "command",
+          "id": "menu-default-deck-rules",
+          "labelKey": "menus.toolsMenu.defaultDeckRules",
+          "action": "defaultDeckRules"
+        },
+        {
           "kind": "separator"
         },
         {

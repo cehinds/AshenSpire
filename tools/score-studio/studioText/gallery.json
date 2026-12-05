@@ -345,8 +345,7 @@
     "defaultsCancel": "Cancel",
     "defaultsSaved": "Saved the default deck rules.",
     "defaultsFailed": "Could not save the default deck rules: {error}",
-    "defaultsOffline": "The default deck rules can only be saved from the local Studio.",
-    "defaultsMenu": "Default deck rules…"
+    "defaultsOffline": "The default deck rules can only be saved from the local Studio."
   },
   "deckSort": {
     "$note": "Sorting and grouping the open deck's rows, and its stats strip.",
