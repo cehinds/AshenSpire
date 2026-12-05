@@ -8,8 +8,7 @@ import { TriggerEventPhrase } from '../../triggerWords.js';
 import { EffectName, StatusName, TargetName } from './effectsViewModel.js';
 
 const { effects } = inspector;
-const FIRST = 0;
-const NO_EXTRA = 0;
+const { flags, text } = triggerConfig;
 
 /** The events + Add offers, as { value, label } in the config's order. */
 export function TriggerEventChoices()
@@ -33,7 +32,7 @@ function countOf(effect)
     {
         return null;
     }
-    const isNumber = typeof raw === 'number' && Number.isFinite(raw);
+    const isNumber = Number.isFinite(raw);
     return {
         field,
         value: isNumber
@@ -44,15 +43,12 @@ function countOf(effect)
     };
 }
 
-function effectPart(effect)
+function effectPart(effect, doIndex)
 {
-    if (!effect)
-    {
-        return null;
-    }
     const isStatus = effect.op === effects.statusOp;
     const hasTarget = effect.target !== undefined;
     return {
+        doIndex,
         id: isStatus
             ? effect.status
             : effect.op,
@@ -66,21 +62,19 @@ function effectPart(effect)
             : null,
         targetText: hasTarget
             ? TargetName(effect.target)
-            : '',
+            : text.noArea,
     };
 }
 
 function rowOf(trigger, index)
 {
-    const effectList = trigger.do || [];
     return {
         index,
         eventId: trigger.on,
         eventText: Capitalise(TriggerEventPhrase(trigger.on)),
-        effect: effectPart(effectList[FIRST]),
-        extra: Math.max(NO_EXTRA, effectList.length - 1),
-        once: Boolean(trigger.once),
-        perTurn: trigger.limitPerTurn != null,
+        effects: (trigger.do || []).map(effectPart),
+        once: Boolean(trigger[flags.once]),
+        perTurn: trigger[flags.perTurn] != null,
     };
 }
 

@@ -15,12 +15,11 @@ import { ClampTriggerCount, TriggerEdits } from './triggersEdits.js';
 import { TriggerEventChoices, TriggerRows } from './triggersModel.js';
 
 const { classes, tags, glyphs, attributes, effects, triggersSection } = inspector;
-const TRIGGERS_TEXT = 'workspaceInspector.triggers';
-const NO_CARD_TEXT = 'workspaceInspector.basics.noCard';
+const { wordIds, tokens, pathSeparator } = triggersSection;
 
-function triggerWords(key, tokens)
+function triggerWords(wordId, wordTokens)
 {
-    return StudioText(`${TRIGGERS_TEXT}.${key}`, tokens);
+    return StudioText([triggersSection.textPath, wordId].join(pathSeparator), wordTokens);
 }
 
 function labelOf(choices, value)
@@ -36,20 +35,20 @@ function change(name, current, picked, run)
         return;
     }
     run();
-    ToastWithUndo(triggerWords('changed', {
-        name,
-        value: picked.shown,
+    ToastWithUndo(triggerWords(wordIds.changed, {
+        [tokens.name]: name,
+        [tokens.value]: picked.shown,
     }));
 }
 
-function pick(anchor, choices, current, onPick, placeholderKey)
+function pick(anchor, choices, current, onPick, placeholderId)
 {
     ValuePicker(
         anchor,
         choices,
         current,
         onPick,
-        { placeholder: triggerWords(placeholderKey) },
+        { placeholder: triggerWords(placeholderId) },
     );
 }
 
@@ -57,7 +56,7 @@ function addTrigger(card, eventId, featureValue)
 {
     const eventLabel = labelOf(TriggerEventChoices(), eventId);
     TriggerEdits.add(card.id, eventId, featureValue);
-    ToastWithUndo(triggerWords('added', { name: eventLabel }));
+    ToastWithUndo(triggerWords(wordIds.added, { [tokens.name]: eventLabel }));
 }
 
 // Step two of + Add: the effect, picked from the same list the Effects section offers.
@@ -70,7 +69,7 @@ function pickEffect(anchor, card, eventId)
         null,
         (featureValue) => addTrigger(card, eventId, featureValue),
         {
-            placeholder: triggerWords('searchEffect'),
+            placeholder: triggerWords(wordIds.searchEffect),
             rank: RankFeatureChoices,
         },
     );
@@ -83,25 +82,25 @@ function addPicker(anchor, card)
         TriggerEventChoices(),
         null,
         (eventId) => pickEffect(anchor, card, eventId),
-        'searchEvent',
+        wordIds.searchEvent,
     );
 }
 
 function countChoices(count)
 {
     const { min } = triggersSection.ranges[count.field];
-    const choices = Array.from(
-        { length: triggersSection.countMax - min + 1 },
-        (unused, step) => (
+    const choices = triggersSection.countValues
+        .filter((value) => value >= min)
+        .map((value) => (
             {
-                value: min + step,
-                label: String(min + step),
+                value,
+                label: String(value),
             }
-        ),
-    );
-    return count.value > triggersSection.countMax
-        ? [...choices, { value: count.value, label: count.text }]
-        : choices;
+        ));
+    const listed = choices.some((choice) => choice.value === count.value);
+    return listed
+        ? choices
+        : [...choices, { value: count.value, label: count.text }];
 }
 
 function eventButton(card, row)
@@ -109,7 +108,7 @@ function eventButton(card, row)
     const choices = TriggerEventChoices();
     return ValueButton(
         row.eventText,
-        triggerWords('eventTip'),
+        triggerWords(wordIds.eventTip),
         (anchor) => pick(
             anchor,
             choices,
@@ -123,21 +122,21 @@ function eventButton(card, row)
                 },
                 () => TriggerEdits.setEvent(card.id, row.index, eventId),
             ),
-            'searchEvent',
+            wordIds.searchEvent,
         ),
         true,
     );
 }
 
-function countButton(card, row)
+function countButton(card, row, part)
 {
-    const { count } = row.effect;
-    const tipKey = count.field === effects.stacksField
-        ? 'stacksTip'
-        : 'amountTip';
+    const { count } = part;
+    const tipId = count.field === effects.stacksField
+        ? wordIds.stacksTip
+        : wordIds.amountTip;
     const button = ValueButton(
         count.text,
-        triggerWords(tipKey),
+        triggerWords(tipId),
         (anchor) => ValuePicker(
             anchor,
             countChoices(count),
@@ -146,19 +145,19 @@ function countButton(card, row)
             {
                 const value = ClampTriggerCount(count.field, typed);
                 change(
-                    row.effect.name,
+                    part.name,
                     count.value,
                     {
                         value,
                         shown: value,
                     },
-                    () => TriggerEdits.setCount(card.id, row.index, count.field, value),
+                    () => TriggerEdits.setCount(card.id, row.index, part.doIndex, count.field, value),
                 );
             },
             {
                 allowNumber: true,
                 range: triggersSection.ranges[count.field],
-                placeholder: triggerWords('typeNumber'),
+                placeholder: triggerWords(wordIds.typeNumber),
             },
         ),
         true,
@@ -167,137 +166,158 @@ function countButton(card, row)
     return button;
 }
 
-function statusButton(card, row)
+function statusButton(card, row, part)
 {
     const choices = StatusChoices();
     return ValueButton(
-        row.effect.name,
-        triggerWords('searchStatus'),
+        part.name,
+        triggerWords(wordIds.searchStatus),
         (anchor) => pick(
             anchor,
             choices,
-            row.effect.id,
+            part.id,
             (status) => change(
-                row.effect.name,
-                row.effect.id,
+                part.name,
+                part.id,
                 {
                     value: status,
                     shown: labelOf(choices, status),
                 },
-                () => TriggerEdits.setStatus(card.id, row.index, status),
+                () => TriggerEdits.setStatus(card.id, row.index, part.doIndex, status),
             ),
-            'searchStatus',
+            wordIds.searchStatus,
         ),
         true,
     );
 }
 
-function nameNode(card, row)
+function nameNode(card, row, part)
 {
-    return row.effect.isStatus
-        ? statusButton(card, row)
-        : El(tags.span, classes.lineValue, row.effect.name);
+    return part.isStatus
+        ? statusButton(card, row, part)
+        : El(tags.span, classes.lineValue, part.name);
 }
 
-function targetButton(card, row)
+function targetButton(card, row, part)
 {
     const choices = TargetChoices();
     return ValueButton(
-        row.effect.targetText,
-        triggerWords('targetTip'),
+        part.targetText,
+        triggerWords(wordIds.targetTip),
         (anchor) => pick(
             anchor,
             choices,
-            row.effect.target,
+            part.target,
             (target) => change(
-                row.effect.name,
-                row.effect.target,
+                part.name,
+                part.target,
                 {
                     value: target,
                     shown: labelOf(choices, target),
                 },
-                () => TriggerEdits.setTarget(card.id, row.index, target),
+                () => TriggerEdits.setTarget(card.id, row.index, part.doIndex, target),
             ),
-            'searchTarget',
+            wordIds.searchTarget,
         ),
         true,
     );
 }
 
-function effectNodes(card, row)
+function effectNodes(card, row, part)
 {
-    if (!row.effect)
-    {
-        return [];
-    }
     const nodes = [
         El(tags.span, classes.caret, effects.separator),
-        nameNode(card, row),
+        nameNode(card, row, part),
     ];
-    if (row.effect.count)
+    if (part.count)
     {
-        nodes.push(countButton(card, row));
+        nodes.push(countButton(card, row, part));
     }
-    if (row.effect.target !== null)
+    if (part.target !== null)
     {
         nodes.push(
             El(tags.span, classes.caret, effects.separator),
-            targetButton(card, row),
+            targetButton(card, row, part),
         );
-    }
-    if (row.extra)
-    {
-        const more = El(tags.span, classes.muted, triggerWords('moreLabel', { count: row.extra }));
-        more.title = triggerWords('moreTip', { count: row.extra });
-        nodes.push(more);
     }
     return nodes;
 }
 
-function switchButton(labelKey, tipKey, isOn, toggle)
+function switchButton(labelId, tipId, isOn, toggle)
 {
-    const button = ValueButton(triggerWords(labelKey), triggerWords(tipKey), toggle);
+    const button = ValueButton(triggerWords(labelId), triggerWords(tipId), toggle);
     button.classList.toggle(triggersSection.onClass, isOn);
     button.setAttribute(attributes.ariaPressed, String(isOn));
     return button;
 }
 
-function removeButton(card, row)
+function removeButton(row, run)
 {
     const remove = El(tags.button, classes.remove, glyphs.remove);
-    remove.title = triggerWords('removeTip');
+    remove.title = triggerWords(wordIds.removeTip);
     remove.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
-        TriggerEdits.remove(card.id, row.index);
-        ToastWithUndo(triggerWords('removed', { name: row.eventText }));
+        run();
+        ToastWithUndo(triggerWords(wordIds.removed, { [tokens.name]: row.eventText }));
     });
     return remove;
 }
 
-function rowNode(card, row)
+function lineNode(row)
 {
     const line = El(tags.div, classes.effectRow);
     line.dataset[attributes.trigger] = String(row.index);
+    return line;
+}
+
+// The first line: the event, its first effect and the trigger's own switches and remove.
+function headLine(card, row)
+{
+    const [first] = row.effects;
+    const line = lineNode(row);
     line.append(
         eventButton(card, row),
-        ...effectNodes(card, row),
+        ...(first
+            ? effectNodes(card, row, first)
+            : []),
         El(tags.span, classes.grow),
         switchButton(
-            'onceLabel',
-            'onceTip',
+            wordIds.onceLabel,
+            wordIds.onceTip,
             row.once,
             () => TriggerEdits.toggleOnce(card.id, row.index),
         ),
         switchButton(
-            'perTurnLabel',
-            'perTurnTip',
+            wordIds.perTurnLabel,
+            wordIds.perTurnTip,
             row.perTurn,
             () => TriggerEdits.togglePerTurn(card.id, row.index),
         ),
-        removeButton(card, row),
+        removeButton(row, () => TriggerEdits.remove(card.id, row.index)),
     );
     return line;
+}
+
+// One more line per further effect of the trigger, with its own remove.
+function extraLine(card, row, part)
+{
+    const line = lineNode(row);
+    line.append(
+        ...effectNodes(card, row, part),
+        El(tags.span, classes.grow),
+        removeButton(row, () => TriggerEdits.removeEffect(card.id, row.index, part.doIndex)),
+    );
+    return line;
+}
+
+function rowNodes(card, row)
+{
+    const [, ...rest] = row.effects;
+    return [
+        headLine(card, row),
+        ...rest.map((part) => extraLine(card, row, part)),
+    ];
 }
 
 /** Fills the Triggers section: the + Add link and chrome on the label, a row per trigger. */
@@ -305,19 +325,19 @@ export function FillTriggersSection(rows, label, card)
 {
     if (!card)
     {
-        rows.append(EmptyLine(StudioText(NO_CARD_TEXT)));
+        rows.append(EmptyLine(StudioText(triggersSection.noCardText)));
         return;
     }
     const add = AddLink(
-        triggerWords('add'),
-        triggerWords('addTip'),
+        triggerWords(wordIds.add),
+        triggerWords(wordIds.addTip),
         (anchor) => addPicker(anchor, card),
     );
     DecorateSectionLabel(label, inspector.ids.triggers, card, [add]);
     const list = TriggerRows(card);
-    list.forEach((row) => rows.append(rowNode(card, row)));
+    list.forEach((row) => rows.append(...rowNodes(card, row)));
     if (!list.length)
     {
-        rows.append(MutedLine(triggerWords('none')));
+        rows.append(MutedLine(triggerWords(wordIds.none)));
     }
 }

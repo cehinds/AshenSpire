@@ -579,8 +579,6 @@
     "onceLabel": "Once",
     "onceTip": "On: fires only once per combat",
     "perTurnLabel": "Per turn",
-    "perTurnTip": "On: fires at most once each turn",
-    "moreTip": "{count} more effects on this trigger; edit them in Code (</>)",
-    "moreLabel": "+{count}"
+    "perTurnTip": "On: fires at most once each turn"
   }
 }

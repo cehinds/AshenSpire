@@ -97,17 +97,18 @@ test('a trigger reads as a row: event, effect, amount, target, switches', () =>
 {
     const [row] = model.TriggerRows(cardWithTrigger());
     assert.equal(row.eventText, 'You take damage');
-    assert.equal(row.effect.id, 'block');
-    assert.equal(row.effect.count.field, 'amount');
-    assert.equal(row.effect.target, 'self');
-    assert.deepEqual([row.once, row.perTurn, row.extra], [false, false, 0]);
+    const [effect] = row.effects;
+    assert.equal(effect.id, 'block');
+    assert.equal(effect.count.field, 'amount');
+    assert.equal(effect.target, 'self');
+    assert.deepEqual([row.once, row.perTurn, row.effects.length], [false, false, 1]);
 });
 
 test('the amount, target, event, once and per-turn edits change the card', () =>
 {
     const card = cardWithTrigger();
-    edits.SetTriggerCount(card, 0, 'amount', 9);
-    edits.SetTriggerTarget(card, 0, 'enemy');
+    edits.SetTriggerCount(card, 0, 0, 'amount', 9);
+    edits.SetTriggerTarget(card, 0, 0, 'enemy');
     edits.ToggleTriggerOnce(card, 0);
     edits.ToggleTriggerPerTurn(card, 0);
     const [trigger] = card.triggers;
@@ -122,6 +123,19 @@ test('the amount, target, event, once and per-turn edits change the card', () =>
     edits.ToggleTriggerPerTurn(card, 0);
     assert.equal(card.triggers[0].once, undefined);
     assert.equal(card.triggers[0].limitPerTurn, undefined);
+});
+
+test('every effect of a trigger is a row part, and one can be removed alone', () =>
+{
+    const card = cardWithTrigger();
+    card.triggers[0].do.push({
+        op: 'draw',
+        amount: 2,
+    });
+    const [row] = model.TriggerRows(card);
+    assert.deepEqual(row.effects.map(part => [part.doIndex, part.id]), [[0, 'block'], [1, 'draw']]);
+    edits.RemoveTriggerEffect(card, 0, 0);
+    assert.deepEqual(card.triggers[0].do.map(effect => effect.op), ['draw']);
 });
 
 test('a typed amount stays inside its range, and removing the last trigger drops the key', () =>
