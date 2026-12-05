@@ -19,7 +19,7 @@ import {
     AncestorsOf,
     DockZoneOf,
     FlexOf,
-    HiddenZoneOf,
+    HiddenEntryOf,
     IsSplit,
     IsTabGroup,
     SplitAxis,
@@ -46,11 +46,11 @@ function tip(key)
     return StudioText(`workspacePanels.tips.${key}`);
 }
 
-/** True when the pane head shows the auto-hide pin. A pane in a stack or tab group has none:
-    it hides with its holder. */
+/** True when the pane head shows the auto-hide pin. A docked pane in a stack or tab group has
+    none: it hides with its holder. In a flyout every pane pins, to dock its hidden entry back. */
 export function PaneOwnsPin(panels, id, topPanesOnly = PaneConfig.pinTopPanesOnly)
 {
-    if (!topPanesOnly || HiddenZoneOf(panels, id))
+    if (!topPanesOnly || HiddenEntryOf(panels, id))
     {
         return true;
     }

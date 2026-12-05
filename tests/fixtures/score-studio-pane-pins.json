@@ -1,5 +1,5 @@
 {
-  "$note": "A layout for the pane-pin tests: a right dock stack (Inspector) holding nested panes, a left split with a tab group, a lone bottom pane and one auto-hidden pane.",
+  "$note": "A layout for the pane-pin tests: a right dock stack (Inspector) holding nested panes, a left split with a tab group, a lone bottom pane and one auto-hidden pane. HIDDENSTACK is auto-hidden with panes inside it.",
   "panels": {
     "tree": {
       "DOCKright": [
@@ -19,6 +19,12 @@
       "T1": [
         "NB",
         "NC"
+      ],
+      "HIDDENSTACK": [
+        "Q"
+      ],
+      "Q": [
+        "QD"
       ]
     },
     "zones": {
@@ -37,7 +43,9 @@
       "right": [
         "X"
       ],
-      "bottom": []
+      "bottom": [
+        "HIDDENSTACK"
+      ]
     },
     "floats": {}
   },
@@ -60,5 +68,9 @@
     "P",
     "E2",
     "NB"
+  ],
+  "inHiddenStack": [
+    "Q",
+    "QD"
   ]
 }

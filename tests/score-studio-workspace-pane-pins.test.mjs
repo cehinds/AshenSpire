@@ -27,9 +27,13 @@ test('a pane alone in a dock or under a split keeps its pin, a tab inside a grou
   assert.equal(PaneOwnsPin(panels, fixture.inGroup, TOP_PANES_ONLY), false);
 });
 
-test('an auto-hidden pane keeps its pin so it can be pinned open again', () =>
+test('an auto-hidden pane, and each pane inside one, keeps its pin to be pinned open again', () =>
 {
   assert.equal(PaneOwnsPin(panels, fixture.hidden, TOP_PANES_ONLY), true);
+  for (const inside of fixture.inHiddenStack)
+  {
+    assert.equal(PaneOwnsPin(panels, inside, TOP_PANES_ONLY), true, inside);
+  }
 });
 
 test('with the rule off every pane shows its pin', () =>
