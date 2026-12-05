@@ -52,6 +52,8 @@ Merged: #3275 (coverage map), #3271-#3274 (earlier Studio fixes and promotions).
 
 ## How the work is done (so another tool can continue)
 
+- Testing happens in Score Studio. Every live proof authors in Studio, saves, deploys through Deploy & Lists and plays in the Playtest pane ("Start in a fight"). No hand edits to content JSON and no direct game URLs. If a step can't be done in Studio, fix Studio first.
+
 - Rules: CLAUDE.md, CONTRIBUTING.md, CODE-STYLE.md. Content changes go through Score Studio (studio-edit and studio-extend skills).
 - Each task: a worker branch `worker/<Topic>/<task>` cut from the feature branch, small commits pushed as they land, merged into the feature branch with `git merge --no-ff`.
 - Before a PR: `npm test` (core lane), `npm run ws:test`, `npm run ws:register`, `node tools/urlpath-conversions.mjs`, and the touched test files.
