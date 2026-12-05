@@ -5,19 +5,26 @@ import {
     DeployText,
     Words,
 } from './deployText.js';
+import {
+    BranchMatchesSearch,
+    BranchSearchWords,
+} from './git/branchFilter.js';
 import { AskName } from './paneNameDialog.js';
 import {
     DialogValues,
+    Render,
     RenderActions,
     RenderButton,
     RenderDialog,
     RenderHeading,
     RenderNote,
     RenderRadioChoice,
+    RenderSearchField,
     ShowDialog,
 } from '../dialogKit.js';
 
 const BranchField = topbarConfig.dialogFields.branch;
+const BranchListUi = topbarConfig.branchList;
 const DialogWords = Words.topbar.dialogs;
 
 /** Asks for a new branch's name; resolves the trimmed name, or null when cancelled. */
@@ -46,13 +53,60 @@ function renderBranchChoices(branches, current)
     }));
 }
 
-/** Lists the branches; resolves the chosen branch to switch to, or null. */
+function renderBranchList(branches, current)
+{
+    const choices = renderBranchChoices(branches, current);
+    const emptyNote = Render({
+        tag: topbarConfig.tags.block,
+        className: BranchListUi.noteClass,
+        textContent: DeployText(DialogWords.noMatch),
+        hidden: true,
+    });
+    const list = Render(
+        {
+            tag: topbarConfig.tags.block,
+            className: BranchListUi.listClass,
+        },
+        [
+            ...choices,
+            emptyNote,
+        ],
+    );
+    const showMatching = (query) =>
+    {
+        const words = BranchSearchWords(query);
+        const shown = choices.map((choice, index) =>
+        {
+            const matches = BranchMatchesSearch(branches[index], words);
+            choice.hidden = !matches;
+            return matches;
+        });
+        emptyNote.hidden = shown.some(Boolean);
+    };
+    return {
+        list,
+        showMatching,
+    };
+}
+
+function renderBranchSearch(onInput)
+{
+    return RenderSearchField({
+        label: DeployText(DialogWords.searchLabel),
+        placeholder: DeployText(DialogWords.searchPlaceholder),
+        onInput,
+    });
+}
+
+/** Lists the branches with a search box; resolves the chosen branch to switch to, or null. */
 export async function ShowManageBranches(branches, current)
 {
+    const { list, showMatching } = renderBranchList(branches, current);
     const dialog = RenderDialog([
         RenderHeading(DeployText(DialogWords.manageTitle)),
         RenderNote(DeployText(DialogWords.manageNote)),
-        ...renderBranchChoices(branches, current),
+        renderBranchSearch(showMatching),
+        list,
         RenderActions([
             RenderButton({
                 label: DeployText(DialogWords.close),

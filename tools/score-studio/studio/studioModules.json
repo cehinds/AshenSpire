@@ -158,6 +158,12 @@
       "$note": "The New branch flow both branch menus share: Studio's name modal, the server's create route, a toast."
     },
     {
+      "id": "branchFilter",
+      "path": "./git/branchFilter.js",
+      "enabled": true,
+      "$note": "Which branch names the Manage branches search keeps: every typed word in the name, any case."
+    },
+    {
       "id": "branchSwitchStudio",
       "path": "./git/branchSwitchStudio.js",
       "enabled": true,

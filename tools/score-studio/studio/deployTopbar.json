@@ -6,6 +6,12 @@
     "branch": "branch"
   },
   "newBranchPrefill": "feature/",
+  "branchList": {
+    "$note": "The Manage branches list: its scrolling box, the class of the no-match note and what splits a search into words.",
+    "listClass": "project-list",
+    "noteClass": "studio-muted",
+    "queryBreak": "\\s+"
+  },
   "mountId": "studio-deploybar",
   "rightMountId": "studio-topbar-right",
   "ids": {

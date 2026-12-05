@@ -111,6 +111,9 @@
       "cancel": "Cancel",
       "manageTitle": "Manage branches",
       "manageNote": "Pick a branch to switch to it. Uncommitted changes can block a switch.",
+      "searchLabel": "Search branches",
+      "searchPlaceholder": "Type to filter…",
+      "noMatch": "No branch matches.",
       "switch": "Switch",
       "close": "Close"
     },
