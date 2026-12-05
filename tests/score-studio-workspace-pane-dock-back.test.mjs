@@ -136,3 +136,14 @@ test('a pane docks back once in every float and close sequence', () =>
   DockBack(panels, 'D');
   ['F', 'D', 'P'].forEach((id) => assert.ok(placesOf(panels, id) <= 1, id));
 });
+
+test('pinning a pane whose old stack is floating docks it in the saved dock', () =>
+{
+  const panels = fresh();
+  MoveTo(panels, 'F', floatTarget);
+  MoveTo(panels, 'P', floatTarget);
+  DockBack(panels, 'F');
+  assert.ok(DockZoneOf(panels, 'F'));
+  assert.equal(placesOf(panels, 'F'), 1);
+  assert.equal(panels.tree.P.includes('F'), false);
+});

@@ -15,7 +15,6 @@ import {
     HomeKind,
     HomeKinds,
     IsDockStack,
-    IsReachable,
     IsSplit,
     IsTabGroup,
     ListForContainerKey,
@@ -99,11 +98,17 @@ export function RememberDockedPlace(panels, id)
     }
 }
 
+// Only a container in a dock counts: a floating or well one is not a place to dock back to.
+function isDocked(panels, key)
+{
+    return key.startsWith(Ids.zoneKeyPrefix) || Boolean(DockZoneOf(panels, key));
+}
+
 // The old container counts only if it still holds the old partner; ids are reused once freed.
 function homeList(panels, home)
 {
     const list = ListForKey(panels, home.key);
-    if (!list || !IsReachable(panels, home.key))
+    if (!list || !isDocked(panels, home.key))
     {
         return null;
     }

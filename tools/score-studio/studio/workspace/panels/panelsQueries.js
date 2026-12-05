@@ -136,26 +136,6 @@ export function PlacedPanel(panels, id)
     );
 }
 
-/** True when a pane or container sits somewhere visible: up its chain to a dock, float or well. */
-export function IsReachable(panels, key, seen = new Set())
-{
-    if (key.startsWith(Ids.zoneKeyPrefix))
-    {
-        return true;
-    }
-    if (seen.has(key))
-    {
-        return false;
-    }
-    seen.add(key);
-    if (panels.floats[key] || InWell(panels, key) || HiddenZoneOf(panels, key))
-    {
-        return true;
-    }
-    const owner = ContainerOf(panels, key);
-    return Boolean(owner) && IsReachable(panels, owner.key, seen);
-}
-
 export function FlexOf(panels, id)
 {
     return panels.flex[id] || ONE;
