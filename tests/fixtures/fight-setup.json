@@ -1,0 +1,93 @@
+{
+  "$note": "Fight setup cases: a setup that matches a hand-written ?shot=combat address, and setups that must be refused.",
+  "known": {
+    "classes": ["reaver", "starseer"],
+    "cards": ["strike", "defend", "smash"],
+    "enemies": ["stitchedHound", "gildedKnight"]
+  },
+  "matching": {
+    "setup": {
+      "id": "two_hounds",
+      "name": "Two hounds",
+      "player": {
+        "class": "reaver",
+        "deck": [
+          { "card": "strike", "count": 2 },
+          { "card": "defend" }
+        ],
+        "maxHp": 80,
+        "startingHand": ["smash", "strike"],
+        "handSize": 4
+      },
+      "enemies": [
+        { "enemy": "stitchedHound", "count": 2, "row": "back", "hp": 30 }
+      ],
+      "battlefield": { "scene": "forest-path", "time": "dusk", "weather": "rain" },
+      "seed": { "mode": "fixed", "value": "HOUND1" },
+      "rules": { "combatVersion": 2 }
+    },
+    "shotAddress": "shot=combat&shotClass=reaver&shotDeck=strike%2Cstrike%2Cdefend&shotMaxHp=80&shotCards=smash%2Cstrike&shotHand=4&shotEnemies=stitchedHound%2CstitchedHound&shotLayeredScene=forest-path&shotTime=dusk&shotWeather=rain&shotSeed=HOUND1&shotCombatVersion=2",
+    "rows": ["back", "back"],
+    "enemyHp": [30, 30]
+  },
+  "refused": [
+    { "name": "not an object", "setup": [], "expect": "JSON object" },
+    { "name": "no enemies", "setup": { "enemies": [] }, "expect": "at least one enemy" },
+    {
+      "name": "unknown enemy",
+      "setup": { "enemies": [{ "enemy": "nope" }] },
+      "expect": "nope is not a known enemy"
+    },
+    {
+      "name": "zero count",
+      "setup": { "enemies": [{ "enemy": "stitchedHound", "count": 0 }] },
+      "expect": "count must be"
+    },
+    {
+      "name": "bad row",
+      "setup": { "enemies": [{ "enemy": "stitchedHound", "row": "middle" }] },
+      "expect": "row must be"
+    },
+    {
+      "name": "too many enemies",
+      "setup": { "enemies": [{ "enemy": "stitchedHound", "count": 5 }] },
+      "expect": "at most"
+    },
+    {
+      "name": "unknown class",
+      "setup": { "player": { "class": "zzz" }, "enemies": [{ "enemy": "stitchedHound" }] },
+      "expect": "zzz is not a known class"
+    },
+    {
+      "name": "unknown card",
+      "setup": {
+        "player": { "startingHand": ["ghost"] },
+        "enemies": [{ "enemy": "stitchedHound" }]
+      },
+      "expect": "ghost is not a known card"
+    },
+    {
+      "name": "bad seed mode",
+      "setup": { "seed": { "mode": "maybe" }, "enemies": [{ "enemy": "stitchedHound" }] },
+      "expect": "seed mode"
+    },
+    {
+      "name": "bad status",
+      "setup": {
+        "player": { "statuses": [{ "status": "strength", "stacks": 0 }] },
+        "enemies": [{ "enemy": "stitchedHound" }]
+      },
+      "expect": "status"
+    },
+    {
+      "name": "bad combat version",
+      "setup": { "rules": { "combatVersion": 7 }, "enemies": [{ "enemy": "stitchedHound" }] },
+      "expect": "combatVersion"
+    }
+  ],
+  "randomSeed": "RANDOM9",
+  "randomSetup": {
+    "enemies": [{ "enemy": "gildedKnight" }],
+    "seed": { "mode": "random" }
+  }
+}
