@@ -441,7 +441,8 @@
       "$note": "What the Studio says after box art is set or cleared.",
       "set": "Box art of {name} set.",
       "cleared": "Box art of {name} cleared.",
-      "noArt": "{name} has no box art to clear."
+      "noArt": "{name} has no box art to clear.",
+      "oneCard": "Only one card's art can be used. Used {name}."
     },
     "file": {
       "$note": "Why a dropped file was refused; {limit} is in megabytes.",

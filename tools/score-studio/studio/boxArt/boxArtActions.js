@@ -31,6 +31,7 @@ import {
 
 const kinds = boxArtConfig.recordKinds;
 const textPath = boxArtConfig.textPath;
+const cardKind = boxArtConfig.cardKind;
 
 function say(key, tokens)
 {
@@ -108,11 +109,17 @@ export function OpenUseArtForMenu({ id, tile })
 /** A card dropped on the art part of a deck or loadout tile: the card becomes its art. */
 export function SetBoxArtFromDrop({ ids, targetKind, targetId })
 {
-    return SetBoxArt(
-        {
-            kind: targetKind,
-            id: targetId,
-        },
+    const target = {
+        kind: targetKind,
+        id: targetId,
+    };
+    const wasSet = SetBoxArt(
+        target,
         BoxArtFromCard(ids[0]),
     );
+    if (wasSet && ids.length > 1)
+    {
+        Toast(say('toast.oneCard', { name: nameOf(cardKind, ids[0]) }));
+    }
+    return wasSet;
 }

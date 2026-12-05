@@ -73,11 +73,18 @@ function cardPart(raw)
         : null;
 }
 
+/** True for a data url of an allowed image type (no svg), as `data:image/webp;base64,...`. */
+export function IsAllowedDataUrl(text)
+{
+    return typeof text === 'string'
+        && imageLimits.dataUrlTypes.some((type) => text.startsWith(`${type};`));
+}
+
 function imagePart(raw)
 {
     const asset = raw[keys.asset];
     const isStored = typeof asset === 'string'
-        && asset.startsWith(imageLimits.dataUrlPrefix)
+        && IsAllowedDataUrl(asset)
         && asset.length <= imageLimits.maxStoredChars;
     return isStored
         ? {

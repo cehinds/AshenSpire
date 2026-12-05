@@ -12,13 +12,20 @@ export function IsArtDrop(dragKind, targetKind)
     return Boolean(drop.dragKinds[dragKind]?.includes(targetKind));
 }
 
+/** True for the gallery views whose tiles are tall enough to split into two zones. */
+export function ViewSplitsZones(view)
+{
+    return drop.views.includes(view);
+}
+
 /**
  * The zone a point in the tile is in. fractionDown: 0 at the tile's top edge, 1 at its bottom.
- * A tile in wholeTileArt is the art zone everywhere; null when the drag cannot set art here.
+ * A tile in wholeTileArt is the art zone everywhere; null when the drag cannot set art here,
+ * which includes a view that does not split its tiles.
  */
-export function DropZoneAt(dragKind, targetKind, fractionDown)
+export function DropZoneAt(dragKind, targetKind, fractionDown, view)
 {
-    if (!IsArtDrop(dragKind, targetKind))
+    if (!IsArtDrop(dragKind, targetKind) || !ViewSplitsZones(view))
     {
         return NO_ZONE;
     }
@@ -43,9 +50,9 @@ export function FractionDown(pointerY, box)
 }
 
 /** The zones a tile of this kind shows while a card is dragged over it, top to bottom. */
-export function ZonesShown(dragKind, targetKind)
+export function ZonesShown(dragKind, targetKind, view)
 {
-    if (!IsArtDrop(dragKind, targetKind))
+    if (!IsArtDrop(dragKind, targetKind) || !ViewSplitsZones(view))
     {
         return [];
     }

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
     FileRefusal,
     FitSize,
+    EncodeAttempts,
     FitsStore,
     RefuseDrop,
     RefuseFile,
@@ -12,6 +13,7 @@ import {
     DropZoneAt,
     FractionDown,
     IsArtDrop,
+    ViewSplitsZones,
     ZonesShown,
 } from '../tools/score-studio/studio/boxArt/boxArtDropZones.js';
 import {
@@ -23,6 +25,7 @@ import {
     CropPlacement,
     FacePlacement,
     HoldsBoxArt,
+    IsAllowedDataUrl,
     MoveFocus,
     NormalizeBoxArt,
     ResolveBoxArt,
@@ -39,6 +42,9 @@ const LIMIT = JSON.parse(readFileSync(
     'utf8',
 ));
 const CLOSE = 1e-9;
+const CARDS = 'cards';
+const BOXES = 'boxes';
+const LIST = 'list';
 
 function assertClose(actual, expected, label)
 {
@@ -66,7 +72,7 @@ test('an image art keeps its stored image and refuses one over the stored limit'
     const art = BoxArtFromImage(cases.imageAsset);
     assert.equal(art.source, LIMIT.sources.image);
     assert.equal(art.asset, cases.imageAsset);
-    const tooLong = `${LIMIT.image.dataUrlPrefix}${'x'.repeat(LIMIT.image.maxStoredChars)}`;
+    const tooLong = `data:image/webp;base64,${'x'.repeat(LIMIT.image.maxStoredChars)}`;
     assert.equal(BoxArtFromImage(tooLong), null);
 });
 
@@ -159,26 +165,26 @@ test('only decks and loadouts hold box art', () =>
 test('the drop zone of a deck tile is the art on top and the add part below', () =>
 {
     const share = LIMIT.drop.artShare;
-    assert.equal(DropZoneAt('card', 'deck', 0), 'art');
-    assert.equal(DropZoneAt('card', 'deck', share - 0.01), 'art');
-    assert.equal(DropZoneAt('card', 'deck', share), 'add');
-    assert.equal(DropZoneAt('card', 'deck', 1), 'add');
+    assert.equal(DropZoneAt('card', 'deck', 0, CARDS), 'art');
+    assert.equal(DropZoneAt('card', 'deck', share - 0.01, CARDS), 'art');
+    assert.equal(DropZoneAt('card', 'deck', share, CARDS), 'add');
+    assert.equal(DropZoneAt('card', 'deck', 1, CARDS), 'add');
 });
 
 test('a loadout tile is the art zone everywhere and other drags have no zone', () =>
 {
-    assert.equal(DropZoneAt('card', 'loadout', 0), 'art');
-    assert.equal(DropZoneAt('card', 'loadout', 0.99), 'art');
-    assert.equal(DropZoneAt('item', 'loadout', 0), null);
-    assert.equal(DropZoneAt('deck', 'deck', 0), null);
-    assert.equal(DropZoneAt('card', 'card', 0), null);
+    assert.equal(DropZoneAt('card', 'loadout', 0, CARDS), 'art');
+    assert.equal(DropZoneAt('card', 'loadout', 0.99, CARDS), 'art');
+    assert.equal(DropZoneAt('item', 'loadout', 0, CARDS), null);
+    assert.equal(DropZoneAt('deck', 'deck', 0, CARDS), null);
+    assert.equal(DropZoneAt('card', 'card', 0, CARDS), null);
 });
 
 test('a drag shows the zones its target has', () =>
 {
-    assert.deepEqual(ZonesShown('card', 'deck'), ['art', 'add']);
-    assert.deepEqual(ZonesShown('card', 'loadout'), ['art']);
-    assert.deepEqual(ZonesShown('item', 'loadout'), []);
+    assert.deepEqual(ZonesShown('card', 'deck', CARDS), ['art', 'add']);
+    assert.deepEqual(ZonesShown('card', 'loadout', CARDS), ['art']);
+    assert.deepEqual(ZonesShown('item', 'loadout', CARDS), []);
     assert.equal(IsArtDrop('card', 'deck'), true);
     assert.equal(IsArtDrop('deck', 'deck'), false);
 });
@@ -215,7 +221,7 @@ test('a drop must hold exactly one usable file', () =>
 
 test('an image is shrunk to the longest side limit and never enlarged', () =>
 {
-    const edge = LIMIT.image.maxEdgePx;
+    const edge = LIMIT.image.encodeEdgesPx[0];
     assert.deepEqual(FitSize(edge * 2, edge), { width: edge, height: edge / 2 });
     assert.deepEqual(FitSize(edge, edge * 4), { width: edge / 4, height: edge });
     assert.deepEqual(FitSize(10, 20), { width: 10, height: 20 });
@@ -244,4 +250,44 @@ test('dragging the art moves the focus the other way and stays covered', () =>
     const plain = MoveFocus(BoxArtFromCard(cases.cards[0].id), { x: 40, y: 40 }, size);
     assert.deepEqual(plain.focus, { x: 0.5, y: 0.5 });
     assert.deepEqual(MoveFocus(start, { x: 5, y: 5 }, { width: 0, height: 0 }).focus, start.focus);
+});
+
+test('only the Cards and Boxes views split a tile into zones', () =>
+{
+    assert.equal(ViewSplitsZones(CARDS), true);
+    assert.equal(ViewSplitsZones(BOXES), true);
+    assert.equal(ViewSplitsZones(LIST), false);
+    assert.equal(DropZoneAt('card', 'deck', 0, BOXES), 'art');
+    assert.equal(DropZoneAt('card', 'deck', 0, LIST), null);
+    assert.equal(DropZoneAt('card', 'loadout', 0, LIST), null);
+    assert.deepEqual(ZonesShown('card', 'deck', LIST), []);
+});
+
+test('only webp, png and jpeg data urls are kept, never svg', () =>
+{
+    assert.equal(IsAllowedDataUrl('data:image/webp;base64,AAAA'), true);
+    assert.equal(IsAllowedDataUrl('data:image/png;base64,AAAA'), true);
+    assert.equal(IsAllowedDataUrl('data:image/jpeg;base64,AAAA'), true);
+    assert.equal(IsAllowedDataUrl('data:image/svg+xml;base64,AAAA'), false);
+    assert.equal(IsAllowedDataUrl('data:image/webpx;base64,AAAA'), false);
+    assert.equal(BoxArtFromImage('data:image/svg+xml;base64,AAAA'), null);
+    assert.equal(NormalizeBoxArt({ source: 'image', asset: 'data:image/svg+xml,<svg/>' }), null);
+});
+
+test('encoding tries smaller and blurrier attempts in order', () =>
+{
+    const attempts = EncodeAttempts();
+    const { encodeEdgesPx, encodeQualities } = LIMIT.image;
+    assert.equal(attempts.length, encodeEdgesPx.length * encodeQualities.length);
+    assert.deepEqual(
+        attempts[0],
+        {
+            edge: encodeEdgesPx[0],
+            quality: encodeQualities[0],
+        },
+    );
+    const last = attempts.at(-1);
+    assert.equal(last.edge, Math.min(...LIMIT.image.encodeEdgesPx));
+    assert.equal(last.quality, Math.min(...LIMIT.image.encodeQualities));
+    assert.ok(LIMIT.image.maxStoredChars <= 65536);
 });

@@ -8,6 +8,7 @@ import { StudioText } from '../../studioText.js';
 import { Toast } from '../toast.js';
 import { BoxArtFromImage, HoldsBoxArt } from './boxArtModel.js';
 import {
+    EncodeAttempts,
     FitSize,
     FitsStore,
     MaxFileMegabytes,
@@ -61,10 +62,9 @@ function refusalText(reason, file)
     return say(`file.${reason}`, tokens);
 }
 
-async function shrink(file)
+function encodeAt(bitmap, attempt)
 {
-    const bitmap = await createImageBitmap(file);
-    const size = FitSize(bitmap.width, bitmap.height);
+    const size = FitSize(bitmap.width, bitmap.height, attempt.edge);
     const canvas = document.createElement(CANVAS_TAG);
     canvas.width = size.width;
     canvas.height = size.height;
@@ -75,8 +75,25 @@ async function shrink(file)
         size.width,
         size.height,
     );
+    return canvas.toDataURL(imageLimits.outputType, attempt.quality);
+}
+
+// Smaller and blurrier attempts follow until one fits the record; null when none does.
+async function shrink(file)
+{
+    const bitmap = await createImageBitmap(file);
+    let fitting = null;
+    for (const attempt of EncodeAttempts())
+    {
+        const encoded = encodeAt(bitmap, attempt);
+        if (FitsStore(encoded))
+        {
+            fitting = encoded;
+            break;
+        }
+    }
     bitmap.close?.();
-    return canvas.toDataURL(imageLimits.outputType, imageLimits.quality);
+    return fitting;
 }
 
 async function applyFile(file, tile)

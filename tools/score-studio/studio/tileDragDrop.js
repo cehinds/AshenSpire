@@ -19,8 +19,11 @@ import {
     DropZoneAt,
     FractionDown,
     IsArtDrop,
+    ViewSplitsZones,
     ZonesShown,
 } from './boxArt/boxArtDropZones.js';
+import { DisplayOf, ViewKey } from './workspace/gallery/galleryFilterState.js';
+import { ViewOf } from './workspace/gallery/galleryViews.js';
 import { SelectionOf } from './gallerySelection.js';
 import reorderConfig from '../deckTileReorder.json' with { type: 'json' };
 
@@ -88,6 +91,12 @@ function sharesMergeGrid(tile)
     return isSibling || isMergeOnly;
 }
 
+// The gallery view now drawing the tiles: cards, boxes or list.
+function currentView()
+{
+    return ViewOf(DisplayOf(ViewKey()));
+}
+
 function isNearEdge(event, tile)
 {
     if (tile.dataset[attributes.mergeOnly])
@@ -113,7 +122,8 @@ function intentFor(event, tile)
         isNearEdge(event, tile),
     );
     const isPaneRow = Boolean(tile.dataset[attributes.mergeOnly]);
-    return intent === intents.art && isPaneRow
+    const cannotSplit = isPaneRow || !ViewSplitsZones(currentView());
+    return intent === intents.art && cannotSplit
         ? null
         : intent;
 }
@@ -130,6 +140,7 @@ function zoneOf(event, tile)
         drag.kind,
         tileKind(tile),
         FractionDown(event.clientY, box),
+        currentView(),
     );
 }
 
@@ -147,7 +158,7 @@ function clearHover(doc)
 function labelZones(tile)
 {
     const { attributes: zoneAttributes, textKeys } = boxArtConfig.drop;
-    const shown = ZonesShown(drag.kind, tileKind(tile));
+    const shown = ZonesShown(drag.kind, tileKind(tile), currentView());
     const share = `${boxArtConfig.drop.artShare * PERCENT}%`;
     tile.style.setProperty(dragConfig.artShareProperty, share);
     tile.dataset[zoneAttributes.artLabel] = StudioText(textKeys.art);
@@ -168,7 +179,9 @@ function markTargets(doc, on)
         const sharesGrid = sharesMergeGrid(tile);
         const canReach = !isOwnKind || sharesGrid;
         const isListTarget = kind === rule.target && tile !== drag.tile && canReach;
-        const takesArt = IsArtDrop(drag.kind, kind) && !tile.dataset[attributes.mergeOnly];
+        const takesArt = IsArtDrop(drag.kind, kind)
+            && ViewSplitsZones(currentView())
+            && !tile.dataset[attributes.mergeOnly];
         const isTarget = isListTarget || takesArt;
         const isSibling = isOwnKind && sharesGrid;
         tile.classList.toggle(marks.valid, on && isTarget);
@@ -360,10 +373,9 @@ function openChoicePopover(event, sourceTile, targetTile, apply)
     doc.body.append(popoverNode);
 }
 
-function runDrop(event, tile, intent)
+function dropPayload(source, tile)
 {
-    const source = drag;
-    const base = {
+    return {
         kind: source.kind,
         ids: source.ids,
         targetKind: tileKind(tile),
@@ -371,6 +383,29 @@ function runDrop(event, tile, intent)
         displayedIds: [...tile.parentElement.querySelectorAll(attributes.kindSelector)]
             .map(tileId),
     };
+}
+
+function runListChoice(event, source, tile, base)
+{
+    openChoicePopover(
+        event,
+        source.tile,
+        tile,
+        mode => RunTileAction(
+            actions.mergeLists,
+            {
+                ...base,
+                sourceId: source.id,
+                mode,
+            },
+        ),
+    );
+}
+
+function runDrop(event, tile, intent)
+{
+    const source = drag;
+    const base = dropPayload(source, tile);
     if (intent === intents.reorder)
     {
         RunTileAction(
@@ -392,19 +427,7 @@ function runDrop(event, tile, intent)
         RunTileAction(actions.addToList, base);
         return;
     }
-    openChoicePopover(
-        event,
-        source.tile,
-        tile,
-        mode => RunTileAction(
-            actions.mergeLists,
-            {
-                ...base,
-                sourceId: source.id,
-                mode,
-            },
-        ),
-    );
+    runListChoice(event, source, tile, base);
 }
 
 function onDrop(event)

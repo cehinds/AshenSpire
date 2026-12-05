@@ -1,6 +1,7 @@
 // The checks and sums behind a dropped image file: is it an image, is it small enough, and how
 // far it is shrunk before it is stored in the record. Pure, so a test can run them.
 import boxArtConfig from './boxArt.json' with { type: 'json' };
+import { IsAllowedDataUrl } from './boxArtModel.js';
 
 const limits = boxArtConfig.image;
 const BYTES_PER_MEGABYTE = 1024 * 1024;
@@ -44,7 +45,7 @@ export function RefuseDrop(files)
 }
 
 /** The size an image is shrunk to: its longest side at most maxEdge, never enlarged. */
-export function FitSize(width, height, maxEdge = limits.maxEdgePx)
+export function FitSize(width, height, maxEdge = limits.encodeEdgesPx[0])
 {
     const longest = Math.max(width, height);
     if (longest <= maxEdge)
@@ -64,7 +65,14 @@ export function FitSize(width, height, maxEdge = limits.maxEdgePx)
 /** True when a shrunk image, as a data url, is small enough to keep in the record. */
 export function FitsStore(dataUrl)
 {
-    return typeof dataUrl === 'string'
-        && dataUrl.startsWith(limits.dataUrlPrefix)
-        && dataUrl.length <= limits.maxStoredChars;
+    return IsAllowedDataUrl(dataUrl) && dataUrl.length <= limits.maxStoredChars;
+}
+
+/** Every { edge, quality } to try, from the best looking to the smallest. */
+export function EncodeAttempts()
+{
+    return limits.encodeEdgesPx.flatMap((edge) => limits.encodeQualities.map((quality) => ({
+        edge,
+        quality,
+    })));
 }

@@ -50,15 +50,14 @@ function makeButton(text, className, value)
     return button;
 }
 
-// The working art lives here; every control reads and writes it, then the preview is placed.
-function bindControls({ preview, zoomNode, slider, working })
+function bindDrag(preview, working, place)
 {
-    const place = () =>
-    {
-        PlaceBoxArt(zoomNode, working.art);
-        slider.value = String(working.art[ZOOM_KEY]);
-    };
     let last = null;
+    const release = () =>
+    {
+        last = null;
+        preview.classList.remove(classes.dragging);
+    };
     preview.addEventListener(events.pointerDown, (event) =>
     {
         last = {
@@ -74,14 +73,14 @@ function bindControls({ preview, zoomNode, slider, working })
         {
             return;
         }
-        const box = preview.getBoundingClientRect();
+        const moved = {
+            x: event.clientX - last.x,
+            y: event.clientY - last.y,
+        };
         working.art = MoveFocus(
             working.art,
-            {
-                x: event.clientX - last.x,
-                y: event.clientY - last.y,
-            },
-            box,
+            moved,
+            preview.getBoundingClientRect(),
         );
         last = {
             x: event.clientX,
@@ -89,13 +88,12 @@ function bindControls({ preview, zoomNode, slider, working })
         };
         place();
     });
-    const release = () =>
-    {
-        last = null;
-        preview.classList.remove(classes.dragging);
-    };
     preview.addEventListener(events.pointerUp, release);
     preview.addEventListener(events.pointerCancel, release);
+}
+
+function bindZoom(preview, slider, working, place)
+{
     preview.addEventListener(events.wheel, (event) =>
     {
         event.preventDefault();
@@ -111,6 +109,18 @@ function bindControls({ preview, zoomNode, slider, working })
         working.art = WithView(working.art, { zoom: Number(slider.value) });
         place();
     });
+}
+
+// The working art lives here; every control reads and writes it, then the preview is placed.
+function bindControls({ preview, zoomNode, slider, working })
+{
+    const place = () =>
+    {
+        PlaceBoxArt(zoomNode, working.art);
+        slider.value = String(working.art[ZOOM_KEY]);
+    };
+    bindDrag(preview, working, place);
+    bindZoom(preview, slider, working, place);
 }
 
 function buildBody(working)

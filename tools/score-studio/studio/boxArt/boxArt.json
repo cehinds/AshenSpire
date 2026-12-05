@@ -2,6 +2,7 @@
   "$note": "Box art of a deck or loadout (boxArtModel.js): the record field, the art sources, the focus and zoom limits, the shape of each place the art shows and the image limits. Words are in studioText/gallery.json under boxArt.",
   "field": "boxArt",
   "textPath": "gallery.boxArt",
+  "cardKind": "card",
   "recordKinds": {
     "deck": "deck",
     "loadout": "loadout"
@@ -38,8 +39,12 @@
     "modal": 0.875
   },
   "drop": {
-    "$note": "Dragging a card over a deck or loadout tile: the top artShare of a deck tile is the art zone (Use as box art) and the rest adds the card; a tile in wholeTileArt is only the art zone. attributes are the data attributes the zone and its two labels are written to; the words are textKeys.",
+    "$note": "Dragging a card over a deck or loadout tile: the top artShare of a deck tile is the art zone (Use as box art) and the rest adds the card, in the views listed (a List row is too short to split); a tile in wholeTileArt is only the art zone. attributes are the data attributes the zone and its two labels are written to; the words are textKeys.",
     "artShare": 0.45,
+    "views": [
+      "cards",
+      "boxes"
+    ],
     "zones": {
       "art": "art",
       "add": "add"
@@ -64,13 +69,26 @@
     }
   },
   "image": {
-    "$note": "A dropped image is shrunk so its longest side is at most maxEdgePx and stored as a data url inside the record. A file over maxFileBytes, or a stored image over maxStoredChars, is refused.",
+    "$note": "A dropped image is shrunk so its longest side is at most the first of encodeEdgesPx that fits, tried at each of encodeQualities, and stored as a data url inside the record. A file over maxFileBytes, or a stored image over maxStoredChars, is refused.",
     "maxFileBytes": 12582912,
-    "maxEdgePx": 640,
-    "maxStoredChars": 262144,
+        "maxStoredChars": 65536,
     "outputType": "image/webp",
-    "quality": 0.82,
-    "dataUrlPrefix": "data:image/",
+    "dataUrlTypes": [
+      "data:image/webp",
+      "data:image/png",
+      "data:image/jpeg"
+    ],
+    "encodeEdgesPx": [
+      640,
+      480,
+      320,
+      200
+    ],
+    "encodeQualities": [
+      0.82,
+      0.6,
+      0.4
+    ],
     "typePrefix": "image/"
   },
   "faceFraction": {

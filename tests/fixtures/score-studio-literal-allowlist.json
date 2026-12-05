@@ -94,7 +94,7 @@
       "max": 14
     },
     "tools/score-studio/studio/boxArt/boxArtActions.js": {
-      "max": 7
+      "max": 8
     },
     "tools/score-studio/studio/boxArt/boxArtAdjustModal.js": {
       "max": 10
@@ -106,10 +106,10 @@
       "max": 9
     },
     "tools/score-studio/studio/boxArt/boxArtImage.js": {
-      "max": 6
+      "max": 5
     },
     "tools/score-studio/studio/boxArt/boxArtModel.js": {
-      "max": 4
+      "max": 6
     },
     "tools/score-studio/studio/boxArt/boxArtRecords.js": {
       "max": 0
