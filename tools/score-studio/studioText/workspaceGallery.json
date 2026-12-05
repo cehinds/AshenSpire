@@ -52,6 +52,22 @@
     "several": "+ {label}",
     "singleTip": "New {label}: {tip}"
   },
+  "box": {
+    "$note": "The info strip of a box: the cost words ({stamina} SP, {mana} MP) and what joins the muted line.",
+    "costBoth": "{stamina} SP · {mana} MP",
+    "costStamina": "{stamina} SP",
+    "costMana": "{mana} MP",
+    "detailSeparator": " · "
+  },
+  "listHead": {
+    "$note": "The List view's column heads.",
+    "cost": "Cost",
+    "name": "Name",
+    "type": "Type",
+    "class": "Class",
+    "rarity": "Rarity",
+    "effect": "Effect"
+  },
   "tableHead": {
     "$note": "The table display's column heads.",
     "type": "Type",

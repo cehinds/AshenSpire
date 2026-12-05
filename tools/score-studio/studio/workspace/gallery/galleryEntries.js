@@ -1,5 +1,7 @@
 // The adapter from Studio's data to the mockup's gallery rows: { kind, id, name, cls, meta, cp,
-// items, def }. Pure: the caller passes the records and the scoring, so a test can feed fixtures.
+// items, def, typeText, rarity, costOf(), effectOf() }. Pure: the caller passes the records and
+// the scoring, so a test can feed fixtures. costOf and effectOf read the box and list views'
+// facts when asked, so a redraw in the card view does not price every card.
 import gallery from '../config/gallery.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { PluralStudioText } from '../../kit/plural.js';
@@ -7,6 +9,7 @@ import { PluralStudioText } from '../../kit/plural.js';
 const { kinds, classlessId, orderKeys } = gallery;
 const NO_ITEMS = [];
 const NO_ORDER = [];
+const NO_COST = () => null;
 
 function capitalise(text)
 {
@@ -44,6 +47,17 @@ function cardFilterFacts(source, def)
     };
 }
 
+// A deck or loadout has no type or rarity: its kind is its type and its count its effect.
+function containerFacts(kind, meta)
+{
+    return {
+        typeText: capitalise(StudioText(`workspaceGallery.badge.${kind}`)),
+        rarity: '',
+        costOf: NO_COST,
+        effectOf: () => meta,
+    };
+}
+
 function cardEntry(source, def)
 {
     const cp = source.cardPower(def);
@@ -60,6 +74,10 @@ function cardEntry(source, def)
         }),
         cp,
         def,
+        typeText: capitalise(def.type),
+        rarity: capitalise(def.rarity),
+        costOf: () => source.cardCosts?.(def) ?? null,
+        effectOf: () => source.cardEffectText?.(def) ?? '',
     };
 }
 
@@ -91,19 +109,25 @@ function itemEntry(source, item)
         meta: itemMeta(item),
         cp: source.itemPower(item),
         def: item,
+        typeText: capitalise(item.kind),
+        rarity: capitalise(item.rarity),
+        costOf: NO_COST,
+        effectOf: () => source.itemEffectText?.(item) ?? '',
     };
 }
 
 function deckEntry(source, deck)
 {
     const cardIds = deck.cardIds || NO_ITEMS;
+    const meta = PluralStudioText('workspaceGallery.meta.deck', cardIds.length);
     return {
+        ...containerFacts(kinds.deck, meta),
         kind: kinds.deck,
         id: deck.id,
         name: deck.name,
         classId: deck.assignedClassId,
         cls: classLabel(source, deck.assignedClassId),
-        meta: PluralStudioText('workspaceGallery.meta.deck', cardIds.length),
+        meta,
         cp: 0,
         items: namesOf(cardIds, source.cards, card => card.id),
         def: deck,
@@ -113,13 +137,15 @@ function deckEntry(source, deck)
 function loadoutEntry(source, loadout)
 {
     const itemKeys = loadout.itemKeys || NO_ITEMS;
+    const meta = PluralStudioText('workspaceGallery.meta.loadout', itemKeys.length);
     return {
+        ...containerFacts(kinds.loadout, meta),
         kind: kinds.loadout,
         id: loadout.id,
         name: loadout.name,
         classId: loadout.assignedClassId,
         cls: classLabel(source, loadout.assignedClassId),
-        meta: PluralStudioText('workspaceGallery.meta.loadout', itemKeys.length),
+        meta,
         cp: 0,
         items: namesOf(itemKeys, source.items, item => item.key),
         def: loadout,

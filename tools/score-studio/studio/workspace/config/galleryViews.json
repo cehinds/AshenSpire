@@ -57,5 +57,102 @@
     "table": "list",
     "list": "list",
     "compact": "list"
+  },
+  "box": {
+    "$note": "The Boxes view. Every box is one size: the art over an info strip. detailParts are the facts of the muted line, in order, as keys of the row. artCrop is the part of a card's or gear's face the box shows as its art, as fractions of the face (x, y, width, height); the other kinds show their icon.",
+    "detailParts": [
+      "typeText",
+      "cls",
+      "rarity"
+    ],
+    "artCrop": {
+      "card": {
+        "x": 0.0278,
+        "y": 0.0796,
+        "w": 0.9444,
+        "h": 0.5507
+      },
+      "item": {
+        "x": 0.0794,
+        "y": 0.0344,
+        "w": 0.841,
+        "h": 0.4905
+      }
+    },
+    "icons": {
+      "loadout": "◈",
+      "deck": "▤"
+    },
+    "classes": {
+      "artBox": "box-art",
+      "icon": "box-icon",
+      "info": "box-info",
+      "cost": "box-cost",
+      "name": "box-name",
+      "details": "box-details",
+      "effect": "box-effect",
+      "head": "box-head"
+    },
+    "cropProperties": {
+      "x": "--crop-x",
+      "y": "--crop-y",
+      "w": "--crop-w"
+    }
+  },
+  "list": {
+    "$note": "The List view: one dense row per entry. order is every column in order; kindColumns are the columns each kind uses; widths are the column widths as css grid tracks; numeric columns are right-aligned. Heads are words in workspaceGallery.listHead.",
+    "order": [
+      "cost",
+      "name",
+      "type",
+      "class",
+      "rarity",
+      "effect"
+    ],
+    "kindColumns": {
+      "card": [
+        "cost",
+        "name",
+        "type",
+        "class",
+        "rarity",
+        "effect"
+      ],
+      "item": [
+        "name",
+        "type",
+        "class",
+        "rarity",
+        "effect"
+      ],
+      "deck": [
+        "name",
+        "class",
+        "effect"
+      ],
+      "loadout": [
+        "name",
+        "class",
+        "effect"
+      ]
+    },
+    "widths": {
+      "cost": "76px",
+      "name": "minmax(120px, 2fr)",
+      "type": "minmax(64px, 0.8fr)",
+      "class": "minmax(72px, 1fr)",
+      "rarity": "minmax(64px, 0.8fr)",
+      "effect": "minmax(140px, 3fr)"
+    },
+    "numeric": [
+      "cost"
+    ],
+    "classes": {
+      "head": "table-head list-head",
+      "cell": "cell list-cell",
+      "numeric": "num",
+      "empty": "list-cell-empty"
+    },
+    "widthsProperty": "--list-columns"
   }
 }
