@@ -222,3 +222,142 @@ Each step keeps output identical until the step that is meant to change behaviou
    all 237 moves, before the moves are deleted from the act files.
 4. Only step 6 may change a snapshot, and only for a character whose data was switched to built.
    Switching it back restores the snapshot.
+
+## 9. Studio surfaces
+
+Every surface below reads the kind registry (section 2). None names Character or Class in code.
+
+| Surface | What it shows |
+| --- | --- |
+| Gallery | Character cards and Class cards beside Loadouts, Decks, Cards and Items, with box art (`tile` in the kind file). The type picker lists every registered kind |
+| Solution Explorer | The containment tree from `hierarchy.json`: Characters > a character > Classes and Loadouts > Decks, Relics, Equipment > Cards. A flat folder per kind stays available |
+| Inspector | The kind's `sections` in order. Character: Identity (name, art, tier), Flags (`enemy`, `mode`), Stats, Classes, Loadouts, then Script (scripted) or AI (built). Class: Identity, Subclasses, Card pool, Loadouts offered, Class tree. Loadout: Class, Relics, Equipment slots, Decks. Deck: Order, Entries (copies; weight, repeat cap and lock for scripts), Reserve |
+| Code view | The record's JSON file, as today for cards and items |
+| Modules pane | Every module on or off, its mode, and every setting from its schema (AI profiles included) |
+
+The `enemy` flag and `mode` are plain fields. A section can declare `shownWhen` (a field value),
+so the Script and AI sections swap when `mode` changes, with no code.
+
+Building an enemy exactly like a player character:
+
+1. New > Character. Turn `enemy` on. Set `mode` to `built`.
+2. Drag a Class onto it (or create one from its right-click menu).
+3. Drag a Loadout onto it, or right-click > Create child > Loadout.
+4. Drag relics, equipment and decks onto the Loadout; drag cards onto the decks.
+5. Pick an AI profile in the AI section. Press Play in the Play pane to fight it.
+
+## 10. Composition, like Unity or Unreal
+
+All of it is generic over the kind registry and `hierarchy.json`, so it works for any kind in any
+game package.
+
+### 10.1 Drag and drop
+
+- Drop a child on a parent: allowed when a containment rule links the two kinds. A card onto a
+  deck, a deck, relic or item onto a loadout, a loadout onto a class or character, a class onto a
+  character.
+- Drag a link out of a parent to remove it. The record itself stays.
+- Drag a field onto a section, or a section onto a kind, in the kind editor: edits the kind file.
+- Drag a kind onto another kind in the hierarchy view: adds or moves a containment rule.
+- A drop the rules forbid shows why on hover and does nothing.
+
+### 10.2 Right-click menu on every object
+
+| Command | What it does |
+| --- | --- |
+| Create child > kind | A new record from the child kind's `template`, already linked |
+| Duplicate as variant | A new record with `extends` set to this one, holding only its overrides (the `extends` merge in `src/config/extendsMerge.js` the project already uses) |
+| Convert | Scripted to built and back (10.3); change kind where two kinds share fields |
+| Move to config | On a hard-coded value the coverage tool lists (10.4) |
+| Make built-in | The reverse, where it makes sense (10.4) |
+| Find references | Every record and file that links this one, from the containment rules and `whereUsed.json` |
+| Open in Code view | The record's JSON |
+
+The menu entries are data (`actions` in the kind file plus a shared default list), each a
+generic action id. A game adds a command by naming an action, not by writing a menu.
+
+### 10.3 Scripted and built, one action each way
+
+- Scripted to built: the script deck becomes a Loadout deck with `order: shuffle`; entry weights
+  stay as deck entry weights; phases stay as rules. Lossless: every field is kept.
+- Built to scripted: the active Loadout's first deck becomes the script with `order: weighted`;
+  weights the deck lacks take the AI profile's `kindWeights`. The old values are kept in the record
+  so switching back is lossless.
+- The conversion is a pure data transform in the Studio action registry; the proof is a round-trip
+  test (A to B to A equals A) over every character.
+
+### 10.4 Move to config, and back
+
+`tools/studio-coverage.mjs` already lists hard-coded JS tables as sources (`#anchor` rules).
+"Move to config" turns one into data:
+
+1. Studio shows the hard-coded table with its file and anchor.
+2. It writes a JSON entry in the game package with a `$note`, under the content pipeline
+   (`content/source/*.json` read through `src/content/balance.js` as `balance.<name>`).
+3. A codemod rewrites the code to read it. It only handles safe shapes: a constant number, a
+   constant string list, a constant table of numbers and strings. Anything else is listed as
+   "needs a coder" with the reason.
+4. It runs the output-unchanged proof (the game build and the seeded replays before and after).
+5. It lands as a branch with one commit for review, not as a direct save.
+
+"Make built-in" is the reverse and is offered only where code is the better home: a scripted
+character's moves (10.3 is that case), or a value a module marks `internal` (caches and contract
+codes stay in code, per CODE-STYLE).
+
+## 11. Full control: what the ratchet counts
+
+"I want full control over the game via the tool." The end state is measurable:
+
+- 100% of game config sources have a Studio surface, as counted by
+  `node tools/studio-coverage.mjs` (492 sources and 27% today).
+- Engine knobs count as sources: AI profiles and policies, rule toggles (the simple-combat flags),
+  module switches and settings, and hook and trigger vocabularies (`engine/mechanics`, effect and
+  trigger DSL lists). Each is readable and editable through the schema-drawn surfaces.
+- A ratchet test in CI fails when coverage drops, when a new config file lands without a rule, or
+  when a JS file gains a tunable literal (the literal counter in
+  `tools/score-studio-literal-baseline.mjs`, extended from Studio to `src/` and `engine/`).
+- The floor rises each phase: the target per phase is in COVERAGE-PLAN.md.
+
+## 12. Using it for another game
+
+A new game is a new folder, `games/<game>/`. It needs:
+
+| Part | What |
+| --- | --- |
+| `game.json` | Manifest: id, core version, modules, packs, and a `studio` block naming the kinds folder, `hierarchy.json`, sections, field sets, text table and adapter |
+| `studio/kinds/*.json`, `studio/hierarchy.json` | Its record kinds and containment rules |
+| `studio/sections/`, `studio/fieldSets/` | Its Game content sections and field sets |
+| `bundles/`, `presets/` | Module choice and settings |
+| `packs/` | Its content |
+| `ui/screens/*.json` | Its screens, over the shared `engine/ui/` components |
+| `studio/adapter.js` | Optional game code Studio may call (card text, scoring). The only place Studio reaches game code |
+
+Studio opens a game from the project file or `--game games/<game>`; it reads the manifest, then
+everything else from the paths the manifest names. Storage keys and file schema names come from
+the manifest id.
+
+## 13. Where today's code breaks the split
+
+Ordered by how much each blocks the work above. Each is a Phase 0 task in COVERAGE-PLAN.md.
+
+| # | Violation | Where | Blocks |
+| --- | --- | --- | --- |
+| 1 | Record kinds are wired in code: per-kind branches in about 13 files, while their names sit in three configs | `studio/galleryContentKinds.js`, `workspace/gallery/galleryEntries.js`, `workspace/explorer/explorerModel.js`, `workspace/code/codeDocuments.js`, `tile*Actions.js`, `boxArt/boxArtRecords.js`, `workspace/deploy/*`; configs `galleryToolbar.json`, `workspace/config/gallery.json`, `workspace/config/explorer.json` | Character and Class kinds, every new kind |
+| 2 | The Inspector is per kind in code (card and item sections); only the Game content tab draws fields from config | `workspace/inspector/*` | Inspector for new kinds |
+| 3 | No containment model: decks hold `cardIds`, loadouts hold `itemKeys` and `assignedClassId`, deploy targets are `class:deck` strings | `customDecks.js`, `loadoutStore.js`, `studioDeploy.json` | Drag and drop, hierarchy, re-parenting |
+| 4 | Save is per kind | `loadoutStore.js`, `customDecks.js`, `studio/packCardSave.js`, `studio/itemEdits.js`, `studioSaveFiles.json` | Saving new kinds |
+| 5 | The game's sections and field sets live inside Studio | `tools/score-studio/contentEditor/contentEditor.json`, `sections/`, `fieldSets/` | Other games |
+| 6 | Class ids written in Studio code | `deckCatalog.js`, `studio/cardModel.js`, `studio/studioState.js`, `studioToolsModal.js` | Class records |
+| 7 | Subclasses are a JS table in the game code | `src/model/subclassCardGenerator.js` `definitions` | Class records |
+| 8 | 121 Studio files import game code from `src/` directly (`textTemplate`, `combatPower`, scoring, `chargedCost`) | `tools/score-studio/**` | Other games |
+| 9 | Engine kernel names AshenSpire content kinds and tags (`enemyCards`, `enemyRelics`, `character.enemy`, about 24 places) | `engine/kernel/gameConfig.js` | Kinds as data in the engine |
+| 10 | Module manifests hold game instances (`minion`, `elite`, `boss`) | `engine/modules/enemies/module.json` | Other games |
+| 11 | Storage keys and schema names say `ashenspire` (27 lines) | `cardEditorDock.js`, `customDecks.js`, `galleryZoom.js` and others | Other games |
+
+A guard test keeps the split: it fails when Studio or engine core code names a kind, class,
+character or card id from a game package, the word `ashenspire`, or imports from `src/` or
+`games/` outside the adapter. Today's hits go in a baseline that may only shrink.
+
+## 14. Open questions
+
+Phrased as A-or-B in the report and in COVERAGE-PLAN.md, "Decisions needed".
