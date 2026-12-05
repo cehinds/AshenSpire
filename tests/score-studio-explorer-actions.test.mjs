@@ -64,7 +64,7 @@ const source = {
     ],
     cards: [
         {
-            id: 'core.strike',
+            id: 'fixture.cardA',
             name: 'Strike',
             changed: true,
         },
@@ -95,7 +95,7 @@ const source = {
 };
 const files = ExplorerFiles(source);
 const fileAt = (path) => files.find((file) => file.path === path);
-const strike = fileAt('cards/core.strike.json');
+const strike = fileAt('cards/fixture.cardA.json');
 const guard = fileAt('cards/core.guard.json');
 const sword = fileAt('equipment/weapon.sword.json');
 const deck = fileAt('decks/starter.json');
@@ -185,7 +185,7 @@ test('Active keeps the selected record, the open lists and the open tabs', () =>
 {
     const active = ActivePaths(files, {
         tabPaths: [cardsSave.path],
-        selected: { card: 'core.strike' },
+        selected: { card: 'fixture.cardA' },
         openLists: { deck: ['starter'] },
     });
     assert.deepEqual([...active].sort(), [
@@ -222,7 +222,7 @@ test('Content only hides the engine and tool folders', () =>
         sword.path,
     ].sort());
     assert.ok(IsEnginePath('games/ashenspire/packs/core/cards.json'));
-    assert.ok(!IsEnginePath('cards/core.strike.json'));
+    assert.ok(!IsEnginePath('cards/fixture.cardA.json'));
 });
 
 test('search matches the path or the record name, any letter case', () =>
@@ -239,7 +239,7 @@ test('filters combine: each one narrows what the others leave', () =>
         ...DefaultFilters(),
         changed: true,
         contentOnly: true,
-        query: 'core',
+        query: 'fixture',
     };
     assert.deepEqual(FilterFiles(files, state).map((file) => file.path), [strike.path]);
     const none = {
@@ -274,7 +274,7 @@ test('the filter state round-trips and bad text gives the defaults', () =>
 {
     const state = {
         ...DefaultFilters(),
-        query: 'strike',
+        query: 'search text',
         changed: true,
         sync: true,
     };
@@ -320,7 +320,7 @@ test('the add payload names the kind, the ids and the target the tile handler ta
 {
     assert.deepEqual(AddPayload(strike, deck), {
         kind: 'card',
-        ids: ['core.strike'],
+        ids: ['fixture.cardA'],
         targetKind: 'deck',
         targetId: 'starter',
     });
@@ -430,13 +430,13 @@ test('a gallery selection and a Deploy row change reach the explorer', () =>
 test('Follow the selection follows the kind selected last, the card first by default', () =>
 {
     const selected = {
-        card: 'core.strike',
+        card: 'fixture.cardA',
         item: 'weapon.sword',
     };
     assert.equal(SelectedPath(files, selected), strike.path);
     assert.equal(SelectedPath(files, selected, 'card'), strike.path);
     assert.equal(SelectedPath(files, selected, 'item'), sword.path);
-    assert.equal(SelectedPath(files, { card: 'core.strike' }, 'item'), strike.path);
+    assert.equal(SelectedPath(files, { card: 'fixture.cardA' }, 'item'), strike.path);
     assert.equal(SelectedPath(files, {}, 'item'), null);
 });
 
