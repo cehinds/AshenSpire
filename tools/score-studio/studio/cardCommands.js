@@ -21,7 +21,7 @@ import {
 } from './cardGallery.js';
 import { SyncAllViews } from './views.js';
 import { RenderInspector } from './inspector.js';
-import { SelectedCardDef } from './cardEdit.js';
+import { EnableAutoText, SelectedCardDef } from './cardEdit.js';
 import { PackBaselineCardOf } from './packCardSave.js';
 import { AutoNameFor } from './naming.js';
 import { TextFromEffects } from './effectText.js';
@@ -90,10 +90,12 @@ function insertNewCard(build, { autoName = false, message })
 
 function blankCard(id)
 {
-    return NormalizeStudioCard({
+    const card = NormalizeStudioCard({
         id,
         ...Clone(commandTable.blankCard),
     });
+    card.textTemplate = TextFromEffects(card);
+    return card;
 }
 
 // Forgets the studio's scored copies of a card, live and committed.
@@ -226,6 +228,7 @@ function deleteCard()
 /** New > Blank: the card New has always made. */
 export function CreateBlankCard()
 {
+    EnableAutoText();
     insertNewCard(blankCard, {
         autoName: false,
         message: StudioText(CommandText.blankAdded),

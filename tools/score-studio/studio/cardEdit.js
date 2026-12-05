@@ -4,6 +4,7 @@ import { RefreshSubclassCard } from '../../../src/model/subclassCardGenerator.js
 import { CreateEditBursts } from '../workingContext.js';
 import { state } from './studioState.js';
 import { Clone } from './studioCore.js';
+import { WriteStoredJson } from './studioEnv.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAutoNames } from './naming.js';
@@ -43,6 +44,17 @@ export function CreateEditBurst()
 function isAutoText()
 {
     return Boolean(document.getElementById(AUTO_TEXT_TOGGLE_ID)?.checked);
+}
+
+/** Turns Auto text on: the toggle shows it and the choice is kept, as when it is clicked. */
+export function EnableAutoText()
+{
+    const toggle = document.getElementById(AUTO_TEXT_TOGGLE_ID);
+    if (toggle)
+    {
+        toggle.checked = true;
+    }
+    WriteStoredJson(AUTO_TEXT_KEY, true);
 }
 
 function applyAutoText(def)
