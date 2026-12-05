@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-05
 
+- **Score Studio's menus open under their button** ([#3260](https://github.com/cehinds/AshenSpire/pull/3260), `0.7.5.468`). File, Tools and Window no longer cover the menu bar; every dropdown opens right below the control that opened it.
 - **Score Studio opens with a working set of panes** ([#3255](https://github.com/cehinds/AshenSpire/pull/3255), `0.7.5.468`). The Default layout shows Gallery, Code, Solution Explorer, Properties, Terminal and Output; Deploy & Lists is off until you open it. Use Window > Reset layout to see it if Studio kept your old layout.
 
 ## 2026-12-04
