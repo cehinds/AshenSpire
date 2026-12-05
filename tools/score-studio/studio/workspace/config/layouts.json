@@ -21,6 +21,14 @@
       "center": ["C:loadout", "C:deck", "C:card", "C:item"]
     },
     "floats": {},
+    "toolbars": {
+      "top": [["selection", "history", "codeTools", "search", "view", "filter"]],
+      "bottom": [],
+      "left": [],
+      "right": [],
+      "panes": {},
+      "floats": {}
+    },
     "autoHide": { "left": false, "right": false, "bottom": true },
     "paneHidden": { "left": [], "right": [], "bottom": [] },
     "paneHome": {},
@@ -61,7 +69,18 @@
       {
         "id": "coding",
         "open": ["K", "U", "N", "L"],
-        "autoHide": { "bottom": false }
+        "autoHide": { "bottom": false },
+        "toolbars": {
+          "top": [
+            ["selection", "history", "search", "view", "filter"],
+            ["codeTools"]
+          ],
+          "bottom": [],
+          "left": [],
+          "right": [],
+          "panes": {},
+          "floats": {}
+        }
       },
       {
         "id": "playtesting",

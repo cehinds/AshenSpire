@@ -173,5 +173,17 @@
     "structure": "Structure: overwrites, repeats and parents",
     "breakpoint": "Toggle a breakpoint on this line (F9)",
     "recentPlaces": "Recent places"
+  },
+  "toolbars": {
+    "$note": "The movable toolbars: each one's name, and the tip of the grip you drag it by.",
+    "names": {
+      "selection": "Selection",
+      "history": "History",
+      "codeTools": "Code tools",
+      "search": "Search",
+      "view": "View",
+      "filter": "Filter"
+    },
+    "gripTip": "Drag to move this toolbar"
   }
 }

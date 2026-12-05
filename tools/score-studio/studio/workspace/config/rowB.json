@@ -88,7 +88,6 @@
     "keys": [
       "selectAll",
       "count",
-      "spacer",
       "history",
       "codeTools",
       "search",
@@ -101,8 +100,48 @@
     "keyAttribute": "key",
     "itemSelector": "#toolbar > [data-key]"
   },
+  "toolbars": {
+    "$note": "Movable toolbars: Row B's controls grouped into named bars (words in studioText/workspaceRowB.json toolbars). The placement lives in the panels (layouts.json defaultPanels.toolbars).",
+    "groups": [
+      { "id": "selection", "keys": ["selectAll", "count"] },
+      { "id": "history", "keys": ["history"] },
+      { "id": "codeTools", "keys": ["codeTools"] },
+      { "id": "search", "keys": ["search", "typeDropdown", "classDropdown"] },
+      { "id": "view", "keys": ["display", "group"] },
+      { "id": "filter", "keys": ["filter"] }
+    ],
+    "classes": {
+      "bar": "tb-bar",
+      "grip": "tb-grip",
+      "row": "tb-tray-row",
+      "tray": "tb-tray",
+      "paneRow": "tb-pane-row",
+      "edgePrefix": "tb-edge-",
+      "floatWin": "tb-float",
+      "floatTitle": "tb-float-title",
+      "vertical": "tb-vertical"
+    },
+    "ids": {
+      "bottomTray": "tray-bottom",
+      "leftTray": "tray-left",
+      "rightTray": "tray-right",
+      "floatsLayer": "toolbar-floats"
+    },
+    "attributes": {
+      "toolbar": "data-toolbar",
+      "role": "toolbar"
+    },
+    "gripGlyph": "⋮",
+    "edges": ["top", "bottom", "left", "right"],
+    "topEdge": "top",
+    "verticalEdges": ["left", "right"],
+    "placementKeys": {
+      "panes": "panes",
+      "floats": "floats"
+    }
+  },
   "customize": {
-    "$note": "Customize toolbar: which controls can be hidden and reordered (the spacer and the type and class buttons stay as the row sets them), where the choice is kept, and the popover's markup.",
+    "$note": "Customize toolbar: which controls can be hidden and reordered (the type and class buttons stay as the row sets them), where the choice is kept, and the popover's markup.",
     "parts": [
       "selectAll",
       "count",
