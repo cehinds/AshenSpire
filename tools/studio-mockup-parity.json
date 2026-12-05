@@ -18,8 +18,8 @@
   "mockup": {
     "defaultPath": "docs/design/mockup/studio-workspace-mockup.html",
     "clearStorageKeys": ["ashenspire.studioMockup.state.v1"],
-    "$note_normaliseCss": "Lays out the mockup for the compare; the view button keeps one icon (owner, 2026-12-04: it shows the last picked choice); docks have no dock bar (owner, 2026-12-05).",
-    "normaliseCss": ".controls,.notes,.lbl{display:none!important}body{margin:0!important}.page,.frame-wrap{padding:0!important;gap:0!important;margin:0!important}.frame{height:100vh!important}.view-btn .ic:first-child{display:none!important}.dock-bar{display:none!important}"
+    "$note_normaliseCss": "Lays out the mockup for the compare; the view button keeps one icon (owner, 2026-12-04: it shows the last picked choice); docks have no dock bar and every pane head starts at 10px, one grip column (owner, 2026-12-04).",
+    "normaliseCss": ".controls,.notes,.lbl{display:none!important}body{margin:0!important}.page,.frame-wrap{padding:0!important;gap:0!important;margin:0!important}.frame{height:100vh!important}.view-btn .ic:first-child{display:none!important}.dock-bar{display:none!important}.node-head{padding-left:10px!important}"
   },
   "studio": {
     "defaultPath": "tools/score-studio/index.html?layout=Default",

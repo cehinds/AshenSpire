@@ -41,7 +41,7 @@
   "kinds": ["loadout", "deck", "card", "item"],
   "cardSections": ["E2", "E3", "E4", "E6", "E5"],
   "fixedHeight": ["H"],
-  "$note_dockBar": "showDockBar draws the dock bar (a dock's name, whole-dock pin and drag grip) over a dock holding dockBarMinPanes or more panes. Off (owner, 2026-12-05): each pane keeps its own pin.",
+  "$note_dockBar": "showDockBar draws the dock bar (a dock's name, whole-dock pin and drag grip) over a dock holding dockBarMinPanes or more panes. Off (owner, 2026-12-04): each pane keeps its own pin.",
   "showDockBar": false,
   "dockBarMinPanes": 2,
   "defaultStackSlot": 99,
