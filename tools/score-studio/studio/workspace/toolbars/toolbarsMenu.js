@@ -1,13 +1,13 @@
-// Reset toolbars: a row beside Customize gallery toolbar in the menus' Show section. It puts
+// Reset toolbars: a row in View > Toolbars, beside Customize gallery toolbar. It puts
 // every toolbar back where the default layout has it; the dock keeps the rest of the layout.
 import rowB from '../config/rowB.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { WorkspaceToast } from '../kit/toast.js';
-import { RegisterShowRows } from '../menus/menuChrome.js';
+import { RegisterMenuSection } from '../menus/menubar.js';
 import { MutatePanels } from '../panels/panelsStore.js';
 import { DefaultToolbarPlacement } from './toolbarsModel.js';
 
-const { textKeys } = rowB.toolbars;
+const { textKeys, menuSection } = rowB.toolbars;
 
 /** Puts every toolbar back in its default place. */
 export function ResetToolbars()
@@ -28,8 +28,8 @@ function resetRow()
     };
 }
 
-/** Adds the Reset toolbars row to the menus' Show section. */
+/** Adds the Reset toolbars row to View > Toolbars. */
 export function InstallToolbarsMenu()
 {
-    RegisterShowRows(() => [resetRow()]);
+    RegisterMenuSection(menuSection, () => [resetRow()]);
 }

@@ -103,12 +103,21 @@ function provided(name)
     return (sectionProviders.get(name) ?? []).flatMap((provider) => provider());
 }
 
+// Sections only other areas fill (View > Toolbars): their rows are whatever registers.
+function providedSections()
+{
+    return Object.fromEntries(
+        menuMap.providedSections.map((name) => [name, () => provided(name)]),
+    );
+}
+
 const SECTIONS = {
     view: () => [...ViewMenuItems(), ...provided('view')],
     layouts: LayoutRows,
     show: ShowRows,
     debug: DebugRows,
     menuBar: MenuBarRows,
+    ...providedSections(),
 };
 
 const DEPS = {

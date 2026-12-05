@@ -128,6 +128,8 @@
       "right": "tray-right"
     },
     "floatsLayerId": "toolbar-floats",
+    "menuSection": "toolbars",
+    "$note_menuSection": "The View menu section (menus/menuMap.json) that holds Customize, the pin and Reset toolbars.",
     "attributes": {
       "toolbar": "data-toolbar",
       "role": "role",
