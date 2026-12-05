@@ -8,6 +8,7 @@ import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
 import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
 import { KindOfSection } from '../panels/panelsShared.js';
 import { FillSectionHost, MarkCurrentTiles, RedrawGallery } from './galleryGrid.js';
+import { ApplyGalleryLayout } from './galleryLayout.js';
 import { SetGalleryRedrawer, SetGallerySelectedHandler } from './galleryRedraw.js';
 import { RestoreShownTypes } from './galleryShownMemory.js';
 import { InstallTileContextMenu } from './galleryTileMenu.js';
@@ -33,7 +34,11 @@ export function InstallGallery()
         return;
     }
     installed = true;
-    const redraw = CreateCoalescedRender(RedrawGallery);
+    const redraw = CreateCoalescedRender(() =>
+    {
+        ApplyGalleryLayout();
+        RedrawGallery();
+    });
     SetGalleryRedrawer(redraw.Request);
     SetGallerySelectedHandler(MarkCurrentTiles);
     REDRAWING_EVENTS.forEach(name => OnStudioEvent(name, redraw.Request));

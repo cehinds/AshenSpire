@@ -16,6 +16,7 @@ import { RememberTileEntry, TileMenuEntries } from './galleryTileMenu.js';
 
 const { classes, tags, attributes, selectors, kinds, limits, faceKinds } = gallery;
 const FACE_KINDS = new Set(faceKinds);
+const CARD_SIZED_KINDS = new Set(gallery.cardSizedKinds.kinds);
 const SELECT_KEYS = new Set([KeyName.Enter, KeyName.Space]);
 const TAB_STOP = 0;
 
@@ -34,7 +35,7 @@ function tileClassNames(entry, view)
     {
         names.push(classes.justAdded);
     }
-    if (FACE_KINDS.has(entry.kind))
+    if (CARD_SIZED_KINDS.has(entry.kind))
     {
         names.push(classes.cardShape);
     }

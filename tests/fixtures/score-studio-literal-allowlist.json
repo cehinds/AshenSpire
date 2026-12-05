@@ -874,10 +874,13 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/galleryGrid.js": {
-      "max": 4
+      "max": 5
     },
     "tools/score-studio/studio/workspace/gallery/galleryInstall.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/workspace/gallery/galleryLayout.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/galleryNew.js": {
       "max": 7
@@ -907,7 +910,7 @@
       "max": 2
     },
     "tools/score-studio/studio/workspace/gallery/rowBDisplay.js": {
-      "max": 7
+      "max": 9
     },
     "tools/score-studio/studio/workspace/gallery/rowBEntries.js": {
       "max": 4

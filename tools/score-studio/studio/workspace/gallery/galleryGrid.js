@@ -12,11 +12,13 @@ import { GalleryEntries } from './galleryStudioSource.js';
 import { NewTile } from './galleryNew.js';
 import { RenderTile } from './galleryTile.js';
 
-const { classes, tags, selectors, modes, kinds, limits, tableColumns, faceKinds } = gallery;
+const { classes, tags, selectors, modes, kinds, limits, tableColumns, layout } = gallery;
+const CARD_SIZED_KINDS = gallery.cardSizedKinds.kinds;
 const settings = {
     queryOf: () => '',
     filterRows: rows => rows,
     displayOf: () => modes.default,
+    isShown: () => true,
 };
 const previousIds = new Map();
 let pass = null;
@@ -25,7 +27,8 @@ let flash = {
     id: null,
 };
 
-/** Replaces any of the gallery's inputs: queryOf(), filterRows(rows, kind), displayOf(kind). */
+/** Replaces any of the gallery's inputs: queryOf(), filterRows(rows, kind), displayOf(kind),
+ * isShown(kind). */
 export function ConfigureGallery(changes)
 {
     Object.assign(settings, changes);
@@ -83,7 +86,8 @@ function setMode(tiles, mode, kindList)
     const stale = [...tiles.classList].filter(name => name.startsWith(classes.modePrefix));
     tiles.classList.remove(...stale);
     tiles.classList.add(`${classes.modePrefix}${mode}`);
-    tiles.classList.toggle(classes.cardTiles, kindList.some(kind => faceKinds.includes(kind)));
+    const isCardSized = kindList.some(kind => CARD_SIZED_KINDS.includes(kind));
+    tiles.classList.toggle(classes.cardTiles, isCardSized);
 }
 
 function rowsOf(kindList)
@@ -130,7 +134,7 @@ function sectionHosts()
             host,
             kind: kindOfHost(host),
         }))
-        .filter(section => section.kind in kinds);
+        .filter(section => section.kind in kinds && !section.host.hidden);
 }
 
 /** Fills one section host (a well node or a docked pane body) from Studio's data. */
@@ -139,6 +143,13 @@ export function FillSectionHost(host, kind)
     const tiles = host.querySelector(selectors.tiles);
     if (!tiles || !(kind in kinds))
     {
+        return;
+    }
+    if (!settings.isShown(kind))
+    {
+        tiles.replaceChildren(
+            El(tags.div, layout.emptyClass, StudioText('workspaceGallery.empty.hiddenByFilter')),
+        );
         return;
     }
     FillTiles(tiles, [kind], host.querySelector(selectors.head));
