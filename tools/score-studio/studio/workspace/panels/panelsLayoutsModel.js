@@ -4,6 +4,7 @@
 import { StudioText } from '../../../studioText.js';
 import { MoveTo, HomeTarget } from './panelsModelMove.js';
 import { Detach } from './panelsModel.js';
+import { GroupById, WellGroupOf } from './panelsModelWell.js';
 import { NormalizeLayout } from './panelsNormalize.js';
 import { PlacedPanel } from './panelsQueries.js';
 import {
@@ -88,6 +89,15 @@ export function BuiltInLayouts()
     });
 }
 
+function showWellTab(panels, id)
+{
+    const groupId = id && WellGroupOf(panels, id);
+    if (groupId)
+    {
+        GroupById(panels, groupId).active = id;
+    }
+}
+
 /**
  * Applies a recipe on top of the panels: hides panes, opens panes at their homes and sets
  * which docks fold to an edge. Returns where the game should open, if the recipe says.
@@ -103,6 +113,7 @@ export function ApplyRecipe(panels, recipe)
         MoveTo(panels, id, HomeTarget(panels, id));
     });
     Object.assign(panels.autoHide, recipe.autoHide || {});
+    showWellTab(panels, recipe.activeTab);
     NormalizeLayout(panels);
     return recipe.gameWhere || null;
 }
