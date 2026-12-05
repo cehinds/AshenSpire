@@ -10,8 +10,11 @@ import {
   DefaultPanels,
   PanelsLayoutJson,
 } from '../tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js';
+import { Detach } from '../tools/score-studio/studio/workspace/panels/panelsModel.js';
+import { RaisedOrder } from '../tools/score-studio/studio/workspace/panels/panelsFloat.js';
+import { HidePane } from '../tools/score-studio/studio/workspace/panels/panelsModelDocks.js';
 import { NormalizeLayout } from '../tools/score-studio/studio/workspace/panels/panelsNormalize.js';
-import { DockZoneOf } from '../tools/score-studio/studio/workspace/panels/panelsQueries.js';
+import { DockZoneOf, HiddenZoneOf } from '../tools/score-studio/studio/workspace/panels/panelsQueries.js';
 
 const PANE = 'F';
 const FLOAT_RECT = { x: 40, y: 40, w: 320, h: 240 };
@@ -69,4 +72,35 @@ test('the remembered place, with its zone, survives a saved layout round trip', 
   assert.equal(loaded.paneHome[PANE].zone, 'left');
   DockBack(loaded, PANE);
   assert.equal(DockZoneOf(loaded, PANE), 'left');
+});
+
+test('floating a pane from an auto-hide flyout keeps the place it was hidden from', () =>
+{
+  const panels = fresh();
+  MoveTo(panels, PANE, { type: 'zone', zone: 'left' });
+  HidePane(panels, PANE);
+  assert.equal(HiddenZoneOf(panels, PANE), 'left');
+  MoveTo(panels, PANE, floatTarget);
+  assert.equal(HiddenZoneOf(panels, PANE), null);
+  assert.ok(panels.floats[PANE]);
+  DockBack(panels, PANE);
+  assert.equal(DockZoneOf(panels, PANE), 'left');
+  assert.equal(panels.floats[PANE], undefined);
+});
+
+test('a pressed floating window goes last in the stacking order, the rest keep theirs', () =>
+{
+  assert.deepEqual(RaisedOrder(['a', 'b', 'c'], 'a'), ['b', 'c', 'a']);
+  assert.deepEqual(RaisedOrder(['a', 'b', 'c'], 'c'), ['a', 'b', 'c']);
+});
+
+test('pinning a floated pane whose old stack was closed docks it in the saved dock', () =>
+{
+  const panels = fresh();
+  MoveTo(panels, PANE, floatTarget);
+  Detach(panels, 'P');
+  DockBack(panels, PANE);
+  assert.equal(panels.floats[PANE], undefined);
+  assert.equal(DockZoneOf(panels, PANE), 'right');
+  assert.equal(panels.tree.P.includes(PANE), false);
 });

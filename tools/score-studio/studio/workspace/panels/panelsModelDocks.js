@@ -15,11 +15,11 @@ import {
     HomeKind,
     HomeKinds,
     IsDockStack,
+    IsReachable,
     IsSplit,
     IsTabGroup,
     ListForContainerKey,
     ListForKey,
-    PlacedPanel,
     ZoneOf,
 } from './panelsQueries.js';
 import {
@@ -78,13 +78,19 @@ export function HidePane(panels, id)
     return true;
 }
 
-/** Remembers where a docked pane sits (and its dock) just before it floats out of the docks. */
+/** Remembers where a docked or auto-hidden pane sits (and its dock) just before it floats. */
 export function RememberDockedPlace(panels, id)
 {
     const place = placeOf(panels, id);
     if (place)
     {
         panels.paneHome[id] = { ...place, zone: DockZoneOf(panels, id) };
+        return;
+    }
+    const hiddenZone = HiddenZoneOf(panels, id);
+    if (hiddenZone && panels.paneHome[id])
+    {
+        panels.paneHome[id].zone = hiddenZone;
         return;
     }
     if (!panels.floats[id])
@@ -97,7 +103,7 @@ export function RememberDockedPlace(panels, id)
 function homeList(panels, home)
 {
     const list = ListForKey(panels, home.key);
-    if (!list)
+    if (!list || !IsReachable(panels, home.key))
     {
         return null;
     }
@@ -128,7 +134,7 @@ function restoreHome(panels, id, zone, home)
         return;
     }
     const partnerPlaced = home.partner
-        && PlacedPanel(panels, home.partner)
+        && IsReachable(panels, home.partner)
         && !HiddenEntryOf(panels, home.partner);
     if (partnerPlaced && home.kind === HomeKinds.Group)
     {

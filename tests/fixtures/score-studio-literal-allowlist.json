@@ -1267,7 +1267,7 @@
       "max": 3
     },
     "tools/score-studio/studio/workspace/panels/panelsFloat.js": {
-      "max": 8
+      "max": 9
     },
     "tools/score-studio/studio/workspace/panels/panelsFloatWindows.js": {
       "max": 0
