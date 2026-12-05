@@ -22,6 +22,10 @@
       "override": ["override"]
     },
     "derivedPrefix": "@",
+    "forgetsUpgradeAuto": {
+      "$note": "A section that restores these keys also drops the card's stored upgrade Auto choice, so the mode is read from the restored text (a section Undo is a new edit, not a history step).",
+      "keys": ["upgrade"]
+    },
     "regeneratesText": {
       "$note": "Sections whose Undo or Back to applied lets Auto text rewrite the card text from the restored mechanics (custom text is kept). Card text (E5) restores its own text instead.",
       "E2": true,

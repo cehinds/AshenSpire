@@ -6,6 +6,7 @@ import { GetCardTarget, SetCardTarget } from '../../cardModel.js';
 import { state } from '../../studioState.js';
 import { DropStaleTextClauses } from '../../cardText.js';
 import { HpCostOp, SetHpCost } from '../../cardInspectorEdits.js';
+import { ForgetUpgradeAutoText } from '../../upgradeAutoText.js';
 import { SetSectionDerivedReader } from './sectionMemory.js';
 import { WithCardSelected } from './cardFieldEdits.js';
 
@@ -89,6 +90,15 @@ function dropTextOfRemovedMechanics(sectionId, def, dropStale)
     }
 }
 
+function forgetUpgradeAuto(sectionId, def)
+{
+    const restored = memory.keys[sectionId] ?? [];
+    if (memory.forgetsUpgradeAuto.keys.some((key) => restored.includes(key)))
+    {
+        ForgetUpgradeAutoText(def);
+    }
+}
+
 /** The edit that puts the slice's keys on a card; dropStale clears text of removed mechanics. */
 export function RestoreKeysEdit(sectionId, data, dropStale = DropStaleTextClauses)
 {
@@ -105,6 +115,7 @@ export function RestoreKeysEdit(sectionId, data, dropStale = DropStaleTextClause
         }
         restoreDerived(sectionId, def, data);
         dropTextOfRemovedMechanics(sectionId, def, dropStale);
+        forgetUpgradeAuto(sectionId, def);
     };
 }
 

@@ -15,6 +15,7 @@ await import('../tools/score-studio/studio/cardEdit.js');
 const { RestoreKeysEdit } = await import(
   '../tools/score-studio/studio/workspace/inspector/sectionSliceEdit.js'
 );
+const AutoText = await import('../tools/score-studio/studio/upgradeAutoText.js');
 
 const EFFECTS = 'E3';
 const TEXT = 'E5';
@@ -101,4 +102,22 @@ test('an import whose value is the wrong kind changes nothing and names the key'
   const result = MergedImport(EFFECTS, card, { effects: 'not a list' });
   assert.deepEqual(result.mismatched, ['effects']);
   assert.equal(result.slice, undefined);
+});
+
+test('restoring Upgrades drops the stored Auto choice so the custom text stays custom', () =>
+{
+  const UPGRADES = 'upgrades';
+  const custom = {
+    textTemplate: 'Custom upgrade words.',
+    effects: [],
+  };
+  const card = {
+    id: 'upgrade-restore-card',
+    effects: [DAMAGE],
+    upgrade: structuredClone(custom),
+  };
+  AutoText.SetUpgradeAutoText(card, true);
+  assert.equal(AutoText.IsUpgradeAutoText(card), true);
+  RestoreKeysEdit(UPGRADES, { upgrade: custom }, () => undefined)(card);
+  assert.equal(AutoText.IsUpgradeAutoText(card), false);
 });
