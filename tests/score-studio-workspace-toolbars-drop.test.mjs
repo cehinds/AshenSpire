@@ -155,3 +155,61 @@ test('the end-of-top-row target', () =>
     assert.equal(moved.top[0].at(-1), model.ToolbarIds()[0]);
     assert.equal(model.TopEndTarget({ ...placement, top: [] }).kind, 'newRow');
 });
+
+const mark = await import('../tools/score-studio/studio/workspace/toolbars/toolbarsDropMark.js');
+
+const MARK_CASES = [
+    {
+        name: 'an insertion bar between two bars of a top row',
+        target: { kind: 'edge', edge: 'top', row: 0, index: 1 },
+        kind: 'insert',
+        inside: box(100, 50, 110, 78),
+    },
+    {
+        name: 'an insertion bar across a left row',
+        target: { kind: 'edge', edge: 'left', row: 0, index: 1 },
+        kind: 'insert',
+        inside: box(6, 200, 80, 210),
+    },
+    {
+        name: 'a line above the first top row',
+        target: { kind: 'newRow', edge: 'top', row: 0 },
+        kind: 'line',
+        inside: box(0, 40, 1000, 50),
+    },
+    {
+        name: 'a line on an empty bottom edge sits at its anchor',
+        target: { kind: 'newRow', edge: 'bottom', row: 0 },
+        kind: 'line',
+        inside: box(0, 670, 1000, 690),
+    },
+    {
+        name: 'the pane head is highlighted',
+        target: { kind: 'pane', paneId: 'P', index: 0 },
+        kind: 'pane',
+        inside: box(700, 200, 990, 260),
+    },
+    {
+        name: 'a float shows the bar outline at its spot',
+        target: { kind: 'float', x: 40, y: 50 },
+        kind: 'float',
+        inside: box(40, 50, 140, 80),
+    },
+];
+
+MARK_CASES.forEach(({ name, target, kind, inside }) =>
+{
+    test(`mark: ${name}`, () =>
+    {
+        const geo = geometry();
+        geo.edges.bottom.anchor = 676;
+        const result = mark.ToolbarDropMark(target, geo);
+        assert.equal(result.kind, kind);
+        const centre = {
+            x: result.left + result.width / 2,
+            y: result.top + result.height / 2,
+        };
+        assert.ok(centre.x >= inside.left && centre.x <= inside.right, name);
+        assert.ok(centre.y >= inside.top && centre.y <= inside.bottom, name);
+    });
+});

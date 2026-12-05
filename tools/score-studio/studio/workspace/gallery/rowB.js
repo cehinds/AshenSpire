@@ -289,7 +289,13 @@ function bindReorder()
 {
     ToolbarBars().forEach(bar => MakeReorderable(bar, {
         itemSelector: toolbarOrder.itemSelector,
-        axis: REORDER_AXIS,
+        // Read at each move: a bar in a left or right tray runs down, so it reorders by y.
+        get axis()
+        {
+            return bar.closest(rowB.toolbars.selectors.vertical)
+                ? kit.reorder.verticalAxis
+                : REORDER_AXIS;
+        },
         allowControls: true,
         onMove: (from, to, keys) =>
         {

@@ -172,3 +172,37 @@
 }
 
 .tb-float > .tb-bar { padding: 6px 8px; border: 0; }
+
+.tb-float-title { cursor: grab; touch-action: none; user-select: none; }
+
+.tb-ghost
+{
+    position: fixed;
+    z-index: 100;
+    padding: 4px 10px;
+    pointer-events: none;
+    background: var(--raised);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    color: var(--fg);
+    font-size: 12px;
+    opacity: .9;
+}
+
+.tb-drop-mark
+{
+    position: fixed;
+    z-index: 99;
+    pointer-events: none;
+    background: var(--accent);
+}
+
+.tb-drop-mark.tb-mark-pane,
+.tb-drop-mark.tb-mark-float
+{
+    background: rgba(91, 140, 255, .15);
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+body.tb-drag-active { cursor: grabbing; user-select: none; }

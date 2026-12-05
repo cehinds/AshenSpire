@@ -21,7 +21,8 @@ function byId(id)
     return document.getElementById(id);
 }
 
-function hostOf(edge)
+/** The tray element of an edge (the top one is Row B's own #toolbar). */
+export function ToolbarHost(edge)
 {
     const id = edge === topEdge
         ? rowB.ids.toolbar
@@ -56,7 +57,7 @@ export function ToolbarBars()
 /** The Row B controls by data-key, wherever they sit now (in a bar or still in the row). */
 export function ToolbarControls()
 {
-    const host = hostOf(topEdge);
+    const host = ToolbarHost(topEdge);
     const loose = [...host.querySelectorAll(selectors.barControl)];
     const barred = [...bars.values()]
         .flatMap(bar => [...bar.querySelectorAll(selectors.barControl)]);
@@ -77,7 +78,7 @@ function ensureBars()
         bars.set(group.id, bar);
         row.append(bar);
     });
-    hostOf(topEdge).prepend(row);
+    ToolbarHost(topEdge).prepend(row);
 }
 
 function keysInOrder(group, order)
@@ -158,7 +159,7 @@ function drawEdges(placement)
 {
     edges.forEach(edge =>
     {
-        const host = hostOf(edge);
+        const host = ToolbarHost(edge);
         if (host)
         {
             host.prepend(...placement[edge].map(ids => buildRow(ids)));

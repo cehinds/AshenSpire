@@ -145,6 +145,7 @@
       "rowBars": ":scope > .tb-bar",
       "rows": ".tb-tray-row",
       "paneRow": ".tb-pane-row",
+      "vertical": ".tb-vertical",
       "paneHead": ":scope > .node-head"
     },
     "targetKinds": {
@@ -173,8 +174,10 @@
       "frameSelector": "#frame",
       "statusBarId": "status-bar",
       "bodyId": "body",
-      "keys": {
-        "cancel": "Escape"
+      "events": {
+        "scroll": "scroll",
+        "resize": "resize",
+        "pointerCancel": "pointercancel"
       },
       "markKinds": {
         "insert": "insert",

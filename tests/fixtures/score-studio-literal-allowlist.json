@@ -1401,11 +1401,23 @@
     "tools/score-studio/studio/workspace/status/viewScale.js": {
       "max": 32
     },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsDrag.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsDragView.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsDropMark.js": {
+      "max": 9
+    },
     "tools/score-studio/studio/workspace/toolbars/toolbarsDropTarget.js": {
       "max": 3
     },
     "tools/score-studio/studio/workspace/toolbars/toolbarsInstall.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsMeasure.js": {
+      "max": 1
     },
     "tools/score-studio/studio/workspace/toolbars/toolbarsModel.js": {
       "max": 1
