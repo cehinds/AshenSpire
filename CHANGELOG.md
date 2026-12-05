@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-05
+
+- **Score Studio opens with a working set of panes** ([#3255](https://github.com/cehinds/AshenSpire/pull/3255), `0.7.5.464`). The Default layout shows Gallery, Code, Solution Explorer, Properties, Terminal and Output; Deploy & Lists is off until you open it. Use Window > Reset layout to see it if Studio kept your old layout.
+
 ## 2026-12-04
 
 - **Score Studio can apply a template to a card again** ([#3252](https://github.com/cehinds/AshenSpire/pull/3252), `0.7.5.464`). The card menu has Apply template…, which lists saved templates and asks before it changes the card.
