@@ -6,7 +6,7 @@ import { ExpandCustomTags } from '../../../src/model/customTags.js';
 import { tokenRe } from '../../../src/model/tokens.js';
 import { StudioText } from '../studioText.js';
 
-const { text, flags } = triggerConfig;
+const { text, flags, tagFilters, filterPredicates } = triggerConfig;
 const { words, tokens } = text;
 const camelBoundary = new RegExp(text.camel.pattern, text.camel.flags);
 
@@ -52,6 +52,41 @@ export function TriggerLimitWords(trigger)
     return closing.join(sentenceWord(words.joiner));
 }
 
+/** The predicates a trigger's `if` holds: one predicate, or the parts of an all. */
+export function IfPredicates(trigger)
+{
+    const condition = trigger.if;
+    if (!condition)
+    {
+        return [];
+    }
+    return condition.p === filterPredicates.join
+        ? condition[filterPredicates.list]
+        : [condition];
+}
+
+/** The filter kind (card, target) a predicate is, or undefined when it is no tag filter. */
+export function TagFilterKind(predicate)
+{
+    return Object.keys(tagFilters).find((kind) => (
+        tagFilters[kind].p === predicate.p
+        && (tagFilters[kind].of ?? predicate.of) === predicate.of
+    ));
+}
+
+/** The words for a trigger's tag filters, each led by the joiner; empty for none. */
+export function TriggerFilterWords(trigger)
+{
+    return IfPredicates(trigger)
+        .map((predicate) => [TagFilterKind(predicate), predicate])
+        .filter(([kind]) => kind !== undefined)
+        .map(([kind, predicate]) => sentenceWord(
+            text.filterWords[kind],
+            { [tokens.tag]: predicate.tag },
+        ))
+        .join(text.noArea);
+}
+
 /** A trigger's sentence from its event words and its already-written effect clauses. */
 export function TriggerSentence(trigger, effectsText)
 {
@@ -59,6 +94,7 @@ export function TriggerSentence(trigger, effectsText)
         words.when,
         {
             [tokens.event]: TriggerEventPhrase(trigger.on),
+            [tokens.filters]: TriggerFilterWords(trigger),
             [tokens.effects]: effectsText,
         },
     );

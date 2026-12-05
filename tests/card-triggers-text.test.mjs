@@ -88,3 +88,27 @@ test('a card with triggers prints its text on the face, trigger sentence include
     assert.equal(cardFaceLines(card), null, 'the computed face leaves a trigger card to its text');
     assert.match(TextFromEffects(card), /When you play a card: Gain 3 Block\.$/);
 });
+
+test('a tag filter is said in the trigger sentence', () =>
+{
+    const card = withTrigger({
+        if: {
+            p: 'all',
+            preds: [
+                {
+                    p: 'cardTagIs',
+                    tag: 'fire',
+                },
+                {
+                    p: 'entityTagIs',
+                    of: 'target',
+                    tag: 'undead',
+                },
+            ],
+        },
+    });
+    assert.equal(
+        TextFromEffects(card),
+        `${PLAIN_TEXT} When you play a card, if the card is tagged fire, if the target is tagged undead: Gain 3 Block.`,
+    );
+});
