@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-05
 
+- **Score Studio's toolbars move like Visual Studio's** ([#3265](https://github.com/cehinds/AshenSpire/pull/3265), `0.7.5.470`). The gallery toolbar is six toolbars you drag by their grips into tray rows on any window edge, onto a pane's head or out as a float. Placement saves with the layout, and View > Toolbars > Reset toolbars puts it back. Undo and Redo list recent steps, and the dead Back and Forward buttons are gone.
 - **Score Studio has a VS-style View menu** ([#3258](https://github.com/cehinds/AshenSpire/pull/3258), `0.7.5.470`). View lists the tool windows, gallery panes, other windows and zoom; Window keeps layouts and window management.
 - **Score Studio opens with a working set of panes** ([#3255](https://github.com/cehinds/AshenSpire/pull/3255), `0.7.5.468`). The Default layout shows Gallery, Code, Solution Explorer, Properties, Terminal and Output; Deploy & Lists is off until you open it. Use Window > Reset layout to see it if Studio kept your old layout.
 
