@@ -60,6 +60,6 @@ Recording one event costs O(1), about 1.7 microseconds with tracking on.
 ## Known gaps
 
 - Events from before `EnableCauseTracking` have no id (the opening draw, for one).
-- A paused queue (a card choice or a reaction) is kept across dispatches without its object identity, so its actions are re-rooted under the command that resumes them.
+- A paused queue (a card choice or a reaction) keeps its causes across commands; the candidate copy carries them. A save and restore does not, so a restored combat starts with no causes.
 - Previews and detached copies are not tracked; only the live fight is.
 - Tag triggers are recorded like any other trigger once the engine fires them through the trigger gate.
