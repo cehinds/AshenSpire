@@ -69,7 +69,7 @@ test('a deck with no own rules has no rules key', () =>
   assert.deepEqual(DeckWithRules(deck, { maxSize: 9 }).rules, { maxSize: 9 });
 });
 
-test('the smallest deck may not pass the largest, and no number is below the least or partial', () =>
+test('sizes are whole, not below the least, and the smallest is not above the largest', () =>
 {
   for (const row of fixture.problems)
   {
@@ -117,7 +117,7 @@ function mountSection(dom)
   };
 }
 
-test('the block shows the default as the placeholder and the deck\'s own number as the value', () => withKitDom(dom =>
+test('the block shows defaults as placeholders and own numbers as values', () => withKitDom(dom =>
 {
   const { byId } = mountSection(dom);
   for (const [id, placeholder] of Object.entries(sectionFixture.placeholders))
@@ -130,7 +130,7 @@ test('the block shows the default as the placeholder and the deck\'s own number 
   }
 }));
 
-test('an edit reaches the host as the deck\'s own rules, or shows its problem and goes nowhere', () => withKitDom(dom =>
+test('an edit reaches the host as own rules, or shows its problem', () => withKitDom(dom =>
 {
   for (const row of sectionFixture.edits)
   {
@@ -149,7 +149,7 @@ test('an edit reaches the host as the deck\'s own rules, or shows its problem an
   }
 }));
 
-test('the reset puts one field back on its default and shows only while it is overridden', () => withKitDom(dom =>
+test('a reset puts one field back on its default', () => withKitDom(dom =>
 {
   const { byId, changes } = mountSection(dom);
   const resets = id => byId(id).parentNode.querySelector('[data-reset-field]');
@@ -171,7 +171,7 @@ test('focusing a field opens the block and moves the focus to it', () => withKit
 const rulesPath = new URL('../tools/score-studio/deckRules.json', import.meta.url);
 const SAVE_INDENT = 2;
 
-test('saving the defaults rewrites only the defaults and leaves the rest of the file as it was', () =>
+test('saving the defaults rewrites only the defaults and keeps the rest as it was', () =>
 {
   const fileText = readFileSync(rulesPath, 'utf8');
   const file = JSON.parse(fileText);
