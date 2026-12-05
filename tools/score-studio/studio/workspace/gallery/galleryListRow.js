@@ -7,6 +7,9 @@ import { El, Highlight } from '../kit/el.js';
 import { ListCellText, TipOf } from './galleryInfo.js';
 import { FillWhenNear } from './galleryLazy.js';
 import { CheckBox, MoreButton, TileShell } from './galleryTileParts.js';
+import { BoxArtFrame } from '../../boxArt/boxArtView.js';
+
+const THUMB_PLACE = 'thumb';
 
 const { tags } = gallery;
 const { list } = galleryViews;
@@ -46,6 +49,10 @@ function cellNode(entry, column, view)
     if (column === list.nameColumn)
     {
         node.classList.add(list.classes.name);
+        if (entry.boxArt)
+        {
+            node.append(BoxArtFrame(entry.boxArt, THUMB_PLACE));
+        }
         node.append(Highlight(entry.name, view.query));
         return node;
     }

@@ -1,0 +1,103 @@
+{
+  "$note": "Box art of a deck or loadout (boxArtModel.js): the record field, the art sources, the focus and zoom limits, the shape of each place the art shows and the image limits. Words are in studioText/gallery.json under boxArt.",
+  "field": "boxArt",
+  "textPath": "gallery.boxArt",
+  "cardKind": "card",
+  "recordKinds": {
+    "deck": "deck",
+    "loadout": "loadout"
+  },
+  "sources": {
+    "card": "card",
+    "image": "image"
+  },
+  "keys": {
+    "source": "source",
+    "cardId": "cardId",
+    "asset": "asset",
+    "focus": "focus",
+    "zoom": "zoom",
+    "width": "width",
+    "height": "height"
+  },
+  "focus": {
+    "$note": "How far across the art's overflow beyond the box it is moved, 0 to 1 on each axis; the same as a background position in percent.",
+    "min": 0,
+    "max": 1,
+    "default": 0.5
+  },
+  "zoom": {
+    "$note": "How far the art is enlarged past its cover fit; 1 is the plain cover fit.",
+    "min": 1,
+    "max": 4,
+    "default": 1,
+    "step": 0.05
+  },
+  "aspects": {
+    "$note": "Height over width of the box art in each place it shows.",
+    "cards": 1.5,
+    "boxes": 0.875,
+    "thumb": 0.875,
+    "modal": 0.875
+  },
+  "drop": {
+    "$note": "Dragging a card over a deck or loadout tile: the top artShare of a deck tile is the art zone (Use as box art) and the rest adds the card, in the views listed (a List row is too short to split); a tile in wholeTileArt is only the art zone. attributes are the data attributes the zone and its two labels are written to; the words are textKeys.",
+    "artShare": 0.45,
+    "views": [
+      "cards",
+      "boxes"
+    ],
+    "zones": {
+      "art": "art",
+      "add": "add"
+    },
+    "dragKinds": {
+      "card": [
+        "deck",
+        "loadout"
+      ]
+    },
+    "wholeTileArt": [
+      "loadout"
+    ],
+    "attributes": {
+      "zone": "dropZone",
+      "artLabel": "dropArtLabel",
+      "addLabel": "dropAddLabel"
+    },
+    "textKeys": {
+      "art": "gallery.boxArt.zones.art",
+      "add": "gallery.boxArt.zones.add"
+    }
+  },
+  "image": {
+    "$note": "A dropped image is shrunk so its longest side is at most the first of encodeEdgesPx that fits, tried at each of encodeQualities, and stored as a data url inside the record. A file over maxFileBytes, or a stored image over maxStoredChars, is refused. A stored natural size is held to maxNaturalSidePx a side and its aspect to 1 over maxAspect through maxAspect; the drawn size is capped at maxSizePercent.",
+    "maxFileBytes": 12582912,
+    "maxStoredChars": 65536,
+    "maxNaturalSidePx": 20000,
+    "maxAspect": 8,
+    "maxSizePercent": 4000,
+    "outputType": "image/webp",
+    "dataUrlTypes": [
+      "data:image/webp",
+      "data:image/png",
+      "data:image/jpeg"
+    ],
+    "encodeEdgesPx": [
+      640,
+      480,
+      320,
+      200
+    ],
+    "encodeQualities": [
+      0.82,
+      0.6,
+      0.4
+    ],
+    "typePrefix": "image/"
+  },
+  "faceFraction": {
+    "$note": "A card face is 2 wide by 3 tall; this is its height over its width.",
+    "heightOverWidth": 1.5
+  }
+}

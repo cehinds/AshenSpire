@@ -14,6 +14,7 @@ import {
 } from './deckCopies.js';
 import { DeckCostCurve } from './deckTiles.js';
 import { DeckRuleBreaks } from './deckRules.js';
+import { BundleCards } from './studio/boxArt/boxArtRecords.js';
 import { StudioText } from './studioText.js';
 
 const { export: exportTable } = actionTable;
@@ -165,11 +166,10 @@ export function ShiftDeck(decks, deckId, step)
 /** The importable bundle for one deck, with the cards it holds. */
 export function DeckExportBundle(state, deck)
 {
-    const held = new Set(deck.cardIds);
     const stored = (state.customDecks || []).find(row => row.id === deck.id) || deck;
     return buildStudioBundle({
         name: deck.name,
-        cards: (state.cards || []).filter(card => held.has(card.id)),
+        cards: BundleCards(stored, state.cards, deck.cardIds),
         customDecks: [stored],
     });
 }

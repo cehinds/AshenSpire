@@ -14,6 +14,8 @@ import {
     TileShell,
 } from './galleryTileParts.js';
 import { FaceFor } from './galleryFaces.js';
+import { BoxArtZoom } from '../../boxArt/boxArtView.js';
+import boxArtConfig from '../../boxArt/boxArt.json' with { type: 'json' };
 
 const { tags } = gallery;
 const { box } = galleryViews;
@@ -47,6 +49,11 @@ function artBoxOf(entry)
     if (HasFace(entry))
     {
         faceArt(artBox, entry);
+        return artBox;
+    }
+    if (entry.boxArt)
+    {
+        artBox.append(BoxArtZoom(entry.boxArt, boxArtConfig.aspects.boxes));
         return artBox;
     }
     artBox.append(El(tags.div, box.classes.icon, box.icons[entry.kind]));

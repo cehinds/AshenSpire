@@ -420,5 +420,46 @@
     "$note": "The Weights tab's summary of cards whose rank moved from the repo baseline.",
     "some": "{count} card(s) shifted rank vs. repo baseline",
     "none": "No rank shifts vs. repo baseline"
+  },
+  "boxArt": {
+    "$note": "Box art of decks and loadouts: the menu entries, the two drop zones, the toasts, the file refusals and the Adjust art modal (studio/boxArt).",
+    "menu": {
+      "$note": "The tile menu entries for box art and the two heads of the Use art for list.",
+      "useArtFor": "Use art for",
+      "adjustArt": "Adjust art…",
+      "clearArt": "Clear art",
+      "decksHead": "Decks",
+      "loadoutsHead": "Loadouts",
+      "noTargets": "Create a deck or loadout first."
+    },
+    "zones": {
+      "$note": "The two parts a deck tile shows while a card is dragged over it; a loadout tile has only the art part.",
+      "art": "Use as box art",
+      "add": "Add to deck"
+    },
+    "toast": {
+      "$note": "What the Studio says after box art is set or cleared.",
+      "set": "Box art of {name} set.",
+      "cleared": "Box art of {name} cleared.",
+      "noArt": "{name} has no box art to clear.",
+      "oneCard": "Only one card's art can be used. Used {name}."
+    },
+    "file": {
+      "$note": "Why a dropped file was refused; {limit} is in megabytes.",
+      "notImage": "{file} is not an image.",
+      "tooBig": "{file} is over {limit} MB.",
+      "tooLarge": "{file} is still too large to keep after shrinking.",
+      "unreadable": "{file} could not be read as an image.",
+      "onlyOne": "Drop one image at a time."
+    },
+    "modal": {
+      "$note": "The Adjust art modal: drag the art to move it, use the wheel or slider to zoom.",
+      "heading": "Adjust box art for {name}",
+      "hint": "Drag to move the art. Wheel or slider to zoom.",
+      "zoomLabel": "Zoom",
+      "previewLabel": "Box art preview",
+      "save": "Save",
+      "cancel": "Cancel"
+    }
   }
 }

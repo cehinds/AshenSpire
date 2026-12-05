@@ -1,0 +1,68 @@
+{
+  "$note": "How box art is drawn (boxArtView.js): the tags, the css classes of each place it shows, and the css variables a card face's placement is written to. boxArtView.css reads them. The art part of a card face is boxes.artCrop.card in workspace/config/galleryViews.json.",
+  "tags": {
+    "block": "div"
+  },
+  "classes": {
+    "frame": "box-art boxart-frame",
+    "zoom": "boxart-zoom",
+    "image": "boxart-image",
+    "face": "art face",
+    "place": {
+      "cards": "boxart-cards",
+      "boxes": "boxart-boxes",
+      "thumb": "boxart-thumb",
+      "modal": "boxart-modal"
+    }
+  },
+  "properties": {
+    "faceWidth": "--face-w",
+    "faceLeft": "--face-left",
+    "faceTop": "--face-top"
+  },
+  "unit": "%",
+  "imageFallback": {
+    "$note": "An image art with no stored size is drawn like this until its size is read.",
+    "size": "cover",
+    "position": "center"
+  },
+  "modal": {
+    "$note": "The Adjust art modal: tags, classes, the events its preview and slider listen to, and how far one wheel notch zooms (in zoom steps).",
+    "tags": {
+      "dialog": "dialog",
+      "form": "form",
+      "heading": "h3",
+      "note": "p",
+      "label": "label",
+      "input": "input",
+      "button": "button",
+      "block": "div"
+    },
+    "classes": {
+      "dialog": "studio-modal boxart-dialog",
+      "note": "studio-muted",
+      "row": "boxart-zoom-row",
+      "slider": "boxart-slider",
+      "actions": "modal-actions",
+      "button": "s-btn",
+      "primary": "s-btn s-btn-primary",
+      "dragging": "is-dragging"
+    },
+    "events": {
+      "pointerDown": "pointerdown",
+      "pointerMove": "pointermove",
+      "pointerUp": "pointerup",
+      "pointerCancel": "pointercancel",
+      "wheel": "wheel",
+      "input": "input",
+      "close": "close"
+    },
+    "values": {
+      "save": "save",
+      "cancel": "cancel",
+      "sliderType": "range",
+      "formMethod": "dialog"
+    },
+    "wheelStepsPerNotch": 4
+  }
+}
