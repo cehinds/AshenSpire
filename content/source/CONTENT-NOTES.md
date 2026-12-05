@@ -2492,3 +2492,7 @@ directly and re-run `node tools/content-build.mjs`.
 - A school cantrip carries at least 1 stack of its school's status at both grades: fire Burn, frost Chill (the element rules' status), divine Regen, decay Venom / Weak / Necrotic Blight. Lightning cantrips Shock through the Lightning contest rule on the hit, so they print no status. A cantrip is free of Mana and costs 1 Stamina (SPEC: a 0 SP / 0 MP card is not a cantrip).
 - A cantrip's own status may gain stacks (up to 5) on a rolled upgrade (`CANTRIP_STACK_CAP`, src/model/cardUpgradeSteps.js); other cards keep `STACK_CAPS`.
 - Riders (both grades): Pommel Strike Weak 1, Driving Thrust Bleed 2, Hammer Blow Vulnerable 1, Comet Lance Chill 2, Smite Regen 1 (self), Meteor Burn 3, Ironbreaker Vulnerable 2, Whirlwind Bleed 1 (all enemies); Hit and Run draws 1.
+
+### balanceCustomTags.json
+
+`tags` holds custom composite tags (balance.customTags): each expands into member tags and effects through ExpandCustomTags. The file carries no `$note` block while `tags` is empty, because a note must sit beside a number or string it describes.
