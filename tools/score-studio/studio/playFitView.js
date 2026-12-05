@@ -21,6 +21,7 @@ function placeScaler(stage)
     scaler.style.left = placement.left + PIXELS;
     scaler.style.top = placement.top + PIXELS;
     scaler.style.setProperty(fitConfig.scaleProperty, String(placement.scale));
+    scaler.classList.add(fitConfig.fittedClass);
 }
 
 /** Places the game in every Playtest stage on the page. */

@@ -31,7 +31,7 @@
     "row": "list-row",
     "rowOpen": "open",
     "line": "list-line",
-    "badge": "badge",
+    "badge": "badge kind-icon",
     "name": "nm",
     "meta": "mt",
     "push": "push",
@@ -107,13 +107,25 @@
     "moveUp": "↑",
     "moveDown": "↓"
   },
+  "narrow": {
+    "$note": "Below this list width in pixels the rows drop their class and count text so the name gets the room; the text moves to the name's tooltip.",
+    "belowPx": 340,
+    "class": "narrow"
+  },
+  "kindGlyphs": {
+    "$note": "A list's kind as a one-glyph badge in the narrow pane; its name is the tooltip.",
+    "deck": "▤",
+    "loadout": "⚔"
+  },
   "textKeys": {
     "$note": "Word keys by use. deployLists.* are the Studio's existing words; workspaceDeploy.* are new.",
     "searchPlaceholder": "deployLists.pane.searchPlaceholder",
     "searchLabel": "deployLists.pane.searchLabel",
     "filterLabel": "deployLists.pane.filter.label",
     "filterCaret": "deployLists.pane.filter.caret",
-    "deployPlay": "deployLists.pane.head.deployPlay",
+    "deployPlay": "workspaceDeploy.button.label",
+    "deployPlayFull": "workspaceDeploy.button.full",
+    "deployFullTip": "workspaceDeploy.button.fullTip",
     "deployTip": "deployLists.pane.head.deployTip",
     "caret": "deployLists.pane.head.caret",
     "caretLabel": "deployLists.pane.head.caretLabel",

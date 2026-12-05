@@ -6,6 +6,7 @@ import {
     BuildDeployRows,
     CountKinds,
     DeployButtonText,
+    DeployButtonTip,
     DeployClassNames,
     DeployFilterVocabulary,
     DeployModeChoices,
@@ -216,7 +217,8 @@ test('counts, empty words, the summary line and the deploy button', () =>
         }),
         '2 lists · Ordered stack · Local Overlay',
     );
-    assert.equal(DeployButtonText(3), '▶ Deploy 3 & Play');
+    assert.equal(DeployButtonText(3), '▶ Deploy (3)');
+    assert.ok(DeployButtonTip(3).startsWith('Deploy 3 & Play: '));
 });
 
 test('dragging a deployed row moves it in the deploy order; others cannot move', () =>

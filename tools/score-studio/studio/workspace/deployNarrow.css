@@ -1,0 +1,13 @@
+/* The Deploy & Lists rows in a narrow pane: the kind is one glyph, and the class and count text
+   hide (the name's tooltip holds them) so the name keeps its width. The width is deploy.json. */
+.list-line .badge.kind-icon
+{
+    flex: none;
+    padding: 2px 5px;
+    overflow: visible;
+}
+
+.list.narrow .list-line > .mt
+{
+    display: none;
+}
