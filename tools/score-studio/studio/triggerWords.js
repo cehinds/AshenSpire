@@ -1,79 +1,88 @@
 // The words a card trigger reads in: its event phrase and the once / per-turn tail, from
 // studioText/cardTriggers.json. Shared by the card text and the Triggers section.
+import triggerConfig from './config/cardTriggers.json' with { type: 'json' };
+import inspector from './workspace/config/inspector.json' with { type: 'json' };
 import { tokenRe } from '../../../src/model/tokens.js';
 import { StudioText } from '../studioText.js';
 
-const SENTENCE_TEXT = 'cardTriggers.sentence';
-const EVENT_TEXT = 'cardTriggers.events.labels';
-const APPLY_STATUS_OP = 'applyStatus';
-const DEFAULT_AMOUNT = 1;
-const NO_AREA = '';
-const CAMEL_BOUNDARY = /([a-z0-9])([A-Z])/g;
-const WORD_GAP = '$1 $2';
+const { text, flags } = triggerConfig;
+const { words, tokens } = text;
+const camelBoundary = new RegExp(text.camel.pattern, text.camel.flags);
+
+function path(...parts)
+{
+    return parts.join(text.pathSeparator);
+}
+
+function sentenceWord(wordId, wordTokens)
+{
+    return StudioText(path(text.sentencePath, wordId), wordTokens);
+}
 
 function splitIdWords(eventId)
 {
     return String(eventId)
-        .replace(CAMEL_BOUNDARY, WORD_GAP)
+        .replace(camelBoundary, text.camel.replacement)
         .toLowerCase();
 }
 
 /** The phrase that follows "When" for an engine event id; unlabelled ids read as words. */
 export function TriggerEventPhrase(eventId)
 {
-    const phrase = StudioText(`${EVENT_TEXT}.${eventId}`);
-    return phrase === `${EVENT_TEXT}.${eventId}`
+    const key = path(text.eventsPath, eventId);
+    const phrase = StudioText(key);
+    return phrase === key
         ? splitIdWords(eventId)
         : phrase;
 }
 
-/** The words that close a trigger's sentence: once per combat, per-turn limit; '' for neither. */
+/** The words that close a trigger's sentence: once per combat, per-turn limit; empty for neither. */
 export function TriggerLimitWords(trigger)
 {
-    const words = [];
-    if (trigger.once)
+    const closing = [];
+    if (trigger[flags.once])
     {
-        words.push(StudioText(`${SENTENCE_TEXT}.once`));
+        closing.push(sentenceWord(words.once));
     }
-    if (trigger.limitPerTurn != null)
+    if (trigger[flags.perTurn] != null)
     {
-        words.push(StudioText(`${SENTENCE_TEXT}.limitPerTurn`, { count: trigger.limitPerTurn }));
+        closing.push(sentenceWord(words.limitPerTurn, { [tokens.count]: trigger[flags.perTurn] }));
     }
-    return words.join(StudioText(`${SENTENCE_TEXT}.joiner`));
+    return closing.join(sentenceWord(words.joiner));
 }
 
 /** A trigger's sentence from its event words and its already-written effect clauses. */
 export function TriggerSentence(trigger, effectsText)
 {
-    const sentence = StudioText(
-        `${SENTENCE_TEXT}.when`,
+    const sentence = sentenceWord(
+        words.when,
         {
-            event: TriggerEventPhrase(trigger.on),
-            effects: effectsText,
+            [tokens.event]: TriggerEventPhrase(trigger.on),
+            [tokens.effects]: effectsText,
         },
     );
     return [
         sentence,
         TriggerLimitWords(trigger),
-    ].filter(Boolean).join(StudioText(`${SENTENCE_TEXT}.joiner`));
+    ].filter(Boolean).join(sentenceWord(words.joiner));
 }
 
 // A trigger's effects read with their own numbers, since the card's tokens bind to its effects.
 function literalClause(effect, clauseOf)
 {
-    const value = effect.op === APPLY_STATUS_OP
+    const value = effect.op === inspector.effects.statusOp
         ? effect.stacks
         : effect.amount;
-    const shown = typeof value === 'number'
+    const shown = Number.isFinite(value)
         ? value
-        : DEFAULT_AMOUNT;
-    return clauseOf(effect, NO_AREA).replace(tokenRe(), shown);
+        : text.defaultAmount;
+    return clauseOf(effect, text.noArea).replace(tokenRe(), shown);
 }
 
 /** One sentence per card trigger; clauseOf(effect, area) is the effect text builder's clause. */
 export function TriggerSentences(def, clauseOf)
 {
-    const joiner = StudioText(`${SENTENCE_TEXT}.joiner`);
+    const joiner = sentenceWord(words.joiner);
     return (def.triggers || []).map((trigger) =>
     {
         const effectsText = (trigger.do || [])

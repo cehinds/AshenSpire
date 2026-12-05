@@ -49,5 +49,35 @@
     "once": false,
     "limitPerTurn": 1
   },
-  "$note_newTrigger": "The values a trigger takes when its once or per-turn toggle is switched on."
+  "$note_newTrigger": "The values a trigger takes when its once or per-turn toggle is switched on.",
+  "text": {
+    "$note": "How triggerWords.js finds its words and reads event ids: the studioText paths, the sentence word ids, and the rule that splits an unlabelled camelCase id into words.",
+    "pathSeparator": ".",
+    "sentencePath": "cardTriggers.sentence",
+    "eventsPath": "cardTriggers.events.labels",
+    "words": {
+      "when": "when",
+      "once": "once",
+      "limitPerTurn": "limitPerTurn",
+      "joiner": "joiner"
+    },
+    "camel": {
+      "pattern": "([a-z0-9])([A-Z])",
+      "flags": "g",
+      "replacement": "$1 $2"
+    },
+    "defaultAmount": 1,
+    "noArea": "",
+    "tokens": {
+      "event": "event",
+      "effects": "effects",
+      "count": "count"
+    }
+  },
+  "flags": {
+    "$note": "The trigger fields the once and per-turn switches write.",
+    "once": "once",
+    "perTurn": "limitPerTurn"
+  },
+  "featureSeparator": ":"
 }
