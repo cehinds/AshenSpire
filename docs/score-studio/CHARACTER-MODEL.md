@@ -120,3 +120,105 @@ Phase 1. Generated files stay generated.
 | An enemy move in `act*Enemies.json` (237 moves on 65 enemies) | A card in `enemyCards.json` plus a deck entry carrying `weight`, `maxConsecutive`, `locked` |
 | A sheet `ai` hint (`aiWeight`, `maxConsecutive`, `costSource`, `legacyMove`) | Deck entry fields; `legacyMove` only during migration |
 | An enemy `firstMove`, `phases`, `startStatuses` | The Character's `script` block (opening card, phase rules) |
+
+## 4. Two modes: scripted and built
+
+Every character plays cards. The `mode` field only decides how the next card is chosen.
+A player character is a built character whose choices come from the player, not the AI.
+
+### 4.1 Scripted mode (today's enemies, as cards)
+
+The character's active Deck is its script. Nothing is drawn: every unlocked entry is a candidate
+each turn, so "enemy moves are cards" holds with no change in behaviour.
+
+| Today's move rule | Scripted-mode data |
+| --- | --- |
+| `moves.<id>` (intent, damage, hits, block, effects, sp, delay, counterDamage, reaction) | A card: type and `maneuver:` tag give the intent; `damage` with `hits`, `block`, other effects; `staminaCost`; `delay`; the reaction tag |
+| `weight`, `retreatWeight` | Deck entry `weight`, `retreatWeight` |
+| `maxConsecutive` | Deck entry `maxConsecutive` (the repeat cap reads card plays) |
+| `locked` | Deck entry `locked: true`, or the card sits in `reserve` |
+| `firstMove` | `script.opening` (a card id) |
+| `phases` (trigger, effects, `unlockMoves`) | `script.phases`: trigger, effects, `unlock` (card ids) |
+| `rangeClosingMove`, `rangeRetreatMove`, `startingRange` | The character's range block, naming cards |
+| Weighted pick on the `enemyAI` stream | Policy `weighted` (the same code path, same draws) |
+
+`Deck.order` picks the policy: `weighted` (today), `sequence` (play entries in order, then loop) or
+`shuffle` (built mode). A Studio user switches a script from weighted to a fixed order by changing
+one field.
+
+### 4.2 Built mode
+
+The character fights like the player: its active Loadout's decks shuffle into a draw pile, it draws
+to its hand size, pays SP and MP from its pools, discards and reshuffles. Gear and relics apply
+through the same modifier path as the player's.
+
+The AI picks plays with one rule set, a policy named `scored`:
+
+1. Candidates are the cards in hand it can pay for now (SP, MP, range surcharge).
+2. Each candidate's score is its base weight (deck entry `weight`, else the policy's
+   `kindWeights` row for its maneuver) times every bias that applies:
+   - `lowHpDefendBias` on block cards and `lowHpHealBias` on heal cards while HP is below
+     `lowHpThreshold`;
+   - `smashIntoBlockBias` on smash cards while the target has Block;
+   - `stanceBias` rows keyed by the target's shown stance (default 1, so off).
+3. `respectMaxConsecutive` drops a card whose repeat cap is reached, unless nothing else is left.
+4. It picks by weight on the `enemyAI` stream, then repeats while `turnActions` allows
+   (`single` in the simple-combat direction: one card a turn; `spPool`: until the pool is spent).
+5. The picked cards are the committed plan and show as intents (SPEC §4.6b unchanged).
+
+Where the knobs live: `engine/modules/enemies/defaults.json` `ai` becomes `ai.profiles`, one
+profile per policy, with neutral module defaults. The game sets its values in
+`games/ashenspire/bundles/core/bundle.json`. A character names its profile in `ai`. Every knob has a
+`settings.schema.json` entry, so the Modules pane draws it with no code.
+
+The unread keys today (`lowHpThreshold`, `lowHpDefendBias`, `lowHpHealBias`, `smashIntoBlockBias`)
+are wired into both policies. Core sets them to 1 for scripted characters, so every current fight
+stays byte-identical. A multiply by 1 changes no number and draws no extra random value.
+
+## 5. Engine changes
+
+Each step keeps output identical until the step that is meant to change behaviour (step 6).
+
+| Step | Change | Files | Engine reviewer |
+| --- | --- | --- | --- |
+| 1 | Card projection: build each enemy's `def.moves` from its deck cards and entries, so `combat.js` runs unchanged | `src/model/enemyProjection.js`, `src/model/enemyMoveSources.js`, `engine/kernel/gameConfig.js` | Yes |
+| 2 | One combatant factory: `CreateCombatant(character, side, context)` replaces `createPlayerCombatEntity` and `createEnemyCombatEntity` (both stay as wrappers until callers move) | `src/model/state.js`, `src/engine/runCombat.js`, `src/engine/combat.js` `createCombat` | Yes |
+| 3 | Intents from cards: `buildIntent` and `presentIntent` read the card, not the move; the plan stores `cardId` | `src/engine/combat.js`, `src/engine/combatRoundsAdapter.js`, `src/engine/enemyIntentProjection.js`, `src/model/enemyMoveCards.js` | Yes |
+| 4 | AI policies as a registry: `weighted`, `sequence`, `scored`, each a pure function of (candidates, state, profile, rng); the hard-coded rules in `weightedMovePick` and `QUEUE_MAX` become profile settings | new `src/engine/aiPolicies.js`, `src/engine/combat.js`, `src/engine/combatRoundsAdapter.js`, `engine/modules/enemies/*` | Yes |
+| 5 | Piles on any combatant: draw, hand, discard and exhaust for built characters, on a new `enemyDeck` rng stream so no other stream moves | `src/engine/cardZones.js`, `src/engine/combat.js`, `src/engine/combatSnapshot.js` | Yes |
+| 6 | Built mode switched on per character (opt-in data); the player's run builds through the same factory from Class and Loadout records | `src/model/state.js` `createRunState`, `src/model/loadout/*` | Yes |
+
+## 6. SPEC.md sections to amend
+
+| Section | Change |
+| --- | --- |
+| §3.3 Domain model | Record kinds and containment are game data; list AshenSpire's kinds |
+| §3.11 Seeded RNG | Add the `enemyDeck` stream |
+| §3.12 Save format | Combatant piles, `cardId` in plans, `characterId` and `loadoutId` on the run |
+| §4.6 Enemy intents | Moves are cards; scripted and built modes; policy and profile knobs |
+| §4.6a Enemy SP pool, §4.6b commitment | Read cards and deck entries instead of moves |
+| §5.1 Classes | Class and Subclass records; Loadouts as kits |
+| §5.3 Enemy roster | Enemies are characters with the enemy flag |
+| §14.1 Deck editor | Decks and Loadouts are the same records Studio edits |
+| §16 Versioned JSON game profile | The game manifest's `studio` block, kinds and hierarchy |
+| §17 FixCore combat rules | Enemy level scaling applies to characters with the enemy flag |
+
+## 7. Saves and replays
+
+- A run saved before the change has no `characterModelVersion`. The reader treats it as legacy:
+  plans keep `moveId`, and a lookup from the migration's `legacyMove` index maps it to the card.
+- A run saved after carries `characterModelVersion: 1`, `characterId`, `loadoutId`, and `cardId` in
+  plans. Readers accept both shapes until the legacy index is retired (Phase 1, last step).
+- Combat snapshots freeze the projected moves as today, so a saved fight replays with the rules it
+  started with.
+
+## 8. Proof: migrate first, change behaviour later
+
+1. Before any change, record a seeded replay snapshot for every enemy: each of the 65 enemies
+   fights a fixed bot (`tools/coresim.mjs` path) on 5 seeds; the snapshot is the full action log,
+   intents, rng draw counts per stream, and end state.
+2. Every migration step (section 5, steps 1 to 5) must reproduce those snapshots byte for byte.
+3. A golden test proves the projected `def.moves` deep-equal today's `act*Enemies.json` moves for
+   all 237 moves, before the moves are deleted from the act files.
+4. Only step 6 may change a snapshot, and only for a character whose data was switched to built.
+   Switching it back restores the snapshot.
