@@ -7,10 +7,6 @@ import {
     WirePlayFight,
 } from './playFightView.js';
 import {
-    RefreshPlaySetups,
-    WirePlaySetup,
-} from './playSetupChooser.js';
-import {
     SetPlayPreset,
     WirePlayFit,
 } from './playFitView.js';
@@ -80,6 +76,12 @@ export function MountPlayInTab()
     EnsurePlayViewLoaded();
 }
 
+// Loaded when first needed: the chooser pulls in the whole Game rules editor.
+async function chooser()
+{
+    return import('./playSetupChooser.js');
+}
+
 function reloadFrame(opensInFight)
 {
     const frame = frameElement();
@@ -103,7 +105,7 @@ export async function ReloadPlayView()
     const opensInFight = StartsInFightOnReload();
     if (opensInFight)
     {
-        await RefreshPlaySetups();
+        await (await chooser()).RefreshPlaySetups();
     }
     reloadFrame(opensInFight);
 }
@@ -111,14 +113,14 @@ export async function ReloadPlayView()
 /** Reloads the game straight into the chosen fight, else a fight with the deployed deck. */
 export async function StartPlayFight()
 {
-    await RefreshPlaySetups();
+    await (await chooser()).RefreshPlaySetups();
     reloadFrame(true);
 }
 
 export function Wire()
 {
     WirePlayFit();
-    WirePlaySetup();
+    chooser().then((loaded) => loaded.WirePlaySetup());
     WirePlayFight(StartPlayFight);
     document.getElementById(playConfig.reloadId)?.addEventListener(
         DomEvent.Click,
