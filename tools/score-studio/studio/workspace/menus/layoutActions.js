@@ -32,6 +32,7 @@ import { PlaceGame } from '../topbar/runMenu.js';
 import {
     LayoutFitsLibrary,
     LibraryHasRoom,
+    PanelsReloadSafely,
 } from './layoutLibraryActions.js';
 
 export const LayoutWords = layoutManager.text;
@@ -89,6 +90,10 @@ async function confirmedSaveName(typed, saved)
 /** Asks for a name, then keeps the current arrangement under it (asking before it replaces). */
 export async function SaveLayoutAs()
 {
+    if (!PanelsReloadSafely(GetPanels()))
+    {
+        return;
+    }
     const current = GetLayoutName();
     const typed = await Modal({
         title: LayoutText(LayoutWords.saveTitle),

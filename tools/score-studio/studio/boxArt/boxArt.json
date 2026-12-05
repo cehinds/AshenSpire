@@ -71,7 +71,7 @@
     }
   },
   "image": {
-    "$note": "A dropped image is shrunk so its longest side is at most the first of encodeEdgesPx that fits, tried at each of encodeQualities, and stored as a data url inside the record. A file over maxFileBytes, or a stored image over maxStoredChars, is refused. A stored natural size is held to maxNaturalSidePx a side and its aspect to 1 over maxAspect through maxAspect; the drawn size is capped at maxSizePercent.",
+    "$note": "A dropped image is shrunk so its longest side is at most the first of encodeEdgesPx that fits, tried at each of encodeQualities, and stored as a data url inside the record. A file over maxFileBytes, or a stored image over maxStoredChars, is refused. A stored natural size is shrunk, both sides by one factor, until its longest side is at most maxNaturalSidePx, and its aspect is held to 1 over maxAspect through maxAspect; the drawn size is shrunk the same way, both axes together, until neither passes maxSizePercent.",
     "maxFileBytes": 12582912,
     "maxStoredChars": 65536,
     "maxNaturalSidePx": 20000,
