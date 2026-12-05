@@ -529,6 +529,17 @@ test('an auto-hidden side dock counts as its strip, in the drag and the drawing'
     assert.equal(drag.size, WINDOW_WIDTH * ZONE_FIT.maxShare);
 });
 
+test('grabbing a trimmed splitter does not jump either dock', () =>
+{
+    const panels = bothDocks(USER_SIZE, USER_SIZE);
+    const keepPx = NARROW_WIDTH * (1 - ZONE_FIT.minCenterShare);
+    const grabbed = keepPx / 2;
+    const snap = dragSide(panels, RIGHT, grabbed + 1, NARROW_WIDTH);
+    assert.equal(snap.size, grabbed + 1);
+    assert.equal(drawnDock(panels, RIGHT, NARROW_WIDTH), grabbed + 1);
+    assert.equal(drawnDock(panels, LEFT, NARROW_WIDTH), grabbed - 1);
+});
+
 test('a dragged dock edge snaps, floors and collapses', () =>
 {
     const box = { width: 1280, height: 800 };

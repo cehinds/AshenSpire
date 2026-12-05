@@ -1245,6 +1245,9 @@
     "tools/score-studio/studio/workspace/panels/panelsDockMenu.js": {
       "max": 17
     },
+    "tools/score-studio/studio/workspace/panels/panelsDockPreview.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/panels/panelsDrag.js": {
       "max": 6
     },

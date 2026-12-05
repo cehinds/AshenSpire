@@ -127,6 +127,55 @@ function sideSizeCss(panels, zone, zoneFit)
     return cssMin(base, cssMax(fair, left));
 }
 
+function sideRoomPx(total, zoneFit)
+{
+    return total * (ONE - zoneFit.minCenterShare);
+}
+
+/** What sideSizeCss draws a side dock at, in px of a body total wide. */
+function renderedSidePx(panels, zone, total, zoneFit)
+{
+    const base = sideDockPx(panels, zone, total, zoneFit);
+    const other = otherSide(zone);
+    if (sideEmpty(panels, other))
+    {
+        return base;
+    }
+    const room = sideRoomPx(total, zoneFit);
+    const left = room - sideDockPx(panels, other, total, zoneFit);
+    if (!sideOpen(panels, other))
+    {
+        return Math.min(base, left);
+    }
+    const own = panels.sizes[zone];
+    const fair = own / (own + panels.sizes[other]) * room;
+    return Math.min(base, Math.max(fair, left));
+}
+
+/**
+ * When a side dock grown to size would overflow the room, the open dock beside it gives way:
+ * { zone, size } is what it keeps, from what it is drawn at now. Null when both still fit.
+ */
+export function SqueezeOtherSide(panels, zone, size, total, zoneFit)
+{
+    const other = otherSide(zone);
+    if (zone === Zones.bottom || !sideOpen(panels, other))
+    {
+        return null;
+    }
+    const room = sideRoomPx(total, zoneFit);
+    if (size + sideDockPx(panels, other, total, zoneFit) <= room)
+    {
+        return null;
+    }
+    const allowed = Math.max(room - size, zoneFit.minSidePx);
+    const drawn = renderedSidePx(panels, other, total, zoneFit);
+    return {
+        zone: other,
+        size: Math.min(drawn, allowed),
+    };
+}
+
 /** The CSS size of a dock: 0 when empty, a strip when folded, else its size plus any strip. */
 export function ZoneSizeCss(panels, zone, zoneFit, isFolded)
 {
@@ -161,8 +210,11 @@ function dragLimit(zone, total, zoneFit, panels)
     {
         return clamp;
     }
-    const otherPx = sideDockPx(panels, otherSide(zone), total, zoneFit);
-    const roomPx = total * (ONE - zoneFit.minCenterShare) - otherPx;
+    const other = otherSide(zone);
+    const reserved = sideOpen(panels, other)
+        ? zoneFit.minSidePx
+        : sideDockPx(panels, other, total, zoneFit);
+    const roomPx = sideRoomPx(total, zoneFit) - reserved;
     return Math.min(clamp, Math.max(roomPx, zoneFit.minSidePx));
 }
 
@@ -204,10 +256,15 @@ export function StoredZoneSize(zone, snap)
         : Math.round(snap.size);
 }
 
-/** Settles a drag: a side dock dragged past the fitted size stays as dragged, else refits. */
+/** Settles a drag: a side dock past the fitted size stays as dragged, else refits. */
 export function StoreZoneSize(panels, zone, snap, zoneFit)
 {
+    const squeezed = SqueezeOtherSide(panels, zone, snap.size, snap.total, zoneFit);
     panels.sizes[zone] = StoredZoneSize(zone, snap);
+    if (squeezed)
+    {
+        panels.sizes[squeezed.zone] = Math.round(squeezed.size);
+    }
     if (zone !== Zones.bottom)
     {
         const fittedPx = snap.total * zoneFit.sideMaxShare;

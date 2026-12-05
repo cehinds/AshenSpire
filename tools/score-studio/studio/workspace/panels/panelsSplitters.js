@@ -3,8 +3,9 @@
 // through the pure sizing functions. Drag snaps are in config/zoneFit.json.
 import dragConfig from '../config/panelsDrag.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { El, Pixels } from '../kit/el.js';
+import { El } from '../kit/el.js';
 import { KitZoom } from '../kit/kitHost.js';
+import { PreviewDockSizes } from './panelsDockPreview.js';
 import { OnPanelsHook, PanelsHooks } from './panelsHooks.js';
 import { SetAutoHide } from './panelsModelDocks.js';
 import { WellState } from './panelsModelWell.js';
@@ -44,7 +45,6 @@ const {
     selectors,
     events,
     ids,
-    zoneVars,
     primaryButton,
 } = dragConfig;
 const TEXT_PREFIX = 'workspacePanels.interaction.';
@@ -244,10 +244,7 @@ function showZoneSnap(handle, body, zone, snap)
     handle.classList.toggle(classes.snapped, snap.snapped);
     handle.classList.toggle(classes.willCollapse, snap.collapse);
     badgeOf(handle).textContent = SizeBadgeText(snap);
-    const shown = snap.collapse
-        ? GetZoneFit().tabStripPx
-        : snap.size;
-    body.style.setProperty(zoneVars[zone], Pixels(shown));
+    PreviewDockSizes(body, zone, snap, GetPanels(), GetZoneFit());
 }
 
 function commitZoneSize(zone, snap)
