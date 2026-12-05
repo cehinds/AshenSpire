@@ -35,3 +35,4 @@
 .box-cost { flex: none; font-family: var(--mono); font-size: 11px; color: #9db9ff; }
 .box-name { min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .box-details, .box-effect { min-height: 1.3em; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.box-cost:empty { display: none; }

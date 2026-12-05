@@ -4,7 +4,8 @@
 import gallery from '../config/gallery.json' with { type: 'json' };
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { El, Highlight } from '../kit/el.js';
-import { BoxInfo } from './galleryInfo.js';
+import { BoxInfo, DetailsOf } from './galleryInfo.js';
+import { FillWhenNear } from './galleryLazy.js';
 import {
     CheckBox,
     HasFace,
@@ -16,7 +17,6 @@ import { FaceFor } from './galleryFaces.js';
 
 const { tags } = gallery;
 const { box } = galleryViews;
-const BOX_CLASS = 'box-tile';
 
 function cropStyle(artBox, kind)
 {
@@ -53,42 +53,50 @@ function artBoxOf(entry)
     return artBox;
 }
 
-function nameLine(info, view)
+function nameLine(entry, view)
 {
     const line = El(tags.div, box.classes.head);
-    if (info.cost)
-    {
-        line.append(El(tags.span, box.classes.cost, info.cost));
-    }
     const name = El(tags.span, box.classes.name);
-    name.append(Highlight(info.name, view.query));
-    line.append(name);
+    name.append(Highlight(entry.name, view.query));
+    line.append(
+        El(tags.span, box.classes.cost),
+        name,
+    );
     return line;
 }
 
-function infoNode(info, view)
+// The cost and effect line wait for the box to near the viewport; the rest shows at once.
+function infoNode(entry, view)
 {
     const strip = El(tags.div, box.classes.info);
     strip.append(
-        nameLine(info, view),
-        El(tags.div, box.classes.details, info.details),
-        El(tags.div, box.classes.effect, info.effect),
+        nameLine(entry, view),
+        El(tags.div, box.classes.details, DetailsOf(entry)),
+        El(tags.div, box.classes.effect),
     );
     return strip;
+}
+
+function fillInfo(tile, entry)
+{
+    const info = BoxInfo(entry);
+    tile.querySelector(`.${box.classes.cost}`).textContent = info.cost;
+    tile.querySelector(`.${box.classes.effect}`).textContent = info.effect;
+    tile.title = info.tip;
 }
 
 /** The Boxes view's tile of one row; see RenderTile for the view's shape. */
 export function RenderBoxTile(entry, view)
 {
-    const tile = TileShell(entry, view, [BOX_CLASS]);
-    const info = BoxInfo(entry);
-    tile.title = info.tip;
+    const tile = TileShell(entry, view, [box.classes.tile]);
+    tile.title = entry.name;
     tile.append(
         artBoxOf(entry),
         KindBadge(entry),
         CheckBox(entry, view),
         MoreButton(entry, tile),
-        infoNode(info, view),
+        infoNode(entry, view),
     );
+    FillWhenNear(tile, () => fillInfo(tile, entry));
     return tile;
 }

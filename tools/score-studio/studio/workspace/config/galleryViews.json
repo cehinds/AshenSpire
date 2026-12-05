@@ -78,6 +78,7 @@
       "deck": "▤"
     },
     "classes": {
+      "tile": "box-tile",
       "artBox": "box-art",
       "fill": "box-art-fill",
       "icon": "box-icon",
@@ -95,7 +96,7 @@
     }
   },
   "list": {
-    "$note": "The List view: one dense row per entry. order is every column in order; kindColumns are the columns each kind uses; widths are the column widths as css grid tracks; numeric columns are right-aligned. Heads are words in workspaceGallery.listHead.",
+    "$note": "The List view: one dense row per entry. order is every column in order; kindColumns are the columns each kind uses; widths are the column widths as css grid tracks; numeric columns are right-aligned. Heads are words in workspaceGallery.listHead. lazyColumns are the columns a row fills when it nears the viewport, since they need pricing or a card face; nameColumn is the one that holds the name.",
     "order": [
       "cost",
       "name",
@@ -142,7 +143,13 @@
     "numeric": [
       "cost"
     ],
+    "nameColumn": "name",
+    "lazyColumns": [
+      "cost",
+      "effect"
+    ],
     "classes": {
+      "row": "list-row",
       "head": "list-head",
       "cell": "list-cell",
       "name": "list-name",

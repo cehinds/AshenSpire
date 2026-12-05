@@ -2,11 +2,11 @@
 // a stored display id means, and the card size a Cards view remembers. No page access.
 //
 // API
-//   NormalizeDisplay(id)          the current mode id for any id, old or new; unknown gives the default
-//   ViewOf(mode)                  "cards", "boxes" or "list"
-//   ModeClassOf(mode)             the class after the as- prefix that styles the mode
-//   CardSizeOf(mode)              "large", "medium" or "small" for a Cards mode, else null
-//   ModeForChoice(choiceId, size) the mode a menu choice means: a view id, or a mode id itself
+//   NormalizeDisplay(id)           the current mode id for an old or new id; unknown is the default
+//   ViewOf(mode)                   "cards", "boxes" or "list"
+//   ModeClassOf(mode)              the class after the as- prefix that styles the mode
+//   CardSizeOf(mode)               "large", "medium" or "small" for a Cards mode, else null
+//   ModeForChoice(choiceId, size)  the mode a menu choice means: a view id, or a mode id itself
 import rowB from '../config/rowB.json' with { type: 'json' };
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 

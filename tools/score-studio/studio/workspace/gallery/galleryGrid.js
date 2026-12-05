@@ -12,6 +12,7 @@ import { BeginFaces, KeepFaces } from './galleryFaces.js';
 import { GalleryEntries } from './galleryStudioSource.js';
 import { NewTile } from './galleryNew.js';
 import { ListColumnsFor } from './galleryInfo.js';
+import { ForgetWaitingFills } from './galleryLazy.js';
 import { ListHead, ListTracks } from './galleryListRow.js';
 import { RenderTile } from './galleryTile.js';
 import { ModeClassOf, ViewOf } from './galleryViews.js';
@@ -47,6 +48,7 @@ function sharedEntries()
     if (!pass)
     {
         BeginFaces();
+        ForgetWaitingFills();
         pass = GalleryEntries();
         KeepFaces(pass);
         queueMicrotask(() =>

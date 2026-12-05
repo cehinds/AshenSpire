@@ -2,10 +2,13 @@
 // (typeText, cls, rarity, costOf(), effectOf()), config/galleryViews.json says which and where.
 //
 // API
-//   CostText(costs)               "3 SP", "2 SP · 1 MP" or "1 MP" for { stamina, mana }; "" for none
-//   BoxInfo(row)                  { cost, name, details, effect, tip } for a box's info strip
-//   ListColumnsFor(kinds)         the list columns the kinds use, in order
-//   ListCellsOf(row, columns)     one { column, text } per column; "" where the row's kind has none
+//   CostText(costs)            "3 SP", "2 SP · 1 MP" or "1 MP" for { stamina, mana }; "" for none
+//   BoxInfo(row)               { cost, name, details, effect, tip } for a box's info strip
+//   DetailsOf(row)             the muted type, class and rarity line
+//   TipOf(parts)               the parts that have text, one a line
+//   ListColumnsFor(kinds)      the list columns the kinds use, in order
+//   ListCellText(row, column)  one cell's text; "" where the row's kind has no such column
+//   ListCellsOf(row, columns)  one { column, text } per column
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import chargedCosts from '../../chargedCosts.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
@@ -45,7 +48,8 @@ export function CostText(costs)
     });
 }
 
-function detailsOf(row)
+/** The muted line of type, class and rarity; it needs no pricing, so a box shows it at once. */
+export function DetailsOf(row)
 {
     const separator = StudioText(`${BOX_TEXT}.detailSeparator`);
     return box.detailParts
@@ -58,15 +62,21 @@ function detailsOf(row)
 export function BoxInfo(row)
 {
     const cost = CostText(row.costOf());
-    const details = detailsOf(row);
+    const details = DetailsOf(row);
     const effect = row.effectOf();
     return {
         cost,
         name: row.name,
         details,
         effect,
-        tip: [row.name, cost, details, effect].filter(Boolean).join(NEWLINE),
+        tip: TipOf([row.name, cost, details, effect]),
     };
+}
+
+/** The parts of a tip that have text, one a line. */
+export function TipOf(parts)
+{
+    return parts.filter(Boolean).join(NEWLINE);
 }
 
 /** The list columns the kinds use, in the list's column order. */
@@ -75,29 +85,31 @@ export function ListColumnsFor(kinds)
     return list.order.filter(column => kinds.some(kind => list.kindColumns[kind].includes(column)));
 }
 
-function cellValues(row)
+// Each column's text, worked out only for a column the row's kind uses.
+const CELL_TEXT = {
+    cost: row => CostText(row.costOf()),
+    name: row => row.name,
+    type: row => row.typeText,
+    class: row => row.cls,
+    rarity: row => row.rarity,
+    effect: row => row.effectOf(),
+};
+
+/** The text of one column of a row; '' where the row's kind does not use the column. */
+export function ListCellText(row, column)
 {
-    return {
-        cost: CostText(row.costOf()),
-        name: row.name,
-        type: row.typeText,
-        class: row.cls,
-        rarity: row.rarity,
-        effect: row.effectOf(),
-    };
+    return list.kindColumns[row.kind].includes(column)
+        ? CELL_TEXT[column](row) ?? ''
+        : '';
 }
 
 /** One { column, text } per column; a column the row's kind does not use has no text. */
 export function ListCellsOf(row, columns)
 {
-    const values = cellValues(row);
-    const used = list.kindColumns[row.kind];
     return columns.map(column => (
         {
             column,
-            text: used.includes(column)
-                ? values[column] ?? ''
-                : '',
+            text: ListCellText(row, column),
         }
     ));
 }
