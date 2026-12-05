@@ -154,7 +154,7 @@ is an `assets.id`, an inline SVG reference, or blank:
   row where `missing` and a blank `assignedAssetRef` disagree.
 
 An inline SVG is written `svg:<Module>.<NAME>.<key>`, for example
-`svg:combatSigils.ACTION_SIGILS.attack` or `svg:cardTagSymbols.SHAPES.slashing`.
+`svg:combatSigils.ACTION_SIGILS.attack` or `svg:cardIconGlyphs.SHAPES.slashing`.
 `<Module>` is a key of `SVG_MODULES` in `tools/svg-source.mjs` (its source file),
 `<NAME>` is a `const` declared in that file, and `<key>` is an object key inside
 it. `check.mjs` reads the source and fails the reference unless all three

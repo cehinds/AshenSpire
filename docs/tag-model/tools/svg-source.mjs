@@ -1,6 +1,6 @@
 // Inline SVG sigils are symbols too. They are referenced from
 // combat-symbols.assignedAssetRef as svg:<Module>.<NAME>.<key>, for example
-// svg:combatSigils.ACTION_SIGILS.attack or svg:cardTagSymbols.SHAPES.slashing.
+// svg:combatSigils.ACTION_SIGILS.attack or svg:cardIconGlyphs.SHAPES.slashing.
 //
 // A reference resolves when the module is listed in SVG_MODULES, its source file
 // declares `const <NAME>` (exported or not), and <key> is an object key inside
@@ -16,7 +16,7 @@ export const REPO = join(HERE, '..', '..', '..');
 // Module name used in a reference -> source file, relative to the repo root.
 export const SVG_MODULES = Object.freeze({
   combatSigils: 'src/content/combatSigils.js',
-  cardTagSymbols: 'src/ui/components/cardTagSymbols.js',
+  cardIconGlyphs: 'src/ui/components/cardIconGlyphs.js',
 });
 
 const sourceCache = new Map();

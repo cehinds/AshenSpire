@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-05
 
+- **Review branch tests pass again** ([#3273](https://github.com/cehinds/AshenSpire/pull/3273), `0.7.5.492`). Advanced settings now describe every Card art and Illustrated card number.
 - **Score Studio fixes from review** ([#3271](https://github.com/cehinds/AshenSpire/pull/3271), `0.7.5.492`). The pin on a hidden pane docks it even when its dock is auto-hidden, Follow the selection scrolls at once, gallery tiles fill after one section redraws, Save As refuses a layout that would not load again, and box art keeps its shape at the size caps.
 - **Score Studio decks and loadouts get box art** ([#3268](https://github.com/cehinds/AshenSpire/pull/3268), `0.7.5.490`). Drag a card or an image onto a deck or loadout, or use Use art for, then fine-tune the crop in Adjust art.
 - **Score Studio's toolbars move like Visual Studio's** ([#3265](https://github.com/cehinds/AshenSpire/pull/3265), `0.7.5.488`). The gallery toolbar is six toolbars you drag by their grips into tray rows on any window edge, onto a pane's head or out as a float. Placement saves with the layout, and View > Toolbars > Reset toolbars puts it back. Undo and Redo list recent steps, and the dead Back and Forward buttons are gone.

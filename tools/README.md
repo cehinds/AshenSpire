@@ -17,7 +17,7 @@ So does every top-level subfolder, and every `tools/attic/` tool (in the Attic s
 A row names its tool backticked in the first column, and every such name must still be tracked.
 Add the row in the same change that adds, moves or deletes a tool.
 
-## Tools something references (249 tool files, plus the 13 subfolders)
+## Tools something references (250 tool files, plus the 15 subfolders)
 
 | Tool | What it does (its header comment) | Who calls it |
 | --- | --- | --- |
@@ -33,6 +33,8 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `score/` (4 files) | tools/score/alt — the "alt" cut of a score (owner, 2026-09-26: "alt | tests music-score; docs CREDITS.md, DEVELOPER.md, SPEC.md +5; other music/score/_motifs.mjs, music/score/boss.mjs +13 |
 | `scenarios/` (1 file) | JSON gate scenarios that tools/gate-scenario.mjs plays. | tools gate-scenario |
 | `score-studio/` (4 files) | Interactive Score Studio: procedural card art grid, weights editor, Art & Layers stack, and live combat sandbox (`npm run studio`). | npm studio; tools serve, score-studio-save |
+| `studio-mockup-parity/` (8 files) | The parts of studio-mockup-parity.mjs: page readers, box and style compare, pixel diff, report. | tools studio-mockup-parity |
+| `workspace-dev/` (9 files) | The Studio workspace dev loop: focused tests, mockup parity check, labels, literal register, merge (`npm run ws:*`). | npm ws:test, ws:check, ws:labels, ws:register, ws:merge |
 | `about-changelog.mjs` | Focused contract for #189. CHANGELOG.md is authored; the generated browser | wf sync-dev-to-alternative-dev, build-stamp, ci +2; tests build-stamp, check-order-pending; tools build-stamp, plantsites-baseline.json, pr-restamp +1; docs .claude/skills/finish/SKILL.md, DEVELOPER.md, docs/FINISH.md +11; other src/content/changelog.generated.js, src/content/changelog.js +1 |
 | `actionreach.mjs` | actionreach — is the way OUT of a screen on screen when the screen | tools flaskbox, mapreach, menufit +2 |
 | `advanced-config-preview.mjs` | Browser witness for Settings > Advanced configuration. | tests advanced-settings-groups |
@@ -290,6 +292,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `studio-deploy-routes.mjs` | HTTP routes for Score Studio's local deploy, promote and git helpers, plus the local overlay module. | tools serve; tests deploy-overlay |
 | `studio-git.mjs` | Lists, switches and creates git branches and fetches, through execFile argument arrays. | tools studio-deploy-routes; tests deploy-overlay |
 | `studio-publish.mjs` | Publishes saved Score Studio changes as a chore/StudioPublish-* pull request into dev. | tools serve; tests studio-publish |
+| `studio-mockup-parity.mjs` | Compares the Studio workspace page with the design mockup: boxes and styles, then pixels. | tests studio-mockup-parity; tools workspace-dev/ws-check; docs docs/design/studio-mockup-port.md |
 | `style-lint.mjs` | tools/style-lint.mjs — a ratchet on raw sizes, layers and colours in styles/*.css. | tests run-node, style-lint; docs DEVELOPER.md |
 | `surfaces.mjs` | surfaces — is every navigable surface DECLARED IN DATA also HANDLED? | tests config-migration, run-node; tools gatelist, screen-census; other src/config/authored.js, src/main.js +1 |
 | `sync-alternatives.mjs` | Merge a promoted test snapshot into existing alternative pairs. No force | wf sync-test-to-alternatives; tests alternative-branches |
