@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TRIGGER_EVENTS } from '../src/model/schemas.js';
+import { CARD_TRIGGER_EXCLUDED_EVENTS, TRIGGER_EVENTS } from '../src/model/schemas.js';
 import { MemoryStorage } from './helpers/studioStorage.mjs';
 import triggerConfig from '../tools/score-studio/studio/config/cardTriggers.json' with { type: 'json' };
 import triggerWords from '../tools/score-studio/studioText/cardTriggers.json' with { type: 'json' };
@@ -67,5 +67,7 @@ test('every labelled and offered event is one the engine knows', () =>
         ...Object.keys(triggerConfig.eventIf),
     ].filter(id => !known.has(id));
     assert.deepEqual(unknown, []);
+    const unusable = triggerConfig.pickerOrder.filter(id => CARD_TRIGGER_EXCLUDED_EVENTS.includes(id));
+    assert.deepEqual(unusable, []);
     assert.deepEqual(triggerConfig.pickerOrder.filter(id => !labelled.includes(id)), []);
 });

@@ -241,7 +241,7 @@ export function walkSchema(value, node, path, vctx) {
       validateEffects(value, path, vctx);
       return;
     case 'triggers':
-      validateTriggers(value, path, vctx);
+      validateTriggers(value, path, vctx, node.excludeEvents);
       return;
     case 'predicate':
       validatePredicate(value, path, vctx);

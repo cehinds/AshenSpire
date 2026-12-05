@@ -244,6 +244,9 @@ export const TRIGGER_EVENTS = Object.freeze([
   'hpBelowPct',
 ]);
 
+// Events a card's own triggers cannot use: an enemy-phase threshold has no card to ask.
+export const CARD_TRIGGER_EXCLUDED_EVENTS = Object.freeze(['hpBelowPct']);
+
 // Predicates (SPEC §3.6, closed set, combinable). The event* predicates gate
 // triggers on their firing event's payload (e.g. a stance hook on damageDealt
 // that only reacts to the owner's own attack hits).
@@ -949,7 +952,7 @@ export const SCHEMAS = Object.freeze({
     // (before the hand is discarded) — e.g. Guilt's HP loss (SPEC §5.2).
     onTurnEndInHand: opt(effects),
     // Triggers live while the card sits in a zone of balance.combatRules.cardTriggers.zones (SPEC §3.6).
-    triggers: opt(triggersNode),
+    triggers: opt({ k: 'triggers', excludeEvents: CARD_TRIGGER_EXCLUDED_EVENTS }),
     textTemplate: str,
     // The glance face's authored summary: at most two short lines (five words each), same {tokens} as textTemplate. The face shows it in place of the Inspect cue when the computed face cannot be said in five-word clauses (SPEC card face rules).
     faceTemplate: opt(arr(str)),
