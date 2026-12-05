@@ -774,6 +774,14 @@ function checkDecksData(data)
         isPlainObject,
         'decks must be an array of objects.',
     );
+    if (data.classes !== undefined)
+    {
+        requireArrayOf(
+            data.classes,
+            isPlainObject,
+            'classes must be an array of objects.',
+        );
+    }
 }
 
 function isLoadout(loadout)

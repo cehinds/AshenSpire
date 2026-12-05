@@ -105,6 +105,14 @@ function arrayOrEmpty(value)
         : [];
 }
 
+// A file with no classes holds no classes key, so an old decks file still matches an empty list.
+function classesData(rows)
+{
+    return Array.isArray(rows) && rows.length
+        ? rows
+        : undefined;
+}
+
 function arrayOr(value, fallback)
 {
     return Array.isArray(value)
@@ -192,12 +200,16 @@ function registerDecksFile(deps)
     RegisterStudioSaveFile({
         name: decksName,
         path: StudioSaveFiles[decksName].path,
-        read: () => ({ decks: state.customDecks }),
+        read: () => ({
+            decks: state.customDecks,
+            classes: classesData(state.customClasses),
+        }),
         // Decks lose their itemKeys into loadouts, so neither file is written without the other.
         canSave: LoadoutsLoaded,
         apply: (data) =>
         {
             state.customDecks = MigrateDecksIntoStore(clone(data.decks));
+            state.customClasses = clone(data.classes ?? []);
         },
     });
 }
@@ -412,6 +424,7 @@ class StudioSaveUi
             },
             [StudioSaveFileNames.Decks]: {
                 decks: arrayOr(draft.customDecks, state.customDecks),
+                classes: classesData(arrayOr(draft.customClasses, state.customClasses)),
             },
             [StudioSaveFileNames.Loadouts]: {
                 loadouts: arrayOr(draft.loadouts, ListLoadouts()),
@@ -483,6 +496,9 @@ class StudioSaveUi
                 itemArtLayers: savedArt.itemArtLayers,
                 templates: savedTemplates?.templates ?? [],
                 customDecks: savedDecks?.decks ?? state.customDecks,
+                customClasses: savedDecks?.decks
+                    ? savedDecks.classes ?? []
+                    : state.customClasses,
                 loadouts: savedLoadouts?.loadouts ?? ListLoadouts(),
             }),
         );
