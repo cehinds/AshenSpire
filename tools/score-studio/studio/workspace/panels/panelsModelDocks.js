@@ -182,9 +182,10 @@ export function Redock(panels, zone, id)
     {
         ShowPane(panels, entry);
     }
-    if (panels.autoHide[zone])
+    const dockedIn = DockZoneOf(panels, id) ?? zone;
+    if (panels.autoHide[dockedIn])
     {
-        SetAutoHide(panels, zone, false);
+        SetAutoHide(panels, dockedIn, false);
     }
 }
 
