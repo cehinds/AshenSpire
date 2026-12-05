@@ -5,11 +5,13 @@ import hosted from '../config/hosted.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
+import { WorkspaceToast } from '../kit/toast.js';
 import { RegisterShowRows } from '../menus/menuChrome.js';
 import { PaneRow } from '../menus/windowPanes.js';
 import { CopyToClipboard } from './outputClipboard.js';
 import { LinesText, OutputLog } from './outputLog.js';
 import { LineNodes } from './outputRows.js';
+import { FoldToolActions } from './outputToolsFold.js';
 import { PaintWrap, ReadWrap, ToggleWrap } from './outputWrap.js';
 
 const { output, classes } = hosted;
@@ -116,6 +118,16 @@ async function copyAll(button)
 {
     const lines = OutputLog.Lines(currentFilter());
     const copied = await CopyToClipboard(LinesText(lines));
+    if (button.hidden)
+    {
+        WorkspaceToast(
+            copied
+                ? words('copied', { count: lines.length })
+                : words('copyFailed'),
+            null,
+        );
+        return;
+    }
     button.textContent = copied
         ? words('copied', { count: lines.length })
         : words('copyFailed');
@@ -166,19 +178,50 @@ function buildWrap()
     return button;
 }
 
+function actionOf(button, name, run, on)
+{
+    return {
+        button,
+        label: words(name),
+        tip: words(`${name}Tip`),
+        run,
+        on,
+    };
+}
+
+function foldedActions(buttons)
+{
+    const { copyButton, clearButton } = buttons;
+    return [
+        actionOf(copyButton, 'copyAll', copyAll),
+        actionOf(clearButton, 'clear', () => OutputLog.Clear()),
+        actionOf(view.wrapButton, 'wrap', () => view.wrapButton.click(), view.wrap),
+        actionOf(view.autoButton, 'autoScroll', () => view.autoButton.click(), view.autoScroll),
+    ];
+}
+
 /** Fills OUT's head: level chips with counts, the text filter, Copy all, Clear, Auto-scroll. */
 export function DrawOutputTools(custom)
 {
     view.custom = custom;
     view.chips = new Map();
     output.levels.forEach((level) => custom.append(buildChip(level)));
+    const buttons = {
+        copyButton: toolButton(words('copyAll'), words('copyAllTip'), copyAll),
+        clearButton: toolButton(words('clear'), words('clearTip'), () => OutputLog.Clear()),
+    };
     custom.append(
         buildFilter(),
         El(tags.span, classes.grow),
-        toolButton(words('copyAll'), words('copyAllTip'), copyAll),
-        toolButton(words('clear'), words('clearTip'), () => OutputLog.Clear()),
+        buttons.copyButton,
+        buttons.clearButton,
         buildWrap(),
         buildAutoScroll(),
+    );
+    FoldToolActions(
+        custom,
+        [buttons.copyButton, buttons.clearButton, view.wrapButton, view.autoButton],
+        () => foldedActions(buttons),
     );
     paintChips();
     paintAutoScroll();

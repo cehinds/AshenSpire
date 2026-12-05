@@ -244,12 +244,17 @@
     "$note_levelClass": "The mockup's row colour class for a level (it has error and warning).",
     "filterInputType": "search",
     "toggleOnClass": "primary",
+    "fold": {
+      "$note": "Below this width in pixels, Output's Copy all, Clear, Wrap and Auto-scroll fold into one ⋮ menu.",
+      "belowPx": 760
+    },
     "copyFlashMs": 1200,
     "glyphs": {
       "folded": "▸",
       "unfolded": "▾",
       "autoScroll": "⇣",
-      "wrap": "⏎"
+      "wrap": "⏎",
+      "checked": "✓"
     },
     "wrap": {
       "$note": "Word wrap in the Output pane: off keeps a row to one line, on lets it grow. The choice is kept in this browser under storageKey.",
