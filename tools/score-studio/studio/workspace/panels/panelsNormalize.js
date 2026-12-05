@@ -4,6 +4,7 @@ import { NormalizePanels, NormalizeTabGroups } from './panelsModel.js';
 import { NormalizeDockStacks } from './panelsModelDocks.js';
 import { NormalizeSplits } from './panelsModelSplits.js';
 import { PlacedPanel } from './panelsQueries.js';
+import { NormalizeToolbarPlacement } from '../toolbars/toolbarsModel.js';
 
 /** Removes the section records whose pane is no longer placed anywhere. */
 export function NormalizeSectionPanes(panels)
@@ -24,5 +25,6 @@ export function NormalizeLayout(panels)
     NormalizeSplits(panels);
     NormalizeDockStacks(panels);
     NormalizeSectionPanes(panels);
+    panels.toolbars = NormalizeToolbarPlacement(panels.toolbars);
     return NormalizePanels(panels);
 }
