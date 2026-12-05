@@ -30,6 +30,8 @@
     "$note_unsafeKeys": "Keys a layout file or stored layout may not use in its tree or zones.",
     "maxImportBytes": 1048576,
     "$note_maxImportBytes": "The largest layout file an import reads, in characters.",
+    "sizeNameFiller": "x",
+    "$note_sizeNameFiller": "A layout is measured with its name this character repeated to maxNameLength.",
     "bundleOverheadBytes": 4096,
     "$note_bundleOverheadBytes": "Room kept in an export file for its wrapper; one layout may use (maxImportBytes minus this) divided by maxSavedLayouts, so a full library always imports back.",
     "maxSavedLayouts": 50,

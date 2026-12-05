@@ -27,7 +27,15 @@ import {
     PresetPanels,
     SavedLayoutEntry,
 } from '../tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js';
-import { MaxLayoutBytes } from '../tools/score-studio/studio/workspace/panels/panelsLayoutLibrary.js';
+import {
+  ExportableLayouts,
+  IsLayoutSmallEnough,
+  LayoutBytes,
+  MaxLayoutBytes,
+  OversizedLayouts,
+  RenameSavedLayout,
+} from '../tools/score-studio/studio/workspace/panels/panelsLayoutLibrary.js';
+import { LayoutConfig } from '../tools/score-studio/studio/workspace/panels/panelsShared.js';
 import { NormalizeLayout } from '../tools/score-studio/studio/workspace/panels/panelsNormalize.js';
 
 const LIBRARY_STORAGE_KEY = 'scoreStudio.workspace.layout.layouts';
@@ -271,7 +279,7 @@ test('stored layouts with a cycle or a shared child are dropped, even as the def
   assert.deepEqual(GetPanels(), FreshStart(null, [], null).panels);
 });
 
-test('stored layouts with a missing container or too big a size are dropped', () =>
+test('a missing container is dropped but a too-big stored layout is kept', () =>
 {
   keepTwoLayouts();
   const record = JSON.parse(store.get(LIBRARY_STORAGE_KEY));
@@ -284,8 +292,29 @@ test('stored layouts with a missing container or too big a size are dropped', ()
   dropDockStorage();
   startOver();
   StartPanels();
-  assert.deepEqual(GetSavedLayouts().map((layout) => layout.name), [MINE, OTHER]);
+  assert.deepEqual(GetSavedLayouts().map((layout) => layout.name), [MINE, OTHER, 'Big']);
+  assert.equal(OversizedLayouts(GetSavedLayouts()).length, 1);
+  assert.equal(ExportableLayouts(GetSavedLayouts()).length, 2);
   assert.deepEqual(GetPanels(), FreshStart(null, [], null).panels);
+});
+
+test('a near-cap layout renamed to the longest name is still there after a reload', () =>
+{
+  useStorage('');
+  startOver();
+  const panels = NormalizeLayout(PresetPanels(PRESET_LETTER));
+  panels.dockTitles = { left: '' };
+  const bare = SavedLayoutEntry(MINE, NormalizeLayout(structuredClone(panels)), []);
+  panels.dockTitles.left = 'y'.repeat(MaxLayoutBytes() - LayoutBytes(bare));
+  const nearCap = SavedLayoutEntry(MINE, NormalizeLayout(panels), []);
+  assert.equal(IsLayoutSmallEnough(nearCap), true);
+  const longName = 'n'.repeat(LayoutConfig.library.maxNameLength);
+  SetSavedLayouts(RenameSavedLayout([nearCap], MINE, longName));
+  SavePanelsNow();
+  startOver();
+  StartPanels();
+  assert.deepEqual(GetSavedLayouts().map((layout) => layout.name), [longName]);
+  assert.equal(IsLayoutSmallEnough(GetSavedLayouts()[0]), true);
 });
 
 test('Reset layout with no chosen default is the built-in default', () =>

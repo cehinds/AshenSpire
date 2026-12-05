@@ -15,6 +15,7 @@
     "madeDefault": "layoutDefault",
     "exported": "layoutExported",
     "exportedAll": "layoutsExported",
+    "exportedSkipped": "layoutsExportedSkipped",
     "exportedFirst": "layoutsExportedFirst",
     "libraryFull": "layoutLibraryFull",
     "tooBig": "layoutTooBig",

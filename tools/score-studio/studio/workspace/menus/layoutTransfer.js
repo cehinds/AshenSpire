@@ -7,6 +7,7 @@ import {
     LayoutBundleJson,
     LayoutFileJson,
     LayoutFileName,
+    OversizedLayouts,
     ReadLayoutImport,
 } from '../panels/panelsLayoutLibrary.js';
 import { LayoutConfig } from '../panels/panelsShared.js';
@@ -21,6 +22,7 @@ import {
 import { AddLayoutsFromFile } from './layoutLibraryActions.js';
 
 const { messages } = layoutManager;
+const NONE = 0;
 
 /** Exports one layout, built-in or saved, as a layout file with its name. */
 export function ExportLayout(layout)
@@ -30,21 +32,34 @@ export function ExportLayout(layout)
     Say(messages.exported, { title: entry.name });
 }
 
-/** Exports every saved layout into one file. */
+function sayExportedAll(saved, exported)
+{
+    const tooBig = OversizedLayouts(saved);
+    const tokens = {
+        count: exported.length,
+        max: LayoutConfig.library.maxSavedLayouts,
+        names: tooBig.map((layout) => layout.name).join(layoutManager.nameJoiner),
+    };
+    if (tooBig.length > NONE)
+    {
+        Say(messages.exportedSkipped, tokens);
+        return;
+    }
+    Say(exported.length < saved.length
+        ? messages.exportedFirst
+        : messages.exportedAll, tokens);
+}
+
+/** Exports the saved layouts that fit one file; says which were left out, and why. */
 export function ExportAllLayouts()
 {
-    const exported = ExportableLayouts(GetSavedLayouts());
+    const saved = GetSavedLayouts();
+    const exported = ExportableLayouts(saved);
     DownloadLayoutJson(
         LayoutConfig.library.exportAllFileName,
         LayoutBundleJson(exported, GetZoneFit()),
     );
-    const isPartial = exported.length < GetSavedLayouts().length;
-    Say(isPartial
-        ? messages.exportedFirst
-        : messages.exportedAll, {
-        count: exported.length,
-        max: LayoutConfig.library.maxSavedLayouts,
-    });
+    sayExportedAll(saved, exported);
 }
 
 /** Asks for a layout file and adds what it holds; resolves the names added, none when refused. */

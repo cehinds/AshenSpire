@@ -270,10 +270,14 @@ function bundleLength(layouts)
     return JSON.stringify(bundle, null, library.jsonIndent).length;
 }
 
-/** How many characters this layout adds to an Export all file, as it is indented there. */
+/**
+ * How many characters this layout adds to an Export all file, indented as it sits there. The name
+ * counts at its longest, so any valid rename, copy or collision rename still fits.
+ */
 export function LayoutBytes(entry)
 {
-    return bundleLength([entry]) - bundleLength([]);
+    const longest = { ...entry, name: library.sizeNameFiller.repeat(library.maxNameLength) };
+    return bundleLength([longest]) - bundleLength([]);
 }
 
 /** True when the layout is small enough that a full library still exports as one file. */
@@ -288,10 +292,18 @@ export function RoomForLayouts(savedLayouts)
     return Math.max(ZERO, library.maxSavedLayouts - savedLayouts.length);
 }
 
-/** The saved layouts one Export all writes: the first ones that a bundle may hold. */
+/** The saved layouts too big for an Export all file (a store from before the cap). */
+export function OversizedLayouts(savedLayouts)
+{
+    return savedLayouts.filter((layout) => !IsLayoutSmallEnough(layout));
+}
+
+/** The saved layouts one Export all writes: those small enough, the first ones that fit. */
 export function ExportableLayouts(savedLayouts)
 {
-    return savedLayouts.slice(ZERO, library.maxSavedLayouts);
+    return savedLayouts
+        .filter((layout) => IsLayoutSmallEnough(layout))
+        .slice(ZERO, library.maxSavedLayouts);
 }
 
 /** The saved layouts with imported entries added last, each renamed when its name is taken. */
