@@ -273,7 +273,7 @@ export function StoreZoneSize(panels, zone, snap, zoneFit)
     if (squeezed)
     {
         panels.sizes[squeezed.zone] = Math.round(squeezed.size);
-        markUserSized(panels, squeezed.zone, squeezed.size, snap.total, zoneFit);
+        markUserSized(panels, squeezed.zone, squeezed.shown, snap.total, zoneFit);
     }
     if (zone !== Zones.bottom)
     {

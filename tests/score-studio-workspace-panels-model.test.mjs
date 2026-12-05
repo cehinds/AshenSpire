@@ -557,11 +557,11 @@ const SQUEEZE_WIDTH = 580;
 const FITS_WIDTH = 360;
 const COLLAPSE_WIDTH = 100;
 
-function previewVars(panels, rawSize)
+function previewVars(panels, rawSize, width = NARROW_WIDTH)
 {
     const vars = {};
     const body = { style: { setProperty: (name, value) => { vars[name] = value; } } };
-    const snap = SnapZoneSize(RIGHT, rawSize, boxOf(NARROW_WIDTH), ZONE_FIT, panels);
+    const snap = SnapZoneSize(RIGHT, rawSize, boxOf(width), ZONE_FIT, panels);
     PreviewDockSizes(body, RIGHT, snap, panels, ZONE_FIT);
     return vars;
 }
@@ -570,10 +570,11 @@ test('the opposite dock previews its normal width again once nothing squeezes it
 {
     const panels = fresh();
     MoveTo(panels, 'L', { type: 'zone', zone: LEFT });
-    const normal = ZoneSizeCss(panels, LEFT, ZONE_FIT, NOT_FOLDED);
-    assert.equal(previewVars(panels, SQUEEZE_WIDTH)[LEFT_VAR], `${ZONE_FIT.minSidePx}px`);
-    assert.equal(previewVars(panels, FITS_WIDTH)[LEFT_VAR], normal);
-    assert.equal(previewVars(panels, COLLAPSE_WIDTH)[LEFT_VAR], normal);
+    const fittedPx = NARROW_WIDTH * ZONE_FIT.sideMaxShare;
+    const squeezed = previewVars(panels, SQUEEZE_WIDTH)[LEFT_VAR];
+    assert.equal(drawnPx(squeezed, NARROW_WIDTH), ZONE_FIT.minSidePx);
+    assert.equal(drawnPx(previewVars(panels, FITS_WIDTH)[LEFT_VAR], NARROW_WIDTH), fittedPx);
+    assert.equal(drawnPx(previewVars(panels, COLLAPSE_WIDTH)[LEFT_VAR], NARROW_WIDTH), fittedPx);
 });
 
 test('a squeezed dock keeps its content size apart from its hidden-tab strip', () =>
@@ -586,6 +587,28 @@ test('a squeezed dock keeps its content size apart from its hidden-tab strip', (
     const snap = dragSide(panels, RIGHT, FITS_WIDTH, NARROW_WIDTH);
     assert.equal(snap.size, FITS_WIDTH);
     assert.equal(drawnDock(panels, LEFT, NARROW_WIDTH), before);
+});
+
+test('the opposite dock previews the width it will have once released', () =>
+{
+    const panels = bothDocks(USER_SIZE, USER_SIZE);
+    const preview = previewVars(panels, FITS_WIDTH, WINDOW_WIDTH)[LEFT_VAR];
+    const snap = dragSide(panels, RIGHT, FITS_WIDTH, WINDOW_WIDTH);
+    assert.equal(snap.size, FITS_WIDTH);
+    assert.equal(drawnPx(preview, WINDOW_WIDTH), drawnDock(panels, LEFT, WINDOW_WIDTH));
+    assert.equal(drawnDock(panels, LEFT, WINDOW_WIDTH), USER_SIZE);
+});
+
+test('a dock squeezed to a share above the fitted size stays user-sized', () =>
+{
+    const panels = bothDocks(USER_SIZE, USER_SIZE);
+    MoveTo(panels, 'OUT', { type: 'zone', zone: LEFT });
+    HidePane(panels, 'OUT');
+    const snap = dragSide(panels, RIGHT, ZONE_FIT.sideSnaps[2], NARROW_WIDTH);
+    assert.equal(snap.size, ZONE_FIT.sideSnaps[2]);
+    assert.equal(panels.userSized.left, true);
+    const room = NARROW_WIDTH * (1 - ZONE_FIT.minCenterShare);
+    assert.equal(drawnDock(panels, LEFT, NARROW_WIDTH), room - snap.size);
 });
 
 test('a dragged dock edge snaps, floors and collapses', () =>
