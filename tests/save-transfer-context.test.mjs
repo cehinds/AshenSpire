@@ -19,6 +19,10 @@ const bundled = Object.assign({}, ...moduleIds.map(id => require(id)));
 const historical = gunzipSync(readFileSync(new URL('./fixtures/dev-profile-73ef.json.gz', import.meta.url))).toString('utf8');
 const openingKey = 'gameConfig.prologue.scenes.warmth.text';
 const legacyKey = 'gameConfig.balance.xp.kill.normal';
+const LENT_STRIKE_ID = 'core.strike';
+const LENT_STRIKE_PREFIX = 'lentStrike';
+const LENT_REACTION_ID = 'core.defend';
+const LENT_REACTION_PREFIX = 'lentReaction';
 const backupKey = 'sote_transfer_backup_v1';
 const plain = value => JSON.parse(JSON.stringify(value));
 const hash = value => gameDigest(plain(value));
@@ -81,7 +85,16 @@ function setupSlot(manager, slot, profile, { opening, encounterId, legacyOverrid
   });
   if (slot === 1) {
     combat.rangeState.engagements[Object.keys(combat.rangeState.engagements)[0]] = 1;
-    const strike = combat.piles.hand.find(row => row.cardId === 'core.strike');
+    // The Reaver's authored starter hand carries no Core Strike, so the test lends one.
+    const strike = api.createCardInstance(
+      LENT_STRIKE_ID, false, api.createIdGen(LENT_STRIKE_PREFIX),
+    );
+    combat.piles.hand.push(strike);
+    // The paid reaction needs a Reaction card to answer with, so the test lends that too.
+    const reactionGuard = api.createCardInstance(
+      LENT_REACTION_ID, false, api.createIdGen(LENT_REACTION_PREFIX),
+    );
+    combat.piles.hand.push(reactionGuard);
     // The knight reacts to a hit of 8 or more (minIncoming); Core's x0.7 player side scale (owner, 2026-11-18) leaves a bare Strike below it, so lend the Strike attack rating.
     combat.player.ratings = { ...combat.player.ratings, ar: (combat.player.ratings?.ar || 0) + 8 };
     api.dispatch(combat, { type: 'playCard', cardInstanceId: strike.instanceId, targetId: combat.enemies[0].id });

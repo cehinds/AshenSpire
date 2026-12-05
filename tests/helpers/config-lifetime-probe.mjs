@@ -19,6 +19,8 @@ import { createCardInstance, createIdGen, createRunState } from '../../src/model
 const openingKey = 'gameConfig.prologue.scenes.warmth.text';
 const reactionFixture = JSON.parse(readFileSync(new URL('../fixtures/config-lifetime-reaction-card.json', import.meta.url)));
 const CARD_TAG_FAMILY = 'card';
+const LENT_STRIKE_ID = 'core.strike';
+const LENT_STRIKE_PREFIX = 'lentStrike';
 const storage = createMemoryStorage();
 const manager = createSaveManager(storage);
 const transfer = CreateSaveTransfer(storage);
@@ -73,7 +75,9 @@ function startSlot(profile, slot)
     if (slot === 1)
     {
         combat.rangeState.engagements[Object.keys(combat.rangeState.engagements)[0]] = 1;
-        const strike = combat.piles.hand.find(card => card.cardId === 'core.strike');
+        // The Reaver's authored starter hand carries no Core Strike, so the probe lends one.
+        const strike = createCardInstance(LENT_STRIKE_ID, false, createIdGen(LENT_STRIKE_PREFIX));
+        combat.piles.hand.push(strike);
         // The knight reacts to a hit of 8 or more (minIncoming); Core's x0.7 player side scale (owner, 2026-11-18) leaves a bare Strike below it.
         combat.player.ratings = { ...combat.player.ratings, ar: (combat.player.ratings?.ar || 0) + 8 };
         const nextFixtureId = createIdGen(reactionFixture.instancePrefix);
