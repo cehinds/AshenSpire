@@ -2,6 +2,7 @@
 // filled with a New tile and the rows of its kind, in the display the section is set to. Row B
 // plugs its search, filter and display in through ConfigureGallery.
 import gallery from '../config/gallery.json' with { type: 'json' };
+import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { state } from '../../studioState.js';
 import { SelectionOf } from '../../gallerySelection.js';
@@ -10,10 +11,16 @@ import { El } from '../kit/el.js';
 import { BeginFaces, KeepFaces } from './galleryFaces.js';
 import { GalleryEntries } from './galleryStudioSource.js';
 import { NewTile } from './galleryNew.js';
+import { ListColumnsFor } from './galleryInfo.js';
+import { ForgetWaitingFills } from './galleryLazy.js';
+import { ListHead, ListTracks } from './galleryListRow.js';
 import { RenderTile } from './galleryTile.js';
+import { ModeClassOf, ViewOf } from './galleryViews.js';
 
-const { classes, tags, selectors, modes, kinds, limits, tableColumns, layout } = gallery;
+const { classes, tags, selectors, modes, kinds, limits, layout } = gallery;
 const CARD_SIZED_KINDS = gallery.cardSizedKinds.kinds;
+const { cards: CARDS_VIEW, list: LIST_VIEW } = galleryViews.views;
+const LIST_WIDTHS = galleryViews.list.widthsProperty;
 const settings = {
     queryOf: () => '',
     filterRows: rows => rows,
@@ -41,6 +48,7 @@ function sharedEntries()
     if (!pass)
     {
         BeginFaces();
+        ForgetWaitingFills();
         pass = GalleryEntries();
         KeepFaces(pass);
         queueMicrotask(() =>
@@ -62,9 +70,11 @@ function currentIdOf(kind)
         : null;
 }
 
-function tileView()
+function tileView(mode, columns)
 {
     return {
+        display: ViewOf(mode),
+        columns,
         query: settings.queryOf(),
         flashId: flash.id,
         isChecked: entry => SelectionOf(entry.kind).isSelected(entry.id),
@@ -72,23 +82,19 @@ function tileView()
     };
 }
 
-function tableHead()
-{
-    const head = El(tags.div, classes.tableHead);
-    tableColumns.forEach(column =>
-    {
-        head.append(El(tags.span, '', StudioText(`workspaceGallery.tableHead.${column}`)));
-    });
-    return head;
-}
-
-function setMode(tiles, mode, kindList)
+function setMode(tiles, mode, kindList, columns)
 {
     const stale = [...tiles.classList].filter(name => name.startsWith(classes.modePrefix));
     tiles.classList.remove(...stale);
-    tiles.classList.add(`${classes.modePrefix}${mode}`);
+    tiles.classList.add(`${classes.modePrefix}${ModeClassOf(mode)}`);
     const isCardSized = kindList.some(kind => CARD_SIZED_KINDS.includes(kind));
-    tiles.classList.toggle(classes.cardTiles, isCardSized);
+    tiles.classList.toggle(classes.cardTiles, isCardSized && ViewOf(mode) === CARDS_VIEW);
+    if (ViewOf(mode) === LIST_VIEW)
+    {
+        tiles.style.setProperty(LIST_WIDTHS, ListTracks(columns));
+        return;
+    }
+    tiles.style.removeProperty(LIST_WIDTHS);
 }
 
 function rowsOf(kindList)
@@ -104,12 +110,13 @@ export function FillTiles(tiles, kindList, head)
 {
     const rows = rowsOf(kindList);
     const mode = settings.displayOf(kindList[0]);
-    const view = tileView();
-    setMode(tiles, mode, kindList);
+    const columns = ListColumnsFor(kindList);
+    const view = tileView(mode, columns);
+    setMode(tiles, mode, kindList, columns);
     tiles.replaceChildren();
-    if (mode === modes.table)
+    if (ViewOf(mode) === LIST_VIEW)
     {
-        tiles.append(tableHead());
+        tiles.append(ListHead(columns));
     }
     tiles.append(NewTile(kindList));
     rows.forEach(row => tiles.append(RenderTile(row, view)));
