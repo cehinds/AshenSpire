@@ -78,7 +78,8 @@ Ordered by how much each blocks. Lanes run in parallel; a lane is in order.
 | KR3 | Gallery from the registry: tiles, box art, counts and type picker read the kind file | `studio/galleryContentKinds.js`, `workspace/gallery/galleryEntries.js`, `galleryBoxTile.js`, `galleryTileParts.js`, `boxArt/boxArtRecords.js` | Code | M | KR1 |
 | KR4 | Explorer and Code view from the registry | `workspace/explorer/explorerModel.js`, `explorerCommands.js`, `workspace/code/codeDocuments.js` | Code | S | KR1 |
 | KR5 | Schema-driven Inspector: a kind's sections drawn by the content editor form kit; `shownWhen` on a section; card and item keep their sections as named renderers | `workspace/inspector/inspectorRedraw.js`, `studioSections.js`, `contentEditor/formKit/*`, `workspace/config/inspector.json` | Code | M | KR1 |
-| KR6 | Containment rules: `games/<game>/studio/hierarchy.json`; Explorer tree view; Inspector "contains" lists with pickers; validator checks min, max and kinds | new `studio/workspace/kinds/hierarchy.js`, `explorerModel.js`, new `games/ashenspire/studio/hierarchy.json` | Code | M | KR1, KR5 |
+| KR6 | Containment rules: `games/<game>/studio/hierarchy.json`; Explorer tree view; Inspector "contains" lists with pickers; validator checks kinds; min and max are DR0's deck rules model (per record and as defaults, warnings, Errors-row jump) applied to any containment, not a new checker | new `studio/workspace/kinds/hierarchy.js`, `explorerModel.js`, new `games/ashenspire/studio/hierarchy.json` | Code | M | KR1, KR5 |
+| DR0 | Done (on `feature/StudioWalkthroughBlockers`): deck rules per deck and as defaults (copy limit, rarity limits, min and max size, allowed classes), the deck rules block, the Default deck rules dialog, and the Errors-row jump. KR6 reuses it for a deck's size limits | `tools/score-studio/deckRules*.js`, `deckRules.json` | Done | - | |
 | KR7 | Drag and drop over the rules: drop child on parent, drag out to unlink, forbidden drops explain why | `tileDragDrop.js`, `workspace/explorer/explorerDnd.js`, `explorerDrop.js` | Code | M | KR6 |
 | KR8 | Action registry and right-click menu: create child, duplicate as variant (`extends`), convert (mapping-defined), find references, open in Code view; menu entries are data | `contextMenuHandlers.js`, `tileActionHandlers.js`, `tileRecordActions.js`, `workspace/gallery/galleryTileMenu.js`, new `studio/workspace/kinds/kindActions.js` | Code | M | KR6 |
 | KR9 | Kind editor: kinds, fields, sections and containment rules are records of a built-in `kind` kind, so adding a kind or re-parenting is a Studio edit | new `games/ashenspire/studio/kinds/kind.json`, `KindEditor` sections | Studio edit once KR1 to KR8; small code for the meta-kind | M | KR8 |
@@ -122,7 +123,7 @@ KR7, KR8 then KR9, KR10}; {KR2 after KR1 and X5}; {EN1 then EN2}; {X1}, {X2}, {X
 ## Phase 1: characters, enemies, encounters and the battlefield
 
 Replaces the old E1, E2, E4 and K1. The proof rule: every enemy's seeded fights stay byte-identical
-until CM11 switches a character to built (CHARACTER-MODEL.md, section 8).
+until CM11b switches a character to built (CHARACTER-MODEL.md, section 8).
 
 | Task | What | Files | How | Size | Needs | ER |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -131,16 +132,17 @@ until CM11 switches a character to built (CHARACTER-MODEL.md, section 8).
 | CM2 | Player character sheets: `enemy-sheets.mjs` becomes `character-sheets.mjs` for every character; `characters.json` fully generated and byte-equal | `tools/enemy-sheets.mjs`, `games/ashenspire/packs/core/characters/`, `characters.json` | Code (tool) | M | | |
 | CM3 | Class records: subclasses, card pool, specials, relics and offered kits on the Class; `cardPools.json` `byClass` and `starterDeck.json` `classSpecials` become generated views | `content/source/classes.json`, build step, `games/ashenspire/packs/core/{cardPools,starterDeck}.json` | Code (build), then Studio edit | M | PK4, CM1 | |
 | CM4 | Loadout records: relics, equipment by slot, decks; kits (`startingKits.csv`) and `defaultGear`/`defaultRelics` compile from them; output unchanged | `content/source/studioLoadouts.json`, `loadoutStore.json`, build step | Code (build), then Studio edit | M | CM1, CM2 | |
-| CM5 | Deck records for every character; sheet `deck`, `reserve` and `ai` hints become Deck entries (weight, repeat cap, lock) | `content/source/studioDecks.json`, `tools/character-sheets.mjs` | Code (tool), then Studio edit | M | CM2 | |
-| CM6 | Moves to cards: a card twin for each of the 237 moves; `def.moves` projected from cards and entries; golden test equals today's moves; CM0 snapshots unchanged | `src/model/enemyProjection.js`, `src/model/enemyMoveSources.js`, `games/ashenspire/packs/core/enemyCards.json` | Code | L | CM0, CM5 | Yes |
-| CM7 | Delete `moves` from `act*Enemies.json`; the remaining fields (HP range, art faces, exposure) move to the sheets | `content/source/act*Enemies.json`, sheets | Studio edit once CM6 | M | CM6 | |
+| CM5 | Deck records for every character; sheet `deck`, `reserve` and `ai` hints become Deck entries (weight, repeat cap, lock). Acceptance: game output unchanged, CM0 snapshots pass | `content/source/studioDecks.json`, `tools/character-sheets.mjs` | Code (tool), then Studio edit | M | CM0, CM2 | |
+| CM6 | Moves to cards: a card twin for each of the 237 moves; `def.moves` projected from cards and entries, keyed by the old move ids; golden test equals today's moves; CM0 snapshots unchanged; every move id a saved fight references still resolves | `src/model/enemyProjection.js`, `src/model/enemyMoveSources.js`, `games/ashenspire/packs/core/enemyCards.json` | Code | L | CM0, CM5 | Yes |
+| CM7 | Delete `moves` from `act*Enemies.json`; the remaining fields (HP range, art faces, exposure) move to the sheets; move ids unchanged (the CM6 resolve test passes) | `content/source/act*Enemies.json`, sheets | Studio edit once CM6 | M | CM6 | |
 | CM8 | One combatant factory for player and enemies | `src/model/state.js`, `src/engine/runCombat.js`, `src/engine/combat.js` | Code | M | CM6 | Yes |
-| CM9 | Intents from cards; plans store `cardId`; save reader accepts `moveId` | `src/engine/combat.js`, `combatRoundsAdapter.js`, `enemyIntentProjection.js`, `src/model/enemyMoveCards.js`, `src/engine/save.js` | Code | M | CM8 | Yes |
+| CM9 | Intents from cards; plans store `cardId`. Old mid-fight saves are not read: the build wipe clears them and the title says why (lands while the dev wipe toggle is on) | `src/engine/combat.js`, `combatRoundsAdapter.js`, `enemyIntentProjection.js`, `src/model/enemyMoveCards.js`, `src/engine/save.js` | Code | M | CM8 | Yes |
 | CM10 | AI policies (`weighted`, `sequence`, `scored`) and profiles; `lowHp*` and `smashIntoBlockBias` wired, neutral in Core; retreat offer, weight override, repeat-cap fallback, move cost and queue sizes become profile settings | new `src/engine/aiPolicies.js`, `src/engine/combat.js`, `combatRoundsAdapter.js`, `engine/modules/enemies/{defaults.json,settings.schema.json}`, `bundles/core/bundle.json` | Code; knobs are a Studio edit via G2 | M | CM9, G2 | Yes |
-| CM11 | Piles on any combatant and built mode (opt-in per character, `enemyDeck` rng stream) | `src/engine/cardZones.js`, `combat.js`, `combatSnapshot.js` | Code | L | CM10 | Yes |
+| CM11a | Piles on any combatant (draw, hand, discard, exhaust; `enemyDeck` rng stream); unused by any character, so CM0 snapshots stay byte-identical | `src/engine/cardZones.js`, `combat.js`, `combatSnapshot.js` | Code | M | CM10 | Yes |
+| CM11b | Built mode, opt-in per character: the only step allowed to change a snapshot, and only for a character switched to built | `src/engine/combat.js`, `src/engine/aiPolicies.js` | Code | M | CM11a | Yes |
 | CM12 | Convert scripted to built and back: a mapping-defined action; round-trip test over every character | `games/ashenspire/studio/kinds/character.json` (`actions`), mapping JSON | Studio edit once KR8 | S | KR8, CM5 | |
 | CM13 | The player's run builds from Character, Class and Loadout records through the factory; run stamps `characterId`, `loadoutId`, `characterModelVersion` | `src/model/state.js` `createRunState`, `src/model/loadout/*` | Code | M | CM4, CM8 | Yes |
-| CM14 | Retire `legacyMove`, `tools/enemy-decks-convert.mjs` and the legacy reader | `src/model/enemyProjection.js`, tools | Code | S | CM13 | Yes |
+| CM14 | Retire the projection's `legacyMove` link and `tools/enemy-decks-convert.mjs` (there is no save reader to retire) | `src/model/enemyProjection.js`, tools | Code | S | CM13 | Yes |
 | E3 | Enemy relics: the Relic kind covers `enemyRelics.json` | kind file | Studio edit once KR1 | S | KR1 | |
 | E5 | Enemy intent numbers out of `src/content/enemyKnowledge.js`; section over both files | `content/source/balanceEnemyKnowledge.json`, `combatIntent.json` | Studio edit once KR10 (Move to config) | M | KR10 | |
 | E6 | Enemy art sizes, pose clips and stance sprites to JSON; sprite preview | `src/content/enemyExpansion.js`, `enemyArt.js`, `enemyStanceSprites.js` | Studio edit once KR10; preview is code | M | KR10 | |
@@ -152,8 +154,8 @@ until CM11 switches a character to built (CHARACTER-MODEL.md, section 8).
 | B5 | Encounter rules to config (no-repeat window, boss pick by seat) | `src/engine/encounters.js`, `src/engine/actmap.js`, `src/main.js` | Studio edit once KR10 | S | KR10 | Yes |
 
 Lanes: {CM0}, {CM1 after KR9}, {CM2 then CM5 then CM6 then CM7}, {CM3}, {CM4}, then
-{CM8 then CM9 then CM10 then CM11}, {CM12}, {CM13 then CM14}; {E3, E7}, {E5}, {E6}, {B1}, {B2},
-{B3 then B4}, {B5}. CM6 to CM11 share `combat.js` and `combatRoundsAdapter.js`: one at a time.
+{CM8 then CM9 then CM10 then CM11a then CM11b}, {CM12}, {CM13 then CM14}; {E3, E7}, {E5}, {E6}, {B1}, {B2},
+{B3 then B4}, {B5}. CM6 to CM11b share `combat.js` and `combatRoundsAdapter.js`: one at a time.
 
 ## Phase 1R: rule builder (runs beside Phase 1)
 
@@ -248,7 +250,7 @@ Lanes: {UI1 loader, then one lane per screen}, {S1a then S1b then S2}, {S3 after
 Kept small on purpose. Every item's knobs are Studio-editable when it lands.
 
 - Guards and infrastructure: Q1 to Q3, KR1 to KR10, PK1 to PK5, EN1, EN2, X1 to X5.
-- Engine behaviour (ER): CM0, CM6, CM8 to CM11, CM13, CM14, RB1 to RB5, R3, M2.
+- Engine behaviour (ER): CM0, CM6, CM8 to CM11b, CM13, CM14, RB1 to RB5, R3, M2.
 - Rule builder Studio parts: RB6 to RB8.
 - Build tools: CM2 to CM5 (one-time compile steps, then Studio edits).
 - Previews and panes: B4, E6 preview, A1 preview, U1 build script, U2 hosted pane, UI1 loader.
@@ -257,7 +259,7 @@ Kept small on purpose. Every item's knobs are Studio-editable when it lands.
 ## Decisions needed from the owner
 
 Settled 2026-12-05: the game reads the descriptive UI layer (UI1, S3); `lowHp*` and
-`smashIntoBlockBias` are wired, neutral in Core (CM10); enemy moves become cards (CM5 to CM7).
+`smashIntoBlockBias` are wired, neutral in Core (CM10); enemy moves become cards (CM5 to CM7); old mid-fight saves are dropped by the build wipe with a notice, not converted (CM9).
 
 Open (defaults in CHARACTER-MODEL.md, section 14; the plan follows the default until answered):
 
@@ -266,15 +268,13 @@ Open (defaults in CHARACTER-MODEL.md, section 14; the plan follows the default u
 - Every character needs a Class, or Class optional for scripted ones? A or B.
   - A adds class records for 65 enemies before CM1 lands.
 - A Loadout with several decks: merged or one active? A or B.
-  - Decides the pile code (CM11).
+  - Decides the pile code (CM11a).
 - One player Character per class, or one Character with class picked at creation? A or B.
   - B changes creation and saves (CM13).
 - Subclass as a Class with `parent`, or its own kind? A or B.
   - Decides PK4 and CM3.
 - Built characters use the bias defaults 1.5, 2, 1.3, or 1 until tuned? A or B.
-  - Changes how built enemies play from day one (CM11).
-- Old mid-fight saves: map `moveId` to `cardId`, or let the build wipe drop them? A or B.
-  - A keeps a legacy index until CM14.
+  - Changes how built enemies play from day one (CM11b).
 - Class, Loadout and Deck files stay in `content/source/`, or move to `games/ashenspire/packs/core/`? A or B.
   - B fits the package rule but is a large move.
 
@@ -283,6 +283,6 @@ Open (defaults in CHARACTER-MODEL.md, section 14; the plan follows the default u
 1. Phase 0: guards (Q1 to Q3) first, then the kind registry lanes and the package boundary.
 2. Phase 1R (rule builder) runs beside Phase 1 from RB1.
 3. Phase 1 starts with CM0 (snapshots) and the data tasks in parallel with late Phase 0; engine steps
-   CM8 to CM11 run one at a time with an engine reviewer.
+   CM8 to CM11b run one at a time with an engine reviewer.
 4. Phases 2 to 6 are mostly Studio edits and Move to config runs, many small PRs in parallel.
 5. The ratchet floor rises at each phase end until 100%.

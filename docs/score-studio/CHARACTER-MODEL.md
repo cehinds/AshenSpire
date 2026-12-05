@@ -65,7 +65,7 @@ One file, `games/<game>/studio/hierarchy.json`. Each rule says which kind holds 
 | --- | --- |
 | `parent`, `child` | Kind ids |
 | `field` | The parent field that holds the links |
-| `min`, `max` | How many children (for example a Character holds 1 or more Classes) |
+| `min`, `max` | How many children (for example a Character holds 1 or more Classes); checked with the deck rules model already in Studio (per record and as defaults, warnings, Errors-row jump) |
 | `ordered` | Whether order matters (a scripted deck's order does) |
 | `entry` | Extra fields on each link (copies, weight, slot) as a field set |
 | `inherit` | Optional: a child reads defaults from its parent (a Loadout's class from its Class) |
@@ -119,7 +119,7 @@ Phase 1. Generated files stay generated.
 | A Studio custom deck | A Deck |
 | An enemy sheet | A Character (enemy on, mode scripted), its deck a Deck record, its gear and relics a Loadout |
 | An enemy move in `act*Enemies.json` (237 moves on 65 enemies) | A card in `enemyCards.json` plus a deck entry carrying `weight`, `maxConsecutive`, `locked` |
-| A sheet `ai` hint (`aiWeight`, `maxConsecutive`, `costSource`, `legacyMove`) | Deck entry fields; `legacyMove` only during migration |
+| A sheet `ai` hint (`aiWeight`, `maxConsecutive`, `costSource`, `legacyMove`) | Deck entry fields; `legacyMove` stays only as the projection's link to the old move id until CM14 |
 | An enemy `firstMove`, `phases`, `startStatuses` | The Character's `script` block (opening card, phase rules) |
 
 ## 4. Two modes: scripted and built
@@ -178,7 +178,7 @@ stays byte-identical. A multiply by 1 changes no number and draws no extra rando
 
 ## 5. Engine changes
 
-Each step keeps output identical until the step that is meant to change behaviour (step 6).
+Each step keeps output identical. Only CM11b (built mode, inside step 6) may change behaviour.
 
 | Step | Change | Files | Engine reviewer |
 | --- | --- | --- | --- |
@@ -186,8 +186,8 @@ Each step keeps output identical until the step that is meant to change behaviou
 | 2 | One combatant factory: `CreateCombatant(character, side, context)` replaces `createPlayerCombatEntity` and `createEnemyCombatEntity` (both stay as wrappers until callers move) | `src/model/state.js`, `src/engine/runCombat.js`, `src/engine/combat.js` `createCombat` | Yes |
 | 3 | Intents from cards: `buildIntent` and `presentIntent` read the card, not the move; the plan stores `cardId` | `src/engine/combat.js`, `src/engine/combatRoundsAdapter.js`, `src/engine/enemyIntentProjection.js`, `src/model/enemyMoveCards.js` | Yes |
 | 4 | AI policies as a registry: `weighted`, `sequence`, `scored`, each a pure function of (candidates, state, profile, rng); the hard-coded rules in `weightedMovePick` and `QUEUE_MAX` become profile settings | new `src/engine/aiPolicies.js`, `src/engine/combat.js`, `src/engine/combatRoundsAdapter.js`, `engine/modules/enemies/*` | Yes |
-| 5 | Piles on any combatant: draw, hand, discard and exhaust for built characters, on a new `enemyDeck` rng stream so no other stream moves | `src/engine/cardZones.js`, `src/engine/combat.js`, `src/engine/combatSnapshot.js` | Yes |
-| 6 | Built mode switched on per character (opt-in data); the player's run builds through the same factory from Class and Loadout records | `src/model/state.js` `createRunState`, `src/model/loadout/*` | Yes |
+| 5 | Piles on any combatant: draw, hand, discard and exhaust, on a new `enemyDeck` rng stream so no other stream moves; no character uses them yet, so snapshots stay byte-identical (CM11a) | `src/engine/cardZones.js`, `src/engine/combat.js`, `src/engine/combatSnapshot.js` | Yes |
+| 6 | Built mode switched on per character (opt-in data, CM11b); the player's run builds through the same factory from Class and Loadout records (CM13) | `src/engine/combat.js`, `src/model/state.js` `createRunState`, `src/model/loadout/*` | Yes |
 
 ## 6. SPEC.md sections to amend
 
@@ -206,12 +206,20 @@ Each step keeps output identical until the step that is meant to change behaviou
 
 ## 7. Saves and replays
 
-- A run saved before the change has no `characterModelVersion`. The reader treats it as legacy:
-  plans keep `moveId`, and a lookup from the migration's `legacyMove` index maps it to the card.
-- A run saved after carries `characterModelVersion: 1`, `characterId`, `loadoutId`, and `cardId` in
-  plans. Readers accept both shapes until the legacy index is retired (Phase 1, last step).
-- Combat snapshots freeze the projected moves as today, so a saved fight replays with the rules it
-  started with.
+- A saved fight does not freeze its moves. On restore, `EnemyDefinitionOf`
+  (`src/model/enemyMoveSet.js`) looks each move up in the live registry by `enemyId` and move id;
+  only an instance's `extraMoves` are saved with it.
+- So move ids must stay stable through CM6 and CM7: the card projection keys each projected move by
+  its old move id. A test restores a saved fight from every CM0 snapshot and checks that every move
+  id it references (plan, intent, pending move, history) still resolves.
+- Old mid-fight saves are not converted (owner decision B, 2026-12-05). When CM9 changes plans to
+  `cardId`, a run saved by an older build is cleared by the existing build-wipe path
+  (`src/engine/buildWipe.js`), and the title tells the player why ("Saves from an older build were
+  cleared."). There is no `legacyMove` index for saves.
+- That wipe is a dev toggle that must be off before a public release (SPEC §3.12), so CM9 lands
+  while it is on.
+- A run saved after CM13 carries `characterModelVersion: 1`, `characterId`, `loadoutId`, and
+  `cardId` in plans.
 
 ## 8. Proof: migrate first, change behaviour later
 
@@ -221,7 +229,7 @@ Each step keeps output identical until the step that is meant to change behaviou
 2. Every migration step (section 5, steps 1 to 5) must reproduce those snapshots byte for byte.
 3. A golden test proves the projected `def.moves` deep-equal today's `act*Enemies.json` moves for
    all 237 moves, before the moves are deleted from the act files.
-4. Only step 6 may change a snapshot, and only for a character whose data was switched to built.
+4. Only CM11b may change a snapshot, and only for a character whose data was switched to built.
    Switching it back restores the snapshot.
 
 ## 9. Studio surfaces
@@ -378,6 +386,7 @@ character or card id from a game package, the word `ashenspire`, or imports from
 ## 14. Open questions
 
 The code could not settle these. Each has a default the plan follows until the owner answers.
+Settled: old mid-fight saves are dropped by the build wipe, not converted (B; section 7).
 
 | # | Question | Default | Why it matters |
 | --- | --- | --- | --- |
@@ -387,5 +396,4 @@ The code could not settle these. Each has a default the plan follows until the o
 | 4 | One player Character per class as today (A), or one Character whose class is picked at creation (B)? | A | B changes character creation and saves |
 | 5 | A Subclass is a Class with `parent` (A) or its own kind (B)? | A | Decides the Class kind file and the class tree |
 | 6 | Built characters use the module's bias defaults 1.5, 2, 1.3 (A), or 1 until tuned (B)? | A | Built enemies play differently from day one under A |
-| 7 | Old mid-fight saves map `moveId` to `cardId` (A), or the build wipe drops them (B)? | B | A keeps a legacy index alive until it is retired |
 | 8 | Class, Loadout and Deck files stay in `content/source/` (A) or move to `games/ashenspire/packs/core/<kind>/` (B)? | A | B fits "the game is the package" but is a large file move |
