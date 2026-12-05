@@ -95,7 +95,7 @@ function openPopover(button, rows)
     };
     const menuNode = FilterPopover(state.filter, KindCounts(rows()), refresh, options);
     keepMoreGroup(menuNode, () => StudioFilterRows(state.filter, refresh));
-    PlaceMenu(menuNode, button, true);
+    PlaceMenu(menuNode, button);
     AnchorMenu(button);
 }
 
