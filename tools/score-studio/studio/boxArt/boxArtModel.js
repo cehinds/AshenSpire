@@ -221,5 +221,5 @@ export function BoxArtOf(record)
 /** True for the record kinds that can hold box art. */
 export function HoldsBoxArt(kind)
 {
-    return boxArtConfig.kinds.includes(kind);
+    return Object.values(boxArtConfig.recordKinds).includes(kind);
 }

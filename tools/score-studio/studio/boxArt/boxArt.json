@@ -1,10 +1,10 @@
 {
   "$note": "Box art of a deck or loadout (boxArtModel.js): the record field, the art sources, the focus and zoom limits, the shape of each place the art shows and the image limits. Words are in studioText/gallery.json under boxArt.",
   "field": "boxArt",
-  "kinds": [
-    "deck",
-    "loadout"
-  ],
+  "recordKinds": {
+    "deck": "deck",
+    "loadout": "loadout"
+  },
   "sources": {
     "card": "card",
     "image": "image"
