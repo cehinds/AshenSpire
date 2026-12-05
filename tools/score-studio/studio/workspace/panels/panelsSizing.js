@@ -256,6 +256,12 @@ export function StoredZoneSize(zone, snap)
         : Math.round(snap.size);
 }
 
+function markUserSized(panels, zone, size, total, zoneFit)
+{
+    const fittedPx = total * zoneFit.sideMaxShare;
+    panels.userSized = { ...panels.userSized, [zone]: size > fittedPx };
+}
+
 /** Settles a drag: a side dock past the fitted size stays as dragged, else refits. */
 export function StoreZoneSize(panels, zone, snap, zoneFit)
 {
@@ -264,11 +270,11 @@ export function StoreZoneSize(panels, zone, snap, zoneFit)
     if (squeezed)
     {
         panels.sizes[squeezed.zone] = Math.round(squeezed.size);
+        markUserSized(panels, squeezed.zone, squeezed.size, snap.total, zoneFit);
     }
     if (zone !== Zones.bottom)
     {
-        const fittedPx = snap.total * zoneFit.sideMaxShare;
-        panels.userSized = { ...panels.userSized, [zone]: snap.size > fittedPx };
+        markUserSized(panels, zone, snap.size, snap.total, zoneFit);
     }
 }
 

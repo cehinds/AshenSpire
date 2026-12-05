@@ -540,6 +540,17 @@ test('grabbing a trimmed splitter does not jump either dock', () =>
     assert.equal(drawnDock(panels, LEFT, NARROW_WIDTH), grabbed - 1);
 });
 
+test('a dock squeezed below the fitted size refits again', () =>
+{
+    const panels = bothDocks(USER_SIZE, USER_SIZE);
+    const fitted = NARROW_WIDTH * ZONE_FIT.sideMaxShare;
+    const roomPx = NARROW_WIDTH * (1 - ZONE_FIT.minCenterShare);
+    dragSide(panels, RIGHT, roomPx - ZONE_FIT.minSidePx, NARROW_WIDTH);
+    assert.ok(panels.sizes.left <= fitted);
+    assert.equal(panels.userSized.right, true);
+    assert.equal(panels.userSized.left, false);
+});
+
 test('a dragged dock edge snaps, floors and collapses', () =>
 {
     const box = { width: 1280, height: 800 };

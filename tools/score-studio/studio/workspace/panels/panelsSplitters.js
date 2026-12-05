@@ -6,6 +6,7 @@ import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
 import { KitZoom } from '../kit/kitHost.js';
 import { PreviewDockSizes } from './panelsDockPreview.js';
+import { CancelDrag, TrackDrag } from './panelsDragTrack.js';
 import { OnPanelsHook, PanelsHooks } from './panelsHooks.js';
 import { SetAutoHide } from './panelsModelDocks.js';
 import { WellState } from './panelsModelWell.js';
@@ -143,12 +144,6 @@ function badgeOf(handle)
     return handle.querySelector(`.${classes.snapBadge}`);
 }
 
-function stopDragListeners(onMove, onUp)
-{
-    document.removeEventListener(events.pointerMove, onMove);
-    document.removeEventListener(events.pointerUp, onUp);
-}
-
 function startPairResize(event, handle, axis, grow, onCommit)
 {
     if (event.button !== primaryButton)
@@ -179,7 +174,6 @@ function startPairResize(event, handle, axis, grow, onCommit)
     };
     const onUp = () =>
     {
-        stopDragListeners(onMove, onUp);
         handle.classList.remove(classes.dragging, classes.snapped);
         if (share !== null)
         {
@@ -187,8 +181,7 @@ function startPairResize(event, handle, axis, grow, onCommit)
         }
     };
     handle.classList.add(classes.dragging);
-    document.addEventListener(events.pointerMove, onMove);
-    document.addEventListener(events.pointerUp, onUp);
+    TrackDrag(onMove, onUp, () => CancelDrag(handle));
 }
 
 function pairHandle(axis, tipKey)
@@ -288,7 +281,6 @@ function startZoneResize(zone, handle, event)
     };
     const onUp = () =>
     {
-        stopDragListeners(onMove, onUp);
         handle.classList.remove(classes.dragging, classes.snapped, classes.willCollapse);
         if (last)
         {
@@ -296,8 +288,7 @@ function startZoneResize(zone, handle, event)
         }
     };
     handle.classList.add(classes.dragging);
-    document.addEventListener(events.pointerMove, onMove);
-    document.addEventListener(events.pointerUp, onUp);
+    TrackDrag(onMove, onUp, () => CancelDrag(handle));
 }
 
 /** The handle on a dock's inner edge: drag resizes with snaps and auto-hides when small. */
