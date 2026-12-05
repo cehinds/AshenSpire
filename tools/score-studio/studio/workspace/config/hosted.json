@@ -315,6 +315,9 @@
     "fold": {
       "$note": "Below this width in pixels, Output's Copy all, Clear, Wrap and Auto-scroll fold into one ⋮ menu.",
       "belowPx": 760,
+      "leadBelowPx": 300,
+      "leadOrder": "-1",
+      "$note_leadBelowPx": "Below this width the ⋮ moves to the start of the row, so it is never cut off.",
       "moreTip": "workspaceHosted.output.moreTip",
       "actions": [
         {

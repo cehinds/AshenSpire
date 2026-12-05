@@ -8,6 +8,7 @@ import { MenuButton } from '../kit/components.js';
 const { output } = hosted;
 const { fold } = output;
 const NO_ICON = '';
+const NO_ORDER = '';
 
 function menuEntries(handles)
 {
@@ -46,6 +47,9 @@ export function FoldToolActions(custom, buttons, handles)
     {
         const folded = custom.clientWidth < fold.belowPx;
         more.hidden = !folded;
+        more.style.order = custom.clientWidth < fold.leadBelowPx
+            ? fold.leadOrder
+            : NO_ORDER;
         buttons.forEach((button) =>
         {
             button.hidden = folded;
