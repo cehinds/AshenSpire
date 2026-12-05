@@ -7,7 +7,7 @@ import panes from '../tools/score-studio/studio/workspace/config/panes.json' wit
 const PANE_ACTION = 'pane';
 const VIEW_SECTION = 'view';
 const LAYOUTS_SECTION = 'layouts';
-const TOOL_WINDOWS = ['U', 'P', 'K', 'N', 'Y', 'L', 'OUT', 'F'];
+const TOOL_WINDOWS = ['U', 'P', 'D', 'K', 'N', 'Y', 'L', 'OUT', 'F'];
 const OTHER_WINDOWS = ['J', 'X:rules', 'X:effects', 'X:sandbox', 'X:weights', 'X:design'];
 const GALLERY_PANES = ['gallery', 'C:loadout', 'C:deck', 'C:card', 'C:item'];
 const CARD_SECTIONS = ['E2', 'E3', 'E4', 'E5'];
