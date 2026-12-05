@@ -11,6 +11,7 @@ import {
     EncounterOfSetup,
     FightSetupPlan,
     ParseFightSetupParam,
+    StoredSetupProblems,
     ValidateFightSetup,
     ValidateStoredSetup,
 } from '../src/dev/fightSetup.js';
@@ -160,4 +161,19 @@ test('the same seeded fight comes from a setup and from hand-written shot values
         handWritten.piles.draw.map((card) => card.cardId),
     );
     assert.equal(shape(fromSetup)[0].hp, fixture.equivalence.enemyHp[0]);
+});
+
+test('a problem names the form field that holds it', () =>
+{
+    const setup = {
+        id: 'p',
+        name: 'P',
+        player: { handSize: 99, class: 'zzz' },
+        enemies: [{ enemy: 'stitchedHound', count: 0 }, { enemy: 'nope' }],
+    };
+    const paths = StoredSetupProblems(setup, known).map((problem) => problem.path);
+    assert.ok(paths.includes('enemies.0.count'));
+    assert.ok(paths.includes('enemies.1.enemy'));
+    assert.ok(paths.includes('player.handSize'));
+    assert.ok(paths.includes('player.class'));
 });

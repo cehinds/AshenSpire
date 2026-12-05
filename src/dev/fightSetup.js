@@ -4,7 +4,7 @@
 import setupConfig from './fightSetup.json' with { type: 'json' };
 import { MAX_ENEMIES_PER_COMBAT } from '../model/combatLimits.js';
 
-const { messages, limits, paramNames } = setupConfig;
+const { messages, limits, paramNames, paths } = setupConfig;
 const INLINE_START = '{';
 const FIRST_LINE = 1;
 const MIN_COUNT = 1;
@@ -68,57 +68,67 @@ export function ExpandEnemies(setup)
     });
 }
 
+function at(path, message)
+{
+    return { path, message };
+}
+
 function enemyProblems(setup, known)
 {
     const lines = listOf(setup.enemies);
     if (lines.length === 0)
     {
-        return [messages.noEnemies];
+        return [at(paths.enemies, messages.noEnemies)];
     }
     const problems = [];
     lines.forEach((line, index) =>
     {
         const lineNumber = index + FIRST_LINE;
+        const where = (field) => `${paths.enemies}.${index}.${field}`;
         if (typeof line?.enemy !== 'string' || line.enemy === '')
         {
-            problems.push(fill(messages.badEnemy, { line: lineNumber }));
+            problems.push(at(where('enemy'), fill(messages.badEnemy, { line: lineNumber })));
         }
         else if (known.enemies && !known.enemies.has(line.enemy))
         {
-            problems.push(fill(messages.unknownEnemy, { line: lineNumber, id: line.enemy }));
+            const message = fill(messages.unknownEnemy, { line: lineNumber, id: line.enemy });
+            problems.push(at(where('enemy'), message));
         }
         if (line?.count !== NOT_PRESENT && !isWholeWithin(line.count, limits.maxCount))
         {
-            problems.push(fill(messages.badCount, { line: lineNumber, max: limits.maxCount }));
+            const message = fill(messages.badCount, { line: lineNumber, max: limits.maxCount });
+            problems.push(at(where('count'), message));
         }
         if (line?.row !== NOT_PRESENT && !setupConfig.rows.includes(line.row))
         {
-            problems.push(fill(
-                messages.badRow,
-                { line: lineNumber, rows: setupConfig.rows.join(setupConfig.listSeparator) },
-            ));
+            const rows = setupConfig.rows.join(setupConfig.listSeparator);
+            problems.push(at(where('row'), fill(messages.badRow, { line: lineNumber, rows })));
         }
         if (line?.hp !== NOT_PRESENT && !isWhole(line.hp, MIN_COUNT))
         {
-            problems.push(fill(messages.badHp, { line: lineNumber }));
+            problems.push(at(where('hp'), fill(messages.badHp, { line: lineNumber })));
         }
     });
     const total = ExpandEnemies(setup).length;
     if (total > MAX_ENEMIES_PER_COMBAT)
     {
-        problems.push(fill(messages.tooManyEnemies, { max: MAX_ENEMIES_PER_COMBAT, count: total }));
+        const message = fill(
+            messages.tooManyEnemies,
+            { max: MAX_ENEMIES_PER_COMBAT, count: total },
+        );
+        problems.push(at(paths.enemies, message));
     }
     return problems;
 }
 
-function statusProblems(statuses)
+function statusProblems(statuses, path)
 {
     const isBad = listOf(statuses).some((entry) =>
     {
         return typeof entry?.status !== 'string' || !isWhole(entry.stacks, MIN_COUNT);
     });
     return isBad
-        ? [messages.badStatus]
+        ? [at(path, messages.badStatus)]
         : NO_LINES;
 }
 
@@ -126,26 +136,30 @@ function numberProblems(player)
 {
     return ['maxHp', 'maxMana', 'maxStamina']
         .filter((field) => player[field] !== NOT_PRESENT && !isWhole(player[field], MIN_COUNT))
-        .map((field) => fill(messages.badNumber, { field }));
+        .map((field) => at(`${paths.player}.${field}`, fill(messages.badNumber, { field })));
+}
+
+function unknownCardProblems(ids, path, known)
+{
+    const unknown = known.cards
+        ? [...new Set(ids.filter((id) => typeof id === 'string' && !known.cards.has(id)))]
+        : NO_LINES;
+    return unknown.map((id) => at(path, fill(messages.unknownCard, { id })));
 }
 
 function cardProblems(player, known)
 {
     const deckLines = listOf(player.deck);
+    const deckPath = `${paths.player}.deck`;
+    const handPath = `${paths.player}.startingHand`;
     const badLine = deckLines.some((line) =>
     {
         return typeof line?.card !== 'string' || !isWhole(line.count ?? MIN_COUNT, MIN_COUNT);
     });
-    const ids = [
-        ...deckLines.map((line) => line?.card),
-        ...listOf(player.startingHand),
-    ].filter((id) => typeof id === 'string');
-    const unknown = known.cards
-        ? [...new Set(ids.filter((id) => !known.cards.has(id)))]
-        : NO_LINES;
     return [
-        ...(badLine ? [messages.badDeckLine] : NO_LINES),
-        ...unknown.map((id) => fill(messages.unknownCard, { id })),
+        ...(badLine ? [at(deckPath, messages.badDeckLine)] : NO_LINES),
+        ...unknownCardProblems(deckLines.map((line) => line?.card), deckPath, known),
+        ...unknownCardProblems(listOf(player.startingHand), handPath, known),
     ];
 }
 
@@ -154,16 +168,18 @@ function playerProblems(player, known)
     const problems = [
         ...numberProblems(player),
         ...cardProblems(player, known),
-        ...statusProblems(player.statuses),
+        ...statusProblems(player.statuses, `${paths.player}.statuses`),
     ];
     if (player.class && known.classes && !known.classes.has(player.class))
     {
-        problems.push(fill(messages.unknownClass, { id: player.class }));
+        const message = fill(messages.unknownClass, { id: player.class });
+        problems.push(at(`${paths.player}.class`, message));
     }
     const hand = player.handSize;
     if (hand !== NOT_PRESENT && (!isWhole(hand, MIN_COUNT) || hand > limits.maxHandSize))
     {
-        problems.push(fill(messages.badHandSize, { max: limits.maxHandSize }));
+        const message = fill(messages.badHandSize, { max: limits.maxHandSize });
+        problems.push(at(`${paths.player}.handSize`, message));
     }
     return problems;
 }
@@ -180,21 +196,24 @@ function versionProblems(rules)
         {
             return rules[field] !== NOT_PRESENT && !versions.includes(rules[field]);
         })
-        .map(([field, versions]) => fill(
-            messages.badVersion,
-            { field, versions: versions.join(setupConfig.listSeparator) },
+        .map(([field, versions]) => at(
+            `${paths.rules}.${field}`,
+            fill(
+                messages.badVersion,
+                { field, versions: versions.join(setupConfig.listSeparator) },
+            ),
         ));
 }
 
 /**
- * The plain-words problems of a setup, empty when it can run. `known` may hold `classes`,
- * `cards` and `enemies` id lists; a list that is missing skips that check.
+ * The problems of a setup as { path, message }, empty when it can run. `known` may hold
+ * `classes`, `cards` and `enemies` id lists; a list that is missing skips that check.
  */
-export function ValidateFightSetup(setup, known = {})
+export function FightSetupProblems(setup, known = {})
 {
     if (!isObject(setup))
     {
-        return [messages.notObject];
+        return [at(paths.whole, messages.notObject)];
     }
     const sets = {
         classes: knownSet(known.classes),
@@ -205,34 +224,46 @@ export function ValidateFightSetup(setup, known = {})
     const problems = [
         ...enemyProblems(setup, sets),
         ...playerProblems(isObject(setup.player) ? setup.player : {}, sets),
-        ...statusProblems(setup.enemyStatuses),
+        ...statusProblems(setup.enemyStatuses, paths.enemyStatuses),
         ...versionProblems(isObject(setup.rules) ? setup.rules : {}),
     ];
     const mode = setup.seed?.mode;
     if (mode !== NOT_PRESENT && !seedModes.includes(mode))
     {
         const modes = seedModes.join(setupConfig.listSeparator);
-        problems.push(fill(messages.badSeedMode, { modes }));
+        problems.push(at(paths.seedMode, fill(messages.badSeedMode, { modes })));
     }
     return problems;
 }
 
+/** The plain-words problems of a setup, empty when it can run. */
+export function ValidateFightSetup(setup, known = {})
+{
+    return FightSetupProblems(setup, known).map((problem) => problem.message);
+}
+
 /** The problems a stored setup has on top of the ones a run needs: an id and a name. */
-export function ValidateStoredSetup(setup, known = {})
+export function StoredSetupProblems(setup, known = {})
 {
     const own = [];
     if (!setup?.id)
     {
-        own.push(messages.noId);
+        own.push(at(paths.id, messages.noId));
     }
     if (!setup?.name)
     {
-        own.push(messages.noName);
+        own.push(at(paths.name, messages.noName));
     }
     return [
         ...own,
-        ...ValidateFightSetup(setup, known),
+        ...FightSetupProblems(setup, known),
     ];
+}
+
+/** The plain-words problems of a stored setup. */
+export function ValidateStoredSetup(setup, known = {})
+{
+    return StoredSetupProblems(setup, known).map((problem) => problem.message);
 }
 
 function deckIds(deck)
@@ -434,7 +465,8 @@ export function MergeSetups(existing, incoming)
         const problems = ValidateStoredSetup(setup);
         if (problems.length)
         {
-            result.problems.push(`${setup?.id ?? setupConfig.unknownId}: ${problems.join(PROBLEM_JOIN)}`);
+            const label = setup?.id ?? setupConfig.unknownId;
+            result.problems.push(`${label}: ${problems.join(PROBLEM_JOIN)}`);
             continue;
         }
         const at = existing.findIndex((candidate) => candidate.id === setup.id);

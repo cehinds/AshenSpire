@@ -19,6 +19,21 @@
       "title": "Opens this setup as JSON in the Code view."
     }
   ],
+  "fieldChecks": [
+    "fightSetup"
+  ],
+  "knownIds": {
+    "classes": {
+      "file": "games/ashenspire/packs/core/starterDeck.json",
+      "path": "classDecks"
+    },
+    "cards": {
+      "file": "games/ashenspire/packs/core/cards.json"
+    },
+    "enemies": {
+      "section": "enemies"
+    }
+  },
   "file": "games/ashenspire/studio/fightSetups.json",
   "entries": [
     {

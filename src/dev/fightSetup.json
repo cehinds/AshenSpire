@@ -74,5 +74,16 @@
     "noId": "A saved setup needs an id.",
     "noName": "A saved setup needs a name."
   },
-  "unknownId": "?"
+  "unknownId": "?",
+  "paths": {
+    "$note": "Where in a setup each kind of problem is reported, as form field paths.",
+    "whole": "",
+    "id": "id",
+    "name": "name",
+    "enemies": "enemies",
+    "enemyStatuses": "enemyStatuses",
+    "player": "player",
+    "rules": "rules",
+    "seedMode": "seed.mode"
+  }
 }
