@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+    DropZoneAt,
+    FractionDown,
+    IsArtDrop,
+    ZonesShown,
+} from '../tools/score-studio/studio/boxArt/boxArtDropZones.js';
+import {
     BoxArtFromCard,
     BoxArtFromImage,
     BoxArtOf,
@@ -140,4 +146,42 @@ test('only decks and loadouts hold box art', () =>
     assert.equal(HoldsBoxArt('loadout'), true);
     assert.equal(HoldsBoxArt('card'), false);
     assert.equal(HoldsBoxArt('item'), false);
+});
+
+test('the drop zone of a deck tile is the art on top and the add part below', () =>
+{
+    const share = LIMIT.drop.artShare;
+    assert.equal(DropZoneAt('card', 'deck', 0), 'art');
+    assert.equal(DropZoneAt('card', 'deck', share - 0.01), 'art');
+    assert.equal(DropZoneAt('card', 'deck', share), 'add');
+    assert.equal(DropZoneAt('card', 'deck', 1), 'add');
+});
+
+test('a loadout tile is the art zone everywhere and other drags have no zone', () =>
+{
+    assert.equal(DropZoneAt('card', 'loadout', 0), 'art');
+    assert.equal(DropZoneAt('card', 'loadout', 0.99), 'art');
+    assert.equal(DropZoneAt('item', 'loadout', 0), null);
+    assert.equal(DropZoneAt('deck', 'deck', 0), null);
+    assert.equal(DropZoneAt('card', 'card', 0), null);
+});
+
+test('a drag shows the zones its target has', () =>
+{
+    assert.deepEqual(ZonesShown('card', 'deck'), ['art', 'add']);
+    assert.deepEqual(ZonesShown('card', 'loadout'), ['art']);
+    assert.deepEqual(ZonesShown('item', 'loadout'), []);
+    assert.equal(IsArtDrop('card', 'deck'), true);
+    assert.equal(IsArtDrop('deck', 'deck'), false);
+});
+
+test('the pointer height in a tile is a fraction held between 0 and 1', () =>
+{
+    const box = { top: 100, height: 200 };
+    assert.equal(FractionDown(100, box), 0);
+    assert.equal(FractionDown(150, box), 0.25);
+    assert.equal(FractionDown(300, box), 1);
+    assert.equal(FractionDown(50, box), 0);
+    assert.equal(FractionDown(900, box), 1);
+    assert.equal(FractionDown(150, { top: 100, height: 0 }), 0);
 });

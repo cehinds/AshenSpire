@@ -37,6 +37,32 @@
     "thumb": 0.875,
     "modal": 0.875
   },
+  "drop": {
+    "$note": "Dragging a card over a deck or loadout tile: the top artShare of a deck tile is the art zone (Use as box art) and the rest adds the card; a tile in wholeTileArt is only the art zone. attributes are the data attributes the zone and its two labels are written to; the words are textKeys.",
+    "artShare": 0.45,
+    "zones": {
+      "art": "art",
+      "add": "add"
+    },
+    "dragKinds": {
+      "card": [
+        "deck",
+        "loadout"
+      ]
+    },
+    "wholeTileArt": [
+      "loadout"
+    ],
+    "attributes": {
+      "zone": "dropZone",
+      "artLabel": "dropArtLabel",
+      "addLabel": "dropAddLabel"
+    },
+    "textKeys": {
+      "art": "gallery.boxArt.zones.art",
+      "add": "gallery.boxArt.zones.add"
+    }
+  },
   "image": {
     "$note": "A dropped image is shrunk so its longest side is at most maxEdgePx and stored as a data url inside the record. A file over maxFileBytes, or a stored image over maxStoredChars, is refused.",
     "maxFileBytes": 12582912,

@@ -62,7 +62,8 @@
   "intents": {
     "reorder": "reorder",
     "add": "add",
-    "merge": "merge"
+    "merge": "merge",
+    "art": "art"
   },
   "events": {
     "dragStart": "dragstart",
@@ -78,6 +79,7 @@
     "copy": "copy"
   },
   "effectAllowed": "copyMove",
+  "artShareProperty": "--drop-art-share",
   "tag": {
     "div": "div",
     "button": "button",
@@ -87,6 +89,7 @@
   "actions": {
     "reorder": "reorder",
     "addToList": "addToList",
-    "mergeLists": "mergeLists"
+    "mergeLists": "mergeLists",
+    "setBoxArt": "setBoxArt"
   }
 }
