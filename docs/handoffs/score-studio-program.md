@@ -38,6 +38,7 @@ Nothing should need a hand edit of JSON or code.
 | `worker/StudioWalkthroughBlockers/*` | The workers' own branches for the above | Merged into the feature branch; delete after the PR merges |
 | `chore/StudioCharacterModel` | Character model design and updated coverage plan | Being written (docs only) |
 | `feature/StudioDebugLabels` (worker `worker/StudioDebugLabels/registry`) | Debug labels for owner feedback: live registry of UI objects, deterministic codes from config keys (old mockup codes kept as aliases), parents as an editable mapping, Debug > Labels… modal with checkable layers that update live, drag to reparent, a label picker | In progress |
+| `feature/StudioKindRegistry` (worker `worker/StudioKindRegistry/kr1`) | Plan task KR1 (kind registry from games/ashenspire/studio/kinds/*.json) plus a Class kind, and retiring the "Custom Decks & Classes" modal into Class cards, Deck tiles, the Inspector and right-click actions | In progress |
 | `feature/EmberDuelistsDemo` | Throwaway branch the walkthrough deployed to from Studio | Demo only; never merge |
 
 Merged: #3275 (coverage map), #3271-#3274 (earlier Studio fixes and promotions).
@@ -51,6 +52,8 @@ Merged: #3275 (coverage map), #3271-#3274 (earlier Studio fixes and promotions).
 5. Remaining coverage phases: settings and menus, UI look, map and progression, audio and text.
 
 ## How the work is done (so another tool can continue)
+
+- Testing happens in Score Studio. Every live proof authors in Studio, saves, deploys through Deploy & Lists and plays in the Playtest pane ("Start in a fight"). No hand edits to content JSON and no direct game URLs. If a step can't be done in Studio, fix Studio first.
 
 - Rules: CLAUDE.md, CONTRIBUTING.md, CODE-STYLE.md. Content changes go through Score Studio (studio-edit and studio-extend skills).
 - Each task: a worker branch `worker/<Topic>/<task>` cut from the feature branch, small commits pushed as they land, merged into the feature branch with `git merge --no-ff`.
