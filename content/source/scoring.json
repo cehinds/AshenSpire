@@ -4635,6 +4635,8 @@
     "counterstrikeTag": "trait:counterstrike",
     "honedTag": "ramp.honed",
     "areaTag": "targeting:area",
+    "triggerScale": 1,
+    "triggerScaleNote": "Share of its normal score a card trigger's effects add: 1 prices them like the card's own effects.",
     "exact": {
       "burn": "tri(n) x (1 + tickDamageTakenPerStack x D)",
       "venom": "tri(n)",
