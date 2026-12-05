@@ -76,7 +76,22 @@ export function FaceFor(entry)
     return face.art;
 }
 
-/** Starts a redraw: faces still waiting are watched again by the tiles that keep them. */
+/**
+ * Forgets the faces still waiting inside a holder about to be redrawn; the tiles that keep them
+ * watch them again, and the waiting faces of other sections are left alone.
+ */
+export function ForgetFacesIn(holder)
+{
+    lazyFaces.ForgetWithin(holder);
+}
+
+/** Forgets the waiting faces no longer in the page; a tile that keeps one watches it again. */
+export function ForgetDetachedFaces()
+{
+    lazyFaces.ForgetDetached();
+}
+
+/** Starts a redraw of the whole gallery: faces still waiting are watched again by their tiles. */
 export function BeginFaces()
 {
     lazyFaces.Reset();

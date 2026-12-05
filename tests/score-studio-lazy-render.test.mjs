@@ -67,3 +67,36 @@ test('without an observer support a node draws at once', () =>
   lazy.Watch({}, () => drawn.push('now'));
   assert.deepEqual(drawn, ['now']);
 });
+
+test('ForgetWithin drops only the pending nodes inside the root', () =>
+{
+  const { state, factory } = fakeObserverFactory();
+  const lazy = CreateLazyRenderer(factory);
+  const inside = { name: 'inside' };
+  const outside = { name: 'outside' };
+  const root = { contains: node => node === inside };
+  const drawn = [];
+  lazy.Watch(inside, () => drawn.push(inside.name));
+  lazy.Watch(outside, () => drawn.push(outside.name));
+  lazy.ForgetWithin(root);
+  assert.equal(state.watched.has(inside), false);
+  assert.equal(state.watched.has(outside), true);
+  state.callback([
+    { target: inside, isIntersecting: true },
+    { target: outside, isIntersecting: true },
+  ]);
+  assert.deepEqual(drawn, [outside.name]);
+});
+
+test('ForgetDetached drops only the pending nodes no longer in the page', () =>
+{
+  const { state, factory } = fakeObserverFactory();
+  const lazy = CreateLazyRenderer(factory);
+  const shown = { isConnected: true };
+  const thrownAway = { isConnected: false };
+  lazy.Watch(shown, () => {});
+  lazy.Watch(thrownAway, () => {});
+  lazy.ForgetDetached();
+  assert.equal(state.watched.has(shown), true);
+  assert.equal(state.watched.has(thrownAway), false);
+});

@@ -92,7 +92,7 @@ export function ShowHiddenPane(id)
     SetFlyout(null);
 }
 
-/** The pin on an edge tab: docks its hidden entry, or unfolds the dock. */
+/** The pin on an edge tab or a flyout: docks the hidden entry and pins its dock open. */
 export function RedockFromEdge(zone, id)
 {
     MutatePanels((panels) => Redock(panels, zone, id));

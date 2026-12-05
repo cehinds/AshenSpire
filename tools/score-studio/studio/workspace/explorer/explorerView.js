@@ -252,10 +252,20 @@ function refocus(list, key)
         ?.focus();
 }
 
-function scrollToSync(list)
+// Every paint ends here, so a path picked up by any paint scrolls at once, not on a later repaint.
+// A list not yet in the page (a pane body still being built) gets one more try on the next frame.
+function scrollToSync(list, canWait = true)
 {
-    if (!ui.filters.sync || !ui.scrollPending)
+    if (!ui.filters.sync || !ui.scrollPending || !list)
     {
+        return;
+    }
+    if (!list.isConnected)
+    {
+        if (canWait)
+        {
+            requestAnimationFrame(() => scrollToSync(ui.list, false));
+        }
         return;
     }
     ui.scrollPending = false;
@@ -305,6 +315,7 @@ function paintExplorer()
     }
     ui.list = buildList();
     ui.body.replaceChildren(buildTools(), ui.list);
+    scrollToSync(ui.list);
 }
 
 function buildTools()
@@ -324,6 +335,7 @@ export function DrawExplorerBody(body)
     body.id = ids.explorerView;
     ui.list = null;
     body.replaceChildren(buildTools(), ui.list = buildList());
+    scrollToSync(ui.list);
 }
 
 /** The node of the row that has the focus, or null. */

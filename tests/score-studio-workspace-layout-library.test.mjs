@@ -59,6 +59,7 @@ import * as store from '../tools/score-studio/studio/workspace/panels/panelsStor
 import {
     AddLayoutsFromFile,
     LibraryHasRoom,
+    PanelsReloadSafely,
 } from '../tools/score-studio/studio/workspace/menus/layoutLibraryActions.js';
 import { NormalizeLayout } from '../tools/score-studio/studio/workspace/panels/panelsNormalize.js';
 import { LayoutConfig } from '../tools/score-studio/studio/workspace/panels/panelsShared.js';
@@ -259,6 +260,7 @@ const EMPTY_PANELS = { tree: {}, zones: {} };
 const ONE_LAYOUT_NAME = 'n';
 const OVER_LIMIT = 2;
 const ONE_LAYOUT = 1;
+const NOT_A_ZONE_MAP = 5;
 
 ConfigureKit({ toastsEnabled: false });
 
@@ -730,4 +732,12 @@ test('a bundle at the layout cap imports in good time', () =>
     const result = ReadLayoutImport(throughFile(bundle));
     assert.equal(result.problem, null);
     assert.equal(AddImportedLayouts([], result.entries).length, many.length);
+});
+
+test('Save As refuses live panels that a reload would skip, and keeps sound ones', () =>
+{
+    const sound = NormalizeLayout(PresetPanels(PRESET_LETTER));
+    const broken = { ...DefaultPanels(), zones: NOT_A_ZONE_MAP };
+    assert.equal(PanelsReloadSafely(sound), true);
+    assert.equal(PanelsReloadSafely(broken), false);
 });
