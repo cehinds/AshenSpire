@@ -424,6 +424,7 @@
   "boxArt": {
     "$note": "Box art of decks and loadouts: the menu entries, the two drop zones, the toasts, the file refusals and the Adjust art modal (studio/boxArt).",
     "menu": {
+      "$note": "The tile menu entries for box art and the two heads of the Use art for list.",
       "useArtFor": "Use art for",
       "adjustArt": "Adjust art…",
       "clearArt": "Clear art",
@@ -437,6 +438,7 @@
       "add": "Add to deck"
     },
     "toast": {
+      "$note": "What the Studio says after box art is set or cleared.",
       "set": "Box art of {name} set.",
       "cleared": "Box art of {name} cleared.",
       "noArt": "{name} has no box art to clear."
