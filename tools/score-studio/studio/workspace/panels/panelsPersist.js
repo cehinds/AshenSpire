@@ -5,8 +5,7 @@ import workspaceConfig from '../config/workspace.json' with { type: 'json' };
 import { DomEvent } from '../../kit/dom.js';
 import {
     ApplyPanelsLayout,
-    BuiltInLayoutNamed,
-    FreshPanels,
+    FreshStart,
     PanelsLayoutJson,
 } from './panelsLayoutsModel.js';
 import {
@@ -19,9 +18,11 @@ import {
     WriteStored,
 } from './panelsStorage.js';
 import {
+    GetDefaultLayoutKey,
     GetFoldedKeys,
     GetLayoutName,
     GetPanels,
+    GetSavedLayouts,
     GetZoneFit,
     SetFoldedKeys,
     SetLayoutName,
@@ -100,10 +101,14 @@ export function StartPanels()
     {
         return;
     }
-    const named = layoutParam();
-    const layout = BuiltInLayoutNamed(named);
-    SetPanels(FreshPanels(named));
-    SetLayoutName(layout?.name ?? null);
+    const fresh = FreshStart(
+        layoutParam(),
+        GetSavedLayouts(),
+        GetDefaultLayoutKey(),
+    );
+    SetPanels(fresh.panels);
+    SetFoldedKeys(fresh.foldedKeys);
+    SetLayoutName(fresh.name);
 }
 
 /** Saves after every change to the dock; returns the function that stops it. */

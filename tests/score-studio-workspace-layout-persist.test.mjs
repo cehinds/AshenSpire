@@ -4,12 +4,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
     GetDefaultLayoutKey,
+    GetFoldedKeys,
     GetLayoutName,
     GetPanels,
     GetSavedLayouts,
     ResetPanelsStore,
     SetDefaultLayoutKey,
+    SetFoldedKeys,
     SetLayoutName,
+    SetPanels,
     SetSavedLayouts,
 } from '../tools/score-studio/studio/workspace/panels/panelsStore.js';
 import { ResetSectionsUi } from '../tools/score-studio/studio/workspace/panels/panelsSectionsModel.js';
@@ -17,7 +20,10 @@ import {
     SavePanelsNow,
     StartPanels,
 } from '../tools/score-studio/studio/workspace/panels/panelsPersist.js';
+import { ResetAllPanels } from '../tools/score-studio/studio/workspace/panels/panelsActions.js';
 import {
+    BuiltInLayouts,
+    FreshStart,
     PresetPanels,
     SavedLayoutEntry,
 } from '../tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js';
@@ -121,4 +127,108 @@ test('a stored layout written before names were kept still starts the dock', () 
   StartPanels();
   assert.equal(GetLayoutName(), null);
   assert.ok(GetPanels());
+});
+
+const OWN_FOLD = 'node:F';
+const NO_FOLD_KEYS = [];
+const OTHER_PRESET_LETTER = 'c';
+
+function dropDockStorage()
+{
+  store.delete([...store.keys()].find((name) => name !== LIBRARY_STORAGE_KEY));
+}
+
+function codingName()
+{
+  return BuiltInLayouts().find((layout) => layout.id === CODING_ID).name;
+}
+
+function startWithDefault(key, search = '')
+{
+  keepTwoLayouts();
+  SetDefaultLayoutKey(key);
+  SavePanelsNow();
+  dropDockStorage();
+  startOver();
+  globalThis.location = { search };
+  StartPanels();
+}
+
+test('a fresh start with a saved default uses that layout as it was saved', () =>
+{
+  useStorage('');
+  startOver();
+  const entry = SavedLayoutEntry(
+    OTHER,
+    NormalizeLayout(PresetPanels(OTHER_PRESET_LETTER)),
+    [OWN_FOLD],
+  );
+  SetSavedLayouts([savedEntry(MINE), entry]);
+  SetDefaultLayoutKey(OTHER);
+  SavePanelsNow();
+  dropDockStorage();
+  startOver();
+  StartPanels();
+  assert.deepEqual(GetPanels(), entry.panels);
+  assert.equal(GetLayoutName(), OTHER);
+  assert.deepEqual(GetFoldedKeys(), [OWN_FOLD]);
+});
+
+test('a built-in layout can be the default too', () =>
+{
+  startWithDefault(CODING_ID);
+  assert.equal(GetLayoutName(), codingName());
+});
+
+test('a page that names a layout beats the chosen default', () =>
+{
+  startWithDefault(OTHER, `?layout=${CODING_ID}`);
+  assert.equal(GetLayoutName(), codingName());
+  startWithDefault(OTHER, `?layout=${MINE}`);
+  assert.equal(GetLayoutName(), MINE);
+});
+
+test('a default that was deleted falls back to the built-in default', () =>
+{
+  keepTwoLayouts();
+  SetSavedLayouts([savedEntry(MINE)]);
+  SavePanelsNow();
+  dropDockStorage();
+  startOver();
+  StartPanels();
+  const builtIn = FreshStart(null, [], null);
+  assert.equal(GetDefaultLayoutKey(), OTHER);
+  assert.deepEqual(GetPanels(), builtIn.panels);
+  assert.equal(GetLayoutName(), builtIn.name);
+});
+
+test('Reset layout goes back to the saved default, folds included', () =>
+{
+  useStorage('');
+  startOver();
+  const entry = SavedLayoutEntry(
+    MINE,
+    NormalizeLayout(PresetPanels(OTHER_PRESET_LETTER)),
+    [OWN_FOLD],
+  );
+  SetSavedLayouts([entry]);
+  SetDefaultLayoutKey(MINE);
+  SetPanels(NormalizeLayout(PresetPanels(PRESET_LETTER)));
+  SetFoldedKeys(NO_FOLD_KEYS);
+  SetLayoutName(null);
+  ResetAllPanels();
+  assert.deepEqual(GetPanels(), entry.panels);
+  assert.deepEqual(GetFoldedKeys(), [OWN_FOLD]);
+  assert.equal(GetLayoutName(), MINE);
+});
+
+test('Reset layout with no chosen default is the built-in default', () =>
+{
+  useStorage('');
+  startOver();
+  SetPanels(NormalizeLayout(PresetPanels(OTHER_PRESET_LETTER)));
+  ResetAllPanels();
+  const builtIn = FreshStart(null, [], null);
+  assert.deepEqual(GetPanels(), builtIn.panels);
+  assert.equal(GetLayoutName(), builtIn.name);
 });

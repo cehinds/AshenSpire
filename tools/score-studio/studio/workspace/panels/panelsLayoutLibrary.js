@@ -4,10 +4,13 @@ import { StudioText } from '../../../studioText.js';
 import {
     ApplyPanelsLayout,
     BuiltInLayouts,
+    DefaultLayoutOf,
     FoldedNodeKeys,
     IsKnownSchema,
+    LayoutKey,
     PanelsLayoutJson,
     ResolveWindowLayout,
+    SameLayoutName,
     SavedLayoutEntry,
 } from './panelsLayoutsModel.js';
 import {
@@ -21,44 +24,9 @@ const NOT_FOUND = -1;
 const { library } = LayoutConfig;
 const { textKeys } = library;
 
-function sameName(left, right)
-{
-    return String(left).toLowerCase() === String(right).toLowerCase();
-}
-
 function builtInWords()
 {
     return BuiltInLayouts().flatMap((layout) => [layout.id, layout.name]);
-}
-
-/** The key that stands for a layout in the default choice: a built-in's id, a saved one's name. */
-export function LayoutKey(layout)
-{
-    return layout.id ?? layout.name;
-}
-
-/** The built-in layouts then the saved ones, as one list. */
-export function AllLayouts(savedLayouts)
-{
-    return [...BuiltInLayouts(), ...savedLayouts];
-}
-
-/** The layout a key stands for (built-in id or name, then saved name), or null when none does. */
-export function LayoutForKey(savedLayouts, key)
-{
-    if (!key)
-    {
-        return null;
-    }
-    return AllLayouts(savedLayouts).find((layout) => sameName(LayoutKey(layout), key)
-        || sameName(layout.name, key)) ?? null;
-}
-
-/** The layout a fresh start and Reset use: the chosen default, else the built-in default. */
-export function DefaultLayoutOf(savedLayouts, defaultKey)
-{
-    const chosen = LayoutForKey(savedLayouts, defaultKey);
-    return chosen ?? LayoutForKey([], LayoutConfig.defaultLayoutId);
 }
 
 /** True when this layout is the one a fresh start uses. */
@@ -71,8 +39,8 @@ export function IsDefaultLayout(savedLayouts, defaultKey, layout)
 export function UniqueLayoutName(name, savedLayouts, ignoreName)
 {
     const taken = [...builtInWords(), ...savedLayouts.map((layout) => layout.name)]
-        .filter((word) => !ignoreName || !sameName(word, ignoreName));
-    const isFree = (candidate) => !taken.some((word) => sameName(word, candidate));
+        .filter((word) => !ignoreName || !SameLayoutName(word, ignoreName));
+    const isFree = (candidate) => !taken.some((word) => SameLayoutName(word, candidate));
     let number = library.firstCopyNumber;
     let candidate = name;
     while (!isFree(candidate))

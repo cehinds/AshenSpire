@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import {
     BuiltInLayouts,
     DefaultPanels,
+    DefaultLayoutOf,
     DeleteSavedLayout,
+    LayoutKey,
     PresetPanels,
     ResolveWindowLayout,
     SavedLayoutEntry,
@@ -14,12 +16,10 @@ import {
 import {
     AddImportedLayouts,
     CopiedLayoutEntry,
-    DefaultLayoutOf,
     HasSavedLayout,
     IsDefaultLayout,
     LayoutBundleJson,
     LayoutFileJson,
-    LayoutKey,
     LayoutNameProblem,
     MoveSavedLayout,
     ReadLayoutImport,

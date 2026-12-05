@@ -18,9 +18,7 @@ import {
     SavedLayoutEntry,
     UpsertSavedLayout,
 } from '../panels/panelsLayoutsModel.js';
-import { Ids } from '../panels/panelsShared.js';
 import {
-    ClearFoldedWithPrefix,
     GetFoldedKeys,
     GetLayoutName,
     GetPanels,
@@ -114,10 +112,9 @@ export async function SaveLayoutAs()
     Say(MESSAGE_SAVED, { title: name });
 }
 
-/** Puts every panel back to the default layout. */
+/** Puts every panel back to the default layout (the chosen one, else the built-in). */
 export function ResetLayout()
 {
     ResetAllPanels();
-    ClearFoldedWithPrefix(Ids.nodeFoldPrefix);
     WorkspaceToast(LayoutText(LayoutWords.layoutReset), null);
 }
