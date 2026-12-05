@@ -58,6 +58,8 @@
     "clearTip": "Clear the output.",
     "autoScroll": "Auto-scroll",
     "autoScrollTip": "Keep the newest line in view.",
+    "wrap": "Wrap",
+    "wrapTip": "Wrap long lines onto more lines. Off keeps one line per row and cuts the end.",
     "empty": "Nothing here. Errors, warnings, failed requests and toasts appear as they happen.",
     "copied": "Copied {count} lines.",
     "copyFailed": "Could not copy to the clipboard.",
