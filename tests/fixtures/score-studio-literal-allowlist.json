@@ -322,7 +322,7 @@
       "max": 0
     },
     "tools/score-studio/studio/fieldWeightPopover.js": {
-      "max": 23
+      "max": 21
     },
     "tools/score-studio/studio/filterPanel.js": {
       "max": 2
@@ -1189,10 +1189,13 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/kit/menu.js": {
-      "max": 4
+      "max": 3
     },
     "tools/score-studio/studio/workspace/kit/menuKeys.js": {
       "max": 5
+    },
+    "tools/score-studio/studio/workspace/kit/menuPlace.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/kit/modal.js": {
       "max": 2

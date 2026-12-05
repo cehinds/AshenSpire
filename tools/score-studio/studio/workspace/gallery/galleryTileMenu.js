@@ -102,7 +102,6 @@ function onContextMenu(event)
     ShowMenu(
         pointAnchor(event),
         TileMenuEntries(entry, tile),
-        false,
     );
 }
 
