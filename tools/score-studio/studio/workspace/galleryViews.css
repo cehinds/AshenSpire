@@ -1,0 +1,38 @@
+/* The Boxes and List views of the gallery. Cards keep cardShape.css. Loaded after the mockup sheets. */
+/* List: one dense row per entry; the columns come from --list-columns, set from config. */
+.tiles.as-details { grid-template-columns: 1fr; gap: 0; }
+.list-head, .as-details .tile.list-row { display: grid; grid-template-columns: var(--list-columns); align-items: center; gap: 8px; }
+.list-head { padding: 0 34px 4px 32px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1px solid var(--line); }
+.list-head > .num, .list-cell.num { text-align: right; }
+.as-details .tile.list-row { height: 28px; padding: 0 34px 0 32px; border-radius: 0; border-width: 0 0 1px; background: transparent; align-content: center; gap: 8px; }
+.as-details .tile.list-row:hover { background: var(--raised); }
+.as-details .tile.list-row.selected { background: var(--accent-soft); }
+.list-row > .check, .list-row > .more { top: 50%; transform: translateY(-50%); }
+.list-cell { min-width: 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-cell.num { font-family: var(--mono); }
+.list-cell.list-name { color: var(--fg); font-weight: 600; }
+.as-details .tile.new-tile { display: flex; height: 32px; padding: 0 8px; justify-content: start; border-width: 0 0 1px; border-radius: 0; }
+.as-details .new-stack { display: flex; max-width: none; gap: 6px; }
+.as-details .new-tile .ctl.new-btn { height: 24px; }
+/* Boxes: every box is the art over a four-line info strip, so a grid of them fills the row. */
+.tiles.as-boxes { grid-template-columns: repeat(auto-fill, minmax(var(--box-tile-width, 200px), 1fr)); }
+.as-boxes .tile.box-tile { height: auto; padding: 0; gap: 0; align-content: start; overflow: hidden; }
+.as-boxes .tile.new-tile { height: auto; min-height: 120px; }
+.box-art { position: relative; aspect-ratio: 8 / 7; overflow: hidden; container-type: inline-size; background: linear-gradient(160deg, #2a2f3f, #1b1f2a); border-bottom: 1px solid var(--line); }
+/* The face is drawn at the card's 2:3, scaled and moved so the cropped art fills the box. */
+.box-art > .art.face { position: absolute; aspect-ratio: 2 / 3; width: calc(100% / var(--crop-w)); left: calc(-100% * var(--crop-x) / var(--crop-w)); top: calc(-100cqw * var(--crop-y) * 1.5 / var(--crop-w)); pointer-events: none; }
+/* Gear's frame is a fixed size and scaled, so its art well is stretched to the box, not cropped. */
+.box-art-fill > .art.face, .box-art-fill .epc-art { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
+.box-art-fill as-equipment-card.equipment-poker-card { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; }
+.box-art-fill .epc-frame { position: absolute; inset: 0; width: 100% !important; height: 100% !important; transform: none !important; display: block; padding: 0; border: 0; background: none; box-shadow: none; }
+/* Only the art stays: the face's frame, title, rules, cost and rank badge are the info strip's job. */
+.box-art .ic-plane:not(:has(> .ic-layer[data-component="art"])),
+.box-art .card-title-fade, .box-art .card-footer-backdrop, .box-art .card-tag-rail,
+.box-art .studio-rank-badge, .box-art .epc-frame > :not(.epc-art) { display: none; }
+.box-icon { position: absolute; inset: 0; display: grid; place-items: center; font-size: 56px; color: var(--muted); }
+.box-info { display: grid; gap: 2px; padding: 7px 10px 9px; min-width: 0; }
+.box-head { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.box-cost { flex: none; font-family: var(--mono); font-size: 11px; color: #9db9ff; }
+.box-name { min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.box-details, .box-effect { min-height: 1.3em; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.box-cost:empty { display: none; }

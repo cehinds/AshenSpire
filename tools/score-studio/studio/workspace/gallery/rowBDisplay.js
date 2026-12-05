@@ -2,6 +2,7 @@
 // that shows the grouping and the display, opening a picker for both.
 import kit from '../config/kit.json' with { type: 'json' };
 import rowB from '../config/rowB.json' with { type: 'json' };
+import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
@@ -9,12 +10,13 @@ import { FoldMenuHeads } from '../kit/fold.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { AnchorMenu, CloseMenu, OpenMenuAnchor, PlaceMenu } from '../kit/menu.js';
 import {
+    ChooseDisplay,
     DisplayOf,
     GalleryFilterState,
-    SetDisplay,
     SetGrouped,
     ViewKey,
 } from './galleryFilterState.js';
+import { ViewOf } from './galleryViews.js';
 
 const { tags } = kit;
 const { classes, glyphs, ids, roles, textKeys, views } = rowB;
@@ -40,6 +42,12 @@ function describe(choice, section)
 export function DisplayChoices()
 {
     return views.display.map(choice => describe(choice, textKeys.display));
+}
+
+/** The card size choices { id, icon, label, tip } in order: the Cards view's size rows. */
+export function SizeChoices()
+{
+    return galleryViews.cardSizes.choices.map(choice => describe(choice, textKeys.display));
 }
 
 /** The grouping choices { id, icon, label, tip } in order. */
@@ -154,7 +162,7 @@ function pickChoice(pickedId)
         return;
     }
     lastPicked = PICKED_DISPLAY;
-    SetDisplay(ViewKey(), pickedId);
+    ChooseDisplay(ViewKey(), pickedId);
 }
 
 /** B11 with B10a inside: grouping, a separator, then the display; the button shows the icon of
@@ -165,7 +173,8 @@ export function GroupAndDisplayButton()
     const groupId = GroupIdOf(grouped);
     const grouping = GroupChoices().find(choice => choice.id === groupId);
     const displays = DisplayChoices();
-    const display = displays.find(choice => choice.id === DisplayOf(ViewKey())) || displays[0];
+    const mode = DisplayOf(ViewKey());
+    const display = displays.find(choice => choice.id === ViewOf(mode)) || displays[0];
     const button = El(tags.button, classes.viewButton);
     const shownChoice = lastPicked === PICKED_GROUP
         ? grouping
@@ -186,11 +195,14 @@ export function GroupAndDisplayButton()
         SEPARATOR_ENTRY,
         { head: StudioText(textKeys.displayHead) },
         ...displays,
+        SEPARATOR_ENTRY,
+        { head: StudioText(galleryViews.cardSizes.headKey) },
+        ...SizeChoices(),
     ];
     button.addEventListener(DomEvent.Click, event =>
     {
         event.stopPropagation();
-        IconPicker(button, choices, [groupId, display.id], pickChoice);
+        IconPicker(button, choices, [groupId, display.id, mode], pickChoice);
     });
     return button;
 }
