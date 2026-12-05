@@ -79,6 +79,11 @@ function makeButton(text)
     return button;
 }
 
+function pixels(value)
+{
+    return `${value}${config.pixelUnit}`;
+}
+
 function placeNear(popover, anchor)
 {
     const { width, height } = popover.getBoundingClientRect();
@@ -94,9 +99,9 @@ function placeNear(popover, anchor)
         menuSize: { width, height },
     });
     popover.style.overflowY = config.scrollOverflow;
-    popover.style.maxHeight = `${place.maxHeight}px`;
-    popover.style.left = `${place.left}px`;
-    popover.style.top = `${place.top}px`;
+    popover.style.maxHeight = pixels(place.maxHeight);
+    popover.style.left = pixels(place.left);
+    popover.style.top = pixels(place.top);
 }
 
 export class FieldWeightPopover
