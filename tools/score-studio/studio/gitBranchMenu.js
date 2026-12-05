@@ -5,7 +5,6 @@ import topbarConfig from './deployTopbar.json' with { type: 'json' };
 import menuConfig from './kit/vsMenu.json' with { type: 'json' };
 import {
     GetBranches,
-    PostCreateBranch,
     PostFetch,
 } from './deployClient.js';
 import {
@@ -16,10 +15,8 @@ import {
     NotifyError,
     NotifySuccess,
 } from './deployNotify.js';
-import {
-    AskNewBranchName,
-    ShowManageBranches,
-} from './gitBranchDialogs.js';
+import { ShowManageBranches } from './gitBranchDialogs.js';
+import { CreateBranchFromStudio } from './git/newBranchFlow.js';
 import { ConfirmedBranchSwitch } from './git/branchSwitchStudio.js';
 import { VsMenu } from './kit/vsMenu.js';
 import {
@@ -168,13 +165,9 @@ export class GitBranchMenu
         ConfirmedBranchSwitch(branch, this.current);
     }
 
-    async #createBranch()
+    #createBranch()
     {
-        const name = await AskNewBranchName();
-        if (name)
-        {
-            this.#git(() => PostCreateBranch(name), Words.topbar.toasts.created, { branch: name });
-        }
+        return CreateBranchFromStudio(() => this.Refresh());
     }
 
     async #manage()

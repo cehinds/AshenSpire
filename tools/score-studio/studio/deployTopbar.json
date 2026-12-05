@@ -5,6 +5,7 @@
   "dialogFields": {
     "branch": "branch"
   },
+  "newBranchPrefill": "feature/",
   "mountId": "studio-deploybar",
   "rightMountId": "studio-topbar-right",
   "ids": {

@@ -152,6 +152,12 @@
       "$note": "The History pane: the undo and redo stacks as a timeline. Registers the factory the history feature names."
     },
     {
+      "id": "newBranchFlow",
+      "path": "./git/newBranchFlow.js",
+      "enabled": true,
+      "$note": "The New branch flow both branch menus share: Studio's name modal, the server's create route, a toast."
+    },
+    {
       "id": "branchSwitchStudio",
       "path": "./git/branchSwitchStudio.js",
       "enabled": true,

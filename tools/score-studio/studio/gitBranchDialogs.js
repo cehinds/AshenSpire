@@ -32,7 +32,7 @@ export function AskNewBranchName()
             confirmText: DeployText(DialogWords.create),
             cancelText: DeployText(DialogWords.cancel),
         },
-        '',
+        topbarConfig.newBranchPrefill,
     );
 }
 

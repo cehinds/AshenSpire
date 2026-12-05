@@ -1,6 +1,6 @@
 // The branch control (A5): the current Git branch on the button and a menu to switch, manage and
 // fetch. Switching asks in Studio's own modal (ConfirmedBranchSwitch); a server that cannot run
-// git disables the control, as Studio's does. New branch has no wiring yet.
+// git disables the control, as Studio's does. New branch uses the flow both menus share.
 import topbar from '../config/topbar.json' with { type: 'json' };
 import { GetBranches, PostFetch } from '../../deployClient.js';
 import {
@@ -12,6 +12,7 @@ import {
     NotifySuccess,
 } from '../../deployNotify.js';
 import { ShowManageBranches } from '../../gitBranchDialogs.js';
+import { CreateBranchFromStudio } from '../../git/newBranchFlow.js';
 import { ConfirmedBranchSwitch } from '../../git/branchSwitchStudio.js';
 import {
     CurrentBranch,
@@ -22,6 +23,7 @@ import {
     OnStudioEvent,
     StudioEventNames,
 } from '../../studioEvents.js';
+import { StudioUi } from '../../studioState.js';
 import { KitFrame } from '../kit/kitHost.js';
 import { BindStateMenu } from './stateMenu.js';
 
@@ -109,14 +111,24 @@ function branchRows()
     }));
 }
 
-/** The branch menu rows: local branches, New branch (not wired), Manage and Fetch. */
+/** Asks for a name, creates the branch from the current one and rereads the branches. */
+export function NewBranch()
+{
+    return CreateBranchFromStudio(RefreshBranches);
+}
+
+/** The branch menu rows: local branches, New branch, Manage and Fetch. */
 export function BranchMenuItems()
 {
     return [
         { head: DeployText(Words.topbar.branchMenuHead) },
         ...branchRows(),
         '-',
-        { label: DeployText(Words.topbar.newBranch) },
+        {
+            icon: glyphs.newBranch,
+            label: DeployText(Words.topbar.newBranch),
+            run: NewBranch,
+        },
         {
             icon: glyphs.manage,
             label: DeployText(Words.topbar.manageBranches),
@@ -133,6 +145,7 @@ export function BranchMenuItems()
 export function InstallBranchControl()
 {
     const button = KitFrame().querySelector(`#${ids.branch}`);
+    StudioUi.gitBranchUi = { NewBranch };
     BindStateMenu(button, BranchMenuItems);
     OnStudioEvent(StudioEventNames.branch, SyncBranchControl);
     SyncBranchControl();

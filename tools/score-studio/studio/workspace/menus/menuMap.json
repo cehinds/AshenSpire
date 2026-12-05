@@ -101,7 +101,7 @@
       { "head": "workspaceTopbar.menus.heads.gitPanels" },
       { "action": "pane", "arg": "N" },
       { "head": "workspaceTopbar.menus.heads.branches" },
-      { "labelKey": "workspaceTopbar.menus.items.newBranch", "icon": "+", "notWired": true },
+      { "command": "menu-git-new-branch", "icon": "+" },
       { "action": "manageBranches", "icon": "⎇" },
       { "action": "fetch" },
       { "head": "workspaceTopbar.menus.heads.pullRequests" },
