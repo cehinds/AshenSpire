@@ -1,0 +1,200 @@
+{
+  "$note": "Cases for score-studio-box-art.test.mjs: fixture cards only, no real card ids.",
+  "cards": [
+    {
+      "id": "fixture.boxA",
+      "name": "Box A"
+    },
+    {
+      "id": "fixture.boxB",
+      "name": "Box B"
+    }
+  ],
+  "imageAsset": "data:image/webp;base64,AAAA",
+  "normalize": [
+    {
+      "name": "a card art keeps its card and takes the default view",
+      "raw": {
+        "source": "card",
+        "cardId": "fixture.boxA"
+      },
+      "expect": {
+        "source": "card",
+        "cardId": "fixture.boxA",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "zoom": 1
+      }
+    },
+    {
+      "name": "a zoom past the limit is held to it and the focus to what still covers",
+      "raw": {
+        "source": "card",
+        "cardId": "fixture.boxA",
+        "focus": {
+          "x": 0,
+          "y": 1
+        },
+        "zoom": 9
+      },
+      "expect": {
+        "source": "card",
+        "cardId": "fixture.boxA",
+        "focus": {
+          "x": 0.125,
+          "y": 0.875
+        },
+        "zoom": 4
+      }
+    },
+    {
+      "name": "a zoom under 1 is the plain fit",
+      "raw": {
+        "source": "card",
+        "cardId": "fixture.boxA",
+        "zoom": 0.2
+      },
+      "expect": {
+        "source": "card",
+        "cardId": "fixture.boxA",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "zoom": 1
+      }
+    },
+    {
+      "name": "words in the numbers fall back to the defaults",
+      "raw": {
+        "source": "card",
+        "cardId": "fixture.boxA",
+        "focus": {
+          "x": "left",
+          "y": null
+        },
+        "zoom": "big"
+      },
+      "expect": {
+        "source": "card",
+        "cardId": "fixture.boxA",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "zoom": 1
+      }
+    }
+  ],
+  "refused": [
+    {
+      "name": "nothing",
+      "raw": null
+    },
+    {
+      "name": "a text",
+      "raw": "fixture.boxA"
+    },
+    {
+      "name": "a list",
+      "raw": []
+    },
+    {
+      "name": "an unknown source",
+      "raw": {
+        "source": "video",
+        "cardId": "fixture.boxA"
+      }
+    },
+    {
+      "name": "a card art with no card",
+      "raw": {
+        "source": "card",
+        "cardId": "  "
+      }
+    },
+    {
+      "name": "an image that is not a data url",
+      "raw": {
+        "source": "image",
+        "asset": "https://example.invalid/box.png"
+      }
+    },
+    {
+      "name": "an image with no asset",
+      "raw": {
+        "source": "image"
+      }
+    }
+  ],
+  "placement": [
+    {
+      "name": "the plain fit puts the art unshifted",
+      "boxArt": {
+        "zoom": 1
+      },
+      "expect": {
+        "scale": 1,
+        "shiftX": 0,
+        "shiftY": 0
+      }
+    },
+    {
+      "name": "zoom 2 at the middle shifts back half a box",
+      "boxArt": {
+        "zoom": 2,
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "expect": {
+        "scale": 2,
+        "shiftX": -50,
+        "shiftY": -50
+      }
+    },
+    {
+      "name": "zoom 2 at the top left corner stays unshifted",
+      "boxArt": {
+        "zoom": 2,
+        "focus": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "expect": {
+        "scale": 2,
+        "shiftX": 0,
+        "shiftY": 0
+      }
+    },
+    {
+      "name": "zoom 2 at the bottom right corner shifts a full box",
+      "boxArt": {
+        "zoom": 2,
+        "focus": {
+          "x": 1,
+          "y": 1
+        }
+      },
+      "expect": {
+        "scale": 2,
+        "shiftX": -100,
+        "shiftY": -100
+      }
+    }
+  ],
+  "facePlacement": {
+    "crop": {
+      "x": 0.1,
+      "y": 0.2,
+      "w": 0.8,
+      "h": 0.4
+    },
+    "tallBoxAspect": 1.5,
+    "wideBoxAspect": 0.5
+  }
+}

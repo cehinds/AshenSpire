@@ -1,0 +1,53 @@
+{
+  "$note": "Box art of a deck or loadout (boxArtModel.js): the record field, the art sources, the focus and zoom limits, the shape of each place the art shows and the image limits. Words are in studioText/gallery.json under boxArt.",
+  "field": "boxArt",
+  "kinds": [
+    "deck",
+    "loadout"
+  ],
+  "sources": {
+    "card": "card",
+    "image": "image"
+  },
+  "keys": {
+    "source": "source",
+    "cardId": "cardId",
+    "asset": "asset",
+    "focus": "focus",
+    "zoom": "zoom"
+  },
+  "focus": {
+    "$note": "The point of the art kept in the middle of the box, as 0 to 1 of the art's width and height.",
+    "min": 0,
+    "max": 1,
+    "default": 0.5
+  },
+  "zoom": {
+    "$note": "How far the art is enlarged past its cover fit; 1 is the plain cover fit.",
+    "min": 1,
+    "max": 4,
+    "default": 1,
+    "step": 0.05
+  },
+  "aspects": {
+    "$note": "Height over width of the box art in each place it shows.",
+    "cards": 1.5,
+    "boxes": 0.875,
+    "thumb": 0.875,
+    "modal": 0.875
+  },
+  "image": {
+    "$note": "A dropped image is shrunk so its longest side is at most maxEdgePx and stored as a data url inside the record. A file over maxFileBytes, or a stored image over maxStoredChars, is refused.",
+    "maxFileBytes": 12582912,
+    "maxEdgePx": 640,
+    "maxStoredChars": 262144,
+    "outputType": "image/webp",
+    "quality": 0.82,
+    "dataUrlPrefix": "data:image/",
+    "typePrefix": "image/"
+  },
+  "faceFraction": {
+    "$note": "A card face is 2 wide by 3 tall; this is its height over its width.",
+    "heightOverWidth": 1.5
+  }
+}
