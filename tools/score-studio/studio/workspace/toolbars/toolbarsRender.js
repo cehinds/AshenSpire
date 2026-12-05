@@ -13,6 +13,7 @@ const { toolbars, toolbarOrder } = rowB;
 const { classes, attributes, textKeys, selectors, groups, edges, topEdge } = toolbars;
 const { tags } = kit;
 const bars = new Map();
+const MIN_POSITION = 0;
 let parking = null;
 let lastSignature = null;
 
@@ -207,12 +208,27 @@ function buildFloat(id, position)
     return win;
 }
 
+// Keeps a drawn float inside the layer by its real size (title strip and padding included);
+// the stored position stays as it was dropped.
+function keepInside(win, layer)
+{
+    const left = Math.min(win.offsetLeft, layer.clientWidth - win.offsetWidth);
+    const top = Math.min(win.offsetTop, layer.clientHeight - win.offsetHeight);
+    win.style.left = Pixels(Math.max(MIN_POSITION, left));
+    win.style.top = Pixels(Math.max(MIN_POSITION, top));
+}
+
 function drawFloats(placement)
 {
     const layer = byId(toolbars.floatsLayerId);
+    if (!layer)
+    {
+        return;
+    }
     const windows = Object.entries(placement[toolbars.placementKeys.floats])
         .map(([id, position]) => buildFloat(id, position));
-    layer?.replaceChildren(...windows);
+    layer.replaceChildren(...windows);
+    windows.forEach(win => keepInside(win, layer));
 }
 
 function parkedPanes(placement)
