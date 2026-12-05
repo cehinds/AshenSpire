@@ -54,18 +54,37 @@ function noneEntry(direction)
     };
 }
 
-function openPickMenu(card, direction, anchor)
+function pickEntries(card, direction)
 {
     const rows = rowsOf(card, direction);
     const entries = rows.length
         ? rows.map((row) => entryOf(card, direction, row))
         : [noneEntry(direction)];
     const head = { head: StudioText(direction.headKey) };
+    return [head, ...entries];
+}
+
+function openPickMenu(card, direction, anchor)
+{
     ShowMenu(
         anchor,
-        [head, ...entries],
+        pickEntries(card, direction),
         true,
     );
+}
+
+function directionNamed(name)
+{
+    return {
+        name,
+        ...deckMenu.directions[name],
+    };
+}
+
+/** The entries (heading first) of the pick menu named in deckMenu.directions. */
+export function PickMenuEntries(card, name)
+{
+    return pickEntries(card, directionNamed(name));
 }
 
 /** The function that opens the deck menu for a Studio card action, or null for any other. */
@@ -80,10 +99,7 @@ export function DeckMenuRunner(card, action, anchor)
 /** The card menu item that opens the pick menu named in deckMenu.directions. */
 export function PickMenuItem(card, name, anchor)
 {
-    const direction = {
-        name,
-        ...deckMenu.directions[name],
-    };
+    const direction = directionNamed(name);
     return {
         icon: direction.icon,
         label: StudioText(direction.labelKey),
