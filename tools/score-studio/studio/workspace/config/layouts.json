@@ -62,9 +62,16 @@
     }
   },
   "layouts": {
-    "$note": "Window > Layouts. hide and open list pane ids; autoHide sets docks to edge tabs; gameWhere places Playtest.",
+    "$note": "Window > Layouts. hide and open list pane ids; autoHide sets docks to edge tabs; gameWhere places Playtest; activeTab names the well tab that stays shown.",
     "list": [
-      { "id": "default" },
+      {
+        "id": "default",
+        "$note": "A fresh start and Reset layout use this: Gallery stays shown with Code beside it, and Deploy & Lists is hidden but still in the Window menu.",
+        "open": ["K", "U"],
+        "hide": ["F"],
+        "activeTab": "gallery",
+        "autoHide": { "bottom": false }
+      },
       { "id": "cardEditing", "hide": ["L"] },
       {
         "id": "coding",

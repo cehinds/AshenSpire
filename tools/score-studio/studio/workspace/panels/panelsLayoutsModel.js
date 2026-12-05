@@ -4,6 +4,7 @@
 import { StudioText } from '../../../studioText.js';
 import { MoveTo, HomeTarget } from './panelsModelMove.js';
 import { Detach } from './panelsModel.js';
+import { GroupById, WellGroupOf } from './panelsModelWell.js';
 import { NormalizeLayout } from './panelsNormalize.js';
 import { PlacedPanel } from './panelsQueries.js';
 import {
@@ -88,6 +89,15 @@ export function BuiltInLayouts()
     });
 }
 
+function showWellTab(panels, id)
+{
+    const groupId = id && WellGroupOf(panels, id);
+    if (groupId)
+    {
+        GroupById(panels, groupId).active = id;
+    }
+}
+
 /**
  * Applies a recipe on top of the panels: hides panes, opens panes at their homes and sets
  * which docks fold to an edge. Returns where the game should open, if the recipe says.
@@ -107,8 +117,37 @@ export function ApplyRecipe(panels, recipe)
     {
         panels.toolbars = ClonePlain(recipe.toolbars);
     }
+    showWellTab(panels, recipe.activeTab);
     NormalizeLayout(panels);
     return recipe.gameWhere || null;
+}
+
+function layoutNamed(wanted)
+{
+    const lowered = wanted.toLowerCase();
+    return BuiltInLayouts().find((layout) => layout.id.toLowerCase() === lowered
+        || layout.name.toLowerCase() === lowered);
+}
+
+/** The built-in layout a page names (id or shown name), the default one when none is named. */
+export function BuiltInLayoutNamed(layoutName)
+{
+    return layoutNamed(layoutName || LayoutConfig.defaultLayoutId) ?? null;
+}
+
+/**
+ * The panels a fresh start begins with: the built-in layout the page names, or the default
+ * layout with none named. An unknown name keeps the raw default panels.
+ */
+export function FreshPanels(layoutName)
+{
+    const panels = DefaultPanels();
+    const layout = BuiltInLayoutNamed(layoutName);
+    if (layout)
+    {
+        ApplyRecipe(panels, layout);
+    }
+    return panels;
 }
 
 /** The folded keys that belong to panes (a layout keeps those, not section folds). */

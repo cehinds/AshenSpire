@@ -10,7 +10,7 @@
   "scenes": [
     {
       "name": "phone workspace",
-      "url": "/tools/score-studio/index.html",
+      "url": "/tools/score-studio/index.html?layout=mockup",
       "ready": "[data-workspace-ready]",
       "actions": [
         {

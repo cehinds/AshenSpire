@@ -16,8 +16,10 @@ import { OpenDockMenu } from './panelsDockMenu.js';
 import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
 import { PanePin } from './panelsPins.js';
 import {
+    AncestorsOf,
     DockZoneOf,
     FlexOf,
+    HiddenEntryOf,
     IsSplit,
     IsTabGroup,
     SplitAxis,
@@ -44,11 +46,30 @@ function tip(key)
     return StudioText(`workspacePanels.tips.${key}`);
 }
 
+// Splits and tab groups draw no head of their own, so their panes keep the pin.
+function holdsHead(panels, key)
+{
+    return !IsSplit(key) && !IsTabGroup(panels, key);
+}
+
+/** True when the pane head shows the auto-hide pin. A docked pane in a stack has none: it
+    hides with the stack. In a flyout every pane pins, to dock its hidden entry back. */
+export function PaneOwnsPin(panels, id, topPanesOnly = PaneConfig.pinTopPanesOnly)
+{
+    if (!topPanesOnly || HiddenEntryOf(panels, id))
+    {
+        return true;
+    }
+    const holders = AncestorsOf(panels, id).filter((key) => holdsHead(panels, key));
+    return holders.length === 0;
+}
+
 /** Pane titles of every kind get the same behaviour: a pin, and the dock menu on right-click. */
 export function BindPaneTitle(title, id)
 {
     const panels = GetPanels();
-    if (DockZoneOf(panels, id) && !title.querySelector(selectors.ownPin))
+    const pinned = DockZoneOf(panels, id) && PaneOwnsPin(panels, id);
+    if (pinned && !title.querySelector(selectors.ownPin))
     {
         title.append(PanePin(id));
     }
