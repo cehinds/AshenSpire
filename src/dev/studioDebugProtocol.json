@@ -21,7 +21,8 @@
     "events": "events",
     "held": "held",
     "state": "state",
-    "key": "key"
+    "key": "key",
+    "dropped": "dropped"
   },
   "modes": {
     "running": "running",
@@ -33,7 +34,12 @@
       "predictIntent",
       "setReactions"
     ],
-    "heldMessage": "Held by the Studio debugger"
+    "heldMessage": "Held by the Studio debugger",
+    "release": {
+      "$note": "A released command waits for the screen to be ready (no play still animating) and gives up after maxTries.",
+      "retryMs": 150,
+      "maxTries": 200
+    }
   },
   "causes": {
     "$note": "Which cause records get a row of their own in Output, and which label keys name a record.",

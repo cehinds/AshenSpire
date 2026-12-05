@@ -80,6 +80,14 @@ export function CreateGate()
             return state.held.splice(FIRST_HELD, ONE_ENTRY)[FIRST_HELD] ?? null;
         },
 
+        /** Removes and returns the held commands for which `matches(entry)` is true. */
+        Drop(matches)
+        {
+            const dropped = state.held.filter(matches);
+            state.held = state.held.filter((entry) => !matches(entry));
+            return dropped;
+        },
+
         /** The state Studio shows: { mode, permits, held }. */
         Snapshot()
         {

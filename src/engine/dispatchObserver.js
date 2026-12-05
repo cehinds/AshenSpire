@@ -56,16 +56,29 @@ export function ObserveDispatch(combat, intent, run)
     return result;
 }
 
-const redraws = new WeakMap();
+const screens = new WeakMap();
 
-/** The screen showing `combat` says how to redraw it after a command ran outside its own path. */
-export function RegisterCombatRedraw(combat, redraw)
+/**
+ * The screen showing `combat` says how to run a command it did not start itself: Mounted, Ready,
+ * Prepare(intent) before, Settle(events) after, Abort() when the engine refused.
+ */
+export function RegisterCombatScreen(combat, screen)
 {
-    redraws.set(combat, redraw);
+    screens.set(combat, screen);
 }
 
-/** Redraws the screen showing `combat`, when it registered a way to. */
-export function RedrawCombat(combat)
+/** The screen showing `combat`, or null once it is gone. Tells the observer when one goes. */
+export function CombatScreenOf(combat)
 {
-    redraws.get(combat)?.();
+    return screens.get(combat) ?? null;
+}
+
+/** The screen showing `combat` has closed: its held commands can no longer be played. */
+export function UnregisterCombatScreen(combat)
+{
+    screens.delete(combat);
+    if (installedObserver)
+    {
+        tell('ScreenGone', combat);
+    }
 }

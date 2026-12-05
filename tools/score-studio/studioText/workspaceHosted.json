@@ -140,6 +140,7 @@
       "held": "⏸ held {type}{fields}",
       "event": "{type}{fields}",
       "causedBy": "← caused by {kind} {name}",
+      "dropped": "dropped {type}: fight ended",
       "field": " {key}={value}"
     },
     "notes": {

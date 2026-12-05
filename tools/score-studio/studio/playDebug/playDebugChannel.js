@@ -8,6 +8,7 @@ import { OutputLog } from '../workspace/hosted/outputLog.js';
 import {
     CauseText,
     CommandEntries,
+    DroppedEntry,
     EventEntries,
     HeldEntry,
     NoteEntry,
@@ -110,6 +111,13 @@ function onEvents(payload)
     });
 }
 
+function onDropped(payload)
+{
+    OutputLog.Remove(heldLines.get(payload.id));
+    heldLines.delete(payload.id);
+    write([DroppedEntry(payload, Date.now())]);
+}
+
 function onHeld(payload)
 {
     const [line] = write([HeldEntry(payload, Date.now())]);
@@ -171,6 +179,7 @@ const handlers = {
     [toStudio.command]: onCommand,
     [toStudio.events]: onEvents,
     [toStudio.held]: onHeld,
+    [toStudio.dropped]: onDropped,
 };
 
 /** Starts listening to the game in the Playtest frame; safe to call twice. */

@@ -598,7 +598,7 @@
       "max": 3
     },
     "tools/score-studio/studio/playDebug/playDebugRows.js": {
-      "max": 10
+      "max": 11
     },
     "tools/score-studio/studio/playFight.js": {
       "max": 0

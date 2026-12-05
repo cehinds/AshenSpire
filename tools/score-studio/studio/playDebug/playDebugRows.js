@@ -134,3 +134,10 @@ export function CauseText(parent)
 {
     return StudioText(`${ROWS_ROOT}.causedBy`, parent);
 }
+
+/** The Output line of a held command the fight's end dropped. */
+export function DroppedEntry(payload, time)
+{
+    const message = StudioText(`${ROWS_ROOT}.dropped`, { type: payload.intent?.type });
+    return baseEntry(levels.command, message, detailOf(payload), time);
+}

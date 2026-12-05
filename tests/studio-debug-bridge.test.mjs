@@ -11,7 +11,12 @@ import { createRunState } from '../src/model/state.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch } from '../src/engine/combat.js';
-import { HasDispatchObserver, SetDispatchObserver } from '../src/engine/dispatchObserver.js';
+import {
+    HasDispatchObserver,
+    RegisterCombatScreen,
+    SetDispatchObserver,
+    UnregisterCombatScreen,
+} from '../src/engine/dispatchObserver.js';
 
 const ORIGIN = 'http://studio.test';
 const PLAY = { type: 'playCard' };
@@ -30,7 +35,9 @@ function fakeWindow(origin = ORIGIN)
         location: { origin },
         postMessage: (message, targetOrigin) => posted.push({ message, targetOrigin }),
     };
+    const timers = [];
     const win = {
+        setTimeout: (run) => timers.push(run),
         parent,
         location: { origin },
         document: {
@@ -42,7 +49,7 @@ function fakeWindow(origin = ORIGIN)
         },
         addEventListener: (type, listener) => listeners.push(listener),
     };
-    return { win, parent, posted, listeners };
+    return { win, parent, posted, listeners, timers };
 }
 
 function send(fake, kind, payload)
@@ -74,6 +81,20 @@ function seededFight()
         rng: createRng(SEED),
         enemyIds: [ENEMY_ID],
     });
+}
+
+function fakeScreen(combat, overrides = {})
+{
+    const calls = [];
+    RegisterCombatScreen(combat, {
+        Mounted: () => true,
+        Ready: () => true,
+        Prepare: (intent) => calls.push(['prepare', intent.type]),
+        Settle: (events) => calls.push(['settle', events.length]),
+        Abort: () => calls.push(['abort']),
+        ...overrides,
+    });
+    return calls;
 }
 
 function postedKinds(fake)
@@ -141,6 +162,7 @@ test('Step plays the oldest held command through dispatch and Run plays the rest
     assert.equal(fake.posted[0].message.kind, protocol.toStudio.ready);
     assert.equal(fake.posted[0].targetOrigin, ORIGIN);
     const combat = seededFight();
+    const calls = fakeScreen(combat);
     send(fake, protocol.toGame.pause);
     assert.throws(() => dispatch(combat, END_TURN), { message: protocol.gate.heldMessage });
     assert.throws(() => dispatch(combat, END_TURN), { message: protocol.gate.heldMessage });
@@ -152,11 +174,74 @@ test('Step plays the oldest held command through dispatch and Run plays the rest
     assert.equal(played[0].payload.heldId, 1);
     assert.ok(postedOf(fake, protocol.toStudio.events).length > 0);
     assert.equal(postedOf(fake, protocol.toStudio.state).at(-1).payload.held, 1);
+    assert.deepEqual(calls.map(([step]) => step), ['prepare', 'settle']);
     send(fake, protocol.toGame.run);
+    assert.deepEqual(calls.map(([step]) => step), ['prepare', 'settle', 'prepare', 'abort']);
     const all = postedOf(fake, protocol.toStudio.command);
     assert.equal(all.length, 2);
     assert.equal(all[1].payload.heldId, 2);
     assert.ok(all[1].payload.error, 'a held command that is no longer legal shows the refusal');
+});
+
+test('a released command settles the screen with its events, as its own plays do', () =>
+{
+    const fake = fakeWindow();
+    InstallStudioDebugBridge(fake.win);
+    const combat = seededFight();
+    const calls = fakeScreen(combat);
+    send(fake, protocol.toGame.pause);
+    assert.throws(() => dispatch(combat, END_TURN));
+    send(fake, protocol.toGame.step);
+    assert.deepEqual(calls[0], ['prepare', 'endTurn']);
+    assert.equal(calls[1][0], 'settle');
+    assert.ok(calls[1][1] > 0);
+});
+
+test('held commands wait for a busy screen and play when it is ready', () =>
+{
+    const fake = fakeWindow();
+    InstallStudioDebugBridge(fake.win);
+    const combat = seededFight();
+    let ready = false;
+    const calls = fakeScreen(combat, { Ready: () => ready });
+    send(fake, protocol.toGame.pause);
+    assert.throws(() => dispatch(combat, END_TURN));
+    send(fake, protocol.toGame.step);
+    assert.equal(calls.length, 0);
+    assert.equal(fake.timers.length, 1);
+    ready = true;
+    fake.timers.shift()();
+    assert.equal(calls.length, 2);
+});
+
+test('held commands are dropped when their fight unmounts, never played into the old fight', () =>
+{
+    const fake = fakeWindow();
+    InstallStudioDebugBridge(fake.win);
+    const combat = seededFight();
+    const calls = fakeScreen(combat);
+    send(fake, protocol.toGame.pause);
+    assert.throws(() => dispatch(combat, END_TURN));
+    const turnBefore = combat.turn;
+    UnregisterCombatScreen(combat);
+    assert.deepEqual(postedOf(fake, protocol.toStudio.dropped).map((drop) => drop.payload.id), [1]);
+    send(fake, protocol.toGame.run);
+    assert.equal(postedOf(fake, protocol.toStudio.command).length, 0);
+    assert.equal(calls.length, 0);
+    assert.equal(combat.turn, turnBefore);
+});
+
+test('a command held on a fight whose screen is gone is dropped at release', () =>
+{
+    const fake = fakeWindow();
+    InstallStudioDebugBridge(fake.win);
+    const combat = seededFight();
+    fakeScreen(combat, { Mounted: () => false });
+    send(fake, protocol.toGame.pause);
+    assert.throws(() => dispatch(combat, END_TURN));
+    send(fake, protocol.toGame.step);
+    assert.equal(postedOf(fake, protocol.toStudio.dropped).length, 1);
+    assert.equal(postedOf(fake, protocol.toStudio.command).length, 0);
 });
 
 test('a stepped event row carries the cause that made it', () =>

@@ -5,7 +5,7 @@
 import protocol from './studioDebugProtocol.json' with { type: 'json' };
 import { dispatch } from '../engine/combat.js';
 import {
-    RedrawCombat,
+    CombatScreenOf,
     SetDispatchObserver,
 } from '../engine/dispatchObserver.js';
 import {
@@ -100,6 +100,7 @@ function createBridge(win)
         commands: FIRST_COMMAND,
         stepped: false,
         releasing: null,
+        queue: [],
     };
     const post = (kind, payload) => win.parent.postMessage(
         envelope(kind, payload),
@@ -170,6 +171,12 @@ function createBridge(win)
             }
         },
 
+        ScreenGone(combat)
+        {
+            gate.Drop((entry) => entry.combat === combat).forEach(dropEntry);
+            postState();
+        },
+
         Failed(combat, intent, error)
         {
             post(toStudio.command, {
@@ -180,23 +187,69 @@ function createBridge(win)
         },
     };
 
-    // A released command goes through the normal dispatch, then the screen redraws from the fight.
+    // A released command runs the way the screen runs its own: prepare, dispatch, settle.
+    // It is played only on the screen still showing its fight; otherwise it is dropped.
+    function dropEntry(entry)
+    {
+        post(toStudio.dropped, {
+            id: entry.id,
+            intent: SafeData(entry.intent),
+        });
+    }
+
+    function releaseOne(entry)
+    {
+        const screen = CombatScreenOf(entry.combat);
+        if (!screen?.Mounted())
+        {
+            dropEntry(entry);
+            return true;
+        }
+        if (!screen.Ready())
+        {
+            return false;
+        }
+        view.releasing = entry.id;
+        screen.Prepare(entry.intent);
+        try
+        {
+            screen.Settle(dispatch(entry.combat, entry.intent).events);
+        }
+        catch
+        {
+            // The refusal is already in Output, posted by the observer's Failed.
+            screen.Abort();
+        }
+        view.releasing = null;
+        return true;
+    }
+
+    function pump(tries)
+    {
+        while (view.queue.length > NO_EVENTS)
+        {
+            if (!releaseOne(view.queue[FIRST_COMMAND]))
+            {
+                break;
+            }
+            view.queue.shift();
+        }
+        if (view.queue.length === NO_EVENTS)
+        {
+            return;
+        }
+        if (tries >= protocol.gate.release.maxTries)
+        {
+            view.queue.splice(FIRST_COMMAND).forEach(dropEntry);
+            return;
+        }
+        win.setTimeout(() => pump(tries + 1), protocol.gate.release.retryMs);
+    }
+
     function release(entries)
     {
-        entries.forEach((entry) =>
-        {
-            view.releasing = entry.id;
-            try
-            {
-                dispatch(entry.combat, entry.intent);
-            }
-            catch
-            {
-                // The refusal is already in Output, posted by the observer's Failed.
-            }
-            view.releasing = null;
-        });
-        new Set(entries.map((entry) => entry.combat)).forEach(RedrawCombat);
+        view.queue.push(...entries);
+        pump(FIRST_COMMAND);
     }
 
     const handlers = {
