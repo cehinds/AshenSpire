@@ -133,6 +133,11 @@
     "levels": {
       "error": "error",
       "warning": "warning"
+    },
+    "openProblem": {
+      "$note": "An Errors row that names a deck rule is a button: it opens the deck and focuses the field that fixes it, trying for this many frames while the Inspector draws.",
+      "role": "button",
+      "tries": 30
     }
   },
   "output": {

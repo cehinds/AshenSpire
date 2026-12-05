@@ -1056,6 +1056,9 @@
     "tools/score-studio/studio/workspace/hosted/problemItems.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/hosted/problemOpen.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/hosted/revealPane.js": {
       "max": 0
     },

@@ -318,5 +318,22 @@
   },
   "save": {
     "path": "tools/score-studio/deckRules.json"
+  },
+  "errors": {
+    "deck": {
+      "id": "deck_ember",
+      "name": "Ember Duel Deck",
+      "cardIds": []
+    },
+    "expected": [
+      {
+        "path": "Ember Duel Deck",
+        "text": "Deck has 0, needs 10",
+        "target": {
+          "deckId": "deck_ember",
+          "fieldId": "deck-rule-min-size"
+        }
+      }
+    ]
   }
 }
