@@ -1,5 +1,4 @@
 {
-  "$note": "The card rarities, in order. id: stored on the card. name: the picker word. Reward and shop odds per rarity are in balanceRewards.json and balanceShop.json.",
   "rarities": [
     {
       "id": "starter",
@@ -21,5 +20,9 @@
       "id": "special",
       "name": "Special"
     }
-  ]
+  ],
+  "$note": {
+    "rarities.{rarity}.id": "A rarity's id, stored on the card.",
+    "rarities.{rarity}.name": "A rarity's word in the picker."
+  }
 }

@@ -2,4 +2,4 @@
 // Do not edit by hand — edit the source file and re-run the build.
 
 import { withNotes } from '../noteKeys.js';
-export const balanceRarities = withNotes({"$note":"The card rarities, in order. id: stored on the card. name: the picker word. Reward and shop odds per rarity are in balanceRewards.json and balanceShop.json.","rarities":[{"id":"starter","name":"Starter"},{"id":"common","name":"Common"},{"id":"uncommon","name":"Uncommon"},{"id":"rare","name":"Rare"},{"id":"special","name":"Special"}]});
+export const balanceRarities = withNotes({"rarities":[{"id":"starter","name":"Starter"},{"id":"common","name":"Common"},{"id":"uncommon","name":"Uncommon"},{"id":"rare","name":"Rare"},{"id":"special","name":"Special"}],"$note":{"rarities.{rarity}.id":"A rarity's id, stored on the card.","rarities.{rarity}.name":"A rarity's word in the picker."}});

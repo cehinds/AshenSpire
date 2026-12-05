@@ -125,7 +125,6 @@
     "base.dense.gapCqw": "Space between icons when the rules text is dense, in card-width hundredths.",
     "base.dense.sizeCqw": "Icon width and height when the rules text is dense, in card-width hundredths.",
     "base.hide.footerWord": "Hide icons whose tag name already prints in the card footer.",
-    "base.rangeLabels": "uiStrings keys for the hand range chip, keyed by range id.",
     "templates.{template}.name": "A template's name in Score Studio.",
     "templates.minimal.overrides.maxIcons": "The Minimal template caps the rail at this many icons.",
     "templates.minimal.overrides.sizeCqw": "The Minimal template draws icons this wide and tall, in card-width hundredths.",
@@ -133,6 +132,7 @@
     "templates.full.overrides.maxIcons": "The Full template caps the rail at this many icons.",
     "templates.full.overrides.selectionLimit": "The Full template picks this many tags for the rail.",
     "templates.full.overrides.statusLimit": "The Full template picks this many status effects for the rail.",
-    "templates.full.overrides.outlineWidthPx": "The Full template draws icon outlines this wide, in pixels."
+    "templates.full.overrides.outlineWidthPx": "The Full template draws icon outlines this wide, in pixels.",
+    "base.rangeLabels.{range}": "uiStrings keys for the hand range chip, for this range."
   }
 }
