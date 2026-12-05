@@ -20,6 +20,9 @@ const { PickMenuEntries } = await import(
   '../tools/score-studio/studio/workspace/inspector/cardDeckMenu.js'
 );
 const { StudioText } = await import('../tools/score-studio/studioText.js');
+const { ApplyTemplateTo } = await import(
+  '../tools/score-studio/studio/paneActionHandlers.js'
+);
 
 const CARD = { id: 'fixture.card', name: 'Fixture' };
 const TEMPLATE = { id: 'template.fixture', name: 'Fixture template' };
@@ -39,13 +42,14 @@ function selectCard(templates)
 function fakeNode(log)
 {
   return new Proxy(function node() {}, {
-    get: (target, name) => (name === 'then'
+    get: (target, name) => (name === 'then' || typeof name === 'symbol'
       ? undefined
-      : (...args) =>
-      {
-        log.push(...args.filter(value => typeof value === 'string'));
-        return fakeNode(log);
-      }),
+      : fakeNode(log)),
+    apply: (target, self, args) =>
+    {
+      log.push(...args.filter(value => typeof value === 'string'));
+      return fakeNode(log);
+    },
     set: (target, name, value) =>
     {
       log.push(String(value));
@@ -96,4 +100,32 @@ test('picking a template opens the apply confirm for that template', () =>
     log.some(text => text.includes(TEMPLATE.name)),
     'the confirm modal names the picked template',
   );
+});
+
+test('a confirmed apply changes the card it was picked for, not the selected one', () =>
+{
+  const target = { id: 'fixture.target', name: 'Target', type: 'skill' };
+  const other = { id: 'fixture.other', name: 'Other', type: 'skill' };
+  const template = { ...TEMPLATE, card: { type: 'attack' } };
+  state.cards = [target, other];
+  state.selectedCardId = other.id;
+  const previous = globalThis.document;
+  globalThis.document = {
+    getElementById: () => fakeNode([]),
+    querySelector: () => fakeNode([]),
+    querySelectorAll: () => [],
+  };
+  try
+  {
+    ApplyTemplateTo(target, template);
+    // The draft save is deferred; the test has no storage to write it to.
+    clearTimeout(StudioUi.draftTimer);
+  }
+  finally
+  {
+    globalThis.document = previous;
+  }
+  assert.equal(target.type, template.card.type, 'the picked card took the template');
+  assert.equal(other.type, 'skill', 'the selected card is untouched');
+  assert.equal(state.selectedCardId, other.id, 'the selection is given back');
 });
