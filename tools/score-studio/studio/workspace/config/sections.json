@@ -21,6 +21,7 @@
     "dragged": "dragged",
     "orderKey": "sectionKey",
     "partHandle": "partHandle",
+    "nameData": "sectionName",
     "node": "node",
     "role": "role",
     "roleButton": "button"

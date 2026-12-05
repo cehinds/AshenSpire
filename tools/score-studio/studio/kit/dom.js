@@ -29,6 +29,7 @@ export const KeyName = Object.freeze({
     Escape: 'Escape',
     Home: 'Home',
     Space: ' ',
+    Tab: 'Tab',
 });
 
 /** The element with this id; throws when the page has none. */

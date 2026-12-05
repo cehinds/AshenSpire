@@ -6,7 +6,11 @@ import sections from '../config/sections.json' with { type: 'json' };
 import { StudioUi } from '../../studioState.js';
 import { IsWorkspaceOn } from '../kit/kitHost.js';
 import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
-import { FoldPropsSection, SectionSplitter } from '../panels/panelsSections.js';
+import {
+    FoldPropsSection,
+    RegisterHostRenderer,
+    SectionSplitter,
+} from '../panels/panelsSections.js';
 import { GetSectionHeight } from '../panels/panelsSectionsModel.js';
 import { IsFolded } from '../panels/panelsStore.js';
 import { Pixels } from '../kit/el.js';
@@ -23,9 +27,13 @@ import {
 } from './inspectorState.js';
 import { RedrawInspector } from './inspectorRedraw.js';
 import { FillTagsSection } from './tagsSection.js';
-import { DrawStudioSections } from './studioSections.js';
+import { InstallSectionReach } from './sectionReach.js';
+import { DrawStudioSections, RenderStudioHost } from './studioSections.js';
 import { FillTextSection } from './textSection.js';
+import { InspectedKindOfLastVisit } from './inspectedKindMemory.js';
 import { FillItemSection } from './itemSections.js';
+import { InspectedItemSectionTitle } from './itemTitles.js';
+import { SetTitleOverride } from '../panels/panelsContext.js';
 import { GalleryKind } from '../../../workingContext.js';
 
 const { selectors, ids } = inspector;
@@ -125,6 +133,14 @@ function drawProperties(node, head)
     body.replaceChildren(RenderDView());
 }
 
+// A Studio section torn out of Properties takes its label and rows from this drawing.
+function drawStudioHost()
+{
+    return showsItem()
+        ? null
+        : RenderStudioHost(InspectedCard());
+}
+
 function onNodeDrawn(node, id, head)
 {
     if (id === ids.properties)
@@ -168,6 +184,15 @@ function onItemEdited(options)
     follow(GalleryKind.Items, InspectedItem()?.key, options);
 }
 
+/** After boot selected a card, shows the equipment again when that is what was open. */
+export function RestoreInspectedKind()
+{
+    if (InspectedKindOfLastVisit() === GalleryKind.Items)
+    {
+        onItemEdited();
+    }
+}
+
 /** Installs the inspector on the panels' hooks; returns the function that removes it. */
 export function InstallInspector()
 {
@@ -177,8 +202,11 @@ export function InstallInspector()
     };
     const removers = [
         OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn),
+        InstallSectionReach(),
         OnPanelsHook(PanelsHooks.panelsDrawn, ReleaseUndrawnView),
         OnInspectorChange(RedrawInspector),
+        RegisterHostRenderer(inspector.studioSections.hostId, drawStudioHost),
+        SetTitleOverride(InspectedItemSectionTitle),
     ];
     return () =>
     {

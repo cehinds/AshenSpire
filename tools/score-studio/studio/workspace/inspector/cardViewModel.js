@@ -289,6 +289,9 @@ function rowOf(spec, def, deps)
         text: own.text,
         choices: FieldChoices(spec.id, def, deps),
         allowNumber: spec.kind === NUMBER_FIELD,
+        range: spec.kind === NUMBER_FIELD
+            ? basics.numberRange
+            : null,
         source: sourceOf(spec, def, deps),
         weight: weightOf(spec, def, deps),
         locked: spec.id === COST_RULE_FIELD && IsPriceFixed(def),
@@ -321,7 +324,9 @@ export function CardViewModel(def, deps = DefaultDeps)
     return {
         id: def.id,
         name: def.name || '',
-        cp: Math.round(entry?.cp ?? FIRST_NUMBER),
+        cp: entry
+            ? Math.round(entry.cp)
+            : null,
         className: FieldValue('class', def, deps),
         typeName: FieldValue('type', def, deps),
     };

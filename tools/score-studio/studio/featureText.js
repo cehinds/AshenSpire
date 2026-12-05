@@ -25,6 +25,10 @@ export const EFFECT_SCORE_KEYS = Object.freeze({
         part: 'block',
         weight: 'block',
     },
+    gainWard: {
+        part: 'block',
+        weight: 'block',
+    },
     restorePoise: {
         part: 'block',
         weight: 'block',

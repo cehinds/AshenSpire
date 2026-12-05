@@ -1,6 +1,7 @@
 // Card basics (E2): the card's fields as label and dropdown rows, in the columns the section's
 // settings give. A change goes to Studio as one undoable edit; the fields shown are a preference.
 import inspector from '../config/inspector.json' with { type: 'json' };
+import tools from '../config/sectionTools.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
@@ -17,6 +18,7 @@ const { classes, tags, attributes, glyphs, basics } = inspector;
 const BASICS_TEXT = 'workspaceInspector.basics';
 const FIELD_TEXT = 'workspaceInspector.fields';
 const FIRST_COLUMN = 1;
+const FIRST_INDEX = 0;
 const PIXELS = 'px';
 
 function basicsText(key, tokens)
@@ -130,9 +132,23 @@ function chunksOf(list, size)
     return chunks;
 }
 
+// The field goes before the first shown one that follows it in the section's own part order.
+function withFieldInOrder(shownIds, fieldId)
+{
+    const order = tools.parts[inspector.ids.basics].all;
+    const nextAt = shownIds.findIndex(
+        (own) => order.indexOf(own) > order.indexOf(fieldId),
+    );
+    if (nextAt < FIRST_INDEX)
+    {
+        return [...shownIds, fieldId];
+    }
+    return [...shownIds.slice(FIRST_INDEX, nextAt), fieldId, ...shownIds.slice(nextAt)];
+}
+
 function addField(card, fieldId)
 {
-    SetShownFieldIds([...ShownFieldIds(), fieldId]);
+    SetShownFieldIds(withFieldInOrder(ShownFieldIds(), fieldId));
     const [row] = BasicsRows(card, [fieldId]);
     WorkspaceToast(basicsText('added', { field: row.label }), null);
 }

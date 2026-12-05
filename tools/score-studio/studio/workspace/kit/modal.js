@@ -6,10 +6,15 @@ import { DomEvent, KeyName } from '../../kit/dom.js';
 import { BehaviourOf, MakeComponent } from './components.js';
 import { El } from './el.js';
 import { KitFrame } from './kitHost.js';
-import { CloseMenu } from './menu.js';
+import { CloseMenu, ReturnFocusTo } from './menu.js';
 
 const { modal, tags, textKeys } = kit;
 const { classes, rowTypes } = modal;
+const NONE = 0;
+const FIRST = 0;
+const NEXT = 1;
+const PREVIOUS = -1;
+const NOT_FOUND = -1;
 
 function createShell(title, text)
 {
@@ -45,7 +50,37 @@ function buildButtons(spec, finish, content)
     return { buttons, confirm };
 }
 
-function keyHandler(content, finish, confirm)
+function focusablesOf(box)
+{
+    return [...box.querySelectorAll(modal.focusableSelector)].filter((node) =>
+        !node.disabled && node.getAttribute(modal.tabIndexAttribute) !== modal.skippedTabIndex);
+}
+
+// Tab and Shift+Tab stay inside the dialog: past either end they wrap to the other.
+function trapTab(box, event)
+{
+    const focusables = focusablesOf(box);
+    event.preventDefault();
+    if (focusables.length === NONE)
+    {
+        return;
+    }
+    const at = focusables.indexOf(document.activeElement);
+    const step = event.shiftKey
+        ? PREVIOUS
+        : NEXT;
+    const next = at === NOT_FOUND
+        ? FIRST
+        : (at + step + focusables.length) % focusables.length;
+    focusables[next].focus();
+}
+
+function submitsOnEnter(event)
+{
+    return modal.enterSubmitTags.includes(event.target?.tagName);
+}
+
+function keyHandler(content, finish, confirm, box)
 {
     const behaviour = BehaviourOf(kit.componentNames.modal);
     return event =>
@@ -54,7 +89,11 @@ function keyHandler(content, finish, confirm)
         {
             finish(null);
         }
-        if (event.key === KeyName.Enter && content.enterConfirms)
+        if (event.key === modal.tabKey)
+        {
+            trapTab(box, event);
+        }
+        if (event.key === KeyName.Enter && content.enterConfirms && submitsOnEnter(event))
         {
             confirm.click();
         }
@@ -79,16 +118,18 @@ function runDialog(spec)
     return new Promise(resolve =>
     {
         CloseMenu();
+        const opener = document.activeElement;
         const shell = createShell(spec.title, spec.text);
         const content = spec.fill(shell.box);
         const finish = value =>
         {
             shell.backdrop.remove();
             document.removeEventListener(DomEvent.KeyDown, onKey);
+            ReturnFocusTo(opener);
             resolve(value);
         };
         const { buttons, confirm } = buildButtons(spec, finish, content);
-        const onKey = keyHandler(content, finish, confirm);
+        const onKey = keyHandler(content, finish, confirm, shell.box);
         shell.box.append(buttons);
         shell.backdrop.append(shell.box);
         bindBackdrop(shell.backdrop, finish);
@@ -272,7 +313,7 @@ function fillForm(rows)
             readers.push([row.key, built.read]);
         }
         return {
-            enterConfirms: false,
+            enterConfirms: true,
             read: () => Object.fromEntries(readers.map(([key, read]) => [key, read()])),
             focus: confirm => confirm.focus(),
         };

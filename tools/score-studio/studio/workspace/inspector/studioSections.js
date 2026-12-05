@@ -4,12 +4,20 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
-import { WorkspaceToast } from '../kit/toast.js';
 import { BindSections } from '../panels/panelsSections.js';
+import sections from '../config/sections.json' with { type: 'json' };
 import { ArtContent, BindArtReorder } from './artSection.js';
 import { ChoiceRowNode } from './choiceRows.js';
-import { MutedLine, ToastWithUndo } from './inspectorUi.js';
-import { StudioEdits } from './studioEdits.js';
+import { MutedLine } from './inspectorUi.js';
+import { DecorateSectionLabel } from './sectionChrome.js';
+import { ApplyStudioChoice } from './studioApply.js';
+import {
+    EditUpgradeText,
+    UpgradeAddLink,
+    UpgradeExtraRows,
+    UpgradeFaceNode,
+    UpgradeRemoveButton,
+} from './upgradeExtras.js';
 import {
     AppearanceRows,
     OverrideRows,
@@ -20,8 +28,9 @@ import {
 const { classes, tags, attributes, studioSections } = inspector;
 const STUDIO_TEXT = 'workspaceInspector.studio';
 const ART_SECTION = 'art';
+const UPGRADES_SECTION = studioSections.upgradesId;
 const RowBuilders = Object.freeze({
-    upgrades: UpgradeRows,
+    upgrades: (card) => [...UpgradeRows(card), ...UpgradeExtraRows(card)],
     appearances: AppearanceRows,
     override: OverrideRows,
     scoreParts: PartRows,
@@ -30,23 +39,6 @@ const RowBuilders = Object.freeze({
 function studioWords(path, tokens)
 {
     return StudioText(`${STUDIO_TEXT}.${path}`, tokens);
-}
-
-function labelOfChoice(row, value)
-{
-    return row.choices.find((choice) => choice.value === value)?.label ?? String(value);
-}
-
-function applyChoice(card, row, value)
-{
-    StudioEdits[row.action](card.id, ...row.args, value);
-    const words = studioWords(row.changed, { name: row.label, value: labelOfChoice(row, value) });
-    if (row.undoable === false)
-    {
-        WorkspaceToast(words, null);
-        return;
-    }
-    ToastWithUndo(words);
 }
 
 function rowNode(card, row)
@@ -58,16 +50,24 @@ function rowNode(card, row)
             labelWidth: studioSections.labelWidth,
         },
         {
-            apply: (picked, value) => applyChoice(card, picked, value),
+            apply: (picked, value) => ApplyStudioChoice(card, picked, value),
             placeholder: studioWords('upgrade.typeNumber'),
+            activate: () => EditUpgradeText(card),
+            remove: (row) => UpgradeRemoveButton(card, row),
         },
     );
 }
 
-function labelNode(sectionId)
+function labelNode(card, sectionId)
 {
     const label = El(tags.div, classes.sectionLabel);
-    label.append(El(tags.span, '', studioWords(`sections.${sectionId}`)));
+    const name = studioWords(`sections.${sectionId}`);
+    label.dataset[sections.attributes.nameData] = name;
+    label.append(El(tags.span, '', name));
+    const leading = sectionId === UPGRADES_SECTION
+        ? [UpgradeAddLink(card)]
+        : [];
+    DecorateSectionLabel(label, sectionId, card, leading);
     return label;
 }
 
@@ -84,7 +84,30 @@ function sectionNodes(card, sectionId)
     const content = sectionId === ART_SECTION
         ? ArtContent(card)
         : rowContent(card, sectionId);
-    return [labelNode(sectionId), ...content];
+    const face = sectionId === UPGRADES_SECTION
+        ? UpgradeFaceNode(card)
+        : null;
+    return [
+        labelNode(card, sectionId),
+        ...content,
+        ...(face
+            ? [face]
+            : []),
+    ];
+}
+
+function studioNode(card)
+{
+    const node = El(tags.section, studioSections.classes.node);
+    node.dataset[attributes.node] = studioSections.nodeId;
+    const rows = El(tags.div, studioSections.classes.rows);
+    studioSections.order.forEach((sectionId) => rows.append(...sectionNodes(card, sectionId)));
+    node.append(rows);
+    BindArtReorder(rows, card);
+    return {
+        node,
+        rows,
+    };
 }
 
 /** Adds the Studio-only sections to Properties' body for the card; nothing without a card. */
@@ -94,12 +117,18 @@ export function DrawStudioSections(body, card)
     {
         return;
     }
-    const node = El(tags.section, studioSections.classes.node);
-    node.dataset[attributes.node] = studioSections.nodeId;
-    const rows = El(tags.div, studioSections.classes.rows);
-    studioSections.order.forEach((sectionId) => rows.append(...sectionNodes(card, sectionId)));
-    node.append(rows);
-    BindArtReorder(rows, card);
+    const { node, rows } = studioNode(card);
     body.append(node);
     BindSections(rows, studioSections.hostId);
+}
+
+/**
+ * The Studio-only sections drawn off screen with every section in place and nothing bound, for
+ * a section that tears off to take its label and rows from; null without a card.
+ */
+export function RenderStudioHost(card)
+{
+    return card
+        ? studioNode(card).node
+        : null;
 }

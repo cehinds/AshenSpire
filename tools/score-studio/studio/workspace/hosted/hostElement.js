@@ -3,9 +3,45 @@
 import hosted from '../config/hosted.json' with { type: 'json' };
 import workspace from '../config/workspace.json' with { type: 'json' };
 
-const { hostedStyle, important, selectors } = hosted;
+const {
+    hostedStyle,
+    important,
+    selectors,
+    parking,
+    tags,
+} = hosted;
 const NOTE_KEY = '$note';
 const records = new Map();
+let parkingElement = null;
+
+function parkingSpot()
+{
+    if (!parkingElement?.isConnected)
+    {
+        parkingElement = document.createElement(tags.div);
+        parkingElement.id = parking.id;
+        parkingElement.hidden = true;
+        document.body.append(parkingElement);
+    }
+    return parkingElement;
+}
+
+function isParked(element)
+{
+    return Boolean(parkingElement) && element.parentNode === parkingElement;
+}
+
+// Moves without detaching (Chrome's moveBefore keeps a frame loaded); without it, a plain insert.
+function moveInto(parent, element)
+{
+    const move = parent[parking.moveMethod];
+    if (move)
+    {
+        move.call(parent, element, null);
+        return;
+    }
+    parent.append(element);
+}
 
 function styleEntries()
 {
@@ -104,10 +140,12 @@ export function HostElement(key, element, body, options = {})
         records.delete(previous[0]);
         previous[1].onLost?.();
     }
+    const parked = isParked(element);
     records.set(key, {
         element,
         body,
         home,
+        parked,
         styled: Boolean(options.styled),
         created: Boolean(options.created),
         start: options.start,
@@ -118,7 +156,37 @@ export function HostElement(key, element, body, options = {})
     {
         styleHosted(element);
     }
-    body.append(element);
+    if (!parked)
+    {
+        body.append(element);
+    }
+}
+
+/**
+ * Before a part of the page is drawn again, moves the elements hosted inside it to the hidden
+ * parking spot without detaching them; the redraw hosts them anew and PlaceParked puts them in.
+ */
+export function ParkHosted(root)
+{
+    [...records.values()]
+        .filter((record) => !record.created && root.contains(record.element))
+        .forEach((record) =>
+        {
+            moveInto(parkingSpot(), record.element);
+            record.parked = true;
+        });
+}
+
+/** Puts each parked element into its pane's new body once that body is on the page. */
+export function PlaceParked()
+{
+    [...records.values()]
+        .filter((record) => record.parked && record.body.isConnected)
+        .forEach((record) =>
+        {
+            record.parked = false;
+            moveInto(record.body, record.element);
+        });
 }
 
 /** Gives the element a pane hosts back to where it lives, and unmarks it. */

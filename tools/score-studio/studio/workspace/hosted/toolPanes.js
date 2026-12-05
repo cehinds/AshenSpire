@@ -7,7 +7,12 @@ import { OpenGameRules } from '../../gameRulesHost.js';
 import { RenderSandbox } from '../../sandbox.js';
 import { RenderWeights } from '../../weightsPanel.js';
 import { El } from '../kit/el.js';
-import { ActivateStudioTab, HostedElementOf, HostElement } from './hostElement.js';
+import {
+    ActivateStudioTab,
+    HostedElementOf,
+    HostElement,
+    HostKeyOf,
+} from './hostElement.js';
 
 const { tags, classes, toolPanes, start: StartName } = hosted;
 const MISSING_TEXT = 'workspaceHosted.tools.missing';
@@ -46,6 +51,15 @@ export function ToolPaneOfTabButton(button)
     const tab = button?.dataset?.tab;
     const tool = toolPanes.list.find((candidate) => candidate.tab && candidate.tab === tab);
     return tool?.id ?? null;
+}
+
+/** True when another host (an Inspector view) already shows this tool's element. */
+export function IsToolShownElsewhere(id)
+{
+    const tool = TOOL_BY_PANE.get(id);
+    const element = tool && document.querySelector(tool.selector);
+    const owner = element && HostKeyOf(element);
+    return Boolean(owner) && owner !== id;
 }
 
 /** Fills a tool pane's body with its Studio element and starts it. */

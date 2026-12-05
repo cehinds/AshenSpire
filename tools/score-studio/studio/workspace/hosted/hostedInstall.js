@@ -7,7 +7,12 @@ import { SetStatusActions } from '../status/statusBar.js';
 import { DrawGitBody, DrawGitTools } from './gitPane.js';
 import { DrawHistoryBody } from './historyPane.js';
 import { MoveDialogsToBody } from './hostedDialogs.js';
-import { ReleaseDetached, RunPendingStarts } from './hostElement.js';
+import {
+    ParkHosted,
+    PlaceParked,
+    ReleaseDetached,
+    RunPendingStarts,
+} from './hostElement.js';
 import { DrawPlayBody, DrawPlayTools } from './playPane.js';
 import { InstallOutputBadge } from './outputBadge.js';
 import {
@@ -22,7 +27,7 @@ import {
     InstallTerminalListeners,
     ShowErrorsTab,
 } from './terminalPane.js';
-import { DrawToolPane, ToolPaneOfTabButton } from './toolPanes.js';
+import { DrawToolPane, IsToolShownElsewhere, ToolPaneOfTabButton } from './toolPanes.js';
 import { InstallToastLog } from './toastLog.js';
 
 const { selectors, events, play, terminal, git, history, output } = hosted;
@@ -65,6 +70,7 @@ function onNodeDrawn(node, id, head)
 
 function onPanelsDrawn()
 {
+    PlaceParked();
     ReleaseDetached();
     RunPendingStarts();
 }
@@ -85,7 +91,8 @@ function onTabButtonPress(event)
 {
     const button = event.target.closest?.(selectors.tabButton);
     const pane = ToolPaneOfTabButton(button);
-    if (pane)
+    // A tool an Inspector view already shows is not taken from it.
+    if (pane && !IsToolShownElsewhere(pane))
     {
         RevealPane(pane);
     }
@@ -107,6 +114,7 @@ export function InstallHosted()
     document.addEventListener(events.click, onTabButtonPress, true);
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
     OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn);
+    OnPanelsHook(PanelsHooks.beforeDraw, ParkHosted);
     OnPanelsHook(PanelsHooks.panelsDrawn, onPanelsDrawn);
     SetStatusActions({
         openErrors,

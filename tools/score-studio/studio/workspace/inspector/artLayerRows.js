@@ -9,6 +9,7 @@ import { El } from '../kit/el.js';
 import { MakeReorderable } from '../kit/reorder.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { PickRowValue, RowFrame } from './choiceRows.js';
+import { ExplainWhenDisabled } from './disabledFeedback.js';
 import { ValueButton } from './inspectorUi.js';
 
 const { tags, studioSections } = inspector;
@@ -83,11 +84,14 @@ function assetButton(row, handlers)
     return button;
 }
 
-function shownButton(row, handlers)
+function shownButton(row, handlers, cell)
 {
     const open = (anchor) => PickRowValue(anchor, row, { apply: handlers.shown });
     const button = ValueButton(row.text, row.tip, open);
-    button.disabled = Boolean(row.locked);
+    if (row.locked)
+    {
+        ExplainWhenDisabled(button, cell, row.tip);
+    }
     return button;
 }
 
@@ -100,7 +104,7 @@ function layerNode(row, layout, handlers)
     }
     line.dataset[kit.reorder.itemKeyDataKey] = row.layerId;
     const grip = gripNode(row, handlers);
-    cell.append(grip, assetButton(row, handlers), shownButton(row, handlers));
+    cell.append(grip, assetButton(row, handlers), shownButton(row, handlers, cell));
     if (state.focusLayer === row.layerId)
     {
         state.focusLayer = null;
@@ -114,7 +118,10 @@ function resetNode(row, layout, handlers)
     const { line, cell } = RowFrame(layout, row.label, row.tip);
     const button = ValueButton(row.text, row.tip, () => handlers.reset(row));
     button.classList.add(art.resetClass);
-    button.disabled = row.disabled;
+    if (row.disabled)
+    {
+        ExplainWhenDisabled(button, cell, row.tip);
+    }
     cell.append(button);
     return line;
 }

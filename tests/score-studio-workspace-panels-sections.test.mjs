@@ -17,9 +17,10 @@ import {
     BindSections,
     ConfigureSections,
     InstallPanelsSections,
+    RegisterHostRenderer,
     SubFoldKey,
 } from '../tools/score-studio/studio/workspace/panels/panelsSections.js';
-import { DropSection } from '../tools/score-studio/studio/workspace/panels/panelsSectionsDom.js';
+import { DropSection, NameOf } from '../tools/score-studio/studio/workspace/panels/panelsSectionsDom.js';
 import {
     FillSectionPane,
     TearOffNow,
@@ -490,6 +491,33 @@ test('a torn-off pane whose section is not showing says so', () =>
         const note = body.children[0];
         assert.equal(note.className, sections.classes.empty);
         assert.match(note.textContent, /Missing/);
+    });
+});
+
+test('a host that registered its own renderer fills the pane, one with none says so', () =>
+{
+    withSectionsDom((dom) =>
+    {
+        const id = TearOffNow({ host: BODY_PANE, name: SECTION_NAME }, FLOAT_CHOICE);
+        const remove = RegisterHostRenderer(BODY_PANE, () => paneBody(dom, NAMES));
+        const body = dom.document.createElement('div');
+        FillSectionPane(body, id);
+        assert.equal(body.children[0].children[0].textContent, SECTION_NAME);
+        remove();
+        const empty = dom.document.createElement('div');
+        FillSectionPane(empty, id);
+        assert.equal(empty.children[0].className, sections.classes.empty);
+    });
+});
+
+test('a label that declares its name keeps it when its chrome adds text', () =>
+{
+    withSectionsDom((dom) =>
+    {
+        const label = dom.document.createElement('div');
+        label.dataset[sections.attributes.nameData] = SECTION_NAME;
+        label.textContent = `${SECTION_NAME}Undo`;
+        assert.equal(NameOf(label), SECTION_NAME);
     });
 });
 

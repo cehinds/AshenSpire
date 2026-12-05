@@ -1,6 +1,7 @@
 // What the inspector remembers: the view it shows, the lock, the Card basics fields shown and
 // each section's settings. Only the last two persist; the card itself stays in Studio's state.
 import inspector from '../config/inspector.json' with { type: 'json' };
+import { SaveInspectedKind } from './inspectedKindMemory.js';
 import { DefaultParts, PartSectionIds, ValidParts } from './sectionParts.js';
 import { ReadStoredJson, WriteStoredJson } from '../../studioEnv.js';
 import { state } from '../../studioState.js';
@@ -128,6 +129,10 @@ export function ShowInspectedKind(kind)
 {
     const changed = ui.kind !== kind;
     ui.kind = kind;
+    if (changed)
+    {
+        SaveInspectedKind(kind);
+    }
     return changed;
 }
 

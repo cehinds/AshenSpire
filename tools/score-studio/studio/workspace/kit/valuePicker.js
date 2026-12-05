@@ -73,13 +73,49 @@ function buildSearch(options)
     return search;
 }
 
-function wantsTypedNumber(options, query, shown)
+// The number typed into the search box, or null when the picker takes none or it is not one.
+function typedNumberOf(options, query)
 {
+    if (!options.allowNumber || query === '')
+    {
+        return null;
+    }
     const typed = Number(query);
-    return options.allowNumber
-        && query !== ''
-        && Number.isFinite(typed)
-        && !shown.some(choice => choice.value === typed);
+    return Number.isFinite(typed)
+        ? typed
+        : null;
+}
+
+function isAllowed(range, typed)
+{
+    if (!range)
+    {
+        return true;
+    }
+    const isWhole = !range.whole || Number.isInteger(typed);
+    return isWhole && typed >= range.min && typed <= range.max;
+}
+
+function buildRangeRow(range)
+{
+    return El(tags.div, classes.empty, StudioText(textKeys.pickerRange, range));
+}
+
+// Adds the typed number as a row (or says what is allowed) and returns the row to make active.
+function addTypedNumber(view, typed, shown)
+{
+    const exact = shown.findIndex((choice) => choice.value === typed);
+    if (exact >= FIRST_ROW)
+    {
+        return exact;
+    }
+    if (!isAllowed(view.options.range, typed))
+    {
+        view.list.append(buildRangeRow(view.options.range));
+        return FIRST_ROW;
+    }
+    view.list.append(buildTypedRow(typed, view.pick));
+    return shown.length;
 }
 
 // Redraws the list for the current query and picks the active row.
@@ -97,15 +133,15 @@ function drawList(view)
     {
         list.append(buildChoiceRow(choice, choices.indexOf(choice), current, view.pick));
     }
-    if (wantsTypedNumber(options, query, shown))
-    {
-        list.append(buildTypedRow(Number(query), view.pick));
-    }
+    const typed = typedNumberOf(options, query);
+    const currentAt = Math.max(FIRST_ROW, shown.findIndex(choice => choice.value === current));
+    view.active = typed === null
+        ? currentAt
+        : addTypedNumber(view, typed, shown);
     if (list.children.length === 0)
     {
         list.append(El(tags.div, classes.empty, StudioText(textKeys.pickerEmpty)));
     }
-    view.active = Math.max(FIRST_ROW, shown.findIndex(choice => choice.value === current));
     highlightRow(view);
 }
 

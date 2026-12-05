@@ -13,6 +13,8 @@ export const CARD_EDITOR_DOCK_KEY = 'ashenspire:scoreStudioEditorDocked:v1';
 const VIEW_KEY = 'ashenspire:scoreStudioCustomizationView:v1';
 const PREVIEW_KEY = 'ashenspire:scoreStudioEntityPreview:v1';
 const DEFAULT_VIEW = 'properties';
+// Set by the workspace on an element a pane or Inspector view shows; this pane leaves it alone.
+const HOSTED_ATTRIBUTE = 'data-studio-hosted';
 // Page ids the pane creates or finds.
 const DockId = Object.freeze(
     {
@@ -696,7 +698,7 @@ export function initCardEditorDock(ctx)
         {
             const id = entry.id;
             const node = viewNode(entry);
-            if (!node)
+            if (!node || node.hasAttribute(HOSTED_ATTRIBUTE))
             {
                 continue;
             }

@@ -313,7 +313,22 @@
     },
     "defaultEffectAmount": 2,
     "effectExtras": {
-      "$note": "Fields an effect op starts with besides its amount.",
+      "$note": "Fields an effect op starts with besides its amount. An op that helps the user starts on self, not on the card's target.",
+      "block": {
+        "target": "self"
+      },
+      "heal": {
+        "target": "self"
+      },
+      "gainWard": {
+        "target": "self"
+      },
+      "gainBarrier": {
+        "target": "self"
+      },
+      "restorePoise": {
+        "target": "self"
+      },
       "gainCounterStacks": {
         "target": "self"
       },

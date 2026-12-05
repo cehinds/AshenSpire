@@ -21758,6 +21758,8 @@
         "every core card: the upgraded view is the card the game resolves upgraded": true,
         "a generated subclass card keeps the upgrade the designer wrote through a refresh": true,
         "a number edit rewrites the Auto upgrade text, and a typed text is left alone": true,
+        "Auto on rewrites custom upgrade text, and Undo brings back the text and the custom mode": true,
+        "typing custom text then Undo back to the effects text reads as Auto again": true,
         "an upgrade SP on a formula-priced card is what the game charges for the upgraded card": true,
         "the Upgraded preview prices the face at the upgraded SP, not the base stamped price": true,
         "clearing a cost or the text on a card with no upgrade leaves it unmarked": true,

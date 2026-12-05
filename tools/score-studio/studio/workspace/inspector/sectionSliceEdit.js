@@ -3,7 +3,10 @@
 import tools from '../config/sectionTools.json' with { type: 'json' };
 import { MutateSelectedCard } from '../../cardEdit.js';
 import { GetCardTarget, SetCardTarget } from '../../cardModel.js';
+import { state } from '../../studioState.js';
+import { DropStaleTextClauses } from '../../cardText.js';
 import { HpCostOp, SetHpCost } from '../../cardInspectorEdits.js';
+import { ForgetUpgradeAutoText } from '../../upgradeAutoText.js';
 import { SetSectionDerivedReader } from './sectionMemory.js';
 import { WithCardSelected } from './cardFieldEdits.js';
 
@@ -29,6 +32,25 @@ function hpCostOf(def)
     return hpEffect?.amount ?? NO_HP_COST;
 }
 
+// The scoring override lives on the card and in the scoring tables; a restore sets both.
+function overrideOf(def)
+{
+    return def.scoringOverride || state.scoring.overrides?.[def.id] || null;
+}
+
+function restoreOverride(def, override)
+{
+    state.scoring.overrides ||= {};
+    if (!override)
+    {
+        delete def.scoringOverride;
+        delete state.scoring.overrides[def.id];
+        return;
+    }
+    def.scoringOverride = structuredClone(override);
+    state.scoring.overrides[def.id] = def.scoringOverride;
+}
+
 // Each derived value's reader (for the memory) and writer (for Undo), by its config name.
 const DERIVED = Object.freeze({
     target: {
@@ -38,6 +60,10 @@ const DERIVED = Object.freeze({
     hpCost: {
         read: hpCostOf,
         write: SetHpCost,
+    },
+    override: {
+        read: overrideOf,
+        write: restoreOverride,
     },
 });
 
@@ -55,7 +81,26 @@ function restoreDerived(sectionId, def, data)
     }
 }
 
-function restoreKeys(sectionId, data)
+// Custom card text keeps its words, but a sentence about a mechanic the restore took away goes.
+function dropTextOfRemovedMechanics(sectionId, def, dropStale)
+{
+    if (memory.regeneratesText[sectionId])
+    {
+        dropStale(def);
+    }
+}
+
+function forgetUpgradeAuto(sectionId, def)
+{
+    const restored = memory.keys[sectionId] ?? [];
+    if (memory.forgetsUpgradeAuto.keys.some((key) => restored.includes(key)))
+    {
+        ForgetUpgradeAutoText(def);
+    }
+}
+
+/** The edit that puts the slice's keys on a card; dropStale clears text of removed mechanics. */
+export function RestoreKeysEdit(sectionId, data, dropStale = DropStaleTextClauses)
 {
     return (def) =>
     {
@@ -69,6 +114,8 @@ function restoreKeys(sectionId, data)
             delete def[key];
         }
         restoreDerived(sectionId, def, data);
+        dropTextOfRemovedMechanics(sectionId, def, dropStale);
+        forgetUpgradeAuto(sectionId, def);
     };
 }
 
@@ -87,6 +134,6 @@ export function WriteSlice(sectionId, cardId, sliceText)
     const data = JSON.parse(sliceText);
     WithCardSelected(
         cardId,
-        () => MutateSelectedCard(restoreKeys(sectionId, data), restoreOptions(sectionId)),
+        () => MutateSelectedCard(RestoreKeysEdit(sectionId, data), restoreOptions(sectionId)),
     );
 }

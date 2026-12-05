@@ -289,7 +289,7 @@
       "max": 1
     },
     "tools/score-studio/studio/featureText.js": {
-      "max": 101
+      "max": 103
     },
     "tools/score-studio/studio/featureWeightKeys.js": {
       "max": 0
@@ -469,7 +469,7 @@
       "max": 8
     },
     "tools/score-studio/studio/kit/dom.js": {
-      "max": 22
+      "max": 23
     },
     "tools/score-studio/studio/kit/hoverTooltip.js": {
       "max": 0
@@ -885,6 +885,9 @@
     "tools/score-studio/studio/workspace/gallery/galleryRedraw.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/gallery/galleryShownMemory.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/gallery/galleryStudioSource.js": {
       "max": 0
     },
@@ -1014,8 +1017,11 @@
     "tools/score-studio/studio/workspace/inspector/dViews.js": {
       "max": 9
     },
+    "tools/score-studio/studio/workspace/inspector/disabledFeedback.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/effectRow.js": {
-      "max": 29
+      "max": 36
     },
     "tools/score-studio/studio/workspace/inspector/effectsSection.js": {
       "max": 8
@@ -1032,11 +1038,14 @@
     "tools/score-studio/studio/workspace/inspector/fieldWeightChip.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/inspector/inspectedKindMemory.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/inspectorInstall.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/inspectorRedraw.js": {
-      "max": 0
+      "max": 1
     },
     "tools/score-studio/studio/workspace/inspector/inspectorState.js": {
       "max": 0
@@ -1048,16 +1057,28 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/itemHeader.js": {
-      "max": 14
+      "max": 15
     },
     "tools/score-studio/studio/workspace/inspector/itemSections.js": {
       "max": 17
     },
+    "tools/score-studio/studio/workspace/inspector/itemTitles.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/inspector/itemUndo.js": {
+      "max": 4
+    },
     "tools/score-studio/studio/workspace/inspector/itemViewModel.js": {
-      "max": 54
+      "max": 57
+    },
+    "tools/score-studio/studio/workspace/inspector/readableName.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/inspector/scorePartsRows.js": {
+      "max": 18
     },
     "tools/score-studio/studio/workspace/inspector/sectionChrome.js": {
-      "max": 26
+      "max": 23
     },
     "tools/score-studio/studio/workspace/inspector/sectionCode.js": {
       "max": 4
@@ -1065,20 +1086,35 @@
     "tools/score-studio/studio/workspace/inspector/sectionFlash.js": {
       "max": 8
     },
+    "tools/score-studio/studio/workspace/inspector/sectionKeyboard.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/inspector/sectionMemory.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/workspace/inspector/sectionName.js": {
+      "max": 2
     },
     "tools/score-studio/studio/workspace/inspector/sectionParts.js": {
       "max": 1
     },
     "tools/score-studio/studio/workspace/inspector/sectionPartsMenu.js": {
-      "max": 14
+      "max": 15
+    },
+    "tools/score-studio/studio/workspace/inspector/sectionReach.js": {
+      "max": 1
     },
     "tools/score-studio/studio/workspace/inspector/sectionSliceEdit.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/sectionTools.js": {
       "max": 18
+    },
+    "tools/score-studio/studio/workspace/inspector/sectionTransfer.js": {
+      "max": 23
+    },
+    "tools/score-studio/studio/workspace/inspector/studioApply.js": {
+      "max": 4
     },
     "tools/score-studio/studio/workspace/inspector/studioEdits.js": {
       "max": 2
@@ -1087,10 +1123,10 @@
       "max": 6
     },
     "tools/score-studio/studio/workspace/inspector/studioViewModel.js": {
-      "max": 70
+      "max": 64
     },
     "tools/score-studio/studio/workspace/inspector/tagPicker.js": {
-      "max": 7
+      "max": 9
     },
     "tools/score-studio/studio/workspace/inspector/tagsSection.js": {
       "max": 14
@@ -1098,11 +1134,23 @@
     "tools/score-studio/studio/workspace/inspector/tagsViewModel.js": {
       "max": 5
     },
+    "tools/score-studio/studio/workspace/inspector/textModal.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/inspector/textSection.js": {
-      "max": 20
+      "max": 18
     },
     "tools/score-studio/studio/workspace/inspector/toolButton.js": {
       "max": 2
+    },
+    "tools/score-studio/studio/workspace/inspector/upgradeExtraEdits.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/upgradeExtras.js": {
+      "max": 30
+    },
+    "tools/score-studio/studio/workspace/inspector/upgradeMutation.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/warningChip.js": {
       "max": 0
@@ -1110,11 +1158,17 @@
     "tools/score-studio/studio/workspace/keys/keysActions.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/keys/keysInspected.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/keys/keysInstall.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/keys/workspaceKeys.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/workspace/kit/activatable.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/kit/components.js": {
       "max": 4
@@ -1132,7 +1186,10 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/kit/menu.js": {
-      "max": 3
+      "max": 4
+    },
+    "tools/score-studio/studio/workspace/kit/menuKeys.js": {
+      "max": 5
     },
     "tools/score-studio/studio/workspace/kit/modal.js": {
       "max": 2
@@ -1250,6 +1307,9 @@
     },
     "tools/score-studio/studio/workspace/panels/panelsPartitionsModel.js": {
       "max": 2
+    },
+    "tools/score-studio/studio/workspace/panels/panelsPersist.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/panels/panelsPins.js": {
       "max": 8

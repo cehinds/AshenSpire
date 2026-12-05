@@ -1,0 +1,11 @@
+{
+  "$note": "What the dock keeps in this browser between visits (panels/panelsPersist.js): the panes' places, the folded sections and each pane's section order and sizes, as the mockup keeps them.",
+  "storageSuffix": ".dock",
+  "$note_storageSuffix": "Added to workspace.json storageKey to name the stored layout.",
+  "saveDelayMs": 250,
+  "$note_saveDelayMs": "Many changes in a row (a drag) are written once, this long after the last.",
+  "ignoreParam": "layout",
+  "$note_ignoreParam": "A page opened with this query parameter (?layout=Default) starts from the default layout and does not read what was stored.",
+  "sectionsKey": "sections",
+  "$note_sectionsKey": "Where the stored layout keeps the section orders and sizes."
+}
