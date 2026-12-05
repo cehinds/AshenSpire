@@ -136,7 +136,7 @@
       "name": "minmax(120px, 2fr)",
       "type": "minmax(64px, 0.8fr)",
       "class": "minmax(72px, 1fr)",
-      "rarity": "minmax(64px, 0.8fr)",
+      "rarity": "minmax(84px, 0.8fr)",
       "effect": "minmax(140px, 3fr)"
     },
     "numeric": [
