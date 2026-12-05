@@ -1,0 +1,164 @@
+{
+  "$note": "What the Solution Explorer can do to its rows: the right-click menus, the filters, the drag rules and the keys. Words are in studioText/workspaceExplorer.json under menu, filters and ask. The explorer lists Studio's records and the files Save writes, not the disk, so every action runs through Studio's own commands.",
+  "nodeClasses": {
+    "$note": "What a right-clicked row is: a folder, a record Studio edits, or a file Save writes.",
+    "folder": "folder",
+    "record": "record",
+    "save": "save"
+  },
+  "folderKinds": {
+    "$note": "The kind of record each top folder holds; New <kind> is offered only on its folder.",
+    "cards": "card",
+    "equipment": "item",
+    "decks": "deck",
+    "loadouts": "loadout"
+  },
+  "menus": {
+    "$note": "The entries of each menu, in order; '-' is a separator. An id is a row of entries below.",
+    "folder": [
+      "newCard",
+      "newDeck",
+      "newLoadout",
+      "newItem",
+      "-",
+      "toggleFold",
+      "-",
+      "copyPath"
+    ],
+    "record": [
+      "openInCode",
+      "showInGallery",
+      "-",
+      "rename",
+      "duplicate",
+      "delete",
+      "-",
+      "copyPath",
+      "copyName"
+    ],
+    "save": [
+      "openInCode",
+      "-",
+      "copyPath",
+      "copyName",
+      "showInGit"
+    ]
+  },
+  "entries": {
+    "$note": "Each menu entry: its words (textKey in studioText), the record kind it creates, the key it shows and whether it is dangerous.",
+    "newCard": {
+      "textKey": "menu.newCard",
+      "creates": "card"
+    },
+    "newDeck": {
+      "textKey": "menu.newDeck",
+      "creates": "deck"
+    },
+    "newLoadout": {
+      "textKey": "menu.newLoadout",
+      "creates": "loadout"
+    },
+    "newItem": {
+      "textKey": "menu.newItem",
+      "creates": "item"
+    },
+    "toggleFold": {
+      "textKey": "menu.toggleFold"
+    },
+    "openInCode": {
+      "textKey": "menu.openInCode",
+      "shortcut": "Enter"
+    },
+    "showInGallery": {
+      "textKey": "menu.showInGallery"
+    },
+    "rename": {
+      "textKey": "menu.rename",
+      "shortcut": "F2"
+    },
+    "duplicate": {
+      "textKey": "menu.duplicate"
+    },
+    "delete": {
+      "textKey": "menu.delete",
+      "shortcut": "Del",
+      "danger": true
+    },
+    "copyPath": {
+      "textKey": "menu.copyPath"
+    },
+    "copyName": {
+      "textKey": "menu.copyName"
+    },
+    "showInGit": {
+      "textKey": "menu.showInGit",
+      "unavailableKey": "menu.showInGitWhy"
+    }
+  },
+  "filters": {
+    "$note": "The filter buttons in order. sync is a toggle that follows the selection; the others narrow the list and combine. engineFolders are the top folders Content only hides.",
+    "buttons": [
+      {
+        "id": "active",
+        "glyph": "◉",
+        "tipKey": "filters.activeTip"
+      },
+      {
+        "id": "changed",
+        "glyph": "±",
+        "tipKey": "filters.changedTip"
+      },
+      {
+        "id": "contentOnly",
+        "glyph": "▤",
+        "tipKey": "filters.contentOnlyTip"
+      },
+      {
+        "id": "sync",
+        "glyph": "⇄",
+        "tipKey": "filters.syncTip"
+      }
+    ],
+    "engineFolders": [
+      "engine",
+      "src",
+      "tools",
+      "games",
+      "content",
+      "tests",
+      "docs"
+    ],
+    "defaults": {
+      "query": "",
+      "active": false,
+      "changed": false,
+      "contentOnly": false,
+      "sync": false
+    },
+    "storageKey": "ashenspire.explorer.filters"
+  },
+  "drag": {
+    "$note": "A record row can be dragged onto a row it can be added to. What it may drop on comes from studio/tileDragDrop.json, the same table the gallery tiles use.",
+    "payloadType": "application/x-ashenspire-tiles",
+    "addAction": "addToList",
+    "effect": "copy",
+    "dropClass": "drop-ok",
+    "draggingClass": "dragging"
+  },
+  "keys": {
+    "$note": "The keys the explorer answers while a row has the focus: key name to the action id it runs.",
+    "F2": "rename",
+    "Delete": "delete",
+    "Enter": "openInCode",
+    "ContextMenu": "menu"
+  },
+  "attributes": {
+    "$note": "Attributes the explorer puts on its rows.",
+    "kind": "kind",
+    "ref": "ref"
+  },
+  "classes": {
+    "$note": "Class names the explorer adds to rows.",
+    "selected": "selected"
+  }
+}

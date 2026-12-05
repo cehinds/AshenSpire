@@ -137,7 +137,7 @@ function pushFolderRows(
     rows,
 )
 {
-    const folded = view.folded.has(folder.key) && !view.query;
+    const folded = view.folded.has(folder.key) && !view.query && !view.unfold;
     rows.push({
         type: ROW_FOLDER,
         key: folder.key,
@@ -179,13 +179,14 @@ function pushChildRows(
 }
 
 /**
- * The rows to draw. view: { query, folded: Set of folder keys, onlyChanged }. A search shows every
- * folder that holds a match, open; a folder with no file left is not listed.
+ * The rows to draw. view: { query, folded: Set of folder keys, onlyChanged, accepts(file), unfold }.
+ * A search, or unfold, shows every folder that holds a match, open; an empty folder is not listed.
  */
 export function ExplorerRows(files, view)
 {
     const shown = files.filter((file) => FileMatches(file, view.query)
-        && (!view.onlyChanged || file.changed));
+        && (!view.onlyChanged || file.changed)
+        && (view.accepts?.(file) ?? true));
     const rows = [];
     pushChildRows(
         BuildTree(shown),

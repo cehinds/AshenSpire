@@ -1,0 +1,317 @@
+// The Solution Explorer's actions: the menu model per row kind, the filter predicates, the drag
+// target rules and the remembered filter state. All pure, so fixtures stand in for Studio.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import actions from '../tools/score-studio/studio/workspace/config/explorerActions.json' with { type: 'json' };
+import {
+    ExplorerFiles,
+    ExplorerRows,
+} from '../tools/score-studio/studio/workspace/explorer/explorerModel.js';
+import {
+    ExplorerMenu,
+    MenuIds,
+    NewKindsFor,
+    NodeClass,
+} from '../tools/score-studio/studio/workspace/explorer/explorerMenuModel.js';
+import {
+    ActivePaths,
+    DefaultFilters,
+    FilterFiles,
+    IsEnginePath,
+    IsFiltering,
+    ReadFilters,
+    WriteFilters,
+} from '../tools/score-studio/studio/workspace/explorer/explorerFilters.js';
+import {
+    AddPayload,
+    CanAddTo,
+    IsDraggable,
+} from '../tools/score-studio/studio/workspace/explorer/explorerDrop.js';
+
+const textOf = (path) => JSON.parse(readFileSync(
+    fileURLToPath(new URL(`../tools/score-studio/studioText/${path}`, import.meta.url)),
+    'utf8',
+));
+const words = textOf('workspaceExplorer.json');
+
+const source = {
+    saveFiles: [
+        {
+            name: 'cards',
+            path: 'games/ashenspire/packs/core/cards.json',
+        },
+        {
+            name: 'decks',
+            path: 'content/source/studio/decks.json',
+        },
+    ],
+    cards: [
+        {
+            id: 'core.strike',
+            name: 'Strike',
+            changed: true,
+        },
+        {
+            id: 'core.guard',
+            name: 'Guard',
+            changed: false,
+        },
+    ],
+    items: [
+        {
+            key: 'weapon.sword',
+            name: 'Sword',
+        },
+    ],
+    decks: [
+        {
+            id: 'starter',
+            name: 'Starter',
+        },
+    ],
+    loadouts: [
+        {
+            id: 'warrior',
+            name: 'Warrior',
+        },
+    ],
+};
+const files = ExplorerFiles(source);
+const fileAt = (path) => files.find((file) => file.path === path);
+const strike = fileAt('cards/core.strike.json');
+const guard = fileAt('cards/core.guard.json');
+const sword = fileAt('equipment/weapon.sword.json');
+const deck = fileAt('decks/starter.json');
+const loadout = fileAt('loadouts/warrior.json');
+const cardsSave = fileAt('games/ashenspire/packs/core/cards.json');
+
+const idsOf = (menu) => menu.filter((entry) => !entry.separator).map((entry) => entry.id);
+const entryOf = (menu, id) => menu.find((entry) => entry.id === id);
+
+test('a row is a folder, a record or a Save file', () =>
+{
+    assert.equal(NodeClass({ key: 'cards' }), actions.nodeClasses.folder);
+    assert.equal(NodeClass({ file: strike }), actions.nodeClasses.record);
+    assert.equal(NodeClass({ file: cardsSave }), actions.nodeClasses.save);
+});
+
+test('a New entry shows only on the folder that holds its kind', () =>
+{
+    assert.deepEqual(NewKindsFor({ key: 'cards' }), ['card']);
+    assert.deepEqual(NewKindsFor({ key: 'decks' }), ['deck']);
+    assert.deepEqual(NewKindsFor({ key: 'loadouts' }), ['loadout']);
+    assert.deepEqual(NewKindsFor({ key: 'equipment' }), ['item']);
+    assert.deepEqual(NewKindsFor({ key: 'games/ashenspire' }), []);
+});
+
+test('a folder menu keeps its order and never starts or ends on a separator', () =>
+{
+    const menu = ExplorerMenu({ key: 'cards' });
+    assert.deepEqual(idsOf(menu), ['newCard', 'toggleFold', 'copyPath']);
+    assert.equal(menu[0].separator, undefined);
+    assert.equal(menu.at(-1).separator, undefined);
+    const engine = ExplorerMenu({ key: 'games' });
+    assert.deepEqual(idsOf(engine), ['toggleFold', 'copyPath']);
+    assert.ok(engine.every((entry, at) => !entry.separator || at > 0));
+});
+
+test('a record menu offers open, show, rename, duplicate, delete and the copies', () =>
+{
+    for (const file of [strike, sword, deck, loadout])
+    {
+        assert.deepEqual(MenuIds({ file }), [
+            'openInCode',
+            'showInGallery',
+            'rename',
+            'duplicate',
+            'delete',
+            'copyPath',
+            'copyName',
+        ]);
+    }
+});
+
+test('a Save file menu is read-only: no rename, duplicate or delete', () =>
+{
+    const ids = MenuIds({ file: cardsSave });
+    assert.deepEqual(ids, ['openInCode', 'copyPath', 'copyName', 'showInGit']);
+});
+
+test('an entry with a reason is listed disabled and keeps its words', () =>
+{
+    const menu = ExplorerMenu({ key: 'equipment' }, { newItem: 'No creator yet' });
+    assert.equal(entryOf(menu, 'newItem').enabled, false);
+    assert.equal(entryOf(menu, 'newItem').reason, 'No creator yet');
+    assert.equal(entryOf(menu, 'toggleFold').enabled, true);
+});
+
+test('delete is the one dangerous entry, with its key', () =>
+{
+    const menu = ExplorerMenu({ file: strike });
+    assert.equal(entryOf(menu, 'delete').danger, true);
+    assert.equal(entryOf(menu, 'delete').shortcut, 'Del');
+    assert.equal(entryOf(menu, 'rename').shortcut, 'F2');
+    assert.equal(menu.filter((entry) => entry.danger).length, 1);
+});
+
+test('every menu entry has words, and every key action is a menu entry or the menu key', () =>
+{
+    const ids = Object.keys(actions.entries).filter((id) => !id.startsWith('$'));
+    for (const id of ids)
+    {
+        const key = actions.entries[id].textKey.split('.');
+        assert.ok(words[key[0]]?.[key[1]], `no words for ${id}`);
+    }
+    const menuIds = new Set(Object.values(actions.menus).flat());
+    for (const [key, action] of Object.entries(actions.keys).filter(([key]) => key[0] !== '$'))
+    {
+        assert.ok(menuIds.has(action) || action === actions.keys.ContextMenu, key);
+    }
+});
+
+test('Active keeps the selected record, the open lists and the open tabs', () =>
+{
+    const active = ActivePaths(files, {
+        tabPaths: [cardsSave.path],
+        selected: { card: 'core.strike' },
+        openLists: { deck: ['starter'] },
+    });
+    assert.deepEqual([...active].sort(), [
+        cardsSave.path,
+        deck.path,
+        strike.path,
+    ].sort());
+    const kept = FilterFiles(files, { ...DefaultFilters(), active: true }, active);
+    assert.equal(kept.length, 3);
+});
+
+test('Active with nothing active shows nothing', () =>
+{
+    const none = ActivePaths(files, {});
+    assert.equal(none.size, 0);
+    assert.deepEqual(FilterFiles(files, { ...DefaultFilters(), active: true }, none), []);
+});
+
+test('Changed keeps the files with draft changes', () =>
+{
+    const kept = FilterFiles(files, { ...DefaultFilters(), changed: true });
+    assert.deepEqual(kept.map((file) => file.path), [strike.path]);
+});
+
+test('Content only hides the engine and tool folders', () =>
+{
+    const kept = FilterFiles(files, { ...DefaultFilters(), contentOnly: true });
+    assert.ok(kept.every((file) => !IsEnginePath(file.path)));
+    assert.deepEqual(kept.map((file) => file.path).sort(), [
+        deck.path,
+        guard.path,
+        loadout.path,
+        strike.path,
+        sword.path,
+    ].sort());
+    assert.ok(IsEnginePath('games/ashenspire/packs/core/cards.json'));
+    assert.ok(!IsEnginePath('cards/core.strike.json'));
+});
+
+test('search matches the path or the record name, any letter case', () =>
+{
+    const byName = FilterFiles(files, { ...DefaultFilters(), query: ' WARRIOR ' });
+    assert.deepEqual(byName.map((file) => file.path), [loadout.path]);
+    const byPath = FilterFiles(files, { ...DefaultFilters(), query: 'packs/core' });
+    assert.deepEqual(byPath.map((file) => file.path), [cardsSave.path]);
+});
+
+test('filters combine: each one narrows what the others leave', () =>
+{
+    const state = {
+        ...DefaultFilters(),
+        changed: true,
+        contentOnly: true,
+        query: 'core',
+    };
+    assert.deepEqual(FilterFiles(files, state).map((file) => file.path), [strike.path]);
+    const none = {
+        ...state,
+        query: 'warrior',
+    };
+    assert.deepEqual(FilterFiles(files, none), []);
+});
+
+test('the rows show only folders that still hold a match, open', () =>
+{
+    const state = {
+        ...DefaultFilters(),
+        contentOnly: true,
+    };
+    const result = ExplorerRows(
+        files,
+        {
+            query: '',
+            folded: new Set(['cards', 'decks']),
+            onlyChanged: false,
+            unfold: true,
+            accepts: (file) => FilterFiles([file], state).length > 0,
+        },
+    );
+    const folders = result.rows.filter((row) => row.type === 'folder').map((row) => row.key);
+    assert.deepEqual(folders, ['cards', 'decks', 'equipment', 'loadouts']);
+    assert.equal(result.count, 5);
+});
+
+test('the filter state round-trips and bad text gives the defaults', () =>
+{
+    const state = {
+        ...DefaultFilters(),
+        query: 'strike',
+        changed: true,
+        sync: true,
+    };
+    assert.deepEqual(ReadFilters(WriteFilters(state)), state);
+    assert.deepEqual(ReadFilters('not json'), DefaultFilters());
+    assert.deepEqual(ReadFilters(null), DefaultFilters());
+    const wrongType = ReadFilters('{"active":"yes","query":3,"sync":true}');
+    assert.equal(wrongType.active, false);
+    assert.equal(wrongType.query, '');
+    assert.equal(wrongType.sync, true);
+});
+
+test('IsFiltering is true only when a narrowing filter is on', () =>
+{
+    assert.equal(IsFiltering(DefaultFilters()), false);
+    assert.equal(IsFiltering({ ...DefaultFilters(), sync: true }), false);
+    assert.equal(IsFiltering({ ...DefaultFilters(), query: '  ' }), false);
+    assert.equal(IsFiltering({ ...DefaultFilters(), contentOnly: true }), true);
+});
+
+test('a card drops on a deck and equipment on a loadout, and nothing else is added', () =>
+{
+    assert.equal(CanAddTo(strike, deck), true);
+    assert.equal(CanAddTo(sword, loadout), true);
+    assert.equal(CanAddTo(strike, loadout), false);
+    assert.equal(CanAddTo(sword, deck), false);
+    assert.equal(CanAddTo(strike, guard), false);
+    assert.equal(CanAddTo(deck, deck), false);
+    assert.equal(CanAddTo(strike, strike), false);
+});
+
+test('a Save file cannot be dragged or dropped on, and a missing target is refused', () =>
+{
+    assert.equal(IsDraggable(cardsSave), false);
+    assert.equal(IsDraggable(strike), true);
+    assert.equal(CanAddTo(cardsSave, deck), false);
+    assert.equal(CanAddTo(strike, cardsSave), false);
+    assert.equal(CanAddTo(strike, undefined), false);
+    assert.equal(AddPayload(strike, loadout), null);
+});
+
+test('the add payload names the kind, the ids and the target the tile handler takes', () =>
+{
+    assert.deepEqual(AddPayload(strike, deck), {
+        kind: 'card',
+        ids: ['core.strike'],
+        targetKind: 'deck',
+        targetId: 'starter',
+    });
+});
