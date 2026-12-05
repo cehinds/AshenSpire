@@ -360,4 +360,15 @@ character or card id from a game package, the word `ashenspire`, or imports from
 
 ## 14. Open questions
 
-Phrased as A-or-B in the report and in COVERAGE-PLAN.md, "Decisions needed".
+The code could not settle these. Each has a default the plan follows until the owner answers.
+
+| # | Question | Default | Why it matters |
+| --- | --- | --- | --- |
+| 1 | AI weights on the deck entry (A) or on the character, per card (B)? | A | B is needed only if two characters share one deck with different weights |
+| 2 | Every character needs a Class (A), or Class is optional for scripted characters (B)? | B | A means 65 enemies need class records before migration |
+| 3 | A Loadout with several decks draws from all of them merged (A) or from one active deck (B)? | B | Decides the pile code in step 5 |
+| 4 | One player Character per class as today (A), or one Character whose class is picked at creation (B)? | A | B changes character creation and saves |
+| 5 | A Subclass is a Class with `parent` (A) or its own kind (B)? | A | Decides the Class kind file and the class tree |
+| 6 | Built characters use the module's bias defaults 1.5, 2, 1.3 (A), or 1 until tuned (B)? | A | Built enemies play differently from day one under A |
+| 7 | Old mid-fight saves map `moveId` to `cardId` (A), or the build wipe drops them (B)? | B | A keeps a legacy index alive until it is retired |
+| 8 | Class, Loadout and Deck files stay in `content/source/` (A) or move to `games/ashenspire/packs/core/<kind>/` (B)? | A | B fits "the game is the package" but is a large file move |
