@@ -1009,11 +1009,11 @@ function drainQueue(combat)
         {
             throw new Error('Action queue did not drain (possible infinite trigger loop)');
         }
+        Causes.TagQueuedActions(combat);
         if (Reactions.beforeReactionAction(combat, combat.queue[0], reactionHooks))
         {
             return;
         }
-        Causes.TagQueuedActions(combat);
         const action = combat.queue.shift();
         Reactions.startQueuedEnemy(combat, action);
         const actionCause = Causes.BeginActionCause(combat, action);
