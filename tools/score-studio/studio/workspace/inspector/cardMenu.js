@@ -8,7 +8,7 @@ import { BasicsRows } from './cardViewModel.js';
 import { IsAutoName, SetAutoName, WithCardSelected } from './cardFieldEdits.js';
 import { RunAfterConfirm } from './confirmAction.js';
 import { PickAndApply, ToastWithUndo } from './inspectorUi.js';
-import { DeckMenuRunner } from './cardDeckMenu.js';
+import { DeckMenuRunner, ExtraPickMenus, PickMenuItem } from './cardDeckMenu.js';
 
 const { menu, glyphs } = inspector;
 const SEPARATOR_ENTRY = '-';
@@ -66,15 +66,35 @@ function itemOf(card, action, anchor)
     };
 }
 
+function entryOf(card, action, anchor)
+{
+    return action.separator
+        ? SEPARATOR_ENTRY
+        : itemOf(card, action, anchor);
+}
+
+// Puts each pick menu that is not a Studio action right after the action it names.
+function withPickMenus(card, entries, anchor)
+{
+    const result = [...entries];
+    for (const pick of ExtraPickMenus())
+    {
+        const index = result.findIndex((entry) => entry.label === pick.after);
+        const position = index < 0
+            ? result.length
+            : index + 1;
+        result.splice(position, 0, PickMenuItem(card, pick.name, anchor));
+    }
+    return result;
+}
+
 function studioItems(card, anchor)
 {
     const actions = [];
     WithCardSelected(card.id, () => actions.push(...CardMenuActions()));
-    return actions
-        .filter((action) => !isSkipped(action))
-        .map((action) => action.separator
-            ? SEPARATOR_ENTRY
-            : itemOf(card, action, anchor));
+    const shown = actions.filter((action) => !isSkipped(action));
+    const entries = shown.map((action) => entryOf(card, action, anchor));
+    return withPickMenus(card, entries, anchor);
 }
 
 function tightItem(card, fieldId, anchor)
