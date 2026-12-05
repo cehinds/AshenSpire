@@ -272,6 +272,24 @@ test('a file over the size or layout count is refused and says why', () =>
     assert.ok(tooBig.problem.includes(String(LayoutConfig.library.maxImportBytes)));
 });
 
+test('a taken name at the limit gets a copy suffix that still fits, and survives a round trip', () =>
+{
+    const longName = 'x'.repeat(LayoutConfig.library.maxNameLength);
+    const file = fileWith({ name: longName });
+    const first = ReadLayoutImport(file);
+    const second = ReadLayoutImport(file);
+    const added = AddImportedLayouts([], [...first.entries, ...second.entries]);
+    assert.equal(added.length, OVER_LIMIT);
+    added.forEach((layout) => assert.ok(layout.name.length <= LayoutConfig.library.maxNameLength));
+    assert.notEqual(added[0].name, added[1].name);
+    const bundle = ReadLayoutImport(throughFile(LayoutBundleJson(added, ZONE_FIT)));
+    assert.equal(bundle.problem, null);
+    assert.deepEqual(names(bundle.entries), names(added));
+    const copy = UniqueLayoutName(longName, added);
+    assert.ok(copy.length <= LayoutConfig.library.maxNameLength);
+    assert.equal(LayoutNameProblem(copy, added), null);
+});
+
 test('a bundle at the layout cap imports in good time', () =>
 {
     const one = JSON.parse(fileWith({}));

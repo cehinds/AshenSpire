@@ -44,6 +44,14 @@ export function IsDefaultLayout(savedLayouts, defaultKey, layout)
     return LayoutKey(DefaultLayoutOf(savedLayouts, defaultKey)) === LayoutKey(layout);
 }
 
+/** The name with a copy number added, its base trimmed so the whole fits the name limit. */
+function numberedName(name, number)
+{
+    const suffix = `${library.copySeparator}${number}`;
+    const base = name.slice(ZERO, library.maxNameLength - suffix.length);
+    return `${base}${suffix}`;
+}
+
 /** The name with the first free copy number added: "My edit", then "My edit 2", "My edit 3". */
 export function UniqueLayoutName(name, savedLayouts, ignoreName, builtInNames = builtInWords())
 {
@@ -54,7 +62,7 @@ export function UniqueLayoutName(name, savedLayouts, ignoreName, builtInNames = 
     let candidate = name;
     while (!isFree(candidate))
     {
-        candidate = `${name}${library.copySeparator}${number}`;
+        candidate = numberedName(name, number);
         number += ONE;
     }
     return candidate;
