@@ -48,6 +48,7 @@ import {
     StoreZoneSize,
     ZoneSizeCss,
 } from '../tools/score-studio/studio/workspace/panels/panelsSizing.js';
+import { PreviewDockSizes } from '../tools/score-studio/studio/workspace/panels/panelsDockPreview.js';
 import { EntryTitle } from '../tools/score-studio/studio/workspace/panels/panelsTitles.js';
 import { ZoneFitConfig } from '../tools/score-studio/studio/workspace/panels/panelsShared.js';
 import * as store from '../tools/score-studio/studio/workspace/panels/panelsStore.js';
@@ -549,6 +550,42 @@ test('a dock squeezed below the fitted size refits again', () =>
     assert.ok(panels.sizes.left <= fitted);
     assert.equal(panels.userSized.right, true);
     assert.equal(panels.userSized.left, false);
+});
+
+const LEFT_VAR = '--zl';
+const SQUEEZE_WIDTH = 580;
+const FITS_WIDTH = 360;
+const COLLAPSE_WIDTH = 100;
+
+function previewVars(panels, rawSize)
+{
+    const vars = {};
+    const body = { style: { setProperty: (name, value) => { vars[name] = value; } } };
+    const snap = SnapZoneSize(RIGHT, rawSize, boxOf(NARROW_WIDTH), ZONE_FIT, panels);
+    PreviewDockSizes(body, RIGHT, snap, panels, ZONE_FIT);
+    return vars;
+}
+
+test('the opposite dock previews its normal width again once nothing squeezes it', () =>
+{
+    const panels = fresh();
+    MoveTo(panels, 'L', { type: 'zone', zone: LEFT });
+    const normal = ZoneSizeCss(panels, LEFT, ZONE_FIT, NOT_FOLDED);
+    assert.equal(previewVars(panels, SQUEEZE_WIDTH)[LEFT_VAR], `${ZONE_FIT.minSidePx}px`);
+    assert.equal(previewVars(panels, FITS_WIDTH)[LEFT_VAR], normal);
+    assert.equal(previewVars(panels, COLLAPSE_WIDTH)[LEFT_VAR], normal);
+});
+
+test('a squeezed dock keeps its content size apart from its hidden-tab strip', () =>
+{
+    const panels = bothDocks(USER_SIZE, USER_SIZE);
+    MoveTo(panels, 'OUT', { type: 'zone', zone: LEFT });
+    HidePane(panels, 'OUT');
+    const before = drawnDock(panels, LEFT, NARROW_WIDTH);
+    assert.equal(before, drawnDock(panels, RIGHT, NARROW_WIDTH));
+    const snap = dragSide(panels, RIGHT, FITS_WIDTH, NARROW_WIDTH);
+    assert.equal(snap.size, FITS_WIDTH);
+    assert.equal(drawnDock(panels, LEFT, NARROW_WIDTH), before);
 });
 
 test('a dragged dock edge snaps, floors and collapses', () =>

@@ -154,7 +154,8 @@ function renderedSidePx(panels, zone, total, zoneFit)
 
 /**
  * When a side dock grown to size would overflow the room, the open dock beside it gives way:
- * { zone, size } is what it keeps, from what it is drawn at now. Null when both still fit.
+ * { zone, shown, size } is the width it is drawn at and the content size it keeps (the
+ * strip of hidden tabs is not part of it). Null when both still fit.
  */
 export function SqueezeOtherSide(panels, zone, size, total, zoneFit)
 {
@@ -170,9 +171,11 @@ export function SqueezeOtherSide(panels, zone, size, total, zoneFit)
     }
     const allowed = Math.max(room - size, zoneFit.minSidePx);
     const drawn = renderedSidePx(panels, other, total, zoneFit);
+    const shown = Math.min(drawn, allowed);
     return {
         zone: other,
-        size: Math.min(drawn, allowed),
+        shown,
+        size: shown - sideStrip(panels, other, zoneFit),
     };
 }
 
