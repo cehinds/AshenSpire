@@ -21,7 +21,7 @@ import { abilityMetric, recordAbilityEvent, priorAbilityEntity } from './ability
 import { recordKnowledgeEvent } from './enemyKnowledge.js';
 import { spendPersistentWard } from './combatStatusControl.js';
 import { dispatchCombatCombos } from './combatExpansionCombos.js';
-import { cardTriggerSources, cardTriggersListen } from './cardTriggers.js';
+import { CardTriggerSources, CardTriggersListen } from './cardTriggers.js';
 // A bare side-effect line (nothing here reads it): the production bundle's cyclic modules (the enemy move
 // adapter, tactics and reactions) captured their imports in the order this line produced. Keep it.
 import './normalPreview.js';
@@ -143,7 +143,7 @@ export function hasEventTriggers(ctx, type, { cardTags } = {}) {
       for (const id of Object.keys(entity.statuses)) if (listens(ctx.registries.statuses.get(id).hooks)) return true;
     }
     for (const enemy of ctx.enemies || []) if (listens(ctx.registries.enemies.get(enemy.enemyId).phases)) return true;
-    if (cardTriggersListen(ctx, type)) return true;
+    if (CardTriggersListen(ctx, type)) return true;
     return false;
   } catch {
     return true;
@@ -239,7 +239,7 @@ function scanTriggers(ctx, event, rangeCarrier = null) {
   }
 
   // A card's own triggers, live while it sits in a configured zone (cardTriggers.js).
-  for (const row of cardTriggerSources(ctx, event.type, (entity) => ownerKeyFor(ctx, entity)))
+  for (const row of CardTriggerSources(ctx, event.type, (entity) => ownerKeyFor(ctx, entity)))
   {
     schedule(row.key, row.trigger, row.owner, undefined, row.origin);
   }
@@ -290,7 +290,7 @@ export function fireOwnerHooks(ctx, entity, hookName) {
       maybeFire(ctx, `stance:${oKey}:${entity.stanceId}:${i}:${hookName}`, trig, entity, syntheticEvent, { kind: 'stance', id: entity.stanceId });
     });
   }
-  for (const row of cardTriggerSources(ctx, hookName, (own) => ownerKeyFor(ctx, own), entity)) {
+  for (const row of CardTriggerSources(ctx, hookName, (own) => ownerKeyFor(ctx, own), entity)) {
     maybeFire(ctx, row.key, row.trigger, entity, syntheticEvent, row.origin);
   }
 }

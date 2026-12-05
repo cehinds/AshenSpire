@@ -6,7 +6,7 @@ import { validateTriggers } from './effectGrammar.js';
 
 const TAGS_PATH = 'balance.customTags.tags';
 
-export function customTagTriggerProblems(bundle, vctx)
+export function CustomTagTriggerProblems(bundle, vctx)
 {
     const tags = bundle.balance?.customTags?.tags;
     if (!Array.isArray(tags))

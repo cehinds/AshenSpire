@@ -38,7 +38,7 @@ function cardTriggerList(registries, card)
 }
 
 /** The pile names whose cards' triggers are live, [] when the rule is off. */
-export function cardTriggerZones(ctx)
+export function CardTriggerZones(ctx)
 {
     const rule = ruleConfig(ctx);
     if (!rule || rule.enabled !== true)
@@ -80,7 +80,7 @@ function cardOwners(ctx)
 function rowsForOwner(ctx, owner, ownerKey, eventType)
 {
     const rows = [];
-    for (const zone of cardTriggerZones(ctx))
+    for (const zone of CardTriggerZones(ctx))
     {
         for (const card of owner.piles?.[zone] || [])
         {
@@ -106,7 +106,7 @@ function rowsForOwner(ctx, owner, ownerKey, eventType)
  * Live card trigger rows for an event type: { key, trigger, owner, origin }. ownerKeyOf names an
  * entity's gate key; onlyEntity limits the rows to that entity's own cards.
  */
-export function cardTriggerSources(ctx, eventType, ownerKeyOf, onlyEntity = null)
+export function CardTriggerSources(ctx, eventType, ownerKeyOf, onlyEntity = null)
 {
     return cardOwners(ctx)
         .filter((owner) => owner.entity?.alive !== false)
@@ -115,7 +115,7 @@ export function cardTriggerSources(ctx, eventType, ownerKeyOf, onlyEntity = null
 }
 
 /** True when some live card trigger, in any seat, listens for this event type. */
-export function cardTriggersListen(ctx, eventType)
+export function CardTriggersListen(ctx, eventType)
 {
-    return cardTriggerSources(ctx, eventType, () => KEY_PREFIX).length > 0;
+    return CardTriggerSources(ctx, eventType, () => KEY_PREFIX).length > 0;
 }
