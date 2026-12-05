@@ -381,34 +381,71 @@ test('dock sizes follow the zone fit', () =>
     assert.equal(ZoneSizeCss(panels, 'bottom', fit, () => true), `${fit.foldedHeadPx}px`);
 });
 
-const SIDE_WINDOW_1280 = 1280;
-const SIDE_WINDOW_1362 = 1362;
+const WINDOW_WIDTH = 1280;
+const NARROW_WIDTH = 1000;
+const WINDOW_HEIGHT = 800;
+const RIGHT = 'right';
+const LEFT = 'left';
 const USER_SIZE = 600;
 const OVER_MAX_SIZE = 9000;
+const WIDE_DOCK = 700;
+const ZONE_FIT = ZoneFitConfig.zoneFit;
+const MAX_PERCENT = `${ZONE_FIT.maxShare * 100}%`;
 
-function userSizedRight(size, windowWidth)
+function boxOf(width)
+{
+    return {
+        width,
+        height: WINDOW_HEIGHT,
+    };
+}
+
+function dragSide(panels, zone, size, width)
+{
+    const snap = SnapZoneSize(
+        zone,
+        size,
+        boxOf(width),
+        ZONE_FIT,
+        panels,
+    );
+    StoreZoneSize(panels, zone, snap);
+    return snap;
+}
+
+function bothDocks(rightSize, leftSize)
 {
     const panels = fresh();
-    const fit = ZoneFitConfig.zoneFit;
-    const box = { width: windowWidth, height: 800 };
-    StoreZoneSize(panels, 'right', SnapZoneSize('right', size, box, fit));
-    return ZoneSizeCss(panels, 'right', fit, NOT_FOLDED);
+    MoveTo(panels, 'L', {
+        type: 'zone',
+        zone: LEFT,
+    });
+    panels.sizes.left = leftSize;
+    panels.sizes.right = rightSize;
+    panels.userSized = {
+        left: true,
+        right: true,
+    };
+    return panels;
 }
 
 test('a default side dock is capped at the fit share', () =>
 {
-    const fit = ZoneFitConfig.zoneFit;
+    const fitPercent = `${ZONE_FIT.sideMaxShare * 100}%`;
     assert.equal(fresh().userSized.right, false);
-    assert.equal(ZoneSizeCss(fresh(), 'right', fit, NOT_FOLDED), `min(440px, ${fit.sideMaxShare * 100}%)`);
+    const drawn = ZoneSizeCss(fresh(), RIGHT, ZONE_FIT, NOT_FOLDED);
+    assert.ok(drawn.includes(`440px, ${fitPercent}`), drawn);
 });
 
 test('a dragged side dock is drawn at its size, up to the drag clamp', () =>
 {
-    const fit = ZoneFitConfig.zoneFit;
-    assert.equal(userSizedRight(USER_SIZE, SIDE_WINDOW_1362), `min(${USER_SIZE}px, ${fit.maxShare * 100}%)`);
-    const clamp = SnapZoneSize('right', OVER_MAX_SIZE, { width: SIDE_WINDOW_1280, height: 800 }, fit);
-    assert.equal(clamp.size, SIDE_WINDOW_1280 * fit.maxShare);
-    assert.equal(userSizedRight(OVER_MAX_SIZE, SIDE_WINDOW_1280), `min(${clamp.size}px, ${fit.maxShare * 100}%)`);
+    const panels = fresh();
+    dragSide(panels, RIGHT, USER_SIZE, WINDOW_WIDTH);
+    assert.equal(panels.sizes.right, USER_SIZE);
+    const drawn = ZoneSizeCss(panels, RIGHT, ZONE_FIT, NOT_FOLDED);
+    assert.ok(drawn.startsWith(`min(${USER_SIZE}px, ${MAX_PERCENT}`), drawn);
+    const clamp = dragSide(panels, RIGHT, OVER_MAX_SIZE, WINDOW_WIDTH);
+    assert.equal(clamp.size, WINDOW_WIDTH * ZONE_FIT.maxShare);
 });
 
 test('a layout saved before the user-sized flag reads as fitted', () =>
@@ -417,7 +454,43 @@ test('a layout saved before the user-sized flag reads as fitted', () =>
     delete old.userSized;
     const loaded = NormalizeLayout(old);
     assert.equal(loaded.userSized.right, false);
-    assert.match(ZoneSizeCss(loaded, 'right', ZoneFitConfig.zoneFit, NOT_FOLDED), /34%\)$/);
+    const fitPercent = `${ZONE_FIT.sideMaxShare * 100}%`;
+    const drawn = ZoneSizeCss(loaded, RIGHT, ZONE_FIT, NOT_FOLDED);
+    assert.ok(drawn.includes(`440px, ${fitPercent}`), drawn);
+});
+
+test('dragging a dock back to the fitted size clears the user-sized flag', () =>
+{
+    const panels = fresh();
+    dragSide(panels, RIGHT, USER_SIZE, WINDOW_WIDTH);
+    assert.equal(panels.userSized.right, true);
+    dragSide(panels, RIGHT, ZONE_FIT.sideSnaps[0], WINDOW_WIDTH);
+    assert.equal(panels.userSized.right, false);
+});
+
+test('two dragged side docks leave the centre its minimum', () =>
+{
+    const panels = fresh();
+    MoveTo(panels, 'L', {
+        type: 'zone',
+        zone: LEFT,
+    });
+    dragSide(panels, RIGHT, WIDE_DOCK, WINDOW_WIDTH);
+    const left = dragSide(panels, LEFT, WIDE_DOCK, WINDOW_WIDTH);
+    const rightPx = panels.sizes.right;
+    const centrePx = WINDOW_WIDTH - rightPx - left.size;
+    assert.ok(centrePx >= WINDOW_WIDTH * ZONE_FIT.minCenterShare - 1, `centre ${centrePx}`);
+});
+
+test('two user-sized docks are trimmed at draw time, also after a shrink', () =>
+{
+    const css = ZoneSizeCss(bothDocks(USER_SIZE, USER_SIZE), LEFT, ZONE_FIT, NOT_FOLDED);
+    const keep = `${(1 - ZONE_FIT.minCenterShare) * 100}%`;
+    assert.ok(css.includes(`calc(${keep} - min(${USER_SIZE}px`), css);
+    const narrow = bothDocks(USER_SIZE, USER_SIZE);
+    const drag = SnapZoneSize(LEFT, OVER_MAX_SIZE, boxOf(NARROW_WIDTH), ZONE_FIT, narrow);
+    const roomPx = NARROW_WIDTH * (1 - ZONE_FIT.minCenterShare) - USER_SIZE;
+    assert.equal(drag.size, Math.max(roomPx, ZONE_FIT.minSidePx));
 });
 
 test('a dragged dock edge snaps, floors and collapses', () =>

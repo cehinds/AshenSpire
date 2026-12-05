@@ -31,6 +31,55 @@ function sideShareCap(panels, zone, zoneFit)
         : zoneFit.sideMaxShare;
 }
 
+function otherSide(zone)
+{
+    return Zones.sides.find((side) => side !== zone);
+}
+
+function sideStrip(panels, zone, zoneFit)
+{
+    return panels.paneHidden[zone].length
+        ? zoneFit.tabStripPx
+        : ZERO;
+}
+
+function sideEmpty(panels, zone)
+{
+    return !panels.zones[zone].length && !panels.paneHidden[zone].length;
+}
+
+/** A side dock's width in px before the centre minimum trims it: what the CSS min() draws. */
+function sideDockPx(panels, zone, total, zoneFit)
+{
+    if (sideEmpty(panels, zone))
+    {
+        return ZERO;
+    }
+    if (WholeDockHidden(panels, zone))
+    {
+        return zoneFit.tabStripPx;
+    }
+    const wanted = panels.sizes[zone] + sideStrip(panels, zone, zoneFit);
+    return Math.min(wanted, sideShareCap(panels, zone, zoneFit) * total);
+}
+
+/** The CSS width a side dock is drawn at: its size, its cap, and room left for the centre. */
+function sideSizeCss(panels, zone, zoneFit)
+{
+    const strip = sideStrip(panels, zone, zoneFit);
+    const other = otherSide(zone);
+    const cap = percent(sideShareCap(panels, zone, zoneFit));
+    const own = `${px(panels.sizes[zone] + strip)}, ${cap}`;
+    if (sideEmpty(panels, other))
+    {
+        return `min(${own})`;
+    }
+    const otherSize = px(panels.sizes[other] + sideStrip(panels, other, zoneFit));
+    const otherCss = `min(${otherSize}, ${percent(sideShareCap(panels, other, zoneFit))})`;
+    const room = `calc(${percent(ONE - zoneFit.minCenterShare)} - ${otherCss})`;
+    return `min(${own}, ${room})`;
+}
+
 /** The CSS size of a dock: 0 when empty, a strip when folded, else its size plus any strip. */
 export function ZoneSizeCss(panels, zone, zoneFit, isFolded)
 {
@@ -54,25 +103,38 @@ export function ZoneSizeCss(panels, zone, zoneFit, isFolded)
     {
         return `calc(${percent(panels.sizes.bottom)} + ${px(strip)})`;
     }
-    const cap = percent(sideShareCap(panels, zone, zoneFit));
-    return `min(${px(panels.sizes[zone] + strip)}, ${cap})`;
+    return sideSizeCss(panels, zone, zoneFit);
+}
+
+/** The widest a dragged dock may get: the drag clamp, and room left for the centre. */
+function dragLimit(zone, total, zoneFit, panels)
+{
+    const clamp = total * zoneFit.maxShare;
+    if (zone === Zones.bottom || !panels)
+    {
+        return clamp;
+    }
+    const otherPx = sideDockPx(panels, otherSide(zone), total, zoneFit);
+    const roomPx = total * (ONE - zoneFit.minCenterShare) - otherPx;
+    return Math.min(clamp, Math.max(roomPx, zoneFit.minSidePx));
 }
 
 /**
  * Where a dragged dock edge lands: { size, snapped, collapse, total }. The box is the body's
  * { width, height } in layout px; a size below collapseBelowPx collapses the dock.
  */
-export function SnapZoneSize(zone, raw, box, zoneFit)
+export function SnapZoneSize(zone, raw, box, zoneFit, panels)
 {
     const side = zone !== Zones.bottom;
     const total = side
         ? box.width
         : box.height;
-    const clamped = Math.min(raw, total * zoneFit.maxShare);
+    const limit = dragLimit(zone, total, zoneFit, panels);
+    const clamped = Math.min(raw, limit);
     const snaps = side
         ? zoneFit.sideSnaps
         : zoneFit.bottomSnaps.map((share) => share * total);
-    const near = snaps.find((snap) => Math.abs(snap - clamped) <= zoneFit.snapPx);
+    const near = snaps.find((snap) => snap <= limit && Math.abs(snap - clamped) <= zoneFit.snapPx);
     const floor = side
         ? zoneFit.minSidePx
         : zoneFit.collapseBelowPx;
@@ -95,13 +157,14 @@ export function StoredZoneSize(zone, snap)
         : Math.round(snap.size);
 }
 
-/** Settles a drag: stores the size, and a side dock stays as dragged, not fitted. */
+/** Settles a drag: a side dock dragged past the fitted size stays as dragged, else refits. */
 export function StoreZoneSize(panels, zone, snap)
 {
     panels.sizes[zone] = StoredZoneSize(zone, snap);
     if (zone !== Zones.bottom)
     {
-        panels.userSized = { ...panels.userSized, [zone]: true };
+        const fittedPx = snap.total * ZoneFitConfig.zoneFit.sideMaxShare;
+        panels.userSized = { ...panels.userSized, [zone]: snap.size > fittedPx };
     }
 }
 

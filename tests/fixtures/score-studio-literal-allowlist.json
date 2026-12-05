@@ -1351,7 +1351,7 @@
       "max": 2
     },
     "tools/score-studio/studio/workspace/panels/panelsSizing.js": {
-      "max": 8
+      "max": 17
     },
     "tools/score-studio/studio/workspace/panels/panelsSplitters.js": {
       "max": 15

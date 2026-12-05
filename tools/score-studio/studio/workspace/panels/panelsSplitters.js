@@ -286,7 +286,7 @@ function startZoneResize(zone, handle, event)
             y: moveEvent.clientY,
         };
         const raw = ZoneSizeFromPointer(zone, pointer, box, zoom);
-        last = SnapZoneSize(zone, raw, layoutBox, GetZoneFit());
+        last = SnapZoneSize(zone, raw, layoutBox, GetZoneFit(), GetPanels());
         showZoneSnap(handle, body, zone, last);
     };
     const onUp = () =>
