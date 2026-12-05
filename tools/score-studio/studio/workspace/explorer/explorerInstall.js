@@ -2,7 +2,10 @@
 // current as Studio's records change and files open in the Code view.
 import explorer from '../config/explorer.json' with { type: 'json' };
 import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
+import { CreateCoalescedRender } from '../../kit/coalescedRender.js';
 import { OnCodeChange } from '../code/codeState.js';
+import { OnDeployChange } from '../deploy/deployState.js';
+import { OnGallerySelected } from '../gallery/galleryRedraw.js';
 import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
 import { InstallExplorerTileDrops } from './explorerDnd.js';
 import { DrawExplorerBody, PaintExplorerList } from './explorerView.js';
@@ -29,6 +32,9 @@ export function InstallExplorer()
     installed = true;
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
     InstallExplorerTileDrops();
-    OnCodeChange(PaintExplorerList);
-    REDRAWING_EVENTS.forEach((name) => OnStudioEvent(name, PaintExplorerList));
+    const repaint = CreateCoalescedRender(PaintExplorerList).Request;
+    OnCodeChange(repaint);
+    OnGallerySelected(repaint);
+    OnDeployChange(repaint);
+    REDRAWING_EVENTS.forEach((name) => OnStudioEvent(name, repaint));
 }

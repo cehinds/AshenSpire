@@ -6,6 +6,14 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import actions from '../tools/score-studio/studio/workspace/config/explorerActions.json' with { type: 'json' };
 import {
+    NotifyGallerySelected,
+    OnGallerySelected,
+} from '../tools/score-studio/studio/workspace/gallery/galleryRedraw.js';
+import {
+    OnDeployChange,
+    ToggleRowOpen,
+} from '../tools/score-studio/studio/workspace/deploy/deployState.js';
+import {
     FindBinding,
     FindBindings,
     KeyBindings,
@@ -401,6 +409,21 @@ test('Changed shows decks and loadouts when Studio holds unsaved ones', () =>
         loadout.path,
         strike.path,
     ].sort());
+});
+
+test('a gallery selection and a Deploy row change reach the explorer', () =>
+{
+    const heard = [];
+    const stopSelected = OnGallerySelected((kind) => heard.push(`selected:${kind}`));
+    const stopDeploy = OnDeployChange(() => heard.push('deploy'));
+    NotifyGallerySelected('card');
+    ToggleRowOpen('starter');
+    ToggleRowOpen('starter');
+    assert.deepEqual(heard, ['selected:card', 'deploy', 'deploy']);
+    stopSelected();
+    stopDeploy();
+    NotifyGallerySelected('card');
+    assert.equal(heard.length, 3);
 });
 
 test('the explorer keys stay quiet while typing in the search box', () =>

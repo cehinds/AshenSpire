@@ -10,6 +10,19 @@ const paneState = {
     routeTable: null,
 };
 let redrawRequest = null;
+const changeListeners = new Set();
+
+function announceChange()
+{
+    changeListeners.forEach((listener) => listener());
+}
+
+/** Calls the listener when the pane's rows change or open; returns its stopper. */
+export function OnDeployChange(listener)
+{
+    changeListeners.add(listener);
+    return () => changeListeners.delete(listener);
+}
 
 /** The pane's state: query, filter, openIds and routeTable. */
 export function DeployPaneState()
@@ -27,12 +40,14 @@ export function SetDeployDraw(draw)
 export function RequestDeployRedraw()
 {
     redrawRequest?.Request();
+    announceChange();
 }
 
 /** Draws now, for the first paint and for tests. */
 export function RedrawDeployNow()
 {
     redrawRequest?.Run();
+    announceChange();
 }
 
 /** True while the row's items are shown. */
