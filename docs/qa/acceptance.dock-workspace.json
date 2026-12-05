@@ -10,7 +10,7 @@
   "scenes": [
     {
       "name": "default load shows the workspace",
-      "url": "/tools/score-studio/index.html",
+      "url": "/tools/score-studio/index.html?layout=mockup",
       "ready": "[data-workspace-ready]",
       "actions": [
         {
@@ -92,7 +92,7 @@
     },
     {
       "name": "Window, Layouts applies Playtesting",
-      "url": "/tools/score-studio/index.html",
+      "url": "/tools/score-studio/index.html?layout=mockup",
       "ready": "[data-workspace-ready]",
       "actions": [
         {
