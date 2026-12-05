@@ -888,10 +888,19 @@
     "tools/score-studio/studio/workspace/gallery/galleryActions.js": {
       "max": 4
     },
+    "tools/score-studio/studio/workspace/gallery/galleryBoxTile.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/workspace/gallery/galleryEntries.js": {
-      "max": 6
+      "max": 7
     },
     "tools/score-studio/studio/workspace/gallery/galleryFaces.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/gallery/galleryFactCache.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/gallery/galleryFacts.js": {
       "max": 2
     },
     "tools/score-studio/studio/workspace/gallery/galleryFilterLink.js": {
@@ -901,13 +910,22 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/galleryGrid.js": {
-      "max": 5
+      "max": 4
+    },
+    "tools/score-studio/studio/workspace/gallery/galleryInfo.js": {
+      "max": 7
     },
     "tools/score-studio/studio/workspace/gallery/galleryInstall.js": {
       "max": 1
     },
     "tools/score-studio/studio/workspace/gallery/galleryLayout.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/workspace/gallery/galleryLazy.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/gallery/galleryListRow.js": {
+      "max": 3
     },
     "tools/score-studio/studio/workspace/gallery/galleryNew.js": {
       "max": 7
@@ -922,10 +940,16 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/galleryTile.js": {
-      "max": 15
+      "max": 3
     },
     "tools/score-studio/studio/workspace/gallery/galleryTileMenu.js": {
       "max": 1
+    },
+    "tools/score-studio/studio/workspace/gallery/galleryTileParts.js": {
+      "max": 8
+    },
+    "tools/score-studio/studio/workspace/gallery/galleryViews.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/rowB.js": {
       "max": 2

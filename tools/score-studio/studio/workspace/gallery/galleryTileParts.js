@@ -1,0 +1,143 @@
+// The parts every gallery view builds a tile from: the tile itself with its selection, drag and
+// menu hooks, the check box, the three-dot button, the kind chip and a face or preview.
+import gallery from '../config/gallery.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { DomEvent, KeyName } from '../../kit/dom.js';
+import { MarkTile } from '../../kit/tileActions.js';
+import { SelectionOf } from '../../gallerySelection.js';
+import { MenuButton } from '../kit/components.js';
+import { El } from '../kit/el.js';
+import { BindMenu } from '../kit/menu.js';
+import { SelectEntry } from './galleryActions.js';
+import { FaceFor } from './galleryFaces.js';
+import { RememberTileEntry, TileMenuEntries } from './galleryTileMenu.js';
+
+const { classes, tags, attributes, selectors, kinds, limits, faceKinds } = gallery;
+const FACE_KINDS = new Set(faceKinds);
+const SELECT_KEYS = new Set([KeyName.Enter, KeyName.Space]);
+const TAB_STOP = 0;
+
+function tileClassNames(entry, view, extraClasses)
+{
+    const names = [classes.tile, ...extraClasses];
+    if (view.isChecked(entry))
+    {
+        names.push(classes.selected);
+    }
+    if (view.isCurrent(entry))
+    {
+        names.push(classes.current);
+    }
+    if (view.flashId === entry.id)
+    {
+        names.push(classes.justAdded);
+    }
+    return names.join(' ');
+}
+
+function bindSelect(tile, entry)
+{
+    tile.addEventListener(DomEvent.Click, event =>
+    {
+        if (event.target.closest(selectors.tileControls))
+        {
+            return;
+        }
+        SelectEntry(entry);
+    });
+    tile.addEventListener(DomEvent.KeyDown, event =>
+    {
+        if (event.target === tile && SELECT_KEYS.has(event.key))
+        {
+            event.preventDefault();
+            SelectEntry(entry);
+        }
+    });
+}
+
+/**
+ * An empty tile of one row, with its selection state, drag marks, menu entry and select keys.
+ * view: { isChecked(row), isCurrent(row), flashId }. extraClasses: the view's own tile classes.
+ */
+export function TileShell(entry, view, extraClasses = [])
+{
+    const tile = El(tags.div, tileClassNames(entry, view, extraClasses));
+    tile.tabIndex = TAB_STOP;
+    tile.dataset[attributes.key] = entry.id;
+    tile.title = StudioText('workspaceGallery.tile.tip');
+    MarkTile(
+        tile,
+        {
+            kind: entry.kind,
+            id: entry.id,
+            name: entry.name,
+        },
+    );
+    RememberTileEntry(tile, entry);
+    bindSelect(tile, entry);
+    return tile;
+}
+
+/** The select box of a tile, ticked as the selection has it. */
+export function CheckBox(entry, view)
+{
+    const check = El(tags.input, classes.check);
+    check.type = attributes.checkboxType;
+    check.checked = view.isChecked(entry);
+    check.setAttribute(
+        attributes.ariaLabel,
+        StudioText('workspaceGallery.tile.selectLabel', { name: entry.name }),
+    );
+    check.addEventListener(DomEvent.Change, () =>
+    {
+        SelectionOf(entry.kind).setSelected(entry.id, check.checked);
+    });
+    return check;
+}
+
+/** The three-dot button that opens the tile's menu. */
+export function MoreButton(entry, tile)
+{
+    const more = MenuButton(classes.more);
+    more.setAttribute(
+        attributes.ariaLabel,
+        StudioText('workspaceGallery.tile.actionsLabel', { name: entry.name }),
+    );
+    BindMenu(more, () => TileMenuEntries(entry, tile));
+    return more;
+}
+
+/** The kind chip of a tile. */
+export function KindBadge(entry)
+{
+    const badge = `${classes.badge} ${entry.kind}`;
+    return El(tags.span, badge, StudioText(`workspaceGallery.badge.${entry.kind}`));
+}
+
+function previewNode(entry)
+{
+    const preview = El(tags.div, classes.preview);
+    const emptyKey = entry.kind === kinds.deck
+        ? 'workspaceGallery.preview.emptyDeck'
+        : 'workspaceGallery.preview.emptyLoadout';
+    const lines = entry.items.length
+        ? entry.items
+        : [StudioText(emptyKey)];
+    lines.slice(0, limits.previewLines)
+        .forEach(line => preview.append(El(tags.span, '', line)));
+    return preview;
+}
+
+/** True for the kinds whose tiles hold a real card or gear face. */
+export function HasFace(entry)
+{
+    return FACE_KINDS.has(entry.kind);
+}
+
+/** The art of a card or gear row (its face), or a loadout's or deck's preview lines. */
+export function ArtNode(entry)
+{
+    return HasFace(entry)
+        ? FaceFor(entry)
+        : previewNode(entry);
+}

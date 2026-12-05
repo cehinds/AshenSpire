@@ -6,6 +6,7 @@ import { ScoreCardEntry } from '../../cardModel.js';
 import { GalleryClassName } from '../../galleryClasses.js';
 import { state } from '../../studioState.js';
 import { BuildGalleryEntries } from './galleryEntries.js';
+import { CardCostsFact, CardEffectFact, ItemEffectFact } from './galleryFacts.js';
 
 function isListedDeck(deck)
 {
@@ -23,6 +24,9 @@ export function StudioEntrySource()
         galleryOrder: state.galleryOrder,
         classNameOf: GalleryClassName,
         cardPower: card => ScoreCardEntry(card).cp,
+        cardCosts: CardCostsFact,
+        cardEffectText: CardEffectFact,
+        itemEffectText: ItemEffectFact,
         cardRank: card => ScoreCardEntry(card).rank,
         baselineRankOf: cardId => state.baselineRanks?.[cardId],
         deckIdsOf: cardId => (state.customDecks || [])
