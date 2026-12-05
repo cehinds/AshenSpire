@@ -24,6 +24,9 @@ const TEXT_PREFIX = 'workspacePanels.interaction.';
 const PIN_COMPONENT = 'pin';
 const TAG_SPAN = 'span';
 const TAG_BUTTON = 'button';
+const ORDER_PROPERTY = '--float-order';
+const ZERO = 0;
+const ONE = 1;
 
 function text(key)
 {
@@ -107,16 +110,32 @@ function observeSize(floatElement, id)
     }).observe(floatElement);
 }
 
+/** The windows in stacking order after one is pressed: it goes last, the others keep order. */
+export function RaisedOrder(windows, pressed)
+{
+    return [...windows.filter((item) => item !== pressed), pressed];
+}
+
+function stackingOf(floatElement)
+{
+    return Number(floatElement.style.getPropertyValue(ORDER_PROPERTY)) || ZERO;
+}
+
+// Raised by z-index, not by moving the node: moving it mid-press would cancel the click.
 function raiseOnPress(floatElement)
 {
     floatElement.addEventListener(events.pointerDown, () =>
     {
-        // Re-appending the top window would cancel the click of a button in its head.
         const layer = floatElement.parentNode;
-        if (layer && layer.lastElementChild !== floatElement)
+        if (!layer)
         {
-            layer.append(floatElement);
+            return;
         }
+        const windows = [...layer.children].sort((a, b) => stackingOf(a) - stackingOf(b));
+        RaisedOrder(windows, floatElement).forEach((item, index) =>
+        {
+            item.style.setProperty(ORDER_PROPERTY, String(index + ONE));
+        });
     });
 }
 

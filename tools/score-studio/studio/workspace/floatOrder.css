@@ -1,0 +1,5 @@
+/* A pressed floating window is raised by its --float-order (set in panelsFloat.js) instead of
+   moving its node, so the press still ends in a click on its head buttons. Loaded after the mockup. */
+.float-win {
+  z-index: calc(var(--z-floatingPanes, 16) + var(--float-order, 0));
+}
