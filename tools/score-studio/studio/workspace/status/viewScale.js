@@ -9,14 +9,15 @@ import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { ConfigureKit } from '../kit/kitHost.js';
 import { CloseMenu } from '../kit/menu.js';
+import { RegisterMenuSection } from '../menus/menubar.js';
 
 const { css, ids } = view;
 const TEXT = 'workspaceStatus.view';
+const VIEW_SECTION = 'view';
 const FIRST = 0;
 const NEXT = 1;
 const RESET_DIRECTION = 0;
 const NO_TIMER = null;
-const NO_ICON = '';
 const scale = {
     zoom: view.defaultScale,
     text: view.defaultScale,
@@ -196,17 +197,6 @@ function stepText(direction)
     );
 }
 
-function stepEntries(steps, current, setter)
-{
-    return steps.map(step => ({
-        icon: current === step
-            ? view.activeGlyph
-            : NO_ICON,
-        label: PercentLabel(step),
-        run: () => setter(step),
-    }));
-}
-
 function entry(icon, key, hintKey, run)
 {
     return {
@@ -225,12 +215,10 @@ export function ViewMenuItems()
         entry('+', 'zoomIn', 'zoomInHint', () => stepZoom(NEXT)),
         entry('−', 'zoomOut', 'zoomOutHint', () => stepZoom(-NEXT)),
         entry('↺', 'zoomReset', 'zoomResetHint', () => stepZoom(RESET_DIRECTION)),
-        ...stepEntries(view.zoomSteps, scale.zoom, SetZoom),
         { head: StudioText(`${TEXT}.textHead`) },
         entry('A+', 'textIn', 'textInHint', () => stepText(NEXT)),
         entry('A−', 'textOut', 'textOutHint', () => stepText(-NEXT)),
         entry('↺', 'textReset', 'textResetHint', () => stepText(RESET_DIRECTION)),
-        ...stepEntries(view.textSteps, scale.text, SetTextScale),
     ];
 }
 
@@ -278,6 +266,7 @@ export function InstallViewScale()
         return false;
     }
     ConfigureKit({ zoomFactor: () => scale.zoom });
+    RegisterMenuSection(VIEW_SECTION, ViewMenuItems);
     document.addEventListener(DomEvent.KeyDown, onViewKey);
     frame.addEventListener(view.events.wheel, onViewWheel, { passive: false });
     BuildTextScaleCss();
