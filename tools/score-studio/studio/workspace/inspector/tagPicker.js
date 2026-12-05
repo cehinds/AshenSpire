@@ -169,7 +169,7 @@ export function OpenTagPicker(anchor, candidates, onPick)
     search.addEventListener(DomEvent.KeyDown, (event) => onKey(view, event));
     menuNode.addEventListener(DomEvent.Click, (event) => event.stopPropagation());
     drawList(view);
-    PlaceMenu(menuNode, anchor, true);
+    PlaceMenu(menuNode, anchor);
     foldFamiliesOnce(view);
     AnchorMenu(anchor);
     search.focus();

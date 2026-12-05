@@ -147,7 +147,7 @@ function buildZoomBox()
     bindZoomInput(input);
     const caret = El(tags.button, classes.zoomCaret, zoomConfig.caretGlyph);
     caret.title = StudioText(`${TEXT}.zoom.caretTip`);
-    BindMenu(caret, zoomStepEntries, false);
+    BindMenu(caret, zoomStepEntries);
     wrap.append(input, caret);
     return wrap;
 }

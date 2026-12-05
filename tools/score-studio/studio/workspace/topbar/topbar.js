@@ -63,7 +63,7 @@ export function InstallTopbar()
     InstallRunControl();
     InstallPublishControl();
     InstallDeployPill();
-    BindStateMenu(KitFrame().querySelector(`#${ids.fold}`), FoldMenuItems, true);
+    BindStateMenu(KitFrame().querySelector(`#${ids.fold}`), FoldMenuItems);
     InstallMenubar();
     InstallTopbarFit(CloseMenu);
     return InstallBranchControl();
