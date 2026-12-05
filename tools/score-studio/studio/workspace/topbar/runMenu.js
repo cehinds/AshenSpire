@@ -249,7 +249,7 @@ export function InstallRunControl()
 {
     const frame = KitFrame();
     frame.querySelector(`#${ids.run}`).addEventListener(DomEvent.Click, RunChosenTarget);
-    BindStateMenu(frame.querySelector(`#${ids.runCaret}`), RunMenuItems, true);
+    BindStateMenu(frame.querySelector(`#${ids.runCaret}`), RunMenuItems);
     [ids.pause, ids.step].forEach((id) => markNotWired(frame.querySelector(`#${id}`)));
     OnDeployStatusChanged(SyncRunControl);
     OnRunTargetChanged(SyncRunControl);
