@@ -1,5 +1,4 @@
 {
-  "$note": "Card Types in picker order: id, label, footer word, baseType, maneuver/stance link, and scoringKind.",
   "types": [
     {
       "id": "attack",
@@ -91,5 +90,14 @@
       "stance": "",
       "scoringKind": "status"
     }
-  ]
+  ],
+  "$note": {
+    "types.{cardType}.id": "A Card Type's id, stored on the card.",
+    "types.{cardType}.name": "A Card Type's name in the picker.",
+    "types.{cardType}.faceLabel": "The word the card footer prints for this type.",
+    "types.{cardType}.baseType": "The base type this Card Type plays as.",
+    "types.{cardType}.maneuver": "The maneuver this Card Type links to.",
+    "types.{cardType}.stance": "The stance this Card Type links to.",
+    "types.{cardType}.scoringKind": "The kind this Card Type is scored as."
+  }
 }
