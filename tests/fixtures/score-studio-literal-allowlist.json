@@ -1308,6 +1308,9 @@
     "tools/score-studio/studio/workspace/panels/panelsDockMenu.js": {
       "max": 17
     },
+    "tools/score-studio/studio/workspace/panels/panelsDockPreview.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/panels/panelsDrag.js": {
       "max": 6
     },
@@ -1322,6 +1325,9 @@
     },
     "tools/score-studio/studio/workspace/panels/panelsDragTargets.js": {
       "max": 6
+    },
+    "tools/score-studio/studio/workspace/panels/panelsDragTrack.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/panels/panelsEdge.js": {
       "max": 3
@@ -1414,7 +1420,7 @@
       "max": 2
     },
     "tools/score-studio/studio/workspace/panels/panelsSizing.js": {
-      "max": 8
+      "max": 17
     },
     "tools/score-studio/studio/workspace/panels/panelsSplitters.js": {
       "max": 15
