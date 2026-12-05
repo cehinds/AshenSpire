@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-05
+
+- **Score Studio's Inspector scrolls as one pane** ([#3259](https://github.com/cehinds/AshenSpire/pull/3259), `0.7.5.466`). One scroll bar with its heads pinned; docked panes have no pin, and a floating pane's pin docks it back where it last was.
+
 ## 2026-12-04
 
 - **Score Studio's docks are tidier** ([#3253](https://github.com/cehinds/AshenSpire/pull/3253), `0.7.5.466`). The "Right dock" bar is gone, pane grips line up in one column, and only the Inspector head keeps its pin.
