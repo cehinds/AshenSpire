@@ -1,0 +1,52 @@
+# Score Studio program: status and handoff
+
+Anyone (person or AI tool) can pick this up from here. Read this file, then the linked docs.
+It is updated and pushed whenever a step lands. Last update: 2026-12-05.
+
+## Goal
+
+The owner builds the whole game in Score Studio: every setting, menu, look, battlefield, enemy and card.
+Nothing should need a hand edit of JSON or code.
+
+## Decisions (owner, 2026-12-05)
+
+- One character model for players and enemies: Character > Class > Loadout > Relics, Equipment, Decks > Cards.
+- Any character has an `enemy` flag and a mode: scripted (fixed moves, like enemies today) or built (plays from its loadout like a player).
+- Enemy moves are cards, in both modes.
+- Studio shows Character cards and Class cards in the gallery, like Loadouts and Decks.
+- The game reads its descriptive UI files (engine/ui, games/ashenspire/ui/screens) instead of retiring them.
+- The unread enemy AI keys (lowHp*, smashIntoBlockBias) are wired in, with defaults that keep today's behaviour.
+- Deck rules (smallest, largest, copies) are set in Studio, per deck and as defaults.
+
+## Docs
+
+- [Coverage map](../score-studio/COVERAGE.md): what Studio can edit today (about 27%), area by area.
+- [Coverage plan](../score-studio/COVERAGE-PLAN.md): phased, PR-sized tasks to reach 100%.
+- Character model: docs/score-studio/CHARACTER-MODEL.md on branch `chore/StudioCharacterModel` (being written).
+
+## Work in flight
+
+| Branch | What | State |
+| --- | --- | --- |
+| `feature/StudioWalkthroughBlockers` | Studio walkthrough fixes: New branch, Manage branches search, Feature branch deploy, card triggers, Playtest fit and Start in a fight, Playtesting layout, Terminal/Output splitter, deck rules UI | All five fixes merged on the branch; core suite and ws:test green; one fix left (new cards start in Auto text so triggers write card text), then sandbox QA, PR into dev |
+| `worker/StudioWalkthroughBlockers/*` | The workers' own branches for the above | Merged into the feature branch; delete after the PR merges |
+| `chore/StudioCharacterModel` | Character model design and updated coverage plan | Being written (docs only) |
+| `feature/EmberDuelistsDemo` | Throwaway branch the walkthrough deployed to from Studio | Demo only; never merge |
+
+Merged: #3275 (coverage map), #3271-#3274 (earlier Studio fixes and promotions).
+
+## Next steps, in order
+
+1. Finish `feature/StudioWalkthroughBlockers`: land the card-text fix, run sandbox QA (`npm run qa:sandbox -- <acceptance.json> --base origin/dev`), open the PR into dev, get another agent's review, merge, promote dev to review.
+2. Merge the character model design (PR from `chore/StudioCharacterModel`).
+3. Coverage Phase 0 (groundwork): see COVERAGE-PLAN.md.
+4. Character model migration: every current enemy becomes a scripted character with byte-identical seeded fights, then Studio editors for each level, then built mode.
+5. Remaining coverage phases: settings and menus, UI look, map and progression, audio and text.
+
+## How the work is done (so another tool can continue)
+
+- Rules: CLAUDE.md, CONTRIBUTING.md, CODE-STYLE.md. Content changes go through Score Studio (studio-edit and studio-extend skills).
+- Each task: a worker branch `worker/<Topic>/<task>` cut from the feature branch, small commits pushed as they land, merged into the feature branch with `git merge --no-ff`.
+- Before a PR: `npm test` (core lane), `npm run ws:test`, `npm run ws:register`, `node tools/urlpath-conversions.mjs`, and the touched test files.
+- Merging a PR into dev: merge origin/dev into the branch, take dev's `src/content/changelog.generated.js`, keep both CHANGELOG lines, add this PR's receipt line under today's date, run `node tools/about-changelog.mjs --write` and `node tools/receipts.mjs --check --pr <n>`, push, wait for green CI and no unresolved threads, merge with a merge commit.
+- After a merge into dev: wait for the build-stamp and architecture-sync commits, then open and merge a `dev` to `review` promotion PR (it has no CI checks of its own).
