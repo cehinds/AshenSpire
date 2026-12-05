@@ -294,3 +294,86 @@ REACH_CASES.forEach(({ name, styles, expect }) =>
         assert.equal(drop.IsReachable(styles), expect);
     });
 });
+
+// Each region a drop can land in, a point that lands there while it is open, and what that point
+// does once measure marks the region unreachable (collapsed, see-through or without the pointer).
+const closedEdge = (name, base = geometry()) => ({
+    edges: {
+        ...base.edges,
+        [name]: { ...base.edges[name], reachable: false },
+    },
+});
+const REGION_CASES = [
+    {
+        name: 'a top tray row (Row B unpinned, peek closed)',
+        point: { x: 300, y: 60 },
+        open: { kind: 'edge', edge: 'top' },
+        closed: closedEdge('top'),
+        closedKind: 'float',
+    },
+    {
+        name: 'the top tray beside its rows',
+        point: { x: 950, y: 45 },
+        open: { kind: 'newRow', edge: 'top' },
+        closed: closedEdge('top'),
+        closedKind: 'float',
+    },
+    {
+        name: 'the bottom edge band',
+        point: { x: 500, y: 690 },
+        open: { kind: 'newRow', edge: 'bottom' },
+        closed: closedEdge('bottom'),
+        closedKind: 'float',
+    },
+    {
+        name: 'a left tray row',
+        point: { x: 40, y: 150 },
+        open: { kind: 'edge', edge: 'left' },
+        closed: closedEdge('left'),
+        closedKind: 'float',
+    },
+    {
+        name: 'the right edge band',
+        point: { x: 990, y: 400 },
+        open: { kind: 'newRow', edge: 'right' },
+        closed: closedEdge('right'),
+        closedKind: 'float',
+    },
+    {
+        name: 'a pane head (closed auto-hide flyout)',
+        point: { x: 702, y: 205 },
+        open: { kind: 'pane', paneId: 'P' },
+        closed: { paneHeads: geometry().paneHeads.map(head => ({ ...head, reachable: false })) },
+        closedKind: 'float',
+    },
+    {
+        name: 'one hidden row in an open tray',
+        point: { x: 300, y: 60 },
+        open: { kind: 'edge', edge: 'top', row: 0 },
+        closed: {
+            edges: {
+                ...geometry().edges,
+                top: {
+                    ...geometry().edges.top,
+                    rows: geometry().edges.top.rows.map((row, place) => ({
+                        ...row,
+                        reachable: place !== 0,
+                    })),
+                },
+            },
+        },
+        closedKind: 'newRow',
+    },
+];
+
+REGION_CASES.forEach(({ name, point, open, closed, closedKind }) =>
+{
+    test(`unreachable regions take no drop: ${name}`, () =>
+    {
+        const whenOpen = drop.ResolveToolbarDrop(point, geometry());
+        Object.entries(open).forEach(([key, value]) => assert.equal(whenOpen[key], value));
+        const whenClosed = drop.ResolveToolbarDrop(point, geometry(closed));
+        assert.equal(whenClosed.kind, closedKind);
+        assert.notDeepEqual(whenClosed, whenOpen);
+    });
+});

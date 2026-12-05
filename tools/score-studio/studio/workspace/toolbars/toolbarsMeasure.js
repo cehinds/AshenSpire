@@ -38,6 +38,23 @@ function drawnWithPlace(nodes, key, describe)
         }));
 }
 
+// The computed styles of an element and every box above it, up to and with the frame.
+function stylesUpTo(element, frame)
+{
+    const styles = [];
+    for (let node = element; node && frame.contains(node); node = node.parentElement)
+    {
+        styles.push(getComputedStyle(node));
+    }
+    return styles;
+}
+
+// Whether a drop may land on this element: shown, takes the pointer, nothing above it see-through.
+function isReachableIn(element, frame)
+{
+    return IsReachable(stylesUpTo(element, frame));
+}
+
 function barsOf(row)
 {
     const nodes = [...row.querySelectorAll(toolbars.selectors.rowBars)];
@@ -47,11 +64,12 @@ function barsOf(row)
     }));
 }
 
-function rowsOf(host)
+function rowsOf(host, frame)
 {
     const nodes = [...host.querySelectorAll(drag.trayRowSelector)];
     return drawnWithPlace(nodes, drag.placeKeys.row, row => ({
         rect: RectOf(row),
+        reachable: isReachableIn(row, frame),
         bars: barsOf(row),
     }));
 }
@@ -73,14 +91,15 @@ function anchorOf(edge, host)
         : RectOf(body).right;
 }
 
-function edgeGeometry(edge)
+function edgeGeometry(edge, frame)
 {
     const host = ToolbarHost(edge);
     return {
         rect: RectOf(host),
+        reachable: isReachableIn(host, frame),
         vertical: verticalEdges.includes(edge),
         anchor: anchorOf(edge, host),
-        rows: rowsOf(host),
+        rows: rowsOf(host, frame),
     };
 }
 
@@ -94,28 +113,16 @@ function unionOf(first, second)
     };
 }
 
-// The computed styles of the head and every box above it, up to and with the frame.
-function stylesUpTo(element, frame)
-{
-    const styles = [];
-    for (let node = element; node && frame.contains(node); node = node.parentElement)
-    {
-        styles.push(getComputedStyle(node));
-    }
-    return styles;
-}
-
 function paneHeadsOf(frame)
 {
-    const heads = [...frame.querySelectorAll(drag.paneHeadSelector)]
-        .filter(head => IsReachable(stylesUpTo(head, frame)));
-    return heads.map(head =>
+    return [...frame.querySelectorAll(drag.paneHeadSelector)].map(head =>
     {
         const node = head.parentElement;
         const row = node.querySelector(drag.paneRowSelector);
         const headRect = RectOf(head);
         return {
             paneId: node.dataset[render.dataKeys.node],
+            reachable: isReachableIn(head, frame),
             rect: row
                 ? unionOf(headRect, RectOf(row))
                 : headRect,
@@ -135,7 +142,7 @@ export function MeasureGeometry(grab, size)
         zoom: KitZoom(),
         grab,
         size,
-        edges: Object.fromEntries(edges.map(edge => [edge, edgeGeometry(edge)])),
+        edges: Object.fromEntries(edges.map(edge => [edge, edgeGeometry(edge, frame)])),
         paneHeads: paneHeadsOf(frame),
     };
 }

@@ -88,9 +88,17 @@ export function InsertIndex(bars, point, vertical)
     return StoredSlot(bars, before, drag.placeKeys.index);
 }
 
+// Measure marks what a hidden or collapsed region holds (IsReachable); none of it takes a drop.
+function isOpen(region)
+{
+    return region.reachable !== false;
+}
+
 function paneTarget(point, geometry)
 {
-    const head = geometry.paneHeads.find(candidate => contains(candidate.rect, point));
+    const head = geometry.paneHeads
+        .filter(isOpen)
+        .find(candidate => contains(candidate.rect, point));
     return head && {
         kind: ToolbarTargetKinds.Pane,
         paneId: head.paneId,
@@ -100,7 +108,13 @@ function paneTarget(point, geometry)
 
 function rowTarget(point, edgeName, edge)
 {
-    const found = edge.rows.find(candidate => contains(candidate.rect, point));
+    if (!isOpen(edge))
+    {
+        return null;
+    }
+    const found = edge.rows
+        .filter(isOpen)
+        .find(candidate => contains(candidate.rect, point));
     return found && {
         kind: ToolbarTargetKinds.Edge,
         edge: edgeName,
@@ -111,7 +125,8 @@ function rowTarget(point, edgeName, edge)
 
 function newRowTarget(point, edgeName, edge)
 {
-    const nearTray = isDrawn(edge.rect)
+    const nearTray = isOpen(edge)
+        && isDrawn(edge.rect)
         && contains(inflated(edge.rect, drag.newRowBandPx), point);
     if (!nearTray)
     {
@@ -120,11 +135,12 @@ function newRowTarget(point, edgeName, edge)
     const pointer = edge.vertical
         ? point.x
         : point.y;
-    const before = edge.rows.filter(row => middleOf(row.rect, !edge.vertical) < pointer);
+    const rows = edge.rows.filter(isOpen);
+    const before = rows.filter(row => middleOf(row.rect, !edge.vertical) < pointer);
     return {
         kind: ToolbarTargetKinds.NewRow,
         edge: edgeName,
-        row: StoredSlot(edge.rows, before.length, drag.placeKeys.row),
+        row: StoredSlot(rows, before.length, drag.placeKeys.row),
     };
 }
 
@@ -192,7 +208,7 @@ export function ResolveToolbarDrop(point, geometry)
         return nearTray;
     }
     const band = frameBandTarget(point, geometry.frame);
-    if (band)
+    if (band && isOpen(geometry.edges[band.edge]))
     {
         const bandRows = geometry.edges[band.edge].rows;
         return {
