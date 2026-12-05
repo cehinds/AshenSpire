@@ -1173,12 +1173,6 @@
     "tools/score-studio/studio/workspace/inspector/readableName.js": {
       "max": 1
     },
-    "tools/score-studio/studio/workspace/inspector/recordHeader.js": {
-      "max": 7
-    },
-    "tools/score-studio/studio/workspace/inspector/recordSections.js": {
-      "max": 15
-    },
     "tools/score-studio/studio/workspace/inspector/scorePartsRows.js": {
       "max": 18
     },
