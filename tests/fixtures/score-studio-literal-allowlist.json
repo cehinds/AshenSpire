@@ -1254,6 +1254,12 @@
     "tools/score-studio/studio/workspace/keys/workspaceKeys.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/kinds/kindRegistry.js": {
+      "max": 7
+    },
+    "tools/score-studio/studio/workspace/kinds/kindViews.js": {
+      "max": 1
+    },
     "tools/score-studio/studio/workspace/kit/activatable.js": {
       "max": 0
     },
