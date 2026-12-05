@@ -51,11 +51,9 @@ function isBefore(bar, point, vertical)
     return lineAbove || sameLine;
 }
 
-/**
- * Whether a pane head can take a drop. styles are { pointerEvents, visibility, opacity } of the
- * head first, then each box above it up to the frame. Pointer and visibility inherit and a child
- * may turn them back on, so the head's own count; opacity multiplies, so every box's counts.
- */
+// styles run from the head up to the frame. Pointer and visibility inherit (the head's own count);
+// opacity multiplies, so every box's counts.
+/** Whether a pane head can take a drop: shown, takes the pointer, nothing above it see-through. */
 export function IsReachable(styles)
 {
     const { unreachable } = drag;
