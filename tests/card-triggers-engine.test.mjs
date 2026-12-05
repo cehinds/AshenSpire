@@ -1,0 +1,156 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { contentBundle } from '../src/content/index.js';
+import { createRegistries } from '../src/model/registries.js';
+import { createCombat, dispatch } from '../src/engine/combat.js';
+import { createRng } from '../src/engine/rng.js';
+
+const fixture = JSON.parse(readFileSync(new URL('./fixtures/card-triggers.json', import.meta.url)));
+const CARD_TAG_FAMILY = 'card';
+const BLOCK_PER_TRIGGER = 3;
+const MOVER_BLOCK = 1;
+const ENEMY_IDS = ['wanderingSoldier'];
+
+function withFixture(overrides = {})
+{
+    const tagRows = fixture.cards.flatMap(card => fixture.tags.map(tagId => (
+        {
+            family: CARD_TAG_FAMILY,
+            scope: '',
+            objectId: card.id,
+            tagId,
+        }
+    )));
+    const cards = [
+        ...contentBundle.cards,
+        ...fixture.cards,
+    ];
+    const tagging = [
+        ...contentBundle.tagging,
+        ...tagRows,
+    ];
+    return createRegistries({
+        ...contentBundle,
+        cards,
+        tagging,
+        ...overrides,
+    });
+}
+
+function ref(cardId, index)
+{
+    return {
+        instanceId: `${cardId}#${index}`,
+        cardId,
+        upgraded: false,
+    };
+}
+
+function startFight(registries, handIds)
+{
+    const deck = Array.from({ length: 10 }, (_, index) => ref(fixture.playerId, `deck${index}`));
+    const combat = createCombat({
+        registries,
+        gameProfile: registries.gameProfile,
+        rng: createRng(9),
+        enemyIds: ENEMY_IDS,
+        player: {
+            classId: 'reaver',
+            hp: 500,
+            maxHp: 500,
+            maxStamina: 50,
+            stamina: 40,
+            maxMana: 50,
+            mana: 40,
+            energyMax: 50,
+            drawPerTurn: 5,
+            deck,
+        },
+    });
+    combat.piles.hand = handIds.map((cardId, index) => ref(cardId, index));
+    combat.player.block = 0;
+    return combat;
+}
+
+function playMover(combat)
+{
+    const mover = ref(fixture.playerId, `play${combat.eventLog.length}`);
+    combat.piles.hand.push(mover);
+    dispatch(combat, {
+        type: 'playCard',
+        cardInstanceId: mover.instanceId,
+    });
+}
+
+test('a card in hand fires its trigger on a real event', () =>
+{
+    const combat = startFight(withFixture(), [fixture.watchId]);
+    playMover(combat);
+    assert.equal(combat.player.block, MOVER_BLOCK + BLOCK_PER_TRIGGER);
+});
+
+test('a card with no triggers changes nothing', () =>
+{
+    const combat = startFight(withFixture(), ['fixture.trigger.plain']);
+    playMover(combat);
+    assert.equal(combat.player.block, MOVER_BLOCK);
+});
+
+test('once fires one time per card instance per combat', () =>
+{
+    const combat = startFight(withFixture(), ['fixture.trigger.once']);
+    playMover(combat);
+    playMover(combat);
+    assert.equal(combat.player.block, MOVER_BLOCK * 2 + BLOCK_PER_TRIGGER);
+});
+
+test('limitPerTurn caps fires within a turn', () =>
+{
+    const combat = startFight(withFixture(), ['fixture.trigger.limit']);
+    playMover(combat);
+    playMover(combat);
+    assert.equal(combat.player.block, MOVER_BLOCK * 2 + BLOCK_PER_TRIGGER);
+    combat.turn += 1;
+    playMover(combat);
+    assert.equal(combat.player.block, MOVER_BLOCK * 3 + BLOCK_PER_TRIGGER * 2);
+});
+
+test('a trigger with no limit fires on every event', () =>
+{
+    const combat = startFight(withFixture(), [fixture.watchId]);
+    playMover(combat);
+    playMover(combat);
+    assert.equal(combat.player.block, MOVER_BLOCK * 2 + BLOCK_PER_TRIGGER * 2);
+});
+
+test('a card stops firing when it leaves the hand', () =>
+{
+    const combat = startFight(withFixture(), [fixture.watchId]);
+    combat.piles.discard.push(...combat.piles.hand.splice(0));
+    playMover(combat);
+    assert.equal(combat.player.block, MOVER_BLOCK);
+});
+
+test('cardTriggers.enabled false silences card triggers', () =>
+{
+    const registries = withFixture();
+    const combatRules = registries.balance.combatRules;
+    const silenced = {
+        ...combatRules,
+        cardTriggers: {
+            ...combatRules.cardTriggers,
+            enabled: false,
+        },
+    };
+    const combat = startFight(registries, [fixture.watchId]);
+    combat.registries = {
+        ...registries,
+        balance: {
+            ...registries.balance,
+            combatRules: silenced,
+        },
+    };
+    playMover(combat);
+    assert.equal(combat.player.block, MOVER_BLOCK);
+});

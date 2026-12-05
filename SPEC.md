@@ -310,6 +310,8 @@ Basic-profile base values (data): guard profiles (`unarmedGuard` = 1, `ratingId`
 
 Relics, powers, statuses, stances, mounted properties and enemy boss phases hook the engine through one declarative form, wired by `triggers.js` at combat start. Trigger fields: `on` (event from §3.10, plus `hpBelowPct`), `if?` (predicate), `do` (effects, §3.4), `once?`, `limitPerTurn?`. Enemy `phases` take `{ on: 'hpBelowPct', pct, once, do, unlockMoves }`.
 
+- **Card triggers**: a card may carry `triggers: [{ on, if?, do, once?, limitPerTurn? }]`, the same form and checker as a relic's. While the card sits in a zone listed in `combatRules.cardTriggers.zones` (default `hand`; `cardTriggers.enabled` turns the rule off) its triggers are live sources, scanned like a status's. `once` counts per card instance per combat, `limitPerTurn` per instance per turn; the usual trigger depth and event limits apply. A card without `triggers` is unchanged. Studio writes one sentence per trigger into the card text and prices the trigger's effects times `scoring.cardModel.triggerScale` (default 1).
+
 **Predicates** (closed; combine with `all / any / not`): `inStance {stance, of?, snapshot?}`, `atRange {range, of?}`, `hasStatus {of, status, atLeast?}`, `hasBlock {of}`, `hpBelowPct {of, pct}`, `firstCardThisTurn`, `firstAttackThisCombat`, `cardTypeIs {type}`, `everyNthCardThisCombat {n}`, `random {pct}` (named stream).
 - `cardTagIs {tag}`: the contextual card's `tags` ∪ the snapshot's `derivedTags`, or the event's `cardTags` ∪ `derivedTags` (§13.4c).
 - Event-payload gates: `eventIsAttack`, `hpDamagePositive`, `eventSourceIsOwner`, `eventTargetIsOwner`, `eventStatusIs {status}`.

@@ -171,6 +171,12 @@
     "chance": 1,
     "rollScope": "play"
   },
+  "cardTriggers": {
+    "enabled": true,
+    "zones": [
+      "hand"
+    ]
+  },
   "stacking": {
     "cap": 99
   },
@@ -202,6 +208,8 @@
     "triggers.maxDepth": "Deepest a trigger may nest inside another trigger.",
     "triggers.limitPerAction": "Most times one trigger may fire in one action.",
     "triggers.chance": "Default chance a trigger fires, as a share of 1.",
+    "cardTriggers.enabled": "Whether a card's own triggers are live while it sits in a listed zone.",
+    "cardTriggers.zones": "Piles in which a card's own triggers are live (hand, draw, discard, exhaust).",
     "stacking.cap": "Most stacks one status can hold."
   }
 }

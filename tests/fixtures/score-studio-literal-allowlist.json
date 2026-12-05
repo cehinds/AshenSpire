@@ -735,6 +735,9 @@
     "tools/score-studio/studio/toast.js": {
       "max": 0
     },
+    "tools/score-studio/studio/triggerWords.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/turnedOffWeights.js": {
       "max": 0
     },
@@ -1250,6 +1253,15 @@
     },
     "tools/score-studio/studio/workspace/inspector/toolButton.js": {
       "max": 2
+    },
+    "tools/score-studio/studio/workspace/inspector/triggersEdits.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/triggersModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/inspector/triggersSection.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/upgradeExtraEdits.js": {
       "max": 0

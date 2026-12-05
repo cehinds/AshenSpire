@@ -4,6 +4,7 @@ import { SubclassCardText } from '../../../src/model/subclassCardGenerator.js';
 import { tokenRe } from '../../../src/model/tokens.js';
 import { Capitalise } from './studioCore.js';
 import { TokenLabel } from './cardText.js';
+import { TriggerSentences } from './triggerWords.js';
 
 const SUBCLASS_PREFIX = 'subclass.';
 const AREA_TAG = 'targeting:area';
@@ -130,5 +131,6 @@ export function TextFromEffects(def)
     {
         clauses.push(`${Capitalise(keyword)}.`);
     }
+    clauses.push(...TriggerSentences(def, effectClause));
     return clauses.join(' ') || NO_EFFECT_TEXT;
 }

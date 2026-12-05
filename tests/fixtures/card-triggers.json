@@ -1,0 +1,155 @@
+{
+  "$note": "Test-only cards that carry their own triggers, for the card-trigger tests.",
+  "playerId": "fixture.trigger.mover",
+  "watchId": "fixture.trigger.watch",
+  "cards": [
+    {
+      "id": "fixture.trigger.mover",
+      "name": "Fixture Mover",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block."
+    },
+    {
+      "id": "fixture.trigger.watch",
+      "name": "Fixture Watch",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixture.trigger.once",
+      "name": "Fixture Once",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 3
+            }
+          ],
+          "once": true
+        }
+      ]
+    },
+    {
+      "id": "fixture.trigger.limit",
+      "name": "Fixture Limit",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block.",
+      "triggers": [
+        {
+          "on": "cardPlayed",
+          "do": [
+            {
+              "op": "block",
+              "target": "self",
+              "amount": 3
+            }
+          ],
+          "limitPerTurn": 1
+        }
+      ]
+    },
+    {
+      "id": "fixture.trigger.plain",
+      "name": "Fixture Plain",
+      "class": "colorless",
+      "rarity": "common",
+      "cost": 0,
+      "staminaCost": 0,
+      "manaCost": 0,
+      "costRule": "fixed",
+      "type": "skill",
+      "icon": "shield",
+      "keywords": [],
+      "effects": [
+        {
+          "op": "block",
+          "target": "self",
+          "amount": 1
+        }
+      ],
+      "textTemplate": "Gain {block} Block."
+    }
+  ],
+  "tags": [
+    "camp:physical",
+    "maneuver:defend",
+    "classification.skill"
+  ]
+}

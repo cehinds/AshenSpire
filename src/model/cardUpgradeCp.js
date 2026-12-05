@@ -13,6 +13,30 @@ import {
 const RARITY_LADDER = Object.freeze(['common', 'uncommon', 'rare']);
 const num = (v, fallback = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
 const NO_FACE_ATTRIBUTES = Object.freeze({});
+const NO_TRIGGER_SCALE = 1;
+const TRIGGER_FACE_KEYS = Object.freeze([
+    'dmg',
+    'blk',
+    'poise',
+    'blockBreak',
+    'draw',
+    'heal',
+    'loseHp',
+    'discard',
+    'restoreSp',
+    'restoreMp',
+    'cleanse',
+    'counter',
+    'reflect',
+    'pull',
+    'move',
+    'holdOne',
+    'boost',
+    'cull',
+    'shuffle',
+    'copy',
+    'attr',
+]);
 const ownValueRulesByRules = new WeakMap();
 
 // Rank and combat power price the card's own numbers: no hero attributes, no always-on gear.
@@ -33,65 +57,10 @@ function OwnValueRules(rules)
     return ownValueRules;
 }
 
-/**
- * Convert a resolved card definition into a `ScoreCard` face for CP/rank evaluation.
- */
-export function CardDefinitionToScoreFace(
-    def,
-    { scoring = GetActiveScoring(), registries, rules, projectionScope } = {},
-)
+// Adds what a list of effects is worth to the face's numbers and statuses.
+function AddEffectsToFace(face, statuses, effects, def, scoring)
 {
-    const face = BaseFace();
-    if (!def)
-    {
-        return face;
-    }
-    const customTags = rules?.customTags
-        ?? rules?.balance?.customTags
-        ?? registries?.customTags
-        ?? registries?.balance?.customTags;
-    def = ExpandCustomTags(def, customTags);
-    const reference = registries && rules
-        ? { registries, rules }
-        : CardScoreReferenceContext(def, { registries });
-    def = ProjectCardMechanicalValues(def, {
-        registries: reference.registries,
-        rules: OwnValueRules(reference.rules),
-        projectionScope,
-    }).card;
-    const tags = [...(def.cardTags || def.tags || [])];
-    const camp = def.camp
-        || (tags.includes('camp:spell') || tags.includes('source:spell') ? 'spell' : 'physical');
-    face.name = def.name || '';
-    face.cls = def.class || 'colorless';
-    face.rarity = RARITY_LADDER.includes(def.rarity) ? def.rarity : 'common';
-    face.camp = camp;
-    face.type = def.type || 'attack';
-    const chargeRules = CardChargeRules(registries);
-    const variableSp = IsVariableCost(def, chargeRules)
-        ? 1
-        : 0;
-    face.sp = num(StaminaCostOf(def, chargeRules), variableSp);
-    face.mp = num(def.manaCost, 0);
-    face.kw = [...(def.keywords || [])];
-    face.drawbacks = CountCardParts(def).drawbacks;
-    face.tags = tags;
-    if (def.wither !== undefined)
-    {
-        face.wither = def.wither;
-    }
-    if (def.costGrowth !== undefined)
-    {
-        face.costGrowth = structuredClone(def.costGrowth);
-    }
-    if (def.blockBreak !== undefined)
-    {
-        face.blockBreak = num(def.blockBreak);
-    }
-    face.magicShare = num(def.magicShare, 0);
-
-    const statuses = [];
-    for (const eff of def.effects || [])
+    for (const eff of effects || [])
     {
         if (!eff || typeof eff !== 'object')
         {
@@ -216,6 +185,89 @@ export function CardDefinitionToScoreFace(
                 break;
         }
     }
+}
+
+// A card trigger's effects price like effects, times scoring.cardModel.triggerScale.
+function AddTriggerEffects(face, statuses, def, scoring)
+{
+    const scale = scoring.cardModel?.triggerScale ?? NO_TRIGGER_SCALE;
+    for (const trigger of def.triggers || [])
+    {
+        const scratch = BaseFace();
+        const scratchStatuses = [];
+        AddEffectsToFace(scratch, scratchStatuses, trigger.do, def, scoring);
+        for (const key of TRIGGER_FACE_KEYS)
+        {
+            face[key] = (face[key] || 0) + (scratch[key] || 0) * scale;
+        }
+        face.hits = Math.max(face.hits, scratch.hits);
+        for (const [status, stacks, side] of scratchStatuses)
+        {
+            statuses.push([status, stacks * scale, side]);
+        }
+    }
+}
+
+/**
+ * Convert a resolved card definition into a `ScoreCard` face for CP/rank evaluation.
+ */
+export function CardDefinitionToScoreFace(
+    def,
+    { scoring = GetActiveScoring(), registries, rules, projectionScope } = {},
+)
+{
+    const face = BaseFace();
+    if (!def)
+    {
+        return face;
+    }
+    const customTags = rules?.customTags
+        ?? rules?.balance?.customTags
+        ?? registries?.customTags
+        ?? registries?.balance?.customTags;
+    def = ExpandCustomTags(def, customTags);
+    const reference = registries && rules
+        ? { registries, rules }
+        : CardScoreReferenceContext(def, { registries });
+    def = ProjectCardMechanicalValues(def, {
+        registries: reference.registries,
+        rules: OwnValueRules(reference.rules),
+        projectionScope,
+    }).card;
+    const tags = [...(def.cardTags || def.tags || [])];
+    const camp = def.camp
+        || (tags.includes('camp:spell') || tags.includes('source:spell') ? 'spell' : 'physical');
+    face.name = def.name || '';
+    face.cls = def.class || 'colorless';
+    face.rarity = RARITY_LADDER.includes(def.rarity) ? def.rarity : 'common';
+    face.camp = camp;
+    face.type = def.type || 'attack';
+    const chargeRules = CardChargeRules(registries);
+    const variableSp = IsVariableCost(def, chargeRules)
+        ? 1
+        : 0;
+    face.sp = num(StaminaCostOf(def, chargeRules), variableSp);
+    face.mp = num(def.manaCost, 0);
+    face.kw = [...(def.keywords || [])];
+    face.drawbacks = CountCardParts(def).drawbacks;
+    face.tags = tags;
+    if (def.wither !== undefined)
+    {
+        face.wither = def.wither;
+    }
+    if (def.costGrowth !== undefined)
+    {
+        face.costGrowth = structuredClone(def.costGrowth);
+    }
+    if (def.blockBreak !== undefined)
+    {
+        face.blockBreak = num(def.blockBreak);
+    }
+    face.magicShare = num(def.magicShare, 0);
+
+    const statuses = [];
+    AddEffectsToFace(face, statuses, def.effects, def, scoring);
+    AddTriggerEffects(face, statuses, def, scoring);
     face.statuses = statuses;
     if (def.ramp && !face.tags.includes('ramp.honed'))
     {
