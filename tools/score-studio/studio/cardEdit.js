@@ -4,7 +4,6 @@ import { RefreshSubclassCard } from '../../../src/model/subclassCardGenerator.js
 import { CreateEditBursts } from '../workingContext.js';
 import { state } from './studioState.js';
 import { Clone } from './studioCore.js';
-import { WriteStoredJson } from './studioEnv.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAutoNames } from './naming.js';
@@ -46,20 +45,31 @@ function isAutoText()
     return Boolean(document.getElementById(AUTO_TEXT_TOGGLE_ID)?.checked);
 }
 
-/** Turns Auto text on: the toggle shows it and the choice is kept, as when it is clicked. */
-export function EnableAutoText()
+/**
+ * True when Studio writes this card's text from its effects: the card's own flag wins, and a
+ * card with no flag follows the global Auto toggle (toggleOn).
+ */
+export function AutoTextApplies(def, toggleOn)
 {
-    const toggle = document.getElementById(AUTO_TEXT_TOGGLE_ID);
-    if (toggle)
+    if (def._autoText !== undefined)
     {
-        toggle.checked = true;
+        return def._autoText;
     }
-    WriteStoredJson(AUTO_TEXT_KEY, true);
+    return toggleOn;
+}
+
+/** A card flagged Auto that gets its text typed keeps those words from then on. */
+export function KeepOwnText(def)
+{
+    if (def._autoText === true)
+    {
+        def._autoText = false;
+    }
 }
 
 function applyAutoText(def)
 {
-    if (!isAutoText() || def._autoText === false)
+    if (!AutoTextApplies(def, isAutoText()))
     {
         return;
     }
@@ -93,7 +103,10 @@ export function ClearNewDraft(def)
         return;
     }
     delete def._newDraft;
-    delete def._autoText;
+    if (def._autoText === false)
+    {
+        delete def._autoText;
+    }
 }
 
 export function PrepareCardEdit(def)

@@ -21,7 +21,7 @@ import {
 } from './cardGallery.js';
 import { SyncAllViews } from './views.js';
 import { RenderInspector } from './inspector.js';
-import { EnableAutoText, SelectedCardDef } from './cardEdit.js';
+import { SelectedCardDef } from './cardEdit.js';
 import { PackBaselineCardOf } from './packCardSave.js';
 import { AutoNameFor } from './naming.js';
 import { TextFromEffects } from './effectText.js';
@@ -228,7 +228,6 @@ function deleteCard()
 /** New > Blank: the card New has always made. */
 export function CreateBlankCard()
 {
-    EnableAutoText();
     insertNewCard(blankCard, {
         autoName: false,
         message: StudioText(CommandText.blankAdded),
