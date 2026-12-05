@@ -21645,6 +21645,7 @@
         "Step plays the oldest held command through dispatch and Run plays the rest": true,
         "a released command settles the screen with its events, as its own plays do": true,
         "held commands wait for a busy screen and play when it is ready": true,
+        "a fresh command cannot take the place of a held one while the screen is busy": true,
         "held commands are dropped when their fight unmounts, never played into the old fight": true,
         "a command held on a fight whose screen is gone is dropped at release": true,
         "a stepped event row carries the cause that made it": true,

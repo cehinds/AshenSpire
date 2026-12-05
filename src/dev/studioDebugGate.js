@@ -28,8 +28,12 @@ export function CreateGate()
 
     return {
         /** What to do with a command: run it, run it as a step, or hold it. */
-        Decide(intent)
+        Decide(intent, isRelease = false)
         {
+            if (isRelease)
+            {
+                return Verdict.stepped;
+            }
             if (state.mode === modes.running || ungated.has(intent.type))
             {
                 return Verdict.run;
@@ -69,15 +73,22 @@ export function CreateGate()
             return released;
         },
 
-        /** Allows one more command; returns the oldest held one, which is now released. */
+        /**
+         * Returns the oldest held command, which the caller plays under its own release token.
+         * With nothing held it allows the next command instead.
+         */
         Step()
         {
             if (state.mode !== modes.paused)
             {
                 return null;
             }
-            state.permits = ONE_PERMIT;
-            return state.held.splice(FIRST_HELD, ONE_ENTRY)[FIRST_HELD] ?? null;
+            const released = state.held.splice(FIRST_HELD, ONE_ENTRY)[FIRST_HELD] ?? null;
+            if (!released)
+            {
+                state.permits = ONE_PERMIT;
+            }
+            return released;
         },
 
         /** Removes and returns the held commands for which `matches(entry)` is true. */

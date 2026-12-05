@@ -133,7 +133,7 @@ function createBridge(win)
         Before(combat, intent)
         {
             EnsureCauseTracking(combat);
-            const verdict = gate.Decide(intent);
+            const verdict = gate.Decide(intent, view.releasing !== null);
             view.stepped = verdict === Verdict.stepped;
             if (verdict !== Verdict.hold)
             {

@@ -89,7 +89,7 @@ function fakeScreen(combat, overrides = {})
     RegisterCombatScreen(combat, {
         Mounted: () => true,
         Ready: () => true,
-        Prepare: (intent) => calls.push(['prepare', intent.type]),
+        Prepare: (intent) => calls.push(['begin', intent.type]),
         Settle: (events) => calls.push(['settle', events.length]),
         Abort: () => calls.push(['abort']),
         ...overrides,
@@ -137,9 +137,13 @@ test('the gate runs, holds, steps one command and resumes', () =>
     gate.Hold({ intent: PLAY });
     gate.Hold({ intent: END_TURN });
     assert.deepEqual(gate.Step(), { intent: PLAY, id: 1 });
-    assert.equal(gate.Decide(PLAY), Verdict.stepped);
+    assert.equal(gate.Decide(PLAY), Verdict.hold, 'stepping a held command allows no other');
+    assert.equal(gate.Decide(PLAY, true), Verdict.stepped);
+    assert.deepEqual(gate.Step(), { intent: END_TURN, id: 2 });
+    assert.equal(gate.Step(), null);
+    assert.equal(gate.Decide(PLAY), Verdict.stepped, 'with nothing held Step allows the next');
     assert.equal(gate.Decide(PLAY), Verdict.hold);
-    assert.deepEqual(gate.Run(), [{ intent: END_TURN, id: 2 }]);
+    assert.deepEqual(gate.Run(), []);
     assert.equal(gate.Decide(PLAY), Verdict.run);
     assert.deepEqual(gate.Snapshot(), {
         mode: protocol.modes.running,
@@ -174,9 +178,9 @@ test('Step plays the oldest held command through dispatch and Run plays the rest
     assert.equal(played[0].payload.heldId, 1);
     assert.ok(postedOf(fake, protocol.toStudio.events).length > 0);
     assert.equal(postedOf(fake, protocol.toStudio.state).at(-1).payload.held, 1);
-    assert.deepEqual(calls.map(([step]) => step), ['prepare', 'settle']);
+    assert.deepEqual(calls.map(([step]) => step), ['begin', 'settle']);
     send(fake, protocol.toGame.run);
-    assert.deepEqual(calls.map(([step]) => step), ['prepare', 'settle', 'prepare', 'abort']);
+    assert.deepEqual(calls.map(([step]) => step), ['begin', 'settle', 'begin', 'abort']);
     const all = postedOf(fake, protocol.toStudio.command);
     assert.equal(all.length, 2);
     assert.equal(all[1].payload.heldId, 2);
@@ -192,7 +196,7 @@ test('a released command settles the screen with its events, as its own plays do
     send(fake, protocol.toGame.pause);
     assert.throws(() => dispatch(combat, END_TURN));
     send(fake, protocol.toGame.step);
-    assert.deepEqual(calls[0], ['prepare', 'endTurn']);
+    assert.deepEqual(calls[0], ['begin', 'endTurn']);
     assert.equal(calls[1][0], 'settle');
     assert.ok(calls[1][1] > 0);
 });
@@ -212,6 +216,32 @@ test('held commands wait for a busy screen and play when it is ready', () =>
     ready = true;
     fake.timers.shift()();
     assert.equal(calls.length, 2);
+});
+
+test('a fresh command cannot take the place of a held one while the screen is busy', () =>
+{
+    const fake = fakeWindow();
+    InstallStudioDebugBridge(fake.win);
+    const combat = seededFight();
+    let ready = false;
+    fakeScreen(combat, { Ready: () => ready });
+    send(fake, protocol.toGame.pause);
+    assert.throws(() => dispatch(combat, END_TURN), { message: protocol.gate.heldMessage });
+    send(fake, protocol.toGame.step);
+    assert.throws(
+        () => dispatch(combat, { type: 'flask' }),
+        { message: protocol.gate.heldMessage },
+        'a command that arrives while the held one waits is held, not run',
+    );
+    ready = true;
+    fake.timers.shift()();
+    const played = postedOf(fake, protocol.toStudio.command);
+    assert.equal(played.length, 1);
+    assert.equal(played[0].payload.heldId, 1);
+    assert.equal(played[0].payload.intent.type, END_TURN.type);
+    const held = postedOf(fake, protocol.toStudio.held);
+    assert.deepEqual(held.map((entry) => entry.payload.id), [1, 2]);
+    assert.equal(postedOf(fake, protocol.toStudio.state).at(-1).payload.held, 1);
 });
 
 test('held commands are dropped when their fight unmounts, never played into the old fight', () =>
