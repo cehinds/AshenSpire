@@ -49,10 +49,9 @@ function filterOutput()
     const add = OutputLog.Add.bind(OutputLog);
     OutputLog.Add = (entry) =>
     {
-        if (LevelIsKept(entry.level))
-        {
-            add(entry);
-        }
+        return LevelIsKept(entry.level)
+            ? add(entry)
+            : null;
     };
 }
 

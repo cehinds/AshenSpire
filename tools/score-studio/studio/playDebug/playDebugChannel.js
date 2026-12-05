@@ -103,7 +103,7 @@ function onEvents(payload)
     {
         const info = payload.causes?.[index];
         const [line] = write([withCause(entry, info)]);
-        if (info)
+        if (info && line)
         {
             causeLines.set(info.id, line.id);
         }
@@ -113,7 +113,10 @@ function onEvents(payload)
 function onHeld(payload)
 {
     const [line] = write([HeldEntry(payload, Date.now())]);
-    heldLines.set(payload.id, line.id);
+    if (line)
+    {
+        heldLines.set(payload.id, line.id);
+    }
 }
 
 function noteChange(before, after)
