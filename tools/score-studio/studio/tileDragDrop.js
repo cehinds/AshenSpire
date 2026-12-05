@@ -13,6 +13,7 @@ import {
 import { StudioText } from '../studioText.js';
 import { ConfirmDeckChange } from '../deckConfirm.js';
 import { DomEvent, KeyName } from './kit/dom.js';
+import { WireBoxArtFileDrop } from './boxArt/boxArtFileDrop.js';
 import boxArtConfig from './boxArt/boxArt.json' with { type: 'json' };
 import {
     DropZoneAt,
@@ -437,6 +438,7 @@ function finish(doc)
 export function Wire()
 {
     const doc = document;
+    WireBoxArtFileDrop(doc);
     doc.addEventListener(events.dragStart, onDragStart);
     doc.addEventListener(events.dragOver, onDragOver);
     doc.addEventListener(events.drop, onDrop);

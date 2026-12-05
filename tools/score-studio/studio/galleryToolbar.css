@@ -244,6 +244,25 @@ body.studio-body.is-tile-dragging .is-drop-valid.is-drop-hover[data-drop-zone="a
     background: var(--st-good);
     color: var(--st-bg);
 }
+/* An image file over a deck or loadout tile: the whole tile is the art zone. */
+body.studio-body .is-file-drop
+{
+    outline: 2px solid var(--st-good);
+    outline-offset: 2px;
+}
+body.studio-body .is-file-drop::before
+{
+    content: attr(data-drop-art-label);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    z-index: 2;
+    background: rgb(76 195 138 / .35);
+    font-size: 12px;
+    font-weight: 700;
+    pointer-events: none;
+}
 body.studio-body .drop-choice-pop
 {
     position: fixed;

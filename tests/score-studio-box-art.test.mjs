@@ -2,6 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+    FileRefusal,
+    FitSize,
+    FitsStore,
+    RefuseDrop,
+    RefuseFile,
+} from '../tools/score-studio/studio/boxArt/boxArtImage.js';
+import {
     DropZoneAt,
     FractionDown,
     IsArtDrop,
@@ -184,4 +191,41 @@ test('the pointer height in a tile is a fraction held between 0 and 1', () =>
     assert.equal(FractionDown(50, box), 0);
     assert.equal(FractionDown(900, box), 1);
     assert.equal(FractionDown(150, { top: 100, height: 0 }), 0);
+});
+
+test('only an image within the size limit is taken as box art', () =>
+{
+    const small = { type: 'image/png', size: 1000 };
+    const huge = { type: 'image/png', size: LIMIT.image.maxFileBytes + 1 };
+    const text = { type: 'text/plain', size: 10 };
+    assert.equal(RefuseFile(small), null);
+    assert.equal(RefuseFile(huge), FileRefusal.tooBig);
+    assert.equal(RefuseFile(text), FileRefusal.notImage);
+    assert.equal(RefuseFile({ size: 10 }), FileRefusal.notImage);
+});
+
+test('a drop must hold exactly one usable file', () =>
+{
+    const image = { type: 'image/webp', size: 5 };
+    assert.equal(RefuseDrop([]), FileRefusal.notImage);
+    assert.equal(RefuseDrop([image, image]), FileRefusal.onlyOne);
+    assert.equal(RefuseDrop([image]), null);
+});
+
+test('an image is shrunk to the longest side limit and never enlarged', () =>
+{
+    const edge = LIMIT.image.maxEdgePx;
+    assert.deepEqual(FitSize(edge * 2, edge), { width: edge, height: edge / 2 });
+    assert.deepEqual(FitSize(edge, edge * 4), { width: edge / 4, height: edge });
+    assert.deepEqual(FitSize(10, 20), { width: 10, height: 20 });
+    assert.deepEqual(FitSize(edge * 1000, 1), { width: edge, height: 1 });
+});
+
+test('a stored image must be a data url within the stored limit', () =>
+{
+    assert.equal(FitsStore(cases.imageAsset), true);
+    assert.equal(FitsStore('https://example.invalid/a.png'), false);
+    const oversized = `data:image/png;base64,${'A'.repeat(LIMIT.image.maxStoredChars)}`;
+    assert.equal(FitsStore(oversized), false);
+    assert.equal(FitsStore(null), false);
 });
