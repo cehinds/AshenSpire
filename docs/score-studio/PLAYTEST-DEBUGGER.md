@@ -1,0 +1,65 @@
+# Playtest debugger: the Studio debug bridge
+
+The game in Score Studio's Playtest pane talks to Studio over `postMessage`.
+Studio shows every command and engine event in Output and can pause the game.
+The messages are data in `src/dev/studioDebugProtocol.json`.
+Why events happened (the cause chain) is in [PLAYTEST-CAUSES.md](PLAYTEST-CAUSES.md).
+
+## When it exists
+
+- Studio adds `?studioDebug=1` (the protocol's `flag`) to the Playtest game address.
+- The game installs the bridge only with that flag and only when its parent page has the same origin.
+- A normal game load fetches and runs nothing of it.
+- Messages are checked both ways: right window, same origin, right channel and version.
+
+## The engine hook
+
+- `src/engine/dispatchObserver.js` holds one observer: `{ Before, After, Failed }`.
+- `dispatch` runs every command through `ObserveDispatch`; a transaction's inner call is not observed twice.
+- `Before` may return an `Error` to refuse a command before it starts; nothing has changed then.
+- A throwing observer is ignored, so it can never break a fight.
+- A seeded fight is byte-identical with and without an observer (`tests/dispatch-observer.test.mjs`).
+
+## Messages
+
+Every message is `{ channel, version, kind, payload }`.
+
+| Direction | Kind | Payload | Meaning |
+| --- | --- | --- | --- |
+| game to Studio | `ready` | `{ mode }` | The bridge is installed; Studio answers `hello`. |
+| game to Studio | `command` | `{ seq, intent, housekeeping, stepped, eventCount, error? }` | A command ran (or failed). |
+| game to Studio | `events` | `{ seq, events }` | The events that command emitted. |
+| game to Studio | `held` | `{ intent }` | Pause refused a command before it started. |
+| game to Studio | `state` | `{ mode, permits, held }` | Pause state changed. |
+| game to Studio | `key` | `{ key, code, ctrlKey, ... }` | A key in `keys.forward` was pressed in the game. |
+| Studio to game | `hello` | `{ badgeText }` | Words for the Paused badge. |
+| Studio to game | `pause` | none | Hold every command before it starts. |
+| Studio to game | `step` | none | Allow one command; a held click is replayed. |
+| Studio to game | `run` | none | Resume; held commands are dropped. |
+
+## Pause, Step, Run
+
+- Paused, a command is refused with the protocol's `heldMessage`; the game's own error path handles it.
+- `ungatedIntents` (the engine's housekeeping commands) always run and are hidden in Output.
+- Step allows exactly one command.
+  If the held command began with a DOM event in `replayEventTypes`, Step starts it again.
+  Otherwise Step arms one permit and the next command you play runs.
+- Run resumes and drops the held commands.
+- The game shows a small Paused badge.
+- Keys: F8 pause or resume, F10 step. They are rows of `studio/workspace/config/keys.json`.
+- Pausing is between commands, not inside one: a command's actions still run to the end of its queue.
+
+## Output rows
+
+- Config: `tools/score-studio/studio/playDebug/playDebug.json`; words: `workspaceHosted.debug` in studioText.
+- Each event goes to a chip by the words of its type (`categories`): Commands, Events, Triggers, Damage/Block, Statuses, RNG.
+- A row's summary is the type and the first plain values (`summary.firstKeys` first).
+- The row's raw payload opens with the arrow.
+
+## Adding a message kind
+
+1. Add its name under `toGame` or `toStudio` in `studioDebugProtocol.json`.
+2. Game side: send it with `post` or handle it in `handlers` in `src/dev/studioDebugBridge.js`.
+3. Studio side: handle it in `handlers` in `playDebug/playDebugChannel.js`; rows go through `playDebugRows.js`.
+4. Add its words to `workspaceHosted.debug` and a row to the table above.
+5. Test it in `tests/studio-debug-bridge.test.mjs`.
