@@ -864,6 +864,18 @@
     "tools/score-studio/studio/workspace/debug/labelPopover.js": {
       "max": 22
     },
+    "tools/score-studio/studio/workspace/debug/labels/labelCodes.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelRegistry.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelState.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/debug/labels/labelTree.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/workspace/deploy/deployActions.js": {
       "max": 0
     },
