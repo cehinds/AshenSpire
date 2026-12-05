@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import galleryViews from '../tools/score-studio/studio/workspace/config/galleryViews.json' with { type: 'json' };
-import starseerCards from '../content/source/cards/starseerCards.json' with { type: 'json' };
+import chargedCosts from '../tools/score-studio/studio/chargedCosts.json' with { type: 'json' };
 import { StudioText } from '../tools/score-studio/studioText.js';
 import {
     BuildGalleryEntries,
@@ -90,22 +90,27 @@ test('the cost shows only the resources the card spends, and 0 SP when it is fre
     assert.equal(CostText(null), '');
 });
 
-test('an X-cost card that also costs mana shows both, from the real Supernova card', () =>
+test('an X-cost card that also costs mana shows both', () =>
 {
-    const supernova = starseerCards.find(card => card.id === 'supernova');
-    const costs = {
-        stamina: supernova.staminaCost ?? supernova.cost,
-        mana: supernova.manaCost,
+    const xCard = {
+        id: 'fixture.xMana',
+        name: 'X and mana',
+        class: 'classless',
+        staminaCost: chargedCosts.xCost,
+        manaCost: 1,
     };
-    assert.equal(costs.stamina, 'X');
-    assert.equal(CostText(costs), `X SP${SEPARATOR}${costs.mana} MP`);
+    const costs = {
+        stamina: xCard.staminaCost,
+        mana: xCard.manaCost,
+    };
+    assert.equal(CostText(costs), `${chargedCosts.xCost} SP${SEPARATOR}${costs.mana} MP`);
     const source = {
         ...fixtureSource(),
-        cards: [{ ...supernova, name: 'Supernova', class: 'starseer' }],
+        cards: [xCard],
         cardCosts: () => costs,
     };
     const row = EntriesOfKind(BuildGalleryEntries(source), 'card')[0];
-    assert.match(BoxInfo(row).tip, /X SP · 1 MP/);
+    assert.ok(BoxInfo(row).tip.includes(`${chargedCosts.xCost} SP${SEPARATOR}1 MP`));
 });
 
 test('a card with no effect text has an empty effect line, and a classless card says so', () =>
