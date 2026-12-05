@@ -7,3 +7,6 @@
 .box-art.boxart-thumb { display: inline-block; width: 26px; aspect-ratio: 8 / 7; vertical-align: middle; margin-right: 6px; border: 1px solid var(--line); border-radius: 3px; }
 .box-art.boxart-modal { width: 100%; aspect-ratio: 8 / 7; cursor: grab; touch-action: none; border: 1px solid var(--line); border-radius: 6px; }
 .box-art.boxart-modal.is-dragging { cursor: grabbing; }
+.boxart-dialog { width: min(360px, 92vw); }
+.boxart-zoom-row { display: flex; align-items: center; gap: 10px; margin: 10px 0 6px; font-size: 12px; color: var(--muted); }
+.boxart-slider { flex: 1; min-width: 0; }

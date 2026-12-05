@@ -181,6 +181,28 @@ export function CropPlacement(boxArt)
 }
 
 /**
+ * The art after the pointer moved by delta pixels over a box of boxSize: the art follows the
+ * pointer, so the focus moves the other way by the move over the enlarged box.
+ */
+export function MoveFocus(boxArt, delta, boxSize)
+{
+    const zoom = ClampZoom(boxArt[keys.zoom]);
+    const focus = ClampFocus(boxArt[keys.focus], zoom);
+    const shift = (move, size) => size
+        ? move / (size * zoom)
+        : 0;
+    return WithView(
+        boxArt,
+        {
+            focus: {
+                x: focus.x - shift(delta.x, boxSize.width),
+                y: focus.y - shift(delta.y, boxSize.height),
+            },
+        },
+    );
+}
+
+/**
  * Where a card face goes in a box so its cropped art covers it. crop: the art part of the face
  * as fractions of the face (x, y, w, h). boxAspect: box height over box width. Returns percent of
  * the box: the face's width, and the left and top that put the crop's middle at the box's.

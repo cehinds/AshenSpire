@@ -16,6 +16,7 @@ import {
     reorderAction,
 } from './tileListActions.js';
 import { copyJsonAction, exportJsonAction } from './tileJsonActions.js';
+import { OpenAdjustArtModal } from './boxArt/boxArtAdjustModal.js';
 import {
     ClearBoxArt,
     OpenUseArtForMenu,
@@ -35,6 +36,7 @@ export function Wire()
         [actions.addToDeck]: addToDeckAction,
         [actions.addToLoadout]: addToLoadoutAction,
         [actions.useArtFor]: OpenUseArtForMenu,
+        [actions.adjustArt]: OpenAdjustArtModal,
         [actions.clearArt]: ClearBoxArt,
         [actions.setBoxArt]: SetBoxArtFromDrop,
         [actions.copyJson]: copyJsonAction,

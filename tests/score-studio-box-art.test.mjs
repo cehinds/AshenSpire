@@ -23,6 +23,7 @@ import {
     CropPlacement,
     FacePlacement,
     HoldsBoxArt,
+    MoveFocus,
     NormalizeBoxArt,
     ResolveBoxArt,
     WithBoxArt,
@@ -228,4 +229,19 @@ test('a stored image must be a data url within the stored limit', () =>
     const oversized = `data:image/png;base64,${'A'.repeat(LIMIT.image.maxStoredChars)}`;
     assert.equal(FitsStore(oversized), false);
     assert.equal(FitsStore(null), false);
+});
+
+test('dragging the art moves the focus the other way and stays covered', () =>
+{
+    const size = { width: 200, height: 100 };
+    const start = WithView(BoxArtFromCard(cases.cards[0].id), { zoom: 2 });
+    const moved = MoveFocus(start, { x: 50, y: -25 }, size);
+    assert.equal(moved.zoom, 2);
+    assert.equal(moved.focus.x, 0.5 - 50 / (200 * 2));
+    assert.equal(moved.focus.y, 0.5 + 25 / (100 * 2));
+    const far = MoveFocus(start, { x: 9999, y: -9999 }, size);
+    assert.deepEqual(far.focus, { x: 0.25, y: 0.75 });
+    const plain = MoveFocus(BoxArtFromCard(cases.cards[0].id), { x: 40, y: 40 }, size);
+    assert.deepEqual(plain.focus, { x: 0.5, y: 0.5 });
+    assert.deepEqual(MoveFocus(start, { x: 5, y: 5 }, { width: 0, height: 0 }).focus, start.focus);
 });
