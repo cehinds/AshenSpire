@@ -1,0 +1,84 @@
+// The Pause, Step and Run state of the Studio debugger: which commands run, which are held.
+// It holds no page state and draws nothing, so the bridge and the tests share it.
+import protocol from './studioDebugProtocol.json' with { type: 'json' };
+
+const { modes, gate } = protocol;
+const NO_PERMITS = 0;
+const ONE_PERMIT = 1;
+const FIRST_HELD = 0;
+const ONE_ENTRY = 1;
+
+/** The verdicts Decide gives a command. */
+export const Verdict = Object.freeze({
+    run: 'run',
+    stepped: 'stepped',
+    hold: 'hold',
+});
+
+/** A gate that starts running. */
+export function CreateGate()
+{
+    const state = {
+        mode: modes.running,
+        permits: NO_PERMITS,
+        held: [],
+    };
+    const ungated = new Set(gate.ungatedIntents);
+
+    return {
+        /** What to do with a command: run it, run it as a step, or hold it. */
+        Decide(intent)
+        {
+            if (state.mode === modes.running || ungated.has(intent.type))
+            {
+                return Verdict.run;
+            }
+            if (state.permits > NO_PERMITS)
+            {
+                state.permits -= ONE_PERMIT;
+                return Verdict.stepped;
+            }
+            return Verdict.hold;
+        },
+
+        /** Remembers a held command (with how to start it again). */
+        Hold(entry)
+        {
+            state.held.push(entry);
+        },
+
+        Pause()
+        {
+            state.mode = modes.paused;
+        },
+
+        /** Resumes: the held commands are dropped, not run. */
+        Run()
+        {
+            state.mode = modes.running;
+            state.permits = NO_PERMITS;
+            state.held = [];
+        },
+
+        /** Allows one more command; returns the oldest held one, which is now released. */
+        Step()
+        {
+            if (state.mode !== modes.paused)
+            {
+                return null;
+            }
+            state.permits = ONE_PERMIT;
+            return state.held.splice(FIRST_HELD, ONE_ENTRY)[FIRST_HELD] ?? null;
+        },
+
+        /** The state Studio shows: { mode, permits, held }. */
+        Snapshot()
+        {
+            return {
+                mode: state.mode,
+                permits: state.permits,
+                held: state.held.length,
+            };
+        },
+    };
+}

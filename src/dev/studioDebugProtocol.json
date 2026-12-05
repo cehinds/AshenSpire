@@ -1,0 +1,66 @@
+{
+  "$note": "The Studio debug bridge protocol, read by the game side (src/dev/studioDebug*.js) and by Score Studio (tools/score-studio/studio/playDebug). Every message is { channel, version, kind, payload }. Add a message kind here, then handle it on the receiving side. docs/score-studio/PLAYTEST-DEBUGGER.md lists each kind.",
+  "channel": "ashenspire.studioDebug",
+  "version": 1,
+  "flag": {
+    "$note": "Studio's Playtest opts the game in by adding this query flag to the game address. A normal load has no flag, so nothing is installed.",
+    "param": "studioDebug",
+    "value": "1"
+  },
+  "toGame": {
+    "$note": "Studio to the game.",
+    "hello": "hello",
+    "pause": "pause",
+    "step": "step",
+    "run": "run"
+  },
+  "toStudio": {
+    "$note": "The game to Studio.",
+    "ready": "ready",
+    "command": "command",
+    "events": "events",
+    "held": "held",
+    "state": "state"
+  },
+  "modes": {
+    "running": "running",
+    "paused": "paused"
+  },
+  "gate": {
+    "$note": "Pause holds each command before it starts. ungatedIntents are the engine's own housekeeping commands, which never advance the fight, so they always run. heldMessage is the refusal the game's own error path shows.",
+    "ungatedIntents": [
+      "predictIntent",
+      "setReactions"
+    ],
+    "heldMessage": "Held by the Studio debugger",
+    "replayEventTypes": [
+      "click"
+    ],
+    "$note_replayEventTypes": "A held command started by one of these DOM events is started again, the same way, when Step releases it."
+  },
+  "badge": {
+    "$note": "The small Paused badge the game shows in its own window while paused. The words come from Studio in the hello message.",
+    "tag": "div",
+    "id": "studio-debug-badge",
+    "style": {
+      "position": "fixed",
+      "top": "8px",
+      "right": "8px",
+      "z-index": "2147483647",
+      "padding": "2px 10px",
+      "border-radius": "10px",
+      "background": "#b3261e",
+      "color": "#ffffff",
+      "font": "600 12px system-ui, sans-serif",
+      "pointer-events": "none"
+    }
+  },
+  "limits": {
+    "$note": "How much of a command or event is sent: how deep, how many list items and keys, and how many events per command.",
+    "maxDepth": 5,
+    "maxItems": 40,
+    "maxEvents": 400,
+    "cutMark": "…",
+    "circularMark": "[Circular]"
+  }
+}
