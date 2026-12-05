@@ -11,6 +11,9 @@ import { BindMenu } from '../kit/menu.js';
 import { SelectEntry } from './galleryActions.js';
 import { FaceFor } from './galleryFaces.js';
 import { RememberTileEntry, TileMenuEntries } from './galleryTileMenu.js';
+import { BoxArtFrame } from '../../boxArt/boxArtView.js';
+
+const CARDS_PLACE = 'cards';
 
 const { classes, tags, attributes, selectors, kinds, limits, faceKinds } = gallery;
 const FACE_KINDS = new Set(faceKinds);
@@ -134,10 +137,17 @@ export function HasFace(entry)
     return FACE_KINDS.has(entry.kind);
 }
 
-/** The art of a card or gear row (its face), or a loadout's or deck's preview lines. */
+function listArtNode(entry)
+{
+    return entry.boxArt
+        ? BoxArtFrame(entry.boxArt, CARDS_PLACE)
+        : previewNode(entry);
+}
+
+/** The art of a card or gear row (its face), or a loadout's or deck's box art or preview lines. */
 export function ArtNode(entry)
 {
     return HasFace(entry)
         ? FaceFor(entry)
-        : previewNode(entry);
+        : listArtNode(entry);
 }

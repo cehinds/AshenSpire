@@ -1,0 +1,9 @@
+/* Box art of a deck or loadout: the art in a clipped box, enlarged and moved by its zoom and focus. */
+.boxart-zoom { position: absolute; inset: 0; transform-origin: 0 0; transform: translate(var(--box-x, 0%), var(--box-y, 0%)) scale(var(--box-zoom, 1)); }
+.boxart-image { position: absolute; inset: 0; background-size: cover; background-position: center; background-repeat: no-repeat; }
+/* The card's face is drawn at 2:3 and placed so its art part covers the box. */
+.boxart-zoom > .art.face { position: absolute; aspect-ratio: 2 / 3; width: var(--face-w); left: var(--face-left); top: var(--face-top); pointer-events: none; }
+.box-art.boxart-cards { aspect-ratio: 2 / 3; width: 100%; border-bottom: 0; }
+.box-art.boxart-thumb { display: inline-block; width: 26px; aspect-ratio: 8 / 7; vertical-align: middle; margin-right: 6px; border: 1px solid var(--line); border-radius: 3px; }
+.box-art.boxart-modal { width: 100%; aspect-ratio: 8 / 7; cursor: grab; touch-action: none; border: 1px solid var(--line); border-radius: 6px; }
+.box-art.boxart-modal.is-dragging { cursor: grabbing; }
