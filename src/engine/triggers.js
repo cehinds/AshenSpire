@@ -239,9 +239,9 @@ function scanTriggers(ctx, event, rangeCarrier = null) {
   }
 
   // A card's own triggers, live while it sits in a configured zone (cardTriggers.js).
-  for (const row of cardTriggerSources(ctx, pKey, event.type))
+  for (const row of cardTriggerSources(ctx, event.type, (entity) => ownerKeyFor(ctx, entity)))
   {
-    schedule(row.key, row.trigger, player, undefined, row.origin);
+    schedule(row.key, row.trigger, row.owner, undefined, row.origin);
   }
 
 
@@ -289,6 +289,9 @@ export function fireOwnerHooks(ctx, entity, hookName) {
       if (trig.on !== hookName) return;
       maybeFire(ctx, `stance:${oKey}:${entity.stanceId}:${i}:${hookName}`, trig, entity, syntheticEvent, { kind: 'stance', id: entity.stanceId });
     });
+  }
+  for (const row of cardTriggerSources(ctx, hookName, (own) => ownerKeyFor(ctx, own), entity)) {
+    maybeFire(ctx, row.key, row.trigger, entity, syntheticEvent, row.origin);
   }
 }
 

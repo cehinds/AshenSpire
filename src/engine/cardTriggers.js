@@ -28,24 +28,43 @@ export function cardTriggerZones(ctx)
     return rule.zones || [];
 }
 
-/** Live card trigger rows for one owner: { key, trigger, origin }. */
-export function cardTriggerSources(ctx, ownerKey, eventType = null)
+// Every seat's hand in co-op (each under its own entity), the one player's otherwise.
+function cardOwners(ctx)
+{
+    if (ctx.players instanceof Map)
+    {
+        return [...ctx.players.values()].map((seat) => (
+            {
+                entity: seat.entity,
+                piles: seat.piles,
+            }
+        ));
+    }
+    return [
+        {
+            entity: ctx.player,
+            piles: ctx.piles,
+        },
+    ];
+}
+
+function rowsForOwner(ctx, owner, ownerKey, eventType)
 {
     const rows = [];
     for (const zone of cardTriggerZones(ctx))
     {
-        for (const card of ctx.piles?.[zone] || [])
+        for (const card of owner.piles?.[zone] || [])
         {
-            const triggers = cardTriggerList(ctx, card);
-            (triggers || []).forEach((trigger, index) =>
+            (cardTriggerList(ctx, card) || []).forEach((trigger, index) =>
             {
-                if (eventType && trigger.on !== eventType)
+                if (trigger.on !== eventType)
                 {
                     return;
                 }
                 rows.push({
                     key: `${KEY_PREFIX}:${ownerKey}:${card.instanceId}:${index}`,
                     trigger,
+                    owner: owner.entity,
                     origin: { kind: SOURCE_KIND, id: card.cardId },
                 });
             });
@@ -54,8 +73,20 @@ export function cardTriggerSources(ctx, ownerKey, eventType = null)
     return rows;
 }
 
-/** True when some live card trigger listens for this event type. */
+/**
+ * Live card trigger rows for an event type: { key, trigger, owner, origin }. ownerKeyOf names an
+ * entity's gate key; onlyEntity limits the rows to that entity's own cards.
+ */
+export function cardTriggerSources(ctx, eventType, ownerKeyOf, onlyEntity = null)
+{
+    return cardOwners(ctx)
+        .filter((owner) => owner.entity?.alive !== false)
+        .filter((owner) => !onlyEntity || owner.entity === onlyEntity)
+        .flatMap((owner) => rowsForOwner(ctx, owner, ownerKeyOf(owner.entity), eventType));
+}
+
+/** True when some live card trigger, in any seat, listens for this event type. */
 export function cardTriggersListen(ctx, eventType)
 {
-    return cardTriggerSources(ctx, 'listen', eventType).length > 0;
+    return cardTriggerSources(ctx, eventType, () => KEY_PREFIX).length > 0;
 }
