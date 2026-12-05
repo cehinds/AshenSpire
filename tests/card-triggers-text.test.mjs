@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { TRIGGER_EVENTS } from '../src/model/schemas.js';
+import { MemoryStorage } from './helpers/studioStorage.mjs';
+import triggerConfig from '../tools/score-studio/studio/config/cardTriggers.json' with { type: 'json' };
+import triggerWords from '../tools/score-studio/studioText/cardTriggers.json' with { type: 'json' };
+
+globalThis.localStorage ??= MemoryStorage();
+globalThis.location ??= { search: '' };
+await import('../tools/score-studio/studio/naming.js');
+await import('../tools/score-studio/studio/cardFaceBuild.js');
+const { TextFromEffects } = await import('../tools/score-studio/studio/effectText.js');
+const { TriggerEventPhrase } = await import('../tools/score-studio/studio/triggerWords.js');
+
+const fixture = JSON.parse(readFileSync(new URL('./fixtures/card-triggers.json', import.meta.url)));
+const watch = fixture.cards.find(card => card.id === fixture.watchId);
+const PLAIN_TEXT = 'Gain {block} Block.';
+const WATCH_TEXT = `${PLAIN_TEXT} When you play a card: Gain 3 Block.`;
+
+function withTrigger(overrides)
+{
+    return {
+        ...watch,
+        triggers: [
+            {
+                ...watch.triggers[0],
+                ...overrides,
+            },
+        ],
+    };
+}
+
+test('a trigger adds one sentence built from the words file', () =>
+{
+    assert.equal(TextFromEffects(watch), WATCH_TEXT);
+});
+
+test('a card without triggers writes the same text as before', () =>
+{
+    const plain = structuredClone(watch);
+    delete plain.triggers;
+    assert.equal(TextFromEffects(plain), PLAIN_TEXT);
+});
+
+test('once and limitPerTurn add their words after the sentence', () =>
+{
+    assert.equal(TextFromEffects(withTrigger({ once: true })), `${WATCH_TEXT} Once per combat.`);
+    assert.equal(
+        TextFromEffects(withTrigger({ limitPerTurn: 2 })),
+        `${WATCH_TEXT} Up to 2 per turn.`,
+    );
+});
+
+test('an event with no phrase reads as its id split into words', () =>
+{
+    assert.equal(TriggerEventPhrase('combatReactionOffered'), 'combat reaction offered');
+});
+
+test('every labelled and offered event is one the engine knows', () =>
+{
+    const labelled = Object.keys(triggerWords.events.labels).filter(id => !id.startsWith('$'));
+    const known = new Set(TRIGGER_EVENTS);
+    const unknown = [
+        ...labelled,
+        ...triggerConfig.pickerOrder,
+        ...Object.keys(triggerConfig.eventIf),
+    ].filter(id => !known.has(id));
+    assert.deepEqual(unknown, []);
+    assert.deepEqual(triggerConfig.pickerOrder.filter(id => !labelled.includes(id)), []);
+});

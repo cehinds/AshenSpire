@@ -1,0 +1,52 @@
+{
+  "$note": "What the Triggers section adds from the engine's trigger events (studio/triggerEvents.js). The ids are the engine's own list; the words are in studioText/cardTriggers.json.",
+  "pickerOrder": [
+    "combatStart",
+    "combatEnd",
+    "playerTurnStart",
+    "playerTurnEnd",
+    "enemyTurnStart",
+    "enemyTurnEnd",
+    "cardDrawn",
+    "cardPlayed",
+    "cardExhausted",
+    "cardDiscarded",
+    "deckShuffled",
+    "damageDealt",
+    "hpLost",
+    "healed",
+    "blockGained",
+    "blockBroken",
+    "poiseBroken",
+    "statusApplied",
+    "statusExpired",
+    "stanceEntered",
+    "stanceExited",
+    "enemyDied",
+    "enemySpawned",
+    "enemyStaggered",
+    "flaskUsed",
+    "critHit",
+    "attackEvaded",
+    "reflectTriggered",
+    "energySpent",
+    "manaRestored"
+  ],
+  "$note_pickerOrder": "The events the + Add picker offers, in this order; any other engine event can be typed in the Code view.",
+  "eventIf": {
+    "damageDealt": {
+      "p": "eventSourceIsOwner"
+    },
+    "hpLost": {
+      "p": "eventTargetIsOwner"
+    },
+    "healed": {
+      "p": "eventTargetIsOwner"
+    }
+  },
+  "$note_eventIf": "A predicate a new trigger on this event starts with, so it reacts to the card holder's own event.",
+  "newTrigger": {
+    "once": false
+  },
+  "$note_newTrigger": "The flags a new trigger starts with."
+}
