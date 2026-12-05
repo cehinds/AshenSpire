@@ -997,7 +997,7 @@
       "max": 14
     },
     "tools/score-studio/studio/workspace/inspector/cardDeckMenu.js": {
-      "max": 1
+      "max": 0
     },
     "tools/score-studio/studio/workspace/inspector/cardFieldEdits.js": {
       "max": 0
