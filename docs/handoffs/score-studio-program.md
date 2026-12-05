@@ -39,6 +39,7 @@ Nothing should need a hand edit of JSON or code.
 | `chore/StudioCharacterModel` | Character model design and updated coverage plan | Being written (docs only) |
 | `feature/StudioDebugLabels` (worker `worker/StudioDebugLabels/registry`) | Debug labels for owner feedback: live registry of UI objects, deterministic codes from config keys (old mockup codes kept as aliases), parents as an editable mapping, Debug > Labels… modal with checkable layers that update live, drag to reparent, a label picker | In progress |
 | `feature/StudioKindRegistry` (worker `worker/StudioKindRegistry/kr1`) | Plan task KR1 (kind registry from games/ashenspire/studio/kinds/*.json) plus a Class kind, and retiring the "Custom Decks & Classes" modal into Class cards, Deck tiles, the Inspector and right-click actions | In progress |
+| `feature/StudioPlaytestDebugger` (workers `.../bridge`, `.../causes`) | Playtest debugger. Wave 1: Studio-only debug bridge, live event stream in Output with filters, working Pause/Step/Run; engine "caused by" links with a byte-identical determinism proof. Wave 2 (after wave 1): inspect on hover/right-click with Open in Inspector/Code, cause-chain view, breakpoints, watch panel, save/replay. Protocol in docs/score-studio/PLAYTEST-DEBUGGER.md | Wave 1 in progress |
 | `feature/EmberDuelistsDemo` | Throwaway branch the walkthrough deployed to from Studio | Demo only; never merge |
 
 Merged: #3275 (coverage map), #3271-#3274 (earlier Studio fixes and promotions).
