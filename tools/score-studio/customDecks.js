@@ -139,6 +139,20 @@ export function buildStudioBundle(
     };
 }
 
+// Everything the Studio holds as one bundle; loadouts come from their own store, so the caller
+// passes them.
+export function currentStudioBundle(state, loadouts, name)
+{
+    return buildStudioBundle({
+        name,
+        cards: state.cards,
+        items: state.items,
+        customClasses: state.customClasses || [],
+        customDecks: state.customDecks || [],
+        loadouts,
+    });
+}
+
 // Parse and validate an imported JSON bundle (a full studio bundle, raw card array or raw item
 // array).
 export function parseStudioBundle(rawTextOrObj)
