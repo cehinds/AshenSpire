@@ -91,6 +91,7 @@ import { createToast } from '../components/toast.js';
 // Renders strictly from combat state; animates from dispatch events. Every
 // number displayed comes from previewCard / previewIntent — no math here.
 
+import { RegisterCombatRedraw } from '../../engine/dispatchObserver.js';
 import { dispatch as engineDispatch, previewCard as enginePreviewCard, previewIntent, getEntity, cardChoicePlan, previewCardHit } from '../../engine/combat.js';
 import { createPreviewMemo, fightPrewarmJobs } from '../models/PreviewMemoModel.js';
 import { decorateCombatRoundsScreen } from '../components/combatRoundsScreen.js';
@@ -4508,6 +4509,8 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
 
   syncEditLock();
   render();
+  // A debugger may run a command outside this screen's own path; this redraws from the fight.
+  RegisterCombatRedraw(combat, () => { disp = null; render(); });
   showPendingDiscard();
 
   formationMovement = wireFormationMovement($('.field'), {

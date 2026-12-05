@@ -55,3 +55,17 @@ export function ObserveDispatch(combat, intent, run)
     tell('After', combat, intent, result);
     return result;
 }
+
+const redraws = new WeakMap();
+
+/** The screen showing `combat` says how to redraw it after a command ran outside its own path. */
+export function RegisterCombatRedraw(combat, redraw)
+{
+    redraws.set(combat, redraw);
+}
+
+/** Redraws the screen showing `combat`, when it registered a way to. */
+export function RedrawCombat(combat)
+{
+    redraws.get(combat)?.();
+}
