@@ -19,6 +19,7 @@ const settings = {
     filterRows: rows => rows,
     displayOf: () => modes.default,
     isShown: () => true,
+    applyLayout: () => undefined,
 };
 const previousIds = new Map();
 let pass = null;
@@ -28,7 +29,7 @@ let flash = {
 };
 
 /** Replaces any of the gallery's inputs: queryOf(), filterRows(rows, kind), displayOf(kind),
- * isShown(kind). */
+ * isShown(kind), applyLayout() (sections or the combined set, before the sections fill). */
 export function ConfigureGallery(changes)
 {
     Object.assign(settings, changes);
@@ -134,7 +135,7 @@ function sectionHosts()
             host,
             kind: kindOfHost(host),
         }))
-        .filter(section => section.kind in kinds && !section.host.hidden);
+        .filter(section => section.kind in kinds && !section.host.closest(selectors.hiddenFrame));
 }
 
 /** Fills one section host (a well node or a docked pane body) from Studio's data. */
@@ -202,13 +203,9 @@ function flashNew(entries)
 export function RedrawGallery()
 {
     const entries = sharedEntries();
-    const hosts = sectionHosts();
-    if (!hosts.length)
-    {
-        return;
-    }
     flashNew(entries);
-    hosts.forEach(({ host, kind }) => FillSectionHost(host, kind));
+    settings.applyLayout();
+    sectionHosts().forEach(({ host, kind }) => FillSectionHost(host, kind));
     if (flash.id)
     {
         revealNew(flash.kind, flash.id);

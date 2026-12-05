@@ -63,6 +63,7 @@
   "selectors": {
     "sectionNode": ".c-section[data-node]",
     "sectionPane": ".c-panel[data-pane]",
+    "hiddenFrame": "[hidden]",
     "tiles": ":scope > .tiles",
     "head": ":scope > .c-head",
     "headCount": ".n",

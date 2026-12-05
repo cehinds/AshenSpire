@@ -9,6 +9,8 @@ import { GalleryFilterState } from './galleryFilterState.js';
 import { FillTiles } from './galleryGrid.js';
 
 const { selectors, tags, layout } = gallery;
+// A section that is a center tab group's active tab hides with its group's frame and tabs.
+const TAB_GROUP_SELECTOR = `.${render.classes.tabGroupNode}`;
 
 function shownKinds()
 {
@@ -63,7 +65,8 @@ export function ApplyGalleryLayout(grid = document.getElementById(render.ids.gri
     const sections = wellSections(grid);
     sections.forEach(({ node, kind }) =>
     {
-        node.hidden = !grouped || !shown.has(kind);
+        const frame = node.closest(TAB_GROUP_SELECTOR) ?? node;
+        frame.hidden = !grouped || !shown.has(kind);
     });
     if (grouped)
     {
