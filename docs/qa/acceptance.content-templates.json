@@ -20,7 +20,7 @@
       "settleMs": 2000,
       "name": "card-from-template",
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {"$include": "shared/studio-open-menu-view.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },
@@ -118,7 +118,7 @@
       "settleMs": 2000,
       "name": "override-name",
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {"$include": "shared/studio-open-menu-view.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },
@@ -218,7 +218,7 @@
       "settleMs": 2000,
       "name": "enemy-from-template",
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {"$include": "shared/studio-open-menu-view.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },
@@ -299,7 +299,7 @@
       "settleMs": 2000,
       "name": "relic-id-clash",
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {"$include": "shared/studio-open-menu-view.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },
@@ -374,7 +374,7 @@
       "settleMs": 2000,
       "name": "empty-id",
       "actions": [
-        {"$include": "shared/studio-open-menu-window.json"},
+        {"$include": "shared/studio-open-menu-view.json"},
         {
           "click": ".menu .mi:has-text(\"Game rules\")"
         },
