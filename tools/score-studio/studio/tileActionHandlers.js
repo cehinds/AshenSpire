@@ -16,6 +16,11 @@ import {
     reorderAction,
 } from './tileListActions.js';
 import { copyJsonAction, exportJsonAction } from './tileJsonActions.js';
+import {
+    ClearBoxArt,
+    OpenUseArtForMenu,
+    SetBoxArtFromDrop,
+} from './boxArt/boxArtActions.js';
 
 const {
     actions,
@@ -29,6 +34,9 @@ export function Wire()
         [actions.duplicate]: duplicateTile,
         [actions.addToDeck]: addToDeckAction,
         [actions.addToLoadout]: addToLoadoutAction,
+        [actions.useArtFor]: OpenUseArtForMenu,
+        [actions.clearArt]: ClearBoxArt,
+        [actions.setBoxArt]: SetBoxArtFromDrop,
         [actions.copyJson]: copyJsonAction,
         [actions.exportJson]: exportJsonAction,
         [actions.delete]: deleteTile,

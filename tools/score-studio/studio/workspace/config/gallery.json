@@ -92,6 +92,9 @@
       "addToDeck": "+",
       "addToLoadout": "+",
       "toggleLocalDeploy": "⇪",
+      "useArtFor": "▣",
+      "adjustArt": "⤢",
+      "clearArt": "✕",
       "copyJson": "{}",
       "exportJson": "⤓",
       "delete": "🗑"
