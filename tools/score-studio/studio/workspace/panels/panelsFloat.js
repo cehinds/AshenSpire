@@ -5,7 +5,7 @@ import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
 import { MakeComponent } from '../kit/components.js';
 import { OnPanelsHook, PanelsHooks } from './panelsHooks.js';
-import { HomeTarget, MoveTo } from './panelsModelMove.js';
+import { DockBack } from './panelsModelMove.js';
 import {
     GetFloatMax,
     GetPanels,
@@ -80,7 +80,7 @@ function dockBackButton(id)
         {
             SetFloatMax(null);
         }
-        MutatePanels((panels) => MoveTo(panels, id, HomeTarget(panels, id)));
+        MutatePanels((panels) => DockBack(panels, id));
     });
     return button;
 }

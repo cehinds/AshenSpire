@@ -25,11 +25,13 @@ import {
 import {
     Ids,
     ONE,
+    PaneConfig,
     ZERO,
 } from './panelsShared.js';
 
 const DOCK_NAME_KEY_PREFIX = 'workspacePanels.docks.';
 const FIRST_INDEX = ZERO;
+const DEFAULT_DOCK_ZONE = PaneConfig.defaultHomeZone;
 const SIDE_BEFORE = { x: 'left', y: 'top' };
 const SIDE_AFTER = { x: 'right', y: 'bottom' };
 
@@ -39,6 +41,23 @@ export function SetAutoHide(panels, zone, hidden)
     panels.autoHide[zone] = hidden;
 }
 
+function placeOf(panels, id)
+{
+    const owner = ContainerOf(panels, id);
+    if (!DockZoneOf(panels, id) || !owner)
+    {
+        return null;
+    }
+    const siblings = owner.list.filter((item) => item !== id);
+    return {
+        key: owner.key,
+        index: owner.list.indexOf(id),
+        partner: siblings[FIRST_INDEX] || null,
+        kind: HomeKind(panels, owner.key),
+        axis: ContainerAxis(panels, owner.key),
+    };
+}
+
 /**
  * Hides one pane to its dock's edge and remembers its place. Returns false when the pane is
  * not in a dock.
@@ -46,24 +65,32 @@ export function SetAutoHide(panels, zone, hidden)
 export function HidePane(panels, id)
 {
     const zone = DockZoneOf(panels, id);
-    const owner = ContainerOf(panels, id);
-    if (!zone || !owner)
+    const place = placeOf(panels, id);
+    if (!place)
     {
         return false;
     }
-    const siblings = owner.list.filter((item) => item !== id);
-    panels.paneHome[id] = {
-        key: owner.key,
-        index: owner.list.indexOf(id),
-        partner: siblings[FIRST_INDEX] || null,
-        kind: HomeKind(panels, owner.key),
-        axis: ContainerAxis(panels, owner.key),
-    };
+    panels.paneHome[id] = place;
     Detach(panels, id);
     NormalizeTabGroups(panels);
     NormalizeSplits(panels);
     panels.paneHidden[zone].push(id);
     return true;
+}
+
+/** Remembers where a docked pane sits (and its dock) just before it floats out of the docks. */
+export function RememberDockedPlace(panels, id)
+{
+    const place = placeOf(panels, id);
+    if (place)
+    {
+        panels.paneHome[id] = { ...place, zone: DockZoneOf(panels, id) };
+        return;
+    }
+    if (!panels.floats[id])
+    {
+        delete panels.paneHome[id];
+    }
 }
 
 // The old container counts only if it still holds the old partner; ids are reused once freed.
@@ -141,6 +168,21 @@ export function Redock(panels, zone, id)
         return;
     }
     SetAutoHide(panels, zone, false);
+}
+
+/** Docks a floating pane back where it sat before it floated. False when nothing is remembered. */
+export function DockFloat(panels, id)
+{
+    const home = panels.paneHome[id];
+    if (!home || !panels.floats[id])
+    {
+        return false;
+    }
+    delete panels.floats[id];
+    delete panels.paneHome[id];
+    restoreHome(panels, id, home.zone || DEFAULT_DOCK_ZONE, home);
+    NormalizeTabGroups(panels);
+    return true;
 }
 
 function nextDockId(panels)
