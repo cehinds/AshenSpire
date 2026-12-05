@@ -1,74 +1,86 @@
-// The label tree as flat entries: each with its region, its chain of parents and the text a
-// reviewer copies. Pure, so tests and the layer share it.
-import labels from '../config/labels.json' with { type: 'json' };
+// The label tree as the overlay, the popover and the picker read it: entries with codes, chains
+// and the text a reviewer copies. Rebuilt from the registry and the saved mapping when either
+// changes.
+import { StudioText } from '../../../studioText.js';
+import {
+    AncestorNames,
+    ChainOf,
+    PathOf,
+    ResolveLabels,
+    VisibleKeys,
+} from './labels/labelTree.js';
+import {
+    LabelRegistry,
+    LabelStore,
+} from './labels/labelRuntime.js';
 
-const PATH_JOIN = ' › ';
-const NO_PARENT = null;
+const REFERENCE_KEY = 'workspaceDebug.labels.reference';
+const ROOT_PATH_KEY = 'workspaceDebug.labels.rootPath';
+let cached = null;
+let cachedStamp = '';
 
-function partEntries(region)
+/** The resolved tree now: entries, byKey, byCode and children. */
+export function CurrentTree()
 {
-    return region.parts.map((part) => ({
-        ...part,
-        region,
-        isRegion: false,
-    }));
+    const stamp = `${LabelRegistry.Version()}:${LabelStore.Version()}`;
+    if (stamp !== cachedStamp)
+    {
+        cached = ResolveLabels(LabelRegistry.Records(), LabelStore.Mapping());
+        cachedStamp = stamp;
+    }
+    return cached;
 }
 
-const entries = labels.regions.flatMap((region) => [
-    {
-        code: region.code,
-        name: region.name,
-        selector: region.selector,
-        region,
-        isRegion: true,
-    },
-    ...partEntries(region),
-]);
-const byCode = new Map(entries.map((entry) => [entry.code, entry]));
-
-/** Every region and part, regions first within their area. */
+/** Every label, groups included. */
 export function LabelEntries()
 {
-    return entries;
+    return CurrentTree().entries;
 }
 
 /** The entry of one code, or undefined. */
 export function LabelEntry(code)
 {
-    return byCode.get(code);
+    return CurrentTree().byCode.get(code);
 }
 
-function parentOf(entry)
+/** The keys the layer choice draws now. */
+export function DrawnKeys()
 {
-    if (entry.isRegion)
-    {
-        return NO_PARENT;
-    }
-    return byCode.get(entry.parent) ?? byCode.get(entry.region.code);
+    return VisibleKeys(CurrentTree(), LabelStore.Choice());
 }
 
-/** The entries from the region down to this one. */
+/** The entries from the top level down to this one. */
 export function LabelChain(entry)
 {
-    const chain = [];
-    for (let at = entry; at; at = parentOf(at))
-    {
-        chain.unshift(at);
-    }
-    return chain;
+    return ChainOf(CurrentTree(), entry.key);
 }
 
 /** The chain with codes: "D Properties › D5 Card name". */
 export function LabelPath(entry)
 {
-    return LabelChain(entry)
-        .map((link) => `${link.code} ${link.name}`)
-        .join(PATH_JOIN);
+    return PathOf(CurrentTree(), entry.key);
 }
 
-/** What a reviewer pastes into feedback: "[D6] Properties › Card name › Class". */
+/** The most specific label whose element holds the target, or null. */
+export function LabelAt(target)
+{
+    const holders = LabelEntries().filter((entry) => entry.node?.contains(target));
+    if (holders.length === 0)
+    {
+        return null;
+    }
+    return holders.reduce((best, entry) => (best.node.contains(entry.node)
+        ? entry
+        : best));
+}
+
+/** What a reviewer pastes into feedback: "D6: Card name (Properties › Class)". */
 export function LabelReference(entry)
 {
-    const names = LabelChain(entry).map((link) => link.name).join(PATH_JOIN);
-    return `[${entry.code}] ${names}`;
+    const above = AncestorNames(CurrentTree(), entry.key) || StudioText(ROOT_PATH_KEY);
+    return StudioText(REFERENCE_KEY, {
+        code: entry.code,
+        name: entry.name,
+        path: above,
+    });
 }
