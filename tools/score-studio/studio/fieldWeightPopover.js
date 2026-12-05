@@ -97,6 +97,7 @@ function placeNear(popover, anchor)
         },
         zoom: 1,
         menuSize: { width, height },
+        edgePx: config.edgeMarginPx,
     });
     popover.style.overflowY = config.scrollOverflow;
     popover.style.maxHeight = pixels(place.maxHeight);

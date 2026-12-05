@@ -243,17 +243,17 @@ const PLACEMENT_CASES = [
     {
         name: 'under the anchor, left-aligned to it',
         input: {},
-        expected: { top: 124, left: 50, maxHeight: 80 },
+        expected: { top: 124, left: 50, maxHeight: 472 },
     },
     {
         name: 'right overflow slides left but stays under the anchor',
         input: { anchorBox: { ...ANCHOR, left: 790, right: 800 } },
-        expected: { top: 124, left: 696, maxHeight: 80 },
+        expected: { top: 124, left: 696, maxHeight: 472 },
     },
     {
         name: 'left overflow clamps to the edge',
         input: { anchorBox: { ...ANCHOR, left: -50, right: -10 } },
-        expected: { top: 124, left: 4, maxHeight: 80 },
+        expected: { top: 124, left: 4, maxHeight: 472 },
     },
     {
         name: 'too tall: stays under the anchor and scrolls inside the room left',
@@ -279,9 +279,22 @@ const PLACEMENT_CASES = [
         expected: { top: 34, left: 50, maxHeight: 62 },
     },
     {
+        name: 'a menu that fits the little room below stays under the anchor',
+        input: {
+            anchorBox: { ...ANCHOR, top: 460, bottom: 480 },
+            menuSize: { width: 100, height: 60 },
+        },
+        expected: { top: 484, left: 50, maxHeight: 112 },
+    },
+    {
+        name: 'a menu that grows after it opens keeps the room under the anchor',
+        input: { menuSize: { width: 100, height: 300 } },
+        expected: { top: 124, left: 50, maxHeight: 472 },
+    },
+    {
         name: 'a zoomed frame measures in frame pixels',
         input: { anchorBox: { ...ANCHOR, top: 180, bottom: 200 }, zoom: 2 },
-        expected: { top: 104, left: 25, maxHeight: 80 },
+        expected: { top: 104, left: 25, maxHeight: 192 },
     },
 ];
 
@@ -310,6 +323,12 @@ test('a menu opens under its anchor, left-aligned, and never covers it', () =>
         const above = place.top + place.maxHeight <= frameTop;
         assert.ok(underneath || above, `${name}: clear of the anchor`);
     });
+});
+
+test('a popover can set its own edge margin', () =>
+{
+    const place = placement({ edgePx: 8, anchorBox: { ...ANCHOR, left: -50, right: -10 } });
+    assert.equal(place.left, 8);
 });
 
 test('a value picker marks the current value, filters as you type and offers a typed number', () =>

@@ -10,6 +10,7 @@
   "inputType": "number",
   "checkboxType": "checkbox",
   "role": "dialog",
+  "edgeMarginPx": 8,
   "scrollOverflow": "auto",
   "pixelUnit": "px"
 }
