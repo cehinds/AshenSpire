@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { withKitDom } from './helpers/dom.mjs';
 import { CreateDeckRulesSection } from '../tools/score-studio/deckRulesSection.js';
 import { IsEditableContentPath } from '../tools/owner/ownerPaths.mjs';
@@ -168,7 +169,7 @@ test('focusing a field opens the block and moves the focus to it', () => withKit
   assert.equal(section.focusField('no-such-field'), false);
 }));
 
-const rulesPath = new URL('../tools/score-studio/deckRules.json', import.meta.url);
+const rulesPath = fileURLToPath(new URL('../tools/score-studio/deckRules.json', import.meta.url));
 const SAVE_INDENT = 2;
 
 test('saving the defaults rewrites only the defaults and keeps the rest as it was', () =>
