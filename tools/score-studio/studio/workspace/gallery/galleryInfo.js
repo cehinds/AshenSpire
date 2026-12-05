@@ -7,15 +7,17 @@
 //   ListColumnsFor(kinds)         the list columns the kinds use, in order
 //   ListCellsOf(row, columns)     one { column, text } per column; "" where the row's kind has none
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
+import chargedCosts from '../../chargedCosts.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 
 const { box, list } = galleryViews;
 const BOX_TEXT = 'workspaceGallery.box';
 const NEWLINE = '\n';
 
+// An X cost spends the whole pool, so it counts as a cost that is there.
 function hasAmount(amount)
 {
-    return Number(amount) > 0;
+    return amount === chargedCosts.xCost || Number(amount) > 0;
 }
 
 function costKey(stamina, mana)
