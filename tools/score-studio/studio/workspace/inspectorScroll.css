@@ -17,3 +17,11 @@
 .scrolls-as-one > .stack-splitter {
   display: none;
 }
+/* stickyHeads: the head of the pane that holds the card sections stays at the top, opaque. */
+.scrolls-as-one.sticky-heads > .node:has(> .props) > .node-head {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}

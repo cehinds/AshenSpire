@@ -5,7 +5,11 @@ import {
   DockBack,
   MoveTo,
 } from '../tools/score-studio/studio/workspace/panels/panelsModelMove.js';
-import { DefaultPanels } from '../tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js';
+import {
+  ApplyPanelsLayout,
+  DefaultPanels,
+  PanelsLayoutJson,
+} from '../tools/score-studio/studio/workspace/panels/panelsLayoutsModel.js';
 import { NormalizeLayout } from '../tools/score-studio/studio/workspace/panels/panelsNormalize.js';
 import { DockZoneOf } from '../tools/score-studio/studio/workspace/panels/panelsQueries.js';
 
@@ -52,4 +56,17 @@ test('a pane that was never docked falls back to its home', () =>
   panels.floats.K = FLOAT_RECT;
   DockBack(panels, 'K');
   assert.equal(panels.floats.K, undefined);
+});
+
+test('the remembered place, with its zone, survives a saved layout round trip', () =>
+{
+  const panels = fresh();
+  MoveTo(panels, PANE, { type: 'zone', zone: 'left' });
+  MoveTo(panels, PANE, floatTarget);
+  const saved = JSON.parse(JSON.stringify(PanelsLayoutJson(panels, {}, [])));
+  const loaded = ApplyPanelsLayout(saved, {}).panels;
+  assert.deepEqual(loaded.paneHome[PANE], panels.paneHome[PANE]);
+  assert.equal(loaded.paneHome[PANE].zone, 'left');
+  DockBack(loaded, PANE);
+  assert.equal(DockZoneOf(loaded, PANE), 'left');
 });

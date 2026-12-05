@@ -154,6 +154,7 @@ function stackBody(panels, body, id)
     if (SCROLL_AS_ONE.has(id))
     {
         body.classList.add(classes.scrollsAsOne);
+        body.classList.toggle(classes.stickyHeads, PaneConfig.stickyHeads);
     }
     AppendNodes(body, children);
     if (!children.length)

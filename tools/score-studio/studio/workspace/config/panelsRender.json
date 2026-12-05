@@ -40,6 +40,7 @@
     "stack": "stack",
     "props": "props",
     "scrollsAsOne": "scrolls-as-one",
+    "stickyHeads": "sticky-heads",
     "emptyDrop": "empty-drop",
     "empty": "empty",
     "splitNode": "split-node",

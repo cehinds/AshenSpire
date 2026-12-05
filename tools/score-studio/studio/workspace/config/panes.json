@@ -46,6 +46,8 @@
   "$note_pinShows": "Which pane heads show the pin. undocked: only panes that are not docked (floating windows and auto-hidden panes); the pin docks them back where they last were (owner, 2026-12-05). top: also a dock's outermost pane heads, which auto-hide (owner, 2026-12-04). all: every pane head and section.",
   "$note_scrollAsOneStacks": "Stacks whose body carries one scroll bar for the whole pane: their panes grow to their content and the splitters between them go (owner, 2026-12-05). Empty: every pane scrolls on its own.",
   "scrollAsOneStacks": ["P"],
+  "$note_stickyHeads": "true: in a scrollAsOneStacks stack the Inspector head and card head stay pinned at the top while the rest scrolls (owner, 2026-12-05). false: they scroll away with it.",
+  "stickyHeads": true,
   "pinShows": "undocked",
   "pinModes": { "undocked": "undocked", "top": "top", "all": "all" },
   "dockBarMinPanes": 2,
