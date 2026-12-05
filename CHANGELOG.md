@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-05
 
+- **Score Studio design: one character model and a rule builder** ([#3276](https://github.com/cehinds/AshenSpire/pull/3276), `0.7.5.496`). Plans enemies and players as one kind of character, enemy moves as cards, a visual rule builder, and the path to editing the whole game in Studio.
 - **Score Studio coverage map** ([#3275](https://github.com/cehinds/AshenSpire/pull/3275), `0.7.5.496`). A table of what the game lets you set in Studio today, about a quarter, and a phased plan to reach all of it.
 - **Review branch tests pass again** ([#3273](https://github.com/cehinds/AshenSpire/pull/3273), `0.7.5.494`). Advanced settings now describe every Card art and Illustrated card number.
 - **Score Studio fixes from review** ([#3271](https://github.com/cehinds/AshenSpire/pull/3271), `0.7.5.492`). The pin on a hidden pane docks it even when its dock is auto-hidden, Follow the selection scrolls at once, gallery tiles fill after one section redraws, Save As refuses a layout that would not load again, and box art keeps its shape at the size caps.
