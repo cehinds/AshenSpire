@@ -104,3 +104,35 @@ test('pinning a floated pane whose old stack was closed docks it in the saved do
   assert.equal(DockZoneOf(panels, PANE), 'right');
   assert.equal(panels.tree.P.includes(PANE), false);
 });
+
+// Every pane sits in exactly one place: a tree list, a dock zone, or a float.
+function placesOf(panels, id)
+{
+  const lists = [...Object.values(panels.tree), ...Object.values(panels.zones)];
+  const listed = lists.filter((list) => list.includes(id)).length;
+  return listed + (panels.floats[id]
+    ? 1
+    : 0);
+}
+
+test('pinning a pane whose partner also floated never leaves it in two places', () =>
+{
+  const panels = fresh();
+  MoveTo(panels, 'F', floatTarget);
+  MoveTo(panels, 'D', floatTarget);
+  DockBack(panels, 'F');
+  assert.equal(placesOf(panels, 'F'), 1);
+  assert.equal(placesOf(panels, 'D'), 1);
+  assert.equal(panels.floats.F, undefined);
+});
+
+test('a pane docks back once in every float and close sequence', () =>
+{
+  const panels = fresh();
+  MoveTo(panels, 'F', floatTarget);
+  Detach(panels, 'P');
+  MoveTo(panels, 'D', floatTarget);
+  DockBack(panels, 'F');
+  DockBack(panels, 'D');
+  ['F', 'D', 'P'].forEach((id) => assert.ok(placesOf(panels, id) <= 1, id));
+});

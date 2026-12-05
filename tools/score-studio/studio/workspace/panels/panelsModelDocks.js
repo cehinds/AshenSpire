@@ -134,14 +134,16 @@ function restoreHome(panels, id, zone, home)
         return;
     }
     const partnerPlaced = home.partner
-        && IsReachable(panels, home.partner)
+        && DockZoneOf(panels, home.partner)
         && !HiddenEntryOf(panels, home.partner);
     if (partnerPlaced && home.kind === HomeKinds.Group)
     {
         JoinTabs(panels, id, home.partner);
         return;
     }
-    if (partnerPlaced && SplitBeside(panels, id, home.partner, besideSide(home)))
+    // SplitBeside may already have docked the pane in a fallback zone; never place it twice.
+    const split = partnerPlaced && SplitBeside(panels, id, home.partner, besideSide(home));
+    if (split || ContainerOf(panels, id))
     {
         return;
     }
