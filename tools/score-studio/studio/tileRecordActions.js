@@ -116,6 +116,7 @@ function duplicateLoadout(id)
         name,
         assignedClassId: source.assignedClassId,
         itemKeys: source.itemKeys,
+        boxArt: source.boxArt,
     });
     Toast(say(text.duplicated, { name }));
 }

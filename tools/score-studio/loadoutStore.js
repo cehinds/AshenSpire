@@ -5,6 +5,7 @@
 import loadoutConfig from './loadoutStore.json' with { type: 'json' };
 import { studioLoadouts as bundledLoadouts } from '../../src/content/generated/studioLoadouts.js';
 import { StudioText } from './studioText.js';
+import { WithBoxArt } from './studio/boxArt/boxArtModel.js';
 
 const SLUG_PATTERN = /[^a-z0-9]+/g;
 const SLUG_EDGES = /^_+|_+$/g;
@@ -40,7 +41,7 @@ function freshId(name, id)
 
 function normalize(row, now)
 {
-    return {
+    const normalized = {
         id: row.id,
         kind: loadoutConfig.kind,
         name: String(row.name || '').trim() || StudioText(loadoutConfig.defaultNameKey),
@@ -51,6 +52,7 @@ function normalize(row, now)
         createdAt: row.createdAt || now,
         updatedAt: now,
     };
+    return WithBoxArt(normalized, row.boxArt);
 }
 
 function announce()
@@ -161,7 +163,7 @@ export function ReplaceLoadouts(rows, { silent = false } = {})
     }
 }
 
-export function CreateLoadout({ name, assignedClassId = null, itemKeys = [] } = {})
+export function CreateLoadout({ name, assignedClassId = null, itemKeys = [], boxArt = null } = {})
 {
     const row = normalize(
         {
@@ -169,6 +171,7 @@ export function CreateLoadout({ name, assignedClassId = null, itemKeys = [] } = 
             name,
             assignedClassId,
             itemKeys,
+            boxArt,
         },
         new Date().toISOString(),
     );
