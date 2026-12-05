@@ -16,9 +16,9 @@ import {
     AnchorMenu,
     CloseMenu,
     MarkFocusKey,
-    MenuPosition,
     ShowMenu,
 } from '../tools/score-studio/studio/workspace/kit/menu.js';
+import { MenuPosition } from '../tools/score-studio/studio/workspace/kit/menuPlace.js';
 import {
     FilterChanges,
     FilterPopover,
