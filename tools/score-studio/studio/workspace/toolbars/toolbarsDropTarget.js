@@ -148,12 +148,16 @@ function clamp(value, low, high)
 function floatTarget(point, geometry)
 {
     const { frame, grab, size } = geometry;
+    const zoom = geometry.zoom || ONE;
     const width = frame.right - frame.left;
     const height = frame.bottom - frame.top;
+    // Measured in viewport pixels; the float is placed in the zoomed frame's own pixels.
+    const left = clamp(point.x - grab.x - frame.left, NONE, width - size.width);
+    const top = clamp(point.y - grab.y - frame.top, NONE, height - size.height);
     return {
         kind: ToolbarTargetKinds.Float,
-        x: clamp(point.x - grab.x - frame.left, NONE, width - size.width),
-        y: clamp(point.y - grab.y - frame.top, NONE, height - size.height),
+        x: left / zoom,
+        y: top / zoom,
     };
 }
 

@@ -8,6 +8,7 @@ const { drag } = rowB.toolbars;
 const { markKinds, markThicknessPx, markGapPx } = drag;
 const HALF = 2;
 const FIRST = 0;
+const ONE = 1;
 
 function width(rect)
 {
@@ -108,6 +109,7 @@ function newRowPosition(edge, row)
 export function ToolbarDropMark(target, geometry)
 {
     const { frame } = geometry;
+    const zoom = geometry.zoom || ONE;
     if (target.kind === ToolbarTargetKinds.Pane)
     {
         const head = geometry.paneHeads.find(candidate => candidate.paneId === target.paneId);
@@ -134,8 +136,8 @@ export function ToolbarDropMark(target, geometry)
     }
     return {
         kind: markKinds.float,
-        left: frame.left + target.x,
-        top: frame.top + target.y,
+        left: frame.left + target.x * zoom,
+        top: frame.top + target.y * zoom,
         width: geometry.size.width,
         height: geometry.size.height,
     };

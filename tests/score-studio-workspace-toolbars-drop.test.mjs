@@ -194,6 +194,15 @@ test('drop: a hidden row keeps its stored place, so new rows use stored numbers'
     assert.equal(second.row, 2);
 });
 
+test('drop: under zoom the float lands in the zoomed frame own pixels', () =>
+{
+    const ZOOM = 1.25;
+    const zoomed = geometry({ zoom: ZOOM });
+    const target = drop.ResolveToolbarDrop({ x: 400, y: 400 }, zoomed);
+    assert.equal(target.x * ZOOM, 400 - zoomed.grab.x - FRAME.left);
+    assert.equal(target.y * ZOOM, 400 - zoomed.grab.y - FRAME.top);
+});
+
 const mark = await import('../tools/score-studio/studio/workspace/toolbars/toolbarsDropMark.js');
 
 const MARK_CASES = [

@@ -2,6 +2,7 @@
 // that can take a toolbar. Plain { left, top, right, bottom } boxes for the pure resolver.
 import render from '../config/panelsRender.json' with { type: 'json' };
 import rowB from '../config/rowB.json' with { type: 'json' };
+import { KitZoom } from '../kit/kitHost.js';
 import { ToolbarHost } from './toolbarsRender.js';
 
 const { toolbars } = rowB;
@@ -117,6 +118,7 @@ export function MeasureGeometry(grab, size)
     const frame = document.querySelector(drag.frameSelector);
     return {
         frame: RectOf(frame),
+        zoom: KitZoom(),
         grab,
         size,
         edges: Object.fromEntries(edges.map(edge => [edge, edgeGeometry(edge)])),
