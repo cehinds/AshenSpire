@@ -19,6 +19,18 @@
     gap: 6px;
 }
 
+/* The workspace's Playtest head holds the one Reload control, so the old toolbar's is hidden. */
+body.studio-body #btn-play-reload
+{
+    display: none;
+}
+
+.tool-group
+{
+    display: inline-flex;
+    gap: 2px;
+}
+
 .play-viewport-switch
 {
     display: inline-flex;

@@ -16,16 +16,19 @@
       "center": {
         "$note": "The Run in choice that opens the game beside the gallery.",
         "label": "Tab in C",
+        "short": "New tab",
         "tip": "Run as a tab beside the Gallery, like a VS document."
       },
       "side": {
         "$note": "The Run in choice that opens the game in the left dock.",
         "label": "Side pane",
+        "short": "Side pane",
         "tip": "Run in its own pane on the left."
       },
       "float": {
         "$note": "The Run in choice that opens the game in a floating window.",
         "label": "Floating window",
+        "short": "Window",
         "tip": "Run in a window you can drag anywhere."
       }
     }
