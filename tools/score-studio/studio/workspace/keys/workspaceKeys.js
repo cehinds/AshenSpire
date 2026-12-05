@@ -10,6 +10,11 @@ const {
 } = keyTable;
 const NO_ARGUMENT = undefined;
 
+function isFocusScope(binding)
+{
+    return binding.scope === scopes.code || binding.scope === scopes.explorer;
+}
+
 function digitOf(event)
 {
     const code = event.code ?? '';
@@ -71,7 +76,7 @@ function argumentOf(binding, event)
         : NO_ARGUMENT;
 }
 
-function isAvailable(binding, isTyping, inCode)
+function isAvailable(binding, isTyping, place)
 {
     if (binding.scope === scopes.outsideText)
     {
@@ -79,21 +84,28 @@ function isAvailable(binding, isTyping, inCode)
     }
     if (binding.scope === scopes.code)
     {
-        return inCode;
+        return place.inCode;
+    }
+    if (binding.scope === scopes.explorer)
+    {
+        return place.inExplorer && !isTyping;
     }
     return true;
 }
 
 /**
- * Every binding the event may run, as { binding, argument }, a code-scope one first while the
- * focus is in the Code view. A scope that leaves text fields alone is skipped while typing.
+ * Every binding the event may run, as { binding, argument }, a code or explorer scope one first
+ * while the focus is in that view. A scope that leaves text fields alone is skipped while typing.
  */
-export function FindBindings(bindings, event, isTyping, inCode = false)
+export function FindBindings(bindings, event, isTyping, inCode = false, inExplorer = false)
 {
+    const place = {
+        inCode,
+        inExplorer,
+    };
     return bindings
-        .filter((item) => EventMatches(item, event) && isAvailable(item, isTyping, inCode))
-        .sort((first, second) => Number(second.scope === scopes.code)
-            - Number(first.scope === scopes.code))
+        .filter((item) => EventMatches(item, event) && isAvailable(item, isTyping, place))
+        .sort((first, second) => Number(isFocusScope(second)) - Number(isFocusScope(first)))
         .map((binding) => ({
             binding,
             argument: argumentOf(binding, event),
@@ -101,9 +113,9 @@ export function FindBindings(bindings, event, isTyping, inCode = false)
 }
 
 /** The first binding the event runs (see FindBindings), or null. */
-export function FindBinding(bindings, event, isTyping, inCode = false)
+export function FindBinding(bindings, event, isTyping, inCode = false, inExplorer = false)
 {
-    return FindBindings(bindings, event, isTyping, inCode)[0] ?? null;
+    return FindBindings(bindings, event, isTyping, inCode, inExplorer)[0] ?? null;
 }
 
 function normalizedKeys(binding)
