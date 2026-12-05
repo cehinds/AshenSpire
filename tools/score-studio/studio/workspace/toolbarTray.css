@@ -23,6 +23,30 @@
 .frame > #tray-bottom { grid-column: 1 / -1; grid-row: 4; }
 .frame > .status-bar { grid-column: 1 / -1; grid-row: 5; }
 
+.frame > .env-banner { grid-column: 1 / -1; }
+
+/* The environment banner takes its own row, so every row below it moves down one. */
+.frame.has-banner-top
+{
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+}
+
+.frame.has-banner-top > .env-banner { grid-row: 1; }
+.frame.has-banner-top > .topbar { grid-row: 2; }
+.frame.has-banner-top > .b-row { grid-row: 3; }
+.frame.has-banner-top > #tray-left,
+.frame.has-banner-top > .body,
+.frame.has-banner-top > #tray-right { grid-row: 4; }
+.frame.has-banner-top > #tray-bottom { grid-row: 5; }
+.frame.has-banner-top > .status-bar { grid-row: 6; }
+
+.frame.has-banner-bottom
+{
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+}
+
+.frame.has-banner-bottom > .env-banner { grid-row: 6; }
+
 .tb-tray
 {
     display: flex;
