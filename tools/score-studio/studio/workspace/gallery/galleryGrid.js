@@ -10,13 +10,18 @@ import { KindOfSection } from '../panels/panelsShared.js';
 import { El } from '../kit/el.js';
 import {
     BeginFaces,
+    ForgetDetachedFaces,
     ForgetFacesIn,
     KeepFaces,
 } from './galleryFaces.js';
 import { GalleryEntries } from './galleryStudioSource.js';
 import { NewTile } from './galleryNew.js';
 import { ListColumnsFor } from './galleryInfo.js';
-import { ForgetAllWaitingFills, ForgetWaitingFillsIn } from './galleryLazy.js';
+import {
+    ForgetAllWaitingFills,
+    ForgetDetachedFills,
+    ForgetWaitingFillsIn,
+} from './galleryLazy.js';
 import { ListHead, ListTracks } from './galleryListRow.js';
 import { RenderTile } from './galleryTile.js';
 import { ModeClassOf, ViewOf } from './galleryViews.js';
@@ -47,10 +52,13 @@ export function ConfigureGallery(changes)
 }
 
 // All sections of one paint share one read of Studio's data and one run of the face watcher.
+// A new pass first lets go of holders an earlier pass built and the dock then threw away.
 function sharedEntries()
 {
     if (!pass)
     {
+        ForgetDetachedFaces();
+        ForgetDetachedFills();
         pass = GalleryEntries();
         KeepFaces(pass);
         queueMicrotask(() =>

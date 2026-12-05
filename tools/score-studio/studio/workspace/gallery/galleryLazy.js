@@ -22,6 +22,12 @@ export function ForgetWaitingFillsIn(holder)
     lazyFacts.ForgetWithin(holder);
 }
 
+/** Forgets the waiting tiles of holders that were thrown away (no longer in the page). */
+export function ForgetDetachedFills()
+{
+    lazyFacts.ForgetDetached();
+}
+
 /** Forgets every tile still waiting; a redraw of the whole gallery calls it first. */
 export function ForgetAllWaitingFills()
 {

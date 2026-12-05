@@ -3,7 +3,7 @@
 
 /**
  * A lazy renderer: Watch(node, draw) draws once when visible; Reset forgets every pending node;
- * ForgetWithin(root) forgets only those inside root.
+ * ForgetWithin(root) forgets only those inside root; ForgetDetached those no longer in the page.
  */
 export function CreateLazyRenderer(createObserver)
 {
@@ -25,6 +25,15 @@ export function CreateLazyRenderer(createObserver)
         }
     }
 
+    function forgetWhere(matches)
+    {
+        for (const node of [...pending.keys()].filter(matches))
+        {
+            pending.delete(node);
+            observer?.unobserve(node);
+        }
+    }
+
     return {
         Watch(node, draw)
         {
@@ -39,14 +48,11 @@ export function CreateLazyRenderer(createObserver)
         },
         ForgetWithin(root)
         {
-            for (const node of [...pending.keys()])
-            {
-                if (root.contains(node))
-                {
-                    pending.delete(node);
-                    observer?.unobserve(node);
-                }
-            }
+            forgetWhere((node) => root.contains(node));
+        },
+        ForgetDetached()
+        {
+            forgetWhere((node) => !node.isConnected);
         },
         Reset()
         {

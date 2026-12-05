@@ -87,3 +87,16 @@ test('ForgetWithin drops only the pending nodes inside the root', () =>
   ]);
   assert.deepEqual(drawn, [outside.name]);
 });
+
+test('ForgetDetached drops only the pending nodes no longer in the page', () =>
+{
+  const { state, factory } = fakeObserverFactory();
+  const lazy = CreateLazyRenderer(factory);
+  const shown = { isConnected: true };
+  const thrownAway = { isConnected: false };
+  lazy.Watch(shown, () => {});
+  lazy.Watch(thrownAway, () => {});
+  lazy.ForgetDetached();
+  assert.equal(state.watched.has(shown), true);
+  assert.equal(state.watched.has(thrownAway), false);
+});

@@ -85,6 +85,12 @@ export function ForgetFacesIn(holder)
     lazyFaces.ForgetWithin(holder);
 }
 
+/** Forgets the waiting faces no longer in the page; a tile that keeps one watches it again. */
+export function ForgetDetachedFaces()
+{
+    lazyFaces.ForgetDetached();
+}
+
 /** Starts a redraw of the whole gallery: faces still waiting are watched again by their tiles. */
 export function BeginFaces()
 {
