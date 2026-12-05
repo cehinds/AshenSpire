@@ -1,0 +1,182 @@
+/* The movable toolbars: trays on the four edges, bars with a grip, pane rows and floats.
+   Placement and ids are in config/rowB.json toolbars; the sizes below are this sheet's own. */
+:root
+{
+    --tb-gap: 6px;
+    --tb-pad: 8px 10px;
+    --tb-pin-reserve: 40px;
+    --tb-search-w: 240px;
+    --tb-search-w-side: 150px;
+    --tb-grip-w: 8px;
+}
+
+.frame
+{
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+}
+
+.frame > .topbar { grid-column: 1 / -1; grid-row: 1; }
+.frame > .b-row { grid-column: 1 / -1; grid-row: 2; }
+.frame > #tray-left { grid-column: 1; grid-row: 3; }
+.frame > .body { grid-column: 2; grid-row: 3; }
+.frame > #tray-right { grid-column: 3; grid-row: 3; }
+.frame > #tray-bottom { grid-column: 1 / -1; grid-row: 4; }
+.frame > .status-bar { grid-column: 1 / -1; grid-row: 5; }
+
+.tb-tray
+{
+    display: flex;
+    min-width: 0;
+    gap: var(--tb-gap);
+}
+
+.tb-edge-bottom,
+.tb-edge-left,
+.tb-edge-right { background: var(--panel); }
+
+.tb-tray:empty { display: none; }
+
+.tb-tray-row
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tb-gap);
+    min-width: 0;
+}
+
+.tb-tray-row[hidden],
+.tb-bar[hidden] { display: none; }
+
+/* The top tray is Row B's own #toolbar: a column of rows, the pin at its far right. */
+#toolbar.tb-tray
+{
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--tb-pad);
+}
+
+#toolbar.tb-tray > .tb-tray-row:first-child { padding-right: var(--tb-pin-reserve); }
+
+#toolbar.tb-tray > #tb-pin
+{
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    height: var(--control-h);
+    display: flex;
+    align-items: center;
+}
+
+.tb-edge-bottom
+{
+    flex-direction: column;
+    padding: var(--tb-pad);
+    border-top: 1px solid var(--line);
+}
+
+.tb-edge-left,
+.tb-edge-right
+{
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 6px;
+}
+
+.tb-edge-left { border-right: 1px solid var(--line); }
+.tb-edge-right { border-left: 1px solid var(--line); }
+
+.tb-vertical > .tb-tray-row
+{
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+}
+
+.tb-bar
+{
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tb-gap);
+    min-width: 0;
+    padding-right: var(--tb-gap);
+}
+
+.tb-bar:not(:last-child) { border-right: 1px solid var(--line); }
+
+.tb-vertical .tb-bar
+{
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 0 var(--tb-gap);
+}
+
+.tb-vertical .tb-bar:not(:last-child)
+{
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.tb-bar .search { width: var(--tb-search-w); }
+.tb-vertical .tb-bar .search { width: var(--tb-search-w-side); }
+
+.tb-grip
+{
+    flex: none;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tb-grip-w);
+    color: var(--muted);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    line-height: 1;
+}
+
+.tb-grip:hover { color: var(--fg); }
+
+.tb-vertical .tb-grip
+{
+    width: auto;
+    height: var(--tb-grip-w);
+}
+
+.tb-pane-row
+{
+    flex: none;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+}
+
+#toolbar-floats
+{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: var(--z-floatingPanes, 16);
+}
+
+.tb-float
+{
+    position: absolute;
+    pointer-events: auto;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+}
+
+.tb-float-title
+{
+    padding: 2px 8px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.tb-float > .tb-bar { padding: 6px 8px; border: 0; }
