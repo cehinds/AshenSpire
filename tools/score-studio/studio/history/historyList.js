@@ -11,7 +11,8 @@ function uniqueAreaTexts(areas, text)
     return [...new Set(keys)].map((key) => text(key));
 }
 
-function labelOf(entry, text)
+/** The name of a timeline entry: what changed to reach that state. */
+export function EntryLabel(entry, text)
 {
     if (entry.index === FIRST)
     {
@@ -28,7 +29,7 @@ function makeRow(document, entry, text, onPick)
     const row = document.createElement(VIEW.rowTag);
     row.setAttribute(VIEW.typeAttribute, VIEW.buttonType);
     row.className = VIEW.rowClass;
-    row.textContent = labelOf(entry, text);
+    row.textContent = EntryLabel(entry, text);
     row.classList.toggle(VIEW.currentClass, entry.kind === KINDS.current);
     row.classList.toggle(VIEW.futureClass, entry.kind === KINDS.future);
     if (entry.kind === KINDS.current)

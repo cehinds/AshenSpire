@@ -21,24 +21,31 @@ import {
     SetFilterQuery,
     SubscribeGalleryFilter,
 } from './galleryFilterState.js';
+import {
+    InstallHistoryButtons,
+    PaintHistoryButtons,
+} from './rowBHistory.js';
 import { BuildCodeTools } from './rowBCodeTools.js';
 import { RenderToolbarExtras } from './rowBDisplay.js';
 import { StudioClassNames, StudioFallbackEntries } from './rowBEntries.js';
 import { BindGalleryFilter } from './rowBFilter.js';
 import { InstallToolbarMenus } from './rowBToolbarMenus.js';
 import {
+    ArrangeBars,
+    SyncBarVisibility,
+    ToolbarBars,
+    ToolbarControls,
+} from '../toolbars/toolbarsRender.js';
+import {
     IsPartShown,
     LoadToolbarPrefs,
     SaveToolbarPrefs,
 } from './rowBToolbarPrefs.js';
 import {
-    HistoryAvailable,
-    RedoChange,
     SelectShown,
     ShownSelectionState,
     SyncStudioSearch,
     SyncStudioToolbar,
-    UndoChange,
 } from './rowBStudio.js';
 
 const { ids, classes, peek, toolbarOrder, textKeys } = rowB;
@@ -48,8 +55,6 @@ const ui = {
     pinned: true,
     peekTimer: null,
 };
-const HISTORY_UNDO_INDEX = 0;
-const HISTORY_REDO_INDEX = 1;
 const ROW_STUDIO_EVENTS = [
     StudioEventNames.content,
     StudioEventNames.history,
@@ -67,7 +72,7 @@ function toolbarNode()
 
 function keyedControls()
 {
-    return [...toolbarNode().children].filter(node => node.dataset[toolbarOrder.keyAttribute]);
+    return [...ToolbarControls().values()];
 }
 
 /** The row's control keys in the order shown, with any control the order lacks last. */
@@ -109,12 +114,8 @@ function renderToolbar()
     byId(ids.kindDropdown).hidden = true;
     byId(ids.classDropdown).hidden = true;
     byId(ids.codeTools).replaceChildren(BuildCodeTools());
-    const byKey = new Map(keyedControls().map(node => [
-        node.dataset[toolbarOrder.keyAttribute],
-        node,
-    ]));
-    ui.prefs.order = ArrangedKeys(ui.prefs.order, [...byKey.keys()]);
-    ui.prefs.order.forEach(key => toolbar.append(byKey.get(key)));
+    ui.prefs.order = ArrangedKeys(ui.prefs.order, [...ToolbarControls().keys()]);
+    ArrangeBars(ui.prefs.order);
     toolbar.append(ToolbarPin());
     ApplyToolbarVisibility();
 }
@@ -130,6 +131,7 @@ export function ApplyToolbarVisibility()
             node.hidden = !IsPartShown(ui.prefs, key);
         }
     });
+    SyncBarVisibility();
 }
 
 /** Where the row stands for the menus that change it. */
@@ -237,21 +239,13 @@ function paintSelectAll(rows)
     box.indeterminate = selected === null;
 }
 
-function paintHistory()
-{
-    const buttons = byId(ids.history).children;
-    const available = HistoryAvailable();
-    buttons[HISTORY_UNDO_INDEX].disabled = !available.undo;
-    buttons[HISTORY_REDO_INDEX].disabled = !available.redo;
-}
-
 function paintRow()
 {
     const rows = FilteredEntries();
     RenderToolbarExtras(rows.length);
     ApplyToolbarVisibility();
     paintSelectAll(rows);
-    paintHistory();
+    PaintHistoryButtons();
 }
 
 function bindSearch()
@@ -271,29 +265,24 @@ function bindSelectAll()
     });
 }
 
-function bindHistory()
-{
-    const buttons = [...byId(ids.history).children];
-    buttons.forEach(button => button.addEventListener(rowB.events.mouseDown, event =>
-    {
-        event.preventDefault();
-    }));
-    buttons[HISTORY_UNDO_INDEX].addEventListener(DomEvent.Click, UndoChange);
-    buttons[HISTORY_REDO_INDEX].addEventListener(DomEvent.Click, RedoChange);
-}
-
 function bindReorder()
 {
-    MakeReorderable(toolbarNode(), {
+    ToolbarBars().forEach(bar => MakeReorderable(bar, {
         itemSelector: toolbarOrder.itemSelector,
-        axis: REORDER_AXIS,
+        // Read at each move: a bar in a left or right tray runs down, so it reorders by y.
+        get axis()
+        {
+            return bar.closest(rowB.toolbars.selectors.vertical)
+                ? kit.reorder.verticalAxis
+                : REORDER_AXIS;
+        },
         allowControls: true,
         onMove: (from, to, keys) =>
         {
             ReorderSubset(ui.prefs.order, key => key, keys, from, to);
             SetToolbarPrefs(ui.prefs);
         },
-    });
+    }));
 }
 
 function followStudio()
@@ -332,12 +321,12 @@ export function InstallRowB()
         SetEntriesSource(StudioFallbackEntries);
     }
     SetClassVocabulary(StudioClassNames());
+    InstallHistoryButtons();
     renderToolbar();
     applyChrome();
     BindGalleryFilter(byId(ids.filter), EntriesSourceRows);
     bindSearch();
     bindSelectAll();
-    bindHistory();
     bindReorder();
     InstallToolbarMenus(toolbarHost());
     bindToolbarPeek();

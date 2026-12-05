@@ -18,11 +18,17 @@ function ruleText(rule)
     return `  ${rule.selector} { ${declarationBlock(rule.declarations)} }`;
 }
 
+/** The media query that is true on a phone, as matchMedia and the rules' media block read it. */
+export function PhoneMediaQuery()
+{
+    return `(max-width: ${responsive.phoneMaxWidthPx}px)`;
+}
+
 /** The CSS the phone layout adds: one media block holding every rule of the config. */
 export function PhoneLayoutCss()
 {
     const rules = responsive.rules.map(ruleText);
-    const query = `@media (max-width: ${responsive.phoneMaxWidthPx}px) {`;
+    const query = `@media ${PhoneMediaQuery()} {`;
     return [query, ...rules, BLOCK_END].join(RULE_SEPARATOR);
 }
 

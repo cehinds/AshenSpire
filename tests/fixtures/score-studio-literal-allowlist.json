@@ -969,6 +969,12 @@
     "tools/score-studio/studio/workspace/gallery/rowBFilter.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/gallery/rowBHistory.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/gallery/rowBHistorySteps.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/gallery/rowBStudio.js": {
       "max": 0
     },
@@ -1492,7 +1498,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/responsive/phoneLayout.js": {
-      "max": 10
+      "max": 12
     },
     "tools/score-studio/studio/workspace/settings/appSettings.js": {
       "max": 4
@@ -1508,6 +1514,33 @@
     },
     "tools/score-studio/studio/workspace/status/viewScale.js": {
       "max": 32
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsDrag.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsDragView.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsDropMark.js": {
+      "max": 9
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsDropTarget.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsInstall.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsMeasure.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsMenu.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsModel.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/toolbars/toolbarsRender.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/topbar/branchMenu.js": {
       "max": 3

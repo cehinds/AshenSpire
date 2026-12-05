@@ -1,9 +1,9 @@
-// How people reach Customize toolbar: two rows in the Window menu's Show section, and a
+// How people reach Customize toolbar: two rows in View > Toolbars, and a
 // right-click on row B. The host is row B's own prefs and pin, passed in so nothing is cyclic.
 import rowB from '../config/rowB.json' with { type: 'json' };
 import topbar from '../config/topbar.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
-import { RegisterShowRows } from '../menus/menuChrome.js';
+import { RegisterMenuSection } from '../menus/menubar.js';
 import { OpenCustomize } from './rowBCustomize.js';
 
 const { customize, ids } = rowB;
@@ -48,6 +48,6 @@ function bindContextMenu(host)
 /** Adds the Window menu rows and the right-click on row B. */
 export function InstallToolbarMenus(host)
 {
-    RegisterShowRows(() => showRows(host));
+    RegisterMenuSection(rowB.toolbars.menuSection, () => showRows(host));
     bindContextMenu(host);
 }
