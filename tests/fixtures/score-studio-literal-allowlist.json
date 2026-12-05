@@ -846,8 +846,29 @@
     "tools/score-studio/studio/workspace/dialogs/dialogMarkup.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/explorer/explorerCommands.js": {
+      "max": 8
+    },
+    "tools/score-studio/studio/workspace/explorer/explorerDnd.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/explorer/explorerDrop.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/explorer/explorerFilters.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/explorer/explorerInstall.js": {
       "max": 0
+    },
+    "tools/score-studio/studio/workspace/explorer/explorerKeys.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/workspace/explorer/explorerMenu.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/workspace/explorer/explorerMenuModel.js": {
+      "max": 1
     },
     "tools/score-studio/studio/workspace/explorer/explorerModel.js": {
       "max": 3
@@ -855,8 +876,14 @@
     "tools/score-studio/studio/workspace/explorer/explorerSource.js": {
       "max": 0
     },
+    "tools/score-studio/studio/workspace/explorer/explorerStore.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/explorer/explorerToolbar.js": {
+      "max": 11
+    },
     "tools/score-studio/studio/workspace/explorer/explorerView.js": {
-      "max": 21
+      "max": 16
     },
     "tools/score-studio/studio/workspace/gallery/galleryActions.js": {
       "max": 4
@@ -967,10 +994,13 @@
       "max": 5
     },
     "tools/score-studio/studio/workspace/hosted/outputPane.js": {
-      "max": 21
+      "max": 24
     },
     "tools/score-studio/studio/workspace/hosted/outputRows.js": {
       "max": 12
+    },
+    "tools/score-studio/studio/workspace/hosted/outputWrap.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/hosted/playPane.js": {
       "max": 22
@@ -1276,7 +1306,7 @@
       "max": 3
     },
     "tools/score-studio/studio/workspace/panels/panelsFloat.js": {
-      "max": 8
+      "max": 9
     },
     "tools/score-studio/studio/workspace/panels/panelsFloatWindows.js": {
       "max": 0

@@ -19,17 +19,18 @@ import {
     IsTabGroup,
     ListForContainerKey,
     ListForKey,
-    PlacedPanel,
     ZoneOf,
 } from './panelsQueries.js';
 import {
     Ids,
     ONE,
+    PaneConfig,
     ZERO,
 } from './panelsShared.js';
 
 const DOCK_NAME_KEY_PREFIX = 'workspacePanels.docks.';
 const FIRST_INDEX = ZERO;
+const DEFAULT_DOCK_ZONE = PaneConfig.defaultHomeZone;
 const SIDE_BEFORE = { x: 'left', y: 'top' };
 const SIDE_AFTER = { x: 'right', y: 'bottom' };
 
@@ -39,6 +40,23 @@ export function SetAutoHide(panels, zone, hidden)
     panels.autoHide[zone] = hidden;
 }
 
+function placeOf(panels, id)
+{
+    const owner = ContainerOf(panels, id);
+    if (!DockZoneOf(panels, id) || !owner)
+    {
+        return null;
+    }
+    const siblings = owner.list.filter((item) => item !== id);
+    return {
+        key: owner.key,
+        index: owner.list.indexOf(id),
+        partner: siblings[FIRST_INDEX] || null,
+        kind: HomeKind(panels, owner.key),
+        axis: ContainerAxis(panels, owner.key),
+    };
+}
+
 /**
  * Hides one pane to its dock's edge and remembers its place. Returns false when the pane is
  * not in a dock.
@@ -46,19 +64,12 @@ export function SetAutoHide(panels, zone, hidden)
 export function HidePane(panels, id)
 {
     const zone = DockZoneOf(panels, id);
-    const owner = ContainerOf(panels, id);
-    if (!zone || !owner)
+    const place = placeOf(panels, id);
+    if (!place)
     {
         return false;
     }
-    const siblings = owner.list.filter((item) => item !== id);
-    panels.paneHome[id] = {
-        key: owner.key,
-        index: owner.list.indexOf(id),
-        partner: siblings[FIRST_INDEX] || null,
-        kind: HomeKind(panels, owner.key),
-        axis: ContainerAxis(panels, owner.key),
-    };
+    panels.paneHome[id] = place;
     Detach(panels, id);
     NormalizeTabGroups(panels);
     NormalizeSplits(panels);
@@ -66,11 +77,38 @@ export function HidePane(panels, id)
     return true;
 }
 
+/** Remembers where a docked or auto-hidden pane sits (and its dock) just before it floats. */
+export function RememberDockedPlace(panels, id)
+{
+    const place = placeOf(panels, id);
+    if (place)
+    {
+        panels.paneHome[id] = { ...place, zone: DockZoneOf(panels, id) };
+        return;
+    }
+    const hiddenZone = HiddenZoneOf(panels, id);
+    if (hiddenZone && panels.paneHome[id])
+    {
+        panels.paneHome[id].zone = hiddenZone;
+        return;
+    }
+    if (!panels.floats[id])
+    {
+        delete panels.paneHome[id];
+    }
+}
+
+// Only a container in a dock counts: a floating or well one is not a place to dock back to.
+function isDocked(panels, key)
+{
+    return key.startsWith(Ids.zoneKeyPrefix) || Boolean(DockZoneOf(panels, key));
+}
+
 // The old container counts only if it still holds the old partner; ids are reused once freed.
 function homeList(panels, home)
 {
     const list = ListForKey(panels, home.key);
-    if (!list)
+    if (!list || !isDocked(panels, home.key))
     {
         return null;
     }
@@ -101,14 +139,16 @@ function restoreHome(panels, id, zone, home)
         return;
     }
     const partnerPlaced = home.partner
-        && PlacedPanel(panels, home.partner)
+        && DockZoneOf(panels, home.partner)
         && !HiddenEntryOf(panels, home.partner);
     if (partnerPlaced && home.kind === HomeKinds.Group)
     {
         JoinTabs(panels, id, home.partner);
         return;
     }
-    if (partnerPlaced && SplitBeside(panels, id, home.partner, besideSide(home)))
+    // SplitBeside may already have docked the pane in a fallback zone; never place it twice.
+    const split = partnerPlaced && SplitBeside(panels, id, home.partner, besideSide(home));
+    if (split || ContainerOf(panels, id))
     {
         return;
     }
@@ -141,6 +181,21 @@ export function Redock(panels, zone, id)
         return;
     }
     SetAutoHide(panels, zone, false);
+}
+
+/** Docks a floating pane back where it sat before it floated. False when nothing is remembered. */
+export function DockFloat(panels, id)
+{
+    const home = panels.paneHome[id];
+    if (!home || !panels.floats[id])
+    {
+        return false;
+    }
+    delete panels.floats[id];
+    delete panels.paneHome[id];
+    restoreHome(panels, id, home.zone || DEFAULT_DOCK_ZONE, home);
+    NormalizeTabGroups(panels);
+    return true;
 }
 
 function nextDockId(panels)

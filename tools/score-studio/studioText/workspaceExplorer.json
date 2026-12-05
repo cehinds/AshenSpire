@@ -5,10 +5,10 @@
     "search": "Search Solution Explorer",
     "searchLabel": "Search Solution Explorer",
     "favoritesTip": "Show favorites only",
-    "changesTip": "Show pending changes only",
+    "changesTip": "Changed: show records with unsaved changes",
     "collapseTip": "Collapse All",
-    "syncTip": "Sync with Active Document",
-    "newFileTip": "New File…",
+    "syncTip": "Follow the selection",
+    "newFileTip": "New…",
     "sectionLabel": "AshenSpire ({count})",
     "nothing": "Nothing matches.",
     "folderTip": "{path}. Click to fold.",
@@ -60,5 +60,38 @@
       "apply": "Apply",
       "discard": "Discard"
     }
+  },
+  "menu": {
+    "$note": "The explorer's right-click menu entries and the tip of a disabled one.",
+    "newCard": "New card…",
+    "newDeck": "New deck…",
+    "newLoadout": "New loadout…",
+    "newItem": "New item…",
+    "newItemWhy": "Studio cannot make equipment yet.",
+    "toggleFold": "Fold or unfold",
+    "openInCode": "Open in Code",
+    "showInGallery": "Show in gallery",
+    "rename": "Rename…",
+    "duplicate": "Duplicate",
+    "delete": "Delete…",
+    "copyPath": "Copy path",
+    "copyName": "Copy name",
+    "showInGit": "Show in Git changes",
+    "showInGitWhy": "The Git pane shows branches only."
+  },
+  "filters": {
+    "$note": "The tips of the explorer's filter buttons.",
+    "activeTip": "Active: the selected record, open lists and open Code tabs",
+    "changedTip": "Changed: records with unsaved changes",
+    "contentOnlyTip": "Content only: hide engine and tool folders",
+    "syncTip": "Follow the selection: reveal the selected record's file",
+    "nothingFiltered": "Nothing matches the filters."
+  },
+  "ask": {
+    "$note": "The explorer's dialogs and toasts.",
+    "renameTitle": "Rename {name}",
+    "renameConfirm": "Rename",
+    "renameText": "Studio renames the record as one Undo step.",
+    "copied": "Copied {text}"
   }
 }

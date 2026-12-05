@@ -18,8 +18,8 @@
   "mockup": {
     "defaultPath": "docs/design/mockup/studio-workspace-mockup.html",
     "clearStorageKeys": ["ashenspire.studioMockup.state.v1"],
-    "$note_normaliseCss": "Lays out the mockup for the compare; the view button keeps one icon (owner, 2026-12-04: it shows the last picked choice); docks have no dock bar and every pane head starts at 10px, one grip column; only a dock's outermost head keeps its pin (owner, 2026-12-04).",
-    "normaliseCss": ".controls,.notes,.lbl{display:none!important}body{margin:0!important}.page,.frame-wrap{padding:0!important;gap:0!important;margin:0!important}.frame{height:100vh!important}.view-btn .ic:first-child{display:none!important}.dock-bar{display:none!important}.node-head{padding-left:10px!important}.node .node>.node-head>.ctl.icon.pin,.section-label>.ctl.icon.pin{display:none!important}"
+    "$note_normaliseCss": "Lays out the mockup for the compare; the view button keeps one icon (owner, 2026-12-04: it shows the last picked choice); docks have no dock bar and every pane head starts at 10px, one grip column; only a dock's outermost head keeps its pin (owner, 2026-12-04); the Inspector scrolls as one, its panes grown to their content and no splitter between them (owner, 2026-12-05).",
+    "normaliseCss": ".controls,.notes,.lbl{display:none!important}body{margin:0!important}.page,.frame-wrap{padding:0!important;gap:0!important;margin:0!important}.frame{height:100vh!important}.view-btn .ic:first-child{display:none!important}.dock-bar{display:none!important}.node-head{padding-left:10px!important}.node .node>.node-head>.ctl.icon.pin,.section-label>.ctl.icon.pin{display:none!important}.node-body.stack[data-stack=P]{overflow-y:auto!important}.node-body.stack[data-stack=P]>.node{flex:0 0 auto!important}.node-body.stack[data-stack=P] .props{overflow:visible!important;flex:0 0 auto!important}.node-body.stack[data-stack=P]>.stack-splitter{display:none!important}"
   },
   "$note_studio": "layout=mockup is no built-in layout, so the page starts from the raw mockup arrangement.",
   "studio": {
@@ -54,7 +54,27 @@
     ],
     "gap": ["row-gap", "column-gap"]
   },
+  "$note_flowPresets": "Below the Inspector's cards the panes grow to their content and scroll as one (owner, 2026-12-05), so their y (and #props height) follow the card's content, not the mockup's; the Flow presets leave those out.",
   "presets": {
+    "growing": {
+      "compare": ["x", "w"],
+      "styles": ["background-color", "border", "border-radius", "padding", "gap"]
+    },
+    "containerFlow": {
+      "compare": ["x", "w", "h"],
+      "styles": ["background-color", "border", "border-radius", "padding", "gap"]
+    },
+    "controlFlow": {
+      "compare": ["x", "h"],
+      "styles": [
+        "color", "font-family", "font-size", "font-weight", "line-height",
+        "background-color", "border", "border-radius", "padding", "gap"
+      ]
+    },
+    "textFlow": {
+      "compare": ["x", "h"],
+      "styles": ["color", "font-family", "font-size", "font-weight", "line-height"]
+    },
     "text": {
       "compare": ["x", "y", "h"],
       "styles": ["color", "font-family", "font-size", "font-weight", "line-height"]
@@ -124,7 +144,7 @@
     { "area": "d-head", "selector": ".d-head .name-edit", "preset": "control" },
     { "area": "d-head", "selector": ".d-head .d-view", "preset": "control" },
     { "area": "d-head", "selector": ".d-head .d-right .lock", "preset": "control" },
-    { "area": "inspector", "selector": "#props", "preset": "container" },
+    { "area": "inspector", "selector": "#props", "preset": "growing" },
     { "area": "inspector", "selector": ".e-section", "preset": "container" },
     { "area": "section-label", "selector": ".section-label", "preset": "text", "styles": ["border", "padding", "background-color"] },
     { "area": "section-label", "selector": ".section-label .add-link", "preset": "text" },
@@ -133,12 +153,12 @@
     { "area": "inspector", "selector": ".e-section .row .ctl", "preset": "control" },
     { "area": "inspector", "selector": ".section-splitter", "preset": "container" },
     { "area": "inspector", "selector": ".stack-splitter", "preset": "container" },
-    { "area": "inspector", "selector": ".f-tools", "preset": "container" },
-    { "area": "inspector", "selector": ".f-tools .ctl", "preset": "control" },
-    { "area": "inspector", "selector": "#btn-pane-filter", "preset": "control" },
-    { "area": "inspector", "selector": "#pane-list .list-row", "preset": "container" },
-    { "area": "inspector", "selector": ".f-footer", "preset": "container" },
-    { "area": "inspector", "selector": ".h-summary", "preset": "text" },
+    { "area": "inspector", "selector": ".f-tools", "preset": "containerFlow" },
+    { "area": "inspector", "selector": ".f-tools .ctl", "preset": "controlFlow" },
+    { "area": "inspector", "selector": "#btn-pane-filter", "preset": "controlFlow" },
+    { "area": "inspector", "selector": "#pane-list .list-row", "preset": "containerFlow" },
+    { "area": "inspector", "selector": ".f-footer", "preset": "containerFlow" },
+    { "area": "inspector", "selector": ".h-summary", "preset": "textFlow" },
     { "area": "bottom-strip", "selector": "#zone-bottom", "preset": "container" },
     { "area": "bottom-strip", "selector": "#zone-bottom .tab-strip", "preset": "container" },
     { "area": "bottom-strip", "selector": "#zone-bottom .edge-tab", "preset": "control" },
