@@ -52,13 +52,20 @@ function holdsHead(panels, key)
     return !IsSplit(key) && !IsTabGroup(panels, key);
 }
 
-/** True when the pane head shows the auto-hide pin. A docked pane in a stack has none: it
-    hides with the stack. In a flyout every pane pins, to dock its hidden entry back. */
-export function PaneOwnsPin(panels, id, topPanesOnly = PaneConfig.pinTopPanesOnly)
+/**
+ * True when the pane head shows the pin. Per panes.json pinShows: only undocked panes (a floating
+ * window, or a pane in a flyout), a dock's outermost heads too, or every pane.
+ */
+export function PaneOwnsPin(panels, id, mode = PaneConfig.pinShows)
 {
-    if (!topPanesOnly || HiddenEntryOf(panels, id))
+    const modes = PaneConfig.pinModes;
+    if (mode === modes.all || HiddenEntryOf(panels, id))
     {
         return true;
+    }
+    if (mode === modes.undocked)
+    {
+        return Boolean(panels.floats[id]);
     }
     const holders = AncestorsOf(panels, id).filter((key) => holdsHead(panels, key));
     return holders.length === 0;
