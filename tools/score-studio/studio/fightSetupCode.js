@@ -25,12 +25,12 @@ function words(key, tokens)
 
 function codeFile(setup)
 {
-    const id = setup[setupConfig.idKey];
+    const id = setup[setupConfig.idField];
     const name = `${id}${paths.extension}`;
     return {
         path: `${paths.folders.fight}${paths.separator}${name}`,
         name,
-        label: setup[setupConfig.nameKey] || '',
+        label: setup[setupConfig.nameField] || '',
         kind: kinds.fight,
         ref: id,
         changed: false,
@@ -48,7 +48,7 @@ export const FightSetupCodeSource = Object.freeze({
 export function ApplyFightSetupJsonText(id, text)
 {
     const next = JSON.parse(text);
-    if (next?.[setupConfig.idKey] !== id)
+    if (next?.[setupConfig.idField] !== id)
     {
         return { problem: words(wordKeys.idChanged, { id }) };
     }
@@ -60,7 +60,7 @@ export function ApplyFightSetupJsonText(id, text)
     ReplaceSetup(id, next);
     return {
         problem: studioConfig.empty,
-        name: next[setupConfig.nameKey],
+        name: next[setupConfig.nameField],
     };
 }
 
@@ -71,7 +71,7 @@ export async function OpenFightSetupInCode(context)
     const setup = context.entry.Read();
     OpenTab(codeFile(setup));
     RevealPane(panes.code);
-    const name = setup[setupConfig.nameKey];
+    const name = setup[setupConfig.nameField];
     WorkspaceToast(words(wordKeys.opened, { name }), NO_TOAST_ACTION);
     context.setStatus(words(wordKeys.opened, { name }));
 }

@@ -30,12 +30,12 @@ function drawOptions(select)
     const rows = [
         option(setupConfig.defaultValue, StudioText(`${textRoot}.${wordKeys.chooserDefault}`)),
         ...setups.map((setup) => option(
-            setup[setupConfig.idKey],
-            setup[setupConfig.nameKey] || setup[setupConfig.idKey],
+            setup[setupConfig.idField],
+            setup[setupConfig.nameField] || setup[setupConfig.idField],
         )),
     ];
     select.replaceChildren(...rows);
-    const isListed = setups.some((setup) => setup[setupConfig.idKey] === chosen);
+    const isListed = setups.some((setup) => setup[setupConfig.idField] === chosen);
     select.value = isListed
         ? chosen
         : setupConfig.defaultValue;

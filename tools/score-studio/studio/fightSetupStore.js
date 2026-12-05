@@ -36,14 +36,14 @@ export async function RefreshKnownSetups()
 /** The setup with this id from the last refresh, or undefined. */
 export function SetupById(id)
 {
-    return setupsOf(openStore).find((setup) => setup[setupConfig.idKey] === id);
+    return setupsOf(openStore).find((setup) => setup[setupConfig.idField] === id);
 }
 
 /** Replaces the setup with this id by `next`, marks the file changed and redraws the section. */
 export function ReplaceSetup(id, next)
 {
     const setups = setupsOf(openStore);
-    const at = setups.findIndex((setup) => setup[setupConfig.idKey] === id);
+    const at = setups.findIndex((setup) => setup[setupConfig.idField] === id);
     if (at < 0)
     {
         return false;

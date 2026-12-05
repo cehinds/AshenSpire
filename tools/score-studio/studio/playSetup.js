@@ -19,7 +19,7 @@ let knownSetups = NO_SETUPS;
 
 function deckLinesOf(deck)
 {
-    return (deck?.[setupConfig.deckCardsKey] || NO_SETUPS).map((card) => (
+    return (deck?.[setupConfig.deckCardsField] || NO_SETUPS).map((card) => (
         {
             card,
             count: 1,
@@ -33,16 +33,16 @@ export function SetupForGame(setup, decks)
     const copy = structuredClone(setup);
     const side = copy[setupConfig.deckSection];
     delete copy[setupConfig.encounterSection];
-    if (!side?.[setupConfig.deckKey])
+    if (!side?.[setupConfig.deckIdField])
     {
         return copy;
     }
-    const deck = decks.find((candidate) => candidate.id === side[setupConfig.deckKey]);
-    if (deck && !side[setupConfig.deckLinesKey]?.length)
+    const deck = decks.find((candidate) => candidate.id === side[setupConfig.deckIdField]);
+    if (deck && !side[setupConfig.deckLinesField]?.length)
     {
-        side[setupConfig.deckLinesKey] = deckLinesOf(deck);
+        side[setupConfig.deckLinesField] = deckLinesOf(deck);
     }
-    delete side[setupConfig.deckKey];
+    delete side[setupConfig.deckIdField];
     return copy;
 }
 
@@ -95,7 +95,7 @@ export function ChooseSetup(id)
 export function ChosenSetup()
 {
     const id = ChosenSetupId();
-    return knownSetups.find((setup) => setup[setupConfig.idKey] === id) ?? null;
+    return knownSetups.find((setup) => setup[setupConfig.idField] === id) ?? null;
 }
 
 /** Loads the frame with the game address; a reload stamp keeps the browser from reusing it. */

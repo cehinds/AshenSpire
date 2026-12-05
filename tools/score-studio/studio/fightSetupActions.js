@@ -44,7 +44,7 @@ export function PlayFightSetup(setup)
     {
         RevealPane(hosted.play.pane);
     }
-    ChooseSetup(setup[setupConfig.idKey]);
+    ChooseSetup(setup[setupConfig.idField]);
     LoadPlayFrame(SetupAddress(PlayFrameBase(), setup, state.customDecks || NO_ENTRIES));
 }
 
@@ -58,7 +58,7 @@ function playFightSetup(context)
         return;
     }
     PlayFightSetup(setup);
-    context.setStatus(words(wordKeys.playing, { name: setup[setupConfig.nameKey] }));
+    context.setStatus(words(wordKeys.playing, { name: setup[setupConfig.nameField] }));
 }
 
 function problemOf(setup, file)
@@ -102,7 +102,7 @@ async function saveAsEncounter(context)
         context.setStatus(words(wordKeys.notList, { file }), true);
         return;
     }
-    const id = setup[setupConfig.idKey];
+    const id = setup[setupConfig.idField];
     const wordKey = putEncounter(encounters, EncounterOfSetup(setup, id));
     context.store.MarkChanged(file);
     context.setStatus(words(wordKey, { id, file }));

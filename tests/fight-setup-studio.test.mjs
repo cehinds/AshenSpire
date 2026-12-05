@@ -140,7 +140,7 @@ test('the section reads and writes the saved setups file under the same path', (
 {
     assert.equal(section.file, setupConfig.setupsFile);
     assert.equal(section.entries[0].each, setupConfig.setupsPath);
-    assert.equal(section.keyField, setupConfig.idKey);
+    assert.equal(section.keyField, setupConfig.idField);
     const paths = section.fields.map((field) => field.path);
     assert.equal(new Set(paths).size, paths.length, 'no field is listed twice');
     assert.ok(paths.includes('enemies'));
