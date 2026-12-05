@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import menuMap from '../tools/score-studio/studio/workspace/menus/menuMap.json' with { type: 'json' };
 import { StudioCommand } from '../tools/score-studio/studio/workspace/menus/menuCommandIndex.js';
 import topbarConfig from '../tools/score-studio/studio/deployTopbar.json' with { type: 'json' };
@@ -52,7 +53,7 @@ test('the Git menu row is the New branch command and nothing is left not wired',
 
 test('the branch picker row runs the shared New branch flow', () =>
 {
-    const source = readFileSync(BRANCH_MENU_SOURCE, 'utf8');
+    const source = readFileSync(fileURLToPath(BRANCH_MENU_SOURCE), 'utf8');
     assert.match(source, /run: NewBranch,/);
     assert.match(source, /CreateBranchFromStudio\(\{ onCreated: RefreshBranches \}\)/);
 });
