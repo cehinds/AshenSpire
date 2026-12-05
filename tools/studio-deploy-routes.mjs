@@ -13,6 +13,7 @@ import {
     ReadLocalDeploy,
     WriteLocalDeploy,
 } from './deploy-overlay.mjs';
+import { DeployToFeatureBranch } from './studio-feature-deploy.mjs';
 import {
     CreateBranch,
     FetchRemote,
@@ -168,6 +169,10 @@ const mutatingHandlers = {
     [config.endpoints.gitBranch]: async (req, res, context) =>
     {
         replyGit(res, await CreateBranch(context.root, (await readJsonBody(req)).name, config));
+    },
+    [config.endpoints.gitFeatureDeploy]: async (req, res, context) =>
+    {
+        replyGit(res, await DeployToFeatureBranch(context.root, config));
     },
     [config.endpoints.gitFetch]: async (req, res, context) =>
     {

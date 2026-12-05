@@ -18,6 +18,7 @@ import {
     NotifyInfo,
 } from './deployNotify.js';
 import { SwitchToPlay } from './deployNavigation.js';
+import { DeployToFeatureBranch } from './git/featureDeploy.js';
 import { NotifyRunTargetChanged } from './deployRunTarget.js';
 import {
     ReadStoredJson,
@@ -56,10 +57,11 @@ function defaultFlags()
 
 export class RunTargetMenu
 {
-    /** `onConfigure` runs for Configure Deploy Lists…. */
-    constructor({ onConfigure })
+    /** `onConfigure` runs for Configure Deploy Lists…; `onBranchChanged` after a branch is made. */
+    constructor({ onConfigure, onBranchChanged })
     {
         this.onConfigure = onConfigure;
+        this.onBranchChanged = onBranchChanged;
         this.targetId = findTarget(ReadStoredJson(StorageKey.target, null)).id;
         this.flags = {
             ...defaultFlags(),
@@ -115,6 +117,11 @@ export class RunTargetMenu
                 Words.topbar.toasts.runUrl,
                 { target: this.#targetLabel(target) },
             ));
+            return;
+        }
+        if (target.action === Actions.featureBranch)
+        {
+            await DeployToFeatureBranch(this.onBranchChanged);
             return;
         }
         if (target.action === Actions.stock && !(await this.#restoreStock()))

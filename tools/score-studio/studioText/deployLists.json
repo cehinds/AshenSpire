@@ -81,6 +81,11 @@
         "$note": "Words for the topbar targets stock entries.",
         "label": "Stock (Clean)",
         "hint": "base"
+      },
+      "featureBranch": {
+        "$note": "Words for the topbar targets featureBranch entries.",
+        "label": "Feature branch",
+        "hint": "push"
       }
     },
     "flags": {
@@ -100,17 +105,29 @@
       "runStock": "Restored the stock build, opening Play.",
       "runLocal": "Opening Play with the local overlay.",
       "runUrl": "Opened {target}.",
-      "runFailed": "Could not restore the stock build: {error}"
+      "runFailed": "Could not restore the stock build: {error}",
+      "deployed": {
+        "$note": "Singular and plural forms of a count label.",
+        "one": "Pushed {commit} to {branch} ({count} saved file).",
+        "other": "Pushed {commit} to {branch} ({count} saved files)."
+      },
+      "deployedNothing": "Pushed {branch} at {commit}. No new saved changes.",
+      "deployUnsaved": "Unsaved edits are not deployed. Save first to include them.",
+      "deployFailed": "Could not deploy to the branch: {error}"
     },
     "dialogs": {
       "$note": "Words for the topbar dialogs entries.",
       "newBranchTitle": "New branch",
       "newBranchLabel": "Branch name",
+      "deployNewBranchNote": "Deploy pushes a feature branch. Name one to create it from {branch}.",
       "newBranchPlaceholder": "feature/my-lists",
       "create": "Create",
       "cancel": "Cancel",
       "manageTitle": "Manage branches",
       "manageNote": "Pick a branch to switch to it. Uncommitted changes can block a switch.",
+      "searchLabel": "Search branches",
+      "searchPlaceholder": "Type to filter…",
+      "noMatch": "No branch matches.",
       "switch": "Switch",
       "close": "Close"
     },

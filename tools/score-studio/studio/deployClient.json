@@ -21,7 +21,8 @@
     "gitBranches": "gitBranches",
     "gitSwitch": "gitSwitch",
     "gitBranch": "gitBranch",
-    "gitFetch": "gitFetch"
+    "gitFetch": "gitFetch",
+    "gitFeatureDeploy": "gitFeatureDeploy"
   },
   "cacheMode": "no-store",
   "bodyKeys": {

@@ -5,6 +5,14 @@
   "dialogFields": {
     "branch": "branch"
   },
+  "featureBranchPrefix": "feature/",
+  "commitShortLength": 7,
+  "branchList": {
+    "$note": "The Manage branches list: its scrolling box, the class of the no-match note and what splits a search into words.",
+    "listClass": "project-list",
+    "noteClass": "studio-muted",
+    "queryBreak": "\\s+"
+  },
   "mountId": "studio-deploybar",
   "rightMountId": "studio-topbar-right",
   "ids": {
@@ -46,6 +54,7 @@
   "actions": {
     "localOverlay": "localOverlay",
     "stock": "stock",
+    "featureBranch": "featureBranch",
     "openUrl": "openUrl"
   },
   "targets": [
@@ -70,6 +79,12 @@
     {
       "id": "stock",
       "action": "stock",
+      "usesLocalServer": true
+    },
+    {
+      "$note": "Run commits Studio's saved files and pushes the current feature branch; it needs a feature branch (the prefix above) and offers New branch when there is none.",
+      "id": "featureBranch",
+      "action": "featureBranch",
       "usesLocalServer": true
     }
   ],

@@ -152,6 +152,24 @@
       "$note": "The History pane: the undo and redo stacks as a timeline. Registers the factory the history feature names."
     },
     {
+      "id": "newBranchFlow",
+      "path": "./git/newBranchFlow.js",
+      "enabled": true,
+      "$note": "The New branch flow both branch menus share: Studio's name modal, the server's create route, a toast."
+    },
+    {
+      "id": "branchFilter",
+      "path": "./git/branchFilter.js",
+      "enabled": true,
+      "$note": "Which branch names the Manage branches search keeps: every typed word in the name, any case."
+    },
+    {
+      "id": "featureDeploy",
+      "path": "./git/featureDeploy.js",
+      "enabled": true,
+      "$note": "Run for the Feature branch target: offers New branch off a feature branch, then asks the server to commit Studio's saved files and push."
+    },
+    {
       "id": "branchSwitchStudio",
       "path": "./git/branchSwitchStudio.js",
       "enabled": true,

@@ -10,6 +10,7 @@ const {
     values,
     selectors,
     events,
+    keys,
 } = kitTable;
 
 export const DialogClasses = Object.freeze({ ...classes });
@@ -108,6 +109,40 @@ export function RenderNameField({
         placeholder,
         autocomplete: kitTable.autocomplete,
         value,
+    });
+    const caption = Render({
+        tag: tags.span,
+        textContent: label,
+    });
+    return Render({
+        tag: tags.label,
+        className: classes.field,
+    }, [
+        caption,
+        input,
+    ]);
+}
+
+/** A labelled search box that filters a list as you type; it is not part of the form data. */
+export function RenderSearchField({
+    label,
+    placeholder,
+    onInput,
+})
+{
+    const input = Render({
+        tag: tags.input,
+        type: inputTypes.search,
+        placeholder,
+        autocomplete: kitTable.autocomplete,
+    });
+    input.addEventListener(events.input, () => onInput(input.value));
+    input.addEventListener(events.keydown, (event) =>
+    {
+        if (event.key === keys.enter)
+        {
+            event.preventDefault();
+        }
     });
     const caption = Render({
         tag: tags.span,

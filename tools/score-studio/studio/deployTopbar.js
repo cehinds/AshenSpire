@@ -18,7 +18,10 @@ export function Wire()
         return;
     }
     const branches = new GitBranchMenu();
-    const run = new RunTargetMenu({ onConfigure: RevealDeployPane });
+    const run = new RunTargetMenu({
+        onConfigure: RevealDeployPane,
+        onBranchChanged: () => branches.Refresh(),
+    });
     const pill = new StatusPill();
     const publish = new PublishButton();
     centre.append(run.Element);

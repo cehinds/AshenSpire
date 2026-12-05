@@ -558,6 +558,14 @@
           "labelKey": "menus.menubar.git",
           "entries": [
             {
+              "kind": "command",
+              "id": "menu-git-new-branch",
+              "labelKey": "menus.gitMenu.newBranch",
+              "action": "studioUi",
+              "ui": "gitBranchUi",
+              "method": "NewBranch"
+            },
+            {
               "kind": "link",
               "id": "menu-git-repository",
               "labelKey": "menus.gitMenu.repository",
