@@ -16,8 +16,14 @@ export function FillWhenNear(node, fill)
     lazyFacts.Watch(node, fill);
 }
 
-/** Forgets the tiles still waiting; call at the start of a redraw. */
-export function ForgetWaitingFills()
+/** Forgets the tiles waiting inside a holder about to be redrawn; other sections keep theirs. */
+export function ForgetWaitingFillsIn(holder)
+{
+    lazyFacts.ForgetWithin(holder);
+}
+
+/** Forgets every tile still waiting; a redraw of the whole gallery calls it first. */
+export function ForgetAllWaitingFills()
 {
     lazyFacts.Reset();
 }

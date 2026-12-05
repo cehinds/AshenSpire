@@ -1,7 +1,10 @@
 // Draws heavy node content only when the node scrolls into view, through one shared observer.
 // The observer factory is a parameter so a test can drive it; null means draw at once.
 
-/** A lazy renderer: Watch(node, draw) draws once when visible; Reset forgets pending nodes. */
+/**
+ * A lazy renderer: Watch(node, draw) draws once when visible; Reset forgets every pending node;
+ * ForgetWithin(root) forgets only those inside root.
+ */
 export function CreateLazyRenderer(createObserver)
 {
     const pending = new Map();
@@ -33,6 +36,17 @@ export function CreateLazyRenderer(createObserver)
             observer ??= createObserver(onIntersect);
             pending.set(node, draw);
             observer.observe(node);
+        },
+        ForgetWithin(root)
+        {
+            for (const node of [...pending.keys()])
+            {
+                if (root.contains(node))
+                {
+                    pending.delete(node);
+                    observer?.unobserve(node);
+                }
+            }
         },
         Reset()
         {

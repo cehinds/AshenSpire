@@ -8,11 +8,15 @@ import { state } from '../../studioState.js';
 import { SelectionOf } from '../../gallerySelection.js';
 import { KindOfSection } from '../panels/panelsShared.js';
 import { El } from '../kit/el.js';
-import { BeginFaces, KeepFaces } from './galleryFaces.js';
+import {
+    BeginFaces,
+    ForgetFacesIn,
+    KeepFaces,
+} from './galleryFaces.js';
 import { GalleryEntries } from './galleryStudioSource.js';
 import { NewTile } from './galleryNew.js';
 import { ListColumnsFor } from './galleryInfo.js';
-import { ForgetWaitingFills } from './galleryLazy.js';
+import { ForgetAllWaitingFills, ForgetWaitingFillsIn } from './galleryLazy.js';
 import { ListHead, ListTracks } from './galleryListRow.js';
 import { RenderTile } from './galleryTile.js';
 import { ModeClassOf, ViewOf } from './galleryViews.js';
@@ -47,8 +51,6 @@ function sharedEntries()
 {
     if (!pass)
     {
-        BeginFaces();
-        ForgetWaitingFills();
         pass = GalleryEntries();
         KeepFaces(pass);
         queueMicrotask(() =>
@@ -97,6 +99,14 @@ function setMode(tiles, mode, kindList, columns)
     tiles.style.removeProperty(LIST_WIDTHS);
 }
 
+// Only this holder's waiting faces and fills are dropped, so a section redrawn alone leaves the
+// tiles of the other sections to fill when they scroll near.
+function forgetWaiting(tiles)
+{
+    ForgetFacesIn(tiles);
+    ForgetWaitingFillsIn(tiles);
+}
+
 function rowsOf(kindList)
 {
     const wanted = new Set(kindList);
@@ -113,6 +123,7 @@ export function FillTiles(tiles, kindList, head)
     const columns = ListColumnsFor(kindList);
     const view = tileView(mode, columns);
     setMode(tiles, mode, kindList, columns);
+    forgetWaiting(tiles);
     tiles.replaceChildren();
     if (ViewOf(mode) === LIST_VIEW)
     {
@@ -155,6 +166,7 @@ export function FillSectionHost(host, kind)
     }
     if (!settings.isShown(kind))
     {
+        forgetWaiting(tiles);
         tiles.replaceChildren(
             El(tags.div, layout.emptyClass, StudioText('workspaceGallery.empty.hiddenByFilter')),
         );
@@ -209,6 +221,8 @@ function flashNew(entries)
 /** Draws every section of the gallery again from Studio's data. */
 export function RedrawGallery()
 {
+    BeginFaces();
+    ForgetAllWaitingFills();
     const entries = sharedEntries();
     flashNew(entries);
     settings.applyLayout();
