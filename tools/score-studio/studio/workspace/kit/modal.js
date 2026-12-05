@@ -134,7 +134,11 @@ function runDialog(spec)
         openBoxes.push(shell.box);
         const finish = value =>
         {
-            openBoxes.splice(openBoxes.indexOf(shell.box), REMOVE_ONE);
+            const at = openBoxes.indexOf(shell.box);
+            if (at !== NOT_FOUND)
+            {
+                openBoxes.splice(at, REMOVE_ONE);
+            }
             shell.backdrop.remove();
             document.removeEventListener(DomEvent.KeyDown, onKey);
             ReturnFocusTo(opener);
