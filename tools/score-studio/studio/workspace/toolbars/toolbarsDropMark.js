@@ -1,6 +1,7 @@
 // The one drop mark of a toolbar drag: the box (in page pixels) and the kind of mark that shows
 // where a target would land. Pure: it reads the same measured geometry the resolver reads.
 import rowB from '../config/rowB.json' with { type: 'json' };
+import { VisibleSlot } from './toolbarsDropTarget.js';
 import { ToolbarTargetKinds } from './toolbarsModel.js';
 
 const { drag } = rowB.toolbars;
@@ -121,12 +122,15 @@ export function ToolbarDropMark(target, geometry)
     if (target.kind === ToolbarTargetKinds.Edge)
     {
         const edge = geometry.edges[target.edge];
-        return insertMark(edge.rows[target.row], target.index, edge.vertical);
+        const row = edge.rows.find(candidate => candidate[drag.placeKeys.row] === target.row);
+        const slot = VisibleSlot(row.bars, target.index, drag.placeKeys.index);
+        return insertMark(row, slot, edge.vertical);
     }
     if (target.kind === ToolbarTargetKinds.NewRow)
     {
         const edge = geometry.edges[target.edge];
-        return lineAt(edge, frame, newRowPosition(edge, target.row));
+        const visibleRow = VisibleSlot(edge.rows, target.row, drag.placeKeys.row);
+        return lineAt(edge, frame, newRowPosition(edge, visibleRow));
     }
     return {
         kind: markKinds.float,

@@ -6,6 +6,7 @@ import { ToolbarTargetKinds } from './toolbarsModel.js';
 const { drag, edges } = rowB.toolbars;
 const FIRST = 0;
 const NONE = 0;
+const ONE = 1;
 const HALF = 2;
 const BOTTOM_EDGE = edges[1];
 const LEFT_EDGE = edges[2];
@@ -53,10 +54,29 @@ function isBefore(bar, point, vertical)
     return lineAbove || sameLine;
 }
 
-/** The slot among the bars the pointer is at: how many bars sit before it. */
+/** The stored place after `visibleBefore` drawn items: before the next one, else after the last. */
+export function StoredSlot(items, visibleBefore, key)
+{
+    if (items.length === NONE)
+    {
+        return NONE;
+    }
+    return visibleBefore >= items.length
+        ? items[items.length - ONE][key] + ONE
+        : items[visibleBefore][key];
+}
+
+/** How many drawn items sit before the stored place `stored` (the reverse of StoredSlot). */
+export function VisibleSlot(items, stored, key)
+{
+    return items.filter(item => item[key] < stored).length;
+}
+
+/** The stored index the pointer is at: hidden bars keep their place in the stored list. */
 export function InsertIndex(bars, point, vertical)
 {
-    return bars.filter(bar => isBefore(bar, point, vertical)).length;
+    const before = bars.filter(bar => isBefore(bar, point, vertical)).length;
+    return StoredSlot(bars, before, drag.placeKeys.index);
 }
 
 function paneTarget(point, geometry)
@@ -71,12 +91,12 @@ function paneTarget(point, geometry)
 
 function rowTarget(point, edgeName, edge)
 {
-    const row = edge.rows.findIndex(candidate => contains(candidate.rect, point));
-    return row >= NONE && {
+    const found = edge.rows.find(candidate => contains(candidate.rect, point));
+    return found && {
         kind: ToolbarTargetKinds.Edge,
         edge: edgeName,
-        row,
-        index: InsertIndex(edge.rows[row].bars, point, edge.vertical),
+        row: found.row,
+        index: InsertIndex(found.bars, point, edge.vertical),
     };
 }
 
@@ -95,7 +115,7 @@ function newRowTarget(point, edgeName, edge)
     return {
         kind: ToolbarTargetKinds.NewRow,
         edge: edgeName,
-        row: before.length,
+        row: StoredSlot(edge.rows, before.length, drag.placeKeys.row),
     };
 }
 
@@ -161,10 +181,11 @@ export function ResolveToolbarDrop(point, geometry)
     const band = frameBandTarget(point, geometry.frame);
     if (band)
     {
+        const bandRows = geometry.edges[band.edge].rows;
         return {
             kind: ToolbarTargetKinds.NewRow,
             edge: band.edge,
-            row: geometry.edges[band.edge].rows.length,
+            row: StoredSlot(bandRows, bandRows.length, drag.placeKeys.row),
         };
     }
     return floatTarget(point, geometry);

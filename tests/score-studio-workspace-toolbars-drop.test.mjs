@@ -19,6 +19,15 @@ const LEFT_ROWS = [
     { rect: box(6, 130, 80, 400), bars: [bar('d', 6, 130, 80, 200), bar('e', 6, 210, 80, 300)] },
 ];
 
+function numbered(rows)
+{
+    return rows.map((row, index) => ({
+        ...row,
+        row: index,
+        bars: row.bars.map((item, slot) => ({ ...item, index: slot })),
+    }));
+}
+
 function geometry(overrides = {})
 {
     return {
@@ -26,13 +35,13 @@ function geometry(overrides = {})
         grab: { x: 5, y: 7 },
         size: { width: 100, height: 30 },
         edges: {
-            top: { rect: box(0, 42, 1000, 120), vertical: false, rows: TOP_ROWS },
+            top: { rect: box(0, 42, 1000, 120), vertical: false, rows: numbered(TOP_ROWS) },
             bottom: { ...NO_TRAY },
-            left: { rect: box(0, 120, 86, 500), vertical: true, rows: LEFT_ROWS },
+            left: { rect: box(0, 120, 86, 500), vertical: true, rows: numbered(LEFT_ROWS) },
             right: { ...NO_TRAY, vertical: true },
         },
         paneHeads: [
-            { paneId: 'P', rect: box(700, 200, 990, 260), bars: [bar('f', 705, 230, 800, 258)] },
+            { paneId: 'P', rect: box(700, 200, 990, 260), bars: [{ ...bar('f', 705, 230, 800, 258), index: 0 }] },
         ],
         ...overrides,
     };
@@ -154,6 +163,35 @@ test('the end-of-top-row target', () =>
     const moved = model.MoveToolbar(placement, model.ToolbarIds()[0], target);
     assert.equal(moved.top[0].at(-1), model.ToolbarIds()[0]);
     assert.equal(model.TopEndTarget({ ...placement, top: [] }).kind, 'newRow');
+});
+
+test('drop: a hidden bar keeps its stored place, so the index is the stored one', () =>
+{
+    const hidden = geometry();
+    hidden.edges.top.rows = [{
+        rect: box(10, 50, 900, 78),
+        row: 0,
+        bars: [{ ...bar('a', 10, 50, 100, 78), index: 0 }, { ...bar('b', 110, 50, 200, 78), index: 2 }],
+    }];
+    const between = drop.ResolveToolbarDrop({ x: 105, y: 60 }, hidden);
+    assert.deepEqual(between, { kind: 'edge', edge: 'top', row: 0, index: 2 });
+    const after = drop.ResolveToolbarDrop({ x: 500, y: 60 }, hidden);
+    assert.equal(after.index, 3);
+});
+
+test('drop: a hidden row keeps its stored place, so new rows use stored numbers', () =>
+{
+    const hidden = geometry();
+    hidden.edges.top.rows = [
+        { rect: box(10, 50, 900, 78), row: 0, bars: [{ ...bar('a', 10, 50, 100, 78), index: 0 }] },
+        { rect: box(10, 84, 900, 112), row: 2, bars: [{ ...bar('c', 10, 84, 100, 112), index: 0 }] },
+    ];
+    const gap = drop.ResolveToolbarDrop({ x: 950, y: 81 }, hidden);
+    assert.deepEqual(gap, { kind: 'newRow', edge: 'top', row: 2 });
+    const below = drop.ResolveToolbarDrop({ x: 500, y: 118 }, hidden);
+    assert.deepEqual(below, { kind: 'newRow', edge: 'top', row: 3 });
+    const second = drop.ResolveToolbarDrop({ x: 500, y: 100 }, hidden);
+    assert.equal(second.row, 2);
 });
 
 const mark = await import('../tools/score-studio/studio/workspace/toolbars/toolbarsDropMark.js');

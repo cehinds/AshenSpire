@@ -164,6 +164,11 @@
       "$note_newRowBandPx": "A drop this near a tray's first or last row, or between rows, starts a new row.",
       "edgeBandPx": 44,
       "$note_edgeBandPx": "A drop this near the frame's bottom, left or right edge opens a tray there. The bottom band covers the status bar.",
+      "placeKeys": {
+        "$note": "The keys a measured row and bar carry for their place in the stored placement (hidden ones count).",
+        "row": "row",
+        "index": "index"
+      },
       "markThicknessPx": 3,
       "markGapPx": 3,
       "ghostOffsetPx": 12,

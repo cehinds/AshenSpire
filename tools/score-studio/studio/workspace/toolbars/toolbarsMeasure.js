@@ -25,24 +25,35 @@ function isDrawn(element)
     return element.getClientRects().length > 0;
 }
 
+// Each drawn item keeps its place among all of them, hidden ones too, so a drop names the
+// position MoveToolbar reads from the stored placement.
+function drawnWithPlace(nodes, key, describe)
+{
+    return nodes
+        .map((node, place) => ({ node, place }))
+        .filter(({ node }) => isDrawn(node))
+        .map(({ node, place }) => ({
+            ...describe(node),
+            [key]: place,
+        }));
+}
+
 function barsOf(row)
 {
-    return [...row.querySelectorAll(toolbars.selectors.rowBars)]
-        .filter(isDrawn)
-        .map(bar => ({
-            id: bar.getAttribute(attributes.toolbar),
-            rect: RectOf(bar),
-        }));
+    const nodes = [...row.querySelectorAll(toolbars.selectors.rowBars)];
+    return drawnWithPlace(nodes, drag.placeKeys.index, bar => ({
+        id: bar.getAttribute(attributes.toolbar),
+        rect: RectOf(bar),
+    }));
 }
 
 function rowsOf(host)
 {
-    return [...host.querySelectorAll(drag.trayRowSelector)]
-        .filter(isDrawn)
-        .map(row => ({
-            rect: RectOf(row),
-            bars: barsOf(row),
-        }));
+    const nodes = [...host.querySelectorAll(drag.trayRowSelector)];
+    return drawnWithPlace(nodes, drag.placeKeys.row, row => ({
+        rect: RectOf(row),
+        bars: barsOf(row),
+    }));
 }
 
 // Where an empty tray would open: its own box, or the edge of the body or status bar.
