@@ -111,7 +111,12 @@ function raiseOnPress(floatElement)
 {
     floatElement.addEventListener(events.pointerDown, () =>
     {
-        floatElement.parentNode?.append(floatElement);
+        // Re-appending the top window would cancel the click of a button in its head.
+        const layer = floatElement.parentNode;
+        if (layer && layer.lastElementChild !== floatElement)
+        {
+            layer.append(floatElement);
+        }
     });
 }
 
