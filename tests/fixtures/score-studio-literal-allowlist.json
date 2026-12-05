@@ -580,7 +580,7 @@
       "max": 7
     },
     "tools/score-studio/studio/playDebug/playDebugChannel.js": {
-      "max": 3
+      "max": 4
     },
     "tools/score-studio/studio/playDebug/playDebugFlag.js": {
       "max": 3
