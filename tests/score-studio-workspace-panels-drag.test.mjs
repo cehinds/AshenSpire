@@ -709,7 +709,7 @@ test('a drawn float gets Full screen and Dock buttons, and rises when pressed', 
         assert.equal(full.title, 'Full screen');
         assert.equal(dock.title, 'Dock it back in place');
         win.dispatchEvent(pointerEvent(dom, 'pointerdown', {}));
-        assert.equal(layer.children[layer.children.length - 1], win);
+        assert.equal(win.style.getPropertyValue('--float-order'), '2');
         remove();
     });
 });
