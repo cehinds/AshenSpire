@@ -20,7 +20,7 @@ function stamp(time)
 
 function lineKey(line)
 {
-    return JSON.stringify([line.level, line.source, line.message]);
+    return JSON.stringify([line.level, line.source, line.message, line.detail ?? NO_TEXT]);
 }
 
 function matchesText(line, text)
@@ -51,11 +51,12 @@ export function LineText(line)
         message: line.message,
         repeat: repeatText(line),
     });
-    if (!line.stack)
+    const extra = [line.stack, line.detail].filter(Boolean).join(output.stack.lineBreak);
+    if (!extra)
     {
         return head;
     }
-    const stackLines = line.stack
+    const stackLines = extra
         .split(output.stack.lineBreak)
         .map((text) => `${output.stack.indent}${text}`);
     return [head, ...stackLines].join(output.stack.lineBreak);
@@ -104,11 +105,13 @@ export function CreateOutputLog(maxLines = output.maxLines)
     }
 
     return {
-        /** Adds { level, source, message, stack?, time? }; returns the line it landed on. */
+        /** Adds { level, source, message, stack?, detail?, unique?, time? }; returns its line. */
         Add(entry)
         {
             const time = entry.time ?? Date.now();
-            const repeat = findRepeat(lineKey(entry), entry.level);
+            const repeat = entry.unique
+                ? null
+                : findRepeat(lineKey(entry), entry.level);
             if (repeat)
             {
                 repeat.count += FIRST_COUNT;
@@ -122,6 +125,7 @@ export function CreateOutputLog(maxLines = output.maxLines)
                 source: entry.source,
                 message: entry.message,
                 stack: entry.stack ?? NO_TEXT,
+                detail: entry.detail ?? NO_TEXT,
                 count: FIRST_COUNT,
             };
             lines.push(line);

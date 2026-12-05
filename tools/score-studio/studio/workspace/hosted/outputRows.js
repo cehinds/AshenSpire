@@ -73,7 +73,9 @@ function foldButton(line, unfolded, toggle)
             ? output.glyphs.unfolded
             : output.glyphs.folded,
     );
-    button.title = words('stackFoldTip');
+    button.title = line.detail
+        ? words('detailFoldTip')
+        : words('stackFoldTip');
     button.addEventListener(DomEvent.Click, () => toggle(line.id));
     return button;
 }
@@ -95,7 +97,7 @@ function rowFor(line, unfolded, toggle)
         row.append(El(tags.span, classes.resultFile, words('copyFormat.repeat', line)));
     }
     row.append(copyButton(line));
-    if (moreStackCount(line) > FIRST_LINE)
+    if (moreStackCount(line) > FIRST_LINE || line.detail)
     {
         row.prepend(foldButton(line, unfolded, toggle));
     }
@@ -106,6 +108,12 @@ function rowFor(line, unfolded, toggle)
 export function LineNodes(line, unfolded, toggle)
 {
     const nodes = [rowFor(line, unfolded, toggle)];
+    if (line.detail && unfolded)
+    {
+        const detail = El(tags.pre, output.classes.stack, line.detail);
+        applyStyle(detail, output.stackStyle);
+        nodes.push(detail);
+    }
     if (line.stack)
     {
         const stack = foldedStack(line, unfolded);

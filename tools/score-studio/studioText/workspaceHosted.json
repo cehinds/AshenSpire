@@ -44,7 +44,13 @@
       "info": "Info",
       "log": "Log",
       "network": "Network",
-      "toast": "Toasts"
+      "toast": "Toasts",
+      "command": "Commands",
+      "event": "Events",
+      "trigger": "Triggers",
+      "damage": "Damage/Block",
+      "status": "Statuses",
+      "rng": "RNG"
     },
     "chip": "{level} {count}",
     "chipTip": "Show or hide {level} lines.",
@@ -67,6 +73,7 @@
     "badgeOverflow": "{max}+",
     "stackToggle": "... {count} more stack lines",
     "stackFoldTip": "Show or fold the whole stack.",
+    "detailFoldTip": "Show or fold the raw payload.",
     "badgeTip": "{count} errors in Output.",
     "copyFormat": {
       "$note": "One copied line. {repeat} is empty for a single line.",
@@ -79,7 +86,13 @@
         "info": "INFO",
         "log": "LOG",
         "network": "NETWORK",
-        "toast": "TOAST"
+        "toast": "TOAST",
+        "command": "COMMAND",
+        "event": "EVENT",
+        "trigger": "TRIGGER",
+        "damage": "DAMAGE",
+        "status": "STATUS",
+        "rng": "RNG"
       }
     },
     "sources": {
@@ -89,7 +102,8 @@
       "promise": "promise",
       "fetch": "fetch",
       "resource": "resource",
-      "toast": "studio"
+      "toast": "studio",
+      "game": "game"
     },
     "messages": {
       "$note": "Lines the collector writes itself.",
@@ -98,6 +112,33 @@
       "resourceFailed": "Failed to load {url}",
       "uncaught": "{message} ({file}:{line}:{column})",
       "unhandledRejection": "Unhandled promise rejection: {reason}"
+    }
+  },
+  "debug": {
+    "$note": "The Playtest debugger: the Paused badge shown in the game, the Output rows of the command and event stream, and the notes on Pause, Step and Run.",
+    "badge": "Paused",
+    "rows": {
+      "$note": "One Output line of the stream. {fields} is the first plain values of the payload.",
+      "command": "▶ {type}{fields}",
+      "failed": "✖ {type}{fields}: {error}",
+      "held": "⏸ held {type}{fields}",
+      "event": "{type}{fields}",
+      "field": " {key}={value}"
+    },
+    "notes": {
+      "$note": "Notes the debugger writes about itself.",
+      "connected": "Game connected to the debugger.",
+      "paused": "Game paused: commands are held until Step or Run.",
+      "running": "Game running.",
+      "stepArmed": "Step: the next command runs, then the game pauses again.",
+      "stepReplayed": "Step: released the held command."
+    },
+    "tips": {
+      "$note": "The tips on the Pause and Step buttons.",
+      "pause": "Hold every command before it starts (F8).",
+      "resume": "Resume the game (F8).",
+      "step": "Run one held command, then pause again (F10).",
+      "notReady": "Start the game in this pane first."
     }
   },
   "git": {
