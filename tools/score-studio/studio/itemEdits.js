@@ -30,6 +30,9 @@ const FieldId = Object.freeze(itemTable.fieldIds);
 const QUICK_TRAIT_SELECTOR = '[data-item-quick-trait]';
 const PREVIEW_LEVEL = 'inspect';
 const MOD_SEPARATOR = '=';
+const FIRST_PART = 0;
+const AMOUNT_PART = 1;
+const NO_AMOUNT = 0;
 const FIELD_SEPARATOR = '.';
 const ItemKind = Object.freeze({
     weapon: 'weapon',
@@ -294,8 +297,31 @@ function addTrait()
         return;
     }
     PushHistory();
-    (item.mods ||= []).push(formatModString(`${selector}${FIELD_SEPARATOR}${field}`, amount));
+    addOrRaiseMod(item, formatModString(`${selector}${FIELD_SEPARATOR}${field}`, amount));
     finishItemEdit(item);
+}
+
+function modKey(mod)
+{
+    return String(mod).split(MOD_SEPARATOR)[FIRST_PART];
+}
+
+function modAmount(mod, fallback)
+{
+    return SafeNum(String(mod).split(MOD_SEPARATOR)[AMOUNT_PART], fallback);
+}
+
+function addOrRaiseMod(item, mod)
+{
+    const mods = (item.mods ||= []);
+    const at = mods.findIndex(own => modKey(own) === modKey(mod));
+    if (at < 0)
+    {
+        mods.push(mod);
+        return;
+    }
+    const total = modAmount(mods[at], NO_AMOUNT) + modAmount(mod, fallbacks.traitAmount);
+    mods[at] = formatModString(modKey(mod), total);
 }
 
 /** Sets the amount of the selected item's trait at the index, as one Undo step. */
@@ -321,12 +347,15 @@ function changeTraitAmount(event)
     }
 }
 
-/** Adds a trait (a mod string such as "weapon.damage=2") to the selected item, never a relic. */
+/**
+ * Adds a trait (a mod string such as "weapon.damage=2") to the selected item, never a relic. A
+ * trait the item already has gets the amount added to its own, so it stays one row.
+ */
 export function AddItemTrait(mod)
 {
     editSelectedItem(item => mod && item.kind !== ItemKind.relic, item =>
     {
-        (item.mods ||= []).push(mod);
+        addOrRaiseMod(item, mod);
     });
 }
 

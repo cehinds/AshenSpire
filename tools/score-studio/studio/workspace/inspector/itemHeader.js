@@ -9,14 +9,17 @@ import { RenameSelectedItem } from '../../itemEdits.js';
 import { TileMenuEntries } from '../gallery/galleryTileMenu.js';
 import { El } from '../kit/el.js';
 import { BindMenu } from '../kit/menu.js';
-import { RunAfterConfirm } from './confirmAction.js';
 import { MenuButton } from '../kit/components.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { ItemEdits } from './itemFieldEdits.js';
 import { ItemHeader } from './itemViewModel.js';
 import { InspectedItem } from './inspectorState.js';
 import { RedrawInspector } from './inspectorRedraw.js';
-import { PickField, ToastWithUndo, ValueButton } from './inspectorUi.js';
+import {
+    PickField,
+    ToastWithUndo,
+    ValueButton,
+} from './inspectorUi.js';
 
 const { classes, tags, attributes, glyphs, menu, item } = inspector;
 const ITEM_TEXT = 'workspaceInspector.item';
@@ -64,22 +67,24 @@ function nameInput(entry)
     return input;
 }
 
-function kindButton(view)
+// The kind cannot change, so it is plain text with its tip, not a button that does nothing.
+function kindLabel(view)
 {
-    const button = ValueButton(
-        view.kindText,
-        headerWords('kindTip', { kind: view.kindText }),
-        () => undefined,
-    );
-    button.disabled = true;
-    button.dataset[attributes.dataLabel] = KIND_LABEL;
-    return button;
+    const label = El(tags.span, item.kindLabelClasses);
+    label.textContent = view.kindText;
+    label.title = headerWords('kindTip', { kind: view.kindText });
+    label.dataset[attributes.dataLabel] = KIND_LABEL;
+    return label;
 }
 
 function pickType(anchor, row)
 {
     PickField(anchor, row, (value) =>
     {
+        if (value === row.value)
+        {
+            return;
+        }
         ItemEdits[row.action](...row.args, value);
         ToastWithUndo(StudioText(`${ITEM_TEXT}.fields.changed`, {
             field: row.label,
@@ -99,41 +104,40 @@ function typeButton(row)
     return button;
 }
 
+// A click on the CP reads like a value, so it says what it is instead of folding the Inspector.
+function cpChip(view)
+{
+    const cp = El(tags.span, classes.cp, headerWords('cp', { cp: view.cp, rank: view.rankName }));
+    cp.title = headerWords('cpTip');
+    cp.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        WorkspaceToast(headerWords('cpTip'), null);
+    });
+    return cp;
+}
+
 function identityOf(entry)
 {
     const view = ItemHeader(entry);
     const identity = El(tags.div, classes.dCard);
-    identity.append(nameInput(entry), kindButton(view));
+    identity.append(nameInput(entry), kindLabel(view));
     if (view.typeRow)
     {
         identity.append(El(tags.span, classes.dSep, glyphs.separator), typeButton(view.typeRow));
     }
-    const cp = El(tags.span, classes.cp, headerWords('cp', { cp: view.cp, rank: view.rankName }));
-    cp.title = headerWords('cpTip');
-    identity.append(cp);
+    identity.append(cpChip(view));
     return identity;
 }
 
-function confirmedEntry(entry, menuEntry)
-{
-    if (!menuEntry.danger || !menuEntry.run)
-    {
-        return menuEntry;
-    }
-    return {
-        ...menuEntry,
-        run: RunAfterConfirm(item.confirmDelete, entry.name, menuEntry.run),
-    };
-}
-
+// Delete asks once, in Studio's own confirm; the menu adds no second modal.
 function menuEntries(entry)
 {
     const row = {
         kind: gallery.kinds.item,
         id: entry.key,
     };
-    return TileMenuEntries(row, null, item.hiddenMenuActions)
-        .map((menuEntry) => confirmedEntry(entry, menuEntry));
+    return TileMenuEntries(row, null, item.hiddenMenuActions);
 }
 
 // A narrow header hides the type button, so the menu offers the type first.

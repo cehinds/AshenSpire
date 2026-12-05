@@ -8,6 +8,7 @@ import { AfterFold, FoldedKeys } from './kitHost.js';
 
 const { fold, menu } = kit;
 const FOCUSABLE_TAB_INDEX = 0;
+const pendingFocus = { key: null };
 
 function applyFold(label, targets, key)
 {
@@ -34,7 +35,35 @@ function toggleFold(label, targets, key)
     AfterFold();
 }
 
-function bindFoldEvents(label, onToggle)
+// A key press folds through a redraw that replaces the label, so the label with the same fold
+// key takes the focus back.
+function keepFocusAcrossRedraw(key)
+{
+    pendingFocus.key = key;
+    setTimeout(() =>
+    {
+        pendingFocus.key = null;
+    }, fold.refocusMs);
+}
+
+function takeFocusBack(label, key)
+{
+    if (pendingFocus.key !== key)
+    {
+        return;
+    }
+    requestAnimationFrame(() =>
+    {
+        if (!label.isConnected)
+        {
+            return;
+        }
+        pendingFocus.key = null;
+        label.focus();
+    });
+}
+
+function bindFoldEvents(label, key, onToggle)
 {
     const behaviour = BehaviourOf(kit.componentNames.collapsible);
     label.addEventListener(DomEvent.Click, event =>
@@ -43,16 +72,19 @@ function bindFoldEvents(label, onToggle)
         {
             return;
         }
+        pendingFocus.key = null;
         event.stopPropagation();
         onToggle();
     });
     label.addEventListener(DomEvent.KeyDown, event =>
     {
-        if (!behaviour.keys.includes(event.key))
+        const isOwnKey = event.target === label && behaviour.keys.includes(event.key);
+        if (event.defaultPrevented || !isOwnKey)
         {
             return;
         }
         event.preventDefault();
+        keepFocusAcrossRedraw(key);
         onToggle();
     });
 }
@@ -65,7 +97,8 @@ export function BindFold(label, targets, key)
     label.title = StudioText(behaviour.tipKey);
     label.tabIndex = FOCUSABLE_TAB_INDEX;
     label.setAttribute(fold.roleAttribute, fold.role);
-    bindFoldEvents(label, () => toggleFold(label, targets, key));
+    bindFoldEvents(label, key, () => toggleFold(label, targets, key));
+    takeFocusBack(label, key);
     applyFold(label, targets, key);
     return {
         key,

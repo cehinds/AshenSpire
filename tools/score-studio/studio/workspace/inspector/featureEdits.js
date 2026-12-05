@@ -13,8 +13,15 @@ import { WithCardSelected } from './cardFieldEdits.js';
 const { effects } = inspector;
 const DIRECT_STACK_OPS = Object.keys(editTable.directStackOps.tips);
 const KIND_SEPARATOR = ':';
-const MIN_STACKS = 1;
-const MIN_AMOUNT = 0;
+const NO_COUNT = 0;
+
+/** The count the card will hold for a typed one: whole, and inside the field's range. */
+export function ClampCount(field, value)
+{
+    const { min, max } = effects.ranges[field];
+    const whole = Math.round(Number(value) || NO_COUNT);
+    return Math.min(max, Math.max(min, whole));
+}
 
 function onEffect(cardId, index, change)
 {
@@ -26,12 +33,12 @@ function onEffect(cardId, index, change)
 
 function setCount(cardId, index, field, value)
 {
-    const wanted = Number(value) || MIN_AMOUNT;
+    const wanted = ClampCount(field, value);
     onEffect(cardId, index, (effect, def) =>
     {
         if (field === effects.stacksField)
         {
-            effect.stacks = Math.max(MIN_STACKS, wanted);
+            effect.stacks = wanted;
             return;
         }
         effect.amount = DIRECT_STACK_OPS.includes(effect.op)

@@ -192,7 +192,7 @@
     "blankAdded": "Added a new card. Edit its properties to begin.",
     "templateAdded": "Added a card from \"{name}\"",
     "copyName": "{name} (Copy)",
-    "duplicated": "Duplicated \"{name}\"",
+    "duplicated": "Duplicated \"{source}\" as \"{name}\".",
     "reverted": "Reverted \"{name}\" to repo baseline",
     "deletedWithNext": "Deleted \"{removed}\". Now editing \"{next}\".",
     "deletedWithoutNext": "Deleted \"{removed}\". No card selected.",

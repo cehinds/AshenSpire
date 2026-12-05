@@ -143,7 +143,7 @@ async function main()
     console.log('ws:check OK');
     if (target)
     {
-        const push = await Run(GIT, ['push', '--quiet', remote, `HEAD:${target}`]);
+        const push = await Run(GIT, ['push', '--quiet', remote, `HEAD:refs/heads/${target}`]);
         console.log(Succeeded(push) ? `pushed to ${target}` : `push FAILED: ${push.output}`);
     }
     console.log('ws:merge OK');

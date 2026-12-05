@@ -28,6 +28,7 @@ class FakeNode
     this.children = [];
     this.attributes = new Map();
     this.connectedFlag = connected;
+    this.detachCount = 0;
     this.style = {
       values: new Map(),
       setProperty(name, value) { this.values.set(name, value); },
@@ -52,9 +53,27 @@ class FakeNode
 
   append(node) { this.insertBefore(node, null); }
 
+  // Like the browser's moveBefore: the node changes parent without leaving the page.
+  moveBefore(node, before)
+  {
+    const kept = node.detachCount;
+    this.insertBefore(node, before);
+    node.detachCount = kept;
+  }
+
+  contains(node)
+  {
+    for (let at = node; at; at = at.parentNode)
+    {
+      if (at === this) { return true; }
+    }
+    return false;
+  }
+
   detach(node)
   {
     this.children.splice(this.children.indexOf(node), 1);
+    node.detachCount += 1;
     node.parentNode = null;
     node.nextSibling = null;
     this.relink();
@@ -174,6 +193,46 @@ test('a redraw finds the hosted element in its old body and keeps it in the pane
   mover.ReleaseDetached();
   assert.equal(element.parentNode, legacy);
   assert.equal(mover.HostedElementOf('X:redraw'), null);
+});
+
+test('a redraw parks a hosted element and puts it in the new body without detaching it', () =>
+{
+  const page = new FakeNode();
+  globalThis.document = {
+    createElement: () => new FakeNode(),
+    body: page,
+  };
+  const frame = new FakeNode();
+  page.append(frame);
+  const oldBody = new FakeNode();
+  frame.append(oldBody);
+  const element = new FakeNode();
+  const outside = new FakeNode();
+  page.append(outside);
+  const elsewhere = new FakeNode();
+  mover.HostElement('X:keep', element, oldBody);
+  mover.HostElement('X:away', elsewhere, outside);
+  element.detachCount = 0;
+  elsewhere.detachCount = 0;
+  mover.ParkHosted(frame);
+  frame.detach(oldBody);
+  const newBody = new FakeNode();
+  frame.append(newBody);
+  mover.HostElement('X:keep', mover.HostedElementOf('X:keep'), newBody);
+  mover.PlaceParked();
+  mover.ReleaseDetached();
+  assert.equal(element.parentNode, newBody);
+  assert.equal(element.detachCount, 0);
+  assert.ok(element.isConnected);
+  assert.equal(elsewhere.parentNode, outside);
+  assert.equal(elsewhere.detachCount, 0);
+  assert.equal(mover.HostKeyOf(element), 'X:keep');
+  frame.detach(newBody);
+  newBody.connectedFlag = false;
+  mover.ReleaseDetached();
+  assert.equal(mover.HostedElementOf('X:keep'), null);
+  mover.ReleaseHosted('X:away');
+  delete globalThis.document;
 });
 
 test('the tool panes and Playtest ask the registry for their element before the page', () =>

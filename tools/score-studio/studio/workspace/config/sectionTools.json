@@ -7,13 +7,29 @@
       "E2": ["class", "cardType", "type", "rarity", "staminaCost", "cost", "manaCost", "costRule", "tags", "damageSchool", "magicShare"],
       "E3": ["effects"],
       "E4": ["tags", "keywords"],
-      "E5": ["textTemplate"]
+      "E5": ["textTemplate"],
+      "upgrades": ["upgrade"],
+      "art": ["art"],
+      "override": []
+    },
+    "codeKeys": {
+      "$note": "Where a section shows in the card's JSON when that differs from the keys its memory holds.",
+      "override": ["scoringOverride"]
     },
     "derived": {
       "$note": "Values a section's fields set inside the card's effects (Target rewrites every targeted effect, HP cost sets the loseHp effect). Each is kept as one value and put back through the field's own setter, so other effect edits stay.",
-      "E2": ["target", "hpCost"]
+      "E2": ["target", "hpCost"],
+      "override": ["override"]
     },
     "derivedPrefix": "@",
+    "nullableKeys": {
+      "$note": "Keys an Import may fill from null or clear to null (a card with no Scoring override holds null); every other key must keep the kind the card holds.",
+      "keys": ["override"]
+    },
+    "forgetsUpgradeAuto": {
+      "$note": "A section that restores these keys also drops the card's stored upgrade Auto choice, so the mode is read from the restored text (a section Undo is a new edit, not a history step).",
+      "keys": ["upgrade"]
+    },
     "regeneratesText": {
       "$note": "Sections whose Undo or Back to applied lets Auto text rewrite the card text from the restored mechanics (custom text is kept). Card text (E5) restores its own text instead.",
       "E2": true,
@@ -55,6 +71,49 @@
       "all": ["mode", "warnings"],
       "shown": ["mode", "warnings"]
     }
+  },
+  "focusKeys": {
+    "$note": "A label button that opens a menu carries a focus key (section id, separator, name), so closing the menu puts the focus back on the button even after a redraw replaced it.",
+    "separator": "-",
+    "add": "add",
+    "pencil": "pencil",
+    "more": "more"
+  },
+  "transfer": {
+    "$note": "A section menu's Export and Import entries: the action each runs, its glyph and the words (workspaceInspector.section.<key>) of its label and tip; moreTip is the tip of the ⋮ button for a card and for an item.",
+    "entries": [
+      {
+        "action": "export",
+        "glyph": "⤓",
+        "labelKey": "exportEntry",
+        "tipKey": "exportTip"
+      },
+      {
+        "action": "import",
+        "glyph": "⤒",
+        "labelKey": "importEntry",
+        "tipKey": "importTip"
+      }
+    ],
+    "moreTip": {
+      "card": "moreTip",
+      "item": "moreTipItem"
+    }
+  },
+  "keyboard": {
+    "$note": "A label control that is not a button (the + Add link) takes Tab and is pressed by these keys.",
+    "tabIndex": 0,
+    "role": "button",
+    "roleAttribute": "role",
+    "keys": ["Enter", " "],
+    "boundDataKey": "keyboardBound",
+    "boundValue": "1",
+    "$note_reach": "The clickable parts of a section's rows that are not buttons: a weight chip, the card text and its Auto or Custom mark.",
+    "reach": [
+      ".w[title]",
+      ".v[title]",
+      "[data-node='E5'] .line-row > span[title]"
+    ]
   },
   "toolStyle": {
     "$note": "A section label's buttons in the pin's blue: the pin's accent and light weight, on the mockup's own box so the label keeps its positions. flashing adds the soft blue ground of a button that is saying Applied or Undone.",

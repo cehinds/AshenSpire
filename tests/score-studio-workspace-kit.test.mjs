@@ -12,7 +12,13 @@ import { FormModal, Modal } from '../tools/score-studio/studio/workspace/kit/mod
 import { ConfigureKit, FoldedKeys } from '../tools/score-studio/studio/workspace/kit/kitHost.js';
 import { ClearToasts, Toast as StudioToast } from '../tools/score-studio/studio/toast.js';
 import { WorkspaceToast } from '../tools/score-studio/studio/workspace/kit/toast.js';
-import { MenuPosition, ShowMenu } from '../tools/score-studio/studio/workspace/kit/menu.js';
+import {
+    AnchorMenu,
+    CloseMenu,
+    MarkFocusKey,
+    MenuPosition,
+    ShowMenu,
+} from '../tools/score-studio/studio/workspace/kit/menu.js';
 import {
     FilterChanges,
     FilterPopover,
@@ -61,12 +67,21 @@ function installKitDom()
             }
         }
     };
-    dom.pressKey = key =>
+    dom.pressKey = (key, extra = {}) =>
     {
+        const event = {
+            key,
+            target: document.activeElement,
+            defaultPrevented: false,
+            preventDefault() { this.defaultPrevented = true; },
+            stopPropagation() {},
+            ...extra,
+        };
         for (const entry of [...documentListeners].filter(({ type }) => type === 'keydown'))
         {
-            entry.listener({ key, preventDefault() {}, stopPropagation() {} });
+            entry.listener(event);
         }
+        return event;
     };
     dom.document.head = dom.document.body;
     const restore = installDom(dom);
@@ -176,6 +191,33 @@ test('a fold label hides its targets on click and Enter, and a heading folds up 
     }
 });
 
+test('a key pressed on a button inside a fold label does not fold it', () =>
+{
+    const { dom, restore } = installKitDom();
+    try
+    {
+        const label = document.createElement('div');
+        const button = document.createElement('button');
+        label.append(button);
+        const target = document.createElement('div');
+        BindFold(label, [target], 'test:fold-button');
+        ['Enter', ' '].forEach(key =>
+        {
+            button.dispatchEvent(new dom.Event('keydown', { key, bubbles: true }));
+        });
+        assert.equal(target.hidden, false);
+        const handled = new dom.Event('keydown', { key: ' ', defaultPrevented: true });
+        label.dispatchEvent(handled);
+        assert.equal(target.hidden, false);
+        label.dispatchEvent(new dom.Event('keydown', { key: ' ' }));
+        assert.equal(target.hidden, true);
+    }
+    finally
+    {
+        restore();
+    }
+});
+
 const HOST_BOX = {
     left: 0,
     top: 0,
@@ -258,6 +300,53 @@ test('a value picker marks the current value, filters as you type and offers a t
         click(rows()[0], dom);
         assert.deepEqual(picked, [1]);
         assert.equal(frame.querySelector('.value-picker'), null);
+    }
+    finally
+    {
+        delete proto.value;
+        delete proto.offsetWidth;
+        delete proto.offsetHeight;
+        restore();
+    }
+});
+
+test('a value picker makes a typed number active and refuses one out of range', () =>
+{
+    const { dom, restore } = installKitDom();
+    const proto = Object.getPrototypeOf(document.createElement('div'));
+    proto.value = '';
+    Object.defineProperty(proto, 'offsetWidth', { value: MENU_SIZE.width, configurable: true });
+    Object.defineProperty(proto, 'offsetHeight', { value: MENU_SIZE.height, configurable: true });
+    try
+    {
+        const frame = document.createElement('div');
+        frame.id = 'frame';
+        frame.box = HOST_BOX;
+        document.body.append(frame);
+        const anchor = document.createElement('button');
+        anchor.box = { top: 100, bottom: 120, left: 50, right: 90 };
+        frame.append(anchor);
+        const choices = [-2, 2, 12].map(value => ({ value, label: String(value) }));
+        const range = { min: 0, max: 20, whole: true };
+        ValuePicker(anchor, choices, null, () => undefined, { allowNumber: true, range });
+        const search = frame.querySelector('input');
+        const activeValue = () => frame.querySelector('.mi.active').querySelector('span').textContent;
+        search.value = '2';
+        search.dispatchEvent(new dom.Event('input'));
+        assert.equal(activeValue(), '2');
+        search.value = '7';
+        search.dispatchEvent(new dom.Event('input'));
+        assert.equal(frame.querySelector('.mi.active').dataset.typed, '7');
+        for (const refused of ['-3', '2.5', '99'])
+        {
+            search.value = refused;
+            search.dispatchEvent(new dom.Event('input'));
+            assert.equal(frame.querySelectorAll('.tag-list .mi').filter(row => row.dataset.typed).length, 0);
+            assert.equal(
+                frame.querySelector('.empty').textContent,
+                StudioText('workspaceKit.picker.range', range),
+            );
+        }
     }
     finally
     {
@@ -450,6 +539,75 @@ test('FormModal resolves each row by its key and skips section heads', async () 
     }
 });
 
+test('closing a menu with the focus inside returns it to the control that opened it', () =>
+{
+    const { restore } = installKitDom();
+    const proto = Object.getPrototypeOf(document.createElement('div'));
+    proto.focus = function focus()
+    {
+        document.activeElement = this;
+    };
+    try
+    {
+        const frame = document.createElement('div');
+        frame.id = 'frame';
+        frame.box = HOST_BOX;
+        document.body.append(frame);
+        const anchor = MarkFocusKey(document.createElement('button'), 'key-1');
+        Object.defineProperty(anchor, 'isConnected', { value: true });
+        anchor.box = { top: 100, bottom: 120, left: 50, right: 90 };
+        frame.append(anchor);
+        ShowMenu(anchor, [{ label: 'One', run: () => undefined }]);
+        AnchorMenu(anchor);
+        const [entry] = frame.querySelectorAll('.menu .mi');
+        entry.focus();
+        CloseMenu();
+        assert.equal(document.activeElement, anchor);
+    }
+    finally
+    {
+        delete proto.focus;
+        restore();
+    }
+});
+
+test('Tab stays inside a dialog, and Enter in a form text row confirms it', async () =>
+{
+    const { dom, restore } = installKitDom();
+    const proto = Object.getPrototypeOf(document.createElement('div'));
+    proto.focus = function focus()
+    {
+        document.activeElement = this;
+    };
+    try
+    {
+        const frame = dialogFrame();
+        const form = FormModal({
+            title: 'Form',
+            rows: [{ key: 'name', label: 'Name', type: 'text', value: 'x' }],
+        });
+        const [field] = frame.querySelectorAll('.modal input');
+        const [cancel, confirm] = frame.querySelectorAll('.modal-buttons button');
+        confirm.focus();
+        const forward = dom.pressKey('Tab');
+        assert.equal(forward.defaultPrevented, true);
+        assert.equal(document.activeElement, field);
+        dom.pressKey('Tab', { shiftKey: true });
+        assert.equal(document.activeElement, confirm);
+        cancel.focus();
+        dom.pressKey('Enter');
+        assert.equal(frame.querySelector('.modal-backdrop') === null, false);
+        field.focus();
+        dom.pressKey('Enter');
+        assert.deepEqual(await form, { name: 'x' });
+    }
+    finally
+    {
+        delete proto.focus;
+        restore();
+    }
+});
+
 const WORKSPACE_DIRECTORY = fileURLToPath(
     new URL('../tools/score-studio/studio/workspace', import.meta.url),
 );
@@ -559,3 +717,4 @@ test('a menu entry with no action is a disabled item with the not-wired tip', ()
         restore();
     }
 });
+

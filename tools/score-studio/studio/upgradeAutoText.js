@@ -5,6 +5,7 @@ import {
     UpgradedView,
 } from './upgradeEdit.js';
 import { UpgradeOf } from './upgradeBlock.js';
+import { OnStudioEvent, StudioEventNames } from './studioEvents.js';
 
 const autoByCard = new Map();
 
@@ -22,6 +23,16 @@ export function SetUpgradeAutoText(definition, on)
 {
     autoByCard.set(definition.id, on);
 }
+
+/** Drops the card's stored Auto choice, so its mode is read from its upgrade text again. */
+export function ForgetUpgradeAutoText(definition)
+{
+    autoByCard.delete(definition.id);
+}
+
+// An Undo or Redo restores the text but not this per-session choice, so the mode is read from
+// the restored text again: the effects' own text means Auto, anything else means custom.
+OnStudioEvent(StudioEventNames.historyStep, () => autoByCard.clear());
 
 export function SyncUpgradeText(definition, autoBefore)
 {

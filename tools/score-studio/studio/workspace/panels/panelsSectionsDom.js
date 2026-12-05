@@ -16,10 +16,11 @@ import {
 const { selectors, attributes } = sections;
 const HALF = 2;
 
-/** The name of the section a label starts. */
+/** The name of the section a label starts: the one it declares, else its text. */
 export function NameOf(label)
 {
-    return SectionName(label.textContent);
+    const declared = label.dataset?.[attributes.nameData];
+    return SectionName(declared ?? label.textContent);
 }
 
 /** Every section of the parent: { label, items }. */

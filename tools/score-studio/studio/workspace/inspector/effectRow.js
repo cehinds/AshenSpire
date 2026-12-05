@@ -5,12 +5,13 @@
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
+import { MakeActivatable } from '../kit/activatable.js';
 import { El } from '../kit/el.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { WarningChip } from './warningChip.js';
 import { LockedButton as lockedButton, ToastWithUndo, ValueButton } from './inspectorUi.js';
 import { MultiplierText, StatusChoices, TargetChoices } from './effectsViewModel.js';
-import { FeatureEdits } from './featureEdits.js';
+import { ClampCount, FeatureEdits } from './featureEdits.js';
 import { OpenEffectKey, ShownParts, ToggleOpenEffect } from './inspectorState.js';
 
 const { classes, tags, glyphs, attributes, effects } = inspector;
@@ -22,6 +23,12 @@ const PART = Object.freeze({
     points: 'points',
 });
 
+// The dropdown button of an editable value, with its caret.
+function valueButton(text, title, open)
+{
+    return ValueButton(text, title, open, true);
+}
+
 function effectsWords(key, tokens)
 {
     return StudioText(`${EFFECTS_TEXT}.${key}`, tokens);
@@ -29,12 +36,13 @@ function effectsWords(key, tokens)
 
 function countChoices(row)
 {
+    const { min } = effects.ranges[row.count.field];
     const choices = Array.from(
-        { length: effects.countMax + 1 },
-        (unused, value) => (
+        { length: effects.countMax - min + 1 },
+        (unused, step) => (
             {
-                value,
-                label: String(value),
+                value: min + step,
+                label: String(min + step),
             }
         ),
     );
@@ -48,11 +56,15 @@ function labelOf(choices, value)
     return choices.find((choice) => choice.value === value)?.label ?? value;
 }
 
-// Runs the edit, then says what changed with an Undo.
-function edit(row, words, value, run)
+// Runs the edit, then says what changed with an Undo. Picking the value already set does nothing.
+function edit(row, words, change)
 {
-    run();
-    ToastWithUndo(effectsWords(words, { name: row.name, value }));
+    if (change.value === change.current)
+    {
+        return;
+    }
+    change.run();
+    ToastWithUndo(effectsWords(words, { name: row.name, value: change.shown }));
 }
 
 function statusPicker(card, row)
@@ -62,12 +74,12 @@ function statusPicker(card, row)
         anchor,
         choices,
         row.id,
-        (status) => edit(
-            row,
-            'status',
-            labelOf(choices, status),
-            () => FeatureEdits.setStatus(card.id, row.index, status),
-        ),
+        (status) => edit(row, 'status', {
+            current: row.id,
+            value: status,
+            shown: labelOf(choices, status),
+            run: () => FeatureEdits.setStatus(card.id, row.index, status),
+        }),
         { placeholder: effectsWords('searchStatus') },
     );
 }
@@ -79,13 +91,21 @@ function countPicker(card, row)
         anchor,
         countChoices(row),
         row.count.value,
-        (value) => edit(
-            row,
-            field,
-            value,
-            () => FeatureEdits.setCount(card.id, row.index, field, value),
-        ),
-        { allowNumber: true, placeholder: effectsWords('typeNumber') },
+        (typed) =>
+        {
+            const value = ClampCount(field, typed);
+            edit(row, field, {
+                current: row.count.value,
+                value,
+                shown: value,
+                run: () => FeatureEdits.setCount(card.id, row.index, field, value),
+            });
+        },
+        {
+            allowNumber: true,
+            range: effects.ranges[field],
+            placeholder: effectsWords('typeNumber'),
+        },
     );
 }
 
@@ -96,12 +116,12 @@ function targetPicker(card, row)
         anchor,
         choices,
         row.target,
-        (target) => edit(
-            row,
-            'target',
-            labelOf(choices, target),
-            () => FeatureEdits.setTarget(card.id, row.index, target),
-        ),
+        (target) => edit(row, 'target', {
+            current: row.target,
+            value: target,
+            shown: labelOf(choices, target),
+            run: () => FeatureEdits.setTarget(card.id, row.index, target),
+        }),
         { placeholder: effectsWords('searchTarget') },
     );
 }
@@ -117,33 +137,53 @@ function pickerOf(card, row)
     };
 }
 
+function whyLocked(nameKey, reason)
+{
+    return {
+        name: effectsWords(`details.${nameKey}`),
+        reason,
+    };
+}
+
 function nameButton(row, picker)
 {
     if (row.kind !== effects.kinds.status)
     {
-        return lockedButton(row.name, effectsWords('nameLockedTip', { name: row.name }));
+        return lockedButton(
+            row.name,
+            effectsWords('nameLockedTip', { name: row.name }),
+            {
+                name: row.name,
+                reason: effectsWords('nameLockedReason'),
+            },
+        );
     }
-    return ValueButton(row.name, effectsWords('nameTip', { name: row.name }), picker.name);
+    return valueButton(row.name, effectsWords('nameTip', { name: row.name }), picker.name);
 }
 
 function countButton(row, picker)
 {
     if (!row.count.editable)
     {
-        return lockedButton(row.count.text, effectsWords('formulaTip'));
+        const tip = effectsWords('formulaTip');
+        return lockedButton(row.count.text, tip, whyLocked(row.count.field, tip));
     }
     const tipKey = row.count.field === effects.stacksField
         ? 'stacksTip'
         : 'amountTip';
-    return ValueButton(row.count.text, effectsWords(tipKey), picker.count);
+    return valueButton(row.count.text, effectsWords(tipKey), picker.count);
+}
+
+function multiplierButton(row)
+{
+    const tip = effectsWords('multiplierTip');
+    return lockedButton(MultiplierText(row.multiplier), tip, whyLocked(PART.multiplier, tip));
 }
 
 function pointsButton(row)
 {
-    const button = lockedButton(
-        row.points.text,
-        effectsWords('pointsTip', { why: row.points.tip }),
-    );
+    const tip = effectsWords('pointsTip', { why: row.points.tip });
+    const button = lockedButton(row.points.text, tip, whyLocked(PART.points, tip));
     button.classList.add(classes.pts);
     return button;
 }
@@ -176,7 +216,7 @@ function summaryLine(card, row, picker)
     {
         line.append(
             El(tags.span, classes.caret, effects.separator),
-            ValueButton(row.targetText, effectsWords('targetTip'), picker.target),
+            valueButton(row.targetText, effectsWords('targetTip'), picker.target),
         );
     }
     if (row.warning)
@@ -186,7 +226,7 @@ function summaryLine(card, row, picker)
     line.append(El(tags.span, classes.grow));
     if (shown.includes(PART.multiplier))
     {
-        line.append(lockedButton(MultiplierText(row.multiplier), effectsWords('multiplierTip')));
+        line.append(multiplierButton(row));
     }
     if (shown.includes(PART.points))
     {
@@ -201,6 +241,24 @@ function detailField(label, button)
     const field = El(tags.div, classes.effectField);
     field.append(El(tags.span, classes.key, label), button);
     return field;
+}
+
+// Duration, Trigger and Condition: an effect holds none of them, so each shows what applies
+// and why it cannot be changed here.
+function fixedFields(row)
+{
+    const kindKey = row.kind === effects.kinds.status
+        ? 'Status'
+        : 'Effect';
+    return effects.fixedDetails.map((id) =>
+    {
+        const tip = effectsWords(`fixed.${id}Tip`);
+        const value = effectsWords(`fixed.${id}${kindKey}`);
+        return detailField(
+            effectsWords(`details.${id}`),
+            lockedButton(value, tip, whyLocked(id, tip)),
+        );
+    });
 }
 
 function detailsOf(row, picker)
@@ -219,15 +277,13 @@ function detailsOf(row, picker)
     {
         box.append(detailField(
             label('target'),
-            ValueButton(row.targetText, effectsWords('targetTip'), picker.target),
+            valueButton(row.targetText, effectsWords('targetTip'), picker.target),
         ));
     }
     box.append(
-        detailField(
-            label('multiplier'),
-            lockedButton(MultiplierText(row.multiplier), effectsWords('multiplierTip')),
-        ),
+        detailField(label('multiplier'), multiplierButton(row)),
         detailField(label('points'), pointsButton(row)),
+        ...fixedFields(row),
         El(tags.div, classes.effectMath, row.points.tip),
     );
     return box;
@@ -242,7 +298,7 @@ function openKeyOf(card, row)
 export function EffectRowNode(card, row)
 {
     const picker = pickerOf(card, row);
-    const line = summaryLine(card, row, picker);
+    const line = MakeActivatable(summaryLine(card, row, picker));
     const key = openKeyOf(card, row);
     const isOpen = OpenEffectKey() === key;
     line.classList.toggle(classes.open, isOpen);

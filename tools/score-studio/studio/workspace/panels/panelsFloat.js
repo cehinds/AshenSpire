@@ -18,6 +18,7 @@ const {
     selectors,
     events,
     glyphs,
+    floatChrome,
 } = dragConfig;
 const TEXT_PREFIX = 'workspacePanels.interaction.';
 const PIN_COMPONENT = 'pin';
@@ -122,6 +123,12 @@ function drawFloat(floatElement, nodeId)
     {
         head.append(FloatControls(nodeId));
     }
+    // A node redraw runs this again on the same window; its listeners are added once.
+    if (floatElement.dataset[floatChrome.dataKey])
+    {
+        return;
+    }
+    floatElement.dataset[floatChrome.dataKey] = floatChrome.onValue;
     raiseOnPress(floatElement);
     observeSize(floatElement, nodeId);
 }

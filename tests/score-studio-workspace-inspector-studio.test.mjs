@@ -42,6 +42,9 @@ function deps(changes = {})
     maxRank: () => 3,
     scoreOf: () => ({ cp: 14.6, rank: 2 }),
     partsOf: () => ({ damage: 2, SP: -5, nothing: 0 }),
+    rawOf: () => -3,
+    rarityDiscountOf: () => 0,
+    partWordsOf: (scored, key) => ({ label: key, title: '' }),
     partTipOf: key => `about ${key}`,
     formatScore: value => (value > 0 ? `+${value}` : String(value)),
     rankNameOf: rank => `Rank ${rank}`,
@@ -87,8 +90,80 @@ test('appearances: custom decks, a copies row per starter deck, pools', () =>
   assert.equal(rows[1].action, 'starterCopies');
   assert.equal(rows[1].undoable, false);
   assert.equal(rows[1].value, 1);
-  assert.equal(rows.at(-1).text, 'loot default');
+  assert.equal(rows.at(-1).text, 'Loot pool (default)');
   assert.equal(rows.at(-1).choices, undefined);
+});
+
+const extras = await import('../tools/score-studio/studio/workspace/inspector/upgradeExtras.js');
+
+function extraDeps(changes = {})
+{
+  return {
+    upgradedTextOf: () => 'Printed upgraded.',
+    isAutoText: () => true,
+    previewOn: () => false,
+    ...changes,
+  };
+}
+
+test('the upgrade text row shows the printed words in Auto and the template in Custom', () =>
+{
+  const withUpgrade = { id: 'x', textTemplate: 'Base.', upgrade: { textTemplate: 'Own {damage}.' } };
+  const auto = extras.UpgradeExtraRows(withUpgrade, extraDeps());
+  assert.deepEqual(auto.map(row => row.id), ['upgrade:text', 'upgrade:auto', 'upgrade:preview']);
+  assert.equal(auto[0].text, 'Printed upgraded.');
+  assert.equal(auto[0].activate, true);
+  assert.equal(auto[1].text, words.studio.upgrade.auto);
+  const custom = extras.UpgradeExtraRows(withUpgrade, extraDeps({ isAutoText: () => false }));
+  assert.equal(custom[0].text, 'Own {damage}.');
+  assert.equal(custom[1].text, words.studio.upgrade.custom);
+  assert.equal(custom[1].action, 'upgradeAuto');
+});
+
+test('the upgrade preview row is a view switch with no toast', () =>
+{
+  const off = extras.UpgradeExtraRows(card, extraDeps())[2];
+  assert.equal(off.text, words.studio.upgrade.off);
+  assert.equal(off.quiet, true);
+  assert.equal(off.action, 'upgradePreview');
+  assert.equal(extras.UpgradeExtraRows(card, extraDeps({ previewOn: () => true }))[2].value, true);
+});
+
+test('+ Add offers the addable effects then every status, by prefix', () =>
+{
+  const choices = extras.UpgradeAddChoices(['weak', 'frail']);
+  const prefixes = inspector.studioSections.upgradeExtras;
+  assert.ok(choices.some(choice => choice.value === `${prefixes.effectPrefix}damage`));
+  assert.deepEqual(
+    choices.filter(choice => choice.value.startsWith(prefixes.statusPrefix)).map(choice => choice.value),
+    ['status:frail', 'status:weak'],
+  );
+});
+
+test('an upgraded effect row can be removed by its index', () =>
+{
+  const [value] = model.UpgradeRows(card, deps());
+  assert.equal(value.removeIndex, 0);
+});
+
+test('a starter copies row asks before it writes the starter deck file', () =>
+{
+  const row = model.AppearanceRows(card, deps())[1];
+  assert.ok(row.confirm.tokens.deck.length > 0);
+  assert.match(row.confirm.tokens.file, /starterDeck\.json$/);
+  for (const key of [row.confirm.title, row.confirm.text, row.confirm.confirm, row.changedOne])
+  {
+    assert.ok(key.split('.').reduce((node, part) => node?.[part], words.studio), key);
+  }
+  assert.equal(row.choices.length, inspector.studioSections.copiesMax + 1);
+});
+
+test('typed upgrade numbers carry the range they are kept to', () =>
+{
+  const [value] = model.UpgradeRows(card, deps());
+  assert.deepEqual(value.range, { min: 0, max: inspector.studioSections.countMax });
+  const cost = model.UpgradeRows(card, deps()).find(row => row.id === 'cost:sp');
+  assert.deepEqual(cost.range, { min: 0, max: inspector.studioSections.costMax });
 });
 
 test('art layers read Shown or Hidden, and a locked layer says so', () =>
@@ -133,6 +208,8 @@ test('the override shows rank and CP only while it is on', () =>
   assert.equal(rows[1].text, 'Rank 2');
   assert.equal(rows[2].text, words.studio.override.auto);
   assert.equal(rows[1].choices.length, 5);
+  assert.equal(rows[0].changed, 'override.switchChanged');
+  assert.equal(rows[1].changed, 'override.changed');
 });
 
 test('score parts: CP, rank, then each non-zero part, the biggest first', () =>
@@ -142,6 +219,50 @@ test('score parts: CP, rank, then each non-zero part, the biggest first', () =>
   assert.equal(rows[0].text, '15');
   assert.equal(rows[2].text, '-5');
   assert.equal(rows[2].tip, 'about SP');
+});
+
+test('score parts: rarity and rounding rows make the parts add up to the CP', () =>
+{
+  const rows = model.PartRows(card, deps({
+    scoreOf: () => ({ cp: 1, rank: 0, raw: 11, rarity: 'uncommon' }),
+    partsOf: () => ({ damage: 12.5, SP: -2 }),
+    rawOf: () => 11,
+    rarityDiscountOf: () => 10,
+  }));
+  const [cp, , ...parts] = rows;
+  assert.deepEqual(parts.map(row => row.id), ['part:damage', 'rarity', 'part:SP', 'rounding']);
+  assert.equal(parts.reduce((total, row) => total + row.value, 0), Number(cp.text));
+  assert.match(rows.find(row => row.id === 'rarity').label, /Uncommon/);
+});
+
+test('score parts: an override marks the CP and keeps the scored CP the parts add up to', () =>
+{
+  const rows = model.PartRows(card, deps({
+    scoreOf: () => ({ cp: 42, rank: 1, raw: 11, rarity: 'uncommon', overridden: true }),
+    partsOf: () => ({ damage: 11 }),
+    rawOf: () => 11,
+    rarityDiscountOf: () => 10,
+  }));
+  assert.deepEqual(rows.map(row => row.id), ['cp', 'scored', 'rank', 'part:damage', 'rarity']);
+  assert.match(rows[0].text, /^42 \(/);
+  assert.equal(rows[1].text, '1');
+});
+
+test('score parts: part keys read as words and every part has a tip', () =>
+{
+  const keys = ['pullRetreat', 'category:sweep', 'maneuver:smash', 'ramp.honed', 'effect count'];
+  const rows = model.PartRows(card, deps({
+    partsOf: () => Object.fromEntries(keys.map(key => [key, 3])),
+    partTipOf: () => '',
+    rawOf: () => 15,
+  })).filter(row => row.id.startsWith('part:'));
+  assert.deepEqual(
+    rows.map(row => row.label),
+    ['Pull retreat', 'Category: Sweep', 'Maneuver: Smash', 'Ramp: Honed', 'Effect count'],
+  );
+  // pullRetreat has no tip of its own here: the feature text describes it, and the test hides it.
+  const tipless = rows.filter(row => !row.tip).map(row => row.id);
+  assert.deepEqual(tipless, ['part:pullRetreat']);
 });
 
 test('every Studio-only section has a label word and its words', () =>

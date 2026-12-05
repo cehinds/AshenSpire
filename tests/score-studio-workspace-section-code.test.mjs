@@ -34,11 +34,13 @@ test('a key with a nested value takes all its lines', () =>
   assert.equal(selected.endsWith('],'), true);
 });
 
-test('keys far apart select the first run only', () =>
+test('keys far apart are all inside the selection', () =>
 {
   const range = model.KeyLineRange(TEXT, ['rarity', 'tags']);
+  const selected = TEXT.slice(range.start, range.end);
   assert.equal(range.startLine, 5);
-  assert.equal(range.endLine, 5);
+  assert.equal(selected.startsWith('  "rarity"'), true);
+  assert.equal(selected.includes('"tags"'), true);
 });
 
 test('none of the keys is there', () =>

@@ -104,11 +104,14 @@ async function syncFilesFromServer()
     }
 }
 
+// Resolves true once the file is saved (or kept as a draft off the local server), false when the
+// save failed; the failure toast is shown here, the success toast only when announce is on.
 async function saveContentFile(
     path,
     data,
     setBase,
     getBase,
+    announce = true,
 )
 {
     const serialized = JSON.stringify(
@@ -119,7 +122,7 @@ async function saveContentFile(
     if (!isLocalServer)
     {
         Toast(StudioText(text.draftOnly));
-        return;
+        return true;
     }
     try
     {
@@ -129,17 +132,22 @@ async function saveContentFile(
             getBase(),
         );
         setBase(serialized);
-        Toast(StudioText(text.saved, { file: path }));
+        if (announce)
+        {
+            Toast(StudioText(text.saved, { file: path }));
+        }
+        return true;
     }
     catch (error)
     {
         Toast(StudioText(text.saveFailed, { message: error.message }));
+        return false;
     }
 }
 
-function saveStarterDeck()
+function saveStarterDeck(announce = true)
 {
-    saveContentFile(
+    return saveContentFile(
         files.starterDeck,
         fileState.starterDeck,
         nextBase =>
@@ -147,6 +155,7 @@ function saveStarterDeck()
             fileState.starterDeckBase = nextBase;
         },
         () => fileState.starterDeckBase,
+        announce,
     );
 }
 
@@ -440,9 +449,13 @@ export function AppearancesOf(def)
     });
 }
 
-/** Sets how many copies of the card the starter deck holds, and saves the file. */
-export function SetStarterCopies(def, deckKey, copies)
+/**
+ * Sets how many copies of the card the starter deck holds and saves the file. Resolves true when
+ * saved; when the save fails the copies go back to what they were and it resolves false.
+ */
+export async function SetStarterCopies(def, deckKey, copies)
 {
+    const before = fileState.starterDeck;
     fileState.starterDeck = SetStarterDeckCopies(
         fileState.starterDeck,
         deckKey,
@@ -450,7 +463,13 @@ export function SetStarterCopies(def, deckKey, copies)
         copies,
     );
     RenderCardAppearances(def);
-    saveStarterDeck();
+    const saved = await saveStarterDeck(false);
+    if (!saved)
+    {
+        fileState.starterDeck = before;
+        RenderCardAppearances(def);
+    }
+    return saved;
 }
 
 export function RenderCardAppearances(def)

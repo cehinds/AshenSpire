@@ -35,12 +35,19 @@ function tagsWords(key, tokens)
     return StudioText(`${TAGS_TEXT}.${key}`, tokens);
 }
 
+// A weight as it is read: at most weightDecimals places, so 1/3 shows as 0.33.
+function shownNumber(value)
+{
+    return Number(Number(value).toFixed(tagsSection.weightDecimals));
+}
+
 /** A weight with its sign: +1, -2, 0. */
 export function SignedWeight(value)
 {
-    return value > 0
-        ? `${tagsSection.plusSign}${value}`
-        : String(value);
+    const shown = shownNumber(value);
+    return shown > 0
+        ? `${tagsSection.plusSign}${shown}`
+        : String(shown);
 }
 
 function isMultiplier(entry)
@@ -53,7 +60,7 @@ export function TagWeightText(entry)
 {
     const value = TagValueOf(entry);
     return isMultiplier(entry)
-        ? `${MULTIPLIER_GLYPH}${value}`
+        ? `${MULTIPLIER_GLYPH}${shownNumber(value)}`
         : SignedWeight(value);
 }
 
@@ -65,7 +72,7 @@ function keywordWeightText(entry)
     }
     return entry.multiplier === undefined
         ? SignedWeight(0)
-        : `${MULTIPLIER_GLYPH}${entry.multiplier}`;
+        : `${MULTIPLIER_GLYPH}${shownNumber(entry.multiplier)}`;
 }
 
 function chipOf(def, id, kind, entry, deps)

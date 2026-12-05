@@ -7,7 +7,9 @@ import { ConfigureKit } from '../kit/kitHost.js';
 import { ApplyFlyoutClasses } from './panelsEdge.js';
 import { RenderFloats } from './panelsFloatWindows.js';
 import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
+import { RenderNode } from './panelsNode.js';
 import { NormalizeLayout } from './panelsNormalize.js';
+import { InstallPanelsPersist, RestoreSavedPanels } from './panelsPersist.js';
 import { RenderWell } from './panelsWell.js';
 import { RenderZones } from './panelsZones.js';
 import {
@@ -34,7 +36,7 @@ let lastDrawn = null;
 
 function frameElement()
 {
-    return document.getElementById(workspace.frameId);
+    return globalThis.document?.getElementById(workspace.frameId);
 }
 
 // Everything a full paint reads, except which flyout is open (that has its own fast path).
@@ -54,6 +56,7 @@ function drawnSignature()
 
 function paintFull(frame)
 {
+    RunPanelsHook(PanelsHooks.beforeDraw, frame);
     RenderZones();
     const body = document.getElementById(render.ids.body);
     frame.style.setProperty(render.cssVars.bodyTop, `${body.offsetTop}${render.pixelUnit}`);
@@ -98,12 +101,62 @@ export function RedrawPanels()
     RenderPanelsNow();
 }
 
+function drawnNodeOf(frame, id)
+{
+    return [...frame.querySelectorAll(render.selectors.anyNode)]
+        .find((node) => node.dataset[render.dataKeys.node] === id);
+}
+
+// The floating window a node is the root of, so its window chrome (in the node's head) can be
+// put back after the node is replaced; null when the node is not a floating window's root.
+function floatWindowOf(node, id)
+{
+    return GetPanels().floats?.[id]
+        ? node.parentElement
+        : null;
+}
+
+/**
+ * Draws one pane's node again in place, leaving every other pane alone (so a hosted body such as
+ * the game frame is never detached). Returns false when the node is not on the page.
+ */
+export function RedrawNode(id)
+{
+    const frame = frameElement();
+    const drawn = frame && drawnNodeOf(frame, id);
+    // A flyout draws its node with its own overrides (unfolded, flyout class); redraw it whole.
+    if (drawn?.closest(render.selectors.flyoutRoot))
+    {
+        return false;
+    }
+    if (drawn)
+    {
+        RunPanelsHook(PanelsHooks.beforeDraw, drawn);
+    }
+    const fresh = drawn && RenderNode(id);
+    if (!fresh)
+    {
+        return false;
+    }
+    fresh.style.flex = drawn.style.flex;
+    const floatWindow = floatWindowOf(drawn, id);
+    drawn.replaceWith(fresh);
+    if (floatWindow)
+    {
+        RunPanelsHook(PanelsHooks.floatDrawn, floatWindow, id);
+    }
+    RunPanelsHook(PanelsHooks.panelsDrawn, frame);
+    return true;
+}
+
 /** Starts the dock: tidies the panels, draws them and redraws on every store change. */
 export function InitPanels()
 {
     ConfigureKit({ foldedKeys: storeFoldedKeys() });
+    RestoreSavedPanels();
     MutatePanels(NormalizeLayout);
     SetPanelsRenderer(RenderPanels);
     Subscribe(RequestPanelsRender);
+    InstallPanelsPersist();
     RenderPanelsNow();
 }

@@ -7,6 +7,7 @@ import {
 } from './fieldWeightEdit.js';
 import { ApplyPendingWeights } from './weightStaging.js';
 import { StudioText } from '../studioText.js';
+import { Capitalise } from './studioCore.js';
 
 const Text = Object.freeze({
     heading: 'contextMenu.weightPopover.heading',
@@ -113,7 +114,7 @@ export class FieldWeightPopover
         const popover = make(Tag.div, config.popoverClass);
         popover.setAttribute(Attr.role, config.role);
         popover.dataset.weightKey = weightKey;
-        const heading = StudioText(Text.heading, { field: entry.label });
+        const heading = Capitalise(StudioText(Text.heading, { field: entry.label }));
         popover.append(
             make(
                 Tag.div,

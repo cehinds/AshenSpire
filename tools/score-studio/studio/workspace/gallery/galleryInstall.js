@@ -9,6 +9,7 @@ import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
 import { KindOfSection } from '../panels/panelsShared.js';
 import { FillSectionHost, MarkCurrentTiles, RedrawGallery } from './galleryGrid.js';
 import { SetGalleryRedrawer, SetGallerySelectedHandler } from './galleryRedraw.js';
+import { RestoreShownTypes } from './galleryShownMemory.js';
 import { InstallTileContextMenu } from './galleryTileMenu.js';
 
 const REDRAWING_EVENTS = [StudioEventNames.history, StudioEventNames.content];
@@ -40,5 +41,6 @@ export function InstallGallery()
     OnGallerySelectionChanged(redraw.Request);
     OnPanelsHook(PanelsHooks.paneBodyDrawn, fillDockedSection);
     InstallTileContextMenu();
+    RestoreShownTypes();
     redraw.Request();
 }

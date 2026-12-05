@@ -38,6 +38,12 @@
       "addHead": "Add to deck",
       "removeHead": "Remove from deck",
       "none": "No deck holds this card."
+    },
+    "confirmReset": {
+      "$note": "The Reset to default confirm modal; {name} is the card.",
+      "heading": "Reset {name} to default?",
+      "note": "Your edits to this card are dropped and the shipped version comes back. Undo brings them back.",
+      "confirm": "Reset"
     }
   },
   "header": {
@@ -147,7 +153,8 @@
     "apply": "Apply",
     "empty": "No text.",
     "autoOn": "Card text is written from the effects.",
-    "autoOff": "Card text is as typed."
+    "autoOff": "Card text is as typed.",
+    "facePrint": "Face prints: {text}"
   },
   "section": {
     "$note": "A section's chrome: undo and apply, the code button, the pencil and the more menu; {name} is the section, {card} the card.",
@@ -171,7 +178,25 @@
     "codeTip": "Open {name} in the Code view",
     "codeOpened": "Opened {card} in Code at {name}.",
     "codeNoFile": "this card has no JSON file to open.",
-    "moreTip": "{name}: undo, apply and more",
+    "moreTip": "{name}: export, import, undo, apply and more",
+    "moreTipItem": "{name}: undo, apply and more",
+    "exportEntry": "Export this section…",
+    "exportTip": "Just this section, as JSON.",
+    "exportTitle": "Export {name}",
+    "exportCopy": "Copy",
+    "exportCopied": "Copied {name} as JSON.",
+    "exportNotCopied": "The browser did not allow copying; select the JSON and copy it by hand.",
+    "importEntry": "Import into this section…",
+    "importTip": "Paste JSON for just this section.",
+    "importTitle": "Import {name}",
+    "importNote": "Paste JSON. It applies at once; Undo steps back.",
+    "importLabel": "JSON",
+    "importConfirm": "Import",
+    "importDone": "Imported {name} into {card}.",
+    "importNotObject": "it must be an object of keys.",
+    "importBad": "Not valid JSON: {reason}",
+    "importEmpty": "Nothing to import: that JSON has none of the keys {name} holds ({keys}).",
+    "importWrongKind": "Nothing imported: {keys} must keep the kind of value the card has (a number stays a number).",
     "partsHead": "Show in {name}",
     "partsReset": "Reset to default",
     "partsResetTip": "Show the parts {name} starts with, in their order.",
@@ -223,6 +248,7 @@
     "perStack": "+{weight}/stack",
     "nameTip": "{name}: click to change.",
     "nameLockedTip": "{name}. To use another effect, remove this one and add it.",
+    "nameLockedReason": "To use another effect, remove this one and add it.",
     "stacksTip": "Stacks. Click to change; type any number.",
     "amountTip": "Amount. Click to change; type any number.",
     "targetTip": "Target. Click to change.",
@@ -243,7 +269,22 @@
       "amount": "Amount",
       "target": "Target",
       "multiplier": "Multiplier",
-      "points": "Points"
+      "points": "Points",
+      "duration": "Duration",
+      "trigger": "Trigger",
+      "condition": "Condition"
+    },
+    "fixed": {
+      "$note": "Details an effect does not hold itself, shown locked: the words for a status row and for any other effect, and the reason.",
+      "durationStatus": "Per status",
+      "durationEffect": "Instant",
+      "durationTip": "How long it lasts. A status lasts as its own decay says (Weights, Statuses); an effect is instant.",
+      "triggerStatus": "On play",
+      "triggerEffect": "On play",
+      "triggerTip": "When it happens. Every effect on a card runs when the card is played.",
+      "conditionStatus": "Always",
+      "conditionEffect": "Always",
+      "conditionTip": "When it is allowed to happen. An effect has no condition of its own."
     },
     "targets": {
       "$note": "Short words for the targets, by Studio's target id.",
@@ -294,7 +335,27 @@
       "targetTip": "Who {name} targets once upgraded. Click to change.",
       "targetChanged": "Upgraded {name}: {value}.",
       "typeNumber": "Type a number…",
-      "changed": "Upgraded {name}: {value}."
+      "changed": "Upgraded {name}: {value}.",
+      "add": "+ Add",
+      "addTip": "Add an effect or status to the upgraded card.",
+      "searchAdd": "Search effects…",
+      "added": "Upgraded card now has {name}.",
+      "removeTip": "Remove {name} from the upgraded card",
+      "removed": "Upgraded card no longer has {name}.",
+      "textLabel": "Text",
+      "textTip": "The words the upgraded card prints. Click to edit.",
+      "textEmpty": "No text.",
+      "textEditTitle": "Upgraded card text",
+      "textApply": "Apply",
+      "textChanged": "Upgraded text is as typed.",
+      "autoLabel": "Text mode",
+      "autoTip": "Auto writes the upgraded text from the upgraded effects; Custom keeps it as typed.",
+      "auto": "Auto",
+      "custom": "Custom",
+      "previewLabel": "Preview",
+      "previewTip": "Show the card face as it is once upgraded.",
+      "on": "On",
+      "off": "Off"
     },
     "appearances": {
       "$note": "Appearances: where the card is used.",
@@ -307,7 +368,14 @@
       "none": "None",
       "copies": "{count}",
       "changed": "{name}: {value} copies.",
-      "poolEntry": "{pool} {key}",
+      "changedOne": "{name}: 1 copy.",
+      "confirm": {
+        "$note": "Asked before a starter copies change writes the starter deck file; {deck} is the starter deck, {file} the file.",
+        "title": "Change the {deck} starter deck?",
+        "text": "This writes {file} in the repo at once. The toast's Undo writes the old number back.",
+        "confirm": "Save to file"
+      },
+      "poolEntry": "{pool} pool ({key})",
       "deckCopies": "{name} ×{count}"
     },
     "art": {
@@ -342,7 +410,8 @@
       "off": "Off",
       "auto": "Scored",
       "typeNumber": "Type a number…",
-      "changed": "Override {name}: {value}."
+      "changed": "Override {name}: {value}.",
+      "switchChanged": "Override: {value}."
     },
     "scoreParts": {
       "$note": "Score parts: where the CP comes from.",
@@ -351,18 +420,41 @@
       "rank": "Rank",
       "rankTip": "The rank this CP gives.",
       "none": "No parts score.",
-      "partTip": "{about}"
+      "partTip": "{about}",
+      "cpOverridden": "{cp} (override)",
+      "scored": "Scored CP",
+      "scoredTip": "The CP the parts below add up to, before the override replaces it.",
+      "rarity": "{rarity} rarity",
+      "rarityTip": "Rarity discount: CP = raw − {discount}.",
+      "rounding": "Rounding",
+      "roundingTip": "The raw score is rounded to a whole number; this is what the rounding moved.",
+      "prefixes": {
+        "$note": "How a part key with a prefix reads; {name} is the rest of the key.",
+        "category": "Category: {name}",
+        "maneuver": "Maneuver: {name}",
+        "range": "Range: {name}",
+        "damageType": "Damage type: {name}",
+        "ramp": "Ramp: {name}"
+      },
+      "prefixTips": {
+        "$note": "The tip of a part key with a prefix, when the feature text has none.",
+        "category": "Points for the {name} category the card belongs to.",
+        "maneuver": "Points for the {name} maneuver the card uses.",
+        "range": "Points for the card's {name} range.",
+        "damageType": "Points for dealing {name} damage.",
+        "ramp": "Points for the {name} ramp the card grows with."
+      },
+      "tips": {
+        "$note": "The tip of a part key the feature text does not describe, by key.",
+        "effect count": "Points for how many effects the card has.",
+        "area": "Points for hitting more than one enemy.",
+        "HP cost": "Points taken off for the HP the card costs."
+      }
     }
   },
   "item": {
     "$note": "The equipment inspector: the header, the sections' names, the rows and the toasts when a gear tile is the one inspected.",
     "noItem": "Pick equipment in the gallery to see it here.",
-    "confirmDelete": {
-      "$note": "Asked before the item menu's Delete runs; {name} is the item.",
-      "heading": "Delete {name}?",
-      "note": "The item is removed from the gallery and every loadout. Undo brings it back.",
-      "confirm": "Delete"
-    },
     "kinds": {
       "$note": "What each kind of equipment is called.",
       "weapon": "Weapon",
@@ -413,7 +505,7 @@
       "searchAdd": "Search traits…",
       "none": "No added traits.",
       "relicNote": "A relic has no traits; its properties show below.",
-      "base": "Base: {label} ({raw})",
+      "base": "Base: {label} {amount}",
       "baseTip": "Given by the item's type or group; it cannot be removed here.",
       "property": "Property: {prop}",
       "passiveRelic": "Passive or trigger relic",
@@ -424,6 +516,8 @@
       "removeTip": "Remove this trait",
       "removed": "Removed {name}.",
       "added": "Added {name}.",
+      "raised": "{name} is now {value}.",
+      "nameTip": "{name}. To change the trait, remove it and add another.",
       "changed": "{name}: {value}.",
       "typeNumber": "Type a number…"
     },
@@ -439,7 +533,7 @@
       "off": "Off",
       "auto": "Scored",
       "typeNumber": "Type a number…",
-      "changed": "Override {name}: {value}."
+      "changed": "{name}: {value}."
     },
     "parts": {
       "$note": "Score breakdown: where the item's CP comes from.",
@@ -456,6 +550,11 @@
       "label": "Use convention name",
       "tip": "Set this item's name to its convention name.",
       "done": "Named {name}."
+    },
+    "undo": {
+      "$note": "The item sections' Undo entry, which steps Studio's history back.",
+      "tip": "Step {name} back one change ({count} kept)",
+      "nothing": "nothing to undo yet."
     }
   }
 }

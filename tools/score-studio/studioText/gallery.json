@@ -258,6 +258,13 @@
         "cancelText": "Cancel"
       }
     },
+    "loadoutPicker": {
+      "$note": "The loadout chooser words that differ from the deck ones: it counts items and says loadouts.",
+      "selectAll": "Select all loadouts",
+      "confirmMany": "Add to {count} loadouts",
+      "itemOne": "1 item",
+      "itemMany": "{count} items"
+    },
     "reordered": "Moved {name}."
   },
   "deckMenu": {

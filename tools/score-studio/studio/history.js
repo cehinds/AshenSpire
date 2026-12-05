@@ -113,6 +113,7 @@ function jumpHistory(sourceStackKey, targetStackKey, count)
     }
     RestoreSnapshot(target);
     revision += 1;
+    EmitStudioEvent(StudioEventNames.historyStep);
     EmitStudioEvent(StudioEventNames.history);
     UpdateUndoButtons();
 }
