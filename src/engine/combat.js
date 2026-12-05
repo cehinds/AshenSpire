@@ -108,6 +108,7 @@ import { resolveCombatCard } from './combatExpansion.js';
 import * as Control from './combatStatusControl.js';
 import * as Blight from './ashenBlight.js';
 import { enqueueExpandedAction, previewExpandedActions } from './combatExpansionActions.js';
+import { ObserveDispatch } from './dispatchObserver.js';
 import { combatExpansionEquipment } from '../content/combatExpansionEquipment.js';
 import {
     expandedEquipmentProjection,
@@ -2398,7 +2399,15 @@ function buildIntent(move, moveId, enemy = null, combat = null)
  */
 export function dispatch(combat, intent)
 {
-    return Causes.RunCommandCause(combat, intent, () => dispatchIntent(combat, intent));
+    return ObserveDispatch(
+        combat,
+        intent,
+        (observed, observedIntent) => Causes.RunCommandCause(
+            observed,
+            observedIntent,
+            () => dispatchIntent(observed, observedIntent),
+        ),
+    );
 }
 
 function dispatchIntent(combat, intent)

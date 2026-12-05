@@ -11,6 +11,8 @@
   "maxScale": 1,
   "$note_maxScale": "The largest the game is drawn; 1 never enlarges past its own size.",
   "scalerClass": "play-frame-scaler",
+  "fittedClass": "is-fitted",
+  "$note_fittedClass": "Put on the scaler once its first fit is placed; until then the game is hidden, so it never shows tiny in a corner and jumps.",
   "stageClass": "play-frame-stage",
   "scaleProperty": "--play-scale"
 }

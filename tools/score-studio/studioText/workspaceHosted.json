@@ -8,11 +8,18 @@
     "$note": "The Playtest pane's tool row and the notes in its body.",
     "pause": "Pause",
     "step": "Step",
-    "run": "Run",
-    "runTip": "Start the game in this pane.",
+    "resume": "Resume",
+    "resumeTip": "Start the game in this pane, or carry on after a pause.",
+    "controlTip": "{label}: {tip}",
+    "debugOffTip": "Available while a fight runs",
     "reload": "Reload",
     "reloadTip": "Load the game again, so it reads the current local build.",
-    "placeTip": "Where the game runs. Drag the panel to put it anywhere else.",
+    "reloadMenuTip": "More ways to reload.",
+    "reloadGame": "Reload game",
+    "reloadGameTip": "Load the game again as it is.",
+    "rebuildReload": "Rebuild, then reload",
+    "rebuildReloadTip": "Write the drafted Game rules files into the game, then load it again.",
+    "placeTip": "{label}: where the game runs. {tip} Drag the panel to put it anywhere else.",
     "placeOther": "Elsewhere",
     "missing": "The game is not on this page.",
     "takenText": "The game is open in the Inspector's Play view.",
@@ -31,6 +38,7 @@
       "console": "Every message Studio showed, newest last.",
       "errors": "Cards and decks with problems, the same ones the status bar counts."
     },
+    "moreTip": "More output actions.",
     "clear": "Clear",
     "clearTip": "Clear the console.",
     "noErrors": "No errors or warnings."
@@ -44,7 +52,13 @@
       "info": "Info",
       "log": "Log",
       "network": "Network",
-      "toast": "Toasts"
+      "toast": "Toasts",
+      "command": "Commands",
+      "event": "Events",
+      "trigger": "Triggers",
+      "damage": "Damage/Block",
+      "status": "Statuses",
+      "rng": "RNG"
     },
     "chip": "{level} {count}",
     "chipTip": "Show or hide {level} lines.",
@@ -66,12 +80,19 @@
     "copiedShort": "Copied",
     "badgeOverflow": "{max}+",
     "stackToggle": "... {count} more stack lines",
-    "stackFoldTip": "Show or fold the whole stack.",
+    "stackFoldTip": "Show or fold the rest of this line (stack or files).",
+    "detailFoldTip": "Show or fold the raw payload.",
+    "causeTip": "Scroll to the row that caused this one.",
     "badgeTip": "{count} errors in Output.",
+    "group": {
+      "$note": "The row that holds many failures of one folder; {label} names the folder.",
+      "message": "{label} ({files} files)"
+    },
     "copyFormat": {
       "$note": "One copied line. {repeat} is empty for a single line.",
       "line": "[{time}] {level} {source}: {message}{repeat}",
       "repeat": " (x{count})",
+      "memberRepeat": "{name} (x{count})",
       "levelNames": {
         "$note": "The level as written in copied text.",
         "error": "ERROR",
@@ -79,7 +100,13 @@
         "info": "INFO",
         "log": "LOG",
         "network": "NETWORK",
-        "toast": "TOAST"
+        "toast": "TOAST",
+        "command": "COMMAND",
+        "event": "EVENT",
+        "trigger": "TRIGGER",
+        "damage": "DAMAGE",
+        "status": "STATUS",
+        "rng": "RNG"
       }
     },
     "sources": {
@@ -89,15 +116,47 @@
       "promise": "promise",
       "fetch": "fetch",
       "resource": "resource",
-      "toast": "studio"
+      "toast": "studio",
+      "game": "game"
     },
     "messages": {
       "$note": "Lines the collector writes itself.",
       "failedRequest": "{status} {method} {url}",
+      "failedRequestGroup": "{status} {method} {pattern}",
+      "resourceFailedGroup": "Failed to load {pattern}",
       "requestRejected": "Request failed: {method} {url}: {reason}",
       "resourceFailed": "Failed to load {url}",
       "uncaught": "{message} ({file}:{line}:{column})",
       "unhandledRejection": "Unhandled promise rejection: {reason}"
+    }
+  },
+  "debug": {
+    "$note": "The Playtest debugger: the Paused badge shown in the game, the Output rows of the command and event stream, and the notes on Pause, Step and Run.",
+    "badge": "Paused",
+    "rows": {
+      "$note": "One Output line of the stream. {fields} is the first plain values of the payload.",
+      "command": "▶ {type}{fields}",
+      "failed": "✖ {type}{fields}: {error}",
+      "held": "⏸ held {type}{fields}",
+      "event": "{type}{fields}",
+      "causedBy": "← caused by {kind} {name}",
+      "dropped": "dropped {type}: fight ended",
+      "field": " {key}={value}"
+    },
+    "notes": {
+      "$note": "Notes the debugger writes about itself.",
+      "connected": "Game connected to the debugger.",
+      "paused": "Game paused: commands are held until Step or Run.",
+      "running": "Game running.",
+      "stepArmed": "Step: one command runs, then the game pauses again.",
+      "stepReplayed": "Step: played the held command."
+    },
+    "tips": {
+      "$note": "The tips on the Pause and Step buttons.",
+      "pause": "Hold every command before it starts (F8).",
+      "resume": "Resume the game (F8).",
+      "step": "Run one held command, then pause again (F10).",
+      "notReady": "Available while a fight runs"
     }
   },
   "git": {

@@ -4,7 +4,7 @@ import hosted from '../config/hosted.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
-import { LineText } from './outputLog.js';
+import { LineMemberText, LineText } from './outputLog.js';
 import { CopyToClipboard } from './outputClipboard.js';
 
 const { output, classes } = hosted;
@@ -64,6 +64,11 @@ function moreStackCount(line)
         : FIRST_LINE;
 }
 
+function isGroup(line)
+{
+    return (line.members?.length ?? FIRST_LINE) > FIRST_COUNT;
+}
+
 function foldButton(line, unfolded, toggle)
 {
     const button = El(
@@ -73,8 +78,34 @@ function foldButton(line, unfolded, toggle)
             ? output.glyphs.unfolded
             : output.glyphs.folded,
     );
-    button.title = words('stackFoldTip');
+    button.title = line.detail
+        ? words('detailFoldTip')
+        : words('stackFoldTip');
     button.addEventListener(DomEvent.Click, () => toggle(line.id));
+    return button;
+}
+
+function showParent(parentLine)
+{
+    const parent = document.querySelector(`[data-${output.dataLineAttribute}="${parentLine}"]`);
+    if (!parent)
+    {
+        return;
+    }
+    parent.scrollIntoView({ block: output.flash.block });
+    parent.classList.add(output.flash.className);
+    setTimeout(() => parent.classList.remove(output.flash.className), output.flash.ms);
+}
+
+function causeButton(cause)
+{
+    const button = El(tags.button, classes.ctlGhost, cause.text);
+    button.title = words('causeTip');
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        showParent(cause.parentLine);
+    });
     return button;
 }
 
@@ -94,18 +125,40 @@ function rowFor(line, unfolded, toggle)
     {
         row.append(El(tags.span, classes.resultFile, words('copyFormat.repeat', line)));
     }
+    if (line.cause?.parentLine)
+    {
+        row.append(causeButton(line.cause));
+    }
     row.append(copyButton(line));
-    if (moreStackCount(line) > FIRST_LINE)
+    if (isGroup(line) || line.detail || moreStackCount(line) > FIRST_LINE)
     {
         row.prepend(foldButton(line, unfolded, toggle));
     }
     return row;
 }
 
+function membersNode(line)
+{
+    const names = line.members.map((member) => LineMemberText(member));
+    const list = El(tags.pre, output.classes.stack, names.join(output.stack.lineBreak));
+    applyStyle(list, output.stackStyle);
+    return list;
+}
+
 /** The nodes of one line: its row, and its stack (folded to a few lines until pressed). */
 export function LineNodes(line, unfolded, toggle)
 {
     const nodes = [rowFor(line, unfolded, toggle)];
+    if (line.detail && unfolded)
+    {
+        const detail = El(tags.pre, output.classes.stack, line.detail);
+        applyStyle(detail, output.stackStyle);
+        nodes.push(detail);
+    }
+    if (isGroup(line) && unfolded)
+    {
+        nodes.push(membersNode(line));
+    }
     if (line.stack)
     {
         const stack = foldedStack(line, unfolded);

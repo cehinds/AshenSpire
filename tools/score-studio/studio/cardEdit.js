@@ -45,9 +45,31 @@ function isAutoText()
     return Boolean(document.getElementById(AUTO_TEXT_TOGGLE_ID)?.checked);
 }
 
+/**
+ * True when Studio writes this card's text from its effects: the card's own flag wins, and a
+ * card with no flag follows the global Auto toggle (toggleOn).
+ */
+export function AutoTextApplies(def, toggleOn)
+{
+    if (def._autoText !== undefined)
+    {
+        return def._autoText;
+    }
+    return toggleOn;
+}
+
+/** A card flagged Auto that gets its text typed keeps those words from then on. */
+export function KeepOwnText(def)
+{
+    if (def._autoText === true)
+    {
+        def._autoText = false;
+    }
+}
+
 function applyAutoText(def)
 {
-    if (!isAutoText() || def._autoText === false)
+    if (!AutoTextApplies(def, isAutoText()))
     {
         return;
     }
@@ -81,7 +103,10 @@ export function ClearNewDraft(def)
         return;
     }
     delete def._newDraft;
-    delete def._autoText;
+    if (def._autoText === false)
+    {
+        delete def._autoText;
+    }
 }
 
 export function PrepareCardEdit(def)

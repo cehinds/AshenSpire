@@ -28,6 +28,10 @@ import {
     SetFlyout,
 } from '../panels/panelsStore.js';
 import { RunChosenTarget } from '../topbar/runMenu.js';
+import {
+    StepPlayDebug,
+    TogglePausePlayDebug,
+} from '../../playDebug/playDebugChannel.js';
 import { ExplorerKeyActions } from '../explorer/explorerKeys.js';
 import {
     CopyInspectedJson,
@@ -78,6 +82,19 @@ function closeWellTab()
     return DONE;
 }
 
+// The debugger keys are taken even before the game connects, so the browser never gets them.
+function pause()
+{
+    TogglePausePlayDebug();
+    return DONE;
+}
+
+function step()
+{
+    StepPlayDebug();
+    return DONE;
+}
+
 function closeOverlays()
 {
     if (OpenMenuAnchor())
@@ -110,7 +127,8 @@ export const KeyActions = Object.freeze({
     newCard: NewActions.newCard,
     run: RunChosenTarget,
     stop: unwired,
-    step: unwired,
+    pause,
+    step,
     pinToolbar,
     applyLayout,
     closeWellTab,

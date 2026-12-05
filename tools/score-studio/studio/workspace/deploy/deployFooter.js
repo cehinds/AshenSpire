@@ -77,11 +77,24 @@ function drawDeployPane()
     SyncDeployHead();
 }
 
+// A narrow pane hides each row's class and count text (CSS), so the name keeps its width.
+function keepNarrowClass(list)
+{
+    new ResizeObserver(() =>
+    {
+        list.classList.toggle(
+            deployConfig.narrow.class,
+            list.clientWidth < deployConfig.narrow.belowPx,
+        );
+    }).observe(list);
+}
+
 function buildList()
 {
     const list = El(tags.div, classes.listNode);
     list.id = ids.list;
     MakeDeployListReorderable(list, () => DeployRowInputs().deploy.lists.map(entry => entry.id));
+    keepNarrowClass(list);
     return list;
 }
 

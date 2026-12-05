@@ -11,6 +11,7 @@ import { DeployActions } from './deployActions.js';
 import {
     CountKinds,
     DeployButtonText,
+    DeployButtonTip,
     DeployFilterVocabulary,
     SyncFilterClasses,
 } from './deployRowsModel.js';
@@ -147,7 +148,7 @@ function syncHeadButtons(play, caret)
     play.textContent = DeployButtonText(CurrentDeploy().lists.length);
     play.title = unavailable
         ? text('unavailable')
-        : text('deployTip');
+        : DeployButtonTip(CurrentDeploy().lists.length);
     play.disabled = unavailable;
     caret.disabled = unavailable;
     caret.title = unavailable

@@ -1,13 +1,20 @@
 // J, Playtest: the real game (Studio's Play host and its frame) inside the mockup's pane chrome.
-// Run and Reload are wired; Pause and Step have nothing behind them and show disabled. The Play
-// view of the inspector shares the same host element, so only one of them shows it at a time.
+// Resume, Pause and Step drive the debug bridge once the game has connected; Reload reloads it.
+// The Play view of the inspector shares the same host element, so only one shows it.
 import hosted from '../config/hosted.json' with { type: 'json' };
 import topbar from '../config/topbar.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { EnsurePlayViewLoaded, ReloadPlayView } from '../../playView.js';
+import {
+    BindPauseButton,
+    BindStepButton,
+} from '../../playDebug/playDebugButtons.js';
+import { RunPlayDebug } from '../../playDebug/playDebugChannel.js';
+import { ExportGameContent } from '../../gameContentExport.js';
 import { ValueButton } from '../inspector/inspectorUi.js';
 import { El } from '../kit/el.js';
+import { BindMenu } from '../kit/menu.js';
 import { ValuePicker } from '../kit/valuePicker.js';
 import { GamePlaceNow, PlaceGame } from '../topbar/runMenu.js';
 import { GetPanels } from '../panels/panelsStore.js';
@@ -16,7 +23,6 @@ import { HostedElementOf, HostElement, HostKeyOf } from './hostElement.js';
 const { tags, classes, play } = hosted;
 const TEXT_ROOT = 'workspaceHosted.play';
 const PLACE_TEXT_ROOT = 'workspaceTopbar.run.places';
-const NOT_WIRED_TEXT = 'workspace.notWired';
 
 function words(name, tokens)
 {
@@ -33,19 +39,31 @@ function placeChoices()
     return topbar.runPlaces.list.map((place) => (
         {
             value: place.id,
-            label: placeWords(place.id, 'label'),
-            tip: placeWords(place.id, 'tip'),
+            label: placeWords(place.id, play.parts.label),
+            tip: placeWords(place.id, play.parts.tip),
         }
     ));
+}
+
+function placeTip(now)
+{
+    if (!now)
+    {
+        return words(play.wordKeys.placeOther);
+    }
+    return words(play.wordKeys.placeTip, {
+        label: placeWords(now, play.parts.label),
+        tip: placeWords(now, play.parts.tip),
+    });
 }
 
 function buildPlaceButton()
 {
     const now = GamePlaceNow(GetPanels());
     const label = now
-        ? placeWords(now, 'label')
-        : words('placeOther');
-    return ValueButton(label, words('placeTip'), (anchor) => ValuePicker(
+        ? placeWords(now, play.parts.short)
+        : words(play.wordKeys.placeOther);
+    return ValueButton(label, placeTip(now), (anchor) => ValuePicker(
         anchor,
         placeChoices(),
         now,
@@ -54,35 +72,118 @@ function buildPlaceButton()
     ));
 }
 
-function toolButton(glyph, label, tip, run)
+function press(run)
 {
-    const button = El(tags.button, classes.ctlGhost, `${glyph} ${label}`);
-    button.title = tip;
-    button.addEventListener(DomEvent.Click, (event) =>
+    return (event) =>
     {
         event.stopPropagation();
         run();
-    });
-    return button;
+    };
 }
 
-function notWiredButton(glyph, label)
+// A control that shows only its glyph, so the head fits; its name and tip are the tooltip.
+function iconButton(control, run)
 {
-    const button = El(tags.button, classes.ctlGhost, `${glyph} ${label}`);
-    button.title = StudioText(NOT_WIRED_TEXT);
-    button.disabled = true;
+    const label = words(control.label);
+    const button = El(tags.button, classes.ctlGhost, play.glyphs[control.glyph]);
+    button.title = words(play.wordKeys.controlTip, {
+        label,
+        tip: words(control.tip),
+    });
+    button.setAttribute(play.ariaLabelAttribute, label);
+    if (!run)
+    {
+        button.disabled = true;
+        return button;
+    }
+    button.addEventListener(DomEvent.Click, press(run));
     return button;
 }
 
-/** Fills J's head: Pause and Step (not wired), Run, Reload and where the game runs. */
+function toolButton(control, run)
+{
+    const label = words(control.label);
+    const button = El(tags.button, classes.ctlGhost, `${play.glyphs[control.glyph]} ${label}`);
+    button.title = words(control.tip);
+    button.addEventListener(DomEvent.Click, press(run));
+    return button;
+}
+
+function rebuildThenReload()
+{
+    ExportGameContent().then(ReloadPlayView);
+}
+
+function reloadEntries()
+{
+    return play.reloadChoices.map((choice) => (
+        {
+            label: words(choice.label),
+            tip: words(choice.tip),
+            run: choice.rebuild
+                ? rebuildThenReload
+                : ReloadPlayView,
+        }
+    ));
+}
+
+function buildReloadMenu()
+{
+    const caret = El(tags.button, classes.ctlGhost, play.glyphs.caret);
+    caret.title = words(play.wordKeys.reloadMenuTip);
+    BindMenu(caret, reloadEntries);
+    return caret;
+}
+
+// One Reload: the button reloads the game, the caret offers rebuilding first.
+function buildReload()
+{
+    const group = El(tags.span, classes.toolGroup);
+    group.append(toolButton(play.reloadControl, ReloadPlayView), buildReloadMenu());
+    return group;
+}
+
+// Resume plays the held commands then resumes (or starts the game); Pause and Step follow the
+// debugger's state once the game has connected.
+function runGame()
+{
+    if (!RunPlayDebug())
+    {
+        EnsurePlayViewLoaded();
+    }
+}
+
+const DebugBinders = Object.freeze({
+    pause: BindPauseButton,
+    step: BindStepButton,
+});
+
+function runControlButton(control)
+{
+    const button = iconButton(
+        control,
+        control.wired
+            ? runGame
+            : null,
+    );
+    DebugBinders[control.bind]?.(button);
+    return button;
+}
+
+function buildRunControls()
+{
+    const group = El(tags.span, classes.toolGroup);
+    group.append(...play.runControls.map(runControlButton));
+    return group;
+}
+
+/** Fills J's head: Resume, Pause and Step, one Reload with its menu, and where the game runs. */
 export function DrawPlayTools(custom)
 {
     custom.append(
         El(tags.span, classes.grow),
-        notWiredButton(play.glyphs.pause, words('pause')),
-        notWiredButton(play.glyphs.step, words('step')),
-        toolButton(play.glyphs.run, words('run'), words('runTip'), EnsurePlayViewLoaded),
-        toolButton(play.glyphs.reload, words('reload'), words('reloadTip'), ReloadPlayView),
+        buildRunControls(),
+        buildReload(),
         buildPlaceButton(),
     );
 }

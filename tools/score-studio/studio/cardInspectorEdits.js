@@ -4,6 +4,7 @@ import editTable from './cardInspectorEdits.json' with { type: 'json' };
 import { Toast } from './toast.js';
 import {
     AUTO_TEXT_KEY,
+    KeepOwnText,
     ApplyLiveCardEdit,
     CommitLiveCardEdit,
     CreateEditBurst,
@@ -144,6 +145,7 @@ function typeText(event, textBurst)
     MutateSelectedCard(edited =>
     {
         edited.textTemplate = event.target.value;
+        KeepOwnText(edited);
     }, {
         recordHistory: false,
         autoName: false,

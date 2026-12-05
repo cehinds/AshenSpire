@@ -217,6 +217,8 @@ function buildLines(def, preview, registries, rules = null, { stanceEntry, repre
   if (AUTHORED_DAMAGE_RIDER_CARDS.includes(def.id)) return null;
   // A curse's hand trigger and an Ashen Blight price live only in the authored text.
   if (def.onTurnEndInHand?.length || def.ashenBlightCost) return null;
+  // A card's own triggers read only in its text, which Studio writes in Auto mode.
+  if (def.triggers?.length) return null;
   const { value, defenseValue, title, condition, profile: p, bindings, tokens, poiseMerge } = cardSummaryContext(def, preview, registries, rules);
   const ratings = registries?.balance?.combatRatings ?? null;
   // A self status consumed after a payoff must read after the condition that uses it.

@@ -179,6 +179,7 @@ import { createContentValidationCache } from './model/contentValidationCache.js'
 // Keep this import last: an earlier one reorders the production bundle's cyclic module init.
 import { SetFaceCostRunSource, SetFaceCostPricer } from './model/faceCosts.js';
 import { SpellCostAdjust } from './engine/spellCosts.js';
+import { StudioDebugRequested } from './dev/studioDebugFlag.js';
 void DEBUG_CHROME_READY;
 
 const app = document.getElementById('app');
@@ -350,6 +351,8 @@ let devKit = null;
 // reaches enterCombat without touching the run — a shot lever must not leak
 // into a save. Null means "no override; derive from the loadout receipt".
 let shotPoiseMaxOverride = null;
+// Score Studio's Playtest opts in with a flag; a normal load never fetches the debug bridge.
+if (StudioDebugRequested(shotParams)) import('./dev/studioDebugBridge.js').then((bridge) => bridge.InstallStudioDebugBridge());
 const shotEvidence = shotParams.get('shotEvidence');
 if (shotEvidence) document.documentElement.dataset.shotEvidence = shotEvidence;
 if (shotParams.get('shotArcane') === 'matrix') document.documentElement.dataset.shotArcane = 'matrix';

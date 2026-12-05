@@ -91,13 +91,19 @@
       "scope": "anywhere"
     },
     {
+      "$note": "F8 pauses the Playtest game, or resumes it while paused.",
+      "keys": "F8",
+      "action": "pause",
+      "scope": "anywhere"
+    },
+    {
       "$note": "Mockup: Shift+F5 stops the game. Studio has no stop yet, so it does nothing.",
       "keys": "Shift+F5",
       "action": "stop",
       "scope": "anywhere"
     },
     {
-      "$note": "Mockup: F10 steps one turn while paused. Studio has no pause, so it does nothing.",
+      "$note": "F10 runs one held command while the Playtest game is paused.",
       "keys": "F10",
       "action": "step",
       "scope": "anywhere"

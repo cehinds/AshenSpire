@@ -50,11 +50,10 @@
       "classification.skill",
       "targeting.self"
     ],
-    "textTemplate": "New card",
     "_custom": true,
     "_edited": true,
     "_autoName": false,
-    "_autoText": false,
+    "_autoText": true,
     "_newDraft": true
   }
 }

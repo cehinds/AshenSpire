@@ -1,0 +1,310 @@
+// The game's half of the Studio debug bridge. It exists only when Score Studio's Playtest opted
+// this load in and the parent page is on the same origin; otherwise nothing is installed.
+// It watches combat commands through the engine's one dispatch observer and obeys Pause, Step
+// and Run. docs/score-studio/PLAYTEST-DEBUGGER.md describes every message.
+import protocol from './studioDebugProtocol.json' with { type: 'json' };
+import { dispatch } from '../engine/combat.js';
+import {
+    CombatScreenOf,
+    SetDispatchObserver,
+} from '../engine/dispatchObserver.js';
+import {
+    CauseInfoOf,
+    CommandCauseId,
+    EnsureCauseTracking,
+} from './studioDebugCauses.js';
+import {
+    CreateGate,
+    Verdict,
+} from './studioDebugGate.js';
+import { SafeData } from './studioDebugSafe.js';
+
+const {
+    channel,
+    version,
+    toGame,
+    toStudio,
+    modes,
+    badge,
+    limits,
+} = protocol;
+const MESSAGE_EVENT = 'message';
+const KEY_EVENT = 'keydown';
+const CAPTURE = true;
+const FIRST_COMMAND = 0;
+const NO_EVENTS = 0;
+const ungated = new Set(protocol.gate.ungatedIntents);
+
+function envelope(kind, payload)
+{
+    return {
+        channel,
+        version,
+        kind,
+        payload,
+    };
+}
+
+function hasSameOriginParent(win)
+{
+    if (!win.parent || win.parent === win)
+    {
+        return false;
+    }
+    try
+    {
+        return win.parent.location.origin === win.location.origin;
+    }
+    catch
+    {
+        return false;
+    }
+}
+
+function keyPayload(event)
+{
+    return {
+        key: event.key,
+        code: event.code,
+        ctrlKey: event.ctrlKey,
+        shiftKey: event.shiftKey,
+        altKey: event.altKey,
+        metaKey: event.metaKey,
+    };
+}
+
+function isForUs(win, event)
+{
+    const data = event.data;
+    return event.source === win.parent
+        && event.origin === win.location.origin
+        && data?.channel === channel
+        && data.version === version;
+}
+
+function buildBadge(win, text)
+{
+    const element = win.document.createElement(badge.tag);
+    element.id = badge.id;
+    element.textContent = text;
+    Object.entries(badge.style).forEach(([name, value]) => element.style.setProperty(name, value));
+    return element;
+}
+
+function createBridge(win)
+{
+    const gate = CreateGate();
+    const view = {
+        badgeText: '',
+        badge: null,
+        commands: FIRST_COMMAND,
+        stepped: false,
+        releasing: null,
+        queue: [],
+    };
+    const post = (kind, payload) => win.parent.postMessage(
+        envelope(kind, payload),
+        win.location.origin,
+    );
+    const postState = () => post(toStudio.state, gate.Snapshot());
+
+    function showBadge(visible)
+    {
+        view.badge?.remove();
+        view.badge = null;
+        if (visible)
+        {
+            view.badge = buildBadge(win, view.badgeText);
+            win.document.body.append(view.badge);
+        }
+    }
+
+    function describe(intent)
+    {
+        return {
+            seq: view.commands,
+            intent: SafeData(intent),
+            housekeeping: ungated.has(intent.type),
+            heldId: view.releasing,
+        };
+    }
+
+    const observer = {
+        Before(combat, intent)
+        {
+            EnsureCauseTracking(combat);
+            const verdict = gate.Decide(intent, view.releasing !== null);
+            view.stepped = verdict === Verdict.stepped;
+            if (verdict !== Verdict.hold)
+            {
+                view.commands += 1;
+                return undefined;
+            }
+            const entry = gate.Hold({
+                combat,
+                intent,
+            });
+            post(toStudio.held, {
+                id: entry.id,
+                intent: SafeData(intent),
+            });
+            postState();
+            return new Error(protocol.gate.heldMessage);
+        },
+
+        After(combat, intent, result)
+        {
+            const events = (result?.events ?? []).slice(FIRST_COMMAND, limits.maxEvents);
+            post(toStudio.command, {
+                ...describe(intent),
+                stepped: view.stepped,
+                eventCount: events.length,
+                causeId: CommandCauseId(combat, events),
+            });
+            if (events.length > NO_EVENTS)
+            {
+                post(toStudio.events, {
+                    seq: view.commands,
+                    events: SafeData(events),
+                    causes: events.map((event) => CauseInfoOf(combat, event)),
+                });
+            }
+        },
+
+        ScreenGone(combat)
+        {
+            gate.Drop((entry) => entry.combat === combat).forEach(dropEntry);
+            postState();
+        },
+
+        Failed(combat, intent, error)
+        {
+            post(toStudio.command, {
+                ...describe(intent),
+                stepped: view.stepped,
+                error: error.message,
+            });
+        },
+    };
+
+    // A released command runs the way the screen runs its own: prepare, dispatch, settle.
+    // It is played only on the screen still showing its fight; otherwise it is dropped.
+    function dropEntry(entry)
+    {
+        post(toStudio.dropped, {
+            id: entry.id,
+            intent: SafeData(entry.intent),
+        });
+    }
+
+    function releaseOne(entry)
+    {
+        const screen = CombatScreenOf(entry.combat);
+        if (!screen?.Mounted())
+        {
+            dropEntry(entry);
+            return true;
+        }
+        if (!screen.Ready())
+        {
+            return false;
+        }
+        view.releasing = entry.id;
+        screen.Prepare(entry.intent);
+        try
+        {
+            screen.Settle(dispatch(entry.combat, entry.intent).events);
+        }
+        catch
+        {
+            // The refusal is already in Output, posted by the observer's Failed.
+            screen.Abort();
+        }
+        view.releasing = null;
+        return true;
+    }
+
+    function pump(tries)
+    {
+        while (view.queue.length > NO_EVENTS)
+        {
+            if (!releaseOne(view.queue[FIRST_COMMAND]))
+            {
+                break;
+            }
+            view.queue.shift();
+        }
+        if (view.queue.length === NO_EVENTS)
+        {
+            return;
+        }
+        if (tries >= protocol.gate.release.maxTries)
+        {
+            view.queue.splice(FIRST_COMMAND).forEach(dropEntry);
+            return;
+        }
+        win.setTimeout(() => pump(tries + 1), protocol.gate.release.retryMs);
+    }
+
+    function release(entries)
+    {
+        view.queue.push(...entries);
+        pump(FIRST_COMMAND);
+    }
+
+    const handlers = {
+        [toGame.hello]: (payload) =>
+        {
+            view.badgeText = payload?.badgeText ?? '';
+            postState();
+        },
+        [toGame.pause]: () =>
+        {
+            gate.Pause();
+            showBadge(true);
+            postState();
+        },
+        [toGame.run]: () =>
+        {
+            const released = gate.Run();
+            showBadge(false);
+            postState();
+            release(released);
+        },
+        [toGame.step]: () =>
+        {
+            const released = gate.Step();
+            postState();
+            release(released
+                ? [released]
+                : []);
+        },
+    };
+
+    win.addEventListener(MESSAGE_EVENT, (event) =>
+    {
+        if (isForUs(win, event))
+        {
+            handlers[event.data.kind]?.(event.data.payload);
+        }
+    });
+    win.addEventListener(KEY_EVENT, (event) =>
+    {
+        if (protocol.keys.forward.includes(event.key))
+        {
+            event.preventDefault();
+            post(toStudio.key, keyPayload(event));
+        }
+    }, CAPTURE);
+    SetDispatchObserver(observer);
+    post(toStudio.ready, { mode: modes.running });
+    return gate;
+}
+
+/** Installs the bridge when this load is inside Studio's Playtest; returns the gate, or null. */
+export function InstallStudioDebugBridge(win = globalThis)
+{
+    return hasSameOriginParent(win)
+        ? createBridge(win)
+        : null;
+}

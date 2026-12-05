@@ -1,0 +1,251 @@
+// Studio's half of the debug bridge: it listens to the Playtest frame's game, turns the stream
+// into Output lines, keeps the debugger's state, and sends Pause, Step and Run. Messages are
+// src/dev/studioDebugProtocol.json; docs/score-studio/PLAYTEST-DEBUGGER.md lists them.
+import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
+import config from './playDebug.json' with { type: 'json' };
+import { StudioText } from '../../studioText.js';
+import { OutputLog } from '../workspace/hosted/outputLog.js';
+import {
+    CauseText,
+    CommandEntries,
+    DroppedEntry,
+    EventEntries,
+    HeldEntry,
+    NoteEntry,
+} from './playDebugRows.js';
+
+const { toGame, toStudio, modes } = protocol;
+const MESSAGE_EVENT = 'message';
+const KEY_DOWN_EVENT = 'keydown';
+const NO_COUNT = 0;
+const state = {
+    ready: false,
+    mode: modes.running,
+    permits: NO_COUNT,
+    held: NO_COUNT,
+};
+const listeners = new Set();
+// Output line ids by held command id and by cause id, so rows can be dropped and linked.
+const heldLines = new Map();
+const causeLines = new Map();
+let installed = false;
+
+function frameWindow()
+{
+    return document.getElementById(config.frameId)?.contentWindow ?? null;
+}
+
+function isFromGame(event)
+{
+    const data = event.data;
+    const gameWindow = frameWindow();
+    return Boolean(gameWindow)
+        && event.source === gameWindow
+        && event.origin === globalThis.location.origin
+        && data?.channel === protocol.channel
+        && data.version === protocol.version;
+}
+
+function notify()
+{
+    listeners.forEach((listener) => listener({ ...state }));
+}
+
+function send(kind, payload)
+{
+    frameWindow()?.postMessage(
+        {
+            channel: protocol.channel,
+            version: protocol.version,
+            kind,
+            payload,
+        },
+        globalThis.location.origin,
+    );
+}
+
+function write(entries)
+{
+    return entries.map((entry) => OutputLog.Add(entry));
+}
+
+function withCause(entry, info)
+{
+    if (!info)
+    {
+        return entry;
+    }
+    return {
+        ...entry,
+        cause: {
+            text: CauseText(info.parent),
+            parentLine: causeLines.get(info.rowId) ?? null,
+        },
+    };
+}
+
+function onCommand(payload)
+{
+    if (payload.heldId !== null && payload.heldId !== undefined)
+    {
+        OutputLog.Remove(heldLines.get(payload.heldId));
+        heldLines.delete(payload.heldId);
+    }
+    const [line] = write(CommandEntries(payload, Date.now()));
+    if (line && payload.causeId)
+    {
+        causeLines.set(payload.causeId, line.id);
+    }
+}
+
+function onEvents(payload)
+{
+    EventEntries(payload, Date.now()).forEach((entry, index) =>
+    {
+        const info = payload.causes?.[index];
+        const [line] = write([withCause(entry, info)]);
+        if (info && line)
+        {
+            causeLines.set(info.id, line.id);
+        }
+    });
+}
+
+function onDropped(payload)
+{
+    OutputLog.Remove(heldLines.get(payload.id));
+    heldLines.delete(payload.id);
+    write([DroppedEntry(payload, Date.now())]);
+}
+
+function onHeld(payload)
+{
+    const [line] = write([HeldEntry(payload, Date.now())]);
+    if (line)
+    {
+        heldLines.set(payload.id, line.id);
+    }
+}
+
+function noteChange(before, after)
+{
+    const time = Date.now();
+    if (after.mode !== before.mode)
+    {
+        write([NoteEntry(after.mode, time)]);
+        return;
+    }
+    if (after.permits > before.permits)
+    {
+        write([NoteEntry('stepArmed', time)]);
+    }
+}
+
+function onReady()
+{
+    state.ready = true;
+    state.mode = modes.running;
+    state.permits = NO_COUNT;
+    state.held = NO_COUNT;
+    heldLines.clear();
+    causeLines.clear();
+    send(toGame.hello, { badgeText: StudioText(config.hello.badgeKey) });
+    write([NoteEntry('connected', Date.now())]);
+    notify();
+}
+
+function onState(payload)
+{
+    const before = { ...state };
+    Object.assign(state, payload);
+    noteChange(before, state);
+    notify();
+}
+
+// A key pressed inside the game runs through Studio's own key table, as if pressed here.
+function onKey(payload)
+{
+    document.body.dispatchEvent(new KeyboardEvent(KEY_DOWN_EVENT, {
+        ...payload,
+        bubbles: true,
+        cancelable: true,
+    }));
+}
+
+const handlers = {
+    [toStudio.key]: onKey,
+    [toStudio.ready]: onReady,
+    [toStudio.state]: onState,
+    [toStudio.command]: onCommand,
+    [toStudio.events]: onEvents,
+    [toStudio.held]: onHeld,
+    [toStudio.dropped]: onDropped,
+};
+
+/** Starts listening to the game in the Playtest frame; safe to call twice. */
+export function InstallPlayDebug()
+{
+    if (installed)
+    {
+        return;
+    }
+    installed = true;
+    globalThis.addEventListener(MESSAGE_EVENT, (event) =>
+    {
+        if (isFromGame(event))
+        {
+            handlers[event.data.kind]?.(event.data.payload);
+        }
+    });
+}
+
+/** The debugger's state: { ready, mode, permits, held }. */
+export function PlayDebugState()
+{
+    return { ...state };
+}
+
+/** Calls the listener with the new state whenever it changes; returns the remover. */
+export function SubscribePlayDebug(listener)
+{
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+}
+
+/** Holds every command before it starts. Does nothing until the game has connected. */
+export function PausePlayDebug()
+{
+    if (state.ready && state.mode === modes.running)
+    {
+        send(toGame.pause);
+    }
+}
+
+/** Lets one command through, then pauses again. */
+export function StepPlayDebug()
+{
+    if (state.ready && state.mode === modes.paused)
+    {
+        send(toGame.step);
+    }
+}
+
+/** Resumes the game. Returns false when it was not paused, so the caller can start it instead. */
+export function RunPlayDebug()
+{
+    if (!state.ready || state.mode !== modes.paused)
+    {
+        return false;
+    }
+    send(toGame.run);
+    return true;
+}
+
+/** Pauses a running game, or resumes a paused one. */
+export function TogglePausePlayDebug()
+{
+    if (!RunPlayDebug())
+    {
+        PausePlayDebug();
+    }
+}

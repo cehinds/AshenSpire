@@ -91,6 +91,7 @@ import { createToast } from '../components/toast.js';
 // Renders strictly from combat state; animates from dispatch events. Every
 // number displayed comes from previewCard / previewIntent — no math here.
 
+import { RegisterCombatScreen, UnregisterCombatScreen } from '../../engine/dispatchObserver.js';
 import { dispatch as engineDispatch, previewCard as enginePreviewCard, previewIntent, getEntity, cardChoicePlan, previewCardHit } from '../../engine/combat.js';
 import { createPreviewMemo, fightPrewarmJobs } from '../models/PreviewMemoModel.js';
 import { decorateCombatRoundsScreen } from '../components/combatRoundsScreen.js';
@@ -4508,6 +4509,18 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
 
   syncEditLock();
   render();
+  // A debugger may run a command this screen did not start; these are the steps of its own path.
+  RegisterCombatScreen(combat, {
+    Mounted: () => isCurrentMount(),
+    Ready: () => !busy && !enemyPlayback && !combat.result,
+    Prepare: (intent) => {
+      const endsTurn = intent.type === 'endTurn';
+      disp = takeSnapshot({ enemyPhase: endsTurn });
+      if (endsTurn) { heldTurnHand = [...disp.hand]; enemyPlayback = true; }
+    },
+    Settle: (events) => { setBusy(true); afterDispatch(events); },
+    Abort: () => { heldTurnHand = null; enemyPlayback = false; disp = null; render(); },
+  });
   showPendingDiscard();
 
   formationMovement = wireFormationMovement($('.field'), {
@@ -4527,6 +4540,7 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
   });
 
   function releaseCombatMount() {
+    UnregisterCombatScreen(combat);
     ReleaseFaceCostCombat(combat);
     if (autoCombatTimer !== null) clearTimeout(autoCombatTimer);
     autoCombatTimer = null;
