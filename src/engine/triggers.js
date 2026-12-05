@@ -22,6 +22,7 @@ import { recordKnowledgeEvent } from './enemyKnowledge.js';
 import { spendPersistentWard } from './combatStatusControl.js';
 import { dispatchCombatCombos } from './combatExpansionCombos.js';
 import { cardTriggerSources, cardTriggersListen } from './cardTriggers.js';
+import * as Causes from './causeTracking.js';
 // A bare side-effect line (nothing here reads it): the production bundle's cyclic modules (the enemy move
 // adapter, tactics and reactions) captured their imports in the order this line produced. Keep it.
 import './normalPreview.js';
@@ -73,10 +74,12 @@ export function emitEvent(ctx, type, payload = {}) {
     ctx._emitDepth = 0;
     throw new Error(`Trigger recursion exceeded ${MAX_EMIT_DEPTH} (event '${type}')`);
   }
+  const eventCause = Causes.BeginEventCause(ctx, event);
   try {
     dispatchCombatCombos(ctx, event);
     scanTriggers(ctx, event, action?.card);
   } finally {
+    Causes.EndEventCause(eventCause);
     ctx._emitDepth -= 1;
   }
   return event;
