@@ -1,0 +1,22 @@
+/* The Boxes and List views of the gallery. Cards keep cardShape.css. Loaded after the mockup sheets. */
+/* Boxes: every box is the art over a four-line info strip, so a grid of them fills the row. */
+.tiles.as-boxes { grid-template-columns: repeat(auto-fill, minmax(var(--box-tile-width, 200px), 1fr)); }
+.as-boxes .tile.box-tile { height: auto; padding: 0; gap: 0; align-content: start; overflow: hidden; }
+.as-boxes .tile.new-tile { height: auto; min-height: 120px; }
+.box-art { position: relative; aspect-ratio: 8 / 7; overflow: hidden; container-type: inline-size; background: linear-gradient(160deg, #2a2f3f, #1b1f2a); border-bottom: 1px solid var(--line); }
+/* The face is drawn at the card's 2:3, scaled and moved so the cropped art fills the box. */
+.box-art > .art.face { position: absolute; aspect-ratio: 2 / 3; width: calc(100% / var(--crop-w)); left: calc(-100% * var(--crop-x) / var(--crop-w)); top: calc(-100cqw * var(--crop-y) * 1.5 / var(--crop-w)); pointer-events: none; }
+/* Gear's frame is a fixed size and scaled, so its art well is stretched to the box, not cropped. */
+.box-art-fill > .art.face, .box-art-fill .epc-art { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
+.box-art-fill as-equipment-card.equipment-poker-card { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; }
+.box-art-fill .epc-frame { position: absolute; inset: 0; width: 100% !important; height: 100% !important; transform: none !important; display: block; padding: 0; border: 0; background: none; box-shadow: none; }
+/* Only the art stays: the face's frame, title, rules, cost and rank badge are the info strip's job. */
+.box-art .ic-plane:not(:has(> .ic-layer[data-component="art"])),
+.box-art .card-title-fade, .box-art .card-footer-backdrop, .box-art .card-tag-rail,
+.box-art .studio-rank-badge, .box-art .epc-frame > :not(.epc-art) { display: none; }
+.box-icon { position: absolute; inset: 0; display: grid; place-items: center; font-size: 56px; color: var(--muted); }
+.box-info { display: grid; gap: 2px; padding: 7px 10px 9px; min-width: 0; }
+.box-head { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.box-cost { flex: none; font-family: var(--mono); font-size: 11px; color: #9db9ff; }
+.box-name { min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.box-details, .box-effect { min-height: 1.3em; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

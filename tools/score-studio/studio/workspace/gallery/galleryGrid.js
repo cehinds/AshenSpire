@@ -65,9 +65,10 @@ function currentIdOf(kind)
         : null;
 }
 
-function tileView()
+function tileView(mode)
 {
     return {
+        display: ViewOf(mode),
         query: settings.queryOf(),
         flashId: flash.id,
         isChecked: entry => SelectionOf(entry.kind).isSelected(entry.id),
@@ -107,7 +108,7 @@ export function FillTiles(tiles, kindList, head)
 {
     const rows = rowsOf(kindList);
     const mode = settings.displayOf(kindList[0]);
-    const view = tileView();
+    const view = tileView(mode);
     setMode(tiles, mode, kindList);
     tiles.replaceChildren();
     if (ViewOf(mode) === LIST_VIEW)

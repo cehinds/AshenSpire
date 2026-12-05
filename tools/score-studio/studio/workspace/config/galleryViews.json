@@ -59,7 +59,7 @@
     "compact": "list"
   },
   "box": {
-    "$note": "The Boxes view. Every box is one size: the art over an info strip. detailParts are the facts of the muted line, in order, as keys of the row. artCrop is the part of a card's or gear's face the box shows as its art, as fractions of the face (x, y, width, height); the other kinds show their icon.",
+    "$note": "The Boxes view. Every box is one size: the art over an info strip. detailParts are the facts of the muted line, in order, as keys of the row. artCrop is the part of a card's face the box shows as its art, as fractions of the face (x, y, width, height); gear fills the box with its art well; a loadout and a deck show their icon.",
     "detailParts": [
       "typeText",
       "cls",
@@ -71,12 +71,6 @@
         "y": 0.0796,
         "w": 0.9444,
         "h": 0.5507
-      },
-      "item": {
-        "x": 0.0794,
-        "y": 0.0344,
-        "w": 0.841,
-        "h": 0.4905
       }
     },
     "icons": {
@@ -85,6 +79,7 @@
     },
     "classes": {
       "artBox": "box-art",
+      "fill": "box-art-fill",
       "icon": "box-icon",
       "info": "box-info",
       "cost": "box-cost",
