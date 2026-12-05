@@ -12,6 +12,7 @@ const nodes = [
         label: 'Root',
         color: '',
         glyph: '',
+        blurb: '',
     },
     {
         id: EXISTING,
@@ -19,6 +20,7 @@ const nodes = [
         label: 'Existing',
         color: 'FFFFFF',
         glyph: 'x',
+        blurb: '',
     },
 ];
 const config = {
