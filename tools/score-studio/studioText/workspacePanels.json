@@ -66,7 +66,7 @@
     "playtesting": {
       "$note": "The name and tip of this built-in layout.",
       "name": "Playtesting",
-      "note": "The game in C, Hierarchy on the left, Terminal open for the console."
+      "note": "The game in C, Solution Explorer on the left, Deploy & Lists in the Inspector, Terminal open."
     },
     "assetEditing": {
       "$note": "The name and tip of this built-in layout.",

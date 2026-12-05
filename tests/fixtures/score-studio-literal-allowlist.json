@@ -576,6 +576,18 @@
     "tools/score-studio/studio/paneNameDialog.js": {
       "max": 0
     },
+    "tools/score-studio/studio/playFight.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playFightView.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playFit.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/playFitView.js": {
+      "max": 3
+    },
     "tools/score-studio/studio/playView.js": {
       "max": 0
     },

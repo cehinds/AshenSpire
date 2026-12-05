@@ -238,7 +238,7 @@
       {
         "id": "playtesting",
         "gameWhere": "center",
-        "open": ["J", "M", "L"],
+        "open": ["J", "U", "F", "L"],
         "autoHide": { "bottom": false }
       },
       {
