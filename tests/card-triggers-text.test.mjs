@@ -71,3 +71,20 @@ test('every labelled and offered event is one the engine knows', () =>
     assert.deepEqual(unusable, []);
     assert.deepEqual(triggerConfig.pickerOrder.filter(id => !labelled.includes(id)), []);
 });
+
+test('a card with triggers prints its text on the face, trigger sentence included', async () =>
+{
+    const { cardFaceLines } = await import('../src/model/cardFaceText.js');
+    const damage = {
+        op: 'damage',
+        target: 'enemy',
+        amount: 3,
+    };
+    const card = {
+        ...watch,
+        type: 'attack',
+        effects: [damage],
+    };
+    assert.equal(cardFaceLines(card), null, 'the computed face leaves a trigger card to its text');
+    assert.match(TextFromEffects(card), /When you play a card: Gain 3 Block\.$/);
+});
