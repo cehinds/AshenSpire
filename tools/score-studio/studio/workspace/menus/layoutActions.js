@@ -1,5 +1,5 @@
-// What the layout menu and the layout manager do: apply a layout, save the arrangement under a
-// name, delete one and reset. The pure layout model is panels/panelsLayoutsModel.js.
+// What the layout menu does: apply a layout, save the arrangement under a
+// name and reset. The pure layout model is panels/panelsLayoutsModel.js.
 import layoutManager from '../config/layoutManager.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { Modal } from '../kit/modal.js';
@@ -13,7 +13,6 @@ import {
     LayoutNameProblem,
 } from '../panels/panelsLayoutLibrary.js';
 import {
-    DeleteSavedLayout,
     ResolveWindowLayout,
     SavedLayoutEntry,
     UpsertSavedLayout,
@@ -34,7 +33,6 @@ import { PlaceGame } from '../topbar/runMenu.js';
 export const LayoutWords = layoutManager.text;
 const MESSAGE_APPLIED = layoutManager.messages.applied;
 const MESSAGE_SAVED = layoutManager.messages.saved;
-const MESSAGE_DELETED = layoutManager.messages.deleted;
 
 /** One of the layout menu's words, by its name in config/layoutManager.json text. */
 export function LayoutText(name, tokens)
@@ -55,13 +53,6 @@ export function ApplyWindowLayout(layout)
         PlaceGame(resolved.gameWhere);
     }
     Say(MESSAGE_APPLIED, { title: layout.name });
-}
-
-/** Deletes a saved layout by name and says so. */
-export function DeleteLayoutNamed(name)
-{
-    SetSavedLayouts(DeleteSavedLayout(GetSavedLayouts(), name));
-    Say(MESSAGE_DELETED, { title: name });
 }
 
 async function confirmedSaveName(typed, saved)

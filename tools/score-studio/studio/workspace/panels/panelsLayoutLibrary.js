@@ -107,6 +107,14 @@ export function MoveSavedLayout(savedLayouts, name, step)
     return moved;
 }
 
+/** The file a layout exports to: its name made safe, then the layout file ending. */
+export function LayoutFileName(name)
+{
+    const unsafe = new RegExp(library.fileNameUnsafe, library.fileNameFlags);
+    const safe = String(name).replace(unsafe, library.fileNameFiller).trim();
+    return `${safe || library.fileNameFallback}${library.exportFileSuffix}`;
+}
+
 /** One saved layout as a layout file: the schema, its name and the panels' part. */
 export function LayoutFileJson(entry, zoneFit)
 {

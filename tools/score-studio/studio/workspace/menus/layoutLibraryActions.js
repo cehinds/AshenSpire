@@ -1,0 +1,86 @@
+// What the layout manager changes: rename, copy, delete, reorder, the default choice and the
+// layouts a file brings in. Each action changes the store and says so in a toast.
+import layoutManager from '../config/layoutManager.json' with { type: 'json' };
+import { Say } from '../panels/panelsActions.js';
+import {
+    AddImportedLayouts,
+    CopiedLayoutEntry,
+    MoveSavedLayout,
+    RenameSavedLayout,
+} from '../panels/panelsLayoutLibrary.js';
+import {
+    DeleteSavedLayout,
+    LayoutKey,
+} from '../panels/panelsLayoutsModel.js';
+import {
+    GetDefaultLayoutKey,
+    GetLayoutName,
+    GetSavedLayouts,
+    SetDefaultLayoutKey,
+    SetLayoutName,
+    SetSavedLayouts,
+} from '../panels/panelsStore.js';
+
+const { messages } = layoutManager;
+
+function followRename(name, newName)
+{
+    if (GetDefaultLayoutKey() === name)
+    {
+        SetDefaultLayoutKey(newName);
+    }
+    if (GetLayoutName() === name)
+    {
+        SetLayoutName(newName);
+    }
+}
+
+/** Gives a saved layout a new name; the default choice and the ticked layout follow it. */
+export function RenameLayoutNamed(name, newName)
+{
+    SetSavedLayouts(RenameSavedLayout(GetSavedLayouts(), name, newName));
+    followRename(name, newName);
+    Say(messages.renamed, { title: name, name: newName });
+}
+
+/** Adds a saved layout made from any layout, built-in or saved, under a new name. */
+export function DuplicateLayoutAs(layout, newName)
+{
+    SetSavedLayouts([...GetSavedLayouts(), CopiedLayoutEntry(layout, newName)]);
+    Say(messages.copied, { title: layout.name, name: newName });
+}
+
+/** Deletes a saved layout by name; when it was the default, the built-in default returns. */
+export function DeleteLayoutNamed(name)
+{
+    SetSavedLayouts(DeleteSavedLayout(GetSavedLayouts(), name));
+    if (GetDefaultLayoutKey() === name)
+    {
+        SetDefaultLayoutKey(null);
+    }
+    Say(messages.deleted, { title: name });
+}
+
+/** Moves a saved layout up (-1) or down (1) the list, which sets its Ctrl+Alt+number key. */
+export function MoveLayoutNamed(name, step)
+{
+    SetSavedLayouts(MoveSavedLayout(GetSavedLayouts(), name, step));
+}
+
+/** Makes this layout the one a fresh start and Reset layout use. */
+export function SetDefaultLayout(layout)
+{
+    SetDefaultLayoutKey(LayoutKey(layout));
+    Say(messages.madeDefault, { title: layout.name });
+}
+
+/** Adds the imported layouts last, renamed where a name is taken; returns their final names. */
+export function AddLayoutsFromFile(entries)
+{
+    const before = GetSavedLayouts();
+    const after = AddImportedLayouts(before, entries);
+    SetSavedLayouts(after);
+    const names = after.slice(before.length).map((layout) => layout.name);
+    Say(messages.imported, { names: names.join(layoutManager.nameJoiner) });
+    return names;
+}

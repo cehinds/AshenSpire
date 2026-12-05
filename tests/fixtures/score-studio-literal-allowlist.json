@@ -1218,6 +1218,27 @@
     "tools/score-studio/studio/workspace/menus/layoutActions.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/menus/layoutFiles.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/menus/layoutLibraryActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/menus/layoutManager.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/workspace/menus/layoutManagerActions.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/menus/layoutManagerPrompts.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/menus/layoutManagerText.js": {
+      "max": 1
+    },
+    "tools/score-studio/studio/workspace/menus/layoutTransfer.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/menus/menuChrome.js": {
       "max": 14
     },
@@ -1231,7 +1252,7 @@
       "max": 5
     },
     "tools/score-studio/studio/workspace/menus/windowLayouts.js": {
-      "max": 1
+      "max": 0
     },
     "tools/score-studio/studio/workspace/menus/windowPanes.js": {
       "max": 2
