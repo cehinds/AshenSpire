@@ -36,7 +36,17 @@ export function HistoryMenuSteps(entries, cap)
     const undoCount = Math.min(cap, currentAt);
     const redoCount = Math.min(cap, entries.length - FIRST - currentAt);
     return {
-        undo: stepRows(entries, step => currentAt - step + FIRST, step => currentAt - step, undoCount),
-        redo: stepRows(entries, step => currentAt + step, step => currentAt + step, redoCount),
+        undo: stepRows(
+            entries,
+            step => currentAt - step + FIRST,
+            step => currentAt - step,
+            undoCount,
+        ),
+        redo: stepRows(
+            entries,
+            step => currentAt + step,
+            step => currentAt + step,
+            redoCount,
+        ),
     };
 }

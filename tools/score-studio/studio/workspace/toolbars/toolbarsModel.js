@@ -1,5 +1,6 @@
 // Where each movable toolbar sits, as data: tray rows on the four edges, the toolbars docked at
-// a pane's head, and floating ones. Pure: no page, no store (docs/design/studio-movable-toolbars.md).
+// a pane's head, and floating ones. Pure: no page, no store.
+// See docs/design/studio-movable-toolbars.md.
 import layoutConfig from '../config/layouts.json' with { type: 'json' };
 import rowB from '../config/rowB.json' with { type: 'json' };
 import { ClonePlain, ONE, ZERO } from '../panels/panelsShared.js';

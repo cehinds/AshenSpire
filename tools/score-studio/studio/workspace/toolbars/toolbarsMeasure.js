@@ -5,9 +5,7 @@ import rowB from '../config/rowB.json' with { type: 'json' };
 import { ToolbarHost } from './toolbarsRender.js';
 
 const { toolbars } = rowB;
-const { drag, attributes, edges, verticalEdges, topEdge } = toolbars;
-const BOTTOM_EDGE = edges[1];
-const LEFT_EDGE = edges[2];
+const { drag, attributes, edges, edgeNames, verticalEdges } = toolbars;
 
 export function RectOf(element)
 {
@@ -60,15 +58,15 @@ function rowsOf(host)
 function anchorOf(edge, host)
 {
     const body = document.getElementById(drag.bodyId);
-    if (edge === BOTTOM_EDGE)
+    if (edge === edgeNames.bottom)
     {
         return RectOf(document.getElementById(drag.statusBarId)).top;
     }
-    if (edge === LEFT_EDGE)
+    if (edge === edgeNames.left)
     {
         return RectOf(body).left;
     }
-    return edge === topEdge
+    return edge === edgeNames.top
         ? RectOf(host).top
         : RectOf(body).right;
 }

@@ -207,6 +207,13 @@
     },
     "gripGlyph": "⋮",
     "edges": ["top", "bottom", "left", "right"],
+    "edgeNames": {
+      "$note": "The edges by name, for code that treats one edge differently.",
+      "top": "top",
+      "bottom": "bottom",
+      "left": "left",
+      "right": "right"
+    },
     "topEdge": "top",
     "verticalEdges": ["left", "right"],
     "placementKeys": {
@@ -260,6 +267,10 @@
   "history": {
     "$note": "Undo and Redo as split buttons: the arrow glyphs, and how many recent steps each drop-down lists.",
     "menuStepCap": 12,
+    "directions": {
+      "undo": "undo",
+      "redo": "redo"
+    },
     "glyphs": {
       "undo": "↶",
       "redo": "↷"

@@ -3,14 +3,11 @@
 import rowB from '../config/rowB.json' with { type: 'json' };
 import { ToolbarTargetKinds } from './toolbarsModel.js';
 
-const { drag, edges } = rowB.toolbars;
+const { drag, edges, edgeNames } = rowB.toolbars;
 const FIRST = 0;
 const NONE = 0;
 const ONE = 1;
 const HALF = 2;
-const BOTTOM_EDGE = edges[1];
-const LEFT_EDGE = edges[2];
-const RIGHT_EDGE = edges[3];
 
 function contains(rect, point)
 {
@@ -135,9 +132,9 @@ function eachEdge(geometry, find)
 function frameBandTarget(point, frame)
 {
     const bands = [
-        [BOTTOM_EDGE, point.y >= frame.bottom - drag.edgeBandPx],
-        [LEFT_EDGE, point.x <= frame.left + drag.edgeBandPx],
-        [RIGHT_EDGE, point.x >= frame.right - drag.edgeBandPx],
+        [edgeNames.bottom, point.y >= frame.bottom - drag.edgeBandPx],
+        [edgeNames.left, point.x <= frame.left + drag.edgeBandPx],
+        [edgeNames.right, point.x >= frame.right - drag.edgeBandPx],
     ];
     const hit = bands.find(([, inside]) => inside);
     return hit && { edge: hit[FIRST] };

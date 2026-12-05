@@ -13,7 +13,8 @@ import { HistoryMenuSteps } from './rowBHistorySteps.js';
 import { HistoryAvailable, RedoChange, UndoChange } from './rowBStudio.js';
 
 const { history, ids } = rowB;
-const { classes, glyphs, keys } = history;
+const { classes, glyphs, keys, directions } = history;
+const FIRST_STEP_NUMBER = 1;
 const { tags } = kit;
 const buttons = {};
 
@@ -31,7 +32,7 @@ function menuItems(direction)
     const rows = HistoryMenuSteps(entries, history.menuStepCap)[direction];
     return rows.map((row, index) => ({
         label: EntryLabel(entries[row.labelIndex], StudioText),
-        hint: String(index + 1),
+        hint: String(index + FIRST_STEP_NUMBER),
         run: () => StepHistory(row.steps),
     }));
 }
@@ -54,8 +55,8 @@ export function InstallHistoryButtons()
 {
     const host = document.getElementById(ids.history);
     host.replaceChildren(
-        ...buildPair('undo', glyphs.undo, keys.undoTip, keys.undoMenuTip, UndoChange),
-        ...buildPair('redo', glyphs.redo, keys.redoTip, keys.redoMenuTip, RedoChange),
+        ...buildPair(directions.undo, glyphs.undo, keys.undoTip, keys.undoMenuTip, UndoChange),
+        ...buildPair(directions.redo, glyphs.redo, keys.redoTip, keys.redoMenuTip, RedoChange),
     );
 }
 
