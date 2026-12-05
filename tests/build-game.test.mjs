@@ -97,6 +97,9 @@ test('the build CLI checks without writing and explicit builds emit the expected
     cli, 'tools/asset-catalog.mjs', 'tools/base-cards.mjs', 'tools/catalog-json.mjs',
     'tools/game-config.mjs', 'tools/maps-validate.mjs', 'tools/ui-validate.mjs', 'tools/working-tree-text.mjs',
     'tools/dirorder.mjs',
+    'tools/deploy-lists-io.mjs',
+    'tools/deploy-overlay.mjs',
+    'tools/deploy-lists.json',
   ]) cpSync(join(ROOT, file), join(root, file), { recursive: true });
 
   const output = join(root, artifactFile('ashenspire'));
