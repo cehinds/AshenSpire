@@ -21,6 +21,7 @@ Nothing should need a hand edit of JSON or code.
 - Studio and the engine are a reusable framework for other games. Record kinds, components, the containment hierarchy, mechanics modules and their schemas are data in the game package (games/ashenspire/). Studio and engine core name no AshenSpire-specific kind or id. Adding a component, re-parenting the hierarchy or swapping a module is a Studio edit.
 - Full control: 100% of game config and engine knobs (AI, rule switches, modules, trigger vocabularies) editable in Studio, enforced by a CI coverage ratchet.
 - Unity/Unreal-style building: drag and drop to compose (card onto deck, deck onto loadout, loadout onto class, class onto character, field onto section), right-click menus on every object (create child, variant, convert, find references, open in Code), and "Move to config" to turn a hard-coded tunable into JSON with an output-unchanged proof (and the reverse where it makes sense, such as scripted vs built characters). All generic over the kind registry.
+- Triggers must work in a real fight (proved in the Playtest pane, not only headless), and tags/features can carry triggers too: every card carrying the tag inherits them, with tag filters on the event ("when you play a card tagged Fire"). One shared Triggers section component edits cards and tags. In progress on `worker/StudioWalkthroughBlockers/triggers`.
 
 ## Docs
 
