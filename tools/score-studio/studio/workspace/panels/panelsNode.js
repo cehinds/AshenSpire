@@ -16,8 +16,10 @@ import { OpenDockMenu } from './panelsDockMenu.js';
 import { PanelsHooks, RunPanelsHook } from './panelsHooks.js';
 import { PanePin } from './panelsPins.js';
 import {
+    AncestorsOf,
     DockZoneOf,
     FlexOf,
+    HiddenZoneOf,
     IsSplit,
     IsTabGroup,
     SplitAxis,
@@ -44,11 +46,23 @@ function tip(key)
     return StudioText(`workspacePanels.tips.${key}`);
 }
 
+// A pane inside a stack or tab group hides with its holder, so only the outermost head pins.
+function ownsPin(panels, id)
+{
+    if (!PaneConfig.pinTopPanesOnly || HiddenZoneOf(panels, id))
+    {
+        return true;
+    }
+    const holders = AncestorsOf(panels, id).filter((key) => !IsSplit(key));
+    return holders.length === 0;
+}
+
 /** Pane titles of every kind get the same behaviour: a pin, and the dock menu on right-click. */
 export function BindPaneTitle(title, id)
 {
     const panels = GetPanels();
-    if (DockZoneOf(panels, id) && !title.querySelector(selectors.ownPin))
+    const pinned = DockZoneOf(panels, id) && ownsPin(panels, id);
+    if (pinned && !title.querySelector(selectors.ownPin))
     {
         title.append(PanePin(id));
     }
