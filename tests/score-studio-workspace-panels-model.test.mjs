@@ -45,6 +45,7 @@ import {
     SnapShare,
     SnapZoneSize,
     StoredZoneSize,
+    StoreZoneSize,
     ZoneSizeCss,
 } from '../tools/score-studio/studio/workspace/panels/panelsSizing.js';
 import { EntryTitle } from '../tools/score-studio/studio/workspace/panels/panelsTitles.js';
@@ -378,6 +379,45 @@ test('dock sizes follow the zone fit', () =>
     SetAutoHide(panels, 'bottom', false);
     assert.equal(ZoneSizeCss(panels, 'bottom', fit, NOT_FOLDED), 'calc(36% + 0px)');
     assert.equal(ZoneSizeCss(panels, 'bottom', fit, () => true), `${fit.foldedHeadPx}px`);
+});
+
+const SIDE_WINDOW_1280 = 1280;
+const SIDE_WINDOW_1362 = 1362;
+const USER_SIZE = 600;
+const OVER_MAX_SIZE = 9000;
+
+function userSizedRight(size, windowWidth)
+{
+    const panels = fresh();
+    const fit = ZoneFitConfig.zoneFit;
+    const box = { width: windowWidth, height: 800 };
+    StoreZoneSize(panels, 'right', SnapZoneSize('right', size, box, fit));
+    return ZoneSizeCss(panels, 'right', fit, NOT_FOLDED);
+}
+
+test('a default side dock is capped at the fit share', () =>
+{
+    const fit = ZoneFitConfig.zoneFit;
+    assert.equal(fresh().userSized.right, false);
+    assert.equal(ZoneSizeCss(fresh(), 'right', fit, NOT_FOLDED), `min(440px, ${fit.sideMaxShare * 100}%)`);
+});
+
+test('a dragged side dock is drawn at its size, up to the drag clamp', () =>
+{
+    const fit = ZoneFitConfig.zoneFit;
+    assert.equal(userSizedRight(USER_SIZE, SIDE_WINDOW_1362), `min(${USER_SIZE}px, ${fit.maxShare * 100}%)`);
+    const clamp = SnapZoneSize('right', OVER_MAX_SIZE, { width: SIDE_WINDOW_1280, height: 800 }, fit);
+    assert.equal(clamp.size, SIDE_WINDOW_1280 * fit.maxShare);
+    assert.equal(userSizedRight(OVER_MAX_SIZE, SIDE_WINDOW_1280), `min(${clamp.size}px, ${fit.maxShare * 100}%)`);
+});
+
+test('a layout saved before the user-sized flag reads as fitted', () =>
+{
+    const old = DefaultPanels();
+    delete old.userSized;
+    const loaded = NormalizeLayout(old);
+    assert.equal(loaded.userSized.right, false);
+    assert.match(ZoneSizeCss(loaded, 'right', ZoneFitConfig.zoneFit, NOT_FOLDED), /34%\)$/);
 });
 
 test('a dragged dock edge snaps, floors and collapses', () =>

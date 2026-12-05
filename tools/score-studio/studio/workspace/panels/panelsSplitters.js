@@ -21,7 +21,7 @@ import {
     SnapZoneSize,
     SplitStackEvenly,
     SplitWellEvenly,
-    StoredZoneSize,
+    StoreZoneSize,
 } from './panelsSizing.js';
 import {
     Axes,
@@ -259,7 +259,7 @@ function commitZoneSize(zone, snap)
             SetAutoHide(panels, zone, true);
             return;
         }
-        panels.sizes[zone] = StoredZoneSize(zone, snap);
+        StoreZoneSize(panels, zone, snap);
     });
 }
 

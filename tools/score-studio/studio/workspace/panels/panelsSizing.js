@@ -22,6 +22,15 @@ function percent(share)
     return `${Math.round(share * percentScale)}%`;
 }
 
+/** A dragged side dock may grow to the drag clamp; one nobody sized stays fitted. */
+function sideShareCap(panels, zone, zoneFit)
+{
+    const userSized = Boolean(panels.userSized && panels.userSized[zone]);
+    return userSized
+        ? zoneFit.maxShare
+        : zoneFit.sideMaxShare;
+}
+
 /** The CSS size of a dock: 0 when empty, a strip when folded, else its size plus any strip. */
 export function ZoneSizeCss(panels, zone, zoneFit, isFolded)
 {
@@ -45,7 +54,8 @@ export function ZoneSizeCss(panels, zone, zoneFit, isFolded)
     {
         return `calc(${percent(panels.sizes.bottom)} + ${px(strip)})`;
     }
-    return `min(${px(panels.sizes[zone] + strip)}, ${percent(zoneFit.sideMaxShare)})`;
+    const cap = percent(sideShareCap(panels, zone, zoneFit));
+    return `min(${px(panels.sizes[zone] + strip)}, ${cap})`;
 }
 
 /**
@@ -83,6 +93,16 @@ export function StoredZoneSize(zone, snap)
     return zone === Zones.bottom
         ? Math.round(snap.size / snap.total * percentScale) / percentScale
         : Math.round(snap.size);
+}
+
+/** Settles a drag: stores the size, and a side dock stays as dragged, not fitted. */
+export function StoreZoneSize(panels, zone, snap)
+{
+    panels.sizes[zone] = StoredZoneSize(zone, snap);
+    if (zone !== Zones.bottom)
+    {
+        panels.userSized = { ...panels.userSized, [zone]: true };
+    }
 }
 
 /**
