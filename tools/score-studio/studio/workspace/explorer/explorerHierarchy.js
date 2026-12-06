@@ -86,3 +86,49 @@ export function IsNested(kind, id, nesting)
 {
     return nesting.parentOf.has(keyOf(kind, id));
 }
+
+const NO_BASE = {};
+
+/** The folder's last path part: nested folders name their kind's folder there. */
+export function LastSegment(folderKey, separator)
+{
+    return folderKey.split(separator).at(-1);
+}
+
+/**
+ * The record a nested kind folder sits under, or null for a top folder. The part before the
+ * folder's own is the parent record; the one before that is the parent kind's folder.
+ */
+export function FolderParent(folderKey, kindOfFolder, separator)
+{
+    const parts = folderKey.split(separator);
+    const [parentFolder, parentRef] = parts.slice(-3, -1);
+    const parentKind = parentFolder && kindOfFolder(parentFolder);
+    return parentKind
+        ? {
+            kind: parentKind,
+            ref: parentRef,
+        }
+        : null;
+}
+
+/**
+ * The fields a new record of childKind starts with when made in a nested folder: the rule
+ * between the parent kind and the child says which child field points at the parent, and it is
+ * set when that pointer is the parent's id. context: { kindOfFolder(folder), rules,
+ * findRecord(kind, ref), idFieldOf(kind), separator }.
+ */
+export function NewBaseFor(folderKey, childKind, context)
+{
+    const parent = FolderParent(folderKey, context.kindOfFolder, context.separator);
+    const rule = parent && context.rules.find(candidate => candidate.parent === parent.kind
+        && candidate.child === childKind
+        && candidate.link);
+    const record = rule && context.findRecord(parent.kind, parent.ref);
+    if (!record || rule.link.parent !== context.idFieldOf(parent.kind))
+    {
+        return NO_BASE;
+    }
+    return { [rule.link.child]: record[rule.link.parent] };
+}
+

@@ -2,6 +2,7 @@
 // file gets, and whether each can run. Pure: the view says which entries it has a runner for.
 import explorer from '../config/explorerConfig.js';
 import actions from '../config/explorerActions.json' with { type: 'json' };
+import { LastSegment } from './explorerHierarchy.js';
 
 const { nodeClasses, folderKinds, menus, entries, swallowWithoutRow } = actions;
 const SEPARATOR = '-';
@@ -18,10 +19,13 @@ export function NodeClass(node)
         : nodeClasses.record;
 }
 
-/** The record kind a folder holds, or undefined for a folder that holds none. */
+/**
+ * The record kind a folder holds, or undefined for a folder that holds none. A nested folder
+ * (a class's loadouts) is named by its kind's folder in its last path part.
+ */
 export function FolderKind(folderKey)
 {
-    return folderKinds[folderKey];
+    return folderKinds[LastSegment(folderKey, explorer.paths.separator)];
 }
 
 // A New entry shows only on the folder that holds its kind.

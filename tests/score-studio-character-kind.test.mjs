@@ -18,7 +18,9 @@ import {
     FolderPathOf,
     IsNested,
     NestingOf,
+    NewBaseFor,
 } from '../tools/score-studio/studio/workspace/explorer/explorerHierarchy.js';
+import { FolderKind, NewKindsFor } from '../tools/score-studio/studio/workspace/explorer/explorerMenuModel.js';
 import { ExplorerFiles } from '../tools/score-studio/studio/workspace/explorer/explorerModel.js';
 import { BuildGalleryEntries } from '../tools/score-studio/studio/workspace/gallery/galleryEntries.js';
 
@@ -224,4 +226,43 @@ test('an enemy character tile says enemy in the kind chip and a player says play
     assert.equal(player.builtin, true);
     assert.ok(player.items.some(line => line.startsWith('Mode: Built')));
     assert.ok(!player.items.some(line => line.startsWith('Tier')));
+});
+
+function newBaseContext()
+{
+    const records = {
+        [CLASS]: [{ id: 'knight' }],
+        [CHARACTER]: [{ id: 'hero', classId: 'knight' }],
+    };
+    return {
+        kindOfFolder: folder => [CHARACTER, CLASS, LOADOUT].find(kind => KindOf(kind).explorer.folder === folder),
+        rules: Rules,
+        findRecord: (kind, ref) => records[kind]?.find(record => record.id === ref),
+        idFieldOf: kind => KindOf(kind).source.idField,
+        separator: SEPARATOR,
+    };
+}
+
+test('a nested kind folder keeps its kind, so it keeps its New entry', () =>
+{
+    const characters = KindOf(CHARACTER).explorer.folder;
+    const classes = KindOf(CLASS).explorer.folder;
+    const loadouts = KindOf(LOADOUT).explorer.folder;
+    assert.equal(FolderKind(characters), CHARACTER);
+    assert.equal(FolderKind(`${characters}/hero/${classes}`), CLASS);
+    assert.equal(FolderKind(`${characters}/hero/${classes}/knight/${loadouts}`), LOADOUT);
+    assert.deepEqual(NewKindsFor({ key: `${characters}/hero/${classes}/knight/${loadouts}` }), [LOADOUT]);
+    assert.deepEqual(NewKindsFor({ key: `${characters}/hero/${classes}` }), [CLASS]);
+});
+
+test('a new loadout made in a class folder is given that class; a top folder gives nothing', () =>
+{
+    const characters = KindOf(CHARACTER).explorer.folder;
+    const classes = KindOf(CLASS).explorer.folder;
+    const loadouts = KindOf(LOADOUT).explorer.folder;
+    const context = newBaseContext();
+    const nested = `${characters}/hero/${classes}/knight/${loadouts}`;
+    assert.deepEqual(NewBaseFor(nested, LOADOUT, context), { assignedClassId: 'knight' });
+    assert.deepEqual(NewBaseFor(loadouts, LOADOUT, context), {});
+    assert.deepEqual(NewBaseFor(`${characters}/hero/${classes}`, CLASS, context), {});
 });
