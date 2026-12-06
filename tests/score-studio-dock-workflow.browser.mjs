@@ -11,11 +11,12 @@ import {
     RunWorkflowSuite,
     StartIsolatedStudioServer,
 } from './helpers/score-studio-workflow-harness.mjs';
+import storageConfig from '../tools/score-studio/studio/config/storage.json' with { type: 'json' };
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // ?layout=mockup: the flow walks the mockup's arrangement, not the Default layout's recipe.
 const STUDIO_PAGE = process.env.STUDIO_PAGE ?? 'tools/score-studio/index.html?layout=mockup';
-const DRAFT_KEY = 'ashenspire:scoreStudioDraft:v1';
+const DRAFT_KEY = storageConfig.keys.draft;
 const LAYOUT_KEY_PATTERN = /layout/i;
 const TIMEOUT_MS = 60000;
 const ACTION_TIMEOUT_MS = 10000;

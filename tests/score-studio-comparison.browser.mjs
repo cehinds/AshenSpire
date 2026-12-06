@@ -12,7 +12,7 @@ import { serve } from '../tools/serve.mjs';
 import { RouteStudioPatches } from './helpers/score-studio-route-patch.mjs';
 import { scoring } from '../src/content/generated/scoring.js';
 import { GenerateSubclassCatalog } from '../src/model/subclassCardGenerator.js';
-import draftConfig from '../tools/score-studio/studio/draft.json' with { type: 'json' };
+import storageConfig from '../tools/score-studio/studio/config/storage.json' with { type: 'json' };
 
 const FIXTURE_PATH = 'tests/fixtures/score-studio-comparison.json';
 const FACTS_FILE = 'facts.json';
@@ -105,7 +105,7 @@ async function seedDraft(page)
             ),
         ),
         {
-            storageKey: draftConfig.storageName,
+            storageKey: storageConfig.keys.draft,
             scoring,
             cards,
         },
