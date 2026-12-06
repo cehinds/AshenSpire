@@ -22,20 +22,21 @@ import {
     Notify,
     TextGroup,
 } from './kit/text.js';
+import ranksConfig from './scoringRanks.json' with { type: 'json' };
 
-const RANK_SHIFT_LIST_LIMIT = 40;
-const PINNED_NAME_LIMIT = 8;
-const EXPORT_SHIFT_COUNT_ID = 'export-modal-shift-count';
-const EXPORT_SHIFTS_ID = 'export-modal-shifts';
-const SHIFT_UP_CLASS = 'shift-up';
-const SHIFT_DOWN_CLASS = 'shift-down';
-const MUTED_CLASS = 'studio-muted';
-const RANKS_MODAL_ID = 'ranks-modal';
-const RANKS_PINS_ID = 'ranks-modal-pins';
-const RANKS_SHIFT_COUNT_ID = 'ranks-modal-shift-count';
-const RANKS_SHIFTS_ID = 'ranks-modal-shifts';
-const ranksText = TextGroup('weightsTab.ranks');
-const stagingText = TextGroup('weightsTab.staging');
+const RANK_SHIFT_LIST_LIMIT = ranksConfig.limits.rankShiftList;
+const PINNED_NAME_LIMIT = ranksConfig.limits.pinnedNames;
+const EXPORT_SHIFT_COUNT_ID = ranksConfig.ids.exportShiftCount;
+const EXPORT_SHIFTS_ID = ranksConfig.ids.exportShifts;
+const SHIFT_UP_CLASS = ranksConfig.classes.shiftUp;
+const SHIFT_DOWN_CLASS = ranksConfig.classes.shiftDown;
+const MUTED_CLASS = ranksConfig.classes.muted;
+const RANKS_MODAL_ID = ranksConfig.ids.ranksModal;
+const RANKS_PINS_ID = ranksConfig.ids.ranksPins;
+const RANKS_SHIFT_COUNT_ID = ranksConfig.ids.ranksShiftCount;
+const RANKS_SHIFTS_ID = ranksConfig.ids.ranksShifts;
+const ranksText = TextGroup(ranksConfig.textGroups.ranks);
+const stagingText = TextGroup(ranksConfig.textGroups.staging);
 
 function isShift(shift)
 {

@@ -17,40 +17,19 @@ import {
     WeightUses,
 } from './weightUsage.js';
 import { TextGroup } from './kit/text.js';
+import rowsConfig from './weightRows.json' with { type: 'json' };
 
 // Fallback weights when scoring.json has no effectCount or drawbackCount block.
-export const COUNT_RULE_FALLBACKS = Object.freeze({
-    effectCount: 5,
-    drawbackCount: -5,
-});
+export const COUNT_RULE_FALLBACKS = Object.freeze(rowsConfig.countRuleFallbacks);
 // The weight group keys, which are also the scoring.json sections the rows edit.
-export const WeightGroup = Object.freeze({
-    costs: 'costs',
-    effects: 'effects',
-    statuses: 'statuses',
-    keywords: 'keywords',
-    rarity: 'rarity',
-    rank: 'rank',
-    categories: 'categories',
-    tags: 'tags',
-    upgradeTags: 'upgradeTags',
-    items: 'items',
-    gearFields: 'gearFields',
-});
+export const WeightGroup = Object.freeze(rowsConfig.groups);
 // A weight row's key is "<group>:<id>", as the rows' data-weight-key spells it.
-export const WEIGHT_KEY_SEPARATOR = ':';
-const HYBRID_CATEGORY = 'hybrid';
-const CountRule = Object.freeze({
-    effectCount: 'effectCount',
-    drawbackCount: 'drawbackCount',
-});
-const RankField = Object.freeze({
-    unrankedMax: 'unrankedMax',
-    width: 'width',
-    maxRank: 'maxRank',
-});
-const rowLabelText = TextGroup('weightsTab.rowLabels');
-const groupTitleText = TextGroup('weightsTab.groups');
+export const WEIGHT_KEY_SEPARATOR = rowsConfig.keySeparator;
+const HYBRID_CATEGORY = rowsConfig.hybridCategory;
+const CountRule = Object.freeze(rowsConfig.countRules);
+const RankField = Object.freeze(rowsConfig.rankFields);
+const rowLabelText = TextGroup(rowsConfig.textGroups.rowLabels);
+const groupTitleText = TextGroup(rowsConfig.textGroups.groups);
 // The fixed status labels' text entries; other statuses read "<id> (<target>)".
 const STATUS_LABELS = Object.freeze({
     barrier: rowLabelText.barrier,

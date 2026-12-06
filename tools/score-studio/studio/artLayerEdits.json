@@ -117,5 +117,28 @@
       "savedToastKey": "artTab.layerEdits.savedItems"
     }
   },
-  "downloadUrlLifetimeMs": 1000
+  "downloadUrlLifetimeMs": 1000,
+  "layerCardSelector": ".layer-card",
+  "listLayerCardsSelector": "#art-layers-list .layer-card",
+  "selectedClass": "is-selected",
+  "idRadix": 36,
+  "jsonType": "application/json",
+  "postMethod": "POST",
+  "contentTypeHeader": "Content-Type",
+  "jsonIndent": 2,
+  "saveFailedToastKey": "artTab.layerEdits.saveFailed",
+  "linkTag": "a",
+  "noScroll": {
+    "preventScroll": true
+  },
+  "stateFields": {
+    "cards": {
+      "layers": "artLayers",
+      "repo": "repoArtLayers"
+    },
+    "items": {
+      "layers": "itemArtLayers",
+      "repo": "repoItemArtLayers"
+    }
+  }
 }

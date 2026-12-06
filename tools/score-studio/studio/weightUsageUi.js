@@ -21,22 +21,15 @@ import {
 } from './kit/text.js';
 
 const ui = usageConfig.ui;
-const usageText = TextGroup('weightsTab.usage');
-const groupTitleText = TextGroup('weightsTab.groups');
-const Tag = Object.freeze({
-    button: 'button',
-    div: 'div',
-    span: 'span',
-    select: 'select',
-    option: 'option',
-    input: 'input',
-    datalist: 'datalist',
-});
-const CLICK_EVENT = 'click';
-const CHANGE_EVENT = 'change';
-const BUTTON_TYPE = 'button';
-const NAME_SEPARATOR = ', ';
-const TITLE_SEPARATOR = '\n';
+const uiCfg = usageConfig.uiConfig;
+const usageText = TextGroup(uiCfg.usageTextGroup);
+const groupTitleText = TextGroup(uiCfg.groupTitleTextGroup);
+const Tag = Object.freeze(uiCfg.tags);
+const CLICK_EVENT = uiCfg.events.click;
+const CHANGE_EVENT = uiCfg.events.change;
+const BUTTON_TYPE = uiCfg.buttonType;
+const NAME_SEPARATOR = uiCfg.nameSeparator;
+const TITLE_SEPARATOR = uiCfg.titleSeparator;
 
 function usedByLine(usage)
 {

@@ -4,19 +4,16 @@ import viewTable from './cardIconsView.json' with { type: 'json' };
 import { ResolveRailConfig } from '../../../src/model/cardIconRailConfig.js';
 import { TextGroup } from './kit/text.js';
 
-const NOTE_KEY = '$note';
-const PATH_SEPARATOR = '.';
-const SLUG_SEPARATOR = '-';
-const NOT_FOUND = -1;
-const JSON_INDENT = 2;
-const FILE_ENDING = '\n';
+const modelConfig = viewTable.model;
+const NOTE_KEY = modelConfig.noteField;
+const PATH_SEPARATOR = modelConfig.pathSeparator;
+const SLUG_SEPARATOR = modelConfig.slugSeparator;
+const NOT_FOUND = modelConfig.notFound;
+const JSON_INDENT = modelConfig.jsonIndent;
+const FILE_ENDING = modelConfig.fileEnding;
 const { baseTemplateId } = viewTable;
-const DynamicNotePrefix = Object.freeze({
-    groupMax: 'base.groupMax.',
-    templates: 'templates.',
-    icons: 'base.icons.',
-});
-const noteText = TextGroup('cardIcons.notes');
+const DynamicNotePrefix = Object.freeze(modelConfig.dynamicNotePrefixes);
+const noteText = TextGroup(modelConfig.notesTextGroup);
 
 export function CloneValue(value)
 {
