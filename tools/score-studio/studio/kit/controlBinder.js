@@ -16,13 +16,30 @@ const MISSING_EVENT_PREFIX = 'Score Studio binding has no event: ';
 const UNKNOWN_ID_PATH_PREFIX = 'Score Studio binding names an unknown id path: ';
 const UNKNOWN_ID_LIST_PREFIX = 'Score Studio binding names an unknown id list: ';
 const NO_MATCH_PREFIX = 'Score Studio binding matches no element: ';
+const UNKNOWN_GLOBAL_PREFIX = 'Score Studio binding names an unknown global: ';
 const NO_ARGS = Object.freeze([]);
 // An element a selectorAll row found, kept off the JSON-shaped row fields.
 const FOUND_ELEMENT = Symbol('foundElement');
 
 function bindingName(binding)
 {
-    return binding.id || binding.idPath || binding.target || binding.selector || binding.action;
+    return binding.id
+        || binding.idPath
+        || binding.target
+        || binding.global
+        || binding.selector
+        || binding.action;
+}
+
+// global names a page-wide object (document or window) as the row's element.
+function globalTarget(binding)
+{
+    const found = globalThis[binding.global];
+    if (!found?.addEventListener)
+    {
+        throw new Error(UNKNOWN_GLOBAL_PREFIX + binding.global);
+    }
+    return found;
 }
 
 // idPath is a dot path into options.ids, so an id the module also reads lives in one place.
@@ -99,13 +116,17 @@ function actionFor(binding, actions)
     return action;
 }
 
-// A row names its element by id or idPath, by a named target the caller passes, by a selector
-// (or selectorAll) inside options.root, or, with none of those, it is options.root itself.
+// A row names its element by id or idPath, by a global, by a named target the caller passes, by a
+// selector (or selectorAll) inside options.root, or, with none of those, it is options.root itself.
 function findTarget(binding, options)
 {
     if (binding[FOUND_ELEMENT])
     {
         return binding[FOUND_ELEMENT];
+    }
+    if (binding.global)
+    {
+        return globalTarget(binding);
     }
     const id = bindingId(binding, options);
     if (id)
@@ -134,7 +155,26 @@ function requiredTarget(binding, options)
     return target;
 }
 
-// With no args the action itself is the listener, exactly as a hand-wired addEventListener.
+// key runs the action only for that KeyboardEvent.key; with no args and no key the action itself is
+// the listener, exactly as a hand-wired addEventListener.
+function plainListener(binding, action)
+{
+    const args = binding.args ?? NO_ARGS;
+    if (!binding.key)
+    {
+        return args.length
+            ? event => action(event, ...args)
+            : action;
+    }
+    return event =>
+    {
+        if (event.key === binding.key)
+        {
+            action(event, ...args);
+        }
+    };
+}
+
 function listenTo(
     target,
     binding,
@@ -159,13 +199,11 @@ function listenTo(
             onMatch,
         );
     }
-    const listener = args.length
-        ? event => action(event, ...args)
-        : action;
     return On(
         target,
         binding.event,
-        listener,
+        plainListener(binding, action),
+        binding.capture,
     );
 }
 

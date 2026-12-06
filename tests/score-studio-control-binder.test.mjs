@@ -270,3 +270,60 @@ test('BindControls checks an optional row that matches nothing for its action an
     assert.throws(() => BindControls([noEvent], actions), /has no event/);
     assert.equal(typeof event, 'string');
 });
+
+
+test('BindControls binds a global row to that page-wide object, with capture', () =>
+{
+    const { save } = fakePage();
+    const page = new FakeElement(null);
+    const captures = [];
+    page.addEventListener = (type, listener, capture) =>
+    {
+        captures.push(capture);
+        page.listeners.push({
+            type,
+            listener,
+        });
+    };
+    globalThis.fakeGlobal = page;
+    const actions = { close: () => null };
+    const rows = [
+        {
+            global: 'fakeGlobal',
+            event: fixture.click,
+            action: 'close',
+            capture: true,
+        },
+    ];
+    BindControls(rows, actions);
+    assert.equal(page.listeners[0].listener, actions.close);
+    assert.deepEqual(captures, [true]);
+    const unknown = {
+        ...rows[0],
+        global: 'noSuchGlobal',
+    };
+    assert.throws(() => BindControls([unknown], actions), /unknown global: noSuchGlobal/);
+    assert.equal(save.listeners.length, 0);
+    delete globalThis.fakeGlobal;
+});
+
+test('BindControls runs a key row only for that key', () =>
+{
+    const { save } = fakePage();
+    const calls = [];
+    const actions = { close: (event, slot) => calls.push(`${event.key}:${slot}`) };
+    const rows = [
+        {
+            id: fixture.saveId,
+            event: fixture.click,
+            action: 'close',
+            key: 'Escape',
+            args: ['A'],
+        },
+    ];
+    BindControls(rows, actions);
+    const listener = save.listeners[0].listener;
+    listener({ key: 'Enter' });
+    listener({ key: 'Escape' });
+    assert.deepEqual(calls, ['Escape:A']);
+});
