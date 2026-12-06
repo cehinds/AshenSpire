@@ -1,0 +1,13 @@
+{
+  "$note": "Filter element ids, shifted-filter sentinel, deck membership kind and search separator read by studio/cardGalleryFilters.js.",
+  "filterIds": {
+    "type": "filter-type",
+    "class": "filter-class",
+    "rank": "filter-rank",
+    "shift": "filter-shift",
+    "deck": "filter-deck"
+  },
+  "shiftedFilter": "shifted",
+  "deckMembership": "cards",
+  "space": " "
+}

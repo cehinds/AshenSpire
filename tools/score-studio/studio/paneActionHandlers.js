@@ -18,7 +18,6 @@ import {
 import cardSaveTable from './cardSaveButton.json' with { type: 'json' };
 import { AskDeck, AskName } from './paneNameDialog.js';
 import { PackBaselineCardOf } from './packCardSave.js';
-import { Toast } from './toast.js';
 import { BuildPaneFacts } from './paneActionFacts.js';
 import { PaneStrip } from './paneActionStrip.js';
 import { ConfirmDeckChange } from '../deckConfirm.js';
@@ -33,32 +32,16 @@ import {
 } from '../cardSelection.js';
 import { ApplyTemplateFields } from '../cardTemplates.js';
 import { StudioText } from '../studioText.js';
+import { Notify } from './kit/text.js';
 import { WithCardSelected } from './workspace/inspector/cardFieldEdits.js';
+import handlerConfig from './paneActionHandlers.json' with { type: 'json' };
 
 const ButtonId = commandTable.buttonIds;
-const Text = Object.freeze({
-    added: 'editorDock.deckFields.added',
-    removed: 'editorDock.deckFields.removed',
-    deleteConfirm: 'editorDock.paneActions.confirmDelete',
-    applyConfirm: 'editorDock.paneActions.confirmApply',
-    applied: 'editorDock.paneActions.applied',
-    revertConfirm: 'editorDock.cardSave.menu.revert',
-    reverted: 'editorDock.cardSave.menu.reverted',
-});
-const SaveAsText = Object.freeze({
-    heading: 'editorDock.cardSave.menu.saveAsHeading',
-    note: 'editorDock.cardSave.menu.saveAsNote',
-    label: 'editorDock.cardSave.menu.saveAsLabel',
-    confirmText: 'editorDock.cardSave.menu.saveAsConfirm',
-    cancelText: 'editorDock.cardSave.menu.saveAsCancel',
-});
+const Text = handlerConfig.textKeys;
+const ConfirmGroup = handlerConfig.confirmGroups;
+const SaveAsText = handlerConfig.saveAsTextKeys;
 const SaveToDeckText = paneTable.deckDialogText.modal;
-const ConfirmPart = Object.freeze({
-    heading: 'heading',
-    note: 'note',
-    confirm: 'confirmText',
-    cancel: 'cancelText',
-});
+const ConfirmPart = handlerConfig.confirmParts;
 const NO_CARD = Object.freeze({ id: '' });
 
 function clickCommand(buttonId)
@@ -106,7 +89,7 @@ function confirmTexts(textKey, tokens)
     const words = {};
     for (const [part, key] of Object.entries(ConfirmPart))
     {
-        words[key] = StudioText(`${textKey}.${part}`, tokens);
+        words[key] = StudioText(`${textKey}${handlerConfig.keySeparator}${part}`, tokens);
     }
     return words;
 }
@@ -118,7 +101,7 @@ function afterChange()
 
 async function deleteCard(card)
 {
-    const asked = confirmTexts(Text.deleteConfirm, { name: card.name });
+    const asked = confirmTexts(ConfirmGroup.delete, { name: card.name });
     if (await ConfirmDeckChange(document, asked))
     {
         clickCommand(ButtonId.delete);
@@ -136,13 +119,13 @@ async function applyTemplate(card, templateId)
         name: card.name,
         template: template.name,
     };
-    const asked = confirmTexts(Text.applyConfirm, tokens);
+    const asked = confirmTexts(ConfirmGroup.apply, tokens);
     if (!await ConfirmDeckChange(document, asked))
     {
         return;
     }
     ApplyTemplateTo(card, template);
-    Toast(StudioText(Text.applied, tokens));
+    Notify(Text.applied, tokens);
 }
 
 /** Applies the template to the card named, even when another card was selected meanwhile. */
@@ -179,10 +162,10 @@ async function saveAs(card)
 
 async function revert(card)
 {
-    const asked = confirmTexts(Text.revertConfirm, { name: card.name });
+    const asked = confirmTexts(ConfirmGroup.revert, { name: card.name });
     if (await ConfirmDeckChange(document, asked))
     {
-        Toast(StudioText(Text.reverted, { name: RevertSelectedCard() }));
+        Notify(Text.reverted, { name: RevertSelectedCard() });
     }
 }
 
@@ -237,10 +220,10 @@ function changeDeck(card, deckId, change, textKey)
         { open: false },
     );
     const shown = resolveStudioDeck(state, target) || deck;
-    Toast(StudioText(textKey, {
+    Notify(textKey, {
         card: card.name,
         deck: shown.name,
-    }));
+    });
     return target;
 }
 
@@ -268,7 +251,7 @@ const Actions = Object.freeze({
 /** Save as, from the Ctrl+Shift+S chord: asks a name, then saves the copy as a new card. */
 export function SaveSelectedCardAs()
 {
-    RunPaneAction('saveAs', {});
+    RunPaneAction(handlerConfig.saveAsAction, {});
 }
 
 /** Runs one strip action on the active card; the tile menu shares it. */

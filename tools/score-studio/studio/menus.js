@@ -8,20 +8,19 @@ import { GalleryKind } from '../workingContext.js';
 import { IsTextEntry } from './shortcuts.js';
 import { KeyName } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
+import { FillConfigTemplate } from './kit/studioConfig.js';
 import menuBindings from './menus.json' with { type: 'json' };
 
-const MENU_CLASS = 'studio-menu';
-const MENU_SELECTOR = `.${MENU_CLASS}`;
-const MENU_PANEL_SELECTOR = '.studio-menu-panel';
-const MENU_BUTTON_SELECTOR = ':scope > button[aria-controls]';
-const FOCUSABLE_SELECTOR = 'button:not(:disabled), a[href], label[tabindex], '
-    + 'input:not([type="hidden"]), select';
-const CLOSING_ITEM_SELECTOR = 'button.menu-item, a.menu-item';
-const SUBMENU_BUTTON_SELECTOR = 'button[aria-haspopup]';
-const BUTTON_TAG = 'button';
-const BUTTON_TYPE = 'button';
-const ARIA_EXPANDED = 'aria-expanded';
-const ARIA_CONTROLS = 'aria-controls';
+const MENU_SELECTOR = menuBindings.markup.menuSelector;
+const MENU_PANEL_SELECTOR = menuBindings.selectors.panel;
+const MENU_BUTTON_SELECTOR = menuBindings.selectors.button;
+const FOCUSABLE_SELECTOR = menuBindings.selectors.focusable;
+const CLOSING_ITEM_SELECTOR = menuBindings.selectors.closingItem;
+const SUBMENU_BUTTON_SELECTOR = menuBindings.selectors.submenuButton;
+const BUTTON_TAG = menuBindings.dom.buttonTag;
+const BUTTON_TYPE = menuBindings.dom.buttonType;
+const ARIA_EXPANDED = menuBindings.dom.ariaExpanded;
+const ARIA_CONTROLS = menuBindings.dom.ariaControls;
 const VERTICAL_KEYS = Object.freeze([
     KeyName.ArrowDown,
     KeyName.ArrowUp,
@@ -39,14 +38,7 @@ const PANEL_WALK_KEYS = Object.freeze([
 const commandStates = menuTable.commandStates;
 
 /** The menu markup every menu builder shares: the menu class, its selector and item role. */
-export const MenuMarkup = Object.freeze({
-    menuClass: MENU_CLASS,
-    menuSelector: MENU_SELECTOR,
-    menuRole: 'menu',
-    itemClass: 'menu-item',
-    itemRole: 'menuitem',
-    roleAttribute: 'role',
-});
+export const MenuMarkup = Object.freeze({ ...menuBindings.markup });
 
 function menuParts(menu)
 {
@@ -62,7 +54,14 @@ function isMenubarMenu(menu)
 
 function menubarHeadings()
 {
-    const selector = `#${menuTable.menubarId} > ${MENU_SELECTOR} > ${BUTTON_TAG}`;
+    const selector = FillConfigTemplate(
+        menuBindings.selectors.menubarHeadingTemplate,
+        {
+            menubarId: menuTable.menubarId,
+            menuSelector: MENU_SELECTOR,
+            buttonTag: BUTTON_TAG,
+        },
+    );
     return [...document.querySelectorAll(selector)];
 }
 
