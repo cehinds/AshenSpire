@@ -4,6 +4,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { IsExcluded, RatchetMax } from './ratchet-max.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_ALLOWLIST = 'tests/fixtures/score-studio-literal-allowlist.json';
@@ -11,12 +12,14 @@ const FLAGS = Object.freeze(
     {
         allowlist: '--allowlist',
         write: '--write',
+        allowRaise: '--allow-raise',
     },
 );
 const JSON_INDENT = 2;
 const COUNT_WIDTH = 5;
 const POSIX_SEPARATOR = '/';
 const NEWLINE = '\n';
+const UNCAPPED = Number.POSITIVE_INFINITY;
 const BACKSLASH = '\\';
 const BACKTICK = '`';
 const QUOTES = new Set(
@@ -419,6 +422,7 @@ function parseArgs(argv)
     return {
         allowlist,
         write: argv.includes(FLAGS.write),
+        allowRaise: argv.includes(FLAGS.allowRaise),
     };
 }
 
@@ -456,11 +460,13 @@ export function CountLiterals(source, rules)
 // Every file the allowlist's scan section names, as repo-relative POSIX paths, sorted.
 export function ScanTargets(scanRules, root = ROOT)
 {
+    const extensions = [scanRules.extension].flat();
     const fromRoots = scanRules.roots.flatMap(
-        folder => walk(join(root, folder), scanRules.extension, []),
+        folder => extensions.flatMap(extension => walk(join(root, folder), extension, [])),
     );
     const relativePaths = fromRoots.map(path => toPosix(relative(root, path)));
-    return [...new Set([...relativePaths, ...scanRules.extraFiles])].sort();
+    const targets = [...new Set([...relativePaths, ...scanRules.extraFiles])];
+    return targets.filter(path => !IsExcluded(path, scanRules.exclude)).sort();
 }
 
 // Literal counts for every scanned file, keyed by repo-relative path.
@@ -474,10 +480,72 @@ export function MeasureFiles(scanRules, root = ROOT)
     return measured;
 }
 
+// The cap for a file: its entry's max, else the unlisted max, else none (a missing entry).
+export function MaxFor(path, allowlist)
+{
+    const entry = allowlist.files[path];
+    return entry === undefined
+        ? allowlist.scan.unlistedMax
+        : entry.max;
+}
+
+// Files holding more literals than their cap, as "path: count > max" lines.
+export function FindOverMax(measured, allowlist)
+{
+    return Object.entries(measured)
+        .filter(([path, counts]) => counts.total > (MaxFor(path, allowlist) ?? UNCAPPED))
+        .map(([path, counts]) => `${path}: ${counts.total} > ${MaxFor(path, allowlist)}`);
+}
+
 // Reads an allowlist JSON from a repo-relative path.
 export function LoadAllowlist(path = DEFAULT_ALLOWLIST, root = ROOT)
 {
     return JSON.parse(readFileSync(join(root, path), 'utf8'));
+}
+
+function listedEntries(allowlist, measured, allowRaise)
+{
+    const unlisted = allowlist.scan.unlistedMax;
+    const paths = new Set([...Object.keys(measured), ...Object.keys(allowlist.files)]);
+    const files = {};
+    const refused = [];
+    for (const path of [...paths].sort())
+    {
+        const previous = allowlist.files[path]?.max ?? unlisted;
+        const found = measured[path]?.total ?? 0;
+        const result = RatchetMax(previous, found, allowRaise);
+        if (result.refused)
+        {
+            refused.push(`${path}: ${found} > ${previous}`);
+        }
+        if (result.next > unlisted)
+        {
+            files[path] = { max: result.next };
+        }
+    }
+    return {
+        files,
+        refused,
+    };
+}
+
+// The files section after a register run. With an unlistedMax the baseline only shrinks: a
+// raise is refused unless allowRaise, and an entry at the unlisted max or a gone file is dropped.
+export function RegisterMaxes(allowlist, measured, allowRaise)
+{
+    if (allowlist.scan.unlistedMax !== undefined)
+    {
+        return listedEntries(allowlist, measured, allowRaise);
+    }
+    const files = {};
+    for (const [path, counts] of Object.entries(measured))
+    {
+        files[path] = { max: counts.total };
+    }
+    return {
+        files,
+        refused: [],
+    };
 }
 
 function main()
@@ -490,11 +558,8 @@ function main()
     {
         return;
     }
-    const files = {};
-    for (const [path, counts] of Object.entries(measured))
-    {
-        files[path] = { max: counts.total };
-    }
+    const { files, refused } = RegisterMaxes(allowlist, measured, options.allowRaise);
+    refused.forEach(line => console.log(`refused: ${line}`));
     const updated = {
         ...allowlist,
         files,
