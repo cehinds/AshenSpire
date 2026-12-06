@@ -91,7 +91,8 @@
     "$note": "A cause id counts from 1 in each mounted combat, so a reference to one also names its combat. The game mints the combat id; a request that names another combat is refused with stale set.",
     "combatField": "combatId",
     "staleField": "stale",
-    "idPrefix": "combat-",
+    "idPrefix": "combat",
+    "idSeparator": "-",
     "firstNumber": 1,
     "tokenRadix": 36,
     "tokenStart": 2

@@ -4,6 +4,7 @@ import { studioDebugProtocol as protocol } from '../content/generated/studioDebu
 
 const {
     idPrefix,
+    idSeparator,
     firstNumber,
     tokenRadix,
     tokenStart,
@@ -22,7 +23,7 @@ export function CombatIdOf(combat)
     }
     if (!names.has(combat))
     {
-        names.set(combat, `${idPrefix}${pageToken}-${counter.next}`);
+        names.set(combat, [idPrefix, pageToken, counter.next].join(idSeparator));
         counter.next += firstNumber;
     }
     return names.get(combat);
