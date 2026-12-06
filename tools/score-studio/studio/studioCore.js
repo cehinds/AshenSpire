@@ -2,6 +2,9 @@
 // Studio card edits override the game's cards through studioRegistries, never the base registries.
 import {
     contentBundle,
+    contentTemplates,
+    EXTENDS_KEY,
+    ExtendsResolver,
     featureCatalog,
     shippedScoring,
 } from '../../../src/content/index.js';
@@ -54,7 +57,13 @@ function overriddenOrGameCards()
 }
 
 // Data objects keep their names (tools/code-quality README); they are mutated, never reassigned.
-export { featureCatalog, shippedScoring };
+export {
+    contentTemplates,
+    EXTENDS_KEY,
+    ExtendsResolver,
+    featureCatalog,
+    shippedScoring,
+};
 export const configuredCustomCardIds = new Set(configuredCustomCards());
 export const registries = Profile.bindGameProfileRegistries(
     createRegistries(Profile.applyGameProfileToContent(contentBundle, profile)),
