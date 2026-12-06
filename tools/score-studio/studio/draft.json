@@ -1,8 +1,7 @@
 {
-  "$note": "The local draft. storageName is the localStorage key the Studio's debounced temp copy of its edits is kept under; the browser tests read it from here.",
-  "storageName": "ashenspire:scoreStudioDraft:v1",
+  "$note": "The local draft, the debounced temp copy of the Studio's edits; its localStorage key is draft in config/storage.json.",
   "entryPath": "tools/score-studio/",
-  "$note_entryPath": "Each Studio served from a folder in front of this path (one per Pages channel) keeps its own draft; at the site root the key is storageName alone.",
+  "$note_entryPath": "Each Studio served from a folder in front of this path (one per Pages channel) keeps its own draft; at the site root the key is the draft key alone.",
   "bindings": [
     {
       "$note": "A pending debounced draft write is flushed when the tab closes or is hidden.",
