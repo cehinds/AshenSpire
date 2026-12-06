@@ -324,7 +324,11 @@ function createBridge(win, params, builders)
             view.queue.splice(FIRST_COMMAND).forEach(dropEntry);
             return;
         }
-        win.setTimeout(() => pump(tries + 1), protocol.gate.release.retryMs);
+        const replaying = view.queue[FIRST_COMMAND].replayCount !== undefined;
+        const wait = replaying
+            ? protocol.gate.release.replayRetryMs
+            : protocol.gate.release.retryMs;
+        win.setTimeout(() => pump(tries + 1), wait);
     }
 
     function release(entries)

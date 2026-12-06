@@ -8,6 +8,7 @@
     "$note": "The Playtest pane's tool row and the notes in its body.",
     "pause": "Pause",
     "step": "Step",
+    "stepBack": "Step back",
     "inspect": "Inspect",
     "link": "Link selection",
     "linkTip": "Select what you click in the game, and outline what you select here.",
@@ -192,6 +193,27 @@
       "show": "Show cause chain"
     }
   },
+  "rewind": {
+    "$note": "Step back and Restart from here. The Output rows are one line each; the tips say what the button does and why it is off.",
+    "stepBack": "debug: step back",
+    "restartSaved": "debug: restart point saved ({name})",
+    "restartName": "From here ({count} commands)",
+    "restartNotes": "Saved by Restart from here.",
+    "nothingToSave": "There is no fight with commands to save yet.",
+    "button": {
+      "$note": "The Step back button in the Playtest toolbar.",
+      "label": "Step back",
+      "tip": "Undo the last command by replaying the fight without it, with your live edits kept in place. {left} more steps back are allowed before you play again.",
+      "off": {
+        "$note": "Why Step back is off.",
+        "notConnected": "Available while a fight runs.",
+        "rebuilding": "The fight is being rebuilt.",
+        "nothingToUndo": "No command has been played yet.",
+        "tooLong": "This fight is too long to replay; save a restart point earlier.",
+        "limit": "Step back has reached its limit; play a command to start again."
+      }
+    }
+  },
   "act": {
     "$note": "Acting on the fight from Studio: the right-click menus, what each action asks, the sandbox toolbar and the drop areas. The actions are src/engine/debugActions.json; the layout is studio/playDebug/playActions.json.",
     "menu": {
@@ -285,6 +307,11 @@
         "label": "Heal player",
         "tip": "Heal the player to full.",
         "$note": "The healPlayer words."
+      },
+      "restartHere": {
+        "label": "Restart from here",
+        "tip": "Save the fight as it stands as a replay, then rebuild it from its start to here. Play it again later from Replays.",
+        "$note": "The restartHere words."
       },
       "skipTurn": {
         "label": "Skip turn",

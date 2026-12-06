@@ -107,3 +107,30 @@ export function MarkedFields(kind, paths)
             || path.startsWith(`${key}${config.pathSeparator}`))))
         .map(([field]) => field);
 }
+
+/**
+ * What a rewind to the point after `target` commands keeps of the journal of live edits: the
+ * edits made up to it, in order, and the record each changed record holds there (the last one
+ * written). Edits made after it are dropped.
+ */
+export function RewindJournal(journal, target, recordKind)
+{
+    const kept = journal.filter((entry) => entry.at <= target);
+    const records = new Map();
+    kept.forEach((entry) => entry.changes
+        .filter((change) => change.kind === recordKind)
+        .forEach((change) => records.set(`${change.record}:${change.id}`, change.value)));
+    return {
+        kept,
+        records,
+    };
+}
+
+/** The paths of the live values a journal sets. */
+export function LivePaths(journal, liveKind)
+{
+    return new Set(journal
+        .flatMap((entry) => entry.changes)
+        .filter((change) => change.kind === liveKind)
+        .map((change) => change.path));
+}

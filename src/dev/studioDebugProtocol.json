@@ -38,6 +38,8 @@
     "release": {
       "$note": "A released command waits for the screen to be ready (no play still animating) and gives up after maxTries.",
       "retryMs": 150,
+      "replayRetryMs": 25,
+      "$note_replayRetryMs": "A replay asks again this often (a command of a replay waits for the screen, nothing else), so a long fight is rebuilt quickly.",
       "maxTries": 200
     }
   },

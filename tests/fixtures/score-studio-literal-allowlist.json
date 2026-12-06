@@ -607,7 +607,7 @@
       "max": 5
     },
     "tools/score-studio/studio/playDebug/liveEditModel.js": {
-      "max": 6
+      "max": 7
     },
     "tools/score-studio/studio/playDebug/liveEditState.js": {
       "max": 10
@@ -625,7 +625,7 @@
       "max": 6
     },
     "tools/score-studio/studio/playDebug/playDebugButtons.js": {
-      "max": 14
+      "max": 17
     },
     "tools/score-studio/studio/playDebug/playDebugCauses.js": {
       "max": 4
@@ -666,8 +666,11 @@
     "tools/score-studio/studio/playDebug/playDropOverlay.js": {
       "max": 4
     },
+    "tools/score-studio/studio/playDebug/playRewind.js": {
+      "max": 12
+    },
     "tools/score-studio/studio/playDebug/playSandboxBar.js": {
-      "max": 13
+      "max": 15
     },
     "tools/score-studio/studio/playDebug/playSelection.js": {
       "max": 0

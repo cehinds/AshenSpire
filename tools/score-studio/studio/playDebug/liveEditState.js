@@ -18,6 +18,8 @@ import {
     ChangedPaths,
     ChangeTiming,
     CountChanges,
+    LivePaths,
+    RewindJournal,
 } from './liveEditModel.js';
 
 const { patch, watch } = protocol;
@@ -404,15 +406,6 @@ export function LiveJournal()
     return structuredClone(store.journal);
 }
 
-function lastRecordValues(entries)
-{
-    const values = new Map();
-    entries.forEach((entry) => entry.changes
-        .filter((change) => change.kind === patch.kinds.record)
-        .forEach((change) => values.set(keyOf(change.record, change.id), change.value)));
-    return values;
-}
-
 /**
  * Starts a rewind to the point after `target` commands: edits made after it are dropped, edits
  * made before it stay, and nothing is sent to the game while the fight is rebuilt. Returns the
@@ -421,16 +414,14 @@ function lastRecordValues(entries)
 export function PrepareRewind(target)
 {
     store.rewinding = true;
-    store.journal = store.journal.filter((entry) => entry.at <= target);
+    const { kept, records } = RewindJournal(store.journal, target, patch.kinds.record);
+    store.journal = kept;
     store.acted = store.acted.filter((entry) => entry.at <= target);
-    const liveKept = new Set(store.journal
-        .flatMap((entry) => entry.changes)
-        .filter((change) => change.kind === patch.kinds.live)
-        .map((change) => change.path));
+    const liveKept = LivePaths(kept, patch.kinds.live);
     store.liveValues = new Map([...store.liveValues].filter(([path]) => liveKept.has(path)));
     return {
-        journal: structuredClone(store.journal),
-        records: lastRecordValues(store.journal),
+        journal: structuredClone(kept),
+        records,
     };
 }
 

@@ -164,6 +164,13 @@
         "bind": "pause"
       },
       {
+        "glyph": "stepBack",
+        "label": "stepBack",
+        "tip": "debugOffTip",
+        "wired": false,
+        "bind": "stepBack"
+      },
+      {
         "glyph": "step",
         "label": "step",
         "tip": "debugOffTip",
@@ -202,6 +209,7 @@
       "caret": "▾",
       "pause": "⏸",
       "step": "⤼",
+      "stepBack": "⤺",
       "inspect": "⌖",
       "link": "⇄"
     },

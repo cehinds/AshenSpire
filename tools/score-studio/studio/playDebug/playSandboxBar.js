@@ -7,6 +7,7 @@ import { DomEvent } from '../kit/dom.js';
 import { El } from '../workspace/kit/el.js';
 import { PlayDebugState, SubscribePlayDebug } from './playDebugChannel.js';
 import { RunSandboxControl } from './playActionsFlow.js';
+import { RestartFromHere } from './playRewind.js';
 import { ScopedKey } from './playWatchScope.js';
 
 const { sandbox } = config;
@@ -24,7 +25,10 @@ function words(key, tokens)
 
 function isOpen()
 {
-    return ReadStoredJson(STORAGE_KEY, sandbox.storedClosed) === sandbox.storedOpen;
+    const fallback = config.bars.sandboxOpenByDefault
+        ? sandbox.storedOpen
+        : sandbox.storedClosed;
+    return ReadStoredJson(STORAGE_KEY, fallback) === sandbox.storedOpen;
 }
 
 function inputFor(control)
@@ -49,8 +53,14 @@ function argsOf(control, input)
     return { [arg]: Math.max(min, typed) };
 }
 
+const LocalControls = Object.freeze({ restartHere: RestartFromHere });
+
 function controlButton(control, input)
 {
+    if (control.local)
+    {
+        return localButton(control);
+    }
     const danger = control.confirm
         ? classes.danger
         : classes.button;
@@ -60,6 +70,14 @@ function controlButton(control, input)
     {
         RunSandboxControl(control, argsOf(control, input));
     });
+    return button;
+}
+
+function localButton(control)
+{
+    const button = El(tags.button, classes.button, words(`${control.local}.label`));
+    button.title = words(`${control.local}.tip`);
+    button.addEventListener(DomEvent.Click, () => LocalControls[control.local]());
     return button;
 }
 

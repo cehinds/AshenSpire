@@ -1,0 +1,15 @@
+{
+  "$note": "Step back and Restart from here. Both rebuild the fight by replaying its recorded commands (the debug actions among them) and its live edits in place, so the fight is the one the same commands would make again. Words are in studioText workspaceHosted.rewind.",
+  "limits": {
+    "$note": "maxStepsBack is how many times in a row Step back may be pressed before a command is played again; maxCommands is the longest fight it will replay.",
+    "maxStepsBack": 50,
+    "maxCommands": 400
+  },
+  "checkpoints": {
+    "$note": "A long fight could start its replay from a saved point instead of its start. The game cannot mount a fight from a snapshot yet, so this is off; the interval is where it would be set.",
+    "enabled": false,
+    "everyCommands": 25
+  },
+  "outputSource": "game",
+  "outputLevel": "info"
+}
