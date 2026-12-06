@@ -7,7 +7,11 @@ import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch } from '../src/engine/combat.js';
 import { serializeCombatSnapshot } from '../src/engine/combatSnapshot.js';
-import { SetDispatchObserver } from '../src/engine/dispatchObserver.js';
+import {
+    RegisterCombatScreen,
+    SetDispatchObserver,
+    UnregisterCombatScreen,
+} from '../src/engine/dispatchObserver.js';
 
 const SEED = 11;
 const CLASS_ID = 'reaver';
@@ -106,4 +110,34 @@ test('a faulty observer never breaks the fight', () =>
     });
     const combat = seededFight();
     assert.ok(dispatch(combat, END_TURN).events.length > 0);
+});
+
+test('an observer is told when a fight screen shows, even one that showed first', () =>
+{
+    const told = [];
+    const screen = {};
+    const combat = seededFight();
+    RegisterCombatScreen(combat, screen);
+    SetDispatchObserver({ ScreenReady: (shown) => told.push(shown) });
+    assert.deepEqual(told, [combat]);
+    const later = seededFight();
+    RegisterCombatScreen(later, screen);
+    assert.deepEqual(told, [combat, later]);
+    UnregisterCombatScreen(later);
+    UnregisterCombatScreen(combat);
+    SetDispatchObserver({ ScreenReady: (shown) => told.push(shown) });
+    assert.equal(told.length, 2);
+});
+
+test('a faulty ScreenReady never breaks the screen', () =>
+{
+    SetDispatchObserver({
+        ScreenReady: () =>
+        {
+            throw new Error('observer bug');
+        },
+    });
+    const combat = seededFight();
+    RegisterCombatScreen(combat, {});
+    UnregisterCombatScreen(combat);
 });

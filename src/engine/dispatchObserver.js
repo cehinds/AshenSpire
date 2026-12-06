@@ -1,11 +1,19 @@
 // One generic observer around combat commands, for debug tools. Nothing installs it in a normal
 // load, and it never changes what a command does: it can only watch or refuse before it starts.
 let installedObserver = null;
+let showingCombat = null;
 
-/** Installs `observer` ({ Before, After, Failed }), or removes it when given nothing. */
+/**
+ * Installs `observer` ({ Before, After, Failed, ScreenReady, ScreenGone }), or removes it when
+ * given nothing. A fight already on screen is announced to it with ScreenReady.
+ */
 export function SetDispatchObserver(observer)
 {
     installedObserver = observer || null;
+    if (installedObserver && showingCombat)
+    {
+        tell('ScreenReady', showingCombat);
+    }
 }
 
 /** True while an observer is installed. */
@@ -65,6 +73,11 @@ const screens = new WeakMap();
 export function RegisterCombatScreen(combat, screen)
 {
     screens.set(combat, screen);
+    showingCombat = combat;
+    if (installedObserver)
+    {
+        tell('ScreenReady', combat);
+    }
 }
 
 /** The screen showing `combat`, or null once it is gone. Tells the observer when one goes. */
@@ -77,6 +90,10 @@ export function CombatScreenOf(combat)
 export function UnregisterCombatScreen(combat)
 {
     screens.delete(combat);
+    if (showingCombat === combat)
+    {
+        showingCombat = null;
+    }
     if (installedObserver)
     {
         tell('ScreenGone', combat);
