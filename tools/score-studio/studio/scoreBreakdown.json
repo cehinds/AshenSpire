@@ -1,0 +1,105 @@
+{
+  "$note": "Inspector Score Breakdown config, read by studio/scoreBreakdown.js: target labels, tags, neutral choices, part ids, classes, symbols, and StudioText groups.",
+  "targetLabels": {
+    "enemy": "weightsTab.breakdownTargets.enemy",
+    "allEnemies": "weightsTab.breakdownTargets.allEnemies",
+    "randomEnemy": "weightsTab.breakdownTargets.randomEnemy",
+    "self": "cardsTab.targets.self",
+    "ally": "weightsTab.breakdownTargets.ally",
+    "allAllies": "weightsTab.breakdownTargets.allAllies"
+  },
+  "textGroups": {
+    "breakdown": "weightsTab.breakdown",
+    "math": "weightsTab.breakdownMath"
+  },
+  "singleEnemyCount": 1,
+  "defaultAreaTag": "targeting:area",
+  "singleTargetTag": "targeting:single",
+  "targetingTagPrefixes": [
+    "targeting:",
+    "targeting."
+  ],
+  "defaultAreaEnemies": 2,
+  "defaultStatusRounds": 3,
+  "neutralChoices": {
+    "cardClass": "colorless",
+    "type": "skill",
+    "camp": "physical",
+    "school": "martial"
+  },
+  "schoolCamps": [
+    "martial",
+    "magic"
+  ],
+  "propertyFields": {
+    "rarity": "rarity",
+    "target": "target",
+    "cardClass": "class",
+    "type": "type",
+    "camp": "camp"
+  },
+  "pillTones": {
+    "positive": "pos",
+    "negative": "neg",
+    "zero": "zero"
+  },
+  "chipTones": {
+    "positive": "is-pos",
+    "negative": "is-neg",
+    "zero": "is-zero"
+  },
+  "breakdownKinds": {
+    "card": "card",
+    "parts": "parts"
+  },
+  "partIds": {
+    "sp": "SP",
+    "mp": "MP",
+    "damage": "damage",
+    "block": "block",
+    "poise": "poise",
+    "effectCount": "effect count",
+    "drawbackCount": "drawback count"
+  },
+  "costPartMap": {
+    "SP": "sp",
+    "MP": "mp"
+  },
+  "amountParts": [
+    "damage",
+    "block",
+    "poise"
+  ],
+  "fieldScorePrefix": "field-score-",
+  "ids": {
+    "scorePartsList": "score-parts-list",
+    "breakdownFormula": "breakdown-formula"
+  },
+  "categoryPartPrefix": "category:",
+  "enemyTarget": "enemy",
+  "symbols": {
+    "zeroDelta": "±0",
+    "minus": "−",
+    "plus": "+",
+    "zero": "0",
+    "times": "×",
+    "mathRowBreak": "\n    "
+  },
+  "classes": {
+    "totalRow": " class=\"total\"",
+    "muted": "studio-muted",
+    "partPill": "part-pill",
+    "rankPill": "part-pill rank-pill",
+    "featureScore": "feature-score",
+    "featureCount": "feature-count",
+    "featureTotal": "feature-total",
+    "breakdownLabel": "breakdown-label",
+    "breakdownRow": "breakdown-row",
+    "breakdownFormula": "breakdown-formula",
+    "breakdownMath": "breakdown-math",
+    "mathTable": "score-math-table",
+    "formulaCell": "formula",
+    "numCell": "num",
+    "numNegCell": "num neg"
+  }
+}
