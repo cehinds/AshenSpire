@@ -47,6 +47,11 @@
         "textKey": "workspaceGallery.meta.classLoadouts",
         "starterField": "starterLoadouts",
         "starterTextKey": "workspaceGallery.meta.classStarter"
+      },
+      {
+        "kind": "character",
+        "field": "classId",
+        "textKey": "workspaceGallery.meta.classCharacters"
       }
     ]
   },

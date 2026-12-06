@@ -195,5 +195,7 @@ export function withoutCounterStackDefaults(build) { return guarded(build); }
 export function withoutQuickstepCounterStacks(build) {
   const table = fixCoreMechanics.counter.stacksByCard, held = table.quickstep;
   delete table.quickstep;
-  try { return withoutThemeBRules(build); } finally { table.quickstep = held; } // theme B (2026-11-17) is newer than the Evade cards too
+  // A shipped table without Quickstep stays without it: an undefined row would fail the stack-table check of the next fight.
+  const restore = () => { if (held !== undefined) table.quickstep = held; };
+  try { return withoutThemeBRules(build); } finally { restore(); } // theme B (2026-11-17) is newer than the Evade cards too
 }

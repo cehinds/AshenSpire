@@ -363,7 +363,7 @@ There is no Drained tag, status or keyword: a case-insensitive search of `status
 | Element rules (burn, shock, frost, brittle, necrotic, divine, force) | same | `elements` |
 | Status behaviour (weak 0.75, vulnerable 1.25, frail 0.75, staggered 1.5...) | `content/source/statuses.json`; FixCore overrides in `fixCoreMechanics.json` `statuses` | `modifiers`, `proc`, `hooks` |
 | Keywords | `content/source/keywords.json` | tooltip only; behaviour in engine |
-| Enemy moves, damage, Block, weights | `games/ashenspire/packs/core/enemies/<id>.json` (deck, `ai`) and `packs/core/enemyCards.json` (the move cards' `effects`) | `effects[].amount`, `ai[].aiWeight` |
+| Enemy moves, damage, Block, weights | `games/ashenspire/packs/core/characters/<id>.json` (deck, `ai`) and `packs/core/enemyCards.json` (the move cards' `effects`) | `effects[].amount`, `ai[].aiWeight` |
 | Enemy HP | `bundle.json` `modules.enemies.hpScaleByTier` (minion 0.385, elite 0.42, boss 0.455) x the enemy `hp` range | |
 
 A pure content re-tune (cards.json amounts) moves the authored share only; a multiplier edit in `bundle.json` moves everything at once. The per-card share columns in (b) show the split: for most attacks the authored base is only about 30 to 55% of the final number (the base x0.5 scale and the class's AR add dominate), so a +1 authored point is worth roughly +0.35 final damage.

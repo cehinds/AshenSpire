@@ -522,7 +522,7 @@
       "max": 2
     },
     "src/engine/triggers.js": {
-      "max": 148
+      "max": 74
     },
     "src/engine/weaknesses.js": {
       "max": 10
@@ -1113,7 +1113,7 @@
       "max": 18
     },
     "src/model/formulas.js": {
-      "max": 182
+      "max": 134
     },
     "src/model/friendlyTargets.js": {
       "max": 24
@@ -1464,7 +1464,7 @@
       "max": 25
     },
     "src/model/schemas.js": {
-      "max": 680
+      "max": 334
     },
     "src/model/scoringLayers.js": {
       "max": 7
@@ -1662,7 +1662,7 @@
       "max": 66
     },
     "src/model/validate/effectGrammar.js": {
-      "max": 496
+      "max": 457
     },
     "src/model/validate/entityCross.js": {
       "max": 48

@@ -35,7 +35,8 @@
       "loadout": "Read-only: edit this loadout in the Deploy and Lists pane.",
       "class": "Read-only: edit this class in the Inspector.",
       "source": "Read-only: this is a source file, opened from Go to code.",
-      "record": "Read-only: edit this record in the Inspector."
+      "record": "Read-only: edit this record in the Inspector.",
+      "character": "Read-only: this character comes from its sheet."
     },
     "status": {
       "$note": "The status line under the editor.",

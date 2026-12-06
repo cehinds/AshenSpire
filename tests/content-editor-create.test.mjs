@@ -10,7 +10,7 @@ import { CreateContentFile } from '../tools/content-editor-files.mjs';
 import { HandleContentRequest } from '../tools/content-editor-save.mjs';
 import { FakeResponse, StudioPut } from './helpers/content-editor-requests.mjs';
 
-const ENEMY_FOLDER = 'games/ashenspire/packs/core/enemies';
+const ENEMY_FOLDER = 'games/ashenspire/packs/core/characters';
 const NEW_PATH = `${ENEMY_FOLDER}/qa.newEnemy${CONTENT_API.listExtension}`;
 const TAKEN_PATH = `${ENEMY_FOLDER}/huskBrute${CONTENT_API.listExtension}`;
 const TAKEN_TEXT = '{\n  "id": "huskBrute"\n}\n';

@@ -20,7 +20,8 @@ const ADDED_KIND = 'class';
 const SECTION_PREFIX = 'C:';
 const MENU_ACTIVE = 'setActive';
 const MENU_AFTER = 'duplicate';
-const KINDS_BEFORE = kinds.filter(kind => kind.id !== ADDED_KIND);
+const LATER_KIND = 'character';
+const KINDS_BEFORE = kinds.filter(kind => ![ADDED_KIND, LATER_KIND].includes(kind.id));
 const NOTE_KEY = 'note';
 const CLASS_NAMES = {
     starseer: 'Starseer',
@@ -43,7 +44,10 @@ function kindFile(id, sections, picker, extra = {})
 
 test('the registry loads every kind file in section order', () =>
 {
-    assert.deepEqual(kinds.map(kind => kind.id), golden.gallery.kindOrder.flatMap(id => (id === 'deck' ? [id, ADDED_KIND] : [id])));
+    assert.deepEqual(
+        kinds.map(kind => kind.id),
+        [LATER_KIND, ...golden.gallery.kindOrder.flatMap(id => (id === 'deck' ? [id, ADDED_KIND] : [id]))],
+    );
     assert.equal(KindRegistry.byId.get('deck').tile.contentId, 'decks');
 });
 
@@ -110,7 +114,7 @@ test('a class follows the decks and counts the decks and loadouts that name it',
 {
     const kind = KindRegistry.byId.get(ADDED_KIND);
     assert.equal(kinds[kinds.indexOf(KindRegistry.byId.get('deck')) + 1], kind);
-    assert.deepEqual(kind.tile.counts.map(count => count.kind), ['deck', 'loadout']);
+    assert.deepEqual(kind.tile.counts.map(count => count.kind), ['deck', 'loadout', LATER_KIND]);
     assert.deepEqual(kind.sections.map(section => section.id), ['basics', 'holds']);
 });
 
@@ -217,7 +221,7 @@ test('a class row counts the decks and loadouts that name it and lists their nam
         decks,
         loadouts,
         classes,
-        recordsOf: kind => ({ deck: decks, loadout: loadouts })[kind],
+        recordsOf: kind => ({ deck: decks, loadout: loadouts })[kind] ?? [],
         galleryOrder: {},
         classNameOf: classId => CLASS_NAMES[classId],
         cardPower: card => card.name.length,
@@ -225,8 +229,8 @@ test('a class row counts the decks and loadouts that name it and lists their nam
     };
     const rows = BuildGalleryEntries(source).filter(row => row.kind === ADDED_KIND);
     assert.deepEqual(rows.map(row => row.id), ['reaver', 'custom_ash']);
-    assert.equal(rows[0].meta, 'Built in · 1 deck (1 starter) · 2 loadouts (2 starter)');
-    assert.equal(rows[1].meta, 'Custom · 1 deck · 1 loadout');
+    assert.equal(rows[0].meta, 'Built in · 1 deck (1 starter) · 2 loadouts (2 starter) · 0 characters');
+    assert.equal(rows[1].meta, 'Custom · 1 deck · 1 loadout · 0 characters');
     assert.deepEqual(rows[1].items, ['Starseer List', 'Ash Gear']);
     assert.equal(rows[1].cls, 'Ashblade');
     assert.equal(rows[1].metaOnly, true);

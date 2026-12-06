@@ -1,0 +1,220 @@
+{
+  "$note": "The Character kind: one record for every player character and every enemy, an enemy being a character with the enemy flag on. Rows come from the generated characters file; they are read-only here until Character sheets can be edited in Studio.",
+  "id": "character",
+  "order": {
+    "sections": 0,
+    "picker": 0
+  },
+  "source": {
+    "builtin": "characters",
+    "rowsFile": "../../packs/core/characters.json",
+    "idField": "id",
+    "nameField": "name",
+    "readOnlyKey": "workspaceInspector.record.characterReadOnly",
+    "map": {
+      "id": {
+        "from": "id"
+      },
+      "name": {
+        "from": "name",
+        "replace": [
+          "_",
+          " "
+        ]
+      },
+      "enemy": {
+        "tagFlag": "character.enemy"
+      },
+      "mode": {
+        "tagFlag": "character.enemy",
+        "yes": "scripted",
+        "no": "built"
+      },
+      "tier": {
+        "tagValue": "tier."
+      },
+      "classId": {
+        "tagValue": "class."
+      },
+      "art": {
+        "from": "presentation.art"
+      },
+      "level": {
+        "firstOf": [
+          {
+            "from": "level"
+          },
+          {
+            "join": [
+              "levelProfile.min",
+              "levelProfile.max"
+            ],
+            "separator": "-"
+          }
+        ]
+      },
+      "gear": {
+        "list": "defaultGear",
+        "item": "id"
+      },
+      "deckEntries": {
+        "count": "defaultDeck"
+      }
+    }
+  },
+  "tile": {
+    "contentId": "characters",
+    "typeKey": "gallery.toolbar.typeCharacters",
+    "searchKey": "gallery.toolbar.searchCharacters",
+    "gallery": null,
+    "orderKey": null,
+    "face": false,
+    "sized": true,
+    "icon": "☻",
+    "flag": {
+      "field": "enemy",
+      "textKey": "workspaceGallery.badge.enemy",
+      "noTextKey": "workspaceGallery.badge.player",
+      "badgeClass": "enemy"
+    },
+    "factLineKey": "workspaceGallery.meta.characterFact",
+    "facts": [
+      "mode",
+      "tier",
+      "level",
+      "classId",
+      "gear"
+    ]
+  },
+  "explorer": {
+    "folder": "characters",
+    "folded": true
+  },
+  "pane": {
+    "feature": null,
+    "home": {
+      "zone": "center"
+    }
+  },
+  "actions": {
+    "new": null,
+    "menu": [
+      "edit",
+      "separator",
+      "goToJson",
+      "peekJson",
+      "goToCode",
+      "findReferences"
+    ]
+  },
+  "fields": [
+    {
+      "id": "name",
+      "type": "text",
+      "labelKey": "workspaceInspector.record.fields.name",
+      "tipKey": "workspaceInspector.record.fieldTips.name"
+    },
+    {
+      "id": "art",
+      "type": "text",
+      "labelKey": "workspaceInspector.record.fields.art",
+      "tipKey": "workspaceInspector.record.fieldTips.art"
+    },
+    {
+      "id": "classId",
+      "type": "ref",
+      "labelKey": "workspaceInspector.record.fields.characterClass",
+      "tipKey": "workspaceInspector.record.fieldTips.characterClass",
+      "kind": "class",
+      "empty": true
+    },
+    {
+      "id": "enemy",
+      "type": "flag",
+      "labelKey": "workspaceInspector.record.fields.enemy",
+      "tipKey": "workspaceInspector.record.fieldTips.enemy",
+      "yesKey": "workspaceInspector.record.words.yes",
+      "noKey": "workspaceInspector.record.words.no"
+    },
+    {
+      "id": "mode",
+      "type": "choice",
+      "labelKey": "workspaceInspector.record.fields.mode",
+      "tipKey": "workspaceInspector.record.fieldTips.mode",
+      "choices": [
+        {
+          "value": "scripted",
+          "labelKey": "workspaceInspector.record.words.scripted"
+        },
+        {
+          "value": "built",
+          "labelKey": "workspaceInspector.record.words.built"
+        }
+      ]
+    },
+    {
+      "id": "tier",
+      "type": "text",
+      "emptyKey": "workspaceInspector.record.fields.none",
+      "labelKey": "workspaceInspector.record.fields.tier",
+      "tipKey": "workspaceInspector.record.fieldTips.tier"
+    },
+    {
+      "id": "level",
+      "type": "text",
+      "labelKey": "workspaceInspector.record.fields.level",
+      "tipKey": "workspaceInspector.record.fieldTips.level"
+    },
+    {
+      "id": "gear",
+      "type": "text",
+      "labelKey": "workspaceInspector.record.fields.gear",
+      "tipKey": "workspaceInspector.record.fieldTips.gear"
+    },
+    {
+      "id": "deckEntries",
+      "type": "text",
+      "labelKey": "workspaceInspector.record.fields.deckEntries",
+      "tipKey": "workspaceInspector.record.fieldTips.deckEntries"
+    }
+  ],
+  "sections": [
+    {
+      "id": "identity",
+      "titleKey": "workspaceInspector.record.sections.identity",
+      "fields": [
+        "name",
+        "art",
+        "classId"
+      ]
+    },
+    {
+      "id": "flags",
+      "titleKey": "workspaceInspector.record.sections.flags",
+      "fields": [
+        "enemy",
+        "mode",
+        "tier"
+      ]
+    },
+    {
+      "id": "stats",
+      "titleKey": "workspaceInspector.record.sections.stats",
+      "fields": [
+        "level"
+      ]
+    },
+    {
+      "id": "kit",
+      "titleKey": "workspaceInspector.record.sections.kit",
+      "fields": [
+        "gear",
+        "deckEntries"
+      ]
+    }
+  ],
+  "code": {
+    "$note": "How the Code view follows this kind: the Studio field that holds its selection (none when the Inspector holds it) and where the record sits in its JSON document.",
+    "recordPath": []
+  }
+}
