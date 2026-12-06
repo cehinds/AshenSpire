@@ -291,6 +291,52 @@ async function assertSavedReplayCarriesBaseline(browser, server)
     await page.close();
 }
 
+// A replay loaded up to a point before the edit has no edit in its journal, yet saving it again
+// must still carry the card as the first fight began it.
+async function assertShortenedReplayKeepsBaselines(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const [, , played] = await HandCards(page);
+    await PlayCard(page);
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 2);
+    await editDamage(page, played.id, BIG_DAMAGE);
+    assert.equal(await keepWithoutWriting(page), true, 'Keep finished');
+    await page.evaluate(async () =>
+    {
+        const base = '/tools/score-studio/studio/playDebug/';
+        const recorder = await import(base + 'replayRecorder.js');
+        const stream = await import(base + 'replayStream.js');
+        const state = await import(base + 'liveEditState.js');
+        const player = await import(base + 'replayPlayer.js');
+        const baselines = state.SessionBaselines();
+        window.firstBaselines = JSON.stringify(baselines);
+        const record = stream.ReplayRecordOf(
+            { name: 'saved' },
+            recorder.CurrentRecording(),
+            state.LiveJournal(),
+            baselines,
+        );
+        window.shortDone = false;
+        player.PlayReplay(record, 1, { onDone: () => { window.shortDone = true; } });
+    });
+    await page.waitForFunction(() => window.shortDone, null, { timeout: 90000 });
+    await WaitForReplayIdle(page);
+    const second = await page.evaluate(async () =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        return {
+            journal: state.LiveJournal().length,
+            baselines: JSON.stringify(state.SessionBaselines()),
+        };
+    });
+    assert.equal(second.journal, 0, 'the shortened replay holds no edit');
+    assert.equal(second.baselines, await page.evaluate(() => window.firstBaselines), 'saving again keeps the card as the first fight began it');
+    assert.notEqual(second.baselines, '[]');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -301,6 +347,7 @@ async function run()
         await assertLoadedReplayKeepsItsEdits(browser, server);
         await assertNewFightIsFresh(browser, server);
         await assertSavedReplayCarriesBaseline(browser, server);
+        await assertShortenedReplayKeepsBaselines(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally

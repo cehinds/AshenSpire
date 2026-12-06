@@ -7,13 +7,14 @@ import { StudioText } from '../../studioText.js';
 import { OutputLog } from '../workspace/hosted/outputLog.js';
 import { WorkspaceToast } from '../workspace/kit/toast.js';
 import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
-import { BaselinesOf, LeadPatches, StepBackBlockedByKeep } from './liveEditModel.js';
+import { LeadPatches, StepBackBlockedByKeep } from './liveEditModel.js';
 import { PhaseStartOf } from './bossPhases.js';
 import {
     FinishRewind,
     KeptAt,
     BaselineValueOf,
     LiveJournal,
+    SessionBaselines,
     PrepareRewind,
 } from './liveEditState.js';
 import { RestoreRecordsAt } from './liveEditActions.js';
@@ -152,7 +153,7 @@ function replayRecord(recording, target, journal)
         commands: recording.commands.slice(NONE, target),
         checks: recording.checks.slice(NONE, target),
         patches: journal,
-        baselines: BaselinesOf(journal, protocol.patch.kinds.record, BaselineValueOf),
+        baselines: SessionBaselines(),
     };
 }
 
@@ -346,7 +347,7 @@ export function RestartFromHere()
         },
         recording,
         LiveJournal(),
-        BaselinesOf(LiveJournal(), protocol.patch.kinds.record, BaselineValueOf),
+        SessionBaselines(),
     ));
     say('restartSaved', { name: saved.name });
     rebuildAt(recording, count);

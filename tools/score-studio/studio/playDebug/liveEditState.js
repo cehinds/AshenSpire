@@ -40,6 +40,7 @@ const store = {
     defValues: new Map(),
     acted: [],
     journal: [],
+    sessionBaselines: new Map(),
     rewinding: false,
     keptAt: 0,
     keptIndex: 0,
@@ -169,6 +170,7 @@ function send(changes)
         at: RecordedCount(),
         changes: structuredClone(changes),
     });
+    captureSessionBaselines(changes);
     store.requests += 1;
     SendPlayDebug(patch.toGame.apply, {
         requestId: store.requests,
@@ -218,11 +220,39 @@ export function RecomputeLiveChanges()
     notify();
 }
 
+// A record's fight-start value is kept the first time it is edited, for the whole session: a
+// rewind that shortens the journal never drops it.
+function captureSessionBaselines(changes)
+{
+    changes
+        .filter((change) => change.kind === patch.kinds.record)
+        .forEach((change) =>
+        {
+            const key = keyOf(change.record, change.id);
+            const value = BaselineValueOf(change.record, change.id);
+            if (value && !store.sessionBaselines.has(key))
+            {
+                store.sessionBaselines.set(key, {
+                    record: change.record,
+                    id: change.id,
+                    value,
+                });
+            }
+        });
+}
+
+/** The fight-start value of every record this fight session has edited or adopted, for a save. */
+export function SessionBaselines()
+{
+    return structuredClone([...store.sessionBaselines.values()]);
+}
+
 // The journal belongs to one fight, and the records that fight began with are what a rewind
 // puts back before an edit's first point, whatever Keep has written since.
 function startJournal()
 {
     store.journal = [];
+    store.sessionBaselines = new Map();
     store.fightBaseline = store.baseline;
 }
 
@@ -265,6 +295,10 @@ export function AdoptReplay(record, count)
         }),
     ]);
     store.fightBaseline = new Map([...store.baseline, ...carried]);
+    (record.baselines ?? []).forEach((entry) => store.sessionBaselines.set(
+        keyOf(entry.record, entry.id),
+        structuredClone(entry),
+    ));
     store.journal = structuredClone((record.patches ?? []).filter((entry) => entry.at <= count));
     store.keptIndex = NONE;
     store.keptAt = NONE;
