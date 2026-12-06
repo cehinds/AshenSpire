@@ -2,6 +2,7 @@
 import explorer from '../config/explorerConfig.js';
 import { CurrentExplorerFiles } from '../explorer/explorerSource.js';
 import { SelectEntry } from '../gallery/galleryActions.js';
+import { FollowSelection } from '../code/codeFollow.js';
 import { OpenTab } from '../code/codeState.js';
 import { RevealLine } from '../code/codeView.js';
 import { RevealPane } from '../hosted/revealPane.js';
@@ -50,6 +51,8 @@ export async function OpenSourceAt(place)
             found: false,
         };
     }
+    // Settle any pending follow first, so showing the Code view does not replace this tab.
+    FollowSelection();
     const line = LineOfPlace(place);
     const record = SourceFileRecord(place.file);
     RevealLine(record.path, line ?? TOP_LINE);
