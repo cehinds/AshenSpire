@@ -17,6 +17,7 @@ import { ReplaySteps } from './replayStream.js';
 import { CreateReplayWatchdog } from './replayWatchdog.js';
 import {
     AdoptReplay,
+    ClearReplayedActions,
     ClearReplayLoad,
     MarkReplayLoad,
     ReleaseReplayHold,
@@ -101,6 +102,7 @@ function startPlaying()
             count: record.commands.length,
         }),
     });
+    ClearReplayedActions();
     SendPlayDebug(watch.toGame.replay, { commands: ReplaySteps(record, count) });
 }
 
@@ -201,6 +203,7 @@ export function PlayReplayFrom(record, from, count, leadingSteps, options = {})
             count: record.commands.length,
         }),
     });
+    ClearReplayedActions();
     SendPlayDebug(watch.toGame.replay, {
         commands: [...leadingSteps, ...ReplaySteps(record, count, from)],
     });

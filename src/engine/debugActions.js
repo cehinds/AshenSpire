@@ -12,6 +12,15 @@ const CAPTURED_PREFIX = 'captured.';
 const PATH_SEPARATOR = '.';
 const NEGATIVE = 'negative';
 const POSITIVE = 'positive';
+const { holeOpen, holeClose } = registry.refusals;
+
+function filled(text, values)
+{
+    return Object.entries(values).reduce(
+        (result, [name, value]) => result.replaceAll(holeOpen + name + holeClose, value),
+        text,
+    );
+}
 
 function fighterOf(combat, id)
 {
@@ -216,16 +225,6 @@ export function DebugActionSpec(id)
         throw new Error(`Unknown debug action '${id}'`);
     }
     return spec;
-}
-
-const { holeOpen, holeClose } = registry.refusals;
-
-function filled(text, values)
-{
-    return Object.entries(values).reduce(
-        (result, [name, value]) => result.replaceAll(holeOpen + name + holeClose, value),
-        text,
-    );
 }
 
 /** The refusal for forcing a move while another is charging. */

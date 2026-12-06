@@ -527,15 +527,56 @@ function createBridge(win, params, builders)
             return;
         }
         // A step is a command, or { patch } for a live edit made at that point of the fight.
-        release(commands.map((step, index) => ({
-            id: `${watch.replay.holdIdPrefix}${index + ONE_STEP}`,
-            combat: view.combat,
-            ...(step.patch
-                ? { patch: step.patch }
-                : { intent: step }),
-            replayEnd: index === commands.length - ONE_STEP,
-            replayCount: commands.length,
-        })));
+        let commandsBefore = view.fightCommands;
+        release(commands.map((step, index) =>
+        {
+            const at = commandsBefore;
+            commandsBefore += step.patch
+                ? FIRST_COMMAND
+                : ONE_STEP;
+            return {
+                id: `${watch.replay.holdIdPrefix}${index + ONE_STEP}`,
+                combat: view.combat,
+                ...(step.patch
+                    ? { patch: step.patch }
+                    : { intent: step }),
+                ...replayedActionFields(view.combat, step, at),
+                replayEnd: index === commands.length - ONE_STEP,
+                replayCount: commands.length,
+            };
+        }));
+    }
+
+    // A debug action in a replay reports its result and its way back like a live one, marked as
+    // replayed and placed at the command count it ran at, so the adopted journal can undo it.
+    function replayedActionFields(combat, step, at)
+    {
+        if (step.type !== debugActions.intentType)
+        {
+            return {};
+        }
+        return {
+            revertFor: () =>
+            {
+                try
+                {
+                    return RevertOf(combat, step);
+                }
+                catch
+                {
+                    return null;
+                }
+            },
+            report: (failure, revert) => post(act.toStudio.result, {
+                action: step.action,
+                args: step.args ?? {},
+                ok: !failure,
+                message: failure?.message ?? null,
+                revert,
+                replayed: true,
+                at,
+            }),
+        };
     }
 
     // A debug action is a command of its own: it is released the way a held one is, so it is gated,
