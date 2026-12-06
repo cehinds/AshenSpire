@@ -254,13 +254,6 @@ test('a debug action is recorded as a command and replays to the same event stre
 test('a replay applies a live edit at its place between commands, the same way every time', () =>
 {
     const screen = {
-
-test('a debug action with a bad name or number is answered with a refusal, not thrown', () =>
-{
-    const fake = FakeWindow();
-    InstallStudioDebugBridge(fake.win, new URLSearchParams());
-    const combat = SeededFight();
-    RegisterCombatScreen(combat, {
         Mounted: () => true,
         Ready: () => true,
         Prepare: () => undefined,
@@ -305,7 +298,19 @@ test('a debug action with a bad name or number is answered with a refusal, not t
     const first = run();
     assert.deepEqual(first.kinds, ['playCard', 'endTurn'], 'a patch is not a command');
     assert.deepEqual(run(), first);
+});
 
+test('a debug action with a bad name or number is answered with a refusal, not thrown', () =>
+{
+    const fake = FakeWindow();
+    InstallStudioDebugBridge(fake.win, new URLSearchParams());
+    const combat = SeededFight();
+    RegisterCombatScreen(combat, {
+        Mounted: () => true,
+        Ready: () => true,
+        Prepare: () => undefined,
+        Settle: () => undefined,
+        Abort: () => undefined,
     });
     SendToGame(fake, protocol.act.toGame.run, {
         requestId: 1,
