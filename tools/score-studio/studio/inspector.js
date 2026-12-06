@@ -1,6 +1,7 @@
 // The card inspector: Card Basics, the scoring override and the Active Features rows with chips.
 // The Add Feature list and search are addFeatureList.js.
 import editTable from './cardInspectorEdits.json' with { type: 'json' };
+import inspectorConfig from './inspector.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
 import { EscapeHtml, SafeNum } from './studioCore.js';
 import { upgradeNames } from '../subclassCatalog.js';
@@ -46,6 +47,11 @@ import { RenderScoreParts } from './scoreBreakdown.js';
 import { SelectedCardDef } from './cardEdit.js';
 import { ApplyCardKindOptions } from './stanceTags.js';
 import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
+import {
+    BarrierPoisePerStack,
+    StatusLabel,
+} from './statusLabels.js';
 import { RenderUpgradeRows } from './upgradeRows.js';
 import {
     EffectRowKey,
@@ -58,116 +64,54 @@ import { UpgradePreview } from './upgradePreview.js';
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 
 // Tags kept off the Active Features list: bookkeeping the inspector edits elsewhere.
-const HIDDEN_TAG_PREFIXES = Object.freeze([
-    'camp:',
-    'classification.',
-    'targeting',
-]);
+const HIDDEN_TAG_PREFIXES = Object.freeze(inspectorConfig.hiddenTagPrefixes);
 const InspectorId = Object.freeze({
-    preview: 'inspector-card-preview',
-    sheetTitle: 'inspector-sheet-title',
-    upgradeSummary: 'inspector-upgrade-summary',
-    name: 'edit-name',
-    autoName: 'toggle-auto-name',
-    deleteCard: 'btn-delete-card',
-    resetCard: 'btn-reset-card',
-    text: 'edit-text',
-    type: 'edit-type',
-    cardClass: 'edit-class',
-    rarity: 'edit-rarity',
-    martial: 'edit-martial',
-    magic: 'edit-magic',
-    target: 'edit-target',
-    staminaCost: 'edit-sp',
-    manaCost: 'edit-mp',
+    ...inspectorConfig.ids,
     costRule: CostRuleOutputId,
-    loseHp: 'edit-loseHp',
-    overrideEnabled: 'edit-override-enabled',
-    overrideFields: 'override-fields',
-    overrideRank: 'edit-override-rank',
-    overrideCp: 'edit-override-cp',
-    featureList: 'active-features-list',
 });
-const HIDDEN_CLASS = 'hidden';
-const FEATURE_ROW_CLASS = 'feature-row';
-const ROW_TAG = 'div';
-const SUBCLASS_PREFIX = 'subclass.';
-const MUTED_CLASS = 'studio-muted';
-const FEATURE_LABEL_CLASS = 'feature-label';
-const FEATURE_CONTROLS_CLASS = 'feature-controls';
-const REMOVE_BUTTON_CLASS = 's-btn s-btn-sm';
-const ENEMY_TARGET = 'enemy';
-const SELECTED_ATTRIBUTE = 'selected';
-const DEFAULT_CLASS = 'colorless';
-const DEFAULT_RARITY = 'common';
-const FeatureKind = Object.freeze({
-    status: 'status',
-    effect: 'effect',
-    keyword: 'keyword',
-    tag: 'tag',
-});
-const EffectOp = Object.freeze({
-    loseHp: 'loseHp',
-    applyStatus: 'applyStatus',
-    grantCardCharge: 'grantCardCharge',
-});
-const SELF_TARGET = 'self';
-const SPELL_ABILITY = 'spell';
-const MAX_STACKS = 30;
-const MAX_AMOUNT = 99;
-const DEFAULT_STACKS = 1;
-const DEFAULT_AMOUNT = 1;
-const RowText = Object.freeze({
-    statusPrefix: 'editorDock.featureRows.statusPrefix',
-    effectPrefix: 'editorDock.featureRows.effectPrefix',
-    keywordPrefix: 'editorDock.featureRows.keywordPrefix',
-    tagPrefix: 'editorDock.featureRows.tagPrefix',
-    remove: 'editorDock.featureRows.remove',
-    targetEnemy: 'editorDock.featureRows.targetEnemy',
-    targetSelf: 'cardsTab.targets.self',
-    formula: 'editorDock.featureRows.formula',
-    stacksFormulaTip: 'editorDock.featureRows.stacksFormulaTip',
-    amountFormulaTip: 'editorDock.featureRows.amountFormulaTip',
-    ownAmountTip: 'editorDock.featureRows.ownAmountTip',
-    keywordMultiplier: 'editorDock.featureRows.keywordMultiplier',
-    nextSpellCharge: 'editorDock.featureRows.nextSpellCharge',
-    nextAttackCharge: 'editorDock.featureRows.nextAttackCharge',
-    empty: 'editorDock.featureRows.empty',
-    statusNamePrefix: 'editorDock.featureRows.statusNames.',
-    chargePrefix: 'editorDock.featureRows.charge.',
-    buildupFallback: 'editorDock.featureRows.charge.buildupFallback',
-    upgradeLine: 'editorDock.upgrades.line',
-    subclassNote: 'editorDock.upgrades.subclassNote',
-    upgradeSeparator: 'editorDock.upgrades.separator',
-});
-// The charge fields a Next attack or spell charge row can show, in row order.
-const CHARGE_FIELDS = Object.freeze([
-    'damage',
-    'block',
-    'heal',
-    'break',
-    'manaDiscount',
-]);
-const BUILDUP_FIELD = 'buildup';
+const HIDDEN_CLASS = inspectorConfig.classes.hidden;
+const FEATURE_ROW_CLASS = inspectorConfig.classes.featureRow;
+const ROW_TAG = inspectorConfig.rowTag;
+const SUBCLASS_PREFIX = inspectorConfig.subclassPrefix;
+const MUTED_CLASS = inspectorConfig.classes.muted;
+const FEATURE_LABEL_CLASS = inspectorConfig.classes.featureLabel;
+const FEATURE_CONTROLS_CLASS = inspectorConfig.classes.featureControls;
+const REMOVE_BUTTON_CLASS = inspectorConfig.classes.removeButton;
+const ENEMY_TARGET = inspectorConfig.targets.enemy;
+const SELECTED_ATTRIBUTE = inspectorConfig.selectedAttribute;
+const DEFAULT_CLASS = inspectorConfig.defaults.cardClass;
+const DEFAULT_RARITY = inspectorConfig.defaults.rarity;
+const FeatureKind = Object.freeze(inspectorConfig.featureKinds);
+const EffectOp = Object.freeze(inspectorConfig.effectOps);
+const SELF_TARGET = inspectorConfig.targets.self;
+const SPELL_ABILITY = inspectorConfig.spellAbility;
+const MAX_STACKS = inspectorConfig.limits.maxStacks;
+const MAX_AMOUNT = inspectorConfig.limits.maxAmount;
+const DEFAULT_STACKS = inspectorConfig.defaults.stacks;
+const DEFAULT_AMOUNT = inspectorConfig.defaults.amount;
+const rowText = TextGroup(inspectorConfig.textGroups.featureRows);
+const targetText = TextGroup(inspectorConfig.textGroups.targets);
+const upgradeText = TextGroup(inspectorConfig.textGroups.upgrades);
+const CHARGE_FIELDS = Object.freeze(inspectorConfig.chargeFields);
+const BUILDUP_FIELD = inspectorConfig.buildupField;
 
-function text(key, tokens)
+function text(entryOrKey, tokens)
 {
-    return EscapeHtml(StudioText(key, tokens));
+    const rendered = typeof entryOrKey === 'function'
+        ? entryOrKey(tokens)
+        : StudioText(entryOrKey, tokens);
+    return EscapeHtml(rendered);
 }
 
-function formulaHtml(tipKey)
+function formulaHtml(tipEntry)
 {
-    return `<span class="${MUTED_CLASS}" title="${text(tipKey)}">${text(RowText.formula)}</span>`;
+    return `<span class="${MUTED_CLASS}" title="${text(tipEntry)}">${text(rowText.formula)}</span>`;
 }
 
-// A status with its own words in featureRows.statusNames shows them; the rest show their id.
+// Status names come from statuses.json and features/*.json through the shared statusLabels module.
 function statusDisplayName(status)
 {
-    const ownKey = `${RowText.statusNamePrefix}${status}`;
-    const ownName = StudioText(ownKey);
-    return ownName !== ownKey
-        ? ownName
-        : status;
+    return StatusLabel(status);
 }
 
 function byId(id)
@@ -188,13 +132,13 @@ function renderUpgradeSummary(def)
     const summary = byId(InspectorId.upgradeSummary);
     const hasUpgrades = Boolean(def.upgradeMenu?.length);
     const note = def.id.startsWith(SUBCLASS_PREFIX)
-        ? StudioText(RowText.subclassNote)
+        ? upgradeText.subclassNote()
         : '';
     const names = hasUpgrades
-        ? upgradeNames(def).join(StudioText(RowText.upgradeSeparator))
+        ? upgradeNames(def).join(upgradeText.separator())
         : '';
     summary.textContent = hasUpgrades
-        ? StudioText(RowText.upgradeLine, {
+        ? upgradeText.line({
             note,
             names,
         })
@@ -315,7 +259,7 @@ function removeEffectButtonHtml(index)
 function removeButtonHtml(dataAttribute)
 {
     return `<button class="${REMOVE_BUTTON_CLASS}" ${dataAttribute}>${
-        text(RowText.remove)
+        text(rowText.remove)
     }</button>`;
 }
 
@@ -329,8 +273,8 @@ function statusTargetSelectHtml(effect, index)
         ? SELECTED_ATTRIBUTE
         : '';
     return `<select data-eff-target="${index}">
-            <option value="${ENEMY_TARGET}" ${enemySelected}>${text(RowText.targetEnemy)}</option>
-            <option value="${SELF_TARGET}" ${selfSelected}>${text(RowText.targetSelf)}</option>
+            <option value="${ENEMY_TARGET}" ${enemySelected}>${text(rowText.targetEnemy)}</option>
+            <option value="${SELF_TARGET}" ${selfSelected}>${text(targetText.self)}</option>
           </select>`;
 }
 
@@ -339,7 +283,7 @@ function stacksControlHtml(effect, index)
 {
     if (!isPlainNumber(effect.stacks))
     {
-        return formulaHtml(RowText.stacksFormulaTip);
+        return formulaHtml(rowText.stacksFormulaTip);
     }
     const stacks = EscapeHtml(SafeNum(effect.stacks, DEFAULT_STACKS));
     return `<input type="number" min="1" max="${MAX_STACKS}" value="${stacks}" `
@@ -356,7 +300,7 @@ function statusRowHtml(
     const name = EscapeHtml(statusDisplayName(effect.status));
     return `
         <span class="${FEATURE_LABEL_CLASS}" title="${EscapeHtml(FeatureTitleText(info))}">${
-            text(RowText.statusPrefix)
+            text(rowText.statusPrefix)
         }<strong>${name}</strong> ${InfoButtonHtml()}</span>
         <div class="${FEATURE_CONTROLS_CLASS}">
           ${chip}
@@ -370,10 +314,10 @@ function statusRowHtml(
 function chargeLabels(effect)
 {
     const labels = Object.fromEntries(
-        CHARGE_FIELDS.map(field => [field, StudioText(`${RowText.chargePrefix}${field}`)]),
+        CHARGE_FIELDS.map(field => [field, rowText.charge(field)]),
     );
-    const status = effect.buildupStatus || StudioText(RowText.buildupFallback);
-    labels[BUILDUP_FIELD] = StudioText(`${RowText.chargePrefix}${BUILDUP_FIELD}`, { status });
+    const status = effect.buildupStatus || rowText.charge.buildupFallback();
+    labels[BUILDUP_FIELD] = rowText.charge.buildup({ status });
     return labels;
 }
 
@@ -408,11 +352,11 @@ function chargeRowHtml(
             )
         )
         .join('');
-    const titleKey = effect.abilityKind === SPELL_ABILITY
-        ? RowText.nextSpellCharge
-        : RowText.nextAttackCharge;
+    const titleEntry = effect.abilityKind === SPELL_ABILITY
+        ? rowText.nextSpellCharge
+        : rowText.nextAttackCharge;
     const remove = removeEffectButtonHtml(index);
-    return `<span class="${FEATURE_LABEL_CLASS}">${text(titleKey)}</span>
+    return `<span class="${FEATURE_LABEL_CLASS}">${text(titleEntry)}</span>
         <div class="${FEATURE_CONTROLS_CLASS}">${chip}${fieldsHtml}${remove}</div>`;
 }
 
@@ -424,7 +368,7 @@ function amountControlHtml(
 {
     if (!isPlainNumber(effect.amount))
     {
-        return formulaHtml(RowText.amountFormulaTip);
+        return formulaHtml(rowText.amountFormulaTip);
     }
     const directTip = editTable.directStackOps.tips[effect.op];
     const isDirectStacks = Boolean(directTip);
@@ -432,9 +376,10 @@ function amountControlHtml(
     const shown = isDirectStacks
         ? ownAmount
         : (FaceAmountFor(def, index) ?? ownAmount);
-    const titleKey = directTip ?? RowText.ownAmountTip;
+    const titleSource = directTip ?? rowText.ownAmountTip;
+    const titleTokens = { poisePerStack: BarrierPoisePerStack() };
     return `<input type="number" min="0" max="${MAX_AMOUNT}" value="${EscapeHtml(shown)}" `
-        + `data-eff-amt="${index}" title="${text(titleKey)}" />`;
+        + `data-eff-amt="${index}" title="${text(titleSource, titleTokens)}" />`;
 }
 
 function effectRowHtml(
@@ -450,7 +395,7 @@ function effectRowHtml(
         ? StudioText(nameKey)
         : effect.op;
     const title = EscapeHtml(FeatureTitleText(info));
-    const prefix = text(RowText.effectPrefix);
+    const prefix = text(rowText.effectPrefix);
     return `
         <span class="${FEATURE_LABEL_CLASS}" title="${title}">${prefix}<strong>${
             EscapeHtml(name)
@@ -509,7 +454,7 @@ function keywordNote(keyword)
     }
     return weight.flat !== undefined
         ? `${weight.flat}`
-        : StudioText(RowText.keywordMultiplier, { multiplier: weight.multiplier });
+        : rowText.keywordMultiplier({ multiplier: weight.multiplier });
 }
 
 function labelOpenHtml(info)
@@ -530,7 +475,7 @@ function keywordRowHtml(
 {
     const info = DescribeFeature(FeatureKind.keyword, keyword);
     const note = `<span class="${MUTED_CLASS}">${EscapeHtml(keywordNote(keyword))}</span>`;
-    const label = `${labelOpenHtml(info)}${text(RowText.keywordPrefix)}`
+    const label = `${labelOpenHtml(info)}${text(rowText.keywordPrefix)}`
         + `<strong>${EscapeHtml(keyword)}</strong> ${note} ${InfoButtonHtml()}</span>`;
     const remove = removeButtonHtml(`data-rm-kw="${index}"`);
     return `${label}${controlsHtml(chip, remove)}${InfoLineHtml(info)}`;
@@ -543,7 +488,7 @@ function tagRowHtml(
 )
 {
     const info = DescribeFeature(FeatureKind.tag, tag);
-    const label = `${labelOpenHtml(info)}${text(RowText.tagPrefix)}`
+    const label = `${labelOpenHtml(info)}${text(rowText.tagPrefix)}`
         + `<strong>${EscapeHtml(tag)}</strong> ${InfoButtonHtml()}</span>`;
     const remove = removeButtonHtml(`data-rm-tag="${EscapeHtml(tag)}"`);
     const editable = WrapTagWeightChipHtml(tag, chip);
@@ -574,7 +519,7 @@ function appendEmptyNote(list)
     }
     const empty = document.createElement(ROW_TAG);
     empty.className = MUTED_CLASS;
-    empty.textContent = StudioText(RowText.empty);
+    empty.textContent = rowText.empty();
     list.appendChild(empty);
 }
 

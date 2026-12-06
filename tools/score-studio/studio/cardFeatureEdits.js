@@ -40,21 +40,17 @@ import {
 } from './kit/studioConfig.js';
 
 const FieldId = Object.freeze(editTable.featureFieldIds);
+const featureUi = editTable.featureEdits;
 const DIRECT_STACK_OPS = Object.keys(editTable.directStackOps.tips);
 const ADD_SELECT_ID = DomIds.addFeatureSelect;
 const featureBindings = editTable.featureBindings;
-const QUICK_ADD_SELECTOR = '[data-quick-add]';
-const FEATURE_ROW_SELECTOR = '.feature-row';
-const SANDBOX_TAB = 'sandbox';
+const QUICK_ADD_SELECTOR = featureUi.quickAddSelector;
+const FEATURE_ROW_SELECTOR = featureUi.featureRowSelector;
+const SANDBOX_TAB = featureUi.sandboxTab;
 const SANDBOX_TAB_SELECTOR = FillConfigTemplate(DomSelectors.workspaceTab, { tab: SANDBOX_TAB });
-const FEATURE_KIND_SEPARATOR = ':';
-const FeatureKind = Object.freeze({
-    effect: 'effect',
-    status: 'status',
-    keyword: 'kw',
-    tag: 'tag',
-});
-const APPLY_STATUS_OP = 'applyStatus';
+const FEATURE_KIND_SEPARATOR = featureUi.featureKindSeparator;
+const FeatureKind = Object.freeze(featureUi.featureKinds);
+const APPLY_STATUS_OP = featureUi.applyStatusOp;
 const newFeature = editTable.newFeature;
 
 function newStatus(status)
