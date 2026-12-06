@@ -204,13 +204,6 @@ export const coreContentBundle = {
 };
 
 // Not part of the bundle (UI-only data / M1 flow):
-export {
-    LOCKED_CLASSES,
-    contentTemplates,
-    EXTENDS_KEY,
-    ExtendsResolver,
-    featureCatalog,
-    shippedScoring,
-};
+export { LOCKED_CLASSES, contentTemplates, EXTENDS_KEY, ExtendsResolver, featureCatalog, shippedScoring };
 
 export const contentBundle = composeProgressionContent(coreContentBundle, [progressionCardModule, progressionFeatModule, progressionRelicModule], { rules: progressionRules, unlocks: progressionUnlocks });
