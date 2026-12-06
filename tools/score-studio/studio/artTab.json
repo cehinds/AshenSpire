@@ -27,7 +27,6 @@
   "divTag": "div",
   "noEntityOptionValue": "",
   "itemsTarget": "items",
-  "assetGalleryLimit": 60,
   "itemKinds": [
     "weapon",
     "armour",

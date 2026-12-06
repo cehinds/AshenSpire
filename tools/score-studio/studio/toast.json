@@ -3,7 +3,6 @@
   "elementId": "studio-toast",
   "containerClass": "studio-toast",
   "hiddenClass": "hidden",
-  "defaultDurationMs": 2800,
   "maxVisible": 4,
   "defaultTone": "info",
   "tones": {

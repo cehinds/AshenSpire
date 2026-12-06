@@ -1,0 +1,19 @@
+{
+  "$note": "File names, section paths and error prefixes read by studio/kit/studioConfig.js.",
+  "files": {
+    "dom": "dom",
+    "studioSettings": "studioSettings"
+  },
+  "paths": {
+    "ids": "ids",
+    "selectors": "selectors"
+  },
+  "types": {
+    "string": "string"
+  },
+  "errors": {
+    "unknownFile": "Score Studio config file is unknown: ",
+    "missingValue": "Score Studio config has no value at ",
+    "unfilledToken": "Score Studio template has an unfilled token: "
+  }
+}

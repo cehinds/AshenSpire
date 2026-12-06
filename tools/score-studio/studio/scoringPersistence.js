@@ -46,6 +46,7 @@ import {
     Notify,
     TextGroup,
 } from './kit/text.js';
+import { StudioSettings } from './kit/studioConfig.js';
 
 export const GAME_SCORING_PATH = persistConfig.gameScoringPath;
 const SCORING_ENDPOINT = persistConfig.endpoints.scoring;
@@ -54,7 +55,7 @@ const SCORING_PATH_QUERY = persistConfig.scoringPathQuery;
 const REPO_PATH_INPUT_ID = persistConfig.ids.repoPathInput;
 const PATH_STATUS_ID = persistConfig.ids.pathStatus;
 const DRAFT_STATUS_ID = persistConfig.ids.draftStatus;
-const DIFF_PREVIEW_LIMIT = persistConfig.diffPreviewLimit;
+const DIFF_PREVIEW_LIMIT = StudioSettings.limits.diffPreviewLines;
 const DOWNLOAD_NAME = persistConfig.downloadName;
 const URL_REVOKE_DELAY_MS = persistConfig.urlRevokeDelayMs;
 const SUBCLASS_DECK_PREFIX = persistConfig.subclassDeckPrefix;

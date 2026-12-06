@@ -1,7 +1,8 @@
 {
-  "$note": "The local draft, the debounced temp copy of the Studio's edits; its localStorage key is draft in config/storage.json.",
+  "$note": "The local draft, the debounced temp copy of the Studio's edits; its localStorage key is draft in config/storage.json and its save delay is timing.draftSaveDelayMs in config/studioSettings.json.",
   "entryPath": "tools/score-studio/",
   "$note_entryPath": "Each Studio served from a folder in front of this path (one per Pages channel) keeps its own draft; at the site root the key is the draft key alone.",
+  "hiddenVisibility": "hidden",
   "bindings": [
     {
       "$note": "A pending debounced draft write is flushed when the tab closes or is hidden.",

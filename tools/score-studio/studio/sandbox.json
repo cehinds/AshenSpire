@@ -2,7 +2,6 @@
   "$note": "Combat sandbox config, read by studio/sandbox.js: ids, classes, intents, self targets, log limit, tags, prefixes, and StudioText groups.",
   "testCardInstanceId": "studio-test-card",
   "deckInstancePrefix": "deck-",
-  "logLimit": 20,
   "numberType": "number",
   "selfTargets": [
     "self",

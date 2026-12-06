@@ -17,7 +17,6 @@
     "diff": "export-modal-diff",
     "naming": "export-modal-naming"
   },
-  "diffPreviewLimit": 80,
   "downloadName": "scoring.json",
   "urlRevokeDelayMs": 1000,
   "subclassDeckPrefix": "subclass-list.",
