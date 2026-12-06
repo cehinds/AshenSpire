@@ -3,6 +3,7 @@ import config from './codeDiffView.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { El } from '../kit/el.js';
 import { DiffChangeKind, DiffHunkKind, DiffPrefixes } from './codeDiff.js';
+import { LineHeightAt, LineTopOffset } from './codeWrap.js';
 
 const { tags, classes, textKeys, zero, one, unitPx } = config;
 
@@ -71,11 +72,12 @@ export function PaintDiffBands(layer, diff, metrics)
         layer.replaceChildren();
         return;
     }
-    const { lineHeight, paddingTop, scrollTop, viewportHeight } = metrics;
+    const { paddingTop, scrollTop, viewportHeight } = metrics;
     const nodes = [];
     for (const [lineNumber, kind] of diff.changedLines.entries())
     {
-        const top = paddingTop + (lineNumber - one) * lineHeight - scrollTop;
+        const lineHeight = LineHeightAt(metrics, lineNumber);
+        const top = paddingTop + LineTopOffset(metrics, lineNumber) - scrollTop;
         if (top + lineHeight < zero || (viewportHeight > zero && top > viewportHeight))
         {
             continue;

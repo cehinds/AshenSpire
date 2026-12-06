@@ -1041,6 +1041,9 @@
     "tools/score-studio/studio/workspace/code/codeApply.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/code/codeBookmarks.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/code/codeBreadcrumbs.js": {
       "max": 2
     },
@@ -1063,6 +1066,9 @@
       "max": 5
     },
     "tools/score-studio/studio/workspace/code/codeEditorModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/code/codeFind.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/code/codeFollow.js": {
@@ -1101,11 +1107,17 @@
     "tools/score-studio/studio/workspace/code/codeStatus.js": {
       "max": 12
     },
+    "tools/score-studio/studio/workspace/code/codeToolsActions.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/code/codeUnload.js": {
       "max": 1
     },
     "tools/score-studio/studio/workspace/code/codeView.js": {
       "max": 22
+    },
+    "tools/score-studio/studio/workspace/code/codeWrap.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/config/explorerConfig.js": {
       "max": 0
@@ -1339,7 +1351,7 @@
       "max": 2
     },
     "tools/score-studio/studio/workspace/gallery/rowBCodeTools.js": {
-      "max": 5
+      "max": 0
     },
     "tools/score-studio/studio/workspace/gallery/rowBCustomize.js": {
       "max": 2

@@ -273,8 +273,9 @@
     }
   },
   "history": {
-    "$note": "Undo and Redo as split buttons: the arrow glyphs, and how many recent steps each drop-down lists.",
+    "$note": "Undo and Redo as unified split buttons: the arrow glyphs, pane id and how many recent steps each drop-down lists.",
     "menuStepCap": 12,
+    "paneId": "Y",
     "directions": {
       "undo": "undo",
       "redo": "redo"
@@ -284,14 +285,22 @@
       "redo": "↷"
     },
     "classes": {
-      "button": "ctl icon ghost",
-      "caret": "ctl ghost nav-caret hist-caret"
+      "split": "hist-split",
+      "button": "ctl icon ghost hist-btn",
+      "caret": "ctl ghost hist-caret",
+      "empty": "is-empty"
     },
     "keys": {
       "undoTip": "workspaceRowB.history.undoTip",
       "redoTip": "workspaceRowB.history.redoTip",
       "undoMenuTip": "workspaceRowB.history.undoMenuTip",
-      "redoMenuTip": "workspaceRowB.history.redoMenuTip"
+      "redoMenuTip": "workspaceRowB.history.redoMenuTip",
+      "noUndo": "workspaceRowB.history.noUndo",
+      "noUndoReason": "workspaceRowB.history.noUndoReason",
+      "noRedo": "workspaceRowB.history.noRedo",
+      "noRedoReason": "workspaceRowB.history.noRedoReason",
+      "openHistory": "workspaceRowB.history.openHistory",
+      "openHistoryTip": "workspaceRowB.history.openHistoryTip"
     }
   },
   "peek": {
@@ -361,15 +370,23 @@
     "inputEvent": "input"
   },
   "codeTools": {
-    "$note": "The mockup's code tools strip, drawn disabled: Studio has no code editor.",
+    "$note": "The Code tools strip: wired editor tools, with non-JSON mockup tools hidden so every shown button works.",
     "classes": {
       "bar": "code-toolbar group",
       "separator": "sep",
       "tool": "code-tool",
       "button": "ctl icon ghost",
+      "on": "on",
       "danger": "bp-tool",
       "caret": "ctl ghost nav-caret"
     },
+    "attributes": {
+      "ariaLabel": "aria-label",
+      "ariaPressed": "aria-pressed",
+      "toolId": "toolId"
+    },
+    "textPrefix": "workspaceRowB.codeTools.",
+    "recentPlacesKey": "workspaceRowB.codeTools.recentPlaces",
     "caretGlyph": "▾",
     "tools": [
       {
@@ -402,19 +419,23 @@
       },
       {
         "id": "wrap",
-        "icon": "⏎"
+        "icon": "⏎",
+        "toggle": true
       },
       {
         "id": "find",
-        "icon": "⌕"
+        "icon": "⌕",
+        "toggle": true
       },
       {
         "id": "goToLine",
         "icon": "#"
       },
       {
+        "$note": "Hidden: JSON does not support // line comments.",
         "id": "comment",
-        "icon": "//"
+        "icon": "//",
+        "hidden": true
       },
       {
         "id": "format",
@@ -440,20 +461,27 @@
       },
       {
         "id": "compare",
-        "icon": "⇆"
+        "icon": "⇆",
+        "toggle": true
       },
       {
+        "$note": "Hidden: visual element debugger does not exist for JSON records.",
         "id": "debug",
-        "icon": "⌖"
+        "icon": "⌖",
+        "hidden": true
       },
       {
+        "$note": "Hidden: AST structure panel does not exist for JSON records.",
         "id": "structure",
-        "icon": "⧉"
+        "icon": "⧉",
+        "hidden": true
       },
       {
+        "$note": "Hidden: line breakpoints do not exist for JSON records.",
         "id": "breakpoint",
         "icon": "●",
-        "danger": true
+        "danger": true,
+        "hidden": true
       }
     ]
   }

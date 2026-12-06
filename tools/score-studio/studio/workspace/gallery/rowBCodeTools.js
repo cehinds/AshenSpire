@@ -1,16 +1,18 @@
-// Row B's code tools strip, drawn as the mockup draws it so the row keeps its positions. Studio
-// has no code editor, so every button is disabled with the not-wired tip and runs nothing.
+// Row B's code tools strip: renders visible Code tool buttons and syncs enabled/active states
+// through the host passed in by Row B (kept DOM-only so pure tests import it without Studio state).
 import kit from '../config/kit.json' with { type: 'json' };
 import rowB from '../config/rowBConfig.js';
 import { StudioText } from '../../../studioText.js';
+import { DomEvent } from '../../kit/dom.js';
 import { MakeComponent } from '../kit/components.js';
 import { El } from '../kit/el.js';
 
 const { codeTools } = rowB;
-const { classes } = codeTools;
+const { classes, attributes } = codeTools;
 const { tags } = kit;
-const TIP_SECTION = 'workspaceRowB.codeTools';
-const ARIA_LABEL = 'aria-label';
+const rendered = new Map();
+let activeHost = null;
+let stopSubscription = null;
 
 function buildButton(tool)
 {
@@ -22,19 +24,37 @@ function buildButton(tool)
         button.classList.add(classes.danger);
     }
     button.classList.add(classes.tool);
-    const tip = StudioText(`${TIP_SECTION}.${tool.id}`);
-    button.disabled = true;
-    button.title = `${tip} · ${StudioText(kit.textKeys.notWired)}`;
-    button.setAttribute(ARIA_LABEL, tip);
+    button.dataset[attributes.toolId] = tool.id;
+    const tip = StudioText(`${codeTools.textPrefix}${tool.id}`);
+    button.title = tip;
+    button.setAttribute(attributes.ariaLabel, tip);
+    button.addEventListener(rowB.events.mouseDown, (event) => event.preventDefault());
+    button.addEventListener(DomEvent.Click, () => activeHost?.run?.(tool.id));
+    rendered.set(tool.id, { button, tool });
     return button;
 }
 
 function buildCaret()
 {
     const caret = El(tags.button, classes.caret, codeTools.caretGlyph);
-    caret.title = StudioText(`${TIP_SECTION}.recentPlaces`);
+    caret.title = StudioText(codeTools.recentPlacesKey);
     caret.disabled = true;
     return caret;
+}
+
+/** Updates enabled, active (.on) and aria-pressed state on every rendered Code toolbar button. */
+export function PaintCodeTools()
+{
+    for (const [id, entry] of rendered.entries())
+    {
+        const state = activeHost?.state?.(id) ?? { enabled: false, active: false };
+        entry.button.disabled = !state.enabled;
+        entry.button.classList.toggle(classes.on, Boolean(state.active));
+        if (entry.tool.toggle)
+        {
+            entry.button.setAttribute(attributes.ariaPressed, String(Boolean(state.active)));
+        }
+    }
 }
 
 /** The tools to draw: hidden ones skipped, and no separator first, last or doubled. */
@@ -49,9 +69,13 @@ export function VisibleCodeTools(tools)
     });
 }
 
-/** The strip: the mockup's buttons, separators and carets, all disabled. */
-export function BuildCodeTools()
+/** The strip: wired Code tools and separators, synced via `host` ({ run, state, subscribe }). */
+export function BuildCodeTools(host = null)
 {
+    rendered.clear();
+    stopSubscription?.();
+    stopSubscription = null;
+    activeHost = host;
     const bar = El(tags.span, classes.bar);
     for (const tool of VisibleCodeTools(codeTools.tools))
     {
@@ -66,5 +90,7 @@ export function BuildCodeTools()
             bar.append(buildCaret());
         }
     }
+    stopSubscription = activeHost?.subscribe?.(PaintCodeTools) ?? null;
+    PaintCodeTools();
     return bar;
 }

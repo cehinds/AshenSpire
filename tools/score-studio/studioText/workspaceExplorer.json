@@ -39,6 +39,36 @@
       "noChangesTip": "No changes against baseline",
       "empty": "No changes compared to baseline."
     },
+    "find": {
+      "$note": "The inline Find bar inside the Code pane.",
+      "placeholder": "Find in file…",
+      "label": "Find in file",
+      "count": "{current} / {total}",
+      "none": "No matches",
+      "prevTip": "Previous match (Shift+Enter)",
+      "nextTip": "Next match (Enter)",
+      "closeTip": "Close find bar (Escape)"
+    },
+    "tools": {
+      "$note": "Toasts and dialogs for the Code toolbar actions.",
+      "wrapOn": "Word wrap on.",
+      "wrapOff": "Word wrap off.",
+      "noFile": "Open a file in Code first.",
+      "readOnly": "This file is read-only.",
+      "formatted": "Formatted JSON.",
+      "alreadyFormatted": "JSON is already formatted.",
+      "formatError": "Cannot format invalid JSON (line {line}).",
+      "jsonValid": "JSON is valid ({name}).",
+      "jsonInvalid": "Invalid JSON on line {line}: {message}",
+      "goToLineTitle": "Go to line",
+      "goToLineText": "Enter a line number between 1 and {max}.",
+      "goToLineConfirm": "Go",
+      "goToLineInvalid": "Enter a valid line number (1–{max}).",
+      "bookmarkAdded": "Bookmarked line {line}.",
+      "bookmarkRemoved": "Removed bookmark on line {line}.",
+      "noBookmarks": "No bookmarks in this file.",
+      "noDiffChanges": "No changes against baseline."
+    },
     "readOnly": {
       "$note": "Why a file cannot be edited here, by what it is.",
       "save": "Read-only: File > Save writes this file from what Studio holds.",
