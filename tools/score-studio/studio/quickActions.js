@@ -5,7 +5,7 @@ import { SetCustomizationView } from './views.js';
 import { IsTextEntry } from './shortcuts.js';
 import { isAddedCard } from '../cardSelection.js';
 import { StudioText } from '../studioText.js';
-import { DomEvent } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 
 function mirrorDisabled(sourceId, quickId)
 {
@@ -27,12 +27,7 @@ function mirrorDisabled(sourceId, quickId)
     });
 }
 
-function wireQuickButton(quickId, handler)
-{
-    document.getElementById(quickId)?.addEventListener(DomEvent.Click, handler);
-}
-
-function wireScoreChipTuning()
+function watchScoreChips()
 {
     const tip = StudioText(config.chipTuneTipKey);
     const markChips = () =>
@@ -57,18 +52,20 @@ function wireScoreChipTuning()
         childList: true,
         subtree: true,
     });
-    document.addEventListener(DomEvent.Click, (event) =>
+}
+
+// A weight chip in the customization pane opens the Weights view instead of its own click.
+function tuneChip(event)
+{
+    const chip = event.target.closest(config.featureScoreSelector);
+    const pane = document.getElementById(config.sourceIds.customizationPane);
+    if (!chip || !pane?.contains(chip))
     {
-        const chip = event.target.closest(config.featureScoreSelector);
-        const pane = document.getElementById(config.sourceIds.customizationPane);
-        if (!chip || !pane?.contains(chip))
-        {
-            return;
-        }
-        event.preventDefault();
-        event.stopPropagation();
-        SetCustomizationView(config.views.weights);
-    });
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    SetCustomizationView(config.views.weights);
 }
 
 function onDeleteKey(event)
@@ -98,31 +95,29 @@ function onDeleteKey(event)
     }
 }
 
+const QuickActions = Object.freeze({
+    clickSource: (event, sourceKey) =>
+    {
+        document.getElementById(config.sourceIds[sourceKey])?.click();
+    },
+    save: SaveStudioFiles,
+    showView: (event, viewKey) =>
+    {
+        SetCustomizationView(config.views[viewKey]);
+    },
+    tuneChip,
+    deleteKey: onDeleteKey,
+});
+
+/** Mirrors Undo and Redo, marks the weight chips, then wires quickActions.json's bindings. */
 export function Wire()
 {
     mirrorDisabled(config.sourceIds.undo, config.quickIds.undo);
     mirrorDisabled(config.sourceIds.redo, config.quickIds.redo);
-    wireQuickButton(
-        config.quickIds.undo,
-        () => document.getElementById(config.sourceIds.undo)?.click(),
+    watchScoreChips();
+    BindControls(
+        config.bindings,
+        QuickActions,
+        { ids: config },
     );
-    wireQuickButton(
-        config.quickIds.redo,
-        () => document.getElementById(config.sourceIds.redo)?.click(),
-    );
-    wireQuickButton(
-        config.quickIds.newCard,
-        () => document.getElementById(config.sourceIds.newCard)?.click(),
-    );
-    wireQuickButton(config.quickIds.save, SaveStudioFiles);
-    wireQuickButton(
-        config.quickIds.play,
-        () => SetCustomizationView(config.views.play),
-    );
-    wireQuickButton(
-        config.quickIds.content,
-        () => document.getElementById(config.sourceIds.contentTab)?.click(),
-    );
-    wireScoreChipTuning();
-    document.addEventListener(DomEvent.KeyDown, onDeleteKey);
 }

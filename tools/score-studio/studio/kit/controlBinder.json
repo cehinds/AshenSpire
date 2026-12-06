@@ -1,0 +1,23 @@
+{
+  "$note": "The words and row fields of kit/controlBinder.js, the one loop that wires every module's JSON bindings table. A global row must name a real page-wide object even when optional; a delegate row cannot also take key or capture.",
+  "errors": {
+    "$note": "Each error message starts with its prefix; the row's name or path follows.",
+    "unknownAction": "Score Studio binding names an unknown action: ",
+    "missingTarget": "Score Studio binding has no element: ",
+    "missingEvent": "Score Studio binding has no event: ",
+    "unknownIdPath": "Score Studio binding names an unknown id path: ",
+    "unknownIdList": "Score Studio binding names an unknown id list: ",
+    "noMatch": "Score Studio binding matches no element: ",
+    "unknownGlobal": "Score Studio binding names an unknown global: ",
+    "unknownFieldPath": "Score Studio binding names an unknown path: ",
+    "delegateFlags": "Score Studio binding cannot combine delegate with key or capture: "
+  },
+  "pathedFields": [
+    "event",
+    "selector",
+    "selectorAll",
+    "delegate"
+  ],
+  "$note_pathedFields": "Row fields that a field name plus pathSuffix may fill from options.ids instead, for a value the module also reads.",
+  "pathSuffix": "Path"
+}

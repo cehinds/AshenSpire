@@ -10,7 +10,7 @@ import {
 } from './history.js';
 import { SyncAutoNames } from './naming.js';
 import draftConfig from './draft.json' with { type: 'json' };
-import { DomEvent } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 import { ListLoadouts } from '../loadoutStore.js';
 import { DraftScope } from './draftScope.js';
 import { ClearDraftAsClean, ClearHandoffMarker } from '../projects/projectHandoff.js';
@@ -155,9 +155,12 @@ export function StoreDraft(draft)
     }
 }
 
-/** Flushes a pending draft save when the tab is hidden or closed. */
+/** Flushes a pending draft save when the tab is hidden or closed, from draft.json's bindings. */
 export function Wire()
 {
-    window.addEventListener(DomEvent.PageHide, FlushDraft);
-    document.addEventListener(DomEvent.VisibilityChange, flushWhenHidden);
+    const actions = {
+        flush: FlushDraft,
+        flushWhenHidden,
+    };
+    BindControls(draftConfig.bindings, actions);
 }

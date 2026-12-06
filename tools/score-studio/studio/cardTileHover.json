@@ -25,5 +25,18 @@
       "offTitleKey": "contextMenu.tile.deleteOff",
       "enabledFact": "canDelete"
     }
+  ],
+  "bindings": [
+    {
+      "$note": "Pointer hover or keyboard focus on a tile adds its action column. idPath dom.<name> is an id in config/dom.json.",
+      "idPath": "dom.cardsGrid",
+      "event": "pointerover",
+      "action": "onHover"
+    },
+    {
+      "idPath": "dom.cardsGrid",
+      "event": "focusin",
+      "action": "onHover"
+    }
   ]
 }

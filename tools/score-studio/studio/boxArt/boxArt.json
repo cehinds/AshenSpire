@@ -108,5 +108,28 @@
   "faceFraction": {
     "$note": "A card face is 2 wide by 3 tall; this is its height over its width.",
     "heightOverWidth": 1.5
-  }
+  },
+  "fileDropBindings": [
+    {
+      "$note": "boxArtFileDrop.js wires these in order on target doc, the document; each eventPath is a path into tileDragDrop.json's events. Leaving or ending a drag clears the hover mark.",
+      "target": "doc",
+      "eventPath": "events.dragOver",
+      "action": "dragOver"
+    },
+    {
+      "target": "doc",
+      "eventPath": "events.drop",
+      "action": "drop"
+    },
+    {
+      "target": "doc",
+      "eventPath": "events.dragLeave",
+      "action": "clearHover"
+    },
+    {
+      "target": "doc",
+      "eventPath": "events.dragEnd",
+      "action": "clearHover"
+    }
+  ]
 }

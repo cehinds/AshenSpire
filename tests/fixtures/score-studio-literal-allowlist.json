@@ -124,7 +124,7 @@
       "max": 0
     },
     "tools/score-studio/studio/cardArtRows.js": {
-      "max": 6
+      "max": 5
     },
     "tools/score-studio/studio/cardCommands.js": {
       "max": 9
@@ -148,7 +148,7 @@
       "max": 5
     },
     "tools/score-studio/studio/cardGallery.js": {
-      "max": 15
+      "max": 11
     },
     "tools/score-studio/studio/cardGalleryFilters.js": {
       "max": 13
@@ -199,7 +199,7 @@
       "max": 0
     },
     "tools/score-studio/studio/cardTileHover.js": {
-      "max": 12
+      "max": 10
     },
     "tools/score-studio/studio/cardTypeMigration.js": {
       "max": 0
@@ -502,7 +502,7 @@
       "max": 1
     },
     "tools/score-studio/studio/kit/controlBinder.js": {
-      "max": 8
+      "max": 2
     },
     "tools/score-studio/studio/kit/dom.js": {
       "max": 23
@@ -595,7 +595,7 @@
       "max": 0
     },
     "tools/score-studio/studio/poolGenerator.js": {
-      "max": 59
+      "max": 51
     },
     "tools/score-studio/studio/publishButton.js": {
       "max": 0
@@ -760,7 +760,7 @@
       "max": 1
     },
     "tools/score-studio/studio/upgradeSection.js": {
-      "max": 18
+      "max": 8
     },
     "tools/score-studio/studio/views.js": {
       "max": 1
@@ -808,7 +808,7 @@
       "max": 40
     },
     "tools/score-studio/studio/weightsPanel.js": {
-      "max": 10
+      "max": 6
     },
     "tools/score-studio/studio/workspace/code/codeApply.js": {
       "max": 1
@@ -1807,7 +1807,7 @@
       "max": 2
     },
     "tools/score-studio/studio/workspaceTabs.js": {
-      "max": 20
+      "max": 18
     }
   }
 }

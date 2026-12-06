@@ -15,6 +15,7 @@ import {
     RefuseDrop,
 } from './boxArtImage.js';
 import { SetBoxArt } from './boxArtActions.js';
+import { BindControls } from '../kit/controlBinder.js';
 
 const { attributes } = tileConfig;
 const { events } = dragConfig;
@@ -164,8 +165,17 @@ function onDrop(event)
 /** Lets an image file dropped on a deck or loadout tile become its box art. */
 export function WireBoxArtFileDrop(doc = document)
 {
-    doc.addEventListener(events.dragOver, onDragOver);
-    doc.addEventListener(events.drop, onDrop);
-    doc.addEventListener(events.dragLeave, () => clearHover(doc));
-    doc.addEventListener(events.dragEnd, () => clearHover(doc));
+    const actions = {
+        dragOver: onDragOver,
+        drop: onDrop,
+        clearHover: () => clearHover(doc),
+    };
+    BindControls(
+        boxArtConfig.fileDropBindings,
+        actions,
+        {
+            ids: { events },
+            targets: { doc },
+        },
+    );
 }
