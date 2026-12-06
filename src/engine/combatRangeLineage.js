@@ -147,7 +147,8 @@ export function extendRangeEnvelope(ctx,source,actions,contacts,{preview=false,c
     sites.push(site);visit(site,carrier);
   }
   if (!edges.length) { if(!preview)for(const action of actions)if(action.meta)delete action.meta.rangeSiteBatches; return null; }
-  return {version:1,rootId:'pending',sourceKey,sites,edges};
+  const reservedKeys=Triggers.rangeReservedKeys(ctx,source);
+  return {version:1,rootId:'pending',sourceKey,sites,edges,...(reservedKeys.length?{reservedKeys}:{})};
 }
 
 // Find the precise event site without retaining ambient context across queue
@@ -174,6 +175,7 @@ export function inheritedRangeAction(ctx,key,owner,event,effect,effectIndex,base
   const graph=parent?.rangeLineagePlan,plan=parent?.rangePlan;
   if(!graph || !plan || graph.rootId!==origin.rootId)throw Rules.playRefusal('The committed trigger envelope is missing','range-lineage');
   const edge=graph.edges.find(edge=>edge.parentId===origin.siteId && edge.event===event.type && edge.status===(event.type==='statusApplied'?event.status || undefined:undefined) && edge.triggerKey===key && edge.effectIndex===effectIndex);
+  if(!edge && graph.reservedKeys?.includes(key))return null; // a card that was not live when the plan was made
   if(!edge)throw Rules.playRefusal('This trigger is outside the committed range envelope','range-lineage');
   const batches=[];
   for(const row of edge.targets) {

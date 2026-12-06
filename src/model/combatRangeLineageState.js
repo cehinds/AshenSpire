@@ -22,7 +22,10 @@ export const RANGE_LINEAGE_LIMITS = Object.freeze({ sites: 2048, edges: 2048, de
 export function rangeLineagePlanProblems(plan, rangePlan, actorKeys) {
   const problems = [];
   const known = new Set(actorKeys || []);
-  if (!fields(plan, ['version', 'rootId', 'sourceKey', 'sites', 'edges']) || plan.version !== 1
+  // `reservedKeys`: gate keys of card triggers that could become live during the action (no edge of their own).
+  const reservedValid = plan?.reservedKeys === undefined
+    || (Array.isArray(plan.reservedKeys) && plan.reservedKeys.length <= RANGE_LINEAGE_LIMITS.edges && plan.reservedKeys.every(text));
+  if (!fields(plan, ['version', 'rootId', 'sourceKey', 'sites', 'edges', 'reservedKeys']) || !reservedValid || plan.version !== 1
     || !text(plan.rootId) || plan.rootId !== rangePlan?.rootId
     || !known.has(plan.sourceKey) || plan.sourceKey !== rangePlan?.sourceKey
     || !Array.isArray(plan.sites) || !plan.sites.length || plan.sites.length > RANGE_LINEAGE_LIMITS.sites
