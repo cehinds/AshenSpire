@@ -264,3 +264,12 @@ export function EnclosingSymbol(tokens, at)
     }
     return undefined;
 }
+
+/** The line of the first property of the JSON text with this key (at any depth), or undefined. */
+export function PropertyLine(tokens, key)
+{
+    const found = tokens.find((token, at) => token.type === TokenTypes.string
+        && token.value === key
+        && isPunctuation(tokens[at + 1], COLON));
+    return found?.line;
+}

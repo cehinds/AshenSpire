@@ -5067,6 +5067,131 @@
       ]
     },
     "status": {
+      "afterimage": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/afterimage.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "astralArmor": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/astralArmor.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 272,
+          "symbol": "fireOwnerHooks"
+        }
+      ],
+      "astromancer": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/astromancer.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 272,
+          "symbol": "fireOwnerHooks"
+        }
+      ],
+      "azureCoil": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/azureCoil.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "barrier": [
+        {
+          "role": "definition",
+          "file": "content/source/features/defense/barrier.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 745,
+          "symbol": "gainBarrierAmount"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
       "base.auto-counter": [
         {
           "role": "definition",
@@ -5635,6 +5760,1226 @@
           "file": "src/engine/statuses.js",
           "line": 68,
           "symbol": "applyStatus"
+        }
+      ],
+      "bleed": [
+        {
+          "role": "definition",
+          "file": "content/source/features/buildup/bleed.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 189,
+          "symbol": "checkProcFill"
+        }
+      ],
+      "bleedResist": [
+        {
+          "role": "definition",
+          "file": "content/source/features/buildup/bleedResist.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 102,
+          "symbol": "applyStatusRaw"
+        }
+      ],
+      "bloodUnction": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/bloodUnction.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "bulwarkEcho": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/bulwarkEcho.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 272,
+          "symbol": "fireOwnerHooks"
+        }
+      ],
+      "burn": [
+        {
+          "role": "definition",
+          "file": "content/source/features/damageOverTime/burn.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "chill": [
+        {
+          "role": "definition",
+          "file": "content/source/features/control/chill.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/elementIdentity.js",
+          "line": 298,
+          "symbol": "ElementTurnStart"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "communion": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/communion.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 272,
+          "symbol": "fireOwnerHooks"
+        }
+      ],
+      "constellation": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/constellation.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "crimsonBlight": [
+        {
+          "role": "definition",
+          "file": "content/source/features/damageOverTime/crimsonBlight.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "deadlyTempo": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/deadlyTempo.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 272,
+          "symbol": "fireOwnerHooks"
+        }
+      ],
+      "dexterity": [
+        {
+          "role": "definition",
+          "file": "content/source/features/modifiers/dexterity.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 1268,
+          "symbol": "computeBlockGain"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "emberTide": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/emberTide.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "envenom": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/envenom.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "fireVulnerable": [
+        {
+          "role": "definition",
+          "file": "content/source/features/modifiers/fireVulnerable.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/model/elementReceiptStages.js",
+          "line": 18,
+          "symbol": "ElementReceiptStages"
+        }
+      ],
+      "frail": [
+        {
+          "role": "definition",
+          "file": "content/source/features/modifiers/frail.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 1268,
+          "symbol": "computeBlockGain"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "freeze": [
+        {
+          "role": "definition",
+          "file": "content/source/features/control/freeze.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/elementIdentity.js",
+          "line": 298,
+          "symbol": "ElementTurnStart"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "frost": [
+        {
+          "role": "definition",
+          "file": "content/source/features/buildup/frost.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 189,
+          "symbol": "checkProcFill"
+        }
+      ],
+      "frostResist": [
+        {
+          "role": "definition",
+          "file": "content/source/features/buildup/frostResist.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 102,
+          "symbol": "applyStatusRaw"
+        }
+      ],
+      "harbingerOfBlight": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/harbingerOfBlight.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "insanity": [
+        {
+          "role": "definition",
+          "file": "content/source/features/buildup/insanity.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 189,
+          "symbol": "checkProcFill"
+        }
+      ],
+      "insanityResist": [
+        {
+          "role": "definition",
+          "file": "content/source/features/buildup/insanityResist.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 102,
+          "symbol": "applyStatusRaw"
+        }
+      ],
+      "ironVow": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/ironVow.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "knockback": [
+        {
+          "role": "definition",
+          "file": "content/source/features/control/knockback.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/elementIdentity.js",
+          "line": 321,
+          "symbol": "ElementTurnEnd"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "lifeTithe": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/lifeTithe.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "madness": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/madness.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 272,
+          "symbol": "fireOwnerHooks"
+        }
+      ],
+      "magicVulnerable": [
+        {
+          "role": "definition",
+          "file": "content/source/features/modifiers/magicVulnerable.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 148,
+          "symbol": "computeAttackDamage"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "moonlitShield": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/moonlitShield.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "multiHit": [
+        {
+          "role": "definition",
+          "file": "content/source/features/modifiers/multiHit.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/model/gearEffects.js",
+          "line": 287,
+          "symbol": "GearStatusRules"
+        }
+      ],
+      "necroticBlight": [
+        {
+          "role": "definition",
+          "file": "content/source/features/damageOverTime/necroticBlight.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "opportunist": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/opportunist.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "precision": [
+        {
+          "role": "definition",
+          "file": "content/source/features/modifiers/precision.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 500,
+          "symbol": "decayAtTurnStart"
+        }
+      ],
+      "prepared": [
+        {
+          "role": "definition",
+          "file": "content/source/features/modifiers/prepared.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/content/combatDefenseEffects.js",
+          "line": 5,
+          "symbol": "prepared"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "rallyingStandard": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/rallyingStandard.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 272,
+          "symbol": "fireOwnerHooks"
+        }
+      ],
+      "rallyingStandardUp": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/rallyingStandardUp.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 272,
+          "symbol": "fireOwnerHooks"
+        }
+      ],
+      "reach": [
+        {
+          "role": "definition",
+          "file": "content/source/features/modifiers/reach.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 328,
+          "symbol": "reachDecaysAtOwnerEnd"
+        }
+      ],
+      "regen": [
+        {
+          "role": "definition",
+          "file": "content/source/features/damageOverTime/regen.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "sanguinePact": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/sanguinePact.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "shock": [
+        {
+          "role": "definition",
+          "file": "content/source/features/control/shock.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/elementIdentity.js",
+          "line": 298,
+          "symbol": "ElementTurnStart"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "silenced": [
+        {
+          "role": "definition",
+          "file": "content/source/features/control/silenced.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/model/combatCardProfile.js",
+          "line": 181,
+          "symbol": "spellCostSurcharge"
+        }
+      ],
+      "staggered": [
+        {
+          "role": "definition",
+          "file": "content/source/features/defense/staggered.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 1538,
+          "symbol": "staggerEnemy"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "stargazer": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/stargazer.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 272,
+          "symbol": "fireOwnerHooks"
+        }
+      ],
+      "stigmata": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/stigmata.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "strength": [
+        {
+          "role": "definition",
+          "file": "content/source/features/modifiers/strength.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 148,
+          "symbol": "computeAttackDamage"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "thornHalo": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/thornHalo.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 272,
+          "symbol": "fireOwnerHooks"
+        }
+      ],
+      "venom": [
+        {
+          "role": "definition",
+          "file": "content/source/features/damageOverTime/venom.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "vulnerable": [
+        {
+          "role": "definition",
+          "file": "content/source/features/modifiers/vulnerable.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/model/profileDamageOffense.js",
+          "line": 143,
+          "symbol": "vulnerable"
+        }
+      ],
+      "ward": [
+        {
+          "role": "definition",
+          "file": "content/source/features/defense/ward.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 1319,
+          "symbol": "gainMeterGuard"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "waxingMoon": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/waxingMoon.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 272,
+          "symbol": "fireOwnerHooks"
+        }
+      ],
+      "weak": [
+        {
+          "role": "definition",
+          "file": "content/source/features/modifiers/weak.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/model/combatRatings.js",
+          "line": 486,
+          "symbol": "ratingValue"
+        }
+      ],
+      "zealotry": [
+        {
+          "role": "definition",
+          "file": "content/source/features/classBuffs/zealotry.json",
+          "line": 2
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
         }
       ]
     }

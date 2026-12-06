@@ -11,6 +11,7 @@ import {
     FindDeclaration,
     ListStrings,
     RecordIds,
+    PropertyLine,
     TableKeys,
 } from './scanSource.js';
 
@@ -18,6 +19,7 @@ const NOT_FOUND = -1;
 const FIRST_LINE = 1;
 const SOURCE_EXTENSION = '.js';
 const KIND_INDEX_FILE = 'index.json';
+const JSON_EXTENSION = '.json';
 const POSIX_SEPARATOR = '/';
 
 function fail(message)
@@ -209,5 +211,90 @@ export function KindFilesSource(source, context, config)
             FIRST_LINE,
             undefined,
         )),
+    };
+}
+
+function jsonFilesUnder(root, folder)
+{
+    const found = [];
+    for (const entry of readdirSync(join(root, folder), { withFileTypes: true }))
+    {
+        const path = `${folder}${POSIX_SEPARATOR}${entry.name}`;
+        if (entry.isDirectory())
+        {
+            found.push(...jsonFilesUnder(root, path));
+        }
+        else if (entry.name.endsWith(JSON_EXTENSION))
+        {
+            found.push(path);
+        }
+    }
+    return found.sort();
+}
+
+// A named function or constant; a symbol that is a key or a local shows at its first use.
+function symbolLine(context, code)
+{
+    const tokens = context.tokensOf(code.file);
+    const at = FindDeclaration(tokens, code.symbol);
+    const found = at === NOT_FOUND
+        ? tokens.find(token => token.value === code.symbol)
+        : tokens[at];
+    if (!found)
+    {
+        fail(`${code.file} does not name ${code.symbol}`);
+    }
+    return found.line;
+}
+
+function featureLocations(source, context, file, feature)
+{
+    const key = feature[source.keyField];
+    const tokens = context.tokensOf(file);
+    const locations = [
+        locationFor(
+            key,
+            file,
+            PropertyLine(tokens, source.idField) ?? FIRST_LINE,
+            undefined,
+        ),
+    ];
+    const code = feature[source.codeField];
+    if (code)
+    {
+        locations.push({
+            ...locationFor(
+                key,
+                code.file,
+                symbolLine(context, code),
+                code.symbol,
+            ),
+            role: source.codeRole,
+        });
+    }
+    return locations;
+}
+
+/**
+ * The feature files of a folder that name a key (a status id): where the feature is defined, and
+ * the code its codeField names. Files that are not one feature are skipped.
+ */
+export function FeatureFilesSource(source, context)
+{
+    const keys = [];
+    const locations = [];
+    for (const file of jsonFilesUnder(context.root, source.folder))
+    {
+        const feature = JSON.parse(readFileSync(join(context.root, file), 'utf8'));
+        if (!feature?.[source.keyField])
+        {
+            continue;
+        }
+        keys.push(feature[source.keyField]);
+        locations.push(...featureLocations(source, context, file, feature));
+    }
+    return {
+        keys,
+        locations,
     };
 }

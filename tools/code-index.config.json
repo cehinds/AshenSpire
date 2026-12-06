@@ -129,12 +129,26 @@
       "idField": "id"
     },
     {
+      "name": "statusFeatures",
+      "type": "featureFiles",
+      "index": "status",
+      "role": "definition",
+      "codeRole": "handler",
+      "folder": "content/source/features",
+      "keyField": "statusId",
+      "idField": "id",
+      "codeField": "legacyCode"
+    },
+    {
       "type": "symbol",
       "index": "status",
       "role": "handler",
       "file": "src/engine/statuses.js",
       "symbol": "applyStatus",
-      "keysFrom": "statusRecords"
+      "keysFrom": [
+        "statusRecords",
+        "statusFeatures"
+      ]
     },
     {
       "type": "symbol",
@@ -142,7 +156,10 @@
       "role": "validator",
       "file": "src/model/validate/schemaWalks.js",
       "symbol": "schemaWalkProblems",
-      "keysFrom": "statusRecords"
+      "keysFrom": [
+        "statusRecords",
+        "statusFeatures"
+      ]
     },
     {
       "name": "schemas",

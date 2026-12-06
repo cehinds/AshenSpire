@@ -6,6 +6,7 @@ import { Tokenize } from './tokens.js';
 import {
     CallsSource,
     ComparisonsSource,
+    FeatureFilesSource,
     JsonRecordsSource,
     KindFilesSource,
     ListSource,
@@ -21,6 +22,7 @@ const SOURCE_TYPES = Object.freeze({
     calls: CallsSource,
     comparisons: ComparisonsSource,
     jsonRecords: JsonRecordsSource,
+    featureFiles: FeatureFilesSource,
     kindFiles: KindFilesSource,
 });
 
@@ -72,13 +74,16 @@ function makeContext(root)
             }
             return tokenCache.get(file);
         },
-        keysOf(name)
+        keysOf(names)
         {
-            if (!keysByName.has(name))
+            return [names].flat().flatMap((name) =>
             {
-                throw new Error(`code-index: keysFrom names no earlier source: ${name}`);
-            }
-            return keysByName.get(name);
+                if (!keysByName.has(name))
+                {
+                    throw new Error(`code-index: keysFrom names no earlier source: ${name}`);
+                }
+                return keysByName.get(name);
+            });
         },
         remember(name, keys)
         {
@@ -87,22 +92,25 @@ function makeContext(root)
     };
 }
 
-function checkRole(config, source)
+function checkRoles(config, source)
 {
-    if (!config.roles.includes(source.role))
+    for (const role of [source.role, source.codeRole].filter(Boolean))
     {
-        throw new Error(`code-index: unknown role ${source.role}`);
+        if (!config.roles.includes(role))
+        {
+            throw new Error(`code-index: unknown role ${role}`);
+        }
     }
 }
 
 function placed(location, source)
 {
-    const { key, ...place } = location;
+    const { key, role, ...place } = location;
     return {
         index: source.index,
         key,
         place: {
-            role: source.role,
+            role: role ?? source.role,
             ...place,
         },
     };
@@ -120,7 +128,7 @@ export async function BuildIndex(config, root)
     const indexes = {};
     for (const source of config.sources)
     {
-        checkRole(config, source);
+        checkRoles(config, source);
         const result = await SOURCE_TYPES[source.type](source, context, config);
         if (source.name)
         {
