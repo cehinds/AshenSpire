@@ -26,6 +26,12 @@
       "$note": "The shared StudioText toolkit: TextGroup(prefix) replaces per-module key tables, Notify(keyOrEntry, tokens, options) toasts a StudioText line, and CountText picks none/one/many forms. No listeners."
     },
     {
+      "id": "statusLabels",
+      "path": "./statusLabels.js",
+      "enabled": true,
+      "$note": "One shared reader for status names, keyword names and feature values (such as barrier poisePerStack) from statuses.json, keywords.json and features/*.json. No listeners."
+    },
+    {
       "id": "kitControlBinder",
       "path": "./kit/controlBinder.js",
       "enabled": true,

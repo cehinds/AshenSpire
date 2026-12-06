@@ -529,7 +529,7 @@
       "import": 3
     },
     "tools/score-studio/studio/sandbox.js": {
-      "import": 6
+      "import": 5
     },
     "tools/score-studio/studio/sandboxControls.js": {
       "import": 1

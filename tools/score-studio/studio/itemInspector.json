@@ -1,0 +1,93 @@
+{
+  "$note": "Item inspector rendering config, read by studio/itemInspector.js: item kinds, page element ids, CSS classes, tags, defaults, visibility matrix, and StudioText groups.",
+  "kinds": {
+    "relic": "relic",
+    "weapon": "weapon",
+    "armour": "armour"
+  },
+  "inspectLevel": "inspect",
+  "hiddenClass": "hidden",
+  "ids": {
+    "previewHost": "item-preview-host",
+    "traitSelector": "item-trait-selector",
+    "traitField": "item-trait-field",
+    "quickTraits": "item-quick-traits",
+    "scoreRaw": "item-score-raw",
+    "scoreDisc": "item-score-disc",
+    "scoreCp": "item-score-cp",
+    "scoreRank": "item-score-rank",
+    "name": "item-edit-name",
+    "conventionHint": "item-convention-hint",
+    "rarity": "item-edit-rarity",
+    "typeLabel": "item-edit-type-label",
+    "type": "item-edit-type",
+    "poiseDamage": "item-edit-poise-dmg",
+    "range": "item-edit-range",
+    "poise": "item-edit-poise",
+    "baseList": "item-type-base-list",
+    "traitEditor": "item-trait-editor-wrap",
+    "activeTraits": "item-active-traits",
+    "overrideEnabled": "item-override-enabled",
+    "overrideFields": "item-override-fields",
+    "overrideRank": "item-override-rank",
+    "overrideCp": "item-override-cp",
+    "scoreParts": "item-score-parts-list"
+  },
+  "classes": {
+    "quickChip": "q-chip",
+    "featureChip": "feature-chip",
+    "baseChip": "item-base-chip",
+    "featureScore": "feature-score",
+    "muted": "studio-muted",
+    "title": "fc-title",
+    "number": "fc-num",
+    "partRow": "score-part-row",
+    "removeButton": "s-btn s-btn-sm s-btn-warn"
+  },
+  "scoreClasses": {
+    "positive": "pos",
+    "negative": "neg",
+    "zero": "zero"
+  },
+  "tags": {
+    "row": "div",
+    "span": "span",
+    "option": "option",
+    "button": "button"
+  },
+  "buttonType": "button",
+  "selectedAttribute": "selected",
+  "defaults": {
+    "rarity": "common",
+    "range": "melee",
+    "poiseDamage": 1,
+    "armourPoise": 0,
+    "noDiscountText": "0"
+  },
+  "typeControlIds": {
+    "typeWrap": "item-edit-type-wrap",
+    "poiseDmgWrap": "item-edit-poise-dmg-wrap",
+    "rangeWrap": "item-edit-range-wrap",
+    "poiseWrap": "item-edit-poise-wrap"
+  },
+  "typeControlsShown": {
+    "weapon": {
+      "typeWrap": true,
+      "poiseDmgWrap": true,
+      "rangeWrap": true,
+      "poiseWrap": false
+    },
+    "armour": {
+      "typeWrap": true,
+      "poiseDmgWrap": false,
+      "rangeWrap": false,
+      "poiseWrap": true
+    }
+  },
+  "roundToTenths": 10,
+  "textGroups": {
+    "rows": "itemsTab.inspectorRows",
+    "basics": "itemsTab.basics",
+    "featureRows": "editorDock.featureRows"
+  }
+}

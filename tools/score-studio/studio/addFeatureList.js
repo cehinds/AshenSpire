@@ -1,6 +1,7 @@
 // The inspector's Add Feature list: every effect, status, keyword and tag a card can take.
 // The search box narrows it and picks the best match while typing.
 import editTable from './cardInspectorEdits.json' with { type: 'json' };
+import listConfig from './addFeatureList.json' with { type: 'json' };
 import { COMBAT_OPCODES } from '../../../src/model/schemas.js';
 import { ActiveCustomTags } from '../../../src/model/customTags.js';
 import { state, StudioUi } from './studioState.js';
@@ -11,42 +12,43 @@ import {
 } from './addFeatureSearch.js';
 import { StudioText } from '../studioText.js';
 import { DomIds } from './kit/studioConfig.js';
+import {
+    CountText,
+    TextGroup,
+} from './kit/text.js';
+import {
+    BarrierPoisePerStack,
+    KeywordDisplayName,
+    StatusLabel,
+} from './statusLabels.js';
 import { StanceTagEntries } from './stanceTags.js';
 
 const ADD_FEATURE_SELECT_ID = DomIds.addFeatureSelect;
-const ADD_FEATURE_SEARCH_ID = 'add-feature-search';
+const ADD_FEATURE_SEARCH_ID = editTable.featureFieldIds.addSearch;
 const SEARCH_WORD_BREAK = /\s+/;
-const SCORING_NOTE_PREFIX = '$';
-const EFFECT_VALUE_PREFIX = 'effect:';
-const STATUS_VALUE_PREFIX = 'status:';
-const KEYWORD_VALUE_PREFIX = 'kw:';
-const APPLY_STATUS_OP = 'applyStatus';
-const TAG_VALUE_PREFIX = 'tag:';
-const GROUP_TAG = 'optgroup';
-const OPTION_TAG = 'option';
-const GROUP_OPTION_SELECTOR = `${GROUP_TAG} ${OPTION_TAG}`;
-const AddFeatureText = Object.freeze({
-    prompt: 'editorDock.addFeature.prompt',
-    noMatch: 'editorDock.addFeature.noMatch',
-    matchOne: 'editorDock.addFeature.matchOne',
-    matchMany: 'editorDock.addFeature.matchMany',
-    searchPlaceholder: 'editorDock.addFeature.searchPlaceholder',
-    statusOption: 'editorDock.addFeature.statusOption',
-    keywordOption: 'editorDock.addFeature.keywordOption',
-    effectPrefix: 'editorDock.addFeature.effects.',
-    statusLabelPrefix: 'editorDock.addFeature.statusLabels.',
-    effectsGroup: 'weightsTab.groups.effects',
-    statusesGroup: 'weightsTab.groups.statuses',
-    keywordsGroup: 'weightsTab.groups.keywords',
-    tagsGroup: 'weightsTab.groups.tags',
-});
+const SCORING_NOTE_PREFIX = listConfig.scoringNotePrefix;
+const EFFECT_VALUE_PREFIX = listConfig.prefixes.effect;
+const STATUS_VALUE_PREFIX = listConfig.prefixes.status;
+const KEYWORD_VALUE_PREFIX = listConfig.prefixes.keyword;
+const APPLY_STATUS_OP = listConfig.applyStatusOp;
+const GAIN_BARRIER_OP = listConfig.gainBarrierOp;
+const TAG_VALUE_PREFIX = listConfig.prefixes.tag;
+const GROUP_TAG = listConfig.tags.group;
+const OPTION_TAG = listConfig.tags.option;
+const GROUP_OPTION_SELECTOR = listConfig.groupOptionSelector;
+const addFeatureText = TextGroup(listConfig.textGroups.addFeature);
+const weightsGroupText = TextGroup(listConfig.textGroups.weightsGroups);
+const withKeyText = TextGroup(listConfig.textGroups.rowLabels);
 // Tags listed even without a weight of their own, by exact key or by prefix.
 const AddFeatureTags = editTable.addFeatureTags;
 
 function effectLabel(op)
 {
-    const ownKey = `${AddFeatureText.effectPrefix}${op}`;
-    const ownLabel = StudioText(ownKey);
+    const ownKey = `${listConfig.textGroups.effects}${listConfig.keySeparator}${op}`;
+    const tokens = op === GAIN_BARRIER_OP
+        ? { poisePerStack: BarrierPoisePerStack() }
+        : undefined;
+    const ownLabel = StudioText(ownKey, tokens);
     return ownLabel !== ownKey
         ? ownLabel
         : Capitalise(op);
@@ -68,21 +70,11 @@ export function EffectOptions()
         .map(effectOption);
 }
 
-// A status with its own words in addFeature.statusLabels shows them; the rest show their id.
-function statusLabel(id)
-{
-    const ownKey = `${AddFeatureText.statusLabelPrefix}${id}`;
-    const ownLabel = StudioText(ownKey);
-    return ownLabel !== ownKey
-        ? ownLabel
-        : StudioText(AddFeatureText.statusOption, { id });
-}
-
 function statusOption(id)
 {
     return [
         `${STATUS_VALUE_PREFIX}${id}`,
-        statusLabel(id),
+        addFeatureText.statusOption({ id: StatusLabel(id) }),
     ];
 }
 
@@ -90,7 +82,7 @@ function keywordOption(id)
 {
     return [
         `${KEYWORD_VALUE_PREFIX}${id}`,
-        StudioText(AddFeatureText.keywordOption, { id }),
+        addFeatureText.keywordOption({ id: KeywordDisplayName(id) }),
     ];
 }
 
@@ -142,7 +134,10 @@ export function TagOptions()
         .sort(([first], [second]) => first.localeCompare(second))
         .map(([key, label]) => [
             `${TAG_VALUE_PREFIX}${key}`,
-            `${label} (${key})`,
+            withKeyText.withKey({
+                name: label,
+                key,
+            }),
         ]);
     return stanceTagOptions(options);
 }
@@ -182,16 +177,19 @@ function placeholderText(words, matched)
 {
     if (!words.length)
     {
-        return StudioText(AddFeatureText.prompt);
+        return addFeatureText.prompt();
     }
     if (!matched)
     {
-        return StudioText(AddFeatureText.noMatch);
+        return addFeatureText.noMatch();
     }
-    const countKey = matched === 1
-        ? AddFeatureText.matchOne
-        : AddFeatureText.matchMany;
-    return StudioText(countKey, { count: matched });
+    return CountText(
+        {
+            one: addFeatureText.matchOne,
+            many: addFeatureText.matchMany,
+        },
+        matched,
+    );
 }
 
 // Appends each group's matches; returns how many options exist and how many matched.
@@ -268,10 +266,10 @@ export function PopulateAddFeatureDropdown()
     const statusIds = Object.keys(state.scoring.statuses || {}).sort();
     const keywordIds = Object.keys(state.scoring.keywords || {}).sort();
     StudioUi.addFeatureGroups = {
-        [StudioText(AddFeatureText.effectsGroup)]: EffectOptions(),
-        [StudioText(AddFeatureText.statusesGroup)]: statusIds.map(statusOption),
-        [StudioText(AddFeatureText.keywordsGroup)]: keywordIds.map(keywordOption),
-        [StudioText(AddFeatureText.tagsGroup)]: TagOptions(),
+        [weightsGroupText.effects()]: EffectOptions(),
+        [weightsGroupText.statuses()]: statusIds.map(statusOption),
+        [weightsGroupText.keywords()]: keywordIds.map(keywordOption),
+        [weightsGroupText.tags()]: TagOptions(),
     };
     RenderAddFeatureOptions();
     StudioUi.rebuildQuickChips?.();
@@ -279,7 +277,7 @@ export function PopulateAddFeatureDropdown()
 
 // Rebuild the select from the search box: each search word must appear in the option's text.
 // A search with matches picks the first, so its description shows and Add (or Enter) adds it.
-export function RenderAddFeatureOptions({ pickBest = false } = {})
+export function RenderAddFeatureOptions({ pickBest = listConfig.defaultPickBest } = {})
 {
     const select = document.getElementById(ADD_FEATURE_SELECT_ID);
     const search = document.getElementById(ADD_FEATURE_SEARCH_ID);
@@ -293,7 +291,7 @@ export function RenderAddFeatureOptions({ pickBest = false } = {})
     placeholder.textContent = placeholderText(words, matched);
     if (search)
     {
-        search.placeholder = StudioText(AddFeatureText.searchPlaceholder, { total });
+        search.placeholder = addFeatureText.searchPlaceholder({ total });
     }
     pickSearchOption(
         select,
