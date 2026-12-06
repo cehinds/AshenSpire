@@ -387,8 +387,6 @@
   "triggersSection": {
     "$note": "The Triggers section (E6): one row per card trigger, event then its first effect. + Add picks an event, then an effect from the Effects list. The event ids and presets are in studio/config/cardTriggers.json.",
     "addPrefixes": ["effect:", "status:"],
-    "hiddenEffects": ["effect:moveCards", "effect:modifyCards"],
-    "$note_hiddenEffects": "Effects + Add does not offer on a trigger: the card-zone moves, which choose cards and so need a played card (the validator refuses their choosing forms).",
     "ranges": {
       "$note": "What a typed trigger amount takes, by the effect's count field.",
       "stacks": { "min": 1, "max": 99, "whole": true },
