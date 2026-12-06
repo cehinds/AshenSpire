@@ -693,6 +693,15 @@ if (CORE) try {
   zoomExtra++;
   console.error('FAIL  Card removal and touch flick regressions:', error);
 }
+if (CORE) try {
+  const { runCharacterReplayCoverageTests } = await import('./character-replay-coverage.test.mjs');
+  const result = runCharacterReplayCoverageTests();
+  console.log(`PASS  Character replay snapshot covers the roster: ${result.checks} checks`);
+  zoomPassed++;
+} catch (error) {
+  zoomExtra++;
+  console.error('FAIL  Character replay snapshot covers the roster:', error);
+}
 // The bundler rewrites `import { x } from` into a load-time destructure, so a
 // named import of a module that is still loading (an import cycle) is undefined
 // for good, while Node's ESM live bindings hide it from every other test here.
