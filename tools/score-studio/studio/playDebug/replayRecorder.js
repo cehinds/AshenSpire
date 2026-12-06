@@ -10,10 +10,14 @@ import {
 import { ObservePlayDebug } from './playDebugChannel.js';
 import { SessionState } from './fightSession.js';
 
-const collector = CreateCollector();
 const listeners = new Set();
 const NONE = 0;
-const session = SessionState('recorder', () => ({ fight: null }));
+// The count of commands belongs to the fight's session, so a new fight reads 0 at once, whatever
+// order the listeners run in.
+const session = SessionState('recorder', () => ({
+    fight: null,
+    collector: CreateCollector(),
+}));
 
 function frameAddress()
 {
@@ -29,7 +33,7 @@ function onMessage(kind, payload)
 {
     if (kind === protocol.watch.toStudio.fight)
     {
-        collector.Reset();
+        session.collector.Reset();
         session.fight = {
             seed: String(payload.seed),
             ...AddressParts(frameAddress()),
@@ -37,7 +41,7 @@ function onMessage(kind, payload)
         notify();
         return;
     }
-    if (collector.Feed(kind, payload))
+    if (session.collector.Feed(kind, payload))
     {
         notify();
     }
@@ -59,7 +63,7 @@ export function SubscribeRecording(listener)
 /** How many commands the fight on screen has run. */
 export function RecordedCount()
 {
-    return collector.Commands().length;
+    return session.collector.Commands().length;
 }
 
 /** The fight so far as { seed, setup, params, commands, checks }, or null before a fight. */
@@ -69,7 +73,7 @@ export function CurrentRecording()
     {
         return null;
     }
-    const commands = collector.Commands();
+    const commands = session.collector.Commands();
     return {
         ...session.fight,
         commands: commands.map((command) => command.intent),
@@ -80,18 +84,18 @@ export function CurrentRecording()
 /** The index of the last command a player stepped (not an ungated one), or -1 when none. */
 export function LastGatedIndex()
 {
-    return collector.Commands().findLastIndex((command) => IsGatedIntent(command.intent));
+    return session.collector.Commands().findLastIndex((command) => IsGatedIntent(command.intent));
 }
 
 /** True when a recording has at least one command. */
 export function HasRecording()
 {
-    return session.fight !== null && collector.Commands().length > NONE;
+    return session.fight !== null && session.collector.Commands().length > NONE;
 }
 
 /** Keeps the first `count` commands: the fight is being put back to that point. */
 export function TruncateRecording(count)
 {
-    collector.Truncate(count);
+    session.collector.Truncate(count);
     notify();
 }

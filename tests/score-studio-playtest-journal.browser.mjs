@@ -30,6 +30,8 @@ const LAST_DAMAGE = '12';
 const NUMBER = /(\d+) damage/;
 const HAND_CARD = '.card[data-instance-id]';
 const PATCHED_HP = 3;
+const DAMAGE_POLLS = 20;
+const DAMAGE_POLL_MS = 500;
 const HP_PATH = 'e1.hp';
 const ORIGINAL_HP = 36;
 const EDITED_HP = 30;
@@ -120,6 +122,20 @@ async function damageShown(page, cardId)
     return Number(NUMBER.exec((await HandTexts(page))[index])[1]);
 }
 
+// The carried edit reaches the new fight a moment after its hand shows, so wait for it.
+async function waitForDamage(page, cardId, wanted)
+{
+    for (let attempt = 0; attempt < DAMAGE_POLLS; attempt += 1)
+    {
+        if (await damageShown(page, cardId) === wanted)
+        {
+            return;
+        }
+        await Pause(DAMAGE_POLL_MS);
+    }
+    assert.equal(await damageShown(page, cardId), wanted, 'the new fight opens with the last edit');
+}
+
 async function assertNewFightStartsNewJournal(browser, server)
 {
     const { page, errors } = await OpenPlaytest(browser, server);
@@ -132,8 +148,9 @@ async function assertNewFightStartsNewJournal(browser, server)
     await RunDebugActionInStudio(page, 'healPlayer', {});
     await WaitForCommands(page, 3);
     await editDamage(page, cardId, LAST_DAMAGE);
-    await startNewFight(page);
     const expected = await damageShown(page, cardId);
+    await startNewFight(page);
+    await waitForDamage(page, cardId, expected);
     for (let count = 1; count <= 3; count += 1)
     {
         await RunDebugActionInStudio(page, 'healPlayer', {});
@@ -374,6 +391,36 @@ async function assertRewoundMarkKeepsItsBefore(browser, server)
     await page.close();
 }
 
+// A restart carries the pending edits into the new fight at command 0, not at the old fight's count.
+async function assertRestartCarriesEditsAtZero(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const cardId = (await HandCards(page))[PLAYED_INDEX].id;
+    for (let count = 1; count <= REPLAY_COMMANDS; count += 1)
+    {
+        await RunDebugActionInStudio(page, 'healPlayer', {});
+        await WaitForCommands(page, count);
+    }
+    await editDamage(page, cardId, BIG_DAMAGE);
+    const edited = await damageShown(page, cardId);
+    await startNewFight(page);
+    await waitForDamage(page, cardId, edited);
+    const carried = await page.evaluate(async () =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        return state.LiveJournal().map((entry) => entry.at);
+    });
+    assert.ok(carried.length > 0, 'the edit was carried into the new fight');
+    assert.ok(carried.every((at) => at === 0), 'every carried entry is at command 0');
+    assert.equal(await damageShown(page, cardId), edited, 'the new fight uses the carried value');
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 1);
+    await stepBack(page);
+    assert.equal(await damageShown(page, cardId), edited, 'a rewind to command 0 keeps it');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -386,6 +433,7 @@ async function run()
         await assertSavedReplayCarriesBaseline(browser, server);
         await assertShortenedReplayKeepsBaselines(browser, server);
         await assertRewoundMarkKeepsItsBefore(browser, server);
+        await assertRestartCarriesEditsAtZero(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally
