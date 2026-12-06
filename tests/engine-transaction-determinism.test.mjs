@@ -27,6 +27,8 @@ const SAVED_SMASH_FACTORS = [
   'sameStance',
   'idleWeakness'
 ];
+// The saved factors the Smash controls replay besides the Smash override itself: the prior lane they are compared with plays these too.
+const SAVED_SHARED_FACTORS = SAVED_SMASH_FACTORS.filter(name => name !== 'smashDefendOverride');
 
 // Exact resolved Dev profile at a1d31db6b5, runtime 521250500d421c9742b8877b11e395c5718e0fc218c1add1c27c85d338253772.
 // Archive SHA256: 40c87e9a705457ca0504cd44677f7e1a8cb630edb6a3ff5067439af7a6ca0324.
@@ -106,6 +108,11 @@ function preGearFight(setup, profile = legacyGearProfile(preRetreatProfile)) {
 function withSavedSmashFactors(combat)
 {
   combat.fixCoreRules = FixCoreFactorRules(combat.fixCoreRules, ...SAVED_SMASH_FACTORS);
+  return combat;
+}
+function withSavedSharedFactors(combat)
+{
+  combat.fixCoreRules = FixCoreFactorRules(combat.fixCoreRules, ...SAVED_SHARED_FACTORS);
   return combat;
 }
 function withoutSmashOverride(combat) {
@@ -283,8 +290,13 @@ for (const [index, [setup, expected]] of PINNED.entries()) {
 }
 
 // New Smash pins are additional controls; every historical array and pre-Smash pin above stays intact.
-// PERF1 adds only the saved Defend multiplier. Seed4242 has one Smash into Defend: HP 25 -> 30, Poise 5 -> 5.
+// PERF1 adds only the saved Defend multiplier. Seed4242 has one Smash into Defend: HP 20 -> 30 (the 1.5 Defend multiplier), Poise 5 -> 5.
 // That hit's HP/Poise receipts and subsequent HP snapshots change; event counts, turns and all RNG counters do not.
+// The prior lane of each Smash control: the pre-gear fight with the same saved stance and Idle factors, and no Smash override.
+const SMASH_PRIOR_PINNED = [
+  { log: '68cf1adf9990aeb4', state: 'c6e3c33473df1b35', events: 206, turn: 6 },
+  { log: '3afce7002277f9f5', state: 'fb9a6290f7100515', events: 224, turn: 6 },
+];
 const SMASH_PINNED = [
   [['PERF1', 'reaver'], { log: '68cf1adf9990aeb4', state: 'eacfc28e2dc8032a', events: 206, turn: 6 }, '4816d9fcd9685bed'],
   [[4242, 'reaver'], { log: 'fdf934402c9ab224', state: 'a6b2e1df58d8d7a6', events: 224, turn: 6 }, '7aa94d079bcf9a9b'],
@@ -299,14 +311,14 @@ for (const [index, [setup, expected, incomingState]] of SMASH_PINNED.entries()) 
     assert.deepEqual(digest(current), expected);
     assert.deepEqual(digest(incoming), { ...expected, state: incomingState }, 'the genuine incoming profile reproduces its Dev golden');
     assertStatPolicyOnly(current, incoming);
-    const prior = play(preGearFight(setup), 5);
-    assert.deepEqual(digest(prior), PINNED[index][1], 'removing only the new Smash override reproduces the exact prior stat pin');
+    const prior = play(withSavedSharedFactors(preGearFight(setup)), 5);
+    assert.deepEqual(digest(prior), SMASH_PRIOR_PINNED[index], 'removing only the new Smash override reproduces the exact prior pin');
     assert.equal(current.eventLog.length, prior.eventLog.length);
     assert.equal(current.turn, prior.turn);
     assert.deepEqual(current.rng.getCounters(), prior.rng.getCounters());
     const changedHits = current.eventLog.flatMap((event, i) => event.type === 'damageDealt' && event.hpLoss !== prior.eventLog[i].hpLoss
       ? [[prior.eventLog[i].hpLoss, event.hpLoss, prior.eventLog[i].poiseDamage, event.poiseDamage]] : []);
-    assert.deepEqual(changedHits, index === 0 ? [] : [[25, 30, 5, 5]], 'only the documented Defend Smash hit changes HP and Poise');
+    assert.deepEqual(changedHits, index === 0 ? [] : [[20, 30, 5, 5]], 'only the documented Defend Smash hit changes HP and Poise');
     if (index === 0) {
       const restored = JSON.parse(JSON.stringify(stateData(current), replacer));
       delete restored.fixCoreRules.smashVsDefensive.defendDamageMultiplier;
