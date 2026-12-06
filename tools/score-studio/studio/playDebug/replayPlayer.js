@@ -18,7 +18,10 @@ import { ReplayAddress } from './replayAddress.js';
 import { ReplayWords } from './playWatchWords.js';
 import { ReplaySteps } from './replayStream.js';
 import { CreateReplayWatchdog } from './replayWatchdog.js';
-import { AdoptReplay } from './liveEditState.js';
+import {
+    AdoptReplay,
+    MarkReplayLoad,
+} from './liveEditState.js';
 import { BaselineLookup, LeadPatches } from './liveEditModel.js';
 
 const { toGame, watch } = protocol;
@@ -223,6 +226,10 @@ export function PlayReplay(record, step, options = {})
         record.commands.length,
     );
     finish();
+    if (!options.quiet)
+    {
+        MarkReplayLoad();
+    }
     state.pending = {
         record,
         count,

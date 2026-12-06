@@ -20,7 +20,7 @@ import {
     ChangeTiming,
     CountChanges,
     RewindJournal,
-    JournalWithApplyPoint,
+    JournalInOrder,
 } from './liveEditModel.js';
 
 const { patch, watch } = protocol;
@@ -43,6 +43,7 @@ const store = {
     journal: [],
     sessionBaselines: new Map(),
     waitingForApply: new Map(),
+    replayLoading: false,
     rewinding: false,
     keptAt: 0,
     keptIndex: 0,
@@ -311,6 +312,12 @@ export function AdoptReplay(record, count)
     notify();
 }
 
+/** The next fight is a replay being loaded: it takes its edits from the replay, not from Studio. */
+export function MarkReplayLoad()
+{
+    store.replayLoading = true;
+}
+
 /** Notes that Keep wrote the edits now: a rewind cannot go back past this many commands. */
 export function MarkKeptNow()
 {
@@ -406,26 +413,28 @@ export function SubscribeLiveChanges(listener)
     return () => listeners.delete(listener);
 }
 
-// The game says where in the fight an edit really applied; the journal records that point.
+// The game says where in the fight an edit really applied; the journal records that point. An
+// answer that the fight was replaced changes nothing: the rewind already decided what to keep.
 function moveToApplyPoint(payload)
 {
     const entry = store.waitingForApply.get(payload?.requestId);
     store.waitingForApply.delete(payload?.requestId);
-    if (!entry || !store.journal.includes(entry))
+    const failures = payload?.failed ?? [];
+    const replaced = failures.some((failure) => failure.reason === patch.reasons.replaced);
+    if (!entry || replaced || !Number.isInteger(payload.at) || !store.journal.includes(entry))
     {
         return;
     }
-    const replaced = (payload.failed ?? []).some((failure) => failure.reason === patch.reasons.replaced);
-    if (replaced)
-    {
-        store.journal = store.journal.filter((candidate) => candidate !== entry);
-        return;
-    }
-    if (!Number.isInteger(payload.at))
-    {
-        return;
-    }
-    store.journal = JournalWithApplyPoint(store.journal, entry, payload.at);
+    const keptEntries = new Set(store.journal.slice(NONE, store.keptIndex));
+    entry.at = payload.at;
+    store.journal = JournalInOrder(store.journal);
+    store.keptIndex = store.journal.filter((candidate) => keptEntries.has(candidate)).length;
+}
+
+/** The ids of the edits sent that the game has not answered yet. */
+export function PendingApplyIds()
+{
+    return [...store.waitingForApply.keys()];
 }
 
 function onResult(payload)
@@ -459,7 +468,12 @@ function onFight()
     {
         return;
     }
-    if (store.changes.size === NONE && store.liveValues.size === NONE && store.defValues.size === NONE)
+    const loading = store.replayLoading;
+    store.replayLoading = false;
+    const nothingOpen = store.changes.size === NONE
+        && store.liveValues.size === NONE
+        && store.defValues.size === NONE;
+    if (nothingOpen)
     {
         store.keptAt = NONE;
         CaptureLiveBaseline();
@@ -471,6 +485,11 @@ function onFight()
     store.sent = new Map();
     store.liveValues = new Map();
     store.acted = [];
+    // A fight a replay load starts gets the replay's edits alone, never what was open before.
+    if (loading)
+    {
+        store.defValues = new Map();
+    }
     send([...store.defValues.values()].map(defChange));
     RecomputeLiveChanges();
 }

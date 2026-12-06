@@ -463,6 +463,95 @@ async function assertAdoptedReplayRebuildsMarks(browser, server)
     await page.close();
 }
 
+// A stale "replaced" answer for an edit a rewind kept must not drop it from the journal.
+async function assertReplacedAnswerKeepsTheEdit(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 1);
+    const kept = await page.evaluate(async ({ path, before, value }) =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        const protocol = (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
+        state.SetLiveValue(path, value, before);
+        const gameWindow = document.getElementById('play-game-frame').contentWindow;
+        state.PendingApplyIds().forEach((requestId) => window.dispatchEvent(new MessageEvent('message', {
+            data: {
+                channel: protocol.channel,
+                version: protocol.version,
+                kind: protocol.patch.toStudio.result,
+                payload: {
+                    requestId,
+                    failed: [{ reason: protocol.patch.reasons.replaced }],
+                },
+            },
+            source: gameWindow,
+            origin: location.origin,
+        })));
+        return state.LiveJournal().length;
+    }, {
+        path: HP_PATH,
+        before: ORIGINAL_HP,
+        value: EDITED_HP,
+    });
+    assert.equal(kept, 1, 'the entry stays in the journal');
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 2);
+    await stepBack(page);
+    const mark = await page.evaluate(async () =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        return state.LiveChanges().live[0];
+    });
+    assert.equal(mark?.value, EDITED_HP, 'the next rewind keeps the edit');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+// Loading a replay starts a fight with the replay's own edits: an unkept edit made before the load
+// is not sent to it.
+async function assertReplayLoadDropsOpenDefEdits(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const { kinds: sent, applyKind } = await page.evaluate(async (def) =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        const protocol = (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
+        const gameWindow = document.getElementById('play-game-frame').contentWindow;
+        const original = gameWindow.postMessage;
+        const kinds = [];
+        gameWindow.postMessage = (message, ...rest) =>
+        {
+            kinds.push(message?.kind);
+            return original.call(gameWindow, message, ...rest);
+        };
+        state.SetDefValue(def.registry, def.id, def.path, def.edited, def.original);
+        kinds.length = 0;
+        state.MarkReplayLoad();
+        window.dispatchEvent(new MessageEvent('message', {
+            data: {
+                channel: protocol.channel,
+                version: protocol.version,
+                kind: protocol.watch.toStudio.fight,
+                payload: { seed: 'x' },
+            },
+            source: gameWindow,
+            origin: location.origin,
+        }));
+        gameWindow.postMessage = original;
+        return { kinds, applyKind: protocol.patch.toGame.apply };
+    }, {
+        registry: 'enemies',
+        id: 'test-boss',
+        path: 'threshold',
+        original: 60,
+        edited: 30,
+    });
+    assert.equal(sent.includes(applyKind), false, 'the open edit is not sent to the replay fight');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -477,6 +566,8 @@ async function run()
         await assertRewoundMarkKeepsItsBefore(browser, server);
         await assertRestartCarriesEditsAtZero(browser, server);
         await assertAdoptedReplayRebuildsMarks(browser, server);
+        await assertReplacedAnswerKeepsTheEdit(browser, server);
+        await assertReplayLoadDropsOpenDefEdits(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally

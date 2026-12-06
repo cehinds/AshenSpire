@@ -9,7 +9,7 @@ import { createRunState } from '../src/model/state.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { CreatePatcher } from '../src/dev/studioDebugPatch.js';
-import { JournalWithApplyPoint } from '../tools/score-studio/studio/playDebug/liveEditModel.js';
+import { JournalInOrder } from '../tools/score-studio/studio/playDebug/liveEditModel.js';
 
 const { toGame, toStudio } = protocol.patch;
 const NO_CHANGES = [];
@@ -67,15 +67,14 @@ test('a deferred patch reports the command count it applied at, after the queued
     assert.equal(payload.at, PLAYS_AHEAD);
 });
 
-test('the journal puts a deferred edit at the point it applied, in order', () =>
+test('the journal keeps its edits in the order they apply, the same objects', () =>
 {
     const early = { at: 1 };
-    const deferred = { at: 1 };
+    const deferred = { at: 3 };
     const later = { at: 2 };
-    const journal = [early, deferred, later];
-    const moved = JournalWithApplyPoint(journal, deferred, 3);
+    const moved = JournalInOrder([early, deferred, later]);
     assert.deepEqual(moved.map((entry) => entry.at), [1, 2, 3]);
-    assert.equal(moved[0], early);
+    assert.equal(moved[2], deferred);
 });
 
 test('a deferred patch is refused when the fight it was made in has been replaced', () =>
