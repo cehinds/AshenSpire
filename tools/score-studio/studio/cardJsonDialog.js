@@ -24,7 +24,7 @@ import {
 import { SetCustomizationView } from './views.js';
 import { WriteStoredJson } from './studioEnv.js';
 import { ResetSectionOrder } from './sectionOrder.js';
-import { DomEvents } from './kit/dom.js';
+import { DomEvent } from './kit/dom.js';
 import {
     Notify,
     TextGroup,
@@ -49,7 +49,7 @@ const DialogPartId = Object.freeze(dialogConfig.dialog.partIds);
 const DialogPartClass = Object.freeze(dialogConfig.dialog.partClasses);
 const DIALOG_TAG = dialogConfig.dialog.tag;
 const LABELLED_BY_ATTRIBUTE = dialogConfig.dialog.labelledByAttribute;
-const CLICK_EVENT = DomEvents.click;
+const CLICK_EVENT = DomEvent.Click;
 const DialogAttribute = Object.freeze(dialogConfig.dialog.attributes);
 const BUTTON_CLASS = dialogConfig.dialog.buttonClass;
 const PRIMARY_BUTTON_CLASS = dialogConfig.dialog.primaryButtonClass;

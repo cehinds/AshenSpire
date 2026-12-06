@@ -10,7 +10,7 @@ import { RefreshGalleryArtSoon, ShowGallery } from './galleryView.js';
 import { RenderInspector } from './inspector.js';
 import { RenderItemInspector } from './itemInspector.js';
 import { RenderArtPreviewOnly, RenderArtTab } from './artTab.js';
-import { SelectorTemplate } from './kit/studioConfig.js';
+import { FillConfigTemplate } from './kit/studioConfig.js';
 import { TextGroup } from './kit/text.js';
 
 const ITEMS_TARGET = layersConfig.itemsTarget;
@@ -34,7 +34,7 @@ const contextText = TextGroup(layersConfig.textGroup);
 
 function listLayerCardSelector(idx)
 {
-    return SelectorTemplate(Selector.listLayerCardTemplate, { idx });
+    return FillConfigTemplate(Selector.listLayerCardTemplate, { idx });
 }
 
 function matchesCard(
@@ -188,7 +188,9 @@ function mirrorArtListControls(idx, layer)
     {
         return;
     }
-    const show = cardElement.querySelector(SelectorTemplate(Selector.layerEnabledTemplate, { idx }));
+    const show = cardElement.querySelector(
+        FillConfigTemplate(Selector.layerEnabledTemplate, { idx }),
+    );
     if (show)
     {
         show.checked = layer.enabled !== false;

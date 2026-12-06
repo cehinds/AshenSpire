@@ -3,6 +3,7 @@
   "ids": {
     "$note": "Element ids in index.html that more than one module looks up.",
     "addFeatureSelect": "add-feature-select",
+    "artPreviewSelect": "art-preview-card-select",
     "cardsGrid": "cards-grid"
   },
   "selectors": {

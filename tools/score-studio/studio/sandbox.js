@@ -24,7 +24,7 @@ import { StudioText } from '../studioText.js';
 import { StatusDisplayName } from './statusLabels.js';
 import { ReferenceFight } from './chargedCosts.js';
 import { resolveStudioDeck } from '../deckCatalog.js';
-import { DomEvents } from './kit/dom.js';
+import { DomEvent } from './kit/dom.js';
 import {
     Notify,
     TextGroup,
@@ -43,7 +43,7 @@ const SandboxClass = Object.freeze(sandboxConfig.classes);
 const IntentType = Object.freeze(sandboxConfig.intents);
 const OPTION_TAG = sandboxConfig.tags.option;
 const DIV_TAG = sandboxConfig.tags.div;
-const CLICK_EVENT = DomEvents.click;
+const CLICK_EVENT = DomEvent.Click;
 const panelText = TextGroup(sandboxConfig.textGroups.panels);
 const handText = TextGroup(sandboxConfig.textGroups.hand);
 const logText = TextGroup(sandboxConfig.textGroups.log);
