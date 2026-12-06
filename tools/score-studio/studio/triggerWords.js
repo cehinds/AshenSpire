@@ -1,11 +1,12 @@
-// The words a card trigger reads in: its event phrase and the once / per-turn tail, from
-// studioText/cardTriggers.json. Shared by the card text and the Triggers section.
+// The words a card trigger reads in: its event phrase (the events vocabulary) and the once /
+// per-turn tail (studioText/cardTriggers.json). Shared by the card text and the Triggers section.
 import triggerConfig from './config/cardTriggers.json' with { type: 'json' };
 import inspector from './workspace/config/inspector.json' with { type: 'json' };
 import { ExpandCustomTags } from '../../../src/model/customTags.js';
 import { ProjectEffectsLikeCard } from '../../../src/model/cardMechanicalProjection.js';
 import { tokenRe } from '../../../src/model/tokens.js';
 import { StudioText } from '../studioText.js';
+import { VOCAB_KINDS, VocabWords } from '../../../src/model/ruleVocab.js';
 
 const { text, flags, tagFilters, filterPredicates } = triggerConfig;
 const { words, tokens } = text;
@@ -28,14 +29,10 @@ function splitIdWords(eventId)
         .toLowerCase();
 }
 
-/** The phrase that follows "When" for an engine event id; unlabelled ids read as words. */
+/** The phrase that follows "When" for an engine event id; an id with no entry reads as words. */
 export function TriggerEventPhrase(eventId)
 {
-    const key = path(text.eventsPath, eventId);
-    const phrase = StudioText(key);
-    return phrase === key
-        ? splitIdWords(eventId)
-        : phrase;
+    return VocabWords(VOCAB_KINDS.events, eventId) ?? splitIdWords(eventId);
 }
 
 /** The words that close a trigger's sentence: once per combat, per-turn limit; empty for neither. */

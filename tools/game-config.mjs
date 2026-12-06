@@ -79,11 +79,23 @@ function artifact(path, id, version, root = ROOT)
 function referenced(base,path) { if (typeof path !== 'string') throw new Error(`${base}: expected file reference`); return relative(ROOT,resolve(ROOT,dirname(base),path)).split(sep).join('/'); }
 // These source modules execute the authored mechanic definitions in the live
 // browser. The generated data mirrors are derived from the canonical JSON.
+// The rule vocabulary is executable data: its files and generated module choose the handlers.
+const RULE_VOCAB_CONFIG_PATH = 'tools/rule-vocab.config.json';
+function ruleVocabRuntimePaths(root)
+{
+  const config = JSON.parse(readFileSync(inside(RULE_VOCAB_CONFIG_PATH, root), 'utf8'));
+  const vocabularyFiles = Object.values(config.vocabularies)
+    .map((fileName) => `${config.gameDirectory}/${fileName}`);
+  return [RULE_VOCAB_CONFIG_PATH, config.generatedModule, ...vocabularyFiles];
+}
 const MECHANIC_RUNTIME_SOURCES = Object.freeze([
   'content/source/fixCoreMechanics.json',
   'content/source/spellTraditions.json',
   'engine/runtime/bindings.mjs',
   'src/model/formulas.js',
+  'src/model/formulaHandlers.js',
+  'src/model/ruleVocab.js',
+  'src/engine/conditionHandlers.js',
   'src/model/fixCoreMechanics.js',
   'src/model/retreatRuleFaces.js',
   'src/model/spellTraditions.js',
@@ -100,7 +112,7 @@ export function collectMechanicsRuntimeArtifacts(root = ROOT) {
   // Feature files feed combat both through placeholders and directly (Bonus Poise per stack).
   const featurePaths = AllFeatureSourcePaths(resolve(root, COMPOSED_SOURCE_PREFIX))
     .map(path => `${COMPOSED_SOURCE_PREFIX}${path}`);
-  const paths=['engine/mechanics/index.json',...MECHANIC_RUNTIME_SOURCES,...featurePaths];
+  const paths=['engine/mechanics/index.json',...MECHANIC_RUNTIME_SOURCES,...ruleVocabRuntimePaths(root),...featurePaths];
   const index=JSON.parse(readFileSync(inside(paths[0],root),'utf8'));
   const seen=new Set();
   for(const entry of [...index.mechanics].sort((a,b)=>a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) {
