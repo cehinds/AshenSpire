@@ -609,8 +609,8 @@
           "tests/fixtures/card-id-allowlist.json"
         ],
         "allowlistCeiling": {
-          "files": 673,
-          "ids": 2900
+          "files": 671,
+          "ids": 2894
         }
       }
     },
@@ -11527,32 +11527,19 @@
       "$note": "A seeded fight plays to the same log, state and RNG position whatever caches",
       "on": true,
       "tests": {
-        "legacy-rules fight ${setup[0]}/${setup[1]} still reproduces the pre-ruling digest": false,
-        "roll-legacy fight ${setup[0]}/${setup[1]} under the Broken rule reproduces its digest": false,
-        "pre-batch-2 fight ${setup[0]}/${setup[1]} still reproduces the digest from before the Wave 2.5 rules": false,
-        "pre-W25-F fight ${setup[0]}/${setup[1]} still reproduces the digest from before spell costs and flux": false,
-        "pre-no-caps fight ${setup[0]}/${setup[1]} still reproduces the digest from before statusCaps": false,
-        "pre-batch-5 fight ${setup[0]}/${setup[1]} still reproduces the digest from before the Counter stack rule": false,
-        "pre-Evade-cards fight ${setup[0]}/${setup[1]} still reproduces the digest from before Quickstep's Counter stack": false,
-        "pre-theme-B fight ${setup[0]}/${setup[1]} still reproduces the digest from before the 2026-11-17 status and stance rules": false,
-        "pre-gear seeded fight ${seed} reproduces its stat-policy log, final state and RNG position": false,
-        "pre-Retreat pre-gear Smash fight ${setup[0]}/${setup[1]} matches genuine Dev and preserves pre-ruling controls": false,
-        "derived Gear-parent pre-type fight ${setup[0]}/${setup[1]} preserves incoming Smash goldens": false,
+        "legacy-rules fight ${setup[0]}/${setup[1]} still reproduces the pre-ruling digest": true,
+        "roll-legacy fight ${setup[0]}/${setup[1]} under the Broken rule reproduces its digest": true,
+        "pre-batch-2 fight ${setup[0]}/${setup[1]} still reproduces the digest from before the Wave 2.5 rules": true,
+        "pre-W25-F fight ${setup[0]}/${setup[1]} still reproduces the digest from before spell costs and flux": true,
+        "pre-no-caps fight ${setup[0]}/${setup[1]} still reproduces the digest from before statusCaps": true,
+        "pre-batch-5 fight ${setup[0]}/${setup[1]} still reproduces the digest from before the Counter stack rule": true,
+        "pre-Evade-cards fight ${setup[0]}/${setup[1]} still reproduces the digest from before Quickstep's Counter stack": true,
+        "pre-theme-B fight ${setup[0]}/${setup[1]} still reproduces the digest from before the 2026-11-17 status and stance rules": true,
+        "pre-gear seeded fight ${seed} reproduces its stat-policy log, final state and RNG position": true,
+        "pre-Retreat pre-gear Smash fight ${setup[0]}/${setup[1]} matches genuine Dev and preserves pre-ruling controls": true,
+        "derived Gear-parent pre-type fight ${setup[0]}/${setup[1]} preserves incoming Smash goldens": true,
         "current Retreat and gear seeded fight ${setup[0]}/${setup[1]} keeps real stat ownership, preview receipts and deterministic play": true,
         "the shared-profile decision follows the live state, not an earlier answer": true
-      },
-      "reasons": {
-        "legacy-rules fight ${setup[0]}/${setup[1]} still reproduces the pre-ruling digest": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "roll-legacy fight ${setup[0]}/${setup[1]} under the Broken rule reproduces its digest": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-batch-2 fight ${setup[0]}/${setup[1]} still reproduces the digest from before the Wave 2.5 rules": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-W25-F fight ${setup[0]}/${setup[1]} still reproduces the digest from before spell costs and flux": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-no-caps fight ${setup[0]}/${setup[1]} still reproduces the digest from before statusCaps": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-batch-5 fight ${setup[0]}/${setup[1]} still reproduces the digest from before the Counter stack rule": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-Evade-cards fight ${setup[0]}/${setup[1]} still reproduces the digest from before Quickstep's Counter stack": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-theme-B fight ${setup[0]}/${setup[1]} still reproduces the digest from before the 2026-11-17 status and stance rules": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-gear seeded fight ${seed} reproduces its stat-policy log, final state and RNG position": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "pre-Retreat pre-gear Smash fight ${setup[0]}/${setup[1]} matches genuine Dev and preserves pre-ruling controls": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it.",
-        "derived Gear-parent pre-type fight ${setup[0]}/${setup[1]} preserves incoming Smash goldens": "Old test: replays a fight against a digest recorded before later JSON retunes. Off until a data-driven test replaces it."
       }
     },
     "tests/engine.test.js": {
@@ -16991,6 +16978,7 @@
         "a live enemy retreat at reach leaves the pair at reach": true,
         "an old policy and engagement state with no maxRange keeps three bands": true,
         "Core enemy AI never plans a retreat while the fight is at the cap": true,
+        "no enemy that owns a retreat plans one while the live fight is at the cap, on any seed": true,
         "card labels read the cap: Ranged reads Reach, melee and reach stay, no cap shows as authored": true,
         "an upgrade never offers Reach to Ranged under the cap, and still offers Melee to Reach": true
       }
@@ -21447,7 +21435,7 @@
       "$note": "Stat-buff cards exhaust (owner, 2026-11-19; SPEC §4.8b \"Stat-buff cards exhaust\"). Every player card that grants Strength or",
       "on": true,
       "tests": {
-        "the stat-buff list is exactly the player cards in the Core profile that grant Strength or Dexterity": true,
+        "the named stat-buff cards stay in the Core profile, and any authored one follows the same Exhaust rule": true,
         "each stat-buff card exhausts at base, and its upgrade removes Exhaust and keeps the rest of the upgrade": true,
         "played in a Core fight, a base stat-buff card goes to the exhaust pile and its upgrade goes to discard": true,
         "the dev profile saved before this change keeps its original stat-buff definitions": true

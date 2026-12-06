@@ -16,11 +16,12 @@ import { grantAbilityCharge, beginAbilityTurn, matchingAbilityCharges } from '..
 import { computeTokenBindings, validateEffects, validatePredicate } from '../src/model/validate.js';
 import { skillXpReceipt } from '../src/engine/skillXp.js';
 import { StanceModuleFactors } from './helpers/mech-c.mjs';
-// Core with the fixture stance advantage, which ships as x1 (owner ruling 2026-11-28).
+import { MANEUVERS_ON_MODULES } from './helpers/maneuvers-on.mjs';
+// Core with the fixture stance advantage (it ships as x1) on the old maneuvers, which Many Forms needs.
 const CORE_WITH_ADVANTAGE = {
   formatVersion: 1,
   core: 'ashen.core@2.0.0',
-  modules: { stances: StanceModuleFactors() },
+  modules: { stances: { ...MANEUVERS_ON_MODULES.stances, ...StanceModuleFactors() } },
 };
 
 // The fixture pins its own Stamina and Mana: costRule 'fixed' opts it out of the cost formula (SPEC §4.3a).
