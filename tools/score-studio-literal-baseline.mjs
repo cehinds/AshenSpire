@@ -4,6 +4,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { RatchetMax } from './ratchet-max.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_ALLOWLIST = 'tests/fixtures/score-studio-literal-allowlist.json';
@@ -11,6 +12,7 @@ const FLAGS = Object.freeze(
     {
         allowlist: '--allowlist',
         write: '--write',
+        allowRaise: '--allow-raise',
     },
 );
 const JSON_INDENT = 2;
@@ -18,7 +20,6 @@ const COUNT_WIDTH = 5;
 const POSIX_SEPARATOR = '/';
 const NEWLINE = '\n';
 const UNCAPPED = Number.POSITIVE_INFINITY;
-const ALWAYS_LISTED = -1;
 const BACKSLASH = '\\';
 const BACKTICK = '`';
 const QUOTES = new Set(
@@ -421,6 +422,7 @@ function parseArgs(argv)
     return {
         allowlist,
         write: argv.includes(FLAGS.write),
+        allowRaise: argv.includes(FLAGS.allowRaise),
     };
 }
 
@@ -500,6 +502,51 @@ export function LoadAllowlist(path = DEFAULT_ALLOWLIST, root = ROOT)
     return JSON.parse(readFileSync(join(root, path), 'utf8'));
 }
 
+function listedEntries(allowlist, measured, allowRaise)
+{
+    const unlisted = allowlist.scan.unlistedMax;
+    const paths = new Set([...Object.keys(measured), ...Object.keys(allowlist.files)]);
+    const files = {};
+    const refused = [];
+    for (const path of [...paths].sort())
+    {
+        const previous = allowlist.files[path]?.max ?? unlisted;
+        const found = measured[path]?.total ?? 0;
+        const result = RatchetMax(previous, found, allowRaise);
+        if (result.refused)
+        {
+            refused.push(`${path}: ${found} > ${previous}`);
+        }
+        if (result.next > unlisted)
+        {
+            files[path] = { max: result.next };
+        }
+    }
+    return {
+        files,
+        refused,
+    };
+}
+
+// The files section after a register run. With an unlistedMax the baseline only shrinks: a
+// raise is refused unless allowRaise, and an entry at the unlisted max or a gone file is dropped.
+export function RegisterMaxes(allowlist, measured, allowRaise)
+{
+    if (allowlist.scan.unlistedMax !== undefined)
+    {
+        return listedEntries(allowlist, measured, allowRaise);
+    }
+    const files = {};
+    for (const [path, counts] of Object.entries(measured))
+    {
+        files[path] = { max: counts.total };
+    }
+    return {
+        files,
+        refused: [],
+    };
+}
+
 function main()
 {
     const options = parseArgs(process.argv.slice(2));
@@ -510,14 +557,8 @@ function main()
     {
         return;
     }
-    const files = {};
-    for (const [path, counts] of Object.entries(measured))
-    {
-        if (counts.total > (allowlist.scan.unlistedMax ?? ALWAYS_LISTED))
-        {
-            files[path] = { max: counts.total };
-        }
-    }
+    const { files, refused } = RegisterMaxes(allowlist, measured, options.allowRaise);
+    refused.forEach(line => console.log(`refused: ${line}`));
     const updated = {
         ...allowlist,
         files,

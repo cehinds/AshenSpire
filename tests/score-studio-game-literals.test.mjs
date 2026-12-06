@@ -15,14 +15,22 @@ import {
     LoadAllowlist,
     MaxFor,
     MeasureFiles,
+    RegisterMaxes,
 } from '../tools/score-studio-literal-baseline.mjs';
 
 const ALLOWLIST_PATH = 'tests/fixtures/game-literal-allowlist.json';
-const REFRESH_COMMAND = 'npm run literals:register-game';
 const TEMP_PREFIX = 'game-literals-';
 const PLANTED_FILE = 'src/planted.js';
 const PLANTED_SOURCE = 'const label = \'new\';\nconst count = 7;\nconst other = \'two\';\n';
 const PLANTED_COUNT = 3;
+const LOWERED_BY = 4;
+const LOWERABLE_FILE = 'src/lowerable.js';
+const LOWERABLE_MAX = 6;
+const GONE_FILE = 'src/gone.js';
+const GROWN_FILE = 'src/grown.js';
+const GROWN_COUNT = 5;
+const NEW_FILE = 'src/new.js';
+const NEW_COUNT = 2;
 
 const allowlist = LoadAllowlist(ALLOWLIST_PATH);
 const measured = MeasureFiles(allowlist.scan);
@@ -62,23 +70,6 @@ test('no game file holds more literals than its max', () =>
     assert.deepEqual(over, [], 'move the new literals to JSON instead of raising a max');
 });
 
-test('no max sits above its file count', () =>
-{
-    const under = Object.entries(allowlist.files)
-        .filter(([path, entry]) => measured[path] !== undefined && measured[path].total < entry.max)
-        .map(([path, entry]) => `${path}: ${measured[path].total} < ${entry.max}`);
-    assert.deepEqual(under, [], `lower these maxes, or run: ${REFRESH_COMMAND}`);
-});
-
-test('every allowlist entry names a scanned file above the unlisted max', () =>
-{
-    const stale = Object.entries(allowlist.files)
-        .filter(([path, entry]) => measured[path] === undefined
-            || entry.max <= allowlist.scan.unlistedMax)
-        .map(([path]) => path);
-    assert.deepEqual(stale, [], `remove these entries, or run: ${REFRESH_COMMAND}`);
-});
-
 test('a new file with literals and no entry is caught', () =>
 {
     withPlantedTree((root) =>
@@ -108,4 +99,50 @@ test('a file at its max passes', () =>
         const found = MeasureFiles(planted.scan, root);
         assert.deepEqual(FindOverMax(found, planted), []);
     });
+});
+
+test('a file that drops below its max passes without a register run', () =>
+{
+    withPlantedTree((root) =>
+    {
+        const planted = plantedAllowlist({ [PLANTED_FILE]: { max: PLANTED_COUNT + LOWERED_BY } });
+        const found = MeasureFiles(planted.scan, root);
+        assert.deepEqual(FindOverMax(found, planted), []);
+    });
+});
+
+function registerCase(allowRaise)
+{
+    const planted = plantedAllowlist({
+        [LOWERABLE_FILE]: { max: LOWERABLE_MAX },
+        [GONE_FILE]: { max: LOWERABLE_MAX },
+        [GROWN_FILE]: { max: 1 },
+    });
+    const measuredNow = {
+        [LOWERABLE_FILE]: { total: 1 },
+        [GROWN_FILE]: { total: GROWN_COUNT },
+        [NEW_FILE]: { total: NEW_COUNT },
+    };
+    return RegisterMaxes(planted, measuredNow, allowRaise);
+}
+
+test('register lowers maxes and drops gone files but never raises or adds', () =>
+{
+    const { files, refused } = registerCase(false);
+    assert.deepEqual(files, {
+        [LOWERABLE_FILE]: { max: 1 },
+        [GROWN_FILE]: { max: 1 },
+    });
+    assert.equal(refused.length, 2);
+});
+
+test('register raises and adds only with the allow-raise flag', () =>
+{
+    const { files, refused } = registerCase(true);
+    assert.deepEqual(files, {
+        [LOWERABLE_FILE]: { max: 1 },
+        [GROWN_FILE]: { max: GROWN_COUNT },
+        [NEW_FILE]: { max: NEW_COUNT },
+    });
+    assert.deepEqual(refused, []);
 });
