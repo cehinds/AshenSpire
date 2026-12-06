@@ -1441,15 +1441,40 @@
       "size": ""
     },
     {
+      "id": "statRulesFull",
+      "match": [
+        "content/source/attributes.json",
+        "content/source/derivedStatRules.json"
+      ],
+      "area": "Classes & characters",
+      "studio": "Full",
+      "where": "Game rules > Attributes, Stat formulas",
+      "gap": "",
+      "surface": "",
+      "size": ""
+    },
+    {
+      "id": "statRuleVocab",
+      "match": [
+        "content/source/combatScaling.json",
+        "content/source/entityModifiers.json",
+        "content/source/simpleCombatFlags.json"
+      ],
+      "area": "Engine contracts and catalogues",
+      "studio": "Internal",
+      "where": "engine vocabulary the model reads",
+      "gap": "",
+      "surface": "The names the engine looks rules up by; the rules themselves are edited in Stat formulas and System modules.",
+      "size": ""
+    },
+    {
       "id": "charactersNone",
       "match": [
         "games/ashenspire/packs/core/characters.json",
         "games/ashenspire/packs/core/stats.json",
         "content/source/characterCreation.json",
         "content/source/creationModes.json",
-        "content/source/attributes.json",
         "content/source/attributeRules.json",
-        "content/source/derivedStatRules.json",
         "content/source/companions.json",
         "content/source/classSkillFeats.json",
         "content/source/skillFeats.json"
@@ -1457,8 +1482,8 @@
       "area": "Classes & characters",
       "studio": "None",
       "where": "no section",
-      "gap": "Player class rows, base stats and level growth, character creation, attributes, derived stats, companions and skill feats have no form (enemy rows of characters.json come from the sheets).",
-      "surface": "Sections Player characters, Player stats, Character creation, Attributes, Companions, Skill feats.",
+      "gap": "Player class rows, base stats and level growth, character creation, attribute rules, companions and skill feats have no form (enemy rows of characters.json come from the sheets).",
+      "surface": "Sections Player characters, Player stats, Character creation, Companions, Skill feats.",
       "size": "M",
       "task": "CM3"
     },
