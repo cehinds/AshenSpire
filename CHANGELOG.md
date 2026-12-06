@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-06
 
-- **Score Studio playtest debugger** ([#3303](https://github.com/cehinds/AshenSpire/pull/3303), `0.7.5.528`). Watch a live fight, change values and keep or revert them, step back with the same dice, and scrub and edit boss phases. Keep checks a boss sheet before saving it.
+- **Score Studio playtest debugger** ([#3303](https://github.com/cehinds/AshenSpire/pull/3303), `0.7.5.530`). Watch a live fight, change values and keep or revert them, step back with the same dice, and scrub and edit boss phases. Keep checks a boss sheet before saving it.
 - **Score Studio reads status names and Barrier Poise from game files** ([#3305](https://github.com/cehinds/AshenSpire/pull/3305), `0.7.5.530`). Score Studio replaces duplicate status-label tables and hardcoded `+5 Poise` text with one shared reader over `statuses.json`, `keywords.json` and `barrier.json`, and moves editor constants into JSON. Status and keyword labels now reflect their authored names from game content.
 - **Score Studio text toolkit and JSON-driven module config** ([#3304](https://github.com/cehinds/AshenSpire/pull/3304), `0.7.5.528`). Score Studio replaces per-module wording tables and toast calls with one shared `kit/text.js` helper and moves touched module constants into JSON. Nothing looks or works differently.
 - **Fight replay check fixed** ([#3301](https://github.com/cehinds/AshenSpire/pull/3301), `0.7.5.526`). The recorded fights were re-saved after a formula change moved their version stamp. No fight plays out differently.
