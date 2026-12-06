@@ -306,6 +306,10 @@
         "owner",
         "opponent",
         "any"
+      ],
+      "cards": [
+        "self",
+        "event"
       ]
     },
     {

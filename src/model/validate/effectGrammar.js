@@ -16,10 +16,11 @@ import {
 } from '../schemas.js';
 import { FORMULA_OPS, FORMULA_OF, isFormula } from '../formulas.js';
 import { RANGES } from '../combatRanges.js';
-import { VOCAB_KINDS, VocabEntries } from '../ruleVocab.js';
+import { VOCAB_KINDS, VocabEntries, VocabEntry } from '../ruleVocab.js';
 import { STANCE_CHOICE_SELECTORS } from '../cardChoices.js';
 import { describe, isPlainObject } from './shared.js';
 import { RefusedChoiceEffect } from './triggerChoices.js';
+import { validateConditionTree } from './conditionTrees.js';
 
 const COMMON_EFFECT_FIELDS = ['op', 'target', 'amount', 'if', 'repeat', 'oncePerTurn', 'mode'];
 
@@ -521,7 +522,7 @@ export function validatePredicate(pred, path, vctx)
             err(`${path}.${key}`, `Unknown field '${key}' on predicate '${pred.p}'`);
         }
     }
-    const PRED_OF = [
+    const PRED_OF = VocabEntry(VOCAB_KINDS.conditions, pred.p)?.of ?? [
         'self',
         'owner',
         'player',
@@ -725,6 +726,7 @@ export function validatePredicate(pred, path, vctx)
             validatePredicate(pred.pred, `${path}.pred`, vctx);
             break;
         default:
+            validateConditionTree(pred, path, vctx);
             break;
     }
 }

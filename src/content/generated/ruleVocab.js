@@ -937,6 +937,10 @@ export const ruleVocab = {
         "owner",
         "opponent",
         "any"
+      ],
+      "cards": [
+        "self",
+        "event"
       ]
     },
     {
