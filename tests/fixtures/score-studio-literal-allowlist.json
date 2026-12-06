@@ -318,6 +318,12 @@
     "tools/score-studio/studio/featureBlocks.js": {
       "max": 0
     },
+    "tools/score-studio/studio/featureAudit.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/featureAuditModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/featureDefaults.js": {
       "max": 1
     },

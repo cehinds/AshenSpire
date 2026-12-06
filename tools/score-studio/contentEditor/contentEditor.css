@@ -1,5 +1,6 @@
 /* Score Studio "Game content" tab: dense list on the left, form on the right. */
 body.studio-body .content-editor {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -8,13 +9,19 @@ body.studio-body .content-editor {
 }
 body.studio-body .ce-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--studio-gap-2);
-  padding: var(--studio-gap-2) var(--studio-gap-3);
+  gap: 6px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--st-border);
   background: var(--st-surface);
 }
-body.studio-body .ce-section-select { min-width: 150px; }
+body.studio-body .ce-toolbar > button,
+body.studio-body .ce-toolbar > .ce-status {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+body.studio-body .ce-section-select { flex: 1 1 170px; min-width: 150px; max-width: 260px; }
 body.studio-body .ce-status {
   flex: 1;
   min-width: 0;
@@ -64,10 +71,11 @@ body.studio-body .ce-entry-value {
 }
 body.studio-body .ce-entry.is-selected .ce-entry-value { color: #dbe7ff; }
 body.studio-body .ce-form-pane {
+  container-type: inline-size;
   flex: 1;
   min-width: 0;
   overflow: auto;
-  padding: var(--studio-gap-3) var(--studio-gap-4);
+  padding: 12px 14px;
 }
 body.studio-body .ce-form-head {
   display: flex;
@@ -140,8 +148,9 @@ body.studio-body .ce-rows {
 }
 body.studio-body .ce-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--studio-gap-1);
+  gap: 6px;
   width: 100%;
 }
 body.studio-body .ce-row > .ce-control { flex: 1 1 90px; }
@@ -262,6 +271,18 @@ body.studio-body .ce-used-name {
   text-align: right;
 }
 body.studio-body .ce-used-empty { padding: var(--studio-gap-1) var(--studio-gap-2); color: var(--st-muted); }
+@container (max-width: 780px) {
+  body.studio-body .ce-list-pane { width: 210px; }
+}
+@container (max-width: 760px) {
+  body.studio-body .ce-form-row { flex-direction: column; align-items: stretch; }
+  body.studio-body .ce-used { position: static; width: 100%; }
+}
+@container (max-width: 460px) {
+  body.studio-body .ce-form-body { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  body.studio-body .ce-label { text-align: left; padding-top: 6px; }
+  body.studio-body .ce-problem { grid-column: 1; }
+}
 @media (max-width: 900px) {
   body.studio-body .ce-form-row { flex-direction: column; align-items: stretch; }
   body.studio-body .ce-used { position: static; width: auto; }
@@ -533,3 +554,9 @@ body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .
   gap: 6px;
   margin-top: 10px;
 }
+body.studio-body .ce-mod-target { flex: 1 1 160px; min-width: 130px; }
+body.studio-body .ce-mod-op { flex: 0 0 54px; }
+body.studio-body .ce-mod-delta { flex: 0 0 70px; }
+body.studio-body .ce-mod-cond { flex: 1 1 130px; min-width: 110px; }
+body.studio-body .ce-mod-cond-value { flex: 0 1 110px; min-width: 80px; }
+body.studio-body .ce-triggers-field { display: flex; flex-direction: column; gap: 4px; width: 100%; }
