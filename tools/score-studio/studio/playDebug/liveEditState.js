@@ -327,9 +327,10 @@ export function LiveBaselineOf(kind, id)
 export function SetLiveValue(path, value, before)
 {
     const known = store.liveValues.get(path);
+    const original = known?.before ?? before;
     store.liveValues.set(path, {
         path,
-        before: known?.before ?? before,
+        before: original,
         value,
     });
     send([
@@ -337,6 +338,7 @@ export function SetLiveValue(path, value, before)
             kind: patch.kinds.live,
             path,
             value,
+            before: original,
         },
     ]);
     notify();
@@ -350,6 +352,7 @@ export function RestoreLiveValues()
             kind: patch.kinds.live,
             path: entry.path,
             value: entry.before,
+            before: entry.value,
         }
     )));
     store.liveValues = new Map();
@@ -530,7 +533,7 @@ function deriveValueMarks(unkept)
     {
         live.set(change.path, {
             path: change.path,
-            before: store.liveValues.get(change.path)?.before ?? change.value,
+            before: live.get(change.path)?.before ?? change.before,
             value: change.value,
         });
     });
@@ -541,7 +544,7 @@ function deriveValueMarks(unkept)
             registry: change.registry,
             id: change.id,
             path: change.path,
-            before: store.defValues.get(key)?.before ?? change.before,
+            before: defs.get(key)?.before ?? change.before,
             value: change.value,
         });
     });

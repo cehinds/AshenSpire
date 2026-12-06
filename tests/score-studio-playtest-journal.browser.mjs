@@ -30,6 +30,9 @@ const LAST_DAMAGE = '12';
 const NUMBER = /(\d+) damage/;
 const HAND_CARD = '.card[data-instance-id]';
 const PATCHED_HP = 3;
+const HP_PATH = 'e1.hp';
+const ORIGINAL_HP = 36;
+const EDITED_HP = 30;
 const REPLAY_COMMANDS = 3;
 const freshStepsLeft = 50;
 const PASS_MESSAGE = 'PASS the journal belongs to one fight and Keep leaves the replay baseline.';
@@ -337,6 +340,40 @@ async function assertShortenedReplayKeepsBaselines(browser, server)
     await page.close();
 }
 
+// A set HP kept in the journal remembers what it replaced, so after a rewind past a Revert all the
+// mark still restores the value from before the edit.
+async function assertRewoundMarkKeepsItsBefore(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 1);
+    await page.evaluate(async ({ path, before, value }) =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        state.SetLiveValue(path, value, before);
+    }, {
+        path: HP_PATH,
+        before: ORIGINAL_HP,
+        value: EDITED_HP,
+    });
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 2);
+    await page.evaluate(async () =>
+    {
+        const actions = await import('/tools/score-studio/studio/playDebug/liveEditActions.js');
+        actions.RevertLiveChanges();
+    });
+    await stepBack(page);
+    const mark = await page.evaluate(async () =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        return state.LiveChanges().live[0];
+    });
+    assert.deepEqual([mark?.before, mark?.value], [ORIGINAL_HP, EDITED_HP], 'Revert all would restore the original');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -348,6 +385,7 @@ async function run()
         await assertNewFightIsFresh(browser, server);
         await assertSavedReplayCarriesBaseline(browser, server);
         await assertShortenedReplayKeepsBaselines(browser, server);
+        await assertRewoundMarkKeepsItsBefore(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally
