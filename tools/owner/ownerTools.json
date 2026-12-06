@@ -40,7 +40,8 @@
     "tests/registry.json",
     "engine/modules/characters/defaults.json",
     "engine/modules/stances/defaults.json",
-    "tools/score-studio/deckRules.json"
+    "tools/score-studio/deckRules.json",
+    "tools/score-studio/studio/workspace/config/labelParents.json"
   ],
   "editableExtensions": [
     ".json",
@@ -81,7 +82,7 @@
     {
       "label": "Build enemy sheets",
       "args": [
-        "tools/enemy-sheets.mjs",
+        "tools/character-sheets.mjs",
         "--write"
       ]
     },
@@ -160,7 +161,7 @@
     {
       "label": "Check enemy sheets",
       "args": [
-        "tools/enemy-sheets.mjs",
+        "tools/character-sheets.mjs",
         "--check"
       ]
     },
@@ -277,7 +278,7 @@
       "--host",
       "localhost"
     ],
-    "enemySheetFolder": "games/ashenspire/packs/core/enemies",
+    "enemySheetFolder": "games/ashenspire/packs/core/characters",
     "rebuildDelayMs": 200,
     "enemySheetStep": "Build enemy sheets",
     "enemySheetExtension": ".json",

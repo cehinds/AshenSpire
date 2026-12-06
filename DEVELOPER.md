@@ -1652,9 +1652,14 @@ portable file. Outputs and temporary/browser storage must stay on D: locally.
 
 ## Editing enemies
 
-Every Core enemy has a character sheet, `games/ashenspire/packs/core/enemies/<enemyId>.json` (the file name is the
+Every Core enemy has a character sheet, `games/ashenspire/packs/core/characters/<enemyId>.json` (the file name is the
 unique key and equals the enemy's `id`). The sheets are the source of truth for the `character.enemy` rows of
 `characters.json`; do not hand-edit those rows.
+
+Player characters have a sheet in the same folder, and `characters.json` is generated from all of them (it is
+no longer merged with its old rows). A player sheet holds `stats` (attributes, attributePriority, level),
+`equipment`, `relics`, `deck` (the same `{ "pool" | "card", "copies" }` entries as the row), `presentation` and `player`.
+Every sheet may carry an integer `order`, its position in `characters.json`; a sheet without one follows the ordered ones, by id.
 
 - **Stats:** `stats` (attributes, attributePriority, levelProfile, poiseMax, spFloor, mpFloor, hp). `hp` is optional: a whole number of 1 or more that replaces the attribute and level HP (row field `hpOverride`); Custom Climb `hpMult`, the floor step and `hpScaleByTier` still apply on top. `derived` is generated; edits are ignored.
 - **Equipment:** `equipment` (gear by slot) and `relics`, each `{ "slot", "ref" }`.
@@ -1673,5 +1678,5 @@ Each `ai` hint can reference a shared or declared range move with `legacyMove`.
 The sheet checker names invalid hint fields and the runtime adapter checks the resolved card payload.
 Author card hints only under `ai`. The sheet checker refuses `behaviour.cardHints` so it cannot replace them.
 
-After editing, run `node tools/enemy-sheets.mjs --write` (part of `node tools/jev.mjs regen`, which then also runs `tools/derived-tables.mjs`; run that yourself if you used --write alone); `--check` runs in `jev checks --fast`
+After editing, run `node tools/character-sheets.mjs --write` (part of `node tools/jev.mjs regen`, which then also runs `tools/derived-tables.mjs`; run that yourself if you used --write alone); `--check` runs in `jev checks --fast`
 and rejects unknown refs, duplicate ids and a stale `characters.json`. `--extract --force` rebuilds sheets from `characters.json` (use it if another tool, such as `tools/enemy-decks-convert.mjs`, rewrote the rows). Deleting a sheet and running `--write` removes that enemy.

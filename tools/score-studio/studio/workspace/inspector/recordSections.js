@@ -7,9 +7,11 @@ import { Modal } from '../kit/modal.js';
 import { KindOf } from '../kinds/kindRegistry.js';
 import { EditRecordField } from '../kinds/kindActions.js';
 import {
+    FieldText,
     FieldTypes,
     FindRecord,
     HeldBy,
+    RecordName,
     RefChoices,
 } from '../kinds/kindRecords.js';
 import { ChoiceRowNode } from './choiceRows.js';
@@ -90,7 +92,7 @@ function valueRow(kindId, record, field)
         return refRow(kindId, record, field);
     }
     return {
-        text: String(record[field.id] ?? NO_TEXT),
+        text: FieldText(field, record, RecordName),
         activate: () => askValue(kindId, record, field),
     };
 }
@@ -144,8 +146,9 @@ function sectionNodes(kindId, record, section)
         return holdsNodes(kindId, record);
     }
     const fields = section.fields.map(id => KindOf(kindId).fields.find(field => field.id === id));
-    const notice = record.builtin
-        ? [MutedLine(words('builtIn'))]
+    const isFirst = KindOf(kindId).sections[0] === section;
+    const notice = record.builtin && isFirst
+        ? [MutedLine(StudioText(KindOf(kindId).source.readOnlyKey ?? `${RECORD_TEXT}.builtIn`))]
         : [];
     return [
         ...notice,

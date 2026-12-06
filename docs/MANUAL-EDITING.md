@@ -59,7 +59,7 @@ Paths are inside `content/source/` unless they start with `src/`.
 
 | To change... | Edit this file | Notes |
 | --- | --- | --- |
-| An enemy's HP, attributes, deck, behavior and boss phases | `games/ashenspire/packs/core/enemies/<id>.json` | Core enemy sheets are the source; generated enemy rows in `characters.json` and `_reference` files are checked by `node tools/enemy-sheets.mjs --check`. HP comes from attributes and level; set `stats.hp` (a whole number) to fix it, and difficulty, floor and tier HP scaling still apply on top. |
+| An enemy's HP, attributes, deck, behavior and boss phases | `games/ashenspire/packs/core/characters/<id>.json` | Core enemy sheets are the source; generated enemy rows in `characters.json` and `_reference` files are checked by `node tools/character-sheets.mjs --check`. HP comes from attributes and level; set `stats.hp` (a whole number) to fix it, and difficulty, floor and tier HP scaling still apply on top. |
 | Which enemies appear together, per region | `wealdEncounters.json`, `marchesEncounters.json`, `reachEncounters.json` | One row per fight: enemies, weight, pool, floor band. |
 | Boss tougher or easier by tier | `balanceBossTiers.json`, `balanceSeatTiers.json` | See the balance table below. |
 | Event text and choices | `events.json` | Choice ids go in `eventChoiceIds.json`, same length as the choices. |
@@ -378,16 +378,16 @@ Edit these source files for the Core player flow:
 | Equipment and its modifiers | `games/ashenspire/packs/core/gear.json` |
 | Core enemy card data and overlays | `games/ashenspire/packs/core/enemyCards.json`; each enemy sheet maps `ai["card:<id>"].legacyMove` to the shared move, `coreOffense: "card"` opts damage/hits into Core, `coreSp: "card"` separately opts stamina cost, and `coreBlock: "card"` opts Block |
 | Player attributes, decks and behavior | `games/ashenspire/packs/core/characters.json` |
-| Enemy attributes, decks, behavior and boss phase hooks | `games/ashenspire/packs/core/enemies/<id>.json` (authored source); enemy rows in `characters.json` are generated |
+| Enemy attributes, decks, behavior and boss phase hooks | `games/ashenspire/packs/core/characters/<id>.json` (authored source); enemy rows in `characters.json` are generated |
 | Card pools, starting hands, routes, rewards, shops and rests | Matching JSON in `games/ashenspire/packs/core/` |
 | Class and weapon XP rates | `games/ashenspire/bundles/core/bundle.json` → `modules.progression.settings.classXpMultiplier` / `weaponXpMultiplier` |
 | Step gaps, animation duration and playback | `content/config/ui/presentation/actionPacing.json` → `motion` and `behavior` |
 
 The Visual Studio **Compile Core game profiles**, **Check Core game profiles**
 and **Build game artifact** tasks run these commands.
-After an authored enemy-sheet edit, run `node tools/enemy-sheets.mjs --write`
+After an authored enemy-sheet edit, run `node tools/character-sheets.mjs --write`
 to regenerate its projections, then `node tools/derived-tables.mjs` and
-`node tools/enemy-sheets.mjs --check`. `--check` alone only reports stale
+`node tools/character-sheets.mjs --check`. `--check` alone only reports stale
 projections. For an `enemyCards.json`-only edit, no enemy-sheet write or
 derived-table regeneration is needed. Then run `node tools/game-config.mjs build` and
 `node tools/game-config.mjs check`. The game-config compiler regenerates the catalog,
@@ -428,7 +428,7 @@ logs describe the recorded receipt rather than recalculating from current rules.
 
 Find `ashheartDragon.ashBreath` in Core `enemyCards.json`. Its damage effect
 has `amount: 18` and `hits: 2`, and the matching card entry in
-`games/ashenspire/packs/core/enemies/ashheartDragon.json` opts in with
+`games/ashenspire/packs/core/characters/ashheartDragon.json` opts in with
 `coreOffense: "card"`. Change the damage `amount` from `18` to `17`, keeping
 `hits: 2` and the parameterized `textTemplate`. Run the enemy-sheet check,
 `node tools/game-config.mjs build`, and `node tools/game-config.mjs check`, then

@@ -66,6 +66,10 @@ const Sources = Object.freeze({
         find: (ref) => FindRecord(kinds.class, ref),
         text: recordText,
     },
+    [kinds.character]: {
+        find: (ref) => FindRecord(kinds.character, ref),
+        text: recordText,
+    },
     [kinds.save]: {
         find: (ref) => RegisteredStudioSaveFiles().find((saveFile) => saveFile.name === ref),
         text: saveFileText,

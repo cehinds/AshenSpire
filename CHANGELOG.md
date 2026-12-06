@@ -34,6 +34,8 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-06
 
+- **Score Studio debug labels** ([#3290](https://github.com/cehinds/AshenSpire/pull/3290), `0.7.5.514`). Studio can label every part of its interface, filter labels by checkable layers, and regroup them by drag, with codes that stay the same across reloads. Labels cost nothing while hidden.
+- **Character sheets and Character cards** ([#3286](https://github.com/cehinds/AshenSpire/pull/3286), `0.7.5.512`). Every character, players and enemies, now has its own sheet, and Score Studio shows them as Character cards nested Character, Class, Loadout in the Solution Explorer. The game plays exactly as before.
 - **Enemies never retreat at the range cap** ([#3291](https://github.com/cehinds/AshenSpire/pull/3291), `0.7.5.510`). An enemy already at the range cap no longer plans a retreat, as the rules say. Tests that had broken on dev pass again.
 - **Rule vocabularies in the game package** ([#3283](https://github.com/cehinds/AshenSpire/pull/3283), `0.7.5.508`). Trigger events, conditions, values and actions now live as data in the game package, read by the engine, validator and Score Studio. Fights play out exactly as before.
 - **Enemy fight snapshots** ([#3284](https://github.com/cehinds/AshenSpire/pull/3284), `0.7.5.506`). Every enemy now has recorded seeded fights, so moving enemies onto the character model can be proven to change nothing. A content change that alters enemy behaviour regenerates them in the same pull request.

@@ -65,16 +65,16 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | Game modules | 42 | 5 | 0 | 3 | 0 | 39 | 4% | 30% |
 | UI look | 62 | 11 | 3 | 0 | 0 | 59 | 5% | 18% |
 | Cards | 45 | 12 | 16 | 7 | 0 | 22 | 43% | 42% |
-| Combat rules & mechanics | 101 | 11 | 61 | 4 | 0 | 36 | 62% | 36% |
+| Combat rules & mechanics | 101 | 11 | 61 | 9 | 0 | 31 | 65% | 41% |
 | Decks | 8 | 3 | 4 | 1 | 0 | 3 | 56% | 50% |
-| Enemies | 85 | 8 | 1 | 65 | 0 | 19 | 39% | 19% |
+| Enemies | 89 | 8 | 1 | 69 | 0 | 19 | 40% | 19% |
 | Encounters & battlefield | 19 | 5 | 0 | 0 | 0 | 19 | 0% | 0% |
 | Map & progression | 45 | 7 | 0 | 3 | 0 | 42 | 3% | 14% |
-| Classes & characters | 16 | 4 | 1 | 1 | 0 | 14 | 9% | 38% |
+| Classes & characters | 24 | 5 | 1 | 1 | 0 | 22 | 6% | 30% |
 | Items & equipment | 24 | 5 | 1 | 1 | 0 | 22 | 6% | 30% |
 | Audio | 21 | 3 | 0 | 0 | 0 | 21 | 0% | 0% |
 | Text | 9 | 3 | 1 | 0 | 0 | 8 | 11% | 33% |
-| All scored areas | 497 | 87 | 90 | 85 | 0 | 322 | 27% | 26% |
+| All scored areas | 509 | 88 | 90 | 94 | 0 | 325 | 27% | 26% |
 
 ### Settings & menus
 
@@ -148,7 +148,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | `content/source/balanceArcaneExposure.json`, `content/source/balanceCore.json`, `content/source/balanceCounterReturn.json` (+4 more) | None: no section | Core energy and draw, exposure, poise, stagger, counter return and mana tunables have no form. | Balance files section (C1): one entry per balance*.json, number rows with the $note as hover. | S |
 | `src/content/combatStatusRules.js#expansion statuses` | None: hard-coded in JS | Expansion status rows are derived in JS, not authored in statuses.json. | Move the rows to statuses.json; they then show in the Statuses section. | M |
 | `engine/mechanics/combat.accuracy`, `engine/mechanics/combat.actionCosts`, `engine/mechanics/combat.perception` (+9 more) | None: no section | Hand-authored portable mechanics keep their tunable defaults in model.schema.json with no form. | Section Portable mechanics: model defaults as number rows; services stay reviewed JSON. | M |
-| `games/ashenspire/rules/vocab/actions.json`, `games/ashenspire/rules/vocab/conditions.json`, `games/ashenspire/rules/vocab/events.json` (+2 more) | None: no section | The rule vocabularies (events, conditions, values, operators, actions) are read by Studio for trigger words but have no form of their own. | Condition picker and vocabulary words in the Inspector rule builder (RULE-BUILDER.md, RB7). | M |
+| `games/ashenspire/rules/vocab/actions.json`, `games/ashenspire/rules/vocab/conditions.json`, `games/ashenspire/rules/vocab/events.json` (+2 more) | Partial: Inspector > Triggers reads the event words, picker order, presets and hidden effects | The vocabularies have no form of their own: conditions, values and operators are edited as files. | Condition picker and vocabulary words in the Inspector rule builder (RULE-BUILDER.md, RB7). | M |
 
 ### Decks
 
@@ -163,7 +163,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
 | `engine/modules/enemies/templates/enemy.template.json`, `engine/modules/enemies/templates/enemyCard.template.json`, `engine/modules/enemies/templates/enemyHealCard.template.json` (+2 more) | None: no section | Templates for new enemies, enemy cards, relics and tiers cannot be edited. | Section Templates with one entry per template (shared with games/ashenspire/templates.json). | S |
-| `games/ashenspire/packs/core/enemies/alderMaskHarvester.json`, `games/ashenspire/packs/core/enemies/ashRevenant.json`, `games/ashenspire/packs/core/enemies/ashSilkWeaver.json` (+62 more) | Partial: Game content > Enemies (name, level range, attribute priority, poise max, HP override, deck) | Attributes, SP and MP floors, equipment, relics, reserve deck, per-card AI hints and behaviour (first card, phases, weaknesses, range moves, art, size, tint) only in entry JSON. | Enemy sheet form: fieldSets for stats, equipment and relics pickers, reserve deck list, AI hints per deck card, behaviour block, art preview. | M |
+| `games/ashenspire/packs/core/characters/alderMaskHarvester.json`, `games/ashenspire/packs/core/characters/ashRevenant.json`, `games/ashenspire/packs/core/characters/ashSilkWeaver.json` (+66 more) | Partial: Game content > Enemies (name, level range, attribute priority, poise max, HP override, deck) | Attributes, SP and MP floors, equipment, relics, reserve deck, per-card AI hints and behaviour (first card, phases, weaknesses, range moves, art, size, tint) only in entry JSON. | Enemy sheet form: fieldSets for stats, equipment and relics pickers, reserve deck list, AI hints per deck card, behaviour block, art preview. | M |
 | `content/source/act1Enemies.json`, `content/source/act2Enemies.json`, `content/source/act3Enemies.json` | None: no section | The moves the AI actually plays (intent, damage, block, weight, maxConsecutive, SP, delay) and HP ranges have no form. | Section Enemy moves over the three act files (file pattern, X1): one entry per enemy, one line per move. | M |
 | `games/ashenspire/packs/core/enemyCards.json` | Full: Game content > Enemy cards | - | - | - |
 | `games/ashenspire/packs/core/enemyRelics.json` | None: no section | Enemy relics and their attribute modifiers have no form. | Section Enemy relics (arrayFile template). | S |
@@ -197,6 +197,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
+| `games/ashenspire/studio/hierarchy.json`, `games/ashenspire/studio/kinds/card.json`, `games/ashenspire/studio/kinds/character.json` (+5 more) | None: Gallery, Inspector and Solution Explorer read them; no form edits them | The record kinds (fields, sections, tiles, explorer folders) and the containment rules are hand-written JSON. | Kind editor: kinds, fields, sections and containment rules as records of a kind kind. | M |
 | `content/source/classes.json` | Partial: Cards toolbar > Subclass lists dialog | Class fields other than subclass lists have no form. | Section Classes. | S |
 | `content/source/balanceClassLevelBonus.json` | Full: Game content > Class level bonus | - | - | - |
 | `content/source/attributeRules.json`, `content/source/attributes.json`, `content/source/characterCreation.json` (+7 more) | None: no section | Player class rows, base stats and level growth, character creation, attributes, derived stats, companions and skill feats have no form (enemy rows of characters.json come from the sheets). | Sections Player characters, Player stats, Character creation, Attributes, Companions, Skill feats. | M |
@@ -233,7 +234,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
 | `engine/mechanics/index.json`, `engine/mechanics/camp_physical`, `engine/mechanics/camp_spell` (+267 more) | Generated: tools/mechanics-generate.mjs from statuses.json, features and nodes.csv | - | - | - |
-| `games/ashenspire/packs/core/enemies/_reference.json`, `games/ashenspire/packs/core/enemyLevelCards.json` | Generated: tools/enemy-sheets.mjs and tools/enemy-level-cards.mjs | - | - | - |
+| `games/ashenspire/packs/core/characters/_reference.json`, `games/ashenspire/packs/core/enemyLevelCards.json` | Generated: tools/character-sheets.mjs and tools/enemy-level-cards.mjs | - | - | - |
 | `games/ashenspire/assets/catalog.summary.json`, `games/ashenspire/assets/missing.json`, `games/ashenspire/build.summary.json` (+7 more) | Generated: written by the build | - | - | - |
 
 ### Engine contracts and catalogues
@@ -244,7 +245,6 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | `content/source/features/methods.json` | Internal: method vocabulary the Mechanics rules pick from | - | - | - |
 | `games/ashenspire/ui/screens/armoury.json`, `games/ashenspire/ui/screens/combat.json`, `games/ashenspire/ui/screens/creation.json` (+40 more) | Internal: validated by ui-validate.mjs; the game does not read them | They describe components and screens but drive nothing; title.json has drifted from the real menu. | Owner decision: make the runtime read them (then a Views pane) or retire them. | L |
 | `engine/maps/components/boss.json`, `engine/maps/components/elite.json`, `engine/maps/components/event.json` (+5 more) | Internal: validated by maps-validate.mjs and exported by build-game | Node kind descriptions; the routes and encounter files drive play. | - | - |
-| `games/ashenspire/studio/kinds/card.json`, `games/ashenspire/studio/kinds/class.json`, `games/ashenspire/studio/kinds/deck.json` (+3 more) | Internal: record kind files the Studio kind registry reads | Edited as files until the kind editor makes them records. | A built-in kind record per kind (KR9). | M |
 | `content/framework/assets.json`, `content/framework/entities.json`, `content/framework/mechanics.json` (+22 more) | Internal: engine contract, manifest or catalogue | - | - | - |
 
 <!-- coverage:tables:end -->

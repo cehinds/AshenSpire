@@ -59,9 +59,9 @@ function inspectRecord(entry)
     RevealPane(inspector.ids.properties);
 }
 
-function newRecordOf(kind)
+function newRecordOf(kind, base = {})
 {
-    const record = CreateRecord(kind);
+    const record = CreateRecord(kind, base);
     ShowInspectedRecord(kind, record.id);
 }
 
@@ -84,18 +84,21 @@ const OpenActions = Object.freeze({
 export const NewActions = Object.freeze({
     newCard: () => document.querySelector(selectors.newCardButton).click(),
     newDeck: () => StudioUi[NEW_DECK_UI]?.[NEW_DECK_METHOD]?.(),
-    newLoadout: () => CreateLoadout({ name: StudioText('workspaceGallery.new.loadoutName') }),
-    newClass: () => newRecordOf(kinds.class),
+    newLoadout: (base = {}) => CreateLoadout({
+        name: StudioText('workspaceGallery.new.loadoutName'),
+        ...base,
+    }),
+    newClass: (base = {}) => newRecordOf(kinds.class, base),
 });
 
 /** Selects a row through its kind's action. */
 export function SelectEntry(entry)
 {
-    SelectActions[entry.kind](entry);
+    (SelectActions[entry.kind] ?? inspectRecord)(entry);
 }
 
 /** Opens a row for editing: a list shows what it holds, any other row is selected. */
 export function OpenEntry(entry)
 {
-    (OpenActions[entry.kind] ?? SelectActions[entry.kind])(entry);
+    (OpenActions[entry.kind] ?? SelectActions[entry.kind] ?? inspectRecord)(entry);
 }

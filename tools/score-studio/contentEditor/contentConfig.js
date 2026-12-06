@@ -69,6 +69,7 @@ export async function LoadContentConfig()
         ...configs,
         sections: ResolveSections(editorConfig),
         fieldSets: editorConfig.fieldSets,
+        folderFilters: editorConfig.folderFilters,
         templates: editorConfig.templates,
         folderUrl: new URL('./', import.meta.url),
     };
