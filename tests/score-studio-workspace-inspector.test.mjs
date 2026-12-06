@@ -9,7 +9,6 @@ const readJson = (path) => JSON.parse(readFileSync(
   fileURLToPath(new URL(STUDIO_URL + path, import.meta.url)),
   'utf8',
 ));
-const commandTable = readJson('studio/cardCommands.json');
 const featureTable = readJson('studio/features/features.json');
 const inspector = readJson('studio/workspace/config/inspector.json');
 const sectionTools = readJson('studio/workspace/config/sectionTools.json');
@@ -23,6 +22,7 @@ globalThis.localStorage ??= {
 globalThis.location ??= { pathname: '/', search: '', href: 'http://localhost/' };
 // cardEdit.js first: the Studio modules import each other in a ring that starts there.
 await import('../tools/score-studio/studio/cardEdit.js');
+const { BlankCardDefaults } = await import('../tools/score-studio/studio/cardCommands.js');
 const model = await import('../tools/score-studio/studio/workspace/inspector/cardViewModel.js');
 
 const OPTIONS = {
@@ -51,7 +51,7 @@ function fixtureCard(changes = {})
 {
   return {
     id: 'fixture.card',
-    ...structuredClone(commandTable.blankCard),
+    ...BlankCardDefaults(),
     name: 'Fixture strike',
     class: 'reaver',
     rarity: 'rare',

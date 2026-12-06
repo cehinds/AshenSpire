@@ -507,6 +507,9 @@
     "tools/score-studio/studio/kit/dom.js": {
       "max": 23
     },
+    "tools/score-studio/studio/kit/entityEditor.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/kit/features.js": {
       "max": 0
     },

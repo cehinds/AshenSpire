@@ -1,5 +1,5 @@
 {
-  "$note": "New, Duplicate, Reset and Delete card, read by studio/cardCommands.js. A new card goes to the top of the gallery as the active card with the filters cleared. blankCard is the card New > Blank makes (a 1 Stamina colourless common skill on self, no effects), copied as is after a fresh id; a duplicate takes copyIdPrefix plus a time stamp as its id.",
+  "$note": "New, Duplicate, Reset and Delete card, read by studio/cardCommands.js. A new card goes to the top of the gallery as the active card with the filters cleared. blankTemplate names the game card template New > Blank resolves from templates.json (extending cardBase), and blankCardFlags adds Studio's draft workflow flags; a duplicate takes copyIdPrefix plus a time stamp as its id.",
   "buttonIds": {
     "$note": "New card and the Card Basics menu's Duplicate, Reset and Delete.",
     "new": "btn-new-card",
@@ -34,24 +34,13 @@
   "copyIdPrefix": "custom.copy_",
   "idRadix": 36,
   "textGroup": "cardsTab.cardCommands",
-  "blankCard": {
-    "name": "New card",
-    "class": "colorless",
-    "rarity": "common",
-    "type": "skill",
-    "icon": "skill",
-    "cost": 1,
-    "staminaCost": 1,
-    "manaCost": 0,
-    "costRule": "fixed",
-    "damageSchool": "physical",
-    "effects": [],
-    "keywords": [],
-    "tags": [
-      "camp:physical",
-      "classification.skill",
-      "targeting.self"
-    ],
+  "blankTemplate": {
+    "$note": "The kind and template id in templates.json resolved for New > Blank.",
+    "kind": "cards",
+    "name": "blank"
+  },
+  "blankCardFlags": {
+    "$note": "Studio-only workflow flags applied when New > Blank creates a draft card.",
     "_custom": true,
     "_edited": true,
     "_autoName": false,

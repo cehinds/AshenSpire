@@ -44,6 +44,12 @@
       "$note": "ParseNumberField and ReadNumberFields: parses, rounds and clamps typed number inputs from JSON rules such as studioSettings.overrides. No listeners."
     },
     {
+      "id": "kitEntityEditor",
+      "path": "./kit/entityEditor.js",
+      "enabled": true,
+      "$note": "Generic EntityEditor base class (Selected, Edit, EditLive, Insert, Remove, ReadOverride, ApplyOverride) extended by CardEditor and ItemEditor. No listeners."
+    },
+    {
       "id": "statusLabels",
       "path": "./statusLabels.js",
       "enabled": true,

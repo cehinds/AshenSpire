@@ -4,6 +4,8 @@ import commandTable from './cardCommands.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
 import {
     Clone,
+    contentTemplates,
+    ExtendsResolver,
     registries,
     studioCardOverrides,
 } from './studioCore.js';
@@ -25,7 +27,10 @@ import {
 } from './cardGallery.js';
 import { SyncAllViews } from './views.js';
 import { RenderInspector } from './inspector.js';
-import { SelectedCardDef } from './cardEdit.js';
+import {
+    cardEditor,
+    SelectedCardDef,
+} from './cardEdit.js';
 import { PackBaselineCardOf } from './packCardSave.js';
 import { AutoNameFor } from './naming.js';
 import { TextFromEffects } from './effectText.js';
@@ -58,35 +63,71 @@ const ID_RADIX = commandTable.idRadix;
 const buttonIds = commandTable.buttonIds;
 const commandText = TextGroup(commandTable.textGroup);
 
+function cardTemplatesTable()
+{
+    const { kind, name } = commandTable.blankTemplate;
+    for (const doc of Object.values(state.gameContent || {}))
+    {
+        const templates = doc?.kinds?.[kind]?.templates;
+        if (templates && Object.hasOwn(templates, name))
+        {
+            return templates;
+        }
+    }
+    return contentTemplates.kinds[kind].templates;
+}
+
+/** Defaults for New > Blank: resolved from templates.json `blank` plus Studio draft flags. */
+export function BlankCardDefaults()
+{
+    const resolver = new ExtendsResolver(cardTemplatesTable());
+    const resolved = Clone(resolver.Template(commandTable.blankTemplate.name).value);
+    if (resolved.textTemplate === '')
+    {
+        delete resolved.textTemplate;
+    }
+    return {
+        ...resolved,
+        ...Clone(commandTable.blankCardFlags),
+    };
+}
+
 // One Undo step. `build(id)` makes the card from a fresh id (New's id loop over every card).
 function insertNewCard(build, { autoName = false, message })
 {
     const grid = document.getElementById(DomIds.cardsGrid);
-    const before = CaptureCardTilePositions(grid);
-    PushHistory();
-    const id = FreshCardId(state.cards);
-    const card = build(id);
-    state.cards.unshift(card);
-    ResetGalleryFilters(GalleryKind.Cards);
-    const cardsTab = FillConfigTemplate(DomSelectors.workspaceTab, { tab: commandTable.cardsTab });
-    document.querySelector(cardsTab).click();
-    StudioUi.cardEditorDockUi?.setView(commandTable.newCardView);
-    RenderCardsGrid();
-    SelectStudioCard(id, SelectionOptions.Reveal);
-    animateCardInsertion(
-        grid,
-        id,
-        { before },
+    cardEditor.Insert(
+        () => build(FreshCardId(state.cards)),
+        {
+            autoName,
+            beforeInsert: () => CaptureCardTilePositions(grid),
+            afterInsert: (card, before) =>
+            {
+                ResetGalleryFilters(GalleryKind.Cards);
+                const cardsTab = FillConfigTemplate(
+                    DomSelectors.workspaceTab,
+                    { tab: commandTable.cardsTab },
+                );
+                document.querySelector(cardsTab).click();
+                StudioUi.cardEditorDockUi?.setView(commandTable.newCardView);
+                RenderCardsGrid();
+                SelectStudioCard(card.id, SelectionOptions.Reveal);
+                animateCardInsertion(
+                    grid,
+                    card.id,
+                    { before },
+                );
+            },
+            onInserted: () => Toast(message),
+        },
     );
-    SaveDraft({ autoName });
-    Toast(message);
 }
 
 function blankCard(id)
 {
     const card = NormalizeStudioCard({
         id,
-        ...Clone(commandTable.blankCard),
+        ...BlankCardDefaults(),
     });
     card.textTemplate = TextFromEffects(card);
     return card;
@@ -107,7 +148,6 @@ export function DuplicateSelectedCard(name = '')
     {
         return null;
     }
-    PushHistory();
     const copy = NormalizeStudioCard({
         ...Clone(source),
         id: `${commandTable.copyIdPrefix}${Date.now().toString(ID_RADIX)}`,
@@ -116,17 +156,22 @@ export function DuplicateSelectedCard(name = '')
         _edited: true,
         _autoName: !name,
     });
-    state.cards.unshift(copy);
-    RenderCardsGrid();
-    SelectStudioCard(copy.id, SelectionOptions.Reveal);
-    SaveDraft();
-    // Saving can rename an auto-named copy, so the toast reads the name the card has now.
-    const shownName = state.cards.find((card) => card.id === copy.id)?.name ?? copy.name;
-    Notify(commandText.duplicated, {
-        source: source.name,
-        name: shownName,
+    return cardEditor.Insert(copy, {
+        afterInsert: () =>
+        {
+            RenderCardsGrid();
+            SelectStudioCard(copy.id, SelectionOptions.Reveal);
+        },
+        onInserted: () =>
+        {
+            // Saving can rename an auto-named copy, so the toast reads the name the card has now.
+            const shownName = state.cards.find((card) => card.id === copy.id)?.name ?? copy.name;
+            Notify(commandText.duplicated, {
+                source: source.name,
+                name: shownName,
+            });
+        },
     });
-    return copy;
 }
 
 function duplicateCard()
@@ -209,14 +254,25 @@ function deleteCard()
         removed.id,
         state.cards.map(card => card.id),
     );
-    PushHistory();
-    Object.assign(state, plan.nextState);
-    dropCardOverrides(removed.id);
-    const activeId = SelectStudioCard(nextId, SelectionOptions.DeferredReveal);
-    const next = state.cards.find(card => card.id === activeId);
-    SyncAllViews();
-    SaveDraft({ autoName: false });
-    Toast(deletedMessage(removed, next));
+    let next = null;
+    cardEditor.Remove(
+        () =>
+        {
+            Object.assign(state, plan.nextState);
+            dropCardOverrides(removed.id);
+            return removed;
+        },
+        {
+            autoName: false,
+            afterRemove: () =>
+            {
+                const activeId = SelectStudioCard(nextId, SelectionOptions.DeferredReveal);
+                next = state.cards.find(card => card.id === activeId);
+                SyncAllViews();
+            },
+            onRemoved: () => Toast(deletedMessage(removed, next)),
+        },
+    );
 }
 
 /** New > Blank: the card New has always made. */
