@@ -34,13 +34,8 @@ import {
     ReconcileContentBatch,
     SuggestFeatureReplacements,
 } from './featureReconciler.js';
-export {
-    ApplyFeatureReplacement,
-    BuildActiveFeatureManifest,
-    RECONCILE_STATUS,
-    ReconcileContentBatch,
-    SuggestFeatureReplacements,
-};
+export { ApplyFeatureReplacement, BuildActiveFeatureManifest };
+export { RECONCILE_STATUS, ReconcileContentBatch, SuggestFeatureReplacements };
 export { GameConfigError };
 const STAMINA_POOL = 'sp';
 const MANA_POOL = 'mp';
