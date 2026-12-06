@@ -1,8 +1,4 @@
 import * as RangeLineage from './combatRangeLineage.js';
-import { activeCombatStances, statusStacksWithStance } from './concurrentStances.js';
-import { HoldsManeuver } from '../model/stanceTriangle.js';
-import { actorRangeKey, rangePairKey } from '../model/combatEngagement.js';
-import { RANGES } from '../model/combatRanges.js';
 // src/engine/triggers.js — event bus + declarative trigger wiring + predicates
 // (SPEC §3.6, §3.9, §3.10)
 //
@@ -17,16 +13,25 @@ import { RANGES } from '../model/combatRanges.js';
 import { TRIGGER_EVENTS } from '../model/schemas.js';
 import * as StatusHelpers from '../framework/statusSemantics.js';
 import * as Statuses from './statuses.js';
-import { abilityMetric, recordAbilityEvent, priorAbilityEntity } from './abilityRiders.js';
+import { recordAbilityEvent } from './abilityRiders.js';
 import { recordKnowledgeEvent } from './enemyKnowledge.js';
 import { spendPersistentWard } from './combatStatusControl.js';
 import { dispatchCombatCombos } from './combatExpansionCombos.js';
 import { CardTriggerSources, CardTriggersListen } from './cardTriggers.js';
+import { ConditionHandlers } from './conditionHandlers.js';
+import { AssertVocabHandlers, VOCAB_KINDS, VocabEntries } from '../model/ruleVocab.js';
 // A bare side-effect line (nothing here reads it): the production bundle's cyclic modules (the enemy move
 // adapter, tactics and reactions) captured their imports in the order this line produced. Keep it.
 import './normalPreview.js';
 
 const MAX_EMIT_DEPTH = 64;
+
+// Every condition the vocabulary names must have a handler, or the engine does not load.
+const CONDITION_HANDLERS = ConditionHandlers();
+AssertVocabHandlers(VOCAB_KINDS.conditions, CONDITION_HANDLERS);
+const CONDITION_HANDLER_BY_ID = Object.freeze(Object.fromEntries(
+  VocabEntries(VOCAB_KINDS.conditions).map((entry) => [entry.id, CONDITION_HANDLERS[entry.handler]]),
+));
 const PLAYER_TARGET_EVENTS = new Set(['damageDealt', 'hpLost', 'healed', 'statusApplied', 'statusExpired']);
 
 /**
@@ -386,221 +391,17 @@ function firePhase(ctx, enemy, phase, index, event) {
 // ---------------------------------------------------------------------------
 
 /**
- * evalPredicate(ctx, pred, pctx) → boolean.
- * pctx = { owner?, source?, target?, card?, meta?, event? } — the evaluation
- * context of the gated effect or trigger.
+ * evalPredicate(ctx, pred, pctx) -> boolean.
+ * pctx = { owner?, source?, target?, card?, meta?, event? }, the evaluation
+ * context of the gated effect or trigger. The condition's handler comes from the
+ * conditions vocabulary (conditionHandlers.js holds the code).
  */
-/**
- * The skill ledger a gate reads for `owner`: in co-op the seat that owns the
- * carrier (its own copy of run.skills), else the combat's — the active seat's
- * in co-op, the one player's in solo.
- */
-function ledgerFor(ctx, owner) {
-  if (owner && ctx.players instanceof Map && typeof ctx.playerIdForEntity === 'function') {
-    const id = ctx.playerIdForEntity(owner);
-    const seat = id ? ctx.players.get(id) : null;
-    if (seat && seat.skills) return seat.skills;
-  }
-  return ctx.skills;
-}
-
 export function evalPredicate(ctx, pred, pctx = {}) {
-  switch (pred.p) {
-    case 'turnMetric': {
-      const owner = pctx.owner || pctx.source || ctx.player;
-      const metric = { ...pred, cardId: pred.cardId === 'event' ? pctx.event?.cardId || pctx.card?.cardId : pred.cardId };
-      const value = abilityMetric(owner, metric, pred.snapshot === 'current' ? undefined : pctx.meta?.abilityBefore || pctx.event?.abilityBefore);
-      return (pred.atLeast === undefined || value >= pred.atLeast)
-        && (pred.atMost === undefined || value <= pred.atMost);
-    }
-    case 'chargeAvailable':
-      return !!(pctx.owner || pctx.source || ctx.player)?.abilityRiders?.charges?.[pred.key];
-    case 'eventChargeConsumed':
-      return pctx.event?.type === 'cardChargeConsumed' && pctx.event.keys?.includes(pred.key);
-    case 'eventDiscardExplicit':
-      return pctx.event?.type === 'cardDiscarded' && pctx.event.explicit === true && ['effect', 'chosen', 'random'].includes(pctx.event.reason);
-    case 'enemyKilledWithStatus': {
-      const status = pctx.event?.targetStatusesBefore?.[pred.status];
-      return pctx.event?.type === 'enemyDied' && (status?.meter?.value ?? status?.stacks ?? 0) > 0;
-    }
-    case 'enemyNegativeStatusNew':
-      return pctx.event?.type === 'statusApplied' && pctx.event.sourceKind === 'enemy' && pctx.event.wasAbsent === true && pred.statuses.includes(pctx.event.status)
-        && (pctx.event.targetPlayerId && ctx.playerIdForEntity ? pctx.event.targetPlayerId === ctx.playerIdForEntity(pctx.owner) : pctx.event.targetId === pctx.owner?.id);
-    case 'cardAbilityKindIs':
-      return (pctx.card?.abilityKind || pctx.event?.abilityKind) === pred.kind;
-    case 'cardTargetsAllEnemies': {
-      if (pctx.card?.targetsAllEnemies != null) return pctx.card.targetsAllEnemies;
-      if (pctx.event?.cardTargetsAllEnemies != null) return pctx.event.cardTargetsAllEnemies;
-      const id = pctx.card?.cardId || pctx.event?.cardId;
-      const def = id && ctx.registries.cards.get(id);
-      return !!def?.effects?.some(effect => effect.op === 'damage' && effect.target === 'allEnemies');
-    }
-    case 'resourcePaid':
-      return (pctx.meta?.[pred.resource === 'mana' ? 'manaSpent' : 'staminaSpent'] || 0) >= (pred.amount ?? 1);
-    case 'inStance': {
-      const current = pred.of ? resolveOf(ctx, pctx, pred.of) : ctx.player;
-      const ent = pred.snapshot ? priorAbilityEntity(ctx, current, pctx.meta || pctx.event) : current;
-      return entityInStance(ctx, ent, pred.stance);
-    }
-    case 'atRange':
-      return engagedBand(ctx, pctx.owner || pctx.source || ctx.player, resolveOf(ctx, pctx, pred.of || 'target')) === RANGES.indexOf(pred.range);
-    case 'hasStatus': {
-      if (pred.of === 'allEnemies') return ctx.enemies.map(entity => pred.snapshot ? priorAbilityEntity(ctx, entity, pctx.meta || pctx.event) : entity).some(entity => entity.alive && statusStacksWithStance(ctx, entity, pred.status) >= (pred.atLeast ?? 1));
-      const current = resolveOf(ctx, pctx, pred.of);
-      const ent = pred.snapshot ? priorAbilityEntity(ctx, current, pctx.meta || pctx.event) : current;
-      const atLeast = pred.atLeast != null ? pred.atLeast : 1;
-      return ent != null && statusStacksWithStance(ctx, ent, pred.status) >= atLeast;
-    }
-    case 'hasBlock': {
-      const current = resolveOf(ctx, pctx, pred.of);
-      const ent = pred.snapshot ? priorAbilityEntity(ctx, current, pctx.meta || pctx.event) : current;
-      return ent != null && ent.block > 0;
-    }
-    case 'hpBelowPct': {
-      const current = resolveOf(ctx, pctx, pred.of);
-      const ent = pred.snapshot ? priorAbilityEntity(ctx, current, pctx.meta || pctx.event) : current;
-      return ent != null && ent.hp <= (ent.maxHp * pred.pct) / 100;
-    }
-    case 'firstCardThisTurn': {
-      const meta = pctx.meta || {};
-      if (meta.ordinalThisTurn != null) return meta.ordinalThisTurn === 1;
-      return ctx.player.counters.cardsPlayedThisTurn === 0;
-    }
-    case 'firstAttackThisCombat': {
-      const meta = pctx.meta || {};
-      if (meta.attackOrdinal != null) return meta.attackOrdinal === 1;
-      return ctx.player.counters.attacksPlayedThisCombat === 0;
-    }
-    case 'cardTagIs': {
-      // The card's own tags ∪ the snapshot's derived tags (plan phase 3c).
-      // `pctx.card` is the action's card snapshot; the cardPlayed event carries
-      // the same two lists for the triggers that fire on it. A tag the grip
-      // derived (equipment.dualWield) answers here and appears on no card row.
-      // `authoredTags` where the snapshot carries them: a foundation carrier
-      // rewrites `tags` into the resolved attack tags (a Defend inherits the
-      // sword's `blade`), and the question here is what the CARD says.
-      const lists = pctx.card
-        ? [pctx.card.authoredTags ?? pctx.card.tags, pctx.card.derivedTags]
-        : pctx.event ? [pctx.event.cardTags, pctx.event.derivedTags] : [];
-      return lists.some((list) => Array.isArray(list) && list.includes(pred.tag));
-    }
-    case 'entityTagIs': {
-      const entity = resolveOf(ctx, pctx, pred.of || 'target');
-      return entityTagsOf(ctx, entity).includes(pred.tag);
-    }
-    case 'cardTypeIs': {
-      // `card.type` and `event.cardType` are the card's KIND (model/tree.js
-      // cardKind), set where the card ref and the cardPlayed receipt are built
-      // — the predicate's authored word (attack, skill, …) is compared against
-      // the tag the card carries, never against def.type.
-      if (pctx.card) return pctx.card.type === pred.type;
-      return !!pctx.event && pctx.event.cardType === pred.type;
-    }
-    case 'eventIsAttack':
-      return !!pctx.event && pctx.event.isAttack === true;
-    case 'hpDamagePositive':
-      return pctx.event?.type === 'damageDealt' && pctx.event.amount > pctx.event.blocked;
-    case 'healPositive':
-      return pctx.event?.type === 'healed' && pctx.event.amount > 0;
-    case 'manaPositive':
-      return pctx.event?.type === 'manaRestored' && pctx.event.amount > 0;
-    // A seat id on the event names the seat, whenever the combat can name
-    // seats (co-op, with or without a foundation ruleset): every player
-    // entity is id 'player', so the bare id cannot tell an ally from the owner.
-    case 'eventSourceIsOwner':
-      if (pctx.event?.sourcePlayerId && typeof ctx.playerIdForEntity === 'function') return pctx.event.sourcePlayerId === ctx.playerIdForEntity(pctx.owner);
-      return !!pctx.event && !!pctx.owner && pctx.event.sourceId === pctx.owner.id;
-    case 'eventTargetIsOwner':
-      if (pctx.event?.targetPlayerId && typeof ctx.playerIdForEntity === 'function') return pctx.event.targetPlayerId === ctx.playerIdForEntity(pctx.owner);
-      return !!pctx.event && !!pctx.owner && pctx.event.targetId === pctx.owner.id;
-    case 'eventStatusIs':
-      return !!pctx.event && pctx.event.status === pred.status;
-    case 'everyNthCardThisCombat': {
-      const meta = pctx.meta || {};
-      const ordinal = meta.ordinalThisCombat != null ? meta.ordinalThisCombat : ctx.player.counters.cardsPlayedThisCombat;
-      return ordinal > 0 && ordinal % pred.n === 0;
-    }
-    case 'random':
-      return ctx.rng.float('misc') * 100 < pred.pct;
-    // Progression gates (plan phase 1a). They read the skill and class ledger
-    // that phase 4 adds to run state. Until that ledger exists no level has
-    // been reached, so both answer false rather than guessing its shape — a
-    // property branch gated on them is inert, never half-live.
-    case 'skillLevelAtLeast': {
-      // The ledger the combat was handed (plan phase 4a): a copy of run.skills,
-      // the OWNER's own in co-op.
-      const skills = ledgerFor(ctx, pctx.owner);
-      const row = skills && skills[pred.skill];
-      return (row && Number.isInteger(row.level) ? row.level : 0) >= pred.level;
-    }
-    case 'classLevelAtLeast': {
-      if ((pctx.owner || ctx.player)?.classUnequipped) return false;
-      const classId = pctx.owner && pctx.owner.classId ? pctx.owner.classId : (ctx.player && ctx.player.classId);
-      const skills = ledgerFor(ctx, pctx.owner);
-      const row = skills && classId ? skills[`class:${classId}`] : null;
-      return (row && Number.isInteger(row.level) ? row.level : 0) >= pred.level;
-    }
-    case 'all':
-      return pred.preds.every((sub) => evalPredicate(ctx, sub, pctx));
-    case 'any':
-      return pred.preds.some((sub) => evalPredicate(ctx, sub, pctx));
-    case 'not':
-      return !evalPredicate(ctx, pred.pred, pctx);
-    default:
-      throw new Error(`Unknown predicate '${pred.p}'`);
+  const handler = CONDITION_HANDLER_BY_ID[pred.p];
+  if (!handler) {
+    throw new Error(`Unknown predicate '${pred.p}'`);
   }
-}
-
-const COMBAT_STANCE_ALIASES = Object.freeze({ prepared: 'casting', defense: 'defend' });
-
-/**
- * Whether `entity` holds `stance`: a class stance id, or a combat stance (attack, smash, sweep, counter, defend,
- * casting/prepared, staggered). `idle` is no combat stance at all; the `neutral` placeholder counts as none.
- */
-function entityInStance(ctx, entity, stance) {
-  if (!entity) return false;
-  // A card preview's view of an enemy whose intent is not read hides its stance (combat.js previewCard): unknown is no stance at all, Idle included.
-  if (entity.combatStanceUnknown) return entity.stanceId === stance;
-  const combatStances = activeCombatStances(ctx, entity).filter(row => row?.maneuver && row.maneuver !== 'neutral');
-  if (stance === 'idle') return combatStances.length === 0;
-  const wanted = COMBAT_STANCE_ALIASES[stance] || stance;
-  const rowMatches = row => HoldsManeuver(ctx, row, wanted)
-    || HoldsManeuver(ctx, row, stance)
-    || row.maneuver === 'prepared' && wanted === 'casting';
-  return entity.stanceId === stance || combatStances.some(rowMatches);
-}
-
-/**
- * The engagement band (0 melee, 1 reach, 2 ranged) between two opposing combatants, or -1 without both.
- * A fight without range mechanics (no range state, or range turned off) has no distance: every pair is melee.
- */
-function engagedBand(ctx, from, to) {
-  if (!from || !to) return -1;
-  if (!ctx.rangeState?.policy?.enabled) return 0;
-  const band = ctx.rangeState.engagements?.[rangePairKey(actorRangeKey(ctx, from), actorRangeKey(ctx, to))];
-  return Number.isInteger(band) ? band : 0;
-}
-
-// An enemy's tags come from its definition; other entities carry none.
-function entityTagsOf(ctx, entity) {
-  const def = entity?.enemyId ? ctx.registries.enemies.get(entity.enemyId) : null;
-  return def?.tags || [];
-}
-
-function resolveOf(ctx, pctx, of) {
-  switch (of) {
-    case 'player':
-      return ctx.player;
-    case 'self':
-      return pctx.source || pctx.owner || ctx.player;
-    case 'owner':
-      return pctx.owner || pctx.source || null;
-    case 'enemy':
-    case 'target':
-      return pctx.target || null;
-    default:
-      throw new Error(`Predicate 'of' ref '${of}' is not resolvable (use self/owner/player/enemy/target)`);
-  }
+  return handler(ctx, pred, pctx, evalPredicate);
 }
 
 // Sanity: every event name a trigger may declare is in the closed set.

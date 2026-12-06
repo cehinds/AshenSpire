@@ -546,3 +546,10 @@ test('without --watch: index.html is byte-identical to the file on disk and ther
   assert.equal((await get(port, '/__dev/events')).status, 404);
   child.kill();
 });
+
+test('a rule vocabulary edit owes content-build, which compiles ruleVocab.js', () => {
+  const vocabDirectory = 'games/ashenspire/rules/vocab';
+  assert.equal(buildToolFor(vocabDirectory), contentBuildTool);
+  assert.equal(buildToolFor(`${vocabDirectory}/events.json`), contentBuildTool);
+  assert.equal(buildToolFor('games/ashenspire/rules/other.json'), 'game-config.mjs build');
+});
