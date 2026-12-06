@@ -133,6 +133,18 @@ export async function LoadKindRegistry(
     });
 }
 
+/** The address of a file a kind file names, given as a path from the kinds folder. */
+export function KindsFolderUrl(path)
+{
+    return new URL(path, new URL(config.folder, import.meta.url)).href;
+}
+
+/** Reads a JSON file a kind file names. */
+export function ImportJsonFromKindsFolder(path)
+{
+    return importJson(KindsFolderUrl(path));
+}
+
 /** The registry of the open game; loaded once, before any importer of this module runs. */
 export const KindRegistry = await LoadKindRegistry();
 

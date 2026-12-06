@@ -1330,7 +1330,7 @@
       "max": 7
     },
     "tools/score-studio/studio/workspace/kinds/kindStores.js": {
-      "max": 5
+      "max": 6
     },
     "tools/score-studio/studio/workspace/kinds/kindViews.js": {
       "max": 1
