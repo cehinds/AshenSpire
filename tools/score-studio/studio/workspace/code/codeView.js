@@ -1,16 +1,27 @@
 // K, Code: the mockup's tabs, gutter, editor and status line in the pane body. The editor is a
 // plain text area (no editor library is loaded), so it works without a network.
 import explorer from '../config/explorerConfig.js';
+import navigation from '../config/codeNavigation.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { Toast } from '../../toast.js';
 import { El } from '../kit/el.js';
+import { CurrentExplorerFiles } from '../explorer/explorerSource.js';
 import { MakeTab } from '../panels/panelsTabs.js';
 import { ApplyEdit, RevertEdit } from './codeApply.js';
 import { RequestCloseTab } from './codeClose.js';
 import { MayApplyEdits } from './codeConflict.js';
+import { BuildCrumbBar } from './codeCrumbBar.js';
 import { DocumentOf } from './codeDocuments.js';
+import { PathRange } from './codeJsonPath.js';
 import { JsonProblem, KeyLineRange, LineNumbers } from './codeModel.js';
+import {
+    BuildRangeBand,
+    MarkedRange,
+    PlaceRangeBand,
+    ScrollTopFor,
+    TakeScrollRequest,
+} from './codeRange.js';
 import { StatusText } from './codeStatus.js';
 import {
     ActivateTab,
@@ -19,14 +30,17 @@ import {
     DraftOf,
     EmitCodeChange,
     IsDirty,
+    IsPreview,
     KeepBase,
     OpenTabs,
+    PinTab,
     ProblemOf,
     SetDraft,
     SetProblem,
 } from './codeState.js';
 
 const { tags, classes, ids, glyphs, attributes } = explorer;
+const navigationClasses = navigation.classes;
 const TEXT_ROOT = 'workspaceExplorer.code';
 const APPLIED_KEY = 'editorDock.cardJson.applied';
 const TAB_COMPONENT = 'tab.code';
@@ -46,12 +60,20 @@ const view = {
     file: null,
     document: null,
     pendingKeys: null,
+    crumbs: null,
+    band: null,
+    range: null,
+    scrollToRange: false,
+    scrollTops: new Map(),
 };
 const LINE_HEIGHT_PROPERTY = 'lineHeight';
 const SETTLE_TRIES = 6;
 const NO_TRIES = 0;
 const ONE_TRY = 1;
 const TOP_LINES_SHOWN = 2;
+const EVENT_DOUBLE_CLICK = 'dblclick';
+const FALLBACK_LINE_HEIGHT = 18;
+const NO_PADDING = 0;
 
 function words(name, tokens)
 {
@@ -65,9 +87,23 @@ function currentText()
 
 function tabLabel(file)
 {
-    return `${file.name}${IsDirty(file.path)
-        ? glyphs.dirty
-        : ''}`;
+    return `${file.name}${
+        IsDirty(file.path)
+            ? glyphs.dirty
+            : ''
+    }`;
+}
+
+// The preview tab shows in italics; double-clicking it keeps it, like editing it does.
+function markPreview(tab, file)
+{
+    if (!IsPreview(file.path))
+    {
+        return;
+    }
+    tab.classList.add(navigationClasses.preview);
+    tab.title = `${file.path}\n${words('previewTip')}`;
+    tab.addEventListener(EVENT_DOUBLE_CLICK, () => PinTab(file.path));
 }
 
 function buildTab(file)
@@ -78,6 +114,7 @@ function buildTab(file)
         active: file.path === ActiveTab()?.path,
         onSelect: () => ActivateTab(file.path),
         onClose: () => RequestCloseTab(file),
+        extra: (tab) => markPreview(tab, file),
     });
 }
 
@@ -151,9 +188,19 @@ function buildBanner()
     return banner;
 }
 
+function isInRange(number)
+{
+    const { range } = view;
+    return Boolean(range) && number >= range.startLine && number <= range.endLine;
+}
+
 function buildGutterLine(number, problem)
 {
     const line = El(tags.div, classes.gutterLine);
+    if (isInRange(number))
+    {
+        line.classList.add(navigationClasses.inRange);
+    }
     if (problem?.line === number)
     {
         line.classList.add(classes.gutterError);
@@ -166,16 +213,68 @@ function buildGutterLine(number, problem)
     return line;
 }
 
+function lineMetrics()
+{
+    const style = getComputedStyle(view.area);
+    return {
+        lineHeight: parseFloat(style[LINE_HEIGHT_PROPERTY]) || FALLBACK_LINE_HEIGHT,
+        paddingTop: (parseFloat(style.paddingTop) || NO_PADDING) + view.area.offsetTop,
+        scrollTop: view.area.scrollTop,
+    };
+}
+
+function paintRange()
+{
+    view.range = MarkedRange(view.file.path, currentText());
+    PlaceRangeBand(view.band, view.range, lineMetrics());
+}
+
 function paintGutter()
 {
+    paintRange();
     const problem = ProblemOf(view.file.path);
-    view.gutter.replaceChildren(...LineNumbers(currentText())
-        .map((number) => buildGutterLine(number, problem)));
+    view.gutter.replaceChildren(
+        ...LineNumbers(currentText())
+            .map((number) => buildGutterLine(number, problem)),
+    );
     view.gutter.scrollTop = view.area.scrollTop;
+}
+
+function jumpToPath(path)
+{
+    const range = PathRange(currentText(), path);
+    if (!range)
+    {
+        return;
+    }
+    view.area.focus({ preventScroll: true });
+    view.area.setSelectionRange(range.start, range.end);
+    view.area.scrollTop = ScrollTopFor(range, lineMetrics().lineHeight);
+    view.gutter.scrollTop = view.area.scrollTop;
+    paintStatus();
+}
+
+function buildCrumbs()
+{
+    return BuildCrumbBar({
+        file: view.file,
+        text: currentText(),
+        caret: view.area.selectionStart,
+        listed: CurrentExplorerFiles(),
+        onJump: jumpToPath,
+    });
+}
+
+function paintCrumbs()
+{
+    const crumbs = buildCrumbs();
+    view.crumbs.replaceWith(crumbs);
+    view.crumbs = crumbs;
 }
 
 function paintStatus()
 {
+    paintCrumbs();
     const problem = ProblemOf(view.file.path);
     view.status.classList.toggle(classes.codeStatusError, Boolean(problem));
     view.status.textContent = StatusText({
@@ -213,14 +312,20 @@ function onInput()
     {
         KeepBase(file.path, document.text);
     }
-    SetDraft(file.path, text === document.text
-        ? NO_DRAFT
-        : text);
+    SetDraft(
+        file.path,
+        text === document.text
+            ? NO_DRAFT
+            : text,
+    );
     const broken = JsonProblem(text);
-    SetProblem(file.path, broken && {
-        line: broken.line,
-        message: broken.message,
-    });
+    SetProblem(
+        file.path,
+        broken && {
+            line: broken.line,
+            message: broken.message,
+        },
+    );
     refreshChrome();
 }
 
@@ -233,15 +338,21 @@ function buildArea()
     area.readOnly = !view.document.writable;
     area.setAttribute(attributes.ariaLabel, words('editorLabel'));
     area.addEventListener(DomEvent.Input, onInput);
-    [EVENT_MOUSE_DOWN, DomEvent.KeyDown].forEach((type) => area.addEventListener(type, releaseKeys));
+    [EVENT_MOUSE_DOWN, DomEvent.KeyDown].forEach((type) =>
+        area.addEventListener(type, releaseKeys)
+    );
     area.addEventListener(EVENT_SCROLL, () =>
     {
         view.gutter.scrollTop = area.scrollTop;
+        view.scrollTops.set(view.file.path, area.scrollTop);
+        PlaceRangeBand(view.band, view.range, lineMetrics());
     });
-    [EVENT_KEY_UP, DomEvent.Click, EVENT_SELECT].forEach((type) => area.addEventListener(
-        type,
-        paintStatus,
-    ));
+    [EVENT_KEY_UP, DomEvent.Click, EVENT_SELECT].forEach((type) =>
+        area.addEventListener(
+            type,
+            paintStatus,
+        )
+    );
     return area;
 }
 
@@ -259,8 +370,10 @@ function buildEditor()
     view.document = DocumentOf(view.file);
     view.gutter = El(tags.div, classes.codeGutter);
     view.area = buildArea();
+    view.band = BuildRangeBand(view.file.path);
+    view.scrollToRange = TakeScrollRequest(view.file.path);
     view.banner = buildBanner();
-    editor.append(view.gutter, view.area);
+    editor.append(view.gutter, view.area, view.band);
     if (view.banner)
     {
         editor.prepend(view.banner);
@@ -274,7 +387,8 @@ function buildMain()
     view.tabs = buildTabs();
     const editor = buildEditor();
     view.status = El(tags.div, classes.codeStatus);
-    main.append(view.tabs, editor, view.status);
+    view.crumbs = El(tags.div);
+    main.append(view.tabs, view.crumbs, editor, view.status);
     if (view.area)
     {
         paintGutter();
@@ -311,6 +425,42 @@ function settlePendingKeys(triesLeft = SETTLE_TRIES)
     view.area.scrollTop = Math.max(0, (range.startLine - TOP_LINES_SHOWN) * lineHeight);
     view.gutter.scrollTop = view.area.scrollTop;
     paintStatus();
+}
+
+function settledScrollTop()
+{
+    if (view.scrollToRange && view.range)
+    {
+        return ScrollTopFor(view.range, lineMetrics().lineHeight);
+    }
+    return view.scrollTops.get(view.file.path);
+}
+
+// Puts the editor where it was (or at the marked range, once, after a follow) when the area is in
+// the page; the dock may attach the body a moment after it is drawn. The caret and focus stay.
+function settleScroll(triesLeft = SETTLE_TRIES)
+{
+    if (!view.area)
+    {
+        return;
+    }
+    if (!view.area.isConnected)
+    {
+        if (triesLeft > NO_TRIES)
+        {
+            requestAnimationFrame(() => settleScroll(triesLeft - ONE_TRY));
+        }
+        return;
+    }
+    const top = settledScrollTop();
+    view.scrollToRange = false;
+    if (top === undefined)
+    {
+        return;
+    }
+    view.area.scrollTop = top;
+    view.gutter.scrollTop = top;
+    paintRange();
 }
 
 /**
@@ -351,6 +501,7 @@ export function PaintCode()
     }
     view.body.replaceChildren(buildMain());
     settlePendingKeys();
+    settleScroll();
 }
 
 /** True while K is drawn on the page. */
@@ -373,4 +524,5 @@ export function DrawCodeBody(body)
     body.id = ids.codeView;
     view.body.replaceChildren(buildMain());
     settlePendingKeys();
+    settleScroll();
 }
