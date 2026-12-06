@@ -1,0 +1,7 @@
+{
+  "$note": "Shared status, keyword and feature value labels read by studio/statusLabels.js from the game's own statuses.json, keywords.json and features/*.json (never hardcoded copies).",
+  "barrierFeatureId": "barrier",
+  "poisePerStackValue": "poisePerStack",
+  "withIdTextGroup": "weightsTab.rowLabels",
+  "missingFeatureValueError": "Score Studio feature value is missing: "
+}
