@@ -23,6 +23,7 @@ import { CreateInspector } from './studioDebugInspector.js';
 import debugActions from '../engine/debugActions.json' with { type: 'json' };
 import { DebugActionSpec, RevertOf } from '../engine/debugActions.js';
 import { serializeCombatSnapshot } from '../engine/combatSnapshot.js';
+import { CreateDescriber } from './studioDebugDescribe.js';
 import { CreateDrops } from './studioDebugDrops.js';
 import { CreatePatcher } from './studioDebugPatch.js';
 import { CreateSelection } from './studioDebugSelection.js';
@@ -135,6 +136,10 @@ function createBridge(win, params, builders)
     });
     const selection = CreateSelection({
         win,
+        post,
+        combat: currentCombat,
+    });
+    const describer = CreateDescriber({
         post,
         combat: currentCombat,
     });
@@ -538,6 +543,7 @@ function createBridge(win, params, builders)
         ...selection.handlers,
         ...patcher.handlers,
         ...drops.handlers,
+        ...describer.handlers,
         [rewind.toGame.restore]: (payload) => restoreCheckpoint(payload),
         [act.toGame.run]: (payload) => runDebugAction(payload),
         ...causeTree.handlers,

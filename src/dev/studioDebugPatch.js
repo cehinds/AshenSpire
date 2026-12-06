@@ -95,6 +95,76 @@ function applyLive(combat, change)
     return null;
 }
 
+function pathMatches(pattern, path)
+{
+    const left = pattern.split(patch.live.separator);
+    const right = path.split(patch.live.separator);
+    return left.length === right.length
+        && left.every((part, at) => part === '*' || part === right[at]);
+}
+
+function valueProblem(rule, value, definition)
+{
+    if (rule.type === 'number')
+    {
+        const ok = Number.isInteger(value) && value >= rule.min && value <= rule.max;
+        return ok
+            ? null
+            : patch.reasons.badValue;
+    }
+    const moves = definition?.[rule.movesPath] ?? {};
+    const known = Array.isArray(value)
+        && value.every((move) => typeof move === 'string' && Object.hasOwn(moves, move));
+    return known
+        ? null
+        : patch.reasons.badValue;
+}
+
+// The definition with one field set (the field must exist): a clone, so the registry's own stays whole.
+function withField(definition, path, value)
+{
+    const next = structuredClone(definition);
+    const parts = path.split(patch.live.separator);
+    const last = parts.pop();
+    const holder = parts.reduce((node, part) => node?.[part], next);
+    if (holder === undefined || holder === null || !Object.hasOwn(holder, last))
+    {
+        return null;
+    }
+    holder[last] = value;
+    return next;
+}
+
+function applyDef(combat, change)
+{
+    const spec = Object.hasOwn(patch.defs, change.registry)
+        ? patch.defs[change.registry]
+        : null;
+    if (!spec || !spec.paths.some((pattern) => pathMatches(pattern, String(change.path))))
+    {
+        return { reason: patch.reasons.unknownField };
+    }
+    const registry = combat.registries[spec.registry];
+    if (!registry.has(change.id))
+    {
+        return { reason: patch.reasons.notBuilt };
+    }
+    const definition = registry.get(change.id);
+    const field = String(change.path).split(patch.live.separator).at(-1);
+    const problem = valueProblem(spec.fields[field], change.value, definition);
+    if (problem)
+    {
+        return { reason: problem };
+    }
+    const next = withField(definition, String(change.path), change.value);
+    if (!next)
+    {
+        return { reason: patch.reasons.unknownField };
+    }
+    ReplaceRegistryRecord(combat.registries, spec.registry, next);
+    return null;
+}
+
 function recordChanges(changes, kind)
 {
     return changes.filter((change) => change.kind === patch.kinds.record
@@ -152,6 +222,17 @@ function applyRecords(combat, builders, changes)
 function applyAll(combat, builders, changes)
 {
     const failures = applyRecords(combat, builders, changes);
+    changes.filter((change) => change.kind === patch.kinds.def).forEach((change) =>
+    {
+        const failure = applyDef(combat, change);
+        if (failure)
+        {
+            failures.push({
+                change,
+                ...failure,
+            });
+        }
+    });
     changes.filter((change) => change.kind === patch.kinds.live).forEach((change) =>
     {
         const failure = applyLive(combat, change);

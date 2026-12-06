@@ -8,6 +8,7 @@ const NO_TEXT = '';
 const NUMBER_TYPE = 'number';
 const OBJECT_TYPE = 'object';
 const NO_ITEMS = [];
+const FIRST_COUNT = 0;
 
 function valueAt(source, path)
 {
@@ -59,8 +60,31 @@ function nameOf(fighter, side)
         : fighter?.id;
 }
 
-function fighterOf(fighter, side)
+function phasesOf(combat, fighter)
 {
+    const spec = config.phases;
+    const registry = combat.registries?.[spec.registry];
+    const key = fighter?.[spec.key];
+    if (!registry || !key || !registry.has(key))
+    {
+        return NO_ITEMS;
+    }
+    const list = valueAt(registry.get(key), spec.path) ?? NO_ITEMS;
+    const fired = combat[spec.stateMap];
+    return list.map((phase, index) => (
+        {
+            ...pickFields(phase, spec.fields),
+            fired: (fired?.get?.(spec.firedKey.replace('{id}', fighter.id).replace('{index}', index))
+                ?.[spec.firedField] ?? FIRST_COUNT) > FIRST_COUNT,
+        }
+    ));
+}
+
+function fighterOf(fighter, side, combat)
+{
+    const phases = side.role === 'enemy'
+        ? phasesOf(combat, fighter)
+        : NO_ITEMS;
     const intent = valueAt(fighter, config.intent.path);
     return {
         id: fighter.id,
@@ -72,6 +96,9 @@ function fighterOf(fighter, side)
         ...(intent && typeof intent === OBJECT_TYPE
             ? { intent: pickFields(intent, config.intent.keys) }
             : {}),
+        ...(phases.length > FIRST_COUNT
+            ? { phases }
+            : {}),
     };
 }
 
@@ -81,9 +108,9 @@ function sidesOf(combat)
     const enemies = valueAt(combat, config.enemies.path) ?? NO_ITEMS;
     return [
         ...(player
-            ? [fighterOf(player, config.player)]
+            ? [fighterOf(player, config.player, combat)]
             : NO_ITEMS),
-        ...enemies.map((enemy) => fighterOf(enemy, config.enemies)),
+        ...enemies.map((enemy) => fighterOf(enemy, config.enemies, combat)),
     ];
 }
 
