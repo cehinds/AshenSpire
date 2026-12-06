@@ -1,0 +1,42 @@
+{
+  "id": "systemModules",
+  "label": "System modules",
+  "file": "{gameRoot}/game.json",
+  "entries": [
+    {
+      "path": "modules",
+      "label": "Combat & system toggles"
+    }
+  ],
+  "fixedEntries": true,
+  "fields": [
+    {
+      "path": "stagger.poise",
+      "label": "Poise system enabled",
+      "type": "boolean",
+      "default": true,
+      "hint": "Off: removes Poise gauges, Poise breaks, Poise damage, and hides Poise controls in Score Studio."
+    },
+    {
+      "path": "combatRatings.enabled",
+      "label": "Combat ratings (AR / DR / PR / Ward) enabled",
+      "type": "boolean",
+      "default": true,
+      "hint": "Off: disables AR, DR, PR, and Ward formulas so damage and block use stat formulas and equipment modifiers directly."
+    },
+    {
+      "path": "stances.builtInBenefits",
+      "label": "Built-in stance benefits",
+      "type": "boolean",
+      "default": true,
+      "hint": "Off: stances grant no automatic built-in bonus unless triggered by cards or equipment."
+    },
+    {
+      "path": "stances.sameStanceDiscount",
+      "label": "Same-stance cost discount",
+      "type": "boolean",
+      "default": true,
+      "hint": "Off: playing into the stance you already hold gives no automatic discount."
+    }
+  ]
+}

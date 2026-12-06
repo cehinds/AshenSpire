@@ -2,7 +2,7 @@ import { ChannelLabel } from './damageChannels.js';
 import { TraditionSpellPower } from './spellTraditions.js';
 import { DEFAULT_BARRIER_POISE_PER_STACK } from '../content/barrierPoise.js';
 import { fixCoreEnabled, fixCoreWardDisabled } from './fixCoreMechanics.js';
-import { PoiseEnabled } from './simpleCombatFlags.js';
+import { CombatRatingsEnabled, PoiseEnabled } from './simpleCombatFlags.js';
 import { fixCoreRules } from './fixCoreRulesCache.js';
 import { gameProfileRatingReceipt } from './gameProfileRun.js';
 import { stanceRatingBonus } from './stanceRules.js';
@@ -484,6 +484,7 @@ export function ratingReceipt(registries, run, config) {
 }
 
 export function ratingValue(ctx, entity, id, carrier = null) {
+  if (!CombatRatingsEnabled(ctx)) return 0;
   let value = (entity?.ratings?.[id] || 0) + stanceRatingBonus(ctx, entity, id, carrier);
   for (const [status, instance] of Object.entries(entity?.statuses || {})) {
     value += (ctx.ratingsRules?.bonuses?.[`status:${status}`]?.[id] || 0) * (instance.stacks || 0);
@@ -543,6 +544,7 @@ export function IsFinesseHit(ctx, source, carrier, ratingId = 'ar') {
 }
 
 export function sourceRatingValue(ctx, entity, id, sourceArmamentId, equipmentScoped = false, carrier = null) {
+  if (!CombatRatingsEnabled(ctx)) return 0;
   if ((!sourceArmamentId && !equipmentScoped) || !Array.isArray(entity?.ratingSources)) return ratingValue(ctx, entity, id, carrier);
   let value = stanceRatingBonus(ctx, entity, id, carrier);
   for (const source of entity.ratingSources) {
@@ -853,7 +855,7 @@ export function schoolResistanceMultiplier(ctx, target, school) {
 
 /** persistentWardMaximum(ctx, entity) → the Ward pool a combatant starts a fight with. */
 export function persistentWardMaximum(ctx, entity) {
-  if (fixCoreWardDisabled(ctx)) return 0; // data toggle: content/source/fixCoreMechanics.json ward.enabled
+  if (!CombatRatingsEnabled(ctx) || fixCoreWardDisabled(ctx)) return 0; // data toggle: content/source/fixCoreMechanics.json ward.enabled or combatRatings.enabled
   const share = ctx?.ratingsRules?.resistance?.wardPool;
   return Math.max(0, Math.floor(ratingValue(ctx, entity, 'ward') * (Number.isFinite(share) ? share : combatRatingDefaults.resistance.wardPool)));
 }

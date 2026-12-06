@@ -13,6 +13,9 @@ import { configuredStance } from './profileStance.js';
 import { configuredModule } from './profileModule.js';
 import { TriangleRules, TriangleBeats } from './stanceTriangle.js';
 import { FightMagicShare } from './elementIdentityRules.js';
+import { CombatRatingsEnabled } from './simpleCombatFlags.js';
+import { CombatScalingValue } from './derivedStats.js';
+import { COMBAT_SCALING_CHANNEL, COMBAT_SCALING_TRANSITION } from './combatScaling.js';
 
 function rating(entity, name) {
   const value = entity?.ratings?.[name] ?? entity?.[name] ?? 0;
@@ -88,8 +91,9 @@ export function ProfileDamageOffense(ctx, source, target, base, carrier = {}, re
   // A finesse hit scales with Dexterity instead of Strength (owner, 2026-10-25; Core 2 rules version 2).
   const finesse = modern && core2MultiHitRulesEnabled(ctx) && IsFinesseHit(ctx, source, carrier, ratingId);
   const rated = finesse ? finesseRatingView(source) : source;
-  const ar = modern ? sourceRatingValue(ctx, rated, ratingId, carrier.sourceArmamentId, carrier.equipmentScoped, carrier) : rating(source,'ar');
-  const ratingBonus = modern && carrier.skipRatingBonus ? 0 : ar * ChannelWeight(effects,ratingId);
+  const ratingsOn = CombatRatingsEnabled(ctx);
+  const ar = !ratingsOn ? 0 : (modern ? sourceRatingValue(ctx, rated, ratingId, carrier.sourceArmamentId, carrier.equipmentScoped, carrier) : rating(source,'ar'));
+  const ratingBonus = !ratingsOn || (modern && carrier.skipRatingBonus) ? 0 : ar * ChannelWeight(effects,ratingId);
   let raw = base;
   const applicable = (rated?.ratingSources || []).filter(row => row.kind !== 'equipment' || !carrier.sourceArmamentId && !carrier.equipmentScoped
     || row.slot === 'armor' || row.sourceId?.startsWith('armor/') || row.sourceId === carrier.sourceArmamentId || row.sourceId === `armament/${carrier.sourceArmamentId}`);
@@ -104,8 +108,11 @@ export function ProfileDamageOffense(ctx, source, target, base, carrier = {}, re
     raw = transition('ar:adjustments',`${ratingLabel} stance/status modifiers (including Weak)`,raw,base+ratingBonus);
   } else raw = transition('ar',ratingLabel,raw,raw+ratingBonus);
   // The packet's magic part reads Power on top: its own stage, counted into the magic part of the final split below.
-  const packetPower = packetHit && !carrier.skipRatingBonus ? Math.max(0, Math.floor(sourceRatingValue(ctx, source, 'pr', carrier.sourceArmamentId, carrier.equipmentScoped, carrier) * ChannelWeight(effects,'pr'))) : 0;
+  const packetPower = ratingsOn && packetHit && !carrier.skipRatingBonus ? Math.max(0, Math.floor(sourceRatingValue(ctx, source, 'pr', carrier.sourceArmamentId, carrier.equipmentScoped, carrier) * ChannelWeight(effects,'pr'))) : 0;
   if (packetPower > 0) raw = transition('pr:packet',`${ChannelLabel('pr')} (magic part)`,raw,raw+packetPower);
+  // Data-driven combatScaling.damage from derivedStatRules.json (scales physical and magic hits via statRowValue).
+  const scalingDamage = !carrier.skipRatingBonus ? CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.damage, source?.attributes, source?.level) : 0;
+  if (scalingDamage) raw = transition(COMBAT_SCALING_TRANSITION.damage.id, COMBAT_SCALING_TRANSITION.damage.label, raw, raw + scalingDamage);
   // Owner, 2026-11-18: gear that adds DEX to a hit (Katana, a Bow against a Retreat-stacked target), STR a second time (Greatsword Smash) and damage
   // against a target (a Pike against the front row) is one receipt stage, so the quote equals the hit. A triggered one is a fight effect for the face.
   const gearAdd = modern && !carrier.skipRatingBonus && source?.kind === 'player' ? GearReceiptAdd(ctx, source, target, carrier, { ratingId, ar, effects }) : 0;

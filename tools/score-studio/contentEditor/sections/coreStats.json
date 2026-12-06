@@ -1,0 +1,77 @@
+{
+  "id": "coreStats",
+  "label": "Core stat rules",
+  "file": "{gameRoot}/packs/core/stats.json",
+  "entries": [
+    {
+      "path": "",
+      "label": "Core stat rules"
+    }
+  ],
+  "fixedEntries": true,
+  "fields": [
+    {
+      "path": "attributePointTotal",
+      "label": "Starting stat points",
+      "type": "number",
+      "min": 0,
+      "hint": "Total starting attribute points for a level 1 character."
+    },
+    {
+      "path": "handBase",
+      "label": "Base hand / draw",
+      "type": "number",
+      "min": 1,
+      "hint": "Starting draw count before any stat or equipment bonus."
+    },
+    {
+      "path": "handAttribute",
+      "label": "Hand size attribute",
+      "type": "select",
+      "allowEmpty": true,
+      "emptyLabel": "None (equipment only)",
+      "from": {
+        "file": "content/source/attributes.json",
+        "path": ""
+      },
+      "hint": "Attribute that increases hand size, or None so hand size comes only from base + equipment."
+    },
+    {
+      "path": "handPointsPerIncrease",
+      "label": "Points per +1 hand",
+      "type": "number",
+      "min": 1,
+      "hint": "Attribute points needed per +1 hand size when a hand attribute is set."
+    },
+    {
+      "path": "poolBases",
+      "label": "Pool bases",
+      "type": "map",
+      "valueType": "number",
+      "skipKeys": [
+        "$note"
+      ],
+      "hint": "Base HP, mana and stamina before attributes."
+    },
+    {
+      "path": "levelGrowth",
+      "label": "Per-level pool growth",
+      "type": "map",
+      "valueType": "number",
+      "skipKeys": [
+        "$note"
+      ],
+      "hint": "Pool increases gained per character level."
+    },
+    {
+      "path": "pointsPerIncrease",
+      "label": "Points per pool increase",
+      "type": "map",
+      "valueType": "number",
+      "skipKeys": [
+        "$note"
+      ],
+      "hint": "Attribute points per +1 SP or +1 MP."
+    }
+  ]
+}

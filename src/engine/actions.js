@@ -49,7 +49,9 @@ import { WEAKNESS_MANA, WEAKNESS_STAMINA } from '../model/enemyWeaknessRules.js'
 import { counterBlockBonus, CounterStackRule, counterReturnSpent, paidCounterContact } from './counterRule.js';
 import { rollD20Check } from './d20Chance.js';
 import { ChangeAttribute } from './liveStats.js';
-import { PoiseEnabled } from '../model/simpleCombatFlags.js';
+import { CombatRatingsEnabled, PoiseEnabled } from '../model/simpleCombatFlags.js';
+import { CombatScalingValue } from '../model/derivedStats.js';
+import { COMBAT_SCALING_CHANNEL } from '../model/combatScaling.js';
 // src/engine/actions.js — effect-DSL opcode implementations (SPEC §3.4)
 //
 // A queued ACTION is { effect, source, owner?, target?, card?, meta? }:
@@ -1247,9 +1249,11 @@ function configuredBlockGain(ctx, entity, base, card)
   {
     return 0;
   }
-  const dr = fixCoreEnabled(ctx)
-    ? ratingValue(ctx, entity, 'dr')
-    : entity?.ratings?.dr || 0;
+  const dr = !CombatRatingsEnabled(ctx)
+    ? 0
+    : fixCoreEnabled(ctx)
+      ? ratingValue(ctx, entity, 'dr')
+      : entity?.ratings?.dr || 0;
   const rated = base + dr * ChannelWeight(configuredModule(ctx, 'effects'), 'dr');
   const scaled = rated
     * stanceEffectiveness(ctx, entity, card)
@@ -1257,7 +1261,8 @@ function configuredBlockGain(ctx, entity, base, card)
     * FluxMultiplier(ctx, entity, card)
     * BlockGainScale(ctx)
     * TriangleBlockMultiplier(ctx, entity, card);
-  const added = StatusBlockAdd(ctx, entity, card) + TriangleBlockFlat(ctx, entity, card);
+  const scalingBlock = CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.block, entity?.attributes, entity?.level);
+  const added = StatusBlockAdd(ctx, entity, card) + TriangleBlockFlat(ctx, entity, card) + scalingBlock;
   return Math.max(0, Math.floor(scaled) + added);
 }
 /**
@@ -1270,7 +1275,9 @@ export function computeBlockGain(ctx, entity, base, card = null) {
   if (configuredCombat(ctx)) return configuredBlockGain(ctx, entity, base, card);
   const split = computeSpellDefenseGain(ctx, entity, base, card);
   if (split) return split.block + split.ward;
-  let amt = base + Ratings.cardRatingBonus(ctx, entity, card, 'block', base) + statuses.getAdd(ctx, entity, 'blockAdd');
+  const ratingAdd = CombatRatingsEnabled(ctx) ? Ratings.cardRatingBonus(ctx, entity, card, 'block', base) : 0;
+  const scalingBlock = CombatScalingValue(ctx, COMBAT_SCALING_CHANNEL.block, entity?.attributes, entity?.level);
+  let amt = base + ratingAdd + scalingBlock + statuses.getAdd(ctx, entity, 'blockAdd');
   amt *= statuses.getMult(ctx, entity, 'blockGainedMult') * stanceEffectiveness(ctx, entity, card);
   amt = Math.floor(amt);
   return amt < 0 ? 0 : amt;

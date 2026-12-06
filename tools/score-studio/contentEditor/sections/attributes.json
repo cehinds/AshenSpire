@@ -1,0 +1,53 @@
+{
+  "id": "attributes",
+  "extends": "arrayFile",
+  "label": "Attributes",
+  "labelField": "label",
+  "file": "content/source/attributes.json",
+  "listValue": "{shortLabel}",
+  "listDetail": "{sense}",
+  "fields": [
+    {
+      "path": "id",
+      "label": "Id",
+      "type": "text",
+      "hint": "Stable attribute id referenced by stat formulas, characters and equipment (for example might, agility, con, mind)."
+    },
+    {
+      "path": "label",
+      "label": "Label",
+      "type": "text",
+      "hint": "Full stat name shown to players."
+    },
+    {
+      "path": "shortLabel",
+      "label": "Short label",
+      "type": "text",
+      "hint": "Short badge label shown in compact stat chips."
+    },
+    {
+      "path": "order",
+      "label": "Order",
+      "type": "number",
+      "min": 1,
+      "hint": "Display order on the character sheet."
+    },
+    {
+      "path": "disclosure",
+      "label": "Disclosure",
+      "type": "select",
+      "options": [
+        "face",
+        "reveal"
+      ],
+      "hint": "face: shown directly on the sheet. reveal: shown when expanded."
+    },
+    {
+      "path": "sense",
+      "label": "Player hint",
+      "type": "text",
+      "multiline": true,
+      "hint": "Plain-language sentence explaining what this attribute does."
+    }
+  ]
+}

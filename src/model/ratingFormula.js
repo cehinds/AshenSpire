@@ -1,7 +1,8 @@
 import { statRowValue } from './derivedStats.js';
+import { AttributeIdsOf, DefaultAttributeIds } from './attributeIds.js';
 
 export const ratingIds = Object.freeze(['ar', 'dr', 'pr', 'poise', 'ward']);
-export const ratingAttributeIds = Object.freeze(['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence']);
+export const ratingAttributeIds = DefaultAttributeIds();
 
 // THE RATING FORMULA IS A STAT ROW (ruleset 7, owner 2026-09-24). AR, DR, PR,
 // Poise and Ward are rows of the derived-stat table, priced by the one row
@@ -16,14 +17,34 @@ export const ratingAttributeIds = Object.freeze(['strength', 'dexterity', 'const
  */
 export function attributeRatingReceipt(config, attributes, id, level = undefined) {
   const rule = config?.ratings?.[id];
-  if (!rule) throw new Error(`Missing ${id} rating formula`);
+  const ids = AttributeIdsOf(config);
+  if (!rule) {
+    if (config?.enabled === false) {
+      const zeros = Object.fromEntries(ids.map((attributeId) => [attributeId, 0]));
+      return {
+        id,
+        base: 0,
+        multiplier: 1,
+        values: Object.fromEntries(ids.map((attributeId) => [attributeId, Number(attributes?.[attributeId]) || 0])),
+        weights: { ...zeros },
+        terms: { ...zeros },
+        weighted: 0,
+        levelBonus: 0,
+        attribute: 0,
+        min: 0,
+        max: null,
+        value: 0,
+      };
+    }
+    throw new Error(`Missing ${id} rating formula`);
+  }
   // A saved fight from before ruleset 7 states one multiplier for every row.
   const legacyMultiplier = Number.isFinite(config.multiplier) && config.multiplier !== 1 && rule.multiplier === undefined;
   const row = legacyMultiplier ? { ...rule, multiplier: config.multiplier } : rule;
   const receipt = statRowValue(row, { attributes, level, statId: id, lenientAttributes: true });
-  const values = Object.fromEntries(ratingAttributeIds.map((attributeId) => [attributeId, Number(attributes?.[attributeId]) || 0]));
-  const weights = Object.fromEntries(ratingAttributeIds.map((attributeId) => [attributeId, row[attributeId] || 0]));
-  const terms = Object.fromEntries(ratingAttributeIds.map((attributeId) => [attributeId, receipt.terms[attributeId] || 0]));
+  const values = Object.fromEntries(ids.map((attributeId) => [attributeId, Number(attributes?.[attributeId]) || 0]));
+  const weights = Object.fromEntries(ids.map((attributeId) => [attributeId, row[attributeId] || 0]));
+  const terms = Object.fromEntries(ids.map((attributeId) => [attributeId, receipt.terms[attributeId] || 0]));
   return {
     id,
     base: receipt.base,

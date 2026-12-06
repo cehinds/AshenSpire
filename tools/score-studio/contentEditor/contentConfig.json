@@ -1,0 +1,11 @@
+{
+  "$note": "Token config for tools/score-studio/contentEditor/contentConfig.js.",
+  "editorConfigFile": "contentEditor.json",
+  "extendsKey": "extends",
+  "gameRootToken": "{gameRoot}",
+  "pathSeparator": "/",
+  "pathFields": [
+    "file",
+    "folder"
+  ]
+}

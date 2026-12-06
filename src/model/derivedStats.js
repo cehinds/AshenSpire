@@ -9,6 +9,12 @@
 // it belongs to, rather than in a second validator that could drift.
 
 import { disclosureProblem } from './disclosure.js';
+import { AttributeIdsOf, DefaultAttributeIds } from './attributeIds.js';
+import {
+  COMBAT_SCALING_ROOT,
+  EvaluateCombatScaling,
+  ValidateCombatScaling,
+} from './combatScaling.js';
 
 // ---- ONE FORMAT FOR EVERY STAT AND RESOURCE (owner, 2026-09-21) ------------
 //
@@ -97,7 +103,7 @@ export const UNIFIED_RULESET_VERSION = 6;
 export const DERIVED_STAT_SNAPSHOT_VERSION = 3;
 export const DERIVED_STAT_SNAPSHOT_VERSIONS = Object.freeze([1, 2, 3]);
 
-const ROOT_FIELDS = ['rulesetVersion', 'defaults', 'rules', 'presentation'];
+const ROOT_FIELDS = ['rulesetVersion', 'defaults', 'rules', 'presentation', COMBAT_SCALING_ROOT];
 const PRESENTATION_FIELDS = ['label', 'faceLabel', 'order', 'disclosure', 'sense'];
 const DEFAULT_FIELDS = ['pointsPerTier', 'rounding', 'cap'];
 const RULE_FIELDS = ['base', 'sourceStat', 'pointsPerTier', 'gainPerTier', 'rounding', 'cap', 'perLevel'];
@@ -513,6 +519,7 @@ export function derivedStatRuleProblems(source, options = {}) {
   for (const id of Object.keys(source.rules)) {
     if (!DERIVED_STAT_IDS.includes(id)) problem(out, `rules.${id}`, `unknown derived-stat row '${id}'`);
   }
+  ValidateCombatScaling(source, out, opts, validateRule, problem);
   // A HAND HOLDS AT LEAST ONE CARD. The retired capacity group refused a floor
   // or ceiling under 1; the row that replaced it keeps that refusal, or a
   // fight could open with nothing to play.
@@ -1068,18 +1075,28 @@ export function restoreDerivedStatRuleSnapshot(snapshot, options = {}) {
  * cannot price. A saved fight is refused at the save door rather than
  * resumed into a throw on its next draw or rating (Codex, #1296).
  */
-const STORED_ROW_ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
-export function storedStatRowProblems(row, path) {
+const LEGACY_STORED_ATTRIBUTES = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
+export function storedStatRowProblems(row, path, options = {}) {
   if (!plainObject(row)) return [`${path} is missing`];
-  const known = new Set([...STORED_ROW_ATTRIBUTES, 'base', 'perLevel', 'min', 'max', 'attributeBaseline', ...CARRIER_FIELDS]);
+  const attributeIds = [...new Set([...DefaultAttributeIds(), ...AttributeIdsOf(options), ...LEGACY_STORED_ATTRIBUTES])];
+  const known = new Set([...attributeIds, 'base', 'perLevel', 'min', 'max', 'attributeBaseline', ...CARRIER_FIELDS]);
   const unknown = Object.keys(row).filter((key) => !known.has(key));
   if (unknown.length) return [`${path} has unknown field(s): ${unknown.join(', ')}`];
   try {
-    const probe = Object.fromEntries(STORED_ROW_ATTRIBUTES.map((id) => [id, 7]));
+    const probe = Object.fromEntries(attributeIds.map((id) => [id, 7]));
     const { value } = statRowValue(row, { attributes: probe, level: 3, statId: path, lenientAttributes: true });
     if (!Number.isFinite(value)) return [`${path} does not price to a number`];
   } catch (error) {
     return [`${path}: ${error.message}`];
   }
   return [];
+}
+
+/**
+ * Evaluates an optional JSON-authored combatScaling row (`damage` or `block`) through statRowValue.
+ * Returns 0 when no combatScaling row is authored for the channel.
+ */
+export function CombatScalingValue(source, channel, attributes = {}, level = undefined)
+{
+  return EvaluateCombatScaling(statRowValue, source, channel, attributes, level);
 }

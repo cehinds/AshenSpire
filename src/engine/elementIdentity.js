@@ -17,20 +17,20 @@ import { StatusCapsLifted, ReceiptPoiseLoss } from '../model/fixCoreMechanics.js
 import { BandsActive, SetEnemyRow } from './bandRows.js';
 import * as Statuses from './statuses.js';
 import * as Actions from './actions.js';
+import { AttributeIdsOf } from '../model/attributeIds.js';
 
 export { ElementRulesOf, ElementOfHit, HitsAllTargets };
 
-const ATTRIBUTE_IDS = Object.freeze(['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence']);
 /** An attacker's attribute: a combatant's own `attributes`, else the fight's player attributes. */
 export function ElementAttribute(ctx, entity, id) {
-  if (!ATTRIBUTE_IDS.includes(id)) return 0;
+  if (!AttributeIdsOf(ctx).includes(id)) return 0;
   const own = entity?.attributes?.[id];
   const value = Number.isFinite(own) ? own : (entity === ctx?.player ? ctx?.attributes?.[id] : 0);
   return Number.isFinite(value) ? Math.max(0, value) : 0;
 }
 const sumAttributes = (ctx, entity, ids) => ids.reduce((sum, id) => sum + ElementAttribute(ctx, entity, id), 0);
 const castingValue = (ctx, entity, school, legacy) => SpellTraditionsActive(ctx)
-  ? SpellScalingValue(Object.fromEntries(ATTRIBUTE_IDS.map(id => [id, ElementAttribute(ctx, entity, id)])), { school })
+  ? SpellScalingValue(Object.fromEntries(AttributeIdsOf(ctx).map(id => [id, ElementAttribute(ctx, entity, id)])), { school })
   : legacy();
 const stacksOf = (entity, id) => Statuses.getStacks(entity, id);
 const defOf = (ctx, entity) => (entity?.kind === 'enemy' && entity.enemyId && ctx?.registries?.enemies?.has?.(entity.enemyId) ? ctx.registries.enemies.get(entity.enemyId) : null);
