@@ -351,14 +351,24 @@ function maybeFire(
   st.turnFires += 1;
   const triggerCause = Causes.BeginTriggerCause(ctx, key, origin);
   try {
-    enqueueTriggerActions(ctx, key, trigger, owner, event, target, origin, rangeCarrier);
+    enqueueTriggerActions(ctx, key, trigger, owner, event, target, origin, rangeCarrier, selfCard);
   } finally {
     Causes.EndTriggerCause(triggerCause);
   }
   return true;
 }
 
-function enqueueTriggerActions(ctx, key, trigger, owner, event, target, origin, rangeCarrier) {
+function enqueueTriggerActions(
+  ctx,
+  key,
+  trigger,
+  owner,
+  event,
+  target,
+  origin,
+  rangeCarrier,
+  selfCard,
+) {
   const actions=[];
   for (const [effectIndex,eff] of (trigger.do || []).entries()) {
     const inherited=RangeLineage.inheritedRangeAction(ctx,key,owner,event,eff,effectIndex,null,rangeCarrier);
