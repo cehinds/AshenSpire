@@ -670,7 +670,7 @@
       "lane": "core",
       "on": true,
       "configs": {
-        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json",
+        "enemies": "games/ashenspire/packs/core/characters/[a-z]*.json",
         "game": "games/ashenspire/game.json"
       },
       "criteria": {
@@ -1146,7 +1146,7 @@
           {
             "name": "enemySheets",
             "argv": [
-              "tools/enemy-sheets.mjs",
+              "tools/character-sheets.mjs",
               "--check"
             ]
           },
@@ -1232,7 +1232,7 @@
       "configs": {
         "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
         "profile": "games/ashenspire/presets/core.json",
-        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+        "enemies": "games/ashenspire/packs/core/characters/[a-z]*.json"
       },
       "criteria": {
         "seeds": [
@@ -11327,15 +11327,15 @@
         "the intent presentation names a retreat and an advance instead of a generic buff": true
       }
     },
-    "tests/enemy-sheets.test.mjs": {
+    "tests/character-sheets.test.mjs": {
       "category": "combat",
-      "$note": "enemy character sheets (tools/enemy-sheets.mjs) are the source of the enemy rows.",
+      "$note": "character sheets (tools/character-sheets.mjs) are the source of every row of characters.json.",
       "on": true,
       "tests": {
         "committed sheets agree with characters.json and every ref resolves": true,
         "extract then write is byte-identical": true,
         "unknown refs are rejected with a clear message": true,
-        "a duplicate enemy id is rejected": true,
+        "a duplicate character id is rejected": true,
         "editing a stat, the deck or the reserve changes the built row; check demands --write first": true,
         "unknown behaviour fields (element, startStatuses) pass through to the row": true,
         "the reference table lists every referenced id": true,
@@ -11348,7 +11348,14 @@
         "reserve and phase unlocks must agree": true,
         "the write command refuses cardHints shadowed under behaviour and leaves the pack bytes intact": true,
         "a sheet saved while --write runs keeps the saved text": true,
-        "WriteSheetIfUnchanged leaves an unchanged file untouched and refuses a changed one": true
+        "WriteSheetIfUnchanged leaves an unchanged file untouched and refuses a changed one": true,
+        "characters.json is fully generated: writing with the file removed gives the same bytes": true,
+        "every character row, player or enemy, has one sheet": true,
+        "a sheet order decides its row position; a sheet without one follows by id": true,
+        "a player sheet is checked for its own fields": true,
+        "editing a player sheet changes its built row": true,
+        "a player relic is checked against the player relics, not the enemy relics": true,
+        "a player deck card or pool id that no table holds is rejected": true
       }
     },
     "tests/enemy-stance-sprites.test.mjs": {

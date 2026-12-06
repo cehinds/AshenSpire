@@ -3,7 +3,7 @@
     "name": "enemiesMatchJson passes the shipped enemies whose ids start with a",
     "check": "enemiesMatchJson",
     "configs": {
-      "enemies": "games/ashenspire/packs/core/enemies/a*.json",
+      "enemies": "games/ashenspire/packs/core/characters/a*.json",
       "game": "games/ashenspire/game.json"
     },
     "criteria": {
@@ -23,7 +23,7 @@
     "name": "enemiesMatchJson passes the shipped enemies whose ids start with a under levelRange actTable",
     "check": "enemiesMatchJson",
     "configs": {
-      "enemies": "games/ashenspire/packs/core/enemies/a*.json",
+      "enemies": "games/ashenspire/packs/core/characters/a*.json",
       "game": "games/ashenspire/game.json"
     },
     "criteria": {
@@ -54,7 +54,7 @@
     "name": "enemiesMatchJson reports an enemy fought outside its sheet level range",
     "check": "enemiesMatchJson",
     "configs": {
-      "enemies": "games/ashenspire/packs/core/enemies/ashRevenant.json",
+      "enemies": "games/ashenspire/packs/core/characters/ashRevenant.json",
       "game": "games/ashenspire/game.json"
     },
     "patches": {
@@ -112,7 +112,7 @@
     "name": "enemiesMatchJson reports an enemy whose sheet HP and deck differ from the game",
     "check": "enemiesMatchJson",
     "configs": {
-      "enemies": "games/ashenspire/packs/core/enemies/ashRevenant.json",
+      "enemies": "games/ashenspire/packs/core/characters/ashRevenant.json",
       "game": "games/ashenspire/game.json"
     },
     "patches": {

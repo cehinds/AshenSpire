@@ -7,6 +7,7 @@ import { StudioText } from '../../../studioText.js';
 import { PluralStudioText } from '../../kit/plural.js';
 import { ResolveBoxArt } from '../../boxArt/boxArtModel.js';
 import { KindOf } from '../kinds/kindRegistry.js';
+import { FieldText } from '../kinds/fieldText.js';
 
 const { kinds, classlessId, orderKeys, textKeys } = gallery;
 const NO_ITEMS = [];
@@ -113,6 +114,51 @@ function classEntry(source, record)
             ...held.flatMap(({ held: records }) => records.map(row => row.name)),
         ],
         boxArt: ResolveBoxArt(record.boxArt, source.cards),
+        def: record,
+    };
+}
+
+// A character's tile reads its facts from the kind file: the flag it is marked with (an enemy)
+// and the fields its second line prints, those the record has a value for.
+function characterEntry(source, record)
+{
+    const { tile, fields } = KindOf(kinds.character);
+    const fieldOf = id => fields.find(candidate => candidate.id === id);
+    const nameOf = source.recordNameOf ?? ((kind, id) => id);
+    const textOf = id => FieldText(fieldOf(id), record, nameOf);
+    const held = tile.facts.filter(id => record[id] !== undefined && record[id] !== '');
+    const meta = held
+        .map(textOf)
+        .join(StudioText(textKeys.classSeparator));
+    const lines = held.map(id => StudioText(
+        tile.factLineKey,
+        {
+            label: StudioText(fieldOf(id).labelKey),
+            value: textOf(id),
+        },
+    ));
+    const flagged = Boolean(record[tile.flag.field]);
+    const flagKey = flagged
+        ? tile.flag.textKey
+        : tile.flag.noTextKey;
+    return {
+        ...containerFacts(kinds.character, meta),
+        kind: kinds.character,
+        id: record.id,
+        name: record.name,
+        classId: record.classId,
+        cls: classLabel(source, record.classId),
+        meta,
+        metaOnly: true,
+        builtin: true,
+        badgeText: StudioText(flagKey),
+        badgeClass: flagged
+            ? tile.flag.badgeClass
+            : undefined,
+        typeText: StudioText(flagKey),
+        cp: 0,
+        items: lines,
+        boxArt: null,
         def: record,
     };
 }
@@ -229,7 +275,7 @@ export function InCustomOrder(rows, order, idOf)
 }
 
 /**
- * Every gallery row from the records. source: { cards, items, decks, loadouts, classes (optional),
+ * Every gallery row from the records. source: { cards, items, decks, loadouts, classes and characters (optional),
  * recordsOf(kind) (needed with classes), galleryOrder, classNameOf(classId), cardPower(card),
  * itemPower(item) }. Rows come in kind order.
  */
@@ -247,6 +293,7 @@ export function BuildGalleryEntries(source)
         item => item.key,
     );
     return [
+        ...(source.characters ?? NO_ITEMS).map(record => characterEntry(source, record)),
         ...(source.classes ?? NO_ITEMS).map(record => classEntry(source, record)),
         ...source.loadouts.map(loadout => loadoutEntry(source, loadout)),
         ...source.decks.map(deck => deckEntry(source, deck)),

@@ -7,7 +7,7 @@ import { ScoreCardEntry } from '../../cardModel.js';
 import { GalleryClassName } from '../../galleryClasses.js';
 import { state } from '../../studioState.js';
 import { RegisterKindStores } from '../kinds/kindStores.js';
-import { RecordsOf } from '../kinds/kindRecords.js';
+import { RecordName, RecordsOf } from '../kinds/kindRecords.js';
 import { BuildGalleryEntries } from './galleryEntries.js';
 import { CardCostsFact, CardEffectFact, ItemEffectFact } from './galleryFacts.js';
 
@@ -27,7 +27,9 @@ export function StudioEntrySource()
         decks: (state.customDecks || []).filter(isListedDeck),
         loadouts: ListLoadouts(),
         classes: RecordsOf(gallery.kinds.class),
+        characters: RecordsOf(gallery.kinds.character),
         recordsOf: RecordsOf,
+        recordNameOf: RecordName,
         galleryOrder: state.galleryOrder,
         classNameOf: GalleryClassName,
         cardPower: card => ScoreCardEntry(card).cp,
