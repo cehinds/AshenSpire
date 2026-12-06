@@ -1367,6 +1367,61 @@ async function assertAdoptedCardShowsInStudio(browser, server)
     await page.close();
 }
 
+// A deferred edit is undone to what the game held when it applied, not what Studio saw when it
+// sent the edit.
+async function assertUndoUsesTheGamesBefore(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const history = await inHeldPage(
+        page,
+        `
+        state.SetLiveValue('${HP_PATH}', ${FIRST_VALUE}, ${ORIGINAL_HP});
+        const [request] = state.PendingApplyIds();
+        answer({ requestId: request, at: 1, sequence: 1, failed: [], befores: [${SECOND_VALUE}] });
+        return state.TakeUndoHistory().map((change) => [change.before, change.value]);
+        `,
+    );
+    assert.deepEqual(history, [[SECOND_VALUE, FIRST_VALUE]], 'Revert all restores the game value');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+const ENEMY_ID = 'e1';
+const HEALED_HP = 7;
+
+// The reported case in the real game: a deferred edit, an untracked change to the same field, then
+// the edit applies; Revert all ends at what the field held when the edit applied.
+async function assertDeferredEditRevertsToWhatTheGameHeld(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const full = (await EngineFight(page)).enemyHp;
+    await holdMessages(page, { toGame: true });
+    await page.evaluate(async (call) =>
+    {
+        window.liveState = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        window.liveState.SetLiveValue(call.path, call.value, call.before);
+    }, {
+        path: HP_PATH,
+        value: EDITED_GAME_HP,
+        before: full,
+    });
+    await RunDebugActionInStudio(page, 'setHp', {
+        targetId: ENEMY_ID,
+        value: HEALED_HP,
+    });
+    await Pause(1000);
+    assert.equal((await EngineFight(page)).enemyHp, HEALED_HP, 'the untracked change landed');
+    await page.evaluate(() => window.releaseToGame());
+    await waitForJournalLength(page, 1);
+    assert.equal((await EngineFight(page)).enemyHp, EDITED_GAME_HP, 'then the edit applied');
+    await revertAllInState(page);
+    await page.evaluate(() => window.releaseToGame());
+    await Pause(1500);
+    assert.equal((await EngineFight(page)).enemyHp, HEALED_HP, 'Revert all restores what it held');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -1396,6 +1451,8 @@ async function run()
         await assertLateApplyIsRevertedAtOnce(browser, server);
         await assertCardRestorationSurvivesCancel(browser, server);
         await assertAdoptedCardShowsInStudio(browser, server);
+        await assertUndoUsesTheGamesBefore(browser, server);
+        await assertDeferredEditRevertsToWhatTheGameHeld(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally

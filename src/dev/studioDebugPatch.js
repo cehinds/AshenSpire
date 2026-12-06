@@ -250,12 +250,33 @@ function applyRecords(combat, builders, changes)
     return failures;
 }
 
-function applyAll(combat, builders, changes, notes = [])
+// What a value change replaces, read just before it applies: the value Revert all must put back,
+// whatever happened to the field since Studio sent the edit.
+function valueBefore(combat, change)
+{
+    if (change.kind === patch.kinds.live)
+    {
+        const { fighterId, field } = splitPath(change.path);
+        return fighters(combat).find((candidate) => candidate.id === fighterId)?.[field];
+    }
+    const spec = Object.hasOwn(patch.defs, change.registry)
+        ? patch.defs[change.registry]
+        : null;
+    const definition = spec
+        ? combat.registries[spec.registry]?.get(change.id)
+        : null;
+    return String(change.path).split(patch.live.separator)
+        .reduce((node, part) => node?.[part], definition);
+}
+
+function applyAll(combat, builders, changes, notes = [], befores = new Map())
 {
     const queuedBefore = combat.queue.length;
     const failures = applyRecords(combat, builders, changes);
+    const remember = (change) => befores.set(change, valueBefore(combat, change));
     changes.filter((change) => change.kind === patch.kinds.def).forEach((change) =>
     {
+        remember(change);
         const failure = applyDef(combat, change);
         if (failure)
         {
@@ -267,6 +288,7 @@ function applyAll(combat, builders, changes, notes = [])
     });
     changes.filter((change) => change.kind === patch.kinds.live).forEach((change) =>
     {
+        remember(change);
         const failure = applyLive(combat, change);
         if (failure)
         {
@@ -313,7 +335,7 @@ export function CreatePatcher({
         return sequence;
     }
 
-    function finish(request, failures, notes = [])
+    function finish(request, failures, notes = [], befores = new Map())
     {
         const screen = screenOf(combat());
         screen?.Refresh?.();
@@ -325,6 +347,8 @@ export function CreatePatcher({
             sequence: nextSequence(),
             deferred: notes[FIRST] ?? null,
             applied: request.changes.length - failures.length,
+            // Per change, the value the game held just before it applied (null for a record).
+            befores: request.changes.map((change) => befores.get(change) ?? null),
             failed: failures.map((failure) => (
                 {
                     id: failure.change.id ?? failure.change.path,
@@ -386,8 +410,9 @@ export function CreatePatcher({
             return;
         }
         const notes = [];
-        const failures = applyAll(fight, builders, request.changes, notes);
-        finish(request, failures, notes);
+        const befores = new Map();
+        const failures = applyAll(fight, builders, request.changes, notes, befores);
+        finish(request, failures, notes, befores);
     }
 
     return {

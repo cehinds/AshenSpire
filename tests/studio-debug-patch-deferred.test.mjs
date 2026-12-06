@@ -187,3 +187,33 @@ test('a request Studio cancelled is refused when the screen frees up, and applie
     assert.equal(result.failed[0].reason, protocol.patch.reasons.replaced);
     assert.equal(fight.enemies[FIRST_ENEMY].hp, hpBefore, 'nothing applied');
 });
+
+test('the answer carries the value each change replaced, read when it applied', () =>
+{
+    const timers = [];
+    const posted = [];
+    const fight = seededFight();
+    let busy = true;
+    const patcher = CreatePatcher({
+        win: { setTimeout: (run) => timers.push(run) },
+        post: (kind, payload) => posted.push([kind, payload]),
+        combat: () => fight,
+        screenOf: () => ({ Ready: () => !busy }),
+        builders: {},
+    });
+    const target = fight.enemies[FIRST_ENEMY];
+    patcher.handlers[toGame.apply]({
+        requestId: REQUEST,
+        changes: [{
+            kind: protocol.patch.kinds.live,
+            path: `${target.id}.hp`,
+            value: 1,
+            before: target.hp,
+        }],
+    });
+    const changedMeanwhile = target.hp - 1;
+    target.hp = changedMeanwhile;
+    busy = false;
+    timers.shift()();
+    assert.deepEqual(posted[0][1].befores, [changedMeanwhile], 'the game read it when it applied');
+});

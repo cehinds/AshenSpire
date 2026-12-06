@@ -550,6 +550,17 @@ export function SubscribeLiveChanges(listener)
     return () => listeners.delete(listener);
 }
 
+// The value the game held just before it applied a change is the one a revert puts back.
+function withGameBefore(change, before)
+{
+    return isValueChange(change) && before !== null && before !== undefined
+        ? {
+            ...change,
+            before,
+        }
+        : change;
+}
+
 // The journal holds only what the game confirmed: the changes that applied, at the point the game
 // reports, in the order it applied them. An answer that applied nothing (a timeout, a rebuilt
 // fight) adds nothing. An edit Keep wrote while it waited joins the kept entries.
@@ -562,7 +573,9 @@ function journalConfirmed(payload)
         return;
     }
     const failedAt = new Set((payload.failed ?? []).map((failure) => failure.index));
-    const changes = request.changes.filter((_, index) => !failedAt.has(index));
+    const changes = request.changes
+        .map((change, index) => withGameBefore(change, payload.befores?.[index]))
+        .filter((_, index) => !failedAt.has(index));
     if (changes.length === NONE)
     {
         return;
