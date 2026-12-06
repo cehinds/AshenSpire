@@ -82,7 +82,7 @@
       "definition": { "registry": "enemies", "key": "id" },
       "name": "def.name",
       "rows": [
-        { "label": "On the field as", "template": "{instance}" },
+        { "label": "Field id", "template": "{instance}" },
         { "label": "Level", "template": "{record.level}" },
         { "label": "HP", "template": "{record.hp} / {record.maxHp}" },
         { "label": "Block", "template": "{record.block}" },

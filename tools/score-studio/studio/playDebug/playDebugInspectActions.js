@@ -9,6 +9,7 @@ import { CurrentExplorerFiles } from '../workspace/explorer/explorerSource.js';
 import { SelectEntry } from '../workspace/gallery/galleryActions.js';
 import { CopyToClipboard } from '../workspace/hosted/outputClipboard.js';
 import { OutputLog } from '../workspace/hosted/outputLog.js';
+import { OutputIsShown } from '../workspace/hosted/outputReveal.js';
 import { RevealPane } from '../workspace/hosted/revealPane.js';
 import { WorkspaceToast } from '../workspace/kit/toast.js';
 import { FileOf, ReferencesTo } from './playDebugInspectModel.js';
@@ -92,7 +93,10 @@ function findReferences(hit)
     {
         OutputLog.Add(note(words('references.none', tokens), time));
     }
-    RevealPane(hosted.output.pane);
+    if (!OutputIsShown())
+    {
+        RevealPane(hosted.output.pane);
+    }
 }
 
 /** The words that name a hit as one label, for Copy label. */

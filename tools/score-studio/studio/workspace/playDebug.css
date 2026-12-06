@@ -176,3 +176,14 @@
     color: var(--accent);
     cursor: pointer;
 }
+
+/* A caused-by link gives way before the message, so a narrow Output still reads. */
+.output-cause
+{
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

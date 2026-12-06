@@ -9,6 +9,8 @@ const { toGame, toStudio } = protocol.inspectMessages;
 const POINTER_MOVE = 'pointermove';
 const POINTER_OUT = 'pointerout';
 const CONTEXT_MENU = 'contextmenu';
+const SECONDARY_PRESSES = ['pointerdown', 'pointerup', 'mousedown', 'mouseup'];
+const SECONDARY_BUTTON = 2;
 const KEY_DOWN = 'keydown';
 const KEY_UP = 'keyup';
 const BLUR = 'blur';
@@ -146,6 +148,14 @@ export function CreateInspector({
         state.altHeld = false;
         clear();
     });
+    // A right press while inspecting belongs to the menu, never to the game's own gestures.
+    SECONDARY_PRESSES.forEach((name) => win.addEventListener(name, (event) =>
+    {
+        if (event.button === SECONDARY_BUTTON && (state.on || event.altKey || paused()))
+        {
+            event.stopPropagation();
+        }
+    }, CAPTURE));
     win.addEventListener(CONTEXT_MENU, (event) =>
     {
         const found = active() && describe(event.target);

@@ -4,7 +4,7 @@
 import protocol from './studioDebugProtocol.json' with { type: 'json' };
 import config from './studioDebugCauseNodes.json' with { type: 'json' };
 import { CauseChain, CauseChildren, CauseRecord } from '../engine/causeTracking.js';
-import { rowAncestor } from './studioDebugCauses.js';
+import { RowAncestor } from './studioDebugCauses.js';
 import { DescribeTarget } from './studioDebugInspect.js';
 import { FillValues } from './studioDebugPath.js';
 
@@ -59,7 +59,7 @@ export function CauseNode(combat, record)
         id: record.id,
         kind: record.kind,
         summary: summaryOf(record, hit?.name),
-        rowId: rowAncestor(combat, record)?.id ?? NO_VALUE,
+        rowId: RowAncestor(combat, record)?.id ?? NO_VALUE,
         childCount: record.children.length,
         target: hit
             ? {

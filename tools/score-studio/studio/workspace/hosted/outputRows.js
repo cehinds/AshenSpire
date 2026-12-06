@@ -88,7 +88,7 @@ function foldButton(line, unfolded, toggle)
 
 function causeButton(cause)
 {
-    const button = El(tags.button, classes.ctlGhost, cause.text);
+    const button = El(tags.button, `${classes.ctlGhost} ${output.classes.cause}`, cause.text);
     button.title = words('causeTip');
     button.addEventListener(DomEvent.Click, (event) =>
     {

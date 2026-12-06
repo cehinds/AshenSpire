@@ -3,6 +3,13 @@ import hosted from '../config/hosted.json' with { type: 'json' };
 
 const { output } = hosted;
 
+/** True when the Output list is on screen, so the pane need not be revealed. */
+export function OutputIsShown()
+{
+    const list = document.getElementById(output.ids.list);
+    return Boolean(list?.offsetParent);
+}
+
 /** Shows the row with this line id; does nothing when it is not on screen. */
 export function RevealOutputLine(lineId)
 {

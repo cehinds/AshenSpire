@@ -290,6 +290,7 @@
       "chips": "output-chips",
       "chipOff": "inherited",
       "line": "line-row result-row",
+      "cause": "output-cause",
       "stack": "term-out",
       "filter": "ctl",
       "badge": "badge",

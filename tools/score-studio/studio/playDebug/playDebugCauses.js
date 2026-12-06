@@ -5,7 +5,7 @@ import hosted from '../workspace/config/hosted.json' with { type: 'json' };
 import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { CurrentExplorerFiles } from '../workspace/explorer/explorerSource.js';
-import { RevealOutputLine } from '../workspace/hosted/outputReveal.js';
+import { OutputIsShown, RevealOutputLine } from '../workspace/hosted/outputReveal.js';
 import { RevealPane } from '../workspace/hosted/revealPane.js';
 import { WorkspaceToast } from '../workspace/kit/toast.js';
 import {
@@ -130,12 +130,6 @@ export function ShowMoreCauses(parentId)
     }
 }
 
-function outputIsShown()
-{
-    const list = document.getElementById(hosted.output.ids.list);
-    return Boolean(list?.offsetParent);
-}
-
 /** Selects a node and shows the Output row of the command or event it belongs to. */
 export function SelectCauseNode(id)
 {
@@ -147,7 +141,7 @@ export function SelectCauseNode(id)
         WorkspaceToast(words('rowGone'), NO_ACTION);
         return;
     }
-    if (!outputIsShown())
+    if (!OutputIsShown())
     {
         RevealPane(hosted.output.pane);
     }
