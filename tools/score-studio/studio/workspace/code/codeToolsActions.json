@@ -1,0 +1,47 @@
+{
+  "$note": "Dispatcher config for Row B's Code toolbar buttons (codeToolsActions.js).",
+  "panes": {
+    "explorer": "U",
+    "code": "K",
+    "rules": "X:rules"
+  },
+  "toolIds": {
+    "build": "build",
+    "findFiles": "findFiles",
+    "wrap": "wrap",
+    "find": "find",
+    "goToLine": "goToLine",
+    "format": "format",
+    "bookmark": "bookmark",
+    "prevBookmark": "prevBookmark",
+    "nextBookmark": "nextBookmark",
+    "compare": "compare"
+  },
+  "explorerSearchSelector": "#explorer-view .x-tools input",
+  "textKeys": {
+    "wrapOn": "workspaceExplorer.code.tools.wrapOn",
+    "wrapOff": "workspaceExplorer.code.tools.wrapOff",
+    "noFile": "workspaceExplorer.code.tools.noFile",
+    "readOnly": "workspaceExplorer.code.tools.readOnly",
+    "formatted": "workspaceExplorer.code.tools.formatted",
+    "alreadyFormatted": "workspaceExplorer.code.tools.alreadyFormatted",
+    "formatError": "workspaceExplorer.code.tools.formatError",
+    "jsonValid": "workspaceExplorer.code.tools.jsonValid",
+    "jsonInvalid": "workspaceExplorer.code.tools.jsonInvalid",
+    "goToLineTitle": "workspaceExplorer.code.tools.goToLineTitle",
+    "goToLineText": "workspaceExplorer.code.tools.goToLineText",
+    "goToLineConfirm": "workspaceExplorer.code.tools.goToLineConfirm",
+    "goToLineInvalid": "workspaceExplorer.code.tools.goToLineInvalid",
+    "bookmarkAdded": "workspaceExplorer.code.tools.bookmarkAdded",
+    "bookmarkRemoved": "workspaceExplorer.code.tools.bookmarkRemoved",
+    "noBookmarks": "workspaceExplorer.code.tools.noBookmarks",
+    "noDiffChanges": "workspaceExplorer.code.tools.noDiffChanges",
+    "unknownLine": "workspaceExplorer.code.status.unknownLine"
+  },
+  "zero": 0,
+  "one": 1,
+  "radix": 10,
+  "digitsPattern": "^\\d+$",
+  "prevStep": -1,
+  "nextStep": 1
+}

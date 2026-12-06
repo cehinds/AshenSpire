@@ -1,0 +1,39 @@
+{
+  "$note": "Inline Find bar for the Code editor: DOM classes, glyphs, limits and text keys.",
+  "tags": {
+    "div": "div",
+    "input": "input",
+    "span": "span",
+    "button": "button"
+  },
+  "classes": {
+    "bar": "code-find",
+    "input": "ctl",
+    "count": "find-count mt",
+    "countNone": "is-none",
+    "button": "ctl icon ghost"
+  },
+  "glyphs": {
+    "prev": "↑",
+    "next": "↓",
+    "close": "×"
+  },
+  "attributes": {
+    "searchType": "search",
+    "ariaLabel": "aria-label"
+  },
+  "textKeys": {
+    "placeholder": "workspaceExplorer.code.find.placeholder",
+    "ariaLabel": "workspaceExplorer.code.find.label",
+    "count": "workspaceExplorer.code.find.count",
+    "none": "workspaceExplorer.code.find.none",
+    "prevTip": "workspaceExplorer.code.find.prevTip",
+    "nextTip": "workspaceExplorer.code.find.nextTip",
+    "closeTip": "workspaceExplorer.code.find.closeTip"
+  },
+  "lineBreak": "\n",
+  "zero": 0,
+  "one": 1,
+  "minusOne": -1,
+  "maxMatches": 2000
+}
