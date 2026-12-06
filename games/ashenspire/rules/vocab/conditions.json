@@ -1,0 +1,275 @@
+{
+  "$note": "Every condition a rule can test. fields: the parameters it accepts besides p. handler: the engine handler that answers it. flags.combinator: it joins other conditions.",
+  "entries": [
+    {
+      "id": "turnMetric",
+      "words": "a count this turn is in range",
+      "handler": "turnMetric",
+      "fields": [
+        "metric",
+        "tag",
+        "cardId",
+        "atLeast",
+        "atMost",
+        "snapshot"
+      ]
+    },
+    {
+      "id": "chargeAvailable",
+      "words": "a card charge is ready",
+      "handler": "chargeAvailable",
+      "fields": [
+        "key"
+      ]
+    },
+    {
+      "id": "eventChargeConsumed",
+      "words": "a card charge was just used",
+      "handler": "eventChargeConsumed",
+      "fields": [
+        "key"
+      ]
+    },
+    {
+      "id": "eventDiscardExplicit",
+      "words": "the card was discarded on purpose",
+      "handler": "eventDiscardExplicit",
+      "fields": []
+    },
+    {
+      "id": "enemyKilledWithStatus",
+      "words": "the enemy died with a status on it",
+      "handler": "enemyKilledWithStatus",
+      "fields": [
+        "status"
+      ]
+    },
+    {
+      "id": "enemyNegativeStatusNew",
+      "words": "an enemy has newly put a harmful status on you",
+      "handler": "enemyNegativeStatusNew",
+      "fields": [
+        "statuses"
+      ]
+    },
+    {
+      "id": "cardAbilityKindIs",
+      "words": "the card is of an ability kind",
+      "handler": "cardAbilityKindIs",
+      "fields": [
+        "kind"
+      ]
+    },
+    {
+      "id": "cardTargetsAllEnemies",
+      "words": "the card hits all enemies",
+      "handler": "cardTargetsAllEnemies",
+      "fields": []
+    },
+    {
+      "id": "resourcePaid",
+      "words": "enough of a resource was paid",
+      "handler": "resourcePaid",
+      "fields": [
+        "resource",
+        "amount"
+      ]
+    },
+    {
+      "id": "inStance",
+      "words": "someone is in a stance",
+      "handler": "inStance",
+      "fields": [
+        "stance",
+        "of",
+        "snapshot"
+      ]
+    },
+    {
+      "id": "atRange",
+      "words": "someone is at a range",
+      "handler": "atRange",
+      "fields": [
+        "range",
+        "of"
+      ]
+    },
+    {
+      "id": "hasStatus",
+      "words": "someone has a status",
+      "handler": "hasStatus",
+      "fields": [
+        "of",
+        "status",
+        "atLeast",
+        "snapshot"
+      ]
+    },
+    {
+      "id": "hasBlock",
+      "words": "someone has Block",
+      "handler": "hasBlock",
+      "fields": [
+        "of",
+        "snapshot"
+      ]
+    },
+    {
+      "id": "hpBelowPct",
+      "words": "someone is below a share of their health",
+      "handler": "hpBelowPct",
+      "fields": [
+        "of",
+        "pct",
+        "snapshot"
+      ]
+    },
+    {
+      "id": "firstCardThisTurn",
+      "words": "it is the first card this turn",
+      "handler": "firstCardThisTurn",
+      "fields": []
+    },
+    {
+      "id": "firstAttackThisCombat",
+      "words": "it is the first attack this combat",
+      "handler": "firstAttackThisCombat",
+      "fields": []
+    },
+    {
+      "id": "cardTypeIs",
+      "words": "the card is of a type",
+      "handler": "cardTypeIs",
+      "fields": [
+        "type"
+      ]
+    },
+    {
+      "id": "cardTagIs",
+      "words": "the card has a tag",
+      "handler": "cardTagIs",
+      "fields": [
+        "tag"
+      ]
+    },
+    {
+      "id": "entityTagIs",
+      "words": "the target has a tag",
+      "handler": "entityTagIs",
+      "fields": [
+        "tag",
+        "of"
+      ]
+    },
+    {
+      "id": "everyNthCardThisCombat",
+      "words": "it is every Nth card this combat",
+      "handler": "everyNthCardThisCombat",
+      "fields": [
+        "n"
+      ]
+    },
+    {
+      "id": "random",
+      "words": "a chance comes up",
+      "handler": "random",
+      "fields": [
+        "pct"
+      ]
+    },
+    {
+      "id": "eventIsAttack",
+      "words": "the event is an attack",
+      "handler": "eventIsAttack",
+      "fields": []
+    },
+    {
+      "id": "hpDamagePositive",
+      "words": "damage got past Block",
+      "handler": "hpDamagePositive",
+      "fields": []
+    },
+    {
+      "id": "healPositive",
+      "words": "the heal restored health",
+      "handler": "healPositive",
+      "fields": []
+    },
+    {
+      "id": "manaPositive",
+      "words": "the restore gave Mana",
+      "handler": "manaPositive",
+      "fields": []
+    },
+    {
+      "id": "eventSourceIsOwner",
+      "words": "the owner caused the event",
+      "handler": "eventSourceIsOwner",
+      "fields": []
+    },
+    {
+      "id": "eventTargetIsOwner",
+      "words": "the owner is the target of the event",
+      "handler": "eventTargetIsOwner",
+      "fields": []
+    },
+    {
+      "id": "eventStatusIs",
+      "words": "the event is about a status",
+      "handler": "eventStatusIs",
+      "fields": [
+        "status"
+      ]
+    },
+    {
+      "id": "skillLevelAtLeast",
+      "words": "a skill is at a level",
+      "handler": "skillLevelAtLeast",
+      "fields": [
+        "skill",
+        "level"
+      ]
+    },
+    {
+      "id": "classLevelAtLeast",
+      "words": "the class is at a level",
+      "handler": "classLevelAtLeast",
+      "fields": [
+        "level"
+      ]
+    },
+    {
+      "id": "all",
+      "words": "all of these hold",
+      "handler": "all",
+      "fields": [
+        "preds"
+      ],
+      "flags": {
+        "combinator": true
+      }
+    },
+    {
+      "id": "any",
+      "words": "any of these holds",
+      "handler": "any",
+      "fields": [
+        "preds"
+      ],
+      "flags": {
+        "combinator": true
+      }
+    },
+    {
+      "id": "not",
+      "words": "this does not hold",
+      "handler": "not",
+      "fields": [
+        "pred"
+      ],
+      "flags": {
+        "combinator": true
+      }
+    }
+  ]
+}

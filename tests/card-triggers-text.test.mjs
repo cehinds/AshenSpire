@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CARD_TRIGGER_EXCLUDED_EVENTS, TRIGGER_EVENTS } from '../src/model/schemas.js';
 import { MemoryStorage } from './helpers/studioStorage.mjs';
-import triggerConfig from '../tools/score-studio/studio/config/cardTriggers.json' with { type: 'json' };
-import triggerWords from '../tools/score-studio/studioText/cardTriggers.json' with { type: 'json' };
+import { VOCAB_KINDS, VocabEntries, VocabWords } from '../src/model/ruleVocab.js';
 
 globalThis.localStorage ??= MemoryStorage();
 globalThis.location ??= { search: '' };
@@ -57,19 +56,20 @@ test('an event with no phrase reads as its id split into words', () =>
     assert.equal(TriggerEventPhrase('combatReactionOffered'), 'combat reaction offered');
 });
 
-test('every labelled and offered event is one the engine knows', () =>
+test('every offered event is one the engine knows and a card can use', () =>
 {
-    const labelled = Object.keys(triggerWords.events.labels).filter(id => !id.startsWith('$'));
+    const events = VocabEntries(VOCAB_KINDS.events);
     const known = new Set(TRIGGER_EVENTS);
-    const unknown = [
-        ...labelled,
-        ...triggerConfig.pickerOrder,
-        ...Object.keys(triggerConfig.eventIf),
-    ].filter(id => !known.has(id));
-    assert.deepEqual(unknown, []);
-    const unusable = triggerConfig.pickerOrder.filter(id => CARD_TRIGGER_EXCLUDED_EVENTS.includes(id));
-    assert.deepEqual(unusable, []);
-    assert.deepEqual(triggerConfig.pickerOrder.filter(id => !labelled.includes(id)), []);
+    const offered = events.filter(entry => entry.pickerOrder !== undefined).map(entry => entry.id);
+    const preset = events.filter(entry => entry.cardIf !== undefined).map(entry => entry.id);
+    assert.deepEqual([...offered, ...preset].filter(id => !known.has(id)), []);
+    assert.deepEqual(offered.filter(id => CARD_TRIGGER_EXCLUDED_EVENTS.includes(id)), []);
+    assert.deepEqual(events.filter(entry => !known.has(entry.id)), []);
+});
+
+test('an event reads the words its vocabulary entry carries', () =>
+{
+    assert.equal(TriggerEventPhrase('cardPlayed'), VocabWords(VOCAB_KINDS.events, 'cardPlayed'));
 });
 
 test('a card with triggers prints its text on the face, trigger sentence included', async () =>

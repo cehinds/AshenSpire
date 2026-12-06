@@ -16,6 +16,7 @@ import {
 } from '../schemas.js';
 import { FORMULA_OPS, FORMULA_OF, isFormula } from '../formulas.js';
 import { RANGES } from '../combatRanges.js';
+import { VOCAB_KINDS, VocabEntries } from '../ruleVocab.js';
 import { STANCE_CHOICE_SELECTORS } from '../cardChoices.js';
 import { describe, isPlainObject } from './shared.js';
 import { RefusedChoiceEffect } from './triggerChoices.js';
@@ -492,41 +493,12 @@ export function validateTriggers(triggers, path, vctx, excludeEvents = [], refus
     });
 }
 
-const PREDICATE_FIELDS = {
-    turnMetric: ['metric', 'tag', 'cardId', 'atLeast', 'atMost', 'snapshot'],
-    chargeAvailable: ['key'],
-    eventChargeConsumed: ['key'],
-    eventDiscardExplicit: [],
-    enemyKilledWithStatus: ['status'],
-    enemyNegativeStatusNew: ['statuses'],
-    cardAbilityKindIs: ['kind'],
-    cardTargetsAllEnemies: [],
-    resourcePaid: ['resource', 'amount'],
-    inStance: ['stance', 'of', 'snapshot'],
-    atRange: ['range', 'of'],
-    hasStatus: ['of', 'status', 'atLeast', 'snapshot'],
-    hasBlock: ['of', 'snapshot'],
-    hpBelowPct: ['of', 'pct', 'snapshot'],
-    firstCardThisTurn: [],
-    firstAttackThisCombat: [],
-    cardTypeIs: ['type'],
-    cardTagIs: ['tag'],
-    entityTagIs: ['tag', 'of'],
-    everyNthCardThisCombat: ['n'],
-    random: ['pct'],
-    eventIsAttack: [],
-    hpDamagePositive: [],
-    healPositive: [],
-    manaPositive: [],
-    eventSourceIsOwner: [],
-    eventTargetIsOwner: [],
-    eventStatusIs: ['status'],
-    skillLevelAtLeast: ['skill', 'level'],
-    classLevelAtLeast: ['level'],
-    all: ['preds'],
-    any: ['preds'],
-    not: ['pred'],
-};
+const FIELDS_KEY = 'fields';
+
+// The parameters each condition accepts, from the conditions vocabulary.
+const PREDICATE_FIELDS = Object.fromEntries(
+    VocabEntries(VOCAB_KINDS.conditions).map((entry) => [entry.id, entry[FIELDS_KEY] ?? []]),
+);
 
 export function validatePredicate(pred, path, vctx)
 {
