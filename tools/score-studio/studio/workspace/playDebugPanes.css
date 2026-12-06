@@ -339,3 +339,24 @@ input.dbg-input[type="number"]
 {
     white-space: nowrap;
 }
+
+/* The live-change bar and the sandbox toolbar share one row so the game keeps its height. */
+.play-bars.is-shared
+{
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.play-bars.is-shared > .live-bar
+{
+    flex: 0 1 auto;
+    border-bottom: 0;
+}
+
+.play-bars.is-shared > .sandbox-bar
+{
+    flex: 1 1 auto;
+    border-bottom: 0;
+}

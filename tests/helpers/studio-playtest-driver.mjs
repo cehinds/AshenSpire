@@ -304,3 +304,88 @@ export async function RightClickInGame(page, selector, index = 0)
     });
     await Pause(SETTLE_MS / 2);
 }
+
+const REPLAY_POLL_MS = 100;
+const REPLAY_TIMEOUT_MS = 60000;
+const REPLAY_SETTLE_MS = 800;
+
+/** Waits until Studio is no longer rebuilding the fight by replay, then lets the screen settle. */
+export async function WaitForReplayIdle(page)
+{
+    await Pause(REPLAY_POLL_MS * 3);
+    const deadline = Date.now() + REPLAY_TIMEOUT_MS;
+    while (Date.now() < deadline)
+    {
+        const busy = await page.evaluate(async () =>
+        {
+            const player = await import('/tools/score-studio/studio/playDebug/replayPlayer.js');
+            return player.IsReplaying();
+        });
+        if (!busy)
+        {
+            await Pause(REPLAY_SETTLE_MS);
+            return;
+        }
+        await Pause(REPLAY_POLL_MS);
+    }
+    throw new Error('The replay did not finish');
+}
+
+/** The commands Studio has recorded for the fight, as their kinds ('debugAction:setHp'). */
+export function RecordedKinds(page)
+{
+    return page.evaluate(async () =>
+    {
+        const recorder = await import('/tools/score-studio/studio/playDebug/replayRecorder.js');
+        const recording = recorder.CurrentRecording();
+        return recording.commands.map((command) => (command.action
+            ? `${command.type}:${command.action}`
+            : command.type));
+    });
+}
+
+/** Runs a debug action through Studio's own flow, as a menu item does. */
+export function RunDebugActionInStudio(page, action, args)
+{
+    return page.evaluate(async (call) =>
+    {
+        const flow = await import('/tools/score-studio/studio/playDebug/playActionsFlow.js');
+        flow.RunDebugAction(call.action, call.args, true);
+    }, {
+        action,
+        args,
+    });
+}
+
+/** The hand's instance ids and the second enemy's HP, read from the engine. */
+export function EngineSignature(page)
+{
+    return GameFrame(page).evaluate(async () =>
+    {
+        const observer = await import('/src/engine/dispatchObserver.js');
+        const combat = observer.MountedCombat();
+        return JSON.stringify({
+            hand: combat.piles.hand.map((card) => card.instanceId),
+            enemyHp: combat.enemies.map((enemy) => enemy.hp),
+            energy: combat.player.energy,
+        });
+    });
+}
+
+const COMMAND_TIMEOUT_MS = 30000;
+
+/** Waits until Studio has recorded this many commands (the game runs a command once its screen is ready). */
+export async function WaitForCommands(page, count)
+{
+    const deadline = Date.now() + COMMAND_TIMEOUT_MS;
+    while (Date.now() < deadline)
+    {
+        if ((await RecordedKinds(page)).length >= count)
+        {
+            await Pause(REPLAY_POLL_MS * 3);
+            return;
+        }
+        await Pause(REPLAY_POLL_MS);
+    }
+    throw new Error(`The game did not run ${count} commands`);
+}

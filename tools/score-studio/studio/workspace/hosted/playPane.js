@@ -9,10 +9,12 @@ import { EnsurePlayViewLoaded, ReloadPlayView } from '../../playView.js';
 import {
     BindInspectButton,
     BindLinkButton,
+    BindStepBackButton,
     BindPauseButton,
     BindStepButton,
 } from '../../playDebug/playDebugButtons.js';
 import { RunPlayDebug } from '../../playDebug/playDebugChannel.js';
+import playActions from '../../playDebug/playActions.json' with { type: 'json' };
 import liveUi from '../../playDebug/liveEditUi.json' with { type: 'json' };
 import { CreateLiveBar } from '../../playDebug/liveEditUi.js';
 import { CreateSandboxBar } from '../../playDebug/playSandboxBar.js';
@@ -163,6 +165,7 @@ const DebugBinders = Object.freeze({
     step: BindStepButton,
     inspect: BindInspectButton,
     link: BindLinkButton,
+    stepBack: BindStepBackButton,
 });
 
 function runControlButton(control)
@@ -216,7 +219,11 @@ export function DrawPlayBody(body)
     {
         const slot = El(tags.div, liveUi.classes.slot);
         body.classList.add(liveUi.classes.body);
-        body.replaceChildren(CreateLiveBar(), CreateSandboxBar(), slot);
+        const bars = El(tags.div, playActions.bars.shareRow
+            ? liveUi.classes.sharedBars
+            : liveUi.classes.stackedBars);
+        bars.append(CreateLiveBar(), CreateSandboxBar());
+        body.replaceChildren(bars, slot);
         HostElement(play.pane, element, slot, {
             start: EnsurePlayViewLoaded,
             persistent: true,

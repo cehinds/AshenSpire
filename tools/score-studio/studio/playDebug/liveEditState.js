@@ -4,9 +4,11 @@
 import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import timing from './liveTiming.json' with { type: 'json' };
 import { state } from '../studioState.js';
+import { NormalizeStudioCard } from '../cardModel.js';
 import { OnStudioEvent, StudioEventNames } from '../studioEvents.js';
 import { OutputLog } from '../workspace/hosted/outputLog.js';
 import { StudioText } from '../../studioText.js';
+import { RecordedCount } from './replayRecorder.js';
 import {
     ObservePlayDebug,
     PlayDebugState,
@@ -17,6 +19,8 @@ import {
     ChangedPaths,
     ChangeTiming,
     CountChanges,
+    LivePaths,
+    RewindJournal,
 } from './liveEditModel.js';
 
 const { patch, watch } = protocol;
@@ -34,6 +38,8 @@ const store = {
     sent: new Map(),
     liveValues: new Map(),
     acted: [],
+    journal: [],
+    rewinding: false,
     requests: 0,
     busy: false,
 };
@@ -68,6 +74,13 @@ function snapshotRecords()
         },
     ));
     return records;
+}
+
+function normalized(kind, record)
+{
+    return kind === KIND_CARD
+        ? NormalizeStudioCard(clone(record))
+        : record;
 }
 
 function baselineEntry(entry)
@@ -110,7 +123,10 @@ function recordChanges()
         {
             return;
         }
-        const paths = ChangedPaths(before.record, entry.record);
+        // Studio fills in a card's kind tag when it opens one; that is not an edit, so both sides are normalized.
+        const wasRecord = normalized(entry.kind, before.record);
+        const nowRecord = normalized(entry.kind, entry.record);
+        const paths = ChangedPaths(wasRecord, nowRecord);
         if (paths.length === NONE)
         {
             return;
@@ -123,7 +139,7 @@ function recordChanges()
             paths,
             timing: ChangeTiming(entry.kind, paths),
             before: before.record,
-            record: clone(entry.record),
+            record: clone(nowRecord),
         });
     });
     return found;
@@ -141,10 +157,15 @@ function patchChange(change, record)
 
 function send(changes)
 {
-    if (changes.length === NONE || !PlayDebugState().ready)
+    if (changes.length === NONE || !PlayDebugState().ready || store.rewinding)
     {
         return;
     }
+    // Each change is kept with the number of commands run so far, so a rewind can put it back at its place.
+    store.journal.push({
+        at: RecordedCount(),
+        changes: structuredClone(changes),
+    });
     store.requests += 1;
     SendPlayDebug(patch.toGame.apply, {
         requestId: store.requests,
@@ -205,6 +226,7 @@ export function CaptureLiveBaseline()
     store.sent = new Map();
     store.liveValues = new Map();
     store.acted = [];
+    store.journal = [];
     notify();
 }
 
@@ -303,6 +325,10 @@ function onResult(payload)
 // is the baseline the next edits are measured from.
 function onFight()
 {
+    if (store.rewinding)
+    {
+        return;
+    }
     if (store.changes.size === NONE && store.liveValues.size === NONE)
     {
         CaptureLiveBaseline();
@@ -359,7 +385,13 @@ export function IsLiveBusy()
 /** Remembers an action done to the fight that can be taken back: { action, args, revert }. */
 export function RecordActed(entry)
 {
-    store.acted = [...store.acted, entry];
+    store.acted = [
+        ...store.acted,
+        {
+            ...entry,
+            at: RecordedCount(),
+        },
+    ];
     notify();
 }
 
@@ -377,4 +409,51 @@ export function ForgetActed()
 {
     store.acted = [];
     notify();
+}
+
+/** The live edits so far, each with the number of commands that had run when it was made. */
+export function LiveJournal()
+{
+    return structuredClone(store.journal);
+}
+
+/**
+ * Starts a rewind to the point after `target` commands: edits made after it are dropped, edits
+ * made before it stay, and nothing is sent to the game while the fight is rebuilt. Returns the
+ * edits that stay and the record each changed card should hold at that point.
+ */
+export function PrepareRewind(target)
+{
+    store.rewinding = true;
+    const { kept, records } = RewindJournal(store.journal, target, patch.kinds.record);
+    store.journal = kept;
+    store.acted = store.acted.filter((entry) => entry.at <= target);
+    const liveKept = LivePaths(kept, patch.kinds.live);
+    store.liveValues = new Map([...store.liveValues].filter(([path]) => liveKept.has(path)));
+    return {
+        journal: structuredClone(kept),
+        records,
+    };
+}
+
+/** The records Studio holds are at the rewound point: what the game will be told is what it is told. */
+export function FinishRewind(records)
+{
+    store.sent = new Map([...records]
+        .map(([key, value]) => [key, JSON.stringify(ownRecord(value))])
+        .filter(([key, json]) => store.baseline.get(key)?.json !== json));
+    store.rewinding = false;
+    RecomputeLiveChanges();
+}
+
+/** True while a rewind is rebuilding the fight. */
+export function IsRewinding()
+{
+    return store.rewinding;
+}
+
+/** True when the two records are the same apart from Studio's own bookkeeping keys. */
+export function SameRecord(left, right)
+{
+    return JSON.stringify(ownRecord(left)) === JSON.stringify(ownRecord(right));
 }

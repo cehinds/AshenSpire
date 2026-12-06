@@ -226,6 +226,17 @@ export function CreatePatcher({
     }
 
     return {
+        // Applies changes at once, for a replay that is already at a safe point; returns the failures.
+        Apply(changes)
+        {
+            const fight = combat();
+            const failures = fight
+                ? applyAll(fight, builders, changes)
+                : [];
+            screenOf(fight)?.Refresh?.();
+            applied?.();
+            return failures;
+        },
         handlers: {
             [toGame.apply]: (payload) => attempt({
                 requestId: payload?.requestId,

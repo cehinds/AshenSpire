@@ -17,6 +17,13 @@ import {
     SubscribePlayInspect,
 } from './playDebugInspectInstall.js';
 import {
+    StepBack,
+    StepBackWhyNot,
+    StepsBackLeft,
+    SubscribeRewind,
+} from './playRewind.js';
+import { SubscribeRecording } from './replayRecorder.js';
+import {
     IsSelectionLinked,
     SetSelectionLinked,
     SubscribeSelectionLink,
@@ -24,6 +31,7 @@ import {
 
 const TIPS_ROOT = 'workspaceHosted.debug.tips';
 const INSPECT_ROOT = 'workspaceHosted.inspect.button';
+const REWIND_ROOT = 'workspaceHosted.rewind';
 const SELECTION_ROOT = 'workspaceHosted.inspect.selection';
 const INSPECT_TIP_ON = 'onTip';
 const INSPECT_TIP_OFF = 'tip';
@@ -138,4 +146,21 @@ export function BindLinkButton(button)
 {
     bind(button, () => SetSelectionLinked(!IsSelectionLinked()), paintLink);
     SubscribeSelectionLink(() => paintLink(button));
+}
+
+function paintStepBack(button)
+{
+    const why = StepBackWhyNot();
+    button.disabled = why !== null;
+    button.title = why === null
+        ? StudioText(`${REWIND_ROOT}.button.tip`, { left: StepsBackLeft() })
+        : StudioText(`${REWIND_ROOT}.button.off.${why}`);
+}
+
+/** Wires `button` as Step back: live when a command can be undone, with the reason when not. */
+export function BindStepBackButton(button)
+{
+    bind(button, StepBack, paintStepBack);
+    SubscribeRecording(() => paintStepBack(button));
+    SubscribeRewind(() => paintStepBack(button));
 }

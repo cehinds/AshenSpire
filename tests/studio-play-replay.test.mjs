@@ -250,3 +250,85 @@ test('a debug action is recorded as a command and replays to the same event stre
     assert.deepEqual(again.map((c) => c.digest), recorded.map((c) => c.digest));
     assert.equal(second.enemies[FIRST].hp, first.enemies[FIRST].hp);
 });
+
+test('a replay applies a live edit at its place between commands, the same way every time', () =>
+{
+    const screen = {
+        Mounted: () => true,
+        Ready: () => true,
+        Prepare: () => undefined,
+        Settle: () => undefined,
+        Abort: () => undefined,
+    };
+    const run = () =>
+    {
+        const fake = FakeWindow();
+        InstallStudioDebugBridge(fake.win, new URLSearchParams());
+        const combat = SeededFight();
+        RegisterCombatScreen(combat, screen);
+        const enemyId = combat.enemies[FIRST].id;
+        SendToGame(fake, watch.toGame.replay, {
+            commands: [
+                {
+                    type: 'playCard',
+                    cardInstanceId: combat.piles.hand[FIRST].instanceId,
+                    targetId: enemyId,
+                },
+                {
+                    patch: [
+                        {
+                            kind: protocol.patch.kinds.live,
+                            path: `${enemyId}.hp`,
+                            value: 3,
+                        },
+                    ],
+                },
+                END_TURN,
+            ],
+        });
+        const commands = collected(fake);
+        const hp = combat.enemies[FIRST].hp;
+        UnregisterCombatScreen(combat);
+        return {
+            kinds: commands.map((command) => command.intent.type),
+            digests: commands.map((command) => command.digest),
+            hp,
+        };
+    };
+    const first = run();
+    assert.deepEqual(first.kinds, ['playCard', 'endTurn'], 'a patch is not a command');
+    assert.deepEqual(run(), first);
+});
+
+test('a debug action with a bad name or number is answered with a refusal, not thrown', () =>
+{
+    const fake = FakeWindow();
+    InstallStudioDebugBridge(fake.win, new URLSearchParams());
+    const combat = SeededFight();
+    RegisterCombatScreen(combat, {
+        Mounted: () => true,
+        Ready: () => true,
+        Prepare: () => undefined,
+        Settle: () => undefined,
+        Abort: () => undefined,
+    });
+    SendToGame(fake, protocol.act.toGame.run, {
+        requestId: 1,
+        action: 'constructor',
+        args: {},
+    });
+    SendToGame(fake, protocol.act.toGame.run, {
+        requestId: 2,
+        action: 'setHp',
+        args: {
+            targetId: combat.enemies[FIRST].id,
+            value: 1.5,
+        },
+    });
+    UnregisterCombatScreen(combat);
+    const results = fake.posted
+        .filter((message) => message.kind === protocol.act.toStudio.result)
+        .map((message) => message.payload);
+    assert.deepEqual(results.map((result) => result.ok), [false, false]);
+    assert.match(results[0].message, /Unknown debug action/);
+});

@@ -20,6 +20,7 @@ import {
     LiveChanges,
     RecomputeLiveChanges,
     RestoreLiveValues,
+    SameRecord,
     SetLiveBusy,
     TakeActedReverts,
 } from './liveEditState.js';
@@ -66,6 +67,41 @@ function revertRules(change)
         return;
     }
     state.gameContent[change.id] = text;
+}
+
+/** Puts a card's record in Studio as it is given, inside Studio's own edit. */
+function setCardRecord(cardId, record)
+{
+    WithCardSelected(cardId, () => MutateSelectedCard((definition) =>
+    {
+        Object.keys(definition).forEach((key) =>
+        {
+            delete definition[key];
+        });
+        Object.assign(definition, structuredClone(record));
+    }, KEEP_AUTO_NAMES));
+}
+
+/**
+ * Puts the changed cards in Studio as they were at a rewound point: the record the journal gives,
+ * else the baseline. Cards already as wanted are left alone.
+ */
+export function RestoreRecordsAt(wanted)
+{
+    const cards = new Set([
+        ...LiveChanges().records.filter((change) => change.kind === KIND_CARD).map((change) => change.id),
+        ...[...wanted.keys()].filter((key) => key.startsWith(`${KIND_CARD}:`))
+            .map((key) => key.slice(KIND_CARD.length + 1)),
+    ]);
+    cards.forEach((id) =>
+    {
+        const target = wanted.get(`${KIND_CARD}:${id}`) ?? LiveBaselineOf(KIND_CARD, id)?.record;
+        const current = state.cards.find((card) => card.id === id);
+        if (target && current && !SameRecord(target, current))
+        {
+            setCardRecord(id, target);
+        }
+    });
 }
 
 /** Puts every changed record and every live value back as the fight began with them. */

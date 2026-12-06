@@ -16,6 +16,7 @@ import { WithDebugFlag } from './playDebugFlag.js';
 import { CurrentRecording } from './replayRecorder.js';
 import { ReplayAddress } from './replayAddress.js';
 import { ReplayWords } from './playWatchWords.js';
+import { ReplaySteps } from './replayStream.js';
 
 const { toGame, watch } = protocol;
 const { replay } = config;
@@ -35,6 +36,10 @@ function frame()
 
 function note(key, tokens)
 {
+    if (state.pending?.quiet)
+    {
+        return;
+    }
     OutputLog.Add({
         level: debugConfig.levels.info,
         source: SOURCE,
@@ -47,8 +52,10 @@ function note(key, tokens)
 function finish()
 {
     clearTimeout(state.timer);
+    const done = state.pending?.onDone;
     state.pending = null;
     SetBreakpointsReplaying(false);
+    done?.();
 }
 
 function load(record)
@@ -72,7 +79,7 @@ function startPlaying()
             count: record.commands.length,
         }),
     });
-    SendPlayDebug(watch.toGame.replay, { commands: record.commands.slice(NO_COMMANDS, count) });
+    SendPlayDebug(watch.toGame.replay, { commands: ReplaySteps(record, count) });
 }
 
 // The 1-based number of the first command whose events differ from the recording, or none.
@@ -140,10 +147,13 @@ export function IsReplaying()
 }
 
 /** Plays `record` up to `step` commands (all when more) and leaves the game paused there. */
-export function PlayReplay(record, step)
+export function PlayReplay(record, step, options = {})
 {
+    const wanted = Number(step);
     const count = Math.min(
-        Math.max(Number(step) || record.commands.length, MIN_STEP),
+        Math.max(Number.isFinite(wanted) && wanted !== NO_COMMANDS
+            ? wanted
+            : record.commands.length, options.allowZero ? NO_COMMANDS : MIN_STEP),
         record.commands.length,
     );
     finish();
@@ -151,6 +161,8 @@ export function PlayReplay(record, step)
         record,
         count,
         sent: false,
+        quiet: Boolean(options.quiet),
+        onDone: options.onDone,
     };
     SetBreakpointsReplaying(true);
     state.timer = setTimeout(() =>

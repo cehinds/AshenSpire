@@ -31,6 +31,7 @@ const observers = new Set();
 const heldLines = new Map();
 const causeLines = new Map();
 let installed = false;
+let quiet = false;
 
 function frameWindow()
 {
@@ -68,6 +69,10 @@ function send(kind, payload)
 
 function write(entries)
 {
+    if (quiet)
+    {
+        return [];
+    }
     return entries.map((entry) => OutputLog.Add(entry));
 }
 
@@ -309,4 +314,10 @@ export function TogglePausePlayDebug()
     {
         PausePlayDebug();
     }
+}
+
+/** While on, the game's stream is not written to Output: a rewind shows one row of its own instead. */
+export function SetPlayDebugQuiet(on)
+{
+    quiet = on;
 }

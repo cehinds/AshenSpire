@@ -272,6 +272,12 @@ function createBridge(win, params, builders)
         {
             return false;
         }
+        if (entry.patch)
+        {
+            patcher.Apply(entry.patch);
+            finishReplayEntry(entry);
+            return true;
+        }
         view.releasing = entry.id;
         screen.Prepare(entry.intent);
         let failure = null;
@@ -287,11 +293,16 @@ function createBridge(win, params, builders)
         }
         view.releasing = null;
         entry.report?.(failure);
+        finishReplayEntry(entry);
+        return true;
+    }
+
+    function finishReplayEntry(entry)
+    {
         if (entry.replayEnd)
         {
             post(watch.toStudio.replayDone, { played: entry.replayCount });
         }
-        return true;
     }
 
     function pump(tries)
@@ -313,7 +324,11 @@ function createBridge(win, params, builders)
             view.queue.splice(FIRST_COMMAND).forEach(dropEntry);
             return;
         }
-        win.setTimeout(() => pump(tries + 1), protocol.gate.release.retryMs);
+        const replaying = view.queue[FIRST_COMMAND].replayCount !== undefined;
+        const wait = replaying
+            ? protocol.gate.release.replayRetryMs
+            : protocol.gate.release.retryMs;
+        win.setTimeout(() => pump(tries + 1), wait);
     }
 
     function release(entries)
@@ -337,10 +352,13 @@ function createBridge(win, params, builders)
             post(watch.toStudio.replayDone, { played: NO_EVENTS });
             return;
         }
-        release(commands.map((intent, index) => ({
+        // A step is a command, or { patch } for a live edit made at that point of the fight.
+        release(commands.map((step, index) => ({
             id: `${watch.replay.holdIdPrefix}${index + ONE_STEP}`,
             combat: view.combat,
-            intent,
+            ...(step.patch
+                ? { patch: step.patch }
+                : { intent: step }),
             replayEnd: index === commands.length - ONE_STEP,
             replayCount: commands.length,
         })));
@@ -349,6 +367,25 @@ function createBridge(win, params, builders)
     // A debug action is a command of its own: it is released the way a held one is, so it is gated,
     // observed, recorded and replayed like any other.
     function runDebugAction(payload)
+    {
+        try
+        {
+            queueDebugAction(payload);
+        }
+        catch (error)
+        {
+            post(act.toStudio.result, {
+                requestId: payload?.requestId,
+                action: payload?.action,
+                args: payload?.args ?? {},
+                ok: false,
+                message: error.message,
+                revert: null,
+            });
+        }
+    }
+
+    function queueDebugAction(payload)
     {
         const combat = view.combat;
         const spec = DebugActionSpec(payload.action);

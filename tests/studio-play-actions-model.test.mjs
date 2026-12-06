@@ -28,7 +28,7 @@ test('every menu and sandbox action is an action of the engine registry', () =>
 {
     const named = [
         ...Object.entries(config.menus).filter(([kind]) => !kind.startsWith('$')).flatMap(([, ids]) => ids),
-        ...config.sandbox.controls.map((control) => control.action),
+        ...config.sandbox.controls.map((control) => control.action).filter(Boolean),
         ...Object.values(config.drop.kinds).flatMap((zones) => Object.values(zones)
             .map((rule) => rule.action)),
     ];

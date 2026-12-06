@@ -54,7 +54,8 @@
       { "action": "healPlayer" },
       { "action": "skipTurn" },
       { "action": "winFight", "confirm": true },
-      { "action": "loseFight", "confirm": true }
+      { "action": "loseFight", "confirm": true },
+      { "local": "restartHere" }
     ],
     "classes": {
       "bar": "sandbox-bar",
@@ -66,6 +67,11 @@
     },
     "tags": { "box": "div", "button": "button", "input": "input", "text": "span" },
     "glyphs": { "open": "▾", "closed": "▸" }
+  },
+  "bars": {
+    "$note": "How the live-change bar and the sandbox toolbar sit over the Playtest game. shareRow puts them on one row (the toolbar folded to its head by default) so the game keeps its height; false stacks them.",
+    "shareRow": true,
+    "sandboxOpenByDefault": false
   },
   "drop": {
     "$note": "Dragging into the fight. A source marks itself with the payload attribute (a JSON { kind, id }); a gallery tile is read from its own attributes. kinds says what each source kind does on each zone: the action and which of its arguments the source's id fills.",

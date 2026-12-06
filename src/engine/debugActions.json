@@ -1,5 +1,5 @@
 {
-  "$note": "Debug actions: what Studio's Playtest can do to a running fight, as data. A debug action is one command (intent type debugAction) that runs the engine's own opcodes through the action queue, so it makes events, causes and replays like any other command. An action has args (named and typed), derive (values worked out from the fight), and steps. A step is an effect (an existing opcode, queued and drained), a zoneMove (the card-zone move the card opcodes use), a call (a named engine function), or an intent (a plain command the game runs instead). Values written as $name are args, { entity: field } reads the target, { abs: name } and { missing: [max, now] } read derived values.",
+  "$note": "Debug actions: what Studio's Playtest can do to a running fight, as data. A debug action is one command (intent type debugAction) that runs the engine's own opcodes through the action queue, so it makes events, causes and replays like any other command. An action has args (named and typed), derive (values worked out from the fight), and steps. A step is an effect (an existing opcode, queued and drained), a zoneMove (the card-zone move the card opcodes use), a call (a named engine function), or an intent (a plain command the game runs instead). Values written as $name are args, { entity: field } reads the target, { abs: name } and { missing: [max, now] } read derived values. A revert is built from what the fight held before the action: capture names the values to keep (a fighter field, the stacks of a status, fields of a card instance) and revert is a restore action that sets exactly those back. A value written $captured.name is one of them.",
   "intentType": "debugAction",
   "targets": {
     "$note": "Where an effect lands: the fighter named by the action's targetArg, or the player.",
@@ -7,140 +7,463 @@
   },
   "actions": {
     "setHp": {
-      "args": { "targetId": "fighter", "value": "number" },
+      "args": {
+        "targetId": "fighter",
+        "value": {
+          "type": "number",
+          "whole": true,
+          "min": 0,
+          "max": 9999
+        }
+      },
       "targetArg": "targetId",
-      "derive": { "delta": { "set": "value", "field": "hp", "max": "maxHp" } },
+      "derive": {
+        "delta": {
+          "set": "value",
+          "field": "hp",
+          "max": "maxHp"
+        }
+      },
       "steps": [
-        { "when": "negative", "of": "delta", "effect": { "op": "loseHp", "target": "enemy", "amount": { "abs": "delta" }, "cause": "debug" } },
-        { "when": "positive", "of": "delta", "effect": { "op": "heal", "target": "enemy", "amount": { "abs": "delta" } } }
+        {
+          "when": "negative",
+          "of": "delta",
+          "effect": {
+            "op": "loseHp",
+            "target": "enemy",
+            "amount": {
+              "abs": "delta"
+            },
+            "cause": "debug"
+          }
+        },
+        {
+          "when": "positive",
+          "of": "delta",
+          "effect": {
+            "op": "heal",
+            "target": "enemy",
+            "amount": {
+              "abs": "delta"
+            }
+          }
+        }
       ],
-      "revert": { "action": "setHp", "args": { "targetId": "$targetId", "value": { "was": "hp" } } }
+      "revert": {
+        "action": "setHp",
+        "args": {
+          "targetId": "$targetId",
+          "value": "$captured.hp"
+        }
+      },
+      "capture": {
+        "hp": {
+          "fighter": "hp"
+        }
+      }
     },
     "addStatus": {
-      "args": { "targetId": "fighter", "status": "status", "stacks": "number" },
+      "args": {
+        "targetId": "fighter",
+        "status": "status",
+        "stacks": {
+          "type": "number",
+          "whole": true,
+          "min": 1,
+          "max": 999
+        }
+      },
       "targetArg": "targetId",
       "steps": [
-        { "effect": { "op": "applyStatus", "target": "enemy", "status": "$status", "stacks": "$stacks" } }
+        {
+          "effect": {
+            "op": "applyStatus",
+            "target": "enemy",
+            "status": "$status",
+            "stacks": "$stacks"
+          }
+        }
       ],
-      "revert": { "action": "removeStatus", "args": { "targetId": "$targetId", "status": "$status" } }
+      "revert": {
+        "action": "restoreStatus",
+        "args": {
+          "targetId": "$targetId",
+          "status": "$status",
+          "stacks": "$captured.stacks"
+        }
+      },
+      "capture": {
+        "stacks": {
+          "status": "$status"
+        }
+      }
     },
     "removeStatus": {
-      "args": { "targetId": "fighter", "status": "status" },
+      "args": {
+        "targetId": "fighter",
+        "status": "status"
+      },
       "targetArg": "targetId",
       "steps": [
-        { "effect": { "op": "removeStatus", "target": "enemy", "status": "$status" } }
+        {
+          "effect": {
+            "op": "removeStatus",
+            "target": "enemy",
+            "status": "$status"
+          }
+        }
       ],
-      "revert": { "action": "addStatus", "args": { "targetId": "$targetId", "status": "$status", "stacks": { "was": "status" } } }
+      "revert": {
+        "action": "restoreStatus",
+        "args": {
+          "targetId": "$targetId",
+          "status": "$status",
+          "stacks": "$captured.stacks"
+        }
+      },
+      "capture": {
+        "stacks": {
+          "status": "$status"
+        }
+      }
     },
     "forceMove": {
-      "args": { "targetId": "fighter", "moveId": "move" },
+      "args": {
+        "targetId": "fighter",
+        "moveId": "move"
+      },
       "targetArg": "targetId",
       "steps": [
-        { "call": "forceMove" }
+        {
+          "call": "forceMove"
+        }
       ],
       "revert": null
     },
     "kill": {
-      "args": { "targetId": "fighter" },
+      "args": {
+        "targetId": "fighter"
+      },
       "targetArg": "targetId",
       "steps": [
-        { "effect": { "op": "loseHp", "target": "enemy", "amount": { "entity": "hp" }, "cause": "debug" } }
+        {
+          "effect": {
+            "op": "loseHp",
+            "target": "enemy",
+            "amount": {
+              "entity": "hp"
+            },
+            "cause": "debug"
+          }
+        }
       ],
       "revert": null
     },
     "upgradeCard": {
-      "args": { "cardInstanceId": "instance" },
+      "args": {
+        "cardInstanceId": "instance"
+      },
       "steps": [
-        { "call": "upgradeInstance" }
+        {
+          "call": "upgradeInstance"
+        }
       ],
-      "revert": { "action": "downgradeCard", "args": { "cardInstanceId": "$cardInstanceId" } }
-    },
-    "downgradeCard": {
-      "args": { "cardInstanceId": "instance" },
-      "steps": [
-        { "call": "downgradeInstance" }
-      ],
-      "revert": null
+      "revert": {
+        "action": "restoreCard",
+        "args": {
+          "cardInstanceId": "$cardInstanceId",
+          "upgraded": "$captured.upgrade.upgraded",
+          "upgradeSteps": "$captured.upgrade.upgradeSteps"
+        }
+      },
+      "capture": {
+        "upgrade": {
+          "instance": [
+            "upgraded",
+            "upgradeSteps"
+          ]
+        }
+      }
     },
     "duplicateCard": {
-      "args": { "cardInstanceId": "instance" },
-      "derive": { "cardId": { "instance": "cardInstanceId", "field": "cardId" } },
+      "args": {
+        "cardInstanceId": "instance"
+      },
+      "derive": {
+        "cardId": {
+          "instance": "cardInstanceId",
+          "field": "cardId"
+        }
+      },
       "steps": [
-        { "effect": { "op": "addCard", "card": "$cardId", "pile": "hand", "count": 1, "position": "bottom" }, "target": "player" }
+        {
+          "effect": {
+            "op": "addCard",
+            "card": "$cardId",
+            "pile": "hand",
+            "count": 1,
+            "position": "bottom"
+          },
+          "target": "player"
+        }
       ],
       "revert": null
     },
     "addCard": {
-      "args": { "cardId": "card", "pile": "pile" },
+      "args": {
+        "cardId": "card",
+        "pile": "pile"
+      },
       "steps": [
-        { "effect": { "op": "addCard", "card": "$cardId", "pile": "$pile", "count": 1, "position": "top" }, "target": "player" }
+        {
+          "effect": {
+            "op": "addCard",
+            "card": "$cardId",
+            "pile": "$pile",
+            "count": 1,
+            "position": "top"
+          },
+          "target": "player"
+        }
       ],
       "revert": null
     },
     "discardCard": {
-      "args": { "cardInstanceId": "instance" },
+      "args": {
+        "cardInstanceId": "instance"
+      },
       "steps": [
-        { "zoneMove": { "to": "discard", "position": "bottom" } }
+        {
+          "zoneMove": {
+            "to": "discard",
+            "position": "bottom"
+          }
+        }
       ],
       "revert": null
     },
     "exhaustCard": {
-      "args": { "cardInstanceId": "instance" },
+      "args": {
+        "cardInstanceId": "instance"
+      },
       "steps": [
-        { "zoneMove": { "to": "exhaust", "position": "bottom" } }
+        {
+          "zoneMove": {
+            "to": "exhaust",
+            "position": "bottom"
+          }
+        }
       ],
       "revert": null
     },
     "topOfDraw": {
-      "args": { "cardInstanceId": "instance" },
+      "args": {
+        "cardInstanceId": "instance"
+      },
       "steps": [
-        { "zoneMove": { "to": "draw", "position": "top" } }
+        {
+          "zoneMove": {
+            "to": "draw",
+            "position": "top"
+          }
+        }
       ],
       "revert": null
     },
     "draw": {
-      "args": { "amount": "number" },
+      "args": {
+        "amount": {
+          "type": "number",
+          "whole": true,
+          "min": 1,
+          "max": 10
+        }
+      },
       "steps": [
-        { "effect": { "op": "draw", "amount": "$amount" }, "target": "player" }
+        {
+          "effect": {
+            "op": "draw",
+            "amount": "$amount"
+          },
+          "target": "player"
+        }
       ],
       "revert": null
     },
     "refill": {
       "args": {},
       "steps": [
-        { "effect": { "op": "gainEnergy", "amount": { "missing": ["energyMax", "energy"] } }, "target": "player" },
-        { "effect": { "op": "restoreMana", "target": "self", "amount": { "missing": ["maxMana", "mana"] } }, "target": "player" },
-        { "effect": { "op": "restoreStamina", "target": "self", "amount": { "missing": ["maxStamina", "stamina"] } }, "target": "player" }
+        {
+          "effect": {
+            "op": "gainEnergy",
+            "amount": {
+              "missing": [
+                "energyMax",
+                "energy"
+              ]
+            }
+          },
+          "target": "player"
+        },
+        {
+          "effect": {
+            "op": "restoreMana",
+            "target": "self",
+            "amount": {
+              "missing": [
+                "maxMana",
+                "mana"
+              ]
+            }
+          },
+          "target": "player"
+        },
+        {
+          "effect": {
+            "op": "restoreStamina",
+            "target": "self",
+            "amount": {
+              "missing": [
+                "maxStamina",
+                "stamina"
+              ]
+            }
+          },
+          "target": "player"
+        }
       ],
       "revert": null
     },
     "healPlayer": {
       "args": {},
       "steps": [
-        { "effect": { "op": "heal", "target": "self", "amount": { "missing": ["maxHp", "hp"] } }, "target": "player" }
+        {
+          "effect": {
+            "op": "heal",
+            "target": "self",
+            "amount": {
+              "missing": [
+                "maxHp",
+                "hp"
+              ]
+            }
+          },
+          "target": "player"
+        }
       ],
       "revert": null
     },
     "skipTurn": {
       "args": {},
       "steps": [
-        { "intent": { "type": "endTurn" } }
+        {
+          "intent": {
+            "type": "endTurn"
+          }
+        }
       ],
       "revert": null
     },
     "winFight": {
       "args": {},
       "steps": [
-        { "forEach": "livingEnemies", "effect": { "op": "loseHp", "target": "enemy", "amount": { "entity": "hp" }, "cause": "debug" } }
+        {
+          "forEach": "livingEnemies",
+          "effect": {
+            "op": "loseHp",
+            "target": "enemy",
+            "amount": {
+              "entity": "hp"
+            },
+            "cause": "debug"
+          }
+        }
       ],
       "revert": null
     },
     "loseFight": {
       "args": {},
       "steps": [
-        { "effect": { "op": "loseHp", "target": "self", "amount": { "entity": "hp" }, "cause": "debug" }, "target": "player" }
+        {
+          "effect": {
+            "op": "loseHp",
+            "target": "self",
+            "amount": {
+              "entity": "hp"
+            },
+            "cause": "debug"
+          },
+          "target": "player"
+        }
+      ],
+      "revert": null
+    },
+    "restoreStatus": {
+      "args": {
+        "targetId": "fighter",
+        "status": "status",
+        "stacks": {
+          "type": "number",
+          "whole": true,
+          "min": 0,
+          "max": 999
+        }
+      },
+      "targetArg": "targetId",
+      "derive": {
+        "delta": {
+          "status": "status",
+          "to": "stacks"
+        }
+      },
+      "steps": [
+        {
+          "when": "positive",
+          "of": "delta",
+          "effect": {
+            "op": "applyStatus",
+            "target": "enemy",
+            "status": "$status",
+            "stacks": {
+              "abs": "delta"
+            }
+          }
+        },
+        {
+          "when": "negative",
+          "of": "delta",
+          "effect": {
+            "op": "removeStatus",
+            "target": "enemy",
+            "status": "$status",
+            "amount": {
+              "abs": "delta"
+            }
+          }
+        }
+      ],
+      "revert": null
+    },
+    "restoreCard": {
+      "args": {
+        "cardInstanceId": "instance",
+        "upgraded": "flagOrNull",
+        "upgradeSteps": "listOrNull"
+      },
+      "steps": [
+        {
+          "call": "restoreInstance"
+        }
       ],
       "revert": null
     }
+  },
+  "argTypes": {
+    "$note": "How each kind of argument is checked before an action runs. A number is { type: number, whole, min, max }. fighter, instance, status, card and pile must name something in the fight; flagOrNull and listOrNull are for restoring a captured value.",
+    "piles": [
+      "hand",
+      "draw",
+      "discard"
+    ]
   }
 }

@@ -1,0 +1,171 @@
+// Step back by replay: every rewound point replays to the events the original fight had up to it,
+// playing forward again gives the original digests, and a rewind keeps the live edits made before
+// its point and drops the ones made after. A fake game window stands in for the game.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import protocol from '../src/dev/studioDebugProtocol.json' with { type: 'json' };
+import { InstallStudioDebugBridge } from '../src/dev/studioDebugBridge.js';
+import { FakeWindow, SeededFight, SendToGame } from './helpers/studioDebugFake.mjs';
+import {
+    RegisterCombatScreen,
+    SetDispatchObserver,
+    UnregisterCombatScreen,
+} from '../src/engine/dispatchObserver.js';
+import { CreateCollector } from '../tools/score-studio/studio/playDebug/replayCollector.js';
+import { ReplaySteps } from '../tools/score-studio/studio/playDebug/replayStream.js';
+import { LivePaths, RewindJournal } from '../tools/score-studio/studio/playDebug/liveEditModel.js';
+
+const { watch, patch } = protocol;
+const FIRST = 0;
+const LOW_HP = 3;
+const SCREEN = {
+    Mounted: () => true,
+    Ready: () => true,
+    Prepare: () => undefined,
+    Settle: () => undefined,
+    Abort: () => undefined,
+};
+
+function recordedCommands(fake)
+{
+    const collector = CreateCollector();
+    fake.posted.forEach((message) => collector.Feed(message.kind, message.payload));
+    return collector.Commands();
+}
+
+// The fight the test records: a play, a debug action, a play, and the end of the turn.
+function plan(combat)
+{
+    const [first, second] = combat.piles.hand;
+    const enemyId = combat.enemies[FIRST].id;
+    return {
+        commands: [
+            {
+                type: 'playCard',
+                cardInstanceId: first.instanceId,
+                targetId: enemyId,
+            },
+            {
+                type: 'debugAction',
+                action: 'setHp',
+                args: {
+                    targetId: enemyId,
+                    value: LOW_HP,
+                },
+            },
+            {
+                type: 'debugAction',
+                action: 'discardCard',
+                args: { cardInstanceId: second.instanceId },
+            },
+            { type: 'endTurn' },
+        ],
+        patches: [
+            {
+                at: 1,
+                changes: [
+                    {
+                        kind: patch.kinds.live,
+                        path: `${enemyId}.block`,
+                        value: 7,
+                    },
+                ],
+            },
+        ],
+    };
+}
+
+// Plays the first `count` steps of the plan on a fresh seeded fight; returns what the game reported.
+function replayOnFreshFight(count)
+{
+    const fake = FakeWindow();
+    InstallStudioDebugBridge(fake.win, new URLSearchParams());
+    const combat = SeededFight();
+    RegisterCombatScreen(combat, SCREEN);
+    const record = plan(combat);
+    SendToGame(fake, watch.toGame.replay, { commands: ReplaySteps(record, count) });
+    const commands = recordedCommands(fake);
+    UnregisterCombatScreen(combat);
+    SetDispatchObserver(null);
+    return {
+        digests: commands.map((command) => command.digest),
+        kinds: commands.map((command) => command.intent.type),
+        record,
+    };
+}
+
+test('stepping back N times then replaying forward gives the original digests', () =>
+{
+    const original = replayOnFreshFight(plan(SeededFight()).commands.length);
+    assert.equal(original.digests.length, original.record.commands.length);
+    for (let count = original.record.commands.length - 1; count >= 0; count -= 1)
+    {
+        const stepped = replayOnFreshFight(count);
+        assert.deepEqual(
+            stepped.digests,
+            original.digests.slice(FIRST, count),
+            `after stepping back to ${count} commands`,
+        );
+    }
+    const forward = replayOnFreshFight(original.record.commands.length);
+    assert.deepEqual(forward.digests, original.digests);
+});
+
+test('stepping back past a debug action leaves its command out and the others as they were', () =>
+{
+    const original = replayOnFreshFight(plan(SeededFight()).commands.length);
+    const past = replayOnFreshFight(1);
+    assert.deepEqual(past.kinds, ['playCard']);
+    assert.equal(original.kinds[1], 'debugAction');
+    assert.deepEqual(past.digests, original.digests.slice(FIRST, 1));
+});
+
+test('a live edit sits between the commands it was made between', () =>
+{
+    const steps = ReplaySteps(plan(SeededFight()), 3);
+    assert.deepEqual(
+        steps.map((step) => (step.patch
+            ? 'patch'
+            : step.type)),
+        ['playCard', 'patch', 'debugAction', 'debugAction'],
+    );
+    const stepsBefore = ReplaySteps(plan(SeededFight()), 1);
+    assert.deepEqual(stepsBefore.map((step) => (step.patch
+        ? 'patch'
+        : step.type)), ['playCard', 'patch'], 'an edit made after the first command is kept at its point');
+    const none = ReplaySteps(plan(SeededFight()), 0);
+    assert.deepEqual(none, [], 'no command and no edit before it');
+});
+
+test('a rewind drops the edits made after its point and keeps the ones before it, in order', () =>
+{
+    const journal = [
+        {
+            at: 0,
+            changes: [{ kind: patch.kinds.record, record: 'card', id: 'a', value: { v: 1 } }],
+        },
+        {
+            at: 2,
+            changes: [{ kind: patch.kinds.record, record: 'card', id: 'a', value: { v: 2 } }],
+        },
+        {
+            at: 3,
+            changes: [{ kind: patch.kinds.live, path: 'e1.hp', value: 4 }],
+        },
+        {
+            at: 5,
+            changes: [{ kind: patch.kinds.record, record: 'card', id: 'b', value: { v: 9 } }],
+        },
+    ];
+    const atTwo = RewindJournal(journal, 2, patch.kinds.record);
+    assert.deepEqual(atTwo.kept.map((entry) => entry.at), [0, 2]);
+    assert.deepEqual([...atTwo.records], [['card:a', { v: 2 }]], 'the last edit before the point wins');
+    const atOne = RewindJournal(journal, 1, patch.kinds.record);
+    assert.deepEqual([...atOne.records], [['card:a', { v: 1 }]]);
+    const atZero = RewindJournal(journal, 0, patch.kinds.record);
+    assert.deepEqual(atZero.kept.map((entry) => entry.at), [0]);
+    const atFour = RewindJournal(journal, 4, patch.kinds.record);
+    assert.deepEqual([...LivePaths(atFour.kept, patch.kinds.live)], ['e1.hp']);
+    assert.deepEqual([...LivePaths(atTwo.kept, patch.kinds.live)], [], 'the live value came after');
+    assert.equal(atFour.records.has('card:b'), false, 'a card edited only later is back to its baseline');
+});
