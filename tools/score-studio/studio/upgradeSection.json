@@ -33,5 +33,59 @@
   "addStatusPrefix": "status:",
   "optgroupTag": "optgroup",
   "removeAttribute": "data-upg-remove",
-  "removeDataset": "upgRemove"
+  "removeDataset": "upgRemove",
+  "bindings": [
+    {
+      "$note": "Wired in order when the section exists. Each idPath is a path into ids; idListPath costInputs is the SP and MP cost inputs, which share one edit burst.",
+      "idListPath": "costInputs",
+      "event": "focus",
+      "action": "endCostBurst"
+    },
+    {
+      "idListPath": "costInputs",
+      "event": "input",
+      "action": "liveCost"
+    },
+    {
+      "idListPath": "costInputs",
+      "event": "change",
+      "action": "commitCost"
+    },
+    {
+      "idPath": "addButton",
+      "event": "click",
+      "action": "addPicked"
+    },
+    {
+      "idPath": "list",
+      "event": "click",
+      "action": "removeRow"
+    },
+    {
+      "idPath": "keywordChips",
+      "event": "click",
+      "action": "toggleKeyword"
+    },
+    {
+      "idPath": "autoToggle",
+      "event": "change",
+      "action": "toggleAuto"
+    },
+    {
+      "$note": "Typing the upgraded text records one undo step per editing burst; focus starts a new one.",
+      "idPath": "text",
+      "event": "focus",
+      "action": "endTextBurst"
+    },
+    {
+      "idPath": "text",
+      "event": "input",
+      "action": "typeText"
+    },
+    {
+      "idPath": "previewToggle",
+      "event": "change",
+      "action": "togglePreview"
+    }
+  ]
 }

@@ -91,5 +91,39 @@
     "addToList": "addToList",
     "mergeLists": "mergeLists",
     "setBoxArt": "setBoxArt"
-  }
+  },
+  "bindings": [
+    {
+      "$note": "Document listeners, in order; each eventPath is a path into events above. A press outside the Add or Replace popover, or Escape, closes it.",
+      "global": "document",
+      "eventPath": "events.dragStart",
+      "action": "dragStart"
+    },
+    {
+      "global": "document",
+      "eventPath": "events.dragOver",
+      "action": "dragOver"
+    },
+    {
+      "global": "document",
+      "eventPath": "events.drop",
+      "action": "drop"
+    },
+    {
+      "global": "document",
+      "eventPath": "events.dragEnd",
+      "action": "dragEnd"
+    },
+    {
+      "global": "document",
+      "eventPath": "events.pointerDown",
+      "action": "closeOutside"
+    },
+    {
+      "global": "document",
+      "eventPath": "events.keyDown",
+      "key": "Escape",
+      "action": "closePopover"
+    }
+  ]
 }

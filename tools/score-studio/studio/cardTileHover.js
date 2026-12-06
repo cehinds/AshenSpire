@@ -7,6 +7,7 @@ import { RunPaneAction } from './paneActionHandlers.js';
 import { isAddedCard } from '../cardSelection.js';
 import { DomIds } from './kit/studioConfig.js';
 import { StudioText } from '../studioText.js';
+import { BindControls } from './kit/controlBinder.js';
 
 const EDIT_ACTION = 'edit';
 const GROUP_ROLE = 'group';
@@ -23,8 +24,6 @@ const Text = Object.freeze({
     hoverGroup: 'contextMenu.hover.group',
 });
 const HoverEvent = Object.freeze({
-    over: 'pointerover',
-    focus: 'focusin',
     click: 'click',
 });
 
@@ -136,9 +135,12 @@ function onHover(event)
     }
 }
 
+/** The grid's hover and focus listeners, from cardTileHover.json's bindings. */
 export function Wire()
 {
-    const grid = document.getElementById(DomIds.cardsGrid);
-    grid.addEventListener(HoverEvent.over, onHover);
-    grid.addEventListener(HoverEvent.focus, onHover);
+    BindControls(
+        hoverTable.bindings,
+        { onHover },
+        { ids: { dom: DomIds } },
+    );
 }

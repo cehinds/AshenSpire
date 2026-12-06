@@ -13,5 +13,20 @@
   "toggleId": "chk-play-fight",
   "queryJoin": "?",
   "ampersand": "&",
-  "hashJoin": "#"
+  "hashJoin": "#",
+  "bindings": [
+    {
+      "$note": "Optional, as the Playtest toolbar can omit either control; idPath is a path into this file.",
+      "idPath": "toggleId",
+      "event": "change",
+      "action": "rememberChoice",
+      "optional": true
+    },
+    {
+      "idPath": "buttonId",
+      "event": "click",
+      "action": "startFight",
+      "optional": true
+    }
+  ]
 }

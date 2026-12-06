@@ -35,6 +35,7 @@ import { TokenLabel } from './cardText.js';
 import { RenderUpgradeTextView } from './cardTextView.js';
 import { UpgradePreview } from './upgradePreview.js';
 import { StudioText } from '../studioText.js';
+import { BindControls } from './kit/controlBinder.js';
 
 const Ids = sectionConfig.ids;
 const Text = sectionConfig.text;
@@ -42,6 +43,9 @@ const PoolInputs = Object.freeze({
     [UpgradeCostPools.sp]: Ids.spInput,
     [UpgradeCostPools.mp]: Ids.mpInput,
 });
+const PoolOfInput = Object.freeze(Object.fromEntries(
+    Object.entries(PoolInputs).map(([pool, inputId]) => [inputId, pool]),
+));
 const BaseCostOf = Object.freeze({
     [UpgradeCostPools.sp]: definition => definition.staminaCost ?? definition.cost ?? 0,
     [UpgradeCostPools.mp]: definition => definition.manaCost ?? 0,
@@ -174,22 +178,6 @@ function applyCost(burst, pool, input)
     });
 }
 
-function wireCosts()
-{
-    const burst = CreateEditBurst();
-    for (const [pool, inputId] of Object.entries(PoolInputs))
-    {
-        const input = byId(inputId);
-        input.addEventListener('focus', () => burst.end());
-        input.addEventListener('input', () => applyCost(burst, pool, input));
-        input.addEventListener('change', () =>
-        {
-            applyCost(burst, pool, input);
-            CommitLiveCardEdit();
-        });
-    }
-}
-
 function addPicked()
 {
     const select = byId(Ids.addSelect);
@@ -222,18 +210,15 @@ function removeUpgradeRow(event)
     mutateUpgrade(definition => RemoveUpgradeEffect(definition, index));
 }
 
-function wireKeywords()
+function toggleKeyword(event)
 {
-    byId(Ids.keywordChips).addEventListener('click', event =>
+    const chip = event.target.closest(`[${sectionConfig.keywordAttribute}]`);
+    if (!chip)
     {
-        const chip = event.target.closest(`[${sectionConfig.keywordAttribute}]`);
-        if (!chip)
-        {
-            return;
-        }
-        const keyword = chip.dataset[sectionConfig.keywordDataset];
-        mutateUpgrade(definition => ToggleUpgradeKeyword(definition, keyword));
-    });
+        return;
+    }
+    const keyword = chip.dataset[sectionConfig.keywordDataset];
+    mutateUpgrade(definition => ToggleUpgradeKeyword(definition, keyword));
 }
 
 // Typing records one undo step per editing burst, like the base card text.
@@ -270,6 +255,38 @@ function togglePreview(event)
     });
 }
 
+function sectionActions()
+{
+    const costBurst = CreateEditBurst();
+    const textBurst = CreateEditBurst();
+    const applyCostAt = event =>
+    {
+        const input = event.currentTarget;
+        applyCost(
+            costBurst,
+            PoolOfInput[input.id],
+            input,
+        );
+    };
+    return {
+        endCostBurst: () => costBurst.end(),
+        liveCost: applyCostAt,
+        commitCost: event =>
+        {
+            applyCostAt(event);
+            CommitLiveCardEdit();
+        },
+        addPicked,
+        removeRow: removeUpgradeRow,
+        toggleKeyword,
+        toggleAuto: toggleUpgradeAuto,
+        endTextBurst: () => textBurst.end(),
+        typeText: event => typeUpgradeText(event, textBurst),
+        togglePreview,
+    };
+}
+
+/** The upgrade section's writers, then upgradeSection.json's bindings. */
 export function Wire()
 {
     if (!byId(Ids.section))
@@ -278,13 +295,13 @@ export function Wire()
     }
     UseUpgradeNumberWriter(SetUpgradeNumber);
     UseUpgradeTargetWriter(SetUpgradeTarget);
-    wireCosts();
-    byId(Ids.addButton).addEventListener('click', addPicked);
-    byId(Ids.list).addEventListener('click', removeUpgradeRow);
-    wireKeywords();
-    byId(Ids.autoToggle).addEventListener('change', toggleUpgradeAuto);
-    const textBurst = CreateEditBurst();
-    byId(Ids.text).addEventListener('focus', () => textBurst.end());
-    byId(Ids.text).addEventListener('input', event => typeUpgradeText(event, textBurst));
-    byId(Ids.previewToggle).addEventListener('change', togglePreview);
+    const ids = {
+        ...Ids,
+        costInputs: Object.values(PoolInputs),
+    };
+    BindControls(
+        sectionConfig.bindings,
+        sectionActions(),
+        { ids },
+    );
 }

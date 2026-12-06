@@ -6,7 +6,9 @@ import { GetFilteredCards } from './cardGallery.js';
 import { StudioText } from '../studioText.js';
 import { GalleryKind } from '../workingContext.js';
 import { IsTextEntry } from './shortcuts.js';
-import { DomEvent, KeyName } from './kit/dom.js';
+import { KeyName } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
+import menuBindings from './menus.json' with { type: 'json' };
 
 const MENU_CLASS = 'studio-menu';
 const MENU_SELECTOR = `.${MENU_CLASS}`;
@@ -199,10 +201,17 @@ function wireMenu(menu)
             parts.focusable()[0]?.focus();
         }
     };
-    parts.button.addEventListener(DomEvent.Click, parts.open);
-    parts.button.addEventListener(DomEvent.KeyDown, event => onHeadingKey(event, parts));
-    parts.panel.addEventListener(DomEvent.Click, onPanelClick);
-    parts.panel.addEventListener(DomEvent.KeyDown, event => onPanelKey(event, parts));
+    const actions = {
+        open: parts.open,
+        headingKey: event => onHeadingKey(event, parts),
+        panelClick: onPanelClick,
+        panelKey: event => onPanelKey(event, parts),
+    };
+    BindControls(
+        menuBindings.menuBindings,
+        actions,
+        { targets: parts },
+    );
 }
 
 function closeMenusOutside(event)
@@ -326,6 +335,5 @@ export function RefreshCommandStates()
 export function Wire()
 {
     document.querySelectorAll(MENU_SELECTOR).forEach(wireMenu);
-    document.addEventListener(DomEvent.Click, closeMenusOutside);
-    document.addEventListener(DomEvent.FocusIn, closeMenusOutside);
+    BindControls(menuBindings.pageBindings, { closeOutside: closeMenusOutside });
 }
