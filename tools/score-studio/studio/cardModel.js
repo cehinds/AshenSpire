@@ -28,6 +28,7 @@ import {
     NormalizeStudioCosts,
     StudioLiveCard,
 } from './chargedCosts.js';
+import { HybridMagicShare } from './scoringRules.js';
 
 export const REF_CLASSES = Object.freeze([
     'reaver',
@@ -96,8 +97,6 @@ const PLAIN_BASE_TYPES = Object.freeze([
     'status',
 ]);
 const SPELL_CAMP = 'spell';
-// Both schools is a physical hit with a magic share (the game's packet hit).
-const HYBRID_MAGIC_SHARE = 0.5;
 export const SCHOOL_CATEGORIES = Object.freeze([
     'martial',
     'magic',
@@ -317,7 +316,7 @@ function applyMagicShare(
     const share = SafeNum(def.magicShare, 0);
     def.magicShare = share > 0 && def.magicShare < 1
         ? def.magicShare
-        : HYBRID_MAGIC_SHARE;
+        : HybridMagicShare();
 }
 
 // A spell plays by casting; leaving Magic drops casting back to a plain attack or skill.

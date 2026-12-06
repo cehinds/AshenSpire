@@ -3,7 +3,6 @@
   "itemsGridId": "items-grid",
   "rankFilterId": "filter-rank",
   "filterAll": "all",
-  "defaultMaxRank": 10,
   "artTargetItems": "items",
   "poolLabelSelector": ".pool-label",
   "cardOptionFields": {

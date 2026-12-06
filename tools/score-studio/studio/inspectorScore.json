@@ -13,7 +13,6 @@
     "chill"
   ],
   "textGroup": "weightsTab.inspectorScore",
-  "scoreMatchTolerance": 0.05,
   "scoreRounding": 10,
   "heroScoredCounts": {
     "damage": "dmg",

@@ -1,7 +1,11 @@
 // The Weights rows as data: every scoring weight, grouped, with its value, repo value and step.
 // Each row's setters write state.scoring when they run.
 import { state } from './studioState.js';
-import { Capitalise, Clone } from './studioCore.js';
+import {
+    Capitalise,
+    Clone,
+    shippedScoring,
+} from './studioCore.js';
 import { CARD_KINDS, SCHOOL_CATEGORIES } from './cardModel.js';
 import { SetKeywordForm, SetWeightForm } from '../weightExamples.js';
 import { StepFor, SurchargeSwitch } from './weightRowKit.js';
@@ -18,17 +22,25 @@ import {
 } from './weightUsage.js';
 import { TextGroup } from './kit/text.js';
 import { StatusLabel } from './statusLabels.js';
+import {
+    COUNT_RULE_SHIPPED,
+    CountRuleFallback,
+} from './scoringRules.js';
 import rowsConfig from './weightRows.json' with { type: 'json' };
 
-// Fallback weights when scoring.json has no effectCount or drawbackCount block.
-export const COUNT_RULE_FALLBACKS = Object.freeze(rowsConfig.countRuleFallbacks);
+// Shipped fallback weights when a draft has no effectCount or drawbackCount block.
+export const COUNT_RULE_FALLBACKS = COUNT_RULE_SHIPPED;
 // The weight group keys, which are also the scoring.json sections the rows edit.
 export const WeightGroup = Object.freeze(rowsConfig.groups);
 // A weight row's key is "<group>:<id>", as the rows' data-weight-key spells it.
 export const WEIGHT_KEY_SEPARATOR = rowsConfig.keySeparator;
+const PATH_SEPARATOR = rowsConfig.pathSeparator;
+const OBJECT_TYPE = rowsConfig.objectType;
+const UNSAFE_KEYS = new Set(rowsConfig.unsafeKeys);
 const HYBRID_CATEGORY = rowsConfig.hybridCategory;
 const CountRule = Object.freeze(rowsConfig.countRules);
 const RankField = Object.freeze(rowsConfig.rankFields);
+const SCORING_RULE_ROWS = Object.freeze(rowsConfig.scoringRuleRows);
 const rowLabelText = TextGroup(rowsConfig.textGroups.rowLabels);
 const groupTitleText = TextGroup(rowsConfig.textGroups.groups);
 // What a cost row's per reads when Game rules sets none.
@@ -49,7 +61,7 @@ function countRuleRow(
     // An old draft without this block shows and edits the shipped rule, not an implicit "on".
     const rule = () => (state.scoring[id] ||= structuredClone(repo[id] || {}));
     const current = () => state.scoring[id] ?? repo[id];
-    const fallback = COUNT_RULE_FALLBACKS[id];
+    const fallback = CountRuleFallback(id);
     const isMultiplier = current()?.multiplier === true;
     return {
         id,
@@ -321,6 +333,90 @@ function rankRows(repo)
     ];
 }
 
+function isPlainObject(value)
+{
+    return Boolean(value) && typeof value === OBJECT_TYPE && !Array.isArray(value);
+}
+
+function readPath(root, path)
+{
+    let current = root;
+    for (const part of path.split(PATH_SEPARATOR))
+    {
+        if (!isPlainObject(current) || !Object.hasOwn(current, part))
+        {
+            return undefined;
+        }
+        current = current[part];
+    }
+    return current;
+}
+
+function writePath(
+    root,
+    path,
+    value,
+)
+{
+    const parts = path.split(PATH_SEPARATOR);
+    if (parts.some((part) => UNSAFE_KEYS.has(part)))
+    {
+        return;
+    }
+    const leaf = parts.pop();
+    let current = root;
+    for (const part of parts)
+    {
+        if (!isPlainObject(current[part]))
+        {
+            current[part] = {};
+        }
+        current = current[part];
+    }
+    current[leaf] = value;
+}
+
+function clampRuleValue(spec, value)
+{
+    let next = spec.round
+        ? Math.round(value)
+        : value;
+    if (spec.min !== undefined)
+    {
+        next = Math.max(spec.min, next);
+    }
+    if (spec.max !== undefined)
+    {
+        next = Math.min(spec.max, next);
+    }
+    return next;
+}
+
+function scoringRuleRow(repo, spec)
+{
+    const fallback = readPath(shippedScoring, spec.path);
+    return {
+        id: spec.path,
+        label: rowLabelText(spec.label),
+        val: readPath(state.scoring, spec.path) ?? fallback,
+        base: readPath(repo, spec.path) ?? fallback,
+        step: spec.step,
+        set: (value) =>
+        {
+            writePath(
+                state.scoring,
+                spec.path,
+                clampRuleValue(spec, value),
+            );
+        },
+    };
+}
+
+function scoringRuleRows(repo)
+{
+    return SCORING_RULE_ROWS.map((spec) => scoringRuleRow(repo, spec));
+}
+
 function categoryWeight(scoring, key)
 {
     scoring.categories ||= {};
@@ -429,6 +525,7 @@ export function BuildWeightGroups()
         weightGroup(WeightGroup.keywords, keywordRows(repo)),
         weightGroup(WeightGroup.rarity, rarityRows(repo)),
         weightGroup(WeightGroup.rank, rankRows(repo)),
+        weightGroup(WeightGroup.scoringRules, scoringRuleRows(repo)),
         weightGroup(WeightGroup.categories, categoryRows(repo)),
         weightGroup(WeightGroup.tags, TagRows(repo)),
         weightGroup(WeightGroup.upgradeTags, UpgradeTagRows(repo)),
