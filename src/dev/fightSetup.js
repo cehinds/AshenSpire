@@ -4,7 +4,9 @@
 import { fightSetupConfig as setupConfig } from '../content/generated/fightSetupConfig.js';
 import { MAX_ENEMIES_PER_COMBAT } from '../model/combatLimits.js';
 
-const { messages, limits, paramNames, paths } = setupConfig;
+const { messages, limits, paths } = setupConfig;
+const paramOf = Object.fromEntries(setupConfig.paramNames
+    .map((entry) => [entry.field, entry.param]));
 const INLINE_START = '{';
 const FIRST_LINE = 1;
 const MIN_COUNT = 1;
@@ -199,7 +201,7 @@ function versionProblems(rules)
         .map(([field, versions]) => at(
             `${paths.rules}.${field}`,
             fill(
-                messages.badVersion,
+                messages.badRulesSet,
                 { field, versions: versions.join(setupConfig.listSeparator) },
             ),
         ));
@@ -347,7 +349,7 @@ export function FightSetupPlan(setup, { randomSeed = () => NOT_PRESENT } = {})
     const values = paramValues(setup, randomSeed);
     const params = Object.fromEntries(Object.entries(values)
         .filter(([, value]) => value !== NOT_PRESENT && value !== '')
-        .map(([field, value]) => [paramNames[field], value]));
+        .map(([field, value]) => [paramOf[field], value]));
     const fighters = ExpandEnemies(setup);
     return {
         params,
