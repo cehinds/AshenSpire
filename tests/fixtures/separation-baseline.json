@@ -325,9 +325,6 @@
     "tools/score-studio/studio/cardInspectorEdits.js": {
       "import": 1
     },
-    "tools/score-studio/studio/cardInspectorEdits.json": {
-      "word": 1
-    },
     "tools/score-studio/studio/cardModel.js": {
       "id": 7,
       "import": 7

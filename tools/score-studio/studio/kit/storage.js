@@ -1,23 +1,23 @@
-// Every localStorage key by name, from studio/config/storage.json, so no module keeps a key
-// literal. Each key starts with storage.json's prefix; an unknown name throws.
-import {
-    ConfigSection,
-    ConfigValue,
-} from './studioConfig.js';
+// LocalStorage keys by name from studio/config/storage.json.
+// Every key uses the shared prefix; an unknown name throws.
+import { ConfigValue } from './studioConfig.js';
 
 const STORAGE_FILE = 'storage';
 const PREFIX_PATH = 'prefix';
 const KEYS_PATH = 'keys';
-const NOTE_KEY = '$note';
+const UNKNOWN_ERROR_PATH = 'unknownKeyError';
+const NOTE_PREFIX = '$note';
+const STRING_TYPE = 'string';
 const prefix = ConfigValue(STORAGE_FILE, PREFIX_PATH);
-const rawKeys = ConfigSection(STORAGE_FILE, KEYS_PATH);
+const unknownKeyError = ConfigValue(STORAGE_FILE, UNKNOWN_ERROR_PATH);
+const rawKeys = ConfigValue(STORAGE_FILE, KEYS_PATH);
 
 function prefixedKeys()
 {
     const built = {};
     for (const [name, suffix] of Object.entries(rawKeys))
     {
-        if (name !== NOTE_KEY)
+        if (!name.startsWith(NOTE_PREFIX))
         {
             built[name] = prefix + suffix;
         }
@@ -27,20 +27,28 @@ function prefixedKeys()
 
 const fullKeys = prefixedKeys();
 
-/** The full localStorage keys by name, as StorageKeys.draft; reading an unknown name throws. */
+/** Full localStorage keys by name, as StorageKeys.draft; reading an unknown name throws. */
 export const StorageKeys = new Proxy(fullKeys, {
     get(target, key)
     {
-        if (typeof key !== 'string' || key in target)
+        if (typeof key !== STRING_TYPE)
         {
             return target[key];
         }
-        return rawKeys[key];
+        if (Object.hasOwn(target, key))
+        {
+            return target[key];
+        }
+        throw new Error(unknownKeyError + key);
     },
 });
 
-/** The full localStorage key named `name`, for a name held in data; throws when there is none. */
+/** Full localStorage key named `name`, for a name held in data; throws on any unknown name. */
 export function StorageKey(name)
 {
-    return StorageKeys[name];
+    if (typeof name === STRING_TYPE && Object.hasOwn(fullKeys, name))
+    {
+        return fullKeys[name];
+    }
+    throw new Error(unknownKeyError + String(name));
 }

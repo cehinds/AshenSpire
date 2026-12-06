@@ -11,8 +11,6 @@ import { GalleryKind } from '../tools/score-studio/workingContext.js';
 import { createAddCardTile, CaptureCardTilePositions, animateCardInsertion } from '../tools/score-studio/addCardTile.js';
 import { StudioText } from '../tools/score-studio/studioText.js';
 
-const storageKeys = StorageKeys;
-
 // The fixture's cards and the filter notice's parts, for the filter notice test.
 const FilterNoteFixture = Object.freeze({
   ActiveCardId: 'a',
@@ -169,14 +167,17 @@ test('canceling a globally undocked item editor returns to its focusable Edit ac
 }));
 
 test('saved undocking and views restore without opening a dialog; keyboard resizing works on both galleries', () => withKitDom(dom => {
-  const stored = new Map([[CARD_EDITOR_DOCK_KEY, 'false'], [storageKeys.customizationView, 'design']]);
+  const stored = new Map([
+    [CARD_EDITOR_DOCK_KEY, 'false'],
+    [StorageKeys.customizationView, 'design'],
+  ]);
   const { api, doc } = fixture(dom, stored);
   assert.equal(api.isDocked(), false); assert.equal(api.getView(), 'design');
   assert.ok(!doc.getElementById('card-editor-modal').open);
   api.setDocked(true);
   const resize = doc.getElementById('item-inspector-resizer');
   resize.dispatchEvent(new dom.Event('keydown', { key: 'ArrowLeft', cancelable: true }));
-  assert.equal(stored.get(storageKeys.inspectorWidth), '440');
+  assert.equal(stored.get(StorageKeys.inspectorWidth), '440');
   assert.ok(doc.getElementById('tab-items').querySelector('#studio-customization-pane'));
   assert.equal(api.getView(), 'design');
   assert.doesNotThrow(() => api.setView('invented'));
@@ -337,12 +338,13 @@ test('the resizer is a named separator with Home and End limits and an understan
   assert.equal(resize.tabIndex, 0);
   const press = key => { const event = new dom.Event('keydown', { key, cancelable: true }); resize.dispatchEvent(event); return event; };
   assert.equal(press('Home').defaultPrevented, true);
-  assert.equal(stored.get(storageKeys.inspectorWidth), '340');
+  assert.equal(stored.get(StorageKeys.inspectorWidth), '340');
   assert.equal(resize.getAttribute('aria-valuenow'), '340');
   assert.equal(resize.getAttribute('aria-valuetext'), '340 pixels, minimum 340');
-  press('ArrowRight'); assert.equal(stored.get(storageKeys.inspectorWidth), '340', 'never below the minimum');
+  press('ArrowRight');
+  assert.equal(stored.get(StorageKeys.inspectorWidth), '340', 'never below the minimum');
   press('End');
-  assert.equal(stored.get(storageKeys.inspectorWidth), '780');
+  assert.equal(stored.get(StorageKeys.inspectorWidth), '780');
   assert.equal(resize.getAttribute('aria-valuetext'), '780 pixels, minimum 340');
   assert.equal(press('Tab').defaultPrevented, false, 'other keys pass through');
 }));
@@ -373,7 +375,7 @@ test('card name collapses the preview; there is no resize bar and only collapsed
   name.click();
   assert.equal(body.hidden, true, 'clicking the name collapses the preview');
   assert.equal(name.getAttribute('aria-expanded'), 'false');
-  assert.deepEqual(JSON.parse(stored.get(storageKeys.entityPreview)), { collapsed: true });
+  assert.deepEqual(JSON.parse(stored.get(StorageKeys.entityPreview)), { collapsed: true });
   const again = fixture(dom, stored);
   assert.equal(again.doc.querySelector('.customization-preview-body').hidden, true, 'collapsed state survives a reload');
   again.doc.getElementById('customization-entity-name').click();
@@ -710,7 +712,7 @@ test('a view list from the registry decides which views exist', () => withKitDom
 }));
 
 test('a saved view that the registry no longer has opens Properties', () => withKitDom(dom => {
-  const stored = new Map([[storageKeys.customizationView, 'play']]);
+  const stored = new Map([[StorageKeys.customizationView, 'play']]);
   const { api } = fixture(dom, stored, { featureViews: () => [{ id: 'properties', label: 'Properties' }] });
   assert.equal(api.getView(), 'properties');
 }));
@@ -760,16 +762,16 @@ test('asking for a view the pane does not have goes to the resolver, never throw
     resolveView: id => asked.push(id),
   });
   api.setView('rules');
-  stored.delete(storageKeys.customizationView);
+  stored.delete(StorageKeys.customizationView);
   api.setView('play');
   api.setView('weights');
   assert.deepEqual(asked, ['play', 'weights']);
   assert.equal(api.getView(), 'rules');
-  assert.equal(stored.has(storageKeys.customizationView), false, 'nothing was saved');
+  assert.equal(stored.has(StorageKeys.customizationView), false, 'nothing was saved');
 }));
 
 test('a view that leaves the list is left for Properties without overwriting the saved view', () => withKitDom(dom => {
-  const key = storageKeys.customizationView;
+  const key = StorageKeys.customizationView;
   const stored = new Map([[key, 'play']]);
   const state = { list: OLD_VIEW_IDS.map((id) => ({ id, label: id })) };
   const { api } = fixture(dom, stored, { featureViews: () => state.list });

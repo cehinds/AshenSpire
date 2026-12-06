@@ -1,6 +1,7 @@
 {
   "$note": "Every localStorage key Score Studio code names, read by name through studio/kit/storage.js StorageKeys / StorageKey. Every key starts with prefix; changing prefix or any suffix here moves that key with no code change. Keys that belong to one module's own table (sections, sectionPins, playFight, deployManifest, filterPanel rank badges, sandbox controls) stay in that module's JSON.",
   "prefix": "ashenspire:",
+  "unknownKeyError": "Score Studio storage key is unknown: ",
   "keys": {
     "$note": "Each key suffix by name (StorageKeys prepends prefix). draft is the debounced temp copy of the edits (draft.js adds a per-channel scope after it); the browser tests read it through StorageKeys.",
     "draft": "scoreStudioDraft:v1",
