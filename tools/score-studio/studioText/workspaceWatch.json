@@ -86,6 +86,26 @@
   "watch": {
     "$note": "The Watch pane.",
     "title": "Watch",
+    "bossPhase": {
+      "$note": "A boss's phases in Watch: the threshold and the cards each unlocks can be edited as live changes, and a fired phase can be jumped back to.",
+      "threshold": "Phase {n} below",
+      "thresholdText": "{pct}% HP",
+      "cards": "Phase {n} cards",
+      "noCards": "none",
+      "listJoin": ", ",
+      "state": "Phase {n}",
+      "fired": "fired at command {at}",
+      "firedUnknown": "fired",
+      "notYet": "not yet",
+      "jump": "Jump to start",
+      "jumpTip": "Rebuild the fight as it was just after this phase began.",
+      "jumpOff": {
+        "$note": "Why Jump to start is off.",
+        "notFired": "This phase has not started.",
+        "unknown": "The command where this phase began is not known."
+      },
+      "editTip": "Click to change this for the rest of the fight. Keep writes it to the boss's file."
+    },
     "waiting": "Start a fight in Playtest. The Watch pane fills in after each command.",
     "ended": "The fight is over: {result}",
     "pinned": "Pinned",

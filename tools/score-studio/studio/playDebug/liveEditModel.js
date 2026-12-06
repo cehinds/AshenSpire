@@ -181,3 +181,53 @@ export function StatePatchAt(journal, index, recordKind, baselineOf)
             : [];
     });
 }
+
+function defKey(change)
+{
+    return `${change.registry}:${change.id}:${change.path}`;
+}
+
+/** The keys of the definition fields a journal changes. */
+export function DefKeys(journal, defKind)
+{
+    return new Set(journal
+        .flatMap((entry) => entry.changes)
+        .filter((change) => change.kind === defKind)
+        .map(defKey));
+}
+
+/**
+ * The definition changes that bring a game whose definitions hold every edit of the journal back
+ * to what they were after `index` commands: each field gets its last value up to there, else the
+ * value it had before its first edit (a change carries it as `before`).
+ */
+export function DefPatchAt(journal, index, defKind)
+{
+    const latest = new Map();
+    const first = new Map();
+    journal.forEach((entry) => entry.changes
+        .filter((change) => change.kind === defKind)
+        .forEach((change) =>
+        {
+            const key = defKey(change);
+            if (!first.has(key))
+            {
+                first.set(key, change);
+            }
+            if (entry.at <= index)
+            {
+                latest.set(key, change.value);
+            }
+        }));
+    return [...first.entries()].map(([key, change]) => (
+        {
+            kind: defKind,
+            registry: change.registry,
+            id: change.id,
+            path: change.path,
+            value: latest.has(key)
+                ? latest.get(key)
+                : change.before,
+        }
+    ));
+}

@@ -196,6 +196,7 @@
   "rewind": {
     "$note": "Step back and Restart from here. The Output rows are one line each; the tips say what the button does and why it is off.",
     "stepBack": "debug: step back",
+    "phaseJump": "debug: jump to the start of phase {n} (command {at})",
     "restartSaved": "debug: restart point saved ({name})",
     "restartName": "From here ({count} commands)",
     "restartNotes": "Saved by Restart from here.",
@@ -208,6 +209,9 @@
         "$note": "Why Step back is off.",
         "notConnected": "Available while a fight runs.",
         "rebuilding": "The fight is being rebuilt.",
+        "phaseUnknown": "The command where this phase began is not known.",
+        "phaseNotFired": "This phase has not started.",
+        "phaseHere": "The fight is already at the start of this phase.",
         "beforeKeep": "Keep wrote your edits at this point; going back past it would rebuild a different fight. Revert or Restart from here instead.",
         "nothingToUndo": "No command has been played yet.",
         "tooLong": "This fight is too long to replay; save a restart point earlier.",

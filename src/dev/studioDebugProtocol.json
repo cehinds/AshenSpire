@@ -81,7 +81,7 @@
   },
   "limits": {
     "$note": "How much of a command or event is sent: how deep, how many list items and keys, and how many events per command.",
-    "maxDepth": 5,
+    "maxDepth": 8,
     "maxItems": 40,
     "maxEvents": 400,
     "cutMark": "…",

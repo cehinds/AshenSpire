@@ -7,6 +7,7 @@ import { StudioText } from '../../studioText.js';
 const { watch } = config;
 const TEXT_ROOT = 'workspaceWatch.watch';
 const NO_ITEMS = [];
+const ONE = 1;
 const NO_TEXT = '';
 const NONE = 0;
 const maxKeys = new Set(Object.values(watch.pairs));
@@ -122,6 +123,57 @@ function intentRows(fighter)
     ];
 }
 
+function phaseRows(fighter)
+{
+    return (fighter.phases ?? NO_ITEMS).flatMap((phase, index) =>
+    {
+        const n = index + ONE;
+        const base = `${fighter.id}.phases.${index}`;
+        const def = {
+            registry: watch.phases.registry,
+            id: fighter.name,
+        };
+        return [
+            {
+                path: `${base}.scrub`,
+                label: words('bossPhase.state', { n }),
+                text: phase.fired
+                    ? words('bossPhase.firedUnknown')
+                    : words('bossPhase.notYet'),
+                scrub: {
+                    enemy: fighter.id,
+                    index,
+                    fired: phase.fired,
+                },
+            },
+            {
+                path: `${base}.pct`,
+                label: words('bossPhase.threshold', { n }),
+                text: words('bossPhase.thresholdText', { pct: phase.pct }),
+                def: {
+                    ...def,
+                    path: `phases.${index}.pct`,
+                    kind: 'number',
+                    value: phase.pct,
+                },
+            },
+            {
+                path: `${base}.unlockMoves`,
+                label: words('bossPhase.cards', { n }),
+                text: (phase.unlockMoves ?? NO_ITEMS).length > NONE
+                    ? phase.unlockMoves.join(words('bossPhase.listJoin'))
+                    : words('bossPhase.noCards'),
+                def: {
+                    ...def,
+                    path: `phases.${index}.unlockMoves`,
+                    kind: 'list',
+                    value: phase.unlockMoves ?? NO_ITEMS,
+                },
+            },
+        ];
+    });
+}
+
 function fighterGroup(fighter)
 {
     const title = words(`side.${fighter.role}`, {
@@ -140,7 +192,12 @@ function fighterGroup(fighter)
         title,
         role: fighter.role,
         name: fighter.name,
-        rows: [...valueRows, ...statusRows(fighter), ...intentRows(fighter)],
+        rows: [
+            ...valueRows,
+            ...statusRows(fighter),
+            ...intentRows(fighter),
+            ...phaseRows(fighter),
+        ],
     };
 }
 

@@ -19,6 +19,7 @@ import {
     ChangedPaths,
     ChangeTiming,
     CountChanges,
+    DefKeys,
     LivePaths,
     RewindJournal,
 } from './liveEditModel.js';
@@ -37,6 +38,7 @@ const store = {
     changes: new Map(),
     sent: new Map(),
     liveValues: new Map(),
+    defValues: new Map(),
     acted: [],
     journal: [],
     rewinding: false,
@@ -226,6 +228,7 @@ export function CaptureLiveBaseline()
     store.changes = new Map();
     store.sent = new Map();
     store.liveValues = new Map();
+    store.defValues = new Map();
     store.acted = [];
     store.journal = [];
     notify();
@@ -296,13 +299,15 @@ export function LiveChanges()
     const live = [...store.liveValues.values()];
     const counts = CountChanges(records);
     const acted = store.acted;
+    const defs = [...store.defValues.values()];
     return {
         records,
         live,
         acted,
+        defs,
         counts: {
-            total: counts.total + live.length + acted.length,
-            applied: counts.applied + live.length + acted.length,
+            total: counts.total + live.length + acted.length + defs.length,
+            applied: counts.applied + live.length + acted.length + defs.length,
             restart: counts.restart,
         },
     };
@@ -342,7 +347,7 @@ function onFight()
     {
         return;
     }
-    if (store.changes.size === NONE && store.liveValues.size === NONE)
+    if (store.changes.size === NONE && store.liveValues.size === NONE && store.defValues.size === NONE)
     {
         store.keptAt = NONE;
         CaptureLiveBaseline();
@@ -351,6 +356,7 @@ function onFight()
     store.sent = new Map();
     store.liveValues = new Map();
     store.acted = [];
+    send([...store.defValues.values()].map(defChange));
     RecomputeLiveChanges();
 }
 
@@ -444,6 +450,8 @@ export function PrepareRewind(target)
     store.acted = store.acted.filter((entry) => entry.at <= target);
     const liveKept = LivePaths(kept, patch.kinds.live);
     store.liveValues = new Map([...store.liveValues].filter(([path]) => liveKept.has(path)));
+    const defsKept = DefKeys(kept, patch.kinds.def);
+    store.defValues = new Map([...store.defValues].filter(([key]) => defsKept.has(key)));
     return {
         journal: structuredClone(kept),
         records,
@@ -479,4 +487,64 @@ export function BaselineValueOf(kind, id)
     return entry
         ? ownRecord(clone(entry.record))
         : null;
+}
+
+function defChange(entry)
+{
+    return {
+        kind: patch.kinds.def,
+        registry: entry.registry,
+        id: entry.id,
+        path: entry.path,
+        value: entry.value,
+        before: entry.before,
+    };
+}
+
+/** Changes a field of a definition in the running fight (a boss phase's threshold or cards). */
+export function SetDefValue(registry, id, path, value, before)
+{
+    const key = `${registry}:${id}:${path}`;
+    const known = store.defValues.get(key);
+    store.defValues.set(key, {
+        registry,
+        id,
+        path,
+        before: known?.before ?? before,
+        value,
+    });
+    send([defChange(store.defValues.get(key))]);
+    notify();
+}
+
+/** Sends the old value of every changed definition field, and forgets them. */
+export function RestoreDefValues()
+{
+    send([...store.defValues.values()].map((entry) => (
+        {
+            ...defChange(entry),
+            value: entry.before,
+        }
+    )));
+    store.defValues = new Map();
+    notify();
+}
+
+/** The definition fields changed in this fight and not yet kept. */
+export function DefValues()
+{
+    return [...store.defValues.values()];
+}
+
+/** Forgets the changed definition fields without restoring them: Keep wrote them. */
+export function ForgetDefValues()
+{
+    store.defValues = new Map();
+    notify();
+}
+
+/** True when this definition field was changed from Studio and not yet kept. */
+export function IsDefValue(registry, id, path)
+{
+    return store.defValues.has(`${registry}:${id}:${path}`);
 }

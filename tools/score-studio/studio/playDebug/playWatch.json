@@ -84,7 +84,8 @@
     "countKey": "count",
     "namesKey": "names",
     "statusesKey": "statuses",
-    "intentKey": "intent"
+    "intentKey": "intent",
+    "phases": { "registry": "enemies" }
   },
   "replay": {
     "$note": "How a replay is recorded and played. schema marks an exported file; ignoredParams never go in a replay (the reload stamp and the debug flag); setupParam is the address parameter that carries the fight setup; stepAll is the step box's value for every command.",

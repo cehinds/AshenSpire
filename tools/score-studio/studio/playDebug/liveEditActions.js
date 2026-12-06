@@ -8,6 +8,7 @@ import { ExportGameContent } from '../gameContentExport.js';
 import { SaveStudioFiles } from '../menuBuilder.js';
 import { StartPlayFight } from '../playView.js';
 import { RunDebugAction } from './playActionsFlow.js';
+import { KeepBossDefs } from './bossKeep.js';
 import { MutateSelectedCard } from '../cardEdit.js';
 import { Modal } from '../workspace/kit/modal.js';
 import { WithCardSelected } from '../workspace/inspector/cardFieldEdits.js';
@@ -20,6 +21,8 @@ import {
     LiveChanges,
     MarkKeptNow,
     RecomputeLiveChanges,
+    ForgetDefValues,
+    RestoreDefValues,
     RestoreLiveValues,
     SameRecord,
     SetLiveBusy,
@@ -117,6 +120,7 @@ export function RevertLiveChanges()
         SaveDraft(KEEP_DRAFT);
     }
     RestoreLiveValues();
+    RestoreDefValues();
     TakeActedReverts().forEach((entry) => RunDebugAction(entry.revert.action, entry.revert.args));
     RecomputeLiveChanges();
 }
@@ -129,6 +133,8 @@ export async function KeepLiveChanges()
     try
     {
         await SaveStudioFiles();
+        await KeepBossDefs();
+        ForgetDefValues();
         if (records.some((change) => change.kind === KIND_RULES))
         {
             await ExportGameContent();

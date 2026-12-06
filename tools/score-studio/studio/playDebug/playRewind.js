@@ -7,7 +7,8 @@ import { StudioText } from '../../studioText.js';
 import { OutputLog } from '../workspace/hosted/outputLog.js';
 import { WorkspaceToast } from '../workspace/kit/toast.js';
 import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
-import { StatePatchAt, StepBackBlockedByKeep } from './liveEditModel.js';
+import { DefPatchAt, StatePatchAt, StepBackBlockedByKeep } from './liveEditModel.js';
+import { PhaseStartOf } from './bossPhases.js';
 import {
     FinishRewind,
     KeptAt,
@@ -34,6 +35,7 @@ import { AddReplay } from './replayStore.js';
 
 const TEXT_ROOT = 'workspaceHosted.rewind';
 const NONE = 0;
+const ONE_STEP = 1;
 const listeners = new Set();
 const state = {
     backs: NONE,
@@ -81,8 +83,8 @@ function backsUsed()
     return state.backs;
 }
 
-/** Why Step back cannot run now, as a words key, or null when it can. */
-export function StepBackWhyNot()
+// Why the fight cannot be rebuilt at `target` commands now, as a words key, or null when it can.
+function rewindWhyNot(target)
 {
     if (!PlayDebugState().ready)
     {
@@ -96,17 +98,41 @@ export function StepBackWhyNot()
     {
         return 'nothingToUndo';
     }
-    if (StepBackBlockedByKeep(RecordedCount(), KeptAt()))
+    if (StepBackBlockedByKeep(target + ONE_STEP, KeptAt()))
     {
         return 'beforeKeep';
     }
-    if (RecordedCount() > config.limits.maxCommands)
+    return RecordedCount() > config.limits.maxCommands
+        ? 'tooLong'
+        : null;
+}
+
+/** Why Step back cannot run now, as a words key, or null when it can. */
+export function StepBackWhyNot()
+{
+    const why = rewindWhyNot(RecordedCount() - ONE_STEP);
+    if (why)
     {
-        return 'tooLong';
+        return why;
     }
     return backsUsed() >= config.limits.maxStepsBack
         ? 'limit'
         : null;
+}
+
+/** Why the fight cannot jump back to the start of a boss phase now, or null when it can. */
+export function JumpToPhaseWhyNot(enemyId, index)
+{
+    const start = PhaseStartOf(enemyId, index);
+    if (start === null)
+    {
+        return 'phaseUnknown';
+    }
+    if (start >= RecordedCount())
+    {
+        return 'phaseHere';
+    }
+    return rewindWhyNot(start);
 }
 
 /** How many more times Step back may be pressed before a command is played. */
@@ -141,12 +167,15 @@ function requestCheckpoint(recording, target, prepared, everyEdit)
         return Promise.resolve(false);
     }
     const index = checkpointIndex(target);
-    const lead = StatePatchAt(
-        everyEdit,
-        index,
-        protocol.patch.kinds.record,
-        BaselineValueOf,
-    );
+    const lead = [
+        ...StatePatchAt(
+            everyEdit,
+            index,
+            protocol.patch.kinds.record,
+            BaselineValueOf,
+        ),
+        ...DefPatchAt(everyEdit, index, protocol.patch.kinds.def),
+    ];
     const record = replayRecord(recording, target, prepared.journal);
     return new Promise((resolve) =>
     {
@@ -217,6 +246,19 @@ async function rebuildAt(recording, target)
     reloadAndReplay(recording, target, prepared);
 }
 
+function remember(recording, target, counted)
+{
+    state.full ??= {
+        recording,
+        journal: LiveJournal(),
+    };
+    if (counted)
+    {
+        state.backs += 1;
+    }
+    state.lastTarget = target;
+}
+
 /** Undoes the last command by replaying the fight without it; it stays paused at that point. */
 export function StepBack()
 {
@@ -225,14 +267,26 @@ export function StepBack()
         return;
     }
     const recording = CurrentRecording();
-    const target = recording.commands.length - 1;
-    state.full ??= {
-        recording,
-        journal: LiveJournal(),
-    };
-    state.backs += 1;
-    state.lastTarget = target;
+    const target = recording.commands.length - ONE_STEP;
+    remember(recording, target, true);
     say('stepBack');
+    rebuildAt(recording, target);
+}
+
+/** Rebuilds the fight just after a boss phase began, from a checkpoint or by replay. */
+export function JumpToPhaseStart(enemyId, index)
+{
+    if (JumpToPhaseWhyNot(enemyId, index))
+    {
+        return;
+    }
+    const recording = CurrentRecording();
+    const target = PhaseStartOf(enemyId, index);
+    remember(recording, target, false);
+    say('phaseJump', {
+        n: index + ONE_STEP,
+        at: target,
+    });
     rebuildAt(recording, target);
 }
 

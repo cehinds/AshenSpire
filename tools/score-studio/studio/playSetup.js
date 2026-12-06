@@ -2,6 +2,7 @@
 // chooser lists and the one it has chosen. Game-agnostic: the record's own parts stay opaque here.
 import setupConfig from './playSetup.json' with { type: 'json' };
 import fightConfig from './playFight.json' with { type: 'json' };
+import { WithDebugFlag } from './playDebug/playDebugFlag.js';
 import studioConfig from './fightSetupStudio.json' with { type: 'json' };
 import {
     FightSetupParamName,
@@ -106,10 +107,11 @@ export function LoadPlayFrame(address)
     {
         return;
     }
-    const joiner = address.includes(setupConfig.queryJoin)
+    const debugAddress = WithDebugFlag(address);
+    const joiner = debugAddress.includes(setupConfig.queryJoin)
         ? setupConfig.ampersand
         : setupConfig.queryJoin;
-    frame.src = `${address}${joiner}${setupConfig.reloadParam}=${Date.now()}`;
+    frame.src = `${debugAddress}${joiner}${setupConfig.reloadParam}=${Date.now()}`;
 }
 
 /** The frame's own page, which a fight address is built on. */
