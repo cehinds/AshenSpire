@@ -21687,7 +21687,8 @@
       "on": true,
       "tests": {
         "hover reports the object under the pointer once, and again only when it changes": true,
-        "the Inspect message turns inspect on and a right-click asks Studio for the menu": true
+        "the Inspect message turns inspect on and a right-click asks Studio for the menu": true,
+        "the bridge reads live values from the fight its screen mounted": true
       }
     },
     "tests/studio-draft-conflicts.test.mjs": {

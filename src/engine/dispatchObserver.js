@@ -65,6 +65,10 @@ const screens = new WeakMap();
 export function RegisterCombatScreen(combat, screen)
 {
     screens.set(combat, screen);
+    if (installedObserver)
+    {
+        tell('ScreenUp', combat);
+    }
 }
 
 /** The screen showing `combat`, or null once it is gone. Tells the observer when one goes. */

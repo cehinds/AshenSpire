@@ -185,8 +185,18 @@ function createBridge(win)
             inspector.Refresh();
         },
 
+        ScreenUp(combat)
+        {
+            view.combat = combat;
+            inspector.Refresh();
+        },
+
         ScreenGone(combat)
         {
+            if (view.combat === combat)
+            {
+                view.combat = null;
+            }
             gate.Drop((entry) => entry.combat === combat).forEach(dropEntry);
             postState();
         },
