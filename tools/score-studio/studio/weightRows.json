@@ -19,6 +19,7 @@
   },
   "keySeparator": ":",
   "hybridCategory": "hybrid",
+  "fixedCostPer": 1,
   "countRules": {
     "effectCount": "effectCount",
     "drawbackCount": "drawbackCount"

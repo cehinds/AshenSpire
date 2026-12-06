@@ -14,115 +14,44 @@ import { FindGalleryEntity, GalleryKind } from '../workingContext.js';
 import { state, StudioUi } from './studioState.js';
 import { EscapeHtml } from './studioCore.js';
 import { RenderItemCardPreview } from './itemsGallery.js';
-import { StudioText } from '../studioText.js';
+import { TextGroup } from './kit/text.js';
+import itemConfig from './itemInspector.json' with { type: 'json' };
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 
-const RELIC = 'relic';
-const WEAPON = 'weapon';
-const ARMOUR = 'armour';
-const INSPECT_LEVEL = 'inspect';
-const HIDDEN_CLASS = 'hidden';
-const ItemId = Object.freeze({
-    previewHost: 'item-preview-host',
-    traitSelector: 'item-trait-selector',
-    traitField: 'item-trait-field',
-    quickTraits: 'item-quick-traits',
-    scoreRaw: 'item-score-raw',
-    scoreDisc: 'item-score-disc',
-    scoreCp: 'item-score-cp',
-    scoreRank: 'item-score-rank',
-    name: 'item-edit-name',
-    conventionHint: 'item-convention-hint',
-    rarity: 'item-edit-rarity',
-    typeLabel: 'item-edit-type-label',
-    type: 'item-edit-type',
-    poiseDamage: 'item-edit-poise-dmg',
-    range: 'item-edit-range',
-    poise: 'item-edit-poise',
-    baseList: 'item-type-base-list',
-    traitEditor: 'item-trait-editor-wrap',
-    activeTraits: 'item-active-traits',
-    overrideEnabled: 'item-override-enabled',
-    overrideFields: 'item-override-fields',
-    overrideRank: 'item-override-rank',
-    overrideCp: 'item-override-cp',
-    scoreParts: 'item-score-parts-list',
-});
-const ItemClass = Object.freeze({
-    quickChip: 'q-chip',
-    featureChip: 'feature-chip',
-    baseChip: 'item-base-chip',
-    featureScore: 'feature-score',
-    muted: 'studio-muted',
-    title: 'fc-title',
-    number: 'fc-num',
-    partRow: 'score-part-row',
-    removeButton: 's-btn s-btn-sm s-btn-warn',
-});
-const ScoreClass = Object.freeze({
-    positive: 'pos',
-    negative: 'neg',
-    zero: 'zero',
-});
-const ROW_TAG = 'div';
-const SPAN_TAG = 'span';
-const OPTION_TAG = 'option';
-const BUTTON_TAG = 'button';
-const BUTTON_TYPE = 'button';
-const SELECTED_ATTRIBUTE = 'selected';
-const DEFAULT_RARITY = 'common';
-const DEFAULT_RANGE = 'melee';
-const DEFAULT_POISE_DAMAGE = 1;
-const DEFAULT_ARMOUR_POISE = 0;
-const NO_DISCOUNT_TEXT = '0';
-// The type and group controls each item kind shows in the inspector.
-const TYPE_CONTROL_IDS = Object.freeze({
-    typeWrap: 'item-edit-type-wrap',
-    poiseDmgWrap: 'item-edit-poise-dmg-wrap',
-    rangeWrap: 'item-edit-range-wrap',
-    poiseWrap: 'item-edit-poise-wrap',
-});
-const TYPE_CONTROLS_SHOWN = Object.freeze({
-    weapon: Object.freeze({
-        typeWrap: true,
-        poiseDmgWrap: true,
-        rangeWrap: true,
-        poiseWrap: false,
-    }),
-    armour: Object.freeze({
-        typeWrap: true,
-        poiseDmgWrap: false,
-        rangeWrap: false,
-        poiseWrap: true,
-    }),
-});
-const ROUND_TO_TENTHS = 10;
-const ItemText = Object.freeze({
-    conventionName: 'itemsTab.inspectorRows.conventionName',
-    trimmed: 'itemsTab.inspectorRows.trimmed',
-    listSeparator: 'itemsTab.inspectorRows.listSeparator',
-    weaponType: 'itemsTab.basics.typeLabel',
-    armourGroup: 'itemsTab.inspectorRows.armourGroup',
-    weaponTypeOption: 'itemsTab.inspectorRows.weaponTypeOption',
-    baseTrait: 'itemsTab.inspectorRows.baseTrait',
-    property: 'itemsTab.inspectorRows.property',
-    passiveRelic: 'itemsTab.inspectorRows.passiveRelic',
-    noBaseTraits: 'itemsTab.inspectorRows.noBaseTraits',
-    traitPoints: 'itemsTab.inspectorRows.traitPoints',
-    traitValueLabel: 'itemsTab.inspectorRows.traitValueLabel',
-    removeTraitTip: 'itemsTab.inspectorRows.removeTraitTip',
-    remove: 'editorDock.featureRows.remove',
-    noParts: 'itemsTab.inspectorRows.noParts',
-});
+const RELIC = itemConfig.kinds.relic;
+const WEAPON = itemConfig.kinds.weapon;
+const ARMOUR = itemConfig.kinds.armour;
+const INSPECT_LEVEL = itemConfig.inspectLevel;
+const HIDDEN_CLASS = itemConfig.hiddenClass;
+const ItemId = Object.freeze(itemConfig.ids);
+const ItemClass = Object.freeze(itemConfig.classes);
+const ScoreClass = Object.freeze(itemConfig.scoreClasses);
+const ROW_TAG = itemConfig.tags.row;
+const SPAN_TAG = itemConfig.tags.span;
+const OPTION_TAG = itemConfig.tags.option;
+const BUTTON_TAG = itemConfig.tags.button;
+const BUTTON_TYPE = itemConfig.buttonType;
+const SELECTED_ATTRIBUTE = itemConfig.selectedAttribute;
+const DEFAULT_RARITY = itemConfig.defaults.rarity;
+const DEFAULT_RANGE = itemConfig.defaults.range;
+const DEFAULT_POISE_DAMAGE = itemConfig.defaults.poiseDamage;
+const DEFAULT_ARMOUR_POISE = itemConfig.defaults.armourPoise;
+const NO_DISCOUNT_TEXT = itemConfig.defaults.noDiscountText;
+const TYPE_CONTROL_IDS = Object.freeze(itemConfig.typeControlIds);
+const TYPE_CONTROLS_SHOWN = Object.freeze(itemConfig.typeControlsShown);
+const ROUND_TO_TENTHS = itemConfig.roundToTenths;
+const itemRowText = TextGroup(itemConfig.textGroups.rows);
+const itemBasicsText = TextGroup(itemConfig.textGroups.basics);
+const featureRowText = TextGroup(itemConfig.textGroups.featureRows);
 
 function byId(id)
 {
     return document.getElementById(id);
 }
 
-function text(key, tokens)
+function text(entry, tokens)
 {
-    return EscapeHtml(StudioText(key, tokens));
+    return EscapeHtml(entry(tokens));
 }
 
 function mutedHtml(tag, textKey)
@@ -236,11 +165,11 @@ function renderItemScore(score)
 
 function conventionHintText(convention)
 {
-    const droppedNames = convention.dropped?.join(StudioText(ItemText.listSeparator));
+    const droppedNames = convention.dropped?.join(itemRowText.listSeparator());
     const dropped = convention.dropped?.length
-        ? StudioText(ItemText.trimmed, { names: droppedNames })
+        ? itemRowText.trimmed({ names: droppedNames })
         : '';
-    return StudioText(ItemText.conventionName, {
+    return itemRowText.conventionName({
         name: convention.name,
         dropped,
     });
@@ -275,7 +204,7 @@ function weaponTypeOptions(entry)
     return Object.entries(GEAR_TYPES.weaponTypes || {})
         .map(([id, row]) =>
         {
-            const label = text(ItemText.weaponTypeOption, {
+            const label = text(itemRowText.weaponTypeOption, {
                 label: row.label || id,
                 poise: row.poiseDamage ?? DEFAULT_POISE_DAMAGE,
             });
@@ -309,14 +238,14 @@ function renderItemTypeControls(entry)
     showTypeControls(entry.kind);
     if (entry.kind === WEAPON)
     {
-        typeLabel.textContent = StudioText(ItemText.weaponType);
+        typeLabel.textContent = itemBasicsText.typeLabel();
         typeSelect.innerHTML = weaponTypeOptions(entry);
         byId(ItemId.poiseDamage).value = String(entry.poiseDamage ?? DEFAULT_POISE_DAMAGE);
         byId(ItemId.range).value = entry.range || DEFAULT_RANGE;
     }
     else if (entry.kind === ARMOUR)
     {
-        typeLabel.textContent = StudioText(ItemText.armourGroup);
+        typeLabel.textContent = itemRowText.armourGroup();
         typeSelect.innerHTML = armourGroupOptions(entry);
         byId(ItemId.poise).value = String(entry.poise ?? DEFAULT_ARMOUR_POISE);
     }
@@ -333,7 +262,7 @@ function scoreHtml(points, suffixKey)
 function baseTraitChip(raw)
 {
     const info = describeItemMod(raw, state.scoring);
-    const label = text(ItemText.baseTrait, {
+    const label = text(itemRowText.baseTrait, {
         label: info.label,
         raw,
     });
@@ -342,7 +271,7 @@ function baseTraitChip(raw)
 
 function propertyChip(prop)
 {
-    return `<span class="${ItemClass.baseChip}">${text(ItemText.property, { prop })}</span>`;
+    return `<span class="${ItemClass.baseChip}">${text(itemRowText.property, { prop })}</span>`;
 }
 
 // Inherited Type / Group Base Traits.
@@ -353,26 +282,26 @@ function renderItemBaseTraits(entry)
     if (entry.kind === RELIC)
     {
         const props = (entry.props || []).map(propertyChip).join('');
-        baseList.innerHTML = props || mutedHtml(SPAN_TAG, ItemText.passiveRelic);
+        baseList.innerHTML = props || mutedHtml(SPAN_TAG, itemRowText.passiveRelic);
         return;
     }
     baseList.innerHTML = baseMods.length
         ? baseMods.map(baseTraitChip).join('')
-        : mutedHtml(SPAN_TAG, ItemText.noBaseTraits);
+        : mutedHtml(SPAN_TAG, itemRowText.noBaseTraits);
 }
 
 function traitRowHtml(info, index)
 {
     const label = EscapeHtml(info.label);
-    const valueLabel = text(ItemText.traitValueLabel, { label: info.label });
+    const valueLabel = text(itemRowText.traitValueLabel, { label: info.label });
     return `
       <span class="${ItemClass.title}"><strong>${label}</strong> `
         + `<span class="${ItemClass.muted}">${EscapeHtml(info.key)}</span></span>
-      ${scoreHtml(info.pts, ItemText.traitPoints)}
+      ${scoreHtml(info.pts, itemRowText.traitPoints)}
       <input type="number" class="${ItemClass.number}" data-item-mod-idx="${index}" `
         + `value="${EscapeHtml(info.value)}" step="1" aria-label="${valueLabel}" />
       <button type="button" class="${ItemClass.removeButton}" data-item-mod-del="${index}" `
-        + `title="${text(ItemText.removeTraitTip)}">${text(ItemText.remove)}</button>`;
+        + `title="${text(itemRowText.removeTraitTip)}">${text(featureRowText.remove)}</button>`;
 }
 
 // Editable Item Traits.
@@ -424,7 +353,7 @@ function renderItemScoreParts(score)
     const entries = Object.entries(score.parts || {});
     partsElement.innerHTML = entries.length
         ? entries.map(scorePartRowHtml).join('')
-        : mutedHtml(ROW_TAG, ItemText.noParts);
+        : mutedHtml(ROW_TAG, itemRowText.noParts);
 }
 
 // options.sync marks a render of every view at once, which must not change what is inspected.

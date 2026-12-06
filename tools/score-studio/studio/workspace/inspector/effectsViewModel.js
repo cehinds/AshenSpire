@@ -3,6 +3,10 @@
 // nothing. The points are what Studio's score gives the row, so they match the card's CP.
 import inspector from '../config/inspector.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
+import {
+    BarrierPoisePerStack,
+    StatusLabel,
+} from '../../statusLabels.js';
 import { Capitalise } from '../../studioCore.js';
 import { state } from '../../studioState.js';
 import { ScoreCardEntry } from '../../cardModel.js';
@@ -35,24 +39,28 @@ function effectsWords(key, tokens)
     return StudioText(`${EFFECTS_TEXT}.${key}`, tokens);
 }
 
-function ownWords(textKey, fallback)
+function ownWords(textKey, fallback, tokens)
 {
-    const words = StudioText(textKey);
+    const words = StudioText(textKey, tokens);
     return words === textKey
         ? fallback
         : words;
 }
 
-/** A status's words: its own name when the rows have one, else its id in capitals. */
+/** A status's words from statuses.json / features/*.json (with id when renamed). */
 export function StatusName(status)
 {
-    return ownWords(`${effects.statusNamePrefix}${status}`, Capitalise(status));
+    return StatusLabel(status);
 }
 
 /** An effect's words: the Add list's label for the op, else the op in capitals. */
 export function EffectName(op)
 {
-    return ownWords(`${effects.opNamePrefix}${op}`, Capitalise(op));
+    return ownWords(
+        `${effects.opNamePrefix}${op}`,
+        Capitalise(op),
+        { poisePerStack: BarrierPoisePerStack() },
+    );
 }
 
 /** A target's short words (Enemy, Self...); an unknown target shows as it is. */

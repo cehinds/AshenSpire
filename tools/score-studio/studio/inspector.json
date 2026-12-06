@@ -1,0 +1,82 @@
+{
+  "$note": "Card inspector rendering config, read by studio/inspector.js: element ids, CSS classes, hidden tag prefixes, feature kinds, effect ops, charge fields, input bounds, and StudioText groups.",
+  "hiddenTagPrefixes": [
+    "camp:",
+    "classification.",
+    "targeting"
+  ],
+  "ids": {
+    "preview": "inspector-card-preview",
+    "sheetTitle": "inspector-sheet-title",
+    "upgradeSummary": "inspector-upgrade-summary",
+    "name": "edit-name",
+    "autoName": "toggle-auto-name",
+    "deleteCard": "btn-delete-card",
+    "resetCard": "btn-reset-card",
+    "text": "edit-text",
+    "type": "edit-type",
+    "cardClass": "edit-class",
+    "rarity": "edit-rarity",
+    "martial": "edit-martial",
+    "magic": "edit-magic",
+    "target": "edit-target",
+    "staminaCost": "edit-sp",
+    "manaCost": "edit-mp",
+    "loseHp": "edit-loseHp",
+    "overrideEnabled": "edit-override-enabled",
+    "overrideFields": "override-fields",
+    "overrideRank": "edit-override-rank",
+    "overrideCp": "edit-override-cp",
+    "featureList": "active-features-list"
+  },
+  "classes": {
+    "hidden": "hidden",
+    "featureRow": "feature-row",
+    "muted": "studio-muted",
+    "featureLabel": "feature-label",
+    "featureControls": "feature-controls",
+    "removeButton": "s-btn s-btn-sm"
+  },
+  "rowTag": "div",
+  "subclassPrefix": "subclass.",
+  "targets": {
+    "enemy": "enemy",
+    "self": "self"
+  },
+  "selectedAttribute": "selected",
+  "defaults": {
+    "cardClass": "colorless",
+    "rarity": "common",
+    "stacks": 1,
+    "amount": 1
+  },
+  "limits": {
+    "maxStacks": 30,
+    "maxAmount": 99
+  },
+  "featureKinds": {
+    "status": "status",
+    "effect": "effect",
+    "keyword": "keyword",
+    "tag": "tag"
+  },
+  "effectOps": {
+    "loseHp": "loseHp",
+    "applyStatus": "applyStatus",
+    "grantCardCharge": "grantCardCharge"
+  },
+  "spellAbility": "spell",
+  "chargeFields": [
+    "damage",
+    "block",
+    "heal",
+    "break",
+    "manaDiscount"
+  ],
+  "buildupField": "buildup",
+  "textGroups": {
+    "featureRows": "editorDock.featureRows",
+    "targets": "cardsTab.targets",
+    "upgrades": "editorDock.upgrades"
+  }
+}
