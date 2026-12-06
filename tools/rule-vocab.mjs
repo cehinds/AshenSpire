@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 // Compiles the game's rule vocabularies (events, conditions, values, operators, actions) into one
 // importable module. `node tools/rule-vocab.mjs` writes it; `--check` fails when it is stale.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WriteIfChanged } from './lib/writeIfChanged.mjs';
 import { ValidateVocabulary } from '../src/model/ruleVocabCheck.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const CONFIG_PATH = resolve(ROOT, 'tools/rule-vocab.config.json');
+export const CONFIG_RELATIVE_PATH = 'tools/rule-vocab.config.json';
+const CONFIG_PATH = resolve(ROOT, CONFIG_RELATIVE_PATH);
+const CARRIAGE_RETURN_PATTERN = /\r/g;
+const NO_TEXT = '';
 const CHECK_FLAG = '--check';
 const TEXT_ENCODING = 'utf8';
 const JSON_INDENT = 2;
@@ -44,21 +47,27 @@ export function VocabularyModuleText(vocabularies, config = readJson(CONFIG_PATH
     return `${config.header}export const ${config.export} = ${body};\n`;
 }
 
-function main(args)
+/** Write the generated module, or in check mode throw when it is stale. */
+export function CompileRuleVocab({ check = false, root = ROOT } = {})
 {
-    const config = readJson(CONFIG_PATH);
-    const text = VocabularyModuleText(ReadVocabularies(config), config);
-    const output = resolve(ROOT, config.generatedModule);
-    if (args.includes(CHECK_FLAG))
+    const config = readJson(resolve(root, CONFIG_RELATIVE_PATH));
+    const text = VocabularyModuleText(ReadVocabularies(config, root), config);
+    const output = resolve(root, config.generatedModule);
+    if (!check)
     {
-        const current = readFileSync(output, TEXT_ENCODING);
-        if (current !== text)
-        {
-            throw new Error(`Stale ${config.generatedModule}: run node tools/rule-vocab.mjs`);
-        }
+        WriteIfChanged(output, text);
         return;
     }
-    WriteIfChanged(output, text);
+    const current = existsSync(output) ? readFileSync(output, TEXT_ENCODING) : null;
+    if (current === null || current.replace(CARRIAGE_RETURN_PATTERN, NO_TEXT) !== text)
+    {
+        throw new Error(`Stale ${config.generatedModule}: run node tools/rule-vocab.mjs`);
+    }
+}
+
+function main(args)
+{
+    CompileRuleVocab({ check: args.includes(CHECK_FLAG) });
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
