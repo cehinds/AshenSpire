@@ -100,3 +100,34 @@ Every message is `{ channel, version, kind, payload }`.
 | game to Studio | `causeChildren` | `{ requestId, id, nodes, total, offset }` | One page and the total. |
 
 - A node is `{ id, kind, name, summary, rowId, childCount, target }`; `target` is `{ kind, id }` or null.
+
+## The Playtest frame never moves
+
+- The game frame lives in one persistent layer on the page (`hosted-persistent-layer`), never inside a pane body.
+- The pane body is only a slot: the layer's host is placed over it, clipped to its scrolling parents and stacked with its pane (`studio/workspace/hosted/persistentLayer.js`).
+- A slot that is gone or tabbed away hides the host; it is not removed, so the fight keeps running.
+- Open in Code, switching tabs, floating and docking elsewhere therefore never reload the game.
+- `tests/score-studio-workspace-keep-fight.browser.mjs` plays a card, runs each move and compares the hand, energy, health and turn.
+
+## Selection sync
+
+- A press on a game object (a card, and later an enemy, status or relic) selects its record in Studio and lights its row in Watch.
+- A record selected in Studio (gallery, Solution Explorer, Inspector) is outlined on every live instance in the fight.
+- It never takes focus from the game: Studio only changes what it shows. `revealInspector` in `playDebugInspect.json` (off) would also bring the Inspector forward.
+- The Link selection button in the Playtest toolbar turns both directions off, for when the game needs the pointer and keyboard to itself.
+  It is on by default and kept per browser.
+- Which Studio record a kind opens is `kinds.<kind>.studioKind` in `playDebugInspect.json`; `studioKind: null` means no record yet.
+  Setting it (an enemy kind, say) is all a new kind needs.
+- Which Watch row shows an object is `live.<kind>.watchPath` in `src/dev/studioDebugTargets.json`, a template like the tip rows.
+- How an outlined object is marked is `selection.mark` in the protocol: an attribute on its element and one style rule.
+
+The `selection` block of `src/dev/studioDebugProtocol.json`:
+
+| Direction | Kind | Payload | Meaning |
+| --- | --- | --- | --- |
+| Studio to game | `selectionLink` | `{ on }` | Link selection changed; the game stops reporting and clears its outlines when off. |
+| Studio to game | `selectionHighlight` | `{ targets }` | Outline these objects, `[{ kind, id }]`; an empty list clears. |
+| game to Studio | `selectionPick` | `{ hit, watch }` | A primary press on a game object: the hit as in `inspectHover`, and its Watch row path or null. |
+
+- The game keeps the outline on new elements as the fight redraws (a mutation observer, only while something is highlighted).
+- `ignoreKinds` (the HUD) are not reported.
