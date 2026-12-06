@@ -46,6 +46,7 @@ const store = {
     sessionBaselines: new Map(),
     pending: new Map(),
     replayLoading: false,
+    holding: false,
     rewinding: false,
     keptAt: 0,
     keptEntries: new WeakSet(),
@@ -171,7 +172,7 @@ function patchChange(change, record)
 
 function send(changes)
 {
-    if (changes.length === NONE || !PlayDebugState().ready || store.rewinding)
+    if (changes.length === NONE || !PlayDebugState().ready || store.rewinding || store.holding)
     {
         return;
     }
@@ -221,9 +222,12 @@ export function RecomputeLiveChanges()
         return;
     }
     const found = recordChanges();
-    const patches = pendingPatches(found);
     store.changes = found;
-    send(patches);
+    // A replay being loaded plays its own commands: nothing open is sent until it is adopted.
+    if (!store.holding)
+    {
+        send(pendingPatches(found));
+    }
     notify();
 }
 
@@ -319,6 +323,7 @@ export function CaptureLiveBaseline({ keepJournal = false } = {})
  */
 export function AdoptReplay(record, count)
 {
+    const openDefs = [...store.defValues.values()];
     startJournal();
     const carried = (record.baselines ?? []).filter((entry) => !IsDefBaseline(entry)).map((
         entry,
@@ -339,19 +344,51 @@ export function AdoptReplay(record, count)
     store.journal = structuredClone((record.patches ?? []).filter((entry) => entry.at <= count));
     store.keptAt = NONE;
     deriveValueMarks(store.journal);
+    store.holding = false;
+    keepOpenDefs(openDefs);
     notify();
+    RecomputeLiveChanges();
+}
+
+// The definition edits open before the load stay open over the replay's own, and are sent now as
+// ordinary changes, journaled where the game applies them.
+function keepOpenDefs(openDefs)
+{
+    openDefs.forEach((entry) =>
+    {
+        const key = BaselineKey(entry);
+        const own = store.defValues.get(key);
+        store.defValues.set(key, {
+            ...entry,
+            before: own?.before ?? entry.before,
+        });
+    });
+    send(openDefs.map(defChange));
 }
 
 /** The next fight is a replay being loaded: it takes its edits from the replay, not from Studio. */
 export function MarkReplayLoad()
 {
     store.replayLoading = true;
+    store.holding = true;
 }
 
 /** The load never reached a fight (the player gave up): the next fight is an ordinary one. */
 export function ClearReplayLoad()
 {
     store.replayLoading = false;
+}
+
+/** The load gave up: what was open is sent to the fight as it stands. */
+export function ReleaseReplayHold()
+{
+    if (!store.holding)
+    {
+        return;
+    }
+    store.holding = false;
+    send([...store.defValues.values()].map(defChange));
+    RecomputeLiveChanges();
 }
 
 /** Notes that Keep wrote the edits now: a rewind cannot go back past this many commands. */
@@ -534,6 +571,8 @@ function onFight()
     }
     const loading = store.replayLoading;
     store.replayLoading = false;
+    // A fight that is not the replay's own ends the wait: its open edits are an ordinary fight's.
+    store.holding = store.holding && loading;
     const nothingOpen = store.changes.size === NONE
         && store.liveValues.size === NONE
         && store.defValues.size === NONE;
@@ -549,10 +588,10 @@ function onFight()
     store.liveValues = new Map();
     store.acted = [];
     // A fight a replay load starts gets the replay's own baselines and edits, never what Studio
-    // has open: nothing is sent, and the open edits stay open for the next ordinary change.
+    // has open: nothing is sent, and every open edit (a record or a definition) waits for the
+    // replay to be adopted.
     if (loading)
     {
-        store.defValues = new Map();
         store.changes = recordChanges();
         notify();
         return;

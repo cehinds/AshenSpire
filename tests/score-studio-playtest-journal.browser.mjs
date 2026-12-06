@@ -518,8 +518,8 @@ async function assertRestartCarriesEditsAtZero(browser, server)
     await page.close();
 }
 
-// Adopting a replay replaces the marks of the previous fight's unkept edits with its own: a field
-// edited before loading is not written by Keep, and a replay's own edits show as changes.
+// Adopting a replay keeps the edits open before the load (a field edited before loading is still
+// open, not written by Keep), and a replay's own edits show as changes beside them.
 async function assertAdoptedReplayRebuildsMarks(browser, server)
 {
     const { page, errors } = await OpenPlaytest(browser, server);
@@ -553,7 +553,7 @@ async function assertAdoptedReplayRebuildsMarks(browser, server)
         original: 60,
         edited: 30,
     });
-    assert.equal(result.afterEmpty, 0, 'the earlier unkept edit is gone');
+    assert.equal(result.afterEmpty, 1, 'the earlier open edit stays open, as a record edit does');
     assert.deepEqual(result.marks, [[60, 30]], 'the edit the replay carries is marked');
     assert.deepEqual(errors, []);
     await page.close();
@@ -666,10 +666,15 @@ async function assertJournalHoldsOnlyConfirmedEdits(browser, server)
 
 // Loading a replay starts a fight with the replay's own edits: an unkept edit made before the load
 // is not sent to it.
-async function assertReplayLoadDropsOpenDefEdits(browser, server)
+async function assertReplayLoadHoldsOpenDefEdits(browser, server)
 {
     const { page, errors } = await OpenPlaytest(browser, server);
-    const { kinds: sent, applyKind } = await page.evaluate(async (def) =>
+    const {
+        held,
+        released,
+        stillOpen,
+        applyKind,
+    } = await page.evaluate(async (def) =>
     {
         const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
         const protocol =
@@ -695,8 +700,16 @@ async function assertReplayLoadDropsOpenDefEdits(browser, server)
             source: gameWindow,
             origin: location.origin,
         }));
+        const stillOpen = state.DefValues().length;
+        const heldKinds = [...kinds];
+        state.ReleaseReplayHold();
         gameWindow.postMessage = original;
-        return { kinds, applyKind: protocol.patch.toGame.apply };
+        return {
+            held: heldKinds,
+            released: kinds,
+            stillOpen,
+            applyKind: protocol.patch.toGame.apply,
+        };
     }, {
         registry: 'enemies',
         id: 'test-boss',
@@ -704,14 +717,16 @@ async function assertReplayLoadDropsOpenDefEdits(browser, server)
         original: 60,
         edited: 30,
     });
-    assert.equal(sent.includes(applyKind), false, 'the open edit is not sent to the replay fight');
+    assert.equal(held.includes(applyKind), false, 'the open edit is not sent to the replay fight');
+    assert.equal(stillOpen, 1, 'the open definition edit stays open');
+    assert.equal(released.includes(applyKind), true, 'it is sent once the load is given up');
     assert.deepEqual(errors, []);
     await page.close();
 }
 
-// A replay saved with no edits, loaded after a card was edited and not kept: the replayed fight
-// holds the card as the fight began it, whatever Studio has open.
-async function assertReplayLoadDropsOpenCardEdits(browser, server)
+// A replay saved with no edits, loaded after a card was edited and not kept: the replay plays
+// with the card as the fight began it, and the open edit applies once the replay is adopted.
+async function assertReplayLoadHoldsOpenCardEdits(browser, server)
 {
     const { page, errors } = await OpenPlaytest(browser, server);
     const cardId = (await HandCards(page))[PLAYED_INDEX].id;
@@ -724,25 +739,55 @@ async function assertReplayLoadDropsOpenCardEdits(browser, server)
         window.noEditRecord = recorder.CurrentRecording();
     });
     await editDamage(page, cardId, BIG_DAMAGE);
-    assert.notEqual(await damageShown(page, cardId), original, 'the open edit changed the card');
+    const edited = await damageShown(page, cardId);
+    assert.notEqual(edited, original, 'the open edit changed the card');
+    // A content event (Studio redraws, a draft saves) fires all through the replay's playback.
     await page.evaluate(async () =>
     {
-        const player = await import('/tools/score-studio/studio/playDebug/replayPlayer.js');
+        const base = '/tools/score-studio/studio/playDebug/';
+        const player = await import(base + 'replayPlayer.js');
+        const state = await import(base + 'liveEditState.js');
+        const protocol =
+            (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
+        const frame = document.getElementById('play-game-frame');
+        window.sentKinds = [];
+        frame.addEventListener('load', () =>
+        {
+            const gameWindow = frame.contentWindow;
+            const relay = gameWindow.postMessage;
+            gameWindow.postMessage = (message, ...rest) =>
+            {
+                window.sentKinds.push(message?.kind);
+                return relay.call(gameWindow, message, ...rest);
+            };
+        });
+        const events = setInterval(() => state.RecomputeLiveChanges(), 50);
         window.noEditDone = false;
         player.PlayReplay(window.noEditRecord, window.noEditRecord.commands.length, {
             onDone: () =>
             {
+                clearInterval(events);
+                window.appliedBeforeAdopt = window.sentKinds.includes(protocol.patch.toGame.apply);
                 window.noEditDone = true;
             },
         });
     });
     await page.waitForFunction(() => window.noEditDone, null, { timeout: 90000 });
-    await WaitForReplayIdle(page);
-    await Pause(1500);
     assert.equal(
-        await damageShown(page, cardId),
-        original,
-        'the replayed fight holds the original card',
+        await page.evaluate(() => window.appliedBeforeAdopt),
+        false,
+        'the game gets no edit while the replay plays',
+    );
+    await waitForDamage(page, cardId, edited);
+    const journaled = await page.evaluate(async () =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        return state.LiveJournal().map((entry) => entry.at);
+    });
+    assert.deepEqual(
+        journaled,
+        [1],
+        'the open edit applies after the replay, journaled where it did',
     );
     assert.deepEqual(errors, []);
     await page.close();
@@ -828,8 +873,8 @@ async function run()
         await assertRestartCarriesEditsAtZero(browser, server);
         await assertAdoptedReplayRebuildsMarks(browser, server);
         await assertJournalHoldsOnlyConfirmedEdits(browser, server);
-        await assertReplayLoadDropsOpenDefEdits(browser, server);
-        await assertReplayLoadDropsOpenCardEdits(browser, server);
+        await assertReplayLoadHoldsOpenDefEdits(browser, server);
+        await assertReplayLoadHoldsOpenCardEdits(browser, server);
         await assertAbandonedLoadLeavesNextFightOrdinary(browser, server);
         await assertKeptEditKeepsApplyOrder(browser, server);
         console.log(PASS_MESSAGE);

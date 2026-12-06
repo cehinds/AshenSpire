@@ -15,7 +15,12 @@ import { ReplayAddress } from './replayAddress.js';
 import { ReplayWords } from './playWatchWords.js';
 import { ReplaySteps } from './replayStream.js';
 import { CreateReplayWatchdog } from './replayWatchdog.js';
-import { AdoptReplay, ClearReplayLoad, MarkReplayLoad } from './liveEditState.js';
+import {
+    AdoptReplay,
+    ClearReplayLoad,
+    MarkReplayLoad,
+    ReleaseReplayHold,
+} from './liveEditState.js';
 import { BaselineLookup, CarriedBaselinePatches, LeadPatches } from './liveEditModel.js';
 
 const { toGame, watch } = protocol;
@@ -28,7 +33,11 @@ const state = { pending: null };
 const watchdog = CreateReplayWatchdog({
     startMs: replay.startTimeoutMs,
     progressMs: replay.progressTimeoutMs,
-    onGiveUp: () => finish(),
+    onGiveUp: () =>
+    {
+        finish();
+        ReleaseReplayHold();
+    },
 });
 
 function frame()
@@ -244,6 +253,7 @@ export function PlayReplay(record, step, options = {})
     watchdog.WaitForFight(() =>
     {
         finish();
+        ReleaseReplayHold();
         note('needsGame');
     });
     RevealPane(hosted.play.pane);
