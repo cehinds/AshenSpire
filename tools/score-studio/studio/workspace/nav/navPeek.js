@@ -6,6 +6,7 @@ import { StudioText } from '../../../studioText.js';
 import { Toast } from '../../toast.js';
 import { DomEvent, KeyName } from '../../kit/dom.js';
 import { ApplyEdit, RevertEdit } from '../code/codeApply.js';
+import { MayApplyEdits } from '../code/codeConflict.js';
 import { DocumentOf } from '../code/codeDocuments.js';
 import { JsonProblem } from '../code/codeModel.js';
 import {
@@ -57,6 +58,19 @@ function problemWords(result)
 function isApplyKey(event)
 {
     return event.key === KeyName.Enter && (event.ctrlKey || event.metaKey);
+}
+
+/**
+ * Applies the peek's text unless the record changed since the edits began and the person chose
+ * not to overwrite it (the Code editor's Overwrite / Reload / Cancel). { refused: true } then.
+ */
+export async function ApplyPeekEdit(file, recordDocument, text, mayApply = MayApplyEdits)
+{
+    if (!(await mayApply(file)))
+    {
+        return { refused: true };
+    }
+    return ApplyEdit(file, recordDocument, text);
 }
 
 // One open peek: the text area, the notice line and what each button does to the shared draft.
@@ -114,9 +128,19 @@ class PeekSession
         }
     }
 
-    Apply()
+    async Apply()
     {
-        const result = ApplyEdit(this.file, this.recordDocument, this.area.value);
+        const result = await ApplyPeekEdit(
+            this.file,
+            DocumentOf(this.file),
+            this.area.value,
+        );
+        if (result.refused)
+        {
+            this.recordDocument = DocumentOf(this.file);
+            this.Show();
+            return;
+        }
         if (!result.ok)
         {
             this.notice.textContent = problemWords(result);
