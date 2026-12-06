@@ -32,6 +32,10 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 </details>
 
+## 2026-12-06
+
+- **Score Studio coverage guards** ([#3281](https://github.com/cehinds/AshenSpire/pull/3281), `0.7.5.502`). Studio coverage can no longer drop below its floor, and Studio and engine code can no longer gain game-specific literals or references. Both limits only go down.
+
 ## 2026-12-05
 
 - **Score Studio classes as cards** ([#3280](https://github.com/cehinds/AshenSpire/pull/3280), `0.7.5.502`). Classes now show as cards in the gallery beside decks and loadouts, and the old Custom Decks and Classes dialog is gone.

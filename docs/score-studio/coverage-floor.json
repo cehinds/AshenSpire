@@ -1,0 +1,5 @@
+{
+  "$note": "Ratchet floor for node tools/studio-coverage.mjs --check (tests/score-studio-coverage.test.mjs). Percent of config sources and of source kinds Score Studio can edit. Raise a value when coverage rises; never lower it.",
+  "percent": 27,
+  "kindPercent": 26
+}
