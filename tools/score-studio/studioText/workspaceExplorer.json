@@ -50,6 +50,7 @@
     },
     "tabTip": "{path}",
     "editorLabel": "Code editor",
+    "draftChanged": "These edits were changed in another view. Check them, then apply again.",
     "staleAsk": {
       "$note": "Applying edits to a record that changed since the edits began: Overwrite, Reload or Cancel.",
       "title": "{name} changed meanwhile",

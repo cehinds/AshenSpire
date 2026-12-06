@@ -5,6 +5,7 @@ const ONE = 1;
 const FIRST = 0;
 
 const listeners = new Set();
+const draftListeners = new Set();
 const code = {
     tabs: [],
     active: null,
@@ -19,6 +20,21 @@ export function OnCodeChange(listener)
 {
     listeners.add(listener);
     return () => listeners.delete(listener);
+}
+
+/** Calls the listener (path, text) whenever a file's unapplied text changes (null: dropped). */
+export function OnDraftChange(listener)
+{
+    draftListeners.add(listener);
+    return () => draftListeners.delete(listener);
+}
+
+function emitDraftChange(path, text)
+{
+    for (const listener of [...draftListeners])
+    {
+        listener(path, text);
+    }
 }
 
 /** Tells the listeners that the Code view's state changed. */
@@ -169,9 +185,11 @@ export function SetDraft(path, text)
     {
         code.drafts.delete(path);
         code.bases.delete(path);
+        emitDraftChange(path, null);
         return;
     }
     code.drafts.set(path, text);
+    emitDraftChange(path, text);
     if (code.preview === path)
     {
         code.preview = null;

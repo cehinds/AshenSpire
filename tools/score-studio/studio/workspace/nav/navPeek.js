@@ -14,6 +14,7 @@ import {
     DraftOf,
     EmitCodeChange,
     KeepBase,
+    OnDraftChange,
     SetDraft,
     SetProblem,
 } from '../code/codeState.js';
@@ -88,7 +89,26 @@ class PeekSession
         this.area.setAttribute(kit.menu.ariaLabelAttribute, words('editorLabel', { name }));
         this.area.addEventListener(DomEvent.Input, () => this.OnInput());
         this.area.addEventListener(DomEvent.KeyDown, event => this.OnKeyDown(event));
+        this.stopWatching = OnDraftChange((path, text) => this.OnDraftChanged(path, text));
         this.Show();
+    }
+
+    // The Code view changed this file's draft: show the same text, so there is one draft.
+    OnDraftChanged(path, text)
+    {
+        const next = text ?? this.recordDocument.text;
+        if (path === this.file.path && this.area.value !== next)
+        {
+            this.area.value = next;
+            this.notice.textContent = text === null
+                ? this.recordDocument.notice
+                : words('edited');
+        }
+    }
+
+    Close()
+    {
+        this.stopWatching();
     }
 
     Show()
@@ -198,6 +218,7 @@ export function PeekRecordJson(kindId, id, tile)
         anchor: NavAnchor(tile),
         body: session.area,
         foot: session.Foot(),
+        onClose: () => session.Close(),
     });
     session.Focus();
     return true;

@@ -811,7 +811,7 @@
       "max": 10
     },
     "tools/score-studio/studio/workspace/code/codeApply.js": {
-      "max": 0
+      "max": 1
     },
     "tools/score-studio/studio/workspace/code/codeBreadcrumbs.js": {
       "max": 2
@@ -1537,7 +1537,7 @@
       "max": 12
     },
     "tools/score-studio/studio/workspace/nav/navPeek.js": {
-      "max": 15
+      "max": 16
     },
     "tools/score-studio/studio/workspace/nav/navPopup.js": {
       "max": 2

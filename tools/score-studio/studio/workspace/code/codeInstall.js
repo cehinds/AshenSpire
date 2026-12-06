@@ -7,9 +7,15 @@ import { OnInspectorChange } from '../inspector/inspectorState.js';
 import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
 import { FollowSelection } from './codeFollow.js';
 import { FollowModes, InstallFollowMenu, OnFollowModeChange } from './codeFollowMode.js';
-import { OnCodeChange, OpenTabs } from './codeState.js';
+import { OnCodeChange, OnDraftChange, OpenTabs } from './codeState.js';
 import { InstallCodeUnloadGuard } from './codeUnload.js';
-import { CodeHasEdits, DrawCodeBody, IsCodeShown, PaintCode } from './codeView.js';
+import {
+    CodeHasEdits,
+    DrawCodeBody,
+    IsCodeShown,
+    PaintCode,
+    ShowDraftInCode,
+} from './codeView.js';
 
 const { panes } = explorer;
 const REDRAWING_EVENTS = [StudioEventNames.content, StudioEventNames.history];
@@ -78,6 +84,7 @@ export function InstallCode()
     InstallFollowMenu();
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
     OnCodeChange(PaintCode);
+    OnDraftChange(ShowDraftInCode);
     InstallCodeUnloadGuard();
     OnGallerySelected(followWhenSettled);
     OnInspectorChange(followWhenSettled);

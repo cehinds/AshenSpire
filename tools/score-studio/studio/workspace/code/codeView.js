@@ -139,7 +139,7 @@ async function applyActive()
     {
         return;
     }
-    const text = currentText();
+    const text = DraftOf(file.path) ?? currentText();
     if (!(await MayApplyEdits(file)))
     {
         return;
@@ -323,6 +323,18 @@ function refreshChrome()
     }
     paintGutter();
     paintStatus();
+}
+
+/** Another view (Peek) changed the shown file's draft: this editor shows the same text. */
+export function ShowDraftInCode(path, text)
+{
+    const shown = view.area?.isConnected && view.file?.path === path;
+    const next = text ?? view.document?.text;
+    if (shown && next !== undefined && view.area.value !== next)
+    {
+        view.area.value = next;
+        refreshChrome();
+    }
 }
 
 function onInput()
