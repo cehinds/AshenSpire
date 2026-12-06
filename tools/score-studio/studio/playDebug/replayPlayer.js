@@ -20,6 +20,7 @@ import { ReplaySteps } from './replayStream.js';
 import { CreateReplayWatchdog } from './replayWatchdog.js';
 import {
     AdoptReplay,
+    ClearReplayLoad,
     MarkReplayLoad,
 } from './liveEditState.js';
 import { BaselineLookup, CarriedBaselinePatches, LeadPatches } from './liveEditModel.js';
@@ -63,6 +64,7 @@ function finish()
     const done = state.pending?.onDone;
     state.pending = null;
     SetBreakpointsReplaying(false);
+    ClearReplayLoad();
     done?.();
 }
 

@@ -635,6 +635,97 @@ async function assertReplayLoadDropsOpenDefEdits(browser, server)
     await page.close();
 }
 
+// A replay saved with no edits, loaded after a card was edited and not kept: the replayed fight
+// holds the card as the fight began it, whatever Studio has open.
+async function assertReplayLoadDropsOpenCardEdits(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const cardId = (await HandCards(page))[PLAYED_INDEX].id;
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 1);
+    const original = await damageShown(page, cardId);
+    await page.evaluate(async () =>
+    {
+        const recorder = await import('/tools/score-studio/studio/playDebug/replayRecorder.js');
+        window.noEditRecord = recorder.CurrentRecording();
+    });
+    await editDamage(page, cardId, BIG_DAMAGE);
+    assert.notEqual(await damageShown(page, cardId), original, 'the open edit changed the card');
+    await page.evaluate(async () =>
+    {
+        const player = await import('/tools/score-studio/studio/playDebug/replayPlayer.js');
+        window.noEditDone = false;
+        player.PlayReplay(window.noEditRecord, window.noEditRecord.commands.length, {
+            onDone: () => { window.noEditDone = true; },
+        });
+    });
+    await page.waitForFunction(() => window.noEditDone, null, { timeout: 90000 });
+    await WaitForReplayIdle(page);
+    await Pause(1500);
+    assert.equal(await damageShown(page, cardId), original, 'the replayed fight holds the original card');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+// A load that never reaches a fight must not leave the next ordinary fight treated as a replay's.
+async function assertAbandonedLoadLeavesNextFightOrdinary(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const sent = await inHeldPage(page, `
+        const gameWindow = document.getElementById('play-game-frame').contentWindow;
+        const kinds = [];
+        const relay = gameWindow.postMessage;
+        gameWindow.postMessage = (message, ...rest) =>
+        {
+            kinds.push(message?.kind);
+            return relay.call(gameWindow, message, ...rest);
+        };
+        state.SetDefValue('enemies', 'test-boss', 'threshold', 30, 60);
+        state.MarkReplayLoad();
+        state.ClearReplayLoad();
+        kinds.length = 0;
+        window.dispatchEvent(new MessageEvent('message', {
+            data: {
+                channel: protocol.channel,
+                version: protocol.version,
+                kind: protocol.watch.toStudio.fight,
+                payload: { seed: 'x' },
+            },
+            source: gameWindow,
+            origin: location.origin,
+        }));
+        return kinds.includes(protocol.patch.toGame.apply);
+    `);
+    assert.equal(sent, true, 'the open def edit is sent again into the ordinary fight');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+// An edit sent after Keep that the game applies before a kept one still lands first in the
+// journal, and only the edit made after Keep is unkept.
+async function assertKeptEditKeepsApplyOrder(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 1);
+    const result = await inHeldPage(page, `
+        state.SetLiveValue('${HP_PATH}', ${FIRST_VALUE}, ${ORIGINAL_HP});
+        const [kept] = state.PendingApplyIds();
+        state.CaptureLiveBaseline({ keepJournal: true });
+        state.SetLiveValue('${HP_PATH}', ${SECOND_VALUE}, ${FIRST_VALUE});
+        const [after] = state.PendingApplyIds().filter((id) => id !== kept);
+        answer({ requestId: after, at: 1, sequence: 1, failed: [] });
+        answer({ requestId: kept, at: 1, sequence: 2, failed: [] });
+        const order = state.LiveJournal().map((entry) => entry.changes[0].value);
+        state.PrepareRewind(1);
+        return { order, marks: state.LiveChanges().live.map((mark) => mark.value) };
+    `);
+    assert.deepEqual(result.order, [SECOND_VALUE, FIRST_VALUE], 'the journal follows the game');
+    assert.deepEqual(result.marks, [SECOND_VALUE], 'only the edit after Keep is still open');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -651,6 +742,9 @@ async function run()
         await assertAdoptedReplayRebuildsMarks(browser, server);
         await assertJournalHoldsOnlyConfirmedEdits(browser, server);
         await assertReplayLoadDropsOpenDefEdits(browser, server);
+        await assertReplayLoadDropsOpenCardEdits(browser, server);
+        await assertAbandonedLoadLeavesNextFightOrdinary(browser, server);
+        await assertKeptEditKeepsApplyOrder(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally

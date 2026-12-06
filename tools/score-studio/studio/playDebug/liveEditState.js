@@ -46,7 +46,7 @@ const store = {
     replayLoading: false,
     rewinding: false,
     keptAt: 0,
-    keptIndex: 0,
+    keptEntries: new WeakSet(),
     requests: 0,
     busy: false,
 };
@@ -254,6 +254,7 @@ function startJournal()
     store.journal = [];
     store.sessionBaselines = new Map();
     store.pending = new Map();
+    store.keptEntries = new WeakSet();
     store.fightBaseline = store.baseline;
 }
 
@@ -276,7 +277,7 @@ export function CaptureLiveBaseline({ keepJournal = false } = {})
     {
         startJournal();
     }
-    store.keptIndex = store.journal.length;
+    store.journal.forEach((entry) => store.keptEntries.add(entry));
     store.pending.forEach((request) =>
     {
         request.kept = true;
@@ -305,7 +306,6 @@ export function AdoptReplay(record, count)
         structuredClone(entry),
     ));
     store.journal = structuredClone((record.patches ?? []).filter((entry) => entry.at <= count));
-    store.keptIndex = NONE;
     store.keptAt = NONE;
     deriveValueMarks(store.journal);
     notify();
@@ -315,6 +315,12 @@ export function AdoptReplay(record, count)
 export function MarkReplayLoad()
 {
     store.replayLoading = true;
+}
+
+/** The load never reached a fight (the player gave up): the next fight is an ordinary one. */
+export function ClearReplayLoad()
+{
+    store.replayLoading = false;
 }
 
 /** Notes that Keep wrote the edits now: a rewind cannot go back past this many commands. */
@@ -436,11 +442,26 @@ function journalConfirmed(payload)
     };
     if (request.kept)
     {
-        store.journal.splice(store.keptIndex, NONE, entry);
-        store.keptIndex += ONE;
-        return;
+        store.keptEntries.add(entry);
     }
-    store.journal.push(entry);
+    store.journal.splice(insertPoint(entry), NONE, entry);
+}
+
+// Entries sit in the order the game applied them: by command count, then by apply sequence.
+function insertPoint(entry)
+{
+    const later = store.journal.findIndex((candidate) => (
+        candidate.at > entry.at
+        || (candidate.at === entry.at && (candidate.sequence ?? NONE) > (entry.sequence ?? NONE))
+    ));
+    return later === -1
+        ? store.journal.length
+        : later;
+}
+
+function unkeptEntries(entries)
+{
+    return entries.filter((entry) => !store.keptEntries.has(entry));
 }
 
 /** The ids of the edits sent that the game has not answered yet. */
@@ -492,15 +513,18 @@ function onFight()
         return;
     }
     startJournal();
-    store.keptIndex = NONE;
     store.keptAt = NONE;
     store.sent = new Map();
     store.liveValues = new Map();
     store.acted = [];
-    // A fight a replay load starts gets the replay's edits alone, never what was open before.
+    // A fight a replay load starts gets the replay's own baselines and edits, never what Studio
+    // has open: nothing is sent, and the open edits stay open for the next ordinary change.
     if (loading)
     {
         store.defValues = new Map();
+        store.changes = recordChanges();
+        notify();
+        return;
     }
     send([...store.defValues.values()].map(defChange));
     RecomputeLiveChanges();
@@ -624,8 +648,7 @@ export function PrepareRewind(target)
     const { kept, records } = RewindJournal(store.journal, target, patch.kinds.record);
     store.journal = kept;
     store.acted = store.acted.filter((entry) => entry.at <= target);
-    store.keptIndex = Math.min(store.keptIndex, kept.length);
-    deriveValueMarks(kept.slice(store.keptIndex));
+    deriveValueMarks(unkeptEntries(kept));
     return {
         journal: structuredClone(kept),
         records,
