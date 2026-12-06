@@ -2,7 +2,7 @@
 // show, their order, what is kept in the browser and the reset.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import rowB from '../tools/score-studio/studio/workspace/config/rowB.json' with { type: 'json' };
+import rowB from '../tools/score-studio/studio/workspace/config/rowBConfig.js';
 import workspaceConfig from '../tools/score-studio/studio/workspace/config/workspace.json' with { type: 'json' };
 
 const DATA = new Map();

@@ -541,8 +541,8 @@ test('score-studio app menubar preserves approved commands, context selectors an
   for (const id of [
     'gallery-type-cards', 'gallery-type-items',
     'btn-auto-balance-cards', 'btn-auto-balance-items', 'btn-generate-cards',
-    'btn-batch-generate-cards', 'btn-batch-generate-items', 'btn-custom-decks',
-    'btn-export-repo', 'btn-download-json', 'btn-decks-export-json',
+    'btn-batch-generate-cards', 'btn-batch-generate-items',
+    'btn-export-repo', 'btn-download-json',
     'btn-save-names', 'btn-download-art',
     'restore-names-menu', 'btn-restore-names', 'btn-restore-names-apply',
   ]) {

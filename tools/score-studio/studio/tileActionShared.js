@@ -8,6 +8,7 @@ import { SaveDraft } from './draft.js';
 import { SyncAllViews } from './views.js';
 import { Toast } from './toast.js';
 import { GetLoadout } from '../loadoutStore.js';
+import { FindRecord } from './workspace/kinds/kindRecords.js';
 
 const {
     kinds,
@@ -33,13 +34,7 @@ export function undoToast(message)
 
 export function nameOf(kind, id)
 {
-    const found = {
-        [kinds.card]: () => state.cards.find(card => card.id === id),
-        [kinds.item]: () => state.items.find(item => item.key === id),
-        [kinds.deck]: () => (state.customDecks || []).find(deck => deck.id === id),
-        [kinds.loadout]: () => GetLoadout(id),
-    }[kind]();
-    return found?.name || id;
+    return recordOf(kind, id)?.name || id;
 }
 
 export function partWords(path, parts, tokens = {})
@@ -55,14 +50,16 @@ export function jsonFileName(id)
     return `${id}${file.extension}`;
 }
 
+// A kind with no finder of its own is found through the kind registry's source.
 export function recordOf(kind, id)
 {
-    return {
+    const finders = {
         [kinds.card]: () => state.cards.find(card => card.id === id),
         [kinds.item]: () => state.items.find(item => item.key === id),
         [kinds.deck]: () => (state.customDecks || []).find(deck => deck.id === id),
         [kinds.loadout]: () => GetLoadout(id),
-    }[kind]();
+    };
+    return (finders[kind] ?? (() => FindRecord(kind, id)))();
 }
 
 export function afterStateChange()

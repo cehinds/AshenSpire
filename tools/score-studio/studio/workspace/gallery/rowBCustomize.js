@@ -1,7 +1,7 @@
 // Customize toolbar: a popover listing row B's parts, each with a show check, a grip to drag it
 // into place and move buttons. The row follows every change; Reset puts the mockup's row back.
 import kit from '../config/kit.json' with { type: 'json' };
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';

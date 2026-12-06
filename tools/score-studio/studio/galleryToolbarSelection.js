@@ -1,6 +1,6 @@
 // The toolbar's Select all box and batch bar, and the helpers they share.
 // Split from galleryToolbar.js with no change in behaviour.
-import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import toolbarConfig from './galleryToolbarConfig.js';
 import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
 import { FillConfigTemplate } from './kit/studioConfig.js';

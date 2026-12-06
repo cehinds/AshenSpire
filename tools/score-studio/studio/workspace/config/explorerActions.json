@@ -11,7 +11,8 @@
     "cards": "card",
     "equipment": "item",
     "decks": "deck",
-    "loadouts": "loadout"
+    "loadouts": "loadout",
+    "classes": "class"
   },
   "menus": {
     "$note": "The entries of each menu, in order; '-' is a separator. An id is a row of entries below.",
@@ -19,6 +20,7 @@
       "newCard",
       "newDeck",
       "newLoadout",
+      "newClass",
       "newItem",
       "-",
       "toggleFold",
@@ -57,6 +59,10 @@
     "newLoadout": {
       "textKey": "menu.newLoadout",
       "creates": "loadout"
+    },
+    "newClass": {
+      "textKey": "menu.newClass",
+      "creates": "class"
     },
     "newItem": {
       "textKey": "menu.newItem",

@@ -36,3 +36,22 @@
 .box-name { min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .box-details, .box-effect { min-height: 1.3em; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .box-cost:empty { display: none; }
+/* The class chip has its own colour, and the active deck list's chip sits under the kind chip. */
+.badge.class { background: var(--violet-soft); color: #c9b2ff; }
+.tile > .badge.active { left: 84px; background: var(--green-soft); color: #8be0b6; cursor: help; }
+/* A class tile's counts wrap instead of being cut off. */
+.tile[data-tile-kind="class"] > .meta { white-space: normal; }
+
+/* The kind badge sits flush left and slides right only when the select box shows. */
+.tile > .kind { left: var(--tile-kind-rest, 8px); transition: left .12s ease; }
+.tile:hover > .kind, .tile.selected > .kind, .tile.demo > .kind, .tile:focus-within > .kind
+{
+  left: var(--tile-kind-shifted, 32px);
+}
+@media (prefers-reduced-motion: reduce) { .tile > .kind { transition: none; } }
+/* The active chip keeps its gap after the kind chip as both slide. */
+.tile > .badge.active { left: var(--tile-active-rest, 60px); transition: left .12s ease; }
+.tile:hover > .badge.active, .tile.selected > .badge.active, .tile:focus-within > .badge.active
+{
+  left: var(--tile-active-shifted, 84px);
+}

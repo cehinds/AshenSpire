@@ -16,6 +16,7 @@ import {
     ShowDialog,
 } from './dialogKit.js';
 import { StudioText } from './studioText.js';
+import { StudioUi } from './studio/studioState.js';
 
 function text(key)
 {
@@ -85,6 +86,11 @@ export class ImportExportUi
         if (action.projectUi)
         {
             this.#projectUi()[action.projectUi]();
+            return;
+        }
+        if (action.studioUi)
+        {
+            StudioUi[action.studioUi.ui]?.[action.studioUi.method]();
             return;
         }
         for (const id of action.click)

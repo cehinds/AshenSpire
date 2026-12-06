@@ -45,7 +45,7 @@ import { StudioText } from '../studioText.js';
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 import { RequestGalleryRedraw } from './workspace/gallery/galleryRedraw.js';
 import { StudioUi } from './studioState.js';
-import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import toolbarConfig from './galleryToolbarConfig.js';
 
 const SELECT_KEYS = new Set([
     KeyName.Enter,

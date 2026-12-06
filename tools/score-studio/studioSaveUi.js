@@ -105,6 +105,32 @@ function arrayOrEmpty(value)
         : [];
 }
 
+// The classes always go to the file, an empty list included, so a missing key only ever means a
+// file from before classes were saved.
+function classesData(rows)
+{
+    return arrayOrEmpty(rows);
+}
+
+/** The classes a Use saved file puts in the draft: the file's own, or the held ones if it has none. */
+export function ClassesForDraft(savedDecks, held)
+{
+    return Array.isArray(savedDecks?.classes)
+        ? savedDecks.classes
+        : held;
+}
+
+/**
+ * The classes after a decks file loads: its own list, even an empty one; a file from before it
+ * held classes leaves the ones already loaded (from the older studioDecks.json) as they are.
+ */
+export function ClassesAfterLoad(loaded, data)
+{
+    return Array.isArray(data.classes)
+        ? data.classes
+        : loaded ?? [];
+}
+
 function arrayOr(value, fallback)
 {
     return Array.isArray(value)
@@ -192,12 +218,16 @@ function registerDecksFile(deps)
     RegisterStudioSaveFile({
         name: decksName,
         path: StudioSaveFiles[decksName].path,
-        read: () => ({ decks: state.customDecks }),
+        read: () => ({
+            decks: state.customDecks,
+            classes: classesData(state.customClasses),
+        }),
         // Decks lose their itemKeys into loadouts, so neither file is written without the other.
         canSave: LoadoutsLoaded,
         apply: (data) =>
         {
             state.customDecks = MigrateDecksIntoStore(clone(data.decks));
+            state.customClasses = ClassesAfterLoad(state.customClasses, clone(data));
         },
     });
 }
@@ -412,6 +442,7 @@ class StudioSaveUi
             },
             [StudioSaveFileNames.Decks]: {
                 decks: arrayOr(draft.customDecks, state.customDecks),
+                classes: classesData(arrayOr(draft.customClasses, state.customClasses)),
             },
             [StudioSaveFileNames.Loadouts]: {
                 loadouts: arrayOr(draft.loadouts, ListLoadouts()),
@@ -483,6 +514,7 @@ class StudioSaveUi
                 itemArtLayers: savedArt.itemArtLayers,
                 templates: savedTemplates?.templates ?? [],
                 customDecks: savedDecks?.decks ?? state.customDecks,
+                customClasses: ClassesForDraft(savedDecks, state.customClasses),
                 loadouts: savedLoadouts?.loadouts ?? ListLoadouts(),
             }),
         );
