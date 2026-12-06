@@ -4,13 +4,25 @@ import { attributes as shippedAttributes } from '../content/attributes.js';
 
 const DEFAULT_ATTRIBUTE_IDS = Object.freeze(shippedAttributes.map((row) => row.id));
 
+function extractIds(list)
+{
+    if (!Array.isArray(list) || !list.length)
+    {
+        return null;
+    }
+    const ids = list.map((row) => row?.id || row).filter(Boolean);
+    return ids.length
+        ? ids
+        : null;
+}
+
 /** The shipped attribute ID list from content/source/attributes.json. */
 export function DefaultAttributeIds()
 {
     return DEFAULT_ATTRIBUTE_IDS;
 }
 
-/** Attribute IDs from a combat context, run, registries object, or array; falls back to shipped. */
+/** Attribute IDs from a combat context, run, registries, options, or array; falls back to shipped. */
 export function AttributeIdsOf(subject = null)
 {
     const registryIds = subject?.registries?.attributes?.ids?.()
@@ -19,13 +31,8 @@ export function AttributeIdsOf(subject = null)
     {
         return registryIds;
     }
-    if (Array.isArray(subject?.attributes) && subject.attributes.length)
-    {
-        return subject.attributes.map((row) => row.id).filter(Boolean);
-    }
-    if (Array.isArray(subject) && subject.length)
-    {
-        return subject.map((row) => row?.id || row).filter(Boolean);
-    }
-    return DEFAULT_ATTRIBUTE_IDS;
+    return extractIds(subject?.attributeIds)
+        || extractIds(subject?.attributes)
+        || extractIds(subject)
+        || DEFAULT_ATTRIBUTE_IDS;
 }

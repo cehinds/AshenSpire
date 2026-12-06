@@ -285,7 +285,7 @@ function validateUnifiedRule(out, value, path, options, partial) {
   }
   validatePoints(out, value.pointsPerIncrease, `${path}.pointsPerIncrease`, false);
   validateGain(out, value.gain, `${path}.gain`, false, options.classFields);
-  if (value.maxOf !== undefined && !(Array.isArray(value.maxOf) && value.maxOf.length > 1 && value.maxOf.every(id => STORED_ROW_ATTRIBUTES_LIST.includes(id)))) {
+  if (value.maxOf !== undefined && !(Array.isArray(value.maxOf) && value.maxOf.length > 1 && value.maxOf.every(id => options.attributeIds.includes(id)))) {
     problem(out, `${path}.maxOf`, 'must list two or more attribute ids');
   }
   validateRounding(out, value.rounding, `${path}.rounding`, false);
@@ -637,6 +637,12 @@ export function resolveDerivedStatRules(source, options = {}) {
     rules: Object.fromEntries(DERIVED_STAT_IDS
       .filter((id) => own(source.rules, id))
       .map((id) => [id, normalizeRule({ ...source.defaults, ...structuredClone(source.rules[id]) })])),
+    ...(plainObject(source[COMBAT_SCALING_ROOT])
+      ? {
+        [COMBAT_SCALING_ROOT]: Object.fromEntries(Object.entries(source[COMBAT_SCALING_ROOT])
+          .map(([channel, row]) => [channel, normalizeRule({ ...source.defaults, ...structuredClone(row) })])),
+      }
+      : {}),
   };
   for (const [, layer] of layers) {
     if (!layer) continue;
@@ -1055,6 +1061,12 @@ export function restoreDerivedStatRuleSnapshot(snapshot, options = {}) {
     defaults: { perLevel: 0, ...normalizeDefaultsPatch({ ...source.defaults }) },
     rules: Object.fromEntries(Object.entries(source.rules)
       .map(([id, row]) => [id, normalizeRule({ ...source.defaults, ...row })])),
+    ...(plainObject(source[COMBAT_SCALING_ROOT])
+      ? {
+        [COMBAT_SCALING_ROOT]: Object.fromEntries(Object.entries(source[COMBAT_SCALING_ROOT])
+          .map(([channel, row]) => [channel, normalizeRule({ ...source.defaults, ...row })])),
+      }
+      : {}),
   };
   return {
     // RE-STAMPED AT THE ENVELOPE THE ROWS ARE NOW IN. The restored table is

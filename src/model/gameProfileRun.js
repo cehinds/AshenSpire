@@ -7,9 +7,8 @@ import { PrAttributeView } from './fixCoreMechanics.js';
 import { upgradeTierBonus } from '../../engine/kernel/gameConfig.js';
 import { ItemFamily } from './itemPicks.js';
 import { CLASS_LEVEL_BONUS_VERSION } from './classLevelBonus.js';
-import { DefaultAttributeIds } from './attributeIds.js';
-
-const STAT_ATTRIBUTES = DefaultAttributeIds();
+import { AttributeIdsOf } from './attributeIds.js';
+import { CombatRatingsEnabled, PoiseEnabled, POISE_RATING_ID } from './simpleCombatFlags.js';
 export const isConfiguredRun =(subject) => (subject?.gameProfile || subject)?.foundation?.mode === 'configured';
 export const gameProfileAttributes = (subject, classId) => gameContent(subject, 'classAttributes')?.[classId];
 
@@ -69,7 +68,8 @@ export function gameProfileStatOptions(subject, options = {}, classId = subject?
   // Owner, 2026-11-17: under `secondaryPolicy: "primaryOnly"` a row levelGains names reads only the attributes it lists
   // (Stamina from DEX, HP from CON, Mana from WIS); every other attribute weight of that row is zeroed.
   if (stats.secondaryPolicy === 'primaryOnly') {
-    for (const row of Object.values(rows)) for (const attribute of STAT_ATTRIBUTES) if (!Object.hasOwn(row, attribute)) row[attribute] = 0;
+    const statAttributes = AttributeIdsOf(options.attributeIds ? options : subject);
+    for (const row of Object.values(rows)) for (const attribute of statAttributes) if (!Object.hasOwn(row, attribute)) row[attribute] = 0;
   }
   // How many attribute points one +1 of a pool costs, the points it counts from, and the attributes it reads the highest of
   // (owner, 2026-11-17: SP = 3 + floor((DEX - 1) / 3), MP = 1 + floor((max(INT, WIS) - 1) / 3)).
@@ -85,8 +85,9 @@ export function gameProfileStatOptions(subject, options = {}, classId = subject?
     const id = aliases[name] || name;
     rows[id] = { ...(rows[id] || {}), maxOf: [...ids] };
   }
+  const handAttr = stats.handAttribute;
   for (const id of ['openingHand', 'draw']) rows[id] = {
-    ...(rows[id] || {}), base: stats.handBase, intelligence: 1, attributeBaseline: 0, pointsPerIncrease: Math.max(1, stats.handPointsPerIncrease || 1),
+    ...(rows[id] || {}), base: stats.handBase, ...(handAttr ? { [handAttr]: 1 } : {}), attributeBaseline: 0, pointsPerIncrease: Math.max(1, stats.handPointsPerIncrease || 1),
     byClass: {},
   };
   // Every class's pool base and per-level growth (owner, 2026-11-17: HP = 30 + 5 x (CON + level) is base 35, CON 5 and 5 per level
@@ -141,7 +142,10 @@ export function gameProfileRatingReceipt(registries, run) {
   const gear = gameProfileEquipmentReceipt(registries,run);
   const attributes = gameProfileEffectiveAttributes(registries,run);
   const stats = gameModule(run,'stats')?.mode === 'configured';
+  const ratingsOn = CombatRatingsEnabled(run);
+  const poiseOn = PoiseEnabled(run);
   if (stats) for (const id of ids) {
+    if (id === POISE_RATING_ID ? !poiseOn : !ratingsOn) continue;
     const table = run.derivedStatRuleSnapshot?.rules || registries.derivedStatRules;
     const receipt = deriveStat(table,id,{attributes: id === 'pr' ? PrAttributeView(run,attributes) : attributes,classDef:registries.classes.get(run.class),level:run.level?.level || 1});
     attributeReceipts[id] = receipt; totals[id] = receipt.value;

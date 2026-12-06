@@ -18,24 +18,24 @@ export const ratingAttributeIds = DefaultAttributeIds();
 export function attributeRatingReceipt(config, attributes, id, level = undefined) {
   const rule = config?.ratings?.[id];
   const ids = AttributeIdsOf(config);
+  if (config?.enabled === false) {
+    const zeros = Object.fromEntries(ids.map((attributeId) => [attributeId, 0]));
+    return {
+      id,
+      base: 0,
+      multiplier: 1,
+      values: Object.fromEntries(ids.map((attributeId) => [attributeId, Number(attributes?.[attributeId]) || 0])),
+      weights: { ...zeros },
+      terms: { ...zeros },
+      weighted: 0,
+      levelBonus: 0,
+      attribute: 0,
+      min: 0,
+      max: null,
+      value: 0,
+    };
+  }
   if (!rule) {
-    if (config?.enabled === false) {
-      const zeros = Object.fromEntries(ids.map((attributeId) => [attributeId, 0]));
-      return {
-        id,
-        base: 0,
-        multiplier: 1,
-        values: Object.fromEntries(ids.map((attributeId) => [attributeId, Number(attributes?.[attributeId]) || 0])),
-        weights: { ...zeros },
-        terms: { ...zeros },
-        weighted: 0,
-        levelBonus: 0,
-        attribute: 0,
-        min: 0,
-        max: null,
-        value: 0,
-      };
-    }
     throw new Error(`Missing ${id} rating formula`);
   }
   // A saved fight from before ruleset 7 states one multiplier for every row.

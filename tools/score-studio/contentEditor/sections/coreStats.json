@@ -29,7 +29,8 @@
       "label": "Hand size attribute",
       "type": "select",
       "allowEmpty": true,
-      "emptyLabel": "None (equipment only)",
+      "emptyText": "None (equipment only)",
+      "emptyValue": null,
       "from": {
         "file": "content/source/attributes.json",
         "path": ""

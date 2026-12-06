@@ -12,6 +12,7 @@ export const ENEMY_TURN_SP_POOL = VALUES.enemySpPool;
 export const ENEMY_TURN_SINGLE = VALUES.enemySingle;
 export const STANCE_RULESET_MANEUVERS = VALUES.stanceManeuvers;
 export const STANCE_RULESET_TRIANGLE = VALUES.stanceTriangle;
+export const POISE_RATING_ID = SETTINGS.poise;
 
 function settingOf(subject, moduleId, settingId)
 {
@@ -33,10 +34,10 @@ export function PoiseEnabled(subject)
     return switchOn(subject, MODULES.stagger, SETTINGS.poise);
 }
 
-/** Whether combat ratings (AR, DR, PR, Ward, Poise ratings) apply (combatRatings.enabled). */
+/** Whether combat ratings (AR, DR, PR, Ward) apply (stats.combatRatings). */
 export function CombatRatingsEnabled(subject)
 {
-    return switchOn(subject, MODULES.combatRatings, SETTINGS.enabled);
+    return switchOn(subject, MODULES.stats, SETTINGS.combatRatings);
 }
 
 /** Whether each stance's built-in bonus applies (stances.builtInBenefits). */

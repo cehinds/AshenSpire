@@ -12,6 +12,7 @@
       "keyPrefix": "combat: "
     }
   ],
+  "fixedEntries": true,
   "listValue": "base {base}",
   "fields": [
     {

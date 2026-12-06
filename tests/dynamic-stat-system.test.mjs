@@ -5,10 +5,12 @@ import { CombatRatingsEnabled, PoiseEnabled } from '../src/model/simpleCombatFla
 import {
     CombatScalingValue,
     derivedStatRuleProblems,
+    resolveDerivedStatRules,
     statRowValue,
 } from '../src/model/derivedStats.js';
 import { attributeRatingReceipt } from '../src/model/ratingFormula.js';
 import { ratingValue, sourceRatingValue, persistentWardMaximum } from '../src/model/combatRatings.js';
+import { gameProfileStatOptions } from '../src/model/gameProfileRun.js';
 import { ChangeAttribute, LiveAttribute } from '../src/engine/liveStats.js';
 import { computeBlockGain } from '../src/engine/actions.js';
 import { profileHandSize } from '../src/engine/gameProfileCombat.js';
@@ -42,9 +44,10 @@ const FOUR_STAT_REGISTRIES = {
     },
 };
 
-test('AttributeIdsOf reads custom attribute registries and falls back to shipped defaults', () =>
+test('AttributeIdsOf reads custom attribute registries, options, and falls back to shipped defaults', () =>
 {
     assert.deepEqual(AttributeIdsOf({ registries: FOUR_STAT_REGISTRIES }), FOUR_STAT_IDS);
+    assert.deepEqual(AttributeIdsOf({ attributeIds: FOUR_STAT_IDS }), FOUR_STAT_IDS);
     assert.deepEqual(AttributeIdsOf(FOUR_STAT_IDS), FOUR_STAT_IDS);
     assert.ok(DefaultAttributeIds().length >= 4);
 });
@@ -73,13 +76,13 @@ test('derivedStatRules validates and evaluates custom 4-stat system with combatS
     assert.equal(CombatScalingValue(FOUR_STAT_REGISTRIES, 'block', attrs, 1), 0);
 });
 
-test('CombatRatingsEnabled and PoiseEnabled cleanly disable AR/DR/PR/Ward/Poise', () =>
+test('CombatRatingsEnabled and PoiseEnabled cleanly disable AR/DR/PR/Ward/Poise independently', () =>
 {
     const disabledCtx = {
         gameProfile: {
             modules: {
                 stagger: { poise: false },
-                combatRatings: { enabled: false },
+                stats: { combatRatings: false },
             },
         },
         registries: FOUR_STAT_REGISTRIES,
@@ -91,8 +94,16 @@ test('CombatRatingsEnabled and PoiseEnabled cleanly disable AR/DR/PR/Ward/Poise'
     assert.equal(sourceRatingValue(disabledCtx, { ratings: { pr: 9 } }, 'pr'), 0);
     assert.equal(persistentWardMaximum(disabledCtx, { ratings: { ward: 10 } }), 0);
 
+    // Poise stays independent when combatRatings is off but poise is on.
+    const poiseOnlyCtx = {
+        gameProfile: { modules: { stagger: { poise: true }, stats: { combatRatings: false } } },
+    };
+    assert.equal(ratingValue(poiseOnlyCtx, { ratings: { poise: 6, ar: 10 } }, 'poise'), 6);
+    assert.equal(ratingValue(poiseOnlyCtx, { ratings: { poise: 6, ar: 10 } }, 'ar'), 0);
+
+    // attributeRatingReceipt returns 0 when enabled: false even when a formula row is present.
     const emptyReceipt = attributeRatingReceipt(
-        { enabled: false, ratings: {}, registries: FOUR_STAT_REGISTRIES },
+        { enabled: false, ratings: { ar: { base: 5, might: 2 } }, registries: FOUR_STAT_REGISTRIES },
         { might: 2, agility: 1, con: 1, mind: 0 },
         'ar',
     );
@@ -106,7 +117,7 @@ test('ProfileDamageOffense uses combatScaling.damage for physical and magic hits
             foundation: { mode: 'configured' },
             modules: {
                 stagger: { poise: false },
-                combatRatings: { enabled: false },
+                stats: { combatRatings: false },
                 effects: { mode: 'configured', baseDamageMultiplier: 1 },
                 stances: { mode: 'configured' },
                 defenses: { mode: 'configured', include: ['block'] },
@@ -161,7 +172,7 @@ test('computeBlockGain skips DR when combatRatings disabled and reads combatScal
         gameProfile: {
             foundation: { mode: 'configured' },
             modules: {
-                combatRatings: { enabled: false },
+                stats: { combatRatings: false },
                 defenses: { mode: 'configured', include: ['block'] },
                 effects: { mode: 'configured' },
             },
@@ -219,6 +230,34 @@ test('profileHandSize supports handAttribute: null for equipment-only hand size'
         attributes: { intelligence: 10, mind: 10 },
     };
     assert.equal(profileHandSize(ctx), 4);
+});
+
+test('resolveDerivedStatRules preserves combatScaling and gameProfileStatOptions respects handAttribute: null', () =>
+{
+    const resolved = resolveDerivedStatRules(FOUR_STAT_REGISTRIES.derivedStatRules, {
+        attributeIds: FOUR_STAT_IDS,
+    });
+    assert.equal(CombatScalingValue(resolved, 'damage', { might: 5 }, 1), 5);
+
+    const profile = {
+        gameProfile: {
+            foundation: { mode: 'configured' },
+            modules: { stats: { mode: 'configured' } },
+            content: {
+                stats: {
+                    handBase: 4,
+                    handAttribute: null,
+                    handPointsPerIncrease: 1,
+                    secondaryPolicy: 'primaryOnly',
+                    levelGains: { con: { hp: 10 }, agility: { sp: 1 }, mind: { mp: 1 } },
+                    poolBases: { hp: 40, stamina: 3, mana: 1 },
+                },
+            },
+        },
+    };
+    const opts = gameProfileStatOptions(profile, 'reaver', { attributeIds: FOUR_STAT_IDS });
+    assert.equal(opts.explicitOverride.rules.draw.base, 4);
+    assert.equal(opts.explicitOverride.rules.draw.intelligence, undefined);
 });
 
 test('Score Studio contentEditor exposes dynamic stat and system module sections with rebuild triggers', () =>

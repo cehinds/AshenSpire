@@ -18,7 +18,7 @@
       "hint": "Off: removes Poise gauges, Poise breaks, Poise damage, and hides Poise controls in Score Studio."
     },
     {
-      "path": "combatRatings.enabled",
+      "path": "stats.combatRatings",
       "label": "Combat ratings (AR / DR / PR / Ward) enabled",
       "type": "boolean",
       "default": true,

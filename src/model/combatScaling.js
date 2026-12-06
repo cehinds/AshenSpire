@@ -50,6 +50,28 @@ export function ValidateCombatScaling(
     }
 }
 
+function scalingTableOf(source)
+{
+    return source?.derivedStatRuleSnapshot?.rules?.[COMBAT_SCALING_ROOT]
+        || source?.derivedStatRules?.[COMBAT_SCALING_ROOT]
+        || source?.registries?.derivedStatRules?.[COMBAT_SCALING_ROOT]
+        || source?.[COMBAT_SCALING_ROOT]
+        || null;
+}
+
+/** Resolves live attributes and level for an entity inside a combat context. */
+export function EntityScalingInputs(ctx, entity)
+{
+    const isPlayer = entity === ctx?.player;
+    const attributes = entity?.attributes
+        || (isPlayer ? ctx?.attributes : null)
+        || {};
+    const level = Number.isFinite(entity?.level)
+        ? entity.level
+        : (isPlayer && Number.isFinite(ctx?.characterLevel) ? ctx.characterLevel : DEFAULT_LEVEL);
+    return { attributes, level };
+}
+
 /** Prices a combatScaling channel row through the provided statRowValue reader. */
 export function EvaluateCombatScaling(
     statRowValue,
@@ -59,11 +81,7 @@ export function EvaluateCombatScaling(
     level = DEFAULT_LEVEL,
 )
 {
-    const table = source?.derivedStatRules?.[COMBAT_SCALING_ROOT]
-        || source?.registries?.derivedStatRules?.[COMBAT_SCALING_ROOT]
-        || source?.[COMBAT_SCALING_ROOT]
-        || null;
-    const row = table?.[channel];
+    const row = scalingTableOf(source)?.[channel];
     if (!isPlainObject(row))
     {
         return ZERO;

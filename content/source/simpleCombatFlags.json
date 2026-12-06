@@ -5,11 +5,11 @@
     "stances": "stances",
     "progression": "progression",
     "enemies": "enemies",
-    "combatRatings": "combatRatings"
+    "stats": "stats"
   },
   "settings": {
     "poise": "poise",
-    "enabled": "enabled",
+    "combatRatings": "combatRatings",
     "builtInBenefits": "builtInBenefits",
     "sameStanceDiscount": "sameStanceDiscount",
     "upgradeMode": "upgradeMode",

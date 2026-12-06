@@ -1143,7 +1143,7 @@
       "max": 14
     },
     "src/model/gameProfileGear.js": {
-      "max": 30
+      "max": 25
     },
     "src/model/gameProfileProgression.js": {
       "max": 34

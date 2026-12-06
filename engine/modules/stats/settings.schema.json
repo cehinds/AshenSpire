@@ -17,6 +17,10 @@
         "legacyAdapter",
         "primaryOnly"
       ]
+    },
+    "combatRatings": {
+      "type": "boolean",
+      "description": "Combat ratings (AR, DR, PR, Ward). false: disables rating formulas so damage and block use stat scaling and equipment modifiers directly. Absent or true is on."
     }
   },
   "required": [
