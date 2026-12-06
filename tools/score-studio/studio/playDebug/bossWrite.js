@@ -4,6 +4,8 @@ import config from './playBoss.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 
 const MISSING_TEXT = 'workspaceHosted.live.keep.missingField';
+const INVALID_TEXT = 'workspaceHosted.live.keep.invalidSheet';
+const PROBLEM_JOIN = ' ';
 
 function setField(root, path, value)
 {
@@ -36,27 +38,66 @@ function sheetChangeOf(change)
     return { path, value: cardIds };
 }
 
-/** Writes the changes into their files through `store` and saves; { written, problems }. */
-export async function WriteBossDefs(store, changes)
+// Applies every change to a copy of its file; { copies: Map(file -> copy), applied, missing }.
+async function stageChanges(store, changes)
 {
-    let written = 0;
+    const copies = new Map();
+    const applied = [];
     const missing = [];
     for (const change of changes)
     {
         const file = config.enemyFile.replace(config.idToken, change.id);
-        const sheetChange = sheetChangeOf(change);
         await store.Load(file);
-        if (setField(store.Root(file), sheetChange.path, sheetChange.value))
+        if (!copies.has(file))
         {
-            store.MarkChanged(file);
-            written += 1;
+            copies.set(file, structuredClone(store.Root(file)));
+        }
+        const sheetChange = sheetChangeOf(change);
+        if (setField(copies.get(file), sheetChange.path, sheetChange.value))
+        {
+            applied.push({ file, sheetChange });
             continue;
         }
         missing.push(StudioText(MISSING_TEXT, { id: change.id, path: change.path }));
     }
+    return { copies, applied, missing };
+}
+
+// What the owner's sheet check says about each edited copy, worded for the person.
+async function sheetProblems(store, copies)
+{
+    const problems = [];
+    for (const [file, copy] of copies)
+    {
+        const found = await store.api.ValidateFile(file, JSON.stringify(copy));
+        if (found.length > 0)
+        {
+            problems.push(StudioText(INVALID_TEXT, { file, problems: found.join(PROBLEM_JOIN) }));
+        }
+    }
+    return problems;
+}
+
+/**
+ * Writes the changes into their files through `store` and saves; { written, problems }. Each
+ * edited file is checked first, and nothing is touched unless every one passes.
+ */
+export async function WriteBossDefs(store, changes)
+{
+    const { copies, applied, missing } = await stageChanges(store, changes);
+    const invalid = await sheetProblems(store, copies);
+    if (missing.length > 0 || invalid.length > 0)
+    {
+        return { written: 0, problems: [...missing, ...invalid] };
+    }
+    applied.forEach(({ file, sheetChange }) =>
+    {
+        setField(store.Root(file), sheetChange.path, sheetChange.value);
+        store.MarkChanged(file);
+    });
     const { refused, rebuildErrors } = await store.SaveAll();
     return {
-        written,
-        problems: [...missing, ...refused, ...rebuildErrors],
+        written: applied.length,
+        problems: [...refused, ...rebuildErrors],
     };
 }

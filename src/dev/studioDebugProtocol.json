@@ -144,6 +144,13 @@
       "enemies": {
         "registry": "enemies",
         "paths": ["phases.*.pct", "phases.*.unlockMoves"],
+        "reserve": {
+          "$note": "The reserve rule the character sheets check (tools/character-sheets.mjs): every locked move is unlocked by some phase, and a phase unlocks only locked moves.",
+          "movesPath": "moves",
+          "lockedFlag": "locked",
+          "phasesPath": "phases",
+          "unlockField": "unlockMoves"
+        },
         "fields": {
           "pct": { "type": "number", "whole": true, "min": 1, "max": 100 },
           "unlockMoves": { "type": "moveList", "movesPath": "moves" }
@@ -190,6 +197,7 @@
       "unknownField": "unknownField",
       "notInteger": "notInteger",
       "badValue": "badValue",
+      "reserveRule": "reserveRule",
       "fighterDown": "fighterDown",
       "zeroHp": "zeroHp",
       "notBuilt": "notBuilt",

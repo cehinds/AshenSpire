@@ -120,6 +120,21 @@ function valueProblem(rule, value, definition)
         : patch.reasons.badValue;
 }
 
+// A reserve move must be unlocked by a phase, and a phase may unlock only reserve moves: the rule
+// the character sheets enforce, so a live edit cannot describe a boss that Keep could not save.
+function reserveProblem(definition, rule)
+{
+    const moves = definition?.[rule.movesPath] ?? {};
+    const locked = new Set(Object.keys(moves).filter((id) => moves[id]?.[rule.lockedFlag] === true));
+    const unlocked = new Set((definition?.[rule.phasesPath] ?? [])
+        .flatMap((phase) => phase?.[rule.unlockField] ?? []));
+    const allUnlocked = [...locked].every((id) => unlocked.has(id));
+    const onlyLocked = [...unlocked].every((id) => locked.has(id));
+    return allUnlocked && onlyLocked
+        ? null
+        : patch.reasons.reserveRule;
+}
+
 // The definition with one field set (the field must exist): a clone, so the registry's own stays whole.
 function withField(definition, path, value)
 {
@@ -160,6 +175,11 @@ function applyDef(combat, change)
     if (!next)
     {
         return { reason: patch.reasons.unknownField };
+    }
+    const reserve = spec.reserve ? reserveProblem(next, spec.reserve) : null;
+    if (reserve)
+    {
+        return { reason: reserve };
     }
     ReplaceRegistryRecord(combat.registries, spec.registry, next);
     return null;

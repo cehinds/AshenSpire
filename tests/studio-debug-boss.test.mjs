@@ -123,7 +123,20 @@ test('a phase edit refuses a threshold out of range, an unknown move and a path 
     );
     assert.equal(applyPatch(combat, [change(combat, 'hp', 5)]).failed[FIRST].reason, reasons.unknownField);
     assert.equal(applyPatch(combat, [change(combat, 'phases.9.pct', 5)]).failed[FIRST].reason, reasons.unknownField);
-    assert.deepEqual(applyPatch(combat, [change(combat, 'phases.0.unlockMoves', [moveIds[FIRST]])]).failed, []);
+    const moves = registries.enemies.get(BOSS_ID).moves;
+    const locked = moveIds.filter((id) => moves[id].locked === true);
+    const open = moveIds.find((id) => moves[id].locked !== true);
+    assert.deepEqual(applyPatch(combat, [change(combat, 'phases.0.unlockMoves', locked)]).failed, []);
+    assert.equal(
+        applyPatch(combat, [change(combat, 'phases.0.unlockMoves', [])]).failed[FIRST].reason,
+        reasons.reserveRule,
+        'a reserve card left locked forever is refused up front',
+    );
+    assert.equal(
+        applyPatch(combat, [change(combat, 'phases.0.unlockMoves', [...locked, open])]).failed[FIRST].reason,
+        reasons.reserveRule,
+        'a phase may unlock only reserve cards',
+    );
 });
 
 test('describing the fight gives the class, deck lines, hand, enemies and what they hold', () =>

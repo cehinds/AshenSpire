@@ -99,18 +99,23 @@ test('definition edits are put back at a point: the last value up to it, else th
     assert.deepEqual([...DefKeys(journal, DEF)], ['enemies:test-boss:phases.0.pct']);
 });
 
-function fakeStore(saveResult)
+function fakeStore(saveResult, root = { behaviour: { phases: [{ pct: 50 }] } })
 {
-    const root = { behaviour: { phases: [{ pct: 50 }] } };
     return {
         marked: [],
+        saves: 0,
+        api: { ValidateFile: async () => [] },
         Load: async () => undefined,
         Root: () => root,
         MarkChanged(file)
         {
             this.marked.push(file);
         },
-        SaveAll: async () => saveResult,
+        SaveAll: async function ()
+        {
+            this.saves += 1;
+            return saveResult;
+        },
     };
 }
 
@@ -152,4 +157,56 @@ test('a field the boss file does not have is a problem, not a silent keep', asyn
     assert.equal(result.written, 0);
     assert.equal(result.problems.length, 1);
     assert.ok(result.problems[0].includes('phases.4.pct'));
+});
+
+async function realBossSheet()
+{
+    const { readFileSync } = await import('node:fs');
+    const { fileURLToPath } = await import('node:url');
+    const { contentBundle } = await import('../src/content/index.js');
+    const { ValidateContentFile } = await import('../tools/content-editor-validate.mjs');
+    const config = (await import('../tools/score-studio/studio/playDebug/playBoss.json',
+        { with: { type: 'json' } })).default;
+    const boss = contentBundle.enemies.find((enemy) => enemy.phases?.some(
+        (phase) => phase.unlockMoves?.length > 0,
+    ));
+    const file = config.enemyFile.replace(config.idToken, boss.id);
+    const root = fileURLToPath(new URL('../', import.meta.url));
+    return {
+        boss,
+        root: JSON.parse(readFileSync(`${root}${file}`, 'utf8')),
+        api: { ValidateFile: async (path, text) => ValidateContentFile(root, path, text).problems },
+    };
+}
+
+test('Keep of a sheet that fails the owner check writes nothing and says why', async () =>
+{
+    const { WriteBossDefs } = await import('../tools/score-studio/studio/playDebug/bossWrite.js');
+    const { boss, root, api } = await realBossSheet();
+    const store = { ...fakeStore({ saved: ['x'], refused: [], rebuildErrors: [] }, root), api };
+    const before = JSON.stringify(root);
+    const result = await WriteBossDefs(store, [{
+        id: boss.id,
+        path: 'phases.0.unlockMoves',
+        value: [],
+    }]);
+    assert.equal(result.written, 0);
+    assert.ok(result.problems.length > 0, 'the reserve rule is reported');
+    assert.equal(store.marked.length, 0, 'no file is marked changed');
+    assert.equal(store.saves, 0, 'nothing is saved');
+    assert.equal(JSON.stringify(root), before, 'the open file is untouched');
+});
+
+test('Keep of a threshold on a real sheet passes the owner check and is saved', async () =>
+{
+    const { WriteBossDefs } = await import('../tools/score-studio/studio/playDebug/bossWrite.js');
+    const { boss, root, api } = await realBossSheet();
+    const store = { ...fakeStore({ saved: ['x'], refused: [], rebuildErrors: [] }, root), api };
+    const result = await WriteBossDefs(store, [{
+        id: boss.id,
+        path: 'phases.0.pct',
+        value: 77,
+    }]);
+    assert.deepEqual(result, { written: 1, problems: [] });
+    assert.equal(root.behaviour.phases[0].pct, 77);
 });
