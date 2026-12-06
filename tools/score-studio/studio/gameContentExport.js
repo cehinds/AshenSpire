@@ -5,8 +5,7 @@ import exportConfig from './gameContentExport.json' with { type: 'json' };
 import { ContentApi } from '../contentEditor/contentApi.js';
 import { state } from './studioState.js';
 import { SaveDraft } from './draft.js';
-import { StudioText } from '../studioText.js';
-import { Toast } from './toast.js';
+import { Notify } from './kit/text.js';
 
 const KEEP_AUTO_NAMES_OFF = Object.freeze({ autoName: false });
 const {
@@ -90,17 +89,17 @@ export async function ExportGameContent()
         if (api)
         {
             await writeThroughServer(api, paths);
-            Toast(StudioText(ExportText.written, { count: paths.length }));
+            Notify(ExportText.written, { count: paths.length });
         }
         else
         {
             download(paths);
-            Toast(StudioText(ExportText.downloaded, { count: paths.length }));
+            Notify(ExportText.downloaded, { count: paths.length });
         }
     }
     catch (error)
     {
-        Toast(StudioText(ExportText.failed, { message: error.message }));
+        Notify(ExportText.failed, { message: error.message });
         return 0;
     }
     return paths.length;

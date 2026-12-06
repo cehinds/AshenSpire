@@ -3,7 +3,7 @@
 import layerTable from './artLayerEdits.json' with { type: 'json' };
 import { state, StudioUi } from './studioState.js';
 import { Clone } from './studioCore.js';
-import { Toast } from './toast.js';
+import { Notify } from './kit/text.js';
 import {
     PushHistory,
     RefreshDirtyStatus,
@@ -36,7 +36,6 @@ import {
     SelectionOptions,
     ToGalleryKind,
 } from '../workingContext.js';
-import { StudioText } from '../studioText.js';
 import { BindControls } from './kit/controlBinder.js';
 
 const FieldId = Object.freeze(layerTable.fieldIds);
@@ -311,14 +310,14 @@ async function saveLayers()
         state[fields.repo] = Clone(state[fields.layers]);
         WriteDraftNow();
         RefreshDirtyStatus();
-        Toast(StudioText(target.savedToastKey, {
+        Notify(target.savedToastKey, {
             count: data.layerCount,
             path: data.path,
-        }));
+        });
     }
     catch (error)
     {
-        Toast(StudioText(SAVE_FAILED_TEXT, { message: error.message }));
+        Notify(SAVE_FAILED_TEXT, { message: error.message });
     }
 }
 
