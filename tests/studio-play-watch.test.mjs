@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import protocol from '../src/dev/studioDebugProtocol.json' with { type: 'json' };
+import watchConfig from '../tools/score-studio/studio/playDebug/playWatch.json' with {
+    type: 'json',
+};
 import { EvaluateExpression } from '../tools/score-studio/studio/playDebug/watchExpression.js';
-import {
-    WatchGroups,
-    WatchTree,
-} from '../tools/score-studio/studio/playDebug/watchTree.js';
+import { WatchGroups, WatchTree } from '../tools/score-studio/studio/playDebug/watchTree.js';
 
 // Studio's environment module reads the page address when it loads.
 const stored = new Map();
@@ -180,4 +181,9 @@ test('a pile cut to fit the message still reports its true count', () =>
         pileCounts: { draw: full },
     }).find((entry) => entry.id === 'piles');
     assert.ok(group.rows[0].text.includes(String(full)));
+});
+
+test('Studio reads the pile-count field under the key the game writes it with', () =>
+{
+    assert.equal(watchConfig.pileCountsKey, protocol.watch.snapshot.piles.countsKey);
 });
