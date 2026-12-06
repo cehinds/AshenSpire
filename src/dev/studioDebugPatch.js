@@ -389,13 +389,17 @@ export function CreatePatcher({
 
     return {
         // Applies changes at once, for a replay that is already at a safe point; returns the
-        // failures.
+        // failures. It takes an apply number like any other edit, so a later send sorts after.
         Apply(changes)
         {
             const fight = combat();
             const failures = fight
                 ? applyAll(fight, builders, changes)
                 : [];
+            if (fight)
+            {
+                nextSequence();
+            }
             screenOf(fight)?.Refresh?.();
             applied?.();
             return failures;

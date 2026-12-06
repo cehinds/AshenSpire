@@ -132,3 +132,28 @@ test('a deferred patch is refused when the fight it was made in has been replace
     assert.equal(payload.applied, 0);
     assert.equal(fight.enemies[FIRST_ENEMY].hp, hpBefore, 'the new fight is untouched');
 });
+
+test('replayed patches take apply numbers, so a send after them sorts after them', () =>
+{
+    const posted = [];
+    const fight = seededFight();
+    const patcher = CreatePatcher({
+        win: { setTimeout: () => null },
+        post: (kind, payload) => posted.push([kind, payload]),
+        combat: () => fight,
+        screenOf: () => ({ Ready: () => true }),
+        builders: {},
+    });
+    const live = (value) => ({
+        kind: protocol.patch.kinds.live,
+        path: 'e1.hp',
+        value,
+    });
+    patcher.Apply([live(1)]);
+    patcher.Apply([live(2)]);
+    patcher.handlers[toGame.apply]({
+        requestId: REQUEST,
+        changes: [live(3)],
+    });
+    assert.equal(posted[0][1].sequence, 3, 'the send counts after the two replayed applies');
+});
