@@ -4,7 +4,6 @@ import rules from '../../config/labelRules.json' with { type: 'json' };
 
 const { keys } = rules;
 const TOP_LEVEL = '';
-const FIRST_GROUP_NUMBER = 1;
 const EMPTY_MAPPING = Object.freeze({
     parents: {},
     groups: [],
@@ -27,20 +26,33 @@ function startMapping(fileMapping, stored)
     });
 }
 
-function nextGroupKey(groups)
+// Time plus random, so two tabs making a group at once never pick the same key.
+function newGroupKey()
 {
-    const used = groups
-        .map((group) => Number(group.key.slice(keys.groupPrefix.length)))
-        .filter(Number.isFinite);
-    const next = Math.max(FIRST_GROUP_NUMBER - 1, ...used) + 1;
-    return `${keys.groupPrefix}${next}`;
+    const when = Date.now().toString(keys.groupKeyRadix);
+    const luck = Math.random().toString(keys.groupKeyRadix).slice(keys.groupKeyRandomFrom);
+    return `${keys.groupPrefix}${when}${keys.groupKeyJoin}${luck}`;
+}
+
+function freshGroupKey(groups, makeKey)
+{
+    let key = makeKey();
+    while (groups.some((group) => group.key === key))
+    {
+        key = makeKey();
+    }
+    return key;
 }
 
 /**
  * Makes the state. fileMapping: the saved { parents, groups }; storage: { read(), write(data) }
  * for this browser's own copy ({ mapping, choice } or null).
  */
-export function CreateLabelState({ fileMapping, storage })
+export function CreateLabelState({
+    fileMapping,
+    storage,
+    groupKeySource = newGroupKey,
+})
 {
     const stored = storage.read();
     const listeners = new Set();
@@ -111,7 +123,7 @@ export function CreateLabelState({ fileMapping, storage })
         /** Makes a group (a folder) and returns its key. */
         AddGroup(name, parentKey = TOP_LEVEL)
         {
-            const key = nextGroupKey(mapping.groups);
+            const key = freshGroupKey(mapping.groups, groupKeySource);
             change((draft) =>
             {
                 draft.groups.push({

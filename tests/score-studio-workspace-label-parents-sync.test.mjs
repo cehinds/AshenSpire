@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MergeMappings } from '../tools/score-studio/studio/workspace/debug/labels/labelParentsMerge.js';
+import { CreateLabelState } from '../tools/score-studio/studio/workspace/debug/labels/labelState.js';
 import { CreateParentsSync } from '../tools/score-studio/studio/workspace/debug/labels/labelParentsSync.js';
 
 const FILE = 'labelParents.json';
@@ -120,3 +121,47 @@ test('after a stale error the file is reloaded and the next save succeeds', asyn
     assert.deepEqual(JSON.parse(disk.text).parents, state.mapping.parents);
     assert.deepEqual(toasts, ['reloaded', 'saved']);
 });
+
+function memoryStorage()
+{
+    const box = { value: null };
+    return {
+        read: () => box.value,
+        write: (data) =>
+        {
+            box.value = JSON.parse(JSON.stringify(data));
+        },
+    };
+}
+
+test('two tabs making a group at once never share a key, and a merge keeps both', () =>
+{
+    const empty = {
+        parents: {},
+        groups: [],
+    };
+    const tabA = CreateLabelState({ fileMapping: empty, storage: memoryStorage() });
+    const tabB = CreateLabelState({ fileMapping: empty, storage: memoryStorage() });
+    const keyA = tabA.AddGroup('Mine');
+    const keyB = tabB.AddGroup('Theirs');
+    assert.notEqual(keyA, keyB);
+    tabB.SetParent('id/one', keyB);
+    const merged = MergeMappings(empty, tabA.Mapping(), tabB.Mapping());
+    assert.deepEqual(merged.groups.map((group) => group.name).sort(), ['Mine', 'Theirs']);
+    assert.equal(merged.parents['id/one'], keyB);
+});
+
+test('older group:N keys stay valid and new keys never repeat them', () =>
+{
+    const state = CreateLabelState({
+        fileMapping: {
+            parents: {},
+            groups: [{ key: 'group:1', name: 'Old' }],
+        },
+        storage: memoryStorage(),
+    });
+    const key = state.AddGroup('New');
+    assert.notEqual(key, 'group:1');
+    assert.equal(state.Mapping().groups.length, 2);
+});
+
