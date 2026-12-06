@@ -1542,6 +1542,48 @@
       "$note": "Boots the workspace page (the mockup frame) when the page has it; marks it ready after saved work loads."
     },
     {
+      "id": "fightSetupActions",
+      "path": "./fightSetupActions.js",
+      "enabled": true,
+      "$note": "What the Fight setups section buttons do: play the setup in the Playtest pane or save it as a game encounter. Registered with the Game rules editor."
+    },
+    {
+      "id": "fightSetupCode",
+      "path": "./fightSetupCode.js",
+      "enabled": true,
+      "$note": "A Fight setup as JSON in the Code view: opening it there, and its edits applied back to the form."
+    },
+    {
+      "id": "fightSetupImportExport",
+      "path": "./fightSetupImportExport.js",
+      "enabled": true,
+      "$note": "File > Import / export for Fight setups: download them as JSON, import a file of them and write them into the game."
+    },
+    {
+      "id": "fightSetupStore",
+      "path": "./fightSetupStore.js",
+      "enabled": true,
+      "$note": "The saved Fight setups as the Game rules editor holds them; the section buttons and the Code view read and write them here."
+    },
+    {
+      "id": "playSetup",
+      "path": "./playSetup.js",
+      "enabled": true,
+      "$note": "A Fight setup played in the Playtest frame: the address that carries it, the setups the chooser lists and the one chosen."
+    },
+    {
+      "id": "playSetupChooser",
+      "path": "./playSetupChooser.js",
+      "enabled": true,
+      "$note": "The Playtest toolbar fight chooser: the default fight or one of the saved Fight setups."
+    },
+    {
+      "id": "studioRecordSources",
+      "path": "./studioRecordSources.js",
+      "enabled": true,
+      "$note": "The Studio records the Game rules option sources may list."
+    },
+    {
       "id": "boot",
       "path": "./boot.js",
       "enabled": true,

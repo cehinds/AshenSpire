@@ -101,6 +101,17 @@ export class ContentApi
         });
     }
 
+    /** The problems the owner's check finds in this text for this file, before it is saved. */
+    async ValidateFile(path, text)
+    {
+        const body = await this.Request(this.routes.validate, {
+            method: METHOD_POST,
+            headers: JSON_HEADERS,
+            body: JSON.stringify({ path, text }),
+        });
+        return body.problems;
+    }
+
     /** Every content file changed since dev: { base, files } with one row per change. */
     ListChanges()
     {

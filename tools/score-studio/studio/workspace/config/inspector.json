@@ -132,8 +132,10 @@
   },
   "lockIcon": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><rect x=\"3.5\" y=\"7\" width=\"9\" height=\"7\" rx=\"1.5\"/><path d=\"M5.5 7V5a2.5 2.5 0 0 1 5 0v2\"/></svg>",
   "views": {
-    "$note": "The D header's view menu, in order. mount is where the view's Studio element lives (a selector, or a StudioUi handle whose element it is); start is the Studio function that fills it. pane is the workspace pane that can show the same element: while it is open the view says so and offers to show it.",
+    "$note": "The D header's view menu, in order. persistent: the element stays in the page's persistent layer and is placed over the page, so it is never re-parented (a game frame would reload). mount is where the view's Studio element lives (a selector, or a StudioUi handle whose element it is); start is the Studio function that fills it. pane is the workspace pane that can show the same element: while it is open the view says so and offers to show it.",
     "default": "properties",
+    "persistentMinHeight": "360px",
+    "$note_persistentMinHeight": "The room a persistent view's page keeps, since its element sits over the page instead of inside it.",
     "mountedStyle": {
       "$note": "What a mounted Studio element is given so it shows in the page: the old pane's own rule for its views (a tab panel is hidden until it is the active tab).",
       "display": "flex",
@@ -177,6 +179,7 @@
         "id": "play",
         "icon": "▶",
         "mount": { "selector": "#play-game-host" },
+        "persistent": true,
         "start": "loadPlay",
         "pane": "J"
       },

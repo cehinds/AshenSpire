@@ -10410,6 +10410,16 @@
         "a hidden button row takes its reason line with it (review of #1459: character creation)": true
       }
     },
+    "tests/dispatch-observer.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a watching observer leaves a seeded fight byte-identical": true,
+        "a refused command changes nothing and the next one still runs": true,
+        "a faulty observer never breaks the fight": true
+      }
+    },
     "tests/display-appearance.test.mjs": {
       "category": "ui",
       "$note": "",
@@ -21666,6 +21676,93 @@
       "tests": {
         "a quick chip adds Counter stacks, and a new one starts on self": true,
         "the score face counts the authored Counter stacks": true
+      }
+    },
+    "tests/studio-debug-bridge.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "the opt-in flag is the only way in": true,
+        "a game that is not inside a same-origin parent installs nothing": true,
+        "the gate runs, holds, steps one command and resumes": true,
+        "Step plays the oldest held command through dispatch and Run plays the rest": true,
+        "a released command settles the screen with its events, as its own plays do": true,
+        "held commands wait for a busy screen and play when it is ready": true,
+        "a fresh command cannot take the place of a held one while the screen is busy": true,
+        "held commands are dropped when their fight unmounts, never played into the old fight": true,
+        "a command held on a fight whose screen is gone is dropped at release": true,
+        "a stepped event row carries the cause that made it": true,
+        "messages from another window or origin are ignored": true,
+        "SafeData caps depth, marks cycles and drops functions": true
+      }
+    },
+    "tests/studio-debug-causes-model.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "the path opens every record above the event and asks for their children": true,
+        "a page of children fills in around the record on the path": true,
+        "a path record missing from its page is kept at the end": true,
+        "show more appends the next page and reports what is left": true,
+        "folding hides the children and opening asks for them only once": true,
+        "a reply for an older tree is ignored": true,
+        "a path with no records leaves the tree empty": true
+      }
+    },
+    "tests/studio-debug-cause-tree.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "the path is the chain root first, each record described on one line": true,
+        "a played card names the card on its command and its action": true,
+        "an event node points at the nearest row above it, an action at the command": true,
+        "children come a page at a time with the total": true,
+        "a page reaches the child Studio follows, even past the usual page": true,
+        "a page is never larger than the configured maximum": true,
+        "a trigger firing names the card, status or relic that carries it": true,
+        "a request for a record the fight no longer holds answers with nothing": true,
+        "a reference to a cause in an earlier fight is refused, never answered from this one": true
+      }
+    },
+    "tests/studio-debug-inspect-model.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a kind with a Studio record maps to it, and one without maps to none": true,
+        "the record is found by kind and id, never by instance": true,
+        "the menu follows the config and says why an entry cannot run": true,
+        "references are the other records whose JSON names the id": true,
+        "references are capped at maxRows but still counted": true
+      }
+    },
+    "tests/studio-debug-inspect.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a path reads nested values and a $ segment reads the scope": true,
+        "a template fills only when every value is plain": true,
+        "the innermost object under the pointer wins, then the order of the targets": true,
+        "a generic part of the screen never hides an object inside it": true,
+        "a fixed-value target and a generic part of the screen are found": true,
+        "an enemy shows its live values and the name of its definition": true,
+        "a card in hand shows its zone and effects, found by its instance id": true,
+        "a status shows its stacks on the combatant that carries it": true,
+        "an object with no live record still describes itself from the page": true
+      }
+    },
+    "tests/studio-debug-inspector.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "hover reports the object under the pointer once, and again only when it changes": true,
+        "the Inspect message turns inspect on and a right-click asks Studio for the menu": true,
+        "the bridge reads live values from the fight its screen mounted": true
       }
     },
     "tests/studio-draft-conflicts.test.mjs": {

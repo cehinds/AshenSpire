@@ -26,6 +26,7 @@ import { LoadFieldChecks, RunFieldChecks } from './formKit/fieldChecks.js';
 import { ProblemSlots } from './formKit/fieldProblems.js';
 import { WithLockedKeys, WithoutLockedKeys } from './lockedKeys.js';
 import { FeaturePanels } from './mechanics/featurePanels.js';
+import { SectionActionButtons } from './sectionActions.js';
 import { SectionTemplates } from './sectionTemplates.js';
 import { SuggestionLists } from './suggestionLists.js';
 import { UsersSummary } from './whereUsedPanel.js';
@@ -478,6 +479,18 @@ export class ContentSection
         );
     }
 
+    // What a section action's handler receives: the entry, its section and the open store.
+    ActionContext(entry)
+    {
+        return {
+            entry,
+            section: this.config,
+            store: this.store,
+            setStatus: (text, isError) => this.setStatus?.(text, isError),
+            reload: () => this.Open(),
+        };
+    }
+
     FormHead(entry)
     {
         this.limitsHost = this.config.cardLimits
@@ -497,6 +510,11 @@ export class ContentSection
                 }),
                 ...this.templates.HeadLines(entry),
                 this.limitsHost,
+                ...SectionActionButtons(
+                    this.config.actions,
+                    this.classes.loadJson,
+                    this.ActionContext(entry),
+                ),
                 this.LoadJsonButton(entry),
                 this.JsonToggle(),
                 this.DeleteButton(entry),

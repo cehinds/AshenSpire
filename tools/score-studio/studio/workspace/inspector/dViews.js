@@ -80,7 +80,7 @@ function unstyleMounted(element)
 
 // The element is hosted through the hosted registry, so a pane that takes it later (Playtest)
 // records its real home and this view never moves what a pane owns.
-function mountElement(element, page)
+function mountElement(element, page, persistent)
 {
     if (mounted.element !== element)
     {
@@ -89,7 +89,11 @@ function mountElement(element, page)
     mounted.element = element;
     mounted.page = page;
     styleMounted(element);
-    HostElement(HOST_KEY, element, page);
+    if (persistent)
+    {
+        page.style.minHeight = views.persistentMinHeight;
+    }
+    HostElement(HOST_KEY, element, page, { persistent });
 }
 
 function releaseMounted()
@@ -179,7 +183,7 @@ function settleView(view, page)
         return;
     }
     page.replaceChildren();
-    mountElement(element, page);
+    mountElement(element, page, Boolean(view.persistent));
     StartActions[view.start]?.();
 }
 

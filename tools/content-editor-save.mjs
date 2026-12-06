@@ -3,6 +3,7 @@
 // It answers only on localhost when serve runs with --editor-write; routes live in contentApi.json.
 import { ListContentChanges } from './content-editor-changes.mjs';
 import { RebuildAfterSave } from './content-editor-build.mjs';
+import { ValidateContentFile } from './content-editor-validate.mjs';
 import { RunContentCheck } from './content-editor-check.mjs';
 import { ApiMessage, CONTENT_API } from './content-editor-config.mjs';
 import { CONTENT_STATUS, ContentError } from './content-editor-error.mjs';
@@ -65,6 +66,11 @@ const ROUTES = {
             rebuilt,
             rebuildError: error,
         };
+    },
+    [`${METHOD_POST} ${routes.validate}`]: async (req, root) =>
+    {
+        const body = await ReadJsonBody(req);
+        return ValidateContentFile(root, body.path, body.text);
     },
     [`${METHOD_GET} ${routes.usage}`]: async (req, root, query) =>
     {

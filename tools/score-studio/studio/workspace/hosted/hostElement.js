@@ -2,6 +2,8 @@
 // per element: a second pane asking for the same element takes it, and the first one is told.
 import hosted from '../config/hosted.json' with { type: 'json' };
 import workspace from '../config/workspace.json' with { type: 'json' };
+import { MoveInto } from './moveInto.js';
+import { IsPersistent, SeatPersistent, UnseatPersistent } from './persistentLayer.js';
 
 const {
     hostedStyle,
@@ -29,18 +31,6 @@ function parkingSpot()
 function isParked(element)
 {
     return Boolean(parkingElement) && element.parentNode === parkingElement;
-}
-
-// Moves without detaching (Chrome's moveBefore keeps a frame loaded); without it, a plain insert.
-function moveInto(parent, element)
-{
-    const move = parent[parking.moveMethod];
-    if (move)
-    {
-        move.call(parent, element, null);
-        return;
-    }
-    parent.append(element);
 }
 
 function styleEntries()
@@ -127,7 +117,9 @@ export function IsHosting(key)
  * Puts the element into the body and marks it hosted. `styled` gives a tab panel the rules that
  * show it; `created` marks an element the pane built, which is disposed when the pane goes;
  * `start` runs once the pane is on the page (the dock draws its bodies before it attaches them);
- * `onLost` runs when another pane takes the element from this one.
+ * `persistent` keeps the element in the page's one layer, placed over the body, so it is never
+ * re-parented (a game frame reloads when moved); `onLost` runs when another pane takes the element
+ * from this one.
  */
 export function HostElement(key, element, body, options = {})
 {
@@ -140,12 +132,14 @@ export function HostElement(key, element, body, options = {})
         records.delete(previous[0]);
         previous[1].onLost?.();
     }
+    const persistent = Boolean(options.persistent) || IsPersistent(element);
     const parked = isParked(element);
     records.set(key, {
         element,
         body,
         home,
         parked,
+        persistent,
         styled: Boolean(options.styled),
         created: Boolean(options.created),
         start: options.start,
@@ -155,6 +149,11 @@ export function HostElement(key, element, body, options = {})
     if (options.styled)
     {
         styleHosted(element);
+    }
+    if (persistent)
+    {
+        SeatPersistent(element, body);
+        return;
     }
     if (!parked)
     {
@@ -169,10 +168,10 @@ export function HostElement(key, element, body, options = {})
 export function ParkHosted(root)
 {
     [...records.values()]
-        .filter((record) => !record.created && root.contains(record.element))
+        .filter((record) => !record.created && !record.persistent && root.contains(record.element))
         .forEach((record) =>
         {
-            moveInto(parkingSpot(), record.element);
+            MoveInto(parkingSpot(), record.element);
             record.parked = true;
         });
 }
@@ -185,7 +184,7 @@ export function PlaceParked()
         .forEach((record) =>
         {
             record.parked = false;
-            moveInto(record.body, record.element);
+            MoveInto(record.body, record.element);
         });
 }
 
@@ -208,6 +207,11 @@ export function ReleaseHosted(key)
     if (styled)
     {
         unstyleHosted(element);
+    }
+    if (record.persistent)
+    {
+        UnseatPersistent(element);
+        return;
     }
     putHome(element, home);
 }

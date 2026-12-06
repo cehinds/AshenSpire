@@ -6,6 +6,7 @@ import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { LineMemberText, LineText } from './outputLog.js';
 import { CopyToClipboard } from './outputClipboard.js';
+import { OpenCauseMenu, ShowCauseChain } from '../../playDebug/playDebugCauses.js';
 
 const { output, classes } = hosted;
 const { tags } = output;
@@ -78,8 +79,22 @@ function foldButton(line, unfolded, toggle)
             ? output.glyphs.unfolded
             : output.glyphs.folded,
     );
-    button.title = words('stackFoldTip');
+    button.title = line.detail
+        ? words('detailFoldTip')
+        : words('stackFoldTip');
     button.addEventListener(DomEvent.Click, () => toggle(line.id));
+    return button;
+}
+
+function causeButton(cause)
+{
+    const button = El(tags.button, `${classes.ctlGhost} ${output.classes.cause}`, cause.text);
+    button.title = words('causeTip');
+    button.addEventListener(DomEvent.Click, (event) =>
+    {
+        event.stopPropagation();
+        ShowCauseChain(cause.id, cause.combat);
+    });
     return button;
 }
 
@@ -99,8 +114,16 @@ function rowFor(line, unfolded, toggle)
     {
         row.append(El(tags.span, classes.resultFile, words('copyFormat.repeat', line)));
     }
+    if (line.cause?.parentLine)
+    {
+        row.append(causeButton(line.cause));
+    }
+    if (line.cause?.id)
+    {
+        row.addEventListener(DomEvent.ContextMenu, (event) => OpenCauseMenu(event, line.cause));
+    }
     row.append(copyButton(line));
-    if (isGroup(line) || moreStackCount(line) > FIRST_LINE)
+    if (isGroup(line) || line.detail || moreStackCount(line) > FIRST_LINE)
     {
         row.prepend(foldButton(line, unfolded, toggle));
     }
@@ -119,6 +142,12 @@ function membersNode(line)
 export function LineNodes(line, unfolded, toggle)
 {
     const nodes = [rowFor(line, unfolded, toggle)];
+    if (line.detail && unfolded)
+    {
+        const detail = El(tags.pre, output.classes.stack, line.detail);
+        applyStyle(detail, output.stackStyle);
+        nodes.push(detail);
+    }
     if (isGroup(line) && unfolded)
     {
         nodes.push(membersNode(line));

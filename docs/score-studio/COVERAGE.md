@@ -68,13 +68,13 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | Combat rules & mechanics | 102 | 12 | 61 | 9 | 0 | 32 | 64% | 38% |
 | Decks | 8 | 3 | 4 | 1 | 0 | 3 | 56% | 50% |
 | Enemies | 89 | 8 | 1 | 69 | 0 | 19 | 40% | 19% |
-| Encounters & battlefield | 19 | 5 | 0 | 0 | 0 | 19 | 0% | 0% |
+| Encounters & battlefield | 20 | 6 | 1 | 0 | 0 | 19 | 5% | 17% |
 | Map & progression | 45 | 7 | 0 | 3 | 0 | 42 | 3% | 14% |
 | Classes & characters | 25 | 8 | 2 | 2 | 0 | 21 | 12% | 38% |
 | Items & equipment | 24 | 5 | 1 | 1 | 0 | 22 | 6% | 30% |
 | Audio | 21 | 3 | 0 | 0 | 0 | 21 | 0% | 0% |
 | Text | 9 | 3 | 1 | 0 | 0 | 8 | 11% | 33% |
-| All scored areas | 511 | 92 | 91 | 95 | 0 | 325 | 27% | 27% |
+| All scored areas | 512 | 93 | 92 | 95 | 0 | 325 | 27% | 27% |
 
 ### Settings & menus
 
@@ -176,6 +176,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
+| `games/ashenspire/studio/fightSetups.json` | Full: Fight setups list and form; Save as Fight setup in the Playtest sandbox bar | - | - | - |
 | `content/source/marchesEncounters.json`, `content/source/reachEncounters.json`, `content/source/wealdEncounters.json` | None: no section | Encounter groups (enemies, weight, pool, seat, floor band, target band) have no form. | Section Encounters over the three region files (X1), enemies picked from the Enemies section. | S |
 | `content/source/balanceBossTiers.json`, `content/source/balanceSeatTiers.json`, `content/source/legacyActBosses.json` (+1 more) | None: no section | Seats, seat and boss tier scaling and old-save boss mapping have no form. | Section Seats and tiers. | S |
 | `src/model/advancedConfig.js#PRESENTATION_DEFAULTS`, `src/model/formationLayout.js#FORMATION_DEFAULTS`, `src/content/formationPositioningPresets.js#presets` (+2 more) | None: hard-coded in JS | Sprite scales, spawn rows and columns, row scales, offsets, layers, grid shape and colours, positioning presets, scene themes and stage timings are JS constants. | Move to content/config/ui/presentation/battlefield.json, read through uiConfig. | M |
