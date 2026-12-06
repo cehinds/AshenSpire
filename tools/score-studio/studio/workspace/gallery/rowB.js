@@ -25,7 +25,12 @@ import {
     InstallHistoryButtons,
     PaintHistoryButtons,
 } from './rowBHistory.js';
-import { BuildCodeTools } from './rowBCodeTools.js';
+import {
+    CodeToolState,
+    RunCodeTool,
+    SubscribeCodeTools,
+} from '../code/codeToolsActions.js';
+import { BuildCodeTools, PaintCodeTools } from './rowBCodeTools.js';
 import { RenderToolbarExtras } from './rowBDisplay.js';
 import { StudioClassNames, StudioFallbackEntries } from './rowBEntries.js';
 import { BindGalleryFilter } from './rowBFilter.js';
@@ -108,12 +113,18 @@ export function ToolbarPin()
     return pin;
 }
 
+const codeToolsHost = Object.freeze({
+    run: RunCodeTool,
+    state: CodeToolState,
+    subscribe: SubscribeCodeTools,
+});
+
 function renderToolbar()
 {
     const toolbar = toolbarNode();
     byId(ids.kindDropdown).hidden = true;
     byId(ids.classDropdown).hidden = true;
-    byId(ids.codeTools).replaceChildren(BuildCodeTools());
+    byId(ids.codeTools).replaceChildren(BuildCodeTools(codeToolsHost));
     ui.prefs.order = ArrangedKeys(ui.prefs.order, [...ToolbarControls().keys()]);
     ArrangeBars(ui.prefs.order);
     toolbar.append(ToolbarPin());
@@ -246,6 +257,7 @@ function paintRow()
     ApplyToolbarVisibility();
     paintSelectAll(rows);
     PaintHistoryButtons();
+    PaintCodeTools();
 }
 
 function bindSearch()

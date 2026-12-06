@@ -1,5 +1,5 @@
-// Row B's Undo and Redo as split buttons: the button steps once, the arrow beside it lists the
-// recent steps by name and a pick runs that many in one go (Studio's own history).
+// Row B's Undo and Redo as unified split buttons: the icon steps once, the compact arrow beside
+// it opens recent steps by name (or an empty-state notice) plus a shortcut to the History pane.
 import kit from '../config/kit.json' with { type: 'json' };
 import rowB from '../config/rowBConfig.js';
 import { StudioText } from '../../../studioText.js';
@@ -7,6 +7,7 @@ import { DomEvent } from '../../kit/dom.js';
 import { BuildTimeline } from '../../history/historyTimeline.js';
 import { EntryLabel } from '../../history/historyList.js';
 import { HistorySnapshots, StepHistory } from '../../history.js';
+import { RevealPane } from '../hosted/revealPane.js';
 import { El } from '../kit/el.js';
 import { BindMenu } from '../kit/menu.js';
 import { HistoryMenuSteps } from './rowBHistorySteps.js';
@@ -15,7 +16,7 @@ import { HistoryAvailable, RedoChange, UndoChange } from './rowBStudio.js';
 const { history, ids } = rowB;
 const { classes, glyphs, keys, directions } = history;
 const FIRST_STEP_NUMBER = 1;
-const { tags } = kit;
+const { tags, menu } = kit;
 const buttons = {};
 
 function buildButton(className, glyph, tipKey)
@@ -26,47 +27,71 @@ function buildButton(className, glyph, tipKey)
     return button;
 }
 
-function menuItems(direction)
+function emptyRow(direction)
+{
+    const labelKey = direction === directions.undo ? keys.noUndo : keys.noRedo;
+    const reasonKey = direction === directions.undo ? keys.noUndoReason : keys.noRedoReason;
+    return {
+        label: StudioText(labelKey),
+        unavailable: StudioText(reasonKey),
+    };
+}
+
+/** Builds the dropdown menu entries for undo or redo, always including the History pane link. */
+export function HistoryDropdownItems(direction)
 {
     const entries = BuildTimeline(HistorySnapshots());
     const rows = HistoryMenuSteps(entries, history.menuStepCap)[direction];
-    return rows.map((row, index) => ({
-        label: EntryLabel(entries[row.labelIndex], StudioText),
-        hint: String(index + FIRST_STEP_NUMBER),
-        run: () => StepHistory(row.steps),
-    }));
+    const items = rows.length
+        ? rows.map((row, index) => ({
+            label: EntryLabel(entries[row.labelIndex], StudioText),
+            hint: String(index + FIRST_STEP_NUMBER),
+            run: () => StepHistory(row.steps),
+        }))
+        : [emptyRow(direction)];
+    items.push(menu.separatorEntry, {
+        label: StudioText(keys.openHistory),
+        tip: StudioText(keys.openHistoryTip),
+        run: () => RevealPane(history.paneId),
+    });
+    return items;
 }
 
 function buildPair(direction, glyph, tipKey, menuTipKey, onStep)
 {
+    const split = El(tags.span, classes.split);
     const button = buildButton(classes.button, glyph, tipKey);
     button.addEventListener(DomEvent.Click, onStep);
     const caret = buildButton(classes.caret, rowB.glyphs.caret, menuTipKey);
-    BindMenu(caret, () => menuItems(direction), false);
+    BindMenu(caret, () => HistoryDropdownItems(direction));
+    split.append(button, caret);
     buttons[direction] = {
+        split,
         button,
         caret,
     };
-    return [button, caret];
+    return split;
 }
 
-/** Replaces the two plain buttons in the History toolbar with the two split buttons. */
+/** Replaces the two plain buttons in the History toolbar with two unified split buttons. */
 export function InstallHistoryButtons()
 {
     const host = document.getElementById(ids.history);
     host.replaceChildren(
-        ...buildPair(directions.undo, glyphs.undo, keys.undoTip, keys.undoMenuTip, UndoChange),
-        ...buildPair(directions.redo, glyphs.redo, keys.redoTip, keys.redoMenuTip, RedoChange),
+        buildPair(directions.undo, glyphs.undo, keys.undoTip, keys.undoMenuTip, UndoChange),
+        buildPair(directions.redo, glyphs.redo, keys.redoTip, keys.redoMenuTip, RedoChange),
     );
 }
 
-/** Enables each button and its arrow only when Studio has something to undo or redo. */
+/** Enables each icon only when Studio has a step; keeps its menu arrow openable for options. */
 export function PaintHistoryButtons()
 {
     const available = HistoryAvailable();
     Object.entries(buttons).forEach(([direction, pair]) =>
     {
-        pair.button.disabled = !available[direction];
-        pair.caret.disabled = !available[direction];
+        const hasSteps = Boolean(available[direction]);
+        pair.button.disabled = !hasSteps;
+        pair.caret.disabled = false;
+        pair.split.classList.toggle(classes.empty, !hasSteps);
     });
 }

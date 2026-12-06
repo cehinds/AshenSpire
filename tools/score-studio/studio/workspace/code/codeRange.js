@@ -4,6 +4,7 @@
 import navigation from '../config/codeNavigation.json' with { type: 'json' };
 import { El } from '../kit/el.js';
 import { PathRange } from './codeJsonPath.js';
+import { LineHeightAt, LineTopOffset } from './codeWrap.js';
 
 const { follow, classes } = navigation;
 const DIV = 'div';
@@ -86,17 +87,20 @@ export function PlaceRangeBand(band, range, metrics)
     {
         return;
     }
-    const lines = range.endLine - range.startLine + FIRST_LINE;
-    band.style.top = `${
-        metrics.paddingTop + (range.startLine - FIRST_LINE) * metrics.lineHeight
-        - metrics.scrollTop
-    }${PIXELS}`;
-    band.style.height = `${lines * metrics.lineHeight}${PIXELS}`;
+    const startTop = LineTopOffset(metrics, range.startLine);
+    const endBottom = LineTopOffset(metrics, range.endLine) + LineHeightAt(metrics, range.endLine);
+    band.style.top = `${metrics.paddingTop + startTop - metrics.scrollTop}${PIXELS}`;
+    band.style.height = `${Math.max(metrics.lineHeight, endBottom - startTop)}${PIXELS}`;
 }
 
 /** The scroll position that shows the range's first line a little below the top. */
-export function ScrollTopFor(range, lineHeight)
+export function ScrollTopFor(range, lineHeight, metrics = null)
 {
+    const targetLine = Math.max(FIRST_LINE, range.startLine - follow.scrollLinesAbove);
+    if (metrics?.tops)
+    {
+        return Math.max(ZERO, LineTopOffset(metrics, targetLine));
+    }
     return Math.max(ZERO, (range.startLine - follow.scrollLinesAbove) * lineHeight);
 }
 
@@ -110,6 +114,7 @@ export function RestoredScrollTop({
     scrollToRange,
     range,
     lineHeight,
+    metrics,
     saved,
 })
 {
@@ -118,7 +123,7 @@ export function RestoredScrollTop({
         return undefined;
     }
     return scrollToRange && range
-        ? ScrollTopFor(range, lineHeight)
+        ? ScrollTopFor(range, lineHeight, metrics)
         : saved;
 }
 
