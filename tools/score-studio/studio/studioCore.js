@@ -46,12 +46,20 @@ function overriddenOrGameCards()
 
 // Data objects keep their names (tools/code-quality README); they are mutated, never reassigned.
 export {
+    contentBundle,
     contentTemplates,
     EXTENDS_KEY,
     ExtendsResolver,
     featureCatalog,
     shippedScoring,
 };
+export const {
+    ApplyFeatureReplacement,
+    BuildActiveFeatureManifest,
+    RECONCILE_STATUS,
+    ReconcileContentBatch,
+    SuggestFeatureReplacements,
+} = Profile;
 export const configuredCustomCardIds = new Set(configuredCustomCards());
 export const registries = Profile.bindGameProfileRegistries(
     createRegistries(Profile.applyGameProfileToContent(contentBundle, profile)),

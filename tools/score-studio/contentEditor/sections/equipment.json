@@ -46,16 +46,19 @@
     {
       "path": "modifiers",
       "label": "Modifiers",
-      "type": "json",
+      "type": "modifiers",
+      "from": {
+        "section": "attributes"
+      },
       "omitEmpty": true,
-      "hint": "List of { target, delta, op?, if? } rules (for example stat.might, pool.stamina, pool.mana, pool.draw, calc.blockGained, calc.incomingDamage, calc.outgoingDamage)."
+      "hint": "Passive or conditional stat, pool, block, and damage modifiers."
     },
     {
       "path": "triggers",
       "label": "Event triggers",
-      "type": "json",
+      "type": "triggers",
       "omitEmpty": true,
-      "hint": "List of { on, if?, do } combat trigger rules (for example damageDealt, playerTurnStart, playerTurnEnd)."
+      "hint": "Combat event triggers using the same trigger & effect pickers as cards."
     },
     {
       "path": "tags",

@@ -27,10 +27,15 @@ import { ApplyEnemyHpOverrides } from './enemyHpOverride.js';
 import { CardTraditionTags, SpellTraditionsActive } from './spellTraditions.js';
 import { effectScales } from '../content/generated/effectScales.js';
 import {
+    ApplyFeatureReplacement,
     BuildActiveFeatureManifest,
     RECONCILE_STATUS,
     ReconcileCard,
+    ReconcileContentBatch,
+    SuggestFeatureReplacements,
 } from './featureReconciler.js';
+export { ApplyFeatureReplacement, BuildActiveFeatureManifest };
+export { RECONCILE_STATUS, ReconcileContentBatch, SuggestFeatureReplacements };
 export { GameConfigError };
 const STAMINA_POOL = 'sp';
 const MANA_POOL = 'mp';

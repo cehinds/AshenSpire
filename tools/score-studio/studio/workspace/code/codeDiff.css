@@ -1,0 +1,29 @@
+/* Code view changed-line gutter/band highlights and unified diff view. */
+.code-tabs { align-items: center; }
+.code-tab-actions { display: inline-flex; align-items: center; gap: 4px; padding-bottom: 3px; flex: none; }
+.code-diff-btn { height: 22px; padding: 0 8px; font: 11px var(--mono); white-space: nowrap; }
+.code-diff-btn.on { background: var(--accent); border-color: var(--accent); color: #0b1020; font-weight: 600; }
+.code-diff-btn:disabled { opacity: .45; cursor: default; }
+.code-editor { overflow: hidden; }
+.code-gutter { position: relative; z-index: 2; }
+.code-gutter .gl { box-sizing: border-box; border-left: 2px solid transparent; }
+.code-gutter .gl.is-added { border-left-color: #3fb27f; background: rgba(63, 178, 127, .14); color: #8be0b6; }
+.code-gutter .gl.is-modified { border-left-color: #e0a84a; background: rgba(224, 168, 74, .14); color: #f0c77e; }
+.code-gutter .gl.has-del-after { box-shadow: inset 0 -2px 0 #e05a5a; }
+.code-gutter .gl.has-del-before { box-shadow: inset 0 2px 0 #e05a5a; }
+.code-diff-bands { grid-row: 2; grid-column: 2; position: relative; pointer-events: none; overflow: hidden; z-index: 0; }
+.code-diff-band { position: absolute; left: 0; right: 0; pointer-events: none; }
+.code-diff-band.is-added { background: rgba(63, 178, 127, .13); }
+.code-diff-band.is-modified { background: rgba(224, 168, 74, .13); }
+.code-area { grid-row: 2; grid-column: 2; position: relative; z-index: 1; }
+.code-diff-view { grid-column: 1 / -1; overflow: auto; padding: 8px; display: flex; flex-direction: column; gap: 8px; font: 12px/1.5 var(--mono); background: var(--bg); }
+.code-diff-empty { color: var(--muted); padding: 14px; font-family: var(--font); }
+.code-diff-hunk { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.code-diff-hunk-head { padding: 3px 10px; background: var(--raised); color: #9db9ff; font-size: 11px; border-bottom: 1px solid var(--line); }
+.code-diff-row { display: grid; grid-template-columns: 42px 42px 16px minmax(0, 1fr); gap: 6px; padding: 0 8px; white-space: pre; }
+.code-diff-row.is-add { background: rgba(63, 178, 127, .16); color: #c7f5dd; }
+.code-diff-row.is-del { background: rgba(224, 90, 90, .16); color: #ffc2c2; }
+.code-diff-row.is-context { color: var(--muted); }
+.code-diff-num { text-align: right; color: var(--muted); opacity: .75; user-select: none; }
+.code-diff-sign { text-align: center; user-select: none; font-weight: 600; }
+.code-diff-text { overflow-x: auto; }

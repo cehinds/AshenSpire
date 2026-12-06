@@ -126,6 +126,16 @@
       "noBranch": "No branch is checked out. Switch to a feature branch first."
     }
   },
+  "gitPanel": {
+    "$note": "Settings for the full Git panel in Score Studio: allowed PR base branches, history limit and diff size cap.",
+    "allowedPrBases": [
+      "dev",
+      "review"
+    ],
+    "defaultPrBase": "dev",
+    "maxLogCount": 15,
+    "maxDiffBytes": 262144
+  },
   "endpoints": {
     "localDeploy": "/studio/local-deploy",
     "promoteDeploy": "/studio/promote-deploy",
@@ -133,6 +143,12 @@
     "gitSwitch": "/studio/git/switch",
     "gitBranch": "/studio/git/branch",
     "gitFetch": "/studio/git/fetch",
-    "gitFeatureDeploy": "/studio/git/feature-deploy"
+    "gitFeatureDeploy": "/studio/git/feature-deploy",
+    "gitStatus": "/studio/git/status",
+    "gitDiff": "/studio/git/diff",
+    "gitCommit": "/studio/git/commit",
+    "gitPush": "/studio/git/push",
+    "gitPr": "/studio/git/pr",
+    "gitLog": "/studio/git/log"
   }
 }

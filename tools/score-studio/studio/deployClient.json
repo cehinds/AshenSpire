@@ -22,13 +22,28 @@
     "gitSwitch": "gitSwitch",
     "gitBranch": "gitBranch",
     "gitFetch": "gitFetch",
-    "gitFeatureDeploy": "gitFeatureDeploy"
+    "gitFeatureDeploy": "gitFeatureDeploy",
+    "gitStatus": "gitStatus",
+    "gitDiff": "gitDiff",
+    "gitCommit": "gitCommit",
+    "gitPush": "gitPush",
+    "gitPr": "gitPr",
+    "gitLog": "gitLog"
   },
   "cacheMode": "no-store",
+  "querySeparator": "?",
+  "queryKeys": {
+    "path": "path"
+  },
   "bodyKeys": {
     "branch": "branch",
     "name": "name",
-    "listIds": "listIds"
+    "listIds": "listIds",
+    "message": "message",
+    "files": "files",
+    "title": "title",
+    "body": "body",
+    "base": "base"
   },
   "errors": {
     "noConfig": "The deploy route table could not be read.",

@@ -1,10 +1,12 @@
 // Starts the Code view: it fills K's body when the dock draws it, follows Studio's selection and
 // draws again when a file opens or closes or Studio's content changes.
 import explorer from '../config/explorerConfig.js';
+import { state } from '../../studioState.js';
 import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
 import { OnGallerySelected } from '../gallery/galleryRedraw.js';
 import { OnInspectorChange } from '../inspector/inspectorState.js';
 import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
+import { CaptureItemBaselines } from './codeItemApply.js';
 import { FollowSelection } from './codeFollow.js';
 import { FollowModes, InstallFollowMenu, OnFollowModeChange } from './codeFollowMode.js';
 import { OnCodeChange, OnDraftChange, OpenTabs } from './codeState.js';
@@ -81,6 +83,7 @@ export function InstallCode()
         return;
     }
     installed = true;
+    CaptureItemBaselines(state.items);
     InstallFollowMenu();
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
     OnCodeChange(PaintCode);
