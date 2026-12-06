@@ -523,17 +523,26 @@ function restoreBeforeIntents(plan, combat)
     SettleQueue(combat);
 }
 
+// The snapshot is taken mid-turn, so once the opening turn has started (and decayed statuses) the
+// saved HP and totals are set again. What the turn start already did (draw, energy) stays.
+function restoreAfterOpeningTurn(plan, combat)
+{
+    ApplyEnemyHp(combat.enemies, plan.enemyHp, plan.enemyMaxHp);
+    SetFighterStatusTotals(combat, FighterStatusRows(plan));
+}
+
 /**
  * The hooks that restore a saved fight around the opening intents: HP, statuses and any phase the
  * HP has passed are set first, so the intents see them; the intents' own prep (a stance's Barrier)
- * then runs as normal, and the saved status totals are set once more so the fight equals the
- * snapshot.
+ * then runs as normal. The saved totals are set again before and after the opening turn starts,
+ * so the fight equals the snapshot.
  */
 export function FightSetupHooks(plan)
 {
     return {
         beforeFirstIntents: (combat) => restoreBeforeIntents(plan, combat),
         afterFirstIntents: (combat) => SetFighterStatusTotals(combat, FighterStatusRows(plan)),
+        afterOpeningTurn: (combat) => restoreAfterOpeningTurn(plan, combat),
     };
 }
 

@@ -359,6 +359,8 @@ export function createCombat({
     beforeFirstIntents = null,
     // Called after the opening intents and their prep effects have settled, before turn 1 starts.
     afterFirstIntents = null,
+    // Called once the opening turn has started (its draw, energy and status decay).
+    afterOpeningTurn = null,
     // Every enemy's move damage × this (SPEC §13.3 balance.bossTiers: a boss
     // met at a later tier hits harder). Stamped on each enemy entity, so a
     // snapshot carries it; 1 stamps nothing.
@@ -949,6 +951,7 @@ export function createCombat({
     {
         startPlayerTurn(combat);
     }
+    afterOpeningTurn?.(combat);
     return combat;
 }
 

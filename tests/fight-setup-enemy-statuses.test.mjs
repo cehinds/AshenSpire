@@ -36,7 +36,7 @@ const RECORDING = {
     params: {},
 };
 
-function fight(enemyIds, extra = {})
+function fight(enemyIds, extra = {}, gameProfile = null)
 {
     const registries = createRegistries(contentBundle);
     const run = createRunState({
@@ -45,6 +45,10 @@ function fight(enemyIds, extra = {})
         seed: SEED,
         combatExpansionVersion: EXPANSION_VERSION,
     });
+    if (gameProfile)
+    {
+        run.gameProfile = gameProfile;
+    }
     return createRunCombat({
         registries,
         run,
@@ -287,4 +291,18 @@ test('an old setup with player statuses still applies them as buffs', () =>
     const plan = FightSetupPlan(setup);
     assert.equal(plan.playerStatusRows, null);
     assert.deepEqual(plan.playerStatuses, setup.player.statuses);
+});
+
+const FIX_CORE_PROFILE = { formatVersion: 1, modules: { effects: { fixCoreVersion: 1 } } };
+const TURN_START_STATUS = 'precision';
+const SAVED_TURN_START_TOTAL = 3;
+
+test('a saved status that decays at turn start reloads at its saved total', () =>
+{
+    const source = fight([SOLDIER_ID], {}, FIX_CORE_PROFILE);
+    SetStatusTotal(source, source.player, TURN_START_STATUS, SAVED_TURN_START_TOTAL);
+    const setup = FightSetupOf(DescribeFight(source), RECORDING, 'fight_x', 'Saved');
+    const hooks = FightSetupHooks(FightSetupPlan(setup));
+    const loaded = fight([SOLDIER_ID], hooks, FIX_CORE_PROFILE);
+    assert.equal(getStacks(loaded.player, TURN_START_STATUS), SAVED_TURN_START_TOTAL);
 });
