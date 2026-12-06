@@ -5,7 +5,7 @@
 > and [`COMPONENT-MODEL-ARCHITECTURE.md`](./COMPONENT-MODEL-ARCHITECTURE.md).
 
 - Source branch: `dev`
-- Source commit: `bcea8d74b51ac6ebafd08353fa9c689bdc1af2b7`
+- Source commit: `916978c46ded411e1a44d0d2dd3910dcfef2fc65`
 - Boundary status: **PASS**
 
 ## Core architecture that this refresh must preserve
@@ -21,18 +21,18 @@
 
 | Area | Path | Tracked files |
 |---|---|---:|
-| Domain models and contracts | `src/model/` | 425 |
-| Headless simulation/services | `src/engine/` | 94 |
+| Domain models and contracts | `src/model/` | 426 |
+| Headless simulation/services | `src/engine/` | 98 |
 | Application lifecycle and action services | `src/services/` | 5 |
 | Screen presenters/hosts | `src/ui/screens/` | 26 |
 | Presentation projections | `src/ui/viewModels/` | 1 |
 | Component models and behavior records | `src/ui/models/` | 139 |
 | DOM components and observer adapters | `src/ui/components/` | 176 |
-| Code-side content adapters | `src/content/` | 315 |
+| Code-side content adapters | `src/content/` | 321 |
 | Authoritative JSON/CSV content | `content/source/` | 234 |
 | Transport | `src/net/` | 0 |
-| Tests | `tests/` | 2223 |
-| Architecture/tooling | `tools/` | 2114 |
+| Tests | `tests/` | 2283 |
+| Architecture/tooling | `tools/` | 2202 |
 
 ## Current implementation signals
 
@@ -52,8 +52,8 @@
 
 ## File-shape summary
 
-Tracked files: **8948**.
-Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 108, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 26, `.js` 2164, `.json` 3180, `.md` 647, `.mjs` 2488, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 156, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 1.
+Tracked files: **9142**.
+Extensions: `.bat` 1, `.cjs` 1, `.cs` 5, `.css` 110, `.csv` 51, `.editorconfig` 1, `.gitattributes` 2, `.gitignore` 3, `.gz` 17, `.html` 26, `.js` 2263, `.json` 3207, `.md` 654, `.mjs` 2547, `.mmd` 1, `.nojekyll` 1, `.nsi` 2, `.png` 156, `.ps1` 8, `.py` 32, `.sh` 4, `.txt` 20, `.yml` 29, `(none)` 1.
 
 This file is an inventory, not architecture authority. A refresh may update
 the counts, source commit, and observed signals, but it must not rewrite the
