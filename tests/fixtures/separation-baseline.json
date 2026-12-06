@@ -64,8 +64,8 @@
       "import": 1
     },
     "tools/score-studio/contentEditor/contentEditor.json": {
-      "word": 17,
-      "kind": 3,
+      "word": 18,
+      "kind": 4,
       "id": 10
     },
     "tools/score-studio/contentEditor/contentEditorUi.json": {
