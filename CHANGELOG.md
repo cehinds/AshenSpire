@@ -34,7 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-06
 
-- **Enemies never retreat at the range cap** ([#3291](https://github.com/cehinds/AshenSpire/pull/3291), `0.7.5.508`). An enemy already at the range cap no longer plans a retreat, as the rules say. Tests that had broken on dev pass again.
+- **Enemies never retreat at the range cap** ([#3291](https://github.com/cehinds/AshenSpire/pull/3291), `0.7.5.510`). An enemy already at the range cap no longer plans a retreat, as the rules say. Tests that had broken on dev pass again.
 - **Rule vocabularies in the game package** ([#3283](https://github.com/cehinds/AshenSpire/pull/3283), `0.7.5.508`). Trigger events, conditions, values and actions now live as data in the game package, read by the engine, validator and Score Studio. Fights play out exactly as before.
 - **Enemy fight snapshots** ([#3284](https://github.com/cehinds/AshenSpire/pull/3284), `0.7.5.506`). Every enemy now has recorded seeded fights, so moving enemies onto the character model can be proven to change nothing. A content change that alters enemy behaviour regenerates them in the same pull request.
 - **Score Studio coverage guards** ([#3281](https://github.com/cehinds/AshenSpire/pull/3281), `0.7.5.504`). Studio coverage can no longer drop below its floor, and Studio and engine code can no longer gain game-specific literals or references. Both limits only go down.
