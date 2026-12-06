@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ConditionHandlers } from '../src/engine/conditionHandlers.js';
 import { evalPredicate } from '../src/engine/triggers.js';
+import { ValueHandlers } from '../src/model/formulaHandlers.js';
+import { evaluate, FORMULA_OPS } from '../src/model/formulas.js';
 import { OPCODE_HANDLERS, RUN_OPCODE_HANDLERS } from '../src/engine/actions.js';
 import {
     AssertVocabHandlers,
@@ -71,4 +73,30 @@ test('an action entry naming a missing handler fails the load check', () =>
         () => AssertVocabHandlers(VOCAB_KINDS.actions, OPCODE_HANDLERS, vocab),
         /fixtureOp -> noSuchOp/,
     );
+});
+
+test('every shipped value names a handler and every value handler is named', () =>
+{
+    const table = ValueHandlers();
+    assert.doesNotThrow(() => AssertVocabHandlers(VOCAB_KINDS.values, table));
+    const named = new Set(VocabEntries(VOCAB_KINDS.values).map((entry) => entry.handler));
+    assert.deepEqual(Object.keys(table).filter((id) => !named.has(id)), []);
+    assert.deepEqual([...FORMULA_OPS], VocabEntries(VOCAB_KINDS.values).map((entry) => entry.id));
+});
+
+test('a value entry naming a missing handler fails the load check', () =>
+{
+    const vocab = { values: [{ id: 'fixtureCount', words: 'a fixture count', handler: 'noSuchValue' }] };
+    assert.throws(
+        () => AssertVocabHandlers(VOCAB_KINDS.values, ValueHandlers(), vocab),
+        /fixtureCount -> noSuchValue/,
+    );
+});
+
+test('the evaluator reads a value through its vocabulary handler', () =>
+{
+    const entities = { self: { hp: 4, maxHp: 10, block: 3 } };
+    const formula = { f: 'add', args: [{ f: 'missingHp', of: 'self' }, { f: 'blockOf', of: 'self' }] };
+    assert.equal(evaluate(formula, { entities }), 9);
+    assert.throws(() => evaluate({ f: 'fixtureMadeUp' }, { entities }), /Unknown formula op/);
 });

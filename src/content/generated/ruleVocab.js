@@ -903,7 +903,68 @@ export const ruleVocab = {
       }
     }
   ],
-  "values": [],
+  "values": [
+    {
+      "id": "add",
+      "words": "the sum of these",
+      "handler": "add"
+    },
+    {
+      "id": "mul",
+      "words": "these multiplied together",
+      "handler": "mul"
+    },
+    {
+      "id": "percentMaxHp",
+      "words": "a share of max health",
+      "handler": "percentMaxHp"
+    },
+    {
+      "id": "missingHp",
+      "words": "the health someone is missing",
+      "handler": "missingHp"
+    },
+    {
+      "id": "missingMana",
+      "words": "the Mana someone is missing",
+      "handler": "missingMana"
+    },
+    {
+      "id": "stacks",
+      "words": "the stacks of a status",
+      "handler": "stacks"
+    },
+    {
+      "id": "energySpent",
+      "words": "the Stamina spent",
+      "handler": "energySpent"
+    },
+    {
+      "id": "blockOf",
+      "words": "someone's Block",
+      "handler": "blockOf"
+    },
+    {
+      "id": "hpOf",
+      "words": "someone's health",
+      "handler": "hpOf"
+    },
+    {
+      "id": "cardsPlayedThisTurn",
+      "words": "the cards played this turn",
+      "handler": "cardsPlayedThisTurn"
+    },
+    {
+      "id": "metric",
+      "words": "a combat count",
+      "handler": "metric"
+    },
+    {
+      "id": "traitBonus",
+      "words": "a card trait bonus on a base amount",
+      "handler": "traitBonus"
+    }
+  ],
   "operators": [],
   "actions": [
     {

@@ -1,4 +1,65 @@
 {
-  "$note": "The values vocabulary: each entry has an id and its player-facing words.",
-  "entries": []
+  "$note": "Every number source a rule amount can use (formula ops). handler: the engine handler that reads it.",
+  "entries": [
+    {
+      "id": "add",
+      "words": "the sum of these",
+      "handler": "add"
+    },
+    {
+      "id": "mul",
+      "words": "these multiplied together",
+      "handler": "mul"
+    },
+    {
+      "id": "percentMaxHp",
+      "words": "a share of max health",
+      "handler": "percentMaxHp"
+    },
+    {
+      "id": "missingHp",
+      "words": "the health someone is missing",
+      "handler": "missingHp"
+    },
+    {
+      "id": "missingMana",
+      "words": "the Mana someone is missing",
+      "handler": "missingMana"
+    },
+    {
+      "id": "stacks",
+      "words": "the stacks of a status",
+      "handler": "stacks"
+    },
+    {
+      "id": "energySpent",
+      "words": "the Stamina spent",
+      "handler": "energySpent"
+    },
+    {
+      "id": "blockOf",
+      "words": "someone's Block",
+      "handler": "blockOf"
+    },
+    {
+      "id": "hpOf",
+      "words": "someone's health",
+      "handler": "hpOf"
+    },
+    {
+      "id": "cardsPlayedThisTurn",
+      "words": "the cards played this turn",
+      "handler": "cardsPlayedThisTurn"
+    },
+    {
+      "id": "metric",
+      "words": "a combat count",
+      "handler": "metric"
+    },
+    {
+      "id": "traitBonus",
+      "words": "a card trait bonus on a base amount",
+      "handler": "traitBonus"
+    }
+  ]
 }
