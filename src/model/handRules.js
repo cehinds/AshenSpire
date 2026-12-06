@@ -1,11 +1,12 @@
 import { balance } from '../content/balance.js';
 import { HAND_STAT_IDS, statRowValue, storedStatRowProblems } from './derivedStats.js';
 import { handStatRows, statRowCount } from './statRows.js';
+import { DefaultAttributeIds } from './attributeIds.js';
 
 export const HAND_RULES_PREFIX = 'gameConfig.handRules.';
 const handRulesDefaults = balance.handRules;
 const groups = { starting: 'Starting hand', turn: 'Turn draws', capacity: 'Hand capacity' };
-const ATTRIBUTE_IDS = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
+const ATTRIBUTE_IDS = DefaultAttributeIds();
 
 // A FIGHT'S HAND RULES are the behaviour options above plus the three ROWS it
 // counts cards by (`rows: { openingHand, draw, handSize }`), copied from the

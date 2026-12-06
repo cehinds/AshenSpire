@@ -40,7 +40,9 @@ export function progressionStats(registries, run, settings = {}) {
       if (traditions && row.id === 'ward') continue;
       const rule = statRow(registries, run, row.id, { settings });
       const handRow = handReceipts.configured && ['draw', 'handSize'].includes(row.id);
-      if (handRow ? attr.id !== (configuredModule(run, 'cards')?.handAttribute || 'intelligence') : !rule || !rule[attr.id]) continue;
+      const cardsModule = configuredModule(run, 'cards');
+      const handAttribute = cardsModule?.handAttribute === undefined ? 'intelligence' : cardsModule.handAttribute;
+      if (handRow ? (!handAttribute || attr.id !== handAttribute) : !rule || !rule[attr.id]) continue;
       const value = attributes => statRowValue(rule, { attributes, classDef: registries.classes.get(run.class), level: run.level?.level, statId: row.id }).value;
       const contribution = row.id === 'draw' ? handReceipts.turn.value - lesserHand.turn.value
         : row.id === 'handSize' ? handReceipts.capacity.value - lesserHand.capacity.value

@@ -1,8 +1,38 @@
 // Loads the Game content tab's JSON config, its `$include` files and section templates (`extends`).
 import { ResolveIncludesAsync } from './jsonIncludes.js';
+import config from './contentConfig.json' with { type: 'json' };
 
-const EDITOR_CONFIG_FILE = 'contentEditor.json';
-const EXTENDS_KEY = 'extends';
+const EDITOR_CONFIG_FILE = config.editorConfigFile;
+const EXTENDS_KEY = config.extendsKey;
+const GAME_ROOT_TOKEN = config.gameRootToken;
+const PATH_SEPARATOR = config.pathSeparator;
+const PATH_FIELDS = config.pathFields;
+
+function gameRootOf(editorConfig)
+{
+    const templateFile = editorConfig?.templates?.file || '';
+    const lastSlash = templateFile.lastIndexOf(PATH_SEPARATOR);
+    return lastSlash > 0
+        ? templateFile.slice(0, lastSlash)
+        : '';
+}
+
+function expandGameRoot(section, gameRoot)
+{
+    if (!gameRoot)
+    {
+        return section;
+    }
+    const next = { ...section };
+    for (const field of PATH_FIELDS)
+    {
+        if (next[field]?.includes?.(GAME_ROOT_TOKEN))
+        {
+            next[field] = next[field].replace(GAME_ROOT_TOKEN, gameRoot);
+        }
+    }
+    return next;
+}
 
 async function fetchJson(fileName)
 {
@@ -38,6 +68,7 @@ function resolveTemplate(
 export function ResolveSections(editorConfig)
 {
     const templates = editorConfig.sectionTemplates || {};
+    const gameRoot = gameRootOf(editorConfig);
     return editorConfig.sections.map((section) =>
     {
         const base = section[EXTENDS_KEY]
@@ -52,7 +83,7 @@ export function ResolveSections(editorConfig)
             ...section,
         };
         delete merged[EXTENDS_KEY];
-        return merged;
+        return expandGameRoot(merged, gameRoot);
     });
 }
 

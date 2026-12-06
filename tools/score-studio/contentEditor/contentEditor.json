@@ -2355,6 +2355,18 @@
           "valueType": "text"
         }
       ]
+    },
+    {
+      "$include": "sections/attributes.json"
+    },
+    {
+      "$include": "sections/derivedStats.json"
+    },
+    {
+      "$include": "sections/coreStats.json"
+    },
+    {
+      "$include": "sections/systemModules.json"
     }
   ]
 }
