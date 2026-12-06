@@ -3471,7 +3471,6 @@
       "strike"
     ],
     "tests/range-authored-runtime.test.mjs": [
-      "core.strike",
       "wanderingSoldier.advance"
     ],
     "tests/range-cap-reach.test.mjs": [
@@ -3505,9 +3504,6 @@
     ],
     "tests/range-lineage.test.mjs": [
       "core.counter"
-    ],
-    "tests/range-mixed-source.test.mjs": [
-      "core.strike"
     ],
     "tests/range-runtime.test.mjs": [
       "core.counter",

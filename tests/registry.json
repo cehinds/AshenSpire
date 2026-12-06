@@ -606,8 +606,8 @@
           "tests/fixtures/card-id-allowlist.json"
         ],
         "allowlistCeiling": {
-          "files": 672,
-          "ids": 2897
+          "files": 671,
+          "ids": 2895
         }
       }
     },

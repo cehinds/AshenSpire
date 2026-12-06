@@ -13,18 +13,18 @@ import { serializeCombatSnapshot,restoreCombatSnapshot } from '../src/engine/com
 import { primeAccuracyRolls } from './accuracyFixture.mjs';
 import { legacyGearProfile } from './helpers/legacy-gear.mjs';
 import { uncappedRun, withLegacyRangedBow } from './helpers/uncapped-range.mjs';
+import { HandStrike, StarterStrikeId } from './helpers/starter-strikes.mjs';
+const STRIKE_ID=StarterStrikeId(createRegistries(applyGameProfileToContent(contentBundle,resolveGameProfile('core'))));
 function fixture(effects,left='dagger',currentGear=false) {
   const profile=currentGear ? structuredClone(resolveGameProfile('core')) : legacyGearProfile(resolveGameProfile('core'));
-  profile.content.cards.find(row=>row.id==='core.strike').effects=effects;
+  profile.content.cards.find(row=>row.id===STRIKE_ID).effects=effects;
   delete profile.hash;profile.hash=gameDigest(profile);
   const registries=withLegacyRangedBow(bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle,profile)),profile));
   const run=createRunState({registries,classId:'reaver',seed:511});
   uncappedRun(run);
   run.loadout.sets.rightHand[0]='shortbow';run.loadout.sets.leftHand[0]=left;
   const ctx=createRunCombat({registries,run,rng:createRng(511),enemyIds:['wanderingSoldier']});
-  const card=Object.values(ctx.piles).flat().find(row=>row.cardId==='core.strike');
-  for(const pile of Object.values(ctx.piles)){const i=pile.indexOf(card);if(i>=0)pile.splice(i,1);}
-  ctx.piles.hand.push(card);
+  const card=HandStrike(ctx);
   ctx.rangeState.engagements[rangePairKey('player:player','enemy:e1')]=2;
   ctx.enemies[0].hp=ctx.enemies[0].maxHp=1000;
   ctx.enemies[0].persistentPoise={value:0,max:0};
