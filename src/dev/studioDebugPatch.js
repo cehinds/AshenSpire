@@ -2,7 +2,7 @@
 // definition in the fight's registries (built the game's own way from what Studio authored); a
 // live change sets a fighter's value. Both wait for a safe point. Nothing here names a card.
 import protocol from './studioDebugProtocol.json' with { type: 'json' };
-import { ReplaceRegistryRecord } from '../model/registries.js';
+import { deepFreeze, ReplaceRegistryRecord } from '../model/registries.js';
 import { ValueAt } from './studioDebugPath.js';
 
 const { patch, watch } = protocol;
@@ -49,38 +49,63 @@ function recordChanges(changes, kind)
         && change.record === kind);
 }
 
+// A fight under a game profile reads its cards from the profile's content, a frozen copy, so the
+// fight gets a profile whose list holds the authored record in place of the old one.
+export function ReplaceProfileRecord(combat, section, record)
+{
+    const profile = combat.gameProfile;
+    const list = profile?.content?.[section];
+    if (!Array.isArray(list))
+    {
+        return false;
+    }
+    const fresh = deepFreeze(structuredClone(record));
+    const replaced = list.some((own) => own.id === record.id)
+        ? list.map((own) => (own.id === record.id
+            ? fresh
+            : own))
+        : [...list, fresh];
+    combat.gameProfile = {
+        ...profile,
+        content: {
+            ...profile.content,
+            [section]: replaced,
+        },
+    };
+    return true;
+}
+
+function kindSpecs()
+{
+    return Object.entries(patch.records).filter(([kind]) => kind[FIRST] !== '$');
+}
+
 function applyRecords(combat, builders, changes)
 {
     const failures = [];
-    Object.entries(patch.records).filter(([kind]) => kind[FIRST] !== '$').forEach(([kind, spec]) =>
+    kindSpecs().forEach(([kind, spec]) =>
     {
         const wanted = recordChanges(changes, kind);
-        if (wanted.length === NO_ITEMS)
-        {
-            return;
-        }
-        const build = builders?.[spec.builder];
-        if (!build)
-        {
-            wanted.forEach((change) => failures.push({
-                change,
-                reason: patch.reasons.noBuilder,
-            }));
-            return;
-        }
-        const built = build(wanted.map((change) => change.value));
+        const built = wanted.length > NO_ITEMS && builders?.[spec.builder]
+            ? builders[spec.builder](wanted.map((change) => change.value))
+            : null;
         wanted.forEach((change) =>
         {
-            const definition = built[spec.registry]?.get(change.id);
-            if (!definition)
+            const inProfile = ReplaceProfileRecord(combat, spec.profileSection, change.value);
+            const definition = built?.[spec.registry]?.get(change.id);
+            if (definition)
+            {
+                ReplaceRegistryRecord(combat.registries, spec.registry, definition);
+            }
+            if (!definition && !inProfile)
             {
                 failures.push({
                     change,
-                    reason: patch.reasons.notBuilt,
+                    reason: built
+                        ? patch.reasons.notBuilt
+                        : patch.reasons.noBuilder,
                 });
-                return;
             }
-            ReplaceRegistryRecord(combat.registries, spec.registry, definition);
         });
     });
     return failures;

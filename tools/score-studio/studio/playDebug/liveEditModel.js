@@ -1,0 +1,109 @@
+// What a live edit is, as pure functions: which paths of a record changed, when each can apply
+// to the running fight, and what the Playtest bar counts. The rules are liveTiming.json.
+import config from './liveTiming.json' with { type: 'json' };
+
+const { timings, applyKinds, rules } = config;
+const NO_PATH = '';
+const NONE = 0;
+const NO_ITEMS = [];
+const supported = new Set(applyKinds.list);
+
+function isPlain(value)
+{
+    return value !== null && typeof value === 'object';
+}
+
+function childKeys(before, after)
+{
+    return [...new Set([
+        ...Object.keys(isPlain(before)
+            ? before
+            : {}),
+        ...Object.keys(isPlain(after)
+            ? after
+            : {}),
+    ])].filter((key) => !key.startsWith(config.ignoreKeyPrefix));
+}
+
+function joined(prefix, key)
+{
+    return prefix === NO_PATH
+        ? key
+        : `${prefix}${config.pathSeparator}${key}`;
+}
+
+/** The dotted paths where two records differ, at the deepest level (an array item by index). */
+export function ChangedPaths(before, after, prefix = NO_PATH)
+{
+    if (!isPlain(before) || !isPlain(after))
+    {
+        return JSON.stringify(before) === JSON.stringify(after)
+            ? NO_ITEMS
+            : [prefix];
+    }
+    return childKeys(before, after).flatMap((key) => ChangedPaths(
+        before[key],
+        after[key],
+        joined(prefix, key),
+    ));
+}
+
+function escaped(text)
+{
+    return text.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matches(pattern, path)
+{
+    const source = pattern.split(config.wildcard).map(escaped).join('.*');
+    return new RegExp(`^${source}$`).test(path);
+}
+
+/** When the field can apply: the first rule that names it, else the default (restart). */
+export function TimingOf(kind, path)
+{
+    const rule = rules.find((entry) => entry.kind === kind && matches(entry.field, path));
+    const timing = rule?.timing ?? timings.default;
+    return kind === 'live' || supported.has(kind) || timing === timings.default
+        ? timing
+        : timings.default;
+}
+
+/** The hardest timing of a list: restart over nextUse over now. */
+export function WorstTiming(list)
+{
+    const rank = (timing) => timings.order.indexOf(timing);
+    return list.reduce(
+        (worst, timing) => (rank(timing) > rank(worst)
+            ? timing
+            : worst),
+        timings.order[NONE],
+    );
+}
+
+/** The timing of a record change: the hardest of its changed paths. */
+export function ChangeTiming(kind, paths)
+{
+    return WorstTiming(paths.map((path) => TimingOf(kind, path)));
+}
+
+/** How many changes apply to the fight and how many need a restart. */
+export function CountChanges(changes)
+{
+    const restart = changes.filter((change) => change.timing === timings.default).length;
+    return {
+        total: changes.length,
+        applied: changes.length - restart,
+        restart,
+    };
+}
+
+/** The Inspector field ids a record's changed paths light, by the fieldMarks table. */
+export function MarkedFields(kind, paths)
+{
+    const marks = config.fieldMarks[kind] ?? {};
+    return Object.entries(marks)
+        .filter(([field, keys]) => keys.some((key) => paths.some((path) => path === key
+            || path.startsWith(`${key}${config.pathSeparator}`))))
+        .map(([field]) => field);
+}

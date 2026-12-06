@@ -140,7 +140,9 @@
       "$note": "Which registry holds each kind of record, and the builder that makes the game's own definition of it from what Studio authored. Only cards are patched so far.",
       "card": {
         "registry": "cards",
-        "builder": "buildCards"
+        "builder": "buildCards",
+        "profileSection": "cards",
+        "$note_profileSection": "A fight under a game profile reads this record from the profile's content, so the authored record is put there too."
       }
     },
     "live": {

@@ -13,6 +13,8 @@ import {
     BindStepButton,
 } from '../../playDebug/playDebugButtons.js';
 import { RunPlayDebug } from '../../playDebug/playDebugChannel.js';
+import liveUi from '../../playDebug/liveEditUi.json' with { type: 'json' };
+import { CreateLiveBar } from '../../playDebug/liveEditUi.js';
 import { ExportGameContent } from '../../gameContentExport.js';
 import { ValueButton } from '../inspector/inspectorUi.js';
 import { El } from '../kit/el.js';
@@ -200,7 +202,7 @@ function showTaken(body, claim)
     body.replaceChildren(note, take);
 }
 
-/** Fills J's body: the Play host is placed over it and the game frame is started. */
+/** Fills J's body: the live edit bar, and the slot the Play host is placed over. */
 export function DrawPlayBody(body)
 {
     const element = HostedElementOf(play.pane) ?? document.querySelector(play.selector);
@@ -211,8 +213,10 @@ export function DrawPlayBody(body)
     }
     const claim = () =>
     {
-        body.replaceChildren();
-        HostElement(play.pane, element, body, {
+        const slot = El(tags.div, liveUi.classes.slot);
+        body.classList.add(liveUi.classes.body);
+        body.replaceChildren(CreateLiveBar(), slot);
+        HostElement(play.pane, element, slot, {
             start: EnsurePlayViewLoaded,
             persistent: true,
             onLost: () => showTaken(body, claim),

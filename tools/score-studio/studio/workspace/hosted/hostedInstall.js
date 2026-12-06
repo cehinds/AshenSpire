@@ -33,6 +33,10 @@ import { InstallToastLog } from './toastLog.js';
 import { InstallPlayDebug } from '../../playDebug/playDebugChannel.js';
 import { InstallPlayInspect } from '../../playDebug/playDebugInspectInstall.js';
 import { InstallPlaySelection } from '../../playDebug/playSelection.js';
+import { AskAboutLiveChanges } from '../../playDebug/liveEditActions.js';
+import { InstallLiveEdits } from '../../playDebug/liveEditState.js';
+import { InstallLiveMarks } from '../../playDebug/liveEditMarks.js';
+import { SetPlayReloadGuard } from '../../playView.js';
 import {
     DrawDebugPane,
     InstallPlayWatch,
@@ -138,6 +142,9 @@ export function InstallHosted()
     InstallPlayDebug();
     InstallPlayInspect();
     InstallPlaySelection();
+    InstallLiveEdits();
+    InstallLiveMarks();
+    SetPlayReloadGuard(AskAboutLiveChanges);
     InstallPlayWatch();
     document.addEventListener(events.click, onTabButtonPress, true);
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);

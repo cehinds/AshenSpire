@@ -200,3 +200,47 @@ input.dbg-input[type="number"]
         background: var(--amber-soft);
     }
 }
+
+/* The live edit bar over the Playtest game, and the marks on fields changed in the fight. */
+.play-body
+{
+    display: flex;
+    flex-direction: column;
+}
+
+.play-slot
+{
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.live-bar
+{
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--amber);
+    background: var(--amber-soft);
+    color: var(--amber);
+    font-weight: 600;
+}
+
+.live-bar[hidden]
+{
+    display: none;
+}
+
+.live-bar-restart
+{
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.live-override
+{
+    box-shadow: inset 3px 0 0 var(--amber);
+    background: var(--amber-soft);
+}

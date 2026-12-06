@@ -191,6 +191,45 @@
       "show": "Show cause chain"
     }
   },
+  "live": {
+    "$note": "Live edits in the Playtest pane: the bar over the game, the question before a reload, and why a change was not applied. The messages are src/dev/studioDebugProtocol.json under patch.",
+    "bar": {
+      "one": "1 live change",
+      "many": "{count} live changes",
+      "keep": "Keep",
+      "keepTip": "Write the changes through Studio's normal save. The fight goes on with them.",
+      "revert": "Revert all",
+      "revertTip": "Put the records and the fight back as they were when it began. Undo takes this back.",
+      "restartCount": "{count} need a restart",
+      "restart": "Restart fight with changes",
+      "restartTip": "Write the Game rules drafts and play a new fight that reads them.",
+      "region": "Live changes"
+    },
+    "guard": {
+      "title": "This fight has live changes",
+      "text": "{count} change(s) are applied to the running fight. Keep saves them, Revert puts everything back, Cancel stays where you are.",
+      "keep": "Keep",
+      "revert": "Revert",
+      "cancel": "Cancel"
+    },
+    "mark": {
+      "tip": "Changed in this fight. Keep or Revert all in the Playtest bar."
+    },
+    "notApplied": "Live change not applied: {id} ({reason})",
+    "reasons": {
+      "noFight": "no fight is showing",
+      "noBuilder": "this game cannot build it",
+      "unknownKind": "unknown kind",
+      "unknownFighter": "no such fighter",
+      "unknownField": "that value cannot be set",
+      "notBuilt": "the game did not build it",
+      "timeout": "the fight never reached a safe point"
+    },
+    "edit": {
+      "tip": "Click to set this value in the running fight.",
+      "label": "Set {path}"
+    }
+  },
   "inspect": {
     "$note": "Inspect in the Playtest pane: the tip over a game object, its right-click menu, and the Output rows Find references writes.",
     "tipTitle": "{kind}: {name}",

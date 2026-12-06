@@ -101,9 +101,26 @@ function reloadFrame(opensInFight)
     frame.src = cacheBustedUrl(WithDebugFlag(address));
 }
 
-/** Reloads the game, in a fight when the toolbar's Start in a fight on reload is on. */
-export async function ReloadPlayView()
+let reloadGuard = null;
+
+/** Sets what is asked before the game reloads: it resolves true to go on, false to stay. */
+export function SetPlayReloadGuard(guard)
 {
+    reloadGuard = guard;
+}
+
+async function mayReload(options)
+{
+    return options?.skipGuard || !reloadGuard || reloadGuard();
+}
+
+/** Reloads the game, in a fight when the toolbar's Start in a fight on reload is on. */
+export async function ReloadPlayView(options)
+{
+    if (!(await mayReload(options)))
+    {
+        return;
+    }
     const opensInFight = StartsInFightOnReload();
     if (opensInFight)
     {
@@ -113,8 +130,12 @@ export async function ReloadPlayView()
 }
 
 /** Reloads the game straight into the chosen fight, else a fight with the deployed deck. */
-export async function StartPlayFight()
+export async function StartPlayFight(options)
 {
+    if (!(await mayReload(options)))
+    {
+        return;
+    }
     await (await chooser()).RefreshPlaySetups();
     reloadFrame(true);
 }

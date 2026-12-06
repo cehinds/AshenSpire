@@ -10,7 +10,7 @@ import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch } from '../src/engine/combat.js';
 import { serializeCombatSnapshot } from '../src/engine/combatSnapshot.js';
-import { CreatePatcher } from '../src/dev/studioDebugPatch.js';
+import { CreatePatcher, ReplaceProfileRecord } from '../src/dev/studioDebugPatch.js';
 
 const { toGame, toStudio, kinds } = protocol.patch;
 const SEED = 11;
@@ -199,4 +199,30 @@ test('installing the patcher without a patch leaves a seeded fight byte-identica
         return JSON.stringify(serializeCombatSnapshot(combat));
     };
     assert.equal(outcome(true), outcome(false));
+});
+
+test('a fight under a game profile gets the authored record in its profile content', () =>
+{
+    const original = Object.freeze({
+        id: 'test-card',
+        effects: [],
+    });
+    const profile = Object.freeze({
+        id: 'test-profile',
+        content: Object.freeze({ cards: Object.freeze([original]) }),
+    });
+    const combat = { gameProfile: profile };
+    const edited = {
+        id: 'test-card',
+        effects: [{ op: 'block' }],
+    };
+    assert.equal(ReplaceProfileRecord(combat, 'cards', edited), true);
+    assert.deepEqual(combat.gameProfile.content.cards[FIRST], edited);
+    assert.equal(profile.content.cards[FIRST], original, 'the frozen profile is not touched');
+    assert.equal(ReplaceProfileRecord(combat, 'cards', {
+        id: 'another',
+        effects: [],
+    }), true);
+    assert.equal(combat.gameProfile.content.cards.length, 2);
+    assert.equal(ReplaceProfileRecord({}, 'cards', edited), false, 'no profile, nothing to do');
 });

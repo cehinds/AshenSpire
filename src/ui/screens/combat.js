@@ -4521,7 +4521,11 @@ export function mountCombat(app, { registries, run, combat, meta, onEnd, showTut
     Settle: (events) => { setBusy(true); afterDispatch(events); },
     Abort: () => { heldTurnHand = null; enemyPlayback = false; disp = null; render(); },
     // A debugger changed a value or a definition under the fight: draw it again as it stands.
-    Refresh: () => { if (!busy && !enemyPlayback) render(); },
+    Refresh: () => {
+      if (busy || enemyPlayback) return;
+      previewMemo.invalidate(); handRenderKey = null; handPreviewCache = { stateKey: null, cards: new Map() }; // a changed definition is not in the state key
+      render();
+    },
   });
   showPendingDiscard();
 
