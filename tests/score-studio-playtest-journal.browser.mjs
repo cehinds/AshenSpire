@@ -1001,6 +1001,113 @@ async function assertValueSetDuringLoadSurvives(browser, server)
     await page.close();
 }
 
+const REVERT_ALL = '.live-bar button';
+const REVERT_ALL_TEXT = 'Revert all';
+const GAME_HP = 9;
+const EDITED_GAME_HP = 6;
+const DEF_ORIGINAL = 60;
+const DEF_EDITED = 30;
+
+async function revertAll(page)
+{
+    await page.locator(REVERT_ALL, { hasText: REVERT_ALL_TEXT }).click();
+    await Pause(1500);
+}
+
+// Revert all undoes what an adopted replay carried, not only what was edited after the load.
+async function assertAdoptedEditsRevert(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    await healTwice(page);
+    const record = await page.evaluate(async (call) =>
+    {
+        const recorder = await import('/tools/score-studio/studio/playDebug/replayRecorder.js');
+        return {
+            record: {
+                ...recorder.CurrentRecording(),
+                patches: [{
+                    at: call.at,
+                    sequence: 1,
+                    changes: [{
+                        kind: 'live',
+                        path: call.path,
+                        value: call.value,
+                        before: call.before,
+                    }],
+                }],
+            },
+            count: call.at,
+        };
+    }, {
+        at: SAME_COMMAND,
+        path: HP_PATH,
+        value: EDITED_GAME_HP,
+        before: GAME_HP,
+    });
+    await startReplayLoad(page, record);
+    await page.waitForFunction(() => window.loadDone, null, { timeout: 90000 });
+    assert.equal((await EngineFight(page)).enemyHp, EDITED_GAME_HP, 'the replay applied its edit');
+    await revertAll(page);
+    assert.equal((await EngineFight(page)).enemyHp, GAME_HP, 'Revert all undoes the carried edit');
+    const defUndo = await page.evaluate(async (def) =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        state.AdoptReplay({
+            patches: [{
+                at: 0,
+                changes: [{
+                    kind: 'def',
+                    registry: def.registry,
+                    id: def.id,
+                    path: def.path,
+                    value: def.edited,
+                    before: def.original,
+                }],
+            }],
+        }, 0);
+        return state.TakeUndoHistory().map((entry) => [entry.kind, entry.before, entry.value]);
+    }, {
+        registry: 'enemies',
+        id: 'test-boss',
+        path: 'threshold',
+        original: DEF_ORIGINAL,
+        edited: DEF_EDITED,
+    });
+    assert.deepEqual(
+        defUndo,
+        [['def', DEF_ORIGINAL, DEF_EDITED]],
+        'a carried def edit is undoable',
+    );
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+// An edit made before the step a rewind goes back to is still there, and Revert all takes it back.
+async function assertRevertAllAfterRewind(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 1);
+    await page.evaluate(async (call) =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        state.SetLiveValue(call.path, call.value, call.before);
+    }, {
+        path: HP_PATH,
+        value: EDITED_GAME_HP,
+        before: GAME_HP,
+    });
+    await waitForJournalLength(page, 1);
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, SAME_COMMAND);
+    await stepBack(page);
+    assert.equal((await EngineFight(page)).enemyHp, EDITED_GAME_HP, 'the edit stays');
+    await revertAll(page);
+    assert.equal((await EngineFight(page)).enemyHp, GAME_HP, 'Revert all still works');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -1022,6 +1129,8 @@ async function run()
         await assertKeptEditKeepsApplyOrder(browser, server);
         await assertEditAfterLoadSortsLast(browser, server);
         await assertValueSetDuringLoadSurvives(browser, server);
+        await assertAdoptedEditsRevert(browser, server);
+        await assertRevertAllAfterRewind(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally

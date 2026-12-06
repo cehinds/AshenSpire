@@ -201,7 +201,8 @@ export function StatePatchAt(journal, index, recordKind, baselineOf)
     });
 }
 
-function defKey(change)
+/** The key of one definition field: its registry, id and path. */
+export function DefKey(change)
 {
     return `${change.registry}:${change.id}:${change.path}`;
 }
@@ -213,7 +214,7 @@ export function DefKeys(journal, defKind)
         journal
             .flatMap((entry) => entry.changes)
             .filter((change) => change.kind === defKind)
-            .map(defKey),
+            .map(DefKey),
     );
 }
 
@@ -231,7 +232,7 @@ export function DefPatchAt(journal, index, defKind)
             .filter((change) => change.kind === defKind)
             .forEach((change) =>
             {
-                const key = defKey(change);
+                const key = DefKey(change);
                 if (!first.has(key))
                 {
                     first.set(key, change);
@@ -333,14 +334,14 @@ function patchKey(patchChange)
 {
     return patchChange.registry === undefined
         ? RecordKey(patchChange.record, patchChange.id)
-        : defKey(patchChange);
+        : DefKey(patchChange);
 }
 
 /** The key one baseline is kept under: a record's kind and id, or a def field's path too. */
 export function BaselineKey(entry)
 {
     return IsDefBaseline(entry)
-        ? defKey(entry)
+        ? DefKey(entry)
         : RecordKey(entry.record, entry.id);
 }
 

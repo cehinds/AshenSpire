@@ -20,6 +20,7 @@ import {
     ChangedPaths,
     ChangeTiming,
     CountChanges,
+    DefKey,
     IsDefBaseline,
     RewindJournal,
 } from './liveEditModel.js';
@@ -362,6 +363,10 @@ function keepOpenValues(openLive, openDefs)
     {
         const key = BaselineKey(entry);
         const own = store.defValues.get(key);
+        pushUndo({
+            ...defChange(entry),
+            before: own?.value ?? entry.before,
+        });
         store.defValues.set(key, {
             ...entry,
             before: own?.before ?? entry.before,
@@ -370,6 +375,10 @@ function keepOpenValues(openLive, openDefs)
     openLive.forEach((entry) =>
     {
         const own = store.liveValues.get(entry.path);
+        pushUndo({
+            ...liveChange(entry),
+            before: own?.value ?? entry.before,
+        });
         store.liveValues.set(entry.path, {
             ...entry,
             before: own?.before ?? entry.before,
@@ -745,9 +754,39 @@ export function LiveJournal()
     return structuredClone(store.journal);
 }
 
-// The marks of edits not yet kept are what the journal says after the last Keep, as of its end.
+// One undo entry per unkept value change, in journal order, each holding the value it replaced.
+function undoEntriesOf(unkept)
+{
+    const last = new Map();
+    return unkept.flatMap((entry) =>
+        entry.changes
+            .filter((change) => change.kind === UNDO_LIVE || change.kind === UNDO_DEF)
+            .map((change) =>
+            {
+                const key = change.kind === UNDO_DEF
+                    ? DefKey(change)
+                    : change.path;
+                const undo = {
+                    ...change,
+                    before: last.has(key)
+                        ? last.get(key)
+                        : change.before,
+                    at: entry.at,
+                };
+                last.set(key, change.value);
+                return undo;
+            })
+    );
+}
+
+// The marks and the undo entries of edits not yet kept are what the journal says after the last
+// Keep, as of its end: one pass, so Revert all and the marks never drift apart.
 function deriveValueMarks(unkept)
 {
+    store.acted = [
+        ...store.acted.filter(isAction),
+        ...undoEntriesOf(unkept),
+    ].sort((left, right) => left.at - right.at);
     const changes = unkept.flatMap((entry) => entry.changes);
     const live = new Map();
     const defs = new Map();
@@ -761,7 +800,7 @@ function deriveValueMarks(unkept)
     });
     changes.filter((change) => change.kind === patch.kinds.def).forEach((change) =>
     {
-        const key = `${change.registry}:${change.id}:${change.path}`;
+        const key = DefKey(change);
         defs.set(key, {
             registry: change.registry,
             id: change.id,
@@ -844,7 +883,11 @@ function defChange(entry)
 /** Changes a field of a definition in the running fight (a boss phase's threshold or cards). */
 export function SetDefValue(registry, id, path, value, before)
 {
-    const key = `${registry}:${id}:${path}`;
+    const key = DefKey({
+        registry,
+        id,
+        path,
+    });
     const known = store.defValues.get(key);
     pushUndo({
         kind: UNDO_DEF,
