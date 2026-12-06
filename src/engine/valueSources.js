@@ -54,7 +54,7 @@ function sourceEntity(ctx, pctx)
     {
         return ctx.players.get(seatId)?.entity ?? null;
     }
-    return entityById(ctx, pctx.event?.sourceId) ?? pctx.source ?? null;
+    return entityById(ctx, pctx.event?.sourceId) ?? pctx.sourceFallback ?? null;
 }
 
 /** The entity a value source's `of` names, or null. */

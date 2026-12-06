@@ -118,3 +118,21 @@ test('inZone self and a source entity read the same at both levels', () =>
         assert.equal(evalPredicate(combat, sourceHealth, context), true);
     }
 });
+
+test('a source-less event has no source at either level, and no event falls back to the action source', () =>
+{
+    const combat = startFight();
+    const fullHealth = { p: 'compare', args: [{ f: 'hpPct', of: 'source' }, 'eq', 100] };
+    const { trigger, effect } = contexts(combat, { type: 'combatStart' });
+    assert.equal(evalPredicate(combat, fullHealth, trigger), false, 'trigger level');
+    assert.equal(evalPredicate(combat, fullHealth, effect), false, 'effect level');
+    const noEvent = {
+        owner: combat.player,
+        source: combat.player,
+        target: combat.enemies[0],
+    };
+    assert.equal(evalPredicate(combat, fullHealth, noEvent), true, 'no event: the action source');
+    const [enemy] = combat.enemies;
+    const named = contexts(combat, { type: 'damageDealt', sourceId: enemy.id });
+    assert.equal(evalPredicate(combat, fullHealth, named.effect), true, 'a named source still reads');
+});

@@ -44,7 +44,15 @@ export function NormalizeConditionContext(pctx)
 {
     const event = pctx.event ?? pctx.meta?.event;
     const selfCard = pctx.selfCard ?? pctx.meta?.selfCard;
-    if (event === pctx.event && selfCard === pctx.selfCard)
+    // An effect's queued action names its trigger's owner as source, so it stands in for the
+    // event's source only when there is no event; an event without one has no source.
+    const sourceFallback = event === undefined
+        ? pctx.source
+        : undefined;
+    const unchanged = event === pctx.event
+        && selfCard === pctx.selfCard
+        && sourceFallback === pctx.sourceFallback;
+    if (unchanged)
     {
         return pctx;
     }
@@ -52,6 +60,7 @@ export function NormalizeConditionContext(pctx)
         ...pctx,
         event,
         selfCard,
+        sourceFallback,
     };
 }
 
