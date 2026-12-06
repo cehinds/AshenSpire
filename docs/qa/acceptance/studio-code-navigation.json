@@ -387,7 +387,7 @@
           "kind": "text",
           "label": "The peek reports a JSON problem",
           "selector": "#nav-popup .nav-popup-foot",
-          "matches": "Line d+"
+          "matches": "Line.[0-9]+"
         },
         {
           "kind": "text",
@@ -498,7 +498,7 @@
           "kind": "text",
           "label": "The caret sits deep in the file, on the handler",
           "selector": ".code-status",
-          "matches": "Ln d{3,5}, Col"
+          "matches": "Ln.[0-9][0-9][0-9]"
         },
         {
           "kind": "consoleErrors",
@@ -514,7 +514,7 @@
           "kind": "text",
           "label": "The file opened at its first line",
           "selector": ".code-status",
-          "matches": "Ln 1, Col"
+          "matches": "Ln.1,"
         }
       ]
     },
