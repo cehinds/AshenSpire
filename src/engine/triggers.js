@@ -153,7 +153,7 @@ export function hasEventTriggers(ctx, type, { cardTags } = {}) {
 // The range quote reads the same owned hook sources as the live bus. It does
 // not fire predicates or consume gates while reserving possible descendants.
 /** Gate keys of card triggers on cards outside the live zones: they may become live mid-action, so the plan only whitelists them. */
-export function rangeReservedKeys(ctx, owner) {
+export function RangeReservedKeys(ctx, owner) {
   return owner?.kind === 'player' ? CardReservedKeys(ctx, (entity) => ownerKeyFor(ctx, entity), owner) : [];
 }
 

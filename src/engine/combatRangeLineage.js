@@ -147,7 +147,7 @@ export function extendRangeEnvelope(ctx,source,actions,contacts,{preview=false,c
     sites.push(site);visit(site,carrier);
   }
   if (!edges.length) { if(!preview)for(const action of actions)if(action.meta)delete action.meta.rangeSiteBatches; return null; }
-  const reservedKeys=Triggers.rangeReservedKeys(ctx,source);
+  const reservedKeys=Triggers.RangeReservedKeys(ctx,source);
   return {version:1,rootId:'pending',sourceKey,sites,edges,...(reservedKeys.length?{reservedKeys}:{})};
 }
 
