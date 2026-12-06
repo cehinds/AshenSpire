@@ -44,12 +44,6 @@ function derivedValues(combat, spec, args, target)
     const derived = {};
     Object.entries(spec.derive ?? {}).forEach(([name, rule]) =>
     {
-        if (rule.status !== undefined)
-        {
-            const held = getStacks(target, args[rule.status]);
-            derived[name] = Number(args[rule.to]) - held;
-            return;
-        }
         if (rule.set !== undefined)
         {
             const wanted = Math.min(Number(args[rule.set]), target[rule.max]);
@@ -96,8 +90,10 @@ function valueOf(template, scope)
         const [maximum, current] = template.missing;
         return Math.max(NONE, scope.entity[maximum] - scope.entity[current]);
     }
-    return Object.fromEntries(Object.entries(template)
-        .map(([key, value]) => [key, valueOf(value, scope)]));
+    return Object.fromEntries(
+        Object.entries(template)
+            .map(([key, value]) => [key, valueOf(value, scope)]),
+    );
 }
 
 function runEffect(combat, step, scope, hooks)
@@ -133,15 +129,17 @@ function runStep(combat, spec, step, scope, hooks)
     }
     if (step.forEach)
     {
-        combat.enemies.filter((enemy) => enemy.alive).forEach((enemy) => runEffect(
-            combat,
-            step,
-            {
-                ...scope,
-                entity: enemy,
-            },
-            hooks,
-        ));
+        combat.enemies.filter((enemy) => enemy.alive).forEach((enemy) =>
+            runEffect(
+                combat,
+                step,
+                {
+                    ...scope,
+                    entity: enemy,
+                },
+                hooks,
+            )
+        );
         return;
     }
     if (step.zoneMove)
@@ -235,24 +233,29 @@ export function RunDebugAction(combat, intent, hooks)
 // What the fight holds now of what an action will change, as the capture of its spec says.
 function capturedValues(combat, spec, args, scope)
 {
-    return Object.fromEntries(Object.entries(spec.capture ?? {}).map(([name, rule]) =>
-    {
-        if (rule.fighter)
+    return Object.fromEntries(
+        Object.entries(spec.capture ?? {}).map(([name, rule]) =>
         {
-            return [name, scope.entity[rule.fighter]];
-        }
-        if (rule.status)
-        {
-            return [name, getStacks(scope.entity, valueOf(rule.status, scope))];
-        }
-        const { card } = instanceOf(combat, args.cardInstanceId);
-        return [name, Object.fromEntries(rule.instance.map((field) => [
-            field,
-            card[field] === undefined
-                ? null
-                : structuredClone(card[field]),
-        ]))];
-    }));
+            if (rule.fighter)
+            {
+                return [name, scope.entity[rule.fighter]];
+            }
+            if (rule.status)
+            {
+                return [name, getStacks(scope.entity, valueOf(rule.status, scope))];
+            }
+            const { card } = instanceOf(combat, args.cardInstanceId);
+            return [
+                name,
+                Object.fromEntries(rule.instance.map((field) => [
+                    field,
+                    card[field] === undefined
+                        ? null
+                        : structuredClone(card[field]),
+                ])),
+            ];
+        }),
+    );
 }
 
 /**

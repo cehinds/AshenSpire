@@ -10,7 +10,7 @@ import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch } from '../src/engine/combat.js';
 import { RevertOf } from '../src/engine/debugActions.js';
-import { getStacks } from '../src/engine/statuses.js';
+import { getStacks, SetStatusTotal } from '../src/engine/statuses.js';
 
 const SEED = 11;
 const CLASS_ID = 'reaver';
@@ -66,4 +66,31 @@ test('reverting Remove status puts a meter status back at its count', () =>
     assert.equal(getStacks(enemy, STATUS), 0);
     dispatch(combat, back);
     assert.equal(getStacks(enemy, STATUS), HELD);
+});
+
+const RESIST_STATUS = 'bleedResist';
+
+test('reverting a removal does not run the resistance on the restored total', () =>
+{
+    const combat = seededFight();
+    const enemy = combat.enemies[FIRST];
+    SetStatusTotal(combat, enemy, STATUS, HELD);
+    SetStatusTotal(combat, enemy, RESIST_STATUS, HELD);
+    const removal = {
+        targetId: enemy.id,
+        status: STATUS,
+    };
+    const back = RevertOf(combat, {
+        type: TYPE,
+        action: 'removeStatus',
+        args: removal,
+    });
+    dispatch(combat, {
+        type: TYPE,
+        action: 'removeStatus',
+        args: removal,
+    });
+    assert.equal(getStacks(enemy, STATUS), 0);
+    dispatch(combat, back);
+    assert.equal(getStacks(enemy, STATUS), HELD, 'the total is set, not applied through Clotted');
 });

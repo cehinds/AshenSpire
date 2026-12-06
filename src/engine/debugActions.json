@@ -410,36 +410,9 @@
         }
       },
       "targetArg": "targetId",
-      "derive": {
-        "delta": {
-          "status": "status",
-          "to": "stacks"
-        }
-      },
       "steps": [
         {
-          "when": "positive",
-          "of": "delta",
-          "effect": {
-            "op": "applyStatus",
-            "target": "enemy",
-            "status": "$status",
-            "stacks": {
-              "abs": "delta"
-            }
-          }
-        },
-        {
-          "when": "negative",
-          "of": "delta",
-          "effect": {
-            "op": "removeStatus",
-            "target": "enemy",
-            "status": "$status",
-            "amount": {
-              "abs": "delta"
-            }
-          }
+          "call": "setStatusTotal"
         }
       ],
       "revert": null
