@@ -16,9 +16,9 @@ import {
     LoadBaseline,
     LoadConfig,
     MeasureHits,
+    RegisterBaseline,
 } from '../tools/separation-guard.mjs';
 
-const REFRESH_COMMAND = 'npm run separation:register';
 const TEMP_PREFIX = 'separation-guard-';
 const FAKE_ID = 'zzFakeWidgetId';
 const FAKE_PACKAGE_FILE = 'pkg/widgets.json';
@@ -36,6 +36,7 @@ const PLANTED_STUDIO = [
     '',
 ].join('\n');
 const PLANTED_ENGINE = `export const id = "${FAKE_ID}";\n`;
+const HIGH_BASELINE = 5;
 const CLEAN_SOURCE = 'export const name = \'plain\';\nimport { a } from \'./a.js\';\n';
 
 function plantedConfig()
@@ -109,13 +110,6 @@ test('today\'s tree has no hit beyond the baseline', () =>
     assert.deepEqual(grown, [], 'a new reference to the game package: read it from data instead');
 });
 
-test('the baseline only shrinks: no entry above today\'s hits', () =>
-{
-    const config = LoadConfig();
-    const { shrunk } = CompareToBaseline(MeasureHits(config), LoadBaseline(config));
-    assert.deepEqual(shrunk, [], `lower these entries, or run: ${REFRESH_COMMAND}`);
-});
-
 test('the game ids come from the game package and are not empty', () =>
 {
     assert.ok(CollectIds(LoadConfig()).length > 0);
@@ -162,20 +156,68 @@ test('planted hits fail against an empty baseline and pass against their own', (
         const empty = CompareToBaseline(measured, { files: {} });
         assert.ok(empty.grown.length > 0);
         const own = CompareToBaseline(measured, { files: measured });
-        assert.deepEqual(own, {
-            grown: [],
-            shrunk: [],
-        });
+        assert.deepEqual(own, { grown: [] });
     });
 });
 
-test('a baseline above the hits asks to shrink', () =>
+test('a baseline above the hits passes: a drop never fails', () =>
 {
     withPlantedTree((root) =>
     {
         const measured = MeasureHits(plantedConfig(), root);
-        const high = { files: { [ENGINE_FILE]: { id: 5 } } };
-        const { shrunk } = CompareToBaseline({ [ENGINE_FILE]: measured[ENGINE_FILE] }, high);
-        assert.equal(shrunk.length, 1);
+        const high = { files: { [ENGINE_FILE]: { id: HIGH_BASELINE } } };
+        const { grown } = CompareToBaseline({ [ENGINE_FILE]: measured[ENGINE_FILE] }, high);
+        assert.deepEqual(grown, []);
     });
+});
+
+test('deleting an id from the game package, a content-only change, does not fail', () =>
+{
+    withPlantedTree((root) =>
+    {
+        const before = MeasureHits(plantedConfig(), root);
+        writeAt(root, FAKE_PACKAGE_FILE, JSON.stringify([]));
+        const after = MeasureHits(plantedConfig(), root);
+        assert.equal(after[ENGINE_FILE], undefined);
+        assert.deepEqual(CompareToBaseline(after, { files: before }), { grown: [] });
+    });
+});
+
+test('register lowers hits and drops clean files but never raises or adds', () =>
+{
+    const baseline = {
+        files: {
+            [STUDIO_FILE]: {
+                word: HIGH_BASELINE,
+                id: 1,
+            },
+            [ENGINE_FILE]: { id: 1 },
+        },
+    };
+    const measured = {
+        [STUDIO_FILE]: {
+            word: 1,
+            id: HIGH_BASELINE,
+        },
+        [CLEAN_FILE]: { kind: 1 },
+    };
+    const refused = RegisterBaseline(baseline, measured, false);
+    assert.deepEqual(refused.files, {
+        [STUDIO_FILE]: {
+            word: 1,
+            id: 1,
+        },
+    });
+    assert.equal(refused.refused.length, 2);
+});
+
+test('register raises and adds only with the allow-raise flag', () =>
+{
+    const measured = {
+        [STUDIO_FILE]: { id: HIGH_BASELINE },
+        [CLEAN_FILE]: { kind: 1 },
+    };
+    const raised = RegisterBaseline({ files: {} }, measured, true);
+    assert.deepEqual(raised.files, measured);
+    assert.deepEqual(raised.refused, []);
 });

@@ -155,11 +155,11 @@
     "tools/score-studio/contentEditor/mechanics/savesPanel.js": {
       "import": 1
     },
-    "tools/score-studio/contentEditor/sections/stances.json": {
-      "word": 1
-    },
     "tools/score-studio/contentEditor/sectionTemplates.js": {
       "import": 1
+    },
+    "tools/score-studio/contentEditor/sections/stances.json": {
+      "word": 1
     },
     "tools/score-studio/contentEditor/shipPanel.js": {
       "import": 1
@@ -376,11 +376,11 @@
     "tools/score-studio/studio/featureBlocks.js": {
       "import": 1
     },
-    "tools/score-studio/studio/features/features.json": {
-      "word": 1
-    },
     "tools/score-studio/studio/featureText.js": {
       "import": 1
+    },
+    "tools/score-studio/studio/features/features.json": {
+      "word": 1
     },
     "tools/score-studio/studio/filterPanel.json": {
       "word": 1

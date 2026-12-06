@@ -4,7 +4,8 @@
 //
 //   node tools/separation-guard.mjs           list the hits per file
 //   node tools/separation-guard.mjs --check   exit 1 when a file has more hits than its baseline
-//   node tools/separation-guard.mjs --write   rewrite the baseline from today's hits
+//   node tools/separation-guard.mjs --write   lower the baseline to today's hits; a raise or a
+//                                             new file is refused unless --allow-raise
 import {
     existsSync,
     readFileSync,
@@ -18,12 +19,14 @@ import {
     resolve,
 } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { RatchetMax } from './ratchet-max.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_FILE = 'tools/separation-guard.json';
 const FLAGS = Object.freeze({
     check: '--check',
     write: '--write',
+    allowRaise: '--allow-raise',
 });
 const HIT_TYPES = Object.freeze({
     word: 'word',
@@ -199,7 +202,7 @@ function describe(path, type, found, allowed)
     return `${path}: ${found} ${type} ${noun} (baseline ${allowed})`;
 }
 
-function compareTypes(path, found, allowed, isWorse)
+function compareTypes(path, found, allowed)
 {
     return Object.values(HIT_TYPES)
         .map((type) => ({
@@ -207,29 +210,68 @@ function compareTypes(path, found, allowed, isWorse)
             found: found[type] ?? 0,
             allowed: allowed[type] ?? 0,
         }))
-        .filter((row) => isWorse(row.found, row.allowed))
+        .filter((row) => row.found > row.allowed)
         .map((row) => describe(path, row.type, row.found, row.allowed));
 }
 
-// Hits beyond the baseline (new violations) or fewer than it (the baseline should shrink).
+// Hits beyond the baseline (new violations). A hit that went away is never a failure.
 export function CompareToBaseline(measured, baseline)
 {
-    const paths = [...new Set([...Object.keys(measured), ...Object.keys(baseline.files)])].sort();
-    const grown = paths.flatMap((path) => compareTypes(
+    const grown = Object.keys(measured).sort().flatMap((path) => compareTypes(
         path,
-        measured[path] ?? {},
+        measured[path],
         baseline.files[path] ?? {},
-        (found, allowed) => found > allowed,
     ));
-    const shrunk = paths.flatMap((path) => compareTypes(
-        path,
-        measured[path] ?? {},
-        baseline.files[path] ?? {},
-        (found, allowed) => found < allowed,
-    ));
+    return { grown };
+}
+
+function ratchetFile(path, found, previous, allowRaise)
+{
+    const next = {};
+    const refused = [];
+    for (const type of Object.values(HIT_TYPES))
+    {
+        const hits = found[type] ?? 0;
+        const result = RatchetMax(previous[type] ?? 0, hits, allowRaise);
+        if (result.refused)
+        {
+            refused.push(describe(path, type, hits, previous[type] ?? 0));
+        }
+        if (result.next > 0)
+        {
+            next[type] = result.next;
+        }
+    }
     return {
-        grown,
-        shrunk,
+        next,
+        refused,
+    };
+}
+
+// The baseline after a register run: it only lowers (a file with no hit left is dropped); a
+// raise or a new file is refused unless allowRaise.
+export function RegisterBaseline(baseline, measured, allowRaise)
+{
+    const paths = [...new Set([...Object.keys(measured), ...Object.keys(baseline.files)])].sort();
+    const files = {};
+    const refused = [];
+    for (const path of paths)
+    {
+        const result = ratchetFile(
+            path,
+            measured[path] ?? {},
+            baseline.files[path] ?? {},
+            allowRaise,
+        );
+        refused.push(...result.refused);
+        if (Object.keys(result.next).length)
+        {
+            files[path] = result.next;
+        }
+    }
+    return {
+        files,
+        refused,
     };
 }
 
@@ -243,19 +285,20 @@ export function LoadBaseline(config, root = ROOT)
     return readJson(config.baseline, root);
 }
 
-function writeBaseline(config, measured)
+function writeBaseline(config, measured, allowRaise)
 {
     const previous = LoadBaseline(config);
+    const { files, refused } = RegisterBaseline(previous, measured, allowRaise);
+    refused.forEach((line) => console.log(`refused: ${line}`));
     const updated = {
         $note: previous.$note,
-        files: Object.fromEntries(Object.entries(measured).sort(([first], [second]) =>
-            first.localeCompare(second))),
+        files,
     };
     writeFileSync(
         join(ROOT, config.baseline),
         JSON.stringify(updated, null, JSON_INDENT) + LINE_BREAK,
     );
-    console.log(`wrote ${config.baseline}: ${Object.keys(measured).length} files`);
+    console.log(`wrote ${config.baseline}: ${Object.keys(files).length} files`);
 }
 
 function main()
@@ -264,14 +307,13 @@ function main()
     const measured = MeasureHits(config);
     if (process.argv.includes(FLAGS.write))
     {
-        writeBaseline(config, measured);
+        writeBaseline(config, measured, process.argv.includes(FLAGS.allowRaise));
         return;
     }
-    const { grown, shrunk } = CompareToBaseline(measured, LoadBaseline(config));
+    const { grown } = CompareToBaseline(measured, LoadBaseline(config));
     grown.forEach((line) => console.error(`FAIL new hits: ${line}`));
-    shrunk.forEach((line) => console.error(`FAIL baseline too high: ${line}`));
     console.log(`separation-guard: ${Object.keys(measured).length} files with hits`);
-    const failed = process.argv.includes(FLAGS.check) && (grown.length || shrunk.length);
+    const failed = process.argv.includes(FLAGS.check) && grown.length;
     process.exit(failed
         ? 1
         : 0);

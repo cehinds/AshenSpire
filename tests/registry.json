@@ -19811,13 +19811,15 @@
       "on": true,
       "tests": {
         "today's tree has no hit beyond the baseline": true,
-        "the baseline only shrinks: no entry above today's hits": true,
         "the game ids come from the game package and are not empty": true,
         "a word, a kind, an id and an import in Studio code are each counted": true,
         "an id in engine core is counted": true,
         "an allowed adapter may import the game, a clean file has no hit": true,
         "planted hits fail against an empty baseline and pass against their own": true,
-        "a baseline above the hits asks to shrink": true
+        "a baseline above the hits passes: a drop never fails": true,
+        "deleting an id from the game package, a content-only change, does not fail": true,
+        "register lowers hits and drops clean files but never raises or adds": true,
+        "register raises and adds only with the allow-raise flag": true
       }
     },
     "tests/serve-watch.test.mjs": {
