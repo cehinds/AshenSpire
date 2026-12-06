@@ -66,6 +66,7 @@ import { recordArmamentDiscovery } from './model/startingKits.js';
 import { isCustomRun } from './model/customRun.js';
 import { createRng, seedToString, seedFromString, seedProblem } from './engine/rng.js';
 import { createRunCombat, runCombatEnd } from './engine/runCombat.js';
+import { SettleQueue } from './engine/combat.js';
 import { stampCombatPlaysEver, foldCombatPlaysEver } from './model/playsEver.js';
 import { applyAfterCombatRecovery, restRecoveryBonus } from './model/recoveryRules.js';
 import { skillXpReceipt, applySkillXp, settleConfiguredSkillProgression } from './engine/skillXp.js';
@@ -98,7 +99,7 @@ import { blacksmithVisitStock } from './engine/shopKinds.js';
 import { mountBlacksmith } from './ui/screens/blacksmith.js';
 import { shopStockKind } from './model/shopKinds.js';
 import { MAX_ENEMIES_PER_COMBAT } from './model/combatLimits.js';
-import { ApplyEnemyHp, FightSetupParamName } from './dev/fightSetup.js';
+import { ApplyEnemyHp, ApplyEnemyStatuses, FightSetupParamName } from './dev/fightSetup.js';
 import { PoseHandFromDeck } from './dev/poseHand.js';
 import { createLocationVisit, arriveAt, leaveLocation } from './engine/locations.js';
 import { CAMP_LOCATION } from './model/locations.js';
@@ -2168,8 +2169,10 @@ function enterCombat(nodeId, encounterId, { resuming = false, combat: prebuilt =
     enemyStatuses: [...cm.enemyStatuses, ...(fightSetupPlan?.enemyStatuses || [])],
     playerStatuses: [...cm.playerStatuses, ...(fightSetupPlan?.playerStatuses || [])],
   }));
-  if (fightSetupPlan && !savedSnapshot && !prebuilt)
+  if (fightSetupPlan && !savedSnapshot && !prebuilt) {
     ApplyEnemyHp(combat.enemies, fightSetupPlan.enemyHp);
+    ApplyEnemyStatuses(combat, fightSetupPlan.enemyStatusRows, SettleQueue);
+  }
   // A resumed fight under a profile that hides the Reaction switch drops a stored "off".
   if (savedSnapshot) ForgetHiddenReactionSwitch(combat);
   stampCombatPlaysEver(run, combat); // pile copies carry the deck copy's lifetime plays (Honed cards)

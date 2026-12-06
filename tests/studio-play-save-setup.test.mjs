@@ -64,10 +64,15 @@ test(
         assert.equal(setup.player.maxHp, 40);
         assert.deepEqual(setup.player.statuses, [{ status: 'test-status', stacks: 2 }]);
         assert.deepEqual(setup.enemies, [
-            { enemy: 'test-boss', count: 1, hp: 12 },
+            {
+                enemy: 'test-boss',
+                count: 1,
+                hp: 12,
+                statuses: [{ status: 'test-debuff', stacks: 1 }],
+            },
             { enemy: 'test-minion', count: 1 },
         ], 'a wounded enemy keeps its HP, a whole one does not');
-        assert.deepEqual(setup.enemyStatuses, [{ status: 'test-debuff', stacks: 1 }]);
+        assert.equal(setup.enemyStatuses, undefined, 'the setup-wide list is never written');
         assert.deepEqual(setup.battlefield, { scene: 'test-scene', time: 'dusk' });
         assert.deepEqual(setup.seed, { mode: 'fixed', value: 'abc' });
         assert.deepEqual(setup.rules, { combatVersion: 2, reactionVersion: 1 });
@@ -140,3 +145,44 @@ test(
         assert.equal(plan.enemyHp[0], FULL_HP, 'it reloads at that HP');
     },
 );
+
+test('statuses are saved per enemy and reload on the enemy that held them', () =>
+{
+    const two = description();
+    two.enemies = [
+        {
+            enemy: 'test-minion',
+            hp: 8,
+            maxHp: 8,
+            statuses: [{ status: 'test-debuff', stacks: 2 }],
+        },
+        {
+            enemy: 'test-minion',
+            hp: 8,
+            maxHp: 8,
+            statuses: [],
+        },
+        {
+            enemy: 'test-minion',
+            hp: 8,
+            maxHp: 8,
+            statuses: [{ status: 'test-other', stacks: 1 }],
+        },
+    ];
+    const setup = FightSetupOf(two, RECORDING, 'fight_x', 'Saved');
+    const plan = FightSetupPlan(setup);
+    assert.deepEqual(plan.enemyStatusRows, [
+        [{ status: 'test-debuff', stacks: 2 }],
+        [],
+        [{ status: 'test-other', stacks: 1 }],
+    ]);
+    assert.deepEqual(plan.enemyStatuses, [], 'nothing reaches every enemy');
+});
+
+test('an old setup with enemyStatuses still gives them to every enemy', () =>
+{
+    const old = FightSetupOf(description(), RECORDING, 'fight_x', 'Saved');
+    old.enemyStatuses = [{ status: 'test-debuff', stacks: 1 }];
+    const plan = FightSetupPlan(old);
+    assert.deepEqual(plan.enemyStatuses, [{ status: 'test-debuff', stacks: 1 }]);
+});

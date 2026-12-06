@@ -46,6 +46,9 @@ function enemyLines(enemies)
         ...(hpIsOverride(own)
             ? { hp: own.hp }
             : {}),
+        ...(statusLines(own.statuses).length > NONE
+            ? { statuses: statusLines(own.statuses) }
+            : {}),
     }));
 }
 
@@ -86,7 +89,6 @@ function rulesOf(rules)
 export function FightSetupOf(description, recording, id, name)
 {
     const hand = description.hand ?? [];
-    const firstEnemy = description.enemies[NONE];
     return {
         id,
         name,
@@ -108,9 +110,6 @@ export function FightSetupOf(description, recording, id, name)
                 : {}),
         },
         enemies: enemyLines(description.enemies),
-        ...(statusLines(firstEnemy?.statuses).length > NONE
-            ? { enemyStatuses: statusLines(firstEnemy.statuses) }
-            : {}),
         ...battlefieldOf(recording?.params),
         seed: {
             mode: config.setup.seedMode,

@@ -188,15 +188,37 @@
           "type": "number",
           "omitEmpty": true,
           "min": 1
+        },
+        {
+          "path": "statuses",
+          "label": "Statuses",
+          "type": "objects",
+          "omitEmpty": true,
+          "hint": "Applied to this enemy at the start.",
+          "fields": [
+            {
+              "path": "status",
+              "label": "Status",
+              "type": "text",
+              "suggest": {
+                "file": "content/source/statuses.json"
+              }
+            },
+            {
+              "path": "stacks",
+              "label": "Stacks",
+              "type": "number"
+            }
+          ]
         }
       ]
     },
     {
       "path": "enemyStatuses",
-      "label": "Enemy statuses",
+      "label": "Enemy statuses (old setups)",
       "type": "objects",
       "omitEmpty": true,
-      "hint": "Applied to every enemy at the start.",
+      "hint": "Applied to every enemy at the start. New setups use each enemy's own statuses.",
       "fields": [
         {
           "path": "status",

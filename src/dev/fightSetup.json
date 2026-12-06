@@ -122,6 +122,11 @@
     "noName": "A saved setup needs a name."
   },
   "unknownId": "?",
+  "statusEffect": {
+    "$note": "The effect that gives an enemy a starting status: the engine's own applyStatus on itself.",
+    "op": "applyStatus",
+    "target": "self"
+  },
   "paths": {
     "$note": "Where in a setup each kind of problem is reported, as form field paths.",
     "whole": "",
@@ -129,6 +134,7 @@
     "name": "name",
     "enemies": "enemies",
     "enemyStatuses": "enemyStatuses",
+    "lineStatuses": "statuses",
     "player": "player",
     "rules": "rules",
     "seedMode": "seed.mode"

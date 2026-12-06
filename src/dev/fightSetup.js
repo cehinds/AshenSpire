@@ -65,6 +65,7 @@ export function ExpandEnemies(setup)
                 enemy: line?.enemy,
                 row: line?.row,
                 hp: line?.hp,
+                statuses: line?.statuses,
             }
         ));
     });
@@ -110,6 +111,7 @@ function enemyProblems(setup, known)
         {
             problems.push(at(where('hp'), fill(messages.badHp, { line: lineNumber })));
         }
+        problems.push(...statusProblems(line?.statuses, where(paths.lineStatuses)));
     });
     const total = ExpandEnemies(setup).length;
     if (total > MAX_ENEMIES_PER_COMBAT)
@@ -198,13 +200,15 @@ function versionProblems(rules)
         {
             return rules[field] !== NOT_PRESENT && !versions.includes(rules[field]);
         })
-        .map(([field, versions]) => at(
-            `${paths.rules}.${field}`,
-            fill(
-                messages.badRulesSet,
-                { field, versions: versions.join(setupConfig.listSeparator) },
-            ),
-        ));
+        .map(([field, versions]) =>
+            at(
+                `${paths.rules}.${field}`,
+                fill(
+                    messages.badRulesSet,
+                    { field, versions: versions.join(setupConfig.listSeparator) },
+                ),
+            )
+        );
 }
 
 /**
@@ -270,10 +274,12 @@ export function ValidateStoredSetup(setup, known = {})
 
 function deckIds(deck)
 {
-    return listOf(deck).flatMap((line) => Array.from(
-        { length: line?.count ?? MIN_COUNT },
-        () => line.card,
-    ));
+    return listOf(deck).flatMap((line) =>
+        Array.from(
+            { length: line?.count ?? MIN_COUNT },
+            () => line.card,
+        )
+    );
 }
 
 function joined(list)
@@ -342,19 +348,23 @@ function statusList(statuses)
 
 /**
  * What a setup asks of the game: `params` (the ?shot= poses to set), `rows` (each enemy's row),
- * `enemyHp` (each enemy's hit points, or undefined) and the starting statuses of each side.
+ * `enemyHp` (each enemy's hit points, or undefined), the starting statuses of each side and
+ * `enemyStatusRows` (each enemy's own starting statuses; `enemyStatuses` of old setups hit all).
  */
 export function FightSetupPlan(setup, { randomSeed = () => NOT_PRESENT } = {})
 {
     const values = paramValues(setup, randomSeed);
-    const params = Object.fromEntries(Object.entries(values)
-        .filter(([, value]) => value !== NOT_PRESENT && value !== '')
-        .map(([field, value]) => [paramOf[field], value]));
+    const params = Object.fromEntries(
+        Object.entries(values)
+            .filter(([, value]) => value !== NOT_PRESENT && value !== '')
+            .map(([field, value]) => [paramOf[field], value]),
+    );
     const fighters = ExpandEnemies(setup);
     return {
         params,
         rows: fighters.map((fighter) => fighter.row),
         enemyHp: fighters.map((fighter) => fighter.hp),
+        enemyStatusRows: fighters.map((fighter) => statusList(fighter.statuses)),
         playerStatuses: statusList(setup.player?.statuses),
         enemyStatuses: statusList(setup.enemyStatuses),
     };
@@ -436,6 +446,30 @@ export function ApplyEnemyHp(enemies, enemyHp)
             enemy.maxHp = hp;
         }
     });
+}
+
+/**
+ * Gives each enemy the starting statuses its own line names, as the fight's own applyStatus
+ * effect, then lets the queue settle. `settle` is the engine's queue drain.
+ */
+export function ApplyEnemyStatuses(combat, enemyStatusRows, settle)
+{
+    const rows = enemyStatusRows ?? NO_LINES;
+    combat.enemies.forEach((enemy, index) =>
+    {
+        (rows[index] ?? NO_LINES).forEach((entry) => combat.enqueue({
+            effect: {
+                ...setupConfig.statusEffect,
+                status: entry.status,
+                stacks: entry.stacks,
+            },
+            source: enemy,
+            owner: enemy,
+            target: enemy,
+            meta: {},
+        }));
+    });
+    settle(combat);
 }
 
 /** The setups a parsed file holds: a document with a list under `listKey`, a list, or one setup. */
