@@ -12,6 +12,7 @@ import {
 } from './featureDefaults.js';
 import { StudioText } from '../studioText.js';
 import { UpgradeOf } from './upgradeBlock.js';
+import { BindControls } from './kit/controlBinder.js';
 
 // Upgrade section swaps these in so Auto text stays in sync.
 let writeUpgradeNumber = (
@@ -237,28 +238,35 @@ function applyUpgradeNumber(burst, target)
     return true;
 }
 
+function upgradeActions(burst)
+{
+    return {
+        endBurst: () => burst.end(),
+        live: event => applyUpgradeNumber(burst, event.target),
+        commit: event =>
+        {
+            if (applyUpgradeTarget(event.target))
+            {
+                return;
+            }
+            if (applyUpgradeNumber(burst, event.target))
+            {
+                CommitLiveCardEdit();
+            }
+        },
+    };
+}
+
+/** The upgrade list's live, commit and burst listeners, from upgradeRows.json's bindings. */
 export function Wire()
 {
-    const list = document.getElementById(upgradeTable.listId);
-    if (!list)
+    if (!document.getElementById(upgradeTable.listId))
     {
         return;
     }
-    const burst = CreateEditBurst();
-    list.addEventListener(upgradeTable.events.burstEnd, () => burst.end());
-    list.addEventListener(
-        upgradeTable.events.live,
-        (event) => applyUpgradeNumber(burst, event.target),
+    BindControls(
+        upgradeTable.bindings,
+        upgradeActions(CreateEditBurst()),
+        { ids: upgradeTable },
     );
-    list.addEventListener(upgradeTable.events.commit, (event) =>
-    {
-        if (applyUpgradeTarget(event.target))
-        {
-            return;
-        }
-        if (applyUpgradeNumber(burst, event.target))
-        {
-            CommitLiveCardEdit();
-        }
-    });
 }

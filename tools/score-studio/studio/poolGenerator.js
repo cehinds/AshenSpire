@@ -23,7 +23,9 @@ import { BuildCardList } from './studioCore.js';
 import { SelectStudioCard } from './cardGallery.js';
 import { SyncAllViews } from './views.js';
 import { StudioText } from '../studioText.js';
-import { ById, DomEvent } from './kit/dom.js';
+import { ById } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
+import generatorTable from './poolGenerator.json' with { type: 'json' };
 
 const GENERATOR_CLASSES = Object.freeze([
     'colorless',
@@ -74,16 +76,7 @@ const PreviewClass = Object.freeze({
     note: 'gen-preview-note',
     sampleNames: 'gen-sample-names',
 });
-const ElementId = Object.freeze({
-    body: 'gen-body',
-    preview: 'gen-preview',
-    modal: 'generate-cards-modal',
-    seed: 'gen-pool-seed',
-    openButton: 'btn-generate-cards',
-    defaultsButton: 'btn-gen-defaults',
-    previewButton: 'btn-gen-preview',
-    applyButton: 'btn-gen-apply',
-});
+const ElementId = generatorTable.ids;
 const DICE_BUTTON_SELECTOR = '#btn-gen-dice';
 
 function generatorMaxRank()
@@ -611,16 +604,22 @@ function generateAfterPaint(event)
     }, GENERATE_PAINT_DELAY_MS);
 }
 
-// Wires the Generate cards dialog: open, live sums, dice, defaults, preview and Generate.
+// Wires the Generate cards dialog from poolGenerator.json: open, live sums, dice, defaults,
+// preview and Generate.
 export function Wire()
 {
-    ById(ElementId.openButton).addEventListener(DomEvent.Click, openGenerateDialog);
     const body = generatorForm();
-    const updateSums = () => UpdatePoolSums(body, generatorMaxRank());
-    body.addEventListener(DomEvent.Input, updateSums);
-    body.addEventListener(DomEvent.Change, updateSums);
-    body.addEventListener(DomEvent.Click, rollSeed);
-    ById(ElementId.defaultsButton).addEventListener(DomEvent.Click, resetGeneratorForm);
-    ById(ElementId.previewButton).addEventListener(DomEvent.Click, previewGeneratedPool);
-    ById(ElementId.applyButton).addEventListener(DomEvent.Click, generateAfterPaint);
+    const actions = {
+        open: openGenerateDialog,
+        updateSums: () => UpdatePoolSums(body, generatorMaxRank()),
+        rollSeed,
+        resetForm: resetGeneratorForm,
+        preview: previewGeneratedPool,
+        generate: generateAfterPaint,
+    };
+    BindControls(
+        generatorTable.bindings,
+        actions,
+        { ids: ElementId },
+    );
 }

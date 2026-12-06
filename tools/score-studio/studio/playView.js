@@ -1,5 +1,5 @@
 import playConfig from './playView.json' with { type: 'json' };
-import { DomEvent } from './kit/dom.js';
+import { BindControls } from './kit/controlBinder.js';
 import fitConfig from './playFit.json' with { type: 'json' };
 import {
     FightAddress,
@@ -105,20 +105,22 @@ export function StartPlayFight()
     reloadFrame(true);
 }
 
+const PlayActions = Object.freeze({
+    reload: ReloadPlayView,
+    setViewportMode: (event, isMobile) =>
+    {
+        setViewportMode(isMobile);
+    },
+});
+
+/** The fit and fight controls, then playView.json's bindings. */
 export function Wire()
 {
     WirePlayFit();
     WirePlayFight(StartPlayFight);
-    document.getElementById(playConfig.reloadId)?.addEventListener(
-        DomEvent.Click,
-        ReloadPlayView,
-    );
-    document.getElementById(playConfig.desktopId)?.addEventListener(
-        DomEvent.Click,
-        () => setViewportMode(false),
-    );
-    document.getElementById(playConfig.mobileId)?.addEventListener(
-        DomEvent.Click,
-        () => setViewportMode(true),
+    BindControls(
+        playConfig.bindings,
+        PlayActions,
+        { ids: playConfig },
     );
 }
