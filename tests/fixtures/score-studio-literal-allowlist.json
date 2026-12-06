@@ -216,6 +216,12 @@
     "tools/score-studio/studio/contentIds.js": {
       "max": 0
     },
+    "tools/score-studio/studio/contentRefactor.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/contentRefactorModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/contextFields.js": {
       "max": 39
     },
