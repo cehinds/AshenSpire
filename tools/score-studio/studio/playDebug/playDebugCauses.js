@@ -29,6 +29,7 @@ import { FileOf } from './playDebugInspectModel.js';
 import { ShowMenuAt } from './playDebugPointMenu.js';
 
 const { toGame, toStudio } = protocol.inspectMessages;
+const { causeRef } = protocol;
 const TEXT_ROOT = 'workspaceHosted.causes';
 const FIRST = 0;
 const NO_ACTION = null;
@@ -49,6 +50,7 @@ function askChildren(id, offset, until)
 {
     SendToGame(toGame.causeChildren, {
         requestId: model.generation,
+        [causeRef.combatField]: model.combatId,
         id,
         offset,
         limit: CausePageSize(),
@@ -56,8 +58,25 @@ function askChildren(id, offset, until)
     });
 }
 
+// A reference from an earlier fight: the game refused it, and the tree it would have filled stays empty.
+function refuseStale(payload)
+{
+    if (!payload[causeRef.staleField])
+    {
+        return false;
+    }
+    ResetCauses(model);
+    WorkspaceToast(words('staleFight'), NO_ACTION);
+    notify();
+    return true;
+}
+
 function onPath(payload)
 {
+    if (refuseStale(payload))
+    {
+        return;
+    }
     ApplyCausePath(model, payload)
         .forEach((node) => askChildren(node.id, FIRST, model.pathChild.get(node.id)));
     notify();
@@ -65,6 +84,10 @@ function onPath(payload)
 
 function onChildren(payload)
 {
+    if (refuseStale(payload))
+    {
+        return;
+    }
     if (ApplyCauseChildren(model, payload))
     {
         notify();
@@ -99,12 +122,14 @@ export function SubscribeCauses(listener)
 }
 
 /** Follows the event or command with this cause id in the Causes pane, and brings it forward. */
-export function ShowCauseChain(causeId)
+export function ShowCauseChain(causeId, combatId)
 {
     const requestId = StartCauses(model, causeId);
+    model.combatId = combatId ?? null;
     SendToGame(toGame.causePath, {
         requestId,
         id: causeId,
+        [causeRef.combatField]: model.combatId,
     });
     RevealPane(hosted.causes.pane);
     notify();
@@ -190,7 +215,7 @@ export function OpenCauseMenu(event, cause)
         },
         [{
             label: words('menu.show'),
-            run: () => ShowCauseChain(cause.id),
+            run: () => ShowCauseChain(cause.id, cause.combat),
         }],
     );
 }

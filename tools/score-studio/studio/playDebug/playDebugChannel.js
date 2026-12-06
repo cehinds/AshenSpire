@@ -16,7 +16,7 @@ import {
 } from './playDebugRows.js';
 import { StartFightSession } from './fightSession.js';
 
-const { toGame, toStudio, modes } = protocol;
+const { toGame, toStudio, modes, causeRef } = protocol;
 const MESSAGE_EVENT = 'message';
 const KEY_DOWN_EVENT = 'keydown';
 const NO_COUNT = 0;
@@ -78,7 +78,7 @@ function write(entries)
     return entries.map((entry) => OutputLog.Add(entry));
 }
 
-function withCause(entry, info)
+function withCause(entry, info, combat)
 {
     if (!info)
     {
@@ -88,6 +88,7 @@ function withCause(entry, info)
         ...entry,
         cause: {
             id: info.id,
+            combat: combat ?? null,
             text: CauseText(info.parent),
             parentLine: causeLines.get(info.rowId) ?? null,
         },
@@ -104,7 +105,10 @@ function onCommand(payload)
     const [line] = write(CommandEntries(payload, Date.now()).map((entry) => (
         {
             ...entry,
-            cause: { id: payload.causeId ?? null },
+            cause: {
+                id: payload.causeId ?? null,
+                combat: payload[causeRef.combatField] ?? null,
+            },
         }
     )));
     if (line && payload.causeId)
@@ -118,7 +122,7 @@ function onEvents(payload)
     EventEntries(payload, Date.now()).forEach((entry, index) =>
     {
         const info = payload.causes?.[index];
-        const [line] = write([withCause(entry, info)]);
+        const [line] = write([withCause(entry, info, payload[causeRef.combatField])]);
         if (info && line)
         {
             causeLines.set(info.id, line.id);

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import protocol from '../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import config from '../src/dev/studioDebugCauseNodes.json' with { type: 'json' };
 import { CauseNode, CreateCauseTree } from '../src/dev/studioDebugCauseTree.js';
+import { CombatIdOf } from '../src/dev/studioDebugCombatId.js';
 import { CauseChain, CauseChildren } from '../src/engine/causeTracking.js';
 import {
     endTurn,
@@ -13,6 +14,7 @@ import {
 } from './helpers/cause-tracking-fight.mjs';
 
 const { toGame, toStudio } = protocol.inspectMessages;
+const { causeRef } = protocol;
 const FIRST = 0;
 const REQUEST = 7;
 
@@ -25,7 +27,12 @@ function treeFor(combat)
     });
     return {
         posted,
-        ask: (kind, payload) => tree.handlers[kind](payload),
+        ask: (kind, payload) => tree.handlers[kind](
+            {
+                [causeRef.combatField]: CombatIdOf(combat),
+                ...payload,
+            },
+        ),
     };
 }
 
@@ -151,4 +158,23 @@ test('a request for a record the fight no longer holds answers with nothing', ()
     const none = treeFor(null);
     none.ask(toGame.causeChildren, { requestId: REQUEST, id: FIRST });
     assert.deepEqual(none.posted[FIRST].payload.nodes, []);
+});
+
+test('a reference to a cause in an earlier fight is refused, never answered from this one', () =>
+{
+    const first = startFight(fixtureRegistries(), [], { track: true });
+    const drawn = playCard(first, fixture.moverId);
+    const earlierId = CauseChain(first, drawn.events.find((event) => event.type === 'blockGained'))
+        .at(-1).id;
+    const second = startFight(fixtureRegistries(), [], { track: true });
+    endTurn(second);
+    const run = treeFor(second);
+    run.ask(toGame.causePath, {
+        requestId: REQUEST,
+        id: earlierId,
+        [causeRef.combatField]: CombatIdOf(first),
+    });
+    const { payload } = run.posted[FIRST];
+    assert.deepEqual(payload.nodes, []);
+    assert.equal(payload[causeRef.staleField], true);
 });

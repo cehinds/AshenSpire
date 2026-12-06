@@ -26,6 +26,7 @@ import { serializeCombatSnapshot } from '../engine/combatSnapshot.js';
 import { CreateDescriber } from './studioDebugDescribe.js';
 import { CreateDrops } from './studioDebugDrops.js';
 import { CreatePatcher } from './studioDebugPatch.js';
+import { CombatIdOf } from './studioDebugCombatId.js';
 import { CreateSelection } from './studioDebugSelection.js';
 import { SafeData } from './studioDebugSafe.js';
 import { WatchSnapshot } from './studioDebugWatch.js';
@@ -49,6 +50,7 @@ const FIRST_COMMAND = 0;
 const NO_EVENTS = 0;
 const ONE_STEP = 1;
 const ungated = new Set(protocol.gate.ungatedIntents);
+const { causeRef } = protocol;
 
 function envelope(kind, payload)
 {
@@ -347,6 +349,7 @@ function createBridge(win, params, builders)
                 stepped: view.stepped,
                 eventCount: events.length,
                 causeId: CommandCauseId(combat, events),
+                [causeRef.combatField]: CombatIdOf(combat),
             });
             if (events.length > NO_EVENTS)
             {
@@ -354,6 +357,7 @@ function createBridge(win, params, builders)
                     seq: view.commands,
                     events: SafeData(events),
                     causes: events.map((event) => CauseInfoOf(combat, event)),
+                    [causeRef.combatField]: CombatIdOf(combat),
                 });
             }
             if (!ungated.has(intent.type))

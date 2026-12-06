@@ -93,7 +93,7 @@ function causeButton(cause)
     button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
-        ShowCauseChain(cause.id);
+        ShowCauseChain(cause.id, cause.combat);
     });
     return button;
 }

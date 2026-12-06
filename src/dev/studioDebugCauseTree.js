@@ -5,10 +5,12 @@ import { studioDebugProtocol as protocol } from '../content/generated/studioDebu
 import { studioDebugCauseNodes as config } from '../content/generated/studioDebugCauseNodes.js';
 import { CauseChain, CauseChildren, CauseRecord } from '../engine/causeTracking.js';
 import { RowAncestor } from './studioDebugCauses.js';
+import { CombatIdOf } from './studioDebugCombatId.js';
 import { DescribeTarget } from './studioDebugInspect.js';
 import { FillValues } from './studioDebugPath.js';
 
 const { toGame, toStudio } = protocol.inspectMessages;
+const { causeRef } = protocol;
 const NO_ITEMS = 0;
 const NO_VALUE = null;
 const NOT_FOUND = -1;
@@ -119,7 +121,8 @@ export function CreateCauseTree({ post, combat })
     const reply = (kind, build) => (payload) =>
     {
         const fight = combat();
-        if (fight && CauseRecord(fight, payload?.id))
+        const sameCombat = payload?.[causeRef.combatField] === CombatIdOf(fight);
+        if (fight && sameCombat && CauseRecord(fight, payload?.id))
         {
             post(kind, build(fight, payload));
             return;
@@ -131,6 +134,7 @@ export function CreateCauseTree({ post, combat })
             total: NO_ITEMS,
             offset: NO_ITEMS,
             truncated: false,
+            [causeRef.staleField]: !sameCombat,
         });
     };
     return {

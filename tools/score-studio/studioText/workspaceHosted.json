@@ -188,6 +188,7 @@
     "more": "Show {count} more",
     "moreTip": "Ask the game for the next records.",
     "rowGone": "That row is no longer in Output.",
+    "staleFight": "That row is from an earlier fight, so its causes are gone.",
     "menu": {
       "$note": "The right-click menu of an Output row.",
       "show": "Show cause chain"
