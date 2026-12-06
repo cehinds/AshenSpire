@@ -30,6 +30,7 @@ test('with a class inspected, the shortcuts act on the class, not the selected c
   }
   state.cards = [{ id: 'fixture.card', name: 'Fixture card' }];
   state.selectedCardId = 'fixture.card';
+  state.customClasses = [{ id: 'custom_ash', name: 'Fixture class' }];
   ShowInspectedRecord('class', 'custom_ash');
   DeleteInspected();
   DuplicateInspected();
@@ -43,5 +44,28 @@ test('with a class inspected, the shortcuts act on the class, not the selected c
   seen.length = 0;
   DeleteInspected();
   assert.deepEqual(seen, [[actions.delete, 'card', 'fixture.card']]);
+  ClearTileActionHandlers();
+});
+
+test('a record deleted while inspected is no target for any shortcut', () =>
+{
+  const seen = [];
+  ClearTileActionHandlers();
+  for (const name of [actions.delete, actions.duplicate, actions.copyJson])
+  {
+    SetTileActionHandler(name, payload => seen.push([name, payload.kind, payload.id]));
+  }
+  state.customClasses = [{ id: 'custom_gone', name: 'Fixture gone' }];
+  state.customDecks = [{ id: 'deck_gone', name: 'Fixture deck', cardIds: [] }];
+  for (const [kind, id] of [['class', 'custom_gone'], ['deck', 'deck_gone']])
+  {
+    ShowInspectedRecord(kind, id);
+    state.customClasses = [];
+    state.customDecks = [];
+    assert.equal(DeleteInspected(), false);
+    assert.equal(DuplicateInspected(), false);
+    assert.equal(CopyInspectedJson(), false);
+  }
+  assert.deepEqual(seen, []);
   ClearTileActionHandlers();
 });
