@@ -180,10 +180,14 @@ export function IsReplaying()
 export function PlayReplay(record, step, options = {})
 {
     const wanted = Number(step);
+    const lowest = options.allowZero
+        ? NO_COMMANDS
+        : MIN_STEP;
+    const explicit = Number.isFinite(wanted) && (wanted !== NO_COMMANDS || options.allowZero);
     const count = Math.min(
-        Math.max(Number.isFinite(wanted) && wanted !== NO_COMMANDS
+        Math.max(explicit
             ? wanted
-            : record.commands.length, options.allowZero ? NO_COMMANDS : MIN_STEP),
+            : record.commands.length, lowest),
         record.commands.length,
     );
     finish();
