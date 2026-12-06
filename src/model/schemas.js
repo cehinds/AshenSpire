@@ -244,8 +244,10 @@ export const TRIGGER_EVENTS = Object.freeze([
   'hpBelowPct',
 ]);
 
-// Events a card's own triggers cannot use: an enemy-phase threshold has no card to ask.
-export const CARD_TRIGGER_EXCLUDED_EVENTS = Object.freeze(['hpBelowPct', 'combatEnd']);
+// Events a card or custom-tag trigger cannot use: `hpBelowPct` is an enemy-phase threshold with no card
+// to ask; `combatStart` fires before the opening hand is drawn and `combatEnd` when the fight is
+// over, so no card is live for either.
+export const CARD_TRIGGER_EXCLUDED_EVENTS = Object.freeze(['hpBelowPct', 'combatStart', 'combatEnd']);
 
 // Predicates (SPEC §3.6, closed set, combinable). The event* predicates gate
 // triggers on their firing event's payload (e.g. a stance hook on damageDealt

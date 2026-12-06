@@ -22,7 +22,7 @@ export const RANGE_LINEAGE_LIMITS = Object.freeze({ sites: 2048, edges: 2048, de
 export function rangeLineagePlanProblems(plan, rangePlan, actorKeys) {
   const problems = [];
   const known = new Set(actorKeys || []);
-  // `reservedKeys`: gate keys of card triggers that could become live during the action (no edge of their own).
+  // `reservedKeys` is no longer written; a snapshot that carries it still loads and the field is ignored.
   const reservedValid = plan?.reservedKeys === undefined
     || (Array.isArray(plan.reservedKeys) && plan.reservedKeys.length <= RANGE_LINEAGE_LIMITS.edges && plan.reservedKeys.every(text));
   if (!fields(plan, ['version', 'rootId', 'sourceKey', 'sites', 'edges', 'reservedKeys']) || !reservedValid || plan.version !== 1

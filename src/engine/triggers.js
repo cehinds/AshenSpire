@@ -21,7 +21,7 @@ import { abilityMetric, recordAbilityEvent, priorAbilityEntity } from './ability
 import { recordKnowledgeEvent } from './enemyKnowledge.js';
 import { spendPersistentWard } from './combatStatusControl.js';
 import { dispatchCombatCombos } from './combatExpansionCombos.js';
-import { CardReservedKeys, CardTriggerSources, CardTriggersListen } from './cardTriggers.js';
+import { CardTriggerSources, CardTriggersListen } from './cardTriggers.js';
 // A bare side-effect line (nothing here reads it): the production bundle's cyclic modules (the enemy move
 // adapter, tactics and reactions) captured their imports in the order this line produced. Keep it.
 import './normalPreview.js';
@@ -152,11 +152,6 @@ export function hasEventTriggers(ctx, type, { cardTags } = {}) {
 
 // The range quote reads the same owned hook sources as the live bus. It does
 // not fire predicates or consume gates while reserving possible descendants.
-/** Gate keys of card triggers on cards outside the live zones: they may become live mid-action, so the plan only whitelists them. */
-export function RangeReservedKeys(ctx, owner) {
-  return owner?.kind === 'player' ? CardReservedKeys(ctx, (entity) => ownerKeyFor(ctx, entity), owner) : [];
-}
-
 export function rangeHookSources(ctx, owner, additionalStatuses = []) {
   const rows=[], key=ownerKeyFor(ctx,owner);
   if (owner?.kind === 'player') {

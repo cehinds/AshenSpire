@@ -244,3 +244,22 @@ test('every event the card list leaves out is refused on a card trigger', () =>
     }
     assert.ok(CARD_TRIGGER_EXCLUDED_EVENTS.includes(COMBAT_END_EVENT));
 });
+
+test('every excluded event is refused on a card trigger', () =>
+{
+    const watch = fixture.cards.find(card => card.id === fixture.watchId);
+    for (const event of CARD_TRIGGER_EXCLUDED_EVENTS)
+    {
+        const card = {
+            ...watch,
+            triggers: [
+                {
+                    ...watch.triggers[0],
+                    on: event,
+                },
+            ],
+        };
+        assert.ok(triggerErrors(card).some(error => error.msg.includes('never fires')), event);
+    }
+    assert.deepEqual([...CARD_TRIGGER_EXCLUDED_EVENTS].sort(), ['combatEnd', 'combatStart', 'hpBelowPct']);
+});
