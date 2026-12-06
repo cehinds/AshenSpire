@@ -142,6 +142,7 @@
     "playTip": "Play this replay again from the start, up to the step you chose, then pause.",
     "stepLabel": "Step",
     "stepTip": "How many commands to play before pausing.",
+    "moreTip": "Rename, copy as text or delete this replay.",
     "rename": "Rename",
     "renameTip": "Change the name and notes.",
     "renameTitle": "Rename replay",

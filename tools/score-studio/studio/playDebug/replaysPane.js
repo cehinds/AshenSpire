@@ -172,7 +172,7 @@ function replayRow(record)
         record.notes,
     ].filter(Boolean).join(LINE_BREAK);
     const step = stepBox(record);
-    const menu = PaneButton(glyphs.menu, ReplayWords('rename'), () => undefined);
+    const menu = PaneButton(glyphs.menu, ReplayWords('moreTip'), () => undefined);
     BindMenu(menu, () => menuEntries(record));
     row.append(
         label,
