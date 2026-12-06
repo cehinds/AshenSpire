@@ -384,7 +384,7 @@
       "max": 17
     },
     "src/engine/conditionHandlers.js": {
-      "max": 38
+      "max": 45
     },
     "src/engine/contest.js": {
       "max": 11
@@ -526,6 +526,9 @@
     },
     "src/engine/triggers.js": {
       "max": 74
+    },
+    "src/engine/valueSources.js": {
+      "max": 13
     },
     "src/engine/weaknesses.js": {
       "max": 10
@@ -919,6 +922,9 @@
     },
     "src/model/combatWeight.js": {
       "max": 2
+    },
+    "src/model/compareOperators.js": {
+      "max": 1
     },
     "src/model/consequence.js": {
       "max": 26
@@ -1448,11 +1454,14 @@
     "src/model/routeShape.js": {
       "max": 9
     },
+    "src/model/ruleMacros.js": {
+      "max": 9
+    },
     "src/model/ruleVocab.js": {
-      "max": 16
+      "max": 20
     },
     "src/model/ruleVocabCheck.js": {
-      "max": 25
+      "max": 58
     },
     "src/model/runChangeReceipt.js": {
       "max": 72
@@ -1666,6 +1675,9 @@
     },
     "src/model/validate/classTree.js": {
       "max": 49
+    },
+    "src/model/validate/conditionTrees.js": {
+      "max": 82
     },
     "src/model/validate/customTagTriggers.js": {
       "max": 3

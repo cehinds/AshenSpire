@@ -8,8 +8,10 @@ import { evaluate, FORMULA_OPS } from '../src/model/formulas.js';
 import { OPCODE_HANDLERS, RUN_OPCODE_HANDLERS } from '../src/engine/actions.js';
 import {
     AssertVocabHandlers,
+    VALUE_SCOPES,
     VOCAB_KINDS,
     VocabEntries,
+    VocabScoped,
 } from '../src/model/ruleVocab.js';
 
 const CONDITION_HANDLERS = ConditionHandlers();
@@ -78,10 +80,13 @@ test('an action entry naming a missing handler fails the load check', () =>
 test('every shipped value names a handler and every value handler is named', () =>
 {
     const table = ValueHandlers();
-    assert.doesNotThrow(() => AssertVocabHandlers(VOCAB_KINDS.values, table));
-    const named = new Set(VocabEntries(VOCAB_KINDS.values).map((entry) => entry.handler));
+    assert.doesNotThrow(() => AssertVocabHandlers(VOCAB_KINDS.values, table, VocabScoped(VOCAB_KINDS.values, VALUE_SCOPES.formula)));
+    const named = new Set(VocabEntries(VOCAB_KINDS.values, VocabScoped(VOCAB_KINDS.values, VALUE_SCOPES.formula)).map((entry) => entry.handler));
     assert.deepEqual(Object.keys(table).filter((id) => !named.has(id)), []);
-    assert.deepEqual([...FORMULA_OPS], VocabEntries(VOCAB_KINDS.values).map((entry) => entry.id));
+    assert.deepEqual(
+        [...FORMULA_OPS],
+        VocabEntries(VOCAB_KINDS.values, VocabScoped(VOCAB_KINDS.values, VALUE_SCOPES.formula)).map((entry) => entry.id),
+    );
 });
 
 test('a value entry naming a missing handler fails the load check', () =>

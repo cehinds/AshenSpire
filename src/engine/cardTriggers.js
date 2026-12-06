@@ -81,6 +81,7 @@ function rowsForOwner(ctx, owner, ownerKey, eventType)
                     key: `${KEY_PREFIX}:${ownerKey}:${card.instanceId}:${index}`,
                     trigger,
                     owner: owner.entity,
+                    card: card.instanceId,
                     origin: { kind: SOURCE_KIND, id: card.cardId },
                 });
             });

@@ -714,6 +714,9 @@ export const ruleVocab = {
         "stance",
         "of",
         "snapshot"
+      ],
+      "required": [
+        "stance"
       ]
     },
     {
@@ -723,6 +726,9 @@ export const ruleVocab = {
       "fields": [
         "range",
         "of"
+      ],
+      "required": [
+        "range"
       ]
     },
     {
@@ -734,6 +740,10 @@ export const ruleVocab = {
         "status",
         "atLeast",
         "snapshot"
+      ],
+      "required": [
+        "of",
+        "status"
       ]
     },
     {
@@ -743,6 +753,9 @@ export const ruleVocab = {
       "fields": [
         "of",
         "snapshot"
+      ],
+      "required": [
+        "of"
       ]
     },
     {
@@ -753,6 +766,10 @@ export const ruleVocab = {
         "of",
         "pct",
         "snapshot"
+      ],
+      "required": [
+        "of",
+        "pct"
       ]
     },
     {
@@ -773,6 +790,9 @@ export const ruleVocab = {
       "handler": "cardTypeIs",
       "fields": [
         "type"
+      ],
+      "required": [
+        "type"
       ]
     },
     {
@@ -780,6 +800,9 @@ export const ruleVocab = {
       "words": "the card has a tag",
       "handler": "cardTagIs",
       "fields": [
+        "tag"
+      ],
+      "required": [
         "tag"
       ]
     },
@@ -790,6 +813,9 @@ export const ruleVocab = {
       "fields": [
         "tag",
         "of"
+      ],
+      "required": [
+        "tag"
       ]
     },
     {
@@ -798,6 +824,9 @@ export const ruleVocab = {
       "handler": "everyNthCardThisCombat",
       "fields": [
         "n"
+      ],
+      "required": [
+        "n"
       ]
     },
     {
@@ -805,6 +834,9 @@ export const ruleVocab = {
       "words": "a chance comes up",
       "handler": "random",
       "fields": [
+        "pct"
+      ],
+      "required": [
         "pct"
       ]
     },
@@ -850,6 +882,9 @@ export const ruleVocab = {
       "handler": "eventStatusIs",
       "fields": [
         "status"
+      ],
+      "required": [
+        "status"
       ]
     },
     {
@@ -859,6 +894,10 @@ export const ruleVocab = {
       "fields": [
         "skill",
         "level"
+      ],
+      "required": [
+        "skill",
+        "level"
       ]
     },
     {
@@ -866,6 +905,9 @@ export const ruleVocab = {
       "words": "the class is at a level",
       "handler": "classLevelAtLeast",
       "fields": [
+        "level"
+      ],
+      "required": [
         "level"
       ]
     },
@@ -878,7 +920,10 @@ export const ruleVocab = {
       ],
       "flags": {
         "combinator": true
-      }
+      },
+      "required": [
+        "preds"
+      ]
     },
     {
       "id": "any",
@@ -889,7 +934,10 @@ export const ruleVocab = {
       ],
       "flags": {
         "combinator": true
-      }
+      },
+      "required": [
+        "preds"
+      ]
     },
     {
       "id": "not",
@@ -900,72 +948,343 @@ export const ruleVocab = {
       ],
       "flags": {
         "combinator": true
-      }
+      },
+      "required": [
+        "pred"
+      ]
+    },
+    {
+      "id": "compare",
+      "words": "two numbers compare",
+      "handler": "compare",
+      "fields": [
+        "args"
+      ],
+      "required": [
+        "args"
+      ]
+    },
+    {
+      "id": "tagOn",
+      "words": "something has a tag",
+      "handler": "tagOn",
+      "fields": [
+        "of",
+        "tag"
+      ],
+      "of": [
+        "source",
+        "target",
+        "card"
+      ],
+      "required": [
+        "of",
+        "tag"
+      ]
+    },
+    {
+      "id": "inZone",
+      "words": "a card is in a zone",
+      "handler": "inZone",
+      "fields": [
+        "card",
+        "zone",
+        "of"
+      ],
+      "of": [
+        "owner",
+        "opponent",
+        "any"
+      ],
+      "cards": [
+        "self",
+        "event"
+      ],
+      "required": [
+        "card",
+        "zone",
+        "of"
+      ]
+    },
+    {
+      "id": "macro",
+      "words": "a named condition holds",
+      "handler": "macro",
+      "fields": [
+        "id"
+      ],
+      "flags": {
+        "reference": true
+      },
+      "required": [
+        "id"
+      ]
     }
   ],
   "values": [
     {
       "id": "add",
       "words": "the sum of these",
-      "handler": "add"
+      "handler": "add",
+      "scope": "formula"
     },
     {
       "id": "mul",
       "words": "these multiplied together",
-      "handler": "mul"
+      "handler": "mul",
+      "scope": "formula"
     },
     {
       "id": "percentMaxHp",
       "words": "a share of max health",
-      "handler": "percentMaxHp"
+      "handler": "percentMaxHp",
+      "scope": "formula"
     },
     {
       "id": "missingHp",
       "words": "the health someone is missing",
-      "handler": "missingHp"
+      "handler": "missingHp",
+      "scope": "formula"
     },
     {
       "id": "missingMana",
       "words": "the Mana someone is missing",
-      "handler": "missingMana"
+      "handler": "missingMana",
+      "scope": "formula"
     },
     {
       "id": "stacks",
       "words": "the stacks of a status",
-      "handler": "stacks"
+      "handler": "stacks",
+      "scope": "formula"
     },
     {
       "id": "energySpent",
       "words": "the Stamina spent",
-      "handler": "energySpent"
+      "handler": "energySpent",
+      "scope": "formula"
     },
     {
       "id": "blockOf",
       "words": "someone's Block",
-      "handler": "blockOf"
+      "handler": "blockOf",
+      "scope": "formula"
     },
     {
       "id": "hpOf",
       "words": "someone's health",
-      "handler": "hpOf"
+      "handler": "hpOf",
+      "scope": "formula"
     },
     {
       "id": "cardsPlayedThisTurn",
       "words": "the cards played this turn",
-      "handler": "cardsPlayedThisTurn"
+      "handler": "cardsPlayedThisTurn",
+      "scope": "formula"
     },
     {
       "id": "metric",
       "words": "a combat count",
-      "handler": "metric"
+      "handler": "metric",
+      "scope": "formula"
     },
     {
       "id": "traitBonus",
       "words": "a card trait bonus on a base amount",
-      "handler": "traitBonus"
+      "handler": "traitBonus",
+      "scope": "formula"
+    },
+    {
+      "id": "count",
+      "words": "the number of cards in a zone",
+      "scope": "condition",
+      "handler": "count",
+      "fields": [
+        "zone",
+        "of",
+        "tag",
+        "type",
+        "cost"
+      ],
+      "of": [
+        "owner",
+        "opponent",
+        "any"
+      ],
+      "required": [
+        "zone",
+        "of"
+      ]
+    },
+    {
+      "id": "stat",
+      "words": "an attribute or derived stat",
+      "scope": "condition",
+      "handler": "stat",
+      "fields": [
+        "of",
+        "key"
+      ],
+      "of": [
+        "self",
+        "target",
+        "source"
+      ],
+      "required": [
+        "of",
+        "key"
+      ],
+      "tables": [
+        "attributes",
+        "ratings"
+      ]
+    },
+    {
+      "id": "resource",
+      "words": "a resource pool",
+      "scope": "condition",
+      "handler": "resource",
+      "fields": [
+        "of",
+        "key"
+      ],
+      "of": [
+        "self",
+        "target",
+        "source"
+      ],
+      "keys": [
+        "hp",
+        "sp",
+        "mp",
+        "block"
+      ],
+      "entityFields": {
+        "hp": "hp",
+        "sp": "stamina",
+        "mp": "mana",
+        "block": "block"
+      },
+      "required": [
+        "of",
+        "key"
+      ]
+    },
+    {
+      "id": "hpPct",
+      "words": "the share of health left",
+      "scope": "condition",
+      "handler": "hpPct",
+      "fields": [
+        "of"
+      ],
+      "of": [
+        "self",
+        "target",
+        "source"
+      ],
+      "required": [
+        "of"
+      ]
+    },
+    {
+      "id": "statusStacks",
+      "words": "the stacks of a status",
+      "scope": "condition",
+      "handler": "statusStacks",
+      "fields": [
+        "of",
+        "status"
+      ],
+      "of": [
+        "self",
+        "target",
+        "source"
+      ],
+      "required": [
+        "of",
+        "status"
+      ]
+    },
+    {
+      "id": "turn",
+      "words": "the turn number",
+      "scope": "condition",
+      "handler": "turn",
+      "fields": []
+    },
+    {
+      "id": "eventValue",
+      "words": "a number carried by the event",
+      "scope": "condition",
+      "handler": "eventValue",
+      "fields": [
+        "field"
+      ],
+      "required": [
+        "field"
+      ]
     }
   ],
-  "operators": [],
+  "operators": [
+    {
+      "id": "lt",
+      "symbol": "<",
+      "words": "is less than",
+      "handler": "compareNumbers",
+      "accepts": [
+        -1
+      ]
+    },
+    {
+      "id": "le",
+      "symbol": "<=",
+      "words": "is at most",
+      "handler": "compareNumbers",
+      "accepts": [
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "eq",
+      "symbol": "=",
+      "words": "is equal to",
+      "handler": "compareNumbers",
+      "accepts": [
+        0
+      ]
+    },
+    {
+      "id": "ne",
+      "symbol": "!=",
+      "words": "is not equal to",
+      "handler": "compareNumbers",
+      "accepts": [
+        -1,
+        1
+      ]
+    },
+    {
+      "id": "ge",
+      "symbol": ">=",
+      "words": "is at least",
+      "handler": "compareNumbers",
+      "accepts": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "gt",
+      "symbol": ">",
+      "words": "is more than",
+      "handler": "compareNumbers",
+      "accepts": [
+        1
+      ]
+    }
+  ],
   "actions": [
     {
       "id": "damage",
@@ -1806,5 +2125,8 @@ export const ruleVocab = {
         "refs": {}
       }
     }
-  ]
+  ],
+  "macros": {
+    "conditions": []
+  }
 };
