@@ -34,6 +34,7 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-06
 
+- **Score Studio wires every control from JSON** ([#3299](https://github.com/cehinds/AshenSpire/pull/3299), `0.7.5.512`). The last hand-wired Score Studio listeners now come from each part's JSON table, so menus, shortcuts and buttons can be changed without code. Nothing looks or works differently.
 - **Character sheets and Character cards** ([#3286](https://github.com/cehinds/AshenSpire/pull/3286), `0.7.5.512`). Every character, players and enemies, now has its own sheet, and Score Studio shows them as Character cards nested Character, Class, Loadout in the Solution Explorer. The game plays exactly as before.
 - **Enemies never retreat at the range cap** ([#3291](https://github.com/cehinds/AshenSpire/pull/3291), `0.7.5.510`). An enemy already at the range cap no longer plans a retreat, as the rules say. Tests that had broken on dev pass again.
 - **Rule vocabularies in the game package** ([#3283](https://github.com/cehinds/AshenSpire/pull/3283), `0.7.5.508`). Trigger events, conditions, values and actions now live as data in the game package, read by the engine, validator and Score Studio. Fights play out exactly as before.
