@@ -73,6 +73,21 @@ amount (a formula over value sources) or a new action (a macro over opcodes) is 
 Only a new primitive needs an engine handler: a new way to read state, or a new opcode that changes
 state.
 
+## 3.1 Condition forms (RB3)
+
+A condition is an object with `p` naming its entry in `conditions.json`; a value source is `{ "f": id }`.
+
+| Form | Meaning |
+| --- | --- |
+| `{ "p": "compare", "args": [value, op, value] }` | `op` is an id in `operators.json` (`lt le eq ne ge gt`); a side is a number or a value source |
+| `{ "p": "tagOn", "of": "source" or "target" or "card", "tag": id }` | the same matcher as `entityTagIs` and `cardTagIs` |
+| `{ "p": "inZone", "card": "self" or "event", "zone": pile, "of": "owner" or "opponent" or "any" }` | the trigger's own card, or the event's card, sits in a zone |
+| `{ "p": "macro", "id": id }` | a named tree from the `macros` list of `conditions.json`; expanded at load, a cycle or a missing macro fails the load |
+
+Value sources (`values.json`, scope `condition`): `count` (`zone`, `of`, optional `tag`, `type`, `cost: { op, value }`), `stat` (`of`, `key`), `resource` (`of`, `key` hp, sp, mp or block), `hpPct` (`of`, floored 0 to 100), `statusStacks` (`of`, `status`), `turn`, `eventValue` (`field`, numbers only).
+`of` is `self`, `target` or `source` for entities, and `owner`, `opponent` or `any` for card zones.
+A source that cannot be resolved (no such zone, entity, key or field) makes the compare false and never throws; the validator warns on a count over an opponent.
+
 ## 4. Vocabularies are registries
 
 Files in the game package, `games/<game>/rules/vocab/`. Studio's pickers and the validator read
