@@ -50,15 +50,19 @@ export function ActivePath()
 
 /**
  * Opens the file in a tab (once) and shows it. A preview opens in the one preview tab, which it
- * replaces; a file already open keeps its tab, pinned or not.
+ * replaces; a file already open keeps its tab, pinned or not. A background tab is added without
+ * taking the editor from the file that shows.
  */
-export function OpenTab(file, { preview = false } = {})
+export function OpenTab(file, { preview = false, background = false } = {})
 {
     if (!code.tabs.some((tab) => tab.path === file.path))
     {
         placeTab(file, preview);
     }
-    code.active = file.path;
+    if (!background || code.active === null)
+    {
+        code.active = file.path;
+    }
     EmitCodeChange();
 }
 

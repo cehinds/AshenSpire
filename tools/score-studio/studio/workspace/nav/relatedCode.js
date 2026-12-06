@@ -3,17 +3,13 @@
 import { FollowMode, FollowModes } from '../code/codeFollowMode.js';
 import { RegisterRelatedCodeProvider } from '../code/codeRelated.js';
 import { OpenTab } from '../code/codeState.js';
-import { RevealLine } from '../code/codeView.js';
 import { FindRecord } from '../kinds/kindRecords.js';
 import { RecordCodePlaces } from './codeIndex.js';
 import {
-    LineOfPlace,
     LoadSourceText,
     SourceFileRecord,
     SourceTextOf,
 } from './sourceFiles.js';
-
-const TOP_LINE = 1;
 
 const NO_PLACES = [];
 const NO_FILES = [];
@@ -27,15 +23,22 @@ export function RelatedCodeLocations(kindId, id)
         : NO_PLACES;
 }
 
-function openWhenLoaded(place)
+const BACKGROUND = { background: true };
+const selection = { key: null };
+
+function selectionKey(record)
+{
+    return `${record.kind}\u0000${record.ref}`;
+}
+
+// A late load opens its tab in the background, and only for the selection it was asked for.
+function openWhenLoaded(place, key)
 {
     LoadSourceText(place.file).then((loaded) =>
     {
-        if (loaded && FollowMode() === FollowModes.related)
+        if (loaded && selection.key === key && FollowMode() === FollowModes.related)
         {
-            const file = SourceFileRecord(place.file);
-            RevealLine(file.path, LineOfPlace(place) ?? TOP_LINE);
-            OpenTab(file);
+            OpenTab(SourceFileRecord(place.file), BACKGROUND);
         }
     });
 }
@@ -49,10 +52,12 @@ function oncePerFile(places)
 /** The follow hook's provider: the explorer files already read; the others open when read. */
 export function RelatedCodeProvider(record)
 {
+    const key = selectionKey(record);
+    selection.key = key;
     const places = oncePerFile(RelatedCodeLocations(record.kind, record.ref));
     places
         .filter(place => SourceTextOf(place.file) === undefined)
-        .forEach(openWhenLoaded);
+        .forEach(place => openWhenLoaded(place, key));
     const ready = places.filter(place => SourceTextOf(place.file) !== undefined);
     return ready.length
         ? ready.map(place => SourceFileRecord(place.file))
