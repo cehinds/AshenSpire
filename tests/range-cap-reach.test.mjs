@@ -15,8 +15,10 @@ import { combatCardRange } from '../src/model/combatCardProfile.js';
 import { nextUpgradeOptions } from '../src/model/cardUpgradeLimits.js';
 import { mulberry32 } from '../src/engine/rng.js';
 import { rollUpgradeOptions } from '../src/model/cardUpgradeSteps.js';
+import { CORE_MANEUVERS_ON_AUTHOR } from './helpers/maneuvers-on.mjs';
 
-const profile = resolveGameProfile('core');
+// The cap suites pin the old six maneuvers; Core now plays the stance triangle.
+const profile = resolveGameProfile(CORE_MANEUVERS_ON_AUTHOR);
 const registries = bindGameProfileRegistries(createRegistries(applyGameProfileToContent(contentBundle, profile)), profile);
 const fight = (enemyId, seed = 511, weaponId = null) => {
   const run = createRunState({ registries, classId: 'reaver', seed });
