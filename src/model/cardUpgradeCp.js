@@ -188,14 +188,14 @@ function AddEffectsToFace(face, statuses, effects, def, scoring)
 }
 
 // A card trigger's effects price like effects, times scoring.cardModel.triggerScale.
-function AddTriggerEffects(face, statuses, def, scoring)
+function AddTriggerEffects(face, statuses, def, scoring, project)
 {
     const scale = scoring.cardModel?.triggerScale ?? NO_TRIGGER_SCALE;
     for (const trigger of def.triggers || [])
     {
         const scratch = BaseFace();
         const scratchStatuses = [];
-        AddEffectsToFace(scratch, scratchStatuses, trigger.do, def, scoring);
+        AddEffectsToFace(scratch, scratchStatuses, project(trigger.do), def, scoring);
         for (const key of TRIGGER_FACE_KEYS)
         {
             face[key] = (face[key] || 0) + (scratch[key] || 0) * scale;
@@ -267,7 +267,20 @@ export function CardDefinitionToScoreFace(
 
     const statuses = [];
     AddEffectsToFace(face, statuses, def.effects, def, scoring);
-    AddTriggerEffects(face, statuses, def, scoring);
+    // A trigger's effects take the same mechanical-value projection as the card's own effects.
+    const { triggers: ownTriggers, ...withoutTriggers } = def;
+    const projectEffects = (effects) => ProjectCardMechanicalValues(
+        {
+            ...withoutTriggers,
+            effects,
+        },
+        {
+            registries: reference.registries,
+            rules: OwnValueRules(reference.rules),
+            projectionScope,
+        },
+    ).card.effects;
+    AddTriggerEffects(face, statuses, def, scoring, projectEffects);
     face.statuses = statuses;
     if (def.ramp && !face.tags.includes('ramp.honed'))
     {
