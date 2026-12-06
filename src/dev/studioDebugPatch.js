@@ -442,6 +442,8 @@ export function CreatePatcher({
     }
 
     return {
+        // The next number in the fight's apply order, taken by a debug action that worked too.
+        TakeSequence: nextSequence,
         // Applies changes at once, for a replay that is already at a safe point; returns the
         // failures. It takes an apply number like any other edit, so a later send sorts after.
         Apply(changes)

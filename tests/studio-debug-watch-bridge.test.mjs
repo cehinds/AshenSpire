@@ -350,7 +350,8 @@ test('a replayed debug action reports its result and its way back, at its comman
     assert.equal(result.payload.replayed, true);
     assert.equal(result.payload.ok, true);
     assert.equal(result.payload.action, SET_HP_ACTION);
-    assert.equal(result.payload.at, 0, 'it ran before any command');
+    assert.equal(result.payload.at, 1, 'the count after the action');
+    assert.equal(result.payload.sequence, 1, 'the first apply in the fight');
     assert.equal(enemy.hp, REPLAYED_HP);
     assert.ok(result.payload.revert, 'its way back was worked out before it ran');
     assert.equal(result.payload.revert.args.value, before, 'the way back restores the HP it had');

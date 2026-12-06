@@ -527,29 +527,35 @@ function createBridge(win, params, builders)
             return;
         }
         // A step is a command, or { patch } for a live edit made at that point of the fight.
-        let commandsBefore = view.fightCommands;
-        release(commands.map((step, index) =>
-        {
-            const at = commandsBefore;
-            commandsBefore += step.patch
-                ? FIRST_COMMAND
-                : ONE_STEP;
-            return {
+        release(commands.map((step, index) => (
+            {
                 id: `${watch.replay.holdIdPrefix}${index + ONE_STEP}`,
                 combat: view.combat,
                 ...(step.patch
                     ? { patch: step.patch }
                     : { intent: step }),
-                ...replayedActionFields(view.combat, step, at),
+                ...replayedActionFields(view.combat, step),
                 replayEnd: index === commands.length - ONE_STEP,
                 replayCount: commands.length,
-            };
-        }));
+            }
+        )));
+    }
+
+    // An action reports where in the fight it ran (the command count after it, and its number in
+    // the fight's apply order, shared with live edits), so Studio can order undo by that.
+    function placeOfAction(failure)
+    {
+        return {
+            at: view.fightCommands,
+            sequence: failure
+                ? null
+                : patcher.TakeSequence(),
+        };
     }
 
     // A debug action in a replay reports its result and its way back like a live one, marked as
-    // replayed and placed at the command count it ran at, so the adopted journal can undo it.
-    function replayedActionFields(combat, step, at)
+    // replayed, so the adopted journal can undo it.
+    function replayedActionFields(combat, step)
     {
         if (step.type !== debugActions.intentType)
         {
@@ -574,7 +580,7 @@ function createBridge(win, params, builders)
                 message: failure?.message ?? null,
                 revert,
                 replayed: true,
-                at,
+                ...placeOfAction(failure),
             }),
         };
     }
@@ -624,6 +630,7 @@ function createBridge(win, params, builders)
                 ok: !failure,
                 message: failure?.message ?? null,
                 revert,
+                ...placeOfAction(failure),
             }),
         }]);
     }

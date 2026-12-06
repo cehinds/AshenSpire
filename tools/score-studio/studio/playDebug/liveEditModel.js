@@ -283,14 +283,14 @@ export function StartPatches(journal, baselines, kinds)
 
 /**
  * The undo items (journal entries and tracked actions) in the order they happened: by the number
- * of commands that had run, then the game's edit sequence. An action has no sequence, so it comes
- * after the edits made at the same point. Pure; keeps the order of items that tie.
+ * of commands that had run, then the game's apply sequence, which edits and actions share. Pure;
+ * keeps the order of items that tie.
  */
 export function InUndoOrder(items)
 {
-    const sequenceOf = (item) => item.sequence ?? Infinity;
+    const sequenceOf = (item) => item.sequence ?? NONE;
     return [...items].sort((first, second) => (
-        first.at - second.at || (sequenceOf(first) - sequenceOf(second) || NONE)
+        first.at - second.at || sequenceOf(first) - sequenceOf(second)
     ));
 }
 

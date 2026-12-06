@@ -79,23 +79,24 @@ test('changed paths light the Inspector fields that show them', () =>
     assert.deepEqual(MarkedFields('card', ['effects.0.amount']), []);
 });
 
-test('the undo log is in command order, edits before the action made at the same point', () =>
+test('the undo log is in command order, then apply sequence, for edits and actions alike', () =>
 {
-    const edit = {
-        at: 1,
-        sequence: 2,
-    };
     const earlier = {
         at: 0,
-        revert: {},
+        sequence: 1,
     };
     const action = {
         at: 1,
+        sequence: 2,
         revert: {},
+    };
+    const edit = {
+        at: 1,
+        sequence: 3,
     };
     const later = {
         at: 2,
-        sequence: 1,
+        sequence: 4,
     };
-    assert.deepEqual(InUndoOrder([later, action, edit, earlier]), [earlier, edit, action, later]);
+    assert.deepEqual(InUndoOrder([later, edit, action, earlier]), [earlier, action, edit, later]);
 });
