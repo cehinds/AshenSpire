@@ -34,6 +34,11 @@ const KIND_LIVE = 'live';
 const TEXT_ROOT = 'workspaceHosted.live';
 const NONE = 0;
 const ONE = 1;
+const { refusals, logLevels, logSource, texts, entryStates } = timing;
+const ENTRY_KEPT = entryStates.kept;
+const ENTRY_SETTLED = entryStates.settled;
+const ENTRY_REVERTED = entryStates.reverted;
+const ENTRY_OPEN = entryStates.open;
 const NO_TEXT = null;
 const keyOf = (kind, id) => `${kind}:${id}`;
 const listeners = new Set();
@@ -51,10 +56,6 @@ const store = {
     holding: false,
     rewinding: false,
     keptAt: 0,
-    keptEntries: new WeakSet(),
-    settledEntries: new WeakSet(),
-    revertedBy: new WeakMap(),
-    revertGroup: null,
     requests: 0,
     busy: false,
 };
@@ -175,23 +176,79 @@ function patchChange(change, record)
     };
 }
 
-function send(changes, { group = null } = {})
+// Why a change cannot go to the game now, or null: the caller handles a refusal, never a drop.
+function refusalOf()
 {
-    if (changes.length === NONE || !PlayDebugState().ready || store.rewinding || store.holding)
+    if (store.holding)
     {
-        return;
+        return refusals.holding;
+    }
+    if (store.rewinding)
+    {
+        return refusals.rewinding;
+    }
+    return PlayDebugState().ready
+        ? null
+        : refusals.notReady;
+}
+
+function logLine(level, message)
+{
+    OutputLog.Add({
+        level,
+        source: logSource,
+        message,
+        time: Date.now(),
+    });
+}
+
+function warnNotSent(changes, reason)
+{
+    changes.forEach((change) =>
+        logLine(
+            logLevels.warn,
+            say(texts.notSent, {
+                id: change.id ?? change.path,
+                reason: say(`${texts.refused}.${reason}`),
+            }),
+        )
+    );
+}
+
+// Returns the refusal reason when the game cannot take the changes now, else null once sent.
+function send(changes, { reverts = null } = {})
+{
+    if (changes.length === NONE)
+    {
+        return null;
+    }
+    const refusal = refusalOf();
+    if (refusal)
+    {
+        return refusal;
     }
     // An edit is journaled only when the game says it applied, so it waits here until then.
     captureSessionBaselines(changes);
     store.requests += 1;
     store.pending.set(store.requests, {
         changes: structuredClone(changes),
-        group,
+        reverts,
     });
     SendPlayDebug(patch.toGame.apply, {
         requestId: store.requests,
         changes,
     });
+    return null;
+}
+
+// A refused change is said in the Output; it is never dropped without a word.
+function sendOrWarn(changes)
+{
+    const refusal = send(changes);
+    if (refusal)
+    {
+        warnNotSent(changes, refusal);
+    }
 }
 
 function isPatchable(change)
@@ -232,7 +289,7 @@ export function RecomputeLiveChanges()
     const found = recordChanges();
     store.changes = found;
     // A replay being loaded plays its own commands: nothing open is sent until it is adopted.
-    if (!store.holding)
+    if (!refusalOf())
     {
         send(pendingPatches(found));
     }
@@ -293,9 +350,6 @@ function startJournal()
     store.journal = [];
     store.sessionBaselines = new Map();
     store.pending = new Map();
-    store.keptEntries = new WeakSet();
-    store.settledEntries = new WeakSet();
-    store.revertedBy = new WeakMap();
     store.undoLog = [];
     store.held = [];
     store.fightBaseline = store.baseline;
@@ -319,7 +373,10 @@ export function CaptureLiveBaseline({ keepJournal = false } = {})
     {
         startJournal();
     }
-    store.journal.forEach((entry) => store.keptEntries.add(entry));
+    store.journal.forEach((entry) =>
+    {
+        entry.kept = true;
+    });
     store.pending.forEach((request) =>
     {
         request.kept = true;
@@ -353,13 +410,14 @@ export function AdoptReplay(record, count)
             structuredClone(entry),
         )
     );
-    store.journal = structuredClone((record.patches ?? []).filter((entry) => entry.at <= count));
+    store.journal = structuredClone((record.patches ?? []).filter((entry) => entry.at <= count))
+        .map(withEntryId);
     store.undoLog = [...store.journal];
     store.keptAt = NONE;
     const adopted = adoptedCards(new Map(carried), openCards);
     store.holding = false;
     // The edits open before the load are sent now as ordinary changes, journaled where applied.
-    send(open);
+    sendOrWarn(open);
     notify();
     RecomputeLiveChanges();
     return adopted;
@@ -407,7 +465,7 @@ export function ReleaseReplayHold()
     store.holding = false;
     const open = store.held;
     store.held = [];
-    send(open);
+    sendOrWarn(open);
     RecomputeLiveChanges();
 }
 
@@ -449,7 +507,7 @@ function submitValueChange(change)
     }
     else
     {
-        send([change]);
+        sendOrWarn([change]);
     }
     notify();
 }
@@ -464,11 +522,39 @@ export function SetLiveValue(path, value, before)
     }));
 }
 
+// What a journal entry is, read from the journal alone so a saved replay says the same: kept by
+// Keep, a restore (settled), taken back by a confirmed restore, or still open. A restore counts
+// once it covers every value change of the entry it reverts.
+function entryState(entry)
+{
+    if (entry.kept)
+    {
+        return ENTRY_KEPT;
+    }
+    if (entry.reverts)
+    {
+        return ENTRY_SETTLED;
+    }
+    const wanted = entry.changes.filter(isValueChange).length;
+    const restored = store.journal
+        .filter((candidate) => candidate.reverts === entry.id)
+        .reduce((total, candidate) => total + candidate.changes.length, NONE);
+    return restored > NONE && restored >= wanted
+        ? ENTRY_REVERTED
+        : ENTRY_OPEN;
+}
+
 function isOpenEntry(entry)
 {
-    return !store.keptEntries.has(entry)
-        && !store.settledEntries.has(entry)
-        && !isReverted(entry);
+    return entryState(entry) === ENTRY_OPEN;
+}
+
+function withEntryId(entry)
+{
+    return {
+        ...entry,
+        id: entry.id ?? globalThis.crypto.randomUUID(),
+    };
 }
 
 function isValueChange(change)
@@ -478,7 +564,7 @@ function isValueChange(change)
 
 function isSending(request)
 {
-    return !request.kept && !request.group && !request.cancelled;
+    return !request.kept && !request.reverts && !request.cancelled;
 }
 
 // The value edits not yet kept or taken back: the confirmed ones, those on their way, and those
@@ -524,11 +610,13 @@ export function LiveChanges()
     const { live, defs } = valueMarks();
     const counts = CountChanges(records);
     const acted = store.undoLog.filter(isAction);
+    const reverting = store.journal.filter(isReverting).length;
     return {
         records,
         live,
         acted,
         defs,
+        reverting,
         counts: {
             total: counts.total + live.length + acted.length + defs.length,
             applied: counts.applied + live.length + acted.length + defs.length,
@@ -580,19 +668,18 @@ function journalConfirmed(payload)
     {
         return;
     }
-    const entry = {
+    const entry = withEntryId({
         at: payload.at,
         sequence: payload.sequence,
         changes,
-    };
+    });
     if (request.kept)
     {
-        store.keptEntries.add(entry);
+        entry.kept = true;
     }
-    if (request.group)
+    if (request.reverts)
     {
-        store.settledEntries.add(entry);
-        request.group.restores.push(entry);
+        entry.reverts = request.reverts;
     }
     store.undoLog.push(entry);
     store.journal.splice(insertPoint(entry), NONE, entry);
@@ -606,8 +693,12 @@ function journalConfirmed(payload)
 // edit is in the journal, and its value changes are taken back now, journaled as a revert.
 function takeBackLateApply(entry)
 {
-    const group = startRevertGroup([entry]);
-    entry.changes.filter(isValueChange).reverse().forEach((change) => SendUndo(change, group));
+    entry.changes.filter(isValueChange).reverse().forEach((change) =>
+        SendUndo({
+            ...change,
+            reverts: entry.id,
+        })
+    );
 }
 
 // Entries sit in the order the game applied them: by command count, then by apply sequence.
@@ -634,22 +725,17 @@ function onResult(payload)
     journalConfirmed(payload);
     if (payload?.deferred)
     {
-        OutputLog.Add({
-            level: 'info',
-            source: 'game',
-            message: say(`reasons.${payload.deferred}`),
-            time: Date.now(),
-        });
+        logLine(logLevels.info, say(`${texts.reasons}.${payload.deferred}`));
     }
-    (cancelled ? [] : payload?.failed ?? []).forEach((failure) => OutputLog.Add({
-        level: 'warn',
-        source: 'game',
-        message: say('notApplied', {
-            id: failure.id,
-            reason: say(`reasons.${failure.reason}`),
-        }),
-        time: Date.now(),
-    }));
+    (cancelled ? [] : payload?.failed ?? []).forEach((failure) =>
+        logLine(
+            logLevels.warn,
+            say(texts.notApplied, {
+                id: failure.id,
+                reason: say(`${texts.reasons}.${failure.reason}`),
+            }),
+        )
+    );
 }
 
 // A new fight starts from what the game loaded: a change still open is sent again, otherwise this
@@ -689,7 +775,7 @@ function onFight()
         notify();
         return;
     }
-    send(openDefs);
+    sendOrWarn(openDefs);
     RecomputeLiveChanges();
 }
 
@@ -764,7 +850,12 @@ function undoHistory()
     return store.undoLog.filter(isUndoable).flatMap((item) =>
         isAction(item)
             ? [item]
-            : item.changes.filter(isValueChange)
+            : item.changes.filter(isValueChange).map((change) => (
+                {
+                    ...change,
+                    reverts: item.id,
+                }
+            ))
     ).reverse();
 }
 
@@ -782,45 +873,39 @@ function cancelPending()
     }
 }
 
-// The edits a Revert all takes back, and the entries that revert them. The edits count as taken
-// back while a revert is on its way or in the journal: a rewind that drops the revert brings the
-// edit, and its mark, back.
-function startRevertGroup(entries)
+// An open edit whose restore is on its way to the game.
+function isReverting(entry)
 {
-    const group = { restores: [] };
-    entries.forEach((entry) => store.revertedBy.set(entry, group));
-    return group;
+    return entryState(entry) === ENTRY_OPEN
+        && [...store.pending.values()].some((request) => request.reverts === entry.id);
 }
 
-function isReverted(entry)
-{
-    const group = store.revertedBy.get(entry);
-    return Boolean(group)
-        && (group.restores.length === NONE
-            || group.restores.some((restore) => store.journal.includes(restore)));
-}
-
-/** The undo history, newest first; taking it settles every edit so far, so none undoes twice. */
+/** The undo history, newest first; Revert all sends each edit's restore, journaled as a revert. */
 export function TakeUndoHistory()
 {
     const history = undoHistory();
-    store.revertGroup = startRevertGroup(store.journal.filter(isOpenEntry));
     cancelPending();
-    store.undoLog = [];
+    // Edits held for a replay load were never sent, so reverting them just drops them.
+    store.held = store.held.filter((change) => !isValueChange(change));
+    store.undoLog = store.undoLog.filter((item) => !isAction(item));
     notify();
     return history;
 }
 
 /** Sends the change that takes one value edit of the history back, as settled. */
-export function SendUndo(change, group = store.revertGroup)
+export function SendUndo({ reverts, ...change })
 {
-    send([
+    const refusal = send([
         {
             ...change,
             value: change.before,
             before: change.value,
         },
-    ], { group });
+    ], { reverts });
+    if (refusal)
+    {
+        warnNotSent([change], refusal);
+    }
 }
 
 /** Forgets the acted changes without taking them back (Keep). */

@@ -4,11 +4,7 @@ import config from './liveEditUi.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { DomEvent } from '../kit/dom.js';
 import { El } from '../workspace/kit/el.js';
-import {
-    KeepLiveChanges,
-    RestartWithChanges,
-    RevertLiveChanges,
-} from './liveEditActions.js';
+import { KeepLiveChanges, RestartWithChanges, RevertLiveChanges } from './liveEditActions.js';
 import { IsLiveBusy, LiveChanges, SubscribeLiveChanges } from './liveEditState.js';
 
 const { classes, tags } = config;
@@ -52,7 +48,7 @@ function countText(total)
 
 function paint(bar)
 {
-    const { counts } = LiveChanges();
+    const { counts, reverting } = LiveChanges();
     bar.hidden = counts.total === NONE;
     if (bar.hidden)
     {
@@ -72,6 +68,12 @@ function paint(bar)
         button(words('keep'), words('keepTip'), KeepLiveChanges, classes.primary),
         button(words('revert'), words('revertTip'), RevertLiveChanges),
     ];
+    if (reverting > NONE)
+    {
+        parts.push(
+            El(tags.text, classes.restart, words(config.revertingWord, { count: reverting })),
+        );
+    }
     if (counts.restart > NONE)
     {
         parts.push(

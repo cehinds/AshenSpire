@@ -381,6 +381,7 @@
       "revert": "Revert all",
       "revertTip": "Put the records and the fight back as they were when it began. Undo takes this back.",
       "restartCount": "{count} need a restart",
+      "revertingCount": "{count} reverting",
       "restart": "Restart fight with changes",
       "restartTip": "Write the Game rules drafts and play a new fight that reads them.",
       "region": "Live changes"
@@ -399,6 +400,13 @@
       "tip": "Changed in this fight. Keep or Revert all in the Playtest bar."
     },
     "notApplied": "Live change not applied: {id} ({reason})",
+    "notSent": "Live change not sent: {id} ({reason})",
+    "refused": {
+      "$note": "Why Studio could not send a change to the game now.",
+      "holding": "a replay is loading",
+      "rewinding": "a rewind is running",
+      "notReady": "the game is not ready"
+    },
     "reasons": {
       "$note": "Why the game did not apply a change; the keys are the protocol's patch.reasons.",
       "noFight": "no fight is showing",

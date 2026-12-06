@@ -1313,6 +1313,152 @@ async function assertCardRestorationSurvivesCancel(browser, server)
     await page.close();
 }
 
+function setLiveHp(page, value, before)
+{
+    return page.evaluate(async (call) =>
+    {
+        window.liveState = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        window.liveState.SetLiveValue(call.path, call.value, call.before);
+    }, {
+        path: HP_PATH,
+        value,
+        before,
+    });
+}
+
+function revertingCount(page)
+{
+    return page.evaluate(() => window.liveState.LiveChanges().reverting);
+}
+
+// A revert that has not landed hides nothing: the edit stays marked and a second Revert all sends
+// its restore again, until a restore is confirmed in the journal.
+async function assertUnlandedRevertKeepsTheEdit(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const full = (await EngineFight(page)).enemyHp;
+    await setLiveHp(page, EDITED_GAME_HP, full);
+    await waitForJournalLength(page, 1);
+    await holdMessages(page, { toGame: true });
+    await revertAllInState(page);
+    assert.equal((await openLiveMarks(page)).length, 1, 'the edit stays marked while it reverts');
+    assert.equal(await revertingCount(page), 1, 'and says so');
+    await revertAllInState(page);
+    assert.equal(
+        await page.evaluate(() => window.heldMessages.length),
+        2,
+        'a second Revert all still has the edit to undo',
+    );
+    await page.evaluate(() => window.releaseToGame());
+    await page.waitForFunction(() => window.liveState.PendingApplyIds().length === 0, null, {
+        timeout: 30000,
+    });
+    await Pause(1000);
+    assert.equal((await EngineFight(page)).enemyHp, full, 'the restore landed');
+    assert.deepEqual(await openLiveMarks(page), [], 'a confirmed restore clears the mark');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+// The restore answers as failed: the edit was never taken back, so it is marked and undoable.
+async function assertFailedRevertLeavesTheEditVisible(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const full = (await EngineFight(page)).enemyHp;
+    await setLiveHp(page, EDITED_GAME_HP, full);
+    await waitForJournalLength(page, 1);
+    await holdMessages(page, { toGame: true });
+    await revertAllInState(page);
+    await page.evaluate(async () =>
+    {
+        const protocol =
+            (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
+        const [message] = window.heldMessages[0];
+        window.dispatchEvent(new MessageEvent('message', {
+            data: {
+                ...message,
+                kind: protocol.patch.toStudio.result,
+                payload: {
+                    requestId: message.payload.requestId,
+                    at: 0,
+                    sequence: null,
+                    applied: 0,
+                    befores: [null],
+                    failed: [{ id: 'hp', index: 0, reason: protocol.patch.reasons.timeout }],
+                },
+            },
+            source: document.getElementById('play-game-frame').contentWindow,
+            origin: location.origin,
+        }));
+    });
+    await page.waitForFunction(() => window.liveState.PendingApplyIds().length === 0, null, {
+        timeout: 30000,
+    });
+    assert.equal((await openLiveMarks(page)).length, 1, 'the failed revert leaves the mark');
+    assert.equal(await revertingCount(page), 0, 'nothing is reverting any more');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+// Revert all during a replay load drops the edits held for it, so none is sent after adopt.
+async function assertRevertAllClearsHeldEdits(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const full = (await EngineFight(page)).enemyHp;
+    await holdMessages(page, { toGame: true });
+    await page.evaluate(async () =>
+    {
+        window.liveState = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        window.liveState.MarkReplayLoad();
+    });
+    await setLiveHp(page, EDITED_GAME_HP, full);
+    assert.equal((await openLiveMarks(page)).length, 1, 'the edit is held for the load');
+    await revertAllInState(page);
+    assert.deepEqual(await openLiveMarks(page), [], 'Revert all clears the held edit');
+    await page.evaluate(() => window.liveState.ReleaseReplayHold());
+    await Pause(500);
+    assert.equal(await page.evaluate(() => window.heldMessages.length), 0, 'nothing is sent');
+    assert.equal((await EngineFight(page)).enemyHp, full, 'the game never saw it');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+const DAMAGED_HP = 5;
+
+// A reverted edit stays reverted in a saved replay: the journal carries the link, so after a
+// save and load nothing is open and Revert all does not heal the damage that came after.
+async function assertRevertSurvivesSaveAndLoad(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const full = (await EngineFight(page)).enemyHp;
+    await setLiveHp(page, EDITED_GAME_HP, full);
+    await waitForJournalLength(page, 1);
+    await revertAllInState(page);
+    await waitForJournalLength(page, 2);
+    assert.equal((await EngineFight(page)).enemyHp, full, 'Revert all restored it');
+    await RunDebugActionInStudio(page, 'setHp', {
+        targetId: ENEMY_ID,
+        value: DAMAGED_HP,
+    });
+    await Pause(1000);
+    const saved = await page.evaluate(() => window.liveState.LiveJournal());
+    assert.equal(saved[1].reverts, saved[0].id, 'the restore names the edit it reverts');
+    const loadSaved = (patches) =>
+        page.evaluate((entries) =>
+        {
+            window.liveState.AdoptReplay({ patches: entries }, Number.MAX_SAFE_INTEGER);
+            return window.liveState.LiveChanges().live.length;
+        }, patches);
+    assert.equal(await loadSaved(saved), 0, 'after save and load nothing is open');
+    await revertAllInState(page);
+    await Pause(1000);
+    assert.equal((await EngineFight(page)).enemyHp, DAMAGED_HP, 'Revert all heals nothing');
+    const old = saved.map(({ changes, at, sequence }) => ({ changes, at, sequence }));
+    assert.ok(await loadSaved(old) > 0, 'an old save without the links loads as before');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 // A replay that changed a card is shown in Studio too: the editor holds the replay's value as an
 // unkept change against the replay's original, so Revert all and Keep can act on it.
 async function assertAdoptedCardShowsInStudio(browser, server)
@@ -1451,6 +1597,10 @@ async function run()
         await assertCancelledEditNeverApplies(browser, server);
         await assertLateApplyIsRevertedAtOnce(browser, server);
         await assertCardRestorationSurvivesCancel(browser, server);
+        await assertUnlandedRevertKeepsTheEdit(browser, server);
+        await assertFailedRevertLeavesTheEditVisible(browser, server);
+        await assertRevertAllClearsHeldEdits(browser, server);
+        await assertRevertSurvivesSaveAndLoad(browser, server);
         await assertAdoptedCardShowsInStudio(browser, server);
         await assertUndoUsesTheGamesBefore(browser, server);
         await assertDeferredEditRevertsToWhatTheGameHeld(browser, server);

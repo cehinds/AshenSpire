@@ -9,6 +9,28 @@
     "$note": "The kinds of record the game can patch (the protocol's patch.records). A change to any other kind is restart whatever its rule says, until the game can patch it.",
     "list": ["card"]
   },
+  "refusals": {
+    "$note": "Why Studio cannot send a change to the game now; the keys of the text group workspaceHosted.live.refused.",
+    "holding": "holding",
+    "rewinding": "rewinding",
+    "notReady": "notReady"
+  },
+  "entryStates": {
+    "$note": "What a journal entry is, read from the journal alone.",
+    "kept": "kept",
+    "settled": "settled",
+    "reverted": "reverted",
+    "open": "open"
+  },
+  "logLevels": { "info": "info", "warn": "warn" },
+  "logSource": "game",
+  "texts": {
+    "$note": "Keys of the Output lines under workspaceHosted.live.",
+    "notSent": "notSent",
+    "notApplied": "notApplied",
+    "refused": "refused",
+    "reasons": "reasons"
+  },
   "ignoreKeyPrefix": "_",
   "$note_ignoreKeyPrefix": "Keys that start with this are Studio's own bookkeeping, not part of the record.",
   "pathSeparator": ".",

@@ -16,6 +16,7 @@
     "text": "span",
     "button": "button"
   },
+  "revertingWord": "revertingCount",
   "regionRole": "region",
   "separator": "·"
 }
