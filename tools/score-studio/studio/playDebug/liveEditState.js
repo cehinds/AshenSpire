@@ -356,6 +356,15 @@ export function SubscribeLiveChanges(listener)
 
 function onResult(payload)
 {
+    if (payload?.deferred)
+    {
+        OutputLog.Add({
+            level: 'info',
+            source: 'game',
+            message: say(`reasons.${payload.deferred}`),
+            time: Date.now(),
+        });
+    }
     (payload?.failed ?? []).forEach((failure) => OutputLog.Add({
         level: 'warn',
         source: 'game',

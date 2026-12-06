@@ -412,7 +412,8 @@
       "fighterDown": "that fighter is down",
       "zeroHp": "0 HP is Kill; use the Kill action",
       "notBuilt": "the game did not build it",
-      "timeout": "the fight never reached a safe point"
+      "timeout": "the fight never reached a safe point",
+      "waitingOnChoice": "the fight is waiting for a choice, so what the edit set off runs once it is answered"
     },
     "edit": {
       "$note": "Editing a fighter value in Watch.",

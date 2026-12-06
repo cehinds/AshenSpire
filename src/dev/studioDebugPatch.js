@@ -240,8 +240,9 @@ function applyRecords(combat, builders, changes)
     return failures;
 }
 
-function applyAll(combat, builders, changes)
+function applyAll(combat, builders, changes, notes = [])
 {
+    const queuedBefore = combat.queue.length;
     const failures = applyRecords(combat, builders, changes);
     changes.filter((change) => change.kind === patch.kinds.def).forEach((change) =>
     {
@@ -265,7 +266,11 @@ function applyAll(combat, builders, changes)
             });
         }
     });
-    SettleQueue(combat);
+    const deferred = !SettleQueue(combat, queuedBefore) && combat.queue.length > queuedBefore;
+    if (deferred)
+    {
+        notes.push(patch.reasons.waitingOnChoice);
+    }
     return failures;
 }
 
@@ -279,13 +284,14 @@ export function CreatePatcher({
     applied,
 })
 {
-    function finish(request, failures)
+    function finish(request, failures, notes = [])
     {
         const screen = screenOf(combat());
         screen?.Refresh?.();
         applied?.();
         post(toStudio.result, {
             requestId: request.requestId,
+            deferred: notes[FIRST] ?? null,
             applied: request.changes.length - failures.length,
             failed: failures.map((failure) => (
                 {
@@ -325,7 +331,9 @@ export function CreatePatcher({
             win.setTimeout(() => attempt(request, tries + ONE), patch.safePoint.retryMs);
             return;
         }
-        finish(request, applyAll(fight, builders, request.changes));
+        const notes = [];
+        const failures = applyAll(fight, builders, request.changes, notes);
+        finish(request, failures, notes);
     }
 
     return {

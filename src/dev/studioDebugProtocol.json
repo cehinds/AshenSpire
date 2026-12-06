@@ -211,7 +211,8 @@
       "fighterDown": "fighterDown",
       "zeroHp": "zeroHp",
       "notBuilt": "notBuilt",
-      "timeout": "timeout"
+      "timeout": "timeout",
+      "waitingOnChoice": "waitingOnChoice"
     }
   },
   "act": {

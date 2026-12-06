@@ -1088,10 +1088,23 @@ function executeForOwner(combat, action)
     combat.runForSeat(owner, () => A.executeAction(combat, action));
 }
 
-// Lets what a live edit queued (a boss phase, a trigger) settle the way a command's actions do.
-export function SettleQueue(combat)
+// True while the fight waits on the player: a card choice, a reaction or an ability being played.
+export function WaitingOnChoice(combat)
 {
+    return Boolean(combat.pendingReaction || combat.pendingAbilityPlay || hasCardChoice(combat));
+}
+
+// Lets what a live edit queued (a boss phase, a trigger) settle the way a command's actions do.
+// Nothing runs while the fight waits on a choice, or when actions were already queued before the
+// edit: those belong to a command still resolving and run when it goes on. Returns whether it ran.
+export function SettleQueue(combat, queuedBefore = 0)
+{
+    if (queuedBefore > 0 || WaitingOnChoice(combat))
+    {
+        return false;
+    }
     drainQueue(combat);
+    return true;
 }
 
 function drainQueue(combat)
