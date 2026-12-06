@@ -21723,7 +21723,8 @@
         "a page reaches the child Studio follows, even past the usual page": true,
         "a page is never larger than the configured maximum": true,
         "a trigger firing names the card, status or relic that carries it": true,
-        "a request for a record the fight no longer holds answers with nothing": true
+        "a request for a record the fight no longer holds answers with nothing": true,
+        "a reference to a cause in an earlier fight is refused, never answered from this one": true
       }
     },
     "tests/studio-debug-inspect-model.test.mjs": {

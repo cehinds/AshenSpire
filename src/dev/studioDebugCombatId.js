@@ -2,14 +2,16 @@
 // against another one. A combat built again for a rewind is a new combat and gets a new name.
 import { studioDebugProtocol as protocol } from '../content/generated/studioDebugProtocol.js';
 
-const { idPrefix } = protocol.causeRef;
-const FIRST_NUMBER = 1;
+const {
+    idPrefix,
+    firstNumber,
+    tokenRadix,
+    tokenStart,
+} = protocol.causeRef;
 const names = new WeakMap();
-const TOKEN_RADIX = 36;
-const TOKEN_START = 2;
 // A reloaded game counts from 1 again, so each page also has its own token.
-const pageToken = Math.random().toString(TOKEN_RADIX).slice(TOKEN_START);
-const counter = { next: FIRST_NUMBER };
+const pageToken = Math.random().toString(tokenRadix).slice(tokenStart);
+const counter = { next: firstNumber };
 
 /** The name of this combat, made the first time it is asked for. */
 export function CombatIdOf(combat)
@@ -21,7 +23,7 @@ export function CombatIdOf(combat)
     if (!names.has(combat))
     {
         names.set(combat, `${idPrefix}${pageToken}-${counter.next}`);
-        counter.next += FIRST_NUMBER;
+        counter.next += firstNumber;
     }
     return names.get(combat);
 }

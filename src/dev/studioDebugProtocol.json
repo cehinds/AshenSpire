@@ -91,7 +91,10 @@
     "$note": "A cause id counts from 1 in each mounted combat, so a reference to one also names its combat. The game mints the combat id; a request that names another combat is refused with stale set.",
     "combatField": "combatId",
     "staleField": "stale",
-    "idPrefix": "combat-"
+    "idPrefix": "combat-",
+    "firstNumber": 1,
+    "tokenRadix": 36,
+    "tokenStart": 2
   },
   "inspectMessages": {
     "$note": "The messages of inspect and the cause chain view. Studio draws the outline and tip, so the game sends only what it found under the pointer.",
