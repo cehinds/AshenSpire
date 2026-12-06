@@ -64,23 +64,10 @@ function cardOwners(ctx)
     ];
 }
 
-// The piles whose cards may fire: the configured zones, or, when reserving, every pile the seat owns
-// (a card can move into a zone during the action, so the reservation is a superset of what can fire).
-function zonesFor(ctx, owner, reserve)
-{
-    if (!reserve)
-    {
-        return CardTriggerZones(ctx);
-    }
-    return CardTriggerZones(ctx).length
-        ? Object.keys(owner.piles || {})
-        : [];
-}
-
-function rowsForOwner(ctx, owner, ownerKey, eventType, reserve)
+function rowsForOwner(ctx, owner, ownerKey, eventType)
 {
     const rows = [];
-    for (const zone of zonesFor(ctx, owner, reserve))
+    for (const zone of CardTriggerZones(ctx))
     {
         for (const card of owner.piles?.[zone] || [])
         {
@@ -104,23 +91,20 @@ function rowsForOwner(ctx, owner, ownerKey, eventType, reserve)
 
 /**
  * Live card trigger rows for an event type (every type when null): { key, trigger, owner, origin }. ownerKeyOf names an
- * entity's gate key; onlyEntity limits the rows to that entity's own cards; reserve lists the cards of every pile.
+ * entity's gate key; onlyEntity limits the rows to that entity's own cards.
  */
-export function CardTriggerSources(ctx, eventType, ownerKeyOf, onlyEntity = null, reserve = false)
+export function CardTriggerSources(ctx, eventType, ownerKeyOf, onlyEntity = null)
 {
     return cardOwners(ctx)
         .filter((owner) => owner.entity?.alive !== false)
         .filter((owner) => !onlyEntity || owner.entity === onlyEntity)
-        .flatMap((owner) => rowsForOwner(ctx, owner, ownerKeyOf(owner.entity), eventType, reserve));
+        .flatMap((owner) => rowsForOwner(ctx, owner, ownerKeyOf(owner.entity), eventType));
 }
 
-/** Gate keys of the card triggers outside the live zones, for the range envelope to whitelist (no edges, no sampling). */
-export function CardReservedKeys(ctx, ownerKeyOf, onlyEntity)
+/** True for a gate key a card trigger scheduled under; the range plan treats one with no edge as independent. */
+export function IsCardTriggerKey(key)
 {
-    const live = new Set(CardTriggerSources(ctx, null, ownerKeyOf, onlyEntity).map((row) => row.key));
-    return CardTriggerSources(ctx, null, ownerKeyOf, onlyEntity, true)
-        .map((row) => row.key)
-        .filter((key) => !live.has(key));
+    return typeof key === 'string' && key.startsWith(`${KEY_PREFIX}:`);
 }
 
 /** True when some live card trigger, in any seat, listens for this event type. */

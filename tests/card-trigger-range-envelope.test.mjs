@@ -16,6 +16,7 @@ const DRAW_PILE = 'draw';
 const EXTRA_CARD_ID = 'fixture.range.extra';
 const COPIES = 8;
 const DRAW_STRIKE_ID = 'fixture.range.drawStrike';
+const ADD_STRIKE_ID = 'fixture.range.addStrike';
 const HOOK = {
     on: 'damageDealt',
     once: true,
@@ -44,7 +45,7 @@ const CARD_TRIGGER = {
     ],
 };
 
-function fight({ watcherPile = HAND_PILE, drawFirst = false, extras = null } = {})
+function fight({ watcherPile = HAND_PILE, drawFirst = false, extras = null, addFirst = null } = {})
 {
     const ctx = uncappedCombat(cappedLive());
     ctx.enemies = ctx.enemies.slice(0, 1);
@@ -85,6 +86,19 @@ function fight({ watcherPile = HAND_PILE, drawFirst = false, extras = null } = {
     const fixtures = new Map([
         [FIXTURE_CARD_ID, definition],
         [DRAW_STRIKE_ID, drawStrike],
+        [ADD_STRIKE_ID, {
+            ...base,
+            id: ADD_STRIKE_ID,
+            effects: [
+                {
+                    op: 'addCard',
+                    card: FIXTURE_CARD_ID,
+                    pile: HAND_PILE,
+                    count: 1,
+                },
+                ...base.effects,
+            ],
+        }],
         [EXTRA_CARD_ID, {
             ...base,
             id: EXTRA_CARD_ID,
@@ -103,9 +117,10 @@ function fight({ watcherPile = HAND_PILE, drawFirst = false, extras = null } = {
     // Room in hand, so the draw has somewhere to put the card.
     ctx.piles.hand.length = 0;
     ctx.piles[watcherPile].unshift(watcher);
+    const playedId = (addFirst && ADD_STRIKE_ID) || (drawFirst ? DRAW_STRIKE_ID : strikeId);
     ctx.piles.hand.push({
         instanceId: 'range#strike',
-        cardId: drawFirst ? DRAW_STRIKE_ID : strikeId,
+        cardId: playedId,
         upgraded: false,
     });
     for (let copy = 0; extras && copy < extras.count; copy += 1)
@@ -116,7 +131,7 @@ function fight({ watcherPile = HAND_PILE, drawFirst = false, extras = null } = {
             upgraded: false,
         });
     }
-    ctx.strikeId = drawFirst ? DRAW_STRIKE_ID : strikeId;
+    ctx.strikeId = playedId;
     return ctx;
 }
 
@@ -217,4 +232,13 @@ test('out-of-hand trigger cards draw no random numbers', () =>
         triggers: [RANDOM_RIDER],
     });
     assert.equal(withExtras, counters(null));
+});
+
+test('a card created in hand during the action fires without refusal', () =>
+{
+    const ctx = fight({ addFirst: true });
+    ctx.piles.hand = ctx.piles.hand.filter(card => card.cardId === ctx.strikeId);
+    ctx.player.block = 0;
+    assert.doesNotThrow(() => play(ctx));
+    assert.ok(ctx.player.block >= CARD_BLOCK, 'the created card trigger granted its Block');
 });
