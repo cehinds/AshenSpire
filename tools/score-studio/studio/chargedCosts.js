@@ -11,10 +11,14 @@ import {
     WriteStaminaCost,
 } from '../../../src/model/chargedCost.js';
 import { studioRegistries, UNLOCK_META } from './studioCore.js';
+import {
+    DEFAULT_CLASS_ID,
+    DEFAULT_ENEMY_ID,
+} from './contentIds.js';
 import pricingConfig from './chargedCosts.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
 
-const PRICE_CARD_INSTANCE_PREFIX = 'studio-price-card-';
+const PRICE_CARD_INSTANCE_PREFIX = pricingConfig.priceCardInstancePrefix;
 // One reader per registries object, built on first use; edits reach it through the overrides.
 const readersByRegistries = new WeakMap();
 const pricedCards = { count: 0 };
@@ -87,8 +91,8 @@ function pinCosts(definition, costs)
 
 /** The fight Studio prices cards in and opens its sandbox with. */
 export const ReferenceFight = Object.freeze({
-    defaultClassId: pricingConfig.referenceFight.defaultClassId,
-    enemyId: pricingConfig.referenceFight.enemyId,
+    defaultClassId: pricingConfig.referenceFight.defaultClassId || DEFAULT_CLASS_ID,
+    enemyId: pricingConfig.referenceFight.enemyId || DEFAULT_ENEMY_ID,
     seed: pricingConfig.referenceFight.seed,
 });
 

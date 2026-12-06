@@ -1,11 +1,10 @@
 {
   "$note": "How Score Studio prices a card the way a fight charges it.",
   "referenceFight": {
-    "$note": "The fight Studio prices cards in and opens its sandbox with. A card is priced as its own class when the game has it, else as defaultClassId.",
-    "defaultClassId": "reaver",
-    "enemyId": "wanderingSoldier",
+    "$note": "The fight Studio prices cards in and opens its sandbox with. Default class and enemy ids come from studio/contentIds.js unless overridden here.",
     "seed": 42
   },
+  "priceCardInstancePrefix": "studio-price-card-",
   "xCost": "X",
   "pin": {
     "$note": "An SP or MP typed on a card writes both prices and these fields: costRule fixed stops the cost formula, manaAsWritten makes the engine charge manaCost as written. Un-pinning restores the fields and priceFields from the shipped card.",

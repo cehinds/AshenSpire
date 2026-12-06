@@ -1,0 +1,23 @@
+{
+  "$note": "Profile, unlock, HTML-escape and core-card prefix constants read by studio/studioCore.js.",
+  "profileId": "default",
+  "cardsModule": "cards",
+  "configuredMode": "configured",
+  "customCardPrefix": "custom.",
+  "unlockedRunIds": [
+    "a",
+    "b",
+    "c"
+  ],
+  "htmlEntities": {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;",
+    "'": "&#39;"
+  },
+  "coreCardPrefixes": [
+    "core.",
+    "subclass."
+  ]
+}

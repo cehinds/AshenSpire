@@ -201,9 +201,6 @@
     "tools/score-studio/customDecks.js": {
       "word": 1
     },
-    "tools/score-studio/deckCatalog.js": {
-      "id": 4
-    },
     "tools/score-studio/deckListPanel.js": {
       "import": 1
     },
@@ -326,7 +323,6 @@
       "import": 1
     },
     "tools/score-studio/studio/cardModel.js": {
-      "id": 7,
       "import": 7
     },
     "tools/score-studio/studio/cardText.js": {
@@ -340,9 +336,6 @@
     },
     "tools/score-studio/studio/chargedCosts.js": {
       "import": 6
-    },
-    "tools/score-studio/studio/chargedCosts.json": {
-      "id": 2
     },
     "tools/score-studio/studio/config/storage.json": {
       "word": 1
@@ -466,7 +459,6 @@
       "import": 3
     },
     "tools/score-studio/studio/studioState.js": {
-      "id": 2,
       "import": 2
     },
     "tools/score-studio/studio/studioUis.js": {
@@ -543,9 +535,6 @@
     },
     "tools/score-studio/studioText/sandboxTab.json": {
       "word": 1
-    },
-    "tools/score-studio/studioText/toolsDialogs.json": {
-      "id": 4
     },
     "tools/score-studio/studioText/workspaceExplorer.json": {
       "word": 1
