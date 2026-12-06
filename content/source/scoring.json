@@ -4637,6 +4637,16 @@
     "areaTag": "targeting:area",
     "triggerScale": 1,
     "triggerScaleNote": "Share of its normal score a card trigger's effects add: 1 prices them like the card's own effects.",
+    "hybridMagicShare": 0.5,
+    "scoreMatchTolerance": 0.05,
+    "maxStacks": 30,
+    "maxAmount": 99,
+    "tagDefaults": {
+      "upgradeMultiplier": 0.1,
+      "maxStacks": 3,
+      "stackGrowthBase": 2,
+      "improvedMult": 1.1
+    },
     "exact": {
       "burn": "tri(n) x (1 + tickDamageTakenPerStack x D)",
       "venom": "tri(n)",

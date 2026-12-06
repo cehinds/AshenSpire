@@ -53,6 +53,10 @@ import {
     BarrierPoisePerStack,
     StatusLabel,
 } from './statusLabels.js';
+import {
+    MaxAmountLimit,
+    MaxStacksLimit,
+} from './scoringRules.js';
 import { RenderUpgradeRows } from './upgradeRows.js';
 import {
     EffectRowKey,
@@ -85,8 +89,6 @@ const DEFAULT_RARITY = inspectorConfig.defaults.rarity;
 const EffectOp = Object.freeze(inspectorConfig.effectOps);
 const SELF_TARGET = inspectorConfig.targets.self;
 const SPELL_ABILITY = inspectorConfig.spellAbility;
-const MAX_STACKS = inspectorConfig.limits.maxStacks;
-const MAX_AMOUNT = inspectorConfig.limits.maxAmount;
 const DEFAULT_STACKS = inspectorConfig.defaults.stacks;
 const DEFAULT_AMOUNT = inspectorConfig.defaults.amount;
 const rowText = TextGroup(inspectorConfig.textGroups.featureRows);
@@ -286,7 +288,8 @@ function stacksControlHtml(effect, index)
         return formulaHtml(rowText.stacksFormulaTip);
     }
     const stacks = EscapeHtml(SafeNum(effect.stacks, DEFAULT_STACKS));
-    return `<input type="number" min="1" max="${MAX_STACKS}" value="${stacks}" `
+    const maxStacks = EscapeHtml(MaxStacksLimit());
+    return `<input type="number" min="1" max="${maxStacks}" value="${stacks}" `
         + `data-eff-stacks="${index}" />`;
 }
 
@@ -329,7 +332,8 @@ function chargeFieldHtml(
 )
 {
     const value = EscapeHtml(effect[field]);
-    const input = `<input type="number" min="0" max="${MAX_AMOUNT}" value="${value}" `
+    const maxAmount = EscapeHtml(MaxAmountLimit());
+    const input = `<input type="number" min="0" max="${maxAmount}" value="${value}" `
         + `data-eff-charge="${index}" data-charge-field="${field}" />`;
     return `<label>${EscapeHtml(label)}${input}</label>`;
 }
@@ -380,7 +384,8 @@ function amountControlHtml(
     const titleTokens = isDirectStacks
         ? { poisePerStack: BarrierPoisePerStack() }
         : undefined;
-    return `<input type="number" min="0" max="${MAX_AMOUNT}" value="${EscapeHtml(shown)}" `
+    const maxAmount = EscapeHtml(MaxAmountLimit());
+    return `<input type="number" min="0" max="${maxAmount}" value="${EscapeHtml(shown)}" `
         + `data-eff-amt="${index}" title="${text(titleSource, titleTokens)}" />`;
 }
 

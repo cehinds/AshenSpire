@@ -19,6 +19,7 @@ import {
 } from './kit/studioConfig.js';
 import { TextGroup } from './kit/text.js';
 import { FillSelect } from './kit/optionList.js';
+import { MaxRank } from './scoringRules.js';
 
 const GalleryGridId = Object.freeze({
     [GalleryKind.Cards]: DomIds.cardsGrid,
@@ -27,8 +28,6 @@ const GalleryGridId = Object.freeze({
 const RANK_FILTER_ID = galleryConfig.rankFilterId;
 const filterText = TextGroup(galleryConfig.textGroups.cardFilters);
 const poolText = TextGroup(galleryConfig.textGroups.pool);
-// The rank filter's last rank when scoring.json sets no maxRank.
-const DEFAULT_MAX_RANK = galleryConfig.defaultMaxRank;
 const ART_TARGET_ITEMS = galleryConfig.artTargetItems;
 const POOL_LABEL_SELECTOR = galleryConfig.poolLabelSelector;
 // The card field each select offers choices from, and the value a card without it counts as.
@@ -48,7 +47,7 @@ export function GalleryGrid(kind)
 export function PopulateRankFilter()
 {
     const select = document.getElementById(RANK_FILTER_ID);
-    const maxRank = state.scoring.rank?.maxRank ?? DEFAULT_MAX_RANK;
+    const maxRank = MaxRank();
     const ranks = [];
     for (let rank = 0; rank <= maxRank; rank++)
     {
