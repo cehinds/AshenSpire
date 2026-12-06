@@ -72,19 +72,31 @@ function savedFile(saved)
     };
 }
 
+function sourceFileRow(sourceFile)
+{
+    return {
+        path: sourceFile.path,
+        name: sourceFile.path.split(paths.separator).at(LAST),
+        label: sourceFile.label || '',
+        kind: kinds.source,
+        ref: sourceFile.path,
+        changed: Boolean(sourceFile.changed),
+        generated: false,
+    };
+}
+
 /**
  * Every file the explorer lists, from the records. source: { saveFiles: [{ name, path }],
- * cards: [{ id, name, changed }], items: [{ key, name }], decks: [{ id, name }],
- * loadouts: [{ id, name }], classes: [{ id, name }], characters: [{ id, name }], nesting }. The
- * classes share the decks' changed mark. nesting (optional) is what the containment rules nest
- * (explorerHierarchy.js): a nested record's file sits under its parent's, and a read-only class
- * the rules do not nest is not listed.
+ * sourceFiles: [{ path, changed }], cards: [{ id, name, changed }], items: [{ key, name }],
+ * decks: [{ id, name }], loadouts: [{ id, name }], classes: [{ id, name }],
+ * characters: [{ id, name }], nesting }.
  */
 export function ExplorerFiles(source)
 {
     const nesting = source.nesting ?? NO_NESTING;
-    return [
+    const base = [
         ...(source.saveFiles || NO_ITEMS).map(savedFile),
+        ...(source.sourceFiles || NO_ITEMS).map(sourceFileRow),
         ...(source.cards || NO_ITEMS)
             .map((card) => RecordFile(kinds.card, card.id, card.name, card.changed)),
         ...(source.items || NO_ITEMS)
@@ -117,6 +129,16 @@ export function ExplorerFiles(source)
                 nesting,
             )),
     ];
+    const seen = new Set();
+    return base.filter((entry) =>
+    {
+        if (seen.has(entry.path))
+        {
+            return false;
+        }
+        seen.add(entry.path);
+        return true;
+    });
 }
 
 function folderOf(parent, name)
@@ -190,6 +212,15 @@ function byName(first, second)
     return first.name.localeCompare(second.name);
 }
 
+function folderHasChanged(folder)
+{
+    if (folder.files.some((file) => file.changed))
+    {
+        return true;
+    }
+    return Object.values(folder.folders).some(folderHasChanged);
+}
+
 function pushFolderRows(
     folder,
     name,
@@ -205,6 +236,7 @@ function pushFolderRows(
         name,
         depth,
         folded,
+        hasChanged: folderHasChanged(folder),
     });
     if (folded)
     {

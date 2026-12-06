@@ -315,13 +315,13 @@
     "tools/score-studio/studio/faceRulesText.js": {
       "max": 4
     },
-    "tools/score-studio/studio/featureBlocks.js": {
-      "max": 0
-    },
     "tools/score-studio/studio/featureAudit.js": {
       "max": 0
     },
     "tools/score-studio/studio/featureAuditModel.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/featureBlocks.js": {
       "max": 0
     },
     "tools/score-studio/studio/featureDefaults.js": {
@@ -448,6 +448,12 @@
       "max": 0
     },
     "tools/score-studio/studio/git/featureDeploy.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/git/gitChangesPane.js": {
+      "max": 2
+    },
+    "tools/score-studio/studio/git/gitHistoryPane.js": {
       "max": 0
     },
     "tools/score-studio/studio/git/gitList.js": {
@@ -864,6 +870,12 @@
     "tools/score-studio/studio/workspace/code/codeCrumbBar.js": {
       "max": 9
     },
+    "tools/score-studio/studio/workspace/code/codeDiff.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/code/codeDiffView.js": {
+      "max": 2
+    },
     "tools/score-studio/studio/workspace/code/codeDocuments.js": {
       "max": 5
     },
@@ -877,6 +889,9 @@
       "max": 4
     },
     "tools/score-studio/studio/workspace/code/codeInstall.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/workspace/code/codeItemApply.js": {
       "max": 0
     },
     "tools/score-studio/studio/workspace/code/codeJsonPath.js": {

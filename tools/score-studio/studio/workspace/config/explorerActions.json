@@ -114,8 +114,7 @@
       "textKey": "menu.copyName"
     },
     "showInGit": {
-      "textKey": "menu.showInGit",
-      "unavailableKey": "menu.showInGitWhy"
+      "textKey": "menu.showInGit"
     }
   },
   "filters": {
@@ -176,7 +175,8 @@
     "dragOver": "dragover",
     "dragLeave": "dragleave",
     "drop": "drop",
-    "contextMenu": "contextmenu"
+    "contextMenu": "contextmenu",
+    "gameContentSync": "studio:game-content-sync"
   },
   "attributes": {
     "$note": "Attributes the explorer puts on its rows.",

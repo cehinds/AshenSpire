@@ -1,0 +1,34 @@
+{
+  "$note": "Pure line-diff settings for the Code view (codeDiff.js): gutter kinds, unified hunk kinds, context size and DP guard.",
+  "lineBreak": "\n",
+  "zero": 0,
+  "one": 1,
+  "two": 2,
+  "contextLines": 3,
+  "maxMatrixCells": 250000,
+  "changeKind": {
+    "added": "added",
+    "modified": "modified"
+  },
+  "opKind": {
+    "keep": "keep",
+    "add": "add",
+    "del": "del"
+  },
+  "hunkKind": {
+    "context": "context",
+    "add": "add",
+    "del": "del"
+  },
+  "hunkHeader": {
+    "prefix": "@@ -",
+    "comma": ",",
+    "plus": " +",
+    "suffix": " @@"
+  },
+  "prefixes": {
+    "context": " ",
+    "add": "+",
+    "del": "-"
+  }
+}

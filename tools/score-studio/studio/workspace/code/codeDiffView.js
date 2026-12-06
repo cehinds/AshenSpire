@@ -1,0 +1,91 @@
+// Renders changed-line background bands in the Code editor and the toggleable unified diff view.
+import config from './codeDiffView.json' with { type: 'json' };
+import { StudioText } from '../../../studioText.js';
+import { El } from '../kit/el.js';
+import { DiffChangeKind, DiffHunkKind, DiffPrefixes } from './codeDiff.js';
+
+const { tags, classes, textKeys, zero, one, unitPx } = config;
+
+function lineKindClass(kind)
+{
+    if (kind === DiffHunkKind.add)
+    {
+        return classes.diffAdd;
+    }
+    if (kind === DiffHunkKind.del)
+    {
+        return classes.diffDel;
+    }
+    return classes.diffContext;
+}
+
+function buildDiffRow(entry)
+{
+    const row = El(tags.div, `${classes.diffRow} ${lineKindClass(entry.kind)}`);
+    row.append(
+        El(tags.span, classes.diffNum, entry.oldLine === null ? '' : String(entry.oldLine)),
+        El(tags.span, classes.diffNum, entry.newLine === null ? '' : String(entry.newLine)),
+        El(tags.span, classes.diffSign, DiffPrefixes[entry.kind] ?? ''),
+        El(tags.span, classes.diffText, entry.text),
+    );
+    return row;
+}
+
+function buildHunkElement(hunk)
+{
+    const box = El(tags.div, classes.diffHunk);
+    box.append(El(tags.div, classes.diffHeader, hunk.header));
+    hunk.lines.forEach((entry) => box.append(buildDiffRow(entry)));
+    return box;
+}
+
+/** Builds the unified diff panel for `diff` (output of ComputeLineDiff). */
+export function BuildUnifiedDiffView(diff)
+{
+    const panel = El(tags.div, classes.diffView);
+    if (!diff?.hasChanges)
+    {
+        panel.append(El(tags.div, classes.diffEmpty, StudioText(textKeys.empty)));
+        return panel;
+    }
+    diff.hunks.forEach((hunk) => panel.append(buildHunkElement(hunk)));
+    return panel;
+}
+
+/** Creates the empty overlay container that holds changed-line highlight bands in edit mode. */
+export function BuildDiffBandsLayer()
+{
+    return El(tags.div, classes.bands);
+}
+
+/** Positions changed-line background tints aligned to the textarea's line metrics and scroll. */
+export function PaintDiffBands(layer, diff, metrics)
+{
+    if (!layer)
+    {
+        return;
+    }
+    if (!diff?.hasChanges || !diff.changedLines?.size)
+    {
+        layer.replaceChildren();
+        return;
+    }
+    const { lineHeight, paddingTop, scrollTop } = metrics;
+    const nodes = [];
+    for (const [lineNumber, kind] of diff.changedLines.entries())
+    {
+        const top = paddingTop + (lineNumber - one) * lineHeight - scrollTop;
+        if (top + lineHeight < zero)
+        {
+            continue;
+        }
+        const tone = kind === DiffChangeKind.added ? classes.bandAdded : classes.bandModified;
+        const band = El(tags.div, `${classes.band} ${tone}`);
+        band.style.top = `${top}${unitPx}`;
+        band.style.height = `${lineHeight}${unitPx}`;
+        nodes.push(band);
+    }
+    layer.replaceChildren(...nodes);
+}
+
+export const DiffViewTextKeys = textKeys;

@@ -12,6 +12,7 @@
     "sectionLabel": "AshenSpire ({count})",
     "nothing": "Nothing matches.",
     "folderTip": "{path}. Click to fold.",
+    "folderChangedTip": "{path} (contains modified files). Click to fold.",
     "fileTip": "{path}. Click to open it in Code.",
     "recordTip": "{name}. {path}. Click to select it and open it in Code.",
     "generatedBadge": "gen",
@@ -27,6 +28,17 @@
     "applyTip": "Check the JSON and apply it to the record (Ctrl+S).",
     "revert": "Revert",
     "revertTip": "Throw away the edits and show what Studio holds.",
+    "itemNotObject": "Equipment JSON must be a JSON object.",
+    "itemInvalidJson": "Invalid equipment JSON.",
+    "diff": {
+      "$note": "The Diff toggle button and unified diff view in the Code pane.",
+      "button": "Diff",
+      "buttonCounts": "Diff +{added} / -{removed}",
+      "showTip": "Show unified diff against baseline",
+      "hideTip": "Return to code editor",
+      "noChangesTip": "No changes against baseline",
+      "empty": "No changes compared to baseline."
+    },
     "readOnly": {
       "$note": "Why a file cannot be edited here, by what it is.",
       "save": "Read-only: File > Save writes this file from what Studio holds.",

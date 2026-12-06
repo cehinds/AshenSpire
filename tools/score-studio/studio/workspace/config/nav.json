@@ -18,9 +18,17 @@
     "kindIndex": "kind"
   },
   "source": {
-    "$note": "Source files shown in the Code view: where the repository root sits from studio/workspace/nav/.",
+    "$note": "Source files shown in the Code view: where the repository root sits from studio/workspace/nav/, and which JSON folders Code may write back via /__content/file.",
     "rootUrl": "../../../../../",
-    "lineBreak": "\n"
+    "lineBreak": "\n",
+    "editableExtension": ".json",
+    "editableRoots": [
+      "content/source/",
+      "games/"
+    ],
+    "putMethod": "PUT",
+    "contentTypeHeader": "Content-Type",
+    "jsonContentType": "application/json"
   },
   "popup": {
     "$note": "The floating popup Peek and Find references draw in the workspace frame.",
