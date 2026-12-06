@@ -1,0 +1,210 @@
+{
+  "$note": "What tools/code-index.mjs scans to write docs/score-studio/code-index.json: each source says which table, list, function or call sites give a lookup key (an effect op, a trigger event, a status, a kind) a place in the code.",
+  "output": "docs/score-studio/code-index.json",
+  "kindsFolder": "games/ashenspire/studio/kinds",
+  "roles": [
+    "editor",
+    "definition",
+    "schema",
+    "validator",
+    "dispatcher",
+    "handler",
+    "emitter",
+    "listener"
+  ],
+  "sources": [
+    {
+      "name": "combatOps",
+      "type": "table",
+      "index": "op",
+      "role": "handler",
+      "file": "src/engine/actions.js",
+      "export": "OPCODE_HANDLERS"
+    },
+    {
+      "name": "runOps",
+      "type": "table",
+      "index": "op",
+      "role": "handler",
+      "file": "src/engine/actions.js",
+      "export": "RUN_OPCODE_HANDLERS"
+    },
+    {
+      "name": "opSpecs",
+      "type": "table",
+      "index": "op",
+      "role": "schema",
+      "file": "src/model/schemas.js",
+      "export": "EFFECT_SPECS"
+    },
+    {
+      "name": "allOps",
+      "type": "list",
+      "index": "op",
+      "role": "schema",
+      "file": "src/model/schemas.js",
+      "export": "OPCODES"
+    },
+    {
+      "type": "symbol",
+      "index": "op",
+      "role": "validator",
+      "file": "src/model/validate/effectGrammar.js",
+      "symbol": "validateEffects",
+      "keysFrom": "allOps"
+    },
+    {
+      "type": "symbol",
+      "index": "op",
+      "role": "dispatcher",
+      "file": "src/engine/actions.js",
+      "symbol": "runOpcode",
+      "keysFrom": "allOps"
+    },
+    {
+      "name": "triggerEvents",
+      "type": "list",
+      "index": "event",
+      "role": "schema",
+      "file": "src/model/schemas.js",
+      "export": "TRIGGER_EVENTS"
+    },
+    {
+      "type": "list",
+      "index": "event",
+      "role": "schema",
+      "file": "src/model/schemas.js",
+      "export": "EVENTS"
+    },
+    {
+      "type": "symbol",
+      "index": "event",
+      "role": "validator",
+      "file": "src/model/validate/effectGrammar.js",
+      "symbol": "validateTriggers",
+      "keysFrom": "triggerEvents"
+    },
+    {
+      "type": "symbol",
+      "index": "event",
+      "role": "dispatcher",
+      "file": "src/engine/triggers.js",
+      "symbol": "scanTriggers",
+      "keysFrom": "triggerEvents"
+    },
+    {
+      "type": "calls",
+      "index": "event",
+      "role": "emitter",
+      "keysFrom": "triggerEvents",
+      "folders": [
+        "src/engine",
+        "src/services",
+        "src/model"
+      ],
+      "functions": [
+        "emit",
+        "emitEvent"
+      ]
+    },
+    {
+      "type": "comparisons",
+      "index": "event",
+      "role": "listener",
+      "keysFrom": "triggerEvents",
+      "folders": [
+        "src/engine"
+      ],
+      "subjects": [
+        "type"
+      ]
+    },
+    {
+      "name": "statusRecords",
+      "type": "jsonRecords",
+      "index": "status",
+      "role": "definition",
+      "file": "games/ashenspire/packs/base-cards/statuses.json",
+      "listKey": "statuses",
+      "idField": "id"
+    },
+    {
+      "type": "symbol",
+      "index": "status",
+      "role": "handler",
+      "file": "src/engine/statuses.js",
+      "symbol": "applyStatus",
+      "keysFrom": "statusRecords"
+    },
+    {
+      "type": "symbol",
+      "index": "status",
+      "role": "validator",
+      "file": "src/model/validate/schemaWalks.js",
+      "symbol": "schemaWalkProblems",
+      "keysFrom": "statusRecords"
+    },
+    {
+      "name": "schemas",
+      "type": "table",
+      "index": "schema",
+      "role": "schema",
+      "file": "src/model/schemas.js",
+      "export": "SCHEMAS"
+    },
+    {
+      "type": "symbol",
+      "index": "schema",
+      "role": "validator",
+      "file": "src/model/validate/schemaWalk.js",
+      "symbol": "walkSchema",
+      "keysFrom": "schemas"
+    },
+    {
+      "type": "symbol",
+      "index": "schema",
+      "role": "validator",
+      "file": "src/model/validate/schemaWalks.js",
+      "symbol": "schemaWalkProblems",
+      "keysFrom": "schemas"
+    },
+    {
+      "name": "kinds",
+      "type": "kindFiles",
+      "index": "kind",
+      "role": "definition"
+    },
+    {
+      "type": "symbol",
+      "index": "kind",
+      "role": "editor",
+      "file": "tools/score-studio/studio/workspace/inspector/recordSections.js",
+      "symbol": "FillRecordSection",
+      "keys": [
+        "deck",
+        "loadout",
+        "class"
+      ]
+    },
+    {
+      "type": "symbol",
+      "index": "kind",
+      "role": "editor",
+      "file": "tools/score-studio/studio/workspace/inspector/itemSections.js",
+      "symbol": "FillItemSection",
+      "keys": [
+        "item"
+      ]
+    },
+    {
+      "type": "symbol",
+      "index": "kind",
+      "role": "editor",
+      "file": "tools/score-studio/studio/workspace/inspector/studioSections.js",
+      "symbol": "DrawStudioSections",
+      "keys": [
+        "card"
+      ]
+    }
+  ]
+}

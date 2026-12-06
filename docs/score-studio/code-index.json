@@ -1,0 +1,5642 @@
+{
+  "$note": "Where each effect op, trigger event, status, schema and kind sits in the code, written by tools/code-index.mjs (npm run code:index). Score Studio reads it for Go to code and Find references; do not edit by hand.",
+  "indexes": {
+    "event": {
+      "arcaneBreak": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 211,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1219,
+          "symbol": "addArcaneExposure"
+        }
+      ],
+      "arcaneExposureChanged": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 209,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1216,
+          "symbol": "addArcaneExposure"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/skillXp.js",
+          "line": 241,
+          "symbol": "recordSkillXp"
+        }
+      ],
+      "arcaneExposureRefused": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 210,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1205,
+          "symbol": "addArcaneExposure"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1210,
+          "symbol": "addArcaneExposure"
+        }
+      ],
+      "arcaneImpact": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 213,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/skillXp.js",
+          "line": 240,
+          "symbol": "recordSkillXp"
+        }
+      ],
+      "arcaneStagger": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 212,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "armamentSwapped": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 172,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 2849,
+          "symbol": "doSwapArmament"
+        }
+      ],
+      "arrived": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 223,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "ashenBlightPaid": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 3657,
+          "symbol": "doPlayCard"
+        }
+      ],
+      "attackEvaded": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 140,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/enemyKnowledge.js",
+          "line": 230,
+          "symbol": "recordKnowledgeEvent"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/skillXp.js",
+          "line": 232,
+          "symbol": "recordSkillXp"
+        }
+      ],
+      "barrierBroken": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "barrierGained": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 748,
+          "symbol": "gainBarrierAmount"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 201,
+          "symbol": "restorePersistentWard"
+        }
+      ],
+      "blockBroken": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 343,
+          "symbol": "applyBaseAttackDamage"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 648,
+          "symbol": "applyProfileDamage"
+        }
+      ],
+      "blockGained": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 174,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 605,
+          "symbol": "applyProfileDamage"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1364,
+          "symbol": "gainBlock"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1406,
+          "symbol": "gainBlockAmount"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 1433,
+          "symbol": "enemyTurnStart"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 247,
+          "symbol": "restorePersistentPoise"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/skillXp.js",
+          "line": 211,
+          "symbol": "recordSkillXp"
+        }
+      ],
+      "brokenEnded": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 187,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/brokenRule.js",
+          "line": 133,
+          "symbol": "EndBrokenWhenDue"
+        }
+      ],
+      "cardChargeConsumed": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 167,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 3778,
+          "symbol": "doPlayCard"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/triggers.js",
+          "line": 419,
+          "symbol": "evalPredicate"
+        }
+      ],
+      "cardDiscarded": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 170,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/abilityRiders.js",
+          "line": 217,
+          "symbol": "resolveAbilityDiscard"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1690,
+          "symbol": "drawCards"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1710,
+          "symbol": "discardFromHand"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 2348,
+          "symbol": "OPCODE_HANDLERS"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/abilityRiders.js",
+          "line": 83,
+          "symbol": "recordAbilityEvent"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/triggers.js",
+          "line": 421,
+          "symbol": "evalPredicate"
+        }
+      ],
+      "cardDrawn": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 163,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1693,
+          "symbol": "drawCards"
+        }
+      ],
+      "cardExhausted": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 169,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 2332,
+          "symbol": "OPCODE_HANDLERS"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 1369,
+          "symbol": "finishPlayerHand"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 4000,
+          "symbol": "finishAbilityPlay"
+        }
+      ],
+      "cardModified": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 161,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/cardZones.js",
+          "line": 44,
+          "symbol": "applyMove"
+        }
+      ],
+      "cardMoved": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 162,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/cardZones.js",
+          "line": 105,
+          "symbol": "returnHiddenCards"
+        }
+      ],
+      "cardPlayed": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 164,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 3842,
+          "symbol": "doPlayCard"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/combatRangeLineage.js",
+          "line": 159,
+          "symbol": "eventRangeOrigin"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/combatReactions.js",
+          "line": 166,
+          "symbol": "optionsFor"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/combatReactions.js",
+          "line": 190,
+          "symbol": "optionsFor"
+        }
+      ],
+      "cardPreparing": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 165,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 3423,
+          "symbol": "emitPreparing"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 3679,
+          "symbol": "doPlayCard"
+        }
+      ],
+      "cardResolved": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 166,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/abilityRiders.js",
+          "line": 230,
+          "symbol": "abilityResolved"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/combatRangeLineage.js",
+          "line": 159,
+          "symbol": "eventRangeOrigin"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/skillXp.js",
+          "line": 170,
+          "symbol": "recordSkillXp"
+        }
+      ],
+      "combatAdvancedChanged": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 137,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "combatAvoidanceResolved": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 137,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/enemyKnowledge.js",
+          "line": 232,
+          "symbol": "recordKnowledgeEvent"
+        }
+      ],
+      "combatContactPrepared": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 151,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatReactions.js",
+          "line": 303,
+          "symbol": "beforeReactionAction"
+        }
+      ],
+      "combatCounterArmed": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 138,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "combatCounterConsumed": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 138,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "combatCounterTriggered": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 138,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatReactions.js",
+          "line": 671,
+          "symbol": "startQueuedEnemy"
+        }
+      ],
+      "combatDamageRider": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 139,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "combatEnd": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 144,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 1093,
+          "symbol": "finishCombat"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/skillXp.js",
+          "line": 248,
+          "symbol": "recordSkillXp"
+        }
+      ],
+      "combatEngagementMoved": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 137,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatEngagement.js",
+          "line": 195,
+          "symbol": "emitCommittedAdvance"
+        }
+      ],
+      "combatGuardBroken": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 154,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "combatHitStarted": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 150,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatReactions.js",
+          "line": 674,
+          "symbol": "startQueuedEnemy"
+        }
+      ],
+      "combatMatchupApplied": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 139,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "combatRangeActionUnavailable": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 137,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "combatRangeReturnUnavailable": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 137,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "combatReactionChosen": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 152,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatReactions.js",
+          "line": 566,
+          "symbol": "answerReaction"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatReactions.js",
+          "line": 581,
+          "symbol": "answerReaction"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatReactions.js",
+          "line": 589,
+          "symbol": "answerReaction"
+        }
+      ],
+      "combatReactionOffered": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 152,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatReactions.js",
+          "line": 345,
+          "symbol": "beforeReactionAction"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatReactions.js",
+          "line": 433,
+          "symbol": "offerSeats"
+        }
+      ],
+      "combatReactionUnavailable": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 154,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatReactions.js",
+          "line": 241,
+          "symbol": "reportUnavailable"
+        }
+      ],
+      "combatRetreatGranted": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 137,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "combatRowChanged": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 137,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "combatStart": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 143,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 906,
+          "symbol": "createCombat"
+        }
+      ],
+      "combatWardStripped": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 139,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "contestFailed": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 158,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "contestPassed": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 158,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "controlRecovered": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 389,
+          "symbol": "manualRecovery"
+        }
+      ],
+      "controlResolveScheduled": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 474,
+          "symbol": "endControlTurn"
+        }
+      ],
+      "counterStacksChanged": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 140,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "critHit": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 142,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 316,
+          "symbol": "applyBaseAttackDamage"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1042,
+          "symbol": "applyExpandedDamage"
+        }
+      ],
+      "critRolled": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 160,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "damageDealt": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 173,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 327,
+          "symbol": "applyBaseAttackDamage"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 646,
+          "symbol": "applyProfileDamage"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1049,
+          "symbol": "applyExpandedDamage"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1125,
+          "symbol": "applyExpandedDamage"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/actions.js",
+          "line": 304,
+          "symbol": "applyAttackDamage"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/actions.js",
+          "line": 2113,
+          "symbol": "OPCODE_HANDLERS"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/combatRangeLineage.js",
+          "line": 28,
+          "symbol": "possible"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/skillXp.js",
+          "line": 196,
+          "symbol": "recordSkillXp"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/triggers.js",
+          "line": 502,
+          "symbol": "evalPredicate"
+        }
+      ],
+      "deckShuffled": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 171,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1717,
+          "symbol": "returnDiscardInOrder"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1724,
+          "symbol": "reshuffleDiscardIntoDraw"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/gameProfileCombat.js",
+          "line": 1670,
+          "symbol": "refreshProfileRound"
+        }
+      ],
+      "dodgeRolled": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 208,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 2231,
+          "symbol": "OPCODE_HANDLERS"
+        }
+      ],
+      "elementFluxChanged": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 189,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "enemyActorTurnStarted": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 152,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatReactions.js",
+          "line": 652,
+          "symbol": "revealActor"
+        }
+      ],
+      "enemyBurdenAdded": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 156,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/enemyBurdens.js",
+          "line": 9,
+          "symbol": "addEnemyBurden"
+        }
+      ],
+      "enemyBurdenBlocked": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 156,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/enemyBurdens.js",
+          "line": 32,
+          "symbol": "allowBurdenMove"
+        }
+      ],
+      "enemyBurdenDrawn": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 156,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/enemyBurdens.js",
+          "line": 23,
+          "symbol": "beginEnemyBurdens"
+        }
+      ],
+      "enemyDied": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 184,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1480,
+          "symbol": "afterHpChange"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/combatRangeLineage.js",
+          "line": 100,
+          "symbol": "extendRangeEnvelope"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/combatRangeLineage.js",
+          "line": 102,
+          "symbol": "extendRangeEnvelope"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/enemyKnowledge.js",
+          "line": 235,
+          "symbol": "recordKnowledgeEvent"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/triggers.js",
+          "line": 424,
+          "symbol": "evalPredicate"
+        }
+      ],
+      "enemyInterrupted": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "enemyMoveEnded": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 149,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 1496,
+          "symbol": "consumeEnemyIntent"
+        }
+      ],
+      "enemyMoveStarted": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 149,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 1963,
+          "symbol": "executeMovePayload"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatReactions.js",
+          "line": 678,
+          "symbol": "startQueuedEnemy"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/enemyKnowledge.js",
+          "line": 226,
+          "symbol": "recordKnowledgeEvent"
+        }
+      ],
+      "enemySpawned": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 183,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 706,
+          "symbol": "createCombat"
+        }
+      ],
+      "enemyStaggered": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 185,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1543,
+          "symbol": "staggerEnemy"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1551,
+          "symbol": "staggerEnemy"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/brokenRule.js",
+          "line": 116,
+          "symbol": "ApplyPendingLoss"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/enemyKnowledge.js",
+          "line": 235,
+          "symbol": "recordKnowledgeEvent"
+        }
+      ],
+      "enemyTurnEnd": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 148,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 1747,
+          "symbol": "enemyPhase"
+        }
+      ],
+      "enemyTurnStart": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 147,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 1385,
+          "symbol": "enemyTurnStart"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/combat.js",
+          "line": 1519,
+          "symbol": "trimEnemyPlanDuringTurn"
+        }
+      ],
+      "energyGained": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 202,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 2363,
+          "symbol": "OPCODE_HANDLERS"
+        }
+      ],
+      "energySpent": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 203,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 2523,
+          "symbol": "dispatch"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 3739,
+          "symbol": "doPlayCard"
+        }
+      ],
+      "evadeGained": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 140,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "flaskUsed": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 225,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 4117,
+          "symbol": "doUseFlask"
+        }
+      ],
+      "healed": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 176,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1448,
+          "symbol": "applyHeal"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 460,
+          "symbol": "sleepRestoration"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/triggers.js",
+          "line": 504,
+          "symbol": "evalPredicate"
+        }
+      ],
+      "hpBelowPct": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 244,
+          "symbol": "TRIGGER_EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/triggers.js",
+          "line": 459,
+          "symbol": "evalPredicate"
+        }
+      ],
+      "hpLost": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 175,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 346,
+          "symbol": "applyBaseAttackDamage"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 649,
+          "symbol": "applyProfileDamage"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1153,
+          "symbol": "applyExpandedDamage"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1435,
+          "symbol": "applyLoseHp"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/abilityRiders.js",
+          "line": 72,
+          "symbol": "recordAbilityEvent"
+        }
+      ],
+      "hpOfferingPaid": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 168,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 2405,
+          "symbol": "OPCODE_HANDLERS"
+        }
+      ],
+      "impactDealt": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 140,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 2125,
+          "symbol": "OPCODE_HANDLERS"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/skillXp.js",
+          "line": 224,
+          "symbol": "recordSkillXp"
+        }
+      ],
+      "intentRevealed": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 156,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 2305,
+          "symbol": "OPCODE_HANDLERS"
+        }
+      ],
+      "manaLost": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 192,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 428,
+          "symbol": "applyWeaknessEffects"
+        }
+      ],
+      "manaRecovered": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 140,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "manaRestored": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 204,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 2388,
+          "symbol": "OPCODE_HANDLERS"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/triggers.js",
+          "line": 506,
+          "symbol": "evalPredicate"
+        }
+      ],
+      "manaSpent": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 205,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 3744,
+          "symbol": "doPlayCard"
+        }
+      ],
+      "meterFilled": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 180,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1658,
+          "symbol": "dealPoiseDamage"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/statuses.js",
+          "line": 229,
+          "symbol": "checkMeterFill"
+        }
+      ],
+      "ownerTurnEnd": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 243,
+          "symbol": "TRIGGER_EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "ownerTurnStart": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 242,
+          "symbol": "TRIGGER_EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "perceptionRolled": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 160,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "persistentPoiseChanged": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 413,
+          "symbol": "drainFixCorePoise"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/brokenRule.js",
+          "line": 131,
+          "symbol": "EndBrokenWhenDue"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatPools.js",
+          "line": 56,
+          "symbol": "syncPoiseMaximum"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 244,
+          "symbol": "restorePersistentPoise"
+        }
+      ],
+      "persistentWardChanged": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatPools.js",
+          "line": 31,
+          "symbol": "syncWardMaximum"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 144,
+          "symbol": "spendPersistentWard"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 197,
+          "symbol": "restorePersistentWard"
+        }
+      ],
+      "playerStaggered": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 195,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1529,
+          "symbol": "fixCoreStagger"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1617,
+          "symbol": "staggerPlayer"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/brokenRule.js",
+          "line": 100,
+          "symbol": "BreakCombatant"
+        }
+      ],
+      "playerTurnEnd": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 146,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 1255,
+          "symbol": "endPlayerTurn"
+        }
+      ],
+      "playerTurnStart": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 145,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 1224,
+          "symbol": "startPlayerTurn"
+        }
+      ],
+      "poiseBroken": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 375,
+          "symbol": "fixCorePoiseBreak"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/actions.js",
+          "line": 1150,
+          "symbol": "applyExpandedDamage"
+        }
+      ],
+      "procBurst": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 200,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/statuses.js",
+          "line": 196,
+          "symbol": "checkProcFill"
+        }
+      ],
+      "procResisted": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 201,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/statuses.js",
+          "line": 128,
+          "symbol": "applyStatusRaw"
+        }
+      ],
+      "proposalHitAvoided": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 155,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 298,
+          "symbol": "applyAttackDamage"
+        }
+      ],
+      "questCompleted": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 217,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/quests.js",
+          "line": 61,
+          "symbol": "completeQuest"
+        }
+      ],
+      "reflectStacksChanged": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 140,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "reflectTriggered": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 140,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 723,
+          "symbol": "reflectBack"
+        }
+      ],
+      "relicTriggered": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 226,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/triggers.js",
+          "line": 219,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "rested": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 224,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "reviveSpent": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 229,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 1473,
+          "symbol": "afterHpChange"
+        }
+      ],
+      "staminaRecovered": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 207,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 2369,
+          "symbol": "OPCODE_HANDLERS"
+        }
+      ],
+      "staminaSpent": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 206,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combat.js",
+          "line": 3749,
+          "symbol": "doPlayCard"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 387,
+          "symbol": "manualRecovery"
+        }
+      ],
+      "stanceEntered": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 181,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 2476,
+          "symbol": "OPCODE_HANDLERS"
+        }
+      ],
+      "stanceExited": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 182,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 2473,
+          "symbol": "OPCODE_HANDLERS"
+        }
+      ],
+      "statusApplied": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 177,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 267,
+          "symbol": "applyExpansionActiveStatus"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 280,
+          "symbol": "grant"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/statuses.js",
+          "line": 162,
+          "symbol": "applyStatusRaw"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/combatRangeLineage.js",
+          "line": 18,
+          "symbol": "eventKey"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/combatRangeLineage.js",
+          "line": 177,
+          "symbol": "inheritedRangeAction"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/triggers.js",
+          "line": 427,
+          "symbol": "evalPredicate"
+        }
+      ],
+      "statusChanceRolled": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 160,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "statusExpired": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 178,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/statuses.js",
+          "line": 275,
+          "symbol": "removeStatusRaw"
+        }
+      ],
+      "statusGaugeFilled": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 336,
+          "symbol": "applyStatusPressure"
+        }
+      ],
+      "statusPoiseBreak": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 319,
+          "symbol": "applyStatusPressure"
+        }
+      ],
+      "statusPressure": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 343,
+          "symbol": "applyStatusPressure"
+        }
+      ],
+      "statusRecoveryRolled": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 444,
+          "symbol": "recoverStatusesAtOwnerStart"
+        }
+      ],
+      "statusRemoved": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 179,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/combatStatusControl.js",
+          "line": 38,
+          "symbol": "clearActive"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/statuses.js",
+          "line": 268,
+          "symbol": "removeStatusRaw"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/statuses.js",
+          "line": 273,
+          "symbol": "removeStatusRaw"
+        }
+      ],
+      "wardBroken": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 647,
+          "symbol": "applyProfileDamage"
+        },
+        {
+          "role": "listener",
+          "file": "src/engine/actions.js",
+          "line": 1150,
+          "symbol": "applyExpandedDamage"
+        }
+      ],
+      "wardHpChanged": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 136,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        }
+      ],
+      "weaknessTriggered": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 191,
+          "symbol": "EVENTS"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 418,
+          "symbol": "validateTriggers"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/triggers.js",
+          "line": 175,
+          "symbol": "scanTriggers"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 422,
+          "symbol": "applyWeaknessEffects"
+        },
+        {
+          "role": "emitter",
+          "file": "src/engine/actions.js",
+          "line": 2400,
+          "symbol": "OPCODE_HANDLERS"
+        }
+      ]
+    },
+    "kind": {
+      "card": [
+        {
+          "role": "editor",
+          "file": "tools/score-studio/studio/workspace/inspector/studioSections.js",
+          "line": 114,
+          "symbol": "DrawStudioSections"
+        },
+        {
+          "role": "definition",
+          "file": "games/ashenspire/studio/kinds/card.json",
+          "line": 1
+        }
+      ],
+      "class": [
+        {
+          "role": "editor",
+          "file": "tools/score-studio/studio/workspace/inspector/recordSections.js",
+          "line": 169,
+          "symbol": "FillRecordSection"
+        },
+        {
+          "role": "definition",
+          "file": "games/ashenspire/studio/kinds/class.json",
+          "line": 1
+        }
+      ],
+      "deck": [
+        {
+          "role": "editor",
+          "file": "tools/score-studio/studio/workspace/inspector/recordSections.js",
+          "line": 169,
+          "symbol": "FillRecordSection"
+        },
+        {
+          "role": "definition",
+          "file": "games/ashenspire/studio/kinds/deck.json",
+          "line": 1
+        }
+      ],
+      "item": [
+        {
+          "role": "editor",
+          "file": "tools/score-studio/studio/workspace/inspector/itemSections.js",
+          "line": 274,
+          "symbol": "FillItemSection"
+        },
+        {
+          "role": "definition",
+          "file": "games/ashenspire/studio/kinds/item.json",
+          "line": 1
+        }
+      ],
+      "loadout": [
+        {
+          "role": "editor",
+          "file": "tools/score-studio/studio/workspace/inspector/recordSections.js",
+          "line": 169,
+          "symbol": "FillRecordSection"
+        },
+        {
+          "role": "definition",
+          "file": "games/ashenspire/studio/kinds/loadout.json",
+          "line": 1
+        }
+      ]
+    },
+    "op": {
+      "addBurden": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 609,
+          "symbol": "EFFECT_SPECS.addBurden"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2293,
+          "symbol": "OPCODE_HANDLERS.addBurden"
+        }
+      ],
+      "addCard": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 615,
+          "symbol": "EFFECT_SPECS.addCard"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2337,
+          "symbol": "OPCODE_HANDLERS.addCard"
+        }
+      ],
+      "addCardToDeck": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 637,
+          "symbol": "EFFECT_SPECS.addCardToDeck"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2602,
+          "symbol": "RUN_OPCODE_HANDLERS.addCardToDeck"
+        }
+      ],
+      "addCinders": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 636,
+          "symbol": "EFFECT_SPECS.addCinders"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2595,
+          "symbol": "RUN_OPCODE_HANDLERS.addCinders"
+        }
+      ],
+      "addFlask": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 642,
+          "symbol": "EFFECT_SPECS.addFlask"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2704,
+          "symbol": "RUN_OPCODE_HANDLERS.addFlask"
+        }
+      ],
+      "addFlaskCapacity": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 643,
+          "symbol": "EFFECT_SPECS.addFlaskCapacity"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2717,
+          "symbol": "RUN_OPCODE_HANDLERS.addFlaskCapacity"
+        }
+      ],
+      "addRelic": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 641,
+          "symbol": "EFFECT_SPECS.addRelic"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2684,
+          "symbol": "RUN_OPCODE_HANDLERS.addRelic"
+        }
+      ],
+      "applyReflect": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 592,
+          "symbol": "EFFECT_SPECS.applyReflect"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        }
+      ],
+      "applyStatus": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 604,
+          "symbol": "EFFECT_SPECS.applyStatus"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2239,
+          "symbol": "OPCODE_HANDLERS.applyStatus"
+        }
+      ],
+      "arcaneBuildup": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 632,
+          "symbol": "EFFECT_SPECS.arcaneBuildup"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2514,
+          "symbol": "OPCODE_HANDLERS.arcaneBuildup"
+        }
+      ],
+      "block": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 582,
+          "symbol": "EFFECT_SPECS.block"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2132,
+          "symbol": "OPCODE_HANDLERS.block"
+        }
+      ],
+      "buildup": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 595,
+          "symbol": "EFFECT_SPECS.buildup"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2180,
+          "symbol": "OPCODE_HANDLERS.buildup"
+        }
+      ],
+      "castLinkedSpell": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 608,
+          "symbol": "EFFECT_SPECS.castLinkedSpell"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2287,
+          "symbol": "OPCODE_HANDLERS.castLinkedSpell"
+        }
+      ],
+      "changeAttribute": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 603,
+          "symbol": "EFFECT_SPECS.changeAttribute"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2266,
+          "symbol": "OPCODE_HANDLERS.changeAttribute"
+        }
+      ],
+      "completeCombatAction": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 594,
+          "symbol": "EFFECT_SPECS.completeCombatAction"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        }
+      ],
+      "damage": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 581,
+          "symbol": "EFFECT_SPECS.damage"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2042,
+          "symbol": "OPCODE_HANDLERS.damage"
+        }
+      ],
+      "discard": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 613,
+          "symbol": "EFFECT_SPECS.discard"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2317,
+          "symbol": "OPCODE_HANDLERS.discard"
+        }
+      ],
+      "dodgeRoll": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 599,
+          "symbol": "EFFECT_SPECS.dodgeRoll"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2209,
+          "symbol": "OPCODE_HANDLERS.dodgeRoll"
+        }
+      ],
+      "draw": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 612,
+          "symbol": "EFFECT_SPECS.draw"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2311,
+          "symbol": "OPCODE_HANDLERS.draw"
+        }
+      ],
+      "enterStance": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 628,
+          "symbol": "EFFECT_SPECS.enterStance"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2434,
+          "symbol": "OPCODE_HANDLERS.enterStance"
+        }
+      ],
+      "exhaust": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 614,
+          "symbol": "EFFECT_SPECS.exhaust"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2325,
+          "symbol": "OPCODE_HANDLERS.exhaust"
+        }
+      ],
+      "gainBarrier": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 590,
+          "symbol": "EFFECT_SPECS.gainBarrier"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2147,
+          "symbol": "OPCODE_HANDLERS.gainBarrier"
+        }
+      ],
+      "gainCounterStacks": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 591,
+          "symbol": "EFFECT_SPECS.gainCounterStacks"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        }
+      ],
+      "gainEnergy": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 616,
+          "symbol": "EFFECT_SPECS.gainEnergy"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2359,
+          "symbol": "OPCODE_HANDLERS.gainEnergy"
+        }
+      ],
+      "gainPoise": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 585,
+          "symbol": "EFFECT_SPECS.gainPoise"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2195,
+          "symbol": "OPCODE_HANDLERS.gainPoise"
+        }
+      ],
+      "gainWard": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 586,
+          "symbol": "EFFECT_SPECS.gainWard"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2196,
+          "symbol": "OPCODE_HANDLERS.gainWard"
+        }
+      ],
+      "grantCardCharge": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 606,
+          "symbol": "EFFECT_SPECS.grantCardCharge"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2279,
+          "symbol": "OPCODE_HANDLERS.grantCardCharge"
+        }
+      ],
+      "grantRollMode": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 588,
+          "symbol": "EFFECT_SPECS.grantRollMode"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2030,
+          "symbol": "OPCODE_HANDLERS.grantRollMode"
+        }
+      ],
+      "heal": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 624,
+          "symbol": "EFFECT_SPECS.heal"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2410,
+          "symbol": "OPCODE_HANDLERS.heal"
+        }
+      ],
+      "loseHp": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 623,
+          "symbol": "EFFECT_SPECS.loseHp"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2392,
+          "symbol": "OPCODE_HANDLERS.loseHp"
+        }
+      ],
+      "loseMaxHpPct": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 644,
+          "symbol": "EFFECT_SPECS.loseMaxHpPct"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2733,
+          "symbol": "RUN_OPCODE_HANDLERS.loseMaxHpPct"
+        }
+      ],
+      "modifyCards": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 607,
+          "symbol": "EFFECT_SPECS.modifyCards"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2309,
+          "symbol": "OPCODE_HANDLERS.modifyCards"
+        }
+      ],
+      "moveCards": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 611,
+          "symbol": "EFFECT_SPECS.moveCards"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2310,
+          "symbol": "OPCODE_HANDLERS.moveCards"
+        }
+      ],
+      "moveEngagement": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 600,
+          "symbol": "EFFECT_SPECS.moveEngagement"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2206,
+          "symbol": "OPCODE_HANDLERS.moveEngagement"
+        }
+      ],
+      "poiseDamage": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 629,
+          "symbol": "EFFECT_SPECS.poiseDamage"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2483,
+          "symbol": "OPCODE_HANDLERS.poiseDamage"
+        }
+      ],
+      "pullEnemy": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 602,
+          "symbol": "EFFECT_SPECS.pullEnemy"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2208,
+          "symbol": "OPCODE_HANDLERS.pullEnemy"
+        }
+      ],
+      "rankUpCard": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 640,
+          "symbol": "EFFECT_SPECS.rankUpCard"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2623,
+          "symbol": "RUN_OPCODE_HANDLERS.rankUpCard"
+        }
+      ],
+      "refillFlasks": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 648,
+          "symbol": "EFFECT_SPECS.refillFlasks"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2760,
+          "symbol": "RUN_OPCODE_HANDLERS.refillFlasks"
+        }
+      ],
+      "removeCardFromDeck": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 638,
+          "symbol": "EFFECT_SPECS.removeCardFromDeck"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2609,
+          "symbol": "RUN_OPCODE_HANDLERS.removeCardFromDeck"
+        }
+      ],
+      "removeStatus": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 605,
+          "symbol": "EFFECT_SPECS.removeStatus"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2272,
+          "symbol": "OPCODE_HANDLERS.removeStatus"
+        }
+      ],
+      "restoreMana": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 622,
+          "symbol": "EFFECT_SPECS.restoreMana"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2373,
+          "symbol": "OPCODE_HANDLERS.restoreMana"
+        }
+      ],
+      "restorePoise": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 587,
+          "symbol": "EFFECT_SPECS.restorePoise"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2198,
+          "symbol": "OPCODE_HANDLERS.restorePoise"
+        }
+      ],
+      "restoreStamina": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 617,
+          "symbol": "EFFECT_SPECS.restoreStamina"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2366,
+          "symbol": "OPCODE_HANDLERS.restoreStamina"
+        }
+      ],
+      "retain": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 589,
+          "symbol": "EFFECT_SPECS.retain"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2035,
+          "symbol": "OPCODE_HANDLERS.retain"
+        }
+      ],
+      "revealIntent": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 610,
+          "symbol": "EFFECT_SPECS.revealIntent"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2296,
+          "symbol": "OPCODE_HANDLERS.revealIntent"
+        }
+      ],
+      "shuffleDiscardIntoDraw": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 625,
+          "symbol": "EFFECT_SPECS.shuffleDiscardIntoDraw"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2430,
+          "symbol": "OPCODE_HANDLERS.shuffleDiscardIntoDraw"
+        }
+      ],
+      "stagger": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 635,
+          "symbol": "EFFECT_SPECS.stagger"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2506,
+          "symbol": "OPCODE_HANDLERS.stagger"
+        }
+      ],
+      "startCombat": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 645,
+          "symbol": "EFFECT_SPECS.startCombat"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2745,
+          "symbol": "RUN_OPCODE_HANDLERS.startCombat"
+        }
+      ],
+      "swapClass": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 647,
+          "symbol": "EFFECT_SPECS.swapClass"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2751,
+          "symbol": "RUN_OPCODE_HANDLERS.swapClass"
+        }
+      ],
+      "swapRows": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 601,
+          "symbol": "EFFECT_SPECS.swapRows"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2207,
+          "symbol": "OPCODE_HANDLERS.swapRows"
+        }
+      ],
+      "upgradeCard": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 639,
+          "symbol": "EFFECT_SPECS.upgradeCard"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2633,
+          "symbol": "RUN_OPCODE_HANDLERS.upgradeCard"
+        }
+      ],
+      "wardDamage": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 593,
+          "symbol": "EFFECT_SPECS.wardDamage"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/effectGrammar.js",
+          "line": 40,
+          "symbol": "validateEffects"
+        },
+        {
+          "role": "dispatcher",
+          "file": "src/engine/actions.js",
+          "line": 2544,
+          "symbol": "runOpcode"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/actions.js",
+          "line": 2156,
+          "symbol": "OPCODE_HANDLERS.wardDamage"
+        }
+      ]
+    },
+    "schema": {
+      "attribute": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 836,
+          "symbol": "SCHEMAS.attribute"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "attributeRules": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 874,
+          "symbol": "SCHEMAS.attributeRules"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "balance": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 1335,
+          "symbol": "SCHEMAS.balance"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "basicCardProfile": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 819,
+          "symbol": "SCHEMAS.basicCardProfile"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "card": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 881,
+          "symbol": "SCHEMAS.card"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "class": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 1270,
+          "symbol": "SCHEMAS.class"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "creationMode": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 849,
+          "symbol": "SCHEMAS.creationMode"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "encounter": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 1208,
+          "symbol": "SCHEMAS.encounter"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "enemy": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 1152,
+          "symbol": "SCHEMAS.enemy"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "event": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 1231,
+          "symbol": "SCHEMAS.event"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "flask": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 1252,
+          "symbol": "SCHEMAS.flask"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "keyword": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 1146,
+          "symbol": "SCHEMAS.keyword"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "mapConfig": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 1292,
+          "symbol": "SCHEMAS.mapConfig"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "propertyRule": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 1034,
+          "symbol": "SCHEMAS.propertyRule"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "relic": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 990,
+          "symbol": "SCHEMAS.relic"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "resource": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 1116,
+          "symbol": "SCHEMAS.resource"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "seat": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 1224,
+          "symbol": "SCHEMAS.seat"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "stance": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 1131,
+          "symbol": "SCHEMAS.stance"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ],
+      "status": [
+        {
+          "role": "schema",
+          "file": "src/model/schemas.js",
+          "line": 1044,
+          "symbol": "SCHEMAS.status"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalk.js",
+          "line": 156,
+          "symbol": "walkSchema"
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        }
+      ]
+    },
+    "status": {
+      "base.auto-counter": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 161
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.auto-sweep": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 169
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.bind": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 72
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.blight": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 47
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.charm": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 63
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.conceal": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 253
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.divine-harm": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 137
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.elemental-weapon": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 121
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.evade": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 97
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.extra-shield": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 153
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.extra-weapon": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 145
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.foresight": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 88
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.greased": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 31
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.guard-allies": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 185
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.intangible": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 105
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.many-forms": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 245
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.mirrors": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 113
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.necrotic-healing": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 129
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.paralysis": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 229
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.persistent-barrier": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 23
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.persistent-block": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 15
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.poison": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 39
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.read-intent": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 213
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.reflect": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 177
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.restrained": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 80
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.restrained-burden": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 237
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.retain-block": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 202
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.stagger": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 221
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.veil": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 193
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ],
+      "base.weak": [
+        {
+          "role": "definition",
+          "file": "games/ashenspire/packs/base-cards/statuses.json",
+          "line": 55
+        },
+        {
+          "role": "validator",
+          "file": "src/model/validate/schemaWalks.js",
+          "line": 26,
+          "symbol": "schemaWalkProblems"
+        },
+        {
+          "role": "handler",
+          "file": "src/engine/statuses.js",
+          "line": 68,
+          "symbol": "applyStatus"
+        }
+      ]
+    }
+  }
+}
