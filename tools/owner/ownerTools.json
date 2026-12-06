@@ -81,7 +81,7 @@
     {
       "label": "Build enemy sheets",
       "args": [
-        "tools/enemy-sheets.mjs",
+        "tools/character-sheets.mjs",
         "--write"
       ]
     },
@@ -160,7 +160,7 @@
     {
       "label": "Check enemy sheets",
       "args": [
-        "tools/enemy-sheets.mjs",
+        "tools/character-sheets.mjs",
         "--check"
       ]
     },

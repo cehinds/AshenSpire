@@ -1143,7 +1143,7 @@
           {
             "name": "enemySheets",
             "argv": [
-              "tools/enemy-sheets.mjs",
+              "tools/character-sheets.mjs",
               "--check"
             ]
           },
@@ -11324,9 +11324,9 @@
         "the intent presentation names a retreat and an advance instead of a generic buff": true
       }
     },
-    "tests/enemy-sheets.test.mjs": {
+    "tests/character-sheets.test.mjs": {
       "category": "combat",
-      "$note": "enemy character sheets (tools/enemy-sheets.mjs) are the source of the enemy rows.",
+      "$note": "enemy character sheets (tools/character-sheets.mjs) are the source of the enemy rows.",
       "on": true,
       "tests": {
         "committed sheets agree with characters.json and every ref resolves": true,

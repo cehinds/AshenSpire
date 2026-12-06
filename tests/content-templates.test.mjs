@@ -26,7 +26,7 @@ import {
     DEFAULT_PACK,
     check,
     write,
-} from '../tools/enemy-sheets.mjs';
+} from '../tools/character-sheets.mjs';
 
 const TEXT_ENCODING = 'utf8';
 const TESTS_FOLDER = dirname(fileURLToPath(import.meta.url));

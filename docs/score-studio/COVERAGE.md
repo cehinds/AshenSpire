@@ -232,7 +232,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
 | `engine/mechanics/index.json`, `engine/mechanics/camp_physical`, `engine/mechanics/camp_spell` (+267 more) | Generated: tools/mechanics-generate.mjs from statuses.json, features and nodes.csv | - | - | - |
-| `games/ashenspire/packs/core/enemies/_reference.json`, `games/ashenspire/packs/core/enemyLevelCards.json` | Generated: tools/enemy-sheets.mjs and tools/enemy-level-cards.mjs | - | - | - |
+| `games/ashenspire/packs/core/enemies/_reference.json`, `games/ashenspire/packs/core/enemyLevelCards.json` | Generated: tools/character-sheets.mjs and tools/enemy-level-cards.mjs | - | - | - |
 | `games/ashenspire/assets/catalog.summary.json`, `games/ashenspire/assets/missing.json`, `games/ashenspire/build.summary.json` (+7 more) | Generated: written by the build | - | - | - |
 
 ### Engine contracts and catalogues

@@ -6,7 +6,7 @@ import { contentBundle } from '../src/content/index.js';
 import { ProjectEnemyContent } from '../src/model/enemyProjection.js';
 import { applyGameProfileToContent, resolveGameProfile } from '../src/model/gameProfile.js';
 import { createRegistries } from '../src/model/registries.js';
-import { catalogOf, loadPack, validateSheet } from '../tools/enemy-sheets.mjs';
+import { catalogOf, loadPack, validateSheet } from '../tools/character-sheets.mjs';
 
 const stock = resolveGameProfile('core');
 const dragon = 'ashheartDragon';

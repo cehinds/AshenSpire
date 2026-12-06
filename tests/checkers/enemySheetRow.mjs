@@ -3,7 +3,7 @@
 
 import { join } from 'node:path';
 import { resolveCharacterDeck } from '../../engine/kernel/gameConfig.js';
-import { DEFAULT_PACK, rowFromSheet, sheetsDir } from '../../tools/enemy-sheets.mjs';
+import { DEFAULT_PACK, rowFromSheet, sheetsDir } from '../../tools/character-sheets.mjs';
 import { ResolveContentEntry } from '../../tools/lib/content-templates.mjs';
 
 const TIER_PREFIX = 'tier.';

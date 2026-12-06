@@ -1679,7 +1679,7 @@
     "tests/enemy-retreat.test.mjs": [
       "warcry"
     ],
-    "tests/enemy-sheets.test.mjs": [
+    "tests/character-sheets.test.mjs": [
       "ashheartDragon.ashBreath"
     ],
     "tests/enemy-stance-sprites.test.mjs": [

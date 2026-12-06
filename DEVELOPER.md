@@ -1673,5 +1673,5 @@ Each `ai` hint can reference a shared or declared range move with `legacyMove`.
 The sheet checker names invalid hint fields and the runtime adapter checks the resolved card payload.
 Author card hints only under `ai`. The sheet checker refuses `behaviour.cardHints` so it cannot replace them.
 
-After editing, run `node tools/enemy-sheets.mjs --write` (part of `node tools/jev.mjs regen`, which then also runs `tools/derived-tables.mjs`; run that yourself if you used --write alone); `--check` runs in `jev checks --fast`
+After editing, run `node tools/character-sheets.mjs --write` (part of `node tools/jev.mjs regen`, which then also runs `tools/derived-tables.mjs`; run that yourself if you used --write alone); `--check` runs in `jev checks --fast`
 and rejects unknown refs, duplicate ids and a stale `characters.json`. `--extract --force` rebuilds sheets from `characters.json` (use it if another tool, such as `tools/enemy-decks-convert.mjs`, rewrote the rows). Deleting a sheet and running `--write` removes that enemy.

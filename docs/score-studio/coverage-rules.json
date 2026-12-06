@@ -1089,7 +1089,7 @@
       ],
       "area": "Generated (edit the source)",
       "studio": "Generated",
-      "where": "tools/enemy-sheets.mjs and tools/enemy-level-cards.mjs",
+      "where": "tools/character-sheets.mjs and tools/enemy-level-cards.mjs",
       "gap": "",
       "surface": "",
       "size": ""

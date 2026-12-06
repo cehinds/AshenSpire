@@ -1,4 +1,4 @@
-// tests/enemy-sheets.test.mjs - enemy character sheets (tools/enemy-sheets.mjs) are the source of the enemy rows.
+// tests/character-sheets.test.mjs - enemy character sheets (tools/character-sheets.mjs) are the source of the enemy rows.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
@@ -6,11 +6,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_PACK, check, write, extract, plan, WriteSheetIfUnchanged } from '../tools/enemy-sheets.mjs';
+import { DEFAULT_PACK, check, write, extract, plan, WriteSheetIfUnchanged } from '../tools/character-sheets.mjs';
 import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 
 const clone = () => {
-  const dir = mkdtempSync(join(tmpdir(), 'enemy-sheets-'));
+  const dir = mkdtempSync(join(tmpdir(), 'character-sheets-'));
   for (const f of ['characters.json', 'enemyCards.json', 'gear.json', 'enemyRelics.json']) cpSync(join(DEFAULT_PACK, f), join(dir, f));
   cpSync(join(DEFAULT_PACK, 'enemies'), join(dir, 'enemies'), { recursive: true });
   return dir;
@@ -208,7 +208,7 @@ test('the write command refuses cardHints shadowed under behaviour and leaves th
     edit(dir, 'ashheartDragon', sheet => { sheet.behaviour.cardHints = { 'ashheartDragon.ashBreath': null }; });
     const files = ['characters.json', ...readdirSync(join(dir, 'enemies')).map(file => join('enemies', file))];
     const bytes = files.map(file => readFileSync(join(dir, file)));
-    const tool = fileURLToPath(new URL('../tools/enemy-sheets.mjs', import.meta.url));
+    const tool = fileURLToPath(new URL('../tools/character-sheets.mjs', import.meta.url));
     const result = spawnSync(process.execPath, [tool, '--write', '--pack', dir], { encoding: 'utf8' });
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stderr, /ashheartDragon\.json behaviour\/cardHints: author card hints under ai/);
