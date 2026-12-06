@@ -1,0 +1,168 @@
+// Plays a replay in the Playtest pane: reloads the game at the replay's seed and setup, hands it
+// the recorded commands once its fight shows, and judges the result by the digest of each
+// command's events. The game stays paused at the chosen step. Breakpoints sleep while it plays.
+import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
+import config from './playWatch.json' with { type: 'json' };
+import debugConfig from './playDebug.json' with { type: 'json' };
+import hosted from '../workspace/config/hosted.json' with { type: 'json' };
+import { OutputLog } from '../workspace/hosted/outputLog.js';
+import { RevealPane } from '../workspace/hosted/revealPane.js';
+import { SetBreakpointsReplaying } from './breakpointHits.js';
+import {
+    ObservePlayDebug,
+    SendPlayDebug,
+} from './playDebugChannel.js';
+import { WithDebugFlag } from './playDebugFlag.js';
+import { CurrentRecording } from './replayRecorder.js';
+import { ReplayAddress } from './replayAddress.js';
+import { ReplayWords } from './playWatchWords.js';
+
+const { toGame, watch } = protocol;
+const { replay } = config;
+const MIN_STEP = 1;
+const NO_COMMANDS = 0;
+const NO_DIFFERENCE = 0;
+const SOURCE = 'game';
+const state = {
+    pending: null,
+    timer: null,
+};
+
+function frame()
+{
+    return document.getElementById(replay.frameId);
+}
+
+function note(key, tokens)
+{
+    OutputLog.Add({
+        level: debugConfig.levels.info,
+        source: SOURCE,
+        message: ReplayWords(key, tokens),
+        time: Date.now(),
+        unique: true,
+    });
+}
+
+function finish()
+{
+    clearTimeout(state.timer);
+    state.pending = null;
+    SetBreakpointsReplaying(false);
+}
+
+function load(record)
+{
+    const element = frame();
+    const base = element.dataset.src || element.getAttribute('src') || '';
+    const address = WithDebugFlag(ReplayAddress(base, record));
+    const joiner = address.includes('?')
+        ? '&'
+        : '?';
+    element.src = `${address}${joiner}${replay.reloadParam}=${Date.now()}`;
+}
+
+function startPlaying()
+{
+    const { record, count } = state.pending;
+    state.pending.sent = true;
+    SendPlayDebug(toGame.hello, {
+        badgeText: ReplayWords('badge', {
+            step: count,
+            count: record.commands.length,
+        }),
+    });
+    SendPlayDebug(watch.toGame.replay, { commands: record.commands.slice(NO_COMMANDS, count) });
+}
+
+// The 1-based number of the first command whose events differ from the recording, or none.
+function firstDifference(record, count)
+{
+    const recorded = CurrentRecording()?.checks ?? [];
+    for (let at = NO_COMMANDS; at < count; at += 1)
+    {
+        if (recorded[at] !== record.checks[at])
+        {
+            return at + MIN_STEP;
+        }
+    }
+    return NO_DIFFERENCE;
+}
+
+function judge()
+{
+    const { record, count } = state.pending;
+    if (!record.checks?.length)
+    {
+        note('paused', {
+            step: count,
+            count: record.commands.length,
+        });
+        return;
+    }
+    const step = firstDifference(record, count);
+    if (step === NO_DIFFERENCE)
+    {
+        note('matched', { count });
+        return;
+    }
+    note('diverged', { step });
+}
+
+function onMessage(kind)
+{
+    if (!state.pending)
+    {
+        return;
+    }
+    if (kind === watch.toStudio.fight && !state.pending.sent)
+    {
+        startPlaying();
+        return;
+    }
+    if (kind === watch.toStudio.replayDone)
+    {
+        judge();
+        finish();
+    }
+}
+
+/** Starts listening for the game's fight and its replay being done. Call once. */
+export function InstallReplayPlayer()
+{
+    ObservePlayDebug(onMessage);
+}
+
+/** True while a replay is loading or playing. */
+export function IsReplaying()
+{
+    return state.pending !== null;
+}
+
+/** Plays `record` up to `step` commands (all when more) and leaves the game paused there. */
+export function PlayReplay(record, step)
+{
+    const count = Math.min(
+        Math.max(Number(step) || record.commands.length, MIN_STEP),
+        record.commands.length,
+    );
+    finish();
+    state.pending = {
+        record,
+        count,
+        sent: false,
+    };
+    SetBreakpointsReplaying(true);
+    state.timer = setTimeout(() =>
+    {
+        finish();
+        note('needsGame');
+    }, replay.startTimeoutMs);
+    RevealPane(hosted.play.pane);
+    note('playing', {
+        name: record.name,
+        step: count,
+        count: record.commands.length,
+    });
+    load(record);
+}

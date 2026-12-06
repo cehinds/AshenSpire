@@ -118,6 +118,11 @@
         "$note": "The fight setups words.",
         "label": "Fight setups",
         "hover": "The saved fights the Playtest pane can play, as one JSON file."
+      },
+      "replays": {
+        "$note": "The replays words.",
+        "label": "Playtest replays",
+        "hover": "The fights saved from Playtest, to play again step by step, as one JSON file."
       }
     },
     "actions": {

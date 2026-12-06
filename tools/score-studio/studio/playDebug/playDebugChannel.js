@@ -26,6 +26,7 @@ const state = {
 };
 const listeners = new Set();
 const readyListeners = new Set();
+const observers = new Set();
 // Output line ids by held command id and by cause id, so rows can be dropped and linked.
 const heldLines = new Map();
 const causeLines = new Map();
@@ -233,9 +234,30 @@ export function InstallPlayDebug()
     {
         if (isFromGame(event))
         {
-            handlers[event.data.kind]?.(event.data.payload);
+            const { kind, payload } = event.data;
+            handlers[kind]?.(payload);
+            observers.forEach((observer) => observer(kind, payload));
         }
     });
+}
+
+/**
+ * Calls `observer(kind, payload)` for every message the game sends, after Studio has handled it.
+ * Breakpoints, Watch and replays read the stream this way; returns the remover.
+ */
+export function ObservePlayDebug(observer)
+{
+    observers.add(observer);
+    return () => observers.delete(observer);
+}
+
+/** Sends the game a message of the protocol; does nothing until the game has connected. */
+export function SendPlayDebug(kind, payload)
+{
+    if (state.ready)
+    {
+        send(kind, payload);
+    }
 }
 
 /** The debugger's state: { ready, mode, permits, held }. */

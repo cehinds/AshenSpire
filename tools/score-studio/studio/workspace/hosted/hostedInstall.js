@@ -32,6 +32,11 @@ import { DrawToolPane, IsToolShownElsewhere, ToolPaneOfTabButton } from './toolP
 import { InstallToastLog } from './toastLog.js';
 import { InstallPlayDebug } from '../../playDebug/playDebugChannel.js';
 import { InstallPlayInspect } from '../../playDebug/playDebugInspectInstall.js';
+import {
+    DrawDebugPane,
+    InstallPlayWatch,
+    IsDebugPane,
+} from '../../playDebug/playDebugPanes.js';
 
 const {
     selectors,
@@ -62,6 +67,11 @@ const ToolDrawers = new Map([
 
 function onPaneBodyDrawn(body, id)
 {
+    if (IsDebugPane(id))
+    {
+        DrawDebugPane(body, id);
+        return;
+    }
     const draw = BodyDrawers.get(id);
     if (draw)
     {
@@ -126,6 +136,7 @@ export function InstallHosted()
     InstallOutputBadge();
     InstallPlayDebug();
     InstallPlayInspect();
+    InstallPlayWatch();
     document.addEventListener(events.click, onTabButtonPress, true);
     OnPanelsHook(PanelsHooks.paneBodyDrawn, onPaneBodyDrawn);
     OnPanelsHook(PanelsHooks.nodeDrawn, onNodeDrawn);

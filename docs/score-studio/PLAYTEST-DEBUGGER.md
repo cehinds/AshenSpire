@@ -4,6 +4,7 @@ The game in Score Studio's Playtest pane talks to Studio over `postMessage`.
 Studio shows every command and engine event in Output and can pause the game.
 The messages are data in `src/dev/studioDebugProtocol.json`.
 Why events happened (the cause chain) is in [PLAYTEST-CAUSES.md](PLAYTEST-CAUSES.md).
+Breakpoints, the Watch panel and replays are in [PLAYTEST-WATCH.md](PLAYTEST-WATCH.md).
 
 ## When it exists
 

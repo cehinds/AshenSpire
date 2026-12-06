@@ -39,6 +39,7 @@ import workspaceInspectorText from './studioText/workspaceInspector.json' with {
 import workspaceTopbarText from './studioText/workspaceTopbar.json' with { type: 'json' };
 import workspaceHostedText from './studioText/workspaceHosted.json' with { type: 'json' };
 import workspaceDebugText from './studioText/workspaceDebug.json' with { type: 'json' };
+import workspaceWatchText from './studioText/workspaceWatch.json' with { type: 'json' };
 import workspaceExplorerText from './studioText/workspaceExplorer.json' with { type: 'json' };
 import cardTriggersText from './studioText/cardTriggers.json' with { type: 'json' };
 import fightSetupsText from './studioText/fightSetups.json' with { type: 'json' };
@@ -82,6 +83,7 @@ const STUDIO_TEXT = Object.freeze(
         workspaceTopbar: workspaceTopbarText,
         workspaceHosted: workspaceHostedText,
         workspaceDebug: workspaceDebugText,
+        workspaceWatch: workspaceWatchText,
         workspaceExplorer: workspaceExplorerText,
         cardTriggers: cardTriggersText,
         fightSetups: fightSetupsText,

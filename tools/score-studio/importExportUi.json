@@ -131,6 +131,23 @@
           ]
         }
       ]
+    },
+    {
+      "id": "replays",
+      "actions": [
+        {
+          "textKey": "import",
+          "click": [
+            "input-replays-load-json"
+          ]
+        },
+        {
+          "textKey": "download",
+          "click": [
+            "btn-replays-export-json"
+          ]
+        }
+      ]
     }
   ]
 }
