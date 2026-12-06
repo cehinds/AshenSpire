@@ -8,15 +8,30 @@ import { upgradeTierBonus } from '../../engine/kernel/gameConfig.js';
 import { ItemFamily } from './itemPicks.js';
 import { CLASS_LEVEL_BONUS_VERSION } from './classLevelBonus.js';
 import { AttributeIdsOf } from './attributeIds.js';
-import { CombatRatingsEnabled, PoiseEnabled, POISE_RATING_ID } from './simpleCombatFlags.js';
+import { CombatRatingsEnabled, CONTENT_KEYS, PoiseEnabled, POISE_RATING_ID } from './simpleCombatFlags.js';
 export const isConfiguredRun =(subject) => (subject?.gameProfile || subject)?.foundation?.mode === 'configured';
 export const gameProfileAttributes = (subject, classId) => gameContent(subject, 'classAttributes')?.[classId];
 
+function isExplicitlyDisabled(flag) {
+  return flag !== undefined && !flag;
+}
+
+export function IsClassDisabled(subject, classId) {
+  const rules = gameContent(subject, CONTENT_KEYS.classUnlocks);
+  if (Array.isArray(rules?.disabled) && rules.disabled.includes(classId)) return true;
+  const cls = (gameContent(subject, CONTENT_KEYS.classes) || []).find(row => row?.id === classId);
+  if (isExplicitlyDisabled(cls?.enabled)) return true;
+  const ch = (gameContent(subject, CONTENT_KEYS.characters) || []).find(row => row?.id === classId);
+  return isExplicitlyDisabled(ch?.player?.enabled);
+}
+
 export function gameProfileClassAvailable(subject, meta = {}, classId) {
+  if (IsClassDisabled(subject, classId)) return false;
   const rules = gameContent(subject, 'classUnlocks');
   if (gameModule(subject, 'class-selection')?.mode !== 'configured' || !rules) return true;
   const state = meta.gameProfileUnlocks?.[unlockKey(subject)];
-  return [...rules.initial, ...rules.sequence.slice(0, state?.completedRunIds?.length || 0)].includes(classId);
+  const activeSequence = (rules.sequence || []).filter(id => !IsClassDisabled(subject, id));
+  return [...rules.initial, ...activeSequence.slice(0, state?.completedRunIds?.length || 0)].includes(classId);
 }
 const unlockKey = (subject) => (subject.gameProfile || subject).id;
 

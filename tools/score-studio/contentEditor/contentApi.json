@@ -110,6 +110,14 @@
         ]
       },
       {
+        "pathPattern": "^games/[^/]+/packs/core/(classUnlocks|characters/[^/]+)\\.json$",
+        "stepLabels": [
+          "Build enemy sheets",
+          "Build game packs",
+          "Build game summary"
+        ]
+      },
+      {
         "pathPattern": "^games/[^/]+/(game|packs/core/stats)\\.json$",
         "stepLabels": [
           "Build game packs",

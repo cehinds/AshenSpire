@@ -24,5 +24,10 @@
     "enemySingle": "single",
     "stanceManeuvers": "maneuvers",
     "stanceTriangle": "triangle"
+  },
+  "contentKeys": {
+    "classUnlocks": "classUnlocks",
+    "classes": "classes",
+    "characters": "characters"
   }
 }

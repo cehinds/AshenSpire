@@ -19,6 +19,10 @@ export function MatchesFilter(value, filter)
         return true;
     }
     const found = valueAt(value, filter.field);
+    if ('present' in filter)
+    {
+        return Boolean(found) === filter.present;
+    }
     if ('includes' in filter)
     {
         return Array.isArray(found) && found.includes(filter.includes);
