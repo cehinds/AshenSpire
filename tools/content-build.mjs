@@ -750,6 +750,7 @@ function compileDir(srcDir, outDir, { write } = {})
                     'fixCoreProtection.js',
                     'combatPower.js',
                     'levelLists.js',
+                    'ruleVocab.js',
                 ].includes(f))
         )
         : [];
