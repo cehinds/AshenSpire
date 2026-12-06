@@ -407,6 +407,17 @@ async function assertShortenedReplayKeepsBaselines(browser, server)
                 return original.call(gameWindow, message, ...rest);
             };
         });
+        // The carried records go to the reloading game through the tab's session storage.
+        window.storedBaselines = null;
+        const setItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = function(key, value)
+        {
+            if (key === protocol.watch.replay.baselinesKey)
+            {
+                window.storedBaselines = value;
+            }
+            return setItem.call(this, key, value);
+        };
         window.shortDone = false;
         player.PlayReplay(record, 1, {
             onDone: () =>
@@ -423,12 +434,12 @@ async function assertShortenedReplayKeepsBaselines(browser, server)
         hpAfterPlay,
         'the card plays for its original damage in the shortened replay',
     );
-    const lead = await page.evaluate(() => window.sentReplay?.commands?.[0]?.patch ?? []);
+    const lead = JSON.parse(await page.evaluate(() => window.storedBaselines ?? '[]'));
     const carriedCard = JSON.parse(await page.evaluate(() => window.firstBaselines))[0];
     assert.deepEqual(
         lead.map((change) => [change.record, change.id, JSON.stringify(change.value)]),
         [[carriedCard.record, carriedCard.id, JSON.stringify(carriedCard.value)]],
-        'playback installs the carried card though no journal entry names it',
+        'the game is given the carried card to install though no journal entry names it',
     );
     const second = await page.evaluate(async () =>
     {
@@ -1006,6 +1017,7 @@ async function assertValueSetDuringLoadSurvives(browser, server)
 const REVERT_ALL = '.live-bar button';
 const REVERT_ALL_TEXT = 'Revert all';
 const GAME_HP = 9;
+const REPLAYED_ACTION_HP = 3;
 const EDITED_GAME_HP = 6;
 const DEF_ORIGINAL = 60;
 const DEF_EDITED = 30;
@@ -1017,6 +1029,44 @@ async function revertAll(page)
 }
 
 // Revert all undoes what an adopted replay carried, not only what was edited after the load.
+// An action the replay ran is in the adopted undo log: Revert all puts its HP back.
+async function assertReplayedActionReverts(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    await healTwice(page);
+    const full = (await EngineFight(page)).enemyHp;
+    const record = await page.evaluate(async (call) =>
+    {
+        const recorder = await import('/tools/score-studio/studio/playDebug/replayRecorder.js');
+        const recording = recorder.CurrentRecording();
+        const setHp = {
+            type: 'debugAction',
+            action: 'setHp',
+            args: {
+                targetId: call.enemyId,
+                value: call.value,
+            },
+        };
+        return {
+            record: {
+                ...recording,
+                commands: [...recording.commands, setHp],
+            },
+            count: recording.commands.length + 1,
+        };
+    }, {
+        enemyId: ENEMY_ID,
+        value: REPLAYED_ACTION_HP,
+    });
+    await startReplayLoad(page, record);
+    await page.waitForFunction(() => window.loadDone, null, { timeout: 90000 });
+    assert.equal((await EngineFight(page)).enemyHp, REPLAYED_ACTION_HP, 'the replay set the HP');
+    await revertAll(page);
+    assert.equal((await EngineFight(page)).enemyHp, full, 'Revert all undoes the replayed action');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function assertAdoptedEditsRevert(browser, server)
 {
     const { page, errors } = await OpenPlaytest(browser, server);
@@ -1591,6 +1641,7 @@ async function run()
         await assertEditAfterLoadSortsLast(browser, server);
         await assertValueSetDuringLoadSurvives(browser, server);
         await assertAdoptedEditsRevert(browser, server);
+        await assertReplayedActionReverts(browser, server);
         await assertRevertAllAfterRewind(browser, server);
         await assertRejectedEditIsNotUndone(browser, server);
         await assertRejectedEditAfterSuccessReverts(browser, server);

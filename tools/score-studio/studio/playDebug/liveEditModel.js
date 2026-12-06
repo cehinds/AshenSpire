@@ -281,6 +281,19 @@ export function StartPatches(journal, baselines, kinds)
     return [...lead, ...CarriedBaselinePatches(baselines, lead, kinds)];
 }
 
+/**
+ * The undo items (journal entries and tracked actions) in the order they happened: by the number
+ * of commands that had run, then the game's edit sequence. An action has no sequence, so it comes
+ * after the edits made at the same point. Pure; keeps the order of items that tie.
+ */
+export function InUndoOrder(items)
+{
+    const sequenceOf = (item) => item.sequence ?? Infinity;
+    return [...items].sort((first, second) => (
+        first.at - second.at || (sequenceOf(first) - sequenceOf(second) || NONE)
+    ));
+}
+
 /** Each record a journal edits with its value as the fight began, for a replay to carry. */
 export function BaselinesOf(journal, recordKind, baselineOf)
 {

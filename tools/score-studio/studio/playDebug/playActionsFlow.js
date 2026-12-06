@@ -7,12 +7,8 @@ import { SessionState } from './fightSession.js';
 import { registries } from '../studioCore.js';
 import { Modal, FormModal } from '../workspace/kit/modal.js';
 import { OutputLog } from '../workspace/hosted/outputLog.js';
-import {
-    PlayDebugState,
-    RegisterPlayDebugHandlers,
-    SendPlayDebug,
-} from './playDebugChannel.js';
-import { RecordActed } from './liveEditState.js';
+import { PlayDebugState, RegisterPlayDebugHandlers, SendPlayDebug } from './playDebugChannel.js';
+import { RecordActed, RecordReplayedAction } from './liveEditState.js';
 import { ActionArgs } from './playActionsModel.js';
 import { WatchSnapshotNow, WatchValueAt } from './watchState.js';
 
@@ -155,16 +151,38 @@ export async function RunSandboxControl(control, args)
     RunDebugAction(control.action, args, false);
 }
 
+// A replayed action is tracked when the menu offers it, as it was when it was first done.
+function onReplayedResult(payload)
+{
+    if (payload.ok && payload.revert && Object.hasOwn(config.actions, payload.action))
+    {
+        RecordReplayedAction({
+            action: payload.action,
+            args: payload.args,
+            revert: payload.revert,
+            at: payload.at,
+        });
+    }
+}
+
 function onResult(payload)
 {
+    if (payload.replayed)
+    {
+        onReplayedResult(payload);
+        return;
+    }
     const sent = session.pending.get(payload.requestId);
     session.pending.delete(payload.requestId);
     if (!payload.ok)
     {
-        say('warn', words('failed', {
-            action: payload.action,
-            message: payload.message,
-        }));
+        say(
+            'warn',
+            words('failed', {
+                action: payload.action,
+                message: payload.message,
+            }),
+        );
         return;
     }
     if (sent?.track && payload.revert)

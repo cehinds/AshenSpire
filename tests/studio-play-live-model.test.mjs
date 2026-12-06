@@ -5,6 +5,7 @@ import {
     ChangedPaths,
     ChangeTiming,
     CountChanges,
+    InUndoOrder,
     MarkedFields,
     TimingOf,
     WorstTiming,
@@ -57,15 +58,18 @@ test('a change is as hard as its hardest path, and the bar counts what needs a r
 {
     assert.equal(WorstTiming(['now', 'nextUse']), 'nextUse');
     assert.equal(ChangeTiming('card', ['effects.0.amount', 'class']), 'restart');
-    assert.deepEqual(CountChanges([
-        { timing: 'nextUse' },
-        { timing: 'restart' },
-        { timing: 'now' },
-    ]), {
-        total: 3,
-        applied: 2,
-        restart: 1,
-    });
+    assert.deepEqual(
+        CountChanges([
+            { timing: 'nextUse' },
+            { timing: 'restart' },
+            { timing: 'now' },
+        ]),
+        {
+            total: 3,
+            applied: 2,
+            restart: 1,
+        },
+    );
 });
 
 test('changed paths light the Inspector fields that show them', () =>
@@ -73,4 +77,25 @@ test('changed paths light the Inspector fields that show them', () =>
     assert.deepEqual(MarkedFields('card', ['staminaCost', 'effects.0.amount']), ['spCost']);
     assert.deepEqual(MarkedFields('card', ['rarity']), ['rarity']);
     assert.deepEqual(MarkedFields('card', ['effects.0.amount']), []);
+});
+
+test('the undo log is in command order, edits before the action made at the same point', () =>
+{
+    const edit = {
+        at: 1,
+        sequence: 2,
+    };
+    const earlier = {
+        at: 0,
+        revert: {},
+    };
+    const action = {
+        at: 1,
+        revert: {},
+    };
+    const later = {
+        at: 2,
+        sequence: 1,
+    };
+    assert.deepEqual(InUndoOrder([later, action, edit, earlier]), [earlier, edit, action, later]);
 });

@@ -21,6 +21,7 @@ import {
     ChangeTiming,
     CountChanges,
     DefKey,
+    InUndoOrder,
     IsDefBaseline,
     RewindJournal,
 } from './liveEditModel.js';
@@ -49,6 +50,7 @@ const store = {
     sent: new Map(),
     held: [],
     undoLog: [],
+    replayedActs: [],
     journal: [],
     sessionBaselines: new Map(),
     pending: new Map(),
@@ -412,7 +414,10 @@ export function AdoptReplay(record, count)
     );
     store.journal = structuredClone((record.patches ?? []).filter((entry) => entry.at <= count))
         .map(withEntryId);
-    store.undoLog = [...store.journal];
+    // The actions the replay ran, with the edits it carried, are one undo log in command order.
+    const replayed = store.replayedActs.filter((entry) => entry.at <= count);
+    store.replayedActs = [];
+    store.undoLog = [...store.journal, ...replayed];
     store.keptAt = NONE;
     const adopted = adoptedCards(new Map(carried), openCards);
     store.holding = false;
@@ -838,6 +843,18 @@ export function RecordActed(entry)
     notify();
 }
 
+/** Holds an action a replay ran ({ action, args, revert, at }) until the replay is adopted. */
+export function RecordReplayedAction(entry)
+{
+    store.replayedActs.push(entry);
+}
+
+/** Forgets the actions held for a replay; a new replay starts with none. */
+export function ClearReplayedActions()
+{
+    store.replayedActs = [];
+}
+
 // Whether a log item is still there to undo: an action stays until Keep or a rewind past it, a
 // journal entry while it is in the journal, not kept and not already taken back.
 function isUndoable(item)
@@ -849,7 +866,7 @@ function isUndoable(item)
 // game confirmed them. A rejected edit never reached the journal, so it is never in here.
 function undoHistory()
 {
-    return store.undoLog.filter(isUndoable).flatMap((item) =>
+    return InUndoOrder(store.undoLog).filter(isUndoable).flatMap((item) =>
         isAction(item)
             ? [item]
             : item.changes.filter(isValueChange).map((change) => (

@@ -4,6 +4,7 @@ import protocol from '../src/dev/studioDebugProtocol.json' with { type: 'json' }
 import { InstallStudioDebugBridge } from '../src/dev/studioDebugBridge.js';
 import { FakeWindow, SeededFight, SendToGame } from './helpers/studioDebugFake.mjs';
 import { dispatch } from '../src/engine/combat.js';
+import registry from '../src/engine/debugActions.json' with { type: 'json' };
 import {
     RegisterCombatScreen,
     SetDispatchObserver,
@@ -323,3 +324,35 @@ test(
         UnregisterCombatScreen(combat);
     },
 );
+
+const SET_HP_ACTION = 'setHp';
+const REPLAYED_HP = 10;
+
+test('a replayed debug action reports its result and its way back, at its command count', () =>
+{
+    const fake = FakeWindow();
+    InstallStudioDebugBridge(fake.win, new URLSearchParams());
+    const combat = SeededFight();
+    const calls = fakeScreen(combat);
+    const enemy = combat.enemies[FIRST];
+    const before = enemy.hp;
+    const setHp = {
+        type: registry.intentType,
+        action: SET_HP_ACTION,
+        args: {
+            targetId: enemy.id,
+            value: REPLAYED_HP,
+        },
+    };
+    SendToGame(fake, watch.toGame.replay, { commands: [setHp] });
+    assert.ok(calls.length > 0);
+    const result = fake.posted.find((message) => message.kind === protocol.act.toStudio.result);
+    assert.equal(result.payload.replayed, true);
+    assert.equal(result.payload.ok, true);
+    assert.equal(result.payload.action, SET_HP_ACTION);
+    assert.equal(result.payload.at, 0, 'it ran before any command');
+    assert.equal(enemy.hp, REPLAYED_HP);
+    assert.ok(result.payload.revert, 'its way back was worked out before it ran');
+    assert.equal(result.payload.revert.args.value, before, 'the way back restores the HP it had');
+    UnregisterCombatScreen(combat);
+});
