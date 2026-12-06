@@ -29,6 +29,7 @@ import {
     RecordedCount,
     TruncateRecording,
 } from './replayRecorder.js';
+import { SetBreakpointsReplaying } from './breakpointHits.js';
 import { IsReplaying, PlayReplay } from './replayPlayer.js';
 import { SessionState } from './fightSession.js';
 import { ReplayRecordOf, ReplaySteps } from './replayStream.js';
@@ -217,17 +218,36 @@ function requestCheckpoint(recording, target, prepared, everyEdit)
 function finishRebuild(prepared)
 {
     state.rebuilding = false;
-    SetPlayDebugQuiet(false);
     FinishRewind(prepared.records);
     notify();
 }
 
+// Output and the breakpoints ignore what the game does while the fight is put back: both come
+// on for the work and go off again however it ends, for the checkpoint and the reload alike.
+async function ReconstructionScope(work)
+{
+    SetPlayDebugQuiet(true);
+    SetBreakpointsReplaying(true);
+    try
+    {
+        return await work();
+    }
+    finally
+    {
+        SetPlayDebugQuiet(false);
+        SetBreakpointsReplaying(false);
+    }
+}
+
 function reloadAndReplay(recording, target, prepared)
 {
-    PlayReplay(replayRecord(recording, target, prepared.journal), target, {
-        allowZero: true,
-        quiet: true,
-        onDone: () => finishRebuild(prepared),
+    return new Promise((resolve) =>
+    {
+        PlayReplay(replayRecord(recording, target, prepared.journal), target, {
+            allowZero: true,
+            quiet: true,
+            onDone: resolve,
+        });
     });
 }
 
@@ -239,14 +259,22 @@ async function rebuildAt(recording, target)
     const everyEdit = LiveJournal();
     const prepared = PrepareRewind(target);
     RestoreRecordsAt(prepared.records);
-    SetPlayDebugQuiet(true);
     notify();
-    if (await requestCheckpoint(recording, target, prepared, everyEdit))
+    try
     {
-        finishRebuild(prepared);
-        return;
+        await ReconstructionScope(async () =>
+        {
+            const mounted = await requestCheckpoint(recording, target, prepared, everyEdit);
+            return mounted || reloadAndReplay(recording, target, prepared);
+        });
     }
-    reloadAndReplay(recording, target, prepared);
+    catch (error)
+    {
+        state.rebuilding = false;
+        notify();
+        throw error;
+    }
+    finishRebuild(prepared);
 }
 
 function remember(recording, target, counted)
