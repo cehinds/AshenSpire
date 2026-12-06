@@ -1327,7 +1327,8 @@ export const ruleVocab = {
       "tags": [
         "defense",
         "guard"
-      ]
+      ],
+      "requiresFeature": "block"
     },
     {
       "id": "gainPoise",

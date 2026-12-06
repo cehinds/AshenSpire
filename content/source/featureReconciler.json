@@ -1,6 +1,7 @@
 {
-  "$note": "Shared constants, ranking weights, and reason templates for src/model/featureReconciler.js.",
+  "$note": "Shared constants, ranking weights, built-in stances, and reason templates for src/model/featureReconciler.js.",
   "keySeparator": ":",
+  "pathDot": ".",
   "status": {
     "operational": "operational",
     "modified": "modified",
@@ -11,12 +12,7 @@
     "status": "status",
     "keyword": "keyword",
     "attribute": "attribute",
-    "stance": "stance",
-    "modifier": "modifier",
-    "tag": "tag",
-    "disabled": "disabled",
-    "emptyEffects": "emptyEffects",
-    "textReference": "textReference"
+    "stance": "stance"
   },
   "ops": {
     "changeAttribute": "changeAttribute",
@@ -35,27 +31,29 @@
     "runScope": "run"
   },
   "prefixes": {
-    "stat": "stat.",
-    "effect": "effect:",
-    "status": "status:",
-    "keyword": "kw:"
+    "stat": "stat."
   },
   "fields": {
     "amount": "amount",
     "stacks": "stacks",
     "target": "target",
     "defaultTarget": "enemy",
-    "selfTarget": "self"
+    "selfTarget": "self",
+    "weight": "weight",
+    "per": "per",
+    "preds": "preds",
+    "pred": "pred",
+    "statuses": "statuses"
   },
   "paths": {
     "effects": "effects",
     "upgradeEffects": "upgrade.effects",
     "keywords": "keywords",
+    "upgradeKeywords": "upgrade.keywords",
     "modifiers": "modifiers",
     "triggers": "triggers",
     "eventTriggers": "eventTriggers",
-    "raw": "raw",
-    "text": "text"
+    "raw": "raw"
   },
   "weights": {
     "sameCategoryScore": 100,
@@ -70,9 +68,20 @@
       "poise"
     ]
   },
+  "builtinStances": [
+    "attack",
+    "smash",
+    "defend",
+    "defense",
+    "counter",
+    "sweep",
+    "casting",
+    "prepared",
+    "staggered",
+    "idle"
+  ],
   "categories": {
     "fallback": "general",
-    "defense": "defense",
     "modifiers": "modifiers",
     "status": "status",
     "keyword": "keyword"

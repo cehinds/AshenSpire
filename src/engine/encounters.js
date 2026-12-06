@@ -144,7 +144,10 @@ export function rollCardRewardIds(registries, rng, { classId, pool, relicIds = [
       }
     }
     let options = byRarity[rarity].filter((id) => !picks.includes(id));
-    if (!options.length) continue;
+    if (!options.length) {
+      if (rarities.every((r) => byRarity[r].every((id) => picks.includes(id)))) break;
+      continue;
+    }
     if (tierId) options = FilterToBand('cards', tierId, options);
     picks.push(pickWithAffinity(rng, options, affinity));
   }
@@ -394,7 +397,7 @@ export function buildShopStock(registries, rng, run) {
   const removeCost = bal.removeBase + bal.removeStep * (run.removesPurchased || 0);
   const owned = new Set(carriedIds(run.loadout));
   const armamentPool = (registries.equipment.armaments || [])
-    .filter((piece) => !owned.has(piece.id) && bal.armamentCost?.[piece.rarity]);
+    .filter((piece) => !piece.disabled && !owned.has(piece.id) && bal.armamentCost?.[piece.rarity]);
   const armaments = [];
   for (let i = 0; i < (bal.armamentStock || 0) && armamentPool.length; i++) {
     const piece = rng.pick('shop', armamentPool);

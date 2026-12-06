@@ -1,10 +1,9 @@
 // Pure shared feature & rule reconciler used by both the game engine and Score Studio.
-// Audits cards and equipment against active features, ops, stats, statuses, keywords, and stances;
-// auto-strips unlisted features, flags non-operational entries, and ranks category/tag replacements.
+// Audits cards & equipment against active features, ops, stats, statuses, keywords, and stances;
+// strips unlisted features, flags non-operational entries, and ranks category/tag replacements.
 import { featureReconciler as CFG } from '../content/generated/featureReconciler.js';
 import { ruleVocab } from '../content/generated/ruleVocab.js';
 import { featureCatalog as DEFAULT_CATALOG } from '../content/generated/featureCatalog.js';
-import { AttributeIdsOf } from './attributeIds.js';
 
 export const RECONCILE_STATUS = CFG.status;
 export const RECONCILE_KIND = CFG.kinds;
@@ -39,7 +38,7 @@ function readPath(obj, path)
     return cur;
 }
 
-function resolveFeatureActive(id, features, switches, includeProfileSwitches, memo, visiting)
+function resolveFeatureActive(id, features, switches, includeSwitches, memo, visiting)
 {
     if (memo.has(id))
     {
@@ -57,28 +56,15 @@ function resolveFeatureActive(id, features, switches, includeProfileSwitches, me
         return false;
     }
     visiting.add(id);
-    const hasProfileSwitch = Boolean(row.parts?.profileSwitch);
+    const hasSwitch = Boolean(row.parts?.profileSwitch);
     const switchVal = switches.has(id) ? switches.get(id) : undefined;
-    let on = hasProfileSwitch && !includeProfileSwitches
+    let on = hasSwitch && !includeSwitches
         ? true
         : (switchVal !== undefined ? Boolean(switchVal) : row.enabled !== false);
     if (on && Array.isArray(row.requires))
     {
-        for (const reqId of row.requires)
-        {
-            if (!resolveFeatureActive(
-                reqId,
-                features,
-                switches,
-                includeProfileSwitches,
-                memo,
-                visiting,
-            ))
-            {
-                on = false;
-                break;
-            }
-        }
+        on = row.requires.every((reqId) =>
+            resolveFeatureActive(reqId, features, switches, includeSwitches, memo, visiting));
     }
     visiting.delete(id);
     memo.set(id, on);
@@ -103,7 +89,7 @@ function buildFeatureSwitchMap(systemModules)
     return switches;
 }
 
-function collectFeatureMaps(catalog, systemModules, includeProfileSwitches)
+function collectFeatureMaps(catalog, systemModules, includeSwitches)
 {
     const features = catalog?.features || {};
     const switches = buildFeatureSwitchMap(systemModules);
@@ -112,14 +98,7 @@ function collectFeatureMaps(catalog, systemModules, includeProfileSwitches)
     const inactiveFeatures = new Map();
     for (const [id, row] of Object.entries(features))
     {
-        const active = resolveFeatureActive(
-            id,
-            features,
-            switches,
-            includeProfileSwitches,
-            memo,
-            new Set(),
-        );
+        const active = resolveFeatureActive(id, features, switches, includeSwitches, memo, new Set());
         const meta = {
             id,
             label: row.name || id,
@@ -133,11 +112,12 @@ function collectFeatureMaps(catalog, systemModules, includeProfileSwitches)
     return { activeFeatures, inactiveFeatures };
 }
 
-function collectActionMaps(actions, activeFeatures, inactiveFeatures)
+function collectActionMaps(actions, inactiveFeatures)
 {
     const activeOps = new Map();
     const inactiveOps = new Map();
-    for (const entry of actions || [])
+    const list = Array.isArray(actions) ? actions : [];
+    for (const entry of list)
     {
         if (!entry?.id)
         {
@@ -159,6 +139,20 @@ function collectActionMaps(actions, activeFeatures, inactiveFeatures)
     return { activeOps, inactiveOps };
 }
 
+function normalizeRowList(rows)
+{
+    if (Array.isArray(rows))
+    {
+        return rows;
+    }
+    if (isPlainObject(rows))
+    {
+        return Object.entries(rows).map(([id, row]) =>
+            (isPlainObject(row) ? { id, ...row } : { id }));
+    }
+    return null;
+}
+
 function collectStatusMaps(statuses, activeFeatures, inactiveFeatures)
 {
     const activeStatuses = new Map();
@@ -178,36 +172,22 @@ function collectStatusMaps(statuses, activeFeatures, inactiveFeatures)
             inactiveStatuses.set(feat.statusId, feat);
         }
     }
-    const list = Array.isArray(statuses)
-        ? statuses
-        : isPlainObject(statuses)
-            ? Object.entries(statuses).map(([id, row]) => ({ id, ...row }))
-            : null;
-    if (list)
+    const list = normalizeRowList(statuses);
+    for (const row of list || [])
     {
-        for (const row of list)
+        if (!row?.id)
         {
-            if (!row?.id)
-            {
-                continue;
-            }
-            const feat = featureByStatus.get(row.id);
-            const active = row.enabled !== false && !inactiveStatuses.has(row.id);
-            const meta = {
-                id: row.id,
-                label: row.name || feat?.label || row.id,
-                category: row.category || feat?.category || CFG.categories.modifiers,
-                tags: Array.isArray(row.tags) ? row.tags : (feat?.tags || [CFG.categories.status]),
-            };
-            if (active)
-            {
-                activeStatuses.set(row.id, meta);
-            }
-            else
-            {
-                inactiveStatuses.set(row.id, meta);
-            }
+            continue;
         }
+        const feat = featureByStatus.get(row.id);
+        const active = row.enabled !== false && !inactiveStatuses.has(row.id);
+        const meta = {
+            id: row.id,
+            label: row.name || feat?.label || row.id,
+            category: row.category || feat?.category || CFG.categories.modifiers,
+            tags: Array.isArray(row.tags) ? row.tags : (feat?.tags || [CFG.categories.status]),
+        };
+        (active ? activeStatuses : inactiveStatuses).set(row.id, meta);
     }
     return { activeStatuses, inactiveStatuses, hasExplicitStatuses: Boolean(list) };
 }
@@ -216,64 +196,63 @@ function collectKeywordMaps(keywords)
 {
     const activeKeywords = new Map();
     const inactiveKeywords = new Map();
-    const list = Array.isArray(keywords)
-        ? keywords
-        : isPlainObject(keywords)
-            ? Object.entries(keywords).map(([id, row]) => ({ id, ...row }))
-            : null;
-    if (list)
+    const list = normalizeRowList(keywords);
+    for (const row of list || [])
     {
-        for (const row of list)
+        if (!row?.id)
         {
-            if (!row?.id)
-            {
-                continue;
-            }
-            const meta = {
-                id: row.id,
-                label: row.name || row.id,
-                category: row.category || CFG.categories.keyword,
-                tags: Array.isArray(row.tags) ? row.tags : [CFG.categories.keyword],
-            };
-            (row.enabled !== false ? activeKeywords : inactiveKeywords).set(row.id, meta);
+            continue;
         }
+        const meta = {
+            id: row.id,
+            label: row.name || row.id,
+            category: row.category || CFG.categories.keyword,
+            tags: Array.isArray(row.tags) ? row.tags : [CFG.categories.keyword],
+        };
+        (row.enabled !== false ? activeKeywords : inactiveKeywords).set(row.id, meta);
     }
     return { activeKeywords, inactiveKeywords, hasExplicitKeywords: Boolean(list) };
 }
 
-function collectIdSet(rows)
+function collectExplicitIdSet(rows, extraIds = [])
 {
-    if (!rows)
+    if (rows == null)
     {
         return null;
     }
     const list = Array.isArray(rows)
         ? rows
-        : isPlainObject(rows)
-            ? Object.keys(rows)
-            : [];
-    return new Set(list.map((row) => (typeof row === typeof CFG.prefixes.stat ? row : row?.id)).filter(Boolean));
+        : (isPlainObject(rows) ? Object.keys(rows) : []);
+    const ids = list
+        .map((row) => (typeof row === typeof CFG.prefixes.stat ? row : row?.id))
+        .filter(Boolean);
+    return new Set([...extraIds, ...ids]);
 }
 
 /** Builds a unified active-feature manifest from external JSON catalogs & profile switches. */
-export function BuildActiveFeatureManifest(sources = {})
+export function BuildActiveFeatureManifest(rawSources = {})
 {
+    const sources = isPlainObject(rawSources) ? rawSources : {};
     const catalog = sources.featureCatalog ?? DEFAULT_CATALOG;
-    const actions = sources.actions ?? ruleVocab.actions;
-    const includeProfileSwitches = sources.includeProfileSwitches !== false;
+    const hasExplicitActions = sources.actions != null;
+    const actions = hasExplicitActions ? sources.actions : ruleVocab.actions;
+    const includeSwitches = sources.includeProfileSwitches !== false;
     const { activeFeatures, inactiveFeatures } = collectFeatureMaps(
         catalog,
         sources.systemModules,
-        includeProfileSwitches,
+        includeSwitches,
     );
-    const { activeOps, inactiveOps } = collectActionMaps(actions, activeFeatures, inactiveFeatures);
+    const { activeOps, inactiveOps } = collectActionMaps(actions, inactiveFeatures);
     const statusMaps = collectStatusMaps(sources.statuses, activeFeatures, inactiveFeatures);
     const keywordMaps = collectKeywordMaps(sources.keywords);
-    const activeAttributes = sources.attributes ? new Set(AttributeIdsOf(sources.attributes)) : null;
-    const activeStances = collectIdSet(sources.stances);
-    const hasRestrictions = inactiveOps.size > ZERO
+    const activeAttributes = collectExplicitIdSet(sources.attributes);
+    const activeStances = collectExplicitIdSet(sources.stances, CFG.builtinStances);
+    const hasRestrictions = hasExplicitActions
+        || inactiveOps.size > ZERO
         || statusMaps.inactiveStatuses.size > ZERO
+        || statusMaps.hasExplicitStatuses
         || keywordMaps.inactiveKeywords.size > ZERO
+        || keywordMaps.hasExplicitKeywords
         || inactiveFeatures.size > ZERO
         || Boolean(activeAttributes)
         || Boolean(activeStances);
@@ -313,11 +292,7 @@ function isOpActive(op, manifest)
     {
         return false;
     }
-    if (manifest.activeOps.size > ZERO)
-    {
-        return manifest.activeOps.has(op);
-    }
-    return true;
+    return manifest.activeOps.size > ZERO ? manifest.activeOps.has(op) : true;
 }
 
 function isStatusActive(statusId, manifest)
@@ -330,11 +305,7 @@ function isStatusActive(statusId, manifest)
     {
         return false;
     }
-    if (manifest.hasExplicitStatuses)
-    {
-        return manifest.activeStatuses.has(statusId);
-    }
-    return true;
+    return manifest.hasExplicitStatuses ? manifest.activeStatuses.has(statusId) : true;
 }
 
 function isKeywordActive(keywordId, manifest)
@@ -347,11 +318,7 @@ function isKeywordActive(keywordId, manifest)
     {
         return false;
     }
-    if (manifest.hasExplicitKeywords)
-    {
-        return manifest.activeKeywords.has(keywordId);
-    }
-    return true;
+    return manifest.hasExplicitKeywords ? manifest.activeKeywords.has(keywordId) : true;
 }
 
 function buildRemovedRecord(kind, id, meta, eff, path)
@@ -378,9 +345,30 @@ function checkPredicateRule(pred, manifest, report)
     {
         report.fatalReasons.push(fillReason(CFG.reasons.unlistedStatus, pred.status));
     }
+    if (Array.isArray(pred[CFG.fields.statuses]))
+    {
+        for (const st of pred[CFG.fields.statuses])
+        {
+            if (st && !isStatusActive(st, manifest))
+            {
+                report.fatalReasons.push(fillReason(CFG.reasons.unlistedStatus, st));
+            }
+        }
+    }
     if (pred.stance && manifest.activeStances && !manifest.activeStances.has(pred.stance))
     {
         report.fatalReasons.push(fillReason(CFG.reasons.missingStance, pred.stance));
+    }
+    if (Array.isArray(pred[CFG.fields.preds]))
+    {
+        for (const child of pred[CFG.fields.preds])
+        {
+            checkPredicateRule(child, manifest, report);
+        }
+    }
+    if (isPlainObject(pred[CFG.fields.pred]))
+    {
+        checkPredicateRule(pred[CFG.fields.pred], manifest, report);
     }
 }
 
@@ -403,6 +391,51 @@ function inspectEffectBranches(eff, manifest, path, report)
     return { eff: copy, changed };
 }
 
+function checkRemovedEffect(eff, manifest, path, report)
+{
+    if (eff?.op && !isOpActive(eff.op, manifest))
+    {
+        const meta = manifest.inactiveOps.get(eff.op);
+        report.removed.push(buildRemovedRecord(CFG.kinds.op, eff.op, meta, eff, path));
+        report.reasons.push(fillReason(CFG.reasons.unlistedOp, eff.op));
+        return true;
+    }
+    if (eff && STATUS_OPS.has(eff.op) && eff.status && !isStatusActive(eff.status, manifest))
+    {
+        const meta = manifest.inactiveStatuses.get(eff.status);
+        report.removed.push(buildRemovedRecord(CFG.kinds.status, eff.status, meta, eff, path));
+        report.reasons.push(fillReason(CFG.reasons.unlistedStatus, eff.status));
+        return true;
+    }
+    if (eff?.op === CFG.ops.changeAttribute && eff.attribute
+        && manifest.activeAttributes && !manifest.activeAttributes.has(eff.attribute))
+    {
+        report.removed.push(buildRemovedRecord(
+            CFG.kinds.attribute,
+            eff.attribute,
+            { category: CFG.categories.modifiers, tags: [] },
+            eff,
+            path,
+        ));
+        report.fatalReasons.push(fillReason(CFG.reasons.missingAttribute, eff.attribute));
+        return true;
+    }
+    if (eff?.op === CFG.ops.enterStance && eff.stance
+        && manifest.activeStances && !manifest.activeStances.has(eff.stance))
+    {
+        report.removed.push(buildRemovedRecord(
+            CFG.kinds.stance,
+            eff.stance,
+            { category: CFG.categories.fallback, tags: [] },
+            eff,
+            path,
+        ));
+        report.fatalReasons.push(fillReason(CFG.reasons.missingStance, eff.stance));
+        return true;
+    }
+    return false;
+}
+
 function reconcileEffectList(effects, manifest, path, report)
 {
     if (!Array.isArray(effects))
@@ -413,40 +446,10 @@ function reconcileEffectList(effects, manifest, path, report)
     let changed = false;
     for (const eff of effects)
     {
-        if (eff?.op && !isOpActive(eff.op, manifest))
+        if (checkRemovedEffect(eff, manifest, path, report))
         {
-            const meta = manifest.inactiveOps.get(eff.op);
-            report.removed.push(buildRemovedRecord(CFG.kinds.op, eff.op, meta, eff, path));
-            report.reasons.push(fillReason(CFG.reasons.unlistedOp, eff.op));
             changed = true;
             continue;
-        }
-        if (eff && STATUS_OPS.has(eff.op) && eff.status && !isStatusActive(eff.status, manifest))
-        {
-            const meta = manifest.inactiveStatuses.get(eff.status);
-            report.removed.push(buildRemovedRecord(CFG.kinds.status, eff.status, meta, eff, path));
-            report.reasons.push(fillReason(CFG.reasons.unlistedStatus, eff.status));
-            changed = true;
-            continue;
-        }
-        if (eff?.op === CFG.ops.changeAttribute && eff.attribute
-            && manifest.activeAttributes && !manifest.activeAttributes.has(eff.attribute))
-        {
-            report.removed.push(buildRemovedRecord(
-                CFG.kinds.attribute,
-                eff.attribute,
-                { category: CFG.categories.modifiers, tags: [] },
-                eff,
-                path,
-            ));
-            report.fatalReasons.push(fillReason(CFG.reasons.missingAttribute, eff.attribute));
-            changed = true;
-            continue;
-        }
-        if (eff?.op === CFG.ops.enterStance && eff.stance
-            && manifest.activeStances && !manifest.activeStances.has(eff.stance))
-        {
-            report.fatalReasons.push(fillReason(CFG.reasons.missingStance, eff.stance));
         }
         checkPredicateRule(eff?.if, manifest, report);
         const nested = inspectEffectBranches(eff, manifest, path, report);
@@ -459,7 +462,7 @@ function reconcileEffectList(effects, manifest, path, report)
     return { list: changed ? kept : effects, changed };
 }
 
-function reconcileKeywords(keywords, manifest, report)
+function reconcileKeywords(keywords, manifest, path, report)
 {
     if (!Array.isArray(keywords))
     {
@@ -472,13 +475,7 @@ function reconcileKeywords(keywords, manifest, report)
         if (!isKeywordActive(kw, manifest))
         {
             const meta = manifest.inactiveKeywords.get(kw);
-            report.removed.push(buildRemovedRecord(
-                CFG.kinds.keyword,
-                kw,
-                meta,
-                null,
-                CFG.paths.keywords,
-            ));
+            report.removed.push(buildRemovedRecord(CFG.kinds.keyword, kw, meta, null, path));
             report.reasons.push(fillReason(CFG.reasons.unlistedKeyword, kw));
             changed = true;
             continue;
@@ -488,21 +485,65 @@ function reconcileKeywords(keywords, manifest, report)
     return { list: changed ? kept : keywords, changed };
 }
 
+function scanTextForInactiveTokens(value, manifest, report)
+{
+    if (typeof value === typeof CFG.prefixes.stat)
+    {
+        for (const match of value.matchAll(TOKEN_RE))
+        {
+            const key = match[ONE];
+            if (manifest.inactiveFeatures.has(key) || manifest.inactiveStatuses.has(key))
+            {
+                report.reasons.push(fillReason(CFG.reasons.staleText, key));
+            }
+        }
+        return;
+    }
+    if (Array.isArray(value))
+    {
+        value.forEach((item) => scanTextForInactiveTokens(item, manifest, report));
+    }
+    else if (isPlainObject(value))
+    {
+        Object.values(value).forEach((item) => scanTextForInactiveTokens(item, manifest, report));
+    }
+}
+
 function checkTextReferences(card, manifest, report)
 {
-    const text = card?.textTemplate || card?.text;
-    if (typeof text !== typeof CFG.prefixes.stat || !manifest.activeAttributes)
+    if (manifest.inactiveFeatures.size === ZERO && manifest.inactiveStatuses.size === ZERO)
     {
         return;
     }
-    for (const match of text.matchAll(TOKEN_RE))
+    scanTextForInactiveTokens(card?.textTemplate || card?.text, manifest, report);
+    scanTextForInactiveTokens(card?.faceTemplate, manifest, report);
+    scanTextForInactiveTokens(card?.upgrade?.textTemplate, manifest, report);
+    scanTextForInactiveTokens(card?.upgrade?.faceTemplate, manifest, report);
+}
+
+function reconcileCardUpgrade(upgrade, manifest, report)
+{
+    if (!isPlainObject(upgrade))
     {
-        const key = match[ONE];
-        if (manifest.inactiveFeatures.has(key) || manifest.inactiveStatuses.has(key))
-        {
-            report.reasons.push(fillReason(CFG.reasons.staleText, key));
-        }
+        return { upgrade, changed: false, emptyAfterStrip: false };
     }
+    let copy = upgrade;
+    let changed = false;
+    const hadUp = Array.isArray(upgrade.effects) && upgrade.effects.length > ZERO;
+    const up = reconcileEffectList(upgrade.effects, manifest, CFG.paths.upgradeEffects, report);
+    if (up.changed)
+    {
+        copy = { ...copy, effects: up.list };
+        changed = true;
+    }
+    const kw = reconcileKeywords(upgrade.keywords, manifest, CFG.paths.upgradeKeywords, report);
+    if (kw.changed)
+    {
+        copy = { ...copy, keywords: kw.list };
+        changed = true;
+    }
+    const emptyAfterStrip = hadUp && Array.isArray(copy.effects) && copy.effects.length === ZERO;
+    return { upgrade: copy, changed, emptyAfterStrip };
 }
 
 /** Pure non-mutating reconciliation and operational health audit for one card. */
@@ -529,50 +570,42 @@ export function ReconcileCard(card, manifest)
         copy = { ...copy, effects: main.list };
         changed = true;
     }
-    if (isPlainObject(card.upgrade) && Array.isArray(card.upgrade.effects))
+    const up = reconcileCardUpgrade(card.upgrade, manifest, report);
+    if (up.changed)
     {
-        const up = reconcileEffectList(
-            card.upgrade.effects,
-            manifest,
-            CFG.paths.upgradeEffects,
-            report,
-        );
-        if (up.changed)
-        {
-            copy = { ...copy, upgrade: { ...copy.upgrade, effects: up.list } };
-            changed = true;
-        }
+        copy = { ...copy, upgrade: up.upgrade };
+        changed = true;
     }
-    const kw = reconcileKeywords(card.keywords, manifest, report);
+    const kw = reconcileKeywords(card.keywords, manifest, CFG.paths.keywords, report);
     if (kw.changed)
     {
         copy = { ...copy, keywords: kw.list };
         changed = true;
     }
+    const tr = reconcileTriggerArray(card.triggers, manifest, CFG.paths.triggers, report);
+    if (tr.changed)
+    {
+        copy = { ...copy, triggers: tr.list };
+        changed = true;
+    }
+    checkPredicateRule(card.playIf, manifest, report);
     checkTextReferences(copy, manifest, report);
     const quarantined = card.disabled === true;
     if (quarantined)
     {
         report.fatalReasons.push(CFG.reasons.quarantined);
     }
-    const emptyAfterStrip = hadEffects && Array.isArray(copy.effects) && copy.effects.length === ZERO;
-    if (emptyAfterStrip)
+    const emptyBase = hadEffects && Array.isArray(copy.effects) && copy.effects.length === ZERO;
+    if (emptyBase || up.emptyAfterStrip)
     {
         report.fatalReasons.push(CFG.reasons.emptyEffects);
     }
     const reasons = [...new Set([...report.fatalReasons, ...report.reasons])];
-    const nonOperational = quarantined || emptyAfterStrip || report.fatalReasons.length > ZERO;
-    const status = nonOperational
+    const nonOp = quarantined || emptyBase || up.emptyAfterStrip || report.fatalReasons.length > ZERO;
+    const status = nonOp
         ? CFG.status.nonOperational
         : (changed || reasons.length > ZERO ? CFG.status.modified : CFG.status.operational);
-    return {
-        card: copy,
-        status,
-        changed,
-        quarantined,
-        removed: report.removed,
-        reasons,
-    };
+    return { card: copy, status, changed, quarantined, removed: report.removed, reasons };
 }
 
 function reconcileModifierList(modifiers, manifest, path, report)
@@ -637,7 +670,12 @@ function reconcileTriggerArray(triggers, manifest, path, report)
     return { list: changed ? kept : triggers, changed };
 }
 
-function reconcileEquipmentBody(rec, manifest, report)
+function qualifyPath(prefix, name)
+{
+    return prefix ? prefix + CFG.pathDot + name : name;
+}
+
+function reconcileEquipmentBody(rec, manifest, prefix, report)
 {
     if (!isPlainObject(rec))
     {
@@ -648,13 +686,23 @@ function reconcileEquipmentBody(rec, manifest, report)
     const hadAny = (rec.modifiers?.length || ZERO)
         + (rec.triggers?.length || ZERO)
         + (rec.eventTriggers?.length || ZERO) > ZERO;
-    const mods = reconcileModifierList(rec.modifiers, manifest, CFG.paths.modifiers, report);
+    const mods = reconcileModifierList(
+        rec.modifiers,
+        manifest,
+        qualifyPath(prefix, CFG.paths.modifiers),
+        report,
+    );
     if (mods.changed)
     {
         copy = { ...copy, modifiers: mods.list };
         changed = true;
     }
-    const t1 = reconcileTriggerArray(rec.triggers, manifest, CFG.paths.triggers, report);
+    const t1 = reconcileTriggerArray(
+        rec.triggers,
+        manifest,
+        qualifyPath(prefix, CFG.paths.triggers),
+        report,
+    );
     if (t1.changed)
     {
         copy = { ...copy, triggers: t1.list };
@@ -663,7 +711,7 @@ function reconcileEquipmentBody(rec, manifest, report)
     const t2 = reconcileTriggerArray(
         rec.eventTriggers,
         manifest,
-        CFG.paths.eventTriggers,
+        qualifyPath(prefix, CFG.paths.eventTriggers),
         report,
     );
     if (t2.changed)
@@ -692,9 +740,9 @@ export function ReconcileEquipment(item, manifest)
             reasons: [],
         };
     }
-    const top = reconcileEquipmentBody(item, manifest, report);
+    const top = reconcileEquipmentBody(item, manifest, null, report);
     const raw = isPlainObject(top.record?.raw)
-        ? reconcileEquipmentBody(top.record.raw, manifest, report)
+        ? reconcileEquipmentBody(top.record.raw, manifest, CFG.paths.raw, report)
         : { record: top.record?.raw, changed: false, emptyAfterStrip: false };
     const changed = top.changed || raw.changed;
     const copy = raw.changed ? { ...top.record, raw: raw.record } : top.record;
@@ -708,11 +756,11 @@ export function ReconcileEquipment(item, manifest)
         report.fatalReasons.push(CFG.reasons.emptyEffects);
     }
     const reasons = [...new Set([...report.fatalReasons, ...report.reasons])];
-    const nonOperational = quarantined
+    const nonOp = quarantined
         || top.emptyAfterStrip
         || raw.emptyAfterStrip
         || report.fatalReasons.length > ZERO;
-    const status = nonOperational
+    const status = nonOp
         ? CFG.status.nonOperational
         : (changed || reasons.length > ZERO ? CFG.status.modified : CFG.status.operational);
     return { item: copy, status, changed, quarantined, removed: report.removed, reasons };
@@ -746,108 +794,140 @@ function recordByFeature(byFeature, removedList, entryId)
     }
 }
 
+function auditEntityList(list, reconcileFn, idOf, nameOf, sanitizedOf, manifest, byFeature)
+{
+    const entries = [];
+    let changed = ZERO;
+    let nonOperational = ZERO;
+    let quarantined = ZERO;
+    const safeList = Array.isArray(list) ? list : [];
+    safeList.forEach((entity, index) =>
+    {
+        const res = reconcileFn(entity, manifest);
+        if (res.status === CFG.status.operational)
+        {
+            return;
+        }
+        if (res.changed)
+        {
+            changed += ONE;
+        }
+        if (res.status === CFG.status.nonOperational)
+        {
+            nonOperational += ONE;
+        }
+        if (res.quarantined)
+        {
+            quarantined += ONE;
+        }
+        const id = idOf(entity);
+        recordByFeature(byFeature, res.removed, id);
+        entries.push({
+            index,
+            id,
+            name: nameOf(entity, id),
+            status: res.status,
+            changed: res.changed,
+            quarantined: res.quarantined,
+            removed: res.removed,
+            reasons: res.reasons,
+            sanitized: sanitizedOf(res),
+        });
+    });
+    return { entries, changed, nonOperational, quarantined };
+}
+
 /** Audits all cards and equipment against the active feature manifest with aggregate breakdown. */
 export function ReconcileContentBatch(cards, items, manifest)
 {
-    const cardEntries = [];
-    const itemEntries = [];
     const byFeature = {};
-    let changedCards = ZERO;
-    let nonOperationalCards = ZERO;
-    let quarantinedCards = ZERO;
-    (cards || []).forEach((card, index) =>
-    {
-        const res = ReconcileCard(card, manifest);
-        if (res.status === CFG.status.operational)
-        {
-            return;
-        }
-        if (res.changed)
-        {
-            changedCards += ONE;
-        }
-        if (res.status === CFG.status.nonOperational)
-        {
-            nonOperationalCards += ONE;
-        }
-        if (res.quarantined)
-        {
-            quarantinedCards += ONE;
-        }
-        recordByFeature(byFeature, res.removed, card.id);
-        cardEntries.push({
-            index,
-            id: card.id,
-            name: card.name || card.id,
-            status: res.status,
-            changed: res.changed,
-            quarantined: res.quarantined,
-            removed: res.removed,
-            reasons: res.reasons,
-            sanitized: res.card,
-        });
-    });
-    let changedItems = ZERO;
-    let nonOperationalItems = ZERO;
-    let quarantinedItems = ZERO;
-    (items || []).forEach((item, index) =>
-    {
-        const res = ReconcileEquipment(item, manifest);
-        if (res.status === CFG.status.operational)
-        {
-            return;
-        }
-        if (res.changed)
-        {
-            changedItems += ONE;
-        }
-        if (res.status === CFG.status.nonOperational)
-        {
-            nonOperationalItems += ONE;
-        }
-        if (res.quarantined)
-        {
-            quarantinedItems += ONE;
-        }
-        const itemId = item.id || item.key;
-        recordByFeature(byFeature, res.removed, itemId);
-        itemEntries.push({
-            index,
-            id: itemId,
-            name: item.name || item.raw?.name || itemId,
-            status: res.status,
-            changed: res.changed,
-            quarantined: res.quarantined,
-            removed: res.removed,
-            reasons: res.reasons,
-            sanitized: res.item,
-        });
-    });
+    const cardAudit = auditEntityList(
+        cards,
+        ReconcileCard,
+        (c) => c.id,
+        (c, id) => c.name || id,
+        (res) => res.card,
+        manifest,
+        byFeature,
+    );
+    const itemAudit = auditEntityList(
+        items,
+        ReconcileEquipment,
+        (it) => it.id || it.key,
+        (it, id) => it.name || it.raw?.name || id,
+        (res) => res.item,
+        manifest,
+        byFeature,
+    );
     return {
-        totalChanged: changedCards + changedItems,
-        changedCards,
-        changedItems,
-        totalNonOperational: nonOperationalCards + nonOperationalItems,
-        nonOperationalCards,
-        nonOperationalItems,
-        quarantinedCards,
-        quarantinedItems,
-        cardEntries,
-        itemEntries,
+        totalChanged: cardAudit.changed + itemAudit.changed,
+        changedCards: cardAudit.changed,
+        changedItems: itemAudit.changed,
+        totalNonOperational: cardAudit.nonOperational + itemAudit.nonOperational,
+        nonOperationalCards: cardAudit.nonOperational,
+        nonOperationalItems: itemAudit.nonOperational,
+        quarantinedCards: cardAudit.quarantined,
+        quarantinedItems: itemAudit.quarantined,
+        cardEntries: cardAudit.entries,
+        itemEntries: itemAudit.entries,
         byFeature: Object.values(byFeature).sort((a, b) => b.count - a.count),
     };
 }
 
-function lookupScoringWeight(kind, id, scoring)
+function rawScoringEntry(kind, id, scoring)
 {
     if (!isPlainObject(scoring))
     {
-        return CFG.weights.defaultWeight;
+        return null;
     }
     const table = kind === CFG.kinds.status ? scoring.statuses : scoring.effects;
-    const raw = table?.[id];
-    const num = typeof raw === typeof ZERO ? raw : raw?.weight;
-    return Number.isFinite(num) && num > ZERO ? num : CFG.weights.defaultWeight;
+    return table?.[id] ?? null;
+}
+
+function lookupScoringWeight(kind, id, scoring)
+{
+    const raw = rawScoringEntry(kind, id, scoring);
+    if (typeof raw === typeof ZERO)
+    {
+        return raw;
+    }
+    if (isPlainObject(raw) && Number.isFinite(raw[CFG.fields.weight]))
+    {
+        const per = Number(raw[CFG.fields.per]);
+        return Number.isFinite(per) && per > ZERO
+            ? raw[CFG.fields.weight] / per
+            : raw[CFG.fields.weight];
+    }
+    return CFG.weights.defaultWeight;
+}
+
+function isConstructibleOp(op)
+{
+    if (op.scope === CFG.ops.runScope)
+    {
+        return false;
+    }
+    const required = op.spec?.required;
+    if (!Array.isArray(required) || required.length === ZERO)
+    {
+        return true;
+    }
+    return required.every((field) => field === CFG.fields.amount);
+}
+
+function candidatePoolFor(removedEntry, manifest)
+{
+    if (removedEntry.kind === CFG.kinds.status && manifest.activeStatuses.size > ZERO)
+    {
+        return [...manifest.activeStatuses.values()].map((s) => ({ ...s, kind: CFG.kinds.status }));
+    }
+    if (removedEntry.kind === CFG.kinds.keyword && manifest.activeKeywords.size > ZERO)
+    {
+        return [...manifest.activeKeywords.values()].map((k) => ({ ...k, kind: CFG.kinds.keyword }));
+    }
+    return [...manifest.activeOps.values()]
+        .filter(isConstructibleOp)
+        .map((op) => ({ ...op, kind: CFG.kinds.op }));
 }
 
 /** Ranks active replacement features by same category, then overlapping tags, with power scaling. */
@@ -857,17 +937,17 @@ export function SuggestFeatureReplacements(removedEntry, manifest, scoring = nul
     {
         return [];
     }
-    const isStatus = removedEntry.kind === CFG.kinds.status;
-    const pool = isStatus && manifest.activeStatuses.size > ZERO
-        ? [...manifest.activeStatuses.values()].map((s) => ({ ...s, kind: CFG.kinds.status }))
-        : [...manifest.activeOps.values()]
-            .filter((op) => op.scope !== CFG.ops.runScope)
-            .map((op) => ({ ...op, kind: CFG.kinds.op }));
-    const oldTags = new Set(removedEntry.tags || []);
-    const oldWeight = lookupScoringWeight(removedEntry.kind, removedEntry.id, scoring);
-    const rawAmount = Math.max(CFG.weights.minAmount, Number(removedEntry.amount) || CFG.weights.defaultAmount);
+    const pool = candidatePoolFor(removedEntry, manifest);
+    const oldTags = new Set(Array.isArray(removedEntry.tags) ? removedEntry.tags : []);
+    const oldRawWeight = lookupScoringWeight(removedEntry.kind, removedEntry.id, scoring);
+    const oldWeight = oldRawWeight > ZERO ? oldRawWeight : CFG.weights.defaultWeight;
+    const rawAmount = Math.max(
+        CFG.weights.minAmount,
+        Number(removedEntry.amount) || CFG.weights.defaultAmount,
+    );
     return pool
         .filter((cand) => cand.id !== removedEntry.id)
+        .filter((cand) => lookupScoringWeight(cand.kind, cand.id, scoring) > ZERO)
         .map((cand) =>
         {
             const sameCategory = cand.category === removedEntry.category;
@@ -893,12 +973,39 @@ export function SuggestFeatureReplacements(removedEntry, manifest, scoring = nul
         .sort((a, b) => b.score - a.score || a.label.localeCompare(b.label));
 }
 
-function buildReplacementEffect(replacement, original, amount)
+function scaledEffectAmount(original, replacement, matchPowerScore)
 {
+    const effRaw = original ? effectAmount(original) : replacement.rawAmount;
+    const base = Math.max(CFG.weights.minAmount, Number(effRaw) || CFG.weights.defaultAmount);
+    if (!matchPowerScore)
+    {
+        return base;
+    }
+    const oldW = replacement.oldWeight > ZERO ? replacement.oldWeight : CFG.weights.defaultWeight;
+    const newW = replacement.newWeight > ZERO ? replacement.newWeight : CFG.weights.defaultWeight;
+    return Math.max(CFG.weights.minAmount, Math.round((base * oldW) / newW));
+}
+
+function buildReplacementEffect(replacement, original, matchPowerScore)
+{
+    const amount = scaledEffectAmount(original, replacement, matchPowerScore);
     const target = original?.[CFG.fields.target]
         || (SELF_CATEGORIES.has(replacement.category)
             ? CFG.fields.selfTarget
             : CFG.fields.defaultTarget);
+    const preserved = {};
+    if (original?.if)
+    {
+        preserved.if = original.if;
+    }
+    if (original?.repeat !== undefined)
+    {
+        preserved.repeat = original.repeat;
+    }
+    if (original?.mode !== undefined)
+    {
+        preserved.mode = original.mode;
+    }
     if (replacement.kind === CFG.kinds.status)
     {
         return {
@@ -906,16 +1013,39 @@ function buildReplacementEffect(replacement, original, amount)
             target,
             status: replacement.id,
             [CFG.fields.stacks]: amount,
+            ...preserved,
         };
     }
     return {
         op: replacement.id,
         target,
         [CFG.fields.amount]: amount,
+        ...preserved,
     };
 }
 
-function replaceInEffectList(effects, removedEntry, replacement, amount)
+function matchesRemovedEffect(eff, removedEntry)
+{
+    if (!eff)
+    {
+        return false;
+    }
+    if (removedEntry.kind === CFG.kinds.op && eff.op === removedEntry.id)
+    {
+        return true;
+    }
+    if (removedEntry.kind === CFG.kinds.status
+        && STATUS_OPS.has(eff.op)
+        && eff.status === removedEntry.id)
+    {
+        return true;
+    }
+    return removedEntry.kind === CFG.kinds.attribute
+        && eff.op === CFG.ops.changeAttribute
+        && eff.attribute === removedEntry.id;
+}
+
+function replaceInEffectList(effects, removedEntry, replacement, matchPowerScore)
 {
     if (!Array.isArray(effects))
     {
@@ -924,63 +1054,177 @@ function replaceInEffectList(effects, removedEntry, replacement, amount)
     let replaced = false;
     const next = effects.map((eff) =>
     {
-        const matchOp = removedEntry.kind === CFG.kinds.op && eff?.op === removedEntry.id;
-        const matchStatus = removedEntry.kind === CFG.kinds.status
-            && STATUS_OPS.has(eff?.op)
-            && eff?.status === removedEntry.id;
-        const matchAttr = removedEntry.kind === CFG.kinds.attribute
-            && eff?.op === CFG.ops.changeAttribute
-            && eff?.attribute === removedEntry.id;
-        if (matchOp || matchStatus || matchAttr)
+        if (matchesRemovedEffect(eff, removedEntry))
         {
             replaced = true;
-            return buildReplacementEffect(replacement, eff, amount);
+            return buildReplacementEffect(replacement, eff, matchPowerScore);
         }
-        return eff;
+        let copy = eff;
+        for (const branchKey of CFG.ops.branchKeys)
+        {
+            if (Array.isArray(copy?.[branchKey]))
+            {
+                const sub = replaceInEffectList(
+                    copy[branchKey],
+                    removedEntry,
+                    replacement,
+                    matchPowerScore,
+                );
+                if (sub.replaced)
+                {
+                    copy = { ...copy, [branchKey]: sub.list };
+                    replaced = true;
+                }
+            }
+        }
+        return copy;
     });
     return { list: replaced ? next : effects, replaced };
 }
 
-/** Replaces a removed/listed feature in a card (pre-strip or post-strip) with a chosen active one. */
-export function ApplyFeatureReplacement(
-    card,
-    removedEntry,
-    replacement,
-    { matchPowerScore = true } = {},
-)
+function replaceInTriggerList(triggers, removedEntry, replacement, matchPowerScore)
 {
-    if (!card || !removedEntry || !replacement)
+    if (!Array.isArray(triggers))
     {
-        return { card, changed: false };
+        return { list: triggers, replaced: false };
     }
-    const amount = matchPowerScore
-        ? (replacement.scaledAmount ?? replacement.rawAmount ?? CFG.weights.defaultAmount)
-        : (replacement.rawAmount ?? CFG.weights.defaultAmount);
+    let replaced = false;
+    const next = triggers.map((trig) =>
+    {
+        const sub = replaceInEffectList(trig?.do, removedEntry, replacement, matchPowerScore);
+        if (!sub.replaced)
+        {
+            return trig;
+        }
+        replaced = true;
+        return { ...trig, do: sub.list };
+    });
+    return { list: replaced ? next : triggers, replaced };
+}
+
+function replaceKeywordInCard(card, removedEntry, replacement)
+{
     let copy = card;
     let changed = false;
-    const main = replaceInEffectList(card.effects, removedEntry, replacement, amount);
+    const swap = (list) =>
+    {
+        if (!Array.isArray(list))
+        {
+            return { list, replaced: false };
+        }
+        let hit = false;
+        const next = list.map((kw) =>
+        {
+            if (kw === removedEntry.id)
+            {
+                hit = true;
+                return replacement.id;
+            }
+            return kw;
+        });
+        return { list: hit ? [...new Set(next)] : list, replaced: hit };
+    };
+    const base = swap(card.keywords);
+    if (base.replaced)
+    {
+        copy = { ...copy, keywords: base.list };
+        changed = true;
+    }
+    const up = swap(card.upgrade?.keywords);
+    if (up.replaced)
+    {
+        copy = { ...copy, upgrade: { ...copy.upgrade, keywords: up.list } };
+        changed = true;
+    }
+    if (!changed && Array.isArray(card.keywords))
+    {
+        copy = { ...copy, keywords: [...new Set([...card.keywords, replacement.id])] };
+        changed = true;
+    }
+    return { card: copy, changed };
+}
+
+/** Replaces a removed/listed feature in a card or equipment (pre-strip or post-strip). */
+export function ApplyFeatureReplacement(entity, removedEntry, replacement, rawOptions = {})
+{
+    const options = isPlainObject(rawOptions) ? rawOptions : {};
+    const matchPowerScore = options.matchPowerScore !== false;
+    if (!entity || !removedEntry || !replacement)
+    {
+        return { card: entity, item: entity, changed: false };
+    }
+    if (removedEntry.kind === CFG.kinds.keyword && replacement.kind === CFG.kinds.keyword)
+    {
+        const res = replaceKeywordInCard(entity, removedEntry, replacement);
+        return { ...res, item: res.card };
+    }
+    let copy = entity;
+    let changed = false;
+    const main = replaceInEffectList(entity.effects, removedEntry, replacement, matchPowerScore);
     if (main.replaced)
     {
         copy = { ...copy, effects: main.list };
         changed = true;
     }
-    if (isPlainObject(card.upgrade) && Array.isArray(card.upgrade.effects))
+    if (isPlainObject(entity.upgrade) && Array.isArray(entity.upgrade.effects))
     {
-        const up = replaceInEffectList(card.upgrade.effects, removedEntry, replacement, amount);
+        const up = replaceInEffectList(
+            entity.upgrade.effects,
+            removedEntry,
+            replacement,
+            matchPowerScore,
+        );
         if (up.replaced)
         {
             copy = { ...copy, upgrade: { ...copy.upgrade, effects: up.list } };
             changed = true;
         }
     }
-    // If the removed feature was already stripped earlier, append the replacement into effects.
-    if (!changed && Array.isArray(card.effects))
+    const t1 = replaceInTriggerList(entity.triggers, removedEntry, replacement, matchPowerScore);
+    if (t1.replaced)
     {
-        const inserted = buildReplacementEffect(replacement, removedEntry.original, amount);
-        copy = { ...copy, effects: [...card.effects, inserted] };
+        copy = { ...copy, triggers: t1.list };
         changed = true;
     }
-    return { card: copy, changed };
+    const t2 = replaceInTriggerList(
+        entity.eventTriggers,
+        removedEntry,
+        replacement,
+        matchPowerScore,
+    );
+    if (t2.replaced)
+    {
+        copy = { ...copy, eventTriggers: t2.list };
+        changed = true;
+    }
+    if (isPlainObject(entity.raw))
+    {
+        const sub = ApplyFeatureReplacement(entity.raw, removedEntry, replacement, options);
+        if (sub.changed)
+        {
+            copy = { ...copy, raw: sub.item };
+            changed = true;
+        }
+    }
+    // Post-strip fallback: insert into the matching path (upgrade.effects vs effects).
+    if (!changed)
+    {
+        const inserted = buildReplacementEffect(replacement, removedEntry.original, matchPowerScore);
+        if (removedEntry.path === CFG.paths.upgradeEffects && Array.isArray(entity.upgrade?.effects))
+        {
+            copy = {
+                ...copy,
+                upgrade: { ...copy.upgrade, effects: [...copy.upgrade.effects, inserted] },
+            };
+            changed = true;
+        }
+        else if (Array.isArray(entity.effects))
+        {
+            copy = { ...copy, effects: [...copy.effects, inserted] };
+            changed = true;
+        }
+    }
+    return { card: copy, item: copy, changed };
 }
 
 /** Fast runtime card sanitizer: strips unlisted features on load/play without mutating source. */

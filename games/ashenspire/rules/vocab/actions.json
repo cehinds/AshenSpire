@@ -42,7 +42,8 @@
       "tags": [
         "defense",
         "guard"
-      ]
+      ],
+      "requiresFeature": "block"
     },
     {
       "id": "gainPoise",

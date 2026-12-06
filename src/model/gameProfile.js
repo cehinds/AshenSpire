@@ -639,46 +639,55 @@ function wrapCardsForManifest(cardRegistry, manifest)
     {
         return cardRegistry;
     }
+    const rawRegistry = cardRegistry._rawCards || cardRegistry;
     const cache = new Map();
+    let cachedAll = null;
     const resolve = (id) =>
     {
         if (cache.has(id))
         {
             return cache.get(id);
         }
-        const raw = cardRegistry.get(id);
+        const raw = rawRegistry.get(id);
         const rec = ReconcileCard(raw, manifest);
         const entry = {
-            def: rec.changed ? rec.card : raw,
+            def: rec.changed ? freezeGameData(rec.card) : raw,
             operational: rec.status !== RECONCILE_STATUS.nonOperational,
         };
         cache.set(id, entry);
         return entry;
     };
     return Object.freeze({
-        type: cardRegistry.type,
-        size: cardRegistry.size,
-        has: (id) => cardRegistry.has(id),
-        ids: () => cardRegistry.ids(),
+        _rawCards: rawRegistry,
+        type: rawRegistry.type,
+        size: rawRegistry.size,
+        has: (id) => rawRegistry.has(id),
+        ids: () => rawRegistry.ids(),
         get: (id) => resolve(id).def,
-        all: () => cardRegistry.ids().map((id) => resolve(id).def),
-        isOperational: (id) => cardRegistry.has(id) && resolve(id).operational,
+        all: () =>
+        {
+            if (!cachedAll)
+            {
+                cachedAll = Object.freeze(rawRegistry.ids().map((id) => resolve(id).def));
+            }
+            return cachedAll;
+        },
+        isOperational: (id) => rawRegistry.has(id) && resolve(id).operational,
     });
 }
 
 export function bindGameProfileRegistries(registries, profile)
 {
     const gameProfile = resolveGameProfile(profile);
-    const activeFeatureManifest = registries?.activeFeatureManifest
-        ?? BuildActiveFeatureManifest({
-            systemModules: gameProfile.modules,
-            includeProfileSwitches: false,
-            actions: registries?.ruleActions,
-            attributes: registries?.attributes?.all?.(),
-            statuses: registries?.statuses?.all?.(),
-            keywords: registries?.keywords?.all?.(),
-            stances: registries?.stances?.all?.(),
-        });
+    const activeFeatureManifest = BuildActiveFeatureManifest({
+        systemModules: gameProfile.modules,
+        includeProfileSwitches: false,
+        actions: registries?.ruleActions,
+        attributes: registries?.attributes?.all?.(),
+        statuses: registries?.statuses?.all?.(),
+        keywords: registries?.keywords?.all?.(),
+        stances: registries?.stances?.all?.(),
+    });
     const cards = wrapCardsForManifest(registries?.cards, activeFeatureManifest);
     return Object.freeze({
         ...registries,
