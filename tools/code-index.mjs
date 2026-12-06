@@ -68,7 +68,10 @@ if (process.argv.includes(CHECK_FLAG))
     else
     {
         console.error(`code-index: ${config.output} is stale; run npm run code:index`);
-        missing.slice(START, REPORTED).forEach(entry => console.error(`  gone: ${MissingText(entry)}`));
+        missing.slice(START, REPORTED).forEach((entry) =>
+        {
+            console.error(`  gone: ${MissingText(entry)}`);
+        });
         process.exitCode = FAIL_EXIT;
     }
 }
