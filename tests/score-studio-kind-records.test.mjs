@@ -12,6 +12,7 @@ globalThis.localStorage ??= {
 globalThis.location ??= { pathname: '/', search: '', href: 'http://localhost/' };
 // cardEdit.js first: the Studio modules import each other in a ring that starts there.
 await import('../tools/score-studio/studio/cardEdit.js');
+const { BoxArtOf, WithBoxArtOrCleared } = await import('../tools/score-studio/studio/boxArt/boxArtModel.js');
 const { createCustomClass } = await import('../tools/score-studio/customDecks.js');
 const { state } = await import('../tools/score-studio/studio/studioState.js');
 const { KindOf } = await import('../tools/score-studio/studio/workspace/kinds/kindRegistry.js');
@@ -30,6 +31,7 @@ const {
     RegisterRecordFactory,
     RemoveRecord,
     SetRecordField,
+    UpdateRecord,
 } = await import('../tools/score-studio/studio/workspace/kinds/kindRecords.js');
 
 const CLASS = 'class';
@@ -136,4 +138,64 @@ test('duplicating a class keeps its box art and crop', () =>
     const copy = NewRecord(CLASS, 'Ashblade copy', source);
     assert.deepEqual(copy.boxArt, boxArt);
     assert.equal(NewRecord(CLASS, 'Plain').boxArt, undefined);
+});
+
+const CLEAR_ART_CLASS = 'fixture_class';
+const CLEAR_ART_IMAGE = {
+    source: 'image',
+    asset: 'data:image/webp;base64,AAAA',
+    width: 200,
+    height: 100,
+    focus: { x: 0.5, y: 0.5 },
+    zoom: 1,
+};
+
+function artShown(id)
+{
+    return BoxArtOf(FindRecord(CLASS, id));
+}
+
+function registerArtClass()
+{
+    reset();
+    RegisterBuiltinRecords('classes', () => [
+        {
+            id: CLEAR_ART_CLASS,
+            name: 'Fixture',
+            boxArt: CLEAR_ART_IMAGE,
+        },
+    ]);
+}
+
+test('clearing the art of a built-in class shows no art, and undo restores it', () =>
+{
+    registerArtClass();
+    assert.deepEqual(artShown(CLEAR_ART_CLASS), CLEAR_ART_IMAGE);
+    const before = structuredClone(state.customClasses);
+    UpdateRecord(CLASS, CLEAR_ART_CLASS, record => WithBoxArtOrCleared(record, null));
+    assert.equal(artShown(CLEAR_ART_CLASS), null);
+    assert.equal(FindRecord(CLASS, CLEAR_ART_CLASS).builtin, true);
+    state.customClasses = before;
+    assert.deepEqual(artShown(CLEAR_ART_CLASS), CLEAR_ART_IMAGE);
+});
+
+test('clearing a user-picked image on a built-in class shows no art', () =>
+{
+    registerArtClass();
+    const picked = {
+        ...CLEAR_ART_IMAGE,
+        asset: 'data:image/webp;base64,BBBB',
+    };
+    UpdateRecord(CLASS, CLEAR_ART_CLASS, record => WithBoxArtOrCleared(record, picked));
+    assert.deepEqual(artShown(CLEAR_ART_CLASS), picked);
+    UpdateRecord(CLASS, CLEAR_ART_CLASS, record => WithBoxArtOrCleared(record, null));
+    assert.equal(artShown(CLEAR_ART_CLASS), null);
+});
+
+test('a copy of a cleared built-in class has no art', () =>
+{
+    registerArtClass();
+    UpdateRecord(CLASS, CLEAR_ART_CLASS, record => WithBoxArtOrCleared(record, null));
+    const copy = NewRecord(CLASS, 'Copy', FindRecord(CLASS, CLEAR_ART_CLASS));
+    assert.equal(BoxArtOf(copy), null);
 });
