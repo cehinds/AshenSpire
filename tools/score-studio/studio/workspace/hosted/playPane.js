@@ -8,6 +8,7 @@ import { DomEvent } from '../../kit/dom.js';
 import { EnsurePlayViewLoaded, ReloadPlayView } from '../../playView.js';
 import {
     BindInspectButton,
+    BindLinkButton,
     BindPauseButton,
     BindStepButton,
 } from '../../playDebug/playDebugButtons.js';
@@ -158,6 +159,7 @@ const DebugBinders = Object.freeze({
     pause: BindPauseButton,
     step: BindStepButton,
     inspect: BindInspectButton,
+    link: BindLinkButton,
 });
 
 function runControlButton(control)

@@ -16,9 +16,15 @@ import {
     SetPlayInspect,
     SubscribePlayInspect,
 } from './playDebugInspectInstall.js';
+import {
+    IsSelectionLinked,
+    SetSelectionLinked,
+    SubscribeSelectionLink,
+} from './playSelection.js';
 
 const TIPS_ROOT = 'workspaceHosted.debug.tips';
 const INSPECT_ROOT = 'workspaceHosted.inspect.button';
+const SELECTION_ROOT = 'workspaceHosted.inspect.selection';
 const INSPECT_TIP_ON = 'onTip';
 const INSPECT_TIP_OFF = 'tip';
 const { modes } = protocol;
@@ -108,4 +114,28 @@ export function BindInspectButton(button)
 {
     bind(button, () => SetPlayInspect(!IsPlayInspecting()), paintInspect);
     SubscribePlayInspect(() => paintInspect(button, PlayDebugState()));
+}
+
+function linkTip(on)
+{
+    const key = on
+        ? INSPECT_TIP_ON
+        : INSPECT_TIP_OFF;
+    return StudioText(`${SELECTION_ROOT}.${key}`);
+}
+
+function paintLink(button)
+{
+    const on = IsSelectionLinked();
+    button.disabled = false;
+    button.title = linkTip(on);
+    button.classList.toggle(config.classes.pausedOn, on);
+    button.setAttribute(inspectConfig.selection.pressedAttribute, String(on));
+}
+
+/** Wires `button` as Link selection: pressed while the game and Studio share a selection. */
+export function BindLinkButton(button)
+{
+    bind(button, () => SetSelectionLinked(!IsSelectionLinked()), paintLink);
+    SubscribeSelectionLink(() => paintLink(button));
 }

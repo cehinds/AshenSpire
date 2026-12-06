@@ -5,11 +5,13 @@
 import assert from 'node:assert/strict';
 import {
     FightSignature,
+    InspectMenuPick,
     LaunchStudio,
     OpenPlaytest,
     Pause,
     PlayCard,
     PlaytestPanes,
+    ShowWellTab,
 } from './helpers/studio-playtest-driver.mjs';
 
 const MODULE_BASE = '/tools/score-studio/studio/workspace/';
@@ -21,16 +23,16 @@ const PASS_MESSAGE = 'PASS the running fight survives Open in Code, tab switches
 
 const Moves = Object.freeze([
     {
-        name: 'reveal Code',
-        module: REVEAL,
-        call: 'RevealPane',
-        args: [PlaytestPanes.code],
+        name: 'Open in Code from the inspect menu',
+        menu: 'Open in Code',
     },
     {
-        name: 'switch to Gallery',
-        module: REVEAL,
-        call: 'RevealPane',
-        args: [PlaytestPanes.gallery],
+        name: 'switch to the Gallery tab',
+        tab: 'Gallery',
+    },
+    {
+        name: 'switch back to the Playtest tab',
+        tab: 'Playtest',
     },
     {
         name: 'float Playtest',
@@ -70,9 +72,19 @@ const Moves = Object.freeze([
     },
 ]);
 
-function runMove(page, move)
+async function runMove(page, move)
 {
-    return page.evaluate(async (settings) =>
+    if (move.menu)
+    {
+        await InspectMenuPick(page, move.menu);
+        return;
+    }
+    if (move.tab)
+    {
+        await ShowWellTab(page, move.tab);
+        return;
+    }
+    await page.evaluate(async (settings) =>
     {
         const loaded = await import(`${settings.base}${settings.move.module}`);
         loaded[settings.move.call](...settings.move.args);

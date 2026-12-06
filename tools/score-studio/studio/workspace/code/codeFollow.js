@@ -12,7 +12,8 @@ const follow = {
     itemKey: null,
 };
 
-function selectedRecords()
+/** The card and equipment Studio has selected, as { kind, ref } records. */
+export function SelectedRecords()
 {
     return [
         {
@@ -54,7 +55,7 @@ function changedKind()
  */
 export function FollowSelection(force = false)
 {
-    const records = selectedRecords();
+    const records = SelectedRecords();
     const kind = changedKind();
     follow.cardId = state.selectedCardId;
     follow.itemKey = state.selectedItemKey;

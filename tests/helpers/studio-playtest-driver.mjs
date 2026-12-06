@@ -16,6 +16,8 @@ const MENU_ITEM = '.menu .mi';
 const FRAME_ID = 'play-game-frame';
 const HAND_CARD = '.card[data-instance-id]';
 const ENEMY_BODY = '.combatant.enemy-target-hitbox';
+const WELL_TAB = '.well-strip .well-tab';
+const INSPECT_BUTTON = '[aria-label="Inspect"]';
 const SETTLE_MS = 1200;
 const FIGHT_TIMEOUT_MS = 30000;
 const CARD_TO_PLAY = 2;
@@ -26,8 +28,8 @@ const VIEWPORT = {
 
 export const PlaytestPanes = Object.freeze({
     playtest: 'J',
-    code: 'U',
-    gallery: 'K',
+    code: 'K',
+    explorer: 'U',
 });
 
 export const Pause = (ms = SETTLE_MS) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -109,6 +111,26 @@ export async function PlayCard(page)
     await frame.locator(HAND_CARD).nth(CARD_TO_PLAY).click();
     await Pause(SETTLE_MS / 2);
     await frame.locator(ENEMY_BODY).first().click({ force: true });
+    await Pause();
+}
+
+/** Shows a tab of the document well (Gallery, Playtest, Code) by pressing it. */
+export async function ShowWellTab(page, name)
+{
+    await page.locator(WELL_TAB, { hasText: name }).first().click();
+    await Pause();
+}
+
+/** Inspect is on; a right-click on the first hand card opens Studio's menu; the entry is run. */
+export async function InspectMenuPick(page, entryText)
+{
+    await page.locator(INSPECT_BUTTON).first().click();
+    await GameFrame(page).locator(HAND_CARD).first().click({
+        button: 'right',
+        force: true,
+    });
+    await Pause(SETTLE_MS / 2);
+    await page.locator('.menu .mi', { hasText: entryText }).first().click();
     await Pause();
 }
 

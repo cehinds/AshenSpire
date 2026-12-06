@@ -15,6 +15,10 @@
   "$note_level": "The Output level of a breakpoint row.",
   "badgeKey": "workspaceWatch.breakpoints.badge",
   "$note_badgeKey": "The Paused badge's words while a breakpoint holds the game; {rule} is the rule's words.",
+  "rowPathAttribute": "data-watch-path",
+  "locateScroll": { "block": "nearest" },
+  "$note_locateScroll": "How a row lit for the picked game object is scrolled into view; a pane not yet on the page tries again each frame, at most locateTries times.",
+  "locateTries": 10,
   "classes": {
     "pane": "dbg-pane",
     "head": "dbg-head",
@@ -24,6 +28,7 @@
     "label": "dbg-label",
     "value": "dbg-value",
     "changed": "dbg-changed",
+    "located": "dbg-located",
     "group": "dbg-group",
     "empty": "dbg-empty",
     "tool": "dbg-tool",

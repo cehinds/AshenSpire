@@ -22,6 +22,8 @@ const state = {
     tree: NO_TREE,
     previousTree: NO_TREE,
     pins: null,
+    located: null,
+    locateCount: 0,
 };
 
 function pins()
@@ -71,6 +73,7 @@ export function SetWatchSnapshot(snapshot)
 /** Forgets the fight, for a new game. */
 export function ResetWatch()
 {
+    state.located = null;
     state.snapshot = null;
     state.tree = NO_TREE;
     state.previousTree = NO_TREE;
@@ -148,4 +151,24 @@ export function UnpinExpression(text)
 export function IsPinned(path)
 {
     return pins().includes(path);
+}
+
+/** Lights the Watch row at this path (the object just picked in the game) and scrolls to it. */
+export function LocateWatchPath(path)
+{
+    state.located = path;
+    state.locateCount += 1;
+    notify();
+}
+
+/** The path of the row lit for the picked object, or null. */
+export function LocatedWatchPath()
+{
+    return state.located;
+}
+
+/** Counts the rows lit so far; a pane scrolls to the lit row once for each count it has not seen. */
+export function LocateCount()
+{
+    return state.locateCount;
 }

@@ -17,6 +17,8 @@ import {
     CanReadExpression,
     IsPinned,
     IsWatchChanged,
+    LocateCount,
+    LocatedWatchPath,
     PinExpression,
     PinnedValues,
     SubscribeWatch,
@@ -69,9 +71,14 @@ function valueRow(item)
     const row = PaneRow(
         item.label,
         item.text,
-        Classes(changedClass(IsWatchChanged(changePath)), item.muted && classes.muted),
+        Classes(
+            changedClass(IsWatchChanged(changePath)),
+            item.muted && classes.muted,
+            item.path === LocatedWatchPath() && classes.located,
+        ),
     );
     row.title = item.path;
+    row.setAttribute(config.rowPathAttribute, item.path);
     row.append(pinButton(item.path));
     return row;
 }
@@ -113,7 +120,33 @@ function groupSection(group)
     ];
 }
 
-function drawBody(body)
+function retryScroll(body, seen)
+{
+    seen.tries += 1;
+    if (seen.tries <= config.locateTries)
+    {
+        requestAnimationFrame(() => scrollToLocated(body, seen));
+    }
+}
+
+// A pane the dock has drawn but not yet attached scrolls on the next frame, once it is on the page.
+function scrollToLocated(body, seen)
+{
+    if (seen.count === LocateCount())
+    {
+        return;
+    }
+    if (!body.isConnected)
+    {
+        retryScroll(body, seen);
+        return;
+    }
+    seen.tries = NO_ITEMS;
+    seen.count = LocateCount();
+    body.querySelector(`.${classes.located}`)?.scrollIntoView(config.locateScroll);
+}
+
+function drawBody(body, seen)
 {
     const snapshot = WatchSnapshotNow();
     if (!snapshot)
@@ -129,6 +162,7 @@ function drawBody(body)
         ...pinnedSection(),
         ...WatchGroups(snapshot).flatMap(groupSection),
     );
+    scrollToLocated(body, seen);
 }
 
 function pinForm(problem)
@@ -161,10 +195,14 @@ export function CreateWatchPane()
 {
     const body = El(tags.div, classes.list);
     const problem = PaneNote(NO_TEXT, classes.bad);
-    const forget = SubscribeWatch(() => drawBody(body));
+    const seen = {
+        count: NO_ITEMS,
+        tries: NO_ITEMS,
+    };
+    const forget = SubscribeWatch(() => drawBody(body, seen));
     const root = PaneRoot(forget);
     root.append(pinForm(problem), problem, body);
-    drawBody(body);
+    drawBody(body, seen);
     return root;
 }
 

@@ -176,6 +176,13 @@
         "tip": "debugOffTip",
         "wired": false,
         "bind": "inspect"
+      },
+      {
+        "glyph": "link",
+        "label": "link",
+        "tip": "linkTip",
+        "wired": false,
+        "bind": "link"
       }
     ],
     "reloadControl": {
@@ -195,7 +202,8 @@
       "caret": "▾",
       "pause": "⏸",
       "step": "⤼",
-      "inspect": "⌖"
+      "inspect": "⌖",
+      "link": "⚭"
     },
     "reloadChoices": [
       {

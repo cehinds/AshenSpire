@@ -9,6 +9,8 @@
     "pause": "Pause",
     "step": "Step",
     "inspect": "Inspect",
+    "link": "Link selection",
+    "linkTip": "Select what you click in the game, and outline what you select here.",
     "resume": "Resume",
     "resumeTip": "Start the game in this pane, or carry on after a pause.",
     "controlTip": "{label}: {tip}",
@@ -216,6 +218,11 @@
     },
     "label": "{name} ({kind} {id})",
     "copied": "Copied: {label}",
+    "selection": {
+      "$note": "The Link selection button in the Playtest tool row.",
+      "tip": "Link selection is off. Press to select what you click in the game, and outline what you select here.",
+      "onTip": "Link selection is on: a click in the game selects its record here, and a record selected here is outlined in the game. Press to turn it off."
+    },
     "button": {
       "$note": "The Inspect button in the Playtest tool row.",
       "label": "Inspect",

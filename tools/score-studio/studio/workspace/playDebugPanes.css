@@ -159,6 +159,13 @@ input.dbg-input[type="number"]
     color: var(--red);
 }
 
+/* The row of the object just picked in the game stays lit until another is picked. */
+.dbg-located
+{
+    background: var(--raised);
+    box-shadow: inset 2px 0 0 var(--accent);
+}
+
 .dbg-changed .dbg-value
 {
     animation: dbg-flash 1.4s ease-out;
