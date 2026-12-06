@@ -138,7 +138,7 @@ class PeekSession
     // Focus at the top, so the first line shows.
     Focus()
     {
-        this.area.focus();
+        this.area.focus({ preventScroll: true });
         this.area.setSelectionRange(START_CARET, START_CARET);
         this.area.scrollTop = START_CARET;
     }
