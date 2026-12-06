@@ -1,0 +1,96 @@
+// The range the Code view marks for the record Studio selected: the lines of the record's value
+// in the file's text, drawn as a band over the editor that flashes once and then stays faint.
+// No editor library, so the band is a positioned element; lines are a fixed height.
+import navigation from '../config/codeNavigation.json' with { type: 'json' };
+import { El } from '../kit/el.js';
+import { PathRange } from './codeJsonPath.js';
+
+const { follow, classes } = navigation;
+const DIV = 'div';
+const PIXELS = 'px';
+const MILLISECONDS = 'ms';
+const ANIMATION_DELAY = 'animationDelay';
+const ZERO = 0;
+const FIRST_LINE = 1;
+const marks = new Map();
+let scrollPath = null;
+
+/** Marks the record's range in the file; the next draw of that file scrolls to it and flashes. */
+export function MarkRecordRange(path, recordPath)
+{
+    marks.set(path, {
+        recordPath,
+        since: Date.now(),
+    });
+    scrollPath = path;
+}
+
+/** The range marked in the file's text now ({ start, end, startLine, endLine }), or null. */
+export function MarkedRange(path, text)
+{
+    const mark = marks.get(path);
+    return mark
+        ? PathRange(text, mark.recordPath)
+        : null;
+}
+
+/** True once for the file a mark was just made in: its next draw should scroll to the range. */
+export function TakeScrollRequest(path)
+{
+    if (scrollPath !== path)
+    {
+        return false;
+    }
+    scrollPath = null;
+    return true;
+}
+
+function flashElapsed(path)
+{
+    const mark = marks.get(path);
+    return mark
+        ? Date.now() - mark.since
+        : follow.highlightMs;
+}
+
+/** The band element for the file: it carries the flash class while the flash is still running. */
+export function BuildRangeBand(path)
+{
+    const band = El(DIV, classes.rangeBand);
+    const elapsed = flashElapsed(path);
+    if (elapsed < follow.highlightMs)
+    {
+        band.classList.add(classes.flash);
+        band.style[ANIMATION_DELAY] = `${-elapsed}${MILLISECONDS}`;
+    }
+    return band;
+}
+
+/** Puts the band over the lines of the range, given the editor's line height and scroll. */
+export function PlaceRangeBand(band, range, metrics)
+{
+    band.hidden = !range;
+    if (!range)
+    {
+        return;
+    }
+    const lines = range.endLine - range.startLine + FIRST_LINE;
+    band.style.top = `${
+        metrics.paddingTop + (range.startLine - FIRST_LINE) * metrics.lineHeight
+        - metrics.scrollTop
+    }${PIXELS}`;
+    band.style.height = `${lines * metrics.lineHeight}${PIXELS}`;
+}
+
+/** The scroll position that shows the range's first line a little below the top. */
+export function ScrollTopFor(range, lineHeight)
+{
+    return Math.max(ZERO, (range.startLine - follow.scrollLinesAbove) * lineHeight);
+}
+
+/** Test seam: forget every mark. */
+export function ResetRangeMarks()
+{
+    marks.clear();
+    scrollPath = null;
+}

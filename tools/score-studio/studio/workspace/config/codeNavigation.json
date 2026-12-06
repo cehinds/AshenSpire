@@ -3,7 +3,11 @@
   "follow": {
     "storageSuffix": ".codeFollow",
     "default": "json",
-    "modes": ["off", "json", "related"],
+    "modes": [
+      "off",
+      "json",
+      "related"
+    ],
     "menuSection": "codeFollow",
     "textRoot": "workspaceExplorer.code.follow",
     "glyphs": {
@@ -17,7 +21,9 @@
     "textRoot": "workspaceExplorer.code.breadcrumbs",
     "separator": "›",
     "indexFormat": "[{index}]",
-    "maxMenuRows": 60
+    "maxMenuRows": 200,
+    "dropGlyph": "▾",
+    "currentGlyph": "✓"
   },
   "classes": {
     "preview": "preview",
@@ -28,6 +34,9 @@
     "crumbSeparator": "crumb-sep",
     "crumbMenu": "crumb-menu",
     "crumbMenuRow": "crumb-menu-row",
-    "current": "current"
+    "current": "current",
+    "rangeBand": "code-range",
+    "crumbDrop": "crumb-drop",
+    "crumbGroup": "crumb-group"
   }
 }
