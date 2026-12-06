@@ -1,6 +1,7 @@
 // Tools > Refactor content modal: previews and applies a JSON refactor plan with Undo support.
 import { StudioText } from '../studioText.js';
-import { state, studioCardOverrides, StudioUi } from './studioState.js';
+import { state, StudioUi } from './studioState.js';
+import { studioCardOverrides } from './studioCore.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { SyncAllViews } from './views.js';
