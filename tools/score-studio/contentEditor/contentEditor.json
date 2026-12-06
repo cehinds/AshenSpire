@@ -1126,16 +1126,19 @@
         {
           "path": "modifiers",
           "label": "Modifiers",
-          "type": "json",
+          "type": "modifiers",
+          "from": {
+            "section": "attributes"
+          },
           "omitEmpty": true,
-          "hint": "List of { target, delta, op?, if? } passive or conditional modifiers."
+          "hint": "Passive or conditional stat, pool, block, and damage modifiers."
         },
         {
           "path": "eventTriggers",
           "label": "Triggers",
-          "type": "json",
+          "type": "triggers",
           "omitEmpty": true,
-          "hint": "List of { on, if?, do } combat event triggers."
+          "hint": "Combat event triggers using the same trigger & effect pickers as cards."
         }
       ]
     },

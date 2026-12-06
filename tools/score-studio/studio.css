@@ -1782,6 +1782,92 @@ body.studio-body .publish-pr-link {
   resize: vertical;
 }
 
+.studio-audit-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 14px;
+  background: color-mix(in srgb, var(--st-accent, #d99b38) 16%, var(--st-surface, #1a1b20));
+  border-bottom: 1px solid var(--st-border);
+  font-size: 0.85rem;
+}
+
+.studio-audit-banner-actions,
+.studio-audit-tabs,
+.studio-audit-features,
+.studio-audit-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.studio-audit-modal {
+  margin: auto;
+  max-width: 720px;
+  width: calc(100vw - 32px);
+}
+
+.studio-audit-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.studio-audit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.studio-audit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--st-border);
+  border-radius: 6px;
+  background: var(--st-surface);
+}
+
+.studio-audit-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.studio-audit-badge {
+  font-size: 0.78rem;
+  color: var(--st-muted, #9aa0a6);
+}
+
+.studio-audit-badge-warn {
+  color: #e6a23c;
+}
+
+.studio-audit-replace {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--st-border);
+  border-radius: 6px;
+  background: var(--st-surface);
+}
+
+.studio-btn-danger {
+  border-color: #c94a4a;
+  color: #ff8e8e;
+}
+
 /* Views hosted in the workspace Inspector: a narrow page stacks the two-column editors. */
 body.studio-body [data-studio-hosted] { container-type: inline-size; }
 @container (max-width: 640px) {
