@@ -8,13 +8,6 @@
   },
   "keyField": "id",
   "labelField": "name",
-  "listValue": "{player.enabled}",
-  "listWords": {
-    "player.enabled": {
-      "false": "off",
-      "default": "on"
-    }
-  },
   "listDetail": "{player.description}",
   "fixedEntries": true,
   "lockedKeys": [
@@ -22,12 +15,6 @@
     "keyOrder"
   ],
   "fields": [
-    {
-      "path": "name",
-      "label": "Name",
-      "type": "text",
-      "hint": "Class display name shown in character creation."
-    },
     {
       "path": "player.enabled",
       "label": "Enabled",
@@ -44,13 +31,6 @@
         "$note"
       ],
       "hint": "Level-1 starting stat values for this class."
-    },
-    {
-      "path": "stats.level",
-      "label": "Starting level",
-      "type": "number",
-      "min": 1,
-      "hint": "Level this class begins a run at."
     },
     {
       "path": "player.specialCardId",

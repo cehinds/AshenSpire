@@ -49,7 +49,8 @@ export function gameProfileCompletedRunMeta(subject, meta, result) {
   if (!rules.qualifyingOutcomes.includes(outcome)) return { meta, unlocked: [] };
   const count = ledger.completedRunIds.length;
   ledger.completedRunIds.push(result.finishId);
-  return { meta: next, unlocked: rules.sequence[count] ? [rules.sequence[count]] : [] };
+  const activeSequence = (rules.sequence || []).filter(id => !IsClassDisabled(subject, id));
+  return { meta: next, unlocked: activeSequence[count] ? [activeSequence[count]] : [] };
 }
 
 export function gameProfileStarterDeck(subject, classId) {

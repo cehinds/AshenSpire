@@ -21,7 +21,7 @@ export function MatchesFilter(value, filter)
     const found = valueAt(value, filter.field);
     if ('present' in filter)
     {
-        return Boolean(found) === filter.present;
+        return (found !== undefined && found !== null) === filter.present;
     }
     if ('includes' in filter)
     {

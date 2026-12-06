@@ -81,6 +81,7 @@ import { UnlimitedAdeptTraining } from '../../model/deckCopyLimit.js';
 import { ApplyStartingDeckChoice, StartingPoolCounts, StartingPoolIds } from '../../model/startingDeckChoice.js';
 import { OpenStartingCardsChooser } from '../components/startingCardsChooser.js';
 import { profileClassChoiceIds } from '../models/ProfileClassChoiceModel.js';
+import { IsClassDisabled } from '../../model/gameProfileRun.js';
 import { IsPopoverOpen } from '../popoverPolyfill.js';
 import { ColorMix } from '../colorMixCompat.js';
 import { ActivateOnKey, MarkSelected } from '../selection.js';
@@ -1015,7 +1016,7 @@ export function mountCustomize(app, {
     // Plan phase 5c: a class card the profile has not earned is listed locked,
     // with its unlock's hint; every shipped class is free until a row gates it.
     const rawClasses = fixedCreation ? fixedClasses.map(row => registries.classes.get(row.id)) : registries.classes.all();
-    const disabledIds = fixedCreation ? fixedClasses.filter(row => row?.enabled !== undefined && !row.enabled).map(row => row.id) : [];
+    const disabledIds = fixedCreation ? fixedClasses.filter(row => IsClassDisabled(gameProfile, row.id)).map(row => row.id) : [];
     const disabledSet = new Set(disabledIds);
     const allClasses = rawClasses.filter(cls => cls && !disabledSet.has(cls.id));
     const visibleClasses = fixedCreation && profileClassUnlocks
