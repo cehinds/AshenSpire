@@ -5,10 +5,16 @@
 // with a reason when there is nothing to undo, and replaying forward gives the original digests.
 import assert from 'node:assert/strict';
 import {
+    DismissFlyout,
     EngineSignature,
+    HandCards,
+    HandTexts,
+    LiveBarText,
+    StudioCardEffects,
     GameFrame,
     LaunchStudio,
     OpenPlaytest,
+    Pause,
     PlayCard,
     RecordedKinds,
     RunDebugActionInStudio,
@@ -20,6 +26,12 @@ const STEP_BACK = '[aria-label="Step back"]';
 const SECOND_ENEMY = 'e2';
 const LOW_HP = 5;
 const ROW = '#output-list .line-row';
+const AMOUNT_BUTTON = '.effect-row[data-effect="0"] button';
+const AMOUNT_BUTTON_INDEX = 1;
+const PICKER_INPUT = '.value-picker input';
+const NEW_AMOUNT = '30';
+const DAMAGE_WORD = 'damage';
+const NUMBER = /(\d+) damage/;
 const PASS_MESSAGE = 'PASS Step back undoes a play and debug actions, and forward replay matches.';
 
 async function recordedDigests(page)
@@ -55,6 +67,70 @@ async function stepBackRow(page)
     const rows = (await page.locator(ROW).allInnerTexts())
         .filter((text) => text.includes('debug: step back'));
     return rows.map((text) => text.replace(/s+/g, ' '));
+}
+
+// A card edit made between two commands is kept by a step back to after it and dropped by one to before it.
+async function assertLiveEditCoherence(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const texts = await HandTexts(page);
+    const index = texts.findIndex((text) => text.includes(DAMAGE_WORD));
+    assert.ok(index >= 0, 'the hand has an attack card');
+    const card = (await HandCards(page))[index];
+    const original = await StudioCardEffects(page, card.id);
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 1);
+    await page.evaluate(async (id) =>
+    {
+        const gallery = await import('/tools/score-studio/studio/workspace/gallery/galleryActions.js');
+        gallery.SelectEntry({
+            kind: 'card',
+            id,
+        });
+    }, card.id);
+    await Pause();
+    await page.locator('.edge-tab', { hasText: 'Properties' }).first().click();
+    await Pause();
+    await page.locator(AMOUNT_BUTTON).nth(AMOUNT_BUTTON_INDEX).click();
+    await page.locator(PICKER_INPUT).fill(NEW_AMOUNT);
+    await page.keyboard.press('Enter');
+    await Pause();
+    await DismissFlyout(page);
+    assert.match(await LiveBarText(page), /1 live change/);
+    await RunDebugActionInStudio(page, 'healPlayer', {});
+    await WaitForCommands(page, 2);
+    await stepBack(page);
+    assert.notEqual(await StudioCardEffects(page, card.id), original, 'an edit made before the point is kept');
+    assert.match(await LiveBarText(page), /1 live change/);
+    const nowAt = (await HandCards(page)).findIndex((own) => own.id === card.id);
+    const shown = Number(NUMBER.exec((await HandTexts(page))[nowAt])[1]);
+    assert.ok(shown > Number(NUMBER.exec(texts[index])[1]), 'the game has the edit again');
+    await stepBack(page);
+    assert.equal(await StudioCardEffects(page, card.id), original, 'an edit made after the point is dropped');
+    assert.equal(await LiveBarText(page), null);
+    assert.deepEqual(errors, []);
+}
+
+// Restart from here saves the fight as a replay and rebuilds it to the same point.
+async function assertRestartFromHere(page, signature)
+{
+    await page.locator('.sandbox-head').click();
+    await page.locator('.sandbox-body button', { hasText: 'Restart from here' }).click();
+    await WaitForReplayIdle(page);
+    const saved = await page.evaluate(async () =>
+    {
+        const store = await import('/tools/score-studio/studio/playDebug/replayStore.js');
+        const record = store.Replays().find((own) => own.name.startsWith('From here'));
+        return record && {
+            commands: record.commands.length,
+            checks: record.checks.length,
+        };
+    });
+    assert.deepEqual(saved, {
+        commands: 3,
+        checks: 3,
+    });
+    assert.equal(await EngineSignature(page), signature, 'the fight is as it stood');
 }
 
 async function run()
@@ -95,8 +171,10 @@ async function run()
         await WaitForReplayIdle(page);
         assert.deepEqual(await recordedDigests(page), original, 'forward replay gives the same digests');
         assert.equal(await EngineSignature(page), afterAll);
+        await assertRestartFromHere(page, afterAll);
         assert.ok(GameFrame(page));
         assert.deepEqual(errors, []);
+        await assertLiveEditCoherence(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally
