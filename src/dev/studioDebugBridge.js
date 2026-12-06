@@ -20,6 +20,9 @@ import {
 } from './studioDebugGate.js';
 import { CreateCauseTree } from './studioDebugCauseTree.js';
 import { CreateInspector } from './studioDebugInspector.js';
+import debugActions from '../engine/debugActions.json' with { type: 'json' };
+import { DebugActionSpec, RevertOf } from '../engine/debugActions.js';
+import { CreateDrops } from './studioDebugDrops.js';
 import { CreatePatcher } from './studioDebugPatch.js';
 import { CreateSelection } from './studioDebugSelection.js';
 import { SafeData } from './studioDebugSafe.js';
@@ -34,6 +37,7 @@ const {
     badge,
     limits,
     watch,
+    act,
 } = protocol;
 const MESSAGE_EVENT = 'message';
 const KEY_EVENT = 'keydown';
@@ -126,6 +130,10 @@ function createBridge(win, params, builders)
         win,
         post,
         combat: currentCombat,
+    });
+    const drops = CreateDrops({
+        win,
+        post,
     });
     const patcher = CreatePatcher({
         win,
@@ -266,16 +274,19 @@ function createBridge(win, params, builders)
         }
         view.releasing = entry.id;
         screen.Prepare(entry.intent);
+        let failure = null;
         try
         {
             screen.Settle(dispatch(entry.combat, entry.intent).events);
         }
-        catch
+        catch (error)
         {
             // The refusal is already in Output, posted by the observer's Failed.
+            failure = error;
             screen.Abort();
         }
         view.releasing = null;
+        entry.report?.(failure);
         if (entry.replayEnd)
         {
             post(watch.toStudio.replayDone, { played: entry.replayCount });
@@ -335,10 +346,42 @@ function createBridge(win, params, builders)
         })));
     }
 
+    // A debug action is a command of its own: it is released the way a held one is, so it is gated,
+    // observed, recorded and replayed like any other.
+    function runDebugAction(payload)
+    {
+        const combat = view.combat;
+        const spec = DebugActionSpec(payload.action);
+        const plain = spec.steps.find((step) => step.intent)?.intent;
+        const intent = plain ?? {
+            type: debugActions.intentType,
+            action: payload.action,
+            args: payload.args ?? {},
+        };
+        const revert = plain
+            ? null
+            : RevertOf(combat, intent);
+        release([{
+            id: `${act.holdIdPrefix}${payload.requestId}`,
+            combat,
+            intent,
+            report: (failure) => post(act.toStudio.result, {
+                requestId: payload.requestId,
+                action: payload.action,
+                args: payload.args ?? {},
+                ok: !failure,
+                message: failure?.message ?? null,
+                revert,
+            }),
+        }]);
+    }
+
     const handlers = {
         ...inspector.handlers,
         ...selection.handlers,
         ...patcher.handlers,
+        ...drops.handlers,
+        [act.toGame.run]: (payload) => runDebugAction(payload),
         ...causeTree.handlers,
         [watch.toGame.replay]: (payload) => playReplay(payload?.commands ?? []),
         [toGame.hello]: (payload) =>

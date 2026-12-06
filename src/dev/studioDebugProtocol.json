@@ -181,6 +181,20 @@
       "timeout": "timeout"
     }
   },
+  "act": {
+    "$note": "Acting on the fight: one message runs a debug action (src/engine/debugActions.json) as a command of its own. The game works out how to take it back before it runs and reports that with the result. docs/score-studio/PLAYTEST-ACT.md lists each kind.",
+    "toGame": {
+      "run": "debugActionRun",
+      "dropTargets": "dropTargetsAsk"
+    },
+    "toStudio": {
+      "result": "debugActionResult",
+      "dropTargets": "dropTargets"
+    },
+    "holdIdPrefix": "debug-",
+    "rightClickKinds": ["enemy", "card"],
+    "$note_rightClickKinds": "A right-click on these objects opens Studio's menu even when the game is not being inspected, so Studio can act on them."
+  },
   "watch": {
     "$note": "Watch, Breakpoints and replay: the extra messages and the live-state shape. Kept apart from toGame and toStudio so the debugger's waves do not touch each other. docs/score-studio/PLAYTEST-WATCH.md lists each kind.",
     "toGame": {
