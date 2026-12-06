@@ -128,15 +128,19 @@ function renderArtPicker()
         GalleryView[pickerKind].optionLabel(entity),
     ]);
     const activeId = activeEntities.get(pickerKind);
-    FillSelect(pickerSelect, options, {
-        placeholder: !activeId
-            ? [
-                NO_ENTITY_OPTION_VALUE,
-                NoActiveEntityText[pickerKind](),
-            ]
-            : null,
-        selected: activeId || NO_ENTITY_OPTION_VALUE,
-    });
+    FillSelect(
+        pickerSelect,
+        options,
+        {
+            placeholder: !activeId
+                ? [
+                    NO_ENTITY_OPTION_VALUE,
+                    NoActiveEntityText[pickerKind](),
+                ]
+                : null,
+            selected: activeId || NO_ENTITY_OPTION_VALUE,
+        },
+    );
 }
 
 function kindCheckHtml(

@@ -57,13 +57,17 @@ export function PopulateRankFilter()
             RankName(rank),
         ]);
     }
-    FillSelect(select, ranks, {
-        placeholder: [
-            FILTER_ALL,
-            filterText.allRanks(),
-        ],
-        selected: select.value || FILTER_ALL,
-    });
+    FillSelect(
+        select,
+        ranks,
+        {
+            placeholder: [
+                FILTER_ALL,
+                filterText.allRanks(),
+            ],
+            selected: select.value || FILTER_ALL,
+        },
+    );
 }
 
 // Fills a select with the values that occur, keeping the current choice when it still exists.
@@ -77,18 +81,22 @@ function fillSelect(
         value,
         Capitalise(value),
     ]);
-    FillSelect(select, options, {
-        placeholder: allLabel
-            ? [
-                FILTER_ALL,
-                allLabel,
-            ]
-            : null,
-        keepCurrent: true,
-        fallback: allLabel
-            ? FILTER_ALL
-            : (values[0] ?? ''),
-    });
+    FillSelect(
+        select,
+        options,
+        {
+            placeholder: allLabel
+                ? [
+                    FILTER_ALL,
+                    allLabel,
+                ]
+                : null,
+            keepCurrent: true,
+            fallback: allLabel
+                ? FILTER_ALL
+                : (values[0] ?? ''),
+        },
+    );
 }
 
 export function ShowGallery(kind)

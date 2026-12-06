@@ -64,6 +64,35 @@ export function AppendOptionGroups(select, groups)
     }
 }
 
+function applySelectValue(
+    select,
+    nodes,
+    values,
+    {
+        previous,
+        selected,
+        keepCurrent,
+        fallback,
+    },
+)
+{
+    if (selected != null)
+    {
+        select.value = String(selected);
+        return;
+    }
+    if (!keepCurrent)
+    {
+        return;
+    }
+    const defaultValue = fallback != null
+        ? String(fallback)
+        : (nodes[0]?.value ?? '');
+    select.value = values.has(previous)
+        ? previous
+        : defaultValue;
+}
+
 /** Replaces a <select>'s options, with optional placeholder, selection or keepCurrent logic. */
 export function FillSelect(
     select,
@@ -92,20 +121,17 @@ export function FillSelect(
         values.add(node.value);
     }
     select.replaceChildren(...nodes);
-    if (selected !== undefined)
-    {
-        select.value = String(selected);
-        return;
-    }
-    if (keepCurrent)
-    {
-        const defaultValue = fallback !== undefined
-            ? String(fallback)
-            : (nodes[0]?.value ?? '');
-        select.value = values.has(previous)
-            ? previous
-            : defaultValue;
-    }
+    applySelectValue(
+        select,
+        nodes,
+        values,
+        {
+            previous,
+            selected,
+            keepCurrent,
+            fallback,
+        },
+    );
 }
 
 /** Replaces a <select>'s contents with an optional placeholder and non-empty <optgroup>s. */
@@ -126,7 +152,7 @@ export function FillGroupedSelect(
         select.appendChild(placeholderOption);
     }
     AppendOptionGroups(select, groups);
-    if (selected !== undefined)
+    if (selected != null)
     {
         select.value = String(selected);
     }

@@ -453,17 +453,9 @@
     "autoNameOffToastKey": "cardsTab.inspectorEdits.autoNameOff"
   },
   "featureEdits": {
-    "$note": "Selectors, sandbox tab name and feature value prefixes read by studio/cardFeatureEdits.js.",
+    "$note": "Selectors and sandbox tab name read by studio/cardFeatureEdits.js.",
     "quickAddSelector": "[data-quick-add]",
     "featureRowSelector": ".feature-row",
-    "sandboxTab": "sandbox",
-    "featureKindSeparator": ":",
-    "featureKinds": {
-      "effect": "effect",
-      "status": "status",
-      "keyword": "kw",
-      "tag": "tag"
-    },
-    "applyStatusOp": "applyStatus"
+    "sandboxTab": "sandbox"
   }
 }

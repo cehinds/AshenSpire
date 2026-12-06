@@ -33,7 +33,7 @@ const SAMPLE_CARD = {
     tags: [],
 };
 
-test('EffectOptions lists every combat opcode except applyStatus, scoring.effects order first', () =>
+test('EffectOptions lists combat opcodes except applyStatus, scoring.effects first', () =>
 {
     const expected = COMBAT_OPCODES.filter(op => op !== 'applyStatus');
     const offered = EffectOptions().map(([value]) => value.replace('effect:', ''));

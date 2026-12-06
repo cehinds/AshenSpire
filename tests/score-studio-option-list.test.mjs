@@ -105,6 +105,44 @@ test('FillSelect handles placeholder, selected, and keepCurrent with fallback', 
         },
     );
     assert.equal(select.value, 'all');
+
+    FillSelect(
+        select,
+        [
+            [
+                'a',
+                'Alpha',
+            ],
+            [
+                'b',
+                'Beta',
+            ],
+        ],
+        {
+            selected: 'b',
+        },
+    );
+    assert.equal(select.value, 'b');
+
+    select.value = 'missing';
+    FillSelect(
+        select,
+        [
+            [
+                'a',
+                'Alpha',
+            ],
+            [
+                'b',
+                'Beta',
+            ],
+        ],
+        {
+            keepCurrent: true,
+            fallback: 'b',
+        },
+    );
+    assert.equal(select.value, 'b');
 });
 
 test('FillGroupedSelect and AppendOptionGroups skip empty groups', () =>

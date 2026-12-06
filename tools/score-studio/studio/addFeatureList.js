@@ -63,7 +63,7 @@ function effectOption(op)
     ];
 }
 
-// Ordered effect ids from scoring.effects first, then remaining combat opcodes (except applyStatus).
+// Effect ids ordered by scoring.effects first, then remaining opcodes (except applyStatus).
 export function EffectOptions()
 {
     const seen = new Set();
@@ -306,12 +306,16 @@ export function RenderAddFeatureOptions({ pickBest = listConfig.defaultPickBest 
         total,
         matched,
     } = matchingGroups(words);
-    FillGroupedSelect(select, groups, {
-        placeholder: [
-            '',
-            placeholderText(words, matched),
-        ],
-    });
+    FillGroupedSelect(
+        select,
+        groups,
+        {
+            placeholder: [
+                '',
+                placeholderText(words, matched),
+            ],
+        },
+    );
     if (search)
     {
         search.placeholder = addFeatureText.searchPlaceholder({ total });

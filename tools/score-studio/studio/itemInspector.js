@@ -111,7 +111,11 @@ function fillTraitFields(fieldElement)
         key,
         `${field.label || key} (${signed(field.weight)})`,
     ]);
-    FillSelect(fieldElement, options, { keepCurrent: true });
+    FillSelect(
+        fieldElement,
+        options,
+        { keepCurrent: true },
+    );
 }
 
 function fillQuickTraits(quickElement)

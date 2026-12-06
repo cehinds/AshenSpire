@@ -31,6 +31,7 @@ test('FeatureValue and ParseFeatureValue round-trip all feature kinds and reject
         id: 'targeting:area',
     });
     assert.equal(ParseFeatureValue(''), null);
+    assert.equal(ParseFeatureValue('effect:'), null);
     assert.equal(ParseFeatureValue('constructor:bad'), null);
     assert.equal(ParseFeatureValue('unknown:foo'), null);
     assert.throws(() => FeatureValue('bogus', 'x'), /unknown/i);

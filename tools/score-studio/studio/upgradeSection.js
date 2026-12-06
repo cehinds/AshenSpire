@@ -195,7 +195,12 @@ function addPicked()
     if (parsed.kind === FeatureKind.status)
     {
         select.value = '';
-        mutateUpgrade(definition => AddUpgradeStatus(definition, parsed.id, state.scoring));
+        mutateUpgrade(definition =>
+            AddUpgradeStatus(
+                definition,
+                parsed.id,
+                state.scoring,
+            ));
     }
 }
 

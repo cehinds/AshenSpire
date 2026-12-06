@@ -67,14 +67,15 @@ export function ParseFeatureValue(value)
         return null;
     }
     const prefix = value.slice(0, index);
-    if (!Object.hasOwn(PREFIX_TO_KIND, prefix))
+    const id = value.slice(index + SEPARATOR.length);
+    if (!id || !Object.hasOwn(PREFIX_TO_KIND, prefix))
     {
         return null;
     }
     return {
         kind: PREFIX_TO_KIND[prefix],
         prefix,
-        id: value.slice(index + SEPARATOR.length),
+        id,
     };
 }
 

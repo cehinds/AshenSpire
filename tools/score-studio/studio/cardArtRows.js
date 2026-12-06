@@ -276,13 +276,17 @@ function assetSelect(layerId, sprite, effectiveAsset, ownAsset)
         label: assetName(assetId),
         selected: assetId === ownAsset,
     }));
-    FillSelect(select, options, {
-        placeholder: {
-            value: rowConfig.noText,
-            label: StudioText(rowConfig.text.defaultOption),
-            selected: !ownAsset,
+    FillSelect(
+        select,
+        options,
+        {
+            placeholder: {
+                value: rowConfig.noText,
+                label: StudioText(rowConfig.text.defaultOption),
+                selected: !ownAsset,
+            },
         },
-    });
+    );
     select.addEventListener(DomEvent.Change, () => setAsset(layerId, select.value));
     return select;
 }

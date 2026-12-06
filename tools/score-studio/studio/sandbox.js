@@ -55,11 +55,15 @@ export function InitSandboxEnemies()
         enemy.id,
         enemy.name || enemy.id,
     ]);
-    FillSelect(select, options, {
-        selected: registries.enemies.has(DEFAULT_ENEMY_ID)
-            ? DEFAULT_ENEMY_ID
-            : undefined,
-    });
+    FillSelect(
+        select,
+        options,
+        {
+            selected: registries.enemies.has(DEFAULT_ENEMY_ID)
+                ? DEFAULT_ENEMY_ID
+                : undefined,
+        },
+    );
 }
 
 // The deck a Test deck run keeps for Reset and Apply, until another is chosen.
