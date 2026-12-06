@@ -667,7 +667,7 @@
       "lane": "core",
       "on": true,
       "configs": {
-        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json",
+        "enemies": "games/ashenspire/packs/core/characters/[a-z]*.json",
         "game": "games/ashenspire/game.json"
       },
       "criteria": {
@@ -1229,7 +1229,7 @@
       "configs": {
         "classUnlocks": "games/ashenspire/packs/core/classUnlocks.json",
         "profile": "games/ashenspire/presets/core.json",
-        "enemies": "games/ashenspire/packs/core/enemies/[a-z]*.json"
+        "enemies": "games/ashenspire/packs/core/characters/[a-z]*.json"
       },
       "criteria": {
         "seeds": [

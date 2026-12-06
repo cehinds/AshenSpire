@@ -1652,7 +1652,7 @@ portable file. Outputs and temporary/browser storage must stay on D: locally.
 
 ## Editing enemies
 
-Every Core enemy has a character sheet, `games/ashenspire/packs/core/enemies/<enemyId>.json` (the file name is the
+Every Core enemy has a character sheet, `games/ashenspire/packs/core/characters/<enemyId>.json` (the file name is the
 unique key and equals the enemy's `id`). The sheets are the source of truth for the `character.enemy` rows of
 `characters.json`; do not hand-edit those rows.
 

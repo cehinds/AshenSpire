@@ -12,22 +12,22 @@ import { ReadResolvedContent } from '../tools/lib/content-templates.mjs';
 const clone = () => {
   const dir = mkdtempSync(join(tmpdir(), 'character-sheets-'));
   for (const f of ['characters.json', 'enemyCards.json', 'gear.json', 'enemyRelics.json']) cpSync(join(DEFAULT_PACK, f), join(dir, f));
-  cpSync(join(DEFAULT_PACK, 'enemies'), join(dir, 'enemies'), { recursive: true });
+  cpSync(join(DEFAULT_PACK, 'characters'), join(dir, 'characters'), { recursive: true });
   return dir;
 };
-const edit = (dir, id, fn) => { const f = join(dir, 'enemies', `${id}.json`); const s = JSON.parse(readFileSync(f, 'utf8')); fn(s); writeFileSync(f, `${JSON.stringify(s, null, 2)}\n`); };
+const edit = (dir, id, fn) => { const f = join(dir, 'characters', `${id}.json`); const s = JSON.parse(readFileSync(f, 'utf8')); fn(s); writeFileSync(f, `${JSON.stringify(s, null, 2)}\n`); };
 const rows = dir => JSON.parse(readFileSync(join(dir, 'characters.json'), 'utf8'));
 
 test('committed sheets agree with characters.json and every ref resolves', () => {
   assert.deepEqual(check(), []);
-  assert.equal(readdirSync(join(DEFAULT_PACK, 'enemies')).filter(f => !f.startsWith('_')).length, 65);
+  assert.equal(readdirSync(join(DEFAULT_PACK, 'characters')).filter(f => !f.startsWith('_')).length, 65);
 });
 
 test('extract then write is byte-identical', () => {
   const dir = clone();
   try {
     const before = readFileSync(join(dir, 'characters.json'), 'utf8');
-    rmSync(join(dir, 'enemies'), { recursive: true });
+    rmSync(join(dir, 'characters'), { recursive: true });
     assert.equal(extract(dir).length, 65);
     assert.deepEqual(write(dir).problems, []);
     assert.equal(readFileSync(join(dir, 'characters.json'), 'utf8'), before);
@@ -52,7 +52,7 @@ test('unknown refs are rejected with a clear message', () => {
 test('a duplicate enemy id is rejected', () => {
   const dir = clone();
   try {
-    cpSync(join(dir, 'enemies', 'blightHound.json'), join(dir, 'enemies', 'copy.json'));
+    cpSync(join(dir, 'characters', 'blightHound.json'), join(dir, 'characters', 'copy.json'));
     assert.match(check(dir).join('\n'), /duplicate enemy id "blightHound"/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
@@ -84,10 +84,10 @@ test('unknown behaviour fields (element, startStatuses) pass through to the row'
 });
 
 test('the reference table lists every referenced id', () => {
-  const ref = JSON.parse(readFileSync(join(DEFAULT_PACK, 'enemies', '_reference.json'), 'utf8'));
-  const md = readFileSync(join(DEFAULT_PACK, 'enemies', '_reference.md'), 'utf8');
-  for (const f of readdirSync(join(DEFAULT_PACK, 'enemies')).filter(f => !f.startsWith('_'))) {
-    const s = ReadResolvedContent(join(DEFAULT_PACK, 'enemies', f));
+  const ref = JSON.parse(readFileSync(join(DEFAULT_PACK, 'characters', '_reference.json'), 'utf8'));
+  const md = readFileSync(join(DEFAULT_PACK, 'characters', '_reference.md'), 'utf8');
+  for (const f of readdirSync(join(DEFAULT_PACK, 'characters')).filter(f => !f.startsWith('_'))) {
+    const s = ReadResolvedContent(join(DEFAULT_PACK, 'characters', f));
     assert.ok(ref.enemies[`enemy:${s.id}`], s.id);
     for (const c of [...s.deck, ...s.reserve, ...Object.keys(s.ai)]) { assert.ok(ref.cards[c], c); assert.ok(md.includes(`| ${c} |`), c); }
     for (const g of s.equipment) assert.ok(ref.gear[g.ref], g.ref);
@@ -123,9 +123,9 @@ test('stats.hp carries to the row as hpOverride and back; absent leaves the row 
         const after = rows(dir).find(row => row.id === 'huskBrute');
         assert.equal(after.hpOverride, 50);
         assert.deepEqual(check(dir), []);
-        rmSync(join(dir, 'enemies'), { recursive: true });
+        rmSync(join(dir, 'characters'), { recursive: true });
         extract(dir);
-        const sheet = JSON.parse(readFileSync(join(dir, 'enemies', 'huskBrute.json'), 'utf8'));
+        const sheet = JSON.parse(readFileSync(join(dir, 'characters', 'huskBrute.json'), 'utf8'));
         assert.equal(sheet.stats.hp, 50);
         assert.deepEqual(write(dir).problems, []);
         assert.deepEqual(check(dir), []);
@@ -167,16 +167,16 @@ test('a stats.hp that is not a whole number of 1 or more is rejected, naming the
 test('a JSON syntax error names the file', () => {
   const dir = clone();
   try {
-    writeFileSync(join(dir, 'enemies', 'huskBrute.json'), '{ "id": ');
-    assert.throws(() => check(dir), /^Error: enemies\/huskBrute\.json: /);
+    writeFileSync(join(dir, 'characters', 'huskBrute.json'), '{ "id": ');
+    assert.throws(() => check(dir), /^Error: characters\/huskBrute\.json: /);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('a deleted sheet is reported as missing, with the removal warning', () => {
   const dir = clone();
   try {
-    rmSync(join(dir, 'enemies', 'huskBrute.json'));
-    assert.match(check(dir).join('\n'), /enemies\/huskBrute\.json is missing; restore it, or run --write to REMOVE enemy huskBrute from characters\.json/);
+    rmSync(join(dir, 'characters', 'huskBrute.json'));
+    assert.match(check(dir).join('\n'), /characters\/huskBrute\.json is missing; restore it, or run --write to REMOVE enemy huskBrute from characters\.json/);
     assert.equal(rows(dir).some(r => r.id === 'huskBrute'), true);
     write(dir);
     assert.equal(rows(dir).some(r => r.id === 'huskBrute'), false);
@@ -206,7 +206,7 @@ test('the write command refuses cardHints shadowed under behaviour and leaves th
   const dir = clone();
   try {
     edit(dir, 'ashheartDragon', sheet => { sheet.behaviour.cardHints = { 'ashheartDragon.ashBreath': null }; });
-    const files = ['characters.json', ...readdirSync(join(dir, 'enemies')).map(file => join('enemies', file))];
+    const files = ['characters.json', ...readdirSync(join(dir, 'characters')).map(file => join('characters', file))];
     const bytes = files.map(file => readFileSync(join(dir, file)));
     const tool = fileURLToPath(new URL('../tools/character-sheets.mjs', import.meta.url));
     const result = spawnSync(process.execPath, [tool, '--write', '--pack', dir], { encoding: 'utf8' });
@@ -221,7 +221,7 @@ test('a sheet saved while --write runs keeps the saved text', () =>
     const dir = clone();
     try
     {
-        const sheetPath = join(dir, 'enemies', 'huskBrute.json');
+        const sheetPath = join(dir, 'characters', 'huskBrute.json');
         const saveMidBuild = () =>
         {
             edit(dir, 'huskBrute', (sheet) =>

@@ -989,7 +989,7 @@
       "id": "enemies",
       "label": "Enemies",
       "templates": "enemies",
-      "folder": "games/ashenspire/packs/core/enemies",
+      "folder": "games/ashenspire/packs/core/characters",
       "labelField": "name",
       "listValue": "Lv {stats.levelProfile.min}-{stats.levelProfile.max}",
       "listDetail": "Poise {stats.poiseMax}, deck {count:deck}",

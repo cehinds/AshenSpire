@@ -1084,7 +1084,7 @@
     {
       "id": "enemyReference",
       "match": [
-        "games/ashenspire/packs/core/enemies/_reference.json",
+        "games/ashenspire/packs/core/characters/_reference.json",
         "games/ashenspire/packs/core/enemyLevelCards.json"
       ],
       "area": "Generated (edit the source)",
@@ -1096,7 +1096,7 @@
     },
     {
       "id": "enemySheets",
-      "match": "games/ashenspire/packs/core/enemies/*.json",
+      "match": "games/ashenspire/packs/core/characters/*.json",
       "area": "Enemies",
       "studio": "Partial",
       "where": "Game content > Enemies (name, level range, attribute priority, poise max, HP override, deck)",

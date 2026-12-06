@@ -2,7 +2,7 @@
 
 # Enemy sheet reference
 
-What every reference tag in `enemies/<id>.json` means. Generated, do not edit.
+What every reference tag in `characters/<id>.json` means. Generated, do not edit.
 
 ## Enemies (enemy:)
 

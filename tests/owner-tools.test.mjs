@@ -17,7 +17,7 @@ import {
     SameText,
 } from '../tools/owner/ownerPaths.mjs';
 
-const ENEMY_PATH = `${OWNER_TOOLS.editableRoots[2]}packs/core/enemies/ashGolem.json`;
+const ENEMY_PATH = `${OWNER_TOOLS.editableRoots[2]}packs/core/characters/ashGolem.json`;
 const CARDS_PATH = `${OWNER_TOOLS.editableRoots[2]}packs/core/cards.json`;
 const WEAPONS_PATH = `${OWNER_TOOLS.editableRoots[0]}weapons${OWNER_DIFF.csv.extension}`;
 const JOIN = OWNER_DIFF.segmentJoiner;

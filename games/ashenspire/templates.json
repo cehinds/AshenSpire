@@ -79,7 +79,7 @@
     },
     "enemies": {
       "$note": "Enemy sheets, one file each in the Core pack enemies folder.",
-      "folder": "games/ashenspire/packs/core/enemies",
+      "folder": "games/ashenspire/packs/core/characters",
       "keyField": "id",
       "templates": {
         "minion": {

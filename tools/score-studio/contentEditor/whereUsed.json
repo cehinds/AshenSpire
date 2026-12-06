@@ -169,7 +169,7 @@
     },
     {
       "label": "Enemy",
-      "folder": "games/ashenspire/packs/core/enemies",
+      "folder": "games/ashenspire/packs/core/characters",
       "keyField": "id",
       "nameField": "name"
     },

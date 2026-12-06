@@ -162,7 +162,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
 | `engine/modules/enemies/templates/enemy.template.json`, `engine/modules/enemies/templates/enemyCard.template.json`, `engine/modules/enemies/templates/enemyHealCard.template.json` (+2 more) | None: no section | Templates for new enemies, enemy cards, relics and tiers cannot be edited. | Section Templates with one entry per template (shared with games/ashenspire/templates.json). | S |
-| `games/ashenspire/packs/core/enemies/alderMaskHarvester.json`, `games/ashenspire/packs/core/enemies/ashRevenant.json`, `games/ashenspire/packs/core/enemies/ashSilkWeaver.json` (+62 more) | Partial: Game content > Enemies (name, level range, attribute priority, poise max, HP override, deck) | Attributes, SP and MP floors, equipment, relics, reserve deck, per-card AI hints and behaviour (first card, phases, weaknesses, range moves, art, size, tint) only in entry JSON. | Enemy sheet form: fieldSets for stats, equipment and relics pickers, reserve deck list, AI hints per deck card, behaviour block, art preview. | M |
+| `games/ashenspire/packs/core/characters/alderMaskHarvester.json`, `games/ashenspire/packs/core/characters/ashRevenant.json`, `games/ashenspire/packs/core/characters/ashSilkWeaver.json` (+62 more) | Partial: Game content > Enemies (name, level range, attribute priority, poise max, HP override, deck) | Attributes, SP and MP floors, equipment, relics, reserve deck, per-card AI hints and behaviour (first card, phases, weaknesses, range moves, art, size, tint) only in entry JSON. | Enemy sheet form: fieldSets for stats, equipment and relics pickers, reserve deck list, AI hints per deck card, behaviour block, art preview. | M |
 | `content/source/act1Enemies.json`, `content/source/act2Enemies.json`, `content/source/act3Enemies.json` | None: no section | The moves the AI actually plays (intent, damage, block, weight, maxConsecutive, SP, delay) and HP ranges have no form. | Section Enemy moves over the three act files (file pattern, X1): one entry per enemy, one line per move. | M |
 | `games/ashenspire/packs/core/enemyCards.json` | Full: Game content > Enemy cards | - | - | - |
 | `games/ashenspire/packs/core/enemyRelics.json` | None: no section | Enemy relics and their attribute modifiers have no form. | Section Enemy relics (arrayFile template). | S |
@@ -232,7 +232,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | Source | Studio today | Gap | Proposed surface | Size |
 | --- | --- | --- | --- | --- |
 | `engine/mechanics/index.json`, `engine/mechanics/camp_physical`, `engine/mechanics/camp_spell` (+267 more) | Generated: tools/mechanics-generate.mjs from statuses.json, features and nodes.csv | - | - | - |
-| `games/ashenspire/packs/core/enemies/_reference.json`, `games/ashenspire/packs/core/enemyLevelCards.json` | Generated: tools/character-sheets.mjs and tools/enemy-level-cards.mjs | - | - | - |
+| `games/ashenspire/packs/core/characters/_reference.json`, `games/ashenspire/packs/core/enemyLevelCards.json` | Generated: tools/character-sheets.mjs and tools/enemy-level-cards.mjs | - | - | - |
 | `games/ashenspire/assets/catalog.summary.json`, `games/ashenspire/assets/missing.json`, `games/ashenspire/build.summary.json` (+7 more) | Generated: written by the build | - | - | - |
 
 ### Engine contracts and catalogues

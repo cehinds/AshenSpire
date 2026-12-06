@@ -139,7 +139,7 @@ test('Core projection addresses bad overlay source card payloads at the opt-in f
 
 test('sheet checks address adapter fields and still allow opaque hint extensions', () =>
 {
-    const readSheet = () => JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/enemies/ashheartDragon.json', import.meta.url)));
+    const readSheet = () => JSON.parse(readFileSync(new URL('../games/ashenspire/packs/core/characters/ashheartDragon.json', import.meta.url)));
     const catalog = catalogOf(loadPack());
     const file = 'ashheartDragon.json';
     const hint = 'card:' + breath;

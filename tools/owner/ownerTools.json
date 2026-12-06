@@ -277,7 +277,7 @@
       "--host",
       "localhost"
     ],
-    "enemySheetFolder": "games/ashenspire/packs/core/enemies",
+    "enemySheetFolder": "games/ashenspire/packs/core/characters",
     "rebuildDelayMs": 200,
     "enemySheetStep": "Build enemy sheets",
     "enemySheetExtension": ".json",

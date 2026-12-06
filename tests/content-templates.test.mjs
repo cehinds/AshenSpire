@@ -40,7 +40,7 @@ const PACK_FILES = [
     'gear.json',
     'enemyRelics.json',
 ];
-const SHEETS_FOLDER = 'enemies';
+const SHEETS_FOLDER = 'characters';
 const PROBLEM_KIND = 'cards';
 const FILE_SEPARATOR = ': ';
 const PLACEHOLDER = /\{(\w+)\}/g;
