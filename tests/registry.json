@@ -411,6 +411,7 @@
         "build",
         "bundle",
         "bundled",
+        "separation",
         "ci",
         "git",
         "jev",
@@ -19802,6 +19803,21 @@
       "$note": "A SPENT BEAT BELONGS TO THE SCREEN THAT SPENT IT.",
       "on": true,
       "tests": {}
+    },
+    "tests/separation-guard.test.mjs": {
+      "category": "tooling",
+      "$note": "Separation guard: Studio code and engine core may not name the game package or import it.",
+      "on": true,
+      "tests": {
+        "today's tree has no hit beyond the baseline": true,
+        "the baseline only shrinks: no entry above today's hits": true,
+        "the game ids come from the game package and are not empty": true,
+        "a word, a kind, an id and an import in Studio code are each counted": true,
+        "an id in engine core is counted": true,
+        "an allowed adapter may import the game, a clean file has no hit": true,
+        "planted hits fail against an empty baseline and pass against their own": true,
+        "a baseline above the hits asks to shrink": true
+      }
     },
     "tests/serve-watch.test.mjs": {
       "category": "tooling",

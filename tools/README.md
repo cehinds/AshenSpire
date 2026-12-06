@@ -129,6 +129,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `coresim.mjs` | tools/coresim.mjs — a headless Act 1 simulator for the Core 2 ruleset. | tests coresim |
 | `creationbrief.mjs` | creationbrief — D26's short form, observed on glass. | tools browser, foldsurvivors, release-shots; docs CHANGELOG.md, DEVELOPER.md; other docs/design/battlefield-options-2026-10-16/visual-preview.html, src/content/changelog.generated.js +3 |
 | `credits-check.mjs` | credits-check — does every asset directory have a CREDITS row, and | wf ci; tests run-node; docs CREDITS.md, SPEC.md, docs/ART-REPO-PLAN.md +4 |
+| `custom-tag-nodes.mjs` | A custom tag made in Score Studio becomes a node of the tag tree at build time. | tests custom-tag-nodes; tools content-build |
 | `css-strip.mjs` | tools/css-strip.mjs — drop /* … */ comments from CSS the bundle inlines. | tests boot-splash, historical-ui-icons; tools buildversion, bundle |
 | `generate-cards.mjs` | Card generator CLI (2026-11-21): prints generated card definitions of a target combat power as JSON; writes nothing. | npm cards:generate; tests card-generator |
 | `js-preamble.mjs` | Omit ordinary leading module comments from emitted JavaScript, stopping at the first code token and preserving licenses and directives. | tests js-preamble; tools buildversion, bundle |
@@ -273,6 +274,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `screenreach.mjs` | (no header comment) | wf ci; tests combat-frame-reach, combat-target-layers, screenreach-overlap-fixture +1; tools actionreach, flaskbox, mapreach +4; docs CHANGELOG.md, DEVELOPER.md, SPEC.md +2; other docs/design/battlefield-options-2026-10-16/visual-preview.html, src/content/changelog.generated.js +2 |
 | `screenshot.mjs` | screenshot — capture real screenshots of the game into docs/preview/. | wf ci; tests shot-match, shot-ready, write-atomic; tools armoury-picked-up, browser, lib/shot-match +4; docs DEVELOPER.md, SPEC.md, docs/ART-REPO-PLAN.md +4; other src/main.js, workbench/core/jobs.mjs +5 |
 | `seedrefuses.mjs` | seedrefuses — the seed field keeps the promise printed on it. | tests engine.test.js; other src/ui/components/mapboard.js |
+| `separation-guard.mjs` | Counts the places Studio code and engine core name the game package (the word, its kinds and ids, imports of `src/` or `games/`); `--check` fails when a file has more than its baseline, `--write` refreshes it (`npm run separation:register`). | tests separation-guard |
 | `selected-weapon-profile-export.mjs` | (no header comment) | docs CREDITS.md, docs/design/update-stances/delivery-status.md; other docs/design/update-stances/production-matrix.json |
 | `serve.mjs` | serve — a zero-dependency static file server for local play. | wf ci, dev-preview +4; tests art-source, battlefield-layout.browser, final-wave-ui.browser +9; tools about-changelog, actends, actionreach +162; docs DEVELOPER.md, SPEC.md, dist/README.md +13; other docs/architecture-handoff/pre-existing-changes.txt, docs/preview/display-appearance-0.7.1.1163/capture.mjs +8 |
 | `settingsreach.mjs` | settingsreach — can a tired human find the settings section they | tools artifact-provenance; other src/ui/screens/settings.js |
@@ -291,6 +293,7 @@ Add the row in the same change that adds, moves or deletes a tool.
 | `statusreach.mjs` | statusreach — CAN A PLAYER EVER MEET THIS STATUS? | tests run-node, statusreach-expansion, statusreach-stance; tools contentreach |
 | `studio-coverage.mjs` | Maps every game config source to its Score Studio surface from `docs/score-studio/coverage-rules.json`; writes `coverage.json` and the COVERAGE.md tables, `--check` fails on an unclassified source, a stale output or coverage below `coverage-floor.json`. | docs docs/score-studio/COVERAGE.md, docs/score-studio/COVERAGE-PLAN.md |
 | `studio-deploy-routes.mjs` | HTTP routes for Score Studio's local deploy, promote and git helpers, plus the local overlay module. | tools serve; tests deploy-overlay |
+| `studio-feature-deploy.mjs` | Score Studio's Deploy to a feature branch: commits the files Studio's Save wrote and pushes the current branch; never opens a pull request. | tests studio-feature-deploy; tools studio-deploy-routes |
 | `studio-git.mjs` | Lists, switches and creates git branches and fetches, through execFile argument arrays. | tools studio-deploy-routes; tests deploy-overlay |
 | `studio-publish.mjs` | Publishes saved Score Studio changes as a chore/StudioPublish-* pull request into dev. | tools serve; tests studio-publish |
 | `studio-mockup-parity.mjs` | Compares the Studio workspace page with the design mockup: boxes and styles, then pixels. | tests studio-mockup-parity; tools workspace-dev/ws-check; docs docs/design/studio-mockup-port.md |
