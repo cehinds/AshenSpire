@@ -94,10 +94,14 @@ test('pages-site publishScoreStudio extracts every module tree transitively impo
   // studio.js loads its manifest modules with import() at boot, so walk them too.
   const queue = [
     ...StudioSourcePaths(),
+    join(root, 'tools/score-studio/bootReload.js'),
     join(root, 'tools/score-studio/studioTextApply.js'),
     previewModule,
   ];
-  const importRe = /(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"](\.[^'"]+)['"]/g;
+  const importPatterns = [
+    /(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"](\.[^'"]+)['"]/g,
+    /import\(\s*['"](\.[^'"]+)['"]\s*\)/g,
+  ];
   while (queue.length) {
     const file = queue.pop();
     if (seen.has(file) || !existsSync(file)) continue;
@@ -107,10 +111,13 @@ test('pages-site publishScoreStudio extracts every module tree transitively impo
       extractedTrees.some((t) => rel === t || rel.startsWith(`${t}/`)),
       `Score Studio imports "${rel}" which is not covered by SCORE_STUDIO_TREES (${extractedTrees.join(', ')})`
     );
+    if (!/\.(?:js|mjs)$/.test(file)) continue;
     const src = readFileSync(file, 'utf8');
-    for (const m of src.matchAll(importRe)) {
-      const target = resolve(dirname(file), m[1]);
-      if (existsSync(target)) queue.push(target);
+    for (const importRe of importPatterns) {
+      for (const m of src.matchAll(importRe)) {
+        const target = resolve(dirname(file), m[1]);
+        if (existsSync(target)) queue.push(target);
+      }
     }
   }
   assert.ok(seen.size > 10, `Expected transitive module closure > 10 files, got ${seen.size}`);
@@ -497,6 +504,8 @@ test('score-studio loading state: initial HTML shows card loading UI and loading
   assert.equal(done.percent, 100);
 
   const html = readFileSync(new URL('../tools/score-studio/index.html', import.meta.url), 'utf8');
+  assert.match(html, /<div class="studio-boot-state" id="studio-boot-state" role="status" aria-live="polite" aria-busy="true">/, 'workspace well renders a loading indicator from frame 1');
+  assert.match(html, /Loading Score Studio…/, 'workspace loading indicator announces Loading Score Studio…');
   assert.match(html, /<span id="draft-status" class="studio-pill is-loading" data-text="menus\.topbar\.draftLoading"><\/span>/, 'top bar starts in loading state');
   assert.equal(StudioText('menus.topbar.draftLoading'), 'Loading…', 'the loading pill reads Loading… from Studio text');
   assert.match(html, /<div id="cards-loading" class="studio-loading-state" role="status" aria-live="polite" aria-busy="true">/, 'cards loading placeholder renders on first paint');

@@ -195,6 +195,9 @@
     "restoredDraft": "Restored local draft temp copy",
     "webModeTip": "Web mode: use Download JSON in the More menu to export",
     "unexpectedError": "Unexpected error while starting Score Studio.",
+    "bootFailedTitle": "Score Studio failed to start",
+    "bootFailedHint": "Check the browser console for details, then reload.",
+    "reloadAction": "Reload",
     "cardsFailed": "Failed to load cards",
     "itemsFailed": "Failed to load items",
     "loadFailed": "Load failed"

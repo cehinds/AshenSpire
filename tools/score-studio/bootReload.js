@@ -49,6 +49,7 @@ export function ReloadAfterLoadFailure()
     {
         return false;
     }
+    window.__studioReloading = true;
     location.reload();
     return true;
 }
