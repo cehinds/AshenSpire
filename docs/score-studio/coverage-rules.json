@@ -1616,6 +1616,17 @@
       "size": ""
     },
     {
+      "id": "studioKinds",
+      "match": "games/ashenspire/studio/kinds/*.json",
+      "area": "Engine contracts and catalogues",
+      "studio": "Internal",
+      "where": "record kind files the Studio kind registry reads",
+      "gap": "Edited as files until the kind editor makes them records.",
+      "surface": "A built-in kind record per kind (KR9).",
+      "size": "M",
+      "task": "KR9"
+    },
+    {
       "id": "engineInternals",
       "match": [
         "engine/contracts/*.json",
