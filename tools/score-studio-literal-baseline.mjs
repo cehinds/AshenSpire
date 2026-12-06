@@ -17,6 +17,8 @@ const JSON_INDENT = 2;
 const COUNT_WIDTH = 5;
 const POSIX_SEPARATOR = '/';
 const NEWLINE = '\n';
+const UNCAPPED = Number.POSITIVE_INFINITY;
+const ALWAYS_LISTED = -1;
 const BACKSLASH = '\\';
 const BACKTICK = '`';
 const QUOTES = new Set(
@@ -456,8 +458,9 @@ export function CountLiterals(source, rules)
 // Every file the allowlist's scan section names, as repo-relative POSIX paths, sorted.
 export function ScanTargets(scanRules, root = ROOT)
 {
+    const extensions = [scanRules.extension].flat();
     const fromRoots = scanRules.roots.flatMap(
-        folder => walk(join(root, folder), scanRules.extension, []),
+        folder => extensions.flatMap(extension => walk(join(root, folder), extension, [])),
     );
     const relativePaths = fromRoots.map(path => toPosix(relative(root, path)));
     return [...new Set([...relativePaths, ...scanRules.extraFiles])].sort();
@@ -472,6 +475,23 @@ export function MeasureFiles(scanRules, root = ROOT)
         measured[path] = CountLiterals(readFileSync(join(root, path), 'utf8'), scanRules);
     }
     return measured;
+}
+
+// The cap for a file: its entry's max, else the unlisted max, else none (a missing entry).
+export function MaxFor(path, allowlist)
+{
+    const entry = allowlist.files[path];
+    return entry === undefined
+        ? allowlist.scan.unlistedMax
+        : entry.max;
+}
+
+// Files holding more literals than their cap, as "path: count > max" lines.
+export function FindOverMax(measured, allowlist)
+{
+    return Object.entries(measured)
+        .filter(([path, counts]) => counts.total > (MaxFor(path, allowlist) ?? UNCAPPED))
+        .map(([path, counts]) => `${path}: ${counts.total} > ${MaxFor(path, allowlist)}`);
 }
 
 // Reads an allowlist JSON from a repo-relative path.
@@ -493,7 +513,10 @@ function main()
     const files = {};
     for (const [path, counts] of Object.entries(measured))
     {
-        files[path] = { max: counts.total };
+        if (counts.total > (allowlist.scan.unlistedMax ?? ALWAYS_LISTED))
+        {
+            files[path] = { max: counts.total };
+        }
     }
     const updated = {
         ...allowlist,

@@ -17,6 +17,7 @@
     "ws:check": "node tools/workspace-dev/ws-check.mjs",
     "ws:labels": "node tools/workspace-dev/ws-labels.mjs",
     "ws:register": "node tools/workspace-dev/ws-register.mjs",
+    "literals:register-game": "node tools/score-studio-literal-baseline.mjs --allowlist tests/fixtures/game-literal-allowlist.json --write",
     "ws:merge": "node tools/workspace-dev/ws-merge.mjs",
     "parity:features": "node tools/feature-parity.mjs",
     "play": "node tools/owner/play.mjs",

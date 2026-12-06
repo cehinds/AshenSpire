@@ -19167,6 +19167,19 @@
         "anchoring a short gallery never requests computed styles for Document": true
       }
     },
+    "tests/score-studio-game-literals.test.mjs": {
+      "category": "tooling",
+      "$note": "Literal ratchet for the game code: no file under src/ or engine/ may gain tunable literals.",
+      "on": true,
+      "tests": {
+        "no game file holds more literals than its max": true,
+        "no max sits above its file count": true,
+        "every allowlist entry names a scanned file above the unlisted max": true,
+        "a new file with literals and no entry is caught": true,
+        "a file that gains a literal over its max is caught": true,
+        "a file at its max passes": true
+      }
+    },
     "tests/score-studio-game-write-buttons.test.mjs": {
       "category": "tooling",
       "$note": "One list names every button that writes the game's files; web mode and non-default",
