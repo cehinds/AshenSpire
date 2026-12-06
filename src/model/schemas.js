@@ -295,7 +295,7 @@ export const SIGIL_RARITIES = Object.freeze(['common', 'uncommon', 'rare', 'lege
 // names it, so legacy and Core 1 never see it.
 export const RELIC_POOLS = Object.freeze(['reward', 'quest', 'core2']);
 export function relicInRewardPool(relic) {
-  return (relic.pool || 'reward') === 'reward';
+  return !relic?.disabled && (relic.pool || 'reward') === 'reward';
 }
 export const FLASK_RARITIES = Object.freeze(['common', 'uncommon', 'rare']);
 // What a flask IS, as opposed to how rare it is. The grace refill table
@@ -608,6 +608,7 @@ export const SCHEMAS = Object.freeze({
     // Ramp (SPEC §4.3): the card's damage or block grows with its uses; `scope` 'combat' counts plays this fight, 'run' adds plays across the whole run.
     ramp: opt(rampNode),
     corrupted: opt(bool),
+    disabled: opt(bool),
     ashenBlightCost: opt(int),
     counterCoverage: opt(any),
     defensiveReaction: opt(bool),
@@ -727,6 +728,7 @@ export const SCHEMAS = Object.freeze({
     triggers: opt(triggersNode),
     modifiers: opt(arr(any)),
     eventTriggers: opt(triggersNode),
+    disabled: opt(bool),
     // Item property ids (content/source/itemProperties.json) the relic always
     // holds: deck rules such as a lower minimum or unlimited Basics
     // (model/itemPicks.js ItemPropertyIds reads them for `relic/<id>`).
