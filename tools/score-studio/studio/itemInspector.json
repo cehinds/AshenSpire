@@ -84,6 +84,18 @@
     }
   },
   "roundToTenths": 10,
+  "poiseControls": [
+    "poiseDmgWrap",
+    "poiseWrap"
+  ],
+  "gameModuleSource": {
+    "fileSuffix": "game.json",
+    "poisePath": [
+      "modules",
+      "stagger",
+      "poise"
+    ]
+  },
   "textGroups": {
     "rows": "itemsTab.inspectorRows",
     "basics": "itemsTab.basics",

@@ -53,6 +53,7 @@ import {
     FixCoreWeaponPoiseRules,
 } from '../model/fixCoreMechanics.js';
 import { PoiseEnabled } from '../model/simpleCombatFlags.js';
+import { ApplyPoolModifiersToEntity } from '../model/entityModifiers.js';
 import { WeaponPoiseDamage } from '../model/weaponPoise.js';
 import { initializeFormationOccupancy } from '../model/formationOccupancy.js';
 import {
@@ -615,6 +616,7 @@ export function createCombat({
         combat.skillXp = {};
     }
     combat.enqueue = (action) => combat.queue.push(action);
+    combat.evalPredicate = (pred, pctx) => evalPredicate(combat, pred, pctx);
     combat.nextInstanceId = () => `gen${++combat._idCounter}`;
     if (combatExpansionVersion === 2)
     {
@@ -787,6 +789,7 @@ export function createCombat({
         }
     }
     syncConfiguredEnemyProperties(combat);
+    ApplyPoolModifiersToEntity(combat, combat.player, (pred) => evalPredicate(combat, pred, { owner: combat.player }));
     if (combatExpansionVersion === 2)
     {
         for (const entity of [combat.player, ...combat.enemies])
@@ -1115,6 +1118,7 @@ function startPlayerTurn(combat)
     decayAtTurnStart(combat, p);
     R.beginAbilityTurn(p);
     delete p.combatRetainedCards;
+    delete p.combatRetainAllowances;
     p.counters.cardsPlayedThisTurn = 0;
     if (combat.gameProfile?.modules?.gear?.typeEffectsVersion === 1)
     {
@@ -2726,6 +2730,7 @@ function doSwapArmament(combat, { slotId, setIndex })
     // The hand now holds a different set: its old piece's properties leave with
     // it and the new piece's arrive (source ownership, engine/properties.js).
     syncLoadoutProperties(combat);
+    ApplyPoolModifiersToEntity(combat, p, (pred) => evalPredicate(combat, pred, { owner: p }));
     RefreshGearItemProps(combat);
     if (activeBefore !== combat.loadout.active[slotId])
     {
@@ -2967,6 +2972,7 @@ function doChangeEquipment(combat, { slotId, setIndex, pieceId = null })
     // Unmount the outgoing piece's properties and mount the incoming piece's,
     // now that equipPiece has committed (engine/properties.js).
     syncLoadoutProperties(combat);
+    ApplyPoolModifiersToEntity(combat, p, (pred) => evalPredicate(combat, pred, { owner: p }));
     RefreshGearItemProps(combat);
     const poolAfter = combatEquipmentPoolProjection(combat);
     ShiftLiveEquipmentPools(p, poolBefore, poolAfter);

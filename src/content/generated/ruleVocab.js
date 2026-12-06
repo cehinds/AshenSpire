@@ -1478,7 +1478,11 @@ export const ruleVocab = {
       "scope": "combat",
       "handler": "retain",
       "spec": {
-        "allowed": [],
+        "allowed": [
+          "tag",
+          "choose",
+          "max"
+        ],
         "required": [
           "amount"
         ],

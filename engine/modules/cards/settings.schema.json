@@ -23,8 +23,13 @@
       "maximum": 1000000
     },
     "handAttribute": {
-      "enum": [
-        "intelligence"
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
       ]
     },
     "handPointsPerIncrease": {

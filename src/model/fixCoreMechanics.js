@@ -1,4 +1,5 @@
 import { rangePolicyProblems } from './combatEngagement.js';
+import { DefaultAttributeIds } from './attributeIds.js';
 // Browser-safe rules adapter. Authored JSON is compiled by content-build; no
 // combat state, RNG or rounding is owned by this module.
 import { fixCoreMechanics as defaults } from '../content/generated/fixCoreMechanics.js';
@@ -337,7 +338,7 @@ export function FixCoreStackPoolStacks(
 }
 // Owner, 2026-11-14 (W25): PR (spell damage) is priced from max(INT, WIS). `ratings.prAttributes` lists the attributes PR reads the highest
 // of; rules without the key (a run or fight made before this ruling) keep PR on Intelligence alone.
-export const FIXCORE_PR_ATTRIBUTE_IDS = Object.freeze(['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence']);
+export const FIXCORE_PR_ATTRIBUTE_IDS = DefaultAttributeIds();
 /** FixCorePrAttributes(ctx) -> the attribute ids PR reads the highest of, or null for Intelligence-only PR (rules without the key). */
 export function FixCorePrAttributes(ctx) {
   if (!fixCoreEnabled(ctx)) return null;

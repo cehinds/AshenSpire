@@ -1119,6 +1119,20 @@
           "path": "passives",
           "label": "Passives",
           "type": "json"
+        },
+        {
+          "path": "modifiers",
+          "label": "Modifiers",
+          "type": "json",
+          "omitEmpty": true,
+          "hint": "List of { target, delta, op?, if? } passive or conditional modifiers."
+        },
+        {
+          "path": "eventTriggers",
+          "label": "Triggers",
+          "type": "json",
+          "omitEmpty": true,
+          "hint": "List of { on, if?, do } combat event triggers."
         }
       ]
     },
@@ -2352,6 +2366,27 @@
           "valueType": "text"
         }
       ]
+    },
+    {
+      "$include": "sections/attributes.json"
+    },
+    {
+      "$include": "sections/derivedStats.json"
+    },
+    {
+      "$include": "sections/coreStats.json"
+    },
+    {
+      "$include": "sections/systemModules.json"
+    },
+    {
+      "$include": "sections/playerClasses.json"
+    },
+    {
+      "$include": "sections/classUnlocks.json"
+    },
+    {
+      "$include": "sections/equipment.json"
     }
   ]
 }

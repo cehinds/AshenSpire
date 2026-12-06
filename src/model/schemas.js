@@ -725,6 +725,8 @@ export const SCHEMAS = Object.freeze({
     // move and are not expected to — they are upgraded per copy at the smith
     // (model/itemUpgrades.js), which a global rule row cannot express.
     triggers: opt(triggersNode),
+    modifiers: opt(arr(any)),
+    eventTriggers: opt(triggersNode),
     // Item property ids (content/source/itemProperties.json) the relic always
     // holds: deck rules such as a lower minimum or unlimited Basics
     // (model/itemPicks.js ItemPropertyIds reads them for `relic/<id>`).
@@ -760,6 +762,7 @@ export const SCHEMAS = Object.freeze({
     textTemplate: str,
     passives: opt(obj(passiveFields)),
     triggers: opt(triggersNode),
+    modifiers: opt(arr(any)),
     singleBreak: opt(obj({ passives: opt(obj(passiveFields)), triggers: opt(triggersNode), textTemplate: opt(str) })),
   }),
 

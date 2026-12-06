@@ -104,6 +104,27 @@
     "stepLabel": "Build content tables",
     "rules": [
       {
+        "pathPattern": "^content/source/(attributes|derivedStatRules|attributeRules)\\.json$",
+        "stepLabels": [
+          "Build content tables"
+        ]
+      },
+      {
+        "pathPattern": "^games/[^/]+/packs/core/(classUnlocks|gear|characters/[^/]+)\\.json$",
+        "stepLabels": [
+          "Build enemy sheets",
+          "Build game packs",
+          "Build game summary"
+        ]
+      },
+      {
+        "pathPattern": "^games/[^/]+/(game|packs/core/stats)\\.json$",
+        "stepLabels": [
+          "Build game packs",
+          "Build game summary"
+        ]
+      },
+      {
         "pathPattern": "^games/ashenspire/packs/core/(starterDeck|rewards|cards|resourceVariants)\\.json$",
         "stepLabels": [
           "Build game packs",

@@ -1,0 +1,23 @@
+{
+  "$note": "Data-driven combatScaling block rules for derivedStatRules.json (src/model/combatScaling.js).",
+  "rootField": "combatScaling",
+  "pathSeparator": ".",
+  "channels": {
+    "damage": "damage",
+    "block": "block"
+  },
+  "transitions": {
+    "damage": {
+      "id": "stat-damage",
+      "label": "Stat damage"
+    }
+  },
+  "messages": {
+    "notObject": "must be a plain object",
+    "unknownChannel": "unknown combat-scaling channel: "
+  },
+  "defaultLevel": 1,
+  "zero": 0,
+  "partialValidation": false,
+  "lenientAttributes": true
+}

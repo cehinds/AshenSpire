@@ -76,7 +76,7 @@ export class ContentStore
 
     // The paths of the files in `folder`, on disk or new and not saved yet, in name order.
     // A folder with a filter in the editor config lists only the files that pass it.
-    async FolderFiles(folder)
+    async FolderFiles(folder, sectionFilter = null)
     {
         const listed = await this.api.ListFolder(folder);
         const names = new Set([
@@ -84,7 +84,7 @@ export class ContentStore
             ...this.NewNamesIn(folder),
         ]);
         const paths = [...names].sort().map((name) => `${folder}${FOLDER_SEPARATOR}${name}`);
-        const filter = this.folderFilters?.[folder];
+        const filter = sectionFilter || this.folderFilters?.[folder];
         if (!filter)
         {
             return paths;
@@ -96,6 +96,7 @@ export class ContentStore
                 folder,
                 path,
                 this.Root(path),
+                sectionFilter,
             )
         );
     }
@@ -121,13 +122,17 @@ export class ContentStore
         folder,
         path,
         value,
+        sectionFilter = null,
     )
     {
-        const templates = this.filterTemplates.get(folder);
+        const filter = sectionFilter || this.folderFilters?.[folder];
+        const templates = filter?.templates
+            ? this.filterTemplates.get(folder)
+            : null;
         const resolved = templates
             ? templates.ResolvedValue(value, path)
             : value;
-        return MatchesFilter(resolved, this.folderFilters?.[folder]);
+        return MatchesFilter(resolved, filter);
     }
 
     MarkChanged(path)

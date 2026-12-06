@@ -106,8 +106,11 @@ export class SelectRenderer extends FieldRenderer
             context,
         });
         const omit = isBlank && mayBeBlank(field);
+        const blankOut = field.emptyValue !== undefined
+            ? field.emptyValue
+            : undefined;
         context.onChange(omit
-            ? undefined
+            ? blankOut
             : chosen);
     }
 

@@ -39,6 +39,9 @@ const DEFAULT_ARMOUR_POISE = itemConfig.defaults.armourPoise;
 const NO_DISCOUNT_TEXT = itemConfig.defaults.noDiscountText;
 const TYPE_CONTROL_IDS = Object.freeze(itemConfig.typeControlIds);
 const TYPE_CONTROLS_SHOWN = Object.freeze(itemConfig.typeControlsShown);
+const POISE_CONTROLS = new Set(itemConfig.poiseControls);
+const GAME_FILE_SUFFIX = itemConfig.gameModuleSource.fileSuffix;
+const POISE_PATH = itemConfig.gameModuleSource.poisePath;
 const ROUND_TO_TENTHS = itemConfig.roundToTenths;
 const itemRowText = TextGroup(itemConfig.textGroups.rows);
 const itemBasicsText = TextGroup(itemConfig.textGroups.basics);
@@ -186,12 +189,49 @@ function renderItemName(entry, score)
     byId(ItemId.rarity).value = entry.rarity || DEFAULT_RARITY;
 }
 
+function isPoiseEnabled()
+{
+    const content = state.gameContent;
+    if (!content)
+    {
+        return true;
+    }
+    const key = Object.keys(content).find((path) => path.endsWith(GAME_FILE_SUFFIX));
+    const raw = key
+        ? content[key]
+        : null;
+    if (!raw)
+    {
+        return true;
+    }
+    let parsed = raw;
+    if (raw.trim)
+    {
+        try
+        {
+            parsed = JSON.parse(raw);
+        }
+        catch
+        {
+            return true;
+        }
+    }
+    let cursor = parsed;
+    for (const part of POISE_PATH)
+    {
+        cursor = cursor?.[part];
+    }
+    return cursor !== false;
+}
+
 function showTypeControls(kind)
 {
     const shown = TYPE_CONTROLS_SHOWN[kind];
+    const poiseOn = isPoiseEnabled();
     for (const [control, id] of Object.entries(TYPE_CONTROL_IDS))
     {
-        byId(id).classList.toggle(HIDDEN_CLASS, !shown?.[control]);
+        const visible = Boolean(shown?.[control]) && (poiseOn || !POISE_CONTROLS.has(control));
+        byId(id).classList.toggle(HIDDEN_CLASS, !visible);
     }
 }
 

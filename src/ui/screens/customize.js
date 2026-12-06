@@ -81,6 +81,7 @@ import { UnlimitedAdeptTraining } from '../../model/deckCopyLimit.js';
 import { ApplyStartingDeckChoice, StartingPoolCounts, StartingPoolIds } from '../../model/startingDeckChoice.js';
 import { OpenStartingCardsChooser } from '../components/startingCardsChooser.js';
 import { profileClassChoiceIds } from '../models/ProfileClassChoiceModel.js';
+import { IsClassDisabled } from '../../model/gameProfileRun.js';
 import { IsPopoverOpen } from '../popoverPolyfill.js';
 import { ColorMix } from '../colorMixCompat.js';
 import { ActivateOnKey, MarkSelected } from '../selection.js';
@@ -1014,9 +1015,12 @@ export function mountCustomize(app, {
     classBox.dataset.view = state.classChoiceView;
     // Plan phase 5c: a class card the profile has not earned is listed locked,
     // with its unlock's hint; every shipped class is free until a row gates it.
-    const allClasses = fixedCreation ? fixedClasses.map(row => registries.classes.get(row.id)) : registries.classes.all();
+    const rawClasses = fixedCreation ? fixedClasses.map(row => registries.classes.get(row.id)) : registries.classes.all();
+    const disabledIds = fixedCreation ? fixedClasses.filter(row => IsClassDisabled(gameProfile, row.id)).map(row => row.id) : [];
+    const disabledSet = new Set(disabledIds);
+    const allClasses = rawClasses.filter(cls => cls && !disabledSet.has(cls.id));
     const visibleClasses = fixedCreation && profileClassUnlocks
-      ? profileClassChoiceIds(allClasses.map(cls => cls.id), gameContent(gameProfile, 'classUnlocks'), eligibleClass)
+      ? profileClassChoiceIds(allClasses.map(cls => cls.id), gameContent(gameProfile, 'classUnlocks'), eligibleClass, disabledIds)
         .map(id => allClasses.find(cls => cls.id === id)).filter(Boolean)
       : allClasses;
     const cards = visibleClasses.map((cls) => classChoiceCard(cls, {

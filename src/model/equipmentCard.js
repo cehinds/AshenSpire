@@ -8,8 +8,8 @@ import { balance } from '../content/balance.js';
 import { ItemRankOf, ItemRankBadge } from './itemRank.js';
 import { breakPropertyText } from './breakMeter.js';
 import { affinityTags } from '../engine/elementRules.js';
+import { AttributeIdsOf } from './attributeIds.js';
 
-const GEAR_ATTRIBUTE_IDS = ['strength', 'dexterity', 'constitution', 'wisdom', 'intelligence'];
 /**
  * What a resolved armour or shield piece provides, as a short sentence: its rating values first ("3 Poise."), then
  * its attribute grants spelled out ("Gain 1 Dexterity and 1 Constitution."). A piece with nothing concrete to state
@@ -17,9 +17,10 @@ const GEAR_ATTRIBUTE_IDS = ['strength', 'dexterity', 'constitution', 'wisdom', '
  * One formatter for every face that draws this card (reward door, shop, Armoury, inspection).
  */
 export function GearEffectText(registries, values, labels, flavor) {
+  const attributeIds = AttributeIdsOf(registries);
   const entries = Object.entries(values || {}).filter(([, n]) => Number.isFinite(n) && n !== 0);
-  const ratings = entries.filter(([id]) => !GEAR_ATTRIBUTE_IDS.includes(id)).map(([id, n]) => `${n} ${labels[id] || id}`);
-  const grants = entries.filter(([id]) => GEAR_ATTRIBUTE_IDS.includes(id) && values[id] > 0)
+  const ratings = entries.filter(([id]) => !attributeIds.includes(id)).map(([id, n]) => `${n} ${labels[id] || id}`);
+  const grants = entries.filter(([id]) => attributeIds.includes(id) && values[id] > 0)
     .map(([id, n]) => `${n} ${registries.attributes?.get?.(id)?.label || id[0].toUpperCase() + id.slice(1)}`);
   const sentences = [];
   if (ratings.length) sentences.push(`${ratings.join(', ')}.`);
