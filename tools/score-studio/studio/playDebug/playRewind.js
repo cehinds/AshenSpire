@@ -6,17 +6,30 @@ import config from './playRewind.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { OutputLog } from '../workspace/hosted/outputLog.js';
 import { WorkspaceToast } from '../workspace/kit/toast.js';
-import { StepBackBlockedByKeep } from './liveEditModel.js';
+import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
+import { StatePatchAt, StepBackBlockedByKeep } from './liveEditModel.js';
 import {
     FinishRewind,
     KeptAt,
+    BaselineValueOf,
     LiveJournal,
     PrepareRewind,
 } from './liveEditState.js';
 import { RestoreRecordsAt } from './liveEditActions.js';
-import { PlayDebugState, SetPlayDebugQuiet } from './playDebugChannel.js';
-import { CurrentRecording, HasRecording, RecordedCount } from './replayRecorder.js';
+import {
+    ObservePlayDebug,
+    PlayDebugState,
+    SendToGame,
+    SetPlayDebugQuiet,
+} from './playDebugChannel.js';
+import {
+    CurrentRecording,
+    HasRecording,
+    RecordedCount,
+    TruncateRecording,
+} from './replayRecorder.js';
 import { IsReplaying, PlayReplay } from './replayPlayer.js';
+import { ReplaySteps } from './replayStream.js';
 import { AddReplay } from './replayStore.js';
 
 const TEXT_ROOT = 'workspaceHosted.rewind';
@@ -26,6 +39,7 @@ const state = {
     backs: NONE,
     lastTarget: null,
     full: null,
+    rebuilding: false,
 };
 
 function notify()
@@ -74,7 +88,7 @@ export function StepBackWhyNot()
     {
         return 'notConnected';
     }
-    if (IsReplaying())
+    if (state.rebuilding || IsReplaying())
     {
         return 'rebuilding';
     }
@@ -111,23 +125,96 @@ function replayRecord(recording, target, journal)
     };
 }
 
-// Rebuilds the fight at the point after `target` commands by replaying them with their live edits.
-function rebuildAt(recording, target)
+// The checkpoint a point would restore: the last multiple of the interval at or before it.
+function checkpointIndex(target)
 {
-    const prepared = PrepareRewind(target);
-    RestoreRecordsAt(prepared.records);
-    SetPlayDebugQuiet(true);
+    const every = config.checkpoints.everyCommands;
+    return target - (target % every);
+}
+
+// Asks the game to mount the fight as it was after `target` commands from its checkpoint, playing
+// the commands after it there; resolves true when it did, false when Studio must reload instead.
+function requestCheckpoint(recording, target, prepared, everyEdit)
+{
+    if (!config.checkpoints.enabled)
+    {
+        return Promise.resolve(false);
+    }
+    const index = checkpointIndex(target);
+    const lead = StatePatchAt(
+        everyEdit,
+        index,
+        protocol.patch.kinds.record,
+        BaselineValueOf,
+    );
+    const record = replayRecord(recording, target, prepared.journal);
+    return new Promise((resolve) =>
+    {
+        const timer = setTimeout(() => finish(false), config.checkpoints.restoreTimeoutMs);
+        const forget = ObservePlayDebug((kind) =>
+        {
+            if (kind === protocol.rewind.toStudio.restored)
+            {
+                finish(true);
+            }
+            if (kind === protocol.rewind.toStudio.none)
+            {
+                finish(false);
+            }
+        });
+        function finish(restored)
+        {
+            clearTimeout(timer);
+            forget();
+            resolve(restored);
+        }
+        TruncateRecording(index);
+        SendToGame(protocol.rewind.toGame.restore, {
+            target,
+            index,
+            steps: [
+                ...(lead.length > NONE
+                    ? [{ patch: lead }]
+                    : []),
+                ...ReplaySteps(record, target, index),
+            ],
+        });
+    });
+}
+
+function finishRebuild(prepared)
+{
+    state.rebuilding = false;
+    SetPlayDebugQuiet(false);
+    FinishRewind(prepared.records);
+    notify();
+}
+
+function reloadAndReplay(recording, target, prepared)
+{
     PlayReplay(replayRecord(recording, target, prepared.journal), target, {
         allowZero: true,
         quiet: true,
-        onDone: () =>
-        {
-            SetPlayDebugQuiet(false);
-            FinishRewind(prepared.records);
-            notify();
-        },
+        onDone: () => finishRebuild(prepared),
     });
+}
+
+// Rebuilds the fight at the point after `target` commands: mounted in the page from a checkpoint
+// when the game has one, else by loading the game again and playing the fight from its start.
+async function rebuildAt(recording, target)
+{
+    state.rebuilding = true;
+    const everyEdit = LiveJournal();
+    const prepared = PrepareRewind(target);
+    RestoreRecordsAt(prepared.records);
+    SetPlayDebugQuiet(true);
     notify();
+    if (await requestCheckpoint(recording, target, prepared, everyEdit))
+    {
+        finishRebuild(prepared);
+        return;
+    }
+    reloadAndReplay(recording, target, prepared);
 }
 
 /** Undoes the last command by replaying the fight without it; it stays paused at that point. */

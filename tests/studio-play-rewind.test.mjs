@@ -13,7 +13,12 @@ import {
 } from '../src/engine/dispatchObserver.js';
 import { CreateCollector } from '../tools/score-studio/studio/playDebug/replayCollector.js';
 import { ReplaySteps } from '../tools/score-studio/studio/playDebug/replayStream.js';
-import { LivePaths, RewindJournal, StepBackBlockedByKeep } from '../tools/score-studio/studio/playDebug/liveEditModel.js';
+import {
+    LivePaths,
+    RewindJournal,
+    StatePatchAt,
+    StepBackBlockedByKeep,
+} from '../tools/score-studio/studio/playDebug/liveEditModel.js';
 
 const { watch, patch } = protocol;
 const FIRST = 0;
@@ -185,4 +190,39 @@ test('the reason for a refused step back has words', async () =>
     const words = (await import('../tools/score-studio/studioText/workspaceHosted.json',
         { with: { type: 'json' } })).default;
     assert.ok(words.rewind.button.off.beforeKeep.includes('Keep'));
+});
+
+test('replay steps from a checkpoint start at its command and keep the edit made at that point', () =>
+{
+    const record = {
+        commands: [{ type: 'a' }, { type: 'b' }, { type: 'c' }],
+        patches: [
+            { at: 1, changes: ['one'] },
+            { at: 2, changes: ['two'] },
+        ],
+    };
+    const kinds = (steps) => steps.map((step) => (step.patch
+        ? step.patch[FIRST]
+        : step.type));
+    assert.deepEqual(kinds(ReplaySteps(record, 3, 1)), ['one', 'b', 'two', 'c']);
+    assert.deepEqual(kinds(ReplaySteps(record, 3, 2)), ['two', 'c']);
+    assert.deepEqual(kinds(ReplaySteps(record, 2, 2)), ['two'], 'nothing to play but the edit');
+});
+
+test('the state patch puts every edited record at its value after the checkpoint, else its baseline', () =>
+{
+    const journal = [
+        { at: 0, changes: [{ kind: 'record', record: 'card', id: 'a', value: { v: 1 } }] },
+        { at: 4, changes: [{ kind: 'record', record: 'card', id: 'a', value: { v: 2 } }] },
+        { at: 7, changes: [{ kind: 'record', record: 'card', id: 'b', value: { v: 9 } }] },
+    ];
+    const baseline = (kind, id) => ({ base: id });
+    const at5 = StatePatchAt(journal, 5, 'record', baseline);
+    assert.deepEqual(at5.map((change) => [change.id, change.value]), [
+        ['a', { v: 2 }],
+        ['b', { base: 'b' }],
+    ], 'a came to 2 by then; b was edited only later, so it is at its baseline');
+    const at3 = StatePatchAt(journal, 3, 'record', baseline);
+    assert.deepEqual(at3.find((change) => change.id === 'a').value, { v: 1 });
+    assert.deepEqual(StatePatchAt([], 3, 'record', baseline), []);
 });

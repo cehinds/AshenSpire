@@ -3,6 +3,7 @@
 // src/dev/studioDebugProtocol.json; docs/score-studio/PLAYTEST-DEBUGGER.md lists them.
 import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import config from './playDebug.json' with { type: 'json' };
+import rewindConfig from './playRewind.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { OutputLog } from '../workspace/hosted/outputLog.js';
 import {
@@ -162,7 +163,12 @@ function onReady()
     state.held = NO_COUNT;
     heldLines.clear();
     causeLines.clear();
-    send(toGame.hello, { badgeText: StudioText(config.hello.badgeKey) });
+    send(toGame.hello, {
+        badgeText: StudioText(config.hello.badgeKey),
+        checkpointEvery: rewindConfig.checkpoints.enabled
+            ? rewindConfig.checkpoints.everyCommands
+            : NO_COUNT,
+    });
     write([NoteEntry('connected', Date.now())]);
     readyListeners.forEach((listener) => listener());
     notify();

@@ -471,3 +471,12 @@ export function SameRecord(left, right)
 {
     return JSON.stringify(ownRecord(left)) === JSON.stringify(ownRecord(right));
 }
+
+/** A record's baseline without Studio's own keys, as it is sent to the game; null when unknown. */
+export function BaselineValueOf(kind, id)
+{
+    const entry = store.baseline.get(keyOf(kind, id));
+    return entry
+        ? ownRecord(clone(entry.record))
+        : null;
+}

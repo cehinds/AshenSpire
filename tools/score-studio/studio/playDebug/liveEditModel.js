@@ -145,3 +145,39 @@ export function StepBackBlockedByKeep(recorded, keptAt)
 {
     return recorded - ONE_STEP < keptAt;
 }
+
+/**
+ * The record changes that bring a game whose records hold every edit of the journal back to the
+ * records as they were after `index` commands: each edited record gets its last value up to there,
+ * else its baseline. `baselineOf(kind, id)` gives a record's baseline or null.
+ */
+export function StatePatchAt(journal, index, recordKind, baselineOf)
+{
+    const latest = new Map();
+    const edited = new Map();
+    journal.forEach((entry) => entry.changes
+        .filter((change) => change.kind === recordKind)
+        .forEach((change) =>
+        {
+            const key = `${change.record}:${change.id}`;
+            edited.set(key, change);
+            if (entry.at <= index)
+            {
+                latest.set(key, change.value);
+            }
+        }));
+    return [...edited.entries()].flatMap(([key, change]) =>
+    {
+        const value = latest.get(key) ?? baselineOf(change.record, change.id);
+        return value
+            ? [
+                {
+                    kind: recordKind,
+                    record: change.record,
+                    id: change.id,
+                    value,
+                },
+            ]
+            : [];
+    });
+}

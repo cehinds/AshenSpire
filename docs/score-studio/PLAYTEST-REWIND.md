@@ -26,12 +26,16 @@ The recording is the same one Replays uses ([PLAYTEST-WATCH.md](PLAYTEST-WATCH.m
 
 ## How long it takes
 
-- Measured in the browser: a rebuild costs about 2.7 s (loading the game again) plus about 70 ms per recorded command with the replay retry at 25 ms (`gate.release.replayRetryMs`); 30 commands took about 5.2 s.
-- That is over the 300 ms the brief names. Most of it is the game's load, which a checkpoint cannot save: the game cannot mount a fight from a snapshot yet, so `serializeCombatSnapshot` checkpoints would not shorten it.
-- `checkpoints` in `playRewind.json` holds the interval (`everyCommands`) and is off. Turning it on needs a game that can resume from a snapshot.
+- The game keeps a checkpoint (a combat snapshot, as a save writes one) at the start of the fight and every `checkpoints.everyCommands` commands (5), at most `rewind.maxCheckpoints` of them.
+- Step back asks the game to restore the checkpoint at or before the target, play the few commands after it with no screen, and mount the result once (`rewindRestore`; the game answers `rewindRestored` or `rewindNone`). The page is not reloaded.
+- Measured end to end in the browser (button press to the fight showing and paused): 320 to 360 ms, the same for 6, 14 and 30 commands (459 ms on a cold first press). Before, a reload cost 2.7 s plus 70 ms per command (30 commands took 5.2 s).
+- Inside the game: restoring the checkpoint about 90 ms, playing the commands after it 5 to 15 ms, mounting the screen 110 to 170 ms. The restore skips re-checking the 1.2 MB game profile the snapshot carries (`trustedProfile`), and the mount reuses the replayed fight instead of restoring it again.
+- That is just over the 300 ms aim. What is left is the screen mount and the restore's copy of the snapshot.
+- With checkpoints off, or when the game has none at the point, Step back falls back to reloading and playing the fight from its start.
+- Checkpoint edits: the records the game holds are put as they were at the checkpoint (the last edit up to it, else the baseline) before the commands are played.
 
 ## Gaps
 
 - After Keep the journal starts again, so stepping back past a Keep replays without the kept edits (the game loads deployed content).
-- A game started from a fight setup replays from that setup; a fight that was not started by address cannot be rebuilt.
+- A game started from a fight setup replays from that setup (the reload fallback); a fight that was not started by address cannot be rebuilt.
 - Replay forward is an API (`ReplayForward`) and the Replays pane, not a button.

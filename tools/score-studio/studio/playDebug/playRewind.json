@@ -6,9 +6,10 @@
     "maxCommands": 400
   },
   "checkpoints": {
-    "$note": "A long fight could start its replay from a saved point instead of its start. The game cannot mount a fight from a snapshot yet, so this is off; the interval is where it would be set.",
-    "enabled": false,
-    "everyCommands": 25
+    "$note": "The game keeps a checkpoint of the fight (a combat snapshot) every everyCommands commands, and Step back mounts the nearest one in the page and plays the few commands after it, so no reload is needed. Off, or with no checkpoint at or before the point, Step back reloads the game and plays the fight from its start.",
+    "enabled": true,
+    "everyCommands": 5,
+    "restoreTimeoutMs": 4000
   },
   "outputSource": "game",
   "outputLevel": "info"

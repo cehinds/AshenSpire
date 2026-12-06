@@ -61,6 +61,13 @@ export function CreateCollector()
             lastSeq = null;
         },
 
+        /** Keeps the first `count` commands: the fight went back to that point. */
+        Truncate(count)
+        {
+            commands = commands.slice(START, count);
+            lastSeq = null;
+        },
+
         /** The commands so far: [{ intent, digest }]. */
         Commands()
         {
