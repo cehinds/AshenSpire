@@ -6,6 +6,7 @@ import { StudioText } from '../../studioText.js';
 import { SaveDraft } from '../draft.js';
 import { ExportGameContent } from '../gameContentExport.js';
 import { SaveStudioFiles } from '../menuBuilder.js';
+import { SaveKeptEdits } from '../git/saveKeptEdits.js';
 import { StartPlayFight } from '../playView.js';
 import { RunDebugAction } from './playActionsFlow.js';
 import { KeepBossDefs } from './bossKeep.js';
@@ -139,7 +140,12 @@ export async function KeepLiveChanges()
     SetLiveBusy(true);
     try
     {
-        await SaveStudioFiles();
+        const saved = await SaveStudioFiles();
+        if (!SaveKeptEdits(saved?.result))
+        {
+            reportKeepRefused([keepWords('saveFailed')]);
+            return false;
+        }
         const bossKeep = await KeepBossDefs();
         if (bossKeep.problems.length > 0)
         {
@@ -152,7 +158,7 @@ export async function KeepLiveChanges()
             await ExportGameContent();
         }
         ForgetActed();
-        CaptureLiveBaseline();
+        CaptureLiveBaseline({ keepJournal: true });
         MarkKeptNow();
         return true;
     }

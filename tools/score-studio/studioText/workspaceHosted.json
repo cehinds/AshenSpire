@@ -364,6 +364,7 @@
     "keep": {
       "$note": "When Keep could not finish: the changes stay live, and this says why.",
       "refused": "Keep did not finish, so your changes are still live: {reason}",
+      "saveFailed": "The project did not save, so nothing was kept.",
       "invalidSheet": "{file} would not pass the character sheet check, so nothing was written: {problems}",
       "missingField": "{id} has no {path} in its file.",
       "reasonSeparator": " "
