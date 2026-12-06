@@ -774,6 +774,9 @@
     "tools/score-studio/studio/playDebug/replaysPane.js": {
       "max": 35
     },
+    "tools/score-studio/studio/playDebug/sessionReplay.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/playDebug/watchExpression.js": {
       "max": 17
     },
