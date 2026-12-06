@@ -402,3 +402,53 @@ test('the derived ratings a configured fight holds are readable as stats', () =>
     assert.equal(is('dr', 1), true);
     assert.equal(is('pr', 0), true);
 });
+
+test('a cost filter prices cards by the holder registries own charge rules', () =>
+{
+    const charge = contentBundle.balance.cardCharge;
+    const pricedCard = { ...baseCard, id: 'fixture.cond.priced', spPrice: 4, staminaCost: 1 };
+    const registries = createRegistries({
+        ...contentBundle,
+        cards: [...contentBundle.cards, ...fixture.cards, pricedCard],
+        tagging: [
+            ...contentBundle.tagging,
+            ...fixture.tags.map((tagId) => (
+                {
+                    family: CARD_TAG_FAMILY,
+                    scope: '',
+                    objectId: pricedCard.id,
+                    tagId,
+                }
+            )),
+        ],
+        balance: {
+            ...contentBundle.balance,
+            cardCharge: {
+                ...charge,
+                chargedCostField: { ...charge.chargedCostField, sp: 'spPrice' },
+                costFields: { ...charge.costFields, spPrice: 'SP Price' },
+            },
+        },
+    });
+    const combat = createCombat({
+        registries,
+        gameProfile: registries.gameProfile,
+        rng: createRng(9),
+        enemyIds: ENEMY_IDS,
+        player: {
+            classId: 'reaver',
+            hp: 500,
+            maxHp: 500,
+            maxStamina: 50,
+            stamina: 40,
+            maxMana: 50,
+            mana: 40,
+            energyMax: 50,
+            drawPerTurn: 5,
+            deck: [],
+        },
+    });
+    combat.piles.hand = [ref(pricedCard.id, 0)];
+    assert.equal(holds(combat, compareTo(countOf({ cost: { op: 'eq', value: 4 } }), 'eq', 1)), true);
+    assert.equal(holds(combat, compareTo(countOf({ cost: { op: 'eq', value: 1 } }), 'eq', 0)), true);
+});
