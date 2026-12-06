@@ -145,9 +145,17 @@ function cardMatches(holder, card, node)
     return true;
 }
 
+// A cost filter that is present must be { op, value }; anything else cannot be read.
+function costFilterReadable(node)
+{
+    const cost = node.cost;
+    return cost === undefined
+        || (cost !== null && typeof cost === 'object' && isNumber(cost.value));
+}
+
 function count(ctx, node, pctx)
 {
-    if (!PILES.includes(node.zone))
+    if (!PILES.includes(node.zone) || !costFilterReadable(node))
     {
         return undefined;
     }
