@@ -4,6 +4,7 @@ import debug from '../config/debug.json' with { type: 'json' };
 import hosted from '../config/hosted.json' with { type: 'json' };
 import { KitFrame } from '../kit/kitHost.js';
 import {
+    GetFlyout,
     GetPanels,
     Subscribe as OnPanelsChange,
 } from '../panels/panelsStore.js';
@@ -53,7 +54,7 @@ function queueRefresh()
 
 function labelsWanted()
 {
-    return labelUsers.toggles.some(IsToggleOn) || PaneShown(GetPanels(), hosted.labels.pane);
+    return labelUsers.toggles.some(IsToggleOn) || PaneShown(GetPanels(), hosted.labels.pane, GetFlyout());
 }
 
 function createScannerGate()
