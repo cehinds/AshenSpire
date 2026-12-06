@@ -524,6 +524,9 @@
     "src/engine/triggers.js": {
       "max": 148
     },
+    "src/engine/valueSources.js": {
+      "max": 13
+    },
     "src/engine/weaknesses.js": {
       "max": 10
     },
@@ -916,6 +919,9 @@
     },
     "src/model/combatWeight.js": {
       "max": 2
+    },
+    "src/model/compareOperators.js": {
+      "max": 1
     },
     "src/model/consequence.js": {
       "max": 26
@@ -1442,6 +1448,9 @@
     "src/model/routeShape.js": {
       "max": 9
     },
+    "src/model/ruleMacros.js": {
+      "max": 9
+    },
     "src/model/runChangeReceipt.js": {
       "max": 72
     },
@@ -1654,6 +1663,9 @@
     },
     "src/model/validate/classTree.js": {
       "max": 49
+    },
+    "src/model/validate/conditionTrees.js": {
+      "max": 82
     },
     "src/model/validate/customTagTriggers.js": {
       "max": 3
