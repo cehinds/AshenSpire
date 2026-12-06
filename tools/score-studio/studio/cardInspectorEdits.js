@@ -185,7 +185,7 @@ function toggleAutoText()
 function restoreInspectorWidth()
 {
     const width = editTable.inspectorWidth;
-    const savedWidth = Number(ReadStoredJson(StorageKey(width.storageKey), 0));
+    const savedWidth = Number(ReadStoredJson(StorageKey(width.storageName), 0));
     if (savedWidth >= width.min && savedWidth <= width.max)
     {
         const cardsLayout = document.querySelector(CARDS_LAYOUT_SELECTOR);

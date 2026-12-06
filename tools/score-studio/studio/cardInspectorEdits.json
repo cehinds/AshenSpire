@@ -287,8 +287,8 @@
     }
   ],
   "inspectorWidth": {
-    "$note": "A stored inspector width (pixels) applies only between min and max; storageKey names the entry in config/storage.json.",
-    "storageKey": "inspectorWidth",
+    "$note": "A stored inspector width (pixels) applies only between min and max; storageName names the entry in config/storage.json.",
+    "storageName": "inspectorWidth",
     "min": 340,
     "max": 780
   },
