@@ -28,7 +28,8 @@ function nameOf(record)
         : NO_NAME;
 }
 
-function rowAncestor(combat, record)
+/** The nearest record that has a row of its own in Output: the record itself or a cause above. */
+export function rowAncestor(combat, record)
 {
     let current = record;
     while (current && !rowKinds.includes(current.kind))

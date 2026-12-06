@@ -18,6 +18,7 @@ import {
     CreateGate,
     Verdict,
 } from './studioDebugGate.js';
+import { CreateCauseTree } from './studioDebugCauseTree.js';
 import { CreateInspector } from './studioDebugInspector.js';
 import { SafeData } from './studioDebugSafe.js';
 
@@ -109,11 +110,16 @@ function createBridge(win)
         envelope(kind, payload),
         win.location.origin,
     );
+    const currentCombat = () => MountedCombat() ?? view.combat;
     const inspector = CreateInspector({
         win,
         post,
-        combat: () => MountedCombat() ?? view.combat,
+        combat: currentCombat,
         paused: () => gate.Snapshot().mode === modes.paused,
+    });
+    const causeTree = CreateCauseTree({
+        post,
+        combat: currentCombat,
     });
     const postState = () =>
     {
@@ -269,6 +275,7 @@ function createBridge(win)
 
     const handlers = {
         ...inspector.handlers,
+        ...causeTree.handlers,
         [toGame.hello]: (payload) =>
         {
             view.badgeText = payload?.badgeText ?? '';

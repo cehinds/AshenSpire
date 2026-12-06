@@ -65,6 +65,7 @@
         "key": "instanceId",
         "match": "instance"
       },
+      "idOf": "record.cardId",
       "definition": { "registry": "cards", "key": "id" },
       "name": "def.name",
       "rows": [
