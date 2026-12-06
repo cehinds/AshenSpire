@@ -18,6 +18,10 @@ const ENEMY = '.combatant.enemy-target-hitbox';
 const CARD = '.card[data-instance-id]';
 const MENU_ITEM = '.menu .mi';
 const NEW_HP = '4';
+const HP_PATH = 'e1.hp';
+const WATCH_HP_DROP = 6;
+const WATCH_HP_RISE = 3;
+const LIVE_STATE_MODULE = '/tools/score-studio/studio/playDebug/liveEditState.js';
 const PASS_MESSAGE = 'PASS acting on the fight: menus, Set HP and Revert all, sandbox and drop.';
 const EXPLORER_CARDS_FOLDER = {
     x: 30,
@@ -39,7 +43,8 @@ async function assertMenus(page)
     await RightClickInGame(page, ENEMY);
     const enemy = await OpenMenuEntries(page);
     ['Set HP…', 'Add status…', 'Force next card…', 'Kill'].forEach((label) =>
-        assert.ok(enemy.includes(label), label));
+        assert.ok(enemy.includes(label), label)
+    );
     assert.ok(enemy.includes('Swap deck… (grey)'), 'swap deck is grey');
     assert.ok(enemy.includes('Remove status… (grey)'), 'no status to remove yet');
     await page.keyboard.press('Escape');
@@ -64,6 +69,53 @@ async function assertSetHpAndRevert(page)
     await Pause();
     assert.equal((await EngineFight(page)).enemyHp, before.enemyHp, 'revert puts the HP back');
     assert.equal(await LiveBarText(page), null);
+}
+
+async function setHpFromMenu(page)
+{
+    await RightClickInGame(page, ENEMY);
+    await pickMenu(page, 'Set HP');
+    await page.locator('.modal input').first().fill(NEW_HP);
+    await page.locator('.modal button', { hasText: 'Set HP' }).click();
+    await Pause();
+}
+
+function watchSetsHp(page, value, before)
+{
+    return page.evaluate(async (call) =>
+    {
+        const state = await import(call.module);
+        state.SetLiveValue(call.path, call.value, call.before);
+    }, {
+        module: LIVE_STATE_MODULE,
+        path: HP_PATH,
+        value,
+        before,
+    });
+}
+
+async function revertAll(page)
+{
+    await page.locator('.live-bar button', { hasText: 'Revert all' }).click();
+    await Pause();
+}
+
+// Revert all takes the Watch edit and the action back in the order they were made, newest first.
+async function assertRevertAllKeepsOrder(page)
+{
+    const original = (await EngineFight(page)).enemyHp;
+    await watchSetsHp(page, original - WATCH_HP_DROP, original);
+    await Pause();
+    await setHpFromMenu(page);
+    assert.equal((await EngineFight(page)).enemyHp, Number(NEW_HP));
+    await revertAll(page);
+    assert.equal((await EngineFight(page)).enemyHp, original, 'watch edit, then action');
+    await setHpFromMenu(page);
+    await watchSetsHp(page, Number(NEW_HP) + WATCH_HP_RISE, Number(NEW_HP));
+    await Pause();
+    assert.equal((await EngineFight(page)).enemyHp, Number(NEW_HP) + WATCH_HP_RISE);
+    await revertAll(page);
+    assert.equal((await EngineFight(page)).enemyHp, original, 'action, then watch edit');
 }
 
 async function assertSandboxAndDrop(page)
@@ -110,6 +162,7 @@ async function run()
         assert.ok(GameFrame(page));
         await assertMenus(page);
         await assertSetHpAndRevert(page);
+        await assertRevertAllKeepsOrder(page);
         await assertSandboxAndDrop(page);
         assert.deepEqual(errors, []);
         console.log(PASS_MESSAGE);

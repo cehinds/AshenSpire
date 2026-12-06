@@ -24,11 +24,10 @@ import {
     MarkKeptNow,
     RecomputeLiveChanges,
     ForgetDefValues,
-    RestoreDefValues,
-    RestoreLiveValues,
     SameRecord,
     SetLiveBusy,
-    TakeActedReverts,
+    SendUndo,
+    TakeUndoHistory,
 } from './liveEditState.js';
 
 const TEXT_ROOT = 'workspaceHosted.live.guard';
@@ -131,9 +130,11 @@ export function RevertLiveChanges()
     {
         SaveDraft(KEEP_DRAFT);
     }
-    RestoreLiveValues();
-    RestoreDefValues();
-    TakeActedReverts().forEach((entry) => RunDebugAction(entry.revert.action, entry.revert.args));
+    TakeUndoHistory().forEach((entry) => (
+        entry.kind === undefined
+            ? RunDebugAction(entry.revert.action, entry.revert.args)
+            : SendUndo(entry)
+    ));
     RecomputeLiveChanges();
 }
 

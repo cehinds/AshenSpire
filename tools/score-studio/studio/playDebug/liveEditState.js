@@ -25,6 +25,8 @@ import {
 } from './liveEditModel.js';
 
 const { patch, watch } = protocol;
+const UNDO_LIVE = patch.kinds.live;
+const UNDO_DEF = patch.kinds.def;
 const KIND_CARD = 'card';
 const KIND_RULES = 'rules';
 const KIND_LIVE = 'live';
@@ -414,6 +416,12 @@ export function SetLiveValue(path, value, before)
 {
     const known = store.liveValues.get(path);
     const original = known?.before ?? before;
+    pushUndo({
+        kind: UNDO_LIVE,
+        path,
+        before: known?.value ?? before,
+        value,
+    });
     store.liveValues.set(path, {
         path,
         before: original,
@@ -433,6 +441,7 @@ export function SetLiveValue(path, value, before)
 /** Sends the old value of every live value, and forgets them. */
 export function RestoreLiveValues()
 {
+    dropUndo(UNDO_LIVE);
     send([...store.liveValues.values()].map((entry) => (
         {
             kind: patch.kinds.live,
@@ -448,6 +457,7 @@ export function RestoreLiveValues()
 /** Forgets the live values without restoring them: Keep on a fight value only drops the mark. */
 export function ForgetLiveValues()
 {
+    dropUndo(UNDO_LIVE);
     store.liveValues = new Map();
     notify();
 }
@@ -458,7 +468,7 @@ export function LiveChanges()
     const records = [...store.changes.values()];
     const live = [...store.liveValues.values()];
     const counts = CountChanges(records);
-    const acted = store.acted;
+    const acted = store.acted.filter(isAction);
     const defs = [...store.defValues.values()];
     return {
         records,
@@ -586,7 +596,7 @@ function onFight()
     store.keptAt = NONE;
     store.sent = new Map();
     store.liveValues = new Map();
-    store.acted = [];
+    store.acted = store.acted.filter((entry) => entry.kind === UNDO_DEF);
     // A fight a replay load starts gets the replay's own baselines and edits, never what Studio
     // has open: nothing is sent, and every open edit (a record or a definition) waits for the
     // replay to be adopted.
@@ -642,8 +652,7 @@ export function IsLiveBusy()
     return store.busy;
 }
 
-/** Remembers an action done to the fight that can be taken back: { action, args, revert }. */
-export function RecordActed(entry)
+function pushUndo(entry)
 {
     store.acted = [
         ...store.acted,
@@ -652,22 +661,62 @@ export function RecordActed(entry)
             at: RecordedCount(),
         },
     ];
+}
+
+function dropUndo(kind)
+{
+    store.acted = store.acted.filter((entry) => entry.kind !== kind);
+}
+
+function isAction(entry)
+{
+    return entry.kind === undefined;
+}
+
+/** Remembers an action done to the fight that can be taken back: { action, args, revert }. */
+export function RecordActed(entry)
+{
+    pushUndo(entry);
     notify();
 }
 
-/** The acted changes, newest first, and forgets them. */
-export function TakeActedReverts()
+/**
+ * The one undo history, newest first, and forgets it: Watch edits and tracked actions in the
+ * order they were made, so Revert all takes them back in the opposite order.
+ */
+export function TakeUndoHistory()
 {
     const taken = [...store.acted].reverse();
     store.acted = [];
+    store.liveValues = new Map();
+    store.defValues = new Map();
     notify();
     return taken;
+}
+
+/** Sends the change that takes one Watch edit of the history back. */
+export function SendUndo(entry)
+{
+    send([
+        entry.kind === UNDO_DEF
+            ? {
+                ...defChange(entry),
+                value: entry.before,
+                before: entry.value,
+            }
+            : {
+                kind: patch.kinds.live,
+                path: entry.path,
+                value: entry.before,
+                before: entry.value,
+            },
+    ]);
 }
 
 /** Forgets the acted changes without taking them back (Keep). */
 export function ForgetActed()
 {
-    store.acted = [];
+    store.acted = store.acted.filter((entry) => !isAction(entry));
     notify();
 }
 
@@ -778,6 +827,14 @@ export function SetDefValue(registry, id, path, value, before)
 {
     const key = `${registry}:${id}:${path}`;
     const known = store.defValues.get(key);
+    pushUndo({
+        kind: UNDO_DEF,
+        registry,
+        id,
+        path,
+        before: known?.value ?? before,
+        value,
+    });
     store.defValues.set(key, {
         registry,
         id,
@@ -792,6 +849,7 @@ export function SetDefValue(registry, id, path, value, before)
 /** Sends the old value of every changed definition field, and forgets them. */
 export function RestoreDefValues()
 {
+    dropUndo(UNDO_DEF);
     send([...store.defValues.values()].map((entry) => (
         {
             ...defChange(entry),
@@ -811,6 +869,7 @@ export function DefValues()
 /** Forgets the changed definition fields without restoring them: Keep wrote them. */
 export function ForgetDefValues()
 {
+    dropUndo(UNDO_DEF);
     store.defValues = new Map();
     notify();
 }
