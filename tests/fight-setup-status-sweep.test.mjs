@@ -17,6 +17,7 @@ const CLASS_ID = 'reaver';
 const ENEMY_ID = 'wanderingSoldier';
 const EXPANSION_VERSION = 2;
 const SWEPT_TOTAL = 3;
+const SHORT_DURATION = 1;
 const FIRST = 0;
 const FIX_CORE_PROFILE = { formatVersion: 1, modules: { effects: { fixCoreVersion: 1 } } };
 const RECORDING = {
@@ -42,11 +43,14 @@ function fight(registries, extra = {})
     });
 }
 
-// What a fighter holds that a save must bring back: the swept status, HP and energy.
+// What a fighter holds that a save must bring back: the swept status (total, turns left, meter),
+// HP and energy.
 function viewOf(fighter, statusId)
 {
     return {
         total: getStacks(fighter, statusId),
+        duration: fighter.statuses[statusId]?.duration,
+        meter: fighter.statuses[statusId]?.meter,
         hp: fighter.hp,
         maxHp: fighter.maxHp,
         energy: fighter.energy,
@@ -57,7 +61,15 @@ function mismatchesFor(registries, statusId)
 {
     const source = fight(registries);
     const fighters = (combat) => [combat.player, combat.enemies[FIRST]];
-    fighters(source).forEach((fighter) => SetStatusTotal(source, fighter, statusId, SWEPT_TOTAL));
+    fighters(source).forEach((fighter) =>
+    {
+        SetStatusTotal(source, fighter, statusId, SWEPT_TOTAL);
+        const held = fighter.statuses[statusId];
+        if (held?.duration !== undefined)
+        {
+            held.duration = SHORT_DURATION;
+        }
+    });
     const setup = FightSetupOf(DescribeFight(source), RECORDING, 'fight_x', 'Saved');
     const loaded = fight(registries, FightSetupHooks(FightSetupPlan(setup)));
     return fighters(loaded)

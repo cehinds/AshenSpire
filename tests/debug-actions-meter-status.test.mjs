@@ -94,3 +94,32 @@ test('reverting a removal does not run the resistance on the restored total', ()
     dispatch(combat, back);
     assert.equal(getStacks(enemy, STATUS), HELD, 'the total is set, not applied through Clotted');
 });
+
+const DURATION_STATUS = 'frostExposed';
+const REMAINING_TURNS = 1;
+
+test('reverting a removal puts a duration status back with the turns it had left', () =>
+{
+    const combat = seededFight();
+    const enemy = combat.enemies[FIRST];
+    SetStatusTotal(combat, enemy, DURATION_STATUS, HELD);
+    enemy.statuses[DURATION_STATUS].duration = REMAINING_TURNS;
+    const removal = {
+        targetId: enemy.id,
+        status: DURATION_STATUS,
+    };
+    const back = RevertOf(combat, {
+        type: TYPE,
+        action: 'removeStatus',
+        args: removal,
+    });
+    dispatch(combat, {
+        type: TYPE,
+        action: 'removeStatus',
+        args: removal,
+    });
+    assert.equal(getStacks(enemy, DURATION_STATUS), 0);
+    dispatch(combat, back);
+    assert.equal(getStacks(enemy, DURATION_STATUS), HELD);
+    assert.equal(enemy.statuses[DURATION_STATUS].duration, REMAINING_TURNS);
+});

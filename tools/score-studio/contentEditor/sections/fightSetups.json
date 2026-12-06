@@ -160,6 +160,13 @@
           "path": "stacks",
           "label": "Stacks",
           "type": "number"
+        },
+        {
+          "path": "duration",
+          "label": "Turns left",
+          "type": "number",
+          "omitEmpty": true,
+          "hint": "Empty uses the status's own length."
         }
       ]
     },
@@ -181,6 +188,13 @@
           "path": "stacks",
           "label": "Stacks",
           "type": "number"
+        },
+        {
+          "path": "duration",
+          "label": "Turns left",
+          "type": "number",
+          "omitEmpty": true,
+          "hint": "Empty uses the status's own length."
         }
       ]
     },
@@ -248,6 +262,13 @@
               "path": "stacks",
               "label": "Stacks",
               "type": "number"
+            },
+            {
+              "path": "duration",
+              "label": "Turns left",
+              "type": "number",
+              "omitEmpty": true,
+              "hint": "Empty uses the status's own length."
             }
           ]
         }
@@ -272,6 +293,13 @@
           "path": "stacks",
           "label": "Stacks",
           "type": "number"
+        },
+        {
+          "path": "duration",
+          "label": "Turns left",
+          "type": "number",
+          "omitEmpty": true,
+          "hint": "Empty uses the status's own length."
         }
       ]
     },

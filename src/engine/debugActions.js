@@ -3,7 +3,7 @@
 // any other command. What each action does is src/engine/debugActions.json.
 import { debugActions as registry } from '../content/generated/debugActions.js';
 import { MoveCardsById } from './cardZones.js';
-import { getStacks } from './statuses.js';
+import { StatusState } from './statuses.js';
 
 const ARG_MARK = '$';
 const PILE_NAMES = ['draw', 'hand', 'discard', 'exhaust'];
@@ -13,6 +13,11 @@ const PATH_SEPARATOR = '.';
 const NEGATIVE = 'negative';
 const POSITIVE = 'positive';
 const { holeOpen, holeClose } = registry.refusals;
+
+function isPlainObject(value)
+{
+    return value !== undefined && Object.getPrototypeOf(value) === Object.prototype;
+}
 
 function filled(text, values)
 {
@@ -203,6 +208,7 @@ function checkArg(combat, name, kind, value)
         pile: () => registry.argTypes.piles.includes(value),
         flagOrNull: () => value === null || typeof value === 'boolean',
         listOrNull: () => value === null || Array.isArray(value),
+        objectOrNull: () => value === null || isPlainObject(value),
     };
     return !Object.hasOwn(checks, kind) || checks[kind]() || refuse(`a known ${kind}`);
 }
@@ -260,7 +266,7 @@ function capturedValues(combat, spec, args, scope)
             }
             if (rule.status)
             {
-                return [name, getStacks(scope.entity, valueOf(rule.status, scope))];
+                return [name, StatusState(scope.entity, valueOf(rule.status, scope))];
             }
             const { card } = instanceOf(combat, args.cardInstanceId);
             return [

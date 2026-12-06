@@ -3,7 +3,7 @@
 // The game's own ?shot=combat poses do the work.
 import { fightSetupConfig as setupConfig } from '../content/generated/fightSetupConfig.js';
 import { MAX_ENEMIES_PER_COMBAT } from '../model/combatLimits.js';
-import { SetStatusTotal } from '../engine/statuses.js';
+import { RestoreStatusState } from '../engine/statuses.js';
 import { checkPhases } from '../engine/triggers.js';
 import { SettleQueue } from '../engine/combat.js';
 
@@ -369,12 +369,7 @@ function paramValues(setup, randomSeed)
 
 function statusList(statuses)
 {
-    return listOf(statuses).map((entry) => (
-        {
-            status: entry.status,
-            stacks: entry.stacks,
-        }
-    ));
+    return listOf(statuses).map((entry) => ({ ...entry }));
 }
 
 /**
@@ -510,13 +505,14 @@ export function FighterStatusRows(plan)
 }
 
 /**
- * Sets each fighter's statuses (the player, then the enemies) to the totals its own saved row
- * holds: what the fight start gave is replaced, and a status the row does not list is cleared. A
- * set, not an add, and nothing is fired as if it were gained. (The old `player.statuses` and
+ * Sets each fighter's statuses (the player, then the enemies) to the state its own saved row
+ * holds (total, remaining duration and the rest): what the fight start gave is replaced, and a
+ * status the row does not list is cleared. A set, not an add, and nothing is fired as if it were
+ * gained. (The old `player.statuses` and
  * setup-wide `enemyStatuses` lists are the additive path: the fight start applies them as authored
  * buffs.) A fighter with no row keeps what the fight start gave it.
  */
-export function SetFighterStatusTotals(combat, rows)
+export function RestoreFighterStatuses(combat, rows)
 {
     [combat.player, ...combat.enemies].forEach((fighter, index) =>
     {
@@ -525,10 +521,10 @@ export function SetFighterStatusTotals(combat, rows)
         {
             return;
         }
-        const totals = new Map(saved.map((entry) => [entry.status, entry.stacks]));
-        const dropped = Object.keys(fighter.statuses ?? {}).filter((status) => !totals.has(status));
-        dropped.forEach((status) => SetStatusTotal(combat, fighter, status, NO_COUNT));
-        totals.forEach((stacks, status) => SetStatusTotal(combat, fighter, status, stacks));
+        const states = new Map(saved.map(({ status, ...state }) => [status, state]));
+        const dropped = Object.keys(fighter.statuses ?? {}).filter((status) => !states.has(status));
+        dropped.forEach((status) => RestoreStatusState(combat, fighter, status, null));
+        states.forEach((state, status) => RestoreStatusState(combat, fighter, status, state));
     });
 }
 
@@ -536,7 +532,7 @@ export function SetFighterStatusTotals(combat, rows)
 function restoreBeforeIntents(plan, combat)
 {
     ApplyEnemyHp(combat.enemies, plan.enemyHp, plan.enemyMaxHp);
-    SetFighterStatusTotals(combat, FighterStatusRows(plan));
+    RestoreFighterStatuses(combat, FighterStatusRows(plan));
     checkPhases(combat);
     SettleQueue(combat);
 }
@@ -546,7 +542,7 @@ function restoreBeforeIntents(plan, combat)
 function restoreAfterOpeningTurn(plan, combat)
 {
     ApplyEnemyHp(combat.enemies, plan.enemyHp, plan.enemyMaxHp);
-    SetFighterStatusTotals(combat, FighterStatusRows(plan));
+    RestoreFighterStatuses(combat, FighterStatusRows(plan));
     Object.assign(combat.player, plan.playerCurrent);
     combat.player.hp = Math.min(combat.player.hp, combat.player.maxHp);
 }
@@ -561,7 +557,7 @@ export function FightSetupHooks(plan)
 {
     return {
         beforeFirstIntents: (combat) => restoreBeforeIntents(plan, combat),
-        afterFirstIntents: (combat) => SetFighterStatusTotals(combat, FighterStatusRows(plan)),
+        afterFirstIntents: (combat) => RestoreFighterStatuses(combat, FighterStatusRows(plan)),
         afterOpeningTurn: (combat) => restoreAfterOpeningTurn(plan, combat),
     };
 }

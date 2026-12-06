@@ -126,38 +126,71 @@ function newStatusInstance(def)
 }
 
 /**
- * SetStatusTotal(ctx, target, statusId, total) — sets a status to an absolute total, creating the
- * instance the way applyStatusRaw does (so a meter or proc status has its meter). Nothing fires:
- * no applied event, no gain hooks, no meter fill, but the derived Ward and Poise pools follow. Used
- * to load a saved fight; a total of 0 or less clears the status.
+ * StatusState(entity, statusId) — everything a status holds that a restore must bring back:
+ * { stacks: the effective total (the meter's value for a meter status), ...every other field of
+ * the instance, such as a remaining duration }, or null when the status is not held. Plain data.
  */
-export function SetStatusTotal(ctx, target, statusId, total)
+export function StatusState(entity, statusId)
+{
+  const inst = getStatusInstance(entity, statusId);
+  if (!inst)
+  {
+    return null;
+  }
+  const { stacks, meter, ...others } = structuredClone(inst);
+  return {
+    stacks: meter
+      ? meter.value
+      : stacks,
+    ...others,
+  };
+}
+
+/**
+ * RestoreStatusState(ctx, target, statusId, state) — puts a status back as StatusState captured
+ * it: the instance is built the way a gain builds it, then its total and every other captured
+ * field are set exactly. Nothing fires (no applied event, no gain hooks, no meter fill), but the
+ * derived Ward and Poise pools follow. A null state, or a total of 0 or less, clears the status.
+ */
+export function RestoreStatusState(ctx, target, statusId, state)
 {
   if (!target)
   {
     return;
   }
+  const total = state?.stacks ?? 0;
   if (total <= 0)
   {
     delete target.statuses[statusId];
   }
   else
   {
-    const def = statusDefinition(ctx, statusId);
-    const held = target.statuses[statusId];
-    const inst = held ?? newStatusInstance(def);
-    target.statuses[statusId] = inst;
+    const { stacks, ...others } = structuredClone(state);
+    const inst = newStatusInstance(statusDefinition(ctx, statusId));
     if (inst.meter)
     {
-      inst.meter.value = total;
+      inst.meter.value = stacks;
     }
     else
     {
-      inst.stacks = total;
+      inst.stacks = stacks;
     }
+    target.statuses[statusId] = Object.assign(inst, others);
   }
   // A status can carry a Ward or Poise bonus, so the derived pools follow the new total.
   syncPoolsAfterStatus(ctx, target);
+}
+
+/** Sets a status's total and keeps whatever else it already held (a duration, say). */
+export function SetStatusTotal(ctx, target, statusId, total)
+{
+  const held = StatusState(target, statusId);
+  RestoreStatusState(ctx, target, statusId, total > 0
+    ? {
+      ...held,
+      stacks: total,
+    }
+    : null);
 }
 
 function applyStatusRaw(ctx, target, statusId, stacks = 1, source = null) {

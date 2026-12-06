@@ -95,11 +95,11 @@
         "args": {
           "targetId": "$targetId",
           "status": "$status",
-          "stacks": "$captured.stacks"
+          "state": "$captured.state"
         }
       },
       "capture": {
-        "stacks": {
+        "state": {
           "status": "$status"
         }
       }
@@ -124,11 +124,11 @@
         "args": {
           "targetId": "$targetId",
           "status": "$status",
-          "stacks": "$captured.stacks"
+          "state": "$captured.state"
         }
       },
       "capture": {
-        "stacks": {
+        "state": {
           "status": "$status"
         }
       }
@@ -395,17 +395,12 @@
       "args": {
         "targetId": "fighter",
         "status": "status",
-        "stacks": {
-          "type": "number",
-          "whole": true,
-          "min": 0,
-          "max": 999
-        }
+        "state": "objectOrNull"
       },
       "targetArg": "targetId",
       "steps": [
         {
-          "call": "setStatusTotal"
+          "call": "restoreStatusState"
         }
       ],
       "revert": null

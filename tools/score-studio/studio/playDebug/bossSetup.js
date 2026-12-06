@@ -14,12 +14,7 @@ function whenWhole(value)
 
 function statusLines(statuses)
 {
-    return (statuses ?? []).map((row) => (
-        {
-            status: row.status,
-            stacks: row.stacks,
-        }
-    ));
+    return (statuses ?? []).map((row) => ({ ...row }));
 }
 
 // An enemy's HP is its own to save when it is hurt, or its full HP is not one its sheet rolls.

@@ -1,6 +1,6 @@
 // A status keeps its count in `stacks`, or in its meter for build-up statuses (Bleed, Frost,
 // Insanity), so every read of a total goes through the engine's accessor.
-import { getStacks } from '../engine/statuses.js';
+import { getStacks, hasStatus, StatusState } from '../engine/statuses.js';
 
 /** The total of each status the entity holds: { statusId: total }. */
 export function StatusTotals(entity)
@@ -8,6 +8,19 @@ export function StatusTotals(entity)
     return Object.fromEntries(
         Object.keys(entity?.statuses ?? {}).map((status) => [status, getStacks(entity, status)]),
     );
+}
+
+/** Each status held above 0 as { status, stacks: total, ...its other state (a duration, say) }. */
+export function StatusRows(entity)
+{
+    return Object.keys(entity?.statuses ?? {}).filter((status) => hasStatus(entity, status)).map((
+        status,
+    ) => (
+        {
+            status,
+            ...StatusState(entity, status),
+        }
+    ));
 }
 
 /** The record with each held status's `stacks` set to its total, for display only. */

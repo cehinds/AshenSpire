@@ -39,7 +39,7 @@ import { ownGameProfile } from '../model/ownedGameProfile.js';
 import { gameProfileEnemyRatings, GameProfileEnemyLevelMoves } from '../model/gameProfileEnemy.js';
 import { EnemyDefinitionOf } from '../model/enemyMoveSet.js';
 import { snapshotEnemyKnowledgeRules } from '../model/enemyKnowledgeRules.js';
-import { decayAtTurnStart, SetStatusTotal } from './statuses.js';
+import { decayAtTurnStart, RestoreStatusState } from './statuses.js';
 import { ElementTurnStart, ElementTurnEnd } from './elementIdentity.js';
 import { coreStatusPresentation } from '../model/statusPresentation.js';
 import { startingWeaknesses } from './weaknesses.js';
@@ -1030,8 +1030,8 @@ const debugActionHooks = {
         duplicateInstance: (combat, scope) => DuplicateInstance(combat, scope.args.cardInstanceId),
         restoreInstance: (combat, scope) => RestoreInstance(combat, scope.args),
         // An absolute set: gain modifiers (resistance) and hooks do not run again on a restore.
-        setStatusTotal: (combat, scope) =>
-            SetStatusTotal(combat, scope.entity, scope.args.status, scope.args.stacks),
+        restoreStatusState: (combat, scope) =>
+            RestoreStatusState(combat, scope.entity, scope.args.status, scope.args.state),
     },
 };
 
