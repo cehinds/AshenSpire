@@ -1,6 +1,6 @@
 // The + New tile: one button per kind, stacked and centred, and the menu of the kinds a section
 // can make. A kind Studio cannot make yet shows its button disabled with the not-wired tip.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent } from '../../kit/dom.js';

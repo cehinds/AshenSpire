@@ -93,6 +93,7 @@ import { initDeckWorkspace } from '../deckWorkspace.js';
 import { DeckFileUi } from '../deckFileUi.js';
 import { OpenDefaultDeckRules } from '../deckRulesDefaults.js';
 import { ImportExportUi } from '../importExportUi.js';
+import { InitStudioBundleUi } from '../studioBundleUi.js';
 import { PublishUi } from './publishUi.js';
 import { InitDeployPane } from './deployPaneMount.js';
 import {
@@ -132,6 +133,11 @@ import { DomSelectors, FillConfigTemplate } from './kit/studioConfig.js';
 import { NotifyGallerySelectionChanged } from './gallerySelection.js';
 import workspaceInspector from './workspace/config/inspector.json' with { type: 'json' };
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
+import gallery from './workspace/config/galleryConfig.js';
+import { RevealPane } from './workspace/hosted/revealPane.js';
+import { RecordsOf } from './workspace/kinds/kindRecords.js';
+import { RegisterKindStores } from './workspace/kinds/kindStores.js';
+import { SectionId } from './workspace/panels/panelsShared.js';
 import { CurrentView, SetCurrentView } from './workspace/inspector/inspectorState.js';
 
 // Features are views of the customization pane here, never panes of their own.
@@ -158,7 +164,6 @@ const FieldId = Object.freeze({
     weightsTab: 'tab-weights',
     contentTab: 'tab-content',
     openDecks: 'btn-open-decks',
-    itemDecks: 'btn-custom-decks-items',
 });
 
 // A view that is already shown is left alone, so a redraw does not move the focused row.
@@ -214,6 +219,7 @@ function onDeckFilterChange({ id, manage })
 
 function initToolsDialogs()
 {
+    RegisterKindStores();
     StudioUi.studioToolsUi = initStudioToolsModals({
         state,
         isLocalServer,
@@ -235,6 +241,22 @@ function initToolsDialogs()
         prepareSubclassEdit: PrepareCardEdit,
         selectCard: SelectStudioCard,
         selectItem: SelectStudioItem,
+        classRecords: () => RecordsOf(gallery.kinds.class),
+        importBundleText: text => StudioUi.bundleUi.ImportText(text),
+    });
+}
+
+function initBundleUi()
+{
+    StudioUi.bundleUi = InitStudioBundleUi({
+        state,
+        pushHistory: PushHistory,
+        saveDraft: SaveDraft,
+        syncAllViews: SyncAllViews,
+        toast: Toast,
+        normalizeStudioCard: NormalizeStudioCard,
+        studioCardOverrides,
+        afterImport: () => StudioUi.studioToolsUi.populateDeckAndClassDropdowns(),
     });
 }
 
@@ -410,7 +432,7 @@ function initDeckLists()
             showTab(ITEMS_TAB);
             SelectStudioItem(key);
         },
-        openDeckManager: () => StudioUi.studioToolsUi.openDecksModal(),
+        openDeckManager: () => RevealPane(SectionId(gallery.kinds.deck)),
         openDefaultRules: options => OpenDefaultDeckRules({
             ...options,
             toast: Toast,
@@ -532,10 +554,6 @@ function wireDeckButtons()
         SetCustomizationView(DECKS_VIEW);
         StudioUi.deckListPanelUi?.refresh();
     });
-    document.getElementById(FieldId.itemDecks)?.addEventListener(DomEvent.Click, () =>
-    {
-        StudioUi.studioToolsUi.openDecksModal();
-    });
 }
 
 function fitGalleryCards()
@@ -577,6 +595,7 @@ export function InitToolUis()
 {
     initGalleryZoom({ onCardsResize: fitGalleryCards });
     initToolsDialogs();
+    initBundleUi();
     initSubclassCatalog();
     initCardSelection();
     initDeckLists();

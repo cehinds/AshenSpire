@@ -1,7 +1,7 @@
 // The single-row gallery toolbar for the Cards and Items galleries:
 // [All + count] ...spacer... [undo redo] [search] [type] [class] [Filter], plus the batch bar.
 // It is built once at boot; later renders only update counts, the badge and the selection.
-import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import toolbarConfig from './galleryToolbarConfig.js';
 import { StudioUi } from './studioState.js';
 import { StudioText } from '../studioText.js';
 import { OnLoadoutsChanged } from '../loadoutStore.js';

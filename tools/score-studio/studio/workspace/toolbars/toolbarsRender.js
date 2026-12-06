@@ -4,7 +4,7 @@
 // their bindings (docs/design/studio-movable-toolbars.md).
 import kit from '../config/kit.json' with { type: 'json' };
 import render from '../config/panelsRender.json' with { type: 'json' };
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { El, Pixels } from '../kit/el.js';
 import { DrawnPlacement, FittedFloatPosition } from './toolbarsModel.js';

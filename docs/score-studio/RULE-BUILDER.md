@@ -164,4 +164,4 @@ One component, the `rules` section renderer, used by every kind (KR5 named rende
 
 ## Later
 
-- Trigger-owned player choices (a card or tag trigger that discards or moves a chosen card, or enters a chosen stance) wait for the builder. Until then the validator refuses them (each action's `refusedInTriggers` entry in `games/<game>/rules/vocab/actions.json`) and the trigger effect picker hides the card-zone moves.
+- Trigger-owned player choices (a card or tag trigger that discards or moves a chosen card, or enters a chosen stance) wait for the builder. Until then the validator refuses them (the `refusedInTriggers` flag on entries in `games/ashenspire/rules/vocab/actions.json`) and the trigger effect picker hides the card-zone moves.

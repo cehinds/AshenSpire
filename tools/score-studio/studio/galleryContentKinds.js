@@ -1,6 +1,6 @@
 // Which tile kinds and which tiles a gallery shows for its content choice. The "all" choice shows
 // every kind in sections; each other choice shows one. The toolbar's counts and selection read it.
-import toolbarConfig from './galleryToolbar.json' with { type: 'json' };
+import toolbarConfig from './galleryToolbarConfig.js';
 import { ListLoadouts } from '../loadoutStore.js';
 import { state } from './studioState.js';
 import { GalleryKind } from '../workingContext.js';

@@ -52,11 +52,11 @@ function withTempRepo(run)
   }
 }
 
-function decksBody(revision, decks)
+function decksBody(revision, decks, classes = undefined)
 {
   return {
     revision,
-    files: { [decksName]: StudioSaveDocument(decksName, { decks }, fixedTime) },
+    files: { [decksName]: StudioSaveDocument(decksName, { decks, classes }, fixedTime) },
   };
 }
 
@@ -75,6 +75,55 @@ test('decks save: writes only decks.json and a reload reads the same decks', () 
     assert.equal(StudioSaveFiles[decksName].path.endsWith('/decks.json'), true);
   });
 });
+
+test('decks save: the custom classes ride in decks.json and read back', () =>
+{
+  withTempRepo((root) =>
+  {
+    const { revision } = ReadStudioSave(root);
+    SaveStudioSave(root, decksBody(revision, fixture.decks, fixture.classes), clock);
+    const document = ReadStudioSave(root).files[decksName];
+    assert.deepEqual(StudioSaveData(decksName, document).classes, fixture.classes);
+  });
+});
+
+test('decks save: a file sent as JSON without classes is accepted', () =>
+{
+  withTempRepo((root) =>
+  {
+    const { revision } = ReadStudioSave(root);
+    const body = JSON.parse(JSON.stringify(decksBody(revision, fixture.decks)));
+    assert.equal('classes' in body.files[decksName], false);
+    SaveStudioSave(root, body, clock);
+    assert.deepEqual(StudioSaveData(decksName, ReadStudioSave(root).files[decksName]).decks, fixture.decks);
+  });
+});
+
+test('decks save: an explicit empty classes list is written and read back', () =>
+{
+  withTempRepo((root) =>
+  {
+    const { revision } = ReadStudioSave(root);
+    SaveStudioSave(root, decksBody(revision, fixture.decks, []), clock);
+    const document = ReadStudioSave(root).files[decksName];
+    assert.deepEqual(document.classes, []);
+  });
+});
+
+for (const refused of fixture.refusedClasses)
+{
+  test(`decks save refuses classes that are ${refused.label}`, () =>
+  {
+    withTempRepo((root) =>
+    {
+      const { revision } = ReadStudioSave(root);
+      assert.throws(
+        () => SaveStudioSave(root, decksBody(revision, fixture.decks, refused.classes), clock),
+        new RegExp(refused.message),
+      );
+    });
+  });
+}
 
 for (const refused of fixture.refusedDecks)
 {

@@ -7,7 +7,7 @@
 //   ModeClassOf(mode)              the class after the as- prefix that styles the mode
 //   CardSizeOf(mode)               "large", "medium" or "small" for a Cards mode, else null
 //   ModeForChoice(choiceId, size)  the mode a menu choice means: a view id, or a mode id itself
-import rowB from '../config/rowB.json' with { type: 'json' };
+import rowB from '../config/rowBConfig.js';
 import galleryViews from '../config/galleryViews.json' with { type: 'json' };
 
 const { views, modes, cardSizes, legacyModes } = galleryViews;

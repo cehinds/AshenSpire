@@ -1,6 +1,6 @@
 // The parts every gallery view builds a tile from: the tile itself with its selection, drag and
 // menu hooks, the check box, the three-dot button, the kind chip and a face or preview.
-import gallery from '../config/gallery.json' with { type: 'json' };
+import gallery from '../config/galleryConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { DomEvent, KeyName } from '../../kit/dom.js';
 import { MarkTile } from '../../kit/tileActions.js';
@@ -15,7 +15,7 @@ import { BoxArtFrame } from '../../boxArt/boxArtView.js';
 
 const CARDS_PLACE = 'cards';
 
-const { classes, tags, attributes, selectors, kinds, limits, faceKinds } = gallery;
+const { classes, tags, attributes, selectors, limits, faceKinds, textKeys } = gallery;
 const FACE_KINDS = new Set(faceKinds);
 const SELECT_KEYS = new Set([KeyName.Enter, KeyName.Space]);
 const TAB_STOP = 0;
@@ -117,12 +117,31 @@ export function KindBadge(entry)
     return El(tags.span, badge, StudioText(`workspaceGallery.badge.${entry.kind}`));
 }
 
+/** The chip of a tile whose record is the active one (the deck list in use), else null. */
+export function ActiveBadge(entry)
+{
+    if (!entry.active)
+    {
+        return null;
+    }
+    const chip = El(
+        tags.span,
+        `${classes.badge} ${classes.activeBadge}`,
+        StudioText(textKeys.activeBadge),
+    );
+    chip.title = StudioText(textKeys.activeBadgeTip);
+    return chip;
+}
+
+function capitalised(text)
+{
+    return `${text[0].toUpperCase()}${text.slice(1)}`;
+}
+
 function previewNode(entry)
 {
     const preview = El(tags.div, classes.preview);
-    const emptyKey = entry.kind === kinds.deck
-        ? 'workspaceGallery.preview.emptyDeck'
-        : 'workspaceGallery.preview.emptyLoadout';
+    const emptyKey = `${textKeys.previewEmptyPrefix}${capitalised(entry.kind)}`;
     const lines = entry.items.length
         ? entry.items
         : [StudioText(emptyKey)];

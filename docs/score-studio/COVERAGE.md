@@ -243,6 +243,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | `content/source/features/methods.json` | Internal: method vocabulary the Mechanics rules pick from | - | - | - |
 | `games/ashenspire/ui/screens/armoury.json`, `games/ashenspire/ui/screens/combat.json`, `games/ashenspire/ui/screens/creation.json` (+40 more) | Internal: validated by ui-validate.mjs; the game does not read them | They describe components and screens but drive nothing; title.json has drifted from the real menu. | Owner decision: make the runtime read them (then a Views pane) or retire them. | L |
 | `engine/maps/components/boss.json`, `engine/maps/components/elite.json`, `engine/maps/components/event.json` (+5 more) | Internal: validated by maps-validate.mjs and exported by build-game | Node kind descriptions; the routes and encounter files drive play. | - | - |
+| `games/ashenspire/studio/kinds/card.json`, `games/ashenspire/studio/kinds/class.json`, `games/ashenspire/studio/kinds/deck.json` (+3 more) | Internal: record kind files the Studio kind registry reads | Edited as files until the kind editor makes them records. | A built-in kind record per kind (KR9). | M |
 | `content/framework/assets.json`, `content/framework/entities.json`, `content/framework/mechanics.json` (+22 more) | Internal: engine contract, manifest or catalogue | - | - | - |
 
 <!-- coverage:tables:end -->

@@ -1,6 +1,6 @@
 // Starts the Code view: it fills K's body when the dock draws it, follows Studio's selection and
 // draws again when a file opens or closes or Studio's content changes.
-import explorer from '../config/explorer.json' with { type: 'json' };
+import explorer from '../config/explorerConfig.js';
 import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
 import { OnPanelsHook, PanelsHooks } from '../panels/panelsHooks.js';
 import { FollowSelection } from './codeFollow.js';

@@ -1,4 +1,4 @@
-// Seeded fights across every class play to the same event log before and after the trigger
+// Seeded Reaver fights play to the same event log before and after the trigger
 // vocabularies moved into registries; the pinned digests change only when the rules change.
 import test from 'node:test';
 import assert from 'node:assert/strict';
