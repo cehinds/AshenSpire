@@ -34,11 +34,12 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-06
 
+- **Rule vocabularies in the game package** ([#3283](https://github.com/cehinds/AshenSpire/pull/3283), `0.7.5.506`). Trigger events, conditions, values and actions now live as data in the game package, read by the engine, validator and Score Studio. Fights play out exactly as before.
+- **Enemy fight snapshots** ([#3284](https://github.com/cehinds/AshenSpire/pull/3284), `0.7.5.506`). Every enemy now has recorded seeded fights, so moving enemies onto the character model can be proven to change nothing. A content change that alters enemy behaviour regenerates them in the same pull request.
 - **Score Studio coverage guards** ([#3281](https://github.com/cehinds/AshenSpire/pull/3281), `0.7.5.504`). Studio coverage can no longer drop below its floor, and Studio and engine code can no longer gain game-specific literals or references. Both limits only go down.
 
 ## 2026-12-05
 
-- **Rule vocabularies in the game package** ([#3283](https://github.com/cehinds/AshenSpire/pull/3283), `0.7.5.502`). Trigger events, conditions, values and actions now live as data in the game package, read by the engine, validator and Score Studio. Fights play out exactly as before.
 - **Score Studio classes as cards** ([#3280](https://github.com/cehinds/AshenSpire/pull/3280), `0.7.5.502`). Classes now show as cards in the gallery beside decks and loadouts, and the old Custom Decks and Classes dialog is gone.
 - **Score Studio walkthrough fixes** ([#3278](https://github.com/cehinds/AshenSpire/pull/3278), `0.7.5.500`). Studio can now create a feature branch and deploy saved work to it, cards and custom tags can carry triggers that fire in fights, and Playtest fits the game and starts straight in a fight. Deck size rules, the Output splitter and several cluttered Playtest controls are fixed too.
 - **Score Studio design: one character model and a rule builder** ([#3276](https://github.com/cehinds/AshenSpire/pull/3276), `0.7.5.498`). Plans enemies and players as one kind of character, enemy moves as cards, a visual rule builder, and the path to editing the whole game in Studio.
