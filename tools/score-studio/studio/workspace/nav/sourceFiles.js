@@ -1,13 +1,41 @@
-// The source files Go to code opens in the Code view: read once from the page's own server, kept
-// for the session, and listed in the shape the explorer gives its files.
+// Source files opened in Code/Explorer: read from the local server, kept with normalized LF
+// baselines, optionally written via /__content/file, and tracked for diff/Explorer highlights.
 import explorer from '../config/explorerConfig.js';
 import nav from '../config/nav.json' with { type: 'json' };
+import contentApiConfig from '../../../contentEditor/contentApi.json' with { type: 'json' };
+import { TextHash } from '../../../contentEditor/textHash.js';
 import { ResolveLine } from '../../../../code-index/resolveLine.js';
+import { EmitStudioEvent, StudioEventNames } from '../../studioEvents.js';
 
 const { kinds, paths } = explorer;
+const { source } = nav;
 const texts = new Map();
+const originalTexts = new Map();
+const diskTexts = new Map();
+const changedSources = new Set();
 const NO_TEXT = undefined;
 const LAST = -1;
+
+function normalizeText(raw)
+{
+    return String(raw ?? '')
+        .replaceAll(`${source.carriageReturn}${source.lineBreak}`, source.lineBreak)
+        .replaceAll(source.carriageReturn, source.lineBreak);
+}
+
+/** True when a repo source path is an editable content JSON file writable via /__content/file. */
+export function IsEditableSourcePath(file)
+{
+    if (!file || !file.endsWith(source.editableExtension))
+    {
+        return false;
+    }
+    if (source.excludedSuffixes.some((suffix) => file.endsWith(suffix)))
+    {
+        return false;
+    }
+    return source.editableRoots.some((prefix) => file.startsWith(prefix));
+}
 
 /** The text of a source file once LoadSourceText has read it, or undefined before that. */
 export function SourceTextOf(file)
@@ -15,26 +43,127 @@ export function SourceTextOf(file)
     return texts.get(file) ?? NO_TEXT;
 }
 
-/** Keeps the text of a source file (a test, or a file read some other way). */
-export function KeepSourceText(file, text)
+/** The initially loaded baseline text of a source file, or undefined. */
+export function OriginalSourceTextOf(file)
 {
-    texts.set(file, text);
+    return originalTexts.get(file) ?? NO_TEXT;
 }
 
-/** Reads a repository file by its path from the root; resolves true when its text is kept. */
-export async function LoadSourceText(file)
+/** True when a tracked source file differs from its baseline or was marked changed. */
+export function IsSourceChanged(file)
 {
-    if (texts.has(file))
+    if (changedSources.has(file))
     {
         return true;
     }
-    const response = await fetch(new URL(`${nav.source.rootUrl}${file}`, import.meta.url));
+    return originalTexts.has(file)
+        && texts.has(file)
+        && originalTexts.get(file) !== texts.get(file);
+}
+
+/** All tracked source file paths that currently have changes. */
+export function ChangedSourcePaths()
+{
+    const out = new Set(changedSources);
+    for (const [file, text] of texts.entries())
+    {
+        if (originalTexts.has(file) && originalTexts.get(file) !== text)
+        {
+            out.add(file);
+        }
+    }
+    return [...out];
+}
+
+/** Keeps the text of a source file (a test, Game rules, or a file read some other way). */
+export function KeepSourceText(file, text, options = {})
+{
+    const normalized = normalizeText(text);
+    const baseline = options.baseline !== undefined ? normalizeText(options.baseline) : normalized;
+    if (!originalTexts.has(file))
+    {
+        originalTexts.set(file, baseline);
+    }
+    if (!diskTexts.has(file) || options.savedToDisk)
+    {
+        diskTexts.set(file, normalized);
+    }
+    texts.set(file, normalized);
+    const differs = originalTexts.get(file) !== normalized;
+    if (options.changed === true)
+    {
+        changedSources.add(file);
+    }
+    else if (options.changed === false || !differs)
+    {
+        changedSources.delete(file);
+    }
+}
+
+/** Reads a repository file by its path from the root; resolves true when its text is kept. */
+export async function LoadSourceText(file, forceReload = false)
+{
+    if (texts.has(file) && !forceReload)
+    {
+        return true;
+    }
+    const response = await fetch(new URL(`${source.rootUrl}${file}`, import.meta.url));
     if (!response.ok)
     {
         return false;
     }
-    texts.set(file, await response.text());
+    const raw = await response.text();
+    const normalized = normalizeText(raw);
+    if (!originalTexts.has(file))
+    {
+        originalTexts.set(file, normalized);
+    }
+    diskTexts.set(file, raw);
+    texts.set(file, normalized);
     return true;
+}
+
+/** Saves an editable content JSON file via /__content/file and notifies Studio views. */
+export async function SaveSourceText(file, text)
+{
+    if (!IsEditableSourcePath(file))
+    {
+        return {
+            problem: contentApiConfig.messages.notEditable.replace(source.pathToken, file),
+        };
+    }
+    const baseDisk = diskTexts.get(file) ?? originalTexts.get(file) ?? texts.get(file) ?? '';
+    const baseHash = await TextHash(baseDisk, contentApiConfig.hash.web);
+    let response;
+    try
+    {
+        response = await fetch(contentApiConfig.routes.file, {
+            method: source.putMethod,
+            headers: { [source.contentTypeHeader]: source.jsonContentType },
+            body: JSON.stringify({ path: file, text, baseHash }),
+        });
+    }
+    catch
+    {
+        return { problem: contentApiConfig.messages.noServer };
+    }
+    const body = await response.json().catch(() => ({ error: contentApiConfig.messages.noServer }));
+    if (!response.ok || body.ok === false)
+    {
+        if (body.stale)
+        {
+            await LoadSourceText(file, true);
+        }
+        return { problem: body.error || contentApiConfig.messages.noServer };
+    }
+    const normalized = `${normalizeText(text).trimEnd()}${source.lineBreak}`;
+    const changed = originalTexts.has(file) ? originalTexts.get(file) !== normalized : true;
+    KeepSourceText(file, normalized, { savedToDisk: true, changed });
+    EmitStudioEvent(StudioEventNames.content);
+    return {
+        problem: '',
+        name: file.split(paths.separator).at(LAST),
+    };
 }
 
 /**
@@ -59,7 +188,7 @@ export function SourceFileRecord(file)
         label: name,
         kind: kinds.source,
         ref: file,
-        changed: false,
+        changed: IsSourceChanged(file),
         generated: false,
     };
 }

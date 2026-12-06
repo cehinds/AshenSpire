@@ -1,0 +1,35 @@
+{
+  "$note": "DOM tags, classes and text keys for the Code view's diff highlights and unified diff view (codeDiffView.js).",
+  "zero": 0,
+  "one": 1,
+  "tags": {
+    "div": "div",
+    "span": "span"
+  },
+  "classes": {
+    "bands": "code-diff-bands",
+    "band": "code-diff-band",
+    "bandAdded": "is-added",
+    "bandModified": "is-modified",
+    "diffView": "code-diff-view",
+    "diffEmpty": "code-diff-empty",
+    "diffHunk": "code-diff-hunk",
+    "diffHeader": "code-diff-hunk-head",
+    "diffRow": "code-diff-row",
+    "diffAdd": "is-add",
+    "diffDel": "is-del",
+    "diffContext": "is-context",
+    "diffNum": "code-diff-num",
+    "diffSign": "code-diff-sign",
+    "diffText": "code-diff-text"
+  },
+  "textKeys": {
+    "empty": "workspaceExplorer.code.diff.empty",
+    "button": "workspaceExplorer.code.diff.button",
+    "buttonCounts": "workspaceExplorer.code.diff.buttonCounts",
+    "showTip": "workspaceExplorer.code.diff.showTip",
+    "hideTip": "workspaceExplorer.code.diff.hideTip",
+    "noChangesTip": "workspaceExplorer.code.diff.noChangesTip"
+  },
+  "unitPx": "px"
+}

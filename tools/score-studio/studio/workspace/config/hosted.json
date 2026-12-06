@@ -443,9 +443,20 @@
     }
   },
   "git": {
-    "$note": "The Git pane (N) shows only the Branches view.",
+    "$note": "The Git pane (N): Changes, Branches and History tabs.",
     "pane": "N",
-    "feature": "git"
+    "feature": "git",
+    "tabs": [
+      "changes",
+      "branches",
+      "history"
+    ],
+    "defaultTab": "changes",
+    "zero": 0,
+    "tabComponent": "tab.view",
+    "textRoot": "workspaceHosted.git",
+    "tipSuffix": "Tip",
+    "changesCountKey": "changesTabCount"
   },
   "history": {
     "$note": "The History pane (Y).",

@@ -17,6 +17,12 @@ import { DeployToFeatureBranch } from './studio-feature-deploy.mjs';
 import {
     CreateBranch,
     FetchRemote,
+    GitCommit,
+    GitCreatePr,
+    GitFileDiff,
+    GitLog,
+    GitPush,
+    GitStatus,
     ListBranches,
     SwitchBranch,
 } from './studio-git.mjs';
@@ -178,9 +184,21 @@ const mutatingHandlers = {
     {
         replyGit(res, await FetchRemote(context.root, config));
     },
+    [config.endpoints.gitCommit]: async (req, res, context) =>
+    {
+        replyGit(res, await GitCommit(context.root, await readJsonBody(req), config));
+    },
+    [config.endpoints.gitPush]: async (req, res, context) =>
+    {
+        replyGit(res, await GitPush(context.root, config));
+    },
+    [config.endpoints.gitPr]: async (req, res, context) =>
+    {
+        replyGit(res, await GitCreatePr(context.root, await readJsonBody(req), config));
+    },
 };
 
-async function handleGet(urlPath, res, context)
+async function handleGet(req, urlPath, res, context)
 {
     if (urlPath === config.endpoints.localDeploy)
     {
@@ -190,6 +208,23 @@ async function handleGet(urlPath, res, context)
     if (urlPath === config.endpoints.gitBranches)
     {
         replyGit(res, await ListBranches(context.root));
+        return;
+    }
+    if (urlPath === config.endpoints.gitStatus)
+    {
+        replyGit(res, await GitStatus(context.root));
+        return;
+    }
+    if (urlPath === config.endpoints.gitDiff)
+    {
+        const url = new URL(req.url, `http://${req.headers.host}`);
+        const filePath = url.searchParams.get('path') || '';
+        replyGit(res, await GitFileDiff(context.root, filePath, config));
+        return;
+    }
+    if (urlPath === config.endpoints.gitLog)
+    {
+        replyGit(res, await GitLog(context.root, config));
         return;
     }
     reply(res, HTTP_METHOD_NOT_ALLOWED, { ok: false, error: MESSAGES.methodNotAllowed });
@@ -210,7 +245,7 @@ async function dispatch(req, res, urlPath, context)
 {
     if (req.method === 'GET')
     {
-        await handleGet(urlPath, res, context);
+        await handleGet(req, urlPath, res, context);
         return;
     }
     const sameOrigin = req.headers.origin === `http://${req.headers.host}`;

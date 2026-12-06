@@ -1,14 +1,25 @@
-// What the Code view shows for a listed file: the JSON text Studio holds for it, whether Studio can
-// write it back, and how an edit is applied. Cards go through the "View or edit JSON" apply path.
+// What the Code view shows for a listed file: its current JSON text, its baseline text for diff
+// highlights, whether Studio can write it back, and how an edit is applied.
 import explorer from '../config/explorerConfig.js';
 import { StudioText } from '../../../studioText.js';
 import { RegisteredStudioSaveFiles } from '../../../studioSave.js';
 import { StudioSaveDocument } from '../../../studioSaveFiles.js';
 import { ApplyCardJsonText, CardJsonText } from '../../cardJsonDialog.js';
+import { registries } from '../../studioCore.js';
 import { state } from '../../studioState.js';
 import { FightSetupCodeSource } from '../../fightSetupCode.js';
 import { FindRecord } from '../kinds/kindRecords.js';
-import { SourceTextOf } from '../nav/sourceFiles.js';
+import {
+    IsEditableSourcePath,
+    OriginalSourceTextOf,
+    SaveSourceText,
+    SourceTextOf,
+} from '../nav/sourceFiles.js';
+import {
+    ApplyItemJsonText,
+    ItemJsonText,
+    OriginalItemJsonText,
+} from './codeItemApply.js';
 
 const { kinds, json } = explorer;
 const READ_ONLY_KEY = 'workspaceExplorer.code.readOnly';
@@ -46,17 +57,31 @@ function saveFileText(saveFile)
     ));
 }
 
-// Cards write back through the card JSON dialog's apply path and the save files are generated;
-// every other kind is read from the kind registry and read-only here.
+function originalCardText(ref)
+{
+    if (!registries.cards.has(ref))
+    {
+        return undefined;
+    }
+    return CardJsonText(registries.cards.get(ref));
+}
+
 const Sources = Object.freeze({
     [kinds.card]: {
         find: (ref) => state.cards.find((card) => card.id === ref),
         text: CardJsonText,
+        original: originalCardText,
         apply: ApplyCardJsonText,
     },
     [kinds.fight]: {
         ...FightSetupCodeSource,
         text: recordText,
+    },
+    [kinds.item]: {
+        find: (ref) => state.items.find((item) => item.key === ref),
+        text: ItemJsonText,
+        original: OriginalItemJsonText,
+        apply: ApplyItemJsonText,
     },
     [kinds.save]: {
         find: (ref) => RegisteredStudioSaveFiles().find((saveFile) => saveFile.name === ref),
@@ -65,6 +90,9 @@ const Sources = Object.freeze({
     [kinds.source]: {
         find: SourceTextOf,
         text: (text) => text,
+        original: OriginalSourceTextOf,
+        isWritable: IsEditableSourcePath,
+        applyAsync: SaveSourceText,
     },
 });
 
@@ -86,6 +114,7 @@ function missingDocument()
     return {
         exists: false,
         text: NO_TEXT,
+        baselineText: NO_TEXT,
         writable: false,
         notice: StudioText(GONE_KEY),
         apply: () => ({ problem: StudioText(GONE_KEY) }),
@@ -102,25 +131,37 @@ function readOnlyNotice(kindId)
 }
 
 /**
- * The document of a listed file: { exists, text, writable, notice, apply(text) }. notice is why a
- * file cannot be edited; apply returns { problem ('' when applied), name }.
+ * The document of a listed file: { exists, text, baselineText, writable, notice, apply(text),
+ * applyAsync?(text) }. notice is why a file cannot be edited.
  */
 export function DocumentOf(file)
 {
     const source = sourceOf(file.kind);
     const record = source.find(file.ref);
-    if (!record)
+    if (record === undefined || record === null)
     {
         return missingDocument();
     }
-    const writable = Boolean(source.apply);
-    return {
+    const text = source.text(record);
+    const writable = source.isWritable
+        ? source.isWritable(file.ref)
+        : Boolean(source.apply || source.applyAsync);
+    const baseline = source.original?.(file.ref);
+    const doc = {
         exists: true,
-        text: source.text(record),
+        text,
+        baselineText: baseline !== undefined ? baseline : text,
         writable,
         notice: writable
             ? NO_TEXT
             : readOnlyNotice(file.kind),
-        apply: (text) => source.apply(file.ref, text),
+        apply: source.apply
+            ? (nextText) => source.apply(file.ref, nextText)
+            : () => ({ problem: readOnlyNotice(file.kind) }),
     };
+    if (source.applyAsync && writable)
+    {
+        doc.applyAsync = (nextText) => source.applyAsync(file.ref, nextText);
+    }
+    return doc;
 }

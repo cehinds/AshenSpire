@@ -103,18 +103,20 @@ function answerFrom(response, body)
     };
 }
 
-async function send(endpointKey, method, body)
+async function send(endpointKey, method, body, queryParams = null)
 {
     const config = await LoadDeployConfig();
     if (!config)
     {
         return failure(Errors.noConfig, true);
     }
-    const path = config.endpoints?.[endpointKey];
-    if (!path)
+    const basePath = config.endpoints?.[endpointKey];
+    if (!basePath)
     {
         return failure(Errors.noEndpoint, true);
     }
+    const query = queryParams ? new URLSearchParams(queryParams).toString() : '';
+    const path = query ? `${basePath}${clientConfig.querySeparator}${query}` : basePath;
     try
     {
         const response = await fetchFunction(
@@ -158,3 +160,35 @@ export const PostCreateBranch = name => send(
 export const PostFeatureDeploy = () => send(Endpoint.gitFeatureDeploy, Method.post, {});
 
 export const PostFetch = () => send(Endpoint.gitFetch, Method.post, {});
+
+export const GetGitStatus = () => send(Endpoint.gitStatus, Method.get);
+
+export const GetGitDiff = (filePath) => send(
+    Endpoint.gitDiff,
+    Method.get,
+    undefined,
+    { [clientConfig.queryKeys.path]: filePath },
+);
+
+export const PostGitCommit = ({ message, files }) => send(
+    Endpoint.gitCommit,
+    Method.post,
+    {
+        [BodyKey.message]: message,
+        [BodyKey.files]: files,
+    },
+);
+
+export const PostGitPush = () => send(Endpoint.gitPush, Method.post, {});
+
+export const PostGitPr = ({ title, body, base }) => send(
+    Endpoint.gitPr,
+    Method.post,
+    {
+        [BodyKey.title]: title,
+        [BodyKey.body]: body,
+        [BodyKey.base]: base,
+    },
+);
+
+export const GetGitLog = () => send(Endpoint.gitLog, Method.get);
