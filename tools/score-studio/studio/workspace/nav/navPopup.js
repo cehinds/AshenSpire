@@ -5,6 +5,7 @@ import kit from '../config/kit.json' with { type: 'json' };
 import { StudioText } from '../../../studioText.js';
 import { DomEvent, KeyName } from '../../kit/dom.js';
 import { El, Pixels } from '../kit/el.js';
+import { IsModalOpen } from '../kit/modal.js';
 import { KitFrame, KitZoom } from '../kit/kitHost.js';
 import { MenuPosition } from '../kit/menuPlace.js';
 
@@ -42,9 +43,15 @@ export function CloseNavPopup()
     onClose?.();
 }
 
+/** True when a key press should close the popup: Escape, with no dialog above it open. */
+export function ClosesPopup(event, popupOpen, modalOpen)
+{
+    return event.key === KeyName.Escape && popupOpen && !modalOpen;
+}
+
 function onKeyDown(event)
 {
-    if (event.key !== KeyName.Escape || !state.node)
+    if (!ClosesPopup(event, state.node !== null, IsModalOpen()))
     {
         return;
     }
