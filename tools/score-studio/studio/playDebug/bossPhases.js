@@ -2,11 +2,12 @@
 // showed the phase as fired. The scrubber in Watch jumps back to that point. It reads the game's
 // snapshots and Studio's own recording, and forgets starts the fight has gone back past.
 import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
+import { SessionState } from './fightSession.js';
 import { ObservePlayDebug } from './playDebugChannel.js';
 import { RecordedCount, SubscribeRecording } from './replayRecorder.js';
 
 const { watch } = protocol;
-const starts = new Map();
+const session = SessionState('bossPhases', () => ({ starts: new Map() }));
 const listeners = new Set();
 let installed = false;
 
@@ -28,9 +29,9 @@ function noteSnapshot(snapshot)
         .forEach((side) => (side.phases ?? []).forEach((phase, index) =>
         {
             const key = keyOf(side.id, index);
-            if (phase.fired && !starts.has(key))
+            if (phase.fired && !session.starts.has(key))
             {
-                starts.set(key, RecordedCount());
+                session.starts.set(key, RecordedCount());
                 changed = true;
             }
         }));
@@ -42,9 +43,9 @@ function forgetLater()
 {
     const count = RecordedCount();
     let changed = false;
-    [...starts].filter(([, at]) => at > count).forEach(([key]) =>
+    [...session.starts.entries()].filter(([, at]) => at > count).forEach(([key]) =>
     {
-        starts.delete(key);
+        session.starts.delete(key);
         changed = true;
     });
     return changed;
@@ -62,7 +63,7 @@ export function InstallBossPhases()
     {
         if (kind === watch.toStudio.fight)
         {
-            starts.clear();
+            session.starts.clear();
             notify();
             return;
         }
@@ -83,7 +84,7 @@ export function InstallBossPhases()
 /** The command count at which this phase began, or null when it has not or it is not known. */
 export function PhaseStartOf(enemyId, index)
 {
-    return starts.get(keyOf(enemyId, index)) ?? null;
+    return session.starts.get(keyOf(enemyId, index)) ?? null;
 }
 
 /** Calls the listener when a phase start is found or forgotten; returns the remover. */

@@ -3,6 +3,7 @@
 import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import config from './playActions.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
+import { SessionState } from './fightSession.js';
 import { registries } from '../studioCore.js';
 import { Modal, FormModal } from '../workspace/kit/modal.js';
 import { OutputLog } from '../workspace/hosted/outputLog.js';
@@ -20,8 +21,12 @@ const TEXT_ROOT = 'workspaceHosted.act';
 const SELECT_ROW = 'select';
 const TEXT_ROW = 'text';
 const NONE = 0;
-const pending = new Map();
-let requests = NONE;
+const session = SessionState('actions', () => (
+    {
+        pending: new Map(),
+        requests: NONE,
+    }
+));
 let installed = false;
 
 function words(key, tokens)
@@ -89,14 +94,14 @@ async function askConfirm(id, hit)
 /** Sends one debug action to the game; `track` keeps its revert for Revert all. */
 export function RunDebugAction(action, args, track = false)
 {
-    requests += 1;
-    pending.set(requests, {
+    session.requests += 1;
+    session.pending.set(session.requests, {
         action,
         args,
         track,
     });
     SendPlayDebug(act.toGame.run, {
-        requestId: requests,
+        requestId: session.requests,
         action,
         args,
     });
@@ -152,8 +157,8 @@ export async function RunSandboxControl(control, args)
 
 function onResult(payload)
 {
-    const sent = pending.get(payload.requestId);
-    pending.delete(payload.requestId);
+    const sent = session.pending.get(payload.requestId);
+    session.pending.delete(payload.requestId);
     if (!payload.ok)
     {
         say('warn', words('failed', {

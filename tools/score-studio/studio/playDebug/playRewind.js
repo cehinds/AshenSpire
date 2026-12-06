@@ -30,6 +30,7 @@ import {
     TruncateRecording,
 } from './replayRecorder.js';
 import { IsReplaying, PlayReplay } from './replayPlayer.js';
+import { SessionState } from './fightSession.js';
 import { ReplayRecordOf, ReplaySteps } from './replayStream.js';
 import { AddReplay } from './replayStore.js';
 
@@ -37,12 +38,14 @@ const TEXT_ROOT = 'workspaceHosted.rewind';
 const NONE = 0;
 const ONE_STEP = 1;
 const listeners = new Set();
-const state = {
-    backs: NONE,
-    lastTarget: null,
-    full: null,
-    rebuilding: false,
-};
+const state = SessionState('rewind', () => (
+    {
+        backs: NONE,
+        lastTarget: null,
+        full: null,
+        rebuilding: false,
+    }
+));
 
 function notify()
 {

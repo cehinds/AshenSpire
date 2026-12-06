@@ -14,6 +14,7 @@ import {
     HeldEntry,
     NoteEntry,
 } from './playDebugRows.js';
+import { StartFightSession } from './fightSession.js';
 
 const { toGame, toStudio, modes } = protocol;
 const MESSAGE_EVENT = 'message';
@@ -246,6 +247,10 @@ export function InstallPlayDebug()
         if (isFromGame(event))
         {
             const { kind, payload } = event.data;
+            if (kind === protocol.watch.toStudio.fight && !quiet)
+            {
+                StartFightSession();
+            }
             handlers[kind]?.(payload);
             observers.forEach((observer) => observer(kind, payload));
         }

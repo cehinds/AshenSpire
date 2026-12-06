@@ -5,11 +5,12 @@ import config from './playWatch.json' with { type: 'json' };
 import { AddressParts } from './replayAddress.js';
 import { CreateCollector } from './replayCollector.js';
 import { ObservePlayDebug } from './playDebugChannel.js';
+import { SessionState } from './fightSession.js';
 
 const collector = CreateCollector();
 const listeners = new Set();
 const NONE = 0;
-let fight = null;
+const session = SessionState('recorder', () => ({ fight: null }));
 
 function frameAddress()
 {
@@ -26,7 +27,7 @@ function onMessage(kind, payload)
     if (kind === protocol.watch.toStudio.fight)
     {
         collector.Reset();
-        fight = {
+        session.fight = {
             seed: String(payload.seed),
             ...AddressParts(frameAddress()),
         };
@@ -61,13 +62,13 @@ export function RecordedCount()
 /** The fight so far as { seed, setup, params, commands, checks }, or null before a fight. */
 export function CurrentRecording()
 {
-    if (!fight)
+    if (!session.fight)
     {
         return null;
     }
     const commands = collector.Commands();
     return {
-        ...fight,
+        ...session.fight,
         commands: commands.map((command) => command.intent),
         checks: commands.map((command) => command.digest),
     };
@@ -76,7 +77,7 @@ export function CurrentRecording()
 /** True when a recording has at least one command. */
 export function HasRecording()
 {
-    return fight !== null && collector.Commands().length > NONE;
+    return session.fight !== null && collector.Commands().length > NONE;
 }
 
 /** Keeps the first `count` commands: the fight is being put back to that point. */
