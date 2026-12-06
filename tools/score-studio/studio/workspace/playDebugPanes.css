@@ -244,3 +244,74 @@ input.dbg-input[type="number"]
     box-shadow: inset 3px 0 0 var(--amber);
     background: var(--amber-soft);
 }
+
+/* The sandbox toolbar and the drop areas of acting on the fight. */
+.sandbox-bar
+{
+    flex: none;
+    border-bottom: 1px solid var(--st-border);
+}
+
+.sandbox-head
+{
+    width: 100%;
+    padding: 3px 8px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    text-align: left;
+    cursor: pointer;
+}
+
+.sandbox-body
+{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 6px;
+}
+
+.sandbox-body[hidden]
+{
+    display: none;
+}
+
+.sandbox-input
+{
+    width: 52px;
+}
+
+.play-drop-layer
+{
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    pointer-events: none;
+}
+
+.play-drop-zone
+{
+    position: fixed;
+    box-sizing: border-box;
+    border: 2px dashed var(--accent);
+    background: rgba(91, 140, 255, 0.12);
+    pointer-events: auto;
+}
+
+.play-drop-zone[hidden]
+{
+    display: none;
+}
+
+.play-drop-zone.is-over
+{
+    background: rgba(91, 140, 255, 0.35);
+}
+
+.play-drop-label
+{
+    display: block;
+    padding: 2px 6px;
+    font-weight: 600;
+}

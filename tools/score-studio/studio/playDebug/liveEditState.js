@@ -33,6 +33,7 @@ const store = {
     changes: new Map(),
     sent: new Map(),
     liveValues: new Map(),
+    acted: [],
     requests: 0,
     busy: false,
 };
@@ -203,6 +204,7 @@ export function CaptureLiveBaseline()
     store.changes = new Map();
     store.sent = new Map();
     store.liveValues = new Map();
+    store.acted = [];
     notify();
 }
 
@@ -258,12 +260,14 @@ export function LiveChanges()
     const records = [...store.changes.values()];
     const live = [...store.liveValues.values()];
     const counts = CountChanges(records);
+    const acted = store.acted;
     return {
         records,
         live,
+        acted,
         counts: {
-            total: counts.total + live.length,
-            applied: counts.applied + live.length,
+            total: counts.total + live.length + acted.length,
+            applied: counts.applied + live.length + acted.length,
             restart: counts.restart,
         },
     };
@@ -306,6 +310,7 @@ function onFight()
     }
     store.sent = new Map();
     store.liveValues = new Map();
+    store.acted = [];
     RecomputeLiveChanges();
 }
 
@@ -349,4 +354,27 @@ export function SetLiveBusy(busy)
 export function IsLiveBusy()
 {
     return store.busy;
+}
+
+/** Remembers an action done to the fight that can be taken back: { action, args, revert }. */
+export function RecordActed(entry)
+{
+    store.acted = [...store.acted, entry];
+    notify();
+}
+
+/** The acted changes, newest first, and forgets them. */
+export function TakeActedReverts()
+{
+    const taken = [...store.acted].reverse();
+    store.acted = [];
+    notify();
+    return taken;
+}
+
+/** Forgets the acted changes without taking them back (Keep). */
+export function ForgetActed()
+{
+    store.acted = [];
+    notify();
 }

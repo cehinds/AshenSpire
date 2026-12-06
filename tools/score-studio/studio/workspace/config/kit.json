@@ -248,6 +248,8 @@
     "ariaLabelAttribute": "aria-label",
     "indexDataKey": "index",
     "typedDataKey": "typed",
+    "dragAttribute": "data-play-drag",
+    "$note_dragAttribute": "Set on a draggable choice; the Playtest drop overlay reads it (playActions.json drop.payloadAttribute).",
     "scrollOptions": {
       "block": "nearest"
     },

@@ -35,6 +35,8 @@ import { InstallPlayInspect } from '../../playDebug/playDebugInspectInstall.js';
 import { InstallPlaySelection } from '../../playDebug/playSelection.js';
 import { AskAboutLiveChanges } from '../../playDebug/liveEditActions.js';
 import { InstallLiveEdits } from '../../playDebug/liveEditState.js';
+import { InstallActions } from '../../playDebug/playActionsFlow.js';
+import { InstallDropOverlay } from '../../playDebug/playDropOverlay.js';
 import { InstallLiveMarks } from '../../playDebug/liveEditMarks.js';
 import { SetPlayReloadGuard } from '../../playView.js';
 import {
@@ -143,6 +145,8 @@ export function InstallHosted()
     InstallPlayInspect();
     InstallPlaySelection();
     InstallLiveEdits();
+    InstallActions();
+    InstallDropOverlay();
     InstallLiveMarks();
     SetPlayReloadGuard(AskAboutLiveChanges);
     InstallPlayWatch();

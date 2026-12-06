@@ -141,6 +141,7 @@
     "badge": "Paused",
     "rows": {
       "$note": "One Output line of the stream. {fields} is the first plain values of the payload.",
+      "debugAction": "debug: {action}{fields}",
       "command": "▶ {type}{fields}",
       "failed": "✖ {type}{fields}: {error}",
       "held": "⏸ held {type}{fields}",
@@ -189,6 +190,114 @@
     "menu": {
       "$note": "The right-click menu of an Output row.",
       "show": "Show cause chain"
+    }
+  },
+  "act": {
+    "$note": "Acting on the fight from Studio: the right-click menus, what each action asks, the sandbox toolbar and the drop areas. The actions are src/engine/debugActions.json; the layout is studio/playDebug/playActions.json.",
+    "menu": {
+      "$note": "The entries added to a game object's menu.",
+      "setHp": "Set HP…",
+      "addStatus": "Add status…",
+      "removeStatus": "Remove status…",
+      "forceMove": "Force next card…",
+      "swapDeck": "Swap deck…",
+      "kill": "Kill",
+      "upgradeCard": "Upgrade",
+      "duplicateCard": "Duplicate to hand",
+      "discardCard": "Discard",
+      "exhaustCard": "Exhaust",
+      "topOfDraw": "Move to top of draw"
+    },
+    "why": {
+      "$note": "Why an entry is grey.",
+      "notBuilt": "Needs a built deck mode, which this game does not have yet.",
+      "noChoices": "There is nothing to pick.",
+      "notConnected": "Available while a fight runs."
+    },
+    "form": {
+      "$note": "What each action asks.",
+      "setHp": {
+        "title": "Set HP of {name}",
+        "text": "Sets the HP of the running fight. It is a live change you can revert.",
+        "confirm": "Set HP",
+        "value": "HP"
+      },
+      "addStatus": {
+        "title": "Add a status to {name}",
+        "text": "Adds the status through the game's own status rules.",
+        "confirm": "Add",
+        "status": "Status",
+        "stacks": "Stacks"
+      },
+      "removeStatus": {
+        "title": "Remove a status from {name}",
+        "text": "Removes the whole status.",
+        "confirm": "Remove",
+        "status": "Status"
+      },
+      "forceMove": {
+        "title": "Force the next card of {name}",
+        "text": "Its next move becomes the one you pick, and shows as its intent.",
+        "confirm": "Force",
+        "moveId": "Move"
+      },
+      "kill": {
+        "title": "Kill {name}",
+        "text": "Takes all its HP. This cannot be reverted.",
+        "confirm": "Kill"
+      },
+      "winFight": {
+        "title": "Win the fight",
+        "text": "Takes all HP from every enemy. This cannot be reverted.",
+        "confirm": "Win"
+      },
+      "loseFight": {
+        "title": "Lose the fight",
+        "text": "Takes all your HP. This cannot be reverted.",
+        "confirm": "Lose"
+      }
+    },
+    "notWhole": "{field} must be a whole number.",
+    "failed": "Debug action refused: {action} ({message})",
+    "sandbox": {
+      "$note": "The sandbox toolbar over the Playtest game.",
+      "title": "Sandbox",
+      "tip": "Draw cards, refill, heal, skip a turn or end the fight. Each is a debug command in Output.",
+      "draw": {
+        "label": "Draw",
+        "tip": "Draw this many cards.",
+        "input": "Cards to draw"
+      },
+      "refill": {
+        "label": "Refill",
+        "tip": "Refill energy, mana and stamina."
+      },
+      "healPlayer": {
+        "label": "Heal player",
+        "tip": "Heal the player to full."
+      },
+      "skipTurn": {
+        "label": "Skip turn",
+        "tip": "End the turn."
+      },
+      "winFight": {
+        "label": "Win fight",
+        "tip": "Win the fight."
+      },
+      "loseFight": {
+        "label": "Lose fight",
+        "tip": "Lose the fight."
+      }
+    },
+    "drop": {
+      "$note": "The drop areas drawn over the game while a card or status is dragged.",
+      "hand": "Add to hand",
+      "pile": {
+        "$note": "The two piles.",
+        "draw": "Add to draw pile",
+        "discard": "Add to discard pile"
+      },
+      "combatant": "Add status here"
     }
   },
   "live": {

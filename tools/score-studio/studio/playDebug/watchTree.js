@@ -138,6 +138,8 @@ function fighterGroup(fighter)
     return {
         id: fighter.id,
         title,
+        role: fighter.role,
+        name: fighter.name,
         rows: [...valueRows, ...statusRows(fighter), ...intentRows(fighter)],
     };
 }

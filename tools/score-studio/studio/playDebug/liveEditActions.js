@@ -7,11 +7,13 @@ import { SaveDraft } from '../draft.js';
 import { ExportGameContent } from '../gameContentExport.js';
 import { SaveStudioFiles } from '../menuBuilder.js';
 import { StartPlayFight } from '../playView.js';
+import { RunDebugAction } from './playActionsFlow.js';
 import { MutateSelectedCard } from '../cardEdit.js';
 import { Modal } from '../workspace/kit/modal.js';
 import { WithCardSelected } from '../workspace/inspector/cardFieldEdits.js';
 import {
     CaptureLiveBaseline,
+    ForgetActed,
     KIND_CARD,
     KIND_RULES,
     LiveBaselineOf,
@@ -19,6 +21,7 @@ import {
     RecomputeLiveChanges,
     RestoreLiveValues,
     SetLiveBusy,
+    TakeActedReverts,
 } from './liveEditState.js';
 
 const TEXT_ROOT = 'workspaceHosted.live.guard';
@@ -77,6 +80,7 @@ export function RevertLiveChanges()
         SaveDraft(KEEP_DRAFT);
     }
     RestoreLiveValues();
+    TakeActedReverts().forEach((entry) => RunDebugAction(entry.revert.action, entry.revert.args));
     RecomputeLiveChanges();
 }
 
@@ -92,6 +96,7 @@ export async function KeepLiveChanges()
         {
             await ExportGameContent();
         }
+        ForgetActed();
         CaptureLiveBaseline();
     }
     finally

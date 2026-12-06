@@ -1,6 +1,7 @@
 // The game's debug messages as Output lines: a category chip, a one-line summary from Studio's
 // words, and the raw payload as the line's expandable detail. It draws nothing and holds no state.
 import config from './playDebug.json' with { type: 'json' };
+import debugActions from '../../../../src/engine/debugActions.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 
 const ROWS_ROOT = 'workspaceHosted.debug.rows';
@@ -85,6 +86,14 @@ export function CommandEntries(payload, time)
     if (payload.housekeeping && !config.showHousekeeping)
     {
         return [];
+    }
+    if (payload.intent?.type === debugActions.intentType && !payload.error)
+    {
+        const message = StudioText(`${ROWS_ROOT}.debugAction`, {
+            action: payload.intent.action,
+            fields: fieldsOf(payload.intent.args),
+        });
+        return [baseEntry(levels.command, message, detailOf(payload), time)];
     }
     const words = {
         type: payload.intent?.type,
