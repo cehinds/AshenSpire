@@ -30,7 +30,8 @@ function safeName(id)
     return String(id).replaceAll(paths.separator, paths.separatorReplacement);
 }
 
-function recordFile(
+/** The file of one record: its folder from the kind, its name from the record's id. */
+export function RecordFile(
     kind,
     id,
     label,
@@ -85,13 +86,13 @@ export function ExplorerFiles(source)
     return [
         ...(source.saveFiles || NO_ITEMS).map(savedFile),
         ...(source.cards || NO_ITEMS)
-            .map((card) => recordFile(kinds.card, card.id, card.name, card.changed)),
+            .map((card) => RecordFile(kinds.card, card.id, card.name, card.changed)),
         ...(source.items || NO_ITEMS)
-            .map((item) => recordFile(kinds.item, item.key, item.name, item.changed)),
+            .map((item) => RecordFile(kinds.item, item.key, item.name, item.changed)),
         ...(source.decks || NO_ITEMS)
-            .map((deck) => recordFile(kinds.deck, deck.id, deck.name, source.decksChanged)),
+            .map((deck) => RecordFile(kinds.deck, deck.id, deck.name, source.decksChanged)),
         ...(source.loadouts || NO_ITEMS)
-            .map((loadout) => recordFile(
+            .map((loadout) => RecordFile(
                 kinds.loadout,
                 loadout.id,
                 loadout.name,
@@ -99,7 +100,7 @@ export function ExplorerFiles(source)
                 nesting,
             )),
         ...(source.characters || NO_ITEMS)
-            .map((record) => recordFile(
+            .map((record) => RecordFile(
                 kinds.character,
                 record.id,
                 record.name,
@@ -108,7 +109,7 @@ export function ExplorerFiles(source)
             )),
         ...(source.classes || NO_ITEMS)
             .filter((record) => !record.builtin || IsNested(kinds.class, record.id, nesting))
-            .map((record) => recordFile(
+            .map((record) => RecordFile(
                 kinds.class,
                 record.id,
                 record.name,
@@ -167,8 +168,10 @@ export function FolderKeys(files)
 export function FolderKeysOf(path)
 {
     const folderNames = path.split(paths.separator).slice(FIRST_DEPTH, LAST);
-    return folderNames.map((name, at) => folderNames.slice(FIRST_DEPTH, at + 1)
-        .join(paths.separator));
+    return folderNames.map((name, at) =>
+        folderNames.slice(FIRST_DEPTH, at + 1)
+            .join(paths.separator)
+    );
 }
 
 /** True when the text is in the file's path or its record's name; an empty query matches. */
@@ -222,13 +225,15 @@ function pushChildRows(
     rows,
 )
 {
-    Object.keys(folder.folders).sort().forEach((name) => pushFolderRows(
-        folder.folders[name],
-        name,
-        depth,
-        view,
-        rows,
-    ));
+    Object.keys(folder.folders).sort().forEach((name) =>
+        pushFolderRows(
+            folder.folders[name],
+            name,
+            depth,
+            view,
+            rows,
+        )
+    );
     [...folder.files].sort(byName).forEach((file) => rows.push({
         type: ROW_FILE,
         file,
@@ -242,9 +247,11 @@ function pushChildRows(
  */
 export function ExplorerRows(files, view)
 {
-    const shown = files.filter((file) => FileMatches(file, view.query)
+    const shown = files.filter((file) =>
+        FileMatches(file, view.query)
         && (!view.onlyChanged || file.changed)
-        && (view.accepts?.(file) ?? true));
+        && (view.accepts?.(file) ?? true)
+    );
     const rows = [];
     pushChildRows(
         BuildTree(shown),

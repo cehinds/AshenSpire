@@ -2,15 +2,16 @@
 // write it back, and how an edit is applied. Cards go through the "View or edit JSON" apply path.
 import explorer from '../config/explorerConfig.js';
 import { StudioText } from '../../../studioText.js';
-import { ListLoadouts } from '../../../loadoutStore.js';
 import { RegisteredStudioSaveFiles } from '../../../studioSave.js';
 import { StudioSaveDocument } from '../../../studioSaveFiles.js';
 import { ApplyCardJsonText, CardJsonText } from '../../cardJsonDialog.js';
 import { state } from '../../studioState.js';
 import { FindRecord } from '../kinds/kindRecords.js';
+import { SourceTextOf } from '../nav/sourceFiles.js';
 
 const { kinds, json } = explorer;
 const READ_ONLY_KEY = 'workspaceExplorer.code.readOnly';
+const DEFAULT_NOTICE = 'record';
 const GONE_KEY = 'workspaceExplorer.code.gone';
 const NO_SAVED_AT = undefined;
 const NO_TEXT = '';
@@ -44,37 +45,36 @@ function saveFileText(saveFile)
     ));
 }
 
+// Cards write back through the card JSON dialog's apply path and the save files are generated;
+// every other kind is read from the kind registry and read-only here.
 const Sources = Object.freeze({
     [kinds.card]: {
         find: (ref) => state.cards.find((card) => card.id === ref),
         text: CardJsonText,
         apply: ApplyCardJsonText,
     },
-    [kinds.item]: {
-        find: (ref) => state.items.find((item) => item.key === ref),
-        text: recordText,
-    },
-    [kinds.deck]: {
-        find: (ref) => (state.customDecks || []).find((deck) => deck.id === ref),
-        text: recordText,
-    },
-    [kinds.loadout]: {
-        find: (ref) => ListLoadouts().find((loadout) => loadout.id === ref),
-        text: recordText,
-    },
-    [kinds.class]: {
-        find: (ref) => FindRecord(kinds.class, ref),
-        text: recordText,
-    },
-    [kinds.character]: {
-        find: (ref) => FindRecord(kinds.character, ref),
-        text: recordText,
-    },
     [kinds.save]: {
         find: (ref) => RegisteredStudioSaveFiles().find((saveFile) => saveFile.name === ref),
         text: saveFileText,
     },
+    [kinds.source]: {
+        find: SourceTextOf,
+        text: (text) => text,
+    },
 });
+
+function recordSource(kindId)
+{
+    return {
+        find: (ref) => FindRecord(kindId, ref),
+        text: recordText,
+    };
+}
+
+function sourceOf(kindId)
+{
+    return Sources[kindId] ?? recordSource(kindId);
+}
 
 function missingDocument()
 {
@@ -87,13 +87,22 @@ function missingDocument()
     };
 }
 
+function readOnlyNotice(kindId)
+{
+    const specific = `${READ_ONLY_KEY}.${kindId}`;
+    const notice = StudioText(specific);
+    return notice === specific
+        ? StudioText(`${READ_ONLY_KEY}.${DEFAULT_NOTICE}`)
+        : notice;
+}
+
 /**
  * The document of a listed file: { exists, text, writable, notice, apply(text) }. notice is why a
  * file cannot be edited; apply returns { problem ('' when applied), name }.
  */
 export function DocumentOf(file)
 {
-    const source = Sources[file.kind];
+    const source = sourceOf(file.kind);
     const record = source.find(file.ref);
     if (!record)
     {
@@ -106,7 +115,7 @@ export function DocumentOf(file)
         writable,
         notice: writable
             ? NO_TEXT
-            : StudioText(`${READ_ONLY_KEY}.${file.kind}`),
+            : readOnlyNotice(file.kind),
         apply: (text) => source.apply(file.ref, text),
     };
 }

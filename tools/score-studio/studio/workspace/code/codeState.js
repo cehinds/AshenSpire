@@ -5,12 +5,14 @@ const ONE = 1;
 const FIRST = 0;
 
 const listeners = new Set();
+const draftListeners = new Set();
 const code = {
     tabs: [],
     active: null,
     drafts: new Map(),
     bases: new Map(),
     problems: new Map(),
+    preview: null,
 };
 
 /** Calls the listener after the tabs, the edits or the problems change; returns its stopper. */
@@ -18,6 +20,21 @@ export function OnCodeChange(listener)
 {
     listeners.add(listener);
     return () => listeners.delete(listener);
+}
+
+/** Calls the listener (path, text) whenever a file's unapplied text changes (null: dropped). */
+export function OnDraftChange(listener)
+{
+    draftListeners.add(listener);
+    return () => draftListeners.delete(listener);
+}
+
+function emitDraftChange(path, text)
+{
+    for (const listener of [...draftListeners])
+    {
+        listener(path, text);
+    }
 }
 
 /** Tells the listeners that the Code view's state changed. */
@@ -47,14 +64,78 @@ export function ActivePath()
     return ActiveTab()?.path ?? null;
 }
 
-/** Opens the file in a tab (once) and shows it. */
-export function OpenTab(file)
+/**
+ * Opens the file in a tab (once) and shows it. A preview opens in the one preview tab, which it
+ * replaces; a file already open keeps its tab, pinned or not. A background tab is added without
+ * taking the editor from the file that shows.
+ */
+export function OpenTab(file, { preview = false, background = false } = {})
 {
     if (!code.tabs.some((tab) => tab.path === file.path))
     {
+        placeTab(file, preview);
+    }
+    if (!background || code.active === null)
+    {
+        code.active = file.path;
+    }
+    EmitCodeChange();
+}
+
+// A file with edits not applied (a Peek's draft, say) never opens as a preview, and a preview
+// with edits is never replaced, so no tab swap can drop them.
+function placeTab(file, wantsPreview)
+{
+    const preview = wantsPreview && !code.drafts.has(file.path);
+    const previewAt = code.tabs.findIndex((tab) => tab.path === code.preview);
+    const replaceable = previewAt !== NOT_FOUND && !code.drafts.has(code.preview);
+    if (preview && replaceable)
+    {
+        dropTabState(code.preview);
+        code.tabs.splice(previewAt, ONE, file);
+    }
+    else
+    {
         code.tabs.push(file);
     }
-    code.active = file.path;
+    code.preview = preview
+        ? file.path
+        : code.preview;
+}
+
+// Dropping a tab's edits tells every other editor of the file, so none keeps the discarded text.
+function dropTabState(path)
+{
+    const hadDraft = code.drafts.has(path);
+    code.drafts.delete(path);
+    code.bases.delete(path);
+    code.problems.delete(path);
+    if (hadDraft)
+    {
+        emitDraftChange(path, null);
+    }
+}
+
+/** The path of the preview tab (shown in italics; the next preview replaces it), or null. */
+export function PreviewPath()
+{
+    return code.preview;
+}
+
+/** True for the preview tab. */
+export function IsPreview(path)
+{
+    return code.preview === path;
+}
+
+/** Turns the preview tab into an ordinary tab, so a later preview opens beside it. */
+export function PinTab(path)
+{
+    if (code.preview !== path)
+    {
+        return;
+    }
+    code.preview = null;
     EmitCodeChange();
 }
 
@@ -78,9 +159,11 @@ export function CloseTab(path)
         return;
     }
     code.tabs.splice(at, ONE);
-    code.drafts.delete(path);
-    code.bases.delete(path);
-    code.problems.delete(path);
+    dropTabState(path);
+    if (code.preview === path)
+    {
+        code.preview = null;
+    }
     if (code.active === path)
     {
         const next = code.tabs[Math.min(at, code.tabs.length - ONE)];
@@ -108,9 +191,15 @@ export function SetDraft(path, text)
     {
         code.drafts.delete(path);
         code.bases.delete(path);
+        emitDraftChange(path, null);
         return;
     }
     code.drafts.set(path, text);
+    emitDraftChange(path, text);
+    if (code.preview === path)
+    {
+        code.preview = null;
+    }
 }
 
 /** Keeps the record's text the first edit started from (once per draft). */
@@ -159,4 +248,5 @@ export function ResetCodeState()
     code.drafts.clear();
     code.bases.clear();
     code.problems.clear();
+    code.preview = null;
 }
