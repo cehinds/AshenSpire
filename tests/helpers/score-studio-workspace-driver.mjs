@@ -1,5 +1,7 @@
 // Drives the Score Studio workspace page (the mockup's markup) from a Playwright page.
 // STUDIO_PAGE overrides the page path, for checking against workspace.html before the switch-over.
+import { StorageKeys } from '../../tools/score-studio/studio/kit/storage.js';
+
 const DEFAULT_PAGE = 'tools/score-studio/index.html';
 const READY_SELECTOR = '[data-workspace-ready]';
 const READY_TIMEOUT_MS = 120000;
@@ -8,7 +10,7 @@ const COMMIT_SETTLE_MS = 400;
 const TRAILING_SLASH = /\/$/;
 
 export const STUDIO_PAGE = process.env.STUDIO_PAGE || DEFAULT_PAGE;
-export const DRAFT_KEY = 'ashenspire:scoreStudioDraft:v1';
+export const DRAFT_KEY = StorageKeys.draft;
 export const CARD_TILE = '.tile.card-shape[data-tile-kind="card"]';
 export const CURRENT_TILE = `${CARD_TILE}.current`;
 export const NAME_INPUT = '.d-head input.name-edit';

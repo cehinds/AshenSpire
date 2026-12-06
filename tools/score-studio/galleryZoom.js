@@ -1,13 +1,14 @@
 import { StudioText } from './studioText.js';
 import { EmitStudioEvent, StudioEventNames } from './studio/studioEvents.js';
+import { StorageKeys } from './studio/kit/storage.js';
 
 // Gallery density changes tile widths, never the page or inspector transform.
 export const DEFAULT_GALLERY_SIZE = 185;
 export const MIN_GALLERY_SIZE = 110;
 export const MAX_GALLERY_SIZE = 360;
 export const GALLERY_ZOOM_KEYS = Object.freeze({
-    cards: 'ashenspire:scoreStudioGalleryZoom:cards:v1',
-    items: 'ashenspire:scoreStudioGalleryZoom:items:v1',
+    cards: StorageKeys.galleryZoomCards,
+    items: StorageKeys.galleryZoomItems,
 });
 
 // Each gallery's grid, size controls and the tile width property the size sets.

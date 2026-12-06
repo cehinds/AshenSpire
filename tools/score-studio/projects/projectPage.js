@@ -1,6 +1,6 @@
 // Starts the Studio's projects at boot: picks where they are kept, opens the project the last
 // visit left open, and gives the menus and the title-bar label their handles on StudioUi.
-import draftConfig from '../studio/draft.json' with { type: 'json' };
+import { StorageKeys } from '../studio/kit/storage.js';
 import {
     DRAFT_STORAGE_KEY,
     DraftSnapshot,
@@ -106,7 +106,7 @@ function isStudioDirty()
 
 function createSession(backend)
 {
-    const scope = DRAFT_STORAGE_KEY.slice(draftConfig.storageName.length);
+    const scope = DRAFT_STORAGE_KEY.slice(StorageKeys.draft.length);
     return new ProjectSession({
         store: new ProjectStore({ backend }),
         storage: localStorage,
@@ -170,7 +170,7 @@ async function openSession()
 /** At boot, before the draft restores: a saved project wins when its draft is stale or missing. */
 export async function ReconcileProjectDraft()
 {
-    const scope = DRAFT_STORAGE_KEY.slice(draftConfig.storageName.length);
+    const scope = DRAFT_STORAGE_KEY.slice(StorageKeys.draft.length);
     const hasMarker = Boolean(localStorage.getItem(HandoffMarkerKey(scope)));
     const hasDraft = localStorage.getItem(DRAFT_STORAGE_KEY) !== null;
     if (!hasMarker && hasDraft)
