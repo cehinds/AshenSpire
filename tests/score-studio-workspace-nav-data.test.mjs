@@ -6,6 +6,7 @@ import {
     AllPlaces,
     CodeLinks,
     CodePlaces,
+    GroupsWithoutRepeats,
     ReferencesTo,
     ValuesAtPath,
 } from '../tools/score-studio/studio/workspace/nav/navData.js';
@@ -114,4 +115,18 @@ test('references come from ref fields and the references a kind file lists', () 
         ['group:g1', 'thing:t1'],
     );
     assert.deepEqual(ReferencesTo('thing', 'nobody', kinds, recordsOf), []);
+});
+
+test('a place shared by several lookups is listed once, under the first', () =>
+{
+    const shared = { role: 'validator', file: 'a/check.js', line: 5 };
+    const groups = [
+        { index: 'op', key: 'one', places: [shared, { role: 'handler', file: 'a/one.js', line: 1 }] },
+        { index: 'op', key: 'two', places: [shared] },
+        { index: 'op', key: 'three', places: [shared, { role: 'handler', file: 'a/three.js', line: 9 }] },
+    ];
+    assert.deepEqual(
+        GroupsWithoutRepeats(groups).map(group => [group.key, group.places.length]),
+        [['one', 2], ['three', 1]],
+    );
 });

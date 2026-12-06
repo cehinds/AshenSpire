@@ -1438,7 +1438,7 @@
       "max": 0
     },
     "tools/score-studio/studio/workspace/nav/navData.js": {
-      "max": 4
+      "max": 6
     },
     "tools/score-studio/studio/workspace/nav/navGoToCode.js": {
       "max": 13

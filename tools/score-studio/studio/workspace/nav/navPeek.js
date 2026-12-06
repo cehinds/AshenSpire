@@ -27,6 +27,7 @@ const { classes } = nav.popup;
 const TEXT_ROOT = `${nav.textRoot}.peek`;
 const TOAST_ROOT = `${nav.textRoot}.toasts`;
 const NO_DRAFT = null;
+const START_CARET = 0;
 
 function words(key, tokens)
 {
@@ -134,6 +135,14 @@ class PeekSession
         this.Show();
     }
 
+    // Focus at the top, so the first line shows.
+    Focus()
+    {
+        this.area.focus();
+        this.area.setSelectionRange(START_CARET, START_CARET);
+        this.area.scrollTop = START_CARET;
+    }
+
     Foot()
     {
         const foot = El(kit.tags.div);
@@ -166,6 +175,6 @@ export function PeekRecordJson(kindId, id, tile)
         body: session.area,
         foot: session.Foot(),
     });
-    session.area.focus();
+    session.Focus();
     return true;
 }

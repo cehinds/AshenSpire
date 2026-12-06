@@ -6,6 +6,7 @@ import { ShowMenu } from '../kit/menu.js';
 import { WorkspaceToast } from '../kit/toast.js';
 import { FindRecord } from '../kinds/kindRecords.js';
 import { RecordCodeGroups } from './codeIndex.js';
+import { GroupsWithoutRepeats } from './navData.js';
 import { NavAnchor } from './navAnchor.js';
 import { OpenSourceAt } from './navCode.js';
 
@@ -82,7 +83,7 @@ function groupEntries(group)
 /** The menu entries of a record's code places: a head and rows per lookup. */
 export function GoToCodeEntries(kindId, record)
 {
-    const groups = RecordCodeGroups(kindId, record);
+    const groups = GroupsWithoutRepeats(RecordCodeGroups(kindId, record));
     return groups.length
         ? groups.flatMap(groupEntries)
         : [{ head: words('menu.noCode') }];
