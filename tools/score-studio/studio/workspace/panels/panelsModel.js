@@ -66,7 +66,9 @@ function restoreGallerySections(panels)
     {
         return;
     }
-    const known = panels.knownKinds ?? LayoutConfig.legacyGalleryKinds;
+    const known = panels.knownKinds?.length
+        ? panels.knownKinds
+        : LayoutConfig.legacyGalleryKinds;
     panels.knownKinds = [...Kinds];
     Kinds
         .filter((kind) => !known.includes(kind))
