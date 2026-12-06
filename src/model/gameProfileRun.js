@@ -8,7 +8,7 @@ import { upgradeTierBonus } from '../../engine/kernel/gameConfig.js';
 import { ItemFamily } from './itemPicks.js';
 import { CLASS_LEVEL_BONUS_VERSION } from './classLevelBonus.js';
 import { AttributeIdsOf } from './attributeIds.js';
-import { CombatRatingsEnabled, CONTENT_KEYS, PoiseEnabled, POISE_RATING_ID } from './simpleCombatFlags.js';
+import { CombatRatingsEnabled, CONTENT_KEYS, POISE_RATING_ID } from './simpleCombatFlags.js';
 export const isConfiguredRun =(subject) => (subject?.gameProfile || subject)?.foundation?.mode === 'configured';
 export const gameProfileAttributes = (subject, classId) => gameContent(subject, 'classAttributes')?.[classId];
 
@@ -159,9 +159,9 @@ export function gameProfileRatingReceipt(registries, run) {
   const attributes = gameProfileEffectiveAttributes(registries,run);
   const stats = gameModule(run,'stats')?.mode === 'configured';
   const ratingsOn = CombatRatingsEnabled(run);
-  const poiseOn = PoiseEnabled(run);
   if (stats) for (const id of ids) {
-    if (id === POISE_RATING_ID ? !poiseOn : !ratingsOn) continue;
+    // Poise stays derived; the Poise switch gates where it is used, not what it reads.
+    if (id !== POISE_RATING_ID && !ratingsOn) continue;
     const table = run.derivedStatRuleSnapshot?.rules || registries.derivedStatRules;
     const receipt = deriveStat(table,id,{attributes: id === 'pr' ? PrAttributeView(run,attributes) : attributes,classDef:registries.classes.get(run.class),level:run.level?.level || 1});
     attributeReceipts[id] = receipt; totals[id] = receipt.value;

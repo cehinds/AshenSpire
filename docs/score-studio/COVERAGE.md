@@ -65,16 +65,16 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | Game modules | 42 | 5 | 0 | 3 | 0 | 39 | 4% | 30% |
 | UI look | 62 | 11 | 3 | 0 | 0 | 59 | 5% | 18% |
 | Cards | 45 | 12 | 16 | 7 | 0 | 22 | 43% | 42% |
-| Combat rules & mechanics | 101 | 11 | 61 | 9 | 0 | 31 | 65% | 41% |
+| Combat rules & mechanics | 102 | 12 | 61 | 9 | 0 | 32 | 64% | 38% |
 | Decks | 8 | 3 | 4 | 1 | 0 | 3 | 56% | 50% |
 | Enemies | 89 | 8 | 1 | 69 | 0 | 19 | 40% | 19% |
 | Encounters & battlefield | 20 | 6 | 1 | 0 | 0 | 19 | 5% | 17% |
 | Map & progression | 45 | 7 | 0 | 3 | 0 | 42 | 3% | 14% |
-| Classes & characters | 24 | 5 | 1 | 1 | 0 | 22 | 6% | 30% |
+| Classes & characters | 25 | 8 | 2 | 2 | 0 | 21 | 12% | 38% |
 | Items & equipment | 24 | 5 | 1 | 1 | 0 | 22 | 6% | 30% |
 | Audio | 21 | 3 | 0 | 0 | 0 | 21 | 0% | 0% |
 | Text | 9 | 3 | 1 | 0 | 0 | 8 | 11% | 33% |
-| All scored areas | 510 | 89 | 91 | 94 | 0 | 325 | 27% | 27% |
+| All scored areas | 512 | 93 | 92 | 95 | 0 | 325 | 27% | 27% |
 
 ### Settings & menus
 
@@ -142,6 +142,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | `content/source/keywords.json` | Full: Game content > Keywords | - | - | - |
 | `content/source/features/buildup/bleed.json`, `content/source/features/buildup/bleedResist.json`, `content/source/features/buildup/frost.json` (+54 more) | Full: Game content > Mechanics: <family> (values, parts, rules, saves) | - | - | - |
 | `content/source/features/features.json`, `content/source/features/templates.json` | None: read by the Mechanics panels; no form | The feature parent and the new-feature templates have no form. | Section Feature catalogue. | S |
+| `content/source/featureReconciler.json` | None: no section | The ranking weights and the reason templates src/model/featureReconciler.js reads are tuning values and player-facing text with no form. | A section for the reconciler ranking weights and reason templates. | S |
 | `content/source/balanceCombatRules.json`, `content/source/balanceHandRules.json`, `content/source/balanceRecovery.json` | Full: Game content > Combat rules, Hand rules, Recovery | - | - | - |
 | `content/source/combatExpansionMatchups.json`, `content/source/fixCoreMechanics.json`, `content/source/mechanics/guardInteraction.json` | Partial: Game content > Invulnerability and Evade, Counter and Evade, Counter stacks, Mechanics: Guard | attack, smash, defend, evade matchups, status caps, ward and ratings blocks have no form. | Add entries for the remaining blocks. | S |
 | `content/source/balanceStanceDefense.json`, `content/source/balanceStanceReading.json`, `content/source/combatMatchups.json` (+6 more) | None: no section | Matchups, stance defense and reading, stance definitions, spell traditions, cost growth, protection, use limits and node effects have no form. | One section each (map editor; stances.json as an arrayFile with hooks in entry JSON). | M |
@@ -201,7 +202,10 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | `games/ashenspire/studio/hierarchy.json`, `games/ashenspire/studio/kinds/card.json`, `games/ashenspire/studio/kinds/character.json` (+5 more) | None: Gallery, Inspector and Solution Explorer read them; no form edits them | The record kinds (fields, sections, tiles, explorer folders) and the containment rules are hand-written JSON. | Kind editor: kinds, fields, sections and containment rules as records of a kind kind. | M |
 | `content/source/classes.json` | Partial: Cards toolbar > Subclass lists dialog | Class fields other than subclass lists have no form. | Section Classes. | S |
 | `content/source/balanceClassLevelBonus.json` | Full: Game content > Class level bonus | - | - | - |
-| `content/source/attributeRules.json`, `content/source/attributes.json`, `content/source/characterCreation.json` (+7 more) | None: no section | Player class rows, base stats and level growth, character creation, attributes, derived stats, companions and skill feats have no form (enemy rows of characters.json come from the sheets). | Sections Player characters, Player stats, Character creation, Attributes, Companions, Skill feats. | M |
+| `content/source/attributes.json` | Full: Game rules > Attributes | - | - | - |
+| `content/source/derivedStatRules.json` | Partial: Game rules > Stat formulas | The section edits only base, perLevel, min, max and attributeBaseline. The attribute weights, byClass overrides, presentation labels, order and hints, and the defaults have no form. | Add fields to the Stat formulas section for the attribute weights, byClass rows, presentation and defaults. | S |
+| `content/source/entityModifiers.json` | None: no section | defaults.budget (minEffects, maxEffects, maxBudget, requireDrawbackOrCondition) and benefitSignByTarget are tuning values with no form; the target, operator and tag names are engine vocabulary. | A section for the equipment budget defaults and the benefit sign per target. | S |
+| `content/source/attributeRules.json`, `content/source/characterCreation.json`, `content/source/classSkillFeats.json` (+5 more) | None: no section | Player class rows, base stats and level growth, character creation, attribute rules, companions and skill feats have no form (enemy rows of characters.json come from the sheets). | Sections Player characters, Player stats, Character creation, Companions, Skill feats. | M |
 | `content/source/outfits.csv`, `content/source/paintedOutfits.json`, `content/source/sharedOutfitArt.json` (+1 more) | None: no section | Outfits and painted outfit art have no form. | Section Outfits with an art preview. | S |
 
 ### Items & equipment
@@ -244,6 +248,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | --- | --- | --- | --- | --- |
 | `engine/modules/advanced-ui/module.json`, `engine/modules/advanced-ui/settings.schema.json`, `engine/modules/animation/module.json` (+76 more) | Internal: module manifest or schema | - | The schemas drive the Modules pane form (G2). | - |
 | `content/source/features/methods.json` | Internal: method vocabulary the Mechanics rules pick from | - | - | - |
+| `content/source/combatScaling.json`, `content/source/simpleCombatFlags.json` | Internal: engine vocabulary the model reads | - | The names the engine looks rules up by; the rules themselves are edited in Stat formulas and System modules. | - |
 | `games/ashenspire/ui/screens/armoury.json`, `games/ashenspire/ui/screens/combat.json`, `games/ashenspire/ui/screens/creation.json` (+40 more) | Internal: validated by ui-validate.mjs; the game does not read them | They describe components and screens but drive nothing; title.json has drifted from the real menu. | Owner decision: make the runtime read them (then a Views pane) or retire them. | L |
 | `engine/maps/components/boss.json`, `engine/maps/components/elite.json`, `engine/maps/components/event.json` (+5 more) | Internal: validated by maps-validate.mjs and exported by build-game | Node kind descriptions; the routes and encounter files drive play. | - | - |
 | `content/framework/assets.json`, `content/framework/entities.json`, `content/framework/mechanics.json` (+22 more) | Internal: engine contract, manifest or catalogue | - | - | - |
