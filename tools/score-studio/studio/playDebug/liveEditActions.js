@@ -23,6 +23,7 @@ import {
 
 const TEXT_ROOT = 'workspaceHosted.live.guard';
 const REVERT_ANSWER = 'revert';
+const ONE = 1;
 const KEEP_AUTO_NAMES = Object.freeze({
     autoName: false,
     autoText: false,
@@ -107,17 +108,13 @@ export async function RestartWithChanges()
     await StartPlayFight({ skipGuard: true });
 }
 
-/** The question before a reload: resolves true to go on, false to stay where the fight is. */
-export async function AskAboutLiveChanges()
+async function askKeepRevertCancel(counts)
 {
-    const { counts } = LiveChanges();
-    if (counts.total === 0)
-    {
-        return true;
-    }
     const answer = await Modal({
         title: words('title'),
-        text: words('text', { count: counts.total }),
+        text: counts.total === ONE
+            ? words('textOne')
+            : words('text', { count: counts.total }),
         confirm: words('keep'),
         alternateLabel: words('revert'),
         alternateValue: REVERT_ANSWER,
@@ -135,4 +132,13 @@ export async function AskAboutLiveChanges()
     }
     await KeepLiveChanges();
     return true;
+}
+
+/** The question before a reload: true at once when nothing is open, else a promise of true or false. */
+export function AskAboutLiveChanges()
+{
+    const { counts } = LiveChanges();
+    return counts.total === 0
+        ? true
+        : askKeepRevertCancel(counts);
 }

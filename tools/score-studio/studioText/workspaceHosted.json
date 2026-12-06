@@ -194,6 +194,7 @@
   "live": {
     "$note": "Live edits in the Playtest pane: the bar over the game, the question before a reload, and why a change was not applied. The messages are src/dev/studioDebugProtocol.json under patch.",
     "bar": {
+      "$note": "The bar over the Playtest game while there are live changes.",
       "one": "1 live change",
       "many": "{count} live changes",
       "saving": "Saving…",
@@ -207,17 +208,21 @@
       "region": "Live changes"
     },
     "guard": {
+      "$note": "The modal before a reload with live changes open.",
       "title": "This fight has live changes",
-      "text": "{count} change(s) are applied to the running fight. Keep saves them, Revert puts everything back, Cancel stays where you are.",
+      "text": "The running fight has {count} live changes. Keep saves them, Revert puts everything back, Cancel stays where you are.",
+      "textOne": "The running fight has 1 live change. Keep saves it, Revert puts everything back, Cancel stays where you are.",
       "keep": "Keep",
       "revert": "Revert",
       "cancel": "Cancel"
     },
     "mark": {
+      "$note": "The tip on an Inspector field changed in the fight.",
       "tip": "Changed in this fight. Keep or Revert all in the Playtest bar."
     },
     "notApplied": "Live change not applied: {id} ({reason})",
     "reasons": {
+      "$note": "Why the game did not apply a change; the keys are the protocol's patch.reasons.",
       "noFight": "no fight is showing",
       "noBuilder": "this game cannot build it",
       "unknownKind": "unknown kind",
@@ -227,6 +232,7 @@
       "timeout": "the fight never reached a safe point"
     },
     "edit": {
+      "$note": "Editing a fighter value in Watch.",
       "tip": "Click to set this value in the running fight.",
       "label": "Set {path}"
     }

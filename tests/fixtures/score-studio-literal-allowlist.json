@@ -601,7 +601,7 @@
       "max": 14
     },
     "tools/score-studio/studio/playDebug/liveEditActions.js": {
-      "max": 8
+      "max": 9
     },
     "tools/score-studio/studio/playDebug/liveEditMarks.js": {
       "max": 5

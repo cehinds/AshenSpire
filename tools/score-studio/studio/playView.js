@@ -109,15 +109,19 @@ export function SetPlayReloadGuard(guard)
     reloadGuard = guard;
 }
 
-async function mayReload(options)
+// True at once when nothing needs asking, so a plain reload still starts in the same step.
+function reloadVerdict(options)
 {
-    return options?.skipGuard || !reloadGuard || reloadGuard();
+    return options?.skipGuard || !reloadGuard
+        ? true
+        : reloadGuard();
 }
 
 /** Reloads the game, in a fight when the toolbar's Start in a fight on reload is on. */
 export async function ReloadPlayView(options)
 {
-    if (!(await mayReload(options)))
+    const verdict = reloadVerdict(options);
+    if (verdict !== true && !(await verdict))
     {
         return;
     }
@@ -132,7 +136,8 @@ export async function ReloadPlayView(options)
 /** Reloads the game straight into the chosen fight, else a fight with the deployed deck. */
 export async function StartPlayFight(options)
 {
-    if (!(await mayReload(options)))
+    const verdict = reloadVerdict(options);
+    if (verdict !== true && !(await verdict))
     {
         return;
     }
