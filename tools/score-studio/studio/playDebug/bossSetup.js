@@ -87,6 +87,16 @@ function rulesOf(rules)
         : {};
 }
 
+// The player's hp and energy as the fight stood; energy can be 0, so only a whole number counts.
+function currentOf(pools)
+{
+    return Object.fromEntries(
+        fightConfig.playerCurrentFields
+            .filter((field) => Number.isInteger(pools?.[field]) && pools[field] >= NONE)
+            .map((field) => [field, pools[field]]),
+    );
+}
+
 /**
  * The Fight setup record for a described fight. \`recording\` gives the seed and the address
  * parameters (scene, time, weather); id and name come from the caller. Pure.
@@ -110,6 +120,7 @@ export function FightSetupOf(description, recording, id, name)
             ...(whenWhole(description.pools?.maxStamina)
                 ? { maxStamina: description.pools.maxStamina }
                 : {}),
+            ...currentOf(description.pools),
             // The player's whole set of totals, absolute; an empty list clears the rest.
             statusTotals: statusLines(description.statuses),
         },

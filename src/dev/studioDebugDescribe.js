@@ -43,6 +43,8 @@ export function DescribeFight(combat)
         classId: player.classId,
         pools: {
             maxHp: player.maxHp,
+            hp: player.hp,
+            energy: player.energy,
             maxMana: player.maxMana,
             maxStamina: player.maxStamina,
         },

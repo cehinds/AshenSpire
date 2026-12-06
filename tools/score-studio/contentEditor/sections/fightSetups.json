@@ -113,6 +113,18 @@
       "omitEmpty": true
     },
     {
+      "path": "player.hp",
+      "label": "Player HP (saved)",
+      "type": "number",
+      "omitEmpty": true
+    },
+    {
+      "path": "player.energy",
+      "label": "Player energy (saved)",
+      "type": "number",
+      "omitEmpty": true
+    },
+    {
       "path": "player.startingHand",
       "label": "Starting hand",
       "type": "list",

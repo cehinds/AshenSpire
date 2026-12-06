@@ -42,6 +42,17 @@ function fight(registries, extra = {})
     });
 }
 
+// What a fighter holds that a save must bring back: the swept status, HP and energy.
+function viewOf(fighter, statusId)
+{
+    return {
+        total: getStacks(fighter, statusId),
+        hp: fighter.hp,
+        maxHp: fighter.maxHp,
+        energy: fighter.energy,
+    };
+}
+
 function mismatchesFor(registries, statusId)
 {
     const source = fight(registries);
@@ -53,11 +64,10 @@ function mismatchesFor(registries, statusId)
         .map((fighter, index) => ({
             status: statusId,
             side: index === FIRST ? 'player' : 'enemy',
-            held: getStacks(fighter, statusId),
+            held: viewOf(fighter, statusId),
+            saved: viewOf(fighters(source)[index], statusId),
         }))
-        .filter((entry) =>
-            entry.held !== getStacks(fighters(source)[entry.side === 'player' ? 0 : 1], statusId)
-        );
+        .filter((entry) => JSON.stringify(entry.held) !== JSON.stringify(entry.saved));
 }
 
 test('every registry status reloads at its saved total on both sides', () =>

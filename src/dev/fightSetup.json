@@ -99,6 +99,8 @@
   ],
   "$note_paramNames": "Which existing ?shot= pose (param) each setup field sets.",
   "listSeparator": ",",
+  "playerCurrentFields": ["hp", "energy"],
+  "playerRestoredFields": ["maxHp", "hp", "energy"],
   "messages": {
     "notObject": "A fight setup is a JSON object.",
     "badJson": "The fight setup is not valid JSON: {error}",
@@ -113,6 +115,7 @@
     "unknownClass": "{id} is not a known class.",
     "unknownCard": "{id} is not a known card.",
     "badNumber": "{field} must be a whole number above 0.",
+    "badCurrent": "{field} must be a whole number, 0 or more.",
     "badSeedMode": "The seed mode must be one of {modes}.",
     "badHandSize": "The hand size must be a whole number from 1 to {max}.",
     "badStatus": "Each status needs a status id and a whole number of stacks above 0.",

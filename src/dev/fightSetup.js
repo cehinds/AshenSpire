@@ -153,11 +153,24 @@ function statusProblems(statuses, path)
         : NO_LINES;
 }
 
+function wholeProblems(player, fields, least, message)
+{
+    return fields
+        .filter((field) => player[field] !== NOT_PRESENT && !isWhole(player[field], least))
+        .map((field) => at(`${paths.player}.${field}`, fill(message, { field })));
+}
+
 function numberProblems(player)
 {
-    return ['maxHp', 'maxMana', 'maxStamina']
-        .filter((field) => player[field] !== NOT_PRESENT && !isWhole(player[field], MIN_COUNT))
-        .map((field) => at(`${paths.player}.${field}`, fill(messages.badNumber, { field })));
+    return [
+        ...wholeProblems(
+            player,
+            ['maxHp', 'maxMana', 'maxStamina'],
+            MIN_COUNT,
+            messages.badNumber,
+        ),
+        ...wholeProblems(player, setupConfig.playerCurrentFields, NO_COUNT, messages.badCurrent),
+    ];
 }
 
 function unknownCardProblems(ids, path, known)
@@ -394,6 +407,11 @@ export function FightSetupPlan(setup, { randomSeed = () => NOT_PRESENT } = {})
         playerStatusRows: setup.player?.statusTotals === NOT_PRESENT
             ? null
             : statusList(setup.player?.statusTotals),
+        playerCurrent: Object.fromEntries(
+            setupConfig.playerRestoredFields
+                .filter((field) => isWhole(setup.player?.[field], NO_COUNT))
+                .map((field) => [field, setup.player[field]]),
+        ),
         playerStatuses: statusList(setup.player?.statuses),
         enemyStatuses: statusList(setup.enemyStatuses),
     };
@@ -524,11 +542,12 @@ function restoreBeforeIntents(plan, combat)
 }
 
 // The snapshot is taken mid-turn, so once the opening turn has started (and decayed statuses) the
-// saved HP and totals are set again. What the turn start already did (draw, energy) stays.
+// saved HP, energy and totals are set again, by plain assignment with nothing fired.
 function restoreAfterOpeningTurn(plan, combat)
 {
     ApplyEnemyHp(combat.enemies, plan.enemyHp, plan.enemyMaxHp);
     SetFighterStatusTotals(combat, FighterStatusRows(plan));
+    Object.assign(combat.player, plan.playerCurrent);
 }
 
 /**
