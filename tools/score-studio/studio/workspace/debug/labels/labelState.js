@@ -166,6 +166,16 @@ export function CreateLabelState({
             redoStack.length = 0;
             tell(keys.mappingChange);
         },
+        /**
+         * Takes a mapping merged with a newer file as the current one. This browser keeps its
+         * copy until a save succeeds, and the undo history stays.
+         */
+        MergeMapping(merged)
+        {
+            mapping = copyMapping(merged);
+            keepMapping = true;
+            tell(keys.mappingChange);
+        },
         /** After the shared file took the changes: drops this browser's copy of the mapping. */
         ClearStoredMapping()
         {

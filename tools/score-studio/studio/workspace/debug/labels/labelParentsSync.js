@@ -3,7 +3,7 @@
 import { MergeMappings } from './labelParentsMerge.js';
 
 /**
- * api: { ReadFile, SaveFile }; store: { Mapping, AdoptMapping, ClearStoredMapping };
+ * api: { ReadFile, SaveFile }; store: { Mapping, AdoptMapping, MergeMapping, ClearStoredMapping };
  * settings: { file, indent }; tell(key, tokens) shows a toast.
  */
 export function CreateParentsSync({ api, store, settings, tell })
@@ -24,7 +24,7 @@ export function CreateParentsSync({ api, store, settings, tell })
     {
         const base = JSON.parse(baseText);
         baseText = await api.ReadFile(settings.file);
-        store.AdoptMapping(MergeMappings(base, store.Mapping(), JSON.parse(baseText)));
+        store.MergeMapping(MergeMappings(base, store.Mapping(), JSON.parse(baseText)));
         tell('reloaded');
     }
 

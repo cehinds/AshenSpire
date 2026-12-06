@@ -46,6 +46,13 @@ function setup(initial)
                 groups: [...mapping.groups],
             };
         },
+        MergeMapping: (mapping) =>
+        {
+            state.mapping = {
+                parents: { ...mapping.parents },
+                groups: [...mapping.groups],
+            };
+        },
         ClearStoredMapping: () => {},
     };
     const sync = CreateParentsSync({
@@ -165,3 +172,23 @@ test('older group:N keys stay valid and new keys never repeat them', () =>
     assert.equal(state.Mapping().groups.length, 2);
 });
 
+test('a merge followed by a failed save and a reload keeps the change', () =>
+{
+    const storage = memoryStorage();
+    const file = {
+        parents: { a: 'x' },
+        groups: [],
+    };
+    const state = CreateLabelState({ fileMapping: file, storage });
+    state.SetParent('b', 'mine');
+    state.MergeMapping(MergeMappings(file, state.Mapping(), {
+        parents: { a: 'x', c: 'theirs' },
+        groups: [],
+    }));
+    const reloaded = CreateLabelState({ fileMapping: file, storage });
+    assert.deepEqual(reloaded.Mapping().parents, {
+        a: 'x',
+        b: 'mine',
+        c: 'theirs',
+    });
+});
