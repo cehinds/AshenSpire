@@ -7,6 +7,8 @@ import { createCombat, dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { fireOwnerHooks } from '../src/engine/triggers.js';
 import { executeAction } from '../src/engine/actions.js';
+import { chooseAbilityDiscard } from '../src/engine/abilityRiders.js';
+import { chooseZoneCards } from '../src/engine/cardZones.js';
 import { foundationTransaction } from '../src/engine/combatRules.js';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/card-triggers.json', import.meta.url)));
@@ -250,4 +252,55 @@ test('co-op: a seat card discard trigger empties that seat hand, never the activ
     assert.deepEqual(combat.players.get(SEAT_A).piles.hand.map(card => card.instanceId), seatAHand);
     assert.equal(combat.players.get(SEAT_B).piles.hand.length, seatBHandSize - 1);
     assert.equal(combat.players.get(SEAT_B).piles.discard.length, 1);
+});
+
+const PENDING_PLAY = {
+    instance: { cardId: 'fixture.trigger.mover' },
+};
+
+function startChoice(cardId)
+{
+    const { combat, seatB } = startCoop(
+        [fixture.playerId, fixture.playerId],
+        [cardId, fixture.playerId, fixture.playerId],
+    );
+    combat.pendingAbilityPlay = PENDING_PLAY;
+    combat.queue.length = 0;
+    combat.emit('cardPlayed', {});
+    drain(combat);
+    return {
+        combat,
+        seatB,
+        handA: combat.players.get(SEAT_A).piles.hand.map(card => card.instanceId),
+        handB: () => combat.players.get(SEAT_B).piles.hand,
+    };
+}
+
+function choose(combat, chooser, ids)
+{
+    foundationTransaction(combat, candidate => chooser(candidate, ids));
+}
+
+test('co-op: a chosen discard asked by seat B resolves against seat B hand', () =>
+{
+    const { combat, handA, handB } = startChoice('fixture.trigger.discardChoose');
+    assert.equal(combat.pendingAbilityDiscard.playerId, SEAT_B);
+    assert.throws(() => choose(combat, chooseAbilityDiscard, [handA[0]]), 'seat A cards are refused');
+    const picked = handB()[1].instanceId;
+    choose(combat, chooseAbilityDiscard, [picked]);
+    assert.equal(combat.pendingAbilityDiscard, undefined, 'the choice is answered, no soft-lock');
+    assert.ok(!handB().some(card => card.instanceId === picked));
+    assert.deepEqual(combat.players.get(SEAT_A).piles.hand.map(card => card.instanceId), handA);
+});
+
+test('co-op: a chosen card move asked by seat B resolves against seat B hand', () =>
+{
+    const { combat, handA, handB } = startChoice('fixture.trigger.moveChoose');
+    assert.equal(combat.pendingCardChoice.playerId, SEAT_B);
+    assert.throws(() => choose(combat, chooseZoneCards, [handA[0]]), 'seat A cards are refused');
+    const picked = handB()[1].instanceId;
+    choose(combat, chooseZoneCards, [picked]);
+    assert.equal(combat.pendingCardChoice, undefined, 'the choice is answered, no soft-lock');
+    assert.ok(!handB().some(card => card.instanceId === picked));
+    assert.deepEqual(combat.players.get(SEAT_A).piles.hand.map(card => card.instanceId), handA);
 });
