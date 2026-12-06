@@ -13,6 +13,7 @@ import { RequestCloseTab } from './codeClose.js';
 import { MayApplyEdits } from './codeConflict.js';
 import { BuildCrumbBar, FitCrumbBar } from './codeCrumbBar.js';
 import { DocumentOf } from './codeDocuments.js';
+import { RecordEdit } from './codeEditorModel.js';
 import { PathRange } from './codeJsonPath.js';
 import {
     EditorStays,
@@ -331,6 +332,10 @@ function refreshChrome()
 export function ShowDraftInCode(path, text)
 {
     const shown = view.area?.isConnected && view.file?.path === path;
+    if (shown && text === null)
+    {
+        view.document = DocumentOf(view.file);
+    }
     const next = text ?? view.document?.text;
     if (shown && next !== undefined && view.area.value !== next)
     {
@@ -341,26 +346,7 @@ export function ShowDraftInCode(path, text)
 
 function onInput()
 {
-    const { file, document } = view;
-    const text = currentText();
-    if (BaseOf(file.path) === undefined)
-    {
-        KeepBase(file.path, document.text);
-    }
-    SetDraft(
-        file.path,
-        text === document.text
-            ? NO_DRAFT
-            : text,
-    );
-    const broken = JsonProblem(text);
-    SetProblem(
-        file.path,
-        broken && {
-            line: broken.line,
-            message: broken.message,
-        },
-    );
+    RecordEdit(view.file, view, currentText());
     refreshChrome();
 }
 

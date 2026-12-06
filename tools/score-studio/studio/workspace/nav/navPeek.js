@@ -8,16 +8,14 @@ import { DomEvent, KeyName } from '../../kit/dom.js';
 import { ApplyEdit, RevertEdit } from '../code/codeApply.js';
 import { MayApplyEdits } from '../code/codeConflict.js';
 import { DocumentOf } from '../code/codeDocuments.js';
-import { JsonProblem } from '../code/codeModel.js';
+import { LoadShown, NeedsRefresh, RecordEdit } from '../code/codeEditorModel.js';
 import {
     BaseOf,
     DraftOf,
     EmitCodeChange,
-    KeepBase,
     OnDraftChange,
-    SetDraft,
-    SetProblem,
 } from '../code/codeState.js';
+import { OnStudioEvent, StudioEventNames } from '../../studioEvents.js';
 import { FindRecord, RecordName } from '../kinds/kindRecords.js';
 import { El } from '../kit/el.js';
 import { WorkspaceToast } from '../kit/toast.js';
@@ -90,20 +88,34 @@ class PeekSession
         this.area.setAttribute(kit.menu.ariaLabelAttribute, words('editorLabel', { name }));
         this.area.addEventListener(DomEvent.Input, () => this.OnInput());
         this.area.addEventListener(DomEvent.KeyDown, event => this.OnKeyDown(event));
-        this.stopWatching = OnDraftChange((path, text) => this.OnDraftChanged(path, text));
+        const stopDraft = OnDraftChange((path, text) => this.OnDraftChanged(path, text));
+        const stopContent = OnStudioEvent(StudioEventNames.content, () => this.OnRecordChanged());
+        const stopHistory = OnStudioEvent(StudioEventNames.history, () => this.OnRecordChanged());
+        this.stopWatching = () =>
+        {
+            stopDraft();
+            stopContent();
+            stopHistory();
+        };
         this.Show();
     }
 
     // The Code view changed this file's draft: show the same text, so there is one draft.
     OnDraftChanged(path, text)
     {
-        const next = text ?? this.recordDocument.text;
-        if (path === this.file.path && this.area.value !== next)
+        if (path !== this.file.path)
         {
-            this.area.value = next;
-            this.notice.textContent = text === null
-                ? this.recordDocument.notice
-                : words('edited');
+            return;
+        }
+        if (text === null)
+        {
+            this.Show();
+            return;
+        }
+        if (this.area.value !== text)
+        {
+            this.area.value = text;
+            this.notice.textContent = words('edited');
         }
     }
 
@@ -120,29 +132,25 @@ class PeekSession
 
     Show()
     {
-        const edited = DraftOf(this.file.path) !== undefined;
-        this.area.value = DraftOf(this.file.path) ?? this.recordDocument.text;
-        this.notice.textContent = edited
-            ? words('edited')
-            : this.recordDocument.notice;
+        this.shown = LoadShown(this.file);
+        this.area.value = this.shown.text;
+        this.notice.textContent = DraftOf(this.file.path) === undefined
+            ? this.shown.document.notice
+            : words('edited');
+    }
+
+    // The record changed (an Inspector edit, an undo): with no draft this view reloads.
+    OnRecordChanged()
+    {
+        if (NeedsRefresh(this.file, this.shown))
+        {
+            this.Show();
+        }
     }
 
     OnInput()
     {
-        const { path } = this.file;
-        const text = this.area.value;
-        if (BaseOf(path) === undefined)
-        {
-            KeepBase(path, this.recordDocument.text);
-        }
-        SetDraft(path, text === this.recordDocument.text
-            ? NO_DRAFT
-            : text);
-        const broken = JsonProblem(text);
-        SetProblem(path, broken && {
-            line: broken.line,
-            message: broken.message,
-        });
+        RecordEdit(this.file, this.shown, this.area.value);
         this.notice.textContent = words('edited');
     }
 

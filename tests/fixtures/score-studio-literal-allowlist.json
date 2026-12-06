@@ -828,6 +828,9 @@
     "tools/score-studio/studio/workspace/code/codeDocuments.js": {
       "max": 5
     },
+    "tools/score-studio/studio/workspace/code/codeEditorModel.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/code/codeFollow.js": {
       "max": 1
     },
