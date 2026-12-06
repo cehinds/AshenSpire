@@ -218,8 +218,11 @@ export function RecomputeLiveChanges()
     notify();
 }
 
-/** The records as they are now become the baseline: nothing is a live change any more. */
-export function CaptureLiveBaseline()
+/**
+ * The records as they are now become the baseline: nothing is a live change any more. The journal
+ * is what a rewind replays, so only a new fight clears it; Keep leaves it (keepJournal).
+ */
+export function CaptureLiveBaseline({ keepJournal = false } = {})
 {
     store.baseline = new Map([...snapshotRecords()].map(([key, entry]) => [
         key,
@@ -230,7 +233,10 @@ export function CaptureLiveBaseline()
     store.liveValues = new Map();
     store.defValues = new Map();
     store.acted = [];
-    store.journal = [];
+    if (!keepJournal)
+    {
+        store.journal = [];
+    }
     notify();
 }
 
