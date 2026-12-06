@@ -4,6 +4,7 @@
 import { SingleData } from './load.mjs';
 import { GameRegistries } from './gameRegistries.mjs';
 import { PlayFight } from './headlessFight.mjs';
+import { EnemySheetRow } from './enemySheetRow.mjs';
 
 const CLASS_UNLOCKS_CONFIG = 'classUnlocks';
 const ENEMIES_CONFIG = 'enemies';
@@ -36,7 +37,9 @@ function configuredEnemyIds(configs)
     {
         throw new Error(`config ${ENEMIES_CONFIG} (${broken.path}) has no enemy id`);
     }
-    return entries.map(entry => entry.data.id);
+    return entries
+        .filter(entry => EnemySheetRow.IsEnemySheet(entry.data))
+        .map(entry => entry.data.id);
 }
 
 // criteria[field] narrows the configured ids; a name outside them is a typo, so it fails here.

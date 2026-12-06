@@ -27,7 +27,7 @@ function enemySheets(configs)
             throw new Error(`enemy sheet ${entry.path} is not valid JSON: ${entry.error}`);
         }
         return entry.data;
-    });
+    }).filter(EnemySheetRow.IsEnemySheet);
 }
 
 // One fight per act and floor step the tier's level table holds; a boss has one level per act.
