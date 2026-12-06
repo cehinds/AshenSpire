@@ -19,8 +19,6 @@ import {
     ChangedPaths,
     ChangeTiming,
     CountChanges,
-    DefKeys,
-    LivePaths,
     RewindJournal,
 } from './liveEditModel.js';
 
@@ -43,6 +41,7 @@ const store = {
     journal: [],
     rewinding: false,
     keptAt: 0,
+    keptIndex: 0,
     requests: 0,
     busy: false,
 };
@@ -237,6 +236,7 @@ export function CaptureLiveBaseline({ keepJournal = false } = {})
     {
         store.journal = [];
     }
+    store.keptIndex = store.journal.length;
     notify();
 }
 
@@ -443,6 +443,35 @@ export function LiveJournal()
     return structuredClone(store.journal);
 }
 
+// The marks of edits not yet kept are what the journal says after the last Keep, as of its end.
+function deriveValueMarks(unkept)
+{
+    const changes = unkept.flatMap((entry) => entry.changes);
+    const live = new Map();
+    const defs = new Map();
+    changes.filter((change) => change.kind === patch.kinds.live).forEach((change) =>
+    {
+        live.set(change.path, {
+            path: change.path,
+            before: store.liveValues.get(change.path)?.before ?? change.value,
+            value: change.value,
+        });
+    });
+    changes.filter((change) => change.kind === patch.kinds.def).forEach((change) =>
+    {
+        const key = `${change.registry}:${change.id}:${change.path}`;
+        defs.set(key, {
+            registry: change.registry,
+            id: change.id,
+            path: change.path,
+            before: store.defValues.get(key)?.before ?? change.before,
+            value: change.value,
+        });
+    });
+    store.liveValues = live;
+    store.defValues = defs;
+}
+
 /**
  * Starts a rewind to the point after `target` commands: edits made after it are dropped, edits
  * made before it stay, and nothing is sent to the game while the fight is rebuilt. Returns the
@@ -454,10 +483,8 @@ export function PrepareRewind(target)
     const { kept, records } = RewindJournal(store.journal, target, patch.kinds.record);
     store.journal = kept;
     store.acted = store.acted.filter((entry) => entry.at <= target);
-    const liveKept = LivePaths(kept, patch.kinds.live);
-    store.liveValues = new Map([...store.liveValues].filter(([path]) => liveKept.has(path)));
-    const defsKept = DefKeys(kept, patch.kinds.def);
-    store.defValues = new Map([...store.defValues].filter(([key]) => defsKept.has(key)));
+    store.keptIndex = Math.min(store.keptIndex, kept.length);
+    deriveValueMarks(kept.slice(store.keptIndex));
     return {
         journal: structuredClone(kept),
         records,
