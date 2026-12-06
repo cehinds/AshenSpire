@@ -91,7 +91,7 @@ function startPlaying()
     );
     const lead = [
         ...journalLead,
-        ...CarriedBaselinePatches(record.baselines, journalLead, protocol.patch.kinds.record),
+        ...CarriedBaselinePatches(record.baselines, journalLead, protocol.patch.kinds),
     ];
     SendPlayDebug(watch.toGame.replay, {
         commands: [

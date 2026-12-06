@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { contentBundle } from '../src/content/index.js';
 import {
     EngineFight,
+    GameFrame,
     LaunchStudio,
     LiveBarText,
     OpenSetupPlaytest,
@@ -37,6 +38,10 @@ const LOW_HP = 3;
 const NEW_THRESHOLD = '90';
 const FIRST_THRESHOLD = 60;
 const SECOND_THRESHOLD = 30;
+const DEF_PATH = 'phases.0.pct';
+const ORIGINAL_THRESHOLD = 50;
+const RAISED_THRESHOLD = 80;
+const SHORT_COUNT = 2;
 const PASS_MESSAGE = 'PASS boss phases show, edit live, jump back and save as a Fight setup.';
 
 async function phaseText(page, suffix)
@@ -121,6 +126,82 @@ async function assertStepBackRestoresDefValue(page)
     assert.deepEqual(values, [FIRST_THRESHOLD], 'the value at that point is the one to keep');
 }
 
+// A replay saved after a kept threshold edit, shortened to before the edit, still carries the
+// field as the fight began it, and playing it puts that value back.
+async function assertShortenedReplayCarriesDefBaseline(browser, server)
+{
+    const { page, errors } = await OpenSetupPlaytest(browser, server, SETUP);
+    for (let count = 1; count <= SHORT_COUNT + 1; count += 1)
+    {
+        await RunDebugActionInStudio(page, 'healPlayer', {});
+        await WaitForCommands(page, count);
+    }
+    await page.evaluate(async (def) =>
+    {
+        const base = '/tools/score-studio/studio/playDebug/';
+        const state = await import(base + 'liveEditState.js');
+        const recorder = await import(base + 'replayRecorder.js');
+        const stream = await import(base + 'replayStream.js');
+        const player = await import(base + 'replayPlayer.js');
+        const protocol =
+            (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
+        state.SetDefValue('enemies', def.id, def.path, def.raised, def.original);
+        // The journal of a replay shortened before the edit no longer names the field.
+        const record = stream.ReplayRecordOf(
+            { name: 'saved' },
+            recorder.CurrentRecording(),
+            [],
+            state.SessionBaselines(),
+        );
+        const frame = document.getElementById('play-game-frame');
+        window.sentReplay = null;
+        frame.addEventListener('load', () =>
+        {
+            const gameWindow = frame.contentWindow;
+            const relay = gameWindow.postMessage;
+            gameWindow.postMessage = (message, ...rest) =>
+            {
+                if (message?.kind === protocol.watch.toGame.replay)
+                {
+                    window.sentReplay = message.payload;
+                }
+                return relay.call(gameWindow, message, ...rest);
+            };
+        });
+        window.defReplayDone = false;
+        player.PlayReplay(record, def.count, {
+            onDone: () =>
+            {
+                window.defReplayDone = true;
+            },
+        });
+    }, {
+        id: BOSS_ID,
+        path: DEF_PATH,
+        raised: RAISED_THRESHOLD,
+        original: ORIGINAL_THRESHOLD,
+        count: SHORT_COUNT,
+    });
+    await page.waitForFunction(() => window.defReplayDone, null, { timeout: 90000 });
+    await WaitForReplayIdle(page);
+    await Pause(1500);
+    const lead = await page.evaluate(() => window.sentReplay?.commands?.[0]?.patch ?? []);
+    assert.deepEqual(
+        lead.map((change) => [change.kind, change.registry, change.id, change.path, change.value]),
+        [['def', 'enemies', BOSS_ID, DEF_PATH, ORIGINAL_THRESHOLD]],
+        'playback installs the carried field though no journal entry names it',
+    );
+    const held = await GameFrame(page).evaluate(async ({ id, path }) =>
+    {
+        const observer = await import('/src/engine/dispatchObserver.js');
+        const registry = observer.MountedCombat().registries.enemies;
+        return path.split('.').reduce((node, part) => node?.[part], registry.get(id));
+    }, { id: BOSS_ID, path: DEF_PATH });
+    assert.equal(held, ORIGINAL_THRESHOLD, 'the replayed fight holds the original threshold');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function assertSavedAsSetup(page)
 {
     await page.locator('.sandbox-head').click();
@@ -147,6 +228,7 @@ async function run()
         await assertStepBackRestoresDefValue(page);
         await assertSavedAsSetup(page);
         assert.deepEqual(errors, []);
+        await assertShortenedReplayCarriesDefBaseline(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally

@@ -15,7 +15,14 @@ import {
     RegisterPlayDebugHandlers,
     SendPlayDebug,
 } from './playDebugChannel.js';
-import { ChangedPaths, ChangeTiming, CountChanges, RewindJournal } from './liveEditModel.js';
+import {
+    BaselineKey,
+    ChangedPaths,
+    ChangeTiming,
+    CountChanges,
+    IsDefBaseline,
+    RewindJournal,
+} from './liveEditModel.js';
 
 const { patch, watch } = protocol;
 const KIND_CARD = 'card';
@@ -224,21 +231,41 @@ export function RecomputeLiveChanges()
 // rewind that shortens the journal never drops it.
 function captureSessionBaselines(changes)
 {
-    changes
-        .filter((change) => change.kind === patch.kinds.record)
-        .forEach((change) =>
+    changes.forEach((change) =>
+    {
+        const entry = baselineOfChange(change);
+        if (entry && !store.sessionBaselines.has(BaselineKey(entry)))
         {
-            const key = keyOf(change.record, change.id);
-            const value = BaselineValueOf(change.record, change.id);
-            if (value && !store.sessionBaselines.has(key))
-            {
-                store.sessionBaselines.set(key, {
-                    record: change.record,
-                    id: change.id,
-                    value,
-                });
-            }
-        });
+            store.sessionBaselines.set(BaselineKey(entry), entry);
+        }
+    });
+}
+
+// What a change replaced as the fight began it: a record's baseline value, or a def field's
+// original (every edit carries it as `before`).
+function baselineOfChange(change)
+{
+    if (change.kind === patch.kinds.def)
+    {
+        return change.before === undefined
+            ? null
+            : {
+                registry: change.registry,
+                id: change.id,
+                path: change.path,
+                value: change.before,
+            };
+    }
+    const value = change.kind === patch.kinds.record
+        ? BaselineValueOf(change.record, change.id)
+        : null;
+    return value
+        ? {
+            record: change.record,
+            id: change.id,
+            value,
+        }
+        : null;
 }
 
 /** The fight-start value of every record this fight session has edited or adopted, for a save. */
@@ -293,7 +320,9 @@ export function CaptureLiveBaseline({ keepJournal = false } = {})
 export function AdoptReplay(record, count)
 {
     startJournal();
-    const carried = (record.baselines ?? []).map((entry) => [
+    const carried = (record.baselines ?? []).filter((entry) => !IsDefBaseline(entry)).map((
+        entry,
+    ) => [
         keyOf(entry.record, entry.id),
         baselineEntry({
             ...store.baseline.get(keyOf(entry.record, entry.id)),
@@ -303,7 +332,7 @@ export function AdoptReplay(record, count)
     store.fightBaseline = new Map([...store.baseline, ...carried]);
     (record.baselines ?? []).forEach((entry) =>
         store.sessionBaselines.set(
-            keyOf(entry.record, entry.id),
+            BaselineKey(entry),
             structuredClone(entry),
         )
     );

@@ -297,30 +297,60 @@ export function BaselinesOf(journal, recordKind, baselineOf)
  * from those the lead patches already set. A card the journal never mentions (a replay shortened to
  * before its edit) still needs its original, or the game's edited copy would play.
  */
-export function CarriedBaselinePatches(baselines, lead, recordKind)
+export function CarriedBaselinePatches(baselines, lead, kinds)
 {
-    const covered = new Set(
-        lead
-            .filter((patchChange) => patchChange.kind === recordKind)
-            .map((patchChange) => RecordKey(patchChange.record, patchChange.id)),
-    );
+    const covered = new Set(lead.map((patchChange) => patchKey(patchChange)));
     return (baselines ?? [])
-        .filter((entry) => !covered.has(RecordKey(entry.record, entry.id)))
-        .map((entry) => (
-            {
-                kind: recordKind,
-                record: entry.record,
-                id: entry.id,
-                value: entry.value,
-            }
-        ));
+        .map((entry) => baselinePatch(entry, kinds))
+        .filter((patchChange) => !covered.has(patchKey(patchChange)));
+}
+
+// A def baseline names its registry and field; a record baseline names its record kind.
+export function IsDefBaseline(entry)
+{
+    return entry.registry !== undefined;
+}
+
+function baselinePatch(entry, kinds)
+{
+    return IsDefBaseline(entry)
+        ? {
+            kind: kinds.def,
+            registry: entry.registry,
+            id: entry.id,
+            path: entry.path,
+            value: entry.value,
+        }
+        : {
+            kind: kinds.record,
+            record: entry.record,
+            id: entry.id,
+            value: entry.value,
+        };
+}
+
+function patchKey(patchChange)
+{
+    return patchChange.registry === undefined
+        ? RecordKey(patchChange.record, patchChange.id)
+        : defKey(patchChange);
+}
+
+/** The key one baseline is kept under: a record's kind and id, or a def field's path too. */
+export function BaselineKey(entry)
+{
+    return IsDefBaseline(entry)
+        ? defKey(entry)
+        : RecordKey(entry.record, entry.id);
 }
 
 /** A lookup over the baselines a replay carries, in the shape `baselineOf` takes. */
 export function BaselineLookup(baselines)
 {
     const byKey = new Map(
-        (baselines ?? []).map((entry) => [RecordKey(entry.record, entry.id), entry.value]),
+        (baselines ?? []).filter((entry) => !IsDefBaseline(entry)).map((
+            entry,
+        ) => [RecordKey(entry.record, entry.id), entry.value]),
     );
     return (record, id) => byKey.get(RecordKey(record, id)) ?? null;
 }
