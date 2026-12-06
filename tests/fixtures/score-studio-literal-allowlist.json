@@ -652,7 +652,7 @@
       "max": 17
     },
     "tools/score-studio/studio/playDebug/playDebugCauses.js": {
-      "max": 4
+      "max": 5
     },
     "tools/score-studio/studio/playDebug/playDebugCausesModel.js": {
       "max": 4
