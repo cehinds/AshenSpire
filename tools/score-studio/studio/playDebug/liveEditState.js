@@ -4,6 +4,7 @@
 import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import timing from './liveTiming.json' with { type: 'json' };
 import { state } from '../studioState.js';
+import { NormalizeStudioCard } from '../cardModel.js';
 import { OnStudioEvent, StudioEventNames } from '../studioEvents.js';
 import { OutputLog } from '../workspace/hosted/outputLog.js';
 import { StudioText } from '../../studioText.js';
@@ -75,6 +76,13 @@ function snapshotRecords()
     return records;
 }
 
+function normalized(kind, record)
+{
+    return kind === KIND_CARD
+        ? NormalizeStudioCard(clone(record))
+        : record;
+}
+
 function baselineEntry(entry)
 {
     return {
@@ -115,7 +123,10 @@ function recordChanges()
         {
             return;
         }
-        const paths = ChangedPaths(before.record, entry.record);
+        // Studio fills in a card's kind tag when it opens one; that is not an edit, so both sides are normalized.
+        const wasRecord = normalized(entry.kind, before.record);
+        const nowRecord = normalized(entry.kind, entry.record);
+        const paths = ChangedPaths(wasRecord, nowRecord);
         if (paths.length === NONE)
         {
             return;
@@ -128,7 +139,7 @@ function recordChanges()
             paths,
             timing: ChangeTiming(entry.kind, paths),
             before: before.record,
-            record: clone(entry.record),
+            record: clone(nowRecord),
         });
     });
     return found;
