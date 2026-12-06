@@ -3,7 +3,6 @@
 import debug from '../config/debug.json' with { type: 'json' };
 import hosted from '../config/hosted.json' with { type: 'json' };
 import { KitFrame } from '../kit/kitHost.js';
-import { PlacedPanel } from '../panels/panelsQueries.js';
 import {
     GetPanels,
     Subscribe as OnPanelsChange,
@@ -20,6 +19,7 @@ import {
     LabelRegistry,
     LabelStore,
 } from './labels/labelRuntime.js';
+import { PaneShown } from './labels/labelsPaneShown.js';
 import { CreateScanGate } from './labels/labelScanGate.js';
 import {
     StartLabelScanner,
@@ -53,7 +53,7 @@ function queueRefresh()
 
 function labelsWanted()
 {
-    return labelUsers.toggles.some(IsToggleOn) || PlacedPanel(GetPanels(), hosted.labels.pane);
+    return labelUsers.toggles.some(IsToggleOn) || PaneShown(GetPanels(), hosted.labels.pane);
 }
 
 function createScannerGate()

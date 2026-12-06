@@ -927,6 +927,9 @@
     "tools/score-studio/studio/workspace/debug/labels/labelsPane.js": {
       "max": 11
     },
+    "tools/score-studio/studio/workspace/debug/labels/labelsPaneShown.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/workspace/debug/labels/labelsTreeView.js": {
       "max": 12
     },
