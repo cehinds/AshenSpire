@@ -125,6 +125,7 @@
     "save": {
       "$note": "The toast after the label parents are sent to the Studio server.",
       "saved": "Saved where the labels sit.",
+      "reloaded": "The labels file changed on disk, so it was reloaded and your change kept on top of it.",
       "failed": "Kept in this browser only: {error}"
     }
   }

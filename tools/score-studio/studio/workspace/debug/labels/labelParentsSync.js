@@ -1,0 +1,74 @@
+// Reads and saves the shared parent mapping file. A save the server refuses as stale (the file
+// changed on disk) rereads the file, merges what the user changed into it and saves that next.
+import { MergeMappings } from './labelParentsMerge.js';
+
+/**
+ * api: { ReadFile, SaveFile }; store: { Mapping, AdoptMapping, ClearStoredMapping };
+ * settings: { file, indent }; tell(key, tokens) shows a toast.
+ */
+export function CreateParentsSync({ api, store, settings, tell })
+{
+    let baseText = '';
+
+    function fileText(mapping)
+    {
+        const shared = JSON.parse(baseText);
+        return `${JSON.stringify({
+            $note: shared.$note,
+            parents: mapping.parents,
+            groups: mapping.groups,
+        }, null, settings.indent)}\n`;
+    }
+
+    async function reloadAndMerge()
+    {
+        const base = JSON.parse(baseText);
+        baseText = await api.ReadFile(settings.file);
+        store.AdoptMapping(MergeMappings(base, store.Mapping(), JSON.parse(baseText)));
+        tell('reloaded');
+    }
+
+    async function onFailure(error)
+    {
+        if (!error.stale)
+        {
+            tell('failed', { error: error.message });
+            return;
+        }
+        try
+        {
+            await reloadAndMerge();
+        }
+        catch (reloadError)
+        {
+            tell('failed', { error: reloadError.message });
+        }
+    }
+
+    return {
+        /** Reads the file and adopts it as the mapping; throws when it cannot be read. */
+        async Load()
+        {
+            baseText = await api.ReadFile(settings.file);
+            store.AdoptMapping(JSON.parse(baseText));
+        },
+        /** Saves the mapping; true when the file took it. */
+        async Save()
+        {
+            try
+            {
+                const text = fileText(store.Mapping());
+                await api.SaveFile(settings.file, text, baseText);
+                baseText = text;
+                store.ClearStoredMapping();
+                tell('saved');
+                return true;
+            }
+            catch (error)
+            {
+                await onFailure(error);
+                return false;
+            }
+        },
+    };
+}
