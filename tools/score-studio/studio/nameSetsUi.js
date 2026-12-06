@@ -36,9 +36,10 @@ import {
     MaybeById,
 } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
+import { StorageKeys } from './kit/storage.js';
 
 // Saved name sets, kept apart from the draft so they survive a clean or exported draft.
-const NAME_SETS_STORAGE_KEY = 'ashenspire:scoreStudioNameSets:v1';
+const NAME_SETS_STORAGE_KEY = StorageKeys.nameSets;
 const EMPTY_SETS_JSON = '[]';
 const NAMES_FILE_TYPE = 'application/json';
 const JSON_INDENT = 2;

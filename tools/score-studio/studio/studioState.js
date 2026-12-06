@@ -6,8 +6,9 @@ import {
 import { DEFAULT_NAME_SET_ID } from '../nameSets.js';
 import { GalleryKind } from '../workingContext.js';
 import { StudioText } from '../studioText.js';
+import { StorageKeys } from './kit/storage.js';
 
-export const PATH_STORAGE_KEY = 'ashenspire:scoreStudioPath:v1';
+export const PATH_STORAGE_KEY = StorageKeys.studioPath;
 const DEFAULT_REPO_PATH = 'content/source/scoring.json';
 const ART_LAYERS_VERSION = 1;
 const DEFAULT_CARD_ART_LAYER = Object.freeze({

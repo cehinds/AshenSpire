@@ -14,10 +14,11 @@ import { RefreshInspectorScoreInPlace } from './inspectorScore.js';
 import { TextFromEffects } from './effectText.js';
 import { UpgradePreview } from './upgradePreview.js';
 import { KeepAuthoredUpgrade } from './upgradeBlock.js';
+import { StorageKeys } from './kit/storage.js';
 
 // Card text Auto: while on, every feature edit rewrites the card text from its effects.
 // Typing in the text box turns it off, so the designer's own words are never overwritten.
-export const AUTO_TEXT_KEY = 'ashenspire:scoreStudioAutoText:v1';
+export const AUTO_TEXT_KEY = StorageKeys.autoText;
 const AUTO_TEXT_TOGGLE_ID = 'toggle-auto-text';
 const TEXT_INPUT_ID = 'edit-text';
 const INSPECTOR_PREVIEW_ID = 'inspector-card-preview';
