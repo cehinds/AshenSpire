@@ -34,7 +34,11 @@ A receipt here names the pull request that landed a change; inventing one to fit
 
 ## 2026-12-06
 
+<<<<<<< HEAD
 - **Score Studio playtest debugger** ([#3303](https://github.com/cehinds/AshenSpire/pull/3303), `0.7.5.524`). Watch a live fight, change values and keep or revert them, step back with the same dice, and scrub and edit boss phases. Keep checks a boss sheet before saving it.
+=======
+- **Score Studio playtest debugger** ([#3303](https://github.com/cehinds/AshenSpire/pull/3303), `0.7.5.526`). Watch a live fight, change values and keep or revert them, step back with the same dice, and scrub and edit boss phases. Keep checks a boss sheet before saving it.
+>>>>>>> origin/feature/StudioPlaytestDebugger
 - **Fight replay check fixed** ([#3301](https://github.com/cehinds/AshenSpire/pull/3301), `0.7.5.526`). The recorded fights were re-saved after a formula change moved their version stamp. No fight plays out differently.
 - **Score Studio reads storage keys from config** ([#3302](https://github.com/cehinds/AshenSpire/pull/3302), `0.7.5.524`). Every Score Studio browser storage key now comes from `studio/config/storage.json` through one helper, and tests read the same config. Drafts and settings stay where they were.
 - **Score Studio wires every control from JSON** ([#3299](https://github.com/cehinds/AshenSpire/pull/3299), `0.7.5.522`). The last hand-wired Score Studio listeners now come from each part's JSON table, so menus, shortcuts and buttons can be changed without code. Nothing looks or works differently.
