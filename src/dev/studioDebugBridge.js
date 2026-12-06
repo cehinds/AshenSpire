@@ -364,6 +364,25 @@ function createBridge(win, params, builders)
     // observed, recorded and replayed like any other.
     function runDebugAction(payload)
     {
+        try
+        {
+            queueDebugAction(payload);
+        }
+        catch (error)
+        {
+            post(act.toStudio.result, {
+                requestId: payload?.requestId,
+                action: payload?.action,
+                args: payload?.args ?? {},
+                ok: false,
+                message: error.message,
+                revert: null,
+            });
+        }
+    }
+
+    function queueDebugAction(payload)
+    {
         const combat = view.combat;
         const spec = DebugActionSpec(payload.action);
         const plain = spec.steps.find((step) => step.intent)?.intent;

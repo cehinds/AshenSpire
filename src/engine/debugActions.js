@@ -7,6 +7,8 @@ import { MoveCardsById } from './cardZones.js';
 const ARG_MARK = '$';
 const PILE_NAMES = ['draw', 'hand', 'discard', 'exhaust'];
 const NONE = 0;
+const CAPTURED_PREFIX = 'captured.';
+const PATH_SEPARATOR = '.';
 const NEGATIVE = 'negative';
 const POSITIVE = 'positive';
 
@@ -41,6 +43,12 @@ function derivedValues(combat, spec, args, target)
     const derived = {};
     Object.entries(spec.derive ?? {}).forEach(([name, rule]) =>
     {
+        if (rule.status !== undefined)
+        {
+            const held = target.statuses?.[args[rule.status]]?.stacks ?? NONE;
+            derived[name] = Number(args[rule.to]) - held;
+            return;
+        }
         if (rule.set !== undefined)
         {
             const wanted = Math.min(Number(args[rule.set]), target[rule.max]);
@@ -52,11 +60,20 @@ function derivedValues(combat, spec, args, target)
     return derived;
 }
 
+function pathValue(root, path)
+{
+    return path.split(PATH_SEPARATOR).reduce((value, key) => value?.[key], root);
+}
+
 function valueOf(template, scope)
 {
     if (typeof template === 'string' && template.startsWith(ARG_MARK))
     {
         const name = template.slice(ARG_MARK.length);
+        if (name.startsWith(CAPTURED_PREFIX))
+        {
+            return pathValue(scope.captured, name.slice(CAPTURED_PREFIX.length));
+        }
         return name in scope.derived
             ? scope.derived[name]
             : scope.args[name];
@@ -153,10 +170,41 @@ function scopeOf(combat, spec, args)
     };
 }
 
+function checkArg(combat, name, kind, value)
+{
+    const refuse = (what) =>
+    {
+        throw new Error(`Argument '${name}' must be ${what}`);
+    };
+    if (typeof kind === 'object' && kind.type === 'number')
+    {
+        const ok = typeof value === 'number' && Number.isFinite(value)
+            && (!kind.whole || Number.isInteger(value)) && value >= kind.min && value <= kind.max;
+        return ok || refuse(`a whole number from ${kind.min} to ${kind.max}`);
+    }
+    const checks = {
+        fighter: () => [combat.player, ...(combat.enemies ?? [])].some((own) => own?.id === value),
+        instance: () => PILE_NAMES.some((pile) => combat.piles[pile].some((own) => own.instanceId === value)),
+        status: () => typeof value === 'string' && combat.registries.statuses.has(value),
+        card: () => typeof value === 'string' && combat.registries.cards.has(value),
+        pile: () => registry.argTypes.piles.includes(value),
+        flagOrNull: () => value === null || typeof value === 'boolean',
+        listOrNull: () => value === null || Array.isArray(value),
+    };
+    return !Object.hasOwn(checks, kind) || checks[kind]() || refuse(`a known ${kind}`);
+}
+
+function checkArgs(combat, spec, args)
+{
+    Object.entries(spec.args ?? {}).forEach(([name, kind]) => checkArg(combat, name, kind, args[name]));
+}
+
 /** The named action of a debug command; throws on an unknown id. */
 export function DebugActionSpec(id)
 {
-    const spec = registry.actions[id];
+    const spec = Object.hasOwn(registry.actions, id)
+        ? registry.actions[id]
+        : null;
     if (!spec)
     {
         throw new Error(`Unknown debug action '${id}'`);
@@ -171,11 +219,35 @@ export function DebugActionSpec(id)
 export function RunDebugAction(combat, intent, hooks)
 {
     const spec = DebugActionSpec(intent.action);
+    checkArgs(combat, spec, intent.args ?? {});
     const scope = scopeOf(combat, spec, intent.args ?? {});
     spec.steps.forEach((step) => runStep(combat, spec, step, scope, hooks));
 }
 
-/** The debugAction intent that takes this one back, worked out before it runs, or null. */
+// What the fight holds now of what an action will change, as the capture of its spec says.
+function capturedValues(combat, spec, args, scope)
+{
+    return Object.fromEntries(Object.entries(spec.capture ?? {}).map(([name, rule]) =>
+    {
+        if (rule.fighter)
+        {
+            return [name, scope.entity[rule.fighter]];
+        }
+        if (rule.status)
+        {
+            return [name, scope.entity.statuses?.[valueOf(rule.status, scope)]?.stacks ?? NONE];
+        }
+        const { card } = instanceOf(combat, args.cardInstanceId);
+        return [name, Object.fromEntries(rule.instance.map((field) => [
+            field,
+            card[field] === undefined
+                ? null
+                : structuredClone(card[field]),
+        ]))];
+    }));
+}
+
+/** The debugAction intent that puts back what this one changes, worked out before it runs, or null. */
 export function RevertOf(combat, intent)
 {
     const spec = DebugActionSpec(intent.action);
@@ -185,24 +257,11 @@ export function RevertOf(combat, intent)
     }
     const args = intent.args ?? {};
     const scope = scopeOf(combat, spec, args);
-    const was = (field) => scope.entity[field];
-    const statusHeld = (status) => scope.entity.statuses?.[status]?.stacks ?? NONE;
-    const revertArgs = Object.fromEntries(Object.entries(spec.revert.args).map(([name, value]) =>
-    {
-        if (value?.was === 'status')
-        {
-            return [name, statusHeld(args.status)];
-        }
-        if (value?.was)
-        {
-            return [name, was(value.was)];
-        }
-        return [name, valueOf(value, scope)];
-    }));
+    scope.captured = capturedValues(combat, spec, args, scope);
     return {
         type: registry.intentType,
         action: spec.revert.action,
-        args: revertArgs,
+        args: valueOf(spec.revert.args, scope),
     };
 }
 

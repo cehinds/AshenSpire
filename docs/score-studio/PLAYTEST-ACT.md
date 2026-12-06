@@ -11,7 +11,9 @@ Live edits of records are in [PLAYTEST-LIVE-EDITS.md](PLAYTEST-LIVE-EDITS.md); t
 - What each action does is `src/engine/debugActions.json`: `args`, `derive` (values worked out from the fight) and `steps`.
 - A step is an `effect` (an existing opcode such as `loseHp`, `heal`, `applyStatus`, `removeStatus`, `addCard`, `draw`, `gainEnergy`, queued and drained by the engine), a `zoneMove` (the card-zone move the card opcodes use), a `call` (a named engine function: `forceMove`, `upgradeInstance`) or an `intent` (a plain command, as Skip turn runs `endTurn`).
 - `src/engine/debugActions.js` runs them; `combat.js` handles the `debugAction` intent. A step is never a direct write to the fight's state, except a card's upgraded flag, which the engine's own upgrade opcode also sets.
-- `revert` names the action that takes it back. The game works it out before the action runs (the HP it had, the stacks held) and sends it with the result.
+- `capture` names what the fight holds that the action will change (a fighter field, the stacks of a status, the upgrade fields of a card). `revert` is a restore action that sets exactly those back (`setHp`, `restoreStatus`, `restoreCard`), never a fixed inverse. The game captures before the action runs and sends the revert with the result.
+- Arguments are checked before an action runs: numbers are whole and inside the `min` and `max` of the action's `args`, and fighters, cards, statuses and piles must exist. A refusal comes back as `ok: false` with its reason and changes nothing.
+- Upgrade calls the game's own upgrade service: with card ranks on (Core) it adds the next step, otherwise it switches on the single authored upgrade and refuses a card already upgraded.
 
 ## Menus and tables (`studio/playDebug/playActions.json`)
 
@@ -40,3 +42,8 @@ Live edits of records are in [PLAYTEST-LIVE-EDITS.md](PLAYTEST-LIVE-EDITS.md); t
 - An action that has a revert counts as a live change in the Playtest bar and is taken back, newest first, by Revert all. Keep forgets them.
 - Kill, Force next card, Discard, Exhaust, Move to top, Duplicate, add card, the sandbox actions and Skip turn have no revert: they are one way and are not counted.
 - A debug action is a command, so a replay records it and plays it again; `tests/studio-play-replay.test.mjs` replays a fight with debug actions and compares every command's event digest.
+
+## Things to know
+
+- A card patched by a live edit stays patched in later fights of the same Playtest session until the game reloads. The bar's tooltip says so.
+- Action ids and move ids are looked up by own keys, so a name like `constructor` is refused.

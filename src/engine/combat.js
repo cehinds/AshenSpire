@@ -182,6 +182,7 @@ import { reconcileWardBlock } from '../model/blockPresentation.js';
 
 import * as A from './actions.js';
 import * as DebugActions from './debugActions.js';
+import { applyFreeCardUpgrade, cardUpgradeStepsOn } from '../model/cardUpgradeService.js';
 import { spellCardCostSurcharge } from '../model/combatCardProfile.js';
 import {
     CardChargeRules,
@@ -1008,31 +1009,61 @@ const debugActionHooks = {
     drain: (combat) => drainQueue(combat),
     calls: {
         forceMove: (combat, scope) => ForceEnemyMove(combat, scope.entity, scope.args.moveId),
-        upgradeInstance: (combat, scope) => SetInstanceUpgraded(combat, scope.args.cardInstanceId, true),
-        downgradeInstance: (combat, scope) => SetInstanceUpgraded(combat, scope.args.cardInstanceId, false),
+        upgradeInstance: (combat, scope) => UpgradeInstance(combat, scope.args.cardInstanceId),
+        restoreInstance: (combat, scope) => RestoreInstance(combat, scope.args),
     },
 };
 
-function SetInstanceUpgraded(combat, instanceId, upgraded)
+// Puts a card's upgrade fields back as a debug action captured them; null means the field was absent.
+function RestoreInstance(combat, args)
+{
+    const card = Object.values(combat.piles).flat()
+        .find((own) => own.instanceId === args.cardInstanceId);
+    if (!card)
+    {
+        throw new Error(`No card '${args.cardInstanceId}' in play`);
+    }
+    ['upgraded', 'upgradeSteps'].forEach((field) =>
+    {
+        if (args[field] === null || args[field] === undefined)
+        {
+            delete card[field];
+            return;
+        }
+        card[field] = structuredClone(args[field]);
+    });
+    combat.emit('cardModified', { cardInstanceId: card.instanceId, cardId: card.cardId, changes: { restored: true } });
+}
+
+// An upgrade the way the game gives one: with card ranks on (Core) the next step of the upgrade
+// service is added, otherwise the single authored upgrade is switched on.
+function UpgradeInstance(combat, instanceId)
 {
     const card = Object.values(combat.piles).flat().find((own) => own.instanceId === instanceId);
     if (!card)
     {
         throw new Error(`No card '${instanceId}' in play`);
     }
-    if (upgraded && !combat.registries.cards.get(card.cardId).upgrade && !card.upgraded)
+    if (cardUpgradeStepsOn(combat))
     {
-        throw new Error('That card has no upgrade authored');
+        applyFreeCardUpgrade(combat.run ?? combat, combat.registries, card);
     }
-    card.upgraded = upgraded;
-    combat.emit('cardModified', { cardInstanceId: instanceId, cardId: card.cardId, changes: { upgraded } });
+    else if (card.upgraded || !combat.registries.cards.get(card.cardId).upgrade)
+    {
+        throw new Error('That card cannot be upgraded.');
+    }
+    else
+    {
+        card.upgraded = true;
+    }
+    combat.emit('cardModified', { cardInstanceId: instanceId, cardId: card.cardId, changes: { upgraded: true } });
 }
 
 /** Makes this enemy's next move the named one, as its shown intent (a debug action). */
 export function ForceEnemyMove(combat, enemy, moveId)
 {
     const def = EnemyDefinitionOf(combat.registries, enemy);
-    if (enemy.kind !== 'enemy' || !enemy.alive || !def.moves[moveId])
+    if (enemy.kind !== 'enemy' || !enemy.alive || !Object.hasOwn(def.moves, moveId))
     {
         throw new Error(`Cannot force move '${moveId}'`);
     }
