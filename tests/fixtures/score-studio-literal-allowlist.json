@@ -774,6 +774,9 @@
     "tools/score-studio/studio/playDebug/replaysPane.js": {
       "max": 35
     },
+    "tools/score-studio/studio/playDebug/sessionReplay.js": {
+      "max": 0
+    },
     "tools/score-studio/studio/playDebug/watchExpression.js": {
       "max": 17
     },
@@ -1976,6 +1979,9 @@
     },
     "tools/score-studio/studio/workspace/panels/panelsWellGrid.js": {
       "max": 6
+    },
+    "tools/score-studio/studio/workspace/panels/panelsWellNewTab.js": {
+      "max": 0
     },
     "tools/score-studio/studio/workspace/panels/panelsZones.js": {
       "max": 0

@@ -12,6 +12,7 @@ import { Ids, ONE } from './panelsShared.js';
 import { GetPanels, GetWellPinned } from './panelsStore.js';
 import { FillGalleryGrid } from './panelsWellGrid.js';
 import { WellTabMenu } from './panelsTabMenus.js';
+import { BuildWellNewTabButton } from './panelsWellNewTab.js';
 import {
     CloseWellTabs,
     SelectWellTab,
@@ -61,6 +62,7 @@ function wellStrip(panels, group)
         RunPanelsHook(PanelsHooks.tabDrawn, tab, id, group.id);
         strip.append(tab);
     });
+    strip.append(BuildWellNewTabButton(group.id));
     return strip;
 }
 
