@@ -16,14 +16,14 @@ body.studio-body .ce-toolbar {
   border-bottom: 1px solid var(--st-border);
   background: var(--st-surface);
 }
-body.studio-body .ce-toolbar > button,
-body.studio-body .ce-toolbar > .ce-status {
+body.studio-body .ce-toolbar > button {
   flex: 0 0 auto;
   white-space: nowrap;
 }
 body.studio-body .ce-section-select { flex: 1 1 170px; min-width: 150px; max-width: 260px; }
+body.studio-body .ce-toolbar > .ce-status,
 body.studio-body .ce-status {
-  flex: 1;
+  flex: 1 1 120px;
   min-width: 0;
   color: var(--st-muted);
   white-space: nowrap;
@@ -554,9 +554,10 @@ body.studio-body :is(#studio-customization-pane, :where(.d-page) #tab-content) .
   gap: 6px;
   margin-top: 10px;
 }
-body.studio-body .ce-mod-target { flex: 1 1 160px; min-width: 130px; }
-body.studio-body .ce-mod-op { flex: 0 0 54px; }
-body.studio-body .ce-mod-delta { flex: 0 0 70px; }
-body.studio-body .ce-mod-cond { flex: 1 1 130px; min-width: 110px; }
-body.studio-body .ce-mod-cond-value { flex: 0 1 110px; min-width: 80px; }
+body.studio-body .ce-row > .ce-control.ce-mod-target { flex: 1 1 160px; min-width: 130px; }
+body.studio-body .ce-row > .ce-control.ce-mod-op { flex: 0 0 54px; }
+body.studio-body .ce-row > input[type="number"].ce-control.ce-mod-delta { flex: 0 0 70px; }
+body.studio-body .ce-row > .ce-control.ce-mod-cond { flex: 1 1 130px; min-width: 110px; }
+body.studio-body .ce-row > .ce-control.ce-mod-cond-value { flex: 0 1 110px; min-width: 80px; }
 body.studio-body .ce-triggers-field { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+body.studio-body .ce-triggers-field .add-link { opacity: 1; pointer-events: auto; }

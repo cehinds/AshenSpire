@@ -1124,6 +1124,9 @@
           "path": "modifiers",
           "label": "Modifiers",
           "type": "modifiers",
+          "from": {
+            "section": "attributes"
+          },
           "omitEmpty": true,
           "hint": "Passive or conditional stat, pool, block, and damage modifiers."
         },

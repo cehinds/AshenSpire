@@ -14,9 +14,21 @@
     "item": "item"
   },
   "defaultMatchPowerScore": true,
+  "signatureSeparator": ":",
+  "types": {
+    "string": "string",
+    "object": "object"
+  },
+  "contentPaths": {
+    "attributes": "content/source/attributes.json",
+    "statuses": "content/source/statuses.json",
+    "keywords": "content/source/keywords.json",
+    "stances": "content/source/stances.json",
+    "featuresPrefix": "content/source/features/",
+    "gameJsonSuffix": "/game.json"
+  },
   "dom": {
     "bannerId": "studio-feature-audit-banner",
-    "galleryHostId": "gallery",
     "dialogId": "studio-feature-audit-dialog",
     "headingId": "studio-feature-audit-heading",
     "ariaLabelledBy": "aria-labelledby",

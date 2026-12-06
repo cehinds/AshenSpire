@@ -105,7 +105,7 @@
   .d-view { justify-self: end; flex: none; }
   .d-head.tight [data-lbl="D6"], .d-head.tight [data-lbl="D7"], .d-head.tight .d-sep { display: none; }
   .d-card > * { flex: none; }
-  .d-card > .name-edit { flex: 0 1 auto; min-width: 0; }
+  .d-card > .name-edit { flex: 0 1 auto; min-width: 36px; }
   .d-views { grid-column: 1 / -1; grid-row: 2; flex-wrap: wrap; }
   .d-right { justify-self: end; }
 
