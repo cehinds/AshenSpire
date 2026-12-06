@@ -98,15 +98,15 @@ function currentOf(pools)
  */
 export function FightSetupOf(description, recording, id, name)
 {
-    const hand = description.hand ?? [];
     return {
         id,
         name,
         player: {
             class: description.classId,
             deck: description.deck,
-            ...(hand.length > NONE
-                ? { startingHand: hand }
+            // An empty hand is saved as [], so loading deals no cards rather than a normal hand.
+            ...(Array.isArray(description.hand)
+                ? { startingHand: description.hand }
                 : {}),
             ...(whenWhole(description.pools?.maxHp) ? { maxHp: description.pools.maxHp } : {}),
             ...(whenWhole(description.pools?.maxMana)

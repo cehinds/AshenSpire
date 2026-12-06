@@ -129,11 +129,10 @@
       "label": "Starting hand",
       "type": "list",
       "itemType": "text",
-      "omitEmpty": true,
       "suggest": {
         "file": "games/ashenspire/packs/core/cards.json"
       },
-      "hint": "Cards held at the start. Empty: the usual opening draw."
+      "hint": "Cards held at the start. Leave out for the usual opening draw; an empty list deals no cards."
     },
     {
       "path": "player.handSize",

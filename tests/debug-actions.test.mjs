@@ -11,6 +11,7 @@ import { createRunCombat } from '../src/engine/runCombat.js';
 import { dispatch } from '../src/engine/combat.js';
 import { RevertOf } from '../src/engine/debugActions.js';
 import { serializeCombatSnapshot } from '../src/engine/combatSnapshot.js';
+import { ashenBlightBonuses, chooseAshenBlightFeat, payAshenBlight } from '../src/engine/ashenBlight.js';
 
 const SEED = 11;
 const CLASS_ID = 'reaver';
@@ -64,7 +65,7 @@ test('every action in the registry names steps and a revert that is itself an ac
     });
 });
 
-test('set HP lowers and raises an enemy through loseHp and heal', () =>
+test('set HP lowers and raises an enemy to the HP asked', () =>
 {
     const combat = seededFight();
     const enemy = combat.enemies[FIRST];
@@ -549,4 +550,69 @@ test('Set HP to 0 is refused with the Kill reason and changes nothing', () =>
     }), /Kill/);
     assert.equal(enemy.hp, before);
     assert.equal(enemy.alive, true);
+});
+
+test('Force next card drops the counter an earlier forced move armed', () =>
+{
+    const registries = createRegistries(contentBundle);
+    const run = createRunState({
+        registries,
+        classId: CLASS_ID,
+        seed: SEED,
+        combatExpansionVersion: EXPANSION_VERSION,
+    });
+    const combat = createRunCombat({
+        registries,
+        run,
+        rng: createRng(SEED),
+        enemyIds: ['gildedKnight'],
+    });
+    const enemy = combat.enemies[FIRST];
+    const force = (moveId) => act(combat, 'forceMove', {
+        targetId: enemy.id,
+        moveId,
+    });
+    force('parry');
+    assert.ok(enemy.combatCounter, 'parry arms a counter');
+    force('rally');
+    assert.equal(enemy.intent.moveId, 'rally');
+    assert.equal(enemy.combatCounter, undefined);
+});
+
+test('Set HP and its revert ignore the Survivor restoration bonus and its allowance', () =>
+{
+    const START_HP = 40;
+    const SET_HP = 20;
+    const ASHEN_BLIGHT_PAYMENT = 25;
+    const combat = seededFight();
+    const { player } = combat;
+    payAshenBlight(combat, player, {
+        amount: ASHEN_BLIGHT_PAYMENT,
+        receiptId: 'debug-test',
+        combatKey: 'debug-test',
+    });
+    chooseAshenBlightFeat(combat, player, {
+        threshold: ASHEN_BLIGHT_PAYMENT,
+        path: 'survivor',
+    });
+    assert.ok(ashenBlightBonuses(player).restorationBonusPct > 0, 'the feat is live');
+    player.maxHp = Math.max(player.maxHp, START_HP);
+    player.hp = START_HP;
+    const allowanceBefore = JSON.stringify(player.ashenBlightCombat?.used);
+    const back = RevertOf(combat, {
+        type: TYPE,
+        action: 'setHp',
+        args: {
+            targetId: player.id,
+            value: SET_HP,
+        },
+    });
+    act(combat, 'setHp', {
+        targetId: player.id,
+        value: SET_HP,
+    });
+    assert.equal(player.hp, SET_HP);
+    act(combat, back.action, back.args);
+    assert.equal(player.hp, START_HP);
+    assert.equal(JSON.stringify(player.ashenBlightCombat?.used), allowanceBefore);
 });
