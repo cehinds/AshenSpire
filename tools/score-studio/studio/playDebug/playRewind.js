@@ -35,7 +35,8 @@ import {
 import { SetBreakpointsReplaying } from './breakpointHits.js';
 import { IsReplaying, PlayReplay } from './replayPlayer.js';
 import { SessionState } from './fightSession.js';
-import { ReplayRecordOf, ReplaySteps } from './replayStream.js';
+import { ReplaySteps } from './replayStream.js';
+import { SessionReplayRecord } from './sessionReplay.js';
 import { AddReplay } from './replayStore.js';
 
 const TEXT_ROOT = 'workspaceHosted.rewind';
@@ -342,16 +343,13 @@ export function RestartFromHere()
     }
     const recording = CurrentRecording();
     const count = recording.commands.length;
-    const saved = AddReplay(ReplayRecordOf(
+    const saved = AddReplay(SessionReplayRecord(
         {
             name: words('restartName', { count }),
             notes: words('restartNotes'),
             created: new Date().toISOString(),
         },
         recording,
-        LiveJournal(),
-        SessionBaselines(),
-        KeptActions(),
     ));
     say('restartSaved', { name: saved.name });
     rebuildAt(recording, count);

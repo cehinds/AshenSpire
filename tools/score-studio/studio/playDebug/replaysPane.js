@@ -13,8 +13,7 @@ import {
 } from './paneKit.js';
 import { ReplayWords } from './playWatchWords.js';
 import { PlayReplay } from './replayPlayer.js';
-import { ReplayRecordOf } from './replayStream.js';
-import { LiveJournal, SessionBaselines } from './liveEditState.js';
+import { SessionReplayRecord } from './sessionReplay.js';
 import protocol from '../../../../src/dev/studioDebugProtocol.json' with { type: 'json' };
 import {
     CurrentRecording,
@@ -86,15 +85,13 @@ async function saveRecording()
     {
         return;
     }
-    AddReplay(ReplayRecordOf(
+    AddReplay(SessionReplayRecord(
         {
             name: answer.name.trim(),
             notes: answer.notes.trim(),
             created: new Date().toISOString(),
         },
         recording,
-        LiveJournal(),
-        SessionBaselines(),
     ));
     toast('saved', { name: answer.name.trim() });
 }
