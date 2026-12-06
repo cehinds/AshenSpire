@@ -17,10 +17,13 @@ import { CreatePatcher } from '../src/dev/studioDebugPatch.js';
 
 const { toGame, kinds } = protocol.patch;
 const SEED = 311;
-const CARD_ID = 'core.strike';
 const INSTANCE_ID = 'patch-test-card';
 const BIG_AMOUNT = 40;
 const FIRST = 0;
+
+// A basic attack of the Core profile, found by what it does, so no card id is written here.
+const CARD_ID = resolveGameProfile('core').content.cards
+    .find((card) => card.effects?.some((effect) => effect.op === 'damage'))?.id;
 
 function coreFight()
 {
