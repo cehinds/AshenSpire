@@ -3,6 +3,7 @@
 // any other command. What each action does is src/engine/debugActions.json.
 import { debugActions as registry } from '../content/generated/debugActions.js';
 import { MoveCardsById } from './cardZones.js';
+import { getStacks } from './statuses.js';
 
 const ARG_MARK = '$';
 const PILE_NAMES = ['draw', 'hand', 'discard', 'exhaust'];
@@ -45,7 +46,7 @@ function derivedValues(combat, spec, args, target)
     {
         if (rule.status !== undefined)
         {
-            const held = target.statuses?.[args[rule.status]]?.stacks ?? NONE;
+            const held = getStacks(target, args[rule.status]);
             derived[name] = Number(args[rule.to]) - held;
             return;
         }
@@ -242,7 +243,7 @@ function capturedValues(combat, spec, args, scope)
         }
         if (rule.status)
         {
-            return [name, scope.entity.statuses?.[valueOf(rule.status, scope)]?.stacks ?? NONE];
+            return [name, getStacks(scope.entity, valueOf(rule.status, scope))];
         }
         const { card } = instanceOf(combat, args.cardInstanceId);
         return [name, Object.fromEntries(rule.instance.map((field) => [

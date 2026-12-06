@@ -7,7 +7,7 @@ import { createRegistries } from '../src/model/registries.js';
 import { createRunState } from '../src/model/state.js';
 import { createRng } from '../src/engine/rng.js';
 import { createRunCombat } from '../src/engine/runCombat.js';
-import { applyStatus, getStacks, SetStatusTotal } from '../src/engine/statuses.js';
+import { applyStatus, decayAtTurnEnd, getStacks, SetStatusTotal } from '../src/engine/statuses.js';
 import { DescribeFight } from '../src/dev/studioDebugDescribe.js';
 import { FightSetupOf } from '../tools/score-studio/studio/playDebug/bossSetup.js';
 import { FightSetupPlan, SetEnemyStatusTotals } from '../src/dev/fightSetup.js';
@@ -167,3 +167,31 @@ for (const status of PROC_STATUSES)
         assert.equal(getStacks(enemy, status), PROC_TOTAL + ONE_MORE, 'one more adds to it');
     });
 }
+
+const DURATION_STATUS = 'frostExposed';
+const AUTHORED_DURATION = 2;
+
+test('a restored duration status expires after its authored duration', () =>
+{
+    const combat = fight([SOLDIER_ID]);
+    const enemy = combat.enemies[FIRST];
+    SetStatusTotal(combat, enemy, DURATION_STATUS, STATUS_STACKS);
+    assert.equal(enemy.statuses[DURATION_STATUS].duration, AUTHORED_DURATION);
+    for (let turn = 1; turn < AUTHORED_DURATION; turn += 1)
+    {
+        decayAtTurnEnd(combat, enemy);
+        assert.equal(getStacks(enemy, DURATION_STATUS), STATUS_STACKS, 'still there');
+    }
+    decayAtTurnEnd(combat, enemy);
+    assert.equal(getStacks(enemy, DURATION_STATUS), 0, 'gone after its duration');
+});
+
+test('a restored Bleed procs as normal when applied up to its threshold', () =>
+{
+    const combat = fight([SOLDIER_ID]);
+    const enemy = combat.enemies[FIRST];
+    SetStatusTotal(combat, enemy, 'bleed', PROC_TOTAL);
+    const threshold = enemy.statuses.bleed.meter.max;
+    assert.doesNotThrow(() => applyStatus(combat, enemy, 'bleed', threshold - PROC_TOTAL));
+    assert.equal(getStacks(enemy, 'bleed'), 0, 'the proc reset the build-up');
+});

@@ -99,11 +99,13 @@ export function applyStatus(ctx, target, statusId, stacks = 1, source = null, op
   return result;
 }
 
-// A fresh status instance: meter and proc statuses count in their meter, the rest in stacks.
+// The one place a status instance is built, for a gain and for a restore alike: meter and proc
+// statuses count in their meter, the rest in stacks, and a duration status starts its clock.
 function newStatusInstance(def) {
   const inst = { stacks: 0 };
   if (def.meter) inst.meter = { value: 0, max: def.meter.max };
   else if (def.proc) inst.meter = { value: 0, max: def.proc.threshold };
+  if (isDurationDecay(def.decay)) inst.duration = def.decay.duration;
   return inst;
 }
 
