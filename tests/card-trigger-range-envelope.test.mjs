@@ -11,6 +11,9 @@ import { rangePairKey } from '../src/model/combatEngagement.js';
 const FIXTURE_CARD_ID = 'fixture.range.watcher';
 const CARD_BLOCK = 3;
 const ATTACK_TYPE = 'attack';
+const HAND_PILE = 'hand';
+const DRAW_PILE = 'draw';
+const DRAW_STRIKE_ID = 'fixture.range.drawStrike';
 const HOOK = {
     on: 'damageDealt',
     once: true,
@@ -39,7 +42,7 @@ const CARD_TRIGGER = {
     ],
 };
 
-function fight()
+function fight({ watcherPile = HAND_PILE, drawFirst = false } = {})
 {
     const ctx = uncappedCombat(cappedLive());
     ctx.enemies = ctx.enemies.slice(0, 1);
@@ -66,20 +69,39 @@ function fight()
         id: FIXTURE_CARD_ID,
         triggers: [CARD_TRIGGER],
     };
+    const drawStrike = {
+        ...base,
+        id: DRAW_STRIKE_ID,
+        effects: [
+            {
+                op: 'draw',
+                amount: 1,
+            },
+            ...base.effects,
+        ],
+    };
+    const fixtures = new Map([
+        [FIXTURE_CARD_ID, definition],
+        [DRAW_STRIKE_ID, drawStrike],
+    ]);
     const original = ctx.registries;
     ctx.registries = {
         ...original,
         cards: {
             ...original.cards,
-            get: id => (id === FIXTURE_CARD_ID ? definition : original.cards.get(id)),
-            has: id => id === FIXTURE_CARD_ID || original.cards.has(id),
+            get: id => fixtures.get(id) ?? original.cards.get(id),
+            has: id => fixtures.has(id) || original.cards.has(id),
         },
     };
-    ctx.piles.hand.push(watcher, {
+    // Room in hand, so the draw has somewhere to put the card.
+    ctx.piles.hand.length = 0;
+    ctx.piles[watcherPile].unshift(watcher);
+    ctx.piles.hand.push({
         instanceId: 'range#strike',
-        cardId: strikeId,
+        cardId: drawFirst ? DRAW_STRIKE_ID : strikeId,
         upgraded: false,
     });
+    ctx.strikeId = drawFirst ? DRAW_STRIKE_ID : strikeId;
     return ctx;
 }
 
@@ -96,4 +118,19 @@ test('a card trigger fires on the action of a range-planned hook without refusal
         targetId: 'e1',
     }));
     assert.ok(ctx.player.block >= CARD_BLOCK, 'the card trigger granted its Block');
+});
+
+test('a card drawn during the action and then triggered is reserved by the envelope', () =>
+{
+    const ctx = fight({ watcherPile: DRAW_PILE, drawFirst: true });
+    const strike = ctx.piles.hand.find(row => row.cardId === ctx.strikeId);
+    ctx.player.stamina = 10;
+    ctx.player.block = 0;
+    primeAccuracyRolls(ctx, { count: 4 });
+    assert.doesNotThrow(() => dispatch(ctx, {
+        type: 'playCard',
+        cardInstanceId: strike.instanceId,
+        targetId: 'e1',
+    }));
+    assert.ok(ctx.player.block >= CARD_BLOCK, 'the drawn card trigger granted its Block');
 });
