@@ -27,7 +27,10 @@ import {
     SetActiveArtLayerIdx,
 } from './artLayers.js';
 import { DomEvent } from './kit/dom.js';
-import { DomIds } from './kit/studioConfig.js';
+import {
+    DomIds,
+    StudioSettings,
+} from './kit/studioConfig.js';
 import {
     Notify,
     TextGroup,
@@ -46,7 +49,7 @@ const CLICK_EVENT = DomEvent.Click;
 // The picker's placeholder value when no card or item is active.
 const NO_ENTITY_OPTION_VALUE = artConfig.noEntityOptionValue;
 const ITEMS_TARGET = artConfig.itemsTarget;
-const ASSET_GALLERY_LIMIT = artConfig.assetGalleryLimit;
+const ASSET_GALLERY_LIMIT = StudioSettings.limits.assetGalleryItems;
 const ITEM_KINDS = Object.freeze(artConfig.itemKinds);
 const BLEND_MODES = Object.freeze(artConfig.blendModes);
 const ITEM_MATCH_KINDS = Object.freeze(artConfig.itemMatchKinds);

@@ -25,6 +25,7 @@ import { StatusDisplayName } from './statusLabels.js';
 import { ReferenceFight } from './chargedCosts.js';
 import { resolveStudioDeck } from '../deckCatalog.js';
 import { DomEvent } from './kit/dom.js';
+import { StudioSettings } from './kit/studioConfig.js';
 import {
     Notify,
     TextGroup,
@@ -33,10 +34,10 @@ import { FillSelect } from './kit/optionList.js';
 
 const DEFAULT_CLASS_ID = ReferenceFight.defaultClassId;
 const DEFAULT_ENEMY_ID = ReferenceFight.enemyId;
-const SANDBOX_SEED = ReferenceFight.seed;
+const SANDBOX_SEED = StudioSettings.sandbox.seed;
 const TEST_CARD_INSTANCE_ID = sandboxConfig.testCardInstanceId;
 const DECK_INSTANCE_PREFIX = sandboxConfig.deckInstancePrefix;
-const LOG_LIMIT = sandboxConfig.logLimit;
+const LOG_LIMIT = StudioSettings.limits.sandboxLogLines;
 const NUMBER_TYPE = sandboxConfig.numberType;
 const SELF_TARGETS = new Set(sandboxConfig.selfTargets);
 const SandboxId = Object.freeze(sandboxConfig.ids);

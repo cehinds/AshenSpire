@@ -4,6 +4,7 @@
 import toastConfig from './toast.json' with { type: 'json' };
 import { StudioText } from '../studioText.js';
 import { DomEvent } from './kit/dom.js';
+import { StudioSettings } from './kit/studioConfig.js';
 import { IsWorkspaceOn } from './workspace/kit/kitHost.js';
 import { ClearWorkspaceToasts, WorkspaceToast } from './workspace/kit/toast.js';
 
@@ -229,7 +230,7 @@ export function Toast(message, options = {})
         node: null,
         timerId: NO_TIMER,
         startedAt: 0,
-        remainingMs: options.durationMs ?? toastConfig.defaultDurationMs,
+        remainingMs: options.durationMs ?? StudioSettings.timing.toastVisibleMs,
         holds: new Set(),
         closed: false,
     };

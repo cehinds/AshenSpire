@@ -12,36 +12,37 @@ import {
     ReplaceLoadouts,
     SetLoadoutBeforeChange,
 } from '../loadoutStore.js';
-import { StudioText } from '../studioText.js';
 import historyTable from './history.json' with { type: 'json' };
 import { BindControls } from './kit/controlBinder.js';
+import { StudioSettings } from './kit/studioConfig.js';
+import { TextGroup } from './kit/text.js';
 import { WeightSettingsChanged } from './weightSettingsState.js';
 import { JumpStacks } from './history/historyStacks.js';
 import { EmitStudioEvent, StudioEventNames } from './studioEvents.js';
 
-export const DRAFT_STATUS_ID = 'draft-status';
-const UNDO_DEPTH = 40;
+export const DRAFT_STATUS_ID = historyTable.draftStatusId;
 const buttonIds = historyTable.buttonIds;
-const LOADING_CLASS = 'is-loading';
-const DIRTY_CLASS = 'is-dirty';
-const DirtyStatusKey = Object.freeze({
-    synced: 'menus.draftStatus.synced',
-    unsaved: 'menus.draftStatus.unsaved',
-    storageFull: 'menus.draftStatus.storageFull',
-    autoSaved: 'menus.draftStatus.autoSaved',
-});
-const UNDO_STACK = 'undoStack';
-const REDO_STACK = 'redoStack';
-const ONE_STEP = 1;
+const classes = historyTable.classes;
+const stacks = historyTable.stacks;
+const ONE_STEP = historyTable.oneStep;
+const draftStatusText = TextGroup(historyTable.textGroup);
 let revision = 0;
 const HistoryActions = Object.freeze({
     undo: () =>
     {
-        jumpHistory(UNDO_STACK, REDO_STACK, ONE_STEP);
+        jumpHistory(
+            stacks.undo,
+            stacks.redo,
+            ONE_STEP,
+        );
     },
     redo: () =>
     {
-        jumpHistory(REDO_STACK, UNDO_STACK, ONE_STEP);
+        jumpHistory(
+            stacks.redo,
+            stacks.undo,
+            ONE_STEP,
+        );
     },
 });
 
@@ -50,19 +51,19 @@ function hasCustomEntries(list)
     return (list || []).length > 0;
 }
 
-function dirtyStatusKey(dirty)
+function dirtyStatusText(dirty)
 {
     if (!dirty)
     {
-        return DirtyStatusKey.synced;
+        return draftStatusText.synced();
     }
     if (!state.autosave)
     {
-        return DirtyStatusKey.unsaved;
+        return draftStatusText.unsaved();
     }
     return state.draftStorageFailed
-        ? DirtyStatusKey.storageFull
-        : DirtyStatusKey.autoSaved;
+        ? draftStatusText.storageFull()
+        : draftStatusText.autoSaved();
 }
 
 function restoreOptionalFields(snapshot)
@@ -153,7 +154,7 @@ export function UpdateUndoButtons()
 export function PushHistory()
 {
     state.undoStack.push(SnapshotState());
-    if (state.undoStack.length > UNDO_DEPTH)
+    if (state.undoStack.length > StudioSettings.history.undoDepth)
     {
         state.undoStack.shift();
     }
@@ -182,8 +183,16 @@ export function HistorySnapshots()
 /** Jumps back and forward by these counts, restoring the target state once. */
 export function StepHistory({ undo, redo })
 {
-    jumpHistory(UNDO_STACK, REDO_STACK, undo);
-    jumpHistory(REDO_STACK, UNDO_STACK, redo);
+    jumpHistory(
+        stacks.undo,
+        stacks.redo,
+        undo,
+    );
+    jumpHistory(
+        stacks.redo,
+        stacks.undo,
+        redo,
+    );
 }
 
 export function EditedCards()
@@ -249,9 +258,9 @@ export function RefreshDirtyStatus()
 {
     const pill = document.getElementById(DRAFT_STATUS_ID);
     const dirty = IsDirty();
-    pill.classList.remove(LOADING_CLASS);
-    pill.classList.toggle(DIRTY_CLASS, dirty);
-    pill.textContent = StudioText(dirtyStatusKey(dirty));
+    pill.classList.remove(classes.loading);
+    pill.classList.toggle(classes.dirty, dirty);
+    pill.textContent = dirtyStatusText(dirty);
     EmitStudioEvent(StudioEventNames.draft);
     StudioUi.studioSaveUi?.decoratePill(pill);
     StudioUi.cardSaveButtonUi?.refresh();

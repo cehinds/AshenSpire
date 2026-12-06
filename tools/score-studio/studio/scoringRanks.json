@@ -1,9 +1,5 @@
 {
-  "$note": "Rank shift list and Accept ranks modal config, read by studio/scoringRanks.js: list display limits, page element ids, CSS classes and StudioText groups.",
-  "limits": {
-    "rankShiftList": 40,
-    "pinnedNames": 8
-  },
+  "$note": "Rank shift list and Accept ranks modal config, read by studio/scoringRanks.js: page element ids, CSS classes and StudioText groups (display limits live in config/studioSettings.json).",
   "ids": {
     "exportShiftCount": "export-modal-shift-count",
     "exportShifts": "export-modal-shifts",

@@ -15,7 +15,6 @@ import {
 import { SelectionOptions } from '../workingContext.js';
 import { state } from './studioState.js';
 import { Clone, EscapeHtml, studioCardOverrides } from './studioCore.js';
-import { Toast } from './toast.js';
 import { PushHistory } from './history.js';
 import { SaveDraft } from './draft.js';
 import { LIVE_ID_PREFIX, NormalizeStudioCard, REF_CLASSES, ScoreCardEntry } from './cardModel.js';
@@ -25,59 +24,23 @@ import { SyncAllViews } from './views.js';
 import { StudioText } from '../studioText.js';
 import { ById } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
+import { StudioSettings } from './kit/studioConfig.js';
+import {
+    CountText,
+    Notify,
+    TextGroup,
+} from './kit/text.js';
 import generatorTable from './poolGenerator.json' with { type: 'json' };
 
 const GENERATOR_CLASSES = Object.freeze([
-    'colorless',
+    ...generatorTable.extraClasses,
     ...REF_CLASSES,
 ]);
-const GENERATOR_SAMPLE_NAMES = 8;
-const GENERATE_PAINT_DELAY_MS = 30;
-// Single steps the fit may take after its jump before it settles for the nearest CP.
-const FIT_STEP_LIMIT = 60;
-const FIT_PROBE_STEP = 2;
-const MIN_PRIMARY_AMOUNT = 1;
-const SEED_RADIX = 36;
-const SEED_RANGE = 1e9;
-const PoolMode = Object.freeze({
-    replaceGenerated: 'replaceGenerated',
-    replaceAll: 'replaceAll',
-    add: 'add',
-});
-const GENERATED_CARD_FLAGS = Object.freeze({
-    _custom: true,
-    _generated: true,
-    _autoName: true,
-});
-const NO_SCHOOL_KEY = 'none';
-const GENERATE_CLOSE_VALUE = 'generate';
-const PoolText = Object.freeze({
-    idle: 'dialogs.generateCards.generate',
-    busy: 'cardsTab.poolGenerator.generating',
-    cannotPlan: 'cardsTab.poolGenerator.cannotPlan',
-    cannotGenerate: 'cardsTab.poolGenerator.cannotGenerate',
-    generated: 'cardsTab.poolGenerator.generated',
-    noSchool: 'cardsTab.poolGenerator.noSchool',
-    countEntry: 'cardsTab.poolGenerator.countEntry',
-    countSeparator: 'cardsTab.poolGenerator.countSeparator',
-    cardCount: 'cardsTab.poolGenerator.cardCount',
-    rarity: 'cardsTab.poolGenerator.rarity',
-    rank: 'cardsTab.poolGenerator.rank',
-    school: 'cardsTab.poolGenerator.school',
-    sampleNames: 'cardsTab.poolGenerator.sampleNames',
-    martialToMagicOne: 'cardsTab.poolGenerator.martialToMagicOne',
-    martialToMagicMany: 'cardsTab.poolGenerator.martialToMagicMany',
-    costRaisedOne: 'cardsTab.poolGenerator.costRaisedOne',
-    costRaisedMany: 'cardsTab.poolGenerator.costRaisedMany',
-    missesOne: 'cardsTab.poolGenerator.missesOne',
-    missesMany: 'cardsTab.poolGenerator.missesMany',
-});
-const PreviewClass = Object.freeze({
-    note: 'gen-preview-note',
-    sampleNames: 'gen-sample-names',
-});
+const PoolMode = generatorTable.modes;
+const GENERATED_CARD_FLAGS = generatorTable.generatedCardFlags;
+const PreviewClass = generatorTable.previewClasses;
 const ElementId = generatorTable.ids;
-const DICE_BUTTON_SELECTOR = '#btn-gen-dice';
+const poolText = TextGroup(generatorTable.textGroup);
 
 function generatorMaxRank()
 {
@@ -166,54 +129,54 @@ function countsLine(counts, label)
     return Object.entries(counts)
         .sort((first, second) => second[1] - first[1])
         .map(([key, count]) =>
-            StudioText(PoolText.countEntry, {
+            poolText.countEntry({
                 key: label(key),
                 count,
             })
         )
-        .join(StudioText(PoolText.countSeparator));
+        .join(poolText.countSeparator());
 }
 
 function schoolLabel(key)
 {
-    return key === NO_SCHOOL_KEY
-        ? StudioText(PoolText.noSchool)
+    return key === generatorTable.noSchool
+        ? poolText.noSchool()
         : key;
 }
 
 function previewCountHtml(
-    labelKey,
+    labelText,
     counts,
     keyLabel,
 )
 {
-    const label = StudioText(labelKey);
-    return `<div><strong>${label}</strong> ${EscapeHtml(countsLine(counts, keyLabel))}</div>`;
+    return `<div><strong>${labelText}</strong> ${EscapeHtml(countsLine(counts, keyLabel))}</div>`;
 }
 
 // One preview note for `count` cards, with the one-card or many-card wording; none for zero.
 function countNoteHtml(
     count,
-    oneKey,
-    manyKey,
+    oneEntry,
+    manyEntry,
 )
 {
     if (!count)
     {
         return '';
     }
-    const key = count === 1
-        ? oneKey
-        : manyKey;
-    return `<div class="${PreviewClass.note}">${StudioText(key, { count })}</div>`;
+    const text = CountText({
+        one: oneEntry,
+        many: manyEntry,
+    }, count);
+    return `<div class="${PreviewClass.note}">${text}</div>`;
 }
 
 function martialToMagicNote(plan)
 {
     return countNoteHtml(
         plan.martialToMagic,
-        PoolText.martialToMagicOne,
-        PoolText.martialToMagicMany,
+        poolText.martialToMagicOne,
+        poolText.martialToMagicMany,
     );
 }
 
@@ -221,8 +184,8 @@ function costRaisedNote(plan)
 {
     return countNoteHtml(
         costRaisedCount(plan),
-        PoolText.costRaisedOne,
-        PoolText.costRaisedMany,
+        poolText.costRaisedOne,
+        poolText.costRaisedMany,
     );
 }
 
@@ -230,15 +193,23 @@ function missesNote(plan)
 {
     return countNoteHtml(
         plan.misses,
-        PoolText.missesOne,
-        PoolText.missesMany,
+        poolText.missesOne,
+        poolText.missesMany,
     );
+}
+
+function positiveSetting(value, floor)
+{
+    return Number.isFinite(value)
+        ? Math.max(floor, value)
+        : floor;
 }
 
 function sampleNamesHtml(plan)
 {
+    const limit = positiveSetting(StudioSettings.limits.generatorSampleNames, 0);
     const names = plan.cards
-        .slice(0, GENERATOR_SAMPLE_NAMES)
+        .slice(0, limit)
         .map(card => `<li>${EscapeHtml(card.name)}</li>`)
         .join('');
     return `<ul class="${PreviewClass.sampleNames}">${names}</ul>`;
@@ -247,26 +218,26 @@ function sampleNamesHtml(plan)
 function previewHtml(plan)
 {
     return [
-        `<h4>${StudioText(PoolText.cardCount, { count: plan.count })}</h4>`,
+        `<h4>${poolText.cardCount({ count: plan.count })}</h4>`,
         previewCountHtml(
-            PoolText.rarity,
+            poolText.rarity(),
             plan.counts.rarity,
             key => key,
         ),
         previewCountHtml(
-            PoolText.rank,
+            poolText.rank(),
             plan.counts.rank,
             key => RankName(Number(key)),
         ),
         previewCountHtml(
-            PoolText.school,
+            poolText.school(),
             plan.counts.school,
             schoolLabel,
         ),
         martialToMagicNote(plan),
         costRaisedNote(plan),
         missesNote(plan),
-        `<h4>${StudioText(PoolText.sampleNames)}</h4>`,
+        `<h4>${poolText.sampleNames()}</h4>`,
         sampleNamesHtml(plan),
     ].join('');
 }
@@ -283,7 +254,7 @@ function previewGeneratedPool()
     catch (error)
     {
         preview.hidden = false;
-        preview.textContent = StudioText(PoolText.cannotPlan, { message: error.message });
+        preview.textContent = poolText.cannotPlan({ message: error.message });
         return;
     }
     preview.innerHTML = previewHtml(plan);
@@ -305,10 +276,13 @@ function jumpTowardTarget(
             cp: startCp,
         };
     }
+    const { fitProbeStep, minPrimaryAmount } = StudioSettings.generator;
+    const probeMagnitude = positiveSetting(fitProbeStep, 1);
+    const minAmount = positiveSetting(minPrimaryAmount, 1);
     const probeStep = startCp < target
-        ? FIT_PROBE_STEP
-        : -FIT_PROBE_STEP;
-    const probe = Math.max(MIN_PRIMARY_AMOUNT, startAmount + probeStep);
+        ? probeMagnitude
+        : -probeMagnitude;
+    const probe = Math.max(minAmount, startAmount + probeStep);
     if (probe === startAmount)
     {
         return {
@@ -318,7 +292,7 @@ function jumpTowardTarget(
     }
     const slope = (cpAt(probe) - startCp) / (probe - startAmount);
     const jumped = slope > 0
-        ? Math.max(MIN_PRIMARY_AMOUNT, Math.round(startAmount + (target - startCp) / slope))
+        ? Math.max(minAmount, Math.round(startAmount + (target - startCp) / slope))
         : probe;
     return {
         amount: jumped,
@@ -368,10 +342,12 @@ function stepTowardTarget(
         amount,
         gap: Math.abs(cp - target),
     };
+    const stepLimit = positiveSetting(StudioSettings.generator.fitStepLimit, 0);
+    const minAmount = positiveSetting(StudioSettings.generator.minPrimaryAmount, 1);
     const direction = Math.sign(target - cp) || -1;
     for (
         let step = 0;
-        best.gap > 0 && step < FIT_STEP_LIMIT && amount + direction >= MIN_PRIMARY_AMOUNT;
+        best.gap > 0 && step < stepLimit && amount + direction >= minAmount;
         step++
     )
     {
@@ -443,7 +419,8 @@ function fitGeneratedCard(
 )
 {
     const gap = fitCardToStudioCp(def, target);
-    if (gap === 0 || input.effects === 1)
+    const singleEffect = generatorTable.singleEffectCount;
+    if (gap === 0 || input.effects === singleEffect)
     {
         return {
             def,
@@ -452,7 +429,7 @@ function fitGeneratedCard(
     }
     const plainInput = {
         ...input,
-        effects: 1,
+        effects: singleEffect,
     };
     const plain = generatedCard(GenerateCard(plainInput, generationContext()), def.id);
     const plainGap = fitCardToStudioCp(plain, target);
@@ -498,7 +475,7 @@ function dropRemovedCards(keptIds)
 function uniqueCardId(baseId, keptIds)
 {
     let id = baseId;
-    for (let suffix = 2; keptIds.has(id); suffix++)
+    for (let suffix = generatorTable.firstSuffix; keptIds.has(id); suffix++)
     {
         id = `${baseId}.${suffix}`;
     }
@@ -531,7 +508,7 @@ function applyGeneratedPool()
     }
     catch (error)
     {
-        Toast(StudioText(PoolText.cannotGenerate, { message: error.message }));
+        Notify(poolText.cannotGenerate, { message: error.message });
         return false;
     }
     PushHistory();
@@ -552,20 +529,21 @@ function applyGeneratedPool()
     }
     SyncAllViews();
     SaveDraft();
-    Toast(StudioText(PoolText.generated, {
+    Notify(poolText.generated, {
         count: fresh.length,
         exact,
-    }));
+    });
     return true;
 }
 
 function rollSeed(event)
 {
-    if (!event.target.closest(DICE_BUTTON_SELECTOR))
+    if (!event.target.closest(generatorTable.diceButtonSelector))
     {
         return;
     }
-    ById(ElementId.seed).value = Math.floor(Math.random() * SEED_RANGE).toString(SEED_RADIX);
+    const { range, radix } = generatorTable.seed;
+    ById(ElementId.seed).value = Math.floor(Math.random() * range).toString(radix);
     ById(ElementId.preview).hidden = true;
 }
 
@@ -586,22 +564,22 @@ function generateAfterPaint(event)
         return;
     }
     button.disabled = true;
-    button.textContent = StudioText(PoolText.busy);
+    button.textContent = poolText.generating();
     setTimeout(() =>
     {
         try
         {
             if (applyGeneratedPool())
             {
-                ById(ElementId.modal).close(GENERATE_CLOSE_VALUE);
+                ById(ElementId.modal).close(generatorTable.generateCloseValue);
             }
         }
         finally
         {
             button.disabled = false;
-            button.textContent = StudioText(PoolText.idle);
+            button.textContent = StudioText(generatorTable.idleTextKey);
         }
-    }, GENERATE_PAINT_DELAY_MS);
+    }, StudioSettings.timing.generatePaintDelayMs);
 }
 
 // Wires the Generate cards dialog from poolGenerator.json: open, live sums, dice, defaults,

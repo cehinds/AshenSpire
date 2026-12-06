@@ -1,5 +1,5 @@
 {
-  "$note": "Score Studio's own tool settings, edited in the Game content tab's Studio settings section. Each value is copied from the Studio constant it will replace; only text is read yet.",
+  "$note": "Score Studio's own tool settings, edited in the Game content tab's Studio settings section and read live across Studio through studio/kit/studioConfig.js.",
   "text": {
     "$note": {
       "source": "Where Studio words come from: studioText reads tools/score-studio/studioText/*.json, uiStrings reads content/source/uiStrings.csv.",

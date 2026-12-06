@@ -22,10 +22,11 @@ import {
     Notify,
     TextGroup,
 } from './kit/text.js';
+import { StudioSettings } from './kit/studioConfig.js';
 import ranksConfig from './scoringRanks.json' with { type: 'json' };
 
-const RANK_SHIFT_LIST_LIMIT = ranksConfig.limits.rankShiftList;
-const PINNED_NAME_LIMIT = ranksConfig.limits.pinnedNames;
+const RANK_SHIFT_LIST_LIMIT = StudioSettings.limits.rankShiftRows;
+const PINNED_NAME_LIMIT = StudioSettings.limits.pinnedNames;
 const EXPORT_SHIFT_COUNT_ID = ranksConfig.ids.exportShiftCount;
 const EXPORT_SHIFTS_ID = ranksConfig.ids.exportShifts;
 const SHIFT_UP_CLASS = ranksConfig.classes.shiftUp;

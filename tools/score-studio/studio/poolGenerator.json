@@ -1,5 +1,33 @@
 {
-  "$note": "The Generate cards dialog, read by studio/poolGenerator.js: its element ids, and the bindings Wire() adds in order (each idPath is a path to an id in ids).",
+  "$note": "The Generate cards dialog, read by studio/poolGenerator.js: element ids, UI classes, mode names, seed settings and bindings; paint delay, sample name limit and fit parameters live in studio/config/studioSettings.json.",
+  "extraClasses": [
+    "colorless"
+  ],
+  "seed": {
+    "radix": 36,
+    "range": 1000000000
+  },
+  "modes": {
+    "replaceGenerated": "replaceGenerated",
+    "replaceAll": "replaceAll",
+    "add": "add"
+  },
+  "generatedCardFlags": {
+    "_custom": true,
+    "_generated": true,
+    "_autoName": true
+  },
+  "noSchool": "none",
+  "generateCloseValue": "generate",
+  "textGroup": "cardsTab.poolGenerator",
+  "idleTextKey": "dialogs.generateCards.generate",
+  "previewClasses": {
+    "note": "gen-preview-note",
+    "sampleNames": "gen-sample-names"
+  },
+  "diceButtonSelector": "#btn-gen-dice",
+  "singleEffectCount": 1,
+  "firstSuffix": 2,
   "ids": {
     "$note": "The dialog, its form body, preview, seed field and buttons in index.html.",
     "body": "gen-body",
