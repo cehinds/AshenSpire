@@ -263,3 +263,28 @@ test('every excluded event is refused on a card trigger', () =>
     }
     assert.deepEqual([...CARD_TRIGGER_EXCLUDED_EVENTS].sort(), ['combatEnd', 'combatStart', 'hpBelowPct']);
 });
+
+test('a card trigger with a compare validates, and an opponent count warns without failing', () =>
+{
+    const watch = fixture.cards.find(card => card.id === fixture.watchId);
+    const withCondition = (source) => (
+        {
+            ...watch,
+            triggers: [
+                {
+                    ...watch.triggers[0],
+                    if: {
+                        p: 'compare',
+                        args: [source, 'ge', 1],
+                    },
+                },
+            ],
+        }
+    );
+    const own = validateContent(bundleWith(withCondition({ f: 'count', zone: 'hand', of: 'owner' })));
+    assert.deepEqual(own.errors.filter(error => error.path.includes(watch.id)), []);
+    assert.equal(own.warnings, undefined);
+    const opponent = validateContent(bundleWith(withCondition({ f: 'count', zone: 'hand', of: 'opponent' })));
+    assert.deepEqual(opponent.errors.filter(error => error.path.includes(watch.id)), []);
+    assert.ok(opponent.warnings.some(warning => warning.path.includes(watch.id)));
+});

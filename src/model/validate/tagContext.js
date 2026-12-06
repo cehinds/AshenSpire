@@ -7,6 +7,8 @@ import { fixCoreProtection } from '../../content/generated/fixCoreProtection.js'
 import { compileBindings } from '../mechanicsKernel.js';
 import { skillTracks } from '../skills.js';
 import { tagContentProblems, tagIdsInDomain, tagIdsAllowedFor } from '../tags.js';
+import { ValidateConditionMacros } from './conditionTrees.js';
+import { validatePredicate } from './effectGrammar.js';
 
 export function tagContextProblems(b, err, ctx) {
   const { ids } = ctx;
@@ -48,7 +50,9 @@ export function tagContextProblems(b, err, ctx) {
   // The skill tracks, derived (model/skills.js): the ids a progression gate
   // may name are exactly the ones the ledger can hold.
   const skillIds = new Set(skillTracks(b).map((t) => t.id));
-  const vctx = { ids, err, tagIds, nodeIds, skillIds };
+  const warn = (path, msg) => ctx.warnings?.push({ path, msg });
+  const vctx = { ids, err, warn, tagIds, nodeIds, skillIds };
+  ValidateConditionMacros(vctx, validatePredicate);
 
   // Equipment profiles are nested tables, but receive the same strict central
   // schema walk as top-level registries. Absence is not an empty valid table.
