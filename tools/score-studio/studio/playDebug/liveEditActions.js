@@ -147,7 +147,12 @@ export function RevertLiveChanges()
     }
     history.forEach((entry) => (
         entry.revert
-            ? RunDebugAction(entry.revert.action, entry.revert.args)
+            ? RunDebugAction(
+                entry.revert.action,
+                entry.revert.args,
+                false,
+                entry.at,
+            )
             : SendUndo(entry)
     ));
     RecomputeLiveChanges();

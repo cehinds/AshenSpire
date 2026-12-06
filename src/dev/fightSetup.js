@@ -10,6 +10,9 @@ import { SettleQueue } from '../engine/combat.js';
 const { messages, limits, paths } = setupConfig;
 const paramOf = Object.fromEntries(setupConfig.paramNames
     .map((entry) => [entry.field, entry.param]));
+const emptyIsValue = new Set(setupConfig.paramNames
+    .filter((entry) => entry.emptyIsValue)
+    .map((entry) => entry.field));
 const INLINE_START = '{';
 const FIRST_LINE = 1;
 const MIN_COUNT = 1;
@@ -352,7 +355,8 @@ function paramValues(setup, randomSeed)
         maxHp: numberParam(player.maxHp),
         maxMana: numberParam(player.maxMana),
         maxStamina: numberParam(player.maxStamina),
-        startingHand: hand.length
+        // A saved empty hand is a hand of no cards, not a missing field.
+        startingHand: Array.isArray(player.startingHand)
             ? joined(hand)
             : NOT_PRESENT,
         handSize: numberParam(player.handSize),
@@ -387,7 +391,8 @@ export function FightSetupPlan(setup, { randomSeed = () => NOT_PRESENT } = {})
     const values = paramValues(setup, randomSeed);
     const params = Object.fromEntries(
         Object.entries(values)
-            .filter(([, value]) => value !== NOT_PRESENT && value !== '')
+            .filter(([field, value]) => value !== NOT_PRESENT
+                && (value !== '' || emptyIsValue.has(field)))
             .map(([field, value]) => [paramOf[field], value]),
     );
     const fighters = ExpandEnemies(setup);

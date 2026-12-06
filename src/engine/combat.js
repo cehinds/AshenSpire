@@ -1029,11 +1029,25 @@ const debugActionHooks = {
         upgradeInstance: (combat, scope) => UpgradeInstance(combat, scope.args.cardInstanceId),
         duplicateInstance: (combat, scope) => DuplicateInstance(combat, scope.args.cardInstanceId),
         restoreInstance: (combat, scope) => RestoreInstance(combat, scope.args),
+        setHp: (combat, scope, step) =>
+            SetFighterHp(combat, scope.entity, scope.derived.wanted, step.cause),
         // An absolute set: gain modifiers (resistance) and hooks do not run again on a restore.
         restoreStatusState: (combat, scope) =>
             RestoreStatusState(combat, scope.entity, scope.args.status, scope.args.state),
     },
 };
+
+// An absolute HP through the plain HP paths (clamps, events, death checks), so no healing
+// modifier or Survivor allowance applies, as a heal would.
+function SetFighterHp(combat, fighter, wanted, cause)
+{
+    if (wanted < fighter.hp)
+    {
+        A.applyLoseHp(combat, fighter, fighter.hp - wanted, cause);
+        return;
+    }
+    A.applyHeal(combat, fighter, wanted - fighter.hp);
+}
 
 // The card a debug action names, wherever it lies in the piles.
 function CardInPlay(combat, instanceId)
@@ -1123,6 +1137,7 @@ export function ForceEnemyMove(combat, enemy, moveId)
         // that would not run.
         throw new Error(DebugActions.ChargingRefusal(moveId, enemy.pendingMove.moveId));
     }
+    clearCombatCounter(enemy, combat);
     enemy.intent = buildIntent(def.moves[moveId], moveId, enemy, combat);
     primeEnemyCounter(combat, enemy, def.moves[moveId], moveId);
     enemy.plannedMoves = [];

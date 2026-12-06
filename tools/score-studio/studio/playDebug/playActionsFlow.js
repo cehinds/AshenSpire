@@ -8,7 +8,7 @@ import { registries } from '../studioCore.js';
 import { Modal, FormModal } from '../workspace/kit/modal.js';
 import { OutputLog } from '../workspace/hosted/outputLog.js';
 import { PlayDebugState, RegisterPlayDebugHandlers, SendPlayDebug } from './playDebugChannel.js';
-import { RecordActed, RecordReplayedAction } from './liveEditState.js';
+import { RecordActed, RecordReplayedAction, RecordRevertRan } from './liveEditState.js';
 import { ActionArgs } from './playActionsModel.js';
 import { WatchSnapshotNow, WatchValueAt } from './watchState.js';
 
@@ -87,14 +87,18 @@ async function askConfirm(id, hit)
     });
 }
 
-/** Sends one debug action to the game; `track` keeps its revert for Revert all. */
-export function RunDebugAction(action, args, track = false)
+/**
+ * Sends one debug action to the game; `track` keeps its revert for Revert all, and `revertsAt`
+ * is the command count of the action this one takes back.
+ */
+export function RunDebugAction(action, args, track = false, revertsAt = null)
 {
     session.requests += 1;
     session.pending.set(session.requests, {
         action,
         args,
         track,
+        revertsAt,
     });
     SendPlayDebug(act.toGame.run, {
         requestId: session.requests,
@@ -185,6 +189,10 @@ function onResult(payload)
             }),
         );
         return;
+    }
+    if (sent?.revertsAt !== null && sent?.revertsAt !== undefined)
+    {
+        RecordRevertRan(sent.revertsAt, payload.at);
     }
     if (sent?.track && payload.revert)
     {
