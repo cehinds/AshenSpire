@@ -484,3 +484,27 @@ test('forcing a move while the enemy is charging one is refused and changes noth
     assert.equal(enemy.pendingMove.moveId, CHARGING_MOVE);
     assert.equal(JSON.stringify(enemy.intent), intentBefore);
 });
+
+const EXTRA_FIELD = 'charges';
+const EXTRA_VALUE = 2;
+
+test('duplicating an upgraded card keeps its upgrade, steps and other fields under a new id', () =>
+{
+    const combat = seededFight();
+    const chosen = combat.piles.hand.find((card) => (
+        combat.registries.cards.get(card.cardId).upgrade
+    ));
+    const live = () =>
+        Object.values(combat.piles).flat().find((card) => card.instanceId === chosen.instanceId);
+    act(combat, 'upgradeCard', { cardInstanceId: chosen.instanceId });
+    live()[EXTRA_FIELD] = EXTRA_VALUE;
+    const before = new Set(Object.values(combat.piles).flat().map((card) => card.instanceId));
+    act(combat, 'duplicateCard', { cardInstanceId: chosen.instanceId });
+    const original = live();
+    const copy = Object.values(combat.piles).flat().find((card) => !before.has(card.instanceId));
+    assert.ok(copy, 'a copy is in play');
+    assert.deepEqual(copy.upgradeSteps, original.upgradeSteps);
+    assert.equal(copy[EXTRA_FIELD], EXTRA_VALUE);
+    assert.notEqual(copy.instanceId, original.instanceId);
+    assert.equal(copy.upgraded === true || copy.upgradeSteps?.length > 0, true, 'it is upgraded');
+});

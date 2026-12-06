@@ -195,22 +195,9 @@
       "args": {
         "cardInstanceId": "instance"
       },
-      "derive": {
-        "cardId": {
-          "instance": "cardInstanceId",
-          "field": "cardId"
-        }
-      },
       "steps": [
         {
-          "effect": {
-            "op": "addCard",
-            "card": "$cardId",
-            "pile": "hand",
-            "count": 1,
-            "position": "bottom"
-          },
-          "target": "player"
+          "call": "duplicateInstance"
         }
       ],
       "revert": null

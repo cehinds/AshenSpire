@@ -1024,6 +1024,7 @@ const debugActionHooks = {
     calls: {
         forceMove: (combat, scope) => ForceEnemyMove(combat, scope.entity, scope.args.moveId),
         upgradeInstance: (combat, scope) => UpgradeInstance(combat, scope.args.cardInstanceId),
+        duplicateInstance: (combat, scope) => DuplicateInstance(combat, scope.args.cardInstanceId),
         restoreInstance: (combat, scope) => RestoreInstance(combat, scope.args),
         // An absolute set: gain modifiers (resistance) and hooks do not run again on a restore.
         setStatusTotal: (combat, scope) =>
@@ -1031,16 +1032,22 @@ const debugActionHooks = {
     },
 };
 
+// The card a debug action names, wherever it lies in the piles.
+function CardInPlay(combat, instanceId)
+{
+    const card = Object.values(combat.piles).flat().find((own) => own.instanceId === instanceId);
+    if (!card)
+    {
+        throw new Error(`No card '${instanceId}' in play`);
+    }
+    return card;
+}
+
 // Puts a card's upgrade fields back as a debug action captured them; null means the field was
 // absent.
 function RestoreInstance(combat, args)
 {
-    const card = Object.values(combat.piles).flat()
-        .find((own) => own.instanceId === args.cardInstanceId);
-    if (!card)
-    {
-        throw new Error(`No card '${args.cardInstanceId}' in play`);
-    }
+    const card = CardInPlay(combat, args.cardInstanceId);
     ['upgraded', 'upgradeSteps'].forEach((field) =>
     {
         if (args[field] === null || args[field] === undefined)
@@ -1057,15 +1064,29 @@ function RestoreInstance(combat, args)
     });
 }
 
+// A copy of a card in play, with every per-instance field it carries (upgrade, steps, charges)
+// and a new instance id; it goes to the bottom of the hand, or the discard when the hand is full.
+function DuplicateInstance(combat, instanceId)
+{
+    const card = CardInPlay(combat, instanceId);
+    const copy = {
+        ...structuredClone(card),
+        instanceId: combat.nextInstanceId(),
+    };
+    const handIsFull = combat.piles.hand.length >= combat.handMax;
+    (handIsFull ? combat.piles.discard : combat.piles.hand).push(copy);
+    combat.emit('cardModified', {
+        cardInstanceId: copy.instanceId,
+        cardId: copy.cardId,
+        changes: { upgraded: copy.upgraded },
+    });
+}
+
 // An upgrade the way the game gives one: with card ranks on (Core) the next step of the upgrade
 // service is added, otherwise the single authored upgrade is switched on.
 function UpgradeInstance(combat, instanceId)
 {
-    const card = Object.values(combat.piles).flat().find((own) => own.instanceId === instanceId);
-    if (!card)
-    {
-        throw new Error(`No card '${instanceId}' in play`);
-    }
+    const card = CardInPlay(combat, instanceId);
     if (cardUpgradeStepsOn(combat))
     {
         applyFreeCardUpgrade(combat.run ?? combat, combat.registries, card);
