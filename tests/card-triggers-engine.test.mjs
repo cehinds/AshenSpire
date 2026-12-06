@@ -6,6 +6,8 @@ import { createRegistries } from '../src/model/registries.js';
 import { createCombat, dispatch } from '../src/engine/combat.js';
 import { createRng } from '../src/engine/rng.js';
 import { fireOwnerHooks } from '../src/engine/triggers.js';
+import { executeAction } from '../src/engine/actions.js';
+import { foundationTransaction } from '../src/engine/combatRules.js';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/card-triggers.json', import.meta.url)));
 const CARD_TAG_FAMILY = 'card';
@@ -220,4 +222,32 @@ test('ownerTurnStart fires a card trigger for its own seat only', () =>
     assert.equal(combat.queue.length, 0);
     fireOwnerHooks(combat, combat.player, OWNER_TURN_START);
     assert.equal(queuedFor(combat, combat.player).length, 1);
+});
+
+function drain(combat)
+{
+    foundationTransaction(combat, (candidate) =>
+    {
+        while (candidate.queue.length)
+        {
+            executeAction(candidate, candidate.queue.shift());
+        }
+    });
+}
+
+test('co-op: a seat card discard trigger empties that seat hand, never the active seat hand', () =>
+{
+    const { combat, seatB } = startCoop(
+        [fixture.playerId, fixture.playerId],
+        ['fixture.trigger.discard', fixture.playerId, fixture.playerId],
+    );
+    const seatAHand = combat.piles.hand.map(card => card.instanceId);
+    const seatBHandSize = combat.players.get(SEAT_B).piles.hand.length;
+    combat.queue.length = 0;
+    combat.emit('cardPlayed', {});
+    assert.equal(queuedFor(combat, seatB).length, 1);
+    drain(combat);
+    assert.deepEqual(combat.players.get(SEAT_A).piles.hand.map(card => card.instanceId), seatAHand);
+    assert.equal(combat.players.get(SEAT_B).piles.hand.length, seatBHandSize - 1);
+    assert.equal(combat.players.get(SEAT_B).piles.discard.length, 1);
 });

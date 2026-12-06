@@ -55,3 +55,17 @@ test('triggerScale scales the trigger share of the score', () =>
     const [zero, one, two] = TRIGGER_SCALES.map(scale => scoreWith(watch, scale));
     assert.ok(Math.abs((two - zero) - (one - zero) * 2) < 0.05, `${zero} ${one} ${two}`);
 });
+
+test('a formula trigger amount scores the same as the literal it equals', () =>
+{
+    const withAmount = amount =>
+    {
+        const card = structuredClone(watch);
+        card.triggers[0].do[0].amount = amount;
+        return card;
+    };
+    const literal = scoreWith(withAmount(5), 1);
+    const formula = scoreWith(withAmount({ f: 'add', args: [2, 3] }), 1);
+    assert.ok(literal > scoreWith(plain, 1));
+    assert.equal(formula, literal);
+});
