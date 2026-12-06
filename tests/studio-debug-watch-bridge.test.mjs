@@ -229,3 +229,37 @@ test('a replay plays a recorded ungated rules switch in order, before the comman
     assert.equal(done?.payload.played, commands.length);
     UnregisterCombatScreen(combat);
 });
+
+test('a checkpoint index counts the same commands the recording counts, a rules switch included', () =>
+{
+    const fake = FakeWindow();
+    const restored = [];
+    const builders = {
+        restoreFight: () =>
+        {
+            restored.push(true);
+            return SeededFight();
+        },
+        resumeFromSnapshot: () => undefined,
+    };
+    InstallStudioDebugBridge(fake.win, new URLSearchParams(), builders);
+    SendToGame(fake, protocol.toGame.hello, { [protocol.helloFields.checkpoints]: 1 });
+    const combat = SeededFight();
+    combat.reactionRulesVersion = 1;
+    RegisterCombatScreen(combat, {});
+    dispatch(combat, {
+        type: 'setReactions',
+        enabled: false,
+    });
+    dispatch(combat, { type: 'endTurn' });
+    dispatch(combat, { type: 'endTurn' });
+    const recorded = 3;
+    SendToGame(fake, protocol.rewind.toGame.restore, {
+        target: recorded,
+        index: recorded,
+    });
+    const none = fake.posted.find((message) => message.kind === protocol.rewind.toStudio.none);
+    assert.equal(none, undefined, 'the checkpoint at the recorded count exists');
+    assert.equal(restored.length, 1);
+    UnregisterCombatScreen(combat);
+});
