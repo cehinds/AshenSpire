@@ -46,7 +46,8 @@ function freshGroupKey(groups, makeKey)
 
 /**
  * Makes the state. fileMapping: the saved { parents, groups }; storage: { read(), write(data) }
- * for this browser's own copy ({ mapping, choice } or null).
+ * for this browser's own copy ({ mapping, base, choice } or null). base is the file's mapping the
+ * copy was made from, so a later merge can tell what the copy changed.
  */
 export function CreateLabelState({
     fileMapping,
@@ -62,12 +63,16 @@ export function CreateLabelState({
     let choice = { ...(stored?.choice ?? {}) };
     let version = 0;
     let keepMapping = Boolean(stored?.mapping);
+    let keptBase = stored?.base ?? null;
 
     function save()
     {
         storage.write({
             mapping: keepMapping
                 ? mapping
+                : null,
+            base: keepMapping
+                ? keptBase
                 : null,
             choice,
         });
@@ -105,6 +110,8 @@ export function CreateLabelState({
         Mapping: () => mapping,
         /** True while this browser holds a mapping the shared file has not taken yet. */
         HasKeptMapping: () => keepMapping,
+        /** The file mapping the kept copy was made from, or null when that is not known. */
+        KeptBase: () => keptBase,
         Choice: () => choice,
         Version: () => version,
         CanUndo: () => undoStack.length > 0,
@@ -163,6 +170,7 @@ export function CreateLabelState({
         AdoptMapping(shared)
         {
             mapping = startMapping(shared, null);
+            keptBase = copyMapping(mapping);
             keepMapping = false;
             undoStack.length = 0;
             redoStack.length = 0;
@@ -173,8 +181,9 @@ export function CreateLabelState({
          * copy until a save succeeds. Undo and redo are cleared: their snapshots
          * predate the merge and would drop the other side's changes.
          */
-        MergeMapping(merged)
+        MergeMapping(merged, fileMapping)
         {
+            keptBase = copyMapping(fileMapping);
             mapping = copyMapping(merged);
             keepMapping = true;
             undoStack.length = 0;
@@ -184,6 +193,7 @@ export function CreateLabelState({
         /** After the shared file took the changes: drops this browser's copy of the mapping. */
         ClearStoredMapping()
         {
+            keptBase = copyMapping(mapping);
             keepMapping = false;
             save();
         },

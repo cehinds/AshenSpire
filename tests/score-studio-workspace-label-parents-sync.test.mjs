@@ -40,6 +40,7 @@ function setup(initial)
     const store = {
         Mapping: () => state.mapping,
         HasKeptMapping: () => false,
+        KeptBase: () => null,
         AdoptMapping: (mapping) =>
         {
             state.mapping = {
@@ -182,10 +183,11 @@ test('a merge followed by a failed save and a reload keeps the change', () =>
     };
     const state = CreateLabelState({ fileMapping: file, storage });
     state.SetParent('b', 'mine');
-    state.MergeMapping(MergeMappings(file, state.Mapping(), {
+    const now = {
         parents: { a: 'x', c: 'theirs' },
         groups: [],
-    }));
+    };
+    state.MergeMapping(MergeMappings(file, state.Mapping(), now), now);
     const reloaded = CreateLabelState({ fileMapping: file, storage });
     assert.deepEqual(reloaded.Mapping().parents, {
         a: 'x',
@@ -202,10 +204,11 @@ test('undo after a merge cannot drop the other tab change', () =>
     };
     const state = CreateLabelState({ fileMapping: file, storage: memoryStorage() });
     state.SetParent('x', 'mine');
-    state.MergeMapping(MergeMappings(file, state.Mapping(), {
+    const now = {
         parents: { y: 'theirs' },
         groups: [],
-    }));
+    };
+    state.MergeMapping(MergeMappings(file, state.Mapping(), now), now);
     assert.equal(state.CanUndo(), false);
     assert.equal(state.CanRedo(), false);
     state.Undo();
@@ -265,4 +268,129 @@ test('a failed save, then a reload with the server back, keeps the change and sa
         b: 'mine',
     });
     assert.equal(second.store.HasKeptMapping(), false);
+});
+
+function syncFor(api, store)
+{
+    return CreateParentsSync({
+        api,
+        store,
+        settings: {
+            file: FILE,
+            indent: INDENT,
+        },
+        tell: () => {},
+    });
+}
+
+function serverOf(disk, state)
+{
+    return {
+        ReadFile: async () => disk.text,
+        SaveFile: async (path, text) =>
+        {
+            if (!state.up)
+            {
+                throw new Error('no server');
+            }
+            disk.text = text;
+        },
+    };
+}
+
+test('a key added to the file meanwhile survives a reload that merges a kept copy', async () =>
+{
+    const storage = memoryStorage();
+    const disk = { text: fileOf({}) };
+    const server = { up: false };
+    const api = serverOf(disk, server);
+    const first = CreateLabelState({ fileMapping: JSON.parse(disk.text), storage });
+    const firstSync = syncFor(api, first);
+    await firstSync.Load();
+    first.SetParent('X', 'G1');
+    assert.equal(await firstSync.Save(), false);
+    disk.text = fileOf({ Y: 'G2' });
+    server.up = true;
+    const second = CreateLabelState({ fileMapping: JSON.parse(disk.text), storage });
+    const secondSync = syncFor(api, second);
+    assert.equal(await secondSync.Load(), true);
+    assert.equal(await secondSync.Save(), true);
+    assert.deepEqual(JSON.parse(disk.text).parents, {
+        X: 'G1',
+        Y: 'G2',
+    });
+});
+
+test('with no stored base the file-only key is kept and the copy wins where both set it', async () =>
+{
+    const storage = memoryStorage();
+    storage.write({
+        mapping: {
+            parents: { X: 'mine', Z: 'mine' },
+            groups: [],
+        },
+    });
+    const disk = { text: fileOf({ Y: 'G2', Z: 'theirs' }) };
+    const api = serverOf(disk, { up: true });
+    const store = CreateLabelState({ fileMapping: JSON.parse(disk.text), storage });
+    const sync = syncFor(api, store);
+    assert.equal(await sync.Load(), true);
+    assert.deepEqual(store.Mapping().parents, {
+        X: 'mine',
+        Y: 'G2',
+        Z: 'mine',
+    });
+});
+
+test('a stale merge records the new file as the base, so a later reload keeps its keys', async () =>
+{
+    const storage = memoryStorage();
+    const disk = { text: fileOf({ a: 'x' }) };
+    const server = { up: true };
+    const base = serverOf(disk, server);
+    const api = {
+        ReadFile: base.ReadFile,
+        SaveFile: async (path, text, baseText) =>
+        {
+            if (baseText !== disk.text)
+            {
+                const error = new Error(STALE_MESSAGE);
+                error.stale = true;
+                throw error;
+            }
+            return base.SaveFile(path, text);
+        },
+    };
+    const store = CreateLabelState({ fileMapping: JSON.parse(disk.text), storage });
+    const sync = syncFor(api, store);
+    await sync.Load();
+    store.SetParent('X', 'G1');
+    disk.text = fileOf({ a: 'x', Y: 'G2' });
+    server.up = false;
+    await sync.Save();
+    assert.deepEqual(store.KeptBase().parents, { a: 'x', Y: 'G2' });
+    assert.equal(store.Mapping().parents.Y, 'G2');
+});
+
+test('a key changed only in the file keeps the file value when a kept copy is merged', async () =>
+{
+    const storage = memoryStorage();
+    storage.write({
+        mapping: {
+            parents: { a: 'old', X: 'mine' },
+            groups: [],
+        },
+        base: {
+            parents: { a: 'old' },
+            groups: [],
+        },
+    });
+    const disk = { text: fileOf({ a: 'remote' }) };
+    const store = CreateLabelState({ fileMapping: JSON.parse(disk.text), storage });
+    const sync = syncFor(serverOf(disk, { up: true }), store);
+    await sync.Load();
+    assert.deepEqual(store.Mapping().parents, {
+        a: 'remote',
+        X: 'mine',
+    });
 });

@@ -2,9 +2,14 @@
 // changed on disk) rereads the file, merges what the user changed into it and saves that next.
 import { MergeMappings } from './labelParentsMerge.js';
 
+const NOTHING_KNOWN = {
+    parents: {},
+    groups: [],
+};
+
 /**
- * api: { ReadFile, SaveFile }; store: { Mapping, HasKeptMapping, AdoptMapping, MergeMapping, ClearStoredMapping };
- * settings: { file, indent }; tell(key, tokens) shows a toast.
+ * api: { ReadFile, SaveFile }; store: the label state (Mapping, HasKeptMapping, KeptBase,
+ * AdoptMapping, MergeMapping, ClearStoredMapping); settings: { file, indent }; tell(key, tokens) shows a toast.
  */
 export function CreateParentsSync({ api, store, settings, tell })
 {
@@ -24,7 +29,8 @@ export function CreateParentsSync({ api, store, settings, tell })
     {
         const base = JSON.parse(baseText);
         baseText = await api.ReadFile(settings.file);
-        store.MergeMapping(MergeMappings(base, store.Mapping(), JSON.parse(baseText)));
+        const shared = JSON.parse(baseText);
+        store.MergeMapping(MergeMappings(base, store.Mapping(), shared), shared);
         tell('reloaded');
     }
 
@@ -59,7 +65,8 @@ export function CreateParentsSync({ api, store, settings, tell })
                 store.AdoptMapping(shared);
                 return false;
             }
-            store.MergeMapping(MergeMappings(shared, store.Mapping(), shared));
+            const base = store.KeptBase() ?? NOTHING_KNOWN;
+            store.MergeMapping(MergeMappings(base, store.Mapping(), shared), shared);
             return true;
         },
         /** Saves the mapping; true when the file took it. */
