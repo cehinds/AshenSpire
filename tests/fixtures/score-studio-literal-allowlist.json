@@ -514,7 +514,7 @@
       "max": 8
     },
     "tools/score-studio/studio/kit/dom.js": {
-      "max": 23
+      "max": 24
     },
     "tools/score-studio/studio/kit/hoverTooltip.js": {
       "max": 0
@@ -589,13 +589,37 @@
       "max": 0
     },
     "tools/score-studio/studio/playDebug/playDebugButtons.js": {
-      "max": 7
+      "max": 12
+    },
+    "tools/score-studio/studio/playDebug/playDebugCauses.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/playDebug/playDebugCausesModel.js": {
+      "max": 4
     },
     "tools/score-studio/studio/playDebug/playDebugChannel.js": {
       "max": 4
     },
     "tools/score-studio/studio/playDebug/playDebugFlag.js": {
       "max": 3
+    },
+    "tools/score-studio/studio/playDebug/playDebugInspectActions.js": {
+      "max": 8
+    },
+    "tools/score-studio/studio/playDebug/playDebugInspectInstall.js": {
+      "max": 0
+    },
+    "tools/score-studio/studio/playDebug/playDebugInspectMenu.js": {
+      "max": 3
+    },
+    "tools/score-studio/studio/playDebug/playDebugInspectModel.js": {
+      "max": 6
+    },
+    "tools/score-studio/studio/playDebug/playDebugOverlay.js": {
+      "max": 4
+    },
+    "tools/score-studio/studio/playDebug/playDebugPointMenu.js": {
+      "max": 0
     },
     "tools/score-studio/studio/playDebug/playDebugRows.js": {
       "max": 11
@@ -1068,6 +1092,9 @@
     "tools/score-studio/studio/workspace/gallery/rowBToolbarPrefs.js": {
       "max": 1
     },
+    "tools/score-studio/studio/workspace/hosted/causesPane.js": {
+      "max": 19
+    },
     "tools/score-studio/studio/workspace/hosted/describeValue.js": {
       "max": 6
     },
@@ -1101,8 +1128,11 @@
     "tools/score-studio/studio/workspace/hosted/outputPane.js": {
       "max": 24
     },
+    "tools/score-studio/studio/workspace/hosted/outputReveal.js": {
+      "max": 3
+    },
     "tools/score-studio/studio/workspace/hosted/outputRows.js": {
-      "max": 17
+      "max": 14
     },
     "tools/score-studio/studio/workspace/hosted/outputToolsFold.js": {
       "max": 0

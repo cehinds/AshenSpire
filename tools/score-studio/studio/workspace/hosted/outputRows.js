@@ -6,6 +6,7 @@ import { DomEvent } from '../../kit/dom.js';
 import { El } from '../kit/el.js';
 import { LineMemberText, LineText } from './outputLog.js';
 import { CopyToClipboard } from './outputClipboard.js';
+import { OpenCauseMenu, ShowCauseChain } from '../../playDebug/playDebugCauses.js';
 
 const { output, classes } = hosted;
 const { tags } = output;
@@ -85,18 +86,6 @@ function foldButton(line, unfolded, toggle)
     return button;
 }
 
-function showParent(parentLine)
-{
-    const parent = document.querySelector(`[data-${output.dataLineAttribute}="${parentLine}"]`);
-    if (!parent)
-    {
-        return;
-    }
-    parent.scrollIntoView({ block: output.flash.block });
-    parent.classList.add(output.flash.className);
-    setTimeout(() => parent.classList.remove(output.flash.className), output.flash.ms);
-}
-
 function causeButton(cause)
 {
     const button = El(tags.button, classes.ctlGhost, cause.text);
@@ -104,7 +93,7 @@ function causeButton(cause)
     button.addEventListener(DomEvent.Click, (event) =>
     {
         event.stopPropagation();
-        showParent(cause.parentLine);
+        ShowCauseChain(cause.id);
     });
     return button;
 }
@@ -128,6 +117,10 @@ function rowFor(line, unfolded, toggle)
     if (line.cause?.parentLine)
     {
         row.append(causeButton(line.cause));
+    }
+    if (line.cause?.id)
+    {
+        row.addEventListener(DomEvent.ContextMenu, (event) => OpenCauseMenu(event, line.cause));
     }
     row.append(copyButton(line));
     if (isGroup(line) || line.detail || moreStackCount(line) > FIRST_LINE)
