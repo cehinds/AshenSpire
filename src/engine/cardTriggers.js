@@ -114,6 +114,15 @@ export function CardTriggerSources(ctx, eventType, ownerKeyOf, onlyEntity = null
         .flatMap((owner) => rowsForOwner(ctx, owner, ownerKeyOf(owner.entity), eventType, reserve));
 }
 
+/** Gate keys of the card triggers outside the live zones, for the range envelope to whitelist (no edges, no sampling). */
+export function CardReservedKeys(ctx, ownerKeyOf, onlyEntity)
+{
+    const live = new Set(CardTriggerSources(ctx, null, ownerKeyOf, onlyEntity).map((row) => row.key));
+    return CardTriggerSources(ctx, null, ownerKeyOf, onlyEntity, true)
+        .map((row) => row.key)
+        .filter((key) => !live.has(key));
+}
+
 /** True when some live card trigger, in any seat, listens for this event type. */
 export function CardTriggersListen(ctx, eventType)
 {
