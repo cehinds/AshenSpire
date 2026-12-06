@@ -1,4 +1,11 @@
 {
-  "$note": "The operators vocabulary: each entry has an id and its player-facing words.",
-  "entries": []
+  "$note": "The comparisons a rule can make between two numbers. symbol: how it reads in a formula. accepts: the signs of (left - right) that make it true, -1 less, 0 equal, 1 greater. handler: the engine handler that applies it.",
+  "entries": [
+    { "id": "lt", "symbol": "<", "words": "is less than", "handler": "compareNumbers", "accepts": [-1] },
+    { "id": "le", "symbol": "<=", "words": "is at most", "handler": "compareNumbers", "accepts": [-1, 0] },
+    { "id": "eq", "symbol": "=", "words": "is equal to", "handler": "compareNumbers", "accepts": [0] },
+    { "id": "ne", "symbol": "!=", "words": "is not equal to", "handler": "compareNumbers", "accepts": [-1, 1] },
+    { "id": "ge", "symbol": ">=", "words": "is at least", "handler": "compareNumbers", "accepts": [0, 1] },
+    { "id": "gt", "symbol": ">", "words": "is more than", "handler": "compareNumbers", "accepts": [1] }
+  ]
 }

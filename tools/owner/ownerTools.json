@@ -40,7 +40,8 @@
     "tests/registry.json",
     "engine/modules/characters/defaults.json",
     "engine/modules/stances/defaults.json",
-    "tools/score-studio/deckRules.json"
+    "tools/score-studio/deckRules.json",
+    "tools/score-studio/studio/workspace/config/labelParents.json"
   ],
   "editableExtensions": [
     ".json",

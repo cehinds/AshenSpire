@@ -4,6 +4,7 @@ import workspace from './config/workspace.json' with { type: 'json' };
 import { InstallCode } from './code/codeInstall.js';
 import { InstallDebug } from './debug/debugInstall.js';
 import { InstallExplorer } from './explorer/explorerInstall.js';
+import { InstallNavigation } from './nav/navActions.js';
 import { LinkGalleryFilter } from './gallery/galleryFilterLink.js';
 import { InstallRowB, RestoreRowBSearch } from './gallery/rowB.js';
 import { RestoreInspectedKind } from './inspector/inspectorInstall.js';
@@ -61,6 +62,7 @@ export function InitWorkspace()
     InstallHosted();
     InstallExplorer();
     InstallCode();
+    InstallNavigation();
     RedrawPanels();
     LinkGalleryFilter();
     InstallRowB();

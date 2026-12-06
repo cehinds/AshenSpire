@@ -65,7 +65,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | Game modules | 42 | 5 | 0 | 3 | 0 | 39 | 4% | 30% |
 | UI look | 62 | 11 | 3 | 0 | 0 | 59 | 5% | 18% |
 | Cards | 45 | 12 | 16 | 7 | 0 | 22 | 43% | 42% |
-| Combat rules & mechanics | 96 | 10 | 61 | 4 | 0 | 31 | 66% | 40% |
+| Combat rules & mechanics | 101 | 11 | 61 | 9 | 0 | 31 | 65% | 41% |
 | Decks | 8 | 3 | 4 | 1 | 0 | 3 | 56% | 50% |
 | Enemies | 89 | 8 | 1 | 69 | 0 | 19 | 40% | 19% |
 | Encounters & battlefield | 19 | 5 | 0 | 0 | 0 | 19 | 0% | 0% |
@@ -74,7 +74,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | Items & equipment | 24 | 5 | 1 | 1 | 0 | 22 | 6% | 30% |
 | Audio | 21 | 3 | 0 | 0 | 0 | 21 | 0% | 0% |
 | Text | 9 | 3 | 1 | 0 | 0 | 8 | 11% | 33% |
-| All scored areas | 504 | 87 | 90 | 89 | 0 | 325 | 27% | 26% |
+| All scored areas | 509 | 88 | 90 | 94 | 0 | 325 | 27% | 26% |
 
 ### Settings & menus
 
@@ -148,6 +148,7 @@ The table counts every config source the game reads, plus the hard-coded JS tabl
 | `content/source/balanceArcaneExposure.json`, `content/source/balanceCore.json`, `content/source/balanceCounterReturn.json` (+4 more) | None: no section | Core energy and draw, exposure, poise, stagger, counter return and mana tunables have no form. | Balance files section (C1): one entry per balance*.json, number rows with the $note as hover. | S |
 | `src/content/combatStatusRules.js#expansion statuses` | None: hard-coded in JS | Expansion status rows are derived in JS, not authored in statuses.json. | Move the rows to statuses.json; they then show in the Statuses section. | M |
 | `engine/mechanics/combat.accuracy`, `engine/mechanics/combat.actionCosts`, `engine/mechanics/combat.perception` (+9 more) | None: no section | Hand-authored portable mechanics keep their tunable defaults in model.schema.json with no form. | Section Portable mechanics: model defaults as number rows; services stay reviewed JSON. | M |
+| `games/ashenspire/rules/vocab/actions.json`, `games/ashenspire/rules/vocab/conditions.json`, `games/ashenspire/rules/vocab/events.json` (+2 more) | Partial: Inspector > Triggers reads the event words, picker order, presets and hidden effects | The vocabularies have no form of their own: conditions, values and operators are edited as files. | Condition picker and vocabulary words in the Inspector rule builder (RULE-BUILDER.md, RB7). | M |
 
 ### Decks
 

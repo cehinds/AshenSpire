@@ -6,8 +6,9 @@
     "code": "K"
   },
   "kinds": {
-    "$note": "What a listed file is: a record Studio edits (its kinds come from the kind registry), or one of the files its Save writes.",
-    "save": "save"
+    "$note": "What a listed file is: a record Studio edits (its kinds come from the kind registry), one of the files its Save writes, or a source file opened read-only from Go to code.",
+    "save": "save",
+    "source": "source"
   },
   "paths": {
     "$note": "Each record kind is one JSON file in the folder its kind file names; a '/' inside an id is swapped so it stays one file name.",

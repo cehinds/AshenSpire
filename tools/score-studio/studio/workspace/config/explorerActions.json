@@ -32,6 +32,10 @@
       "openInCode",
       "showInGallery",
       "-",
+      "peekJson",
+      "goToCode",
+      "findReferences",
+      "-",
       "rename",
       "duplicate",
       "delete",
@@ -78,6 +82,18 @@
     },
     "showInGallery": {
       "textKey": "menu.showInGallery"
+    },
+    "peekJson": {
+      "textKey": "menu.peekJson",
+      "shortcut": "Alt+F12"
+    },
+    "goToCode": {
+      "textKey": "menu.goToCode",
+      "shortcut": "▸"
+    },
+    "findReferences": {
+      "textKey": "menu.findReferences",
+      "shortcut": "Shift+F12"
     },
     "rename": {
       "textKey": "menu.rename",

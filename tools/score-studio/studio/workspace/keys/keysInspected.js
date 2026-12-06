@@ -11,6 +11,8 @@ import {
     InspectedKind,
     InspectedRecord,
 } from '../inspector/inspectorState.js';
+import { NavigationActions } from '../nav/navActions.js';
+import nav from '../config/nav.json' with { type: 'json' };
 
 const { actions } = handlerConfig;
 const NOT_DONE = false;
@@ -69,6 +71,38 @@ export function DuplicateInspected()
 export function DeleteInspected()
 {
     return runOnInspected(actions.delete);
+}
+
+function navigateInspected(actionName)
+{
+    const target = inspectedTarget();
+    if (!target)
+    {
+        return NOT_DONE;
+    }
+    NavigationActions[actionName]({
+        ...target,
+        tile: null,
+    });
+    return DONE;
+}
+
+/** Selects what the Inspector shows and opens its JSON in the Code view (F12). */
+export function GoToJsonInspected()
+{
+    return navigateInspected(nav.actions.goToJson);
+}
+
+/** Shows what the Inspector shows as editable JSON in a popup (Alt+F12). */
+export function PeekJsonInspected()
+{
+    return navigateInspected(nav.actions.peekJson);
+}
+
+/** Lists what refers to what the Inspector shows (Shift+F12). */
+export function FindReferencesInspected()
+{
+    return navigateInspected(nav.actions.findReferences);
 }
 
 /** Copies the JSON of what the Inspector shows; false when nothing is shown. */
