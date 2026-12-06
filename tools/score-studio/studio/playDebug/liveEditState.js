@@ -307,6 +307,7 @@ export function AdoptReplay(record, count)
     store.journal = structuredClone((record.patches ?? []).filter((entry) => entry.at <= count));
     store.keptIndex = NONE;
     store.keptAt = NONE;
+    deriveValueMarks(store.journal);
     notify();
 }
 

@@ -422,6 +422,47 @@ async function assertRestartCarriesEditsAtZero(browser, server)
     await page.close();
 }
 
+// Adopting a replay replaces the marks of the previous fight's unkept edits with its own: a field
+// edited before loading is not written by Keep, and a replay's own edits show as changes.
+async function assertAdoptedReplayRebuildsMarks(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const result = await page.evaluate(async (def) =>
+    {
+        const state = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        state.SetDefValue(def.registry, def.id, def.path, def.edited, def.original);
+        state.AdoptReplay({ patches: [] }, 0);
+        const afterEmpty = state.LiveChanges().defs.length;
+        const carried = {
+            at: 0,
+            changes: [{
+                kind: 'def',
+                registry: def.registry,
+                id: def.id,
+                path: def.path,
+                value: def.edited,
+                before: def.original,
+            }],
+        };
+        state.AdoptReplay({ patches: [carried] }, 0);
+        const marks = state.LiveChanges().defs;
+        return {
+            afterEmpty,
+            marks: marks.map((mark) => [mark.before, mark.value]),
+        };
+    }, {
+        registry: 'enemies',
+        id: 'test-boss',
+        path: 'threshold',
+        original: 60,
+        edited: 30,
+    });
+    assert.equal(result.afterEmpty, 0, 'the earlier unkept edit is gone');
+    assert.deepEqual(result.marks, [[60, 30]], 'the edit the replay carries is marked');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -435,6 +476,7 @@ async function run()
         await assertShortenedReplayKeepsBaselines(browser, server);
         await assertRewoundMarkKeepsItsBefore(browser, server);
         await assertRestartCarriesEditsAtZero(browser, server);
+        await assertAdoptedReplayRebuildsMarks(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally
