@@ -3504,15 +3504,13 @@
       "strike"
     ],
     "tests/range-lineage.test.mjs": [
-      "core.counter",
-      "core.strike"
+      "core.counter"
     ],
     "tests/range-mixed-source.test.mjs": [
       "core.strike"
     ],
     "tests/range-runtime.test.mjs": [
       "core.counter",
-      "core.strike",
       "lethalDose"
     ],
     "tests/range-save-boundary.test.mjs": [
