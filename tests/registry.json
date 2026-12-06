@@ -21653,6 +21653,18 @@
         "SafeData caps depth, marks cycles and drops functions": true
       }
     },
+    "tests/studio-debug-inspect-model.test.mjs": {
+      "category": "general",
+      "$note": "",
+      "on": true,
+      "tests": {
+        "a kind with a Studio record maps to it, and one without maps to none": true,
+        "the record is found by kind and id, never by instance": true,
+        "the menu follows the config and says why an entry cannot run": true,
+        "references are the other records whose JSON names the id": true,
+        "references are capped at maxRows but still counted": true
+      }
+    },
     "tests/studio-debug-inspect.test.mjs": {
       "category": "general",
       "$note": "",

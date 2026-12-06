@@ -117,7 +117,8 @@
       "fetch": "fetch",
       "resource": "resource",
       "toast": "studio",
-      "game": "game"
+      "game": "game",
+      "debug": "debugger"
     },
     "messages": {
       "$note": "Lines the collector writes itself.",
@@ -157,6 +158,36 @@
       "resume": "Resume the game (F8).",
       "step": "Run one held command, then pause again (F10).",
       "notReady": "Available while a fight runs"
+    }
+  },
+  "inspect": {
+    "$note": "Inspect in the Playtest pane: the tip over a game object, its right-click menu, and the Output rows Find references writes.",
+    "tipTitle": "{kind}: {name}",
+    "tipId": "{id}",
+    "tipInstance": "{id} ({instance})",
+    "menu": {
+      "openInspector": "Open in Inspector",
+      "openCode": "Open in Code",
+      "findReferences": "Find references",
+      "copyLabel": "Copy label"
+    },
+    "why": {
+      "noRecord": "Studio has no {kind} records to open yet.",
+      "notFound": "Studio has no {kind} with the id {id}.",
+      "noId": "This object has no id to look for."
+    },
+    "references": {
+      "head": "References to {kind} {id}: {count}",
+      "none": "No Studio record names {id}.",
+      "row": "{kind} {name}",
+      "more": "and {count} more"
+    },
+    "label": "{name} ({kind} {id})",
+    "copied": "Copied: {label}",
+    "button": {
+      "label": "Inspect",
+      "tip": "Point at a game object to see what it is. Hold Alt, or pause, to inspect without this button.",
+      "onTip": "Inspect is on: point at a game object. Press to turn it off."
     }
   },
   "git": {
