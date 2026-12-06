@@ -190,7 +190,7 @@ function createBridge(win, params, builders)
         };
     }
 
-    // A checkpoint is the fight as a save would write it, kept every checkpointEvery commands.
+    // A checkpoint is the fight as a save would write it with the dice counters beside it, kept every checkpointEvery commands.
     function takeCheckpoint(combat)
     {
         const every = view.checkpointEvery;
@@ -200,7 +200,10 @@ function createBridge(win, params, builders)
         }
         try
         {
-            view.checkpoints.set(view.fightCommands, serializeCombatSnapshot(combat));
+            view.checkpoints.set(view.fightCommands, {
+                snapshot: serializeCombatSnapshot(combat),
+                counters: combat.rng?.getCounters?.() ?? null,
+            });
         }
         catch
         {
@@ -256,7 +259,11 @@ function createBridge(win, params, builders)
         try
         {
             const started = win.performance?.now() ?? FIRST_COMMAND;
-            const combat = builders.restoreFight(checkpoint);
+            const combat = builders.restoreFight(checkpoint.snapshot);
+            if (checkpoint.counters)
+            {
+                combat.rng.restoreCounters(checkpoint.counters);
+            }
             const restored = win.performance?.now() ?? FIRST_COMMAND;
             playHeadless(combat, Array.isArray(payload.steps) ? payload.steps : []);
             const played = win.performance?.now() ?? FIRST_COMMAND;
@@ -264,7 +271,7 @@ function createBridge(win, params, builders)
             view.restoring = true;
             view.timing = { restoreMs: restored - started, playMs: played - restored, started: played };
             // The checkpoint stands in as the entry snapshot; the fight itself is the replayed combat.
-            builders.resumeFromSnapshot(checkpoint, combat);
+            builders.resumeFromSnapshot(checkpoint.snapshot, combat);
         }
         catch (error)
         {

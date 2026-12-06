@@ -295,3 +295,68 @@ test('the game restores a checkpoint, plays the commands after it and mounts the
     UnregisterCombatScreen(first);
     SetDispatchObserver(null);
 });
+
+function fightWithRewindWindow(fake, reference, mounted)
+{
+    InstallStudioDebugBridge(fake.win, new URLSearchParams(), {
+        restoreFight: (snapshot) => restoreCombatSnapshot({
+            registries: reference.registries,
+            rng: reference.rng,
+            snapshot,
+            trustedProfile: true,
+        }),
+        resumeFromSnapshot: (snapshot, combat) =>
+        {
+            mounted.push(combat);
+            RegisterCombatScreen(combat, SCREEN);
+        },
+    });
+    SendToGame(fake, protocol.toGame.hello, {
+        badgeText: '',
+        checkpointEvery: 2,
+    });
+}
+
+test('a rewound fight rolls the same dice: end turns and draws replay byte for byte', () =>
+{
+    const fake = FakeWindow();
+    const mounted = [];
+    fightWithRewindWindow(fake, SeededFight(), mounted);
+    const first = SeededFight();
+    RegisterCombatScreen(first, SCREEN);
+    // Two end turns, each answered by declining the reaction the enemy's attack opens.
+    const commands = [];
+    const afterEach = [];
+    const play = (command) =>
+    {
+        dispatch(first, command);
+        commands.push(command);
+        afterEach.push({
+            snapshot: JSON.stringify(serializeCombatSnapshot(first)),
+            counters: JSON.stringify(first.rng.getCounters()),
+        });
+    };
+    const declinePending = () => play({
+        type: 'chooseReaction',
+        offerId: first.pendingReaction.id,
+        optionId: null,
+    });
+    play({ type: 'endTurn' });
+    declinePending();
+    play({ type: 'endTurn' });
+    declinePending();
+    const target = 3;
+    SendToGame(fake, protocol.rewind.toGame.restore, {
+        target,
+        index: 2,
+        steps: [commands[2]],
+    });
+    const [rewound] = mounted;
+    assert.ok(rewound, 'the fight was mounted');
+    const original = afterEach[target - 1];
+    assert.equal(JSON.stringify(serializeCombatSnapshot(rewound)), original.snapshot);
+    assert.equal(JSON.stringify(rewound.rng.getCounters()), original.counters);
+    UnregisterCombatScreen(rewound);
+    UnregisterCombatScreen(first);
+    SetDispatchObserver(null);
+});
