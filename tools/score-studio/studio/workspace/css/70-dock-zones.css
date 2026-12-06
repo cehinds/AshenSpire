@@ -54,7 +54,7 @@
   #zone-bottom .flyout { top: auto; bottom: 100%; left: 0; right: 0; width: auto; height: var(--fly); flex-direction: column; border-top: 1px solid var(--line); transform: translateY(16px); }
   #zone-left.flyout-open .flyout, #zone-right.flyout-open .flyout, #zone-bottom.flyout-open .flyout { transform: none; opacity: 1; pointer-events: auto; }
   .node + .node { border-top: 1px solid var(--line); }
-  #zone-bottom > .node { flex: 1 1 0 !important; border-top: 0; }
+  #zone-bottom > .node { flex: 1 1 0; border-top: 0; }
   #zone-bottom > .node + .node { border-left: 1px solid var(--line); }
   .node-head { display: flex; align-items: center; gap: 4px; padding: 4px 6px; min-height: 36px; cursor: grab; user-select: none; flex: none; min-width: 0; }
   .node-head .grip { cursor: grab; }

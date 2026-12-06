@@ -7,6 +7,7 @@
       "E2": ["class", "cardType", "type", "rarity", "staminaCost", "cost", "manaCost", "costRule", "tags", "damageSchool", "magicShare"],
       "E3": ["effects"],
       "E4": ["tags", "keywords"],
+      "E6": ["triggers"],
       "E5": ["textTemplate"],
       "upgrades": ["upgrade"],
       "art": ["art"],
@@ -34,7 +35,8 @@
       "$note": "Sections whose Undo or Back to applied lets Auto text rewrite the card text from the restored mechanics (custom text is kept). Card text (E5) restores its own text instead.",
       "E2": true,
       "E3": true,
-      "E4": true
+      "E4": true,
+      "E6": true
     }
   },
   "flash": {

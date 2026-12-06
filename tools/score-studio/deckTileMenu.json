@@ -40,6 +40,10 @@
       "textKey": "gallery.deckMenu.export"
     },
     {
+      "id": "defaultRules",
+      "textKey": "gallery.deckMenu.defaultRules"
+    },
+    {
       "id": "delete",
       "textKey": "gallery.deckMenu.delete",
       "editable": true,

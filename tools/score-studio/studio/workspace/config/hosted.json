@@ -41,6 +41,7 @@
     "$note": "The mockup's class names for the hosted panes' own markup; the ported CSS styles them.",
     "ctl": "ctl",
     "ctlGhost": "ctl ghost",
+    "toolGroup": "tool-group",
     "grow": "grow",
     "termTabs": "term-tabs",
     "termBody": "term-body",
@@ -101,6 +102,46 @@
     "$note": "The Playtest pane (J): the Studio element it hosts, the picker for where it sits, and the glyphs on its tool row.",
     "pane": "J",
     "feature": "play",
+    "ariaLabelAttribute": "aria-label",
+    "parts": {
+      "$note": "The parts of a Run in choice's words (studioText workspaceTopbar.run.places): its full name, its short name on the button and its tip.",
+      "label": "label",
+      "short": "short",
+      "tip": "tip"
+    },
+    "wordKeys": {
+      "$note": "Names in studioText workspaceHosted.play that the code picks by role.",
+      "controlTip": "controlTip",
+      "reloadMenuTip": "reloadMenuTip",
+      "placeTip": "placeTip",
+      "placeOther": "placeOther"
+    },
+    "runControls": [
+      {
+        "$note": "Resume, Pause and Step as glyph-only buttons. wired false leaves one off until it works.",
+        "glyph": "run",
+        "label": "resume",
+        "tip": "resumeTip",
+        "wired": true
+      },
+      {
+        "glyph": "pause",
+        "label": "pause",
+        "tip": "debugOffTip",
+        "wired": false
+      },
+      {
+        "glyph": "step",
+        "label": "step",
+        "tip": "debugOffTip",
+        "wired": false
+      }
+    ],
+    "reloadControl": {
+      "glyph": "reload",
+      "label": "reload",
+      "tip": "reloadTip"
+    },
     "selector": "#play-game-host",
     "places": [
       "center",
@@ -110,9 +151,23 @@
     "glyphs": {
       "run": "▶",
       "reload": "⟳",
+      "caret": "▾",
       "pause": "⏸",
       "step": "⤼"
-    }
+    },
+    "reloadChoices": [
+      {
+        "$note": "The Reload menu: reload the game as it is, or write the drafted Game rules files into it first. The words are in studioText workspaceHosted.play.",
+        "label": "reloadGame",
+        "tip": "reloadGameTip",
+        "rebuild": false
+      },
+      {
+        "label": "rebuildReload",
+        "tip": "rebuildReloadTip",
+        "rebuild": true
+      }
+    ]
   },
   "terminal": {
     "$note": "The Terminal pane (L): its tabs, how many console lines it keeps, the stamp on a line and the glyphs in the Errors list.",
@@ -133,6 +188,11 @@
     "levels": {
       "error": "error",
       "warning": "warning"
+    },
+    "openProblem": {
+      "$note": "An Errors row that names a deck rule is a button: it opens the deck and focuses the field that fixes it, trying for this many frames while the Inspector draws.",
+      "role": "button",
+      "tries": 30
     }
   },
   "output": {
@@ -163,6 +223,19 @@
       "objectBrackets": ["{", "}"]
     },
     "defaultMethod": "GET",
+    "group": {
+      "$note": "Failed loads of one kind in one folder fold into one row that lists the files when opened; the url is cut at the query mark and its last path part names the file.",
+      "queryMark": "?",
+      "pathPart": 0,
+      "pathSeparator": "/",
+      "wildcard": "*",
+      "words": {
+        "failedRequest": "failedRequestGroup",
+        "resource": "resourceFailedGroup"
+      },
+      "messageKey": "workspaceHosted.output.group.message",
+      "memberRepeatKey": "workspaceHosted.output.copyFormat.memberRepeat"
+    },
     "badgeLevels": ["error"],
     "badgeMax": 99,
     "collapseLevels": ["network"],
@@ -239,12 +312,43 @@
     "$note_levelClass": "The mockup's row colour class for a level (it has error and warning).",
     "filterInputType": "search",
     "toggleOnClass": "primary",
+    "fold": {
+      "$note": "Below this width in pixels, Output's Copy all, Clear, Wrap and Auto-scroll fold into one ⋮ menu.",
+      "belowPx": 760,
+      "leadBelowPx": 300,
+      "leadOrder": "-1",
+      "$note_leadBelowPx": "Below this width the ⋮ moves to the start of the row, so it is never cut off.",
+      "moreTip": "workspaceHosted.output.moreTip",
+      "actions": [
+        {
+          "id": "copyAll",
+          "label": "workspaceHosted.output.copyAll",
+          "tip": "workspaceHosted.output.copyAllTip"
+        },
+        {
+          "id": "clear",
+          "label": "workspaceHosted.output.clear",
+          "tip": "workspaceHosted.output.clearTip"
+        },
+        {
+          "id": "wrap",
+          "label": "workspaceHosted.output.wrap",
+          "tip": "workspaceHosted.output.wrapTip"
+        },
+        {
+          "id": "autoScroll",
+          "label": "workspaceHosted.output.autoScroll",
+          "tip": "workspaceHosted.output.autoScrollTip"
+        }
+      ]
+    },
     "copyFlashMs": 1200,
     "glyphs": {
       "folded": "▸",
       "unfolded": "▾",
       "autoScroll": "⇣",
-      "wrap": "⏎"
+      "wrap": "⏎",
+      "checked": "✓"
     },
     "wrap": {
       "$note": "Word wrap in the Output pane: off keeps a row to one line, on lets it grow. The choice is kept in this browser under storageKey.",

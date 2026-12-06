@@ -28,6 +28,11 @@
       "group": "bundles"
     },
     {
+      "$note": "Studio's default deck rules (Tools > Default deck rules), saved by Studio.",
+      "prefix": "tools/score-studio/deckRules.json",
+      "group": "studioRules"
+    },
+    {
       "$note": "Engine module defaults and rule definitions.",
       "prefix": "engine/modules/",
       "group": "engineModules"

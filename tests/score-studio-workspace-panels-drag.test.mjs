@@ -546,6 +546,36 @@ test('the bottom dock lays its splitters across', () =>
     });
 });
 
+test('dragging a bottom dock splitter shares the width and double-click evens it', () =>
+{
+    withKitDom((dom) =>
+    {
+        store.ResetPanelsStore();
+        const remove = InstallSplitters();
+        const zone = drawnElement(dom, 'zone');
+        const first = drawnElement(dom, 'node', 'L');
+        const second = drawnElement(dom, 'node', 'Y');
+        first.box = { left: 0, top: 0, width: 600, height: 200 };
+        second.box = { left: 600, top: 0, width: 600, height: 200 };
+        zone.append(first, second);
+        RunPanelsHook(PanelsHooks.zoneDrawn, zone, 'bottom');
+        const handle = zone.children[1];
+        linkSiblings(first, handle, second);
+        handle.dispatchEvent(pointerEvent(dom, 'pointerdown', { clientX: 600 }));
+        dom.document.dispatchEvent(pointerEvent(dom, 'pointermove', { clientX: 400 }));
+        assert.equal(Number(first.style.flexGrow).toFixed(3), '0.667');
+        assert.equal(handle.querySelector('.snap-badge').textContent, '33% · snap');
+        dom.document.dispatchEvent(pointerEvent(dom, 'pointerup', {}));
+        assert.deepEqual(
+            [store.GetPanels().flex.L, store.GetPanels().flex.Y],
+            [0.667, 1.333],
+        );
+        handle.dispatchEvent(pointerEvent(dom, 'dblclick', {}));
+        assert.deepEqual([store.GetPanels().flex.L, store.GetPanels().flex.Y], [1, 1]);
+        remove();
+    });
+});
+
 test('dragging a stack splitter stores the snapped share and double-click evens it', () =>
 {
     withKitDom((dom) =>

@@ -192,7 +192,8 @@
       "packs": "Card & deck packs",
       "bundles": "Game bundles",
       "engineModules": "Engine modules",
-      "generated": "Generated content"
+      "generated": "Generated content",
+      "studioRules": "Studio deck rules"
     }
   }
 }

@@ -106,12 +106,33 @@
   "localDeployFlag": "--local-deploy",
   "branchNamePattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$",
   "gitRemote": "origin",
+  "featureDeploy": {
+    "$note": "Deploy to a feature branch: Studio commits its saved files and pushes the current branch. It never opens a pull request.",
+    "protectedBranches": [
+      "main",
+      "dev",
+      "review",
+      "test",
+      "release"
+    ],
+    "allowedPrefixes": [
+      "feature/"
+    ],
+    "$noteAllowedPrefixes": "Only a branch starting with one of these may be deployed; the protected list is checked too.",
+    "commitMessage": "Studio: save content from Score Studio",
+    "messages": {
+      "protectedBranch": "{branch} is a protected branch. Make a feature branch first.",
+      "branchNotAllowed": "{branch} is not a feature branch. Deploy only pushes {prefixes} branches.",
+      "noBranch": "No branch is checked out. Switch to a feature branch first."
+    }
+  },
   "endpoints": {
     "localDeploy": "/studio/local-deploy",
     "promoteDeploy": "/studio/promote-deploy",
     "gitBranches": "/studio/git/branches",
     "gitSwitch": "/studio/git/switch",
     "gitBranch": "/studio/git/branch",
-    "gitFetch": "/studio/git/fetch"
+    "gitFetch": "/studio/git/fetch",
+    "gitFeatureDeploy": "/studio/git/feature-deploy"
   }
 }

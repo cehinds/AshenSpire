@@ -1,0 +1,71 @@
+// The Start in a fight button and the remembered Start in a fight on reload choice.
+import fightConfig from './playFight.json' with { type: 'json' };
+import pricingConfig from './chargedCosts.json' with { type: 'json' };
+import { CurrentDeploy } from './deployManifestStore.js';
+import { state } from './studioState.js';
+import { DomEvent } from './kit/dom.js';
+import {
+    DeployedFightClass,
+    FightUrl,
+} from './playFight.js';
+
+const referenceClassId = pricingConfig.referenceFight.defaultClassId;
+
+function readChoice()
+{
+    try
+    {
+        return localStorage.getItem(fightConfig.storageName) === fightConfig.onValue;
+    }
+    catch
+    {
+        return false;
+    }
+}
+
+function writeChoice(isOn)
+{
+    try
+    {
+        if (isOn)
+        {
+            localStorage.setItem(fightConfig.storageName, fightConfig.onValue);
+            return;
+        }
+        localStorage.removeItem(fightConfig.storageName);
+    }
+    catch
+    {
+        // The choice is only a convenience; without storage it lasts until the page closes.
+    }
+}
+
+/** True when a reload should open in a fight. */
+export function StartsInFightOnReload()
+{
+    return readChoice();
+}
+
+/** The address that opens `baseUrl`'s game in a fight with the deployed deck. */
+export function FightAddress(baseUrl)
+{
+    const classId = DeployedFightClass(
+        CurrentDeploy().lists,
+        state.customDecks || [],
+        referenceClassId,
+    );
+    return FightUrl(baseUrl, classId);
+}
+
+/** Wires the toggle to the remembered choice and the button to `startFight`. */
+export function WirePlayFight(startFight)
+{
+    const toggle = document.getElementById(fightConfig.toggleId);
+    if (toggle)
+    {
+        toggle.checked = readChoice();
+        toggle.addEventListener(DomEvent.Change, () => writeChoice(toggle.checked));
+    }
+    document.getElementById(fightConfig.buttonId)
+        ?.addEventListener(DomEvent.Click, startFight);
+}

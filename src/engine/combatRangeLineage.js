@@ -1,6 +1,7 @@
 // A Core action reserves its finite causal hook envelope before payment. Only
 // the same typed actor inherits it; turn hooks and other actors stay separate.
 import * as Triggers from './triggers.js';
+import { IsCardTriggerKey } from './cardTriggers.js';
 import * as Engagement from './combatEngagement.js';
 import * as Actions from './actions.js';
 import { actorRangeKey, rangeBand } from '../model/combatEngagement.js';
@@ -174,6 +175,7 @@ export function inheritedRangeAction(ctx,key,owner,event,effect,effectIndex,base
   const graph=parent?.rangeLineagePlan,plan=parent?.rangePlan;
   if(!graph || !plan || graph.rootId!==origin.rootId)throw Rules.playRefusal('The committed trigger envelope is missing','range-lineage');
   const edge=graph.edges.find(edge=>edge.parentId===origin.siteId && edge.event===event.type && edge.status===(event.type==='statusApplied'?event.status || undefined:undefined) && edge.triggerKey===key && edge.effectIndex===effectIndex);
+  if(!edge && IsCardTriggerKey(key))return null; // a card that was not live when the plan was made runs as an independent trigger
   if(!edge)throw Rules.playRefusal('This trigger is outside the committed range envelope','range-lineage');
   const batches=[];
   for(const row of edge.targets) {

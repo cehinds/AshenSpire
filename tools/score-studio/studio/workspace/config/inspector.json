@@ -80,6 +80,7 @@
     "dataLabel": "lbl",
     "node": "node",
     "effect": "effect",
+    "trigger": "trigger",
     "tag": "tag",
     "keyword": "keyword",
     "fieldCols": "--field-cols",
@@ -383,6 +384,55 @@
     "addPrefixes": ["effect:", "status:"],
     "statusAddPrefix": "status:"
   },
+  "triggersSection": {
+    "$note": "The Triggers section (E6): one row per card trigger, event then its first effect. + Add picks an event, then an effect from the Effects list. The event ids and presets are in studio/config/cardTriggers.json.",
+    "addPrefixes": ["effect:", "status:"],
+    "hiddenEffects": ["effect:moveCards", "effect:modifyCards"],
+    "$note_hiddenEffects": "Effects + Add does not offer on a trigger: the card-zone moves, which choose cards and so need a played card (the validator refuses their choosing forms).",
+    "ranges": {
+      "$note": "What a typed trigger amount takes, by the effect's count field.",
+      "stacks": { "min": 1, "max": 99, "whole": true },
+      "amount": { "min": 0, "max": 99, "whole": true }
+    },
+    "countValues": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+    "$note_countValues": "The numbers the amount picker lists; each field's range cuts the list.",
+    "onClass": "on",
+    "textPath": "workspaceInspector.triggers",
+    "noCardText": "workspaceInspector.basics.noCard",
+    "pathSeparator": ".",
+    "wordIds": {
+      "changed": "changed",
+      "added": "added",
+      "removed": "removed",
+      "searchEffect": "searchEffect",
+      "searchEvent": "searchEvent",
+      "searchStatus": "searchStatus",
+      "searchTarget": "searchTarget",
+      "typeNumber": "typeNumber",
+      "eventTip": "eventTip",
+      "stacksTip": "stacksTip",
+      "amountTip": "amountTip",
+      "targetTip": "targetTip",
+      "removeTip": "removeTip",
+      "onceLabel": "onceLabel",
+      "onceTip": "onceTip",
+      "perTurnLabel": "perTurnLabel",
+      "perTurnTip": "perTurnTip",
+      "add": "add",
+      "addTip": "addTip",
+      "none": "none",
+      "addFilter": "addFilter",
+      "addFilterTip": "addFilterTip",
+      "searchFilterKind": "searchFilterKind",
+      "searchTag": "searchTag",
+      "removeFilterTip": "removeFilterTip"
+    },
+    "$note_wordIds": "The ids of the Triggers words in studioText/workspaceInspector.json (triggers group).",
+    "filterKindWordIds": { "card": "filterKindCard", "target": "filterKindTarget" },
+    "$note_filterKindWordIds": "The Triggers word each tag filter kind (cardTagIs, entityTagIs) is listed by.",
+    "filterLabelJoin": ": ",
+    "tokens": { "name": "name", "value": "value", "count": "count", "tag": "tag" }
+  },
   "tagsSection": {
     "$note": "The Tags section. Chips show the card's tags and keywords; + Add offers the Add feature list's keywords and tags, grouped by family (the text before the first : or .). The first time the picker opens, every family heading but openHeads (and Recent) starts folded; a typed search always shows its matches.",
     "addPrefixes": ["kw:", "tag:"],
@@ -514,10 +564,10 @@
   },
   "sectionMenu": {
     "$note": "The sections that show Undo and Apply when the card has unsaved edits, the ones with the pencil (it picks the parts the section shows), and the ones with the </> button (it opens the card's JSON in Code at the section's keys).",
-    "withTools": ["E2", "E3", "E4", "E5", "upgrades", "art", "override"],
-    "withMore": ["E2", "E3", "E4", "E5", "upgrades", "appearances", "art", "override", "scoreParts"],
+    "withTools": ["E2", "E3", "E4", "E6", "E5", "upgrades", "art", "override"],
+    "withMore": ["E2", "E3", "E4", "E6", "E5", "upgrades", "appearances", "art", "override", "scoreParts"],
     "withPencil": ["E2", "E3", "E4", "E5"],
-    "withCode": ["E2", "E3", "E4", "E5", "upgrades", "art", "override"]
+    "withCode": ["E2", "E3", "E4", "E6", "E5", "upgrades", "art", "override"]
   },
   "item": {
     "$note": "The equipment inspector: a gear tile selected in the gallery shows its item in the same header and sections. Rows per kind, the number picks and the section ids it fills (the card's panes show the item while one is inspected).",

@@ -34,6 +34,7 @@
   },
   "inputTypes": {
     "text": "text",
+    "search": "search",
     "radio": "radio",
     "file": "file",
     "button": "button",
@@ -55,7 +56,12 @@
   "events": {
     "close": "close",
     "change": "change",
+    "input": "input",
+    "keydown": "keydown",
     "click": "click"
+  },
+  "keys": {
+    "enter": "Enter"
   },
   "dialogMethod": "dialog"
 }

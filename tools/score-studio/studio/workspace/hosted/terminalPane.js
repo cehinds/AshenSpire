@@ -9,6 +9,7 @@ import { El } from '../kit/el.js';
 import { MakeTab } from '../panels/panelsTabs.js';
 import { ClearConsole, ConsoleLines, OnConsoleLine } from './toastLog.js';
 import { ProblemItems } from './problemItems.js';
+import { MakeProblemRowOpen } from './problemOpen.js';
 
 const { tags, classes, ids, terminal } = hosted;
 const TEXT_ROOT = 'workspaceHosted.terminal';
@@ -104,6 +105,7 @@ function problemRow(item)
         El(tags.span, classes.resultFile, item.path),
         El(tags.span, classes.resultText, `${glyph} ${item.text}`),
     );
+    MakeProblemRowOpen(row, item);
     return row;
 }
 
