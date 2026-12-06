@@ -965,7 +965,65 @@ export const ruleVocab = {
       "handler": "traitBonus"
     }
   ],
-  "operators": [],
+  "operators": [
+    {
+      "id": "lt",
+      "symbol": "<",
+      "words": "is less than",
+      "handler": "compareNumbers",
+      "accepts": [
+        -1
+      ]
+    },
+    {
+      "id": "le",
+      "symbol": "<=",
+      "words": "is at most",
+      "handler": "compareNumbers",
+      "accepts": [
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "eq",
+      "symbol": "=",
+      "words": "is equal to",
+      "handler": "compareNumbers",
+      "accepts": [
+        0
+      ]
+    },
+    {
+      "id": "ne",
+      "symbol": "!=",
+      "words": "is not equal to",
+      "handler": "compareNumbers",
+      "accepts": [
+        -1,
+        1
+      ]
+    },
+    {
+      "id": "ge",
+      "symbol": ">=",
+      "words": "is at least",
+      "handler": "compareNumbers",
+      "accepts": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "gt",
+      "symbol": ">",
+      "words": "is more than",
+      "handler": "compareNumbers",
+      "accepts": [
+        1
+      ]
+    }
+  ],
   "actions": [
     {
       "id": "damage",
