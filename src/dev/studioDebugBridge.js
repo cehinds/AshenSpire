@@ -18,6 +18,7 @@ import {
     Verdict,
 } from './studioDebugGate.js';
 import { SafeData } from './studioDebugSafe.js';
+import { WatchSnapshot } from './studioDebugWatch.js';
 
 const {
     channel,
@@ -27,12 +28,14 @@ const {
     modes,
     badge,
     limits,
+    watch,
 } = protocol;
 const MESSAGE_EVENT = 'message';
 const KEY_EVENT = 'keydown';
 const CAPTURE = true;
 const FIRST_COMMAND = 0;
 const NO_EVENTS = 0;
+const ONE_STEP = 1;
 const ungated = new Set(protocol.gate.ungatedIntents);
 
 function envelope(kind, payload)
@@ -91,7 +94,7 @@ function buildBadge(win, text)
     return element;
 }
 
-function createBridge(win)
+function createBridge(win, params)
 {
     const gate = CreateGate();
     const view = {
@@ -101,12 +104,17 @@ function createBridge(win)
         stepped: false,
         releasing: null,
         queue: [],
+        combat: null,
     };
     const post = (kind, payload) => win.parent.postMessage(
         envelope(kind, payload),
         win.location.origin,
     );
     const postState = () => post(toStudio.state, gate.Snapshot());
+    const postSnapshot = (combat) => post(watch.toStudio.snapshot, {
+        seq: view.commands,
+        state: SafeData(WatchSnapshot(combat)),
+    });
 
     function showBadge(visible)
     {
@@ -152,6 +160,16 @@ function createBridge(win)
             return new Error(protocol.gate.heldMessage);
         },
 
+        ScreenReady(combat)
+        {
+            view.combat = combat;
+            EnsureCauseTracking(combat);
+            post(watch.toStudio.fight, {
+                seed: params?.get(watch.fight.seedParam) || watch.fight.defaultSeed,
+            });
+            postSnapshot(combat);
+        },
+
         After(combat, intent, result)
         {
             const events = (result?.events ?? []).slice(FIRST_COMMAND, limits.maxEvents);
@@ -169,6 +187,7 @@ function createBridge(win)
                     causes: events.map((event) => CauseInfoOf(combat, event)),
                 });
             }
+            postSnapshot(combat);
         },
 
         ScreenGone(combat)
@@ -221,6 +240,10 @@ function createBridge(win)
             screen.Abort();
         }
         view.releasing = null;
+        if (entry.replayEnd)
+        {
+            post(watch.toStudio.replayDone, { played: entry.replayCount });
+        }
         return true;
     }
 
@@ -252,11 +275,43 @@ function createBridge(win)
         pump(FIRST_COMMAND);
     }
 
+    // A replay holds the game, then plays its commands as released ones; the game stays paused.
+    function playReplay(commands)
+    {
+        if (!view.combat)
+        {
+            return;
+        }
+        gate.Pause();
+        showBadge(true);
+        postState();
+        if (commands.length === NO_EVENTS)
+        {
+            post(watch.toStudio.replayDone, { played: NO_EVENTS });
+            return;
+        }
+        release(commands.map((intent, index) => ({
+            id: `${watch.replay.holdIdPrefix}${index + ONE_STEP}`,
+            combat: view.combat,
+            intent,
+            replayEnd: index === commands.length - ONE_STEP,
+            replayCount: commands.length,
+        })));
+    }
+
     const handlers = {
+        [watch.toGame.replay]: (payload) => playReplay(payload?.commands ?? []),
         [toGame.hello]: (payload) =>
         {
             view.badgeText = payload?.badgeText ?? '';
             postState();
+        },
+        [watch.toGame.snapshot]: () =>
+        {
+            if (view.combat)
+            {
+                postSnapshot(view.combat);
+            }
         },
         [toGame.pause]: () =>
         {
@@ -296,15 +351,18 @@ function createBridge(win)
             post(toStudio.key, keyPayload(event));
         }
     }, CAPTURE);
-    SetDispatchObserver(observer);
     post(toStudio.ready, { mode: modes.running });
+    SetDispatchObserver(observer);
     return gate;
 }
 
-/** Installs the bridge when this load is inside Studio's Playtest; returns the gate, or null. */
-export function InstallStudioDebugBridge(win = globalThis)
+/**
+ * Installs the bridge when this load is inside Studio's Playtest; returns the gate, or null.
+ * `params` are the address parameters as the game reads them, with a fight setup's seed applied.
+ */
+export function InstallStudioDebugBridge(win = globalThis, params = null)
 {
     return hasSameOriginParent(win)
-        ? createBridge(win)
+        ? createBridge(win, params)
         : null;
 }

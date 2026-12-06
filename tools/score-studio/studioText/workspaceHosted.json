@@ -58,7 +58,8 @@
       "trigger": "Triggers",
       "damage": "Damage/Block",
       "status": "Statuses",
-      "rng": "RNG"
+      "rng": "RNG",
+      "breakpoint": "Breakpoints"
     },
     "chip": "{level} {count}",
     "chipTip": "Show or hide {level} lines.",
@@ -106,7 +107,8 @@
         "trigger": "TRIGGER",
         "damage": "DAMAGE",
         "status": "STATUS",
-        "rng": "RNG"
+        "rng": "RNG",
+        "breakpoint": "BREAKPOINT"
       }
     },
     "sources": {
