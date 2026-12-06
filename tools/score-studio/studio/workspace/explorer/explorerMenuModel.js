@@ -14,7 +14,7 @@ export function NodeClass(node)
     {
         return nodeClasses.folder;
     }
-    return node.file.kind === explorer.kinds.save
+    return node.file.kind === explorer.kinds.save || node.file.kind === explorer.kinds.source
         ? nodeClasses.save
         : nodeClasses.record;
 }

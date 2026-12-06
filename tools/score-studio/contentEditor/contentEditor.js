@@ -271,6 +271,26 @@ class ContentEditor
     {
         this.toolbar.ShowUnsaved(this.ShortNames(this.store.DirtyPaths()));
         this.impact.Schedule();
+        this.EmitContentSync();
+    }
+
+    EmitContentSync()
+    {
+        if (typeof window === 'undefined' || typeof CustomEvent === 'undefined')
+        {
+            return;
+        }
+        const files = this.store.LoadedFiles().map((file) => ({
+            path: file.path,
+            baseline: file.text ?? '',
+            text: file.dirty
+                ? file.codec.Format(file.text, file.value, file.indent)
+                : (file.text ?? ''),
+            dirty: Boolean(file.dirty),
+            savedToDisk: !file.dirty,
+        }));
+        const eventName = this.ui.syncEvent || 'studio:game-content-sync';
+        window.dispatchEvent(new CustomEvent(eventName, { detail: { files } }));
     }
 
     WarnUnsaved(event)

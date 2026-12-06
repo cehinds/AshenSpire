@@ -8,10 +8,17 @@ import { Toast } from '../../toast.js';
 import { El } from '../kit/el.js';
 import { CurrentExplorerFiles } from '../explorer/explorerSource.js';
 import { MakeTab } from '../panels/panelsTabs.js';
-import { ApplyEdit, RevertEdit } from './codeApply.js';
+import { ApplyEditAsync, RevertEdit } from './codeApply.js';
 import { RequestCloseTab } from './codeClose.js';
 import { MayApplyEdits } from './codeConflict.js';
 import { BuildCrumbBar, FitCrumbBar } from './codeCrumbBar.js';
+import { ComputeLineDiff, DiffChangeKind } from './codeDiff.js';
+import {
+    BuildDiffBandsLayer,
+    BuildUnifiedDiffView,
+    DiffViewTextKeys,
+    PaintDiffBands,
+} from './codeDiffView.js';
 import { DocumentOf } from './codeDocuments.js';
 import { LoadShown, RecordEdit } from './codeEditorModel.js';
 import { PathRange } from './codeJsonPath.js';
@@ -72,6 +79,9 @@ const view = {
     crumbs: null,
     crumbObserver: null,
     band: null,
+    diffBands: null,
+    diff: null,
+    diffMode: new Set(),
     range: null,
     scrollToRange: false,
     scrollTops: new Map(),
@@ -128,10 +138,95 @@ function buildTab(file)
     });
 }
 
+function currentBaselineText()
+{
+    if (!view.file || !view.document)
+    {
+        return '';
+    }
+    const base = view.document.baselineText;
+    if (base !== undefined && base !== view.document.text)
+    {
+        return base;
+    }
+    return BaseOf(view.file.path) ?? base ?? view.document.text;
+}
+
+function activeDiff()
+{
+    if (!view.file || !view.document)
+    {
+        return null;
+    }
+    const text = DraftOf(view.file.path) ?? view.area?.value ?? view.document.text;
+    return ComputeLineDiff(currentBaselineText(), text);
+}
+
+function isDiffOpen(path)
+{
+    return Boolean(path) && view.diffMode.has(path);
+}
+
+function toggleDiffMode()
+{
+    if (!view.file)
+    {
+        return;
+    }
+    const path = view.file.path;
+    if (view.diffMode.has(path))
+    {
+        view.diffMode.delete(path);
+    }
+    else
+    {
+        view.diffMode.add(path);
+    }
+    if (view.body?.isConnected)
+    {
+        view.body.replaceChildren(buildMain());
+        settlePendingKeys();
+        settleScroll();
+    }
+}
+
+function buildDiffToggle()
+{
+    if (!view.file || !view.document?.exists)
+    {
+        return null;
+    }
+    const diff = activeDiff();
+    const open = isDiffOpen(view.file.path);
+    const label = diff?.hasChanges
+        ? StudioText(DiffViewTextKeys.buttonCounts, {
+            added: diff.totalAdded,
+            removed: diff.totalRemoved,
+        })
+        : StudioText(DiffViewTextKeys.button);
+    const button = El(tags.button, classes.codeDiffBtn, label);
+    button.classList.toggle(classes.codeDiffBtnOn, open);
+    button.disabled = !open && !diff?.hasChanges;
+    button.title = open
+        ? StudioText(DiffViewTextKeys.hideTip)
+        : diff?.hasChanges
+            ? StudioText(DiffViewTextKeys.showTip)
+            : StudioText(DiffViewTextKeys.noChangesTip);
+    button.addEventListener(DomEvent.Click, toggleDiffMode);
+    return button;
+}
+
 function buildTabs()
 {
     const bar = El(tags.div, classes.codeTabs);
     OpenTabs().forEach((file) => bar.append(buildTab(file)));
+    const toggle = buildDiffToggle();
+    if (toggle)
+    {
+        const actions = El(tags.div, classes.codeTabActions);
+        actions.append(toggle);
+        bar.append(El(tags.span, classes.grow), actions);
+    }
     return bar;
 }
 
@@ -147,7 +242,7 @@ async function applyActive()
     {
         return;
     }
-    const result = ApplyEdit(file, document, text);
+    const result = await ApplyEditAsync(file, document, text);
     if (result.ok)
     {
         Toast(StudioText(APPLIED_KEY, { name: result.name }));
@@ -204,12 +299,29 @@ function isInRange(number)
     return Boolean(range) && number >= range.startLine && number <= range.endLine;
 }
 
-function buildGutterLine(number, problem)
+function buildGutterLine(number, problem, diff)
 {
     const line = El(tags.div, classes.gutterLine);
     if (isInRange(number))
     {
         line.classList.add(navigationClasses.inRange);
+    }
+    const change = diff?.changedLines?.get(number);
+    if (change === DiffChangeKind.added)
+    {
+        line.classList.add(classes.gutterAdded);
+    }
+    else if (change === DiffChangeKind.modified)
+    {
+        line.classList.add(classes.gutterModified);
+    }
+    if (diff?.deletedAfter?.has(number))
+    {
+        line.classList.add(classes.gutterDeletedAfter);
+    }
+    if (number === ONE_TRY && diff?.deletedAfter?.has(NO_TRIES))
+    {
+        line.classList.add(classes.gutterDeletedBefore);
     }
     if (problem?.line === number)
     {
@@ -233,6 +345,17 @@ function lineMetrics()
     };
 }
 
+function diffBandMetrics()
+{
+    const style = getComputedStyle(view.area);
+    return {
+        lineHeight: parseFloat(style[LINE_HEIGHT_PROPERTY]) || FALLBACK_LINE_HEIGHT,
+        paddingTop: parseFloat(style.paddingTop) || NO_PADDING,
+        scrollTop: view.area.scrollTop,
+        viewportHeight: view.area.clientHeight || NO_PADDING,
+    };
+}
+
 function paintRange()
 {
     view.range = MarkedRange(view.file.path, currentText());
@@ -242,12 +365,15 @@ function paintRange()
 function paintGutter()
 {
     paintRange();
+    const diff = activeDiff();
+    view.diff = diff;
     const problem = ProblemOf(view.file.path);
     view.gutter.replaceChildren(
         ...LineNumbers(currentText())
-            .map((number) => buildGutterLine(number, problem)),
+            .map((number) => buildGutterLine(number, problem, diff)),
     );
     view.gutter.scrollTop = view.area.scrollTop;
+    PaintDiffBands(view.diffBands, diff, diffBandMetrics());
 }
 
 function jumpToPath(path)
@@ -261,6 +387,7 @@ function jumpToPath(path)
     view.area.setSelectionRange(range.start, range.end);
     view.area.scrollTop = ScrollTopFor(range, lineMetrics().lineHeight);
     view.gutter.scrollTop = view.area.scrollTop;
+    PaintDiffBands(view.diffBands, view.diff, diffBandMetrics());
     paintStatus();
 }
 
@@ -298,12 +425,21 @@ function paintCrumbs()
 
 function paintStatus()
 {
-    paintCrumbs();
+    if (!view.file || !view.status)
+    {
+        return;
+    }
+    const text = view.area ? currentText() : (DraftOf(view.file.path) ?? view.document?.text ?? '');
+    const caret = view.area ? view.area.selectionStart : NO_PADDING;
+    if (view.area)
+    {
+        paintCrumbs();
+    }
     const problem = ProblemOf(view.file.path);
     view.status.classList.toggle(classes.codeStatusError, Boolean(problem));
     view.status.textContent = StatusText({
-        text: currentText(),
-        caret: view.area.selectionStart,
+        text,
+        caret,
         problem,
         readOnly: !view.document.writable,
     });
@@ -311,7 +447,7 @@ function paintStatus()
 
 function refreshChrome()
 {
-    if (!view.area?.isConnected)
+    if (!view.body?.isConnected || !view.file)
     {
         return;
     }
@@ -324,7 +460,10 @@ function refreshChrome()
     {
         view.editor.prepend(view.banner);
     }
-    paintGutter();
+    if (view.area?.isConnected)
+    {
+        paintGutter();
+    }
     paintStatus();
 }
 
@@ -367,6 +506,7 @@ function buildArea()
         view.gutter.scrollTop = area.scrollTop;
         view.scrollTops.set(view.file.path, area.scrollTop);
         PlaceRangeBand(view.band, view.range, lineMetrics());
+        PaintDiffBands(view.diffBands, view.diff, diffBandMetrics());
     });
     [EVENT_KEY_UP, DomEvent.Click, EVENT_SELECT].forEach((type) =>
         area.addEventListener(
@@ -389,12 +529,27 @@ function buildEditor()
         return editor;
     }
     view.document = LoadShown(view.file).document;
+    view.banner = buildBanner();
+    if (isDiffOpen(view.file.path))
+    {
+        view.area = null;
+        view.gutter = null;
+        view.band = null;
+        view.diffBands = null;
+        view.diff = activeDiff();
+        editor.append(BuildUnifiedDiffView(view.diff));
+        if (view.banner)
+        {
+            editor.prepend(view.banner);
+        }
+        return editor;
+    }
     view.gutter = El(tags.div, classes.codeGutter);
     view.area = buildArea();
     view.band = BuildRangeBand(view.file.path);
+    view.diffBands = BuildDiffBandsLayer();
     view.scrollToRange = TakeScrollRequest(view.file.path);
-    view.banner = buildBanner();
-    editor.append(view.gutter, view.area, view.band);
+    editor.append(view.gutter, view.diffBands, view.area, view.band);
     if (view.banner)
     {
         editor.prepend(view.banner);
@@ -405,14 +560,18 @@ function buildEditor()
 function buildMain()
 {
     const main = El(tags.div, classes.codeMain);
-    view.tabs = buildTabs();
     const editor = buildEditor();
+    view.tabs = buildTabs();
     view.status = El(tags.div, classes.codeStatus);
     view.crumbs = El(tags.div);
     main.append(view.tabs, view.crumbs, editor, view.status);
     if (view.area)
     {
         paintGutter();
+        paintStatus();
+    }
+    else if (view.file)
+    {
         paintStatus();
     }
     return main;
@@ -447,6 +606,7 @@ function settlePendingKeys(triesLeft = SETTLE_TRIES)
     view.area.setSelectionRange(range.start, range.end);
     view.area.scrollTop = Math.max(0, (range.startLine - TOP_LINES_SHOWN) * lineHeight);
     view.gutter.scrollTop = view.area.scrollTop;
+    PaintDiffBands(view.diffBands, view.diff, diffBandMetrics());
     paintStatus();
 }
 
@@ -479,13 +639,13 @@ function settleScroll(triesLeft = SETTLE_TRIES)
     }
     const top = settledScrollTop();
     view.scrollToRange = false;
-    if (top === undefined)
+    if (top !== undefined)
     {
-        return;
+        view.area.scrollTop = top;
+        view.gutter.scrollTop = top;
     }
-    view.area.scrollTop = top;
-    view.gutter.scrollTop = top;
     paintRange();
+    PaintDiffBands(view.diffBands, view.diff, diffBandMetrics());
 }
 
 /**
