@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ConditionHandlers } from '../src/engine/conditionHandlers.js';
 import { evalPredicate } from '../src/engine/triggers.js';
+import { OPCODE_HANDLERS, RUN_OPCODE_HANDLERS } from '../src/engine/actions.js';
 import {
     AssertVocabHandlers,
     VOCAB_KINDS,
@@ -45,4 +46,29 @@ test('the engine answers a condition through its vocabulary handler', () =>
 test('a condition the vocabulary does not name is refused', () =>
 {
     assert.throws(() => evalPredicate(FIXTURE_CTX, { p: 'fixtureMadeUp' }, FIXTURE_PCTX), /Unknown predicate/);
+});
+
+test('every shipped action names a handler the engine holds, or is resolved before dispatch', () =>
+{
+    const table = { ...OPCODE_HANDLERS, ...RUN_OPCODE_HANDLERS };
+    assert.doesNotThrow(() => AssertVocabHandlers(VOCAB_KINDS.actions, table));
+    const bare = VocabEntries(VOCAB_KINDS.actions).filter((entry) => entry.handler === undefined);
+    assert.ok(bare.length > 0);
+    assert.ok(bare.every((entry) => entry.flags?.preDispatch === true), 'a handlerless action must say why');
+});
+
+test('every action handler is named by a vocabulary entry', () =>
+{
+    const named = new Set(VocabEntries(VOCAB_KINDS.actions).map((entry) => entry.handler));
+    const table = { ...OPCODE_HANDLERS, ...RUN_OPCODE_HANDLERS };
+    assert.deepEqual(Object.keys(table).filter((id) => !named.has(id)), []);
+});
+
+test('an action entry naming a missing handler fails the load check', () =>
+{
+    const vocab = { actions: [{ id: 'fixtureOp', words: 'do a fixture thing', handler: 'noSuchOp' }] };
+    assert.throws(
+        () => AssertVocabHandlers(VOCAB_KINDS.actions, OPCODE_HANDLERS, vocab),
+        /fixtureOp -> noSuchOp/,
+    );
 });

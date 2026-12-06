@@ -4,6 +4,7 @@
 const KINDS_WITH_HANDLERS = Object.freeze(['conditions', 'values', 'operators', 'actions']);
 const HANDLER_FIELD = 'handler';
 const MACRO_FIELD = 'macro';
+const PRE_DISPATCH_FLAG = 'preDispatch';
 const WORDS_FIELD = 'words';
 const ID_FIELD = 'id';
 const FLAGS_FIELD = 'flags';
@@ -38,7 +39,10 @@ function entryProblems(kind, entry, position)
     {
         problems.push(`${label} (${entry[ID_FIELD]}) flags must be an object`);
     }
-    const needsHandler = KINDS_WITH_HANDLERS.includes(kind) && entry[MACRO_FIELD] === undefined;
+    const resolvedBeforeHandlers = entry[FLAGS_FIELD]?.[PRE_DISPATCH_FLAG] === true;
+    const needsHandler = KINDS_WITH_HANDLERS.includes(kind)
+        && entry[MACRO_FIELD] === undefined
+        && !resolvedBeforeHandlers;
     if (needsHandler && !isNonEmptyString(entry[HANDLER_FIELD]))
     {
         problems.push(`${label} (${entry[ID_FIELD]}) has no handler id`);

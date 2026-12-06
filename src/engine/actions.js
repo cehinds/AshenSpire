@@ -79,6 +79,7 @@ import { PoiseEnabled } from '../model/simpleCombatFlags.js';
 import { stanceRulesFor } from '../model/stanceRules.js';
 import { allocateInteger, taggedBonusFloor } from '../model/combatRules.js';
 import { COMBAT_OPCODES, RUN_OPCODES, relicInRewardPool } from '../model/schemas.js';
+import { AssertVocabHandlers, VOCAB_KINDS, VocabEntries } from '../model/ruleVocab.js';
 import { FALLBACK_HAND_MAX } from '../model/statRows.js';
 import { evaluate, evaluateRaw, isFormula } from '../model/formulas.js';
 import * as statuses from '../framework/statusSemantics.js';
@@ -2562,7 +2563,7 @@ function runOpcode(ctx, action, eff) {
     throw new Error(`Unknown opcode '${eff.op}'`);
   }
 
-  const handler = OPCODE_HANDLERS[eff.op];
+  const handler = OPCODE_HANDLERS[ACTION_HANDLER_IDS[eff.op]];
   if (!handler) throw new Error(`Opcode '${eff.op}' has no implementation`);
   handler(ctx, action, eff);
 }
@@ -2769,12 +2770,20 @@ export const RUN_OPCODE_HANDLERS = Object.freeze({
     },
 });
 
+// The actions vocabulary names each action's handler; every name must be a handler this module holds.
+AssertVocabHandlers(VOCAB_KINDS.actions, { ...OPCODE_HANDLERS, ...RUN_OPCODE_HANDLERS });
+const ACTION_HANDLER_IDS = Object.freeze(Object.fromEntries(
+  VocabEntries(VOCAB_KINDS.actions)
+    .filter((entry) => entry.handler !== undefined)
+    .map((entry) => [entry.id, entry.handler]),
+));
+
 function runRunOpcode(ctx, action, eff) {
   const run = ctx.run;
   if (!run) {
     throw new Error(`Run-level opcode '${eff.op}' requires a run context (use executeRunEffects)`);
   }
-  const handler = RUN_OPCODE_HANDLERS[eff.op];
+  const handler = RUN_OPCODE_HANDLERS[ACTION_HANDLER_IDS[eff.op]];
   if (!handler) throw new Error(`Run opcode '${eff.op}' has no implementation`);
   handler(ctx, action, eff);
 }
