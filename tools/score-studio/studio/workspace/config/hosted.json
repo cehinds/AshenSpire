@@ -201,7 +201,7 @@
     "$note": "The Output pane: what the collector keeps from page load (console, uncaught errors, failed requests, toasts), how many lines it holds, which repeats fold into one line with a count, and the levels of the filter chips and the edge-tab badge. Words are in studioText workspaceHosted.output.",
     "pane": "OUT",
     "maxLines": 1000,
-    "levels": ["error", "warn", "info", "log", "network", "toast", "command", "event", "trigger", "damage", "status", "rng"],
+    "levels": ["error", "warn", "info", "log", "network", "toast", "command", "event", "trigger", "damage", "status", "rng", "breakpoint"],
     "levelIds": {
       "error": "error",
       "network": "network",
