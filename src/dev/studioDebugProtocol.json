@@ -147,7 +147,8 @@
   "patch": {
     "$note": "Live edits: Studio changes a running fight through one message. Records (cards) are replaced in the fight's registries, live values (a fighter's HP) are set on the fight, both at the next safe point. Kept apart from the other blocks. docs/score-studio/PLAYTEST-LIVE-EDITS.md lists each kind.",
     "toGame": {
-      "apply": "patchApply"
+      "apply": "patchApply",
+      "cancel": "patchCancel"
     },
     "toStudio": {
       "result": "patchResult"

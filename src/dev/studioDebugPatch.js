@@ -297,6 +297,8 @@ export function CreatePatcher({
 {
     let sequenceFight = null;
     let sequence = NO_ITEMS;
+    // Requests Studio took back (Revert all): one still waiting for a safe point is refused.
+    const cancelledIds = new Set();
 
     // The order edits really applied in, counted per fight: Studio journals them in this order.
     function nextSequence()
@@ -337,7 +339,8 @@ export function CreatePatcher({
     {
         const fight = combat();
         // A retry belongs to the fight the edit was made in; a rewound or restarted one is not it.
-        if (fight && request.fight && fight !== request.fight)
+        const cancelled = cancelledIds.delete(request.requestId);
+        if (cancelled || (fight && request.fight && fight !== request.fight))
         {
             finish(
                 request,
@@ -405,6 +408,8 @@ export function CreatePatcher({
             return failures;
         },
         handlers: {
+            [toGame.cancel]: (payload) =>
+                (payload?.requestIds ?? []).forEach((id) => cancelledIds.add(id)),
             [toGame.apply]: (payload) =>
                 attempt({
                     requestId: payload?.requestId,

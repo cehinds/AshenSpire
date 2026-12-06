@@ -1174,6 +1174,115 @@ async function assertRejectedEditAfterSuccessReverts(browser, server)
     await page.close();
 }
 
+// Holds the game's answers (or Studio's edits) in the page so a test chooses when each lands.
+function holdMessages(page, { toGame })
+{
+    return page.evaluate(async (hold) =>
+    {
+        const protocol =
+            (await import('/src/dev/studioDebugProtocol.json', { with: { type: 'json' } })).default;
+        const gameWindow = document.getElementById('play-game-frame').contentWindow;
+        const held = [];
+        window.heldMessages = held;
+        if (hold.toGame)
+        {
+            const original = gameWindow.postMessage;
+            window.releaseToGame = () =>
+                held.splice(0).forEach((args) => original.call(gameWindow, ...args));
+            gameWindow.postMessage = (message, ...rest) =>
+            {
+                if (message?.kind === protocol.patch.toGame.apply)
+                {
+                    held.push([message, ...rest]);
+                    return undefined;
+                }
+                return original.call(gameWindow, message, ...rest);
+            };
+            return;
+        }
+        window.addEventListener('message', (event) =>
+        {
+            if (event.data?.kind === protocol.patch.toStudio.result)
+            {
+                held.push(event.data);
+                event.stopImmediatePropagation();
+            }
+        }, true);
+        window.releaseToStudio = () =>
+            held.splice(0).forEach((data) =>
+                window.dispatchEvent(new MessageEvent('message', {
+                    data,
+                    source: gameWindow,
+                    origin: location.origin,
+                }))
+            );
+    }, { toGame });
+}
+
+async function assertCancelledEditNeverApplies(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const full = (await EngineFight(page)).enemyHp;
+    await holdMessages(page, { toGame: true });
+    await page.evaluate(async (call) =>
+    {
+        window.liveState = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        window.liveState.SetLiveValue(call.path, call.value, call.before);
+    }, {
+        path: HP_PATH,
+        value: EDITED_GAME_HP,
+        before: full,
+    });
+    assert.equal((await openLiveMarks(page)).length, 1, 'the edit shows while it is on its way');
+    await revertAllInState(page);
+    assert.deepEqual(await openLiveMarks(page), [], 'the bar is empty after Revert all');
+    await page.evaluate(() => window.releaseToGame());
+    await page.waitForFunction(() => window.liveState.PendingApplyIds().length === 0, null, {
+        timeout: 30000,
+    });
+    await Pause(1000);
+    assert.equal((await EngineFight(page)).enemyHp, full, 'the released edit did not apply');
+    assert.equal(
+        await page.evaluate(() => window.liveState.LiveJournal().length),
+        0,
+        'the refused edit is not journaled',
+    );
+    assert.deepEqual(await openLiveMarks(page), []);
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
+// The apply lands before the cancel reaches the game: its answer comes late, the edit is
+// reverted at once, and the journal holds the edit and its revert.
+async function assertLateApplyIsRevertedAtOnce(browser, server)
+{
+    const { page, errors } = await OpenPlaytest(browser, server);
+    const full = (await EngineFight(page)).enemyHp;
+    await holdMessages(page, { toGame: false });
+    await page.evaluate(async (call) =>
+    {
+        window.liveState = await import('/tools/score-studio/studio/playDebug/liveEditState.js');
+        window.liveState.SetLiveValue(call.path, call.value, call.before);
+    }, {
+        path: HP_PATH,
+        value: EDITED_GAME_HP,
+        before: full,
+    });
+    await Pause(1000);
+    assert.equal((await EngineFight(page)).enemyHp, EDITED_GAME_HP, 'the game applied it');
+    await revertAllInState(page);
+    await page.evaluate(() => window.releaseToStudio());
+    await page.waitForFunction(() => window.liveState.PendingApplyIds().length === 0, null, {
+        timeout: 30000,
+    });
+    await Pause(1000);
+    assert.equal((await EngineFight(page)).enemyHp, full, 'the late edit was taken back');
+    await waitForJournalLength(page, 2);
+    assert.deepEqual(await openLiveMarks(page), [], 'nothing stays marked');
+    assert.deepEqual(errors, []);
+    await page.close();
+}
+
 async function run()
 {
     const { server, browser } = await LaunchStudio();
@@ -1199,6 +1308,8 @@ async function run()
         await assertRevertAllAfterRewind(browser, server);
         await assertRejectedEditIsNotUndone(browser, server);
         await assertRejectedEditAfterSuccessReverts(browser, server);
+        await assertCancelledEditNeverApplies(browser, server);
+        await assertLateApplyIsRevertedAtOnce(browser, server);
         console.log(PASS_MESSAGE);
     }
     finally

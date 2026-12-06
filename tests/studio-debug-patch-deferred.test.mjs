@@ -157,3 +157,33 @@ test('replayed patches take apply numbers, so a send after them sorts after them
     });
     assert.equal(posted[0][1].sequence, 3, 'the send counts after the two replayed applies');
 });
+
+test('a request Studio cancelled is refused when the screen frees up, and applies nothing', () =>
+{
+    const timers = [];
+    const posted = [];
+    const fight = seededFight();
+    let busy = true;
+    const hpBefore = fight.enemies[FIRST_ENEMY].hp;
+    const patcher = CreatePatcher({
+        win: { setTimeout: (run) => timers.push(run) },
+        post: (kind, payload) => posted.push([kind, payload]),
+        combat: () => fight,
+        screenOf: () => ({ Ready: () => !busy }),
+        builders: {},
+    });
+    patcher.handlers[toGame.apply]({
+        requestId: REQUEST,
+        changes: [{
+            kind: protocol.patch.kinds.live,
+            path: 'e1.hp',
+            value: 1,
+        }],
+    });
+    patcher.handlers[toGame.cancel]({ requestIds: [REQUEST] });
+    busy = false;
+    timers.shift()();
+    const [, result] = posted[0];
+    assert.equal(result.failed[0].reason, protocol.patch.reasons.replaced);
+    assert.equal(fight.enemies[FIRST_ENEMY].hp, hpBefore, 'nothing applied');
+});
