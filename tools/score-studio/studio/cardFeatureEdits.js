@@ -37,7 +37,9 @@ import {
     DomIds,
     DomSelectors,
     FillConfigTemplate,
+    StudioSettings,
 } from './kit/studioConfig.js';
+import { ReadNumberFields } from './kit/numberField.js';
 import {
     APPLY_STATUS_OP,
     FeatureKind,
@@ -319,18 +321,10 @@ function changeFeature(event, featureBurst)
 
 function readOverride()
 {
-    const rankValue = ById(FieldId.overrideRank).value;
-    const cpValue = ById(FieldId.overrideCp).value;
-    const override = {};
-    if (rankValue !== '')
-    {
-        override.rank = Math.round(Number(rankValue));
-    }
-    if (cpValue !== '')
-    {
-        override.cp = Number(cpValue);
-    }
-    return override;
+    return ReadNumberFields({
+        rank: ById(FieldId.overrideRank).value,
+        cp: ById(FieldId.overrideCp).value,
+    }, StudioSettings.overrides.card);
 }
 
 function applyOverride()

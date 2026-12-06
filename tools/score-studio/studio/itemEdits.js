@@ -25,6 +25,8 @@ import { TextGroup } from './kit/text.js';
 import { GEAR_TYPES } from '../../../src/content/gearTypes.js';
 import { ById, MaybeById } from './kit/dom.js';
 import { BindControls } from './kit/controlBinder.js';
+import { StudioSettings } from './kit/studioConfig.js';
+import { ReadNumberFields } from './kit/numberField.js';
 
 const FieldId = Object.freeze(itemTable.fieldIds);
 const QUICK_TRAIT_SELECTOR = itemTable.quickTraitSelector;
@@ -373,18 +375,10 @@ function removeTrait(event)
 
 function readItemOverride()
 {
-    const override = {};
-    const rank = ById(FieldId.overrideRank).value;
-    const cp = ById(FieldId.overrideCp).value;
-    if (rank !== '')
-    {
-        override.rank = Math.max(0, Math.round(Number(rank)));
-    }
-    if (cp !== '')
-    {
-        override.cp = Math.round(Number(cp));
-    }
-    return override;
+    return ReadNumberFields({
+        rank: ById(FieldId.overrideRank).value,
+        cp: ById(FieldId.overrideCp).value,
+    }, StudioSettings.overrides.item);
 }
 
 /** Fixes the selected item's rank or CP with the override, or clears it with null. */

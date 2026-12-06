@@ -1,10 +1,9 @@
 {
-  "$note": "Card edit pipeline config, read by studio/cardEdit.js: page element ids, subclass prefix and text edit burst delay.",
+  "$note": "Card edit pipeline config, read by studio/cardEdit.js: page element ids and subclass prefix (burst delay lives in config/studioSettings.json).",
   "ids": {
     "autoTextToggle": "toggle-auto-text",
     "textInput": "edit-text",
     "inspectorPreview": "inspector-card-preview"
   },
-  "subclassPrefix": "subclass.",
-  "textEditBurstMs": 1000
+  "subclassPrefix": "subclass."
 }
