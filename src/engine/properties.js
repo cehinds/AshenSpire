@@ -82,12 +82,25 @@ function assertCarrier(carrier) {
  * confers nothing. Throws, by name, if this source is already mounted for
  * this owner.
  */
-const mechanicMetadata = def => ({ mechanicTags: [...(def?.mechanicTags || [])], mechanicBindings: structuredClone(def?.mechanicBindings || []) });
-const hasMechanics = def => !!(def?.mechanicTags?.length || def?.mechanicBindings?.length);
+const directTriggersOf = def => (Array.isArray(def?.triggers) && def.triggers.length
+  ? def.triggers
+  : (Array.isArray(def?.eventTriggers) && def.eventTriggers.length ? def.eventTriggers : []));
+const mechanicMetadata = def => ({
+  mechanicTags: [...(def?.mechanicTags || [])],
+  mechanicBindings: structuredClone(def?.mechanicBindings || []),
+  ...(Array.isArray(def?.modifiers) && def.modifiers.length ? { modifiers: structuredClone(def.modifiers) } : {}),
+  ...(directTriggersOf(def).length ? { triggers: structuredClone(directTriggersOf(def)) } : {}),
+});
+const hasDirectRules = def => !!(def?.modifiers?.length || directTriggersOf(def).length);
+const hasMechanics = def => !!(def?.mechanicTags?.length || def?.mechanicBindings?.length || hasDirectRules(def));
 
 export function mountProperties(ctx, carrier) {
   assertCarrier(carrier);
-  const rules = carrierRules(ctx.registries, carrier.tagIds).map(rule => breakPropertyRule(ctx, rule));
+  const baseRules = carrierRules(ctx.registries, carrier.tagIds).map(rule => breakPropertyRule(ctx, rule));
+  const directRules = hasDirectRules(carrier)
+    ? [{ modifiers: structuredClone(carrier.modifiers || []), triggers: structuredClone(directTriggersOf(carrier)) }]
+    : [];
+  const rules = [...baseRules, ...directRules];
   if (!rules.length && !hasMechanics(carrier)) return null;
   const sourceKey = propertySourceKey(carrier);
   const mounts = ctx.propertyMounts || (ctx.propertyMounts = {});
@@ -133,12 +146,18 @@ export function propertyMountsOf(ctx, entity) {
  */
 export function loadoutCarriers(registries, loadout, classId, ownerKey, itemUpgradeLevels = {}, sigilSlots = null) {
   const modern = registries.gameProfile?.modules?.effects?.fixCoreVersion === 1;
-  const canonical = modern ? registries.gameProfile?.content?.gear || [] : [];
+  const canonical = registries.gameProfile?.content?.gear || [];
   const slots = (registries.equipment?.slots || []).filter(slot => equippedIn(registries,loadout,classId,slot.id));
   const worn = equippedPieces(registries, loadout, classId, { itemUpgradeLevels }).map((piece,index)=>{
     const authored=canonical.find(row=>(row.source?.id || row.id)===piece.id && (row.kind==='armor')===(piece.kind==='armor') && (!row.classes || row.classes.includes(classId)));
-    return {...piece,...(authored?.mechanicTags ? {mechanicTags:authored.mechanicTags} : {}),
-      ...(authored?.mechanicBindings ? {mechanicBindings:authored.mechanicBindings} : {}),equippedSlotId:slots[index]?.id};
+    return {
+      ...piece,
+      ...(authored?.mechanicTags ? { mechanicTags: authored.mechanicTags } : {}),
+      ...(authored?.mechanicBindings ? { mechanicBindings: authored.mechanicBindings } : {}),
+      ...(authored?.modifiers ? { modifiers: authored.modifiers } : {}),
+      ...(authored?.triggers ? { triggers: authored.triggers } : {}),
+      equippedSlotId: slots[index]?.id,
+    };
   });
   const pieces = worn
     .filter((piece) => (Array.isArray(piece.propertyTags) && piece.propertyTags.length) || hasMechanics(piece))
@@ -190,8 +209,15 @@ export function relicCarrier(registries, relicId, ownerKey) {
  */
 export function classCarrier(registries, classId, ownerKey, coreTags = []) {
   const base = registries.classes && registries.classes.get ? registries.classes.get(classId) : null;
-  const authored = registries.gameProfile?.modules?.effects?.fixCoreVersion === 1 ? registries.gameProfile.content.characters?.find(row=>row.id===classId) : null;
-  const def = base && {...base,...(authored?.mechanicTags ? {mechanicTags:authored.mechanicTags} : {}),...(authored?.mechanicBindings ? {mechanicBindings:authored.mechanicBindings} : {})};
+  const modern = registries.gameProfile?.modules?.effects?.fixCoreVersion === 1;
+  const authored = registries.gameProfile?.content?.characters?.find(row=>row.id===classId) || null;
+  const def = base && {
+    ...base,
+    ...(modern && authored?.mechanicTags ? { mechanicTags: authored.mechanicTags } : {}),
+    ...(modern && authored?.mechanicBindings ? { mechanicBindings: authored.mechanicBindings } : {}),
+    ...(authored?.modifiers ? { modifiers: authored.modifiers } : {}),
+    ...(authored?.triggers ? { triggers: authored.triggers } : {}),
+  };
   const own = def && Array.isArray(def.propertyTags) ? def.propertyTags : [];
   // The run's picked tree nodes (plan phase 5b, run.coreTags) are the core
   // card's own tagging rows: they mount beside the class's authored tags.

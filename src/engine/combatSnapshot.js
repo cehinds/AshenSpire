@@ -15,7 +15,8 @@ import { freezeProfile, configuredCombat } from './gameProfileCombat.js';
 // service validates the versioned model and reconnects those dependencies.
 
 import { bindTurnStamina } from '../model/turnStamina.js';
-import { emitEvent } from './triggers.js';
+import { emitEvent, evalPredicate } from './triggers.js';
+import { ApplyPoolModifiersToEntity } from '../model/entityModifiers.js';
 import { syncConfiguredEnemyProperties, syncLoadoutProperties, syncRelicProperties, syncClassProperties, syncCompanionProperties, syncSigilProperties } from './properties.js';
 import { stampPlayerPoiseMax } from '../model/state.js';
 import { playerPoiseThresholdReceipt } from '../model/statProjection.js';
@@ -327,6 +328,7 @@ export function restoreCombatSnapshot({
   // raw emitter alone would record no XP for the rest of the restored fight.
   if (!configuredCombat(combat) || configuredSkillProgression(combat)) attachSkillXp(combat);
   combat.enqueue = (action) => combat.queue.push(action);
+  combat.evalPredicate = (pred, pctx) => evalPredicate(combat, pred, pctx);
   for (const key of ['reactionRulesVersion', 'reactionRules', 'reactionStack', 'reactionCursor', 'reactionHandCleanup', 'pendingReaction', 'reactionResume', 'enemyReactionRolls', 'reactionRootPlay']) {
     if (saved[key] !== undefined) combat[key] = saved[key];
   }
@@ -356,6 +358,7 @@ export function restoreCombatSnapshot({
   syncCompanionProperties(combat);
   syncSigilProperties(combat);
   syncConfiguredEnemyProperties(combat);
+  ApplyPoolModifiersToEntity(combat, combat.player, (pred) => evalPredicate(combat, pred, { owner: combat.player }));
   // The player's poise max is RE-DERIVED, never trusted from the save (plan
   // phase 8): a fight saved before the formula changed keeps its accumulated
   // value and takes the receipt's max — Constitution, body armour, relics —
