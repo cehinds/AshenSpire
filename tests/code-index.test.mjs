@@ -198,17 +198,36 @@ test('lines added above scanned code keep --check passing and the anchors findin
     }
 });
 
+const ENGINE_FILE = 'src/engine/actions.js';
+const VOCAB_FILES = [
+    'games/ashenspire/rules/vocab/actions.json',
+    'src/content/generated/ruleVocab.js',
+];
+
+// Renames in the engine and its vocabulary (source and compiled), so it still loads.
+function renameInCopy(copy, file, from, to)
+{
+    const path = join(copy, file);
+    const text = readFileSync(path, 'utf8');
+    assert.ok(text.includes(from), `${file} no longer holds ${from}`);
+    writeFileSync(path, text.replace(from, to));
+}
+
 test('a renamed op handler still fails --check, since that is real drift', () =>
 {
     const copy = mkdtempSync(join(tmpdir(), 'code-index-'));
     try
     {
         copyScannedTree(copy);
-        const path = join(copy, 'src/engine/actions.js');
-        writeFileSync(path, readFileSync(path, 'utf8').replace('    retain: (ctx', '    retainRenamed: (ctx'));
+        renameInCopy(copy, ENGINE_FILE, '    retain: (ctx', '    retainRenamed: (ctx');
+        for (const file of VOCAB_FILES)
+        {
+            renameInCopy(copy, file, '"id": "retain"', '"id": "retainRenamed"');
+            renameInCopy(copy, file, '"handler": "retain"', '"handler": "retainRenamed"');
+        }
         assert.throws(
             () => runIndex(copy, '--check'),
-            error => /is stale|handlers the engine lacks/.test(String(error.stderr)),
+            error => String(error.stderr).includes('gone: op:retain '),
         );
     }
     finally
