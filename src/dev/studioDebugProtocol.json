@@ -120,7 +120,7 @@
         "resources": [],
         "nameFields": ["enemyId"]
       },
-      "fighterFields": ["hp", "maxHp", "block"],
+      "fighterFields": ["hp", "maxHp", "block", "alive"],
       "statuses": {
         "path": "statuses",
         "stacksField": "stacks"
