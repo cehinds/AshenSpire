@@ -4,6 +4,7 @@
 import config from './playDebugInspect.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { El, Pixels } from '../workspace/kit/el.js';
+import { OpenMenuAnchor } from '../workspace/kit/menu.js';
 import { GameFrameElement } from './playDebugChannel.js';
 
 const { overlay } = config;
@@ -117,11 +118,11 @@ function placeTip(anchor)
     style.top = Pixels(Math.max(overlay.marginPx, Math.min(wantedTop, bottomEdge)));
 }
 
-/** Draws the outline and the tip for a hover message, or removes them when it names no object. */
+/** Draws the outline and tip for a hover message; removes them for no object or an open menu. */
 export function ShowInspectHover(payload)
 {
     ensureParts();
-    const view = payload.hit
+    const view = payload.hit && !OpenMenuAnchor()
         ? frameView(payload.viewport)
         : null;
     if (!view)

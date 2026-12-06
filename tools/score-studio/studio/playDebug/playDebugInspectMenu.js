@@ -3,7 +3,7 @@
 import kit from '../workspace/config/kit.json' with { type: 'json' };
 import { StudioText } from '../../studioText.js';
 import { CurrentExplorerFiles } from '../workspace/explorer/explorerSource.js';
-import { ShowMenu } from '../workspace/kit/menu.js';
+import { AnchorMenu, ShowMenu } from '../workspace/kit/menu.js';
 import { InspectActions } from './playDebugInspectActions.js';
 import { InspectMenuModel } from './playDebugInspectModel.js';
 import { HideInspectHover, HitWords, PagePoint } from './playDebugOverlay.js';
@@ -11,6 +11,7 @@ import { HideInspectHover, HitWords, PagePoint } from './playDebugOverlay.js';
 const TEXT_ROOT = 'workspaceHosted.inspect';
 const NO_BOX = 0;
 const NO_ATTRIBUTE = null;
+const NO_CLASS_CHANGE = () => undefined;
 
 // A zero-size box where the pointer was, so the menu opens at the point.
 function pointAnchor(point)
@@ -25,7 +26,12 @@ function pointAnchor(point)
     };
     return {
         id: '',
+        isConnected: true,
         textContent: '',
+        classList: {
+            add: NO_CLASS_CHANGE,
+            remove: NO_CLASS_CHANGE,
+        },
         getAttribute: () => NO_ATTRIBUTE,
         getBoundingClientRect: () => box,
     };
@@ -61,5 +67,7 @@ export function OpenInspectMenu(payload)
     HideInspectHover();
     const entries = InspectMenuModel(payload.hit, CurrentExplorerFiles())
         .map((model) => entryOf(model, payload.hit));
-    ShowMenu(pointAnchor(at), [{ head: HitWords(payload.hit).title }, ...entries]);
+    const anchor = pointAnchor(at);
+    ShowMenu(anchor, [{ head: HitWords(payload.hit).title }, ...entries]);
+    AnchorMenu(anchor);
 }
