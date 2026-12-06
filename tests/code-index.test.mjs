@@ -217,6 +217,53 @@ test('a renamed op handler still fails --check, since that is real drift', () =>
     }
 });
 
+const STATUS_FILE = 'games/ashenspire/packs/base-cards/statuses.json';
+const NEW_FEATURE_FILE = 'content/source/features/modifiers/fixtureNew.json';
+const NEW_FEATURE = {
+    id: 'fixtureNew',
+    statusId: 'fixtureNewStatus',
+    legacyCode: {
+        file: 'src/engine/statuses.js',
+        symbol: 'applyStatus',
+    },
+};
+
+test('a status added after the index was written does not fail --check', () =>
+{
+    const copy = mkdtempSync(join(tmpdir(), 'code-index-'));
+    try
+    {
+        copyScannedTree(copy);
+        runIndex(copy);
+        writeFileSync(join(copy, NEW_FEATURE_FILE), JSON.stringify(NEW_FEATURE, null, 2));
+        assert.match(runIndex(copy, '--check'), /is current/);
+    }
+    finally
+    {
+        rmSync(copy, { recursive: true, force: true });
+    }
+});
+
+test('a status renamed after the index was written fails --check', () =>
+{
+    const copy = mkdtempSync(join(tmpdir(), 'code-index-'));
+    try
+    {
+        copyScannedTree(copy);
+        runIndex(copy);
+        const path = join(copy, STATUS_FILE);
+        writeFileSync(path, readFileSync(path, 'utf8').replace('"id": "base.poison"', '"id": "base.poisonRenamed"'));
+        assert.throws(
+            () => runIndex(copy, '--check'),
+            error => /gone: status:base.poison /.test(String(error.stderr)),
+        );
+    }
+    finally
+    {
+        rmSync(copy, { recursive: true, force: true });
+    }
+});
+
 test('every anchor in the committed index resolves in the live files', () =>
 {
     const config = JSON.parse(readFileSync(new URL(`../${CONFIG_FILE}`, import.meta.url), 'utf8'));
